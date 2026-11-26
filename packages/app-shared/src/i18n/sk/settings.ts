@@ -1751,4 +1751,59 @@ export const skSettings = {
   "offers.validity.backwards": "Koniec nesmie byť pred začiatkom.",
   "offers.validity.since": "Od {date}",
   "offers.validity.until": "Do {date}",
+  "settings.receiptPrinter.title": "Tlačiareň",
+  "settings.receiptPrinter.nav.none": "Žiadna",
+  "settings.receiptPrinter.printer.title": "Tlačiareň účteniek",
+  "settings.receiptPrinter.printer.description":
+    "Bluetooth tlačiareň spárovaná s týmto telefónom. Voľba platí len pre toto zariadenie.",
+  "settings.receiptPrinter.empty":
+    "S týmto telefónom nie je spárovaná žiadna tlačiareň. Spárujte ju v nastaveniach Bluetooth v Androide s PINom z jej návodu, často 0000.",
+  "settings.receiptPrinter.openBluetoothSettings":
+    "Otvoriť nastavenia Bluetooth",
+  "settings.receiptPrinter.showAll": "Zobraziť všetky spárované zariadenia",
+  "settings.receiptPrinter.notPrinter": "Nie je tlačiareň",
+  "settings.receiptPrinter.remove": "Odobrať tlačiareň",
+  "settings.receiptPrinter.chosenGone":
+    "Tlačiareň {name} už nie je s týmto telefónom spárovaná.",
+  "settings.receiptPrinter.charset.title": "Znaky",
+  "settings.receiptPrinter.charset.description":
+    "Ako tlačiareň dostáva písmená. Vytlačte skúšobnú stranu a zvoľte možnosť, ktorej riadok sa číta správne.",
+  "settings.receiptPrinter.charset.windows1250.title": "Windows-1250",
+  "settings.receiptPrinter.charset.windows1250.description":
+    "Väčšina tlačiarní predávaných v Česku, napríklad DIR-E58V.",
+  "settings.receiptPrinter.charset.cp852.title": "Latin 2",
+  "settings.receiptPrinter.charset.cp852.description":
+    "Tlačiareň nastavená na kódovú stránku 852, napríklad Goojprt na ňu prepnutý.",
+  "settings.receiptPrinter.charset.plain.title": "Bez diakritiky",
+  "settings.receiptPrinter.charset.plain.description":
+    "Akákoľvek tlačiareň. Písmená sa tlačia bez mäkčeňov a dĺžňov.",
+  "settings.receiptPrinter.testPage": "Vytlačiť skúšobnú stranu",
+  "settings.receiptPrinter.testPage.sent": "Skúšobná strana odoslaná na {name}",
+  "settings.receiptPrinter.goojprt.title": "Tlačiareň Goojprt",
+  "settings.receiptPrinter.goojprt.description":
+    "Experimentálne. Tlačiareň Goojprt tlačí slovenské a české písmená až po prepnutí na Latin 2.",
+  "settings.receiptPrinter.goojprt.action": "Prepnúť na Latin 2",
+  "settings.receiptPrinter.goojprt.confirm.title":
+    "Prepnúť tlačiareň na Latin 2?",
+  "settings.receiptPrinter.goojprt.confirm.description":
+    "Zmení nastavenie uložené priamo v tlačiarni a je určené pre tlačiarne Goojprt. Iná tlačiareň môže tlačiť nezmysly alebo sa zmeniť tak, že to {appName} nevráti.",
+  "settings.receiptPrinter.goojprt.confirm.cancel": "Zrušiť",
+  "settings.receiptPrinter.goojprt.switched.title": "Tlačiareň prepnutá",
+  "settings.receiptPrinter.goojprt.switched.description":
+    "Vytlačiť skúšobnú stranu a skontrolovať riadok Latin 2?",
+  "settings.receiptPrinter.goojprt.switched.later": "Teraz nie",
+  "settings.receiptPrinter.failure.unsupported":
+    "Toto zariadenie nevie tlačiť cez Bluetooth.",
+  "settings.receiptPrinter.failure.bluetoothOff":
+    "Bluetooth je vypnutý. Zapnite ho a skúste to znova.",
+  "settings.receiptPrinter.failure.permissionDenied":
+    "Tlač potrebuje povolenie Zariadenia v okolí. Povoľte ho v nastaveniach aplikácie.",
+  "settings.receiptPrinter.failure.notPaired":
+    "Tlačiareň už nie je s týmto telefónom spárovaná. Spárujte ju znova alebo zvoľte inú.",
+  "settings.receiptPrinter.failure.noAnswer":
+    "Tlačiareň neodpovedala. Skontrolujte, či je zapnutá a nablízku.",
+  "settings.receiptPrinter.failure.writeFailed":
+    "Tlačiareň prestala prijímať tlač. Skúste to znova.",
+  "settings.receiptPrinter.tryAgain": "Skúsiť znova",
+  "settings.receiptPrinter.openAppSettings": "Otvoriť nastavenia aplikácie",
 } satisfies Record<keyof typeof enSettings, string>

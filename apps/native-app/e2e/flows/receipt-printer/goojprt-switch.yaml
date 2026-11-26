@@ -1,0 +1,49 @@
+appId: ${APP_ID}
+tags: [receipt-printer]
+---
+- runFlow: ../../subflows/seed-onboarding.yaml
+- openLink: "${BASE_URL}e2e/fake?receiptPrinter=paired&next=/settings/printer"
+- extendedWaitUntil:
+    visible: MPT-II
+    timeout: 30000
+- tapOn: MPT-II
+- extendedWaitUntil:
+    visible: ${output.t["settings.receiptPrinter.charset.cp852.title"]}
+    timeout: 15000
+- assertNotVisible: ${output.t["settings.receiptPrinter.goojprt.title"]}
+- tapOn: ${output.t["settings.receiptPrinter.charset.cp852.title"]}
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["settings.receiptPrinter.goojprt.action"]}
+- assertVisible: ${output.t["settings.receiptPrinter.goojprt.title"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.receiptPrinter.goojprt.action"]}
+- extendedWaitUntil:
+    visible: ${output.t["settings.receiptPrinter.goojprt.confirm.title"]}
+    timeout: 15000
+- tapOn: ${output.t["settings.receiptPrinter.goojprt.confirm.cancel"]}
+- extendedWaitUntil:
+    notVisible: ${output.t["settings.receiptPrinter.goojprt.confirm.title"]}
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.receiptPrinter.goojprt.action"]}
+- extendedWaitUntil:
+    visible: ${output.t["settings.receiptPrinter.goojprt.confirm.title"]}
+    timeout: 15000
+- tapOn:
+    text: ${output.t["settings.receiptPrinter.goojprt.action"]}
+    above: ${output.t["settings.receiptPrinter.goojprt.confirm.cancel"]}
+- extendedWaitUntil:
+    visible: ${output.t["settings.receiptPrinter.goojprt.switched.title"]}
+    timeout: 15000
+- tapOn: ${output.t["settings.receiptPrinter.goojprt.switched.later"]}
+- runFlow:
+    file: ../../subflows/e2e-action.yaml
+    env:
+      ACTION: receiptPrinterLog
+- assertVisible: E2E OK receiptPrinterLog prints:1 switches:1 testLetters:0

@@ -1,0 +1,38 @@
+appId: ${APP_ID}
+tags: [receipt-printer]
+---
+- runFlow: ../../subflows/seed-onboarding.yaml
+- openLink: "${BASE_URL}e2e/fake?receiptPrinter=paired&next=/settings/printer"
+- extendedWaitUntil:
+    visible: ${output.t["settings.receiptPrinter.printer.title"]}
+    timeout: 30000
+- assertVisible: MPT-II
+- assertNotVisible: Headphones
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.receiptPrinter.showAll"]}
+- extendedWaitUntil:
+    visible: Headphones
+    timeout: 15000
+- assertVisible: ${output.t["settings.receiptPrinter.notPrinter"]}
+- tapOn: MPT-II
+- extendedWaitUntil:
+    visible: ${output.t["settings.receiptPrinter.charset.title"]}
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["settings.receiptPrinter.testPage"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.receiptPrinter.testPage"]}
+- extendedWaitUntil:
+    visible: '${output.tv("settings.receiptPrinter.testPage.sent", { name: "MPT-II" })}'
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/e2e-action.yaml
+    env:
+      ACTION: receiptPrinterLog
+- assertVisible: E2E OK receiptPrinterLog prints:1 switches:0 testLetters:1
