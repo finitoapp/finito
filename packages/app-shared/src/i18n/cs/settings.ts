@@ -1757,6 +1757,8 @@ export const csSettings = {
   "settings.receiptPrinter.showAll": "Zobrazit všechna spárovaná zařízení",
   "settings.receiptPrinter.notPrinter": "Není tiskárna",
   "settings.receiptPrinter.remove": "Odebrat tiskárnu",
+  "settings.receiptPrinter.choosePrinter": "Vybrat tiskárnu",
+  "settings.receiptPrinter.browserPrinter": "Tiskárna vybraná v prohlížeči",
   "settings.receiptPrinter.chosenGone":
     "Tiskárna {name} už není s tímto telefonem spárovaná.",
   "settings.receiptPrinter.charset.title": "Znaky",
@@ -1799,6 +1801,10 @@ export const csSettings = {
     "Tiskárna neodpověděla. Zkontrolujte, že je zapnutá a nablízku.",
   "settings.receiptPrinter.failure.writeFailed":
     "Tiskárna přestala přijímat tisk. Zkuste to znovu.",
+  "settings.receiptPrinter.failure.noAnswerOrBluetoothOff":
+    "Tiskárna neodpověděla. Zkontrolujte, že je zapnutý Bluetooth a tiskárna je zapnutá a nablízku.",
+  "settings.receiptPrinter.failure.accessWithdrawn":
+    "Prohlížeč už k tiskárně nemá přístup. Vyberte ji znovu.",
   "settings.receiptPrinter.tryAgain": "Zkusit znovu",
   "settings.receiptPrinter.openAppSettings": "Otevřít nastavení aplikace",
 } satisfies Record<keyof typeof enSettings, string>

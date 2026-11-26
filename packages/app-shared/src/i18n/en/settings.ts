@@ -1764,6 +1764,8 @@ export const enSettings = {
   "settings.receiptPrinter.showAll": "Show all paired devices",
   "settings.receiptPrinter.notPrinter": "Not a printer",
   "settings.receiptPrinter.remove": "Remove printer",
+  "settings.receiptPrinter.choosePrinter": "Choose printer",
+  "settings.receiptPrinter.browserPrinter": "Printer chosen in the browser",
   "settings.receiptPrinter.chosenGone":
     "Printer {name} is no longer paired with this phone.",
   "settings.receiptPrinter.charset.title": "Characters",
@@ -1805,6 +1807,10 @@ export const enSettings = {
     "The printer did not answer. Check that it is on and nearby.",
   "settings.receiptPrinter.failure.writeFailed":
     "The printer stopped taking the print. Try again.",
+  "settings.receiptPrinter.failure.noAnswerOrBluetoothOff":
+    "The printer did not answer. Check that Bluetooth is on and the printer is on and nearby.",
+  "settings.receiptPrinter.failure.accessWithdrawn":
+    "The browser no longer has access to the printer. Choose it again.",
   "settings.receiptPrinter.tryAgain": "Try again",
   "settings.receiptPrinter.openAppSettings": "Open app settings",
 } as const

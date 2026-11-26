@@ -8,6 +8,11 @@ import { requireOptionalNativeModule } from "expo"
 import { Linking } from "react-native"
 import { z } from "zod"
 import { onE2eReceiptPrinterChange } from "../e2e/e2e-receipt-printer.ts"
+import {
+  browserWebSerial,
+  chooseWebSerialPrinter,
+  printOverWebSerial,
+} from "./receipt-printer-web-serial.ts"
 
 export interface FinitoReceiptPrinterNativeModule {
   requestPermission(): Promise<unknown>
@@ -27,6 +32,8 @@ export const receiptPrinterFailures = [
   "notPaired",
   "noAnswer",
   "writeFailed",
+  "noAnswerOrBluetoothOff",
+  "accessWithdrawn",
 ] as const
 
 export type ReceiptPrinterFailure = (typeof receiptPrinterFailures)[number]
@@ -80,7 +87,15 @@ onE2eReceiptPrinterChange((fake) => {
   receiptPrinter = fake ?? nativeReceiptPrinter
 })
 
-export const isReceiptPrinterSupported = (): boolean => receiptPrinter !== null
+export type ReceiptPrinterChoice = "pairedDevices" | "browserPicker"
+
+export const receiptPrinterChoice = (): ReceiptPrinterChoice | null => {
+  if (receiptPrinter !== null) return "pairedDevices"
+  return browserWebSerial() === null ? null : "browserPicker"
+}
+
+export const isReceiptPrinterSupported = (): boolean =>
+  receiptPrinterChoice() !== null
 
 const mayUseBluetooth = async (
   module: FinitoReceiptPrinterNativeModule
@@ -112,12 +127,18 @@ export const onPairedDevicesChange = (listener: () => void): (() => void) => {
   return () => subscription?.remove()
 }
 
-export const printOnReceiptPrinter = async (
+export const choosePrinterInBrowser = async (): Promise<
+  Result<PairedPrinter | null, ReceiptPrinterFailure>
+> => {
+  const serial = browserWebSerial()
+  return serial === null ? err("unsupported") : chooseWebSerialPrinter(serial)
+}
+
+const printOverNativeModule = async (
+  module: FinitoReceiptPrinterNativeModule,
   address: string,
   bytes: Uint8Array
 ): Promise<Result<void, ReceiptPrinterFailure>> => {
-  const module = receiptPrinter
-  if (module === null) return err("unsupported")
   if (!(await mayUseBluetooth(module))) return err("permissionDenied")
   try {
     await module.print(address, btoa(String.fromCharCode(...bytes)))
@@ -125,6 +146,18 @@ export const printOnReceiptPrinter = async (
   } catch (error) {
     return err(receiptPrinterFailureOf(error))
   }
+}
+
+export const printOnReceiptPrinter = async (
+  address: string,
+  bytes: Uint8Array
+): Promise<Result<void, ReceiptPrinterFailure>> => {
+  const module = receiptPrinter
+  if (module !== null) return printOverNativeModule(module, address, bytes)
+  const serial = browserWebSerial()
+  return serial === null
+    ? err("unsupported")
+    : printOverWebSerial(serial, bytes)
 }
 
 export const openBluetoothSettings = (): void =>

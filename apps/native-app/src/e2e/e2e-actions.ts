@@ -92,6 +92,7 @@ import {
   e2eReceiptPrinterScenarios,
   readE2eReceiptPrinterLog,
   setE2eReceiptPrinterScenario,
+  setE2eWebSerial,
 } from "./e2e-receipt-printer.ts"
 import { e2eSparkPresetNames, setE2eSparkPreset } from "./e2e-spark-presets.ts"
 import {
@@ -128,6 +129,7 @@ const FakeParams = z.object({
   cashu: z.enum(["manual", "autopay", "off"]).optional(),
   switchio: z.enum([...e2eSwitchioScenarios, "off"]).optional(),
   receiptPrinter: z.enum([...e2eReceiptPrinterScenarios, "off"]).optional(),
+  webSerial: z.enum(["on", "off"]).optional(),
 })
 
 export const e2eActions: Readonly<Record<string, E2eAction>> = {
@@ -184,7 +186,8 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
    * in-app instead of opening another link.
    */
   fake: async (_run, params) => {
-    const { spark, cashu, switchio, receiptPrinter } = FakeParams.parse(params)
+    const { spark, cashu, switchio, receiptPrinter, webSerial } =
+      FakeParams.parse(params)
     if (spark !== undefined) setE2eSparkPreset(spark)
     if (cashu !== undefined) setE2eCashu(cashu === "off" ? null : cashu)
     if (switchio !== undefined)
@@ -193,6 +196,7 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
       setE2eReceiptPrinterScenario(
         receiptPrinter === "off" ? null : receiptPrinter
       )
+    if (webSerial !== undefined) setE2eWebSerial(webSerial === "on")
     return undefined
   },
 
@@ -274,6 +278,12 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
    */
   cashuPayQuotes: async () => String(payE2eCashuQuotes()),
 
+  /**
+   * What the fake printer took since `fake` last set `receiptPrinter=` or
+   * `webSerial=` (e2e-receipt-printer.ts): every print, the Goojprt Latin 2
+   * switches among them, and the prints holding the test page's Czech and
+   * Slovak capitals.
+   */
   receiptPrinterLog: async () => {
     const { prints, switches, testLetters } = readE2eReceiptPrinterLog()
     return `prints:${prints} switches:${switches} testLetters:${testLetters}`

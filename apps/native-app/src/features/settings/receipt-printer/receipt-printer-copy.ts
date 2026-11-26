@@ -9,6 +9,9 @@ export const receiptPrinterFailureKeys = {
   notPaired: "settings.receiptPrinter.failure.notPaired",
   noAnswer: "settings.receiptPrinter.failure.noAnswer",
   writeFailed: "settings.receiptPrinter.failure.writeFailed",
+  noAnswerOrBluetoothOff:
+    "settings.receiptPrinter.failure.noAnswerOrBluetoothOff",
+  accessWithdrawn: "settings.receiptPrinter.failure.accessWithdrawn",
 } satisfies Record<ReceiptPrinterFailure, TranslationKey>
 
 export const receiptPrinterCharsetTitleKeys = {
