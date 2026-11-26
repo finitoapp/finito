@@ -1,0 +1,49 @@
+appId: ${APP_ID}
+tags: [receipt-printer, web-only]
+---
+- runFlow: ../../subflows/seed-onboarding.yaml
+- openLink: "${BASE_URL}e2e/fake?webSerial=on&next=/settings/printer"
+- extendedWaitUntil:
+    visible: ${output.t["settings.receiptPrinter.printer.title"]}
+    timeout: 30000
+- assertNotVisible: ${output.t["settings.receiptPrinter.showAll"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.receiptPrinter.choosePrinter"]}
+- extendedWaitUntil:
+    visible: ${output.t["settings.receiptPrinter.browserPrinter"]}
+    timeout: 15000
+- extendedWaitUntil:
+    visible: ${output.t["settings.receiptPrinter.charset.title"]}
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["settings.receiptPrinter.testPage"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.receiptPrinter.testPage"]}
+- extendedWaitUntil:
+    visible: '${output.tv("settings.receiptPrinter.testPage.sent", { name: output.t["settings.receiptPrinter.browserPrinter"] })}'
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["nav.back"]}
+- runFlow:
+    file: ../../subflows/open-menu-tab.yaml
+    env:
+      TAB: ${output.t["nav.settings"]}
+- extendedWaitUntil:
+    visible: ${output.t["settings.title"]}
+    timeout: 15000
+- scrollUntilVisible:
+    element: ${output.t["settings.receiptPrinter.browserPrinter"]}
+- assertNotVisible: web-serial
+- runFlow:
+    file: ../../subflows/e2e-action.yaml
+    env:
+      ACTION: receiptPrinterLog
+- assertVisible: E2E OK receiptPrinterLog prints:1 switches:0 testLetters:1

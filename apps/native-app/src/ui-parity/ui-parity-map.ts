@@ -1439,7 +1439,7 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     native:
       "src/features/settings/receipt-printer/receipt-printer-settings-page.tsx",
     web: [],
-    note: "Finito only (receipt-printer/0001): the web app has no printer page.",
+    note: "Finito only (receipt-printer/0001): the web app has no printer page, and Finito's PWA chooses the printer in the browser's picker over Web Serial.",
     status: "matched",
     allowedDifferences: {
       FadeHeader: "the screen's title, Printer",
@@ -1448,14 +1448,14 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       CardTitle: "each card's title",
       CardDescription: "what each card sets",
       CardContent:
-        "the paired devices, and the characters with a failed print",
+        "the paired devices or the printer chosen in the browser, and the characters with a failed print",
       CardFooter:
         "removing the printer, printing a test page, switching a Goojprt",
       Skeleton: "the paired devices loading",
       OptionToggleGroup:
-        "the paired devices to choose from, and the three characters",
+        "the paired devices to choose from or the printer chosen in the browser, and the three characters",
       Alert:
-        "no paired printer, a chosen printer no longer paired, or a failure to list the paired devices or print",
+        "no paired printer, a chosen printer no longer paired, or a failure to list the paired devices, choose in the browser or print",
       AlertDescription: "what the alert says",
       AlertAction: "opening Bluetooth or the app's settings, and trying again",
       Button: "every action on the page",

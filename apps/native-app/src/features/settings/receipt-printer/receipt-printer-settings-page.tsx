@@ -1,8 +1,6 @@
-import type { Result } from "@evolu/common"
 import {
+  type PairedPrinter,
   type ReceiptPrinter,
-  receiptPrinterOf,
-  receiptPrinterQuery,
   selectReceiptPrinter,
   setReceiptPrinterCharset,
 } from "@payky/core/evolu/device-account"
@@ -42,23 +40,24 @@ import {
 import { Skeleton } from "../../../components/ui/skeleton.tsx"
 import { appBrand } from "../../../core/app-brand.ts"
 import { useConfirm } from "../../../hooks/use-confirm.ts"
-import { useDeviceEvoluQuery } from "../../../hooks/use-evolu-query.ts"
 import { useToast } from "../../../hooks/use-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
 import {
+  choosePrinterInBrowser,
   listPairedDevices,
   onPairedDevicesChange,
   openAppSettings,
   openBluetoothSettings,
-  type PairedDevice,
   printOnReceiptPrinter,
   type ReceiptPrinterFailure,
+  receiptPrinterChoice,
 } from "../../../platform/receipt-printer.ts"
 import {
   receiptPrinterCharsetDescriptionKeys,
   receiptPrinterCharsetTitleKeys,
   receiptPrinterFailureKeys,
 } from "./receipt-printer-copy.ts"
+import { useReceiptPrinter } from "./use-receipt-printer.ts"
 
 const pairedDevicesQueryKey = ["receiptPrinterDevices"] as const
 
@@ -109,11 +108,14 @@ function usePairedDevices() {
 function ReceiptPrinterSettings() {
   const { t } = useTranslation()
   const deviceEvolu = useAtomValue(deviceEvoluAtom)
-  const printer = receiptPrinterOf(
-    useDeviceEvoluQuery(receiptPrinterQuery).data[0]
-  )
-  const devices = usePairedDevices()
+  const choice = receiptPrinterChoice()
+  const printer = useReceiptPrinter()
   const [failure, setFailure] = useState<PrintFailure | null>(null)
+
+  const choose = (chosen: PairedPrinter) => {
+    setFailure(null)
+    selectReceiptPrinter(deviceEvolu, chosen)
+  }
 
   return (
     <>
@@ -125,18 +127,10 @@ function ReceiptPrinterSettings() {
           </CardDescription>
         </CardHeader>
         <CardContent gap={12}>
-          {devices.data === undefined ? (
-            <Skeleton h={56} />
+          {choice === "browserPicker" ? (
+            <BrowserPrinterChoice printer={printer} onChoose={choose} />
           ) : (
-            <PairedDeviceList
-              result={devices.data}
-              printer={printer}
-              onRetry={() => void devices.refetch()}
-              onChoose={(device) => {
-                setFailure(null)
-                selectReceiptPrinter(deviceEvolu, device)
-              }}
-            />
+            <PairedDeviceList printer={printer} onChoose={choose} />
           )}
         </CardContent>
         {printer === null ? null : (
@@ -163,22 +157,70 @@ function ReceiptPrinterSettings() {
   )
 }
 
-function PairedDeviceList({
-  result,
+function BrowserPrinterChoice({
   printer,
-  onRetry,
   onChoose,
 }: {
-  readonly result: Result<ReadonlyArray<PairedDevice>, ReceiptPrinterFailure>
   readonly printer: ReceiptPrinter | null
-  readonly onRetry: () => void
-  readonly onChoose: (device: PairedDevice) => void
+  readonly onChoose: (printer: PairedPrinter) => void
 }) {
   const { t } = useTranslation()
+  const [failure, setFailure] = useState<ReceiptPrinterFailure | null>(null)
+
+  const choose = async () => {
+    setFailure(null)
+    const chosen = await choosePrinterInBrowser()
+    if (!chosen.ok) setFailure(chosen.error)
+    else if (chosen.value !== null) onChoose(chosen.value)
+  }
+
+  return (
+    <>
+      {printer === null ? null : (
+        <OptionToggleGroup
+          value={printer.address}
+          options={[
+            { value: printer.address, icon: Printer, title: printer.name },
+          ]}
+          onChange={() => void choose()}
+        />
+      )}
+      {failure === null ? null : (
+        <FailureAlert failure={failure} retry={() => void choose()} />
+      )}
+      <XStack justify="flex-start">
+        <Button
+          variant="outline"
+          size="sm"
+          iconStart={Bluetooth}
+          label={t("settings.receiptPrinter.choosePrinter")}
+          onPress={() => void choose()}
+        />
+      </XStack>
+    </>
+  )
+}
+
+function PairedDeviceList({
+  printer,
+  onChoose,
+}: {
+  readonly printer: ReceiptPrinter | null
+  readonly onChoose: (device: PairedPrinter) => void
+}) {
+  const { t } = useTranslation()
+  const devices = usePairedDevices()
   const [showAll, setShowAll] = useState(false)
 
+  const result = devices.data
+  if (result === undefined) return <Skeleton h={56} />
   if (!result.ok)
-    return <FailureAlert failure={result.error} retry={onRetry} />
+    return (
+      <FailureAlert
+        failure={result.error}
+        retry={() => void devices.refetch()}
+      />
+    )
 
   const shown = result.value.filter(
     (device) =>

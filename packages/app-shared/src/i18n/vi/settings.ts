@@ -1807,6 +1807,8 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.receiptPrinter.showAll": "Hiện mọi thiết bị đã ghép nối",
   "settings.receiptPrinter.notPrinter": "Không phải máy in",
   "settings.receiptPrinter.remove": "Gỡ máy in",
+  "settings.receiptPrinter.choosePrinter": "Chọn máy in",
+  "settings.receiptPrinter.browserPrinter": "Máy in đã chọn trong trình duyệt",
   "settings.receiptPrinter.chosenGone":
     "Máy in {name} không còn ghép nối với điện thoại này.",
   "settings.receiptPrinter.charset.title": "Ký tự",
@@ -1848,6 +1850,10 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
     "Máy in không phản hồi. Hãy kiểm tra máy in đã bật và ở gần.",
   "settings.receiptPrinter.failure.writeFailed":
     "Máy in đã ngừng nhận lệnh in. Hãy thử lại.",
+  "settings.receiptPrinter.failure.noAnswerOrBluetoothOff":
+    "Máy in không phản hồi. Hãy kiểm tra Bluetooth đã bật, máy in đã bật và ở gần.",
+  "settings.receiptPrinter.failure.accessWithdrawn":
+    "Trình duyệt không còn quyền truy cập máy in. Hãy chọn lại.",
   "settings.receiptPrinter.tryAgain": "Thử lại",
   "settings.receiptPrinter.openAppSettings": "Mở cài đặt ứng dụng",
 } satisfies Record<keyof typeof enSettings, string>

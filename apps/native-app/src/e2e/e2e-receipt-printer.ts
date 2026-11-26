@@ -10,6 +10,10 @@ import { nativeEnv } from "../core/native-env.ts"
 import { queryClient } from "../core/query-client.ts"
 import { kvStore } from "../platform/kv-store.ts"
 import type { FinitoReceiptPrinterNativeModule } from "../platform/receipt-printer.ts"
+import type {
+  WebSerial,
+  WebSerialPort,
+} from "../platform/receipt-printer-web-serial.ts"
 
 export const e2eReceiptPrinterScenarios = [
   "paired",
@@ -106,6 +110,46 @@ export const createE2eReceiptPrinterModule = (
   openBluetoothSettings: () => {},
   addListener: () => ({ remove: () => {} }),
 })
+
+export const createE2eWebSerial = (): WebSerial => {
+  const granted = new Set<WebSerialPort>()
+  let writable: WritableStream<Uint8Array> | null = null
+  const port: WebSerialPort = {
+    get writable() {
+      return writable
+    },
+    open: () => {
+      writable = new WritableStream({ write: (chunk) => record(chunk) })
+      return Promise.resolve()
+    },
+    close: () => {
+      writable = null
+      return Promise.resolve()
+    },
+    forget: () => {
+      granted.delete(port)
+      return Promise.resolve()
+    },
+  }
+  return {
+    requestPort: () => {
+      granted.add(port)
+      return Promise.resolve(port)
+    },
+    getPorts: () => Promise.resolve([...granted]),
+  }
+}
+
+export const setE2eWebSerial = (on: boolean): void => {
+  if (!nativeEnv.EXPO_PUBLIC_PAYKY_E2E) return
+  if (on)
+    Object.defineProperty(navigator, "serial", {
+      configurable: true,
+      value: createE2eWebSerial(),
+    })
+  else Reflect.deleteProperty(navigator, "serial")
+  kvStore.removeItemSync(RELOAD_PROOF_PRINT_LOG_KEY)
+}
 
 let activeScenario: E2eReceiptPrinterScenario = "paired"
 let activeModule: FinitoReceiptPrinterNativeModule | null = null

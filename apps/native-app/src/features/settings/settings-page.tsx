@@ -1,9 +1,6 @@
 import { sqliteTrue } from "@evolu/common"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
-import {
-  receiptPrinterOf,
-  receiptPrinterQuery,
-} from "@payky/core/evolu/device-account"
+import { receiptPrinterQuery } from "@payky/core/evolu/device-account"
 import {
   cardSwitchioAccountQuery,
   cashRegisterAccountQuery,
@@ -27,7 +24,6 @@ import { Skeleton } from "../../components/ui/skeleton.tsx"
 import { VerticalNav } from "../../components/vertical-nav.tsx"
 import { homeModeLabelKeys } from "../../core/home-mode-labels.ts"
 import {
-  useDeviceEvoluQuery,
   useEvoluQuery,
   usePreloadDeviceEvoluQueries,
   usePreloadEvoluQueries,
@@ -50,6 +46,7 @@ import {
   usePrivacySettings,
 } from "./privacy/use-privacy-settings.ts"
 import { ProfileCard } from "./profile/profile-card.tsx"
+import { useReceiptPrinter } from "./receipt-printer/use-receipt-printer.ts"
 import { themeLabelKeys } from "./theme/theme-settings-page.tsx"
 
 /**
@@ -163,9 +160,7 @@ function HomeModesValue() {
 
 function ReceiptPrinterValue() {
   const { t } = useTranslation()
-  const printer = receiptPrinterOf(
-    useDeviceEvoluQuery(receiptPrinterQuery).data[0]
-  )
+  const printer = useReceiptPrinter()
   return (
     <SettingValue>
       {printer?.name ?? t("settings.receiptPrinter.nav.none")}
