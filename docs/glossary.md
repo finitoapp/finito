@@ -307,3 +307,18 @@ below (`opening-hours/0002`).
     (`connectionDeviceId`). Its account kind is `qerkoPayment`, its pairing
     the `qerkoPlugin` of the `standard` role, and each Qerko payment of a
     payment a **Qerko attempt** (`qerkoPaymentAttempt`).
+
+## Printing
+
+- **Receipt printer** (`ReceiptPrinter`, `docs/decisions/receipt-printer/`)
+  — a 58 mm Bluetooth ESC/POS printer paired with the phone and chosen on
+  Finito's Settings → Printer, per device (`deviceSettings.receiptPrinter*`,
+  never synced). Not the NEXGO N92's built-in printer, and not a card
+  terminal.
+- **Printer characters** (`ReceiptPrinterCharset`) — how a receipt printer
+  gets its letters: `windows-1250` (the default, the DIR-E58V), `cp852`
+  (Latin 2, a Goojprt switched to it) or `plain` (without diacritics, any
+  printer). Chosen per printer, read off the test page (`receipt-printer/0002`).
+- **Print row** (`PrintRow`, `packages/core/src/modules/shared/print-rows.ts`)
+  — one line of a print: text with an alignment and optional emphasis, or a
+  separator. Wrapped at 32 columns when encoded (`encodePrint`).
