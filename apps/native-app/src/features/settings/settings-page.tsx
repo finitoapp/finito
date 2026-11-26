@@ -1,6 +1,10 @@
 import { sqliteTrue } from "@evolu/common"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import {
+  receiptPrinterOf,
+  receiptPrinterQuery,
+} from "@payky/core/evolu/device-account"
+import {
   cardSwitchioAccountQuery,
   cashRegisterAccountQuery,
   fiatBankAccountQuery,
@@ -23,6 +27,7 @@ import { Skeleton } from "../../components/ui/skeleton.tsx"
 import { VerticalNav } from "../../components/vertical-nav.tsx"
 import { homeModeLabelKeys } from "../../core/home-mode-labels.ts"
 import {
+  useDeviceEvoluQuery,
   useEvoluQuery,
   usePreloadDeviceEvoluQueries,
   usePreloadEvoluQueries,
@@ -31,6 +36,7 @@ import { useFeatureEnabled } from "../../hooks/use-feature-enabled.ts"
 import { useTerminalHomeMode } from "../../hooks/use-terminal-home-mode.ts"
 import { useThemePreference } from "../../hooks/use-theme-preference.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
+import { isReceiptPrinterSupported } from "../../platform/receipt-printer.ts"
 import { isSwitchioSupported } from "../../platform/switchio.ts"
 import { type AppColors, useAppColors } from "../../theme/app-colors.ts"
 import { fontSize, fontWeight } from "../../theme/tokens.ts"
@@ -155,6 +161,18 @@ function HomeModesValue() {
   )
 }
 
+function ReceiptPrinterValue() {
+  const { t } = useTranslation()
+  const printer = receiptPrinterOf(
+    useDeviceEvoluQuery(receiptPrinterQuery).data[0]
+  )
+  return (
+    <SettingValue>
+      {printer?.name ?? t("settings.receiptPrinter.nav.none")}
+    </SettingValue>
+  )
+}
+
 function ThemeValue() {
   const { t } = useTranslation()
   return <SettingValue>{t(themeLabelKeys[useThemePreference()])}</SettingValue>
@@ -238,7 +256,7 @@ const settingsPageQueries = [
   cardSwitchioAccountQuery,
   eetSettingsQuery,
 ]
-const settingsPageDeviceQueries = [privacyQuery]
+const settingsPageDeviceQueries = [privacyQuery, receiptPrinterQuery]
 
 /** The settings groups follow web's order; unavailable native routes stay omitted. */
 export function SettingsPage() {
@@ -384,6 +402,20 @@ function SalesNav({ openingHours }: { readonly openingHours: boolean }) {
         ),
         href: "/settings/home-screen",
       },
+      ...(isReceiptPrinterSupported()
+        ? [
+            {
+              icon: "printer",
+              title: "settings.receiptPrinter.title",
+              value: (
+                <DeferredValue>
+                  <ReceiptPrinterValue />
+                </DeferredValue>
+              ),
+              href: "/settings/printer",
+            } as const,
+          ]
+        : []),
     ],
     t,
     colors

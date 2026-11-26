@@ -1753,4 +1753,58 @@ export const enSettings = {
   "offers.validity.backwards": "The end must not be before the start.",
   "offers.validity.since": "From {date}",
   "offers.validity.until": "Until {date}",
+  "settings.receiptPrinter.title": "Printer",
+  "settings.receiptPrinter.nav.none": "None",
+  "settings.receiptPrinter.printer.title": "Receipt printer",
+  "settings.receiptPrinter.printer.description":
+    "A Bluetooth printer paired with this phone. The choice stays on this device.",
+  "settings.receiptPrinter.empty":
+    "No printer is paired with this phone. Pair it in Android's Bluetooth settings with the PIN from its manual, often 0000.",
+  "settings.receiptPrinter.openBluetoothSettings": "Open Bluetooth settings",
+  "settings.receiptPrinter.showAll": "Show all paired devices",
+  "settings.receiptPrinter.notPrinter": "Not a printer",
+  "settings.receiptPrinter.remove": "Remove printer",
+  "settings.receiptPrinter.chosenGone":
+    "Printer {name} is no longer paired with this phone.",
+  "settings.receiptPrinter.charset.title": "Characters",
+  "settings.receiptPrinter.charset.description":
+    "How the printer gets its letters. Print a test page and choose the option whose line reads right.",
+  "settings.receiptPrinter.charset.windows1250.title": "Windows-1250",
+  "settings.receiptPrinter.charset.windows1250.description":
+    "Most printers sold in Czechia, such as the DIR-E58V.",
+  "settings.receiptPrinter.charset.cp852.title": "Latin 2",
+  "settings.receiptPrinter.charset.cp852.description":
+    "A printer set to code page 852, such as a Goojprt switched to it.",
+  "settings.receiptPrinter.charset.plain.title": "Without diacritics",
+  "settings.receiptPrinter.charset.plain.description":
+    "Any printer. Letters print without their accents.",
+  "settings.receiptPrinter.testPage": "Print test page",
+  "settings.receiptPrinter.testPage.sent": "Test page sent to {name}",
+  "settings.receiptPrinter.goojprt.title": "Goojprt printer",
+  "settings.receiptPrinter.goojprt.description":
+    "Experimental. A Goojprt printer prints Czech and Slovak letters only once it is switched to Latin 2.",
+  "settings.receiptPrinter.goojprt.action": "Switch to Latin 2",
+  "settings.receiptPrinter.goojprt.confirm.title":
+    "Switch the printer to Latin 2?",
+  "settings.receiptPrinter.goojprt.confirm.description":
+    "This changes a setting stored in the printer itself and is meant for Goojprt printers. Another printer may print nonsense or change in a way {appName} cannot undo.",
+  "settings.receiptPrinter.goojprt.confirm.cancel": "Cancel",
+  "settings.receiptPrinter.goojprt.switched.title": "Printer switched",
+  "settings.receiptPrinter.goojprt.switched.description":
+    "Print a test page and check the Latin 2 line?",
+  "settings.receiptPrinter.goojprt.switched.later": "Not now",
+  "settings.receiptPrinter.failure.unsupported":
+    "This device cannot print over Bluetooth.",
+  "settings.receiptPrinter.failure.bluetoothOff":
+    "Bluetooth is off. Turn it on and try again.",
+  "settings.receiptPrinter.failure.permissionDenied":
+    "Printing needs the nearby devices permission. Allow it in the app's settings.",
+  "settings.receiptPrinter.failure.notPaired":
+    "The printer is no longer paired with this phone. Pair it again or choose another printer.",
+  "settings.receiptPrinter.failure.noAnswer":
+    "The printer did not answer. Check that it is on and nearby.",
+  "settings.receiptPrinter.failure.writeFailed":
+    "The printer stopped taking the print. Try again.",
+  "settings.receiptPrinter.tryAgain": "Try again",
+  "settings.receiptPrinter.openAppSettings": "Open app settings",
 } as const

@@ -33,6 +33,7 @@ settings.lightningAddress.address.description: "Peňaženka musí podporovať LU
 settings.lightningAddress.error.verifyUnsupported: "Táto peňaženka neumožní Finitu overiť, či je invoice zaplatený (LUD-21 verify). Použite inú peňaženku."
 settings.lightningAddress.error.invalid: "Peňaženka odpovedala niečím, s čím Finito nevie pracovať."
 accountShare.warning.description: "Schválením dáte tejto aplikácii plný prístup k účtu a jeho peniazom. Podpora Finita vás o to nikdy nežiada."
+settings.receiptPrinter.goojprt.confirm.description: "Zmení nastavenie uložené priamo v tlačiarni a je určené pre tlačiarne Goojprt. Iná tlačiareň môže tlačiť nezmysly alebo sa zmeniť tak, že to Finito nevráti."
 paymentDetail.refunds.method.outside: "Mimo Finita"
 refund.dialog.method.outside: "Mimo Finita, napríklad na platobnom termináli"
 paymentWait.monetaWatch.unreachable: "Banka neodpovedá. Finito to skúša ďalej."

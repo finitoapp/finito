@@ -1796,4 +1796,58 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
     "Thời điểm kết thúc không được trước thời điểm bắt đầu.",
   "offers.validity.since": "Từ {date}",
   "offers.validity.until": "Đến {date}",
+  "settings.receiptPrinter.title": "Máy in",
+  "settings.receiptPrinter.nav.none": "Không có",
+  "settings.receiptPrinter.printer.title": "Máy in hóa đơn",
+  "settings.receiptPrinter.printer.description":
+    "Máy in Bluetooth đã ghép nối với điện thoại này. Lựa chọn chỉ áp dụng cho thiết bị này.",
+  "settings.receiptPrinter.empty":
+    "Chưa có máy in nào ghép nối với điện thoại này. Hãy ghép nối trong cài đặt Bluetooth của Android bằng mã PIN trong hướng dẫn của máy in, thường là 0000.",
+  "settings.receiptPrinter.openBluetoothSettings": "Mở cài đặt Bluetooth",
+  "settings.receiptPrinter.showAll": "Hiện mọi thiết bị đã ghép nối",
+  "settings.receiptPrinter.notPrinter": "Không phải máy in",
+  "settings.receiptPrinter.remove": "Gỡ máy in",
+  "settings.receiptPrinter.chosenGone":
+    "Máy in {name} không còn ghép nối với điện thoại này.",
+  "settings.receiptPrinter.charset.title": "Ký tự",
+  "settings.receiptPrinter.charset.description":
+    "Cách máy in nhận chữ. Hãy in trang thử và chọn tùy chọn có dòng đọc đúng.",
+  "settings.receiptPrinter.charset.windows1250.title": "Windows-1250",
+  "settings.receiptPrinter.charset.windows1250.description":
+    "Hầu hết máy in bán ở Séc, ví dụ DIR-E58V.",
+  "settings.receiptPrinter.charset.cp852.title": "Latin 2",
+  "settings.receiptPrinter.charset.cp852.description":
+    "Máy in đặt bảng mã 852, ví dụ Goojprt đã chuyển sang bảng mã đó.",
+  "settings.receiptPrinter.charset.plain.title": "Không dấu",
+  "settings.receiptPrinter.charset.plain.description":
+    "Mọi máy in. Chữ được in không có dấu.",
+  "settings.receiptPrinter.testPage": "In trang thử",
+  "settings.receiptPrinter.testPage.sent": "Đã gửi trang thử tới {name}",
+  "settings.receiptPrinter.goojprt.title": "Máy in Goojprt",
+  "settings.receiptPrinter.goojprt.description":
+    "Thử nghiệm. Máy in Goojprt chỉ in được chữ tiếng Séc và tiếng Slovakia sau khi chuyển sang Latin 2.",
+  "settings.receiptPrinter.goojprt.action": "Chuyển sang Latin 2",
+  "settings.receiptPrinter.goojprt.confirm.title":
+    "Chuyển máy in sang Latin 2?",
+  "settings.receiptPrinter.goojprt.confirm.description":
+    "Thao tác này thay đổi một cài đặt lưu ngay trong máy in và dành cho máy in Goojprt. Máy in khác có thể in sai hoặc bị thay đổi theo cách {appName} không hoàn tác được.",
+  "settings.receiptPrinter.goojprt.confirm.cancel": "Hủy",
+  "settings.receiptPrinter.goojprt.switched.title": "Đã chuyển máy in",
+  "settings.receiptPrinter.goojprt.switched.description":
+    "In trang thử và kiểm tra dòng Latin 2?",
+  "settings.receiptPrinter.goojprt.switched.later": "Để sau",
+  "settings.receiptPrinter.failure.unsupported":
+    "Thiết bị này không in được qua Bluetooth.",
+  "settings.receiptPrinter.failure.bluetoothOff":
+    "Bluetooth đang tắt. Hãy bật lên rồi thử lại.",
+  "settings.receiptPrinter.failure.permissionDenied":
+    "Việc in cần quyền Thiết bị lân cận. Hãy cho phép trong cài đặt của ứng dụng.",
+  "settings.receiptPrinter.failure.notPaired":
+    "Máy in không còn ghép nối với điện thoại này. Hãy ghép nối lại hoặc chọn máy in khác.",
+  "settings.receiptPrinter.failure.noAnswer":
+    "Máy in không phản hồi. Hãy kiểm tra máy in đã bật và ở gần.",
+  "settings.receiptPrinter.failure.writeFailed":
+    "Máy in đã ngừng nhận lệnh in. Hãy thử lại.",
+  "settings.receiptPrinter.tryAgain": "Thử lại",
+  "settings.receiptPrinter.openAppSettings": "Mở cài đặt ứng dụng",
 } satisfies Record<keyof typeof enSettings, string>

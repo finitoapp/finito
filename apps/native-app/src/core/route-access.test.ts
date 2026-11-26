@@ -89,6 +89,7 @@ describe("native route access", () => {
     expect(requiredPermission("/settings/about/terms")).toBeNull()
     expect(requiredPermission("/settings/language")).toBeNull()
     expect(requiredPermission("/settings/theme")).toBeNull()
+    expect(requiredPermission("/settings/printer")).toBeNull()
     expect(requiredPermission("/notifications")).toBeNull()
     expect(requiredPermission("/settings/home-screen")).toBe("settings")
     expect(requiredPermission("/settings/profile")).toBe("admin")

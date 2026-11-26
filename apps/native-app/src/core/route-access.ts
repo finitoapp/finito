@@ -39,6 +39,7 @@ export type NativeRoutePath =
   | "/settings/about/privacy"
   | "/settings/language"
   | "/settings/theme"
+  | "/settings/printer"
   | "/notifications"
   | "/settings/home-screen"
   | "/settings/profile"
@@ -155,6 +156,8 @@ export const routeAccess = {
   "/settings/language": "free",
   // Like web's `_terminal/settings/theme`.
   "/settings/theme": "free",
+  // Finito only, no web route: this device's own printer, free like the language and theme (receipt-printer/0001).
+  "/settings/printer": "free",
   // Web's `_terminal/notifications`, a tab on native (navigation/0004): nothing to protect yet (access/0012).
   "/notifications": "free",
   // Web's `_terminal/settings/home-screen`, the modes home offers (navigation/0004; access/0002: `settings`).

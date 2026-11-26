@@ -1,0 +1,24 @@
+appId: ${APP_ID}
+tags: [receipt-printer]
+---
+- runFlow: ../../subflows/seed-onboarding.yaml
+- openLink: "${BASE_URL}e2e/fake?receiptPrinter=no-answer&next=/settings/printer"
+- extendedWaitUntil:
+    visible: MPT-II
+    timeout: 30000
+- tapOn: MPT-II
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["settings.receiptPrinter.testPage"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.receiptPrinter.testPage"]}
+- extendedWaitUntil:
+    visible: ${output.t["settings.receiptPrinter.failure.noAnswer"]}
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: ${output.t["settings.receiptPrinter.tryAgain"]}
