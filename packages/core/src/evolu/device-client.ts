@@ -14,6 +14,7 @@ import {
   type Task,
 } from "@evolu/common"
 import { z } from "zod"
+import { receiptPrinterCharsets } from "../integrations/escpos/escpos-charsets.ts"
 import { DeviceId } from "../modules/device/device-types.ts"
 import { MasterKeySchema } from "../modules/shared/key-derivation.ts"
 import {
@@ -88,6 +89,7 @@ const AiAssistantAccessSchema = z.enum(["off", "public", "all"])
  * reduce-motion setting says, always, or never.
  */
 const DeviceAnimationsSchema = z.enum(["system", "on", "off"])
+const ReceiptPrinterCharsetSchema = z.enum(receiptPrinterCharsets)
 
 export type DeviceLanguage = z.output<typeof DeviceLanguageSchema>
 export type DeviceTheme = z.output<typeof DeviceThemeSchema>
@@ -263,6 +265,9 @@ const deviceEvoluSchema = {
      * write; write it through `setDeviceAnimations`.
      */
     animations: DeviceAnimationsSchema.nullable(),
+    receiptPrinterAddress: NonEmptyString255Schema.nullable(),
+    receiptPrinterName: NonEmptyString255Schema.nullable(),
+    receiptPrinterCharset: ReceiptPrinterCharsetSchema.nullable(),
   },
 } as const
 

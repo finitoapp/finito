@@ -11,6 +11,10 @@ import {
   type WebSocketUrl,
   WebSocketUrlFromString,
 } from "@evolu/common"
+import {
+  defaultReceiptPrinterCharset,
+  type ReceiptPrinterCharset,
+} from "../integrations/escpos/escpos-charsets.ts"
 import type { DeviceId } from "../modules/device/device-types.ts"
 import {
   createMasterKey,
@@ -588,6 +592,74 @@ export function setServiceProxyEnabled(
       id: deviceSettingsId,
       serviceProxyEnabled: enabled ? sqliteTrue : sqliteFalse,
     },
+    options
+  )
+}
+
+export const receiptPrinterQuery = createDeviceQuery((db) =>
+  db
+    .selectFrom("deviceSettings")
+    .select([
+      "id",
+      "receiptPrinterAddress",
+      "receiptPrinterName",
+      "receiptPrinterCharset",
+    ])
+    .where("id", "=", deviceSettingsId)
+)
+
+export interface PairedPrinter {
+  readonly address: NonEmptyString255
+  readonly name: NonEmptyString255
+}
+
+export interface ReceiptPrinter extends PairedPrinter {
+  readonly charset: ReceiptPrinterCharset
+}
+
+export const receiptPrinterOf = (
+  row:
+    | Pick<
+        DeviceSettingsRow,
+        "receiptPrinterAddress" | "receiptPrinterName" | "receiptPrinterCharset"
+      >
+    | null
+    | undefined
+): ReceiptPrinter | null =>
+  row?.receiptPrinterAddress === null ||
+  row?.receiptPrinterAddress === undefined
+    ? null
+    : {
+        address: row.receiptPrinterAddress,
+        name: row.receiptPrinterName ?? row.receiptPrinterAddress,
+        charset: row.receiptPrinterCharset ?? defaultReceiptPrinterCharset,
+      }
+
+export function selectReceiptPrinter(
+  deviceEvolu: DeviceEvolu,
+  printer: PairedPrinter | null,
+  options?: MutationOptions
+) {
+  deviceEvolu.update(
+    "deviceSettings",
+    {
+      id: deviceSettingsId,
+      receiptPrinterAddress: printer?.address ?? null,
+      receiptPrinterName: printer?.name ?? null,
+      receiptPrinterCharset: null,
+    },
+    options
+  )
+}
+
+export function setReceiptPrinterCharset(
+  deviceEvolu: DeviceEvolu,
+  charset: ReceiptPrinterCharset,
+  options?: MutationOptions
+) {
+  deviceEvolu.update(
+    "deviceSettings",
+    { id: deviceSettingsId, receiptPrinterCharset: charset },
     options
   )
 }

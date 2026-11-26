@@ -15,9 +15,13 @@ import {
   isServiceProxyEnabled,
   markDemoAccountSeeded,
   NOSTR_PICTURE_DATA_MAX_LENGTH,
+  receiptPrinterOf,
+  receiptPrinterQuery,
   removeDeviceAccount,
   resolveTransportUrl,
+  selectReceiptPrinter,
   serviceProxySettingQuery,
+  setReceiptPrinterCharset,
   setServiceProxyEnabled,
   storableNostrName,
   storableNostrPicture,
@@ -419,5 +423,54 @@ describe("setServiceProxyEnabled", () => {
     await expect
       .poll(() => deviceEvolu.loadQuery(serviceProxySettingQuery))
       .toEqual([{ id: deviceSettingsId, serviceProxyEnabled: sqliteFalse }])
+  })
+})
+
+describe("selectReceiptPrinter", () => {
+  const mptII = {
+    address: NonEmptyString255("00:11:22:33:44:55"),
+    name: NonEmptyString255("MPT-II"),
+  }
+
+  test("keeps the chosen printer and its characters on this device's settings row", async () => {
+    await using test = await createTestDeviceEvolu()
+    const { deviceEvolu } = test
+    const receiptPrinter = async () =>
+      receiptPrinterOf((await deviceEvolu.loadQuery(receiptPrinterQuery))[0])
+
+    updateDeviceSettings(deviceEvolu, { language: "cs" })
+    await expect.poll(receiptPrinter).toBeNull()
+
+    selectReceiptPrinter(deviceEvolu, mptII)
+    await expect
+      .poll(receiptPrinter)
+      .toEqual({ ...mptII, charset: "windows-1250" })
+
+    setReceiptPrinterCharset(deviceEvolu, "cp852")
+    await expect.poll(receiptPrinter).toEqual({ ...mptII, charset: "cp852" })
+
+    selectReceiptPrinter(deviceEvolu, null)
+    await expect.poll(receiptPrinter).toBeNull()
+  })
+
+  test("starts a newly chosen printer at Windows-1250", async () => {
+    await using test = await createTestDeviceEvolu()
+    const { deviceEvolu } = test
+    const receiptPrinter = async () =>
+      receiptPrinterOf((await deviceEvolu.loadQuery(receiptPrinterQuery))[0])
+
+    updateDeviceSettings(deviceEvolu, { language: "cs" })
+    selectReceiptPrinter(deviceEvolu, mptII)
+    setReceiptPrinterCharset(deviceEvolu, "plain")
+    await expect.poll(receiptPrinter).toMatchObject({ charset: "plain" })
+
+    const goojprt = {
+      address: NonEmptyString255("66:77:88:99:AA:BB"),
+      name: NonEmptyString255("PT-210"),
+    }
+    selectReceiptPrinter(deviceEvolu, goojprt)
+    await expect
+      .poll(receiptPrinter)
+      .toEqual({ ...goojprt, charset: "windows-1250" })
   })
 })

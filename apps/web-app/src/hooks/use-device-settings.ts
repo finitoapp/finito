@@ -42,7 +42,7 @@ const deviceSettingsQuery = createDeviceQuery((db) =>
  * does not offer.
  */
 function withDeviceSettingsDefaults(
-  row: Omit<DeviceSettingsRow, "serviceProxyEnabled" | "animations"> | undefined
+  row: Pick<DeviceSettingsRow, keyof DeviceSettings> | undefined
 ): DeviceSettings {
   const defaults = getDefaultDeviceSettings()
   const language = row?.language ?? defaults.language
