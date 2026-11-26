@@ -88,6 +88,11 @@ import {
   releaseE2eMigrations,
 } from "./e2e-hold-migration.ts"
 import { setE2eOffline } from "./e2e-network.ts"
+import {
+  e2eReceiptPrinterScenarios,
+  readE2eReceiptPrinterLog,
+  setE2eReceiptPrinterScenario,
+} from "./e2e-receipt-printer.ts"
 import { e2eSparkPresetNames, setE2eSparkPreset } from "./e2e-spark-presets.ts"
 import {
   e2eSwitchioScenarios,
@@ -122,6 +127,7 @@ const FakeParams = z.object({
   spark: z.enum(e2eSparkPresetNames).optional(),
   cashu: z.enum(["manual", "autopay", "off"]).optional(),
   switchio: z.enum([...e2eSwitchioScenarios, "off"]).optional(),
+  receiptPrinter: z.enum([...e2eReceiptPrinterScenarios, "off"]).optional(),
 })
 
 export const e2eActions: Readonly<Record<string, E2eAction>> = {
@@ -178,11 +184,15 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
    * in-app instead of opening another link.
    */
   fake: async (_run, params) => {
-    const { spark, cashu, switchio } = FakeParams.parse(params)
+    const { spark, cashu, switchio, receiptPrinter } = FakeParams.parse(params)
     if (spark !== undefined) setE2eSparkPreset(spark)
     if (cashu !== undefined) setE2eCashu(cashu === "off" ? null : cashu)
     if (switchio !== undefined)
       setE2eSwitchioScenario(switchio === "off" ? null : switchio)
+    if (receiptPrinter !== undefined)
+      setE2eReceiptPrinterScenario(
+        receiptPrinter === "off" ? null : receiptPrinter
+      )
     return undefined
   },
 
@@ -263,6 +273,11 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
    * fake mint; prints how many it paid.
    */
   cashuPayQuotes: async () => String(payE2eCashuQuotes()),
+
+  receiptPrinterLog: async () => {
+    const { prints, switches, testLetters } = readE2eReceiptPrinterLog()
+    return `prints:${prints} switches:${switches} testLetters:${testLetters}`
+  },
 
   /**
    * web's `createUnregisteredMnemonic`: a fresh recovery phrase no relay

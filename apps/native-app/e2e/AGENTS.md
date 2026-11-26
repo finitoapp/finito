@@ -155,6 +155,13 @@ assertions.
   `reversal-declined`, `refund-unknown`, `closure-unknown`,
   `restored-approved`, `not-installed`, ...) and keeps its transactions and
   batch in memory, so a link that reloads web loses them.
+  `receiptPrinter=<scenario>` (`e2e-receipt-printer.ts`, `off` to drop it)
+  stands a fake Bluetooth printer in: `paired` lists "MPT-II" and a pair of
+  headphones and takes every print, `none-paired`, `no-answer`,
+  `bluetooth-off`, `permission-denied` and `not-paired` fail as named. It
+  keeps a count of what it printed in the key-value store, so the
+  `receiptPrinterLog` action still reads it after a link reloads web
+  (`prints:<n> switches:<n> testLetters:<n>`); turning the fake on clears it.
 - `offline` is web's `context.setOffline(true)` for the restore sync screen
   only (`e2e-network.ts`: that screen reads the device as offline, requests
   still go out) until the app restarts, so move on with `next=`;
