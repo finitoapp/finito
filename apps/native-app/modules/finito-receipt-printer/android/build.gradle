@@ -1,0 +1,15 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'fit.finito.receiptprinter'
+version = '1.0.0'
+
+android {
+  namespace "fit.finito.receiptprinter"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
