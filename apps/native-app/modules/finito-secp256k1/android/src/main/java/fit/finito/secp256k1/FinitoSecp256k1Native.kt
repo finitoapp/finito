@@ -20,4 +20,16 @@ internal object FinitoSecp256k1Native {
   @JvmStatic external fun add(a: ByteArray, b: ByteArray): ByteArray?
 
   @JvmStatic external fun decompress(point: ByteArray): ByteArray?
+
+  @JvmStatic external fun signSchnorr(
+    message: ByteArray,
+    secretKey: ByteArray,
+    auxRand: ByteArray,
+  ): ByteArray?
+
+  @JvmStatic external fun verifySchnorr(
+    signature: ByteArray,
+    message: ByteArray,
+    publicKey: ByteArray,
+  ): Boolean
 }

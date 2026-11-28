@@ -3,7 +3,6 @@ import { bytesToHex } from "@noble/hashes/utils.js"
 import type { AbstractSimplePool } from "nostr-tools/abstract-pool"
 import { npubEncode } from "nostr-tools/nip19"
 import { SimplePool } from "nostr-tools/pool"
-import { finalizeEvent } from "nostr-tools/pure"
 import { normalizeURL } from "nostr-tools/utils"
 import { z } from "zod"
 
@@ -17,6 +16,7 @@ import type { NonEmptyString255 } from "../../modules/shared/schema.ts"
 import { secp256k1PublicKey } from "../../modules/shared/secp256k1-public-key.ts"
 import { shortenMiddle } from "../../utils/shorten-middle.ts"
 import { jsonCodec } from "../../zod-utils.ts"
+import { finalizeNostrEvent, verifyNostrEvent } from "./nostr-crypto.ts"
 
 const PROFILE_KIND = 0
 export const RELAY_MAX_WAIT_MS = 6_000
@@ -43,7 +43,14 @@ export const createNostrDep = (relays: ReadonlyArray<string>): NostrDep => {
   // Pings close a socket that died silently (a phone asleep, a dropped NAT
   // mapping), so the next publish reconnects instead of timing out and the
   // live chat subscription reports its close instead of going quiet.
-  sharedPool ??= new SimplePool({ enablePing: true })
+  if (sharedPool === undefined) {
+    sharedPool = new SimplePool({ enablePing: true })
+    // Every event a relay sends is checked, on native code where the
+    // platform has it (`installNostrNativeCrypto`). Set before the first
+    // relay connects, which takes the pool's check; SimplePool's options
+    // leave it out of their type.
+    sharedPool.verifyEvent = verifyNostrEvent
+  }
   return {
     nostr: {
       relays,
@@ -219,7 +226,7 @@ export const publishNostrProfile =
   > =>
   async (run) => {
     const { pool, relays } = run.deps.nostr
-    const event = finalizeEvent(
+    const event = finalizeNostrEvent(
       {
         kind: PROFILE_KIND,
         created_at: Math.floor(run.deps.date.now().getTime() / 1000),

@@ -1,10 +1,14 @@
 // The JNI half of modules/finito-secp256k1: libsecp256k1's key creation,
 // point multiplication, addition and parsing, each returning the uncompressed
-// point (65 bytes), or null for input libsecp256k1 rejects.
+// point (65 bytes), or null for input libsecp256k1 rejects, and BIP-340
+// Schnorr signing and verification.
 #include <jni.h>
 #include <stddef.h>
+#include <string.h>
 
 #include "secp256k1.h"
+#include "secp256k1_extrakeys.h"
+#include "secp256k1_schnorrsig.h"
 
 static secp256k1_context *context = NULL;
 
@@ -93,4 +97,41 @@ Java_fit_finito_secp256k1_FinitoSecp256k1Native_decompress(JNIEnv *env,
   secp256k1_pubkey parsed;
   if (!parse(env, point, &parsed)) return NULL;
   return serialize(env, &parsed);
+}
+
+// Whether `signature` (64 bytes) signs the 32-byte `message` by the x-only
+// `publicKey` (32 bytes); false for input of any other length too.
+JNIEXPORT jboolean JNICALL
+Java_fit_finito_secp256k1_FinitoSecp256k1Native_verifySchnorr(
+    JNIEnv *env, jclass type, jbyteArray signature, jbyteArray message,
+    jbyteArray publicKey) {
+  unsigned char sig[64], msg[32], key[32];
+  secp256k1_xonly_pubkey parsed;
+  return copy(env, signature, sig, 64) && copy(env, message, msg, 32) &&
+         copy(env, publicKey, key, 32) &&
+         secp256k1_xonly_pubkey_parse(context, &parsed, key) &&
+         secp256k1_schnorrsig_verify(context, sig, msg, sizeof(msg), &parsed);
+}
+
+// The 64-byte BIP-340 signature of the 32-byte `message` by `secretKey` (32
+// bytes), with `auxRand` (32 fresh random bytes) as its auxiliary data; null
+// for a key libsecp256k1 rejects.
+JNIEXPORT jbyteArray JNICALL
+Java_fit_finito_secp256k1_FinitoSecp256k1Native_signSchnorr(
+    JNIEnv *env, jclass type, jbyteArray message, jbyteArray secretKey,
+    jbyteArray auxRand) {
+  unsigned char msg[32], key[32], aux[32], sig[64];
+  secp256k1_keypair keypair;
+  int signed_ = copy(env, message, msg, 32) && copy(env, secretKey, key, 32) &&
+                copy(env, auxRand, aux, 32) &&
+                secp256k1_keypair_create(context, &keypair, key) &&
+                secp256k1_schnorrsig_sign32(context, sig, msg, &keypair, aux);
+  // The secret leaves no copy behind on this stack.
+  memset(key, 0, sizeof(key));
+  memset(&keypair, 0, sizeof(keypair));
+  if (!signed_) return NULL;
+  jbyteArray result = (*env)->NewByteArray(env, 64);
+  if (result != NULL)
+    (*env)->SetByteArrayRegion(env, result, 0, 64, (const jbyte *)sig);
+  return result;
 }

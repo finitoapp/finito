@@ -7,13 +7,8 @@ import {
   randomBytes,
   utf8ToBytes,
 } from "@noble/hashes/utils.js"
-import { decrypt, encrypt, getConversationKey } from "nostr-tools/nip44"
-import {
-  type Event,
-  finalizeEvent,
-  generateSecretKey,
-  getPublicKey,
-} from "nostr-tools/pure"
+import { decrypt, encrypt } from "nostr-tools/nip44"
+import { type Event, generateSecretKey } from "nostr-tools/pure"
 import { z } from "zod"
 
 import type { DateDep } from "../../deps.ts"
@@ -30,6 +25,11 @@ import {
   type NostrDep,
   RELAY_MAX_WAIT_MS,
 } from "./nostr-client.ts"
+import {
+  finalizeNostrEvent,
+  nostrConversationKey,
+  nostrPublicKey,
+} from "./nostr-crypto.ts"
 
 /**
  * Moves an account to another device (account/0012): the source shows a
@@ -219,7 +219,7 @@ const createChannel = (
     readonly onClose: () => void
   }
 ) => {
-  const pubkey = getPublicKey(secretKey)
+  const pubkey = nostrPublicKey(secretKey)
   const seen = new Set<string>()
   let closed = false
   let resubscribes = 0
@@ -261,7 +261,7 @@ const createChannel = (
 
   const send = async (to: string, message: Message): Promise<boolean> => {
     const now = Math.floor(date.now().getTime() / 1000)
-    const event = finalizeEvent(
+    const event = finalizeNostrEvent(
       {
         kind: PAYKY_PAIR_KIND,
         created_at: now,
@@ -271,7 +271,7 @@ const createChannel = (
         ],
         content: encrypt(
           JSON.stringify(message),
-          getConversationKey(secretKey, to)
+          nostrConversationKey(secretKey, to)
         ),
       },
       secretKey
@@ -286,7 +286,10 @@ const createChannel = (
   /** The plaintext, or `null` when it is not encrypted to this key. */
   const open = (event: Event): string | null => {
     try {
-      return decrypt(event.content, getConversationKey(secretKey, event.pubkey))
+      return decrypt(
+        event.content,
+        nostrConversationKey(secretKey, event.pubkey)
+      )
     } catch {
       return null
     }
@@ -368,7 +371,7 @@ export const startTransferSource = (
   let state: TransferSourceState = {
     phase: "waiting",
     uri: encodePairUri({
-      pk: getPublicKey(secretKey),
+      pk: nostrPublicKey(secretKey),
       s: bytesToHex(sessionSecret),
       r: relays,
     }),
