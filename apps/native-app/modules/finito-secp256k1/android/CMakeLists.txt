@@ -5,19 +5,24 @@ include(FetchContent)
 
 # Bitcoin Core's libsecp256k1, fetched by its release tarball's hash, built
 # static into the JNI library below with what Finito calls and nothing more:
-# no optional modules, and small precomputed tables. The verification table
-# (ECMULT_WINDOW_SIZE), 1 MB at its default, serves only the signature checks
-# Finito never makes through it; key generation keeps a 22 KiB table.
+# BIP-340 Schnorr signing and verification (its schnorrsig module and the
+# extrakeys one it needs) for Nostr events, no other optional module, and
+# small precomputed tables. Key generation keeps a 22 KiB table and
+# verification a window of 8, 8 KiB, where the default 15 takes 1 MB to make
+# each check a fraction of a millisecond faster.
 set(BUILD_SHARED_LIBS OFF)
-set(SECP256K1_ECMULT_WINDOW_SIZE 2 CACHE STRING "" FORCE)
+set(SECP256K1_ECMULT_WINDOW_SIZE 8 CACHE STRING "" FORCE)
 set(SECP256K1_ECMULT_GEN_KB 22 CACHE STRING "" FORCE)
 set(SECP256K1_INSTALL OFF CACHE BOOL "" FORCE)
 set(SECP256K1_BUILD_BENCHMARK OFF CACHE BOOL "" FORCE)
 set(SECP256K1_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(SECP256K1_BUILD_EXHAUSTIVE_TESTS OFF CACHE BOOL "" FORCE)
 set(SECP256K1_BUILD_CTIME_TESTS OFF CACHE BOOL "" FORCE)
-foreach(module ECDH RECOVERY EXTRAKEYS SCHNORRSIG MUSIG ELLSWIFT SILENTPAYMENTS)
+foreach(module ECDH RECOVERY MUSIG ELLSWIFT SILENTPAYMENTS)
   set(SECP256K1_ENABLE_MODULE_${module} OFF CACHE BOOL "" FORCE)
+endforeach()
+foreach(module EXTRAKEYS SCHNORRSIG)
+  set(SECP256K1_ENABLE_MODULE_${module} ON CACHE BOOL "" FORCE)
 endforeach()
 
 FetchContent_Declare(

@@ -7,16 +7,12 @@ import {
   Reaction,
   Seal,
 } from "nostr-tools/kinds"
-import { decrypt, getConversationKey } from "nostr-tools/nip44"
-import { createRumor, createSeal, createWrap } from "nostr-tools/nip59"
+import { decrypt } from "nostr-tools/nip44"
 import {
   type Event,
   type EventTemplate,
-  finalizeEvent,
   getEventHash,
-  getPublicKey,
   type VerifiedEvent,
-  verifyEvent,
 } from "nostr-tools/pure"
 import { normalizeURL } from "nostr-tools/utils"
 import { z } from "zod"
@@ -39,6 +35,15 @@ import {
   publishReasons,
   RELAY_MAX_WAIT_MS,
 } from "./nostr-client.ts"
+import {
+  createNostrRumor,
+  createNostrSeal,
+  createNostrWrap,
+  finalizeNostrEvent,
+  nostrConversationKey,
+  nostrPublicKey,
+  verifyNostrEvent,
+} from "./nostr-crypto.ts"
 
 /**
  * The support chat is one NIP-17 group per account: the account's own Nostr
@@ -157,7 +162,7 @@ const decryptJson = <T>(
   secretKey: NostrSecretKey,
   pubkey: string
 ) =>
-  z.safeDecode(codec, decrypt(payload, getConversationKey(secretKey, pubkey)))
+  z.safeDecode(codec, decrypt(payload, nostrConversationKey(secretKey, pubkey)))
 
 const pTagValues = (tags: ReadonlyArray<ReadonlyArray<string>>) =>
   tags.flatMap(([name, value]) =>
@@ -189,7 +194,11 @@ export const unwrapVerifiedRumor = ({
   if (wrap.kind !== GiftWrap) return null
   try {
     const seal = decryptJson(SealJson, wrap.content, secretKey, wrap.pubkey)
-    if (!seal.success || seal.data.kind !== Seal || !verifyEvent(seal.data)) {
+    if (
+      !seal.success ||
+      seal.data.kind !== Seal ||
+      !verifyNostrEvent(seal.data)
+    ) {
       return null
     }
     const parsed = decryptJson(
@@ -238,7 +247,7 @@ export const decodeSupportWrap = ({
   const type = rumor === null ? undefined : chatKindTypes[rumor.kind]
   if (rumor === null || type === undefined) return null
 
-  const me = getPublicKey(secretKey)
+  const me = nostrPublicKey(secretKey)
   const lineUps = [team.pubkeys, ...team.formerTeams]
   const room = rumorRoom(rumor)
   const belongs =
@@ -301,7 +310,7 @@ export const queryWithAuth = (
 export const authSigner =
   (secretKey: NostrSecretKey) =>
   async (template: EventTemplate): Promise<VerifiedEvent> =>
-    finalizeEvent(template, secretKey)
+    finalizeNostrEvent(template, secretKey)
 
 const unique = (relays: ReadonlyArray<string>): ReadonlyArray<string> => [
   ...new Set(relays),
@@ -340,7 +349,7 @@ export const loadDmInbox =
     ])
     const filter = {
       kinds: [DirectMessageRelaysList],
-      authors: [getPublicKey(secretKey)],
+      authors: [nostrPublicKey(secretKey)],
     }
     const startedAt = date.now().getTime()
     const answers = await Promise.all(
@@ -464,7 +473,7 @@ export const publishDmRelayList =
     NostrDep & MasterKeyDep & DateDep
   > =>
   async (run) => {
-    const list = finalizeEvent(
+    const list = finalizeNostrEvent(
       {
         kind: DirectMessageRelaysList,
         created_at: Math.floor(run.deps.date.now().getTime() / 1000),
@@ -550,7 +559,7 @@ export const fetchSupportMessages =
       relays,
       {
         kinds: [GiftWrap],
-        "#p": [getPublicKey(secretKey)],
+        "#p": [nostrPublicKey(secretKey)],
         since: now - HISTORY_SECONDS - WRAP_BACKDATE_SECONDS,
       },
       secretKey
@@ -620,7 +629,7 @@ export const subscribeSupportMessages = (
     [...readRelays(team, inbox)],
     {
       kinds: [GiftWrap],
-      "#p": [getPublicKey(secretKey)],
+      "#p": [nostrPublicKey(secretKey)],
       since: Math.floor(date.now().getTime() / 1000) - WRAP_BACKDATE_SECONDS,
     },
     {
@@ -697,7 +706,7 @@ export const sendSupportMessage =
   async (run) => {
     const { nostr } = run.deps
     const secretKey = deriveNostrSecretKey(run.deps.masterKey)
-    const me = getPublicKey(secretKey)
+    const me = nostrPublicKey(secretKey)
     const now = Math.floor(run.deps.date.now().getTime() / 1000)
     const publish = (relays: ReadonlyArray<string>, event: Event) =>
       Promise.allSettled(
@@ -707,7 +716,7 @@ export const sendSupportMessage =
         })
       )
 
-    const rumor = createRumor(
+    const rumor = createNostrRumor(
       {
         kind: PrivateDirectMessage,
         created_at: now,
@@ -720,7 +729,11 @@ export const sendSupportMessage =
       secretKey
     )
     const wrapFor = (pubkey: string) =>
-      createWrap(createSeal(rumor, secretKey, pubkey), pubkey)
+      createNostrWrap(
+        createNostrSeal(rumor, secretKey, pubkey, now),
+        pubkey,
+        now
+      )
 
     const results = (
       await Promise.all(
