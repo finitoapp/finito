@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+/*
+ * Finito's look, as finito.fit's landing draws it (`.landing` in
+ * `apps/landing/src/features/landing/landing.css`): a white page, cool grey
+ * fields, the gold of the logo's rim as the one hue, Manrope, no borders.
+ */
+:root {
+  color-scheme: light dark;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.255 0.02 255);
+  --card: oklch(0.965 0.002 255);
+  --muted-foreground: oklch(0.56 0.016 250);
+  --primary: oklch(0.83 0.16 88);
+  --primary-foreground: oklch(0.22 0.02 80);
+  /* The gold as a thin line or bold type, deeper on a light page so it reads. */
+  --ink: oklch(0.66 0.14 88);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: oklch(0.181 0.005 248.1);
+    --foreground: oklch(0.955 0.002 247.8);
+    --card: oklch(0.292 0.008 255.6);
+    --muted-foreground: oklch(0.814 0.009 236.6);
+    --ink: oklch(0.86 0.15 88);
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ink: var(--ink);
+  --font-sans: Manrope, ui-sans-serif, system-ui, sans-serif;
+}
