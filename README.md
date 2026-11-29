@@ -51,9 +51,10 @@ Finito is the Expo + React Native + Tamagui app in `apps/native-app`. From
 the repository root:
 
 ```bash
-bun run native:android  # build and install a development client on Android
-bun run dev:native      # start Metro for an installed development client
-bun run native:web      # run the PWA in the browser
+bun run native:android     # build and install a development client on Android
+bun run dev:native         # start Metro for an installed development client
+bun run native:web         # run the PWA in the browser
+bun run dev:business-site  # the business site (Next.js) on localhost:3000
 ```
 
 `native:android` generates the Android project locally (`apps/native-app/android`
@@ -62,9 +63,10 @@ Finito. After adding or upgrading a native module, run it again; restarting
 Metro is not enough. The root native commands build `packages/core` first.
 
 ```bash
-bun run build:native:web  # the PWA export deployed to app.finito.fit
-bun run build:native      # the Android and iOS bundles into apps/native-app/dist
-bun run check:native      # native TypeScript, also part of bun run check
+bun run build:native:web     # the PWA export deployed to app.finito.fit
+bun run build:native         # the Android and iOS bundles into apps/native-app/dist
+bun run build:business-site  # the business site, deployed to sites.finito.fit
+bun run check:native         # native TypeScript, also part of bun run check
 ```
 
 Releases, the Android build and the deployments are described in
@@ -96,6 +98,10 @@ bun run google-play:assets       # the Google Play listing, into apps/native-app
   Vietnamese translations the apps use (Vietnamese in Finito only).
 - `apps/landing`: the marketing site, built as finito.fit
   (`PAYKY_LANDING_BRAND=finito`, see [landing deployment](docs/landing-deployment.md)).
+- `apps/business-site`: the Next.js app that serves each business's public
+  page at `sites.finito.fit/<slug>`, read from the account's site owner
+  (`docs/decisions/business-site/`, [deployment](docs/finito-deployment.md)); an
+  experimental feature, set up in Finito under About → For developers.
 - `apps/cli`: local commands over the same data.
 - `packages/doc-mockups`: the phone frame and the shared composition of the
   screenshots.
@@ -201,6 +207,7 @@ after accounts exist.
 | Evolu master owner | `m/83696968'/39'/0'/24'/1'` | `E` as the 32-byte Evolu owner secret |
 | Default Spark wallet | `m/83696968'/39'/0'/12'/0'` | `E[0:16]` as the 16-byte Spark wallet secret |
 | Linky app (meta) owner | `m/83696968'/39'/0'/24'/1'/0'` | `E[0:16]` → 12-word BIP-39 → Evolu `mnemonicToOwnerSecret`; its `cashu` shard owners hold the shared Cashu wallet |
+| Business site owner | `m/83696968'/39'/0'/24'/2'` | `E` as the 32-byte secret of a `SharedOwner` that holds only the public `businessSite` row; the site reads its readonly half |
 
 The Spark wallet secret is stored as hex and used as BIP-39 entropy: wallet
 initialization and the settings UI encode it as a 12-word mnemonic (never the

@@ -182,6 +182,10 @@ The word "account" means two unrelated things here.
   (`deriveLinkyAppOwnerSecret`). Its app owner holds `shardPointer` and
   `setting`; the shard owners `["cashu", i]` hold the shared Cashu wallet
   (`cashu.md` §2). Payky's own owner never holds a Linky row.
+- **Site owner** — the account's `SharedOwner` that holds only its
+  **business site** row, derived from the same master key
+  (`deriveBusinessSiteOwner`, `docs/decisions/business-site/0001`). Its
+  readonly half is what the site reads, so everything under it is public.
 - **`setting`** vs **`appSettings`** — `setting` is Linky's synced key/value
   table under the Linky owner (`defaultMint`, ...), read and written only
   through the Cashu shard store; `appSettings` is Payky's own.
@@ -191,6 +195,20 @@ The word "account" means two unrelated things here.
 - **Transport** vs **relay** — a transport is a WebSocket URL a device account
   syncs its Evolu data through; a relay is a nostr server the support chat and
   the contact form talk to.
+
+## Business site
+
+"Site" alone means the landing site (`LandingSite`, `landing-sites.ts`).
+
+- **Business site** (`businessSite`, `docs/decisions/business-site/`) — the
+  public page of one account's business at `sites.finito.fit/<slug>`
+  (`business-site/0006`), served by `apps/business-site`, and the table
+  holding what it shows. Finito only.
+- **Site slug** (`SiteSlug`) — the address's last segment, which the merchant
+  picks, claimed from the site owner's own data (`business-site/0002`).
+- **Site registry** — the site's server-side map from slug to the site
+  owner's readonly half (`site:<slug>` and `owner:<ownerId>` in Upstash
+  Redis), and the whole list of sites that exist.
 
 ## Outside services
 

@@ -6,7 +6,7 @@ Finito is the native app in `apps/native-app` and the PWA exported from it
 
 ## Vercel projects
 
-All four live in the `josef-ks-projects` team, connected to `finitoapp/payky`,
+All four live in the `josef-ks-projects` team, connected to `finitoapp/finito`,
 with files outside the Root Directory enabled as build inputs and Node 24:
 
 | Project | Root Directory | Production Branch | Domain |
@@ -66,6 +66,7 @@ project, not just the proxies, to Frankfurt.
 | `PAYKY_AI_UPSTREAM_API_KEY` | Payky's | Payky's |
 | `PAYKY_AI_UPSTREAM_URL`, `_MODEL`, `PAYKY_AI_MAX_TOKENS` | Payky's | unset |
 | `PAYKY_SERVICE_PROXY_ALLOWED_ORIGINS` | unset | local dev origins, such as `http://localhost:8081` |
+| `EXPO_PUBLIC_FINITO_SITES_URL` | unset (`https://sites.finito.fit`) | unset |
 
 The secrets are Payky's own values (one donation wallet, one AI key, one Sentry
 project); Vercel does not reveal sensitive values, so they are entered by hand.
@@ -116,6 +117,184 @@ app they send visitors to and whose `/api/contact` the form calls:
 writes the site's `sitemap.xml` and `robots.txt`; `apps/landing/vercel.json`
 forwards `/.well-known/lnurlp/donate` to the matching app, which answers
 `donate@finito.fit`.
+
+## The business site
+
+`apps/business-site` serves every business site and its API on one host,
+`sites.finito.fit`: a site at `https://sites.finito.fit/<slug>`, the API at
+`/api/*` (`docs/decisions/business-site/`; business-site/0006 says why not
+`<slug>.finito.fit` yet).
+
+**State on 2026-11-29.** The project runs in production, deployed once from a
+local checkout before the app was on `main`. `sites.finito.fit` is verified
+and Upstash is connected; Git is not. Until it is, deploy the same way from
+the repository root, with a token of the team:
+
+```sh
+# .vercelignore (temporary): **/node_modules **/.next **/dist **/dist-ssr
+# **/dist-native **/.tmp **/coverage apps/native-shell/android
+# apps/native-shell/ios apps/native-app/android docs/videos
+VERCEL_ORG_ID=team_mhJL95FZWLAEJibOLaIuaz5y \
+VERCEL_PROJECT_ID=prj_Q2LZA3bBxvGGmXhFKitSPqDD2ibm \
+  bunx vercel@65.16.0 deploy --prod --yes --token "$VERCEL_TOKEN"
+```
+
+Left over from that first test, to clean up:
+
+- The Upstash variables (`KV_*`, `REDIS_URL`) are scoped to Production *and*
+  Preview. Narrow them to Production before connecting Git (see "Registry and
+  environment").
+- `BUSINESS_SITE_CORS_ORIGINS` adds `http://localhost:8081`, for Finito run
+  from Expo's dev server. Delete the variable to fall back to the default.
+- `BUSINESS_SITE_REGISTRY_JSON` holds the throwaway demo site. Upstash wins
+  over it, so it does nothing; delete it.
+- `sites.finito.fit/demo` is registered in Upstash for a throwaway owner
+  (`_OglW2srecmvfGkFJe2G8Q`) whose key nobody kept, so nobody can edit it.
+  Take it down as under "By hand" when it is no longer wanted.
+- `*.finito.fit` stays attached to the project, unverified.
+- The firewall rule below is not set up yet.
+
+### The project
+
+A sixth project in the same team, `finito-business-site`
+(`prj_Q2LZA3bBxvGGmXhFKitSPqDD2ibm`, created 2026-11-29):
+
+- Root Directory `apps/business-site`, files outside it included as build
+  inputs, Node 24, framework Next.js, functions in `fra1`.
+- Vercel Authentication on everything but custom domains (the team default).
+- Not yet connected to `finitoapp/finito`. Connect it (Settings → Git) once
+  `apps/business-site` is on `main`. Before then every push and every pull
+  request of the repository would start a build of a Root Directory that
+  does not exist and fail. Production Branch `main`, previews on pull
+  requests.
+- `apps/business-site/vercel.json` sets the framework (Next.js), installs
+  with `bun install --frozen-lockfile` from the repository root and builds
+  `bun run build:business-site`, which emits `@payky/core`'s `dist` before
+  `next build`. `"regions": ["fra1"]` keeps the functions next to the
+  registry.
+
+### Domains
+
+`sites.finito.fit` is the one domain in use: every site is a path on it
+(business-site/0006). `*.finito.fit` is attached too, for the day slugs get
+hosts of their own, and stays unverified until then; the routing already
+knows `<slug>.finito.fit`, dormant. An explicit host wins over the
+wildcard, so `finito.fit`, `www.`, `app.`, `edge.`, `products.` and
+`live-relay.finito.fit` stay where they are; their slugs are reserved
+(`reservedSiteSlugs`), so no site can take or serve them anyway.
+
+Both are attached to `finito-business-site` (2026-11-29). `finito.fit` is not
+a domain of this team in Vercel, so like every host above each one is verified
+by a `vc-domain-verify` TXT record on `_vercel.finito.fit` in Cloudflare. For
+now only `sites.finito.fit` needs its record; the wildcard's waits until slugs
+get a certificate:
+
+| Name | Type | Value | |
+| --- | --- | --- | --- |
+| `_vercel` | TXT | `vc-domain-verify=sites.finito.fit,b18c642c554fe52a384a` | needed now |
+| `_vercel` | TXT | `vc-domain-verify=*.finito.fit,33f7cd9c047e0205beea` | later, with the certificate |
+
+The TXT records go next to the existing ones, never replacing them.
+
+The hosts already resolve to Vercel through the wildcard A records
+(`216.198.79.1`, `216.198.79.65`, DNS only). `sites.finito.fit`, an explicit
+host, gets its certificate through the HTTP challenge.
+
+A wildcard certificate needs the DNS challenge, at `_acme-challenge.finito.fit`.
+**Do not delegate that name to Vercel's nameservers.** `live-relay.finito.fit`
+is proxied through Cloudflare. Its edge certificate (Google Trust Services,
+`finito.fit`, `live-relay.finito.fit`, `*.live-relay.finito.fit`, valid until
+2027-01-31) is renewed by Cloudflare through TXT records at that very name. A
+delegation would break that renewal and, with it, TLS on the live relay. This
+is why every site lives under `sites.finito.fit` for now (business-site/0006,
+which lists the ways out).
+
+Before 2026-11-29 a random subdomain already presented a Let's Encrypt
+`CN=*.finito.fit` certificate valid until 2027-01-15 and answered
+`404 DEPLOYMENT_NOT_FOUND`. The certificate is not in this team's list, and
+nothing in it held the wildcard.
+
+After a deployment, `https://sites.finito.fit/api/sites/bistro` answers
+`{"status":"available"}`, `https://sites.finito.fit/` redirects to
+`https://finito.fit`, `https://sites.finito.fit/s/bistro` answers 404, and a
+registered site renders at `https://sites.finito.fit/<slug>`.
+
+### Registry and environment
+
+The site registry is Upstash Redis from the Vercel Marketplace (Storage →
+Upstash for Redis), in Frankfurt (`eu-central-1`), connected to the
+project's Production environment only. When connecting it, untick Preview
+and Development, and check afterwards (Settings → Environment Variables)
+that `KV_REST_API_URL` and `KV_REST_API_TOKEN` are scoped to Production
+alone: a pull request's preview runs any branch's code, and with these it
+could write the production registry. A preview without them runs on
+`BUSINESS_SITE_REGISTRY_JSON`; give Preview a second database if previews
+are to register.
+
+| Variable | Value |
+| --- | --- |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | set by the Upstash integration, Production only |
+| `BUSINESS_SITE_REGISTRY_JSON` | unset once Upstash is connected (see below) |
+| `BUSINESS_SITE_EVOLU_RELAY` | unset (`wss://evolu.linky.fit/`, `businessSiteRelayUrl`) |
+| `BUSINESS_SITE_CORS_ORIGINS` | unset (default `https://app.finito.fit,https://edge.app.finito.fit`) |
+
+`src/server/site-env.ts` reads them per request. An invalid value fails
+every request with "Invalid business site environment." and logs nothing
+else, since the registry map holds encryption keys. With both the KV
+variables and the JSON map set, Upstash wins. Finito's Android app needs no
+CORS; the edge PWA calls the production API too, hence its origin above.
+
+### Firewall
+
+A Vercel Firewall rule rate-limits `/api/sites` (path starts with
+`/api/sites`, per IP, answering 429): it stops one client from claiming
+slugs in bulk or using the site to sync arbitrary owners. A save makes up to
+five `POST`s (business-site/0002), an app start one, a registration that
+has not settled one a minute, and the slug field one `GET` per debounced
+change, so start around 30 requests a minute per IP.
+
+### By hand
+
+Vercel → Storage → the database → "Open in Upstash" (or
+`vercel integration open`) leads to Upstash's Data Browser and its CLI tab.
+From a terminal, the REST API takes one command per request as a JSON array:
+
+```sh
+cd apps/business-site && vercel env pull .env.local --environment=production
+set -a && . ./.env.local && set +a
+curl -s "$KV_REST_API_URL" -H "Authorization: Bearer $KV_REST_API_TOKEN" -d '["GET","site:bistro"]'
+curl -s "$KV_REST_API_URL" -H "Authorization: Bearer $KV_REST_API_TOKEN" -d '["SCAN","0","MATCH","site:*","COUNT","100"]'
+```
+
+A site has two keys: `site:<slug>` → `{"ownerId":"…","encryptionKey":"<base64url>"}`
+and `owner:<ownerId>` → `{"slug":"<slug>","updatedAt":"<ISO time>"}`. A test
+entry sets both: the page serves a slug only while the owner's pointer names
+it back. `lock:<ownerId>` lives for the length of a claim (30 s at most). A
+change shows on the page after its next rebuild, within a minute of a visit.
+
+A takedown (business-site/0005) blocks the owner and frees the slug; deleting
+`site:<slug>` alone does not stick, since the owner's next registration
+claims it again:
+
+```sh
+curl -s "$KV_REST_API_URL" -H "Authorization: Bearer $KV_REST_API_TOKEN" -d '["GET","site:bistro"]'   # its ownerId
+curl -s "$KV_REST_API_URL" -H "Authorization: Bearer $KV_REST_API_TOKEN" -d '["SET","blocked:<ownerId>","1"]'
+curl -s "$KV_REST_API_URL" -H "Authorization: Bearer $KV_REST_API_TOKEN" -d '["DEL","site:bistro"]'
+```
+
+The page answers 404 after its next rebuild. `DEL blocked:<ownerId>` lifts
+the block.
+
+### First test without Upstash
+
+Before Upstash exists, `BUSINESS_SITE_REGISTRY_JSON` holds a fixed registry,
+`{ "<slug>": { "ownerId": "…", "encryptionKey": "<base64url>" } }`: the
+readonly half of a test account's site owner
+(`createSharedReadonlyOwner(deriveBusinessSiteOwner(masterKey))`, written
+with `SiteOwnerSchema`). It is read-only: pages and `GET /api/sites/<slug>`
+read it, and `POST /api/sites` answers 503 (`registryReadOnly`), which Finito
+shows as the site out of reach. A change takes effect on the next deployment.
+Replace it with Upstash before anyone else claims a slug.
 
 ## The card terminal screenshots
 
