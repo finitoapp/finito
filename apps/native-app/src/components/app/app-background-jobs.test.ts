@@ -134,6 +134,20 @@ vi.mock("../../atoms/app-migrations.ts", async () => {
   const { atom } = await import("jotai")
   return { appMigrationsAtom: atom(null) }
 })
+vi.mock("../../atoms/business-site.ts", async () => {
+  const { atom } = await import("jotai")
+  return {
+    businessSiteOwnerAtom: atom({}),
+    // The site's registration has tests of its own.
+    syncsBusinessSite: () => false,
+  }
+})
+vi.mock("../../hooks/use-site-registration.ts", () => ({
+  useSiteRegistration: () => undefined,
+}))
+vi.mock("@payky/core/modules/business-site/business-site-queries", () => ({
+  businessSiteQuery: () => null,
+}))
 vi.mock("../../atoms/cashu.ts", async () => {
   const { atom } = await import("jotai")
   return { cashuShardStoreAtom: atom({}), cashuWalletDepAtom: atom({}) }
@@ -158,6 +172,7 @@ vi.mock("../../atoms/qerko-connection-status.ts", () => ({
 vi.mock("../../hooks/use-evolu-query.ts", async () => {
   const { useSyncExternalStore } = await import("react")
   return {
+    useEvoluQuery: () => ({ data: [] }),
     useDeviceEvoluQuery: () => {
       const serviceProxyEnabled = useSyncExternalStore(
         (listener) => {

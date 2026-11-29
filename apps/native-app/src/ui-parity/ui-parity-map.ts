@@ -1964,6 +1964,36 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     status: "matched",
   },
   {
+    native: "src/features/settings/website/website-settings-page.tsx",
+    web: [],
+    note: "Finito only: the business's public page at sites.finito.fit/<slug> (business-site/0004), which the web app does not offer.",
+    status: "matched",
+    allowedDifferences: {
+      FadeHeader: "the screen's title, Website",
+      Card: "one card for the page's address and text, one for where the saved site stands",
+      CardHeader: "each card's title, and the form's description",
+      CardTitle: "each card's title",
+      CardDescription:
+        "what the page shows, and that everything entered is public",
+      CardContent: "each card's body",
+      CardFooter: "the form's Save button",
+      FieldGroup:
+        "the address, the page's text fields and the Published switch",
+      Field: "the address and each text field",
+      FieldLabel: "each field's label",
+      FieldDescription: "the address's availability as it is typed",
+      FieldError: "an address the site refuses, or a text over 255 characters",
+      Input: "the address and the one-line text fields",
+      Textarea: "the description and the opening hours",
+      Button:
+        "Save, the live page's open action and a retry when the registration could not finish",
+      Alert:
+        "a refused address, a save still waiting for sync, or the site out of reach",
+      AlertDescription: "the registration outcome's message",
+      AlertAction: "the retry beside a registration that could not finish",
+    },
+  },
+  {
     native: "src/features/settings/tips/tips-settings-page.tsx",
     web: [
       "apps/web-app/src/features/shared/forms/form-card.tsx",

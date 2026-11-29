@@ -328,7 +328,7 @@ export const skSettings = {
   "settings.demoData.warning.services":
     "Nič sa neodosiela do banky, platobného terminálu ani do siete Lightning: všetky vonkajšie služby sú simulované. EET zostáva vypnuté.",
   "settings.demoData.warning.title": "Prečítajte si pred generovaním",
-  "settings.developers": "VÝVOJÁRI",
+  "settings.developers": "PRE VÝVOJÁROV",
   "settings.donations.amount.invalid": "Zadajte kladný celý počet sats.",
   "settings.donations.amount.range": "Suma je mimo povolený rozsah daru.",
   "settings.donations.amount.required": "Zadajte sumu daru.",
@@ -1544,4 +1544,52 @@ export const skSettings = {
   "settings.accounts.remove.backupFirst.description":
     "Účet {name} nie je na žiadnom inom zariadení a jeho recovery phrase nie je zálohovaná. Keby ste ho teraz odobrali, bol by nadobro stratený.",
   "settings.accounts.remove.backupFirst.confirm": "Zálohovať",
+  "settings.website.title": "Webová stránka",
+  "settings.website.experimental":
+    "Experimentálne: verejná stránka vašej prevádzky.",
+  "settings.website.demo":
+    "Demo účet sa nikdy nesynchronizuje, takže webovú stránku nemá.",
+  "settings.website.form.title": "Verejná stránka",
+  "settings.website.form.description":
+    "Základné údaje o vašej firme na vlastnej webovej adrese. Všetko, čo sem zadáte, je verejné, vrátane skorších verzií.",
+  "settings.website.slug.label": "Webová adresa",
+  "settings.website.slug.placeholder": "moje-bistro",
+  "settings.website.slug.own": "{url} je vaša adresa.",
+  "settings.website.slug.checking": "Overujem adresu…",
+  "settings.website.slug.available": "{url} je voľná.",
+  "settings.website.slug.invalid":
+    "Použite 3 až 63 malých písmen bez diakritiky, číslic a pomlčiek; pomlčka nesmie byť na začiatku ani na konci.",
+  "settings.website.slug.reserved": "Táto adresa je vyhradená. Zvoľte inú.",
+  "settings.website.slug.taken": "Túto adresu už má iná firma.",
+  "settings.website.name.label": "Názov",
+  "settings.website.description.label": "Krátky popis",
+  "settings.website.address.label": "Adresa",
+  "settings.website.phone.label": "Telefón",
+  "settings.website.email.label": "E-mail",
+  "settings.website.openingHours.label": "Otváracie hodiny",
+  "settings.website.openingHours.placeholder": "Po–Pi 8–17",
+  "settings.website.tooLong": "Najviac 255 znakov.",
+  "settings.website.published.label": "Zverejnené",
+  "settings.website.published.description":
+    "Keď je vypnuté, stránka sa nezobrazuje a adresa vám zostáva.",
+  "settings.website.save": "Uložiť",
+  "settings.website.status.title": "Váš web",
+  "settings.website.status.registering": "Nastavujem vašu adresu…",
+  "settings.website.status.failed":
+    "Nepodarilo sa spojiť so službou webových stránok.",
+  "settings.website.status.retry": "Skúsiť znova",
+  "settings.website.status.taken":
+    "Adresu {url} už má iná firma. Zvoľte inú a uložte znova.",
+  "settings.website.status.reserved":
+    "Adresa {url} je vyhradená. Zvoľte inú a uložte znova.",
+  "settings.website.status.invalid":
+    "Služba webových stránok vašu stránku neprečítala. Uložte ju znova.",
+  "settings.website.status.waitingForSync":
+    "Čakám na synchronizáciu: zmeny ešte nedorazili na server. Môže to chvíľu trvať.",
+  "settings.website.status.copy": "Skopírovať adresu",
+  "settings.website.status.copied": "Adresa skopírovaná.",
+  "settings.website.status.copyFailed": "Adresu sa nepodarilo skopírovať.",
+  "settings.website.status.open": "Otvoriť stránku",
+  "settings.website.status.unpublished":
+    "Nezverejnené: návštevníci na tejto adrese nič nenájdu.",
 } satisfies Record<keyof typeof enSettings, string>
