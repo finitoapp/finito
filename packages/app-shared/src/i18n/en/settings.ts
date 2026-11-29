@@ -1766,6 +1766,17 @@ export const enSettings = {
   "settings.receiptPrinter.remove": "Remove printer",
   "settings.receiptPrinter.choosePrinter": "Choose printer",
   "settings.receiptPrinter.browserPrinter": "Printer chosen in the browser",
+  "settings.receiptPrinter.connectAnotherWay": "Connect another way",
+  "settings.receiptPrinter.way.serialPort": "Over the Bluetooth serial port",
+  "settings.receiptPrinter.way.bluetoothLe": "Over Bluetooth LE",
+  "settings.receiptPrinter.bluetoothFlag.title":
+    "Let Chrome remember the printer",
+  "settings.receiptPrinter.bluetoothFlag.description":
+    "Chrome forgets the printer when the page reloads, so the first print after a reload asks for it again. To make Chrome remember it, open this address, turn on “Use the new permissions backend for Web Bluetooth” and relaunch Chrome.",
+  "settings.receiptPrinter.bluetoothFlag.copy": "Copy address",
+  "settings.receiptPrinter.bluetoothFlag.copied": "Address copied",
+  "settings.receiptPrinter.bluetoothFlag.copyFailed":
+    "Could not copy the address",
   "settings.receiptPrinter.chosenGone":
     "Printer {name} is no longer paired with this phone.",
   "settings.receiptPrinter.charset.title": "Characters",

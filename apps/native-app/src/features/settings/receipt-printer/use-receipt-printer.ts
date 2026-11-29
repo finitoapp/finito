@@ -13,7 +13,11 @@ export function useReceiptPrinter(): ReceiptPrinter | null {
   const stored = receiptPrinterOf(
     useDeviceEvoluQuery(receiptPrinterQuery).data[0]
   )
-  return stored !== null && receiptPrinterChoice() === "browserPicker"
+  const browserGaveItNoName =
+    stored !== null &&
+    stored.name === stored.address &&
+    receiptPrinterChoice() === "browserPicker"
+  return browserGaveItNoName
     ? {
         ...stored,
         name: NonEmptyString255(t("settings.receiptPrinter.browserPrinter")),

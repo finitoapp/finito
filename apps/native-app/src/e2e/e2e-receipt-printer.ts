@@ -11,6 +11,12 @@ import { queryClient } from "../core/query-client.ts"
 import { kvStore } from "../platform/kv-store.ts"
 import type { FinitoReceiptPrinterNativeModule } from "../platform/receipt-printer.ts"
 import type {
+  WebBluetooth,
+  WebBluetoothCharacteristic,
+  WebBluetoothDevice,
+  WebBluetoothServer,
+} from "../platform/receipt-printer-web-bluetooth.ts"
+import type {
   WebSerial,
   WebSerialPort,
 } from "../platform/receipt-printer-web-serial.ts"
@@ -148,6 +154,66 @@ export const setE2eWebSerial = (on: boolean): void => {
       value: createE2eWebSerial(),
     })
   else Reflect.deleteProperty(navigator, "serial")
+  kvStore.removeItemSync(RELOAD_PROOF_PRINT_LOG_KEY)
+}
+
+export const e2eWebBluetoothModes = ["on", "remembers", "no-answer"] as const
+
+export type E2eWebBluetoothMode = (typeof e2eWebBluetoothModes)[number]
+
+export const createE2eWebBluetooth = (
+  mode: E2eWebBluetoothMode
+): WebBluetooth => {
+  let granted = false
+  let received: Array<number> = []
+  const characteristic: WebBluetoothCharacteristic = {
+    writeValueWithResponse: (value) => {
+      received.push(...value)
+      return Promise.resolve()
+    },
+  }
+  const server: WebBluetoothServer = {
+    connect: () =>
+      mode === "no-answer"
+        ? Promise.reject(new DOMException("Connection failed", "NetworkError"))
+        : Promise.resolve(server),
+    disconnect: () => {
+      if (received.length > 0) record(Uint8Array.from(received))
+      received = []
+    },
+    getPrimaryService: () =>
+      Promise.resolve({
+        getCharacteristic: () => Promise.resolve(characteristic),
+      }),
+  }
+  const printer: WebBluetoothDevice = {
+    id: "e2e-printer",
+    name: e2eReceiptPrinterDevices[0].name,
+    gatt: server,
+    forget: () => {
+      granted = false
+      return Promise.resolve()
+    },
+    addEventListener: () => {},
+  }
+  return {
+    requestDevice: () => {
+      granted = true
+      return Promise.resolve(printer)
+    },
+    getAvailability: () => Promise.resolve(true),
+    ...(mode === "remembers"
+      ? { getDevices: () => Promise.resolve(granted ? [printer] : []) }
+      : {}),
+  }
+}
+
+export const setE2eWebBluetooth = (mode: E2eWebBluetoothMode | "off"): void => {
+  if (!nativeEnv.EXPO_PUBLIC_PAYKY_E2E) return
+  Object.defineProperty(navigator, "bluetooth", {
+    configurable: true,
+    value: mode === "off" ? undefined : createE2eWebBluetooth(mode),
+  })
   kvStore.removeItemSync(RELOAD_PROOF_PRINT_LOG_KEY)
 }
 

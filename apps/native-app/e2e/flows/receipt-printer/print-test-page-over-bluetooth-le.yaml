@@ -1,0 +1,49 @@
+appId: ${APP_ID}
+tags: [receipt-printer, web-only]
+---
+- runFlow: ../../subflows/seed-onboarding.yaml
+- openLink: "${BASE_URL}e2e/fake?webBluetooth=remembers&webSerial=on&next=/settings/printer"
+- extendedWaitUntil:
+    visible: ${output.t["settings.receiptPrinter.connectAnotherWay"]}
+    timeout: 30000
+- assertNotVisible: ${output.t["settings.receiptPrinter.bluetoothFlag.title"]}
+- openLink: "${BASE_URL}e2e/fake?webBluetooth=on&webSerial=on&next=/settings/printer"
+- extendedWaitUntil:
+    visible: ${output.t["settings.receiptPrinter.bluetoothFlag.title"]}
+    timeout: 30000
+- extendedWaitUntil:
+    visible: chrome://flags/#enable-web-bluetooth-new-permissions-backend
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.receiptPrinter.bluetoothFlag.copy"]}
+- extendedWaitUntil:
+    visible: ${output.t["settings.receiptPrinter.bluetoothFlag.copied"]}
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.receiptPrinter.choosePrinter"]}
+- extendedWaitUntil:
+    visible: ${output.t["settings.receiptPrinter.way.bluetoothLe"]}
+    timeout: 15000
+- extendedWaitUntil:
+    visible: MPT-II
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["settings.receiptPrinter.testPage"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.receiptPrinter.testPage"]}
+- extendedWaitUntil:
+    visible: '${output.tv("settings.receiptPrinter.testPage.sent", { name: "MPT-II" })}'
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/e2e-action.yaml
+    env:
+      ACTION: receiptPrinterLog
+- assertVisible: E2E OK receiptPrinterLog prints:1 switches:0 testLetters:1

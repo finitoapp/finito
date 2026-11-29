@@ -1759,6 +1759,17 @@ export const csSettings = {
   "settings.receiptPrinter.remove": "Odebrat tiskárnu",
   "settings.receiptPrinter.choosePrinter": "Vybrat tiskárnu",
   "settings.receiptPrinter.browserPrinter": "Tiskárna vybraná v prohlížeči",
+  "settings.receiptPrinter.connectAnotherWay": "Připojit jinak",
+  "settings.receiptPrinter.way.serialPort": "Přes sériový port Bluetooth",
+  "settings.receiptPrinter.way.bluetoothLe": "Přes Bluetooth LE",
+  "settings.receiptPrinter.bluetoothFlag.title":
+    "Ať si Chrome tiskárnu pamatuje",
+  "settings.receiptPrinter.bluetoothFlag.description":
+    "Chrome po obnovení stránky tiskárnu zapomene, takže se na ni první tisk po obnovení zeptá znovu. Aby si ji pamatoval, otevřete tuto adresu, zapněte „Use the new permissions backend for Web Bluetooth“ a restartujte Chrome.",
+  "settings.receiptPrinter.bluetoothFlag.copy": "Kopírovat adresu",
+  "settings.receiptPrinter.bluetoothFlag.copied": "Adresa zkopírována",
+  "settings.receiptPrinter.bluetoothFlag.copyFailed":
+    "Adresu se nepodařilo zkopírovat",
   "settings.receiptPrinter.chosenGone":
     "Tiskárna {name} už není s tímto telefonem spárovaná.",
   "settings.receiptPrinter.charset.title": "Znaky",

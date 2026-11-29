@@ -76,6 +76,12 @@ export const chooseWebSerialPrinter = async (
   return ok(browserPrinterMarker)
 }
 
+export const forgetWebSerialPorts = async (
+  serial: WebSerial
+): Promise<void> => {
+  await Promise.all((await serial.getPorts()).map((port) => port.forget()))
+}
+
 const opens = async (port: WebSerialPort): Promise<boolean> => {
   try {
     await port.open({ baudRate: BAUD_RATE })
