@@ -163,6 +163,14 @@
       "react-native": "./src/runtime/node-evolu.ts",
       "default": "./dist/runtime/node-evolu.js"
     },
+    "./runtime/business-site-reader": {
+      "types": "./src/runtime/business-site-reader.ts",
+      "browser": "./src/runtime/business-site-reader.ts",
+      "bun": "./src/runtime/business-site-reader.ts",
+      "development": "./src/runtime/business-site-reader.ts",
+      "react-native": "./src/runtime/business-site-reader.ts",
+      "default": "./dist/runtime/business-site-reader.js"
+    },
     "./runtime/in-process-lock-manager": {
       "types": "./src/runtime/in-process-lock-manager.ts",
       "browser": "./src/runtime/in-process-lock-manager.ts",

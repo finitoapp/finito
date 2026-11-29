@@ -29,6 +29,7 @@ import {
 import { appSettings } from "../modules/app-settings/app-settings.ts"
 import { bill, billIndexes } from "../modules/bill/bill.ts"
 import { billLine, billLineIndexes } from "../modules/bill-line/bill-line.ts"
+import { businessSite } from "../modules/business-site/business-site.ts"
 import {
   cardSwitchioClosure,
   cardSwitchioClosureIndexes,
@@ -198,6 +199,8 @@ export const AppSchema = {
   cashuOperation,
   // Local-only: never synced (src/core/modules/cashu/cashu.ts).
   _cashuBookingCursor,
+  // Under the account's site owner only (modules/business-site/business-site.ts).
+  businessSite,
 } as const
 
 export const createQuery = createQueryBuilder(AppSchema)
