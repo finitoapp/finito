@@ -53,6 +53,9 @@ export const nativeEnv = createEnv({
     EXPO_PUBLIC_PRODUCT_LIBRARY_BASE_URL: z
       .url()
       .default("https://products.finito.fit"),
+    // The business site's API (apps/business-site), which checks and
+    // registers a site's address, and serves each site at `<this>/<slug>`.
+    EXPO_PUBLIC_FINITO_SITES_URL: z.url().default("https://sites.finito.fit"),
     // Set only by the e2e builds (e2e/scripts); turns on the e2e bridge route.
     EXPO_PUBLIC_PAYKY_E2E: z.stringbool().default(false),
   },
@@ -74,6 +77,7 @@ export const nativeEnv = createEnv({
     EXPO_PUBLIC_SENTRY_DSN: process.env.EXPO_PUBLIC_SENTRY_DSN,
     EXPO_PUBLIC_PRODUCT_LIBRARY_BASE_URL:
       process.env.EXPO_PUBLIC_PRODUCT_LIBRARY_BASE_URL,
+    EXPO_PUBLIC_FINITO_SITES_URL: process.env.EXPO_PUBLIC_FINITO_SITES_URL,
     EXPO_PUBLIC_PAYKY_E2E: process.env.EXPO_PUBLIC_PAYKY_E2E,
   },
   emptyStringAsUndefined: true,

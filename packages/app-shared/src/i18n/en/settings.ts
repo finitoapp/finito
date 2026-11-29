@@ -1545,4 +1545,51 @@ export const enSettings = {
   "settings.accounts.remove.backupFirst.description":
     "{name} is on no other device and its recovery phrase is not backed up. Removed now, it would be gone for good.",
   "settings.accounts.remove.backupFirst.confirm": "Back up",
+  "settings.website.title": "Website",
+  "settings.website.experimental":
+    "Experimental: a public page for your business.",
+  "settings.website.demo": "A demo account never syncs, so it has no website.",
+  "settings.website.form.title": "Public page",
+  "settings.website.form.description":
+    "Your business's basic information at its own web address. Everything you enter here is public, earlier versions included.",
+  "settings.website.slug.label": "Web address",
+  "settings.website.slug.placeholder": "my-bistro",
+  "settings.website.slug.own": "{url} is your address.",
+  "settings.website.slug.checking": "Checking the address…",
+  "settings.website.slug.available": "{url} is free.",
+  "settings.website.slug.invalid":
+    "Use 3 to 63 lowercase letters without accents, digits and hyphens, with no hyphen at the start or end.",
+  "settings.website.slug.reserved":
+    "This address is reserved. Choose another one.",
+  "settings.website.slug.taken": "Another business already has this address.",
+  "settings.website.name.label": "Name",
+  "settings.website.description.label": "Short description",
+  "settings.website.address.label": "Address",
+  "settings.website.phone.label": "Phone",
+  "settings.website.email.label": "Email",
+  "settings.website.openingHours.label": "Opening hours",
+  "settings.website.openingHours.placeholder": "Mon–Fri 8–17",
+  "settings.website.tooLong": "At most 255 characters.",
+  "settings.website.published.label": "Published",
+  "settings.website.published.description":
+    "Off, the page is hidden and the address stays yours.",
+  "settings.website.save": "Save",
+  "settings.website.status.title": "Your website",
+  "settings.website.status.registering": "Setting up your address…",
+  "settings.website.status.failed": "Could not reach the website service.",
+  "settings.website.status.retry": "Try again",
+  "settings.website.status.taken":
+    "Another business already has {url}. Choose another address and save again.",
+  "settings.website.status.reserved":
+    "{url} is reserved. Choose another address and save again.",
+  "settings.website.status.invalid":
+    "The website service could not read your page. Save it again.",
+  "settings.website.status.waitingForSync":
+    "Waiting for sync: your changes have not reached the server yet. It can take a moment.",
+  "settings.website.status.copy": "Copy the address",
+  "settings.website.status.copied": "Address copied.",
+  "settings.website.status.copyFailed": "Could not copy the address.",
+  "settings.website.status.open": "Open the page",
+  "settings.website.status.unpublished":
+    "Not published: visitors find nothing at this address.",
 } as const

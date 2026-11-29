@@ -1,3 +1,4 @@
+import type { SharedOwner } from "@evolu/common"
 import type { AwaitedPaymentsDep } from "@payky/core/background-jobs/awaited-payments"
 import {
   appBackgroundJobs,
@@ -17,6 +18,7 @@ import { createNostrDep } from "@payky/core/integrations/nostr/nostr-client"
 import { createQerkoApiDep } from "@payky/core/integrations/qerko/qerko-client"
 import { createQerkoConnectionStatusDep } from "@payky/core/integrations/qerko/qerko-connection-status"
 import { createQerkoSocketDep } from "@payky/core/integrations/qerko/qerko-socket"
+import { businessSiteQuery } from "@payky/core/modules/business-site/business-site-queries"
 import type { DeviceId } from "@payky/core/modules/device/device-types"
 import { useAtomValue } from "jotai"
 import {
@@ -30,6 +32,10 @@ import {
 import { accountAtom } from "../../atoms/account.ts"
 import { appMigrationsAtom } from "../../atoms/app-migrations.ts"
 import { awaitedPaymentsAtom } from "../../atoms/awaited-payments.ts"
+import {
+  businessSiteOwnerAtom,
+  syncsBusinessSite,
+} from "../../atoms/business-site.ts"
 import { cashuShardStoreAtom, cashuWalletDepAtom } from "../../atoms/cashu.ts"
 import { deviceEvoluAtom } from "../../atoms/device-evolu.ts"
 import { evoluAtom } from "../../atoms/evolu.ts"
@@ -38,7 +44,9 @@ import { qerkoConnectionStatusStore } from "../../atoms/qerko-connection-status.
 import { captureReportedError } from "../../core/error-reporting.ts"
 import { nativeEnv } from "../../core/native-env.ts"
 import { nativeConsole, nativeRun } from "../../core/native-runtime.ts"
+import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useCanReachBanks } from "../../hooks/use-service-proxy.ts"
+import { useSiteRegistration } from "../../hooks/use-site-registration.ts"
 import { eetNativeCrypto } from "../../platform/eet-crypto"
 import { lockManager } from "../../platform/evolu-runtime"
 import {
@@ -299,6 +307,31 @@ function CashuBackgroundJobs() {
 }
 
 /**
+ * Keeps the account's site owner syncing for as long as the account is
+ * active (`businessSiteOwnerAtom`), not only while the website screen is
+ * open, so a save still leaves for the relay after the merchant moves on,
+ * and registers the saved site whenever its slug or `updatedAt` changes
+ * (`useSiteRegistration`), one saved offline or on another device included.
+ */
+function BusinessSiteOwnerSync() {
+  const account = useAtomValue(accountAtom)
+  const owner = useAtomValue(businessSiteOwnerAtom)
+  return syncsBusinessSite(account) ? (
+    <BusinessSiteRegistration owner={owner} />
+  ) : null
+}
+
+function BusinessSiteRegistration({ owner }: { readonly owner: SharedOwner }) {
+  const [site] = useEvoluQuery(businessSiteQuery(owner.id)).data
+  useSiteRegistration({
+    owner,
+    slug: site?.slug ?? null,
+    updatedAt: site?.updatedAt ?? null,
+  })
+  return null
+}
+
+/**
  * Renders nothing: a broken app Evolu client already shows on the screens that
  * need it, and the shell has to keep working without background sync. Still
  * reported, so it cannot vanish silently (the sanctioned twin of web's
@@ -328,7 +361,7 @@ class AppEvoluConsumersBoundary extends Component<
  * Isolated and suspended apart from the screens: losing it costs sync, not
  * the UI. The bank jobs sit under a boundary and Suspense of their own, as
  * Cashu's do, so the consent they wait on suspends and fails apart from the
- * other jobs.
+ * other jobs; so does the site owner's sync, which no job needs.
  */
 export function AppEvoluConsumers() {
   return (
@@ -341,6 +374,11 @@ export function AppEvoluConsumers() {
       <AppEvoluConsumersBoundary>
         <Suspense fallback={null}>
           <BankBackgroundJobs />
+        </Suspense>
+      </AppEvoluConsumersBoundary>
+      <AppEvoluConsumersBoundary>
+        <Suspense fallback={null}>
+          <BusinessSiteOwnerSync />
         </Suspense>
       </AppEvoluConsumersBoundary>
     </>

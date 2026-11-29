@@ -327,7 +327,7 @@ export const csSettings = {
   "settings.demoData.warning.services":
     "Nic se neodesílá do banky, platebního terminálu ani do sítě Lightning: všechny vnější služby jsou simulované. EET zůstává vypnuté.",
   "settings.demoData.warning.title": "Přečtěte si před generováním",
-  "settings.developers": "VÝVOJÁŘI",
+  "settings.developers": "PRO VÝVOJÁŘE",
   "settings.donations.amount.invalid": "Zadejte kladný celý počet sats.",
   "settings.donations.amount.range": "Částka je mimo povolený rozsah daru.",
   "settings.donations.amount.required": "Zadejte částku daru.",
@@ -1538,4 +1538,52 @@ export const csSettings = {
   "settings.accounts.remove.backupFirst.description":
     "Účet {name} není na žádném jiném zařízení a jeho recovery phrase není zálohovaná. Kdybyste ho teď odebrali, byl by nadobro ztracený.",
   "settings.accounts.remove.backupFirst.confirm": "Zálohovat",
+  "settings.website.title": "Webová stránka",
+  "settings.website.experimental":
+    "Experimentální: veřejná stránka vašeho podniku.",
+  "settings.website.demo":
+    "Demo účet se nikdy nesynchronizuje, takže webovou stránku nemá.",
+  "settings.website.form.title": "Veřejná stránka",
+  "settings.website.form.description":
+    "Základní údaje o vaší firmě na vlastní webové adrese. Vše, co sem zadáte, je veřejné, včetně dřívějších verzí.",
+  "settings.website.slug.label": "Webová adresa",
+  "settings.website.slug.placeholder": "moje-bistro",
+  "settings.website.slug.own": "{url} je vaše adresa.",
+  "settings.website.slug.checking": "Ověřuji adresu…",
+  "settings.website.slug.available": "{url} je volná.",
+  "settings.website.slug.invalid":
+    "Použijte 3 až 63 malých písmen bez diakritiky, číslic a pomlček; pomlčka nesmí být na začátku ani na konci.",
+  "settings.website.slug.reserved": "Tato adresa je vyhrazená. Zvolte jinou.",
+  "settings.website.slug.taken": "Tuto adresu už má jiná firma.",
+  "settings.website.name.label": "Název",
+  "settings.website.description.label": "Krátký popis",
+  "settings.website.address.label": "Adresa",
+  "settings.website.phone.label": "Telefon",
+  "settings.website.email.label": "E-mail",
+  "settings.website.openingHours.label": "Otevírací doba",
+  "settings.website.openingHours.placeholder": "Po–Pá 8–17",
+  "settings.website.tooLong": "Nejvýše 255 znaků.",
+  "settings.website.published.label": "Zveřejněno",
+  "settings.website.published.description":
+    "Když je vypnuto, stránka se nezobrazuje a adresa vám zůstává.",
+  "settings.website.save": "Uložit",
+  "settings.website.status.title": "Váš web",
+  "settings.website.status.registering": "Nastavuji vaši adresu…",
+  "settings.website.status.failed":
+    "Nepodařilo se spojit se službou webových stránek.",
+  "settings.website.status.retry": "Zkusit znovu",
+  "settings.website.status.taken":
+    "Adresu {url} už má jiná firma. Zvolte jinou a uložte znovu.",
+  "settings.website.status.reserved":
+    "Adresa {url} je vyhrazená. Zvolte jinou a uložte znovu.",
+  "settings.website.status.invalid":
+    "Služba webových stránek vaši stránku nepřečetla. Uložte ji znovu.",
+  "settings.website.status.waitingForSync":
+    "Čekám na synchronizaci: změny ještě nedorazily na server. Může to chvíli trvat.",
+  "settings.website.status.copy": "Zkopírovat adresu",
+  "settings.website.status.copied": "Adresa zkopírována.",
+  "settings.website.status.copyFailed": "Adresu se nepodařilo zkopírovat.",
+  "settings.website.status.open": "Otevřít stránku",
+  "settings.website.status.unpublished":
+    "Nezveřejněno: návštěvníci na této adrese nic nenajdou.",
 } satisfies Record<keyof typeof enSettings, string>

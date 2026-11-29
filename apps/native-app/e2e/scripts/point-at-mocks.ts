@@ -17,4 +17,7 @@ export function pointAtMocks(host: string, port: number): void {
   // suggestions, pictures or starter packs: flows and screenshots never
   // depend on what the live product library holds.
   process.env.EXPO_PUBLIC_PRODUCT_LIBRARY_BASE_URL = `${base}/product-library`
+  // No site API on the mock server either: an e2e run checks and claims no
+  // address at finito.fit, and its site owner stays local.
+  process.env.EXPO_PUBLIC_FINITO_SITES_URL = `${base}/sites`
 }

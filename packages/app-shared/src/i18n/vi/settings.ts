@@ -1587,4 +1587,52 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.accounts.remove.backupFirst.description":
     "{name} không có trên thiết bị nào khác và cụm từ khôi phục chưa được sao lưu. Nếu xóa bây giờ, tài khoản sẽ mất vĩnh viễn.",
   "settings.accounts.remove.backupFirst.confirm": "Sao lưu",
+  "settings.website.title": "Trang web",
+  "settings.website.experimental":
+    "Thử nghiệm: trang công khai cho doanh nghiệp của bạn.",
+  "settings.website.demo":
+    "Tài khoản demo không bao giờ đồng bộ nên không có trang web.",
+  "settings.website.form.title": "Trang công khai",
+  "settings.website.form.description":
+    "Thông tin cơ bản về doanh nghiệp của bạn tại địa chỉ web riêng. Mọi thứ bạn nhập ở đây đều công khai, kể cả các phiên bản trước.",
+  "settings.website.slug.label": "Địa chỉ web",
+  "settings.website.slug.placeholder": "quan-cua-toi",
+  "settings.website.slug.own": "{url} là địa chỉ của bạn.",
+  "settings.website.slug.checking": "Đang kiểm tra địa chỉ…",
+  "settings.website.slug.available": "{url} còn trống.",
+  "settings.website.slug.invalid":
+    "Dùng 3 đến 63 chữ thường không dấu, chữ số và dấu gạch ngang; không bắt đầu hoặc kết thúc bằng dấu gạch ngang.",
+  "settings.website.slug.reserved":
+    "Địa chỉ này đã được dành riêng. Hãy chọn địa chỉ khác.",
+  "settings.website.slug.taken": "Một doanh nghiệp khác đã dùng địa chỉ này.",
+  "settings.website.name.label": "Tên",
+  "settings.website.description.label": "Mô tả ngắn",
+  "settings.website.address.label": "Địa chỉ",
+  "settings.website.phone.label": "Điện thoại",
+  "settings.website.email.label": "Email",
+  "settings.website.openingHours.label": "Giờ mở cửa",
+  "settings.website.openingHours.placeholder": "T2–T6 8–17",
+  "settings.website.tooLong": "Tối đa 255 ký tự.",
+  "settings.website.published.label": "Công khai",
+  "settings.website.published.description":
+    "Khi tắt, trang bị ẩn và địa chỉ vẫn thuộc về bạn.",
+  "settings.website.save": "Lưu",
+  "settings.website.status.title": "Trang web của bạn",
+  "settings.website.status.registering": "Đang thiết lập địa chỉ…",
+  "settings.website.status.failed": "Không thể kết nối với dịch vụ trang web.",
+  "settings.website.status.retry": "Thử lại",
+  "settings.website.status.taken":
+    "Một doanh nghiệp khác đã dùng {url}. Hãy chọn địa chỉ khác và lưu lại.",
+  "settings.website.status.reserved":
+    "{url} đã được dành riêng. Hãy chọn địa chỉ khác và lưu lại.",
+  "settings.website.status.invalid":
+    "Dịch vụ trang web không đọc được trang của bạn. Hãy lưu lại.",
+  "settings.website.status.waitingForSync":
+    "Đang chờ đồng bộ: thay đổi chưa đến máy chủ. Việc này có thể mất một lúc.",
+  "settings.website.status.copy": "Sao chép địa chỉ",
+  "settings.website.status.copied": "Đã sao chép địa chỉ.",
+  "settings.website.status.copyFailed": "Không thể sao chép địa chỉ.",
+  "settings.website.status.open": "Mở trang",
+  "settings.website.status.unpublished":
+    "Chưa công khai: khách truy cập sẽ không thấy gì ở địa chỉ này.",
 } satisfies Record<keyof typeof enSettings, string>

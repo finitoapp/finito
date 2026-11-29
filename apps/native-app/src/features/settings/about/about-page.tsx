@@ -1,13 +1,16 @@
 import Constants from "expo-constants"
+import { useAtomValue } from "jotai"
 import Bug from "lucide-react-native/icons/bug"
 import DatabaseBackup from "lucide-react-native/icons/database-backup"
 import DatabaseZap from "lucide-react-native/icons/database-zap"
 import GitFork from "lucide-react-native/icons/git-fork"
+import Globe from "lucide-react-native/icons/globe"
 import ScrollText from "lucide-react-native/icons/scroll-text"
 import ShieldCheck from "lucide-react-native/icons/shield-check"
 import { Image, Platform } from "react-native"
 import { Text, YStack } from "tamagui"
 import appIcon from "../../../../assets/app-icon.png"
+import { accountAtom } from "../../../atoms/account.ts"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { Screen } from "../../../components/screen.tsx"
 import { Icon } from "../../../components/ui/icon.tsx"
@@ -19,6 +22,8 @@ export function AboutPage() {
   const { t } = useTranslation()
   const version = Constants.expoConfig?.version
   const versionCode = Constants.expoConfig?.android?.versionCode
+  // A demo account never syncs, so it has no website (demo-data/0001).
+  const isDemo = useAtomValue(accountAtom).demo !== null
 
   const label = (title: string, description: string) => (
     <YStack gap={4}>
@@ -134,6 +139,21 @@ export function AboutPage() {
             ),
             icon: <Icon icon={Bug} color="muted-foreground" />,
           },
+          // The business site is experimental, so it waits here rather than
+          // among the sales settings (business-site/0004).
+          ...(isDemo
+            ? []
+            : [
+                {
+                  kind: "link",
+                  href: "/settings/website",
+                  label: label(
+                    t("settings.website.title"),
+                    t("settings.website.experimental")
+                  ),
+                  icon: <Icon icon={Globe} color="muted-foreground" />,
+                } as const,
+              ]),
         ]}
       />
     </Screen>

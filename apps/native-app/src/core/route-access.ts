@@ -44,6 +44,7 @@ export type NativeRoutePath =
   | "/settings/profile"
   | "/settings/tax-rates"
   | "/settings/tips"
+  | "/settings/website"
   | "/settings/payment-number-series"
   | "/settings/items"
   | "/settings/items/new"
@@ -156,6 +157,8 @@ export const routeAccess = {
   "/settings/tax-rates": "settings",
   // Like web's `_terminal/settings/tips` (access/0002: `settings`).
   "/settings/tips": "settings",
+  // Finito only, no web route: the business's public page (business-site/0004), a setting like the tips.
+  "/settings/website": "settings",
   // Like web's `_terminal/settings/payment-number-series` (access/0002: `settings`).
   "/settings/payment-number-series": "settings",
   // Web's `_terminal/catalog/items`, under Settings on native (navigation/0004; access/0012: `catalog`).
