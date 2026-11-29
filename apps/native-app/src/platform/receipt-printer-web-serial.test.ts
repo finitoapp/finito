@@ -134,7 +134,7 @@ describe("printOverWebSerial", () => {
     ).toEqual({ ok: false, error: "accessWithdrawn" })
   })
 
-  test("says the printer or Bluetooth did not answer when the port fails to open", async () => {
+  test("says the printer or Bluetooth did not answer when the port never opens", async () => {
     const { port } = fakePort({
       open: () =>
         Promise.reject(new DOMException("Failed to open", "NetworkError")),
@@ -142,6 +142,24 @@ describe("printOverWebSerial", () => {
     expect(
       await settled(printOverWebSerial(fakeSerial([port]), Uint8Array.of(0x0a)))
     ).toEqual({ ok: false, error: "noAnswerOrBluetoothOff" })
+    expect(port.open.mock.calls.length).toBeGreaterThan(1)
+  })
+
+  test("opens the port again when it refuses right after the print before", async () => {
+    let tries = 0
+    const { port, written } = fakePort({
+      open: () => {
+        tries += 1
+        return tries === 1
+          ? Promise.reject(new DOMException("Failed to open", "NetworkError"))
+          : Promise.resolve()
+      },
+    })
+    expect(
+      await settled(printOverWebSerial(fakeSerial([port]), Uint8Array.of(0x0a)))
+    ).toEqual({ ok: true, value: undefined })
+    expect(port.open).toHaveBeenCalledTimes(2)
+    expect(written).toEqual([Uint8Array.of(0x0a)])
   })
 
   test("gives up after 15 seconds and closes a port that opens later", async () => {
