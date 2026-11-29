@@ -1,0 +1,299 @@
+import {
+  assert,
+  type CreateWebSocketDep,
+  createOwnerWebSocketTransport,
+  createSqlite,
+  createXChaCha20Poly1305,
+  type DateIso,
+  err,
+  Name,
+  type OwnerId,
+  type OwnerWriteKey,
+  ok,
+  ownerWriteKeyLength,
+  type PositiveDuration,
+  type RelayUrl,
+  type Result,
+  type SharedReadonlyOwner,
+  type Sqlite,
+  type Task,
+  type TimeoutError,
+  timeout,
+  type WebSocket,
+} from "@evolu/common"
+import {
+  applyProtocolMessageAsClient,
+  createBaseSqliteStorage,
+  createBaseSqliteStorageTables,
+  createProtocolMessageForSync,
+  decryptAndDecodeDbChange,
+  type EncryptedCrdtMessage,
+  orderTimestamp,
+  protocolVersion,
+  type Storage,
+  type StorageDep,
+  type Timestamp,
+  timestampToDateIso,
+  timestampToTimestampBytes,
+} from "@evolu/common/local-first"
+import { createNodeJsSqliteDriver } from "@evolu/nodejs"
+import { z } from "zod"
+import { defineError } from "../error.ts"
+import {
+  type BusinessSiteRow,
+  businessSite,
+} from "../modules/business-site/business-site.ts"
+import { businessSiteRelayUrl } from "../modules/business-site/business-site-owner.ts"
+import { businessSiteId } from "../modules/business-site/business-site-types.ts"
+import { standardSchemaToZod } from "../zod-utils.ts"
+
+const createBusinessSiteRelayError = defineError("BusinessSiteRelayError")<{
+  /** A WebSocket error, a close event or an Evolu protocol error. */
+  readonly cause: unknown
+}>()
+/** The relay could not be reached, closed the connection, or refused the read. */
+export type BusinessSiteRelayError = ReturnType<
+  typeof createBusinessSiteRelayError
+>
+
+const createBusinessSiteDataError = defineError("BusinessSiteDataError")<{
+  readonly cause: unknown
+}>()
+/** The owner's history does not decrypt with the key, or holds no valid row. */
+export type BusinessSiteDataError = ReturnType<
+  typeof createBusinessSiteDataError
+>
+
+export type ReadBusinessSiteError =
+  | BusinessSiteRelayError
+  | BusinessSiteDataError
+  | TimeoutError
+
+// ponytail: Evolu (8.27–8.30) reconciles a client only with a write key ("TODO:
+// Allow to sync SharedReadonlyOwner" in `applyProtocolMessageAsClient`), and
+// its shared worker syncs no readonly owner at all. The reader reconciles with
+// a placeholder key and drops it from every request it sends: a relay needs
+// none for a request without changes, and a reader that only stores what the
+// relay sent has none to send. Use `evolu.useOwner(readonlyOwner)` once Evolu
+// syncs readonly owners.
+const placeholderWriteKey = new Uint8Array(ownerWriteKeyLength) as OwnerWriteKey
+/** The request header's write key flag: after the version, owner id and type. */
+const writeKeyFlagOffset = 1 + 16 + 1
+
+const withoutWriteKey = (request: Uint8Array): Uint8Array => {
+  assert(
+    protocolVersion === 1 && request[writeKeyFlagOffset] === 1,
+    "Unexpected Evolu protocol request header"
+  )
+  const keyEnd = writeKeyFlagOffset + 1 + ownerWriteKeyLength
+  const stripped = new Uint8Array(request.length - ownerWriteKeyLength)
+  stripped.set(request.subarray(0, writeKeyFlagOffset))
+  stripped[writeKeyFlagOffset] = 0
+  stripped.set(request.subarray(keyEnd), writeKeyFlagOffset + 1)
+  return stripped
+}
+
+/** Encrypted messages kept in memory, their timestamps in Evolu's skiplist. */
+const createReaderStorage = (
+  base: ReturnType<typeof createBaseSqliteStorage>,
+  sqlite: Sqlite
+) => {
+  const messages: Array<EncryptedCrdtMessage> = []
+  const storage: Storage = {
+    ...base,
+    writeMessages: (ownerIdBytes, received) => () => {
+      sqlite.transaction(() => {
+        for (const message of received)
+          if (
+            base.insertTimestamp(
+              ownerIdBytes,
+              timestampToTimestampBytes(message.timestamp)
+            )
+          )
+            messages.push(message)
+      })
+      return ok()
+    },
+    // Asked for only to send a change the relay lacks, which a reader never has.
+    readDbChange: () => {
+      throw new Error("A business site reader sends no changes.")
+    },
+  }
+  return { storage, messages }
+}
+
+/** Downloads every message of the owner until the relay has nothing more. */
+const syncOwnerHistory =
+  (
+    ownerId: OwnerId,
+    relayUrl: RelayUrl
+  ): Task<void, BusinessSiteRelayError, CreateWebSocketDep & StorageDep> =>
+  async (run) => {
+    const settled =
+      Promise.withResolvers<Result<void, BusinessSiteRelayError>>()
+    const fail = (cause: unknown) =>
+      settled.resolve(err(createBusinessSiteRelayError({ cause })))
+    // A timeout aborts the read; the socket is closed on the way out.
+    using _abort = run.onAbort(settled.reject)
+    let socket: WebSocket | null = null
+    const send = (message: Uint8Array) => {
+      const sent = socket?.send(message)
+      if (sent?.ok === false) fail(sent.error)
+    }
+    // One message at a time, in order; the relay answers each request once.
+    let queue = Promise.resolve()
+
+    const apply = async (message: Uint8Array) => {
+      const result = await run(
+        applyProtocolMessageAsClient(message, {
+          writeKey: placeholderWriteKey,
+        })
+      )
+      if (!result.ok) return fail(result.error)
+      switch (result.value.type) {
+        case "Converged":
+          return settled.resolve(ok())
+        case "Response":
+          return send(withoutWriteKey(result.value.message))
+        case "Failed":
+          return fail(result.value)
+        case "Broadcast":
+        case "Readonly":
+          return
+      }
+    }
+
+    await using opened = await run.ok(
+      run.deps.createWebSocket(
+        createOwnerWebSocketTransport({ url: relayUrl, ownerId }).url,
+        {
+          binaryType: "arraybuffer",
+          onOpen: () => send(createProtocolMessageForSync(run.deps)(ownerId)),
+          // Empty text frames are the relay's heartbeat.
+          onMessage: (data) => {
+            if (!(data instanceof ArrayBuffer)) return
+            queue = queue
+              .then(() => apply(new Uint8Array(data)))
+              .catch(settled.reject)
+          },
+          onError: fail,
+          onClose: fail,
+          shouldRetryOnClose: () => false,
+        }
+      )
+    )
+    socket = opened
+    return await settled.promise
+  }
+
+const BusinessSiteRowSchema = z.object({
+  ...businessSite,
+  published: standardSchemaToZod(businessSite.published),
+})
+
+/** The row as the reader returns it, with the time of its latest change. */
+export interface BusinessSiteRead extends BusinessSiteRow {
+  /**
+   * When the row last changed, its creation included: Evolu's `updatedAt`
+   * as of the latest change, so a later save always reads later. The site
+   * registry orders an owner's claims by it.
+   */
+  readonly updatedAt: DateIso
+}
+
+const nullableColumns = {
+  name: null,
+  description: null,
+  address: null,
+  phone: null,
+  email: null,
+  openingHours: null,
+} as const satisfies Partial<Record<keyof BusinessSiteRow, null>>
+
+/**
+ * The owner's `businessSite` row as its history says, columns last-writer-wins
+ * like Evolu applies them, or null when it has none or deleted it.
+ */
+const foldBusinessSite = (
+  history: ReadonlyArray<EncryptedCrdtMessage>,
+  owner: SharedReadonlyOwner
+): Result<BusinessSiteRead | null, BusinessSiteDataError> => {
+  const decrypt = decryptAndDecodeDbChange({
+    xChaCha20Poly1305: createXChaCha20Poly1305(),
+  })
+  let columns: Readonly<Record<string, unknown>> | null = null
+  let latest: Timestamp | null = null
+  for (const message of history.toSorted((a, b) =>
+    orderTimestamp(a.timestamp, b.timestamp)
+  )) {
+    const change = decrypt(message, owner.encryptionKey)
+    if (!change.ok)
+      return err(createBusinessSiteDataError({ cause: change.error }))
+    const { table, id, values, isDelete } = change.value
+    if (table !== "businessSite" || id !== businessSiteId) continue
+    columns = {
+      ...(columns ?? {}),
+      ...values,
+      ...(isDelete === null ? {} : { isDeleted: isDelete }),
+    }
+    latest = message.timestamp
+  }
+  if (columns === null || latest === null || columns.isDeleted === true)
+    return ok(null)
+
+  const row = BusinessSiteRowSchema.safeParse({
+    ...nullableColumns,
+    ...columns,
+    id: businessSiteId,
+  })
+  return row.success
+    ? ok({ ...row.data, updatedAt: timestampToDateIso(latest) })
+    : err(createBusinessSiteDataError({ cause: row.error }))
+}
+
+/**
+ * Reads a business site through its owner's readonly half, on Node: an
+ * in-memory copy of the owner's history from the relay, folded into its row.
+ * `null` means the relay holds no row of the owner, which a completed sync
+ * proves; a relay that cannot be read, or not within `timeoutAfter`, is an
+ * error, never `null`. Each read has its own memory database and socket, so
+ * reads run side by side.
+ */
+export const readBusinessSite =
+  ({
+    owner,
+    relayUrl = businessSiteRelayUrl,
+    timeoutAfter = "15s",
+  }: {
+    readonly owner: SharedReadonlyOwner
+    readonly relayUrl?: RelayUrl
+    readonly timeoutAfter?: PositiveDuration
+  }): Task<
+    BusinessSiteRead | null,
+    ReadBusinessSiteError,
+    CreateWebSocketDep
+  > =>
+  async (run) => {
+    await using sqliteRun = run.create({
+      createSqliteDriver: createNodeJsSqliteDriver,
+    })
+    await using sqlite = await sqliteRun.ok(
+      createSqlite(Name.orThrow("BusinessSiteReader"), { mode: "memory" })
+    )
+    createBaseSqliteStorageTables({ sqlite })
+    const { storage, messages } = createReaderStorage(
+      createBaseSqliteStorage({ sqlite, random: run.deps.random }),
+      sqlite
+    )
+
+    await using syncRun = run.create({
+      createWebSocket: run.deps.createWebSocket,
+      storage,
+    })
+    const synced = await syncRun(
+      timeout(syncOwnerHistory(owner.id, relayUrl), timeoutAfter)
+    )
+    if (!synced.ok) return synced
+
+    return foldBusinessSite(messages, owner)
+  }
