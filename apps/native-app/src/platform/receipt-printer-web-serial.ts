@@ -22,6 +22,7 @@ export interface WebSerial {
 const SERIAL_PORT_PROFILE = "00001101-0000-1000-8000-00805f9b34fb"
 const BAUD_RATE = 9600
 const NO_ANSWER_AFTER_MS = 15_000
+const OPEN_AGAIN_AFTER_MS = 500
 const DRAIN_BASE_MS = 500
 const DRAIN_BYTES_PER_MS = 10
 
@@ -84,6 +85,17 @@ const opens = async (port: WebSerialPort): Promise<boolean> => {
   }
 }
 
+const opensBefore = async (
+  port: WebSerialPort,
+  deadline: number
+): Promise<boolean> => {
+  while (Date.now() < deadline) {
+    if (await opens(port)) return true
+    await new Promise((resolve) => setTimeout(resolve, OPEN_AGAIN_AFTER_MS))
+  }
+  return false
+}
+
 const closeIfItOpensLate = async (
   opening: Promise<boolean>,
   port: WebSerialPort
@@ -96,7 +108,7 @@ const opensInTime = async (port: WebSerialPort): Promise<boolean> => {
   const tooLate = new Promise<false>((resolve) => {
     deadline = setTimeout(() => resolve(false), NO_ANSWER_AFTER_MS)
   })
-  const opening = opens(port)
+  const opening = opensBefore(port, Date.now() + NO_ANSWER_AFTER_MS)
   const opened = await Promise.race([opening, tooLate])
   clearTimeout(deadline)
   if (!opened) void closeIfItOpensLate(opening, port)
