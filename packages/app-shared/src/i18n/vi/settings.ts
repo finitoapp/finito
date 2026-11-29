@@ -1809,6 +1809,16 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.receiptPrinter.remove": "Gỡ máy in",
   "settings.receiptPrinter.choosePrinter": "Chọn máy in",
   "settings.receiptPrinter.browserPrinter": "Máy in đã chọn trong trình duyệt",
+  "settings.receiptPrinter.connectAnotherWay": "Kết nối cách khác",
+  "settings.receiptPrinter.way.serialPort": "Qua cổng nối tiếp Bluetooth",
+  "settings.receiptPrinter.way.bluetoothLe": "Qua Bluetooth LE",
+  "settings.receiptPrinter.bluetoothFlag.title": "Để Chrome nhớ máy in",
+  "settings.receiptPrinter.bluetoothFlag.description":
+    "Chrome quên máy in khi tải lại trang, nên lần in đầu tiên sau khi tải lại sẽ hỏi lại máy in. Để Chrome nhớ máy in, hãy mở địa chỉ này, bật “Use the new permissions backend for Web Bluetooth” và khởi động lại Chrome.",
+  "settings.receiptPrinter.bluetoothFlag.copy": "Sao chép địa chỉ",
+  "settings.receiptPrinter.bluetoothFlag.copied": "Đã sao chép địa chỉ",
+  "settings.receiptPrinter.bluetoothFlag.copyFailed":
+    "Không sao chép được địa chỉ",
   "settings.receiptPrinter.chosenGone":
     "Máy in {name} không còn ghép nối với điện thoại này.",
   "settings.receiptPrinter.charset.title": "Ký tự",

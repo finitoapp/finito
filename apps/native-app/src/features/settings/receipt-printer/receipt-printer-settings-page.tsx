@@ -13,6 +13,8 @@ import { receiptPrinterTestPage } from "@payky/core/integrations/escpos/receipt-
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useAtomValue } from "jotai"
 import Bluetooth from "lucide-react-native/icons/bluetooth"
+import Copy from "lucide-react-native/icons/copy"
+import Info from "lucide-react-native/icons/info"
 import Printer from "lucide-react-native/icons/printer"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
 import { Suspense, useEffect, useState } from "react"
@@ -27,6 +29,7 @@ import {
   Alert,
   AlertAction,
   AlertDescription,
+  AlertTitle,
 } from "../../../components/ui/alert.tsx"
 import { Button } from "../../../components/ui/button.tsx"
 import {
@@ -40,9 +43,14 @@ import {
 import { Skeleton } from "../../../components/ui/skeleton.tsx"
 import { appBrand } from "../../../core/app-brand.ts"
 import { useConfirm } from "../../../hooks/use-confirm.ts"
+import { useCopyToClipboard } from "../../../hooks/use-copy-to-clipboard.ts"
 import { useToast } from "../../../hooks/use-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
 import {
+  type BrowserPrinterWay,
+  browserForgetsBluetoothLePrinters,
+  browserPrinterWayOf,
+  browserPrinterWays,
   choosePrinterInBrowser,
   listPairedDevices,
   onPairedDevicesChange,
@@ -53,6 +61,7 @@ import {
   receiptPrinterChoice,
 } from "../../../platform/receipt-printer.ts"
 import {
+  browserPrinterWayKeys,
   receiptPrinterCharsetDescriptionKeys,
   receiptPrinterCharsetTitleKeys,
   receiptPrinterFailureKeys,
@@ -60,8 +69,12 @@ import {
 import { useReceiptPrinter } from "./use-receipt-printer.ts"
 
 const pairedDevicesQueryKey = ["receiptPrinterDevices"] as const
+const browserPrinterWaysQueryKey = ["receiptPrinterWays"] as const
 
-interface PrintFailure {
+const BLUETOOTH_FLAG_ADDRESS =
+  "chrome://flags/#enable-web-bluetooth-new-permissions-backend"
+
+interface RetryableFailure {
   readonly failure: ReceiptPrinterFailure
   readonly retry: () => void
 }
@@ -110,7 +123,7 @@ function ReceiptPrinterSettings() {
   const deviceEvolu = useAtomValue(deviceEvoluAtom)
   const choice = receiptPrinterChoice()
   const printer = useReceiptPrinter()
-  const [failure, setFailure] = useState<PrintFailure | null>(null)
+  const [failure, setFailure] = useState<RetryableFailure | null>(null)
 
   const choose = (chosen: PairedPrinter) => {
     setFailure(null)
@@ -165,12 +178,21 @@ function BrowserPrinterChoice({
   readonly onChoose: (printer: PairedPrinter) => void
 }) {
   const { t } = useTranslation()
-  const [failure, setFailure] = useState<ReceiptPrinterFailure | null>(null)
+  const [failure, setFailure] = useState<RetryableFailure | null>(null)
+  const ways = useQuery({
+    queryKey: browserPrinterWaysQueryKey,
+    queryFn: browserPrinterWays,
+  }).data
+  const [firstWay, otherWay] = ways ?? []
+  const usesBluetoothLe =
+    (printer === null ? firstWay : browserPrinterWayOf(printer.address)) ===
+    "bluetoothLe"
 
-  const choose = async () => {
+  const choose = async (way: BrowserPrinterWay) => {
     setFailure(null)
-    const chosen = await choosePrinterInBrowser()
-    if (!chosen.ok) setFailure(chosen.error)
+    const chosen = await choosePrinterInBrowser(way)
+    if (!chosen.ok)
+      setFailure({ failure: chosen.error, retry: () => void choose(way) })
     else if (chosen.value !== null) onChoose(chosen.value)
   }
 
@@ -180,24 +202,74 @@ function BrowserPrinterChoice({
         <OptionToggleGroup
           value={printer.address}
           options={[
-            { value: printer.address, icon: Printer, title: printer.name },
+            {
+              value: printer.address,
+              icon: Printer,
+              title: printer.name,
+              description: t(
+                browserPrinterWayKeys[browserPrinterWayOf(printer.address)]
+              ),
+            },
           ]}
-          onChange={() => void choose()}
+          onChange={() => void choose(browserPrinterWayOf(printer.address))}
         />
       )}
-      {failure === null ? null : (
-        <FailureAlert failure={failure} retry={() => void choose()} />
-      )}
-      <XStack justify="flex-start">
+      {failure === null ? null : <FailureAlert {...failure} />}
+      {ways === undefined ? <Skeleton h={36} /> : null}
+      {ways?.length === 0 ? <FailureAlert failure="unsupported" /> : null}
+      <XStack justify="flex-start" flexWrap="wrap" gap={8}>
+        {firstWay === undefined ? null : (
+          <Button
+            variant="outline"
+            size="sm"
+            iconStart={Bluetooth}
+            label={t("settings.receiptPrinter.choosePrinter")}
+            onPress={() => void choose(firstWay)}
+          />
+        )}
+        {otherWay === undefined ? null : (
+          <Button
+            variant="ghost"
+            size="sm"
+            label={t("settings.receiptPrinter.connectAnotherWay")}
+            onPress={() => void choose(otherWay)}
+          />
+        )}
+      </XStack>
+      {usesBluetoothLe && browserForgetsBluetoothLePrinters() ? (
+        <BluetoothFlagHint />
+      ) : null}
+    </>
+  )
+}
+
+function BluetoothFlagHint() {
+  const { t } = useTranslation()
+  const copy = useCopyToClipboard()
+  return (
+    <Alert variant="info" icon={Info}>
+      <AlertTitle>
+        {t("settings.receiptPrinter.bluetoothFlag.title")}
+      </AlertTitle>
+      <AlertDescription>
+        {t("settings.receiptPrinter.bluetoothFlag.description")}
+        {BLUETOOTH_FLAG_ADDRESS}
+      </AlertDescription>
+      <AlertAction>
         <Button
           variant="outline"
           size="sm"
-          iconStart={Bluetooth}
-          label={t("settings.receiptPrinter.choosePrinter")}
-          onPress={() => void choose()}
+          iconStart={Copy}
+          label={t("settings.receiptPrinter.bluetoothFlag.copy")}
+          onPress={() =>
+            void copy(BLUETOOTH_FLAG_ADDRESS, {
+              copied: t("settings.receiptPrinter.bluetoothFlag.copied"),
+              failed: t("settings.receiptPrinter.bluetoothFlag.copyFailed"),
+            })
+          }
         />
-      </XStack>
-    </>
+      </AlertAction>
+    </Alert>
   )
 }
 
@@ -291,8 +363,8 @@ function PrinterCharacters({
   onFailure,
 }: {
   readonly printer: ReceiptPrinter
-  readonly failure: PrintFailure | null
-  readonly onFailure: (failure: PrintFailure | null) => void
+  readonly failure: RetryableFailure | null
+  readonly onFailure: (failure: RetryableFailure | null) => void
 }) {
   const { t } = useTranslation()
   const deviceEvolu = useAtomValue(deviceEvoluAtom)
@@ -306,7 +378,7 @@ function PrinterCharacters({
     const result = await printOnReceiptPrinter(printer.address, bytes)
     setPending(false)
     if (!result.ok) onFailure({ failure: result.error, retry })
-    return result.ok
+    return result.ok && result.value === "printed"
   }
 
   const printTestPage = async () => {
@@ -406,7 +478,7 @@ function FailureAlert({
   retry,
 }: {
   readonly failure: ReceiptPrinterFailure
-  readonly retry: () => void
+  readonly retry?: () => void
 }) {
   const { t } = useTranslation()
   return (
@@ -431,7 +503,7 @@ function FailureAlert({
             onPress={openBluetoothSettings}
           />
         ) : null}
-        {failure === "unsupported" ? null : (
+        {retry === undefined || failure === "unsupported" ? null : (
           <Button
             variant="outline"
             size="sm"

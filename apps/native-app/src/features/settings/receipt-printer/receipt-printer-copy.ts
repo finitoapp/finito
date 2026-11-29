@@ -1,6 +1,9 @@
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import type { ReceiptPrinterCharset } from "@payky/core/integrations/escpos/escpos-charsets"
-import type { ReceiptPrinterFailure } from "../../../platform/receipt-printer.ts"
+import type {
+  BrowserPrinterWay,
+  ReceiptPrinterFailure,
+} from "../../../platform/receipt-printer.ts"
 
 export const receiptPrinterFailureKeys = {
   unsupported: "settings.receiptPrinter.failure.unsupported",
@@ -25,3 +28,8 @@ export const receiptPrinterCharsetDescriptionKeys = {
   cp852: "settings.receiptPrinter.charset.cp852.description",
   plain: "settings.receiptPrinter.charset.plain.description",
 } satisfies Record<ReceiptPrinterCharset, TranslationKey>
+
+export const browserPrinterWayKeys = {
+  serialPort: "settings.receiptPrinter.way.serialPort",
+  bluetoothLe: "settings.receiptPrinter.way.bluetoothLe",
+} satisfies Record<BrowserPrinterWay, TranslationKey>

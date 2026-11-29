@@ -9,8 +9,18 @@ import { Linking } from "react-native"
 import { z } from "zod"
 import { onE2eReceiptPrinterChange } from "../e2e/e2e-receipt-printer.ts"
 import {
+  browserWebBluetooth,
+  chooseWebBluetoothPrinter,
+  forgetWebBluetoothPrinters,
+  isWebBluetoothAddress,
+  isWebBluetoothAvailable,
+  printOverWebBluetooth,
+  remembersWebBluetoothDevices,
+} from "./receipt-printer-web-bluetooth.ts"
+import {
   browserWebSerial,
   chooseWebSerialPrinter,
+  forgetWebSerialPorts,
   printOverWebSerial,
 } from "./receipt-printer-web-serial.ts"
 
@@ -37,6 +47,8 @@ export const receiptPrinterFailures = [
 ] as const
 
 export type ReceiptPrinterFailure = (typeof receiptPrinterFailures)[number]
+
+export type ReceiptPrintOutcome = "printed" | "pickerClosed"
 
 export interface PairedDevice extends PairedPrinter {
   readonly isPrinter: boolean
@@ -89,9 +101,36 @@ onE2eReceiptPrinterChange((fake) => {
 
 export type ReceiptPrinterChoice = "pairedDevices" | "browserPicker"
 
+export type BrowserPrinterWay = "serialPort" | "bluetoothLe"
+
+const browserOffersBluetoothLe = async (): Promise<boolean> => {
+  const bluetooth = browserWebBluetooth()
+  return bluetooth !== null && (await isWebBluetoothAvailable(bluetooth))
+}
+
+export const browserPrinterWays = async (): Promise<
+  ReadonlyArray<BrowserPrinterWay>
+> => {
+  const offers = {
+    serialPort: browserWebSerial() !== null,
+    bluetoothLe: await browserOffersBluetoothLe(),
+  } satisfies Record<BrowserPrinterWay, boolean>
+  return (["bluetoothLe", "serialPort"] as const).filter((way) => offers[way])
+}
+
+export const browserPrinterWayOf = (address: string): BrowserPrinterWay =>
+  isWebBluetoothAddress(address) ? "bluetoothLe" : "serialPort"
+
+export const browserForgetsBluetoothLePrinters = (): boolean => {
+  const bluetooth = browserWebBluetooth()
+  return bluetooth !== null && !remembersWebBluetoothDevices(bluetooth)
+}
+
 export const receiptPrinterChoice = (): ReceiptPrinterChoice | null => {
   if (receiptPrinter !== null) return "pairedDevices"
-  return browserWebSerial() === null ? null : "browserPicker"
+  return browserWebSerial() === null && browserWebBluetooth() === null
+    ? null
+    : "browserPicker"
 }
 
 export const isReceiptPrinterSupported = (): boolean =>
@@ -127,12 +166,42 @@ export const onPairedDevicesChange = (listener: () => void): (() => void) => {
   return () => subscription?.remove()
 }
 
-export const choosePrinterInBrowser = async (): Promise<
+const chooseOverSerialPort = async (): Promise<
   Result<PairedPrinter | null, ReceiptPrinterFailure>
 > => {
   const serial = browserWebSerial()
-  return serial === null ? err("unsupported") : chooseWebSerialPrinter(serial)
+  if (serial === null) return err("unsupported")
+  const chosen = await chooseWebSerialPrinter(serial)
+  const bluetooth = browserWebBluetooth()
+  if (chosen.ok && chosen.value !== null && bluetooth !== null)
+    await forgetWebBluetoothPrinters(bluetooth)
+  return chosen
 }
+
+const chooseOverBluetoothLe = async (): Promise<
+  Result<PairedPrinter | null, ReceiptPrinterFailure>
+> => {
+  const bluetooth = browserWebBluetooth()
+  if (bluetooth === null) return err("unsupported")
+  const chosen = await chooseWebBluetoothPrinter(bluetooth)
+  const serial = browserWebSerial()
+  if (chosen.ok && chosen.value !== null && serial !== null)
+    await forgetWebSerialPorts(serial)
+  return chosen
+}
+
+const chooseOverWay = {
+  serialPort: chooseOverSerialPort,
+  bluetoothLe: chooseOverBluetoothLe,
+} satisfies Record<
+  BrowserPrinterWay,
+  () => Promise<Result<PairedPrinter | null, ReceiptPrinterFailure>>
+>
+
+export const choosePrinterInBrowser = (
+  way: BrowserPrinterWay
+): Promise<Result<PairedPrinter | null, ReceiptPrinterFailure>> =>
+  chooseOverWay[way]()
 
 const printOverNativeModule = async (
   module: FinitoReceiptPrinterNativeModule,
@@ -148,16 +217,28 @@ const printOverNativeModule = async (
   }
 }
 
+const printed = (
+  result: Result<void, ReceiptPrinterFailure>
+): Result<ReceiptPrintOutcome, ReceiptPrinterFailure> =>
+  result.ok ? ok("printed") : result
+
 export const printOnReceiptPrinter = async (
   address: string,
   bytes: Uint8Array
-): Promise<Result<void, ReceiptPrinterFailure>> => {
+): Promise<Result<ReceiptPrintOutcome, ReceiptPrinterFailure>> => {
   const module = receiptPrinter
-  if (module !== null) return printOverNativeModule(module, address, bytes)
+  if (module !== null)
+    return printed(await printOverNativeModule(module, address, bytes))
+  if (isWebBluetoothAddress(address)) {
+    const bluetooth = browserWebBluetooth()
+    return bluetooth === null
+      ? err("unsupported")
+      : printOverWebBluetooth(bluetooth, address, bytes)
+  }
   const serial = browserWebSerial()
   return serial === null
     ? err("unsupported")
-    : printOverWebSerial(serial, bytes)
+    : printed(await printOverWebSerial(serial, bytes))
 }
 
 export const openBluetoothSettings = (): void =>

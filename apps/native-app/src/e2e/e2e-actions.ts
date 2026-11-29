@@ -90,8 +90,10 @@ import {
 import { setE2eOffline } from "./e2e-network.ts"
 import {
   e2eReceiptPrinterScenarios,
+  e2eWebBluetoothModes,
   readE2eReceiptPrinterLog,
   setE2eReceiptPrinterScenario,
+  setE2eWebBluetooth,
   setE2eWebSerial,
 } from "./e2e-receipt-printer.ts"
 import { e2eSparkPresetNames, setE2eSparkPreset } from "./e2e-spark-presets.ts"
@@ -130,6 +132,7 @@ const FakeParams = z.object({
   switchio: z.enum([...e2eSwitchioScenarios, "off"]).optional(),
   receiptPrinter: z.enum([...e2eReceiptPrinterScenarios, "off"]).optional(),
   webSerial: z.enum(["on", "off"]).optional(),
+  webBluetooth: z.enum([...e2eWebBluetoothModes, "off"]).optional(),
 })
 
 export const e2eActions: Readonly<Record<string, E2eAction>> = {
@@ -186,7 +189,7 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
    * in-app instead of opening another link.
    */
   fake: async (_run, params) => {
-    const { spark, cashu, switchio, receiptPrinter, webSerial } =
+    const { spark, cashu, switchio, receiptPrinter, webSerial, webBluetooth } =
       FakeParams.parse(params)
     if (spark !== undefined) setE2eSparkPreset(spark)
     if (cashu !== undefined) setE2eCashu(cashu === "off" ? null : cashu)
@@ -197,6 +200,7 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
         receiptPrinter === "off" ? null : receiptPrinter
       )
     if (webSerial !== undefined) setE2eWebSerial(webSerial === "on")
+    if (webBluetooth !== undefined) setE2eWebBluetooth(webBluetooth)
     return undefined
   },
 
@@ -279,8 +283,8 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
   cashuPayQuotes: async () => String(payE2eCashuQuotes()),
 
   /**
-   * What the fake printer took since `fake` last set `receiptPrinter=` or
-   * `webSerial=` (e2e-receipt-printer.ts): every print, the Goojprt Latin 2
+   * What the fake printer took since `fake` last set `receiptPrinter=`,
+   * `webSerial=` or `webBluetooth=` (e2e-receipt-printer.ts): every print, the Goojprt Latin 2
    * switches among them, and the prints holding the test page's Czech and
    * Slovak capitals.
    */

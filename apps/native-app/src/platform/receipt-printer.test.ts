@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs"
-import { describe, expect, test, vi } from "vitest"
+import { afterEach, describe, expect, test, vi } from "vitest"
 
 const nativeModule = vi.hoisted(() => ({
   requestPermission: vi.fn(() => Promise.resolve<unknown>({ granted: true })),
@@ -147,7 +147,7 @@ describe("printOnReceiptPrinter", () => {
         "00:11:22:33:44:55",
         Uint8Array.of(0x1b, 0x40, 0xe8)
       )
-    ).toEqual({ ok: true, value: undefined })
+    ).toEqual({ ok: true, value: "printed" })
     expect(nativeModule.print).toHaveBeenLastCalledWith(
       "00:11:22:33:44:55",
       "G0Do"
@@ -159,5 +159,152 @@ describe("printOnReceiptPrinter", () => {
     expect(
       await printOnReceiptPrinter("00:11:22:33:44:55", Uint8Array.of(0x0a))
     ).toEqual({ ok: false, error: "noAnswer" })
+  })
+})
+
+describe("in a browser", () => {
+  const PRINT_ON_ANY_PORT = { baudRate: 9600 }
+
+  const serialWith = (
+    ports: ReadonlyArray<{ forget: () => Promise<void> }>
+  ) => {
+    const port = {
+      writable: new WritableStream<Uint8Array>(),
+      open: vi.fn(() => Promise.resolve()),
+      close: vi.fn(() => Promise.resolve()),
+      forget: vi.fn(() => Promise.resolve()),
+    }
+    return {
+      port,
+      serial: {
+        requestPort: vi.fn(() => Promise.resolve(port)),
+        getPorts: vi.fn(() => Promise.resolve([...ports, port])),
+      },
+    }
+  }
+
+  const bluetoothWith = (id: string, available = true) => {
+    const characteristic = {
+      writeValueWithResponse: vi.fn(() => Promise.resolve()),
+    }
+    const server = {
+      connect: vi.fn(() => Promise.resolve(server)),
+      disconnect: vi.fn(),
+      getPrimaryService: vi.fn(() =>
+        Promise.resolve({
+          getCharacteristic: () => Promise.resolve(characteristic),
+        })
+      ),
+    }
+    const device = {
+      id,
+      name: "MPT-II",
+      gatt: server,
+      forget: vi.fn(() => Promise.resolve()),
+      addEventListener: vi.fn(),
+    }
+    return {
+      device,
+      characteristic,
+      bluetooth: {
+        requestDevice: vi.fn(() => Promise.resolve(device)),
+        getAvailability: vi.fn(() => Promise.resolve(available)),
+        getDevices: vi.fn(() => Promise.resolve([device])),
+      },
+    }
+  }
+
+  const inBrowser = async (browser: {
+    readonly serial?: unknown
+    readonly bluetooth?: unknown
+    readonly platform?: string
+  }) => {
+    vi.resetModules()
+    vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }))
+    vi.stubGlobal("navigator", {
+      ...(browser.serial === undefined ? {} : { serial: browser.serial }),
+      ...(browser.bluetooth === undefined
+        ? {}
+        : { bluetooth: browser.bluetooth }),
+      userAgentData: { platform: browser.platform ?? "macOS" },
+    })
+    return import("./receipt-printer.ts")
+  }
+
+  afterEach(() => {
+    vi.doUnmock("expo")
+    vi.unstubAllGlobals()
+  })
+
+  test.each(["macOS", "Android"])(
+    "offers Bluetooth LE first on %s and the serial port as the other way",
+    async (platform) => {
+      const { browserPrinterWays } = await inBrowser({
+        serial: serialWith([]).serial,
+        bluetooth: bluetoothWith("printer-1").bluetooth,
+        platform,
+      })
+      expect(await browserPrinterWays()).toEqual(["bluetoothLe", "serialPort"])
+    }
+  )
+
+  test("offers only the way the browser has", async () => {
+    const onlyBluetooth = await inBrowser({
+      bluetooth: bluetoothWith("printer-1").bluetooth,
+    })
+    expect(await onlyBluetooth.browserPrinterWays()).toEqual(["bluetoothLe"])
+    expect(onlyBluetooth.receiptPrinterChoice()).toBe("browserPicker")
+    const neither = await inBrowser({})
+    expect(await neither.browserPrinterWays()).toEqual([])
+    expect(neither.receiptPrinterChoice()).toBeNull()
+  })
+
+  test("leaves Bluetooth LE out where the browser reports it unavailable", async () => {
+    const { browserPrinterWays } = await inBrowser({
+      serial: serialWith([]).serial,
+      bluetooth: bluetoothWith("printer-1", false).bluetooth,
+    })
+    expect(await browserPrinterWays()).toEqual(["serialPort"])
+  })
+
+  test("prints the way the printer was chosen", async () => {
+    const { serial, port } = serialWith([])
+    const { bluetooth, characteristic } = bluetoothWith("printer-1")
+    const { printOnReceiptPrinter } = await inBrowser({ serial, bluetooth })
+    expect(
+      await printOnReceiptPrinter("web-bluetooth:printer-1", Uint8Array.of(1))
+    ).toEqual({ ok: true, value: "printed" })
+    expect(characteristic.writeValueWithResponse).toHaveBeenCalledOnce()
+    expect(port.open).not.toHaveBeenCalled()
+    vi.useFakeTimers()
+    const printing = printOnReceiptPrinter("web-serial", Uint8Array.of(1))
+    await vi.runAllTimersAsync()
+    expect(await printing).toEqual({ ok: true, value: "printed" })
+    vi.useRealTimers()
+    expect(port.open).toHaveBeenCalledWith(PRINT_ON_ANY_PORT)
+    expect(characteristic.writeValueWithResponse).toHaveBeenCalledOnce()
+  })
+
+  test("choosing over Bluetooth LE forgets the granted serial ports", async () => {
+    const earlierPort = { forget: vi.fn(() => Promise.resolve()) }
+    const { serial } = serialWith([earlierPort])
+    const { bluetooth } = bluetoothWith("printer-1")
+    const { choosePrinterInBrowser } = await inBrowser({ serial, bluetooth })
+    expect(await choosePrinterInBrowser("bluetoothLe")).toEqual({
+      ok: true,
+      value: { address: "web-bluetooth:printer-1", name: "MPT-II" },
+    })
+    expect(earlierPort.forget).toHaveBeenCalledOnce()
+  })
+
+  test("choosing over the serial port forgets the Bluetooth LE printers", async () => {
+    const { serial } = serialWith([])
+    const { bluetooth, device } = bluetoothWith("printer-1")
+    const { choosePrinterInBrowser } = await inBrowser({ serial, bluetooth })
+    expect(await choosePrinterInBrowser("serialPort")).toEqual({
+      ok: true,
+      value: { address: "web-serial", name: "web-serial" },
+    })
+    expect(device.forget).toHaveBeenCalledOnce()
   })
 })
