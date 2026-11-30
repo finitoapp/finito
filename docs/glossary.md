@@ -186,6 +186,8 @@ The word "account" means two unrelated things here.
   **business site** row, derived from the account's Evolu owner as a shard
   owner is (`deriveBusinessSiteOwner`, `docs/decisions/business-site/0001`). Its
   readonly half is what the site reads, so everything under it is public.
+  The **opening hours owner** beside it is derived the same way and is just
+  as public (see Opening hours below).
 - **`setting`** vs **`appSettings`** — `setting` is Linky's synced key/value
   table under the Linky owner (`defaultMint`, ...), read and written only
   through the Cashu shard store; `appSettings` is Payky's own.
@@ -209,6 +211,31 @@ The word "account" means two unrelated things here.
 - **Site registry** — the site's server-side map from slug to the site
   owner's readonly half (`site:<slug>` and `owner:<ownerId>` in Upstash
   Redis), and the whole list of sites that exist.
+
+## Opening hours
+
+The business's hours (`packages/core/src/modules/opening-hours`,
+`docs/decisions/opening-hours/`). Finito only, once switched on
+(`openingHoursEnabled`). `openingHoursOn` resolves a day from the rules
+below (`opening-hours/0002`).
+
+- **Opening hours owner** — the account's `SharedOwner` that holds only the
+  three opening hours tables, derived from its Evolu owner as the site owner
+  is (`deriveOpeningHoursOwner`, label `["openingHours"]`,
+  `opening-hours/0001`). Everything under it is public, a season's name and
+  an exception's note included.
+- **Week** (`OpeningWeek`) — a day's intervals for each of Monday to
+  Sunday. The **base week** is the one row of `openingHours`, at a constant
+  id, with the holiday country (`publicHolidaysCountry`); a season holds a
+  week of its own.
+- **Season** (`openingHoursSeason`) — a week that replaces the base week
+  between two dates, both included. Fixed dates, not repeated every year.
+- **Exception** (`openingHoursException`) — closed, or other hours, on every
+  day of a date range, with an optional public note. It beats a public
+  holiday, a season and the week. Never a thrown error here.
+- **Interval** (`OpeningInterval`) — `{ opens, closes }`, one stretch of a
+  day the business is open. A day's intervals are sorted and do not overlap;
+  `[]` means closed, and `24:00` is a closing time only.
 
 ## Outside services
 
