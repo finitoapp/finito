@@ -1551,6 +1551,9 @@ export const enSettings = {
   "settings.features.website": "Website",
   "settings.features.websiteDescription":
     "A public page for your business. Shows the Website tab in the menu and keeps the page up to date.",
+  "settings.features.openingHours": "Opening hours",
+  "settings.features.openingHoursDescription":
+    "Set up your business's opening hours, with seasons, exceptions and public holidays.",
   "settings.website.title": "Website",
   "settings.website.form.title": "Public page",
   "settings.website.form.description":

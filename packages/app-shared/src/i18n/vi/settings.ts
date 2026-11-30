@@ -1592,6 +1592,9 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.features.website": "Trang web",
   "settings.features.websiteDescription":
     "Trang công khai cho doanh nghiệp của bạn. Hiện thẻ Trang web trong menu và giữ trang luôn cập nhật.",
+  "settings.features.openingHours": "Giờ mở cửa",
+  "settings.features.openingHoursDescription":
+    "Thiết lập giờ mở cửa cho doanh nghiệp của bạn, gồm các mùa, ngày ngoại lệ và ngày lễ.",
   "settings.website.title": "Trang web",
   "settings.website.form.title": "Trang công khai",
   "settings.website.form.description":
