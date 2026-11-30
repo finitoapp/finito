@@ -93,6 +93,7 @@ export const viCommon = {
   "nav.settings": "Cài đặt",
   "nav.stats": "Thống kê",
   "nav.website": "Trang web",
+  "nav.offers": "Thực đơn",
   "notifications.empty.description": "Những việc cần bạn chú ý sẽ hiện ở đây.",
   "notifications.empty.title": "Không có thông báo",
   "notifications.recoveryBackup.action": "Sao lưu",

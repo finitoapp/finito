@@ -55,6 +55,11 @@ export const appSettings = {
    * `settingsQuery`'s filter like `websiteEnabled`.
    */
   openingHoursEnabled: standardSchemaToZod(SqliteBoolean).nullable(),
+  /**
+   * Whether the offers' tab and the offer owner's sync are on
+   * (settings/0009); `null` means off, like `websiteEnabled`.
+   */
+  offerEnabled: standardSchemaToZod(SqliteBoolean).nullable(),
 } as const
 
 export type AppSettingsRow = InferTable<typeof appSettings>

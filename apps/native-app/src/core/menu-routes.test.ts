@@ -57,7 +57,7 @@ const placed = Object.fromEntries(
 
 describe("menu section (navigation/0001)", () => {
   it("draws the tabs in web's order, after the terminal", () => {
-    expect(visibleMenuTabs(false)).toEqual([
+    expect(visibleMenuTabs({})).toEqual([
       "terminal",
       "activity",
       "notifications",
@@ -182,14 +182,14 @@ describe("the terminal, home's modes, notifications and nesting (navigation/0004
 
 describe("the website's tab (navigation/0007)", () => {
   it("draws Website between Activity and Notifications only while it is switched on", () => {
-    expect(visibleMenuTabs(true)).toEqual([
+    expect(visibleMenuTabs({ websiteEnabled: true })).toEqual([
       "terminal",
       "activity",
       "website",
       "notifications",
       "settings",
     ])
-    expect(visibleMenuTabs(false)).not.toContain("website")
+    expect(visibleMenuTabs({ websiteEnabled: false })).not.toContain("website")
   })
 
   it("makes /website the root of its tab, with its details beside it", () => {
@@ -205,6 +205,47 @@ describe("the website's tab (navigation/0007)", () => {
     })
     expect(menuDetailRootOf("/website/x")).toBe("/website")
     expect(routePaths).not.toContain("/settings/website")
+  })
+})
+
+describe("the offers' tab", () => {
+  it("draws Offers after Website only while it is switched on, each by its own switch", () => {
+    expect(visibleMenuTabs({ offerEnabled: true })).toEqual([
+      "terminal",
+      "activity",
+      "offers",
+      "notifications",
+      "settings",
+    ])
+    expect(
+      visibleMenuTabs({ websiteEnabled: true, offerEnabled: true })
+    ).toEqual([
+      "terminal",
+      "activity",
+      "website",
+      "offers",
+      "notifications",
+      "settings",
+    ])
+    expect(
+      visibleMenuTabs({ websiteEnabled: true, offerEnabled: false })
+    ).not.toContain("offers")
+  })
+
+  it("makes /offers the root of its tab under the catalog permission, an offer beside it", () => {
+    expect(menuTabTargets.offers).toEqual({
+      href: "/offers",
+      permission: "catalog",
+    })
+    expect(placed["/offers"]).toBe("offers")
+    expect(placed["/offers/:offerId"]).toBe("offers")
+    expect(menuPositionOf("/offers")).toEqual({ tab: "offers", root: true })
+    expect(menuPositionOf("/offers/abc")).toEqual({
+      tab: "offers",
+      root: false,
+    })
+    expect(menuDetailRootOf("/offers/abc")).toBe("/offers")
+    expect(resolveRouteAccess("/offers/abc")).toBe("catalog")
   })
 })
 

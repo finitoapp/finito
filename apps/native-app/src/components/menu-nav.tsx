@@ -6,6 +6,7 @@ import Calculator from "lucide-react-native/icons/calculator"
 import Clock3 from "lucide-react-native/icons/clock-3"
 import Globe from "lucide-react-native/icons/globe"
 import Settings from "lucide-react-native/icons/settings"
+import Utensils from "lucide-react-native/icons/utensils"
 import { memo, Suspense, useEffect, useState } from "react"
 import {
   Animated,
@@ -58,6 +59,7 @@ const menuTabFaces = {
   terminal: { icon: Calculator, labelKey: "nav.home" },
   activity: { icon: Clock3, labelKey: "nav.activity" },
   website: { icon: Globe, labelKey: "nav.website" },
+  offers: { icon: Utensils, labelKey: "nav.offers" },
   notifications: { icon: Bell, labelKey: "nav.notifications" },
   settings: { icon: Settings, labelKey: "nav.settings" },
 } as const satisfies Record<
@@ -187,21 +189,21 @@ interface MenuNavProps {
   readonly onSelect?: (tab: MenuTab) => void
 }
 
-/** The tabs the account shows (`visibleMenuTabs`): Website only while it is switched on. */
+/** The tabs the account shows (`visibleMenuTabs`): Website and Offers only while each is switched on. */
 export function useMenuTabs(): ReadonlyArray<MenuTab> {
-  return visibleMenuTabs(useFeatureEnabled("websiteEnabled"))
+  const websiteEnabled = useFeatureEnabled("websiteEnabled")
+  const offerEnabled = useFeatureEnabled("offerEnabled")
+  return visibleMenuTabs({ websiteEnabled, offerEnabled })
 }
 
 /**
  * The bar or the rail with the account's tabs. While the settings that
- * say whether Website is one of them load (an account switch), it draws
- * the others rather than suspending the screens around it.
+ * say whether Website and Offers are among them load (an account switch),
+ * it draws the others rather than suspending the screens around it.
  */
 export function MenuNav(props: MenuNavProps) {
   return (
-    <Suspense
-      fallback={<MenuNavTabs {...props} tabs={visibleMenuTabs(false)} />}
-    >
+    <Suspense fallback={<MenuNavTabs {...props} tabs={visibleMenuTabs({})} />}>
       <AccountMenuNav {...props} />
     </Suspense>
   )
