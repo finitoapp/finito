@@ -1,4 +1,5 @@
 import { err, ok } from "@evolu/common"
+import { encodeLinkedOfferOwner } from "@payky/core/modules/business-site/business-site-utils"
 import { NonEmptyString255 } from "@payky/core/modules/shared/schema"
 import { renderToStaticMarkup } from "react-dom/server"
 import { beforeEach, describe, expect, test, vi } from "vitest"
@@ -134,6 +135,23 @@ describe("business site page", () => {
       description: "</script><script>alert(1)</script>",
       alternates: { canonical: "https://sites.finito.fit/bistro" },
     })
+  })
+
+  test("links the offers only when the row links an offer owner", async () => {
+    const menuLink = 'href="https://sites.finito.fit/bistro/menu">Nabídka</a>'
+    serve(async () =>
+      ok(
+        testSiteRow({
+          offerOwner: encodeLinkedOfferOwner(createTestSiteOwner()),
+        })
+      )
+    )
+    expect(await render()).toContain(menuLink)
+
+    for (const offerOwner of [null, NonEmptyString255("not an owner")]) {
+      serve(async () => ok(testSiteRow({ offerOwner })))
+      expect(await render(), String(offerOwner)).not.toContain(menuLink)
+    }
   })
 
   test("leaves out the details a row does not have", async () => {

@@ -66,7 +66,10 @@ describe("registerSite", () => {
       url: "https://sites.finito.fit/bistro",
     })
     expect(await deps.registry.findOwner(testSlug("bistro"))).toEqual(owner)
-    expect(revalidatePath.mock.calls).toEqual([["/s/bistro"]])
+    expect(revalidatePath.mock.calls).toEqual([
+      ["/s/bistro"],
+      ["/s/bistro/menu"],
+    ])
   })
 
   test("revalidates the old address too after a slug change", async () => {
@@ -82,9 +85,11 @@ describe("registerSite", () => {
     })
 
     expect(await register(deps, owner)).toMatchObject({ slug: "bistro-lipa" })
-    expect(revalidatePath.mock.calls.slice(1)).toEqual([
+    expect(revalidatePath.mock.calls.slice(2)).toEqual([
       ["/s/bistro-lipa"],
+      ["/s/bistro-lipa/menu"],
       ["/s/bistro"],
+      ["/s/bistro/menu"],
     ])
   })
 

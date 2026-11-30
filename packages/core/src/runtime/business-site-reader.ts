@@ -6,6 +6,7 @@ import {
   createXChaCha20Poly1305,
   type DateIso,
   err,
+  type Id,
   Name,
   type OwnerId,
   type OwnerWriteKey,
@@ -32,7 +33,6 @@ import {
   protocolVersion,
   type Storage,
   type StorageDep,
-  type Timestamp,
   timestampToDateIso,
   timestampToTimestampBytes,
 } from "@evolu/common/local-first"
@@ -186,43 +186,49 @@ const syncOwnerHistory =
     return await settled.promise
   }
 
-const BusinessSiteRowSchema = z.object({
-  ...businessSite,
-  published: standardSchemaToZod(businessSite.published),
-})
-
-/** The row as the reader returns it, with the time of its latest change. */
-export interface BusinessSiteRead extends BusinessSiteRow {
+/**
+ * One row of an owner's table as its history says, folded the way Evolu
+ * applies it.
+ */
+export interface OwnerRow {
+  readonly id: Id
+  /**
+   * Each column a change of the row set, at its latest value: last writer
+   * wins per column, in timestamp order. A column no change set is absent.
+   */
+  readonly columns: Readonly<Record<string, unknown>>
+  /** The delete flag the latest change that set one set; false if none did. */
+  readonly isDeleted: boolean
   /**
    * When the row last changed, its creation included: Evolu's `updatedAt`
-   * as of the latest change, so a later save always reads later. The site
-   * registry orders an owner's claims by it.
+   * as of the latest change, so a later change always reads later.
    */
   readonly updatedAt: DateIso
 }
 
-const nullableColumns = {
-  name: null,
-  description: null,
-  address: null,
-  phone: null,
-  email: null,
-  openingHours: null,
-} as const satisfies Partial<Record<keyof BusinessSiteRow, null>>
+/** Each table read, with all its rows, deleted ones too, by first change. */
+export type OwnerRows<Table extends string> = Readonly<
+  Record<Table, ReadonlyArray<OwnerRow>>
+>
 
-/**
- * The owner's `businessSite` row as its history says, columns last-writer-wins
- * like Evolu applies them, or null when it has none or deleted it.
- */
-const foldBusinessSite = (
+/** Where and how long a read of an owner's history goes. */
+export interface ReadOwnerOptions {
+  readonly owner: SharedReadonlyOwner
+  readonly relayUrl?: RelayUrl
+  readonly timeoutAfter?: PositiveDuration
+}
+
+const foldOwnerRows = <Table extends string>(
   history: ReadonlyArray<EncryptedCrdtMessage>,
-  owner: SharedReadonlyOwner
-): Result<BusinessSiteRead | null, BusinessSiteDataError> => {
+  owner: SharedReadonlyOwner,
+  tables: ReadonlyArray<Table>
+): Result<OwnerRows<Table>, BusinessSiteDataError> => {
   const decrypt = decryptAndDecodeDbChange({
     xChaCha20Poly1305: createXChaCha20Poly1305(),
   })
-  let columns: Readonly<Record<string, unknown>> | null = null
-  let latest: Timestamp | null = null
+  const folded = new Map<string, Map<Id, OwnerRow>>(
+    tables.map((table) => [table, new Map()])
+  )
   for (const message of history.toSorted((a, b) =>
     orderTimestamp(a.timestamp, b.timestamp)
   )) {
@@ -230,49 +236,41 @@ const foldBusinessSite = (
     if (!change.ok)
       return err(createBusinessSiteDataError({ cause: change.error }))
     const { table, id, values, isDelete } = change.value
-    if (table !== "businessSite" || id !== businessSiteId) continue
-    columns = {
-      ...(columns ?? {}),
-      ...values,
-      ...(isDelete === null ? {} : { isDeleted: isDelete }),
-    }
-    latest = message.timestamp
+    const rows = folded.get(table)
+    if (rows === undefined) continue
+    const row = rows.get(id)
+    rows.set(id, {
+      id,
+      columns: { ...row?.columns, ...values },
+      isDeleted: isDelete ?? row?.isDeleted ?? false,
+      updatedAt: timestampToDateIso(message.timestamp),
+    })
   }
-  if (columns === null || latest === null || columns.isDeleted === true)
-    return ok(null)
-
-  const row = BusinessSiteRowSchema.safeParse({
-    ...nullableColumns,
-    ...columns,
-    id: businessSiteId,
-  })
-  return row.success
-    ? ok({ ...row.data, updatedAt: timestampToDateIso(latest) })
-    : err(createBusinessSiteDataError({ cause: row.error }))
+  return ok(
+    Object.fromEntries(
+      tables.map((table) => [table, [...(folded.get(table)?.values() ?? [])]])
+    ) as Record<Table, Array<OwnerRow>>
+  )
 }
 
 /**
- * Reads a business site through its owner's readonly half, on Node: an
- * in-memory copy of the owner's history from the relay, folded into its row.
- * `null` means the relay holds no row of the owner, which a completed sync
- * proves; a relay that cannot be read, or not within `timeoutAfter`, is an
- * error, never `null`. Each read has its own memory database and socket, so
- * reads run side by side.
+ * Reads the named tables of an owner through its readonly half, on Node: an
+ * in-memory copy of the owner's history from the relay, synced once and
+ * folded into rows. A relay that cannot be read, or not within
+ * `timeoutAfter`, is an error, and so is a history the key does not decrypt;
+ * an owner the relay holds nothing of reads as empty tables, which a
+ * completed sync proves. Each read has its own memory database and socket,
+ * so reads run side by side.
  */
-export const readBusinessSite =
-  ({
+export const readOwnerRows =
+  <Table extends string>({
     owner,
+    tables,
     relayUrl = businessSiteRelayUrl,
     timeoutAfter = "15s",
-  }: {
-    readonly owner: SharedReadonlyOwner
-    readonly relayUrl?: RelayUrl
-    readonly timeoutAfter?: PositiveDuration
-  }): Task<
-    BusinessSiteRead | null,
-    ReadBusinessSiteError,
-    CreateWebSocketDep
-  > =>
+  }: ReadOwnerOptions & {
+    readonly tables: ReadonlyArray<Table>
+  }): Task<OwnerRows<Table>, ReadBusinessSiteError, CreateWebSocketDep> =>
   async (run) => {
     await using sqliteRun = run.create({
       createSqliteDriver: createNodeJsSqliteDriver,
@@ -295,5 +293,57 @@ export const readBusinessSite =
     )
     if (!synced.ok) return synced
 
-    return foldBusinessSite(messages, owner)
+    return foldOwnerRows(messages, owner, tables)
+  }
+
+const BusinessSiteRowSchema = z.object({
+  ...businessSite,
+  published: standardSchemaToZod(businessSite.published),
+})
+
+/** The row as the reader returns it, with the time of its latest change. */
+export interface BusinessSiteRead extends BusinessSiteRow {
+  /**
+   * When the row last changed, its creation included (`OwnerRow`). The site
+   * registry orders an owner's claims by it.
+   */
+  readonly updatedAt: DateIso
+}
+
+const nullableColumns = {
+  name: null,
+  description: null,
+  address: null,
+  phone: null,
+  email: null,
+  openingHours: null,
+  offerOwner: null,
+} as const satisfies Partial<Record<keyof BusinessSiteRow, null>>
+
+/**
+ * Reads a business site through its owner's readonly half (`readOwnerRows`):
+ * its `businessSite` row, or `null` when the relay holds no row of the owner
+ * or the row is deleted. A row that is no valid business site is a
+ * `BusinessSiteDataError`.
+ */
+export const readBusinessSite =
+  (
+    options: ReadOwnerOptions
+  ): Task<BusinessSiteRead | null, ReadBusinessSiteError, CreateWebSocketDep> =>
+  async (run) => {
+    const read = await run(
+      readOwnerRows({ ...options, tables: ["businessSite"] })
+    )
+    if (!read.ok) return read
+    const row = read.value.businessSite.find(({ id }) => id === businessSiteId)
+    if (row === undefined || row.isDeleted) return ok(null)
+
+    const site = BusinessSiteRowSchema.safeParse({
+      ...nullableColumns,
+      ...row.columns,
+      id: businessSiteId,
+    })
+    return site.success
+      ? ok({ ...site.data, updatedAt: row.updatedAt })
+      : err(createBusinessSiteDataError({ cause: site.error }))
   }

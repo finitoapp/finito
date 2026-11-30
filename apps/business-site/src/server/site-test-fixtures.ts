@@ -73,6 +73,7 @@ export const testSiteRow = (
   phone: NonEmptyString255("+420 777 123 456"),
   email: NonEmptyString255("ahoj@bistro.cz"),
   openingHours: NonEmptyString255("Po–Pá 8–18\nSo 9–12"),
+  offerOwner: null,
   updatedAt: testUpdatedAt(),
   ...values,
 })

@@ -1,6 +1,7 @@
 import {
   ok,
   type SharedOwner,
+  type SharedReadonlyOwner,
   sqliteFalse,
   sqliteTrue,
   type Task,
@@ -9,13 +10,17 @@ import {
 import type { EvoluDep } from "../shared/evolu-deps.ts"
 import { runMutationWithCompletion } from "../shared/evolu-utils.ts"
 import type { NonEmptyString255 } from "../shared/schema.ts"
+import { businessSiteQuery } from "./business-site-queries.ts"
 import { businessSiteId, type SiteSlug } from "./business-site-types.ts"
+import { encodeLinkedOfferOwner } from "./business-site-utils.ts"
 
 /**
  * Writes the whole business site under the site owner, the one place
  * `businessSite` is written (`business-site-isolation.test.ts`). The owner's
  * readonly half reveals its whole history, so only what the page shows goes
  * in. Registering the slug with the site is the caller's, once this resolves.
+ * The upsert names every column but `offerOwner`, and Evolu writes only the
+ * columns a change names, so a save keeps the offers' link.
  */
 export const saveBusinessSite =
   (input: {
@@ -45,6 +50,38 @@ export const saveBusinessSite =
           openingHours: input.openingHours,
         },
         { ...options, owner: input.owner }
+      )
+    )
+    return ok()
+  }
+
+/**
+ * Links the account's offers to its business site: the offer owner's
+ * readonly half in the site row's `offerOwner`, its one writer, under the
+ * site owner. An `update` of that column alone. Evolu applies any change as
+ * an upsert, though, so it would create a row with no slug, which the site
+ * cannot read; with no site row it writes nothing, nor when the row already
+ * links this owner.
+ */
+export const linkBusinessSiteOffers =
+  ({
+    siteOwner,
+    offerOwner,
+  }: {
+    readonly siteOwner: SharedOwner
+    readonly offerOwner: SharedReadonlyOwner
+  }): Task<void, never, EvoluDep> =>
+  async (run) => {
+    const link = encodeLinkedOfferOwner(offerOwner)
+    const [site] = await run.deps.evolu.loadQuery(
+      businessSiteQuery(siteOwner.id)
+    )
+    if (site === undefined || site.offerOwner === link) return ok()
+    await runMutationWithCompletion((options) =>
+      run.deps.evolu.update(
+        "businessSite",
+        { id: businessSiteId, offerOwner: link },
+        { ...options, owner: siteOwner }
       )
     )
     return ok()

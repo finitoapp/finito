@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest"
-import { routeSiteRequest, siteUrl } from "./site-host"
+import { routeSiteRequest, siteMenuUrl, siteUrl } from "./site-host"
 import { testSlug } from "./site-test-fixtures"
 
 const route = (host: string, pathname = "/", allowDevHosts = false) =>
@@ -23,6 +23,25 @@ describe("routeSiteRequest", () => {
     })
   })
 
+  test("serves a site's offers at sites.finito.fit/<slug>/menu", () => {
+    expect(siteMenuUrl(testSlug("bistro"))).toBe(
+      "https://sites.finito.fit/bistro/menu"
+    )
+    expect(route("sites.finito.fit", "/bistro/menu")).toEqual({
+      type: "rewrite",
+      pathname: "/s/bistro/menu",
+    })
+    // A site whose slug is `menu` keeps its own address and offers.
+    expect(route("sites.finito.fit", "/menu")).toEqual({
+      type: "rewrite",
+      pathname: "/s/menu",
+    })
+    expect(route("sites.finito.fit", "/menu/menu")).toEqual({
+      type: "rewrite",
+      pathname: "/s/menu/menu",
+    })
+  })
+
   test("serves the API on sites.finito.fit and redirects its root to finito.fit", () => {
     expect(route("sites.finito.fit", "/api/sites")).toEqual({ type: "pass" })
     expect(route("sites.finito.fit", "/api/sites/bistro")).toEqual({
@@ -38,9 +57,17 @@ describe("routeSiteRequest", () => {
   test("answers 404 on sites.finito.fit for /s/<slug> and any other path", () => {
     for (const pathname of [
       "/s/bistro",
+      "/s/bistro/menu",
+      "/s/menu",
       "/s",
       "/bistro/",
-      "/bistro/menu",
+      "/bistro/menu/",
+      "/bistro/menu/x",
+      "/bistro/x/menu",
+      "/bistro/Menu",
+      "/bistro/x",
+      "/admin/menu",
+      "/ab/menu",
       "/Bistro",
       "/admin",
       "/api",
@@ -70,10 +97,21 @@ describe("routeSiteRequest", () => {
         type: "redirect",
         url: "https://finito.fit",
       })
-      expect(route(host, "/s/bistro", true), host).toEqual({
-        type: "notFound",
+      expect(route(host, "/bistro/menu", true), host).toEqual({
+        type: "rewrite",
+        pathname: "/s/bistro/menu",
       })
-      for (const pathname of ["/bistro", "/api/sites", "/", "/s/bistro"])
+      for (const pathname of ["/s/bistro", "/s/bistro/menu", "/bistro/x"])
+        expect(route(host, pathname, true), `${host}${pathname}`).toEqual({
+          type: "notFound",
+        })
+      for (const pathname of [
+        "/bistro",
+        "/bistro/menu",
+        "/api/sites",
+        "/",
+        "/s/bistro",
+      ])
         expect(route(host, pathname, false), `${host}${pathname}`).toEqual({
           type: "notFound",
         })
@@ -101,6 +139,10 @@ describe("routeSiteRequest", () => {
     expect(route("bistro.finito.fit.")).toEqual({
       type: "rewrite",
       pathname: "/s/bistro",
+    })
+    expect(route("bistro.finito.fit", "/menu")).toEqual({
+      type: "rewrite",
+      pathname: "/s/bistro/menu",
     })
     expect(route("bistro.finito.fit", "/s/other")).toEqual({
       type: "rewrite",
