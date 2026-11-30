@@ -3,6 +3,7 @@ import { router } from "expo-router"
 import type { LucideIcon } from "lucide-react-native"
 import Bell from "lucide-react-native/icons/bell"
 import Calculator from "lucide-react-native/icons/calculator"
+import CalendarClock from "lucide-react-native/icons/calendar-clock"
 import Clock3 from "lucide-react-native/icons/clock-3"
 import Globe from "lucide-react-native/icons/globe"
 import Settings from "lucide-react-native/icons/settings"
@@ -58,6 +59,7 @@ export const menuSidebarMinWidth = 961
 const menuTabFaces = {
   terminal: { icon: Calculator, labelKey: "nav.home" },
   activity: { icon: Clock3, labelKey: "nav.activity" },
+  reservations: { icon: CalendarClock, labelKey: "nav.reservations" },
   website: { icon: Globe, labelKey: "nav.website" },
   offers: { icon: Utensils, labelKey: "nav.offers" },
   notifications: { icon: Bell, labelKey: "nav.notifications" },
@@ -189,17 +191,19 @@ interface MenuNavProps {
   readonly onSelect?: (tab: MenuTab) => void
 }
 
-/** The tabs the account shows (`visibleMenuTabs`): Website and Offers only while each is switched on. */
+/** The tabs the account shows (`visibleMenuTabs`): Reservations, Website and Offers only while each is switched on. */
 export function useMenuTabs(): ReadonlyArray<MenuTab> {
+  const reservationEnabled = useFeatureEnabled("reservationEnabled")
   const websiteEnabled = useFeatureEnabled("websiteEnabled")
   const offerEnabled = useFeatureEnabled("offerEnabled")
-  return visibleMenuTabs({ websiteEnabled, offerEnabled })
+  return visibleMenuTabs({ reservationEnabled, websiteEnabled, offerEnabled })
 }
 
 /**
  * The bar or the rail with the account's tabs. While the settings that
- * say whether Website and Offers are among them load (an account switch),
- * it draws the others rather than suspending the screens around it.
+ * say whether Reservations, Website and Offers are among them load (an
+ * account switch), it draws the others rather than suspending the screens
+ * around it.
  */
 export function MenuNav(props: MenuNavProps) {
   return (

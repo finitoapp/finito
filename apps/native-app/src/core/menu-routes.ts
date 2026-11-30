@@ -3,16 +3,18 @@ import type { FeatureToggle } from "@payky/core/modules/app-settings/app-setting
 
 /**
  * A tab of the rail and the bar (navigation/0001, navigation/0004): the
- * terminal, then the menu section's Activity, Website, Offers,
+ * terminal, then the menu section's Activity, Reservations, Website, Offers,
  * Notifications and Settings. The terminal is the rail's first entry on a
  * wide window and the bar's Home on a phone, where its root screen keeps the
  * hamburger instead of the bar. The tables grid is a mode of home, not a
- * tab. Website and Offers show only while the account's switch for each is
- * on (navigation/0007, `visibleMenuTabs`).
+ * tab. Reservations, Website and Offers show only while the account's
+ * switch for each is on (navigation/0007, navigation/0009,
+ * `visibleMenuTabs`).
  */
 export type MenuTab =
   | "terminal"
   | "activity"
+  | "reservations"
   | "website"
   | "offers"
   | "notifications"
@@ -24,13 +26,15 @@ export type MenuTab =
  * declare `staticData.menu`; Expo Router has no per-route data, so the tab
  * a path belongs to comes from `menuTabPrefixes`. Notifications protect
  * nothing yet (access/0012); items and tables are set up under Settings
- * (navigation/0004); Website needs the settings permission its screen
- * had under Settings (business-site/0007), and Offers the catalog one, as
- * the items they are copied from (access/0012).
+ * (navigation/0004); Reservations need `sell`, as the tables they seat
+ * guests at (reservation/0003); Website needs the settings permission its
+ * screen had under Settings (business-site/0007), and Offers the catalog
+ * one, as the items they are copied from (access/0012).
  */
 export const menuTabTargets = {
   terminal: { href: "/", permission: "sell" },
   activity: { href: "/activity", permission: "activity" },
+  reservations: { href: "/reservations", permission: "sell" },
   website: { href: "/website", permission: "settings" },
   offers: { href: "/offers", permission: "catalog" },
   notifications: { href: "/notifications", permission: "free" },
@@ -46,14 +50,15 @@ export const menuTabOrder = Object.keys(
 
 /** The tabs a switch of the account's (settings/0009) adds to the others. */
 const menuTabFeatures: Partial<Record<MenuTab, FeatureToggle>> = {
+  reservations: "reservationEnabled",
   website: "websiteEnabled",
   offers: "offerEnabled",
 }
 
 /**
  * The tabs the bar and the rail draw: every tab but the switched ones,
- * Website and Offers, each of which joins them while the account's switch
- * for it is on (navigation/0007).
+ * Reservations, Website and Offers, each of which joins them while the
+ * account's switch for it is on (navigation/0007).
  */
 export const visibleMenuTabs = (
   enabled: Readonly<Partial<Record<FeatureToggle, boolean>>>
@@ -73,6 +78,7 @@ export const visibleMenuTabs = (
 const menuTabPrefixes = {
   terminal: ["/", "/payment", "/bill"],
   activity: ["/activity"],
+  reservations: ["/reservations"],
   website: ["/website"],
   offers: ["/offers"],
   notifications: ["/notifications"],
@@ -89,6 +95,7 @@ export const menuRootPaths: ReadonlySet<string> = new Set([
   "/activity",
   "/activity/bills",
   "/activity/stats",
+  "/reservations",
   "/website",
   "/offers",
   "/notifications",

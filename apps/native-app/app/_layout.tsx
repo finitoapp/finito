@@ -73,6 +73,7 @@ import { ActivityLayout } from "../src/features/activity/activity-layout.tsx"
 import { BillHistoryPage } from "../src/features/activity/bill-history-page.tsx"
 import { PaymentHistoryPage } from "../src/features/activity/payment-history-page.tsx"
 import { OffersPage } from "../src/features/offers/offers-page.tsx"
+import { ReservationsPage } from "../src/features/reservations/reservations-page.tsx"
 import { SettingsPage } from "../src/features/settings/settings-page.tsx"
 import { EetSandboxBanner } from "../src/features/shared/eet-sandbox-banner.tsx"
 import { useAnimationsPreference } from "../src/hooks/use-animations-preference.ts"
@@ -281,6 +282,7 @@ const masterPages: Readonly<Record<string, ComponentType>> = {
   ),
   "/settings": SettingsPage,
   "/offers": OffersPage,
+  "/reservations": ReservationsPage,
 }
 
 // Screen transitions off with every other animation (settings/0007): the

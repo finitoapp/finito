@@ -94,6 +94,7 @@ export const csCommon = {
   "nav.stats": "Statistiky",
   "nav.website": "Web",
   "nav.offers": "Nabídka",
+  "nav.reservations": "Rezervace",
   "notifications.empty.description":
     "Cokoli, co bude vyžadovat vaši pozornost, se objeví tady.",
   "notifications.empty.title": "Žádná oznámení",
