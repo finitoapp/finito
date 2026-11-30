@@ -71,6 +71,11 @@ import {
   monetaPluginSyncPointer,
 } from "../modules/moneta-plugin/moneta-plugin.ts"
 import {
+  openingHours,
+  openingHoursException,
+  openingHoursSeason,
+} from "../modules/opening-hours/opening-hours.ts"
+import {
   payment,
   paymentBtc,
   paymentBtcLightning,
@@ -201,6 +206,10 @@ export const AppSchema = {
   _cashuBookingCursor,
   // Under the account's site owner only (modules/business-site/business-site.ts).
   businessSite,
+  // Under the account's opening hours owner only (modules/opening-hours/opening-hours.ts).
+  openingHours,
+  openingHoursSeason,
+  openingHoursException,
 } as const
 
 export const createQuery = createQueryBuilder(AppSchema)
