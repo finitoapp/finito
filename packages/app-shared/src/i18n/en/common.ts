@@ -92,6 +92,7 @@ export const enCommon = {
   "nav.stats": "Statistics",
   "nav.website": "Website",
   "nav.offers": "Menu",
+  "nav.reservations": "Reservations",
   "notifications.empty.description":
     "Anything that needs your attention will show up here.",
   "notifications.empty.title": "No notifications",

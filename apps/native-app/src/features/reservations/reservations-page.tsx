@@ -1,0 +1,472 @@
+import type { OwnerId } from "@evolu/common"
+import { formatDateTime, formatTime } from "@payky/app-shared/format-date"
+import { useNow } from "@payky/app-shared/use-now"
+import {
+  pendingReservationsQuery,
+  reservationsBetweenQuery,
+} from "@payky/core/modules/reservation/reservation-queries"
+import type {
+  Reservation,
+  ReservationBooking,
+} from "@payky/core/modules/reservation/reservation-types"
+import {
+  decodeReservation,
+  type ReservationIssue,
+  reservationIssues,
+} from "@payky/core/modules/reservation/reservation-utils"
+import { dateToDateString } from "@payky/core/modules/shared/date-string-utils"
+import type { DateString } from "@payky/core/modules/shared/schema"
+import { tablesQuery } from "@payky/core/modules/table/table-queries"
+import type { TableId } from "@payky/core/modules/table/table-types"
+import { Redirect } from "expo-router"
+import { atom, useAtom, useAtomValue } from "jotai"
+import CalendarClock from "lucide-react-native/icons/calendar-clock"
+import ChevronLeft from "lucide-react-native/icons/chevron-left"
+import ChevronRight from "lucide-react-native/icons/chevron-right"
+import Lock from "lucide-react-native/icons/lock"
+import Plus from "lucide-react-native/icons/plus"
+import TriangleAlert from "lucide-react-native/icons/triangle-alert"
+import { Suspense, useDeferredValue, useState } from "react"
+import { Text, XStack, YStack } from "tamagui"
+import { reservationOwnerAtom } from "../../atoms/reservation.ts"
+import { DateField } from "../../components/date-time-field"
+import { EmptyState } from "../../components/empty-state.tsx"
+import { FadeHeader } from "../../components/fade-header.tsx"
+import { ListSkeleton } from "../../components/list-skeleton.tsx"
+import { MenuBarSpacer } from "../../components/menu-nav.tsx"
+import { Screen } from "../../components/screen.tsx"
+import { Badge } from "../../components/ui/badge.tsx"
+import { Button } from "../../components/ui/button.tsx"
+import { Icon } from "../../components/ui/icon.tsx"
+import {
+  VerticalNav,
+  VerticalNavRow,
+  VerticalNavShell,
+  VerticalNavTitle,
+} from "../../components/vertical-nav.tsx"
+import {
+  useEvoluQuery,
+  usePreloadEvoluQueries,
+} from "../../hooks/use-evolu-query.ts"
+import { useFeatureEnabled } from "../../hooks/use-feature-enabled.ts"
+import { useOpenDetail } from "../../hooks/use-open-detail.ts"
+import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
+import { fontSize, fontWeight } from "../../theme/tokens.ts"
+import { RejectDialog } from "./reject-dialog.tsx"
+import { dayBounds, defaultStartAt, shiftDay } from "./reservation-day.ts"
+import {
+  bookingBadge,
+  quickActionFaces,
+  type ReservationQuickAction,
+  reservationQuickActions,
+} from "./reservation-status.ts"
+import { useReservationStatus } from "./use-reservation-status.ts"
+
+/**
+ * The day shown, `null` for today on the device's clock, held apart from the
+ * screen so the tab and its master pane on a wide window show the same one.
+ */
+const selectedDayAtom = atom<DateString | null>(null)
+
+const today = (): DateString => dateToDateString(new Date())
+
+/**
+ * The Reservations tab, Finito only (reservation/0003, navigation/0009): one
+ * day's reservations by start, the bookings waiting for approval on any day
+ * ahead, and what needs a look, each written under the account's
+ * reservation owner. A tab's root screen, so no Back, with the bar under
+ * it, and only while the account's reservations switch is on (settings/0009);
+ * off, or in a demo account, which never syncs (demo-data/0001), it sends the
+ * user home.
+ */
+export function ReservationsPage() {
+  if (!useFeatureEnabled("reservationEnabled")) return <Redirect href="/" />
+  return <Reservations />
+}
+
+function Reservations() {
+  const { t } = useTranslation()
+  const openDetail = useOpenDetail()
+  const owner = useAtomValue(reservationOwnerAtom)
+  const [selectedDay, setSelectedDay] = useAtom(selectedDayAtom)
+  const day = selectedDay ?? today()
+  // The day shown stays until the next one's reservations load.
+  const shownDay = useDeferredValue(day)
+
+  const create = (kind: "booking" | "block") =>
+    openDetail({
+      pathname: "/reservations/new",
+      params: { kind, startAt: String(defaultStartAt(day, new Date())) },
+    })
+
+  return (
+    <Screen footer={<MenuBarSpacer />}>
+      <FadeHeader title={t("reservations.title")} startAddon={null} />
+      <DayBar
+        day={day}
+        onChange={(next) => setSelectedDay(next === today() ? null : next)}
+      />
+      <XStack gap={8}>
+        <Button
+          flex={1}
+          iconStart={Plus}
+          label={t("reservations.new")}
+          onPress={() => create("booking")}
+        />
+        <Button
+          flex={1}
+          variant="secondary"
+          iconStart={Lock}
+          label={t("reservations.newBlock")}
+          onPress={() => create("block")}
+        />
+      </XStack>
+      <Suspense fallback={<ListSkeleton rows={3} />}>
+        <DayReservations owner={owner.id} day={shownDay} />
+      </Suspense>
+    </Screen>
+  )
+}
+
+/** The day shown: back and forth by a day, any day picked, or today. */
+function DayBar({
+  day,
+  onChange,
+}: {
+  readonly day: DateString
+  readonly onChange: (day: DateString) => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <XStack items="center" gap={4}>
+      <Button
+        variant="ghost"
+        size="icon"
+        iconStart={ChevronLeft}
+        aria-label={t("reservations.day.previous")}
+        onPress={() => onChange(shiftDay(day, -1))}
+      />
+      <YStack flex={1} minW={0}>
+        <DateField
+          value={day}
+          label={t("reservations.day.pick")}
+          onChange={(next) => {
+            if (next !== null) onChange(next)
+          }}
+        />
+      </YStack>
+      <Button
+        variant="ghost"
+        size="icon"
+        iconStart={ChevronRight}
+        aria-label={t("reservations.day.next")}
+        onPress={() => onChange(shiftDay(day, 1))}
+      />
+      <Button
+        variant="secondary"
+        label={t("reservations.day.today")}
+        disabled={day === today()}
+        onPress={() => onChange(today())}
+      />
+    </XStack>
+  )
+}
+
+const decodeAll = (rows: ReadonlyArray<unknown>): ReadonlyArray<Reservation> =>
+  rows.flatMap((row) => {
+    const reservation = decodeReservation(row)
+    return reservation === null ? [] : [reservation]
+  })
+
+function DayReservations({
+  owner,
+  day,
+}: {
+  readonly owner: OwnerId
+  readonly day: DateString
+}) {
+  const { t } = useTranslation()
+  const { from, to } = dayBounds(day)
+  const dayQuery = reservationsBetweenQuery(owner, from, to)
+  // Read from today's midnight, so the query stays one all day; the ones
+  // already over are left out below, as `now` passes their end.
+  const pendingQuery = pendingReservationsQuery(owner, dayBounds(today()).from)
+  usePreloadEvoluQueries([dayQuery, pendingQuery, tablesQuery])
+  const reservations = decodeAll(useEvoluQuery(dayQuery).data)
+  const pendingRows = decodeAll(useEvoluQuery(pendingQuery).data)
+  const tables = useEvoluQuery(tablesQuery).data
+  // Renders again when a reservation ends: a booking without a table stops
+  // warning, a pending one leaves the list.
+  const now = useNow(
+    [...reservations, ...pendingRows].map((reservation) => reservation.endAt)
+  ).getTime()
+  const [rejecting, setRejecting] = useState<ReservationBooking | null>(null)
+
+  const tableNames = new Map(tables.map((table) => [table.id, table.name]))
+  const pending = pendingRows.filter(
+    (reservation): reservation is ReservationBooking =>
+      reservation.kind === "booking" && reservation.endAt > now
+  )
+  const issues = reservationIssues({ reservations, tables, now })
+
+  return (
+    <>
+      {issues.length === 0 ? null : (
+        <IssueList
+          issues={issues}
+          reservations={reservations}
+          tableNames={tableNames}
+        />
+      )}
+      {pending.length === 0 ? null : (
+        <ReservationList
+          title={t("reservations.pending.title")}
+          reservations={pending}
+          tableNames={tableNames}
+          withDate
+          onReject={setRejecting}
+        />
+      )}
+      {reservations.length === 0 ? (
+        <EmptyState
+          icon={CalendarClock}
+          description={t("reservations.day.empty")}
+        />
+      ) : (
+        <ReservationList
+          title={t("reservations.day.title")}
+          reservations={reservations}
+          tableNames={tableNames}
+          onReject={setRejecting}
+        />
+      )}
+      <RejectDialog booking={rejecting} onClose={() => setRejecting(null)} />
+    </>
+  )
+}
+
+/**
+ * What needs a look on the day (reservation/0004), one line each, opening
+ * the reservation it names (an overlap's earlier one).
+ */
+function IssueList({
+  issues,
+  reservations,
+  tableNames,
+}: {
+  readonly issues: ReadonlyArray<ReservationIssue>
+  readonly reservations: ReadonlyArray<Reservation>
+  readonly tableNames: ReadonlyMap<TableId, string>
+}) {
+  const { t } = useTranslation()
+  const names = new Map(reservations.map((r) => [r.id, r.name]))
+  const issueText = useIssueText(names, tableNames)
+  return (
+    <VerticalNav
+      title={t("reservations.issues.title")}
+      items={issues.map((issue, index) => {
+        const { reservationId, text } = issueText(issue)
+        return {
+          kind: "link",
+          id: `${issue.type}-${index}`,
+          href: `/reservations/${reservationId}`,
+          icon: <Icon icon={TriangleAlert} size={20} color="warning" />,
+          label: text,
+        }
+      })}
+    />
+  )
+}
+
+const useIssueText = (
+  names: ReadonlyMap<string, string>,
+  tableNames: ReadonlyMap<TableId, string>
+) => {
+  const { t } = useTranslation()
+  const name = (id: string) => names.get(id) ?? ""
+  const table = (id: TableId) => tableNames.get(id) ?? ""
+  return (
+    issue: ReservationIssue
+  ): { readonly reservationId: string; readonly text: string } => {
+    switch (issue.type) {
+      case "overlap":
+        return {
+          reservationId: issue.reservationIds[0],
+          text: t("reservations.issue.overlap", {
+            table: table(issue.tableId),
+            first: name(issue.reservationIds[0]),
+            second: name(issue.reservationIds[1]),
+          }),
+        }
+      case "tooManyGuests":
+        return {
+          reservationId: issue.reservationId,
+          text: t("reservations.issue.tooManyGuests", {
+            name: name(issue.reservationId),
+            table: table(issue.tableId),
+            partySize: issue.partySize,
+            seatCount: issue.seatCount,
+          }),
+        }
+      case "noTable":
+        return {
+          reservationId: issue.reservationId,
+          text: t("reservations.issue.noTable", {
+            name: name(issue.reservationId),
+          }),
+        }
+    }
+  }
+}
+
+/**
+ * Reservations by start, each opening its screen, a booking with the one
+ * step its state offers under it (`reservationQuickActions`).
+ */
+function ReservationList({
+  title,
+  reservations,
+  tableNames,
+  withDate = false,
+  onReject,
+}: {
+  readonly title: string
+  readonly reservations: ReadonlyArray<Reservation>
+  readonly tableNames: ReadonlyMap<TableId, string>
+  /** Each row says its day too, for a list of several days. */
+  readonly withDate?: boolean
+  readonly onReject: (booking: ReservationBooking) => void
+}) {
+  return (
+    <VerticalNavShell>
+      <VerticalNavTitle role="heading">{title}</VerticalNavTitle>
+      {reservations.map((reservation) => (
+        <ReservationRow
+          key={reservation.id}
+          reservation={reservation}
+          table={
+            reservation.tableId === null
+              ? null
+              : (tableNames.get(reservation.tableId) ?? null)
+          }
+          withDate={withDate}
+          onReject={onReject}
+        />
+      ))}
+    </VerticalNavShell>
+  )
+}
+
+function ReservationRow({
+  reservation,
+  table,
+  withDate,
+  onReject,
+}: {
+  readonly reservation: Reservation
+  readonly table: string | null
+  readonly withDate: boolean
+  readonly onReject: (booking: ReservationBooking) => void
+}) {
+  const { t } = useTranslation()
+  const locale = useLocale()
+  const booking = reservation.kind === "booking" ? reservation : null
+  const start = new Date(reservation.startAt)
+  const when = `${withDate ? formatDateTime(start, locale) : formatTime(start, locale)}–${formatTime(new Date(reservation.endAt), locale)}`
+  const badge = booking === null ? blockBadge : bookingBadge(booking)
+  const details = [
+    when,
+    table ?? t("reservations.table.none"),
+    ...(booking === null
+      ? []
+      : [t("reservations.guests", { value: booking.partySize })]),
+  ].join(" · ")
+
+  return (
+    <YStack>
+      <VerticalNavRow
+        item={{
+          kind: "link",
+          id: reservation.id,
+          href: `/reservations/${reservation.id}`,
+          accessibilityLabel: [
+            reservation.name,
+            details,
+            t(badge.labelKey),
+          ].join(", "),
+          label: (
+            <YStack gap={4}>
+              <XStack items="center" gap={8}>
+                <Text
+                  flex={1}
+                  minW={0}
+                  numberOfLines={1}
+                  fontSize={fontSize.sm}
+                  lineHeight={fontSize.sm}
+                  fontWeight={fontWeight.medium}
+                >
+                  {reservation.name}
+                </Text>
+                <Badge
+                  variant={badge.variant}
+                  label={t(badge.labelKey)}
+                  {...(booking === null ? { icon: Lock } : {})}
+                />
+              </XStack>
+              <Text
+                numberOfLines={1}
+                fontSize={fontSize.xs}
+                lineHeight={fontSize.xs}
+                color="muted-foreground"
+              >
+                {details}
+              </Text>
+            </YStack>
+          ),
+        }}
+      />
+      {booking === null ? null : (
+        <QuickActions booking={booking} onReject={onReject} />
+      )}
+    </YStack>
+  )
+}
+
+const blockBadge = {
+  labelKey: "reservations.kind.block",
+  variant: "outline",
+} as const
+
+/** The steps a booking's state offers, under its row; nothing when it has none. */
+function QuickActions({
+  booking,
+  onReject,
+}: {
+  readonly booking: ReservationBooking
+  readonly onReject: (booking: ReservationBooking) => void
+}) {
+  const { t } = useTranslation()
+  const { setApproval, setVisit } = useReservationStatus()
+  const actions = reservationQuickActions(booking)
+  if (actions.length === 0) return null
+  const steps = {
+    approve: () => void setApproval(booking, "approved", null),
+    reject: () => onReject(booking),
+    seat: () => void setVisit(booking, "seated"),
+    noShow: () => void setVisit(booking, "noShow"),
+    complete: () => void setVisit(booking, "completed"),
+  } satisfies Record<ReservationQuickAction, () => void>
+  return (
+    <XStack gap={8} px={16} pb={12}>
+      {actions.map((action) => (
+        <Button
+          key={action}
+          size="sm"
+          variant={quickActionFaces[action].variant}
+          label={t(quickActionFaces[action].labelKey)}
+          onPress={steps[action]}
+        />
+      ))}
+    </XStack>
+  )
+}

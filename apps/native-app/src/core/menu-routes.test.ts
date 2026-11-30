@@ -249,6 +249,54 @@ describe("the offers' tab", () => {
   })
 })
 
+describe("the reservations' tab (navigation/0009)", () => {
+  it("draws Reservations after Activity only while it is switched on, before Website and Offers", () => {
+    expect(visibleMenuTabs({ reservationEnabled: true })).toEqual([
+      "terminal",
+      "activity",
+      "reservations",
+      "notifications",
+      "settings",
+    ])
+    expect(
+      visibleMenuTabs({
+        reservationEnabled: true,
+        websiteEnabled: true,
+        offerEnabled: true,
+      })
+    ).toEqual([
+      "terminal",
+      "activity",
+      "reservations",
+      "website",
+      "offers",
+      "notifications",
+      "settings",
+    ])
+    expect(
+      visibleMenuTabs({ reservationEnabled: false, websiteEnabled: true })
+    ).not.toContain("reservations")
+  })
+
+  it("makes /reservations the root of its tab under the sell permission, a reservation beside it", () => {
+    expect(menuTabTargets.reservations).toEqual({
+      href: "/reservations",
+      permission: "sell",
+    })
+    expect(placed["/reservations"]).toBe("reservations")
+    expect(placed["/reservations/new"]).toBe("reservations")
+    expect(placed["/reservations/:reservationId"]).toBe("reservations")
+    expect(menuPositionOf("/reservations")).toEqual({
+      tab: "reservations",
+      root: true,
+    })
+    expect(menuDetailRootOf("/reservations/abc")).toBe("/reservations")
+    expect(menuDetailRootOf("/reservations/new")).toBe("/reservations")
+    expect(resolveRouteAccess("/reservations/new")).toBe("sell")
+    expect(resolveRouteAccess("/reservations/abc")).toBe("sell")
+  })
+})
+
 describe("the tabs' root screens stay mounted (navigation/0006)", () => {
   it("keeps every root screen in the menu's tabs navigator and nothing else", () => {
     expect([...menuGroupPaths].sort()).toEqual([...menuRootPaths].sort())
