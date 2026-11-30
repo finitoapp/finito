@@ -27,6 +27,7 @@ import {
   usePreloadDeviceEvoluQueries,
   usePreloadEvoluQueries,
 } from "../../hooks/use-evolu-query.ts"
+import { useFeatureEnabled } from "../../hooks/use-feature-enabled.ts"
 import { useTerminalHomeMode } from "../../hooks/use-terminal-home-mode.ts"
 import { useThemePreference } from "../../hooks/use-theme-preference.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
@@ -246,30 +247,6 @@ export function SettingsPage() {
   const { language, t } = useTranslation()
   const colors = useAppColors()
 
-  // Items, tables and the modes home offers are set up here; the tables
-  // grid itself is a mode of home (navigation/0004).
-  const salesItems = createSettingsNavItems(
-    [
-      { icon: "tag", title: "catalog.items.title", href: "/settings/items" },
-      {
-        icon: "table-2",
-        title: "catalog.tables.title",
-        href: "/settings/tables",
-      },
-      {
-        icon: "house",
-        title: "settings.homeScreen.title",
-        value: (
-          <DeferredValue>
-            <HomeModesValue />
-          </DeferredValue>
-        ),
-        href: "/settings/home-screen",
-      },
-    ],
-    t,
-    colors
-  )
   const taxItems = createSettingsNavItems(
     [
       {
@@ -353,7 +330,10 @@ export function SettingsPage() {
       <Suspense fallback={<PaymentsNav cardClosure={false} />}>
         <PaymentsNavWithCardClosure />
       </Suspense>
-      <VerticalNav title={t("settings.salesGroup")} items={salesItems} />
+      {/* The opening hours row joins once the account's switch is read. */}
+      <Suspense fallback={<SalesNav openingHours={false} />}>
+        <SalesNavWithOpeningHours />
+      </Suspense>
       <VerticalNav title={t("settings.taxesGroup")} items={taxItems} />
       <VerticalNav title={t("settings.accountAndSync")} items={accountItems} />
       <VerticalNav title={t("settings.appearance")} items={appearanceItems} />
@@ -363,6 +343,52 @@ export function SettingsPage() {
       </Suspense>
     </Screen>
   )
+}
+
+/** Opening hours, once the account switched them on (opening-hours/0004). */
+function SalesNavWithOpeningHours() {
+  return <SalesNav openingHours={useFeatureEnabled("openingHoursEnabled")} />
+}
+
+/**
+ * Items, tables and the modes home offers are set up here; the tables grid
+ * itself is a mode of home (navigation/0004).
+ */
+function SalesNav({ openingHours }: { readonly openingHours: boolean }) {
+  const { t } = useTranslation()
+  const colors = useAppColors()
+  const items = createSettingsNavItems(
+    [
+      { icon: "tag", title: "catalog.items.title", href: "/settings/items" },
+      {
+        icon: "table-2",
+        title: "catalog.tables.title",
+        href: "/settings/tables",
+      },
+      ...(openingHours
+        ? [
+            {
+              icon: "clock",
+              title: "settings.openingHours.title",
+              href: "/settings/opening-hours",
+            } as const,
+          ]
+        : []),
+      {
+        icon: "house",
+        title: "settings.homeScreen.title",
+        value: (
+          <DeferredValue>
+            <HomeModesValue />
+          </DeferredValue>
+        ),
+        href: "/settings/home-screen",
+      },
+    ],
+    t,
+    colors
+  )
+  return <VerticalNav title={t("settings.salesGroup")} items={items} />
 }
 
 /**

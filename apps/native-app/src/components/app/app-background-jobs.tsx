@@ -32,15 +32,14 @@ import {
 import { accountAtom } from "../../atoms/account.ts"
 import { appMigrationsAtom } from "../../atoms/app-migrations.ts"
 import { awaitedPaymentsAtom } from "../../atoms/awaited-payments.ts"
-import {
-  businessSiteOwnerAtom,
-  syncsBusinessSite,
-} from "../../atoms/business-site.ts"
+import { businessSiteOwnerAtom } from "../../atoms/business-site.ts"
 import { cashuShardStoreAtom, cashuWalletDepAtom } from "../../atoms/cashu.ts"
 import { deviceEvoluAtom } from "../../atoms/device-evolu.ts"
 import { evoluAtom } from "../../atoms/evolu.ts"
 import { notificationStoreAtom } from "../../atoms/notifications.ts"
+import { openingHoursOwnerAtom } from "../../atoms/opening-hours.ts"
 import { qerkoConnectionStatusStore } from "../../atoms/qerko-connection-status.ts"
+import { syncsPublicOwners } from "../../atoms/shared-owner.ts"
 import { captureReportedError } from "../../core/error-reporting.ts"
 import { nativeEnv } from "../../core/native-env.ts"
 import { nativeConsole, nativeRun } from "../../core/native-runtime.ts"
@@ -326,7 +325,7 @@ function BusinessSiteOwnerSync() {
 function BusinessSiteOwner() {
   const account = useAtomValue(accountAtom)
   const owner = useAtomValue(businessSiteOwnerAtom)
-  return syncsBusinessSite(account) ? (
+  return syncsPublicOwners(account) ? (
     <BusinessSiteRegistration owner={owner} />
   ) : null
 }
@@ -338,6 +337,25 @@ function BusinessSiteRegistration({ owner }: { readonly owner: SharedOwner }) {
     slug: site?.slug ?? null,
     updatedAt: site?.updatedAt ?? null,
   })
+  return null
+}
+
+/**
+ * While the account's opening hours switch is on (opening-hours/0004), keeps
+ * its opening hours owner syncing (`openingHoursOwnerAtom`): Evolu pushes an
+ * owner's changes only while it is in use, so a save made offline would
+ * otherwise wait until the screen is opened again. Nothing registers, and
+ * the atom itself leaves a demo account or an e2e build unsynced
+ * (`syncsPublicOwners`).
+ * ponytail: as `BusinessSiteOwnerSync`'s, a started sync runs until the
+ * account switches or the app starts again.
+ */
+function OpeningHoursOwnerSync() {
+  return useFeatureEnabled("openingHoursEnabled") ? <OpeningHoursOwner /> : null
+}
+
+function OpeningHoursOwner() {
+  useAtomValue(openingHoursOwnerAtom)
   return null
 }
 
@@ -371,7 +389,8 @@ class AppEvoluConsumersBoundary extends Component<
  * Isolated and suspended apart from the screens: losing it costs sync, not
  * the UI. The bank jobs sit under a boundary and Suspense of their own, as
  * Cashu's do, so the consent they wait on suspends and fails apart from the
- * other jobs; so does the site owner's sync, which no job needs.
+ * other jobs; so do the site owner's and the opening hours owner's syncs,
+ * which no job needs.
  */
 export function AppEvoluConsumers() {
   return (
@@ -389,6 +408,11 @@ export function AppEvoluConsumers() {
       <AppEvoluConsumersBoundary>
         <Suspense fallback={null}>
           <BusinessSiteOwnerSync />
+        </Suspense>
+      </AppEvoluConsumersBoundary>
+      <AppEvoluConsumersBoundary>
+        <Suspense fallback={null}>
+          <OpeningHoursOwnerSync />
         </Suspense>
       </AppEvoluConsumersBoundary>
     </>

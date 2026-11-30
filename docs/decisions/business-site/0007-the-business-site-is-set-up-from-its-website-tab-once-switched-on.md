@@ -38,7 +38,7 @@ lists both screens as Finito's only.
   saves keep the switch's choice, and switching it off keeps the slug
   claimed.
 - **A demo account** syncs no site owner and registers nothing
-  (`syncsBusinessSite`), its About screen has no Experimental features row,
+  (`syncsPublicOwners`), its About screen has no Experimental features row,
   and its website switch reads as off, so it has no Website tab.
 - **An e2e build** (`EXPO_PUBLIC_PAYKY_E2E`) syncs no site owner and
   registers nothing in the background either, and points

@@ -1554,6 +1554,72 @@ export const enSettings = {
   "settings.features.openingHours": "Opening hours",
   "settings.features.openingHoursDescription":
     "Set up your business's opening hours, with seasons, exceptions and public holidays.",
+  "settings.openingHours.title": "Opening hours",
+  "settings.openingHours.save": "Save",
+  "settings.openingHours.delete": "Delete",
+  "settings.openingHours.cancel": "Cancel",
+  "settings.openingHours.closed": "Closed",
+  "settings.openingHours.opens": "Opens",
+  "settings.openingHours.closes": "Closes",
+  "settings.openingHours.addInterval": "Add hours",
+  "settings.openingHours.removeInterval": "Remove these hours",
+  "settings.openingHours.midnight":
+    "A closing time of 00:00 means open until midnight.",
+  "settings.openingHours.interval.missingTime": "Pick both times.",
+  "settings.openingHours.interval.closesBeforeOpens":
+    "The closing time must be after the opening time.",
+  "settings.openingHours.interval.overlap": "These hours overlap.",
+  "settings.openingHours.from": "From",
+  "settings.openingHours.to": "To",
+  "settings.openingHours.rangeBackwards":
+    "The end must not be before the start.",
+  "settings.openingHours.tooLong": "At most 255 characters.",
+  "settings.openingHours.week.title": "Week",
+  "settings.openingHours.week.description": "Your usual hours, day by day.",
+  "settings.openingHours.holidays.title": "Public holidays",
+  "settings.openingHours.holidays.description":
+    "Closed on the public holidays of the chosen country, unless an exception says otherwise.",
+  "settings.openingHours.holidays.none": "Do not close",
+  "settings.openingHours.seasons.title": "Seasons",
+  "settings.openingHours.seasons.description":
+    "A different week between two dates, such as summer hours.",
+  "settings.openingHours.seasons.add": "Add season",
+  "settings.openingHours.season.new": "New season",
+  "settings.openingHours.season.edit": "Season",
+  "settings.openingHours.season.unnamed": "Season",
+  "settings.openingHours.season.notFound": "This season no longer exists.",
+  "settings.openingHours.season.name": "Name",
+  "settings.openingHours.season.namePlaceholder": "Summer",
+  "settings.openingHours.season.nameDescription":
+    "Optional. Public: it can appear on your business's public page.",
+  "settings.openingHours.season.delete": "Delete season",
+  "settings.openingHours.season.delete.title": "Delete this season?",
+  "settings.openingHours.season.delete.description":
+    "Its days go back to your usual week.",
+  "settings.openingHours.exceptions.title": "Exceptions",
+  "settings.openingHours.exceptions.description":
+    "Closed or other hours on particular days, such as a holiday or an inventory.",
+  "settings.openingHours.exceptions.add": "Add exception",
+  "settings.openingHours.exception.new": "New exception",
+  "settings.openingHours.exception.edit": "Exception",
+  "settings.openingHours.exception.notFound":
+    "This exception no longer exists.",
+  "settings.openingHours.exception.mode": "Hours on these days",
+  "settings.openingHours.exception.otherHours": "Other hours",
+  "settings.openingHours.exception.note": "Note",
+  "settings.openingHours.exception.notePlaceholder": "Inventory",
+  "settings.openingHours.exception.noteDescription":
+    "Optional. Public: it can appear on your business's public page.",
+  "settings.openingHours.exception.delete": "Delete exception",
+  "settings.openingHours.exception.delete.title": "Delete this exception?",
+  "settings.openingHours.exception.delete.description":
+    "These days follow the rest of your opening hours again.",
+  "settings.openingHours.nextDays.title": "Next 14 days",
+  "settings.openingHours.nextDays.description":
+    "How your hours work out, day by day.",
+  "settings.openingHours.source.exception": "Exception",
+  "settings.openingHours.source.exceptionNote": "Exception: {note}",
+  "settings.openingHours.source.holiday": "Public holiday",
   "settings.website.title": "Website",
   "settings.website.form.title": "Public page",
   "settings.website.form.description":

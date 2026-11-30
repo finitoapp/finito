@@ -1595,6 +1595,73 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.features.openingHours": "Giờ mở cửa",
   "settings.features.openingHoursDescription":
     "Thiết lập giờ mở cửa cho doanh nghiệp của bạn, gồm các mùa, ngày ngoại lệ và ngày lễ.",
+  "settings.openingHours.title": "Giờ mở cửa",
+  "settings.openingHours.save": "Lưu",
+  "settings.openingHours.delete": "Xóa",
+  "settings.openingHours.cancel": "Hủy",
+  "settings.openingHours.closed": "Đóng cửa",
+  "settings.openingHours.opens": "Mở cửa lúc",
+  "settings.openingHours.closes": "Đóng cửa lúc",
+  "settings.openingHours.addInterval": "Thêm khung giờ",
+  "settings.openingHours.removeInterval": "Xóa khung giờ này",
+  "settings.openingHours.midnight":
+    "Giờ đóng cửa 00:00 nghĩa là mở cửa đến nửa đêm.",
+  "settings.openingHours.interval.missingTime": "Hãy chọn cả hai giờ.",
+  "settings.openingHours.interval.closesBeforeOpens":
+    "Giờ đóng cửa phải sau giờ mở cửa.",
+  "settings.openingHours.interval.overlap": "Các khung giờ bị chồng lên nhau.",
+  "settings.openingHours.from": "Từ",
+  "settings.openingHours.to": "Đến",
+  "settings.openingHours.rangeBackwards":
+    "Ngày kết thúc không được trước ngày bắt đầu.",
+  "settings.openingHours.tooLong": "Tối đa 255 ký tự.",
+  "settings.openingHours.week.title": "Tuần",
+  "settings.openingHours.week.description":
+    "Giờ mở cửa thường ngày của bạn, theo từng ngày.",
+  "settings.openingHours.holidays.title": "Ngày lễ",
+  "settings.openingHours.holidays.description":
+    "Đóng cửa vào các ngày lễ của quốc gia đã chọn, trừ khi có ngày ngoại lệ quy định khác.",
+  "settings.openingHours.holidays.none": "Không đóng cửa",
+  "settings.openingHours.seasons.title": "Mùa",
+  "settings.openingHours.seasons.description":
+    "Một tuần khác giữa hai ngày, chẳng hạn giờ mở cửa mùa hè.",
+  "settings.openingHours.seasons.add": "Thêm mùa",
+  "settings.openingHours.season.new": "Mùa mới",
+  "settings.openingHours.season.edit": "Mùa",
+  "settings.openingHours.season.unnamed": "Mùa",
+  "settings.openingHours.season.notFound": "Mùa này không còn tồn tại.",
+  "settings.openingHours.season.name": "Tên",
+  "settings.openingHours.season.namePlaceholder": "Mùa hè",
+  "settings.openingHours.season.nameDescription":
+    "Không bắt buộc. Công khai: có thể hiển thị trên trang công khai của doanh nghiệp bạn.",
+  "settings.openingHours.season.delete": "Xóa mùa",
+  "settings.openingHours.season.delete.title": "Xóa mùa này?",
+  "settings.openingHours.season.delete.description":
+    "Các ngày của mùa này sẽ trở lại theo tuần thường ngày.",
+  "settings.openingHours.exceptions.title": "Ngày ngoại lệ",
+  "settings.openingHours.exceptions.description":
+    "Đóng cửa hoặc giờ khác vào những ngày cụ thể, chẳng hạn kỳ nghỉ hoặc kiểm kê.",
+  "settings.openingHours.exceptions.add": "Thêm ngày ngoại lệ",
+  "settings.openingHours.exception.new": "Ngày ngoại lệ mới",
+  "settings.openingHours.exception.edit": "Ngày ngoại lệ",
+  "settings.openingHours.exception.notFound":
+    "Ngày ngoại lệ này không còn tồn tại.",
+  "settings.openingHours.exception.mode": "Giờ mở cửa vào những ngày này",
+  "settings.openingHours.exception.otherHours": "Giờ khác",
+  "settings.openingHours.exception.note": "Ghi chú",
+  "settings.openingHours.exception.notePlaceholder": "Kiểm kê",
+  "settings.openingHours.exception.noteDescription":
+    "Không bắt buộc. Công khai: có thể hiển thị trên trang công khai của doanh nghiệp bạn.",
+  "settings.openingHours.exception.delete": "Xóa ngày ngoại lệ",
+  "settings.openingHours.exception.delete.title": "Xóa ngày ngoại lệ này?",
+  "settings.openingHours.exception.delete.description":
+    "Những ngày này sẽ lại theo giờ mở cửa còn lại của bạn.",
+  "settings.openingHours.nextDays.title": "14 ngày tới",
+  "settings.openingHours.nextDays.description":
+    "Giờ mở cửa của bạn diễn ra thế nào, theo từng ngày.",
+  "settings.openingHours.source.exception": "Ngày ngoại lệ",
+  "settings.openingHours.source.exceptionNote": "Ngày ngoại lệ: {note}",
+  "settings.openingHours.source.holiday": "Ngày lễ",
   "settings.website.title": "Trang web",
   "settings.website.form.title": "Trang công khai",
   "settings.website.form.description":

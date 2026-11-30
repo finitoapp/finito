@@ -50,9 +50,8 @@ const { accountAtom } = (await import("./account.ts")) as unknown as {
     readonly demo: string | null
   }>
 }
-const { businessSiteOwnerAtom, syncsBusinessSite } = await import(
-  "./business-site.ts"
-)
+const { businessSiteOwnerAtom } = await import("./business-site.ts")
+const { syncsPublicOwners } = await import("./shared-owner.ts")
 
 const setUp = (demo: string | null) => {
   fake.registered.length = 0
@@ -70,11 +69,11 @@ describe("the business site owner", () => {
   })
 
   test("only a real account outside an e2e build syncs and registers its site", () => {
-    expect(syncsBusinessSite({ demo: null })).toBe(true)
-    expect(syncsBusinessSite({ demo: "seeded" })).toBe(false)
+    expect(syncsPublicOwners({ demo: null })).toBe(true)
+    expect(syncsPublicOwners({ demo: "seeded" })).toBe(false)
     env.EXPO_PUBLIC_PAYKY_E2E = true
     try {
-      expect(syncsBusinessSite({ demo: null })).toBe(false)
+      expect(syncsPublicOwners({ demo: null })).toBe(false)
     } finally {
       env.EXPO_PUBLIC_PAYKY_E2E = false
     }
