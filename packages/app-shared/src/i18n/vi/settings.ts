@@ -1668,6 +1668,9 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.features.receiptPrinter": "Máy in hóa đơn",
   "settings.features.receiptPrinterDescription":
     "In trên máy in hóa đơn Bluetooth từ điện thoại này. Thêm mục Máy in vào Cài đặt.",
+  "settings.features.reservations": "Đặt bàn",
+  "settings.features.reservationsDescription":
+    "Lưu các lượt đặt bàn nhân viên nhận qua điện thoại hoặc trực tiếp, trên mọi thiết bị của tài khoản. Thêm thẻ Đặt bàn vào menu.",
   "settings.website.title": "Trang web",
   "settings.website.form.title": "Trang công khai",
   "settings.website.form.description":

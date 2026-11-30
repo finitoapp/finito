@@ -1624,6 +1624,9 @@ export const skSettings = {
   "settings.features.receiptPrinter": "Tlačiareň účteniek",
   "settings.features.receiptPrinterDescription":
     "Tlačte na Bluetooth tlačiareň účteniek z tohto telefónu. Pridá do Nastavení riadok Tlačiareň.",
+  "settings.features.reservations": "Rezervácie",
+  "settings.features.reservationsDescription":
+    "Evidujte rezervácie stolov, ktoré obsluha prijme telefonicky alebo osobne, na všetkých zariadeniach účtu. Pridá do menu záložku Rezervácie.",
   "settings.website.title": "Webová stránka",
   "settings.website.form.title": "Verejná stránka",
   "settings.website.form.description":

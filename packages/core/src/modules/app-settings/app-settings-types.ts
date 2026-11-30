@@ -29,6 +29,7 @@ export type FeatureToggle =
   | "openingHoursEnabled"
   | "offerEnabled"
   | "receiptPrinterEnabled"
+  | "reservationEnabled"
 
 export const TerminalHomeModeSchema = z.enum(["numpad", "pos"])
 export type TerminalHomeMode = z.output<typeof TerminalHomeModeSchema>

@@ -66,6 +66,11 @@ export const appSettings = {
    * on stays device state (receipt-printer/0001).
    */
   receiptPrinterEnabled: standardSchemaToZod(SqliteBoolean).nullable(),
+  /**
+   * Whether the reservations' tab and the reservation owner's sync are on
+   * (settings/0009); `null` means off, like `websiteEnabled`.
+   */
+  reservationEnabled: standardSchemaToZod(SqliteBoolean).nullable(),
 } as const
 
 export type AppSettingsRow = InferTable<typeof appSettings>
