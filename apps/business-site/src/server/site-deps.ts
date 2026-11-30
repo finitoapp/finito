@@ -6,8 +6,10 @@ import {
 } from "@evolu/common"
 import {
   type BusinessSiteRead,
+  type OfferRows,
   type ReadBusinessSiteError,
   readBusinessSite,
+  readOffers,
 } from "@payky/core/runtime/business-site-reader"
 import { revalidatePath } from "next/cache"
 import { loadSiteEnv } from "./site-env"
@@ -24,6 +26,10 @@ export interface SiteDeps {
   readonly readSite: (
     owner: SharedReadonlyOwner
   ) => Promise<Result<BusinessSiteRead | null, ReadBusinessSiteError>>
+  /** The offers of the offer owner a site row links (`decodeLinkedOfferOwner`). */
+  readonly readOffers: (
+    owner: SharedReadonlyOwner
+  ) => Promise<Result<OfferRows, ReadBusinessSiteError>>
   readonly revalidatePath: (path: string) => void
   readonly corsOrigins: ReadonlySet<string>
 }
@@ -48,6 +54,12 @@ export const loadSiteDeps = (): SiteDeps => {
       await using run = createRun({ createWebSocket })
       return await run(
         readBusinessSite({ owner, relayUrl: env.BUSINESS_SITE_EVOLU_RELAY })
+      )
+    },
+    readOffers: async (owner) => {
+      await using run = createRun({ createWebSocket })
+      return await run(
+        readOffers({ owner, relayUrl: env.BUSINESS_SITE_EVOLU_RELAY })
       )
     },
     revalidatePath: (path) => revalidatePath(path),

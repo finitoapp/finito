@@ -27,12 +27,24 @@ import {
 } from "../modules/business-site/business-site-owner.ts"
 import { SiteSlugSchema } from "../modules/business-site/business-site-types.ts"
 import {
+  addOfferLines,
+  addOfferSection,
+  createOffer,
+  deleteOffer,
+  updateOffer,
+  updateOfferLine,
+} from "../modules/offer/offer-actions.ts"
+import { deriveOfferOwner } from "../modules/offer/offer-owner.ts"
+import { createRowId } from "../modules/shared/evolu-utils.ts"
+import {
+  Integer,
   NonEmptyString255,
   NonNegativeInteger,
 } from "../modules/shared/schema.ts"
 import {
   type OwnerRow,
   readBusinessSite,
+  readOffers,
   readOwnerRows,
 } from "./business-site-reader.ts"
 import { setupRunWithEvoluDeps } from "./node-evolu.ts"
@@ -277,5 +289,122 @@ describe("readOwnerRows", () => {
         encryptionKey: stranger.encryptionKey,
       })
     ).toMatchObject({ ok: false, error: { type: "BusinessSiteDataError" } })
+  }, 15_000)
+})
+
+describe("readOffers", () => {
+  test("reads the offers an app Evolu wrote under its offer owner, deleted rows left out", async () => {
+    await using relay = await startRelay()
+    await using env = await setupRunWithEvoluDeps("memory", { createWebSocket })
+    await using evolu = await env.run.ok(createTestAppEvolu())
+    const owner = deriveOfferOwner(evolu.appOwner)
+    using _sync = {
+      [Symbol.dispose]: evolu.useOwner(
+        owner,
+        businessSiteTransports(owner.id, relay.url)
+      ),
+    }
+    await using write = testCreateRun({ evolu })
+    const name = NonEmptyString255
+
+    const lunch = await write.ok(
+      createOffer({ owner, name: name("Polední menu") })
+    )
+    await write.ok(updateOffer({ owner, id: lunch, status: "published" }))
+    const soups = await write.ok(
+      addOfferSection({ owner, offerId: lunch, name: name("Polévky") })
+    )
+    const [broth, bread] = await write.ok(
+      addOfferLines({
+        owner,
+        offerSectionId: soups,
+        catalogItems: [
+          {
+            id: createRowId<"CatalogItem">(),
+            name: name("Vývar"),
+            description: name("S nudlemi"),
+            currency: "CZK",
+            unitAmount: Integer(4900),
+          },
+          {
+            id: createRowId<"CatalogItem">(),
+            name: name("Chléb"),
+            description: null,
+            currency: "CZK",
+            unitAmount: Integer(1500),
+          },
+        ],
+      })
+    )
+    if (broth === undefined || bread === undefined)
+      throw new Error("No lines added.")
+    await write.ok(
+      updateOfferLine({
+        owner,
+        id: broth,
+        unitAmount: Integer(5900),
+        availability: "soldOut",
+      })
+    )
+    const weekend = await write.ok(createOffer({ owner, name: name("Víkend") }))
+    const brunch = await write.ok(
+      addOfferSection({ owner, offerId: weekend, name: name("Brunch") })
+    )
+    await write.ok(deleteOffer({ owner, id: weekend }))
+
+    await using run = createRun({ createWebSocket })
+    // The writer uploads in the background; poll until the relay has it all.
+    await expect
+      .poll(() =>
+        run(
+          readOffers({
+            owner: createSharedReadonlyOwner(owner),
+            relayUrl: relay.url,
+          })
+        )
+      )
+      .toEqual({
+        ok: true,
+        value: {
+          offers: [
+            {
+              id: lunch,
+              name: "Polední menu",
+              status: "published",
+              validFrom: null,
+              validTo: null,
+            },
+          ],
+          // A deleted offer's section stays; `toPublicOffers` never reaches it.
+          sections: [
+            { id: soups, offerId: lunch, name: "Polévky", sortOrder: 0 },
+            { id: brunch, offerId: weekend, name: "Brunch", sortOrder: 0 },
+          ],
+          lines: [
+            {
+              id: broth,
+              offerSectionId: soups,
+              catalogItemId: expect.any(String),
+              name: "Vývar",
+              description: "S nudlemi",
+              currency: "CZK",
+              unitAmount: 5900,
+              availability: "soldOut",
+              sortOrder: 0,
+            },
+            {
+              id: bread,
+              offerSectionId: soups,
+              catalogItemId: expect.any(String),
+              name: "Chléb",
+              description: null,
+              currency: "CZK",
+              unitAmount: 1500,
+              availability: null,
+              sortOrder: 1,
+            },
+          ],
+        },
+      })
   }, 15_000)
 })

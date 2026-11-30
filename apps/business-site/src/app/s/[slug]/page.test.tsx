@@ -30,6 +30,7 @@ const serve = (
   vi.mocked(loadSiteDeps).mockReturnValue({
     registry,
     readSite,
+    readOffers: async () => ok({ offers: [], sections: [], lines: [] }),
     revalidatePath: () => undefined,
     corsOrigins: new Set(),
   })

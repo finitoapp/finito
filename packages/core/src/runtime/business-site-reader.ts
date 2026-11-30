@@ -45,6 +45,14 @@ import {
 } from "../modules/business-site/business-site.ts"
 import { businessSiteRelayUrl } from "../modules/business-site/business-site-owner.ts"
 import { businessSiteId } from "../modules/business-site/business-site-types.ts"
+import {
+  type OfferLineRow,
+  type OfferRow,
+  type OfferSectionRow,
+  offer,
+  offerLine,
+  offerSection,
+} from "../modules/offer/offer.ts"
 import { standardSchemaToZod } from "../zod-utils.ts"
 
 const createBusinessSiteRelayError = defineError("BusinessSiteRelayError")<{
@@ -346,4 +354,63 @@ export const readBusinessSite =
     return site.success
       ? ok({ ...site.data, updatedAt: row.updatedAt })
       : err(createBusinessSiteDataError({ cause: site.error }))
+  }
+
+const OfferRowsSchema = z.object({
+  offers: z.array(z.object(offer)),
+  sections: z.array(z.object(offerSection)),
+  lines: z.array(z.object(offerLine)),
+})
+
+/** An offer owner's rows that are not deleted, as `toPublicOffers` takes them. */
+export interface OfferRows {
+  readonly offers: ReadonlyArray<OfferRow>
+  readonly sections: ReadonlyArray<OfferSectionRow>
+  readonly lines: ReadonlyArray<OfferLineRow>
+}
+
+/** A table's rows that are not deleted, with the nullable columns never set as `null`. */
+const liveRows = (
+  rows: ReadonlyArray<OwnerRow>,
+  nullColumns: Readonly<Record<string, null>>
+) =>
+  rows
+    .filter(({ isDeleted }) => !isDeleted)
+    .map(({ id, columns }) => ({ ...nullColumns, ...columns, id }))
+
+/**
+ * Reads the offers of an offer owner through its readonly half
+ * (`readOwnerRows`): every row of `offer`, `offerSection` and `offerLine`
+ * that is not deleted, drafts and the children of a deleted parent included,
+ * which `toPublicOffers` leaves out. A row that is no valid row of its table
+ * is a `BusinessSiteDataError`.
+ */
+export const readOffers =
+  (
+    options: ReadOwnerOptions
+  ): Task<OfferRows, ReadBusinessSiteError, CreateWebSocketDep> =>
+  async (run) => {
+    const read = await run(
+      readOwnerRows({
+        ...options,
+        tables: ["offer", "offerSection", "offerLine"],
+      })
+    )
+    if (!read.ok) return read
+
+    const rows = OfferRowsSchema.safeParse({
+      offers: liveRows(read.value.offer, {
+        validFrom: null,
+        validTo: null,
+      } satisfies Partial<Record<keyof OfferRow, null>>),
+      sections: liveRows(read.value.offerSection, {}),
+      lines: liveRows(read.value.offerLine, {
+        catalogItemId: null,
+        description: null,
+        availability: null,
+      } satisfies Partial<Record<keyof OfferLineRow, null>>),
+    })
+    return rows.success
+      ? ok(rows.data)
+      : err(createBusinessSiteDataError({ cause: rows.error }))
   }
