@@ -33,8 +33,9 @@ from what is written under the offer owner.
   library is loaded.
 - **The business site.** The menu page loads the library
   (`PRODUCT_LIBRARY_BASE_URL`, `https://products.finito.fit` by default) with
-  each rebuild and leads a line with its picture, a 64 px rounded square,
-  dimmed while the line is sold out. A library that fails to load leaves
+  each rebuild and shows a line's picture beside its name and price, a
+  large rounded square (112 px on a phone, 160 px from 640 px) in every
+  size the library publishes, greyed while the line is sold out. A library that fails to load leaves
   every line without a picture and is never an error; a failed read of the
   offers still throws (offer/0003).
 - **Rows written before the column** read as having no library product
@@ -61,7 +62,7 @@ from what is written under the offer owner.
 - `packages/core/src/modules/offer/offer-actions.test.ts > offer actions > copy each item's library product into its line, and a duplicate keeps it`
 - `packages/core/src/modules/offer/offer-actions.test.ts > offer actions > unlinking a line from its library product clears it, the rest kept`
 - `packages/core/src/runtime/business-site-reader.test.ts > toOfferRows > reads a line written before it had a library product as having none`
-- `apps/business-site/src/app/s/[slug]/menu/page.test.tsx > business site menu page > leads a line with its library picture, dimmed when sold out, and none without one`
+- `apps/business-site/src/app/s/[slug]/menu/page.test.tsx > business site menu page > shows a line's library picture beside it, greyed when sold out, and none without one`
 - `apps/business-site/src/app/s/[slug]/menu/page.test.tsx > business site menu page > shows the lines without pictures when the library cannot be loaded`
 
 No test reads Finito's picture slot in the picker and the offer's sections,

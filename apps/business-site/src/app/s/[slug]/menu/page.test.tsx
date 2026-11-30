@@ -166,7 +166,7 @@ const render = async (slug = "bistro") =>
   renderToStaticMarkup(await MenuPage(props(slug)))
 
 const notFound = { digest: "NEXT_HTTP_ERROR_FALLBACK;404" }
-const siteLink = 'href="https://sites.finito.fit/bistro"'
+const siteLink = 'href="/bistro"'
 
 describe("business site menu page", () => {
   beforeEach(() => {
@@ -202,12 +202,10 @@ describe("business site menu page", () => {
     const html = await render()
 
     expect(
-      [...html.matchAll(/<h3[^>]*>([^<]*)<\/h3>/gu)].map(
-        ([, section]) => section
-      )
+      [...html.matchAll(/<h3[^>]*>([^<]*)</gu)].map(([, section]) => section)
     ).toEqual(["Polévky", "Hlavní jídla"])
     expect(html).toMatch(
-      /<li class="[^"]*text-muted-foreground"><div[^>]*><span class="[^"]*line-through">Vývar<\/span><span[^>]*>S nudlemi<\/span><span[^>]*>vyprodáno<\/span><\/div><span class="[^"]*line-through">59 Kč<\/span><\/li>/u
+      /<span class="[^"]*text-muted-foreground">Vývar<\/span><span[^>]*>S nudlemi<\/span><span[^>]*><span class="[^"]*line-through">59\sKč<\/span><span[^>]*>vyprodáno<\/span><\/span>/u
     )
     expect(html.match(/vyprodáno/gu)).toHaveLength(1)
     expect(html).toContain(">Gulášovka</span>")
@@ -219,7 +217,7 @@ describe("business site menu page", () => {
     expect(html.indexOf("Vývar")).toBeLessThan(html.indexOf("Gulášovka"))
   })
 
-  test("leads a line with its library picture, dimmed when sold out, and none without one", async () => {
+  test("shows a line's library picture beside it, greyed when sold out, and none without one", async () => {
     const [broth, goulashSoup, ...rest] = testOfferRows.lines
     if (broth === undefined || goulashSoup === undefined)
       throw new Error("No soups.")
@@ -239,11 +237,9 @@ describe("business site menu page", () => {
 
     expect(html.match(/<img /gu)).toHaveLength(1)
     expect(html).toMatch(
-      /<li class="[^"]*items-center[^"]*text-muted-foreground"><img class="[^"]*opacity-50" src="https:\/\/products\.test\/v1\/img\/broth\.3f9a-256\.webp" alt="" width="64" height="64" loading="lazy"\/><div[^>]*><span[^>]*>Vývar<\/span>/u
+      /<span[^>]*>Vývar<\/span>.*?<\/div><img class="[^"]*opacity-50 grayscale" src="https:\/\/products\.test\/v1\/img\/broth\.3f9a-256\.webp" srcSet="https:\/\/products\.test\/v1\/img\/broth\.3f9a-256\.webp 256w, https:\/\/products\.test\/v1\/img\/broth\.3f9a-512\.webp 512w" sizes="[^"]+" alt="" width="160" height="160" loading="lazy" decoding="async"\/><\/li>/u
     )
-    expect(html).toMatch(
-      /<li class="[^"]*items-baseline[^"]*"><div[^>]*><span[^>]*>Gulášovka/u
-    )
+    expect(html).toMatch(/<span[^>]*>Gulášovka<\/span>.*?<\/div><\/li>/u)
   })
 
   test("shows the lines without pictures when the library cannot be loaded", async () => {

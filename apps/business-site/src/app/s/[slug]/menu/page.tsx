@@ -14,11 +14,12 @@ import {
   minorUnitsToDecimalString,
 } from "@payky/core/modules/shared/money"
 import type { Metadata } from "next"
+import Link from "next/link"
 import { notFound } from "next/navigation"
 import { cache } from "react"
 import { loadPublishedSite } from "../../../../server/published-site"
 import { loadSiteDeps } from "../../../../server/site-deps"
-import { finitoUrl, siteMenuUrl, siteUrl } from "../../../../server/site-host"
+import { finitoUrl, siteHref, siteMenuUrl } from "../../../../server/site-host"
 
 // Built and rebuilt like the site page, which the proxy rewrites
 // `sites.finito.fit/<slug>/menu` beside.
@@ -40,30 +41,46 @@ interface MenuPageProps {
   readonly params: Promise<{ readonly slug: string }>
 }
 
-/** The side of a line's picture in CSS pixels. */
-const PICTURE_SIZE = 64
+/** A line's picture as `<img>` takes it: every published size, the smallest as `src`. */
+interface Picture {
+  readonly src: string
+  readonly srcSet: string
+}
 
-/** A line's picture URL by its library product, or none. */
-type PictureUrl = (libraryProductId: string | null) => string | undefined
+/** A line's picture by its library product, or none. */
+type PictureOf = (libraryProductId: string | null) => Picture | undefined
 
 /**
  * Pictures resolved through the loaded library, as Finito resolves an
- * item's (catalog/0006), at twice their size for dense screens: none for a
- * line without a library product, one the library does not know or has no
- * picture for, or with no library loaded.
+ * item's (catalog/0006), in every size it publishes, so the browser takes
+ * the one its slot and screen need: none for a line without a library
+ * product, one the library does not know or has no picture for, or with no
+ * library loaded.
  */
-const libraryPictureUrl =
-  (library: ProductLibrary | undefined, baseUrl: string): PictureUrl =>
+const libraryPicture =
+  (library: ProductLibrary | undefined, baseUrl: string): PictureOf =>
   (libraryProductId) => {
     if (library === undefined || libraryProductId === null) return undefined
     const product = findLibraryProduct(library, libraryProductId)
     if (product === undefined || product.image === null) return undefined
-    return libraryImageUrl({
-      baseUrl,
-      imageSizes: library.imageSizes,
-      image: product.image,
-      size: PICTURE_SIZE * 2,
-    })
+    const { image } = product
+    const sources = library.imageSizes
+      .toSorted((a, b) => a - b)
+      .flatMap((size) => {
+        const url = libraryImageUrl({
+          baseUrl,
+          imageSizes: [size],
+          image,
+          size,
+        })
+        return url === undefined ? [] : [{ url, size }]
+      })
+    const [smallest] = sources
+    if (smallest === undefined) return undefined
+    return {
+      src: smallest.url,
+      srcSet: sources.map(({ url, size }) => `${url} ${size}w`).join(", "),
+    }
   }
 
 /**
@@ -91,7 +108,7 @@ const loadMenu = cache(async (address: string) => {
   return {
     ...published,
     offers: toPublicOffers(read.value, Date.now()),
-    pictureUrl: libraryPictureUrl(
+    pictureOf: libraryPicture(
       library.ok ? library.value : undefined,
       deps.productLibraryBaseUrl
     ),
@@ -143,78 +160,92 @@ const formatPrice = ({ currency, unitAmount }: PublicOfferLine): string => {
 const pillClass =
   "inline-flex rounded-full bg-primary px-4 py-2 font-semibold text-primary-foreground text-sm"
 
-/** A line, led by its library picture when it has one (offer/0005). */
+/**
+ * A line as a delivery app lists a dish: name, description and price on the
+ * left, its library picture large on the right when it has one (offer/0005).
+ * A sold-out line stays, greyed, with its price struck through.
+ */
 const OfferLine = ({
   line,
-  pictureUrl,
+  pictureOf,
 }: {
   readonly line: PublicOfferLine
-  readonly pictureUrl: PictureUrl
+  readonly pictureOf: PictureOf
 }) => {
-  const picture = pictureUrl(line.libraryProductId)
+  const picture = pictureOf(line.libraryProductId)
   return (
-    <li
-      className={`flex ${picture === undefined ? "items-baseline" : "items-center"} justify-between gap-4 rounded-2xl bg-card px-5 py-4${line.soldOut ? " text-muted-foreground" : ""}`}
-    >
-      {picture !== undefined && (
-        // biome-ignore lint/performance/noImgElement: the library publishes each picture sized and content-addressed, so next/image's optimizer would only fetch it twice.
-        <img
-          className={`size-16 shrink-0 rounded-xl bg-background object-cover${line.soldOut ? " opacity-50" : ""}`}
-          src={picture}
-          alt=""
-          width={PICTURE_SIZE}
-          height={PICTURE_SIZE}
-          loading="lazy"
-        />
-      )}
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+    <li className="flex items-start gap-4 py-5 sm:gap-6">
+      <div className="flex min-w-0 flex-1 flex-col">
         <span
-          className={`font-semibold text-lg${line.soldOut ? " line-through" : ""}`}
+          className={`text-pretty font-bold text-[1.0625rem] leading-snug sm:text-lg${line.soldOut ? " text-muted-foreground" : ""}`}
         >
           {line.name}
         </span>
         {line.description !== null && (
-          <span className="whitespace-pre-line text-muted-foreground">
+          <span className="mt-1 line-clamp-3 whitespace-pre-line text-[0.9375rem] text-muted-foreground leading-relaxed">
             {line.description}
           </span>
         )}
-        {line.soldOut && <span className="text-sm">{labels.soldOut}</span>}
+        <span className="mt-3 flex flex-wrap items-center gap-2">
+          <span
+            className={`font-semibold tabular-nums${line.soldOut ? " text-muted-foreground line-through" : ""}`}
+          >
+            {formatPrice(line)}
+          </span>
+          {line.soldOut && (
+            <span className="rounded-full bg-card px-2.5 py-0.5 font-semibold text-muted-foreground text-xs">
+              {labels.soldOut}
+            </span>
+          )}
+        </span>
       </div>
-      <span
-        className={`shrink-0 font-semibold text-lg tabular-nums${line.soldOut ? " line-through" : ""}`}
-      >
-        {formatPrice(line)}
-      </span>
+      {picture !== undefined && (
+        // biome-ignore lint/performance/noImgElement: the library publishes each picture sized and content-addressed, so next/image's optimizer would only fetch it twice.
+        <img
+          className={`size-28 shrink-0 rounded-2xl bg-card object-cover sm:size-40${line.soldOut ? " opacity-50 grayscale" : ""}`}
+          src={picture.src}
+          srcSet={picture.srcSet}
+          sizes="(min-width: 640px) 160px, 112px"
+          alt=""
+          width={160}
+          height={160}
+          loading="lazy"
+          decoding="async"
+        />
+      )}
     </li>
   )
 }
 
 const Offer = ({
   offer,
-  pictureUrl,
+  pictureOf,
 }: {
   readonly offer: PublicOffer
-  readonly pictureUrl: PictureUrl
+  readonly pictureOf: PictureOf
 }) => {
   const validity = formatValidity(offer)
   return (
-    <section className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h2 className="font-bold text-2xl tracking-tight sm:text-3xl">
+    <section className="flex flex-col gap-8">
+      <div className="flex flex-col items-start gap-3">
+        <h2 className="text-balance font-extrabold text-3xl tracking-tight sm:text-4xl">
           {offer.name}
         </h2>
         {validity !== null && (
-          <p className="text-lg text-muted-foreground">{validity}</p>
+          <p className="rounded-full bg-card px-3 py-1 font-semibold text-muted-foreground text-sm tabular-nums">
+            {validity}
+          </p>
         )}
       </div>
       {offer.sections.map((section) => (
-        <section className="flex flex-col gap-3" key={section.id}>
-          <h3 className="font-semibold text-ink text-sm uppercase tracking-wide">
+        <section className="flex flex-col" key={section.id}>
+          <h3 className="flex items-center gap-3 font-bold text-ink text-xs uppercase tracking-[0.14em]">
             {section.name}
+            <span aria-hidden className="h-px flex-1 bg-card" />
           </h3>
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col divide-y divide-card">
             {section.lines.map((line) => (
-              <OfferLine key={line.id} line={line} pictureUrl={pictureUrl} />
+              <OfferLine key={line.id} line={line} pictureOf={pictureOf} />
             ))}
           </ul>
         </section>
@@ -224,16 +255,15 @@ const Offer = ({
 }
 
 export default async function MenuPage({ params }: MenuPageProps) {
-  const { slug, site, offers, pictureUrl } = await loadMenu((await params).slug)
+  const { slug, site, offers, pictureOf } = await loadMenu((await params).slug)
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-10 px-4 py-12 sm:px-6 sm:py-20">
-      <header className="flex flex-col gap-4">
-        <span aria-hidden className="h-1.5 w-12 rounded-full bg-primary" />
-        <p className="font-semibold text-lg text-muted-foreground">
+    <main className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-14 px-5 py-12 sm:px-8 sm:py-20">
+      <header className="flex flex-col gap-3">
+        <p className="font-semibold text-muted-foreground text-sm uppercase tracking-[0.14em]">
           {site.name ?? slug}
         </p>
-        <h1 className="font-bold text-4xl tracking-tight sm:text-5xl">
+        <h1 className="font-extrabold text-5xl tracking-tighter sm:text-6xl">
           {labels.menu}
         </h1>
       </header>
@@ -244,18 +274,18 @@ export default async function MenuPage({ params }: MenuPageProps) {
         </p>
       ) : (
         offers.map((offer) => (
-          <Offer key={offer.id} offer={offer} pictureUrl={pictureUrl} />
+          <Offer key={offer.id} offer={offer} pictureOf={pictureOf} />
         ))
       )}
 
       <footer className="mt-auto flex flex-wrap gap-3">
-        <a
+        <Link
           className="inline-flex rounded-full bg-card px-4 py-2 font-semibold text-sm"
-          href={siteUrl(slug)}
+          href={siteHref(slug)}
         >
           <span aria-hidden>←&nbsp;</span>
           {site.name ?? slug}
-        </a>
+        </Link>
         <a className={pillClass} href={finitoUrl}>
           {labels.madeWith}
         </a>
