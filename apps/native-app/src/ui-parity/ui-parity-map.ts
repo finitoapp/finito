@@ -2105,7 +2105,8 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       FadeHeader:
         "the tab's title, Menu, with no Back, and its New menu button",
       MenuBarSpacer: "the room the bar takes under a tab's root screen",
-      VerticalNav: "the offers, each opening its own screen",
+      VerticalNav:
+        "the offers, each opening its own screen, with its validity under its name",
       Badge: "each offer's status: draft, published or on the site now",
       Button:
         "New menu, in the header and in the empty state, and the hint's way to the website",
@@ -2119,19 +2120,25 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
   {
     native: "src/features/offers/offer-page.tsx",
     web: [],
-    note: "Finito only: one offer of the Offers tab, its sections and lines, beside the list on a wide window (navigation/0002), which the web app does not offer.",
+    note: "Finito only: one offer of the Offers tab, its validity, sections and lines, beside the list on a wide window (navigation/0002), which the web app does not offer.",
     status: "matched",
     allowedDifferences: {
       FadeHeader: "the offer's name as the title, with Back",
       NotFoundCard: "an offer deleted or never there",
-      Card: "one card for the name and the Published switch, one per section",
-      CardHeader: "a section's name with its up, down, rename and delete",
-      CardTitle: "a section's name",
-      CardContent: "the name and switch, or a section with no line yet",
+      Card: "one card for the name and the Published switch, one for the validity, one per section",
+      CardHeader:
+        "the validity's title, and a section's name with its up, down, rename and delete",
+      CardTitle: "Validity, and a section's name",
+      CardContent:
+        "the name and switch, the validity's two ends, or a section with no line yet",
       CardFooter: "a section's Add items",
-      FieldGroup: "the name, the Published switch and the address",
-      Field: "the public address",
-      FieldLabel: "the public address's label",
+      FieldGroup:
+        "the name, the Published switch and the address; the validity's two ends",
+      Field: "the public address, and each end of the validity",
+      FieldLabel: "the public address's label, Valid from and Valid to",
+      FieldDescription:
+        "that the offer shows on the website only within its validity, or while published without one",
+      FieldError: "an end before the start, or a time picked with no date",
       VerticalNavRow: "each line of a section, opening its dialog",
       Badge: "a line that is sold out or hidden",
       Button:
