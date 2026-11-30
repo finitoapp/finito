@@ -27,6 +27,7 @@ const createDeps = (overrides: Partial<SiteDeps> = {}) => {
   const deps: SiteDeps = {
     registry: createStoreSiteRegistry(store),
     readSite: async () => ok(testSiteRow()),
+    readOffers: async () => ok({ offers: [], sections: [], lines: [] }),
     revalidatePath,
     corsOrigins: new Set(["https://app.finito.fit"]),
     ...overrides,
