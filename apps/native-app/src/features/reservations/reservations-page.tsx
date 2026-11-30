@@ -50,7 +50,7 @@ import {
   VerticalNavTitle,
 } from "../../components/vertical-nav.tsx"
 import { useWideWindow } from "../../components/web-column.tsx"
-import { useMasterPane } from "../../core/master-pane.ts"
+import { sideDetailWidths, useMasterPane } from "../../core/master-pane.ts"
 import {
   useEvoluQuery,
   usePreloadEvoluQueries,
@@ -80,23 +80,30 @@ const selectedDayAtom = atom<DateString | null>(null)
 
 const today = (): DateString => dateToDateString(new Date())
 
-/** The day bar's width at most when the day spreads over a wide window. */
-const spreadDayBarWidth = 480
-
-/** The side column's width beside the timeline: a phone's, as its rows are. */
-const spreadAsideWidth = 400
+/** The day bar's width beside the buttons on a wide window, at most and at least. */
+const rowDayBarWidth = { max: 480, min: 360 } as const
 
 /**
- * Whether the day spreads over the window's width: the timeline across the
- * rest of it, beside a column of what needs a look, what waits for approval
- * and the day's list, as a phone lists them. Only on a wide window, and not
- * while the screen sits beside a reservation (navigation/0002), where it is a
- * narrow pane again.
+ * The side column beside the timeline, a phone's width as its rows are, and
+ * the one a reservation opens in (`sideDetailWidths`, navigation/0010).
  */
-const useSpread = (): boolean => {
+const asideWidth = sideDetailWidths["/reservations"]
+
+/**
+ * How the day is laid out. `column` on a phone and a narrow window: the
+ * lists, then the timeline from the rail's width. `spread` on a wide window:
+ * the timeline across it beside a side column of what needs a look, what
+ * waits for approval and the day's list. `beside` on a wide window while a
+ * reservation is open in that side column (navigation/0010): the timeline
+ * where it was, the lists under it.
+ */
+type DayLayout = "column" | "spread" | "beside"
+
+const useDayLayout = (): DayLayout => {
   const wide = useWideWindow()
   const inMasterPane = useMasterPane() !== null
-  return wide && !inMasterPane
+  if (!wide) return "column"
+  return inMasterPane ? "beside" : "spread"
 }
 
 /**
@@ -121,7 +128,7 @@ function Reservations() {
   const day = selectedDay ?? today()
   // The day shown stays until the next one's reservations load.
   const shownDay = useDeferredValue(day)
-  const spread = useSpread()
+  const layout = useDayLayout()
 
   const create = (kind: "booking" | "block") =>
     openDetail({
@@ -141,7 +148,7 @@ function Reservations() {
     </>
   )
   // Each button takes half the row on a phone, its own width beside the day.
-  const buttonFlex = spread ? {} : { flex: 1 }
+  const buttonFlex = layout === "column" ? { flex: 1 } : {}
   const buttons = (
     <XStack gap={8}>
       <Button
@@ -163,21 +170,28 @@ function Reservations() {
   return (
     <Screen footer={<MenuBarSpacer />}>
       <FadeHeader title={t("reservations.title")} startAddon={null} />
-      {spread ? (
-        <XStack items="center" justify="space-between" gap={16}>
-          <YStack flex={1} maxW={spreadDayBarWidth} gap={8}>
-            {dayBar}
-          </YStack>
-          {buttons}
-        </XStack>
-      ) : (
+      {layout === "column" ? (
         <>
           {dayBar}
           {buttons}
         </>
+      ) : (
+        // The buttons wrap under the day when a pane beside a reservation
+        // leaves no room for both.
+        <XStack items="center" justify="space-between" flexWrap="wrap" gap={16}>
+          <YStack
+            flex={1}
+            minW={rowDayBarWidth.min}
+            maxW={rowDayBarWidth.max}
+            gap={8}
+          >
+            {dayBar}
+          </YStack>
+          {buttons}
+        </XStack>
       )}
       <Suspense fallback={<ListSkeleton rows={3} />}>
-        <DayReservations owner={owner.id} day={shownDay} spread={spread} />
+        <DayReservations owner={owner.id} day={shownDay} layout={layout} />
       </Suspense>
     </Screen>
   )
@@ -254,12 +268,11 @@ function DayOpeningHours({ day }: { readonly day: DateString }) {
 function DayReservations({
   owner,
   day,
-  spread,
+  layout,
 }: {
   readonly owner: OwnerId
   readonly day: DateString
-  /** The timeline and the list beside a column of the rest (`useSpread`). */
-  readonly spread: boolean
+  readonly layout: DayLayout
 }) {
   const { t } = useTranslation()
   const { from, to } = dayBounds(day)
@@ -341,7 +354,9 @@ function DayReservations({
     <RejectDialog booking={rejecting} onClose={() => setRejecting(null)} />
   )
 
-  if (!spread)
+  // On a wide window an empty day says so where the timeline would be.
+  const empty = reservations.length === 0
+  if (layout === "column")
     return (
       <>
         {issueList}
@@ -351,8 +366,16 @@ function DayReservations({
         {rejectDialog}
       </>
     )
-  // An empty day says so where the timeline would be.
-  const empty = reservations.length === 0
+  if (layout === "beside")
+    return (
+      <>
+        {empty ? dayList : timeline}
+        {issueList}
+        {pendingList}
+        {empty ? null : dayList}
+        {rejectDialog}
+      </>
+    )
   return (
     <>
       <XStack items="flex-start" gap={24}>
@@ -360,7 +383,7 @@ function DayReservations({
           {empty ? dayList : timeline}
         </YStack>
         {empty && issueList === null && pendingList === null ? null : (
-          <YStack w={spreadAsideWidth} shrink={0} gap={24}>
+          <YStack w={asideWidth} shrink={0} gap={24}>
             {issueList}
             {pendingList}
             {empty ? null : dayList}

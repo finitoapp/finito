@@ -33,3 +33,23 @@ export const isDetailOf = (pathname: string, href: Href): boolean => {
   const target = hrefPath(href)
   return pathname === target || pathname.startsWith(`${target}/`)
 }
+
+/**
+ * The roots whose detail opens on a wide window in a column of this width
+ * at the window's right edge (navigation/0010), instead of in web's column
+ * halved with them (navigation/0004): the root keeps the rest of the whole
+ * window and its own wide layout, the detail taking the place of the side
+ * column the root draws there while none is open, so opening one moves
+ * nothing else. The width is that side column's, its content's: the detail
+ * screen pads it as any screen.
+ */
+export const sideDetailWidths = { "/reservations": 400 } as const
+
+const sideDetailWidthByRoot: Readonly<Record<string, number | undefined>> =
+  sideDetailWidths
+
+/** The side column a detail of `root` opens in, or `undefined` for a halved column. */
+export const sideDetailWidthOf = (
+  root: string | undefined
+): number | undefined =>
+  root === undefined ? undefined : sideDetailWidthByRoot[root]
