@@ -3,6 +3,7 @@ import {
   type ProductLibrary,
 } from "@payky/core/integrations/product-library/product-library-client"
 import { Image } from "expo-image"
+import Tag from "lucide-react-native/icons/tag"
 import { PixelRatio, StyleSheet } from "react-native"
 import { View } from "tamagui"
 import {
@@ -11,6 +12,7 @@ import {
 } from "../hooks/use-product-library.ts"
 import { isReduceMotionEnabled } from "../platform/reduce-motion.ts"
 import { shape } from "../theme/tokens.ts"
+import { Icon } from "./ui/icon.tsx"
 
 /**
  * The URL of the picture of a catalog item's library product, sized for
@@ -87,6 +89,28 @@ export function LibraryPicture({
         accessible={false}
       />
     </View>
+  )
+}
+
+/** The side of a list row's picture: the row's height inside its padding. */
+export const ROW_PICTURE_SIZE = 40
+
+/**
+ * A list row's leading slot while the library is loaded (catalog/0006): the
+ * row's library picture, or the tag icon in its place, so every row's name
+ * starts at the same edge.
+ */
+export function LibraryPictureSlot({
+  url,
+}: {
+  readonly url: string | undefined
+}) {
+  return url === undefined ? (
+    <View w={ROW_PICTURE_SIZE} items="center">
+      <Icon icon={Tag} size={24} color="muted-foreground" />
+    </View>
+  ) : (
+    <LibraryPicture url={url} size={ROW_PICTURE_SIZE} />
   )
 }
 

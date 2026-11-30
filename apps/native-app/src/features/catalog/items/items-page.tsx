@@ -13,14 +13,14 @@ import { Integer } from "@payky/core/modules/shared/schema"
 import { router, useLocalSearchParams } from "expo-router"
 import Tag from "lucide-react-native/icons/tag"
 import { Suspense, useCallback, useMemo, useState } from "react"
-import { View, YStack } from "tamagui"
+import { YStack } from "tamagui"
 import {
-  LibraryPicture,
+  LibraryPictureSlot,
   libraryPictureUrlReader,
+  ROW_PICTURE_SIZE,
 } from "../../../components/library-picture.tsx"
 import { ListSkeleton } from "../../../components/list-skeleton.tsx"
 import { SearchInput } from "../../../components/search-input.tsx"
-import { Icon } from "../../../components/ui/icon.tsx"
 import { useMasterPane } from "../../../core/master-pane.ts"
 import { useDebouncedValue } from "../../../hooks/use-debounced-value.ts"
 import {
@@ -189,7 +189,7 @@ function ItemsList({
         id: item.id,
         leading:
           productLibrary.library === undefined ? undefined : (
-            <ItemPicture
+            <LibraryPictureSlot
               url={pictureUrl(item.libraryProductId, ROW_PICTURE_SIZE)}
             />
           ),
@@ -205,19 +205,5 @@ function ItemsList({
         ),
       })}
     />
-  )
-}
-
-/** The side of a row's picture: the row's height inside its padding. */
-const ROW_PICTURE_SIZE = 40
-
-/** An item row's library picture, or the list's tag icon in its slot. */
-function ItemPicture({ url }: { readonly url: string | undefined }) {
-  return url === undefined ? (
-    <View w={ROW_PICTURE_SIZE} items="center">
-      <Icon icon={Tag} size={24} color="muted-foreground" />
-    </View>
-  ) : (
-    <LibraryPicture url={url} size={ROW_PICTURE_SIZE} />
   )
 }

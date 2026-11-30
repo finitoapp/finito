@@ -43,6 +43,7 @@ import { useConfirmedRun } from "../../hooks/use-confirmed-run.ts"
 import { useInlineChoice } from "../../hooks/use-inline-choice.ts"
 import { useRunToast } from "../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
+import { ItemLibraryPicture } from "../shared/item-library-picture.tsx"
 
 export type OfferDetailLine = InferRow<
   ReturnType<typeof offerDetailQuery>
@@ -71,7 +72,9 @@ const availabilities = Object.keys(availabilityLabels) as ReadonlyArray<
  * One line of an offer: its name, description and price, each saved on its
  * own as the item form's fields are, its availability saved as it is
  * chosen, and up, down and remove. The line belongs to the offer, so none of
- * it reaches the catalog item it was copied from. `null` keeps it closed.
+ * it reaches the catalog item it was copied from. Its library product shows
+ * on top, with "Unlink from library", which takes its picture away for good
+ * (offer/0005). `null` keeps it closed.
  */
 export function OfferLineDialog({
   owner,
@@ -153,6 +156,10 @@ function OfferLineForm({
         <DialogTitle>{t("offers.line.title")}</DialogTitle>
       </DialogHeader>
       <FieldGroup>
+        <ItemLibraryPicture
+          libraryProductId={line.libraryProductId}
+          onUnlink={() => void save({ libraryProductId: null })}
+        />
         <InlineEditField
           label={t("offers.name.label")}
           defaultValue={line.name}

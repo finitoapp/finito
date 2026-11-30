@@ -10,6 +10,11 @@ import Plus from "lucide-react-native/icons/plus"
 import { Suspense, useState } from "react"
 import { Text, XStack } from "tamagui"
 import { EmptyState } from "../../components/empty-state.tsx"
+import {
+  LibraryPictureSlot,
+  libraryPictureUrlReader,
+  ROW_PICTURE_SIZE,
+} from "../../components/library-picture.tsx"
 import { ListSkeleton } from "../../components/list-skeleton.tsx"
 import { SearchInput } from "../../components/search-input.tsx"
 import { Button } from "../../components/ui/button.tsx"
@@ -23,6 +28,7 @@ import {
 import { Icon } from "../../components/ui/icon.tsx"
 import { VerticalNav } from "../../components/vertical-nav.tsx"
 import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
+import { useProductLibrary } from "../../hooks/use-product-library.ts"
 import { useRunToast } from "../../hooks/use-run-toast.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
@@ -33,7 +39,9 @@ import { fontSize, fontWeight } from "../../theme/tokens.ts"
  * by name, each copied into the section by a tap (`addOfferLines`) and then
  * shown as added; it stays open until Done, so several go in at once.
  * Discounts are left out (catalog/0002): a discount has no place on a menu.
- * `null` keeps it closed.
+ * Each row leads with the item's library picture, as the catalog list's do,
+ * and the line copies its library product (offer/0005). `null` keeps it
+ * closed.
  */
 export function CatalogItemPicker({
   owner,
@@ -103,6 +111,15 @@ function PickerItems({
   const locale = useLocale()
   const runToast = useRunToast()
   const { data: catalogItems } = useEvoluQuery(catalogItemsQuery)
+  // One read of the library for every row's picture, as the catalog list.
+  const productLibrary = useProductLibrary()
+  const pictureUrl = libraryPictureUrlReader(productLibrary)
+  const picture = (libraryProductId: string | null) =>
+    productLibrary.library === undefined ? undefined : (
+      <LibraryPictureSlot
+        url={pictureUrl(libraryProductId, ROW_PICTURE_SIZE)}
+      />
+    )
   // The items added since the sheet opened.
   const [added, setAdded] = useState<ReadonlySet<CatalogItemId>>(new Set())
 
@@ -130,6 +147,7 @@ function PickerItems({
         addOfferLines({
           owner,
           offerSectionId: sectionId,
+          // The row as `catalogItemsQuery` reads it, its library product included.
           catalogItems: [item],
         })
       )
@@ -147,11 +165,13 @@ function PickerItems({
             locale
           )
         )
+        const icon = picture(item.libraryProductId)
         return added.has(item.id)
           ? {
               kind: "static",
               id: item.id,
               label,
+              icon,
               accessibilityLabel: t("offers.picker.added", {
                 name: item.name,
               }),
@@ -161,6 +181,7 @@ function PickerItems({
               kind: "button",
               id: item.id,
               label,
+              icon,
               accessibilityLabel: t("offers.picker.add", { name: item.name }),
               action: <Icon icon={Plus} color="muted-foreground" />,
               onPress: () => add(item),
