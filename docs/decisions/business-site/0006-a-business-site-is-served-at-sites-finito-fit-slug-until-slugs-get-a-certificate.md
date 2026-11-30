@@ -25,7 +25,8 @@ Every business site lives under the one host `sites.finito.fit`, at
   to the page's route `/s/<slug>`; `/api/*` is the API; `/` redirects to
   `https://finito.fit`; everything else answers 404, `/s/<slug>` itself
   included, so no second URL serves a site. Next's own assets (`/_next/*`)
-  stay outside the proxy.
+  stay outside the proxy. offer/0003 narrows this: `/<slug>/menu`, rewritten
+  to `/s/<slug>/menu`, serves the site's offers.
 - Outside production, `localhost`, `127.0.0.1` and `*.vercel.app` route
   exactly like `sites.finito.fit`.
 - `siteUrl` names the address in the registration answer, the page's

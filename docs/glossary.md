@@ -32,7 +32,8 @@ where it is specified; the specification wins over this page.
   `docs/decisions/navigation/0001`): Home, then the tabs Activity (its
   statistics a sub-tab), Catalog and Settings, switched by a bottom bar on a phone and a
   sidebar on a large monitor. A route joins it through `staticData.menu`.
-  Not the café's menu of dishes; that is the **catalog**.
+  Not the café's menu of dishes; that is the **catalog**. The menu of dishes
+  it publishes for guests is an **offer**.
 - **Catalog** (tab) — the menu tab holding the catalog items, categories
   and tables under `/catalog`, behind the `catalog` permission
   (`docs/decisions/access/0012`). Finito has no catalog tab: its items and
@@ -188,6 +189,10 @@ The word "account" means two unrelated things here.
   readonly half is what the site reads, so everything under it is public.
   The **opening hours owner** beside it is derived the same way and is just
   as public (see Opening hours below).
+- **Offer owner** — the account's `SharedOwner` holding only its **offers**,
+  derived as the site owner is (`deriveOfferOwner`,
+  `docs/decisions/offer/0001`). Its readonly half is what the site reads,
+  linked from the site row's `offerOwner`.
 - **`setting`** vs **`appSettings`** — `setting` is Linky's synced key/value
   table under the Linky owner (`defaultMint`, ...), read and written only
   through the Cashu shard store; `appSettings` is Payky's own.
@@ -211,6 +216,16 @@ The word "account" means two unrelated things here.
 - **Site registry** — the site's server-side map from slug to the site
   owner's readonly half (`site:<slug>` and `owner:<ownerId>` in Upstash
   Redis), and the whole list of sites that exist.
+- **Offer** (`offer`, `docs/decisions/offer/`) — a named selection of what
+  the business sells, with a status (`draft`/`published`) and an optional
+  validity window, shown on the business site at `/<slug>/menu` while it is
+  published and valid (`offer/0003`). Not the **catalog**: its lines are
+  copies, edited on their own. The copy calls it a menu ("Nabídka").
+- **Offer section** (`offerSection`) — a heading inside an offer (Soups,
+  Mains).
+- **Offer line** (`offerLine`) — one dish in a section: a copy of a catalog
+  item's name, description and price, made once (`offer/0002`), with its
+  own availability.
 
 ## Opening hours
 
