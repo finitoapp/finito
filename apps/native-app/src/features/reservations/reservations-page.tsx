@@ -49,6 +49,8 @@ import {
   VerticalNavShell,
   VerticalNavTitle,
 } from "../../components/vertical-nav.tsx"
+import { useWideWindow } from "../../components/web-column.tsx"
+import { useMasterPane } from "../../core/master-pane.ts"
 import {
   useEvoluQuery,
   usePreloadEvoluQueries,
@@ -78,6 +80,24 @@ const selectedDayAtom = atom<DateString | null>(null)
 
 const today = (): DateString => dateToDateString(new Date())
 
+/** The day bar's width at most when the day spreads over a wide window. */
+const spreadDayBarWidth = 480
+
+/** The side column's width beside the timeline and the day's list. */
+const spreadAsideWidth = 360
+
+/**
+ * Whether the day spreads over the window's width: the timeline and the
+ * day's list beside a column of what needs a look and what waits for
+ * approval. Only on a wide window, and not while the screen sits beside a
+ * reservation (navigation/0002), where it is a narrow pane again.
+ */
+const useSpread = (): boolean => {
+  const wide = useWideWindow()
+  const inMasterPane = useMasterPane() !== null
+  return wide && !inMasterPane
+}
+
 /**
  * The Reservations tab, Finito only (reservation/0003, navigation/0009): one
  * day's reservations by start, the bookings waiting for approval on any day
@@ -100,6 +120,7 @@ function Reservations() {
   const day = selectedDay ?? today()
   // The day shown stays until the next one's reservations load.
   const shownDay = useDeferredValue(day)
+  const spread = useSpread()
 
   const create = (kind: "booking" | "block") =>
     openDetail({
@@ -107,9 +128,8 @@ function Reservations() {
       params: { kind, startAt: String(defaultStartAt(day, new Date())) },
     })
 
-  return (
-    <Screen footer={<MenuBarSpacer />}>
-      <FadeHeader title={t("reservations.title")} startAddon={null} />
+  const dayBar = (
+    <>
       <DayBar
         day={day}
         onChange={(next) => setSelectedDay(next === today() ? null : next)}
@@ -117,23 +137,46 @@ function Reservations() {
       <Suspense fallback={null}>
         <DayOpeningHours day={day} />
       </Suspense>
-      <XStack gap={8}>
-        <Button
-          flex={1}
-          iconStart={Plus}
-          label={t("reservations.new")}
-          onPress={() => create("booking")}
-        />
-        <Button
-          flex={1}
-          variant="secondary"
-          iconStart={Lock}
-          label={t("reservations.newBlock")}
-          onPress={() => create("block")}
-        />
-      </XStack>
+    </>
+  )
+  // Each button takes half the row on a phone, its own width beside the day.
+  const buttonFlex = spread ? {} : { flex: 1 }
+  const buttons = (
+    <XStack gap={8}>
+      <Button
+        {...buttonFlex}
+        iconStart={Plus}
+        label={t("reservations.new")}
+        onPress={() => create("booking")}
+      />
+      <Button
+        {...buttonFlex}
+        variant="secondary"
+        iconStart={Lock}
+        label={t("reservations.newBlock")}
+        onPress={() => create("block")}
+      />
+    </XStack>
+  )
+
+  return (
+    <Screen footer={<MenuBarSpacer />}>
+      <FadeHeader title={t("reservations.title")} startAddon={null} />
+      {spread ? (
+        <XStack items="center" justify="space-between" gap={16}>
+          <YStack flex={1} maxW={spreadDayBarWidth} gap={8}>
+            {dayBar}
+          </YStack>
+          {buttons}
+        </XStack>
+      ) : (
+        <>
+          {dayBar}
+          {buttons}
+        </>
+      )}
       <Suspense fallback={<ListSkeleton rows={3} />}>
-        <DayReservations owner={owner.id} day={shownDay} />
+        <DayReservations owner={owner.id} day={shownDay} spread={spread} />
       </Suspense>
     </Screen>
   )
@@ -210,9 +253,12 @@ function DayOpeningHours({ day }: { readonly day: DateString }) {
 function DayReservations({
   owner,
   day,
+  spread,
 }: {
   readonly owner: OwnerId
   readonly day: DateString
+  /** The timeline and the list beside a column of the rest (`useSpread`). */
+  readonly spread: boolean
 }) {
   const { t } = useTranslation()
   const { from, to } = dayBounds(day)
@@ -242,54 +288,83 @@ function DayReservations({
   )
   const issues = reservationIssues({ reservations, tables, openingHours, now })
 
+  const issueList =
+    issues.length === 0 ? null : (
+      <IssueList
+        issues={issues}
+        reservations={reservations}
+        tableNames={tableNames}
+      />
+    )
+  const pendingList =
+    pending.length === 0 ? null : (
+      <ReservationList
+        title={t("reservations.pending.title")}
+        reservations={pending}
+        tableNames={tableNames}
+        withDate
+        onReject={setRejecting}
+      />
+    )
+  const timeline = wide ? (
+    <ReservationTimeline
+      key={day}
+      day={day}
+      reservations={reservations}
+      tables={tables}
+      opens={
+        openingHours === null
+          ? []
+          : openingHoursOn(day, openingHours).intervals.map(
+              (interval) => interval.opens
+            )
+      }
+      now={now}
+    />
+  ) : null
+  const dayList =
+    reservations.length === 0 ? (
+      <EmptyState
+        icon={CalendarClock}
+        description={t("reservations.day.empty")}
+      />
+    ) : (
+      <ReservationList
+        title={t("reservations.day.title")}
+        reservations={reservations}
+        tableNames={tableNames}
+        onReject={setRejecting}
+      />
+    )
+  const rejectDialog = (
+    <RejectDialog booking={rejecting} onClose={() => setRejecting(null)} />
+  )
+
+  if (!spread)
+    return (
+      <>
+        {issueList}
+        {pendingList}
+        {timeline}
+        {dayList}
+        {rejectDialog}
+      </>
+    )
   return (
     <>
-      {issues.length === 0 ? null : (
-        <IssueList
-          issues={issues}
-          reservations={reservations}
-          tableNames={tableNames}
-        />
-      )}
-      {pending.length === 0 ? null : (
-        <ReservationList
-          title={t("reservations.pending.title")}
-          reservations={pending}
-          tableNames={tableNames}
-          withDate
-          onReject={setRejecting}
-        />
-      )}
-      {wide ? (
-        <ReservationTimeline
-          key={day}
-          day={day}
-          reservations={reservations}
-          tables={tables}
-          opens={
-            openingHours === null
-              ? []
-              : openingHoursOn(day, openingHours).intervals.map(
-                  (interval) => interval.opens
-                )
-          }
-          now={now}
-        />
-      ) : null}
-      {reservations.length === 0 ? (
-        <EmptyState
-          icon={CalendarClock}
-          description={t("reservations.day.empty")}
-        />
-      ) : (
-        <ReservationList
-          title={t("reservations.day.title")}
-          reservations={reservations}
-          tableNames={tableNames}
-          onReject={setRejecting}
-        />
-      )}
-      <RejectDialog booking={rejecting} onClose={() => setRejecting(null)} />
+      <XStack items="flex-start" gap={24}>
+        <YStack flex={1} minW={0} gap={24}>
+          {timeline}
+          {dayList}
+        </YStack>
+        {issueList === null && pendingList === null ? null : (
+          <YStack w={spreadAsideWidth} shrink={0} gap={24}>
+            {issueList}
+            {pendingList}
+          </YStack>
+        )}
+      </XStack>
+      {rejectDialog}
     </>
   )
 }
