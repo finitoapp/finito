@@ -1,3 +1,8 @@
+import {
+  libraryImageUrl,
+  type ProductLibrary,
+} from "@payky/core/integrations/product-library/product-library-client"
+import { findLibraryProduct } from "@payky/core/integrations/product-library/product-library-utils"
 import { decodeLinkedOfferOwner } from "@payky/core/modules/business-site/business-site-utils"
 import {
   type PublicOffer,
@@ -35,24 +40,62 @@ interface MenuPageProps {
   readonly params: Promise<{ readonly slug: string }>
 }
 
+/** The side of a line's picture in CSS pixels. */
+const PICTURE_SIZE = 64
+
+/** A line's picture URL by its library product, or none. */
+type PictureUrl = (libraryProductId: string | null) => string | undefined
+
+/**
+ * Pictures resolved through the loaded library, as Finito resolves an
+ * item's (catalog/0006), at twice their size for dense screens: none for a
+ * line without a library product, one the library does not know or has no
+ * picture for, or with no library loaded.
+ */
+const libraryPictureUrl =
+  (library: ProductLibrary | undefined, baseUrl: string): PictureUrl =>
+  (libraryProductId) => {
+    if (library === undefined || libraryProductId === null) return undefined
+    const product = findLibraryProduct(library, libraryProductId)
+    if (product === undefined || product.image === null) return undefined
+    return libraryImageUrl({
+      baseUrl,
+      imageSizes: library.imageSizes,
+      image: product.image,
+      size: PICTURE_SIZE * 2,
+    })
+  }
+
 /**
  * The published site at a slug with the offers live now, or `notFound()`
  * when no site is served there or its row links no offer owner. No live
  * offer is an empty list, never a 404, so the site's link keeps working
  * between two lunch menus. A failed read throws, so ISR keeps the last good
- * page. `cache` shares one read between the metadata and the page.
+ * page; a failed library load only leaves the lines without pictures
+ * (offer/0005). `cache` shares one read between the metadata and the page.
  */
 const loadMenu = cache(async (address: string) => {
   const published = await loadPublishedSite(address)
   const offerOwner = decodeLinkedOfferOwner(published.site.offerOwner)
   if (offerOwner === null) notFound()
 
-  const read = await loadSiteDeps().readOffers(offerOwner)
+  const deps = loadSiteDeps()
+  const [read, library] = await Promise.all([
+    deps.readOffers(offerOwner),
+    deps.loadProductLibrary(),
+  ])
   if (!read.ok)
     throw new Error(`Offers of ${address} could not be read.`, {
       cause: read.error,
     })
-  return { ...published, offers: toPublicOffers(read.value, Date.now()) }
+  return {
+    ...published,
+    offers: toPublicOffers(read.value, Date.now()),
+    pictureUrl: libraryPictureUrl(
+      library.ok ? library.value : undefined,
+      deps.productLibraryBaseUrl
+    ),
+  }
 })
 
 export const generateMetadata = async ({
@@ -100,32 +143,59 @@ const formatPrice = ({ currency, unitAmount }: PublicOfferLine): string => {
 const pillClass =
   "inline-flex rounded-full bg-primary px-4 py-2 font-semibold text-primary-foreground text-sm"
 
-const OfferLine = ({ line }: { readonly line: PublicOfferLine }) => (
-  <li
-    className={`flex items-baseline justify-between gap-4 rounded-2xl bg-card px-5 py-4${line.soldOut ? " text-muted-foreground" : ""}`}
-  >
-    <div className="flex flex-col gap-1">
-      <span
-        className={`font-semibold text-lg${line.soldOut ? " line-through" : ""}`}
-      >
-        {line.name}
-      </span>
-      {line.description !== null && (
-        <span className="whitespace-pre-line text-muted-foreground">
-          {line.description}
-        </span>
-      )}
-      {line.soldOut && <span className="text-sm">{labels.soldOut}</span>}
-    </div>
-    <span
-      className={`shrink-0 font-semibold text-lg tabular-nums${line.soldOut ? " line-through" : ""}`}
+/** A line, led by its library picture when it has one (offer/0005). */
+const OfferLine = ({
+  line,
+  pictureUrl,
+}: {
+  readonly line: PublicOfferLine
+  readonly pictureUrl: PictureUrl
+}) => {
+  const picture = pictureUrl(line.libraryProductId)
+  return (
+    <li
+      className={`flex ${picture === undefined ? "items-baseline" : "items-center"} justify-between gap-4 rounded-2xl bg-card px-5 py-4${line.soldOut ? " text-muted-foreground" : ""}`}
     >
-      {formatPrice(line)}
-    </span>
-  </li>
-)
+      {picture !== undefined && (
+        // biome-ignore lint/performance/noImgElement: the library publishes each picture sized and content-addressed, so next/image's optimizer would only fetch it twice.
+        <img
+          className={`size-16 shrink-0 rounded-xl bg-background object-cover${line.soldOut ? " opacity-50" : ""}`}
+          src={picture}
+          alt=""
+          width={PICTURE_SIZE}
+          height={PICTURE_SIZE}
+          loading="lazy"
+        />
+      )}
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <span
+          className={`font-semibold text-lg${line.soldOut ? " line-through" : ""}`}
+        >
+          {line.name}
+        </span>
+        {line.description !== null && (
+          <span className="whitespace-pre-line text-muted-foreground">
+            {line.description}
+          </span>
+        )}
+        {line.soldOut && <span className="text-sm">{labels.soldOut}</span>}
+      </div>
+      <span
+        className={`shrink-0 font-semibold text-lg tabular-nums${line.soldOut ? " line-through" : ""}`}
+      >
+        {formatPrice(line)}
+      </span>
+    </li>
+  )
+}
 
-const Offer = ({ offer }: { readonly offer: PublicOffer }) => {
+const Offer = ({
+  offer,
+  pictureUrl,
+}: {
+  readonly offer: PublicOffer
+  readonly pictureUrl: PictureUrl
+}) => {
   const validity = formatValidity(offer)
   return (
     <section className="flex flex-col gap-6">
@@ -144,7 +214,7 @@ const Offer = ({ offer }: { readonly offer: PublicOffer }) => {
           </h3>
           <ul className="flex flex-col gap-2">
             {section.lines.map((line) => (
-              <OfferLine key={line.id} line={line} />
+              <OfferLine key={line.id} line={line} pictureUrl={pictureUrl} />
             ))}
           </ul>
         </section>
@@ -154,7 +224,7 @@ const Offer = ({ offer }: { readonly offer: PublicOffer }) => {
 }
 
 export default async function MenuPage({ params }: MenuPageProps) {
-  const { slug, site, offers } = await loadMenu((await params).slug)
+  const { slug, site, offers, pictureUrl } = await loadMenu((await params).slug)
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-10 px-4 py-12 sm:px-6 sm:py-20">
@@ -173,7 +243,9 @@ export default async function MenuPage({ params }: MenuPageProps) {
           {labels.unavailable}
         </p>
       ) : (
-        offers.map((offer) => <Offer key={offer.id} offer={offer} />)
+        offers.map((offer) => (
+          <Offer key={offer.id} offer={offer} pictureUrl={pictureUrl} />
+        ))
       )}
 
       <footer className="mt-auto flex flex-wrap gap-3">

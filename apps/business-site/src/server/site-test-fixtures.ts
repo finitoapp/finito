@@ -4,6 +4,7 @@ import {
   createRandomBytes,
   createSharedReadonlyOwner,
   DateIso,
+  err,
   sqliteTrue,
 } from "@evolu/common"
 import { deriveBusinessSiteOwner } from "@payky/core/modules/business-site/business-site-owner"
@@ -13,7 +14,15 @@ import {
 } from "@payky/core/modules/business-site/business-site-types"
 import { NonEmptyString255 } from "@payky/core/modules/shared/schema"
 import type { BusinessSiteRead } from "@payky/core/runtime/business-site-reader"
+import type { SiteDeps } from "./site-deps"
 import type { RegistryStore } from "./site-registry"
+
+/** A product library that never loads, so no line has a picture. */
+export const testNoProductLibrary = {
+  loadProductLibrary: async () =>
+    err({ type: "FetchError", error: new Error("Offline.") }),
+  productLibraryBaseUrl: "https://products.test",
+} satisfies Pick<SiteDeps, "loadProductLibrary" | "productLibraryBaseUrl">
 
 /**
  * The registry's store in memory, with what it holds for the assertions.

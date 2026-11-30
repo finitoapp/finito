@@ -16,6 +16,7 @@ import {
 import {
   createMemoryStore,
   createTestSiteOwner,
+  testNoProductLibrary,
   testSiteRow,
   testSlug,
   testUpdatedAt,
@@ -28,6 +29,7 @@ const createDeps = (overrides: Partial<SiteDeps> = {}) => {
     registry: createStoreSiteRegistry(store),
     readSite: async () => ok(testSiteRow()),
     readOffers: async () => ok({ offers: [], sections: [], lines: [] }),
+    ...testNoProductLibrary,
     revalidatePath,
     corsOrigins: new Set(["https://app.finito.fit"]),
     ...overrides,

@@ -4,6 +4,14 @@ import {
   type Result,
   type SharedReadonlyOwner,
 } from "@evolu/common"
+import type { FetchError } from "@payky/core/deps"
+import {
+  createProductLibraryDep,
+  loadProductLibrary,
+  type ProductLibrary,
+  type ProductLibraryApiError,
+  type ProductLibraryHttpError,
+} from "@payky/core/integrations/product-library/product-library-client"
 import {
   type BusinessSiteRead,
   type OfferRows,
@@ -30,6 +38,18 @@ export interface SiteDeps {
   readonly readOffers: (
     owner: SharedReadonlyOwner
   ) => Promise<Result<OfferRows, ReadBusinessSiteError>>
+  /**
+   * The whole product library, which the menu's pictures are resolved
+   * through (offer/0005); a failure only means no pictures.
+   */
+  readonly loadProductLibrary: () => Promise<
+    Result<
+      ProductLibrary,
+      ProductLibraryHttpError | ProductLibraryApiError | FetchError
+    >
+  >
+  /** The library's host, which picture URLs are built from. */
+  readonly productLibraryBaseUrl: string
   readonly revalidatePath: (path: string) => void
   readonly corsOrigins: ReadonlySet<string>
 }
@@ -62,6 +82,14 @@ export const loadSiteDeps = (): SiteDeps => {
         readOffers({ owner, relayUrl: env.BUSINESS_SITE_EVOLU_RELAY })
       )
     },
+    loadProductLibrary: async () => {
+      await using run = createRun({
+        fetch: globalThis.fetch,
+        ...createProductLibraryDep({ baseUrl: env.PRODUCT_LIBRARY_BASE_URL }),
+      })
+      return await run(loadProductLibrary())
+    },
+    productLibraryBaseUrl: env.PRODUCT_LIBRARY_BASE_URL,
     revalidatePath: (path) => revalidatePath(path),
     corsOrigins: env.BUSINESS_SITE_CORS_ORIGINS,
   }

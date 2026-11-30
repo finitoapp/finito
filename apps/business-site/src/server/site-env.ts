@@ -35,6 +35,8 @@ export const loadSiteEnv = () =>
       /** The relay the site reads owners from; never one a request names. */
       BUSINESS_SITE_EVOLU_RELAY:
         standardSchemaToZod(RelayUrl).default(businessSiteRelayUrl),
+      /** The product library the menu's pictures come from (offer/0005). */
+      PRODUCT_LIBRARY_BASE_URL: z.url().default("https://products.finito.fit"),
       /** Comma-separated origins allowed to call the API from a browser: the PWA and its edge channel. */
       BUSINESS_SITE_CORS_ORIGINS: z
         .string()
