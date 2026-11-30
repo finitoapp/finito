@@ -51,6 +51,7 @@ const line = (
   unitAmount: Integer(12_900),
   availability,
   sortOrder: NonNegativeInteger(sortOrder),
+  libraryProductId: null,
 })
 
 describe("isOfferLive", () => {
@@ -163,6 +164,7 @@ describe("toPublicOffers", () => {
             currency: "CZK",
             unitAmount: 12_900,
             soldOut: false,
+            libraryProductId: null,
           },
         ],
       },

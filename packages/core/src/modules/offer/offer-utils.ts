@@ -24,6 +24,8 @@ export interface PublicOfferLine {
   readonly currency: FiatCurrency
   readonly unitAmount: Integer
   readonly soldOut: boolean
+  /** Its picture's library product, resolved where it is shown (offer/0005). */
+  readonly libraryProductId: NonEmptyString255 | null
 }
 
 export interface PublicOfferSection {
@@ -81,6 +83,7 @@ export const toPublicOffers = (
         | "unitAmount"
         | "availability"
         | "sortOrder"
+        | "libraryProductId"
       >
     >
   },
@@ -119,6 +122,7 @@ export const toPublicOffers = (
               currency: line.currency,
               unitAmount: line.unitAmount,
               soldOut: line.availability === "soldOut",
+              libraryProductId: line.libraryProductId,
             })),
         }))
         .filter((section) => section.lines.length > 0),
