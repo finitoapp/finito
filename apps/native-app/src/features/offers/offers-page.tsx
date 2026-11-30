@@ -1,16 +1,19 @@
 import type { OwnerId } from "@evolu/common"
+import { formatDateTime, formatTime } from "@payky/app-shared/format-date"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { useNow } from "@payky/app-shared/use-now"
+import type { OfferRow } from "@payky/core/modules/offer/offer"
 import { createOffer } from "@payky/core/modules/offer/offer-actions"
 import { offersQuery } from "@payky/core/modules/offer/offer-queries"
 import type { OfferStatus } from "@payky/core/modules/offer/offer-types"
 import { isOfferLive } from "@payky/core/modules/offer/offer-utils"
+import { isSameDay } from "date-fns"
 import { Redirect, router } from "expo-router"
 import { useAtomValue } from "jotai"
 import Plus from "lucide-react-native/icons/plus"
 import Utensils from "lucide-react-native/icons/utensils"
 import { Suspense, useState } from "react"
-import { Text, XStack } from "tamagui"
+import { Text, XStack, YStack } from "tamagui"
 import { offerOwnerAtom } from "../../atoms/offer.ts"
 import { EmptyState } from "../../components/empty-state.tsx"
 import { FadeHeader } from "../../components/fade-header.tsx"
@@ -32,7 +35,7 @@ import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useFeatureEnabled } from "../../hooks/use-feature-enabled.ts"
 import { useOpenDetail } from "../../hooks/use-open-detail.ts"
 import { useRunToast } from "../../hooks/use-run-toast.ts"
-import { useTranslation } from "../../hooks/use-translation.ts"
+import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { fontSize, fontWeight } from "../../theme/tokens.ts"
 import { NameDialog } from "./name-dialog.tsx"
 import { useSiteMenuUrl } from "./use-site-menu-url.ts"
@@ -112,6 +115,31 @@ const statusBadges = {
   }
 >
 
+/**
+ * An offer's validity on one line, in the device's locale: both ends, the
+ * second one's time alone when they share a day, or the one end set; `null`
+ * when it has none.
+ */
+const useFormatValidity = () => {
+  const { t } = useTranslation()
+  const locale = useLocale()
+  const dateTime = (ms: number) => formatDateTime(new Date(ms), locale)
+  return ({
+    validFrom,
+    validTo,
+  }: Pick<OfferRow, "validFrom" | "validTo">): string | null => {
+    if (validFrom !== null && validTo !== null)
+      return isSameDay(validFrom, validTo)
+        ? `${dateTime(validFrom)}–${formatTime(new Date(validTo), locale)}`
+        : `${dateTime(validFrom)} – ${dateTime(validTo)}`
+    if (validFrom !== null)
+      return t("offers.validity.since", { date: dateTime(validFrom) })
+    if (validTo !== null)
+      return t("offers.validity.until", { date: dateTime(validTo) })
+    return null
+  }
+}
+
 function OfferList({
   owner,
   onCreate,
@@ -120,6 +148,7 @@ function OfferList({
   readonly onCreate: () => void
 }) {
   const { t } = useTranslation()
+  const formatValidity = useFormatValidity()
   const { data: offers } = useEvoluQuery(offersQuery(owner))
   // Renders again when an offer's validity starts or ends.
   const now = useNow(
@@ -144,23 +173,36 @@ function OfferList({
         const badge =
           statusBadges[isOfferLive(offer, now) ? "live" : offer.status]
         const status = t(badge.labelKey)
+        const validity = formatValidity(offer)
         return {
           kind: "link",
           id: offer.id,
           href: `/offers/${offer.id}`,
-          accessibilityLabel: `${offer.name}, ${status}`,
+          accessibilityLabel: [offer.name, status, validity]
+            .filter((part) => part !== null)
+            .join(", "),
           label: (
             <XStack items="center" gap={8}>
-              <Text
-                flex={1}
-                minW={0}
-                numberOfLines={1}
-                fontSize={fontSize.sm}
-                lineHeight={fontSize.sm}
-                fontWeight={fontWeight.medium}
-              >
-                {offer.name}
-              </Text>
+              <YStack flex={1} minW={0} gap={2}>
+                <Text
+                  numberOfLines={1}
+                  fontSize={fontSize.sm}
+                  lineHeight={fontSize.sm}
+                  fontWeight={fontWeight.medium}
+                >
+                  {offer.name}
+                </Text>
+                {validity === null ? null : (
+                  <Text
+                    numberOfLines={1}
+                    fontSize={fontSize.xs}
+                    lineHeight={fontSize.xs}
+                    color="muted-foreground"
+                  >
+                    {validity}
+                  </Text>
+                )}
+              </YStack>
               <Badge variant={badge.variant} label={status} />
             </XStack>
           ),

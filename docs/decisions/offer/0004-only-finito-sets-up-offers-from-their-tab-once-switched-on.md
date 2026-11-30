@@ -56,10 +56,11 @@ or switch; the ui-parity map lists both offer screens as Finito's only.
 - The switch is account data, so every device of the account shows the tab.
 - An owner whose sync started keeps syncing until the account switches or
   the app starts again, though nothing writes under it once switched off.
-- Finito has no input for an offer's validity yet: it waits for the date and
-  time pickers the opening hours work brings, so offers set up in Finito
-  are open-ended until then, though the domain and the site already honour
-  a window.
+- Finito sets an offer's validity on the offer's screen: a date and a time
+  for each end, either one open, on the device's clock, which the site shows
+  in Prague's (offer/0003). A date alone counts its whole day, from 00:00 or
+  to 23:59; an end before the start is not saved. The Offers tab shows each
+  offer's validity under its name.
 
 ## Enforced by
 
@@ -71,6 +72,9 @@ or switch; the ui-parity map lists both offer screens as Finito's only.
 - `packages/core/src/modules/app-settings/app-settings-actions.test.ts > setFeatureEnabled > switches the offers apart from the website`
 - `packages/core/src/modules/app-settings/app-settings-utils.test.ts > isFeatureEnabled > reads each feature from its own column`
 - `apps/native-app/src/core/menu-routes.test.ts > the offers' tab > draws Offers after Website only while it is switched on, each by its own switch`
+- `apps/native-app/src/features/offers/offer-validity.test.ts > an offer's validity > a date and a time on the device's clock round-trip through epoch ms`
+- `apps/native-app/src/features/offers/offer-validity.test.ts > an offer's validity > a date alone counts the whole day, a time alone sets nothing`
+- `apps/native-app/src/features/offers/offer-validity.test.ts > an offer's validity > an end before the start is backwards, one on the same day's whole day is not`
 
 That Payky has no offers screen is structural: no web route or feature
 imports the offer module. No test reads that a demo account's switches read

@@ -33,6 +33,7 @@ import { Linking } from "react-native"
 import { Text, XStack, YStack } from "tamagui"
 import { offerOwnerAtom } from "../../atoms/offer.ts"
 import { CopyLink } from "../../components/copy-link.tsx"
+import { DateField, TimeField } from "../../components/date-time-field"
 import { FadeHeader } from "../../components/fade-header.tsx"
 import { InlineEditField } from "../../components/inline-edit-field.tsx"
 import { NotFoundCard } from "../../components/not-found-card.tsx"
@@ -47,7 +48,13 @@ import {
   CardHeader,
   CardTitle,
 } from "../../components/ui/card.tsx"
-import { Field, FieldGroup, FieldLabel } from "../../components/ui/field.tsx"
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "../../components/ui/field.tsx"
 import { VerticalNavRow } from "../../components/vertical-nav.tsx"
 import { useConfirmedRun } from "../../hooks/use-confirmed-run.ts"
 import {
@@ -67,6 +74,14 @@ import {
   OfferLineDialog,
   type OpenOfferLine,
 } from "./offer-line-dialog.tsx"
+import {
+  fromValidityMs,
+  parseValidity,
+  type ValidityBound,
+  type ValidityDraft,
+  type ValidityDrafts,
+  validityDefaultTimes,
+} from "./offer-validity.ts"
 import { useSiteMenuUrl } from "./use-site-menu-url.ts"
 
 type OfferDetail = InferRow<ReturnType<typeof offerDetailQuery>>
@@ -78,10 +93,10 @@ const duplicateOfferErrorKeys = {
 
 /**
  * One offer, Finito only, from the Offers tab and beside it on a wide
- * window (navigation/0002): its name and Published switch, its sections
- * with their lines, and Duplicate and Delete. Every change saves itself
- * under the offer owner; once published and the website is registered, the
- * address guests read it at. Whatever is written here is public, earlier
+ * window (navigation/0002): its name and Published switch, its validity,
+ * its sections with their lines, and Duplicate and Delete. Every change
+ * saves itself under the offer owner; once published and the website is
+ * registered, the address guests read it at. Whatever is written here is public, earlier
  * versions included, which the Published switch's description says.
  */
 export function OfferPage() {
@@ -251,6 +266,7 @@ function OfferEditor({
           </FieldGroup>
         </CardContent>
       </Card>
+      <OfferValidity key={offer.id} owner={owner} offer={offer} />
       {offer.sections.length === 0 ? (
         <Text
           fontSize={fontSize.sm}
@@ -344,6 +360,145 @@ function OfferAddress() {
           onPress={() => void Linking.openURL(url)}
         />
       </XStack>
+    </Field>
+  )
+}
+
+const validityKeys = {
+  from: {
+    label: "offers.validity.from",
+    date: "offers.validity.from.date",
+    time: "offers.validity.from.time",
+    clear: "offers.validity.from.clear",
+  },
+  to: {
+    label: "offers.validity.to",
+    date: "offers.validity.to.date",
+    time: "offers.validity.to.time",
+    clear: "offers.validity.to.clear",
+  },
+} as const satisfies Record<
+  ValidityBound,
+  Record<"label" | "date" | "time" | "clear", TranslationKey>
+>
+
+/**
+ * When the offer shows on the website: a date and a time on the device's
+ * clock for each end, either one open. A date alone counts its whole day
+ * (`validityDefaultTimes`); a time alone waits for its date. A bound saves
+ * once its date is picked, and at once when cleared, which clears its time
+ * too; an end before the start is shown and not saved.
+ */
+function OfferValidity({
+  owner,
+  offer,
+}: {
+  readonly owner: SharedOwner
+  readonly offer: OfferDetail
+}) {
+  const { t } = useTranslation()
+  const runToast = useRunToast()
+  // ponytail: read once per offer, so another device's change shows only
+  // once the screen opens again; follow the stored bounds if that matters.
+  const [drafts, setDrafts] = useState<ValidityDrafts>(() => ({
+    from: fromValidityMs(offer.validFrom),
+    to: fromValidityMs(offer.validTo),
+  }))
+  const { backwards } = parseValidity(drafts)
+
+  const change = (bound: ValidityBound, draft: ValidityDraft) => {
+    const next = { ...drafts, [bound]: draft }
+    setDrafts(next)
+    const { validFrom, validTo, backwards: nextBackwards } = parseValidity(next)
+    if (nextBackwards) return
+    if (validFrom === offer.validFrom && validTo === offer.validTo) return
+    void runToast(async (run) => {
+      await run.ok(
+        updateOffer({
+          owner,
+          id: offer.id,
+          validFrom: validFrom === offer.validFrom ? undefined : validFrom,
+          validTo: validTo === offer.validTo ? undefined : validTo,
+        })
+      )
+    })
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t("offers.validity.title")}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <FieldGroup>
+          {(["from", "to"] as const).map((bound) => (
+            <ValidityField
+              key={bound}
+              bound={bound}
+              value={drafts[bound]}
+              backwards={bound === "to" && backwards}
+              onChange={(draft) => change(bound, draft)}
+            />
+          ))}
+          <FieldDescription>
+            {t("offers.validity.description")}
+          </FieldDescription>
+        </FieldGroup>
+      </CardContent>
+    </Card>
+  )
+}
+
+/** One bound: its date and its time side by side, with what is wrong under them. */
+function ValidityField({
+  bound,
+  value,
+  backwards,
+  onChange,
+}: {
+  readonly bound: ValidityBound
+  readonly value: ValidityDraft
+  readonly backwards: boolean
+  readonly onChange: (draft: ValidityDraft) => void
+}) {
+  const { t } = useTranslation()
+  const keys = validityKeys[bound]
+  const dateMissing = value.date === null && value.time !== null
+  return (
+    <Field>
+      <FieldLabel>{t(keys.label)}</FieldLabel>
+      <XStack gap={8}>
+        <YStack flex={1} minW={0}>
+          <DateField
+            value={value.date}
+            label={t(keys.date)}
+            clearLabel={t(keys.clear)}
+            invalid={backwards || dateMissing}
+            onChange={(date) =>
+              onChange(
+                date === null
+                  ? { date: null, time: null }
+                  : { date, time: value.time ?? validityDefaultTimes[bound] }
+              )
+            }
+          />
+        </YStack>
+        <YStack flex={1} minW={0}>
+          <TimeField
+            value={value.time}
+            label={t(keys.time)}
+            invalid={backwards}
+            onChange={(time) => onChange({ ...value, time })}
+          />
+        </YStack>
+      </XStack>
+      <FieldError>
+        {backwards
+          ? t("offers.validity.backwards")
+          : dateMissing
+            ? t("offers.validity.dateMissing")
+            : undefined}
+      </FieldError>
     </Field>
   )
 }
