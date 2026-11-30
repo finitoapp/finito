@@ -252,6 +252,28 @@ below (`opening-hours/0002`).
   day the business is open. A day's intervals are sorted and do not overlap;
   `[]` means closed, and `24:00` is a closing time only.
 
+## Reservations
+
+Table bookings the staff take (`packages/core/src/modules/reservation`,
+`docs/decisions/reservation/`). Finito only, once switched on
+(`reservationEnabled`), from their own tab.
+
+- **Reservation** (`reservation`) — a table held for a time, one row of one
+  kind chosen on creation (`reservation/0002`): a **booking**, a guest's
+  name, party size and contacts, with its approval
+  (`pending`/`approved`/`rejected`/`canceled`) and its visit
+  (`upcoming`/`seated`/`completed`/`noShow`) tracked apart; or a **block**, a
+  table held without a guest, such as for an event, its label in `name`. At
+  most one table. Not a **bill**: seating a booking opens a bill on its
+  table, and nothing links the two (`reservation/0005`). The copy calls a
+  block "Blokace".
+- **Reservation owner** — the account's private `ShardOwner` that holds only
+  its reservations, derived from its Evolu owner (`deriveReservationOwner`,
+  path `["reservation"]`, `reservation/0001`). Unlike the site, offer and
+  opening hours owners, its readonly half is never handed out, and it syncs
+  through the account's own backends, the app owner's transports, never
+  the site's relay.
+
 ## Outside services
 
 - **Spark** — the Bitcoin/Lightning wallet SDK behind `spark` accounts.
