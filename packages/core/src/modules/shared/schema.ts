@@ -31,6 +31,16 @@ export const DateStringSchema = z
   .regex(/^\d{4}-\d{2}-\d{2}$/u)
   .brand<"DateString">()
 export type DateString = z.output<typeof DateStringSchema>
+
+/**
+ * A wall-clock time of day, `HH:MM` from `00:00` to `23:59`, with no date and
+ * no time zone. Two of them compare as strings.
+ */
+export const TimeOfDaySchema = z
+  .string()
+  .regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/u)
+  .brand<"TimeOfDay">()
+export type TimeOfDay = z.output<typeof TimeOfDaySchema>
 export const NonEmptyStringSchema = z
   .string()
   .trim()
