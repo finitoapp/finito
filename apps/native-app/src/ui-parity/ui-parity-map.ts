@@ -2307,6 +2307,16 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
+    native: "src/features/reservations/reservation-timeline.tsx",
+    web: [],
+    note: "Finito only: the day's reservations across its hours, one row per table, on a wide window of the Reservations tab (reservation/0003), which the web app does not offer.",
+    status: "matched",
+    allowedDifferences: {
+      VerticalNavShell: "the timeline's card, as the day's lists draw theirs",
+      VerticalNavTitle: "By table",
+    },
+  },
+  {
     native: "src/features/settings/features/feature-toggles-page.tsx",
     web: [],
     note: "The web app offers no feature switches yet; only the native app sets up a business site (business-site/0007) and its menus, the features switched here (settings/0009).",
