@@ -379,11 +379,38 @@ const liveRows = (
     .map(({ id, columns }) => ({ ...nullColumns, ...columns, id }))
 
 /**
+ * The offer rows of an offer owner's folded tables (`readOwnerRows`) that
+ * are not deleted, a nullable column no change set read as `null`, so a row
+ * written before the column existed still parses (a line's
+ * `libraryProductId`, offer/0005). A row that is no valid row of its table
+ * is a `BusinessSiteDataError`.
+ */
+export const toOfferRows = (
+  tables: OwnerRows<"offer" | "offerSection" | "offerLine">
+): Result<OfferRows, BusinessSiteDataError> => {
+  const rows = OfferRowsSchema.safeParse({
+    offers: liveRows(tables.offer, {
+      validFrom: null,
+      validTo: null,
+    } satisfies Partial<Record<keyof OfferRow, null>>),
+    sections: liveRows(tables.offerSection, {}),
+    lines: liveRows(tables.offerLine, {
+      catalogItemId: null,
+      description: null,
+      availability: null,
+      libraryProductId: null,
+    } satisfies Partial<Record<keyof OfferLineRow, null>>),
+  })
+  return rows.success
+    ? ok(rows.data)
+    : err(createBusinessSiteDataError({ cause: rows.error }))
+}
+
+/**
  * Reads the offers of an offer owner through its readonly half
  * (`readOwnerRows`): every row of `offer`, `offerSection` and `offerLine`
  * that is not deleted, drafts and the children of a deleted parent included,
- * which `toPublicOffers` leaves out. A row that is no valid row of its table
- * is a `BusinessSiteDataError`.
+ * which `toPublicOffers` leaves out (`toOfferRows`).
  */
 export const readOffers =
   (
@@ -396,21 +423,5 @@ export const readOffers =
         tables: ["offer", "offerSection", "offerLine"],
       })
     )
-    if (!read.ok) return read
-
-    const rows = OfferRowsSchema.safeParse({
-      offers: liveRows(read.value.offer, {
-        validFrom: null,
-        validTo: null,
-      } satisfies Partial<Record<keyof OfferRow, null>>),
-      sections: liveRows(read.value.offerSection, {}),
-      lines: liveRows(read.value.offerLine, {
-        catalogItemId: null,
-        description: null,
-        availability: null,
-      } satisfies Partial<Record<keyof OfferLineRow, null>>),
-    })
-    return rows.success
-      ? ok(rows.data)
-      : err(createBusinessSiteDataError({ cause: rows.error }))
+    return read.ok ? toOfferRows(read.value) : read
   }

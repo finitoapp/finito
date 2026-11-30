@@ -72,6 +72,7 @@ export const offerDetailQuery = (ownerId: OwnerId, offerId: OfferId) =>
                     "offerLine.unitAmount",
                     "offerLine.availability",
                     "offerLine.sortOrder",
+                    "offerLine.libraryProductId",
                   ])
                   .where("offerLine.ownerId", "=", ownerId)
                   .whereRef("offerLine.offerSectionId", "=", "offerSection.id")

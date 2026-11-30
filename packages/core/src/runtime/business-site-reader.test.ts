@@ -7,6 +7,7 @@ import {
   createSharedOwner,
   createSharedReadonlyOwner,
   createWebSocket,
+  DateIso,
   Port,
   RelayUrl,
   sqliteTrue,
@@ -46,6 +47,7 @@ import {
   readBusinessSite,
   readOffers,
   readOwnerRows,
+  toOfferRows,
 } from "./business-site-reader.ts"
 import { setupRunWithEvoluDeps } from "./node-evolu.ts"
 
@@ -325,6 +327,7 @@ describe("readOffers", () => {
             description: name("S nudlemi"),
             currency: "CZK",
             unitAmount: Integer(4900),
+            libraryProductId: name("vyvar"),
           },
           {
             id: createRowId<"CatalogItem">(),
@@ -332,6 +335,7 @@ describe("readOffers", () => {
             description: null,
             currency: "CZK",
             unitAmount: Integer(1500),
+            libraryProductId: null,
           },
         ],
       })
@@ -391,6 +395,7 @@ describe("readOffers", () => {
               unitAmount: 5900,
               availability: "soldOut",
               sortOrder: 0,
+              libraryProductId: "vyvar",
             },
             {
               id: bread,
@@ -402,9 +407,62 @@ describe("readOffers", () => {
               unitAmount: 1500,
               availability: null,
               sortOrder: 1,
+              libraryProductId: null,
             },
           ],
         },
       })
   }, 15_000)
+})
+
+describe("toOfferRows", () => {
+  test("reads a line written before it had a library product as having none", () => {
+    const id = createRowId<"OfferLine">()
+    const offerSectionId = createRowId<"OfferSection">()
+
+    expect(
+      toOfferRows({
+        offer: [],
+        offerSection: [],
+        offerLine: [
+          {
+            id,
+            isDeleted: false,
+            updatedAt: DateIso.orThrow("2026-11-30T10:00:00.000Z"),
+            // No `libraryProductId`: no change of the row ever set it.
+            columns: {
+              offerSectionId,
+              catalogItemId: null,
+              name: "Vývar",
+              description: null,
+              currency: "CZK",
+              unitAmount: 4900,
+              availability: null,
+              sortOrder: 0,
+            },
+          },
+        ],
+      })
+    ).toEqual({
+      ok: true,
+      value: {
+        offers: [],
+        sections: [],
+        lines: [
+          {
+            id,
+            offerSectionId,
+            catalogItemId: null,
+            name: "Vývar",
+            description: null,
+            currency: "CZK",
+            unitAmount: 4900,
+            availability: null,
+            sortOrder: 0,
+            libraryProductId: null,
+          },
+        ],
+      },
+    })
+  })
 })

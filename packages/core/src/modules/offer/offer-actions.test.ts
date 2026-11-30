@@ -25,12 +25,17 @@ import type { OfferId } from "./offer-types.ts"
 
 const name = NonEmptyString255
 
-const catalogItem = (itemName: string, unitAmount: number) => ({
+const catalogItem = (
+  itemName: string,
+  unitAmount: number,
+  libraryProductId: string | null = null
+) => ({
   id: createRowId<"CatalogItem">(),
   name: name(itemName),
   description: null,
   currency: "CZK" as const,
   unitAmount: Integer(unitAmount),
+  libraryProductId: libraryProductId === null ? null : name(libraryProductId),
 })
 
 const setUp = async () => {
@@ -253,6 +258,66 @@ describe("offer actions", () => {
     expect(ids(copy).filter((copied) => ids(source).includes(copied))).toEqual(
       []
     )
+  }, 15_000)
+
+  test("copy each item's library product into its line, and a duplicate keeps it", async () => {
+    await using t = await setUp()
+    const { run, owner, detail } = t
+
+    const offerId = await run.ok(createOffer({ owner, name: name("Café") }))
+    const offerSectionId = await run.ok(
+      addOfferSection({ owner, offerId, name: name("Coffee") })
+    )
+    await run.ok(
+      addOfferLines({
+        owner,
+        offerSectionId,
+        catalogItems: [
+          catalogItem("Espresso", 6500, "espresso"),
+          catalogItem("House blend", 5500),
+        ],
+      })
+    )
+    const copyId = await run.orThrow(
+      duplicateOffer({ owner, id: offerId, name: name("Café (2)") })
+    )
+
+    for (const id of [offerId, copyId])
+      expect(
+        (await detail(id))?.sections[0]?.lines.map((line) => [
+          line.name,
+          line.libraryProductId,
+        ])
+      ).toEqual([
+        ["Espresso", "espresso"],
+        ["House blend", null],
+      ])
+  }, 15_000)
+
+  test("unlinking a line from its library product clears it, the rest kept", async () => {
+    await using t = await setUp()
+    const { run, owner, detail } = t
+
+    const offerId = await run.ok(createOffer({ owner, name: name("Café") }))
+    const offerSectionId = await run.ok(
+      addOfferSection({ owner, offerId, name: name("Coffee") })
+    )
+    const [lineId] = await run.ok(
+      addOfferLines({
+        owner,
+        offerSectionId,
+        catalogItems: [catalogItem("Espresso", 6500, "espresso")],
+      })
+    )
+    if (lineId === undefined) throw new Error("No line added.")
+
+    await run.ok(updateOfferLine({ owner, id: lineId, libraryProductId: null }))
+
+    expect((await detail(offerId))?.sections[0]?.lines[0]).toMatchObject({
+      name: "Espresso",
+      unitAmount: 6500,
+      libraryProductId: null,
+    })
   }, 15_000)
 
   test("duplicate refuses an offer that is not there", async () => {

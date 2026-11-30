@@ -155,6 +155,7 @@ export const duplicateOffer =
               unitAmount: line.unitAmount,
               availability: line.availability,
               sortOrder: line.sortOrder,
+              libraryProductId: line.libraryProductId,
             },
             { ...options, owner }
           )
@@ -258,7 +259,8 @@ export const moveOfferSection =
 /**
  * Copies catalog items into lines appended after the section's last one, in
  * the order given and in one batch. The copy is made once and never re-read:
- * the line belongs to the offer from then on.
+ * the line belongs to the offer from then on, its library product included
+ * (offer/0005).
  */
 export const addOfferLines =
   ({
@@ -274,6 +276,7 @@ export const addOfferLines =
       readonly description: NonEmptyString255 | null
       readonly currency: FiatCurrency
       readonly unitAmount: Integer
+      readonly libraryProductId: NonEmptyString255 | null
     }>
   }): Task<ReadonlyArray<OfferLineId>, never, EvoluDep> =>
   async (run) => {
@@ -299,6 +302,7 @@ export const addOfferLines =
               unitAmount: item.unitAmount,
               availability: null,
               sortOrder: NonNegativeInteger(first + index),
+              libraryProductId: item.libraryProductId,
             },
             { ...options, owner }
           ).id
@@ -307,7 +311,11 @@ export const addOfferLines =
     return ok(ids)
   }
 
-/** Writes only the fields given; a `null` availability makes it available. */
+/**
+ * Writes only the fields given; a `null` availability makes it available,
+ * and a `null` library product unlinks the line's picture for good
+ * (offer/0005): a line is never linked to another product.
+ */
 export const updateOfferLine =
   ({
     owner,
@@ -319,6 +327,7 @@ export const updateOfferLine =
     readonly description?: NonEmptyString255 | null
     readonly unitAmount?: Integer
     readonly availability?: OfferLineAvailability | null
+    readonly libraryProductId?: null
   }): Task<void, never, EvoluDep> =>
   async (run) => {
     await runMutationWithCompletion((options) =>
