@@ -1,14 +1,11 @@
-import { sqliteTrue } from "@evolu/common"
-import type { BusinessSiteRow } from "@payky/core/modules/business-site/business-site"
-import {
-  type SiteSlug,
-  validateSiteSlug,
-} from "@payky/core/modules/business-site/business-site-types"
+import { decodeLinkedOfferOwner } from "@payky/core/modules/business-site/business-site-utils"
 import type { Metadata } from "next"
-import { notFound } from "next/navigation"
-import { cache, type ReactNode } from "react"
-import { loadSiteDeps } from "../../../server/site-deps"
-import { finitoUrl, siteUrl } from "../../../server/site-host"
+import type { ReactNode } from "react"
+import {
+  loadPublishedSite,
+  type PublishedSite,
+} from "../../../server/published-site"
+import { finitoUrl, siteMenuUrl, siteUrl } from "../../../server/site-host"
 
 // Built on the first visit to an address, then rebuilt at most once a minute
 // while people visit it; no build syncs any owner. The proxy rewrites the
@@ -23,46 +20,13 @@ const labels = {
   phone: "Telefon",
   email: "E-mail",
   openingHours: "Otevírací doba",
+  menu: "Nabídka",
   madeWith: "Vytvořeno ve Finitu",
 } as const satisfies Record<string, string>
 
 interface SitePageProps {
   readonly params: Promise<{ readonly slug: string }>
 }
-
-interface PublishedSite {
-  /** The address served, which the registry decides; the row may name a newer one. */
-  readonly slug: SiteSlug
-  readonly site: BusinessSiteRow
-}
-
-/**
- * The published site at a slug, or `notFound()` when the registry serves no
- * owner there (`findServedOwner`), the owner holds no row or the row is
- * unpublished. The registry decides the address and the row the content:
- * after a slug change the old address keeps serving until the new slug is
- * registered. A read that fails throws instead: during a rebuild, Next then
- * keeps serving the last good page, so a relay outage never blanks a site.
- * `cache` shares one read between the metadata and the page.
- */
-const loadPublishedSite = cache(
-  async (address: string): Promise<PublishedSite> => {
-    const slug = validateSiteSlug(address)
-    if (!slug.ok) notFound()
-    const deps = loadSiteDeps()
-    const owner = await deps.registry.findServedOwner(slug.value)
-    if (owner === null) notFound()
-
-    const read = await deps.readSite(owner)
-    if (!read.ok)
-      throw new Error(`Business site ${address} could not be read.`, {
-        cause: read.error,
-      })
-    const site = read.value
-    if (site === null || site.published !== sqliteTrue) notFound()
-    return { slug: slug.value, site }
-  }
-)
 
 export const generateMetadata = async ({
   params,
@@ -95,6 +59,9 @@ const localBusinessJson = ({ slug, site }: PublishedSite): string =>
 
 const linkClass =
   "font-semibold underline decoration-ink decoration-2 underline-offset-4"
+
+const pillClass =
+  "inline-flex rounded-full bg-primary px-4 py-2 font-semibold text-primary-foreground text-sm"
 
 const Detail = ({
   label,
@@ -130,6 +97,13 @@ export default async function SitePage({ params }: SitePageProps) {
           <p className="whitespace-pre-line text-lg text-muted-foreground">
             {site.description}
           </p>
+        )}
+        {decodeLinkedOfferOwner(site.offerOwner) !== null && (
+          <nav>
+            <a className={pillClass} href={siteMenuUrl(slug)}>
+              {labels.menu}
+            </a>
+          </nav>
         )}
       </header>
 
@@ -170,10 +144,7 @@ export default async function SitePage({ params }: SitePageProps) {
       </dl>
 
       <footer className="mt-auto">
-        <a
-          className="inline-flex rounded-full bg-primary px-4 py-2 font-semibold text-primary-foreground text-sm"
-          href={finitoUrl}
-        >
+        <a className={pillClass} href={finitoUrl}>
           {labels.madeWith}
         </a>
       </footer>

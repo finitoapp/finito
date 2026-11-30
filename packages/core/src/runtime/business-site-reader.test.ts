@@ -1,11 +1,15 @@
 import {
   type CreateSqliteDriver,
+  createOwnerSecret,
   createRandom,
+  createRandomBytes,
   createRun,
+  createSharedOwner,
   createSharedReadonlyOwner,
   createWebSocket,
   Port,
   RelayUrl,
+  sqliteTrue,
   testAppOwner,
   testCreateRun,
 } from "@evolu/common"
@@ -22,8 +26,15 @@ import {
   deriveBusinessSiteOwner,
 } from "../modules/business-site/business-site-owner.ts"
 import { SiteSlugSchema } from "../modules/business-site/business-site-types.ts"
-import { NonEmptyString255 } from "../modules/shared/schema.ts"
-import { readBusinessSite } from "./business-site-reader.ts"
+import {
+  NonEmptyString255,
+  NonNegativeInteger,
+} from "../modules/shared/schema.ts"
+import {
+  type OwnerRow,
+  readBusinessSite,
+  readOwnerRows,
+} from "./business-site-reader.ts"
 import { setupRunWithEvoluDeps } from "./node-evolu.ts"
 
 /** Evolu's own relay, in process and in memory, on a free port. */
@@ -163,4 +174,108 @@ describe("readBusinessSite", () => {
       )
     ).toMatchObject({ ok: false, error: { type: "BusinessSiteRelayError" } })
   })
+})
+
+describe("readOwnerRows", () => {
+  test("folds every row of the named tables, last writer wins per column", async () => {
+    await using relay = await startRelay()
+    await using env = await setupRunWithEvoluDeps("memory", { createWebSocket })
+    await using evolu = await env.run.ok(createTestAppEvolu())
+    const owner = createSharedOwner(
+      createOwnerSecret({ randomBytes: createRandomBytes() })
+    )
+    using _sync = {
+      [Symbol.dispose]: evolu.useOwner(
+        owner,
+        businessSiteTransports(owner.id, relay.url)
+      ),
+    }
+    const insertTable = (name: string, code: string) =>
+      evolu.insert(
+        "table",
+        {
+          name: NonEmptyString255(name),
+          code: NonEmptyString255(code),
+          sortOrder: NonNegativeInteger(0),
+        },
+        { owner }
+      ).id
+
+    await using run = createRun({ createWebSocket })
+    const read = async (readonlyOwner = createSharedReadonlyOwner(owner)) =>
+      await run(
+        readOwnerRows({
+          owner: readonlyOwner,
+          tables: ["table", "item"],
+          relayUrl: relay.url,
+        })
+      )
+    /** The rows by id, once the relay holds `expected` (the writer uploads in the background). */
+    const readRows = async (expected: object) => {
+      const rows = async () => {
+        const result = await read()
+        if (!result.ok) return result
+        expect(result.value.item).toEqual([])
+        return Object.fromEntries(
+          result.value.table.map((row) => [row.id, row])
+        )
+      }
+      await expect.poll(rows).toMatchObject(expected)
+      return (await rows()) as Record<string, OwnerRow>
+    }
+
+    const window = insertTable("Okno", "1")
+    const door = insertTable("Dveře", "2")
+    const bar = insertTable("Bar", "3")
+    const first = await readRows({
+      [window]: { isDeleted: false },
+      [door]: { isDeleted: false },
+      [bar]: { isDeleted: false },
+    })
+
+    // Later changes: one column overwritten, one row deleted.
+    evolu.update(
+      "table",
+      { id: window, name: NonEmptyString255("U okna") },
+      { owner }
+    )
+    evolu.update("table", { id: bar, isDeleted: sqliteTrue }, { owner })
+    const rows = await readRows({ [bar]: { isDeleted: true } })
+
+    expect(rows).toEqual({
+      [window]: {
+        id: window,
+        columns: { name: "U okna", code: "1", sortOrder: 0 },
+        isDeleted: false,
+        updatedAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/u),
+      },
+      [door]: {
+        id: door,
+        columns: { name: "Dveře", code: "2", sortOrder: 0 },
+        isDeleted: false,
+        updatedAt: first[door]?.updatedAt,
+      },
+      [bar]: {
+        id: bar,
+        columns: { name: "Bar", code: "3", sortOrder: 0 },
+        isDeleted: true,
+        updatedAt: expect.any(String),
+      },
+    })
+    // A row is dated by its latest change.
+    expect(
+      (rows[window]?.updatedAt ?? "") > (first[window]?.updatedAt ?? "")
+    ).toBe(true)
+
+    // The owner's id with another owner's key: the history does not decrypt.
+    const stranger = createSharedReadonlyOwner(
+      createSharedOwner(createOwnerSecret({ randomBytes: createRandomBytes() }))
+    )
+    expect(
+      await read({
+        ...createSharedReadonlyOwner(owner),
+        encryptionKey: stranger.encryptionKey,
+      })
+    ).toMatchObject({ ok: false, error: { type: "BusinessSiteDataError" } })
+  }, 15_000)
 })

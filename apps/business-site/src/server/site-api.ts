@@ -7,7 +7,7 @@ import { validateSiteSlug } from "@payky/core/modules/business-site/business-sit
 import { jsonCodec } from "@payky/core/zod-utils"
 import { z } from "zod"
 import type { SiteDeps } from "./site-deps"
-import { sitePath, siteUrl } from "./site-host"
+import { siteMenuPath, sitePath, siteUrl } from "./site-host"
 
 /** Not a contract answer: the site itself cannot serve the request now. */
 interface SiteApiFailure {
@@ -98,12 +98,14 @@ export const registerSite = async (
   })
   if (claimed.status === "taken")
     return answer({ status: "taken", slug: slug.value })
-  // A visit before the claim cached a 404, and the old address its page.
-  // `revalidatePath` takes the page's route, the proxy's rewrite target,
+  // A visit before the claim cached a 404, and the old address its pages.
+  // `revalidatePath` takes each page's route, the proxy's rewrite target,
   // not the public `/<slug>`.
-  deps.revalidatePath(sitePath(claimed.slug))
-  if (claimed.previousSlug !== null)
-    deps.revalidatePath(sitePath(claimed.previousSlug))
+  for (const slug of [claimed.slug, claimed.previousSlug])
+    if (slug !== null) {
+      deps.revalidatePath(sitePath(slug))
+      deps.revalidatePath(siteMenuPath(slug))
+    }
   return answer({
     status: "registered",
     slug: claimed.slug,

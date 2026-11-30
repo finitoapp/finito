@@ -17,11 +17,17 @@ export const siteOrigin = `https://${sitesHost}`
 /** A business site's public address, `https://sites.finito.fit/<slug>`. */
 export const siteUrl = (slug: SiteSlug): string => `${siteOrigin}/${slug}`
 
+/** The public address of a site's offers, `https://sites.finito.fit/<slug>/menu`. */
+export const siteMenuUrl = (slug: SiteSlug): string => `${siteUrl(slug)}/menu`
+
 /**
  * The route a business site's page renders at, behind its address: what the
  * proxy rewrites to and what `revalidatePath` takes, never a public URL.
  */
 export const sitePath = (slug: string): string => `/s/${slug}`
+
+/** The route of a site's offers behind `siteMenuUrl`, like `sitePath`. */
+export const siteMenuPath = (slug: string): string => `${sitePath(slug)}/menu`
 
 export type SiteRoute =
   | { readonly type: "rewrite"; readonly pathname: string }
@@ -36,28 +42,39 @@ const isDevHost = (hostname: string): boolean =>
   hostname === "127.0.0.1" ||
   hostname.endsWith(".vercel.app")
 
+/** `/<slug>` or `/<slug>/menu`: a slug holds no slash, so `/s/bistro` is no slug. */
+const sitesPathPattern = /^\/([^/]+)(\/menu)?$/u
+
 /** The paths of `sites.finito.fit`, and of a dev or preview host. */
 const routeSitesPath = (pathname: string): SiteRoute => {
   if (pathname.startsWith("/api/")) return { type: "pass" }
   if (pathname === "/") return { type: "redirect", url: finitoUrl }
-  // One segment only: `/bistro/x` holds a slash, which no slug does.
-  const slug = validateSiteSlug(pathname.slice(1))
-  return slug.ok
-    ? { type: "rewrite", pathname: sitePath(slug.value) }
-    : notFound
+  const match = sitesPathPattern.exec(pathname)
+  const slug = validateSiteSlug(match?.[1] ?? "")
+  if (!slug.ok) return notFound
+  return {
+    type: "rewrite",
+    pathname:
+      match?.[2] === undefined
+        ? sitePath(slug.value)
+        : siteMenuPath(slug.value),
+  }
 }
 
 /**
  * Where a request goes by its `Host` (business-site/0006):
  *
  * - `sites.finito.fit` serves `/api/*`, a site at `/<slug>` (rewritten to
- *   `/s/<slug>`) and redirects `/` to `finito.fit`. Anything else, `/s/<slug>`
- *   itself included, answers 404, so a site has exactly one public URL.
+ *   `/s/<slug>`), its offers at `/<slug>/menu` (rewritten to `/s/<slug>/menu`)
+ *   and redirects `/` to `finito.fit`. Anything else, `/s/<slug>` and
+ *   `/s/<slug>/menu` themselves included, answers 404, so each page has
+ *   exactly one public URL.
  * - With `allowDevHosts` (any deployment but production), `localhost`,
  *   `127.0.0.1` and `*.vercel.app` route exactly like `sites.finito.fit`.
  * - Dormant until slugs get a certificate: `<slug>.finito.fit` serves its site
- *   at `/`, rewritten to `/s/<slug>`. Any other path lands under it and
- *   answers 404, so one site's host never shows another site or the API.
+ *   at `/`, rewritten to `/s/<slug>`, and its offers at `/menu`. Any other
+ *   path lands under it and answers 404, so one site's host never shows
+ *   another site or the API.
  * - Anything else — the apex, another domain, a reserved or malformed slug,
  *   a deeper subdomain — answers 404.
  */

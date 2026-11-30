@@ -21,6 +21,14 @@ export const businessSite = {
   phone: NonEmptyString255Schema.nullable(),
   email: NonEmptyString255Schema.nullable(),
   openingHours: NonEmptyString255Schema.nullable(),
+  /**
+   * The readonly half of the account's offer owner, as JSON
+   * (`encodeLinkedOfferOwner`), or null while no offers are linked. Written
+   * only by `linkBusinessSiteOffers`; the site reads the account's offers
+   * through it (`decodeLinkedOfferOwner`). Public like every column here:
+   * whoever reads the site owner reads the offer owner too.
+   */
+  offerOwner: NonEmptyString255Schema.nullable(),
 } as const
 
 export type BusinessSiteRow = InferTable<typeof businessSite>
