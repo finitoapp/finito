@@ -194,6 +194,7 @@ export const enBill = {
   "reservations.table.label": "Table",
   "reservations.table.none": "No table",
   "reservations.table.required": "A block holds a table; choose one.",
+  "reservations.timeline.title": "By table",
   "reservations.title": "Reservations",
   "reservations.tooLong": "At most 255 characters.",
   "reservations.visit.completed": "Completed",

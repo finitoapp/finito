@@ -192,6 +192,7 @@ export const csBill = {
   "reservations.table.label": "Stůl",
   "reservations.table.none": "Bez stolu",
   "reservations.table.required": "Blokace drží stůl, vyberte ho.",
+  "reservations.timeline.title": "Podle stolů",
   "reservations.title": "Rezervace",
   "reservations.tooLong": "Nejvýš 255 znaků.",
   "reservations.visit.completed": "Dokončeno",

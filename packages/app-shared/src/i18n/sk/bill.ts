@@ -197,6 +197,7 @@ export const skBill = {
   "reservations.table.label": "Stôl",
   "reservations.table.none": "Bez stola",
   "reservations.table.required": "Blokácia drží stôl, vyberte ho.",
+  "reservations.timeline.title": "Podľa stolov",
   "reservations.title": "Rezervácie",
   "reservations.tooLong": "Najviac 255 znakov.",
   "reservations.visit.completed": "Dokončené",

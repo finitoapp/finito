@@ -27,13 +27,17 @@ import Lock from "lucide-react-native/icons/lock"
 import Plus from "lucide-react-native/icons/plus"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
 import { Suspense, useDeferredValue, useState } from "react"
+import { useWindowDimensions } from "react-native"
 import { Text, XStack, YStack } from "tamagui"
 import { reservationOwnerAtom } from "../../atoms/reservation.ts"
 import { DateField } from "../../components/date-time-field"
 import { EmptyState } from "../../components/empty-state.tsx"
 import { FadeHeader } from "../../components/fade-header.tsx"
 import { ListSkeleton } from "../../components/list-skeleton.tsx"
-import { MenuBarSpacer } from "../../components/menu-nav.tsx"
+import {
+  MenuBarSpacer,
+  menuSidebarMinWidth,
+} from "../../components/menu-nav.tsx"
 import { Screen } from "../../components/screen.tsx"
 import { Badge } from "../../components/ui/badge.tsx"
 import { Button } from "../../components/ui/button.tsx"
@@ -60,6 +64,7 @@ import {
   type ReservationQuickAction,
   reservationQuickActions,
 } from "./reservation-status.ts"
+import { ReservationTimeline } from "./reservation-timeline.tsx"
 import { useReservationStatus } from "./use-reservation-status.ts"
 
 /**
@@ -201,6 +206,8 @@ function DayReservations({
     [...reservations, ...pendingRows].map((reservation) => reservation.endAt)
   ).getTime()
   const [rejecting, setRejecting] = useState<ReservationBooking | null>(null)
+  // The timeline from the width at which the rail replaces the bar.
+  const wide = useWindowDimensions().width >= menuSidebarMinWidth
 
   const tableNames = new Map(tables.map((table) => [table.id, table.name]))
   const pending = pendingRows.filter(
@@ -227,6 +234,15 @@ function DayReservations({
           onReject={setRejecting}
         />
       )}
+      {wide ? (
+        <ReservationTimeline
+          key={day}
+          day={day}
+          reservations={reservations}
+          tables={tables}
+          now={now}
+        />
+      ) : null}
       {reservations.length === 0 ? (
         <EmptyState
           icon={CalendarClock}

@@ -192,6 +192,7 @@ export const viBill = {
   "reservations.table.label": "Bàn",
   "reservations.table.none": "Không có bàn",
   "reservations.table.required": "Giữ bàn cần một bàn, hãy chọn bàn.",
+  "reservations.timeline.title": "Theo bàn",
   "reservations.title": "Đặt bàn",
   "reservations.tooLong": "Tối đa 255 ký tự.",
   "reservations.visit.completed": "Đã xong",
