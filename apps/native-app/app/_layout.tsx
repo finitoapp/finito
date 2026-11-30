@@ -47,6 +47,7 @@ import {
   menuSidebarMinWidth,
   menuSidebarWidth,
 } from "../src/components/menu-nav.tsx"
+import { screenPaddingX } from "../src/components/screen.tsx"
 import { paneGap, WebColumn } from "../src/components/web-column.tsx"
 import { resolveReduceMotion } from "../src/core/animations-preference.ts"
 import { recordPathname } from "../src/core/current-pathname.ts"
@@ -56,7 +57,10 @@ import {
   routeFallbackUnmounted,
   useIdleAfterFirstScreen,
 } from "../src/core/first-screen.ts"
-import { MasterPaneContext } from "../src/core/master-pane.ts"
+import {
+  MasterPaneContext,
+  sideDetailWidthOf,
+} from "../src/core/master-pane.ts"
 import { menuDetailRootOf, menuPositionOf } from "../src/core/menu-routes.ts"
 import {
   nativeConsole,
@@ -354,6 +358,11 @@ function ThemedStack({
   const MasterPage =
     masterPath === undefined ? undefined : masterPages[masterPath]
   const panes = MasterPage !== undefined
+  // A detail in its root's side column (navigation/0010): the root spread
+  // over the rest of the window, the detail padded as a screen is, so its
+  // content is as wide as the side column it replaces and the root's own
+  // padding is the gap between them.
+  const sideDetailWidth = panes ? sideDetailWidthOf(masterPath) : undefined
   return (
     <ThemeProvider value={navigationTheme}>
       <View flex={1} bg="background">
@@ -363,12 +372,19 @@ function ThemedStack({
             <WebColumn
               reservedWidth={sidebar ? menuSidebarWidth : 0}
               panes={panes}
+              fullWidth={sideDetailWidth !== undefined}
             >
               <View flex={1}>
                 {banner}
-                <XStack flex={1} gap={panes ? paneGap : 0}>
+                <XStack
+                  flex={1}
+                  gap={panes && sideDetailWidth === undefined ? paneGap : 0}
+                >
                   {MasterPage === undefined ? null : (
-                    <View flex={0.88} minW={0}>
+                    <View
+                      flex={sideDetailWidth === undefined ? 0.88 : 1}
+                      minW={0}
+                    >
                       <MasterPaneContext value={masterPath ?? null}>
                         {/* Its own boundary: the root's queries must not blank the detail. */}
                         <Suspense fallback={null}>
@@ -377,9 +393,15 @@ function ThemedStack({
                       </MasterPaneContext>
                     </View>
                   )}
-                  <View flex={panes ? 1.12 : 1} minW={0}>
-                    {stack}
-                  </View>
+                  {sideDetailWidth === undefined ? (
+                    <View flex={panes ? 1.12 : 1} minW={0}>
+                      {stack}
+                    </View>
+                  ) : (
+                    <View w={sideDetailWidth + 2 * screenPaddingX} shrink={0}>
+                      {stack}
+                    </View>
+                  )}
                 </XStack>
               </View>
             </WebColumn>

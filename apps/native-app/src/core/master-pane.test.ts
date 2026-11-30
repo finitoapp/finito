@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { hrefPath, isDetailOf } from "./master-pane.ts"
+import { hrefPath, isDetailOf, sideDetailWidthOf } from "./master-pane.ts"
 
 describe("master pane (navigation/0002)", () => {
   it("reads the path of a string or an object href, its params filled in", () => {
@@ -39,5 +39,14 @@ describe("master pane (navigation/0002)", () => {
         params: { paymentId: "abc" },
       })
     ).toBe(true)
+  })
+})
+
+describe("a detail in its root's side column (navigation/0010)", () => {
+  it("opens a reservation in the day's 400 px side column, every other detail in the halved column", () => {
+    expect(sideDetailWidthOf("/reservations")).toBe(400)
+    expect(sideDetailWidthOf("/offers")).toBeUndefined()
+    expect(sideDetailWidthOf("/settings")).toBeUndefined()
+    expect(sideDetailWidthOf(undefined)).toBeUndefined()
   })
 })

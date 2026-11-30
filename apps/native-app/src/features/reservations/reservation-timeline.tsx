@@ -17,6 +17,8 @@ import {
   VerticalNavShell,
   VerticalNavTitle,
 } from "../../components/vertical-nav.tsx"
+import { usePathnameSelect } from "../../core/current-pathname.ts"
+import { isDetailOf, useMasterPane } from "../../core/master-pane.ts"
 import { useOpenDetail } from "../../hooks/use-open-detail.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import type { ThemeColor } from "../../theme/themes.ts"
@@ -226,7 +228,15 @@ function TimelineBlock({
   const locale = useLocale()
   const openDetail = useOpenDetail()
   const transition = useFastTransition()
+  const href = `/reservations/${reservation.id}`
+  // The one open beside the day (navigation/0010) reads as selected, in the
+  // text's color with the background's text, whatever its state's fill.
+  const masterPane = useMasterPane()
+  const open = usePathnameSelect(
+    (pathname) => masterPane !== null && isDetailOf(pathname, href)
+  )
   const tone = tones[toneOf(reservation)]
+  const text = open ? "background" : tone.text
   const label =
     reservation.kind === "booking"
       ? `${reservation.name} · ${reservation.partySize}`
@@ -249,15 +259,15 @@ function TimelineBlock({
       px={8}
       overflow="hidden"
       rounded={shape.control}
-      bg={pressFillClause(tone)}
+      bg={open ? "color" : pressFillClause(tone)}
       transition={transition}
       cursor="web:pointer"
       role="link"
       aria-label={[reservation.name, when, status].join(", ")}
-      onPress={() => openDetail(`/reservations/${reservation.id}`)}
+      onPress={() => openDetail(href)}
     >
       {reservation.kind === "block" ? (
-        <Icon icon={Lock} size={12} color={tone.text} />
+        <Icon icon={Lock} size={12} color={text} />
       ) : null}
       <Text
         flex={1}
@@ -266,7 +276,7 @@ function TimelineBlock({
         fontSize={fontSize.xs}
         lineHeight={fontSize.xs}
         fontWeight={fontWeight.medium}
-        color={tone.text}
+        color={text}
       >
         {label}
       </Text>

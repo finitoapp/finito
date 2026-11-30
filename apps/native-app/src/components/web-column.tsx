@@ -51,24 +51,29 @@ const fullWidthPaths: ReadonlySet<string> = new Set([
  * themselves as on web. Native screens take the device's width. Beside the
  * menu's sidebar the column centres in what the sidebar leaves. With
  * `panes` (a root screen beside its detail, navigation/0002) the column is
- * two of them, and each pane scrolls within itself, so no gutter.
+ * two of them, and each pane scrolls within itself, so no gutter, unless
+ * `fullWidth` spreads them over the window (a detail in its root's side
+ * column, navigation/0010).
  */
 export function WebColumn({
   children,
   reservedWidth = 0,
   panes = false,
+  fullWidth: spread = false,
 }: {
   readonly children: ReactNode
   /** Window width beside the column taken by something else, the menu's sidebar. */
   readonly reservedWidth?: number
   /** Two screens side by side: twice the column, no gutters. */
   readonly panes?: boolean
+  /** The window's whole width, whatever the route (`sideDetailWidths`). */
+  readonly fullWidth?: boolean
 }) {
   const pathname = usePathname()
   const windowWidth = useWindowDimensions().width
   if (Platform.OS !== "web") return children
   const fullWidth =
-    windowWidth >= WIDE_WINDOW_PX && fullWidthPaths.has(pathname)
+    spread || (windowWidth >= WIDE_WINDOW_PX && fullWidthPaths.has(pathname))
   const columnWidth = panes ? 2 * maxWidth.xl + paneGap : maxWidth.xl
   const gutter =
     fullWidth || panes
