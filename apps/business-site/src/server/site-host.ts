@@ -21,6 +21,18 @@ export const siteUrl = (slug: SiteSlug): string => `${siteOrigin}/${slug}`
 export const siteMenuUrl = (slug: SiteSlug): string => `${siteUrl(slug)}/menu`
 
 /**
+ * A site's path on the host serving it, `/<slug>`: what links between a
+ * site's pages take, so they stay on that host (a preview or `localhost`
+ * too) and navigate through Next's router.
+ */
+// ponytail: right for `sites.finito.fit` and the dev hosts only; the dormant
+// `<slug>.finito.fit` serves the same pages at `/` and `/menu`.
+export const siteHref = (slug: SiteSlug): string => `/${slug}`
+
+/** The path of a site's offers on the host serving it, like `siteHref`. */
+export const siteMenuHref = (slug: SiteSlug): string => `${siteHref(slug)}/menu`
+
+/**
  * The route a business site's page renders at, behind its address: what the
  * proxy rewrites to and what `revalidatePath` takes, never a public URL.
  */

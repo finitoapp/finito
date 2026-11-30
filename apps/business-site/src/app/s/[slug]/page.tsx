@@ -1,11 +1,12 @@
 import { decodeLinkedOfferOwner } from "@payky/core/modules/business-site/business-site-utils"
 import type { Metadata } from "next"
+import Link from "next/link"
 import type { ReactNode } from "react"
 import {
   loadPublishedSite,
   type PublishedSite,
 } from "../../../server/published-site"
-import { finitoUrl, siteMenuUrl, siteUrl } from "../../../server/site-host"
+import { finitoUrl, siteMenuHref, siteUrl } from "../../../server/site-host"
 
 // Built on the first visit to an address, then rebuilt at most once a minute
 // while people visit it; no build syncs any owner. The proxy rewrites the
@@ -100,9 +101,9 @@ export default async function SitePage({ params }: SitePageProps) {
         )}
         {decodeLinkedOfferOwner(site.offerOwner) !== null && (
           <nav>
-            <a className={pillClass} href={siteMenuUrl(slug)}>
+            <Link className={pillClass} href={siteMenuHref(slug)}>
               {labels.menu}
-            </a>
+            </Link>
           </nav>
         )}
       </header>
