@@ -141,7 +141,7 @@ describe("business site page", () => {
   })
 
   test("links the offers only when the row links an offer owner", async () => {
-    const menuLink = 'href="https://sites.finito.fit/bistro/menu">Nabídka</a>'
+    const menuLink = 'href="/bistro/menu">Nabídka</a>'
     serve(async () =>
       ok(
         testSiteRow({
