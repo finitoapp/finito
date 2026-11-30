@@ -83,14 +83,15 @@ const today = (): DateString => dateToDateString(new Date())
 /** The day bar's width at most when the day spreads over a wide window. */
 const spreadDayBarWidth = 480
 
-/** The side column's width beside the timeline and the day's list. */
-const spreadAsideWidth = 360
+/** The side column's width beside the timeline: a phone's, as its rows are. */
+const spreadAsideWidth = 400
 
 /**
- * Whether the day spreads over the window's width: the timeline and the
- * day's list beside a column of what needs a look and what waits for
- * approval. Only on a wide window, and not while the screen sits beside a
- * reservation (navigation/0002), where it is a narrow pane again.
+ * Whether the day spreads over the window's width: the timeline across the
+ * rest of it, beside a column of what needs a look, what waits for approval
+ * and the day's list, as a phone lists them. Only on a wide window, and not
+ * while the screen sits beside a reservation (navigation/0002), where it is a
+ * narrow pane again.
  */
 const useSpread = (): boolean => {
   const wide = useWideWindow()
@@ -350,17 +351,19 @@ function DayReservations({
         {rejectDialog}
       </>
     )
+  // An empty day says so where the timeline would be.
+  const empty = reservations.length === 0
   return (
     <>
       <XStack items="flex-start" gap={24}>
         <YStack flex={1} minW={0} gap={24}>
-          {timeline}
-          {dayList}
+          {empty ? dayList : timeline}
         </YStack>
-        {issueList === null && pendingList === null ? null : (
+        {empty && issueList === null && pendingList === null ? null : (
           <YStack w={spreadAsideWidth} shrink={0} gap={24}>
             {issueList}
             {pendingList}
+            {empty ? null : dayList}
           </YStack>
         )}
       </XStack>
