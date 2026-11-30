@@ -1553,6 +1553,71 @@ export const skSettings = {
   "settings.features.openingHours": "Otváracie hodiny",
   "settings.features.openingHoursDescription":
     "Nastavte otváracie hodiny vašej prevádzky vrátane sezón, výnimiek a štátnych sviatkov.",
+  "settings.openingHours.title": "Otváracie hodiny",
+  "settings.openingHours.save": "Uložiť",
+  "settings.openingHours.delete": "Vymazať",
+  "settings.openingHours.cancel": "Zrušiť",
+  "settings.openingHours.closed": "Zatvorené",
+  "settings.openingHours.opens": "Otvára",
+  "settings.openingHours.closes": "Zatvára",
+  "settings.openingHours.addInterval": "Pridať čas",
+  "settings.openingHours.removeInterval": "Odobrať tento čas",
+  "settings.openingHours.midnight":
+    "Čas zatvorenia 00:00 znamená otvorené do polnoci.",
+  "settings.openingHours.interval.missingTime": "Vyberte oba časy.",
+  "settings.openingHours.interval.closesBeforeOpens":
+    "Čas zatvorenia musí byť po čase otvorenia.",
+  "settings.openingHours.interval.overlap": "Časy sa prekrývajú.",
+  "settings.openingHours.from": "Od",
+  "settings.openingHours.to": "Do",
+  "settings.openingHours.rangeBackwards": "Koniec nesmie byť pred začiatkom.",
+  "settings.openingHours.tooLong": "Najviac 255 znakov.",
+  "settings.openingHours.week.title": "Týždeň",
+  "settings.openingHours.week.description":
+    "Vaše bežné otváracie hodiny, deň po dni.",
+  "settings.openingHours.holidays.title": "Štátne sviatky",
+  "settings.openingHours.holidays.description":
+    "Počas štátnych sviatkov zvolenej krajiny máte zatvorené, ak výnimka neurčuje inak.",
+  "settings.openingHours.holidays.none": "Nezatvárať",
+  "settings.openingHours.seasons.title": "Sezóny",
+  "settings.openingHours.seasons.description":
+    "Iný týždeň medzi dvoma dátumami, napríklad letné otváracie hodiny.",
+  "settings.openingHours.seasons.add": "Pridať sezónu",
+  "settings.openingHours.season.new": "Nová sezóna",
+  "settings.openingHours.season.edit": "Sezóna",
+  "settings.openingHours.season.unnamed": "Sezóna",
+  "settings.openingHours.season.notFound": "Táto sezóna už neexistuje.",
+  "settings.openingHours.season.name": "Názov",
+  "settings.openingHours.season.namePlaceholder": "Leto",
+  "settings.openingHours.season.nameDescription":
+    "Nepovinné. Verejné: môže sa zobraziť na verejnej stránke vašej prevádzky.",
+  "settings.openingHours.season.delete": "Vymazať sezónu",
+  "settings.openingHours.season.delete.title": "Vymazať túto sezónu?",
+  "settings.openingHours.season.delete.description":
+    "Jej dni sa vrátia k bežnému týždňu.",
+  "settings.openingHours.exceptions.title": "Výnimky",
+  "settings.openingHours.exceptions.description":
+    "Zatvorené alebo iné otváracie hodiny v konkrétne dni, napríklad počas dovolenky alebo inventúry.",
+  "settings.openingHours.exceptions.add": "Pridať výnimku",
+  "settings.openingHours.exception.new": "Nová výnimka",
+  "settings.openingHours.exception.edit": "Výnimka",
+  "settings.openingHours.exception.notFound": "Táto výnimka už neexistuje.",
+  "settings.openingHours.exception.mode": "Otváracie hodiny v týchto dňoch",
+  "settings.openingHours.exception.otherHours": "Iné otváracie hodiny",
+  "settings.openingHours.exception.note": "Poznámka",
+  "settings.openingHours.exception.notePlaceholder": "Inventúra",
+  "settings.openingHours.exception.noteDescription":
+    "Nepovinné. Verejné: môže sa zobraziť na verejnej stránke vašej prevádzky.",
+  "settings.openingHours.exception.delete": "Vymazať výnimku",
+  "settings.openingHours.exception.delete.title": "Vymazať túto výnimku?",
+  "settings.openingHours.exception.delete.description":
+    "Tieto dni sa znova budú riadiť zvyškom otváracích hodín.",
+  "settings.openingHours.nextDays.title": "Najbližších 14 dní",
+  "settings.openingHours.nextDays.description":
+    "Ako vám vychádzajú otváracie hodiny, deň po dni.",
+  "settings.openingHours.source.exception": "Výnimka",
+  "settings.openingHours.source.exceptionNote": "Výnimka: {note}",
+  "settings.openingHours.source.holiday": "Štátny sviatok",
   "settings.website.title": "Webová stránka",
   "settings.website.form.title": "Verejná stránka",
   "settings.website.form.description":

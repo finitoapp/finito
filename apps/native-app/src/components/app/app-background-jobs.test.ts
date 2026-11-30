@@ -12,16 +12,21 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
  */
 const fake = vi.hoisted(() => {
   const consentListeners = new Set<() => void>()
-  const websiteListeners = new Set<() => void>()
+  const featureListeners = new Set<() => void>()
   return {
     os: "web" as "web" | "android",
     events: [] as string[],
     siteEvents: [] as string[],
-    websiteEnabled: false,
-    websiteListeners,
-    setWebsiteEnabled(value: boolean) {
-      this.websiteEnabled = value
-      for (const listener of websiteListeners) listener()
+    openingHoursEvents: [] as string[],
+    // The account's feature switches, as `useFeatureEnabled` reads them.
+    features: { websiteEnabled: false, openingHoursEnabled: false },
+    featureListeners,
+    setFeatureEnabled(
+      feature: "websiteEnabled" | "openingHoursEnabled",
+      value: boolean
+    ) {
+      this.features = { ...this.features, [feature]: value }
+      for (const listener of featureListeners) listener()
     },
     fetchDepOptions: [] as unknown[],
     consent: null as 0 | 1 | null,
@@ -150,10 +155,22 @@ vi.mock("../../atoms/business-site.ts", async () => {
       fake.siteEvents.push("read site owner")
       return {}
     }),
-    // Which accounts sync has tests of its own.
-    syncsBusinessSite: () => true,
   }
 })
+// Reading the opening hours owner is what syncs it (`openingHoursOwnerAtom`).
+vi.mock("../../atoms/opening-hours.ts", async () => {
+  const { atom } = await import("jotai")
+  return {
+    openingHoursOwnerAtom: atom(() => {
+      fake.openingHoursEvents.push("read opening hours owner")
+      return {}
+    }),
+  }
+})
+// Which accounts sync has tests of its own.
+vi.mock("../../atoms/shared-owner.ts", () => ({
+  syncsPublicOwners: () => true,
+}))
 vi.mock("../../hooks/use-site-registration.ts", async () => {
   const { useEffect } = await import("react")
   return {
@@ -170,13 +187,13 @@ vi.mock("../../hooks/use-site-registration.ts", async () => {
 vi.mock("../../hooks/use-feature-enabled.ts", async () => {
   const { useSyncExternalStore } = await import("react")
   return {
-    useFeatureEnabled: () =>
+    useFeatureEnabled: (feature: "websiteEnabled" | "openingHoursEnabled") =>
       useSyncExternalStore(
         (listener) => {
-          fake.websiteListeners.add(listener)
-          return () => fake.websiteListeners.delete(listener)
+          fake.featureListeners.add(listener)
+          return () => fake.featureListeners.delete(listener)
         },
-        () => fake.websiteEnabled
+        () => fake.features[feature]
       ),
   }
 })
@@ -292,7 +309,8 @@ describe("app background jobs and the service proxy consent", () => {
     fake.os = "web"
     fake.events = []
     fake.siteEvents = []
-    fake.websiteEnabled = false
+    fake.openingHoursEvents = []
+    fake.features = { websiteEnabled: false, openingHoursEnabled: false }
     fake.fetchDepOptions = []
     fake.consent = null
   })
@@ -365,7 +383,7 @@ describe("app background jobs and the service proxy consent", () => {
     expect(fake.siteEvents).toEqual([])
 
     await act(async () => {
-      fake.setWebsiteEnabled(true)
+      fake.setFeatureEnabled("websiteEnabled", true)
     })
     await vi.waitFor(() => {
       expect(fake.siteEvents).toEqual(["read site owner", "register site"])
@@ -373,8 +391,30 @@ describe("app background jobs and the service proxy consent", () => {
 
     // A published site stays online; it only stops being kept up to date.
     await act(async () => {
-      fake.setWebsiteEnabled(false)
+      fake.setFeatureEnabled("websiteEnabled", false)
     })
     expect(fake.siteEvents.slice(2)).toEqual(["stop registering"])
+  })
+
+  test("opening hours' owner syncs only while the account's opening hours switch is on (opening-hours/0004)", async () => {
+    await renderJobs()
+    await vi.waitFor(() => {
+      expect(fake.events).toEqual(["start app", "start cashu"])
+    })
+    expect(fake.openingHoursEvents).toEqual([])
+
+    // The website's switch is another feature's.
+    await act(async () => {
+      fake.setFeatureEnabled("websiteEnabled", true)
+    })
+    expect(fake.openingHoursEvents).toEqual([])
+
+    await act(async () => {
+      fake.setFeatureEnabled("openingHoursEnabled", true)
+    })
+    await vi.waitFor(() => {
+      expect(fake.openingHoursEvents).toEqual(["read opening hours owner"])
+    })
+    expect(fake.siteEvents).toEqual(["read site owner", "register site"])
   })
 })

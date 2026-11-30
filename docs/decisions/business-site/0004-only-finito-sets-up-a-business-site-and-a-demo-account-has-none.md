@@ -30,7 +30,7 @@ only.
   saves keep the switch's choice, and switching it off keeps the slug
   claimed.
 - **A demo account** syncs no site owner and registers nothing
-  (`syncsBusinessSite`), its Settings has no Website row, and the screen,
+  (`syncsPublicOwners`), its Settings has no Website row, and the screen,
   reached anyway, says a demo account has no website.
 - **An e2e build** (`EXPO_PUBLIC_PAYKY_E2E`) syncs no site owner and
   registers nothing in the background either, and points

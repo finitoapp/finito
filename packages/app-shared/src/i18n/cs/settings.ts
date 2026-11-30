@@ -1547,6 +1547,71 @@ export const csSettings = {
   "settings.features.openingHours": "Otevírací doba",
   "settings.features.openingHoursDescription":
     "Nastavte otevírací dobu vašeho podniku včetně sezón, výjimek a státních svátků.",
+  "settings.openingHours.title": "Otevírací doba",
+  "settings.openingHours.save": "Uložit",
+  "settings.openingHours.delete": "Smazat",
+  "settings.openingHours.cancel": "Zrušit",
+  "settings.openingHours.closed": "Zavřeno",
+  "settings.openingHours.opens": "Otevírá",
+  "settings.openingHours.closes": "Zavírá",
+  "settings.openingHours.addInterval": "Přidat čas",
+  "settings.openingHours.removeInterval": "Odebrat tento čas",
+  "settings.openingHours.midnight":
+    "Zavírací čas 00:00 znamená otevřeno do půlnoci.",
+  "settings.openingHours.interval.missingTime": "Vyberte oba časy.",
+  "settings.openingHours.interval.closesBeforeOpens":
+    "Zavírací čas musí být po otevíracím.",
+  "settings.openingHours.interval.overlap": "Časy se překrývají.",
+  "settings.openingHours.from": "Od",
+  "settings.openingHours.to": "Do",
+  "settings.openingHours.rangeBackwards": "Konec nesmí být před začátkem.",
+  "settings.openingHours.tooLong": "Nejvýše 255 znaků.",
+  "settings.openingHours.week.title": "Týden",
+  "settings.openingHours.week.description":
+    "Vaše běžná otevírací doba, den po dni.",
+  "settings.openingHours.holidays.title": "Státní svátky",
+  "settings.openingHours.holidays.description":
+    "O státních svátcích zvolené země máte zavřeno, pokud výjimka neříká jinak.",
+  "settings.openingHours.holidays.none": "Nezavírat",
+  "settings.openingHours.seasons.title": "Sezóny",
+  "settings.openingHours.seasons.description":
+    "Jiný týden mezi dvěma daty, třeba letní otevírací doba.",
+  "settings.openingHours.seasons.add": "Přidat sezónu",
+  "settings.openingHours.season.new": "Nová sezóna",
+  "settings.openingHours.season.edit": "Sezóna",
+  "settings.openingHours.season.unnamed": "Sezóna",
+  "settings.openingHours.season.notFound": "Tato sezóna už neexistuje.",
+  "settings.openingHours.season.name": "Název",
+  "settings.openingHours.season.namePlaceholder": "Léto",
+  "settings.openingHours.season.nameDescription":
+    "Nepovinné. Veřejné: může se zobrazit na veřejné stránce vašeho podniku.",
+  "settings.openingHours.season.delete": "Smazat sezónu",
+  "settings.openingHours.season.delete.title": "Smazat tuto sezónu?",
+  "settings.openingHours.season.delete.description":
+    "Její dny se vrátí k běžnému týdnu.",
+  "settings.openingHours.exceptions.title": "Výjimky",
+  "settings.openingHours.exceptions.description":
+    "Zavřeno nebo jiná otevírací doba v konkrétní dny, třeba o dovolené nebo kvůli inventuře.",
+  "settings.openingHours.exceptions.add": "Přidat výjimku",
+  "settings.openingHours.exception.new": "Nová výjimka",
+  "settings.openingHours.exception.edit": "Výjimka",
+  "settings.openingHours.exception.notFound": "Tato výjimka už neexistuje.",
+  "settings.openingHours.exception.mode": "Otevírací doba v těchto dnech",
+  "settings.openingHours.exception.otherHours": "Jiná otevírací doba",
+  "settings.openingHours.exception.note": "Poznámka",
+  "settings.openingHours.exception.notePlaceholder": "Inventura",
+  "settings.openingHours.exception.noteDescription":
+    "Nepovinné. Veřejné: může se zobrazit na veřejné stránce vašeho podniku.",
+  "settings.openingHours.exception.delete": "Smazat výjimku",
+  "settings.openingHours.exception.delete.title": "Smazat tuto výjimku?",
+  "settings.openingHours.exception.delete.description":
+    "Tyto dny se znovu budou řídit zbytkem otevírací doby.",
+  "settings.openingHours.nextDays.title": "Příštích 14 dní",
+  "settings.openingHours.nextDays.description":
+    "Jak vám otevírací doba vychází, den po dni.",
+  "settings.openingHours.source.exception": "Výjimka",
+  "settings.openingHours.source.exceptionNote": "Výjimka: {note}",
+  "settings.openingHours.source.holiday": "Státní svátek",
   "settings.website.title": "Webová stránka",
   "settings.website.form.title": "Veřejná stránka",
   "settings.website.form.description":

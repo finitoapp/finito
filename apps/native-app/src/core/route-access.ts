@@ -46,6 +46,11 @@ export type NativeRoutePath =
   | "/settings/tips"
   | "/settings/features"
   | "/website"
+  | "/settings/opening-hours"
+  | "/settings/opening-hours/seasons/new"
+  | "/settings/opening-hours/seasons/:seasonId"
+  | "/settings/opening-hours/exceptions/new"
+  | "/settings/opening-hours/exceptions/:exceptionId"
   | "/settings/payment-number-series"
   | "/settings/items"
   | "/settings/items/new"
@@ -162,6 +167,12 @@ export const routeAccess = {
   "/settings/features": "settings",
   // Finito only, no web route: the business's public page, a tab once switched on (business-site/0007), a setting like the tips.
   "/website": "settings",
+  // Finito only, no web route: the business's opening hours under Settings once switched on (opening-hours/0004), a setting like the tips.
+  "/settings/opening-hours": "settings",
+  "/settings/opening-hours/seasons/new": "settings",
+  "/settings/opening-hours/seasons/:seasonId": "settings",
+  "/settings/opening-hours/exceptions/new": "settings",
+  "/settings/opening-hours/exceptions/:exceptionId": "settings",
   // Like web's `_terminal/settings/payment-number-series` (access/0002: `settings`).
   "/settings/payment-number-series": "settings",
   // Web's `_terminal/catalog/items`, under Settings on native (navigation/0004; access/0012: `catalog`).
