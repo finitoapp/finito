@@ -20,6 +20,10 @@ const featureToggleFaces = {
     titleKey: "settings.features.openingHours",
     descriptionKey: "settings.features.openingHoursDescription",
   },
+  offerEnabled: {
+    titleKey: "settings.features.offers",
+    descriptionKey: "settings.features.offersDescription",
+  },
 } as const satisfies Record<
   FeatureToggle,
   {

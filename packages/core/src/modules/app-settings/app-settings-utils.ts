@@ -41,8 +41,8 @@ export const EnabledHomeModesJson = jsonCodec(
  * also offers a mode added later to anyone who never narrowed the set.
  * `recoveryPhraseVerifiedAt` is left out: `null` means not verified yet.
  * `keypadTaxRateId` is left out: `null` means no rate is set.
- * `websiteEnabled` and `openingHoursEnabled` are left out: `null` means the
- * feature is off.
+ * `websiteEnabled`, `openingHoursEnabled` and `offerEnabled` are left out:
+ * `null` means the feature is off.
  */
 /** The fiat currency an account works in before its settings row exists. */
 export const defaultFiatCurrency = FiatCurrency.CZK
@@ -62,6 +62,7 @@ export const createDefaultSettings = (): Omit<
   | "keypadTaxRateId"
   | "websiteEnabled"
   | "openingHoursEnabled"
+  | "offerEnabled"
 > => ({
   id: settingsId,
   onboardingCompleted: null,
@@ -129,7 +130,7 @@ export const getPaymentMethodOrder = (
  * its column is `null` or the settings row has not loaded or synced yet.
  */
 export const isFeatureEnabled = (
-  settings: Pick<AppSettingsRow, FeatureToggle> | undefined,
+  settings: Partial<Pick<AppSettingsRow, FeatureToggle>> | undefined,
   feature: FeatureToggle
 ): boolean => settings?.[feature] === sqliteTrue
 

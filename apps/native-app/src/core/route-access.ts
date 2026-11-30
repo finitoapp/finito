@@ -51,6 +51,8 @@ export type NativeRoutePath =
   | "/settings/opening-hours/seasons/:seasonId"
   | "/settings/opening-hours/exceptions/new"
   | "/settings/opening-hours/exceptions/:exceptionId"
+  | "/offers"
+  | "/offers/:offerId"
   | "/settings/payment-number-series"
   | "/settings/items"
   | "/settings/items/new"
@@ -173,6 +175,9 @@ export const routeAccess = {
   "/settings/opening-hours/seasons/:seasonId": "settings",
   "/settings/opening-hours/exceptions/new": "settings",
   "/settings/opening-hours/exceptions/:exceptionId": "settings",
+  // Finito only, no web route: the business's offers (its menu), a tab once switched on; set up from the catalog's items, so `catalog` like them (access/0012).
+  "/offers": "catalog",
+  "/offers/:offerId": "catalog",
   // Like web's `_terminal/settings/payment-number-series` (access/0002: `settings`).
   "/settings/payment-number-series": "settings",
   // Web's `_terminal/catalog/items`, under Settings on native (navigation/0004; access/0012: `catalog`).

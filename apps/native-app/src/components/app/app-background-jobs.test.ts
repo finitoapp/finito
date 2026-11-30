@@ -13,20 +13,33 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 const fake = vi.hoisted(() => {
   const consentListeners = new Set<() => void>()
   const featureListeners = new Set<() => void>()
+  const siteRowListeners = new Set<() => void>()
   return {
     os: "web" as "web" | "android",
     events: [] as string[],
     siteEvents: [] as string[],
     openingHoursEvents: [] as string[],
+    offerEvents: [] as string[],
     // The account's feature switches, as `useFeatureEnabled` reads them.
-    features: { websiteEnabled: false, openingHoursEnabled: false },
+    features: {
+      websiteEnabled: false,
+      openingHoursEnabled: false,
+      offerEnabled: false,
+    },
     featureListeners,
     setFeatureEnabled(
-      feature: "websiteEnabled" | "openingHoursEnabled",
+      feature: "websiteEnabled" | "openingHoursEnabled" | "offerEnabled",
       value: boolean
     ) {
       this.features = { ...this.features, [feature]: value }
       for (const listener of featureListeners) listener()
+    },
+    // The account's site row, as the app Evolu holds it.
+    siteRows: [] as ReadonlyArray<{ readonly offerOwner: string | null }>,
+    siteRowListeners,
+    setSiteRows(rows: ReadonlyArray<{ readonly offerOwner: string | null }>) {
+      this.siteRows = rows
+      for (const listener of siteRowListeners) listener()
     },
     fetchDepOptions: [] as unknown[],
     consent: null as 0 | 1 | null,
@@ -167,6 +180,16 @@ vi.mock("../../atoms/opening-hours.ts", async () => {
     }),
   }
 })
+// Reading the offer owner is what syncs it (`offerOwnerAtom`).
+vi.mock("../../atoms/offer.ts", async () => {
+  const { atom } = await import("jotai")
+  return {
+    offerOwnerAtom: atom(() => {
+      fake.offerEvents.push("read offer owner")
+      return { id: "offer-owner" }
+    }),
+  }
+})
 // Which accounts sync has tests of its own.
 vi.mock("../../atoms/shared-owner.ts", () => ({
   syncsPublicOwners: () => true,
@@ -187,7 +210,9 @@ vi.mock("../../hooks/use-site-registration.ts", async () => {
 vi.mock("../../hooks/use-feature-enabled.ts", async () => {
   const { useSyncExternalStore } = await import("react")
   return {
-    useFeatureEnabled: (feature: "websiteEnabled" | "openingHoursEnabled") =>
+    useFeatureEnabled: (
+      feature: "websiteEnabled" | "openingHoursEnabled" | "offerEnabled"
+    ) =>
       useSyncExternalStore(
         (listener) => {
           fake.featureListeners.add(listener)
@@ -198,7 +223,20 @@ vi.mock("../../hooks/use-feature-enabled.ts", async () => {
   }
 })
 vi.mock("@payky/core/modules/business-site/business-site-queries", () => ({
-  businessSiteQuery: () => null,
+  businessSiteQuery: () => "businessSiteQuery",
+}))
+// The column holds the linked owner's id alone here.
+vi.mock("@payky/core/modules/business-site/business-site-utils", () => ({
+  decodeLinkedOfferOwner: (value: string | null) =>
+    value === null ? null : { id: value },
+}))
+vi.mock("@payky/core/modules/business-site/business-site-actions", () => ({
+  linkBusinessSiteOffers:
+    ({ offerOwner }: { readonly offerOwner: { readonly id: string } }) =>
+    async () => {
+      fake.offerEvents.push(`link ${offerOwner.id}`)
+      return { ok: true, value: undefined }
+    },
 }))
 vi.mock("../../atoms/cashu.ts", async () => {
   const { atom } = await import("jotai")
@@ -220,11 +258,21 @@ vi.mock("../../atoms/qerko-connection-status.ts", () => ({
   qerkoConnectionStatusStore: {},
 }))
 
-// The consent row of the device database, as `useCanReachBanks` reads it.
+// The consent row of the device database, as `useCanReachBanks` reads it,
+// and the site row.
 vi.mock("../../hooks/use-evolu-query.ts", async () => {
   const { useSyncExternalStore } = await import("react")
   return {
-    useEvoluQuery: () => ({ data: [] }),
+    useEvoluQuery: (query: unknown) => {
+      const siteRows = useSyncExternalStore(
+        (listener) => {
+          fake.siteRowListeners.add(listener)
+          return () => fake.siteRowListeners.delete(listener)
+        },
+        () => fake.siteRows
+      )
+      return { data: query === "businessSiteQuery" ? siteRows : [] }
+    },
     useDeviceEvoluQuery: () => {
       const serviceProxyEnabled = useSyncExternalStore(
         (listener) => {
@@ -310,7 +358,13 @@ describe("app background jobs and the service proxy consent", () => {
     fake.events = []
     fake.siteEvents = []
     fake.openingHoursEvents = []
-    fake.features = { websiteEnabled: false, openingHoursEnabled: false }
+    fake.offerEvents = []
+    fake.features = {
+      websiteEnabled: false,
+      openingHoursEnabled: false,
+      offerEnabled: false,
+    }
+    fake.siteRows = []
     fake.fetchDepOptions = []
     fake.consent = null
   })
@@ -416,5 +470,88 @@ describe("app background jobs and the service proxy consent", () => {
       expect(fake.openingHoursEvents).toEqual(["read opening hours owner"])
     })
     expect(fake.siteEvents).toEqual(["read site owner", "register site"])
+  })
+
+  test("the offer owner syncs while the offers switch is on, and the site row links it only while the website's is on too", async () => {
+    fake.siteRows = [{ offerOwner: null }]
+    await renderJobs()
+    await vi.waitFor(() => {
+      expect(fake.events).toEqual(["start app", "start cashu"])
+    })
+
+    // The website alone syncs no offer owner and links nothing.
+    await act(async () => {
+      fake.setFeatureEnabled("websiteEnabled", true)
+    })
+    await vi.waitFor(() => {
+      expect(fake.siteEvents).toEqual(["read site owner", "register site"])
+    })
+    expect(fake.offerEvents).toEqual([])
+
+    // Offers on: the owner syncs, and the row, linking none, links it.
+    await act(async () => {
+      fake.setFeatureEnabled("offerEnabled", true)
+    })
+    await vi.waitFor(() => {
+      expect(fake.offerEvents).toEqual(["read offer owner", "link offer-owner"])
+    })
+
+    // Linked: nothing more. Linking another owner: linked back.
+    await act(async () => {
+      fake.setSiteRows([{ offerOwner: "offer-owner" }])
+    })
+    await act(async () => {
+      fake.setSiteRows([{ offerOwner: "another-owner" }])
+    })
+    await vi.waitFor(() => {
+      expect(fake.offerEvents.slice(2)).toEqual(["link offer-owner"])
+    })
+
+    // Switched off: nothing is unlinked, and nothing links any more.
+    await act(async () => {
+      fake.setFeatureEnabled("offerEnabled", false)
+    })
+    await act(async () => {
+      fake.setSiteRows([{ offerOwner: null }])
+    })
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    expect(fake.offerEvents).toEqual([
+      "read offer owner",
+      "link offer-owner",
+      "link offer-owner",
+    ])
+  })
+
+  test("the offers are linked once the site row exists, and not with the website off", async () => {
+    await renderJobs()
+    await act(async () => {
+      fake.setFeatureEnabled("offerEnabled", true)
+    })
+    await vi.waitFor(() => {
+      expect(fake.offerEvents).toEqual(["read offer owner"])
+    })
+
+    // A row with no link, but the website off: nothing to link from.
+    await act(async () => {
+      fake.setSiteRows([{ offerOwner: null }])
+    })
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    expect(fake.offerEvents).toEqual(["read offer owner"])
+
+    // The website on, but no site row saved yet: still nothing.
+    await act(async () => {
+      fake.setSiteRows([])
+      fake.setFeatureEnabled("websiteEnabled", true)
+    })
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    expect(fake.offerEvents).toEqual(["read offer owner"])
+
+    // The site saved, from here or another device: linked.
+    await act(async () => {
+      fake.setSiteRows([{ offerOwner: null }])
+    })
+    await vi.waitFor(() => {
+      expect(fake.offerEvents).toEqual(["read offer owner", "link offer-owner"])
+    })
   })
 })

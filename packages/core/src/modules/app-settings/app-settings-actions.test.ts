@@ -269,6 +269,36 @@ describe("setFeatureEnabled", () => {
         expect.objectContaining({ ...otherSettings, openingHoursEnabled: 0 }),
       ])
   })
+
+  test("switches the offers apart from the website", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    await using run = testCreateRun(evoluTestDeps(evolu))
+
+    await run.orThrow(
+      completeOnboarding({
+        fiatCurrency: "EUR",
+        defaultPaymentMethod,
+        paymentMethodOrderJson: JSON.stringify(defaultPaymentMethodOrder),
+        homeMode: "pos",
+        tipsEnabled: false,
+      })
+    )
+    await run.ok(setFeatureEnabled("websiteEnabled", true))
+    await run.ok(setFeatureEnabled("offerEnabled", true))
+    await expect
+      .poll(() => evolu.loadQuery(settingsQuery))
+      .toEqual([
+        expect.objectContaining({ websiteEnabled: 1, offerEnabled: 1 }),
+      ])
+
+    await run.ok(setFeatureEnabled("offerEnabled", false))
+    await expect
+      .poll(() => evolu.loadQuery(settingsQuery))
+      .toEqual([
+        expect.objectContaining({ websiteEnabled: 1, offerEnabled: 0 }),
+      ])
+  })
 })
 
 describe("markRecoveryPhraseVerified", () => {

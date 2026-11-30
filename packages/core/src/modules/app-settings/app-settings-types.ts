@@ -24,7 +24,10 @@ export type DefaultPaymentMethod = z.output<typeof DefaultPaymentMethodSchema>
  * A feature an account switches on and off. Each one is its own nullable
  * `SqliteBoolean` column of appSettings, named by its member (settings/0009).
  */
-export type FeatureToggle = "websiteEnabled" | "openingHoursEnabled"
+export type FeatureToggle =
+  | "websiteEnabled"
+  | "openingHoursEnabled"
+  | "offerEnabled"
 
 export const TerminalHomeModeSchema = z.enum(["numpad", "pos"])
 export type TerminalHomeMode = z.output<typeof TerminalHomeModeSchema>

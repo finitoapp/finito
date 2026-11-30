@@ -237,4 +237,16 @@ describe("isFeatureEnabled", () => {
       )
     ).toBe(false)
   })
+
+  test("reads each feature from its own column", () => {
+    expect(
+      isFeatureEnabled({ websiteEnabled: sqliteTrue }, "offerEnabled")
+    ).toBe(false)
+    expect(
+      isFeatureEnabled(
+        { websiteEnabled: null, offerEnabled: sqliteTrue },
+        "offerEnabled"
+      )
+    ).toBe(true)
+  })
 })

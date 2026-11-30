@@ -13,10 +13,10 @@ const screenOptions = {
 } as const
 
 /**
- * The root screens of the five tabs (navigation/0004, navigation/0007),
- * Website's among them even while the bar hides it, each kept mounted
- * once opened, so switching back to a tab shows it as it was left instead
- * of building it again (navigation/0006). A tab is first built when it is
+ * The root screens of the six tabs (navigation/0004, navigation/0007),
+ * Website's and Offers' among them even while the bar hides them, each kept
+ * mounted once opened, so switching back to a tab shows it as it was left
+ * instead of building it again (navigation/0006). A tab is first built when it is
  * first opened (`lazy`, the default); while another tab shows, React's
  * `Activity` hides it, which keeps its state and its rendered tree and
  * runs its effects' cleanups, so a hidden tab subscribes to nothing and
@@ -51,6 +51,7 @@ export default function MenuTabsLayout() {
       <Tabs.Screen name="index" />
       <Tabs.Screen name="activity/(tabs)" />
       <Tabs.Screen name="website" />
+      <Tabs.Screen name="offers" />
       <Tabs.Screen name="notifications" />
       <Tabs.Screen name="settings" />
     </Tabs>
