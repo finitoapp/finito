@@ -42,6 +42,7 @@ import { notificationStoreAtom } from "../../atoms/notifications.ts"
 import { offerOwnerAtom } from "../../atoms/offer.ts"
 import { openingHoursOwnerAtom } from "../../atoms/opening-hours.ts"
 import { qerkoConnectionStatusStore } from "../../atoms/qerko-connection-status.ts"
+import { reservationOwnerAtom } from "../../atoms/reservation.ts"
 import { syncsPublicOwners } from "../../atoms/shared-owner.ts"
 import { captureReportedError } from "../../core/error-reporting.ts"
 import { nativeEnv } from "../../core/native-env.ts"
@@ -416,6 +417,24 @@ function OfferLink({ offerOwner }: { readonly offerOwner: SharedOwner }) {
 }
 
 /**
+ * While the account's reservations switch is on, keeps its reservation owner
+ * syncing (`reservationOwnerAtom`) wherever the app owner syncs
+ * (reservation/0001), so a booking saved offline leaves as soon as the device
+ * is back online, whichever screen is open. The atom itself leaves a demo
+ * account unsynced.
+ * ponytail: as `BusinessSiteOwnerSync`'s, a started sync runs until the
+ * account switches or the app starts again.
+ */
+function ReservationOwnerSync() {
+  return useFeatureEnabled("reservationEnabled") ? <ReservationOwner /> : null
+}
+
+function ReservationOwner() {
+  useAtomValue(reservationOwnerAtom)
+  return null
+}
+
+/**
  * Renders nothing: a broken app Evolu client already shows on the screens that
  * need it, and the shell has to keep working without background sync. Still
  * reported, so it cannot vanish silently (the sanctioned twin of web's
@@ -445,8 +464,8 @@ class AppEvoluConsumersBoundary extends Component<
  * Isolated and suspended apart from the screens: losing it costs sync, not
  * the UI. The bank jobs sit under a boundary and Suspense of their own, as
  * Cashu's do, so the consent they wait on suspends and fails apart from the
- * other jobs; so do the site owner's, the opening hours owner's and the offer
- * owner's syncs, which no job needs.
+ * other jobs; so do the site owner's, the opening hours owner's, the offer
+ * owner's and the reservation owner's syncs, which no job needs.
  */
 export function AppEvoluConsumers() {
   return (
@@ -470,6 +489,7 @@ export function AppEvoluConsumers() {
         <Suspense fallback={null}>
           <OpeningHoursOwnerSync />
           <OfferOwnerSync />
+          <ReservationOwnerSync />
         </Suspense>
       </AppEvoluConsumersBoundary>
     </>

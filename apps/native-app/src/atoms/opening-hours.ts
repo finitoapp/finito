@@ -2,7 +2,7 @@ import {
   deriveOpeningHoursOwner,
   openingHoursTransports,
 } from "@payky/core/modules/opening-hours/opening-hours-owner"
-import { createSharedOwnerAtom } from "./shared-owner.ts"
+import { createSharedOwnerAtom, publicOwnerTransports } from "./shared-owner.ts"
 
 /**
  * The active account's opening hours owner in the app Evolu
@@ -12,5 +12,5 @@ import { createSharedOwnerAtom } from "./shared-owner.ts"
  */
 export const openingHoursOwnerAtom = createSharedOwnerAtom({
   derive: deriveOpeningHoursOwner,
-  transports: openingHoursTransports,
+  transports: publicOwnerTransports(openingHoursTransports),
 })

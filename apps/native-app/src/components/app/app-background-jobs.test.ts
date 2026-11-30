@@ -20,15 +20,21 @@ const fake = vi.hoisted(() => {
     siteEvents: [] as string[],
     openingHoursEvents: [] as string[],
     offerEvents: [] as string[],
+    reservationEvents: [] as string[],
     // The account's feature switches, as `useFeatureEnabled` reads them.
     features: {
       websiteEnabled: false,
       openingHoursEnabled: false,
       offerEnabled: false,
+      reservationEnabled: false,
     },
     featureListeners,
     setFeatureEnabled(
-      feature: "websiteEnabled" | "openingHoursEnabled" | "offerEnabled",
+      feature:
+        | "websiteEnabled"
+        | "openingHoursEnabled"
+        | "offerEnabled"
+        | "reservationEnabled",
       value: boolean
     ) {
       this.features = { ...this.features, [feature]: value }
@@ -190,6 +196,16 @@ vi.mock("../../atoms/offer.ts", async () => {
     }),
   }
 })
+// Reading the reservation owner is what syncs it (`reservationOwnerAtom`).
+vi.mock("../../atoms/reservation.ts", async () => {
+  const { atom } = await import("jotai")
+  return {
+    reservationOwnerAtom: atom(() => {
+      fake.reservationEvents.push("read reservation owner")
+      return {}
+    }),
+  }
+})
 // Which accounts sync has tests of its own.
 vi.mock("../../atoms/shared-owner.ts", () => ({
   syncsPublicOwners: () => true,
@@ -211,7 +227,11 @@ vi.mock("../../hooks/use-feature-enabled.ts", async () => {
   const { useSyncExternalStore } = await import("react")
   return {
     useFeatureEnabled: (
-      feature: "websiteEnabled" | "openingHoursEnabled" | "offerEnabled"
+      feature:
+        | "websiteEnabled"
+        | "openingHoursEnabled"
+        | "offerEnabled"
+        | "reservationEnabled"
     ) =>
       useSyncExternalStore(
         (listener) => {
@@ -359,10 +379,12 @@ describe("app background jobs and the service proxy consent", () => {
     fake.siteEvents = []
     fake.openingHoursEvents = []
     fake.offerEvents = []
+    fake.reservationEvents = []
     fake.features = {
       websiteEnabled: false,
       openingHoursEnabled: false,
       offerEnabled: false,
+      reservationEnabled: false,
     }
     fake.siteRows = []
     fake.fetchDepOptions = []
@@ -470,6 +492,27 @@ describe("app background jobs and the service proxy consent", () => {
       expect(fake.openingHoursEvents).toEqual(["read opening hours owner"])
     })
     expect(fake.siteEvents).toEqual(["read site owner", "register site"])
+  })
+
+  test("the reservation owner syncs only while the account's reservations switch is on", async () => {
+    await renderJobs()
+    await vi.waitFor(() => {
+      expect(fake.events).toEqual(["start app", "start cashu"])
+    })
+    expect(fake.reservationEvents).toEqual([])
+
+    // Another feature's switch syncs no reservation owner.
+    await act(async () => {
+      fake.setFeatureEnabled("offerEnabled", true)
+    })
+    expect(fake.reservationEvents).toEqual([])
+
+    await act(async () => {
+      fake.setFeatureEnabled("reservationEnabled", true)
+    })
+    await vi.waitFor(() => {
+      expect(fake.reservationEvents).toEqual(["read reservation owner"])
+    })
   })
 
   test("the offer owner syncs while the offers switch is on, and the site row links it only while the website's is on too", async () => {

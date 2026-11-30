@@ -81,3 +81,5 @@ out.
 - `packages/core/src/modules/reservation/reservation-isolation.test.ts > the reservation table is isolated > every write names an owner`
 - `packages/core/src/modules/reservation/reservation-isolation.test.ts > the reservation table is isolated > every query filters by the owner it is handed`
 - `packages/core/src/modules/reservation/reservation-actions.test.ts > reservation actions > write every row under the given owner, never the app owner`
+- `apps/native-app/src/atoms/reservation.test.ts > the reservation owner > a real account syncs it through its own backends, in the app owner's rooms`
+- `apps/native-app/src/atoms/reservation.test.ts > the reservation owner > a demo account, or one with every backend off, syncs nothing`

@@ -5,7 +5,7 @@ import {
 } from "@payky/app-shared/atom-lifetime"
 import { startAppOwnerSyncUnlessRemoved } from "@payky/core/evolu/account-wipe"
 import { createAppEvolu } from "@payky/core/evolu/client"
-import { resolveTransportUrl } from "@payky/core/evolu/device-account"
+import { resolveAccountTransports } from "@payky/core/evolu/device-account"
 import type { Evolu } from "@payky/core/evolu/schema"
 import { accessControlQuery } from "@payky/core/modules/access/access-queries"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
@@ -66,14 +66,7 @@ export const evoluAtom = atom(async (get, options) => {
   )
   void Promise.allSettled(evolu.loadQueries(startupQueries))
 
-  // Stored URLs may carry `${appOwnerId}`; a demo account never syncs.
-  const transports =
-    account.demo === null
-      ? account.transports.flatMap((transport) => {
-          const url = resolveTransportUrl(transport.url, evolu.appOwner.id)
-          return url === null ? [] : [{ ...transport, url }]
-        })
-      : []
+  const transports = resolveAccountTransports(account, evolu.appOwner.id)
   // Not when the local copy already holds this device's removal: the data
   // is then deleted as `DeviceRegistration` signs the device out.
   const stopSync = isNonEmptyArray(transports)
