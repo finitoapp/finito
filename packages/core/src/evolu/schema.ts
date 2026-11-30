@@ -71,6 +71,12 @@ import {
   monetaPluginSyncPointer,
 } from "../modules/moneta-plugin/moneta-plugin.ts"
 import {
+  offer,
+  offerIndexes,
+  offerLine,
+  offerSection,
+} from "../modules/offer/offer.ts"
+import {
   openingHours,
   openingHoursException,
   openingHoursSeason,
@@ -210,6 +216,10 @@ export const AppSchema = {
   openingHours,
   openingHoursSeason,
   openingHoursException,
+  // Under the account's offer owner only (modules/offer/offer.ts).
+  offer,
+  offerSection,
+  offerLine,
 } as const
 
 export const createQuery = createQueryBuilder(AppSchema)
@@ -233,6 +243,7 @@ export const createAppIndexes: IndexesConfig = (create) => [
   ...refundIndexes(create),
   ...withdrawalIndexes(create),
   ...cashuIndexes(create),
+  ...offerIndexes(create),
 ]
 
 export type EvoluSchema = typeof AppSchema
