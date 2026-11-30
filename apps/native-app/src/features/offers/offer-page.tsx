@@ -36,6 +36,11 @@ import { CopyLink } from "../../components/copy-link.tsx"
 import { DateField, TimeField } from "../../components/date-time-field"
 import { FadeHeader } from "../../components/fade-header.tsx"
 import { InlineEditField } from "../../components/inline-edit-field.tsx"
+import {
+  LibraryPictureSlot,
+  libraryPictureUrlReader,
+  ROW_PICTURE_SIZE,
+} from "../../components/library-picture.tsx"
 import { NotFoundCard } from "../../components/not-found-card.tsx"
 import { Screen } from "../../components/screen.tsx"
 import { SwitchRow } from "../../components/switch-row.tsx"
@@ -63,6 +68,7 @@ import {
 } from "../../hooks/use-evolu-query.ts"
 import { useFeatureEnabled } from "../../hooks/use-feature-enabled.ts"
 import { useInlineChoice } from "../../hooks/use-inline-choice.ts"
+import { useProductLibrary } from "../../hooks/use-product-library.ts"
 import { useRunToast } from "../../hooks/use-run-toast.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
@@ -516,8 +522,8 @@ const availabilityBadges = {
 
 /**
  * A section: its name with up, down, rename and delete, its lines, each
- * opening the line's dialog, and "Add items", which opens the catalog
- * picker on it.
+ * led by its library picture (offer/0005) and opening the line's dialog,
+ * and "Add items", which opens the catalog picker on it.
  */
 function SectionCard({
   owner,
@@ -540,6 +546,9 @@ function SectionCard({
   const locale = useLocale()
   const runToast = useRunToast()
   const confirmedRun = useConfirmedRun()
+  // One read of the library for every line's picture, as the catalog list.
+  const productLibrary = useProductLibrary()
+  const pictureUrl = libraryPictureUrlReader(productLibrary)
 
   const move = (direction: "up" | "down") =>
     void runToast(async (run) => {
@@ -622,6 +631,15 @@ function SectionCard({
                 item={{
                   kind: "button",
                   id: line.id,
+                  icon:
+                    productLibrary.library === undefined ? undefined : (
+                      <LibraryPictureSlot
+                        url={pictureUrl(
+                          line.libraryProductId,
+                          ROW_PICTURE_SIZE
+                        )}
+                      />
+                    ),
                   accessibilityLabel:
                     badge === null
                       ? line.name
