@@ -1665,6 +1665,9 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.features.offers": "Thực đơn",
   "settings.features.offersDescription":
     "Soạn những món bạn phục vụ và hiển thị trên trang web. Thêm thẻ Thực đơn vào menu.",
+  "settings.features.receiptPrinter": "Máy in hóa đơn",
+  "settings.features.receiptPrinterDescription":
+    "In trên máy in hóa đơn Bluetooth từ điện thoại này. Thêm mục Máy in vào Cài đặt.",
   "settings.website.title": "Trang web",
   "settings.website.form.title": "Trang công khai",
   "settings.website.form.description":

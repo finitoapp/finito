@@ -299,6 +299,43 @@ describe("setFeatureEnabled", () => {
         expect.objectContaining({ websiteEnabled: 1, offerEnabled: 0 }),
       ])
   })
+
+  test("switches the receipt printer apart from the other features", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    await using run = testCreateRun(evoluTestDeps(evolu))
+
+    await run.orThrow(
+      completeOnboarding({
+        fiatCurrency: "EUR",
+        defaultPaymentMethod,
+        paymentMethodOrderJson: JSON.stringify(defaultPaymentMethodOrder),
+        homeMode: "pos",
+        tipsEnabled: false,
+      })
+    )
+    await run.ok(setFeatureEnabled("websiteEnabled", true))
+    await run.ok(setFeatureEnabled("receiptPrinterEnabled", true))
+    await expect
+      .poll(() => evolu.loadQuery(settingsQuery))
+      .toEqual([
+        expect.objectContaining({
+          websiteEnabled: 1,
+          offerEnabled: null,
+          receiptPrinterEnabled: 1,
+        }),
+      ])
+
+    await run.ok(setFeatureEnabled("receiptPrinterEnabled", false))
+    await expect
+      .poll(() => evolu.loadQuery(settingsQuery))
+      .toEqual([
+        expect.objectContaining({
+          websiteEnabled: 1,
+          receiptPrinterEnabled: 0,
+        }),
+      ])
+  })
 })
 
 describe("markRecoveryPhraseVerified", () => {

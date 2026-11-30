@@ -1,7 +1,8 @@
 # web's `seededPage`: a fresh app, onboarded by the bridge (cash + IBAN, USD,
 # English, recovery phrase verified), on the terminal home. Optional env
 # QUERY: "spark=true", "fiatCurrency=CZK", "unverifiedBackup=true" (keeps the
-# backup reminder, for a flow that tests it).
+# backup reminder, for a flow that tests it), "receiptPrinter=true" (switches
+# the receipt printer on).
 appId: ${APP_ID}
 ---
 - runFlow: start.yaml

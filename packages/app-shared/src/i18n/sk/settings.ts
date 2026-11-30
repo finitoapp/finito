@@ -1621,6 +1621,9 @@ export const skSettings = {
   "settings.features.offers": "Ponuka",
   "settings.features.offersDescription":
     "Zostavte, čo podávate, a ukážte to na svojom webe. Pridá do menu záložku Ponuka.",
+  "settings.features.receiptPrinter": "Tlačiareň účteniek",
+  "settings.features.receiptPrinterDescription":
+    "Tlačte na Bluetooth tlačiareň účteniek z tohto telefónu. Pridá do Nastavení riadok Tlačiareň.",
   "settings.website.title": "Webová stránka",
   "settings.website.form.title": "Verejná stránka",
   "settings.website.form.description":

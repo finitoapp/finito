@@ -24,6 +24,10 @@ const featureToggleFaces = {
     titleKey: "settings.features.offers",
     descriptionKey: "settings.features.offersDescription",
   },
+  receiptPrinterEnabled: {
+    titleKey: "settings.features.receiptPrinter",
+    descriptionKey: "settings.features.receiptPrinterDescription",
+  },
 } as const satisfies Record<
   FeatureToggle,
   {

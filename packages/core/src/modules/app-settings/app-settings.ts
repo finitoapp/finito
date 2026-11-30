@@ -60,6 +60,12 @@ export const appSettings = {
    * (settings/0009); `null` means off, like `websiteEnabled`.
    */
   offerEnabled: standardSchemaToZod(SqliteBoolean).nullable(),
+  /**
+   * Whether the receipt printer's settings row is on (settings/0009);
+   * `null` means off, like `websiteEnabled`. Which printer a device prints
+   * on stays device state (receipt-printer/0001).
+   */
+  receiptPrinterEnabled: standardSchemaToZod(SqliteBoolean).nullable(),
 } as const
 
 export type AppSettingsRow = InferTable<typeof appSettings>
