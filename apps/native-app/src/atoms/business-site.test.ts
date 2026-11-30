@@ -18,8 +18,17 @@ vi.mock("./account.ts", async () => {
 })
 vi.mock("./evolu.ts", async () => {
   const { atom } = await import("jotai")
+  const { createAppOwner } = await import("@evolu/common")
+  const { deriveEvoluOwnerSecret } = await import(
+    "@payky/core/modules/shared/key-derivation"
+  )
+  const { accountAtom } = await import("./account.ts")
   return {
-    evoluAtom: atom({
+    // As the real one: the active account's Evolu, under its Evolu owner.
+    evoluAtom: atom(async (get) => ({
+      appOwner: createAppOwner(
+        deriveEvoluOwnerSecret((await get(accountAtom)).masterKey as MasterKey)
+      ),
       useOwner: (
         owner: { readonly id: string },
         transports: ReadonlyArray<{ readonly url: string }>
@@ -30,7 +39,7 @@ vi.mock("./evolu.ts", async () => {
         })
         return () => fake.released.push(owner.id)
       },
-    }),
+    })),
   }
 })
 

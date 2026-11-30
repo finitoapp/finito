@@ -208,7 +208,6 @@ after accounts exist.
 | Evolu master owner | `m/83696968'/39'/0'/24'/1'` | `E` as the 32-byte Evolu owner secret |
 | Default Spark wallet | `m/83696968'/39'/0'/12'/0'` | `E[0:16]` as the 16-byte Spark wallet secret |
 | Linky app (meta) owner | `m/83696968'/39'/0'/24'/1'/0'` | `E[0:16]` → 12-word BIP-39 → Evolu `mnemonicToOwnerSecret`; its `cashu` shard owners hold the shared Cashu wallet |
-| Business site owner | `m/83696968'/39'/0'/24'/2'` | `E` as the 32-byte secret of a `SharedOwner` that holds only the public `businessSite` row; the site reads its readonly half |
 
 The Spark wallet secret is stored as hex and used as BIP-39 entropy: wallet
 initialization and the settings UI encode it as a 12-word mnemonic (never the
@@ -217,6 +216,10 @@ client. The Cashu seed and the Linky owner are Linky's own derivations
 (`packages/identity/src/derivationPaths.ts` there), so a master key moved
 between the two apps opens the same Cashu wallet; the cross-app vectors in
 `key-derivation-cross-app.test.ts` pin them.
+
+The business site's owner takes no path here: it hangs off the Evolu master
+owner as a SLIP-21 shard (`deriveBusinessSiteOwner`,
+`docs/decisions/business-site/0001`).
 
 `S` itself is backed up as a single [SLIP-39](https://github.com/satoshilabs/slips/blob/master/slip-0039.md)
 20-word recovery mnemonic (`packages/core/src/modules/shared/key-derivation.ts`, via

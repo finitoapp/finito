@@ -1,7 +1,6 @@
-import { createTime, testCreateRun } from "@evolu/common"
+import { createTime, testAppOwner, testCreateRun } from "@evolu/common"
 import type { FetchDep } from "@payky/core/deps"
 import { deriveBusinessSiteOwner } from "@payky/core/modules/business-site/business-site-owner"
-import { MasterKey } from "@payky/core/modules/shared/key-derivation"
 import { describe, expect, test, vi } from "vitest"
 import { registerSavedSite } from "./use-site-registration.ts"
 
@@ -9,9 +8,7 @@ import { registerSavedSite } from "./use-site-registration.ts"
 vi.mock("./use-app-run.ts", () => ({ useAppRun: () => () => ({}) }))
 vi.mock("../core/native-env.ts", () => ({ nativeEnv: {} }))
 
-const owner = deriveBusinessSiteOwner(
-  MasterKey("000102030405060708090a0b0c0d0e0f")
-)
+const owner = deriveBusinessSiteOwner(testAppOwner)
 const baseUrl = "https://sites.finito.fit"
 
 /** Answers each registration with the next of `answers`, the last one for good. */

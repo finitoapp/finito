@@ -1,15 +1,16 @@
-import { createSharedReadonlyOwner, testCreateRun } from "@evolu/common"
+import {
+  createSharedReadonlyOwner,
+  testAppOwner,
+  testCreateRun,
+} from "@evolu/common"
 import { describe, expect, test } from "vitest"
 import { z } from "zod"
 import type { FetchDep } from "../../deps.ts"
 import { deriveBusinessSiteOwner } from "../../modules/business-site/business-site-owner.ts"
-import { MasterKey } from "../../modules/shared/key-derivation.ts"
 import { checkSiteSlug, registerBusinessSite } from "./business-site-client.ts"
 import { SiteOwnerSchema } from "./business-site-contract.ts"
 
-const owner = createSharedReadonlyOwner(
-  deriveBusinessSiteOwner(MasterKey("000102030405060708090a0b0c0d0e0f"))
-)
+const owner = createSharedReadonlyOwner(deriveBusinessSiteOwner(testAppOwner))
 const baseUrl = "https://sites.finito.fit"
 
 const recordingFetch = (answer: () => Response) => {

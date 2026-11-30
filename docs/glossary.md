@@ -183,8 +183,8 @@ The word "account" means two unrelated things here.
   `setting`; the shard owners `["cashu", i]` hold the shared Cashu wallet
   (`cashu.md` §2). Payky's own owner never holds a Linky row.
 - **Site owner** — the account's `SharedOwner` that holds only its
-  **business site** row, derived from the same master key
-  (`deriveBusinessSiteOwner`, `docs/decisions/business-site/0001`). Its
+  **business site** row, derived from the account's Evolu owner as a shard
+  owner is (`deriveBusinessSiteOwner`, `docs/decisions/business-site/0001`). Its
   readonly half is what the site reads, so everything under it is public.
 - **`setting`** vs **`appSettings`** — `setting` is Linky's synced key/value
   table under the Linky owner (`defaultMint`, ...), read and written only

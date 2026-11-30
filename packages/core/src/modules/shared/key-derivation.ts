@@ -98,16 +98,6 @@ export const linkyAppOwnerDerivationPath = DerivationPath(
 export const evoluOwnerDerivationPath = DerivationPath(
   "m/83696968'/39'/0'/24'/1'"
 )
-/**
- * The business site's shared owner. Payky derives bare `24'/N'` nodes and
- * Linky their `24'/N'/lane'` children, so this is the parent of Linky's
- * contacts lanes (`24'/2'/{lane}'`) as Payky's Evolu owner (`24'/1'`) is of
- * Linky's meta owner (`24'/1'/0'`): no path is shared, and hardened BIP-32
- * keeps the keys unrelated.
- */
-export const businessSiteOwnerDerivationPath = DerivationPath(
-  "m/83696968'/39'/0'/24'/2'"
-)
 export const defaultSparkWalletDerivationPath = DerivationPath(
   "m/83696968'/39'/0'/12'/0'"
 )
@@ -238,12 +228,6 @@ export const mnemonicToMasterKey = async (
 
 export const deriveEvoluOwnerSecret = (masterKey: MasterKey): OwnerSecret =>
   deriveEntropy(masterKey, evoluOwnerDerivationPath) as OwnerSecret
-
-/** The secret of the business site's `SharedOwner`, the same on every device of the account. */
-export const deriveBusinessSiteOwnerSecret = (
-  masterKey: MasterKey
-): OwnerSecret =>
-  deriveEntropy(masterKey, businessSiteOwnerDerivationPath) as OwnerSecret
 
 const slip21Encoder = new TextEncoder()
 

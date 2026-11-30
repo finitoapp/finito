@@ -42,7 +42,7 @@ export const businessSiteOwnerAtom = atom(async (get, options) => {
   )
   const account = await get(accountAtom)
   const evolu = await get(evoluAtom)
-  const owner = deriveBusinessSiteOwner(account.masterKey)
+  const owner = deriveBusinessSiteOwner(evolu.appOwner)
   if (syncsBusinessSite(account) && !signal.aborted) {
     // biome-ignore lint/correctness/useHookAtTopLevel: Evolu's useOwner starts an owner's sync, it is no React hook
     const unuse = evolu.useOwner(owner, businessSiteTransports(owner.id))

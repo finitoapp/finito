@@ -290,7 +290,7 @@ the block.
 Before Upstash exists, `BUSINESS_SITE_REGISTRY_JSON` holds a fixed registry,
 `{ "<slug>": { "ownerId": "…", "encryptionKey": "<base64url>" } }`: the
 readonly half of a test account's site owner
-(`createSharedReadonlyOwner(deriveBusinessSiteOwner(masterKey))`, written
+(`createSharedReadonlyOwner(deriveBusinessSiteOwner(appOwner))`, written
 with `SiteOwnerSchema`). It is read-only: pages and `GET /api/sites/<slug>`
 read it, and `POST /api/sites` answers 503 (`registryReadOnly`), which Finito
 shows as the site out of reach. A change takes effect on the next deployment.
