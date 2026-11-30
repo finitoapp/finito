@@ -1,0 +1,77 @@
+import type { IndexesConfig } from "@evolu/common/local-first"
+
+import { CatalogItemId } from "../catalog-item/catalog-item-types.ts"
+import {
+  FiatCurrencySchema,
+  type InferTable,
+  IntegerSchema,
+  NonEmptyString255Schema,
+  NonNegativeIntegerSchema,
+  TimestampMsSchema,
+} from "../shared/schema.ts"
+import {
+  OfferId,
+  OfferLineAvailabilitySchema,
+  OfferLineId,
+  OfferSectionId,
+  OfferStatusSchema,
+} from "./offer-types.ts"
+
+/*
+ * The three offer tables hold rows under the account's offer owner only
+ * (`offer-owner.ts`), and `offer-actions.ts` is their one writer. Whoever
+ * holds the owner's readonly half, as the business site does, reads every
+ * value these rows ever held: drafts, deleted rows and earlier prices
+ * included. Nothing private belongs here.
+ */
+
+/** A named selection of what the business sells, on its site while live. */
+export const offer = {
+  id: OfferId,
+  name: NonEmptyString255Schema,
+  status: OfferStatusSchema,
+  /**
+   * The validity window in epoch ms, so comparing it with now needs no
+   * timezone; `null` leaves that side open.
+   */
+  validFrom: TimestampMsSchema.nullable(),
+  validTo: TimestampMsSchema.nullable(),
+} as const
+
+/** A heading inside an offer (Soups, Mains). Public, like `offer`. */
+export const offerSection = {
+  id: OfferSectionId,
+  offerId: OfferId,
+  name: NonEmptyString255Schema,
+  sortOrder: NonNegativeIntegerSchema,
+} as const
+
+/**
+ * One dish in a section: a copy of a catalog item's name, description and
+ * price, made once and edited here (a catalog change never reaches it).
+ * Public, like `offer`.
+ */
+export const offerLine = {
+  id: OfferLineId,
+  offerSectionId: OfferSectionId,
+  /** The item it was copied from, never read for display. */
+  catalogItemId: CatalogItemId.nullable(),
+  name: NonEmptyString255Schema,
+  description: NonEmptyString255Schema.nullable(),
+  currency: FiatCurrencySchema,
+  /** Minor units. */
+  unitAmount: IntegerSchema,
+  /** `null` is available. */
+  availability: OfferLineAvailabilitySchema.nullable(),
+  sortOrder: NonNegativeIntegerSchema,
+} as const
+
+/** An offer's sections and a section's lines are always read by their parent. */
+export const offerIndexes = ((create) => [
+  create("offerSection_offerId").on("offerSection").column("offerId"),
+  create("offerLine_offerSectionId").on("offerLine").column("offerSectionId"),
+]) satisfies IndexesConfig
+
+export type OfferRow = InferTable<typeof offer>
+export type OfferSectionRow = InferTable<typeof offerSection>
+export type OfferLineRow = InferTable<typeof offerLine>
