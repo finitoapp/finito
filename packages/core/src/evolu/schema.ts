@@ -120,6 +120,10 @@ import {
   refundLine,
   refundQerkoTerminal,
 } from "../modules/refund/refund.ts"
+import {
+  reservation,
+  reservationIndexes,
+} from "../modules/reservation/reservation.ts"
 import { table } from "../modules/table/table.ts"
 import { taxRate, taxRateIndexes } from "../modules/tax-rate/tax-rate.ts"
 import {
@@ -220,6 +224,8 @@ export const AppSchema = {
   offer,
   offerSection,
   offerLine,
+  // Under the account's reservation owner only (modules/reservation/reservation.ts).
+  reservation,
 } as const
 
 export const createQuery = createQueryBuilder(AppSchema)
@@ -244,6 +250,7 @@ export const createAppIndexes: IndexesConfig = (create) => [
   ...withdrawalIndexes(create),
   ...cashuIndexes(create),
   ...offerIndexes(create),
+  ...reservationIndexes(create),
 ]
 
 export type EvoluSchema = typeof AppSchema
