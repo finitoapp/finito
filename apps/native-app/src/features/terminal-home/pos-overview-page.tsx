@@ -1,3 +1,4 @@
+import { formatTime } from "@payky/app-shared/format-date"
 import { formatElapsed } from "@payky/app-shared/format-elapsed"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import {
@@ -18,16 +19,26 @@ import {
   type BillId,
   createRandomBillId,
 } from "@payky/core/modules/bill/bill-types"
+import { reservationsBetweenQuery } from "@payky/core/modules/reservation/reservation-queries"
+import type { ReservationBooking } from "@payky/core/modules/reservation/reservation-types"
+import {
+  decodeReservations,
+  nextReservationByTable,
+} from "@payky/core/modules/reservation/reservation-utils"
+import { TimestampMsSchema } from "@payky/core/modules/shared/schema"
 import type { TableRow } from "@payky/core/modules/table/table"
 import { tablesQuery } from "@payky/core/modules/table/table-queries"
 import type { TableId } from "@payky/core/modules/table/table-types"
+import { addDays, startOfDay } from "date-fns"
 import { router, useFocusEffect } from "expo-router"
-import { useAtom } from "jotai"
+import { atom, useAtom, useAtomValue } from "jotai"
+import CalendarClock from "lucide-react-native/icons/calendar-clock"
 import Plus from "lucide-react-native/icons/plus"
 import Users from "lucide-react-native/icons/users"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { FlatList, Pressable, ScrollView, View } from "react-native"
 import { Text, XStack, YStack } from "tamagui"
+import { reservationOwnerAtom } from "../../atoms/reservation.ts"
 import { screenPaddingX } from "../../components/screen.tsx"
 import { TableTileShell } from "../../components/table-tile-shell.tsx"
 import { Button } from "../../components/ui/button.tsx"
@@ -39,8 +50,10 @@ import {
 import { useColumnScroll } from "../../components/web-column.tsx"
 import {
   useEvoluQuery,
+  useOptionalEvoluQuery,
   usePreloadEvoluQueries,
 } from "../../hooks/use-evolu-query.ts"
+import { useFeatureEnabled } from "../../hooks/use-feature-enabled.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
 import { viewStateAtom } from "../../platform/view-state-atom.ts"
@@ -113,26 +126,24 @@ function useNewBill(tableId: TableId | undefined) {
   }
 }
 
-const preloadedQueries = [tablesQuery, openBillsQuery]
-
 /** A free table's rows: one array, so its tile's props stay equal. */
 const noRows: ReadonlyArray<BillWithStats> = []
+
+/** Read while reservations are off, so their owner neither loads nor syncs. */
+const noReservationOwnerAtom = atom(null)
 
 /**
  * Web's POS home screen, home's Sales mode (navigation/0004): floor
  * stats with a free/occupied filter, a "no table" strip that starts a quick
- * bill, and one tile per table.
+ * bill, and one tile per table. Finito's tile also names its table's next
+ * reservation today while the account's reservations are on
+ * (reservation/0005).
  */
 export function PosOverviewPage() {
   // Home's SafeAreaView pads the screen's sides.
   const column = useColumnScroll(screenPaddingX)
   const { t } = useTranslation()
   const locale = useLocale()
-  // In numpad mode home has not read these: both in one round trip.
-  usePreloadEvoluQueries(preloadedQueries)
-  const tables = useEvoluQuery(tablesQuery).data
-  const openBills = useEvoluQuery(openBillsQuery).data
-  const [tableFilter, setTableFilter] = useAtom(tableFilterAtom)
   // ponytail: 30 s tick, as web — an expired invoice's "paying" state can
   // outlive `expiresAt` by up to that.
   const [now, setNow] = useState(Date.now)
@@ -140,7 +151,35 @@ export function PosOverviewPage() {
     const timer = setInterval(() => setNow(Date.now()), 30_000)
     return () => clearInterval(timer)
   }, [])
+  const reservationsOn = useFeatureEnabled("reservationEnabled")
+  const reservationOwner = useAtomValue(
+    reservationsOn ? reservationOwnerAtom : noReservationOwnerAtom
+  )
+  // Today from its midnight, so the query stays one all day; the ones over
+  // are left out below as `now` passes their end.
+  const today = startOfDay(now)
+  const reservationsQuery =
+    reservationOwner === null
+      ? null
+      : reservationsBetweenQuery(
+          reservationOwner.id,
+          TimestampMsSchema.parse(today.getTime()),
+          TimestampMsSchema.parse(addDays(today, 1).getTime())
+        )
+  // In numpad mode home has not read these: all in one round trip.
+  usePreloadEvoluQueries([tablesQuery, openBillsQuery, reservationsQuery])
+  const tables = useEvoluQuery(tablesQuery).data
+  const openBills = useEvoluQuery(openBillsQuery).data
+  const reservationRows = useOptionalEvoluQuery(reservationsQuery).data
+  const [tableFilter, setTableFilter] = useAtom(tableFilterAtom)
 
+  // Decoded once per change, so a tile's reservation keeps its identity
+  // across the clock's ticks and the tile skips them.
+  const reservations = useMemo(
+    () => decodeReservations(reservationRows),
+    [reservationRows]
+  )
+  const nextReservations = nextReservationByTable(reservations, now)
   const rows = useMemo(() => buildBillRows(openBills), [openBills])
   const rowsByTableId = useMemo(() => groupBillRowsByTableId(rows), [rows])
   const tiles = tables.map((table) => ({
@@ -249,6 +288,7 @@ export function PosOverviewPage() {
             rows={item.rows}
             // A free table shows no time: its tile skips the clock's ticks.
             now={item.rows.length > 0 ? now : 0}
+            nextReservation={nextReservations.get(item.table.id)}
           />
         </View>
       )}
@@ -351,15 +391,19 @@ function NoTableStrip({
  * has been open, the pieces and where payment stands. A free tile starts a
  * bill anywhere it is tapped and a tile with one bill opens it; with several,
  * each is a chip. The "+" starts another bill on the same table (a split check).
+ * Under it, the table's next reservation today, muted while it waits for
+ * approval.
  */
 function TableTile({
   table,
   rows,
   now,
+  nextReservation,
 }: {
   readonly table: TableRow
   readonly rows: ReadonlyArray<BillWithStats>
   readonly now: number
+  readonly nextReservation: ReservationBooking | undefined
 }) {
   const { t } = useTranslation()
   const locale = useLocale()
@@ -373,6 +417,16 @@ function TableTile({
     Math.min(...rows.map(({ bill }) => new Date(bill.createdAt).getTime()))
   const itemCount = rows.reduce((sum, { stats }) => sum + stats.itemCount, 0)
   const paymentState = tablePaymentState(rows, now)
+  const reservationLine =
+    nextReservation === undefined
+      ? null
+      : [
+          formatTime(new Date(nextReservation.startAt), locale),
+          nextReservation.name,
+          nextReservation.partySize,
+        ].join(" · ")
+  const reservationColor =
+    nextReservation?.approval === "pending" ? "muted-foreground" : "color"
 
   const tile = (
     <TableTileShell
@@ -493,6 +547,21 @@ function TableTile({
             )}
           </XStack>
         )}
+        {reservationLine === null ? null : (
+          <XStack gap={4} items="center">
+            <Icon icon={CalendarClock} size={14} color={reservationColor} />
+            <Text
+              flex={1}
+              minW={0}
+              numberOfLines={1}
+              fontSize={fontSize.sm}
+              lineHeight={fontSize.sm}
+              color={reservationColor}
+            >
+              {reservationLine}
+            </Text>
+          </XStack>
+        )}
       </YStack>
     </TableTileShell>
   )
@@ -511,11 +580,12 @@ function TableTile({
       ) : (
         <Pressable
           role="button"
-          aria-label={
+          aria-label={[
             onlyBill === undefined
               ? t("tables.tile.newBill")
-              : billLabel(onlyBill, t)
-          }
+              : billLabel(onlyBill, t),
+            ...(reservationLine === null ? [] : [reservationLine]),
+          ].join(", ")}
           onPress={onPress}
           style={{ flex: 1 }}
         >

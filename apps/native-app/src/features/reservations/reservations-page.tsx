@@ -10,7 +10,7 @@ import type {
   ReservationBooking,
 } from "@payky/core/modules/reservation/reservation-types"
 import {
-  decodeReservation,
+  decodeReservations,
   type ReservationIssue,
   reservationIssues,
 } from "@payky/core/modules/reservation/reservation-utils"
@@ -177,12 +177,6 @@ function DayBar({
   )
 }
 
-const decodeAll = (rows: ReadonlyArray<unknown>): ReadonlyArray<Reservation> =>
-  rows.flatMap((row) => {
-    const reservation = decodeReservation(row)
-    return reservation === null ? [] : [reservation]
-  })
-
 function DayReservations({
   owner,
   day,
@@ -197,8 +191,8 @@ function DayReservations({
   // already over are left out below, as `now` passes their end.
   const pendingQuery = pendingReservationsQuery(owner, dayBounds(today()).from)
   usePreloadEvoluQueries([dayQuery, pendingQuery, tablesQuery])
-  const reservations = decodeAll(useEvoluQuery(dayQuery).data)
-  const pendingRows = decodeAll(useEvoluQuery(pendingQuery).data)
+  const reservations = decodeReservations(useEvoluQuery(dayQuery).data)
+  const pendingRows = decodeReservations(useEvoluQuery(pendingQuery).data)
   const tables = useEvoluQuery(tablesQuery).data
   // Renders again when a reservation ends: a booking without a table stops
   // warning, a pending one leaves the list.

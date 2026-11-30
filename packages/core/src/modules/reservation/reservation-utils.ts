@@ -28,6 +28,15 @@ export const decodeReservation = (row: unknown): Reservation | null => {
   return decoded.success ? decoded.data : null
 }
 
+/** Query rows as reservations, those `decodeReservation` cannot read left out. */
+export const decodeReservations = (
+  rows: ReadonlyArray<unknown>
+): ReadonlyArray<Reservation> =>
+  rows.flatMap((row) => {
+    const reservation = decodeReservation(row)
+    return reservation === null ? [] : [reservation]
+  })
+
 /**
  * Whether the reservation still holds its table: a block always does, a
  * booking until it is rejected or canceled.

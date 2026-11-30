@@ -25,6 +25,7 @@ import {
 } from "@payky/core/modules/reservation/reservation-types"
 import {
   decodeReservation,
+  decodeReservations,
   defaultReservationMinutes,
   type ReservationIssue,
   reservationIssues,
@@ -269,11 +270,9 @@ function ReservationIssues({
   const { from, to } = dayBounds(
     dateToDateString(new Date(reservation.startAt))
   )
-  const day = useEvoluQuery(reservationsBetweenQuery(owner.id, from, to)).data
-  const reservations = day.flatMap((row) => {
-    const decoded = decodeReservation(row)
-    return decoded === null ? [] : [decoded]
-  })
+  const reservations = decodeReservations(
+    useEvoluQuery(reservationsBetweenQuery(owner.id, from, to)).data
+  )
   const now = useNow([reservation.endAt]).getTime()
   const names = new Map(reservations.map((r) => [r.id, r.name]))
   const tableNames = new Map(tables.map((table) => [table.id, table.name]))
