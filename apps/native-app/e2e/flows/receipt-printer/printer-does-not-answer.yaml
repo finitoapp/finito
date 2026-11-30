@@ -1,7 +1,10 @@
 appId: ${APP_ID}
 tags: [receipt-printer]
 ---
-- runFlow: ../../subflows/seed-onboarding.yaml
+- runFlow:
+    file: ../../subflows/seed-onboarding.yaml
+    env:
+      QUERY: receiptPrinter=true
 - openLink: "${BASE_URL}e2e/fake?receiptPrinter=no-answer&next=/settings/printer"
 - extendedWaitUntil:
     visible: MPT-II

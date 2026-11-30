@@ -41,8 +41,8 @@ export const EnabledHomeModesJson = jsonCodec(
  * also offers a mode added later to anyone who never narrowed the set.
  * `recoveryPhraseVerifiedAt` is left out: `null` means not verified yet.
  * `keypadTaxRateId` is left out: `null` means no rate is set.
- * `websiteEnabled`, `openingHoursEnabled` and `offerEnabled` are left out:
- * `null` means the feature is off.
+ * `websiteEnabled`, `openingHoursEnabled`, `offerEnabled` and
+ * `receiptPrinterEnabled` are left out: `null` means the feature is off.
  */
 /** The fiat currency an account works in before its settings row exists. */
 export const defaultFiatCurrency = FiatCurrency.CZK
@@ -63,6 +63,7 @@ export const createDefaultSettings = (): Omit<
   | "websiteEnabled"
   | "openingHoursEnabled"
   | "offerEnabled"
+  | "receiptPrinterEnabled"
 > => ({
   id: settingsId,
   onboardingCompleted: null,

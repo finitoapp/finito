@@ -1615,6 +1615,9 @@ export const csSettings = {
   "settings.features.offers": "Nabídka",
   "settings.features.offersDescription":
     "Sestavte, co podáváte, a ukažte to na svém webu. Přidá do menu záložku Nabídka.",
+  "settings.features.receiptPrinter": "Tiskárna účtenek",
+  "settings.features.receiptPrinterDescription":
+    "Tiskněte na Bluetooth tiskárnu účtenek z tohoto telefonu. Přidá do Nastavení řádek Tiskárna.",
   "settings.website.title": "Webová stránka",
   "settings.website.form.title": "Veřejná stránka",
   "settings.website.form.description":

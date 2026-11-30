@@ -1623,6 +1623,9 @@ export const enSettings = {
   "settings.features.offers": "Menu",
   "settings.features.offersDescription":
     "Put together what you serve and show it on your website. Adds the Menu tab.",
+  "settings.features.receiptPrinter": "Receipt printer",
+  "settings.features.receiptPrinterDescription":
+    "Print on a Bluetooth receipt printer from this phone. Adds a Printer row to Settings.",
   "settings.website.title": "Website",
   "settings.website.form.title": "Public page",
   "settings.website.form.description":
