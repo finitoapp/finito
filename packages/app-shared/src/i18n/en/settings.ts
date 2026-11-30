@@ -1545,10 +1545,13 @@ export const enSettings = {
   "settings.accounts.remove.backupFirst.description":
     "{name} is on no other device and its recovery phrase is not backed up. Removed now, it would be gone for good.",
   "settings.accounts.remove.backupFirst.confirm": "Back up",
+  "settings.features.title": "Experimental features",
+  "settings.features.description":
+    "Try out features that are not finished yet.",
+  "settings.features.website": "Website",
+  "settings.features.websiteDescription":
+    "A public page for your business. Shows the Website tab in the menu and keeps the page up to date.",
   "settings.website.title": "Website",
-  "settings.website.experimental":
-    "Experimental: a public page for your business.",
-  "settings.website.demo": "A demo account never syncs, so it has no website.",
   "settings.website.form.title": "Public page",
   "settings.website.form.description":
     "Your business's basic information at its own web address. Everything you enter here is public, earlier versions included.",

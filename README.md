@@ -101,7 +101,8 @@ bun run google-play:assets       # the Google Play listing, into apps/native-app
 - `apps/business-site`: the Next.js app that serves each business's public
   page at `sites.finito.fit/<slug>`, read from the account's site owner
   (`docs/decisions/business-site/`, [deployment](docs/finito-deployment.md)); an
-  experimental feature, set up in Finito under About → For developers.
+  experimental feature, switched on in Finito under About → For developers →
+  Experimental features and then set up from its Website tab.
 - `apps/cli`: local commands over the same data.
 - `packages/doc-mockups`: the phone frame and the shared composition of the
   screenshots.

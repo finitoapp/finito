@@ -3,7 +3,7 @@ import {
   type SiteSlugRejection,
   validateSiteSlug,
 } from "@payky/core/modules/business-site/business-site-types"
-import { nativeEnv } from "../../../core/native-env.ts"
+import { nativeEnv } from "../../core/native-env.ts"
 
 /**
  * The page a slug is served at, before the site answers with its own `url`:

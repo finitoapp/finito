@@ -2,12 +2,19 @@ import type { RouteAccess } from "@payky/core/modules/access/access-types"
 
 /**
  * A tab of the rail and the bar (navigation/0001, navigation/0004): the
- * terminal, then the menu section's Activity, Notifications and Settings.
- * The terminal is the rail's first entry on a wide window and the bar's
- * Home on a phone, where its root screen keeps the hamburger instead of
- * the bar. The tables grid is a mode of home, not a tab.
+ * terminal, then the menu section's Activity, Website, Notifications and
+ * Settings. The terminal is the rail's first entry on a wide window and the
+ * bar's Home on a phone, where its root screen keeps the hamburger instead
+ * of the bar. The tables grid is a mode of home, not a tab. Website shows
+ * only while the account's switch for it is on (navigation/0007,
+ * `visibleMenuTabs`).
  */
-export type MenuTab = "terminal" | "activity" | "notifications" | "settings"
+export type MenuTab =
+  | "terminal"
+  | "activity"
+  | "website"
+  | "notifications"
+  | "settings"
 
 /**
  * Each tab's root screen, the one it opens on, and the permission that
@@ -15,11 +22,13 @@ export type MenuTab = "terminal" | "activity" | "notifications" | "settings"
  * declare `staticData.menu`; Expo Router has no per-route data, so the tab
  * a path belongs to comes from `menuTabPrefixes`. Notifications protect
  * nothing yet (access/0012); items and tables are set up under Settings
- * (navigation/0004).
+ * (navigation/0004); Website needs the settings permission its screen
+ * had under Settings (business-site/0007).
  */
 export const menuTabTargets = {
   terminal: { href: "/", permission: "sell" },
   activity: { href: "/activity", permission: "activity" },
+  website: { href: "/website", permission: "settings" },
   notifications: { href: "/notifications", permission: "free" },
   settings: { href: "/settings", permission: "free" },
 } as const satisfies Record<
@@ -32,6 +41,17 @@ export const menuTabOrder = Object.keys(
 ) as ReadonlyArray<MenuTab>
 
 /**
+ * The tabs the bar and the rail draw: every tab but Website, which joins
+ * them while the account's website switch is on (navigation/0007).
+ */
+export const visibleMenuTabs = (
+  websiteEnabled: boolean
+): ReadonlyArray<MenuTab> =>
+  websiteEnabled
+    ? menuTabOrder
+    : menuTabOrder.filter((tab) => tab !== "website")
+
+/**
  * The paths each tab owns. The terminal owns home, the bill (opened from
  * home's tables grid or by a scan there) and the payment steps; settings
  * also owns the withdrawal screens, which web keeps under
@@ -41,6 +61,7 @@ export const menuTabOrder = Object.keys(
 const menuTabPrefixes = {
   terminal: ["/", "/payment", "/bill"],
   activity: ["/activity"],
+  website: ["/website"],
   notifications: ["/notifications"],
   settings: ["/settings", "/withdraw", "/cashu-withdraw"],
 } as const satisfies Record<MenuTab, ReadonlyArray<string>>
@@ -55,6 +76,7 @@ export const menuRootPaths: ReadonlySet<string> = new Set([
   "/activity",
   "/activity/bills",
   "/activity/stats",
+  "/website",
   "/notifications",
   "/settings",
 ])

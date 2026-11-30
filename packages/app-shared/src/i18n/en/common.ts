@@ -90,6 +90,7 @@ export const enCommon = {
   "nav.pos": "Bills",
   "nav.settings": "Settings",
   "nav.stats": "Statistics",
+  "nav.website": "Website",
   "notifications.empty.description":
     "Anything that needs your attention will show up here.",
   "notifications.empty.title": "No notifications",

@@ -4,6 +4,7 @@ import type { LucideIcon } from "lucide-react-native"
 import Bell from "lucide-react-native/icons/bell"
 import Calculator from "lucide-react-native/icons/calculator"
 import Clock3 from "lucide-react-native/icons/clock-3"
+import Globe from "lucide-react-native/icons/globe"
 import Settings from "lucide-react-native/icons/settings"
 import { memo, Suspense, useEffect, useState } from "react"
 import {
@@ -20,11 +21,12 @@ import { currentPathname } from "../core/current-pathname.ts"
 import { showMenuRoot } from "../core/menu-navigation.ts"
 import {
   type MenuTab,
-  menuTabOrder,
   menuTabTargets,
+  visibleMenuTabs,
 } from "../core/menu-routes.ts"
 import { tabSwitchTimer } from "../core/tab-switch-timing.ts"
 import { useActiveNotifications } from "../hooks/use-active-notifications.ts"
+import { useFeatureEnabled } from "../hooks/use-feature-enabled.ts"
 import {
   useNostrIdentity,
   useNostrProfile,
@@ -55,6 +57,7 @@ export const menuSidebarMinWidth = 961
 const menuTabFaces = {
   terminal: { icon: Calculator, labelKey: "nav.home" },
   activity: { icon: Clock3, labelKey: "nav.activity" },
+  website: { icon: Globe, labelKey: "nav.website" },
   notifications: { icon: Bell, labelKey: "nav.notifications" },
   settings: { icon: Settings, labelKey: "nav.settings" },
 } as const satisfies Record<
@@ -175,26 +178,57 @@ const railGap = 4
 /** Linky's rail header: Fazole's 44 logo tile, `mb-5` above the entries. */
 const railLogoSize = 44
 
-export function MenuNav({
-  active,
-  variant,
-  visible = true,
-  onSelect,
-}: {
+interface MenuNavProps {
   readonly active: MenuTab
   readonly variant: "bar" | "sidebar"
   /** False while the bar is hidden: it comes back with the pill in place. */
   readonly visible?: boolean
   /** Hears an entry as it is pressed, before the route follows. */
   readonly onSelect?: (tab: MenuTab) => void
-}) {
+}
+
+/** The tabs the account shows (`visibleMenuTabs`): Website only while it is switched on. */
+export function useMenuTabs(): ReadonlyArray<MenuTab> {
+  return visibleMenuTabs(useFeatureEnabled("websiteEnabled"))
+}
+
+/**
+ * The bar or the rail with the account's tabs. While the settings that
+ * say whether Website is one of them load (an account switch), it draws
+ * the others rather than suspending the screens around it.
+ */
+export function MenuNav(props: MenuNavProps) {
+  return (
+    <Suspense
+      fallback={<MenuNavTabs {...props} tabs={visibleMenuTabs(false)} />}
+    >
+      <AccountMenuNav {...props} />
+    </Suspense>
+  )
+}
+
+function AccountMenuNav(props: MenuNavProps) {
+  return <MenuNavTabs {...props} tabs={useMenuTabs()} />
+}
+
+function MenuNavTabs({
+  active,
+  variant,
+  visible = true,
+  onSelect,
+  tabs: shown,
+}: MenuNavProps & { readonly tabs: ReadonlyArray<MenuTab> }) {
   const { t } = useTranslation()
   const insets = useSafeAreaInsets()
-  const index = menuTabOrder.indexOf(active)
-  const [tabWidth, setTabWidth] = useState(0)
+  // -1 for a hidden tab, only until its screen sends the user home.
+  const index = shown.indexOf(active)
+  // The row's width, not a tab's: a tab joining or leaving the bar does not
+  // lay the row out again.
+  const [rowWidth, setRowWidth] = useState(0)
+  const tabWidth = rowWidth / shown.length
 
   if (variant === "sidebar") {
-    const tabs = menuTabOrder.filter((tab) => tab !== "settings")
+    const tabs = shown.filter((tab) => tab !== "settings")
     return (
       <YStack
         role="navigation"
@@ -246,11 +280,9 @@ export function MenuNav({
         w="100%"
         maxW={maxWidth.xl}
         self="center"
-        onLayout={(event) =>
-          setTabWidth(event.nativeEvent.layout.width / menuTabOrder.length)
-        }
+        onLayout={(event) => setRowWidth(event.nativeEvent.layout.width)}
       >
-        {tabWidth === 0 ? null : (
+        {tabWidth === 0 || index < 0 ? null : (
           <SlidingPill
             // Remounted as the bar hides and comes back, so it arrives on
             // its tab rather than sliding from the one it left on; its
@@ -265,7 +297,7 @@ export function MenuNav({
             rounded={shape.control}
           />
         )}
-        {menuTabOrder.map((tab) => (
+        {shown.map((tab) => (
           <MenuNavLink
             key={tab}
             tab={tab}

@@ -7,6 +7,7 @@ import { businessSiteQuery } from "@payky/core/modules/business-site/business-si
 import { validateSiteSlug } from "@payky/core/modules/business-site/business-site-types"
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
 import { useQuery } from "@tanstack/react-query"
+import { Redirect } from "expo-router"
 import { useAtomValue } from "jotai"
 import ExternalLink from "lucide-react-native/icons/external-link"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
@@ -14,18 +15,19 @@ import { useState } from "react"
 import { Linking } from "react-native"
 import { Text, XStack } from "tamagui"
 import { z } from "zod"
-import { accountAtom } from "../../../atoms/account.ts"
-import { businessSiteOwnerAtom } from "../../../atoms/business-site.ts"
-import { CopyLink } from "../../../components/copy-link.tsx"
-import { FadeHeader } from "../../../components/fade-header.tsx"
-import { Screen } from "../../../components/screen.tsx"
-import { SwitchRow } from "../../../components/switch-row.tsx"
+import { accountAtom } from "../../atoms/account.ts"
+import { businessSiteOwnerAtom } from "../../atoms/business-site.ts"
+import { CopyLink } from "../../components/copy-link.tsx"
+import { FadeHeader } from "../../components/fade-header.tsx"
+import { MenuBarSpacer } from "../../components/menu-nav.tsx"
+import { Screen } from "../../components/screen.tsx"
+import { SwitchRow } from "../../components/switch-row.tsx"
 import {
   Alert,
   AlertAction,
   AlertDescription,
-} from "../../../components/ui/alert.tsx"
-import { Button } from "../../../components/ui/button.tsx"
+} from "../../components/ui/alert.tsx"
+import { Button } from "../../components/ui/button.tsx"
 import {
   Card,
   CardContent,
@@ -33,31 +35,32 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "../../../components/ui/card.tsx"
+} from "../../components/ui/card.tsx"
 import {
   Field,
   FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
-} from "../../../components/ui/field.tsx"
-import { Input } from "../../../components/ui/input.tsx"
-import { Textarea } from "../../../components/ui/textarea.tsx"
-import { nativeEnv } from "../../../core/native-env.ts"
-import { useAppRun } from "../../../hooks/use-app-run.ts"
-import { useDebouncedValue } from "../../../hooks/use-debounced-value.ts"
+} from "../../components/ui/field.tsx"
+import { Input } from "../../components/ui/input.tsx"
+import { Textarea } from "../../components/ui/textarea.tsx"
+import { nativeEnv } from "../../core/native-env.ts"
+import { useAppRun } from "../../hooks/use-app-run.ts"
+import { useDebouncedValue } from "../../hooks/use-debounced-value.ts"
 import {
   useEvoluQuery,
   usePreloadEvoluQueries,
-} from "../../../hooks/use-evolu-query.ts"
-import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
-import { useRunToast } from "../../../hooks/use-run-toast.ts"
+} from "../../hooks/use-evolu-query.ts"
+import { useFeatureEnabled } from "../../hooks/use-feature-enabled.ts"
+import { useInlineChoice } from "../../hooks/use-inline-choice.ts"
+import { useRunToast } from "../../hooks/use-run-toast.ts"
 import {
   type SiteRegistration,
   useSiteRegistration,
-} from "../../../hooks/use-site-registration.ts"
-import { useTranslation } from "../../../hooks/use-translation.ts"
-import { fontSize } from "../../../theme/tokens.ts"
+} from "../../hooks/use-site-registration.ts"
+import { useTranslation } from "../../hooks/use-translation.ts"
+import { fontSize } from "../../theme/tokens.ts"
 import {
   isSaveableSlug,
   type SlugFieldStatus,
@@ -66,28 +69,21 @@ import {
 } from "./website-registration.ts"
 
 /**
- * Settings → Website, Finito only: the business's public page at
- * `sites.finito.fit/<slug>` (`siteUrl`), written under the account's site owner (see
- * `businessSiteOwnerAtom`) and registered with the site after each save. A
- * demo account never syncs, so it has none (demo-data/0001).
+ * The Website tab, Finito only: the business's public page at
+ * `sites.finito.fit/<slug>` (`siteUrl`), written under the account's site
+ * owner (see `businessSiteOwnerAtom`) and registered with the site after each
+ * save. A tab's root screen, so no Back, with the bar under it, and only
+ * while the account's website switch is on (navigation/0007); off, or in a
+ * demo account, which never syncs (demo-data/0001), it sends the user home.
  */
-export function WebsiteSettingsPage() {
+export function WebsitePage() {
   const { t } = useTranslation()
   const account = useAtomValue(accountAtom)
+  if (!useFeatureEnabled("websiteEnabled")) return <Redirect href="/" />
   return (
-    <Screen>
-      <FadeHeader title={t("settings.website.title")} />
-      {account.demo === null ? (
-        <WebsiteSettings key={account.id} />
-      ) : (
-        <Text
-          fontSize={fontSize.sm}
-          lineHeight={fontSize.sm}
-          color="muted-foreground"
-        >
-          {t("settings.website.demo")}
-        </Text>
-      )}
+    <Screen footer={<MenuBarSpacer />}>
+      <FadeHeader title={t("settings.website.title")} startAddon={null} />
+      <WebsiteSettings key={account.id} />
     </Screen>
   )
 }

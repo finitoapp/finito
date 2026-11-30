@@ -1587,11 +1587,12 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.accounts.remove.backupFirst.description":
     "{name} không có trên thiết bị nào khác và cụm từ khôi phục chưa được sao lưu. Nếu xóa bây giờ, tài khoản sẽ mất vĩnh viễn.",
   "settings.accounts.remove.backupFirst.confirm": "Sao lưu",
+  "settings.features.title": "Tính năng thử nghiệm",
+  "settings.features.description": "Dùng thử các tính năng chưa hoàn thiện.",
+  "settings.features.website": "Trang web",
+  "settings.features.websiteDescription":
+    "Trang công khai cho doanh nghiệp của bạn. Hiện thẻ Trang web trong menu và giữ trang luôn cập nhật.",
   "settings.website.title": "Trang web",
-  "settings.website.experimental":
-    "Thử nghiệm: trang công khai cho doanh nghiệp của bạn.",
-  "settings.website.demo":
-    "Tài khoản demo không bao giờ đồng bộ nên không có trang web.",
   "settings.website.form.title": "Trang công khai",
   "settings.website.form.description":
     "Thông tin cơ bản về doanh nghiệp của bạn tại địa chỉ web riêng. Mọi thứ bạn nhập ở đây đều công khai, kể cả các phiên bản trước.",

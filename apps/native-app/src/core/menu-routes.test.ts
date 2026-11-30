@@ -7,6 +7,7 @@ import {
   menuRootPaths,
   menuTabOrder,
   menuTabTargets,
+  visibleMenuTabs,
 } from "./menu-routes.ts"
 import { resolveRouteAccess } from "./route-access.ts"
 
@@ -56,7 +57,7 @@ const placed = Object.fromEntries(
 
 describe("menu section (navigation/0001)", () => {
   it("draws the tabs in web's order, after the terminal", () => {
-    expect(menuTabOrder).toEqual([
+    expect(visibleMenuTabs(false)).toEqual([
       "terminal",
       "activity",
       "notifications",
@@ -176,6 +177,34 @@ describe("the terminal, home's modes, notifications and nesting (navigation/0004
     expect(menuDetailRootOf("/bill")).toBeUndefined()
     expect(menuDetailRootOf("/payment/abc")).toBeUndefined()
     expect(menuDetailRootOf("/onboarding")).toBeUndefined()
+  })
+})
+
+describe("the website's tab (navigation/0007)", () => {
+  it("draws Website between Activity and Notifications only while it is switched on", () => {
+    expect(visibleMenuTabs(true)).toEqual([
+      "terminal",
+      "activity",
+      "website",
+      "notifications",
+      "settings",
+    ])
+    expect(visibleMenuTabs(false)).not.toContain("website")
+  })
+
+  it("makes /website the root of its tab, with its details beside it", () => {
+    expect(menuTabTargets.website).toEqual({
+      href: "/website",
+      permission: "settings",
+    })
+    expect(placed["/website"]).toBe("website")
+    expect(menuPositionOf("/website")).toEqual({ tab: "website", root: true })
+    expect(menuPositionOf("/website/x")).toEqual({
+      tab: "website",
+      root: false,
+    })
+    expect(menuDetailRootOf("/website/x")).toBe("/website")
+    expect(routePaths).not.toContain("/settings/website")
   })
 })
 

@@ -92,6 +92,7 @@ export const skCommon = {
   "nav.pos": "Účty",
   "nav.settings": "Nastavenia",
   "nav.stats": "Štatistiky",
+  "nav.website": "Web",
   "notifications.empty.description":
     "Čokoľvek, čo bude vyžadovať vašu pozornosť, sa objaví tu.",
   "notifications.empty.title": "Žiadne oznámenia",
