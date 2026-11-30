@@ -1618,6 +1618,9 @@ export const csSettings = {
   "settings.features.receiptPrinter": "Tiskárna účtenek",
   "settings.features.receiptPrinterDescription":
     "Tiskněte na Bluetooth tiskárnu účtenek z tohoto telefonu. Přidá do Nastavení řádek Tiskárna.",
+  "settings.features.reservations": "Rezervace",
+  "settings.features.reservationsDescription":
+    "Evidujte rezervace stolů, které obsluha přijme po telefonu nebo osobně, na všech zařízeních účtu. Přidá do menu záložku Rezervace.",
   "settings.website.title": "Webová stránka",
   "settings.website.form.title": "Veřejná stránka",
   "settings.website.form.description":

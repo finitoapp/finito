@@ -336,6 +336,43 @@ describe("setFeatureEnabled", () => {
         }),
       ])
   })
+
+  test("switches reservations apart from the other features", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    await using run = testCreateRun(evoluTestDeps(evolu))
+
+    await run.orThrow(
+      completeOnboarding({
+        fiatCurrency: "EUR",
+        defaultPaymentMethod,
+        paymentMethodOrderJson: JSON.stringify(defaultPaymentMethodOrder),
+        homeMode: "pos",
+        tipsEnabled: false,
+      })
+    )
+    await run.ok(setFeatureEnabled("openingHoursEnabled", true))
+    await run.ok(setFeatureEnabled("reservationEnabled", true))
+    await expect
+      .poll(() => evolu.loadQuery(settingsQuery))
+      .toEqual([
+        expect.objectContaining({
+          openingHoursEnabled: 1,
+          offerEnabled: null,
+          reservationEnabled: 1,
+        }),
+      ])
+
+    await run.ok(setFeatureEnabled("reservationEnabled", false))
+    await expect
+      .poll(() => evolu.loadQuery(settingsQuery))
+      .toEqual([
+        expect.objectContaining({
+          openingHoursEnabled: 1,
+          reservationEnabled: 0,
+        }),
+      ])
+  })
 })
 
 describe("markRecoveryPhraseVerified", () => {

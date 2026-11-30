@@ -1626,6 +1626,9 @@ export const enSettings = {
   "settings.features.receiptPrinter": "Receipt printer",
   "settings.features.receiptPrinterDescription":
     "Print on a Bluetooth receipt printer from this phone. Adds a Printer row to Settings.",
+  "settings.features.reservations": "Reservations",
+  "settings.features.reservationsDescription":
+    "Keep table bookings your staff take by phone or in person, on every device of the account. Adds the Reservations tab.",
   "settings.website.title": "Website",
   "settings.website.form.title": "Public page",
   "settings.website.form.description":
