@@ -23,7 +23,7 @@ import type {
  * actions, a column each, so a save never undoes a status another device set
  * meanwhile. Nothing here refuses an overlap, a full table or a booking
  * without one: two devices offline can always sync into them, so the screens
- * warn instead (reservation/0004).
+ * warn instead (reservation/0006).
  */
 
 const createReservationEndsBeforeStartError = defineError(

@@ -141,8 +141,10 @@ export const skBill = {
   "reservations.approval.rejected": "Odmietnuté",
   "reservations.back": "Späť",
   "reservations.date.label": "Dátum",
+  "reservations.day.closed": "V tento deň je zatvorené",
   "reservations.day.empty": "Na tento deň nie sú žiadne rezervácie.",
   "reservations.day.next": "Nasledujúci deň",
+  "reservations.day.open": "Otvorené {hours}",
   "reservations.day.pick": "Deň",
   "reservations.day.previous": "Predchádzajúci deň",
   "reservations.day.title": "Rezervácie dňa",
@@ -161,6 +163,7 @@ export const skBill = {
   "reservations.form.newBlock": "Nová blokácia",
   "reservations.guests": "Hostia: {value}",
   "reservations.issue.noTable": "{name} nemá stôl",
+  "reservations.issue.outsideOpeningHours": "{name} je mimo otváracích hodín",
   "reservations.issue.overlap": "{table}: {first} a {second} sa prekrývajú",
   "reservations.issue.overlapWith":
     "{table}: prekrýva sa s rezerváciou {other}",

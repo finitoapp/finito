@@ -138,8 +138,10 @@ export const viBill = {
   "reservations.approval.rejected": "Đã từ chối",
   "reservations.back": "Quay lại",
   "reservations.date.label": "Ngày",
+  "reservations.day.closed": "Ngày này đóng cửa",
   "reservations.day.empty": "Không có đặt bàn nào trong ngày này.",
   "reservations.day.next": "Ngày sau",
+  "reservations.day.open": "Mở cửa {hours}",
   "reservations.day.pick": "Ngày",
   "reservations.day.previous": "Ngày trước",
   "reservations.day.title": "Đặt bàn trong ngày",
@@ -157,6 +159,7 @@ export const viBill = {
   "reservations.form.newBlock": "Giữ bàn mới",
   "reservations.guests": "Số khách: {value}",
   "reservations.issue.noTable": "{name} chưa có bàn",
+  "reservations.issue.outsideOpeningHours": "{name} nằm ngoài giờ mở cửa",
   "reservations.issue.overlap": "{table}: {first} và {second} trùng giờ",
   "reservations.issue.overlapWith": "{table}: trùng giờ với {other}",
   "reservations.issue.tooManyGuests":

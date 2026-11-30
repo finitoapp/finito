@@ -140,8 +140,10 @@ export const enBill = {
   "reservations.approval.rejected": "Rejected",
   "reservations.back": "Back",
   "reservations.date.label": "Date",
+  "reservations.day.closed": "Closed on this day",
   "reservations.day.empty": "No reservations on this day.",
   "reservations.day.next": "Next day",
+  "reservations.day.open": "Open {hours}",
   "reservations.day.pick": "Day",
   "reservations.day.previous": "Previous day",
   "reservations.day.title": "The day's reservations",
@@ -159,6 +161,7 @@ export const enBill = {
   "reservations.form.newBlock": "New block",
   "reservations.guests": "Guests: {value}",
   "reservations.issue.noTable": "{name} has no table",
+  "reservations.issue.outsideOpeningHours": "{name} is outside opening hours",
   "reservations.issue.overlap": "{table}: {first} and {second} overlap",
   "reservations.issue.overlapWith": "{table}: overlaps {other}",
   "reservations.issue.tooManyGuests":

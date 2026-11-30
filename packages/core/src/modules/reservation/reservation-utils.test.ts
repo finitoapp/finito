@@ -67,6 +67,31 @@ const block = (values: Partial<ReservationBlock> = {}): ReservationBlock => ({
   ...values,
 })
 
+const interval = (opens: string, closes: string) => ({
+  opens: TimeOfDaySchema.parse(opens),
+  closes: ClosingTimeSchema.parse(closes),
+})
+
+// Tuesday the 1st 11–14 and 17–22, Wednesday 18–24, closed on the 8th.
+const openingHours: OpeningHoursData = {
+  week: {
+    ...closedWeek,
+    tuesday: [interval("11:00", "14:00"), interval("17:00", "22:00")],
+    wednesday: [interval("18:00", "24:00")],
+  },
+  publicHolidaysCountry: null,
+  seasons: [],
+  exceptions: [
+    {
+      id: createRowId<"OpeningHoursException">(),
+      dateFrom: DateStringSchema.parse("2026-12-08"),
+      dateTo: DateStringSchema.parse("2026-12-08"),
+      intervals: [],
+      note: null,
+    },
+  ],
+}
+
 describe("decodeReservation", () => {
   test("reads a booking and a block, dropping the columns a block leaves empty", () => {
     const { kind, ...columns } = booking()
@@ -93,7 +118,7 @@ describe("decodeReservation", () => {
 
 describe("reservationIssues", () => {
   const issues = (reservations: ReadonlyArray<Reservation>) =>
-    reservationIssues({ reservations, tables, now: at(12) })
+    reservationIssues({ reservations, tables, openingHours: null, now: at(12) })
 
   test("two reservations holding one table at once overlap, a block included", () => {
     const dinner = booking()
@@ -136,7 +161,7 @@ describe("reservationIssues", () => {
     ])
   })
 
-  test("an approved, upcoming booking not over yet without a table", () => {
+  test("an approved, upcoming booking not over yet without a table, where the business has tables", () => {
     const unseated = booking({ tableId: null })
 
     expect(
@@ -147,32 +172,38 @@ describe("reservationIssues", () => {
         booking({ tableId: null, startAt: at(9), endAt: at(11) }),
       ])
     ).toEqual([{ type: "noTable", reservationId: unseated.id }])
+    expect(
+      reservationIssues({
+        reservations: [unseated],
+        tables: [],
+        openingHours: null,
+        now: at(12),
+      })
+    ).toEqual([])
+  })
+
+  test("a reservation outside the opening hours, while they are known", () => {
+    const late = booking({ startAt: at(21), endAt: at(23) })
+    const event = block({ startAt: at(7), endAt: at(9), tableId: bar })
+    const reservations = [
+      booking(),
+      late,
+      event,
+      booking({ startAt: at(23), endAt: at(23, 30), approval: "canceled" }),
+    ]
+
+    expect(
+      reservationIssues({ reservations, tables, openingHours, now: at(12) })
+    ).toEqual([
+      { type: "outsideOpeningHours", reservationId: late.id },
+      { type: "outsideOpeningHours", reservationId: event.id },
+    ])
+    expect(issues(reservations)).toEqual([])
   })
 })
 
 describe("outsideOpeningHours", () => {
-  const interval = (opens: string, closes: string) => ({
-    opens: TimeOfDaySchema.parse(opens),
-    closes: ClosingTimeSchema.parse(closes),
-  })
-  const hours: OpeningHoursData = {
-    week: {
-      ...closedWeek,
-      tuesday: [interval("11:00", "14:00"), interval("17:00", "22:00")],
-      wednesday: [interval("18:00", "24:00")],
-    },
-    publicHolidaysCountry: null,
-    seasons: [],
-    exceptions: [
-      {
-        id: createRowId<"OpeningHoursException">(),
-        dateFrom: DateStringSchema.parse("2026-12-08"),
-        dateTo: DateStringSchema.parse("2026-12-08"),
-        intervals: [],
-        note: null,
-      },
-    ],
-  }
+  const hours = openingHours
 
   test("fits inside one of the day's intervals, ends that touch included", () => {
     expect(outsideOpeningHours(booking(), hours)).toBe(false)

@@ -1,5 +1,6 @@
 import {
   DateStringSchema,
+  TimeOfDaySchema,
   TimestampMsSchema,
 } from "@payky/core/modules/shared/schema"
 import { describe, expect, test } from "vitest"
@@ -21,6 +22,14 @@ describe("the day's timeline", () => {
     expect(timelineFirstHour(day, [at(18), at(9, 30)])).toBe(8)
     expect(timelineFirstHour(day, [at(18), at(6, 30)])).toBe(6)
     expect(timelineFirstHour(day, [at(22, 0, 0)])).toBe(0)
+  })
+
+  test("starts earlier still when the business opens before 08:00", () => {
+    const opens = [
+      TimeOfDaySchema.parse("17:00"),
+      TimeOfDaySchema.parse("06:30"),
+    ]
+    expect(timelineFirstHour(day, [at(18)], opens)).toBe(6)
   })
 
   test("places a reservation by its start and end, cut at the day's ends", () => {

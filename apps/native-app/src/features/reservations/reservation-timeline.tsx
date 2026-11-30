@@ -1,6 +1,6 @@
 import { formatTime } from "@payky/app-shared/format-date"
 import type { Reservation } from "@payky/core/modules/reservation/reservation-types"
-import type { DateString } from "@payky/core/modules/shared/schema"
+import type { DateString, TimeOfDay } from "@payky/core/modules/shared/schema"
 import type { TableRow } from "@payky/core/modules/table/table"
 import { set } from "date-fns"
 import Lock from "lucide-react-native/icons/lock"
@@ -72,23 +72,27 @@ const isDrawn = (reservation: Reservation): boolean =>
 
 /**
  * The day's reservations across its hours on a wide window
- * (reservation/0003), one row per table in the tables' order and one for
+ * (reservation/0003), from 08:00 or the day's opening, whichever is
+ * earlier, one row per table in the tables' order and one for
  * the reservations with none, opened scrolled to now on today or to the
  * first reservation. Each is a block placed by its times and colored by
  * where it stands; a tap opens it, as its row in the day's list does.
  * Nothing is dragged or resized here; a reservation is changed on its
  * screen. Two overlapping on one table are drawn over each other, and the
- * warnings above the timeline name them (reservation/0004).
+ * warnings above the timeline name them (reservation/0006).
  */
 export function ReservationTimeline({
   day,
   reservations,
   tables,
+  opens,
   now,
 }: {
   readonly day: DateString
   readonly reservations: ReadonlyArray<Reservation>
   readonly tables: ReadonlyArray<TableRow>
+  /** When the business opens that day, each opening's time (opening-hours/0002). */
+  readonly opens: ReadonlyArray<TimeOfDay>
   readonly now: number
 }) {
   const { t } = useTranslation()
@@ -124,7 +128,8 @@ export function ReservationTimeline({
   ]
   const firstHour = timelineFirstHour(
     bounds,
-    drawn.map((reservation) => reservation.startAt)
+    drawn.map((reservation) => reservation.startAt),
+    opens
   )
   const hours = Array.from(
     { length: 24 - firstHour },
