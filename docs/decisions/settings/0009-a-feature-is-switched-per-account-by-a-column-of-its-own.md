@@ -55,4 +55,6 @@ identifier, column or key carries it.
 ## Enforced by
 
 - `packages/core/src/modules/app-settings/app-settings-actions.test.ts > setFeatureEnabled > switches the website on and off, writing no other setting`
+- `packages/core/src/modules/app-settings/app-settings-actions.test.ts > setFeatureEnabled > switches opening hours on and off, writing no other setting`
 - `packages/core/src/modules/app-settings/app-settings-utils.test.ts > isFeatureEnabled > is off until its column is true`
+- `packages/core/src/modules/app-settings/app-settings-utils.test.ts > isFeatureEnabled > reads opening hours from their own column, not the website's`
