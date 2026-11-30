@@ -1544,6 +1544,9 @@ export const csSettings = {
   "settings.features.website": "Webová stránka",
   "settings.features.websiteDescription":
     "Veřejná stránka vašeho podniku. Přidá do menu záložku Web a udržuje stránku aktuální.",
+  "settings.features.openingHours": "Otevírací doba",
+  "settings.features.openingHoursDescription":
+    "Nastavte otevírací dobu vašeho podniku včetně sezón, výjimek a státních svátků.",
   "settings.website.title": "Webová stránka",
   "settings.website.form.title": "Veřejná stránka",
   "settings.website.form.description":

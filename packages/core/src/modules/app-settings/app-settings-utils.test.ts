@@ -196,15 +196,45 @@ describe("isBackupReminderDue", () => {
 
 describe("isFeatureEnabled", () => {
   test("is off until its column is true", () => {
+    const off = { websiteEnabled: null, openingHoursEnabled: null }
     expect(isFeatureEnabled(undefined, "websiteEnabled")).toBe(false)
-    expect(isFeatureEnabled({ websiteEnabled: null }, "websiteEnabled")).toBe(
-      false
-    )
+    expect(isFeatureEnabled(off, "websiteEnabled")).toBe(false)
     expect(
-      isFeatureEnabled({ websiteEnabled: sqliteFalse }, "websiteEnabled")
+      isFeatureEnabled(
+        { ...off, websiteEnabled: sqliteFalse },
+        "websiteEnabled"
+      )
     ).toBe(false)
     expect(
-      isFeatureEnabled({ websiteEnabled: sqliteTrue }, "websiteEnabled")
+      isFeatureEnabled({ ...off, websiteEnabled: sqliteTrue }, "websiteEnabled")
     ).toBe(true)
+  })
+
+  test("reads opening hours from their own column, not the website's", () => {
+    expect(isFeatureEnabled(undefined, "openingHoursEnabled")).toBe(false)
+    expect(
+      isFeatureEnabled(
+        { websiteEnabled: sqliteTrue, openingHoursEnabled: null },
+        "openingHoursEnabled"
+      )
+    ).toBe(false)
+    expect(
+      isFeatureEnabled(
+        { websiteEnabled: sqliteTrue, openingHoursEnabled: sqliteFalse },
+        "openingHoursEnabled"
+      )
+    ).toBe(false)
+    expect(
+      isFeatureEnabled(
+        { websiteEnabled: null, openingHoursEnabled: sqliteTrue },
+        "openingHoursEnabled"
+      )
+    ).toBe(true)
+    expect(
+      isFeatureEnabled(
+        { websiteEnabled: null, openingHoursEnabled: sqliteTrue },
+        "websiteEnabled"
+      )
+    ).toBe(false)
   })
 })

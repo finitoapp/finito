@@ -49,6 +49,12 @@ export const appSettings = {
    * which does not know the column, never writes it.
    */
   websiteEnabled: standardSchemaToZod(SqliteBoolean).nullable(),
+  /**
+   * Whether opening hours' settings row and their owner's sync are on
+   * (settings/0009); `null` means off. Nullable and left out of
+   * `settingsQuery`'s filter like `websiteEnabled`.
+   */
+  openingHoursEnabled: standardSchemaToZod(SqliteBoolean).nullable(),
 } as const
 
 export type AppSettingsRow = InferTable<typeof appSettings>

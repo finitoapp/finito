@@ -1550,6 +1550,9 @@ export const skSettings = {
   "settings.features.website": "Webová stránka",
   "settings.features.websiteDescription":
     "Verejná stránka vašej prevádzky. Pridá do menu záložku Web a udržiava stránku aktuálnu.",
+  "settings.features.openingHours": "Otváracie hodiny",
+  "settings.features.openingHoursDescription":
+    "Nastavte otváracie hodiny vašej prevádzky vrátane sezón, výnimiek a štátnych sviatkov.",
   "settings.website.title": "Webová stránka",
   "settings.website.form.title": "Verejná stránka",
   "settings.website.form.description":

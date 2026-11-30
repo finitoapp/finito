@@ -224,6 +224,51 @@ describe("setFeatureEnabled", () => {
         expect.objectContaining({ ...otherSettings, websiteEnabled: 0 }),
       ])
   })
+
+  test("switches opening hours on and off, writing no other setting", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    await using run = testCreateRun(evoluTestDeps(evolu))
+
+    await run.orThrow(
+      completeOnboarding({
+        fiatCurrency: "EUR",
+        defaultPaymentMethod,
+        paymentMethodOrderJson: JSON.stringify(defaultPaymentMethodOrder),
+        homeMode: "pos",
+        tipsEnabled: false,
+      })
+    )
+    await run.ok(setFeatureEnabled("websiteEnabled", true))
+    const otherSettings = {
+      fiatCurrency: "EUR",
+      tipsEnabled: 0,
+      enabledHomeModesJson: '["pos"]',
+      websiteEnabled: 1,
+    }
+    await expect
+      .poll(() => evolu.loadQuery(settingsQuery))
+      .toEqual([
+        expect.objectContaining({
+          ...otherSettings,
+          openingHoursEnabled: null,
+        }),
+      ])
+
+    await run.ok(setFeatureEnabled("openingHoursEnabled", true))
+    await expect
+      .poll(() => evolu.loadQuery(settingsQuery))
+      .toEqual([
+        expect.objectContaining({ ...otherSettings, openingHoursEnabled: 1 }),
+      ])
+
+    await run.ok(setFeatureEnabled("openingHoursEnabled", false))
+    await expect
+      .poll(() => evolu.loadQuery(settingsQuery))
+      .toEqual([
+        expect.objectContaining({ ...otherSettings, openingHoursEnabled: 0 }),
+      ])
+  })
 })
 
 describe("markRecoveryPhraseVerified", () => {
