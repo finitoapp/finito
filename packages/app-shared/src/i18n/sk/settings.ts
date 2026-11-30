@@ -1544,11 +1544,13 @@ export const skSettings = {
   "settings.accounts.remove.backupFirst.description":
     "Účet {name} nie je na žiadnom inom zariadení a jeho recovery phrase nie je zálohovaná. Keby ste ho teraz odobrali, bol by nadobro stratený.",
   "settings.accounts.remove.backupFirst.confirm": "Zálohovať",
+  "settings.features.title": "Experimentálne funkcie",
+  "settings.features.description":
+    "Vyskúšajte funkcie, ktoré ešte nie sú hotové.",
+  "settings.features.website": "Webová stránka",
+  "settings.features.websiteDescription":
+    "Verejná stránka vašej prevádzky. Pridá do menu záložku Web a udržiava stránku aktuálnu.",
   "settings.website.title": "Webová stránka",
-  "settings.website.experimental":
-    "Experimentálne: verejná stránka vašej prevádzky.",
-  "settings.website.demo":
-    "Demo účet sa nikdy nesynchronizuje, takže webovú stránku nemá.",
   "settings.website.form.title": "Verejná stránka",
   "settings.website.form.description":
     "Základné údaje o vašej firme na vlastnej webovej adrese. Všetko, čo sem zadáte, je verejné, vrátane skorších verzií.",

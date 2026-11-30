@@ -71,7 +71,7 @@ Every business site lives under the one host `sites.finito.fit`, at
 - `apps/business-site/src/app/s/[slug]/page.test.tsx > business site page > serves the registered address while the row names a slug not registered yet`
 - `apps/business-site/src/app/s/[slug]/page.test.tsx > business site page > renders the row as escaped text with links, metadata and JSON-LD`
 - `apps/business-site/src/server/site-api.test.ts > registerSite > registers the slug read from the owner's data and revalidates its page`
-- `apps/native-app/src/features/settings/website/website-registration.test.ts > the site's address > is a path on the sites host`
+- `apps/native-app/src/features/website/website-registration.test.ts > the site's address > is a path on the sites host`
 
 That the proxy's matcher leaves `/_next/*` alone is its `config` export,
 which Next reads and no test does.

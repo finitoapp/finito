@@ -28,8 +28,9 @@ export const syncsBusinessSite = (account: {
 /**
  * The active account's site owner in the app Evolu, synced with the relay the
  * business site reads (`businessSiteTransports`) for as long as it is read:
- * the website screen writes under it, and `AppEvoluConsumers` keeps it read
- * while the account is active, so a save still leaves for the relay after the
+ * the Website tab writes under it, and `AppEvoluConsumers` keeps it read
+ * while the account is active and its website switch is on
+ * (business-site/0007), so a save still leaves for the relay after the
  * merchant moves on. The previous account's owner is released as soon as a
  * new one starts, as `cashuShardStoreAtom` releases its store. Only an
  * account that `syncsBusinessSite` syncs it.

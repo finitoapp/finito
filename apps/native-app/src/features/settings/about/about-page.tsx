@@ -3,8 +3,8 @@ import { useAtomValue } from "jotai"
 import Bug from "lucide-react-native/icons/bug"
 import DatabaseBackup from "lucide-react-native/icons/database-backup"
 import DatabaseZap from "lucide-react-native/icons/database-zap"
+import FlaskConical from "lucide-react-native/icons/flask-conical"
 import GitFork from "lucide-react-native/icons/git-fork"
-import Globe from "lucide-react-native/icons/globe"
 import ScrollText from "lucide-react-native/icons/scroll-text"
 import ShieldCheck from "lucide-react-native/icons/shield-check"
 import { Image, Platform } from "react-native"
@@ -22,7 +22,8 @@ export function AboutPage() {
   const { t } = useTranslation()
   const version = Constants.expoConfig?.version
   const versionCode = Constants.expoConfig?.android?.versionCode
-  // A demo account never syncs, so it has no website (demo-data/0001).
+  // A demo account never syncs, so it has none of the switchable features
+  // (demo-data/0001, navigation/0007).
   const isDemo = useAtomValue(accountAtom).demo !== null
 
   const label = (title: string, description: string) => (
@@ -139,19 +140,19 @@ export function AboutPage() {
             ),
             icon: <Icon icon={Bug} color="muted-foreground" />,
           },
-          // The business site is experimental, so it waits here rather than
-          // among the sales settings (business-site/0004).
+          // Features not ready for everyone are switched on here, per account
+          // (settings/0009).
           ...(isDemo
             ? []
             : [
                 {
                   kind: "link",
-                  href: "/settings/website",
+                  href: "/settings/features",
                   label: label(
-                    t("settings.website.title"),
-                    t("settings.website.experimental")
+                    t("settings.features.title"),
+                    t("settings.features.description")
                   ),
-                  icon: <Icon icon={Globe} color="muted-foreground" />,
+                  icon: <Icon icon={FlaskConical} color="muted-foreground" />,
                 } as const,
               ]),
         ]}

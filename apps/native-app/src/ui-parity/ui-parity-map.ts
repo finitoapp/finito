@@ -1964,12 +1964,13 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     status: "matched",
   },
   {
-    native: "src/features/settings/website/website-settings-page.tsx",
+    native: "src/features/website/website-page.tsx",
     web: [],
-    note: "Finito only: the business's public page at sites.finito.fit/<slug> (business-site/0004), which the web app does not offer.",
+    note: "Finito only: the business's public page at sites.finito.fit/<slug>, the Website tab once switched on (business-site/0007, navigation/0007), which the web app does not offer.",
     status: "matched",
     allowedDifferences: {
-      FadeHeader: "the screen's title, Website",
+      FadeHeader: "the tab's title, Website, with no Back",
+      MenuBarSpacer: "the room the bar takes under a tab's root screen",
       Card: "one card for the page's address and text, one for where the saved site stands",
       CardHeader: "each card's title, and the form's description",
       CardTitle: "each card's title",
@@ -1991,6 +1992,15 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
         "a refused address, a save still waiting for sync, or the site out of reach",
       AlertDescription: "the registration outcome's message",
       AlertAction: "the retry beside a registration that could not finish",
+    },
+  },
+  {
+    native: "src/features/settings/features/feature-toggles-page.tsx",
+    web: [],
+    note: "The web app offers no feature switches yet; only the native app sets up a business site (business-site/0007), the one feature switched here (settings/0009).",
+    status: "matched",
+    allowedDifferences: {
+      FadeHeader: "the screen's title, Experimental features",
     },
   },
   {

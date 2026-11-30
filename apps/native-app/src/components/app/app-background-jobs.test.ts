@@ -12,9 +12,17 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
  */
 const fake = vi.hoisted(() => {
   const consentListeners = new Set<() => void>()
+  const websiteListeners = new Set<() => void>()
   return {
     os: "web" as "web" | "android",
     events: [] as string[],
+    siteEvents: [] as string[],
+    websiteEnabled: false,
+    websiteListeners,
+    setWebsiteEnabled(value: boolean) {
+      this.websiteEnabled = value
+      for (const listener of websiteListeners) listener()
+    },
     fetchDepOptions: [] as unknown[],
     consent: null as 0 | 1 | null,
     consentListeners,
@@ -134,17 +142,44 @@ vi.mock("../../atoms/app-migrations.ts", async () => {
   const { atom } = await import("jotai")
   return { appMigrationsAtom: atom(null) }
 })
+// Reading the site owner is what syncs it (`businessSiteOwnerAtom`).
 vi.mock("../../atoms/business-site.ts", async () => {
   const { atom } = await import("jotai")
   return {
-    businessSiteOwnerAtom: atom({}),
-    // The site's registration has tests of its own.
-    syncsBusinessSite: () => false,
+    businessSiteOwnerAtom: atom(() => {
+      fake.siteEvents.push("read site owner")
+      return {}
+    }),
+    // Which accounts sync has tests of its own.
+    syncsBusinessSite: () => true,
   }
 })
-vi.mock("../../hooks/use-site-registration.ts", () => ({
-  useSiteRegistration: () => undefined,
-}))
+vi.mock("../../hooks/use-site-registration.ts", async () => {
+  const { useEffect } = await import("react")
+  return {
+    useSiteRegistration: () => {
+      useEffect(() => {
+        fake.siteEvents.push("register site")
+        return () => {
+          fake.siteEvents.push("stop registering")
+        }
+      }, [])
+    },
+  }
+})
+vi.mock("../../hooks/use-feature-enabled.ts", async () => {
+  const { useSyncExternalStore } = await import("react")
+  return {
+    useFeatureEnabled: () =>
+      useSyncExternalStore(
+        (listener) => {
+          fake.websiteListeners.add(listener)
+          return () => fake.websiteListeners.delete(listener)
+        },
+        () => fake.websiteEnabled
+      ),
+  }
+})
 vi.mock("@payky/core/modules/business-site/business-site-queries", () => ({
   businessSiteQuery: () => null,
 }))
@@ -256,6 +291,8 @@ describe("app background jobs and the service proxy consent", () => {
     reactActEnvironment.IS_REACT_ACT_ENVIRONMENT = true
     fake.os = "web"
     fake.events = []
+    fake.siteEvents = []
+    fake.websiteEnabled = false
     fake.fetchDepOptions = []
     fake.consent = null
   })
@@ -318,5 +355,26 @@ describe("app background jobs and the service proxy consent", () => {
     await new Promise((resolve) => setTimeout(resolve, 10))
 
     expect(fake.events).toHaveLength(3)
+  })
+
+  test("the business site syncs and registers only while the account's website switch is on (business-site/0007)", async () => {
+    await renderJobs()
+    await vi.waitFor(() => {
+      expect(fake.events).toEqual(["start app", "start cashu"])
+    })
+    expect(fake.siteEvents).toEqual([])
+
+    await act(async () => {
+      fake.setWebsiteEnabled(true)
+    })
+    await vi.waitFor(() => {
+      expect(fake.siteEvents).toEqual(["read site owner", "register site"])
+    })
+
+    // A published site stays online; it only stops being kept up to date.
+    await act(async () => {
+      fake.setWebsiteEnabled(false)
+    })
+    expect(fake.siteEvents.slice(2)).toEqual(["stop registering"])
   })
 })

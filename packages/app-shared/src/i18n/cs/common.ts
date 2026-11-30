@@ -92,6 +92,7 @@ export const csCommon = {
   "nav.pos": "Účty",
   "nav.settings": "Nastavení",
   "nav.stats": "Statistiky",
+  "nav.website": "Web",
   "notifications.empty.description":
     "Cokoli, co bude vyžadovat vaši pozornost, se objeví tady.",
   "notifications.empty.title": "Žádná oznámení",

@@ -1538,11 +1538,13 @@ export const csSettings = {
   "settings.accounts.remove.backupFirst.description":
     "Účet {name} není na žádném jiném zařízení a jeho recovery phrase není zálohovaná. Kdybyste ho teď odebrali, byl by nadobro ztracený.",
   "settings.accounts.remove.backupFirst.confirm": "Zálohovat",
+  "settings.features.title": "Experimentální funkce",
+  "settings.features.description":
+    "Vyzkoušejte funkce, které ještě nejsou hotové.",
+  "settings.features.website": "Webová stránka",
+  "settings.features.websiteDescription":
+    "Veřejná stránka vašeho podniku. Přidá do menu záložku Web a udržuje stránku aktuální.",
   "settings.website.title": "Webová stránka",
-  "settings.website.experimental":
-    "Experimentální: veřejná stránka vašeho podniku.",
-  "settings.website.demo":
-    "Demo účet se nikdy nesynchronizuje, takže webovou stránku nemá.",
   "settings.website.form.title": "Veřejná stránka",
   "settings.website.form.description":
     "Základní údaje o vaší firmě na vlastní webové adrese. Vše, co sem zadáte, je veřejné, včetně dřívějších verzí.",

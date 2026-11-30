@@ -45,6 +45,7 @@ import { captureReportedError } from "../../core/error-reporting.ts"
 import { nativeEnv } from "../../core/native-env.ts"
 import { nativeConsole, nativeRun } from "../../core/native-runtime.ts"
 import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
+import { useFeatureEnabled } from "../../hooks/use-feature-enabled.ts"
 import { useCanReachBanks } from "../../hooks/use-service-proxy.ts"
 import { useSiteRegistration } from "../../hooks/use-site-registration.ts"
 import { eetNativeCrypto } from "../../platform/eet-crypto"
@@ -307,13 +308,22 @@ function CashuBackgroundJobs() {
 }
 
 /**
- * Keeps the account's site owner syncing for as long as the account is
- * active (`businessSiteOwnerAtom`), not only while the website screen is
- * open, so a save still leaves for the relay after the merchant moves on,
- * and registers the saved site whenever its slug or `updatedAt` changes
+ * While the account's website switch is on (business-site/0007), keeps its
+ * site owner syncing (`businessSiteOwnerAtom`), not only while the Website
+ * tab is open, so a save still leaves for the relay after the merchant moves
+ * on, and registers the saved site whenever its slug or `updatedAt` changes
  * (`useSiteRegistration`), one saved offline or on another device included.
+ * Switched off, it registers nothing more and nothing writes under the
+ * owner, so a published site stays online as it last was.
+ * ponytail: the owner's sync, once started, still runs until the account
+ * switches or the app starts again (`businessSiteOwnerAtom` releases it only
+ * then); make the atom read the switch if an idle sync ever matters.
  */
 function BusinessSiteOwnerSync() {
+  return useFeatureEnabled("websiteEnabled") ? <BusinessSiteOwner /> : null
+}
+
+function BusinessSiteOwner() {
   const account = useAtomValue(accountAtom)
   const owner = useAtomValue(businessSiteOwnerAtom)
   return syncsBusinessSite(account) ? (

@@ -1,6 +1,6 @@
 # 0004 Only Finito sets up a business site, and a demo account has none
 
-Status: accepted
+Status: superseded by business-site/0007
 Date: 2026-11-29
 
 ## Context
