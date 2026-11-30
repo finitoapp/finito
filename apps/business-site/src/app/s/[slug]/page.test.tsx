@@ -13,6 +13,7 @@ import {
 import {
   createMemoryStore,
   createTestSiteOwner,
+  testNoProductLibrary,
   testSiteRow,
   testSlug,
   testUpdatedAt,
@@ -31,6 +32,7 @@ const serve = (
     registry,
     readSite,
     readOffers: async () => ok({ offers: [], sections: [], lines: [] }),
+    ...testNoProductLibrary,
     revalidatePath: () => undefined,
     corsOrigins: new Set(),
   })

@@ -13,6 +13,10 @@ import {
   TimestampMs,
 } from "@payky/core/modules/shared/schema"
 import type { OfferRows } from "@payky/core/runtime/business-site-reader"
+import {
+  createTestLibraryProduct,
+  testProductLibrary,
+} from "@payky/core/testing/product-library"
 import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import type { SiteDeps } from "../../../../server/site-deps"
@@ -20,6 +24,7 @@ import { loadSiteDeps } from "../../../../server/site-deps"
 import { createJsonSiteRegistry } from "../../../../server/site-registry"
 import {
   createTestSiteOwner,
+  testNoProductLibrary,
   testSiteRow,
 } from "../../../../server/site-test-fixtures"
 import MenuPage, { generateMetadata } from "./page"
@@ -70,6 +75,7 @@ const lineRow = (
     currency: "CZK",
     availability: null,
     sortOrder: NonNegativeInteger(0),
+    libraryProductId: null,
     ...values,
   }) satisfies OfferLineRow
 
@@ -126,14 +132,28 @@ const linkedSite = (values: Parameters<typeof testSiteRow>[0] = {}) =>
     ...values,
   })
 
+/** Soups known to the library: broth with a picture, goulash soup without. */
+const testLibrary = {
+  ...testProductLibrary,
+  products: [
+    createTestLibraryProduct({ id: "broth", image: "broth.3f9a" }),
+    createTestLibraryProduct({ id: "goulash-soup" }),
+  ],
+}
+
 const serve = ({
   readSite = async () => ok(linkedSite()),
   readOffers = async () => ok(testOfferRows),
-}: Partial<Pick<SiteDeps, "readSite" | "readOffers">> = {}) => {
+  loadProductLibrary = async () => ok(testLibrary),
+}: Partial<
+  Pick<SiteDeps, "readSite" | "readOffers" | "loadProductLibrary">
+> = {}) => {
   const deps: SiteDeps = {
     registry: createJsonSiteRegistry({ bistro: createTestSiteOwner() }),
     readSite,
     readOffers: vi.fn(readOffers),
+    loadProductLibrary,
+    productLibraryBaseUrl: "https://products.test",
     revalidatePath: () => undefined,
     corsOrigins: new Set(),
   }
@@ -197,6 +217,52 @@ describe("business site menu page", () => {
     for (const left of ["Chléb", "Dezerty", "Štrúdl", "Nápoje"])
       expect(html).not.toContain(left)
     expect(html.indexOf("Vývar")).toBeLessThan(html.indexOf("Gulášovka"))
+  })
+
+  test("leads a line with its library picture, dimmed when sold out, and none without one", async () => {
+    const [broth, goulashSoup, ...rest] = testOfferRows.lines
+    if (broth === undefined || goulashSoup === undefined)
+      throw new Error("No soups.")
+    serve({
+      readOffers: async () =>
+        ok({
+          ...testOfferRows,
+          lines: [
+            { ...broth, libraryProductId: name("broth") },
+            // Known to the library, but with no picture.
+            { ...goulashSoup, libraryProductId: name("goulash-soup") },
+            ...rest,
+          ],
+        }),
+    })
+    const html = await render()
+
+    expect(html.match(/<img /gu)).toHaveLength(1)
+    expect(html).toMatch(
+      /<li class="[^"]*items-center[^"]*text-muted-foreground"><img class="[^"]*opacity-50" src="https:\/\/products\.test\/v1\/img\/broth\.3f9a-256\.webp" alt="" width="64" height="64" loading="lazy"\/><div[^>]*><span[^>]*>Vývar<\/span>/u
+    )
+    expect(html).toMatch(
+      /<li class="[^"]*items-baseline[^"]*"><div[^>]*><span[^>]*>Gulášovka/u
+    )
+  })
+
+  test("shows the lines without pictures when the library cannot be loaded", async () => {
+    serve({
+      readOffers: async () =>
+        ok({
+          ...testOfferRows,
+          lines: testOfferRows.lines.map((line) => ({
+            ...line,
+            libraryProductId: name("broth"),
+          })),
+        }),
+      ...testNoProductLibrary,
+    })
+    const html = await render()
+
+    expect(html).not.toContain("<img")
+    expect(html).toContain(">Vývar</span>")
+    expect(html).toContain(">Gulášovka</span>")
   })
 
   test("answers 200 with a note and a link back to the site when no offer is live", async () => {

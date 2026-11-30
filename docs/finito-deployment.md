@@ -237,6 +237,7 @@ are to register.
 | `BUSINESS_SITE_REGISTRY_JSON` | unset once Upstash is connected (see below) |
 | `BUSINESS_SITE_EVOLU_RELAY` | unset (`wss://evolu.linky.fit/`, `businessSiteRelayUrl`) |
 | `BUSINESS_SITE_CORS_ORIGINS` | unset (default `https://app.finito.fit,https://edge.app.finito.fit`) |
+| `PRODUCT_LIBRARY_BASE_URL` | unset (default `https://products.finito.fit`, the menu's pictures, offer/0005) |
 
 `src/server/site-env.ts` reads them per request. An invalid value fails
 every request with "Invalid business site environment." and logs nothing
