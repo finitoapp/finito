@@ -8,8 +8,18 @@ import { parse } from "date-fns"
  * across the change is drawn an hour off.
  */
 
-/** How wide an hour is drawn, in px. */
-export const timelineHourWidth = 96
+/** How wide an hour is drawn at least, in px. */
+export const timelineHourWidth = 72
+
+/**
+ * How wide each of `hours` is drawn in a `viewport` px wide: wide enough to
+ * fill it on a wide window, never under `timelineHourWidth`, below which the
+ * timeline scrolls instead. Whole px, so the filled hours never overflow it.
+ */
+export const timelineHourWidthIn = (viewport: number, hours: number): number =>
+  hours <= 0
+    ? timelineHourWidth
+    : Math.max(timelineHourWidth, Math.floor(viewport / hours))
 
 /** The day, `[from, to)` in epoch ms (`dayBounds`). */
 interface Day {
@@ -50,13 +60,14 @@ export const timelineFirstHour = (
 export const timelineBlock = (
   reservation: Pick<Reservation, "startAt" | "endAt">,
   day: Day,
-  firstHour: number
+  firstHour: number,
+  hourWidth: number = timelineHourWidth
 ): { readonly left: number; readonly width: number } => {
   const start = minuteOfDay(reservation.startAt, day)
   const end = minuteOfDay(reservation.endAt, day)
   return {
-    left: ((start - firstHour * 60) / 60) * timelineHourWidth,
-    width: (Math.max(end - start, 0) / 60) * timelineHourWidth,
+    left: ((start - firstHour * 60) / 60) * hourWidth,
+    width: (Math.max(end - start, 0) / 60) * hourWidth,
   }
 }
 
@@ -69,11 +80,13 @@ export const timelineScrollX = ({
   firstHour,
   now,
   firstStart,
+  hourWidth = timelineHourWidth,
 }: {
   readonly day: Day
   readonly firstHour: number
   readonly now: number
   readonly firstStart: number | undefined
+  readonly hourWidth?: number
 }): number => {
   const shown =
     now >= day.from && now < day.to
@@ -81,5 +94,5 @@ export const timelineScrollX = ({
       : firstStart === undefined
         ? firstHour * 60
         : minuteOfDay(firstStart, day)
-  return Math.max(0, ((shown - 60 - firstHour * 60) / 60) * timelineHourWidth)
+  return Math.max(0, ((shown - 60 - firstHour * 60) / 60) * hourWidth)
 }

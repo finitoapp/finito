@@ -34,8 +34,19 @@ const GutterContext = createContext(0)
 export const paneGap = 24
 
 /**
+ * The screens that take a wide window's whole width: home and the bill, as
+ * web's `lg:max-w-none`, and the reservations' day, whose timeline and side
+ * column need the room (`reservations-page.tsx`).
+ */
+const fullWidthPaths: ReadonlySet<string> = new Set([
+  "/",
+  "/bill",
+  "/reservations",
+])
+
+/**
  * On web, the screens in a centered column as web-app's `PhoneViewport`
- * (`max-w-xl`), except home and the bill on a wide window, as the
+ * (`max-w-xl`), except the `fullWidthPaths` on a wide window, as the
  * `lg:max-w-none` of their routes there; home's keypad and onboarding narrow
  * themselves as on web. Native screens take the device's width. Beside the
  * menu's sidebar the column centres in what the sidebar leaves. With
@@ -57,7 +68,7 @@ export function WebColumn({
   const windowWidth = useWindowDimensions().width
   if (Platform.OS !== "web") return children
   const fullWidth =
-    windowWidth >= WIDE_WINDOW_PX && (pathname === "/" || pathname === "/bill")
+    windowWidth >= WIDE_WINDOW_PX && fullWidthPaths.has(pathname)
   const columnWidth = panes ? 2 * maxWidth.xl + paneGap : maxWidth.xl
   const gutter =
     fullWidth || panes

@@ -4,7 +4,7 @@ import type { DateString, TimeOfDay } from "@payky/core/modules/shared/schema"
 import type { TableRow } from "@payky/core/modules/table/table"
 import { set } from "date-fns"
 import Lock from "lucide-react-native/icons/lock"
-import { useRef } from "react"
+import { useRef, useState } from "react"
 import { ScrollView, type ScrollViewInstance } from "react-native"
 import { Text, View, XStack, YStack } from "tamagui"
 import { Icon } from "../../components/ui/icon.tsx"
@@ -26,7 +26,7 @@ import { bookingBadge } from "./reservation-status.ts"
 import {
   timelineBlock,
   timelineFirstHour,
-  timelineHourWidth,
+  timelineHourWidthIn,
   timelineScrollX,
 } from "./reservation-timeline.ts"
 
@@ -98,6 +98,8 @@ export function ReservationTimeline({
   const { t } = useTranslation()
   const locale = useLocale()
   const scrollRef = useRef<ScrollViewInstance>(null)
+  // The scroll's own width, which a wide window's hours stretch to fill.
+  const [viewport, setViewport] = useState(0)
   const drawn = reservations.filter(isDrawn)
   if (drawn.length === 0) return null
 
@@ -135,11 +137,13 @@ export function ReservationTimeline({
     { length: 24 - firstHour },
     (_, index) => firstHour + index
   )
+  const hourWidth = timelineHourWidthIn(viewport, hours.length)
   const scrollX = timelineScrollX({
     day: bounds,
     firstHour,
     now,
     firstStart: drawn[0]?.startAt,
+    hourWidth,
   })
 
   return (
@@ -166,16 +170,17 @@ export function ReservationTimeline({
           ref={scrollRef}
           horizontal
           style={{ flex: 1 }}
-          onLayout={() =>
+          onLayout={(event) => {
+            setViewport(event.nativeEvent.layout.width)
             scrollRef.current?.scrollTo({ x: scrollX, animated: false })
-          }
+          }}
         >
-          <View w={hours.length * timelineHourWidth}>
+          <View w={hours.length * hourWidth}>
             <XStack h={headerHeight}>
               {hours.map((hour) => (
                 <Text
                   key={hour}
-                  w={timelineHourWidth}
+                  w={hourWidth}
                   fontSize={fontSize.xs}
                   lineHeight={fontSize.xs}
                   color="muted-foreground"
@@ -191,7 +196,12 @@ export function ReservationTimeline({
                   <TimelineBlock
                     key={reservation.id}
                     reservation={reservation}
-                    {...timelineBlock(reservation, bounds, firstHour)}
+                    {...timelineBlock(
+                      reservation,
+                      bounds,
+                      firstHour,
+                      hourWidth
+                    )}
                   />
                 ))}
               </View>

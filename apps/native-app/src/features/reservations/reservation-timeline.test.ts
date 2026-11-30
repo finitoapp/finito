@@ -9,6 +9,7 @@ import {
   timelineBlock,
   timelineFirstHour,
   timelineHourWidth,
+  timelineHourWidthIn,
   timelineScrollX,
 } from "./reservation-timeline.ts"
 
@@ -52,5 +53,24 @@ describe("the day's timeline", () => {
     expect(scroll(at(10, 0, 2), at(18))).toBe(9 * timelineHourWidth)
     expect(scroll(at(10, 0, 2), at(8, 30))).toBe(0)
     expect(scroll(at(10, 0, 2))).toBe(0)
+  })
+
+  test("stretches its hours to fill a wide viewport, never below the least width", () => {
+    expect(timelineHourWidthIn(1700, 16)).toBe(106)
+    expect(16 * timelineHourWidthIn(1700, 16)).toBeLessThanOrEqual(1700)
+    expect(timelineHourWidthIn(700, 16)).toBe(timelineHourWidth)
+    expect(timelineHourWidthIn(0, 16)).toBe(timelineHourWidth)
+    expect(
+      timelineBlock({ startAt: at(18), endAt: at(20, 30) }, day, 8, 106)
+    ).toEqual({ left: 10 * 106, width: 2.5 * 106 })
+    expect(
+      timelineScrollX({
+        day,
+        firstHour: 8,
+        now: at(19, 30),
+        firstStart: undefined,
+        hourWidth: 106,
+      })
+    ).toBe(10.5 * 106)
   })
 })
