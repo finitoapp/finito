@@ -48,7 +48,7 @@ only.
 ## Consequences
 
 - The site belongs to the account, not the app: its owner comes from the
-  master key, so a Payky account opened in Finito sets up the same site.
+  account's Evolu owner, so a Payky account opened in Finito sets up the same site.
 - A demo account cannot try the website screen.
 
 ## Enforced by

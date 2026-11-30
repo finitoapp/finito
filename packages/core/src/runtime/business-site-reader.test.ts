@@ -6,6 +6,7 @@ import {
   createWebSocket,
   Port,
   RelayUrl,
+  testAppOwner,
   testCreateRun,
 } from "@evolu/common"
 import {
@@ -21,7 +22,6 @@ import {
   deriveBusinessSiteOwner,
 } from "../modules/business-site/business-site-owner.ts"
 import { SiteSlugSchema } from "../modules/business-site/business-site-types.ts"
-import { createMasterKey } from "../modules/shared/key-derivation.ts"
 import { NonEmptyString255 } from "../modules/shared/schema.ts"
 import { readBusinessSite } from "./business-site-reader.ts"
 import { setupRunWithEvoluDeps } from "./node-evolu.ts"
@@ -58,7 +58,7 @@ const saveSite = async (relayUrl: RelayUrl) => {
     await setupRunWithEvoluDeps("memory", { createWebSocket })
   )
   const evolu = stack.use(await env.run.ok(createTestAppEvolu()))
-  const owner = deriveBusinessSiteOwner(createMasterKey())
+  const owner = deriveBusinessSiteOwner(evolu.appOwner)
   stack.defer(evolu.useOwner(owner, businessSiteTransports(owner.id, relayUrl)))
   const run = stack.use(testCreateRun({ evolu }))
   const save = (slug: string) =>
@@ -138,7 +138,7 @@ describe("readBusinessSite", () => {
   test("answers null for an owner the relay holds nothing of", async () => {
     await using relay = await startRelay()
     await using run = createRun({ createWebSocket })
-    const owner = deriveBusinessSiteOwner(createMasterKey())
+    const owner = deriveBusinessSiteOwner(testAppOwner)
 
     expect(
       await run(
@@ -152,7 +152,7 @@ describe("readBusinessSite", () => {
 
   test("fails, never answering null, when the relay cannot be reached", async () => {
     await using run = createRun({ createWebSocket })
-    const owner = deriveBusinessSiteOwner(createMasterKey())
+    const owner = deriveBusinessSiteOwner(testAppOwner)
 
     expect(
       await run(

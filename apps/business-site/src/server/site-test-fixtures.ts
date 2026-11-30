@@ -1,10 +1,16 @@
-import { createSharedReadonlyOwner, DateIso, sqliteTrue } from "@evolu/common"
+import {
+  createAppOwner,
+  createOwnerSecret,
+  createRandomBytes,
+  createSharedReadonlyOwner,
+  DateIso,
+  sqliteTrue,
+} from "@evolu/common"
 import { deriveBusinessSiteOwner } from "@payky/core/modules/business-site/business-site-owner"
 import {
   businessSiteId,
   SiteSlugSchema,
 } from "@payky/core/modules/business-site/business-site-types"
-import { createMasterKey } from "@payky/core/modules/shared/key-derivation"
 import { NonEmptyString255 } from "@payky/core/modules/shared/schema"
 import type { BusinessSiteRead } from "@payky/core/runtime/business-site-reader"
 import type { RegistryStore } from "./site-registry"
@@ -43,7 +49,11 @@ export const createMemoryStore = () => {
 
 /** The readonly half of a fresh account's site owner. */
 export const createTestSiteOwner = () =>
-  createSharedReadonlyOwner(deriveBusinessSiteOwner(createMasterKey()))
+  createSharedReadonlyOwner(
+    deriveBusinessSiteOwner(
+      createAppOwner(createOwnerSecret({ randomBytes: createRandomBytes() }))
+    )
+  )
 
 export const testSlug = (slug: string) => SiteSlugSchema.parse(slug)
 

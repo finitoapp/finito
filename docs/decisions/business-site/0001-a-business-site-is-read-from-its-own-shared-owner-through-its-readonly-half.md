@@ -25,8 +25,10 @@ Each account has a site owner, a `SharedOwner` that holds its business site
 and nothing else, and the site reads it through its readonly half.
 
 - **The owner.** `deriveBusinessSiteOwner` derives it from the account's
-  master key at `m/83696968'/39'/0'/24'/2'`, so every device of the account
-  and a restore from the recovery phrase get the same one. It syncs through
+  Evolu owner as Evolu derives a shard owner (`deriveShardOwner`, SLIP-21
+  over the owner's encryption key, label `["businessSite"]`), so every device
+  of the account and a restore from the recovery phrase get the same one, and
+  it takes no path in the master key's BIP-85 tree, which Linky shares. It syncs through
   `wss://evolu.linky.fit` (`businessSiteRelayUrl`), for Finito and the site
   alike.
 - **The row.** One `businessSite` row at a constant id (`businessSiteId`):
@@ -69,17 +71,16 @@ and nothing else, and the site reads it through its readonly half.
 - The reader depends on Evolu's wire protocol. An Evolu upgrade that changes
   the request header fails its assertion and the reader's tests; once Evolu
   syncs readonly owners, the reader can become `useOwner(readonlyOwner)`.
-- The derivation path is pinned: a changed path would orphan every
-  registered site, whose slug maps to an owner nothing writes any more.
-  Linky's cross-app vector table should reserve the path too, which is a
-  follow-up in Linky.
+- The derivation is pinned: a changed label, or an account whose Evolu
+  owner changed, would orphan its registered site, whose slug maps to an
+  owner nothing writes any more.
 - Retention and quota on `evolu.linky.fit` are Linky's.
 
 ## Enforced by
 
 - `packages/core/src/modules/business-site/business-site-isolation.test.ts > the business site table is isolated > only business-site-actions.ts writes it`
 - `packages/core/src/modules/business-site/business-site-actions.test.ts > saveBusinessSite > writes the row under the site owner, never the app owner`
-- `packages/core/src/modules/business-site/business-site-owner.test.ts > business site owner derivation > derives the pinned site owner from the cross-app master secret`
+- `packages/core/src/modules/business-site/business-site-owner.test.ts > business site owner derivation > derives the pinned site owner from the account's Evolu owner`
 - `packages/core/src/runtime/business-site-reader.test.ts > readBusinessSite > reads the row a site owner wrote through its readonly half`
 - `packages/core/src/runtime/business-site-reader.test.ts > readBusinessSite > answers null for an owner the relay holds nothing of`
 - `packages/core/src/runtime/business-site-reader.test.ts > readBusinessSite > fails, never answering null, when the relay cannot be reached`

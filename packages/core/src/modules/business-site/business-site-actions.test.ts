@@ -2,7 +2,6 @@ import { testCreateRun } from "@evolu/common"
 import { describe, expect, test } from "vitest"
 
 import { createEvoluTest } from "../../testing/evolu.ts"
-import { createMasterKey } from "../shared/key-derivation.ts"
 import { NonEmptyString255 } from "../shared/schema.ts"
 import { saveBusinessSite } from "./business-site-actions.ts"
 import { deriveBusinessSiteOwner } from "./business-site-owner.ts"
@@ -25,7 +24,7 @@ describe("saveBusinessSite", () => {
     await using testEvolu = await createEvoluTest()
     const { evolu } = testEvolu
     await using run = testCreateRun({ evolu })
-    const owner = deriveBusinessSiteOwner(createMasterKey())
+    const owner = deriveBusinessSiteOwner(evolu.appOwner)
 
     await run.ok(saveBusinessSite({ owner, ...site }))
     await run.ok(saveBusinessSite({ owner, ...site, published: false }))
