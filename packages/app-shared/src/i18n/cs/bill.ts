@@ -139,8 +139,10 @@ export const csBill = {
   "reservations.approval.rejected": "Odmítnuto",
   "reservations.back": "Zpět",
   "reservations.date.label": "Datum",
+  "reservations.day.closed": "V tento den je zavřeno",
   "reservations.day.empty": "Na tento den nejsou žádné rezervace.",
   "reservations.day.next": "Další den",
+  "reservations.day.open": "Otevřeno {hours}",
   "reservations.day.pick": "Den",
   "reservations.day.previous": "Předchozí den",
   "reservations.day.title": "Rezervace dne",
@@ -157,6 +159,7 @@ export const csBill = {
   "reservations.form.newBlock": "Nová blokace",
   "reservations.guests": "Hosté: {value}",
   "reservations.issue.noTable": "{name} nemá stůl",
+  "reservations.issue.outsideOpeningHours": "{name} je mimo otevírací dobu",
   "reservations.issue.overlap": "{table}: {first} a {second} se překrývají",
   "reservations.issue.overlapWith": "{table}: překryv s rezervací {other}",
   "reservations.issue.tooManyGuests":

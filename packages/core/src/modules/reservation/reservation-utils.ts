@@ -45,7 +45,7 @@ const holdsTable = (reservation: Reservation): boolean =>
   reservation.kind === "block" ||
   (reservation.approval !== "rejected" && reservation.approval !== "canceled")
 
-/** What the screens warn of; nothing refuses it (reservation/0004). */
+/** What the screens warn of; nothing refuses it (reservation/0006). */
 export type ReservationIssue =
   | {
       /** Two reservations hold one table at once; ends that touch do not. */
@@ -62,20 +62,31 @@ export type ReservationIssue =
       readonly seatCount: PositiveInteger
     }
   | {
-      /** An approved booking, not over yet and not seated, with no table. */
+      /**
+       * An approved booking, not over yet and not seated, with no table,
+       * where the business has tables.
+       */
       readonly type: "noTable"
+      readonly reservationId: ReservationId
+    }
+  | {
+      /** A reservation that does not fit the opening hours of its day. */
+      readonly type: "outsideOpeningHours"
       readonly reservationId: ReservationId
     }
 
 /**
- * The issues among `reservations` (reservation/0004): overlaps on a table,
+ * The issues among `reservations` (reservation/0006): overlaps on a table,
  * blocks included; a party larger than its table's `seatCount`, never with
  * an unknown count; an approved, upcoming booking not over by `now` without a
- * table. A rejected or canceled booking holds no table and raises none.
+ * table, while `tables` holds any; and one outside `openingHours`
+ * (`outsideOpeningHours`), unless they are `null`, unknown or switched off. A
+ * rejected or canceled booking holds no table and raises none.
  */
 export const reservationIssues = ({
   reservations,
   tables,
+  openingHours,
   now,
 }: {
   readonly reservations: ReadonlyArray<Reservation>
@@ -83,6 +94,7 @@ export const reservationIssues = ({
     readonly id: TableId
     readonly seatCount: PositiveInteger | null
   }>
+  readonly openingHours: OpeningHoursData | null
   readonly now: TimestampMs
 }): ReadonlyArray<ReservationIssue> => {
   const held = reservations.filter(holdsTable)
@@ -109,7 +121,8 @@ export const reservationIssues = ({
   const bookingIssues = held.flatMap((reservation): Array<ReservationIssue> => {
     if (reservation.kind !== "booking") return []
     if (reservation.tableId === null)
-      return reservation.approval === "approved" &&
+      return tables.length > 0 &&
+        reservation.approval === "approved" &&
         reservation.visit === "upcoming" &&
         reservation.endAt > now
         ? [{ type: "noTable", reservationId: reservation.id }]
@@ -128,7 +141,17 @@ export const reservationIssues = ({
       : []
   })
 
-  return [...overlaps, ...bookingIssues]
+  const outside =
+    openingHours === null
+      ? []
+      : held.flatMap(
+          (reservation): Array<ReservationIssue> =>
+            outsideOpeningHours(reservation, openingHours)
+              ? [{ type: "outsideOpeningHours", reservationId: reservation.id }]
+              : []
+        )
+
+  return [...overlaps, ...bookingIssues, ...outside]
 }
 
 /**

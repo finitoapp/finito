@@ -52,10 +52,10 @@ import { useOpenDetail } from "../../hooks/use-open-detail.ts"
 import { useRunToast } from "../../hooks/use-run-toast.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { fontSize, fontWeight } from "../../theme/tokens.ts"
+import { formatIntervals } from "../shared/format-opening-intervals.ts"
 import {
   type DraftWeek,
   formatDateRange,
-  formatIntervals,
   parseDraftWeek,
   today,
 } from "./opening-hours-form.ts"

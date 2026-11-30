@@ -96,6 +96,7 @@ import {
 } from "./reservation-day.ts"
 import { approvalBadges, visitBadges } from "./reservation-status.ts"
 import { ReservationTableDialog } from "./reservation-table-dialog.tsx"
+import { useOpeningHours } from "./use-opening-hours.ts"
 import { useReservationStatus } from "./use-reservation-status.ts"
 
 const saveErrorKeys = {
@@ -255,7 +256,7 @@ function ReservationLoader({ id }: { readonly id: ReservationId }) {
 
 /**
  * What needs a look about the reservation as saved, among its day's
- * (reservation/0004); nothing when all is well.
+ * (reservation/0006); nothing when all is well.
  */
 function ReservationIssues({
   owner,
@@ -270,9 +271,11 @@ function ReservationIssues({
   const { from, to } = dayBounds(
     dateToDateString(new Date(reservation.startAt))
   )
-  const reservations = decodeReservations(
-    useEvoluQuery(reservationsBetweenQuery(owner.id, from, to)).data
-  )
+  const dayQuery = reservationsBetweenQuery(owner.id, from, to)
+  usePreloadEvoluQueries([dayQuery])
+  // Before the day's read suspends, so the hours load with it.
+  const openingHours = useOpeningHours()
+  const reservations = decodeReservations(useEvoluQuery(dayQuery).data)
   const now = useNow([reservation.endAt]).getTime()
   const names = new Map(reservations.map((r) => [r.id, r.name]))
   const tableNames = new Map(tables.map((table) => [table.id, table.name]))
@@ -296,9 +299,13 @@ function ReservationIssues({
         })
       case "noTable":
         return t("reservations.issue.noTable", { name: reservation.name })
+      case "outsideOpeningHours":
+        return t("reservations.issue.outsideOpeningHours", {
+          name: reservation.name,
+        })
     }
   }
-  const lines = reservationIssues({ reservations, tables, now })
+  const lines = reservationIssues({ reservations, tables, openingHours, now })
     .filter((issue) => issueReservationIds(issue).includes(reservation.id))
     .map(describe)
   if (lines.length === 0) return null

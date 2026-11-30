@@ -37,7 +37,7 @@ ui-parity map lists the reservation screens as Finito's only.
   has no tab, and it syncs no reservation owner.
 - **The day list** cuts days on the device's clock (`startOfDay` and the next
   midnight), lists the day's reservations by start, the bookings waiting for
-  approval on any day ahead, and the warnings of reservation/0004, and offers
+  approval on any day ahead, and the warnings of reservation/0006, and offers
   one step by a booking's state: approve or reject one waiting, seat an
   approved one or mark it a no-show, complete a seated one. Rejecting asks
   for an optional reason.

@@ -1,6 +1,7 @@
 import type { OwnerId } from "@evolu/common"
 import { formatDateTime, formatTime } from "@payky/app-shared/format-date"
 import { useNow } from "@payky/app-shared/use-now"
+import { openingHoursOn } from "@payky/core/modules/opening-hours/opening-hours-utils"
 import {
   pendingReservationsQuery,
   reservationsBetweenQuery,
@@ -56,6 +57,7 @@ import { useFeatureEnabled } from "../../hooks/use-feature-enabled.ts"
 import { useOpenDetail } from "../../hooks/use-open-detail.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { fontSize, fontWeight } from "../../theme/tokens.ts"
+import { formatIntervals } from "../shared/format-opening-intervals.ts"
 import { RejectDialog } from "./reject-dialog.tsx"
 import { dayBounds, defaultStartAt, shiftDay } from "./reservation-day.ts"
 import {
@@ -65,6 +67,7 @@ import {
   reservationQuickActions,
 } from "./reservation-status.ts"
 import { ReservationTimeline } from "./reservation-timeline.tsx"
+import { useOpeningHours } from "./use-opening-hours.ts"
 import { useReservationStatus } from "./use-reservation-status.ts"
 
 /**
@@ -111,6 +114,9 @@ function Reservations() {
         day={day}
         onChange={(next) => setSelectedDay(next === today() ? null : next)}
       />
+      <Suspense fallback={null}>
+        <DayOpeningHours day={day} />
+      </Suspense>
       <XStack gap={8}>
         <Button
           flex={1}
@@ -177,6 +183,30 @@ function DayBar({
   )
 }
 
+/**
+ * The day's opening hours under the day bar, or that the business is closed
+ * that day (`openingHoursOn`); nothing while the hours are switched off or
+ * not set.
+ */
+function DayOpeningHours({ day }: { readonly day: DateString }) {
+  const { t } = useTranslation()
+  const openingHours = useOpeningHours()
+  if (openingHours === null) return null
+  const { intervals } = openingHoursOn(day, openingHours)
+  return (
+    <Text
+      text="center"
+      fontSize={fontSize.sm}
+      lineHeight={fontSize.sm}
+      color="muted-foreground"
+    >
+      {intervals.length === 0
+        ? t("reservations.day.closed")
+        : t("reservations.day.open", { hours: formatIntervals(intervals) })}
+    </Text>
+  )
+}
+
 function DayReservations({
   owner,
   day,
@@ -191,6 +221,8 @@ function DayReservations({
   // already over are left out below, as `now` passes their end.
   const pendingQuery = pendingReservationsQuery(owner, dayBounds(today()).from)
   usePreloadEvoluQueries([dayQuery, pendingQuery, tablesQuery])
+  // Before the reads below suspend, so the hours load with the day.
+  const openingHours = useOpeningHours()
   const reservations = decodeReservations(useEvoluQuery(dayQuery).data)
   const pendingRows = decodeReservations(useEvoluQuery(pendingQuery).data)
   const tables = useEvoluQuery(tablesQuery).data
@@ -208,7 +240,7 @@ function DayReservations({
     (reservation): reservation is ReservationBooking =>
       reservation.kind === "booking" && reservation.endAt > now
   )
-  const issues = reservationIssues({ reservations, tables, now })
+  const issues = reservationIssues({ reservations, tables, openingHours, now })
 
   return (
     <>
@@ -234,6 +266,13 @@ function DayReservations({
           day={day}
           reservations={reservations}
           tables={tables}
+          opens={
+            openingHours === null
+              ? []
+              : openingHoursOn(day, openingHours).intervals.map(
+                  (interval) => interval.opens
+                )
+          }
           now={now}
         />
       ) : null}
@@ -256,7 +295,7 @@ function DayReservations({
 }
 
 /**
- * What needs a look on the day (reservation/0004), one line each, opening
+ * What needs a look on the day (reservation/0006), one line each, opening
  * the reservation it names (an overlap's earlier one).
  */
 function IssueList({
@@ -322,6 +361,13 @@ const useIssueText = (
         return {
           reservationId: issue.reservationId,
           text: t("reservations.issue.noTable", {
+            name: name(issue.reservationId),
+          }),
+        }
+      case "outsideOpeningHours":
+        return {
+          reservationId: issue.reservationId,
+          text: t("reservations.issue.outsideOpeningHours", {
             name: name(issue.reservationId),
           }),
         }

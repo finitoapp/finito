@@ -1,5 +1,6 @@
 import type { Reservation } from "@payky/core/modules/reservation/reservation-types"
-import type { TimestampMs } from "@payky/core/modules/shared/schema"
+import type { TimeOfDay, TimestampMs } from "@payky/core/modules/shared/schema"
+import { parse } from "date-fns"
 
 /*
  * The wide window's timeline of a day: its hours across, on the device's wall
@@ -26,14 +27,24 @@ const minuteOfDay = (at: number, day: Day): number => {
 
 /**
  * The first hour drawn: 08:00, or earlier so that every start in `starts`
- * (epoch ms) shows; one from the day before starts the timeline at
- * midnight. The timeline always ends at the next midnight.
+ * (epoch ms) and every opening in `opens` (the day's opening intervals)
+ * shows; one from the day before starts the timeline at midnight. The
+ * timeline always ends at the next midnight.
  */
 export const timelineFirstHour = (
   day: Day,
-  starts: ReadonlyArray<number>
+  starts: ReadonlyArray<number>,
+  opens: ReadonlyArray<TimeOfDay> = []
 ): number =>
-  Math.floor(Math.min(8 * 60, ...starts.map((at) => minuteOfDay(at, day))) / 60)
+  Math.floor(
+    Math.min(
+      8 * 60,
+      ...starts.map((at) => minuteOfDay(at, day)),
+      ...opens.map((time) =>
+        minuteOfDay(parse(time, "HH:mm", new Date(day.from)).getTime(), day)
+      )
+    ) / 60
+  )
 
 /** Where a reservation's block sits, in px from the timeline's left edge. */
 export const timelineBlock = (

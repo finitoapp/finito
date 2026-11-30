@@ -1,6 +1,6 @@
 # 0004 Overlaps, too many guests, an approved booking without a table and a reservation outside opening hours are warnings
 
-Status: accepted
+Status: superseded by reservation/0006
 Date: 2026-11-30
 
 ## Context
