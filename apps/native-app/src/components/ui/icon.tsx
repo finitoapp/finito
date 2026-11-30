@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react-native"
-import { useTheme } from "tamagui"
+import { useAppColors } from "../../theme/app-colors.ts"
 import type { ThemeColor } from "../../theme/themes.ts"
 
 export interface IconProps {
@@ -19,6 +19,12 @@ export interface IconProps {
  * `import ArrowLeft from "lucide-react-native/icons/arrow-left"`, never from
  * the package root: Metro does not tree-shake, and the root pulls in all
  * ~1,900 icons (+2 MB of bytecode). Type-only imports of the root are fine.
+ *
+ * The color comes from `useAppColors`, a React context, not Tamagui's
+ * `useTheme`: a tab kept mounted under React's `Activity` (navigation/0006)
+ * misses Tamagui's theme change while hidden, and its icons kept the old
+ * theme's color once shown again, beside labels that follow it through CSS
+ * variables. A context change reaches a hidden tree too.
  */
 export function Icon({
   icon: LucideComponent,
@@ -26,11 +32,11 @@ export function Icon({
   color = "color",
   strokeWidth = 2,
 }: IconProps) {
-  const theme = useTheme()
+  const colors = useAppColors()
   return (
     <LucideComponent
       size={size}
-      color={theme[color]?.val}
+      color={colors[color]}
       strokeWidth={strokeWidth}
     />
   )
