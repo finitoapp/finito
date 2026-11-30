@@ -34,6 +34,7 @@ import {
   markRecoveryPhraseVerified,
   requireNotOnboarded,
   setEnabledHomeModes,
+  setFeatureEnabled,
   setKeypadTaxRate,
   updateTipSettings,
 } from "./app-settings-actions.ts"
@@ -180,6 +181,48 @@ describe("setKeypadTaxRate", () => {
     await expect
       .poll(() => evolu.loadQuery(settingsQuery))
       .toEqual([expect.objectContaining({ keypadTaxRateId: null })])
+  })
+})
+
+describe("setFeatureEnabled", () => {
+  test("switches the website on and off, writing no other setting", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    await using run = testCreateRun(evoluTestDeps(evolu))
+
+    await run.orThrow(
+      completeOnboarding({
+        fiatCurrency: "EUR",
+        defaultPaymentMethod,
+        paymentMethodOrderJson: JSON.stringify(defaultPaymentMethodOrder),
+        homeMode: "pos",
+        tipsEnabled: false,
+      })
+    )
+    const otherSettings = {
+      fiatCurrency: "EUR",
+      tipsEnabled: 0,
+      enabledHomeModesJson: '["pos"]',
+    }
+    await expect
+      .poll(() => evolu.loadQuery(settingsQuery))
+      .toEqual([
+        expect.objectContaining({ ...otherSettings, websiteEnabled: null }),
+      ])
+
+    await run.ok(setFeatureEnabled("websiteEnabled", true))
+    await expect
+      .poll(() => evolu.loadQuery(settingsQuery))
+      .toEqual([
+        expect.objectContaining({ ...otherSettings, websiteEnabled: 1 }),
+      ])
+
+    await run.ok(setFeatureEnabled("websiteEnabled", false))
+    await expect
+      .poll(() => evolu.loadQuery(settingsQuery))
+      .toEqual([
+        expect.objectContaining({ ...otherSettings, websiteEnabled: 0 }),
+      ])
   })
 })
 

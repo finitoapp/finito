@@ -60,6 +60,7 @@ import {
 import type {
   AppSettingsId,
   DefaultPaymentMethod,
+  FeatureToggle,
   OnboardingStarterItem,
   TerminalHomeMode,
 } from "./app-settings-types.ts"
@@ -217,6 +218,19 @@ export const setKeypadTaxRate =
   ): Task<AppSettingsId, never, EvoluDep & EvoluOwnerDep> =>
   async (run) =>
     await run(updateSettings({ keypadTaxRateId: taxRateId }))
+
+/**
+ * Switches a feature on or off for the account (settings/0009). It writes
+ * only that feature's column, without reading the row first, so two devices
+ * switching two different features never lose either write.
+ */
+export const setFeatureEnabled =
+  (
+    feature: FeatureToggle,
+    enabled: boolean
+  ): Task<AppSettingsId, never, EvoluDep & EvoluOwnerDep> =>
+  async (run) =>
+    await run(updateSettings({ [feature]: enabled ? sqliteTrue : sqliteFalse }))
 
 const createNoHomeModeEnabledError = defineError("NoHomeModeEnabled")()
 export type NoHomeModeEnabledError = ReturnType<

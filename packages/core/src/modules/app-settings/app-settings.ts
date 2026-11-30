@@ -1,5 +1,6 @@
 import { SqliteBoolean, sqliteTrue } from "@evolu/common"
 import { z } from "zod"
+import { standardSchemaToZod } from "../../zod-utils.ts"
 import {
   FiatCurrencySchema,
   type InferTable,
@@ -41,6 +42,13 @@ export const appSettings = {
    * out of `settingsQuery`'s filter like `enabledHomeModesJson`.
    */
   keypadTaxRateId: TaxRateId.nullable(),
+  /**
+   * Whether the business site's tab and its sync are on (settings/0009);
+   * `null` means off. Nullable and left out of `settingsQuery`'s filter like
+   * `enabledHomeModesJson`. One column per feature, so an older version,
+   * which does not know the column, never writes it.
+   */
+  websiteEnabled: standardSchemaToZod(SqliteBoolean).nullable(),
 } as const
 
 export type AppSettingsRow = InferTable<typeof appSettings>

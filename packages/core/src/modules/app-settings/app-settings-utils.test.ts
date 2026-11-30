@@ -1,3 +1,4 @@
+import { sqliteFalse, sqliteTrue } from "@evolu/common"
 import { describe, expect, test } from "vitest"
 
 import type { DefaultPaymentMethod } from "./app-settings-types.ts"
@@ -6,6 +7,7 @@ import {
   getFiatCurrency,
   getPaymentMethodOrder,
   isBackupReminderDue,
+  isFeatureEnabled,
   parseEnabledHomeModes,
   parsePaymentMethodOrder,
   resolveTerminalHomeMode,
@@ -188,6 +190,21 @@ describe("isBackupReminderDue", () => {
     ).toBe(false)
     expect(
       isBackupReminderDue({ ...base, snoozedUntil, now: snoozedUntil })
+    ).toBe(true)
+  })
+})
+
+describe("isFeatureEnabled", () => {
+  test("is off until its column is true", () => {
+    expect(isFeatureEnabled(undefined, "websiteEnabled")).toBe(false)
+    expect(isFeatureEnabled({ websiteEnabled: null }, "websiteEnabled")).toBe(
+      false
+    )
+    expect(
+      isFeatureEnabled({ websiteEnabled: sqliteFalse }, "websiteEnabled")
+    ).toBe(false)
+    expect(
+      isFeatureEnabled({ websiteEnabled: sqliteTrue }, "websiteEnabled")
     ).toBe(true)
   })
 })

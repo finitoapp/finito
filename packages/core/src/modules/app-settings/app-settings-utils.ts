@@ -12,6 +12,7 @@ import {
 import {
   type DefaultPaymentMethod,
   DefaultPaymentMethodSchema,
+  type FeatureToggle,
   type TerminalHomeMode,
   TerminalHomeModeSchema,
 } from "./app-settings-types.ts"
@@ -40,6 +41,7 @@ export const EnabledHomeModesJson = jsonCodec(
  * also offers a mode added later to anyone who never narrowed the set.
  * `recoveryPhraseVerifiedAt` is left out: `null` means not verified yet.
  * `keypadTaxRateId` is left out: `null` means no rate is set.
+ * `websiteEnabled` is left out: `null` means the feature is off.
  */
 /** The fiat currency an account works in before its settings row exists. */
 export const defaultFiatCurrency = FiatCurrency.CZK
@@ -54,7 +56,10 @@ export const getFiatCurrency = (
 
 export const createDefaultSettings = (): Omit<
   AppSettingsRow,
-  "enabledHomeModesJson" | "recoveryPhraseVerifiedAt" | "keypadTaxRateId"
+  | "enabledHomeModesJson"
+  | "recoveryPhraseVerifiedAt"
+  | "keypadTaxRateId"
+  | "websiteEnabled"
 > => ({
   id: settingsId,
   onboardingCompleted: null,
@@ -116,6 +121,15 @@ export const getPaymentMethodOrder = (
   if (!first.success) return order
   return [first.data, ...order.filter((method) => method !== first.data)]
 }
+
+/**
+ * Whether the account has the feature switched on (settings/0009); off while
+ * its column is `null` or the settings row has not loaded or synced yet.
+ */
+export const isFeatureEnabled = (
+  settings: Pick<AppSettingsRow, FeatureToggle> | undefined,
+  feature: FeatureToggle
+): boolean => settings?.[feature] === sqliteTrue
 
 /** Every home-screen mode, in the fixed order the header lists them. */
 export const terminalHomeModes: ReadonlyArray<TerminalHomeMode> =
