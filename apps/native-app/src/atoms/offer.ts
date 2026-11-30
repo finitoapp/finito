@@ -1,6 +1,6 @@
 import { businessSiteTransports } from "@payky/core/modules/business-site/business-site-owner"
 import { deriveOfferOwner } from "@payky/core/modules/offer/offer-owner"
-import { createSharedOwnerAtom } from "./shared-owner.ts"
+import { createSharedOwnerAtom, publicOwnerTransports } from "./shared-owner.ts"
 
 /**
  * The active account's offer owner in the app Evolu (offer/0001), synced with
@@ -10,5 +10,5 @@ import { createSharedOwnerAtom } from "./shared-owner.ts"
  */
 export const offerOwnerAtom = createSharedOwnerAtom({
   derive: deriveOfferOwner,
-  transports: businessSiteTransports,
+  transports: publicOwnerTransports(businessSiteTransports),
 })

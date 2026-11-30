@@ -5,6 +5,8 @@ import {
   evoluJsonObjectFrom,
   type KyselyNotNull,
   type MutationOptions,
+  type OwnerId,
+  type OwnerTransport,
   type Result,
   sqliteFalse,
   sqliteTrue,
@@ -191,6 +193,22 @@ export const resolveTransportUrl = (
   )
   return resolved.ok ? resolved.value : null
 }
+
+/**
+ * What the account's app owner syncs over: its active stored transports with
+ * the placeholder resolved by the app owner's id, those Evolu cannot dial
+ * left out, and none on a demo account, which never syncs (demo-data/0001).
+ */
+export const resolveAccountTransports = (
+  account: Pick<DeviceAccount, "demo" | "transports">,
+  appOwnerId: OwnerId
+): ReadonlyArray<OwnerTransport> =>
+  account.demo === null
+    ? account.transports.flatMap((transport) => {
+        const url = resolveTransportUrl(transport.url, appOwnerId)
+        return url === null ? [] : [{ ...transport, url }]
+      })
+    : []
 
 /**
  * The transports a new account starts with: Linky's plain relay and the live

@@ -2,7 +2,7 @@ import {
   businessSiteTransports,
   deriveBusinessSiteOwner,
 } from "@payky/core/modules/business-site/business-site-owner"
-import { createSharedOwnerAtom } from "./shared-owner.ts"
+import { createSharedOwnerAtom, publicOwnerTransports } from "./shared-owner.ts"
 
 /**
  * The active account's site owner in the app Evolu, synced with the relay the
@@ -12,5 +12,5 @@ import { createSharedOwnerAtom } from "./shared-owner.ts"
  */
 export const businessSiteOwnerAtom = createSharedOwnerAtom({
   derive: deriveBusinessSiteOwner,
-  transports: businessSiteTransports,
+  transports: publicOwnerTransports(businessSiteTransports),
 })
