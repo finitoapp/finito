@@ -18,6 +18,7 @@ import { Icon } from "../../components/ui/icon.tsx"
 import { Skeleton } from "../../components/ui/skeleton.tsx"
 import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
+import { edge } from "../../theme/tokens.ts"
 import { DeviceBreakdown } from "./device-breakdown.tsx"
 import { formatStatsRange, KpiTiles } from "./kpi-tiles.tsx"
 import { ExpectedCashSummary, MethodBreakdown } from "./method-breakdown.tsx"
@@ -194,6 +195,7 @@ function StatsSkeleton() {
             p="3"
             rounded="md"
             bg="card"
+            {...edge("block")}
           >
             <Skeleton w={64} h={12} />
             <Skeleton w={index === 0 ? 128 : 80} h={index === 0 ? 28 : 20} />
@@ -202,7 +204,7 @@ function StatsSkeleton() {
         ))}
       </XStack>
       <ListSkeleton rows={1} />
-      <YStack gap="4" p="4" rounded="md" bg="card">
+      <YStack gap="4" p="4" rounded="md" bg="card" {...edge("block")}>
         <Skeleton w={96} h={12} />
         <Skeleton w="100%" h={160} />
       </YStack>

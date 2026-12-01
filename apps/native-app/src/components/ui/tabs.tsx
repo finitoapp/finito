@@ -2,7 +2,13 @@ import { createContext, type ReactNode, useContext, useState } from "react"
 import type { LayoutRectangle } from "react-native"
 import { type GetProps, styled, Text, View } from "tamagui"
 import { Tabs as TamaguiTabs } from "tamagui/unstyled"
-import { fontSize, fontWeight, shape } from "../../theme/tokens.ts"
+import {
+  edge,
+  edgeWidth,
+  fontSize,
+  fontWeight,
+  shape,
+} from "../../theme/tokens.ts"
 import {
   type PressFillColors,
   pressFillClause,
@@ -31,6 +37,10 @@ import {
  * anew (a tab that is its own route) places it without sliding, so a pill
  * that should travel needs its list to stay mounted, as `ActivityLayout`
  * keeps Activity's.
+ *
+ * The list's track, the `neutral-soft` pill, is set off by the kit's
+ * control edge (`tokens.ts`'s `edge`, design/0002); the triggers and the
+ * sliding pill draw none.
  *
  * Base: Tamagui `Tabs` (roles, ids, roving focus, press activation), always
  * controlled by the kit's own value so a trigger knows whether it is
@@ -102,6 +112,7 @@ const ListFrame = styled(TamaguiTabs.List, {
   p: 3,
   rounded: shape.pill,
   bg: "neutral-soft",
+  ...edge("control"),
 })
 
 /** Where the selected trigger sits in its list, for the pill. */
@@ -156,7 +167,16 @@ export function TabsList({ children, ...frameProps }: TabsListProps) {
   return (
     <ListFrame {...frameProps}>
       {target === undefined ? null : (
-        <SlidingPill layout={target} rounded={shape.pill} />
+        <SlidingPill
+          // A trigger's layout counts from the list's outer corner, an
+          // absolute view from inside its edge.
+          layout={{
+            ...target,
+            x: target.x - edgeWidth,
+            y: target.y - edgeWidth,
+          }}
+          rounded={shape.pill}
+        />
       )}
       <SelectedLayoutContext value={setTarget}>
         {children}

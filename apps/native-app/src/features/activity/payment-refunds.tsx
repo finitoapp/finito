@@ -52,7 +52,7 @@ import { useToast } from "../../hooks/use-toast.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
 import { isSwitchioRefundInFlight } from "../../platform/switchio.ts"
-import { fontSize, fontWeight } from "../../theme/tokens.ts"
+import { edge, fontSize, fontWeight } from "../../theme/tokens.ts"
 import { EetSaleStatusLabel } from "../shared/eet-sale-status.tsx"
 import { RefundBadge } from "../shared/refund-badge.tsx"
 import type { RefundEetReversalRow } from "./refund-eet-reversal.tsx"
@@ -327,6 +327,7 @@ function QerkoRefundAttempt({
       testID="payment-detail-qerko-refund"
       gap={8}
       bg="tile"
+      {...edge("block")}
       rounded={8}
       px={12}
       py={8}
@@ -469,6 +470,7 @@ function SwitchioRefundAttempt({
       testID="payment-detail-switchio-refund"
       gap={8}
       bg="tile"
+      {...edge("block")}
       rounded={8}
       px={12}
       py={8}

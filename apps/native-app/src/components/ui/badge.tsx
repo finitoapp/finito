@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react-native"
 import { createStyledContext, type GetProps, styled, Text, View } from "tamagui"
 import type { ThemeColor } from "../../theme/themes.ts"
-import { fontSize, fontWeight, shape } from "../../theme/tokens.ts"
+import { edge, fontSize, fontWeight, shape } from "../../theme/tokens.ts"
 import { Icon } from "./icon.tsx"
 
 /**
@@ -11,8 +11,9 @@ import { Icon } from "./icon.tsx"
  * [&>svg]:size-3` (20/4/pill/8/12/500/12); `default` `bg-primary`,
  * `secondary` `bg-secondary`, `destructive` `bg-destructive/10
  * dark:bg-destructive/20 text-destructive`, `ghost` and `link` transparent.
- * As fazole.fit's pills, `outline` is the neutral fill rather than a
- * border. Web's `[a]:hover` tints apply only to a badge that is a link;
+ * As fazole.fit's pills, `outline` is the neutral fill; it and `secondary`,
+ * the chips, take the kit's control edge (`tokens.ts`'s `edge`) in place of
+ * web's `border-border`, and the others none (design/0002). Web's `[a]:hover` tints apply only to a badge that is a link;
  * native badges are never pressable.
  */
 
@@ -45,9 +46,9 @@ const BadgeFrame = styled(View, {
   variants: {
     variant: {
       default: { bg: "primary" },
-      secondary: { bg: "secondary" },
+      secondary: { bg: "secondary", ...edge("control") },
       destructive: { bg: "destructive-tint" },
-      outline: { bg: "neutral-soft" },
+      outline: { bg: "neutral-soft", ...edge("control") },
       ghost: {},
       link: {},
     },

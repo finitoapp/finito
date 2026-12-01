@@ -138,7 +138,13 @@ import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
 import { hapticButtonPress } from "../../platform/haptics.ts"
 import { isSwitchioSupported } from "../../platform/switchio.ts"
-import { fontSize, fontWeight, radius, shape } from "../../theme/tokens.ts"
+import {
+  edgeWidth,
+  fontSize,
+  fontWeight,
+  radius,
+  shape,
+} from "../../theme/tokens.ts"
 import { BillCancellationCollisionActions } from "../shared/bill-cancellation-collision-actions.tsx"
 import { CategoryFilterBar } from "../shared/category-filter-bar.tsx"
 import {
@@ -1034,7 +1040,8 @@ function BillCart({
           shrink={wide ? 0 : undefined}
           py={0}
           gap={0}
-          borderBottomWidth={0}
+          // On a phone it runs off the screen's bottom edge.
+          borderBottomWidth={wide ? undefined : 0}
           borderBottomLeftRadius={wide ? undefined : 0}
           borderBottomRightRadius={wide ? undefined : 0}
         >
@@ -1722,7 +1729,13 @@ function ItemBrick({
   )
 
   return (
-    <Card aspectRatio={1} p={0} gap={0}>
+    <Card
+      aspectRatio={1}
+      p={0}
+      gap={0}
+      // The gold ring takes over the card's edge, as one 3 dp ring.
+      {...(inCart ? { borderColor: "primary" } : {})}
+    >
       {pictured ? (
         <>
           <LibraryPictureFill url={pictureUrl} />
@@ -1829,7 +1842,9 @@ function ItemBrick({
       )}
       {/*
        * The gold ring of an item on the bill, drawn over the picture: an
-       * overlay, as a ring on the card itself would sit under it.
+       * overlay, as a ring on the card itself would sit under it. It lies
+       * inside the card's edge, which turns gold with it, so the two read
+       * as one 3 dp ring.
        */}
       {inCart ? (
         <View
@@ -1838,8 +1853,8 @@ function ItemBrick({
           r={0}
           b={0}
           l={0}
-          rounded={shape.card}
-          borderWidth={3}
+          rounded={shape.card - edgeWidth}
+          borderWidth={3 - edgeWidth}
           borderColor="primary"
           pointerEvents="none"
         />

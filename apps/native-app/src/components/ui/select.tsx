@@ -2,7 +2,7 @@ import Check from "lucide-react-native/icons/check"
 import ChevronDown from "lucide-react-native/icons/chevron-down"
 import { createContext, type ReactNode, useContext, useState } from "react"
 import { styled, Text, View } from "tamagui"
-import { control, fontSize, shape } from "../../theme/tokens.ts"
+import { control, edge, fontSize, shape } from "../../theme/tokens.ts"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./dialog.tsx"
 import { Icon } from "./icon.tsx"
 import {
@@ -19,7 +19,8 @@ import {
  *
  * Tailwind mirrored: trigger `gap-1.5 py-2 pr-2.5 pl-3 text-sm` with a
  * muted `ChevronDown`, drawn as fazole.fit's filled field (`ui/input`): 12
- * round, 44 high, no border (`sm` a 32 pill); label `px-1.5 py-1 text-xs
+ * round, 44 high, set off by the kit's control edge (`tokens.ts`'s `edge`)
+ * (`sm` a 32 pill); label `px-1.5 py-1 text-xs
  * text-muted-foreground`; item `gap-1.5 rounded-md py-1 pl-1.5 text-sm
  * focus:bg-accent` with a `Check` on the selected one.
  *
@@ -93,6 +94,7 @@ const TriggerFrame = styled(View, {
   pr: 10,
   pl: 12,
   rounded: shape.control,
+  ...edge("control"),
   cursor: "web:pointer",
   // At rest too, so enabling fades back (`useKitTransition`).
   opacity: 1,

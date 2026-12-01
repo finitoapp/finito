@@ -8,7 +8,7 @@ import { isDetailOf, useMasterPane } from "../core/master-pane.ts"
 import { useOpenDetail } from "../hooks/use-open-detail.ts"
 import { useAppColors } from "../theme/app-colors.ts"
 import type { ThemeColor } from "../theme/themes.ts"
-import { control, fontSize, fontWeight, shape } from "../theme/tokens.ts"
+import { control, edge, fontSize, fontWeight, shape } from "../theme/tokens.ts"
 import { LucideGlyph } from "./lucide-glyph"
 import {
   type PressFillColors,
@@ -20,7 +20,8 @@ import {
  * Web `apps/web-app/src/components/vertical-nav.tsx`: a card of rows, each
  * an icon, a label and a trailing action or chevron, drawn as fazole.fit's
  * list (Linky's `packages/ui/src/lists.tsx` `ListRow` in a `Card`): a
- * 16-round `bg-card` shell, an eyebrow title, and rows `px-4 py-2` at
+ * 16-round `bg-card` shell set off by the kit's block edge (`tokens.ts`'s
+ * `edge`, design/0002), an eyebrow title, and rows `px-4 py-2` at
  * least 56 high that light up with the neutral fill when pressed and the
  * accent tint when active, with no rules between them.
  *
@@ -45,6 +46,7 @@ export const VerticalNavShell = styled(YGroup, {
   name: "VerticalNavShell",
   bg: "card",
   rounded: shape.card,
+  ...edge("block"),
   overflow: "hidden",
 })
 

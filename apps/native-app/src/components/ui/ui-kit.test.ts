@@ -469,3 +469,172 @@ test("a styled frame that fades in a variant also sets its opacity at rest", () 
   )
   expect(violations).toEqual([])
 })
+
+/**
+ * The kit's one border is its edge (design/0002): a `border-subtle` or
+ * `border-control` rim `edgeWidth` wide, from `edge()` in `theme/tokens.ts`.
+ * The other borders in `components/` are deliberate and listed: the radio's
+ * 2-wide ring, which is the radio glyph, Separator's `border-color` rule and
+ * a vertical-nav row's 3-wide state stripe. A border on a feature's own
+ * element (the bill's dashed rule, its gold ring) is out of scope.
+ */
+const borderValues = (
+  source: string,
+  property: "Color" | "Width"
+): ReadonlyArray<string> =>
+  [
+    ...source.matchAll(
+      new RegExp(
+        `\\bborder(?:Top|Right|Bottom|Left)?${property}\\s*[:=]\\s*\\{?([^,}\\n]+)`,
+        "gu"
+      )
+    ),
+  ].flatMap((match) => (match[1] === undefined ? [] : [match[1].trim()]))
+
+test("a border in components/ is the kit's edge or a listed deliberate one", () => {
+  const colors = new Set([
+    "border-subtle",
+    "border-control",
+    "muted-foreground",
+    "border-color",
+    "transparent",
+  ])
+  const widths: Readonly<Record<string, ReadonlySet<string>>> = {
+    "components/ui/radio-group.tsx": new Set(["2"]),
+    "components/vertical-nav.tsx": new Set(["3"]),
+  }
+  const violations = sourceFiles(path.join(srcDir, "components")).flatMap(
+    (file) => {
+      const source = readFileSync(file, "utf8")
+      const name = relativeToSrc(file).split(path.sep).join("/")
+      return [
+        ...borderValues(source, "Color")
+          .filter((value) => {
+            const literals = [...value.matchAll(/"([^"]*)"/gu)].map(
+              (match) => match[1] ?? ""
+            )
+            return (
+              literals.length === 0 ||
+              literals.some((literal) => !colors.has(literal))
+            )
+          })
+          .map((value) => `${name} borderColor ${value}`),
+        ...borderValues(source, "Width")
+          .filter((value) => {
+            const numbers = [...value.matchAll(/\b\d+(?:\.\d+)?\b/gu)]
+              .map((match) => match[0])
+              .filter((number) => number !== "0")
+            return numbers.length === 0
+              ? !/^0$|\bedgeWidth\b/u.test(value)
+              : numbers.some((number) => !widths[name]?.has(number))
+          })
+          .map((value) => `${name} borderWidth ${value}`),
+      ]
+    }
+  )
+  expect(violations).toEqual([])
+})
+
+test("borderValues reads styled objects, props and conditional values", () => {
+  const source = [
+    'const Frame = styled(View, { borderWidth: 0, borderColor: "border-subtle" })',
+    '<View borderLeftWidth={on ? 0 : 3} borderLeftColor={color ?? "transparent"} />',
+    "<View borderTopWidth={edgeWidth} />",
+  ].join("\n")
+  expect(borderValues(source, "Width")).toEqual([
+    "0",
+    "on ? 0 : 3",
+    "edgeWidth",
+  ])
+  expect(borderValues(source, "Color")).toEqual([
+    '"border-subtle"',
+    'color ?? "transparent"',
+  ])
+})
+
+/** Each variant's style in a `styled()` frame's `variants.variant`, as source text. */
+const variantStyles = (
+  file: string,
+  frame: string
+): ReadonlyMap<string, string> => {
+  const sourceFile = parseTsx(file, readFileSync(file, "utf8"))
+  const call = sourceFile.statements
+    .filter(ts.isVariableStatement)
+    .flatMap((statement) => statement.declarationList.declarations)
+    .find(
+      (declaration) =>
+        ts.isIdentifier(declaration.name) && declaration.name.text === frame
+    )?.initializer
+  const style =
+    call !== undefined && ts.isCallExpression(call)
+      ? call.arguments[1]
+      : undefined
+  // An object literal's property, seeing through `as const`.
+  const property = (node: ts.Node | undefined, name: string) => {
+    const object =
+      node !== undefined && ts.isAsExpression(node) ? node.expression : node
+    return object !== undefined && ts.isObjectLiteralExpression(object)
+      ? object.properties
+          .filter(ts.isPropertyAssignment)
+          .find((entry) => entry.name.getText(sourceFile) === name)?.initializer
+      : undefined
+  }
+  const variants = property(property(style, "variants"), "variant")
+  if (variants === undefined || !ts.isObjectLiteralExpression(variants))
+    throw new Error(`${frame} has no variant variants`)
+  return new Map(
+    variants.properties
+      .filter(ts.isPropertyAssignment)
+      .map((entry) => [
+        entry.name.getText(sourceFile),
+        entry.initializer.getText(sourceFile),
+      ])
+  )
+}
+
+test("quiet buttons and chips take the control edge; primary, ghost, destructive and link draw none", () => {
+  // The keypad's keys and every header icon are ghost buttons: an edge
+  // would turn the keypad into a grid of rings.
+  const edged = (styles: ReadonlyMap<string, string>) =>
+    [...styles].map(([name, style]) => [
+      name,
+      style === 'edge("control")' || style.includes('...edge("control")')
+        ? "edge"
+        : /\bborder|edge\(/u.test(style)
+          ? style
+          : "none",
+    ])
+  expect(
+    edged(variantStyles(path.join(uiDir, "button.tsx"), "ButtonFrame"))
+  ).toEqual([
+    ["default", "none"],
+    ["outline", "edge"],
+    ["secondary", "edge"],
+    ["ghost", "none"],
+    ["destructive", "none"],
+    ["link", "none"],
+  ])
+  expect(
+    edged(variantStyles(path.join(uiDir, "badge.tsx"), "BadgeFrame"))
+  ).toEqual([
+    ["default", "none"],
+    ["secondary", "edge"],
+    ["destructive", "none"],
+    ["outline", "edge"],
+    ["ghost", "none"],
+    ["link", "none"],
+  ])
+  // The frame itself only clears a web `<button>`'s border.
+  const button = readFileSync(path.join(uiDir, "button.tsx"), "utf8")
+  expect(button.match(/edge\("control"\)/gu)).toHaveLength(2)
+  expect(borderValues(button, "Width")).toEqual(["0"])
+})
+
+test("the switch and a checked checkbox draw no edge, an unchecked one does", () => {
+  const switchSource = readFileSync(path.join(uiDir, "switch.tsx"), "utf8")
+  expect(switchSource).not.toMatch(/\bedge\(|borderColor/u)
+  expect(borderValues(switchSource, "Width")).toEqual(["0"])
+  expect(readFileSync(path.join(uiDir, "checkbox.tsx"), "utf8")).toMatch(
+    /\(checked \? \{ borderWidth: 0 \} : edge\("control"\)\)/u
+  )
+})

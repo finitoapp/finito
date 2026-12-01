@@ -2,7 +2,7 @@ import Minus from "lucide-react-native/icons/minus"
 import { createContext, type ReactNode, useContext, useState } from "react"
 import { TextInput } from "react-native"
 import { styled, Text, View } from "tamagui"
-import { fontSize, radius } from "../../theme/tokens.ts"
+import { edge, edgeWidth, fontSize, radius } from "../../theme/tokens.ts"
 import { Icon } from "./icon.tsx"
 
 /**
@@ -25,7 +25,10 @@ import { Icon } from "./icon.tsx"
  * code is gone when the caller unmounts. The caret does not blink (no
  * animation driver); `invalid` stands in for `aria-invalid`; `size="lg"` is
  * the one web call site's `size-12 text-2xl`, in Manrope rather than
- * `font-mono`, which the Tamagui config has no font for.
+ * `font-mono`, which the Tamagui config has no font for. Web's `border-input`
+ * is the kit's control edge (`tokens.ts`'s `edge`), joined as web's: each
+ * slot but the first leaves its left side to its neighbour's right, so no
+ * seam doubles; the active and invalid slots change the fill, not the edge.
  */
 
 interface SlotState {
@@ -120,6 +123,8 @@ const SlotFrame = styled(View, {
   items: "center",
   justify: "center",
   bg: "input-bg",
+  ...edge("control"),
+  borderLeftWidth: 0,
 
   variants: {
     size: {
@@ -128,6 +133,7 @@ const SlotFrame = styled(View, {
     },
     first: {
       true: {
+        borderLeftWidth: edgeWidth,
         borderTopLeftRadius: radius.lg,
         borderBottomLeftRadius: radius.lg,
       },

@@ -8,6 +8,7 @@ import { salesTaxRecap } from "@payky/core/modules/sales-stats/sales-stats-utils
 import { taxRatesQuery } from "@payky/core/modules/tax-rate/tax-rate-queries"
 import { YStack } from "tamagui"
 import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
+import { edge } from "../../theme/tokens.ts"
 import { TaxRecap } from "../shared/tax-recap.tsx"
 import { CurrencyGroup } from "./stats-section.tsx"
 import { type SalesStats, useStatsRows } from "./use-sales-stats.ts"
@@ -49,7 +50,7 @@ export function VatRecap({ stats }: { readonly stats: SalesStats }) {
   if (groups.length === 0) return null
 
   return (
-    <YStack gap="4" p="3" rounded="lg" bg="tile">
+    <YStack gap="4" p="3" rounded="lg" bg="tile" {...edge("block")}>
       {groups.map((group) => (
         <CurrencyGroup
           key={group.currency}

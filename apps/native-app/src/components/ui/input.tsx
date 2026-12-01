@@ -1,15 +1,16 @@
 import type { ComponentProps } from "react"
 import { Platform } from "react-native"
 import { type GetProps, styled, Input as TamaguiInput } from "tamagui"
-import { control, fontSize, shape } from "../../theme/tokens.ts"
+import { control, edge, fontSize, shape } from "../../theme/tokens.ts"
 import { useFieldLabelId, useFieldLabelText } from "./field.tsx"
 
 /**
  * Web `apps/web-app/src/components/ui/input.tsx`, on Tamagui `Input`, in
  * fazole.fit's field (Linky's `packages/ui/src/styles.ts` `fieldStyle`): a
- * 12-round filled control 44 high, `px-3 py-2.5`, body text, no border at
- * rest; a focus or an `invalid` field shows one (`ring`, `destructive`) in
- * the space a transparent border keeps, so the text never moves.
+ * 12-round filled control 44 high, `px-3 py-2.5`, body text, set off by the
+ * kit's control edge (`tokens.ts`'s `edge`, design/0002) for web's
+ * `border-input`. Focus lifts the fill to `neutral-soft` and `invalid`
+ * tints it, where web recolors the border; the edge stays as it is.
  *
  * Native differences: `invalid` stands in for `aria-invalid`. Every
  * TextInput prop passes through, so `secureTextEntry`, `contextMenuHidden`
@@ -20,8 +21,8 @@ const InputFrame = styled(TamaguiInput, {
   name: "Input",
   minH: control.md,
   rounded: shape.control,
-  // No frame (fazole.fit): focus lifts the fill, no browser outline either.
-  borderWidth: 0,
+  // The kit's edge, never the browser's focus outline: focus lifts the fill.
+  ...edge("control"),
   outlineWidth: 0,
   bg: "input-bg focus:neutral-soft",
   // Not `px`: on native Tamagui expands it to paddingStart/End too, which

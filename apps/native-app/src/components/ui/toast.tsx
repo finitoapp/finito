@@ -4,7 +4,7 @@ import Info from "lucide-react-native/icons/info"
 import OctagonX from "lucide-react-native/icons/octagon-x"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
 import { styled, Text, View } from "tamagui"
-import { fontWeight, shape } from "../../theme/tokens.ts"
+import { edge, fontWeight, shape } from "../../theme/tokens.ts"
 import { Icon } from "./icon.tsx"
 
 /**
@@ -17,7 +17,8 @@ import { Icon } from "./icon.tsx"
  * padding, 12 px medium text in `--normal-bg` on `--normal-text`, radius 4.
  * Tamagui's toaster places, times, stacks and swipes it away
  * (`components/app/toast-host.tsx`).
- * Sonner's shadow is left out; the border separates the toast from the
+ * Sonner's shadow is left out; `--normal-border` is the kit's block edge
+ * (`tokens.ts`'s `edge`, design/0002), which separates the toast from the
  * screen.
  */
 
@@ -38,9 +39,10 @@ const ToastFrame = styled(View, {
   gap: 6,
   minH: 48,
   p: 16,
-  // fazole.fit's toast: a 12-round raised surface, no border.
+  // fazole.fit's toast, a 12-round raised surface, set off by the block edge.
   rounded: shape.control,
   bg: "popover",
+  ...edge("block"),
 })
 
 export function Toast({

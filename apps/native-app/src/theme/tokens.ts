@@ -19,8 +19,8 @@ export const radius = {
 /**
  * fazole.fit's shapes (Linky's `packages/ui/src/tokens.ts`), which the kit
  * draws since Finito took Fazole's look: a control is 12 round, a card 16, a
- * sheet 24, a chip or an icon button a pill. Nothing has a border; surfaces
- * separate by fill alone.
+ * sheet 24, a chip or an icon button a pill. Surfaces separate by fill,
+ * and blocks, fields and the quiet controls are set off by a 1 dp `edge`.
  */
 export const shape = {
   control: 12,
@@ -28,6 +28,23 @@ export const shape = {
   sheet: 24,
   pill: 9999,
 } as const
+
+/** The width of the kit's every edge, in dp: one CSS px on the PWA. */
+export const edgeWidth = 1
+
+/**
+ * The kit's one border (design/0002): a 1 dp low-contrast rim, a translucent
+ * veil of the ink that composites over the fill it rims. `block` sets a block
+ * off the page (a card, a list group, a sheet, a toast, the menu), `control`
+ * a field or a quiet control off its block (secondary and outline buttons,
+ * chips, the tabs track, outline toggles, a choice card, an unchecked
+ * checkbox). Static: never in a transition or a `hover:`/`press:` clause.
+ */
+export const edge = (scope: "block" | "control") =>
+  ({
+    borderWidth: edgeWidth,
+    borderColor: scope === "block" ? "border-subtle" : "border-control",
+  }) as const
 
 /**
  * fazole.fit's control heights: `sm` 32 for a chip or a small action, `md`

@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { styled, Text, View } from "tamagui"
 import { Sheet, Dialog as TamaguiDialog } from "tamagui/unstyled"
 import { isReduceMotionEnabled } from "../../platform/reduce-motion.ts"
-import { fontSize, fontWeight, shape } from "../../theme/tokens.ts"
+import { edge, fontSize, fontWeight, shape } from "../../theme/tokens.ts"
 import { Button } from "./button.tsx"
 import { CardContext } from "./card.tsx"
 import { useKitTransition } from "./press-fill.tsx"
@@ -41,7 +41,9 @@ import { useKitTransition } from "./press-fill.tsx"
  * centered card instead — Tamagui `Dialog`: at most web's `sm:max-w-sm`
  * wide, 24-round as `ui/alert-dialog`, fading and growing in over the
  * overlay as it does, the overlay tapped or Escape pressed to dismiss.
- * `ui/select` and `ui/combobox` open their lists in it too.
+ * `ui/select` and `ui/combobox` open their lists in it too. Either is set
+ * off by the kit's block edge (`tokens.ts`'s `edge`, design/0002), the
+ * sheet on all but its foot.
  *
  * Base: a modal `Sheet`, portalled to the root over `react-native-teleport`
  * (`platform/native-portal.ts`), which keeps the React contexts the content
@@ -173,6 +175,7 @@ function CardDialog({
               rounded={shape.sheet}
               overflow="hidden"
               bg="popover"
+              {...edge("block")}
               opacity="1 enter:0 exit:0"
               scale="1 enter:0.95 exit:0.95"
               transition={transition}
@@ -243,6 +246,9 @@ function SheetDialog({
           maxW={640}
           self="center"
           bg="popover"
+          {...edge("block")}
+          // The sheet's foot is the screen's bottom edge.
+          borderBottomWidth={0}
           borderTopLeftRadius={shape.sheet}
           borderTopRightRadius={shape.sheet}
           pb={insets.bottom}

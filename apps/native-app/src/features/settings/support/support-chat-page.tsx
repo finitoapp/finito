@@ -34,7 +34,7 @@ import {
   useNostrMemberProfile,
 } from "../../../hooks/use-nostr-profile.ts"
 import { useLocale, useTranslation } from "../../../hooks/use-translation.ts"
-import { fontSize, fontWeight, radius } from "../../../theme/tokens.ts"
+import { edge, fontSize, fontWeight, radius } from "../../../theme/tokens.ts"
 import { ChatComposer } from "../../shared/chat-composer.tsx"
 import { DmInboxWarning } from "./dm-inbox-warning.tsx"
 import { useSendSupportMessage } from "./use-send-support-message.ts"
@@ -282,7 +282,14 @@ function MessageBubble({
         </YStack>
         {/* As in messengers, reactions overlap the bubble's lower edge. */}
         {entry.reactions.length > 0 ? (
-          <YStack mt={-10} mx={8} px={6} rounded={radius.full} bg="card">
+          <YStack
+            mt={-10}
+            mx={8}
+            px={6}
+            rounded={radius.full}
+            bg="card"
+            {...edge("block")}
+          >
             <Text fontSize={fontSize.sm} lineHeight={fontSize.sm}>
               {entry.reactions.join(" ")}
             </Text>

@@ -19,6 +19,7 @@ import {
 import { Icon } from "../../components/ui/icon.tsx"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
+import { edge } from "../../theme/tokens.ts"
 
 /**
  * A range for the caption under the period: whole days as dates, a to-date
@@ -80,6 +81,7 @@ const tileProps = {
   p: "3",
   rounded: "md",
   bg: "card",
+  ...edge("block"),
 } as const
 
 function CurrencyKpis({

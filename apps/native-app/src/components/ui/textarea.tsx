@@ -1,19 +1,20 @@
 import { Platform } from "react-native"
 import { type GetProps, styled, TextArea } from "tamagui"
-import { fontSize, shape } from "../../theme/tokens.ts"
+import { edge, fontSize, shape } from "../../theme/tokens.ts"
 import { useFieldLabelId, useFieldLabelText } from "./field.tsx"
 
 /**
  * Web `apps/web-app/src/components/ui/textarea.tsx`, on Tamagui `TextArea`:
- * `ui/input.tsx`'s filled field with `min-h-24` (96), top-aligned text.
+ * `ui/input.tsx`'s filled field and edge with `min-h-24` (96), top-aligned
+ * text.
  */
 
 const TextareaFrame = styled(TextArea, {
   name: "Textarea",
   minH: 96,
   rounded: shape.control,
-  // No frame (fazole.fit): focus lifts the fill, no browser outline either.
-  borderWidth: 0,
+  // The kit's edge, never the browser's focus outline: focus lifts the fill.
+  ...edge("control"),
   outlineWidth: 0,
   bg: "input-bg focus:neutral-soft",
   // Not `px`: on native Tamagui expands it to paddingStart/End too, which

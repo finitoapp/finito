@@ -29,8 +29,8 @@ const cardFills = {
 /**
  * One of home's modes as a pictured choice, half the row beside the other:
  * its picture with a check mark in its corner, then its name and what it
- * means. A fill, no border, as the kit's controls; a chosen one takes the
- * primary's tint. Onboarding picks one mode with it (`role="radio"`), the
+ * means. A fill without the kit's edge (design/0002): its picture sets it
+ * off; a chosen one takes the primary's tint. Onboarding picks one mode with it (`role="radio"`), the
  * home screen settings turn each on or off (`role="checkbox"`).
  * Its fill fades on the kit's `fast` transition (`ui/press-fill.tsx`).
  */
