@@ -129,8 +129,10 @@ admin creates sites; Finito pairs with one through its pairing link and
 pushes its content, which the site keeps in Upstash Redis
 (business-site/0008, business-site/0009).
 
-**State on 2026-11-29.** The project runs in production, deployed once from a
-local checkout before the app was on `main`. `sites.finito.fit` is verified
+**State on 2026-12-01.** The project runs in production, deployed from a
+local checkout before the app was on `main`: first on 2026-11-29, then on
+2026-12-01 with the pushed content (business-site/0009) and
+`BUSINESS_SITE_ADMIN_TOKEN` set for Production. `sites.finito.fit` is verified
 and Upstash is connected; Git is not. Until it is, deploy the same way from
 the repository root, with a token of the team:
 
@@ -143,7 +145,7 @@ VERCEL_PROJECT_ID=prj_Q2LZA3bBxvGGmXhFKitSPqDD2ibm \
   bunx vercel@65.16.0 deploy --prod --yes --token "$VERCEL_TOKEN"
 ```
 
-Left over from that first test, to clean up:
+Left over from the first test, to clean up:
 
 - The Upstash variables (`KV_*`, `REDIS_URL`) are scoped to Production *and*
   Preview. Narrow them to Production before connecting Git (see "Store and
@@ -158,8 +160,6 @@ Left over from that first test, to clean up:
   `sites.finito.fit/demo` of a throwaway owner. Those sites are test sites
   and are not migrated: delete the keys (see "By hand"), and have the admin
   create again any site still wanted.
-- `BUSINESS_SITE_ADMIN_TOKEN` is not set yet; until it is, the admin API
-  refuses everyone (see "Store and environment").
 - `*.finito.fit` stays attached to the project, unverified.
 - The firewall rule below is not set up yet.
 
