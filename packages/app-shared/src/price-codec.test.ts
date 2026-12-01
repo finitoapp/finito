@@ -23,9 +23,12 @@ describe("createPriceCodec", () => {
     expect(z.safeDecode(codec, "0").data).toBe(0)
   })
 
-  it("encodes minor units back to the decimal the input shows", () => {
-    expect(z.encode(codec, Integer(1250))).toBe("12.5")
+  it("encodes minor units back to the currency's digits, none for a whole amount", () => {
+    expect(z.encode(codec, Integer(1250))).toBe("12.50")
+    expect(z.encode(codec, Integer(1205))).toBe("12.05")
+    expect(z.encode(codec, Integer(5))).toBe("0.05")
     expect(z.encode(codec, Integer(100))).toBe("1")
+    expect(z.encode(codec, Integer(0))).toBe("0")
   })
 })
 
@@ -35,7 +38,7 @@ describe("createPriceCodec for a discount", () => {
   // The sign was set when the discount was created and stays (catalog/0002):
   // the field shows and takes the amount alone.
   it("shows the amount without its sign", () => {
-    expect(z.encode(codec, Integer(-1250))).toBe("12.5")
+    expect(z.encode(codec, Integer(-1250))).toBe("12.50")
   })
 
   it("keeps the sign of what is typed", () => {

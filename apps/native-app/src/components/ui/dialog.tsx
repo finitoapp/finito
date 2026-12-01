@@ -64,7 +64,7 @@ interface DialogContextValue {
  * Linky's `wide` breakpoint, the menu's (`menuSidebarMinWidth`), which the
  * kit cannot import.
  */
-const cardMinWindowWidth = 961
+export const cardMinWindowWidth = 961
 
 /** Web's `sm:max-w-sm`, the centered card's width at most. */
 const cardMaxWidth = 384
@@ -294,9 +294,11 @@ export function DialogContent({
         <Sheet.ScrollView
           // Leaves the status bar and a strip of the screen above the sheet.
           maxH={height * 0.9 - insets.top}
-          contentContainerStyle={{ padding: 16, gap: 16 }}
+          contentContainerStyle={{ padding: 16 }}
         >
-          {children}
+          {/* The sheet wraps its content in a view of its own to measure
+              it, so the gap goes on this one. */}
+          <View gap={16}>{children}</View>
         </Sheet.ScrollView>
       )}
       {closeLabel === undefined ? null : (
