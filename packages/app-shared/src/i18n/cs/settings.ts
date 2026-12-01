@@ -170,6 +170,10 @@ export const csSettings = {
   "settings.cardSwitchioAccount.autoLaunch.button.title": "Jen tlačítkem",
   "settings.cardSwitchioAccount.autoLaunch.button.description":
     "SwitchioPay se spustí jen po klepnutí na Zaplatit kartou.",
+  "settings.cardSwitchioAccount.manualConfirm.title": "Ruční potvrzení platby",
+  "settings.cardSwitchioAccount.manualConfirm.description":
+    "Platbu kartou půjde označit jako zaplacenou i bez SwitchioPay, třeba když karta prošla na jiném terminálu.",
+  "settings.cardSwitchioAccount.manualConfirm.label": "Povolit ruční potvrzení",
   "settings.cardSwitchioAccount.notInstalledWarning":
     "Aplikace SwitchioPay není na tomto zařízení nainstalovaná.",
   "settings.cardSwitchioAccount.nativeRuntimeWarning":
@@ -1285,6 +1289,7 @@ export const csSettings = {
   "access.action.finishBill": "Dokončit účet bez platby",
   "access.action.markCashPaid": "Potvrdit přijetí hotovosti",
   "access.action.markIbanPaid": "Potvrdit příchod převodu",
+  "access.action.markCardPaid": "Potvrdit platbu kartou",
   "access.action.removeAccount": "Odebrat účet z tohoto zařízení",
   "access.action.removeLines": "Odebrat položky z účtu",
   "access.action.switchAccount": "Přepnout účet",

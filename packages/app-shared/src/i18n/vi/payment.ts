@@ -266,6 +266,18 @@ export const viPayment = {
   "paymentWait.cardPaid.retryUnresolved.title": "Thu tiền từ thẻ lần nữa?",
   "paymentWait.cardPaid.unresolved":
     "Kết quả lần gần nhất ({transactionId}) chưa rõ. Hãy kiểm tra giao dịch trong SwitchioPay trước khi thử lại.",
+  "paymentWait.cardManual.action": "Thanh toán thẻ đã thành công",
+  "paymentWait.cardManual.pending": "Đang lưu...",
+  "paymentWait.cardManual.confirm.title": "Thanh toán thẻ đã thành công?",
+  "paymentWait.cardManual.confirm.description":
+    "Chỉ xác nhận khi máy POS đã chấp nhận thanh toán. Thanh toán sẽ được lưu là đã trả bằng thẻ.",
+  "paymentWait.cardManual.confirm.confirm": "Có, đã thành công",
+  "paymentWait.cardManual.confirm.cancel": "Quay lại",
+  "paymentWait.cardManual.error.generic":
+    "Không đánh dấu được thanh toán là đã trả.",
+  "paymentWait.cardManual.error.disabled":
+    "Xác nhận thủ công thanh toán thẻ đang tắt.",
+  "paymentWait.cardManual.error.canceled": "Thanh toán đã bị hủy.",
   "paymentWait.cashPaid.action": "Đánh dấu là đã trả",
   "paymentWait.cashPaid.difference": "Chênh lệch so với số phải thu: {amount}",
   "paymentWait.cashPaid.error": "Không đánh dấu được là đã trả.",

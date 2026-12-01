@@ -962,6 +962,33 @@ export const setCardSwitchioAutoLaunch =
   }
 
 /**
+ * Whether staff may confirm a card payment by hand (payment/0035), on the
+ * card terminal's account row.
+ */
+export const setCardSwitchioManualConfirm =
+  ({
+    accountId,
+    enabled,
+  }: {
+    readonly accountId: AccountId
+    readonly enabled: boolean
+  }): Task<void, never, EvoluDep & EvoluOwnerDep> =>
+  async (run) => {
+    const { evolu, evoluOwner } = run.deps
+    await runMutationWithCompletion((options) =>
+      evolu.update(
+        "accountCardSwitchio",
+        {
+          id: accountId,
+          manualConfirm: enabled ? sqliteTrue : sqliteFalse,
+        },
+        { ...options, owner: evoluOwner }
+      )
+    )
+    return ok()
+  }
+
+/**
  * Saves the merchant's Lightning address (lightning-address/0006). The id
  * derives from the address, so a new address writes a new account and the
  * one it replaces is retired in the same batch; its past transactions keep

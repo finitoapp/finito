@@ -1,3 +1,4 @@
+import { sqliteTrue } from "@evolu/common"
 import { markCashPaidErrorKeys } from "@payky/app-shared/bill-checkout"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import {
@@ -27,13 +28,17 @@ import { getPaymentMethodOrder } from "@payky/core/modules/app-settings/app-sett
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
 import {
   cancelPayment,
+  markPaymentPaidCard,
   markPaymentPaidCash,
   markPaymentPaidIban,
   payPaymentWithSwitchioCard,
   resolveSwitchioCardPayment,
 } from "@payky/core/modules/payment/payment-actions"
 import { isCashPayable } from "@payky/core/modules/payment/payment-cash-utils"
-import type { PayPaymentWithSwitchioCardError } from "@payky/core/modules/payment/payment-errors"
+import type {
+  MarkPaymentPaidCardError,
+  PayPaymentWithSwitchioCardError,
+} from "@payky/core/modules/payment/payment-errors"
 import {
   type BankQrPayload,
   createBankQrPayloads,
@@ -90,6 +95,7 @@ import {
   useEvoluQuery,
   usePreloadEvoluQueries,
 } from "../../hooks/use-evolu-query.ts"
+import { useIsSwitchioInstalled } from "../../hooks/use-is-switchio-installed.ts"
 import {
   useActiveNostrProfile,
   useNostrIdentity,
@@ -226,6 +232,15 @@ const cardPaymentErrorKey = (
     ? "paymentWait.cardPaid.error.demo"
     : cardPaymentErrorKeys[error.type]
 
+/** A card payment confirmed by hand (payment/0035) refused by the core. */
+const cardManualErrorKeys = {
+  PaymentNotFound: "paymentWait.cardManual.error.generic",
+  PaymentCanceled: "paymentWait.cardManual.error.canceled",
+  CardSwitchioAccountNotFound: "paymentWait.cardManual.error.generic",
+  CardManualConfirmDisabled: "paymentWait.cardManual.error.disabled",
+  AccountCurrencyMismatch: "paymentWait.cardManual.error.generic",
+} satisfies Record<MarkPaymentPaidCardError["type"], TranslationKey>
+
 const goHome = () => router.dismissTo("/")
 
 export function PaymentWaitPage() {
@@ -267,6 +282,10 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
   const [cardPending, setCardPending] = useState(false)
   const [cardErrorKey, setCardErrorKey] = useState<TranslationKey | null>(null)
   const [cardAsking, setCardAsking] = useState(false)
+  const [cardManualPending, setCardManualPending] = useState(false)
+  const [cardManualErrorKey, setCardManualErrorKey] =
+    useState<TranslationKey | null>(null)
+  const switchioInstalled = useIsSwitchioInstalled()
   const [selected, setSelected] = useState<MethodId | null>(null)
   const [legalEntity] = useEvoluQuery(legalEntityQuery).data
   // Refs close the window before the pending state re-renders, so repeated
@@ -666,9 +685,21 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
     cardAccountId !== null &&
     cardAccountId !== undefined &&
     status === "pending"
+  // Staff may confirm a card payment by hand where the account allows it
+  // (payment/0035); a phone without SwitchioPay then offers only that, and
+  // never opens the terminal by itself.
+  const cardManualConfirm = cardAccount?.cardManualConfirm === sqliteTrue
+  const cardTerminal = !cardManualConfirm || switchioInstalled
+  const canMarkCardPaid =
+    cardManualConfirm &&
+    canPayCard &&
+    !cardPending &&
+    !cardAsking &&
+    !cardManualPending
   const cardAutoLaunch =
     cardLaunch !== null &&
     canPayCard &&
+    cardTerminal &&
     cardTerminalOpensItself({
       autoLaunch: cardAccount?.cardAutoLaunch ?? null,
       trigger: cardLaunch,
@@ -764,6 +795,37 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
       })
     } finally {
       setCardAsking(false)
+      busyRef.current = false
+    }
+  }
+
+  const markCardPaid = async () => {
+    if (!canMarkCardPaid || busyRef.current) return
+    if (cardAccountId === null || cardAccountId === undefined) return
+    busyRef.current = true
+    try {
+      if (!(await require("confirm", "access.action.markCardPaid"))) return
+      const confirmed = await confirm({
+        title: t("paymentWait.cardManual.confirm.title"),
+        description: t("paymentWait.cardManual.confirm.description"),
+        confirmLabel: t("paymentWait.cardManual.confirm.confirm"),
+        cancelLabel: t("paymentWait.cardManual.confirm.cancel"),
+      })
+      if (!confirmed) return
+      setCardErrorKey(null)
+      setCardManualErrorKey(null)
+      setCardManualPending(true)
+      await runToast(async (run) => {
+        const result = await run(
+          markPaymentPaidCard({ paymentId, accountId: cardAccountId, deviceId })
+        )
+        if (!result.ok) {
+          nativeConsole.error("Failed to mark card payment paid", result.error)
+          setCardManualErrorKey(cardManualErrorKeys[result.error.type])
+        }
+      })
+    } finally {
+      setCardManualPending(false)
       busyRef.current = false
     }
   }
@@ -1132,6 +1194,11 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
               onAskTerminal={
                 canAskCardTerminal ? () => void askCardTerminal() : null
               }
+              showTerminal={cardTerminal}
+              onMarkPaid={cardManualConfirm ? () => void markCardPaid() : null}
+              canMarkPaid={canMarkCardPaid}
+              markPending={cardManualPending}
+              markErrorKey={cardManualErrorKey}
             />
           ) : (
             <YStack w="100%" items="center" gap={12} py={16}>
@@ -1249,7 +1316,9 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
                 iconStart={X}
                 label={t("paymentWait.cancel")}
                 pending={cancelPending}
-                disabled={markPending || ibanPending || cardPending}
+                disabled={
+                  markPending || ibanPending || cardPending || cardManualPending
+                }
                 onPress={() => void cancel()}
               />
             </YStack>

@@ -170,6 +170,11 @@ export const skSettings = {
   "settings.cardSwitchioAccount.autoLaunch.button.title": "Len tlačidlom",
   "settings.cardSwitchioAccount.autoLaunch.button.description":
     "SwitchioPay sa spustí len po ťuknutí na Zaplatiť platobnou kartou.",
+  "settings.cardSwitchioAccount.manualConfirm.title": "Ručné potvrdenie platby",
+  "settings.cardSwitchioAccount.manualConfirm.description":
+    "Platbu platobnou kartou bude možné označiť ako zaplatenú aj bez SwitchioPay, napríklad keď karta prešla na inom termináli.",
+  "settings.cardSwitchioAccount.manualConfirm.label":
+    "Povoliť ručné potvrdenie",
   "settings.cardSwitchioAccount.notInstalledWarning":
     "Aplikácia SwitchioPay nie je na tomto zariadení nainštalovaná.",
   "settings.cardSwitchioAccount.nativeRuntimeWarning":
@@ -1290,6 +1295,7 @@ export const skSettings = {
   "access.action.finishBill": "Dokončiť účet bez platby",
   "access.action.markCashPaid": "Potvrdiť prijatie hotovosti",
   "access.action.markIbanPaid": "Potvrdiť príchod prevodu",
+  "access.action.markCardPaid": "Potvrdiť platbu platobnou kartou",
   "access.action.removeAccount": "Odobrať účet z tohto zariadenia",
   "access.action.removeLines": "Odobrať položky z účtu",
   "access.action.switchAccount": "Prepnúť účet",

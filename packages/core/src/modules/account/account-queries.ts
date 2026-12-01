@@ -51,6 +51,7 @@ export const cardSwitchioAccountByIdQuery = (idValue: AccountId) =>
         "account.name",
         "account.kind",
         "accountCardSwitchio.currency",
+        "accountCardSwitchio.manualConfirm",
       ])
       .where("account.id", "=", idValue)
       .where("account.kind", "=", "cardSwitchio")
@@ -248,6 +249,7 @@ export const cardSwitchioAccountQuery = createQuery((db) =>
       "account.isDeleted",
       "accountCardSwitchio.currency",
       "accountCardSwitchio.autoLaunch",
+      "accountCardSwitchio.manualConfirm",
     ])
     .where("account.kind", "=", "cardSwitchio")
     .where("accountCardSwitchio.isDeleted", "is not", sqliteTrue)
@@ -493,6 +495,7 @@ export const enabledPaymentMethodAccountsQuery = createQuery((db) =>
       "accountCashRegister.currency as cashRegisterCurrency",
       "accountCardSwitchio.currency as cardCurrency",
       "accountCardSwitchio.autoLaunch as cardAutoLaunch",
+      "accountCardSwitchio.manualConfirm as cardManualConfirm",
       "accountQerkoTerminal.currency as qerkoTerminalCurrency",
       "accountQerkoPayment.currency as qerkoPaymentCurrency",
       "accountQerkoPayment.connectionDeviceId as qerkoPaymentConnectionDeviceId",

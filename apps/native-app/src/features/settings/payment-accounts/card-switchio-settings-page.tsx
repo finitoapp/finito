@@ -1,5 +1,9 @@
+import { sqliteTrue } from "@evolu/common"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
-import { setCardSwitchioAutoLaunch } from "@payky/core/modules/account/account-actions"
+import {
+  setCardSwitchioAutoLaunch,
+  setCardSwitchioManualConfirm,
+} from "@payky/core/modules/account/account-actions"
 import { cardSwitchioAccountQuery } from "@payky/core/modules/account/account-queries"
 import {
   type CardSwitchioAutoLaunch,
@@ -14,6 +18,7 @@ import { Text, YStack } from "tamagui"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { OptionToggleGroup } from "../../../components/option-toggle-group.tsx"
 import { Screen } from "../../../components/screen.tsx"
+import { SwitchRow } from "../../../components/switch-row.tsx"
 import { Button } from "../../../components/ui/button.tsx"
 import {
   Card,
@@ -53,7 +58,8 @@ const cardAutoLaunchLabelKeys = {
  * As web's: the terminal itself is configured in the SwitchioPay app, which
  * this app drives through the `switchio.pay.ECR` intent, so the screen says
  * what it needs and when the payment screen opens it (payment/0033). The
- * two requirements read as muted bullets, as Spark's do.
+ * two requirements read as muted bullets, as Spark's do. Finito alone adds
+ * the switch that lets staff confirm a card payment by hand (payment/0035).
  */
 export function CardSwitchioSettingsPage() {
   const { t } = useTranslation()
@@ -66,6 +72,16 @@ export function CardSwitchioSettingsPage() {
         if (account === undefined) return
         await run.ok(
           setCardSwitchioAutoLaunch({ accountId: account.id, autoLaunch: next })
+        )
+      })
+  )
+  const manualConfirm = useInlineChoice(
+    account?.manualConfirm === sqliteTrue,
+    (next: boolean) =>
+      runToast(async (run) => {
+        if (account === undefined) return
+        await run.ok(
+          setCardSwitchioManualConfirm({ accountId: account.id, enabled: next })
         )
       })
   )
@@ -121,6 +137,24 @@ export function CardSwitchioSettingsPage() {
             }))}
             disabled={account === undefined || autoLaunch.saving}
             onChange={(next) => void autoLaunch.choose(next)}
+          />
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            {t("settings.cardSwitchioAccount.manualConfirm.title")}
+          </CardTitle>
+          <CardDescription>
+            {t("settings.cardSwitchioAccount.manualConfirm.description")}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <SwitchRow
+            label={t("settings.cardSwitchioAccount.manualConfirm.label")}
+            checked={manualConfirm.value}
+            disabled={account === undefined || manualConfirm.saving}
+            onCheckedChange={(next) => void manualConfirm.choose(next)}
           />
         </CardContent>
       </Card>

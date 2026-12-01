@@ -266,6 +266,17 @@ export const enPayment = {
   "paymentWait.cardPaid.retryUnresolved.title": "Charge the card again?",
   "paymentWait.cardPaid.unresolved":
     "The result of the last attempt ({transactionId}) is unknown. Check the transaction in SwitchioPay before trying again.",
+  "paymentWait.cardManual.action": "Card payment went through",
+  "paymentWait.cardManual.pending": "Saving...",
+  "paymentWait.cardManual.confirm.title": "Did the card payment go through?",
+  "paymentWait.cardManual.confirm.description":
+    "Confirm only once the terminal has approved the payment. It will be saved as paid by card.",
+  "paymentWait.cardManual.confirm.confirm": "Yes, it went through",
+  "paymentWait.cardManual.confirm.cancel": "Back",
+  "paymentWait.cardManual.error.generic": "Could not mark the payment as paid.",
+  "paymentWait.cardManual.error.disabled":
+    "Confirming card payments by hand is turned off.",
+  "paymentWait.cardManual.error.canceled": "The payment was canceled.",
   "paymentWait.cashPaid.action": "Mark as paid",
   "paymentWait.cashPaid.difference": "Difference from the charge: {amount}",
   "paymentWait.cashPaid.error": "Could not mark the payment as paid.",

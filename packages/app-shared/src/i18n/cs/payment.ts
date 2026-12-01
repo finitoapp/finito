@@ -262,6 +262,18 @@ export const csPayment = {
   "paymentWait.cardPaid.retryUnresolved.title": "Zkusit platbu kartou znovu?",
   "paymentWait.cardPaid.unresolved":
     "Výsledek posledního pokusu ({transactionId}) není známý. Než to zkusíte znovu, zkontrolujte transakci ve SwitchioPay.",
+  "paymentWait.cardManual.action": "Platba kartou proběhla",
+  "paymentWait.cardManual.pending": "Ukládám...",
+  "paymentWait.cardManual.confirm.title": "Proběhla platba kartou?",
+  "paymentWait.cardManual.confirm.description":
+    "Potvrďte jen tehdy, když terminál platbu schválil. Platba se uloží jako zaplacená kartou.",
+  "paymentWait.cardManual.confirm.confirm": "Ano, proběhla",
+  "paymentWait.cardManual.confirm.cancel": "Zpět",
+  "paymentWait.cardManual.error.generic":
+    "Platbu se nepodařilo označit jako zaplacenou.",
+  "paymentWait.cardManual.error.disabled":
+    "Ruční potvrzení platby kartou je vypnuté.",
+  "paymentWait.cardManual.error.canceled": "Platba byla zrušena.",
   "paymentWait.cashPaid.action": "Označit jako zaplaceno",
   "paymentWait.cashPaid.difference": "Rozdíl proti útratě: {amount}",
   "paymentWait.cashPaid.error": "Platbu se nepodařilo označit jako zaplacenou.",

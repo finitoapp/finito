@@ -1,5 +1,7 @@
+import { SqliteBoolean } from "@evolu/common"
 import type { IndexesConfig } from "@evolu/common/local-first"
 import { CashuPaymentRequestLegsSchema } from "../../cashu/cashu-payment-request.ts"
+import { standardSchemaToZod } from "../../zod-utils.ts"
 import { DeviceId } from "../device/device-types.ts"
 import { SparkSecretSchema } from "../shared/key-derivation.ts"
 import {
@@ -70,6 +72,13 @@ export const accountCardSwitchio = {
    * before the column existed keep their default.
    */
   autoLaunch: CardSwitchioAutoLaunchSchema.nullable(),
+  /**
+   * Whether staff may confirm a card payment by hand, when SwitchioPay
+   * failed, is missing or the card was charged on another terminal
+   * (payment/0035); `null` means off, so rows written before the column
+   * existed, and older apps, keep it off.
+   */
+  manualConfirm: standardSchemaToZod(SqliteBoolean).nullable(),
 } as const
 
 /**
