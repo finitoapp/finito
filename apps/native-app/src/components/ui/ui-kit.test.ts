@@ -605,12 +605,16 @@ const edged = (styles: ReadonlyMap<string, string>) =>
         : "none",
   ])
 
-test("quiet buttons and chips take the control edge; primary, ghost, destructive and link draw none", () => {
+test("quiet text buttons and badges take the control edge; icon buttons, filter chips, primary, ghost, destructive and link draw none", () => {
   // The keypad's keys and every header icon are ghost buttons: an edge
   // would turn the keypad into a grid of rings.
-  expect(
-    edged(variantStyles(path.join(uiDir, "button.tsx"), "ButtonFrame"))
-  ).toEqual([
+  const button = readFileSync(path.join(uiDir, "button.tsx"), "utf8")
+  const edgedVariants = [
+    ...(button.match(/const edgedVariants = \{([^}]*)\}/u)?.[1] ?? "").matchAll(
+      /(\w+): (true|false)/gu
+    ),
+  ].map((match) => [match[1], match[2] === "true" ? "edge" : "none"])
+  expect(edgedVariants).toEqual([
     ["default", "none"],
     ["outline", "edge"],
     ["secondary", "edge"],
@@ -618,6 +622,21 @@ test("quiet buttons and chips take the control edge; primary, ghost, destructive
     ["destructive", "none"],
     ["link", "none"],
   ])
+  // An icon-only button stands apart by its round fill.
+  expect(button).toMatch(
+    /edgedVariants\[variant\] && !size\.startsWith\("icon"\)\s*\? edge\("control"\)/u
+  )
+  expect(
+    edged(variantStyles(path.join(uiDir, "button.tsx"), "ButtonFrame"))
+  ).toEqual(
+    ["default", "outline", "secondary", "ghost", "destructive", "link"].map(
+      (name) => [name, "none"]
+    )
+  )
+  // A horizontal row of separate outline toggles is a filter bar's chips.
+  expect(readFileSync(path.join(uiDir, "toggle-group.tsx"), "utf8")).toMatch(
+    /group\.variant === "outline" && \(group\.vertical \|\| group\.joined\)\s*\? edge\("control"\)/u
+  )
   expect(
     edged(variantStyles(path.join(uiDir, "badge.tsx"), "BadgeFrame"))
   ).toEqual([
@@ -629,8 +648,7 @@ test("quiet buttons and chips take the control edge; primary, ghost, destructive
     ["link", "none"],
   ])
   // The frame itself only clears a web `<button>`'s border.
-  const button = readFileSync(path.join(uiDir, "button.tsx"), "utf8")
-  expect(button.match(/edge\("control"\)/gu)).toHaveLength(2)
+  expect(button.match(/edge\("control"\)/gu)).toHaveLength(1)
   expect(borderValues(button, "Width")).toEqual(["0"])
 })
 

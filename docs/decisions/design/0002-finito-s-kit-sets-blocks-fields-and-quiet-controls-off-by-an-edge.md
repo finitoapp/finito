@@ -36,14 +36,18 @@ whatever fill it rims:
   without a `Card`.
 - **Control edge** (`border-control`): `Input`, `Textarea`, the `InputOTP`
   slots (joined, so no seam doubles), the `Select` and `Combobox` triggers,
-  `SearchInput`'s row; `Button` `secondary` and `outline`; `Badge`
-  `secondary` and `outline` (chips); the `Tabs` list's track; `outline`
-  `ToggleGroup` items (joined segments share their seam); the radio choice
+  `SearchInput`'s row; `Button` `secondary` and `outline` with a label;
+  `Badge` `secondary` and `outline`; the `Tabs` list's track; `outline`
+  `ToggleGroup` items in a vertical list or joined segments (which share
+  their seam); the radio choice
   card (`RadioGroupItemCard`), checked or not; an unchecked `Checkbox`.
 - **Never an edge**: `Button` `default` (primary), `ghost` (the keypad's
   keys and every header icon, which an edge would turn into a grid of
-  rings), `destructive` and `link`; `Badge` `default`, `destructive` and
-  `ghost`; an `invert` `Alert`, a solid fill; the switch; a checked checkbox (the primary fill); the radio's
+  rings), `destructive` and `link`; an icon-only button of any variant,
+  whose round fill already stands apart; a horizontal row of separate
+  `outline` toggles, a filter bar's chips (the category filter, the tables
+  filter), set off by their fill on the page; `Badge` `default`,
+  `destructive` and `ghost`; an `invert` `Alert`, a solid fill; the switch; a checked checkbox (the primary fill); the radio's
   own circle, whose 2 dp `muted-foreground` ring is the radio glyph; the
   tabs' triggers and sliding pill; `Separator`, which keeps `border-color`;
   the home-mode cards, which are not a `Card`; the landing.
@@ -61,7 +65,10 @@ fills, labels and placeholders already identify each control.
   buttons, chips and the tabs track would stay fills. Quieter on busy
   screens (payment, tables), but a secondary button or a chip in a white
   card would rest on the same 1.1:1 step a field no longer does, so the
-  quiet controls take the field's edge too.
+  quiet controls take the field's edge too. The full variant B edged the
+  filter chips and icon-only buttons as well; on the busy screens (the
+  bill, tables) that read as outlines rather than fills, for little gain
+  where the fill already parts them from the page, so they draw none.
 - Variant C, an edge on the dark page only, in stronger tones: leaves the
   light page, where separation is weakest, as it was.
 - Web's `--border` (the theme's `border-color`): fine on the light page
@@ -88,7 +95,7 @@ Google Play assets) predate the edges until they are regenerated.
 ## Enforced by
 
 - `apps/native-app/src/components/ui/ui-kit.test.ts > a border in components/ is the kit's edge or a listed deliberate one`
-- `apps/native-app/src/components/ui/ui-kit.test.ts > quiet buttons and chips take the control edge; primary, ghost, destructive and link draw none`
+- `apps/native-app/src/components/ui/ui-kit.test.ts > quiet text buttons and badges take the control edge; icon buttons, filter chips, primary, ghost, destructive and link draw none`
 - `apps/native-app/src/components/ui/ui-kit.test.ts > an alert takes the block edge, but for invert's solid fill`
 - `apps/native-app/src/components/ui/ui-kit.test.ts > the switch and a checked checkbox draw no edge, an unchecked one does`
 - `apps/native-app/src/theme/themes.test.ts > an edge stays mild on the fills it rims, in both themes`

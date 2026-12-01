@@ -39,10 +39,12 @@ import {
  * The fill is `itemFills`, a flat clause on the item's frame faded by the
  * kit's `fast` transition (`press-fill.tsx`); a selection change fades it
  * too. Joined segments (`spacing={0}`) round only their outer corners.
- * `outline` items take the kit's control edge (`tokens.ts`'s `edge`,
- * design/0002) for web's `border-input`, the default ones none; joined, each
- * outline item but the first leaves its leading side to its neighbour, as
- * web's `border-l-0`, so no seam doubles.
+ * `outline` items in a vertical list or joined segments take the kit's
+ * control edge (`tokens.ts`'s `edge`, design/0002) for web's `border-input`;
+ * a horizontal row of separate ones is a row of chips (a filter bar), set
+ * off by their fill alone, and default items draw none. Joined, each outline
+ * item but the first leaves its leading side to its neighbour, as web's
+ * `border-l-0`, so no seam doubles.
  */
 
 type ToggleVariant = "default" | "outline"
@@ -78,7 +80,7 @@ const ItemFrame = styled(TamaguiToggleGroup.Item, {
   opacity: 1,
 
   variants: {
-    variant: { default: {}, outline: edge("control") },
+    variant: { default: {}, outline: {} },
     size: {
       default: { h: 32, minW: 32, px: 10 },
       sm: { h: 28, minW: 28, px: 10 },
@@ -190,6 +192,9 @@ export function ToggleGroupItem({
       disabled={inactive}
       rounded={radii[group.size]}
       bg={pressFillClause(fill)}
+      {...(group.variant === "outline" && (group.vertical || group.joined)
+        ? edge("control")
+        : {})}
       transition={transition}
       value={value}
       hitSlop={hitSlops[group.size]}
