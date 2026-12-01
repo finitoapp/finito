@@ -72,8 +72,10 @@ fills, labels and placeholders already identify each control.
 ## Consequences
 
 A content-sized block or control grows by 2 dp; a fixed-height one (a 44
-field, a 32 toggle) keeps its height and loses 2 dp inside. The tabs' pill
-is placed from its trigger's layout less the edge, and the menu bar takes
+field, a 32 toggle) keeps its height and loses 2 dp inside. The tabs track
+draws its edge as an overlay rather than a border, since the PWA and React
+Native measure a bordered view's children from different corners and the
+sliding pill is placed from such a measure; the menu bar takes
 its top edge from its top padding, so `menuBarHeight` holds. The bill's
 item brick on the bill turns its edge gold with its ring, so the two read
 as one 3 dp ring. A feature that draws a block fill (`card`, `tile`) without
