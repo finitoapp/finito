@@ -156,6 +156,9 @@ function TableTiles({
         >
           <TableTileShell
             inDialog
+            // Grows with a taken line rather than from nothing, which
+            // left that line cut off at the tile's least height.
+            flexBasis="auto"
             name={table.name}
             subtitle={
               table.seatCount === null
@@ -222,6 +225,7 @@ function NoTableTile({
     >
       <Card
         flex={1}
+        flexBasis="auto"
         items="center"
         gap={8}
         p={16}
