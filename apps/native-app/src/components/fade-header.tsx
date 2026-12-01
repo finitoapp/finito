@@ -128,7 +128,10 @@ export function FadeHeader({
     )
 
   const bar = (
-    <XStack items="center" gap={8} py={8} minH={control.md}>
+    // 44 high with a button in a slot or without: a `py` on top of the
+    // 44-high button made the bar 60 on the screens with one (a back, a "+")
+    // and pushed their content 16 px further down than on the others.
+    <XStack items="center" gap={8} minH={control.md}>
       <View minW={control.md} items="flex-start">
         {startAddon === undefined ? (
           <Button

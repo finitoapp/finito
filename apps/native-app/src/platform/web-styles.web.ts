@@ -86,7 +86,11 @@ const fontFaces = manropeFaces
  * The scrollbar of web-app's `index.css` ("Custom Scrollbar"): thin, on a
  * transparent track, in the theme's `input` color, which Tamagui exposes as
  * `--input` for the active light or dark theme. React Native has no style
- * for a scrollbar, so the rules go into the page's head.
+ * for a scrollbar, so the rules go into the page's head. The standard
+ * `scrollbar-width` and `scrollbar-color` go only to a browser without
+ * `::-webkit-scrollbar` (Firefox): Chrome, since 121, ignores the
+ * `::-webkit-scrollbar` rules wherever they are set, and its `thin` is
+ * 10 px, not 5.
  */
 /**
  * react-native-web renders a `Pressable` with `role="button"` as a
@@ -114,6 +118,8 @@ style.textContent = `${fontFaces}${bodyFont}${buttonReset}
 ::-webkit-scrollbar { width: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--input); border-radius: 5px; }
-* { scrollbar-width: thin; scrollbar-color: var(--input) transparent; }
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--input) transparent; }
+}
 `
 document.head.append(style)

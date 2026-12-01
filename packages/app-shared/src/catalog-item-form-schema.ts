@@ -10,7 +10,7 @@ import type { LegalEntityRow } from "@payky/core/modules/legal-entity/legal-enti
 import { isVatPayer } from "@payky/core/modules/legal-entity/legal-entity-utils"
 import {
   decimalPriceToMinorUnits,
-  minorUnitsToDecimalString,
+  minorUnitsToFixedDecimalString,
 } from "@payky/core/modules/shared/money"
 import {
   type FiatCurrency,
@@ -201,11 +201,12 @@ export const createPriceCodec = ({
       const price = readTypedPrice({ currency, discount }, value)
       return price.ok ? price.value : Number.NaN
     },
+    // The currency's digits ("12.50"), none for a whole amount ("12").
     encode: (value) =>
-      minorUnitsToDecimalString({
+      minorUnitsToFixedDecimalString({
         value: Integer(Math.abs(value)),
         currency,
-      }),
+      }).replace(/\.0+$/, ""),
   })
 
 /**

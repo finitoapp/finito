@@ -161,6 +161,9 @@ const ButtonText = styled(Text, {
   fontSize: fontSize.sm,
   lineHeight: fontSize.sm,
   text: "center",
+  // A label too long for a button made to shrink (`shrink`, `minW={0}`)
+  // is cut short rather than overflowing it.
+  shrink: 1,
 
   variants: {
     variant: {

@@ -7,7 +7,9 @@ import { Separator as TamaguiSeparator } from "tamagui/unstyled"
  *
  * Base: Tamagui `Separator`, a 1 px border rule (its `vertical` variant for
  * web's `orientation="vertical"`), held to its line: Tamagui's is `flex: 1`,
- * which would grow it along a column.
+ * which would grow it along a column, and kept on the pixel grid: Tamagui's
+ * shifts it half a pixel (`y: -0.5`, `x: -0.5` vertical), which smears the
+ * 1 px rule over two rows of pixels.
  */
 const SeparatorFrame = styled(TamaguiSeparator, {
   name: "Separator",
@@ -22,5 +24,11 @@ export function Separator({
 }: Omit<GetProps<typeof SeparatorFrame>, "vertical"> & {
   readonly orientation?: "horizontal" | "vertical"
 }) {
-  return <SeparatorFrame vertical={orientation === "vertical"} {...props} />
+  return (
+    <SeparatorFrame
+      vertical={orientation === "vertical"}
+      {...(orientation === "vertical" ? { x: 0 } : { y: 0 })}
+      {...props}
+    />
+  )
 }
