@@ -2,13 +2,7 @@ import { createContext, type ReactNode, useContext, useState } from "react"
 import type { LayoutRectangle } from "react-native"
 import { type GetProps, styled, Text, View } from "tamagui"
 import { Tabs as TamaguiTabs } from "tamagui/unstyled"
-import {
-  edge,
-  edgeWidth,
-  fontSize,
-  fontWeight,
-  shape,
-} from "../../theme/tokens.ts"
+import { edge, fontSize, fontWeight, shape } from "../../theme/tokens.ts"
 import {
   type PressFillColors,
   pressFillClause,
@@ -112,6 +106,23 @@ const ListFrame = styled(TamaguiTabs.List, {
   p: 3,
   rounded: shape.pill,
   bg: "neutral-soft",
+})
+
+/**
+ * The track's edge, drawn over it rather than as its border: the pill is
+ * placed from its trigger's layout, which React Native counts from a bordered
+ * view's outer corner and the PWA from inside its border, so a border on the
+ * list would put the pill 1 dp off on one of them.
+ */
+const ListEdge = styled(View, {
+  name: "TabsListEdge",
+  position: "absolute",
+  t: 0,
+  r: 0,
+  b: 0,
+  l: 0,
+  rounded: shape.pill,
+  pointerEvents: "none",
   ...edge("control"),
 })
 
@@ -167,20 +178,12 @@ export function TabsList({ children, ...frameProps }: TabsListProps) {
   return (
     <ListFrame {...frameProps}>
       {target === undefined ? null : (
-        <SlidingPill
-          // A trigger's layout counts from the list's outer corner, an
-          // absolute view from inside its edge.
-          layout={{
-            ...target,
-            x: target.x - edgeWidth,
-            y: target.y - edgeWidth,
-          }}
-          rounded={shape.pill}
-        />
+        <SlidingPill layout={target} rounded={shape.pill} />
       )}
       <SelectedLayoutContext value={setTarget}>
         {children}
       </SelectedLayoutContext>
+      <ListEdge aria-hidden />
     </ListFrame>
   )
 }
