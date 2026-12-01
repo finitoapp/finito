@@ -233,6 +233,11 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.cardSwitchioAccount.autoLaunch.button.title": "Chỉ bằng nút",
   "settings.cardSwitchioAccount.autoLaunch.button.description":
     "SwitchioPay chỉ mở khi bạn chạm vào Trả bằng thẻ.",
+  "settings.cardSwitchioAccount.manualConfirm.title": "Xác nhận thủ công",
+  "settings.cardSwitchioAccount.manualConfirm.description":
+    "Cho phép đánh dấu thanh toán thẻ là đã trả mà không cần SwitchioPay, ví dụ khi thẻ đã được thanh toán trên máy POS khác.",
+  "settings.cardSwitchioAccount.manualConfirm.label":
+    "Cho phép xác nhận thủ công",
   "settings.cardSwitchioAccount.notInstalledWarning":
     "Ứng dụng SwitchioPay chưa được cài trên thiết bị này.",
   "settings.cardSwitchioAccount.nativeRuntimeWarning":
@@ -1333,6 +1338,7 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "access.action.finishBill": "Hoàn tất đơn không cần thanh toán",
   "access.action.markCashPaid": "Xác nhận đã nhận tiền mặt",
   "access.action.markIbanPaid": "Xác nhận chuyển khoản đã đến",
+  "access.action.markCardPaid": "Xác nhận thanh toán thẻ",
   "access.action.removeAccount": "Xóa tài khoản khỏi thiết bị này",
   "access.action.removeLines": "Xóa mặt hàng khỏi đơn",
   "access.action.switchAccount": "Chuyển tài khoản",

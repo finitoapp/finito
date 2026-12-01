@@ -90,6 +90,7 @@ import { isCashPayable, roundCashAmount } from "./payment-cash-utils.ts"
 import {
   type AccountCurrencyMismatchError,
   type CreatePaymentError,
+  createCardManualConfirmDisabledError,
   createCardSwitchioAccountNotFoundError,
   createCashAmountRoundsToZeroError,
   createCashReceivedBelowChargeError,
@@ -109,6 +110,7 @@ import {
   createSwitchioAttemptOtherDeviceError,
   createSwitchioAttemptUnresolvedError,
   createSwitchioRestoredResultUnmatchedError,
+  type MarkPaymentPaidCardError,
   type MarkPaymentPaidCashError,
   type MarkPaymentPaidIbanError,
   type PaymentAlreadyPaidError,
@@ -754,8 +756,8 @@ const writePaymentPaid =
 /**
  * The guard in front of staff confirming money by hand (payment/0004): a
  * payment they canceled is not one they can then mark paid. Only the manual
- * cash and IBAN confirmations use it — the automatic matcher and a card
- * terminal's result record money that really arrived, canceled or not.
+ * cash, IBAN and card confirmations use it — the automatic matcher and a
+ * card terminal's result record money that really arrived, canceled or not.
  */
 const loadUncanceledPayment =
   (
@@ -860,6 +862,52 @@ export const markPaymentPaidIban =
         source: "manual",
         accountQuery: ibanAccountByIdQuery,
         notFoundError: createIbanAccountNotFoundError({ id: input.accountId }),
+      })
+    )
+  }
+
+/**
+ * Staff confirming by hand that the card was charged, when SwitchioPay
+ * failed, is missing or the card went through another terminal
+ * (payment/0035). Only a card account that allows it
+ * (`accountCardSwitchio.manualConfirm`) takes it, which holds the rule for
+ * the CLI, an older app and the test bridges too; a canceled payment is
+ * refused (`loadUncanceledPayment`).
+ *
+ * The account transaction's id is the one a terminal approval of the same
+ * payment derives, so an approval that arrives after it records the money
+ * once. The attempt's `unresolvedTransactionId` is left as it is: a paid
+ * payment needs no retry confirmation, and a late result clears it itself.
+ */
+export const markPaymentPaidCard =
+  (
+    input: MarkPaymentPaidInput
+  ): Task<
+    PaymentId,
+    MarkPaymentPaidCardError,
+    EvoluDep & EvoluOwnerDep & DateDep
+  > =>
+  async (run) => {
+    const paymentResult = await run(loadUncanceledPayment(input.paymentId))
+    if (!paymentResult.ok) return paymentResult
+
+    // A missing account falls through to `markPaymentPaid`'s not-found.
+    const [account] = await run.deps.evolu.loadQuery(
+      cardSwitchioAccountByIdQuery(input.accountId)
+    )
+    if (account !== undefined && account.manualConfirm !== sqliteTrue) {
+      return err(createCardManualConfirmDisabledError({ id: input.accountId }))
+    }
+
+    return await run(
+      markPaymentPaid({
+        ...input,
+        accountKind: "cardSwitchio",
+        source: "manual",
+        accountQuery: cardSwitchioAccountByIdQuery,
+        notFoundError: createCardSwitchioAccountNotFoundError({
+          id: input.accountId,
+        }),
       })
     )
   }

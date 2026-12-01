@@ -286,6 +286,28 @@ export type MarkPaymentPaidIbanError =
   | AccountCurrencyMismatchError
 
 /**
+ * A card payment was confirmed by hand on a card account that does not
+ * allow it (`accountCardSwitchio.manualConfirm`, payment/0035). The app
+ * offers no such confirmation then; this holds the rule for every other
+ * caller.
+ */
+export const createCardManualConfirmDisabledError = defineError(
+  "CardManualConfirmDisabled"
+)<{
+  readonly id: AccountId
+}>()
+export type CardManualConfirmDisabledError = ReturnType<
+  typeof createCardManualConfirmDisabledError
+>
+
+export type MarkPaymentPaidCardError =
+  | PaymentNotFoundError
+  | PaymentCanceledError
+  | CardSwitchioAccountNotFoundError
+  | CardManualConfirmDisabledError
+  | AccountCurrencyMismatchError
+
+/**
  * A card payment was requested for a payment that can no longer take money
  * — already paid (possibly through another method on the same payment),
  * canceled or expired. Raised before the terminal is asked, so no card is

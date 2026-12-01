@@ -28,6 +28,7 @@ import { evoluTestDeps } from "../../testing/evolu-deps.ts"
 import {
   saveCardSwitchioAccount,
   saveCashRegisterAccount,
+  setCardSwitchioManualConfirm,
 } from "../account/account-actions.ts"
 import { cashRegisterAccountByIdQuery } from "../account/account-queries.ts"
 import { createCardSwitchioAccountId } from "../account/account-utils.ts"
@@ -91,6 +92,7 @@ import {
   deleteUnpaidPayment,
   loadPayment,
   markPaymentPaid,
+  markPaymentPaidCard,
   markPaymentPaidCash,
   markPaymentPaidIban,
   payPaymentWithBoltCard,
@@ -3871,7 +3873,7 @@ describe("payment actions", () => {
   }, 15_000)
 
   describe("card payment attempts", () => {
-    const approved = ok({
+    const approvedResult = {
       responseCode: "OK",
       authCode: "114546",
       sequenceNumber: null,
@@ -3880,7 +3882,8 @@ describe("payment actions", () => {
       terminalId: null,
       terminalDateTime: null,
       refundId: "123456789012345678",
-    })
+    }
+    const approved = ok(approvedResult)
 
     const setUp = async (
       pay: SwitchioTerminalDep["switchioTerminal"]["pay"],
@@ -4610,6 +4613,106 @@ describe("payment actions", () => {
       )
       expect(row?.unresolvedTransactionId).toBe(transactionId)
     }, 15_000)
+
+    describe("confirming a card payment by hand (payment/0035)", () => {
+      test("records the money on the card account as confirmed by hand, once the account allows it", async () => {
+        await using ctx = await setUp(async () => approved)
+        const { evolu, run, requests, accountId, paymentId } = ctx
+        await run.ok(setCardSwitchioManualConfirm({ accountId, enabled: true }))
+
+        await expect(
+          run(markPaymentPaidCard({ paymentId, accountId }))
+        ).resolves.toEqual({ ok: true, value: paymentId })
+
+        await expect(
+          evolu.loadQuery(reconciliationClaimsByPaymentIdQuery(paymentId))
+        ).resolves.toMatchObject([{ source: "manual" }])
+        await expect(
+          evolu.loadQuery(accountTransactionsByPaymentIdQuery(paymentId))
+        ).resolves.toMatchObject([
+          { accountId, kind: "cardSwitchio", amount: 12_900, currency: "CZK" },
+        ])
+        expect(requests).toHaveLength(0)
+      }, 15_000)
+
+      test("is refused while the card account does not allow it", async () => {
+        await using ctx = await setUp(async () => approved)
+        const { evolu, run, accountId, paymentId } = ctx
+        const refused = {
+          ok: false,
+          error: { type: "CardManualConfirmDisabled", id: accountId },
+        }
+
+        // Never set: `null` reads as off.
+        await expect(
+          run(markPaymentPaidCard({ paymentId, accountId }))
+        ).resolves.toEqual(refused)
+        await run.ok(setCardSwitchioManualConfirm({ accountId, enabled: true }))
+        await run.ok(
+          setCardSwitchioManualConfirm({ accountId, enabled: false })
+        )
+        await expect(
+          run(markPaymentPaidCard({ paymentId, accountId }))
+        ).resolves.toEqual(refused)
+        // An account that is not there is still reported as missing.
+        const missingAccountId = createCardSwitchioAccountId("EUR")
+        await expect(
+          run(markPaymentPaidCard({ paymentId, accountId: missingAccountId }))
+        ).resolves.toEqual({
+          ok: false,
+          error: { type: "CardSwitchioAccountNotFound", id: missingAccountId },
+        })
+
+        await expect(
+          evolu.loadQuery(reconciliationClaimsByPaymentIdQuery(paymentId))
+        ).resolves.toEqual([])
+      }, 15_000)
+
+      test("is refused on a canceled payment", async () => {
+        await using ctx = await setUp(async () => approved)
+        const { evolu, run, accountId, paymentId } = ctx
+        await run.ok(setCardSwitchioManualConfirm({ accountId, enabled: true }))
+        await run.orThrow(cancelPayment(paymentId))
+
+        await expect(
+          run(markPaymentPaidCard({ paymentId, accountId }))
+        ).resolves.toEqual({
+          ok: false,
+          error: { type: "PaymentCanceled", id: paymentId },
+        })
+        await expect(
+          evolu.loadQuery(reconciliationClaimsByPaymentIdQuery(paymentId))
+        ).resolves.toEqual([])
+      }, 15_000)
+
+      test("a SwitchioPay approval that arrives after it records the money once", async () => {
+        const deviceId = createRowId<"Device">()
+        await using ctx = await setUp(unreadable, async () => ({
+          type: "approved",
+          result: approvedResult,
+        }))
+        const { evolu, run, accountId, paymentId } = ctx
+        await run.ok(setCardSwitchioManualConfirm({ accountId, enabled: true }))
+        // The terminal's answer is lost, and staff confirm the card by hand.
+        await run(
+          payPaymentWithSwitchioCard({ paymentId, accountId, deviceId })
+        )
+        await run.orThrow(
+          markPaymentPaidCard({ paymentId, accountId, deviceId })
+        )
+
+        await expect(
+          run(resolveSwitchioCardPayment({ paymentId, deviceId }))
+        ).resolves.toEqual({ ok: true, value: { status: "paid" } })
+
+        await expect(
+          evolu.loadQuery(reconciliationClaimsByPaymentIdQuery(paymentId))
+        ).resolves.toMatchObject([{ source: "auto" }])
+        await expect(
+          evolu.loadQuery(accountTransactionsByPaymentIdQuery(paymentId))
+        ).resolves.toMatchObject([{ accountId, amount: 12_900 }])
+      }, 15_000)
+    })
 
     describe("canceling a payment whose card attempt is unknown (payment/0025)", () => {
       test("is refused until staff confirm they checked the terminal", async () => {

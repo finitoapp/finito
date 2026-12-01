@@ -265,6 +265,18 @@ export const skPayment = {
   "paymentWait.cardPaid.retryUnresolved.title": "Strhnúť kartu znova?",
   "paymentWait.cardPaid.unresolved":
     "Výsledok posledného pokusu ({transactionId}) nie je známy. Predtým, než to skúsite znova, skontrolujte transakciu v SwitchioPay.",
+  "paymentWait.cardManual.action": "Platba kartou prebehla",
+  "paymentWait.cardManual.pending": "Ukladám...",
+  "paymentWait.cardManual.confirm.title": "Prebehla platba platobnou kartou?",
+  "paymentWait.cardManual.confirm.description":
+    "Potvrďte len vtedy, keď terminál platbu schválil. Platba sa uloží ako zaplatená platobnou kartou.",
+  "paymentWait.cardManual.confirm.confirm": "Áno, prebehla",
+  "paymentWait.cardManual.confirm.cancel": "Späť",
+  "paymentWait.cardManual.error.generic":
+    "Platbu sa nepodarilo označiť ako zaplatenú.",
+  "paymentWait.cardManual.error.disabled":
+    "Ručné potvrdenie platby platobnou kartou je vypnuté.",
+  "paymentWait.cardManual.error.canceled": "Platba bola zrušená.",
   "paymentWait.cashPaid.action": "Označiť ako zaplatené",
   "paymentWait.cashPaid.difference": "Rozdiel oproti útrate: {amount}",
   "paymentWait.cashPaid.error": "Platbu sa nepodarilo označiť ako zaplatenú.",

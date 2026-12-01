@@ -171,6 +171,11 @@ export const enSettings = {
     "Only with the button",
   "settings.cardSwitchioAccount.autoLaunch.button.description":
     "SwitchioPay opens only when you tap Pay with payment card.",
+  "settings.cardSwitchioAccount.manualConfirm.title": "Confirming by hand",
+  "settings.cardSwitchioAccount.manualConfirm.description":
+    "Lets staff mark a card payment as paid without SwitchioPay, for example when the card went through on another terminal.",
+  "settings.cardSwitchioAccount.manualConfirm.label":
+    "Allow confirming by hand",
   "settings.cardSwitchioAccount.notInstalledWarning":
     "The SwitchioPay app is not installed on this device.",
   "settings.cardSwitchioAccount.nativeRuntimeWarning":
@@ -1289,6 +1294,7 @@ export const enSettings = {
   "access.action.finishBill": "Finish the bill without a payment",
   "access.action.markCashPaid": "Confirm the cash was received",
   "access.action.markIbanPaid": "Confirm the transfer arrived",
+  "access.action.markCardPaid": "Confirm the card payment",
   "access.action.removeAccount": "Remove the account from this device",
   "access.action.removeLines": "Remove items from the bill",
   "access.action.switchAccount": "Switch account",
