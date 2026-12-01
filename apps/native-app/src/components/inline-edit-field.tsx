@@ -6,9 +6,31 @@ import { View, XStack } from "tamagui"
 import { z } from "zod"
 import { useToast } from "../hooks/use-toast.ts"
 import { useTranslation } from "../hooks/use-translation.ts"
+import { fontSize, fontWeight } from "../theme/tokens.ts"
 import { Button } from "./ui/button.tsx"
 import { Field, FieldDescription, FieldError, FieldLabel } from "./ui/field.tsx"
 import { Input } from "./ui/input.tsx"
+
+/**
+ * A name edited where it is shown: its text as a heading, on no fill until
+ * hovered or focused, and no edge, so at rest it reads as the title it is,
+ * drawn out to the left by the input's own padding (`headingInset`), so its
+ * text lines up with the content under it and the fill grows outward.
+ */
+const headingInset = 12
+
+const headingLooks = {
+  title: {
+    fontSize: fontSize["2xl"],
+    lineHeight: fontSize["2xl"],
+    fontWeight: fontWeight.bold,
+  },
+  heading: {
+    fontSize: fontSize.lg,
+    lineHeight: fontSize.lg,
+    fontWeight: fontWeight.semibold,
+  },
+} as const
 
 /**
  * Native counterpart of web's `InlineEditField`: the first keystroke starts an
@@ -22,6 +44,10 @@ import { Input } from "./ui/input.tsx"
  * Drawn as web's: label, then the input with Save (a default icon button with
  * `Check`) and Discard (outline, `X`) inside it on the right while editing,
  * then the description and the error.
+ *
+ * `look` other than `field` draws it as a title or a heading (`headingLooks`)
+ * with its label for TalkBack only; `hideLabel` does that for a field whose
+ * column says what it is (a table row).
  */
 export function InlineEditField<T extends string | number | null>({
   label,
@@ -36,6 +62,8 @@ export function InlineEditField<T extends string | number | null>({
   onSave,
   startEditing = false,
   onEditFinished,
+  look = "field",
+  hideLabel = false,
 }: {
   /** Already translated. */
   readonly label: string
@@ -58,6 +86,9 @@ export function InlineEditField<T extends string | number | null>({
   readonly startEditing?: boolean
   /** Called once the field is back to idle, saved or discarded. */
   readonly onEditFinished?: () => void
+  readonly look?: "field" | keyof typeof headingLooks
+  /** Names the input for TalkBack only; implied by a heading `look`. */
+  readonly hideLabel?: boolean
 }) {
   const { t } = useTranslation()
   const toast = useToast()
@@ -94,7 +125,7 @@ export function InlineEditField<T extends string | number | null>({
 
   return (
     <Field>
-      {labelAction === undefined ? (
+      {hideLabel || look !== "field" ? null : labelAction === undefined ? (
         <FieldLabel>{label}</FieldLabel>
       ) : (
         <XStack w="100%" items="center" justify="space-between" gap="2">
@@ -118,6 +149,18 @@ export function InlineEditField<T extends string | number | null>({
           invalid={invalid}
           aria-label={label}
           pr={draft === null ? (trailing === undefined ? 10 : 48) : 80}
+          {...(look === "field"
+            ? {}
+            : {
+                ...headingLooks[look],
+                borderWidth: 0,
+                ml: -headingInset,
+                ...(invalid
+                  ? {}
+                  : {
+                      bg: "transparent hover:neutral-soft focus:neutral-soft",
+                    }),
+              })}
           onChangeText={(text) => {
             setDraft(text)
             setInvalid(false)

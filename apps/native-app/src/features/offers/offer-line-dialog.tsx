@@ -15,11 +15,12 @@ import {
 } from "@payky/core/modules/offer/offer-actions"
 import type { offerDetailQuery } from "@payky/core/modules/offer/offer-queries"
 import type { OfferLineAvailability } from "@payky/core/modules/offer/offer-types"
+import type { FiatCurrency } from "@payky/core/modules/shared/schema"
 import ArrowDown from "lucide-react-native/icons/arrow-down"
 import ArrowUp from "lucide-react-native/icons/arrow-up"
 import Trash2 from "lucide-react-native/icons/trash-2"
 import { useMemo } from "react"
-import { XStack } from "tamagui"
+import { Text, XStack } from "tamagui"
 import { InlineEditField } from "../../components/inline-edit-field.tsx"
 import { Button } from "../../components/ui/button.tsx"
 import {
@@ -43,11 +44,13 @@ import { useConfirmedRun } from "../../hooks/use-confirmed-run.ts"
 import { useInlineChoice } from "../../hooks/use-inline-choice.ts"
 import { useRunToast } from "../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
+import { fontSize } from "../../theme/tokens.ts"
 import { ItemLibraryPicture } from "../shared/item-library-picture.tsx"
 
-export type OfferDetailLine = InferRow<
-  ReturnType<typeof offerDetailQuery>
->["sections"][number]["lines"][number]
+/** An offer as its screen reads it (`offerDetailQuery`), its sections and lines in order. */
+export type OfferDetail = InferRow<ReturnType<typeof offerDetailQuery>>
+export type OfferDetailSection = OfferDetail["sections"][number]
+export type OfferDetailLine = OfferDetailSection["lines"][number]
 
 /** The line the dialog edits, with where it stands in its section. */
 export interface OpenOfferLine {
@@ -56,15 +59,15 @@ export interface OpenOfferLine {
   readonly last: boolean
 }
 
-type Availability = OfferLineAvailability | "available"
+export type Availability = OfferLineAvailability | "available"
 
-const availabilityLabels = {
+export const availabilityLabels = {
   available: "offers.line.available",
   soldOut: "offers.line.soldOut",
   hidden: "offers.line.hidden",
 } as const satisfies Record<Availability, TranslationKey>
 
-const availabilities = Object.keys(availabilityLabels) as ReadonlyArray<
+export const availabilities = Object.keys(availabilityLabels) as ReadonlyArray<
   keyof typeof availabilityLabels
 >
 
@@ -99,16 +102,29 @@ export function OfferLineDialog({
   )
 }
 
-function OfferLineForm({
-  owner,
-  line,
-  first,
-  last,
-  onClose,
-}: OpenOfferLine & {
-  readonly owner: SharedOwner
-  readonly onClose: () => void
+/** A line's currency, after its price in the price field: the line keeps its item's. */
+export function CurrencyCode({
+  currency,
+}: {
+  readonly currency: FiatCurrency
 }) {
+  return (
+    <Text
+      fontSize={fontSize.sm}
+      lineHeight={fontSize.sm}
+      color="muted-foreground"
+    >
+      {currency}
+    </Text>
+  )
+}
+
+/**
+ * What a line's editors share, the dialog and a wide window's table row: its
+ * saves, its availability saved as it is chosen, its moves and its removal
+ * behind a confirmation, and the codec its price is typed in.
+ */
+export function useOfferLine(owner: SharedOwner, line: OfferDetailLine) {
   const { t } = useTranslation()
   const runToast = useRunToast()
   const confirmedRun = useConfirmedRun()
@@ -135,10 +151,8 @@ function OfferLineForm({
       await run.ok(moveOfferLine({ owner, id: line.id, direction }))
     })
 
-  const remove = async () => {
-    // The confirmation is a dialog of its own, so this one closes first.
-    onClose()
-    await confirmedRun(
+  const remove = () =>
+    confirmedRun(
       {
         title: t("offers.line.delete.confirm.title", { name: line.name }),
         description: t("offers.line.delete.confirm.description"),
@@ -148,7 +162,25 @@ function OfferLineForm({
       },
       deleteOfferLine({ owner, id: line.id })
     )
-  }
+
+  return { priceCodec, save, availability, move, remove }
+}
+
+function OfferLineForm({
+  owner,
+  line,
+  first,
+  last,
+  onClose,
+}: OpenOfferLine & {
+  readonly owner: SharedOwner
+  readonly onClose: () => void
+}) {
+  const { t } = useTranslation()
+  const { priceCodec, save, availability, move, remove } = useOfferLine(
+    owner,
+    line
+  )
 
   return (
     <DialogContent closeLabel={t("dialog.close")}>
@@ -181,6 +213,7 @@ function OfferLineForm({
           defaultValue={line.unitAmount}
           codec={priceCodec}
           errorKey={priceErrorKey(false)}
+          trailing={<CurrencyCode currency={line.currency} />}
           onSave={(unitAmount) => save({ unitAmount })}
         />
         <Field>
@@ -212,7 +245,11 @@ function OfferLineForm({
           label={t("offers.line.delete")}
           iconStart={Trash2}
           variant="destructive"
-          onPress={() => void remove()}
+          onPress={() => {
+            // The confirmation is a dialog of its own, so this one closes first.
+            onClose()
+            void remove()
+          }}
         />
         <XStack gap={8}>
           <Button

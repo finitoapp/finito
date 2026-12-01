@@ -174,6 +174,11 @@ const STICK_TO_BOTTOM_PX = 80
  * Under a `ScrollAwayHeader` it starts below the header and drives it with
  * its scroll, inside the header's safe area rather than one of its own.
  *
+ * `header` is a screen's own top bar pinned above the scrolling content,
+ * which scrolls under it, for a screen that draws one in place of a
+ * `FadeHeader` (an offer's, whose name and actions stay at hand); it takes
+ * the side padding the content does, there or in a dialog.
+ *
  * In a dialog over a root (`useDetailDialog`, navigation/0011) it draws on
  * the dialog's fill, the popover's, with its header (`ScreenDialogHeader`)
  * still above the scrolling content and its actions (`ScreenDialogFooter`)
@@ -182,10 +187,19 @@ const STICK_TO_BOTTOM_PX = 80
  */
 export function Screen({
   children,
+  header,
   footer,
   followKey,
+  paddingEnd,
 }: {
   readonly children: ReactNode
+  readonly header?: ReactNode
+  /**
+   * The content's padding on its end side, in place of the screen's own,
+   * for a screen whose scrollbar must sit apart from what stands beside it
+   * (an offer's, before its catalog panel).
+   */
+  readonly paddingEnd?: number
   readonly footer?: ReactNode
   readonly followKey?: string | null
 }) {
@@ -209,6 +223,8 @@ export function Screen({
   const [dialogHeader, setDialogHeader] = useState<ReactNode>(null)
   const [dialogFooter, setDialogFooter] = useState<ReactNode>(null)
   const [headerHeight, setHeaderHeight] = useState(0)
+  const [pinnedHeight, setPinnedHeight] = useState(0)
+  const paddingX = detailDialog === null ? screenPaddingX : dialogPaddingX
   const [footerHeight, setFooterHeight] = useState(0)
   const follow = () => {
     if (chat && stickToBottom.current) scrollRef.current?.scrollToEnd()
@@ -226,6 +242,18 @@ export function Screen({
           detailDialog === null ? theme.background.val : theme.popover.val,
       }}
     >
+      {header === undefined ? null : (
+        <View
+          pl={paddingX}
+          pr={paddingEnd ?? paddingX}
+          // The screen's top padding, which the content below it keeps too,
+          // so the bar sits as a screen's first row does (reservations).
+          pt={screenPadding}
+          onLayout={(event) => setPinnedHeight(event.nativeEvent.layout.height)}
+        >
+          {header}
+        </View>
+      )}
       {dialogHeader === null ? null : (
         <View
           onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}
@@ -249,9 +277,8 @@ export function Screen({
                 padding: screenPadding,
                 paddingTop:
                   headerInset ?? (dialogHeader === null ? screenPadding : 4),
-                paddingHorizontal:
-                  (detailDialog === null ? screenPaddingX : dialogPaddingX) +
-                  column.padding,
+                paddingLeft: paddingX + column.padding,
+                paddingRight: (paddingEnd ?? paddingX) + column.padding,
                 gap: screenGap,
               }}
               scrollEventThrottle={16}
@@ -328,6 +355,7 @@ export function Screen({
           dialog={detailDialog}
           height={
             contentHeight +
+            (header === undefined ? 0 : pinnedHeight) +
             (dialogHeader === null ? 0 : headerHeight) +
             (dialogFooter === null ? 0 : footerHeight)
           }

@@ -286,7 +286,7 @@ describe("loadSiteContent", () => {
       addOfferLines({
         owner: offerOwner,
         offerSectionId: sectionId,
-        catalogItems: [
+        lines: [
           {
             id: createRowId<"CatalogItem">(),
             name: NonEmptyString255("Broth"),

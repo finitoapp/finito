@@ -81,7 +81,7 @@ describe("offer actions", () => {
       addOfferLines({
         owner,
         offerSectionId: sectionId,
-        catalogItems: [catalogItem("Broth", 4900)],
+        lines: [catalogItem("Broth", 4900)],
       })
     )
     if (lineId === undefined) throw new Error("No line added.")
@@ -140,6 +140,51 @@ describe("offer actions", () => {
     })
   }, 15_000)
 
+  test("create an offer with its sections and their lines in the order given, discounts left out", async () => {
+    await using t = await setUp()
+    const { run, owner, detail } = t
+
+    const id = await run.ok(
+      createOffer({
+        owner,
+        name: name("From the catalog"),
+        sections: [
+          {
+            name: name("Soups"),
+            lines: [
+              catalogItem("Broth", 4900, "broth"),
+              catalogItem("Staff discount", -1000),
+              catalogItem("Goulash soup", 5900),
+            ],
+          },
+          { name: name("Drinks"), lines: [catalogItem("Tea", 3900)] },
+        ],
+      })
+    )
+
+    expect(
+      (await detail(id))?.sections.map((section) => [
+        section.name,
+        section.sortOrder,
+        section.lines.map((line) => [
+          line.name,
+          line.sortOrder,
+          line.libraryProductId,
+        ]),
+      ])
+    ).toEqual([
+      [
+        "Soups",
+        0,
+        [
+          ["Broth", 0, "broth"],
+          ["Goulash soup", 1, null],
+        ],
+      ],
+      ["Drinks", 1, [["Tea", 0, null]]],
+    ])
+  }, 15_000)
+
   test("copy catalog items into lines appended after the section's last", async () => {
     await using t = await setUp()
     const { run, owner, detail } = t
@@ -149,14 +194,12 @@ describe("offer actions", () => {
       addOfferSection({ owner, offerId, name: name("Mains") })
     )
     const broth = catalogItem("Broth", 4900)
-    await run.ok(
-      addOfferLines({ owner, offerSectionId, catalogItems: [broth] })
-    )
+    await run.ok(addOfferLines({ owner, offerSectionId, lines: [broth] }))
     await run.ok(
       addOfferLines({
         owner,
         offerSectionId,
-        catalogItems: [
+        lines: [
           catalogItem("Goulash", 15_900),
           catalogItem("Schnitzel", 18_900),
         ],
@@ -175,6 +218,141 @@ describe("offer actions", () => {
       currency: "CZK",
       unitAmount: 4900,
       availability: null,
+    })
+  }, 15_000)
+
+  test("add a typed line, from no catalog item, after the section's last", async () => {
+    await using t = await setUp()
+    const { run, owner, detail } = t
+
+    const offerId = await run.ok(createOffer({ owner, name: name("Lunch") }))
+    const offerSectionId = await run.ok(
+      addOfferSection({
+        owner,
+        offerId,
+        name: name("Soups"),
+        lines: [catalogItem("Broth", 4900, "broth")],
+      })
+    )
+    const [lineId] = await run.ok(
+      addOfferLines({
+        owner,
+        offerSectionId,
+        lines: [
+          {
+            id: null,
+            name: name("Lentil soup"),
+            description: null,
+            currency: "CZK",
+            unitAmount: Integer(5500),
+            libraryProductId: null,
+          },
+        ],
+      })
+    )
+
+    const lines = (await detail(offerId))?.sections[0]?.lines
+    expect(lines?.[1]).toEqual({
+      id: lineId,
+      catalogItemId: null,
+      name: "Lentil soup",
+      description: null,
+      currency: "CZK",
+      unitAmount: 5500,
+      availability: null,
+      sortOrder: 1,
+      libraryProductId: null,
+    })
+  }, 15_000)
+
+  test("add a section with its lines in the order given, after the offer's last, discounts left out", async () => {
+    await using t = await setUp()
+    const { run, owner, detail } = t
+
+    const offerId = await run.ok(createOffer({ owner, name: name("Lunch") }))
+    await run.ok(addOfferSection({ owner, offerId, name: name("Soups") }))
+    const drinks = await run.ok(
+      addOfferSection({
+        owner,
+        offerId,
+        name: name("Drinks"),
+        lines: [
+          catalogItem("Lemonade", 5900),
+          catalogItem("Loyalty discount", -2000),
+          catalogItem("Espresso", 6500, "espresso"),
+        ],
+      })
+    )
+    const discountsOnly = await run.ok(
+      addOfferLines({
+        owner,
+        offerSectionId: drinks,
+        lines: [catalogItem("Staff discount", -1000)],
+      })
+    )
+
+    expect(discountsOnly).toEqual([])
+    expect(
+      (await detail(offerId))?.sections.map((section) => [
+        section.id === drinks ? "drinks" : section.name,
+        section.sortOrder,
+        section.lines.map((line) => [
+          line.name,
+          line.sortOrder,
+          line.libraryProductId,
+        ]),
+      ])
+    ).toEqual([
+      ["Soups", 0, []],
+      [
+        "drinks",
+        1,
+        [
+          ["Lemonade", 0, null],
+          ["Espresso", 1, "espresso"],
+        ],
+      ],
+    ])
+  }, 15_000)
+
+  test("repeat tomorrow shifts each set bound by one calendar day across a DST change, an open bound stays open", async () => {
+    await using t = await setUp()
+    const { run, owner, detail } = t
+    // Prague (the test TZ) moves its clocks forward on 29 March 2026.
+    const local = (day: number, hours: number, minutes: number) =>
+      TimestampMs(new Date(2026, 2, day, hours, minutes).getTime())
+
+    const saturday = await run.ok(createOffer({ owner, name: name("Sat") }))
+    await run.ok(
+      updateOffer({
+        owner,
+        id: saturday,
+        status: "published",
+        validFrom: local(28, 0, 0),
+        validTo: local(28, 23, 59),
+      })
+    )
+    const openStart = await run.ok(createOffer({ owner, name: name("Open") }))
+    await run.ok(
+      updateOffer({ owner, id: openStart, validTo: local(28, 23, 59) })
+    )
+
+    const sunday = await run.orThrow(
+      duplicateOffer({ owner, id: saturday, name: name("Sun"), shiftDays: 1 })
+    )
+    const openCopy = await run.orThrow(
+      duplicateOffer({ owner, id: openStart, name: name("Open"), shiftDays: 1 })
+    )
+
+    expect(await detail(sunday)).toMatchObject({
+      status: "draft",
+      validFrom: local(29, 0, 0),
+      validTo: local(29, 23, 59),
+    })
+    expect(local(29, 23, 59) - local(28, 23, 59)).toBe(23 * 60 * 60 * 1000)
+    expect(await detail(openCopy)).toMatchObject({
+      validFrom: null,
+      validTo: local(29, 23, 59),
     })
   }, 15_000)
 
@@ -204,7 +382,7 @@ describe("offer actions", () => {
       addOfferLines({
         owner,
         offerSectionId: soups,
-        catalogItems: [catalogItem("Broth", 4900), catalogItem("Old", 1)],
+        lines: [catalogItem("Broth", 4900), catalogItem("Old", 1)],
       })
     )
     if (deletedLine === undefined) throw new Error("No line added.")
@@ -212,7 +390,7 @@ describe("offer actions", () => {
       addOfferLines({
         owner,
         offerSectionId: mains,
-        catalogItems: [
+        lines: [
           catalogItem("Goulash", 15_900),
           catalogItem("Schnitzel", 18_900),
         ],
@@ -281,7 +459,7 @@ describe("offer actions", () => {
       addOfferLines({
         owner,
         offerSectionId,
-        catalogItems: [
+        lines: [
           catalogItem("Espresso", 6500, "espresso"),
           catalogItem("House blend", 5500),
         ],
@@ -315,7 +493,7 @@ describe("offer actions", () => {
       addOfferLines({
         owner,
         offerSectionId,
-        catalogItems: [catalogItem("Espresso", 6500, "espresso")],
+        lines: [catalogItem("Espresso", 6500, "espresso")],
       })
     )
     if (lineId === undefined) throw new Error("No line added.")
@@ -353,7 +531,7 @@ describe("offer actions", () => {
       addOfferLines({
         owner,
         offerSectionId: mains,
-        catalogItems: [
+        lines: [
           catalogItem("Goulash", 15_900),
           catalogItem("Schnitzel", 18_900),
         ],
@@ -403,7 +581,7 @@ describe("offer actions", () => {
       addOfferLines({
         owner,
         offerSectionId: soups,
-        catalogItems: [catalogItem("Broth", 4900), catalogItem("Garlic", 5900)],
+        lines: [catalogItem("Broth", 4900), catalogItem("Garlic", 5900)],
       })
     )
     if (broth === undefined || garlic === undefined)
@@ -412,7 +590,7 @@ describe("offer actions", () => {
       addOfferLines({
         owner,
         offerSectionId: mains,
-        catalogItems: [catalogItem("Goulash", 15_900)],
+        lines: [catalogItem("Goulash", 15_900)],
       })
     )
 
@@ -469,7 +647,7 @@ describe("offerOwnerVersionQuery", () => {
       addOfferLines({
         owner,
         offerSectionId: sectionId,
-        catalogItems: [catalogItem("Broth", 4900)],
+        lines: [catalogItem("Broth", 4900)],
       })
     )
     if (lineId === undefined) throw new Error("No line added.")
