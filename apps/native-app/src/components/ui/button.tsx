@@ -44,10 +44,11 @@ import {
  * Variants on fazole's: `default` the accent (`primary`), `secondary` the
  * raised surface, `outline` and `ghost` the neutral fill (always for
  * `outline`, pressed for `ghost`), `destructive` the danger tint, `link`
- * bare text. `secondary` and `outline`, the quiet ones, are set off by the
- * kit's control edge (`tokens.ts`'s `edge`); `default`, `ghost`,
- * `destructive` and `link` draw none (design/0002), so the keypad's ghost
- * keys never turn into a grid of rings. Web's `hover:` fill is both a `hover:` clause, for a pointer,
+ * bare text. `secondary` and `outline` text buttons, the quiet ones, are set
+ * off by the kit's control edge (`tokens.ts`'s `edge`, `edgedVariants`); an
+ * icon-only button, whose round fill already stands apart, and `default`,
+ * `ghost`, `destructive` and `link` draw none (design/0002), so the keypad's
+ * ghost keys never turn into a grid of rings. Web's `hover:` fill is both a `hover:` clause, for a pointer,
  * and a `press:` one, for touch; every size reaches 48 through `hitSlop`;
  * `link` dims instead of underlining.
  *
@@ -88,8 +89,8 @@ const ButtonFrame = styled(ButtonBehaviorFrame, {
   variants: {
     variant: {
       default: {},
-      outline: edge("control"),
-      secondary: edge("control"),
+      outline: {},
+      secondary: {},
       ghost: {},
       destructive: {},
       link: { bg: "transparent", opacity: "1 hover:0.7 press:0.7" },
@@ -109,6 +110,16 @@ const ButtonFrame = styled(ButtonBehaviorFrame, {
 
   defaultVariants: { variant: "default", size: "default" },
 })
+
+/** The variants whose text buttons take the kit's control edge. */
+const edgedVariants = {
+  default: false,
+  outline: true,
+  secondary: true,
+  ghost: false,
+  destructive: false,
+  link: false,
+} as const satisfies Record<ButtonVariant, boolean>
 
 /** Each variant's fill at rest and pressed (or hovered, on web). */
 const fills = {
@@ -311,6 +322,9 @@ export function Button({
       {...frameProps}
       {...buttonProps}
       {...(fill === undefined ? {} : { bg: pressFillClause(fill) })}
+      {...(edgedVariants[variant] && !size.startsWith("icon")
+        ? edge("control")
+        : {})}
       transition={transition}
       variant={variant}
       size={size}
