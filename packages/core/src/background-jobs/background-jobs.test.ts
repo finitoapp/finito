@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest"
 import {
   appBackgroundJobs,
   bankBackgroundJobs,
+  businessSiteBackgroundJobs,
   cashuBackgroundJobs,
   cliBackgroundJobs,
 } from "./background-jobs.ts"
@@ -70,5 +71,12 @@ describe("background job groups", () => {
     expect(appBackgroundJobs).not.toContain(startCashuAccountSyncJob)
     expect(bankBackgroundJobs).not.toContain(startCashuAccountSyncJob)
     expect(cashuBackgroundJobs).toEqual([startCashuAccountSyncJob])
+  })
+
+  test("keeps the business site job apart, for Finito to mount behind its website switch", () => {
+    // Built for one sites host; the app and CLI groups above hold no such job.
+    expect(businessSiteBackgroundJobs("https://sites.finito.fit")).toHaveLength(
+      1
+    )
   })
 })

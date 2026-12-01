@@ -1622,49 +1622,65 @@ export const csSettings = {
   "settings.features.reservationsDescription":
     "Evidujte rezervace stolů, které obsluha přijme po telefonu nebo osobně, na všech zařízeních účtu. Přidá do menu záložku Rezervace.",
   "settings.website.title": "Webová stránka",
-  "settings.website.form.title": "Veřejná stránka",
-  "settings.website.form.description":
-    "Základní údaje o vaší firmě na vlastní webové adrese. Vše, co sem zadáte, je veřejné, včetně dřívějších verzí.",
-  "settings.website.slug.label": "Webová adresa",
-  "settings.website.slug.placeholder": "moje-bistro",
-  "settings.website.slug.own": "{url} je vaše adresa.",
-  "settings.website.slug.checking": "Ověřuji adresu…",
-  "settings.website.slug.available": "{url} je volná.",
-  "settings.website.slug.invalid":
-    "Použijte 3 až 63 malých písmen bez diakritiky, číslic a pomlček; pomlčka nesmí být na začátku ani na konci.",
-  "settings.website.slug.reserved": "Tato adresa je vyhrazená. Zvolte jinou.",
-  "settings.website.slug.taken": "Tuto adresu už má jiná firma.",
-  "settings.website.name.label": "Název",
-  "settings.website.description.label": "Krátký popis",
-  "settings.website.address.label": "Adresa",
-  "settings.website.phone.label": "Telefon",
-  "settings.website.email.label": "E-mail",
-  "settings.website.openingHours.label": "Otevírací doba",
-  "settings.website.openingHours.placeholder": "Po–Pá 8–17",
-  "settings.website.tooLong": "Nejvýše 255 znaků.",
+  "settings.website.empty.title": "Žádný web není připojený",
+  "settings.website.empty.description":
+    "Požádejte o párovací odkaz na svůj web a pak ho tady připojte.",
+  "settings.website.connect": "Připojit web",
+  "settings.website.connect.description":
+    "Vložte párovací odkaz, který jste ke svému webu dostali. Funguje jen jednou.",
+  "settings.website.connect.link": "Párovací odkaz",
+  "settings.website.connect.submit": "Připojit",
+  "settings.website.connect.error.invalid":
+    "Tohle není párovací odkaz. Zkopírujte celý odkaz a zkuste to znovu.",
+  "settings.website.connect.error.foreignSite":
+    "Odkaz vede na cizí web: {appName} se k němu nemůže připojit.",
+  "settings.website.connect.error.missingCode":
+    "Odkazu chybí párovací kód. Zkopírujte celý odkaz včetně části za #.",
+  "settings.website.connect.error.refused":
+    "Tento párovací odkaz vypršel nebo už byl použit. Požádejte o nový.",
+  "settings.website.connect.error.unreachable":
+    "Web se nepodařilo zastihnout. Zkontrolujte připojení a zkuste to znovu.",
+  "settings.website.cancel": "Zrušit",
+  "settings.website.notFound": "Tento web už není připojený.",
+  "settings.website.status.live": "Aktuální",
+  "settings.website.status.live.description":
+    "Návštěvníci vidí vaše poslední změny.",
+  "settings.website.status.hidden": "Nezveřejněno",
+  "settings.website.status.hidden.description":
+    "Nezveřejněno: návštěvníci na této adrese nic nenajdou.",
+  "settings.website.status.waiting": "Čeká na zveřejnění",
+  "settings.website.status.waiting.description":
+    "Poslední změny ještě na web nedorazily. Odešlou se, jakmile bude zařízení online.",
+  "settings.website.status.disconnected": "Odpojeno",
+  "settings.website.status.disconnected.description":
+    "Web už toto připojení nepřijímá. Požádejte o nový párovací odkaz a připojte ho znovu.",
+  "settings.website.status.blocked": "Staženo",
+  "settings.website.status.blocked.description":
+    "Web byl stažen. Pokud ho chcete obnovit, kontaktujte podporu.",
+  "settings.website.status.unreachable": "Nedostupný",
+  "settings.website.status.unreachable.description":
+    "Web se nepodařilo zastihnout. Změny zůstávají uložené a odešlou se, jakmile odpoví.",
+  "settings.website.open": "Otevřít web",
+  "settings.website.skipped":
+    "Některá pole tohoto webu potřebují novější verzi {appNameGen}. Aktualizujte ji, ať je můžete vyplnit.",
+  "settings.website.unreadable":
+    "Tento web potřebuje novější verzi {appNameGen}. Aktualizujte ji, ať ho můžete upravit.",
+  "settings.website.required": "Vyplňte toto pole.",
+  "settings.website.invalid": "Zkontrolujte tuto hodnotu.",
+  "settings.website.offer.none": "Žádná",
+  "settings.website.offer.off":
+    "Nabídky jsou vypnuté: zapněte je v experimentálních funkcích, ať je můžete upravovat.",
+  "settings.website.openingHours.edit": "Upravit otevírací dobu",
+  "settings.website.openingHours.off":
+    "Otevírací doba je vypnutá: zapněte ji v experimentálních funkcích, ať se tu zobrazí.",
   "settings.website.published.label": "Zveřejněno",
   "settings.website.published.description":
-    "Když je vypnuto, stránka se nezobrazuje a adresa vám zůstává.",
+    "Když je vypnuto, web návštěvníkům nic neukáže.",
   "settings.website.save": "Uložit",
-  "settings.website.status.title": "Váš web",
-  "settings.website.status.registering": "Nastavuji vaši adresu…",
-  "settings.website.status.failed":
-    "Nepodařilo se spojit se službou webových stránek.",
-  "settings.website.status.retry": "Zkusit znovu",
-  "settings.website.status.taken":
-    "Adresu {url} už má jiná firma. Zvolte jinou a uložte znovu.",
-  "settings.website.status.reserved":
-    "Adresa {url} je vyhrazená. Zvolte jinou a uložte znovu.",
-  "settings.website.status.invalid":
-    "Služba webových stránek vaši stránku nepřečetla. Uložte ji znovu.",
-  "settings.website.status.waitingForSync":
-    "Čekám na synchronizaci: změny ještě nedorazily na server. Může to chvíli trvat.",
-  "settings.website.status.copy": "Zkopírovat adresu",
-  "settings.website.status.copied": "Adresa zkopírována.",
-  "settings.website.status.copyFailed": "Adresu se nepodařilo zkopírovat.",
-  "settings.website.status.open": "Otevřít stránku",
-  "settings.website.status.unpublished":
-    "Nezveřejněno: návštěvníci na této adrese nic nenajdou.",
+  "settings.website.disconnect": "Odpojit",
+  "settings.website.disconnect.title": "Odpojit {name}?",
+  "settings.website.disconnect.description":
+    "Web dál ukazuje to, co dostal naposledy. Chcete-li ho stáhnout, vypněte před odpojením Zveřejněno a uložte.",
   "offers.title": "Nabídka",
   "offers.new": "Nová nabídka",
   "offers.name.label": "Název",
@@ -1681,14 +1697,14 @@ export const csSettings = {
   "offers.status.live": "Teď na webu",
   "offers.siteHint.title": "Nabídky se zobrazují na vašem webu",
   "offers.siteHint.off": "Zapněte web, ať můžete nabídky zveřejnit.",
-  "offers.siteHint.unregistered":
-    "Nastavte si web, ať si hosté mohou nabídky přečíst.",
+  "offers.siteHint.notShown":
+    "Vyberte nabídku ve formuláři svého webu, ať si ji hosté mohou přečíst.",
   "offers.siteHint.switchOn": "Zapnout web",
   "offers.siteHint.setUp": "Nastavit web",
   "offers.notFound": "Tahle nabídka už neexistuje.",
   "offers.published.label": "Zveřejněno",
   "offers.published.description":
-    "Zveřejněná nabídka je vidět na vašem webu. Vše, co do nabídky napíšete, je veřejné, včetně dřívějších verzí.",
+    "Zveřejněná nabídka je vidět na vašem webu, jakmile ji vyberete ve formuláři webu.",
   "offers.address.label": "Na vašem webu",
   "offers.address.copy": "Zkopírovat adresu",
   "offers.address.copied": "Adresa zkopírována.",

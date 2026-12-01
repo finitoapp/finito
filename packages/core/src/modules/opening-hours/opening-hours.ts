@@ -13,10 +13,11 @@ import {
 
 /*
  * The three tables live under the account's opening hours owner only
- * (opening-hours/0001), which the business site will read through its
- * readonly half. That half reads every value a row ever held, deleted ones
- * too, so everything written here is public from the first write, a note and
- * a season's name included. `opening-hours-actions.ts` is their one writer.
+ * (opening-hours/0005). Its readonly half would read every value a row ever
+ * held, deleted ones too, so everything written here is treated as public
+ * from the first write, a note and a season's name included; a business site
+ * gets the hours pushed (business-site/0009). `opening-hours-actions.ts` is
+ * their one writer.
  */
 
 /** The base week and the holiday country: one row, at `openingHoursId`. */

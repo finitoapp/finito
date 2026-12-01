@@ -29,7 +29,7 @@ import {
 import { appSettings } from "../modules/app-settings/app-settings.ts"
 import { bill, billIndexes } from "../modules/bill/bill.ts"
 import { billLine, billLineIndexes } from "../modules/bill-line/bill-line.ts"
-import { businessSite } from "../modules/business-site/business-site.ts"
+import { businessSiteConnection } from "../modules/business-site/business-site.ts"
 import {
   cardSwitchioClosure,
   cardSwitchioClosureIndexes,
@@ -207,6 +207,8 @@ export const AppSchema = {
   withdrawalLightning,
   withdrawalLightningCashu,
   withdrawalCashuSend,
+  // Under the app owner only (modules/business-site/business-site.ts).
+  businessSiteConnection,
   // Linky's tables, under Linky's owners only (src/core/modules/cashu/cashu.ts).
   shardPointer,
   setting,
@@ -214,8 +216,6 @@ export const AppSchema = {
   cashuOperation,
   // Local-only: never synced (src/core/modules/cashu/cashu.ts).
   _cashuBookingCursor,
-  // Under the account's site owner only (modules/business-site/business-site.ts).
-  businessSite,
   // Under the account's opening hours owner only (modules/opening-hours/opening-hours.ts).
   openingHours,
   openingHoursSeason,

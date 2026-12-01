@@ -47,6 +47,7 @@ export type NativeRoutePath =
   | "/settings/tips"
   | "/settings/features"
   | "/website"
+  | "/website/:connectionId"
   | "/settings/opening-hours"
   | "/settings/opening-hours/seasons/new"
   | "/settings/opening-hours/seasons/:seasonId"
@@ -173,8 +174,10 @@ export const routeAccess = {
   "/settings/tips": "settings",
   // Finito only, no web route: the account's feature switches (settings/0009), settings like the tips.
   "/settings/features": "settings",
-  // Finito only, no web route: the business's public page, a tab once switched on (business-site/0007), a setting like the tips.
+  // Finito only, no web route: the business's connected sites, a tab once switched on (business-site/0009), a setting like the tips.
   "/website": "settings",
+  // One connected site's form, beside the tab's list on a wide window: the same gate.
+  "/website/:connectionId": "settings",
   // Finito only, no web route: the business's opening hours under Settings once switched on (opening-hours/0004), a setting like the tips.
   "/settings/opening-hours": "settings",
   "/settings/opening-hours/seasons/new": "settings",

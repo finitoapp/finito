@@ -8,18 +8,14 @@ import {
 
 /**
  * The account's offer owner, which holds only the offer tables (`offer.ts`),
- * drafts included. Derived as the site owner is (`deriveBusinessSiteOwner`),
- * SLIP-21 over the app owner's encryption key, on a path of its own, so every
- * device of the account derives the same one and the site owner's readonly
- * half reveals nothing of it. A `SharedOwner`, as its readonly half is what
- * the business site reads, linked from the site row.
+ * drafts included (offer/0006). Derived as Evolu's `deriveShardOwner`
+ * derives a shard, SLIP-21 over the app owner's encryption key, on a path of
+ * its own, so every device of the account derives the same one.
  *
- * It syncs through the site's relay: pass `businessSiteTransports(owner.id)`
- * from `business-site-owner.ts` to `useOwner`, as the site owner does.
- *
- * ponytail: one owner keeps every offer's whole history, which the site
- * downloads on each rebuild; when that grows slow, rotate it
- * (`["offer", n]`) and re-link the new one from the site row.
+ * It syncs through `publicOwnerRelayTransports(owner.id)`
+ * (`modules/shared/public-owner-relay.ts`), passed to `useOwner`. A business
+ * site gets the offer its form picks as pushed content (business-site/0009),
+ * never through this owner's readonly half.
  */
 export const deriveOfferOwner = (appOwner: AppOwner): SharedOwner =>
   createSharedOwner(

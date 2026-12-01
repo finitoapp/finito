@@ -82,6 +82,7 @@ import { router } from "expo-router"
 import type { createStore } from "jotai"
 import type { SetStateAction } from "react"
 import { z } from "zod"
+import { nativeEnv } from "../core/native-env.ts"
 import type { NativeAppRun } from "../hooks/use-app-run.ts"
 import { payE2eCashuQuotes, setE2eCashu } from "./e2e-cashu-mint.ts"
 import {
@@ -624,6 +625,16 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
         .default(3600)
         .parse(params.expiry),
     })}`,
+
+  /**
+   * A pairing link to the mock's business site `slug` (default `bistro`),
+   * printed as `link=<link>`: it names the sites host this build was pointed
+   * at (`EXPO_PUBLIC_FINITO_SITES_URL`), which a flow cannot know, as the
+   * emulator reaches the mock server at another address than the browser.
+   * `code=used` makes one the mock refuses (`e2e/scripts/mocks/business-site.ts`).
+   */
+  pairingLink: async (_run, params) =>
+    `link=${nativeEnv.EXPO_PUBLIC_FINITO_SITES_URL}/${params.slug ?? "bistro"}#pair=${params.code ?? "e2e-pairing-code"}`,
 
   /**
    * `__e2eCancelBill`: the real `cancelBill`, called directly because the

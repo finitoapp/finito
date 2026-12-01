@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest"
 /**
  * Whoever holds the opening hours owner's readonly half reads its whole
  * history, every earlier and deleted value included, so nothing that is not
- * meant to be public may ever be written there (opening-hours/0001). The
+ * meant to be public may ever be written there (opening-hours/0005). The
  * actions write only under the owner their type demands; the guard is a
  * source scan that no other file writes the three tables.
  */

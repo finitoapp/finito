@@ -98,11 +98,12 @@ bun run google-play:assets       # the Google Play listing, into apps/native-app
   Vietnamese translations the apps use (Vietnamese in Finito only).
 - `apps/landing`: the marketing site, built as finito.fit
   (`PAYKY_LANDING_BRAND=finito`, see [landing deployment](docs/landing-deployment.md)).
-- `apps/business-site`: the Next.js app that serves each business's public
-  page at `sites.finito.fit/<slug>`, read from the account's site owner
-  (`docs/decisions/business-site/`, [deployment](docs/finito-deployment.md)); an
-  experimental feature, switched on in Finito under About → For developers →
-  Experimental features and then set up from its Website tab.
+- `apps/business-site`: the Next.js app that serves business sites at
+  `sites.finito.fit/<slug>`, each created by the admin and fed by the content
+  Finito pushes to it (`docs/decisions/business-site/`,
+  [deployment](docs/finito-deployment.md)); an experimental feature,
+  switched on in Finito under About → For developers → Experimental features
+  and then connected from its Website tab with a pairing link.
 - `apps/cli`: local commands over the same data.
 - `packages/doc-mockups`: the phone frame and the shared composition of the
   screenshots.
@@ -217,9 +218,10 @@ client. The Cashu seed and the Linky owner are Linky's own derivations
 between the two apps opens the same Cashu wallet; the cross-app vectors in
 `key-derivation-cross-app.test.ts` pin them.
 
-The business site's owner takes no path here: it hangs off the Evolu master
-owner as a SLIP-21 shard (`deriveBusinessSiteOwner`,
-`docs/decisions/business-site/0001`).
+The offer and opening hours owners take no path here: they hang off the
+Evolu master owner as SLIP-21 shards (`deriveOfferOwner`,
+`deriveOpeningHoursOwner`, `docs/decisions/offer/0006`,
+`docs/decisions/opening-hours/0005`).
 
 `S` itself is backed up as a single [SLIP-39](https://github.com/satoshilabs/slips/blob/master/slip-0039.md)
 20-word recovery mnemonic (`packages/core/src/modules/shared/key-derivation.ts`, via

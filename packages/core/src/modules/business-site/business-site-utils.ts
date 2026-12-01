@@ -1,30 +1,83 @@
-import type { SharedReadonlyOwner } from "@evolu/common"
-import { z } from "zod"
-import { SiteOwnerSchema } from "../../integrations/business-site/business-site-contract.ts"
-import { jsonCodec } from "../../zod-utils.ts"
-import { NonEmptyString255 } from "../shared/schema.ts"
+import type { DateIso } from "@evolu/common"
+import {
+  knownSiteTemplateFields,
+  type PublicOffer,
+  type PublicOpeningHours,
+  type SiteContent,
+  type SiteContentVersions,
+  type SiteFieldValue,
+  type SiteTemplateManifest,
+  siteContentValuesSchema,
+} from "../../integrations/business-site/site-template-contract.ts"
+import type { BusinessSiteValues } from "./business-site-types.ts"
 
-// Here, not in `business-site-types.ts`: the contract imports the types, so a
-// types file importing the contract's codec would close a cycle.
-const LinkedOfferOwnerSchema = jsonCodec(SiteOwnerSchema)
-
-/**
- * The offer owner's readonly half as the site row's `offerOwner` holds it:
- * the registration body's JSON, about 100 characters.
- */
-export const encodeLinkedOfferOwner = (
-  owner: SharedReadonlyOwner
-): NonEmptyString255 =>
-  NonEmptyString255(z.encode(LinkedOfferOwnerSchema, owner))
+const latest = (a: DateIso, b: DateIso | null): DateIso =>
+  b !== null && b > a ? b : a
 
 /**
- * The offer owner a site row links, or null when it links none or its value
- * is no owner; Finito and the site read the column through it alike.
+ * What a connection pushes to its site: a value for each field of a type
+ * this version knows, in the manifest's order. An `offer` field carries the
+ * chosen offer, null when it is gone; an `openingHours` field the account's
+ * hours. A stored value the template no longer takes, as when a field
+ * changed its type or a select lost an option, goes as null, since the site
+ * would refuse the whole push for it. `versions` carries the latest change
+ * of each part the content is composed from, which the site orders pushes
+ * by, and `version` the latest of them, so two devices with the same synced
+ * state compose the same content.
  */
-export const decodeLinkedOfferOwner = (
-  value: string | null
-): SharedReadonlyOwner | null => {
-  if (value === null) return null
-  const owner = z.safeDecode(LinkedOfferOwnerSchema, value)
-  return owner.success ? owner.data : null
+export const composeSiteContent = ({
+  manifest,
+  values,
+  published,
+  offers,
+  openingHours,
+  versions,
+}: {
+  readonly manifest: SiteTemplateManifest
+  readonly values: BusinessSiteValues
+  readonly published: boolean
+  /** The chosen offers by id, as `toPublicOffer` gives them. */
+  readonly offers: ReadonlyMap<string, PublicOffer>
+  /** The account's hours, null while it has none. */
+  readonly openingHours: PublicOpeningHours | null
+  /**
+   * The connection row's `updatedAt ?? createdAt`,
+   * `offerOwnerVersionQuery`'s and `openingHoursOwnerVersionQuery`'s.
+   */
+  readonly versions: SiteContentVersions
+}): SiteContent => {
+  const composed = knownSiteTemplateFields(manifest).fields.map(
+    (field): readonly [string, SiteFieldValue] => {
+      const value = values[field.key] ?? null
+      switch (field.type) {
+        case "openingHours":
+          return [field.key, openingHours]
+        case "offer":
+          return [
+            field.key,
+            typeof value === "string" ? (offers.get(value) ?? null) : null,
+          ]
+        default:
+          return [field.key, value]
+      }
+    }
+  )
+  const checked = siteContentValuesSchema(manifest).safeParse(
+    Object.fromEntries(composed)
+  )
+  const refused = new Set(
+    checked.success ? [] : checked.error.issues.map((issue) => issue.path[0])
+  )
+  return {
+    contract: 1,
+    version: latest(
+      latest(versions.connection, versions.offers),
+      versions.openingHours
+    ),
+    versions,
+    published,
+    values: Object.fromEntries(
+      composed.map(([key, value]) => [key, refused.has(key) ? null : value])
+    ),
+  }
 }

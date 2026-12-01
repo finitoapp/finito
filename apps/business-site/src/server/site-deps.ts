@@ -1,9 +1,4 @@
-import {
-  createRun,
-  createWebSocket,
-  type Result,
-  type SharedReadonlyOwner,
-} from "@evolu/common"
+import { createRun, type Result } from "@evolu/common"
 import type { FetchError } from "@payky/core/deps"
 import {
   createProductLibraryDep,
@@ -12,32 +7,28 @@ import {
   type ProductLibraryApiError,
   type ProductLibraryHttpError,
 } from "@payky/core/integrations/product-library/product-library-client"
-import {
-  type BusinessSiteRead,
-  type OfferRows,
-  type ReadBusinessSiteError,
-  readBusinessSite,
-  readOffers,
-} from "@payky/core/runtime/business-site-reader"
 import { revalidatePath } from "next/cache"
-import { loadSiteEnv } from "./site-env"
+import { loadHostEnv, loadSiteEnv } from "./site-env"
 import {
-  createJsonSiteRegistry,
-  createStoreSiteRegistry,
+  createMemoryStore,
+  createSiteStore,
   createUpstashStore,
-  type SiteRegistry,
-} from "./site-registry"
+  type KeyValueStore,
+  type SiteStore,
+} from "./site-store"
 
-/** What the page and the API reach the outside through; tests pass fakes. */
+/** What the pages and the APIs reach the outside through; tests pass fakes. */
 export interface SiteDeps {
-  readonly registry: SiteRegistry
-  readonly readSite: (
-    owner: SharedReadonlyOwner
-  ) => Promise<Result<BusinessSiteRead | null, ReadBusinessSiteError>>
-  /** The offers of the offer owner a site row links (`decodeLinkedOfferOwner`). */
-  readonly readOffers: (
-    owner: SharedReadonlyOwner
-  ) => Promise<Result<OfferRows, ReadBusinessSiteError>>
+  /** Null in production without Upstash: whatever needs it answers 503 or throws. */
+  readonly store: SiteStore | null
+  /** Unset, the admin API refuses every request. */
+  readonly adminToken: string | undefined
+  /**
+   * A production deployment: sites live at `siteUrl`. Elsewhere a site's
+   * URL is on the host the request came to, so a dev or preview pairing
+   * link points there.
+   */
+  readonly isProduction: boolean
   /**
    * The whole product library, which the menu's pictures are resolved
    * through (offer/0005); a failure only means no pictures.
@@ -55,33 +46,35 @@ export interface SiteDeps {
 }
 
 /**
- * The deps of one request, from the env of that request. Upstash when its
- * credentials are set, else the read-only JSON map (empty when unset).
+ * The one in-memory store of a `next dev` process without Upstash, on
+ * `globalThis` so the pages and the route handlers, which Next may load as
+ * separate module instances, share it.
  */
+const devStore = (): KeyValueStore => {
+  const holder = globalThis as typeof globalThis & {
+    businessSiteDevStore?: KeyValueStore
+  }
+  holder.businessSiteDevStore ??= createMemoryStore().store
+  return holder.businessSiteDevStore
+}
+
+/** The deps of one request, from the env of that request. */
 export const loadSiteDeps = (): SiteDeps => {
   const env = loadSiteEnv()
+  const isProduction = loadHostEnv().VERCEL_ENV === "production"
+  const store =
+    env.KV_REST_API_URL !== undefined && env.KV_REST_API_TOKEN !== undefined
+      ? createUpstashStore({
+          url: env.KV_REST_API_URL,
+          token: env.KV_REST_API_TOKEN,
+        })
+      : isProduction
+        ? null
+        : devStore()
   return {
-    registry:
-      env.KV_REST_API_URL !== undefined && env.KV_REST_API_TOKEN !== undefined
-        ? createStoreSiteRegistry(
-            createUpstashStore({
-              url: env.KV_REST_API_URL,
-              token: env.KV_REST_API_TOKEN,
-            })
-          )
-        : createJsonSiteRegistry(env.BUSINESS_SITE_REGISTRY_JSON ?? {}),
-    readSite: async (owner) => {
-      await using run = createRun({ createWebSocket })
-      return await run(
-        readBusinessSite({ owner, relayUrl: env.BUSINESS_SITE_EVOLU_RELAY })
-      )
-    },
-    readOffers: async (owner) => {
-      await using run = createRun({ createWebSocket })
-      return await run(
-        readOffers({ owner, relayUrl: env.BUSINESS_SITE_EVOLU_RELAY })
-      )
-    },
+    store: store === null ? null : createSiteStore(store),
+    adminToken: env.BUSINESS_SITE_ADMIN_TOKEN,
+    isProduction,
     loadProductLibrary: async () => {
       await using run = createRun({
         fetch: globalThis.fetch,

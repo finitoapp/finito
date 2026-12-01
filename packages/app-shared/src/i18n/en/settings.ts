@@ -1630,49 +1630,65 @@ export const enSettings = {
   "settings.features.reservationsDescription":
     "Keep table bookings your staff take by phone or in person, on every device of the account. Adds the Reservations tab.",
   "settings.website.title": "Website",
-  "settings.website.form.title": "Public page",
-  "settings.website.form.description":
-    "Your business's basic information at its own web address. Everything you enter here is public, earlier versions included.",
-  "settings.website.slug.label": "Web address",
-  "settings.website.slug.placeholder": "my-bistro",
-  "settings.website.slug.own": "{url} is your address.",
-  "settings.website.slug.checking": "Checking the address…",
-  "settings.website.slug.available": "{url} is free.",
-  "settings.website.slug.invalid":
-    "Use 3 to 63 lowercase letters without accents, digits and hyphens, with no hyphen at the start or end.",
-  "settings.website.slug.reserved":
-    "This address is reserved. Choose another one.",
-  "settings.website.slug.taken": "Another business already has this address.",
-  "settings.website.name.label": "Name",
-  "settings.website.description.label": "Short description",
-  "settings.website.address.label": "Address",
-  "settings.website.phone.label": "Phone",
-  "settings.website.email.label": "Email",
-  "settings.website.openingHours.label": "Opening hours",
-  "settings.website.openingHours.placeholder": "Mon–Fri 8–17",
-  "settings.website.tooLong": "At most 255 characters.",
+  "settings.website.empty.title": "No site connected",
+  "settings.website.empty.description":
+    "Ask for a pairing link to your website, then connect it here.",
+  "settings.website.connect": "Connect a site",
+  "settings.website.connect.description":
+    "Paste the pairing link you were given for your site. It works once.",
+  "settings.website.connect.link": "Pairing link",
+  "settings.website.connect.submit": "Connect",
+  "settings.website.connect.error.invalid":
+    "This is not a pairing link. Copy the whole link and try again.",
+  "settings.website.connect.error.foreignSite":
+    "This link leads to a site {appName} cannot connect to.",
+  "settings.website.connect.error.missingCode":
+    "The link is missing its pairing code. Copy the whole link, including the part after #.",
+  "settings.website.connect.error.refused":
+    "This pairing link has expired or was already used. Ask for a new one.",
+  "settings.website.connect.error.unreachable":
+    "Could not reach the site. Check your connection and try again.",
+  "settings.website.cancel": "Cancel",
+  "settings.website.notFound": "This site is no longer connected.",
+  "settings.website.status.live": "Live",
+  "settings.website.status.live.description":
+    "Visitors see your latest changes.",
+  "settings.website.status.hidden": "Not published",
+  "settings.website.status.hidden.description":
+    "Not published: visitors find nothing at this address.",
+  "settings.website.status.waiting": "Waiting to publish",
+  "settings.website.status.waiting.description":
+    "Your latest changes have not reached the site yet. They are sent as soon as this device is online.",
+  "settings.website.status.disconnected": "Disconnected",
+  "settings.website.status.disconnected.description":
+    "The site no longer accepts this connection. Ask for a new pairing link and connect again.",
+  "settings.website.status.blocked": "Taken down",
+  "settings.website.status.blocked.description":
+    "The site has been taken down. Contact support to bring it back.",
+  "settings.website.status.unreachable": "Unreachable",
+  "settings.website.status.unreachable.description":
+    "Could not reach the site. Your changes are kept and sent once it answers.",
+  "settings.website.open": "Open the site",
+  "settings.website.skipped":
+    "Some fields of this site need a newer version of {appName}. Update it to fill them in.",
+  "settings.website.unreadable":
+    "This site needs a newer version of {appName}. Update it to edit the site.",
+  "settings.website.required": "Fill this in.",
+  "settings.website.invalid": "Check this value.",
+  "settings.website.offer.none": "None",
+  "settings.website.offer.off":
+    "Menus are switched off: switch them on under Experimental features to edit them.",
+  "settings.website.openingHours.edit": "Edit opening hours",
+  "settings.website.openingHours.off":
+    "Opening hours are switched off: switch them on under Experimental features to show them here.",
   "settings.website.published.label": "Published",
   "settings.website.published.description":
-    "Off, the page is hidden and the address stays yours.",
+    "Off, the site shows nothing to visitors.",
   "settings.website.save": "Save",
-  "settings.website.status.title": "Your website",
-  "settings.website.status.registering": "Setting up your address…",
-  "settings.website.status.failed": "Could not reach the website service.",
-  "settings.website.status.retry": "Try again",
-  "settings.website.status.taken":
-    "Another business already has {url}. Choose another address and save again.",
-  "settings.website.status.reserved":
-    "{url} is reserved. Choose another address and save again.",
-  "settings.website.status.invalid":
-    "The website service could not read your page. Save it again.",
-  "settings.website.status.waitingForSync":
-    "Waiting for sync: your changes have not reached the server yet. It can take a moment.",
-  "settings.website.status.copy": "Copy the address",
-  "settings.website.status.copied": "Address copied.",
-  "settings.website.status.copyFailed": "Could not copy the address.",
-  "settings.website.status.open": "Open the page",
-  "settings.website.status.unpublished":
-    "Not published: visitors find nothing at this address.",
+  "settings.website.disconnect": "Disconnect",
+  "settings.website.disconnect.title": "Disconnect {name}?",
+  "settings.website.disconnect.description":
+    "The site keeps showing what it last received. To take it down, switch Published off and save before you disconnect.",
   "offers.title": "Menu",
   "offers.new": "New menu",
   "offers.name.label": "Name",
@@ -1689,14 +1705,14 @@ export const enSettings = {
   "offers.status.live": "On the site now",
   "offers.siteHint.title": "Menus show on your website",
   "offers.siteHint.off": "Switch the website on to publish your menus.",
-  "offers.siteHint.unregistered":
-    "Set up your website so guests can read your menus.",
+  "offers.siteHint.notShown":
+    "Choose a menu in your website's form so guests can read it.",
   "offers.siteHint.switchOn": "Switch the website on",
   "offers.siteHint.setUp": "Set up the website",
   "offers.notFound": "This menu no longer exists.",
   "offers.published.label": "Published",
   "offers.published.description":
-    "Shown on your website while published. Everything written in a menu is public, earlier versions included.",
+    "Shown on your website while published, once you pick it in the website's form.",
   "offers.address.label": "On your website",
   "offers.address.copy": "Copy the address",
   "offers.address.copied": "Address copied.",

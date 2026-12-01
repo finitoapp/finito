@@ -1672,49 +1672,65 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.features.reservationsDescription":
     "Lưu các lượt đặt bàn nhân viên nhận qua điện thoại hoặc trực tiếp, trên mọi thiết bị của tài khoản. Thêm thẻ Đặt bàn vào menu.",
   "settings.website.title": "Trang web",
-  "settings.website.form.title": "Trang công khai",
-  "settings.website.form.description":
-    "Thông tin cơ bản về doanh nghiệp của bạn tại địa chỉ web riêng. Mọi thứ bạn nhập ở đây đều công khai, kể cả các phiên bản trước.",
-  "settings.website.slug.label": "Địa chỉ web",
-  "settings.website.slug.placeholder": "quan-cua-toi",
-  "settings.website.slug.own": "{url} là địa chỉ của bạn.",
-  "settings.website.slug.checking": "Đang kiểm tra địa chỉ…",
-  "settings.website.slug.available": "{url} còn trống.",
-  "settings.website.slug.invalid":
-    "Dùng 3 đến 63 chữ thường không dấu, chữ số và dấu gạch ngang; không bắt đầu hoặc kết thúc bằng dấu gạch ngang.",
-  "settings.website.slug.reserved":
-    "Địa chỉ này đã được dành riêng. Hãy chọn địa chỉ khác.",
-  "settings.website.slug.taken": "Một doanh nghiệp khác đã dùng địa chỉ này.",
-  "settings.website.name.label": "Tên",
-  "settings.website.description.label": "Mô tả ngắn",
-  "settings.website.address.label": "Địa chỉ",
-  "settings.website.phone.label": "Điện thoại",
-  "settings.website.email.label": "Email",
-  "settings.website.openingHours.label": "Giờ mở cửa",
-  "settings.website.openingHours.placeholder": "T2–T6 8–17",
-  "settings.website.tooLong": "Tối đa 255 ký tự.",
+  "settings.website.empty.title": "Chưa kết nối trang web nào",
+  "settings.website.empty.description":
+    "Hãy xin liên kết ghép nối cho trang web của bạn, rồi kết nối tại đây.",
+  "settings.website.connect": "Kết nối trang web",
+  "settings.website.connect.description":
+    "Dán liên kết ghép nối bạn nhận được cho trang web. Liên kết chỉ dùng được một lần.",
+  "settings.website.connect.link": "Liên kết ghép nối",
+  "settings.website.connect.submit": "Kết nối",
+  "settings.website.connect.error.invalid":
+    "Đây không phải liên kết ghép nối. Hãy sao chép toàn bộ liên kết và thử lại.",
+  "settings.website.connect.error.foreignSite":
+    "Liên kết này dẫn đến một trang web mà {appName} không thể kết nối.",
+  "settings.website.connect.error.missingCode":
+    "Liên kết thiếu mã ghép nối. Hãy sao chép toàn bộ liên kết, kể cả phần sau dấu #.",
+  "settings.website.connect.error.refused":
+    "Liên kết ghép nối này đã hết hạn hoặc đã được dùng. Hãy xin liên kết mới.",
+  "settings.website.connect.error.unreachable":
+    "Không thể kết nối tới trang web. Hãy kiểm tra kết nối mạng và thử lại.",
+  "settings.website.cancel": "Hủy",
+  "settings.website.notFound": "Trang web này không còn được kết nối.",
+  "settings.website.status.live": "Đã cập nhật",
+  "settings.website.status.live.description":
+    "Khách truy cập thấy những thay đổi mới nhất của bạn.",
+  "settings.website.status.hidden": "Chưa công khai",
+  "settings.website.status.hidden.description":
+    "Chưa công khai: khách truy cập không thấy gì ở địa chỉ này.",
+  "settings.website.status.waiting": "Đang chờ đăng",
+  "settings.website.status.waiting.description":
+    "Những thay đổi mới nhất chưa đến trang web. Chúng sẽ được gửi ngay khi thiết bị có mạng.",
+  "settings.website.status.disconnected": "Đã ngắt kết nối",
+  "settings.website.status.disconnected.description":
+    "Trang web không còn chấp nhận kết nối này. Hãy xin liên kết ghép nối mới và kết nối lại.",
+  "settings.website.status.blocked": "Đã bị gỡ",
+  "settings.website.status.blocked.description":
+    "Trang web đã bị gỡ xuống. Hãy liên hệ bộ phận hỗ trợ để khôi phục.",
+  "settings.website.status.unreachable": "Không truy cập được",
+  "settings.website.status.unreachable.description":
+    "Không thể kết nối tới trang web. Thay đổi của bạn được giữ lại và sẽ gửi khi trang web phản hồi.",
+  "settings.website.open": "Mở trang web",
+  "settings.website.skipped":
+    "Một số trường của trang web này cần phiên bản {appName} mới hơn. Hãy cập nhật để điền chúng.",
+  "settings.website.unreadable":
+    "Trang web này cần phiên bản {appName} mới hơn. Hãy cập nhật để chỉnh sửa.",
+  "settings.website.required": "Vui lòng điền trường này.",
+  "settings.website.invalid": "Hãy kiểm tra giá trị này.",
+  "settings.website.offer.none": "Không có",
+  "settings.website.offer.off":
+    "Thực đơn đang tắt: hãy bật trong Tính năng thử nghiệm để chỉnh sửa.",
+  "settings.website.openingHours.edit": "Sửa giờ mở cửa",
+  "settings.website.openingHours.off":
+    "Giờ mở cửa đang tắt: hãy bật trong Tính năng thử nghiệm để hiển thị ở đây.",
   "settings.website.published.label": "Công khai",
   "settings.website.published.description":
-    "Khi tắt, trang bị ẩn và địa chỉ vẫn thuộc về bạn.",
+    "Khi tắt, trang web không hiển thị gì cho khách truy cập.",
   "settings.website.save": "Lưu",
-  "settings.website.status.title": "Trang web của bạn",
-  "settings.website.status.registering": "Đang thiết lập địa chỉ…",
-  "settings.website.status.failed": "Không thể kết nối với dịch vụ trang web.",
-  "settings.website.status.retry": "Thử lại",
-  "settings.website.status.taken":
-    "Một doanh nghiệp khác đã dùng {url}. Hãy chọn địa chỉ khác và lưu lại.",
-  "settings.website.status.reserved":
-    "{url} đã được dành riêng. Hãy chọn địa chỉ khác và lưu lại.",
-  "settings.website.status.invalid":
-    "Dịch vụ trang web không đọc được trang của bạn. Hãy lưu lại.",
-  "settings.website.status.waitingForSync":
-    "Đang chờ đồng bộ: thay đổi chưa đến máy chủ. Việc này có thể mất một lúc.",
-  "settings.website.status.copy": "Sao chép địa chỉ",
-  "settings.website.status.copied": "Đã sao chép địa chỉ.",
-  "settings.website.status.copyFailed": "Không thể sao chép địa chỉ.",
-  "settings.website.status.open": "Mở trang",
-  "settings.website.status.unpublished":
-    "Chưa công khai: khách truy cập sẽ không thấy gì ở địa chỉ này.",
+  "settings.website.disconnect": "Ngắt kết nối",
+  "settings.website.disconnect.title": "Ngắt kết nối {name}?",
+  "settings.website.disconnect.description":
+    "Trang web vẫn hiển thị nội dung nhận được lần cuối. Để gỡ xuống, hãy tắt Công khai và lưu trước khi ngắt kết nối.",
   "offers.title": "Thực đơn",
   "offers.new": "Thực đơn mới",
   "offers.name.label": "Tên",
@@ -1731,14 +1747,14 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "offers.status.live": "Đang trên trang web",
   "offers.siteHint.title": "Thực đơn hiển thị trên trang web của bạn",
   "offers.siteHint.off": "Bật trang web để đăng thực đơn.",
-  "offers.siteHint.unregistered":
-    "Thiết lập trang web để khách có thể xem thực đơn.",
+  "offers.siteHint.notShown":
+    "Chọn một thực đơn trong biểu mẫu trang web của bạn để khách có thể xem.",
   "offers.siteHint.switchOn": "Bật trang web",
   "offers.siteHint.setUp": "Thiết lập trang web",
   "offers.notFound": "Thực đơn này không còn tồn tại.",
   "offers.published.label": "Công khai",
   "offers.published.description":
-    "Thực đơn công khai hiển thị trên trang web của bạn. Mọi nội dung trong thực đơn đều công khai, kể cả các phiên bản trước.",
+    "Thực đơn công khai hiển thị trên trang web của bạn khi bạn chọn nó trong biểu mẫu của trang web.",
   "offers.address.label": "Trên trang web",
   "offers.address.copy": "Sao chép địa chỉ",
   "offers.address.copied": "Đã sao chép địa chỉ.",

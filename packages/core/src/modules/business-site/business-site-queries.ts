@@ -1,13 +1,57 @@
-import type { OwnerId } from "@evolu/common"
+import {
+  type InferRow,
+  type KyselyNotNull,
+  type OwnerId,
+  sqliteTrue,
+} from "@evolu/common"
 import { createQuery } from "../../evolu/schema.ts"
-import { businessSiteId } from "./business-site-types.ts"
+import type { BusinessSiteConnectionId } from "./business-site-types.ts"
 
-/** The site owner's row; always by owner, as every account's site owner shares the row id. */
-export const businessSiteQuery = (siteOwnerId: OwnerId) =>
+/** The account's live site connections, oldest first; the app owner's. */
+export const businessSiteConnectionsQuery = (ownerId: OwnerId) =>
   createQuery((db) =>
     db
-      .selectFrom("businessSite")
+      .selectFrom("businessSiteConnection")
       .selectAll()
-      .where("ownerId", "=", siteOwnerId)
-      .where("id", "=", businessSiteId)
+      .where("ownerId", "=", ownerId)
+      .where("isDeleted", "is not", sqliteTrue)
+      .where("url", "is not", null)
+      .where("token", "is not", null)
+      .where("manifestJson", "is not", null)
+      .where("valuesJson", "is not", null)
+      .$narrowType<{
+        url: KyselyNotNull
+        token: KyselyNotNull
+        manifestJson: KyselyNotNull
+        valuesJson: KyselyNotNull
+      }>()
+      .orderBy("createdAt")
+      .orderBy("id")
+  )
+export type BusinessSiteConnectionQueryRow = InferRow<
+  ReturnType<typeof businessSiteConnectionsQuery>
+>
+
+/** One live site connection of the account; no row once disconnected. */
+export const businessSiteConnectionQuery = (
+  ownerId: OwnerId,
+  id: BusinessSiteConnectionId
+) =>
+  createQuery((db) =>
+    db
+      .selectFrom("businessSiteConnection")
+      .selectAll()
+      .where("ownerId", "=", ownerId)
+      .where("id", "=", id)
+      .where("isDeleted", "is not", sqliteTrue)
+      .where("url", "is not", null)
+      .where("token", "is not", null)
+      .where("manifestJson", "is not", null)
+      .where("valuesJson", "is not", null)
+      .$narrowType<{
+        url: KyselyNotNull
+        token: KyselyNotNull
+        manifestJson: KyselyNotNull
+        valuesJson: KyselyNotNull
+      }>()
   )

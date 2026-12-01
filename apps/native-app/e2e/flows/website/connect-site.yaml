@@ -1,0 +1,80 @@
+# Finito only, no web spec: connects a business site with its pairing link,
+# fills the form its template's manifest asks for and saves it. The mock's
+# site API (e2e/scripts/mocks/business-site.ts) pairs, takes the publish
+# job's push and answers the version it holds, so the site reads as live.
+appId: ${APP_ID}
+tags: [website]
+---
+- runFlow: ../../subflows/seed-onboarding.yaml
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: settings/features
+      TEXT: ${output.t["settings.features.title"]}
+- runFlow:
+    file: ../../subflows/tap-id.yaml
+    env:
+      LABEL: ${output.t["settings.features.website"]}
+# The link names the sites host this build points at, which differs between
+# the browser and the emulator. It leaves the app on the bridge page.
+- runFlow:
+    file: ../../subflows/e2e-action.yaml
+    env:
+      ACTION: pairingLink
+- copyTextFrom:
+    id: e2e-result
+- evalScript: '${output.pairingLink = maestro.copiedText.match(/link=(\S+)/)[1]}'
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: website
+      TEXT: ${output.t["settings.website.empty.title"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.website.connect"]}
+- runFlow:
+    file: ../../subflows/fill-input.yaml
+    env:
+      LABEL: ${output.t["settings.website.connect.link"]}
+      VALUE: ${output.pairingLink}
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.website.connect.submit"]}
+# The new site's form, its fields named by the mock's manifest.
+- extendedWaitUntil:
+    visible: Business name
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/fill-input.yaml
+    env:
+      LABEL: Business name
+      VALUE: Bistro U Lipy
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["settings.website.save"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.website.save"]}
+# The site is named by its saved name now, and live once the job pushed.
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: website
+      TEXT: Bistro U Lipy
+- extendedWaitUntil:
+    visible: ${output.t["settings.website.status.live"]}
+    timeout: 30000

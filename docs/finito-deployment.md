@@ -120,10 +120,14 @@ forwards `/.well-known/lnurlp/donate` to the matching app, which answers
 
 ## The business site
 
-`apps/business-site` serves every business site and its API on one host,
-`sites.finito.fit`: a site at `https://sites.finito.fit/<slug>`, the API at
-`/api/*` (`docs/decisions/business-site/`; business-site/0006 says why not
-`<slug>.finito.fit` yet).
+`apps/business-site` serves every business site on one host,
+`sites.finito.fit`: a site's pages at `https://sites.finito.fit/<slug>` and
+`/<slug>/<page>`, its site API at `/<slug>/api`, and the admin API at
+`/api/admin/*` (`docs/decisions/business-site/`; business-site/0011, and
+business-site/0006 before it, say why not `<slug>.finito.fit` yet). The
+admin creates sites; Finito pairs with one through its pairing link and
+pushes its content, which the site keeps in Upstash Redis
+(business-site/0008, business-site/0009).
 
 **State on 2026-11-29.** The project runs in production, deployed once from a
 local checkout before the app was on `main`. `sites.finito.fit` is verified
@@ -142,15 +146,20 @@ VERCEL_PROJECT_ID=prj_Q2LZA3bBxvGGmXhFKitSPqDD2ibm \
 Left over from that first test, to clean up:
 
 - The Upstash variables (`KV_*`, `REDIS_URL`) are scoped to Production *and*
-  Preview. Narrow them to Production before connecting Git (see "Registry and
+  Preview. Narrow them to Production before connecting Git (see "Store and
   environment").
 - `BUSINESS_SITE_CORS_ORIGINS` adds `http://localhost:8081`, for Finito run
   from Expo's dev server. Delete the variable to fall back to the default.
-- `BUSINESS_SITE_REGISTRY_JSON` holds the throwaway demo site. Upstash wins
-  over it, so it does nothing; delete it.
-- `sites.finito.fit/demo` is registered in Upstash for a throwaway owner
-  (`_OglW2srecmvfGkFJe2G8Q`) whose key nobody kept, so nobody can edit it.
-  Take it down as under "By hand" when it is no longer wanted.
+- `BUSINESS_SITE_REGISTRY_JSON` and `BUSINESS_SITE_EVOLU_RELAY`, if set, are
+  left from the registry over site owners, which nothing reads any more;
+  delete them.
+- The old registry's keys are still in Upstash: `site:<slug>`,
+  `owner:<ownerId>`, `blocked:<ownerId>` and `lock:<ownerId>`, among them
+  `sites.finito.fit/demo` of a throwaway owner. Those sites are test sites
+  and are not migrated: delete the keys (see "By hand"), and have the admin
+  create again any site still wanted.
+- `BUSINESS_SITE_ADMIN_TOKEN` is not set yet; until it is, the admin API
+  refuses everyone (see "Store and environment").
 - `*.finito.fit` stays attached to the project, unverified.
 - The firewall rule below is not set up yet.
 
@@ -171,12 +180,12 @@ A sixth project in the same team, `finito-business-site`
   with `bun install --frozen-lockfile` from the repository root and builds
   `bun run build:business-site`, which emits `@payky/core`'s `dist` before
   `next build`. `"regions": ["fra1"]` keeps the functions next to the
-  registry.
+  store.
 
 ### Domains
 
 `sites.finito.fit` is the one domain in use: every site is a path on it
-(business-site/0006). `*.finito.fit` is attached too, for the day slugs get
+(business-site/0011). `*.finito.fit` is attached too, for the day slugs get
 hosts of their own, and stays unverified until then; the routing already
 knows `<slug>.finito.fit`, dormant. An explicit host wins over the
 wildcard, so `finito.fit`, `www.`, `app.`, `edge.`, `products.` and
@@ -214,88 +223,127 @@ Before 2026-11-29 a random subdomain already presented a Let's Encrypt
 `404 DEPLOYMENT_NOT_FOUND`. The certificate is not in this team's list, and
 nothing in it held the wildcard.
 
-After a deployment, `https://sites.finito.fit/api/sites/bistro` answers
-`{"status":"available"}`, `https://sites.finito.fit/` redirects to
-`https://finito.fit`, `https://sites.finito.fit/s/bistro` answers 404, and a
-registered site renders at `https://sites.finito.fit/<slug>`.
+After a deployment, `https://sites.finito.fit/` redirects to
+`https://finito.fit`, `https://sites.finito.fit/s/bistro` and
+`https://sites.finito.fit/api/sites/bistro` answer 404, `POST /api/admin/sites`
+without the admin token answers 401, and a published site renders at
+`https://sites.finito.fit/<slug>`.
 
-### Registry and environment
+### Store and environment
 
-The site registry is Upstash Redis from the Vercel Marketplace (Storage →
+The sites' store is Upstash Redis from the Vercel Marketplace (Storage →
 Upstash for Redis), in Frankfurt (`eu-central-1`), connected to the
 project's Production environment only. When connecting it, untick Preview
 and Development, and check afterwards (Settings → Environment Variables)
 that `KV_REST_API_URL` and `KV_REST_API_TOKEN` are scoped to Production
 alone: a pull request's preview runs any branch's code, and with these it
-could write the production registry. A preview without them runs on
-`BUSINESS_SITE_REGISTRY_JSON`; give Preview a second database if previews
-are to register.
+could write the production sites. A preview without them falls back to an
+in-memory store, as `next dev` does (`src/server/site-deps.ts`; only
+Production answers 503 without one): each function instance holds its own,
+lost when the instance goes, so a site created there may be missing on the
+next request. Give Preview a second database, and an admin token of its
+own, if previews are to serve sites.
 
 | Variable | Value |
 | --- | --- |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | set by the Upstash integration, Production only |
-| `BUSINESS_SITE_REGISTRY_JSON` | unset once Upstash is connected (see below) |
-| `BUSINESS_SITE_EVOLU_RELAY` | unset (`wss://evolu.linky.fit/`, `businessSiteRelayUrl`) |
+| `BUSINESS_SITE_ADMIN_TOKEN` | the admin API's bearer token, at least 32 characters (`openssl rand -base64 32`), Production only, Sensitive; unset, the admin API refuses everyone |
 | `BUSINESS_SITE_CORS_ORIGINS` | unset (default `https://app.finito.fit,https://edge.app.finito.fit`) |
 | `PRODUCT_LIBRARY_BASE_URL` | unset (default `https://products.finito.fit`, the menu's pictures, offer/0005) |
 
 `src/server/site-env.ts` reads them per request. An invalid value fails
 every request with "Invalid business site environment." and logs nothing
-else, since the registry map holds encryption keys. With both the KV
-variables and the JSON map set, Upstash wins. Finito's Android app needs no
-CORS; the edge PWA calls the production API too, hence its origin above.
+else, since the env holds the admin token. Rotating the admin token is
+changing the variable. Finito's Android app needs no CORS; the edge PWA
+calls the production site API too, hence its origin above.
+
+One database holds every site, each key naming its slug:
+
+| Key | Value |
+| --- | --- |
+| `bs:site:<slug>` | `{"template":"basic","tokenHash":"<sha256 hex>"\|null,"createdAt":"<ISO time>"}`, created with `SET NX` |
+| `bs:pairing:<slug>` | the pairing code's SHA-256 in hex, for 7 days |
+| `bs:content:<slug>` | `{"version":"<ISO time>","content":{…}}`, the last accepted push |
+| `bs:blocked:<slug>` | `1` while the site is taken down |
+| `bs:lock:<slug>` | a pairing's or a push's lock, 30 s at most |
+
+### Creating a site
+
+The admin API takes one request, with the admin token (business-site/0008):
+
+```sh
+cd apps/business-site && vercel env pull .env.local --environment=production
+set -a && . ./.env.local && set +a
+curl -s https://sites.finito.fit/api/admin/sites \
+  -H "Authorization: Bearer $BUSINESS_SITE_ADMIN_TOKEN" \
+  -H "content-type: application/json" \
+  -d '{"slug":"bistro","template":"basic"}'
+```
+
+It answers `{"status":"created","url":"https://sites.finito.fit/bistro","pairingUrl":"https://sites.finito.fit/bistro#pair=<code>"}`,
+or `taken`, `reserved` or `invalid` (a malformed body, slug or an unknown
+template). Hand the pairing link to the merchant, who pastes it under
+Website → Connect a site in Finito; it works once, within seven days. The
+site answers 404 until the merchant's first save publishes it.
 
 ### Firewall
 
-A Vercel Firewall rule rate-limits `/api/sites` (path starts with
-`/api/sites`, per IP, answering 429): it stops one client from claiming
-slugs in bulk or using the site to sync arbitrary owners. A save makes up to
-five `POST`s (business-site/0002), an app start one, a registration that
-has not settled one a minute, and the slug field one `GET` per debounced
-change, so start around 30 requests a minute per IP.
+A Vercel Firewall rule rate-limits the site API (path matches `/*/api/*`,
+and `/*/api`, per IP, answering 429), replacing the old rule on
+`/api/sites`. Finito's publish job pushes each site once per app start and
+once per change, and the Website tab reads each site's status, so start
+around 30 requests a minute per IP. Guessing a pairing code (256 bits) or a
+token is no threat; the limit only keeps one client from flooding the
+store.
 
 ### By hand
 
 Vercel → Storage → the database → "Open in Upstash" (or
 `vercel integration open`) leads to Upstash's Data Browser and its CLI tab.
-From a terminal, the REST API takes one command per request as a JSON array:
+From a terminal, the REST API takes one command per request as a JSON
+array, with the variables pulled as under "Creating a site":
 
 ```sh
-cd apps/business-site && vercel env pull .env.local --environment=production
-set -a && . ./.env.local && set +a
-curl -s "$KV_REST_API_URL" -H "Authorization: Bearer $KV_REST_API_TOKEN" -d '["GET","site:bistro"]'
-curl -s "$KV_REST_API_URL" -H "Authorization: Bearer $KV_REST_API_TOKEN" -d '["SCAN","0","MATCH","site:*","COUNT","100"]'
+kv() { curl -s "$KV_REST_API_URL" -H "Authorization: Bearer $KV_REST_API_TOKEN" -d "$1"; }
+kv '["GET","bs:site:bistro"]'
+kv '["SCAN","0","MATCH","bs:site:*","COUNT","100"]'
 ```
 
-A site has two keys: `site:<slug>` → `{"ownerId":"…","encryptionKey":"<base64url>"}`
-and `owner:<ownerId>` → `{"slug":"<slug>","updatedAt":"<ISO time>"}`. A test
-entry sets both: the page serves a slug only while the owner's pointer names
-it back. `lock:<ownerId>` lives for the length of a claim (30 s at most). A
-change shows on the page after its next rebuild, within a minute of a visit.
-
-A takedown (business-site/0005) blocks the owner and frees the slug; deleting
-`site:<slug>` alone does not stick, since the owner's next registration
-claims it again:
+A takedown (business-site/0008) is a key of its own: the site API answers
+`blocked` and takes no push or pairing, and the pages answer 404 after their
+next rebuild, within a minute. `DEL` lifts it, leaving the site as it was:
 
 ```sh
-curl -s "$KV_REST_API_URL" -H "Authorization: Bearer $KV_REST_API_TOKEN" -d '["GET","site:bistro"]'   # its ownerId
-curl -s "$KV_REST_API_URL" -H "Authorization: Bearer $KV_REST_API_TOKEN" -d '["SET","blocked:<ownerId>","1"]'
-curl -s "$KV_REST_API_URL" -H "Authorization: Bearer $KV_REST_API_TOKEN" -d '["DEL","site:bistro"]'
+kv '["SET","bs:blocked:bistro","1"]'
+kv '["DEL","bs:blocked:bistro"]'
 ```
 
-The page answers 404 after its next rebuild. `DEL blocked:<ownerId>` lifts
-the block.
+A new pairing link, for a lost or leaked token or a move to another
+account, is a new code's hash; using it revokes the current token. The
+code is 32 random bytes in base64url, and the key holds its SHA-256 in hex
+for seven days, as `site-store.ts` writes it:
 
-### First test without Upstash
+```sh
+code=$(openssl rand 32 | basenc --base64url | tr -d '=\n')
+hash=$(printf %s "$code" | sha256sum | cut -d' ' -f1)
+kv "[\"SET\",\"bs:pairing:bistro\",\"$hash\",\"PX\",\"604800000\"]"
+echo "https://sites.finito.fit/bistro#pair=$code"
+```
 
-Before Upstash exists, `BUSINESS_SITE_REGISTRY_JSON` holds a fixed registry,
-`{ "<slug>": { "ownerId": "…", "encryptionKey": "<base64url>" } }`: the
-readonly half of a test account's site owner
-(`createSharedReadonlyOwner(deriveBusinessSiteOwner(appOwner))`, written
-with `SiteOwnerSchema`). It is read-only: pages and `GET /api/sites/<slug>`
-read it, and `POST /api/sites` answers 503 (`registryReadOnly`), which Finito
-shows as the site out of reach. A change takes effect on the next deployment.
-Replace it with Upstash before anyone else claims a slug.
+Deleting a site deletes its five keys, which frees the slug:
+
+```sh
+kv '["DEL","bs:site:bistro","bs:pairing:bistro","bs:content:bistro","bs:blocked:bistro","bs:lock:bistro"]'
+```
+
+The old registry's keys (`site:*`, `owner:*`, `blocked:*`, `lock:*`) are
+read by nothing since sites moved to the admin API. List them and delete
+each:
+
+```sh
+kv '["SCAN","0","MATCH","site:*","COUNT","100"]'   # then owner:*, blocked:*, lock:*
+kv '["DEL","site:demo","owner:_OglW2srecmvfGkFJe2G8Q"]'
+```
 
 ## The card terminal screenshots
 

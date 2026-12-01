@@ -1,6 +1,6 @@
 # 0003 A business site regenerates at most once a minute and keeps its last good page when the relay fails
 
-Status: accepted
+Status: superseded by business-site/0009
 Date: 2026-11-29
 
 ## Context

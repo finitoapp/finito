@@ -20,9 +20,10 @@ import {
 /*
  * The three offer tables hold rows under the account's offer owner only
  * (`offer-owner.ts`), and `offer-actions.ts` is their one writer. Whoever
- * holds the owner's readonly half, as the business site does, reads every
- * value these rows ever held: drafts, deleted rows and earlier prices
- * included. Nothing private belongs here.
+ * held the owner's readonly half would read every value these rows ever
+ * held: drafts, deleted rows and earlier prices included. A business site
+ * gets only the offer its form picks, pushed (business-site/0009), but
+ * nothing private belongs here.
  */
 
 /** A named selection of what the business sells, on its site while live. */

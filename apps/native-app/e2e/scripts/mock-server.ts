@@ -1,11 +1,12 @@
 // The e2e builds' stand-in for every outside HTTP service (native-e2e.md
-// 4.4): EET, the donation and assistant APIs, Open Food Facts, and whatever
-// else a flow needs.
+// 4.4): EET, the donation and assistant APIs, Open Food Facts, the business
+// sites' API, and whatever else a flow needs.
 // Each service is a handler in e2e/scripts/mocks/; the first that answers a
 // request wins, anything else is a 404 (logged, so a missing mock shows).
 // The build points at it through EXPO_PUBLIC_* URLs (run.ts).
 
 import { assistantMock } from "./mocks/assistant.ts"
+import { businessSiteMock } from "./mocks/business-site.ts"
 import { donationMock } from "./mocks/donation.ts"
 import { eetMock } from "./mocks/eet.ts"
 import { lightningAddressMock } from "./mocks/lightning-address.ts"
@@ -23,6 +24,7 @@ const handlers: ReadonlyArray<MockHandler> = [
   eetMock,
   openFactsMock,
   qerkoMock,
+  businessSiteMock,
 ]
 
 export function serveMocks(port: number) {

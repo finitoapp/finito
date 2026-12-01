@@ -1,4 +1,9 @@
-import { testCreateRun } from "@evolu/common"
+import {
+  createOwnerSecret,
+  createRandomBytes,
+  createSharedOwner,
+  testCreateRun,
+} from "@evolu/common"
 import { describe, expect, test } from "vitest"
 
 import { createQuery } from "../../evolu/schema.ts"
@@ -20,7 +25,11 @@ import {
   updateOfferLine,
 } from "./offer-actions.ts"
 import { deriveOfferOwner } from "./offer-owner.ts"
-import { offerDetailQuery, offersQuery } from "./offer-queries.ts"
+import {
+  offerDetailQuery,
+  offerOwnerVersionQuery,
+  offersQuery,
+} from "./offer-queries.ts"
 import type { OfferId } from "./offer-types.ts"
 
 const name = NonEmptyString255
@@ -432,5 +441,57 @@ describe("offer actions", () => {
         )
       )
     ).toEqual([{ name: "Mains", isDeleted: 1 }])
+  }, 15_000)
+})
+
+describe("offerOwnerVersionQuery", () => {
+  test("is the owner's latest change over the three tables, a deletion included", async () => {
+    await using t = await setUp()
+    const { evolu, run, owner } = t
+    const version = async (ownerId = owner.id) =>
+      (await evolu.loadQuery(offerOwnerVersionQuery(ownerId)))[0]?.version
+    const lastChange = async () => {
+      const [line] = await evolu.loadQuery(
+        createQuery((db) =>
+          db.selectFrom("offerLine").select(["createdAt", "updatedAt"])
+        )
+      )
+      return line?.updatedAt ?? line?.createdAt
+    }
+
+    expect(await version()).toBeNull()
+
+    const offerId = await run.ok(createOffer({ owner, name: name("Lunch") }))
+    const sectionId = await run.ok(
+      addOfferSection({ owner, offerId, name: name("Soups") })
+    )
+    const [lineId] = await run.ok(
+      addOfferLines({
+        owner,
+        offerSectionId: sectionId,
+        catalogItems: [catalogItem("Broth", 4900)],
+      })
+    )
+    if (lineId === undefined) throw new Error("No line added.")
+    expect(await version()).toBe(await lastChange())
+    const added = await version()
+    expect(added).toMatch(/^\d{4}-\d{2}-\d{2}T/u)
+
+    // A later millisecond, so the deletion is the one latest change.
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    await run.ok(deleteOfferLine({ owner, id: lineId }))
+    expect(await version()).toBe(await lastChange())
+    expect(String(await version()) > String(added)).toBe(true)
+
+    // Another owner's rows move only its own version.
+    const deleted = await version()
+    const other = createSharedOwner(
+      createOwnerSecret({ randomBytes: createRandomBytes() })
+    )
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    await run.ok(createOffer({ owner: other, name: name("Dinner") }))
+    expect(await version()).toBe(deleted)
+    expect(String(await version(other.id)) > String(deleted)).toBe(true)
+    expect(await version(evolu.appOwner.id)).toBeNull()
   }, 15_000)
 })

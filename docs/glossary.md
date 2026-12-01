@@ -183,16 +183,13 @@ The word "account" means two unrelated things here.
   (`deriveLinkyAppOwnerSecret`). Its app owner holds `shardPointer` and
   `setting`; the shard owners `["cashu", i]` hold the shared Cashu wallet
   (`cashu.md` §2). Payky's own owner never holds a Linky row.
-- **Site owner** — the account's `SharedOwner` that holds only its
-  **business site** row, derived from the account's Evolu owner as a shard
-  owner is (`deriveBusinessSiteOwner`, `docs/decisions/business-site/0001`). Its
-  readonly half is what the site reads, so everything under it is public.
-  The **opening hours owner** beside it is derived the same way and is just
-  as public (see Opening hours below).
 - **Offer owner** — the account's `SharedOwner` holding only its **offers**,
-  derived as the site owner is (`deriveOfferOwner`,
-  `docs/decisions/offer/0001`). Its readonly half is what the site reads,
-  linked from the site row's `offerOwner`.
+  derived from the account's Evolu owner as a shard owner is
+  (`deriveOfferOwner`, `docs/decisions/offer/0006`), synced through
+  `publicOwnerRelayTransports`. Nothing outside the account reads it: a business
+  site gets the offer its form picks as pushed **site content**. The
+  **opening hours owner** beside it is derived the same way (see Opening
+  hours below).
 - **`setting`** vs **`appSettings`** — `setting` is Linky's synced key/value
   table under the Linky owner (`defaultMint`, ...), read and written only
   through the Cashu shard store; `appSettings` is Payky's own.
@@ -207,20 +204,41 @@ The word "account" means two unrelated things here.
 
 "Site" alone means the landing site (`LandingSite`, `landing-sites.ts`).
 
-- **Business site** (`businessSite`, `docs/decisions/business-site/`) — the
-  public page of one account's business at `sites.finito.fit/<slug>`
-  (`business-site/0006`), served by `apps/business-site`, and the table
-  holding what it shows. Finito only.
-- **Site slug** (`SiteSlug`) — the address's last segment, which the merchant
-  picks, claimed from the site owner's own data (`business-site/0002`).
-- **Site registry** — the site's server-side map from slug to the site
-  owner's readonly half (`site:<slug>` and `owner:<ownerId>` in Upstash
-  Redis), and the whole list of sites that exist.
+- **Business site** (`docs/decisions/business-site/`) — one public site
+  hosted by `apps/business-site` at `sites.finito.fit/<slug>`, its pages at
+  `/<slug>/<page>` (`business-site/0011`). An admin creates it; an account
+  may connect to several. Finito only.
+- **Site slug** (`SiteSlug`) — the address's last segment, the site's
+  identity on the server, which the admin sets when creating it and which
+  never changes (`business-site/0008`).
+- **Site template** (`SiteTemplate`) — a page layout in
+  `apps/business-site/src/templates` (`basic` first): its pages and its
+  **template manifest** (`SiteTemplateManifest`), the list of **template
+  fields** it asks for, each a key and a type (`text`, `longText`, `url`,
+  `email`, `phone`, `boolean`, `select`, `offer`, `openingHours`;
+  `business-site/0010`). Finito builds a site's form from it.
+- **Site connection** (`businessSiteConnection`) — Finito's row for one
+  business site the account is connected to, under the app owner: the
+  site's URL, its **site token**, the manifest, the form's values and the
+  Published switch.
+- **Pairing link** — `https://sites.finito.fit/<slug>#pair=<code>`, the
+  one-time link the admin hands the merchant; Finito trades its code for a
+  **site token**, sent as `Authorization: Bearer` with every request to the
+  site's API (`business-site/0008`).
+- **Site content** (`SiteContent`) — what Finito's publish job pushes to a
+  site: the form's values with the chosen offer and the opening hours
+  composed in, the Published switch and a version (`business-site/0009`).
+  The site keeps the latest in Upstash Redis.
+- **Admin API** vs **site API** — the admin API (`/api/admin/*`) is the
+  project admin's and only creates sites; the site API
+  (`sites.finito.fit/<slug>/api/*`, a site's URL plus `/api`) is one site's,
+  which Finito pairs with and publishes to.
 - **Offer** (`offer`, `docs/decisions/offer/`) — a named selection of what
   the business sells, with a status (`draft`/`published`) and an optional
-  validity window, shown on the business site at `/<slug>/menu` while it is
-  published and valid (`offer/0003`). Not the **catalog**: its lines are
-  copies, edited on their own. The copy calls it a menu ("Nabídka").
+  validity window, shown on a site's menu page at `/<slug>/menu` while it
+  is published and valid, once the site's form picks it (`offer/0007`).
+  Not the **catalog**: its lines are copies, edited on their own. The copy
+  calls it a menu ("Nabídka").
 - **Offer section** (`offerSection`) — a heading inside an offer (Soups,
   Mains).
 - **Offer line** (`offerLine`) — one dish in a section: a copy of a catalog
@@ -235,10 +253,11 @@ The business's hours (`packages/core/src/modules/opening-hours`,
 below (`opening-hours/0002`).
 
 - **Opening hours owner** — the account's `SharedOwner` that holds only the
-  three opening hours tables, derived from its Evolu owner as the site owner
-  is (`deriveOpeningHoursOwner`, label `["openingHours"]`,
-  `opening-hours/0001`). Everything under it is public, a season's name and
-  an exception's note included.
+  three opening hours tables, derived from its Evolu owner as the offer
+  owner is (`deriveOpeningHoursOwner`, label `["openingHours"]`,
+  `opening-hours/0005`). Nothing outside the account reads it: a site gets
+  the rules as pushed site content, so a season's name and an exception's
+  note can appear on a public page.
 - **Week** (`OpeningWeek`) — a day's intervals for each of Monday to
   Sunday. The **base week** is the one row of `openingHours`, at a constant
   id, with the holiday country (`publicHolidaysCountry`); a season holds a

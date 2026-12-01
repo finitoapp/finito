@@ -1,4 +1,5 @@
 import {
+  type DateIso,
   evoluJsonArrayFrom,
   type KyselyNotNull,
   type OwnerId,
@@ -13,7 +14,7 @@ import type { OfferId, OfferLineId, OfferSectionId } from "./offer-types.ts"
  * the app database holds the offers of whichever owners it syncs, and a row
  * belongs to its owner and id together. Sections and lines are ordered by
  * `sortOrder`, then by id, so a tie that two devices appending at once leave
- * reads the same everywhere (`toPublicOffers` breaks it the same way).
+ * reads the same everywhere.
  */
 
 /**
@@ -185,4 +186,42 @@ export const offerLineSiblingsQuery = (ownerId: OwnerId, id: OfferLineId) =>
       .$narrowType<{ sortOrder: KyselyNotNull }>()
       .orderBy("sortOrder")
       .orderBy("id")
+  )
+
+/**
+ * When anything under the owner last changed: the greatest
+ * `updatedAt ?? createdAt` over the three tables, deleted rows included, or
+ * null with no row. One row; a business site's content version
+ * (`composeSiteContent`).
+ */
+export const offerOwnerVersionQuery = (ownerId: OwnerId) =>
+  createQuery((db) =>
+    db
+      .selectFrom("offer")
+      .select((eb) =>
+        eb.fn
+          .max(eb.fn.coalesce("updatedAt", "createdAt"))
+          .$castTo<DateIso | null>()
+          .as("version")
+      )
+      .where("ownerId", "=", ownerId)
+      .unionAll((eb) =>
+        eb
+          .selectFrom("offerSection")
+          .select((eb) =>
+            eb.fn.max(eb.fn.coalesce("updatedAt", "createdAt")).as("version")
+          )
+          .where("ownerId", "=", ownerId)
+      )
+      .unionAll((eb) =>
+        eb
+          .selectFrom("offerLine")
+          .select((eb) =>
+            eb.fn.max(eb.fn.coalesce("updatedAt", "createdAt")).as("version")
+          )
+          .where("ownerId", "=", ownerId)
+      )
+      // SQLite sorts null first, so a descending order puts it last.
+      .orderBy("version", "desc")
+      .limit(1)
   )

@@ -1,13 +1,13 @@
-import {
-  answerSlugAvailability,
-  sitePreflight,
-} from "../../../../server/site-api"
+import { answerSiteState, siteApiPreflight } from "../../../../server/site-api"
 import { loadSiteDeps } from "../../../../server/site-deps"
 
-export const GET = async (
-  request: Request,
-  { params }: { readonly params: Promise<{ readonly slug: string }> }
-) => answerSlugAvailability(request, (await params).slug, loadSiteDeps())
+interface SiteApiContext {
+  readonly params: Promise<{ readonly slug: string }>
+}
+
+/** `GET <site url>/api`, rewritten here by the proxy. */
+export const GET = async (request: Request, { params }: SiteApiContext) =>
+  answerSiteState(request, (await params).slug, loadSiteDeps())
 
 export const OPTIONS = (request: Request) =>
-  sitePreflight(request, loadSiteDeps())
+  siteApiPreflight(request, loadSiteDeps())

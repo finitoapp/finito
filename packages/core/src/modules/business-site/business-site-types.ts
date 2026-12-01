@@ -1,19 +1,33 @@
 import { createIdFromString, err, id, ok, type Result } from "@evolu/common"
 import { z } from "zod"
-import { standardSchemaToZod } from "../../zod-utils.ts"
+import { jsonCodec, standardSchemaToZod } from "../../zod-utils.ts"
 
-export const BusinessSiteIdRaw = id("BusinessSite")
-export const BusinessSiteId = standardSchemaToZod(BusinessSiteIdRaw)
-export type BusinessSiteId = typeof BusinessSiteIdRaw.Output
+export const BusinessSiteConnectionIdRaw = id("BusinessSiteConnection")
+export const BusinessSiteConnectionId = standardSchemaToZod(
+  BusinessSiteConnectionIdRaw
+)
+export type BusinessSiteConnectionId = typeof BusinessSiteConnectionIdRaw.Output
 
 /**
- * The one `businessSite` row of a site owner. A constant, like
- * `legalEntityId`: Evolu keys a row by its owner and id together, so the rows
- * of two site owners never meet even in one database.
+ * A connection's row id, derived from the site's URL, so two devices that
+ * pair the same site write one row.
  */
-export const businessSiteId = createIdFromString<"BusinessSite">(
-  "payky-business-site"
+export const businessSiteConnectionId = (url: string) =>
+  createIdFromString<"BusinessSiteConnection">(url)
+
+/**
+ * A connection's form values by field key, as the merchant last saved them:
+ * a text, a switch, a select's value, or an offer field's `OfferId`. The site
+ * gets them composed (`composeSiteContent`), never as they are stored.
+ */
+export const BusinessSiteValuesSchema = z.record(
+  z.string(),
+  z.union([z.string(), z.boolean(), z.null()])
 )
+export type BusinessSiteValues = z.output<typeof BusinessSiteValuesSchema>
+
+/** The values in the connection's `valuesJson` column. */
+export const BusinessSiteValuesJson = jsonCodec(BusinessSiteValuesSchema)
 
 /**
  * Slugs no business site may take: finito.fit's own subdomains, which a
@@ -43,15 +57,16 @@ export const reservedSiteSlugs: ReadonlySet<string> = new Set([
 ])
 
 /**
- * The address the merchant picks, served at `sites.finito.fit/<slug>`
- * (business-site/0006), as the row holds it: a DNS label of 3–63 lowercase
- * letters, digits and inner hyphens, so it can become `<slug>.finito.fit`.
- * Hyphens in the third and fourth place are refused too: DNS reserves them
- * for encoded labels (`xn--`), which a browser shows as other letters, so a
- * slug could imitate another name. The format only: whether a slug is
- * reserved is asked where it is claimed or served (`validateSiteSlug`), so a
- * reserved list that grows still reads the rows written before it and
- * answers `reserved` for them.
+ * A site's address, which the admin sets when creating it
+ * (business-site/0008), served at `sites.finito.fit/<slug>`
+ * (business-site/0011): a DNS label of 3–63 lowercase letters, digits and
+ * inner hyphens, so it can become `<slug>.finito.fit`. Hyphens in the third
+ * and fourth place are refused too: DNS reserves them for encoded labels
+ * (`xn--`), which a browser shows as other letters, so a slug could imitate
+ * another name. The format only: whether a slug is reserved is asked where
+ * it is created or served (`validateSiteSlug`), so a reserved list that
+ * grows still reads the sites created before it and answers `reserved` for
+ * them.
  */
 export const SiteSlugSchema = z
   .string()
@@ -62,7 +77,7 @@ export type SiteSlug = z.output<typeof SiteSlugSchema>
 
 export type SiteSlugRejection = "invalid" | "reserved"
 
-/** Why a slug cannot be a site's, the same answers the registration gives. */
+/** Why a slug cannot be a site's, the same answers the admin API gives. */
 export const validateSiteSlug = (
   value: string
 ): Result<SiteSlug, SiteSlugRejection> => {

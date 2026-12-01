@@ -1,17 +1,12 @@
-import {
-  createSharedReadonlyOwner,
-  testAppOwner,
-  testCreateRun,
-} from "@evolu/common"
+import { DateIso, testCreateRun } from "@evolu/common"
 import { describe, expect, test } from "vitest"
-import { z } from "zod"
 import type { FetchDep } from "../../deps.ts"
-import { deriveBusinessSiteOwner } from "../../modules/business-site/business-site-owner.ts"
-import { checkSiteSlug, registerBusinessSite } from "./business-site-client.ts"
-import { SiteOwnerSchema } from "./business-site-contract.ts"
-
-const owner = createSharedReadonlyOwner(deriveBusinessSiteOwner(testAppOwner))
-const baseUrl = "https://sites.finito.fit"
+import {
+  getBusinessSite,
+  pairBusinessSite,
+  publishSiteContent,
+} from "./business-site-client.ts"
+import type { SiteContent } from "./site-template-contract.ts"
 
 const recordingFetch = (answer: () => Response) => {
   const requests: Array<{ url: string; init: RequestInit | undefined }> = []
@@ -24,74 +19,85 @@ const recordingFetch = (answer: () => Response) => {
   return { deps, requests }
 }
 
-describe("site owner on the wire", () => {
-  test("carries the readonly half as its id and base64url key, and back", () => {
-    const wire = z.encode(SiteOwnerSchema, owner)
+describe("site api client", () => {
+  const url = "https://sites.finito.fit/bistro"
+  const manifest = {
+    contract: 1,
+    template: "basic",
+    revision: "1",
+    name: { en: "Basic" },
+    fields: [{ key: "name", type: "text", label: { en: "Name" } }],
+  }
 
-    expect(wire).toEqual({
-      ownerId: owner.id,
-      encryptionKey: expect.stringMatching(/^[\w-]{43}$/u),
-    })
-    expect(z.decode(SiteOwnerSchema, wire)).toEqual(owner)
-  })
-
-  test.each([
-    ["a malformed owner id", { ownerId: "not an id" }],
-    ["a short key", { encryptionKey: "AAEC_w" }],
-    ["a key that is not base64url", { encryptionKey: "+".repeat(43) }],
-  ])("refuses %s", (_case, change) => {
-    const wire = { ...z.encode(SiteOwnerSchema, owner), ...change }
-    expect(z.safeDecode(SiteOwnerSchema, wire).success).toBe(false)
-  })
-})
-
-describe("business site client", () => {
-  test("registers the readonly owner and reads the answer", async () => {
+  test("pairs with the code in the body and no token", async () => {
     const { deps, requests } = recordingFetch(() =>
-      Response.json({
-        status: "registered",
-        slug: "bistro",
-        url: "https://sites.finito.fit/bistro",
-      })
+      Response.json({ status: "paired", token: "t0ken", url, manifest })
     )
     await using run = testCreateRun(deps)
 
-    expect(await run(registerBusinessSite({ baseUrl, owner }))).toEqual({
+    expect(await run(pairBusinessSite({ url, code: "c0de" }))).toMatchObject({
       ok: true,
-      value: {
-        status: "registered",
-        slug: "bistro",
-        url: "https://sites.finito.fit/bistro",
-      },
+      value: { status: "paired", token: "t0ken", manifest },
     })
     expect(requests).toMatchObject([
-      { url: "https://sites.finito.fit/api/sites", init: { method: "POST" } },
+      { url: `${url}/api/pair`, init: { method: "POST" } },
     ])
-    expect(JSON.parse(String(requests[0]?.init?.body))).toEqual(
-      z.encode(SiteOwnerSchema, owner)
+    expect(JSON.parse(String(requests[0]?.init?.body))).toEqual({
+      code: "c0de",
+    })
+    expect(new Headers(requests[0]?.init?.headers).has("authorization")).toBe(
+      false
     )
   })
 
-  test("checks a slug, encoded into the path", async () => {
+  test("reads the site's state with the bearer token", async () => {
     const { deps, requests } = recordingFetch(() =>
-      Response.json({ status: "available" })
+      Response.json({ status: "active", url, manifest, contentVersion: null })
     )
     await using run = testCreateRun(deps)
 
-    expect(await run(checkSiteSlug({ baseUrl, slug: "u lípy" }))).toEqual({
+    expect(await run(getBusinessSite({ url, token: "t0ken" }))).toMatchObject({
       ok: true,
-      value: { status: "available" },
+      value: { status: "active", contentVersion: null },
     })
-    expect(requests.map((request) => request.url)).toEqual([
-      "https://sites.finito.fit/api/sites/u%20l%C3%ADpy",
+    expect(requests.map((request) => request.url)).toEqual([`${url}/api`])
+    expect(requests[0]?.init?.method ?? "GET").toBe("GET")
+    expect(new Headers(requests[0]?.init?.headers).get("authorization")).toBe(
+      "Bearer t0ken"
+    )
+  })
+
+  test("publishes the content with PUT and the bearer token", async () => {
+    const version = DateIso.orThrow("2026-11-30T10:00:00.000Z")
+    const content: SiteContent = {
+      contract: 1,
+      version,
+      versions: { connection: version, offers: null, openingHours: null },
+      published: true,
+      values: { name: "Bistro" },
+    }
+    const { deps, requests } = recordingFetch(() =>
+      Response.json({ status: "saved", manifestRevision: "1" })
+    )
+    await using run = testCreateRun(deps)
+
+    expect(
+      await run(publishSiteContent({ url, token: "t0ken", content }))
+    ).toEqual({ ok: true, value: { status: "saved", manifestRevision: "1" } })
+    expect(requests).toMatchObject([
+      { url: `${url}/api/content`, init: { method: "PUT" } },
     ])
+    expect(new Headers(requests[0]?.init?.headers).get("authorization")).toBe(
+      "Bearer t0ken"
+    )
+    expect(JSON.parse(String(requests[0]?.init?.body))).toEqual(content)
   })
 
   test("reports a failing site and an answer outside the contract", async () => {
     await using failing = testCreateRun(
       recordingFetch(() => new Response("down", { status: 503 })).deps
     )
-    expect(await failing(registerBusinessSite({ baseUrl, owner }))).toEqual({
+    expect(await failing(pairBusinessSite({ url, code: "c0de" }))).toEqual({
       ok: false,
       error: expect.objectContaining({
         type: "BusinessSiteHttpError",
@@ -103,9 +109,40 @@ describe("business site client", () => {
     await using unknown = testCreateRun(
       recordingFetch(() => Response.json({ status: "maybe" })).deps
     )
-    expect(await unknown(registerBusinessSite({ baseUrl, owner }))).toEqual({
+    expect(await unknown(pairBusinessSite({ url, code: "c0de" }))).toEqual({
       ok: false,
       error: expect.objectContaining({ type: "BusinessSiteResponseError" }),
+    })
+  })
+
+  test("keeps the status of a refused push", async () => {
+    await using run = testCreateRun(
+      recordingFetch(() => new Response("bad token", { status: 401 })).deps
+    )
+    expect(
+      await run(
+        publishSiteContent({
+          url,
+          token: "revoked",
+          content: {
+            contract: 1,
+            version: DateIso.orThrow("2026-11-30T10:00:00.000Z"),
+            versions: {
+              connection: DateIso.orThrow("2026-11-30T10:00:00.000Z"),
+              offers: null,
+              openingHours: null,
+            },
+            published: false,
+            values: {},
+          },
+        })
+      )
+    ).toEqual({
+      ok: false,
+      error: expect.objectContaining({
+        type: "BusinessSiteHttpError",
+        status: 401,
+      }),
     })
   })
 })
