@@ -70,7 +70,7 @@ export const isDetailOf = (pathname: string, href: Href): boolean => {
 /**
  * The roots whose detail opens on a wide window in a dialog over them
  * (navigation/0011), a card of this width under a scrim, instead of beside
- * them in web's column halved (navigation/0004): the root keeps the whole
+ * them in web's column halved (navigation/0002): the root keeps the whole
  * window and its own wide layout under the dialog, and the detail is still
  * its own route, so a link, Back and a phone, where it is a screen of its
  * own, work as for any detail.
@@ -85,3 +85,22 @@ export const dialogDetailWidthOf = (
   root: string | undefined
 ): number | undefined =>
   root === undefined ? undefined : dialogDetailWidthByRoot[root]
+
+/**
+ * The roots whose master pane keeps a fixed width on a wide window, with
+ * the detail beside it taking the rest of the window, on the web too past
+ * the two-pane column (navigation/0013): an offer's editor needs the room
+ * for its catalog beside its lines, and the list of offers only needs to
+ * be read. Every other root shares a halved column with its detail
+ * (navigation/0002).
+ */
+export const masterPaneWidths = { "/offers": 300 } as const
+
+const masterPaneWidthByRoot: Readonly<Record<string, number | undefined>> =
+  masterPaneWidths
+
+/** The fixed width of `root`'s master pane, or `undefined` for a halved column. */
+export const masterPaneWidthOf = (
+  root: string | undefined
+): number | undefined =>
+  root === undefined ? undefined : masterPaneWidthByRoot[root]

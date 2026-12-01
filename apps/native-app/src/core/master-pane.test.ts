@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest"
-import { dialogDetailWidthOf, hrefPath, isDetailOf } from "./master-pane.ts"
+import {
+  dialogDetailWidthOf,
+  hrefPath,
+  isDetailOf,
+  masterPaneWidthOf,
+} from "./master-pane.ts"
 
 describe("master pane (navigation/0002)", () => {
   it("reads the path of a string or an object href, its params filled in", () => {
@@ -48,5 +53,15 @@ describe("a detail in a dialog over its root (navigation/0011)", () => {
     expect(dialogDetailWidthOf("/offers")).toBeUndefined()
     expect(dialogDetailWidthOf("/settings")).toBeUndefined()
     expect(dialogDetailWidthOf(undefined)).toBeUndefined()
+  })
+})
+
+describe("a detail over the whole width beside a narrow root (navigation/0013)", () => {
+  it("keeps the list of offers 300 px wide beside an offer, every other root in the halved column", () => {
+    expect(masterPaneWidthOf("/offers")).toBe(300)
+    expect(masterPaneWidthOf("/reservations")).toBeUndefined()
+    expect(masterPaneWidthOf("/settings")).toBeUndefined()
+    expect(masterPaneWidthOf("/activity")).toBeUndefined()
+    expect(masterPaneWidthOf(undefined)).toBeUndefined()
   })
 })
