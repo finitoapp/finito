@@ -52,8 +52,13 @@ export function DetailFrame({
   // The focused screen's content height; null until it reports it.
   const [height, setHeight] = useState<number | null>(null)
   const [shown] = useState(() => new Animated.Value(1))
+  // Pops down to the root as it was left, its params (the day a list shows)
+  // included, which `dismissTo` would replace; with nothing under the
+  // detail, as a reload leaves it, puts the root in its place.
   const close = () => {
-    if (root !== undefined) router.dismissTo(root)
+    if (root === undefined) return
+    if (router.canDismiss()) router.dismissAll()
+    else router.dismissTo(root)
   }
 
   // Hidden from the frame a dialog opens in until its screen is measured.
