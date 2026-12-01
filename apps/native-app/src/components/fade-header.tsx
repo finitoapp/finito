@@ -1,8 +1,10 @@
 import { router } from "expo-router"
 import ArrowLeft from "lucide-react-native/icons/arrow-left"
+import X from "lucide-react-native/icons/x"
 import { type ReactNode, useContext, useEffect, useState } from "react"
 import { Animated } from "react-native"
 import { Text, View, XStack } from "tamagui"
+import { useDetailDialog } from "../core/master-pane.ts"
 import { useTranslation } from "../hooks/use-translation.ts"
 import { control, fontSize, fontWeight } from "../theme/tokens.ts"
 import { ScreenGapContext, screenPadding, useScreenScroll } from "./screen.tsx"
@@ -28,6 +30,9 @@ export const goBack = () =>
  * first child of the scroll content and is shifted down by the rest of the
  * offset. Once faded it stops taking touches, so a tap on the content under
  * it never goes back.
+ *
+ * In a dialog over a root (`useDetailDialog`, navigation/0011) the back
+ * button gives way to a close button at the end, as a dialog's.
  *
  * Native differences: `px-4` comes from `Screen`'s padding; the title is
  * one line. Web's bar is fixed at the top edge, so inside a `Screen` it
@@ -65,6 +70,7 @@ export function FadeHeader({
   const { t } = useTranslation()
   const scrollY = useScreenScroll()
   const screenGap = useContext(ScreenGapContext)
+  const dialog = useDetailDialog()
   const [faded, setFaded] = useState(false)
 
   useEffect(() => {
@@ -78,7 +84,7 @@ export function FadeHeader({
   const bar = (
     <XStack items="center" gap={8} py={8} minH={control.md}>
       <View minW={control.md} items="flex-start">
-        {startAddon === undefined ? (
+        {startAddon === undefined && dialog === null ? (
           <Button
             variant="ghost"
             size="icon"
@@ -116,7 +122,18 @@ export function FadeHeader({
         )}
       </View>
       <View minW={control.md} items="flex-end">
-        {endAddon}
+        {endAddon === undefined && dialog !== null ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t("dialog.close")}
+            onPress={dialog.close}
+          >
+            <Icon icon={X} size={20} color="color" />
+          </Button>
+        ) : (
+          endAddon
+        )}
       </View>
     </XStack>
   )

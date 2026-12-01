@@ -1,3 +1,4 @@
+import { useIsFocused } from "expo-router"
 import ArrowDown from "lucide-react-native/icons/arrow-down"
 import {
   type ComponentRef,
@@ -17,6 +18,7 @@ import {
   type ScrollView,
 } from "react-native"
 import { useTheme, View } from "tamagui"
+import { type DetailDialog, useDetailDialog } from "../core/master-pane.ts"
 import { useTranslation } from "../hooks/use-translation.ts"
 import { radius } from "../theme/tokens.ts"
 import { SafeAreaView } from "./safe-area-view.tsx"
@@ -28,6 +30,9 @@ export const screenPadding = 16
 
 /** A screen's side padding, web's `px-3` (`_terminal.tsx`'s viewport). */
 export const screenPaddingX = 12
+
+/** A screen's side padding in a dialog, as the kit's `AlertDialog`'s `p-6`. */
+const dialogPaddingX = 24
 
 /** The space between a `Screen`'s children, web's PhoneViewport `gap-6`. */
 const screenGap = 24
@@ -112,6 +117,10 @@ const STICK_TO_BOTTOM_PX = 80
  *
  * Under a `ScrollAwayHeader` it starts below the header and drives it with
  * its scroll, inside the header's safe area rather than one of its own.
+ *
+ * In a dialog over a root (`useDetailDialog`, navigation/0011) it draws on
+ * the dialog's fill, the popover's, and, while focused, tells the dialog how tall its
+ * content is, so the dialog fits it.
  */
 export function Screen({
   children,
@@ -137,6 +146,8 @@ export function Screen({
   const stickToBottom = useRef(true)
   const [awayFromBottom, setAwayFromBottom] = useState(false)
   const [keyboardBar, setKeyboardBar] = useState<ReactNode>(null)
+  const detailDialog = useDetailDialog()
+  const [contentHeight, setContentHeight] = useState<number | null>(null)
   const follow = () => {
     if (chat && stickToBottom.current) scrollRef.current?.scrollToEnd()
   }
@@ -146,7 +157,13 @@ export function Screen({
     scrollRef.current?.scrollToEnd()
   }, [followKey])
   return (
-    <SafeArea style={{ flex: 1, backgroundColor: theme.background.val }}>
+    <SafeArea
+      style={{
+        flex: 1,
+        backgroundColor:
+          detailDialog === null ? theme.background.val : theme.popover.val,
+      }}
+    >
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -158,10 +175,13 @@ export function Screen({
               style={column.style}
               keyboardShouldPersistTaps="handled"
               contentContainerStyle={{
-                flexGrow: 1,
+                // In a dialog its own height, which the dialog takes.
+                flexGrow: detailDialog === null ? 1 : 0,
                 padding: screenPadding,
                 paddingTop: headerInset ?? screenPadding,
-                paddingHorizontal: screenPaddingX + column.padding,
+                paddingHorizontal:
+                  (detailDialog === null ? screenPaddingX : dialogPaddingX) +
+                  column.padding,
                 gap: screenGap,
               }}
               scrollEventThrottle={16}
@@ -181,7 +201,10 @@ export function Screen({
                     : undefined,
                 }
               )}
-              onContentSizeChange={follow}
+              onContentSizeChange={(_, height) => {
+                follow()
+                if (detailDialog !== null) setContentHeight(height)
+              }}
               onLayout={follow}
             >
               <ScreenGapContext value={screenGap}>
@@ -207,6 +230,28 @@ export function Screen({
         {keyboardBar}
         {footer}
       </KeyboardAvoidingView>
+      {detailDialog === null || contentHeight === null ? null : (
+        <ReportDialogHeight dialog={detailDialog} height={contentHeight} />
+      )}
     </SafeArea>
   )
+}
+
+/**
+ * Tells the dialog around a screen its content's height while the screen is
+ * focused; the root's screen under the detail, in the same stack, does not.
+ * Its own component, as only a screen in a dialog is surely in a navigator.
+ */
+function ReportDialogHeight({
+  dialog,
+  height,
+}: {
+  readonly dialog: DetailDialog
+  readonly height: number
+}) {
+  const focused = useIsFocused()
+  useEffect(() => {
+    if (focused) dialog.reportHeight(height)
+  }, [dialog, focused, height])
+  return null
 }

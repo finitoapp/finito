@@ -16,6 +16,23 @@ export const MasterPaneContext = createContext<string | null>(null)
 export const useMasterPane = (): string | null => useContext(MasterPaneContext)
 
 /**
+ * The dialog a detail is drawn in over its root (navigation/0011), for the
+ * screens inside it: `close` dismisses it to the root, and the focused
+ * screen reports its content's height, which the dialog takes up to its
+ * most. `null` outside one.
+ */
+export interface DetailDialog {
+  readonly close: () => void
+  readonly reportHeight: (height: number) => void
+}
+
+export const DetailDialogContext = createContext<DetailDialog | null>(null)
+
+/** The dialog around this screen, or `null` outside one. */
+export const useDetailDialog = (): DetailDialog | null =>
+  useContext(DetailDialogContext)
+
+/**
  * The path an expo-router `Href` leads to, its search left out: a string
  * as is, an object with its `[param]` segments filled in.
  */

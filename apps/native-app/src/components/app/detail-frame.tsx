@@ -1,9 +1,12 @@
 import { router } from "expo-router"
-import { type ReactNode, useEffect } from "react"
-import { Platform, Pressable, StyleSheet } from "react-native"
+import { type ReactNode, useEffect, useLayoutEffect, useState } from "react"
+import { Animated, Easing, Platform, Pressable, StyleSheet } from "react-native"
 import { View } from "tamagui"
+import { DetailDialogContext } from "../../core/master-pane.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
+import { isReduceMotionEnabled } from "../../platform/reduce-motion.ts"
 import { shape } from "../../theme/tokens.ts"
+import { CardContext } from "../ui/card.tsx"
 
 /** The scrim under a dialog, as the kit's sheet draws it (`ui/dialog.tsx`). */
 const scrim = "rgba(0,0,0,0.5)"
@@ -14,13 +17,23 @@ const dialogMargin = 24
 /** A dialog's height at most; a longer screen scrolls inside it. */
 const dialogMaxHeight = 880
 
+/** How long a dialog fades and grows in, the kit's `fast` transition. */
+const enterMs = 150
+
+/** How long a dialog waits for its screen's height before it shows anyway. */
+const heightFallbackMs = 150
+
 /**
  * The frame the root layout draws the stack in: the whole window; the right
  * pane beside a master pane (`panes`, navigation/0004); or, for a root in
- * `dialogDetailWidths`, a dialog over that root (navigation/0011), a card
- * `dialogWidth` wide under a scrim which, as Escape on the web, closes it to
- * `root`. It draws the same two views around the stack in every case, so the
- * navigator inside stays mounted as the route or the window changes.
+ * `dialogDetailWidths`, a dialog over that root (navigation/0011): a card
+ * `dialogWidth` wide, as tall as the focused screen's content up to its most,
+ * on the popover's fill, which fades and grows in over a scrim as the kit's
+ * `AlertDialog` does. A tap on the scrim, as Escape on the web, closes it to
+ * `root`, and the screens inside read it (`useDetailDialog`): their header
+ * closes it, their cards are drawn flat on its fill. It draws the same
+ * views around the stack in every case, so the navigator inside stays
+ * mounted as the route or the window changes.
  */
 export function DetailFrame({
   panes,
@@ -36,53 +49,117 @@ export function DetailFrame({
 }) {
   const { t } = useTranslation()
   const dialog = dialogWidth !== undefined && root !== undefined
+  // The focused screen's content height; null until it reports it.
+  const [height, setHeight] = useState<number | null>(null)
+  const [shown] = useState(() => new Animated.Value(1))
+  const close = () => {
+    if (root !== undefined) router.dismissTo(root)
+  }
+
+  // Hidden from the frame a dialog opens in until its screen is measured.
+  useLayoutEffect(() => {
+    shown.setValue(dialog ? 0 : 1)
+    if (dialog) setHeight(null)
+  }, [dialog, shown])
+
+  useEffect(() => {
+    if (!dialog) return
+    const timer = setTimeout(
+      () => setHeight((last) => last ?? dialogMaxHeight),
+      heightFallbackMs
+    )
+    return () => clearTimeout(timer)
+  }, [dialog])
+
+  const measured = height !== null
+  useEffect(() => {
+    if (!dialog || !measured) return
+    Animated.timing(shown, {
+      toValue: 1,
+      duration: isReduceMotionEnabled() ? 0 : enterMs,
+      easing: Easing.out(Easing.quad),
+      useNativeDriver: Platform.OS !== "web",
+    }).start()
+  }, [dialog, measured, shown])
 
   useEffect(() => {
     if (!dialog || Platform.OS !== "web") return
     const onKeyDown = (event: KeyboardEvent) => {
       // Not while a sheet of the kit is open over the dialog: Escape is its.
       const modals = document.querySelectorAll('[aria-modal="true"]').length
-      if (event.key === "Escape" && modals <= 1) router.dismissTo(root)
+      if (event.key === "Escape" && modals <= 1) close()
     }
     window.addEventListener("keydown", onKeyDown)
     return () => window.removeEventListener("keydown", onKeyDown)
-  }, [dialog, root])
+  })
 
   return (
-    <View
-      position={dialog ? "absolute" : "relative"}
-      t={dialog ? 0 : undefined}
-      r={dialog ? 0 : undefined}
-      b={dialog ? 0 : undefined}
-      l={dialog ? 0 : undefined}
-      flex={dialog ? undefined : panes ? 1.12 : 1}
-      minW={0}
-      items={dialog ? "center" : undefined}
-      justify={dialog ? "center" : undefined}
-      p={dialog ? dialogMargin : 0}
+    <DetailDialogContext
+      value={dialog ? { close, reportHeight: setHeight } : null}
     >
-      {dialog ? (
-        <Pressable
-          role="button"
-          aria-label={t("dialog.close")}
-          onPress={() => router.dismissTo(root)}
-          style={[StyleSheet.absoluteFill, { backgroundColor: scrim }]}
-        />
-      ) : null}
       <View
-        flex={dialog ? undefined : 1}
-        w={dialog ? dialogWidth : undefined}
-        maxW={dialog ? "100%" : undefined}
-        h={dialog ? "100%" : undefined}
-        maxH={dialog ? dialogMaxHeight : undefined}
-        rounded={dialog ? shape.sheet : 0}
-        overflow={dialog ? "hidden" : undefined}
-        bg={dialog ? "background" : undefined}
-        role={dialog ? "dialog" : undefined}
-        aria-modal={dialog ? true : undefined}
+        position={dialog ? "absolute" : "relative"}
+        t={dialog ? 0 : undefined}
+        r={dialog ? 0 : undefined}
+        b={dialog ? 0 : undefined}
+        l={dialog ? 0 : undefined}
+        flex={dialog ? undefined : panes ? 1.12 : 1}
+        minW={0}
+        items={dialog ? "center" : undefined}
+        justify={dialog ? "center" : undefined}
+        p={dialog ? dialogMargin : 0}
       >
-        {children}
+        {dialog ? (
+          <Animated.View
+            style={[
+              StyleSheet.absoluteFill,
+              { backgroundColor: scrim, opacity: shown },
+            ]}
+          >
+            <Pressable
+              role="button"
+              aria-label={t("dialog.close")}
+              onPress={close}
+              style={StyleSheet.absoluteFill}
+            />
+          </Animated.View>
+        ) : null}
+        {/* Only opacity and scale animate here, never the card's size. */}
+        <Animated.View
+          style={
+            dialog
+              ? {
+                  width: dialogWidth,
+                  maxWidth: "100%",
+                  height: Math.min(height ?? dialogMaxHeight, dialogMaxHeight),
+                  maxHeight: "100%",
+                  opacity: shown,
+                  transform: [
+                    {
+                      scale: shown.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [0.95, 1],
+                      }),
+                    },
+                  ],
+                }
+              : { flex: 1, opacity: shown }
+          }
+        >
+          <View
+            flex={1}
+            rounded={dialog ? shape.sheet : 0}
+            overflow={dialog ? "hidden" : undefined}
+            bg={dialog ? "popover" : undefined}
+            role={dialog ? "dialog" : undefined}
+            aria-modal={dialog ? true : undefined}
+          >
+            <CardContext.Provider flat={dialog}>
+              {children}
+            </CardContext.Provider>
+          </View>
+        </Animated.View>
       </View>
-    </View>
+    </DetailDialogContext>
   )
 }
