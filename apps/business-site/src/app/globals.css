@@ -17,14 +17,32 @@
   --ink: oklch(0.66 0.14 88);
 }
 
+/*
+ * A page that names a scheme (`data-color-scheme`, a site's `colorScheme`)
+ * forces it on the whole document; one that does not follows the device.
+ */
+:root:has([data-color-scheme="light"]) {
+  color-scheme: light;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not(:has([data-color-scheme="light"])) {
     --background: oklch(0.181 0.005 248.1);
     --foreground: oklch(0.955 0.002 247.8);
     --card: oklch(0.292 0.008 255.6);
     --muted-foreground: oklch(0.814 0.009 236.6);
     --ink: oklch(0.86 0.15 88);
   }
+}
+
+/* The dark values above again, for a page forced dark on a light device. */
+:root:has([data-color-scheme="dark"]) {
+  color-scheme: dark;
+  --background: oklch(0.181 0.005 248.1);
+  --foreground: oklch(0.955 0.002 247.8);
+  --card: oklch(0.292 0.008 255.6);
+  --muted-foreground: oklch(0.814 0.009 236.6);
+  --ink: oklch(0.86 0.15 88);
 }
 
 @theme inline {

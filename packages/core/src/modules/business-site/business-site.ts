@@ -1,34 +1,36 @@
 import { SqliteBoolean } from "@evolu/common"
+import { z } from "zod"
+import { standardSchemaToZod } from "../../zod-utils.ts"
 import { type InferTable, NonEmptyString255Schema } from "../shared/schema.ts"
-import { BusinessSiteId, SiteSlugSchema } from "./business-site-types.ts"
+import { BusinessSiteConnectionId } from "./business-site-types.ts"
 
 /**
- * What the account's public page at `sites.finito.fit/<slug>` shows: one
- * row, at `businessSiteId`, under the account's site owner only. Whoever
- * holds the owner's readonly half reads every value it ever held, deleted
- * ones too, so nothing private belongs here (`business-site-actions.ts` is
- * its one writer).
+ * One business site the account is connected to, under the app owner only:
+ * encrypted, synced to the account's devices and restored with it. Its id is
+ * `businessSiteConnectionId(url)`. `business-site-actions.ts` is its one
+ * writer, and the publish job pushes what it composes from it.
  */
-export const businessSite = {
-  id: BusinessSiteId,
-  /** Well-formed; a reserved slug is refused where it is claimed or served. */
-  slug: SiteSlugSchema,
-  /** Off: the page answers 404, while the slug stays claimed. */
-  published: SqliteBoolean,
-  name: NonEmptyString255Schema.nullable(),
-  description: NonEmptyString255Schema.nullable(),
-  address: NonEmptyString255Schema.nullable(),
-  phone: NonEmptyString255Schema.nullable(),
-  email: NonEmptyString255Schema.nullable(),
-  openingHours: NonEmptyString255Schema.nullable(),
+export const businessSiteConnection = {
+  id: BusinessSiteConnectionId,
+  /** The site's public address; its API is this plus `/api`. */
+  url: NonEmptyString255Schema,
+  /** The site token, sent as `Authorization: Bearer`. A secret: never log it. */
+  token: NonEmptyString255Schema,
+  /** `SiteTemplateManifestJson`. */
+  manifestJson: z.string(),
   /**
-   * The readonly half of the account's offer owner, as JSON
-   * (`encodeLinkedOfferOwner`), or null while no offers are linked. Written
-   * only by `linkBusinessSiteOffers`; the site reads the account's offers
-   * through it (`decodeLinkedOfferOwner`). Public like every column here:
-   * whoever reads the site owner reads the offer owner too.
+   * `BusinessSiteValuesJson`: one column, last writer wins as a whole, so the
+   * synced values are always ones a form validated together.
    */
-  offerOwner: NonEmptyString255Schema.nullable(),
+  valuesJson: z.string(),
+  /**
+   * The merchant's Published switch; off, the site answers 404. Null until
+   * the form is first saved: a new connection is pushed unpublished, and its
+   * form's switch starts on, so the first save publishes (business-site/0009).
+   */
+  published: standardSchemaToZod(SqliteBoolean).nullable(),
 } as const
 
-export type BusinessSiteRow = InferTable<typeof businessSite>
+export type BusinessSiteConnectionRow = InferTable<
+  typeof businessSiteConnection
+>

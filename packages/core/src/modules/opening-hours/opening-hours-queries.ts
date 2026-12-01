@@ -1,4 +1,4 @@
-import type { InferRow, KyselyNotNull, OwnerId } from "@evolu/common"
+import type { DateIso, InferRow, KyselyNotNull, OwnerId } from "@evolu/common"
 import { createQuery } from "../../evolu/schema.ts"
 import { openingHoursId } from "./opening-hours-types.ts"
 
@@ -67,3 +67,41 @@ export const openingHoursExceptionsQuery = (ownerId: OwnerId) =>
 export type OpeningHoursExceptionQueryRow = InferRow<
   ReturnType<typeof openingHoursExceptionsQuery>
 >
+
+/**
+ * When anything under the owner last changed: the greatest
+ * `updatedAt ?? createdAt` over the three tables, deleted rows included, or
+ * null with no row. One row; a business site's content version
+ * (`composeSiteContent`).
+ */
+export const openingHoursOwnerVersionQuery = (ownerId: OwnerId) =>
+  createQuery((db) =>
+    db
+      .selectFrom("openingHours")
+      .select((eb) =>
+        eb.fn
+          .max(eb.fn.coalesce("updatedAt", "createdAt"))
+          .$castTo<DateIso | null>()
+          .as("version")
+      )
+      .where("ownerId", "=", ownerId)
+      .unionAll((eb) =>
+        eb
+          .selectFrom("openingHoursSeason")
+          .select((eb) =>
+            eb.fn.max(eb.fn.coalesce("updatedAt", "createdAt")).as("version")
+          )
+          .where("ownerId", "=", ownerId)
+      )
+      .unionAll((eb) =>
+        eb
+          .selectFrom("openingHoursException")
+          .select((eb) =>
+            eb.fn.max(eb.fn.coalesce("updatedAt", "createdAt")).as("version")
+          )
+          .where("ownerId", "=", ownerId)
+      )
+      // SQLite sorts null first, so a descending order puts it last.
+      .orderBy("version", "desc")
+      .limit(1)
+  )

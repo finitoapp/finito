@@ -76,7 +76,7 @@ out.
 ## Enforced by
 
 - `packages/core/src/modules/reservation/reservation-owner.test.ts > reservation owner derivation > derives the pinned private reservation owner from the account's Evolu owner`
-- `packages/core/src/modules/reservation/reservation-owner.test.ts > reservation owner derivation > is none of the public owners whose readonly half the site reads`
+- `packages/core/src/modules/reservation/reservation-owner.test.ts > reservation owner derivation > is none of the account's other owners`
 - `packages/core/src/modules/reservation/reservation-isolation.test.ts > the reservation table is isolated > only reservation-actions.ts writes it`
 - `packages/core/src/modules/reservation/reservation-isolation.test.ts > the reservation table is isolated > every write names an owner`
 - `packages/core/src/modules/reservation/reservation-isolation.test.ts > the reservation table is isolated > every query filters by the owner it is handed`

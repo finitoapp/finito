@@ -1,6 +1,6 @@
 # 0006 A business site is served at `sites.finito.fit/<slug>` until slugs get a certificate of their own
 
-Status: accepted
+Status: superseded by business-site/0011
 Date: 2026-11-29
 
 ## Context

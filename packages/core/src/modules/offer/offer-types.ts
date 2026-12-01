@@ -14,7 +14,7 @@ export const OfferLineIdRaw = id("OfferLine")
 export const OfferLineId = standardSchemaToZod(OfferLineIdRaw)
 export type OfferLineId = typeof OfferLineIdRaw.Output
 
-/** A `published` offer is on the business site while its validity holds (`isOfferLive`). */
+/** A `published` offer is on a business site that picks it while its validity holds (`isOfferLive`). */
 export const OfferStatusSchema = z.enum(["draft", "published"])
 export type OfferStatus = z.output<typeof OfferStatusSchema>
 

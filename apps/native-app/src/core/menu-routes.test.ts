@@ -198,12 +198,14 @@ describe("the website's tab (navigation/0007)", () => {
       permission: "settings",
     })
     expect(placed["/website"]).toBe("website")
+    expect(placed["/website/:connectionId"]).toBe("website")
     expect(menuPositionOf("/website")).toEqual({ tab: "website", root: true })
     expect(menuPositionOf("/website/x")).toEqual({
       tab: "website",
       root: false,
     })
     expect(menuDetailRootOf("/website/x")).toBe("/website")
+    expect(resolveRouteAccess("/website/x")).toBe("settings")
     expect(routePaths).not.toContain("/settings/website")
   })
 })

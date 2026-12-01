@@ -28,7 +28,7 @@ export type MenuTab =
  * nothing yet (access/0012); items and tables are set up under Settings
  * (navigation/0004); Reservations need `sell`, as the tables they seat
  * guests at (reservation/0003); Website needs the settings permission its
- * screen had under Settings (business-site/0007), and Offers the catalog
+ * screen had under Settings (business-site/0009), and Offers the catalog
  * one, as the items they are copied from (access/0012).
  */
 export const menuTabTargets = {

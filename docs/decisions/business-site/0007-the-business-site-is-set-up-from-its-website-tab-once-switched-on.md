@@ -1,6 +1,6 @@
 # 0007 The business site is set up from its Website tab once switched on
 
-Status: accepted
+Status: superseded by business-site/0009
 Date: 2026-11-30
 
 ## Context

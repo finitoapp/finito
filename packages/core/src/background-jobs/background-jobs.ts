@@ -3,6 +3,7 @@ import type {
   BackgroundJob,
   CashuBackgroundJob,
 } from "./background-job-types.ts"
+import { createBusinessSitePublishJob } from "./jobs/business-site-publish-job.ts"
 import { startCashuAccountSyncJob } from "./jobs/cashu-account-sync-job.ts"
 import { startEetReportingJob } from "./jobs/eet-reporting-job.ts"
 import { startFioAccountTransactionSyncJob } from "./jobs/fio-account-transaction-sync-job.ts"
@@ -60,3 +61,16 @@ export const appBackgroundJobs = [
 export const cashuBackgroundJobs = [
   startCashuAccountSyncJob,
 ] satisfies ReadonlyArray<CashuBackgroundJob>
+
+/**
+ * The job that pushes each connected business site's content, to the sites
+ * under the app's configured `sitesUrl` only. Finito builds it once and
+ * mounts it apart from the others, only while its website switch is on, and
+ * never for a demo account, which has no sites. An e2e build runs it against
+ * the mock server, its sites host. Payky does not mount it.
+ */
+export const businessSiteBackgroundJobs = (
+  sitesUrl: string
+): ReadonlyArray<AppBackgroundJob> => [
+  createBusinessSitePublishJob({ sitesUrl }),
+]

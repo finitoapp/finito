@@ -2,6 +2,7 @@ import type { InferRow, SharedOwner } from "@evolu/common"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { requiredTextCodec } from "@payky/app-shared/inline-edit-codecs"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
+import { businessSiteConnectionsQuery } from "@payky/core/modules/business-site/business-site-queries"
 import {
   addOfferSection,
   deleteOffer,
@@ -31,6 +32,7 @@ import Trash2 from "lucide-react-native/icons/trash-2"
 import { Suspense, useState } from "react"
 import { Linking } from "react-native"
 import { Text, XStack, YStack } from "tamagui"
+import { evoluAtom } from "../../atoms/evolu.ts"
 import { offerOwnerAtom } from "../../atoms/offer.ts"
 import { CopyLink } from "../../components/copy-link.tsx"
 import { DateField, TimeField } from "../../components/date-time-field"
@@ -73,6 +75,7 @@ import { useRunToast } from "../../hooks/use-run-toast.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
 import { fontSize, fontWeight } from "../../theme/tokens.ts"
+import { sitesShowingOffer } from "../shared/site-connection.ts"
 import { CatalogItemPicker } from "./catalog-item-picker.tsx"
 import { NameDialog, type NameRequest } from "./name-dialog.tsx"
 import {
@@ -88,7 +91,6 @@ import {
   type ValidityDrafts,
   validityDefaultTimes,
 } from "./offer-validity.ts"
-import { useSiteMenuUrl } from "./use-site-menu-url.ts"
 
 type OfferDetail = InferRow<ReturnType<typeof offerDetailQuery>>
 type OfferDetailSection = OfferDetail["sections"][number]
@@ -101,9 +103,9 @@ const duplicateOfferErrorKeys = {
  * One offer, Finito only, from the Offers tab and beside it on a wide
  * window (navigation/0002): its name and Published switch, its validity,
  * its sections with their lines, and Duplicate and Delete. Every change
- * saves itself under the offer owner; once published and the website is
- * registered, the address guests read it at. Whatever is written here is public, earlier
- * versions included, which the Published switch's description says.
+ * saves itself under the offer owner; once published, the address of each
+ * connected site whose form picks it, which the Published switch's
+ * description says.
  */
 export function OfferPage() {
   const { offerId } = useLocalSearchParams<{ offerId: string }>()
@@ -266,7 +268,7 @@ function OfferEditor({
             />
             {published.value && websiteEnabled ? (
               <Suspense fallback={null}>
-                <OfferAddress />
+                <OfferAddresses offerId={offer.id} />
               </Suspense>
             ) : null}
           </FieldGroup>
@@ -333,39 +335,48 @@ function OfferEditor({
   )
 }
 
-/** Where guests read the offer, once the website is registered. */
-function OfferAddress() {
+/**
+ * Where guests read the offer: each connected site whose form picks it in
+ * an offer field, by the site's address.
+ */
+function OfferAddresses({ offerId }: { readonly offerId: OfferId }) {
   const { t } = useTranslation()
-  const url = useSiteMenuUrl()
-  if (url === null || url === undefined) return null
+  const ownerId = useAtomValue(evoluAtom).appOwner.id
+  const { data: connections } = useEvoluQuery(
+    businessSiteConnectionsQuery(ownerId)
+  )
+  const sites = sitesShowingOffer(connections, offerId)
+  if (sites.length === 0) return null
   return (
     <Field>
       <FieldLabel>{t("offers.address.label")}</FieldLabel>
-      <XStack items="center" gap={4}>
-        <Text
-          flex={1}
-          minW={0}
-          numberOfLines={1}
-          fontSize={fontSize.sm}
-          lineHeight={fontSize.sm}
-        >
-          {url}
-        </Text>
-        <CopyLink
-          value={url}
-          aria-label={t("offers.address.copy")}
-          copied={t("offers.address.copied")}
-          failed={t("offers.address.copyFailed")}
-          size="icon"
-        />
-        <Button
-          size="icon"
-          variant="ghost"
-          aria-label={t("offers.address.open")}
-          iconStart={ExternalLink}
-          onPress={() => void Linking.openURL(url)}
-        />
-      </XStack>
+      {sites.map(({ id, url }) => (
+        <XStack key={id} items="center" gap={4}>
+          <Text
+            flex={1}
+            minW={0}
+            numberOfLines={1}
+            fontSize={fontSize.sm}
+            lineHeight={fontSize.sm}
+          >
+            {url}
+          </Text>
+          <CopyLink
+            value={url}
+            aria-label={t("offers.address.copy")}
+            copied={t("offers.address.copied")}
+            failed={t("offers.address.copyFailed")}
+            size="icon"
+          />
+          <Button
+            size="icon"
+            variant="ghost"
+            aria-label={t("offers.address.open")}
+            iconStart={ExternalLink}
+            onPress={() => void Linking.openURL(url)}
+          />
+        </XStack>
+      ))}
     </Field>
   )
 }

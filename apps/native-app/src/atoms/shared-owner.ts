@@ -18,11 +18,10 @@ import { accountAtom } from "./account.ts"
 import { evoluAtom } from "./evolu.ts"
 
 /**
- * Whether an account's public owners (the business site's, the opening
- * hours') sync, and its site registers. A demo account's never do, since it
- * never syncs (demo-data/0001), and neither do an e2e build's, which keeps
- * them local as the fake mint keeps the Cashu wallet: no run claims an
- * address or writes hours on the real relay.
+ * Whether an account's public owners (the offers', the opening hours') sync.
+ * A demo account's never do, since it never syncs (demo-data/0001), and
+ * neither do an e2e build's, which keeps them local as the fake mint keeps
+ * the Cashu wallet: no run writes offers or hours on the real relay.
  */
 export const syncsPublicOwners = (account: {
   readonly demo: string | null

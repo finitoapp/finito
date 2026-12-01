@@ -1,6 +1,6 @@
 # 0005 A takedown blocks the site owner, so it sticks
 
-Status: accepted
+Status: superseded by business-site/0008
 Date: 2026-11-29
 
 ## Context

@@ -20,7 +20,7 @@ import {
 /*
  * The one place the opening hours tables are written
  * (`opening-hours-isolation.test.ts`), always under the opening hours owner
- * the caller hands in, never the app owner (opening-hours/0001). Its readonly
+ * the caller hands in, never the app owner (opening-hours/0005). Its readonly
  * half reveals the whole history, so only what the site may show goes in.
  * Inputs arrive validated: the forms parse them with the schemas, so a range
  * that ends before it starts never reaches here.

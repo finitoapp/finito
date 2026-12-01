@@ -5,7 +5,7 @@ import {
 
 /** Finito's domain: its landing at the apex, business sites under it. */
 const siteDomain = "finito.fit"
-/** The one host business sites are served from today (business-site/0006). */
+/** The one host business sites are served from today (business-site/0011). */
 const sitesHost = `sites.${siteDomain}`
 
 /** Finito's landing, where the sites host's root redirects. */
@@ -14,32 +14,48 @@ export const finitoUrl = `https://${siteDomain}`
 /** The origin of every site's public address: `siteUrl` and the routing both read it. */
 export const siteOrigin = `https://${sitesHost}`
 
+/** `/<page>` after a site's path, nothing for its home page (`""`). */
+const pageSuffix = (page: string): string => (page === "" ? "" : `/${page}`)
+
 /** A business site's public address, `https://sites.finito.fit/<slug>`. */
 export const siteUrl = (slug: SiteSlug): string => `${siteOrigin}/${slug}`
 
-/** The public address of a site's offers, `https://sites.finito.fit/<slug>/menu`. */
-export const siteMenuUrl = (slug: SiteSlug): string => `${siteUrl(slug)}/menu`
+/**
+ * A site's URL as the APIs answer it: `siteUrl` in production, else on the
+ * host the request came to, so a dev or preview site pairs and publishes
+ * there.
+ */
+export const answeredSiteUrl = (
+  request: Request,
+  slug: SiteSlug,
+  isProduction: boolean
+): string =>
+  isProduction ? siteUrl(slug) : `${new URL(request.url).origin}/${slug}`
+
+/** The public address of a site's page, `https://sites.finito.fit/<slug>/<page>`. */
+export const sitePageUrl = (slug: SiteSlug, page: string): string =>
+  `${siteUrl(slug)}${pageSuffix(page)}`
 
 /**
- * A site's path on the host serving it, `/<slug>`: what links between a
- * site's pages take, so they stay on that host (a preview or `localhost`
- * too) and navigate through Next's router.
+ * A site page's path on the host serving it, `/<slug>/<page>`: what links
+ * between a site's pages take, so they stay on that host (a preview or
+ * `localhost` too) and navigate through Next's router.
  */
 // ponytail: right for `sites.finito.fit` and the dev hosts only; the dormant
-// `<slug>.finito.fit` serves the same pages at `/` and `/menu`.
-export const siteHref = (slug: SiteSlug): string => `/${slug}`
-
-/** The path of a site's offers on the host serving it, like `siteHref`. */
-export const siteMenuHref = (slug: SiteSlug): string => `${siteHref(slug)}/menu`
+// `<slug>.finito.fit` serves the same pages at `/` and `/<page>`.
+export const siteHref = (slug: SiteSlug, page = ""): string =>
+  `/${slug}${pageSuffix(page)}`
 
 /**
- * The route a business site's page renders at, behind its address: what the
- * proxy rewrites to and what `revalidatePath` takes, never a public URL.
+ * The route a site's page renders at, behind its address: what the proxy
+ * rewrites to and what `revalidatePath` takes, never a public URL.
  */
-export const sitePath = (slug: string): string => `/s/${slug}`
+export const sitePath = (slug: string, page = ""): string =>
+  `/s/${slug}${pageSuffix(page)}`
 
-/** The route of a site's offers behind `siteMenuUrl`, like `sitePath`. */
-export const siteMenuPath = (slug: string): string => `${sitePath(slug)}/menu`
+/** The route of a site API endpoint behind `<site url>/api/<endpoint>`. */
+const siteApiPath = (slug: string, endpoint = ""): string =>
+  `/api/sites/${slug}${pageSuffix(endpoint)}`
 
 export type SiteRoute =
   | { readonly type: "rewrite"; readonly pathname: string }
@@ -54,39 +70,52 @@ const isDevHost = (hostname: string): boolean =>
   hostname === "127.0.0.1" ||
   hostname.endsWith(".vercel.app")
 
-/** `/<slug>` or `/<slug>/menu`: a slug holds no slash, so `/s/bistro` is no slug. */
-const sitesPathPattern = /^\/([^/]+)(\/menu)?$/u
+/** `/api` or `/api/<endpoint>` under a site: its API. */
+const siteApiPattern = /^\/api(?:\/([a-z]+))?$/u
+/** Nothing or `/<page>` under a site, a page one lowercase word. */
+const sitePagePattern = /^(?:\/([a-z]+))?$/u
+
+/** What follows a site's slug: its API, one of its pages, or nothing. */
+const routeUnderSite = (slug: SiteSlug, rest: string): SiteRoute => {
+  const api = siteApiPattern.exec(rest)
+  if (api !== null)
+    return { type: "rewrite", pathname: siteApiPath(slug, api[1]) }
+  const page = sitePagePattern.exec(rest)
+  if (page !== null)
+    return { type: "rewrite", pathname: sitePath(slug, page[1]) }
+  return notFound
+}
+
+/** A slug holds no slash, so `/s/bistro` names the slug `s`. */
+const sitesPathPattern = /^\/([^/]+)(.*)$/u
 
 /** The paths of `sites.finito.fit`, and of a dev or preview host. */
 const routeSitesPath = (pathname: string): SiteRoute => {
-  if (pathname.startsWith("/api/")) return { type: "pass" }
+  if (pathname.startsWith("/api/admin/")) return { type: "pass" }
   if (pathname === "/") return { type: "redirect", url: finitoUrl }
+  // `api` is a reserved slug, so any other `/api/…` lands here as a 404.
   const match = sitesPathPattern.exec(pathname)
   const slug = validateSiteSlug(match?.[1] ?? "")
   if (!slug.ok) return notFound
-  return {
-    type: "rewrite",
-    pathname:
-      match?.[2] === undefined
-        ? sitePath(slug.value)
-        : siteMenuPath(slug.value),
-  }
+  return routeUnderSite(slug.value, match?.[2] ?? "")
 }
 
 /**
- * Where a request goes by its `Host` (business-site/0006):
+ * Where a request goes by its `Host` (business-site/0011):
  *
- * - `sites.finito.fit` serves `/api/*`, a site at `/<slug>` (rewritten to
- *   `/s/<slug>`), its offers at `/<slug>/menu` (rewritten to `/s/<slug>/menu`)
- *   and redirects `/` to `finito.fit`. Anything else, `/s/<slug>` and
- *   `/s/<slug>/menu` themselves included, answers 404, so each page has
- *   exactly one public URL.
+ * - `sites.finito.fit` serves a site's pages at `/<slug>` and
+ *   `/<slug>/<page>` (rewritten to `/s/<slug>` and `/s/<slug>/<page>`, a page
+ *   one lowercase word), its API at `/<slug>/api` and `/<slug>/api/<endpoint>`
+ *   (rewritten to `/api/sites/<slug>/…`), the admin API at `/api/admin/*`,
+ *   and redirects `/` to `finito.fit`. Anything else, `/s/…` and
+ *   `/api/sites/…` themselves included, answers 404, so each page and
+ *   endpoint has exactly one public URL.
  * - With `allowDevHosts` (any deployment but production), `localhost`,
  *   `127.0.0.1` and `*.vercel.app` route exactly like `sites.finito.fit`.
- * - Dormant until slugs get a certificate: `<slug>.finito.fit` serves its site
- *   at `/`, rewritten to `/s/<slug>`, and its offers at `/menu`. Any other
- *   path lands under it and answers 404, so one site's host never shows
- *   another site or the API.
+ * - Dormant until slugs get a certificate: `<slug>.finito.fit` serves the
+ *   same site at `/` and `/<page>`, and its API at `/api…`. Anything else
+ *   answers 404, so one site's host never shows another site or the admin
+ *   API.
  * - Anything else — the apex, another domain, a reserved or malformed slug,
  *   a deeper subdomain — answers 404.
  */
@@ -107,8 +136,5 @@ export const routeSiteRequest = ({
 
   const slug = validateSiteSlug(hostname.slice(0, -`.${siteDomain}`.length))
   if (!slug.ok) return notFound
-  return {
-    type: "rewrite",
-    pathname: `${sitePath(slug.value)}${pathname === "/" ? "" : pathname}`,
-  }
+  return routeUnderSite(slug.value, pathname === "/" ? "" : pathname)
 }

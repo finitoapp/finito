@@ -1,8 +1,9 @@
-import { createSharedReadonlyOwner, type SharedOwner } from "@evolu/common"
 import type { AwaitedPaymentsDep } from "@payky/core/background-jobs/awaited-payments"
+import type { AppBackgroundJob } from "@payky/core/background-jobs/background-job-types"
 import {
   appBackgroundJobs,
   bankBackgroundJobs,
+  businessSiteBackgroundJobs,
   cashuBackgroundJobs,
 } from "@payky/core/background-jobs/background-jobs"
 import type { NotificationStore } from "@payky/core/background-jobs/notifications"
@@ -18,9 +19,6 @@ import { createNostrDep } from "@payky/core/integrations/nostr/nostr-client"
 import { createQerkoApiDep } from "@payky/core/integrations/qerko/qerko-client"
 import { createQerkoConnectionStatusDep } from "@payky/core/integrations/qerko/qerko-connection-status"
 import { createQerkoSocketDep } from "@payky/core/integrations/qerko/qerko-socket"
-import { linkBusinessSiteOffers } from "@payky/core/modules/business-site/business-site-actions"
-import { businessSiteQuery } from "@payky/core/modules/business-site/business-site-queries"
-import { decodeLinkedOfferOwner } from "@payky/core/modules/business-site/business-site-utils"
 import type { DeviceId } from "@payky/core/modules/device/device-types"
 import { useAtomValue } from "jotai"
 import {
@@ -34,7 +32,6 @@ import {
 import { accountAtom } from "../../atoms/account.ts"
 import { appMigrationsAtom } from "../../atoms/app-migrations.ts"
 import { awaitedPaymentsAtom } from "../../atoms/awaited-payments.ts"
-import { businessSiteOwnerAtom } from "../../atoms/business-site.ts"
 import { cashuShardStoreAtom, cashuWalletDepAtom } from "../../atoms/cashu.ts"
 import { deviceEvoluAtom } from "../../atoms/device-evolu.ts"
 import { evoluAtom } from "../../atoms/evolu.ts"
@@ -43,14 +40,11 @@ import { offerOwnerAtom } from "../../atoms/offer.ts"
 import { openingHoursOwnerAtom } from "../../atoms/opening-hours.ts"
 import { qerkoConnectionStatusStore } from "../../atoms/qerko-connection-status.ts"
 import { reservationOwnerAtom } from "../../atoms/reservation.ts"
-import { syncsPublicOwners } from "../../atoms/shared-owner.ts"
 import { captureReportedError } from "../../core/error-reporting.ts"
 import { nativeEnv } from "../../core/native-env.ts"
 import { nativeConsole, nativeRun } from "../../core/native-runtime.ts"
-import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useFeatureEnabled } from "../../hooks/use-feature-enabled.ts"
 import { useCanReachBanks } from "../../hooks/use-service-proxy.ts"
-import { useSiteRegistration } from "../../hooks/use-site-registration.ts"
 import { eetNativeCrypto } from "../../platform/eet-crypto"
 import { lockManager } from "../../platform/evolu-runtime"
 import {
@@ -222,10 +216,36 @@ function AppBackgroundJobs() {
  * one.
  */
 function BankBackgroundJobs() {
-  return useCanReachBanks() ? <RunningBankBackgroundJobs /> : null
+  return useCanReachBanks() ? (
+    <RunningBackgroundJobs jobs={bankBackgroundJobs} />
+  ) : null
 }
 
-function RunningBankBackgroundJobs() {
+/** Built once, so the job group stays one constant. */
+const businessSiteJobs = businessSiteBackgroundJobs(
+  nativeEnv.EXPO_PUBLIC_FINITO_SITES_URL
+)
+
+/**
+ * The business sites' publish job, only while the account's website switch
+ * is on (business-site/0009), so switching it starts or stops this job
+ * alone. A demo account runs none (`useBackgroundJobs`), and its switch
+ * reads as off anyway. An e2e build runs it: it pushes only to sites under
+ * `EXPO_PUBLIC_FINITO_SITES_URL`, which an e2e build points at the mock
+ * server, so its pushes go nowhere else.
+ */
+function BusinessSiteBackgroundJobs() {
+  return useFeatureEnabled("websiteEnabled") ? (
+    <RunningBackgroundJobs jobs={businessSiteJobs} />
+  ) : null
+}
+
+/** A group of jobs mounted on a condition of its own; `jobs` is a module constant. */
+function RunningBackgroundJobs({
+  jobs,
+}: {
+  readonly jobs: ReadonlyArray<AppBackgroundJob>
+}) {
   const evolu = useAtomValue(evoluAtom)
   const account = useAtomValue(accountAtom)
   const deviceEvolu = useAtomValue(deviceEvoluAtom)
@@ -246,8 +266,9 @@ function RunningBankBackgroundJobs() {
         awaitedPayments,
       })
     )
-    return { run, jobs: run.ok(runBackgroundJobs(bankBackgroundJobs)) }
+    return { run, jobs: run.ok(runBackgroundJobs(jobs)) }
   }, [
+    jobs,
     evolu,
     deviceEvolu,
     deviceAccountId,
@@ -311,48 +332,15 @@ function CashuBackgroundJobs() {
 }
 
 /**
- * While the account's website switch is on (business-site/0007), keeps its
- * site owner syncing (`businessSiteOwnerAtom`), not only while the Website
- * tab is open, so a save still leaves for the relay after the merchant moves
- * on, and registers the saved site whenever its slug or `updatedAt` changes
- * (`useSiteRegistration`), one saved offline or on another device included.
- * Switched off, it registers nothing more and nothing writes under the
- * owner, so a published site stays online as it last was.
- * ponytail: the owner's sync, once started, still runs until the account
- * switches or the app starts again (`businessSiteOwnerAtom` releases it only
- * then); make the atom read the switch if an idle sync ever matters.
- */
-function BusinessSiteOwnerSync() {
-  return useFeatureEnabled("websiteEnabled") ? <BusinessSiteOwner /> : null
-}
-
-function BusinessSiteOwner() {
-  const account = useAtomValue(accountAtom)
-  const owner = useAtomValue(businessSiteOwnerAtom)
-  return syncsPublicOwners(account) ? (
-    <BusinessSiteRegistration owner={owner} />
-  ) : null
-}
-
-function BusinessSiteRegistration({ owner }: { readonly owner: SharedOwner }) {
-  const [site] = useEvoluQuery(businessSiteQuery(owner.id)).data
-  useSiteRegistration({
-    owner,
-    slug: site?.slug ?? null,
-    updatedAt: site?.updatedAt ?? null,
-  })
-  return null
-}
-
-/**
  * While the account's opening hours switch is on (opening-hours/0004), keeps
  * its opening hours owner syncing (`openingHoursOwnerAtom`): Evolu pushes an
  * owner's changes only while it is in use, so a save made offline would
  * otherwise wait until the screen is opened again. Nothing registers, and
  * the atom itself leaves a demo account or an e2e build unsynced
  * (`syncsPublicOwners`).
- * ponytail: as `BusinessSiteOwnerSync`'s, a started sync runs until the
- * account switches or the app starts again.
+ * ponytail: a started sync runs until the account switches or the app
+ * starts again (the atom releases it only then); make the atom read the
+ * switch if an idle sync ever matters.
  */
 function OpeningHoursOwnerSync() {
   return useFeatureEnabled("openingHoursEnabled") ? <OpeningHoursOwner /> : null
@@ -365,54 +353,17 @@ function OpeningHoursOwner() {
 
 /**
  * While the account's offers switch is on, keeps its offer owner syncing
- * (`offerOwnerAtom`), as `BusinessSiteOwnerSync` keeps the site owner, and,
- * while the website switch is on too, links it from the site row
- * (`OfferLink`), so the site finds the offers. Switched off, nothing writes
- * under the owner and nothing is unlinked: published offers stay online as
- * they last were, as a published site does.
+ * (`offerOwnerAtom`), as `OpeningHoursOwnerSync` keeps the hours' owner.
+ * Switched off, nothing writes under the owner.
  * ponytail: the owner's sync, once started, runs until the account switches
- * or the app starts again, as the site owner's does.
+ * or the app starts again, as the hours owner's does.
  */
 function OfferOwnerSync() {
   return useFeatureEnabled("offerEnabled") ? <OfferOwner /> : null
 }
 
 function OfferOwner() {
-  const owner = useAtomValue(offerOwnerAtom)
-  return useFeatureEnabled("websiteEnabled") ? (
-    <OfferLink offerOwner={owner} />
-  ) : null
-}
-
-/**
- * Writes the offer owner's readonly half into the site row once the row
- * exists and links another owner or none (`linkBusinessSiteOffers`), one
- * saved or synced later included. A demo account never gets here (its
- * switches read as off); an e2e build links locally, its owners never sync.
- */
-function OfferLink({ offerOwner }: { readonly offerOwner: SharedOwner }) {
-  const evolu = useAtomValue(evoluAtom)
-  const siteOwner = useAtomValue(businessSiteOwnerAtom)
-  const [site] = useEvoluQuery(businessSiteQuery(siteOwner.id)).data
-  const linked =
-    site !== undefined &&
-    decodeLinkedOfferOwner(site.offerOwner)?.id === offerOwner.id
-  const unlinked = site !== undefined && !linked
-
-  useEffect(() => {
-    if (!unlinked) return
-    void (async () => {
-      await using run = nativeRun.create({ evolu })
-      await run.ok(
-        linkBusinessSiteOffers({
-          siteOwner,
-          offerOwner: createSharedReadonlyOwner(offerOwner),
-        })
-      )
-    })().catch((error: unknown) => {
-      nativeConsole.error("Failed to link the offers to the site.", error)
-    })
-  }, [unlinked, evolu, siteOwner, offerOwner])
+  useAtomValue(offerOwnerAtom)
   return null
 }
 
@@ -464,8 +415,9 @@ class AppEvoluConsumersBoundary extends Component<
  * Isolated and suspended apart from the screens: losing it costs sync, not
  * the UI. The bank jobs sit under a boundary and Suspense of their own, as
  * Cashu's do, so the consent they wait on suspends and fails apart from the
- * other jobs; so do the site owner's, the opening hours owner's, the offer
- * owner's and the reservation owner's syncs, which no job needs.
+ * other jobs; so do the business sites' publish job, behind the website
+ * switch, and the opening hours owner's, the offer owner's and the
+ * reservation owner's syncs, which no job needs.
  */
 export function AppEvoluConsumers() {
   return (
@@ -482,7 +434,7 @@ export function AppEvoluConsumers() {
       </AppEvoluConsumersBoundary>
       <AppEvoluConsumersBoundary>
         <Suspense fallback={null}>
-          <BusinessSiteOwnerSync />
+          <BusinessSiteBackgroundJobs />
         </Suspense>
       </AppEvoluConsumersBoundary>
       <AppEvoluConsumersBoundary>

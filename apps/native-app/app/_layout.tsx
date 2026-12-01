@@ -80,6 +80,7 @@ import { OffersPage } from "../src/features/offers/offers-page.tsx"
 import { ReservationsPage } from "../src/features/reservations/reservations-page.tsx"
 import { SettingsPage } from "../src/features/settings/settings-page.tsx"
 import { EetSandboxBanner } from "../src/features/shared/eet-sandbox-banner.tsx"
+import { WebsitePage } from "../src/features/website/website-page.tsx"
 import { useAnimationsPreference } from "../src/hooks/use-animations-preference.ts"
 import { useThemePreference } from "../src/hooks/use-theme-preference.ts"
 import { setBrowserThemeColor } from "../src/platform/browser-theme-color"
@@ -285,6 +286,7 @@ const masterPages: Readonly<Record<string, ComponentType>> = {
     </ActivityLayout>
   ),
   "/settings": SettingsPage,
+  "/website": WebsitePage,
   "/offers": OffersPage,
   "/reservations": ReservationsPage,
 }

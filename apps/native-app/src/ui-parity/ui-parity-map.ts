@@ -2012,32 +2012,64 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
   {
     native: "src/features/website/website-page.tsx",
     web: [],
-    note: "Finito only: the business's public page at sites.finito.fit/<slug>, the Website tab once switched on (business-site/0007, navigation/0007), which the web app does not offer.",
+    note: "Finito only: the business sites the account is connected to, the Website tab once switched on (business-site/0009, navigation/0007), which the web app does not offer.",
     status: "matched",
     allowedDifferences: {
-      FadeHeader: "the tab's title, Website, with no Back",
+      FadeHeader:
+        "the tab's title, Website, with no Back, and its Connect a site button",
       MenuBarSpacer: "the room the bar takes under a tab's root screen",
-      Card: "one card for the page's address and text, one for where the saved site stands",
-      CardHeader: "each card's title, and the form's description",
-      CardTitle: "each card's title",
-      CardDescription:
-        "what the page shows, and that everything entered is public",
-      CardContent: "each card's body",
-      CardFooter: "the form's Save button",
-      FieldGroup:
-        "the address, the page's text fields and the Published switch",
-      Field: "the address and each text field",
-      FieldLabel: "each field's label",
-      FieldDescription: "the address's availability as it is typed",
-      FieldError: "an address the site refuses, or a text over 255 characters",
-      Input: "the address and the one-line text fields",
-      Textarea: "the description and the opening hours",
+      VerticalNav:
+        "the connected sites, each opening its form, with its address under its name",
+      Badge:
+        "each site's status: live, waiting to publish, disconnected and so on",
       Button:
-        "Save, the live page's open action and a retry when the registration could not finish",
+        "Connect a site, in the header and in the empty state, and the dialog's Cancel and Connect",
+      Dialog: "the pairing link's sheet",
+      DialogContent: "the pairing link field and its actions",
+      DialogHeader: "the sheet's title and what to paste",
+      DialogTitle: "the sheet's title, Connect a site",
+      DialogDescription: "that the pairing link works once",
+      DialogFooter: "Cancel and Connect",
+      Field: "the pairing link",
+      FieldLabel: "the pairing link's label",
+      FieldError: "why the link could not connect",
+      Input: "the pairing link",
+    },
+  },
+  {
+    native: "src/features/website/site-page.tsx",
+    web: [],
+    note: "Finito only: one connected business site's form, built from its template's manifest, beside the Website tab's list on a wide window (business-site/0010, navigation/0002), which the web app does not offer.",
+    status: "matched",
+    allowedDifferences: {
+      FadeHeader: "the site's name as the title, with Back",
+      NotFoundCard: "a site disconnected or never connected",
       Alert:
-        "a refused address, a save still waiting for sync, or the site out of reach",
-      AlertDescription: "the registration outcome's message",
-      AlertAction: "the retry beside a registration that could not finish",
+        "a template field this version skips, or a manifest it cannot read",
+      AlertDescription: "that a newer version of the app is needed",
+      Card: "one card for the site's address and status, one for its form",
+      CardHeader: "the address with its status",
+      CardTitle: "the site's address",
+      Badge: "the site's status",
+      CardDescription: "what the status means",
+      CardContent: "the form's fields",
+      CardFooter: "Open the site, and the form's Save",
+      FieldGroup: "the template's fields and the Published switch",
+      Field: "each text, select, offer and opening hours field",
+      FieldLabel: "each field's label, from the template's manifest",
+      FieldDescription:
+        "that menus or opening hours are switched off where a field reads them",
+      FieldError: "a required field left empty or a value the template refuses",
+      Input: "a template's text, link, email or phone field",
+      Textarea: "a template's long text field",
+      Select: "a template's select field, or the offer it shows",
+      SelectTrigger: "each select's trigger",
+      SelectValue: "the chosen option or offer",
+      SelectContent: "each select's sheet",
+      SelectGroup: "the options or the offers",
+      SelectItem: "each option, each offer, and None",
+      Button:
+        "Open the site, Save, Disconnect and the way to the opening hours",
     },
   },
   {
@@ -2126,7 +2158,7 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
   {
     native: "src/features/offers/offers-page.tsx",
     web: [],
-    note: "Finito only: the business's menus (offers), shown on its website at sites.finito.fit/<slug>/menu, the Offers tab once switched on (settings/0009), which the web app does not offer.",
+    note: "Finito only: the business's menus (offers), shown on the connected sites whose form picks one, the Offers tab once switched on (settings/0009), which the web app does not offer.",
     status: "matched",
     allowedDifferences: {
       FadeHeader:
@@ -2140,7 +2172,8 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       Card: "the hint that offers show only on the website",
       CardHeader: "the hint's title and text",
       CardTitle: "the hint's title",
-      CardDescription: "why the offers are not on the website yet",
+      CardDescription:
+        "why the offers are not on a website yet: the website is off, or no site's form picks one",
       CardFooter: "the hint's way to the switch or the Website tab",
     },
   },
@@ -2160,16 +2193,17 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
         "the name and switch, the validity's two ends, or a section with no line yet",
       CardFooter: "a section's Add items",
       FieldGroup:
-        "the name, the Published switch and the address; the validity's two ends",
-      Field: "the public address, and each end of the validity",
-      FieldLabel: "the public address's label, Valid from and Valid to",
+        "the name, the Published switch and the sites showing it; the validity's two ends",
+      Field:
+        "the addresses of the sites showing the offer, and each end of the validity",
+      FieldLabel: "the addresses' label, Valid from and Valid to",
       FieldDescription:
         "that the offer shows on the website only within its validity, or while published without one",
       FieldError: "an end before the start, or a time picked with no date",
       VerticalNavRow: "each line of a section, opening its dialog",
       Badge: "a line that is sold out or hidden",
       Button:
-        "a section's moves, rename, delete and Add items; Add section, Duplicate, Delete, and the address's open action",
+        "a section's moves, rename, delete and Add items; Add section, Duplicate, Delete, and each address's open action",
     },
   },
   {
@@ -2321,7 +2355,7 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
   {
     native: "src/features/settings/features/feature-toggles-page.tsx",
     web: [],
-    note: "The web app offers no feature switches yet; only the native app sets up a business site (business-site/0007) and its menus, the features switched here (settings/0009).",
+    note: "The web app offers no feature switches yet; only the native app sets up a business site (business-site/0009) and its menus, the features switched here (settings/0009).",
     status: "matched",
     allowedDifferences: {
       FadeHeader: "the screen's title, Experimental features",

@@ -1,6 +1,6 @@
 # 0001 Opening hours live under their own shared owner, public from the first write
 
-Status: accepted
+Status: superseded by opening-hours/0005
 Date: 2026-11-30
 
 ## Context

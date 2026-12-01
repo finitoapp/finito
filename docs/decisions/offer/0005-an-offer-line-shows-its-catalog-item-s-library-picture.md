@@ -31,15 +31,17 @@ from what is written under the offer owner.
 - **Finito.** The catalog item picker and the offer's sections lead every
   row with the catalog list's slot, the picture or the tag icon, while the
   library is loaded.
-- **The business site.** The menu page loads the library
+- **The business site.** The menu page (offer/0007) loads the library
   (`PRODUCT_LIBRARY_BASE_URL`, `https://products.finito.fit` by default) with
-  each rebuild and shows a line's picture beside its name and price, a
-  large rounded square (112 px on a phone, 160 px from 640 px) in every
-  size the library publishes, greyed while the line is sold out. A library that fails to load leaves
-  every line without a picture and is never an error; a failed read of the
-  offers still throws (offer/0003).
-- **Rows written before the column** read as having no library product
-  (`toOfferRows`).
+  each rebuild that shows an offer, and shows a line's picture beside its
+  name and price, a large rounded square (112 px on a phone, 160 px from
+  640 px) in every size the library publishes, greyed while the line is
+  sold out. The pushed offer carries each line's `libraryProductId`
+  (business-site/0010). A library that fails to load leaves every line
+  without a picture and is never an error; a failed read of the site's
+  store still throws (business-site/0009).
+- **Rows written before the column** read as having no library product:
+  the column is null in their rows, and a push carries it as such.
 
 ## Alternatives considered
 
@@ -61,9 +63,11 @@ from what is written under the offer owner.
 
 - `packages/core/src/modules/offer/offer-actions.test.ts > offer actions > copy each item's library product into its line, and a duplicate keeps it`
 - `packages/core/src/modules/offer/offer-actions.test.ts > offer actions > unlinking a line from its library product clears it, the rest kept`
-- `packages/core/src/runtime/business-site-reader.test.ts > toOfferRows > reads a line written before it had a library product as having none`
-- `apps/business-site/src/app/s/[slug]/menu/page.test.tsx > business site menu page > shows a line's library picture beside it, greyed when sold out, and none without one`
-- `apps/business-site/src/app/s/[slug]/menu/page.test.tsx > business site menu page > shows the lines without pictures when the library cannot be loaded`
+- `apps/business-site/src/templates/basic/basic-template.test.tsx > basic menu page > shows a line's library picture beside it, greyed when sold out, and none without one`
+- `apps/business-site/src/templates/basic/basic-template.test.tsx > basic menu page > shows sections and lines in order: a sold-out line struck through, hidden lines and empty sections left out`
+- `packages/core/src/integrations/business-site/site-template-contract.test.ts > public offer > is composed from the offer's detail, in order and without ids`
 
 No test reads Finito's picture slot in the picker and the offer's sections,
-nor its Unlink button; both reuse the catalog's components.
+nor its Unlink button; both reuse the catalog's components. That the menu
+page without a library shows no pictures is the second test above, which
+renders it with the library failing.

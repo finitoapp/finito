@@ -1,13 +1,9 @@
-import { RelayUrl } from "@evolu/common"
-import { SiteOwnerSchema } from "@payky/core/integrations/business-site/business-site-contract"
-import { businessSiteRelayUrl } from "@payky/core/modules/business-site/business-site-owner"
-import { jsonCodec, standardSchemaToZod } from "@payky/core/zod-utils"
 import { createEnv } from "@t3-oss/env-core"
 import { z } from "zod"
 
 /**
- * Replaces `createEnv`'s default, which logs every issue: the registry map
- * holds encryption keys, and an issue may quote the value.
+ * Replaces `createEnv`'s default, which logs every issue: the env holds the
+ * admin token and Upstash's, and an issue may quote the value.
  */
 const throwInvalidSiteEnv = (): never => {
   throw new Error("Invalid business site environment.")
@@ -25,19 +21,11 @@ export const loadSiteEnv = () =>
       /** Upstash Redis's REST API, under the names Vercel's integration injects. */
       KV_REST_API_URL: z.url().optional(),
       KV_REST_API_TOKEN: z.string().optional(),
-      /**
-       * A read-only registry until Upstash is set up,
-       * `{ "<slug>": { "ownerId": "...", "encryptionKey": "<base64url>" } }`.
-       */
-      BUSINESS_SITE_REGISTRY_JSON: jsonCodec(
-        z.record(z.string(), SiteOwnerSchema)
-      ).optional(),
-      /** The relay the site reads owners from; never one a request names. */
-      BUSINESS_SITE_EVOLU_RELAY:
-        standardSchemaToZod(RelayUrl).default(businessSiteRelayUrl),
+      /** The admin API's bearer token; unset, the admin API refuses everyone. */
+      BUSINESS_SITE_ADMIN_TOKEN: z.string().min(32).optional(),
       /** The product library the menu's pictures come from (offer/0005). */
       PRODUCT_LIBRARY_BASE_URL: z.url().default("https://products.finito.fit"),
-      /** Comma-separated origins allowed to call the API from a browser: the PWA and its edge channel. */
+      /** Comma-separated origins allowed to call the site API from a browser: the PWA and its edge channel. */
       BUSINESS_SITE_CORS_ORIGINS: z
         .string()
         .default("https://app.finito.fit,https://edge.app.finito.fit")

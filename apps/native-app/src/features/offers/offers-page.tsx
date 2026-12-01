@@ -2,6 +2,7 @@ import type { OwnerId } from "@evolu/common"
 import { formatDateTime, formatTime } from "@payky/app-shared/format-date"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { useNow } from "@payky/app-shared/use-now"
+import { businessSiteConnectionsQuery } from "@payky/core/modules/business-site/business-site-queries"
 import type { OfferRow } from "@payky/core/modules/offer/offer"
 import { createOffer } from "@payky/core/modules/offer/offer-actions"
 import { offersQuery } from "@payky/core/modules/offer/offer-queries"
@@ -14,6 +15,7 @@ import Plus from "lucide-react-native/icons/plus"
 import Utensils from "lucide-react-native/icons/utensils"
 import { Suspense, useState } from "react"
 import { Text, XStack, YStack } from "tamagui"
+import { evoluAtom } from "../../atoms/evolu.ts"
 import { offerOwnerAtom } from "../../atoms/offer.ts"
 import { EmptyState } from "../../components/empty-state.tsx"
 import { FadeHeader } from "../../components/fade-header.tsx"
@@ -37,8 +39,8 @@ import { useOpenDetail } from "../../hooks/use-open-detail.ts"
 import { useRunToast } from "../../hooks/use-run-toast.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { fontSize, fontWeight } from "../../theme/tokens.ts"
+import { someSiteShowsAnOffer } from "../shared/site-connection.ts"
 import { NameDialog } from "./name-dialog.tsx"
-import { useSiteMenuUrl } from "./use-site-menu-url.ts"
 
 /**
  * The Offers tab, Finito only: the business's menus (offers), each written
@@ -213,14 +215,15 @@ function OfferList({
 }
 
 /**
- * Offers show only on the website, so while it is off or not registered a
- * card says so and leads there: to the switch, or to the Website tab.
+ * Offers show only on a website, so while it is off or no connected site's
+ * form picks an offer a card says so and leads there: to the switch, or to
+ * the Website tab.
  */
 function SiteHint() {
   const { t } = useTranslation()
   return useFeatureEnabled("websiteEnabled") ? (
     <Suspense fallback={null}>
-      <UnregisteredSiteHint />
+      <NoSiteShowsOffersHint />
     </Suspense>
   ) : (
     <SiteHintCard
@@ -231,15 +234,19 @@ function SiteHint() {
   )
 }
 
-function UnregisteredSiteHint() {
+function NoSiteShowsOffersHint() {
   const { t } = useTranslation()
-  return useSiteMenuUrl() === null ? (
+  const ownerId = useAtomValue(evoluAtom).appOwner.id
+  const { data: connections } = useEvoluQuery(
+    businessSiteConnectionsQuery(ownerId)
+  )
+  return someSiteShowsAnOffer(connections) ? null : (
     <SiteHintCard
-      descriptionKey="offers.siteHint.unregistered"
+      descriptionKey="offers.siteHint.notShown"
       action={t("offers.siteHint.setUp")}
       onPress={() => showMenuRoot("/website")}
     />
-  ) : null
+  )
 }
 
 function SiteHintCard({

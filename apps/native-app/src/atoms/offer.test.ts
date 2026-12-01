@@ -51,7 +51,6 @@ const { accountAtom } = (await import("./account.ts")) as unknown as {
   }>
 }
 const { offerOwnerAtom } = await import("./offer.ts")
-const { businessSiteOwnerAtom } = await import("./business-site.ts")
 
 const setUp = (demo: string | null) => {
   fake.registered.length = 0
@@ -79,11 +78,9 @@ describe("the offer owner", () => {
     }
   })
 
-  test("a real account syncs its offer owner, apart from the site owner, through the site's relay", async () => {
+  test("a real account syncs its offer owner through the site's relay", async () => {
     const store = setUp(null)
     const owner = await store.get(offerOwnerAtom)
-    const siteOwner = await store.get(businessSiteOwnerAtom)
-    expect(owner.id).not.toBe(siteOwner.id)
     expect(fake.registered[0]).toEqual({
       ownerId: owner.id,
       relays: [`wss://evolu.linky.fit/?ownerId=${owner.id}`],

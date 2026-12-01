@@ -1,6 +1,6 @@
 # 0001 Offers live under their own shared owner, drafts included
 
-Status: accepted
+Status: superseded by offer/0006
 Date: 2026-11-30
 
 ## Context

@@ -189,6 +189,11 @@ assertions.
   `mocks/nostr.ts` is the only nostr relay of an e2e build (`/nostr`,
   websocket) and decides by the business name: "Café Skip" is refused,
   "Café Retry" refused once, a profile that is not the trimmed name refused.
+- `mocks/business-site.ts` is the site API of every business site under
+  `/sites/<slug>/api` (pair, read, publish): it pairs any code but `used`,
+  serves one small manifest and answers the last version pushed. The
+  `pairingLink` action prints `link=<link>` on the sites host the build
+  points at (`flows/website/connect-site.yaml` copies it).
 - `mocks/open-facts.ts` answers every Open Food Facts lookup with web's
   Coca-Cola product and counts them: `open-facts-mock` (`PATH`) calls
   `/__mock/open-facts/reset` or `.../expect?count=N` (web's `lookedUpUrls`)

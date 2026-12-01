@@ -1,6 +1,6 @@
 # 0002 A slug is claimed from the site owner's own data, first come, first served
 
-Status: accepted
+Status: superseded by business-site/0008
 Date: 2026-11-29
 
 ## Context

@@ -1,6 +1,5 @@
 import { createAppOwner } from "@evolu/common"
 import { describe, expect, test } from "vitest"
-import { deriveBusinessSiteOwner } from "../business-site/business-site-owner.ts"
 import { deriveOfferOwner } from "../offer/offer-owner.ts"
 import { deriveOpeningHoursOwner } from "../opening-hours/opening-hours-owner.ts"
 import { deriveEvoluOwnerSecret, MasterKey } from "../shared/key-derivation.ts"
@@ -23,11 +22,10 @@ describe("reservation owner derivation", () => {
     expect(owner.id).toBe("Gd-bbeL7aqkBE2tCELT6qA")
   })
 
-  test("is none of the public owners whose readonly half the site reads", () => {
+  test("is none of the account's other owners", () => {
     const { id } = deriveReservationOwner(appOwner)
 
     expect([
-      deriveBusinessSiteOwner(appOwner).id,
       deriveOfferOwner(appOwner).id,
       deriveOpeningHoursOwner(appOwner).id,
       appOwner.id,

@@ -34,9 +34,9 @@ import { moveSortOrders } from "./offer-utils.ts"
 /*
  * The one writer of `offer`, `offerSection` and `offerLine`, and always under
  * the offer owner each action is handed (`offer-isolation.test.ts`): its
- * readonly half reveals every value written, so only what the business site
- * may show goes in. A delete is soft and touches its own row only; the
- * queries and `toPublicOffers` leave out the children of a deleted parent.
+ * readonly half would reveal every value written, so only what a business
+ * site may show goes in. A delete is soft and touches its own row only; the
+ * queries leave out the children of a deleted parent.
  */
 
 const createOfferNotFoundError = defineError("OfferNotFound")<{

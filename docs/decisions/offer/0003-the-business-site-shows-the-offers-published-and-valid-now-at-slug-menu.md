@@ -1,6 +1,6 @@
 # 0003 The business site shows the offers published and valid now at `/<slug>/menu`
 
-Status: accepted
+Status: superseded by offer/0007
 Date: 2026-11-30
 
 ## Context

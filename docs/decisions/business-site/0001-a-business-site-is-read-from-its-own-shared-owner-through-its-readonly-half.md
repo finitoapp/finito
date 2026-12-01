@@ -1,6 +1,6 @@
 # 0001 A business site is read from its own shared owner through its readonly half
 
-Status: accepted
+Status: superseded by business-site/0009
 Date: 2026-11-29
 
 ## Context
