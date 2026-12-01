@@ -28,7 +28,9 @@ whatever fill it rims:
 
 - **Block edge** (`border-subtle`): `Card` (so table tiles and the bill's
   item bricks), `VerticalNavShell` (lists and `ListSkeleton`), the dialog's
-  sheet (all but its foot) and centered card, the alert dialog, the toast;
+  sheet (all but its foot) and centered card, the alert dialog, the toast,
+  an `Alert` in every tone but `invert`, whose tint alone sits close to the
+  fill around it;
   the phone's menu bar along its top and the wide window's rail along its
   right side only; and the feature-level blocks that draw a block fill
   without a `Card`.
@@ -41,7 +43,7 @@ whatever fill it rims:
 - **Never an edge**: `Button` `default` (primary), `ghost` (the keypad's
   keys and every header icon, which an edge would turn into a grid of
   rings), `destructive` and `link`; `Badge` `default`, `destructive` and
-  `ghost`; the switch; a checked checkbox (the primary fill); the radio's
+  `ghost`; an `invert` `Alert`, a solid fill; the switch; a checked checkbox (the primary fill); the radio's
   own circle, whose 2 dp `muted-foreground` ring is the radio glyph; the
   tabs' triggers and sliding pill; `Separator`, which keeps `border-color`;
   the home-mode cards, which are not a `Card`; the landing.
@@ -87,5 +89,6 @@ Google Play assets) predate the edges until they are regenerated.
 
 - `apps/native-app/src/components/ui/ui-kit.test.ts > a border in components/ is the kit's edge or a listed deliberate one`
 - `apps/native-app/src/components/ui/ui-kit.test.ts > quiet buttons and chips take the control edge; primary, ghost, destructive and link draw none`
+- `apps/native-app/src/components/ui/ui-kit.test.ts > an alert takes the block edge, but for invert's solid fill`
 - `apps/native-app/src/components/ui/ui-kit.test.ts > the switch and a checked checkbox draw no edge, an unchecked one does`
 - `apps/native-app/src/theme/themes.test.ts > an edge stays mild on the fills it rims, in both themes`

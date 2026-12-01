@@ -2,14 +2,16 @@ import type { LucideIcon } from "lucide-react-native"
 import { Children, type ReactNode } from "react"
 import { createStyledContext, styled, Text, View } from "tamagui"
 import type { ThemeColor } from "../../theme/themes.ts"
-import { fontSize, fontWeight, shape } from "../../theme/tokens.ts"
+import { edge, fontSize, fontWeight, shape } from "../../theme/tokens.ts"
 import { Icon } from "./icon.tsx"
 
 /**
  * Web `apps/web-app/src/components/reui/alert.tsx`: `Alert` with the same
  * variants, `AlertTitle`, `AlertDescription` and `AlertAction`, drawn as
  * fazole.fit's `Notice` (Linky's `packages/ui/src/feedback.tsx`): a
- * 12-round, borderless tinted fill, `px-3 py-3`, a 20 icon in the tone's
+ * 12-round tinted fill set off by the kit's block edge (`tokens.ts`'s
+ * `edge`, design/0002), `invert` by its solid fill alone, `px-3 py-3`, a 20
+ * icon in the tone's
  * color beside a semibold 14 title and a 12 description.
  *
  * Tailwind mirrored otherwise: `gap-x-2.5` beside the icon, `gap-y-0.5`;
@@ -50,11 +52,11 @@ const AlertFrame = styled(View, {
 
   variants: {
     variant: {
-      default: { bg: "card" },
-      destructive: { bg: "destructive-10" },
-      info: { bg: "info-10" },
-      success: { bg: "success-10" },
-      warning: { bg: "warning-10" },
+      default: { bg: "card", ...edge("block") },
+      destructive: { bg: "destructive-10", ...edge("block") },
+      info: { bg: "info-10", ...edge("block") },
+      success: { bg: "success-10", ...edge("block") },
+      warning: { bg: "warning-10", ...edge("block") },
       invert: { bg: "invert" },
     },
   } as const,

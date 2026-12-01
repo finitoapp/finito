@@ -592,18 +592,22 @@ const variantStyles = (
   )
 }
 
+/** Each variant as "edge" (the kit's), "none", or its style when it draws another border. */
+const edged = (styles: ReadonlyMap<string, string>) =>
+  [...styles].map(([name, style]) => [
+    name,
+    /^edge\("(?:block|control)"\)$|\.\.\.edge\("(?:block|control)"\)/u.test(
+      style
+    )
+      ? "edge"
+      : /\bborder|edge\(/u.test(style)
+        ? style
+        : "none",
+  ])
+
 test("quiet buttons and chips take the control edge; primary, ghost, destructive and link draw none", () => {
   // The keypad's keys and every header icon are ghost buttons: an edge
   // would turn the keypad into a grid of rings.
-  const edged = (styles: ReadonlyMap<string, string>) =>
-    [...styles].map(([name, style]) => [
-      name,
-      style === 'edge("control")' || style.includes('...edge("control")')
-        ? "edge"
-        : /\bborder|edge\(/u.test(style)
-          ? style
-          : "none",
-    ])
   expect(
     edged(variantStyles(path.join(uiDir, "button.tsx"), "ButtonFrame"))
   ).toEqual([
@@ -628,6 +632,22 @@ test("quiet buttons and chips take the control edge; primary, ghost, destructive
   const button = readFileSync(path.join(uiDir, "button.tsx"), "utf8")
   expect(button.match(/edge\("control"\)/gu)).toHaveLength(2)
   expect(borderValues(button, "Width")).toEqual(["0"])
+})
+
+test("an alert takes the block edge, but for invert's solid fill", () => {
+  expect(
+    edged(variantStyles(path.join(uiDir, "alert.tsx"), "AlertFrame"))
+  ).toEqual([
+    ["default", "edge"],
+    ["destructive", "edge"],
+    ["info", "edge"],
+    ["success", "edge"],
+    ["warning", "edge"],
+    ["invert", "none"],
+  ])
+  expect(readFileSync(path.join(uiDir, "alert.tsx"), "utf8")).not.toMatch(
+    /edge\("control"\)/u
+  )
 })
 
 test("the switch and a checked checkbox draw no edge, an unchecked one does", () => {
