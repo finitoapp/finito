@@ -3,6 +3,7 @@ import { type GetProps, styled, View } from "tamagui"
 import { AlertDialog as TamaguiAlertDialog } from "tamagui/unstyled"
 import { fontSize, fontWeight, shape } from "../../theme/tokens.ts"
 import { Button, type ButtonProps } from "./button.tsx"
+import { CardContext } from "./card.tsx"
 import { DialogContext, useCloseOnBackButton, useDialog } from "./dialog.tsx"
 import { useKitTransition } from "./press-fill.tsx"
 
@@ -43,22 +44,25 @@ export function AlertDialog({
   useCloseOnBackButton(open, () => onOpenChange(false))
   return (
     <DialogContext value={{ onOpenChange }}>
-      <TamaguiAlertDialog open={open} onOpenChange={onOpenChange}>
-        <TamaguiAlertDialog.Portal p={16}>
-          <TamaguiAlertDialog.Overlay
-            key="overlay"
-            position="absolute"
-            t={0}
-            r={0}
-            b={0}
-            l={0}
-            bg="rgba(0,0,0,0.5)"
-            opacity="1 enter:0 exit:0"
-            transition={transition}
-          />
-          {children}
-        </TamaguiAlertDialog.Portal>
-      </TamaguiAlertDialog>
+      {/* Cards in it are cards, under a dialog drawing its own flat. */}
+      <CardContext.Provider flat={false}>
+        <TamaguiAlertDialog open={open} onOpenChange={onOpenChange}>
+          <TamaguiAlertDialog.Portal p={16}>
+            <TamaguiAlertDialog.Overlay
+              key="overlay"
+              position="absolute"
+              t={0}
+              r={0}
+              b={0}
+              l={0}
+              bg="rgba(0,0,0,0.5)"
+              opacity="1 enter:0 exit:0"
+              transition={transition}
+            />
+            {children}
+          </TamaguiAlertDialog.Portal>
+        </TamaguiAlertDialog>
+      </CardContext.Provider>
     </DialogContext>
   )
 }

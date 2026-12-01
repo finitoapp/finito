@@ -7,13 +7,20 @@ import {
   useEffectEvent,
   useState,
 } from "react"
-import { BackHandler, Platform, useWindowDimensions } from "react-native"
+import {
+  BackHandler,
+  Platform,
+  ScrollView,
+  useWindowDimensions,
+} from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { styled, Text, View } from "tamagui"
-import { Sheet } from "tamagui/unstyled"
+import { Sheet, Dialog as TamaguiDialog } from "tamagui/unstyled"
 import { isReduceMotionEnabled } from "../../platform/reduce-motion.ts"
 import { fontSize, fontWeight, shape } from "../../theme/tokens.ts"
 import { Button } from "./button.tsx"
+import { CardContext } from "./card.tsx"
+import { useKitTransition } from "./press-fill.tsx"
 
 /**
  * Web `apps/web-app/src/components/ui/dialog.tsx`: `Dialog`,
@@ -26,10 +33,14 @@ import { Button } from "./button.tsx"
  * -mb-4 flex-col-reverse gap-2 bg-muted/50 p-4` (the phone layout), without
  * web's top rule.
  *
- * Native difference: a bottom sheet, not web's centered card — Tamagui
- * `Sheet` sized to its content (`snapPointsMode="fit"`), 24-round top
- * corners and a grabber, dragged down or the overlay tapped to dismiss,
- * moving up with the keyboard; at most 640 wide, centered, on a tablet.
+ * Native difference: below a wide window, a bottom sheet, not web's
+ * centered card — Tamagui `Sheet` sized to its content
+ * (`snapPointsMode="fit"`), 24-round top corners and a grabber, dragged
+ * down or the overlay tapped to dismiss, moving up with the keyboard.
+ * From `cardMinWindowWidth`, where the menu's rail replaces its bar, web's
+ * centered card instead — Tamagui `Dialog`: at most web's `sm:max-w-sm`
+ * wide, 24-round as `ui/alert-dialog`, fading and growing in over the
+ * overlay as it does, the overlay tapped or Escape pressed to dismiss.
  * `ui/select` and `ui/combobox` open their lists in it too.
  *
  * Base: a modal `Sheet`, portalled to the root over `react-native-teleport`
@@ -45,6 +56,19 @@ import { Button } from "./button.tsx"
 interface DialogContextValue {
   readonly onOpenChange: (open: boolean) => void
 }
+
+/**
+ * From this window width a dialog is a centered card, not a bottom sheet:
+ * Linky's `wide` breakpoint, the menu's (`menuSidebarMinWidth`), which the
+ * kit cannot import.
+ */
+const cardMinWindowWidth = 961
+
+/** Web's `sm:max-w-sm`, the centered card's width at most. */
+const cardMaxWidth = 384
+
+/** How the enclosing dialog is drawn, for `DialogContent`. */
+const DialogLayoutContext = createContext<"sheet" | "card">("sheet")
 
 /** Provided by `Dialog` and `AlertDialog` for the parts that close them. */
 export const DialogContext = createContext<DialogContextValue>({
@@ -97,7 +121,76 @@ export function useCloseOnBackButton(open: boolean, close: () => void) {
   }, [open])
 }
 
-export function Dialog({
+export function Dialog(props: DialogProps) {
+  const wide = useWindowDimensions().width >= cardMinWindowWidth
+  // Its own surface: cards in it are cards again under a dialog that draws
+  // its screen's flat (`CardContext`), whose context the portal keeps.
+  const children = (
+    <CardContext.Provider flat={false}>{props.children}</CardContext.Provider>
+  )
+  return wide ? (
+    <CardDialog {...props}>{children}</CardDialog>
+  ) : (
+    <SheetDialog {...props}>{children}</SheetDialog>
+  )
+}
+
+/** A wide window's dialog: web's centered card, as `ui/alert-dialog` draws it. */
+function CardDialog({
+  open,
+  onOpenChange,
+  children,
+  dismissOnOverlayPress = true,
+}: DialogProps) {
+  const transition = useKitTransition("fast")
+  useCloseOnBackButton(open, () => onOpenChange(false))
+  const keepOpen = (event: { readonly cancel: () => void }) => {
+    if (!dismissOnOverlayPress) event.cancel()
+  }
+  return (
+    <DialogContext value={{ onOpenChange }}>
+      <DialogLayoutContext value="card">
+        <TamaguiDialog modal open={open} onOpenChange={onOpenChange}>
+          <TamaguiDialog.Portal p={16}>
+            <TamaguiDialog.Overlay
+              key="overlay"
+              position="absolute"
+              t={0}
+              r={0}
+              b={0}
+              l={0}
+              bg="rgba(0,0,0,0.5)"
+              opacity="1 enter:0 exit:0"
+              transition={transition}
+              onPress={
+                dismissOnOverlayPress ? () => onOpenChange(false) : undefined
+              }
+            />
+            <TamaguiDialog.Content
+              key="content"
+              w="100%"
+              maxW={cardMaxWidth}
+              rounded={shape.sheet}
+              overflow="hidden"
+              bg="popover"
+              opacity="1 enter:0 exit:0"
+              scale="1 enter:0.95 exit:0.95"
+              transition={transition}
+              aria-modal
+              onPointerDownOutside={keepOpen}
+              onEscapeKeyDown={keepOpen}
+            >
+              {children}
+            </TamaguiDialog.Content>
+          </TamaguiDialog.Portal>
+        </TamaguiDialog>
+      </DialogLayoutContext>
+    </DialogContext>
+  )
+}
+
+/** A phone's dialog, and a narrow window's: a bottom sheet. */
+function SheetDialog({
   open,
   onOpenChange,
   children,
@@ -179,17 +272,27 @@ export function DialogContent({
   readonly closeLabel?: string
 }) {
   const { onOpenChange } = useDialog()
+  const layout = useContext(DialogLayoutContext)
   const { height } = useWindowDimensions()
   const insets = useSafeAreaInsets()
   return (
     <>
-      <Sheet.ScrollView
-        // Leaves the status bar and a strip of the screen above the sheet.
-        maxH={height * 0.9 - insets.top}
-        contentContainerStyle={{ padding: 16, gap: 16 }}
-      >
-        {children}
-      </Sheet.ScrollView>
+      {layout === "card" ? (
+        <ScrollView
+          style={{ maxHeight: height * 0.9 }}
+          contentContainerStyle={{ padding: 16, gap: 16 }}
+        >
+          {children}
+        </ScrollView>
+      ) : (
+        <Sheet.ScrollView
+          // Leaves the status bar and a strip of the screen above the sheet.
+          maxH={height * 0.9 - insets.top}
+          contentContainerStyle={{ padding: 16, gap: 16 }}
+        >
+          {children}
+        </Sheet.ScrollView>
+      )}
       {closeLabel === undefined ? null : (
         <View position="absolute" t={8} r={8}>
           <Button
