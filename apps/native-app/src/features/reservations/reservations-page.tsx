@@ -16,18 +16,21 @@ import {
   reservationIssues,
 } from "@payky/core/modules/reservation/reservation-utils"
 import { dateToDateString } from "@payky/core/modules/shared/date-string-utils"
-import type { DateString } from "@payky/core/modules/shared/schema"
+import {
+  type DateString,
+  DateStringSchema,
+} from "@payky/core/modules/shared/schema"
 import { tablesQuery } from "@payky/core/modules/table/table-queries"
 import type { TableId } from "@payky/core/modules/table/table-types"
-import { Redirect } from "expo-router"
-import { atom, useAtom, useAtomValue } from "jotai"
+import { Redirect, router, useLocalSearchParams } from "expo-router"
+import { atom, useAtom, useAtomValue, useSetAtom } from "jotai"
 import CalendarClock from "lucide-react-native/icons/calendar-clock"
 import ChevronLeft from "lucide-react-native/icons/chevron-left"
 import ChevronRight from "lucide-react-native/icons/chevron-right"
 import Lock from "lucide-react-native/icons/lock"
 import Plus from "lucide-react-native/icons/plus"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
-import { Suspense, useDeferredValue, useState } from "react"
+import { Suspense, useDeferredValue, useEffect, useState } from "react"
 import { useWindowDimensions } from "react-native"
 import { Text, XStack, YStack } from "tamagui"
 import { reservationOwnerAtom } from "../../atoms/reservation.ts"
@@ -50,6 +53,7 @@ import {
   VerticalNavTitle,
 } from "../../components/vertical-nav.tsx"
 import { useWideWindow } from "../../components/web-column.tsx"
+import { useMasterPane } from "../../core/master-pane.ts"
 import {
   useEvoluQuery,
   usePreloadEvoluQueries,
@@ -72,8 +76,10 @@ import { useOpeningHours } from "./use-opening-hours.ts"
 import { useReservationStatus } from "./use-reservation-status.ts"
 
 /**
- * The day shown, `null` for today on the device's clock, held apart from the
- * screen so the tab and its master pane on a wide window show the same one.
+ * The day the tab shows, `null` for today on the device's clock, mirrored
+ * from its URL for the master pane on a wide window, which draws the day
+ * again under a reservation open over it (navigation/0011) and has no URL
+ * of its own.
  */
 const selectedDayAtom = atom<DateString | null>(null)
 
@@ -109,15 +115,45 @@ const useDayLayout = (): DayLayout => (useWideWindow() ? "spread" : "column")
  * user home.
  */
 export function ReservationsPage() {
+  const masterPane = useMasterPane()
   if (!useFeatureEnabled("reservationEnabled")) return <Redirect href="/" />
-  return <Reservations />
+  return masterPane === null ? <RoutedReservations /> : <MirroredReservations />
 }
 
-function Reservations() {
+/**
+ * The tab's own screen: the day in its URL (`?day=yyyy-MM-dd`, none for
+ * today), so a reload or a link shows the same day.
+ */
+function RoutedReservations() {
+  const params = useLocalSearchParams<{ day?: string }>()
+  const day = DateStringSchema.safeParse(params.day).data ?? null
+  const mirror = useSetAtom(selectedDayAtom)
+  useEffect(() => mirror(day), [day, mirror])
+  return (
+    <Reservations
+      selectedDay={day}
+      onSelectDay={(next) => router.setParams({ day: next ?? undefined })}
+    />
+  )
+}
+
+/** The day again in the master pane, as the tab's screen shows it. */
+function MirroredReservations() {
+  const [day, setDay] = useAtom(selectedDayAtom)
+  return <Reservations selectedDay={day} onSelectDay={setDay} />
+}
+
+function Reservations({
+  selectedDay,
+  onSelectDay,
+}: {
+  /** `null` for today. */
+  readonly selectedDay: DateString | null
+  readonly onSelectDay: (day: DateString | null) => void
+}) {
   const { t } = useTranslation()
   const openDetail = useOpenDetail()
   const owner = useAtomValue(reservationOwnerAtom)
-  const [selectedDay, setSelectedDay] = useAtom(selectedDayAtom)
   const day = selectedDay ?? today()
   // The day shown stays until the next one's reservations load.
   const shownDay = useDeferredValue(day)
@@ -133,7 +169,7 @@ function Reservations() {
     <>
       <DayBar
         day={day}
-        onChange={(next) => setSelectedDay(next === today() ? null : next)}
+        onChange={(next) => onSelectDay(next === today() ? null : next)}
       />
       <Suspense fallback={null}>
         <DayOpeningHours day={day} />
@@ -343,8 +379,6 @@ function DayReservations({
     <RejectDialog booking={rejecting} onClose={() => setRejecting(null)} />
   )
 
-  // On a wide window an empty day says so where the timeline would be.
-  const empty = reservations.length === 0
   if (layout === "column")
     return (
       <>
@@ -361,15 +395,13 @@ function DayReservations({
     <>
       <XStack items="flex-start" gap={cardGap}>
         <YStack flex={1} minW={0}>
-          {empty ? dayList : timeline}
+          {timeline}
         </YStack>
-        {empty && issueList === null && pendingList === null ? null : (
-          <YStack w={asideWidth} shrink={0} gap={cardGap}>
-            {issueList}
-            {pendingList}
-            {empty ? null : dayList}
-          </YStack>
-        )}
+        <YStack w={asideWidth} shrink={0} gap={cardGap}>
+          {issueList}
+          {pendingList}
+          {dayList}
+        </YStack>
       </XStack>
       {rejectDialog}
     </>

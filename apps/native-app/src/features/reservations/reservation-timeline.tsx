@@ -90,8 +90,9 @@ const isDrawn = (reservation: Reservation): boolean =>
  * The day's reservations across its hours on a wide window
  * (reservation/0003), from 08:00 or the day's opening, whichever is
  * earlier, one row per table in the tables' order, its seats under its
- * name, and one for the reservations with none, opened scrolled to now on
- * today or to the first reservation. A grid marks the hours and half hours,
+ * name, and one for the reservations with none, or for every one while
+ * there is no table, opened scrolled to now on today or to the first
+ * reservation; drawn on a day with none too, so one can start there. A grid marks the hours and half hours,
  * the hours the business is closed are shaded, and on today a line marks
  * now. Each reservation is a block placed by its times and colored by where
  * it stands; a tap opens it, as its row in the day's list does, and a tap on
@@ -134,7 +135,6 @@ export function ReservationTimeline({
     readonly slot: number
   } | null>(null)
   const drawn = reservations.filter(isDrawn)
-  if (drawn.length === 0) return null
 
   const bounds = dayBounds(day)
   const dayStart = new Date(bounds.from)
@@ -152,7 +152,8 @@ export function ReservationTimeline({
         (reservation) => reservation.tableId === table.id
       ),
     })),
-    ...(unassigned.length === 0
+    // A booking needs a row to start in even before there is any table.
+    ...(unassigned.length === 0 && tables.length > 0
       ? []
       : [
           {
