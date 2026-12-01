@@ -18,10 +18,19 @@ import { fontSize, fontWeight, shape } from "../../theme/tokens.ts"
  * with a negative bottom margin. Web's `CardAction` is the header grid's
  * second column; here it sits absolutely in the header's top-right corner,
  * so a long title must leave it room.
+ *
+ * `flat`, which a dialog drawing a whole screen sets for every card in it
+ * through `CardContext` (`DetailFrame`, navigation/0011), draws the card's
+ * parts on the dialog's own fill, without the card's fill, corners and
+ * padding, so no card sits in a card.
  */
 
-const CardContext = createStyledContext<{ size: "default" | "sm" }>({
+export const CardContext = createStyledContext<{
+  size: "default" | "sm"
+  flat: boolean
+}>({
   size: "default",
+  flat: false,
 })
 
 export const Card = styled(View, {
@@ -36,6 +45,7 @@ export const Card = styled(View, {
       default: { py: 16, gap: 16 },
       sm: { py: 12, gap: 12 },
     },
+    flat: { true: { bg: "transparent", rounded: 0, py: 0 } },
   } as const,
 
   defaultVariants: { size: "default" },
@@ -48,6 +58,7 @@ export const CardHeader = styled(View, {
 
   variants: {
     size: { default: { px: 16 }, sm: { px: 12 } },
+    flat: { true: { px: 0 } },
   } as const,
 })
 
@@ -80,6 +91,7 @@ export const CardAction = styled(View, {
 
   variants: {
     size: { default: { r: 16 }, sm: { r: 12 } },
+    flat: { true: { r: 0 } },
   } as const,
 })
 
@@ -89,6 +101,7 @@ export const CardContent = styled(View, {
 
   variants: {
     size: { default: { px: 16 }, sm: { px: 12 } },
+    flat: { true: { px: 0 } },
   } as const,
 })
 
@@ -104,5 +117,6 @@ export const CardFooter = styled(View, {
       default: { p: 16, mb: -16 },
       sm: { p: 12, mb: -12 },
     },
+    flat: { true: { bg: "transparent", px: 0, pb: 0, mb: 0 } },
   } as const,
 })

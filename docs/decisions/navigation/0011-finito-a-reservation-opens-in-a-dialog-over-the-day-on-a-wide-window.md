@@ -19,11 +19,15 @@ Finito alone, the reservations alone. Supersedes navigation/0010.
 
 - **A dialog over the day.** From 961 px, a reservation
   (`/reservations/:reservationId`) and a new one (`/reservations/new`) open
-  in a card 480 px wide, at most 880 high, centred over the day under a
-  scrim (`dialogDetailWidths`, `src/core/master-pane.ts`; drawn by
-  `DetailFrame`, `src/components/app/detail-frame.tsx`). The day stays as it
-  is with none open, its timeline beside its side column; the open
-  reservation is marked on the timeline and in the lists behind the scrim.
+  in a card 480 px wide, as tall as its screen's content and at most 880,
+  centred over the day under a scrim (`dialogDetailWidths`,
+  `src/core/master-pane.ts`; drawn by `DetailFrame`,
+  `src/components/app/detail-frame.tsx`). It looks as the kit's
+  `AlertDialog`: the popover's fill, fading and growing in, its screen's
+  cards drawn flat on it, and a close button where the screen's header has
+  its back button. The day stays as it is with none open, its timeline
+  beside its side column; the open reservation is marked on the timeline and
+  in the lists behind the scrim.
 - **Still a route.** The detail is the same screen as on a phone, where it
   stays a screen of its own: a link opens it, Back closes it, and the root
   layout keeps the navigator mounted whichever way it is drawn. A tap on the
