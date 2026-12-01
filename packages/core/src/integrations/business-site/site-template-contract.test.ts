@@ -356,7 +356,7 @@ describe("public offer", () => {
       addOfferLines({
         owner,
         offerSectionId,
-        catalogItems: [
+        lines: [
           {
             id: createRowId<"CatalogItem">(),
             name: name("Broth"),

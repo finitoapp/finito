@@ -1,6 +1,6 @@
 # 0008 Only Finito sets up offers, from their tab once switched on, and a site shows one once its form picks it
 
-Status: accepted
+Status: superseded by offer/0013
 Date: 2026-11-30
 
 ## Context

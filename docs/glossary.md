@@ -241,9 +241,9 @@ The word "account" means two unrelated things here.
   calls it a menu ("Nabídka").
 - **Offer section** (`offerSection`) — a heading inside an offer (Soups,
   Mains).
-- **Offer line** (`offerLine`) — one dish in a section: a copy of a catalog
-  item's name, description and price, made once (`offer/0002`), with its
-  own availability.
+- **Offer line** (`offerLine`) — one dish in a section: typed in the
+  offer, or a copy of a catalog item's name, description and price, made
+  once (`offer/0012`), with its own availability.
 
 ## Opening hours
 

@@ -55,7 +55,11 @@ export const offerSection = {
 export const offerLine = {
   id: OfferLineId,
   offerSectionId: OfferSectionId,
-  /** The item it was copied from, never read for display. */
+  /**
+   * The item it was copied from, `null` for a line typed in the editor:
+   * never shown, read only by the editor to mark the items already in the
+   * offer (offer/0012).
+   */
   catalogItemId: CatalogItemId.nullable(),
   name: NonEmptyString255Schema,
   description: NonEmptyString255Schema.nullable(),

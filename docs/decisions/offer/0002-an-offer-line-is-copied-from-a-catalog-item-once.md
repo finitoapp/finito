@@ -1,6 +1,6 @@
 # 0002 An offer line is copied from a catalog item once and is the offer's own from then on
 
-Status: accepted
+Status: superseded by offer/0009
 Date: 2026-11-30
 
 ## Context
