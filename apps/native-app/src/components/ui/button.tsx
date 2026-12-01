@@ -7,13 +7,13 @@ import {
   isWeb,
   styled,
   Text,
+  useTheme,
 } from "tamagui"
 import {
   ButtonFrame as ButtonBehaviorFrame,
   type ButtonBehaviorProps,
   useButton,
 } from "tamagui/unstyled"
-import { useAppColors } from "../../theme/app-colors.ts"
 import type { ThemeColor } from "../../theme/themes.ts"
 import {
   control,
@@ -273,7 +273,7 @@ export function Button({
   onPressOut,
   ...frameProps
 }: ButtonProps) {
-  const colors = useAppColors()
+  const theme = useTheme()
   // Not a parameter default: React Compiler cannot compile a component
   // whose parameter defaults to a conditional.
   const fill = fillColors ?? (variant === "link" ? undefined : fills[variant])
@@ -300,7 +300,7 @@ export function Button({
     children: (
       <>
         {pending ? (
-          <ActivityIndicator size={iconSize} color={colors[color]} />
+          <ActivityIndicator size={iconSize} color={theme[color]?.val} />
         ) : iconStart === undefined ? null : (
           <Icon icon={iconStart} size={iconSize} color={color} />
         )}
