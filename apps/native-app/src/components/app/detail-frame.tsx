@@ -1,8 +1,24 @@
 import { router } from "expo-router"
-import { type ReactNode, useEffect, useLayoutEffect, useState } from "react"
-import { Animated, Easing, Platform, Pressable, StyleSheet } from "react-native"
+import {
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+} from "react"
+import {
+  Animated,
+  Easing,
+  Platform,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+} from "react-native"
 import { View } from "tamagui"
-import { DetailDialogContext } from "../../core/master-pane.ts"
+import {
+  type DetailDialog,
+  DetailDialogContext,
+} from "../../core/master-pane.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
 import { isReduceMotionEnabled } from "../../platform/reduce-motion.ts"
 import { shape } from "../../theme/tokens.ts"
@@ -14,9 +30,6 @@ const scrim = "rgba(0,0,0,0.5)"
 /** The space a dialog leaves to the edges of the window, at least. */
 const dialogMargin = 24
 
-/** A dialog's height at most; a longer screen scrolls inside it. */
-const dialogMaxHeight = 880
-
 /** How long a dialog fades and grows in, the kit's `fast` transition. */
 const enterMs = 150
 
@@ -27,8 +40,8 @@ const heightFallbackMs = 150
  * The frame the root layout draws the stack in: the whole window; the right
  * pane beside a master pane (`panes`, navigation/0004); or, for a root in
  * `dialogDetailWidths`, a dialog over that root (navigation/0011): a card
- * `dialogWidth` wide, as tall as the focused screen's content up to its most,
- * on the popover's fill, which fades and grows in over a scrim as the kit's
+ * `dialogWidth` wide, or as wide as its screen asks (`useDetailDialogWidth`),
+ * as tall as the focused screen up to the window, on the popover's fill, which fades and grows in over a scrim as the kit's
  * `AlertDialog` does. A tap on the scrim, as Escape on the web, closes it to
  * `root`, and the screens inside read it (`useDetailDialog`): their header
  * closes it, their cards are drawn flat on its fill. It draws the same
@@ -49,17 +62,32 @@ export function DetailFrame({
 }) {
   const { t } = useTranslation()
   const dialog = dialogWidth !== undefined && root !== undefined
-  // The focused screen's content height; null until it reports it.
+  const windowHeight = useWindowDimensions().height
+  // The focused screen's height; null until it reports it.
   const [height, setHeight] = useState<number | null>(null)
+  // A width the screen asks for over the root's.
+  const [askedWidth, setAskedWidth] = useState<number | null>(null)
   const [shown] = useState(() => new Animated.Value(1))
-  // Pops down to the root as it was left, its params (the day a list shows)
-  // included, which `dismissTo` would replace; with nothing under the
-  // detail, as a reload leaves it, puts the root in its place.
-  const close = () => {
-    if (root === undefined) return
-    if (router.canDismiss()) router.dismissAll()
-    else router.dismissTo(root)
-  }
+  // Stable, so the screens' effects that read it run once, not per render.
+  const context = useMemo<DetailDialog | null>(
+    () =>
+      dialog
+        ? {
+            // Pops down to the root as it was left, its params (the day a
+            // list shows) included, which `dismissTo` would replace; with
+            // nothing under the detail, as a reload leaves it, puts the
+            // root in its place.
+            close: () => {
+              if (router.canDismiss()) router.dismissAll()
+              else router.dismissTo(root)
+            },
+            reportHeight: setHeight,
+            setWidth: setAskedWidth,
+          }
+        : null,
+    [dialog, root]
+  )
+  const close = () => context?.close()
 
   // Hidden from the frame a dialog opens in until its screen is measured.
   useLayoutEffect(() => {
@@ -70,11 +98,11 @@ export function DetailFrame({
   useEffect(() => {
     if (!dialog) return
     const timer = setTimeout(
-      () => setHeight((last) => last ?? dialogMaxHeight),
+      () => setHeight((last) => last ?? windowHeight),
       heightFallbackMs
     )
     return () => clearTimeout(timer)
-  }, [dialog])
+  }, [dialog, windowHeight])
 
   const measured = height !== null
   useEffect(() => {
@@ -99,9 +127,7 @@ export function DetailFrame({
   })
 
   return (
-    <DetailDialogContext
-      value={dialog ? { close, reportHeight: setHeight } : null}
-    >
+    <DetailDialogContext value={context}>
       <View
         position={dialog ? "absolute" : "relative"}
         t={dialog ? 0 : undefined}
@@ -134,9 +160,9 @@ export function DetailFrame({
           style={
             dialog
               ? {
-                  width: dialogWidth,
+                  width: askedWidth ?? dialogWidth,
                   maxWidth: "100%",
-                  height: Math.min(height ?? dialogMaxHeight, dialogMaxHeight),
+                  height: height ?? windowHeight,
                   maxHeight: "100%",
                   opacity: shown,
                   transform: [

@@ -17,7 +17,7 @@ import {
   View as RNView,
   type ScrollView,
 } from "react-native"
-import { useTheme, View } from "tamagui"
+import { useTheme, View, XStack } from "tamagui"
 import { type DetailDialog, useDetailDialog } from "../core/master-pane.ts"
 import { useTranslation } from "../hooks/use-translation.ts"
 import { radius } from "../theme/tokens.ts"
@@ -60,6 +60,62 @@ export const ScrollAwayHeaderInsetContext = createContext<number | null>(null)
 /** `ScrollAwayHeaderInsetContext`'s height, or `null` outside a `ScrollAwayHeader`. */
 export const useScrollAwayHeaderInset = () =>
   useContext(ScrollAwayHeaderInsetContext)
+
+/**
+ * In a dialog over a root (navigation/0011), puts a screen's header or its
+ * actions outside its scrolling content, above and under it; `null`
+ * elsewhere.
+ */
+const DialogHeaderSlotContext = createContext<
+  ((header: ReactNode) => void) | null
+>(null)
+const DialogFooterSlotContext = createContext<
+  ((footer: ReactNode) => void) | null
+>(null)
+
+/** Draws `node` in `slot` while mounted, and nothing in place. */
+function useLiftInto(
+  slot: ((node: ReactNode) => void) | null,
+  node: ReactNode
+) {
+  useLayoutEffect(() => {
+    slot?.(node)
+  })
+  useLayoutEffect(() => {
+    if (slot === null) return
+    return () => slot(null)
+  }, [slot])
+}
+
+/**
+ * The header of a screen drawn in a dialog over a root (navigation/0011):
+ * still above its scrolling content, as a dialog's is. `FadeHeader` draws its
+ * bar here in a dialog; outside one it draws its children in place.
+ */
+export function ScreenDialogHeader({
+  children,
+}: {
+  readonly children: ReactNode
+}) {
+  const slot = useContext(DialogHeaderSlotContext)
+  useLiftInto(slot, children)
+  return slot === null ? children : null
+}
+
+/**
+ * A screen's actions, pinned under its scrolling content at the bottom of
+ * the dialog it is drawn in over a root (navigation/0011), in a dialog's
+ * footer; nothing outside one, where a screen draws its actions in its
+ * content (`useDetailDialog() === null`).
+ */
+export function ScreenDialogFooter({
+  children,
+}: {
+  readonly children: ReactNode
+}) {
+  useLiftInto(useContext(DialogFooterSlotContext), children)
+  return null
+}
 
 /** Puts a `ScreenKeyboardBar`'s content right above the keyboard; `null` outside a `Screen`. */
 const ScreenKeyboardBarContext = createContext<
@@ -119,8 +175,10 @@ const STICK_TO_BOTTOM_PX = 80
  * its scroll, inside the header's safe area rather than one of its own.
  *
  * In a dialog over a root (`useDetailDialog`, navigation/0011) it draws on
- * the dialog's fill, the popover's, and, while focused, tells the dialog how tall its
- * content is, so the dialog fits it.
+ * the dialog's fill, the popover's, with its header (`ScreenDialogHeader`)
+ * still above the scrolling content and its actions (`ScreenDialogFooter`)
+ * pinned under it, and, while focused, tells the dialog how tall it is, so
+ * the dialog fits it.
  */
 export function Screen({
   children,
@@ -148,6 +206,10 @@ export function Screen({
   const [keyboardBar, setKeyboardBar] = useState<ReactNode>(null)
   const detailDialog = useDetailDialog()
   const [contentHeight, setContentHeight] = useState<number | null>(null)
+  const [dialogHeader, setDialogHeader] = useState<ReactNode>(null)
+  const [dialogFooter, setDialogFooter] = useState<ReactNode>(null)
+  const [headerHeight, setHeaderHeight] = useState(0)
+  const [footerHeight, setFooterHeight] = useState(0)
   const follow = () => {
     if (chat && stickToBottom.current) scrollRef.current?.scrollToEnd()
   }
@@ -164,6 +226,13 @@ export function Screen({
           detailDialog === null ? theme.background.val : theme.popover.val,
       }}
     >
+      {dialogHeader === null ? null : (
+        <View
+          onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}
+        >
+          {dialogHeader}
+        </View>
+      )}
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -178,7 +247,8 @@ export function Screen({
                 // In a dialog its own height, which the dialog takes.
                 flexGrow: detailDialog === null ? 1 : 0,
                 padding: screenPadding,
-                paddingTop: headerInset ?? screenPadding,
+                paddingTop:
+                  headerInset ?? (dialogHeader === null ? screenPadding : 4),
                 paddingHorizontal:
                   (detailDialog === null ? screenPaddingX : dialogPaddingX) +
                   column.padding,
@@ -209,7 +279,15 @@ export function Screen({
             >
               <ScreenGapContext value={screenGap}>
                 <ScreenKeyboardBarContext value={setKeyboardBar}>
-                  {children}
+                  <DialogHeaderSlotContext
+                    value={detailDialog === null ? null : setDialogHeader}
+                  >
+                    <DialogFooterSlotContext
+                      value={detailDialog === null ? null : setDialogFooter}
+                    >
+                      {children}
+                    </DialogFooterSlotContext>
+                  </DialogHeaderSlotContext>
                 </ScreenKeyboardBarContext>
               </ScreenGapContext>
             </Animated.ScrollView>
@@ -228,10 +306,32 @@ export function Screen({
           </View>
         </ScreenScrollContext>
         {keyboardBar}
+        {dialogFooter === null ? null : (
+          // A dialog's footer, as the kit's `DialogFooter` draws it.
+          <XStack
+            items="center"
+            gap={8}
+            px={dialogPaddingX}
+            py={16}
+            bg="muted-50"
+            onLayout={(event) =>
+              setFooterHeight(event.nativeEvent.layout.height)
+            }
+          >
+            {dialogFooter}
+          </XStack>
+        )}
         {footer}
       </KeyboardAvoidingView>
       {detailDialog === null || contentHeight === null ? null : (
-        <ReportDialogHeight dialog={detailDialog} height={contentHeight} />
+        <ReportDialogHeight
+          dialog={detailDialog}
+          height={
+            contentHeight +
+            (dialogHeader === null ? 0 : headerHeight) +
+            (dialogFooter === null ? 0 : footerHeight)
+          }
+        />
       )}
     </SafeArea>
   )

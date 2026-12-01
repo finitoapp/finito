@@ -7,7 +7,12 @@ import { Text, View, XStack } from "tamagui"
 import { useDetailDialog } from "../core/master-pane.ts"
 import { useTranslation } from "../hooks/use-translation.ts"
 import { control, fontSize, fontWeight } from "../theme/tokens.ts"
-import { ScreenGapContext, screenPadding, useScreenScroll } from "./screen.tsx"
+import {
+  ScreenDialogHeader,
+  ScreenGapContext,
+  screenPadding,
+  useScreenScroll,
+} from "./screen.tsx"
 import { Button } from "./ui/button.tsx"
 import { Icon } from "./ui/icon.tsx"
 
@@ -31,8 +36,10 @@ export const goBack = () =>
  * offset. Once faded it stops taking touches, so a tap on the content under
  * it never goes back.
  *
- * In a dialog over a root (`useDetailDialog`, navigation/0011) the back
- * button gives way to a close button at the end, as a dialog's.
+ * In a dialog over a root (`useDetailDialog`, navigation/0011) it is a
+ * dialog's header instead, still above the scrolling content and never
+ * fading: the title at the start, as `ui/alert-dialog`'s, and a close button
+ * at the end in place of the back button.
  *
  * Native differences: `px-4` comes from `Screen`'s padding; the title is
  * one line. Web's bar is fixed at the top edge, so inside a `Screen` it
@@ -81,10 +88,49 @@ export function FadeHeader({
     return () => scrollY.removeListener(listener)
   }, [scrollY])
 
+  if (dialog !== null)
+    return (
+      <ScreenDialogHeader>
+        <XStack items="center" gap={8} pl={24} pr={12} pt={16} pb={8}>
+          <View flex={1} minW={0} gap={4}>
+            <Text
+              fontSize={fontSize.lg}
+              lineHeight={fontSize.lg}
+              fontWeight={fontWeight.semibold}
+              numberOfLines={1}
+              role="heading"
+              aria-level={2}
+            >
+              {title}
+            </Text>
+            {subtitle === undefined ? null : (
+              <Text
+                fontSize={fontSize.sm}
+                lineHeight={fontSize.sm}
+                color="muted-foreground"
+                numberOfLines={1}
+              >
+                {subtitle}
+              </Text>
+            )}
+          </View>
+          {endAddon}
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t("dialog.close")}
+            onPress={dialog.close}
+          >
+            <Icon icon={X} size={20} color="color" />
+          </Button>
+        </XStack>
+      </ScreenDialogHeader>
+    )
+
   const bar = (
     <XStack items="center" gap={8} py={8} minH={control.md}>
       <View minW={control.md} items="flex-start">
-        {startAddon === undefined && dialog === null ? (
+        {startAddon === undefined ? (
           <Button
             variant="ghost"
             size="icon"
@@ -122,18 +168,7 @@ export function FadeHeader({
         )}
       </View>
       <View minW={control.md} items="flex-end">
-        {endAddon === undefined && dialog !== null ? (
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t("dialog.close")}
-            onPress={dialog.close}
-          >
-            <Icon icon={X} size={20} color="color" />
-          </Button>
-        ) : (
-          endAddon
-        )}
+        {endAddon}
       </View>
     </XStack>
   )

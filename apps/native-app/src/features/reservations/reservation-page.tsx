@@ -45,14 +45,14 @@ import Table2 from "lucide-react-native/icons/table-2"
 import Trash2 from "lucide-react-native/icons/trash-2"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
 import { Suspense, useState } from "react"
-import { XStack, YStack } from "tamagui"
+import { View, XStack, YStack } from "tamagui"
 import { z } from "zod"
 import { reservationOwnerAtom } from "../../atoms/reservation.ts"
 import { DateField, TimeField } from "../../components/date-time-field"
 import { FadeHeader } from "../../components/fade-header.tsx"
 import { InlineEditField } from "../../components/inline-edit-field.tsx"
 import { NotFoundCard } from "../../components/not-found-card.tsx"
-import { Screen } from "../../components/screen.tsx"
+import { Screen, ScreenDialogFooter } from "../../components/screen.tsx"
 import {
   Alert,
   AlertDescription,
@@ -77,6 +77,10 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "../../components/ui/toggle-group.tsx"
+import {
+  useDetailDialog,
+  useDetailDialogWidth,
+} from "../../core/master-pane.ts"
 import { useConfirmedRun } from "../../hooks/use-confirmed-run.ts"
 import {
   useEvoluQuery,
@@ -223,36 +227,71 @@ function ReservationLoader({ id }: { readonly id: ReservationId }) {
   const [row] = useEvoluQuery(byIdQuery).data
   const tables = useEvoluQuery(tablesQuery).data
   const reservation = row === undefined ? null : decodeReservation(row)
+  // A booking in a dialog: its form beside what needs a look and its status.
+  const inDialog = useDetailDialog() !== null
+  const sideBySide = inDialog && reservation?.kind === "booking"
+  useDetailDialogWidth(sideBySide ? bookingDialogWidth : null)
   if (reservation === null) return <ReservationNotFound />
+  const issues = (
+    // Its own boundary: the day's reservations load after the row.
+    <Suspense fallback={null}>
+      <ReservationIssues
+        owner={owner}
+        reservation={reservation}
+        tables={tables}
+      />
+    </Suspense>
+  )
+  const form = (
+    <ReservationForm
+      key={reservation.id}
+      owner={owner}
+      tables={tables}
+      reservation={reservation}
+      initial={{
+        kind: reservation.kind,
+        tableId: reservation.tableId,
+        times: fromReservationTimes(reservation),
+      }}
+    />
+  )
+  const status =
+    reservation.kind === "booking" ? (
+      <BookingStatus booking={reservation} />
+    ) : null
   return (
     <Screen>
       <FadeHeader title={reservation.name} />
-      {/* Its own boundary: the day's reservations load after the row. */}
-      <Suspense fallback={null}>
-        <ReservationIssues
-          owner={owner}
-          reservation={reservation}
-          tables={tables}
-        />
-      </Suspense>
-      <ReservationForm
-        key={reservation.id}
-        owner={owner}
-        tables={tables}
-        reservation={reservation}
-        initial={{
-          kind: reservation.kind,
-          tableId: reservation.tableId,
-          times: fromReservationTimes(reservation),
-        }}
-      />
-      {reservation.kind === "booking" ? (
-        <BookingStatus booking={reservation} />
-      ) : null}
-      <DeleteReservation owner={owner} reservation={reservation} />
+      {sideBySide ? (
+        <XStack gap={32} items="flex-start">
+          <YStack flex={1} minW={0}>
+            {form}
+          </YStack>
+          <YStack w={bookingSideWidth} shrink={0} gap={24}>
+            {issues}
+            {status}
+          </YStack>
+        </XStack>
+      ) : (
+        <>
+          {issues}
+          {form}
+          {status}
+        </>
+      )}
+      {/* In a dialog, Delete sits in its footer beside Save. */}
+      {inDialog ? null : (
+        <DeleteReservation owner={owner} reservation={reservation} />
+      )}
     </Screen>
   )
 }
+
+/** A booking's dialog, its form beside its side column (navigation/0011). */
+const bookingDialogWidth = 920
+
+/** The side column of a booking's dialog: what needs a look and its status. */
+const bookingSideWidth = 360
 
 /**
  * What needs a look about the reservation as saved, among its day's
@@ -365,6 +404,8 @@ function ReservationForm({
   const [note, setNote] = useState(reservation?.note ?? "")
   const [picking, setPicking] = useState(false)
   const [pending, setPending] = useState(false)
+  // In a dialog its actions sit in the dialog's footer, not the card's.
+  const inDialog = useDetailDialog() !== null
 
   const isBooking = initial.kind === "booking"
   const parsedName = NonEmptyString255Schema.safeParse(name)
@@ -421,6 +462,15 @@ function ReservationForm({
     : [...reservationDurations, minutes].sort((a, b) => a - b)
   const hours = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 })
   const table = tables.find((row) => row.id === tableId)
+
+  const saveButton = (
+    <Button
+      label={t("reservations.save")}
+      pending={pending}
+      disabled={!canSave}
+      onPress={() => void save()}
+    />
+  )
 
   return (
     <Card>
@@ -575,14 +625,17 @@ function ReservationForm({
           />
         </FieldGroup>
       </CardContent>
-      <CardFooter justify="flex-end">
-        <Button
-          label={t("reservations.save")}
-          pending={pending}
-          disabled={!canSave}
-          onPress={() => void save()}
-        />
-      </CardFooter>
+      {inDialog ? (
+        <ScreenDialogFooter>
+          {reservation === null ? null : (
+            <DeleteReservation owner={owner} reservation={reservation} />
+          )}
+          <View flex={1} />
+          {saveButton}
+        </ScreenDialogFooter>
+      ) : (
+        <CardFooter justify="flex-end">{saveButton}</CardFooter>
+      )}
       <ReservationTableDialog
         open={picking}
         owner={owner}

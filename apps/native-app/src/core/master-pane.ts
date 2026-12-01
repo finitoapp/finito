@@ -1,5 +1,5 @@
 import type { Href } from "expo-router"
-import { createContext, useContext } from "react"
+import { createContext, useContext, useLayoutEffect } from "react"
 
 /**
  * The root screen a wide window draws beside a detail screen
@@ -17,13 +17,15 @@ export const useMasterPane = (): string | null => useContext(MasterPaneContext)
 
 /**
  * The dialog a detail is drawn in over its root (navigation/0011), for the
- * screens inside it: `close` dismisses it to the root, and the focused
- * screen reports its content's height, which the dialog takes up to its
- * most. `null` outside one.
+ * screens inside it: `close` dismisses it to the root, the focused screen
+ * reports its height, which the dialog takes up to the window's, and a
+ * screen laid out wider than the root's dialog widens it (`setWidth`,
+ * through `useDetailDialogWidth`). `null` outside one.
  */
 export interface DetailDialog {
   readonly close: () => void
   readonly reportHeight: (height: number) => void
+  readonly setWidth: (width: number | null) => void
 }
 
 export const DetailDialogContext = createContext<DetailDialog | null>(null)
@@ -31,6 +33,20 @@ export const DetailDialogContext = createContext<DetailDialog | null>(null)
 /** The dialog around this screen, or `null` outside one. */
 export const useDetailDialog = (): DetailDialog | null =>
   useContext(DetailDialogContext)
+
+/**
+ * Draws the dialog around this screen `width` wide while the screen is
+ * mounted, before it is measured or shown; `null`, or outside a dialog,
+ * changes nothing.
+ */
+export const useDetailDialogWidth = (width: number | null): void => {
+  const dialog = useDetailDialog()
+  useLayoutEffect(() => {
+    if (dialog === null || width === null) return
+    dialog.setWidth(width)
+    return () => dialog.setWidth(null)
+  }, [dialog, width])
+}
 
 /**
  * The path an expo-router `Href` leads to, its search left out: a string
