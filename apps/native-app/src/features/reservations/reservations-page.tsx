@@ -198,7 +198,10 @@ function Reservations({
 
   return (
     <Screen footer={<MenuBarSpacer />}>
-      <FadeHeader title={t("reservations.title")} startAddon={null} />
+      {/* On a wide window the rail marks the tab, and the day takes the room. */}
+      {layout === "spread" ? null : (
+        <FadeHeader title={t("reservations.title")} startAddon={null} />
+      )}
       {layout === "column" ? (
         <>
           {dayBar}
