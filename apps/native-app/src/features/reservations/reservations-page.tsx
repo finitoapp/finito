@@ -85,6 +85,9 @@ const rowDayBarWidth = { max: 480, min: 360 } as const
 /** The side column beside the timeline: a phone's width, as its rows are. */
 const asideWidth = 400
 
+/** The space between the day's cards, half a screen's. */
+const cardGap = 12
+
 /**
  * How the day is laid out. `column` on a phone and a narrow window: the
  * lists, then the timeline from the rail's width. `spread` on a wide window,
@@ -345,21 +348,23 @@ function DayReservations({
   if (layout === "column")
     return (
       <>
-        {issueList}
-        {pendingList}
-        {timeline}
-        {dayList}
+        <YStack gap={cardGap}>
+          {issueList}
+          {pendingList}
+          {timeline}
+          {dayList}
+        </YStack>
         {rejectDialog}
       </>
     )
   return (
     <>
-      <XStack items="flex-start" gap={24}>
-        <YStack flex={1} minW={0} gap={24}>
+      <XStack items="flex-start" gap={cardGap}>
+        <YStack flex={1} minW={0}>
           {empty ? dayList : timeline}
         </YStack>
         {empty && issueList === null && pendingList === null ? null : (
-          <YStack w={asideWidth} shrink={0} gap={24}>
+          <YStack w={asideWidth} shrink={0} gap={cardGap}>
             {issueList}
             {pendingList}
             {empty ? null : dayList}
