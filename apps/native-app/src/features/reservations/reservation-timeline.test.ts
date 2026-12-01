@@ -7,6 +7,7 @@ import { describe, expect, test } from "vitest"
 import { dayBounds } from "./reservation-day.ts"
 import {
   timelineBlock,
+  timelineClosedSpans,
   timelineFirstHour,
   timelineHourWidth,
   timelineHourWidthIn,
@@ -91,5 +92,26 @@ describe("the day's timeline", () => {
     expect(slot(-5)).toBe(at(8))
     expect(slot(timelineHourWidth * 40)).toBe(at(23, 30))
     expect(slot(Number.NaN)).toBe(at(8))
+  })
+
+  test("shades the hours the business is closed, all of them on a day closed", () => {
+    const hour = timelineHourWidth
+    expect(
+      timelineClosedSpans(
+        [
+          { opens: "10:00", closes: "14:00" },
+          { opens: "17:00", closes: "22:30" },
+        ],
+        8
+      )
+    ).toEqual([
+      { left: 0, width: 2 * hour },
+      { left: 6 * hour, width: 3 * hour },
+      { left: 14.5 * hour, width: 1.5 * hour },
+    ])
+    expect(
+      timelineClosedSpans([{ opens: "07:00", closes: "24:00" }], 7)
+    ).toEqual([])
+    expect(timelineClosedSpans([], 8)).toEqual([{ left: 0, width: 16 * hour }])
   })
 })

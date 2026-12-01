@@ -314,12 +314,10 @@ function DayReservations({
       day={day}
       reservations={reservations}
       tables={tables}
-      opens={
+      intervals={
         openingHours === null
-          ? []
-          : openingHoursOn(day, openingHours).intervals.map(
-              (interval) => interval.opens
-            )
+          ? null
+          : openingHoursOn(day, openingHours).intervals
       }
       now={now}
     />
