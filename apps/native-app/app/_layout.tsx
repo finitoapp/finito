@@ -32,6 +32,7 @@ import { AppLoader } from "../src/components/app/app-loader.tsx"
 import { AppMigrations } from "../src/components/app/app-migrations.tsx"
 import { ConfirmHost } from "../src/components/app/confirm-host.tsx"
 import { DemoDataSeed } from "../src/components/app/demo-data-seed.tsx"
+import { DetailFrame } from "../src/components/app/detail-frame.tsx"
 import { DeviceRegistration } from "../src/components/app/device-registration.tsx"
 import { EvoluStartupError } from "../src/components/app/evolu-startup-error.tsx"
 import { NotOnboardedRedirect } from "../src/components/app/not-onboarded-redirect.tsx"
@@ -47,7 +48,6 @@ import {
   menuSidebarMinWidth,
   menuSidebarWidth,
 } from "../src/components/menu-nav.tsx"
-import { screenPaddingX } from "../src/components/screen.tsx"
 import { paneGap, WebColumn } from "../src/components/web-column.tsx"
 import { resolveReduceMotion } from "../src/core/animations-preference.ts"
 import { recordPathname } from "../src/core/current-pathname.ts"
@@ -58,8 +58,8 @@ import {
   useIdleAfterFirstScreen,
 } from "../src/core/first-screen.ts"
 import {
+  dialogDetailWidthOf,
   MasterPaneContext,
-  sideDetailWidthOf,
 } from "../src/core/master-pane.ts"
 import { menuDetailRootOf, menuPositionOf } from "../src/core/menu-routes.ts"
 import {
@@ -358,11 +358,9 @@ function ThemedStack({
   const MasterPage =
     masterPath === undefined ? undefined : masterPages[masterPath]
   const panes = MasterPage !== undefined
-  // A detail in its root's side column (navigation/0010): the root spread
-  // over the rest of the window, the detail padded as a screen is, so its
-  // content is as wide as the side column it replaces and the root's own
-  // padding is the gap between them.
-  const sideDetailWidth = panes ? sideDetailWidthOf(masterPath) : undefined
+  // A detail in a dialog over its root (navigation/0011): the root over the
+  // whole window as it is with none open, the stack in a card over it.
+  const dialogWidth = panes ? dialogDetailWidthOf(masterPath) : undefined
   return (
     <ThemeProvider value={navigationTheme}>
       <View flex={1} bg="background">
@@ -372,19 +370,16 @@ function ThemedStack({
             <WebColumn
               reservedWidth={sidebar ? menuSidebarWidth : 0}
               panes={panes}
-              fullWidth={sideDetailWidth !== undefined}
+              fullWidth={dialogWidth !== undefined}
             >
               <View flex={1}>
                 {banner}
                 <XStack
                   flex={1}
-                  gap={panes && sideDetailWidth === undefined ? paneGap : 0}
+                  gap={panes && dialogWidth === undefined ? paneGap : 0}
                 >
                   {MasterPage === undefined ? null : (
-                    <View
-                      flex={sideDetailWidth === undefined ? 0.88 : 1}
-                      minW={0}
-                    >
+                    <View flex={dialogWidth === undefined ? 0.88 : 1} minW={0}>
                       <MasterPaneContext value={masterPath ?? null}>
                         {/* Its own boundary: the root's queries must not blank the detail. */}
                         <Suspense fallback={null}>
@@ -393,15 +388,13 @@ function ThemedStack({
                       </MasterPaneContext>
                     </View>
                   )}
-                  {sideDetailWidth === undefined ? (
-                    <View flex={panes ? 1.12 : 1} minW={0}>
-                      {stack}
-                    </View>
-                  ) : (
-                    <View w={sideDetailWidth + 2 * screenPaddingX} shrink={0}>
-                      {stack}
-                    </View>
-                  )}
+                  <DetailFrame
+                    panes={panes}
+                    dialogWidth={dialogWidth}
+                    root={masterPath}
+                  >
+                    {stack}
+                  </DetailFrame>
                 </XStack>
               </View>
             </WebColumn>

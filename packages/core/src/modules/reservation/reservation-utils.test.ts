@@ -22,6 +22,7 @@ import {
   nextReservationByTable,
   outsideOpeningHours,
   reservationIssues,
+  tablesTakenDuring,
 } from "./reservation-utils.ts"
 
 // The device's clock: the core suite runs in Europe/Prague.
@@ -267,6 +268,34 @@ describe("nextReservationByTable", () => {
     expect([...next]).toEqual([
       [terrace, lunch],
       [bar, seated],
+    ])
+  })
+})
+
+describe("tablesTakenDuring", () => {
+  test("names the tables another reservation holds then, each by the earliest one", () => {
+    const early = booking({ startAt: at(17), endAt: at(19) })
+    const editing = booking({ tableId: bar, startAt: at(18), endAt: at(20) })
+    const wedding = block({ tableId: bar, startAt: at(19), endAt: at(23) })
+
+    const taken = tablesTakenDuring(
+      [
+        booking(),
+        early,
+        editing,
+        wedding,
+        booking({ tableId: bar, approval: "rejected" }),
+        booking({ tableId: null }),
+        booking({ tableId: bar, startAt: at(20), endAt: at(22) }),
+        booking({ tableId: bar, startAt: at(16), endAt: at(18) }),
+      ],
+      { startAt: at(18), endAt: at(20) },
+      editing.id
+    )
+
+    expect([...taken]).toEqual([
+      [terrace, early],
+      [bar, wedding],
     ])
   })
 })

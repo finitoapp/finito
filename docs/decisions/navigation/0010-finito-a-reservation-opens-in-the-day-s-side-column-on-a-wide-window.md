@@ -1,6 +1,6 @@
 # 0010 Finito: a reservation opens in the day's side column on a wide window
 
-Status: accepted
+Status: superseded by navigation/0011
 Date: 2026-11-30
 
 ## Context

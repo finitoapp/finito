@@ -50,7 +50,6 @@ import {
   VerticalNavTitle,
 } from "../../components/vertical-nav.tsx"
 import { useWideWindow } from "../../components/web-column.tsx"
-import { sideDetailWidths, useMasterPane } from "../../core/master-pane.ts"
 import {
   useEvoluQuery,
   usePreloadEvoluQueries,
@@ -83,28 +82,19 @@ const today = (): DateString => dateToDateString(new Date())
 /** The day bar's width beside the buttons on a wide window, at most and at least. */
 const rowDayBarWidth = { max: 480, min: 360 } as const
 
-/**
- * The side column beside the timeline, a phone's width as its rows are, and
- * the one a reservation opens in (`sideDetailWidths`, navigation/0010).
- */
-const asideWidth = sideDetailWidths["/reservations"]
+/** The side column beside the timeline: a phone's width, as its rows are. */
+const asideWidth = 400
 
 /**
  * How the day is laid out. `column` on a phone and a narrow window: the
- * lists, then the timeline from the rail's width. `spread` on a wide window:
- * the timeline across it beside a side column of what needs a look, what
- * waits for approval and the day's list. `beside` on a wide window while a
- * reservation is open in that side column (navigation/0010): the timeline
- * where it was, the lists under it.
+ * lists, then the timeline from the rail's width. `spread` on a wide window,
+ * also under a reservation open in a dialog over it (navigation/0011): the
+ * timeline across the window beside a side column of what needs a look, what
+ * waits for approval and the day's list.
  */
-type DayLayout = "column" | "spread" | "beside"
+type DayLayout = "column" | "spread"
 
-const useDayLayout = (): DayLayout => {
-  const wide = useWideWindow()
-  const inMasterPane = useMasterPane() !== null
-  if (!wide) return "column"
-  return inMasterPane ? "beside" : "spread"
-}
+const useDayLayout = (): DayLayout => (useWideWindow() ? "spread" : "column")
 
 /**
  * The Reservations tab, Finito only (reservation/0003, navigation/0009): one
@@ -176,8 +166,6 @@ function Reservations() {
           {buttons}
         </>
       ) : (
-        // The buttons wrap under the day when a pane beside a reservation
-        // leaves no room for both.
         <XStack items="center" justify="space-between" flexWrap="wrap" gap={16}>
           <YStack
             flex={1}
@@ -363,16 +351,6 @@ function DayReservations({
         {pendingList}
         {timeline}
         {dayList}
-        {rejectDialog}
-      </>
-    )
-  if (layout === "beside")
-    return (
-      <>
-        {empty ? dayList : timeline}
-        {issueList}
-        {pendingList}
-        {empty ? null : dayList}
         {rejectDialog}
       </>
     )

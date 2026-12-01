@@ -2304,6 +2304,8 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       DialogHeader: "the sheet's title",
       DialogTitle: "Table",
       Card: "the No table tile, as the bill's table picker draws it",
+      ListSkeleton:
+        "the tiles while the reservations at the form's times load (reservation/0007)",
     },
   },
   {

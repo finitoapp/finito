@@ -11,6 +11,7 @@ import {
   timelineHourWidth,
   timelineHourWidthIn,
   timelineScrollX,
+  timelineSlotAt,
 } from "./reservation-timeline.ts"
 
 const day = dayBounds(DateStringSchema.parse("2026-12-01"))
@@ -72,5 +73,23 @@ describe("the day's timeline", () => {
         hourWidth: 106,
       })
     ).toBe(10.5 * 106)
+  })
+
+  test("picks the half hour under a tap into a row, no later than 23:30", () => {
+    const slot = (x: number, hourWidth?: number) =>
+      timelineSlotAt({
+        x,
+        day,
+        firstHour: 8,
+        ...(hourWidth === undefined ? {} : { hourWidth }),
+      })
+
+    expect(slot(0)).toBe(at(8))
+    expect(slot(timelineHourWidth * 10.6)).toBe(at(18, 30))
+    expect(slot(timelineHourWidth * 10.4)).toBe(at(18))
+    expect(slot(212, 106)).toBe(at(10))
+    expect(slot(-5)).toBe(at(8))
+    expect(slot(timelineHourWidth * 40)).toBe(at(23, 30))
+    expect(slot(Number.NaN)).toBe(at(8))
   })
 })

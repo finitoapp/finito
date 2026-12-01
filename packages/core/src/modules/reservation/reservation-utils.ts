@@ -204,3 +204,32 @@ export const nextReservationByTable = (
   }
   return next
 }
+
+/**
+ * The tables another reservation than `exceptId` holds at some point of
+ * `[startAt, endAt)`, each by the earliest one holding it then, for the
+ * table picker (reservation/0007). Touching ends do not hold a table; a
+ * rejected or canceled booking holds none. A taken table stays pickable:
+ * an overlap is a warning, never refused (reservation/0006).
+ */
+export const tablesTakenDuring = (
+  reservations: ReadonlyArray<Reservation>,
+  during: { readonly startAt: number; readonly endAt: number },
+  exceptId: ReservationId | null
+): ReadonlyMap<TableId, Reservation> => {
+  const taken = new Map<TableId, Reservation>()
+  const byStart = reservations.toSorted((a, b) => a.startAt - b.startAt)
+  for (const reservation of byStart) {
+    if (
+      reservation.id === exceptId ||
+      reservation.tableId === null ||
+      !holdsTable(reservation) ||
+      reservation.startAt >= during.endAt ||
+      reservation.endAt <= during.startAt ||
+      taken.has(reservation.tableId)
+    )
+      continue
+    taken.set(reservation.tableId, reservation)
+  }
+  return taken
+}

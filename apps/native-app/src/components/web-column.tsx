@@ -52,8 +52,8 @@ const fullWidthPaths: ReadonlySet<string> = new Set([
  * menu's sidebar the column centres in what the sidebar leaves. With
  * `panes` (a root screen beside its detail, navigation/0002) the column is
  * two of them, and each pane scrolls within itself, so no gutter, unless
- * `fullWidth` spreads them over the window (a detail in its root's side
- * column, navigation/0010).
+ * `fullWidth` spreads them over the window (a detail in a dialog over its
+ * root, navigation/0011).
  */
 export function WebColumn({
   children,
@@ -66,7 +66,7 @@ export function WebColumn({
   readonly reservedWidth?: number
   /** Two screens side by side: twice the column, no gutters. */
   readonly panes?: boolean
-  /** The window's whole width, whatever the route (`sideDetailWidths`). */
+  /** The window's whole width, whatever the route (`dialogDetailWidths`). */
   readonly fullWidth?: boolean
 }) {
   const pathname = usePathname()

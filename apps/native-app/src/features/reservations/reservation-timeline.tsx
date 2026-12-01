@@ -5,7 +5,13 @@ import type { TableRow } from "@payky/core/modules/table/table"
 import { set } from "date-fns"
 import Lock from "lucide-react-native/icons/lock"
 import { useRef, useState } from "react"
-import { ScrollView, type ScrollViewInstance } from "react-native"
+import {
+  type GestureResponderEvent,
+  Pressable,
+  ScrollView,
+  type ScrollViewInstance,
+  StyleSheet,
+} from "react-native"
 import { Text, View, XStack, YStack } from "tamagui"
 import { Icon } from "../../components/ui/icon.tsx"
 import {
@@ -30,6 +36,7 @@ import {
   timelineFirstHour,
   timelineHourWidthIn,
   timelineScrollX,
+  timelineSlotAt,
 } from "./reservation-timeline.ts"
 
 const rowHeight = control.md
@@ -78,9 +85,10 @@ const isDrawn = (reservation: Reservation): boolean =>
  * earlier, one row per table in the tables' order and one for
  * the reservations with none, opened scrolled to now on today or to the
  * first reservation. Each is a block placed by its times and colored by
- * where it stands; a tap opens it, as its row in the day's list does.
- * Nothing is dragged or resized here; a reservation is changed on its
- * screen. Two overlapping on one table are drawn over each other, and the
+ * where it stands; a tap opens it, as its row in the day's list does, and
+ * a tap on a row's free time starts a booking at that table and half hour
+ * (reservation/0007). Nothing is dragged or resized here; a reservation is
+ * changed on its screen. Two overlapping on one table are drawn over each other, and the
  * warnings above the timeline name them (reservation/0006).
  */
 export function ReservationTimeline({
@@ -99,6 +107,7 @@ export function ReservationTimeline({
 }) {
   const { t } = useTranslation()
   const locale = useLocale()
+  const openDetail = useOpenDetail()
   const scrollRef = useRef<ScrollViewInstance>(null)
   // The scroll's own width, which a wide window's hours stretch to fill.
   const [viewport, setViewport] = useState(0)
@@ -194,6 +203,32 @@ export function ReservationTimeline({
             </XStack>
             {rows.map((row) => (
               <View key={row.id} h={rowHeight}>
+                {/* Free time under the blocks: a tap there starts a booking
+                    at its half hour and table (reservation/0007). */}
+                <Pressable
+                  role="button"
+                  aria-label={t("reservations.timeline.newAt", {
+                    table: row.name,
+                  })}
+                  onPress={(event) =>
+                    openDetail({
+                      pathname: "/reservations/new",
+                      params: {
+                        kind: "booking",
+                        startAt: String(
+                          timelineSlotAt({
+                            x: pressX(event),
+                            day: bounds,
+                            firstHour,
+                            hourWidth,
+                          })
+                        ),
+                        ...(row.id === "none" ? {} : { tableId: row.id }),
+                      },
+                    })
+                  }
+                  style={[StyleSheet.absoluteFill, { cursor: "pointer" }]}
+                />
                 {row.reservations.map((reservation) => (
                   <TimelineBlock
                     key={reservation.id}
@@ -215,6 +250,16 @@ export function ReservationTimeline({
   )
 }
 
+/**
+ * How far across its target a press landed: React Native's `locationX`, or,
+ * on the web, where react-native-web hands the DOM event on, its `offsetX`.
+ */
+const pressX = ({ nativeEvent }: GestureResponderEvent): number => {
+  if (Number.isFinite(nativeEvent.locationX)) return nativeEvent.locationX
+  const offsetX: unknown = Reflect.get(nativeEvent, "offsetX")
+  return typeof offsetX === "number" ? offsetX : 0
+}
+
 function TimelineBlock({
   reservation,
   left,
@@ -229,7 +274,7 @@ function TimelineBlock({
   const openDetail = useOpenDetail()
   const transition = useFastTransition()
   const href = `/reservations/${reservation.id}`
-  // The one open beside the day (navigation/0010) reads as selected, in the
+  // The one open over the day (navigation/0011) reads as selected, in the
   // text's color with the background's text, whatever its state's fill.
   const masterPane = useMasterPane()
   const open = usePathnameSelect(

@@ -585,7 +585,10 @@ function ReservationForm({
       </CardFooter>
       <ReservationTableDialog
         open={picking}
+        owner={owner}
         tables={tables}
+        during={times}
+        exceptId={reservation?.id ?? null}
         selected={tableId}
         allowNone={isBooking}
         onSelect={setTableId}

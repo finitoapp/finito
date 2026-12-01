@@ -1,6 +1,6 @@
 import type { Reservation } from "@payky/core/modules/reservation/reservation-types"
-import type { TimeOfDay, TimestampMs } from "@payky/core/modules/shared/schema"
-import { parse } from "date-fns"
+import { type TimeOfDay, TimestampMs } from "@payky/core/modules/shared/schema"
+import { parse, set } from "date-fns"
 
 /*
  * The wide window's timeline of a day: its hours across, on the device's wall
@@ -95,4 +95,34 @@ export const timelineScrollX = ({
         ? firstHour * 60
         : minuteOfDay(firstStart, day)
   return Math.max(0, ((shown - 60 - firstHour * 60) / 60) * hourWidth)
+}
+
+/**
+ * The start a tap `x` px into a table's row picks (reservation/0007): the half
+ * hour under it on the day's wall clock, no later than 23:30.
+ */
+export const timelineSlotAt = ({
+  x,
+  day,
+  firstHour,
+  hourWidth = timelineHourWidth,
+}: {
+  readonly x: number
+  readonly day: Day
+  readonly firstHour: number
+  readonly hourWidth?: number
+}): TimestampMs => {
+  const halfHours = Number.isFinite(x) ? Math.floor((x / hourWidth) * 2) : 0
+  const minutes = Math.min(
+    23 * 60 + 30,
+    firstHour * 60 + Math.max(0, halfHours) * 30
+  )
+  return TimestampMs(
+    set(new Date(day.from), {
+      hours: Math.floor(minutes / 60),
+      minutes: minutes % 60,
+      seconds: 0,
+      milliseconds: 0,
+    }).getTime()
+  )
 }
