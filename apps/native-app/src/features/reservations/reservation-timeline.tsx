@@ -122,8 +122,12 @@ export function ReservationTimeline({
   const locale = useLocale()
   const openDetail = useOpenDetail()
   const scrollRef = useRef<ScrollViewInstance>(null)
-  // The scroll's own width, which a wide window's hours stretch to fill.
+  // The scroll's own width, which a wide window's hours stretch to fill;
+  // 0 until measured. The day opened beside a detail is mounted afresh
+  // (navigation/0004), so its hours are drawn only once measured, never at
+  // the least width first, and it is scrolled once, when they are.
   const [viewport, setViewport] = useState(0)
+  const scrolled = useRef(false)
   // The free half hour under a mouse pointer, by its row and index.
   const [hover, setHover] = useState<{
     readonly row: string
@@ -236,120 +240,134 @@ export function ReservationTimeline({
           horizontal
           style={{ flex: 1 }}
           onLayout={(event) => {
-            setViewport(event.nativeEvent.layout.width)
-            scrollRef.current?.scrollTo({ x: scrollX, animated: false })
+            // A tab hidden under Activity measures 0; keep the last width.
+            const width = event.nativeEvent.layout.width
+            if (width > 0) setViewport(width)
           }}
         >
-          <View w={hours.length * hourWidth}>
-            {/* Under everything: the closed hours, then the grid. */}
-            {closed.map((span) => (
-              <View
-                key={span.left}
-                position="absolute"
-                t={headerHeight}
-                b={0}
-                l={span.left}
-                w={span.width}
-                bg="neutral-soft"
-                pointerEvents="none"
-              />
-            ))}
-            {hours.map((hour, index) => (
-              <GridLine
-                key={hour}
-                left={index * hourWidth}
-                top={headerHeight - hourTick}
-                color="card-ring"
-              />
-            ))}
-            {hours.map((hour, index) => (
-              <GridLine
-                key={hour}
-                left={index * hourWidth + halfHour}
-                top={headerHeight}
-                color="neutral-soft"
-              />
-            ))}
-            <XStack h={headerHeight - hourTick} items="center">
-              {hours.map((hour) => (
-                <Text
-                  key={hour}
-                  w={hourWidth}
-                  pl={6}
-                  numberOfLines={1}
-                  fontSize={fontSize.xs}
-                  lineHeight={fontSize.xs}
-                  color="muted-foreground"
-                  fontVariant={["tabular-nums"]}
-                >
-                  {formatTime(set(dayStart, { hours: hour }), locale)}
-                </Text>
-              ))}
-            </XStack>
-            <View h={hourTick} />
-            {rows.map((row, index) => (
-              <View key={row.id} h={rowHeight}>
-                {index === rows.length - 1 ? null : <RowRule inset={0} />}
-                {hover?.row === row.id ? (
-                  <View
-                    position="absolute"
-                    t={4}
-                    b={4}
-                    l={hover.slot * halfHour + 1}
-                    w={halfHour - 2}
-                    items="center"
-                    justify="center"
-                    rounded={shape.control}
-                    bg="accent"
-                    pointerEvents="none"
-                  >
-                    <Icon icon={Plus} size={16} color="accent-foreground" />
-                  </View>
-                ) : null}
-                {/* Free time under the blocks: a tap there starts a booking
-                    at its half hour and table (reservation/0007). */}
-                <Pressable
-                  role="button"
-                  aria-label={t("reservations.timeline.newAt", {
-                    table: row.name,
-                  })}
-                  onPointerMove={(event) => hoverAt(row.id, event)}
-                  onHoverOut={() => setHover(null)}
-                  onPress={(event) =>
-                    openDetail({
-                      pathname: "/reservations/new",
-                      params: {
-                        kind: "booking",
-                        startAt: String(
-                          timelineSlotAt({
-                            x: eventX(event),
-                            day: bounds,
-                            firstHour,
-                            hourWidth,
-                          })
-                        ),
-                        ...(row.id === "none" ? {} : { tableId: row.id }),
-                      },
-                    })
-                  }
-                  style={[StyleSheet.absoluteFill, { cursor: "pointer" }]}
+          {viewport === 0 ? null : (
+            <View
+              w={hours.length * hourWidth}
+              onLayout={() => {
+                if (scrolled.current) return
+                scrolled.current = true
+                scrollRef.current?.scrollTo({ x: scrollX, animated: false })
+              }}
+            >
+              {/* Under everything: the closed hours, then the grid. */}
+              {closed.map((span) => (
+                <View
+                  key={span.left}
+                  position="absolute"
+                  t={headerHeight}
+                  b={0}
+                  l={span.left}
+                  w={span.width}
+                  bg="neutral-soft"
+                  pointerEvents="none"
                 />
-                {row.reservations.map((reservation) => (
-                  <TimelineBlock
-                    key={reservation.id}
-                    reservation={reservation}
-                    {...timelineBlock(
-                      reservation,
-                      bounds,
-                      firstHour,
-                      hourWidth
-                    )}
-                  />
+              ))}
+              {hours.map((hour, index) => (
+                <GridLine
+                  key={hour}
+                  left={index * hourWidth}
+                  top={headerHeight - hourTick}
+                  color="card-ring"
+                />
+              ))}
+              {hours.map((hour, index) => (
+                <GridLine
+                  key={hour}
+                  left={index * hourWidth + halfHour}
+                  top={headerHeight}
+                  color="neutral-soft"
+                />
+              ))}
+              <XStack h={headerHeight - hourTick} items="center">
+                {hours.map((hour) => (
+                  <Text
+                    key={hour}
+                    w={hourWidth}
+                    pl={6}
+                    numberOfLines={1}
+                    fontSize={fontSize.xs}
+                    lineHeight={fontSize.xs}
+                    color="muted-foreground"
+                    fontVariant={["tabular-nums"]}
+                  >
+                    {formatTime(set(dayStart, { hours: hour }), locale)}
+                  </Text>
                 ))}
-              </View>
-            ))}
-            <NowLine day={bounds} firstHour={firstHour} hourWidth={hourWidth} />
-          </View>
+              </XStack>
+              <View h={hourTick} />
+              {rows.map((row, index) => (
+                <View key={row.id} h={rowHeight}>
+                  {index === rows.length - 1 ? null : <RowRule inset={0} />}
+                  {hover?.row === row.id ? (
+                    <View
+                      position="absolute"
+                      t={4}
+                      b={4}
+                      l={hover.slot * halfHour + 1}
+                      w={halfHour - 2}
+                      items="center"
+                      justify="center"
+                      rounded={shape.control}
+                      bg="accent"
+                      pointerEvents="none"
+                    >
+                      <Icon icon={Plus} size={16} color="accent-foreground" />
+                    </View>
+                  ) : null}
+                  {/* Free time under the blocks: a tap there starts a booking
+                    at its half hour and table (reservation/0007). */}
+                  <Pressable
+                    role="button"
+                    aria-label={t("reservations.timeline.newAt", {
+                      table: row.name,
+                    })}
+                    onPointerMove={(event) => hoverAt(row.id, event)}
+                    onHoverOut={() => setHover(null)}
+                    onPress={(event) =>
+                      openDetail({
+                        pathname: "/reservations/new",
+                        params: {
+                          kind: "booking",
+                          startAt: String(
+                            timelineSlotAt({
+                              x: eventX(event),
+                              day: bounds,
+                              firstHour,
+                              hourWidth,
+                            })
+                          ),
+                          ...(row.id === "none" ? {} : { tableId: row.id }),
+                        },
+                      })
+                    }
+                    style={[StyleSheet.absoluteFill, { cursor: "pointer" }]}
+                  />
+                  {row.reservations.map((reservation) => (
+                    <TimelineBlock
+                      key={reservation.id}
+                      reservation={reservation}
+                      {...timelineBlock(
+                        reservation,
+                        bounds,
+                        firstHour,
+                        hourWidth
+                      )}
+                    />
+                  ))}
+                </View>
+              ))}
+              <NowLine
+                day={bounds}
+                firstHour={firstHour}
+                hourWidth={hourWidth}
+              />
+            </View>
+          )}
         </ScrollView>
       </XStack>
     </VerticalNavShell>
@@ -482,53 +500,53 @@ function TimelineBlock({
       : t("reservations.kind.block")
   const when = `${formatTime(new Date(reservation.startAt), locale)}–${formatTime(new Date(reservation.endAt), locale)}`
 
+  // Placed by a still frame: the fill's transition, CSS's `all` on the web,
+  // would otherwise slide the block as the hours change width.
   return (
-    <XStack
-      position="absolute"
-      t={4}
-      b={4}
-      l={left}
-      w={width}
-      items="center"
-      gap={4}
-      px={8}
-      overflow="hidden"
-      rounded={shape.control}
-      bg={open ? "color" : pressFillClause(tone)}
-      transition={transition}
-      cursor="web:pointer"
-      role="link"
-      aria-label={[reservation.name, when, status].join(", ")}
-      onPress={() => openDetail(href)}
-    >
-      <YStack flex={1} minW={0} gap={2}>
-        <XStack items="center" gap={4}>
-          {reservation.kind === "block" ? (
-            <Icon icon={Lock} size={12} color={text} />
-          ) : null}
+    <View position="absolute" t={4} b={4} l={left} w={width}>
+      <XStack
+        flex={1}
+        items="center"
+        gap={4}
+        px={8}
+        overflow="hidden"
+        rounded={shape.control}
+        bg={open ? "color" : pressFillClause(tone)}
+        transition={transition}
+        cursor="web:pointer"
+        role="link"
+        aria-label={[reservation.name, when, status].join(", ")}
+        onPress={() => openDetail(href)}
+      >
+        <YStack flex={1} minW={0} gap={2}>
+          <XStack items="center" gap={4}>
+            {reservation.kind === "block" ? (
+              <Icon icon={Lock} size={12} color={text} />
+            ) : null}
+            <Text
+              flex={1}
+              minW={0}
+              numberOfLines={1}
+              fontSize={fontSize.xs}
+              lineHeight={fontSize.xs}
+              fontWeight={fontWeight.medium}
+              color={text}
+            >
+              {label}
+            </Text>
+          </XStack>
           <Text
-            flex={1}
-            minW={0}
             numberOfLines={1}
             fontSize={fontSize.xs}
             lineHeight={fontSize.xs}
-            fontWeight={fontWeight.medium}
             color={text}
+            opacity={0.75}
+            fontVariant={["tabular-nums"]}
           >
-            {label}
+            {when}
           </Text>
-        </XStack>
-        <Text
-          numberOfLines={1}
-          fontSize={fontSize.xs}
-          lineHeight={fontSize.xs}
-          color={text}
-          opacity={0.75}
-          fontVariant={["tabular-nums"]}
-        >
-          {when}
-        </Text>
-      </YStack>
-    </XStack>
+        </YStack>
+      </XStack>
+    </View>
   )
 }
