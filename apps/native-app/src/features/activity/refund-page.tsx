@@ -103,7 +103,7 @@ import { useRunToast } from "../../hooks/use-run-toast.ts"
 import { useToast } from "../../hooks/use-toast.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
-import { fontSize, fontWeight } from "../../theme/tokens.ts"
+import { edge, fontSize, fontWeight } from "../../theme/tokens.ts"
 import { DetailScreen } from "./detail-parts.tsx"
 import { PaymentDetailSkeleton } from "./payment-detail-page.tsx"
 import { QerkoKeyRejected, useQerkoRefundPoll } from "./payment-refunds.tsx"
@@ -849,6 +849,7 @@ function CardProgress({
       testID="refund-card-progress"
       gap={8}
       bg="tile"
+      {...edge("block")}
       rounded={12}
       px={12}
       py={12}

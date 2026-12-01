@@ -2,7 +2,7 @@ import Check from "lucide-react-native/icons/check"
 import ChevronDown from "lucide-react-native/icons/chevron-down"
 import { createContext, type ReactNode, useContext, useState } from "react"
 import { styled, Text, View } from "tamagui"
-import { control, fontSize, shape } from "../../theme/tokens.ts"
+import { control, edge, fontSize, shape } from "../../theme/tokens.ts"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./dialog.tsx"
 import { Icon } from "./icon.tsx"
 import { Input } from "./input.tsx"
@@ -117,6 +117,7 @@ const TriggerFrame = styled(View, {
   pr: 10,
   pl: 12,
   rounded: shape.control,
+  ...edge("control"),
   cursor: "web:pointer",
   // At rest too, so enabling fades back (`useKitTransition`).
   opacity: 1,

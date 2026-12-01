@@ -1,5 +1,6 @@
 import CheckIcon from "lucide-react-native/icons/check"
 import { Checkbox as TamaguiCheckbox } from "tamagui/unstyled"
+import { edge } from "../../theme/tokens.ts"
 import { Icon } from "./icon.tsx"
 
 /**
@@ -11,7 +12,9 @@ import { Icon } from "./icon.tsx"
  * Base: Tamagui `Checkbox`, controlled through `checked`, with the check
  * in its `Checkbox.Indicator` (mounted only while checked). Tamagui renders
  * it as a `<button>` on web, so the browser's border and padding are
- * cleared. The 16 px box reaches 48 through `hitSlop`.
+ * cleared. Unchecked, the `surface-raised` box takes the kit's control edge
+ * (`tokens.ts`'s `edge`, design/0002) for web's `border-input`; checked, the
+ * `primary` fill alone. The 16 px box reaches 48 through `hitSlop`.
  */
 
 export interface CheckboxProps {
@@ -36,7 +39,7 @@ export function Checkbox({
       w={16}
       h={16}
       p={0}
-      borderWidth={0}
+      {...(checked ? { borderWidth: 0 } : edge("control"))}
       rounded={4}
       hitSlop={16}
       cursor="web:pointer"

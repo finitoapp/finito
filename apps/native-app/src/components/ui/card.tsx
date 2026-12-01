@@ -1,11 +1,13 @@
 import { createStyledContext, styled, Text, View } from "tamagui"
-import { fontSize, fontWeight, shape } from "../../theme/tokens.ts"
+import { edge, fontSize, fontWeight, shape } from "../../theme/tokens.ts"
 
 /**
  * Web `apps/web-app/src/components/ui/card.tsx`: the same parts and `size`
  * (`default` | `sm`), passed from `Card` to its parts by a styled context,
  * in fazole.fit's card (Linky's `packages/ui/src/layout.tsx` `Card`): a
- * 16-round `bg-card` surface with no ring, set off by its fill alone.
+ * 16-round `bg-card` surface set off by its fill and, in place of web's
+ * `ring-1 ring-foreground/10`, the kit's block edge (`tokens.ts`'s `edge`,
+ * design/0002).
  *
  * Tailwind mirrored otherwise: `Card` `flex-col gap-4 py-4 overflow-hidden`
  * (sm: `gap-3 py-3`); `CardHeader` `gap-1 px-4` (sm `px-3`); `CardTitle`
@@ -21,7 +23,7 @@ import { fontSize, fontWeight, shape } from "../../theme/tokens.ts"
  *
  * `flat`, which a dialog drawing a whole screen sets for every card in it
  * through `CardContext` (`DetailFrame`, navigation/0011), draws the card's
- * parts on the dialog's own fill, without the card's fill, corners and
+ * parts on the dialog's own fill, without the card's fill, edge, corners and
  * padding, so no card sits in a card.
  */
 
@@ -38,6 +40,7 @@ export const Card = styled(View, {
   context: CardContext,
   bg: "card",
   rounded: shape.card,
+  ...edge("block"),
   overflow: "hidden",
 
   variants: {
@@ -45,7 +48,7 @@ export const Card = styled(View, {
       default: { py: 16, gap: 16 },
       sm: { py: 12, gap: 12 },
     },
-    flat: { true: { bg: "transparent", rounded: 0, py: 0 } },
+    flat: { true: { bg: "transparent", borderWidth: 0, rounded: 0, py: 0 } },
   } as const,
 
   defaultVariants: { size: "default" },

@@ -56,7 +56,13 @@ import { useOpenDetail } from "../../../hooks/use-open-detail.ts"
 import { useToast } from "../../../hooks/use-toast.ts"
 import { useLocale, useTranslation } from "../../../hooks/use-translation.ts"
 import { formatMoney } from "../../../lib/format-money.ts"
-import { control, fontSize, fontWeight, shape } from "../../../theme/tokens.ts"
+import {
+  control,
+  edge,
+  fontSize,
+  fontWeight,
+  shape,
+} from "../../../theme/tokens.ts"
 import { useClosureDeviceLabel } from "./use-closure-device-label.ts"
 
 /** Every query the screen reads, started in one round trip. */
@@ -147,6 +153,8 @@ function CardClosureList() {
           {/* The top of the history card, which its rows continue. */}
           <View
             bg="card"
+            {...edge("block")}
+            borderBottomWidth={0}
             px={8}
             pt={8}
             borderTopLeftRadius={shape.card}
@@ -167,6 +175,8 @@ function CardClosureList() {
         // The bottom of the history card.
         <View
           bg="card"
+          {...edge("block")}
+          borderTopWidth={0}
           px={8}
           pb={8}
           borderBottomLeftRadius={shape.card}
@@ -204,10 +214,20 @@ function HistoryRowSkeleton() {
   )
 }
 
-/** The history card's side padding and fill around one row. */
+/**
+ * The history card's side padding and fill around one row, and the sides of
+ * its block edge (`tokens.ts`'s `edge`): the list draws the card in pieces,
+ * whose top and bottom close the edge.
+ */
 function HistoryRowFrame({ children }: { readonly children: ReactNode }) {
   return (
-    <View bg="card" px={8}>
+    <View
+      bg="card"
+      {...edge("block")}
+      borderTopWidth={0}
+      borderBottomWidth={0}
+      px={8}
+    >
       {children}
     </View>
   )

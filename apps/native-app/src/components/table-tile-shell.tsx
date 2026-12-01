@@ -52,8 +52,8 @@ export function TableTileShell({
       minH={112}
       p={16}
       gap={12}
-      // No frame (fazole.fit): a chosen tile is the soft accent, an occupied
-      // one its tint, a free one the neutral fill.
+      // A chosen tile is the soft accent, an occupied one its tint, a free
+      // one the neutral fill, each within the card's neutral edge.
       bg={
         selected
           ? inDialog

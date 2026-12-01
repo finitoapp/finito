@@ -40,3 +40,53 @@ test("the installed PWA's manifest paints the dark page", () => {
   expect(manifest.background_color).toBe(appThemes.dark.background)
   expect(manifest.theme_color).toBe(appThemes.dark.background)
 })
+
+/**
+ * The kit's edges (design/0002) are decorative: a rim a little off the fill
+ * it sits on, about one step of the theme's fills, never a line a block is
+ * drawn with. The band holds "unobtrusive" as a number; web's `border`
+ * (`border-color`) is 2.77:1 on a dark card, far outside it.
+ */
+test("an edge stays mild on the fills it rims, in both themes", () => {
+  const channels = (hex: string) =>
+    [0, 1, 2, 3].map((index) =>
+      index === 3 && hex.length === 7
+        ? 255
+        : Number.parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16)
+    )
+  // A `#rrggbb(aa)` laid on an opaque rgb.
+  const over = (hex: string, base: ReadonlyArray<number>) => {
+    const [r = 0, g = 0, b = 0, a = 255] = channels(hex)
+    return [r, g, b].map(
+      (channel, index) =>
+        (channel * a) / 255 + (base[index] ?? 0) * (1 - a / 255)
+    )
+  }
+  const luminance = (rgb: ReadonlyArray<number>) => {
+    const [r = 0, g = 0, b = 0] = rgb.map((channel) => {
+      const value = channel / 255
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+    })
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  }
+  const contrast = (a: ReadonlyArray<number>, b: ReadonlyArray<number>) => {
+    const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+    return ((high ?? 0) + 0.05) / ((low ?? 0) + 0.05)
+  }
+
+  for (const [mode, theme] of Object.entries(appThemes)) {
+    const page = over(theme.background, [0, 0, 0])
+    const card = over(theme.card, page)
+    const fills = {
+      card,
+      "input-bg": over(theme["input-bg"], card),
+      "surface-raised": over(theme["surface-raised"], card),
+    }
+    for (const edge of ["border-subtle", "border-control"] as const)
+      for (const [name, fill] of Object.entries(fills)) {
+        const ratio = contrast(over(theme[edge], fill), fill)
+        expect(ratio, `${mode} ${edge} on ${name}`).toBeGreaterThanOrEqual(1.1)
+        expect(ratio, `${mode} ${edge} on ${name}`).toBeLessThanOrEqual(1.6)
+      }
+  }
+})

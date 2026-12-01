@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 import { Text, XStack, YStack } from "tamagui"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
+import { edge } from "../../theme/tokens.ts"
 
 /** One block of the statistics screen: a titled card, an optional note under it. */
 export function StatsSection({
@@ -16,7 +17,7 @@ export function StatsSection({
 }) {
   return (
     <YStack gap="2">
-      <YStack bg="card" rounded="md" overflow="hidden">
+      <YStack bg="card" {...edge("block")} rounded="md" overflow="hidden">
         <Text
           p="4"
           fontSize="xs"

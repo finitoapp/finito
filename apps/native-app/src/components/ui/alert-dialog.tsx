@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { type GetProps, styled, View } from "tamagui"
 import { AlertDialog as TamaguiAlertDialog } from "tamagui/unstyled"
-import { fontSize, fontWeight, shape } from "../../theme/tokens.ts"
+import { edge, fontSize, fontWeight, shape } from "../../theme/tokens.ts"
 import { Button, type ButtonProps } from "./button.tsx"
 import { CardContext } from "./card.tsx"
 import { DialogContext, useCloseOnBackButton, useDialog } from "./dialog.tsx"
@@ -73,9 +73,10 @@ const AlertDialogContentFrame = styled(TamaguiAlertDialog.Content, {
   maxW: 512,
   gap: 16,
   p: 24,
-  // fazole.fit's sheet: 24 round, no border.
+  // fazole.fit's sheet, 24 round; web's `border` is the kit's block edge.
   rounded: shape.sheet,
   bg: "popover",
+  ...edge("block"),
   opacity: "1 enter:0 exit:0",
   scale: "1 enter:0.95 exit:0.95",
 })

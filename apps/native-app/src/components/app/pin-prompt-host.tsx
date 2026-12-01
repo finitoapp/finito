@@ -17,6 +17,7 @@ import {
   type UnlockedVia,
 } from "../../core/access-session.ts"
 import { useAccess } from "../../core/use-access.ts"
+import { edge } from "../../theme/tokens.ts"
 import { PinScreen } from "./pin-screen.tsx"
 
 /**
@@ -52,7 +53,14 @@ export function PinPromptHost() {
       onRequestClose={() => settle({ id: head.id, granted: false })}
     >
       <YStack flex={1} justify="center" p="4" bg="rgba(0,0,0,0.5)">
-        <YStack bg="card" rounded="6" p="4" maxH="100%" aria-modal>
+        <YStack
+          bg="card"
+          {...edge("block")}
+          rounded="6"
+          p="4"
+          maxH="100%"
+          aria-modal
+        >
           <ScrollView keyboardShouldPersistTaps="handled">
             <Suspense fallback={null}>
               <PinPrompt

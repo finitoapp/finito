@@ -57,7 +57,7 @@ import { useFeatureEnabled } from "../../hooks/use-feature-enabled.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
 import { viewStateAtom } from "../../platform/view-state-atom.ts"
-import { fontSize, fontWeight, radius } from "../../theme/tokens.ts"
+import { edge, fontSize, fontWeight, radius } from "../../theme/tokens.ts"
 import { usePreloadBill } from "../shared/use-preload-bill.ts"
 
 const tableFilterLabelKeys = {
@@ -344,6 +344,7 @@ function NoTableStrip({
       pl={16}
       rounded={radius.xl}
       bg="card"
+      {...edge("block")}
     >
       <Text
         shrink={0}

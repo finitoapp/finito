@@ -35,7 +35,7 @@ import {
 } from "../hooks/use-nostr-profile.ts"
 import { usePreloadActivity } from "../hooks/use-preload-activity.ts"
 import { useTranslation } from "../hooks/use-translation.ts"
-import { control, maxWidth, shape } from "../theme/tokens.ts"
+import { control, edgeWidth, maxWidth, shape } from "../theme/tokens.ts"
 import { animateTo } from "./motion.ts"
 import { Icon } from "./ui/icon.tsx"
 import { NotificationDot } from "./ui/notification-dot.tsx"
@@ -79,7 +79,8 @@ const menuTabFaces = {
  * business's picture, the active one on the soft accent, with Settings
  * pinned to the bottom. Unlike Linky's rail, which sits on the page, ours
  * takes the bar's fill (`nav-bar`), so the menu keeps one color when the
- * window widens. Both open with the terminal, a calculator: on the
+ * window widens; the kit's block edge (design/0002) sets the bar off along
+ * its top and the rail along its right side. Both open with the terminal, a calculator: on the
  * phone it is Home, the way out of the section; on the rail, which stays
  * on every screen, it is the terminal's own tab. The root layout mounts
  * the rail beside its stack and the bar over it (`MenuBar`), and keeps
@@ -242,6 +243,9 @@ function MenuNavTabs({
         w={menuSidebarWidth}
         shrink={0}
         bg="nav-bar"
+        // The kit's block edge on the side facing the screens only.
+        borderRightWidth={edgeWidth}
+        borderColor="border-subtle"
         pt={16 + insets.top}
         px={8}
         pb={12}
@@ -276,8 +280,12 @@ function MenuNavTabs({
       role="navigation"
       aria-label={t("nav.menu")}
       bg="nav-bar"
+      // The kit's block edge on the side facing the screens only, inside
+      // `menuBarHeight`.
+      borderTopWidth={edgeWidth}
+      borderColor="border-subtle"
       px={8}
-      py={4}
+      pt={4 - edgeWidth}
       pb={4 + insets.bottom}
     >
       <XStack

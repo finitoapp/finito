@@ -31,6 +31,8 @@ type Tones = Record<
   | "tile-info-10"
   | "tile-accent"
   | "nav-bar"
+  | "border-subtle"
+  | "border-control"
   | PhotoTone,
   string
 >
@@ -185,6 +187,11 @@ const lightTones = (colors: Palette): Tones => ({
   // The menu's fill, the bottom tab bar (a block like Linky's `TabBar` on
   // `surface`) and the wide window's rail alike.
   "nav-bar": white,
+  // The kit's edges (design/0002, `tokens.ts`'s `edge`): a veil of the ink
+  // that composites over whatever fill it rims, a block's on the page and a
+  // field's or quiet control's inside a block.
+  "border-subtle": lightVeil(0.12),
+  "border-control": lightVeil(0.08),
   ...photoTones(0),
 })
 
@@ -245,6 +252,8 @@ const darkTones = (colors: Palette): Tones => ({
   "tile-info-10": colors["info-10"],
   "tile-accent": darkAccent.accent,
   "nav-bar": darkVeil(0.13),
+  "border-subtle": darkVeil(0.08),
+  "border-control": darkVeil(0.06),
   ...photoTones(0.18),
 })
 

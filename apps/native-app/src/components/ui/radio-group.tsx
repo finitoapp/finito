@@ -4,7 +4,7 @@ import {
   RadioGroupContext,
   RadioGroup as TamaguiRadioGroup,
 } from "tamagui/unstyled"
-import { control, shape } from "../../theme/tokens.ts"
+import { control, edge, shape } from "../../theme/tokens.ts"
 import {
   type PressFillColors,
   pressFillClause,
@@ -18,8 +18,8 @@ import {
  * `primary-foreground` dot, `disabled:opacity-50`.
  *
  * Native differences: the circle is 20, Linky's control size, its ring the
- * radio itself in `muted-foreground` (the kit draws no box borders; this is
- * the control's shape, as web's is), checked a filled `primary` with an 8
+ * radio itself in `muted-foreground` (the control's shape, as web's is, not
+ * the kit's edge), checked a filled `primary` with an 8
  * dot. A plain `value`/`onValueChange` as `ui/toggle-group`, and an item
  * selected stays selected when pressed again. The item alone reaches 48
  * through `hitSlop`.
@@ -167,7 +167,7 @@ const RadioGroupItemCardFrame = styled(TamaguiRadioGroup.Item, {
   justify: "center",
   px: 12,
   py: 10,
-  borderWidth: 0,
+  ...edge("control"),
   rounded: shape.control,
   cursor: "web:pointer",
   // At rest too, so enabling fades back (`useKitTransition`).
@@ -181,8 +181,9 @@ const RadioGroupItemCardFrame = styled(TamaguiRadioGroup.Item, {
 /**
  * The card's fill at rest and pressed (or hovered, on web), faded by the
  * kit's `fast` transition (`press-fill.tsx`). Web draws `rounded-lg border
- * p-2.5`, checked `bg-primary/5 border-primary/30`; here, without borders,
- * a `surface-raised` fill, checked the `primary-10` tint.
+ * p-2.5`, checked `bg-primary/5 border-primary/30`; here a `surface-raised`
+ * fill, checked the `primary-10` tint, both set off by the kit's control
+ * edge (`tokens.ts`'s `edge`, design/0002).
  */
 const cardFills = {
   unchecked: { rest: "surface-raised", pressed: "neutral-soft" },

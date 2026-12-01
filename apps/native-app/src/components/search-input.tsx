@@ -2,7 +2,7 @@ import Search from "lucide-react-native/icons/search"
 import X from "lucide-react-native/icons/x"
 import { useState } from "react"
 import { XStack } from "tamagui"
-import { fontSize, shape } from "../theme/tokens.ts"
+import { edge, fontSize, shape } from "../theme/tokens.ts"
 import { Button } from "./ui/button.tsx"
 import { Icon } from "./ui/icon.tsx"
 import { Input } from "./ui/input.tsx"
@@ -19,8 +19,9 @@ import { Input } from "./ui/input.tsx"
  * Native difference: web overlays the icon and pads the input past it. On
  * Android the input's left padding did not take effect and the text ran
  * under the icon, so the row draws the frame and lays the icon, the input
- * and the clear button side by side; the border turns `ring` while the input
- * has focus, as the kit Input's own border does.
+ * and the clear button side by side. The row takes the kit Input's fill and
+ * control edge (`tokens.ts`'s `edge`), the fill lifting while the input has
+ * focus, and the input inside draws neither.
  */
 export function SearchInput({
   value,
@@ -44,11 +45,13 @@ export function SearchInput({
       pr={8}
       rounded={shape.control}
       bg={focused ? "neutral-soft" : "input-bg"}
+      {...edge("control")}
     >
       <Icon icon={Search} size={20} color="muted-foreground" />
       <Input
         flex={1}
         bg="transparent"
+        borderWidth={0}
         fontSize={fontSize.base}
         lineHeight={fontSize.base}
         value={value}

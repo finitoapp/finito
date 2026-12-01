@@ -15,7 +15,13 @@ import {
 } from "tamagui/unstyled"
 import { useAppColors } from "../../theme/app-colors.ts"
 import type { ThemeColor } from "../../theme/themes.ts"
-import { control, fontSize, fontWeight, shape } from "../../theme/tokens.ts"
+import {
+  control,
+  edge,
+  fontSize,
+  fontWeight,
+  shape,
+} from "../../theme/tokens.ts"
 import { Icon } from "./icon.tsx"
 import {
   type PressFillColors,
@@ -27,7 +33,7 @@ import {
  * Web `apps/web-app/src/components/ui/button.tsx`: the same `variant` and
  * `size` names and defaults, as a `styled()` frame and text sharing a styled
  * context, drawn in fazole.fit's shapes (Linky's `packages/ui/src/controls.tsx`
- * `Button`/`IconButton`): a 12-round, borderless control 44 high (`lg` 56,
+ * `Button`/`IconButton`): a 12-round control 44 high (`lg` 56,
  * `sm` a 32 pill), `px-4 gap-2`, a bold 14 label and 20 icons; icon-only
  * sizes are pills. Built on Tamagui's unstyled button (`tamagui/unstyled`),
  * which on web renders a real `<button>` that takes focus and the keyboard,
@@ -38,7 +44,10 @@ import {
  * Variants on fazole's: `default` the accent (`primary`), `secondary` the
  * raised surface, `outline` and `ghost` the neutral fill (always for
  * `outline`, pressed for `ghost`), `destructive` the danger tint, `link`
- * bare text. Web's `hover:` fill is both a `hover:` clause, for a pointer,
+ * bare text. `secondary` and `outline`, the quiet ones, are set off by the
+ * kit's control edge (`tokens.ts`'s `edge`); `default`, `ghost`,
+ * `destructive` and `link` draw none (design/0002), so the keypad's ghost
+ * keys never turn into a grid of rings. Web's `hover:` fill is both a `hover:` clause, for a pointer,
  * and a `press:` one, for touch; every size reaches 48 through `hitSlop`;
  * `link` dims instead of underlining.
  *
@@ -79,8 +88,8 @@ const ButtonFrame = styled(ButtonBehaviorFrame, {
   variants: {
     variant: {
       default: {},
-      outline: {},
-      secondary: {},
+      outline: edge("control"),
+      secondary: edge("control"),
       ghost: {},
       destructive: {},
       link: { bg: "transparent", opacity: "1 hover:0.7 press:0.7" },

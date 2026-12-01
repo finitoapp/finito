@@ -10,6 +10,7 @@ import { Text, XStack } from "tamagui"
 import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
+import { edge } from "../../theme/tokens.ts"
 
 /**
  * How many bills are open right now and what is on them, whatever the
@@ -50,6 +51,7 @@ export function OpenBillsSummary({
       p="3"
       rounded="lg"
       bg="tile"
+      {...edge("block")}
     >
       <Text flex={1} fontWeight="600">
         {t("stats.openBills.title")}

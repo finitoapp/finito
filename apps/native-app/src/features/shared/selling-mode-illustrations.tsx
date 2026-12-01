@@ -4,8 +4,8 @@ import { useTheme } from "tamagui"
 /**
  * The two ways of selling the onboarding asks about (onboarding/0012),
  * drawn as web's `selling-mode-illustrations.tsx` draws them, on the same
- * 160 × 112 grid: fills of the theme's colors and no strokes, as the kit
- * draws no borders, so both read in light and dark.
+ * 160 × 112 grid: fills of the theme's colors and no strokes, so both read
+ * in light and dark.
  */
 
 const viewBox = "0 0 160 112"
