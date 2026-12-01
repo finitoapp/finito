@@ -1,11 +1,15 @@
-import { type ReactNode, useContext } from "react"
-import { styled } from "tamagui"
+import { createContext, type ReactNode, useContext } from "react"
+import { styled, View } from "tamagui"
 import {
   RadioGroupContext,
   RadioGroup as TamaguiRadioGroup,
 } from "tamagui/unstyled"
-import { shape } from "../../theme/tokens.ts"
-import { useFieldLabelControl } from "./field.tsx"
+import { control, shape } from "../../theme/tokens.ts"
+import {
+  type PressFillColors,
+  pressFillClause,
+  useFastTransition,
+} from "./press-fill.tsx"
 
 /**
  * Web `apps/web-app/src/components/ui/radio-group.tsx`: `RadioGroup` (`grid
@@ -17,14 +21,23 @@ import { useFieldLabelControl } from "./field.tsx"
  * radio itself in `muted-foreground` (the kit draws no box borders; this is
  * the control's shape, as web's is), checked a filled `primary` with an 8
  * dot. A plain `value`/`onValueChange` as `ui/toggle-group`, and an item
- * selected stays selected when pressed again. Inside a choice card
- * (`FieldLabel` around a `Field`, `ui/field`) the whole card presses the
- * item and carries its role and checked state; the item alone reaches 48
+ * selected stays selected when pressed again. The item alone reaches 48
  * through `hitSlop`.
+ *
+ * Choice card: web's `FieldLabel` around a `Field` is a `<label>` the whole
+ * of which presses the item inside it. Here the card is the item itself,
+ * `RadioGroupItemCard`, which `ui/field`'s `FieldLabel` renders for a
+ * `Field` holding a `RadioGroupItem`, and the `RadioGroupItem` inside it
+ * draws only the circle. One element then carries the radio's press, role,
+ * checked state and arrow keys for the whole card.
  *
  * Base: Tamagui `RadioGroup`, controlled through `value` (`""` for none,
  * which no item carries), its `RadioGroup.Item` a `<button>` on web with
- * the browser's border cleared, the dot its `RadioGroup.Indicator`.
+ * the browser's border cleared, the dot its `RadioGroup.Indicator`. Never
+ * put an item under a pressable of its own: on web Tamagui 3.3.3 renders a
+ * hidden `<input>` beside each item that bubbles a click whenever the item
+ * is checked or unchecked, and a pressable ancestor would take it for a
+ * press.
  */
 
 export interface RadioGroupProps<Value extends string> {
@@ -57,6 +70,9 @@ export function RadioGroup<Value extends string>({
   )
 }
 
+/** Whether the item is drawn by the card around it. */
+const InCardContext = createContext(false)
+
 const RadioGroupItemFrame = styled(TamaguiRadioGroup.Item, {
   name: "RadioGroupItem",
   w: 20,
@@ -80,6 +96,28 @@ const RadioGroupItemFrame = styled(TamaguiRadioGroup.Item, {
   } as const,
 })
 
+/** The item's circle inside a card, which is the item. */
+const RadioGroupItemCircle = styled(View, {
+  name: "RadioGroupItemCircle",
+  w: 20,
+  h: 20,
+  shrink: 0,
+  items: "center",
+  justify: "center",
+  rounded: shape.pill,
+
+  variants: {
+    checked: {
+      true: { bg: "primary", borderWidth: 0 },
+      false: {
+        bg: "transparent",
+        borderWidth: 2,
+        borderColor: "muted-foreground",
+      },
+    },
+  } as const,
+})
+
 export interface RadioGroupItemProps {
   readonly value: string
   /** Disables this item alone, as web's item `disabled`. */
@@ -95,34 +133,88 @@ export function RadioGroupItem({
 }: RadioGroupItemProps) {
   const group = useContext(RadioGroupContext)
   const checked = group.value === value
+  const dot = (
+    <TamaguiRadioGroup.Indicator
+      w={8}
+      h={8}
+      rounded={shape.pill}
+      bg="primary-foreground"
+    />
+  )
+  if (useContext(InCardContext))
+    return <RadioGroupItemCircle checked={checked}>{dot}</RadioGroupItemCircle>
   const inactive = group.disabled === true || disabled
-  const inCard = useFieldLabelControl({
-    role: "radio",
-    checked,
-    disabled: inactive,
-    onPress: () => group.onChange?.(value),
-  })
   return (
     <RadioGroupItemFrame
       value={value}
       disabled={inactive}
       checked={checked}
       inactive={inactive}
-      {...(inCard
-        ? // The card fades as a whole and is what a screen reader reads.
-          { "aria-hidden": true }
-        : {
-            "aria-label": ariaLabel,
-            hitSlop: 14,
-            cursor: "web:pointer",
-          })}
+      aria-label={ariaLabel}
+      hitSlop={14}
+      cursor="web:pointer"
     >
-      <TamaguiRadioGroup.Indicator
-        w={8}
-        h={8}
-        rounded={shape.pill}
-        bg="primary-foreground"
-      />
+      {dot}
     </RadioGroupItemFrame>
+  )
+}
+
+const RadioGroupItemCardFrame = styled(TamaguiRadioGroup.Item, {
+  name: "RadioGroupItemCard",
+  minH: control.lg,
+  // Tamagui's item frame centers its content, a card stretches it.
+  items: "stretch",
+  justify: "center",
+  px: 12,
+  py: 10,
+  borderWidth: 0,
+  rounded: shape.control,
+  cursor: "web:pointer",
+  // At rest too, so enabling fades back (`useKitTransition`).
+  opacity: 1,
+
+  variants: {
+    inactive: { true: { opacity: 0.5 } },
+  } as const,
+})
+
+/**
+ * The card's fill at rest and pressed (or hovered, on web), faded by the
+ * kit's `fast` transition (`press-fill.tsx`). Web draws `rounded-lg border
+ * p-2.5`, checked `bg-primary/5 border-primary/30`; here, without borders,
+ * a `surface-raised` fill, checked the `primary-10` tint.
+ */
+const cardFills = {
+  unchecked: { rest: "surface-raised", pressed: "neutral-soft" },
+  checked: { rest: "primary-10", pressed: "primary-15" },
+} as const satisfies Record<string, PressFillColors>
+
+/**
+ * A choice card that is the radio item `value` (see the doc comment above);
+ * `ui/field`'s `FieldLabel` renders it, never a feature.
+ */
+export function RadioGroupItemCard({
+  value,
+  disabled = false,
+  children,
+}: {
+  readonly value: string
+  readonly disabled?: boolean
+  readonly children: ReactNode
+}) {
+  const group = useContext(RadioGroupContext)
+  const checked = group.value === value
+  const inactive = group.disabled === true || disabled
+  const transition = useFastTransition()
+  return (
+    <RadioGroupItemCardFrame
+      value={value}
+      disabled={inactive}
+      inactive={inactive}
+      bg={pressFillClause(cardFills[checked ? "checked" : "unchecked"])}
+      transition={transition}
+    >
+      <InCardContext value={true}>{children}</InCardContext>
+    </RadioGroupItemCardFrame>
   )
 }
