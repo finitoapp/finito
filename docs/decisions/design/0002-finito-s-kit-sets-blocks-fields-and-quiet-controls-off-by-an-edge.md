@@ -1,0 +1,89 @@
+# 0002 Finito's kit sets blocks, fields and quiet controls off by an edge
+
+Status: accepted
+Date: 2026-12-01
+
+## Context
+
+Under design/0001 Finito's kit separated every surface by fill alone. The
+fills are close in tone: on the light page a white card sits on the grey
+page at about 1.14:1 and a field in a white card at about 1.13:1; on the
+dark page a card is about 1.19:1 off the page. A dim phone, glare or a
+washed-out panel loses steps that small, and light-mode fields inside a card
+nearly vanish. The concept that preceded this record compared three
+variants on Finito's PWA in both themes, at rest and pressed.
+
+## Decision
+
+The kit sets blocks, fields and its quiet controls off by an edge: a 1 dp
+rim, `edge(scope)` and `edgeWidth` in `apps/native-app/src/theme/tokens.ts`,
+in one of two theme tones built as a veil of the ink
+(`apps/native-app/src/theme/themes.ts`), so one tone composites over
+whatever fill it rims:
+
+| Token | Light | Dark | Rims |
+| --- | --- | --- | --- |
+| `border-subtle` | `lightVeil(0.12)` | `darkVeil(0.08)` | blocks on the page |
+| `border-control` | `lightVeil(0.08)` | `darkVeil(0.06)` | fields and quiet controls |
+
+- **Block edge** (`border-subtle`): `Card` (so table tiles and the bill's
+  item bricks), `VerticalNavShell` (lists and `ListSkeleton`), the dialog's
+  sheet (all but its foot) and centered card, the alert dialog, the toast;
+  the phone's menu bar along its top and the wide window's rail along its
+  right side only; and the feature-level blocks that draw a block fill
+  without a `Card`.
+- **Control edge** (`border-control`): `Input`, `Textarea`, the `InputOTP`
+  slots (joined, so no seam doubles), the `Select` and `Combobox` triggers,
+  `SearchInput`'s row; `Button` `secondary` and `outline`; `Badge`
+  `secondary` and `outline` (chips); the `Tabs` list's track; `outline`
+  `ToggleGroup` items (joined segments share their seam); the radio choice
+  card (`RadioGroupItemCard`), checked or not; an unchecked `Checkbox`.
+- **Never an edge**: `Button` `default` (primary), `ghost` (the keypad's
+  keys and every header icon, which an edge would turn into a grid of
+  rings), `destructive` and `link`; `Badge` `default`, `destructive` and
+  `ghost`; the switch; a checked checkbox (the primary fill); the radio's
+  own circle, whose 2 dp `muted-foreground` ring is the radio glyph; the
+  tabs' triggers and sliding pill; `Separator`, which keeps `border-color`;
+  the home-mode cards, which are not a `Card`; the landing.
+
+An edge is static: it never sits in a transition or a `hover:`/`press:`
+clause, and focus, `invalid` and a press change the fill, not the edge. The
+edge's contrast against the fill it rims stays between 1.1:1 and 1.6:1 in
+both themes (measured: light card 1.29, field 1.17; dark card 1.24, field
+1.18), well under WCAG 1.4.11's 3:1 on purpose: it is decorative, as the
+fills, labels and placeholders already identify each control.
+
+## Alternatives considered
+
+- Variant A, blocks and fields only, the concept's recommendation:
+  buttons, chips and the tabs track would stay fills. Quieter on busy
+  screens (payment, tables), but a secondary button or a chip in a white
+  card would rest on the same 1.1:1 step a field no longer does, so the
+  quiet controls take the field's edge too.
+- Variant C, an edge on the dark page only, in stronger tones: leaves the
+  light page, where separation is weakest, as it was.
+- Web's `--border` (the theme's `border-color`): fine on the light page
+  (1.35:1 on a card) but 2.77:1 on a dark card, far too loud, and web's cool
+  slate rather than the page's hue.
+- `StyleSheet.hairlineWidth`: one physical pixel, about 0.36 dp on a 2.75×
+  panel, so it varies with density and is close to invisible at these
+  alphas; it would need about twice the alpha, and would not match the PWA.
+
+## Consequences
+
+A content-sized block or control grows by 2 dp; a fixed-height one (a 44
+field, a 32 toggle) keeps its height and loses 2 dp inside. The tabs' pill
+is placed from its trigger's layout less the edge, and the menu bar takes
+its top edge from its top padding, so `menuBarHeight` holds. The bill's
+item brick on the bill turns its edge gold with its ring, so the two read
+as one 3 dp ring. A feature that draws a block fill (`card`, `tile`) without
+a `Card` spreads `edge("block")` itself. The committed doc and store
+screenshots (`docs:screenshots:native`, `docs:screenshots:terminal`, the
+Google Play assets) predate the edges until they are regenerated.
+
+## Enforced by
+
+- `apps/native-app/src/components/ui/ui-kit.test.ts > a border in components/ is the kit's edge or a listed deliberate one`
+- `apps/native-app/src/components/ui/ui-kit.test.ts > quiet buttons and chips take the control edge; primary, ghost, destructive and link draw none`
+- `apps/native-app/src/components/ui/ui-kit.test.ts > the switch and a checked checkbox draw no edge, an unchecked one does`
+- `apps/native-app/src/theme/themes.test.ts > an edge stays mild on the fills it rims, in both themes`
