@@ -56,6 +56,14 @@ export const timelineFirstHour = (
     ) / 60
   )
 
+/** Where `at` (epoch ms) falls, in px from the timeline's left edge. */
+export const timelineX = (
+  at: number,
+  day: Day,
+  firstHour: number,
+  hourWidth: number = timelineHourWidth
+): number => ((minuteOfDay(at, day) - firstHour * 60) / 60) * hourWidth
+
 /** Where a reservation's block sits, in px from the timeline's left edge. */
 export const timelineBlock = (
   reservation: Pick<Reservation, "startAt" | "endAt">,
@@ -63,12 +71,40 @@ export const timelineBlock = (
   firstHour: number,
   hourWidth: number = timelineHourWidth
 ): { readonly left: number; readonly width: number } => {
-  const start = minuteOfDay(reservation.startAt, day)
-  const end = minuteOfDay(reservation.endAt, day)
-  return {
-    left: ((start - firstHour * 60) / 60) * hourWidth,
-    width: (Math.max(end - start, 0) / 60) * hourWidth,
+  const left = timelineX(reservation.startAt, day, firstHour, hourWidth)
+  const right = timelineX(reservation.endAt, day, firstHour, hourWidth)
+  return { left, width: Math.max(right - left, 0) }
+}
+
+/** Minutes from midnight of an `HH:mm` time, `24:00` included. */
+const minutesOf = (time: string): number => {
+  const [hours = 0, minutes = 0] = time.split(":").map(Number)
+  return hours * 60 + minutes
+}
+
+/**
+ * The stretches of the timeline the business is closed, in px: before the
+ * day's first opening, between two, and from the last closing to midnight;
+ * the whole timeline on a day closed. `intervals` are the day's opening
+ * intervals (`openingHoursOn`), sorted and apart.
+ */
+export const timelineClosedSpans = (
+  intervals: ReadonlyArray<{ readonly opens: string; readonly closes: string }>,
+  firstHour: number,
+  hourWidth: number = timelineHourWidth
+): ReadonlyArray<{ readonly left: number; readonly width: number }> => {
+  const x = (minutes: number) => ((minutes - firstHour * 60) / 60) * hourWidth
+  const spans: Array<{ readonly left: number; readonly width: number }> = []
+  let from = firstHour * 60
+  for (const { opens, closes } of [
+    ...intervals,
+    { opens: "24:00", closes: "24:00" },
+  ]) {
+    const to = minutesOf(opens)
+    if (to > from) spans.push({ left: x(from), width: x(to) - x(from) })
+    from = Math.max(from, minutesOf(closes))
   }
+  return spans
 }
 
 /**
