@@ -48,6 +48,7 @@ import {
   menuSidebarMinWidth,
   menuSidebarWidth,
 } from "../src/components/menu-nav.tsx"
+import { screenPaddingX } from "../src/components/screen.tsx"
 import { paneGap, WebColumn } from "../src/components/web-column.tsx"
 import { resolveReduceMotion } from "../src/core/animations-preference.ts"
 import { recordPathname } from "../src/core/current-pathname.ts"
@@ -60,6 +61,7 @@ import {
 import {
   dialogDetailWidthOf,
   MasterPaneContext,
+  masterPaneWidthOf,
 } from "../src/core/master-pane.ts"
 import { menuDetailRootOf, menuPositionOf } from "../src/core/menu-routes.ts"
 import {
@@ -363,6 +365,9 @@ function ThemedStack({
   // A detail in a dialog over its root (navigation/0011): the root over the
   // whole window as it is with none open, the stack in a card over it.
   const dialogWidth = panes ? dialogDetailWidthOf(masterPath) : undefined
+  // A root at a fixed width (navigation/0013): the detail takes the rest of
+  // the window, past web's column.
+  const masterWidth = panes ? masterPaneWidthOf(masterPath) : undefined
   return (
     <ThemeProvider value={navigationTheme}>
       <View flex={1} bg="background">
@@ -372,16 +377,39 @@ function ThemedStack({
             <WebColumn
               reservedWidth={sidebar ? menuSidebarWidth : 0}
               panes={panes}
-              fullWidth={dialogWidth !== undefined}
+              fullWidth={dialogWidth !== undefined || masterWidth !== undefined}
             >
               <View flex={1}>
                 {banner}
                 <XStack
                   flex={1}
-                  gap={panes && dialogWidth === undefined ? paneGap : 0}
+                  gap={
+                    panes &&
+                    dialogWidth === undefined &&
+                    masterWidth === undefined
+                      ? paneGap
+                      : 0
+                  }
                 >
                   {MasterPage === undefined ? null : (
-                    <View flex={dialogWidth === undefined ? 0.88 : 1} minW={0}>
+                    <View
+                      flex={
+                        masterWidth !== undefined
+                          ? undefined
+                          : dialogWidth === undefined
+                            ? 0.88
+                            : 1
+                      }
+                      w={masterWidth}
+                      shrink={masterWidth === undefined ? undefined : 0}
+                      // The two screens' side paddings would add up to twice
+                      // the gap the offer leaves to its catalog panel; the
+                      // list's own overlaps the offer's, so one is left.
+                      mr={
+                        masterWidth === undefined ? undefined : -screenPaddingX
+                      }
+                      minW={0}
+                    >
                       <MasterPaneContext value={masterPath ?? null}>
                         {/* Its own boundary: the root's queries must not blank the detail. */}
                         <Suspense fallback={null}>
