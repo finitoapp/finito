@@ -1,20 +1,20 @@
 import {
+  Children,
   createContext,
   isValidElement,
   type ReactNode,
   useContext,
   useEffect,
   useId,
-  useRef,
   useState,
 } from "react"
 import { type GetProps, styled, Text, View } from "tamagui"
-import { control, fontSize, fontWeight, shape } from "../../theme/tokens.ts"
+import { fontSize, fontWeight } from "../../theme/tokens.ts"
 import {
-  type PressFillColors,
-  pressFillClause,
-  useFastTransition,
-} from "./press-fill.tsx"
+  RadioGroupItem,
+  RadioGroupItemCard,
+  type RadioGroupItemProps,
+} from "./radio-group.tsx"
 
 /**
  * Web `apps/web-app/src/components/ui/field.tsx`: the same parts, in
@@ -40,14 +40,9 @@ import {
  * has no `responsive` value: a phone is always the narrow layout.
  *
  * Choice card: as on web, a `FieldLabel` around a `Field` is a card the
- * whole of which presses the control inside it (`ui/radio-group`'s
- * `RadioGroupItem`), which hands the card its state through
- * `useFieldLabelControl` where web's `<label htmlFor>` reaches its input.
- * Web draws `rounded-lg border p-2.5`, checked `bg-primary/5
- * border-primary/30`; here, without borders, a `surface-raised` fill,
- * checked the `primary-10` tint, 12 round, at least 56 high, 12 inside. The
- * card is the one element a screen reader reads, with the control's role and
- * checked state; the control inside it is hidden from it.
+ * whole of which presses the control inside it. The only one the kit draws
+ * is a radio's: a `Field` holding a `RadioGroupItem` makes the card that
+ * item, `ui/radio-group`'s `RadioGroupItemCard` (which says how it looks).
  */
 
 interface FieldLabelContextValue {
@@ -126,90 +121,17 @@ const FieldLabelText = styled(Text, {
   color: "foreground-70",
 })
 
-/** What a control inside a choice card tells the card about itself. */
-export interface FieldLabelControl {
-  readonly role: "radio" | "checkbox"
-  readonly checked: boolean
-  readonly disabled: boolean
-  readonly onPress: () => void
-}
-
-const FieldLabelControlContext = createContext<
-  ((control: FieldLabelControl | undefined) => void) | undefined
->(undefined)
-
-/**
- * Hands the choice card around a control its state and press, as web's
- * `<label>` forwards a click to its control. Returns whether the control is
- * in a card, which then draws the press target and reads it to screen readers.
- */
-export function useFieldLabelControl({
-  role,
-  checked,
-  disabled,
-  onPress,
-}: FieldLabelControl): boolean {
-  const register = useContext(FieldLabelControlContext)
-  const onPressRef = useRef(onPress)
-  useEffect(() => {
-    onPressRef.current = onPress
-  })
-  useEffect(() => {
-    register?.({ role, checked, disabled, onPress: () => onPressRef.current() })
-  }, [register, role, checked, disabled])
-  useEffect(
-    () => (register === undefined ? undefined : () => register(undefined)),
-    [register]
+/** The props of the `RadioGroupItem` directly inside a `Field` child. */
+function cardRadioItem(children: ReactNode): RadioGroupItemProps | undefined {
+  if (
+    !isValidElement<{ readonly children?: ReactNode }>(children) ||
+    children.type !== Field
   )
-  return register !== undefined
-}
-
-const FieldLabelCardFrame = styled(View, {
-  name: "FieldLabelCard",
-  minH: control.lg,
-  justify: "center",
-  px: 12,
-  py: 10,
-  rounded: shape.control,
-  cursor: "web:pointer",
-  // At rest too, so enabling fades back (`useKitTransition`).
-  opacity: 1,
-
-  variants: {
-    disabled: { true: { opacity: 0.5, pointerEvents: "none" } },
-  } as const,
-})
-
-/**
- * The card's fill at rest and pressed (or hovered, on web), faded by the
- * kit's `fast` transition (`press-fill.tsx`).
- */
-const cardFills = {
-  unchecked: { rest: "surface-raised", pressed: "neutral-soft" },
-  checked: { rest: "primary-10", pressed: "primary-15" },
-} as const satisfies Record<string, PressFillColors>
-
-function FieldLabelCard({ children }: { readonly children: ReactNode }) {
-  const [control, setControl] = useState<FieldLabelControl>()
-  const checked = control?.checked ?? false
-  const disabled = control?.disabled ?? false
-  const fill = cardFills[checked ? "checked" : "unchecked"]
-  const transition = useFastTransition()
-  return (
-    <FieldLabelControlContext value={setControl}>
-      <FieldLabelCardFrame
-        disabled={disabled}
-        bg={pressFillClause(fill)}
-        transition={transition}
-        onPress={disabled ? undefined : control?.onPress}
-        role={control?.role}
-        aria-checked={checked}
-        aria-disabled={disabled}
-      >
-        {children}
-      </FieldLabelCardFrame>
-    </FieldLabelControlContext>
+    return undefined
+  const item = Children.toArray(children.props.children).find(
+    (child) => isValidElement(child) && child.type === RadioGroupItem
   )
+  return isValidElement<RadioGroupItemProps>(item) ? item.props : undefined
 }
 
 export function FieldLabel(props: GetProps<typeof FieldLabelText>) {
@@ -219,9 +141,15 @@ export function FieldLabel(props: GetProps<typeof FieldLabelText>) {
   useEffect(() => {
     setText?.(text)
   }, [setText, text])
-  // Web's `has-[>[data-slot=field]]`: a label around a field is a card.
-  if (isValidElement(props.children) && props.children.type === Field)
-    return <FieldLabelCard>{props.children}</FieldLabelCard>
+  // Web's `has-[>[data-slot=field]]`: a label around a field is a card,
+  // here the radio item the field holds.
+  const item = cardRadioItem(props.children)
+  if (item !== undefined)
+    return (
+      <RadioGroupItemCard value={item.value} disabled={item.disabled}>
+        {props.children}
+      </RadioGroupItemCard>
+    )
   return <FieldLabelText id={field?.id} {...props} />
 }
 
