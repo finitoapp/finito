@@ -1,6 +1,8 @@
+import { type SqliteBoolean, sqliteFalse } from "@evolu/common"
 import { z } from "zod"
 
 import { jsonCodec } from "../../zod-utils.ts"
+import { type TipEntry, TipEntrySchema } from "./app-settings-types.ts"
 
 export const maxTipPresetCount = 4
 
@@ -55,3 +57,38 @@ export const stringifyTipPercentages = (
 export const stringifyTipFixedAmounts = (
   values: ReadonlyArray<number>
 ): string => z.encode(TipFixedAmountsJson, values)
+
+/**
+ * The shares of the order, in percent, the staff can have a tip confirmed
+ * above (payment/0036); `0` is never.
+ */
+export const tipConfirmAbovePercentOptions = [20, 30, 50, 0] as const
+
+export const defaultTipConfirmAbovePercent = 30
+
+/** How the staff type a tip, with the defaults filled in for `null`. */
+export interface TipEntrySettings {
+  readonly entry: TipEntry
+  readonly roundUpEnabled: boolean
+  /** `0` means a tip is never confirmed. */
+  readonly confirmAbovePercent: number
+}
+
+/**
+ * Reads the tip entry columns (payment/0036). A column still `null` takes
+ * its default, and so does an entry another build of the app wrote, which
+ * the query does not check.
+ */
+export const readTipEntrySettings = (settings: {
+  readonly tipEntry: string | null
+  readonly tipRoundUpEnabled: SqliteBoolean | null
+  readonly tipConfirmAbovePercent: number | null
+}): TipEntrySettings => {
+  const entry = TipEntrySchema.safeParse(settings.tipEntry)
+  return {
+    entry: entry.success ? entry.data : "customer",
+    roundUpEnabled: settings.tipRoundUpEnabled !== sqliteFalse,
+    confirmAbovePercent:
+      settings.tipConfirmAbovePercent ?? defaultTipConfirmAbovePercent,
+  }
+}

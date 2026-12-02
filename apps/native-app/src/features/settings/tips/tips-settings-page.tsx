@@ -13,21 +13,19 @@ import {
   maxTipPresetCount,
   parseTipFixedAmounts,
   parseTipPercentages,
+  readTipEntrySettings,
 } from "@payky/core/modules/app-settings/app-settings-tips"
 import { Integer } from "@payky/core/modules/shared/schema"
 import Plus from "lucide-react-native/icons/plus"
 import RotateCcw from "lucide-react-native/icons/rotate-ccw"
-import Trash from "lucide-react-native/icons/trash"
+import X from "lucide-react-native/icons/x"
 import { useState } from "react"
-import { Text, YStack } from "tamagui"
+import { Text, XStack, YStack } from "tamagui"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { Screen } from "../../../components/screen.tsx"
-import {
-  SettingsTile,
-  SettingsTileList,
-} from "../../../components/settings-tile.tsx"
 import { SwitchRow } from "../../../components/switch-row.tsx"
 import { Button } from "../../../components/ui/button.tsx"
+import { Card, CardContent } from "../../../components/ui/card.tsx"
 import { Field, FieldError, FieldLabel } from "../../../components/ui/field.tsx"
 import { Input } from "../../../components/ui/input.tsx"
 import { Skeleton } from "../../../components/ui/skeleton.tsx"
@@ -38,6 +36,7 @@ import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useLocale, useTranslation } from "../../../hooks/use-translation.ts"
 import { formatMoney } from "../../../lib/format-money.ts"
 import { control, fontSize, shape } from "../../../theme/tokens.ts"
+import { TipCustomerPreview, TipEntrySettings } from "./tip-entry-settings.tsx"
 
 /** Smallest first, so the payment screen's options read in order. */
 const ascending = (presets: ReadonlyArray<number>) =>
@@ -48,7 +47,8 @@ const ascending = (presets: ReadonlyArray<number>) =>
  * change is written the moment it is made, and the presets are kept in
  * ascending order. No card, no descriptions (fazole-ui-minimal-copy).
  *
- * The presets show only while tips are on, as they do nothing otherwise.
+ * Who types the tip shows while tips are on (`TipEntrySettings`), and the
+ * presets only while the customer does, as they do nothing otherwise.
  * Removing a preset and resetting to the defaults are confirmed first; the
  * reset replaces the presets only and leaves tips on or off as they are.
  * Until the settings are read, a skeleton holds the switch's place.
@@ -79,6 +79,9 @@ function TipsSettingsForm({
     | "presetTipFixedAmountsJson"
     | "presetTipPercentagesJson"
     | "tipsEnabled"
+    | "tipEntry"
+    | "tipRoundUpEnabled"
+    | "tipConfirmAbovePercent"
   >
 }) {
   const runToast = useRunToast()
@@ -128,10 +131,12 @@ function TipsSettingsForm({
     const result = addTipPercentage(percentages, percentageInput)
     if (!result.ok) {
       setPercentageError(result.errorKey)
-      return
+      return false
     }
     setPercentageError(null)
-    if (await save({ percentages: result.presets })) setPercentageInput("")
+    const saved = await save({ percentages: result.presets })
+    if (saved) setPercentageInput("")
+    return saved
   }
 
   const addFixedAmount = async () => {
@@ -142,10 +147,12 @@ function TipsSettingsForm({
     )
     if (!result.ok) {
       setFixedAmountError(result.errorKey)
-      return
+      return false
     }
     setFixedAmountError(null)
-    if (await save({ fixedAmounts: result.presets })) setFixedAmountInput("")
+    const saved = await save({ fixedAmounts: result.presets })
+    if (saved) setFixedAmountInput("")
+    return saved
   }
 
   const resetToDefaults = async () => {
@@ -192,18 +199,31 @@ function TipsSettingsForm({
   }
 
   return (
-    <YStack gap={24}>
-      <SwitchRow
-        label={t("settings.tips.enabled.label")}
-        checked={enabledChoice.value}
-        disabled={enabledChoice.saving}
-        onCheckedChange={(next) => {
-          void enabledChoice.choose(next)
-        }}
-      />
+    <YStack gap={20}>
+      <Card size="sm">
+        <CardContent>
+          <SwitchRow
+            label={t("settings.tips.enabled.label")}
+            checked={enabledChoice.value}
+            disabled={enabledChoice.saving}
+            onCheckedChange={(next) => {
+              void enabledChoice.choose(next)
+            }}
+          />
+        </CardContent>
+      </Card>
 
-      {enabledChoice.value ? (
+      {enabledChoice.value ? <TipEntrySettings settings={settings} /> : null}
+
+      {enabledChoice.value &&
+      readTipEntrySettings(settings).entry === "customer" ? (
         <>
+          <TipCustomerPreview
+            currency={settings.fiatCurrency}
+            percentages={percentages}
+            fixedAmounts={fixedAmounts}
+          />
+
           <TipPresetField
             addLabel={t("settings.tips.percentages.add")}
             disabled={pending}
@@ -212,7 +232,7 @@ function TipsSettingsForm({
             inputValue={percentageInput}
             label={t("settings.tips.percentages.label")}
             maximumKey="settings.tips.percentages.maximum"
-            onAdd={() => void addPercentage()}
+            onAdd={addPercentage}
             onInputChange={(value) => {
               setPercentageInput(value)
               setPercentageError(null)
@@ -233,7 +253,7 @@ function TipsSettingsForm({
             inputValue={fixedAmountInput}
             label={t("settings.tips.fixedAmounts.label")}
             maximumKey="settings.tips.fixedAmounts.maximum"
-            onAdd={() => void addFixedAmount()}
+            onAdd={addFixedAmount}
             onInputChange={(value) => {
               setFixedAmountInput(value)
               setFixedAmountError(null)
@@ -263,10 +283,10 @@ function TipsSettingsForm({
 }
 
 /**
- * One list of presets, each a tile with its labelled remove and, while
- * there is room for another (`maxTipPresetCount`), the input and the Add
- * button under it; once the list is full, the limit in their place, so they
- * do not vanish without a word.
+ * One list of presets as chips, each with its labelled remove, then an Add
+ * chip while there is room for another (`maxTipPresetCount`) that opens the
+ * input and its Add button under the chips; once the list is full, the
+ * limit in its place, so it does not vanish without a word.
  */
 function TipPresetField({
   addLabel,
@@ -290,7 +310,8 @@ function TipPresetField({
   readonly inputValue: string
   readonly label: string
   readonly maximumKey: TipPresetError
-  readonly onAdd: () => void
+  /** Resolves `true` once the preset is stored. */
+  readonly onAdd: () => Promise<boolean>
   readonly onInputChange: (value: string) => void
   readonly onRemove: (value: number, text: string) => void
   readonly placeholder: string
@@ -298,37 +319,45 @@ function TipPresetField({
   readonly renderPreset: (value: number) => string
 }) {
   const { t } = useTranslation()
+  const [adding, setAdding] = useState(false)
   const full = presets.length >= maxTipPresetCount
+  const add = async () => {
+    if (await onAdd()) setAdding(false)
+  }
 
   return (
     <Field>
       <FieldLabel>{label}</FieldLabel>
-      {presets.length === 0 ? null : (
-        <SettingsTileList>
-          {presets.map((value) => {
-            const text = renderPreset(value)
-            return (
-              <SettingsTile
-                key={value}
-                title={text}
-                trailing={
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    label={t("settings.tips.preset.removeLabel")}
-                    aria-label={t("settings.tips.preset.remove", {
-                      value: text,
-                    })}
-                    disabled={disabled}
-                    iconStart={Trash}
-                    onPress={() => onRemove(value, text)}
-                  />
-                }
-              />
-            )
-          })}
-        </SettingsTileList>
-      )}
+      <XStack flexWrap="wrap" gap={8}>
+        {presets.map((value) => {
+          const text = renderPreset(value)
+          return (
+            <Button
+              key={value}
+              size="sm"
+              variant="outline"
+              rounded={shape.pill}
+              label={text}
+              aria-label={t("settings.tips.preset.remove", { value: text })}
+              disabled={disabled}
+              iconEnd={X}
+              onPress={() => onRemove(value, text)}
+            />
+          )
+        })}
+        {full || adding ? null : (
+          <Button
+            size="sm"
+            variant="secondary"
+            rounded={shape.pill}
+            label={t("settings.tips.preset.add")}
+            aria-label={addLabel}
+            iconStart={Plus}
+            disabled={disabled}
+            onPress={() => setAdding(true)}
+          />
+        )}
+      </XStack>
       {full ? (
         <Text
           fontSize={fontSize.sm}
@@ -337,26 +366,29 @@ function TipPresetField({
         >
           {t(maximumKey)}
         </Text>
-      ) : (
-        <>
-          <Input
-            value={inputValue}
-            disabled={disabled}
-            keyboardType={keyboardType}
-            invalid={error !== null}
-            placeholder={placeholder}
-            onChangeText={onInputChange}
-            onSubmitEditing={onAdd}
-          />
+      ) : adding ? (
+        <XStack gap={8}>
+          <YStack flex={1}>
+            <Input
+              value={inputValue}
+              disabled={disabled}
+              keyboardType={keyboardType}
+              invalid={error !== null}
+              placeholder={placeholder}
+              autoFocus
+              onChangeText={onInputChange}
+              onSubmitEditing={() => void add()}
+            />
+          </YStack>
           <Button
-            label={addLabel}
+            label={t("settings.tips.preset.add")}
+            aria-label={addLabel}
             iconStart={Plus}
-            variant="outline"
             disabled={disabled}
-            onPress={onAdd}
+            onPress={() => void add()}
           />
-        </>
-      )}
+        </XStack>
+      ) : null}
       <FieldError>{error === null ? undefined : t(error)}</FieldError>
     </Field>
   )

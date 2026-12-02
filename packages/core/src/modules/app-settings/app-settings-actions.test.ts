@@ -36,6 +36,7 @@ import {
   setEnabledHomeModes,
   setFeatureEnabled,
   setKeypadTaxRate,
+  updateTipEntrySettings,
   updateTipSettings,
 } from "./app-settings-actions.ts"
 import { settingsQuery } from "./app-settings-queries.ts"
@@ -81,6 +82,40 @@ describe("tip settings actions", () => {
           tipsEnabled: 0,
           presetTipPercentagesJson: "[10,20]",
           presetTipFixedAmountsJson: "[2500,5000]",
+        }),
+      ])
+  })
+})
+
+describe("updateTipEntrySettings", () => {
+  test("writes only the tip entry fields it is given", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    await using run = testCreateRun(evoluTestDeps(evolu))
+
+    await run.orThrow(
+      completeOnboarding({
+        fiatCurrency: "CZK",
+        defaultPaymentMethod,
+        paymentMethodOrderJson: JSON.stringify(defaultPaymentMethodOrder),
+      })
+    )
+    await run.ok(updateTipEntrySettings({ entry: "staff" }))
+    await run.ok(
+      updateTipEntrySettings({
+        roundUpEnabled: false,
+        confirmAbovePercent: NonNegativeInteger(50),
+      })
+    )
+
+    await expect
+      .poll(() => evolu.loadQuery(settingsQuery))
+      .toEqual([
+        expect.objectContaining({
+          tipsEnabled: 1,
+          tipEntry: "staff",
+          tipRoundUpEnabled: 0,
+          tipConfirmAbovePercent: 50,
         }),
       ])
   })

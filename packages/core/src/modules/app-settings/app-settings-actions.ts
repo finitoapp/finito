@@ -42,6 +42,7 @@ import {
   type FiatCurrency,
   type Iban,
   type NonEmptyString255,
+  type NonNegativeInteger,
   TimestampMs,
 } from "../shared/schema.ts"
 import { seedTaxRatesForCountry } from "../tax-rate/tax-rate-actions.ts"
@@ -63,6 +64,7 @@ import type {
   FeatureToggle,
   OnboardingStarterItem,
   TerminalHomeMode,
+  TipEntry,
 } from "./app-settings-types.ts"
 import {
   createDefaultSettings,
@@ -186,6 +188,31 @@ export const updateTipSettings =
         tipsEnabled: input.enabled ? sqliteTrue : sqliteFalse,
         presetTipPercentagesJson: stringifyTipPercentages(input.percentages),
         presetTipFixedAmountsJson: stringifyTipFixedAmounts(input.fixedAmounts),
+      })
+    )
+
+/**
+ * Saves how the staff type a tip (payment/0036). Only the fields given are
+ * written, each its own column, so two devices changing two of them never
+ * lose either write.
+ */
+export const updateTipEntrySettings =
+  (input: {
+    readonly entry?: TipEntry
+    readonly roundUpEnabled?: boolean
+    readonly confirmAbovePercent?: NonNegativeInteger
+  }): Task<AppSettingsId, never, EvoluDep & EvoluOwnerDep> =>
+  async (run) =>
+    await run(
+      updateSettings({
+        tipEntry: input.entry,
+        tipRoundUpEnabled:
+          input.roundUpEnabled === undefined
+            ? undefined
+            : input.roundUpEnabled
+              ? sqliteTrue
+              : sqliteFalse,
+        tipConfirmAbovePercent: input.confirmAbovePercent,
       })
     )
 

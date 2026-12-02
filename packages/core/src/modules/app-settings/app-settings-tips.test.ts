@@ -5,6 +5,7 @@ import {
   defaultTipPercentages,
   parseTipFixedAmounts,
   parseTipPercentages,
+  readTipEntrySettings,
   stringifyTipFixedAmounts,
   stringifyTipPercentages,
 } from "./app-settings-tips.ts"
@@ -32,5 +33,42 @@ describe("tip preset settings", () => {
     expect(() => stringifyTipPercentages([1, 2, 3, 4, 5])).toThrow()
     expect(() => stringifyTipFixedAmounts([1000, 1000])).toThrow()
     expect(() => stringifyTipFixedAmounts([0])).toThrow()
+  })
+})
+
+describe("readTipEntrySettings", () => {
+  test("lets the customer type the tip until the account chooses", () => {
+    expect(
+      readTipEntrySettings({
+        tipEntry: null,
+        tipRoundUpEnabled: null,
+        tipConfirmAbovePercent: null,
+      })
+    ).toEqual({
+      entry: "customer",
+      roundUpEnabled: true,
+      confirmAbovePercent: 30,
+    })
+  })
+
+  test("reads the staff's entry as stored and refuses an unknown one", () => {
+    expect(
+      readTipEntrySettings({
+        tipEntry: "staff",
+        tipRoundUpEnabled: 0,
+        tipConfirmAbovePercent: 0,
+      })
+    ).toEqual({ entry: "staff", roundUpEnabled: false, confirmAbovePercent: 0 })
+    expect(
+      readTipEntrySettings({
+        tipEntry: "waiter",
+        tipRoundUpEnabled: 1,
+        tipConfirmAbovePercent: 50,
+      })
+    ).toEqual({
+      entry: "customer",
+      roundUpEnabled: true,
+      confirmAbovePercent: 50,
+    })
   })
 })

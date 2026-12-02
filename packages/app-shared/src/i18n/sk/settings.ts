@@ -1262,6 +1262,29 @@ export const skSettings = {
   "settings.tips.save": "Uložiť tringelty",
   "settings.tips.saved": "Nastavenie tringeltu uložené.",
   "settings.tips.title": "Tringelty",
+  "settings.tips.entry.customer.description":
+    "Vyberie si ho sám na displeji, ktorý mu otočíte.",
+  "settings.tips.entry.staff.description":
+    "Zadáte, koľko zákazník zaplatí celkom.",
+  "settings.tips.staff.roundUp.description":
+    "Nad klávesnicou ponúkne {totals}, stačí ťuknúť.",
+  "settings.tips.staff.howItWorks": "Ako to funguje",
+  "settings.tips.staff.example.order": "Účet",
+  "settings.tips.staff.example.said": "„Tak za {amount}“",
+  "settings.tips.staff.example.tip": "Tringelt",
+  "settings.tips.staff.explanation":
+    "Po účte sa otvorí klávesnica so sumou účtu. Zadáte, čo zákazník povedal, a rozdiel je tringelt.",
+  "settings.tips.staff.section": "Pri zadávaní",
+  "settings.tips.preview.title": "Takto to uvidí zákazník",
+  "settings.tips.preset.add": "Pridať",
+  "settings.tips.entry.label": "Kto zadáva tringelt",
+  "settings.tips.entry.customer.label": "Zákazník",
+  "settings.tips.entry.staff.label": "Obsluha",
+  "settings.tips.staff.roundUp.label": "Ponúkať zaokrúhlenie",
+  "settings.tips.staff.confirm.label": "Overiť vysoký tringelt",
+  "settings.tips.staff.confirm.description":
+    "Opýta sa, keď tringelt prekročí túto časť účtu. Zachytí preklep ako 2 000 namiesto 200.",
+  "settings.tips.staff.confirm.never": "Nikdy",
   "settings.title": "Nastavenia",
   "settings.withdrawals.description":
     "Odoslať bitcoin zo Spark účtu on-chain alebo cez Lightning",

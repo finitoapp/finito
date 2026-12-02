@@ -44,6 +44,8 @@ export const EnabledHomeModesJson = jsonCodec(
  * `websiteEnabled`, `openingHoursEnabled`, `offerEnabled`,
  * `receiptPrinterEnabled` and `reservationEnabled` are left out: `null` means
  * the feature is off.
+ * `tipEntry`, `tipRoundUpEnabled` and `tipConfirmAbovePercent` are left out:
+ * `null` means their defaults (`readTipEntrySettings`).
  */
 /** The fiat currency an account works in before its settings row exists. */
 export const defaultFiatCurrency = FiatCurrency.CZK
@@ -66,6 +68,9 @@ export const createDefaultSettings = (): Omit<
   | "offerEnabled"
   | "receiptPrinterEnabled"
   | "reservationEnabled"
+  | "tipEntry"
+  | "tipRoundUpEnabled"
+  | "tipConfirmAbovePercent"
 > => ({
   id: settingsId,
   onboardingCompleted: null,

@@ -203,6 +203,18 @@ export const viPayment = {
   "paymentTip.orderTotal": "Tổng đơn",
   "paymentTip.percentages": "Tiền tip theo phần trăm",
   "paymentTip.title": "Bạn có muốn thêm tiền tip không?",
+  "paymentTip.staff.title": "Khách trả tổng cộng",
+  "paymentTip.staff.tip": "Tiền tip +{amount} · {share}",
+  "paymentTip.staff.belowOrder": "Ít hơn hóa đơn",
+  "paymentTip.staff.roundedTotals": "Số tiền làm tròn",
+  "paymentTip.staff.charge": "Thu {amount}",
+  "paymentTip.staff.chargeNoTip": "Không tip · {amount}",
+  "paymentTip.staff.atLeast": "Nhập ít nhất {amount}",
+  "paymentTip.staff.confirm.title": "Thu {amount}?",
+  "paymentTip.staff.confirm.description":
+    "Tiền tip {tip} bằng {share} hóa đơn.",
+  "paymentTip.staff.confirm.confirm": "Thu {amount}",
+  "paymentTip.staff.confirm.cancel": "Sửa số tiền",
   "paymentWait.back": "Quay lại máy thu tiền",
   "paymentWait.boltCard.awaitingSettlement":
     "Thẻ đã được chấp nhận, đang chờ thanh toán...",

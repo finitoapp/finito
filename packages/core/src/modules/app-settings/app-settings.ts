@@ -4,12 +4,14 @@ import { standardSchemaToZod } from "../../zod-utils.ts"
 import {
   FiatCurrencySchema,
   type InferTable,
+  NonNegativeIntegerSchema,
   TimestampMsSchema,
 } from "../shared/schema.ts"
 import { TaxRateId } from "../tax-rate/tax-rate-types.ts"
 import {
   AppSettingsId,
   DefaultPaymentMethodSchema,
+  TipEntrySchema,
 } from "./app-settings-types.ts"
 
 export const appSettings = {
@@ -19,6 +21,24 @@ export const appSettings = {
   tipsEnabled: SqliteBoolean,
   presetTipPercentagesJson: z.string(),
   presetTipFixedAmountsJson: z.string(),
+  /**
+   * Who types the tip (payment/0036); `null` means the customer, as every
+   * account did before the column existed. Nullable and left out of
+   * `settingsQuery`'s filter like `enabledHomeModesJson`. Read it through
+   * `readTipEntrySettings`, which also refuses a value another build wrote.
+   */
+  tipEntry: TipEntrySchema.nullable(),
+  /**
+   * Whether the staff's total offers rounded totals to tap (payment/0036);
+   * `null` means on.
+   */
+  tipRoundUpEnabled: standardSchemaToZod(SqliteBoolean).nullable(),
+  /**
+   * Above what share of the order, in percent, a tip the staff typed is
+   * confirmed before it is charged (payment/0036); `0` means never and
+   * `null` the default, `defaultTipConfirmAbovePercent`.
+   */
+  tipConfirmAbovePercent: NonNegativeIntegerSchema.nullable(),
   paymentMethodOrderJson: z.string(),
   defaultPaymentMethod: DefaultPaymentMethodSchema,
   /**

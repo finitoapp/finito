@@ -201,6 +201,18 @@ export const enPayment = {
   "paymentTip.orderTotal": "Order total",
   "paymentTip.percentages": "Percentage tips",
   "paymentTip.title": "Would you like to add a tip?",
+  "paymentTip.staff.title": "Customer pays in total",
+  "paymentTip.staff.tip": "Tip +{amount} · {share}",
+  "paymentTip.staff.belowOrder": "Less than the order",
+  "paymentTip.staff.roundedTotals": "Rounded totals",
+  "paymentTip.staff.charge": "Charge {amount}",
+  "paymentTip.staff.chargeNoTip": "No tip · {amount}",
+  "paymentTip.staff.atLeast": "Enter at least {amount}",
+  "paymentTip.staff.confirm.title": "Charge {amount}?",
+  "paymentTip.staff.confirm.description":
+    "The tip of {tip} is {share} of the order.",
+  "paymentTip.staff.confirm.confirm": "Charge {amount}",
+  "paymentTip.staff.confirm.cancel": "Fix the amount",
   "paymentWait.back": "Back to terminal",
   "paymentWait.boltCard.awaitingSettlement":
     "Card accepted, waiting for the payment...",
