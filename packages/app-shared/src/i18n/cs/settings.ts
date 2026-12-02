@@ -1256,6 +1256,29 @@ export const csSettings = {
   "settings.tips.save": "Uložit spropitné",
   "settings.tips.saved": "Nastavení spropitného uloženo.",
   "settings.tips.title": "Spropitné",
+  "settings.tips.entry.customer.description":
+    "Vybere si ho sám na displeji, který mu otočíte.",
+  "settings.tips.entry.staff.description":
+    "Zadáte, kolik zákazník zaplatí celkem.",
+  "settings.tips.staff.roundUp.description":
+    "Nad klávesnicí nabídne {totals}, stačí klepnout.",
+  "settings.tips.staff.howItWorks": "Jak to funguje",
+  "settings.tips.staff.example.order": "Účet",
+  "settings.tips.staff.example.said": "„Tak za {amount}“",
+  "settings.tips.staff.example.tip": "Spropitné",
+  "settings.tips.staff.explanation":
+    "Po účtu se otevře klávesnice s částkou účtu. Zadáte, co zákazník řekl, a rozdíl je spropitné.",
+  "settings.tips.staff.section": "Při zadávání",
+  "settings.tips.preview.title": "Takhle to uvidí zákazník",
+  "settings.tips.preset.add": "Přidat",
+  "settings.tips.entry.label": "Kdo zadává spropitné",
+  "settings.tips.entry.customer.label": "Zákazník",
+  "settings.tips.entry.staff.label": "Obsluha",
+  "settings.tips.staff.roundUp.label": "Nabízet zaokrouhlení",
+  "settings.tips.staff.confirm.label": "Ověřit vysoké spropitné",
+  "settings.tips.staff.confirm.description":
+    "Zeptá se, když spropitné přesáhne tuto část účtu. Chytí překlep jako 2 000 místo 200.",
+  "settings.tips.staff.confirm.never": "Nikdy",
   "settings.title": "Nastavení",
   "settings.withdrawals.description":
     "Odeslat bitcoin ze Spark účtu on-chain nebo přes Lightning",

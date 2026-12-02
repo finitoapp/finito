@@ -5,7 +5,10 @@ import {
   formatAmountInputParts,
   getDecimalSeparator,
 } from "@payky/app-shared/amount-entry"
-import { decimalAmountToMinorUnits } from "@payky/core/modules/shared/money"
+import {
+  decimalAmountToMinorUnits,
+  minorUnitsToDecimalString,
+} from "@payky/core/modules/shared/money"
 import {
   type FiatCurrency,
   NonNegativeInteger,
@@ -26,6 +29,30 @@ import { fontSize, fontWeight, radius } from "../../theme/tokens.ts"
 import { useKeypadKeyboard } from "./use-keypad-keyboard.ts"
 
 type AmountInputAtom = PrimitiveAtom<string>
+
+/**
+ * The amount the keypad stands at: the typed one, or `emptyAmount` while
+ * nothing is typed; `null` when neither gives one.
+ */
+export const readKeypadAmount = ({
+  amountInput,
+  currency,
+  emptyAmount,
+}: {
+  readonly amountInput: string
+  readonly currency: FiatCurrency
+  readonly emptyAmount: NonNegativeInteger | undefined
+}): NonNegativeInteger | null => {
+  if (amountInput === "" && emptyAmount !== undefined) return emptyAmount
+  const amount = decimalAmountToMinorUnits({ currency, value: amountInput })
+  return amount === null ? null : NonNegativeInteger(amount)
+}
+
+/** What the submit button says, and whether it is off, for an amount. */
+export interface KeypadSubmit {
+  readonly label: string
+  readonly disabled: boolean
+}
 
 /**
  * Resolves once a frame has passed since the call, so a state set before it
@@ -79,6 +106,10 @@ const bubbleKeyframes = {
  * it rendered the keypad a second time before the next screen could (on a
  * PAX A920Pro the tip step came ~450 ms later and the button looked idle
  * for ~0.8 s in between).
+ *
+ * The staff's tip step (payment/0036) stands at the order while nothing is
+ * typed (`emptyAmount`), names its button after the amount
+ * (`describeSubmit`) and says the tip under it (`belowAmount`).
  */
 export function AmountKeypad({
   amountInputAtom,
@@ -86,6 +117,9 @@ export function AmountKeypad({
   submitLabel,
   onSubmit,
   header,
+  emptyAmount,
+  describeSubmit,
+  belowAmount,
 }: {
   readonly amountInputAtom: AmountInputAtom
   readonly currency: FiatCurrency
@@ -94,6 +128,12 @@ export function AmountKeypad({
   readonly onSubmit: (amount: NonNegativeInteger) => Promise<boolean> | boolean
   /** Drawn above the amount; an empty spacer when left out. */
   readonly header?: ReactNode
+  /** Shown, and submitted, while nothing is typed. */
+  readonly emptyAmount?: NonNegativeInteger
+  /** Overrides `submitLabel`, and can turn the button off, per amount. */
+  readonly describeSubmit?: (amount: NonNegativeInteger) => KeypadSubmit
+  /** Drawn under the amount. */
+  readonly belowAmount?: ReactNode
 }) {
   const [pending, setPending] = useState(false)
   // The ref closes the window before `pending` re-renders: a double tap
@@ -132,7 +172,14 @@ export function AmountKeypad({
   return (
     <YStack flex={1} justify="space-between">
       {header ?? <YStack />}
-      <AmountDisplay amountInputAtom={amountInputAtom} currency={currency} />
+      <YStack gap={12}>
+        <AmountDisplay
+          amountInputAtom={amountInputAtom}
+          currency={currency}
+          emptyAmount={emptyAmount}
+        />
+        {belowAmount}
+      </YStack>
       <Keys amountInputAtom={amountInputAtom} currency={currency} />
       <ChargeButton
         amountInputAtom={amountInputAtom}
@@ -140,6 +187,8 @@ export function AmountKeypad({
         label={submitLabel}
         pending={pending}
         onCharge={handleCharge}
+        emptyAmount={emptyAmount}
+        describeSubmit={describeSubmit}
       />
     </YStack>
   )
@@ -148,12 +197,18 @@ export function AmountKeypad({
 const AmountDisplay = memo(function AmountDisplay({
   amountInputAtom,
   currency,
+  emptyAmount,
 }: {
   readonly amountInputAtom: AmountInputAtom
   readonly currency: FiatCurrency
+  readonly emptyAmount: NonNegativeInteger | undefined
 }) {
-  const amountInput = useAtomValue(amountInputAtom)
+  const typed = useAtomValue(amountInputAtom)
   const locale = useLocale()
+  const amountInput =
+    typed === "" && emptyAmount !== undefined
+      ? minorUnitsToDecimalString({ value: emptyAmount, currency })
+      : typed
   const parts = formatAmountInputParts(amountInput, currency, locale)
 
   const pulse = useChangePulse(parts.text)
@@ -319,18 +374,29 @@ function KeypadKey({
 function ChargeButton({
   amountInputAtom,
   currency,
-  label,
+  label: submitLabel,
   pending,
   onCharge,
+  emptyAmount,
+  describeSubmit,
 }: {
   readonly amountInputAtom: AmountInputAtom
   readonly currency: FiatCurrency
   readonly label: string
   readonly pending: boolean
   readonly onCharge: (minor: number) => void
+  readonly emptyAmount: NonNegativeInteger | undefined
+  readonly describeSubmit:
+    | ((amount: NonNegativeInteger) => KeypadSubmit)
+    | undefined
 }) {
   const amountInput = useAtomValue(amountInputAtom)
-  const amount = decimalAmountToMinorUnits({ currency, value: amountInput })
+  const amount = readKeypadAmount({ amountInput, currency, emptyAmount })
+  const submit =
+    amount === null || describeSubmit === undefined
+      ? { label: submitLabel, disabled: amount === null }
+      : describeSubmit(amount)
+  const label = submit.label
 
   return (
     <Button
@@ -339,9 +405,9 @@ function ChargeButton({
       rounded={radius.full}
       aria-label={label}
       pending={pending}
-      disabled={amount === null}
+      disabled={submit.disabled}
       onPress={() => {
-        if (amount === null) return
+        if (amount === null || submit.disabled) return
         hapticButtonPress()
         onCharge(amount)
       }}

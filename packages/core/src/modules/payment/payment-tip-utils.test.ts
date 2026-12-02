@@ -6,6 +6,8 @@ import {
   calculatePaymentBaseAmount,
   calculatePercentageTipAmount,
   calculateTipPercentage,
+  isTipAboveConfirmLimit,
+  suggestRoundedTotals,
 } from "./payment-tip-utils.ts"
 
 describe("calculatePercentageTipAmount", () => {
@@ -104,4 +106,43 @@ describe("calculateTipPercentage", () => {
       })
     ).toBeNull()
   })
+})
+
+describe("suggestRoundedTotals", () => {
+  test.each([
+    { amount: 18000, totals: [19000, 20000, 25000] },
+    { amount: 18050, totals: [19000, 20000, 25000] },
+    { amount: 42000, totals: [43000, 44000, 45000, 50000] },
+    { amount: 9500, totals: [10000, 11000, 12000, 13000] },
+    { amount: 123400, totals: [130000, 140000, 150000] },
+    { amount: 500, totals: [600, 700] },
+    { amount: 0, totals: [] },
+  ])("offers $totals above an order of $amount", ({ amount, totals }) => {
+    expect(
+      suggestRoundedTotals({
+        amount: NonNegativeInteger(amount),
+        currency: "CZK",
+      })
+    ).toEqual(totals)
+  })
+})
+
+describe("isTipAboveConfirmLimit", () => {
+  test.each([
+    { tipAmount: 5400, percent: 30, above: false },
+    { tipAmount: 5401, percent: 30, above: true },
+    { tipAmount: 182000, percent: 50, above: true },
+    { tipAmount: 182000, percent: 0, above: false },
+  ])(
+    "asks about a tip of $tipAmount on 18000 above $percent %: $above",
+    ({ tipAmount, percent, above }) => {
+      expect(
+        isTipAboveConfirmLimit({
+          amount: NonNegativeInteger(18000),
+          tipAmount: NonNegativeInteger(tipAmount),
+          percent,
+        })
+      ).toBe(above)
+    }
+  )
 })

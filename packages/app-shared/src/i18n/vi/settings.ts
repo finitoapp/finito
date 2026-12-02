@@ -1305,6 +1305,28 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.tips.save": "Lưu tiền tip",
   "settings.tips.saved": "Đã lưu cài đặt tiền tip.",
   "settings.tips.title": "Tiền tip",
+  "settings.tips.entry.customer.description":
+    "Khách tự chọn trên màn hình bạn xoay về phía họ.",
+  "settings.tips.entry.staff.description": "Bạn nhập tổng số tiền khách trả.",
+  "settings.tips.staff.roundUp.description":
+    "Hiện {totals} phía trên bàn phím, chỉ cần chạm.",
+  "settings.tips.staff.howItWorks": "Cách hoạt động",
+  "settings.tips.staff.example.order": "Hóa đơn",
+  "settings.tips.staff.example.said": "“Lấy tròn {amount}”",
+  "settings.tips.staff.example.tip": "Tiền tip",
+  "settings.tips.staff.explanation":
+    "Sau khi bấm Thu, bàn phím mở với số tiền hóa đơn. Nhập số khách nói, phần chênh lệch là tiền tip.",
+  "settings.tips.staff.section": "Khi nhập",
+  "settings.tips.preview.title": "Khách hàng sẽ thấy",
+  "settings.tips.preset.add": "Thêm",
+  "settings.tips.entry.label": "Ai nhập tiền tip",
+  "settings.tips.entry.customer.label": "Khách hàng",
+  "settings.tips.entry.staff.label": "Nhân viên",
+  "settings.tips.staff.roundUp.label": "Gợi ý số tiền làm tròn",
+  "settings.tips.staff.confirm.label": "Xác nhận tiền tip cao",
+  "settings.tips.staff.confirm.description":
+    "Hỏi lại trước khi thu khi tiền tip vượt quá tỷ lệ này của hóa đơn, để bắt lỗi gõ như 2.000 thay vì 200.",
+  "settings.tips.staff.confirm.never": "Không bao giờ",
   "settings.title": "Cài đặt",
   "settings.withdrawals.description":
     "Gửi bitcoin từ tài khoản Spark qua on-chain hoặc Lightning",

@@ -590,8 +590,32 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     web: ["apps/web-app/src/features/payment-tip/payment-tip-page.tsx"],
     status: "matched",
     allowedDifferences: {
+      ToggleGroup:
+        "the presets, custom tip and no tip are drawn by features/shared/tip-choices.tsx, which the tips settings preview too",
+      ToggleGroupItem:
+        "the presets, custom tip and no tip are drawn by features/shared/tip-choices.tsx, which the tips settings preview too",
       RouteMessage:
         "web answers an invalid tip link in its route file (_terminal.payment.tip.tsx); native's route renders this page, which does it",
+    },
+  },
+  {
+    native: "src/features/shared/tip-choices.tsx",
+    web: ["apps/web-app/src/features/payment-tip/payment-tip-page.tsx"],
+    status: "matched",
+    note: "The customer's tip step under its header, out of payment-tip-page.tsx so the tips settings preview draws the same (payment/0036).",
+    allowedDifferences: {
+      FadeHeader: "the page draws its header; this is what sits under it",
+    },
+  },
+  {
+    native: "src/features/payment-tip/payment-staff-tip.tsx",
+    web: [],
+    status: "matched",
+    note: "Finito only for now: the tip step where the staff type the total the customer pays (payment/0036); web still offers only the customer's tip step.",
+    allowedDifferences: {
+      ToggleGroup:
+        "the rounded totals, one tap each, as the customer's presets are",
+      ToggleGroupItem: "one rounded total",
     },
   },
   {
@@ -2424,14 +2448,13 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     allowedDifferences: {
       SavedMessage:
         "every change saves itself (fazole-ui-minimal-copy); there is no Save and nothing to confirm",
-      Card: "no card on a mobile detail screen; the controls sit on the page",
+      Card: "the tips switch sits in a card, as the settings mockup draws it (payment/0036); no header, description or footer",
       CardHeader:
         "no card on a mobile detail screen; the controls sit on the page",
       CardTitle:
         "no card on a mobile detail screen; the controls sit on the page",
       CardDescription: "no second-line explanations (fazole-ui-minimal-copy)",
-      CardContent:
-        "no card on a mobile detail screen; the controls sit on the page",
+      CardContent: "the tips switch's card content",
       CardFooter: "no Save button: every change saves itself",
       FieldGroup: "the page's own spacing stands in for the group",
       Checkbox: "the enabled row is a switch, as the other settings rows",
@@ -2440,6 +2463,27 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       FieldDescription: "no second-line explanations (fazole-ui-minimal-copy)",
       Skeleton:
         "holds the tips switch's place until the settings are read; web renders nothing until then",
+    },
+  },
+  {
+    native: "src/features/settings/tips/tip-entry-settings.tsx",
+    web: [],
+    status: "matched",
+    note: "Finito only for now: who types the tip and how the staff do (payment/0036); web's tips settings have no such choice yet.",
+    allowedDifferences: {
+      Field: "who enters the tip, and the confirm share, each a labelled field",
+      FieldLabel: "the field's label",
+      RadioGroup:
+        "who enters the tip: two choice cards side by side, customer or staff",
+      RadioGroupItem: "the choice card's circle",
+      FieldContent: "a choice card's icon, title and line",
+      FieldTitle: "a choice card's title, and the confirm row's",
+      FieldDescription: "a choice card's line, and the confirm row's",
+      Card: "how it works on an example, the staff's settings, and the customer's preview",
+      CardContent: "the cards' content",
+      Separator: "between the staff's two settings in their card",
+      ToggleGroup: "the confirm share: 20, 30, 50 % or never, joined",
+      ToggleGroupItem: "one share",
     },
   },
   {

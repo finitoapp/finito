@@ -31,6 +31,14 @@ export type FeatureToggle =
   | "receiptPrinterEnabled"
   | "reservationEnabled"
 
+/**
+ * Who types the tip (payment/0036): the customer picks one on the tip step
+ * turned to them, or the staff type the total the customer says they pay and
+ * the rest above the order is the tip.
+ */
+export const TipEntrySchema = z.enum(["customer", "staff"])
+export type TipEntry = z.output<typeof TipEntrySchema>
+
 export const TerminalHomeModeSchema = z.enum(["numpad", "pos"])
 export type TerminalHomeMode = z.output<typeof TerminalHomeModeSchema>
 

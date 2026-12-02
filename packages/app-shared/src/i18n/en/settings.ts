@@ -1261,6 +1261,29 @@ export const enSettings = {
   "settings.tips.save": "Save tips",
   "settings.tips.saved": "Tip settings saved.",
   "settings.tips.title": "Tips",
+  "settings.tips.entry.customer.description":
+    "Picks it on the screen you turn to them.",
+  "settings.tips.entry.staff.description":
+    "You type what the customer pays in total.",
+  "settings.tips.staff.roundUp.description":
+    "Offers {totals} above the keypad, so a tap is enough.",
+  "settings.tips.staff.howItWorks": "How it works",
+  "settings.tips.staff.example.order": "Order",
+  "settings.tips.staff.example.said": "“Make it {amount}”",
+  "settings.tips.staff.example.tip": "Tip",
+  "settings.tips.staff.explanation":
+    "After Charge, a keypad opens at the order's amount. Type what the customer says and the difference is the tip.",
+  "settings.tips.staff.section": "While typing",
+  "settings.tips.preview.title": "What the customer sees",
+  "settings.tips.preset.add": "Add",
+  "settings.tips.entry.label": "Who enters the tip",
+  "settings.tips.entry.customer.label": "Customer",
+  "settings.tips.entry.staff.label": "Staff",
+  "settings.tips.staff.roundUp.label": "Suggest rounded totals",
+  "settings.tips.staff.confirm.label": "Confirm a high tip",
+  "settings.tips.staff.confirm.description":
+    "Asks before charging a tip above this share of the order, which catches a typo like 2,000 instead of 200.",
+  "settings.tips.staff.confirm.never": "Never",
   "settings.title": "Settings",
   "settings.withdrawals.description":
     "Send bitcoin from a Spark account on-chain or over Lightning",
