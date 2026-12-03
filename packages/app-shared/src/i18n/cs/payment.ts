@@ -119,7 +119,7 @@ export const csPayment = {
   "paymentDetail.bill.title": "Účet",
   "paymentDetail.bill.total": "Celkem",
   "paymentDetail.collision.description":
-    "Tato platba byla zrušena, ale existuje k ní nárok na úhradu — peníze se stále počítají do účtenky. Vyřešte kolizi níže.",
+    "Tato platba byla zrušena, ale existuje k ní nárok na úhradu — peníze se stále počítají do účtu. Vyřešte kolizi níže.",
   "paymentDetail.collision.markPaid": "Označit jako zaplaceno",
   "paymentDetail.collision.markPaid.error":
     "Platbu se nepodařilo označit jako zaplacenou. Zkuste to znovu.",

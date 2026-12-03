@@ -792,7 +792,7 @@ export const csSettings = {
     "Full export databází může obsahovat data, která umožňují přístup k prostředkům, integracím nebo soukromé obchodní historii. Exportované soubory ukládejte bezpečně a sdílejte je jen s důvěryhodnými příjemci.",
   "settings.evoluExport.warning.localConfiguration":
     "lokální konfigurace aplikace a nastavení synchronizace",
-  "settings.evoluExport.warning.payments": "účtenky, platby a transakce",
+  "settings.evoluExport.warning.payments": "účty, platby a transakce",
   "settings.evoluExport.warning.secrets":
     "mnemoniky peněženek, obnovovací fráze a API tokeny",
   "settings.evoluExport.warning.title": "Citlivý export",
