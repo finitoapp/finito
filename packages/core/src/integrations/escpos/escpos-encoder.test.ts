@@ -9,6 +9,7 @@ import {
 import { encodePrint, wrapPrintLine } from "./escpos-encoder.ts"
 
 const ESC = 0x1b
+const GS = 0x1d
 const LF = 0x0a
 const leftPlain = [ESC, 0x61, 0, ESC, 0x45, 0]
 
@@ -137,6 +138,47 @@ describe("encodePrint", () => {
       ...feed,
     ])
   })
+
+  test.each(receiptPrinterCharsets)(
+    "prints a large row at double height and in bold, and the plain row after it at neither, in %s",
+    (charset) => {
+      expect(
+        holds(
+          print(
+            [
+              {
+                type: "text",
+                text: "Kavárna U Lípy",
+                align: "center",
+                size: "large",
+              },
+              text("Lípa Gastro s.r.o."),
+            ],
+            charset
+          ),
+          [
+            ESC,
+            0x61,
+            1,
+            ESC,
+            0x45,
+            1,
+            GS,
+            0x21,
+            0x01,
+            ...encode("Kavárna U Lípy", charset),
+            LF,
+            GS,
+            0x21,
+            0x00,
+            ...leftPlain,
+            ...encode("Lípa Gastro s.r.o.", charset),
+            LF,
+          ]
+        )
+      ).toBe(true)
+    }
+  )
 
   test.each(receiptPrinterCharsets)("never sends FS . in %s", (charset) => {
     expect(

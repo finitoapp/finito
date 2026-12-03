@@ -11,14 +11,27 @@ import {
 } from "./tax-document-text.ts"
 import type { TaxDocumentContent } from "./tax-document-types.ts"
 
+type TextRow = Extract<PrintRow, { type: "text" }>
+
 const separator: PrintRow = { type: "separator" }
 
-const left = (text: string): PrintRow => ({ type: "text", text, align: "left" })
+const left = (text: string): TextRow => ({ type: "text", text, align: "left" })
+
+const strong = (rows: ReadonlyArray<TextRow>): ReadonlyArray<TextRow> =>
+  rows.map((row): TextRow => ({ ...row, emphasis: true }))
+
+const large = (rows: ReadonlyArray<TextRow>): ReadonlyArray<TextRow> =>
+  rows.map((row): TextRow => ({ ...row, size: "large" }))
+
+const withTheFirstLarge = (
+  blocks: ReadonlyArray<ReadonlyArray<TextRow>>
+): ReadonlyArray<TextRow> =>
+  blocks.flatMap((rows, index) => (index === 0 ? large(rows) : rows))
 
 const keptWithTheNextWord = (text: string): string =>
   text.replace(/(^|\s)(\p{L})\s/gu, "$1$2\u00a0")
 
-const centered = (text: string): ReadonlyArray<PrintRow> =>
+const centered = (text: string): ReadonlyArray<TextRow> =>
   wrapPrintLine(keptWithTheNextWord(text)).map((line) => ({
     type: "text",
     text: line.replace(/\s/gu, " "),
@@ -28,7 +41,7 @@ const centered = (text: string): ReadonlyArray<PrintRow> =>
 const amountOnTheRight = (
   text: string,
   amount: string
-): ReadonlyArray<PrintRow> =>
+): ReadonlyArray<TextRow> =>
   text.length + 1 + amount.length <= RECEIPT_LINE_WIDTH
     ? [left(text + amount.padStart(RECEIPT_LINE_WIDTH - text.length))]
     : [left(text), left(amount.padStart(RECEIPT_LINE_WIDTH))]
@@ -68,7 +81,7 @@ const recapRows = (
     readonly base: string
     readonly vat: string
     readonly total: string
-  }): PrintRow =>
+  }): TextRow =>
     left(
       cells.rate +
         cells.base.padStart(baseColumnEnd - cells.rate.length) +
@@ -109,15 +122,17 @@ export const documentPrintRows = (
 ): ReadonlyArray<PrintRow> => {
   const text = documentText(document, eetCode)
   return [
-    ...text.seller.flatMap(centered),
+    ...withTheFirstLarge(text.seller.map(centered)),
     separator,
-    ...centered(text.heading),
+    ...strong(centered(text.heading)),
     ...text.facts.map((fact) => left(`${fact.label}: ${fact.value}`)),
     separator,
     ...text.lines.flatMap(lineRows),
     ...(text.recap.length === 0 ? [] : [separator, ...recapRows(text.recap)]),
     separator,
-    ...text.totals.flatMap((row) => amountOnTheRight(row.label, row.value)),
+    ...withTheFirstLarge(
+      text.totals.map((row) => amountOnTheRight(row.label, row.value))
+    ),
     left(`${text.paymentMethod.label}: ${text.paymentMethod.value}`),
     ...(text.eetCode === null
       ? []

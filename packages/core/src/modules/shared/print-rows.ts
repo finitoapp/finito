@@ -6,5 +6,6 @@ export type PrintRow =
       readonly text: string
       readonly align: PrintRowAlign
       readonly emphasis?: boolean
+      readonly size?: "large"
     }
   | { readonly type: "separator" }

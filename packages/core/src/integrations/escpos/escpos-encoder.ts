@@ -13,10 +13,13 @@ export const RECEIPT_LINE_WIDTH = 32
 const TEAR_OFF_FEED_LINES = 5
 
 const ESC = 0x1b
+const GS = 0x1d
 const LF = 0x0a
 const INITIALIZE = [ESC, 0x40]
 const SELECT_ALIGN = [ESC, 0x61]
 const SELECT_EMPHASIS = [ESC, 0x45]
+const DOUBLE_HEIGHT = [GS, 0x21, 0x01]
+const NORMAL_SIZE = [GS, 0x21, 0x00]
 
 const alignCodes = {
   left: 0,
@@ -68,17 +71,20 @@ const encodeRow = (
   row: PrintRow,
   charset: ReceiptPrinterCharset
 ): ReadonlyArray<number> => {
-  const { text, align, emphasis } =
+  const { text, align, emphasis, size } =
     row.type === "separator" ? separatorLine : row
+  const isLarge = size === "large"
   return [
     ...SELECT_ALIGN,
     alignCodes[align],
     ...SELECT_EMPHASIS,
-    emphasis === true ? 1 : 0,
+    emphasis === true || isLarge ? 1 : 0,
+    ...(isLarge ? DOUBLE_HEIGHT : []),
     ...wrapPrintLine(toPrinterText(text, charset)).flatMap((line) => [
       ...toPrinterBytes(line, charset),
       LF,
     ]),
+    ...(isLarge ? NORMAL_SIZE : []),
   ]
 }
 
