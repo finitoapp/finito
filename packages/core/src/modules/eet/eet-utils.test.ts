@@ -17,6 +17,7 @@ import {
   deriveDueEetExtraSale,
   deriveEetCertificateExpiry,
   deriveEetSaleStatus,
+  deriveEetSetupStep,
   type EetExtraClaim,
   eetBase64ToBytes,
   formatEetDateTime,
@@ -27,8 +28,10 @@ import {
   isEetFirstSending,
   isEetSaleOverdue,
   isEetSandboxActive,
+  looksLikeDisEstablishmentId,
   parseEetWarnings,
   resolveEetEnvironment,
+  suggestEetCertificateLabel,
   toEetCashRegisterId,
 } from "./eet-utils.ts"
 
@@ -757,5 +760,96 @@ describe("deriveDueEetExtraSale", () => {
         reportedExtra: NonNegativeInteger(0),
       })?.claim
     ).toBe(tied)
+  })
+})
+
+describe("deriveEetSetupStep", () => {
+  const now = new Date("2027-01-05T10:00:00Z")
+  const unit = EetEstablishmentIdSchema.decode("1052")
+  const valid = {
+    validTo: TimestampMs(new Date("2027-12-02T00:00:00Z").getTime()),
+    isTestCertificate: false,
+  }
+
+  test("starts at the beginning until the establishment number is saved", () => {
+    expect(
+      deriveEetSetupStep({ establishmentId: null, certificate: null, now })
+    ).toBe("start")
+    expect(
+      deriveEetSetupStep({ establishmentId: null, certificate: valid, now })
+    ).toBe("start")
+  })
+
+  test("resumes at the certificate once the establishment number is saved", () => {
+    expect(
+      deriveEetSetupStep({ establishmentId: unit, certificate: null, now })
+    ).toBe("certificate")
+  })
+
+  test("asks for the merchant's own certificate over a test one or an expired one", () => {
+    expect(
+      deriveEetSetupStep({
+        establishmentId: unit,
+        certificate: { ...valid, isTestCertificate: true },
+        now,
+      })
+    ).toBe("certificate")
+    expect(
+      deriveEetSetupStep({
+        establishmentId: unit,
+        certificate: {
+          ...valid,
+          validTo: TimestampMs(new Date("2027-01-01T00:00:00Z").getTime()),
+        },
+        now,
+      })
+    ).toBe("certificate")
+  })
+
+  test("resumes at the check once both are stored", () => {
+    expect(
+      deriveEetSetupStep({ establishmentId: unit, certificate: valid, now })
+    ).toBe("enable")
+  })
+})
+
+describe("looksLikeDisEstablishmentId", () => {
+  test.each([
+    ["12", true],
+    ["1052", true],
+    ["99994", true],
+    ["1", false],
+    ["105", false],
+    ["20", false],
+    ["129", false],
+  ])("judges %s as %s", (value, expected) => {
+    expect(
+      looksLikeDisEstablishmentId(EetEstablishmentIdSchema.decode(value))
+    ).toBe(expected)
+  })
+})
+
+describe("suggestEetCertificateLabel", () => {
+  test("names the app and the business", () => {
+    expect(
+      suggestEetCertificateLabel({
+        appName: "Finito",
+        businessName: " Kavárna Na Rohu ",
+      })
+    ).toBe("Finito – Kavárna Na Rohu")
+  })
+
+  test("names the app alone without a business name", () => {
+    expect(
+      suggestEetCertificateLabel({ appName: "Finito", businessName: null })
+    ).toBe("Finito")
+  })
+
+  test("keeps to the portal's 64 characters", () => {
+    const label = suggestEetCertificateLabel({
+      appName: "Finito",
+      businessName: "Ž".repeat(80),
+    })
+    expect(Array.from(label)).toHaveLength(64)
   })
 })

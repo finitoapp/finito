@@ -98,6 +98,10 @@ export const skCommon = {
   "notifications.empty.description":
     "Čokoľvek, čo bude vyžadovať vašu pozornosť, sa objaví tu.",
   "notifications.empty.title": "Žiadne oznámenia",
+  "notifications.eetCertificate.action": "Nahradiť certifikát",
+  "notifications.eetCertificate.description":
+    "Bez platného pokladničného certifikátu sa tržby neevidujú. Vytvorte nový v MOJE daně a nahrajte ho do {appNameGen}.",
+  "notifications.eetCertificate.title": "Certifikát EET končí",
   "notifications.recoveryBackup.action": "Zálohovať",
   "notifications.recoveryBackup.description":
     "Keď prídete o telefón, bez zálohy sa do svojho účtu nedostanete. Zaberie to asi minútu.",

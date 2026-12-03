@@ -91,3 +91,10 @@ export type EetConfigurationGap =
   | "certificate"
   | "certificateExpired"
   | "establishment"
+
+/**
+ * Where EET setup resumes (eet/0014): at the start (the merchant has not yet
+ * typed the establishment number), at the certificate, or at the check that
+ * turns reporting on.
+ */
+export type EetSetupStep = "start" | "certificate" | "enable"

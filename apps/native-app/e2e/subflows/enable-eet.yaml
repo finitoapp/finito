@@ -1,35 +1,34 @@
-# web's enableEetWithGeneratedCertificate: imports the generated certificate
-# (the e2e picker hands over CZ1234567890.p12), sets establishment 24 and
-# turns EET on, then waits for the settings list to say it is on. From any
+# web's enableEetWithGeneratedCertificate through Finito's EET setup wizard
+# (eet/0014): establishment 24, the generated certificate (the e2e picker
+# hands over CZ1234567890.p12), the check that goes to production, and
+# reporting on; then waits for the settings list to say it is on. From any
 # screen of a seeded app.
 appId: ${APP_ID}
 ---
-- runFlow:
-    file: goto.yaml
-    env:
-      ROUTE: settings/eet
-      TEXT: ${output.t["settings.eet.title"]}
+- runFlow: eet-wizard-to-phone.yaml
 - runFlow:
     file: import-eet-certificate.yaml
     env:
       PASSWORD: generated-e2e-password
 - extendedWaitUntil:
-    visible: CZ1234567890
+    visible:
+      id: eet-certificate-eic
+      text: CZ1234567890
     timeout: 15000
-# Back up to the reporting section.
-- scrollUntilVisible:
-    element:
-      id: ${output.re(output.t["settings.eet.establishment.label"])}
-    direction: UP
 - runFlow:
-    file: fill-inline.yaml
+    file: tap-label.yaml
     env:
-      LABEL: ${output.t["settings.eet.establishment.label"]}
-      VALUE: "24"
+      LABEL: ${output.t["settings.eet.setup.result.continue"]}
+- extendedWaitUntil:
+    visible: ${output.re(output.t["settings.eet.setup.enable.verify.ok"])}
+    timeout: 20000
 - runFlow:
-    file: tap-id.yaml
+    file: tap-label.yaml
     env:
-      LABEL: ${output.t["settings.eet.enabled.label"]}
+      LABEL: ${output.t["settings.eet.setup.enable.action"]}
+- extendedWaitUntil:
+    visible: ${output.re(output.t["settings.eet.overview.done.title"])}
+    timeout: 15000
 - runFlow:
     file: goto.yaml
     env:

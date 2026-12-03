@@ -470,6 +470,207 @@ export const enSettings = {
   "settings.eet.test.title": "Test",
   "settings.eet.test.unavailable":
     "Set up the certificate and the establishment number first.",
+  "settings.eet.overview.advanced.description":
+    "Environment, test messages and official test certificates",
+  "settings.eet.overview.advanced.title": "Advanced",
+  "settings.eet.overview.certificateValidTo": "Certificate valid until",
+  "settings.eet.overview.done.description":
+    "The certificate is valid until {date}. You will be reminded to renew it three weeks before.",
+  "settings.eet.overview.done.title": "Sales reporting is on",
+  "settings.eet.overview.replaceCertificate": "Replace certificate",
+  "settings.eet.overview.sandbox.description":
+    "Sales go to the tax administration's test environment and nothing is reported. Set up live reporting once you are ready.",
+  "settings.eet.overview.sandbox.goLive": "Set up live reporting",
+  "settings.eet.overview.sandbox.title": "You are trying EET out",
+  "settings.eet.overview.unit": "Establishment",
+  "settings.eet.portal.activate": "AKTIVOVAT",
+  "settings.eet.portal.activateEet": "AKTIVOVAT EET",
+  "settings.eet.portal.answerYes": "Ano",
+  "settings.eet.portal.certificateLabel": "Označení certifikátu",
+  "settings.eet.portal.certificates": "POKLADNÍ CERTIFIKÁTY",
+  "settings.eet.portal.createCertificate": "VYTVOŘIT CERTIFIKÁT",
+  "settings.eet.portal.download": "ZOBRAZIT HESLO A STÁHNOUT CERTIFIKÁT",
+  "settings.eet.portal.email": "E-mail pro zasílání upozornění",
+  "settings.eet.portal.finish": "DOKONČIT",
+  "settings.eet.portal.finishUnit": "DOKONČIT A PŘIDAT",
+  "settings.eet.portal.fixedUnit": "Pevná provozovna",
+  "settings.eet.portal.later": "VYŘÍDÍM POZDĚJI",
+  "settings.eet.portal.mobileUnit": "Mobilní provozovna",
+  "settings.eet.portal.newCertificate": "VYTVOŘIT NOVÝ POKLADNÍ CERTIFIKÁT",
+  "settings.eet.portal.newUnit": "NOVÁ EVIDENČNÍ JEDNOTKA",
+  "settings.eet.portal.salesQuestion":
+    "Jsou v evidenční jednotce uskutečňovány evidované tržby?",
+  "settings.eet.portal.salesTab": "EVIDENCE TRŽEB",
+  "settings.eet.portal.searchRegister": "VYHLEDAT V REGISTRU",
+  "settings.eet.portal.select": "VYBRAT",
+  "settings.eet.portal.understand": "ROZUMÍM",
+  "settings.eet.setup.activate.description":
+    "On the portal you confirm once that you are starting to report. Three taps are enough.",
+  "settings.eet.setup.activate.missing.description":
+    "You may have postponed the activation. It is on the {tab} tab, next to the magnifier.",
+  "settings.eet.setup.activate.missing.title": "Can't see the button?",
+  "settings.eet.setup.activate.step1": "On the home page, tap {button}.",
+  "settings.eet.setup.activate.step2":
+    "Confirm it again in the window with {button}.",
+  "settings.eet.setup.activate.step3": "Close the notice with {button}.",
+  "settings.eet.setup.activate.title": "Turn on sales reporting",
+  "settings.eet.setup.certificate.description":
+    "{appName} signs every sale with the certificate. It is free and valid for a year.",
+  "settings.eet.setup.certificate.emailWarning":
+    "It cannot be added later. A notice comes to it before the certificate expires.",
+  "settings.eet.setup.certificate.later":
+    "At a computer and want the certificate on this phone? Tap {button} and download it on the phone. It waits 30 days on the portal.",
+  "settings.eet.setup.certificate.step1":
+    "On the {tab} tab, open {tile} and tap {button}.",
+  "settings.eet.setup.certificate.step2": "Fill in {field}.",
+  "settings.eet.setup.certificate.step3": "In {field}, paste:",
+  "settings.eet.setup.certificate.step4":
+    "Tap {create}, wait about 30 seconds, then tap {download}.",
+  "settings.eet.setup.certificate.step5":
+    "The file downloads by itself. Copy the password with the icon next to it, tick the confirmation and tap {finish}.",
+  "settings.eet.setup.certificate.title": "Create a cash register certificate",
+  "settings.eet.setup.certificate.where":
+    "Where is the downloaded certificate?",
+  "settings.eet.setup.certificate.where.computer.description":
+    "Send it to this phone with a QR code",
+  "settings.eet.setup.certificate.where.computer.title": "On a computer",
+  "settings.eet.setup.certificate.where.phone.description":
+    "Pick the file and paste the password",
+  "settings.eet.setup.certificate.where.phone.title": "On this phone",
+  "settings.eet.setup.computer.code.description":
+    "That confirms you are sending the certificate from your own computer.",
+  "settings.eet.setup.computer.code.title": "Type the code on the computer",
+  "settings.eet.setup.computer.code.waiting":
+    "Waiting for the certificate from the computer",
+  "settings.eet.setup.computer.connecting": "Connecting to the computer…",
+  "settings.eet.setup.computer.description":
+    "On the computer, open this address:",
+  "settings.eet.setup.computer.failed.cancelled":
+    "The sending was cancelled on the computer.",
+  "settings.eet.setup.computer.failed.codeMismatch":
+    "The code was typed wrong three times on the computer.",
+  "settings.eet.setup.computer.failed.conflict":
+    "More than one device answered the code, so the sending was stopped for safety.",
+  "settings.eet.setup.computer.failed.invalid":
+    "The computer sent something that is not a certificate. Nothing was saved.",
+  "settings.eet.setup.computer.failed.network":
+    "Could not reach the transfer server. Check the internet connection.",
+  "settings.eet.setup.computer.failed.timeout":
+    "The computer did not finish sending in time.",
+  "settings.eet.setup.computer.failed.title": "Sending stopped",
+  "settings.eet.setup.computer.scan": "Scan the QR from a computer",
+  "settings.eet.setup.computer.scanInstructions":
+    "Point the camera at the QR code on the computer's screen.",
+  "settings.eet.setup.computer.secure":
+    "The certificate travels encrypted straight to this phone. The computer gets no access to your account.",
+  "settings.eet.setup.computer.step1":
+    "Drop the downloaded file onto the page and paste the password.",
+  "settings.eet.setup.computer.step2":
+    "The page shows a QR code. Scan it with the button below.",
+  "settings.eet.setup.computer.step3":
+    "This phone shows a six-digit code. Type it on the computer.",
+  "settings.eet.setup.computer.title": "Send the certificate from a computer",
+  "settings.eet.setup.copied": "Copied",
+  "settings.eet.setup.copy": "Copy",
+  "settings.eet.setup.copyFailed": "Could not copy.",
+  "settings.eet.setup.done": "Done, continue",
+  "settings.eet.setup.enable.action": "Turn on sales reporting",
+  "settings.eet.setup.enable.done": "Done",
+  "settings.eet.setup.enable.description":
+    "A check message went to the tax administration. It does not count as a sale.",
+  "settings.eet.setup.enable.note":
+    "From then on, {appName} sends every sale to the tax administration.",
+  "settings.eet.setup.enable.title": "Check and turn on",
+  "settings.eet.setup.enable.verify.failed":
+    "The check did not get through: {message}",
+  "settings.eet.setup.enable.verify.fixUnit": "Fix the establishment number",
+  "settings.eet.setup.enable.verify.ok":
+    "The check passed. The certificate and the establishment number are in order.",
+  "settings.eet.setup.enable.verify.pending":
+    "Checking with the tax administration…",
+  "settings.eet.setup.enable.verify.retry": "Try again",
+  "settings.eet.setup.enable.verify.warning.clock":
+    "The phone's clock is off. Turn on automatic date and time in the phone's settings.",
+  "settings.eet.setup.enable.verify.warning.eic":
+    "The tax ID in the certificate does not match. Upload this business's certificate.",
+  "settings.eet.setup.enable.verify.warning.other":
+    "The tax administration warns: {message} ({code})",
+  "settings.eet.setup.enable.verify.warning.unit":
+    "The tax administration accepted the message, but the establishment number does not look like one from MOJE daně.",
+  "settings.eet.setup.intro.details": "Details on eet.gov.cz",
+  "settings.eet.setup.intro.device.description":
+    "The portal works on either. The certificate is free.",
+  "settings.eet.setup.intro.device.title": "A phone or a computer",
+  "settings.eet.setup.intro.eetOff":
+    "Flat-rate taxpayers in the 1st band can sign up for EET OFF by 11 January 2027 and do not have to report.",
+  "settings.eet.setup.intro.login.description":
+    "Bank identity, eObčanka, Mobilní klíč or a data box",
+  "settings.eet.setup.intro.login.title": "A login to MOJE daně",
+  "settings.eet.setup.intro.needs": "What you need",
+  "settings.eet.setup.intro.scope":
+    "From 1 January 2027, payments taken in person or at your premises are reported: cash, card and QR payments alike. Payments taken only remotely (an e-shop) are not.",
+  "settings.eet.setup.intro.start": "Start",
+  "settings.eet.setup.intro.time.description":
+    "Logging in to the portal for the first time may take up to 48 hours to activate",
+  "settings.eet.setup.intro.time.title": "About 10 minutes",
+  "settings.eet.setup.intro.title": "Do I have to report sales?",
+  "settings.eet.setup.intro.trial": "Try it out first",
+  "settings.eet.setup.intro.trialFailed":
+    "The test certificates could not be loaded. Try again later.",
+  "settings.eet.setup.intro.trialNote":
+    "A trial reports to the tax administration's test environment only.",
+  "settings.eet.setup.login.description":
+    "The tax administration issues the establishment number and the certificate on its portal. This guide takes you through it step by step.",
+  "settings.eet.setup.login.step1":
+    "On the portal, choose how to log in: bank identity, eObčanka, Mobilní klíč or a data box.",
+  "settings.eet.setup.login.step2":
+    "Do you see {button}? Your tax box is not active yet. Tap it.",
+  "settings.eet.setup.login.title": "Log in to MOJE daně",
+  "settings.eet.setup.login.wait":
+    "Activation takes up to 48 hours. Once it is done, come back here: {appName} remembers where you left off.",
+  "settings.eet.setup.phone.change": "Change",
+  "settings.eet.setup.phone.description":
+    "Pick the downloaded file and paste the password you copied on the portal.",
+  "settings.eet.setup.phone.passwordHint":
+    "Once the certificate is saved, the password is cleared from the clipboard.",
+  "settings.eet.setup.phone.paste": "Paste",
+  "settings.eet.setup.phone.pick": "Choose file",
+  "settings.eet.setup.phone.title": "Upload the certificate",
+  "settings.eet.setup.phone.upload": "Upload certificate",
+  "settings.eet.setup.phone.wrongPassword":
+    "The password does not fit this file. Copy it from the portal again with the icon next to it.",
+  "settings.eet.setup.portal.host": "mojedane.gov.cz",
+  "settings.eet.setup.portal.name": "MOJE daně",
+  "settings.eet.setup.portal.open": "Open",
+  "settings.eet.setup.progress": "Step {step} of {count}",
+  "settings.eet.setup.result.another": "Upload a different one",
+  "settings.eet.setup.result.check":
+    "Is this your tax ID? If not, you downloaded another taxpayer's certificate.",
+  "settings.eet.setup.result.continue": "Continue",
+  "settings.eet.setup.result.eic": "Tax ID",
+  "settings.eet.setup.result.label": "Label",
+  "settings.eet.setup.result.title": "The certificate is in order",
+  "settings.eet.setup.result.validTo": "Valid until",
+  "settings.eet.setup.unit.description":
+    "An establishment is your premises. The portal gives it a number, which you copy here.",
+  "settings.eet.setup.unit.fixed": "for a café, bistro or shop",
+  "settings.eet.setup.unit.hint":
+    "It is in the list of establishments on the {tab} tab.",
+  "settings.eet.setup.unit.mobile": "for a stall or a food truck",
+  "settings.eet.setup.unit.save": "Save and continue",
+  "settings.eet.setup.unit.step1": "On the {tab} tab, tap {button}.",
+  "settings.eet.setup.unit.step2": "Type of establishment:",
+  "settings.eet.setup.unit.step3":
+    "Main business activity: start typing and pick from the list.",
+  "settings.eet.setup.unit.step4":
+    "The name is optional. You can paste this one:",
+  "settings.eet.setup.unit.step5":
+    "To the question “{question}”, answer {answer}.",
+  "settings.eet.setup.unit.step6":
+    "Find the address with {search} and {select}. Finish with {finish}.",
+  "settings.eet.setup.unit.title": "Create an establishment",
+  "settings.eet.setup.unit.warning":
+    "A number from MOJE daně has at least two digits and ends in 1 to 4. Check it; you can still save it.",
   "settings.eet.tip.business.description":
     "{appName} reports the whole payment, tip included.",
   "settings.eet.tip.business.title": "Tips belong to the business",

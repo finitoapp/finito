@@ -927,9 +927,17 @@ export const sendEetTestMessage =
   ({
     kind,
     deviceId,
+    environment: requestedEnvironment,
   }: {
     readonly kind: "verification" | "sale"
     readonly deviceId: DeviceId
+    /**
+     * The environment to send to instead of the stored one, as the setup's
+     * check before going live asks production while the sandbox is still
+     * selected. A test certificate or a build without production still
+     * sends to the playground.
+     */
+    readonly environment?: EetEnvironment
   }): Task<
     EetSubmission,
     EetConfigurationIncompleteError | EetTestSaleOutsidePlaygroundError,
@@ -955,7 +963,7 @@ export const sendEetTestMessage =
     }
 
     const environment = resolveEetEnvironment({
-      environment: settings?.environment ?? null,
+      environment: requestedEnvironment ?? settings?.environment ?? null,
       isTestCertificate: certificate.isTestCertificate === sqliteTrue,
       isProductionAvailable: eetApi.isProductionAvailable,
     })

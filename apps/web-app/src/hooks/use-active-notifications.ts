@@ -17,6 +17,8 @@ import { useAccess } from "@/hooks/use-access.ts"
  */
 export const notificationPermissions = {
   recoveryPhraseBackup: "admin",
+  // Like the EET settings it leads to: fiscal reporting is owner-only.
+  eetCertificateExpiring: "admin",
 } as const satisfies Record<JobNotificationType, Permission>
 
 /**

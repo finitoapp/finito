@@ -1,6 +1,9 @@
 # web eet.spec.ts: "the official test certificate is picked in one step in
-# the sandbox". The mock serves CZ9876543210 as the official list. That the
-# sandbox stays selected is checked on Android only (web cannot read it).
+# the sandbox", as Finito's setup offers it: one tap on its opening question
+# stores the first official test certificate, an establishment number, the
+# sandbox and reporting on (eet/0004). The mock serves CZ9876543210 as the
+# official list. That the sandbox stays selected is checked on Android only
+# (web cannot read it).
 appId: ${APP_ID}
 tags: [eet]
 ---
@@ -16,40 +19,23 @@ tags: [eet]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: settings/eet
-      TEXT: ${output.t["settings.eet.title"]}
-- assertNotVisible: ${output.re(output.t["settings.eet.officialTest.show"])}
-- runFlow:
-    file: ../../subflows/select-eet-sandbox.yaml
-    env:
-      CONFIRM: "true"
-# The downloaded certificates are listed with EIČ and description.
-- runFlow:
-    file: ../../subflows/scroll-to-label.yaml
-    env:
-      LABEL: ${output.t["settings.eet.officialTest.show"]}
+      TEXT: ${output.t["settings.eet.setup.intro.title"]}
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:
-      LABEL: ${output.t["settings.eet.officialTest.show"]}
+      LABEL: ${output.t["settings.eet.setup.intro.trial"]}
+# The overview opens in the sandbox with the test certificate.
 - extendedWaitUntil:
-    visible: CZ9876543210
+    visible: ${output.re(output.t["settings.eet.overview.sandbox.title"])}
     timeout: 20000
-- assertVisible: generated e2e taxpayer
-# Picking one stores it as a test certificate.
-- runFlow:
-    file: ../../subflows/tap-label.yaml
-    env:
-      LABEL: '${output.tv("settings.eet.officialTest.use", { name: "CZ9876543210" })}'
-- extendedWaitUntil:
-    visible:
-      id: eet-certificate-eic
-      text: CZ9876543210
-    timeout: 15000
+- assertVisible:
+    id: eet-certificate-eic
+    text: CZ9876543210
 - assertVisible: ${output.t["settings.eet.certificate.testBadge"]}
 # Production cannot be selected with a test certificate.
+- runFlow: ../../subflows/open-eet-advanced.yaml
 - scrollUntilVisible:
     element: ${output.re(output.t["settings.eet.environment.production.title"])}
-    direction: UP
 - tapOn: ${output.re(output.t["settings.eet.environment.production.title"])}
 - extendedWaitUntil:
     visible: ${output.re(output.t["settings.eet.environment.testCertificateBlocksProduction"])}

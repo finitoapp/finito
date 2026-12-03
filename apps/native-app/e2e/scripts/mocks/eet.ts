@@ -81,9 +81,11 @@ const respond = async (request: Request, responder: FakeEetResponder) => {
 }
 
 /**
- * `GET /__mock/eet/expect?env=production&payment=&count=&amounts=&first=&pokl=&lastNegates=`:
+ * `GET /__mock/eet/expect?env=production&payment=&count=&amounts=&first=&pokl=&lastNegates=&verification=`:
  * waits (up to `timeout` ms) until the requests of `env` — only those whose
- * `porad_cis` is `payment`, when given — match every given condition, then
+ * `porad_cis` is `payment`, when given, and only sales, or with
+ * `verification=true` only verification messages (the EET setup's check
+ * sends one before every flow's sales) — match every given condition, then
  * answers 200; 408 with what it saw otherwise. Web's `expect.poll`.
  * `lastNegates=<i>`: the last amount is the i-th one's reversal.
  */
@@ -93,8 +95,11 @@ const expectRequests = async (url: URL): Promise<Response> => {
     query.get("env") === "playground" ? state.playground : state.production
   const matching = () => {
     const payment = query.get("payment")
+    const verification = query.get("verification") === "true"
     const requests = responder.requests.filter(
-      ({ data }) => payment === null || data.porad_cis === payment
+      ({ header, data }) =>
+        (header.overeni === "true") === verification &&
+        (payment === null || data.porad_cis === payment)
     )
     const count = query.get("count")
     const amounts = query.get("amounts")

@@ -1,0 +1,64 @@
+# Walks Finito's EET setup wizard (eet/0014) from its opening question to the
+# certificate upload from this phone: the portal steps are read and passed,
+# the establishment number is 24. From any screen of a seeded app whose EET
+# is not set up.
+appId: ${APP_ID}
+---
+- runFlow:
+    file: goto.yaml
+    env:
+      ROUTE: settings/eet
+      TEXT: ${output.t["settings.eet.setup.intro.title"]}
+- runFlow:
+    file: tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.eet.setup.intro.start"]}
+- extendedWaitUntil:
+    visible: ${output.re(output.t["settings.eet.setup.login.title"])}
+    timeout: 10000
+- runFlow:
+    file: tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.eet.setup.done"]}
+- extendedWaitUntil:
+    visible: ${output.re(output.t["settings.eet.setup.activate.title"])}
+    timeout: 10000
+- runFlow:
+    file: tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.eet.setup.done"]}
+- extendedWaitUntil:
+    visible: ${output.re(output.t["settings.eet.setup.unit.title"])}
+    timeout: 10000
+- runFlow:
+    file: scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["settings.eet.establishment.label"]}
+- runFlow:
+    file: fill-input.yaml
+    env:
+      LABEL: ${output.t["settings.eet.establishment.label"]}
+      VALUE: "24"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    file: tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.eet.setup.unit.save"]}
+- extendedWaitUntil:
+    visible: ${output.re(output.t["settings.eet.setup.certificate.title"])}
+    timeout: 10000
+- runFlow:
+    file: scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["settings.eet.setup.certificate.where.phone.title"]}
+- runFlow:
+    file: tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.eet.setup.certificate.where.phone.title"]}
+- extendedWaitUntil:
+    visible: ${output.re(output.t["settings.eet.setup.phone.title"])}
+    timeout: 10000

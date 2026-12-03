@@ -97,6 +97,10 @@ export const viCommon = {
   "nav.reservations": "Đặt bàn",
   "notifications.empty.description": "Những việc cần bạn chú ý sẽ hiện ở đây.",
   "notifications.empty.title": "Không có thông báo",
+  "notifications.eetCertificate.action": "Thay chứng chỉ",
+  "notifications.eetCertificate.description":
+    "Không có chứng chỉ máy tính tiền hợp lệ thì doanh thu không được báo cáo. Hãy tạo chứng chỉ mới trong MOJE daně và tải lên {appName}.",
+  "notifications.eetCertificate.title": "Chứng chỉ EET sắp hết hạn",
   "notifications.recoveryBackup.action": "Sao lưu",
   "notifications.recoveryBackup.description":
     "Nếu mất điện thoại này mà không có bản sao lưu, bạn sẽ không thể vào lại tài khoản. Việc này chỉ mất khoảng một phút.",
