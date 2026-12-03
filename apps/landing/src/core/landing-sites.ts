@@ -53,7 +53,7 @@ export const landingSites = {
   finito: {
     brand: finitoBrand,
     siteUrl: "https://finito.fit",
-    paths: createLandingSitePaths("", { terminal: true }),
+    paths: createLandingSitePaths("", { terminal: true, certificate: true }),
     appOrigin: finitoBrand.apiBaseUrl,
     apkUrl: `${releasesUrl}/finito-release-signed.apk`,
     googlePlayUrl:

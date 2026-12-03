@@ -1,3 +1,4 @@
+import { csCertificate } from "./cs/certificate.ts"
 import { csCommon } from "./cs/common.ts"
 import { csLanding } from "./cs/landing.ts"
 import { csPrivacy } from "./cs/privacy.ts"
@@ -8,4 +9,5 @@ export const cs = {
   ...csLanding,
   ...csPrivacy,
   ...csTerminal,
+  ...csCertificate,
 } as const satisfies Record<TranslationKey, string>

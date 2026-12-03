@@ -13,8 +13,9 @@ const installLanguageStorageKey = "payky.installLanguage"
  * The addresses of the landing documents, one per language: the home page
  * (landing/0002), the EET 2.0 page (landing/0006), the page on how the app
  * works (landing/0008), the privacy policy (landing/0014) and, on Finito's
- * landing only, the card terminal documentation (landing/0015), Czech at the
- * bare path.
+ * landing only, the card terminal documentation (landing/0015) and the page
+ * that sends an EET certificate from a computer to the phone (eet/0016),
+ * Czech at the bare path.
  */
 export interface LandingSitePaths {
   readonly home: Readonly<Record<Language, string>>
@@ -23,17 +24,22 @@ export interface LandingSitePaths {
   readonly privacy: Readonly<Record<Language, string>>
   /** A landing without the document has no addresses for it. */
   readonly terminal?: Readonly<Record<Language, string>>
+  readonly certificate?: Readonly<Record<Language, string>>
 }
 
 /**
  * The documents under `base`: `/landing` on payky.me, which the web app
  * proxies there, the domain's root on finito.fit (landing/0013). `terminal`
- * adds the card terminal documentation, which only Finito's landing has
- * (landing/0015).
+ * adds the card terminal documentation (landing/0015) and `certificate` the
+ * EET certificate handoff at `/eet` (eet/0016), which only Finito's landing
+ * has.
  */
 export const createLandingSitePaths = (
   base: "/landing" | "",
-  { terminal = false }: { readonly terminal?: boolean } = {}
+  {
+    terminal = false,
+    certificate = false,
+  }: { readonly terminal?: boolean; readonly certificate?: boolean } = {}
 ): LandingSitePaths => ({
   home: { cs: base === "" ? "/" : base, en: `${base}/en`, sk: `${base}/sk` },
   eet: {
@@ -57,6 +63,15 @@ export const createLandingSitePaths = (
           cs: `${base}/terminal`,
           en: `${base}/en/terminal`,
           sk: `${base}/sk/terminal`,
+        },
+      }
+    : {}),
+  ...(certificate
+    ? {
+        certificate: {
+          cs: `${base}/eet`,
+          en: `${base}/en/eet`,
+          sk: `${base}/sk/eet`,
         },
       }
     : {}),
@@ -195,6 +210,7 @@ export function landingLanguageFromPath(
     ...Object.entries(site.tech),
     ...Object.entries(site.privacy),
     ...Object.entries(site.terminal ?? {}),
+    ...Object.entries(site.certificate ?? {}),
   ].find(([, path]) => path === normalized)
   return LandingLanguageSchema.catch("cs").parse(match?.[0])
 }
@@ -230,3 +246,16 @@ export const isLandingTerminalPath = (
 ): boolean =>
   site.terminal !== undefined &&
   Object.values<string>(site.terminal).includes(normalizeLandingPath(pathname))
+
+/**
+ * Whether `pathname` is the page that sends an EET certificate to the phone
+ * in one of its languages, which a landing without it never is (eet/0016).
+ */
+export const isLandingCertificatePath = (
+  pathname: string,
+  site: LandingSitePaths
+): boolean =>
+  site.certificate !== undefined &&
+  Object.values<string>(site.certificate).includes(
+    normalizeLandingPath(pathname)
+  )

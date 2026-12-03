@@ -38,6 +38,7 @@ describe("Finito's landing", () => {
       "tech",
       "privacy",
       "terminal",
+      "certificate",
     ] as const) {
       for (const language of ["cs", "en", "sk"] as const) {
         const html = renderLandingDocument(template, language, document)
@@ -107,6 +108,33 @@ describe("Finito's landing", () => {
         ?.split("<footer")[1]
       expect(footer).toContain('href="/en/terminal"')
     }
+  })
+
+  // The address the app's EET setup sends a merchant to (eet/0016): the
+  // guide prerendered, the tool's steps outlined until it loads.
+  test("serves the certificate handoff at finito.fit/eet", () => {
+    expect(landingDocuments).toContain("certificate")
+    const html = renderLandingDocument(template, "cs", "certificate")
+    const body = html.split("<body>")[1]
+
+    expect(html).toContain(
+      '<link rel="canonical" href="https://finito.fit/eet"/>'
+    )
+    expect(html).toContain(
+      '<link rel="alternate" hrefLang="en" href="https://finito.fit/en/eet"/>'
+    )
+    expect(html).toContain(
+      `<title>${landingResources.cs["landing.certificate.meta.title"]}</title>`
+    )
+    expect(body).toContain(landingResources.cs["landing.certificate.title"])
+    expect(body).toContain(
+      landingResources.cs["landing.certificate.file.title"]
+    )
+    expect(body).toContain("VYTVOŘIT NOVÝ POKLADNÍ CERTIFIKÁT")
+    expect(body).toContain(
+      'href="https://mojedane.gov.cz/pmd/home/prihlaseni-do-dis"'
+    )
+    expect(renderSitemap()).toContain("<loc>https://finito.fit/sk/eet</loc>")
   })
 
   test("sends visitors to the app on app.finito.fit", () => {

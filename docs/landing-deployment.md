@@ -57,6 +57,10 @@ The same workspace builds Finito's landing on `finito.fit` when
 Only that build has the card terminal documentation at `/terminal`,
 `/en/terminal` and `/sk/terminal` (landing/0015); Payky's has no
 `/landing/terminal`, and its build writes no `landing-terminal-*.html`.
+It alone also has the EET certificate handoff at `/eet`, `/en/eet` and
+`/sk/eet` (eet/0016), the page Finito's EET setup sends a merchant to; it
+talks to the Nostr relays `VITE_PAYKY_NOSTR_RELAYS` names, the apps'
+defaults unless set, and loads its tool only on that page.
 
 ## Development and verification
 

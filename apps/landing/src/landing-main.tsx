@@ -1,5 +1,6 @@
 import { installPolyfills } from "@evolu/common/polyfills"
 import {
+  isLandingCertificatePath,
   isLandingEetPath,
   isLandingPrivacyPath,
   isLandingTechPath,
@@ -10,6 +11,7 @@ import {
 import { StrictMode } from "react"
 import { createRoot, hydrateRoot } from "react-dom/client"
 import { landingAppEntryUrl, landingSite } from "@/core/landing-site.ts"
+import { LandingCertificatePage } from "@/features/landing/landing-certificate-page.tsx"
 import { LandingEetPage } from "@/features/landing/landing-eet-page.tsx"
 import { LandingPage } from "@/features/landing/landing-page.tsx"
 import { LandingPrivacyPage } from "@/features/landing/landing-privacy-page.tsx"
@@ -35,7 +37,9 @@ const Page = isLandingEetPath(location.pathname, landingSite.paths)
       ? LandingPrivacyPage
       : isLandingTerminalPath(location.pathname, landingSite.paths)
         ? LandingTerminalPage
-        : LandingPage
+        : isLandingCertificatePath(location.pathname, landingSite.paths)
+          ? LandingCertificatePage
+          : LandingPage
 const page = (
   <StrictMode>
     <Page language={language} />
