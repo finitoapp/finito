@@ -1,6 +1,6 @@
 import { usePathname } from "expo-router"
 import { createContext, type ReactNode, useContext } from "react"
-import { Platform, useWindowDimensions } from "react-native"
+import { Platform, useWindowDimensions, type ViewStyle } from "react-native"
 import { View } from "tamagui"
 import { maxWidth } from "../theme/tokens.ts"
 
@@ -94,18 +94,40 @@ export function WebColumn({
 }
 
 /**
+ * The width the scrollbar takes, `::-webkit-scrollbar` in
+ * `platform/web-styles.web.ts` (Firefox's `thin` is a few pixels wider).
+ */
+const scrollbarWidth = 5
+
+/**
+ * On web, room kept for the scrollbar while there is nothing to scroll, so
+ * a screen whose content grows or shrinks past the window's height (the
+ * tips' customer/staff switch) does not shift sideways as the scrollbar
+ * comes and goes. `both-edges` keeps the same room on the left, so the
+ * content's sides stay even. React Native's style type has no
+ * `scrollbarGutter`; react-native-web passes it on as CSS.
+ */
+const stableScrollbarGutter = {
+  scrollbarGutter: "stable both-edges",
+} as ViewStyle
+
+/**
  * For a screen's scroll view, which on web spans the window, as web-app's
  * page scroll does, so its scrollbar sits at the window's edge rather than
  * beside the column: `style` widens it over the gutters (and over `inset`,
- * the horizontal padding of the views around it), `padding` is the
- * horizontal content padding that keeps the content in the column. Without
- * a gutter it changes nothing.
+ * the horizontal padding of the views around it) and keeps the scrollbar's
+ * room (`stableScrollbarGutter`); `padding` is what the content's
+ * horizontal padding adds to the screen's own. The scrollbar's room is
+ * taken out of that padding, so the content stands as far from the edges
+ * as a skeleton drawn outside the scroll view, and as on native, where it
+ * changes nothing.
  */
 export function useColumnScroll(inset = 0) {
   const gutter = useContext(GutterContext)
-  const reach = gutter === 0 ? 0 : gutter + inset
+  if (Platform.OS !== "web") return { style: null, padding: 0 }
+  const reach = gutter + inset
   return {
-    style: reach === 0 ? null : { marginHorizontal: -reach },
-    padding: reach,
+    style: { ...stableScrollbarGutter, marginHorizontal: -reach },
+    padding: reach - scrollbarWidth,
   }
 }
