@@ -1,6 +1,12 @@
 import { describe, expect, test } from "vitest"
 
-import { encodePairUri, parsePairUri, parsePaykyUri } from "./payky-uri.ts"
+import {
+  encodePairUri,
+  encodeSessionUri,
+  parsePairUri,
+  parsePaykyUri,
+  parseSessionUri,
+} from "./payky-uri.ts"
 
 const pk = "7e7e9c42a91bfef19fa929e5fda1b72e0ebc1a4c1141673e2794234d86addf4e"
 const s = "3f9a0c51d2e84b7a96c0e1f2a3b4c5d6"
@@ -19,6 +25,25 @@ describe("payky uri", () => {
     expect(parsePairUri(uri)).toEqual({
       ok: true,
       value: { pk, s, r: [relay, "wss://second.example"] },
+    })
+  })
+
+  test("an account code and a certificate code never pass for each other", () => {
+    const certificate = encodeSessionUri("eet-cert", { pk, s, r: [relay] })
+    const account = encodePairUri({ pk, s, r: [relay] })
+
+    expect(certificate.startsWith("payky:eet-cert?v=1&")).toBe(true)
+    expect(parseSessionUri(certificate, "eet-cert")).toEqual({
+      ok: true,
+      value: { pk, s, r: [relay] },
+    })
+    expect(parsePairUri(certificate)).toEqual({
+      ok: false,
+      error: { type: "WrongPaykyUriType", paykyType: "eet-cert" },
+    })
+    expect(parseSessionUri(account, "eet-cert")).toEqual({
+      ok: false,
+      error: { type: "WrongPaykyUriType", paykyType: "pair" },
     })
   })
 
