@@ -72,7 +72,7 @@ export const offerLine = {
   /**
    * The library product the line's catalog item came from (offer/0005): its
    * picture is resolved through the loaded library each time it is shown, as
-   * an item's is (catalog/0006), never copied as a URL. `null` without one,
+   * an item's is (catalog/0009), never copied as a URL. `null` without one,
    * or once unlinked.
    */
   libraryProductId: NonEmptyString255Schema.nullable(),

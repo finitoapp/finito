@@ -135,30 +135,6 @@ export const relatedItemCategoryId = ({
     ? createdCategoryId
     : undefined
 
-/**
- * Whether a create form's name still refers to the library product picked
- * for it, so the item keeps that product (catalog/0006): while the name,
- * case and diacritics aside, contains the product's name in any language or
- * one of its synonyms ("Espresso velké", "Dvojité espresso"). Typed into
- * something else ("Pivo" after picking Espresso), or emptied, the form drops
- * the product, its picture and related products with it.
- */
-export const nameKeepsLibraryProduct = (
-  name: string,
-  product: Pick<LibraryProduct, "names" | "synonyms">
-): boolean => {
-  const typed = foldDiacritics(name.trim())
-  if (typed === "") return false
-  const spellings = [
-    ...Object.values(product.names),
-    ...Object.values(product.synonyms).flatMap((synonyms) => synonyms ?? []),
-  ]
-  return spellings.some((spelling) => {
-    const folded = foldDiacritics(spelling.trim())
-    return folded !== "" && typed.includes(folded)
-  })
-}
-
 /** The fields of a create form besides its name that a library pick fills. */
 export interface LibraryPrefillFields {
   readonly taxRateId: TaxRateId | typeof NO_OPTION

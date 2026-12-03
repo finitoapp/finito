@@ -40,7 +40,7 @@ type PictureOf = (libraryProductId: string | null) => Picture | undefined
 
 /**
  * Pictures resolved through the loaded library, as Finito resolves an
- * item's (catalog/0006), in every size it publishes, so the browser takes
+ * item's (catalog/0009), in every size it publishes, so the browser takes
  * the one its slot and screen need: none for a line without a library
  * product, one the library does not know or has no picture for, or with no
  * library loaded.

@@ -17,7 +17,6 @@ import {
   libraryCategoryChoice,
   libraryPrefillFields,
   libraryProductPrefill,
-  nameKeepsLibraryProduct,
   relatedItemCategoryId,
 } from "./library-product-prefill.ts"
 
@@ -207,23 +206,5 @@ describe("a picked library product's fields in a form the merchant has touched",
         chosen: untouched,
       })
     ).toEqual(initial)
-  })
-})
-
-describe("a create form's link to the library product picked", () => {
-  test("holds while the name contains the product's name in any language or a synonym", () => {
-    const espresso = product("espresso")
-    expect(nameKeepsLibraryProduct("Espresso velké", espresso)).toBe(true)
-    expect(nameKeepsLibraryProduct("Dvojité ESPRESSO", espresso)).toBe(true)
-    const lager = product("draft-lager-large")
-    // Its English name in a Czech catalog, and a synonym without diacritics.
-    expect(nameKeepsLibraryProduct("Draught lager 0.5 l", lager)).toBe(true)
-    expect(nameKeepsLibraryProduct("Velke pivo 12°", lager)).toBe(true)
-  })
-
-  test("drops once the name no longer names the product, or is emptied", () => {
-    expect(nameKeepsLibraryProduct("Pivo", product("espresso"))).toBe(false)
-    expect(nameKeepsLibraryProduct("Espr", product("espresso"))).toBe(false)
-    expect(nameKeepsLibraryProduct("  ", product("espresso"))).toBe(false)
   })
 })

@@ -5,7 +5,6 @@ import {
   type LibraryProductPrefill,
   libraryPrefillFields,
   libraryProductPrefill,
-  nameKeepsLibraryProduct,
 } from "@payky/app-shared/library-product-prefill"
 import type { LibraryProduct } from "@payky/core/integrations/product-library/product-library-client"
 import { catalogCategoriesQuery } from "@payky/core/modules/catalog-category/catalog-category-queries"
@@ -15,10 +14,7 @@ import { taxRatesQuery } from "@payky/core/modules/tax-rate/tax-rate-queries"
 import type { TaxRateId } from "@payky/core/modules/tax-rate/tax-rate-types"
 import { useState } from "react"
 import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
-import {
-  libraryProductById,
-  useProductLibrary,
-} from "../../hooks/use-product-library.ts"
+import { useProductLibrary } from "../../hooks/use-product-library.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
 
 /**
@@ -51,13 +47,12 @@ export function useLibraryProductPrefill(): (
 const noCategory: CategoryChoice = { kind: "none" }
 
 /**
- * The fields of an item's create form a library product fills (catalog/0006,
+ * The fields of an item's create form a library product fills (catalog/0009,
  * catalog/0007): the name, the library product it links, the VAT rate and
  * the category. A pick fills the VAT rate and category only where the
- * merchant has not set them by hand (`libraryPrefillFields`), and the link
- * lasts only while the typed name still refers to the product
- * (`nameKeepsLibraryProduct`): typed into another product's name, the item
- * would otherwise carry the wrong picture and related products.
+ * merchant has not set them by hand (`libraryPrefillFields`). The link
+ * survives any name the merchant types; only another pick or `unlink`
+ * changes it.
  */
 export function useLibraryItemFields({
   initialName = "",
@@ -66,7 +61,6 @@ export function useLibraryItemFields({
   readonly initialName?: string
   readonly defaultTaxRateId: TaxRateId | typeof NO_OPTION
 }) {
-  const { library } = useProductLibrary()
   const prefillFor = useLibraryProductPrefill()
   const [name, setName] = useState(initialName)
   const [libraryProductId, setLibraryProductId] =
@@ -92,15 +86,7 @@ export function useLibraryItemFields({
     libraryProductId,
     taxRateId: fields.taxRateId,
     category: fields.category,
-    /** The name as typed; the link goes once it stops naming the product. */
-    typeName: (next: string) => {
-      setName(next)
-      if (libraryProductId === null || library === undefined) return
-      const product = libraryProductById(library, libraryProductId)
-      if (product !== undefined && !nameKeepsLibraryProduct(next, product))
-        setLibraryProductId(null)
-    },
-    /** A name filled in from elsewhere, as an Open Facts lookup's. */
+    /** The name as typed, or filled in from elsewhere (an Open Facts lookup's). */
     setName,
     chooseTaxRate: (taxRateId: TaxRateId | typeof NO_OPTION) => {
       setFields((current) => ({ ...current, taxRateId }))

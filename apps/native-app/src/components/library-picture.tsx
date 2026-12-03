@@ -96,7 +96,7 @@ export function LibraryPicture({
 export const ROW_PICTURE_SIZE = 40
 
 /**
- * A list row's leading slot while the library is loaded (catalog/0006): the
+ * A list row's leading slot while the library is loaded (catalog/0009): the
  * row's library picture, or the tag icon in its place, so every row's name
  * starts at the same edge.
  */

@@ -13,7 +13,7 @@ What the apps do with it:
 - suggest an item's name while it is typed, and fill the name, VAT rate and
   category from the product picked, never the price (catalog/0005, 0007);
 - show the picture of the library product a catalog item came from,
-  through `catalogItem.libraryProductId` (catalog/0006);
+  through `catalogItem.libraryProductId` (catalog/0009);
 - offer the related products of an item just saved (catalog/0007);
 - offer a starter pack on onboarding's last step (onboarding/0013).
 
