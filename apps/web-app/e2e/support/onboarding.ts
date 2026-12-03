@@ -19,6 +19,7 @@ export interface SeedOptions {
   readonly fiatCurrency?: FiatCurrency
   /** Leaves the recovery phrase unverified, so the backup reminder can show. */
   readonly unverifiedBackup?: boolean
+  readonly taxDocuments?: boolean
 }
 
 /**

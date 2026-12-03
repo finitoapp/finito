@@ -1,3 +1,4 @@
+import { documentsRefusalKeys } from "@payky/app-shared/business-identity-form"
 import { fiatCurrencyOptions } from "@payky/app-shared/fiat-currency-options"
 import {
   countryCodec,
@@ -5,12 +6,16 @@ import {
   countryOptions,
   OTHER_COUNTRY,
 } from "@payky/app-shared/legal-entity-options"
-import { updateSettings } from "@payky/core/modules/app-settings/app-settings-actions"
+import { setFiatCurrency } from "@payky/core/modules/app-settings/app-settings-actions"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
 import { getFiatCurrency } from "@payky/core/modules/app-settings/app-settings-utils"
-import { setLegalEntity } from "@payky/core/modules/legal-entity/legal-entity-actions"
+import { setGuardedLegalEntity } from "@payky/core/modules/legal-entity/legal-entity-actions"
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
 import type { CountryCode } from "@payky/core/modules/legal-entity/legal-entity-types"
+import {
+  documentsAreOffered,
+  issuesDocuments,
+} from "@payky/core/modules/legal-entity/legal-entity-utils"
 import { FiatCurrencySchema } from "@payky/core/modules/shared/schema"
 import { FadeHeader } from "@/components/fade-header.tsx"
 import {
@@ -21,6 +26,7 @@ import {
   CardTitle,
 } from "@/components/ui/card.tsx"
 import { FieldDescription, FieldGroup } from "@/components/ui/field.tsx"
+import { DocumentsSection } from "@/features/settings/legal-entity/documents-section.tsx"
 import { InlineEditCheckbox } from "@/features/shared/forms/inline-edit-checkbox.tsx"
 import { InlineEditSelect } from "@/features/shared/forms/inline-edit-select.tsx"
 import { useAppRun } from "@/hooks/use-app-run.ts"
@@ -36,14 +42,15 @@ export function LegalEntitySettingsPage() {
 
   const vatPayer = legalEntity?.vatPayer === 1
 
-  // `setLegalEntity` always writes both fields, so each control carries the
+  // `setGuardedLegalEntity` always writes both fields, so each control carries the
   // other one along unchanged.
   const save = async (values: {
     readonly country: CountryCode | null
     readonly vatPayer: boolean
   }) => {
     await using run = appRun()
-    await run.ok(setLegalEntity(values))
+    const changed = await run(setGuardedLegalEntity(values))
+    return changed.ok ? undefined : documentsRefusalKeys[changed.error.type]
   }
 
   return (
@@ -86,7 +93,10 @@ export function LegalEntitySettingsPage() {
               }))}
               onSave={async (fiatCurrency) => {
                 await using run = appRun()
-                await run.ok(updateSettings({ fiatCurrency }))
+                const changed = await run(setFiatCurrency(fiatCurrency))
+                return changed.ok
+                  ? undefined
+                  : documentsRefusalKeys[changed.error.type]
               }}
             />
             <FieldDescription>
@@ -111,6 +121,14 @@ export function LegalEntitySettingsPage() {
           </FieldGroup>
         </CardContent>
       </Card>
+
+      {legalEntity !== undefined &&
+        documentsAreOffered(legalEntity, settings) && (
+          <DocumentsSection
+            legalEntity={legalEntity}
+            issuesDocuments={issuesDocuments(legalEntity, settings)}
+          />
+        )}
     </>
   )
 }

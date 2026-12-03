@@ -128,6 +128,7 @@ const SeedOnboardingParams = z.object({
   fiatCurrency: z.enum(FiatCurrency).default(FiatCurrency.USD),
   unverifiedBackup: z.stringbool().default(false),
   receiptPrinter: z.stringbool().default(false),
+  taxDocuments: z.stringbool().default(false),
 })
 
 const FakeParams = z.object({
@@ -150,11 +151,17 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
    * marks the recovery phrase verified, as web's does, so the backup reminder
    * (account/0007) does not cover the screen after the first payment;
    * `unverifiedBackup=true` keeps it for a flow that tests the reminder;
-   * `receiptPrinter=true` switches the receipt printer on (settings/0009).
+   * `receiptPrinter=true` switches the receipt printer on (settings/0009),
+   * `taxDocuments=true` tax documents.
    */
   seedOnboarding: async (run, params) => {
-    const { spark, fiatCurrency, unverifiedBackup, receiptPrinter } =
-      SeedOnboardingParams.parse(params)
+    const {
+      spark,
+      fiatCurrency,
+      unverifiedBackup,
+      receiptPrinter,
+      taxDocuments,
+    } = SeedOnboardingParams.parse(params)
     updateDeviceSettings(run.deps.deviceEvolu, {
       language: "en",
       locale: getDeviceLocaleForLanguage("en"),
@@ -183,6 +190,8 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
     if (!unverifiedBackup) await run.ok(markRecoveryPhraseVerified())
     if (receiptPrinter)
       await run.ok(setFeatureEnabled("receiptPrinterEnabled", true))
+    if (taxDocuments)
+      await run.ok(setFeatureEnabled("taxDocumentsEnabled", true))
     return undefined
   },
 

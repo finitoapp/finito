@@ -9,3 +9,28 @@ export type LegalEntityId = typeof LegalEntityIdRaw.Output
 /** `null` on `legalEntity.country` means "other" (a country outside this enum) once the row exists. */
 export const CountryCodeSchema = z.enum(["CZ", "SK"])
 export type CountryCode = z.output<typeof CountryCodeSchema>
+
+const icoWeights = [8, 7, 6, 5, 4, 3, 2]
+
+const hasIcoCheckDigit = (ico: string): boolean => {
+  const sum = icoWeights.reduce(
+    (total, weight, index) => total + weight * Number(ico[index]),
+    0
+  )
+  return (11 - (sum % 11)) % 10 === Number(ico[7])
+}
+
+export const IcoSchema = z
+  .string()
+  .regex(/^\d{8}$/u)
+  .refine(hasIcoCheckDigit)
+  .brand<"Ico">()
+export type Ico = z.output<typeof IcoSchema>
+export const Ico = IcoSchema.decode
+
+export const DicSchema = z
+  .string()
+  .regex(/^CZ\d{8,10}$/u)
+  .brand<"Dic">()
+export type Dic = z.output<typeof DicSchema>
+export const Dic = DicSchema.decode

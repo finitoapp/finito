@@ -1054,6 +1054,39 @@ export const enSettings = {
   "settings.legalEntity.vatPayer.description":
     "Adds tax rates to catalog items.",
   "settings.legalEntity.vatPayer.label": "I am a VAT payer",
+  "settings.documents.title": "Tax documents",
+  "settings.documents.description":
+    "What every document names as the seller. Entered once, for every device of the account.",
+  "settings.documents.legalName": "Registered name",
+  "settings.documents.legalNameAddition": "Addition to the name (optional)",
+  "settings.documents.seatStreet": "Street and number",
+  "settings.documents.seatTown": "Town",
+  "settings.documents.seatPostalCode": "Postal code",
+  "settings.documents.ico": "IČO",
+  "settings.documents.dic": "DIČ",
+  "settings.documents.registerEntry": "Register entry",
+  "settings.documents.registerEntryDescription":
+    "Every document prints it. A company enters its court, section and file, such as “C 123456 vedená u Městského soudu v Praze”. A sole trader enters the register that holds the trade.",
+  "settings.documents.soleTrader": "Sole trader? Fill in:",
+  "settings.documents.establishmentAddress": "Establishment address (optional)",
+  "settings.documents.textInvalid": "Enter at most 255 characters.",
+  "settings.documents.icoInvalid":
+    "This IČO is not valid. An IČO has 8 digits and the last one checks the others.",
+  "settings.documents.dicInvalid":
+    "A DIČ starts with CZ followed by 8 to 10 digits.",
+  "settings.documents.missing": "Still missing: {values}",
+  "settings.documents.switch": "Issue tax documents",
+  "settings.documents.issuedFrom": "Documents are issued from {moment}.",
+  "settings.documents.notIssued": "Documents are not issued.",
+  "settings.documents.waitsForIdentity":
+    "Documents are not issued until what is missing is filled in.",
+  "settings.documents.fillInFirst": "Fill in what is missing first.",
+  "settings.documents.switchOffFirst":
+    "Switch documents off first. While they are on, every value they print has to stay filled in.",
+  "settings.documents.dicMissing":
+    "The DIČ is missing. Fill it in before marking the business a VAT payer.",
+  "settings.documents.switchOffToChange":
+    "Switch documents off first. Only a Czech business in CZK issues them.",
   "settings.paymentAccounts.default": "Default",
   "settings.paymentAccounts.experimental": "Experimental",
   "settings.paymentAccounts.method.cashRegister": "Cash",
@@ -2141,6 +2174,9 @@ export const enSettings = {
   "settings.features.reservations": "Reservations",
   "settings.features.reservationsDescription":
     "Keep table bookings your staff take by phone or in person, on every device of the account. Adds the Reservations tab.",
+  "settings.features.taxDocuments": "Tax documents",
+  "settings.features.taxDocumentsDescription":
+    "Enter the business identity your documents print and switch documents on. Adds a Tax documents section to the business settings of a Czech business in CZK.",
   "settings.website.title": "Website",
   "settings.website.empty.title": "No site connected",
   "settings.website.empty.description":

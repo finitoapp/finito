@@ -14,8 +14,14 @@ import {
 import { catalogCategoriesQuery } from "../catalog-category/catalog-category-queries.ts"
 import { catalogItemsQuery } from "../catalog-item/catalog-item-queries.ts"
 import type { StarterItem } from "../catalog-item/catalog-item-types.ts"
-import { setLegalEntity } from "../legal-entity/legal-entity-actions.ts"
+import {
+  saveBusinessIdentity,
+  setLegalEntity,
+  switchDocumentsOn,
+} from "../legal-entity/legal-entity-actions.ts"
 import { legalEntityQuery } from "../legal-entity/legal-entity-queries.ts"
+import { Ico } from "../legal-entity/legal-entity-types.ts"
+import { soleTraderRegisterEntry } from "../legal-entity/legal-entity-utils.ts"
 import type { EvoluDep } from "../shared/evolu-deps.ts"
 import { MasterKey } from "../shared/key-derivation.ts"
 import {
@@ -36,6 +42,7 @@ import {
   requireNotOnboarded,
   setEnabledHomeModes,
   setFeatureEnabled,
+  setFiatCurrency,
   setKeypadTaxRate,
   updateTipEntrySettings,
   updateTipSettings,
@@ -408,6 +415,137 @@ describe("setFeatureEnabled", () => {
         }),
       ])
   })
+
+  test("switches tax documents on and off, writing no other setting", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    await using run = testCreateRun(evoluTestDeps(evolu))
+
+    await run.orThrow(
+      completeOnboarding({
+        fiatCurrency: "CZK",
+        defaultPaymentMethod,
+        paymentMethodOrderJson: JSON.stringify(defaultPaymentMethodOrder),
+        homeMode: "pos",
+        tipsEnabled: false,
+      })
+    )
+    const otherSettings = {
+      fiatCurrency: "CZK",
+      tipsEnabled: 0,
+      enabledHomeModesJson: '["pos"]',
+      receiptPrinterEnabled: null,
+    }
+    await expect
+      .poll(() => evolu.loadQuery(settingsQuery))
+      .toEqual([
+        expect.objectContaining({
+          ...otherSettings,
+          taxDocumentsEnabled: null,
+        }),
+      ])
+
+    await run.ok(setFeatureEnabled("taxDocumentsEnabled", true))
+    await expect
+      .poll(() => evolu.loadQuery(settingsQuery))
+      .toEqual([
+        expect.objectContaining({ ...otherSettings, taxDocumentsEnabled: 1 }),
+      ])
+
+    await run.ok(setFeatureEnabled("taxDocumentsEnabled", false))
+    await expect
+      .poll(() => evolu.loadQuery(settingsQuery))
+      .toEqual([
+        expect.objectContaining({ ...otherSettings, taxDocumentsEnabled: 0 }),
+      ])
+  })
+})
+
+describe("setFiatCurrency", () => {
+  test("changes the currency while documents are off and refuses while they are on", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    await using run = testCreateRun({
+      ...evoluTestDeps(evolu),
+      ...createTestDateDep(),
+    })
+
+    await run.orThrow(
+      completeOnboarding({
+        fiatCurrency: "EUR",
+        defaultPaymentMethod,
+        paymentMethodOrderJson: JSON.stringify(defaultPaymentMethodOrder),
+      })
+    )
+    await run.orThrow(setFiatCurrency("CZK"))
+    await expect
+      .poll(() => evolu.loadQuery(settingsQuery))
+      .toEqual([expect.objectContaining({ fiatCurrency: "CZK" })])
+
+    await run.ok(setFeatureEnabled("taxDocumentsEnabled", true))
+    await run.ok(setLegalEntity({ country: "CZ", vatPayer: false }))
+    await run.orThrow(
+      saveBusinessIdentity({
+        legalName: NonEmptyString255("Lípa Gastro s.r.o."),
+        seatStreet: NonEmptyString255("Lipová 12"),
+        seatTown: NonEmptyString255("Brno"),
+        seatPostalCode: NonEmptyString255("602 00"),
+        ico: Ico("25596641"),
+        registerEntry: soleTraderRegisterEntry,
+      })
+    )
+    await run.orThrow(switchDocumentsOn())
+
+    await expect(run(setFiatCurrency("EUR"))).resolves.toMatchObject({
+      ok: false,
+      error: { type: "DocumentsAreOn" },
+    })
+    await expect
+      .poll(() => evolu.loadQuery(settingsQuery))
+      .toEqual([expect.objectContaining({ fiatCurrency: "CZK" })])
+  }, 15_000)
+
+  test("changes the currency back and forth where the documents section does not show", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    await using run = testCreateRun({
+      ...evoluTestDeps(evolu),
+      ...createTestDateDep(),
+    })
+
+    await run.orThrow(
+      completeOnboarding({
+        fiatCurrency: "CZK",
+        defaultPaymentMethod,
+        paymentMethodOrderJson: JSON.stringify(defaultPaymentMethodOrder),
+      })
+    )
+    await run.ok(setFeatureEnabled("taxDocumentsEnabled", true))
+    await run.ok(setLegalEntity({ country: "CZ", vatPayer: false }))
+    await run.orThrow(
+      saveBusinessIdentity({
+        legalName: NonEmptyString255("Lípa Gastro s.r.o."),
+        seatStreet: NonEmptyString255("Lipová 12"),
+        seatTown: NonEmptyString255("Brno"),
+        seatPostalCode: NonEmptyString255("602 00"),
+        ico: Ico("25596641"),
+        registerEntry: soleTraderRegisterEntry,
+      })
+    )
+    await run.orThrow(switchDocumentsOn())
+    await run.ok(setFeatureEnabled("taxDocumentsEnabled", false))
+
+    await run.orThrow(setFiatCurrency("EUR"))
+    await expect
+      .poll(() => evolu.loadQuery(settingsQuery))
+      .toEqual([expect.objectContaining({ fiatCurrency: "EUR" })])
+
+    await run.ok(setFeatureEnabled("taxDocumentsEnabled", true))
+    await run.orThrow(setFiatCurrency("CZK"))
+    await expect
+      .poll(() => evolu.loadQuery(settingsQuery))
+      .toEqual([expect.objectContaining({ fiatCurrency: "CZK" })])
+  }, 15_000)
 })
 
 describe("markRecoveryPhraseVerified", () => {

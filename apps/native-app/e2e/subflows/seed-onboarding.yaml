@@ -2,7 +2,7 @@
 # English, recovery phrase verified), on the terminal home. Optional env
 # QUERY: "spark=true", "fiatCurrency=CZK", "unverifiedBackup=true" (keeps the
 # backup reminder, for a flow that tests it), "receiptPrinter=true" (switches
-# the receipt printer on).
+# the receipt printer on), "taxDocuments=true" (switches tax documents on).
 appId: ${APP_ID}
 ---
 - runFlow: start.yaml

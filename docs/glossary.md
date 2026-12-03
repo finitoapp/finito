@@ -203,6 +203,21 @@ The word "account" means two unrelated things here.
   table; the app one is what other devices see of this one.
 - **Legal entity** (`legal-entity`) — the merchant's country and VAT-payer
   status; one row per account.
+- **Business identity** (`docs/decisions/business-identity/`) — what every
+  document names as the seller: the registered name, the sídlo, the IČO, the
+  DIČ and the register entry, kept on the legal entity row. Not the **public
+  name**, which is what customers call the business. **Complete** means every
+  value a document must print is filled (`missingIdentityValues`).
+- **Register entry** (`legalEntity.registerEntry`) — where the business is
+  registered, as OZ § 435 asks every commercial document to say: a company's
+  court, section and file, or a sole trader's trade register.
+- **Documents switch** / **documents moment**
+  (`legalEntity.documentsIssuedFrom`) — the merchant's decision to issue tax
+  documents and the moment it was made; `null` is off. Not the experimental
+  feature `taxDocumentsEnabled`, which only shows the documents section.
+  **Documents are on** where the section shows and the switch is on
+  (`documentsAreOn`), and an account **issues documents** while they are on
+  and its identity is complete (`issuesDocuments`, `business-identity/0002`).
 - **Owner** — in access control, the person holding the account's one owner
   PIN (`docs/decisions/access/0001`) and the `owner` preset. Unrelated to an
   Evolu owner (`evoluOwner`), which is the dataset's sync identity.

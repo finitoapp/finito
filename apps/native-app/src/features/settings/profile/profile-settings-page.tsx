@@ -1,3 +1,4 @@
+import { documentsRefusalKeys } from "@payky/app-shared/business-identity-form"
 import { fiatCurrencyOptions } from "@payky/app-shared/fiat-currency-options"
 import { optionalTextCodec } from "@payky/app-shared/inline-edit-codecs"
 import {
@@ -14,15 +15,19 @@ import {
   publishNostrProfile,
   shortenNpub,
 } from "@payky/core/integrations/nostr/nostr-client"
-import { updateSettings } from "@payky/core/modules/app-settings/app-settings-actions"
+import { setFiatCurrency } from "@payky/core/modules/app-settings/app-settings-actions"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
 import { getFiatCurrency } from "@payky/core/modules/app-settings/app-settings-utils"
 import {
-  setLegalEntity,
+  setGuardedLegalEntity,
   setLegalEntityPublicName,
 } from "@payky/core/modules/legal-entity/legal-entity-actions"
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
 import type { CountryCode } from "@payky/core/modules/legal-entity/legal-entity-types"
+import {
+  documentsAreOffered,
+  issuesDocuments,
+} from "@payky/core/modules/legal-entity/legal-entity-utils"
 import type { NonEmptyString255 } from "@payky/core/modules/shared/schema"
 import Copy from "lucide-react-native/icons/copy"
 import ImageIcon from "lucide-react-native/icons/image"
@@ -73,9 +78,10 @@ import { useTranslation } from "../../../hooks/use-translation.ts"
 import { pickProfilePicture } from "../../../platform/pick-profile-picture"
 import { fontSize, radius } from "../../../theme/tokens.ts"
 import { AccountAvatar } from "../account-avatar.tsx"
+import { DocumentsSection } from "./documents-section.tsx"
 
 /**
- * The business's profile in two cards, as what is public and what is not:
+ * The business's profile in cards, as what is public and what is not:
  * - the public profile, web's `ProfileSettingsPage`: the business's public
  *   name, kept in the app (onboarding/0016), and the picture, both
  *   republished as the account's Nostr profile as soon as they are saved, and
@@ -171,6 +177,7 @@ export function ProfileSettingsPage() {
           </CardContent>
         </Card>
       </Section>
+      <DocumentsSectionWhereOffered />
     </Screen>
   )
 }
@@ -326,14 +333,15 @@ function BusinessFields() {
   const [settings] = useEvoluQuery(settingsQuery).data
   const vatPayer = legalEntity?.vatPayer === 1
 
-  // `setLegalEntity` always writes both fields, so each control carries the
+  // `setGuardedLegalEntity` always writes both fields, so each control carries the
   // other one along unchanged.
   const save = (values: {
     readonly country: CountryCode | null
     readonly vatPayer: boolean
   }) =>
     runToast(async (run) => {
-      await run.ok(setLegalEntity(values))
+      const changed = await run(setGuardedLegalEntity(values))
+      return changed.ok ? undefined : documentsRefusalKeys[changed.error.type]
     })
 
   const country = useInlineChoice<CountryCode | null | undefined>(
@@ -343,7 +351,8 @@ function BusinessFields() {
   )
   const currency = useInlineChoice(getFiatCurrency(settings), (fiatCurrency) =>
     runToast(async (run) => {
-      await run.ok(updateSettings({ fiatCurrency }))
+      const changed = await run(setFiatCurrency(fiatCurrency))
+      return changed.ok ? undefined : documentsRefusalKeys[changed.error.type]
     })
   )
   const vat = useInlineChoice(vatPayer, (next) =>
@@ -426,4 +435,17 @@ function BusinessFields() {
       />
     </FieldGroup>
   )
+}
+
+function DocumentsSectionWhereOffered() {
+  const [legalEntity] = useEvoluQuery(legalEntityQuery).data
+  const [settings] = useEvoluQuery(settingsQuery).data
+
+  return legalEntity !== undefined &&
+    documentsAreOffered(legalEntity, settings) ? (
+    <DocumentsSection
+      legalEntity={legalEntity}
+      issuesDocuments={issuesDocuments(legalEntity, settings)}
+    />
+  ) : null
 }

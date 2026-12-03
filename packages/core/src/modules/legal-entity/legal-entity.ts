@@ -1,7 +1,16 @@
 import { sqliteFalse, sqliteTrue } from "@evolu/common"
 import { z } from "zod"
-import { type InferTable, NonEmptyString255Schema } from "../shared/schema.ts"
-import { CountryCodeSchema, LegalEntityId } from "./legal-entity-types.ts"
+import {
+  type InferTable,
+  NonEmptyString255Schema,
+  TimestampMsSchema,
+} from "../shared/schema.ts"
+import {
+  CountryCodeSchema,
+  DicSchema,
+  IcoSchema,
+  LegalEntityId,
+} from "./legal-entity-types.ts"
 
 /**
  * Singleton row (like `appSettings`) carrying the tenant's country,
@@ -22,6 +31,16 @@ export const legalEntity = {
    * `null` means none is set.
    */
   publicName: NonEmptyString255Schema.nullable(),
+  legalName: NonEmptyString255Schema.nullable(),
+  legalNameAddition: NonEmptyString255Schema.nullable(),
+  seatStreet: NonEmptyString255Schema.nullable(),
+  seatTown: NonEmptyString255Schema.nullable(),
+  seatPostalCode: NonEmptyString255Schema.nullable(),
+  ico: IcoSchema.nullable(),
+  dic: DicSchema.nullable(),
+  registerEntry: NonEmptyString255Schema.nullable(),
+  establishmentAddress: NonEmptyString255Schema.nullable(),
+  documentsIssuedFrom: TimestampMsSchema.nullable(),
 } as const
 
 export type LegalEntityRow = InferTable<typeof legalEntity>

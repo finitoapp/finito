@@ -24,6 +24,8 @@ import {
 import type { StarterItem } from "../catalog-item/catalog-item-types.ts"
 import type { CatalogItemPricingError } from "../catalog-item/catalog-item-utils.ts"
 import {
+  type DocumentsAreOnError,
+  requireDocumentsOff,
   setLegalEntity,
   setLegalEntityPublicName,
 } from "../legal-entity/legal-entity-actions.ts"
@@ -165,6 +167,16 @@ export const updateSettings =
       )
     )
     return ok(settingsId)
+  }
+
+export const setFiatCurrency =
+  (
+    fiatCurrency: FiatCurrency
+  ): Task<AppSettingsId, DocumentsAreOnError, EvoluDep & EvoluOwnerDep> =>
+  async (run) => {
+    const documentsOff = await run(requireDocumentsOff())
+    if (!documentsOff.ok) return documentsOff
+    return await run(updateSettings({ fiatCurrency }))
   }
 
 export const updateTipSettings =
