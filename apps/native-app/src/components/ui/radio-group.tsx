@@ -162,6 +162,10 @@ export function RadioGroupItem({
 const RadioGroupItemCardFrame = styled(TamaguiRadioGroup.Item, {
   name: "RadioGroupItemCard",
   minH: control.lg,
+  // Fills what its parent gives it, so cards side by side take the height
+  // of the tallest (the tips' customer/staff choice); in a list of cards
+  // one under another there is nothing to fill.
+  grow: 1,
   // Tamagui's item frame centers its content, a card stretches it.
   items: "stretch",
   justify: "center",

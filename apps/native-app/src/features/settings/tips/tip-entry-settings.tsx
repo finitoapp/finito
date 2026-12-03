@@ -153,7 +153,13 @@ export function TipEntrySettings({
             {entryOptions.map((option) => (
               <YStack key={option.value} flex={1} flexBasis={0}>
                 <FieldLabel>
-                  <Field orientation="horizontal" items="flex-start" gap={8}>
+                  {/* Grows with the card, so a shorter text stays at its top. */}
+                  <Field
+                    orientation="horizontal"
+                    items="flex-start"
+                    gap={8}
+                    grow={1}
+                  >
                     <FieldContent gap={8} py={4}>
                       <View
                         w={40}
