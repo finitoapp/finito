@@ -21,7 +21,7 @@ import Delete from "lucide-react-native/icons/delete"
 import KeyRound from "lucide-react-native/icons/key-round"
 import LockKeyhole from "lucide-react-native/icons/lock-keyhole"
 import ShieldAlert from "lucide-react-native/icons/shield-alert"
-import { useState } from "react"
+import { useEffect, useEffectEvent, useRef, useState } from "react"
 import { Text, XStack, YStack } from "tamagui"
 import { permissionLabelKeys } from "../../core/access-labels.ts"
 import type { UnlockedVia } from "../../core/access-session.ts"
@@ -29,6 +29,10 @@ import { useAccess } from "../../core/use-access.ts"
 import { useDeviceEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useRunToast } from "../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
+import {
+  addHardwareKeyListener,
+  type HardwareKeyEvent,
+} from "../../platform/hardware-keys"
 import { fontSize, fontWeight, radius } from "../../theme/tokens.ts"
 import { PasswordTextarea } from "../password-textarea.tsx"
 import { Button } from "../ui/button.tsx"
@@ -39,6 +43,7 @@ import {
   FieldLabel,
 } from "../ui/field.tsx"
 import { Icon } from "../ui/icon.tsx"
+import type { PressFillColors } from "../ui/press-fill.tsx"
 
 interface PinScreenProps {
   /** The permission the screen or action needs; `null` when it always asks. */
@@ -277,12 +282,44 @@ function PinPad({
     setPin("")
   }
 
+  // A hardware keyboard types the PIN too, as on web; nothing about the keys
+  // reaches the console or an error report.
+  // The key typed on the keyboard shows its pressed fill for a moment, so
+  // the typing is seen on the pad as a tap would be.
+  const [flashed, setFlashed] = useState<string | null>(null)
+  const flashTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const flash = (key: string) => {
+    clearTimeout(flashTimer.current)
+    setFlashed(key)
+    flashTimer.current = setTimeout(() => setFlashed(null), 150)
+  }
+  useEffect(() => () => clearTimeout(flashTimer.current), [])
+  const flashFill = (key: string, pressed: PressFillColors["pressed"]) =>
+    flashed === key ? { fillColors: { rest: pressed, pressed } } : {}
+
+  const onKey = useEffectEvent((event: HardwareKeyEvent) => {
+    if (event.inTextField || pending) return
+    if (/^\d$/u.test(event.key)) {
+      press(event.key)
+      flash(event.key)
+    } else if (event.key === "Backspace") {
+      setPin((current) => current.slice(0, -1))
+      flash("erase")
+    } else if (event.key === "Enter") {
+      if (pin.length >= minPinLength) flash("submit")
+      submit()
+    } else return
+    event.preventDefault()
+  })
+  useEffect(() => addHardwareKeyListener(onKey), [])
+
   const digitKey = (digit: string) => (
     <YStack key={digit} flex={1}>
       <Button
         variant="outline"
         size="lg"
         h={56}
+        {...flashFill(digit, "button-outline-pressed")}
         aria-label={digit}
         disabled={pending}
         onPress={() => press(digit)}
@@ -347,6 +384,7 @@ function PinPad({
               size="lg"
               h={56}
               iconStart={Delete}
+              {...flashFill("erase", "button-ghost-pressed")}
               aria-label={t("access.pin.erase")}
               disabled={pending}
               onPress={() => setPin((current) => current.slice(0, -1))}
@@ -358,6 +396,7 @@ function PinPad({
               size="lg"
               h={56}
               label={t("access.pin.submit")}
+              {...flashFill("submit", "primary-pressed")}
               pending={pending}
               disabled={pin.length < minPinLength}
               onPress={submit}
