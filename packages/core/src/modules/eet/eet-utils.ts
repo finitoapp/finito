@@ -1,5 +1,12 @@
 import { createIdFromString } from "@evolu/common"
-import { addDays, addHours, format, parseISO } from "date-fns"
+import {
+  addDays,
+  addHours,
+  addMilliseconds,
+  format,
+  parseISO,
+  subDays,
+} from "date-fns"
 import { z } from "zod"
 import { jsonCodec } from "../../zod-utils.ts"
 import type { AccountKind } from "../account/account-types.ts"
@@ -35,6 +42,7 @@ import {
   type EetSaleId,
   type EetSaleStatus,
   type EetSettingsId,
+  type EetSetupStep,
   type EetTipOwner,
   type EetUnsupportedReason,
   type EetWarning,
@@ -370,6 +378,25 @@ export const deriveEetCertificateExpiry = ({
   return "valid"
 }
 
+/**
+ * When `deriveEetCertificateExpiry` next gives another answer for a
+ * certificate valid to `validTo`, or `null` once it has expired: a timer set
+ * for it wakes whoever shows the expiry exactly when it changes.
+ */
+export const getEetCertificateExpiryChangeAt = ({
+  validTo,
+  now,
+}: {
+  readonly validTo: Date
+  readonly now: Date
+}): Date | null => {
+  const warningFrom = subDays(validTo, EET_CERTIFICATE_EXPIRY_WARNING_DAYS)
+  // `deriveEetCertificateExpiry` warns only once strictly past this instant.
+  if (now <= warningFrom) return addMilliseconds(warningFrom, 1)
+  if (now < validTo) return validTo
+  return null
+}
+
 export const findEetConfigurationGaps = ({
   validTo,
   establishmentId,
@@ -390,6 +417,71 @@ export const findEetConfigurationGaps = ({
   }
   if (establishmentId === null) gaps.push("establishment")
   return gaps
+}
+
+/**
+ * The setup step the stored settings leave the merchant at (eet/0014). The
+ * wizard keeps no state of its own: the establishment number and the
+ * certificate are what it saves, so it resumes from them after the days DIS+
+ * may take to activate, and on any device of the account. A test
+ * certificate is no step done: going live needs the merchant's own.
+ */
+export const deriveEetSetupStep = ({
+  establishmentId,
+  certificate,
+  now,
+}: {
+  readonly establishmentId: EetEstablishmentId | null
+  readonly certificate: {
+    readonly validTo: TimestampMs
+    readonly isTestCertificate: boolean
+  } | null
+  readonly now: Date
+}): EetSetupStep => {
+  if (establishmentId === null) return "start"
+  if (
+    certificate === null ||
+    certificate.isTestCertificate ||
+    deriveEetCertificateExpiry({
+      validTo: new Date(certificate.validTo),
+      now,
+    }) === "expired"
+  ) {
+    return "certificate"
+  }
+  return "enable"
+}
+
+/**
+ * Whether `establishmentId` looks like a number DIS+ hands out: at least two
+ * digits, the last of them 1 to 4 (eet/0015). EET checks the format only and
+ * answers one that does not look so with warning 6, so the setup warns
+ * rather than refuses: the interface description says "typically".
+ */
+export const looksLikeDisEstablishmentId = (
+  establishmentId: EetEstablishmentId
+): boolean => /^[1-9][0-9]*[1-4]$/u.test(establishmentId)
+
+const EET_CERTIFICATE_LABEL_MAX_LENGTH = 64
+
+/**
+ * What the setup suggests the merchant types as the certificate's label in
+ * DIS+, which writes it into the certificate: the app and the business, cut
+ * to the portal's 64 characters.
+ */
+export const suggestEetCertificateLabel = ({
+  appName,
+  businessName,
+}: {
+  readonly appName: string
+  readonly businessName: string | null
+}): string => {
+  const name = businessName?.trim() ?? ""
+  const label = name === "" ? appName : `${appName} – ${name}`
+  return Array.from(label)
+    .slice(0, EET_CERTIFICATE_LABEL_MAX_LENGTH)
+    .join("")
+    .trim()
 }
 
 /** `eetSale.warningsJson` as stored. */

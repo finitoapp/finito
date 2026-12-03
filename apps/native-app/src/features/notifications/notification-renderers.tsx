@@ -6,6 +6,7 @@ import { router } from "expo-router"
 import { useAtomValue } from "jotai"
 import type { LucideIcon } from "lucide-react-native"
 import ShieldCheck from "lucide-react-native/icons/shield-check"
+import Stamp from "lucide-react-native/icons/stamp"
 import { accountAtom } from "../../atoms/account.ts"
 import { deviceEvoluAtom } from "../../atoms/device-evolu.ts"
 
@@ -71,5 +72,23 @@ export const notificationRenderers = {
         },
       ]
     },
+  },
+  eetCertificateExpiring: {
+    icon: Stamp,
+    title: "notifications.eetCertificate.title",
+    description: "notifications.eetCertificate.description",
+    useActions: () => [
+      {
+        label: "notifications.eetCertificate.action",
+        variant: "default",
+        run: () => {
+          // Straight to the wizard's certificate step.
+          router.push({
+            pathname: "/settings/eet",
+            params: { step: "certificate" },
+          })
+        },
+      },
+    ],
   },
 } satisfies Record<JobNotificationType, NotificationRenderer>

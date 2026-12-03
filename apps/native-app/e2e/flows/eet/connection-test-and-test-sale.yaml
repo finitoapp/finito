@@ -17,6 +17,7 @@ tags: [eet]
     env:
       ROUTE: settings/eet
       TEXT: ${output.t["settings.eet.title"]}
+- runFlow: ../../subflows/open-eet-advanced.yaml
 - runFlow:
     file: ../../subflows/select-eet-sandbox.yaml
     env:
@@ -36,7 +37,7 @@ tags: [eet]
 - runFlow:
     file: ../../subflows/eet-mock.yaml
     env:
-      PATH: /__mock/eet/expect?env=playground&count=1
+      PATH: /__mock/eet/expect?env=playground&verification=true&count=1
 # The test sale returns a test POK and both raw messages.
 - runFlow:
     file: ../../subflows/tap-label.yaml
@@ -51,7 +52,9 @@ tags: [eet]
 - scrollUntilVisible:
     element: ${output.t["settings.eet.test.rawRequest"]}
 - tapOn: ${output.t["settings.eet.test.rawRequest"]}
-- assertVisible: (?s).*<tns:Trzba.*
+# The open request may end below the screen's edge.
+- scrollUntilVisible:
+    element: (?s).*<tns:Trzba.*
 - scrollUntilVisible:
     element: ${output.t["settings.eet.test.rawResponse"]}
 - tapOn: ${output.t["settings.eet.test.rawResponse"]}

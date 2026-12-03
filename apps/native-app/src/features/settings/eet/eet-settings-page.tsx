@@ -1,4 +1,3 @@
-import { sqliteTrue } from "@evolu/common"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { useNow } from "@payky/app-shared/use-now"
 import {
@@ -7,7 +6,6 @@ import {
   type EetTestCertificateBlocksProductionError,
   enableEet,
   saveEetEstablishmentId,
-  saveEetTipOwner,
   selectEetEnvironment,
 } from "@payky/core/modules/eet/eet-actions"
 import {
@@ -15,18 +13,20 @@ import {
   type EetEnvironment,
   type EetEstablishmentId,
   EetEstablishmentIdSchema,
-  type EetTipOwner,
 } from "@payky/core/modules/eet/eet-types"
 import {
   deriveEetCertificateExpiry,
+  deriveEetSetupStep,
   findEetConfigurationGaps,
 } from "@payky/core/modules/eet/eet-utils"
+import { useLocalSearchParams } from "expo-router"
+import CircleCheck from "lucide-react-native/icons/circle-check"
 import FlaskConical from "lucide-react-native/icons/flask-conical"
 import Landmark from "lucide-react-native/icons/landmark"
-import Store from "lucide-react-native/icons/store"
+import RefreshCw from "lucide-react-native/icons/refresh-cw"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
-import Users from "lucide-react-native/icons/users"
-import { Text, YStack } from "tamagui"
+import { type ReactNode, useState } from "react"
+import { Text, XStack, YStack } from "tamagui"
 import { z } from "zod"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { InlineEditField } from "../../../components/inline-edit-field.tsx"
@@ -35,10 +35,12 @@ import { Screen } from "../../../components/screen.tsx"
 import { SwitchRow } from "../../../components/switch-row.tsx"
 import {
   Alert,
+  AlertAction,
   AlertDescription,
   AlertTitle,
 } from "../../../components/ui/alert.tsx"
 import { Badge } from "../../../components/ui/badge.tsx"
+import { Button } from "../../../components/ui/button.tsx"
 import {
   Card,
   CardContent,
@@ -47,20 +49,27 @@ import {
   CardTitle,
 } from "../../../components/ui/card.tsx"
 import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-} from "../../../components/ui/field.tsx"
+  Collapsible,
+  CollapsibleChevron,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "../../../components/ui/collapsible.tsx"
+import { Field, FieldGroup } from "../../../components/ui/field.tsx"
+import { Separator } from "../../../components/ui/separator.tsx"
 import { useConfirm } from "../../../hooks/use-confirm.ts"
 import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useLocale, useTranslation } from "../../../hooks/use-translation.ts"
-import { fontSize, fontWeight, shape } from "../../../theme/tokens.ts"
+import { fontWeight } from "../../../theme/tokens.ts"
 import { useEetSettings } from "../../shared/use-eet-settings.ts"
-import { EetCertificateImport } from "./eet-certificate-import.tsx"
 import { EetOfficialTestCertificates } from "./eet-official-test-certificates.tsx"
+import {
+  EetSetupWizard,
+  type EetWizardStep,
+  wizardStepOf,
+} from "./eet-setup-wizard.tsx"
 import { EetTestSection } from "./eet-test-section.tsx"
+import { EetTipOwnerChoice } from "./eet-tip-owner-choice.tsx"
 import { EetUnconfirmedSales } from "./eet-unconfirmed-sales.tsx"
 
 const establishmentIdCodec = z.codec(
@@ -92,76 +101,186 @@ const environmentErrorKeys = {
 >
 
 /**
- * EET configuration (A03b): reporting, tip owner, environment and the stored
- * certificate's state. The certificate import, test and unconfirmed sales
- * (A03a, A03c, A03d) are sections of the same screen.
+ * Settings → EET: the setup wizard until reporting is on, its overview from
+ * then on. The wizard opens where the stored settings leave the merchant
+ * (eet/0014); the overview opens it again to replace the certificate or to
+ * go live from the sandbox, and `?step=certificate` (the expiry
+ * notification's link) opens it at the certificate. Once this visit has
+ * shown the overview, switching reporting off keeps it on screen.
  */
 export function EetSettingsPage() {
-  const { t } = useTranslation()
   const eet = useEetSettings()
-  const now = useNow([eet.settings?.validTo ?? null])
-  const gaps = findEetConfigurationGaps({
-    validTo: eet.settings?.validTo ?? null,
+  const { step } = useLocalSearchParams<{ step?: string }>()
+  const validTo = eet.settings?.validTo ?? null
+  const now = useNow([validTo])
+  const [opened, setOpened] = useState<EetWizardStep | null>(
+    step === "certificate" ? "certificate" : null
+  )
+  const [justEnabled, setJustEnabled] = useState(false)
+  const [overviewShown, setOverviewShown] = useState(false)
+  const showOverview = eet.isEnabled || overviewShown
+  if (eet.isEnabled && !overviewShown) setOverviewShown(true)
+
+  const setupStep = deriveEetSetupStep({
     establishmentId: eet.settings?.establishmentId ?? null,
+    certificate:
+      validTo === null
+        ? null
+        : { validTo, isTestCertificate: eet.isTestCertificate },
     now,
   })
+
+  if (!showOverview || opened !== null) {
+    return (
+      <EetSetupWizard
+        key={opened ?? "setup"}
+        initialStep={opened ?? wizardStepOf[setupStep]}
+        onExit={opened === null ? undefined : () => setOpened(null)}
+        onEnabled={() => {
+          setOpened(null)
+          setJustEnabled(true)
+        }}
+      />
+    )
+  }
+
+  return (
+    <EetOverview
+      justEnabled={justEnabled}
+      onReplaceCertificate={() => setOpened("certificate")}
+      // A trial's establishment number is the sandbox's, so going live
+      // from it starts at the portal; the merchant's own settings resume.
+      onGoLive={() =>
+        setOpened(eet.isTestCertificate ? "login" : wizardStepOf[setupStep])
+      }
+    />
+  )
+}
+
+function EetOverview({
+  justEnabled,
+  onReplaceCertificate,
+  onGoLive,
+}: {
+  readonly justEnabled: boolean
+  readonly onReplaceCertificate: () => void
+  readonly onGoLive: () => void
+}) {
+  const { t } = useTranslation()
+  const locale = useLocale()
+  const eet = useEetSettings()
+  const validTo = eet.settings?.validTo ?? null
+  const now = useNow([validTo])
+  const expiry =
+    validTo === null
+      ? null
+      : deriveEetCertificateExpiry({ validTo: new Date(validTo), now })
+  const formattedValidTo =
+    validTo === null
+      ? null
+      : new Intl.DateTimeFormat(locale).format(new Date(validTo))
 
   return (
     <Screen>
       <FadeHeader title={t("settings.eet.title")} />
-      <ReportingSection
-        establishmentId={eet.settings?.establishmentId ?? null}
-        isEnabled={eet.isEnabled}
-        gaps={gaps}
+      {justEnabled && formattedValidTo !== null ? (
+        <Alert variant="success" icon={CircleCheck}>
+          <AlertTitle>{t("settings.eet.overview.done.title")}</AlertTitle>
+          <AlertDescription>
+            {t("settings.eet.overview.done.description", {
+              date: formattedValidTo,
+            })}
+          </AlertDescription>
+        </Alert>
+      ) : null}
+      {eet.isSandboxActive ? (
+        <Alert variant="info" icon={FlaskConical}>
+          <AlertTitle>{t("settings.eet.overview.sandbox.title")}</AlertTitle>
+          <AlertDescription>
+            {t("settings.eet.overview.sandbox.description")}
+          </AlertDescription>
+          {/* After a trial the wizard is still ahead, whatever this build
+              reports to; with the merchant's own certificate in a build
+              without production there is nothing left to set up. */}
+          {eet.isProductionAvailable || eet.isTestCertificate ? (
+            <AlertAction>
+              <Button
+                size="sm"
+                label={t("settings.eet.overview.sandbox.goLive")}
+                onPress={onGoLive}
+              />
+            </AlertAction>
+          ) : null}
+        </Alert>
+      ) : null}
+      {expiry === null || expiry === "valid" || eet.isTestCertificate ? null : (
+        <Alert
+          variant={expiry === "expired" ? "destructive" : "warning"}
+          icon={TriangleAlert}
+        >
+          <AlertTitle>
+            {t(
+              expiry === "expired"
+                ? "settings.eet.certificate.expired.title"
+                : "settings.eet.certificate.expiresSoon.title"
+            )}
+          </AlertTitle>
+          <AlertDescription>
+            {t(
+              expiry === "expired"
+                ? "settings.eet.certificate.expired.description"
+                : "settings.eet.certificate.expiresSoon.description"
+            )}
+          </AlertDescription>
+          <AlertAction>
+            <Button
+              size="sm"
+              label={t("settings.eet.overview.replaceCertificate")}
+              onPress={onReplaceCertificate}
+            />
+          </AlertAction>
+        </Alert>
+      )}
+      <ReportingCard
+        formattedValidTo={formattedValidTo}
+        onReplaceCertificate={onReplaceCertificate}
       />
-      <TipSection tipOwner={eet.tipOwner} />
-      <EnvironmentSection
-        environment={eet.environment}
-        isProductionAvailable={eet.isProductionAvailable}
-        isTestCertificate={eet.isTestCertificate}
-      />
-      <StoredCertificate environment={eet.environment} />
-      <EetTestSection environment={eet.environment} gaps={gaps} />
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("settings.eet.tip.title")}</CardTitle>
+          <CardDescription>{t("settings.eet.tip.description")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <EetTipOwnerChoice tipOwner={eet.tipOwner} />
+        </CardContent>
+      </Card>
       <EetUnconfirmedSales />
+      <AdvancedSection />
     </Screen>
   )
 }
 
-function Section({
-  title,
-  description,
-  children,
+/** Reporting on or off, and what it reports with. */
+function ReportingCard({
+  formattedValidTo,
+  onReplaceCertificate,
 }: {
-  readonly title: string
-  readonly description: string
-  readonly children: React.ReactNode
-}) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>{description}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <YStack gap={12}>{children}</YStack>
-      </CardContent>
-    </Card>
-  )
-}
-
-function ReportingSection({
-  establishmentId,
-  isEnabled,
-  gaps,
-}: {
-  readonly establishmentId: EetEstablishmentId | null
-  readonly isEnabled: boolean
-  readonly gaps: ReadonlyArray<EetConfigurationGap>
+  readonly formattedValidTo: string | null
+  readonly onReplaceCertificate: () => void
 }) {
   const { t } = useTranslation()
   const runToast = useRunToast()
-  const cannotEnable = !isEnabled && gaps.length > 0
-  const enabled = useInlineChoice(isEnabled, (checked) =>
+  const eet = useEetSettings()
+  const establishmentId: EetEstablishmentId | null =
+    eet.settings?.establishmentId ?? null
+  const now = useNow([eet.settings?.validTo ?? null])
+  const gaps = findEetConfigurationGaps({
+    validTo: eet.settings?.validTo ?? null,
+    establishmentId,
+    now,
+  })
+  const cannotEnable = !eet.isEnabled && gaps.length > 0
+  const enabled = useInlineChoice(eet.isEnabled, (checked) =>
     runToast(async (run) => {
       if (!checked) {
         await run.ok(disableEet())
@@ -173,92 +292,160 @@ function ReportingSection({
   )
 
   return (
-    <Section
-      title={t("settings.eet.reporting.title")}
-      description={t("settings.eet.reporting.description")}
-    >
-      <FieldGroup>
-        <InlineEditField
-          label={t("settings.eet.establishment.label")}
-          description={t("settings.eet.establishment.description")}
-          keyboardType="number-pad"
-          defaultValue={establishmentId}
-          codec={establishmentIdCodec}
-          errorKey="settings.eet.establishment.invalid"
-          onSave={(next) =>
-            runToast(async (run) => {
-              if (next === null) return undefined
-              await run.ok(saveEetEstablishmentId(next))
-            })
-          }
-        />
-        <SwitchRow
-          label={t("settings.eet.enabled.label")}
-          description={
-            cannotEnable
-              ? t("settings.eet.enabled.missing", {
-                  missing: gaps
-                    .map((gap) => t(configurationGapKeys[gap]))
-                    .join(", "),
-                })
-              : t("settings.eet.enabled.description")
-          }
-          checked={enabled.value}
-          disabled={cannotEnable || enabled.saving}
-          onCheckedChange={(checked) => {
-            void enabled.choose(checked)
-          }}
-        />
-      </FieldGroup>
-    </Section>
-  )
-}
-
-function TipSection({ tipOwner }: { readonly tipOwner: EetTipOwner }) {
-  const { t } = useTranslation()
-  const runToast = useRunToast()
-  const choice = useInlineChoice(tipOwner, (next) =>
-    runToast(async (run) => {
-      await run.ok(saveEetTipOwner(next))
-    })
-  )
-
-  return (
-    <Section
-      title={t("settings.eet.tip.title")}
-      description={t("settings.eet.tip.description")}
-    >
-      <FieldGroup>
-        <Field>
-          <FieldLabel>{t("settings.eet.tip.label")}</FieldLabel>
-          <OptionToggleGroup<EetTipOwner>
-            value={choice.value}
-            options={[
-              {
-                value: "business",
-                icon: Store,
-                title: t("settings.eet.tip.business.title"),
-                description: t("settings.eet.tip.business.description"),
-              },
-              {
-                value: "employees",
-                icon: Users,
-                title: t("settings.eet.tip.employees.title"),
-                description: t("settings.eet.tip.employees.description"),
-              },
-            ]}
-            onChange={(next) => {
-              void choice.choose(next)
+    <Card>
+      <CardHeader>
+        <CardTitle>{t("settings.eet.reporting.title")}</CardTitle>
+        <CardDescription>
+          {t("settings.eet.reporting.description")}
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <FieldGroup>
+          <SwitchRow
+            label={t("settings.eet.enabled.label")}
+            description={
+              cannotEnable
+                ? t("settings.eet.enabled.missing", {
+                    missing: gaps
+                      .map((gap) => t(configurationGapKeys[gap]))
+                      .join(", "),
+                  })
+                : t("settings.eet.enabled.description")
+            }
+            checked={enabled.value}
+            disabled={cannotEnable || enabled.saving}
+            onCheckedChange={(checked) => {
+              void enabled.choose(checked)
             }}
           />
-          <FieldDescription>{t("settings.eet.tip.note")}</FieldDescription>
-        </Field>
-      </FieldGroup>
-    </Section>
+          <Separator />
+          <YStack gap={12}>
+            <OverviewRow
+              label={t("settings.eet.setup.result.eic")}
+              value={eet.settings?.eic ?? null}
+              testID="eet-certificate-eic"
+            >
+              {eet.isTestCertificate ? (
+                <Badge
+                  variant="secondary"
+                  label={t("settings.eet.certificate.testBadge")}
+                  bg="info-10"
+                  labelColor="info"
+                />
+              ) : null}
+            </OverviewRow>
+            <OverviewRow
+              label={t("settings.eet.overview.certificateValidTo")}
+              value={formattedValidTo}
+            />
+          </YStack>
+          <InlineEditField
+            label={t("settings.eet.establishment.label")}
+            description={t("settings.eet.establishment.description")}
+            keyboardType="number-pad"
+            defaultValue={establishmentId}
+            codec={establishmentIdCodec}
+            errorKey="settings.eet.establishment.invalid"
+            onSave={(next) =>
+              runToast(async (run) => {
+                if (next === null) return undefined
+                await run.ok(saveEetEstablishmentId(next))
+              })
+            }
+          />
+          <Button
+            variant="outline"
+            iconStart={RefreshCw}
+            label={t("settings.eet.overview.replaceCertificate")}
+            onPress={onReplaceCertificate}
+          />
+        </FieldGroup>
+      </CardContent>
+    </Card>
   )
 }
 
-function EnvironmentSection({
+function OverviewRow({
+  label,
+  value,
+  testID,
+  children,
+}: {
+  readonly label: string
+  readonly value: string | null
+  readonly testID?: string
+  readonly children?: ReactNode
+}) {
+  return (
+    <XStack items="center" gap={12}>
+      <Text flex={1} color="muted-foreground">
+        {label}
+      </Text>
+      {children}
+      <Text fontWeight={fontWeight.semibold} testID={testID}>
+        {value ?? "–"}
+      </Text>
+    </XStack>
+  )
+}
+
+/**
+ * What a merchant rarely needs once reporting runs: the environment, the
+ * test messages and, in the sandbox, the official test certificates.
+ */
+function AdvancedSection() {
+  const { t } = useTranslation()
+  const eet = useEetSettings()
+
+  return (
+    <Collapsible>
+      <Card>
+        <CollapsibleTrigger>
+          <CardHeader>
+            <XStack items="center" gap={8}>
+              <YStack flex={1} gap={4}>
+                <CardTitle>
+                  {t("settings.eet.overview.advanced.title")}
+                </CardTitle>
+                <CardDescription>
+                  {t("settings.eet.overview.advanced.description")}
+                </CardDescription>
+              </YStack>
+              <CollapsibleChevron color="muted-foreground" />
+            </XStack>
+          </CardHeader>
+        </CollapsibleTrigger>
+      </Card>
+      <CollapsibleContent>
+        <YStack gap={24} pt={24}>
+          <Card>
+            <CardHeader>
+              <CardTitle>{t("settings.eet.environment.title")}</CardTitle>
+              <CardDescription>
+                {t("settings.eet.environment.description")}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <YStack gap={16}>
+                <EnvironmentChoice
+                  environment={eet.environment}
+                  isProductionAvailable={eet.isProductionAvailable}
+                  isTestCertificate={eet.isTestCertificate}
+                />
+                {eet.environment === "playground" ? (
+                  <EetOfficialTestCertificates />
+                ) : null}
+              </YStack>
+            </CardContent>
+          </Card>
+          <EetTestSection environment={eet.environment} gaps={[]} />
+        </YStack>
+      </CollapsibleContent>
+    </Collapsible>
+  )
+}
+
+function EnvironmentChoice({
   environment,
   isProductionAvailable,
   isTestCertificate,
@@ -294,167 +481,27 @@ function EnvironmentSection({
       : t("settings.eet.environment.production.description")
 
   return (
-    <Section
-      title={t("settings.eet.environment.title")}
-      description={t("settings.eet.environment.description")}
-    >
-      <FieldGroup>
-        <Field>
-          <OptionToggleGroup<EetEnvironment>
-            value={choice.value}
-            options={[
-              {
-                value: "production",
-                icon: Landmark,
-                title: t("settings.eet.environment.production.title"),
-                description: productionDescription,
-              },
-              {
-                value: "playground",
-                icon: FlaskConical,
-                title: t("settings.eet.environment.playground.title"),
-                description: t(
-                  "settings.eet.environment.playground.description"
-                ),
-              },
-            ]}
-            onChange={(next) => {
-              void choice.choose(next)
-            }}
-          />
-        </Field>
-      </FieldGroup>
-    </Section>
-  )
-}
-
-function StoredCertificate({
-  environment,
-}: {
-  readonly environment: EetEnvironment
-}) {
-  const { t } = useTranslation()
-  const locale = useLocale()
-  const { settings } = useEetSettings()
-  const validTo = settings?.validTo ?? null
-  const now = useNow([validTo])
-
-  return (
-    <Section
-      title={t("settings.eet.certificate.title")}
-      description={t("settings.eet.certificate.description")}
-    >
-      {settings?.eic === null ||
-      settings?.eic === undefined ||
-      validTo === null ? (
-        <Text
-          fontSize={fontSize.sm}
-          lineHeight={fontSize.sm}
-          color="muted-foreground"
-        >
-          {t("settings.eet.certificate.none")}
-        </Text>
-      ) : (
-        <StoredCertificateDetails
-          eic={settings.eic}
-          description={settings.description}
-          validTo={validTo}
-          isTest={settings.isTestCertificate === sqliteTrue}
-          now={now}
-          locale={locale}
-        />
-      )}
-      <EetCertificateImport />
-      {environment === "playground" ? <EetOfficialTestCertificates /> : null}
-    </Section>
-  )
-}
-
-function StoredCertificateDetails({
-  eic,
-  description,
-  validTo,
-  isTest,
-  now,
-  locale,
-}: {
-  readonly eic: string
-  readonly description: string | null
-  readonly validTo: number
-  readonly isTest: boolean
-  readonly now: Date
-  readonly locale: string
-}) {
-  const { t } = useTranslation()
-  const expiry = deriveEetCertificateExpiry({ validTo: new Date(validTo), now })
-
-  return (
-    <YStack gap={12}>
-      <YStack gap={4} p={12} rounded={shape.control} bg="neutral-soft">
-        <Text
-          fontSize={fontSize.xs}
-          lineHeight={fontSize.xs}
-          color="muted-foreground"
-        >
-          {t("settings.eet.certificate.eic")}
-        </Text>
-        <Text
-          fontSize={fontSize.sm}
-          lineHeight={fontSize.sm}
-          fontWeight={fontWeight.semibold}
-          style={{ fontFamily: "monospace" }}
-          testID="eet-certificate-eic"
-        >
-          {eic}
-        </Text>
-        {description === null ? null : (
-          <Text
-            fontSize={fontSize.xs}
-            lineHeight={fontSize.xs}
-            color="muted-foreground"
-          >
-            {description}
-          </Text>
-        )}
-        <Text
-          fontSize={fontSize.xs}
-          lineHeight={fontSize.xs}
-          color="muted-foreground"
-        >
-          {t("settings.eet.certificate.validTo", {
-            date: new Intl.DateTimeFormat(locale).format(new Date(validTo)),
-          })}
-        </Text>
-        {isTest ? (
-          <Badge
-            variant="secondary"
-            label={t("settings.eet.certificate.testBadge")}
-            bg="info-10"
-            labelColor="info"
-          />
-        ) : null}
-      </YStack>
-      {expiry === "valid" ? null : (
-        <Alert
-          variant={expiry === "expired" ? "destructive" : "warning"}
-          icon={TriangleAlert}
-        >
-          <AlertTitle>
-            {t(
-              expiry === "expired"
-                ? "settings.eet.certificate.expired.title"
-                : "settings.eet.certificate.expiresSoon.title"
-            )}
-          </AlertTitle>
-          <AlertDescription>
-            {t(
-              expiry === "expired"
-                ? "settings.eet.certificate.expired.description"
-                : "settings.eet.certificate.expiresSoon.description"
-            )}
-          </AlertDescription>
-        </Alert>
-      )}
-    </YStack>
+    <Field>
+      <OptionToggleGroup<EetEnvironment>
+        value={choice.value}
+        options={[
+          {
+            value: "production",
+            icon: Landmark,
+            title: t("settings.eet.environment.production.title"),
+            description: productionDescription,
+          },
+          {
+            value: "playground",
+            icon: FlaskConical,
+            title: t("settings.eet.environment.playground.title"),
+            description: t("settings.eet.environment.playground.description"),
+          },
+        ]}
+        onChange={(next) => {
+          void choice.choose(next)
+        }}
+      />
+    </Field>
   )
 }

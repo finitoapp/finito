@@ -1,5 +1,6 @@
-# web's selectEetSandbox: on the EET settings, picks the sandbox and answers
-# its confirmation (CONFIRM: "true", or "false" to cancel).
+# web's selectEetSandbox: on the EET overview with Advanced open
+# (open-eet-advanced.yaml), picks the sandbox and answers its confirmation
+# (CONFIRM: "true", or "false" to cancel).
 appId: ${APP_ID}
 ---
 - scrollUntilVisible:

@@ -96,6 +96,10 @@ export const enCommon = {
   "notifications.empty.description":
     "Anything that needs your attention will show up here.",
   "notifications.empty.title": "No notifications",
+  "notifications.eetCertificate.action": "Replace certificate",
+  "notifications.eetCertificate.description":
+    "Without a valid cash register certificate, sales are not reported. Create a new one in MOJE daně and upload it to {appName}.",
+  "notifications.eetCertificate.title": "The EET certificate is expiring",
   "notifications.recoveryBackup.action": "Back up",
   "notifications.recoveryBackup.description":
     "If you lose this phone, you won't be able to get back into your account without a backup. It takes about a minute.",

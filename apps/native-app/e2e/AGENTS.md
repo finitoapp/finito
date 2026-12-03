@@ -113,11 +113,17 @@ assertions.
   every EET flow, `connection?mode=refusing|hanging|answering`,
   `answer-next?answer=<url-encoded FakeEetAnswer>`, `official?available=false`,
   `unanswered`, and
-  `expect?env=production|playground&payment=&count=&amounts=&first=&pokl=&lastNegates=`,
+  `expect?env=production|playground&payment=&count=&amounts=&first=&pokl=&lastNegates=&verification=`,
   which waits up to 20 s for the requests to match (web's `expect.poll` on
-  `fakeEet.requests`); `enable-eet` is `enableEetWithGeneratedCertificate`;
-  `import-eet-certificate` (`PASSWORD`) is `importEetCertificate`;
-  `select-eet-sandbox` (`CONFIRM`) is `selectEetSandbox`;
+  `fakeEet.requests`), sales only unless `verification=true` asks for the
+  verification messages instead (the setup's check sends one to production
+  before every flow's sales); `enable-eet` is `enableEetWithGeneratedCertificate`
+  through Finito's setup wizard (eet/0014): `eet-wizard-to-phone` walks the
+  wizard from its opening question to the upload from this phone (number 24),
+  `import-eet-certificate` (`PASSWORD`) is `importEetCertificate` there, and
+  the check then turns reporting on; `open-eet-advanced` opens the EET
+  overview's Advanced section once per visit, and `select-eet-sandbox`
+  (`CONFIRM`) is `selectEetSandbox` inside it;
   `take-cash-payment` (`AMOUNT`) is `takeCashPayment`, leaving
   `output.paymentId`; `eet-pay-with-tip` is the refund tests' `payWithTip`
   (5.90 + 10 %, 7 cash).

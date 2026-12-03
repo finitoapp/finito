@@ -98,6 +98,10 @@ export const csCommon = {
   "notifications.empty.description":
     "Cokoli, co bude vyžadovat vaši pozornost, se objeví tady.",
   "notifications.empty.title": "Žádná oznámení",
+  "notifications.eetCertificate.action": "Nahradit certifikát",
+  "notifications.eetCertificate.description":
+    "Bez platného pokladního certifikátu se tržby neevidují. Vytvořte nový v MOJE daně a nahrajte ho do {appNameGen}.",
+  "notifications.eetCertificate.title": "Certifikát EET končí",
   "notifications.recoveryBackup.action": "Zálohovat",
   "notifications.recoveryBackup.description":
     "Když přijdete o telefon, bez zálohy se do svého účtu nedostanete. Zabere to asi minutu.",

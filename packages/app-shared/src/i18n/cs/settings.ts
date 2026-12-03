@@ -466,6 +466,203 @@ export const csSettings = {
   "settings.eet.test.title": "Test",
   "settings.eet.test.unavailable":
     "Nejdřív nastavte certifikát a číslo evidenční jednotky.",
+  "settings.eet.overview.advanced.description":
+    "Prostředí, zkušební zprávy a testovací certifikáty",
+  "settings.eet.overview.advanced.title": "Pokročilé",
+  "settings.eet.overview.certificateValidTo": "Certifikát platí do",
+  "settings.eet.overview.done.description":
+    "Certifikát platí do {date}. Tři týdny předem vám připomeneme jeho obnovu.",
+  "settings.eet.overview.done.title": "Evidence tržeb je zapnutá",
+  "settings.eet.overview.replaceCertificate": "Nahradit certifikát",
+  "settings.eet.overview.sandbox.description":
+    "Tržby jdou do testovacího prostředí finanční správy a nic se neeviduje. Až budete chtít evidovat naostro, nastavte ostrý provoz.",
+  "settings.eet.overview.sandbox.goLive": "Nastavit ostrý provoz",
+  "settings.eet.overview.sandbox.title": "Zkoušíte EET nanečisto",
+  "settings.eet.overview.unit": "Evidenční jednotka",
+  "settings.eet.portal.activate": "AKTIVOVAT",
+  "settings.eet.portal.activateEet": "AKTIVOVAT EET",
+  "settings.eet.portal.answerYes": "Ano",
+  "settings.eet.portal.certificateLabel": "Označení certifikátu",
+  "settings.eet.portal.certificates": "POKLADNÍ CERTIFIKÁTY",
+  "settings.eet.portal.createCertificate": "VYTVOŘIT CERTIFIKÁT",
+  "settings.eet.portal.download": "ZOBRAZIT HESLO A STÁHNOUT CERTIFIKÁT",
+  "settings.eet.portal.email": "E-mail pro zasílání upozornění",
+  "settings.eet.portal.finish": "DOKONČIT",
+  "settings.eet.portal.finishUnit": "DOKONČIT A PŘIDAT",
+  "settings.eet.portal.fixedUnit": "Pevná provozovna",
+  "settings.eet.portal.later": "VYŘÍDÍM POZDĚJI",
+  "settings.eet.portal.mobileUnit": "Mobilní provozovna",
+  "settings.eet.portal.newCertificate": "VYTVOŘIT NOVÝ POKLADNÍ CERTIFIKÁT",
+  "settings.eet.portal.newUnit": "NOVÁ EVIDENČNÍ JEDNOTKA",
+  "settings.eet.portal.salesQuestion":
+    "Jsou v evidenční jednotce uskutečňovány evidované tržby?",
+  "settings.eet.portal.salesTab": "EVIDENCE TRŽEB",
+  "settings.eet.portal.searchRegister": "VYHLEDAT V REGISTRU",
+  "settings.eet.portal.select": "VYBRAT",
+  "settings.eet.portal.understand": "ROZUMÍM",
+  "settings.eet.setup.activate.description":
+    "Na portálu jednou potvrdíte, že začínáte evidovat. Stačí tři kliknutí.",
+  "settings.eet.setup.activate.missing.description":
+    "Aktivaci jste možná odložili. Najdete ji na záložce {tab} vedle lupy.",
+  "settings.eet.setup.activate.missing.title": "Tlačítko nevidíte?",
+  "settings.eet.setup.activate.step1":
+    "Na úvodní stránce klikněte na {button}.",
+  "settings.eet.setup.activate.step2":
+    "V okně to potvrďte znovu tlačítkem {button}.",
+  "settings.eet.setup.activate.step3": "Poučení zavřete tlačítkem {button}.",
+  "settings.eet.setup.activate.title": "Zapněte evidenci tržeb",
+  "settings.eet.setup.certificate.description":
+    "Certifikátem {appName} podepisuje každou tržbu. Je zdarma a platí jeden rok.",
+  "settings.eet.setup.certificate.emailWarning":
+    "Později ho už doplnit nejde. Přijde na něj upozornění, než certifikát vyprší.",
+  "settings.eet.setup.certificate.later":
+    "Jste u počítače a certifikát chcete mít rovnou v telefonu? Klikněte na {button} a stáhněte ho pak v telefonu. Na portálu počká 30 dní.",
+  "settings.eet.setup.certificate.step1":
+    "Na záložce {tab} otevřete {tile} a klikněte na {button}.",
+  "settings.eet.setup.certificate.step2": "Vyplňte {field}.",
+  "settings.eet.setup.certificate.step3": "Do pole {field} vložte:",
+  "settings.eet.setup.certificate.step4":
+    "Klikněte na {create}, počkejte asi 30 sekund a pak na {download}.",
+  "settings.eet.setup.certificate.step5":
+    "Soubor se stáhne sám. Heslo zkopírujte ikonou vedle něj, zaškrtněte potvrzení a klikněte na {finish}.",
+  "settings.eet.setup.certificate.title": "Vytvořte pokladní certifikát",
+  "settings.eet.setup.certificate.where": "Kde máte stažený certifikát?",
+  "settings.eet.setup.certificate.where.computer.description":
+    "Pošlete ho do telefonu přes QR kód",
+  "settings.eet.setup.certificate.where.computer.title": "V počítači",
+  "settings.eet.setup.certificate.where.phone.description":
+    "Vyberete soubor a vložíte heslo",
+  "settings.eet.setup.certificate.where.phone.title": "V tomto telefonu",
+  "settings.eet.setup.computer.code.description":
+    "Tím potvrdíte, že certifikát posíláte z vlastního počítače.",
+  "settings.eet.setup.computer.code.title": "Opište kód na počítači",
+  "settings.eet.setup.computer.code.waiting": "Čekáme na certifikát z počítače",
+  "settings.eet.setup.computer.connecting": "Spojujeme se s počítačem…",
+  "settings.eet.setup.computer.description":
+    "Na počítači otevřete tuto adresu:",
+  "settings.eet.setup.computer.failed.cancelled":
+    "Odeslání bylo na počítači zrušeno.",
+  "settings.eet.setup.computer.failed.codeMismatch":
+    "Kód byl na počítači třikrát opsán špatně.",
+  "settings.eet.setup.computer.failed.conflict":
+    "Na kód odpovědělo víc zařízení, a proto bylo odeslání z bezpečnostních důvodů zastaveno.",
+  "settings.eet.setup.computer.failed.invalid":
+    "Počítač poslal něco, co není certifikát. Nic nebylo uloženo.",
+  "settings.eet.setup.computer.failed.network":
+    "Nepodařilo se spojit s přenosovým serverem. Zkontrolujte připojení k internetu.",
+  "settings.eet.setup.computer.failed.timeout":
+    "Počítač nestihl odeslání dokončit.",
+  "settings.eet.setup.computer.failed.title": "Odeslání zastaveno",
+  "settings.eet.setup.computer.scan": "Naskenovat QR z počítače",
+  "settings.eet.setup.computer.scanInstructions":
+    "Namiřte fotoaparát na QR kód na obrazovce počítače.",
+  "settings.eet.setup.computer.secure":
+    "Certifikát putuje šifrovaně rovnou do telefonu. Počítač se k vašemu účtu nepřipojí.",
+  "settings.eet.setup.computer.step1":
+    "Na stránku přetáhněte stažený soubor a vložte heslo.",
+  "settings.eet.setup.computer.step2":
+    "Stránka ukáže QR kód. Naskenujte ho tlačítkem dole.",
+  "settings.eet.setup.computer.step3":
+    "Telefon ukáže šestimístný kód. Opište ho na počítači.",
+  "settings.eet.setup.computer.title": "Pošlete certifikát z počítače",
+  "settings.eet.setup.copied": "Zkopírováno",
+  "settings.eet.setup.copy": "Kopírovat",
+  "settings.eet.setup.copyFailed": "Kopírování se nepovedlo.",
+  "settings.eet.setup.done": "Mám hotovo, pokračovat",
+  "settings.eet.setup.enable.action": "Zapnout evidenci tržeb",
+  "settings.eet.setup.enable.done": "Hotovo",
+  "settings.eet.setup.enable.description":
+    "Finanční správě odešla zkušební zpráva. Do tržeb se nepočítá.",
+  "settings.eet.setup.enable.note":
+    "Od zapnutí {appName} posílá každou tržbu finanční správě.",
+  "settings.eet.setup.enable.title": "Zkontrolujte a zapněte",
+  "settings.eet.setup.enable.verify.failed":
+    "Zkušební zpráva neprošla: {message}",
+  "settings.eet.setup.enable.verify.fixUnit": "Opravit číslo jednotky",
+  "settings.eet.setup.enable.verify.ok":
+    "Zkušební zpráva prošla. Certifikát i číslo jednotky jsou v pořádku.",
+  "settings.eet.setup.enable.verify.pending": "Ověřujeme u finanční správy…",
+  "settings.eet.setup.enable.verify.retry": "Zkusit znovu",
+  "settings.eet.setup.enable.verify.warning.clock":
+    "Hodiny v telefonu jdou špatně. V nastavení telefonu zapněte automatické datum a čas.",
+  "settings.eet.setup.enable.verify.warning.eic":
+    "DIČ v certifikátu nesedí. Nahrajte certifikát tohoto podniku.",
+  "settings.eet.setup.enable.verify.warning.other":
+    "Finanční správa varuje: {message} ({code})",
+  "settings.eet.setup.enable.verify.warning.unit":
+    "Finanční správa zprávu přijala, ale číslo jednotky nevypadá jako z MOJE daně.",
+  "settings.eet.setup.intro.details": "Podrobnosti na eet.gov.cz",
+  "settings.eet.setup.intro.device.description":
+    "Na portál můžete z čehokoli. Certifikát je zdarma.",
+  "settings.eet.setup.intro.device.title": "Telefon, nebo počítač",
+  "settings.eet.setup.intro.eetOff":
+    "Paušalisté v 1. pásmu se mohou do 11. 1. 2027 přihlásit k EET OFF a evidovat nemusí.",
+  "settings.eet.setup.intro.login.description":
+    "Bankovní identita, eObčanka, Mobilní klíč nebo datová schránka",
+  "settings.eet.setup.intro.login.title": "Přihlášení do MOJE daně",
+  "settings.eet.setup.intro.needs": "Co budete potřebovat",
+  "settings.eet.setup.intro.scope":
+    "Od 1. 1. 2027 se evidují platby přijaté osobně nebo v provozovně: hotovost, karta i QR platba. Platby přijaté jen na dálku (e-shop) se neevidují.",
+  "settings.eet.setup.intro.start": "Začít",
+  "settings.eet.setup.intro.time.description":
+    "Kdo se na portál přihlašuje poprvé, čeká na aktivaci až 48 hodin",
+  "settings.eet.setup.intro.time.title": "Asi 10 minut",
+  "settings.eet.setup.intro.title": "Musím evidovat?",
+  "settings.eet.setup.intro.trial": "Nejdřív vyzkoušet nanečisto",
+  "settings.eet.setup.intro.trialFailed":
+    "Testovací certifikáty se nepodařilo načíst. Zkuste to později.",
+  "settings.eet.setup.intro.trialNote":
+    "Nanečisto jdou tržby jen do testovacího prostředí finanční správy.",
+  "settings.eet.setup.login.description":
+    "Číslo provozovny i certifikát vydává finanční správa na svém portálu. Návod vás provede krok za krokem.",
+  "settings.eet.setup.login.step1":
+    "Na portálu vyberte, jak se přihlásíte: bankovní identita, eObčanka, Mobilní klíč nebo datová schránka.",
+  "settings.eet.setup.login.step2":
+    "Vidíte tlačítko {button}? Vaše daňová schránka ještě není aktivní. Klikněte na něj.",
+  "settings.eet.setup.login.title": "Přihlaste se do MOJE daně",
+  "settings.eet.setup.login.wait":
+    "Aktivace trvá až 48 hodin. Až bude hotová, vraťte se sem. {appName} si pamatuje, kde jste skončili.",
+  "settings.eet.setup.phone.change": "Změnit",
+  "settings.eet.setup.phone.description":
+    "Vyberte stažený soubor a vložte heslo, které jste zkopírovali na portálu.",
+  "settings.eet.setup.phone.passwordHint":
+    "Po uložení certifikátu heslo ze schránky smažeme.",
+  "settings.eet.setup.phone.paste": "Vložit",
+  "settings.eet.setup.phone.pick": "Vybrat soubor",
+  "settings.eet.setup.phone.title": "Nahrajte certifikát",
+  "settings.eet.setup.phone.upload": "Nahrát certifikát",
+  "settings.eet.setup.phone.wrongPassword":
+    "Heslo k tomuto souboru nesedí. Na portálu ho zkopírujte znovu ikonou vedle hesla.",
+  "settings.eet.setup.portal.host": "mojedane.gov.cz",
+  "settings.eet.setup.portal.name": "MOJE daně",
+  "settings.eet.setup.portal.open": "Otevřít",
+  "settings.eet.setup.progress": "Krok {step} z {count}",
+  "settings.eet.setup.result.another": "Nahrát jiný",
+  "settings.eet.setup.result.check":
+    "Je to vaše DIČ? Pokud ne, stáhli jste certifikát jiného podnikatele.",
+  "settings.eet.setup.result.continue": "Pokračovat",
+  "settings.eet.setup.result.eic": "DIČ",
+  "settings.eet.setup.result.label": "Označení",
+  "settings.eet.setup.result.title": "Certifikát je v pořádku",
+  "settings.eet.setup.result.validTo": "Platí do",
+  "settings.eet.setup.unit.description":
+    "Evidenční jednotka je vaše provozovna. Portál jí přidělí číslo a to pak opíšete sem.",
+  "settings.eet.setup.unit.fixed": "pro kavárnu, bistro nebo obchod",
+  "settings.eet.setup.unit.hint":
+    "Najdete ho v seznamu jednotek na záložce {tab}.",
+  "settings.eet.setup.unit.mobile": "pro stánek nebo food truck",
+  "settings.eet.setup.unit.save": "Uložit a pokračovat",
+  "settings.eet.setup.unit.step1": "Na záložce {tab} klikněte na {button}.",
+  "settings.eet.setup.unit.step2": "Druh evidenční jednotky:",
+  "settings.eet.setup.unit.step3":
+    "Převažující druh činnosti: začněte psát a vyberte z nabídky.",
+  "settings.eet.setup.unit.step4": "Název je nepovinný. Můžete vložit tento:",
+  "settings.eet.setup.unit.step5": "U otázky „{question}“ zvolte {answer}.",
+  "settings.eet.setup.unit.step6":
+    "Adresu najdete přes {search} a {select}. Nakonec klikněte na {finish}.",
+  "settings.eet.setup.unit.title": "Založte evidenční jednotku",
+  "settings.eet.setup.unit.warning":
+    "Číslo z MOJE daně má aspoň dvě číslice a končí 1 až 4. Zkontrolujte ho. Uložit ho ale můžete.",
   "settings.eet.tip.business.description":
     "{appName} eviduje celou platbu včetně spropitného.",
   "settings.eet.tip.business.title": "Spropitné patří podniku",

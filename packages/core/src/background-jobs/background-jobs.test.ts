@@ -8,6 +8,7 @@ import {
   cliBackgroundJobs,
 } from "./background-jobs.ts"
 import { startCashuAccountSyncJob } from "./jobs/cashu-account-sync-job.ts"
+import { startEetCertificateExpiryJob } from "./jobs/eet-certificate-expiry-job.ts"
 import { startEetReportingJob } from "./jobs/eet-reporting-job.ts"
 import { startFioAccountTransactionSyncJob } from "./jobs/fio-account-transaction-sync-job.ts"
 import { startLightningAddressVerifyJob } from "./jobs/lightning-address-verify-job.ts"
@@ -30,6 +31,7 @@ describe("background job groups", () => {
     expect(appBackgroundJobs).toEqual([
       startSparkAccountTransactionSyncJob,
       startEetReportingJob,
+      startEetCertificateExpiryJob,
       startQerkoTerminalSyncJob,
       startQerkoPaymentConnectionJob,
       startQerkoPaymentSyncJob,

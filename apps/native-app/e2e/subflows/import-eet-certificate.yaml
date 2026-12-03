@@ -1,26 +1,12 @@
 # web's importEetCertificate, without its EIC check: "chooses" the certificate
-# file (the e2e picker), types PASSWORD and taps Import. On the EET settings.
+# file (the e2e picker), types PASSWORD and taps Upload. On the EET setup's
+# upload from this phone (eet-wizard-to-phone.yaml).
 appId: ${APP_ID}
 ---
 - runFlow:
-    file: scroll-to-label.yaml
+    file: tap-label.yaml
     env:
-      LABEL: ${output.t["settings.eet.certificate.file.label"]}
-- runFlow:
-    when:
-      platform: Web
-    commands:
-      - tapOn:
-          id: ${output.re(output.t["settings.eet.certificate.file.label"])}
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      # The field's label has the button's copy: the button is the one below it.
-      - tapOn:
-          text: ${output.re(output.t["settings.eet.certificate.file.label"])}
-          below: ${output.re(output.t["settings.eet.certificate.file.label"])}
-          above: ${output.re(output.t["settings.eet.certificate.file.description"])}
+      LABEL: ${output.t["settings.eet.setup.phone.pick"]}
 - extendedWaitUntil:
     visible: CZ1234567890.p12
     timeout: 15000
@@ -35,10 +21,6 @@ appId: ${APP_ID}
     commands:
       - hideKeyboard
 - runFlow:
-    file: scroll-to-label.yaml
-    env:
-      LABEL: ${output.t["settings.eet.certificate.import"]}
-- runFlow:
     file: tap-label.yaml
     env:
-      LABEL: ${output.t["settings.eet.certificate.import"]}
+      LABEL: ${output.t["settings.eet.setup.phone.upload"]}

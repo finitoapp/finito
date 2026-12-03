@@ -58,6 +58,45 @@ The settings page also has a test card: a verification message (`overovaci`
 mode, anywhere) or a real 1.00 CZK test sale (playground only). Neither writes
 an `eetSale`.
 
+### Finito's setup wizard
+
+Payky's settings page sets the rows above directly. Finito's Settings → EET
+(`apps/native-app/src/features/settings/eet/`) is a wizard through the tax
+administration's portal until reporting is on, and an overview from then on.
+The wizard stores nothing of its own (eet/0014): `deriveEetSetupStep` opens it
+at the start without an establishment number, at the certificate without the
+merchant's own valid certificate, and at the final check with both.
+
+1. **"Do I have to report?"** links to eet.gov.cz and gives no advice. Its
+   secondary action is a one-tap trial in the sandbox: the first official test
+   certificate, establishment `11`, the playground, and reporting on.
+2. **The portal steps** (log in to MOJE daně, activate EET, create the
+   establishment) name the portal's buttons verbatim, open the portal in the
+   default browser, and offer the business's name to paste as the
+   establishment's name. The last of them stores the establishment number. A
+   number unlike DIS+'s (at least two digits, the last 1–4) only warns
+   (eet/0015).
+3. **The certificate** walks through generating it in DIS+, with the e-mail
+   warning and a label to paste (`suggestEetCertificateLabel`), then takes it
+   from this phone (the downloaded file, a paste button for the password,
+   which is cleared from the clipboard once stored) or from a computer: the
+   landing page finito.fit/eet reads the file in the browser and sends it to
+   the phone over the account transfer's ephemeral session under the
+   `eet-cert` purpose (eet/0016, `eet-certificate-transfer.ts`).
+4. **The check** sends a verification message to production
+   (`sendEetTestMessage({ environment: "production" })`) even while the
+   sandbox is selected, turns warnings 1, 4–6 into advice, asks whose the tips
+   are, and turns reporting on in production.
+
+The overview keeps the switch, the certificate, the number, the tips and the
+unconfirmed sales in view, and folds the environment, the test card and the
+official test certificates into "Advanced". `eet-certificate-expiry-job.ts`
+raises the `eetCertificateExpiring` notification while reporting is on and
+the merchant's certificate is within the 21-day warning or expired, so the
+warning reaches a merchant who never opens these settings; its link opens the
+wizard at the certificate. Automatic renewal through the CA EET API is the
+next step (docs/plans/eet-onboarding-wizard.md).
+
 ## Which payments get reported
 
 `eetPaymentsToReportQuery` selects a payment of any device when **all** hold:

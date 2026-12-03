@@ -1,5 +1,6 @@
 # web eet.spec.ts: "EET starts off and turns on after a certificate and an
-# establishment number". The switch's disabled state is checked on Android only.
+# establishment number", through Finito's setup wizard (eet/0014), which
+# replaces web's disabled switch. The switch is checked on Android only.
 appId: ${APP_ID}
 tags: [eet]
 ---
@@ -21,18 +22,10 @@ tags: [eet]
     element: ${output.t["settings.eet.title"]}
 - assertVisible: ${output.t["settings.eet.nav.off"]}
 - tapOn: ${output.t["settings.eet.title"]}
+# Until it is set up, the settings open the setup's first question.
 - extendedWaitUntil:
-    visible: ${output.t["settings.eet.reporting.title"]}
+    visible: ${output.re(output.t["settings.eet.setup.intro.title"])}
     timeout: 15000
-# The switch stays disabled and names what is missing.
-- assertVisible: '${output.tv("settings.eet.enabled.missing", { missing: output.t["settings.eet.gap.certificate"] + ", " + output.t["settings.eet.gap.establishment"] })}'
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - assertVisible:
-          id: ${output.re(output.t["settings.eet.enabled.label"])}
-          enabled: false
 # A generated certificate imports and EET turns on.
 - runFlow: ../../subflows/enable-eet.yaml
 # The settings list shows EET on.

@@ -4,7 +4,7 @@ import type { JobNotificationType } from "@payky/core/background-jobs/notificati
 import { snoozeBackupReminder } from "@payky/core/evolu/device-account"
 import { useNavigate } from "@tanstack/react-router"
 import { useAtomValue } from "jotai"
-import { type LucideIcon, ShieldCheckIcon } from "lucide-react"
+import { type LucideIcon, ShieldCheckIcon, StampIcon } from "lucide-react"
 import { accountAtom } from "@/atoms/account.ts"
 import { deviceEvoluAtom } from "@/atoms/device-evolu.ts"
 
@@ -65,6 +65,23 @@ export const notificationRenderers = {
           variant: "default",
           run: () => {
             void navigate({ to: "/settings/security/backup" })
+          },
+        },
+      ]
+    },
+  },
+  eetCertificateExpiring: {
+    icon: StampIcon,
+    title: "notifications.eetCertificate.title",
+    description: "notifications.eetCertificate.description",
+    useActions: () => {
+      const navigate = useNavigate()
+      return [
+        {
+          label: "notifications.eetCertificate.action",
+          variant: "default",
+          run: () => {
+            void navigate({ to: "/settings/eet" })
           },
         },
       ]

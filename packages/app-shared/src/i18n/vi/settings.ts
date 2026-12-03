@@ -524,6 +524,201 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.eet.test.title": "Thử",
   "settings.eet.test.unavailable":
     "Trước tiên hãy thiết lập chứng thư và số cơ sở kinh doanh.",
+  "settings.eet.overview.advanced.description":
+    "Môi trường, tin nhắn thử và chứng chỉ thử chính thức",
+  "settings.eet.overview.advanced.title": "Nâng cao",
+  "settings.eet.overview.certificateValidTo": "Chứng chỉ có hiệu lực đến",
+  "settings.eet.overview.done.description":
+    "Chứng chỉ có hiệu lực đến {date}. Bạn sẽ được nhắc gia hạn trước ba tuần.",
+  "settings.eet.overview.done.title": "Đã bật báo cáo doanh thu",
+  "settings.eet.overview.replaceCertificate": "Thay chứng chỉ",
+  "settings.eet.overview.sandbox.description":
+    "Doanh thu được gửi đến môi trường thử của cơ quan thuế và không có gì được báo cáo. Khi sẵn sàng, hãy thiết lập báo cáo thật.",
+  "settings.eet.overview.sandbox.goLive": "Thiết lập báo cáo thật",
+  "settings.eet.overview.sandbox.title": "Bạn đang dùng thử EET",
+  "settings.eet.overview.unit": "Đơn vị đăng ký",
+  "settings.eet.portal.activate": "AKTIVOVAT",
+  "settings.eet.portal.activateEet": "AKTIVOVAT EET",
+  "settings.eet.portal.answerYes": "Ano",
+  "settings.eet.portal.certificateLabel": "Označení certifikátu",
+  "settings.eet.portal.certificates": "POKLADNÍ CERTIFIKÁTY",
+  "settings.eet.portal.createCertificate": "VYTVOŘIT CERTIFIKÁT",
+  "settings.eet.portal.download": "ZOBRAZIT HESLO A STÁHNOUT CERTIFIKÁT",
+  "settings.eet.portal.email": "E-mail pro zasílání upozornění",
+  "settings.eet.portal.finish": "DOKONČIT",
+  "settings.eet.portal.finishUnit": "DOKONČIT A PŘIDAT",
+  "settings.eet.portal.fixedUnit": "Pevná provozovna",
+  "settings.eet.portal.later": "VYŘÍDÍM POZDĚJI",
+  "settings.eet.portal.mobileUnit": "Mobilní provozovna",
+  "settings.eet.portal.newCertificate": "VYTVOŘIT NOVÝ POKLADNÍ CERTIFIKÁT",
+  "settings.eet.portal.newUnit": "NOVÁ EVIDENČNÍ JEDNOTKA",
+  "settings.eet.portal.salesQuestion":
+    "Jsou v evidenční jednotce uskutečňovány evidované tržby?",
+  "settings.eet.portal.salesTab": "EVIDENCE TRŽEB",
+  "settings.eet.portal.searchRegister": "VYHLEDAT V REGISTRU",
+  "settings.eet.portal.select": "VYBRAT",
+  "settings.eet.portal.understand": "ROZUMÍM",
+  "settings.eet.setup.activate.description":
+    "Trên cổng thông tin, bạn xác nhận một lần rằng bạn bắt đầu báo cáo. Chỉ cần ba lần chạm.",
+  "settings.eet.setup.activate.missing.description":
+    "Có thể bạn đã hoãn kích hoạt. Bạn sẽ tìm thấy nó ở thẻ {tab}, cạnh kính lúp.",
+  "settings.eet.setup.activate.missing.title": "Không thấy nút?",
+  "settings.eet.setup.activate.step1": "Trên trang chủ, chạm vào {button}.",
+  "settings.eet.setup.activate.step2":
+    "Xác nhận lại trong cửa sổ bằng {button}.",
+  "settings.eet.setup.activate.step3": "Đóng thông báo bằng {button}.",
+  "settings.eet.setup.activate.title": "Bật báo cáo doanh thu",
+  "settings.eet.setup.certificate.description":
+    "{appName} ký mọi giao dịch bằng chứng chỉ này. Chứng chỉ miễn phí và có hiệu lực một năm.",
+  "settings.eet.setup.certificate.emailWarning":
+    "Không thể thêm sau. Thông báo sẽ được gửi đến địa chỉ này trước khi chứng chỉ hết hạn.",
+  "settings.eet.setup.certificate.later":
+    "Bạn đang dùng máy tính nhưng muốn có chứng chỉ trên điện thoại này? Chạm vào {button} rồi tải về trên điện thoại. Chứng chỉ được giữ 30 ngày trên cổng thông tin.",
+  "settings.eet.setup.certificate.step1":
+    "Ở thẻ {tab}, mở {tile} và chạm vào {button}.",
+  "settings.eet.setup.certificate.step2": "Điền {field}.",
+  "settings.eet.setup.certificate.step3": "Trong {field}, dán:",
+  "settings.eet.setup.certificate.step4":
+    "Chạm vào {create}, đợi khoảng 30 giây, rồi chạm vào {download}.",
+  "settings.eet.setup.certificate.step5":
+    "Tệp tự tải xuống. Sao chép mật khẩu bằng biểu tượng bên cạnh, đánh dấu xác nhận và chạm vào {finish}.",
+  "settings.eet.setup.certificate.title": "Tạo chứng chỉ máy tính tiền",
+  "settings.eet.setup.certificate.where": "Chứng chỉ đã tải về ở đâu?",
+  "settings.eet.setup.certificate.where.computer.description":
+    "Gửi nó đến điện thoại này bằng mã QR",
+  "settings.eet.setup.certificate.where.computer.title": "Trên máy tính",
+  "settings.eet.setup.certificate.where.phone.description":
+    "Chọn tệp và dán mật khẩu",
+  "settings.eet.setup.certificate.where.phone.title": "Trên điện thoại này",
+  "settings.eet.setup.computer.code.description":
+    "Điều đó xác nhận bạn đang gửi chứng chỉ từ máy tính của chính mình.",
+  "settings.eet.setup.computer.code.title": "Nhập mã trên máy tính",
+  "settings.eet.setup.computer.code.waiting": "Đang chờ chứng chỉ từ máy tính",
+  "settings.eet.setup.computer.connecting": "Đang kết nối với máy tính…",
+  "settings.eet.setup.computer.description": "Trên máy tính, mở địa chỉ này:",
+  "settings.eet.setup.computer.failed.cancelled":
+    "Việc gửi đã bị hủy trên máy tính.",
+  "settings.eet.setup.computer.failed.codeMismatch":
+    "Mã đã bị nhập sai ba lần trên máy tính.",
+  "settings.eet.setup.computer.failed.conflict":
+    "Có nhiều thiết bị trả lời mã, nên việc gửi đã bị dừng vì lý do an toàn.",
+  "settings.eet.setup.computer.failed.invalid":
+    "Máy tính đã gửi thứ không phải chứng chỉ. Không có gì được lưu.",
+  "settings.eet.setup.computer.failed.network":
+    "Không thể kết nối với máy chủ truyền. Hãy kiểm tra kết nối internet.",
+  "settings.eet.setup.computer.failed.timeout":
+    "Máy tính đã không gửi xong kịp thời.",
+  "settings.eet.setup.computer.failed.title": "Đã dừng gửi",
+  "settings.eet.setup.computer.scan": "Quét mã QR trên máy tính",
+  "settings.eet.setup.computer.scanInstructions":
+    "Hướng camera vào mã QR trên màn hình máy tính.",
+  "settings.eet.setup.computer.secure":
+    "Chứng chỉ được mã hóa và gửi thẳng đến điện thoại này. Máy tính không có quyền truy cập vào tài khoản của bạn.",
+  "settings.eet.setup.computer.step1":
+    "Kéo tệp đã tải về vào trang và dán mật khẩu.",
+  "settings.eet.setup.computer.step2":
+    "Trang hiển thị mã QR. Quét nó bằng nút bên dưới.",
+  "settings.eet.setup.computer.step3":
+    "Điện thoại này hiển thị mã sáu chữ số. Nhập mã đó trên máy tính.",
+  "settings.eet.setup.computer.title": "Gửi chứng chỉ từ máy tính",
+  "settings.eet.setup.copied": "Đã sao chép",
+  "settings.eet.setup.copy": "Sao chép",
+  "settings.eet.setup.copyFailed": "Không thể sao chép.",
+  "settings.eet.setup.done": "Xong, tiếp tục",
+  "settings.eet.setup.enable.action": "Bật báo cáo doanh thu",
+  "settings.eet.setup.enable.done": "Xong",
+  "settings.eet.setup.enable.description":
+    "Một tin nhắn kiểm tra đã được gửi đến cơ quan thuế. Nó không được tính là doanh thu.",
+  "settings.eet.setup.enable.note":
+    "Từ lúc đó, {appName} gửi mọi giao dịch đến cơ quan thuế.",
+  "settings.eet.setup.enable.title": "Kiểm tra và bật",
+  "settings.eet.setup.enable.verify.failed":
+    "Tin nhắn kiểm tra không thành công: {message}",
+  "settings.eet.setup.enable.verify.fixUnit": "Sửa số đơn vị",
+  "settings.eet.setup.enable.verify.ok":
+    "Kiểm tra thành công. Chứng chỉ và số đơn vị đều hợp lệ.",
+  "settings.eet.setup.enable.verify.pending": "Đang kiểm tra với cơ quan thuế…",
+  "settings.eet.setup.enable.verify.retry": "Thử lại",
+  "settings.eet.setup.enable.verify.warning.clock":
+    "Đồng hồ của điện thoại bị sai. Hãy bật ngày giờ tự động trong cài đặt điện thoại.",
+  "settings.eet.setup.enable.verify.warning.eic":
+    "Mã số thuế trong chứng chỉ không khớp. Hãy tải lên chứng chỉ của doanh nghiệp này.",
+  "settings.eet.setup.enable.verify.warning.other":
+    "Cơ quan thuế cảnh báo: {message} ({code})",
+  "settings.eet.setup.enable.verify.warning.unit":
+    "Cơ quan thuế đã nhận tin nhắn, nhưng số đơn vị không giống số từ MOJE daně.",
+  "settings.eet.setup.intro.details": "Chi tiết trên eet.gov.cz",
+  "settings.eet.setup.intro.device.description":
+    "Cổng thông tin hoạt động trên cả hai. Chứng chỉ miễn phí.",
+  "settings.eet.setup.intro.device.title": "Điện thoại hoặc máy tính",
+  "settings.eet.setup.intro.eetOff":
+    "Người nộp thuế khoán ở bậc 1 có thể đăng ký EET OFF trước ngày 11/1/2027 và không phải báo cáo.",
+  "settings.eet.setup.intro.login.description":
+    "Danh tính ngân hàng, eObčanka, Mobilní klíč hoặc hộp dữ liệu",
+  "settings.eet.setup.intro.login.title": "Đăng nhập vào MOJE daně",
+  "settings.eet.setup.intro.needs": "Bạn cần gì",
+  "settings.eet.setup.intro.scope":
+    "Từ ngày 1/1/2027, các khoản thanh toán nhận trực tiếp hoặc tại cơ sở đều phải báo cáo: tiền mặt, thẻ và thanh toán QR. Thanh toán chỉ nhận từ xa (cửa hàng trực tuyến) thì không.",
+  "settings.eet.setup.intro.start": "Bắt đầu",
+  "settings.eet.setup.intro.time.description":
+    "Lần đầu đăng nhập cổng thông tin có thể mất đến 48 giờ để kích hoạt",
+  "settings.eet.setup.intro.time.title": "Khoảng 10 phút",
+  "settings.eet.setup.intro.title": "Tôi có phải báo cáo doanh thu không?",
+  "settings.eet.setup.intro.trial": "Dùng thử trước",
+  "settings.eet.setup.intro.trialFailed":
+    "Không thể tải chứng chỉ thử. Hãy thử lại sau.",
+  "settings.eet.setup.intro.trialNote":
+    "Khi dùng thử, doanh thu chỉ được gửi đến môi trường thử của cơ quan thuế.",
+  "settings.eet.setup.login.description":
+    "Cơ quan thuế cấp số cơ sở và chứng chỉ trên cổng thông tin của mình. Hướng dẫn này đưa bạn qua từng bước.",
+  "settings.eet.setup.login.step1":
+    "Trên cổng thông tin, chọn cách đăng nhập: danh tính ngân hàng, eObčanka, Mobilní klíč hoặc hộp dữ liệu.",
+  "settings.eet.setup.login.step2":
+    "Bạn thấy {button}? Hộp thuế của bạn chưa được kích hoạt. Hãy chạm vào nó.",
+  "settings.eet.setup.login.title": "Đăng nhập vào MOJE daně",
+  "settings.eet.setup.login.wait":
+    "Kích hoạt mất đến 48 giờ. Khi xong, hãy quay lại đây: {appName} nhớ bạn đã dừng ở đâu.",
+  "settings.eet.setup.phone.change": "Thay đổi",
+  "settings.eet.setup.phone.description":
+    "Chọn tệp đã tải về và dán mật khẩu bạn đã sao chép trên cổng thông tin.",
+  "settings.eet.setup.phone.passwordHint":
+    "Khi chứng chỉ được lưu, mật khẩu sẽ bị xóa khỏi bộ nhớ tạm.",
+  "settings.eet.setup.phone.paste": "Dán",
+  "settings.eet.setup.phone.pick": "Chọn tệp",
+  "settings.eet.setup.phone.title": "Tải lên chứng chỉ",
+  "settings.eet.setup.phone.upload": "Tải lên chứng chỉ",
+  "settings.eet.setup.phone.wrongPassword":
+    "Mật khẩu không khớp với tệp này. Hãy sao chép lại trên cổng thông tin bằng biểu tượng bên cạnh mật khẩu.",
+  "settings.eet.setup.portal.host": "mojedane.gov.cz",
+  "settings.eet.setup.portal.name": "MOJE daně",
+  "settings.eet.setup.portal.open": "Mở",
+  "settings.eet.setup.progress": "Bước {step}/{count}",
+  "settings.eet.setup.result.another": "Tải lên chứng chỉ khác",
+  "settings.eet.setup.result.check":
+    "Đây có phải mã số thuế của bạn không? Nếu không, bạn đã tải chứng chỉ của người nộp thuế khác.",
+  "settings.eet.setup.result.continue": "Tiếp tục",
+  "settings.eet.setup.result.eic": "Mã số thuế",
+  "settings.eet.setup.result.label": "Nhãn",
+  "settings.eet.setup.result.title": "Chứng chỉ hợp lệ",
+  "settings.eet.setup.result.validTo": "Có hiệu lực đến",
+  "settings.eet.setup.unit.description":
+    "Đơn vị đăng ký là cơ sở kinh doanh của bạn. Cổng thông tin cấp cho nó một số, bạn nhập số đó vào đây.",
+  "settings.eet.setup.unit.fixed": "cho quán cà phê, quán ăn hoặc cửa hàng",
+  "settings.eet.setup.unit.hint":
+    "Số này nằm trong danh sách đơn vị ở thẻ {tab}.",
+  "settings.eet.setup.unit.mobile": "cho quầy hàng hoặc xe bán đồ ăn",
+  "settings.eet.setup.unit.save": "Lưu và tiếp tục",
+  "settings.eet.setup.unit.step1": "Ở thẻ {tab}, chạm vào {button}.",
+  "settings.eet.setup.unit.step2": "Loại đơn vị đăng ký:",
+  "settings.eet.setup.unit.step3":
+    "Hoạt động kinh doanh chính: bắt đầu gõ và chọn từ danh sách.",
+  "settings.eet.setup.unit.step4": "Tên là tùy chọn. Bạn có thể dán tên này:",
+  "settings.eet.setup.unit.step5": "Với câu hỏi “{question}”, chọn {answer}.",
+  "settings.eet.setup.unit.step6":
+    "Tìm địa chỉ bằng {search} và {select}. Kết thúc bằng {finish}.",
+  "settings.eet.setup.unit.title": "Tạo đơn vị đăng ký",
+  "settings.eet.setup.unit.warning":
+    "Số từ MOJE daně có ít nhất hai chữ số và kết thúc bằng 1 đến 4. Hãy kiểm tra lại; bạn vẫn có thể lưu.",
   "settings.eet.tip.business.description":
     "{appName} báo toàn bộ khoản thanh toán, gồm cả tiền tip.",
   "settings.eet.tip.business.title": "Tiền tip thuộc về cửa hàng",

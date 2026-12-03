@@ -5,6 +5,7 @@ import type {
 } from "./background-job-types.ts"
 import { createBusinessSitePublishJob } from "./jobs/business-site-publish-job.ts"
 import { startCashuAccountSyncJob } from "./jobs/cashu-account-sync-job.ts"
+import { startEetCertificateExpiryJob } from "./jobs/eet-certificate-expiry-job.ts"
 import { startEetReportingJob } from "./jobs/eet-reporting-job.ts"
 import { startFioAccountTransactionSyncJob } from "./jobs/fio-account-transaction-sync-job.ts"
 import { startLightningAddressVerifyJob } from "./jobs/lightning-address-verify-job.ts"
@@ -46,6 +47,7 @@ export const cliBackgroundJobs = [
 export const appBackgroundJobs = [
   startSparkAccountTransactionSyncJob,
   startEetReportingJob,
+  startEetCertificateExpiryJob,
   startQerkoTerminalSyncJob,
   startQerkoPaymentConnectionJob,
   startQerkoPaymentSyncJob,
