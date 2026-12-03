@@ -1,0 +1,179 @@
+import {
+  paymentDocumentNotices,
+  paymentDocumentsViewOf,
+} from "@payky/app-shared/payment-documents"
+import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
+import { devicesQuery } from "@payky/core/modules/device/device-queries"
+import { eetSalesByPaymentIdQuery } from "@payky/core/modules/eet/eet-queries"
+import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
+import type { PaymentId } from "@payky/core/modules/payment/payment-types"
+import { refundsByPaymentIdQuery } from "@payky/core/modules/refund/refund-queries"
+import { sumGoodsRefundAmounts } from "@payky/core/modules/refund/refund-utils"
+import {
+  paymentDocumentFactsQuery,
+  taxDocumentsByPaymentIdQuery,
+} from "@payky/core/modules/tax-document/tax-document-queries"
+import {
+  documentRecapColumns,
+  documentText,
+} from "@payky/core/modules/tax-document/tax-document-text"
+import type { IssuedDocument } from "@payky/core/modules/tax-document/tax-document-utils"
+import { taxRatesQuery } from "@payky/core/modules/tax-rate/tax-rate-queries"
+import { useAtomValue } from "jotai"
+import { accountAtom } from "@/atoms/account.ts"
+import { DetailRow } from "@/components/detail-row.tsx"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card.tsx"
+import { useEvoluQuery } from "@/hooks/use-evolu-query.ts"
+import { useLocale } from "@/hooks/use-locale.ts"
+import { useTranslation } from "@/hooks/use-translation.ts"
+import { formatMoney } from "@/lib/format-utils.ts"
+
+export function PaymentDetailDocuments({
+  paymentId,
+}: {
+  readonly paymentId: PaymentId
+}) {
+  const { t } = useTranslation()
+  const locale = useLocale()
+  const account = useAtomValue(accountAtom)
+  const documents = useEvoluQuery(taxDocumentsByPaymentIdQuery(paymentId)).data
+  const [payment] = useEvoluQuery(paymentDocumentFactsQuery(paymentId)).data
+  const salesOfPayment = useEvoluQuery(eetSalesByPaymentIdQuery(paymentId)).data
+  const refunds = useEvoluQuery(refundsByPaymentIdQuery(paymentId)).data
+  const [legalEntity] = useEvoluQuery(legalEntityQuery).data
+  const [settings] = useEvoluQuery(settingsQuery).data
+  const taxRates = useEvoluQuery(taxRatesQuery).data
+  const devices = useEvoluQuery(devicesQuery).data
+
+  const view = paymentDocumentsViewOf({
+    documents,
+    payment,
+    salesOfPayment,
+    goodsRefunded: sumGoodsRefundAmounts(refunds),
+    account: { legalEntity, settings, taxRates },
+  })
+  if (view.type === "none" || account.demo !== null) return null
+
+  const notices = paymentDocumentNotices({
+    view,
+    thisDevice: account.device.id,
+    deviceNames: new Map(devices.map((device) => [device.id, device.name])),
+    t,
+    formatMoney: (money) => formatMoney(money, locale),
+  })
+
+  return (
+    <Card data-testid="payment-detail-document">
+      <CardHeader>
+        <CardTitle>{t("paymentDetail.taxDocument.title")}</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        {notices.map((notice) => (
+          <p key={notice} className="text-sm text-muted-foreground">
+            {notice}
+          </p>
+        ))}
+        {view.type === "issued"
+          ? view.documents.map((issued) => (
+              <IssuedDocumentText key={issued.id} issued={issued} />
+            ))
+          : null}
+      </CardContent>
+    </Card>
+  )
+}
+
+function IssuedDocumentText({ issued }: { readonly issued: IssuedDocument }) {
+  const text = documentText(issued.content, issued.eetCode)
+
+  return (
+    <section
+      lang="cs"
+      aria-label={`${text.heading} ${issued.content.number}`}
+      className="flex flex-col gap-3 border-t pt-4 first:border-t-0 first:pt-0"
+    >
+      <div className="flex flex-col gap-0.5">
+        <h3 className="text-sm font-semibold">{text.heading}</h3>
+        {text.seller.map((line) => (
+          <p key={line} className="text-xs text-muted-foreground">
+            {line}
+          </p>
+        ))}
+      </div>
+      <div className="flex flex-col gap-2">
+        {text.facts.map((fact) => (
+          <DetailRow key={fact.label} label={fact.label} value={fact.value} />
+        ))}
+      </div>
+      <ul className="flex flex-col divide-y">
+        {text.lines.map((line) => (
+          <li key={line.id} className="flex flex-col gap-0.5 py-2 text-sm">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="min-w-0 truncate">
+                {line.quantity}× {line.name}
+              </span>
+              <span className="shrink-0 tabular-nums">{line.amount}</span>
+            </div>
+            {line.discount === null ? null : (
+              <div className="flex items-baseline justify-between gap-2 text-xs text-muted-foreground">
+                <span>{line.discount.label}</span>
+                <span className="shrink-0 tabular-nums">
+                  {line.discount.value}
+                </span>
+              </div>
+            )}
+            {line.rate === null && line.exemption === null ? null : (
+              <span className="text-xs text-muted-foreground">
+                {line.rate ?? line.exemption}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+      {text.recap.length === 0 ? null : (
+        <table className="w-full text-xs tabular-nums">
+          <thead className="text-muted-foreground">
+            <tr>
+              <th className="text-left font-normal">
+                {documentRecapColumns.rate}
+              </th>
+              <th className="text-right font-normal">
+                {documentRecapColumns.base}
+              </th>
+              <th className="text-right font-normal">
+                {documentRecapColumns.vat}
+              </th>
+              <th className="text-right font-normal">
+                {documentRecapColumns.total}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {text.recap.map((row) => (
+              <tr key={row.rate}>
+                <td className="text-left">{row.rate}</td>
+                <td className="text-right">{row.base}</td>
+                <td className="text-right">{row.vat}</td>
+                <td className="text-right">{row.total}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <div className="flex flex-col gap-2">
+        {[
+          ...text.totals,
+          text.paymentMethod,
+          ...(text.eetCode === null ? [] : [text.eetCode]),
+        ].map((row) => (
+          <DetailRow key={row.label} label={row.label} value={row.value} />
+        ))}
+      </div>
+    </section>
+  )
+}

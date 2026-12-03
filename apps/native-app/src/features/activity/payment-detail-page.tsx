@@ -116,6 +116,7 @@ import {
   Technical,
 } from "./detail-parts.tsx"
 import { PaymentDeleteButton } from "./payment-delete-button.tsx"
+import { PaymentDetailDocuments } from "./payment-detail-documents.tsx"
 import { PaymentEetAttempts } from "./payment-eet-attempts.tsx"
 import { PaymentQerkoAttempts } from "./payment-qerko-attempts.tsx"
 import { PaymentRefunds } from "./payment-refunds.tsx"
@@ -399,6 +400,8 @@ function PaymentDetail({ paymentId }: { readonly paymentId: PaymentId }) {
           tipAmount={payment.tipAmount}
         />
       )}
+
+      <PaymentDetailDocuments paymentId={paymentId} />
 
       <PaymentEetCards paymentId={paymentId} />
       <PaymentEetAttempts paymentId={paymentId} />

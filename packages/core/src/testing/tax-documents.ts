@@ -1,0 +1,227 @@
+import { createIdFromString, sqliteFalse, sqliteTrue } from "@evolu/common"
+import { z } from "zod"
+
+import type { AccountTransactionId } from "../modules/account-transaction/account-transaction-types.ts"
+import type { DeviceId } from "../modules/device/device-types.ts"
+import { Dic, Ico } from "../modules/legal-entity/legal-entity-types.ts"
+import { legalEntityId } from "../modules/legal-entity/legal-entity-utils.ts"
+import type { PaymentId } from "../modules/payment/payment-types.ts"
+import {
+  NonEmptyString255,
+  NonNegativeInteger,
+  PositiveInteger,
+  TimestampMs,
+} from "../modules/shared/schema.ts"
+import type { PaymentDocumentFactsRow } from "../modules/tax-document/tax-document-queries.ts"
+import type {
+  TaxDocumentContent,
+  TaxDocumentId,
+} from "../modules/tax-document/tax-document-types.ts"
+import {
+  type AccountDocumentFacts,
+  TaxDocumentContentJson,
+} from "../modules/tax-document/tax-document-utils.ts"
+import {
+  type TaxRateId,
+  TaxRatePercentage,
+} from "../modules/tax-rate/tax-rate-types.ts"
+
+export const testTill = createIdFromString<"Device">("till") as DeviceId
+export const testPhone = createIdFromString<"Device">("phone") as DeviceId
+export const testStandardRate = createIdFromString<"TaxRate">(
+  "standard"
+) as TaxRateId
+
+export const testTransactionId = (name: string) =>
+  createIdFromString<"AccountTransaction">(name) as AccountTransactionId
+
+export const testDocumentsOnAt = TimestampMs(1_000)
+
+export const testAccountDocumentFacts = ({
+  vatPayer = false,
+  ico = Ico("25596641"),
+  documentsIssuedFrom = testDocumentsOnAt,
+}: {
+  readonly vatPayer?: boolean
+  readonly ico?: Ico | null
+  readonly documentsIssuedFrom?: TimestampMs | null
+} = {}): AccountDocumentFacts => ({
+  legalEntity: {
+    id: legalEntityId,
+    country: "CZ",
+    vatPayer: vatPayer ? sqliteTrue : sqliteFalse,
+    publicName: null,
+    legalName: NonEmptyString255("Lípa Gastro s.r.o."),
+    legalNameAddition: null,
+    seatStreet: NonEmptyString255("Lipová 12"),
+    seatTown: NonEmptyString255("Brno"),
+    seatPostalCode: NonEmptyString255("602 00"),
+    ico,
+    dic: vatPayer ? Dic("CZ25596641") : null,
+    registerEntry: NonEmptyString255("C 123456 vedená u Městského soudu"),
+    establishmentAddress: null,
+    documentsIssuedFrom,
+  },
+  settings: { fiatCurrency: "CZK", taxDocumentsEnabled: sqliteTrue },
+  taxRates: [
+    {
+      id: testStandardRate,
+      name: NonEmptyString255("Základní"),
+      rate: TaxRatePercentage(2100),
+    },
+  ],
+})
+
+type FactsRowClaim = PaymentDocumentFactsRow["claims"][number]
+
+export const testFactsRowClaim = (
+  name: string,
+  {
+    amount = 12_000,
+    claimedAt = 2_000,
+    deviceId = testTill,
+  }: {
+    readonly amount?: number
+    readonly claimedAt?: number
+    readonly deviceId?: DeviceId | null
+  } = {}
+) =>
+  ({
+    accountTransactionId: testTransactionId(name),
+    deviceId,
+    claimedAt: TimestampMs(claimedAt),
+    kind: "cardSwitchio",
+    amount,
+    currency: "CZK",
+    paymentAmountSats: null,
+  }) as FactsRowClaim
+
+export const testPaymentDocumentFactsRow = ({
+  name = "payment",
+  claims = [testFactsRowClaim("card")],
+  ...row
+}: Partial<Omit<PaymentDocumentFactsRow, "claims">> & {
+  readonly name?: string
+  readonly claims?: ReadonlyArray<FactsRowClaim>
+} = {}): PaymentDocumentFactsRow => ({
+  id: createIdFromString<"Payment">(name) as PaymentId,
+  deviceId: testTill,
+  billId: null,
+  amount: NonNegativeInteger(12_000),
+  tipAmount: NonNegativeInteger(0),
+  currency: "CZK",
+  canceledAt: null,
+  confirmedPaidAt: null,
+  keypadTaxRateId: testStandardRate,
+  createdAt: "2027-03-15T08:00:00.000Z" as PaymentDocumentFactsRow["createdAt"],
+  cashReceivedAmount: null,
+  claims: claims as PaymentDocumentFactsRow["claims"],
+  frozenLines: [],
+  documentsOfBill: [],
+  ...row,
+})
+
+export const testDocumentContent = (
+  content: Partial<TaxDocumentContent> = {}
+): TaxDocumentContent => ({
+  kind: "simplifiedTaxDocument",
+  number: "K7QM-2027-000042",
+  issuedOn: "2027-03-15",
+  issuedAtTime: "09:05",
+  suppliedOn: null,
+  currency: "CZK",
+  seller: {
+    publicName: "Kavárna U Lípy",
+    legalName: "Lípa Gastro s.r.o.",
+    legalNameAddition: null,
+    seatStreet: "Lipová 12",
+    seatTown: "Brno",
+    seatPostalCode: "602 00",
+    ico: "25596641",
+    dic: "CZ25596641",
+    registerEntry: "C 123456 vedená u Městského soudu v Praze",
+    establishmentAddress: null,
+  },
+  lines: [
+    {
+      itemId: "espresso",
+      catalogItemId: null,
+      name: "Espresso",
+      quantity: 1,
+      unitAmount: 6_500,
+      amount: 6_500,
+      discount: 0,
+      ratePercentage: 2100,
+      rateName: "Základní",
+    },
+    {
+      itemId: "croissant",
+      catalogItemId: null,
+      name: "Croissant",
+      quantity: 2,
+      unitAmount: 4_500,
+      amount: 9_000,
+      discount: 0,
+      ratePercentage: 1200,
+      rateName: "Snížená",
+    },
+  ],
+  tipLines: [],
+  recap: [
+    {
+      ratePercentage: 2100,
+      rateName: "Základní",
+      base: 5_372,
+      tax: 1_128,
+      total: 6_500,
+    },
+    {
+      ratePercentage: 1200,
+      rateName: "Snížená",
+      base: 8_036,
+      tax: 964,
+      total: 9_000,
+    },
+  ],
+  goodsTotal: 15_500,
+  rounding: 0,
+  tip: 0,
+  overpayment: 0,
+  paid: 15_500,
+  paymentMethod: "card",
+  settlement: {
+    accountTransactionId: testTransactionId("card"),
+    coveredTransactionIds: [testTransactionId("card")],
+  },
+  ...content,
+})
+
+export const testNonPayerDocumentContent = (
+  content: Partial<TaxDocumentContent> = {}
+): TaxDocumentContent => {
+  const payers = testDocumentContent()
+  return {
+    ...payers,
+    kind: "receipt",
+    seller: { ...payers.seller, dic: null },
+    lines: payers.lines.map((line) => ({
+      ...line,
+      ratePercentage: null,
+      rateName: null,
+    })),
+    recap: [],
+    ...content,
+  }
+}
+
+export const testIssuedDocumentRow = (
+  content: TaxDocumentContent,
+  deviceId: DeviceId = testTill
+) => ({
+  id: createIdFromString<"TaxDocument">(content.number) as TaxDocumentId,
+  paymentId: createIdFromString<"Payment">("payment") as PaymentId,
+  deviceId,
+  year: PositiveInteger(2027),
+  serial: PositiveInteger(42),
+  contentJson: z.encode(TaxDocumentContentJson, content),
+})

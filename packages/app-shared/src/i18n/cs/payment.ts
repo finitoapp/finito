@@ -15,6 +15,39 @@ export const csPayment = {
   "paymentDetail.card.transactionId": "ID transakce terminálu",
   "paymentDetail.card.terminalId": "Terminál (TID)",
   "paymentDetail.cashReceived": "Přijato v hotovosti {amount}",
+  "paymentDetail.taxDocument.broughtLess":
+    "Platba přinesla méně, než žádala, proto nemá doklad.",
+  "paymentDetail.taxDocument.issuedBy.device":
+    "Doklad k této platbě vystaví zařízení {device}.",
+  "paymentDetail.taxDocument.issuedBy.noDevice":
+    "Doklad k této platbě nevystaví žádné zařízení. Vystavte ho mimo aplikaci.",
+  "paymentDetail.taxDocument.issuedBy.otherDevice":
+    "Doklad k této platbě vystaví jiné zařízení.",
+  "paymentDetail.taxDocument.issuedBy.thisDevice":
+    "Doklad vystaví toto zařízení.",
+  "paymentDetail.taxDocument.moneyAfter":
+    "Po vystavení dokladu přišlo {amount} a doklad k nim není.",
+  "paymentDetail.taxDocument.outsideApp":
+    "Aplikace tento doklad vystavit neumí. Vystavte ho mimo aplikaci.",
+  "paymentDetail.taxDocument.print": "Vytisknout",
+  "paymentDetail.taxDocument.printFailed":
+    "Doklad se nevytiskl. Zkontrolujte tiskárnu v Nastavení.",
+  "paymentDetail.taxDocument.printSent": "Odesláno na tiskárnu.",
+  "paymentDetail.taxDocument.refundCorrection":
+    "Pokud se vracelo zboží, opravte tento doklad mimo aplikaci do 15 dnů od vrácení.",
+  "paymentDetail.taxDocument.title": "Doklad",
+  "paymentDetail.taxDocument.two":
+    "Tato platba má dva doklady. Oba platí tak, jak byly vystaveny. Nadbytečný opravte mimo aplikaci.",
+  "paymentDetail.taxDocument.unreadable":
+    "Doklad k této platbě tato verze aplikace neumí přečíst. Aktualizujte aplikaci.",
+  "paymentDetail.taxDocument.wait.buyer":
+    "Doklad čeká: nad 10 000 Kč potřebuje údaje o odběrateli.",
+  "paymentDetail.taxDocument.wait.identity":
+    "Doklad čeká na údaje o podnikateli: {values}.",
+  "paymentDetail.taxDocument.wait.items":
+    "Doklad čeká: je třeba určit položky, které tato platba zaplatila.",
+  "paymentDetail.taxDocument.wait.lineWithoutRate":
+    "Doklad čeká: chybí sazba DPH u {lines}.",
   "paymentDetail.eet.amount": "Odeslaná částka",
   "paymentDetail.eet.cashRegister": "Označení pokladny",
   "paymentDetail.eet.eic": "EIČ",
@@ -187,6 +220,8 @@ export const csPayment = {
   "paymentDetail.updatedAt": "Upraveno",
   "paymentHistory.billOverpaid": "Účet přeplacen",
   "paymentHistory.billUnderpaid": "Účet nedoplacen",
+  "paymentHistory.documentWaits": "Doklad čeká",
+  "paymentHistory.twoDocuments": "Dva doklady",
   "paymentHistory.empty.description":
     "Vytvořené platební žádosti se zobrazí tady.",
   "paymentHistory.empty.title": "Zatím žádné platby",

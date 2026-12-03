@@ -127,6 +127,10 @@ import {
   reservationIndexes,
 } from "../modules/reservation/reservation.ts"
 import { table } from "../modules/table/table.ts"
+import {
+  taxDocument,
+  taxDocumentIndexes,
+} from "../modules/tax-document/tax-document.ts"
 import { taxRate, taxRateIndexes } from "../modules/tax-rate/tax-rate.ts"
 import {
   withdrawal,
@@ -185,6 +189,7 @@ export const AppSchema = {
   paymentNumber,
   paymentLastNumber,
   reconciliationClaim,
+  taxDocument,
   appSettings,
   paymentNumberSeries,
   fioPlugin,
@@ -248,6 +253,7 @@ export const createAppIndexes: IndexesConfig = (create) => [
   ...cardSwitchioClosureIndexes(create),
   ...paymentLineIndexes(create),
   ...reconciliationClaimIndexes(create),
+  ...taxDocumentIndexes(create),
   ...deviceIndexes(create),
   ...fioPluginIndexes(create),
   ...monetaPluginIndexes(create),

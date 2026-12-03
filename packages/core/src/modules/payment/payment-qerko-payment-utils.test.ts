@@ -137,13 +137,15 @@ const receipt = (
   taxRecap: ReadonlyArray<TaxRecapRow> | null = calculateTaxRecap(
     paymentContent.lines,
     taxRates
-  )
+  ),
+  { documentsAreOn = false }: { readonly documentsAreOn?: boolean } = {}
 ): QerkoReceipt =>
   createQerkoReceipt({
     serialNumber: 7,
     currency: "CZK",
     content: paymentContent,
     taxRecap,
+    documentsAreOn,
   })
 
 const minorUnits = (value: string): number =>
@@ -381,6 +383,28 @@ describe("deriveQerkoChargedTip", () => {
 })
 
 describe("createQerkoReceipt", () => {
+  test("lists the items and no VAT lines while documents are on, for a payer and a non-payer", () => {
+    const covered = content(22_100, [
+      line("Beer", 12_100, { taxRateId: standardRateId }),
+      line("Wine", 10_000, { taxRateId: reducedRateId }),
+    ])
+    const partOfBill = content(10_500, discountedLines, 500)
+    const documentsOn = { documentsAreOn: true }
+
+    expect(receipt(covered, undefined, documentsOn)).toEqual({
+      items: [
+        { name: "Beer", quantity: "1", price: "121" },
+        { name: "Wine", quantity: "1", price: "100" },
+      ],
+      taxInfo: [],
+    })
+    expect(receipt(partOfBill, undefined, documentsOn).taxInfo).toEqual([])
+    expect(receipt(covered, null, documentsOn).taxInfo).toEqual([])
+    expect(receipt(covered, null).taxInfo).toEqual([
+      { rate: "0", base: "221", tax: "0" },
+    ])
+  })
+
   test("uses the bill's VAT lines when they cover the payment", () => {
     const covered = content(22_100, [
       line("Beer", 12_100, { taxRateId: standardRateId }),

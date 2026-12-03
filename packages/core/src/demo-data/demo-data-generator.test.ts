@@ -2,6 +2,7 @@ import { sqliteTrue, testCreateRun } from "@evolu/common"
 import { describe, expect, test } from "vitest"
 import { createQuery } from "../evolu/schema.ts"
 import { MasterKey } from "../modules/shared/key-derivation.ts"
+import { taxDocumentTriggerQuery } from "../modules/tax-document/tax-document-queries.ts"
 import { createCashuTest } from "../testing/cashu.ts"
 import { generateDemoData } from "./demo-data-generator.ts"
 
@@ -70,6 +71,33 @@ describe("generateDemoData", () => {
     expect(
       await evolu.loadQuery(
         createQuery((db) => db.selectFrom("eetSale").select("id"))
+      )
+    ).toEqual([])
+  }, 60_000)
+
+  test("leaves documents switched off and issues none", async () => {
+    await using testEvolu = await createCashuTest()
+    const { evolu } = testEvolu.deps
+    await using run = testCreateRun({
+      ...testEvolu.deps,
+      masterKey: MasterKey("000102030405060708090a0b0c0d0e0f"),
+    })
+
+    const { payments } = await run.ok(
+      generateDemoData({
+        language: "cs",
+        now: new Date("2026-06-05T15:00:00"),
+        days: 1,
+        customersPerDay: 6,
+        seed: 1,
+      })
+    )
+
+    expect(payments).toBeGreaterThan(0)
+    expect(await evolu.loadQuery(taxDocumentTriggerQuery)).toEqual([])
+    expect(
+      await evolu.loadQuery(
+        createQuery((db) => db.selectFrom("taxDocument").select("id"))
       )
     ).toEqual([])
   }, 60_000)

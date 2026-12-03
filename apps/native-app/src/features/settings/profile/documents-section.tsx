@@ -17,6 +17,7 @@ import {
   missingIdentityValues,
   soleTraderRegisterEntry,
 } from "@payky/core/modules/legal-entity/legal-entity-utils"
+import { Suspense } from "react"
 import { XStack } from "tamagui"
 import { InlineEditField } from "../../../components/inline-edit-field.tsx"
 import { Section } from "../../../components/section.tsx"
@@ -27,6 +28,7 @@ import { FieldDescription, FieldGroup } from "../../../components/ui/field.tsx"
 import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useLocale, useTranslation } from "../../../hooks/use-translation.ts"
+import { useDocumentsOverview } from "../../shared/use-documents-overview.ts"
 
 export function DocumentsSection({
   legalEntity,
@@ -155,6 +157,11 @@ export function DocumentsSection({
                 })}
               </FieldDescription>
             ) : null}
+            {issuedFrom === null ? null : (
+              <Suspense fallback={null}>
+                <DocumentsStillWaiting />
+              </Suspense>
+            )}
             <SwitchRow
               label={t("settings.documents.switch")}
               description={
@@ -176,5 +183,18 @@ export function DocumentsSection({
         </CardContent>
       </Card>
     </Section>
+  )
+}
+
+function DocumentsStillWaiting() {
+  const { t } = useTranslation()
+  const { stillWaiting } = useDocumentsOverview()
+
+  if (stillWaiting === 0) return null
+
+  return (
+    <FieldDescription>
+      {t("settings.documents.stillWaiting", { count: stillWaiting })}
+    </FieldDescription>
   )
 }

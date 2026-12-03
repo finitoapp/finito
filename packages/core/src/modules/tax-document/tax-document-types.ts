@@ -1,0 +1,107 @@
+import { id } from "@evolu/common"
+import { z } from "zod"
+
+import { standardSchemaToZod } from "../../zod-utils.ts"
+
+export const TaxDocumentIdRaw = id("TaxDocument")
+export const TaxDocumentId = standardSchemaToZod(TaxDocumentIdRaw)
+export type TaxDocumentId = typeof TaxDocumentIdRaw.Output
+
+export const SeriesCodeSchema = z
+  .string()
+  .regex(/^[0-9A-HJKMNP-TV-Z]{4}$/u)
+  .brand<"SeriesCode">()
+export type SeriesCode = z.output<typeof SeriesCodeSchema>
+export const SeriesCode = SeriesCodeSchema.decode
+
+export const TaxDocumentKindSchema = z.enum([
+  "simplifiedTaxDocument",
+  "receipt",
+])
+export type TaxDocumentKind = z.output<typeof TaxDocumentKindSchema>
+
+export const DocumentPaymentMethodSchema = z.enum([
+  "cash",
+  "card",
+  "transfer",
+  "qerko",
+  "bitcoin",
+])
+export type DocumentPaymentMethod = z.output<typeof DocumentPaymentMethodSchema>
+
+const MinorUnitsSchema = z.number().int()
+
+const DocumentSellerSchema = z.object({
+  publicName: z.string().nullable(),
+  legalName: z.string(),
+  legalNameAddition: z.string().nullable(),
+  seatStreet: z.string(),
+  seatTown: z.string(),
+  seatPostalCode: z.string(),
+  ico: z.string(),
+  dic: z.string().nullable(),
+  registerEntry: z.string(),
+  establishmentAddress: z.string().nullable(),
+})
+export type DocumentSeller = z.output<typeof DocumentSellerSchema>
+
+const DocumentLineSchema = z.object({
+  itemId: z.string().nullable(),
+  catalogItemId: z.string().nullable(),
+  name: z.string(),
+  quantity: z.number().positive(),
+  unitAmount: MinorUnitsSchema,
+  amount: MinorUnitsSchema,
+  discount: MinorUnitsSchema.nonpositive(),
+  ratePercentage: z.number().int().nonnegative().nullable(),
+  rateName: z.string().nullable(),
+})
+export type DocumentLine = z.output<typeof DocumentLineSchema>
+
+const DocumentTipLineSchema = z.object({
+  itemId: z.string(),
+  quantity: z.number().positive(),
+  amount: MinorUnitsSchema,
+})
+export type DocumentTipLine = z.output<typeof DocumentTipLineSchema>
+
+const DocumentRecapRowSchema = z.object({
+  ratePercentage: z.number().int().nonnegative(),
+  rateName: z.string(),
+  base: MinorUnitsSchema,
+  tax: MinorUnitsSchema,
+  total: MinorUnitsSchema,
+})
+export type DocumentRecapRow = z.output<typeof DocumentRecapRowSchema>
+
+export const TaxDocumentContentSchema = z.object({
+  kind: TaxDocumentKindSchema,
+  number: z.string(),
+  issuedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/u),
+  issuedAtTime: z.string().regex(/^\d{2}:\d{2}$/u),
+  suppliedOn: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/u)
+    .nullable(),
+  currency: z.literal("CZK"),
+  seller: DocumentSellerSchema,
+  lines: z.array(DocumentLineSchema),
+  tipLines: z.array(DocumentTipLineSchema),
+  recap: z.array(DocumentRecapRowSchema),
+  goodsTotal: MinorUnitsSchema,
+  rounding: MinorUnitsSchema,
+  tip: MinorUnitsSchema.nonnegative(),
+  overpayment: MinorUnitsSchema.nonnegative(),
+  paid: MinorUnitsSchema.nonnegative(),
+  paymentMethod: DocumentPaymentMethodSchema,
+  settlement: z.object({
+    accountTransactionId: z.string(),
+    coveredTransactionIds: z.array(z.string()),
+  }),
+})
+export type TaxDocumentContent = z.output<typeof TaxDocumentContentSchema>
+
+export type TaxDocumentDraft = Omit<
+  TaxDocumentContent,
+  "number" | "issuedOn" | "issuedAtTime" | "suppliedOn"
+>

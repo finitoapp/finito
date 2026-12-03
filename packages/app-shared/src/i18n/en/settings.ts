@@ -1081,6 +1081,8 @@ export const enSettings = {
   "settings.documents.switch": "Issue tax documents",
   "settings.documents.issuedFrom": "Documents are issued from {moment}.",
   "settings.documents.notIssued": "Documents are not issued.",
+  "settings.documents.stillWaiting":
+    "Payments still waiting for their document: {count}. Once documents are turned off, they are never issued.",
   "settings.documents.waitsForIdentity":
     "Documents are not issued until what is missing is filled in.",
   "settings.documents.fillInFirst": "Fill in what is missing first.",

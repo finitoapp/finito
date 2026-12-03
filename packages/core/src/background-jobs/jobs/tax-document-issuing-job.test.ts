@@ -1,0 +1,1043 @@
+import { testCreateRun } from "@evolu/common"
+import { describe, expect, test } from "vitest"
+import { deriveDeviceAccountId } from "../../evolu/device-account.ts"
+import { createQerkoApiDep } from "../../integrations/qerko/qerko-client.ts"
+import { createQerkoConnectionStatusDep } from "../../integrations/qerko/qerko-connection-status.ts"
+import type { QerkoWirePayment } from "../../integrations/qerko/qerko-rpc.ts"
+import { createQerkoSocketDep } from "../../integrations/qerko/qerko-socket.ts"
+import { createYadioApiDep } from "../../integrations/yadio/yadio-client.ts"
+import {
+  saveCardSwitchioAccount,
+  saveQerkoPaymentAccount,
+  setCardSwitchioManualConfirm,
+} from "../../modules/account/account-actions.ts"
+import { createQerkoPaymentAccountId } from "../../modules/account/account-utils.ts"
+import {
+  setFeatureEnabled,
+  setKeypadTaxRate,
+  updateSettings,
+} from "../../modules/app-settings/app-settings-actions.ts"
+import {
+  addCatalogItemToBill,
+  addManualAmountToBill,
+  createBill,
+} from "../../modules/bill/bill-actions.ts"
+import { appendBillLines } from "../../modules/bill-line/bill-line-actions.ts"
+import {
+  createCatalogItem,
+  updateCatalogItem,
+} from "../../modules/catalog-item/catalog-item-actions.ts"
+import type { DeviceId } from "../../modules/device/device-types.ts"
+import {
+  createEetTestContext,
+  createTestPayment,
+  type EetTestContext,
+  settleByTransfer,
+  settleInCash,
+} from "../../modules/eet/eet-test-fixtures.ts"
+import { createOrReuseItemSnapshot } from "../../modules/item/item-actions.ts"
+import { createStandaloneItemSnapshot } from "../../modules/item/item-utils.ts"
+import {
+  saveBusinessIdentity,
+  setLegalEntity,
+  switchDocumentsOff,
+} from "../../modules/legal-entity/legal-entity-actions.ts"
+import { legalEntityId } from "../../modules/legal-entity/legal-entity-utils.ts"
+import {
+  cancelPayment,
+  confirmPaymentPaidDespiteCancellation,
+  markPaymentPaidCard,
+} from "../../modules/payment/payment-actions.ts"
+import { preparePaymentMethod } from "../../modules/payment/payment-preparation-actions.ts"
+import {
+  settleQerkoPayment,
+  startQerkoPayment,
+} from "../../modules/payment/payment-qerko-payment-actions.ts"
+import type { PaymentId } from "../../modules/payment/payment-types.ts"
+import { saveQerkoPlugin } from "../../modules/qerko-plugin/qerko-plugin-actions.ts"
+import { createRowId } from "../../modules/shared/evolu-utils.ts"
+import { MasterKey } from "../../modules/shared/key-derivation.ts"
+import {
+  NonEmptyString255,
+  NonEmptyStringSchema,
+  NonNegativeInteger,
+  PositiveInteger,
+  PositiveNumber,
+} from "../../modules/shared/schema.ts"
+import {
+  issueTaxDocument,
+  loadDocumentsOverview,
+} from "../../modules/tax-document/tax-document-actions.ts"
+import { createTaxDocumentId } from "../../modules/tax-document/tax-document-number-utils.ts"
+import {
+  taxDocumentsByPaymentIdQuery,
+  taxDocumentTriggerQuery,
+} from "../../modules/tax-document/tax-document-queries.ts"
+import { readDocumentContent } from "../../modules/tax-document/tax-document-utils.ts"
+import {
+  createTaxRate,
+  renameTaxRate,
+} from "../../modules/tax-rate/tax-rate-actions.ts"
+import { TaxRatePercentage } from "../../modules/tax-rate/tax-rate-types.ts"
+import { createFakeSparkWallet } from "../../spark/spark-wallet-test-fixtures.ts"
+import {
+  createTestDeviceAccountDep,
+  testJobStoreDeps,
+} from "../../testing/background-jobs.ts"
+import {
+  issueDocuments,
+  testBusinessIdentity,
+} from "../../testing/documents.ts"
+import type { AppBackgroundJobContext } from "../background-job-types.ts"
+import { cliBackgroundJobs } from "../background-jobs.ts"
+import {
+  createTaxDocumentIssuingJob,
+  startTaxDocumentIssuingJob,
+} from "./tax-document-issuing-job.ts"
+
+type TestDevice = Awaited<ReturnType<typeof createTestDeviceAccountDep>>
+
+const jobDepsOf = (
+  context: EetTestContext,
+  {
+    deviceId,
+    deviceAccount,
+    evolu = context.deps.evolu,
+    errors = [],
+  }: {
+    readonly deviceId: DeviceId
+    readonly deviceAccount: TestDevice["deviceAccount"]
+    readonly evolu?: EetTestContext["deps"]["evolu"]
+    readonly errors?: unknown[]
+  }
+): AppBackgroundJobContext => ({
+  ...deviceAccount,
+  ...testJobStoreDeps(),
+  ...context.deps,
+  ...createQerkoApiDep({ posId: "test" }),
+  ...createQerkoSocketDep(),
+  ...createQerkoConnectionStatusDep(),
+  connectivity: { onOnline: () => () => undefined },
+  evolu,
+  deviceId,
+  onError: (error) => {
+    errors.push(error)
+  },
+})
+
+const startJob = async (
+  context: EetTestContext,
+  {
+    deviceId = context.deviceId,
+    sharedDevice,
+    recheckMs,
+    evolu,
+  }: {
+    readonly deviceId?: DeviceId
+    readonly sharedDevice?: TestDevice
+    readonly recheckMs?: number
+    readonly evolu?: EetTestContext["deps"]["evolu"]
+  } = {}
+) => {
+  const errors: unknown[] = []
+  const ownDevice =
+    sharedDevice === undefined ? await createTestDeviceAccountDep() : null
+  const device = sharedDevice ?? ownDevice
+  if (device === null) throw new Error("No device database.")
+  const run = testCreateRun(
+    jobDepsOf(context, {
+      deviceId,
+      deviceAccount: device.deviceAccount,
+      evolu,
+      errors,
+    })
+  )
+  const job = await run.ok(createTaxDocumentIssuingJob({ recheckMs }))
+
+  return {
+    errors,
+    [Symbol.asyncDispose]: async () => {
+      await job[Symbol.asyncDispose]()
+      await run[Symbol.asyncDispose]()
+      await ownDevice?.[Symbol.asyncDispose]()
+    },
+  }
+}
+
+const documentsOf = async (context: EetTestContext, paymentId: PaymentId) =>
+  (
+    await context.deps.evolu.loadQuery(taxDocumentsByPaymentIdQuery(paymentId))
+  ).map((row) => ({
+    deviceId: row.deviceId,
+    year: row.year,
+    serial: row.serial,
+    content: readDocumentContent(row.contentJson),
+  }))
+
+const switchDocumentsOn = async (
+  context: EetTestContext,
+  account: { readonly vatPayer: boolean } = { vatPayer: false }
+) => {
+  await using run = testCreateRun(context.deps)
+  await issueDocuments(run, account)
+}
+
+const settleInQerko = async (
+  context: EetTestContext,
+  paymentId: PaymentId,
+  charged: string
+): Promise<void> => {
+  await using run = testCreateRun({
+    ...context.deps,
+    ...createQerkoApiDep({ posId: "test" }),
+    sparkWallet: { create: async () => createFakeSparkWallet({}) },
+    ...createYadioApiDep(),
+  })
+  await run.ok(
+    saveQerkoPlugin({
+      role: "standard",
+      environment: "sandbox",
+      apiKey: NonEmptyStringSchema.decode("secret"),
+      apiKeyName: NonEmptyString255("Payky"),
+      legalEntityName: NonEmptyString255("Cafe"),
+      identificationNumber: NonEmptyString255("25596641"),
+      country: "CZ",
+      restaurantId: NonEmptyString255("restaurant-1"),
+    })
+  )
+  await run.ok(saveQerkoPaymentAccount({ enabled: true, currency: "CZK" }))
+  await run.orThrow(
+    preparePaymentMethod({
+      paymentId,
+      qerkoPayment: { accountId: createQerkoPaymentAccountId("CZK") },
+    })
+  )
+  const qerkoPayment = (state: string): QerkoWirePayment => ({
+    id: "qerko-1",
+    idBill: paymentId,
+    currency: "CZK",
+    state,
+    items: [{ name: "Platba", price: charged, quantity: "1" }],
+    parts: [
+      { provider: { id: "qerko", name: "Card", type: "CARD" }, total: charged },
+    ],
+    discount: null,
+    tipBrutto: "0",
+    tipNetto: "0",
+  })
+  await run.orThrow(startQerkoPayment(qerkoPayment("STARTED")))
+  await run.orThrow(
+    settleQerkoPayment({
+      qerkoPaymentId: "qerko-1",
+      state: "PAID",
+      payment: qerkoPayment("PAID"),
+      deviceId: context.deviceId,
+    })
+  )
+}
+
+const settleSomewhereElse = () =>
+  new Promise((resolve) => setTimeout(resolve, 250))
+
+const tablet = createRowId<"Device">()
+
+describe("tax document issuing job: who issues", () => {
+  test("issues a document at once for cash on the till, with the till's series number", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    await using _till = await startJob(context)
+
+    const paymentId = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, paymentId)
+
+    await expect
+      .poll(() => documentsOf(context, paymentId))
+      .toMatchObject([
+        {
+          deviceId: context.deviceId,
+          year: 2026,
+          serial: 1,
+          content: {
+            kind: "receipt",
+            number: expect.stringMatching(
+              /^[0-9A-HJKMNP-TV-Z]{4}-2026-000001$/u
+            ),
+            goodsTotal: 6_500,
+            paymentMethod: "cash",
+          },
+        },
+      ])
+  }, 15_000)
+
+  test("a card payment gets a document that says it was paid by card", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    await using _till = await startJob(context)
+    await using run = testCreateRun(context.deps)
+    const cardAccountId = await run.ok(
+      saveCardSwitchioAccount({ enabled: true, currency: "CZK" })
+    )
+    if (cardAccountId === null) throw new Error("No card account.")
+    await run.ok(
+      setCardSwitchioManualConfirm({ accountId: cardAccountId, enabled: true })
+    )
+
+    const paymentId = await createTestPayment(context, { amount: 15_500 })
+    await run.orThrow(
+      markPaymentPaidCard({
+        paymentId,
+        accountId: cardAccountId,
+        deviceId: context.deviceId,
+      })
+    )
+
+    await expect
+      .poll(() => documentsOf(context, paymentId))
+      .toMatchObject([
+        {
+          deviceId: context.deviceId,
+          content: { goodsTotal: 15_500, paid: 15_500, paymentMethod: "card" },
+        },
+      ])
+  }, 15_000)
+
+  test("a payment paid in Qerko gets the merchant's document", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    await using _till = await startJob(context)
+
+    const paymentId = await createTestPayment(context, { amount: 15_500 })
+    await settleInQerko(context, paymentId, "155")
+
+    await expect
+      .poll(() => documentsOf(context, paymentId))
+      .toMatchObject([
+        {
+          deviceId: context.deviceId,
+          content: { goodsTotal: 15_500, paymentMethod: "qerko" },
+        },
+      ])
+  }, 15_000)
+
+  test("the device that created the payment issues for a transfer the app matched", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    await using _till = await startJob(context)
+    await using _tablet = await startJob(context, { deviceId: tablet })
+
+    const paymentId = await createTestPayment(context, { amount: 6_500 })
+    await settleByTransfer(context, paymentId, {
+      amount: 6_500,
+      deviceId: null,
+    })
+
+    await expect
+      .poll(() => documentsOf(context, paymentId))
+      .toMatchObject([{ deviceId: context.deviceId }])
+  }, 15_000)
+
+  test("a device that does not own a document never issues it, also an hour after the settlement", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    await using _tablet = await startJob(context, {
+      deviceId: tablet,
+      recheckMs: 50,
+    })
+
+    const paymentId = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, paymentId)
+    context.clock.advance(60 * 60 * 1000)
+    await settleSomewhereElse()
+
+    expect(await documentsOf(context, paymentId)).toEqual([])
+  }, 15_000)
+
+  test("a rest payment whose earlier payment gets its document later is issued by the rest's owner alone", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    await using run = testCreateRun(context.deps)
+    const billId = await run.ok(
+      createBill({
+        deviceId: null,
+        displayNumber: PositiveInteger(1),
+        label: null,
+        tableId: null,
+        currency: "CZK",
+      })
+    )
+    await run.orThrow(
+      addManualAmountToBill({
+        billId,
+        deviceId: null,
+        name: NonEmptyString255("Espresso"),
+        currency: "CZK",
+        totalAmount: NonNegativeInteger(6_500),
+      })
+    )
+    const first = await createTestPayment(context, {
+      deviceId: tablet,
+      billId,
+      amount: 6_500,
+    })
+    const cakeAnotherDeviceAdded = await run.ok(
+      createOrReuseItemSnapshot(
+        createStandaloneItemSnapshot({
+          catalogItemId: null,
+          name: NonEmptyString255("Dort"),
+          description: null,
+          currency: "CZK",
+          unitAmount: NonNegativeInteger(8_000),
+          taxRateId: null,
+        })
+      )
+    )
+    await run.ok(
+      appendBillLines([
+        {
+          billId,
+          deviceId: null,
+          catalogItemId: null,
+          itemId: cakeAnotherDeviceAdded.id,
+          type: "manualAmount",
+          kind: "add",
+          quantity: PositiveNumber(1),
+          totalAmount: NonNegativeInteger(8_000),
+        },
+      ])
+    )
+    await settleInCash(context, first, { deviceId: tablet })
+    const rest = await createTestPayment(context, { billId, amount: 8_000 })
+    await settleInCash(context, rest)
+
+    await using _till = await startJob(context)
+    await settleSomewhereElse()
+    expect(await documentsOf(context, rest)).toEqual([])
+
+    context.clock.advance(60 * 60 * 1000)
+    await using _tablet = await startJob(context, { deviceId: tablet })
+
+    await expect
+      .poll(() => documentsOf(context, first))
+      .toMatchObject([
+        { deviceId: tablet, content: { lines: [{ name: "Espresso" }] } },
+      ])
+    await expect
+      .poll(() => documentsOf(context, rest))
+      .toMatchObject([
+        {
+          deviceId: context.deviceId,
+          content: { lines: [{ name: "Dort", amount: 8_000 }] },
+        },
+      ])
+  }, 20_000)
+
+  test("a device that sees a document issues none", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    await using device = await createTestDeviceAccountDep()
+    await using run = testCreateRun(
+      jobDepsOf(context, {
+        deviceId: context.deviceId,
+        deviceAccount: device.deviceAccount,
+      })
+    )
+    const paymentId = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, paymentId)
+
+    const issued = await run.ok(issueTaxDocument(paymentId))
+    const again = await run.ok(issueTaxDocument(paymentId))
+
+    expect(issued).not.toBeNull()
+    expect(again).toBeNull()
+    expect(await documentsOf(context, paymentId)).toHaveLength(1)
+  }, 15_000)
+
+  test("two tabs of one device running the job for one payment leave one document", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    await using sharedDevice = await createTestDeviceAccountDep()
+    await using _firstTab = await startJob(context, { sharedDevice })
+    await using _secondTab = await startJob(context, { sharedDevice })
+
+    const paymentId = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, paymentId)
+
+    await expect.poll(() => documentsOf(context, paymentId)).toHaveLength(1)
+    await settleSomewhereElse()
+    expect(await documentsOf(context, paymentId)).toHaveLength(1)
+  }, 15_000)
+
+  test("no device issues for a payment the CLI created", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    await using _till = await startJob(context, { recheckMs: 50 })
+
+    const paymentId = await createTestPayment(context, {
+      deviceId: null,
+      amount: 6_500,
+    })
+    await settleByTransfer(context, paymentId, {
+      amount: 6_500,
+      deviceId: null,
+    })
+    await settleSomewhereElse()
+
+    expect(await documentsOf(context, paymentId)).toEqual([])
+  }, 15_000)
+})
+
+describe("tax document issuing job: where documents are issued", () => {
+  const settledPayment = async (
+    context: EetTestContext,
+    amount = 6_500
+  ): Promise<PaymentId> => {
+    const paymentId = await createTestPayment(context, { amount })
+    await settleInCash(context, paymentId)
+    return paymentId
+  }
+
+  test("issues none for a payment settled before the documents moment", async () => {
+    await using context = await createEetTestContext()
+    const before = await settledPayment(context)
+    context.clock.advance(5 * 60 * 1000)
+    await switchDocumentsOn(context)
+    await using _till = await startJob(context)
+    const after = await settledPayment(context)
+
+    await expect.poll(() => documentsOf(context, after)).toHaveLength(1)
+    expect(await documentsOf(context, before)).toEqual([])
+  }, 15_000)
+
+  test("issues none while documents are switched off, and keeps what was issued", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    await using _till = await startJob(context, { recheckMs: 50 })
+    const issued = await settledPayment(context)
+    await expect.poll(() => documentsOf(context, issued)).toHaveLength(1)
+
+    await using run = testCreateRun(context.deps)
+    await run.ok(switchDocumentsOff())
+    const afterwards = await settledPayment(context)
+    await settleSomewhereElse()
+
+    expect(await documentsOf(context, afterwards)).toEqual([])
+    expect(await documentsOf(context, issued)).toHaveLength(1)
+  }, 15_000)
+
+  test("issues none while the experimental feature is off or the account is in EUR", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    await using _till = await startJob(context, { recheckMs: 50 })
+    await using run = testCreateRun(context.deps)
+
+    await run.ok(setFeatureEnabled("taxDocumentsEnabled", false))
+    const withoutFeature = await settledPayment(context)
+    await run.ok(setFeatureEnabled("taxDocumentsEnabled", true))
+    await expect
+      .poll(() => documentsOf(context, withoutFeature))
+      .toHaveLength(1)
+
+    await run.ok(updateSettings({ fiatCurrency: "EUR" }))
+    const inEur = await settledPayment(context)
+    await settleSomewhereElse()
+
+    expect(await documentsOf(context, inEur)).toEqual([])
+  }, 15_000)
+
+  test("waits while another device's edit left the IČO empty, and issues once it is back", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    await using _till = await startJob(context, { recheckMs: 50 })
+    const { evolu, evoluOwner } = context.deps
+
+    evolu.upsert(
+      "legalEntity",
+      { id: legalEntityId, ico: null },
+      { owner: evoluOwner }
+    )
+    const paymentId = await settledPayment(context)
+    await settleSomewhereElse()
+    expect(await documentsOf(context, paymentId)).toEqual([])
+
+    await using run = testCreateRun(context.deps)
+    await run.orThrow(saveBusinessIdentity({ ico: testBusinessIdentity.ico }))
+
+    await expect.poll(() => documentsOf(context, paymentId)).toHaveLength(1)
+  }, 15_000)
+
+  test("issues none for a VAT payer's line without a rate or goods above 10 000 Kč", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context, { vatPayer: true })
+    await using _till = await startJob(context, { recheckMs: 50 })
+    await using run = testCreateRun(context.deps)
+
+    const withoutRate = await settledPayment(context)
+    const standard = await run.ok(
+      createTaxRate({
+        name: NonEmptyString255("Základní"),
+        rate: TaxRatePercentage(2100),
+        isDefault: true,
+      })
+    )
+    await run.ok(setKeypadTaxRate(standard))
+    const aboveLimit = await settledPayment(context, 1_240_000)
+    const atTheRate = await settledPayment(context, 12_000)
+
+    await expect
+      .poll(() => documentsOf(context, atTheRate))
+      .toMatchObject([
+        {
+          content: {
+            kind: "simplifiedTaxDocument",
+            lines: [{ name: "Zboží a služby", ratePercentage: 2100 }],
+            recap: [{ base: 9_917, tax: 2_083, total: 12_000 }],
+          },
+        },
+      ])
+    expect(await documentsOf(context, withoutRate)).toEqual([])
+    expect(await documentsOf(context, aboveLimit)).toEqual([])
+  }, 15_000)
+
+  test("issues once staff confirms a canceled payment that money arrived for", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    await using _till = await startJob(context, { recheckMs: 50 })
+    await using run = testCreateRun(context.deps)
+
+    const paymentId = await createTestPayment(context, { amount: 6_500 })
+    await run.orThrow(cancelPayment(paymentId))
+    await settleByTransfer(context, paymentId, {
+      amount: 6_500,
+      deviceId: context.deviceId,
+    })
+    await settleSomewhereElse()
+    expect(await documentsOf(context, paymentId)).toEqual([])
+
+    await run.orThrow(confirmPaymentPaidDespiteCancellation(paymentId))
+
+    await expect.poll(() => documentsOf(context, paymentId)).toHaveLength(1)
+  }, 15_000)
+})
+
+describe("tax document issuing job: numbers", () => {
+  test("two devices number from two series", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    await using _till = await startJob(context)
+    await using _tablet = await startJob(context, { deviceId: tablet })
+
+    const onTill = await createTestPayment(context, { amount: 6_500 })
+    const onTablet = await createTestPayment(context, {
+      deviceId: tablet,
+      amount: 6_500,
+    })
+    await settleInCash(context, onTill)
+    await settleInCash(context, onTablet, { deviceId: tablet })
+
+    await expect.poll(() => documentsOf(context, onTill)).toHaveLength(1)
+    await expect.poll(() => documentsOf(context, onTablet)).toHaveLength(1)
+    const [[tillDocument], [tabletDocument]] = await Promise.all([
+      documentsOf(context, onTill),
+      documentsOf(context, onTablet),
+    ])
+    expect(tillDocument?.serial).toBe(1)
+    expect(tabletDocument?.serial).toBe(1)
+    expect(tillDocument?.content?.number.slice(0, 4)).not.toBe(
+      tabletDocument?.content?.number.slice(0, 4)
+    )
+  }, 15_000)
+
+  test("a device numbers in the order it issues and restarts at 1 in a new Prague year", async () => {
+    await using context = await createEetTestContext({
+      now: new Date("2026-12-31T22:30:00+01:00"),
+    })
+    await switchDocumentsOn(context)
+    await using _till = await startJob(context)
+    const serialOf = async (paymentId: PaymentId) => {
+      await expect.poll(() => documentsOf(context, paymentId)).toHaveLength(1)
+      const [document] = await documentsOf(context, paymentId)
+      return { year: document?.year, serial: document?.serial }
+    }
+
+    const first = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, first)
+    expect(await serialOf(first)).toEqual({ year: 2026, serial: 1 })
+    const second = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, second)
+    expect(await serialOf(second)).toEqual({ year: 2026, serial: 2 })
+
+    context.clock.advance(2 * 60 * 60 * 1000)
+    const nextYear = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, nextYear)
+
+    expect(await serialOf(nextYear)).toEqual({ year: 2027, serial: 1 })
+  }, 20_000)
+
+  test("a device whose app database was emptied never reuses a serial", async () => {
+    await using sharedDevice = await createTestDeviceAccountDep()
+    const issueOneIn = async (context: EetTestContext) => {
+      await switchDocumentsOn(context)
+      await using _till = await startJob(context, { sharedDevice })
+      const paymentId = await createTestPayment(context, { amount: 6_500 })
+      await settleInCash(context, paymentId)
+      await expect.poll(() => documentsOf(context, paymentId)).toHaveLength(1)
+      const [document] = await documentsOf(context, paymentId)
+      return document?.serial
+    }
+    await using before = await createEetTestContext()
+    const till = before.deviceId
+
+    expect(await issueOneIn(before)).toBe(1)
+
+    await using emptied = await createEetTestContext()
+    expect(await issueOneIn({ ...emptied, deviceId: till })).toBe(2)
+  }, 20_000)
+
+  test("two accounts on one device number apart", async () => {
+    await using sharedDevice = await createTestDeviceAccountDep()
+    const otherAccount = {
+      ...sharedDevice,
+      deviceAccount: {
+        ...sharedDevice.deviceAccount,
+        deviceAccountId: deriveDeviceAccountId(
+          MasterKey("0f0e0d0c0b0a09080706050403020100")
+        ),
+      },
+    }
+    const issueOneIn = async (context: EetTestContext, device: TestDevice) => {
+      await switchDocumentsOn(context)
+      await using _till = await startJob(context, { sharedDevice: device })
+      const paymentId = await createTestPayment(context, { amount: 6_500 })
+      await settleInCash(context, paymentId)
+      await expect.poll(() => documentsOf(context, paymentId)).toHaveLength(1)
+      const [document] = await documentsOf(context, paymentId)
+      return document?.serial
+    }
+    await using first = await createEetTestContext()
+    await using second = await createEetTestContext()
+
+    expect(await issueOneIn(first, sharedDevice)).toBe(1)
+    expect(await issueOneIn(second, otherAccount)).toBe(1)
+  }, 20_000)
+
+  test("two issuers running at once on one device take two serials", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    await using sharedDevice = await createTestDeviceAccountDep()
+    await using _firstTab = await startJob(context, { sharedDevice })
+    await using _secondTab = await startJob(context, { sharedDevice })
+
+    const payments = await Promise.all([
+      createTestPayment(context, { amount: 6_500 }),
+      createTestPayment(context, { amount: 7_500 }),
+    ])
+    await Promise.all(
+      payments.map((paymentId) => settleInCash(context, paymentId))
+    )
+
+    await expect
+      .poll(async () =>
+        (
+          await Promise.all(
+            payments.map((paymentId) => documentsOf(context, paymentId))
+          )
+        )
+          .flat()
+          .map((document) => document.serial)
+          .sort()
+      )
+      .toEqual([1, 2])
+  }, 15_000)
+})
+
+describe("tax document issuing job: an issued document never changes", () => {
+  test("two documents two devices issued for one payment are two rows", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    await using _till = await startJob(context)
+    const paymentId = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, paymentId)
+    await expect.poll(() => documentsOf(context, paymentId)).toHaveLength(1)
+    const { evolu, evoluOwner } = context.deps
+    const [issued] = await evolu.loadQuery(
+      taxDocumentsByPaymentIdQuery(paymentId)
+    )
+    if (issued === undefined) throw new Error("No document was issued.")
+
+    evolu.upsert(
+      "taxDocument",
+      {
+        id: createTaxDocumentId({
+          deviceId: tablet,
+          year: issued.year,
+          serial: issued.serial,
+        }),
+        paymentId,
+        deviceId: tablet,
+        year: issued.year,
+        serial: issued.serial,
+        contentJson: issued.contentJson,
+      },
+      { owner: evoluOwner }
+    )
+
+    await expect.poll(() => documentsOf(context, paymentId)).toHaveLength(2)
+    expect(
+      (await documentsOf(context, paymentId)).map((row) => row.deviceId).sort()
+    ).toEqual([context.deviceId, tablet].sort())
+  }, 15_000)
+
+  test("a rate rename, an identity edit and a VAT-payer change after issue leave the document as it was", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context, { vatPayer: true })
+    await using _till = await startJob(context)
+    await using run = testCreateRun(context.deps)
+    const standard = await run.ok(
+      createTaxRate({
+        name: NonEmptyString255("Základní"),
+        rate: TaxRatePercentage(2100),
+        isDefault: true,
+      })
+    )
+    await run.ok(setKeypadTaxRate(standard))
+    const paymentId = await createTestPayment(context, { amount: 12_000 })
+    await settleInCash(context, paymentId)
+    await expect.poll(() => documentsOf(context, paymentId)).toHaveLength(1)
+    const [issued] = await documentsOf(context, paymentId)
+
+    await run.ok(
+      renameTaxRate({ id: standard, name: NonEmptyString255("Standard") })
+    )
+    await run.ok(switchDocumentsOff())
+    await run.orThrow(
+      saveBusinessIdentity({ seatStreet: NonEmptyString255("Nová 1") })
+    )
+    await run.ok(setLegalEntity({ country: "CZ", vatPayer: false }))
+
+    expect(await documentsOf(context, paymentId)).toEqual([issued])
+    expect(issued?.content).toMatchObject({
+      kind: "simplifiedTaxDocument",
+      seller: { seatStreet: "Lipová 12", dic: "CZ25596641" },
+      lines: [{ rateName: "Základní" }],
+    })
+  }, 15_000)
+})
+
+describe("tax document issuing job: what the document lists", () => {
+  test("a catalog rename and a line taken off the bill after issue leave the document as it was", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    await using _till = await startJob(context)
+    await using run = testCreateRun(context.deps)
+    const croissant = await run.orThrow(
+      createCatalogItem({
+        deviceId: null,
+        categoryId: null,
+        name: NonEmptyString255("Croissant"),
+        description: null,
+        currency: "CZK",
+        unitAmount: NonNegativeInteger(4_500),
+        sortOrder: NonNegativeInteger(10),
+        scanCode: null,
+      })
+    )
+    const billId = await run.ok(
+      createBill({
+        deviceId: null,
+        displayNumber: PositiveInteger(1),
+        label: null,
+        tableId: null,
+        currency: "CZK",
+      })
+    )
+    const { summary } = await run.orThrow(
+      addCatalogItemToBill({
+        billId,
+        deviceId: null,
+        catalogItemId: croissant,
+        quantity: PositiveNumber(2),
+        expectedDiscount: null,
+      })
+    )
+    const paymentId = await createTestPayment(context, {
+      billId,
+      amount: 9_000,
+    })
+    await settleInCash(context, paymentId)
+    await expect.poll(() => documentsOf(context, paymentId)).toHaveLength(1)
+    const [issued] = await documentsOf(context, paymentId)
+
+    await run.orThrow(
+      updateCatalogItem({ id: croissant, name: NonEmptyString255("Rohlík") })
+    )
+    await run.ok(
+      appendBillLines([
+        {
+          billId,
+          deviceId: null,
+          catalogItemId: croissant,
+          itemId: summary.itemId,
+          type: "catalogItem",
+          kind: "remove",
+          quantity: PositiveNumber(1),
+          totalAmount: NonNegativeInteger(4_500),
+        },
+      ])
+    )
+
+    expect(await documentsOf(context, paymentId)).toEqual([issued])
+    expect(issued?.content?.lines).toMatchObject([
+      {
+        name: "Croissant",
+        quantity: 2,
+        amount: 9_000,
+        itemId: summary.itemId,
+        catalogItemId: croissant,
+      },
+    ])
+  }, 15_000)
+})
+
+describe("the documents overview", () => {
+  test("counts what still waits and marks a waiting payment and one with two documents", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context, { vatPayer: true })
+    await using run = testCreateRun(context.deps)
+    const { evolu, evoluOwner } = context.deps
+    const standard = await run.ok(
+      createTaxRate({
+        name: NonEmptyString255("Základní"),
+        rate: TaxRatePercentage(2100),
+        isDefault: true,
+      })
+    )
+    const withoutRate = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, withoutRate)
+    await run.ok(setKeypadTaxRate(standard))
+    const due = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, due)
+
+    expect(await run.ok(loadDocumentsOverview())).toEqual({
+      marks: new Map([[withoutRate, "waits"]]),
+      stillWaiting: 2,
+    })
+
+    await using _till = await startJob(context)
+    await expect.poll(() => documentsOf(context, due)).toHaveLength(1)
+    const [issued] = await evolu.loadQuery(taxDocumentsByPaymentIdQuery(due))
+    if (issued === undefined) throw new Error("No document was issued.")
+    evolu.upsert(
+      "taxDocument",
+      {
+        id: createTaxDocumentId({
+          deviceId: tablet,
+          year: issued.year,
+          serial: issued.serial,
+        }),
+        paymentId: due,
+        deviceId: tablet,
+        year: issued.year,
+        serial: issued.serial,
+        contentJson: issued.contentJson,
+      },
+      { owner: evoluOwner }
+    )
+
+    await expect
+      .poll(() => run.ok(loadDocumentsOverview()))
+      .toEqual({
+        marks: new Map([
+          [withoutRate, "waits"],
+          [due, "two"],
+        ]),
+        stillWaiting: 1,
+      })
+  }, 20_000)
+})
+
+describe("tax document issuing job: its trigger", () => {
+  test("subscribes to the trigger and to no other query", async () => {
+    await using context = await createEetTestContext()
+    const subscribed: unknown[] = []
+    const evolu = new Proxy(context.deps.evolu, {
+      get: (target, property, receiver) =>
+        property === "subscribeQuery"
+          ? (query: unknown) => {
+              subscribed.push(query)
+              return target.subscribeQuery(query as never)
+            }
+          : Reflect.get(target, property, receiver),
+    })
+
+    await using _till = await startJob(context, { evolu })
+
+    expect(subscribed).toEqual([taxDocumentTriggerQuery])
+  }, 15_000)
+
+  test("issues at its periodic look when no subscription told it", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    const evolu = new Proxy(context.deps.evolu, {
+      get: (target, property, receiver) =>
+        property === "subscribeQuery"
+          ? () => () => () => undefined
+          : Reflect.get(target, property, receiver),
+    })
+    await using _till = await startJob(context, { evolu, recheckMs: 50 })
+
+    const paymentId = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, paymentId)
+
+    await expect.poll(() => documentsOf(context, paymentId)).toHaveLength(1)
+  }, 15_000)
+
+  test("has a row only while the documents switch is on or the account holds a document", async () => {
+    await using context = await createEetTestContext()
+    const triggerRows = () =>
+      context.deps.evolu.loadQuery(taxDocumentTriggerQuery)
+    await using run = testCreateRun(context.deps)
+
+    await run.ok(setLegalEntity({ country: "CZ", vatPayer: false }))
+    expect(await triggerRows()).toHaveLength(0)
+
+    await switchDocumentsOn(context)
+    await expect.poll(triggerRows).toHaveLength(1)
+
+    await using _till = await startJob(context)
+    const paymentId = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, paymentId)
+    await expect.poll(() => documentsOf(context, paymentId)).toHaveLength(1)
+    await run.ok(switchDocumentsOff())
+
+    await expect.poll(triggerRows).toHaveLength(1)
+  }, 15_000)
+
+  test("moves with an identity edit synced with a timestamp older than the latest change", async () => {
+    await using context = await createEetTestContext()
+    const { evolu } = context.deps
+    await using run = testCreateRun(context.deps)
+    const hourAgo = Date.now() - 3_600_000
+
+    evolu.setMutationBackdate(hourAgo - 3_600_000)
+    await switchDocumentsOn(context)
+    evolu.setMutationBackdate(null)
+    const paymentId = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, paymentId)
+    const [before] = await evolu.loadQuery(taxDocumentTriggerQuery)
+
+    evolu.setMutationBackdate(hourAgo)
+    await run.orThrow(
+      saveBusinessIdentity({ seatTown: NonEmptyString255("Praha") })
+    )
+    evolu.setMutationBackdate(null)
+
+    await expect
+      .poll(() => evolu.loadQuery(taxDocumentTriggerQuery))
+      .toMatchObject([{ seatTown: "Praha" }])
+    expect(before).toMatchObject({ seatTown: "Brno", claimCount: 1 })
+  }, 15_000)
+
+  test("is the job the app runs, and the CLI does not", () => {
+    expect(cliBackgroundJobs).not.toContain(startTaxDocumentIssuingJob)
+  })
+})

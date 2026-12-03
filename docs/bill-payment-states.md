@@ -258,6 +258,69 @@ that state and the refund list labels it as the tip. A cash refund writes a
 negative `cashRegister` account transaction that no payment claims, which
 keeps it out of every coverage sum.
 
+### Tax documents
+
+While documents are on (`documentsAreOn`,
+[`business-identity/0002`](decisions/business-identity/)), a settled payment
+gets a tax document: a row of `taxDocument` that is written once and never
+changed. The decisions are in
+[`decisions/tax-document/`](decisions/tax-document/).
+
+**Settled is stricter than Paid.** A payment reads Paid as soon as one
+active claim exists, whatever it brought. It is settled when it reads Paid
+and its claims bring at least its goods, its `amount` less its `tipAmount`,
+each claimed transaction counted once and the tip taken off the money once.
+The settlement is the claim that first covers the goods, and its moment is
+that claim's `claimedAt`, or `confirmedPaidAt` when staff confirmed a
+canceled payment later (`derivePaymentSettlement`).
+
+| Payment | Document |
+|---|---|
+| pending, expired, canceled without money | none |
+| canceled, money claimed | none while it reads Canceled, one once `confirmPaymentPaidDespiteCancellation` ran |
+| paid, claims below its goods | none, the payment detail says it brought less than it asked |
+| paid, claims cover its goods at or after the documents moment | one, issued for that settlement |
+| settled before the documents moment | none |
+| already documented, more money claimed | the document stays and the money gets none; the payment detail says how much arrived without one |
+
+A document is not a state either. It never touches the payment, its claims
+or its bill, and nothing about the payment's status or the bill's coverage
+reads it. A payment without a document shows on its detail what its
+document waits for (a value of the business identity, a line's VAT rate,
+the buyer above 10 000 Kč, the items of a payment of part of its bill),
+which device issues it, or that no device does
+(`derivePaymentDocumentsView`).
+
+**Who issues.** One device, the document's owner: the device that recorded
+the settling claim, and for a claim the app matched on its own the device
+that created the payment. No other device takes over, and the CLI issues
+nothing ([`tax-document/0003`](decisions/tax-document/)).
+
+**What a bill's payment paid.** Its frozen `paymentLine` rows, less the
+lines the bill's other documents list, matched by `item` id. A document is
+issued only when what is left adds up to the payment's goods. So the
+documents of one bill never state more than the bill, a rest payment waits
+until the earlier payment has its document, and a payment of part of a bill
+waits for its items to be named
+([`tax-document/0005`](decisions/tax-document/)).
+
+**Two documents of one payment.** The
+[duplicate settlement](#duplicate-settlement) above has a twin here: two
+offline devices that each settled one payment are each its owner, and each
+can issue before they sync. Both rows stay, each under its own number, since
+a row's id comes from the issuing device, the year and the serial. The
+payment detail shows both and says so, the payment history marks the
+payment, and the surplus document is corrected outside the app
+([`tax-document/0002`](decisions/tax-document/)). A device that sees a
+document for a payment issues none.
+
+**A refund of a documented payment** changes no document and issues none.
+Where the document states VAT and the refund returned goods, the payment
+detail says the document must be corrected outside the app within 15 days of
+the refund. A refund of the tip asks for nothing, and neither does a refund
+after a non-payer's receipt
+([`tax-document/0009`](decisions/tax-document/)).
+
 ## Bill vertical
 
 ### Stored fields

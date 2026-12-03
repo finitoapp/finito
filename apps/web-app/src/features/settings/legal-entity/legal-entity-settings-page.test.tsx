@@ -19,6 +19,7 @@ const identity = {
 const state = vi.hoisted(() => ({
   legalEntity: {} as Record<string, unknown>,
   settings: {} as Record<string, unknown>,
+  stillWaiting: 0,
 }))
 
 vi.mock("@/components/fade-header.tsx", () => ({
@@ -38,6 +39,12 @@ vi.mock("@/hooks/use-evolu-query.ts", () => ({
     data: [query === legalEntityQuery ? state.legalEntity : state.settings],
   }),
 }))
+vi.mock("@/features/shared/use-documents-overview.ts", () => ({
+  useDocumentsOverview: () => ({
+    marks: new Map(),
+    stillWaiting: state.stillWaiting,
+  }),
+}))
 
 const renderPage = () => renderToStaticMarkup(<LegalEntitySettingsPage />)
 
@@ -53,6 +60,7 @@ describe("LegalEntitySettingsPage", () => {
       documentsIssuedFrom: null,
     }
     state.settings = { fiatCurrency: "CZK", taxDocumentsEnabled: 1 }
+    state.stillWaiting = 0
   })
 
   it("shows the documents section on a Czech account in CZK with the feature on", () => {
@@ -105,6 +113,15 @@ describe("LegalEntitySettingsPage", () => {
 
     expect(page).toContain("settings.documents.waitsForIdentity")
     expect(page).not.toContain("settings.documents.issuedFrom")
+  })
+
+  it("says how many payments still wait for their document while the switch is on, and nothing while it is off", () => {
+    state.stillWaiting = 2
+    expect(renderPage()).not.toContain("settings.documents.stillWaiting")
+
+    state.legalEntity = { ...state.legalEntity, documentsIssuedFrom: 1_000 }
+
+    expect(renderPage()).toContain("settings.documents.stillWaiting 2")
   })
 
   it("says from when documents are issued once the switch is on", () => {

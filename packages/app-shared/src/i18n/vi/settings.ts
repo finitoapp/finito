@@ -1123,6 +1123,8 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.documents.switch": "Xuất chứng từ thuế",
   "settings.documents.issuedFrom": "Chứng từ được xuất từ {moment}.",
   "settings.documents.notIssued": "Chứng từ không được xuất.",
+  "settings.documents.stillWaiting":
+    "Số khoản thanh toán còn chờ chứng từ: {count}. Khi tắt chứng từ, chúng sẽ không bao giờ được xuất.",
   "settings.documents.waitsForIdentity":
     "Chứng từ không được xuất cho đến khi bạn điền phần còn thiếu.",
   "settings.documents.fillInFirst": "Hãy điền phần còn thiếu trước.",

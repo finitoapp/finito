@@ -15,6 +15,39 @@ export const skPayment = {
   "paymentDetail.card.transactionId": "ID transakcie terminálu",
   "paymentDetail.card.terminalId": "Terminál (TID)",
   "paymentDetail.cashReceived": "Prijaté v hotovosti {amount}",
+  "paymentDetail.taxDocument.broughtLess":
+    "Platba priniesla menej, než žiadala, preto nemá doklad.",
+  "paymentDetail.taxDocument.issuedBy.device":
+    "Doklad k tejto platbe vystaví zariadenie {device}.",
+  "paymentDetail.taxDocument.issuedBy.noDevice":
+    "Doklad k tejto platbe nevystaví žiadne zariadenie. Vystavte ho mimo aplikácie.",
+  "paymentDetail.taxDocument.issuedBy.otherDevice":
+    "Doklad k tejto platbe vystaví iné zariadenie.",
+  "paymentDetail.taxDocument.issuedBy.thisDevice":
+    "Doklad vystaví toto zariadenie.",
+  "paymentDetail.taxDocument.moneyAfter":
+    "Po vystavení dokladu prišlo {amount} a doklad k nim nie je.",
+  "paymentDetail.taxDocument.outsideApp":
+    "Aplikácia tento doklad vystaviť nevie. Vystavte ho mimo aplikácie.",
+  "paymentDetail.taxDocument.print": "Vytlačiť",
+  "paymentDetail.taxDocument.printFailed":
+    "Doklad sa nevytlačil. Skontrolujte tlačiareň v Nastaveniach.",
+  "paymentDetail.taxDocument.printSent": "Odoslané na tlačiareň.",
+  "paymentDetail.taxDocument.refundCorrection":
+    "Ak sa vracal tovar, opravte tento doklad mimo aplikácie do 15 dní od vrátenia.",
+  "paymentDetail.taxDocument.title": "Doklad",
+  "paymentDetail.taxDocument.two":
+    "Táto platba má dva doklady. Oba platia tak, ako boli vystavené. Nadbytočný opravte mimo aplikácie.",
+  "paymentDetail.taxDocument.unreadable":
+    "Doklad k tejto platbe táto verzia aplikácie nevie prečítať. Aktualizujte aplikáciu.",
+  "paymentDetail.taxDocument.wait.buyer":
+    "Doklad čaká: nad 10 000 Kč potrebuje údaje o odberateľovi.",
+  "paymentDetail.taxDocument.wait.identity":
+    "Doklad čaká na údaje o podnikateľovi: {values}.",
+  "paymentDetail.taxDocument.wait.items":
+    "Doklad čaká: treba určiť položky, ktoré táto platba zaplatila.",
+  "paymentDetail.taxDocument.wait.lineWithoutRate":
+    "Doklad čaká: chýba sadzba DPH pri {lines}.",
   "paymentDetail.eet.amount": "Odoslaná suma",
   "paymentDetail.eet.cashRegister": "Označenie pokladnice",
   "paymentDetail.eet.eic": "EIČ",
@@ -188,6 +221,8 @@ export const skPayment = {
   "paymentDetail.updatedAt": "Upravené",
   "paymentHistory.billOverpaid": "Účet preplatený",
   "paymentHistory.billUnderpaid": "Účet nedoplatený",
+  "paymentHistory.documentWaits": "Doklad čaká",
+  "paymentHistory.twoDocuments": "Dva doklady",
   "paymentHistory.empty.description":
     "Vytvorené platobné žiadosti sa zobrazia tu.",
   "paymentHistory.empty.title": "Zatiaľ žiadne platby",

@@ -15,6 +15,7 @@ import { startQerkoPaymentSyncJob } from "./jobs/qerko-payment-sync-job.ts"
 import { startQerkoTerminalSyncJob } from "./jobs/qerko-terminal-sync-job.ts"
 import { startRecoveryBackupReminderJob } from "./jobs/recovery-backup-reminder-job.ts"
 import { startSparkAccountTransactionSyncJob } from "./jobs/spark-account-transaction-sync-job.ts"
+import { startTaxDocumentIssuingJob } from "./jobs/tax-document-issuing-job.ts"
 
 /**
  * The Fio and MONETA sync jobs. They run apart from the others
@@ -53,6 +54,7 @@ export const appBackgroundJobs = [
   startQerkoPaymentSyncJob,
   startLightningAddressVerifyJob,
   startRecoveryBackupReminderJob,
+  startTaxDocumentIssuingJob,
 ] satisfies ReadonlyArray<AppBackgroundJob>
 
 /**

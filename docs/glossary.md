@@ -184,6 +184,31 @@ where it is specified; the specification wins over this page.
 - **Payment number** (`payment-number`) — a payment's serial number and date.
   **Payment number series** (`payment-number-series`) is the format it is
   printed in (prefix, digits, which date parts show).
+- **Settled** / **settlement** (`derivePaymentSettlement`,
+  `docs/decisions/tax-document/0001`) — a payment is settled when it reads
+  Paid and its claims bring at least its goods. Its settlement is the claim
+  that first covers them, and the moment that happened. Stricter than
+  **Paid**, which one claim of any amount gives, and not a bill's
+  **coverage**.
+- **Document** (`taxDocument`, `docs/decisions/tax-document/`) — the tax
+  document of one settled payment: a VAT payer's "Zjednodušený daňový
+  doklad" or a non-payer's "Doklad o zaplacení", issued by one device, frozen
+  at issue and never changed. Its wording is Czech in every language of the
+  app (`documentText`). Not the **receipt** Qerko draws for its customer
+  (`qerko/0016`), not an EET sale, and not a print, which only shows it.
+- **Series code** (`device.documentSeriesCode`, `SeriesCode`) — the four
+  Crockford characters a device numbers its documents under, as in
+  `K7QM-2027-000042`: the code, the year of issue and a serial that starts
+  at 1 each year (`docs/decisions/tax-document/0004`). Not the **payment
+  number series**, which formats a payment's number for the whole account.
+- **A payment's goods** vs **a document's goods total** — a payment's goods
+  are its `amount` less its `tipAmount`, and they include the bill's tip
+  lines, which are lines of the bill like any other
+  (`calculatePaymentBaseAmount`). A document's goods total is the total of
+  its lines net of their discounts, with the tip lines left out, and only
+  it enters a VAT rate and the 10 000 Kč limit
+  (`docs/decisions/tax-document/0007`). A document is issued when its goods
+  total and its tip lines add up to its payment's goods.
 
 ## Accounts, devices, owners
 

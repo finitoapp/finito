@@ -9,6 +9,7 @@ import {
   paymentStatusLabelKey,
 } from "@payky/app-shared/activity-labels"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
+import { paymentDocumentsQueries } from "@payky/app-shared/payment-documents"
 import { useNow } from "@payky/app-shared/use-now"
 import type { EetDeliveryOutcome } from "@payky/core/integrations/eet/eet-client"
 import { claimedPaymentsByBillIdQuery } from "@payky/core/modules/bill/bill-coverage-queries"
@@ -97,6 +98,7 @@ import { Skeleton } from "@/components/ui/skeleton.tsx"
 import { BillCancellationCollisionPanel } from "@/features/activity/bill-cancellation-collision-panel.tsx"
 import { BillCoverageWarning } from "@/features/activity/bill-coverage-warning.tsx"
 import { billStatusBadgeClassName } from "@/features/activity/bill-status-display.ts"
+import { PaymentDetailDocuments } from "@/features/activity/payment-detail-documents.tsx"
 import { PaymentQerkoAttempts } from "@/features/activity/payment-qerko-attempts.tsx"
 import { PaymentDetailRefunds } from "@/features/activity/payment-refunds.tsx"
 import { paymentStatusBadgeClassName } from "@/features/activity/payment-status-display.tsx"
@@ -171,6 +173,7 @@ function PaymentDetailContent({
     qerkoPaymentAttemptsByPaymentIdQuery(paymentId),
     paymentCardSwitchioDetailQuery(paymentId),
     ...paymentRefundsQueries(paymentId),
+    ...paymentDocumentsQueries(paymentId),
   ])
   const { t } = useTranslation()
   const locale = useLocale()
@@ -410,6 +413,8 @@ function PaymentDetailContent({
           tipAmount={payment.tipAmount}
         />
       ) : null}
+
+      <PaymentDetailDocuments paymentId={paymentId} />
 
       <PaymentDetailEetCards paymentId={paymentId} />
 

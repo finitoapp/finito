@@ -22,8 +22,10 @@ import {
   activityIssueRowClassName,
   PaymentMethodIcons,
 } from "@/features/activity/activity-row.tsx"
+import { PaymentDocumentMark } from "@/features/activity/payment-document-mark.tsx"
 import { PaymentStatusIcon } from "@/features/activity/payment-status-display.tsx"
 import { RefundBadge } from "@/features/shared/refund-badge.tsx"
+import { useDocumentsOverview } from "@/features/shared/use-documents-overview.ts"
 import { useEvoluQuery } from "@/hooks/use-evolu-query.ts"
 import { useInfiniteEvoluQuery } from "@/hooks/use-infinite-evolu-query.ts"
 import { useLocale } from "@/hooks/use-locale.ts"
@@ -51,6 +53,7 @@ export const PaymentHistory = () => {
   } = useInfiniteEvoluQuery([], latestPaymentsQuery)
   const { data: refunds } = useEvoluQuery(refundSummariesQuery)
   const refundsByPayment = summarizeRefundsByPayment(refunds)
+  const { marks: documentMarks } = useDocumentsOverview()
   // Nothing writes a row when a payment expires, so the clock has to tick on
   // its own or a listed pending payment never becomes Expired.
   const now = useNow(items.map((item) => item.expiresAt))
@@ -110,9 +113,10 @@ export const PaymentHistory = () => {
               return {
                 id: item.id,
                 kind: "link" as const,
-                className: hasAnyIssue(issueFlags)
-                  ? activityIssueRowClassName
-                  : undefined,
+                className:
+                  hasAnyIssue(issueFlags) || documentMarks.has(item.id)
+                    ? activityIssueRowClassName
+                    : undefined,
                 to: "/activity/$paymentId",
                 params: {
                   paymentId: item.id,
@@ -154,6 +158,7 @@ export const PaymentHistory = () => {
                       />
                     </div>
                     <PaymentHistoryIssues flags={issueFlags} />
+                    <PaymentDocumentMark mark={documentMarks.get(item.id)} />
                     <RefundBadge summary={refundsByPayment.get(item.id)} />
                   </div>
                 ),

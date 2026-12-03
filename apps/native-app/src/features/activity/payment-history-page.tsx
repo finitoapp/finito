@@ -1,7 +1,6 @@
 import {
   derivePaymentHistoryRowState,
   formatActivityDayTitle,
-  hasAnyIssue,
   type PaymentHistoryRow,
   paymentHistoryIssueLabels,
   resolvePaymentTitle,
@@ -9,6 +8,7 @@ import {
 import { paymentStatusLabelKey } from "@payky/app-shared/activity-labels"
 import { formatTime } from "@payky/app-shared/format-date"
 import { groupByDay } from "@payky/app-shared/group-by-day"
+import { documentMarkLabelKeys } from "@payky/app-shared/payment-documents"
 import { useNow } from "@payky/app-shared/use-now"
 import { latestPaymentsQuery } from "@payky/core/modules/payment/payment-queries"
 import { refundSummariesQuery } from "@payky/core/modules/refund/refund-queries"
@@ -23,6 +23,7 @@ import { paymentHistoryQueries } from "../../hooks/use-preload-activity.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
 import { RefundBadge } from "../shared/refund-badge.tsx"
+import { useDocumentsOverview } from "../shared/use-documents-overview.ts"
 import { ActivityFallback } from "./activity-layout.tsx"
 import {
   type ActivityGroup,
@@ -56,12 +57,14 @@ function PaymentHistory() {
   )
   const refunds = useEvoluQuery(refundSummariesQuery).data
   const refundsByPayment = summarizeRefundsByPayment(refunds)
+  const { marks: documentMarks } = useDocumentsOverview()
   // Nothing writes a row when a payment expires, so the clock has to tick on
   // its own or a listed pending payment never becomes Expired.
   const now = useNow(rows.map((row) => row.expiresAt))
 
   const toRow = (item: PaymentHistoryRow): ActivityRowData => {
     const state = derivePaymentHistoryRowState(item, now)
+    const documentMark = documentMarks.get(item.id)
     const details = [
       formatTime(new Date(item.createdAt), locale),
       item.tableName,
@@ -82,9 +85,12 @@ function PaymentHistory() {
       methodKinds: item.ownClaimedTransactions.map(
         (transaction) => transaction.transactionKind
       ),
-      issues: hasAnyIssue(state.issueFlags)
-        ? paymentHistoryIssueLabels(state.issueFlags, t)
-        : [],
+      issues: [
+        ...paymentHistoryIssueLabels(state.issueFlags, t),
+        ...(documentMark === undefined
+          ? []
+          : [t(documentMarkLabelKeys[documentMark])]),
+      ],
       extra: <RefundBadge summary={refundsByPayment.get(item.id)} />,
       statusIcon: (
         <PaymentStatusIcon

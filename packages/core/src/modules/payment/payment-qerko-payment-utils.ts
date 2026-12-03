@@ -493,13 +493,15 @@ const createQerkoTaxInfo = ({
  * without one), which Qerko keeps and renders for the customer as it is
  * (qerko/0014): the items of the bill Qerko offered, the goods alone. Neither
  * the payment's own tip nor the one the customer chose in Qerko is an item
- * (qerko/0015). Its VAT lines follow `createQerkoTaxInfo`.
+ * (qerko/0015). Its VAT lines follow `createQerkoTaxInfo`, and there are none
+ * while documents are on (qerko/0016).
  */
 export const createQerkoReceipt = ({
   serialNumber,
   currency,
   content,
   taxRecap,
+  documentsAreOn,
 }: {
   readonly serialNumber: number | null
   readonly currency: FiatCurrency
@@ -510,6 +512,7 @@ export const createQerkoReceipt = ({
    * business is not a VAT payer.
    */
   readonly taxRecap: ReadonlyArray<TaxRecapRow> | null
+  readonly documentsAreOn: boolean
 }): QerkoReceipt => ({
   items:
     content.kind === "wholeBill"
@@ -528,5 +531,7 @@ export const createQerkoReceipt = ({
             price: decimal(content.goodsAmount, currency),
           },
         ],
-  taxInfo: createQerkoTaxInfo({ content, currency, taxRecap }),
+  taxInfo: documentsAreOn
+    ? []
+    : createQerkoTaxInfo({ content, currency, taxRecap }),
 })

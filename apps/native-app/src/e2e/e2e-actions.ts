@@ -137,6 +137,10 @@ const SetUpDocumentsParams = z.object({
   switchOn: z.stringbool().default(false),
 })
 
+const ReceiptPrinterPrintedParams = z.object({ text: z.string().min(1) })
+
+const ReceiptPrinterFeatureParams = z.object({ enabled: z.stringbool() })
+
 const FakeParams = z.object({
   spark: z.enum(e2eSparkPresetNames).optional(),
   cashu: z.enum(["manual", "autopay", "off"]).optional(),
@@ -330,6 +334,30 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
   receiptPrinterLog: async () => {
     const { prints, switches, testLetters } = readE2eReceiptPrinterLog()
     return `prints:${prints} switches:${switches} testLetters:${testLetters}`
+  },
+
+  receiptPrinterPrinted: async (_run, params) => {
+    const { text } = ReceiptPrinterPrintedParams.parse(params)
+    const lastPrint = readE2eReceiptPrinterLog().lastTwoPrints.at(-1) ?? ""
+    const missing = text.split("|").filter((part) => !lastPrint.includes(part))
+    if (missing.length > 0) {
+      throw new Error(`the last print does not hold: ${missing.join(", ")}`)
+    }
+    return undefined
+  },
+
+  receiptPrinterFeature: async (run, params) => {
+    const { enabled } = ReceiptPrinterFeatureParams.parse(params)
+    await run.ok(setFeatureEnabled("receiptPrinterEnabled", enabled))
+    return undefined
+  },
+
+  receiptPrinterRepeated: async () => {
+    const [earlier, later] = readE2eReceiptPrinterLog().lastTwoPrints
+    if (earlier === undefined || later === undefined || earlier !== later) {
+      throw new Error("the last two prints differ, or there were not two")
+    }
+    return undefined
   },
 
   /**

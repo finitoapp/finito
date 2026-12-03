@@ -298,6 +298,7 @@ export const paymentIndexes = ((create) => [
   create("payment_createdAt").on("payment").column("createdAt"),
   // The sales statistics' cancelled-payments signal ranges over it.
   create("payment_canceledAt").on("payment").column("canceledAt"),
+  create("payment_confirmedPaidAt").on("payment").column("confirmedPaidAt"),
   create("paymentCashRegister_accountId")
     .on("paymentCashRegister")
     .column("accountId"),

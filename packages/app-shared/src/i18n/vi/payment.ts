@@ -15,6 +15,39 @@ export const viPayment = {
   "paymentDetail.card.transactionId": "Mã giao dịch trên máy POS",
   "paymentDetail.card.terminalId": "Máy POS (TID)",
   "paymentDetail.cashReceived": "Đã nhận tiền mặt {amount}",
+  "paymentDetail.taxDocument.broughtLess":
+    "Khoản thanh toán nhận được ít hơn số tiền yêu cầu nên không có chứng từ.",
+  "paymentDetail.taxDocument.issuedBy.device":
+    "Thiết bị {device} sẽ phát hành chứng từ cho khoản thanh toán này.",
+  "paymentDetail.taxDocument.issuedBy.noDevice":
+    "Không thiết bị nào phát hành chứng từ cho khoản thanh toán này. Hãy phát hành bên ngoài ứng dụng.",
+  "paymentDetail.taxDocument.issuedBy.otherDevice":
+    "Một thiết bị khác sẽ phát hành chứng từ cho khoản thanh toán này.",
+  "paymentDetail.taxDocument.issuedBy.thisDevice":
+    "Thiết bị này sẽ phát hành chứng từ.",
+  "paymentDetail.taxDocument.moneyAfter":
+    "{amount} đã đến sau khi phát hành chứng từ và không có chứng từ.",
+  "paymentDetail.taxDocument.outsideApp":
+    "Ứng dụng không thể phát hành chứng từ này. Hãy phát hành bên ngoài ứng dụng.",
+  "paymentDetail.taxDocument.print": "In",
+  "paymentDetail.taxDocument.printFailed":
+    "Chứng từ chưa được in. Hãy kiểm tra máy in trong Cài đặt.",
+  "paymentDetail.taxDocument.printSent": "Đã gửi đến máy in.",
+  "paymentDetail.taxDocument.refundCorrection":
+    "Nếu khoản hoàn tiền trả lại hàng hóa, hãy sửa chứng từ này bên ngoài ứng dụng trong vòng 15 ngày kể từ khi hoàn tiền.",
+  "paymentDetail.taxDocument.title": "Chứng từ",
+  "paymentDetail.taxDocument.two":
+    "Khoản thanh toán này có hai chứng từ. Cả hai đều có hiệu lực như đã phát hành. Hãy sửa chứng từ thừa bên ngoài ứng dụng.",
+  "paymentDetail.taxDocument.unreadable":
+    "Phiên bản ứng dụng này không đọc được một chứng từ của khoản thanh toán. Hãy cập nhật ứng dụng.",
+  "paymentDetail.taxDocument.wait.buyer":
+    "Chứng từ đang chờ: trên 10 000 Kč cần thông tin người mua.",
+  "paymentDetail.taxDocument.wait.identity":
+    "Chứng từ đang chờ thông tin doanh nghiệp: {values}.",
+  "paymentDetail.taxDocument.wait.items":
+    "Chứng từ đang chờ: cần xác định các mặt hàng mà khoản thanh toán này đã trả.",
+  "paymentDetail.taxDocument.wait.lineWithoutRate":
+    "Chứng từ đang chờ: thiếu thuế suất VAT cho {lines}.",
   "paymentDetail.eet.amount": "Số tiền đã gửi",
   "paymentDetail.eet.cashRegister": "Mã máy tính tiền",
   "paymentDetail.eet.eic": "EIČ",
@@ -190,6 +223,8 @@ export const viPayment = {
   "paymentDetail.updatedAt": "Cập nhật lúc",
   "paymentHistory.billOverpaid": "Đơn trả thừa",
   "paymentHistory.billUnderpaid": "Đơn trả thiếu",
+  "paymentHistory.documentWaits": "Chứng từ đang chờ",
+  "paymentHistory.twoDocuments": "Hai chứng từ",
   "paymentHistory.empty.description":
     "Các yêu cầu thanh toán đã tạo sẽ hiện ở đây.",
   "paymentHistory.empty.title": "Chưa có khoản thanh toán nào",

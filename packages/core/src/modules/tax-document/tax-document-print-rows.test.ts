@@ -1,0 +1,393 @@
+import { describe, expect, test } from "vitest"
+
+import {
+  receiptPrinterCharsets,
+  toPrinterText,
+} from "../../integrations/escpos/escpos-charsets.ts"
+import { RECEIPT_LINE_WIDTH } from "../../integrations/escpos/escpos-encoder.ts"
+import {
+  testDocumentContent,
+  testNonPayerDocumentContent,
+} from "../../testing/tax-documents.ts"
+import type { PrintRow } from "../shared/print-rows.ts"
+import { documentPrintRows } from "./tax-document-print-rows.ts"
+import type { DocumentLine, TaxDocumentContent } from "./tax-document-types.ts"
+
+const asPrinted = (row: PrintRow): string => {
+  if (row.type === "separator") return "-".repeat(RECEIPT_LINE_WIDTH)
+  return row.align === "center"
+    ? " ".repeat(Math.floor((RECEIPT_LINE_WIDTH - row.text.length) / 2)) +
+        row.text
+    : row.text
+}
+
+const printed = (document: TaxDocumentContent, eetCode: string | null = null) =>
+  documentPrintRows(document, eetCode).map(asPrinted).join("\n")
+
+const seller = {
+  publicName: "Kavárna U Lípy",
+  legalName: "Lípa Gastro s.r.o.",
+  legalNameAddition: null,
+  seatStreet: "Dlouhá 12",
+  seatTown: "Praha 1",
+  seatPostalCode: "110 00",
+  ico: "25596641",
+  dic: "CZ25596641",
+  registerEntry: "C 123456 vedená u Městského soudu v Praze",
+  establishmentAddress: null,
+}
+
+const line = (
+  name: string,
+  quantity: number,
+  amount: number,
+  ratePercentage: number | null,
+  discount = 0,
+  unitAmount = Math.round(amount / quantity)
+): DocumentLine => ({
+  itemId: name,
+  catalogItemId: null,
+  name,
+  quantity,
+  unitAmount,
+  amount,
+  discount,
+  ratePercentage,
+  rateName: ratePercentage === null ? null : "Sazba",
+})
+
+const recapRow = (
+  ratePercentage: number,
+  base: number,
+  tax: number,
+  total: number
+) => ({ ratePercentage, rateName: "Sazba", base, tax, total })
+
+const paidByTransferTheNextDay = testDocumentContent({
+  seller: { ...seller, establishmentAddress: "Náměstí 3, Brno" },
+  suppliedOn: "2027-03-14",
+  tip: 1_000,
+  paid: 16_500,
+  paymentMethod: "transfer",
+})
+
+const paidInCash = testDocumentContent({
+  seller,
+  number: "K7QM-2027-000039",
+  issuedOn: "2027-03-14",
+  issuedAtTime: "12:31",
+  lines: [
+    line("Polévka dne s domácím chlebem a máslem", 1, 7_890, 1200),
+    line("Espresso", 2, 13_000, 2100, -1_300),
+    line("Kniha", 1, 30_000, 0),
+  ],
+  recap: [
+    recapRow(2100, 9_669, 2_031, 11_700),
+    recapRow(1200, 7_045, 845, 7_890),
+    recapRow(0, 30_000, 0, 30_000),
+  ],
+  goodsTotal: 49_590,
+  rounding: 10,
+  tip: 1_000,
+  paid: 50_600,
+  paymentMethod: "cash",
+})
+
+const nonPayersReceipt = testNonPayerDocumentContent({
+  seller: {
+    ...seller,
+    legalName: "Jana Lípová",
+    dic: null,
+    registerEntry: "Fyzická osoba zapsaná v živnostenském rejstříku",
+  },
+  number: "M3T8-2027-000017",
+  issuedOn: "2027-03-14",
+  issuedAtTime: "18:42",
+  lines: [line("Espresso", 1, 6_500, null)],
+  goodsTotal: 6_500,
+  paid: 6_500,
+  paymentMethod: "cash",
+})
+
+const samples = [paidByTransferTheNextDay, paidInCash, nonPayersReceipt]
+
+describe("documentPrintRows", () => {
+  test("a VAT payer's document paid by transfer the day after, with a tip and its EET code", () => {
+    expect(
+      printed(
+        paidByTransferTheNextDay,
+        "b3a09b52-7c87-4014-a496-4c7a53cf9125-03"
+      )
+    ).toBe(`         Kavárna U Lípy
+       Lípa Gastro s.r.o.
+   Dlouhá 12, 110 00 Praha 1
+         IČO: 25596641
+        DIČ: CZ25596641
+  C 123456 vedená u Městského
+         soudu v Praze
+  Provozovna: Náměstí 3, Brno
+--------------------------------
+   Zjednodušený daňový doklad
+Číslo: K7QM-2027-000042
+Vystaveno: 15. 3. 2027 9:05
+DUZP: 14. 3. 2027
+--------------------------------
+Espresso
+  1 x 65,00  DPH 21 %      65,00
+Croissant
+  2 x 45,00  DPH 12 %      90,00
+--------------------------------
+Sazba   Základ      DPH   Celkem
+21 %     53,72    11,28    65,00
+12 %     80,36     9,64    90,00
+--------------------------------
+Celkem                 155,00 Kč
+Spropitné               10,00 Kč
+Zaplaceno              165,00 Kč
+Platba: převodem
+--------------------------------
+EET POK:
+b3a09b52-7c87-4014-a496-
+4c7a53cf9125-03`)
+  })
+
+  test("the same kind paid in cash, with a long name, a discount, an exempt line, the rounding and a tip", () => {
+    expect(printed(paidInCash)).toBe(`         Kavárna U Lípy
+       Lípa Gastro s.r.o.
+   Dlouhá 12, 110 00 Praha 1
+         IČO: 25596641
+        DIČ: CZ25596641
+  C 123456 vedená u Městského
+         soudu v Praze
+--------------------------------
+   Zjednodušený daňový doklad
+Číslo: K7QM-2027-000039
+Vystaveno: 14. 3. 2027 12:31
+--------------------------------
+Polévka dne s domácím chlebem a
+máslem
+  1 x 78,90  DPH 12 %      78,90
+Espresso
+  2 x 65,00  DPH 21 %     130,00
+  Sleva                   -13,00
+Kniha
+  1 x 300,00              300,00
+  osvobozeno od DPH
+--------------------------------
+Sazba   Základ      DPH   Celkem
+21 %     96,69    20,31   117,00
+12 %     70,45     8,45    78,90
+Osvobozeno od DPH         300,00
+--------------------------------
+Celkem                 495,90 Kč
+Zaokrouhlení             0,10 Kč
+Spropitné               10,00 Kč
+Zaplaceno              506,00 Kč
+Platba: hotově`)
+  })
+
+  test("a non-payer's receipt", () => {
+    expect(printed(nonPayersReceipt)).toBe(`         Kavárna U Lípy
+          Jana Lípová
+   Dlouhá 12, 110 00 Praha 1
+         IČO: 25596641
+          Neplátce DPH
+     Fyzická osoba zapsaná
+   v živnostenském rejstříku
+--------------------------------
+       Doklad o zaplacení
+Číslo: M3T8-2027-000017
+Vystaveno: 14. 3. 2027 18:42
+--------------------------------
+Espresso
+  1 x 65,00                65,00
+--------------------------------
+Celkem                  65,00 Kč
+Zaplaceno               65,00 Kč
+Platba: hotově`)
+  })
+
+  test("wraps a 50-character name onto a second row and keeps its price whole on the right", () => {
+    const name = "Domácí hovězí vývar s játrovými knedlíčky a nudlem"
+    expect(name).toHaveLength(50)
+
+    expect(
+      printed(testDocumentContent({ lines: [line(name, 1, 8_900, 1200)] }))
+    ).toContain(`Domácí hovězí vývar s játrovými
+knedlíčky a nudlem
+  1 x 89,00  DPH 12 %      89,00`)
+  })
+
+  test("moves an amount that does not fit beside its line to a row of its own, right-aligned", () => {
+    expect(
+      printed(
+        testDocumentContent({ lines: [line("Víno", 12, 1_500_000, 2100)] })
+      )
+    ).toContain(`Víno
+  12 x 1 250,00  DPH 21 %
+                       15 000,00`)
+  })
+
+  test("prints the unit price the item was sold at, not the amount divided by a weighed quantity", () => {
+    expect(
+      printed(
+        testDocumentContent({
+          lines: [line("Sýr", 0.333, 9_987, 2100, 0, 29_990)],
+        })
+      )
+    ).toContain(`Sýr
+  0,333 x 299,90  DPH 21 % 99,87`)
+  })
+
+  test("prints no table head above a recap that holds exempt lines alone", () => {
+    const rows = printed(
+      testDocumentContent({
+        lines: [line("Kniha", 1, 30_000, 0)],
+        recap: [recapRow(0, 30_000, 0, 30_000)],
+      })
+    )
+
+    expect(rows).toContain("Osvobozeno od DPH         300,00")
+    expect(rows).not.toContain("Sazba")
+  })
+
+  test("lays a recap with a figure of 10 000,00 or more out as labeled rows, one figure per row", () => {
+    expect(
+      printed(
+        testDocumentContent({
+          recap: [
+            recapRow(2100, 1_024_793, 215_207, 1_240_000),
+            recapRow(1200, 8_036, 964, 9_000),
+            recapRow(0, 30_000, 0, 30_000),
+          ],
+        })
+      )
+    ).toContain(`--------------------------------
+DPH 21 %
+  Základ               10 247,93
+  DPH                   2 152,07
+  Celkem               12 400,00
+DPH 12 %
+  Základ                   80,36
+  DPH                       9,64
+  Celkem                   90,00
+Osvobozeno od DPH         300,00
+--------------------------------`)
+  })
+
+  test("lays a recap with the figure -1 000,00 out as labeled rows", () => {
+    expect(
+      printed(
+        testDocumentContent({
+          recap: [recapRow(2100, -82_645, -17_355, -100_000)],
+        })
+      )
+    ).toContain(`DPH 21 %
+  Základ                 -826,45
+  DPH                    -173,55
+  Celkem               -1 000,00`)
+  })
+
+  test("shows money above the goods as Přeplatek between the total and Zaplaceno", () => {
+    expect(
+      printed(
+        testDocumentContent({
+          overpayment: 4_500,
+          paid: 20_000,
+          paymentMethod: "transfer",
+        })
+      )
+    ).toContain(`Celkem                 155,00 Kč
+Přeplatek               45,00 Kč
+Zaplaceno              200,00 Kč
+Platba: převodem`)
+  })
+
+  test("prints a keypad sale as one line of goods and services", () => {
+    expect(
+      printed(
+        testDocumentContent({
+          lines: [{ ...line("Zboží a služby", 1, 12_000, 2100), itemId: null }],
+          recap: [recapRow(2100, 9_917, 2_083, 12_000)],
+          goodsTotal: 12_000,
+          paid: 12_000,
+        })
+      )
+    ).toContain(`Zboží a služby
+  1 x 120,00  DPH 21 %    120,00
+--------------------------------
+Sazba   Základ      DPH   Celkem
+21 %     99,17    20,83   120,00`)
+  })
+
+  test("holds all 40 lines of a long document, with its seller, recap and totals", () => {
+    const fortyLines = Array.from({ length: 40 }, (_, index) =>
+      line(`Položka ${index + 1}`, 1, 1_000, 2100)
+    )
+    const rows = printed(
+      testDocumentContent({
+        seller,
+        lines: fortyLines,
+        recap: [recapRow(2100, 33_058, 6_942, 40_000)],
+        goodsTotal: 40_000,
+        paid: 40_000,
+      })
+    ).split("\n")
+
+    for (const { name } of fortyLines) expect(rows).toContain(name)
+    expect(rows).toContain("       Lípa Gastro s.r.o.")
+    expect(rows).toContain("21 %    330,58    69,42   400,00")
+    expect(rows).toContain("Zaplaceno              400,00 Kč")
+  })
+
+  test("no row of any sample is longer than 32 characters", () => {
+    for (const sample of samples) {
+      for (const row of documentPrintRows(
+        sample,
+        "b3a09b52-7c87-4014-a496-4c7a53cf9125-03"
+      )) {
+        expect(asPrinted(row).length).toBeLessThanOrEqual(RECEIPT_LINE_WIDTH)
+      }
+    }
+  })
+
+  test("every row reads in all three printer characters options, with no question mark", () => {
+    for (const charset of receiptPrinterCharsets) {
+      for (const sample of samples) {
+        for (const row of documentPrintRows(
+          sample,
+          "b3a09b52-7c87-4014-a496-4c7a53cf9125-03"
+        )) {
+          expect(toPrinterText(asPrinted(row), charset)).not.toContain("?")
+        }
+      }
+    }
+  })
+
+  test("without diacritics the letters fold and every number prints as issued", () => {
+    const rows = documentPrintRows(paidByTransferTheNextDay, null).map((row) =>
+      toPrinterText(asPrinted(row), "plain")
+    )
+
+    expect(rows).toContain("   Zjednoduseny danovy doklad")
+    expect(rows).toContain("        DIC: CZ25596641")
+    expect(rows).toContain("Cislo: K7QM-2027-000042")
+    expect(rows).toContain("Celkem                 155,00 Kc")
+  })
+
+  test("the EET code adds its separator, its label and its two rows, and changes nothing else", () => {
+    const without = documentPrintRows(paidInCash, null)
+    const withCode = documentPrintRows(
+      paidInCash,
+      "b3a09b52-7c87-4014-a496-4c7a53cf9125-03"
+    )
+
+    expect(withCode.slice(0, without.length)).toEqual(without)
+    expect(withCode.slice(without.length).map(asPrinted)).toEqual([
+      "--------------------------------",
+      "EET POK:",
+      "b3a09b52-7c87-4014-a496-",
+      "4c7a53cf9125-03",
+    ])
+  })
+})

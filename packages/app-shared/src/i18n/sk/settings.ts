@@ -1075,6 +1075,8 @@ export const skSettings = {
   "settings.documents.switch": "Vystavovať daňové doklady",
   "settings.documents.issuedFrom": "Doklady sa vystavujú od {moment}.",
   "settings.documents.notIssued": "Doklady sa nevystavujú.",
+  "settings.documents.stillWaiting":
+    "Platieb, ktoré ešte čakajú na doklad: {count}. Keď doklady vypnete, už sa nevystavia.",
   "settings.documents.waitsForIdentity":
     "Doklady sa nevystavujú, kým nedoplníte, čo chýba.",
   "settings.documents.fillInFirst": "Najprv doplňte, čo chýba.",
