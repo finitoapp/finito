@@ -102,7 +102,9 @@ export function TipChoices({
         />
       </YStack>
 
-      <YStack flex={1} justify="center" gap={16} py={16}>
+      {/* Grows to fill the tip step, but keeps its own height in the
+          preview, where a flex basis of 0 collapses it on the PWA. */}
+      <YStack grow={1} justify="center" gap={16} py={16}>
         <Text text="center" fontWeight={fontWeight.semibold}>
           {t("paymentTip.title")}
         </Text>
