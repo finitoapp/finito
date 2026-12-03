@@ -1048,6 +1048,39 @@ export const skSettings = {
   "settings.legalEntity.vatPayer.description":
     "Pridá daňové sadzby k položkám katalógu.",
   "settings.legalEntity.vatPayer.label": "Som platiteľ DPH",
+  "settings.documents.title": "Daňové doklady",
+  "settings.documents.description":
+    "Údaje predávajúceho, ktoré uvádza každý doklad. Zadávajú sa raz pre všetky zariadenia účtu.",
+  "settings.documents.legalName": "Obchodné meno alebo meno",
+  "settings.documents.legalNameAddition": "Dodatok k menu (nepovinné)",
+  "settings.documents.seatStreet": "Ulica a číslo",
+  "settings.documents.seatTown": "Obec",
+  "settings.documents.seatPostalCode": "PSČ",
+  "settings.documents.ico": "IČO",
+  "settings.documents.dic": "DIČ",
+  "settings.documents.registerEntry": "Zápis v registri",
+  "settings.documents.registerEntryDescription":
+    "Tlačí sa na každý doklad. Spoločnosť uvedie súd, oddiel a vložku, napríklad „C 123456 vedená u Městského soudu v Praze“. Živnostník uvedie register, v ktorom je zapísaný.",
+  "settings.documents.soleTrader": "Ste živnostník? Vyplňte:",
+  "settings.documents.establishmentAddress": "Adresa prevádzky (nepovinné)",
+  "settings.documents.textInvalid": "Zadajte najviac 255 znakov.",
+  "settings.documents.icoInvalid":
+    "Toto IČO nie je platné. IČO má 8 číslic a posledná z nich je kontrolná.",
+  "settings.documents.dicInvalid":
+    "DIČ sa začína písmenami CZ, po ktorých nasleduje 8 až 10 číslic.",
+  "settings.documents.missing": "Ešte chýba: {values}",
+  "settings.documents.switch": "Vystavovať daňové doklady",
+  "settings.documents.issuedFrom": "Doklady sa vystavujú od {moment}.",
+  "settings.documents.notIssued": "Doklady sa nevystavujú.",
+  "settings.documents.waitsForIdentity":
+    "Doklady sa nevystavujú, kým nedoplníte, čo chýba.",
+  "settings.documents.fillInFirst": "Najprv doplňte, čo chýba.",
+  "settings.documents.switchOffFirst":
+    "Najprv vypnite doklady. Kým sú zapnuté, musí zostať vyplnený každý údaj, ktorý sa na ne tlačí.",
+  "settings.documents.dicMissing":
+    "Chýba DIČ. Vyplňte ho skôr, než podnik označíte ako platiteľa DPH.",
+  "settings.documents.switchOffToChange":
+    "Najprv vypnite doklady. Vystavuje ich len český podnik, ktorý účtuje v korunách.",
   "settings.paymentAccounts.default": "Predvolená",
   "settings.paymentAccounts.experimental": "Experimentálne",
   "settings.paymentAccounts.method.cashRegister": "Hotovosť",
@@ -2129,6 +2162,9 @@ export const skSettings = {
   "settings.features.reservations": "Rezervácie",
   "settings.features.reservationsDescription":
     "Evidujte rezervácie stolov, ktoré obsluha prijme telefonicky alebo osobne, na všetkých zariadeniach účtu. Pridá do menu záložku Rezervácie.",
+  "settings.features.taxDocuments": "Daňové doklady",
+  "settings.features.taxDocumentsDescription":
+    "Zadajte údaje podniku, ktoré sa tlačia na doklady, a doklady zapnite. Pridá oddiel Daňové doklady do nastavení podniku, ak je český a účtuje v korunách.",
   "settings.website.title": "Webová stránka",
   "settings.website.empty.title": "Nie je pripojený žiadny web",
   "settings.website.empty.description":

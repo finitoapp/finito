@@ -1094,6 +1094,41 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.legalEntity.vatPayer.description":
     "Thêm mức thuế vào các mặt hàng.",
   "settings.legalEntity.vatPayer.label": "Tôi là người nộp VAT",
+  "settings.documents.title": "Chứng từ thuế",
+  "settings.documents.description":
+    "Thông tin người bán ghi trên mọi chứng từ. Chỉ nhập một lần cho mọi thiết bị của tài khoản.",
+  "settings.documents.legalName": "Tên doanh nghiệp hoặc họ tên",
+  "settings.documents.legalNameAddition":
+    "Phần bổ sung cho tên (không bắt buộc)",
+  "settings.documents.seatStreet": "Đường và số nhà",
+  "settings.documents.seatTown": "Thành phố",
+  "settings.documents.seatPostalCode": "Mã bưu chính",
+  "settings.documents.ico": "IČO",
+  "settings.documents.dic": "DIČ",
+  "settings.documents.registerEntry": "Thông tin đăng ký",
+  "settings.documents.registerEntryDescription":
+    "Được in trên mọi chứng từ. Công ty ghi tòa án, phần và số hồ sơ, ví dụ “C 123456 vedená u Městského soudu v Praze”. Hộ kinh doanh cá thể ghi sổ đăng ký nơi mình được ghi nhận.",
+  "settings.documents.soleTrader": "Bạn là hộ kinh doanh cá thể? Điền:",
+  "settings.documents.establishmentAddress":
+    "Địa chỉ cơ sở kinh doanh (không bắt buộc)",
+  "settings.documents.textInvalid": "Nhập tối đa 255 ký tự.",
+  "settings.documents.icoInvalid":
+    "IČO này không hợp lệ. IČO có 8 chữ số và chữ số cuối là số kiểm tra.",
+  "settings.documents.dicInvalid":
+    "DIČ bắt đầu bằng CZ, theo sau là 8 đến 10 chữ số.",
+  "settings.documents.missing": "Còn thiếu: {values}",
+  "settings.documents.switch": "Xuất chứng từ thuế",
+  "settings.documents.issuedFrom": "Chứng từ được xuất từ {moment}.",
+  "settings.documents.notIssued": "Chứng từ không được xuất.",
+  "settings.documents.waitsForIdentity":
+    "Chứng từ không được xuất cho đến khi bạn điền phần còn thiếu.",
+  "settings.documents.fillInFirst": "Hãy điền phần còn thiếu trước.",
+  "settings.documents.switchOffFirst":
+    "Hãy tắt chứng từ trước. Khi đang bật, mọi thông tin in trên chứng từ phải được điền đầy đủ.",
+  "settings.documents.dicMissing":
+    "Thiếu DIČ. Hãy điền trước khi đánh dấu doanh nghiệp là người nộp VAT.",
+  "settings.documents.switchOffToChange":
+    "Hãy tắt chứng từ trước. Chỉ doanh nghiệp Séc tính bằng CZK mới xuất chứng từ.",
   "settings.paymentAccounts.default": "Mặc định",
   "settings.paymentAccounts.experimental": "Thử nghiệm",
   "settings.paymentAccounts.method.cashRegister": "Tiền mặt",
@@ -2175,6 +2210,9 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.features.reservations": "Đặt bàn",
   "settings.features.reservationsDescription":
     "Lưu các lượt đặt bàn nhân viên nhận qua điện thoại hoặc trực tiếp, trên mọi thiết bị của tài khoản. Thêm thẻ Đặt bàn vào menu.",
+  "settings.features.taxDocuments": "Chứng từ thuế",
+  "settings.features.taxDocumentsDescription":
+    "Nhập thông tin doanh nghiệp in trên chứng từ và bật chứng từ. Thêm mục Chứng từ thuế vào cài đặt doanh nghiệp, nếu là doanh nghiệp Séc tính bằng CZK.",
   "settings.website.title": "Trang web",
   "settings.website.empty.title": "Chưa kết nối trang web nào",
   "settings.website.empty.description":

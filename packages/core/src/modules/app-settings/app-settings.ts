@@ -91,6 +91,7 @@ export const appSettings = {
    * (settings/0009); `null` means off, like `websiteEnabled`.
    */
   reservationEnabled: standardSchemaToZod(SqliteBoolean).nullable(),
+  taxDocumentsEnabled: standardSchemaToZod(SqliteBoolean).nullable(),
 } as const
 
 export type AppSettingsRow = InferTable<typeof appSettings>

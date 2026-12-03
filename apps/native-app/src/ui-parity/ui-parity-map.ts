@@ -2380,6 +2380,21 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
+    native: "src/features/settings/profile/documents-section.tsx",
+    web: [
+      "apps/web-app/src/features/settings/legal-entity/documents-section.tsx",
+    ],
+    status: "matched",
+    allowedDifferences: {
+      CardDescription:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardHeader:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardTitle:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+    },
+  },
+  {
     native: "src/features/settings/profile/profile-settings-page.tsx",
     web: [
       "apps/web-app/src/features/settings/profile/profile-settings-page.tsx",

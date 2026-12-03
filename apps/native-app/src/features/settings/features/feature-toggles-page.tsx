@@ -33,6 +33,10 @@ const featureToggleFaces = {
     titleKey: "settings.features.reservations",
     descriptionKey: "settings.features.reservationsDescription",
   },
+  taxDocumentsEnabled: {
+    titleKey: "settings.features.taxDocuments",
+    descriptionKey: "settings.features.taxDocumentsDescription",
+  },
 } as const satisfies Record<
   FeatureToggle,
   {

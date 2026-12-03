@@ -14,6 +14,7 @@ import { createAccountTransaction } from "@payky/core/modules/account-transactio
 import {
   completeOnboarding,
   markRecoveryPhraseVerified,
+  setFeatureEnabled,
 } from "@payky/core/modules/app-settings/app-settings-actions"
 import { PaymentMethodOrderJson } from "@payky/core/modules/app-settings/app-settings-utils"
 import { cancelBill } from "@payky/core/modules/bill/bill-actions"
@@ -84,6 +85,7 @@ declare global {
       readonly spark?: boolean
       readonly fiatCurrency?: FiatCurrency
       readonly unverifiedBackup?: boolean
+      readonly taxDocuments?: boolean
     }) => Promise<void>
     __e2eMarkSparkPaid?: (paymentId: string) => Promise<void>
     __e2eMarkIbanPaid?: (paymentId: string) => Promise<void>
@@ -272,6 +274,9 @@ export function E2eTestBridge() {
       )
       if (!options?.unverifiedBackup) {
         await run.ok(markRecoveryPhraseVerified())
+      }
+      if (options?.taxDocuments) {
+        await run.ok(setFeatureEnabled("taxDocumentsEnabled", true))
       }
     }
 

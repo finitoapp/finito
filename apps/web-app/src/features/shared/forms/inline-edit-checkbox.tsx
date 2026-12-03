@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/field.tsx"
 import {
   InlineEditSavedTick,
+  type InlineSaveResult,
   useInlineChoice,
 } from "@/features/shared/forms/inline-edit-save.tsx"
 import { cn } from "@/lib/utils.ts"
@@ -20,8 +21,8 @@ interface InlineEditCheckboxProps {
   /** Current stored value. Re-renders flow straight through while idle. */
   readonly defaultValue: boolean
   readonly disabled?: boolean
-  /** Rejects to report a failed save; the field toasts and shows no tick. */
-  readonly onSave: (checked: boolean) => Promise<void>
+  /** See `InlineEditField`'s: a `TranslationKey` or a rejection, no tick. */
+  readonly onSave: (checked: boolean) => InlineSaveResult
 }
 
 /**
