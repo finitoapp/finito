@@ -13,6 +13,7 @@ test("a tap or a scan checks discard on the item's price before the bill row is 
   expectInOrder(
     hookFunction(read("use-cart-bill.ts"), "addQuantity"),
     /await mayWrite\(/,
+    /await findOrAskLineRate\(/,
     /await ensureBillExists\(\)/,
     /addCatalogItemToBill\(/
   )

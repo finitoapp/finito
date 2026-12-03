@@ -111,6 +111,7 @@ describe("a create row's submit (catalog/0010)", () => {
   const context = {
     currency: FiatCurrencySchema.parse("CZK"),
     legalEntity: { vatPayer: sqliteTrue } as const,
+    asksForVatRates: false,
   }
   const reduced = "reduced" as TaxRateId
 
@@ -160,6 +161,26 @@ describe("a create row's submit (catalog/0010)", () => {
     expect(
       newItemSubmit({ name: "Voda", price: "0", taxRateId: reduced }, context)
         .kind
+    ).toBe("save")
+  })
+
+  test("refuses a priced row without a VAT rate on an account that asks for rates", () => {
+    const asking = { ...context, asksForVatRates: true }
+
+    expect(
+      newItemSubmit(
+        { name: "Latte", price: "75", taxRateId: NO_OPTION },
+        asking
+      )
+    ).toEqual({
+      kind: "invalid",
+      errors: { price: "catalog.items.form.price.withoutTaxRate" },
+    })
+    expect(
+      newItemSubmit(
+        { name: "Latte", price: "75", taxRateId: NO_OPTION },
+        context
+      ).kind
     ).toBe("save")
   })
 })

@@ -177,6 +177,7 @@ export const newItemSubmit = (
   context: {
     readonly currency: FiatCurrency
     readonly legalEntity: Pick<LegalEntityRow, "vatPayer"> | undefined
+    readonly asksForVatRates: boolean
   }
 ): NewItemSubmit => {
   if (row.name.trim() === "") return { kind: "name" }

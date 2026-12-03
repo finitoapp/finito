@@ -229,4 +229,12 @@ export const viCommon = {
   "tables.tile.newBill": "Đơn mới",
   "tables.tile.partiallyPaid": "Đã trả một phần",
   "tables.tile.paymentPending": "Đang thanh toán…",
+  "taxRatePrompt.line.title": "Mức VAT của mặt hàng",
+  "taxRatePrompt.line.description":
+    "{name} chưa có mức VAT trong danh mục. Hãy chọn mức thuế khi bán.",
+  "taxRatePrompt.keypad.title": "Mức VAT của lần bán",
+  "taxRatePrompt.keypad.description":
+    "Chưa đặt mức VAT cho bán hàng từ bàn phím. Hãy chọn mức thuế cho lần bán này.",
+  "taxRatePrompt.noRates": "Hãy thêm mức VAT trong Cài đặt trước.",
+  "taxRatePrompt.cancel": "Hủy",
 } satisfies Record<keyof typeof enCommon, string>

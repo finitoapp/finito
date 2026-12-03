@@ -230,4 +230,12 @@ export const enCommon = {
   "tables.tile.newBill": "New bill",
   "tables.tile.partiallyPaid": "Partly paid",
   "tables.tile.paymentPending": "Paying…",
+  "taxRatePrompt.line.title": "VAT rate of the item",
+  "taxRatePrompt.line.description":
+    "{name} has no VAT rate in the catalog. Choose the rate it is sold at.",
+  "taxRatePrompt.keypad.title": "VAT rate of the sale",
+  "taxRatePrompt.keypad.description":
+    "No VAT rate is set for keypad sales. Choose the rate of this sale.",
+  "taxRatePrompt.noRates": "Add a VAT rate in Settings first.",
+  "taxRatePrompt.cancel": "Cancel",
 } as const

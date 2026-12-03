@@ -4,6 +4,7 @@ import { describe, expect, test } from "vitest"
 import { NonEmptyString255, TimestampMs } from "../shared/schema.ts"
 import { Dic, Ico } from "./legal-entity-types.ts"
 import {
+  asksForVatRates,
   documentsAreOffered,
   documentsAreOn,
   isIdentityComplete,
@@ -137,5 +138,27 @@ describe("issuesDocuments", () => {
 
   test("does not issue before the legal entity has synced", () => {
     expect(issuesDocuments(undefined, czechSettings)).toBe(false)
+  })
+})
+
+describe("asksForVatRates", () => {
+  test("asks on a VAT payer's account that issues documents", () => {
+    expect(asksForVatRates(payer, czechSettings)).toBe(true)
+  })
+
+  test("does not ask a VAT payer whose documents switch is off", () => {
+    const switchedOff = { ...payer, documentsIssuedFrom: null }
+
+    expect(asksForVatRates(switchedOff, czechSettings)).toBe(false)
+  })
+
+  test("does not ask a VAT payer whose experimental feature is off", () => {
+    expect(
+      asksForVatRates(payer, { ...czechSettings, taxDocumentsEnabled: null })
+    ).toBe(false)
+  })
+
+  test("does not ask a non-payer that issues documents", () => {
+    expect(asksForVatRates(nonPayer, czechSettings)).toBe(false)
   })
 })

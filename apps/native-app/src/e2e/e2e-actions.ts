@@ -1,5 +1,6 @@
 import { sqliteFalse } from "@evolu/common"
 import { accessLastActivityAtom } from "@payky/app-shared/access-state"
+import { setUpDocumentsForE2e } from "@payky/app-shared/e2e-documents"
 import {
   accountListQuery,
   updateDeviceSettings,
@@ -131,6 +132,11 @@ const SeedOnboardingParams = z.object({
   taxDocuments: z.stringbool().default(false),
 })
 
+const SetUpDocumentsParams = z.object({
+  vatPayer: z.stringbool().default(false),
+  switchOn: z.stringbool().default(false),
+})
+
 const FakeParams = z.object({
   spark: z.enum(e2eSparkPresetNames).optional(),
   cashu: z.enum(["manual", "autopay", "off"]).optional(),
@@ -192,6 +198,11 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
       await run.ok(setFeatureEnabled("receiptPrinterEnabled", true))
     if (taxDocuments)
       await run.ok(setFeatureEnabled("taxDocumentsEnabled", true))
+    return undefined
+  },
+
+  setUpDocuments: async (run, params) => {
+    await run.ok(setUpDocumentsForE2e(SetUpDocumentsParams.parse(params)))
     return undefined
   },
 

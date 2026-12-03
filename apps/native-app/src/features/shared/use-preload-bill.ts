@@ -17,6 +17,7 @@ import type {
   CatalogItemId,
   CategoryFilter,
 } from "@payky/core/modules/catalog-item/catalog-item-types"
+import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
 import { qerkoPluginQuery } from "@payky/core/modules/qerko-plugin/qerko-plugin-queries"
 import type { FiatCurrency } from "@payky/core/modules/shared/schema"
 import { tablesQuery } from "@payky/core/modules/table/table-queries"
@@ -37,6 +38,7 @@ export const billPageQueries = (billId: BillId) => [
   tablesQuery,
   openBillsQuery,
   settingsQuery,
+  legalEntityQuery,
   enabledPaymentMethodAccountsQuery,
   qerkoPluginQuery("standard"),
   catalogItemsQuery,

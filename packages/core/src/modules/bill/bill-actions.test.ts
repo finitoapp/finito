@@ -34,6 +34,8 @@ import {
   PositiveNumber,
 } from "../shared/schema.ts"
 import type { TableId } from "../table/table-types.ts"
+import { createTaxRate } from "../tax-rate/tax-rate-actions.ts"
+import { TaxRatePercentage } from "../tax-rate/tax-rate-types.ts"
 import {
   addCatalogItemToBill,
   addManualAmountToBill,
@@ -590,6 +592,83 @@ describe("bill actions", () => {
       totalAmount: 1_399,
       itemId: summary.itemId,
     })
+  }, 15_000)
+
+  test("gives a line the rate staff chose where its catalog item has none, and leaves the catalog item as it is", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    const deps = {
+      ...evoluTestDeps(evolu),
+      ...createTestDateDep(),
+    } satisfies EvoluDep & EvoluOwnerDep & DateDep
+    await using run = testCreateRun(deps)
+    const billId = await createOpenBill(deps)
+    const standard = await run.ok(
+      createTaxRate({
+        name: NonEmptyString255("Standard"),
+        rate: TaxRatePercentage(2100),
+        isDefault: true,
+      })
+    )
+    const reduced = await run.ok(
+      createTaxRate({
+        name: NonEmptyString255("Reduced"),
+        rate: TaxRatePercentage(1200),
+        isDefault: false,
+      })
+    )
+    const item = {
+      deviceId: null,
+      categoryId: null,
+      description: null,
+      currency: "CZK",
+      sortOrder: NonNegativeInteger(10),
+      scanCode: null,
+    } as const
+    const cake = await run.orThrow(
+      createCatalogItem({
+        ...item,
+        name: NonEmptyString255("Domácí koláč"),
+        unitAmount: NonNegativeInteger(6_500),
+      })
+    )
+    const espresso = await run.orThrow(
+      createCatalogItem({
+        ...item,
+        name: NonEmptyString255("Espresso"),
+        unitAmount: NonNegativeInteger(5_900),
+        taxRateId: standard,
+      })
+    )
+    const happyHour = await run.orThrow(
+      createCatalogItem({
+        ...item,
+        name: NonEmptyString255("Happy hour"),
+        unitAmount: Integer(-1_000),
+      })
+    )
+    const addWithReducedRate = (catalogItemId: CatalogItemId) =>
+      run.orThrow(
+        addCatalogItemToBill({
+          billId,
+          deviceId: null,
+          catalogItemId,
+          quantity: PositiveNumber(1),
+          expectedDiscount: null,
+          fallbackTaxRateId: reduced,
+        })
+      )
+
+    const cakeLine = await addWithReducedRate(cake)
+    const espressoLine = await addWithReducedRate(espresso)
+    const discountLine = await addWithReducedRate(happyHour)
+
+    expect(cakeLine.summary.taxRateId).toBe(reduced)
+    expect(espressoLine.summary.taxRateId).toBe(standard)
+    expect(discountLine.summary.taxRateId).toBeNull()
+    await expect(
+      evolu.loadQuery(catalogItemByIdQuery(cake))
+    ).resolves.toMatchObject([{ taxRateId: null }])
   }, 15_000)
 
   test("adds catalog, manual amount, and tip lines to a bill", async () => {

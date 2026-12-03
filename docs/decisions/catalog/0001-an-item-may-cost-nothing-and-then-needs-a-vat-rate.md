@@ -49,6 +49,9 @@ A free line is not offered in a refund by items, since a refund of it alone
 would come to nothing. A bill of free items alone is not charged but
 finished without a payment (payment/0012, payment/0013).
 
+On an account that asks for VAT rates a positive item needs a rate too
+(`catalog/0016`).
+
 ## Enforced by
 
 - `packages/core/src/modules/shared/money.test.ts > decimalPriceToMinorUnits > takes a zero price, which an amount to charge refuses`

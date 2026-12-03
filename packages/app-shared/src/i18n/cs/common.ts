@@ -231,4 +231,12 @@ export const csCommon = {
   "tables.tile.newBill": "Nový účet",
   "tables.tile.partiallyPaid": "Částečně zaplaceno",
   "tables.tile.paymentPending": "Probíhá platba",
+  "taxRatePrompt.line.title": "Sazba DPH položky",
+  "taxRatePrompt.line.description":
+    "Položka {name} nemá v katalogu sazbu DPH. Vyberte, s jakou sazbou se prodává.",
+  "taxRatePrompt.keypad.title": "Sazba DPH prodeje",
+  "taxRatePrompt.keypad.description":
+    "Pro prodej z klávesnice není nastavená sazba DPH. Vyberte sazbu tohoto prodeje.",
+  "taxRatePrompt.noRates": "Nejdřív přidejte sazbu DPH v Nastavení.",
+  "taxRatePrompt.cancel": "Zrušit",
 } satisfies Record<keyof typeof enCommon, string>

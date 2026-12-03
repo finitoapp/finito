@@ -5,6 +5,7 @@ import {
   type DiscardCheckedLine,
   invertLine,
 } from "@payky/app-shared/cart-lines"
+import { askTaxRateAtom } from "@payky/app-shared/tax-rate-prompt"
 import {
   type AddBillLineError,
   addCatalogItemToBill,
@@ -25,17 +26,23 @@ import { billLinesByBillIdQuery } from "@payky/core/modules/bill-line/bill-line-
 import type { BillLineSummary } from "@payky/core/modules/bill-line/bill-line-summary"
 import { getBillLineSummaryUnitAmount } from "@payky/core/modules/bill-line/bill-line-utils"
 import type { CatalogItemRow } from "@payky/core/modules/catalog-item/catalog-item"
-import { isDiscountPrice } from "@payky/core/modules/catalog-item/catalog-item-utils"
+import {
+  getStaffDisplayName,
+  isDiscountPrice,
+  lacksVatRate,
+} from "@payky/core/modules/catalog-item/catalog-item-utils"
 import { itemsByBillIdQuery } from "@payky/core/modules/item/item-queries"
+import { rateCatalogItemSellsAtOnBill } from "@payky/core/modules/item/item-utils"
 import type { FiatCurrency } from "@payky/core/modules/shared/schema"
 import { type Integer, PositiveNumber } from "@payky/core/modules/shared/schema"
 import type { TableId } from "@payky/core/modules/table/table-types"
-import { useStore } from "jotai"
+import { useSetAtom, useStore } from "jotai"
 import { useRef, useState } from "react"
 import { toast } from "sonner"
 import { accountAtom } from "@/atoms/account.ts"
 import { useRequirePermission } from "@/hooks/use-access.ts"
 import { useAppRun } from "@/hooks/use-app-run.ts"
+import { useLoadRatesAskedAtTheTill } from "@/hooks/use-asks-for-vat-rates.ts"
 import { useConsole } from "@/hooks/use-console.ts"
 import { useEvolu } from "@/hooks/use-evolu.ts"
 import { useTranslation } from "@/hooks/use-translation.ts"
@@ -98,6 +105,19 @@ export function useCartBill({
   const jotaiStore = useStore()
   const { t } = useTranslation()
   const { require } = useRequirePermission()
+  const loadRatesAsked = useLoadRatesAskedAtTheTill()
+  const askTaxRate = useSetAtom(askTaxRateAtom)
+  const findOrAskLineRate = async (catalogItem: CatalogItemRow) =>
+    rateCatalogItemSellsAtOnBill(
+      await evolu.loadQuery(itemsByBillIdQuery(billId)),
+      catalogItem.id
+    ) ??
+    (await askTaxRate({
+      title: t("taxRatePrompt.line.title"),
+      description: t("taxRatePrompt.line.description", {
+        name: getStaffDisplayName(catalogItem),
+      }),
+    }))
   /**
    * The one place the cart checks `discard`, on the lines about to be written
    * (access/0012): a `remove` line or a discount.
@@ -260,6 +280,12 @@ export function useCartBill({
       ) {
         return false
       }
+      const needsRate =
+        lacksVatRate(catalogItem) && (await loadRatesAsked()).ofItems
+      const fallbackTaxRateId = needsRate
+        ? await findOrAskLineRate(catalogItem)
+        : null
+      if (needsRate && fallbackTaxRateId === null) return false
       await ensureBillExists()
       const { device } = await jotaiStore.get(accountAtom)
       await using run = appRun()
@@ -271,6 +297,7 @@ export function useCartBill({
           catalogItemId: catalogItem.id,
           quantity,
           expectedDiscount: isDiscountPrice(catalogItem.unitAmount),
+          fallbackTaxRateId,
         })
       )
       if (!result.ok) {

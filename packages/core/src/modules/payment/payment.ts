@@ -21,6 +21,7 @@ import {
   VariableSymbolSchema,
 } from "../shared/schema.ts"
 import { TableId } from "../table/table-types.ts"
+import { TaxRateId } from "../tax-rate/tax-rate-types.ts"
 import { PaymentId, QerkoPaymentAttemptId } from "./payment-types.ts"
 
 export const payment = {
@@ -46,6 +47,7 @@ export const payment = {
    */
   excessAcknowledgedAt: TimestampMsSchema.nullable(),
   expiresAt: TimestampMsSchema.nullable(),
+  keypadTaxRateId: TaxRateId.nullable(),
 } as const
 
 export const paymentCashRegister = {

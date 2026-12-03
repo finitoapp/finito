@@ -1050,6 +1050,8 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "catalog.items.form.price.label": "Giá",
   "catalog.items.form.price.signChange":
     "Giảm giá vẫn là giảm giá và mặt hàng vẫn là mặt hàng. Hãy thêm mặt hàng mới.",
+  "catalog.items.form.price.withoutTaxRate":
+    "Hãy chọn mức thuế VAT. Khi bật chứng từ thuế, mọi mặt hàng đều cần có.",
   "catalog.items.form.price.zeroWithoutTaxRate":
     "Mặt hàng miễn phí cần có mức VAT. Hãy chọn mức VAT hoặc đặt giá.",
   "catalog.items.form.section.records": "Mã hàng hóa",
@@ -1073,6 +1075,7 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "catalog.items.search": "Tìm mặt hàng...",
   "catalog.items.search.clear.aria": "Xóa tìm kiếm",
   "catalog.items.title": "Mặt hàng",
+  "catalog.items.withoutTaxRate": "Chưa có mức VAT",
   "settings.language.locale.czech.title": "Séc",
   "settings.language.locale.description":
     "Chọn định dạng vùng cho ngày, số và tiền tệ.",
@@ -1991,6 +1994,8 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
     "Không đọc được giá đã đánh dấu. Hãy sửa lại hoặc xóa để bỏ qua sản phẩm đó.",
   "catalog.starterPack.pricingFailed":
     "Mặt hàng giá 0 cần có mức VAT, và một mặt hàng của bạn chưa có. Hãy nhập giá khác hoặc xóa giá để bỏ qua sản phẩm đó.",
+  "catalog.starterPack.withoutTaxRate":
+    "Khi bật chứng từ thuế, mọi mặt hàng đều cần mức VAT, và một sản phẩm ở đây chưa có. Hãy thêm mức VAT đó trong Cài đặt hoặc xóa giá để bỏ qua sản phẩm.",
   "catalog.starterPack.title": "Gói khởi đầu",
   "catalog.starterPack.description":
     "Nhập giá cho các sản phẩm bạn bán. Chỉ sản phẩm có giá mới được thêm, kèm tên, hình ảnh và VAT từ thư viện.",

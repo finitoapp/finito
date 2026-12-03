@@ -232,4 +232,12 @@ export const skCommon = {
   "tables.tile.newBill": "Nový účet",
   "tables.tile.partiallyPaid": "Čiastočne zaplatené",
   "tables.tile.paymentPending": "Prebieha platba",
+  "taxRatePrompt.line.title": "Sadzba DPH položky",
+  "taxRatePrompt.line.description":
+    "Položka {name} nemá v katalógu sadzbu DPH. Vyberte, s akou sadzbou sa predáva.",
+  "taxRatePrompt.keypad.title": "Sadzba DPH predaja",
+  "taxRatePrompt.keypad.description":
+    "Pre predaj z klávesnice nie je nastavená sadzba DPH. Vyberte sadzbu tohto predaja.",
+  "taxRatePrompt.noRates": "Najprv pridajte sadzbu DPH v Nastaveniach.",
+  "taxRatePrompt.cancel": "Zrušiť",
 } satisfies Record<keyof typeof enCommon, string>

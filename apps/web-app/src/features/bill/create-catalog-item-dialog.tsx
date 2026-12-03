@@ -49,6 +49,7 @@ import {
 import { CategoryCombobox } from "@/features/shared/category-combobox.tsx"
 import { DiscountSwitchField } from "@/features/shared/forms/discount-switch-field.tsx"
 import { useRequirePermission } from "@/hooks/use-access.ts"
+import { useAsksForVatRates } from "@/hooks/use-asks-for-vat-rates.ts"
 import { useEvolu } from "@/hooks/use-evolu.ts"
 import { useEvoluQuery } from "@/hooks/use-evolu-query.ts"
 import type { useProductLookup } from "@/hooks/use-product-lookup.ts"
@@ -86,6 +87,7 @@ export function CreateCatalogItemDialog({
   const formId = useId()
   const { data: taxRates } = useEvoluQuery(taxRatesQuery)
   const [legalEntity] = useEvoluQuery(legalEntityQuery).data
+  const asksForVatRates = useAsksForVatRates()
   const defaultTaxRate = taxRates.find(
     (rate) => rate.isDefault === 1 && rate.deactivatedAt === null
   )
@@ -169,6 +171,7 @@ export function CreateCatalogItemDialog({
                 currency,
                 taxRateId,
                 legalEntity,
+                asksForVatRates,
                 discount,
               }
             )

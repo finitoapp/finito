@@ -19,6 +19,7 @@ import {
 } from "../../../components/library-picture.tsx"
 import { FieldDescription, FieldError } from "../../../components/ui/field.tsx"
 import { Input } from "../../../components/ui/input.tsx"
+import { useAsksForVatRates } from "../../../hooks/use-asks-for-vat-rates.ts"
 import { useEvoluQuery } from "../../../hooks/use-evolu-query.ts"
 import { useProductLibrary } from "../../../hooks/use-product-library.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
@@ -119,6 +120,7 @@ export function NewItemRow({
   const [settings] = useEvoluQuery(settingsQuery).data
   const [legalEntity] = useEvoluQuery(legalEntityQuery).data
   const currency = getFiatCurrency(settings)
+  const asksForVatRates = useAsksForVatRates()
   const { defaultTaxRate } = useCatalogItemOptions()
   const fields = useLibraryItemFields({
     defaultTaxRateId: defaultTaxRate?.id ?? NO_OPTION,
@@ -183,7 +185,7 @@ export function NewItemRow({
     if (scanEnter()) return
     const submit = newItemSubmit(
       { name: fields.name, price, taxRateId: fields.taxRateId },
-      { currency, legalEntity }
+      { currency, legalEntity, asksForVatRates }
     )
     if (submit.kind === "name") {
       nameInput.current?.focus()

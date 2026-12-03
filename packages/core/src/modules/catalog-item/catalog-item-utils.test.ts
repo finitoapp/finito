@@ -168,9 +168,29 @@ describe("validateCatalogItemPricing", () => {
       unitAmount: Integer(0),
       taxRateId: null,
       vatPayer: true,
+      asksForVatRates: false,
       originalUnitAmount: null,
       ...overrides,
     })
+
+  test("refuses a priced item without a VAT rate on an account that asks for rates", () => {
+    const asked = { unitAmount: Integer(5_900), asksForVatRates: true }
+
+    expect(pricing(asked)).toEqual({
+      ok: false,
+      error: { type: "ItemWithoutTaxRate" },
+    })
+    expect(pricing({ ...asked, originalUnitAmount: Integer(4_900) }).ok).toBe(
+      false
+    )
+    expect(pricing({ ...asked, taxRateId }).ok).toBe(true)
+  })
+
+  test("takes a discount without a VAT rate on an account that asks for rates", () => {
+    expect(
+      pricing({ unitAmount: Integer(-500), asksForVatRates: true }).ok
+    ).toBe(true)
+  })
 
   test("refuses a VAT payer's zero price without a VAT rate", () => {
     expect(pricing({})).toEqual({

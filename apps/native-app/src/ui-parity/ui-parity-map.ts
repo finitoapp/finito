@@ -120,6 +120,11 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     status: "matched",
   },
   {
+    native: "src/components/app/tax-rate-prompt-host.tsx",
+    web: ["apps/web-app/src/components/app/tax-rate-prompt-host.tsx"],
+    status: "matched",
+  },
+  {
     native: "src/components/app/toast-host.tsx",
     web: ["apps/web-app/src/components/ui/sonner.tsx"],
     status: "matched",

@@ -1009,6 +1009,8 @@ export const enSettings = {
   "catalog.items.form.price.label": "Price",
   "catalog.items.form.price.signChange":
     "A discount stays a discount and an item stays an item. Add a new item instead.",
+  "catalog.items.form.price.withoutTaxRate":
+    "Choose a VAT rate. With tax documents on, every item needs one.",
   "catalog.items.form.price.zeroWithoutTaxRate":
     "A free item needs a VAT rate. Pick one, or set a price.",
   "catalog.items.form.section.records": "Codes",
@@ -1032,6 +1034,7 @@ export const enSettings = {
   "catalog.items.search": "Search items...",
   "catalog.items.search.clear.aria": "Clear search",
   "catalog.items.title": "Items",
+  "catalog.items.withoutTaxRate": "No VAT rate",
   "settings.language.locale.czech.title": "Czechia",
   "settings.language.locale.description":
     "Choose the regional format used for dates, numbers, and currencies.",
@@ -1954,6 +1957,8 @@ export const enSettings = {
     "A marked price can't be read. Fix it, or clear it to skip the product.",
   "catalog.starterPack.pricingFailed":
     "An item for 0 needs a VAT rate, and one of yours has none. Type another price, or clear it to skip the product.",
+  "catalog.starterPack.withoutTaxRate":
+    "With tax documents on, every item needs a VAT rate, and one of these products has none. Add its rate in Settings, or clear its price to skip the product.",
   "catalog.starterPack.title": "Starter pack",
   "catalog.starterPack.description":
     "Type the prices of the products you sell. Only those with a price are added, with their name, picture and VAT from the library.",

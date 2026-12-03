@@ -23,6 +23,7 @@ import { PinPromptHost } from "@/components/app/pin-prompt-host.tsx"
 import { PwaUpdateToast } from "@/components/app/pwa-update-toast.tsx"
 import { SentryController } from "@/components/app/sentry-controller.tsx"
 import { SwitchioRestoredResult } from "@/components/app/switchio-restored-result.tsx"
+import { TaxRatePromptHost } from "@/components/app/tax-rate-prompt-host.tsx"
 import { UnhandledErrorsToConsole } from "@/components/app/unhandled-errors-to-console.tsx"
 import { ThemeProvider } from "@/components/theme-provider.tsx"
 import { Toaster } from "@/components/ui/sonner.tsx"
@@ -154,6 +155,7 @@ export function App() {
                 <PwaUpdateToast />
                 <Toaster />
                 <ConfirmDialogHost />
+                <TaxRatePromptHost />
                 <PinPromptHost />
               </ThemeProvider>
             </Suspense>

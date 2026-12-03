@@ -97,4 +97,12 @@ describe("useIsConfirmDialogOpen", () => {
     mocks.useAtomValue.mockReturnValue([{ title: "x" }])
     expect(useIsConfirmDialogOpen()).toBe(true)
   })
+
+  test("is true while only a tax rate prompt is queued", () => {
+    mocks.useAtomValue
+      .mockReturnValueOnce([])
+      .mockReturnValueOnce([{ title: "VAT rate of the item" }])
+
+    expect(useIsConfirmDialogOpen()).toBe(true)
+  })
 })

@@ -1,4 +1,5 @@
 import { sqliteTrue } from "@evolu/common"
+import { askTaxRateAtom } from "@payky/app-shared/tax-rate-prompt"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
 import { getFiatCurrency } from "@payky/core/modules/app-settings/app-settings-utils"
 import { createRandomBillId } from "@payky/core/modules/bill/bill-types"
@@ -8,10 +9,14 @@ import {
   NonNegativeInteger,
 } from "@payky/core/modules/shared/schema"
 import { Link, useNavigate } from "@tanstack/react-router"
+import { useSetAtom } from "jotai"
 import { BellIcon, Calculator, LayoutGrid, MenuIcon } from "lucide-react"
 import { LayoutGroup, motion } from "motion/react"
 import { Suspense } from "react"
-import { terminalAmountInputAtom } from "@/atoms/terminal-amount.ts"
+import {
+  rateAskedForKeypadSaleAtom,
+  terminalAmountInputAtom,
+} from "@/atoms/terminal-amount.ts"
 import { NotificationDot } from "@/components/notification-dot.tsx"
 import {
   SlidingPillSegmentContent,
@@ -23,6 +28,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group.tsx"
 import { AmountKeypad } from "@/features/shared/amount-keypad.tsx"
 import { PosOverviewPage } from "@/features/terminal-home/pos-overview-page.tsx"
 import { useActiveNotifications } from "@/hooks/use-active-notifications.ts"
+import { useLoadRatesAskedAtTheTill } from "@/hooks/use-asks-for-vat-rates.ts"
 import { useIsConfirmDialogOpen } from "@/hooks/use-confirm-dialog.ts"
 import { useCreateTerminalPayment } from "@/hooks/use-create-terminal-payment.ts"
 import { useEvoluQuery } from "@/hooks/use-evolu-query.ts"
@@ -135,10 +141,23 @@ function TerminalPaymentKeypadLoader() {
   const createTerminalPayment = useCreateTerminalPayment()
   const { data } = useEvoluQuery(settingsQuery)
   const [settings] = data
+  const loadRatesAsked = useLoadRatesAskedAtTheTill()
+  const askTaxRate = useSetAtom(askTaxRateAtom)
+  const setRateAskedForSale = useSetAtom(rateAskedForKeypadSaleAtom)
 
   const handleCharge = async (money: Money) => {
     const amount = NonNegativeInteger(money.value)
     const currency = FiatCurrencySchema.parse(money.currency)
+
+    const asksForSaleRate = (await loadRatesAsked()).ofKeypadSale
+    const saleRate = asksForSaleRate
+      ? await askTaxRate({
+          title: t("taxRatePrompt.keypad.title"),
+          description: t("taxRatePrompt.keypad.description"),
+        })
+      : null
+    if (asksForSaleRate && saleRate === null) return
+    setRateAskedForSale(saleRate)
 
     if (settings?.tipsEnabled === sqliteTrue) {
       await navigate({

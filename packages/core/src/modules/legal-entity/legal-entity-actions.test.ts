@@ -2,16 +2,14 @@ import { testCreateRun } from "@evolu/common"
 import { describe, expect, test } from "vitest"
 
 import { createTestDateDep } from "../../testing/date-dep.ts"
+import {
+  testBusinessIdentity as identity,
+  offerDocuments,
+  testDic,
+} from "../../testing/documents.ts"
 import { createEvoluTest } from "../../testing/evolu.ts"
 import { evoluTestDeps } from "../../testing/evolu-deps.ts"
-import {
-  completeOnboarding,
-  setFeatureEnabled,
-} from "../app-settings/app-settings-actions.ts"
-import {
-  defaultPaymentMethod,
-  defaultPaymentMethodOrder,
-} from "../app-settings/app-settings-utils.ts"
+import { setFeatureEnabled } from "../app-settings/app-settings-actions.ts"
 import { NonEmptyString255 } from "../shared/schema.ts"
 import {
   adoptPublishedPublicName,
@@ -23,7 +21,6 @@ import {
   switchDocumentsOn,
 } from "./legal-entity-actions.ts"
 import { legalEntityQuery } from "./legal-entity-queries.ts"
-import { Dic, Ico } from "./legal-entity-types.ts"
 import { legalEntityId, soleTraderRegisterEntry } from "./legal-entity-utils.ts"
 
 describe("legal entity actions", () => {
@@ -98,15 +95,6 @@ describe("legal entity actions", () => {
   }, 15_000)
 })
 
-const identity = {
-  legalName: NonEmptyString255("Lípa Gastro s.r.o."),
-  seatStreet: NonEmptyString255("Lipová 12"),
-  seatTown: NonEmptyString255("Brno"),
-  seatPostalCode: NonEmptyString255("602 00"),
-  ico: Ico("25596641"),
-  registerEntry: NonEmptyString255("C 123456 vedená u Městského soudu v Praze"),
-}
-
 const switchedOnAt = new Date("2027-03-15T09:05:00Z")
 const oneDayMs = 24 * 60 * 60 * 1000
 
@@ -123,23 +111,6 @@ const createDocumentsTest = async () => {
       await testEvolu[Symbol.asyncDispose]()
     },
   }
-}
-
-type DocumentsTestRun = Awaited<ReturnType<typeof createDocumentsTest>>["run"]
-
-const offerDocuments = async (
-  run: DocumentsTestRun,
-  account: { readonly vatPayer: boolean }
-) => {
-  await run.orThrow(
-    completeOnboarding({
-      fiatCurrency: "CZK",
-      defaultPaymentMethod,
-      paymentMethodOrderJson: JSON.stringify(defaultPaymentMethodOrder),
-    })
-  )
-  await run.ok(setFeatureEnabled("taxDocumentsEnabled", true))
-  await run.ok(setLegalEntity({ country: "CZ", vatPayer: account.vatPayer }))
 }
 
 describe("business identity", () => {
@@ -253,9 +224,7 @@ describe("documents switch", () => {
     const { evolu, run } = documents
 
     await offerDocuments(run, { vatPayer: true })
-    await run.orThrow(
-      saveBusinessIdentity({ ...identity, dic: Dic("CZ25596641") })
-    )
+    await run.orThrow(saveBusinessIdentity({ ...identity, dic: testDic }))
     await run.orThrow(switchDocumentsOn())
 
     await expect(

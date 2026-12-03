@@ -94,6 +94,7 @@ import {
 } from "@/features/shared/forms/inline-edit-save.tsx"
 import { InlineEditSelect } from "@/features/shared/forms/inline-edit-select.tsx"
 import { useAppRun } from "@/hooks/use-app-run.ts"
+import { useAsksForVatRates } from "@/hooks/use-asks-for-vat-rates.ts"
 import { useIsConfirmDialogOpen } from "@/hooks/use-confirm-dialog.ts"
 import { useConfirmedRun } from "@/hooks/use-confirmed-run.ts"
 import {
@@ -242,6 +243,7 @@ function CreateCatalogItemForm({
   const { defaultTaxRate, taxRateOptions } = useCatalogItemOptions()
   const { data: categories } = useEvoluQuery(catalogCategoriesQuery)
   const [legalEntity] = useEvoluQuery(legalEntityQuery).data
+  const asksForVatRates = useAsksForVatRates()
   const [name, setName] = useState("")
   const [description, setDescription] = useState("")
   const [internalName, setInternalName] = useState("")
@@ -315,6 +317,7 @@ function CreateCatalogItemForm({
               currency,
               taxRateId,
               legalEntity,
+              asksForVatRates,
               discount,
             }
           )

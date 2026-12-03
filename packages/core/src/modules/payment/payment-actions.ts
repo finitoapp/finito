@@ -33,6 +33,7 @@ import {
   upsertAccountTransactionRows,
 } from "../account-transaction/account-transaction-actions.ts"
 import { deriveManualPaymentAccountTransactionId } from "../account-transaction/account-transaction-utils.ts"
+import { settingsQuery } from "../app-settings/app-settings-queries.ts"
 import { requireBillAcceptingPayment } from "../bill/bill-guards.ts"
 import { isPayableThroughAnyMethod } from "../bill/bill-utils.ts"
 import type { BillLineSummary } from "../bill-line/bill-line-summary.ts"
@@ -77,6 +78,7 @@ import {
   assertHasSparkIdentifier,
   type WithSparkDetails,
 } from "../shared/spark-details.ts"
+import type { TaxRateId } from "../tax-rate/tax-rate-types.ts"
 import type {
   PaymentRow,
   payment,
@@ -271,6 +273,16 @@ const loadPaymentMethodsOffered =
     )
   }
 
+const loadRateAKeypadPaymentKeeps =
+  (
+    rateAskedAtTheKeypad: TaxRateId | null
+  ): Task<TaxRateId | null, never, EvoluDep> =>
+  async (run) => {
+    if (rateAskedAtTheKeypad !== null) return ok(rateAskedAtTheKeypad)
+    const [settings] = await run.deps.evolu.loadQuery(settingsQuery)
+    return ok(settings?.keypadTaxRateId ?? null)
+  }
+
 export const createPayment =
   ({
     cashRegister,
@@ -309,7 +321,7 @@ export const createPayment =
     // this projection, so this both saves a second sequential round trip and
     // freezes the same read the guard just accepted.
     const billId = input.billId ?? null
-    const [openResult, methodsResult] = await Promise.all([
+    const [openResult, methodsResult, keypadTaxRateId] = await Promise.all([
       billId === null ? null : run(requireBillAcceptingPayment(billId)),
       run(
         loadPaymentMethodsOffered({
@@ -320,6 +332,9 @@ export const createPayment =
           cardTerminalLinked,
         })
       ),
+      billId === null
+        ? run.ok(loadRateAKeypadPaymentKeeps(input.keypadTaxRateId ?? null))
+        : null,
     ])
     if (openResult !== null && !openResult.ok) return openResult
     if (!methodsResult.ok) return methodsResult
@@ -414,6 +429,7 @@ export const createPayment =
         removeUndefinedValues({
           ...input,
           id,
+          keypadTaxRateId,
         }),
         { ...options, owner: evoluOwner }
       )

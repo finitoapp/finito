@@ -1,3 +1,4 @@
+import { taxRatePromptQueueAtom } from "@payky/app-shared/tax-rate-prompt"
 import { useAtomValue, useSetAtom } from "jotai"
 import { useCallback } from "react"
 import {
@@ -24,5 +25,7 @@ export function useConfirmDialog() {
 }
 
 export function useIsConfirmDialogOpen() {
-  return useAtomValue(confirmDialogQueueAtom).length > 0
+  const confirming = useAtomValue(confirmDialogQueueAtom).length > 0
+  const askingTaxRate = useAtomValue(taxRatePromptQueueAtom).length > 0
+  return confirming || askingTaxRate
 }
