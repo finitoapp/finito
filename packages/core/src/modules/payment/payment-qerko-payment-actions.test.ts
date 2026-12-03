@@ -14,6 +14,7 @@ import {
 import type { SparkWalletDep } from "../../spark/spark-wallet.ts"
 import { createFakeSparkWallet } from "../../spark/spark-wallet-test-fixtures.ts"
 import { createTestDateDep } from "../../testing/date-dep.ts"
+import { issueDocuments } from "../../testing/documents.ts"
 import { createEvoluTest } from "../../testing/evolu.ts"
 import { evoluTestDeps } from "../../testing/evolu-deps.ts"
 import { saveQerkoPaymentAccount } from "../account/account-actions.ts"
@@ -551,6 +552,24 @@ describe("processQerkoPayment", () => {
           { rate: "12", base: "45", tax: "5.4" },
         ],
       },
+    })
+  })
+
+  test("answers the items and no VAT lines while documents are on, for a payment of part of its bill", async () => {
+    await using test = await setup()
+    const billId = await createDiscountedBill(test)
+    await issueDocuments(test.run, { vatPayer: true })
+    const partOfBill = await test.createQerkoPayment({
+      billId,
+      amount: 10_000,
+    })
+    await startOfferedQerkoPayment(test, "qerko-2", partOfBill)
+
+    const result = await test.run(processQerkoPayment("qerko-2"))
+
+    expect(result).toMatchObject({
+      ok: true,
+      value: { items: [{ quantity: "1", price: "100" }], taxInfo: [] },
     })
   })
 

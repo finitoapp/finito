@@ -1,0 +1,99 @@
+import type {
+  AccountTransactionId,
+  AccountTransactionKind,
+} from "../account-transaction/account-transaction-types.ts"
+import type { DeviceId } from "../device/device-types.ts"
+import type { PaymentRow } from "../payment/payment.ts"
+import { calculatePaymentBaseAmount } from "../payment/payment-tip-utils.ts"
+import type { TimestampMs } from "../shared/schema.ts"
+
+export interface SettlementClaim {
+  readonly accountTransactionId: AccountTransactionId
+  readonly deviceId: DeviceId | null
+  readonly claimedAt: TimestampMs
+  readonly kind: AccountTransactionKind
+  readonly money: number
+}
+
+export interface Settlement {
+  readonly claim: SettlementClaim
+  readonly coveredTransactionIds: ReadonlyArray<AccountTransactionId>
+  readonly settledAt: TimestampMs
+  readonly brought: number
+}
+
+export type PaymentSettlement =
+  | { readonly type: "notPaid" }
+  | { readonly type: "broughtLess"; readonly brought: number }
+  | ({ readonly type: "settled" } & Settlement)
+
+type SettledPayment = Pick<
+  PaymentRow,
+  "amount" | "tipAmount" | "canceledAt" | "confirmedPaidAt"
+>
+
+const claimsInOrder = (
+  claims: ReadonlyArray<SettlementClaim>
+): ReadonlyArray<SettlementClaim> =>
+  [
+    ...new Map(
+      [...claims]
+        .sort(
+          (earlier, later) =>
+            later.claimedAt - earlier.claimedAt ||
+            (later.deviceId ?? "").localeCompare(earlier.deviceId ?? "")
+        )
+        .map((claim) => [claim.accountTransactionId, claim])
+    ).values(),
+  ].sort(
+    (earlier, later) =>
+      earlier.claimedAt - later.claimedAt ||
+      earlier.accountTransactionId.localeCompare(later.accountTransactionId)
+  )
+
+export const derivePaymentSettlement = (
+  payment: SettledPayment,
+  claims: ReadonlyArray<SettlementClaim>
+): PaymentSettlement => {
+  const readsCanceled =
+    payment.canceledAt !== null && payment.confirmedPaidAt === null
+  const ordered = claimsInOrder(claims)
+  if (readsCanceled || ordered.length === 0) return { type: "notPaid" }
+
+  const goods = calculatePaymentBaseAmount(payment)
+  let brought = 0
+  for (const [index, claim] of ordered.entries()) {
+    brought += claim.money
+    if (brought - payment.tipAmount >= goods) {
+      const confirmedLater =
+        payment.confirmedPaidAt !== null &&
+        payment.confirmedPaidAt > claim.claimedAt
+      return {
+        type: "settled",
+        claim,
+        coveredTransactionIds: ordered
+          .slice(0, index + 1)
+          .map((covered) => covered.accountTransactionId),
+        brought,
+        settledAt: confirmedLater ? payment.confirmedPaidAt : claim.claimedAt,
+      }
+    }
+  }
+  return { type: "broughtLess", brought }
+}
+
+export const moneyOutsideDocuments = (
+  claims: ReadonlyArray<SettlementClaim>,
+  transactionIdsDocumentsCover: ReadonlyArray<string>
+): number =>
+  claimsInOrder(claims)
+    .filter(
+      (claim) =>
+        !transactionIdsDocumentsCover.includes(claim.accountTransactionId)
+    )
+    .reduce((total, claim) => total + claim.money, 0)
+
+export const documentOwner = (
+  payment: Pick<PaymentRow, "deviceId">,
+  settlement: Settlement
+): DeviceId | null => settlement.claim.deviceId ?? payment.deviceId

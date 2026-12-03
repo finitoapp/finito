@@ -18,6 +18,7 @@ import { startQerkoPaymentSyncJob } from "./jobs/qerko-payment-sync-job.ts"
 import { startQerkoTerminalSyncJob } from "./jobs/qerko-terminal-sync-job.ts"
 import { startRecoveryBackupReminderJob } from "./jobs/recovery-backup-reminder-job.ts"
 import { startSparkAccountTransactionSyncJob } from "./jobs/spark-account-transaction-sync-job.ts"
+import { startTaxDocumentIssuingJob } from "./jobs/tax-document-issuing-job.ts"
 
 describe("background job groups", () => {
   test("keeps the Fio and MONETA jobs out of the app jobs, in a group of their own", () => {
@@ -37,7 +38,12 @@ describe("background job groups", () => {
       startQerkoPaymentSyncJob,
       startLightningAddressVerifyJob,
       startRecoveryBackupReminderJob,
+      startTaxDocumentIssuingJob,
     ])
+  })
+
+  test("keeps the tax document job out of the CLI, which issues no document", () => {
+    expect(cliBackgroundJobs).not.toContain(startTaxDocumentIssuingJob)
   })
 
   test("keeps the Qerko payment jobs out of the CLI, which no one chooses to serve them", () => {

@@ -387,6 +387,29 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
+    native: "src/features/activity/payment-detail-documents.tsx",
+    web: ["apps/web-app/src/features/activity/payment-detail-documents.tsx"],
+    status: "matched",
+    allowedDifferences: {
+      CardHeader:
+        "Finito heads the block with a Section above its card (design/0005)",
+      CardTitle:
+        "Finito heads the block with a Section above its card (design/0005)",
+      Button:
+        "Print on the receipt printer, which only Finito has (receipt-printer/0001)",
+    },
+  },
+  {
+    native: "src/features/payment-wait/paid-document.tsx",
+    web: [],
+    note: "the Paid screen's Print of the payment's document on the receipt printer, which only Finito has (receipt-printer/0001)",
+    status: "matched",
+    allowedDifferences: {
+      Button:
+        "Print on the receipt printer, which only Finito has (receipt-printer/0001)",
+    },
+  },
+  {
     native: "src/features/activity/payment-history-page.tsx",
     web: ["apps/web-app/src/features/activity/payment-history.tsx"],
     status: "matched",

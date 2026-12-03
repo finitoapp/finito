@@ -111,6 +111,7 @@ import { control, fontSize, fontWeight } from "../../theme/tokens.ts"
 import { satsAmountParts, useBitcoinUnit } from "../shared/bitcoin-amount.tsx"
 import { useEetSettings } from "../shared/use-eet-settings.ts"
 import { readCashReceived } from "./cash-received.ts"
+import { PaidDocument } from "./paid-document.tsx"
 import { BoltCardReader } from "./payment-wait-bolt-card.tsx"
 import { CardAutoLaunch, CardPaymentTab } from "./payment-wait-card-tab.tsx"
 import { CashuPaymentTab } from "./payment-wait-cashu-tab.tsx"
@@ -1394,6 +1395,9 @@ function Paid({ paymentId }: { readonly paymentId: PaymentId }) {
                   })
                 }
               />
+              <Suspense fallback={null}>
+                <PaidDocument paymentId={paymentId} />
+              </Suspense>
             </YStack>
           }
         />

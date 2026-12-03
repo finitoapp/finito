@@ -1,4 +1,5 @@
 import type { OwnerId } from "@evolu/common"
+import { paymentDocumentsQueries } from "@payky/app-shared/payment-documents"
 import { claimedPaymentsByBillIdQuery } from "@payky/core/modules/bill/bill-coverage-queries"
 import type { BillId } from "@payky/core/modules/bill/bill-types"
 import { eetSalesByPaymentIdQuery } from "@payky/core/modules/eet/eet-queries"
@@ -38,6 +39,7 @@ export const paymentDetailQueries = (
   qerkoPaymentAttemptsByPaymentIdQuery(paymentId),
   paymentCardSwitchioDetailQuery(paymentId),
   ...paymentRefundsQueries(paymentId),
+  ...paymentDocumentsQueries(paymentId),
 ]
 
 /** What the payment's bill card reads. */

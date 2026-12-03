@@ -22,7 +22,10 @@ import {
 import type { DeviceId } from "../device/device-types.ts"
 import { itemsByPaymentIdQuery } from "../item/item-queries.ts"
 import { legalEntityQuery } from "../legal-entity/legal-entity-queries.ts"
-import { isVatPayer } from "../legal-entity/legal-entity-utils.ts"
+import {
+  documentsAreOn,
+  isVatPayer,
+} from "../legal-entity/legal-entity-utils.ts"
 import { paymentLinesByPaymentIdQuery } from "../payment-line/payment-line-queries.ts"
 import { paymentLinesToBillLineSummaries } from "../payment-line/payment-line-utils.ts"
 import { paymentNumberByPaymentIdQuery } from "../payment-number/payment-number-queries.ts"
@@ -131,6 +134,7 @@ interface QerkoPaymentBasis {
   readonly content: QerkoPaymentContent
   /** The goods' VAT recap; `null` when the business pays no VAT. */
   readonly taxRecap: ReadonlyArray<TaxRecapRow> | null
+  readonly documentsAreOn: boolean
 }
 
 /**
@@ -168,15 +172,17 @@ const loadQerkoPaymentContent =
               taxRates,
             })
           : null,
+        documentsAreOn: documentsAreOn(legalEntity, settings),
       })
     }
 
-    const [paymentLines, items, ledger, [legalEntity], taxRates] =
+    const [paymentLines, items, ledger, [legalEntity], [settings], taxRates] =
       await Promise.all([
         evolu.loadQuery(paymentLinesByPaymentIdQuery(payment.id)),
         evolu.loadQuery(itemsByPaymentIdQuery(payment.id)),
         evolu.loadQuery(billLinesByBillIdQuery(payment.billId)),
         evolu.loadQuery(legalEntityQuery),
+        evolu.loadQuery(settingsQuery),
         evolu.loadQuery(taxRatesQuery),
       ])
     const lines = orderQerkoLines(
@@ -192,6 +198,7 @@ const loadQerkoPaymentContent =
       taxRecap: isVatPayer(legalEntity)
         ? calculateTaxRecap(lines, taxRates)
         : null,
+      documentsAreOn: documentsAreOn(legalEntity, settings),
     })
   }
 
@@ -387,13 +394,12 @@ export const processQerkoPayment =
       return err(createQerkoPaymentAttemptNotFoundError({ qerkoPaymentId }))
     }
 
-    const { content, taxRecap } = await run.ok(loadQerkoPaymentContent(payment))
+    const basis = await run.ok(loadQerkoPaymentContent(payment))
     return ok(
       createQerkoReceipt({
         serialNumber: paymentNumber?.serialNumber ?? null,
         currency: payment.currency,
-        content,
-        taxRecap,
+        ...basis,
       })
     )
   }

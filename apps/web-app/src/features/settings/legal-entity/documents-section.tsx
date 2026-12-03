@@ -16,6 +16,7 @@ import {
   missingIdentityValues,
   soleTraderRegisterEntry,
 } from "@payky/core/modules/legal-entity/legal-entity-utils"
+import { Suspense } from "react"
 import { Button } from "@/components/ui/button.tsx"
 import {
   Card,
@@ -28,6 +29,7 @@ import { FieldDescription, FieldGroup } from "@/components/ui/field.tsx"
 import { InlineEditField } from "@/features/shared/forms/inline-edit-field.tsx"
 import { useInlineSave } from "@/features/shared/forms/inline-edit-save.tsx"
 import { InlineEditSwitch } from "@/features/shared/forms/inline-edit-switch.tsx"
+import { useDocumentsOverview } from "@/features/shared/use-documents-overview.ts"
 import { useAppRun } from "@/hooks/use-app-run.ts"
 import { useLocale } from "@/hooks/use-locale.ts"
 import { useTranslation } from "@/hooks/use-translation.ts"
@@ -164,6 +166,11 @@ export function DocumentsSection({
               })}
             </FieldDescription>
           )}
+          {issuedFrom !== null && (
+            <Suspense fallback={null}>
+              <DocumentsStillWaiting />
+            </Suspense>
+          )}
           <InlineEditSwitch
             label={t("settings.documents.switch")}
             description={
@@ -182,5 +189,18 @@ export function DocumentsSection({
         </FieldGroup>
       </CardContent>
     </Card>
+  )
+}
+
+function DocumentsStillWaiting() {
+  const { t } = useTranslation()
+  const { stillWaiting } = useDocumentsOverview()
+
+  if (stillWaiting === 0) return null
+
+  return (
+    <FieldDescription>
+      {t("settings.documents.stillWaiting", { count: stillWaiting })}
+    </FieldDescription>
   )
 }

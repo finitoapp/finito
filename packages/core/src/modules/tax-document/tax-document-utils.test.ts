@@ -1,0 +1,387 @@
+import { createIdFromString } from "@evolu/common"
+import { describe, expect, test } from "vitest"
+
+import {
+  testAccountDocumentFacts,
+  testDocumentContent,
+  testFactsRowClaim,
+  testIssuedDocumentRow,
+  testNonPayerDocumentContent,
+  testPaymentDocumentFactsRow,
+  testPhone,
+  testTill,
+  testTransactionId,
+} from "../../testing/tax-documents.ts"
+import type { PaymentId } from "../payment/payment-types.ts"
+import { NonNegativeInteger } from "../shared/schema.ts"
+import {
+  countDocumentsStillWaiting,
+  derivePaymentDocumentMarks,
+  derivePaymentDocumentState,
+  derivePaymentDocumentsView,
+  documentEetCode,
+  toPaymentDocumentFacts,
+} from "./tax-document-utils.ts"
+
+const keypadSale = (
+  row: Parameters<typeof testPaymentDocumentFactsRow>[0] = {},
+  account: Parameters<typeof testAccountDocumentFacts>[0] = {}
+) =>
+  toPaymentDocumentFacts(
+    testPaymentDocumentFactsRow(row),
+    testAccountDocumentFacts(account)
+  )
+
+describe("derivePaymentDocumentState", () => {
+  test("a settled payment's document is due from the device that recorded its settlement", () => {
+    expect(derivePaymentDocumentState(keypadSale())).toMatchObject({
+      type: "due",
+      owner: testTill,
+      draft: { kind: "receipt", goodsTotal: 12_000 },
+    })
+  })
+
+  test("there is none while documents are off, before they were on, in another currency and without money", () => {
+    expect(
+      derivePaymentDocumentState(keypadSale({}, { documentsIssuedFrom: null }))
+    ).toEqual({ type: "none" })
+    expect(
+      derivePaymentDocumentState(
+        keypadSale({ claims: [testFactsRowClaim("card", { claimedAt: 500 })] })
+      )
+    ).toEqual({ type: "none" })
+    expect(
+      derivePaymentDocumentState({
+        ...keypadSale(),
+        settings: { fiatCurrency: "EUR" },
+      })
+    ).toEqual({ type: "none" })
+    expect(derivePaymentDocumentState(keypadSale({ claims: [] }))).toEqual({
+      type: "none",
+    })
+  })
+
+  test("money below the goods since documents are on says the payment brought less", () => {
+    expect(
+      derivePaymentDocumentState(
+        keypadSale({ claims: [testFactsRowClaim("card", { amount: 3_000 })] })
+      )
+    ).toEqual({ type: "broughtLess" })
+  })
+
+  test("a payment of a bill waits for named items while another document of the bill cannot be read", () => {
+    const billId = "bill" as NonNullable<
+      ReturnType<typeof testPaymentDocumentFactsRow>["billId"]
+    >
+    const rest = testPaymentDocumentFactsRow({
+      billId,
+      documentsOfBill: [
+        {
+          paymentId: createIdFromString<"Payment">("earlier") as PaymentId,
+          contentJson: '{"kind":"future"}',
+        },
+      ],
+    })
+
+    expect(
+      derivePaymentDocumentState(
+        toPaymentDocumentFacts(rest, testAccountDocumentFacts())
+      )
+    ).toEqual({ type: "waits", wait: { reason: "items" } })
+  })
+
+  test("waits for the identity, for a rate and for the buyer", () => {
+    expect(derivePaymentDocumentState(keypadSale({}, { ico: null }))).toEqual({
+      type: "waits",
+      wait: { reason: "identity", missing: ["ico"] },
+    })
+    expect(
+      derivePaymentDocumentState(
+        keypadSale({ keypadTaxRateId: null }, { vatPayer: true })
+      )
+    ).toEqual({
+      type: "waits",
+      wait: { reason: "lineWithoutRate", lineNames: ["Zboží a služby"] },
+    })
+    expect(
+      derivePaymentDocumentState(
+        keypadSale(
+          {
+            amount: NonNegativeInteger(1_240_000),
+            claims: [testFactsRowClaim("card", { amount: 1_240_000 })],
+          },
+          { vatPayer: true }
+        )
+      )
+    ).toEqual({ type: "waits", wait: { reason: "buyer" } })
+  })
+})
+
+const view = (
+  input: Partial<Parameters<typeof derivePaymentDocumentsView>[0]> = {}
+) =>
+  derivePaymentDocumentsView({
+    documents: [],
+    facts: keypadSale(),
+    salesOfPayment: [],
+    goodsRefunded: 0,
+    ...input,
+  })
+
+const payersDocument = testIssuedDocumentRow(testDocumentContent())
+const nonPayersDocument = testIssuedDocumentRow(testNonPayerDocumentContent())
+
+describe("derivePaymentDocumentsView", () => {
+  test("shows a payment's document as it was issued, also while documents are off", () => {
+    expect(
+      view({
+        documents: [payersDocument],
+        facts: keypadSale({}, { documentsIssuedFrom: null }),
+      })
+    ).toMatchObject({
+      type: "issued",
+      documents: [
+        {
+          deviceId: testTill,
+          content: { number: "K7QM-2027-000042" },
+          eetCode: null,
+        },
+      ],
+      moneyWithoutDocument: 0,
+      refundNeedsCorrection: false,
+    })
+  })
+
+  test("shows two documents of one payment, each with its number", () => {
+    expect(
+      view({
+        documents: [
+          payersDocument,
+          testIssuedDocumentRow(
+            testDocumentContent({ number: "3F8Z-2027-000007" }),
+            testPhone
+          ),
+        ],
+      })
+    ).toMatchObject({
+      type: "issued",
+      documents: [
+        { deviceId: testTill, content: { number: "K7QM-2027-000042" } },
+        { deviceId: testPhone, content: { number: "3F8Z-2027-000007" } },
+      ],
+    })
+  })
+
+  test("counts no money as arriving after the document when a second document was issued for it", () => {
+    expect(
+      view({
+        documents: [
+          payersDocument,
+          testIssuedDocumentRow(
+            testDocumentContent({
+              number: "3F8Z-2027-000007",
+              settlement: {
+                accountTransactionId: testTransactionId("transfer"),
+                coveredTransactionIds: [testTransactionId("transfer")],
+              },
+            }),
+            testPhone
+          ),
+        ],
+        facts: keypadSale({
+          claims: [
+            testFactsRowClaim("card"),
+            testFactsRowClaim("transfer", { claimedAt: 3_000 }),
+          ],
+        }),
+      })
+    ).toMatchObject({ type: "issued", moneyWithoutDocument: 0 })
+  })
+
+  test("keeps a document it cannot read as issued, and says how many it could not read", () => {
+    const unreadable = { ...payersDocument, contentJson: '{"kind":"future"}' }
+
+    expect(view({ documents: [unreadable] })).toMatchObject({
+      type: "issued",
+      documents: [],
+      unreadableDocuments: 1,
+    })
+    expect(view({ documents: [payersDocument, unreadable] })).toMatchObject({
+      documents: [{ content: { number: "K7QM-2027-000042" } }],
+      unreadableDocuments: 1,
+    })
+  })
+
+  test("says how much an earlier claim brought when it synced after the document", () => {
+    expect(
+      view({
+        documents: [payersDocument],
+        facts: keypadSale({
+          claims: [
+            testFactsRowClaim("synced-late", {
+              amount: 3_000,
+              claimedAt: 1_500,
+            }),
+            testFactsRowClaim("card"),
+          ],
+        }),
+      })
+    ).toMatchObject({ type: "issued", moneyWithoutDocument: 3_000 })
+  })
+
+  test("asks a VAT payer for a correction after goods were refunded from a document it cannot read", () => {
+    const unreadable = { ...payersDocument, contentJson: '{"kind":"future"}' }
+
+    expect(
+      view({
+        documents: [unreadable],
+        facts: keypadSale({}, { vatPayer: true }),
+        goodsRefunded: 4_500,
+      })
+    ).toMatchObject({ refundNeedsCorrection: true, moneyWithoutDocument: 0 })
+    expect(
+      view({ documents: [unreadable], goodsRefunded: 4_500 })
+    ).toMatchObject({ refundNeedsCorrection: false })
+  })
+
+  test("says how much money arrived after the document", () => {
+    expect(
+      view({
+        documents: [payersDocument],
+        facts: keypadSale({
+          claims: [
+            testFactsRowClaim("card"),
+            testFactsRowClaim("transfer", { claimedAt: 3_000 }),
+          ],
+        }),
+      })
+    ).toMatchObject({ type: "issued", moneyWithoutDocument: 12_000 })
+  })
+
+  test("asks for a correction after goods were refunded from a document that states VAT, and for none from a non-payer's", () => {
+    expect(
+      view({ documents: [payersDocument], goodsRefunded: 4_500 })
+    ).toMatchObject({ refundNeedsCorrection: true })
+    expect(view({ documents: [payersDocument] })).toMatchObject({
+      refundNeedsCorrection: false,
+    })
+    expect(
+      view({ documents: [nonPayersDocument], goodsRefunded: 4_500 })
+    ).toMatchObject({ refundNeedsCorrection: false })
+  })
+
+  test("without a document says which device issues it, or that none does", () => {
+    const matchedByTheApp = [testFactsRowClaim("transfer", { deviceId: null })]
+
+    expect(view()).toEqual({ type: "notIssuedYet", owner: testTill })
+    expect(
+      view({
+        facts: keypadSale({ deviceId: testPhone, claims: matchedByTheApp }),
+      })
+    ).toEqual({ type: "notIssuedYet", owner: testPhone })
+    expect(
+      view({ facts: keypadSale({ deviceId: null, claims: matchedByTheApp }) })
+    ).toEqual({ type: "notIssuedYet", owner: null })
+  })
+
+  test("without a document says what it waits for, that the payment brought less, or nothing", () => {
+    expect(view({ facts: keypadSale({}, { ico: null }) })).toEqual({
+      type: "waits",
+      wait: { reason: "identity", missing: ["ico"] },
+    })
+    expect(
+      view({
+        facts: keypadSale({
+          claims: [testFactsRowClaim("card", { amount: 3_000 })],
+        }),
+      })
+    ).toEqual({ type: "broughtLess" })
+    expect(
+      view({
+        facts: keypadSale({
+          claims: [testFactsRowClaim("card", { claimedAt: 500 })],
+        }),
+      })
+    ).toEqual({ type: "none" })
+  })
+})
+
+describe("documentEetCode", () => {
+  const document = testDocumentContent()
+  const sale = (
+    settledBy: string | null,
+    pok: string | null,
+    extraFrom: number | null = null
+  ) => ({
+    accountTransactionId:
+      settledBy === null ? null : testTransactionId(settledBy),
+    extraFrom,
+    pok,
+  })
+
+  test("is the code of the sale that reports the document's settlement, once EET confirmed it", () => {
+    expect(documentEetCode(document, [sale("card", null)])).toBeNull()
+    expect(documentEetCode(document, [sale("card", "pok-1")])).toBe("pok-1")
+  })
+
+  test("is never the code of an extra money sale or of another settlement's sale", () => {
+    expect(
+      documentEetCode(document, [
+        sale("card", "pok-extra", 0),
+        sale("earlier-claim", "pok-earlier"),
+        sale(null, "pok-unnamed"),
+      ])
+    ).toBeNull()
+  })
+})
+
+describe("countDocumentsStillWaiting", () => {
+  test("counts the settled payments without a document, due or waiting, and no payment that brought less", () => {
+    expect(
+      countDocumentsStillWaiting({
+        undocumented: [
+          testPaymentDocumentFactsRow({ name: "due" }),
+          testPaymentDocumentFactsRow({
+            name: "without-rate",
+            keypadTaxRateId: null,
+          }),
+          testPaymentDocumentFactsRow({
+            name: "brought-less",
+            claims: [testFactsRowClaim("part", { amount: 3_000 })],
+          }),
+        ],
+        account: testAccountDocumentFacts({ vatPayer: true }),
+      })
+    ).toBe(2)
+  })
+})
+
+describe("derivePaymentDocumentMarks", () => {
+  test("marks a payment whose document waits and one with two documents, and no payment whose document is only due", () => {
+    const withoutRate = testPaymentDocumentFactsRow({
+      name: "without-rate",
+      keypadTaxRateId: null,
+    })
+    const twice = createIdFromString<"Payment">("twice") as PaymentId
+
+    expect(
+      derivePaymentDocumentMarks({
+        undocumented: [withoutRate],
+        twiceDocumented: [{ paymentId: twice }],
+        account: testAccountDocumentFacts({ vatPayer: true }),
+      })
+    ).toEqual(
+      new Map([
+        [withoutRate.id, "waits"],
+        [twice, "two"],
+      ])
+    )
+    expect(
+      derivePaymentDocumentMarks({
+        undocumented: [withoutRate],
+        twiceDocumented: [],
+        account: testAccountDocumentFacts(),
+      })
+    ).toEqual(new Map())
+  })
+})

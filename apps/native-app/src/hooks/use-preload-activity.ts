@@ -2,6 +2,7 @@ import { firstInfinitePageQuery } from "@payky/app-shared/use-infinite-evolu-que
 import { latestBillsQuery } from "@payky/core/modules/bill/bill-queries"
 import { latestPaymentsQuery } from "@payky/core/modules/payment/payment-queries"
 import { refundSummariesQuery } from "@payky/core/modules/refund/refund-queries"
+import { taxDocumentTriggerQuery } from "@payky/core/modules/tax-document/tax-document-queries"
 import { useAtomValue } from "jotai"
 import { useCallback } from "react"
 import { evoluAtom } from "../atoms/evolu.ts"
@@ -11,7 +12,11 @@ import { evoluAtom } from "../atoms/evolu.ts"
  * refunds' summaries. The list preloads them itself (`usePreloadEvoluQueries`).
  */
 export const paymentHistoryQueries = () =>
-  [firstInfinitePageQuery(latestPaymentsQuery), refundSummariesQuery] as const
+  [
+    firstInfinitePageQuery(latestPaymentsQuery),
+    refundSummariesQuery,
+    taxDocumentTriggerQuery,
+  ] as const
 
 /**
  * Starts loading Activity's payments list as the press that opens it lands,

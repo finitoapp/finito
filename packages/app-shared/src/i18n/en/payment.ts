@@ -13,6 +13,39 @@ export const enPayment = {
   "paymentDetail.card.transactionId": "Terminal transaction ID",
   "paymentDetail.card.terminalId": "Terminal (TID)",
   "paymentDetail.cashReceived": "Received in cash {amount}",
+  "paymentDetail.taxDocument.broughtLess":
+    "The payment brought less than it asked, so no document was issued.",
+  "paymentDetail.taxDocument.issuedBy.device":
+    "This payment's document is issued by the device {device}.",
+  "paymentDetail.taxDocument.issuedBy.noDevice":
+    "This payment's document is issued by no device. Issue it outside the app.",
+  "paymentDetail.taxDocument.issuedBy.otherDevice":
+    "This payment's document is issued by another device.",
+  "paymentDetail.taxDocument.issuedBy.thisDevice":
+    "The document is issued by this device.",
+  "paymentDetail.taxDocument.moneyAfter":
+    "{amount} arrived after the document and has none.",
+  "paymentDetail.taxDocument.outsideApp":
+    "This document cannot be issued in the app. Issue it outside the app.",
+  "paymentDetail.taxDocument.print": "Print",
+  "paymentDetail.taxDocument.printFailed":
+    "The document did not print. Check the printer in Settings.",
+  "paymentDetail.taxDocument.printSent": "Sent to the printer.",
+  "paymentDetail.taxDocument.refundCorrection":
+    "Where the refund returned goods, correct this document outside the app within 15 days of the refund.",
+  "paymentDetail.taxDocument.title": "Document",
+  "paymentDetail.taxDocument.two":
+    "This payment has two documents. Both stand as issued. Correct the surplus one outside the app.",
+  "paymentDetail.taxDocument.unreadable":
+    "A document of this payment cannot be read by this version of the app. Update the app.",
+  "paymentDetail.taxDocument.wait.buyer":
+    "The document waits: above 10 000 Kč it needs its buyer.",
+  "paymentDetail.taxDocument.wait.identity":
+    "The document waits for the business identity: {values}.",
+  "paymentDetail.taxDocument.wait.items":
+    "The document waits: the items this payment paid must be named.",
+  "paymentDetail.taxDocument.wait.lineWithoutRate":
+    "The document waits: no VAT rate on {lines}.",
   "paymentDetail.eet.amount": "Amount sent",
   "paymentDetail.eet.cashRegister": "Cash register ID",
   "paymentDetail.eet.eic": "EIČ",
@@ -188,6 +221,8 @@ export const enPayment = {
   "paymentDetail.updatedAt": "Updated at",
   "paymentHistory.billOverpaid": "Bill overpaid",
   "paymentHistory.billUnderpaid": "Bill underpaid",
+  "paymentHistory.documentWaits": "Document waits",
+  "paymentHistory.twoDocuments": "Two documents",
   "paymentHistory.empty.description":
     "Created payment requests will appear here.",
   "paymentHistory.empty.title": "No payments yet",

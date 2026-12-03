@@ -21,6 +21,7 @@ import {
   type InferTable,
   NonEmptyString255Schema,
   NonNegativeIntegerSchema,
+  PositiveIntegerSchema,
   TimestampMsSchema,
   WssUrlSchema,
 } from "../modules/shared/schema.ts"
@@ -62,6 +63,10 @@ export type CashuClaimAttemptId = typeof CashuClaimAttemptIdRaw.Output
 export const CashuKnownMintIdRaw = id("CashuKnownMint")
 export const CashuKnownMintId = standardSchemaToZod(CashuKnownMintIdRaw)
 export type CashuKnownMintId = typeof CashuKnownMintIdRaw.Output
+
+export const TaxDocumentSerialIdRaw = id("TaxDocumentSerial")
+export const TaxDocumentSerialId = standardSchemaToZod(TaxDocumentSerialIdRaw)
+export type TaxDocumentSerialId = typeof TaxDocumentSerialIdRaw.Output
 
 export const QerkoTerminalSelectionIdRaw = id("QerkoTerminalSelection")
 export const QerkoTerminalSelectionId = standardSchemaToZod(
@@ -241,6 +246,12 @@ const deviceEvoluSchema = {
     terminalId: NonEmptyString255Schema,
     terminalTid: NonEmptyString255Schema,
     locationName: NonEmptyString255Schema,
+  },
+  taxDocumentSerial: {
+    id: TaxDocumentSerialId,
+    accountId: DeviceAccountId,
+    year: PositiveIntegerSchema,
+    lastSerial: PositiveIntegerSchema,
   },
   deviceSettings: {
     id: DeviceSettingsId,

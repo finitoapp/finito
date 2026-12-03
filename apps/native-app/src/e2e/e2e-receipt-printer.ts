@@ -44,13 +44,19 @@ const PrintLogSchema = z.object({
   prints: z.number(),
   switches: z.number(),
   testLetters: z.number(),
+  lastTwoPrints: z.array(z.string()),
 })
 
 type PrintLog = z.output<typeof PrintLogSchema>
 
 const PrintLogJson = jsonCodec(PrintLogSchema)
 
-const emptyPrintLog: PrintLog = { prints: 0, switches: 0, testLetters: 0 }
+const emptyPrintLog: PrintLog = {
+  prints: 0,
+  switches: 0,
+  testLetters: 0,
+  lastTwoPrints: [],
+}
 
 export const readE2eReceiptPrinterLog = (): PrintLog => {
   const stored = kvStore.getItemSync(RELOAD_PROOF_PRINT_LOG_KEY)
@@ -81,6 +87,10 @@ const record = (bytes: Uint8Array) => {
       testLetters:
         log.testLetters +
         (testLetterBytes.some((letters) => holds(bytes, letters)) ? 1 : 0),
+      lastTwoPrints: [
+        ...log.lastTwoPrints,
+        Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""),
+      ].slice(-2),
     })
   )
 }

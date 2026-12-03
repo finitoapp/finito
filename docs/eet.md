@@ -291,6 +291,37 @@ removed keeps its sale. Everything else follows the sale's rules. The code
 keeps "excess" for money above `payment.amount` only
 (`calculatePaymentExcess`), which the refund limit uses.
 
+## The code a tax document shows
+
+A payment can have several sales: one per settlement and one per increase
+of its extra money. Its tax document
+([`decisions/tax-document/`](decisions/tax-document/)) is issued for one
+settlement and names that settlement's transaction in its frozen content.
+The document shows one POK, below its last row: the code of the sale with
+no `extraFrom` whose `accountTransactionId` is the document's settlement,
+once EET confirmed it (`documentEetCode`).
+
+- A document never waits for the code. It is issued without one and shows
+  the code as soon as the sale is confirmed, with nothing else changed.
+- An extra money sale's code is never shown, and neither is the code of a
+  sale that reports another transaction, also when an earlier claim of the
+  payment syncs after the document was issued.
+- A sale that names no transaction shows no code on a document.
+- A payment its first claim paid only in part shows no code at all: the
+  sale reports the first claim, the document is issued for the claim that
+  covered the goods, and that claim is reported as extra money. The code is
+  voluntary on a document, so the document is whole without it.
+- The sale's pořadové číslo stays the payment's id, not the document's
+  number: the sale is often created before the document, and exists where
+  documents are off.
+
+Nothing here changes what EET is sent. A document's goods total can differ
+from the amount of its sale, since the document keeps the change a guest
+left and a transfer's surplus outside every base
+([`tax-document/0007`](decisions/tax-document/)) while EET is sent the money
+received ([`payment/0003`](decisions/payment/0003-a-cash-tip-is-what-the-goods-leave.md),
+[`eet/0012`](decisions/eet/0012-extra-money-is-what-no-sale-reports.md)).
+
 ## Refunds and storno
 
 A refund (`refundPayment` in `modules/refund`) returns goods for a paid

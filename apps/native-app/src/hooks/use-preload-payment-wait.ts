@@ -1,3 +1,4 @@
+import { paymentDocumentsQueries } from "@payky/app-shared/payment-documents"
 import {
   cashuAccountQuery,
   enabledPaymentMethodAccountsQuery,
@@ -38,6 +39,7 @@ export const paymentWaitQueries = (paymentId: PaymentId) =>
     activeMonetaPluginsQuery,
     legalEntityQuery,
     qerkoPaymentAttemptsByPaymentIdQuery(paymentId),
+    ...paymentDocumentsQueries(paymentId),
   ] as const
 
 /**

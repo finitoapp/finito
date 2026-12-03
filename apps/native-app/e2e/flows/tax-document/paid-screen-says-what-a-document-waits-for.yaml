@@ -1,0 +1,62 @@
+appId: ${APP_ID}
+tags: [tax-document, receipt-printer]
+---
+- runFlow:
+    file: ../../subflows/seed-onboarding.yaml
+    env:
+      QUERY: fiatCurrency=CZK&receiptPrinter=true
+- runFlow:
+    file: ../../subflows/add-tax-rate.yaml
+    env:
+      NAME: Standard rate
+      RATE: "21"
+- runFlow:
+    file: ../../subflows/e2e-action.yaml
+    env:
+      ACTION: setUpDocuments
+      QUERY: vatPayer=true&switchOn=true
+- openLink: "${BASE_URL}e2e/fake?receiptPrinter=paired&next=/settings/printer"
+- extendedWaitUntil:
+    visible: ${output.t["settings.receiptPrinter.printer.title"]}
+    timeout: 30000
+- tapOn: MPT-II
+- extendedWaitUntil:
+    visible: ${output.t["settings.receiptPrinter.charset.title"]}
+    timeout: 15000
+- openLink: "${BASE_URL}e2e/fake?receiptPrinter=paired&next=/"
+- extendedWaitUntil:
+    visible: ${output.t["home.pay"]}
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/enter-amount.yaml
+    env:
+      AMOUNT: "12400"
+- tapOn: ${output.t["home.pay"]}
+- extendedWaitUntil:
+    visible: ${output.t["taxRatePrompt.keypad.title"]}
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      PATTERN: Standard rate \(21%\)
+- extendedWaitUntil:
+    visible: ${output.t["paymentTip.title"]}
+    timeout: 15000
+- tapOn: ${output.re(output.t["paymentTip.none"])}
+- runFlow: ../../subflows/mark-cash-paid.yaml
+- extendedWaitUntil:
+    visible: ${output.t["paymentDetail.taxDocument.wait.buyer"]}
+    timeout: 20000
+- assertVisible: ${output.t["paymentDetail.taxDocument.outsideApp"]}
+- assertVisible: ${output.t["paymentWait.detail"]}
+- runFlow:
+    when:
+      platform: Web
+    commands:
+      - assertNotVisible:
+          id: ${output.re(output.t["paymentDetail.taxDocument.print"])}
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertNotVisible: ${output.re(output.t["paymentDetail.taxDocument.print"])}

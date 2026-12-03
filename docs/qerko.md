@@ -159,7 +159,7 @@ in Qerko; the tip set on Payky's tip screen never reaches Qerko
 | --- | --- |
 | `searchBills(qr)`, `getBill(id)` | the payment's bill; `BILL_CLOSED` once it no longer waits; no bill (or `BILL_NOT_FOUND`) for a payment not offered through Qerko |
 | `paymentStart(Payment)` | checks its items against the goods (`INVALID_DATA`), refuses while another attempt runs (`BILL_LOCKED`), records the attempt with Qerko's tip: `tipBrutto` as `tipAmount`, `tipNetto` as `tipNetAmount` |
-| `paymentProcessed(id)` | marks the attempt processing, answers the receipt (Qerko cancels without one): the bill's items, no tip, and the VAT breakdown of the goods alone; a VAT payer's keypad payment at the rate set for keypad amounts (`qerko/0014`) |
+| `paymentProcessed(id)` | marks the attempt processing, answers the receipt (Qerko cancels without one): the bill's items, no tip, and the VAT breakdown of the goods alone; a VAT payer's keypad payment at the rate set for keypad amounts (`qerko/0014`); no VAT breakdown at all while documents are on (`qerko/0016`) |
 | `paymentClosed(id, PAID)` | reads the `Payment` with `get-payment`, records the money, closes the attempt as paid; when the parts are the goods and `tipBrutto`, that tip replaces the payment's own (`qerko/0015`, `payment/0018`) |
 | `paymentClosed(id, other)` | closes the attempt as failed, no money (`qerko/0015`) |
 | table and order calls | answered empty or `NO_SUCH_METHOD` |
@@ -168,6 +168,18 @@ An attempt still open 30 s after it started is asked about with `get-payment`
 by every device's sync job and by the payment screen (`qerko/0012`). Every
 writer reaches the same `qerkoPaymentAttempt` row and fills only what it does
 not know yet (`qerko/0013`).
+
+While documents are on (`documentsAreOn`: a Czech account in CZK with the
+documents switch on), the receipt's `taxInfo` is empty, for a VAT payer and
+a non-payer alike, and Qerko draws the customer's PDF with the items and no
+VAT table. The payment gets the merchant's own tax document instead, issued
+once the payment is settled, with "Qerko" as its payment method
+(`qerko/0016`, [`decisions/tax-document/`](decisions/tax-document/)). The
+rule follows the switch and not a complete business identity, so a document
+that waits for the identity never meets a VAT table Qerko already drew. A
+document that waits with no way out, as for a payment of part of a bill,
+leaves the customer without a statement of VAT until the merchant issues it
+outside the app, which the payment detail says.
 
 ### A refund
 
