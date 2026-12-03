@@ -17,6 +17,7 @@ export const viPayment = {
   "paymentDetail.cashReceived": "Đã nhận tiền mặt {amount}",
   "paymentDetail.taxDocument.broughtLess":
     "Khoản thanh toán nhận được ít hơn số tiền yêu cầu nên không có chứng từ.",
+  "paymentDetail.taxDocument.chooseRates": "Chọn mức VAT",
   "paymentDetail.taxDocument.issuedBy.device":
     "Thiết bị {device} sẽ phát hành chứng từ cho khoản thanh toán này.",
   "paymentDetail.taxDocument.issuedBy.noDevice":
@@ -33,6 +34,8 @@ export const viPayment = {
   "paymentDetail.taxDocument.printFailed":
     "Chứng từ chưa được in. Hãy kiểm tra máy in trong Cài đặt.",
   "paymentDetail.taxDocument.printSent": "Đã gửi đến máy in.",
+  "paymentDetail.taxDocument.rateOfLine":
+    "{name} đã được bán mà không có mức VAT. Hãy chọn mức thuế để ghi trên chứng từ.",
   "paymentDetail.taxDocument.refundCorrection":
     "Nếu khoản hoàn tiền trả lại hàng hóa, hãy sửa chứng từ này bên ngoài ứng dụng trong vòng 15 ngày kể từ khi hoàn tiền.",
   "paymentDetail.taxDocument.title": "Chứng từ",

@@ -1687,6 +1687,7 @@ export const csSettings = {
   "access.action.markCashPaid": "Potvrdit přijetí hotovosti",
   "access.action.markIbanPaid": "Potvrdit příchod převodu",
   "access.action.markCardPaid": "Potvrdit platbu kartou",
+  "access.action.giveDocumentRates": "Vybrat sazbu DPH dokladu",
   "access.action.removeAccount": "Odebrat účet z tohoto zařízení",
   "access.action.removeLines": "Odebrat položky z účtu",
   "access.action.switchAccount": "Přepnout účet",

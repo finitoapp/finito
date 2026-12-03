@@ -1,5 +1,6 @@
 import { createIdFromString } from "@evolu/common"
 import { describe, expect, test } from "vitest"
+import { z } from "zod"
 
 import {
   testAccountDocumentFacts,
@@ -9,6 +10,7 @@ import {
   testNonPayerDocumentContent,
   testPaymentDocumentFactsRow,
   testPhone,
+  testStandardRate,
   testTill,
   testTransactionId,
 } from "../../testing/tax-documents.ts"
@@ -20,6 +22,7 @@ import {
   derivePaymentDocumentState,
   derivePaymentDocumentsView,
   documentEetCode,
+  TaxDocumentInputJson,
   toPaymentDocumentFacts,
 } from "./tax-document-utils.ts"
 
@@ -101,7 +104,10 @@ describe("derivePaymentDocumentState", () => {
       )
     ).toEqual({
       type: "waits",
-      wait: { reason: "lineWithoutRate", lineNames: ["Zboží a služby"] },
+      wait: {
+        reason: "lineWithoutRate",
+        lines: [{ itemId: null, name: "Zboží a služby" }],
+      },
     })
     expect(
       derivePaymentDocumentState(
@@ -114,6 +120,28 @@ describe("derivePaymentDocumentState", () => {
         )
       )
     ).toEqual({ type: "waits", wait: { reason: "buyer" } })
+  })
+
+  test("takes the rate staff gave for a line without one, and the device that gave it owns the document", () => {
+    const given = keypadSale(
+      {
+        keypadTaxRateId: null,
+        inputJson: z.encode(TaxDocumentInputJson, {
+          deviceId: testPhone,
+          lineRates: [{ itemId: null, taxRateId: testStandardRate }],
+        }),
+      },
+      { vatPayer: true }
+    )
+
+    expect(derivePaymentDocumentState(given)).toMatchObject({
+      type: "due",
+      owner: testPhone,
+      draft: {
+        lines: [{ name: "Zboží a služby", ratePercentage: 2100 }],
+        recap: [{ base: 9_917, tax: 2_083, total: 12_000 }],
+      },
+    })
   })
 })
 

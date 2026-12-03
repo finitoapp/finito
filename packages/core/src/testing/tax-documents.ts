@@ -118,6 +118,7 @@ export const testPaymentDocumentFactsRow = ({
   claims: claims as PaymentDocumentFactsRow["claims"],
   frozenLines: [],
   documentsOfBill: [],
+  inputJson: null,
   ...row,
 })
 

@@ -294,7 +294,10 @@ which device issues it, or that no device does
 **Who issues.** One device, the document's owner: the device that recorded
 the settling claim, and for a claim the app matched on its own the device
 that created the payment. No other device takes over, and the CLI issues
-nothing ([`tax-document/0003`](decisions/tax-document/)).
+nothing ([`tax-document/0003`](decisions/tax-document/)). A document that
+waited for something staff gave, such as a line's VAT rate chosen on the
+payment detail, is owned by the device on which staff last gave it
+([`tax-document/0012`](decisions/tax-document/)).
 
 **What a bill's payment paid.** Its frozen `paymentLine` rows, less the
 lines the bill's other documents list, matched by `item` id. A document is

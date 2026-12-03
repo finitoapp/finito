@@ -15,6 +15,7 @@ export const enPayment = {
   "paymentDetail.cashReceived": "Received in cash {amount}",
   "paymentDetail.taxDocument.broughtLess":
     "The payment brought less than it asked, so no document was issued.",
+  "paymentDetail.taxDocument.chooseRates": "Choose the VAT rate",
   "paymentDetail.taxDocument.issuedBy.device":
     "This payment's document is issued by the device {device}.",
   "paymentDetail.taxDocument.issuedBy.noDevice":
@@ -31,6 +32,8 @@ export const enPayment = {
   "paymentDetail.taxDocument.printFailed":
     "The document did not print. Check the printer in Settings.",
   "paymentDetail.taxDocument.printSent": "Sent to the printer.",
+  "paymentDetail.taxDocument.rateOfLine":
+    "{name} was sold without a VAT rate. Choose the rate the document lists it at.",
   "paymentDetail.taxDocument.refundCorrection":
     "Where the refund returned goods, correct this document outside the app within 15 days of the refund.",
   "paymentDetail.taxDocument.title": "Document",

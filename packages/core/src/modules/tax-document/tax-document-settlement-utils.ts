@@ -6,6 +6,7 @@ import type { DeviceId } from "../device/device-types.ts"
 import type { PaymentRow } from "../payment/payment.ts"
 import { calculatePaymentBaseAmount } from "../payment/payment-tip-utils.ts"
 import type { TimestampMs } from "../shared/schema.ts"
+import type { TaxDocumentInput } from "./tax-document-types.ts"
 
 export interface SettlementClaim {
   readonly accountTransactionId: AccountTransactionId
@@ -95,5 +96,7 @@ export const moneyOutsideDocuments = (
 
 export const documentOwner = (
   payment: Pick<PaymentRow, "deviceId">,
-  settlement: Settlement
-): DeviceId | null => settlement.claim.deviceId ?? payment.deviceId
+  settlement: Settlement,
+  input: Pick<TaxDocumentInput, "deviceId"> | null
+): DeviceId | null =>
+  input?.deviceId ?? settlement.claim.deviceId ?? payment.deviceId

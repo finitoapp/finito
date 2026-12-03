@@ -1,14 +1,22 @@
+import { chooseLineRates } from "@payky/app-shared/payment-documents"
+import { askTaxRateAtom } from "@payky/app-shared/tax-rate-prompt"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
+import { giveLineRates } from "@payky/core/modules/tax-document/tax-document-actions"
+import type { LineWithoutRate } from "@payky/core/modules/tax-document/tax-document-content-utils"
 import {
   documentRecapColumns,
   documentText,
 } from "@payky/core/modules/tax-document/tax-document-text"
 import type { IssuedDocument } from "@payky/core/modules/tax-document/tax-document-utils"
+import { useAtomValue, useSetAtom } from "jotai"
 import { Text, XStack, YStack } from "tamagui"
+import { accountAtom } from "../../atoms/account.ts"
 import { DetailRow } from "../../components/detail-row.tsx"
 import { Section } from "../../components/section.tsx"
 import { Button } from "../../components/ui/button.tsx"
 import { Card, CardContent } from "../../components/ui/card.tsx"
+import { useRequirePermission } from "../../core/use-access.ts"
+import { useRunToast } from "../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
 import { fontSize, fontWeight } from "../../theme/tokens.ts"
 import { usePaymentDocuments } from "../shared/use-payment-documents.ts"
@@ -48,6 +56,12 @@ export function PaymentDetailDocuments({
               {notice}
             </Text>
           ))}
+          {view.type === "waits" && view.wait.reason === "lineWithoutRate" ? (
+            <ChooseLineRatesButton
+              paymentId={paymentId}
+              lines={view.wait.lines}
+            />
+          ) : null}
           {view.type === "issued"
             ? view.documents.map((issued) => (
                 <IssuedDocumentText
@@ -60,6 +74,42 @@ export function PaymentDetailDocuments({
         </CardContent>
       </Card>
     </Section>
+  )
+}
+
+function ChooseLineRatesButton({
+  paymentId,
+  lines,
+}: {
+  readonly paymentId: PaymentId
+  readonly lines: ReadonlyArray<LineWithoutRate>
+}) {
+  const { t } = useTranslation()
+  const account = useAtomValue(accountAtom)
+  const { require } = useRequirePermission()
+  const askTaxRate = useSetAtom(askTaxRateAtom)
+  const runToast = useRunToast()
+
+  const chooseRates = async () => {
+    const lineRates = await chooseLineRates({ lines, require, askTaxRate, t })
+    if (lineRates === null) return
+    await runToast(async (run) => {
+      await using giving = run.create({
+        ...run.deps,
+        deviceId: account.device.id,
+        deviceAccountId: account.id,
+      })
+      await giving.ok(giveLineRates({ paymentId, lineRates }))
+    })
+  }
+
+  return (
+    <Button
+      variant="outline"
+      self="flex-start"
+      label={t("paymentDetail.taxDocument.chooseRates")}
+      onPress={() => void chooseRates()}
+    />
   )
 }
 

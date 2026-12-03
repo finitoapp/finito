@@ -55,6 +55,8 @@ waits while the identity misses a value.
   outside the app.
 - Two offline devices that each settled one payment are each its owner and
   can both issue (`tax-document/0002`).
+- Since `tax-document/0012` a document that waited for something staff
+  gave is owned by the device on which staff last gave it.
 
 ## Enforced by
 

@@ -1691,6 +1691,7 @@ export const skSettings = {
   "access.action.markCashPaid": "Potvrdiť prijatie hotovosti",
   "access.action.markIbanPaid": "Potvrdiť príchod prevodu",
   "access.action.markCardPaid": "Potvrdiť platbu platobnou kartou",
+  "access.action.giveDocumentRates": "Vybrať sadzbu DPH dokladu",
   "access.action.removeAccount": "Odobrať účet z tohto zariadenia",
   "access.action.removeLines": "Odobrať položky z účtu",
   "access.action.switchAccount": "Prepnúť účet",

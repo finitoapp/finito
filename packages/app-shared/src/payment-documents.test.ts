@@ -2,11 +2,12 @@ import { createIdFromString } from "@evolu/common"
 import type { DeviceId } from "@payky/core/modules/device/device-types"
 import type { Money } from "@payky/core/modules/shared/money"
 import type { PaymentDocumentsView } from "@payky/core/modules/tax-document/tax-document-utils"
+import type { TaxRateId } from "@payky/core/modules/tax-rate/tax-rate-types"
 import { describe, expect, test } from "vitest"
 import { paykyBrand } from "./brand.ts"
 import { formatMoney } from "./format-money.ts"
 import { createTranslate } from "./i18n/translate.ts"
-import { paymentDocumentNotices } from "./payment-documents.ts"
+import { chooseLineRates, paymentDocumentNotices } from "./payment-documents.ts"
 
 const t = createTranslate("en", paykyBrand)
 const till = createIdFromString<"Device">("till") as DeviceId
@@ -84,16 +85,25 @@ describe("paymentDocumentNotices", () => {
       "The document waits: the items this payment paid must be named.",
       outsideApp,
     ])
-    expect(
-      notices({
-        type: "waits",
-        wait: { reason: "lineWithoutRate", lineNames: ["Dort", "Káva"] },
-      })
-    ).toEqual(["The document waits: no VAT rate on Dort, Káva.", outsideApp])
     expect(notices({ type: "waits", wait: { reason: "buyer" } })).toEqual([
       "The document waits: above 10 000 Kč it needs its buyer.",
       outsideApp,
     ])
+  })
+
+  test("names the lines a document waits for a rate on, and never sends it outside the app", () => {
+    expect(
+      notices({
+        type: "waits",
+        wait: {
+          reason: "lineWithoutRate",
+          lines: [
+            { itemId: "dort", name: "Dort" },
+            { itemId: "kava", name: "Káva" },
+          ],
+        },
+      })
+    ).toEqual(["The document waits: no VAT rate on Dort, Káva."])
   })
 
   test("says which device issues a document that is not issued yet, or that none does", () => {
@@ -115,5 +125,65 @@ describe("paymentDocumentNotices", () => {
     expect(notices({ type: "broughtLess" })).toEqual([
       "The payment brought less than it asked, so no document was issued.",
     ])
+  })
+})
+
+describe("chooseLineRates", () => {
+  const standard = createIdFromString<"TaxRate">("standard") as TaxRateId
+  const lines = [
+    { itemId: "dort", name: "Dort" },
+    { itemId: null, name: "Zboží a služby" },
+  ]
+
+  const choose = ({
+    permitted = true,
+    answers = [standard, standard],
+  }: {
+    readonly permitted?: boolean
+    readonly answers?: ReadonlyArray<TaxRateId | null>
+  } = {}) => {
+    const asked: string[] = []
+    const permissions: string[] = []
+    const chosen = chooseLineRates({
+      lines,
+      require: async (permission, action) => {
+        permissions.push(`${permission} ${action}`)
+        return permitted
+      },
+      askTaxRate: async (prompt) => {
+        asked.push(prompt.description)
+        return answers[asked.length - 1] ?? null
+      },
+      t,
+    })
+    return { chosen, asked, permissions }
+  }
+
+  test("asks the rate of each line without one, behind the confirm permission", async () => {
+    const { chosen, asked, permissions } = choose()
+
+    expect(await chosen).toEqual([
+      { itemId: "dort", taxRateId: standard },
+      { itemId: null, taxRateId: standard },
+    ])
+    expect(permissions).toEqual(["confirm access.action.giveDocumentRates"])
+    expect(asked).toEqual([
+      "Dort was sold without a VAT rate. Choose the rate the document lists it at.",
+      "Zboží a služby was sold without a VAT rate. Choose the rate the document lists it at.",
+    ])
+  })
+
+  test("a device without the permission is asked for no rate and gives none", async () => {
+    const { chosen, asked } = choose({ permitted: false })
+
+    expect(await chosen).toBeNull()
+    expect(asked).toEqual([])
+  })
+
+  test("gives no rate when staff cancels the question of one line", async () => {
+    const { chosen, asked } = choose({ answers: [standard, null] })
+
+    expect(await chosen).toBeNull()
+    expect(asked).toHaveLength(2)
   })
 })
