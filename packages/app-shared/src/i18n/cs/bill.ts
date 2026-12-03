@@ -12,10 +12,10 @@ export const csBill = {
   "bill.category.uncategorized": "Bez kategorie",
   "bill.closed": "Tento účet je již vyřízený.",
   "bill.collision.description":
-    "Tato účtenka byla zrušena, ale její platby už pokrývají celkovou částku — vyřešte kolizi níže.",
+    "Tento účet byl zrušen, ale jeho platby už pokrývají celkovou částku — vyřešte kolizi níže.",
   "bill.collision.markClosed": "Označit jako uzavřené",
   "bill.collision.markClosed.error":
-    "Účtenku se nepodařilo označit jako uzavřenou. Zkuste to znovu.",
+    "Účet se nepodařilo označit jako uzavřený. Zkuste to znovu.",
   "bill.collision.refund": "Vrátit platbu",
   "bill.collision.refund.comingSoon": "Vracení plateb zatím není podporováno.",
   "bill.collision.title": "Zrušeno, ale platby ho pokrývají",
