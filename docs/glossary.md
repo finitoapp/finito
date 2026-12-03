@@ -437,5 +437,6 @@ Table bookings the staff take (`packages/core/src/modules/reservation`,
   (Latin 2, a Goojprt switched to it) or `plain` (without diacritics, any
   printer). Chosen per printer, read off the test page (`receipt-printer/0002`).
 - **Print row** (`PrintRow`, `packages/core/src/modules/shared/print-rows.ts`)
-  — one line of a print: text with an alignment and optional emphasis, or a
-  separator. Wrapped at 32 columns when encoded (`encodePrint`).
+  — one line of a print: text with an alignment, optional emphasis and an
+  optional large size, or a separator. Wrapped at 32 columns when encoded
+  (`encodePrint`).

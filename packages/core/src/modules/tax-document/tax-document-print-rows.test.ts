@@ -24,6 +24,24 @@ const asPrinted = (row: PrintRow): string => {
 const printed = (document: TaxDocumentContent, eetCode: string | null = null) =>
   documentPrintRows(document, eetCode).map(asPrinted).join("\n")
 
+const weightOf = (row: PrintRow): "plain" | "strong" | "large" => {
+  if (row.type === "separator") {
+    return "plain"
+  }
+  if (row.size === "large") {
+    return "large"
+  }
+  return row.emphasis === true ? "strong" : "plain"
+}
+
+const rowsThatStandOut = (
+  document: TaxDocumentContent,
+  eetCode: string | null = null
+) =>
+  documentPrintRows(document, eetCode)
+    .filter((row) => weightOf(row) !== "plain")
+    .map((row) => ({ weight: weightOf(row), row: asPrinted(row) }))
+
 const seller = {
   publicName: "Kavárna U Lípy",
   legalName: "Lípa Gastro s.r.o.",
@@ -205,6 +223,57 @@ Espresso
 Celkem                  65,00 Kč
 Zaplaceno               65,00 Kč
 Platba: hotově`)
+  })
+
+  test("the business and the total of each sample print large and its heading strong, and every other row plain", () => {
+    expect(
+      rowsThatStandOut(
+        paidByTransferTheNextDay,
+        "b3a09b52-7c87-4014-a496-4c7a53cf9125-03"
+      )
+    ).toEqual([
+      { weight: "large", row: "         Kavárna U Lípy" },
+      { weight: "strong", row: "   Zjednodušený daňový doklad" },
+      { weight: "large", row: "Celkem                 155,00 Kč" },
+    ])
+    expect(rowsThatStandOut(paidInCash)).toEqual([
+      { weight: "large", row: "         Kavárna U Lípy" },
+      { weight: "strong", row: "   Zjednodušený daňový doklad" },
+      { weight: "large", row: "Celkem                 495,90 Kč" },
+    ])
+    expect(rowsThatStandOut(nonPayersReceipt)).toEqual([
+      { weight: "large", row: "         Kavárna U Lípy" },
+      { weight: "strong", row: "       Doklad o zaplacení" },
+      { weight: "large", row: "Celkem                  65,00 Kč" },
+    ])
+  })
+
+  test("a business name of 40 characters prints large on both rows it wraps onto", () => {
+    const publicName = "Kavárna a cukrárna U Lípy v Dlouhé ulici"
+    expect(publicName).toHaveLength(40)
+
+    expect(
+      rowsThatStandOut(
+        testDocumentContent({ seller: { ...seller, publicName } })
+      )
+    ).toEqual([
+      { weight: "large", row: "   Kavárna a cukrárna U Lípy" },
+      { weight: "large", row: "         v Dlouhé ulici" },
+      { weight: "strong", row: "   Zjednodušený daňový doklad" },
+      { weight: "large", row: "Celkem                 155,00 Kč" },
+    ])
+  })
+
+  test("a business without a public name prints its legal name large", () => {
+    expect(
+      rowsThatStandOut(
+        testDocumentContent({ seller: { ...seller, publicName: null } })
+      )
+    ).toEqual([
+      { weight: "large", row: "       Lípa Gastro s.r.o." },
+      { weight: "strong", row: "   Zjednodušený daňový doklad" },
+      { weight: "large", row: "Celkem                 155,00 Kč" },
+    ])
   })
 
   test("wraps a 50-character name onto a second row and keeps its price whole on the right", () => {
