@@ -91,7 +91,50 @@ const fontFaces = manropeFaces
  * `::-webkit-scrollbar` (Firefox): Chrome, since 121, ignores the
  * `::-webkit-scrollbar` rules wherever they are set, and its `thin` is
  * 10 px, not 5.
+ *
+ * The thumb shows only while its view scrolls (`data-scrolling`, set by
+ * `markScrolling`) and, in Chrome, under the pointer, so it can still be
+ * found and dragged; Android's own scroll indicator fades the same way. Its
+ * room stays reserved (`useColumnScroll`'s `scrollbar-gutter`), so nothing
+ * moves as it comes and goes. Chrome draws no transition on a scrollbar,
+ * so it appears and disappears at once.
  */
+const scrollbar = `
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: transparent; border-radius: 5px; }
+[data-scrolling]::-webkit-scrollbar-thumb,
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active { background: var(--input); }
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+  [data-scrolling] { scrollbar-color: var(--input) transparent; }
+}
+`
+
+/** How long the thumb stays after the last scroll event. */
+const scrollbarLingerMs = 800
+
+const scrollingTimers = new WeakMap<Element, number>()
+
+/**
+ * Marks the element a scroll event came from as scrolling until
+ * `scrollbarLingerMs` after its last one. Scroll events do not bubble, so
+ * the document listens in the capture phase.
+ */
+const markScrolling = (event: Event) => {
+  const target = event.target
+  if (!(target instanceof HTMLElement)) return
+  target.dataset.scrolling = ""
+  clearTimeout(scrollingTimers.get(target))
+  scrollingTimers.set(
+    target,
+    window.setTimeout(() => {
+      delete target.dataset.scrolling
+    }, scrollbarLingerMs)
+  )
+}
+
 /**
  * react-native-web renders a `Pressable` with `role="button"` as a
  * `<button>`, whose user-agent styles centre its text and draw it in the
@@ -114,12 +157,9 @@ body { font-family: Manrope, sans-serif; }
 `
 
 const style = document.createElement("style")
-style.textContent = `${fontFaces}${bodyFont}${buttonReset}
-::-webkit-scrollbar { width: 5px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--input); border-radius: 5px; }
-@supports not selector(::-webkit-scrollbar) {
-  * { scrollbar-width: thin; scrollbar-color: var(--input) transparent; }
-}
-`
+style.textContent = `${fontFaces}${bodyFont}${buttonReset}${scrollbar}`
 document.head.append(style)
+document.addEventListener("scroll", markScrolling, {
+  capture: true,
+  passive: true,
+})
