@@ -4,6 +4,7 @@ import type { TaxRateId } from "../tax-rate/tax-rate-types.ts"
 import type {
   DocumentLine,
   DocumentTipLine,
+  GivenLineRate,
   TaxDocumentContent,
 } from "./tax-document-types.ts"
 
@@ -107,6 +108,22 @@ export const lineKeypadPaymentPaid = (payment: {
   ],
   tips: [],
 })
+
+export const withGivenRates = (
+  lines: PaidLines,
+  lineRates: ReadonlyArray<GivenLineRate>
+): PaidLines => {
+  const givenRates = new Map<string | null, TaxRateId>(
+    lineRates.map((given) => [given.itemId, given.taxRateId])
+  )
+  return {
+    ...lines,
+    goods: lines.goods.map((line) => ({
+      ...line,
+      taxRateId: line.taxRateId ?? givenRates.get(line.itemId) ?? null,
+    })),
+  }
+}
 
 export const netOfGoods = (lines: PaidLines["goods"]): number =>
   total(lines.map((line) => line.amount + line.discount))

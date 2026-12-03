@@ -17,6 +17,7 @@ export const csPayment = {
   "paymentDetail.cashReceived": "Přijato v hotovosti {amount}",
   "paymentDetail.taxDocument.broughtLess":
     "Platba přinesla méně, než žádala, proto nemá doklad.",
+  "paymentDetail.taxDocument.chooseRates": "Vybrat sazbu DPH",
   "paymentDetail.taxDocument.issuedBy.device":
     "Doklad k této platbě vystaví zařízení {device}.",
   "paymentDetail.taxDocument.issuedBy.noDevice":
@@ -33,6 +34,8 @@ export const csPayment = {
   "paymentDetail.taxDocument.printFailed":
     "Doklad se nevytiskl. Zkontrolujte tiskárnu v Nastavení.",
   "paymentDetail.taxDocument.printSent": "Odesláno na tiskárnu.",
+  "paymentDetail.taxDocument.rateOfLine":
+    "Položka {name} se prodala bez sazby DPH. Vyberte sazbu, se kterou ji doklad uvede.",
   "paymentDetail.taxDocument.refundCorrection":
     "Pokud se vracelo zboží, opravte tento doklad mimo aplikaci do 15 dnů od vrácení.",
   "paymentDetail.taxDocument.title": "Doklad",

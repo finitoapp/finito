@@ -395,8 +395,6 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
         "Finito heads the block with a Section above its card (design/0005)",
       CardTitle:
         "Finito heads the block with a Section above its card (design/0005)",
-      Button:
-        "Print on the receipt printer, which only Finito has (receipt-printer/0001)",
     },
   },
   {

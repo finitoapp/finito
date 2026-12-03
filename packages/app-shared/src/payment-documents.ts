@@ -1,3 +1,4 @@
+import type { Permission } from "@payky/core/modules/access/access-types"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
 import { devicesQuery } from "@payky/core/modules/device/device-queries"
 import type { DeviceId } from "@payky/core/modules/device/device-types"
@@ -7,12 +8,16 @@ import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import { refundsByPaymentIdQuery } from "@payky/core/modules/refund/refund-queries"
 import type { Money } from "@payky/core/modules/shared/money"
 import { Integer } from "@payky/core/modules/shared/schema"
-import type { DocumentWait } from "@payky/core/modules/tax-document/tax-document-content-utils"
+import type {
+  DocumentWait,
+  LineWithoutRate,
+} from "@payky/core/modules/tax-document/tax-document-content-utils"
 import {
   type PaymentDocumentFactsRow,
   paymentDocumentFactsQuery,
   taxDocumentsByPaymentIdQuery,
 } from "@payky/core/modules/tax-document/tax-document-queries"
+import type { GivenLineRate } from "@payky/core/modules/tax-document/tax-document-types"
 import {
   type AccountDocumentFacts,
   type DocumentMark,
@@ -23,9 +28,11 @@ import {
   toPaymentDocumentFacts,
 } from "@payky/core/modules/tax-document/tax-document-utils"
 import { taxRatesQuery } from "@payky/core/modules/tax-rate/tax-rate-queries"
+import type { TaxRateId } from "@payky/core/modules/tax-rate/tax-rate-types"
 import { identityValueLabelKeys } from "./business-identity-form.ts"
 import type { TranslationKey } from "./i18n/resources.ts"
 import type { createTranslate } from "./i18n/translate.ts"
+import type { TaxRatePrompt } from "./tax-rate-prompt.ts"
 
 type Translate = ReturnType<typeof createTranslate>
 
@@ -82,9 +89,8 @@ const waitNotices = (
     case "lineWithoutRate":
       return [
         t("paymentDetail.taxDocument.wait.lineWithoutRate", {
-          lines: wait.lineNames.join(", "),
+          lines: wait.lines.map((line) => line.name).join(", "),
         }),
-        outsideApp,
       ]
     case "buyer":
       return [t("paymentDetail.taxDocument.wait.buyer"), outsideApp]
@@ -146,6 +152,39 @@ export const paymentDocumentNotices = ({
       ]
     }
   }
+}
+
+export const chooseLineRates = async ({
+  lines,
+  require,
+  askTaxRate,
+  t,
+}: {
+  readonly lines: ReadonlyArray<LineWithoutRate>
+  readonly require: (
+    permission: Permission,
+    action: TranslationKey
+  ) => Promise<boolean>
+  readonly askTaxRate: (
+    prompt: Omit<TaxRatePrompt, "resolve">
+  ) => Promise<TaxRateId | null>
+  readonly t: Translate
+}): Promise<ReadonlyArray<GivenLineRate> | null> => {
+  if (!(await require("confirm", "access.action.giveDocumentRates"))) {
+    return null
+  }
+  const lineRates: GivenLineRate[] = []
+  for (const line of lines) {
+    const taxRateId = await askTaxRate({
+      title: t("taxRatePrompt.line.title"),
+      description: t("paymentDetail.taxDocument.rateOfLine", {
+        name: line.name,
+      }),
+    })
+    if (taxRateId === null) return null
+    lineRates.push({ itemId: line.itemId, taxRateId })
+  }
+  return lineRates
 }
 
 export const documentMarkLabelKeys = {

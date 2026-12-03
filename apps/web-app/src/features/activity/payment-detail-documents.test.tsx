@@ -35,8 +35,18 @@ const state = vi.hoisted(() => ({
   account: { device: { id: "" }, demo: null as string | null },
 }))
 
-vi.mock("jotai", () => ({ useAtomValue: () => state.account }))
+vi.mock("jotai", () => ({
+  useAtomValue: () => state.account,
+  useSetAtom: () => () => undefined,
+}))
+vi.mock("@/hooks/use-access.ts", () => ({
+  useRequirePermission: () => ({ require: async () => true }),
+}))
+vi.mock("@/hooks/use-run-toast.ts", () => ({
+  useRunToast: () => async () => true,
+}))
 vi.mock("@/atoms/account.ts", () => ({ accountAtom: {} }))
+vi.mock("@payky/app-shared/tax-rate-prompt", () => ({ askTaxRateAtom: {} }))
 vi.mock("@/hooks/use-locale.ts", () => ({ useLocale: () => "cs-CZ" }))
 vi.mock("@/hooks/use-translation.ts", () => ({
   useTranslation: () => ({
@@ -213,7 +223,7 @@ describe("PaymentDetailDocuments", () => {
     expect(card).not.toContain(outsideApp)
   })
 
-  it("names the line without a rate and says the document must be issued outside the app", () => {
+  it("names the line without a rate and offers to choose its rate, never outside the app", () => {
     const card = show({
       facts: testPaymentDocumentFactsRow({ keypadTaxRateId: null }),
       account: testAccountDocumentFacts({ vatPayer: true }),
@@ -222,7 +232,8 @@ describe("PaymentDetailDocuments", () => {
     expect(card).toContain(
       "paymentDetail.taxDocument.wait.lineWithoutRate Zboží a služby"
     )
-    expect(card).toContain(outsideApp)
+    expect(card).toContain("paymentDetail.taxDocument.chooseRates")
+    expect(card).not.toContain(outsideApp)
   })
 
   it("says a document above 10 000 Kč needs its buyer and must be issued outside the app", () => {
@@ -236,6 +247,7 @@ describe("PaymentDetailDocuments", () => {
 
     expect(card).toContain("paymentDetail.taxDocument.wait.buyer")
     expect(card).toContain(outsideApp)
+    expect(card).not.toContain("paymentDetail.taxDocument.chooseRates")
   })
 
   it("says the items of a payment of part of its bill must be named, outside the app", () => {

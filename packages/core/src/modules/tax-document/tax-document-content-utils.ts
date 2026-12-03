@@ -48,6 +48,8 @@ const pragueClockTime = (moment: Date): string =>
 
 export const simplifiedDocumentGoodsLimit = 1_000_000
 
+export type LineWithoutRate = Pick<DocumentLine, "itemId" | "name">
+
 export type DocumentWait =
   | {
       readonly reason: "identity"
@@ -56,7 +58,7 @@ export type DocumentWait =
   | { readonly reason: "items" }
   | {
       readonly reason: "lineWithoutRate"
-      readonly lineNames: ReadonlyArray<string>
+      readonly lines: ReadonlyArray<LineWithoutRate>
     }
   | { readonly reason: "buyer" }
 
@@ -139,11 +141,11 @@ const linesWithRates = (
       rateName: rate?.name ?? null,
     }
   })
-  const lineNames = lines
+  const linesWithoutRate = lines
     .filter((line) => line.ratePercentage === null)
-    .map((line) => line.name)
-  return lineNames.length > 0
-    ? err({ reason: "lineWithoutRate", lineNames })
+    .map(({ itemId, name }) => ({ itemId, name }))
+  return linesWithoutRate.length > 0
+    ? err({ reason: "lineWithoutRate", lines: linesWithoutRate })
     : ok(lines)
 }
 

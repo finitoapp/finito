@@ -1,5 +1,6 @@
-import { testCreateRun } from "@evolu/common"
+import { type Task, testCreateRun } from "@evolu/common"
 import { describe, expect, test } from "vitest"
+import { z } from "zod"
 import { deriveDeviceAccountId } from "../../evolu/device-account.ts"
 import { createQerkoApiDep } from "../../integrations/qerko/qerko-client.ts"
 import { createQerkoConnectionStatusDep } from "../../integrations/qerko/qerko-connection-status.ts"
@@ -22,11 +23,13 @@ import {
   addManualAmountToBill,
   createBill,
 } from "../../modules/bill/bill-actions.ts"
+import type { BillId } from "../../modules/bill/bill-types.ts"
 import { appendBillLines } from "../../modules/bill-line/bill-line-actions.ts"
 import {
   createCatalogItem,
   updateCatalogItem,
 } from "../../modules/catalog-item/catalog-item-actions.ts"
+import { catalogItemByIdQuery } from "../../modules/catalog-item/catalog-item-queries.ts"
 import type { DeviceId } from "../../modules/device/device-types.ts"
 import {
   createEetTestContext,
@@ -36,6 +39,7 @@ import {
   settleInCash,
 } from "../../modules/eet/eet-test-fixtures.ts"
 import { createOrReuseItemSnapshot } from "../../modules/item/item-actions.ts"
+import { itemsByBillIdQuery } from "../../modules/item/item-queries.ts"
 import { createStandaloneItemSnapshot } from "../../modules/item/item-utils.ts"
 import {
   saveBusinessIdentity,
@@ -55,7 +59,10 @@ import {
 } from "../../modules/payment/payment-qerko-payment-actions.ts"
 import type { PaymentId } from "../../modules/payment/payment-types.ts"
 import { saveQerkoPlugin } from "../../modules/qerko-plugin/qerko-plugin-actions.ts"
-import { createRowId } from "../../modules/shared/evolu-utils.ts"
+import {
+  createRowId,
+  runMutationWithCompletion,
+} from "../../modules/shared/evolu-utils.ts"
 import { MasterKey } from "../../modules/shared/key-derivation.ts"
 import {
   NonEmptyString255,
@@ -65,20 +72,34 @@ import {
   PositiveNumber,
 } from "../../modules/shared/schema.ts"
 import {
+  giveLineRates,
+  issueDueTaxDocuments,
   issueTaxDocument,
+  loadAccountDocumentFacts,
   loadDocumentsOverview,
 } from "../../modules/tax-document/tax-document-actions.ts"
 import { createTaxDocumentId } from "../../modules/tax-document/tax-document-number-utils.ts"
 import {
+  paymentDocumentFactsQuery,
   taxDocumentsByPaymentIdQuery,
   taxDocumentTriggerQuery,
 } from "../../modules/tax-document/tax-document-queries.ts"
-import { readDocumentContent } from "../../modules/tax-document/tax-document-utils.ts"
+import type { GivenLineRate } from "../../modules/tax-document/tax-document-types.ts"
+import {
+  createTaxDocumentInputId,
+  derivePaymentDocumentState,
+  readDocumentContent,
+  TaxDocumentInputJson,
+  toPaymentDocumentFacts,
+} from "../../modules/tax-document/tax-document-utils.ts"
 import {
   createTaxRate,
   renameTaxRate,
 } from "../../modules/tax-rate/tax-rate-actions.ts"
-import { TaxRatePercentage } from "../../modules/tax-rate/tax-rate-types.ts"
+import {
+  type TaxRateId,
+  TaxRatePercentage,
+} from "../../modules/tax-rate/tax-rate-types.ts"
 import { createFakeSparkWallet } from "../../spark/spark-wallet-test-fixtures.ts"
 import {
   createTestDeviceAccountDep,
@@ -240,6 +261,7 @@ const settleSomewhereElse = () =>
   new Promise((resolve) => setTimeout(resolve, 250))
 
 const tablet = createRowId<"Device">()
+const phone = createRowId<"Device">()
 
 describe("tax document issuing job: who issues", () => {
   test("issues a document at once for cash on the till, with the till's series number", async () => {
@@ -898,6 +920,380 @@ describe("tax document issuing job: what the document lists", () => {
   }, 15_000)
 })
 
+describe("tax document issuing job: staff gives the rate a line lacks", () => {
+  const billWithLinesWithoutRate = async (
+    context: EetTestContext,
+    lines: ReadonlyArray<{ readonly name: string; readonly amount: number }>
+  ) => {
+    await using run = testCreateRun(context.deps)
+    const billId = await run.ok(
+      createBill({
+        deviceId: null,
+        displayNumber: PositiveInteger(1),
+        label: null,
+        tableId: null,
+        currency: "CZK",
+      })
+    )
+    for (const line of lines) {
+      await run.orThrow(
+        addManualAmountToBill({
+          billId,
+          deviceId: null,
+          name: NonEmptyString255(line.name),
+          currency: "CZK",
+          totalAmount: NonNegativeInteger(line.amount),
+        })
+      )
+    }
+    return billId
+  }
+
+  const createRates = async (context: EetTestContext) => {
+    await using run = testCreateRun(context.deps)
+    const standard = await run.ok(
+      createTaxRate({
+        name: NonEmptyString255("Základní"),
+        rate: TaxRatePercentage(2100),
+        isDefault: true,
+      })
+    )
+    const reduced = await run.ok(
+      createTaxRate({
+        name: NonEmptyString255("Snížená"),
+        rate: TaxRatePercentage(1200),
+        isDefault: false,
+      })
+    )
+    return { standard, reduced }
+  }
+
+  const settledOnTheTill = async (
+    context: EetTestContext,
+    billId: BillId,
+    amount: number
+  ) => {
+    const paymentId = await createTestPayment(context, { billId, amount })
+    await settleInCash(context, paymentId)
+    return paymentId
+  }
+
+  const ratesFor = async (
+    context: EetTestContext,
+    paymentId: PaymentId,
+    rateOf: (lineName: string) => TaxRateId
+  ): Promise<GivenLineRate[]> => {
+    await using run = testCreateRun(context.deps)
+    const [payment] = await context.deps.evolu.loadQuery(
+      paymentDocumentFactsQuery(paymentId)
+    )
+    if (payment === undefined) throw new Error("No payment.")
+    const state = derivePaymentDocumentState(
+      toPaymentDocumentFacts(payment, await run.ok(loadAccountDocumentFacts()))
+    )
+    if (state.type !== "waits" || state.wait.reason !== "lineWithoutRate") {
+      throw new Error("The document does not wait for a rate.")
+    }
+    return state.wait.lines.map((line) => ({
+      itemId: line.itemId,
+      taxRateId: rateOf(line.name),
+    }))
+  }
+
+  const runOn = async <T>(
+    context: EetTestContext,
+    deviceId: DeviceId,
+    task: Task<T, never, AppBackgroundJobContext>
+  ): Promise<T> => {
+    await using device = await createTestDeviceAccountDep()
+    await using run = testCreateRun(
+      jobDepsOf(context, { deviceId, deviceAccount: device.deviceAccount })
+    )
+    return await run.ok(task)
+  }
+
+  const inputArrivesBySync = async (
+    context: EetTestContext,
+    paymentId: PaymentId,
+    contentJson: string
+  ) => {
+    const { evolu, evoluOwner } = context.deps
+    await runMutationWithCompletion((options) => {
+      evolu.upsert(
+        "taxDocumentInput",
+        { id: createTaxDocumentInputId(paymentId), paymentId, contentJson },
+        { ...options, owner: evoluOwner }
+      )
+    })
+  }
+
+  const anotherDeviceEmptiesTheIco = async (context: EetTestContext) => {
+    const { evolu, evoluOwner } = context.deps
+    await runMutationWithCompletion((options) => {
+      evolu.upsert(
+        "legalEntity",
+        { id: legalEntityId, ico: null },
+        { ...options, owner: evoluOwner }
+      )
+    })
+  }
+
+  test("the device where staff gives the rate issues the document at once with it, and the bill and the catalog stay as they are", async () => {
+    await using context = await createEetTestContext()
+    await using run = testCreateRun(context.deps)
+    const cake = await run.orThrow(
+      createCatalogItem({
+        deviceId: null,
+        categoryId: null,
+        name: NonEmptyString255("Dort"),
+        description: null,
+        currency: "CZK",
+        unitAmount: NonNegativeInteger(8_000),
+        sortOrder: NonNegativeInteger(10),
+        scanCode: null,
+      })
+    )
+    const billId = await billWithLinesWithoutRate(context, [
+      { name: "Dovoz", amount: 5_000 },
+    ])
+    await run.orThrow(
+      addCatalogItemToBill({
+        billId,
+        deviceId: null,
+        catalogItemId: cake,
+        quantity: PositiveNumber(1),
+        expectedDiscount: null,
+      })
+    )
+    await switchDocumentsOn(context, { vatPayer: true })
+    const { standard, reduced } = await createRates(context)
+    const paymentId = await settledOnTheTill(context, billId, 13_000)
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    expect(await documentsOf(context, paymentId)).toEqual([])
+
+    const issued = await runOn(
+      context,
+      phone,
+      giveLineRates({
+        paymentId,
+        lineRates: await ratesFor(context, paymentId, (name) =>
+          name === "Dort" ? reduced : standard
+        ),
+      })
+    )
+
+    expect(issued).not.toBeNull()
+    expect(await documentsOf(context, paymentId)).toMatchObject([
+      {
+        deviceId: phone,
+        content: {
+          kind: "simplifiedTaxDocument",
+          lines: expect.arrayContaining([
+            expect.objectContaining({ name: "Dovoz", ratePercentage: 2100 }),
+            expect.objectContaining({ name: "Dort", ratePercentage: 1200 }),
+          ]),
+        },
+      },
+    ])
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    expect(await documentsOf(context, paymentId)).toHaveLength(1)
+    const { evolu } = context.deps
+    expect(
+      (await evolu.loadQuery(itemsByBillIdQuery(billId))).map(
+        (item) => item.taxRateId
+      )
+    ).toEqual([null, null])
+    const [catalogItem] = await evolu.loadQuery(catalogItemByIdQuery(cake))
+    expect(catalogItem?.taxRateId).toBeNull()
+  }, 20_000)
+
+  test("a device that holds another device's rates without its document issues nothing", async () => {
+    await using context = await createEetTestContext()
+    const billId = await billWithLinesWithoutRate(context, [
+      { name: "Dovoz", amount: 5_000 },
+    ])
+    await switchDocumentsOn(context, { vatPayer: true })
+    const { standard } = await createRates(context)
+    const paymentId = await settledOnTheTill(context, billId, 5_000)
+
+    await inputArrivesBySync(
+      context,
+      paymentId,
+      z.encode(TaxDocumentInputJson, {
+        deviceId: phone,
+        lineRates: await ratesFor(context, paymentId, () => standard),
+      })
+    )
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+
+    expect(await documentsOf(context, paymentId)).toEqual([])
+  }, 15_000)
+
+  test("rates given while the identity lacks its IČO are issued by the giving device once it is back, and the settling device issues none", async () => {
+    await using context = await createEetTestContext()
+    const billId = await billWithLinesWithoutRate(context, [
+      { name: "Dovoz", amount: 5_000 },
+    ])
+    await switchDocumentsOn(context, { vatPayer: true })
+    const { standard } = await createRates(context)
+    const paymentId = await settledOnTheTill(context, billId, 5_000)
+    const lineRates = await ratesFor(context, paymentId, () => standard)
+    await anotherDeviceEmptiesTheIco(context)
+
+    expect(
+      await runOn(context, phone, giveLineRates({ paymentId, lineRates }))
+    ).toBeNull()
+    await runOn(context, phone, issueDueTaxDocuments())
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    expect(await documentsOf(context, paymentId)).toEqual([])
+
+    await using run = testCreateRun(context.deps)
+    await run.orThrow(saveBusinessIdentity({ ico: testBusinessIdentity.ico }))
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    expect(await documentsOf(context, paymentId)).toEqual([])
+    await runOn(context, phone, issueDueTaxDocuments())
+
+    expect(await documentsOf(context, paymentId)).toMatchObject([
+      { deviceId: phone },
+    ])
+  }, 20_000)
+
+  test("of two devices that give rates at once, one device's whole input stands and that device issues", async () => {
+    await using context = await createEetTestContext()
+    const billId = await billWithLinesWithoutRate(context, [
+      { name: "Dovoz", amount: 5_000 },
+      { name: "Balné", amount: 1_000 },
+    ])
+    await switchDocumentsOn(context, { vatPayer: true })
+    const { standard, reduced } = await createRates(context)
+    const paymentId = await settledOnTheTill(context, billId, 6_000)
+    const phoneRates = await ratesFor(context, paymentId, () => standard)
+    const tabletRates = await ratesFor(context, paymentId, () => reduced)
+    await anotherDeviceEmptiesTheIco(context)
+    const { evolu } = context.deps
+
+    await runOn(
+      context,
+      phone,
+      giveLineRates({ paymentId, lineRates: phoneRates })
+    )
+    evolu.setMutationBackdate(Date.now() - 60_000)
+    await runOn(
+      context,
+      tablet,
+      giveLineRates({ paymentId, lineRates: tabletRates })
+    )
+    evolu.setMutationBackdate(null)
+    await using run = testCreateRun(context.deps)
+    await run.orThrow(saveBusinessIdentity({ ico: testBusinessIdentity.ico }))
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    await runOn(context, tablet, issueDueTaxDocuments())
+    expect(await documentsOf(context, paymentId)).toEqual([])
+    await runOn(context, phone, issueDueTaxDocuments())
+
+    expect(await documentsOf(context, paymentId)).toMatchObject([
+      {
+        deviceId: phone,
+        content: {
+          lines: [{ ratePercentage: 2100 }, { ratePercentage: 2100 }],
+        },
+      },
+    ])
+  }, 20_000)
+
+  test("rates given over an input a newer app wrote keep what this app does not know", async () => {
+    await using context = await createEetTestContext()
+    const billId = await billWithLinesWithoutRate(context, [
+      { name: "Dovoz", amount: 5_000 },
+    ])
+    await switchDocumentsOn(context, { vatPayer: true })
+    const { standard } = await createRates(context)
+    const paymentId = await settledOnTheTill(context, billId, 5_000)
+    const lineRates = await ratesFor(context, paymentId, () => standard)
+    await anotherDeviceEmptiesTheIco(context)
+    await inputArrivesBySync(
+      context,
+      paymentId,
+      JSON.stringify({
+        deviceId: tablet,
+        lineRates: [],
+        buyer: { name: "Odběratel s.r.o." },
+      })
+    )
+
+    await runOn(context, phone, giveLineRates({ paymentId, lineRates }))
+
+    const [payment] = await context.deps.evolu.loadQuery(
+      paymentDocumentFactsQuery(paymentId)
+    )
+    await using run = testCreateRun(context.deps)
+    expect(
+      payment === undefined
+        ? null
+        : toPaymentDocumentFacts(
+            payment,
+            await run.ok(loadAccountDocumentFacts())
+          ).input
+    ).toEqual({
+      deviceId: phone,
+      lineRates,
+      buyer: { name: "Odběratel s.r.o." },
+    })
+  }, 15_000)
+
+  test("rates given over an input this app cannot read leave it as it was and issue nothing", async () => {
+    await using context = await createEetTestContext()
+    const billId = await billWithLinesWithoutRate(context, [
+      { name: "Dovoz", amount: 5_000 },
+    ])
+    await switchDocumentsOn(context, { vatPayer: true })
+    const { standard } = await createRates(context)
+    const paymentId = await settledOnTheTill(context, billId, 5_000)
+    const lineRates = await ratesFor(context, paymentId, () => standard)
+    const unreadable = JSON.stringify({
+      deviceId: tablet,
+      lineRates: { byItem: "a shape this app does not know" },
+    })
+    await inputArrivesBySync(context, paymentId, unreadable)
+
+    expect(
+      await runOn(context, phone, giveLineRates({ paymentId, lineRates }))
+    ).toBeNull()
+
+    const [payment] = await context.deps.evolu.loadQuery(
+      paymentDocumentFactsQuery(paymentId)
+    )
+    expect(payment?.inputJson).toBe(unreadable)
+    expect(await documentsOf(context, paymentId)).toEqual([])
+  }, 15_000)
+
+  test("the device named in rates that arrive by sync issues the document as they arrive", async () => {
+    await using context = await createEetTestContext()
+    const billId = await billWithLinesWithoutRate(context, [
+      { name: "Dovoz", amount: 5_000 },
+    ])
+    await switchDocumentsOn(context, { vatPayer: true })
+    const { standard } = await createRates(context)
+    await using _phone = await startJob(context, { deviceId: phone })
+    const paymentId = await settledOnTheTill(context, billId, 5_000)
+
+    await inputArrivesBySync(
+      context,
+      paymentId,
+      z.encode(TaxDocumentInputJson, {
+        deviceId: phone,
+        lineRates: await ratesFor(context, paymentId, () => standard),
+      })
+    )
+
+    await expect
+      .poll(() => documentsOf(context, paymentId))
+      .toMatchObject([
+        { deviceId: phone, content: { lines: [{ ratePercentage: 2100 }] } },
+      ])
+  }, 15_000)
+})
+
 describe("the documents overview", () => {
   test("counts what still waits and marks a waiting payment and one with two documents", async () => {
     await using context = await createEetTestContext()
@@ -1035,6 +1431,35 @@ describe("tax document issuing job: its trigger", () => {
       .poll(() => evolu.loadQuery(taxDocumentTriggerQuery))
       .toMatchObject([{ seatTown: "Praha" }])
     expect(before).toMatchObject({ seatTown: "Brno", claimCount: 1 })
+  }, 15_000)
+
+  test("moves when a document input arrives by sync, also with a timestamp older than the latest change", async () => {
+    await using context = await createEetTestContext()
+    const { evolu, evoluOwner } = context.deps
+    await switchDocumentsOn(context)
+    const paymentId = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, paymentId)
+    const [before] = await evolu.loadQuery(taxDocumentTriggerQuery)
+
+    evolu.setMutationBackdate(Date.now() - 3_600_000)
+    evolu.upsert(
+      "taxDocumentInput",
+      {
+        id: createTaxDocumentInputId(paymentId),
+        paymentId,
+        contentJson: z.encode(TaxDocumentInputJson, {
+          deviceId: phone,
+          lineRates: [],
+        }),
+      },
+      { owner: evoluOwner }
+    )
+    evolu.setMutationBackdate(null)
+
+    await expect
+      .poll(() => evolu.loadQuery(taxDocumentTriggerQuery))
+      .toMatchObject([{ inputCount: 1 }])
+    expect(before).toMatchObject({ inputCount: 0 })
   }, 15_000)
 
   test("is the job the app runs, and the CLI does not", () => {

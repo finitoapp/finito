@@ -285,14 +285,14 @@ describe("draftDocument for a VAT payer", () => {
   })
 
   test("waits for the rate of a line that has none and names the line", () => {
-    expect(
-      draft({
-        goods: [espresso, goodsLine("Dovoz", 1, 9_000, null)],
-        amount: 15_500,
-      })
-    ).toEqual({
+    const delivery = goodsLine("Dovoz", 1, 9_000, null)
+
+    expect(draft({ goods: [espresso, delivery], amount: 15_500 })).toEqual({
       ok: false,
-      error: { reason: "lineWithoutRate", lineNames: ["Dovoz"] },
+      error: {
+        reason: "lineWithoutRate",
+        lines: [{ itemId: delivery.itemId, name: "Dovoz" }],
+      },
     })
   })
 

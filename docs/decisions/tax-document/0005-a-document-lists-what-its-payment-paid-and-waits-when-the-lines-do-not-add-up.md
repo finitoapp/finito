@@ -71,6 +71,8 @@ for a combined price), and Qerko's receipt does it (`qerko/0014`).
   paid, and until then the merchant issues that document outside the app
   (`tax-document/0009`).
 - A keypad sale's one line, "Zboží a služby", is on the tax adviser's list.
+- Since `tax-document/0012` a line without a rate takes the rate staff gave
+  on the payment detail, and the document splits it at that rate.
 
 ## Enforced by
 

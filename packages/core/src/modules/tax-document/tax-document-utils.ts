@@ -1,3 +1,4 @@
+import { createIdFromString } from "@evolu/common"
 import { z } from "zod"
 
 import { jsonCodec } from "../../zod-utils.ts"
@@ -23,6 +24,7 @@ import {
   type FrozenLine,
   lineKeypadPaymentPaid,
   linesBillPaymentPaid,
+  withGivenRates,
 } from "./tax-document-line-utils.ts"
 import type { PaymentDocumentFactsRow } from "./tax-document-queries.ts"
 import {
@@ -37,6 +39,9 @@ import {
   TaxDocumentContentSchema,
   type TaxDocumentDraft,
   type TaxDocumentId,
+  type TaxDocumentInput,
+  type TaxDocumentInputId,
+  TaxDocumentInputSchema,
 } from "./tax-document-types.ts"
 
 export const TaxDocumentContentJson = jsonCodec(TaxDocumentContentSchema)
@@ -47,6 +52,21 @@ export const readDocumentContent = (
   const decoded = z.safeDecode(TaxDocumentContentJson, contentJson)
   return decoded.success ? decoded.data : null
 }
+
+export const TaxDocumentInputJson = jsonCodec(TaxDocumentInputSchema)
+
+export const readDocumentInput = (
+  inputJson: string | null
+): TaxDocumentInput | null => {
+  if (inputJson === null) return null
+  const decoded = z.safeDecode(TaxDocumentInputJson, inputJson)
+  return decoded.success ? decoded.data : null
+}
+
+export const createTaxDocumentInputId = (
+  paymentId: PaymentId
+): TaxDocumentInputId =>
+  createIdFromString<"TaxDocumentInput">(`taxDocumentInput:${paymentId}`)
 
 export interface AccountDocumentFacts {
   readonly legalEntity: LegalEntityRow | undefined
@@ -67,7 +87,8 @@ export interface PaymentDocumentFacts extends AccountDocumentFacts {
     | "canceledAt"
     | "confirmedPaidAt"
     | "keypadTaxRateId"
-  >
+  > &
+    Pick<PaymentDocumentFactsRow, "createdAt">
   readonly claims: ReadonlyArray<SettlementClaim>
   readonly cashReceivedAmount: NonNegativeInteger | null
   readonly frozenLines: ReadonlyArray<FrozenLine>
@@ -75,34 +96,41 @@ export interface PaymentDocumentFacts extends AccountDocumentFacts {
     TaxDocumentContent,
     "lines" | "tipLines"
   > | null>
+  readonly input: TaxDocumentInput | null
+  readonly unreadableInput: boolean
 }
 
 export const toPaymentDocumentFacts = (
   payment: PaymentDocumentFactsRow,
   account: AccountDocumentFacts
-): PaymentDocumentFacts => ({
-  payment,
-  claims: payment.claims.map((claim) => ({
-    accountTransactionId: claim.accountTransactionId,
-    deviceId: claim.deviceId,
-    claimedAt: claim.claimedAt,
-    kind: claim.kind,
-    money: toPaymentCurrencyAmount({
+): PaymentDocumentFacts => {
+  const input = readDocumentInput(payment.inputJson)
+  return {
+    payment,
+    claims: payment.claims.map((claim) => ({
       accountTransactionId: claim.accountTransactionId,
-      amount: claim.amount,
-      currency: claim.currency,
-      paymentAmount: payment.amount,
-      paymentCurrency: payment.currency,
-      paymentAmountSats: claim.paymentAmountSats,
-    }),
-  })),
-  cashReceivedAmount: payment.cashReceivedAmount,
-  frozenLines: payment.frozenLines,
-  otherDocumentsOfBill: payment.documentsOfBill
-    .filter((document) => document.paymentId !== payment.id)
-    .map((document) => readDocumentContent(document.contentJson)),
-  ...account,
-})
+      deviceId: claim.deviceId,
+      claimedAt: claim.claimedAt,
+      kind: claim.kind,
+      money: toPaymentCurrencyAmount({
+        accountTransactionId: claim.accountTransactionId,
+        amount: claim.amount,
+        currency: claim.currency,
+        paymentAmount: payment.amount,
+        paymentCurrency: payment.currency,
+        paymentAmountSats: claim.paymentAmountSats,
+      }),
+    })),
+    cashReceivedAmount: payment.cashReceivedAmount,
+    frozenLines: payment.frozenLines,
+    otherDocumentsOfBill: payment.documentsOfBill
+      .filter((document) => document.paymentId !== payment.id)
+      .map((document) => readDocumentContent(document.contentJson)),
+    input,
+    unreadableInput: payment.inputJson !== null && input === null,
+    ...account,
+  }
+}
 
 export type PaymentDocumentState =
   | { readonly type: "none" }
@@ -159,14 +187,14 @@ export const derivePaymentDocumentState = (
     payment,
     settlement,
     cashReceivedAmount: facts.cashReceivedAmount,
-    lines,
+    lines: withGivenRates(lines, facts.input?.lineRates ?? []),
     identity: legalEntity,
     taxRates: facts.taxRates,
   })
   return draft.ok
     ? {
         type: "due",
-        owner: documentOwner(payment, settlement),
+        owner: documentOwner(payment, settlement, facts.input),
         settlement,
         draft: draft.value,
       }

@@ -66,6 +66,9 @@ A refund changes no document and issues none.
 - A guest who paid in Qerko and whose document waits holds no statement of
   VAT until the merchant issues the document outside the app
   (`qerko/0016`).
+- Since `tax-document/0012` staff gives a line's rate on the payment
+  detail, and a document that waits for a rate no longer says it must be
+  issued outside the app.
 
 ## Enforced by
 
@@ -81,7 +84,6 @@ A refund changes no document and issues none.
 - `packages/app-shared/src/payment-documents.test.ts > paymentDocumentNotices > says a payment has two documents and the surplus one is corrected outside the app`
 - `packages/app-shared/src/payment-documents.test.ts > paymentDocumentNotices > says how much arrived after the document and that a refund of goods needs a correction outside the app`
 - `packages/app-shared/src/payment-documents.test.ts > paymentDocumentNotices > says which device issues a document that is not issued yet, or that none does`
-- `apps/web-app/src/features/activity/payment-detail-documents.test.tsx > PaymentDetailDocuments > names the line without a rate and says the document must be issued outside the app`
 - `apps/web-app/src/features/activity/payment-detail-documents.test.tsx > PaymentDetailDocuments > says a document above 10 000 Kč needs its buyer and must be issued outside the app`
 - `apps/web-app/src/features/activity/payment-detail-documents.test.tsx > PaymentDetailDocuments > says the items of a payment of part of its bill must be named, outside the app`
 - `apps/web-app/src/features/activity/payment-detail-documents.test.tsx > PaymentDetailDocuments > says no device issues the document of a payment the CLI created`

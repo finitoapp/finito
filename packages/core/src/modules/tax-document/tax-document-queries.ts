@@ -81,6 +81,11 @@ const paymentsWithDocumentFacts = (db: AppDatabase) =>
         .onRef("paymentCashRegister.id", "=", "payment.id")
         .on("paymentCashRegister.isDeleted", "is not", sqliteTrue)
     )
+    .leftJoin("taxDocumentInput", (join) =>
+      join
+        .onRef("taxDocumentInput.paymentId", "=", "payment.id")
+        .on("taxDocumentInput.isDeleted", "is not", sqliteTrue)
+    )
     .select([
       "payment.id",
       "payment.deviceId",
@@ -93,6 +98,7 @@ const paymentsWithDocumentFacts = (db: AppDatabase) =>
       "payment.keypadTaxRateId",
       "payment.createdAt",
       "paymentCashRegister.receivedAmount as cashReceivedAmount",
+      "taxDocumentInput.contentJson as inputJson",
     ])
     .select((expression) => [
       evoluJsonArrayFrom(
@@ -315,6 +321,12 @@ export const taxDocumentTriggerQuery = createQuery((db) =>
       kyselySql<number>`(select count(*) from "taxDocument")`.as(
         "documentCount"
       ),
+      kyselySql<number>`(select count(*) from "taxDocumentInput")`.as(
+        "inputCount"
+      ),
+      kyselySql<
+        string | null
+      >`(select max("updatedAt") from "taxDocumentInput")`.as("inputUpdatedAt"),
       kyselySql<
         number | null
       >`(select max("confirmedPaidAt") from "payment")`.as(

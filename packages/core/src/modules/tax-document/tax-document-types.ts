@@ -2,10 +2,16 @@ import { id } from "@evolu/common"
 import { z } from "zod"
 
 import { standardSchemaToZod } from "../../zod-utils.ts"
+import { type DeviceId, DeviceIdRaw } from "../device/device-types.ts"
+import { type TaxRateId, TaxRateIdRaw } from "../tax-rate/tax-rate-types.ts"
 
 export const TaxDocumentIdRaw = id("TaxDocument")
 export const TaxDocumentId = standardSchemaToZod(TaxDocumentIdRaw)
 export type TaxDocumentId = typeof TaxDocumentIdRaw.Output
+
+export const TaxDocumentInputIdRaw = id("TaxDocumentInput")
+export const TaxDocumentInputId = standardSchemaToZod(TaxDocumentInputIdRaw)
+export type TaxDocumentInputId = typeof TaxDocumentInputIdRaw.Output
 
 export const SeriesCodeSchema = z
   .string()
@@ -105,3 +111,15 @@ export type TaxDocumentDraft = Omit<
   TaxDocumentContent,
   "number" | "issuedOn" | "issuedAtTime" | "suppliedOn"
 >
+
+const GivenLineRateSchema = z.object({
+  itemId: z.string().nullable(),
+  taxRateId: z.custom<TaxRateId>((value) => TaxRateIdRaw.is(value)),
+})
+export type GivenLineRate = z.output<typeof GivenLineRateSchema>
+
+export const TaxDocumentInputSchema = z.looseObject({
+  deviceId: z.custom<DeviceId>((value) => DeviceIdRaw.is(value)),
+  lineRates: z.array(GivenLineRateSchema),
+})
+export type TaxDocumentInput = z.output<typeof TaxDocumentInputSchema>

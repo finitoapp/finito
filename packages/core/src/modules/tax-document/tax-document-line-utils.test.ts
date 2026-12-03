@@ -9,6 +9,7 @@ import {
   linesBillPaymentPaid,
   type PaidLines,
   paidLinesAddUpTo,
+  withGivenRates,
 } from "./tax-document-line-utils.ts"
 
 const standard = createIdFromString<"TaxRate">("standard") as TaxRateId
@@ -175,5 +176,31 @@ describe("lineKeypadPaymentPaid", () => {
       },
     ])
     expect(paidLinesAddUpTo(paid, 12_000)).toBe(true)
+  })
+})
+
+describe("withGivenRates", () => {
+  test("gives a line without a rate the rate staff gave and keeps the rate a line was sold at", () => {
+    const delivery = frozen("Dovoz", 1, 9_000, { taxRateId: null })
+    const paid = linesBillPaymentPaid([espresso, delivery], [])
+
+    expect(
+      withGivenRates(paid, [
+        { itemId: espresso.itemId, taxRateId: reduced },
+        { itemId: delivery.itemId, taxRateId: standard },
+      ]).goods
+    ).toMatchObject([
+      { name: "Espresso", taxRateId: standard },
+      { name: "Dovoz", taxRateId: standard },
+    ])
+  })
+
+  test("gives a keypad sale without a rate the rate staff gave", () => {
+    const paid = lineKeypadPaymentPaid({ goods: 5_000, keypadTaxRateId: null })
+
+    expect(
+      withGivenRates(paid, [{ itemId: null, taxRateId: reduced }]).goods
+    ).toMatchObject([{ name: "Zboží a služby", taxRateId: reduced }])
+    expect(withGivenRates(paid, []).goods).toMatchObject([{ taxRateId: null }])
   })
 })

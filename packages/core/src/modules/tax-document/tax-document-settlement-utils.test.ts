@@ -190,7 +190,8 @@ describe("documentOwner", () => {
     expect(
       documentOwner(
         { deviceId: phone },
-        settledBy(claim("cash", 120_000, 900, { deviceId: till }))
+        settledBy(claim("cash", 120_000, 900, { deviceId: till })),
+        null
       )
     ).toBe(till)
   })
@@ -199,7 +200,8 @@ describe("documentOwner", () => {
     expect(
       documentOwner(
         { deviceId: phone },
-        settledBy(claim("transfer", 120_000, 900, { deviceId: null }))
+        settledBy(claim("transfer", 120_000, 900, { deviceId: null })),
+        null
       )
     ).toBe(phone)
   })
@@ -208,8 +210,26 @@ describe("documentOwner", () => {
     expect(
       documentOwner(
         { deviceId: null },
-        settledBy(claim("transfer", 120_000, 900, { deviceId: null }))
+        settledBy(claim("transfer", 120_000, 900, { deviceId: null })),
+        null
       )
     ).toBeNull()
+  })
+
+  test("is the device on which staff last gave what the document waited for", () => {
+    expect(
+      documentOwner(
+        { deviceId: till },
+        settledBy(claim("cash", 120_000, 900, { deviceId: till })),
+        { deviceId: phone }
+      )
+    ).toBe(phone)
+    expect(
+      documentOwner(
+        { deviceId: null },
+        settledBy(claim("transfer", 120_000, 900, { deviceId: null })),
+        { deviceId: phone }
+      )
+    ).toBe(phone)
   })
 })

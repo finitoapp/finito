@@ -137,6 +137,8 @@ counting as no permissions.
   with the row this device has synced. An older app, which knows nothing of
   discounts, checks nothing (catalog/0002).
 - The AI assistant stays under `activity`, knowingly, as in access/0008.
+- Since `tax-document/0012` `confirm` also gates giving what a document
+  waits for, the VAT rate of a line sold without one.
 - End-to-end tests hold the gates where staff take money, the statistics
   gate and the catalog gate. The remaining action gates (excess
   settlement, confirming a payment or bill despite a cancellation, the bill

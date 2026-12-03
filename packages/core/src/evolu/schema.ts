@@ -130,6 +130,7 @@ import { table } from "../modules/table/table.ts"
 import {
   taxDocument,
   taxDocumentIndexes,
+  taxDocumentInput,
 } from "../modules/tax-document/tax-document.ts"
 import { taxRate, taxRateIndexes } from "../modules/tax-rate/tax-rate.ts"
 import {
@@ -190,6 +191,7 @@ export const AppSchema = {
   paymentLastNumber,
   reconciliationClaim,
   taxDocument,
+  taxDocumentInput,
   appSettings,
   paymentNumberSeries,
   fioPlugin,

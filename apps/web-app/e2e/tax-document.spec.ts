@@ -1,5 +1,11 @@
 import type { Page } from "@playwright/test"
-import { addCatalogItem, addTaxRate, startNewBill } from "./support/bill.ts"
+import {
+  addCatalogItem,
+  addTaxRate,
+  startBillWithCoffee,
+  startNewBill,
+} from "./support/bill.ts"
+import { simulateBillModifiedDuringPayment } from "./support/collisions.ts"
 import { setUpDocuments } from "./support/documents.ts"
 import { expect, test } from "./support/fixtures.ts"
 import { nameParam, translate, translateValue } from "./support/i18n.ts"
@@ -13,7 +19,7 @@ import { markCashPaidAndSettle } from "./support/payment.ts"
 
 const espresso = "Espresso"
 const croissant = "Croissant"
-const cake = "Domácí koláč"
+const manualAmount = "e2e: concurrent addition"
 
 const addBrick = (page: Page, name: string) =>
   page.getByRole("button", { name: nameParam("bill.brick.add.aria", name) })
@@ -24,6 +30,11 @@ const itemsOnBill = (page: Page, count: number) =>
     .first()
 
 const documentCard = (page: Page) => page.getByTestId("payment-detail-document")
+
+const chooseRatesButton = (page: Page) =>
+  documentCard(page).getByRole("button", {
+    name: translate("en", "paymentDetail.taxDocument.chooseRates"),
+  })
 
 async function gotoHome(page: Page): Promise<void> {
   await page.goto("/", { waitUntil: "domcontentloaded" })
@@ -96,38 +107,44 @@ test("a VAT payer's cash payment gets a simplified tax document, read on the pay
   })
 })
 
-test("a line without a VAT rate keeps the document waiting, and the payment detail names the line", async ({
+test("a manual amount without a VAT rate waits until staff gives its rate on the payment detail, and the document lists it at that rate", async ({
   page,
 }) => {
   test.slow()
   await seedOnboarding(page, "en", { fiatCurrency: "CZK" })
   await addTaxRate(page, "en", { name: "Standard rate", rate: "21" })
-  await addCatalogItem(page, "en", { name: cake, price: "65" })
+  await addCatalogItem(page, "en", {
+    name: "Coffee",
+    price: "65",
+    taxRateName: "Standard rate",
+  })
   await setUpDocuments(page, { vatPayer: true, switchOn: false })
+  let paymentDetailPath = ""
 
-  await test.step("a bill opened before documents were on takes an item without a rate", async () => {
-    await gotoHome(page)
-    await startNewBill(page, "en")
-    await addBrick(page, cake).click()
-    await expect(itemsOnBill(page, 1)).toBeVisible()
+  await test.step("a bill opened before documents were on gets a manual amount without a rate from another device", async () => {
+    const billId = await startBillWithCoffee(page, "en")
+    await simulateBillModifiedDuringPayment(page, billId, "add")
+    await expect(itemsOnBill(page, 2)).toBeVisible()
     await waitForLocalWriteToSettle(page)
   })
 
   await test.step("documents are switched on and the bill is paid in cash", async () => {
     await setUpDocuments(page, { vatPayer: true, switchOn: true })
     await chargeInCashAndOpenThePayment(page)
+    paymentDetailPath = new URL(page.url()).pathname
   })
 
-  await test.step("the payment detail names the line and says the document must be issued outside the app", async () => {
+  await test.step("the payment detail names the manual amount and offers to choose its rate, never outside the app", async () => {
     const card = documentCard(page)
 
     await expect(card).toContainText(
       translate("en", "paymentDetail.taxDocument.wait.lineWithoutRate").replace(
         "{lines}",
-        cake
+        manualAmount
       )
     )
-    await expect(card).toContainText(
+    await expect(chooseRatesButton(page)).toBeVisible()
+    await expect(card).not.toContainText(
       translate("en", "paymentDetail.taxDocument.outsideApp")
     )
     await expect(card).not.toContainText("Zjednodušený daňový doklad")
@@ -138,5 +155,31 @@ test("a line without a VAT rate keeps the document waiting, and the payment deta
     await expect(
       page.getByText(translate("en", "paymentHistory.documentWaits"))
     ).toBeVisible()
+  })
+
+  await test.step("staff chooses 21 % for the manual amount and the document is issued at that rate", async () => {
+    await gotoPage(page, paymentDetailPath, "en", "paymentDetail.title")
+    await chooseRatesButton(page).click()
+    const rateQuestion = page.getByRole("alertdialog")
+    await expect(rateQuestion).toContainText(
+      translate("en", "taxRatePrompt.line.title")
+    )
+    await expect(rateQuestion).toContainText(manualAmount)
+    await rateQuestion
+      .getByRole("button", { name: "Standard rate (21%)" })
+      .click()
+
+    const card = documentCard(page)
+    await expect(card).toContainText("Zjednodušený daňový doklad")
+    await expect(card).toContainText(`1× ${manualAmount}`)
+    await expect(card).toContainText(/21 %\s*56,20\s*11,80\s*68,00/)
+    await expect(chooseRatesButton(page)).toHaveCount(0)
+  })
+
+  await test.step("the payment history no longer marks the payment", async () => {
+    await gotoPage(page, "/activity", "en", "activity.title")
+    await expect(
+      page.getByText(translate("en", "paymentHistory.documentWaits"))
+    ).toHaveCount(0)
   })
 })
