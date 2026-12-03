@@ -73,7 +73,7 @@ where it is specified; the specification wins over this page.
   library: names, synonyms, related products, VAT per country and a
   picture, never a price. A catalog item made from one keeps its id in
   `libraryProductId`, through which its picture is shown
-  (`docs/decisions/catalog/0006`); it is otherwise an ordinary catalog item,
+  (`docs/decisions/catalog/0009`); it is otherwise an ordinary catalog item,
   and editing it never changes the library product.
 - **Starter pack** (`starterPack`) — a named set of library products
   (Café, Bistro, Bar) onboarding offers a new account that sells from

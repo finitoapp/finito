@@ -248,7 +248,7 @@ function CreateForm({
             autoFocus
             placeholder={t("catalog.items.form.name.placeholder")}
             onChangeText={(next) => {
-              libraryFields.typeName(next)
+              libraryFields.setName(next)
               clear("name")
             }}
             onChoose={(product) => {

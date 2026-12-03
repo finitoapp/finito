@@ -1,6 +1,6 @@
 # 0006 An item's picture comes only from the product library, by its libraryProductId
 
-Status: accepted
+Status: superseded by catalog/0009
 Date: 2026-11-16
 
 ## Context

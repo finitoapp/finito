@@ -17,7 +17,7 @@ import { fontSize } from "../../theme/tokens.ts"
 const FORM_PICTURE_SIZE = 64
 
 /**
- * The library product an item form's item comes from (catalog/0006): its
+ * The library product an item form's item comes from (catalog/0009): its
  * picture when it has one, and in every case a line naming the product, so
  * a link stays visible without a picture, with "Unlink from library", which
  * sets `libraryProductId` to `null`: the create forms forget the product

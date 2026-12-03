@@ -295,7 +295,7 @@ export function NewCatalogItemPage() {
                 invalid={error("name") !== undefined}
                 disabled={pending}
                 onChangeText={(next) => {
-                  libraryFields.typeName(next)
+                  libraryFields.setName(next)
                   clearError("name")
                 }}
                 onChoose={(product) => {
