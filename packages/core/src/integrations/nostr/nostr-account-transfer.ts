@@ -14,7 +14,11 @@ import { z } from "zod"
 import type { DateDep } from "../../deps.ts"
 import { DeviceId } from "../../modules/device/device-types.ts"
 import { MasterKeySchema } from "../../modules/shared/key-derivation.ts"
-import { encodePairUri, type PairUri } from "../../modules/shared/payky-uri.ts"
+import {
+  encodeSessionUri,
+  type PairUri,
+  type PaykyUriType,
+} from "../../modules/shared/payky-uri.ts"
 import {
   NonEmptyString255Schema,
   WssUrlSchema,
@@ -36,7 +40,8 @@ import {
  * `payky:pair` QR with an ephemeral pubkey and a session secret `s`, the
  * target answers over a Nostr relay, the user types the target's code into
  * the source, and only then does the master key travel, NIP-44-encrypted
- * between two throwaway keys.
+ * between two throwaway keys. The same session moves a cash-register
+ * certificate from a computer under its own purpose (eet/0016).
  *
  * Ephemeral keys and `s` live in the session's closure only — never in
  * storage, logs or errors — and are zeroed when it ends. JS cannot promise
@@ -109,6 +114,21 @@ export const createTransferPayload = (account: {
   ].slice(0, 8),
 })
 
+/**
+ * What a session moves: the `payky:` type its QR carries, which also keys
+ * its proofs and code, so a QR of one purpose never starts a session of
+ * another (eet/0016), and the schema the target holds the payload to.
+ */
+export interface TransferPurpose<P> {
+  readonly uriType: PaykyUriType
+  readonly schema: z.ZodType<P>
+}
+
+export const accountTransferPurpose: TransferPurpose<TransferPayload> = {
+  uriType: "pair",
+  schema: TransferPayloadSchema,
+}
+
 const Hex32Schema = z.string().regex(/^[0-9a-f]{64}$/u)
 const AbortMessageSchema = z.object({
   t: z.literal("abort"),
@@ -145,7 +165,7 @@ type Message =
       readonly deviceId?: DeviceId | undefined
     }
   | { readonly t: "ready" }
-  | { readonly t: "payload"; readonly data: TransferPayload }
+  | { readonly t: "payload"; readonly data: unknown }
   | { readonly t: "ack" }
   | { readonly t: "abort"; readonly reason: TransferAbortReason }
 
@@ -165,24 +185,34 @@ const keyedHash = (
     )
   )
 
-/** Proves a `hello` comes from someone who saw the QR; 64 hex. */
+/**
+ * Proves a `hello` comes from someone who saw the QR; 64 hex. Keyed by the
+ * purpose's type, `pair` by default, so the labels of account/0012 hold.
+ */
 export const computeHelloProof = (
   sessionSecret: Uint8Array,
   sourcePubkey: string,
-  targetPubkey: string
+  targetPubkey: string,
+  uriType: PaykyUriType = "pair"
 ): string =>
   bytesToHex(
-    keyedHash("payky:pair:hello:v1", sessionSecret, sourcePubkey, targetPubkey)
+    keyedHash(
+      `payky:${uriType}:hello:v1`,
+      sessionSecret,
+      sourcePubkey,
+      targetPubkey
+    )
   )
 
 /** The six digits both sides compute and neither sends. */
 export const computeTransferCode = (
   sessionSecret: Uint8Array,
   sourcePubkey: string,
-  targetPubkey: string
+  targetPubkey: string,
+  uriType: PaykyUriType = "pair"
 ): string => {
   const hash = keyedHash(
-    "payky:pair:code:v1",
+    `payky:${uriType}:code:v1`,
     sessionSecret,
     sourcePubkey,
     targetPubkey
@@ -306,6 +336,15 @@ const createChannel = (
   return { pubkey, send, open, close }
 }
 
+interface TransferTargetOptions {
+  readonly pair: PairUri
+  /**
+   * This device, so the source can set what it may do (access/0013) and
+   * tell this device scanning again from a second one (account/0012).
+   */
+  readonly deviceId?: DeviceId | undefined
+}
+
 export type TransferSourceState =
   | {
       readonly phase: "waiting"
@@ -351,18 +390,37 @@ export interface TransferSource {
  * whose `hello` proves it saw it, and sends the payload once the user typed
  * that device's code. A second device ends the session as a conflict; the
  * locked device scanning again under a new key moves the lock to it
- * (account/0012). Every state change goes to `onState`.
+ * (account/0012). Every state change goes to `onState`. Without a
+ * `purpose` it sends an account.
  */
-export const startTransferSource = (
+export function startTransferSource(
   deps: NostrDep & DateDep,
-  {
-    payload,
-    onState,
-  }: {
+  options: {
     readonly payload: TransferPayload
     readonly onState: (state: TransferSourceState) => void
   }
-): TransferSource => {
+): TransferSource
+export function startTransferSource<P>(
+  deps: NostrDep & DateDep,
+  options: {
+    readonly purpose: TransferPurpose<P>
+    readonly payload: P
+    readonly onState: (state: TransferSourceState) => void
+  }
+): TransferSource
+export function startTransferSource(
+  deps: NostrDep & DateDep,
+  {
+    purpose = accountTransferPurpose,
+    payload,
+    onState,
+  }: {
+    readonly purpose?: TransferPurpose<unknown>
+    readonly payload: unknown
+    readonly onState: (state: TransferSourceState) => void
+  }
+): TransferSource {
+  const { uriType } = purpose
   const relays = deps.nostr.relays.slice(0, 2)
   const sessionSecret = randomBytes(16)
   const secretKey = generateSecretKey()
@@ -370,7 +428,7 @@ export const startTransferSource = (
   const helloPubkeys = new Set<string>()
   let state: TransferSourceState = {
     phase: "waiting",
-    uri: encodePairUri({
+    uri: encodeSessionUri(uriType, {
       pk: nostrPublicKey(secretKey),
       s: bytesToHex(sessionSecret),
       r: relays,
@@ -450,7 +508,7 @@ export const startTransferSource = (
     if (
       !constantTimeEqual(
         proof,
-        computeHelloProof(sessionSecret, channel.pubkey, pubkey)
+        computeHelloProof(sessionSecret, channel.pubkey, pubkey, uriType)
       )
     ) {
       return
@@ -516,7 +574,12 @@ export const startTransferSource = (
   const submitCode = (code: string) => {
     if (state.phase !== "locked" || lockedPubkey === null) return
     const target = lockedPubkey
-    const expected = computeTransferCode(sessionSecret, channel.pubkey, target)
+    const expected = computeTransferCode(
+      sessionSecret,
+      channel.pubkey,
+      target,
+      uriType
+    )
     if (!constantTimeEqual(code.replace(/\s/gu, ""), expected)) {
       const attemptsLeft = state.attemptsLeft - 1
       if (attemptsLeft > 0) {
@@ -572,10 +635,10 @@ export const startTransferSource = (
   return { submitCode, cancel }
 }
 
-export type TransferTargetState =
+export type TransferTargetState<P = TransferPayload> =
   | { readonly phase: "connecting" }
   | { readonly phase: "code"; readonly code: string }
-  | { readonly phase: "received"; readonly payload: TransferPayload }
+  | { readonly phase: "received"; readonly payload: P }
   | {
       readonly phase: "failed"
       readonly reason: TransferAbortReason | "network" | "invalid"
@@ -585,26 +648,40 @@ export type TransferTargetState =
  * The new device: answers a scanned QR with a `hello`, shows the code once
  * the source confirms it locked onto this device, and hands over the
  * payload. Anything not signed by the QR's key is dropped, and nothing at
- * all is read after a valid payload.
+ * all is read after a valid payload. Without a `purpose` it receives an
+ * account; `pair` must come from a QR of the same purpose.
  */
-export const startTransferTarget = (
+export function startTransferTarget(
   deps: NostrDep & DateDep,
-  {
-    pair,
-    deviceId,
-    onState,
-  }: {
-    readonly pair: PairUri
-    /**
-     * This device, so the source can set what it may do (access/0013) and
-     * tell this device scanning again from a second one (account/0012).
-     */
-    readonly deviceId?: DeviceId | undefined
+  options: TransferTargetOptions & {
     readonly onState: (state: TransferTargetState) => void
   }
-): { readonly cancel: () => void } => {
+): { readonly cancel: () => void }
+export function startTransferTarget<P>(
+  deps: NostrDep & DateDep,
+  options: TransferTargetOptions & {
+    readonly purpose: TransferPurpose<P>
+    readonly onState: (state: TransferTargetState<P>) => void
+  }
+): { readonly cancel: () => void }
+export function startTransferTarget(
+  deps: NostrDep & DateDep,
+  {
+    purpose = accountTransferPurpose,
+    pair,
+    deviceId,
+    onState: onTypedState,
+  }: TransferTargetOptions & {
+    readonly purpose?: TransferPurpose<unknown>
+    readonly onState: (state: TransferTargetState<never>) => void
+  }
+): { readonly cancel: () => void } {
+  const { uriType, schema } = purpose
+  // Each overload pairs `onState` with the purpose whose schema checks the
+  // payload it is handed.
+  const onState = onTypedState as (state: TransferTargetState<unknown>) => void
   const sessionSecret = hexToBytes(pair.s)
-  let state: TransferTargetState = { phase: "connecting" }
+  let state: TransferTargetState<unknown> = { phase: "connecting" }
   const timers = new Set<ReturnType<typeof setTimeout>>()
   let helloAccepted = false
   let helloRejections = 0
@@ -613,7 +690,7 @@ export const startTransferTarget = (
   const after = (ms: number, callback: () => void) => {
     timers.add(setTimeout(callback, ms))
   }
-  const finish = (next: TransferTargetState) => {
+  const finish = (next: TransferTargetState<unknown>) => {
     for (const timer of timers) clearTimeout(timer)
     channel.close()
     sessionSecret.fill(0)
@@ -640,13 +717,18 @@ export const startTransferTarget = (
         if (state.phase !== "connecting") return
         state = {
           phase: "code",
-          code: computeTransferCode(sessionSecret, pair.pk, channel.pubkey),
+          code: computeTransferCode(
+            sessionSecret,
+            pair.pk,
+            channel.pubkey,
+            uriType
+          ),
         }
         onState(state)
         return
       }
       if (state.phase !== "code") return
-      const payload = TransferPayloadSchema.safeParse(message.data)
+      const payload = schema.safeParse(message.data)
       if (!payload.success) {
         finish({ phase: "failed", reason: "invalid" })
         return
@@ -663,7 +745,7 @@ export const startTransferTarget = (
 
   const hello: Message = {
     t: "hello",
-    proof: computeHelloProof(sessionSecret, pair.pk, channel.pubkey),
+    proof: computeHelloProof(sessionSecret, pair.pk, channel.pubkey, uriType),
     ...(deviceId === undefined ? {} : { deviceId }),
   }
   // Repeated under the same key until `ready`: a `hello` lost on the way, or

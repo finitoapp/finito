@@ -14,7 +14,11 @@ import { WssUrlSchema } from "./schema.ts"
 const HexSchema = (bytes: number) =>
   z.string().regex(new RegExp(`^[0-9a-f]{${bytes * 2}}$`, "u"))
 
-/** `pair` v1: the source's ephemeral pubkey, session secret and relays. */
+/**
+ * A transfer session's v1 fields: the source's ephemeral pubkey, session
+ * secret and relays. `pair` moves an account (account/0012), `eet-cert` a
+ * cash-register certificate from a computer (eet/0016).
+ */
 const PairUriV1Schema = z.object({
   pk: HexSchema(32),
   s: HexSchema(16),
@@ -24,13 +28,14 @@ const PairUriV1Schema = z.object({
 /** Every registered type with the schema of each version it reads. */
 const paykyUriTypes = {
   pair: { 1: PairUriV1Schema },
+  "eet-cert": { 1: PairUriV1Schema },
 } as const
 
 export type PaykyUriType = keyof typeof paykyUriTypes
 
 export type PairUri = z.output<typeof PairUriV1Schema>
 
-export type PaykyUri = { readonly type: "pair"; readonly v: 1 } & PairUri
+export type PaykyUri = { readonly type: PaykyUriType; readonly v: 1 } & PairUri
 
 /** Params that may repeat; every other one is read once. */
 const repeatedParams: ReadonlySet<string> = new Set(["r"])
@@ -101,24 +106,43 @@ export const parsePaykyUri = (
     : err(createInvalidPaykyUriError())
 }
 
-/** A `payky:pair` code, or why the text is not one. */
-export const parsePairUri = (
-  text: string
+/**
+ * A transfer session's code of `expected` type, or why the text is not one:
+ * a session of another purpose never starts this one (eet/0016).
+ */
+export const parseSessionUri = (
+  text: string,
+  expected: PaykyUriType
 ): Result<PairUri, PaykyUriError | WrongPaykyUriTypeError> => {
   const parsed = parsePaykyUri(text)
   if (!parsed.ok) return parsed
   const { type, v: _v, ...pair } = parsed.value
-  return type === "pair"
+  return type === expected
     ? ok(pair)
     : err(createWrongPaykyUriTypeError({ paykyType: type }))
+}
+
+/** A `payky:pair` code, or why the text is not one. */
+export const parsePairUri = (
+  text: string
+): Result<PairUri, PaykyUriError | WrongPaykyUriTypeError> =>
+  parseSessionUri(text, "pair")
+
+export const encodeSessionUri = (
+  type: PaykyUriType,
+  pair: {
+    readonly pk: string
+    readonly s: string
+    readonly r: ReadonlyArray<string>
+  }
+): string => {
+  const params = new URLSearchParams({ v: "1", pk: pair.pk, s: pair.s })
+  for (const relay of pair.r) params.append("r", relay)
+  return `payky:${type}?${params.toString()}`
 }
 
 export const encodePairUri = (pair: {
   readonly pk: string
   readonly s: string
   readonly r: ReadonlyArray<string>
-}): string => {
-  const params = new URLSearchParams({ v: "1", pk: pair.pk, s: pair.s })
-  for (const relay of pair.r) params.append("r", relay)
-  return `payky:pair?${params.toString()}`
-}
+}): string => encodeSessionUri("pair", pair)

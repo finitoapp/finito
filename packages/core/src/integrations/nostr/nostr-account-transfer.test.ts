@@ -241,6 +241,21 @@ describe("transfer code", () => {
       computeHelloProof(secret, source, target)
     )
   })
+
+  test("depends on the purpose, which keeps the account's labels", () => {
+    expect(computeHelloProof(secret, source, target, "pair")).toBe(
+      computeHelloProof(secret, source, target)
+    )
+    expect(computeTransferCode(secret, source, target, "pair")).toBe(
+      computeTransferCode(secret, source, target)
+    )
+    expect(computeHelloProof(secret, source, target, "eet-cert")).not.toBe(
+      computeHelloProof(secret, source, target)
+    )
+    expect(computeTransferCode(secret, source, target, "eet-cert")).not.toBe(
+      computeTransferCode(secret, source, target)
+    )
+  })
 })
 
 describe("transfer payload", () => {
