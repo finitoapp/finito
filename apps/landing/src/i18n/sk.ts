@@ -1,4 +1,5 @@
 import type { TranslationKey } from "./en.ts"
+import { skCertificate } from "./sk/certificate.ts"
 import { skCommon } from "./sk/common.ts"
 import { skLanding } from "./sk/landing.ts"
 import { skPrivacy } from "./sk/privacy.ts"
@@ -8,4 +9,5 @@ export const sk = {
   ...skLanding,
   ...skPrivacy,
   ...skTerminal,
+  ...skCertificate,
 } as const satisfies Record<TranslationKey, string>

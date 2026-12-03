@@ -387,6 +387,12 @@ describe("renderLandingDocument", () => {
     }
   })
 
+  // The certificate handoff names Finito's EET setup (eet/0016).
+  test("keeps the certificate handoff to Finito's landing", () => {
+    expect(landingDocuments).not.toContain("certificate")
+    expect(renderSitemap()).not.toContain("landing/eet<")
+  })
+
   test("leads from the footer of every landing page to the privacy policy", () => {
     const link = `href="/landing/en/privacy"`
 

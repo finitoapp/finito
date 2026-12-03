@@ -7,6 +7,7 @@ import {
   landingResources,
   landingSite,
 } from "@/core/landing-site.ts"
+import { LandingCertificatePage } from "@/features/landing/landing-certificate-page.tsx"
 import {
   eetFaqItems,
   LandingEetPage,
@@ -42,8 +43,9 @@ export const landingLanguages = Object.keys(
 
 /**
  * The prerendered landing documents: the home page, the EET 2.0 page, the
- * page on how the app works, the privacy policy and the card terminal
- * documentation, which only Finito's landing has (landing/0015).
+ * page on how the app works, the privacy policy, and the card terminal
+ * documentation (landing/0015) and the EET certificate handoff (eet/0016),
+ * which only Finito's landing has.
  */
 const allLandingDocuments = [
   "home",
@@ -51,6 +53,7 @@ const allLandingDocuments = [
   "tech",
   "privacy",
   "terminal",
+  "certificate",
 ] as const satisfies ReadonlyArray<keyof LandingSitePaths>
 
 export type LandingDocument = (typeof allLandingDocuments)[number]
@@ -104,6 +107,10 @@ const documentMeta = {
     title: "landing.terminal.meta.title",
     description: "landing.terminal.meta.description",
   },
+  certificate: {
+    title: "landing.certificate.meta.title",
+    description: "landing.certificate.meta.description",
+  },
 } satisfies Record<
   LandingDocument,
   { readonly title: TranslationKey; readonly description: TranslationKey }
@@ -146,7 +153,8 @@ const faqStructuredData = (
  * Structured data for search results: who makes the app, the app with its
  * price and downloads, and the page's FAQ, whose answers the page shows too.
  * The EET page, the page on how the app works and the card terminal
- * documentation describe only their own FAQ; the privacy policy has none.
+ * documentation describe only their own FAQ; the privacy policy and the
+ * certificate handoff have none.
  */
 const structuredData = {
   home: (language) => {
@@ -182,6 +190,7 @@ const structuredData = {
   tech: (language) => [faqStructuredData(language, techFaqItems)],
   privacy: () => [],
   terminal: (language) => [faqStructuredData(language, terminalFaqItems)],
+  certificate: () => [],
 } satisfies Record<
   LandingDocument,
   (language: Language) => ReadonlyArray<object>
@@ -279,6 +288,7 @@ const documentPages = {
   tech: LandingTechPage,
   privacy: LandingPrivacyPage,
   terminal: LandingTerminalPage,
+  certificate: LandingCertificatePage,
 } satisfies Record<
   LandingDocument,
   (props: { readonly language: Language }) => ReactNode

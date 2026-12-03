@@ -33,6 +33,8 @@ export const landingTechPaths = landingSite.paths.tech
 export const landingPrivacyPaths = landingSite.paths.privacy
 /** The card terminal documentation, Finito's only (landing/0015). */
 export const landingTerminalPaths = landingSite.paths.terminal
+/** The EET certificate handoff, Finito's only (eet/0016). */
+export const landingCertificatePaths = landingSite.paths.certificate
 
 /**
  * Where the landing's ways into the web app lead, in the page's language

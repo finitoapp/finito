@@ -74,6 +74,21 @@ describe("landing deployment", () => {
     )
   })
 
+  // The EET certificate handoff is Finito's alone (eet/0016): the address
+  // its app names, finito.fit/eet, and its languages, none under /landing.
+  test("serves the certificate handoff at Finito's addresses only", () => {
+    expect(siteDocuments(landingSites.finito.paths)).toContain("certificate")
+    expect(siteDocuments(landingSites.payky.paths)).not.toContain("certificate")
+    const certificateRewrites = landingConfig.rewrites.filter((rewrite) =>
+      rewrite.destination.startsWith("/landing-certificate-")
+    )
+    expect(certificateRewrites.map((rewrite) => rewrite.source)).toEqual([
+      "/eet",
+      "/en/eet",
+      "/sk/eet",
+    ])
+  })
+
   test.each([
     ["finito.fit", "https://app.finito.fit"],
     ["www.finito.fit", "https://app.finito.fit"],

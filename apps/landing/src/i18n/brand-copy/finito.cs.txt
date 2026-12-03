@@ -350,3 +350,15 @@ Ne. Finito žádné přihlašování nemá: nainstalujte ho, projděte prvním s
 
 landing.terminal.shot.settings-payments.alt
 Nastavení aplikace Finito s položkou Platební metody v sekci Platby
+
+landing.certificate.meta.title
+Pošlete certifikát EET do Finita
+
+landing.certificate.meta.description
+Máte pokladní certifikát EET 2.0 v počítači? Za minutu ho pošlete do Finita v telefonu, celou cestu šifrovaně.
+
+landing.certificate.body
+Máte certifikát z MOJE daně stažený v tomto počítači? Tady ho za minutu přenesete do Finita. Soubor putuje šifrovaně rovnou do telefonu.
+
+landing.certificate.guide.more
+Celý postup krok za krokem ukazuje Finito v Nastavení → EET.

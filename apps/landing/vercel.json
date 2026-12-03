@@ -115,6 +115,18 @@
       "destination": "/landing-terminal-sk.html"
     },
     {
+      "source": "/eet",
+      "destination": "/landing-certificate-cs.html"
+    },
+    {
+      "source": "/en/eet",
+      "destination": "/landing-certificate-en.html"
+    },
+    {
+      "source": "/sk/eet",
+      "destination": "/landing-certificate-sk.html"
+    },
+    {
       "source": "/.well-known/lnurlp/donate",
       "has": [
         {

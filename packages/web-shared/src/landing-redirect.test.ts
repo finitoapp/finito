@@ -3,6 +3,7 @@ import { afterEach, describe, expect, test, vi } from "vitest"
 
 import {
   createLandingSitePaths,
+  isLandingCertificatePath,
   isLandingEetPath,
   isLandingPrivacyPath,
   isLandingTechPath,
@@ -18,7 +19,10 @@ import {
 import { languageOptions } from "./language-options.ts"
 
 const paykySite = createLandingSitePaths("/landing")
-const finitoSite = createLandingSitePaths("", { terminal: true })
+const finitoSite = createLandingSitePaths("", {
+  terminal: true,
+  certificate: true,
+})
 
 test("Payky and the landing offer Payky's languages", () => {
   expect(languageOptions.map(({ value }) => value)).toEqual(
@@ -86,6 +90,7 @@ describe("a landing at the domain's root", () => {
     ["/en/privacy", "en"],
     ["/terminal", "cs"],
     ["/sk/terminal/", "sk"],
+    ["/en/eet", "en"],
   ] as const)("reads %s as %s", (pathname, language) => {
     expect(landingLanguageFromPath(pathname, finitoSite)).toBe(language)
   })
@@ -159,6 +164,27 @@ describe("isLandingTerminalPath", () => {
       expect(isLandingTerminalPath(pathname, paykySite)).toBe(false)
     }
   )
+})
+
+describe("isLandingCertificatePath", () => {
+  test.each([
+    ["/eet", true],
+    ["/en/eet/", true],
+    ["/sk/eet", true],
+    ["/eet-2-0", false],
+    ["/landing/eet", false],
+  ] as const)(
+    "reads %s on Finito's landing as the certificate handoff: %s",
+    (pathname, isCertificate) => {
+      expect(isLandingCertificatePath(pathname, finitoSite)).toBe(isCertificate)
+    }
+  )
+
+  // Only Finito's landing has the page (eet/0016).
+  test("finds no certificate handoff on Payky's landing", () => {
+    expect(paykySite.certificate).toBeUndefined()
+    expect(isLandingCertificatePath("/landing/eet", paykySite)).toBe(false)
+  })
 })
 
 describe("preferredLandingLanguage", () => {

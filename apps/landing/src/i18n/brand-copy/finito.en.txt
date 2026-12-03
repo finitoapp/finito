@@ -358,3 +358,15 @@ No. Finito has no login: install it, go through the first-run setup and turn on 
 
 landing.terminal.shot.settings-payments.alt
 Finito settings with Payment methods in the Payments section
+
+landing.certificate.meta.title
+Send your EET certificate to Finito
+
+landing.certificate.meta.description
+Have your EET 2.0 cash-register certificate on a computer? Send it to Finito on your phone in a minute, encrypted all the way.
+
+landing.certificate.body
+Have the certificate from MOJE daně downloaded on this computer? Send it to Finito here in a minute. The file travels encrypted straight to your phone.
+
+landing.certificate.guide.more
+Finito walks you through every step in Settings → EET.
