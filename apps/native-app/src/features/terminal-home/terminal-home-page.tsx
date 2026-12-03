@@ -1,4 +1,5 @@
 import { sqliteTrue } from "@evolu/common"
+import { askTaxRateAtom } from "@payky/app-shared/tax-rate-prompt"
 import {
   findOwnerRelays,
   initialSyncIdleLimitMs,
@@ -16,14 +17,17 @@ import {
   NonNegativeInteger,
 } from "@payky/core/modules/shared/schema"
 import { Redirect, router } from "expo-router"
-import { useAtomValue } from "jotai"
+import { useAtomValue, useSetAtom } from "jotai"
 import Menu from "lucide-react-native/icons/menu"
 import { Suspense, useEffect, useState, useSyncExternalStore } from "react"
 import { ActivityIndicator, Platform, useWindowDimensions } from "react-native"
 import { useTheme, View, XStack, YStack } from "tamagui"
 import { accountAtom } from "../../atoms/account.ts"
 import { evoluAtom } from "../../atoms/evolu.ts"
-import { terminalAmountInputAtom } from "../../atoms/terminal-amount.ts"
+import {
+  rateAskedForKeypadSaleAtom,
+  terminalAmountInputAtom,
+} from "../../atoms/terminal-amount.ts"
 import { LoadingView } from "../../components/loading-view.tsx"
 import { menuSidebarMinWidth } from "../../components/menu-nav.tsx"
 import type { SafeAreaEdge } from "../../components/safe-area-padding.ts"
@@ -37,6 +41,7 @@ import { homeModeLabelKeys } from "../../core/home-mode-labels.ts"
 import { nativeRun } from "../../core/native-runtime.ts"
 import { tabSwitchTimer } from "../../core/tab-switch-timing.ts"
 import { useActiveNotifications } from "../../hooks/use-active-notifications.ts"
+import { useLoadRatesAskedAtTheTill } from "../../hooks/use-asks-for-vat-rates.ts"
 import { useCreateTerminalPayment } from "../../hooks/use-create-terminal-payment.ts"
 import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useHardwareScanner } from "../../hooks/use-hardware-scanner.ts"
@@ -183,8 +188,21 @@ function TerminalPaymentKeypadLoader({
 }) {
   const { t } = useTranslation()
   const createTerminalPayment = useCreateTerminalPayment()
+  const loadRatesAsked = useLoadRatesAskedAtTheTill()
+  const askTaxRate = useSetAtom(askTaxRateAtom)
+  const setRateAskedForSale = useSetAtom(rateAskedForKeypadSaleAtom)
 
   const charge = async (amount: NonNegativeInteger): Promise<boolean> => {
+    const asksForSaleRate = (await loadRatesAsked()).ofKeypadSale
+    const saleRate = asksForSaleRate
+      ? await askTaxRate({
+          title: t("taxRatePrompt.keypad.title"),
+          description: t("taxRatePrompt.keypad.description"),
+        })
+      : null
+    if (asksForSaleRate && saleRate === null) return false
+    setRateAskedForSale(saleRate)
+
     if (tipsEnabled) {
       router.push({
         pathname: "/payment/tip",

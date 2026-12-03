@@ -1,11 +1,15 @@
 import type { CatalogCategoryId } from "@payky/core/modules/catalog-category/catalog-category-types"
 import { catalogItemsPageQuery } from "@payky/core/modules/catalog-item/catalog-item-queries"
 import type { CategoryFilter } from "@payky/core/modules/catalog-item/catalog-item-types"
-import { getStaffDisplayName } from "@payky/core/modules/catalog-item/catalog-item-utils"
+import {
+  getStaffDisplayName,
+  lacksVatRate,
+} from "@payky/core/modules/catalog-item/catalog-item-utils"
 import { Integer } from "@payky/core/modules/shared/schema"
 import { ChevronRight, TagIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
 import { CatalogEntityList } from "@/features/catalog/catalog-entity-list.tsx"
+import { useAsksForVatRates } from "@/hooks/use-asks-for-vat-rates.ts"
 import { useLocale } from "@/hooks/use-locale.ts"
 import { useTranslation } from "@/hooks/use-translation.ts"
 import { formatMoney } from "@/lib/format-utils.ts"
@@ -26,6 +30,7 @@ export function ItemsList({
 }) {
   const { t } = useTranslation()
   const locale = useLocale()
+  const asksForVatRates = useAsksForVatRates()
   const categoryNameById = useMemo(
     () => new Map(categories.map((category) => [category.id, category.name])),
     [categories]
@@ -59,6 +64,11 @@ export function ItemsList({
                   {categoryNameById.get(item.categoryId)}
                 </span>
               )}
+            {asksForVatRates && lacksVatRate(item) && (
+              <span className="text-xs text-destructive">
+                {t("catalog.items.withoutTaxRate")}
+              </span>
+            )}
           </span>
         ),
         action: (

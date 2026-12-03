@@ -1,11 +1,21 @@
 import { type Run, testCreateRun } from "@evolu/common"
 import { describe, expect, test, vi } from "vitest"
-import type { EvoluOwnerDep } from "../../deps.ts"
+import type { DateDep, EvoluOwnerDep } from "../../deps.ts"
+import { createTestDateDep } from "../../testing/date-dep.ts"
+import {
+  completeIdentityAndSwitchDocumentsOn,
+  offerDocuments,
+  testBusinessIdentity,
+  testDic,
+} from "../../testing/documents.ts"
 import { createEvoluTest } from "../../testing/evolu.ts"
 import { evoluTestDeps } from "../../testing/evolu-deps.ts"
 import { createCatalogCategoryAtEnd } from "../catalog-category/catalog-category-actions.ts"
 import { catalogCategoriesQuery } from "../catalog-category/catalog-category-queries.ts"
-import { setLegalEntity } from "../legal-entity/legal-entity-actions.ts"
+import {
+  saveBusinessIdentity,
+  setLegalEntity,
+} from "../legal-entity/legal-entity-actions.ts"
 import type { EvoluDep } from "../shared/evolu-deps.ts"
 import {
   Integer,
@@ -724,6 +734,112 @@ describe("catalog item pricing", () => {
     await expect(
       run(updateCatalogItem({ id, name: NonEmptyString255("Still water") }))
     ).resolves.toEqual({ ok: true, value: id })
+  }, 15_000)
+})
+
+describe("catalog item on an account that asks for rates", () => {
+  const cake = {
+    deviceId: null,
+    categoryId: null,
+    name: NonEmptyString255("Domácí koláč"),
+    description: null,
+    currency: "CZK",
+    unitAmount: NonNegativeInteger(6_500),
+    scanCode: null,
+  } as const
+
+  test("refuses a new item, a new price and a cleared rate without a VAT rate, and still renames an older item", async () => {
+    await using testEvolu = await createEvoluTest()
+    const deps = {
+      ...evoluTestDeps(testEvolu.evolu),
+      ...createTestDateDep(),
+    } satisfies EvoluDep & EvoluOwnerDep & DateDep
+    await using run = testCreateRun(deps)
+    await offerDocuments(run, { vatPayer: true })
+    const taxRateId = await run.ok(
+      createTaxRate({
+        name: NonEmptyString255("Standard"),
+        rate: TaxRatePercentage(2100),
+        isDefault: true,
+      })
+    )
+    const olderItem = await run.orThrow(
+      createCatalogItemAtEnd({ ...cake, taxRateId: null })
+    )
+    await completeIdentityAndSwitchDocumentsOn(run, { vatPayer: true })
+    const withoutTaxRate = { ok: false, error: { type: "ItemWithoutTaxRate" } }
+
+    await expect(
+      run(createCatalogItemAtEnd({ ...cake, taxRateId: null }))
+    ).resolves.toEqual(withoutTaxRate)
+    await expect(
+      run(
+        updateCatalogItem({
+          id: olderItem,
+          unitAmount: NonNegativeInteger(6_900),
+        })
+      )
+    ).resolves.toEqual(withoutTaxRate)
+    const espresso = await run.orThrow(
+      createCatalogItemAtEnd({ ...cake, taxRateId })
+    )
+    await expect(
+      run(updateCatalogItem({ id: espresso, taxRateId: null }))
+    ).resolves.toEqual(withoutTaxRate)
+
+    await run.orThrow(
+      updateCatalogItem({
+        id: olderItem,
+        name: NonEmptyString255("Koláč dne"),
+      })
+    )
+    await expect
+      .poll(() => testEvolu.evolu.loadQuery(catalogItemByIdQuery(olderItem)))
+      .toMatchObject([{ name: "Koláč dne", taxRateId: null }])
+  }, 15_000)
+
+  test("saves an item without a VAT rate while only the documents switch is off", async () => {
+    await using testEvolu = await createEvoluTest()
+    await using run = testCreateRun(evoluTestDeps(testEvolu.evolu))
+    await offerDocuments(run, { vatPayer: true })
+    await run.orThrow(
+      saveBusinessIdentity({ ...testBusinessIdentity, dic: testDic })
+    )
+
+    await run.orThrow(createCatalogItemAtEnd({ ...cake, taxRateId: null }))
+  }, 15_000)
+
+  test("refuses a starter pack whole when a priced product of it has no VAT rate of the account's", async () => {
+    await using testEvolu = await createEvoluTest()
+    const deps = {
+      ...evoluTestDeps(testEvolu.evolu),
+      ...createTestDateDep(),
+    } satisfies EvoluDep & EvoluOwnerDep & DateDep
+    await using run = testCreateRun(deps)
+    await offerDocuments(run, { vatPayer: true })
+    await completeIdentityAndSwitchDocumentsOn(run, { vatPayer: true })
+
+    await expect(
+      run(
+        createStarterItems({
+          currency: "CZK",
+          items: [
+            {
+              name: NonEmptyString255("Espresso"),
+              libraryProductId: NonEmptyString255("espresso"),
+              unitAmount: NonNegativeInteger(5_900),
+              categoryName: NonEmptyString255("Káva"),
+              taxRatePercentage: TaxRatePercentage(2100),
+            },
+          ],
+        })
+      )
+    ).resolves.toEqual({ ok: false, error: { type: "ItemWithoutTaxRate" } })
+    const [items, categories] = await Promise.all([
+      testEvolu.evolu.loadQuery(catalogItemsQuery),
+      testEvolu.evolu.loadQuery(catalogCategoriesQuery),
+    ])
+    expect([items, categories]).toEqual([[], []])
   }, 15_000)
 })
 

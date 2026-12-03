@@ -1,4 +1,5 @@
 import { sqliteFalse } from "@evolu/common"
+import { setUpDocumentsForE2e } from "@payky/app-shared/e2e-documents"
 import { accountListQuery } from "@payky/core/evolu/device-account"
 import { ACCOUNT_SHARE_REQUEST_LIFETIME_MS } from "@payky/core/integrations/payky-app/account-share-protocol"
 import {
@@ -16,6 +17,7 @@ import {
   markRecoveryPhraseVerified,
   setFeatureEnabled,
 } from "@payky/core/modules/app-settings/app-settings-actions"
+import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
 import { PaymentMethodOrderJson } from "@payky/core/modules/app-settings/app-settings-utils"
 import { cancelBill } from "@payky/core/modules/bill/bill-actions"
 import { billByIdQuery } from "@payky/core/modules/bill/bill-queries"
@@ -42,6 +44,7 @@ import {
   markPaymentPaidCash,
 } from "@payky/core/modules/payment/payment-actions"
 import {
+  paymentByIdQuery,
   paymentDetailQuery,
   paymentIbanDetailsByIdQuery,
   paymentSparkDetailsByIdQuery,
@@ -66,6 +69,7 @@ import {
   PositiveNumber,
   TimestampMsSchema,
 } from "@payky/core/modules/shared/schema"
+import { taxRatesQuery } from "@payky/core/modules/tax-rate/tax-rate-queries"
 import { jsonCodec } from "@payky/core/zod-utils"
 import { useAtomValue } from "jotai"
 import { useEffect } from "react"
@@ -87,6 +91,14 @@ declare global {
       readonly unverifiedBackup?: boolean
       readonly taxDocuments?: boolean
     }) => Promise<void>
+    __e2eSetUpDocuments?: (options: {
+      readonly vatPayer: boolean
+      readonly switchOn: boolean
+    }) => Promise<void>
+    __e2eReadKeypadRateNames?: (paymentId: string) => Promise<{
+      readonly payment: string | null
+      readonly setting: string | null
+    }>
     __e2eMarkSparkPaid?: (paymentId: string) => Promise<void>
     __e2eMarkIbanPaid?: (paymentId: string) => Promise<void>
     __e2eSimulateCancelAfterClaim?: (paymentId: string) => Promise<void>
@@ -277,6 +289,27 @@ export function E2eTestBridge() {
       }
       if (options?.taxDocuments) {
         await run.ok(setFeatureEnabled("taxDocumentsEnabled", true))
+      }
+    }
+
+    window.__e2eSetUpDocuments = async (account) => {
+      await using run = appRun()
+      await run.ok(setUpDocumentsForE2e(account))
+    }
+
+    window.__e2eReadKeypadRateNames = async (paymentIdValue) => {
+      await using run = appRun()
+      const { evolu } = run.deps
+      const [[payment], [settings], taxRates] = await Promise.all([
+        evolu.loadQuery(paymentByIdQuery(PaymentId.parse(paymentIdValue))),
+        evolu.loadQuery(settingsQuery),
+        evolu.loadQuery(taxRatesQuery),
+      ])
+      const nameOf = (taxRateId: string | null | undefined) =>
+        taxRates.find((taxRate) => taxRate.id === taxRateId)?.name ?? null
+      return {
+        payment: nameOf(payment?.keypadTaxRateId),
+        setting: nameOf(settings?.keypadTaxRateId),
       }
     }
 
@@ -727,6 +760,8 @@ export function E2eTestBridge() {
       delete window.__e2eUnblockThisDevice
       delete window.__e2eRemoveThisDevice
       delete window.__e2eSeedOnboarding
+      delete window.__e2eSetUpDocuments
+      delete window.__e2eReadKeypadRateNames
       delete window.__e2eMarkSparkPaid
       delete window.__e2eMarkIbanPaid
       delete window.__e2eSimulateCancelAfterClaim

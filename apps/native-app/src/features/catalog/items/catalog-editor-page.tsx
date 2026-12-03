@@ -22,7 +22,10 @@ import { catalogCategoriesQuery } from "@payky/core/modules/catalog-category/cat
 import { createCatalogItemAtEnd } from "@payky/core/modules/catalog-item/catalog-item-actions"
 import { catalogItemsQuery } from "@payky/core/modules/catalog-item/catalog-item-queries"
 import type { CatalogItemId } from "@payky/core/modules/catalog-item/catalog-item-types"
-import { findCatalogItemsByScanCode } from "@payky/core/modules/catalog-item/catalog-item-utils"
+import {
+  findCatalogItemsByScanCode,
+  lacksVatRate,
+} from "@payky/core/modules/catalog-item/catalog-item-utils"
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
 import { taxRatesQuery } from "@payky/core/modules/tax-rate/tax-rate-queries"
 import { taxRatePercentageToDecimalString } from "@payky/core/modules/tax-rate/tax-rate-utils"
@@ -81,6 +84,7 @@ import {
 import { FieldSeparator } from "../../../components/ui/field.tsx"
 import { Separator } from "../../../components/ui/separator.tsx"
 import { scrollbarOutside } from "../../../components/web-column.tsx"
+import { useAsksForVatRates } from "../../../hooks/use-asks-for-vat-rates.ts"
 import { useDebouncedValue } from "../../../hooks/use-debounced-value.ts"
 import {
   useEvoluQuery,
@@ -507,6 +511,7 @@ function CatalogEditor({
   const [settings] = useEvoluQuery(settingsQuery).data
   const [legalEntity] = useEvoluQuery(legalEntityQuery).data
   const currency = getFiatCurrency(settings)
+  const asksForVatRates = useAsksForVatRates()
   const { defaultTaxRate } = useCatalogItemOptions()
   const [search, setSearch] = useState("")
   const debouncedSearch = useDebouncedValue(search, 250)
@@ -602,6 +607,12 @@ function CatalogEditor({
       ),
     [taxRates, t]
   )
+  const vatLabelOf = (item: EditorItem) => {
+    if (item.taxRateId !== null) return vatLabels.get(item.taxRateId)
+    return asksForVatRates && lacksVatRate(item)
+      ? t("catalog.items.withoutTaxRate")
+      : undefined
+  }
   const empty =
     items.length === 0 && categories.length === 0 && queue.length === 0
   const packs =
@@ -733,7 +744,9 @@ function CatalogEditor({
               else if (pendingFocus.current === item.libraryProductId)
                 pendingFocus.current = null
             }}
-            judge={(row) => newItemSubmit(row, { currency, legalEntity })}
+            judge={(row) =>
+              newItemSubmit(row, { currency, legalEntity, asksForVatRates })
+            }
             scanEnter={scanEnter}
             onChange={(patch) =>
               setQueue((current) =>
@@ -945,11 +958,7 @@ function CatalogEditor({
                     <CatalogItemPhoneRow
                       item={item}
                       picture={picture(item.libraryProductId)}
-                      vatLabel={
-                        item.taxRateId === null
-                          ? undefined
-                          : vatLabels.get(item.taxRateId)
-                      }
+                      vatLabel={vatLabelOf(item)}
                       added={item.id === addedId}
                     />
                   )

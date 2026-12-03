@@ -77,14 +77,26 @@ export type CatalogItemPriceSignChangeError = ReturnType<
   typeof createCatalogItemPriceSignChangeError
 >
 
+export const createItemWithoutTaxRateError = defineError("ItemWithoutTaxRate")()
+export type ItemWithoutTaxRateError = ReturnType<
+  typeof createItemWithoutTaxRateError
+>
+
 /** Every way a catalog item's price and VAT rate can disagree. */
 export type CatalogItemPricingError =
   | ZeroPriceWithoutTaxRateError
   | DiscountWithTaxRateError
   | CatalogItemPriceSignChangeError
+  | ItemWithoutTaxRateError
 
 /** Whether a price makes its item a discount (catalog/0002). */
 export const isDiscountPrice = (unitAmount: number): boolean => unitAmount < 0
+
+export const lacksVatRate = (catalogItem: {
+  readonly unitAmount: number
+  readonly taxRateId: TaxRateId | null
+}): boolean =>
+  catalogItem.taxRateId === null && !isDiscountPrice(catalogItem.unitAmount)
 
 /**
  * The rules a catalog item's price and VAT rate must keep together, as they
@@ -110,11 +122,13 @@ export const validateCatalogItemPricing = ({
   unitAmount,
   taxRateId,
   vatPayer,
+  asksForVatRates,
   originalUnitAmount,
 }: {
   readonly unitAmount: Integer
   readonly taxRateId: TaxRateId | null
   readonly vatPayer: boolean
+  readonly asksForVatRates: boolean
   readonly originalUnitAmount: Integer | null
 }): Result<void, CatalogItemPricingError> => {
   if (
@@ -128,6 +142,9 @@ export const validateCatalogItemPricing = ({
   }
   if (vatPayer && unitAmount === 0 && taxRateId === null) {
     return err(createZeroPriceWithoutTaxRateError())
+  }
+  if (asksForVatRates && lacksVatRate({ unitAmount, taxRateId })) {
+    return err(createItemWithoutTaxRateError())
   }
 
   return ok()

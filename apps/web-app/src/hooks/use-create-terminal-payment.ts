@@ -9,7 +9,10 @@ import { useNavigate } from "@tanstack/react-router"
 import { useStore } from "jotai"
 import { useCallback } from "react"
 import { accountAtom } from "@/atoms/account.ts"
-import { terminalAmountInputAtom } from "@/atoms/terminal-amount.ts"
+import {
+  rateAskedForKeypadSaleAtom,
+  terminalAmountInputAtom,
+} from "@/atoms/terminal-amount.ts"
 import { useConsole } from "@/hooks/use-console.ts"
 import { useRunToast } from "@/hooks/use-run-toast.ts"
 import { isCardTerminalLinked } from "@/platform/switchio.ts"
@@ -61,6 +64,7 @@ export function useCreateTerminalPayment() {
             currency,
             tipAmount,
             canceledAt: null,
+            keypadTaxRateId: jotaiStore.get(rateAskedForKeypadSaleAtom),
             cardTerminalLinked: isCardTerminalLinked(),
           })
         )
@@ -70,7 +74,10 @@ export function useCreateTerminalPayment() {
           return createPaymentErrorKeys[result.error.type]
         }
 
-        if (billId === null) jotaiStore.set(terminalAmountInputAtom, "")
+        if (billId === null) {
+          jotaiStore.set(terminalAmountInputAtom, "")
+          jotaiStore.set(rateAskedForKeypadSaleAtom, null)
+        }
         await navigate({
           to: "/payment/$paymentId",
           params: {

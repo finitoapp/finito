@@ -50,6 +50,7 @@ import {
   type TimestampMs,
   TimestampMsSchema,
 } from "../shared/schema.ts"
+import type { TaxRateId } from "../tax-rate/tax-rate-types.ts"
 import type { BillRow, bill } from "./bill.ts"
 import {
   type BillLineRemovalOutOfRangeError,
@@ -462,6 +463,7 @@ export const addCatalogItemToBill =
        * CLI, the demo data).
        */
       readonly expectedDiscount: boolean | null
+      readonly fallbackTaxRateId?: TaxRateId | null
     }
   ): Task<
     AddedCatalogItem,
@@ -498,7 +500,12 @@ export const addCatalogItemToBill =
       )
     }
 
-    const snapshot = createCatalogItemSnapshot(catalogItemResult.value)
+    const snapshot = createCatalogItemSnapshot({
+      ...catalogItemResult.value,
+      taxRateId:
+        catalogItemResult.value.taxRateId ??
+        (isDiscount ? null : (input.fallbackTaxRateId ?? null)),
+    })
     const line = {
       billId: input.billId,
       deviceId: input.deviceId ?? null,

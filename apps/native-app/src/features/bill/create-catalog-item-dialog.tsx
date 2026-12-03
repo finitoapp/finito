@@ -42,6 +42,7 @@ import {
   SelectValue,
 } from "../../components/ui/select.tsx"
 import { useRequirePermission } from "../../core/use-access.ts"
+import { useAsksForVatRates } from "../../hooks/use-asks-for-vat-rates.ts"
 import {
   useEvoluQuery,
   usePreloadEvoluQueries,
@@ -128,6 +129,7 @@ function CreateForm({
   const { require } = useRequirePermission()
   const evolu = useAtomValue(evoluAtom)
   const [legalEntity] = useEvoluQuery(legalEntityQuery).data
+  const asksForVatRates = useAsksForVatRates()
   const { defaultTaxRate, taxRateOptions } = useCatalogItemOptions()
   const { data: categories } = useEvoluQuery(catalogCategoriesQuery)
   // Unlike web's dialog, this form mounts only when it opens, by which time
@@ -183,6 +185,7 @@ function CreateForm({
         currency,
         taxRateId,
         legalEntity,
+        asksForVatRates,
         discount,
       }
     )

@@ -9,13 +9,17 @@ import {
 
 import type { EvoluOwnerDep } from "../../deps.ts"
 import { defineError } from "../../error.ts"
+import { settingsQuery } from "../app-settings/app-settings-queries.ts"
 import {
   type NewCatalogCategory,
   planCatalogCategoriesByName,
   upsertNewCatalogCategories,
 } from "../catalog-category/catalog-category-actions.ts"
 import { legalEntityQuery } from "../legal-entity/legal-entity-queries.ts"
-import { isVatPayer } from "../legal-entity/legal-entity-utils.ts"
+import {
+  asksForVatRates,
+  isVatPayer,
+} from "../legal-entity/legal-entity-utils.ts"
 import type { EvoluDep } from "../shared/evolu-deps.ts"
 import {
   createRowId,
@@ -66,11 +70,22 @@ const catalogItemInsertValues = (input: InsertValues<CatalogItem>) =>
     libraryProductId: input.libraryProductId,
   })
 
-/** Whether the account is a VAT payer, for `validateCatalogItemPricing`. */
-const loadVatPayer = (): Task<boolean, never, EvoluDep> => async (run) => {
-  const [legalEntity] = await run.deps.evolu.loadQuery(legalEntityQuery)
-  return ok(isVatPayer(legalEntity))
-}
+const loadAccountPricingRules =
+  (): Task<
+    { readonly vatPayer: boolean; readonly asksForVatRates: boolean },
+    never,
+    EvoluDep
+  > =>
+  async (run) => {
+    const [[legalEntity], [settings]] = await Promise.all([
+      run.deps.evolu.loadQuery(legalEntityQuery),
+      run.deps.evolu.loadQuery(settingsQuery),
+    ])
+    return ok({
+      vatPayer: isVatPayer(legalEntity),
+      asksForVatRates: asksForVatRates(legalEntity, settings),
+    })
+  }
 
 /**
  * Refuses a price and VAT rate that break `validateCatalogItemPricing`, so the
@@ -85,7 +100,7 @@ export const createCatalogItem =
     const pricingResult = validateCatalogItemPricing({
       unitAmount: input.unitAmount,
       taxRateId: input.taxRateId ?? null,
-      vatPayer: await run.ok(loadVatPayer()),
+      ...(await run.ok(loadAccountPricingRules())),
       originalUnitAmount: null,
     })
     if (!pricingResult.ok) return pricingResult
@@ -120,9 +135,9 @@ export const updateCatalogItem =
   > =>
   async (run) => {
     if (input.unitAmount !== undefined || input.taxRateId !== undefined) {
-      const [catalogItemRows, vatPayer] = await Promise.all([
+      const [catalogItemRows, accountRules] = await Promise.all([
         run.deps.evolu.loadQuery(catalogItemByIdQuery(input.id)),
-        run.ok(loadVatPayer()),
+        run.ok(loadAccountPricingRules()),
       ])
       const currentResult = getFirstOr(
         catalogItemRows,
@@ -135,7 +150,7 @@ export const updateCatalogItem =
         unitAmount: input.unitAmount ?? current.unitAmount,
         taxRateId:
           input.taxRateId === undefined ? current.taxRateId : input.taxRateId,
-        vatPayer,
+        ...accountRules,
         originalUnitAmount: current.unitAmount,
       })
       if (!pricingResult.ok) return pricingResult
@@ -192,15 +207,15 @@ export const planCatalogItemsAtEnd =
   async (run) => {
     if (inputs.length === 0) return ok([])
 
-    const [[last], vatPayer] = await Promise.all([
+    const [[last], accountRules] = await Promise.all([
       run.deps.evolu.loadQuery(lastCatalogItemSortOrderQuery),
-      run.ok(loadVatPayer()),
+      run.ok(loadAccountPricingRules()),
     ])
     for (const input of inputs) {
       const pricingResult = validateCatalogItemPricing({
         unitAmount: input.unitAmount,
         taxRateId: input.taxRateId ?? null,
-        vatPayer,
+        ...accountRules,
         originalUnitAmount: null,
       })
       if (!pricingResult.ok) return pricingResult

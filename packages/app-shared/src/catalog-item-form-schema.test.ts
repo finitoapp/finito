@@ -35,6 +35,7 @@ const parse = (
       currency: FiatCurrency.CZK,
       taxRateId,
       legalEntity: vatPayer,
+      asksForVatRates: false,
       discount: false,
       ...context,
     }
@@ -97,6 +98,22 @@ describe("parseCatalogItemForm", () => {
     expect(result.error).toEqual({
       price: "catalog.items.form.price.zeroWithoutTaxRate",
     })
+  })
+
+  test("refuses a priced item without a VAT rate at the price where the account asks for rates", () => {
+    const withoutRate = {
+      taxRateId: NO_OPTION,
+      asksForVatRates: true,
+    } as const
+
+    expect(parse({ price: "65" }, withoutRate)).toEqual({
+      ok: false,
+      error: { price: "catalog.items.form.price.withoutTaxRate" },
+    })
+    expect(parse({ price: "65" }, { asksForVatRates: true }).ok).toBe(true)
+    expect(parse({ price: "10" }, { ...withoutRate, discount: true }).ok).toBe(
+      true
+    )
   })
 
   test("takes a zero price without a VAT rate from an account that is not a VAT payer", () => {

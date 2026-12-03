@@ -1003,6 +1003,8 @@ export const skSettings = {
   "catalog.items.form.price.label": "Cena",
   "catalog.items.form.price.signChange":
     "Zo zľavy sa nedá urobiť položka ani z položky zľava. Pridajte novú položku.",
+  "catalog.items.form.price.withoutTaxRate":
+    "Vyberte sadzbu DPH. So zapnutými daňovými dokladmi ju potrebuje každá položka.",
   "catalog.items.form.price.zeroWithoutTaxRate":
     "Položka zadarmo potrebuje sadzbu DPH. Vyberte ju alebo zadajte cenu.",
   "catalog.items.form.section.records": "Evidencia",
@@ -1026,6 +1028,7 @@ export const skSettings = {
   "catalog.items.search": "Hľadať položky...",
   "catalog.items.search.clear.aria": "Vymazať hľadanie",
   "catalog.items.title": "Položky",
+  "catalog.items.withoutTaxRate": "Bez sadzby DPH",
   "settings.language.locale.czech.title": "Česko",
   "settings.language.locale.description":
     "Vyberte regionálny formát pre dátumy, čísla a meny.",
@@ -1944,6 +1947,8 @@ export const skSettings = {
     "Označenú cenu nemožno prečítať. Opravte ju alebo ju vymažte a produkt preskočíme.",
   "catalog.starterPack.pricingFailed":
     "Položka za 0 potrebuje sadzbu DPH a jedna z vašich žiadnu nemá. Zadajte jej inú cenu alebo cenu vymažte a položku preskočíme.",
+  "catalog.starterPack.withoutTaxRate":
+    "So zapnutými daňovými dokladmi potrebuje každá položka sadzbu DPH a jedna z týchto ju nemá. Pridajte jej sadzbu v Nastaveniach alebo jej cenu vymažte a položku preskočíme.",
   "catalog.starterPack.title": "Štartovací balíček",
   "catalog.starterPack.description":
     "Zadajte ceny produktov, ktoré predávate. Pridáme len tie s cenou, aj s názvom, obrázkom a DPH z knižnice.",

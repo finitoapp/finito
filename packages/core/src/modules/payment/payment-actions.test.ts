@@ -2,6 +2,7 @@ import {
   createIdFromString,
   err,
   ok,
+  type Run,
   sqliteTrue,
   testCreateRun,
 } from "@evolu/common"
@@ -36,6 +37,14 @@ import {
   createAccountTransaction,
   deleteAccountTransaction,
 } from "../account-transaction/account-transaction-actions.ts"
+import {
+  completeOnboarding,
+  setKeypadTaxRate,
+} from "../app-settings/app-settings-actions.ts"
+import {
+  defaultPaymentMethod,
+  defaultPaymentMethodOrder,
+} from "../app-settings/app-settings-utils.ts"
 import {
   addCatalogItemToBill,
   addManualAmountToBill,
@@ -83,6 +92,8 @@ import {
   TimestampMsSchema,
   VariableSymbol,
 } from "../shared/schema.ts"
+import { createTaxRate } from "../tax-rate/tax-rate-actions.ts"
+import { TaxRatePercentage } from "../tax-rate/tax-rate-types.ts"
 import {
   acknowledgePaymentExcessSettlement,
   cancelPayment,
@@ -132,6 +143,144 @@ const paymentCardSwitchioByPaymentIdQuery = (id: PaymentId) =>
   createQuery((db) =>
     db.selectFrom("paymentCardSwitchio").selectAll().where("id", "=", id)
   )
+
+describe("keypad payment's VAT rate", () => {
+  const createRates = async (run: Run<EvoluDep & EvoluOwnerDep>) => ({
+    standard: await run.ok(
+      createTaxRate({
+        name: NonEmptyString255("Standard"),
+        rate: TaxRatePercentage(2100),
+        isDefault: true,
+      })
+    ),
+    reduced: await run.ok(
+      createTaxRate({
+        name: NonEmptyString255("Reduced"),
+        rate: TaxRatePercentage(1200),
+        isDefault: false,
+      })
+    ),
+  })
+
+  const keypadPayment = {
+    deviceId: null,
+    billId: null,
+    tableId: null,
+    amount: NonNegativeInteger(12_000),
+    currency: "CZK",
+    tipAmount: NonNegativeInteger(0),
+    canceledAt: null,
+    expiresAt: null,
+  } as const
+
+  test("keeps the rate it was charged at after the keypad's rate moves", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    const deps = {
+      ...evoluTestDeps(evolu),
+      ...createTestDateDep(),
+    } satisfies EvoluDep & EvoluOwnerDep & DateDep
+    await using run = testCreateRun(deps)
+    const { cashRegisterAccountId } = await createPaymentAccounts(deps)
+    await run.orThrow(
+      completeOnboarding({
+        fiatCurrency: "CZK",
+        defaultPaymentMethod,
+        paymentMethodOrderJson: JSON.stringify(defaultPaymentMethodOrder),
+      })
+    )
+    const { standard, reduced } = await createRates(run)
+    await run.ok(setKeypadTaxRate(standard))
+
+    const id = await run.orThrow(
+      createPayment({
+        ...keypadPayment,
+        cashRegister: { accountId: cashRegisterAccountId },
+      })
+    )
+    await run.ok(setKeypadTaxRate(reduced))
+
+    await expect(evolu.loadQuery(paymentByIdQuery(id))).resolves.toMatchObject([
+      { keypadTaxRateId: standard },
+    ])
+  }, 15_000)
+
+  test("keeps the rate staff chose at the keypad where none is set, and none where neither is", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    const deps = {
+      ...evoluTestDeps(evolu),
+      ...createTestDateDep(),
+    } satisfies EvoluDep & EvoluOwnerDep & DateDep
+    await using run = testCreateRun(deps)
+    const { cashRegisterAccountId } = await createPaymentAccounts(deps)
+    const { reduced } = await createRates(run)
+
+    const asked = await run.orThrow(
+      createPayment({
+        ...keypadPayment,
+        keypadTaxRateId: reduced,
+        cashRegister: { accountId: cashRegisterAccountId },
+      })
+    )
+    const withoutRate = await run.orThrow(
+      createPayment({
+        ...keypadPayment,
+        cashRegister: { accountId: cashRegisterAccountId },
+      })
+    )
+
+    await expect(
+      evolu.loadQuery(paymentByIdQuery(asked))
+    ).resolves.toMatchObject([{ keypadTaxRateId: reduced }])
+    await expect(
+      evolu.loadQuery(paymentByIdQuery(withoutRate))
+    ).resolves.toMatchObject([{ keypadTaxRateId: null }])
+  }, 15_000)
+
+  test("keeps no keypad rate on a payment of a bill", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    const deps = {
+      ...evoluTestDeps(evolu),
+      ...createTestDateDep(),
+    } satisfies EvoluDep & EvoluOwnerDep & DateDep
+    await using run = testCreateRun(deps)
+    const { cashRegisterAccountId } = await createPaymentAccounts(deps)
+    await run.orThrow(
+      completeOnboarding({
+        fiatCurrency: "CZK",
+        defaultPaymentMethod,
+        paymentMethodOrderJson: JSON.stringify(defaultPaymentMethodOrder),
+      })
+    )
+    const { standard } = await createRates(run)
+    await run.ok(setKeypadTaxRate(standard))
+    const billId = await run.ok(
+      createBill({
+        deviceId: null,
+        displayNumber: PositiveInteger(1),
+        label: null,
+        tableId: null,
+        currency: "CZK",
+      })
+    )
+    await run.orThrow(addDinner(billId, 12_000))
+
+    const id = await run.orThrow(
+      createPayment({
+        ...keypadPayment,
+        billId,
+        keypadTaxRateId: standard,
+        cashRegister: { accountId: cashRegisterAccountId },
+      })
+    )
+
+    await expect(evolu.loadQuery(paymentByIdQuery(id))).resolves.toMatchObject([
+      { keypadTaxRateId: null },
+    ])
+  }, 15_000)
+})
 
 describe("payment actions", () => {
   test("creates and loads a payment with payment option details through real Evolu", async () => {

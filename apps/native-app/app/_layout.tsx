@@ -47,6 +47,7 @@ import { SentryController } from "../src/components/app/sentry-controller.tsx"
 import { SwitchioRestoredClosure } from "../src/components/app/switchio-restored-closure.tsx"
 import { SwitchioRestoredRefund } from "../src/components/app/switchio-restored-refund.tsx"
 import { SwitchioRestoredResult } from "../src/components/app/switchio-restored-result.tsx"
+import { TaxRatePromptHost } from "../src/components/app/tax-rate-prompt-host.tsx"
 import { ToastHost } from "../src/components/app/toast-host.tsx"
 import {
   MenuBar,
@@ -254,6 +255,7 @@ function ThemedApp() {
             {appJobsMayStart ? <AppEvoluConsumers /> : null}
             {cashuJobsMayStart ? <CashuEvoluConsumers /> : null}
             <ConfirmHost />
+            <TaxRatePromptHost />
             <PinPromptHost />
             <ToastHost key={animated ? "animated" : "still"} />
             {/* Its own boundary: the pending check suspends on every account switch. */}

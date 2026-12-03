@@ -68,10 +68,15 @@ export const documentsAreOn = (
   entity.documentsIssuedFrom !== null &&
   documentsAreOffered(entity, settings)
 
+type DocumentsEntity = IdentityCompletenessInput &
+  Pick<LegalEntityRow, "country" | "documentsIssuedFrom">
+
 export const issuesDocuments = (
-  entity:
-    | (IdentityCompletenessInput &
-        Pick<LegalEntityRow, "country" | "documentsIssuedFrom">)
-    | undefined,
+  entity: DocumentsEntity | undefined,
   settings: DocumentsSettings | undefined
 ): boolean => documentsAreOn(entity, settings) && isIdentityComplete(entity)
+
+export const asksForVatRates = (
+  entity: DocumentsEntity | undefined,
+  settings: DocumentsSettings | undefined
+): boolean => isVatPayer(entity) && issuesDocuments(entity, settings)

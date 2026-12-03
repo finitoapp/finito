@@ -45,6 +45,7 @@ export const catalogItemPricingErrorKeys = {
   ZeroPriceWithoutTaxRate: "catalog.items.form.price.zeroWithoutTaxRate",
   DiscountWithTaxRate: "catalog.items.form.price.discountWithTaxRate",
   CatalogItemPriceSignChange: "catalog.items.form.price.signChange",
+  ItemWithoutTaxRate: "catalog.items.form.price.withoutTaxRate",
 } satisfies Record<CatalogItemPricingError["type"], TranslationKey>
 
 /**
@@ -101,6 +102,7 @@ export interface CatalogItemFormContext {
   readonly currency: FiatCurrency
   readonly taxRateId: TaxRateId | typeof NO_OPTION
   readonly legalEntity: Pick<LegalEntityRow, "vatPayer"> | undefined
+  readonly asksForVatRates: boolean
   readonly discount: boolean
 }
 
@@ -161,6 +163,7 @@ const createPriceSchema = (context: CatalogItemFormContext) =>
       unitAmount: price.value,
       taxRateId: formTaxRateId(context),
       vatPayer: isVatPayer(context.legalEntity),
+      asksForVatRates: context.asksForVatRates,
       originalUnitAmount: null,
     })
     if (!pricing.ok) {

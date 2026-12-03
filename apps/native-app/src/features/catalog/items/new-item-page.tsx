@@ -42,6 +42,7 @@ import {
   SelectValue,
 } from "../../../components/ui/select.tsx"
 import { useDetailDialog } from "../../../core/master-pane.ts"
+import { useAsksForVatRates } from "../../../hooks/use-asks-for-vat-rates.ts"
 import {
   useEvoluQuery,
   usePreloadEvoluQueries,
@@ -101,6 +102,7 @@ export function NewCatalogItemPage() {
   const dialog = useDetailDialog()
   const [settings] = useEvoluQuery(settingsQuery).data
   const [legalEntity] = useEvoluQuery(legalEntityQuery).data
+  const asksForVatRates = useAsksForVatRates()
   const { data: catalogItems } = useEvoluQuery(catalogItemsQuery)
   const runToast = useRunToast()
   const { defaultTaxRate, taxRateOptions } = useCatalogItemOptions()
@@ -192,6 +194,7 @@ export function NewCatalogItemPage() {
         currency,
         taxRateId,
         legalEntity,
+        asksForVatRates,
         discount,
       }
     )

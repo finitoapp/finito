@@ -5,6 +5,7 @@ import {
   type DiscardCheckedLine,
   invertLine,
 } from "@payky/app-shared/cart-lines"
+import { askTaxRateAtom } from "@payky/app-shared/tax-rate-prompt"
 import {
   type AddBillLineError,
   addCatalogItemToBill,
@@ -19,7 +20,13 @@ import type { BillId } from "@payky/core/modules/bill/bill-types"
 import type { BillLineSummary } from "@payky/core/modules/bill-line/bill-line-summary"
 import { getBillLineSummaryUnitAmount } from "@payky/core/modules/bill-line/bill-line-utils"
 import type { CatalogItemRow } from "@payky/core/modules/catalog-item/catalog-item"
-import { isDiscountPrice } from "@payky/core/modules/catalog-item/catalog-item-utils"
+import {
+  getStaffDisplayName,
+  isDiscountPrice,
+  lacksVatRate,
+} from "@payky/core/modules/catalog-item/catalog-item-utils"
+import { itemsByBillIdQuery } from "@payky/core/modules/item/item-queries"
+import { rateCatalogItemSellsAtOnBill } from "@payky/core/modules/item/item-utils"
 import {
   type FiatCurrency,
   type Integer,
@@ -33,6 +40,7 @@ import { evoluAtom } from "../../atoms/evolu.ts"
 import { nativeConsole } from "../../core/native-runtime.ts"
 import { useRequirePermission } from "../../core/use-access.ts"
 import { useAppRun } from "../../hooks/use-app-run.ts"
+import { useLoadRatesAskedAtTheTill } from "../../hooks/use-asks-for-vat-rates.ts"
 import { useToast } from "../../hooks/use-toast.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
 
@@ -75,6 +83,19 @@ export function useCartBill({
   const toast = useToast()
   const { t } = useTranslation()
   const { require } = useRequirePermission()
+  const loadRatesAsked = useLoadRatesAskedAtTheTill()
+  const askTaxRate = useSetAtom(askTaxRateAtom)
+  const findOrAskLineRate = async (catalogItem: CatalogItemRow) =>
+    rateCatalogItemSellsAtOnBill(
+      await evolu.loadQuery(itemsByBillIdQuery(billId)),
+      catalogItem.id
+    ) ??
+    (await askTaxRate({
+      title: t("taxRatePrompt.line.title"),
+      description: t("taxRatePrompt.line.description", {
+        name: getStaffDisplayName(catalogItem),
+      }),
+    }))
   const [pendingAtom] = useState(() => atom(false))
   const setPending = useSetAtom(pendingAtom)
   /**
@@ -184,6 +205,12 @@ export function useCartBill({
       ) {
         return false
       }
+      const needsRate =
+        lacksVatRate(catalogItem) && (await loadRatesAsked()).ofItems
+      const fallbackTaxRateId = needsRate
+        ? await findOrAskLineRate(catalogItem)
+        : null
+      if (needsRate && fallbackTaxRateId === null) return false
       await ensureBillExists()
       await using run = appRun()
       const result = await run(
@@ -193,6 +220,7 @@ export function useCartBill({
           catalogItemId: catalogItem.id,
           quantity,
           expectedDiscount: isDiscountPrice(catalogItem.unitAmount),
+          fallbackTaxRateId,
         })
       )
       if (!result.ok) {

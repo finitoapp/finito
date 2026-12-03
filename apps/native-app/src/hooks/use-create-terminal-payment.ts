@@ -6,10 +6,13 @@ import type {
   NonNegativeInteger,
 } from "@payky/core/modules/shared/schema"
 import { router } from "expo-router"
-import { useAtomValue, useSetAtom } from "jotai"
+import { useAtomValue, useStore } from "jotai"
 import { useCallback } from "react"
 import { accountAtom } from "../atoms/account.ts"
-import { terminalAmountInputAtom } from "../atoms/terminal-amount.ts"
+import {
+  rateAskedForKeypadSaleAtom,
+  terminalAmountInputAtom,
+} from "../atoms/terminal-amount.ts"
 import { nativeConsole } from "../core/native-runtime.ts"
 import { isSwitchioSupported } from "../platform/switchio.ts"
 import { usePreloadPaymentWait } from "./use-preload-payment-wait.ts"
@@ -27,7 +30,7 @@ import { useRunToast } from "./use-run-toast.ts"
 export function useCreateTerminalPayment() {
   const runToast = useRunToast()
   const { device } = useAtomValue(accountAtom)
-  const setTerminalAmountInput = useSetAtom(terminalAmountInputAtom)
+  const jotaiStore = useStore()
   const preloadPaymentWait = usePreloadPaymentWait()
 
   return useCallback(
@@ -55,6 +58,7 @@ export function useCreateTerminalPayment() {
             currency,
             tipAmount,
             canceledAt: null,
+            keypadTaxRateId: jotaiStore.get(rateAskedForKeypadSaleAtom),
             cardTerminalLinked: isSwitchioSupported(),
           })
         )
@@ -65,13 +69,16 @@ export function useCreateTerminalPayment() {
         }
 
         preloadPaymentWait(result.value)
-        if (billId === null) setTerminalAmountInput("")
+        if (billId === null) {
+          jotaiStore.set(terminalAmountInputAtom, "")
+          jotaiStore.set(rateAskedForKeypadSaleAtom, null)
+        }
         const leave = fromTipScreen ? router.replace : router.push
         leave({
           pathname: "/payment/[paymentId]",
           params: { paymentId: result.value },
         })
       }),
-    [device.id, preloadPaymentWait, runToast, setTerminalAmountInput]
+    [device.id, jotaiStore, preloadPaymentWait, runToast]
   )
 }

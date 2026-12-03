@@ -93,7 +93,7 @@ export function CatalogItemPhoneRow({
   readonly item: EditorItem
   /** `undefined` while the library is not loaded (catalog/0009). */
   readonly picture: ReactNode
-  /** Already translated; `undefined` for an item without a VAT rate. */
+  /** Already translated. */
   readonly vatLabel: string | undefined
   readonly added: boolean
 }) {

@@ -1,6 +1,8 @@
 import { createIdFromString } from "@evolu/common"
 
 import type { CatalogItemRow } from "../catalog-item/catalog-item.ts"
+import type { CatalogItemId } from "../catalog-item/catalog-item-types.ts"
+import type { TaxRateId } from "../tax-rate/tax-rate-types.ts"
 import type { ItemRow } from "./item.ts"
 import type { ItemId } from "./item-types.ts"
 
@@ -35,6 +37,14 @@ export const createCatalogItemSnapshot = (
     id: createItemIdFromSnapshot(snapshot),
   }
 }
+
+export const rateCatalogItemSellsAtOnBill = (
+  billItems: ReadonlyArray<Pick<ItemRow, "catalogItemId" | "taxRateId">>,
+  catalogItemId: CatalogItemId
+): TaxRateId | null =>
+  billItems.find(
+    (item) => item.catalogItemId === catalogItemId && item.taxRateId !== null
+  )?.taxRateId ?? null
 
 export const createStandaloneItemSnapshot = (
   snapshot: Omit<ItemRow, "id">
