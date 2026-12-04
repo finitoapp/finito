@@ -45,6 +45,13 @@ serves. `src/platform/service-worker.web.ts` registers it (not in Expo's dev
 server or the e2e exports); a new deployment's worker waits until the
 "new version" toast (`PwaUpdateToast`) is accepted, which reloads the app,
 and the app looks for one whenever it returns to the foreground and hourly.
+Should a precache ever serve a shell whose chunks fail, the error screen's
+"Clear cache and reload" unregisters the worker and deletes its caches. Once
+the device holds an onboarded account the app asks the browser to keep its
+storage (`navigator.storage.persist()`, on every start, so a PWA installed
+later is granted then); Diagnostics shows the answer. `vercel.json` serves
+`/_expo/static/` and `/assets/`, whose file names all carry a content hash,
+as `immutable` for a year.
 
 The API is the web app's, unchanged. Vercel deploys only the functions under
 the project's own `api/`, so `apps/native-app/api` holds one re-export per

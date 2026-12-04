@@ -16,6 +16,10 @@ import { appBrand } from "../../core/app-brand.ts"
 import { captureReportedError } from "../../core/error-reporting.ts"
 import { markFirstScreenReady } from "../../core/first-screen.ts"
 import { unhandledConsole } from "../../core/native-runtime.ts"
+import {
+  canClearServiceWorker,
+  clearServiceWorkerAndReload,
+} from "../../platform/service-worker"
 
 /**
  * Plain React Native on purpose: Expo Router renders the root layout's
@@ -70,6 +74,7 @@ export function AppErrorScreen({
   const dark = useColorScheme() === "dark"
   const fg = dark ? "#fafafa" : "#0a0a0a"
   const [copyState, setCopyState] = useState<CopyState>("idle")
+  const [repairing, setRepairing] = useState(false)
 
   useEffect(() => {
     captureReportedError(error)
@@ -133,6 +138,22 @@ export function AppErrorScreen({
           {t("appError.tryAgain")}
         </Text>
       </Pressable>
+      {/* The PWA only: a retry cannot get past a broken precache, this can. */}
+      {canClearServiceWorker() ? (
+        <Pressable
+          role="button"
+          disabled={repairing}
+          onPress={() => {
+            setRepairing(true)
+            void clearServiceWorkerAndReload()
+          }}
+          style={styles.linkButton}
+        >
+          <Text style={{ color: fg, textDecorationLine: "underline" }}>
+            {t("appError.repair")}
+          </Text>
+        </Pressable>
+      ) : null}
     </ScrollView>
   )
 }

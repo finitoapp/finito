@@ -11,6 +11,7 @@ import {
   createConnectivityDep,
   createFetchDep,
 } from "../../platform/native-deps.ts"
+import { isStoragePersisted } from "../../platform/storage-persistence"
 
 const describe = (result: { ok: boolean; error?: unknown; value?: unknown }) =>
   result.ok ? "ok" : `error ${(result.error as { type: string }).type}`
@@ -57,8 +58,10 @@ export function NetworkCard() {
   const [results, setResults] = useState<Record<string, string>>({})
   const [online, setOnline] = useState("?")
   const [events, setEvents] = useState(0)
+  const [persisted, setPersisted] = useState("?")
 
   useEffect(() => {
+    isStoragePersisted().then((value) => setPersisted(String(value ?? "n/a")))
     getNetworkStateAsync().then((s) =>
       setOnline(`${s.isConnected}/${s.isInternetReachable}`)
     )
@@ -84,6 +87,7 @@ export function NetworkCard() {
       <Text fontWeight="600">Network</Text>
       <Text>Online (connected/reachable): {online}</Text>
       <Text>onOnline events: {events}</Text>
+      <Text>Storage persisted: {persisted}</Text>
       {["relays", "http", "validation", "abort"].map((name) => (
         <View key={name}>
           <Button

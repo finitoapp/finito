@@ -36,6 +36,7 @@ import { DetailFrame } from "../src/components/app/detail-frame.tsx"
 import { DeviceRegistration } from "../src/components/app/device-registration.tsx"
 import { EvoluStartupError } from "../src/components/app/evolu-startup-error.tsx"
 import { NotOnboardedRedirect } from "../src/components/app/not-onboarded-redirect.tsx"
+import { PersistentStorageRequest } from "../src/components/app/persistent-storage-request.tsx"
 import { PinPromptHost } from "../src/components/app/pin-prompt-host.tsx"
 import { PwaUpdateToast } from "../src/components/app/pwa-update-toast.tsx"
 import { SentryController } from "../src/components/app/sentry-controller.tsx"
@@ -255,6 +256,7 @@ function ThemedApp() {
             </Suspense>
             <Suspense fallback={null}>
               <NotOnboardedRedirect />
+              <PersistentStorageRequest />
             </Suspense>
             {/* Its own boundary: it registers the PWA's worker during onboarding too. */}
             <Suspense fallback={null}>
