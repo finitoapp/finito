@@ -7,7 +7,7 @@ import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import { refundsByPaymentIdQuery } from "@payky/core/modules/refund/refund-queries"
 import type { Money } from "@payky/core/modules/shared/money"
-import { Integer } from "@payky/core/modules/shared/schema"
+import { Integer, type TimestampMs } from "@payky/core/modules/shared/schema"
 import type {
   DocumentWait,
   LineWithoutRate,
@@ -23,6 +23,7 @@ import {
   type DocumentMark,
   derivePaymentDocumentsView,
   type EetSaleOfPayment,
+  offersIssueHere,
   type PaymentDocumentsView,
   type TaxDocumentOfPayment,
   toPaymentDocumentFacts,
@@ -54,12 +55,14 @@ export const paymentDocumentsViewOf = ({
   salesOfPayment,
   goodsRefunded,
   account,
+  seenDueAt,
 }: {
   readonly documents: ReadonlyArray<TaxDocumentOfPayment>
   readonly payment: PaymentDocumentFactsRow | undefined
   readonly salesOfPayment: ReadonlyArray<EetSaleOfPayment>
   readonly goodsRefunded: number
   readonly account: AccountDocumentFacts
+  readonly seenDueAt: TimestampMs | undefined
 }): PaymentDocumentsView =>
   payment === undefined
     ? { type: "none" }
@@ -68,6 +71,7 @@ export const paymentDocumentsViewOf = ({
         facts: toPaymentDocumentFacts(payment, account),
         salesOfPayment,
         goodsRefunded,
+        seenDueAt,
       })
 
 const waitNotices = (
@@ -97,14 +101,30 @@ const waitNotices = (
   }
 }
 
+const issuedByKeys = {
+  noDevice: "paymentDetail.taxDocument.issuedBy.noDevice",
+  thisDevice: "paymentDetail.taxDocument.issuedBy.thisDevice",
+  device: "paymentDetail.taxDocument.issuedBy.device",
+  otherDevice: "paymentDetail.taxDocument.issuedBy.otherDevice",
+} as const
+
+const notIssuedByKeys = {
+  noDevice: "paymentDetail.taxDocument.notIssuedBy.noDevice",
+  thisDevice: "paymentDetail.taxDocument.notIssuedBy.thisDevice",
+  device: "paymentDetail.taxDocument.notIssuedBy.device",
+  otherDevice: "paymentDetail.taxDocument.notIssuedBy.otherDevice",
+} as const
+
 export const paymentDocumentNotices = ({
   view,
+  now,
   thisDevice,
   deviceNames,
   t,
   formatMoney,
 }: {
   readonly view: PaymentDocumentsView
+  readonly now: Date
   readonly thisDevice: DeviceId
   readonly deviceNames: ReadonlyMap<DeviceId, string>
   readonly t: Translate
@@ -138,17 +158,14 @@ export const paymentDocumentNotices = ({
     case "waits":
       return waitNotices(view.wait, t)
     case "notIssuedYet": {
-      if (view.owner === null) {
-        return [t("paymentDetail.taxDocument.issuedBy.noDevice")]
-      }
-      if (view.owner === thisDevice) {
-        return [t("paymentDetail.taxDocument.issuedBy.thisDevice")]
-      }
+      const keys = offersIssueHere(view.issueHereFrom, now)
+        ? notIssuedByKeys
+        : issuedByKeys
+      if (view.owner === null) return [t(keys.noDevice)]
+      if (view.owner === thisDevice) return [t(keys.thisDevice)]
       const device = deviceNames.get(view.owner)
       return [
-        device === undefined
-          ? t("paymentDetail.taxDocument.issuedBy.otherDevice")
-          : t("paymentDetail.taxDocument.issuedBy.device", { device }),
+        device === undefined ? t(keys.otherDevice) : t(keys.device, { device }),
       ]
     }
   }
@@ -187,7 +204,23 @@ export const chooseLineRates = async ({
   return lineRates
 }
 
+export const issueDocumentHere = async ({
+  require,
+  issue,
+}: {
+  readonly require: (
+    permission: Permission,
+    action: TranslationKey
+  ) => Promise<boolean>
+  readonly issue: () => Promise<unknown>
+}): Promise<void> => {
+  if (await require("confirm", "access.action.issueDocumentHere")) {
+    await issue()
+  }
+}
+
 export const documentMarkLabelKeys = {
   waits: "paymentHistory.documentWaits",
   two: "paymentHistory.twoDocuments",
+  notIssued: "paymentHistory.documentNotIssued",
 } satisfies Record<DocumentMark, TranslationKey>

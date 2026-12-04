@@ -17,6 +17,7 @@ import type {
   DeviceAccountDep,
   EvoluDep,
 } from "../modules/shared/evolu-deps.ts"
+import type { SeenDueDocumentsDep } from "../modules/tax-document/tax-document-seen-due.ts"
 import type { AwaitedPaymentsDep } from "./awaited-payments.ts"
 import type { NotificationsDep } from "./notifications.ts"
 
@@ -43,7 +44,8 @@ export type AppBackgroundJobContext = BackgroundJobContext &
   EetApiDep &
   QerkoApiDep &
   QerkoSocketDep &
-  QerkoConnectionStatusDep
+  QerkoConnectionStatusDep &
+  SeenDueDocumentsDep
 
 /** What the app's own runs add for the shared Cashu wallet. */
 export type CashuBackgroundJobContext = AppBackgroundJobContext &

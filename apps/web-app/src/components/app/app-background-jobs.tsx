@@ -19,6 +19,7 @@ import { createQerkoApiDep } from "@payky/core/integrations/qerko/qerko-client"
 import { createQerkoConnectionStatusDep } from "@payky/core/integrations/qerko/qerko-connection-status"
 import { createQerkoSocketDep } from "@payky/core/integrations/qerko/qerko-socket"
 import type { DeviceId } from "@payky/core/modules/device/device-types"
+import { createSeenDueDocumentsDep } from "@payky/core/modules/tax-document/tax-document-seen-due"
 import { useAtomValue } from "jotai"
 import { useCallback, useEffect } from "react"
 import { accountAtom } from "@/atoms/account.ts"
@@ -31,6 +32,7 @@ import {
 } from "@/atoms/evolu.ts"
 import { notificationStoreAtom } from "@/atoms/notifications.ts"
 import { qerkoConnectionStatusStore } from "@/atoms/qerko-connection-status.ts"
+import { seenDueDocumentsStore } from "@/atoms/seen-due-documents.ts"
 import { serviceProxyConsentAtom } from "@/atoms/service-proxy.ts"
 import { appEnv } from "@/core/app-env.ts"
 import { useConsole } from "@/hooks/use-console.ts"
@@ -87,6 +89,7 @@ const createAppJobDeps = ({
     ...createQerkoApiDep({ posId: appEnv.VITE_PAYKY_QERKO_POS_ID }),
     ...createQerkoSocketDep(),
     ...createQerkoConnectionStatusDep(qerkoConnectionStatusStore),
+    ...createSeenDueDocumentsDep(seenDueDocumentsStore),
     lockManager: navigator.locks,
     console,
     onError: (error: unknown) => {

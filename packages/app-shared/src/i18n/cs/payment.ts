@@ -18,16 +18,25 @@ export const csPayment = {
   "paymentDetail.taxDocument.broughtLess":
     "Platba přinesla méně, než žádala, proto nemá doklad.",
   "paymentDetail.taxDocument.chooseRates": "Vybrat sazbu DPH",
+  "paymentDetail.taxDocument.issueHere": "Vystavit zde",
   "paymentDetail.taxDocument.issuedBy.device":
     "Doklad k této platbě vystaví zařízení {device}.",
   "paymentDetail.taxDocument.issuedBy.noDevice":
-    "Doklad k této platbě nevystaví žádné zařízení. Vystavte ho mimo aplikaci.",
+    "Doklad k této platbě žádné zařízení samo nevystaví. Vystavte ho zde, až to aplikace nabídne.",
   "paymentDetail.taxDocument.issuedBy.otherDevice":
     "Doklad k této platbě vystaví jiné zařízení.",
   "paymentDetail.taxDocument.issuedBy.thisDevice":
     "Doklad vystaví toto zařízení.",
   "paymentDetail.taxDocument.moneyAfter":
     "Po vystavení dokladu přišlo {amount} a doklad k nim není.",
+  "paymentDetail.taxDocument.notIssuedBy.device":
+    "Zařízení {device} doklad k této platbě nevystavilo.",
+  "paymentDetail.taxDocument.notIssuedBy.noDevice":
+    "Doklad k této platbě nevystavilo žádné zařízení.",
+  "paymentDetail.taxDocument.notIssuedBy.otherDevice":
+    "Jiné zařízení doklad k této platbě nevystavilo.",
+  "paymentDetail.taxDocument.notIssuedBy.thisDevice":
+    "Toto zařízení doklad nevystavilo.",
   "paymentDetail.taxDocument.outsideApp":
     "Aplikace tento doklad vystavit neumí. Vystavte ho mimo aplikaci.",
   "paymentDetail.taxDocument.print": "Vytisknout",
@@ -223,6 +232,7 @@ export const csPayment = {
   "paymentDetail.updatedAt": "Upraveno",
   "paymentHistory.billOverpaid": "Účet přeplacen",
   "paymentHistory.billUnderpaid": "Účet nedoplacen",
+  "paymentHistory.documentNotIssued": "Doklad nevystaven",
   "paymentHistory.documentWaits": "Doklad čeká",
   "paymentHistory.twoDocuments": "Dva doklady",
   "paymentHistory.empty.description":

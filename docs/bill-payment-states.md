@@ -288,7 +288,7 @@ or its bill, and nothing about the payment's status or the bill's coverage
 reads it. A payment without a document shows on its detail what its
 document waits for (a value of the business identity, a line's VAT rate,
 the buyer above 10 000 Kč, the items of a payment of part of its bill),
-which device issues it, or that no device does
+which device issues it or has not issued it, or that no device does
 (`derivePaymentDocumentsView`).
 
 **Who issues.** One device, the document's owner: the device that recorded
@@ -297,7 +297,12 @@ that created the payment. No other device takes over, and the CLI issues
 nothing ([`tax-document/0003`](decisions/tax-document/)). A document that
 waited for something staff gave, such as a line's VAT rate chosen on the
 payment detail, is owned by the device on which staff last gave it
-([`tax-document/0012`](decisions/tax-document/)).
+([`tax-document/0012`](decisions/tax-document/)). When the owner has not
+issued a document 10 minutes after the settlement and after staff last gave
+something for it, and a minute after a device saw that it can be issued,
+that device offers to issue it at staff's press, in its own series. The
+owner offers it too, and a payment the CLI created waits for that press
+([`tax-document/0013`](decisions/tax-document/)).
 
 **What a bill's payment paid.** Its frozen `paymentLine` rows, less the
 lines the bill's other documents list, matched by `item` id. A document is
@@ -310,10 +315,11 @@ waits for its items to be named
 **Two documents of one payment.** The
 [duplicate settlement](#duplicate-settlement) above has a twin here: two
 offline devices that each settled one payment are each its owner, and each
-can issue before they sync. Both rows stay, each under its own number, since
-a row's id comes from the issuing device, the year and the serial. The
-payment detail shows both and says so, the payment history marks the
-payment, and the surplus document is corrected outside the app
+can issue before they sync. A press on "issue here" before the owner's
+document synced ends the same way. Both rows stay, each under its own
+number, since a row's id comes from the issuing device, the year and the
+serial. The payment detail shows both and says so, the payment history
+marks the payment, and the surplus document is corrected outside the app
 ([`tax-document/0002`](decisions/tax-document/)). A device that sees a
 document for a payment issues none.
 

@@ -1,9 +1,11 @@
 import {
   chooseLineRates,
+  issueDocumentHere,
   paymentDocumentNotices,
   paymentDocumentsViewOf,
 } from "@payky/app-shared/payment-documents"
 import { askTaxRateAtom } from "@payky/app-shared/tax-rate-prompt"
+import { useNow } from "@payky/app-shared/use-now"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
 import { devicesQuery } from "@payky/core/modules/device/device-queries"
 import { eetSalesByPaymentIdQuery } from "@payky/core/modules/eet/eet-queries"
@@ -11,20 +13,28 @@ import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import { refundsByPaymentIdQuery } from "@payky/core/modules/refund/refund-queries"
 import { sumGoodsRefundAmounts } from "@payky/core/modules/refund/refund-utils"
-import { giveLineRates } from "@payky/core/modules/tax-document/tax-document-actions"
+import {
+  giveLineRates,
+  issueTaxDocumentHere,
+} from "@payky/core/modules/tax-document/tax-document-actions"
 import type { LineWithoutRate } from "@payky/core/modules/tax-document/tax-document-content-utils"
 import {
   paymentDocumentFactsQuery,
   taxDocumentsByPaymentIdQuery,
 } from "@payky/core/modules/tax-document/tax-document-queries"
+import { createSeenDueDocumentsDep } from "@payky/core/modules/tax-document/tax-document-seen-due"
 import {
   documentRecapColumns,
   documentText,
 } from "@payky/core/modules/tax-document/tax-document-text"
-import type { IssuedDocument } from "@payky/core/modules/tax-document/tax-document-utils"
+import {
+  type IssuedDocument,
+  offersIssueHere,
+} from "@payky/core/modules/tax-document/tax-document-utils"
 import { taxRatesQuery } from "@payky/core/modules/tax-rate/tax-rate-queries"
 import { useAtomValue, useSetAtom } from "jotai"
 import { accountAtom } from "@/atoms/account.ts"
+import { seenDueDocumentsStore } from "@/atoms/seen-due-documents.ts"
 import { DetailRow } from "@/components/detail-row.tsx"
 import { Button } from "@/components/ui/button.tsx"
 import {
@@ -37,6 +47,7 @@ import { useRequirePermission } from "@/hooks/use-access.ts"
 import { useEvoluQuery } from "@/hooks/use-evolu-query.ts"
 import { useLocale } from "@/hooks/use-locale.ts"
 import { useRunToast } from "@/hooks/use-run-toast.ts"
+import { useSeenDueDocuments } from "@/hooks/use-seen-due-documents.ts"
 import { useTranslation } from "@/hooks/use-translation.ts"
 import { formatMoney } from "@/lib/format-utils.ts"
 
@@ -56,6 +67,7 @@ export function PaymentDetailDocuments({
   const [settings] = useEvoluQuery(settingsQuery).data
   const taxRates = useEvoluQuery(taxRatesQuery).data
   const devices = useEvoluQuery(devicesQuery).data
+  const seenDue = useSeenDueDocuments()
 
   const view = paymentDocumentsViewOf({
     documents,
@@ -63,11 +75,14 @@ export function PaymentDetailDocuments({
     salesOfPayment,
     goodsRefunded: sumGoodsRefundAmounts(refunds),
     account: { legalEntity, settings, taxRates },
+    seenDueAt: seenDue.get(paymentId),
   })
+  const now = useNow([view.type === "notIssuedYet" ? view.issueHereFrom : null])
   if (view.type === "none" || account.demo !== null) return null
 
   const notices = paymentDocumentNotices({
     view,
+    now,
     thisDevice: account.device.id,
     deviceNames: new Map(devices.map((device) => [device.id, device.name])),
     t,
@@ -90,6 +105,10 @@ export function PaymentDetailDocuments({
             paymentId={paymentId}
             lines={view.wait.lines}
           />
+        ) : null}
+        {view.type === "notIssuedYet" &&
+        offersIssueHere(view.issueHereFrom, now) ? (
+          <IssueHereButton paymentId={paymentId} />
         ) : null}
         {view.type === "issued"
           ? view.documents.map((issued) => (
@@ -134,6 +153,38 @@ function ChooseLineRatesButton({
       onClick={() => void chooseRates()}
     >
       {t("paymentDetail.taxDocument.chooseRates")}
+    </Button>
+  )
+}
+
+function IssueHereButton({ paymentId }: { readonly paymentId: PaymentId }) {
+  const { t } = useTranslation()
+  const account = useAtomValue(accountAtom)
+  const { require } = useRequirePermission()
+  const runToast = useRunToast()
+
+  const issueHere = () =>
+    issueDocumentHere({
+      require,
+      issue: () =>
+        runToast(async (run) => {
+          await using issuing = run.create({
+            ...run.deps,
+            deviceId: account.device.id,
+            deviceAccountId: account.id,
+            ...createSeenDueDocumentsDep(seenDueDocumentsStore),
+          })
+          await issuing.ok(issueTaxDocumentHere(paymentId))
+        }),
+    })
+
+  return (
+    <Button
+      variant="outline"
+      className="self-start"
+      onClick={() => void issueHere()}
+    >
+      {t("paymentDetail.taxDocument.issueHere")}
     </Button>
   )
 }

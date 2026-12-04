@@ -15,13 +15,17 @@ import {
   testTransactionId,
 } from "../../testing/tax-documents.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
-import { NonNegativeInteger } from "../shared/schema.ts"
+import { NonNegativeInteger, TimestampMs } from "../shared/schema.ts"
 import {
   countDocumentsStillWaiting,
+  deriveIssueHereFromByPayment,
   derivePaymentDocumentMarks,
   derivePaymentDocumentState,
   derivePaymentDocumentsView,
   documentEetCode,
+  documentMarksAt,
+  issueHereFrom,
+  offersIssueHere,
   TaxDocumentInputJson,
   toPaymentDocumentFacts,
 } from "./tax-document-utils.ts"
@@ -128,6 +132,7 @@ describe("derivePaymentDocumentState", () => {
         keypadTaxRateId: null,
         inputJson: z.encode(TaxDocumentInputJson, {
           deviceId: testPhone,
+          givenAt: TimestampMs(2_500),
           lineRates: [{ itemId: null, taxRateId: testStandardRate }],
         }),
       },
@@ -143,6 +148,52 @@ describe("derivePaymentDocumentState", () => {
       },
     })
   })
+
+  test("the owner could issue a due document from its settlement, or from the moment staff last gave something for it when that came later", () => {
+    const givenAt = (moment: number) =>
+      keypadSale({
+        inputJson: z.encode(TaxDocumentInputJson, {
+          deviceId: testPhone,
+          givenAt: TimestampMs(moment),
+          lineRates: [],
+        }),
+      })
+
+    expect(derivePaymentDocumentState(keypadSale())).toMatchObject({
+      ownerCouldIssueAt: 2_000,
+    })
+    expect(derivePaymentDocumentState(givenAt(1_500))).toMatchObject({
+      ownerCouldIssueAt: 2_000,
+    })
+    expect(derivePaymentDocumentState(givenAt(2_500))).toMatchObject({
+      ownerCouldIssueAt: 2_500,
+    })
+  })
+})
+
+describe("issueHereFrom", () => {
+  test("is 10 minutes after the owner could issue, and at least a minute after this device saw the document due", () => {
+    const ownerCouldIssueAt = TimestampMs(2_000)
+
+    expect(issueHereFrom(ownerCouldIssueAt, TimestampMs(2_000))).toBe(602_000)
+    expect(issueHereFrom(ownerCouldIssueAt, TimestampMs(3_600_000))).toBe(
+      3_660_000
+    )
+  })
+
+  test("is never while this device has not seen the document due", () => {
+    expect(issueHereFrom(TimestampMs(2_000), undefined)).toBeNull()
+  })
+})
+
+describe("offersIssueHere", () => {
+  test("offers from the moment on, and never without one", () => {
+    const from = TimestampMs(602_000)
+
+    expect(offersIssueHere(from, new Date(601_999))).toBe(false)
+    expect(offersIssueHere(from, new Date(602_000))).toBe(true)
+    expect(offersIssueHere(null, new Date(9_999_999))).toBe(false)
+  })
 })
 
 const view = (
@@ -153,6 +204,7 @@ const view = (
     facts: keypadSale(),
     salesOfPayment: [],
     goodsRefunded: 0,
+    seenDueAt: undefined,
     ...input,
   })
 
@@ -301,15 +353,27 @@ describe("derivePaymentDocumentsView", () => {
   test("without a document says which device issues it, or that none does", () => {
     const matchedByTheApp = [testFactsRowClaim("transfer", { deviceId: null })]
 
-    expect(view()).toEqual({ type: "notIssuedYet", owner: testTill })
+    expect(view()).toEqual({
+      type: "notIssuedYet",
+      owner: testTill,
+      issueHereFrom: null,
+    })
     expect(
       view({
         facts: keypadSale({ deviceId: testPhone, claims: matchedByTheApp }),
       })
-    ).toEqual({ type: "notIssuedYet", owner: testPhone })
+    ).toEqual({ type: "notIssuedYet", owner: testPhone, issueHereFrom: null })
     expect(
       view({ facts: keypadSale({ deviceId: null, claims: matchedByTheApp }) })
-    ).toEqual({ type: "notIssuedYet", owner: null })
+    ).toEqual({ type: "notIssuedYet", owner: null, issueHereFrom: null })
+  })
+
+  test("without a document says from when this device offers to issue it here, once it saw it due", () => {
+    expect(view({ seenDueAt: TimestampMs(3_600_000) })).toEqual({
+      type: "notIssuedYet",
+      owner: testTill,
+      issueHereFrom: 3_660_000,
+    })
   })
 
   test("without a document says what it waits for, that the payment brought less, or nothing", () => {
@@ -411,5 +475,48 @@ describe("derivePaymentDocumentMarks", () => {
         account: testAccountDocumentFacts(),
       })
     ).toEqual(new Map())
+  })
+})
+
+describe("deriveIssueHereFromByPayment", () => {
+  test("gives every due payment this device saw the moment it offers to issue it here, and no other payment", () => {
+    const seen = testPaymentDocumentFactsRow({ name: "seen" })
+    const unseen = testPaymentDocumentFactsRow({ name: "unseen" })
+    const withoutRate = testPaymentDocumentFactsRow({
+      name: "without-rate",
+      keypadTaxRateId: null,
+    })
+
+    expect(
+      deriveIssueHereFromByPayment({
+        undocumented: [seen, unseen, withoutRate],
+        account: testAccountDocumentFacts({ vatPayer: true }),
+        seenDue: new Map([
+          [seen.id, TimestampMs(2_000)],
+          [withoutRate.id, TimestampMs(2_000)],
+        ]),
+      })
+    ).toEqual(new Map([[seen.id, 602_000]]))
+  })
+})
+
+describe("documentMarksAt", () => {
+  test("marks a payment its owner has not issued once issue here is offered, beside the other marks", () => {
+    const waiting = createIdFromString<"Payment">("waiting") as PaymentId
+    const notIssued = createIdFromString<"Payment">("not-issued") as PaymentId
+    const overview = {
+      standingMarks: new Map([[waiting, "waits" as const]]),
+      issueHereFromByPayment: new Map([[notIssued, TimestampMs(602_000)]]),
+    }
+
+    expect(documentMarksAt(overview, new Date(601_999))).toEqual(
+      new Map([[waiting, "waits"]])
+    )
+    expect(documentMarksAt(overview, new Date(602_000))).toEqual(
+      new Map([
+        [waiting, "waits"],
+        [notIssued, "notIssued"],
+      ])
+    )
   })
 })

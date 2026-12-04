@@ -1,22 +1,32 @@
 import { createIdFromString } from "@evolu/common"
 import type { DeviceId } from "@payky/core/modules/device/device-types"
 import type { Money } from "@payky/core/modules/shared/money"
+import { TimestampMs } from "@payky/core/modules/shared/schema"
 import type { PaymentDocumentsView } from "@payky/core/modules/tax-document/tax-document-utils"
 import type { TaxRateId } from "@payky/core/modules/tax-rate/tax-rate-types"
 import { describe, expect, test } from "vitest"
 import { paykyBrand } from "./brand.ts"
 import { formatMoney } from "./format-money.ts"
 import { createTranslate } from "./i18n/translate.ts"
-import { chooseLineRates, paymentDocumentNotices } from "./payment-documents.ts"
+import {
+  chooseLineRates,
+  issueDocumentHere,
+  paymentDocumentNotices,
+} from "./payment-documents.ts"
 
 const t = createTranslate("en", paykyBrand)
 const till = createIdFromString<"Device">("till") as DeviceId
 const phone = createIdFromString<"Device">("phone") as DeviceId
 const tablet = createIdFromString<"Device">("tablet") as DeviceId
 
-const notices = (view: PaymentDocumentsView) =>
+const issueHereFrom = TimestampMs(602_000)
+const beforeIssueHere = new Date(issueHereFrom - 1)
+const atIssueHere = new Date(issueHereFrom)
+
+const notices = (view: PaymentDocumentsView, now = beforeIssueHere) =>
   paymentDocumentNotices({
     view,
+    now,
     thisDevice: till,
     deviceNames: new Map([[phone, "Owner's phone"]]),
     t,
@@ -32,6 +42,12 @@ const issued = (
   moneyWithoutDocument: 0,
   refundNeedsCorrection: false,
   ...view,
+})
+
+const notIssuedYet = (owner: DeviceId | null): PaymentDocumentsView => ({
+  type: "notIssuedYet",
+  owner,
+  issueHereFrom,
 })
 
 describe("paymentDocumentNotices", () => {
@@ -107,17 +123,32 @@ describe("paymentDocumentNotices", () => {
   })
 
   test("says which device issues a document that is not issued yet, or that none does", () => {
-    expect(notices({ type: "notIssuedYet", owner: till })).toEqual([
+    expect(notices(notIssuedYet(till))).toEqual([
       "The document is issued by this device.",
     ])
-    expect(notices({ type: "notIssuedYet", owner: phone })).toEqual([
+    expect(notices(notIssuedYet(phone))).toEqual([
       "This payment's document is issued by the device Owner's phone.",
     ])
-    expect(notices({ type: "notIssuedYet", owner: tablet })).toEqual([
+    expect(notices(notIssuedYet(tablet))).toEqual([
       "This payment's document is issued by another device.",
     ])
-    expect(notices({ type: "notIssuedYet", owner: null })).toEqual([
-      "This payment's document is issued by no device. Issue it outside the app.",
+    expect(notices(notIssuedYet(null))).toEqual([
+      "No device issues this payment's document by itself. Issue it here once the app offers it.",
+    ])
+  })
+
+  test("says which device has not issued a document once it can be issued here, and never sends it outside the app", () => {
+    expect(notices(notIssuedYet(till), atIssueHere)).toEqual([
+      "The document was not issued by this device.",
+    ])
+    expect(notices(notIssuedYet(phone), atIssueHere)).toEqual([
+      "This payment's document was not issued by the device Owner's phone.",
+    ])
+    expect(notices(notIssuedYet(tablet), atIssueHere)).toEqual([
+      "This payment's document was not issued by the device that should issue it.",
+    ])
+    expect(notices(notIssuedYet(null), atIssueHere)).toEqual([
+      "This payment's document was not issued by any device.",
     ])
   })
 
@@ -185,5 +216,33 @@ describe("chooseLineRates", () => {
 
     expect(await chosen).toBeNull()
     expect(asked).toHaveLength(2)
+  })
+})
+
+describe("issueDocumentHere", () => {
+  const press = async (permitted: boolean) => {
+    const permissions: string[] = []
+    let issued = 0
+    await issueDocumentHere({
+      require: async (permission, action) => {
+        permissions.push(`${permission} ${action}`)
+        return permitted
+      },
+      issue: async () => {
+        issued += 1
+      },
+    })
+    return { permissions, issued }
+  }
+
+  test("issues the document on this device behind the confirm permission", async () => {
+    expect(await press(true)).toEqual({
+      permissions: ["confirm access.action.issueDocumentHere"],
+      issued: 1,
+    })
+  })
+
+  test("a device without the permission issues nothing", async () => {
+    expect(await press(false)).toMatchObject({ issued: 0 })
   })
 })
