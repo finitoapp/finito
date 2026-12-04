@@ -10,7 +10,7 @@ import { Icon } from "./icon.tsx"
  * variants, `AlertTitle`, `AlertDescription` and `AlertAction`, drawn as
  * fazole.fit's `Notice` (Linky's `packages/ui/src/feedback.tsx`): a
  * 12-round tinted fill set off by the kit's block edge (`tokens.ts`'s
- * `edge`, design/0002), `invert` by its solid fill alone, `px-3 py-3`, a 20
+ * `edge`, design/0003), `invert` by its solid fill alone, `px-3 py-3`, a 20
  * icon in the tone's
  * color beside a semibold 14 title and a 12 description.
  *

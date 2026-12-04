@@ -18,7 +18,7 @@ import { Icon } from "./icon.tsx"
  * Tamagui's toaster places, times, stacks and swipes it away
  * (`components/app/toast-host.tsx`).
  * Sonner's shadow is left out; `--normal-border` is the kit's block edge
- * (`tokens.ts`'s `edge`, design/0002), which separates the toast from the
+ * (`tokens.ts`'s `edge`, design/0003), which separates the toast from the
  * screen.
  */
 

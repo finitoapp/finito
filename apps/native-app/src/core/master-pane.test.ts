@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest"
 import {
   dialogDetailWidthOf,
+  fullWindowDialogOf,
   hrefPath,
   isDetailOf,
+  isFullWindowDetail,
   masterPaneWidthOf,
 } from "./master-pane.ts"
 
@@ -63,5 +65,32 @@ describe("a detail over the whole width beside a narrow root (navigation/0013)",
     expect(masterPaneWidthOf("/settings")).toBeUndefined()
     expect(masterPaneWidthOf("/activity")).toBeUndefined()
     expect(masterPaneWidthOf(undefined)).toBeUndefined()
+  })
+})
+
+describe("a detail over the whole window beside the rail (navigation/0014)", () => {
+  it("draws the catalog editor alone, its item forms and every other detail beside their root", () => {
+    expect(isFullWindowDetail("/settings/items")).toBe(true)
+    expect(isFullWindowDetail("/settings/items/")).toBe(true)
+    expect(isFullWindowDetail("/settings/items/new")).toBe(false)
+    expect(isFullWindowDetail("/settings/items/abc")).toBe(false)
+    expect(isFullWindowDetail("/settings/tables")).toBe(false)
+    expect(isFullWindowDetail("/settings")).toBe(false)
+  })
+})
+
+describe("a detail in a dialog over a full-window one (navigation/0014)", () => {
+  it("opens an item's form and the full create form in a dialog over the catalog editor, nothing else", () => {
+    const overEditor = { root: "/settings/items", width: 640 }
+    expect(fullWindowDialogOf("/settings/items/abc")).toEqual(overEditor)
+    expect(fullWindowDialogOf("/settings/items/new")).toEqual(overEditor)
+    expect(fullWindowDialogOf("/settings/items/[catalogItemId]")).toEqual(
+      overEditor
+    )
+    expect(fullWindowDialogOf("/settings/items")).toBeUndefined()
+    expect(fullWindowDialogOf("/settings/items/index")).toBeUndefined()
+    expect(fullWindowDialogOf("/settings/tables/abc")).toBeUndefined()
+    expect(fullWindowDialogOf("/settings/items/abc/more")).toBeUndefined()
+    expect(fullWindowDialogOf("/reservations/abc")).toBeUndefined()
   })
 })

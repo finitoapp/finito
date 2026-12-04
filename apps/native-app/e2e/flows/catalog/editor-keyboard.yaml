@@ -1,0 +1,70 @@
+# Native only (catalog/0010): on an empty catalog a category and three items
+# are typed with the keyboard alone. Enter makes the category at once and
+# puts the cursor in its create row; Enter on a name goes to the price, and
+# Enter on a price saves the item, empties the row and goes back to the
+# name, so the items land in the order typed.
+appId: ${APP_ID}
+tags: [catalog]
+---
+- runFlow: ../../subflows/seed-onboarding.yaml
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: settings/items
+      TEXT: ${output.t["catalog.editor.empty.title"]}
+- runFlow:
+    file: ../../subflows/tap-input.yaml
+    env:
+      LABEL: ${output.t["catalog.editor.newCategory"]}
+- inputText: Coffee
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: '${output.re(output.tv("catalog.editor.section.name", { name: "Coffee" }))}'
+    timeout: 10000
+- inputText: Espresso
+- pressKey: Enter
+- inputText: "55"
+- pressKey: Enter
+# Marked where it landed.
+- extendedWaitUntil:
+    visible: ${output.t["catalog.editor.added"]}
+    timeout: 10000
+- inputText: Latte
+- pressKey: Enter
+- inputText: "75"
+- pressKey: Enter
+- inputText: Mocha
+- pressKey: Enter
+- inputText: "89"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: Mocha
+    timeout: 10000
+- assertVisible:
+    text: Espresso
+    below:
+      id: '${output.re(output.tv("catalog.editor.section.name", { name: "Coffee" }))}'
+- assertVisible:
+    text: Latte
+    below: Espresso
+- assertVisible:
+    text: Mocha
+    below: Latte
+- assertVisible: .*89.*
+# The row is empty again for the next item.
+- assertVisible:
+    id: '${output.re(output.tv("catalog.editor.newItem.name", { category: "Coffee" }))}'
+    text: ${output.re(output.t["catalog.editor.newItem.name.placeholder"])}
+# They were saved, in that order.
+- runFlow:
+    file: ../../subflows/reopen.yaml
+    env:
+      ROUTE: settings/items
+      TEXT: Mocha
+- assertVisible:
+    text: Latte
+    below: Espresso
+- assertVisible:
+    text: Mocha
+    below: Latte

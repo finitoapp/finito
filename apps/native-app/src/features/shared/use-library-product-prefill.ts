@@ -1,6 +1,7 @@
 import type { CategoryChoice } from "@payky/app-shared/catalog-category-choice"
 import type { NO_OPTION } from "@payky/app-shared/inline-edit-codecs"
 import {
+  clearedPrefillFields,
   type LibraryPrefillFields,
   type LibraryProductPrefill,
   libraryPrefillFields,
@@ -48,7 +49,7 @@ const noCategory: CategoryChoice = { kind: "none" }
 
 /**
  * The fields of an item's create form a library product fills (catalog/0009,
- * catalog/0007): the name, the library product it links, the VAT rate and
+ * catalog/0012): the name, the library product it links, the VAT rate and
  * the category. A pick fills the VAT rate and category only where the
  * merchant has not set them by hand (`libraryPrefillFields`). The link
  * survives any name the merchant types; only another pick or `unlink`
@@ -97,8 +98,16 @@ export function useLibraryItemFields({
       setChosen((current) => ({ ...current, category: true }))
     },
     unlink: () => setLibraryProductId(null),
-    prefillFor,
-    apply,
+    /**
+     * Empties the name and the library link for the next item, keeping a
+     * VAT rate or category chosen by hand (`clearedPrefillFields`), as the
+     * catalog editor's create row does once it saved one (catalog/0010).
+     */
+    clear: () => {
+      setName("")
+      setLibraryProductId(null)
+      setFields((current) => clearedPrefillFields({ current, initial, chosen }))
+    },
     /** Fills the form from a picked product; `false` when it cannot. */
     pick: (product: LibraryProduct): boolean => {
       const prefill = prefillFor(product)

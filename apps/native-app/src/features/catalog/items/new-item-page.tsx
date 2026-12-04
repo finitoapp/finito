@@ -10,7 +10,6 @@ import { NO_OPTION } from "@payky/app-shared/inline-edit-codecs"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
 import { getFiatCurrency } from "@payky/core/modules/app-settings/app-settings-utils"
 import { catalogCategoriesQuery } from "@payky/core/modules/catalog-category/catalog-category-queries"
-import { CatalogCategoryId } from "@payky/core/modules/catalog-category/catalog-category-types"
 import { createCatalogItemAtEnd } from "@payky/core/modules/catalog-item/catalog-item-actions"
 import { catalogItemsQuery } from "@payky/core/modules/catalog-item/catalog-item-queries"
 import {
@@ -25,21 +24,12 @@ import { type ComponentProps, useMemo, useState } from "react"
 import { View, XStack } from "tamagui"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { ScanCodeScanner } from "../../../components/scan-code-scanner.tsx"
-import { Screen } from "../../../components/screen.tsx"
+import { Screen, ScreenDialogFooter } from "../../../components/screen.tsx"
 import { Button } from "../../../components/ui/button.tsx"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card.tsx"
 import {
   Field,
   FieldDescription,
   FieldError,
-  FieldGroup,
   FieldLabel,
 } from "../../../components/ui/field.tsx"
 import { Input } from "../../../components/ui/input.tsx"
@@ -51,16 +41,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../../components/ui/select.tsx"
+import { useDetailDialog } from "../../../core/master-pane.ts"
 import {
   useEvoluQuery,
   usePreloadEvoluQueries,
 } from "../../../hooks/use-evolu-query.ts"
 import { useHardwareScanner } from "../../../hooks/use-hardware-scanner.ts"
 import { useIsConfirmOpen } from "../../../hooks/use-is-confirm-open.ts"
-import {
-  libraryProductById,
-  useProductLibrary,
-} from "../../../hooks/use-product-library.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
 import { CategoryCombobox } from "../../shared/category-combobox.tsx"
@@ -69,6 +56,11 @@ import { ItemLibraryPicture } from "../../shared/item-library-picture.tsx"
 import { LibraryNameField } from "../../shared/library-name-field.tsx"
 import { useCatalogItemOptions } from "../../shared/use-catalog-item-options.ts"
 import { useLibraryItemFields } from "../../shared/use-library-product-prefill.ts"
+import {
+  CURRENCY_SELECT_WIDTH,
+  ItemFormRow,
+  ItemFormSection,
+} from "./item-form-layout.tsx"
 import { newItemReturn } from "./new-item-return.ts"
 import { ScanCodeButton } from "./scan-code-button.tsx"
 
@@ -88,19 +80,25 @@ const newItemPageQueries = [
  * Adds a catalog item, as web's `NewCatalogItemPage`: a submit-and-go-back
  * form that validates every field at once before it inserts.
  *
- * The name field suggests products of the product library; picking one, or
- * opening the form from a related product's chip on the items list
- * (`?libraryProductId=`, with the `categoryId` of the item just created when
- * the library files both together), fills the name, the picture, the VAT
- * rate and the category, never the price; the VAT rate and the category
- * only where the merchant has not set them. Opened from the items list
- * (`?from=items`), an item saved from a library product returns to the list
- * with `?added=` naming it, where its related products are offered next;
- * any other save goes Back, as to the bill whose empty state opened it.
+ * The name field suggests products of the product library; picking one
+ * fills the name, the picture, the VAT rate and the category, never the
+ * price; the VAT rate and the category only where the merchant has not set
+ * them. Opened from the catalog editor (`?from=items`), an item saved from a
+ * library product returns to the editor with `?added=` naming it, where its
+ * related products are offered next (catalog/0012); any other save goes
+ * Back, as to the bill whose empty state opened
+ * it. The editor's "Add a discount" opens it with the switch on
+ * (`?discount=1`, catalog/0010).
+ *
+ * Laid out in sections (`ItemFormSection`), as the edit form is, the
+ * Discount switch under the price and the VAT rate. In the dialog over the
+ * catalog editor its save button stays in view in the footer beside
+ * Cancel; on a phone it ends the screen.
  */
 export function NewCatalogItemPage() {
   usePreloadEvoluQueries(newItemPageQueries)
   const { t } = useTranslation()
+  const dialog = useDetailDialog()
   const [settings] = useEvoluQuery(settingsQuery).data
   const [legalEntity] = useEvoluQuery(legalEntityQuery).data
   const { data: catalogItems } = useEvoluQuery(catalogItemsQuery)
@@ -121,16 +119,16 @@ export function NewCatalogItemPage() {
     getFiatCurrency(settings)
   )
   const [price, setPrice] = useState("")
-  // The Discount switch carries the price's sign, which Android's decimal
-  // keyboard cannot type; it is set here, on create, only (catalog/0002).
-  const [discount, setDiscount] = useState(false)
   const params = useLocalSearchParams<{
     scan?: string
-    libraryProductId?: string
-    categoryId?: string
-    /** `items` when the items list opened the form (`newItemReturn`). */
+    /** `items` when the catalog editor opened the form (`newItemReturn`). */
     from?: string
+    /** `1` from the catalog editor's "Add a discount" (catalog/0010). */
+    discount?: string
   }>()
+  // The Discount switch carries the price's sign, which Android's decimal
+  // keyboard cannot type; it is set here, on create, only (catalog/0002).
+  const [discount, setDiscount] = useState(params.discount === "1")
   // A code scanned in the item list, which opened this form to carry it.
   const { scan } = params
   const [scanCode, setScanCode] = useState(scan ?? "")
@@ -140,31 +138,6 @@ export function NewCatalogItemPage() {
   const confirmOpen = useIsConfirmOpen()
   const clearError = (field: keyof CatalogItemFormErrors) =>
     setErrors((current) => ({ ...current, [field]: undefined }))
-
-  const { library } = useProductLibrary()
-
-  // A related product's chip opened the form: fill it from that product
-  // once the library is there (it is, the list showed the chip).
-  const [routePrefilled, setRoutePrefilled] = useState(false)
-  if (
-    !routePrefilled &&
-    library !== undefined &&
-    params.libraryProductId !== undefined
-  ) {
-    setRoutePrefilled(true)
-    const product = libraryProductById(library, params.libraryProductId)
-    const prefill =
-      product === undefined ? undefined : libraryFields.prefillFor(product)
-    if (prefill !== undefined) {
-      const categoryId = CatalogCategoryId.safeParse(params.categoryId)
-      libraryFields.apply(
-        categoryId.success &&
-          categories.some((candidate) => candidate.id === categoryId.data)
-          ? { ...prefill, category: { kind: "existing", id: categoryId.data } }
-          : prefill
-      )
-    }
-  }
 
   // Fills the field wherever focus is; a focused field already received the
   // code's characters and is overwritten with the clean code.
@@ -270,231 +243,240 @@ export function NewCatalogItemPage() {
     else router.back()
   }
 
+  const save = (
+    <Button
+      label={t("catalog.items.form.save.create")}
+      pending={pending}
+      onPress={() => {
+        void submit()
+      }}
+    />
+  )
+
   return (
     <Screen>
       <FadeHeader title={t("catalog.items.form.title.create")} />
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("catalog.items.form.card.title")}</CardTitle>
-          <CardDescription>
-            {t("catalog.items.form.card.description")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <FieldGroup>
-            <ItemLibraryPicture
-              libraryProductId={libraryProductId}
-              disabled={pending}
-              onUnlink={libraryFields.unlink}
-            />
-            <Field>
-              <FieldLabel>{t("catalog.items.form.name.label")}</FieldLabel>
-              <LibraryNameField
-                value={name}
-                placeholder={t("catalog.items.form.name.placeholder")}
-                invalid={error("name") !== undefined}
-                disabled={pending}
-                onChangeText={(next) => {
-                  libraryFields.setName(next)
-                  clearError("name")
-                }}
-                onChoose={(product) => {
-                  if (libraryFields.pick(product)) clearError("name")
-                }}
-              />
-              <FieldError>{error("name")}</FieldError>
-            </Field>
-            <Field>
-              <FieldLabel>
-                {t("catalog.items.form.internalName.label")}
-              </FieldLabel>
+      <ItemFormSection>
+        <ItemLibraryPicture
+          libraryProductId={libraryProductId}
+          disabled={pending}
+          onUnlink={libraryFields.unlink}
+        />
+        <Field>
+          <FieldLabel>{t("catalog.items.form.name.label")}</FieldLabel>
+          <LibraryNameField
+            value={name}
+            placeholder={t("catalog.items.form.name.placeholder")}
+            invalid={error("name") !== undefined}
+            disabled={pending}
+            onChangeText={(next) => {
+              libraryFields.setName(next)
+              clearError("name")
+            }}
+            onChoose={(product) => {
+              if (libraryFields.pick(product)) clearError("name")
+            }}
+          />
+          <FieldError>{error("name")}</FieldError>
+        </Field>
+      </ItemFormSection>
+      <ItemFormSection>
+        <ItemFormRow>
+          <Field>
+            <FieldLabel>{t("catalog.items.form.price.label")}</FieldLabel>
+            <XStack items="center" gap={8}>
               <Input
-                placeholder={t("catalog.items.form.internalName.placeholder")}
-                invalid={error("internalName") !== undefined}
-                {...text("internalName", internalName, setInternalName)}
+                flex={1}
+                keyboardType="decimal-pad"
+                invalid={error("price") !== undefined}
+                {...text("price", price, setPrice)}
               />
-              <FieldDescription>
-                {t("catalog.items.form.internalName.hint")}
-              </FieldDescription>
-              <FieldError>{error("internalName")}</FieldError>
-            </Field>
-            <Field>
-              <FieldLabel>{t("catalog.items.form.price.label")}</FieldLabel>
-              <XStack items="center" gap={8}>
-                <Input
-                  flex={1}
-                  keyboardType="decimal-pad"
-                  invalid={error("price") !== undefined}
-                  {...text("price", price, setPrice)}
-                />
-                <View w={96}>
-                  <Select
-                    value={currency}
-                    onValueChange={setCurrency}
-                    items={Object.fromEntries(
-                      fiatCurrencyOptions.map((option) => [
-                        option.value,
-                        option.value,
-                      ])
-                    )}
-                  >
-                    <SelectTrigger
-                      fullWidth
-                      aria-label={t("catalog.items.form.currency.label")}
-                    >
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent
-                      title={t("catalog.items.form.currency.label")}
-                    >
-                      <SelectGroup>
-                        {fiatCurrencyOptions.map((option) => (
-                          <SelectItem key={option.value} value={option.value}>
-                            {option.value}
-                          </SelectItem>
-                        ))}
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                </View>
-              </XStack>
-              <FieldError>{error("price")}</FieldError>
-            </Field>
-            <DiscountSwitchField
-              checked={discount}
-              disabled={pending}
-              onCheckedChange={(next) => {
-                setDiscount(next)
-                clearError("price")
-              }}
-            />
-            <Field>
-              <FieldLabel>
-                {t("catalog.items.form.description.label")}
-              </FieldLabel>
-              <Input
-                placeholder={t("catalog.items.form.description.placeholder")}
-                invalid={error("description") !== undefined}
-                {...text("description", description, setDescription)}
-              />
-              <FieldError>{error("description")}</FieldError>
-            </Field>
-            <Field>
-              <FieldLabel>
-                {t("catalog.items.form.internalDescription.label")}
-              </FieldLabel>
-              <Input
-                placeholder={t(
-                  "catalog.items.form.internalDescription.placeholder"
-                )}
-                invalid={error("internalDescription") !== undefined}
-                {...text(
-                  "internalDescription",
-                  internalDescription,
-                  setInternalDescription
-                )}
-              />
-              <FieldError>{error("internalDescription")}</FieldError>
-            </Field>
-            <Field>
-              <FieldLabel>{t("catalog.items.form.sku.label")}</FieldLabel>
-              <Input
-                placeholder={t("catalog.items.form.sku.placeholder")}
-                invalid={error("sku") !== undefined}
-                {...text("sku", sku, setSku)}
-              />
-              <FieldError>{error("sku")}</FieldError>
-            </Field>
-            <Field>
-              <FieldLabel>{t("catalog.items.form.category.label")}</FieldLabel>
-              <CategoryCombobox
-                categories={categories}
-                value={category}
-                onValueChange={libraryFields.chooseCategory}
-                disabled={pending}
-              />
-            </Field>
-            {/* A discount has no VAT rate (catalog/0002). */}
-            {discount ? null : (
-              <Field>
-                <FieldLabel>{t("catalog.items.form.taxRate.label")}</FieldLabel>
+              <View w={CURRENCY_SELECT_WIDTH}>
                 <Select
-                  value={taxRateId}
-                  onValueChange={libraryFields.chooseTaxRate}
+                  value={currency}
+                  onValueChange={setCurrency}
                   items={Object.fromEntries(
-                    taxRateOptions.map((option) => [option.value, option.title])
+                    fiatCurrencyOptions.map((option) => [
+                      option.value,
+                      option.value,
+                    ])
                   )}
                 >
                   <SelectTrigger
                     fullWidth
-                    aria-label={t("catalog.items.form.taxRate.label")}
+                    aria-label={t("catalog.items.form.currency.label")}
                   >
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent title={t("catalog.items.form.taxRate.label")}>
+                  <SelectContent title={t("catalog.items.form.currency.label")}>
                     <SelectGroup>
-                      {taxRateOptions.map((option) => (
+                      {fiatCurrencyOptions.map((option) => (
                         <SelectItem key={option.value} value={option.value}>
-                          {option.title}
+                          {option.value}
                         </SelectItem>
                       ))}
                     </SelectGroup>
                   </SelectContent>
                 </Select>
-                <FieldDescription>
-                  {t("catalog.items.form.taxRate.description")}
-                </FieldDescription>
-              </Field>
-            )}
-            <Field>
-              <FieldLabel>{t("catalog.items.form.scanCode.label")}</FieldLabel>
-              <View position="relative">
-                <Input
-                  pr={48}
-                  placeholder={t("catalog.items.form.scanCode.placeholder")}
-                  invalid={error("scanCode") !== undefined}
-                  {...text("scanCode", scanCode, setScanCode)}
-                />
-                <View position="absolute" t={0} b={0} r={8} justify="center">
-                  <ScanCodeButton
-                    disabled={pending}
-                    onPress={() => setScannerOpen((open) => !open)}
-                  />
-                </View>
               </View>
-              {errors.scanCode === undefined &&
-              scanCodeCollisions.length > 0 ? (
-                <FieldDescription>
-                  {t("catalog.items.form.scanCode.duplicate", {
-                    name: scanCodeCollisions
-                      .map((match) => getStaffDisplayName(match))
-                      .join(", "),
-                  })}
-                </FieldDescription>
-              ) : null}
-              <FieldError>{error("scanCode")}</FieldError>
-              {scannerOpen ? (
-                <ScanCodeScanner
-                  onScan={(code) => {
-                    setScannerOpen(false)
-                    setScanCode(code)
-                    clearError("scanCode")
-                  }}
-                />
-              ) : null}
+            </XStack>
+            <FieldError>{error("price")}</FieldError>
+          </Field>
+          {/* A discount has no VAT rate (catalog/0002). */}
+          {discount ? null : (
+            <Field>
+              <FieldLabel>{t("catalog.items.form.taxRate.label")}</FieldLabel>
+              <Select
+                value={taxRateId}
+                onValueChange={libraryFields.chooseTaxRate}
+                items={Object.fromEntries(
+                  taxRateOptions.map((option) => [option.value, option.title])
+                )}
+              >
+                <SelectTrigger
+                  fullWidth
+                  aria-label={t("catalog.items.form.taxRate.label")}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent title={t("catalog.items.form.taxRate.label")}>
+                  <SelectGroup>
+                    {taxRateOptions.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.title}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+              <FieldDescription>
+                {t("catalog.items.form.taxRate.description")}
+              </FieldDescription>
             </Field>
-          </FieldGroup>
-        </CardContent>
-        <CardFooter justify="flex-end">
-          <Button
-            label={t("catalog.items.form.save.create")}
-            pending={pending}
-            onPress={() => {
-              void submit()
+          )}
+        </ItemFormRow>
+        <DiscountSwitchField
+          checked={discount}
+          disabled={pending}
+          onCheckedChange={(next) => {
+            setDiscount(next)
+            clearError("price")
+          }}
+        />
+        <Field>
+          <FieldLabel>{t("catalog.items.form.category.label")}</FieldLabel>
+          <CategoryCombobox
+            categories={categories}
+            value={category}
+            onValueChange={libraryFields.chooseCategory}
+            disabled={pending}
+          />
+        </Field>
+      </ItemFormSection>
+      <ItemFormSection>
+        <Field>
+          <FieldLabel>{t("catalog.items.form.description.label")}</FieldLabel>
+          <Input
+            placeholder={t("catalog.items.form.description.placeholder")}
+            invalid={error("description") !== undefined}
+            {...text("description", description, setDescription)}
+          />
+          <FieldError>{error("description")}</FieldError>
+        </Field>
+      </ItemFormSection>
+      <ItemFormSection title={t("catalog.items.form.section.staff")}>
+        <Field>
+          <FieldLabel>{t("catalog.items.form.internalName.label")}</FieldLabel>
+          <Input
+            placeholder={t("catalog.items.form.internalName.placeholder")}
+            invalid={error("internalName") !== undefined}
+            {...text("internalName", internalName, setInternalName)}
+          />
+          <FieldError>{error("internalName")}</FieldError>
+        </Field>
+        <Field>
+          <FieldLabel>
+            {t("catalog.items.form.internalDescription.label")}
+          </FieldLabel>
+          <Input
+            placeholder={t(
+              "catalog.items.form.internalDescription.placeholder"
+            )}
+            invalid={error("internalDescription") !== undefined}
+            {...text(
+              "internalDescription",
+              internalDescription,
+              setInternalDescription
+            )}
+          />
+          <FieldError>{error("internalDescription")}</FieldError>
+        </Field>
+      </ItemFormSection>
+      <ItemFormSection title={t("catalog.items.form.section.records")}>
+        <ItemFormRow>
+          <Field>
+            <FieldLabel>{t("catalog.items.form.scanCode.label")}</FieldLabel>
+            <View position="relative">
+              <Input
+                pr={48}
+                placeholder={t("catalog.items.form.scanCode.placeholder")}
+                invalid={error("scanCode") !== undefined}
+                {...text("scanCode", scanCode, setScanCode)}
+              />
+              <View position="absolute" t={0} b={0} r={8} justify="center">
+                <ScanCodeButton
+                  disabled={pending}
+                  onPress={() => setScannerOpen((open) => !open)}
+                />
+              </View>
+            </View>
+            {errors.scanCode === undefined && scanCodeCollisions.length > 0 ? (
+              <FieldDescription>
+                {t("catalog.items.form.scanCode.duplicate", {
+                  name: scanCodeCollisions
+                    .map((match) => getStaffDisplayName(match))
+                    .join(", "),
+                })}
+              </FieldDescription>
+            ) : null}
+            <FieldError>{error("scanCode")}</FieldError>
+          </Field>
+          <Field>
+            <FieldLabel>{t("catalog.items.form.sku.label")}</FieldLabel>
+            <Input
+              placeholder={t("catalog.items.form.sku.placeholder")}
+              invalid={error("sku") !== undefined}
+              {...text("sku", sku, setSku)}
+            />
+            <FieldError>{error("sku")}</FieldError>
+          </Field>
+        </ItemFormRow>
+        {scannerOpen ? (
+          <ScanCodeScanner
+            onScan={(code) => {
+              setScannerOpen(false)
+              setScanCode(code)
+              clearError("scanCode")
             }}
           />
-        </CardFooter>
-      </Card>
+        ) : null}
+      </ItemFormSection>
+      {/* In the dialog over the editor its actions are its footer's,
+          pinned under the fields. */}
+      {dialog === null ? (
+        save
+      ) : (
+        <ScreenDialogFooter>
+          <View flex={1} />
+          <Button
+            variant="secondary"
+            label={t("catalog.items.form.cancel")}
+            disabled={pending}
+            onPress={dialog.close}
+          />
+          {save}
+        </ScreenDialogFooter>
+      )}
     </Screen>
   )
 }

@@ -16,7 +16,7 @@ tags: [access, android-only]
 - runFlow:
     file: ../../subflows/assert-label.yaml
     env:
-      LABEL: ${output.t["catalog.items.add"]}
+      LABEL: ${output.t["catalog.editor.more"]}
 - runFlow:
     file: ../../subflows/e2e-action.yaml
     env:

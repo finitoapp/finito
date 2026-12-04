@@ -13,7 +13,7 @@ import { Icon } from "./icon.tsx"
  * in its `Checkbox.Indicator` (mounted only while checked). Tamagui renders
  * it as a `<button>` on web, so the browser's border and padding are
  * cleared. Unchecked, the `surface-raised` box takes the kit's control edge
- * (`tokens.ts`'s `edge`, design/0002) for web's `border-input`; checked, the
+ * (`tokens.ts`'s `edge`, design/0003) for web's `border-input`; checked, the
  * `primary` fill alone. The 16 px box reaches 48 through `hitSlop`.
  */
 

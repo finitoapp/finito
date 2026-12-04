@@ -16,16 +16,12 @@ import {
   saveFiatBankAccount,
   saveSparkAccount,
 } from "../account/account-actions.ts"
+import { upsertNewCatalogCategories } from "../catalog-category/catalog-category-actions.ts"
 import {
-  type NewCatalogCategory,
-  planCatalogCategoriesByName,
-  upsertNewCatalogCategories,
-} from "../catalog-category/catalog-category-actions.ts"
-import {
-  type NewCatalogItem,
-  planCatalogItemsAtEnd,
+  planStarterItems,
   upsertNewCatalogItems,
 } from "../catalog-item/catalog-item-actions.ts"
+import type { StarterItem } from "../catalog-item/catalog-item-types.ts"
 import type { CatalogItemPricingError } from "../catalog-item/catalog-item-utils.ts"
 import {
   setLegalEntity,
@@ -46,12 +42,8 @@ import {
   TimestampMs,
 } from "../shared/schema.ts"
 import { seedTaxRatesForCountry } from "../tax-rate/tax-rate-actions.ts"
-import {
-  activeTaxRatesQuery,
-  taxRatesQuery,
-} from "../tax-rate/tax-rate-queries.ts"
+import { taxRatesQuery } from "../tax-rate/tax-rate-queries.ts"
 import type { TaxRateId } from "../tax-rate/tax-rate-types.ts"
-import { findActiveTaxRateByPercentage } from "../tax-rate/tax-rate-utils.ts"
 import type { appSettings } from "./app-settings.ts"
 import { settingsQuery } from "./app-settings-queries.ts"
 import {
@@ -62,7 +54,6 @@ import type {
   AppSettingsId,
   DefaultPaymentMethod,
   FeatureToggle,
-  OnboardingStarterItem,
   TerminalHomeMode,
   TipEntry,
 } from "./app-settings-types.ts"
@@ -299,65 +290,6 @@ export const markRecoveryPhraseVerified =
       })
     )
 
-/** The starter pack's rows, judged and placed, nothing of them written. */
-interface StarterItemsPlan {
-  readonly categories: ReadonlyArray<NewCatalogCategory>
-  readonly items: ReadonlyArray<NewCatalogItem>
-}
-
-/**
- * Plans a starter pack's items in the onboarding currency, after the
- * catalog's last item, without writing. Items naming one category share it,
- * made where there is none of that name yet; an item's VAT becomes the
- * account's active rate of that percentage, or none when it has no such
- * rate. Every item's pricing is judged here, so a refused one stops the
- * pack before anything of it is written.
- */
-const planStarterItems =
-  (
-    starterItems: ReadonlyArray<OnboardingStarterItem>,
-    currency: FiatCurrency
-  ): Task<StarterItemsPlan, CatalogItemPricingError, EvoluDep> =>
-  async (run) => {
-    if (starterItems.length === 0) return ok({ categories: [], items: [] })
-
-    const [taxRates, categories] = await Promise.all([
-      run.deps.evolu.loadQuery(activeTaxRatesQuery),
-      run.ok(
-        planCatalogCategoriesByName(
-          starterItems.flatMap(({ categoryName }) =>
-            categoryName === null ? [] : [categoryName]
-          )
-        )
-      ),
-    ])
-
-    const items = await run(
-      planCatalogItemsAtEnd(
-        starterItems.map((item) => ({
-          deviceId: null,
-          categoryId:
-            item.categoryName === null
-              ? null
-              : categories.idOf(item.categoryName),
-          name: item.name,
-          libraryProductId: item.libraryProductId,
-          currency,
-          unitAmount: item.unitAmount,
-          taxRateId:
-            item.taxRatePercentage === null
-              ? null
-              : (findActiveTaxRateByPercentage(
-                  taxRates,
-                  item.taxRatePercentage
-                ) ?? null),
-        }))
-      )
-    )
-    if (!items.ok) return items
-    return ok({ categories: categories.created, items: items.value })
-  }
-
 /**
  * Writes everything the onboarding wizard collected. Refuses an onboarded
  * account before the first write (account/0005): the bank account below is
@@ -387,10 +319,10 @@ export const finishOnboarding =
      */
     readonly publicName: NonEmptyString255 | null
     /**
-     * The starter pack's products the merchant checked and priced; left out,
-     * the catalog starts empty.
+     * The starter pack's products the merchant priced (onboarding/0017);
+     * left out, the catalog starts empty.
      */
-    readonly starterItems?: ReadonlyArray<OnboardingStarterItem>
+    readonly starterItems?: ReadonlyArray<StarterItem>
   }): Task<
     void,
     AlreadyOnboardedError | CatalogItemPricingError,
@@ -447,7 +379,10 @@ export const finishOnboarding =
     )
 
     const starter = await run(
-      planStarterItems(input.starterItems ?? [], input.currency)
+      planStarterItems({
+        items: input.starterItems ?? [],
+        currency: input.currency,
+      })
     )
     if (!starter.ok) return starter
 

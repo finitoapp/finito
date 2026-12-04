@@ -47,17 +47,25 @@ const heightFallbackMs = 150
  * closes it, their cards are drawn flat on its fill. It draws the same
  * views around the stack in every case, so the navigator inside stays
  * mounted as the route or the window changes.
+ *
+ * It also frames one screen in place of the stack, a detail presented as a
+ * transparent modal over the full-window screen it was opened from
+ * (`fullWindowDialogWidths`, navigation/0014), which then stays drawn under
+ * the scrim: `close` goes back to that screen rather than to the root.
  */
 export function DetailFrame({
   panes,
   dialogWidth,
   root,
+  close: closeTo,
   children,
 }: {
   readonly panes: boolean
   readonly dialogWidth: number | undefined
   /** The root a dialog closes to. */
   readonly root: string | undefined
+  /** How the dialog closes, when not by popping down to `root`; stable. */
+  readonly close?: () => void
   readonly children: ReactNode
 }) {
   const { t } = useTranslation()
@@ -77,15 +85,17 @@ export function DetailFrame({
             // list shows) included, which `dismissTo` would replace; with
             // nothing under the detail, as a reload leaves it, puts the
             // root in its place.
-            close: () => {
-              if (router.canDismiss()) router.dismissAll()
-              else router.dismissTo(root)
-            },
+            close:
+              closeTo ??
+              (() => {
+                if (router.canDismiss()) router.dismissAll()
+                else router.dismissTo(root)
+              }),
             reportHeight: setHeight,
             setWidth: setAskedWidth,
           }
         : null,
-    [dialog, root]
+    [dialog, root, closeTo]
   )
   const close = () => context?.close()
 

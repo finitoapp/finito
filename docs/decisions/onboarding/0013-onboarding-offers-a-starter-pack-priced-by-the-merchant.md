@@ -1,6 +1,6 @@
 # 0013 Onboarding offers a starter pack to a business selling from items, each product priced by the merchant
 
-Status: accepted
+Status: superseded by onboarding/0017
 Date: 2026-11-16
 
 ## Context

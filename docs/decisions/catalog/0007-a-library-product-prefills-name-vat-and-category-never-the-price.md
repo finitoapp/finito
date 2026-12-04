@@ -1,6 +1,6 @@
 # 0007 A library product prefills an item's name, VAT and category, never its price, and offers its related products
 
-Status: accepted
+Status: superseded by catalog/0012
 Date: 2026-11-16
 
 ## Context
@@ -41,8 +41,9 @@ product's related products for that.
 - **The price is never prefilled.** The library carries no prices, and the
   form's price field stays as the merchant left it.
 - **A saved library item offers its related products.** When the items
-  list opened Settings' create form (its "+", a scan on it, or one of the
-  chips below) and the form saved an item from the library, the form
+  list opened Settings' create form (its "+", in Finito now the catalog
+  editor's header menu, catalog/0010; a scan on it, or one of the chips
+  below) and the form saved an item from the library, the form
   returns to the list, where a card "Add also" offers up to five of its related products, in the library's
   order, leaving out those the catalog already has (by `libraryProductId`)
   and those the library retired or does not know. Each chip opens the

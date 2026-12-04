@@ -51,6 +51,7 @@ import { useRunToast } from "../../hooks/use-run-toast.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
 import { fontSize, fontWeight } from "../../theme/tokens.ts"
+import type { WriteQueue } from "../shared/use-write-queue.ts"
 import {
   availabilities,
   availabilityLabels,
@@ -59,7 +60,6 @@ import {
   type OfferDetailSection,
   useOfferLine,
 } from "./offer-line-dialog.tsx"
-import type { WriteQueue } from "./use-write-queue.ts"
 
 const availabilityBadges = {
   soldOut: { labelKey: "offers.line.soldOut", variant: "destructive" },

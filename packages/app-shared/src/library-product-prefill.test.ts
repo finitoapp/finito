@@ -13,6 +13,7 @@ import { describe, expect, test } from "vitest"
 
 import type { CategoryChoice } from "./catalog-category-choice.ts"
 import {
+  clearedPrefillFields,
   type LibraryPrefillFields,
   libraryCategoryChoice,
   libraryPrefillFields,
@@ -204,6 +205,36 @@ describe("a picked library product's fields in a form the merchant has touched",
         current: { taxRateId: reduced, category: coffeeCategory },
         initial,
         chosen: untouched,
+      })
+    ).toEqual(initial)
+  })
+})
+
+describe("the next item of a create row (catalog/0010)", () => {
+  const initial: LibraryPrefillFields = {
+    taxRateId: standard,
+    category: { kind: "none" },
+  }
+
+  test("keeps a VAT rate chosen by hand for the next item", () => {
+    expect(
+      clearedPrefillFields({
+        current: { ...initial, taxRateId: reduced },
+        initial,
+        chosen: { taxRateId: true, category: false },
+      })
+    ).toEqual({ ...initial, taxRateId: reduced })
+  })
+
+  test("drops a VAT rate a library pick filled, back to the row's own", () => {
+    expect(
+      clearedPrefillFields({
+        current: {
+          taxRateId: reduced,
+          category: { kind: "existing", id: coffee },
+        },
+        initial,
+        chosen: { taxRateId: false, category: false },
       })
     ).toEqual(initial)
   })

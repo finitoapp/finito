@@ -62,9 +62,8 @@ export const removeUndefinedValues = <const TData extends object>(
 }
 
 /**
- * Derives the `sortOrder` for a row appended after the current last one, for
- * modules with no reorder UI yet (catalog items, catalog categories, tables,
- * tax rates).
+ * Derives the `sortOrder` for a row appended after the current last one;
+ * `moveSortOrders` moves it from there.
  *
  * Takes the highest existing row, or `undefined` for an empty table — callers
  * ask for exactly that row (`last*SortOrderQuery`) rather than reading every
@@ -74,6 +73,40 @@ export const removeUndefinedValues = <const TData extends object>(
 export const getNextSortOrder = (
   last: { readonly sortOrder: NonNegativeIntegerType } | undefined
 ): NonNegativeIntegerType => NonNegativeInteger((last?.sortOrder ?? -1) + 1)
+
+/**
+ * The `sortOrder` writes that move row `id` one place up or down among its
+ * siblings, given in order: none at an edge or for a row not among them. The
+ * siblings are renumbered from 0 with the two swapped and only the changed
+ * ones are written, which is the two in the usual case; a plain swap of the
+ * two values would keep a tie that two devices appending at once left.
+ */
+export const moveSortOrders = <Id extends string>(
+  siblings: ReadonlyArray<{
+    readonly id: Id
+    readonly sortOrder: NonNegativeIntegerType
+  }>,
+  id: Id,
+  direction: "up" | "down"
+): ReadonlyArray<{
+  readonly id: Id
+  readonly sortOrder: NonNegativeIntegerType
+}> => {
+  const index = siblings.findIndex((row) => row.id === id)
+  const target = direction === "up" ? index - 1 : index + 1
+  const moved = siblings[index]
+  const neighbour = siblings[target]
+  if (moved === undefined || neighbour === undefined) return []
+
+  return siblings
+    .with(index, neighbour)
+    .with(target, moved)
+    .flatMap((row, sortOrder) =>
+      row.sortOrder === sortOrder
+        ? []
+        : [{ id: row.id, sortOrder: NonNegativeInteger(sortOrder) }]
+    )
+}
 
 const randomBytes = createRandomBytes()
 

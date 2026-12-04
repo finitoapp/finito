@@ -104,3 +104,50 @@ export const masterPaneWidthOf = (
   root: string | undefined
 ): number | undefined =>
   root === undefined ? undefined : masterPaneWidthByRoot[root]
+
+/**
+ * The details a wide window draws over the whole window beside the rail,
+ * with no root beside them (navigation/0014): the catalog editor sets up
+ * every category and item in one table, and the settings list beside it
+ * would take the room its columns need. Their own details open in a dialog
+ * over them (`fullWindowDialogWidths`).
+ */
+export const fullWindowDetails: ReadonlySet<string> = new Set([
+  "/settings/items",
+])
+
+/** Whether the screen at `pathname` takes the whole window beside the rail. */
+export const isFullWindowDetail = (pathname: string): boolean =>
+  fullWindowDetails.has(
+    pathname.length > 1 ? pathname.replace(/\/+$/u, "") : pathname
+  )
+
+/**
+ * The screens one level under a full-window detail that a wide window draws
+ * in a dialog of this width over it (navigation/0014), as a reservation over
+ * the day (navigation/0011): an item's form and the full create form over
+ * the catalog editor. The stack presents them as transparent modals, so the
+ * editor stays mounted and drawn under the scrim, its queued rows and
+ * scroll kept, and nothing removes it to ask about them; each is still its
+ * own route, a screen of its own on a phone. Keyed by the screen under them.
+ */
+export const fullWindowDialogWidths = { "/settings/items": 640 } as const
+
+const fullWindowDialogWidthByDetail: Readonly<
+  Record<string, number | undefined>
+> = fullWindowDialogWidths
+
+/**
+ * The dialog `pathname` opens in over its full-window parent, `undefined`
+ * for any other screen; a route's name works too
+ * (`/settings/items/[catalogItemId]`, and `/settings/items/index` for the
+ * editor itself).
+ */
+export const fullWindowDialogOf = (
+  pathname: string
+): { readonly root: string; readonly width: number } | undefined => {
+  const path = pathname.replace(/\/+$/u, "").replace(/\/index$/u, "")
+  const root = path.slice(0, path.lastIndexOf("/"))
+  const width = fullWindowDialogWidthByDetail[root]
+  return width === undefined || root === "" ? undefined : { root, width }
+}

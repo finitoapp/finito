@@ -29,7 +29,7 @@ tags: [access-gates]
 - runFlow:
     file: ../../subflows/assert-label.yaml
     env:
-      LABEL: ${output.t["catalog.items.add"]}
+      LABEL: ${output.t["catalog.editor.more"]}
 # The app going to the background ends it.
 - runFlow:
     when:
@@ -49,7 +49,7 @@ tags: [access-gates]
       - runFlow:
           file: ../../subflows/assert-label.yaml
           env:
-            LABEL: ${output.t["catalog.items.add"]}
+            LABEL: ${output.t["catalog.editor.more"]}
 # Going home, which the device covers, ends it.
 - runFlow:
     file: ../../subflows/tap-label.yaml

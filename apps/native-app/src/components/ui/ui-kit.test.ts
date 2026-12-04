@@ -471,11 +471,11 @@ test("a styled frame that fades in a variant also sets its opacity at rest", () 
 })
 
 /**
- * The kit's one border is its edge (design/0002): a `border-subtle` or
+ * The kit's one border is its edge (design/0003): a `border-subtle` or
  * `border-control` rim `edgeWidth` wide, from `edge()` in `theme/tokens.ts`.
  * The other borders in `components/` are deliberate and listed: the radio's
- * 2-wide ring, which is the radio glyph, Separator's `border-color` rule and
- * a vertical-nav row's 3-wide state stripe. A border on a feature's own
+ * 2-wide ring, which is the radio glyph, and a vertical-nav row's 3-wide
+ * state stripe. A border on a feature's own
  * element (the bill's dashed rule, its gold ring) is out of scope.
  */
 const borderValues = (
@@ -496,7 +496,6 @@ test("a border in components/ is the kit's edge or a listed deliberate one", () 
     "border-subtle",
     "border-control",
     "muted-foreground",
-    "border-color",
     "transparent",
   ])
   const widths: Readonly<Record<string, ReadonlySet<string>>> = {
@@ -533,6 +532,27 @@ test("a border in components/ is the kit's edge or a listed deliberate one", () 
     }
   )
   expect(violations).toEqual([])
+})
+
+/**
+ * A rule splitting a block reads no louder than the block's own rim
+ * (design/0003): `Separator`, `DropdownMenuSeparator` through it, and
+ * `FieldSeparator`'s line draw the block edge's tone, never web's
+ * `border-color`.
+ */
+test("a rule draws the block edge's tone", () => {
+  const separator = readFileSync(
+    path.join(srcDir, "components/ui/separator.tsx"),
+    "utf8"
+  )
+  const field = readFileSync(
+    path.join(srcDir, "components/ui/field.tsx"),
+    "utf8"
+  )
+  const fieldSeparator = field.slice(field.indexOf("function FieldSeparator"))
+  expect(borderValues(separator, "Color")).toEqual(['"border-subtle"'])
+  expect(fieldSeparator).toMatch(/h=\{1\} bg="border-subtle"/u)
+  expect(`${separator}${fieldSeparator}`).not.toContain('"border-color"')
 })
 
 test("borderValues reads styled objects, props and conditional values", () => {

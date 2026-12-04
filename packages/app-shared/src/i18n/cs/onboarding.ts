@@ -177,16 +177,10 @@ export const csOnboarding = {
   "onboarding.selling.tips.description": "Zákazník ho může přidat při placení.",
   "onboarding.selling.tips.label": "Spropitné",
   "onboarding.selling.title": "Jak prodáváte?",
+  "onboarding.starterPack.addCount": "Položky k přidání: {count}",
   "onboarding.starterPack.description":
-    "Vyberte hotové položky a zadejte své ceny. Později je můžete upravit.",
+    "Zadejte ceny produktů, které prodáváte. Produkty bez ceny přeskočíme. Později vše můžete upravit.",
   "onboarding.starterPack.empty": "Začít bez položek",
-  "onboarding.starterPack.include": "Přidat {name}",
-  "onboarding.starterPack.missingPrices":
-    "Zadejte cenu u každé zaškrtnuté položky, nebo zrušte zaškrtnutí těch, které neprodáváte.",
-  "onboarding.starterPack.priceLabel": "Cena: {name}",
-  "onboarding.starterPack.pricePlaceholder": "Cena",
-  "onboarding.starterPack.pricingFailed":
-    "Položka za 0 potřebuje sazbu DPH a jedna z vašich žádnou nemá. Zadejte jí cenu, nebo zrušte její zaškrtnutí.",
   "onboarding.starterPack.title": "Začněte s nabídkou",
   "onboarding.starterPack.unavailable":
     "Vybraná nabídka už není k dispozici. Vyberte jinou, nebo začněte bez položek.",

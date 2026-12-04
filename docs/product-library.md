@@ -11,11 +11,15 @@ and search it on the device, so nothing a merchant types leaves the device
 What the apps do with it:
 
 - suggest an item's name while it is typed, and fill the name, VAT rate and
-  category from the product picked, never the price (catalog/0005, 0007);
+  category from the product picked, never the price (catalog/0005, 0012);
 - show the picture of the library product a catalog item came from,
   through `catalogItem.libraryProductId` (catalog/0009);
-- offer the related products of an item just saved (catalog/0007);
-- offer a starter pack on onboarding's last step (onboarding/0013).
+- offer the related products of a library item saved in the catalog
+  editor, as chips that queue them for a price (catalog/0012);
+- offer a starter pack on onboarding's last step (onboarding/0017);
+- stand beside Finito's catalog editor on a wide window, its products
+  queued there for a price, and its starter packs and library categories
+  priced and added at once from the editor (catalog/0011).
 
 The words — product library, library product, starter pack — are in
 `docs/glossary.md`. Finito has all of it; Payky's web app does not yet.
@@ -90,8 +94,8 @@ Core holds what both apps need, in
 `packages/core/src/testing/product-library.ts` is a fixture library for tests.
 `packages/app-shared` holds the pure parts of the screens:
 `library-product-prefill.ts` (what a create form fills in) and
-`onboarding-starter-pack.ts` (the pack's state on onboarding's last step and
-the `starterItems` `finishOnboarding` creates).
+`starter-pack.ts` (a pack's prices and the `starterItems` they add, which
+`finishOnboarding` creates on onboarding's last step).
 
 ### Finito
 
@@ -116,14 +120,17 @@ the `starterItems` `finishOnboarding` creates).
   draws them through expo-image's memory and disk cache, sized for the
   screen's pixel density (`libraryPictureUrl`; a list or grid reads the
   library once and passes each row its URL). They show in the bill's item
-  grid, the items list, the item forms, the name suggestions and the
+  grid, the catalog editor, the item forms, the name suggestions and the
   starter pack. The item forms name the linked library product even when it
   has no picture, with "Unlink from library" (`ItemLibraryPicture`).
 - **Screens.** `LibraryNameField` (`src/features/shared/library-name-field.tsx`)
-  is the name field of the create forms; `RelatedProductsCard`
-  (`src/features/catalog/items/related-products-card.tsx`) the "Add also"
-  card on the items list; `StarterPackSection`
-  (`src/features/onboarding/starter-pack-section.tsx`) the starter pack.
+  is the name field of the create forms and of the catalog editor's create
+  rows (catalog/0010), which suggest three products and list those already
+  in the catalog as such; `RelatedChips`
+  (`src/features/catalog/items/related-chips.tsx`) the "Add also:" chips
+  under a create row of the catalog editor; `StarterPackSection`
+  (`src/features/onboarding/starter-pack-section.tsx`) the starter pack, its
+  price list `StarterPackPrices` (`src/features/shared/starter-pack-prices.tsx`).
 
 ### Payky
 

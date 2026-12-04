@@ -98,11 +98,15 @@ const runnable: string[] = []
 // request log): on web they run one after another, beside the other flows.
 const sharedStateTags = ["eet"]
 const sharedState = new Set<string>()
+// Flows tagged `wide` (web only) run in a wide window's browser, where the
+// rail and the panels beside a screen show.
+const wide = new Set<string>()
 for (const flow of flows) {
   const tags = await flowTags(flow)
   if (tags.some((tag) => skipTag.includes(tag))) continue
   runnable.push(flow)
   if (tags.some((tag) => sharedStateTags.includes(tag))) sharedState.add(flow)
+  if (tags.includes("wide")) wide.add(flow)
 }
 
 const mocks = serveMocks(mockPort)
@@ -138,8 +142,9 @@ async function runWeb(): Promise<number> {
       `url: \${BASE_URL}\nname: ${name}\n---\n- runFlow: ${flow}\n`
     )
     const started = Date.now()
+    const screenSize = wide.has(flow) ? "1440x900" : "412x915"
     const result =
-      await $`${maestro} test -p web --headless --screen-size 412x915 -e BASE_URL=${baseUrl} -e APP_ID=${baseUrl} -e MOCK_URL=http://127.0.0.1:${mockPort} --format junit --output ${report} --test-output-dir ${join(reportDir, name)} ${wrapper}`
+      await $`${maestro} test -p web --headless --screen-size ${screenSize} -e BASE_URL=${baseUrl} -e APP_ID=${baseUrl} -e MOCK_URL=http://127.0.0.1:${mockPort} --format junit --output ${report} --test-output-dir ${join(reportDir, name)} ${wrapper}`
         .quiet()
         .nothrow()
     if (!(await reportFlow(name, started, result, report))) failed.push(name)

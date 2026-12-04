@@ -1,3 +1,3 @@
-import { ItemsPage } from "../../../src/features/catalog/items/items-page.tsx"
+import { CatalogEditorPage } from "../../../src/features/catalog/items/catalog-editor-page.tsx"
 
-export default ItemsPage
+export default CatalogEditorPage

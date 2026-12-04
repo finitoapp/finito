@@ -1,4 +1,5 @@
-# web catalog-items.spec.ts: "search filters the items list".
+# web catalog-items.spec.ts: "search filters the items list", in the catalog
+# editor (catalog/0010).
 appId: ${APP_ID}
 tags: [catalog]
 ---
@@ -22,6 +23,9 @@ tags: [catalog]
     notVisible: Tea
     timeout: 10000
 - assertVisible: Coffee
+# A search hides what types new items and categories (catalog/0010).
+- assertNotVisible:
+    id: ${output.re(output.t["catalog.editor.newCategory"])}
 - runFlow:
     file: ../../subflows/fill-input.yaml
     env:
@@ -43,3 +47,5 @@ tags: [catalog]
     visible: Tea
     timeout: 10000
 - assertVisible: Coffee
+- assertVisible:
+    id: ${output.re(output.t["catalog.editor.newCategory"])}

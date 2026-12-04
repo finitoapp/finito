@@ -1,0 +1,51 @@
+# Native only (catalog/0010): a discount is not typed in a create row; the
+# editor's header menu opens the full form with its Discount switch on, so
+# it offers no VAT rate (catalog/0002), and the editor then lists it.
+appId: ${APP_ID}
+tags: [catalog]
+---
+- runFlow: ../../subflows/seed-onboarding.yaml
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: settings/items
+      TEXT: ${output.t["catalog.editor.empty.title"]}
+- runFlow:
+    file: ../../subflows/open-item-form.yaml
+    env:
+      DISCOUNT: "true"
+- runFlow:
+    file: ../../subflows/assert-checked.yaml
+    env:
+      LABEL: ${output.t["catalog.items.form.discount.label"]}
+      CHECKED: "true"
+- runFlow:
+    file: ../../subflows/type-input.yaml
+    env:
+      LABEL: ${output.t["catalog.items.form.name.label"]}
+      VALUE: Loyalty
+- runFlow:
+    file: ../../subflows/type-input.yaml
+    env:
+      LABEL: ${output.t["catalog.items.form.price.label"]}
+      VALUE: "10"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: ${output.re(output.t["catalog.items.form.scanCode.label"])}
+    centerElement: true
+# The switch is on: no VAT rate to pick.
+- assertNotVisible:
+    id: ${output.re(output.t["catalog.items.form.taxRate.label"])}
+- tapOn:
+    text: ${output.re(output.t["catalog.items.form.save.create"])}
+    below:
+      id: ${output.re(output.t["catalog.items.form.scanCode.label"])}
+- extendedWaitUntil:
+    visible: Loyalty
+    timeout: 15000
+- assertVisible: .*10.*

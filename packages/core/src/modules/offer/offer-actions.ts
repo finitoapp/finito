@@ -14,6 +14,7 @@ import { isDiscountPrice } from "../catalog-item/catalog-item-utils.ts"
 import type { EvoluDep } from "../shared/evolu-deps.ts"
 import {
   getNextSortOrder,
+  moveSortOrders,
   removeUndefinedValues,
   runMutationWithCompletion,
 } from "../shared/evolu-utils.ts"
@@ -38,7 +39,7 @@ import type {
   OfferSectionId,
   OfferStatus,
 } from "./offer-types.ts"
-import { moveSortOrders, type OfferValidity } from "./offer-utils.ts"
+import type { OfferValidity } from "./offer-utils.ts"
 
 /*
  * The one writer of `offer`, `offerSection` and `offerLine`, and always under

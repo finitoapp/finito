@@ -7,13 +7,6 @@ import {
   previousOnboardingStep,
 } from "@payky/app-shared/onboarding-form-state"
 import {
-  canFinishOnboarding,
-  finishOnboardingErrorKeys,
-  isPickedStarterPackUnavailable,
-  offersStarterPacks,
-  onboardingStarterItems,
-} from "@payky/app-shared/onboarding-starter-pack"
-import {
   createFinishOnboardingInput,
   validateOnboardingForm,
 } from "@payky/app-shared/onboarding-utils"
@@ -23,6 +16,13 @@ import {
   openAccountStepCopy,
   openAccountStepOfOnboardingStep,
 } from "@payky/app-shared/open-account"
+import {
+  canFinishOnboarding,
+  finishOnboardingErrorKeys,
+  isPickedStarterPackUnavailable,
+  offersStarterPacks,
+  onboardingStarterItems,
+} from "@payky/app-shared/starter-pack"
 import {
   accountListQuery,
   removeDeviceAccount,
@@ -223,7 +223,7 @@ export function OnboardingPage({
   const finish = async (skipProfile = false) => {
     if (finishingRef.current) return
     // Nothing is preselected: the merchant picks how they sell (onboarding/0012),
-    // and a checked starter product is never sold at a price not typed.
+    // and a starter price that does not read is never dropped (onboarding/0017).
     if (homeMode === null || starterItems === null) return
     // Validation precedes publishing the name (onboarding/0016, 0006).
     if (businessDetailsInvalid) {
@@ -459,9 +459,6 @@ export function OnboardingPage({
                         library={library}
                         starterPack={starterPack}
                         unavailable={starterPackUnavailable}
-                        missingPrices={
-                          starterItems === null && !starterPackUnavailable
-                        }
                         pending={pending}
                         onStarterPackChange={(update) => {
                           setForm((current) => ({

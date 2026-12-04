@@ -266,11 +266,14 @@ const ItemFrame = styled(View, {
 export function ComboboxItem({
   value,
   disabled = false,
+  highlighted = false,
   trailing,
   children,
 }: {
   readonly value: string
   readonly disabled?: boolean
+  /** The item the arrow keys reached in a list under a field, filled as pressed. */
+  readonly highlighted?: boolean
   /** A control acting on this row, after its check. */
   readonly trailing?: ReactNode
   /** Already translated text, or custom content. */
@@ -282,7 +285,7 @@ export function ComboboxItem({
   return (
     <ItemFrame
       disabled={disabled}
-      bg={pressFillClause(itemFill)}
+      bg={highlighted ? itemFill.pressed : pressFillClause(itemFill)}
       transition={transition}
       onPress={disabled ? undefined : () => combobox.select(value)}
       role="option"

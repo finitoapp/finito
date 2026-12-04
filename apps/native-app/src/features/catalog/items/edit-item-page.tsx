@@ -36,23 +36,16 @@ import type { TaxRateId } from "@payky/core/modules/tax-rate/tax-rate-types"
 import { router, useLocalSearchParams } from "expo-router"
 import Trash from "lucide-react-native/icons/trash"
 import { useMemo, useState } from "react"
+import { View, XStack } from "tamagui"
 import { z } from "zod"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { InlineEditField } from "../../../components/inline-edit-field.tsx"
 import { ScanCodeScanner } from "../../../components/scan-code-scanner.tsx"
-import { Screen } from "../../../components/screen.tsx"
+import { Screen, ScreenDialogFooter } from "../../../components/screen.tsx"
 import { Button } from "../../../components/ui/button.tsx"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card.tsx"
 import {
   Field,
   FieldDescription,
-  FieldGroup,
   FieldLabel,
 } from "../../../components/ui/field.tsx"
 import {
@@ -63,6 +56,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../../components/ui/select.tsx"
+import { useDetailDialog } from "../../../core/master-pane.ts"
 import { useConfirmedRun } from "../../../hooks/use-confirmed-run.ts"
 import {
   useEvoluQuery,
@@ -72,12 +66,18 @@ import { useHardwareScanner } from "../../../hooks/use-hardware-scanner.ts"
 import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
 import { useIsConfirmOpen } from "../../../hooks/use-is-confirm-open.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
-import { useTranslation } from "../../../hooks/use-translation.ts"
+import { useLocale, useTranslation } from "../../../hooks/use-translation.ts"
+import { formatAmountParts } from "../../../lib/format-money.ts"
 import { CategoryCombobox } from "../../shared/category-combobox.tsx"
 import { ItemLibraryPicture } from "../../shared/item-library-picture.tsx"
 import { useCatalogItemOptions } from "../../shared/use-catalog-item-options.ts"
 import { CatalogFormEmptyState } from "../catalog-form-empty-state.tsx"
 import { CategoryEditDialog } from "./category-edit-dialog.tsx"
+import {
+  CURRENCY_SELECT_WIDTH,
+  ItemFormRow,
+  ItemFormSection,
+} from "./item-form-layout.tsx"
 import { ScanCodeButton } from "./scan-code-button.tsx"
 
 const taxRateCodec = optionalIdCodec<TaxRateId>()
@@ -90,6 +90,12 @@ const taxRateCodec = optionalIdCodec<TaxRateId>()
  * shows its picture, if the product has one, and names the product; "Unlink
  * from library" takes it off for good (`libraryProductId` to `null`), and
  * renaming the item keeps it.
+ *
+ * Laid out as the create form is (`ItemFormSection`): the name; the price
+ * with its currency beside the VAT rate, then the category; the
+ * description; what only the staff see; the codes. In the dialog over the
+ * catalog editor its footer holds Delete and Done, which closes it; on a
+ * phone Delete ends the screen.
  */
 export function EditCatalogItemPage() {
   const { catalogItemId } = useLocalSearchParams<{ catalogItemId: string }>()
@@ -132,6 +138,8 @@ const editItemFormQueries = [
 function EditCatalogItemForm({ item }: { readonly item: CatalogItemRow }) {
   usePreloadEvoluQueries(editItemFormQueries)
   const { t } = useTranslation()
+  const locale = useLocale()
+  const dialog = useDetailDialog()
   const runToast = useRunToast()
   const confirmedRun = useConfirmedRun()
   const [scannerOpen, setScannerOpen] = useState(false)
@@ -199,213 +207,241 @@ function EditCatalogItemForm({ item }: { readonly item: CatalogItemRow }) {
     [catalogItems, item.scanCode, item.id]
   )
 
+  const priceLabel = t(
+    discount
+      ? "catalog.items.form.discount.label"
+      : "catalog.items.form.price.label"
+  )
+  const deleteButton = (
+    <Button
+      label={t("catalog.items.delete")}
+      iconStart={Trash}
+      variant="destructive"
+      onPress={() => {
+        void (async () => {
+          const name = getStaffDisplayName(item)
+          const deleted = await confirmedRun(
+            {
+              title: t("catalog.items.delete.confirm.title", { name }),
+              description: t("catalog.items.delete.confirm.description", {
+                name,
+              }),
+              confirmLabel: t("catalog.items.delete.confirm.confirm"),
+              cancelLabel: t("catalog.items.delete.confirm.cancel"),
+              variant: "destructive",
+            },
+            deleteCatalogItem(item.id)
+          )
+          if (deleted) router.back()
+        })()
+      }}
+    />
+  )
+
   return (
     <Screen>
       <FadeHeader title={t("catalog.items.form.title.edit")} />
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("catalog.items.form.card.title")}</CardTitle>
-          <CardDescription>
-            {t("catalog.items.form.card.description")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <FieldGroup>
-            <ItemLibraryPicture
-              libraryProductId={item.libraryProductId}
-              onUnlink={() => void saveItem({ libraryProductId: null })}
-            />
-            <InlineEditField
-              label={t("catalog.items.form.name.label")}
-              placeholder={t("catalog.items.form.name.placeholder")}
-              defaultValue={item.name}
-              codec={requiredTextCodec}
-              errorKey="catalog.items.form.name.invalid"
-              onSave={(name) => saveItem({ name })}
-            />
-            <InlineEditField
-              label={t("catalog.items.form.internalName.label")}
-              description={t("catalog.items.form.internalName.hint")}
-              placeholder={t("catalog.items.form.internalName.placeholder")}
-              defaultValue={item.internalName}
-              codec={optionalTextCodec}
-              errorKey="catalog.items.form.internalName.invalid"
-              onSave={(internalName) => saveItem({ internalName })}
-            />
-            <InlineEditField
-              label={t(
-                discount
-                  ? "catalog.items.form.discount.label"
-                  : "catalog.items.form.price.label"
-              )}
-              description={
-                discount ? t("catalog.items.form.discount.existing") : undefined
-              }
-              keyboardType="decimal-pad"
-              defaultValue={item.unitAmount}
-              codec={priceCodec}
-              errorKey={priceErrorKey(discount)}
-              onSave={(unitAmount) => saveItem({ unitAmount })}
-            />
-            <Field>
-              <FieldLabel>{t("catalog.items.form.currency.label")}</FieldLabel>
-              <Select
-                value={currency.value}
-                onValueChange={(value) => void currency.choose(value)}
-                items={Object.fromEntries(
-                  fiatCurrencyOptions.map((option) => [
-                    option.value,
-                    option.value,
-                  ])
-                )}
-              >
-                <SelectTrigger
-                  fullWidth
-                  aria-label={t("catalog.items.form.currency.label")}
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent title={t("catalog.items.form.currency.label")}>
-                  <SelectGroup>
-                    {fiatCurrencyOptions.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {option.value}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </Field>
-            <InlineEditField
-              label={t("catalog.items.form.description.label")}
-              placeholder={t("catalog.items.form.description.placeholder")}
-              defaultValue={item.description}
-              codec={optionalTextCodec}
-              errorKey="catalog.items.form.description.invalid"
-              onSave={(description) => saveItem({ description })}
-            />
-            <InlineEditField
-              label={t("catalog.items.form.internalDescription.label")}
-              placeholder={t(
-                "catalog.items.form.internalDescription.placeholder"
-              )}
-              defaultValue={item.internalDescription}
-              codec={optionalTextCodec}
-              errorKey="catalog.items.form.internalDescription.invalid"
-              onSave={(internalDescription) =>
-                saveItem({ internalDescription })
-              }
-            />
-            <InlineEditField
-              label={t("catalog.items.form.sku.label")}
-              placeholder={t("catalog.items.form.sku.placeholder")}
-              defaultValue={item.sku}
-              codec={optionalTextCodec}
-              errorKey="catalog.items.form.sku.invalid"
-              onSave={(sku) => saveItem({ sku })}
-            />
-            <Field>
-              <FieldLabel>{t("catalog.items.form.category.label")}</FieldLabel>
-              <CategoryCombobox
-                categories={categories}
-                value={category.value}
-                onValueChange={(next) => void category.choose(next)}
-                onEdit={setEditedCategory}
-                disabled={category.saving}
-              />
-            </Field>
-            {discount ? null : (
-              <Field>
-                <FieldLabel>{t("catalog.items.form.taxRate.label")}</FieldLabel>
-                <Select
-                  value={z.encode(taxRateCodec, taxRate.value)}
-                  onValueChange={(value) =>
-                    void taxRate.choose(
-                      z.safeDecode(taxRateCodec, value).data ?? null
-                    )
+      <ItemFormSection>
+        <ItemLibraryPicture
+          libraryProductId={item.libraryProductId}
+          onUnlink={() => void saveItem({ libraryProductId: null })}
+        />
+        <InlineEditField
+          label={t("catalog.items.form.name.label")}
+          placeholder={t("catalog.items.form.name.placeholder")}
+          defaultValue={item.name}
+          codec={requiredTextCodec}
+          errorKey="catalog.items.form.name.invalid"
+          onSave={(name) => saveItem({ name })}
+        />
+      </ItemFormSection>
+      <ItemFormSection>
+        <ItemFormRow>
+          <Field>
+            <FieldLabel>{priceLabel}</FieldLabel>
+            <XStack items="flex-start" gap={8}>
+              <View flex={1} minW={0}>
+                <InlineEditField
+                  hideLabel
+                  label={priceLabel}
+                  description={
+                    discount
+                      ? t("catalog.items.form.discount.existing")
+                      : undefined
                   }
+                  keyboardType="decimal-pad"
+                  defaultValue={item.unitAmount}
+                  // At rest as the locale writes it ("49,50"), its currency
+                  // in the select beside it.
+                  display={
+                    formatAmountParts(
+                      Number(z.encode(priceCodec, item.unitAmount)),
+                      item.currency,
+                      locale
+                    ).number
+                  }
+                  codec={priceCodec}
+                  errorKey={priceErrorKey(discount)}
+                  onSave={(unitAmount) => saveItem({ unitAmount })}
+                />
+              </View>
+              <View w={CURRENCY_SELECT_WIDTH}>
+                <Select
+                  value={currency.value}
+                  onValueChange={(value) => void currency.choose(value)}
                   items={Object.fromEntries(
-                    taxRateOptions.map((option) => [option.value, option.title])
+                    fiatCurrencyOptions.map((option) => [
+                      option.value,
+                      option.value,
+                    ])
                   )}
                 >
                   <SelectTrigger
                     fullWidth
-                    aria-label={t("catalog.items.form.taxRate.label")}
+                    aria-label={t("catalog.items.form.currency.label")}
                   >
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent title={t("catalog.items.form.taxRate.label")}>
+                  <SelectContent title={t("catalog.items.form.currency.label")}>
                     <SelectGroup>
-                      {taxRateOptions.map((option) => (
+                      {fiatCurrencyOptions.map((option) => (
                         <SelectItem key={option.value} value={option.value}>
-                          {option.title}
+                          {option.value}
                         </SelectItem>
                       ))}
                     </SelectGroup>
                   </SelectContent>
                 </Select>
-                <FieldDescription>
-                  {t("catalog.items.form.taxRate.description")}
-                </FieldDescription>
-              </Field>
-            )}
-            <InlineEditField
-              label={t("catalog.items.form.scanCode.label")}
-              description={
-                scanCodeCollisions.length > 0
-                  ? t("catalog.items.form.scanCode.duplicate", {
-                      name: scanCodeCollisions
-                        .map((match) => getStaffDisplayName(match))
-                        .join(", "),
-                    })
-                  : undefined
-              }
-              placeholder={t("catalog.items.form.scanCode.placeholder")}
-              defaultValue={item.scanCode}
-              codec={optionalTextCodec}
-              errorKey="catalog.items.form.scanCode.invalid"
-              trailing={
-                <ScanCodeButton
-                  onPress={() => setScannerOpen((open) => !open)}
-                />
-              }
-              onSave={(scanCode) => saveItem({ scanCode })}
-            />
-            {scannerOpen ? (
-              <ScanCodeScanner
-                onScan={(rawValue) => {
-                  setScannerOpen(false)
-                  const parsed = z.safeDecode(optionalTextCodec, rawValue)
-                  if (parsed.success) void saveItem({ scanCode: parsed.data })
-                }}
-              />
-            ) : null}
-          </FieldGroup>
-        </CardContent>
-      </Card>
-      <Button
-        label={t("catalog.items.delete")}
-        iconStart={Trash}
-        variant="destructive"
-        onPress={() => {
-          void (async () => {
-            const name = getStaffDisplayName(item)
-            const deleted = await confirmedRun(
-              {
-                title: t("catalog.items.delete.confirm.title", { name }),
-                description: t("catalog.items.delete.confirm.description", {
-                  name,
-                }),
-                confirmLabel: t("catalog.items.delete.confirm.confirm"),
-                cancelLabel: t("catalog.items.delete.confirm.cancel"),
-                variant: "destructive",
-              },
-              deleteCatalogItem(item.id)
-            )
-            if (deleted) router.back()
-          })()
-        }}
-      />
+              </View>
+            </XStack>
+          </Field>
+          {discount ? null : (
+            <Field>
+              <FieldLabel>{t("catalog.items.form.taxRate.label")}</FieldLabel>
+              <Select
+                value={z.encode(taxRateCodec, taxRate.value)}
+                onValueChange={(value) =>
+                  void taxRate.choose(
+                    z.safeDecode(taxRateCodec, value).data ?? null
+                  )
+                }
+                items={Object.fromEntries(
+                  taxRateOptions.map((option) => [option.value, option.title])
+                )}
+              >
+                <SelectTrigger
+                  fullWidth
+                  aria-label={t("catalog.items.form.taxRate.label")}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent title={t("catalog.items.form.taxRate.label")}>
+                  <SelectGroup>
+                    {taxRateOptions.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.title}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+              <FieldDescription>
+                {t("catalog.items.form.taxRate.description")}
+              </FieldDescription>
+            </Field>
+          )}
+        </ItemFormRow>
+        <Field>
+          <FieldLabel>{t("catalog.items.form.category.label")}</FieldLabel>
+          <CategoryCombobox
+            categories={categories}
+            value={category.value}
+            onValueChange={(next) => void category.choose(next)}
+            onEdit={setEditedCategory}
+            disabled={category.saving}
+          />
+        </Field>
+      </ItemFormSection>
+      <ItemFormSection>
+        <InlineEditField
+          label={t("catalog.items.form.description.label")}
+          placeholder={t("catalog.items.form.description.placeholder")}
+          defaultValue={item.description}
+          codec={optionalTextCodec}
+          errorKey="catalog.items.form.description.invalid"
+          onSave={(description) => saveItem({ description })}
+        />
+      </ItemFormSection>
+      <ItemFormSection title={t("catalog.items.form.section.staff")}>
+        <InlineEditField
+          label={t("catalog.items.form.internalName.label")}
+          placeholder={t("catalog.items.form.internalName.placeholder")}
+          defaultValue={item.internalName}
+          codec={optionalTextCodec}
+          errorKey="catalog.items.form.internalName.invalid"
+          onSave={(internalName) => saveItem({ internalName })}
+        />
+        <InlineEditField
+          label={t("catalog.items.form.internalDescription.label")}
+          placeholder={t("catalog.items.form.internalDescription.placeholder")}
+          defaultValue={item.internalDescription}
+          codec={optionalTextCodec}
+          errorKey="catalog.items.form.internalDescription.invalid"
+          onSave={(internalDescription) => saveItem({ internalDescription })}
+        />
+      </ItemFormSection>
+      <ItemFormSection title={t("catalog.items.form.section.records")}>
+        <ItemFormRow>
+          <InlineEditField
+            label={t("catalog.items.form.scanCode.label")}
+            description={
+              scanCodeCollisions.length > 0
+                ? t("catalog.items.form.scanCode.duplicate", {
+                    name: scanCodeCollisions
+                      .map((match) => getStaffDisplayName(match))
+                      .join(", "),
+                  })
+                : undefined
+            }
+            placeholder={t("catalog.items.form.scanCode.placeholder")}
+            defaultValue={item.scanCode}
+            codec={optionalTextCodec}
+            errorKey="catalog.items.form.scanCode.invalid"
+            trailing={
+              <ScanCodeButton onPress={() => setScannerOpen((open) => !open)} />
+            }
+            onSave={(scanCode) => saveItem({ scanCode })}
+          />
+          <InlineEditField
+            label={t("catalog.items.form.sku.label")}
+            placeholder={t("catalog.items.form.sku.placeholder")}
+            defaultValue={item.sku}
+            codec={optionalTextCodec}
+            errorKey="catalog.items.form.sku.invalid"
+            onSave={(sku) => saveItem({ sku })}
+          />
+        </ItemFormRow>
+        {scannerOpen ? (
+          <ScanCodeScanner
+            onScan={(rawValue) => {
+              setScannerOpen(false)
+              const parsed = z.safeDecode(optionalTextCodec, rawValue)
+              if (parsed.success) void saveItem({ scanCode: parsed.data })
+            }}
+          />
+        ) : null}
+      </ItemFormSection>
+      {/* In the dialog over the editor its actions are its footer's, Done
+          closing it, every field having saved itself. */}
+      {dialog === null ? (
+        deleteButton
+      ) : (
+        <ScreenDialogFooter>
+          {deleteButton}
+          <View flex={1} />
+          <Button label={t("catalog.items.form.done")} onPress={dialog.close} />
+        </ScreenDialogFooter>
+      )}
       <CategoryEditDialog
         category={editedCategory}
         onClose={() => setEditedCategory(null)}

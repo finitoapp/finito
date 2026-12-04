@@ -38,7 +38,7 @@ tags: [access]
 - runFlow:
     file: ../../subflows/assert-label.yaml
     env:
-      LABEL: ${output.t["catalog.items.add"]}
+      LABEL: ${output.t["catalog.editor.more"]}
 # The list was cleared: after a restart (no session), the next PIN goes
 # straight in, here on Tables.
 - runFlow:

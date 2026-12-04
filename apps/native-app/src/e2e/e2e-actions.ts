@@ -85,6 +85,7 @@ import { z } from "zod"
 import { nativeEnv } from "../core/native-env.ts"
 import type { NativeAppRun } from "../hooks/use-app-run.ts"
 import { payE2eCashuQuotes, setE2eCashu } from "./e2e-cashu-mint.ts"
+import { setE2eProductLibrary } from "./e2e-fetch.ts"
 import {
   holdE2eMigrations,
   releaseE2eMigrations,
@@ -136,6 +137,7 @@ const FakeParams = z.object({
   receiptPrinter: z.enum([...e2eReceiptPrinterScenarios, "off"]).optional(),
   webSerial: z.enum(["on", "off"]).optional(),
   webBluetooth: z.enum([...e2eWebBluetoothModes, "off"]).optional(),
+  productLibrary: z.enum(["fixture", "off"]).optional(),
 })
 
 export const e2eActions: Readonly<Record<string, E2eAction>> = {
@@ -191,12 +193,21 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
    * wallet starts (enable Cashu afterwards). `switchio=<scenario>` puts a
    * fake SwitchioPay in place of the native module, so the card screens
    * show on web too (`e2e-switchio-presets.ts`); `switchio=off` drops it.
+   * `productLibrary=fixture` loads the mock server's small product library
+   * (`e2e-fetch.ts`), which an e2e build otherwise goes without.
    * It lasts until the app restarts, so on web pass `next=` to move on
    * in-app instead of opening another link.
    */
   fake: async (_run, params) => {
-    const { spark, cashu, switchio, receiptPrinter, webSerial, webBluetooth } =
-      FakeParams.parse(params)
+    const {
+      spark,
+      cashu,
+      switchio,
+      receiptPrinter,
+      webSerial,
+      webBluetooth,
+      productLibrary,
+    } = FakeParams.parse(params)
     if (spark !== undefined) setE2eSparkPreset(spark)
     if (cashu !== undefined) setE2eCashu(cashu === "off" ? null : cashu)
     if (switchio !== undefined)
@@ -207,6 +218,8 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
       )
     if (webSerial !== undefined) setE2eWebSerial(webSerial === "on")
     if (webBluetooth !== undefined) setE2eWebBluetooth(webBluetooth)
+    if (productLibrary !== undefined)
+      setE2eProductLibrary(productLibrary === "fixture")
     return undefined
   },
 

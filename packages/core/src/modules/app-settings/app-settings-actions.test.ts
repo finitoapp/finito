@@ -13,6 +13,7 @@ import {
 } from "../account/account-queries.ts"
 import { catalogCategoriesQuery } from "../catalog-category/catalog-category-queries.ts"
 import { catalogItemsQuery } from "../catalog-item/catalog-item-queries.ts"
+import type { StarterItem } from "../catalog-item/catalog-item-types.ts"
 import { setLegalEntity } from "../legal-entity/legal-entity-actions.ts"
 import { legalEntityQuery } from "../legal-entity/legal-entity-queries.ts"
 import type { EvoluDep } from "../shared/evolu-deps.ts"
@@ -40,7 +41,6 @@ import {
   updateTipSettings,
 } from "./app-settings-actions.ts"
 import { settingsQuery } from "./app-settings-queries.ts"
-import type { OnboardingStarterItem } from "./app-settings-types.ts"
 import {
   createDefaultSettings,
   defaultPaymentMethod,
@@ -657,7 +657,7 @@ describe("finishOnboarding starter items", () => {
     readonly unitAmount: number
     readonly categoryName: string | null
     readonly taxRatePercentage: number | null
-  }): OnboardingStarterItem => ({
+  }): StarterItem => ({
     name: NonEmptyString255(name),
     libraryProductId: NonEmptyString255(name.toLowerCase().replace(/ /g, "-")),
     unitAmount: NonNegativeInteger(unitAmount),

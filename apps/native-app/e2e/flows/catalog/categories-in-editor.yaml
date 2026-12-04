@@ -1,0 +1,108 @@
+# Native only (catalog/0010): categories are kept in the catalog editor. A
+# typed category exists at once and takes its items; its heading renames it
+# in place, refusing a name another category has (catalog/0004); its menu
+# moves it and deletes it, its items then listed without a category.
+appId: ${APP_ID}
+tags: [catalog]
+---
+- runFlow: ../../subflows/seed-onboarding.yaml
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: settings/items
+      TEXT: ${output.t["catalog.editor.empty.title"]}
+- runFlow:
+    file: ../../subflows/tap-input.yaml
+    env:
+      LABEL: ${output.t["catalog.editor.newCategory"]}
+- inputText: Drinks
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: '${output.re(output.tv("catalog.editor.section.name", { name: "Drinks" }))}'
+    timeout: 10000
+# An item typed into its section.
+- inputText: Coffee
+- pressKey: Enter
+- inputText: "59"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: Coffee
+    timeout: 10000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    file: ../../subflows/tap-input.yaml
+    env:
+      LABEL: ${output.t["catalog.editor.newCategory"]}
+- inputText: Snacks
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: '${output.re(output.tv("catalog.editor.section.name", { name: "Snacks" }))}'
+    timeout: 10000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- assertVisible:
+    id: '${output.re(output.tv("catalog.editor.section.name", { name: "Snacks" }))}'
+    below: Coffee
+# A name another category has is refused, and the draft stays.
+- runFlow:
+    file: ../../subflows/fill-input.yaml
+    env:
+      LABEL: '${output.tv("catalog.editor.section.name", { name: "Snacks" })}'
+      VALUE: drinks
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["inlineEdit.save"]}
+- extendedWaitUntil:
+    visible: ${output.re(output.t["catalog.categories.form.name.taken"])}
+    timeout: 10000
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["inlineEdit.discard"]}
+# Renamed in place.
+- runFlow:
+    file: ../../subflows/fill-inline.yaml
+    env:
+      LABEL: '${output.tv("catalog.editor.section.name", { name: "Snacks" })}'
+      VALUE: Desserts
+- extendedWaitUntil:
+    visible:
+      id: '${output.re(output.tv("catalog.editor.section.name", { name: "Desserts" }))}'
+    timeout: 10000
+# Moved above Drinks from its menu.
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: '${output.tv("catalog.editor.section.more", { name: "Desserts" })}'
+- tapOn: ${output.re(output.t["catalog.editor.section.moveUp"])}
+- extendedWaitUntil:
+    visible:
+      id: '${output.re(output.tv("catalog.editor.section.name", { name: "Desserts" }))}'
+      above:
+        id: '${output.re(output.tv("catalog.editor.section.name", { name: "Drinks" }))}'
+    timeout: 10000
+# Deleted from its menu, after a confirmation: its item stays, uncategorized.
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: '${output.tv("catalog.editor.section.more", { name: "Drinks" })}'
+- tapOn: ${output.re(output.t["catalog.categories.delete"])}
+- assertVisible: '${output.tv("catalog.categories.delete.confirm.title", { name: "Drinks" })}'
+- tapOn: ${output.re(output.t["catalog.categories.delete.confirm.confirm"])}
+- extendedWaitUntil:
+    notVisible:
+      id: '${output.re(output.tv("catalog.editor.section.name", { name: "Drinks" }))}'
+    timeout: 10000
+- assertVisible:
+    text: Coffee
+    below: ${output.re(output.t["catalog.items.category.uncategorized"])}

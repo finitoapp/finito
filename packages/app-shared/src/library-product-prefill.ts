@@ -78,7 +78,7 @@ export const libraryCategoryChoice = (
 
 /**
  * What a create form fills in once the merchant picks `product` from the
- * name suggestions or a related product's chip: its name in `language`, its
+ * name suggestions: its name in `language`, its
  * id, the matching VAT rate of the account's `country` and its category. The
  * price stays the merchant's to type.
  */
@@ -115,11 +115,11 @@ export const libraryProductPrefill = ({
 }
 
 /**
- * The category a related product's chip opens the create form with: the one
+ * The category a related product's chip queues it in (catalog/0012): the one
  * the merchant gave the item just created, when both products sit in one
  * library category — the merchant may have filed the library's "Coffee"
  * under a category of their own. `undefined` lets the library's category
- * decide (`libraryProductPrefill`).
+ * decide.
  */
 export const relatedItemCategoryId = ({
   created,
@@ -143,7 +143,7 @@ export interface LibraryPrefillFields {
 
 /**
  * The VAT rate and category a create form holds once a library product is
- * picked (catalog/0007): the product's where the merchant has not chosen the
+ * picked (catalog/0012): the product's where the merchant has not chosen the
  * field themselves, else the merchant's choice, kept. A field the merchant
  * left alone and the product has nothing for goes back to the form's initial
  * value, so an earlier pick's rate or category does not outlive it.
@@ -167,4 +167,24 @@ export const libraryPrefillFields = ({
   category: chosen.category
     ? current.category
     : (prefill.category ?? initial.category),
+})
+
+/**
+ * The VAT rate and category a create row starts its next item with once it
+ * saved one (catalog/0010): a field the merchant set by hand stays for the
+ * next item, as typing a section's drinks at 21 % takes one pick of the
+ * rate; one a library pick filled goes back to the row's initial value, so
+ * the last product's rate does not carry over to an item typed by hand.
+ */
+export const clearedPrefillFields = ({
+  current,
+  initial,
+  chosen,
+}: {
+  readonly current: LibraryPrefillFields
+  readonly initial: LibraryPrefillFields
+  readonly chosen: Readonly<Record<keyof LibraryPrefillFields, boolean>>
+}): LibraryPrefillFields => ({
+  taxRateId: chosen.taxRateId ? current.taxRateId : initial.taxRateId,
+  category: chosen.category ? current.category : initial.category,
 })

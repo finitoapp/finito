@@ -187,7 +187,7 @@ const RadioGroupItemCardFrame = styled(TamaguiRadioGroup.Item, {
  * kit's `fast` transition (`press-fill.tsx`). Web draws `rounded-lg border
  * p-2.5`, checked `bg-primary/5 border-primary/30`; here a `surface-raised`
  * fill, checked the `primary-10` tint, both set off by the kit's control
- * edge (`tokens.ts`'s `edge`, design/0002).
+ * edge (`tokens.ts`'s `edge`, design/0003).
  */
 const cardFills = {
   unchecked: { rest: "surface-raised", pressed: "neutral-soft" },
