@@ -1,0 +1,54 @@
+import { Capacitor } from "@capacitor/core"
+import {
+  type DocumentPrintout,
+  documentPrintout,
+  documentPrintoutInTheApp,
+  documentPrintoutInTheAppId,
+} from "@payky/app-shared/document-printout"
+import { documentImageQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
+import { documentImageOf } from "@payky/core/modules/legal-entity/legal-entity-utils"
+import { documentPrintRows } from "@payky/core/modules/tax-document/tax-document-print-rows"
+import type { IssuedDocument } from "@payky/core/modules/tax-document/tax-document-utils"
+import { Button } from "@/components/ui/button.tsx"
+import { useEvoluQuery } from "@/hooks/use-evolu-query.ts"
+import { useTranslation } from "@/hooks/use-translation.ts"
+
+const printInTheBrowser = (printout: DocumentPrintout): void => {
+  document.getElementById(documentPrintoutInTheAppId)?.remove()
+  const printed = document.createElement("div")
+  printed.id = documentPrintoutInTheAppId
+  printed.innerHTML = documentPrintoutInTheApp(printout)
+  document.body.append(printed)
+  window.addEventListener("afterprint", () => printed.remove(), { once: true })
+  window.print()
+}
+
+export function DocumentPrintoutButton({
+  issued,
+}: {
+  readonly issued: IssuedDocument
+}) {
+  const { t } = useTranslation()
+  const [accountImage] = useEvoluQuery(documentImageQuery).data
+
+  if (Capacitor.isNativePlatform()) return null
+
+  return (
+    <Button
+      variant="outline"
+      onClick={() =>
+        printInTheBrowser(
+          documentPrintout(
+            documentPrintRows(
+              issued.content,
+              issued.eetCode,
+              documentImageOf(accountImage)
+            )
+          )
+        )
+      }
+    >
+      {t("paymentDetail.taxDocument.printInBrowser")}
+    </Button>
+  )
+}

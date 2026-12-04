@@ -62,7 +62,6 @@ const printableAs = (
   char: string,
   table: ReadonlyMap<string, number>
 ): string => {
-  if (/\s/u.test(char)) return " "
   if (table.has(char)) return char
   const base = withoutDiacritics(char)
   if (base !== char && Array.from(base).every((letter) => table.has(letter)))
@@ -71,11 +70,17 @@ const printableAs = (
   return "?"
 }
 
+export const normalizedPrintText = (text: string): string =>
+  text
+    .normalize("NFC")
+    .replace(/[\p{M}\p{Cf}]/gu, "")
+    .replace(/\s/gu, " ")
+
 export const toPrinterText = (
   text: string,
   charset: ReceiptPrinterCharset
 ): string =>
-  Array.from(text.normalize("NFC").replace(/[\p{M}\p{Cf}]/gu, ""), (char) =>
+  Array.from(normalizedPrintText(text), (char) =>
     printableAs(char, byteTables[charset])
   ).join("")
 

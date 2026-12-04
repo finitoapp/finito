@@ -73,9 +73,12 @@ export const csPayment = {
   "paymentDetail.taxDocument.print": "Vytisknout",
   "paymentDetail.taxDocument.printFailed":
     "Doklad se nevytiskl. Zkontrolujte tiskárnu v Nastavení.",
+  "paymentDetail.taxDocument.printInBrowser": "Vytisknout nebo uložit PDF",
   "paymentDetail.taxDocument.printSent": "Odesláno na tiskárnu.",
   "paymentDetail.taxDocument.rateOfLine":
     "Položka {name} se prodala bez sazby DPH. Vyberte sazbu, se kterou ji doklad uvede.",
+  "paymentDetail.taxDocument.shareFailed": "Doklad se nepodařilo sdílet.",
+  "paymentDetail.taxDocument.sharePdf": "Sdílet jako PDF",
   "paymentDetail.taxDocument.title": "Doklad",
   "paymentDetail.taxDocument.two":
     "Tato platba má dva doklady. Oba platí tak, jak byly vystaveny. Nadbytečný zrušte.",

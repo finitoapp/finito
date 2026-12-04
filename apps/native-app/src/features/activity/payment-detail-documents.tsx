@@ -41,6 +41,7 @@ import {
   type DocumentPrint,
   usePrintDocument,
 } from "../shared/use-print-document.ts"
+import { DocumentPrintoutButton } from "./document-printout-button.tsx"
 import { PaymentDetailBuyer } from "./payment-detail-buyer.tsx"
 
 const smallText = {
@@ -393,6 +394,7 @@ export function IssuedDocumentText({
           onPress={() => void documentPrint.print(issued)}
         />
       )}
+      <DocumentPrintoutButton issued={issued} />
     </YStack>
   )
 }

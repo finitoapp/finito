@@ -1,0 +1,40 @@
+appId: ${APP_ID}
+tags: [tax-document]
+---
+- runFlow:
+    file: ../../subflows/seed-onboarding.yaml
+    env:
+      QUERY: fiatCurrency=CZK
+- runFlow:
+    file: ../../subflows/e2e-action.yaml
+    env:
+      ACTION: setUpDocuments
+      QUERY: vatPayer=false&switchOn=true
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: ""
+      TEXT: ${output.t["home.pay"]}
+- runFlow: ../../subflows/to-tip-step.yaml
+- tapOn: ${output.re(output.t["paymentTip.none"])}
+- runFlow: ../../subflows/mark-cash-paid.yaml
+- runFlow: ../../subflows/open-paid-detail.yaml
+- scrollUntilVisible:
+    element: Doklad o zaplacení
+    timeout: 20000
+- runFlow:
+    when:
+      platform: Web
+    commands:
+      - runFlow:
+          file: ../../subflows/scroll-to-label.yaml
+          env:
+            LABEL: ${output.t["paymentDetail.taxDocument.printInBrowser"]}
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - runFlow:
+          file: ../../subflows/scroll-to-label.yaml
+          env:
+            LABEL: ${output.t["paymentDetail.taxDocument.sharePdf"]}

@@ -153,6 +153,12 @@ describe("RefundDetailDocuments", () => {
     expect(card).not.toContain("refundDetail.correction.issue")
   })
 
+  it("offers the browser print of a refund's corrective document", () => {
+    const card = show({ refund: corrected })
+
+    expect(card).toContain("paymentDetail.taxDocument.printInBrowser")
+  })
+
   it("shows nothing for a refund without a corrective document to show, offer or wait for", () => {
     expect(
       show({ refund: testRefundCorrectionFactsRow({ isTip: sqliteTrue }) })

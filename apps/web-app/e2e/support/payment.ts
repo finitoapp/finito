@@ -87,6 +87,26 @@ export async function markCashPaidAndSettle(
   await waitForLocalWriteToSettle(page)
 }
 
+export async function chargeInCashAndOpenThePayment(
+  page: Page,
+  language: Language
+): Promise<void> {
+  await page
+    .getByRole("button", { name: translate(language, "home.pay") })
+    .click()
+  await page
+    .getByRole("button", { name: translate(language, "paymentTip.none") })
+    .click()
+  await markCashPaidAndSettle(page, language)
+  await page
+    .getByTestId("payment-paid-panel")
+    .getByRole("button", { name: translate(language, "paymentWait.detail") })
+    .click()
+  await page
+    .getByRole("heading", { name: translate(language, "paymentDetail.title") })
+    .waitFor()
+}
+
 /**
  * Selects the Lightning/Spark tab on the payment-wait screen and waits for
  * the invoice to finish preparing (the QR code becomes renderable), so the

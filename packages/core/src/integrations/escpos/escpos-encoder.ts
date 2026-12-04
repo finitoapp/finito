@@ -70,7 +70,7 @@ export const wrapPrintLine = (text: string): ReadonlyArray<string> => {
   return [...lines, rest]
 }
 
-const separatorLine: Extract<PrintRow, { type: "text" }> = {
+export const separatorLine: Extract<PrintRow, { type: "text" }> = {
   type: "text",
   text: "-".repeat(RECEIPT_LINE_WIDTH),
   align: "left",

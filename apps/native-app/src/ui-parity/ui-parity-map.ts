@@ -337,6 +337,11 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
+    native: "src/features/activity/document-printout-button.tsx",
+    web: ["apps/web-app/src/features/activity/document-printout-button.tsx"],
+    status: "matched",
+  },
+  {
     native: "src/features/activity/detail-parts.tsx",
     web: [
       "apps/web-app/src/features/activity/bill-coverage-warning.tsx",
