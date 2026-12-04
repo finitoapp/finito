@@ -47,7 +47,7 @@ tags: [tax-document, receipt-printer]
 - extendedWaitUntil:
     visible: ${output.t["paymentDetail.taxDocument.wait.buyer"]}
     timeout: 20000
-- assertVisible: ${output.t["paymentDetail.taxDocument.outsideApp"]}
+- assertVisible: ${output.t["paymentDetail.taxDocument.dueWithin15Days"]}
 - assertVisible: ${output.t["paymentWait.detail"]}
 - runFlow:
     when:

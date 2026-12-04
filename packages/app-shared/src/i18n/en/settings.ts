@@ -1719,6 +1719,8 @@ export const enSettings = {
   "access.action.markCardPaid": "Confirm the card payment",
   "access.action.issueDocumentHere": "Issue a document on this device",
   "access.action.giveDocumentRates": "Choose a document's VAT rate",
+  "access.action.giveDocumentBuyer": "Enter a document's buyer",
+  "access.action.issueWithoutBuyer": "Issue a document without a buyer",
   "access.action.removeAccount": "Remove the account from this device",
   "access.action.removeLines": "Remove items from the bill",
   "access.action.switchAccount": "Switch account",

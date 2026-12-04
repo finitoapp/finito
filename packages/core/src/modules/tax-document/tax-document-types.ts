@@ -24,6 +24,8 @@ export const SeriesCode = SeriesCodeSchema.decode
 export const TaxDocumentKindSchema = z.enum([
   "simplifiedTaxDocument",
   "receipt",
+  "fullTaxDocument",
+  "receiptWithoutBuyer",
 ])
 export type TaxDocumentKind = z.output<typeof TaxDocumentKindSchema>
 
@@ -52,12 +54,20 @@ const DocumentSellerSchema = z.object({
 })
 export type DocumentSeller = z.output<typeof DocumentSellerSchema>
 
+export const DocumentBuyerSchema = z.object({
+  name: z.string().min(1),
+  seat: z.string().min(1),
+  dic: z.string().min(1).nullable(),
+})
+export type DocumentBuyer = z.output<typeof DocumentBuyerSchema>
+
 const DocumentLineSchema = z.object({
   itemId: z.string().nullable(),
   catalogItemId: z.string().nullable(),
   name: z.string(),
   quantity: z.number().positive(),
   unitAmount: MinorUnitsSchema,
+  unitAmountWithoutVat: MinorUnitsSchema.optional(),
   amount: MinorUnitsSchema,
   discount: MinorUnitsSchema.nonpositive(),
   ratePercentage: z.number().int().nonnegative().nullable(),
@@ -92,6 +102,7 @@ export const TaxDocumentContentSchema = z.object({
     .nullable(),
   currency: z.literal("CZK"),
   seller: DocumentSellerSchema,
+  buyer: DocumentBuyerSchema.optional(),
   lines: z.array(DocumentLineSchema),
   tipLines: z.array(DocumentTipLineSchema),
   recap: z.array(DocumentRecapRowSchema),
@@ -119,9 +130,16 @@ const GivenLineRateSchema = z.object({
 })
 export type GivenLineRate = z.output<typeof GivenLineRateSchema>
 
+const GivenBuyerSchema = z.union([
+  DocumentBuyerSchema.loose(),
+  z.literal("none"),
+])
+export type GivenBuyer = z.output<typeof GivenBuyerSchema>
+
 export const TaxDocumentInputSchema = z.looseObject({
   deviceId: z.custom<DeviceId>((value) => DeviceIdRaw.is(value)),
   givenAt: TimestampMsSchema.optional(),
   lineRates: z.array(GivenLineRateSchema),
+  buyer: GivenBuyerSchema.optional(),
 })
 export type TaxDocumentInput = z.output<typeof TaxDocumentInputSchema>

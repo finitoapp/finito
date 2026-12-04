@@ -1,4 +1,6 @@
+import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import type { Page } from "@playwright/test"
+import { routeFakeAres } from "./support/ares-mocks.ts"
 import {
   addCatalogItem,
   addTaxRate,
@@ -181,5 +183,134 @@ test("a manual amount without a VAT rate waits until staff gives its rate on the
     await expect(
       page.getByText(translate("en", "paymentHistory.documentWaits"))
     ).toHaveCount(0)
+  })
+})
+
+const buyerField = (page: Page, key: TranslationKey) =>
+  documentCard(page).getByLabel(translate("en", key), { exact: true })
+
+async function chargeTheItemInCash(
+  page: Page,
+  item: string,
+  times: number
+): Promise<void> {
+  await gotoHome(page)
+  await startNewBill(page, "en")
+  for (let count = 1; count <= times; count += 1) {
+    await addBrick(page, item).click()
+    await expect(itemsOnBill(page, count)).toBeVisible()
+  }
+  await chargeInCashAndOpenThePayment(page)
+}
+
+test("a VAT payer's 12 400 Kč payment waits for its buyer, entered by its IČO, and its full tax document names the buyer and the unit price without VAT", async ({
+  page,
+}) => {
+  test.slow()
+  const ares = await routeFakeAres(page)
+  await seedOnboarding(page, "en", { fiatCurrency: "CZK" })
+  await addTaxRate(page, "en", { name: "Standard rate", rate: "21" })
+  await addCatalogItem(page, "en", {
+    name: "Degustační menu",
+    price: "1550",
+    taxRateName: "Standard rate",
+  })
+  await setUpDocuments(page, { vatPayer: true, switchOn: true })
+
+  await test.step("charge eight degustation menus in cash", async () => {
+    await chargeTheItemInCash(page, "Degustační menu", 8)
+  })
+
+  await test.step("the payment detail asks for the buyer and says the document is due within 15 days", async () => {
+    const card = documentCard(page)
+
+    await expect(card).toContainText(
+      translate("en", "paymentDetail.taxDocument.wait.buyer")
+    )
+    await expect(card).toContainText(
+      translate("en", "paymentDetail.taxDocument.dueWithin15Days")
+    )
+    await expect(card).not.toContainText(
+      translate("en", "paymentDetail.taxDocument.outsideApp")
+    )
+  })
+
+  await test.step("the IČO alone fills the buyer from the register, and saving it issues the document", async () => {
+    await buyerField(page, "paymentDetail.taxDocument.buyer.ico").fill(
+      "88403173"
+    )
+    await expect(
+      buyerField(page, "paymentDetail.taxDocument.buyer.name")
+    ).toHaveValue("Firma a.s.")
+    await expect(
+      buyerField(page, "paymentDetail.taxDocument.buyer.seat")
+    ).toHaveValue("Dlouhá 1, 110 00 Praha 1")
+    await expect(
+      buyerField(page, "paymentDetail.taxDocument.buyer.dic")
+    ).toHaveValue("CZ88403173")
+    await documentCard(page)
+      .getByRole("button", {
+        name: translate("en", "paymentDetail.taxDocument.buyer.save"),
+      })
+      .click()
+  })
+
+  await test.step("the document is a Daňový doklad with the buyer and each line's unit price without VAT", async () => {
+    const card = documentCard(page)
+
+    await expect(card).toContainText("Daňový doklad")
+    await expect(card).not.toContainText("Zjednodušený")
+    await expect(card).toContainText("Odběratel:")
+    await expect(card).toContainText("Firma a.s.")
+    await expect(card).toContainText("Dlouhá 1, 110 00 Praha 1")
+    await expect(card).toContainText("DIČ: CZ88403173")
+    await expect(card).toContainText("8× Degustační menu")
+    await expect(card).toContainText("bez DPH 1 280,99 za kus")
+    await expect(card).toContainText(/21 %\s*10 247,93\s*2 152,07\s*12 400,00/)
+    await expect(card).not.toContainText("IČO: 88403173")
+    expect(ares.lookups).toEqual(["88403173"])
+  })
+})
+
+test("a VAT payer's 25 000 Kč payment issued without a buyer gets a receipt that is not a tax document and states no VAT", async ({
+  page,
+}) => {
+  test.slow()
+  await seedOnboarding(page, "en", { fiatCurrency: "CZK" })
+  await addTaxRate(page, "en", { name: "Standard rate", rate: "21" })
+  await addCatalogItem(page, "en", {
+    name: "Svatební menu",
+    price: "12500",
+    taxRateName: "Standard rate",
+  })
+  await setUpDocuments(page, { vatPayer: true, switchOn: true })
+
+  await test.step("charge two wedding menus in cash", async () => {
+    await chargeTheItemInCash(page, "Svatební menu", 2)
+  })
+
+  await test.step("the payment detail says a document without a buyer is not a tax document before staff chooses", async () => {
+    await expect(documentCard(page)).toContainText(
+      translate("en", "paymentDetail.taxDocument.withoutBuyer.warning")
+    )
+    await documentCard(page)
+      .getByRole("button", {
+        name: translate("en", "paymentDetail.taxDocument.withoutBuyer.issue"),
+      })
+      .click()
+  })
+
+  await test.step("the document is a Doklad o zaplacení that says it is not a tax document, with no rate or VAT", async () => {
+    const card = documentCard(page)
+
+    await expect(card).toContainText("Doklad o zaplacení")
+    await expect(card).toContainText("Není daňovým dokladem")
+    await expect(card).toContainText("2× Svatební menu")
+    await expect(card).toContainText(/Celkem\s*25 000,00\sKč/)
+    await expect(card).not.toContainText("21 %")
+    await expect(card).not.toContainText("Základ")
+    await expect(card).not.toContainText(
+      translate("en", "paymentDetail.taxDocument.withoutBuyer.issue")
+    )
   })
 })

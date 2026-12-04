@@ -1,5 +1,6 @@
-import { createIdFromString } from "@evolu/common"
+import { createIdFromString, err, ok } from "@evolu/common"
 import type { DeviceId } from "@payky/core/modules/device/device-types"
+import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import type { Money } from "@payky/core/modules/shared/money"
 import { TimestampMs } from "@payky/core/modules/shared/schema"
 import type { PaymentDocumentsView } from "@payky/core/modules/tax-document/tax-document-utils"
@@ -10,8 +11,9 @@ import { formatMoney } from "./format-money.ts"
 import { createTranslate } from "./i18n/translate.ts"
 import {
   chooseLineRates,
-  issueDocumentHere,
+  documentInputRefusal,
   paymentDocumentNotices,
+  pressBehindConfirm,
 } from "./payment-documents.ts"
 
 const t = createTranslate("en", paykyBrand)
@@ -101,9 +103,12 @@ describe("paymentDocumentNotices", () => {
       "The document waits: the items this payment paid must be named.",
       outsideApp,
     ])
+  })
+
+  test("says a document above 10 000 Kč waits for its buyer and is due within 15 days, and never sends it outside the app", () => {
     expect(notices({ type: "waits", wait: { reason: "buyer" } })).toEqual([
       "The document waits: above 10 000 Kč it needs its buyer.",
-      outsideApp,
+      "A tax document is due within 15 days of the payment.",
     ])
   })
 
@@ -219,30 +224,53 @@ describe("chooseLineRates", () => {
   })
 })
 
-describe("issueDocumentHere", () => {
+describe("pressBehindConfirm", () => {
   const press = async (permitted: boolean) => {
     const permissions: string[] = []
-    let issued = 0
-    await issueDocumentHere({
+    const acted: string[] = []
+    const pressed = await pressBehindConfirm({
       require: async (permission, action) => {
         permissions.push(`${permission} ${action}`)
         return permitted
       },
-      issue: async () => {
-        issued += 1
+      action: "access.action.giveDocumentBuyer",
+      act: async () => {
+        acted.push("saved the buyer")
+        return "saved"
       },
     })
-    return { permissions, issued }
+    return { permissions, acted, pressed }
   }
 
-  test("issues the document on this device behind the confirm permission", async () => {
+  test("acts behind the confirm permission, asking it for the press's own action", async () => {
     expect(await press(true)).toEqual({
-      permissions: ["confirm access.action.issueDocumentHere"],
-      issued: 1,
+      permissions: ["confirm access.action.giveDocumentBuyer"],
+      acted: ["saved the buyer"],
+      pressed: "saved",
     })
   })
 
-  test("a device without the permission issues nothing", async () => {
-    expect(await press(false)).toMatchObject({ issued: 0 })
+  test("a device without the permission does not act", async () => {
+    expect(await press(false)).toEqual({
+      permissions: ["confirm access.action.giveDocumentBuyer"],
+      acted: [],
+      pressed: null,
+    })
+  })
+})
+
+describe("documentInputRefusal", () => {
+  test("says a document started in a newer version of the app cannot be changed here, and nothing once the input was given", () => {
+    const paymentId = createIdFromString<"Payment">("payment") as PaymentId
+
+    expect(
+      documentInputRefusal(
+        err({ type: "UnreadableDocumentInput", paymentId } as const)
+      )
+    ).toBe("paymentDetail.taxDocument.inputFromNewerApp")
+    expect(t("paymentDetail.taxDocument.inputFromNewerApp")).toBe(
+      "This document was started in a newer version of Payky. Update the app to change it."
+    )
+    expect(documentInputRefusal(ok(null))).toBeUndefined()
   })
 })

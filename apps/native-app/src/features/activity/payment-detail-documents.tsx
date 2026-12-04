@@ -1,6 +1,7 @@
 import {
   chooseLineRates,
-  issueDocumentHere,
+  documentInputRefusal,
+  pressBehindConfirm,
 } from "@payky/app-shared/payment-documents"
 import { askTaxRateAtom } from "@payky/app-shared/tax-rate-prompt"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
@@ -32,6 +33,7 @@ import {
   type DocumentPrint,
   usePrintDocument,
 } from "../shared/use-print-document.ts"
+import { PaymentDetailBuyer } from "./payment-detail-buyer.tsx"
 
 const smallText = {
   fontSize: fontSize.xs,
@@ -69,6 +71,9 @@ export function PaymentDetailDocuments({
               paymentId={paymentId}
               lines={view.wait.lines}
             />
+          ) : null}
+          {view.type === "waits" && view.wait.reason === "buyer" ? (
+            <PaymentDetailBuyer paymentId={paymentId} />
           ) : null}
           {offersIssueHere ? <IssueHereButton paymentId={paymentId} /> : null}
           {view.type === "issued"
@@ -108,7 +113,9 @@ function ChooseLineRatesButton({
         deviceId: account.device.id,
         deviceAccountId: account.id,
       })
-      await giving.ok(giveLineRates({ paymentId, lineRates }))
+      return documentInputRefusal(
+        await giving(giveLineRates({ paymentId, lineRates }))
+      )
     })
   }
 
@@ -129,9 +136,10 @@ function IssueHereButton({ paymentId }: { readonly paymentId: PaymentId }) {
   const runToast = useRunToast()
 
   const issueHere = () =>
-    issueDocumentHere({
+    pressBehindConfirm({
       require,
-      issue: () =>
+      action: "access.action.issueDocumentHere",
+      act: () =>
         runToast(async (run) => {
           await using issuing = run.create({
             ...run.deps,
@@ -174,6 +182,16 @@ function IssuedDocumentText({
         >
           {text.heading}
         </Text>
+        {text.disclaimer === null ? null : (
+          <Text
+            fontSize={fontSize.sm}
+            lineHeight={fontSize.sm}
+            fontWeight={fontWeight.semibold}
+            color="foreground"
+          >
+            {text.disclaimer}
+          </Text>
+        )}
         {text.seller.map((line) => (
           <Text key={line} {...smallText}>
             {line}
@@ -185,6 +203,21 @@ function IssuedDocumentText({
           <DetailRow key={fact.label} label={fact.label} value={fact.value} />
         ))}
       </YStack>
+      {text.buyer === null ? null : (
+        <YStack gap={2}>
+          <Text {...smallText}>{`${text.buyer.label}:`}</Text>
+          {text.buyer.rows.map((row) => (
+            <Text
+              key={row}
+              fontSize={fontSize.sm}
+              lineHeight={fontSize.sm}
+              color="foreground"
+            >
+              {row}
+            </Text>
+          ))}
+        </YStack>
+      )}
       <YStack gap={8}>
         {text.lines.map((line) => (
           <YStack key={line.id} gap={2}>
@@ -206,6 +239,9 @@ function IssuedDocumentText({
                 {line.amount}
               </Text>
             </XStack>
+            {line.unitPriceWithoutVat === null ? null : (
+              <Text {...smallText}>{line.unitPriceWithoutVat}</Text>
+            )}
             {line.discount === null ? null : (
               <XStack justify="space-between" gap={8}>
                 <Text {...smallText}>{line.discount.label}</Text>

@@ -1,3 +1,4 @@
+import type { Result } from "@evolu/common"
 import type { Permission } from "@payky/core/modules/access/access-types"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
 import { devicesQuery } from "@payky/core/modules/device/device-queries"
@@ -8,6 +9,7 @@ import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import { refundsByPaymentIdQuery } from "@payky/core/modules/refund/refund-queries"
 import type { Money } from "@payky/core/modules/shared/money"
 import { Integer, type TimestampMs } from "@payky/core/modules/shared/schema"
+import type { UnreadableDocumentInputError } from "@payky/core/modules/tax-document/tax-document-actions"
 import type {
   DocumentWait,
   LineWithoutRate,
@@ -97,7 +99,10 @@ const waitNotices = (
         }),
       ]
     case "buyer":
-      return [t("paymentDetail.taxDocument.wait.buyer"), outsideApp]
+      return [
+        t("paymentDetail.taxDocument.wait.buyer"),
+        t("paymentDetail.taxDocument.dueWithin15Days"),
+      ]
   }
 }
 
@@ -171,53 +176,62 @@ export const paymentDocumentNotices = ({
   }
 }
 
-export const chooseLineRates = async ({
+type RequirePermission = (
+  permission: Permission,
+  action: TranslationKey
+) => Promise<boolean>
+
+export const pressBehindConfirm = async <T>({
+  require,
+  action,
+  act,
+}: {
+  readonly require: RequirePermission
+  readonly action: TranslationKey
+  readonly act: () => Promise<T>
+}): Promise<T | null> =>
+  (await require("confirm", action)) ? await act() : null
+
+export const chooseLineRates = ({
   lines,
   require,
   askTaxRate,
   t,
 }: {
   readonly lines: ReadonlyArray<LineWithoutRate>
-  readonly require: (
-    permission: Permission,
-    action: TranslationKey
-  ) => Promise<boolean>
+  readonly require: RequirePermission
   readonly askTaxRate: (
     prompt: Omit<TaxRatePrompt, "resolve">
   ) => Promise<TaxRateId | null>
   readonly t: Translate
-}): Promise<ReadonlyArray<GivenLineRate> | null> => {
-  if (!(await require("confirm", "access.action.giveDocumentRates"))) {
-    return null
-  }
-  const lineRates: GivenLineRate[] = []
-  for (const line of lines) {
-    const taxRateId = await askTaxRate({
-      title: t("taxRatePrompt.line.title"),
-      description: t("paymentDetail.taxDocument.rateOfLine", {
-        name: line.name,
-      }),
-    })
-    if (taxRateId === null) return null
-    lineRates.push({ itemId: line.itemId, taxRateId })
-  }
-  return lineRates
-}
+}): Promise<ReadonlyArray<GivenLineRate> | null> =>
+  pressBehindConfirm({
+    require,
+    action: "access.action.giveDocumentRates",
+    act: async () => {
+      const lineRates: GivenLineRate[] = []
+      for (const line of lines) {
+        const taxRateId = await askTaxRate({
+          title: t("taxRatePrompt.line.title"),
+          description: t("paymentDetail.taxDocument.rateOfLine", {
+            name: line.name,
+          }),
+        })
+        if (taxRateId === null) return null
+        lineRates.push({ itemId: line.itemId, taxRateId })
+      }
+      return lineRates
+    },
+  })
 
-export const issueDocumentHere = async ({
-  require,
-  issue,
-}: {
-  readonly require: (
-    permission: Permission,
-    action: TranslationKey
-  ) => Promise<boolean>
-  readonly issue: () => Promise<unknown>
-}): Promise<void> => {
-  if (await require("confirm", "access.action.issueDocumentHere")) {
-    await issue()
-  }
-}
+const documentInputRefusalKeys = {
+  UnreadableDocumentInput: "paymentDetail.taxDocument.inputFromNewerApp",
+} satisfies Record<UnreadableDocumentInputError["type"], TranslationKey>
+
+export const documentInputRefusal = (
+  given: Result<unknown, UnreadableDocumentInputError>
+): TranslationKey | undefined =>
+  given.ok ? undefined : documentInputRefusalKeys[given.error.type]
 
 export const documentMarkLabelKeys = {
   waits: "paymentHistory.documentWaits",

@@ -49,6 +49,43 @@ export const fakeAresBusinesses: ReadonlyMap<string, AresBusinessAnswer> =
         seznamRegistraci: { stavZdrojeRzp: "AKTIVNI" },
       },
     ],
+    [
+      "88403173",
+      {
+        obchodniJmeno: "Firma a.s.",
+        pravniForma: "121",
+        dic: "CZ88403173",
+        sidlo: {
+          nazevObce: "Praha",
+          nazevMestskehoObvodu: "Praha 1",
+          nazevCastiObce: "Staré Město",
+          nazevUlice: "Dlouhá",
+          cisloDomovni: 1,
+          typCisloDomovni: 1,
+          psc: 11000,
+          standardizaceAdresy: true,
+        },
+        dalsiUdaje: [{ datovyZdroj: "vr", spisovaZnacka: "B 7654/MSPH" }],
+      },
+    ],
+    [
+      "59952890",
+      {
+        obchodniJmeno: "Javor Catering s.r.o.",
+        pravniForma: "112",
+        dic: "CZ59952890",
+        sidlo: {
+          nazevObce: "Brno",
+          nazevCastiObce: "Veveří",
+          nazevUlice: "Javorová",
+          cisloDomovni: 7,
+          typCisloDomovni: 1,
+          psc: 60200,
+          standardizaceAdresy: true,
+        },
+        dalsiUdaje: [{ datovyZdroj: "vr", spisovaZnacka: "C 98765/KSBR" }],
+      },
+    ],
   ])
 
 const jsonResponse = (body: unknown, status = 200) =>

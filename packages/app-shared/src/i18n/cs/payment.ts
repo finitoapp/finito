@@ -17,7 +17,26 @@ export const csPayment = {
   "paymentDetail.cashReceived": "Přijato v hotovosti {amount}",
   "paymentDetail.taxDocument.broughtLess":
     "Platba přinesla méně, než žádala, proto nemá doklad.",
+  "paymentDetail.taxDocument.buyer.aresFilled":
+    "Doplněno z ARES. Odběratele zkontrolujte.",
+  "paymentDetail.taxDocument.buyer.aresReading": "Načítám odběratele z ARES…",
+  "paymentDetail.taxDocument.buyer.aresUnknown":
+    "ARES nezná firmu s tímto IČO. Odběratele vyplňte sami.",
+  "paymentDetail.taxDocument.buyer.aresUnreachable":
+    "ARES se nepodařilo načíst. Odběratele vyplňte sami.",
+  "paymentDetail.taxDocument.buyer.dic": "DIČ (nepovinné)",
+  "paymentDetail.taxDocument.buyer.ico": "IČO (nepovinné)",
+  "paymentDetail.taxDocument.buyer.icoDescription":
+    "Odběratel se doplní z ARES. IČO se netiskne.",
+  "paymentDetail.taxDocument.buyer.name": "Obchodní firma nebo jméno",
+  "paymentDetail.taxDocument.buyer.save": "Uložit odběratele",
+  "paymentDetail.taxDocument.buyer.seat": "Sídlo",
+  "paymentDetail.taxDocument.buyer.title": "Odběratel",
   "paymentDetail.taxDocument.chooseRates": "Vybrat sazbu DPH",
+  "paymentDetail.taxDocument.dueWithin15Days":
+    "Daňový doklad je třeba vystavit do 15 dnů od platby.",
+  "paymentDetail.taxDocument.inputFromNewerApp":
+    "Tento doklad byl rozpracován v novější verzi {appNameGen}. Aktualizujte aplikaci, abyste ho mohli změnit.",
   "paymentDetail.taxDocument.issueHere": "Vystavit zde",
   "paymentDetail.taxDocument.issuedBy.device":
     "Doklad k této platbě vystaví zařízení {device}.",
@@ -60,6 +79,9 @@ export const csPayment = {
     "Doklad čeká: je třeba určit položky, které tato platba zaplatila.",
   "paymentDetail.taxDocument.wait.lineWithoutRate":
     "Doklad čeká: chybí sazba DPH u {lines}.",
+  "paymentDetail.taxDocument.withoutBuyer.issue": "Vystavit bez odběratele",
+  "paymentDetail.taxDocument.withoutBuyer.warning":
+    "Bez odběratele dostane host doklad o zaplacení, který není daňovým dokladem a nikdy se jím nestane.",
   "paymentDetail.eet.amount": "Odeslaná částka",
   "paymentDetail.eet.cashRegister": "Označení pokladny",
   "paymentDetail.eet.eic": "EIČ",

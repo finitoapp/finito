@@ -40,6 +40,7 @@ settings.website.connect.error.foreignSite: "Liên kết này dẫn đến một
 settings.website.skipped: "Một số trường của trang web này cần phiên bản Finito mới hơn. Hãy cập nhật để điền chúng."
 settings.website.unreadable: "Trang web này cần phiên bản Finito mới hơn. Hãy cập nhật để chỉnh sửa."
 settings.receiptPrinter.goojprt.confirm.description: "Thao tác này thay đổi một cài đặt lưu ngay trong máy in và dành cho máy in Goojprt. Máy in khác có thể in sai hoặc bị thay đổi theo cách Finito không hoàn tác được."
+paymentDetail.taxDocument.inputFromNewerApp: "Chứng từ này đã được bắt đầu trong phiên bản Finito mới hơn. Hãy cập nhật ứng dụng để thay đổi."
 paymentDetail.refunds.method.outside: "Ngoài Finito"
 refund.dialog.method.outside: "Ngoài Finito, ví dụ trên máy POS"
 paymentWait.monetaWatch.unreachable: "Ngân hàng không phản hồi. Finito vẫn tiếp tục kiểm tra."

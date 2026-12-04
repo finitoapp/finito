@@ -9,6 +9,7 @@ import type { LegalEntityRow } from "../legal-entity/legal-entity.ts"
 import {
   documentsAreOn,
   isVatPayer,
+  type RegisteredIdentity,
 } from "../legal-entity/legal-entity-utils.ts"
 import type { PaymentRow } from "../payment/payment.ts"
 import { calculatePaymentBaseAmount } from "../payment/payment-tip-utils.ts"
@@ -35,6 +36,7 @@ import {
   type SettlementClaim,
 } from "./tax-document-settlement-utils.ts"
 import {
+  type DocumentBuyer,
   type TaxDocumentContent,
   TaxDocumentContentSchema,
   type TaxDocumentDraft,
@@ -42,6 +44,7 @@ import {
   type TaxDocumentInput,
   type TaxDocumentInputId,
   TaxDocumentInputSchema,
+  type TaxDocumentKind,
 } from "./tax-document-types.ts"
 
 export const TaxDocumentContentJson = jsonCodec(TaxDocumentContentSchema)
@@ -67,6 +70,19 @@ export const createTaxDocumentInputId = (
   paymentId: PaymentId
 ): TaxDocumentInputId =>
   createIdFromString<"TaxDocumentInput">(`taxDocumentInput:${paymentId}`)
+
+export const registeredBuyer = (
+  identity: RegisteredIdentity
+): { readonly [Value in keyof DocumentBuyer]: string | null } => ({
+  name: identity.legalName,
+  seat:
+    identity.seatStreet === null ||
+    identity.seatPostalCode === null ||
+    identity.seatTown === null
+      ? null
+      : `${identity.seatStreet}, ${identity.seatPostalCode} ${identity.seatTown}`,
+  dic: identity.dic,
+})
 
 export interface AccountDocumentFacts {
   readonly legalEntity: LegalEntityRow | undefined
@@ -191,6 +207,7 @@ export const derivePaymentDocumentState = (
     lines: withGivenRates(lines, facts.input?.lineRates ?? []),
     identity: legalEntity,
     taxRates: facts.taxRates,
+    buyer: facts.input?.buyer,
   })
   return draft.ok
     ? {
@@ -270,6 +287,13 @@ export type PaymentDocumentsView =
       readonly issueHereFrom: TimestampMs | null
     }
 
+const kindStatesVat = {
+  simplifiedTaxDocument: true,
+  fullTaxDocument: true,
+  receipt: false,
+  receiptWithoutBuyer: false,
+} satisfies Record<TaxDocumentKind, boolean>
+
 export const derivePaymentDocumentsView = ({
   documents,
   facts,
@@ -325,9 +349,7 @@ export const derivePaymentDocumentsView = ({
           ),
     refundNeedsCorrection:
       goodsRefunded > 0 &&
-      (issued.some(
-        (document) => document.content.kind === "simplifiedTaxDocument"
-      ) ||
+      (issued.some((document) => kindStatesVat[document.content.kind]) ||
         (unreadableDocuments > 0 && isVatPayer(facts.legalEntity))),
   }
 }

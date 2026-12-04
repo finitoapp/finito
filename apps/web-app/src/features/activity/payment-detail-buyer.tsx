@@ -1,0 +1,137 @@
+import {
+  documentInputRefusal,
+  pressBehindConfirm,
+} from "@payky/app-shared/payment-documents"
+import {
+  type BuyerFormValues,
+  buyerLookupLine,
+  buyerToSave,
+  useBuyerForm,
+} from "@payky/app-shared/use-buyer-form"
+import type { PaymentId } from "@payky/core/modules/payment/payment-types"
+import {
+  giveBuyer,
+  issueWithoutBuyer,
+} from "@payky/core/modules/tax-document/tax-document-actions"
+import { useAtomValue } from "jotai"
+import { accountAtom } from "@/atoms/account.ts"
+import { Button } from "@/components/ui/button.tsx"
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@/components/ui/field.tsx"
+import { Input } from "@/components/ui/input.tsx"
+import { useRequirePermission } from "@/hooks/use-access.ts"
+import { useAppRun } from "@/hooks/use-app-run.ts"
+import { useRunToast } from "@/hooks/use-run-toast.ts"
+import { useTranslation } from "@/hooks/use-translation.ts"
+
+export function PaymentDetailBuyer({
+  paymentId,
+}: {
+  readonly paymentId: PaymentId
+}) {
+  const { t } = useTranslation()
+  const account = useAtomValue(accountAtom)
+  const { require } = useRequirePermission()
+  const runToast = useRunToast()
+  const form = useBuyerForm({ appRun: useAppRun() })
+  const lookupLine = buyerLookupLine(form, t)
+  const buyer = buyerToSave(form.values)
+
+  const save = () =>
+    buyer === null
+      ? undefined
+      : pressBehindConfirm({
+          require,
+          action: "access.action.giveDocumentBuyer",
+          act: () =>
+            runToast(async (run) => {
+              await using giving = run.create({
+                ...run.deps,
+                deviceId: account.device.id,
+                deviceAccountId: account.id,
+              })
+              return documentInputRefusal(
+                await giving(giveBuyer({ paymentId, buyer }))
+              )
+            }),
+        })
+
+  const issueWithout = () =>
+    pressBehindConfirm({
+      require,
+      action: "access.action.issueWithoutBuyer",
+      act: () =>
+        runToast(async (run) => {
+          await using issuing = run.create({
+            ...run.deps,
+            deviceId: account.device.id,
+            deviceAccountId: account.id,
+          })
+          return documentInputRefusal(
+            await issuing(issueWithoutBuyer(paymentId))
+          )
+        }),
+    })
+
+  const valueField = (value: keyof BuyerFormValues, label: string) => (
+    <Field>
+      <FieldLabel htmlFor={`document-buyer-${value}`}>{label}</FieldLabel>
+      <Input
+        id={`document-buyer-${value}`}
+        value={form.values[value]}
+        onChange={(event) => form.changeValue(value, event.target.value)}
+      />
+    </Field>
+  )
+
+  return (
+    <div className="flex flex-col gap-4">
+      <FieldSet>
+        <FieldLegend>{t("paymentDetail.taxDocument.buyer.title")}</FieldLegend>
+        <FieldGroup>
+          <Field>
+            <FieldLabel htmlFor="document-buyer-ico">
+              {t("paymentDetail.taxDocument.buyer.ico")}
+            </FieldLabel>
+            <Input
+              id="document-buyer-ico"
+              inputMode="numeric"
+              value={form.icoText}
+              onChange={(event) => form.changeIco(event.target.value)}
+            />
+            <FieldDescription>
+              {lookupLine ??
+                t("paymentDetail.taxDocument.buyer.icoDescription")}
+            </FieldDescription>
+          </Field>
+          {valueField("name", t("paymentDetail.taxDocument.buyer.name"))}
+          {valueField("seat", t("paymentDetail.taxDocument.buyer.seat"))}
+          {valueField("dic", t("paymentDetail.taxDocument.buyer.dic"))}
+        </FieldGroup>
+      </FieldSet>
+      <Button
+        className="self-start"
+        disabled={buyer === null}
+        onClick={() => void save()}
+      >
+        {t("paymentDetail.taxDocument.buyer.save")}
+      </Button>
+      <p className="text-sm text-muted-foreground">
+        {t("paymentDetail.taxDocument.withoutBuyer.warning")}
+      </p>
+      <Button
+        variant="outline"
+        className="self-start"
+        onClick={() => void issueWithout()}
+      >
+        {t("paymentDetail.taxDocument.withoutBuyer.issue")}
+      </Button>
+    </div>
+  )
+}
