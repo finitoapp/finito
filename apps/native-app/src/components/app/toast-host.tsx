@@ -58,7 +58,7 @@ export function ToastHost() {
     for (const toast of toasts) {
       tamaguiToast.custom(() => <AppToast toast={toast} />, {
         id: toast.id,
-        duration: DISMISS_AFTER_MS,
+        duration: toast.duration ?? DISMISS_AFTER_MS,
       })
       dismiss(toast.id)
     }

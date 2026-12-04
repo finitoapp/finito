@@ -37,6 +37,15 @@ stamped with the build's version (`bin/app-build.ts`, an edge build carries
 its commit), plus the `repo-snapshot.json` the assistant reads. Every path
 without a dot falls back to `index.html` for expo-router.
 
+The build ends with Workbox's `generateSW`, which writes `sw.js` precaching
+every file of the export but the repository snapshot, and fails when a file
+would be left out. An installed PWA therefore starts without a network, and a
+tab opened before a deploy keeps the lazy chunks the new deployment no longer
+serves. `src/platform/service-worker.web.ts` registers it (not in Expo's dev
+server or the e2e exports); a new deployment's worker waits until the
+"new version" toast (`PwaUpdateToast`) is accepted, which reloads the app,
+and the app looks for one whenever it returns to the foreground and hourly.
+
 The API is the web app's, unchanged. Vercel deploys only the functions under
 the project's own `api/`, so `apps/native-app/api` holds one re-export per
 handler of `apps/web-app/api`; `src/core/api-reexports.test.ts` fails on a

@@ -7,6 +7,8 @@ export interface Toast {
   readonly message: string
   /** A button that runs `onPress` and dismisses the toast, as sonner's. */
   readonly action?: { readonly label: string; readonly onPress: () => void }
+  /** Milliseconds until it hides itself; `Infinity` keeps it until dismissed. */
+  readonly duration?: number
 }
 
 export const toastsAtom = atom<ReadonlyArray<Toast>>([])

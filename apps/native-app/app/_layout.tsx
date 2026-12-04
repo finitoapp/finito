@@ -37,6 +37,7 @@ import { DeviceRegistration } from "../src/components/app/device-registration.ts
 import { EvoluStartupError } from "../src/components/app/evolu-startup-error.tsx"
 import { NotOnboardedRedirect } from "../src/components/app/not-onboarded-redirect.tsx"
 import { PinPromptHost } from "../src/components/app/pin-prompt-host.tsx"
+import { PwaUpdateToast } from "../src/components/app/pwa-update-toast.tsx"
 import { SentryController } from "../src/components/app/sentry-controller.tsx"
 import { SwitchioRestoredClosure } from "../src/components/app/switchio-restored-closure.tsx"
 import { SwitchioRestoredRefund } from "../src/components/app/switchio-restored-refund.tsx"
@@ -254,6 +255,10 @@ function ThemedApp() {
             </Suspense>
             <Suspense fallback={null}>
               <NotOnboardedRedirect />
+            </Suspense>
+            {/* Its own boundary: it registers the PWA's worker during onboarding too. */}
+            <Suspense fallback={null}>
+              <PwaUpdateToast />
             </Suspense>
             <Suspense fallback={null}>
               <SentryController />
