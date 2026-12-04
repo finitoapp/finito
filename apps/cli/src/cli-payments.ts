@@ -13,6 +13,7 @@ import {
 import { createPreparedPayment } from "@payky/core/modules/payment/payment-preparation-actions"
 import { PaymentId } from "@payky/core/modules/payment/payment-types"
 import type { EvoluDep } from "@payky/core/modules/shared/evolu-deps"
+import { cacheQuery } from "@payky/core/modules/shared/evolu-utils"
 import {
   FiatCurrencySchema,
   NonEmptyStringSchema,
@@ -110,7 +111,7 @@ const paymentsWithDetailsQuery = createQuery((db) =>
     .orderBy("payment.createdAt", "desc")
 )
 
-const paymentWithDetailsByIdQuery = (id: PaymentId) =>
+const paymentWithDetailsByIdQuery = cacheQuery((id: PaymentId) =>
   createQuery((db) =>
     db
       .selectFrom("payment")
@@ -170,6 +171,7 @@ const paymentWithDetailsByIdQuery = (id: PaymentId) =>
       ])
       .where("payment.id", "=", id)
   )
+)
 
 type IbanInputResult =
   | { readonly kind: "absent" }

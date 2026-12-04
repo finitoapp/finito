@@ -3,6 +3,7 @@ import { sqliteTrue } from "@evolu/common"
 
 import { createQuery } from "../../evolu/schema.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
+import { cacheQuery } from "../shared/evolu-utils.ts"
 
 /**
  * The bill-line snapshot frozen for a payment at the moment it was created
@@ -11,7 +12,7 @@ import type { PaymentId } from "../payment/payment-types.ts"
  * callers should treat an empty result as "no snapshot available", not "the
  * bill was empty". See docs/bill-payment-states.md.
  */
-export const paymentLinesByPaymentIdQuery = (paymentId: PaymentId) =>
+export const paymentLinesByPaymentIdQuery = cacheQuery((paymentId: PaymentId) =>
   createQuery((db) =>
     db
       .selectFrom("paymentLine")
@@ -31,3 +32,4 @@ export const paymentLinesByPaymentIdQuery = (paymentId: PaymentId) =>
         totalAmount: KyselyNotNull
       }>()
   )
+)

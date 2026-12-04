@@ -13,6 +13,7 @@ import {
 import { AccountTransactionId } from "@payky/core/modules/account-transaction/account-transaction-types"
 import { DeviceId } from "@payky/core/modules/device/device-types"
 import type { EvoluDep } from "@payky/core/modules/shared/evolu-deps"
+import { cacheQuery } from "@payky/core/modules/shared/evolu-utils"
 import {
   ConstantSymbolSchema,
   CurrencySchema,
@@ -101,60 +102,66 @@ const accountTransfersWithDetailsQuery = createQuery((db) =>
     .orderBy("accountTransaction.occurredAt", "desc")
 )
 
-const accountTransferWithDetailsByIdQuery = (id: AccountTransactionId) =>
-  createQuery((db) =>
-    db
-      .selectFrom("accountTransaction")
-      .select((eb) => [
-        "accountTransaction.id",
-        "accountTransaction.accountId",
-        "accountTransaction.kind",
-        "accountTransaction.amount",
-        "accountTransaction.currency",
-        "accountTransaction.occurredAt",
-        "accountTransaction.note",
-        "accountTransaction.internalTransferGroupId",
-        "accountTransaction.isDeleted",
-        evoluJsonObjectFrom(
-          eb
-            .selectFrom("accountTransactionIban")
-            .select([
-              "accountTransactionIban.variableSymbol",
-              "accountTransactionIban.constantSymbol",
-              "accountTransactionIban.specificSymbol",
-              "accountTransactionIban.bankReference",
-            ])
-            .whereRef("accountTransactionIban.id", "=", "accountTransaction.id")
-        ).as("iban"),
-        evoluJsonObjectFrom(
-          eb
-            .selectFrom("accountTransactionSpark")
-            .leftJoin(
-              "accountTransactionLightning",
-              "accountTransactionLightning.id",
-              "accountTransactionSpark.id"
-            )
-            .leftJoin(
-              "accountTransactionSparkInvoice",
-              "accountTransactionSparkInvoice.id",
-              "accountTransactionSpark.id"
-            )
-            .select([
-              "accountTransactionSpark.sparkTransferId",
-              "accountTransactionLightning.lnInvoice",
-              "accountTransactionLightning.preImage",
-              "accountTransactionLightning.paymentHash",
-              "accountTransactionSparkInvoice.sparkInvoice",
-            ])
-            .whereRef(
-              "accountTransactionSpark.id",
-              "=",
-              "accountTransaction.id"
-            )
-        ).as("spark"),
-      ])
-      .where("accountTransaction.id", "=", id)
-  )
+const accountTransferWithDetailsByIdQuery = cacheQuery(
+  (id: AccountTransactionId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("accountTransaction")
+        .select((eb) => [
+          "accountTransaction.id",
+          "accountTransaction.accountId",
+          "accountTransaction.kind",
+          "accountTransaction.amount",
+          "accountTransaction.currency",
+          "accountTransaction.occurredAt",
+          "accountTransaction.note",
+          "accountTransaction.internalTransferGroupId",
+          "accountTransaction.isDeleted",
+          evoluJsonObjectFrom(
+            eb
+              .selectFrom("accountTransactionIban")
+              .select([
+                "accountTransactionIban.variableSymbol",
+                "accountTransactionIban.constantSymbol",
+                "accountTransactionIban.specificSymbol",
+                "accountTransactionIban.bankReference",
+              ])
+              .whereRef(
+                "accountTransactionIban.id",
+                "=",
+                "accountTransaction.id"
+              )
+          ).as("iban"),
+          evoluJsonObjectFrom(
+            eb
+              .selectFrom("accountTransactionSpark")
+              .leftJoin(
+                "accountTransactionLightning",
+                "accountTransactionLightning.id",
+                "accountTransactionSpark.id"
+              )
+              .leftJoin(
+                "accountTransactionSparkInvoice",
+                "accountTransactionSparkInvoice.id",
+                "accountTransactionSpark.id"
+              )
+              .select([
+                "accountTransactionSpark.sparkTransferId",
+                "accountTransactionLightning.lnInvoice",
+                "accountTransactionLightning.preImage",
+                "accountTransactionLightning.paymentHash",
+                "accountTransactionSparkInvoice.sparkInvoice",
+              ])
+              .whereRef(
+                "accountTransactionSpark.id",
+                "=",
+                "accountTransaction.id"
+              )
+          ).as("spark"),
+        ])
+        .where("accountTransaction.id", "=", id)
+    )
+)
 
 const formatAccountTransferListCell = (
   value: unknown

@@ -3,6 +3,7 @@ import type { KyselyNotNull } from "@evolu/common"
 import { createQuery } from "../../evolu/schema.ts"
 import type { BillId } from "../bill/bill-types.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
+import { cacheQuery } from "../shared/evolu-utils.ts"
 
 /**
  * Only the item snapshots referenced by one bill's lines — what
@@ -17,7 +18,7 @@ import type { PaymentId } from "../payment/payment-types.ts"
  * `distinct` because one snapshot is normally shared by several lines (and by
  * several bills): the join would otherwise return it once per line.
  */
-export const itemsByBillIdQuery = (billId: BillId) =>
+export const itemsByBillIdQuery = cacheQuery((billId: BillId) =>
   createQuery((db) =>
     db
       .selectFrom("item")
@@ -34,6 +35,7 @@ export const itemsByBillIdQuery = (billId: BillId) =>
         unitAmount: KyselyNotNull
       }>()
   )
+)
 
 /**
  * Only the item snapshots referenced by one payment's frozen `paymentLine`
@@ -45,7 +47,7 @@ export const itemsByBillIdQuery = (billId: BillId) =>
  * is the whole point of `deriveBillLineSummaryDiff` — scoping this by `billId`
  * would drop exactly the rows it needs to report as removed.
  */
-export const itemsByPaymentIdQuery = (paymentId: PaymentId) =>
+export const itemsByPaymentIdQuery = cacheQuery((paymentId: PaymentId) =>
   createQuery((db) =>
     db
       .selectFrom("item")
@@ -62,3 +64,4 @@ export const itemsByPaymentIdQuery = (paymentId: PaymentId) =>
         unitAmount: KyselyNotNull
       }>()
   )
+)

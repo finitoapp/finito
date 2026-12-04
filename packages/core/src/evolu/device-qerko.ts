@@ -4,6 +4,7 @@ import {
   type MutationOptions,
   sqliteTrue,
 } from "@evolu/common"
+import { cacheQuery } from "../modules/shared/evolu-utils.ts"
 import type { NonEmptyString255 as NonEmptyString255Value } from "../modules/shared/schema.ts"
 import {
   createDeviceQuery,
@@ -22,22 +23,24 @@ const selectionId = (accountId: DeviceAccountId): QerkoTerminalSelectionId =>
     `qerko-terminal-selection:${accountId}`
   )
 
-export const qerkoTerminalSelectionQuery = (accountId: DeviceAccountId) =>
-  createDeviceQuery((db) =>
-    db
-      .selectFrom("qerkoTerminalSelection")
-      .select(["terminalId", "terminalTid", "locationName"])
-      .where("id", "=", selectionId(accountId))
-      .where("terminalId", "is not", null)
-      .where("terminalTid", "is not", null)
-      .where("locationName", "is not", null)
-      .where("isDeleted", "is not", sqliteTrue)
-      .$narrowType<{
-        terminalId: KyselyNotNull
-        terminalTid: KyselyNotNull
-        locationName: KyselyNotNull
-      }>()
-  )
+export const qerkoTerminalSelectionQuery = cacheQuery(
+  (accountId: DeviceAccountId) =>
+    createDeviceQuery((db) =>
+      db
+        .selectFrom("qerkoTerminalSelection")
+        .select(["terminalId", "terminalTid", "locationName"])
+        .where("id", "=", selectionId(accountId))
+        .where("terminalId", "is not", null)
+        .where("terminalTid", "is not", null)
+        .where("locationName", "is not", null)
+        .where("isDeleted", "is not", sqliteTrue)
+        .$narrowType<{
+          terminalId: KyselyNotNull
+          terminalTid: KyselyNotNull
+          locationName: KyselyNotNull
+        }>()
+    )
+)
 
 export const selectQerkoTerminal = (
   deviceEvolu: DeviceEvolu,

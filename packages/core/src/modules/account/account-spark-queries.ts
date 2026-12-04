@@ -2,6 +2,7 @@ import type { KyselyNotNull } from "@evolu/common"
 import { sqliteTrue } from "@evolu/common"
 
 import { createQuery } from "../../evolu/schema.ts"
+import { cacheQuery } from "../shared/evolu-utils.ts"
 import type { AccountId } from "./account-types.ts"
 
 export const activeSparkAccountsQuery = createQuery((db) =>
@@ -28,7 +29,7 @@ export const activeSparkAccountsQuery = createQuery((db) =>
  * discard all but one, and `account` is keyed `(ownerId, id)`, so asking by id
  * is a primary-key lookup.
  */
-export const activeSparkAccountByIdQuery = (accountId: AccountId) =>
+export const activeSparkAccountByIdQuery = cacheQuery((accountId: AccountId) =>
   createQuery((db) =>
     db
       .selectFrom("account")
@@ -44,16 +45,19 @@ export const activeSparkAccountByIdQuery = (accountId: AccountId) =>
         secret: KyselyNotNull
       }>()
   )
+)
 
-export const sparkAccountSyncPointerByAccountIdQuery = (accountId: AccountId) =>
-  createQuery((db) =>
-    db
-      .selectFrom("sparkAccountSyncPointer")
-      .select(["id", "lastSyncedAt"])
-      .where("id", "=", accountId)
-      .where("lastSyncedAt", "is not", null)
-      .where("isDeleted", "is not", sqliteTrue)
-      .$narrowType<{
-        lastSyncedAt: KyselyNotNull
-      }>()
-  )
+export const sparkAccountSyncPointerByAccountIdQuery = cacheQuery(
+  (accountId: AccountId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("sparkAccountSyncPointer")
+        .select(["id", "lastSyncedAt"])
+        .where("id", "=", accountId)
+        .where("lastSyncedAt", "is not", null)
+        .where("isDeleted", "is not", sqliteTrue)
+        .$narrowType<{
+          lastSyncedAt: KyselyNotNull
+        }>()
+    )
+)

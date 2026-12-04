@@ -2,6 +2,7 @@ import type { KyselyNotNull } from "@evolu/common"
 
 import { createQuery } from "../../evolu/schema.ts"
 import type { BillId } from "../bill/bill-types.ts"
+import { cacheQuery } from "../shared/evolu-utils.ts"
 
 /**
  * `ownerId`/`id` are not cosmetic tie-breaks. Rows written in one mutation
@@ -21,7 +22,7 @@ import type { BillId } from "../bill/bill-types.ts"
  * alone included) forces a `USE TEMP B-TREE FOR LAST TERM OF ORDER BY`,
  * while this one is served straight from the index.
  */
-export const billLinesByBillIdQuery = (billId: BillId) =>
+export const billLinesByBillIdQuery = cacheQuery((billId: BillId) =>
   createQuery((db) =>
     db
       .selectFrom("billLine")
@@ -45,3 +46,4 @@ export const billLinesByBillIdQuery = (billId: BillId) =>
       .orderBy("ownerId", "asc")
       .orderBy("id", "asc")
   )
+)

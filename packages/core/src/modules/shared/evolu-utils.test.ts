@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest"
 import {
-  cacheQueryByLimit,
+  cacheQuery,
   moveSortOrders,
   runMutationWithCompletion,
 } from "./evolu-utils.ts"
@@ -33,21 +33,36 @@ describe("runMutationWithCompletion", () => {
   })
 })
 
-describe("cacheQueryByLimit", () => {
-  test("builds each limit's query once and hands back the same one", () => {
-    const built: number[] = []
-    const query = cacheQueryByLimit((limit: number) => {
-      built.push(limit)
-      return `select ${limit}`
+describe("cacheQuery", () => {
+  test("builds each argument list's query once and hands back the same one", () => {
+    const built: string[] = []
+    const query = cacheQuery((id: string, limit: number) => {
+      built.push(`${id}:${limit}`)
+      return `select ${id} ${limit}`
     })
 
-    expect([query(21), query(21), query(41), query(21)]).toEqual([
-      "select 21",
-      "select 21",
-      "select 41",
-      "select 21",
-    ])
-    expect(built).toEqual([21, 41])
+    expect([
+      query("a", 21),
+      query("a", 21),
+      query("b", 21),
+      query("a", 41),
+    ]).toEqual(["select a 21", "select a 21", "select b 21", "select a 41"])
+    expect(built).toEqual(["a:21", "b:21", "a:41"])
+  })
+
+  test("drops the least recently used argument list past its size", () => {
+    const built: number[] = []
+    const query = cacheQuery((n: number) => {
+      built.push(n)
+      return n
+    })
+    for (let n = 0; n < 33; n++) query(n)
+    query(1)
+    query(33)
+    query(1)
+    query(0)
+
+    expect(built.slice(33)).toEqual([33, 0])
   })
 })
 

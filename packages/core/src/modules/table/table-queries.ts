@@ -2,6 +2,7 @@ import type { KyselyNotNull } from "@evolu/common"
 
 import { createQuery } from "../../evolu/schema.ts"
 import { buildDiacriticInsensitiveSearchCondition } from "../../utils/sql-text-search.ts"
+import { cacheQuery } from "../shared/evolu-utils.ts"
 import type { TableId } from "./table-types.ts"
 
 export const tablesQuery = createQuery((db) =>
@@ -63,38 +64,34 @@ export const tablesExistQuery = createQuery((db) =>
  * `limit: pageSize + 1` and slice off the extra row to detect whether more
  * items remain without a separate count query.
  */
-export const tablesPageQuery = ({
-  search,
-  limit,
-}: {
-  readonly search: string
-  readonly limit: number
-}) =>
-  createQuery((db) => {
-    let query = db
-      .selectFrom("table")
-      .selectAll()
-      .where("name", "is not", null)
-      .where("code", "is not", null)
-      .where("sortOrder", "is not", null)
-      .where("isDeleted", "is", null)
-      .$narrowType<{
-        name: KyselyNotNull
-        code: KyselyNotNull
-        sortOrder: KyselyNotNull
-      }>()
+export const tablesPageQuery = cacheQuery(
+  ({ search, limit }: { readonly search: string; readonly limit: number }) =>
+    createQuery((db) => {
+      let query = db
+        .selectFrom("table")
+        .selectAll()
+        .where("name", "is not", null)
+        .where("code", "is not", null)
+        .where("sortOrder", "is not", null)
+        .where("isDeleted", "is", null)
+        .$narrowType<{
+          name: KyselyNotNull
+          code: KyselyNotNull
+          sortOrder: KyselyNotNull
+        }>()
 
-    const term = search.trim()
-    if (term !== "") {
-      query = query.where((eb) =>
-        buildDiacriticInsensitiveSearchCondition(eb, ["name"], term)
-      )
-    }
+      const term = search.trim()
+      if (term !== "") {
+        query = query.where((eb) =>
+          buildDiacriticInsensitiveSearchCondition(eb, ["name"], term)
+        )
+      }
 
-    return query.orderBy("sortOrder", "asc").limit(limit)
-  })
+      return query.orderBy("sortOrder", "asc").limit(limit)
+    })
+)
 
-export const tableByIdQuery = (idValue: TableId) =>
+export const tableByIdQuery = cacheQuery((idValue: TableId) =>
   createQuery((db) =>
     db
       .selectFrom("table")
@@ -109,3 +106,4 @@ export const tableByIdQuery = (idValue: TableId) =>
         sortOrder: KyselyNotNull
       }>()
   )
+)

@@ -2,6 +2,7 @@ import { type InferRow, type KyselyNotNull, sqliteTrue } from "@evolu/common"
 
 import { createQuery } from "../../evolu/schema.ts"
 import type { DeviceId } from "../device/device-types.ts"
+import { cacheQuery } from "../shared/evolu-utils.ts"
 import type { TimestampMs } from "../shared/schema.ts"
 import type { CardSwitchioClosureId } from "./card-switchio-closure-types.ts"
 
@@ -39,7 +40,7 @@ interface ClosureNotNull {
 }
 
 /** Every closure of every device, the newest first. */
-export const cardSwitchioClosuresQuery = (limit: number) =>
+export const cardSwitchioClosuresQuery = cacheQuery((limit: number) =>
   createQuery((db) =>
     db
       .selectFrom("cardSwitchioClosure")
@@ -52,28 +53,31 @@ export const cardSwitchioClosuresQuery = (limit: number) =>
       .limit(limit)
       .$narrowType<ClosureNotNull>()
   )
+)
 
 /**
  * Whether one phone closed its terminal's batch after a moment, by that
  * phone's own clock (refund/0008): the closures it recorded since. Its own
  * writes, so never stale on the phone itself.
  */
-export const cardSwitchioClosuresOfDeviceSinceQuery = ({
-  deviceId,
-  since,
-}: {
-  readonly deviceId: DeviceId
-  readonly since: TimestampMs
-}) =>
-  createQuery((db) =>
-    db
-      .selectFrom("cardSwitchioClosure")
-      .select(["id", "closedAt"])
-      .where("deviceId", "=", deviceId)
-      .where("closedAt", ">", since)
-      .where("isDeleted", "is not", sqliteTrue)
-      .limit(1)
-  )
+export const cardSwitchioClosuresOfDeviceSinceQuery = cacheQuery(
+  ({
+    deviceId,
+    since,
+  }: {
+    readonly deviceId: DeviceId
+    readonly since: TimestampMs
+  }) =>
+    createQuery((db) =>
+      db
+        .selectFrom("cardSwitchioClosure")
+        .select(["id", "closedAt"])
+        .where("deviceId", "=", deviceId)
+        .where("closedAt", ">", since)
+        .where("isDeleted", "is not", sqliteTrue)
+        .limit(1)
+    )
+)
 
 export type CardSwitchioClosureListRow = InferRow<
   ReturnType<typeof cardSwitchioClosuresQuery>
@@ -133,14 +137,16 @@ export type LastCardSwitchioClosureRow = InferRow<
 >
 
 /** One closure, by its derived id. */
-export const cardSwitchioClosureByIdQuery = (id: CardSwitchioClosureId) =>
-  createQuery((db) =>
-    db
-      .selectFrom("cardSwitchioClosure")
-      .leftJoin("device", "device.id", "cardSwitchioClosure.deviceId")
-      .select(closureColumns)
-      .where("cardSwitchioClosure.id", "=", id)
-      .where("cardSwitchioClosure.isDeleted", "is not", sqliteTrue)
-      .where("cardSwitchioClosure.closedAt", "is not", null)
-      .$narrowType<ClosureNotNull>()
-  )
+export const cardSwitchioClosureByIdQuery = cacheQuery(
+  (id: CardSwitchioClosureId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("cardSwitchioClosure")
+        .leftJoin("device", "device.id", "cardSwitchioClosure.deviceId")
+        .select(closureColumns)
+        .where("cardSwitchioClosure.id", "=", id)
+        .where("cardSwitchioClosure.isDeleted", "is not", sqliteTrue)
+        .where("cardSwitchioClosure.closedAt", "is not", null)
+        .$narrowType<ClosureNotNull>()
+    )
+)

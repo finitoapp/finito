@@ -1,6 +1,7 @@
 import { type InferRow, type KyselyNotNull, sqliteTrue } from "@evolu/common"
 
 import { createQuery } from "../../evolu/schema.ts"
+import { cacheQuery } from "../shared/evolu-utils.ts"
 import type { DeviceId } from "./device-types.ts"
 
 const deviceColumns = [
@@ -28,10 +29,11 @@ export const devicesQuery = createQuery((db) =>
 export type DeviceListRow = InferRow<typeof devicesQuery>
 
 /** A device row, a removed one included. */
-export const deviceByIdQuery = (id: DeviceId) =>
+export const deviceByIdQuery = cacheQuery((id: DeviceId) =>
   createQuery((db) =>
     db
       .selectFrom("device")
       .select([...deviceColumns, "isDeleted"])
       .where("id", "=", id)
   )
+)

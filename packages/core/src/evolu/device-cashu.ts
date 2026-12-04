@@ -9,6 +9,7 @@ import type {
   KeysetId,
   MintUrl,
 } from "../modules/cashu/cashu-types.ts"
+import { cacheQuery } from "../modules/shared/evolu-utils.ts"
 import { NonNegativeInteger } from "../modules/shared/schema.ts"
 import {
   type CashuClaimAttemptId,
@@ -57,36 +58,36 @@ const knownMintId = (
 ): CashuKnownMintId =>
   createIdFromString<"CashuKnownMint">(`cashu-known-mint:${accountId}|${mint}`)
 
-export const cashuCounterQuery = (
-  accountId: DeviceAccountId,
-  scope: CashuCounterScope
-) =>
-  createDeviceQuery((db) =>
-    db
-      .selectFrom("cashuCounter")
-      .select(["next"])
-      .where("id", "=", counterId(accountId, scope))
-  )
+export const cashuCounterQuery = cacheQuery(
+  (accountId: DeviceAccountId, scope: CashuCounterScope) =>
+    createDeviceQuery((db) =>
+      db
+        .selectFrom("cashuCounter")
+        .select(["next"])
+        .where("id", "=", counterId(accountId, scope))
+    )
+)
 
-export const cashuClaimAttemptQuery = (
-  accountId: DeviceAccountId,
-  operationId: CashuOperationId
-) =>
-  createDeviceQuery((db) =>
-    db
-      .selectFrom("cashuClaimAttempt")
-      .select(["counter"])
-      .where("id", "=", claimAttemptId(accountId, operationId))
-  )
+export const cashuClaimAttemptQuery = cacheQuery(
+  (accountId: DeviceAccountId, operationId: CashuOperationId) =>
+    createDeviceQuery((db) =>
+      db
+        .selectFrom("cashuClaimAttempt")
+        .select(["counter"])
+        .where("id", "=", claimAttemptId(accountId, operationId))
+    )
+)
 
-export const cashuDeviceKnownMintsQuery = (accountId: DeviceAccountId) =>
-  createDeviceQuery((db) =>
-    db
-      .selectFrom("cashuKnownMint")
-      .select(["mint", "seen", "added"])
-      .where("accountId", "=", accountId)
-      .where("isDeleted", "is not", sqliteTrue)
-  )
+export const cashuDeviceKnownMintsQuery = cacheQuery(
+  (accountId: DeviceAccountId) =>
+    createDeviceQuery((db) =>
+      db
+        .selectFrom("cashuKnownMint")
+        .select(["mint", "seen", "added"])
+        .where("accountId", "=", accountId)
+        .where("isDeleted", "is not", sqliteTrue)
+    )
+)
 
 /**
  * Moves the counter to `next` unless it is already there or further: a

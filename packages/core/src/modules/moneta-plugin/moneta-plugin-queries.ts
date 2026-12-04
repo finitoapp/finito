@@ -1,10 +1,11 @@
 import { type KyselyNotNull, sqliteTrue } from "@evolu/common"
 
 import { createQuery } from "../../evolu/schema.ts"
+import { cacheQuery } from "../shared/evolu-utils.ts"
 import type { MonetaPluginId } from "./moneta-plugin-types.ts"
 import { monetaPluginId } from "./moneta-plugin-utils.ts"
 
-export const monetaPluginByIdQuery = (idValue: MonetaPluginId) =>
+export const monetaPluginByIdQuery = cacheQuery((idValue: MonetaPluginId) =>
   createQuery((db) =>
     db
       .selectFrom("monetaPlugin")
@@ -26,25 +27,26 @@ export const monetaPluginByIdQuery = (idValue: MonetaPluginId) =>
         isActive: KyselyNotNull
       }>()
   )
+)
 
 /** The plugin of the fiat bank account, the one the settings screens show. */
 export const fiatBankAccountMonetaPluginQuery =
   monetaPluginByIdQuery(monetaPluginId)
 
-export const monetaPluginSyncPointerByPluginIdQuery = (
-  monetaPluginId: MonetaPluginId
-) =>
-  createQuery((db) =>
-    db
-      .selectFrom("monetaPluginSyncPointer")
-      .selectAll()
-      .where("id", "=", monetaPluginId)
-      .where("lastSyncedDate", "is not", null)
-      .where("isDeleted", "is not", sqliteTrue)
-      .$narrowType<{
-        lastSyncedDate: KyselyNotNull
-      }>()
-  )
+export const monetaPluginSyncPointerByPluginIdQuery = cacheQuery(
+  (monetaPluginId: MonetaPluginId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("monetaPluginSyncPointer")
+        .selectAll()
+        .where("id", "=", monetaPluginId)
+        .where("lastSyncedDate", "is not", null)
+        .where("isDeleted", "is not", sqliteTrue)
+        .$narrowType<{
+          lastSyncedDate: KyselyNotNull
+        }>()
+    )
+)
 
 /**
  * Active plugins whose account still has the IBAN their token was checked

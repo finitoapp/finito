@@ -8,6 +8,7 @@ import {
 import { z } from "zod"
 
 import { createQuery } from "../../evolu/schema.ts"
+import { cacheQuery } from "../shared/evolu-utils.ts"
 import {
   cashuOperation as cashuOperationColumns,
   cashuProof as cashuProofColumns,
@@ -30,7 +31,7 @@ import { linkySettingIdFor, shardPointerIdFor } from "./cashu-utils.ts"
  */
 
 /** The pointer row of the cashu scope, live or tombstoned, under Linky's app owner. */
-export const cashuShardPointerQuery = (linkyAppOwnerId: OwnerId) =>
+export const cashuShardPointerQuery = cacheQuery((linkyAppOwnerId: OwnerId) =>
   createQuery((db) =>
     db
       .selectFrom("shardPointer")
@@ -38,15 +39,18 @@ export const cashuShardPointerQuery = (linkyAppOwnerId: OwnerId) =>
       .where("ownerId", "=", linkyAppOwnerId)
       .where("id", "=", shardPointerIdFor(cashuShardScope))
   )
+)
 
-export const linkySettingQuery = (linkyAppOwnerId: OwnerId, key: string) =>
-  createQuery((db) =>
-    db
-      .selectFrom("setting")
-      .select(["id", "ownerId", "key", "value", "isDeleted"])
-      .where("ownerId", "=", linkyAppOwnerId)
-      .where("id", "=", linkySettingIdFor(key))
-  )
+export const linkySettingQuery = cacheQuery(
+  (linkyAppOwnerId: OwnerId, key: string) =>
+    createQuery((db) =>
+      db
+        .selectFrom("setting")
+        .select(["id", "ownerId", "key", "value", "isDeleted"])
+        .where("ownerId", "=", linkyAppOwnerId)
+        .where("id", "=", linkySettingIdFor(key))
+    )
+)
 
 const proofColumns = [
   "id",
@@ -89,38 +93,37 @@ const operationColumns = [
 ] as const
 
 /** Every copy of every proof under the shard owners, tombstones included. */
-export const cashuProofCopiesQuery = (
-  ownerIds: NonEmptyReadonlyArray<OwnerId>
-) =>
-  createQuery((db) =>
-    db
-      .selectFrom("cashuProof")
-      .select(proofColumns)
-      .where("ownerId", "in", ownerIds)
-  )
+export const cashuProofCopiesQuery = cacheQuery(
+  (ownerIds: NonEmptyReadonlyArray<OwnerId>) =>
+    createQuery((db) =>
+      db
+        .selectFrom("cashuProof")
+        .select(proofColumns)
+        .where("ownerId", "in", ownerIds)
+    )
+)
 
-export const cashuProofCopiesByIdQuery = (
-  ownerIds: NonEmptyReadonlyArray<OwnerId>,
-  id: CashuProofId
-) =>
-  createQuery((db) =>
-    db
-      .selectFrom("cashuProof")
-      .select(proofColumns)
-      .where("ownerId", "in", ownerIds)
-      .where("id", "=", id)
-  )
+export const cashuProofCopiesByIdQuery = cacheQuery(
+  (ownerIds: NonEmptyReadonlyArray<OwnerId>, id: CashuProofId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("cashuProof")
+        .select(proofColumns)
+        .where("ownerId", "in", ownerIds)
+        .where("id", "=", id)
+    )
+)
 
 /** Every copy of every operation under the shard owners, tombstones included. */
-export const cashuOperationCopiesQuery = (
-  ownerIds: NonEmptyReadonlyArray<OwnerId>
-) =>
-  createQuery((db) =>
-    db
-      .selectFrom("cashuOperation")
-      .select(operationColumns)
-      .where("ownerId", "in", ownerIds)
-  )
+export const cashuOperationCopiesQuery = cacheQuery(
+  (ownerIds: NonEmptyReadonlyArray<OwnerId>) =>
+    createQuery((db) =>
+      db
+        .selectFrom("cashuOperation")
+        .select(operationColumns)
+        .where("ownerId", "in", ownerIds)
+    )
+)
 
 /**
  * Moves with every operation written under the shard owners: its count,
@@ -130,18 +133,18 @@ export const cashuOperationCopiesQuery = (
  * a change synced with an older timestamp than the newest row moves
  * neither, so such a reader also looks on a timer.
  */
-export const cashuOperationChangesQuery = (
-  ownerIds: NonEmptyReadonlyArray<OwnerId>
-) =>
-  createQuery((db) =>
-    db
-      .selectFrom("cashuOperation")
-      .select((eb) => [
-        eb.fn.countAll<number>().as("count"),
-        eb.fn.max("updatedAt").as("updatedAt"),
-      ])
-      .where("ownerId", "in", ownerIds)
-  )
+export const cashuOperationChangesQuery = cacheQuery(
+  (ownerIds: NonEmptyReadonlyArray<OwnerId>) =>
+    createQuery((db) =>
+      db
+        .selectFrom("cashuOperation")
+        .select((eb) => [
+          eb.fn.countAll<number>().as("count"),
+          eb.fn.max("updatedAt").as("updatedAt"),
+        ])
+        .where("ownerId", "in", ownerIds)
+    )
+)
 
 /**
  * The ids of the operations with a pending copy under the shard owners: the
@@ -149,45 +152,43 @@ export const cashuOperationChangesQuery = (
  * newer one in another shard may say otherwise; merge the operation itself
  * before acting on it.
  */
-export const cashuPendingOperationIdsQuery = (
-  ownerIds: NonEmptyReadonlyArray<OwnerId>
-) =>
-  createQuery((db) =>
-    db
-      .selectFrom("cashuOperation")
-      .select("id")
-      .distinct()
-      .where("ownerId", "in", ownerIds)
-      .where("status", "=", "pending")
-  )
+export const cashuPendingOperationIdsQuery = cacheQuery(
+  (ownerIds: NonEmptyReadonlyArray<OwnerId>) =>
+    createQuery((db) =>
+      db
+        .selectFrom("cashuOperation")
+        .select("id")
+        .distinct()
+        .where("ownerId", "in", ownerIds)
+        .where("status", "=", "pending")
+    )
+)
 
-export const cashuOperationCopiesByIdQuery = (
-  ownerIds: NonEmptyReadonlyArray<OwnerId>,
-  id: CashuOperationId
-) =>
-  createQuery((db) =>
-    db
-      .selectFrom("cashuOperation")
-      .select(operationColumns)
-      .where("ownerId", "in", ownerIds)
-      .where("id", "=", id)
-  )
+export const cashuOperationCopiesByIdQuery = cacheQuery(
+  (ownerIds: NonEmptyReadonlyArray<OwnerId>, id: CashuOperationId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("cashuOperation")
+        .select(operationColumns)
+        .where("ownerId", "in", ownerIds)
+        .where("id", "=", id)
+    )
+)
 
 /** Copies of the operations behind one mint quote: a topup, a melt, an autoswap. */
-export const cashuOperationCopiesByQuoteQuery = (
-  ownerIds: NonEmptyReadonlyArray<OwnerId>,
-  quoteId: CashuQuoteId
-) =>
-  createQuery((db) =>
-    db
-      .selectFrom("cashuOperation")
-      .select(operationColumns)
-      .where("ownerId", "in", ownerIds)
-      .where("quoteId", "=", quoteId)
-  )
+export const cashuOperationCopiesByQuoteQuery = cacheQuery(
+  (ownerIds: NonEmptyReadonlyArray<OwnerId>, quoteId: CashuQuoteId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("cashuOperation")
+        .select(operationColumns)
+        .where("ownerId", "in", ownerIds)
+        .where("quoteId", "=", quoteId)
+    )
+)
 
 /** Whether a shard owner holds any Cashu row, tombstones included (`repairPointers`). */
-export const cashuShardHoldsRowsQuery = (ownerId: OwnerId) =>
+export const cashuShardHoldsRowsQuery = cacheQuery((ownerId: OwnerId) =>
   createQuery((db) =>
     db
       .selectFrom(
@@ -199,6 +200,7 @@ export const cashuShardHoldsRowsQuery = (ownerId: OwnerId) =>
       )
       .select("probe.holdsRows")
   )
+)
 
 /**
  * What the shard rotation measures (Linky's `ownerUsage`,
@@ -206,7 +208,7 @@ export const cashuShardHoldsRowsQuery = (ownerId: OwnerId) =>
  * owner's local `evolu_history`, which keys rows by the owner id's bytes.
  * `evolu-history-shape.test.ts` fails when that table changes shape.
  */
-export const cashuShardUsageQuery = (ownerId: OwnerId) =>
+export const cashuShardUsageQuery = cacheQuery((ownerId: OwnerId) =>
   createQuery((db) =>
     db
       .selectFrom(
@@ -219,6 +221,7 @@ export const cashuShardUsageQuery = (ownerId: OwnerId) =>
       )
       .select(["usage.mutations", "usage.bytes"])
   )
+)
 
 export const cashuBookingCursorId = createIdFromString<"CashuBookingCursor">(
   "cashu-booking-cursor"
@@ -248,22 +251,24 @@ export const evoluHistoryMaxRowidQuery = createQuery((db) =>
  * on every run after its bootstrap. A rowid range, so the cost follows the
  * new changes only.
  */
-export const changedCashuOperationIdsQuery = (
-  afterRowid: number,
-  throughRowid: number,
-  ownerIds: NonEmptyReadonlyArray<OwnerId>
-) =>
-  createQuery((db) =>
-    db
-      .selectFrom(
-        kyselySql<{
-          idHex: string
-        }>`(select distinct hex("id") as "idHex" from "evolu_history" where "rowid" > ${afterRowid} and "rowid" <= ${throughRowid} and "table" = 'cashuOperation' and "column" = 'status' and "ownerId" in (${kyselySql.join(ownerIds.map((ownerId) => ownerIdToOwnerIdBytes(ownerId)))}))`.as(
-          "changed"
+export const changedCashuOperationIdsQuery = cacheQuery(
+  (
+    afterRowid: number,
+    throughRowid: number,
+    ownerIds: NonEmptyReadonlyArray<OwnerId>
+  ) =>
+    createQuery((db) =>
+      db
+        .selectFrom(
+          kyselySql<{
+            idHex: string
+          }>`(select distinct hex("id") as "idHex" from "evolu_history" where "rowid" > ${afterRowid} and "rowid" <= ${throughRowid} and "table" = 'cashuOperation' and "column" = 'status' and "ownerId" in (${kyselySql.join(ownerIds.map((ownerId) => ownerIdToOwnerIdBytes(ownerId)))}))`.as(
+            "changed"
+          )
         )
-      )
-      .select("changed.idHex")
-  )
+        .select("changed.idHex")
+    )
+)
 
 /*
  * Rows as Linky's decoders accept them (`toStoredProof`/`toStoredOperation`):

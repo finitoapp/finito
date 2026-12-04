@@ -18,6 +18,7 @@ import {
   type ReceiptPrinterCharset,
 } from "../integrations/escpos/escpos-charsets.ts"
 import type { DeviceId } from "../modules/device/device-types.ts"
+import { cacheQuery } from "../modules/shared/evolu-utils.ts"
 import {
   createMasterKey,
   deriveEvoluOwnerId,
@@ -120,7 +121,7 @@ export const activeAccountQuery = createDeviceQuery((db) =>
  * The device account under `id`, a removed one included: re-adding it
  * revives that row instead of adding a second one (account/0003).
  */
-const accountByIdQuery = (id: DeviceAccountId) =>
+const accountByIdQuery = cacheQuery((id: DeviceAccountId) =>
   createDeviceQuery((db) =>
     db
       .selectFrom("account")
@@ -128,6 +129,7 @@ const accountByIdQuery = (id: DeviceAccountId) =>
       .where("account.id", "=", id)
       .where("account.name", "is not", null)
   )
+)
 
 export const accountListQuery = createDeviceQuery((db) =>
   db
@@ -280,7 +282,7 @@ export const upsertAccountEvoluWebsocketTransport = (
 }
 
 /** An account's live sync transports with their on/off state, newest first. */
-export const accountTransportsQuery = (accountId: DeviceAccountId) =>
+export const accountTransportsQuery = cacheQuery((accountId: DeviceAccountId) =>
   createDeviceQuery((db) =>
     db
       .selectFrom("accountEvoluTransport")
@@ -306,6 +308,7 @@ export const accountTransportsQuery = (accountId: DeviceAccountId) =>
         url: KyselyNotNull
       }>()
   )
+)
 
 /** Turns one of an account's sync transports on or off. */
 export const setAccountEvoluTransportActive = (
@@ -436,13 +439,15 @@ export function markDemoAccountSeeded(
 }
 
 /** Until when this device keeps the account's backup reminder away. */
-export const backupReminderSnoozeQuery = (accountId: DeviceAccountId) =>
-  createDeviceQuery((db) =>
-    db
-      .selectFrom("account")
-      .select("account.backupReminderSnoozedUntil")
-      .where("account.id", "=", accountId)
-  )
+export const backupReminderSnoozeQuery = cacheQuery(
+  (accountId: DeviceAccountId) =>
+    createDeviceQuery((db) =>
+      db
+        .selectFrom("account")
+        .select("account.backupReminderSnoozedUntil")
+        .where("account.id", "=", accountId)
+    )
+)
 
 /**
  * Keeps the account's recovery-phrase backup reminder away on this device
@@ -789,13 +794,14 @@ export function removeDeviceAccount(
  * Whether this device has registered itself in the account's app database
  * since the account was added to it (access/0013).
  */
-export const deviceRegisteredQuery = (accountId: DeviceAccountId) =>
+export const deviceRegisteredQuery = cacheQuery((accountId: DeviceAccountId) =>
   createDeviceQuery((db) =>
     db
       .selectFrom("account")
       .select(["account.id", "account.deviceRegistered"])
       .where("account.id", "=", accountId)
   )
+)
 
 /** Notes that this device has registered itself in the account (access/0013). */
 export function markDeviceRegistered(

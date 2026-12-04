@@ -4,22 +4,23 @@ import { sqliteTrue } from "@evolu/common"
 import { createQuery } from "../../evolu/schema.ts"
 import type { AccountId } from "../account/account-types.ts"
 import type { CashuOperationId } from "../cashu/cashu-types.ts"
+import { cacheQuery } from "../shared/evolu-utils.ts"
 import type { NonEmptyString, NonEmptyString255 } from "../shared/schema.ts"
 import type { AccountTransactionId } from "./account-transaction-types.ts"
 
-export const accountTransactionSparkByTransferIdQuery = (
-  sparkTransferId: NonEmptyString
-) =>
-  createQuery((db) =>
-    db
-      .selectFrom("accountTransactionSpark")
-      .selectAll()
-      .where("sparkTransferId", "=", sparkTransferId)
-      .where("sparkTransferId", "is not", null)
-      .$narrowType<{
-        sparkTransferId: KyselyNotNull
-      }>()
-  )
+export const accountTransactionSparkByTransferIdQuery = cacheQuery(
+  (sparkTransferId: NonEmptyString) =>
+    createQuery((db) =>
+      db
+        .selectFrom("accountTransactionSpark")
+        .selectAll()
+        .where("sparkTransferId", "=", sparkTransferId)
+        .where("sparkTransferId", "is not", null)
+        .$narrowType<{
+          sparkTransferId: KyselyNotNull
+        }>()
+    )
+)
 
 /**
  * Which of `sparkTransferIds` are recorded already, and whether a claim of
@@ -27,34 +28,38 @@ export const accountTransactionSparkByTransferIdQuery = (
  * instead of taking a lock and asking per transfer. A claimed one needs
  * nothing more; an unclaimed one is offered to reconciliation again.
  */
-export const recordedSparkTransfersQuery = (
-  sparkTransferIds: NonEmptyReadonlyArray<NonEmptyString>
-) =>
-  createQuery((db) =>
-    db
-      .selectFrom("accountTransactionSpark")
-      .select((eb) => [
-        "accountTransactionSpark.id",
-        "accountTransactionSpark.sparkTransferId",
-        eb
-          .exists(
-            eb
-              .selectFrom("reconciliationClaim")
-              .select("reconciliationClaim.id")
-              .whereRef(
-                "reconciliationClaim.accountTransactionId",
-                "=",
-                "accountTransactionSpark.id"
-              )
-              .where("reconciliationClaim.isDeleted", "is not", sqliteTrue)
-              .where("reconciliationClaim.paymentId", "is not", null)
-          )
-          .$castTo<0 | 1>()
-          .as("isClaimed"),
-      ])
-      .where("accountTransactionSpark.sparkTransferId", "in", sparkTransferIds)
-      .$narrowType<{ sparkTransferId: KyselyNotNull }>()
-  )
+export const recordedSparkTransfersQuery = cacheQuery(
+  (sparkTransferIds: NonEmptyReadonlyArray<NonEmptyString>) =>
+    createQuery((db) =>
+      db
+        .selectFrom("accountTransactionSpark")
+        .select((eb) => [
+          "accountTransactionSpark.id",
+          "accountTransactionSpark.sparkTransferId",
+          eb
+            .exists(
+              eb
+                .selectFrom("reconciliationClaim")
+                .select("reconciliationClaim.id")
+                .whereRef(
+                  "reconciliationClaim.accountTransactionId",
+                  "=",
+                  "accountTransactionSpark.id"
+                )
+                .where("reconciliationClaim.isDeleted", "is not", sqliteTrue)
+                .where("reconciliationClaim.paymentId", "is not", null)
+            )
+            .$castTo<0 | 1>()
+            .as("isClaimed"),
+        ])
+        .where(
+          "accountTransactionSpark.sparkTransferId",
+          "in",
+          sparkTransferIds
+        )
+        .$narrowType<{ sparkTransferId: KyselyNotNull }>()
+    )
+)
 
 /**
  * The money on one account transaction: what it was for, and in which
@@ -63,82 +68,88 @@ export const recordedSparkTransfersQuery = (
  * a satoshi settlement and a koruna one are not the same number. The sync
  * jobs pass the row they just computed instead of reading it back.
  */
-export const accountTransactionAmountByIdQuery = (id: AccountTransactionId) =>
-  createQuery((db) =>
-    db
-      .selectFrom("accountTransaction")
-      .select([
-        "accountTransaction.kind",
-        "accountTransaction.amount",
-        "accountTransaction.currency",
-      ])
-      .where("accountTransaction.id", "=", id)
-      .where("accountTransaction.isDeleted", "is not", sqliteTrue)
-      .where("accountTransaction.amount", "is not", null)
-      .where("accountTransaction.currency", "is not", null)
-      .where("accountTransaction.kind", "is not", null)
-      .$narrowType<{
-        kind: KyselyNotNull
-        amount: KyselyNotNull
-        currency: KyselyNotNull
-      }>()
-  )
+export const accountTransactionAmountByIdQuery = cacheQuery(
+  (id: AccountTransactionId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("accountTransaction")
+        .select([
+          "accountTransaction.kind",
+          "accountTransaction.amount",
+          "accountTransaction.currency",
+        ])
+        .where("accountTransaction.id", "=", id)
+        .where("accountTransaction.isDeleted", "is not", sqliteTrue)
+        .where("accountTransaction.amount", "is not", null)
+        .where("accountTransaction.currency", "is not", null)
+        .where("accountTransaction.kind", "is not", null)
+        .$narrowType<{
+          kind: KyselyNotNull
+          amount: KyselyNotNull
+          currency: KyselyNotNull
+        }>()
+    )
+)
 
 /**
  * One account's latest transactions, newest first, for the read-only list
  * the withdrawal history points to for withdrawals made before it existed.
  */
 // ponytail: fixed page of 200, page with useInfiniteEvoluQuery if accounts outgrow it
-export const accountTransactionsByAccountQuery = (accountId: AccountId) =>
-  createQuery((db) =>
-    db
-      .selectFrom("accountTransaction")
-      .select([
-        "accountTransaction.id",
-        "accountTransaction.kind",
-        "accountTransaction.amount",
-        "accountTransaction.currency",
-        "accountTransaction.occurredAt",
-        "accountTransaction.note",
-      ])
-      .where("accountTransaction.accountId", "=", accountId)
-      .where("accountTransaction.isDeleted", "is not", sqliteTrue)
-      .where("accountTransaction.amount", "is not", null)
-      .where("accountTransaction.occurredAt", "is not", null)
-      .where("accountTransaction.kind", "is not", null)
-      .orderBy("accountTransaction.occurredAt", "desc")
-      .limit(200)
-      .$narrowType<{
-        kind: KyselyNotNull
-        amount: KyselyNotNull
-        occurredAt: KyselyNotNull
-      }>()
-  )
+export const accountTransactionsByAccountQuery = cacheQuery(
+  (accountId: AccountId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("accountTransaction")
+        .select([
+          "accountTransaction.id",
+          "accountTransaction.kind",
+          "accountTransaction.amount",
+          "accountTransaction.currency",
+          "accountTransaction.occurredAt",
+          "accountTransaction.note",
+        ])
+        .where("accountTransaction.accountId", "=", accountId)
+        .where("accountTransaction.isDeleted", "is not", sqliteTrue)
+        .where("accountTransaction.amount", "is not", null)
+        .where("accountTransaction.occurredAt", "is not", null)
+        .where("accountTransaction.kind", "is not", null)
+        .orderBy("accountTransaction.occurredAt", "desc")
+        .limit(200)
+        .$narrowType<{
+          kind: KyselyNotNull
+          amount: KyselyNotNull
+          occurredAt: KyselyNotNull
+        }>()
+    )
+)
 
 /** Whether an account transaction exists, deleted or not. */
-export const accountTransactionExistsQuery = (id: AccountTransactionId) =>
-  createQuery((db) =>
-    db
-      .selectFrom("accountTransaction")
-      .select(["accountTransaction.id"])
-      .where("accountTransaction.id", "=", id)
-  )
+export const accountTransactionExistsQuery = cacheQuery(
+  (id: AccountTransactionId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("accountTransaction")
+        .select(["accountTransaction.id"])
+        .where("accountTransaction.id", "=", id)
+    )
+)
 
 /** Which of these Cashu operations already have their movement booked. */
-export const bookedCashuOperationIdsQuery = (
-  cashuOperationIds: ReadonlyArray<CashuOperationId>
-) =>
-  createQuery((db) =>
-    db
-      .selectFrom("accountTransactionCashu")
-      .select(["cashuOperationId"])
-      .where(
-        "cashuOperationId",
-        "in",
-        cashuOperationIds.length === 0 ? [null] : cashuOperationIds
-      )
-      .where("isDeleted", "is not", sqliteTrue)
-  )
+export const bookedCashuOperationIdsQuery = cacheQuery(
+  (cashuOperationIds: ReadonlyArray<CashuOperationId>) =>
+    createQuery((db) =>
+      db
+        .selectFrom("accountTransactionCashu")
+        .select(["cashuOperationId"])
+        .where(
+          "cashuOperationId",
+          "in",
+          cashuOperationIds.length === 0 ? [null] : cashuOperationIds
+        )
+        .where("isDeleted", "is not", sqliteTrue)
+    )
+)
 
 /**
  * The account's IBAN transactions already recorded under one of
@@ -147,45 +158,47 @@ export const bookedCashuOperationIdsQuery = (
  * `isClaimed` says whether a payment already holds it, so the sync re-checks
  * only the unclaimed ones for a payment that may have arrived since.
  */
-export const ibanTransactionsByBankReferenceQuery = ({
-  accountId,
-  bankReferences,
-}: {
-  readonly accountId: AccountId
-  readonly bankReferences: ReadonlyArray<NonEmptyString255>
-}) =>
-  createQuery((db) =>
-    db
-      .selectFrom("accountTransactionIban")
-      .innerJoin(
-        "accountTransaction",
-        "accountTransaction.id",
-        "accountTransactionIban.id"
-      )
-      .select((eb) => [
-        "accountTransactionIban.bankReference",
-        "accountTransactionIban.id as accountTransactionId",
-        eb
-          .exists(
-            eb
-              .selectFrom("reconciliationClaim")
-              .select("reconciliationClaim.id")
-              .whereRef(
-                "reconciliationClaim.accountTransactionId",
-                "=",
-                "accountTransactionIban.id"
-              )
-              .where("reconciliationClaim.isDeleted", "is not", sqliteTrue)
-          )
-          .$castTo<0 | 1>()
-          .as("isClaimed"),
-      ])
-      .where("accountTransaction.accountId", "=", accountId)
-      .where("accountTransaction.isDeleted", "is not", sqliteTrue)
-      .where("accountTransactionIban.isDeleted", "is not", sqliteTrue)
-      .where("accountTransactionIban.bankReference", "in", bankReferences)
-      .where("accountTransactionIban.bankReference", "is not", null)
-      .$narrowType<{
-        bankReference: KyselyNotNull
-      }>()
-  )
+export const ibanTransactionsByBankReferenceQuery = cacheQuery(
+  ({
+    accountId,
+    bankReferences,
+  }: {
+    readonly accountId: AccountId
+    readonly bankReferences: ReadonlyArray<NonEmptyString255>
+  }) =>
+    createQuery((db) =>
+      db
+        .selectFrom("accountTransactionIban")
+        .innerJoin(
+          "accountTransaction",
+          "accountTransaction.id",
+          "accountTransactionIban.id"
+        )
+        .select((eb) => [
+          "accountTransactionIban.bankReference",
+          "accountTransactionIban.id as accountTransactionId",
+          eb
+            .exists(
+              eb
+                .selectFrom("reconciliationClaim")
+                .select("reconciliationClaim.id")
+                .whereRef(
+                  "reconciliationClaim.accountTransactionId",
+                  "=",
+                  "accountTransactionIban.id"
+                )
+                .where("reconciliationClaim.isDeleted", "is not", sqliteTrue)
+            )
+            .$castTo<0 | 1>()
+            .as("isClaimed"),
+        ])
+        .where("accountTransaction.accountId", "=", accountId)
+        .where("accountTransaction.isDeleted", "is not", sqliteTrue)
+        .where("accountTransactionIban.isDeleted", "is not", sqliteTrue)
+        .where("accountTransactionIban.bankReference", "in", bankReferences)
+        .where("accountTransactionIban.bankReference", "is not", null)
+        .$narrowType<{
+          bankReference: KyselyNotNull
+        }>()
+    )
+)

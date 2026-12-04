@@ -5,6 +5,7 @@ import type { AccountTransactionOnchainExitSpeed } from "../account-transaction/
 import type { AccountTransactionId } from "../account-transaction/account-transaction-types.ts"
 import type { CashuOperationId, MintUrl } from "../cashu/cashu-types.ts"
 import type { DeviceId } from "../device/device-types.ts"
+import { cacheQuery } from "../shared/evolu-utils.ts"
 import type { WithdrawalFailureReason, WithdrawalId } from "./withdraw-types.ts"
 
 type QueryDb = Parameters<Parameters<typeof createQuery>[0]>[0]
@@ -111,19 +112,19 @@ const selectWithdrawals = (db: QueryDb) =>
     }>()
 
 /** Newest first, `limit` rows: the history page pages through it. */
-export const withdrawalsByAccountQuery = (
-  accountId: AccountId,
-  limit: number
-) =>
-  createQuery((db) =>
-    selectWithdrawals(db)
-      .where("withdrawal.accountId", "=", accountId)
-      .orderBy("withdrawal.createdAt", "desc")
-      .limit(limit)
-  )
+export const withdrawalsByAccountQuery = cacheQuery(
+  (accountId: AccountId, limit: number) =>
+    createQuery((db) =>
+      selectWithdrawals(db)
+        .where("withdrawal.accountId", "=", accountId)
+        .orderBy("withdrawal.createdAt", "desc")
+        .limit(limit)
+    )
+)
 
-export const withdrawalDetailQuery = (id: WithdrawalId) =>
+export const withdrawalDetailQuery = cacheQuery((id: WithdrawalId) =>
   createQuery((db) => selectWithdrawals(db).where("withdrawal.id", "=", id))
+)
 
 export type WithdrawalQueryRow = InferRow<
   ReturnType<typeof withdrawalsByAccountQuery>
@@ -292,38 +293,40 @@ export const toWithdrawalView = (
  * account transaction (deleted or not) and no `failedAt`. The sync job's
  * check narrows them to its window.
  */
-export const pendingLightningWithdrawalsQuery = (accountId: AccountId) =>
-  createQuery((db) =>
-    db
-      .selectFrom("withdrawal")
-      .innerJoin(
-        "withdrawalLightning",
-        "withdrawalLightning.id",
-        "withdrawal.id"
-      )
-      .leftJoin(
-        "accountTransaction",
-        "accountTransaction.id",
-        "withdrawal.accountTransactionId"
-      )
-      .select([
-        "withdrawal.id",
-        "withdrawal.createdAt",
-        "withdrawal.deviceId",
-        "withdrawalLightning.sparkTransferId",
-      ])
-      .where("withdrawal.accountId", "=", accountId)
-      .where("withdrawal.isDeleted", "is not", sqliteTrue)
-      .where("withdrawal.failedAt", "is", null)
-      .where("withdrawalLightning.isDeleted", "is not", sqliteTrue)
-      .where("withdrawalLightning.sparkTransferId", "is not", null)
-      .where("withdrawal.createdAt", "is not", null)
-      .where("accountTransaction.id", "is", null)
-      .$narrowType<{
-        createdAt: KyselyNotNull
-        sparkTransferId: KyselyNotNull
-      }>()
-  )
+export const pendingLightningWithdrawalsQuery = cacheQuery(
+  (accountId: AccountId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("withdrawal")
+        .innerJoin(
+          "withdrawalLightning",
+          "withdrawalLightning.id",
+          "withdrawal.id"
+        )
+        .leftJoin(
+          "accountTransaction",
+          "accountTransaction.id",
+          "withdrawal.accountTransactionId"
+        )
+        .select([
+          "withdrawal.id",
+          "withdrawal.createdAt",
+          "withdrawal.deviceId",
+          "withdrawalLightning.sparkTransferId",
+        ])
+        .where("withdrawal.accountId", "=", accountId)
+        .where("withdrawal.isDeleted", "is not", sqliteTrue)
+        .where("withdrawal.failedAt", "is", null)
+        .where("withdrawalLightning.isDeleted", "is not", sqliteTrue)
+        .where("withdrawalLightning.sparkTransferId", "is not", null)
+        .where("withdrawal.createdAt", "is not", null)
+        .where("accountTransaction.id", "is", null)
+        .$narrowType<{
+          createdAt: KyselyNotNull
+          sparkTransferId: KyselyNotNull
+        }>()
+    )
+)
 
 /**
  * Linky contact withdrawals still without an outcome: no account
@@ -366,7 +369,7 @@ export const pendingCashuSendWithdrawalsQuery = createQuery((db) =>
 )
 
 /** What "the money left" needs to write an on-chain withdrawal's movement. */
-export const withdrawalForResolutionQuery = (id: WithdrawalId) =>
+export const withdrawalForResolutionQuery = cacheQuery((id: WithdrawalId) =>
   createQuery((db) =>
     db
       .selectFrom("withdrawal")
@@ -396,26 +399,29 @@ export const withdrawalForResolutionQuery = (id: WithdrawalId) =>
         feeSats: KyselyNotNull
       }>()
   )
+)
 
 /** The withdrawal a Cashu melt pays, for settling it once the melt is decided. */
-export const withdrawalByCashuMeltQuery = (meltOperationId: CashuOperationId) =>
-  createQuery((db) =>
-    db
-      .selectFrom("withdrawalLightningCashu")
-      .innerJoin("withdrawal", "withdrawal.id", "withdrawalLightningCashu.id")
-      .select([
-        "withdrawal.id",
-        "withdrawal.accountId",
-        "withdrawal.deviceId",
-        "withdrawal.accountTransactionId",
-        "withdrawal.failedAt",
-      ])
-      .where("withdrawalLightningCashu.meltOperationId", "=", meltOperationId)
-      .where("withdrawal.isDeleted", "is not", sqliteTrue)
-      .where("withdrawal.accountId", "is not", null)
-      .where("withdrawal.accountTransactionId", "is not", null)
-      .$narrowType<{
-        accountId: KyselyNotNull
-        accountTransactionId: KyselyNotNull
-      }>()
-  )
+export const withdrawalByCashuMeltQuery = cacheQuery(
+  (meltOperationId: CashuOperationId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("withdrawalLightningCashu")
+        .innerJoin("withdrawal", "withdrawal.id", "withdrawalLightningCashu.id")
+        .select([
+          "withdrawal.id",
+          "withdrawal.accountId",
+          "withdrawal.deviceId",
+          "withdrawal.accountTransactionId",
+          "withdrawal.failedAt",
+        ])
+        .where("withdrawalLightningCashu.meltOperationId", "=", meltOperationId)
+        .where("withdrawal.isDeleted", "is not", sqliteTrue)
+        .where("withdrawal.accountId", "is not", null)
+        .where("withdrawal.accountTransactionId", "is not", null)
+        .$narrowType<{
+          accountId: KyselyNotNull
+          accountTransactionId: KyselyNotNull
+        }>()
+    )
+)
