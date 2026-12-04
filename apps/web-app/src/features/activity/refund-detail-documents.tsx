@@ -1,0 +1,141 @@
+import type { TranslationKey } from "@payky/app-shared/i18n/resources"
+import {
+  pressBehindPermission,
+  refundDocumentNotices,
+  refundDocumentsViewOf,
+} from "@payky/app-shared/payment-documents"
+import { useNow } from "@payky/app-shared/use-now"
+import type { Permission } from "@payky/core/modules/access/access-types"
+import { devicesQuery } from "@payky/core/modules/device/device-queries"
+import { eetReversalByRefundIdQuery } from "@payky/core/modules/eet/eet-queries"
+import type { RefundId } from "@payky/core/modules/refund/refund-types"
+import { issueCorrectiveDocumentHere } from "@payky/core/modules/tax-document/tax-document-actions"
+import { refundCorrectionFactsQuery } from "@payky/core/modules/tax-document/tax-document-queries"
+import { createSeenDueDocumentsDep } from "@payky/core/modules/tax-document/tax-document-seen-due"
+import { offersIssueHere } from "@payky/core/modules/tax-document/tax-document-utils"
+import { useAtomValue } from "jotai"
+import { accountAtom } from "@/atoms/account.ts"
+import { seenDueDocumentsStore } from "@/atoms/seen-due-documents.ts"
+import { Button } from "@/components/ui/button.tsx"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card.tsx"
+import { IssuedDocumentText } from "@/features/activity/payment-detail-documents.tsx"
+import { useRequirePermission } from "@/hooks/use-access.ts"
+import { useEvoluQuery } from "@/hooks/use-evolu-query.ts"
+import { useRunToast } from "@/hooks/use-run-toast.ts"
+import { useSeenDueDocuments } from "@/hooks/use-seen-due-documents.ts"
+import { useTranslation } from "@/hooks/use-translation.ts"
+
+export function RefundDetailDocuments({
+  refundId,
+}: {
+  readonly refundId: RefundId
+}) {
+  const { t } = useTranslation()
+  const account = useAtomValue(accountAtom)
+  const [refund] = useEvoluQuery(refundCorrectionFactsQuery(refundId)).data
+  const [reversal] = useEvoluQuery(eetReversalByRefundIdQuery(refundId)).data
+  const devices = useEvoluQuery(devicesQuery).data
+  const seenDue = useSeenDueDocuments()
+
+  const view = refundDocumentsViewOf({
+    refund,
+    reversal,
+    seenDueAt: seenDue.get(refundId),
+  })
+  const now = useNow([view.type === "notIssuedYet" ? view.issueHereFrom : null])
+  if (view.type === "none" || account.demo !== null) return null
+
+  const notices = refundDocumentNotices({
+    view,
+    now,
+    thisDevice: account.device.id,
+    deviceNames: new Map(devices.map((device) => [device.id, device.name])),
+    t,
+  })
+
+  return (
+    <Card data-testid="refund-detail-document">
+      <CardHeader>
+        <CardTitle>{t("refundDetail.correction.title")}</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        {notices.map((notice) => (
+          <p key={notice} className="text-sm text-muted-foreground">
+            {notice}
+          </p>
+        ))}
+        {view.type === "offered" ? (
+          <IssueCorrectionButton
+            refundId={refundId}
+            permission="refund"
+            action="access.action.issueCorrectiveDocument"
+            label="refundDetail.correction.issue"
+          />
+        ) : null}
+        {view.type === "notIssuedYet" &&
+        offersIssueHere(view.issueHereFrom, now) ? (
+          <IssueCorrectionButton
+            refundId={refundId}
+            permission="confirm"
+            action="access.action.issueDocumentHere"
+            label="paymentDetail.taxDocument.issueHere"
+          />
+        ) : null}
+        {view.type === "issued"
+          ? view.documents.map((issued) => (
+              <IssuedDocumentText key={issued.id} issued={issued} />
+            ))
+          : null}
+      </CardContent>
+    </Card>
+  )
+}
+
+function IssueCorrectionButton({
+  refundId,
+  permission,
+  action,
+  label,
+}: {
+  readonly refundId: RefundId
+  readonly permission: Permission
+  readonly action: TranslationKey
+  readonly label: TranslationKey
+}) {
+  const { t } = useTranslation()
+  const account = useAtomValue(accountAtom)
+  const { require } = useRequirePermission()
+  const runToast = useRunToast()
+
+  const issue = () =>
+    pressBehindPermission({
+      permission,
+      require,
+      action,
+      act: () =>
+        runToast(async (run) => {
+          await using issuing = run.create({
+            ...run.deps,
+            deviceId: account.device.id,
+            deviceAccountId: account.id,
+            ...createSeenDueDocumentsDep(seenDueDocumentsStore),
+          })
+          await issuing.ok(issueCorrectiveDocumentHere(refundId))
+        }),
+    })
+
+  return (
+    <Button
+      variant="outline"
+      className="self-start"
+      onClick={() => void issue()}
+    >
+      {t(label)}
+    </Button>
+  )
+}

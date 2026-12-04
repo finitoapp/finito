@@ -77,22 +77,24 @@ A refund changes no document and issues none.
   for its buyer takes the buyer, or issues the document without one, and
   says the document is due within 15 days instead of sending it outside
   the app.
+- Since `tax-document/0017` a refund of goods gets a corrective document
+  from the app, and the payment detail no longer asks for a correction
+  outside the app. Since `tax-document/0018` it asks staff to cancel the
+  surplus one of two documents, and offers the cancel.
 
 ## Enforced by
 
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > derivePaymentDocumentsView > shows a payment's document as it was issued, also while documents are off`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > derivePaymentDocumentsView > shows two documents of one payment, each with its number`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > derivePaymentDocumentsView > says how much money arrived after the document`
-- `packages/core/src/modules/tax-document/tax-document-utils.test.ts > derivePaymentDocumentsView > asks for a correction after goods were refunded from a document that states VAT, and for none from a non-payer's`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > derivePaymentDocumentsView > without a document says which device issues it, or that none does`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > derivePaymentDocumentsView > without a document says what it waits for, that the payment brought less, or nothing`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > derivePaymentDocumentState > waits for the identity, for a rate and for the buyer`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > derivePaymentDocumentMarks > marks a payment whose document waits and one with two documents, and no payment whose document is only due`
 - `packages/app-shared/src/payment-documents.test.ts > paymentDocumentNotices > says what else a document waits for and that it must be issued outside the app`
-- `packages/app-shared/src/payment-documents.test.ts > paymentDocumentNotices > says a payment has two documents and the surplus one is corrected outside the app`
-- `packages/app-shared/src/payment-documents.test.ts > paymentDocumentNotices > says how much arrived after the document and that a refund of goods needs a correction outside the app`
+- `packages/app-shared/src/payment-documents.test.ts > paymentDocumentNotices > says a payment has two documents and the surplus one is cancelled`
+- `packages/app-shared/src/payment-documents.test.ts > paymentDocumentNotices > says how much arrived after the document, and nothing of a refund, which corrects the document itself`
 - `packages/app-shared/src/payment-documents.test.ts > paymentDocumentNotices > says which device issues a document that is not issued yet, or that none does`
 - `apps/web-app/src/features/activity/payment-detail-documents.test.tsx > PaymentDetailDocuments > says the items of a payment of part of its bill must be named, outside the app`
 - `apps/web-app/src/features/activity/payment-detail-documents.test.tsx > PaymentDetailDocuments > says no device issues the document of a payment the CLI created`
-- `apps/web-app/src/features/activity/payment-detail-documents.test.tsx > PaymentDetailDocuments > shows both documents of a payment and says the surplus one is corrected outside the app`
-- `apps/web-app/src/features/activity/payment-detail-documents.test.tsx > PaymentDetailDocuments > says a refund of goods needs a correction of a document that states VAT, and nothing after a non-payer's`
+- `apps/web-app/src/features/activity/payment-detail-documents.test.tsx > PaymentDetailDocuments > shows both documents of a payment, says it has two and offers to cancel each`

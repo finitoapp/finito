@@ -1,6 +1,7 @@
 import type { InferRow } from "@evolu/common"
 import { formatDateTime } from "@payky/app-shared/format-date"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
+import { refundDocumentsQueries } from "@payky/app-shared/payment-documents"
 import { refundMethodLabelKey } from "@payky/app-shared/refund-form"
 import { billByIdQuery } from "@payky/core/modules/bill/bill-queries"
 import type { BillId } from "@payky/core/modules/bill/bill-types"
@@ -43,6 +44,7 @@ import { formatMoney, formatMoneyParts } from "../../lib/format-money.ts"
 import { fontSize } from "../../theme/tokens.ts"
 import { DetailScreen, OptionalRow, Technical } from "./detail-parts.tsx"
 import { PaymentDetailSkeleton } from "./payment-detail-page.tsx"
+import { RefundDetailDocuments } from "./refund-detail-documents.tsx"
 import { RefundEetReversal } from "./refund-eet-reversal.tsx"
 
 type RefundDetailRow = InferRow<ReturnType<typeof refundByIdQuery>>
@@ -102,6 +104,7 @@ function RefundDetail({
         eetReversalByRefundIdQuery(refundId),
         paymentDetailQuery(paymentId),
         paymentNumberByPaymentIdQuery(paymentId),
+        ...refundDocumentsQueries(refundId),
       ],
       [paymentId, refundId]
     )
@@ -233,6 +236,8 @@ function RefundDetail({
           </Card>
         </Section>
       )}
+
+      <RefundDetailDocuments refundId={refundId} />
 
       {reversal === undefined ? null : (
         <Section title={t("paymentDetail.eet.title")}>

@@ -68,6 +68,9 @@ a trigger that watches only the latest `updatedAt` misses it.
   step 2 and is derived again on every pass.
 - A document can be late by up to 5 minutes where only the periodic look
   finds it.
+- Since `tax-document/0017` the count and latest change of refunds move the
+  trigger, and the job looks for corrective documents also after documents
+  were switched off, while the account holds a document.
 
 ## Enforced by
 

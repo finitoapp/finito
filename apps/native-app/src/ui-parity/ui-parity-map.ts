@@ -426,6 +426,17 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     status: "matched",
   },
   {
+    native: "src/features/activity/refund-detail-documents.tsx",
+    web: ["apps/web-app/src/features/activity/refund-detail-documents.tsx"],
+    status: "matched",
+    allowedDifferences: {
+      CardHeader:
+        "Finito heads the block with a Section above its card (design/0005)",
+      CardTitle:
+        "Finito heads the block with a Section above its card (design/0005)",
+    },
+  },
+  {
     native: "src/features/activity/refund-detail-page.tsx",
     web: ["apps/web-app/src/features/activity/refund-detail-page.tsx"],
     status: "matched",

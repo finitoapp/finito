@@ -27,7 +27,7 @@ now. The owner's job moves at once with every such fact
 - When a document can be issued and has no row, the payment detail on every
   device of the account offers "Issue here", behind the `confirm`
   permission, and names the device that has not issued it, or says that no
-  device has (`paymentDocumentNotices`, `pressBehindConfirm`). The owner
+  device has (`paymentDocumentNotices`, `pressBehindPermission`). The owner
   offers it too, for a job that did not issue. The payment history marks
   such a payment (`documentMarksAt`).
 - Pressing it issues the document on this device, in this device's series
@@ -93,6 +93,8 @@ now. The owner's job moves at once with every such fact
   one wait such a clock cannot shorten.
 - A payment the CLI created no longer sends the merchant outside the app
   (`tax-document/0009`).
+- Since `tax-document/0017` a refund's corrective document is offered here
+  on its refund detail after the same two waits, counted per refund.
 
 ## Enforced by
 
@@ -117,8 +119,8 @@ now. The owner's job moves at once with every such fact
 - `packages/core/src/modules/tax-document/tax-document-seen-due.test.ts > createSeenDueDocumentsStore > keeps the moment a document was first seen due and forgets one that is no longer due`
 - `packages/core/src/modules/tax-document/tax-document-seen-due.test.ts > createSeenDueDocumentsStore > tells its listeners when what it saw changes, and keeps its snapshot otherwise`
 - `packages/app-shared/src/payment-documents.test.ts > paymentDocumentNotices > says which device has not issued a document once it can be issued here, and never sends it outside the app`
-- `packages/app-shared/src/payment-documents.test.ts > pressBehindConfirm > acts behind the confirm permission, asking it for the press's own action`
-- `packages/app-shared/src/payment-documents.test.ts > pressBehindConfirm > a device without the permission does not act`
+- `packages/app-shared/src/payment-documents.test.ts > pressBehindPermission > acts behind the permission it is given, asking it for the press's own action`
+- `packages/app-shared/src/payment-documents.test.ts > pressBehindPermission > a device without the permission does not act`
 - `apps/web-app/src/features/activity/payment-detail-documents.test.tsx > PaymentDetailDocuments > offers to issue here 10 minutes after the settlement, naming the device that has not issued, and not before`
 - `apps/web-app/src/features/activity/payment-detail-documents.test.tsx > PaymentDetailDocuments > offers nothing on a device that has not seen the document due yet`
 - `apps/web-app/src/features/activity/payment-detail-documents.test.tsx > PaymentDocumentMark > marks a payment whose document waits, one with two documents and one its owner has not issued, and no other`

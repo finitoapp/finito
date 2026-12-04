@@ -21,13 +21,29 @@ export const SeriesCodeSchema = z
 export type SeriesCode = z.output<typeof SeriesCodeSchema>
 export const SeriesCode = SeriesCodeSchema.decode
 
-export const TaxDocumentKindSchema = z.enum([
+const SaleDocumentKindSchema = z.enum([
   "simplifiedTaxDocument",
   "receipt",
   "fullTaxDocument",
   "receiptWithoutBuyer",
 ])
-export type TaxDocumentKind = z.output<typeof TaxDocumentKindSchema>
+export type SaleDocumentKind = z.output<typeof SaleDocumentKindSchema>
+
+const CorrectiveDocumentKindSchema = z.enum([
+  "correctiveTaxDocument",
+  "refundReceipt",
+])
+export type CorrectiveDocumentKind = z.output<
+  typeof CorrectiveDocumentKindSchema
+>
+
+export type TaxDocumentKind = SaleDocumentKind | CorrectiveDocumentKind
+
+const CorrectionReasonSchema = z.enum(["refund", "duplicate"])
+export type CorrectionReason = z.output<typeof CorrectionReasonSchema>
+
+const DocumentRefundMethodSchema = z.enum(["cash", "card", "qerko", "other"])
+export type DocumentRefundMethod = z.output<typeof DocumentRefundMethodSchema>
 
 export const DocumentPaymentMethodSchema = z.enum([
   "cash",
@@ -91,15 +107,15 @@ const DocumentRecapRowSchema = z.object({
 })
 export type DocumentRecapRow = z.output<typeof DocumentRecapRowSchema>
 
-export const TaxDocumentContentSchema = z.object({
-  kind: TaxDocumentKindSchema,
+const DaySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u)
+const ClockTimeSchema = z.string().regex(/^\d{2}:\d{2}$/u)
+
+const SaleDocumentContentSchema = z.object({
+  kind: SaleDocumentKindSchema,
   number: z.string(),
-  issuedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/u),
-  issuedAtTime: z.string().regex(/^\d{2}:\d{2}$/u),
-  suppliedOn: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/u)
-    .nullable(),
+  issuedOn: DaySchema,
+  issuedAtTime: ClockTimeSchema,
+  suppliedOn: DaySchema.nullable(),
   currency: z.literal("CZK"),
   seller: DocumentSellerSchema,
   buyer: DocumentBuyerSchema.optional(),
@@ -117,11 +133,49 @@ export const TaxDocumentContentSchema = z.object({
     coveredTransactionIds: z.array(z.string()),
   }),
 })
+export type SaleDocumentContent = z.output<typeof SaleDocumentContentSchema>
+
+const CorrectiveLineSchema = DocumentLineSchema.extend({
+  quantity: z.number().negative(),
+  amount: MinorUnitsSchema.nonpositive(),
+  discount: MinorUnitsSchema.nonnegative(),
+})
+
+const CorrectiveDocumentContentSchema = z.object({
+  kind: CorrectiveDocumentKindSchema,
+  number: z.string(),
+  originalNumber: z.string(),
+  issuedOn: DaySchema,
+  issuedAtTime: ClockTimeSchema,
+  correctedOn: DaySchema,
+  reason: CorrectionReasonSchema,
+  currency: z.literal("CZK"),
+  seller: DocumentSellerSchema,
+  buyer: DocumentBuyerSchema.optional(),
+  corrects: z.enum(["lines", "partOfPayment"]),
+  lines: z.array(CorrectiveLineSchema),
+  recap: z.array(DocumentRecapRowSchema),
+  total: MinorUnitsSchema.negative(),
+  refundMethod: DocumentRefundMethodSchema.nullable(),
+})
+export type CorrectiveDocumentContent = z.output<
+  typeof CorrectiveDocumentContentSchema
+>
+
+export const TaxDocumentContentSchema = z.discriminatedUnion("kind", [
+  SaleDocumentContentSchema,
+  CorrectiveDocumentContentSchema,
+])
 export type TaxDocumentContent = z.output<typeof TaxDocumentContentSchema>
 
-export type TaxDocumentDraft = Omit<
-  TaxDocumentContent,
+export type SaleDocumentDraft = Omit<
+  SaleDocumentContent,
   "number" | "issuedOn" | "issuedAtTime" | "suppliedOn"
+>
+
+export type CorrectiveDocumentDraft = Omit<
+  CorrectiveDocumentContent,
+  "number" | "issuedOn" | "issuedAtTime"
 >
 
 const GivenLineRateSchema = z.object({

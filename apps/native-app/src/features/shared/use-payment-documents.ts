@@ -5,17 +5,19 @@ import {
 import { useNow } from "@payky/app-shared/use-now"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
 import { devicesQuery } from "@payky/core/modules/device/device-queries"
-import { eetSalesByPaymentIdQuery } from "@payky/core/modules/eet/eet-queries"
+import {
+  eetReversalsByPaymentIdQuery,
+  eetSalesByPaymentIdQuery,
+} from "@payky/core/modules/eet/eet-queries"
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
-import { refundsByPaymentIdQuery } from "@payky/core/modules/refund/refund-queries"
-import { sumGoodsRefundAmounts } from "@payky/core/modules/refund/refund-utils"
 import {
   paymentDocumentFactsQuery,
   taxDocumentsByPaymentIdQuery,
 } from "@payky/core/modules/tax-document/tax-document-queries"
 import {
   offersIssueHere,
+  owedDocument,
   type PaymentDocumentsView,
 } from "@payky/core/modules/tax-document/tax-document-utils"
 import { taxRatesQuery } from "@payky/core/modules/tax-rate/tax-rate-queries"
@@ -39,7 +41,9 @@ export function usePaymentDocuments(paymentId: PaymentId): {
   const documents = useEvoluQuery(taxDocumentsByPaymentIdQuery(paymentId)).data
   const [payment] = useEvoluQuery(paymentDocumentFactsQuery(paymentId)).data
   const salesOfPayment = useEvoluQuery(eetSalesByPaymentIdQuery(paymentId)).data
-  const refunds = useEvoluQuery(refundsByPaymentIdQuery(paymentId)).data
+  const reversalsOfPayment = useEvoluQuery(
+    eetReversalsByPaymentIdQuery(paymentId)
+  ).data
   const [legalEntity] = useEvoluQuery(legalEntityQuery).data
   const [settings] = useEvoluQuery(settingsQuery).data
   const taxRates = useEvoluQuery(taxRatesQuery).data
@@ -53,11 +57,12 @@ export function usePaymentDocuments(paymentId: PaymentId): {
           documents,
           payment,
           salesOfPayment,
-          goodsRefunded: sumGoodsRefundAmounts(refunds),
+          reversalsOfPayment,
           account: { legalEntity, settings, taxRates },
           seenDueAt: seenDue.get(paymentId),
         })
-  const now = useNow([view.type === "notIssuedYet" ? view.issueHereFrom : null])
+  const owed = owedDocument(view)
+  const now = useNow([owed.type === "notIssuedYet" ? owed.issueHereFrom : null])
   return {
     view,
     notices: paymentDocumentNotices({
@@ -69,6 +74,6 @@ export function usePaymentDocuments(paymentId: PaymentId): {
       formatMoney: (money) => formatMoney(money, locale),
     }),
     offersIssueHere:
-      view.type === "notIssuedYet" && offersIssueHere(view.issueHereFrom, now),
+      owed.type === "notIssuedYet" && offersIssueHere(owed.issueHereFrom, now),
   }
 }

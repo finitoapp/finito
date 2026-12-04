@@ -32,6 +32,16 @@ export const csPayment = {
   "paymentDetail.taxDocument.buyer.save": "Uložit odběratele",
   "paymentDetail.taxDocument.buyer.seat": "Sídlo",
   "paymentDetail.taxDocument.buyer.title": "Odběratel",
+  "paymentDetail.taxDocument.cancel": "Zrušit tento doklad",
+  "paymentDetail.taxDocument.twoNotCancellable":
+    "Tato platba má dva doklady. Oba platí tak, jak byly vystaveny, a ani jeden zde nelze zrušit. Nadbytečný opravte mimo aplikaci.",
+  "paymentDetail.taxDocument.surplusCorrection":
+    "Opravný doklad {number} je nadbytečný: opravuje vrácení nebo zrušení podruhé, nebo víc, než jeho doklad uváděl. Opravte ho mimo aplikaci.",
+  "paymentDetail.taxDocument.cancelConfirm.title": "Zrušit tento doklad?",
+  "paymentDetail.taxDocument.cancelConfirm.description":
+    "Doklad {number} dostane opravný doklad na celou částku, vystavený na tomto zařízení. Doklad sám zůstane, jak byl vystaven.",
+  "paymentDetail.taxDocument.cancelConfirm.confirm": "Zrušit doklad",
+  "paymentDetail.taxDocument.cancelConfirm.cancel": "Ponechat",
   "paymentDetail.taxDocument.chooseRates": "Vybrat sazbu DPH",
   "paymentDetail.taxDocument.dueWithin15Days":
     "Daňový doklad je třeba vystavit do 15 dnů od platby.",
@@ -48,6 +58,8 @@ export const csPayment = {
     "Doklad vystaví toto zařízení.",
   "paymentDetail.taxDocument.moneyAfter":
     "Po vystavení dokladu přišlo {amount} a doklad k nim není.",
+  "paymentDetail.taxDocument.notCancellable":
+    "Tento doklad už nelze zrušit: platba nemá dva doklady, nebo ho opravilo vrácení.",
   "paymentDetail.taxDocument.notIssuedBy.device":
     "Zařízení {device} doklad k této platbě nevystavilo.",
   "paymentDetail.taxDocument.notIssuedBy.noDevice":
@@ -64,11 +76,9 @@ export const csPayment = {
   "paymentDetail.taxDocument.printSent": "Odesláno na tiskárnu.",
   "paymentDetail.taxDocument.rateOfLine":
     "Položka {name} se prodala bez sazby DPH. Vyberte sazbu, se kterou ji doklad uvede.",
-  "paymentDetail.taxDocument.refundCorrection":
-    "Pokud se vracelo zboží, opravte tento doklad mimo aplikaci do 15 dnů od vrácení.",
   "paymentDetail.taxDocument.title": "Doklad",
   "paymentDetail.taxDocument.two":
-    "Tato platba má dva doklady. Oba platí tak, jak byly vystaveny. Nadbytečný opravte mimo aplikaci.",
+    "Tato platba má dva doklady. Oba platí tak, jak byly vystaveny. Nadbytečný zrušte.",
   "paymentDetail.taxDocument.unreadable":
     "Doklad k této platbě tato verze aplikace neumí přečíst. Aktualizujte aplikaci.",
   "paymentDetail.taxDocument.wait.buyer":
@@ -256,6 +266,7 @@ export const csPayment = {
   "paymentHistory.billUnderpaid": "Účet nedoplacen",
   "paymentHistory.documentNotIssued": "Doklad nevystaven",
   "paymentHistory.documentWaits": "Doklad čeká",
+  "paymentHistory.surplusCorrection": "Nadbytečná oprava",
   "paymentHistory.twoDocuments": "Dva doklady",
   "paymentHistory.empty.description":
     "Vytvořené platební žádosti se zobrazí tady.",
@@ -632,5 +643,27 @@ export const csPayment = {
   "refundDetail.qerko.title": "Přes Qerko",
   "refundDetail.qerko.description":
     "Platbu zrušilo Qerko a peníze vrátilo zákazníkovi.",
+  "refundDetail.correction.title": "Opravný doklad",
+  "refundDetail.correction.offered":
+    "Toto vrácení bylo zaznamenáno dřív, než aplikace začala vystavovat opravné doklady. Pokud jste doklad už neopravili mimo aplikaci, vystavte opravný doklad zde.",
+  "refundDetail.correction.issue": "Vystavit opravný doklad",
+  "refundDetail.correction.issuedBy.device":
+    "Opravný doklad k tomuto vrácení vystaví zařízení {device}.",
+  "refundDetail.correction.issuedBy.noDevice":
+    "Opravný doklad k tomuto vrácení žádné zařízení samo nevystaví. Vystavte ho zde, až to aplikace nabídne.",
+  "refundDetail.correction.issuedBy.otherDevice":
+    "Opravný doklad k tomuto vrácení vystaví jiné zařízení.",
+  "refundDetail.correction.issuedBy.thisDevice":
+    "Opravný doklad vystaví toto zařízení.",
+  "refundDetail.correction.notIssuedBy.device":
+    "Zařízení {device} opravný doklad k tomuto vrácení nevystavilo.",
+  "refundDetail.correction.notIssuedBy.noDevice":
+    "Opravný doklad k tomuto vrácení nevystavilo žádné zařízení.",
+  "refundDetail.correction.notIssuedBy.otherDevice":
+    "Jiné zařízení opravný doklad k tomuto vrácení nevystavilo.",
+  "refundDetail.correction.notIssuedBy.thisDevice":
+    "Toto zařízení opravný doklad nevystavilo.",
+  "refundDetail.correction.unreadable":
+    "Opravný doklad k tomuto vrácení tato verze aplikace neumí přečíst. Aktualizujte aplikaci.",
   "refundDetail.lines.title": "Položky",
 } satisfies Record<keyof typeof enPayment, string>

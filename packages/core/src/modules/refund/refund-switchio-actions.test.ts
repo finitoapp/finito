@@ -3,6 +3,7 @@ import {
   err,
   ok,
   type Result,
+  sqliteTrue,
   testCreateRun,
 } from "@evolu/common"
 import { describe, expect, test } from "vitest"
@@ -37,6 +38,7 @@ import { paymentCardSwitchioRefundSourceQuery } from "../payment/payment-queries
 import type { EvoluDep } from "../shared/evolu-deps.ts"
 import { createRowId } from "../shared/evolu-utils.ts"
 import { NonNegativeInteger } from "../shared/schema.ts"
+import { refundCorrectionFactsQuery } from "../tax-document/tax-document-queries.ts"
 import { refundPayment } from "./refund-actions.ts"
 import {
   cardSwitchioRefundAttemptsByPaymentIdQuery,
@@ -252,6 +254,23 @@ describe("refund to the card through SwitchioPay", () => {
       { amount: -10_000, kind: "cardSwitchio" },
     ])
     await expect(t.attempts()).resolves.toEqual([])
+  }, 15_000)
+
+  test("a refund to the card the terminal approved is marked as one whose device issues its corrective document", async () => {
+    await using t = await setup({ answers: [approvedRefund] })
+    await t.run.orThrow(
+      startCardSwitchioRefund({
+        paymentId: t.paymentId,
+        deviceId: t.deviceId,
+        amount: NonNegativeInteger(10_000),
+      })
+    )
+    const [refund] = await t.refunds()
+    if (refund === undefined) throw new Error("No refund was recorded.")
+
+    await expect(
+      t.run.deps.evolu.loadQuery(refundCorrectionFactsQuery(refund.id))
+    ).resolves.toMatchObject([{ issuesCorrection: sqliteTrue }])
   }, 15_000)
 
   test("refunds the tip on its own, under the tip's one id", async () => {

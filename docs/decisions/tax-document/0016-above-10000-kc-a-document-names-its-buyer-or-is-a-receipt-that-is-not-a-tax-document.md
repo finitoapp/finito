@@ -28,7 +28,7 @@ it last owns the document (`tax-document/0012`).
   for its buyer. The payment detail says so, says that a tax document is due
   within 15 days of the payment, and offers two answers, each behind the
   `confirm` permission, through the press every document press of both apps
-  goes through (`pressBehindConfirm`):
+  goes through (`pressBehindPermission`):
   - the buyer: its name, its sídlo and an optional DIČ (`giveBuyer`)
   - issuing without a buyer, for a guest who is not a business
     (`issueWithoutBuyer`). Before staff chooses, the detail says that such a
@@ -106,6 +106,9 @@ it last owns the document (`tax-document/0012`).
   as the amount including VAT, under the unit price without VAT. Whether
   § 29 odst. 1 písm. i) wants it without VAT is a question for the tax
   adviser (`tax-documents-leave-experimental`).
+- Since `tax-document/0017` a refund of goods of a receipt without a buyer
+  gets a "Doklad o vrácení platby", which states no VAT, and a refund of a
+  "Daňový doklad" an "Opravný daňový doklad" that names the same buyer.
 
 ## Enforced by
 
@@ -116,7 +119,6 @@ it last owns the document (`tax-document/0012`).
 - `packages/core/src/modules/tax-document/tax-document-content-utils.test.ts > draftDocument for a VAT payer above 10 000 Kč > stays a simplified document for goods of exactly 10 000,00 Kč and waits for the buyer from 10 000,01 Kč`
 - `packages/core/src/modules/tax-document/tax-document-content-utils.test.ts > draftDocument for a VAT payer above 10 000 Kč > splits each line of a full tax document per unit at its own rate, beside a reduced and an exempt line`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > derivePaymentDocumentState > above 10 000 Kč takes the buyer staff saved, or the choice to issue without one, and the device that saved it owns the document`
-- `packages/core/src/modules/tax-document/tax-document-utils.test.ts > derivePaymentDocumentsView > asks for a correction after goods were refunded from a full tax document, and for none from a receipt without a buyer`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > registeredBuyer > is the name, the sídlo on one row and the DIČ the register holds`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > registeredBuyer > leaves out a sídlo the register holds only in part`
 - `packages/core/src/modules/tax-document/tax-document-text.test.ts > documentText > a full tax document heads Daňový doklad and names its buyer and each line's unit price without VAT`
@@ -139,8 +141,8 @@ it last owns the document (`tax-document/0012`).
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: the buyer above 10 000 Kč > goods of 9 800 Kč with a 500 Kč tip get a simplified document without waiting for a buyer`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: the buyer above 10 000 Kč > a non-payer's payment of 25 000 Kč gets a receipt without waiting for a buyer`
 - `packages/app-shared/src/payment-documents.test.ts > paymentDocumentNotices > says a document above 10 000 Kč waits for its buyer and is due within 15 days, and never sends it outside the app`
-- `packages/app-shared/src/payment-documents.test.ts > pressBehindConfirm > acts behind the confirm permission, asking it for the press's own action`
-- `packages/app-shared/src/payment-documents.test.ts > pressBehindConfirm > a device without the permission does not act`
+- `packages/app-shared/src/payment-documents.test.ts > pressBehindPermission > acts behind the permission it is given, asking it for the press's own action`
+- `packages/app-shared/src/payment-documents.test.ts > pressBehindPermission > a device without the permission does not act`
 - `packages/app-shared/src/payment-documents.test.ts > documentInputRefusal > says a document started in a newer version of the app cannot be changed here, and nothing once the input was given`
 - `apps/web-app/src/features/activity/payment-detail-documents.test.tsx > PaymentDetailDocuments > asks a document above 10 000 Kč for its buyer, says it is due within 15 days and offers to issue without one with its warning, never outside the app`
 - `apps/web-app/src/features/activity/payment-detail-documents.test.tsx > PaymentDetailDocuments > shows a full tax document with its buyer and each line's unit price without VAT`

@@ -143,6 +143,10 @@ counting as no permissions.
   its owner has not issued.
 - Since `tax-document/0016` `confirm` also gates saving the buyer of a
   document above 10 000 Kč and issuing one without a buyer.
+- Since `tax-document/0017` `refund` also gates issuing the corrective
+  document of a refund an older app recorded, and `confirm` issuing a
+  refund's corrective document here. Since `tax-document/0018` `refund`
+  also gates cancelling a surplus document.
 - End-to-end tests hold the gates where staff take money, the statistics
   gate and the catalog gate. The remaining action gates (excess
   settlement, confirming a payment or bill despite a cancellation, the bill

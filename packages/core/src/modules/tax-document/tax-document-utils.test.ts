@@ -4,10 +4,11 @@ import { z } from "zod"
 
 import {
   testAccountDocumentFacts,
+  testCorrectiveDocumentContent,
   testDocumentContent,
+  testDocumentId,
   testFactsRowClaim,
   testIssuedDocumentRow,
-  testNonPayerDocumentContent,
   testPaymentDocumentFactsRow,
   testPhone,
   testStandardRate,
@@ -16,12 +17,17 @@ import {
 } from "../../testing/tax-documents.ts"
 import { Dic } from "../legal-entity/legal-entity-types.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
+import type { RefundId } from "../refund/refund-types.ts"
 import {
   NonEmptyString255,
   NonNegativeInteger,
   TimestampMs,
 } from "../shared/schema.ts"
-import type { GivenBuyer } from "./tax-document-types.ts"
+import type {
+  CorrectiveDocumentContent,
+  GivenBuyer,
+  TaxDocumentId,
+} from "./tax-document-types.ts"
 import {
   countDocumentsStillWaiting,
   deriveIssueHereFromByPayment,
@@ -33,6 +39,7 @@ import {
   issueHereFrom,
   offersIssueHere,
   registeredBuyer,
+  surplusCorrectionIds,
   TaxDocumentInputJson,
   toPaymentDocumentFacts,
 } from "./tax-document-utils.ts"
@@ -268,13 +275,12 @@ const view = (
     documents: [],
     facts: keypadSale(),
     salesOfPayment: [],
-    goodsRefunded: 0,
+    reversalsOfPayment: [],
     seenDueAt: undefined,
     ...input,
   })
 
 const payersDocument = testIssuedDocumentRow(testDocumentContent())
-const nonPayersDocument = testIssuedDocumentRow(testNonPayerDocumentContent())
 
 describe("derivePaymentDocumentsView", () => {
   test("shows a payment's document as it was issued, also while documents are off", () => {
@@ -293,7 +299,6 @@ describe("derivePaymentDocumentsView", () => {
         },
       ],
       moneyWithoutDocument: 0,
-      refundNeedsCorrection: false,
     })
   })
 
@@ -374,21 +379,6 @@ describe("derivePaymentDocumentsView", () => {
     ).toMatchObject({ type: "issued", moneyWithoutDocument: 3_000 })
   })
 
-  test("asks a VAT payer for a correction after goods were refunded from a document it cannot read", () => {
-    const unreadable = { ...payersDocument, contentJson: '{"kind":"future"}' }
-
-    expect(
-      view({
-        documents: [unreadable],
-        facts: keypadSale({}, { vatPayer: true }),
-        goodsRefunded: 4_500,
-      })
-    ).toMatchObject({ refundNeedsCorrection: true, moneyWithoutDocument: 0 })
-    expect(
-      view({ documents: [unreadable], goodsRefunded: 4_500 })
-    ).toMatchObject({ refundNeedsCorrection: false })
-  })
-
   test("says how much money arrived after the document", () => {
     expect(
       view({
@@ -403,31 +393,238 @@ describe("derivePaymentDocumentsView", () => {
     ).toMatchObject({ type: "issued", moneyWithoutDocument: 12_000 })
   })
 
-  test("asks for a correction after goods were refunded from a document that states VAT, and for none from a non-payer's", () => {
+  test("lists each corrective document under the document it corrects, with its refund's reversal code and never the sale's", () => {
+    const croissantRefund = createIdFromString<"Refund">(
+      "croissant-refund"
+    ) as RefundId
+    const correction = testIssuedDocumentRow(
+      testCorrectiveDocumentContent(),
+      testPhone,
+      {
+        refundId: croissantRefund,
+        originalDocumentId: testDocumentId("K7QM-2027-000042"),
+      }
+    )
+    const sales = [
+      {
+        accountTransactionId: testTransactionId("card"),
+        extraFrom: null,
+        pok: "pok-of-the-sale",
+      },
+    ]
+
     expect(
-      view({ documents: [payersDocument], goodsRefunded: 4_500 })
-    ).toMatchObject({ refundNeedsCorrection: true })
-    expect(view({ documents: [payersDocument] })).toMatchObject({
-      refundNeedsCorrection: false,
+      view({ documents: [payersDocument, correction], salesOfPayment: sales })
+    ).toMatchObject({
+      type: "issued",
+      documents: [
+        {
+          content: { number: "K7QM-2027-000042" },
+          eetCode: "pok-of-the-sale",
+          corrections: [
+            {
+              deviceId: testPhone,
+              content: {
+                kind: "correctiveTaxDocument",
+                number: "K7QM-2027-000045",
+              },
+              eetCode: null,
+            },
+          ],
+          isCancelled: false,
+        },
+      ],
+      standingDocuments: 1,
+      unreadableDocuments: 0,
     })
     expect(
-      view({ documents: [nonPayersDocument], goodsRefunded: 4_500 })
-    ).toMatchObject({ refundNeedsCorrection: false })
+      view({
+        documents: [payersDocument, correction],
+        salesOfPayment: sales,
+        reversalsOfPayment: [
+          { refundId: croissantRefund, pok: "pok-of-the-reversal" },
+        ],
+      })
+    ).toMatchObject({
+      documents: [{ corrections: [{ eetCode: "pok-of-the-reversal" }] }],
+    })
   })
 
-  test("asks for a correction after goods were refunded from a full tax document, and for none from a receipt without a buyer", () => {
-    const issuedAs = (kind: "fullTaxDocument" | "receiptWithoutBuyer") =>
-      testIssuedDocumentRow(testDocumentContent({ kind }))
+  test("keeps a duplicate cancelled by a corrective document listed, and counts only the standing documents", () => {
+    const duplicate = testIssuedDocumentRow(
+      testDocumentContent({ number: "B2XR-2027-000007" }),
+      testPhone
+    )
+    const cancel = testIssuedDocumentRow(
+      testCorrectiveDocumentContent({
+        number: "B2XR-2027-000008",
+        originalNumber: "B2XR-2027-000007",
+        reason: "duplicate",
+        refundMethod: null,
+      }),
+      testPhone,
+      { originalDocumentId: duplicate.id }
+    )
+
+    expect(view({ documents: [payersDocument, duplicate] })).toMatchObject({
+      standingDocuments: 2,
+    })
+    expect(
+      view({ documents: [payersDocument, duplicate, cancel] })
+    ).toMatchObject({
+      type: "issued",
+      documents: [
+        { content: { number: "K7QM-2027-000042" }, isCancelled: false },
+        {
+          content: { number: "B2XR-2027-000007" },
+          isCancelled: true,
+          corrections: [
+            {
+              content: { number: "B2XR-2027-000008", reason: "duplicate" },
+              eetCode: null,
+            },
+          ],
+        },
+      ],
+      standingDocuments: 1,
+    })
+  })
+
+  test("offers to cancel each standing document of a payment that has two, never one a refund corrected, and none once one is cancelled", () => {
+    const duplicate = testIssuedDocumentRow(
+      testDocumentContent({ number: "B2XR-2027-000007" }),
+      testPhone
+    )
+    const refundsCorrection = testIssuedDocumentRow(
+      testCorrectiveDocumentContent(),
+      testTill,
+      {
+        refundId: createIdFromString<"Refund">("refund") as RefundId,
+        originalDocumentId: payersDocument.id,
+      }
+    )
+    const cancel = testIssuedDocumentRow(
+      testCorrectiveDocumentContent({
+        number: "B2XR-2027-000008",
+        reason: "duplicate",
+        refundMethod: null,
+      }),
+      testPhone,
+      { originalDocumentId: duplicate.id }
+    )
+    const cancellable = (
+      documents: ReadonlyArray<ReturnType<typeof testIssuedDocumentRow>>
+    ) => {
+      const shown = view({ documents })
+      return shown.type === "issued"
+        ? shown.documents.map((document) => document.isCancellable)
+        : []
+    }
+
+    expect(cancellable([payersDocument])).toEqual([false])
+    expect(cancellable([payersDocument, duplicate])).toEqual([true, true])
+    expect(cancellable([payersDocument, duplicate, refundsCorrection])).toEqual(
+      [false, true]
+    )
+    expect(cancellable([payersDocument, duplicate, cancel])).toEqual([
+      false,
+      false,
+    ])
+  })
+
+  test("once no document stands, says what the payment is owed as for a payment without one", () => {
+    const duplicate = testIssuedDocumentRow(
+      testDocumentContent({ number: "B2XR-2027-000007" }),
+      testPhone
+    )
+    const cancelOf = (number: string, originalDocumentId: TaxDocumentId) =>
+      testIssuedDocumentRow(
+        testCorrectiveDocumentContent({
+          number,
+          reason: "duplicate",
+          refundMethod: null,
+        }),
+        testPhone,
+        { originalDocumentId }
+      )
 
     expect(
-      view({ documents: [issuedAs("fullTaxDocument")], goodsRefunded: 4_500 })
-    ).toMatchObject({ refundNeedsCorrection: true })
+      view({
+        documents: [
+          payersDocument,
+          duplicate,
+          cancelOf("B2XR-2027-000008", payersDocument.id),
+          cancelOf("B2XR-2027-000009", duplicate.id),
+        ],
+        seenDueAt: TimestampMs(3_600_000),
+      })
+    ).toMatchObject({
+      type: "issued",
+      standingDocuments: 0,
+      owed: { type: "notIssuedYet", owner: testTill, issueHereFrom: 3_660_000 },
+    })
+    expect(view({ documents: [payersDocument] })).toMatchObject({
+      owed: { type: "none" },
+    })
+  })
+
+  test("counts the money a cancelled duplicate covered as arriving without a document", () => {
+    const secondSettlement = testIssuedDocumentRow(
+      testDocumentContent({
+        number: "B2XR-2027-000007",
+        settlement: {
+          accountTransactionId: testTransactionId("transfer"),
+          coveredTransactionIds: [testTransactionId("transfer")],
+        },
+      }),
+      testPhone
+    )
+    const paidTwice = keypadSale({
+      claims: [
+        testFactsRowClaim("card"),
+        testFactsRowClaim("transfer", { claimedAt: 3_000 }),
+      ],
+    })
+
+    expect(
+      view({ documents: [payersDocument, secondSettlement], facts: paidTwice })
+    ).toMatchObject({ moneyWithoutDocument: 0 })
     expect(
       view({
-        documents: [issuedAs("receiptWithoutBuyer")],
-        goodsRefunded: 4_500,
+        documents: [
+          payersDocument,
+          secondSettlement,
+          testIssuedDocumentRow(
+            testCorrectiveDocumentContent({
+              number: "B2XR-2027-000008",
+              reason: "duplicate",
+              refundMethod: null,
+            }),
+            testPhone,
+            { originalDocumentId: secondSettlement.id }
+          ),
+        ],
+        facts: paidTwice,
       })
-    ).toMatchObject({ refundNeedsCorrection: false })
+    ).toMatchObject({ moneyWithoutDocument: 12_000 })
+  })
+
+  test("says it cannot read a corrective document from a newer app, and still shows the document it corrects", () => {
+    const unreadableCorrection = {
+      ...testIssuedDocumentRow(testCorrectiveDocumentContent(), testPhone, {
+        refundId: createIdFromString<"Refund">("refund") as RefundId,
+        originalDocumentId: payersDocument.id,
+      }),
+      contentJson: '{"kind":"future"}',
+    }
+
+    expect(
+      view({ documents: [payersDocument, unreadableCorrection] })
+    ).toMatchObject({
+      documents: [{ content: { number: "K7QM-2027-000042" }, corrections: [] }],
+      standingDocuments: 1,
+      unreadableDocuments: 1,
+    })
   })
 
   test("without a document says which device issues it, or that none does", () => {
@@ -475,6 +672,106 @@ describe("derivePaymentDocumentsView", () => {
         }),
       })
     ).toEqual({ type: "none" })
+  })
+})
+
+describe("surplusCorrectionIds", () => {
+  const original = testIssuedDocumentRow(testDocumentContent())
+  const correctionOf = (
+    number: string,
+    issuedAtTime: string,
+    content: Parameters<typeof testCorrectiveDocumentContent>[0],
+    refundId: RefundId | null
+  ) =>
+    testIssuedDocumentRow(
+      testCorrectiveDocumentContent({ number, issuedAtTime, ...content }),
+      testPhone,
+      { refundId, originalDocumentId: original.id }
+    )
+  const wholeCancel: Partial<CorrectiveDocumentContent> = {
+    reason: "duplicate",
+    refundMethod: null,
+    lines: [],
+    recap: [
+      {
+        ratePercentage: 2100,
+        rateName: "Základní",
+        base: -5_372,
+        tax: -1_128,
+        total: -6_500,
+      },
+      {
+        ratePercentage: 1200,
+        rateName: "Snížená",
+        base: -8_036,
+        tax: -964,
+        total: -9_000,
+      },
+    ],
+    total: -15_500,
+  }
+  const croissantRefund = createIdFromString<"Refund">("croissant") as RefundId
+
+  test("finds nothing for corrections within what the document listed", () => {
+    expect(
+      surplusCorrectionIds([
+        original,
+        correctionOf("K7QM-2027-000045", "10:00", {}, croissantRefund),
+      ])
+    ).toEqual(new Set())
+  })
+
+  test("a document cancelled twice: the later cancel is the surplus", () => {
+    const later = correctionOf("B2XR-2027-000009", "10:05", wholeCancel, null)
+
+    expect(
+      surplusCorrectionIds([
+        original,
+        later,
+        correctionOf("K7QM-2027-000045", "10:00", wholeCancel, null),
+      ])
+    ).toEqual(new Set([later.id]))
+  })
+
+  test("a refund corrected twice: the later correction is the surplus", () => {
+    const later = correctionOf("B2XR-2027-000009", "10:05", {}, croissantRefund)
+
+    expect(
+      surplusCorrectionIds([
+        original,
+        correctionOf("K7QM-2027-000045", "10:00", {}, croissantRefund),
+        later,
+      ])
+    ).toEqual(new Set([later.id]))
+  })
+
+  test("of two corrections of one refund issued in the same minute, the one whose number sorts first by its characters stands, in whatever order they arrive", () => {
+    const first = correctionOf("CH3K-2027-000045", "10:00", {}, croissantRefund)
+    const second = correctionOf(
+      "HZ7M-2027-000045",
+      "10:00",
+      {},
+      croissantRefund
+    )
+
+    for (const documents of [
+      [original, first, second],
+      [original, second, first],
+    ]) {
+      expect(surplusCorrectionIds(documents)).toEqual(new Set([second.id]))
+    }
+  })
+
+  test("a cancel beside a refund's correction corrects more than the document listed, and is the surplus", () => {
+    const cancel = correctionOf("B2XR-2027-000009", "10:05", wholeCancel, null)
+
+    expect(
+      surplusCorrectionIds([
+        original,
+        correctionOf("K7QM-2027-000045", "10:00", {}, croissantRefund),
+        cancel,
+      ])
+    ).toEqual(new Set([cancel.id]))
   })
 })
 
@@ -540,6 +837,7 @@ describe("derivePaymentDocumentMarks", () => {
       derivePaymentDocumentMarks({
         undocumented: [withoutRate],
         twiceDocumented: [{ paymentId: twice }],
+        twiceCorrected: [],
         account: testAccountDocumentFacts({ vatPayer: true }),
       })
     ).toEqual(
@@ -552,6 +850,7 @@ describe("derivePaymentDocumentMarks", () => {
       derivePaymentDocumentMarks({
         undocumented: [withoutRate],
         twiceDocumented: [],
+        twiceCorrected: [],
         account: testAccountDocumentFacts(),
       })
     ).toEqual(new Map())

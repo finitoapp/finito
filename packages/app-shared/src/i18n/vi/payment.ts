@@ -32,6 +32,16 @@ export const viPayment = {
   "paymentDetail.taxDocument.buyer.save": "Lưu người mua",
   "paymentDetail.taxDocument.buyer.seat": "Trụ sở",
   "paymentDetail.taxDocument.buyer.title": "Người mua",
+  "paymentDetail.taxDocument.cancel": "Hủy chứng từ này",
+  "paymentDetail.taxDocument.twoNotCancellable":
+    "Khoản thanh toán này có hai chứng từ. Cả hai đều có hiệu lực như đã phát hành và không thể hủy chứng từ nào tại đây. Hãy sửa chứng từ thừa bên ngoài ứng dụng.",
+  "paymentDetail.taxDocument.surplusCorrection":
+    "Chứng từ điều chỉnh {number} là thừa: nó điều chỉnh một khoản hoàn tiền hoặc một lần hủy lần thứ hai, hoặc nhiều hơn chứng từ gốc đã ghi. Hãy điều chỉnh nó bên ngoài ứng dụng.",
+  "paymentDetail.taxDocument.cancelConfirm.title": "Hủy chứng từ này?",
+  "paymentDetail.taxDocument.cancelConfirm.description":
+    "Chứng từ {number} sẽ nhận một chứng từ điều chỉnh cho toàn bộ số tiền, phát hành trên thiết bị này. Bản thân chứng từ vẫn giữ nguyên như đã phát hành.",
+  "paymentDetail.taxDocument.cancelConfirm.confirm": "Hủy chứng từ",
+  "paymentDetail.taxDocument.cancelConfirm.cancel": "Giữ lại",
   "paymentDetail.taxDocument.chooseRates": "Chọn mức VAT",
   "paymentDetail.taxDocument.dueWithin15Days":
     "Chứng từ thuế phải được phát hành trong vòng 15 ngày kể từ khi thanh toán.",
@@ -48,6 +58,8 @@ export const viPayment = {
     "Thiết bị này sẽ phát hành chứng từ.",
   "paymentDetail.taxDocument.moneyAfter":
     "{amount} đã đến sau khi phát hành chứng từ và không có chứng từ.",
+  "paymentDetail.taxDocument.notCancellable":
+    "Không thể hủy chứng từ này nữa: khoản thanh toán không có hai chứng từ, hoặc một khoản hoàn tiền đã điều chỉnh nó.",
   "paymentDetail.taxDocument.notIssuedBy.device":
     "Thiết bị {device} chưa phát hành chứng từ cho khoản thanh toán này.",
   "paymentDetail.taxDocument.notIssuedBy.noDevice":
@@ -64,11 +76,9 @@ export const viPayment = {
   "paymentDetail.taxDocument.printSent": "Đã gửi đến máy in.",
   "paymentDetail.taxDocument.rateOfLine":
     "{name} đã được bán mà không có mức VAT. Hãy chọn mức thuế để ghi trên chứng từ.",
-  "paymentDetail.taxDocument.refundCorrection":
-    "Nếu khoản hoàn tiền trả lại hàng hóa, hãy sửa chứng từ này bên ngoài ứng dụng trong vòng 15 ngày kể từ khi hoàn tiền.",
   "paymentDetail.taxDocument.title": "Chứng từ",
   "paymentDetail.taxDocument.two":
-    "Khoản thanh toán này có hai chứng từ. Cả hai đều có hiệu lực như đã phát hành. Hãy sửa chứng từ thừa bên ngoài ứng dụng.",
+    "Khoản thanh toán này có hai chứng từ. Cả hai đều có hiệu lực như đã phát hành. Hãy hủy chứng từ thừa.",
   "paymentDetail.taxDocument.unreadable":
     "Phiên bản ứng dụng này không đọc được một chứng từ của khoản thanh toán. Hãy cập nhật ứng dụng.",
   "paymentDetail.taxDocument.wait.buyer":
@@ -260,6 +270,7 @@ export const viPayment = {
   "paymentHistory.billUnderpaid": "Đơn trả thiếu",
   "paymentHistory.documentNotIssued": "Chưa phát hành chứng từ",
   "paymentHistory.documentWaits": "Chứng từ đang chờ",
+  "paymentHistory.surplusCorrection": "Điều chỉnh thừa",
   "paymentHistory.twoDocuments": "Hai chứng từ",
   "paymentHistory.empty.description":
     "Các yêu cầu thanh toán đã tạo sẽ hiện ở đây.",
@@ -638,5 +649,27 @@ export const viPayment = {
   "refundDetail.qerko.title": "Qua Qerko",
   "refundDetail.qerko.description":
     "Qerko đã hủy thanh toán và trả tiền lại cho khách.",
+  "refundDetail.correction.title": "Chứng từ điều chỉnh",
+  "refundDetail.correction.offered":
+    "Khoản hoàn tiền này được ghi trước khi ứng dụng phát hành chứng từ điều chỉnh. Hãy phát hành tại đây, trừ khi chứng từ đã được điều chỉnh bên ngoài ứng dụng.",
+  "refundDetail.correction.issue": "Phát hành chứng từ điều chỉnh",
+  "refundDetail.correction.issuedBy.device":
+    "Thiết bị {device} sẽ phát hành chứng từ điều chỉnh cho khoản hoàn tiền này.",
+  "refundDetail.correction.issuedBy.noDevice":
+    "Không thiết bị nào tự phát hành chứng từ điều chỉnh cho khoản hoàn tiền này. Hãy phát hành tại đây khi ứng dụng đề xuất.",
+  "refundDetail.correction.issuedBy.otherDevice":
+    "Một thiết bị khác sẽ phát hành chứng từ điều chỉnh cho khoản hoàn tiền này.",
+  "refundDetail.correction.issuedBy.thisDevice":
+    "Thiết bị này sẽ phát hành chứng từ điều chỉnh.",
+  "refundDetail.correction.notIssuedBy.device":
+    "Thiết bị {device} chưa phát hành chứng từ điều chỉnh cho khoản hoàn tiền này.",
+  "refundDetail.correction.notIssuedBy.noDevice":
+    "Chưa có thiết bị nào phát hành chứng từ điều chỉnh cho khoản hoàn tiền này.",
+  "refundDetail.correction.notIssuedBy.otherDevice":
+    "Một thiết bị khác chưa phát hành chứng từ điều chỉnh cho khoản hoàn tiền này.",
+  "refundDetail.correction.notIssuedBy.thisDevice":
+    "Thiết bị này chưa phát hành chứng từ điều chỉnh.",
+  "refundDetail.correction.unreadable":
+    "Phiên bản ứng dụng này không đọc được chứng từ điều chỉnh của khoản hoàn tiền này. Hãy cập nhật ứng dụng.",
   "refundDetail.lines.title": "Mặt hàng",
 } satisfies Record<keyof typeof enPayment, string>

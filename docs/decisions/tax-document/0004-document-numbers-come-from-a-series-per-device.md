@@ -38,7 +38,7 @@ before its documents synced.
   serial, write the row and wait for the write to complete. Two tabs of one
   device then never take the same serial.
 - Inside the lock the device asks whether the payment has a document
-  through a query no screen reads (`documentIdsOfPaymentQuery`), and takes
+  through a query no screen reads (`standingDocumentIdsOfPaymentQuery`), and takes
   the payment's facts from the query of undocumented payments. Evolu answers
   a query a tab already loaded from that tab's cache until the tab writes or
   another tab's write is announced to it, so a query a screen keeps loaded
@@ -64,6 +64,11 @@ before its documents synced.
 - EET keeps receiving the payment's id as its pořadové číslo, not the
   document's number: the sale is often created before the document and
   exists where documents are off.
+- Since `tax-document/0017` a corrective document takes its number from the
+  same series, and inside the lock its refund's correction is looked for
+  through `documentIdsOfRefundQuery`. Since `tax-document/0018` a cancel
+  reads the payment's documents again through
+  `documentsBesideDocumentQuery`.
 
 ## Enforced by
 

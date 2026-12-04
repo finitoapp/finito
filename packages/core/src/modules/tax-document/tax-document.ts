@@ -3,6 +3,7 @@ import { z } from "zod"
 
 import { DeviceId } from "../device/device-types.ts"
 import { PaymentId } from "../payment/payment-types.ts"
+import { RefundId } from "../refund/refund-types.ts"
 import { type InferTable, PositiveIntegerSchema } from "../shared/schema.ts"
 import { TaxDocumentId, TaxDocumentInputId } from "./tax-document-types.ts"
 
@@ -13,6 +14,8 @@ export const taxDocument = {
   year: PositiveIntegerSchema,
   serial: PositiveIntegerSchema,
   contentJson: z.string(),
+  refundId: RefundId.nullable(),
+  originalDocumentId: TaxDocumentId.nullable(),
 } as const
 
 export type TaxDocumentRow = InferTable<typeof taxDocument>
@@ -28,6 +31,10 @@ export const taxDocumentIndexes = ((create) => [
   create("taxDocument_deviceId_year_serial")
     .on("taxDocument")
     .columns(["deviceId", "year", "serial"]),
+  create("taxDocument_refundId").on("taxDocument").column("refundId"),
+  create("taxDocument_originalDocumentId")
+    .on("taxDocument")
+    .column("originalDocumentId"),
   create("taxDocumentInput_paymentId")
     .on("taxDocumentInput")
     .column("paymentId"),

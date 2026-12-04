@@ -200,6 +200,17 @@ where it is specified; the specification wins over this page.
   language of the app (`documentText`). Not the **receipt** Qerko draws for
   its customer (`qerko/0016`), not an EET sale, and not a print, which only
   shows it.
+- **Corrective document** (`taxDocument` with an `originalDocumentId`,
+  `docs/decisions/tax-document/0017`): a document that corrects another
+  one: an "Opravný daňový doklad" of a tax document or a "Doklad o vrácení
+  platby" of a receipt, with negative differences. A refund's corrective
+  document names the refund (`refundId`). One without a refund is the
+  cancel of a surplus document (`docs/decisions/tax-document/0018`). Not a
+  refund, which is money given back and corrects nothing by itself.
+- **Standing document**: a payment's document that corrects nothing and
+  was not cancelled. Only standing documents count as a payment's
+  documents: for "a payment has two documents", for what the bill's other
+  payments paid, and for whether a device may still issue one.
 - **Buyer** (`DocumentBuyer`, "Odběratel" on the document) — the business a
   "Daňový doklad" names: its name, its sídlo and its DIČ, which staff types
   or the form fills from ARES by the buyer's IČO. The IČO only finds it and

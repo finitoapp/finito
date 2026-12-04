@@ -6,6 +6,7 @@ import {
 } from "../../integrations/escpos/escpos-charsets.ts"
 import { RECEIPT_LINE_WIDTH } from "../../integrations/escpos/escpos-encoder.ts"
 import {
+  testCorrectiveDocumentContent,
   testDocumentContent,
   testNonPayerDocumentContent,
 } from "../../testing/tax-documents.ts"
@@ -190,6 +191,75 @@ const partyWithoutABuyer = testDocumentContent({
   paymentMethod: "card",
 })
 
+const croissantRefunded = testCorrectiveDocumentContent({
+  seller,
+  number: "K7QM-2027-000045",
+  originalNumber: "K7QM-2027-000042",
+  issuedOn: "2027-03-16",
+  issuedAtTime: "10:12",
+  correctedOn: "2027-03-16",
+  lines: [line("Croissant", -1, -4_500, 1200)],
+  recap: [recapRow(1200, -4_018, -482, -4_500)],
+  total: -4_500,
+  refundMethod: "cash",
+})
+
+const partOfTheDinnerRefunded = testCorrectiveDocumentContent({
+  seller,
+  number: "K7QM-2027-000046",
+  originalNumber: "K7QM-2027-000040",
+  issuedOn: "2027-03-16",
+  issuedAtTime: "11:40",
+  correctedOn: "2027-03-16",
+  buyer: dinnerWithItsBuyer.buyer,
+  corrects: "partOfPayment",
+  lines: [],
+  recap: [recapRow(2100, -100_000, -21_000, -121_000)],
+  total: -121_000,
+  refundMethod: "card",
+})
+
+const nonPayersEspressoRefunded = testCorrectiveDocumentContent({
+  kind: "refundReceipt",
+  seller: nonPayersReceipt.seller,
+  number: "M3T8-2027-000019",
+  originalNumber: "M3T8-2027-000017",
+  issuedOn: "2027-03-16",
+  issuedAtTime: "09:15",
+  correctedOn: "2027-03-16",
+  lines: [line("Espresso", -1, -6_500, null)],
+  recap: [],
+  total: -6_500,
+  refundMethod: "cash",
+})
+
+const duplicateCancelled = testCorrectiveDocumentContent({
+  seller,
+  number: "B2XR-2027-000008",
+  originalNumber: "B2XR-2027-000007",
+  issuedOn: "2027-03-16",
+  issuedAtTime: "12:05",
+  correctedOn: "2027-03-16",
+  reason: "duplicate",
+  lines: [
+    line("Espresso", -1, -6_500, 2100),
+    line("Croissant", -2, -9_000, 1200),
+  ],
+  recap: [
+    recapRow(2100, -5_372, -1_128, -6_500),
+    recapRow(1200, -8_036, -964, -9_000),
+  ],
+  total: -15_500,
+  refundMethod: null,
+})
+
+const corrections = [
+  croissantRefunded,
+  partOfTheDinnerRefunded,
+  nonPayersEspressoRefunded,
+  duplicateCancelled,
+]
+
 const samples = [
   paidByTransferTheNextDay,
   paidInCash,
@@ -197,6 +267,7 @@ const samples = [
   dinnerWithItsBuyer,
   dinnerWithWaterAndABook,
   partyWithoutABuyer,
+  ...corrections,
 ]
 
 const logo: PrintRaster = {
@@ -681,6 +752,141 @@ Sazba   Základ      DPH   Celkem
       "b3a09b52-7c87-4014-a496-",
       "4c7a53cf9125-03",
     ])
+  })
+
+  test("a refund of one croissant by items prints an Opravný daňový doklad with the original's number and each figure negative", () => {
+    expect(printed(croissantRefunded)).toBe(`         Kavárna U Lípy
+       Lípa Gastro s.r.o.
+   Dlouhá 12, 110 00 Praha 1
+         IČO: 25596641
+        DIČ: CZ25596641
+  C 123456 vedená u Městského
+         soudu v Praze
+--------------------------------
+     Opravný daňový doklad
+Číslo: K7QM-2027-000045
+K dokladu: K7QM-2027-000042
+Vystaveno: 16. 3. 2027 10:12
+Den opravy: 16. 3. 2027
+Důvod: Vrácení platby
+--------------------------------
+Croissant
+  -1 x 45,00  DPH 12 %    -45,00
+--------------------------------
+Sazba   Základ      DPH   Celkem
+12 %    -40,18    -4,82   -45,00
+--------------------------------
+Rozdíl celkem          -45,00 Kč
+Vráceno: hotově`)
+  })
+
+  test("a refund by amount of a full tax document prints its buyer, one row Vrácení části platby and the recap as labeled rows", () => {
+    expect(printed(partOfTheDinnerRefunded)).toBe(`         Kavárna U Lípy
+       Lípa Gastro s.r.o.
+   Dlouhá 12, 110 00 Praha 1
+         IČO: 25596641
+        DIČ: CZ25596641
+  C 123456 vedená u Městského
+         soudu v Praze
+--------------------------------
+     Opravný daňový doklad
+Číslo: K7QM-2027-000046
+K dokladu: K7QM-2027-000040
+Vystaveno: 16. 3. 2027 11:40
+Den opravy: 16. 3. 2027
+Důvod: Vrácení platby
+--------------------------------
+Odběratel:
+Firma a.s.
+Dlouhá 1, 110 00 Praha 1
+DIČ: CZ12345678
+--------------------------------
+Vrácení části platby
+--------------------------------
+DPH 21 %
+  Základ               -1 000,00
+  DPH                    -210,00
+  Celkem               -1 210,00
+--------------------------------
+Rozdíl celkem       -1 210,00 Kč
+Vráceno: kartou`)
+  })
+
+  test("a non-payer's refund prints a Doklad o vrácení platby with Den vrácení and Vráceno celkem, and no VAT", () => {
+    expect(printed(nonPayersEspressoRefunded)).toBe(`         Kavárna U Lípy
+          Jana Lípová
+   Dlouhá 12, 110 00 Praha 1
+         IČO: 25596641
+          Neplátce DPH
+     Fyzická osoba zapsaná
+   v živnostenském rejstříku
+--------------------------------
+    Doklad o vrácení platby
+Číslo: M3T8-2027-000019
+K dokladu: M3T8-2027-000017
+Vystaveno: 16. 3. 2027 9:15
+Den vrácení: 16. 3. 2027
+Důvod: Vrácení platby
+--------------------------------
+Espresso
+  -1 x 65,00              -65,00
+--------------------------------
+Vráceno celkem         -65,00 Kč
+Vráceno: hotově`)
+  })
+
+  test("a cancelled duplicate prints Důvod: Duplicitní doklad and no row saying how money went back", () => {
+    const rows = printed(duplicateCancelled)
+
+    expect(rows).toContain(`Číslo: B2XR-2027-000008
+K dokladu: B2XR-2027-000007
+Vystaveno: 16. 3. 2027 12:05
+Den opravy: 16. 3. 2027
+Důvod: Duplicitní doklad
+--------------------------------
+Espresso
+  -1 x 65,00  DPH 21 %    -65,00
+Croissant
+  -2 x 45,00  DPH 12 %    -90,00`)
+    expect(rows.endsWith("Rozdíl celkem         -155,00 Kč")).toBe(true)
+    expect(rows).not.toContain("Vráceno:")
+  })
+
+  test("the business and the total of each corrective document print large, its heading strong, and every other row plain", () => {
+    expect(rowsThatStandOut(croissantRefunded)).toEqual([
+      { weight: "large", row: "         Kavárna U Lípy" },
+      { weight: "strong", row: "     Opravný daňový doklad" },
+      { weight: "large", row: "Rozdíl celkem          -45,00 Kč" },
+    ])
+    expect(rowsThatStandOut(partOfTheDinnerRefunded)).toEqual([
+      { weight: "large", row: "         Kavárna U Lípy" },
+      { weight: "strong", row: "     Opravný daňový doklad" },
+      { weight: "large", row: "Rozdíl celkem       -1 210,00 Kč" },
+    ])
+    expect(rowsThatStandOut(nonPayersEspressoRefunded)).toEqual([
+      { weight: "large", row: "         Kavárna U Lípy" },
+      { weight: "strong", row: "    Doklad o vrácení platby" },
+      { weight: "large", row: "Vráceno celkem         -65,00 Kč" },
+    ])
+  })
+
+  test("every negative amount of a corrective document is written with the hyphen-minus", () => {
+    for (const correction of corrections) {
+      const rows = printed(correction)
+      expect(rows).toMatch(/-\d/u)
+      expect(rows).not.toMatch(/[\u2010-\u2015\u2212]/u)
+    }
+  })
+
+  test("a difference of 45 Kč back prints as -45,00 in every printer characters option", () => {
+    for (const charset of receiptPrinterCharsets) {
+      const rows = documentPrintRows(croissantRefunded, null, null).map((row) =>
+        toPrinterText(asPrinted(row), charset)
+      )
+
+      expect(rows).toContain("  -1 x 45,00  DPH 12 %    -45,00")
+      expect(rows.join("\n")).toContain("-45,00 K")
+    }
   })
 
   test("an account's image heads the print, and the whole seller follows it as text", () => {
