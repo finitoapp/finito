@@ -1,7 +1,12 @@
-import { type Task, testCreateRun } from "@evolu/common"
+import { err, type Task, testCreateRun } from "@evolu/common"
 import { describe, expect, test } from "vitest"
 import { z } from "zod"
 import { deriveDeviceAccountId } from "../../evolu/device-account.ts"
+import {
+  createAresApiDep,
+  lookUpAresIdentity,
+} from "../../integrations/ares/ares-client.ts"
+import { createFakeAres } from "../../integrations/ares/fake-ares.ts"
 import { createQerkoApiDep } from "../../integrations/qerko/qerko-client.ts"
 import { createQerkoConnectionStatusDep } from "../../integrations/qerko/qerko-connection-status.ts"
 import type { QerkoWirePayment } from "../../integrations/qerko/qerko-rpc.ts"
@@ -46,6 +51,7 @@ import {
   setLegalEntity,
   switchDocumentsOff,
 } from "../../modules/legal-entity/legal-entity-actions.ts"
+import { Ico } from "../../modules/legal-entity/legal-entity-types.ts"
 import { legalEntityId } from "../../modules/legal-entity/legal-entity-utils.ts"
 import {
   cancelPayment,
@@ -72,10 +78,12 @@ import {
   PositiveNumber,
 } from "../../modules/shared/schema.ts"
 import {
+  giveBuyer,
   giveLineRates,
   issueDueTaxDocuments,
   issueTaxDocument,
   issueTaxDocumentHere,
+  issueWithoutBuyer,
   loadAccountDocumentFacts,
   loadDocumentsOverview,
 } from "../../modules/tax-document/tax-document-actions.ts"
@@ -99,6 +107,7 @@ import {
   derivePaymentDocumentState,
   documentMarksAt,
   readDocumentContent,
+  registeredBuyer,
   TaxDocumentInputJson,
   toPaymentDocumentFacts,
 } from "../../modules/tax-document/tax-document-utils.ts"
@@ -1015,12 +1024,12 @@ const ratesFor = async (
   }))
 }
 
-const runOn = async <T>(
+const resultOn = async <T, E>(
   context: EetTestContext,
   deviceId: DeviceId,
-  task: Task<T, never, AppBackgroundJobContext>,
+  task: Task<T, E, AppBackgroundJobContext>,
   seenDue?: SeenDueDocumentsStore
-): Promise<T> => {
+) => {
   await using device = await createTestDeviceAccountDep()
   await using run = testCreateRun(
     jobDepsOf(context, {
@@ -1029,7 +1038,19 @@ const runOn = async <T>(
       seenDue,
     })
   )
-  return await run.ok(task)
+  return await run(task)
+}
+
+const runOn = async <T, E>(
+  context: EetTestContext,
+  deviceId: DeviceId,
+  task: Task<T, E, AppBackgroundJobContext>,
+  seenDue?: SeenDueDocumentsStore
+): Promise<T> => {
+  const result = await resultOn(context, deviceId, task, seenDue)
+  if (!result.ok)
+    throw new Error(`The task failed: ${JSON.stringify(result.error)}`)
+  return result.value
 }
 
 const inputArrivesBySync = async (
@@ -1240,7 +1261,7 @@ describe("tax document issuing job: staff gives the rate a line lacks", () => {
         deviceId: tablet,
         givenAt: context.clock.date.now().getTime(),
         lineRates: [],
-        buyer: { name: "Odběratel s.r.o." },
+        namedItems: [{ itemId: "polevka", quantity: 1 }],
       })
     )
 
@@ -1261,7 +1282,7 @@ describe("tax document issuing job: staff gives the rate a line lacks", () => {
       deviceId: phone,
       givenAt: context.clock.date.now().getTime(),
       lineRates,
-      buyer: { name: "Odběratel s.r.o." },
+      namedItems: [{ itemId: "polevka", quantity: 1 }],
     })
   }, 15_000)
 
@@ -1280,9 +1301,18 @@ describe("tax document issuing job: staff gives the rate a line lacks", () => {
     })
     await inputArrivesBySync(context, paymentId, unreadable)
 
-    expect(
-      await runOn(context, phone, giveLineRates({ paymentId, lineRates }))
-    ).toBeNull()
+    for (const give of [
+      giveLineRates({ paymentId, lineRates }),
+      giveBuyer({
+        paymentId,
+        buyer: { name: "Firma a.s.", seat: "Dlouhá 1, Praha", dic: null },
+      }),
+      issueWithoutBuyer(paymentId),
+    ]) {
+      expect(await resultOn(context, phone, give)).toEqual(
+        err({ type: "UnreadableDocumentInput", paymentId })
+      )
+    }
 
     const [payment] = await context.deps.evolu.loadQuery(
       paymentDocumentFactsQuery(paymentId)
@@ -1316,6 +1346,290 @@ describe("tax document issuing job: staff gives the rate a line lacks", () => {
       .toMatchObject([
         { deviceId: phone, content: { lines: [{ ratePercentage: 2100 }] } },
       ])
+  }, 15_000)
+})
+
+describe("tax document issuing job: the buyer above 10 000 Kč", () => {
+  const firma = {
+    name: "Firma a.s.",
+    seat: "Dlouhá 1, 110 00 Praha 1",
+    dic: "CZ12345678",
+  }
+
+  const settledAboveTheLimit = async (
+    context: EetTestContext,
+    { amount = 1_240_000, keypadRate = true } = {}
+  ) => {
+    await switchDocumentsOn(context, { vatPayer: true })
+    const { standard } = await createRates(context)
+    if (keypadRate) {
+      await using run = testCreateRun(context.deps)
+      await run.ok(setKeypadTaxRate(standard))
+    }
+    const paymentId = await createTestPayment(context, { amount })
+    await settleInCash(context, paymentId)
+    return { paymentId, standard }
+  }
+
+  const inputOf = async (context: EetTestContext, paymentId: PaymentId) => {
+    const [payment] = await context.deps.evolu.loadQuery(
+      paymentDocumentFactsQuery(paymentId)
+    )
+    if (payment === undefined) throw new Error("No payment.")
+    await using run = testCreateRun(context.deps)
+    return toPaymentDocumentFacts(
+      payment,
+      await run.ok(loadAccountDocumentFacts())
+    ).input
+  }
+
+  test("the device where staff saves the buyer issues the document at once, with its own series number, and the till issues none", async () => {
+    await using context = await createEetTestContext()
+    const { paymentId } = await settledAboveTheLimit(context)
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    expect(await documentsOf(context, paymentId)).toEqual([])
+
+    const issued = await runOn(
+      context,
+      phone,
+      giveBuyer({ paymentId, buyer: firma })
+    )
+
+    expect(issued).not.toBeNull()
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    expect(await documentsOf(context, paymentId)).toMatchObject([
+      {
+        deviceId: phone,
+        content: {
+          kind: "fullTaxDocument",
+          number: `${deriveSeriesCode(phone, 0)}-2026-000001`,
+          buyer: firma,
+          lines: [{ unitAmountWithoutVat: 1_024_793, ratePercentage: 2100 }],
+        },
+      },
+    ])
+  }, 15_000)
+
+  test("the device where staff chooses no buyer issues a receipt that states no VAT at once", async () => {
+    await using context = await createEetTestContext()
+    const { paymentId } = await settledAboveTheLimit(context, {
+      amount: 2_500_000,
+    })
+
+    await runOn(context, phone, issueWithoutBuyer(paymentId))
+
+    expect(await documentsOf(context, paymentId)).toMatchObject([
+      {
+        deviceId: phone,
+        content: {
+          kind: "receiptWithoutBuyer",
+          lines: [{ ratePercentage: null, rateName: null }],
+          recap: [],
+        },
+      },
+    ])
+  }, 15_000)
+
+  test("a buyer saved after a lookup by its IČO holds no IČO, in its input or on its document", async () => {
+    await using context = await createEetTestContext()
+    const { paymentId } = await settledAboveTheLimit(context)
+    const ares = createFakeAres()
+    await using lookup = testCreateRun({
+      ...createAresApiDep(),
+      fetch: async (input: RequestInfo | URL) =>
+        (await ares.fetch(input)) ?? new Response("offline", { status: 503 }),
+    })
+    const ico = Ico("88403173")
+    const registered = registeredBuyer(
+      await lookup.orThrow(lookUpAresIdentity(ico))
+    )
+    const filledForm = {
+      ico,
+      name: registered.name ?? "",
+      seat: registered.seat ?? "",
+      dic: registered.dic,
+    }
+
+    await runOn(context, phone, giveBuyer({ paymentId, buyer: filledForm }))
+
+    const saved = {
+      name: "Firma a.s.",
+      seat: "Dlouhá 1, 110 00 Praha 1",
+      dic: "CZ88403173",
+    }
+    expect((await inputOf(context, paymentId))?.buyer).toEqual(saved)
+    expect((await documentsOf(context, paymentId))[0]?.content?.buyer).toEqual(
+      saved
+    )
+  }, 15_000)
+
+  test("of two devices that save a buyer at once, one device's whole input stands and that device issues", async () => {
+    await using context = await createEetTestContext()
+    const { paymentId } = await settledAboveTheLimit(context)
+    await anotherDeviceEmptiesTheIco(context)
+    const { evolu } = context.deps
+
+    await runOn(context, phone, giveBuyer({ paymentId, buyer: firma }))
+    evolu.setMutationBackdate(Date.now() - 60_000)
+    await runOn(context, tablet, issueWithoutBuyer(paymentId))
+    evolu.setMutationBackdate(null)
+    await using run = testCreateRun(context.deps)
+    await run.orThrow(saveBusinessIdentity({ ico: testBusinessIdentity.ico }))
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    await runOn(context, tablet, issueDueTaxDocuments())
+    expect(await documentsOf(context, paymentId)).toEqual([])
+    await runOn(context, phone, issueDueTaxDocuments())
+
+    expect(await documentsOf(context, paymentId)).toMatchObject([
+      { deviceId: phone, content: { kind: "fullTaxDocument", buyer: firma } },
+    ])
+  }, 20_000)
+
+  test("rates given over a buyer a newer app wrote keep what this app does not know of the buyer, and the document holds what it knows", async () => {
+    await using context = await createEetTestContext()
+    const { paymentId, standard } = await settledAboveTheLimit(context, {
+      keypadRate: false,
+    })
+    const lineRates = await ratesFor(context, paymentId, () => standard)
+    const buyerOfANewerApp = { ...firma, branch: "Brno" }
+    await inputArrivesBySync(
+      context,
+      paymentId,
+      JSON.stringify({
+        deviceId: tablet,
+        givenAt: context.clock.date.now().getTime(),
+        lineRates: [],
+        buyer: buyerOfANewerApp,
+      })
+    )
+
+    await runOn(context, phone, giveLineRates({ paymentId, lineRates }))
+
+    expect((await inputOf(context, paymentId))?.buyer).toEqual(buyerOfANewerApp)
+    expect((await documentsOf(context, paymentId))[0]?.content?.buyer).toEqual(
+      firma
+    )
+  }, 15_000)
+
+  test("a saved buyer cannot be changed once a document was issued from it", async () => {
+    await using context = await createEetTestContext()
+    const { paymentId } = await settledAboveTheLimit(context)
+    await runOn(context, phone, giveBuyer({ paymentId, buyer: firma }))
+
+    expect(
+      await runOn(
+        context,
+        tablet,
+        giveBuyer({
+          paymentId,
+          buyer: {
+            name: "Jiná firma s.r.o.",
+            seat: "Krátká 2, Brno",
+            dic: null,
+          },
+        })
+      )
+    ).toBeNull()
+    expect(
+      await runOn(context, tablet, issueWithoutBuyer(paymentId))
+    ).toBeNull()
+
+    expect(await inputOf(context, paymentId)).toMatchObject({
+      deviceId: phone,
+      buyer: firma,
+    })
+    expect(await documentsOf(context, paymentId)).toMatchObject([
+      { deviceId: phone, content: { buyer: firma } },
+    ])
+  }, 15_000)
+
+  test("a payment that also lacks a rate is issued by the device of the last input once both are given, with what each gave", async () => {
+    await using context = await createEetTestContext()
+    const { paymentId, standard } = await settledAboveTheLimit(context, {
+      keypadRate: false,
+    })
+    const lineRates = await ratesFor(context, paymentId, () => standard)
+
+    expect(
+      await runOn(
+        context,
+        context.deviceId,
+        giveLineRates({ paymentId, lineRates })
+      )
+    ).toBeNull()
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    expect(await documentsOf(context, paymentId)).toEqual([])
+
+    await runOn(context, phone, giveBuyer({ paymentId, buyer: firma }))
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+
+    expect(await documentsOf(context, paymentId)).toMatchObject([
+      {
+        deviceId: phone,
+        content: {
+          kind: "fullTaxDocument",
+          buyer: firma,
+          lines: [{ name: "Zboží a služby", ratePercentage: 2100 }],
+        },
+      },
+    ])
+  }, 20_000)
+
+  test("the till that settled the payment issues nothing when the buyer reaches it before the document", async () => {
+    await using context = await createEetTestContext()
+    const { paymentId } = await settledAboveTheLimit(context)
+
+    await inputArrivesBySync(
+      context,
+      paymentId,
+      z.encode(TaxDocumentInputJson, {
+        deviceId: phone,
+        givenAt: context.clock.date.now().getTime(),
+        lineRates: [],
+        buyer: firma,
+      })
+    )
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+
+    expect(await documentsOf(context, paymentId)).toEqual([])
+  }, 15_000)
+
+  test("goods of 9 800 Kč with a 500 Kč tip get a simplified document without waiting for a buyer", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context, { vatPayer: true })
+    const { standard } = await createRates(context)
+    await using run = testCreateRun(context.deps)
+    await run.ok(setKeypadTaxRate(standard))
+    const paymentId = await createTestPayment(context, {
+      amount: 1_030_000,
+      tipAmount: 50_000,
+    })
+    await settleInCash(context, paymentId)
+
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+
+    expect(await documentsOf(context, paymentId)).toMatchObject([
+      {
+        content: {
+          kind: "simplifiedTaxDocument",
+          goodsTotal: 980_000,
+          tip: 50_000,
+        },
+      },
+    ])
+  }, 15_000)
+
+  test("a non-payer's payment of 25 000 Kč gets a receipt without waiting for a buyer", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    const paymentId = await createTestPayment(context, { amount: 2_500_000 })
+    await settleInCash(context, paymentId)
+
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+
+    expect(await documentsOf(context, paymentId)).toMatchObject([
+      { content: { kind: "receipt", goodsTotal: 2_500_000 } },
+    ])
   }, 15_000)
 })
 

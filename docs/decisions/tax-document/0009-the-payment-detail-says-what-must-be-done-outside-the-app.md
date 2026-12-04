@@ -73,6 +73,10 @@ A refund changes no document and issues none.
   not issued names that device and offers to issue it here once both waits
   passed, the payment history marks the payment, and a payment the CLI
   created no longer says it must be issued outside the app.
+- Since `tax-document/0016` the payment detail of a document that waits
+  for its buyer takes the buyer, or issues the document without one, and
+  says the document is due within 15 days instead of sending it outside
+  the app.
 
 ## Enforced by
 
@@ -88,7 +92,6 @@ A refund changes no document and issues none.
 - `packages/app-shared/src/payment-documents.test.ts > paymentDocumentNotices > says a payment has two documents and the surplus one is corrected outside the app`
 - `packages/app-shared/src/payment-documents.test.ts > paymentDocumentNotices > says how much arrived after the document and that a refund of goods needs a correction outside the app`
 - `packages/app-shared/src/payment-documents.test.ts > paymentDocumentNotices > says which device issues a document that is not issued yet, or that none does`
-- `apps/web-app/src/features/activity/payment-detail-documents.test.tsx > PaymentDetailDocuments > says a document above 10 000 Kč needs its buyer and must be issued outside the app`
 - `apps/web-app/src/features/activity/payment-detail-documents.test.tsx > PaymentDetailDocuments > says the items of a payment of part of its bill must be named, outside the app`
 - `apps/web-app/src/features/activity/payment-detail-documents.test.tsx > PaymentDetailDocuments > says no device issues the document of a payment the CLI created`
 - `apps/web-app/src/features/activity/payment-detail-documents.test.tsx > PaymentDetailDocuments > shows both documents of a payment and says the surplus one is corrected outside the app`

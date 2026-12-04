@@ -22,6 +22,7 @@ import {
   type PaidLines,
 } from "./tax-document-line-utils.ts"
 import type { Settlement } from "./tax-document-settlement-utils.ts"
+import type { GivenBuyer } from "./tax-document-types.ts"
 
 const standard = createIdFromString<"TaxRate">("standard") as TaxRateId
 const reduced = createIdFromString<"TaxRate">("reduced") as TaxRateId
@@ -108,6 +109,7 @@ const draft = ({
   brought,
   cashReceivedAmount = null,
   identity = payer,
+  buyer,
 }: {
   readonly goods?: PaidLines["goods"]
   readonly tips?: PaidLines["tips"]
@@ -117,6 +119,7 @@ const draft = ({
   readonly brought?: number
   readonly cashReceivedAmount?: number | null
   readonly identity?: typeof payer | typeof nonPayer
+  readonly buyer?: GivenBuyer
 }) =>
   draftDocument({
     payment: {
@@ -132,6 +135,7 @@ const draft = ({
     lines: { goods, tips },
     identity,
     taxRates,
+    buyer,
   })
 
 const drafted = (...input: Parameters<typeof draft>) => {
@@ -244,6 +248,7 @@ describe("draftDocument for a VAT payer", () => {
           rate: TaxRatePercentage(1200),
         },
       ],
+      buyer: undefined,
     })
 
     expect(document.ok && document.value.recap).toEqual([
@@ -341,6 +346,147 @@ describe("draftDocument for a VAT payer", () => {
         discount: 0,
         ratePercentage: 2100,
         rateName: "Základní",
+      },
+    ])
+  })
+})
+
+describe("draftDocument for a VAT payer above 10 000 Kč", () => {
+  const firma = {
+    name: "Firma a.s.",
+    seat: "Dlouhá 1, 110 00 Praha 1",
+    dic: "CZ12345678",
+  }
+  const degustationDinner = goodsLine("Degustační menu", 8, 1_240_000, standard)
+  const weddingParty = goodsLine("Svatební menu", 20, 2_500_000, standard)
+
+  test("names the buyer staff entered on a full tax document, with each line's unit price without VAT", () => {
+    const document = drafted({
+      goods: [degustationDinner],
+      amount: 1_240_000,
+      buyer: firma,
+    })
+
+    expect(document.kind).toBe("fullTaxDocument")
+    expect(document.buyer).toEqual(firma)
+    expect(document.lines).toMatchObject([
+      {
+        name: "Degustační menu",
+        quantity: 8,
+        unitAmount: 155_000,
+        unitAmountWithoutVat: 128_099,
+        amount: 1_240_000,
+        ratePercentage: 2100,
+      },
+    ])
+    expect(document.recap).toEqual([
+      {
+        ratePercentage: 2100,
+        rateName: "Základní",
+        base: 1_024_793,
+        tax: 215_207,
+        total: 1_240_000,
+      },
+    ])
+    expect(document.goodsTotal).toBe(1_240_000)
+  })
+
+  test("is a receipt without any rate, base or VAT for a guest who names no buyer, and keeps the seller's DIČ", () => {
+    const document = drafted({
+      goods: [weddingParty],
+      amount: 2_500_000,
+      buyer: "none",
+    })
+
+    expect(document.kind).toBe("receiptWithoutBuyer")
+    expect(document.buyer).toBeUndefined()
+    expect(document.lines).toEqual([
+      {
+        itemId: weddingParty.itemId,
+        catalogItemId: null,
+        name: "Svatební menu",
+        unitAmount: 125_000,
+        quantity: 20,
+        amount: 2_500_000,
+        discount: 0,
+        ratePercentage: null,
+        rateName: null,
+      },
+    ])
+    expect(document.recap).toEqual([])
+    expect(document.seller.dic).toBe("CZ25596641")
+  })
+
+  test("waits for the rate of a line before it asks for the buyer", () => {
+    expect(
+      draft({
+        goods: [goodsLine("Hostina", 1, 1_240_000, null)],
+        amount: 1_240_000,
+        buyer: "none",
+      })
+    ).toMatchObject({ ok: false, error: { reason: "lineWithoutRate" } })
+  })
+
+  test("stays a simplified document for goods of exactly 10 000,00 Kč and waits for the buyer from 10 000,01 Kč", () => {
+    expect(
+      drafted({
+        goods: [goodsLine("Hostina", 1, 1_000_000, standard)],
+        amount: 1_000_000,
+      }).kind
+    ).toBe("simplifiedTaxDocument")
+    expect(
+      draft({
+        goods: [goodsLine("Hostina", 1, 1_000_001, standard)],
+        amount: 1_000_001,
+      })
+    ).toEqual({ ok: false, error: { reason: "buyer" } })
+  })
+
+  test("splits each line of a full tax document per unit at its own rate, beside a reduced and an exempt line", () => {
+    const document = drafted({
+      goods: [
+        degustationDinner,
+        goodsLine("Minerální voda", 4, 24_000, reduced),
+        goodsLine("Kniha", 1, 30_000, zero),
+      ],
+      amount: 1_294_000,
+      buyer: firma,
+    })
+
+    expect(document.kind).toBe("fullTaxDocument")
+    expect(
+      document.lines.map((line) => [
+        line.name,
+        line.unitAmount,
+        line.unitAmountWithoutVat,
+        line.ratePercentage,
+      ])
+    ).toEqual([
+      ["Degustační menu", 155_000, 128_099, 2100],
+      ["Minerální voda", 6_000, 5_357, 1200],
+      ["Kniha", 30_000, 30_000, 0],
+    ])
+    expect(document.recap).toEqual([
+      {
+        ratePercentage: 2100,
+        rateName: "Základní",
+        base: 1_024_793,
+        tax: 215_207,
+        total: 1_240_000,
+      },
+      {
+        ratePercentage: 1200,
+        rateName: "Snížená",
+        base: 21_429,
+        tax: 2_571,
+        total: 24_000,
+      },
+      {
+        ratePercentage: 0,
+        rateName: "Nulová",
+        base: 30_000,
+        tax: 0,
+        total: 30_000,
       },
     ])
   })

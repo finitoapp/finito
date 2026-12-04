@@ -31,8 +31,10 @@ import type {
   DocumentPaymentMethod,
   DocumentRecapRow,
   DocumentSeller,
+  GivenBuyer,
   TaxDocumentContent,
   TaxDocumentDraft,
+  TaxDocumentKind,
 } from "./tax-document-types.ts"
 
 const pragueTimeZone = tz("Europe/Prague")
@@ -158,6 +160,59 @@ const linesWithoutRates = (
     rateName: null,
   }))
 
+const withUnitAmountWithoutVat = (line: DocumentLine): DocumentLine =>
+  line.ratePercentage === null
+    ? line
+    : {
+        ...line,
+        unitAmountWithoutVat: splitInclusiveAmount(
+          NonNegativeInteger(line.unitAmount),
+          TaxRatePercentage(line.ratePercentage)
+        ).base,
+      }
+
+const kindAndBuyer = ({
+  vatPayer,
+  goodsTotal,
+  buyer,
+}: {
+  readonly vatPayer: boolean
+  readonly goodsTotal: number
+  readonly buyer: GivenBuyer | undefined
+}): Result<Pick<TaxDocumentDraft, "kind" | "buyer">, DocumentWait> => {
+  if (!vatPayer) return ok({ kind: "receipt" })
+  if (goodsTotal <= simplifiedDocumentGoodsLimit) {
+    return ok({ kind: "simplifiedTaxDocument" })
+  }
+  if (buyer === undefined) return err({ reason: "buyer" })
+  return ok(
+    buyer === "none"
+      ? { kind: "receiptWithoutBuyer" }
+      : { kind: "fullTaxDocument", buyer }
+  )
+}
+
+const withoutItsRate = (line: DocumentLine): DocumentLine => ({
+  ...line,
+  ratePercentage: null,
+  rateName: null,
+})
+
+const linesOfKind = (
+  kind: TaxDocumentKind,
+  linesAtTheirRates: ReadonlyArray<DocumentLine>
+): ReadonlyArray<DocumentLine> => {
+  switch (kind) {
+    case "simplifiedTaxDocument":
+      return linesAtTheirRates
+    case "fullTaxDocument":
+      return linesAtTheirRates.map(withUnitAmountWithoutVat)
+    case "receipt":
+    case "receiptWithoutBuyer":
+      return linesAtTheirRates.map(withoutItsRate)
+  }
+}
+
 const recapOf = (
   lines: ReadonlyArray<DocumentLine>
 ): ReadonlyArray<DocumentRecapRow> => {
@@ -225,6 +280,7 @@ export const draftDocument = ({
   lines,
   identity,
   taxRates,
+  buyer,
 }: {
   readonly payment: Pick<PaymentRow, "amount" | "tipAmount" | "currency">
   readonly settlement: Settlement
@@ -232,6 +288,7 @@ export const draftDocument = ({
   readonly lines: PaidLines
   readonly identity: SellerIdentity
   readonly taxRates: ReadonlyArray<DocumentRate>
+  readonly buyer: GivenBuyer | undefined
 }): Result<TaxDocumentDraft, DocumentWait> => {
   const seller = sellerOf(identity)
   if (!seller.ok) return seller
@@ -240,23 +297,26 @@ export const draftDocument = ({
   }
 
   const vatPayer = isVatPayer(identity)
-  const documentLines = vatPayer
+  const linesAtTheirRates = vatPayer
     ? linesWithRates(lines.goods, taxRates)
     : ok(linesWithoutRates(lines.goods))
-  if (!documentLines.ok) return documentLines
+  if (!linesAtTheirRates.ok) return linesAtTheirRates
 
   const goodsTotal = netOfGoods(lines.goods)
-  if (vatPayer && goodsTotal > simplifiedDocumentGoodsLimit) {
-    return err({ reason: "buyer" })
-  }
+  const kindWithBuyer = kindAndBuyer({ vatPayer, goodsTotal, buyer })
+  if (!kindWithBuyer.ok) return kindWithBuyer
+  const documentLines = linesOfKind(
+    kindWithBuyer.value.kind,
+    linesAtTheirRates.value
+  )
 
   return ok({
-    kind: vatPayer ? "simplifiedTaxDocument" : "receipt",
+    ...kindWithBuyer.value,
     currency: "CZK",
     seller: seller.value,
-    lines: [...documentLines.value],
+    lines: [...documentLines],
     tipLines: [...lines.tips],
-    recap: [...recapOf(documentLines.value)],
+    recap: [...recapOf(documentLines)],
     goodsTotal,
     ...rowsBelowGoodsTotal({
       payment,

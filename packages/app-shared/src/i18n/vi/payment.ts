@@ -17,7 +17,26 @@ export const viPayment = {
   "paymentDetail.cashReceived": "Đã nhận tiền mặt {amount}",
   "paymentDetail.taxDocument.broughtLess":
     "Khoản thanh toán nhận được ít hơn số tiền yêu cầu nên không có chứng từ.",
+  "paymentDetail.taxDocument.buyer.aresFilled":
+    "Đã điền từ ARES. Hãy kiểm tra người mua.",
+  "paymentDetail.taxDocument.buyer.aresReading": "Đang đọc người mua từ ARES…",
+  "paymentDetail.taxDocument.buyer.aresUnknown":
+    "ARES không có doanh nghiệp nào với IČO này. Hãy tự nhập người mua.",
+  "paymentDetail.taxDocument.buyer.aresUnreachable":
+    "Không đọc được ARES. Hãy tự nhập người mua.",
+  "paymentDetail.taxDocument.buyer.dic": "DIČ (không bắt buộc)",
+  "paymentDetail.taxDocument.buyer.ico": "IČO (không bắt buộc)",
+  "paymentDetail.taxDocument.buyer.icoDescription":
+    "Người mua được điền từ ARES. IČO không được in.",
+  "paymentDetail.taxDocument.buyer.name": "Tên doanh nghiệp hoặc họ tên",
+  "paymentDetail.taxDocument.buyer.save": "Lưu người mua",
+  "paymentDetail.taxDocument.buyer.seat": "Trụ sở",
+  "paymentDetail.taxDocument.buyer.title": "Người mua",
   "paymentDetail.taxDocument.chooseRates": "Chọn mức VAT",
+  "paymentDetail.taxDocument.dueWithin15Days":
+    "Chứng từ thuế phải được phát hành trong vòng 15 ngày kể từ khi thanh toán.",
+  "paymentDetail.taxDocument.inputFromNewerApp":
+    "Chứng từ này đã được bắt đầu trong phiên bản {appName} mới hơn. Hãy cập nhật ứng dụng để thay đổi.",
   "paymentDetail.taxDocument.issueHere": "Phát hành tại đây",
   "paymentDetail.taxDocument.issuedBy.device":
     "Thiết bị {device} sẽ phát hành chứng từ cho khoản thanh toán này.",
@@ -60,6 +79,10 @@ export const viPayment = {
     "Chứng từ đang chờ: cần xác định các mặt hàng mà khoản thanh toán này đã trả.",
   "paymentDetail.taxDocument.wait.lineWithoutRate":
     "Chứng từ đang chờ: thiếu thuế suất VAT cho {lines}.",
+  "paymentDetail.taxDocument.withoutBuyer.issue":
+    "Phát hành không có người mua",
+  "paymentDetail.taxDocument.withoutBuyer.warning":
+    "Không có người mua, khách nhận biên nhận thanh toán, không phải chứng từ thuế và không bao giờ trở thành chứng từ thuế.",
   "paymentDetail.eet.amount": "Số tiền đã gửi",
   "paymentDetail.eet.cashRegister": "Mã máy tính tiền",
   "paymentDetail.eet.eic": "EIČ",

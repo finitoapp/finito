@@ -1,8 +1,9 @@
 import {
   chooseLineRates,
-  issueDocumentHere,
+  documentInputRefusal,
   paymentDocumentNotices,
   paymentDocumentsViewOf,
+  pressBehindConfirm,
 } from "@payky/app-shared/payment-documents"
 import { askTaxRateAtom } from "@payky/app-shared/tax-rate-prompt"
 import { useNow } from "@payky/app-shared/use-now"
@@ -43,6 +44,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card.tsx"
+import { PaymentDetailBuyer } from "@/features/activity/payment-detail-buyer.tsx"
 import { useRequirePermission } from "@/hooks/use-access.ts"
 import { useEvoluQuery } from "@/hooks/use-evolu-query.ts"
 import { useLocale } from "@/hooks/use-locale.ts"
@@ -106,6 +108,9 @@ export function PaymentDetailDocuments({
             lines={view.wait.lines}
           />
         ) : null}
+        {view.type === "waits" && view.wait.reason === "buyer" ? (
+          <PaymentDetailBuyer paymentId={paymentId} />
+        ) : null}
         {view.type === "notIssuedYet" &&
         offersIssueHere(view.issueHereFrom, now) ? (
           <IssueHereButton paymentId={paymentId} />
@@ -142,7 +147,9 @@ function ChooseLineRatesButton({
         deviceId: account.device.id,
         deviceAccountId: account.id,
       })
-      await giving.ok(giveLineRates({ paymentId, lineRates }))
+      return documentInputRefusal(
+        await giving(giveLineRates({ paymentId, lineRates }))
+      )
     })
   }
 
@@ -164,9 +171,10 @@ function IssueHereButton({ paymentId }: { readonly paymentId: PaymentId }) {
   const runToast = useRunToast()
 
   const issueHere = () =>
-    issueDocumentHere({
+    pressBehindConfirm({
       require,
-      issue: () =>
+      action: "access.action.issueDocumentHere",
+      act: () =>
         runToast(async (run) => {
           await using issuing = run.create({
             ...run.deps,
@@ -200,6 +208,9 @@ function IssuedDocumentText({ issued }: { readonly issued: IssuedDocument }) {
     >
       <div className="flex flex-col gap-0.5">
         <h3 className="text-sm font-semibold">{text.heading}</h3>
+        {text.disclaimer === null ? null : (
+          <p className="text-sm font-semibold">{text.disclaimer}</p>
+        )}
         {text.seller.map((line) => (
           <p key={line} className="text-xs text-muted-foreground">
             {line}
@@ -211,6 +222,16 @@ function IssuedDocumentText({ issued }: { readonly issued: IssuedDocument }) {
           <DetailRow key={fact.label} label={fact.label} value={fact.value} />
         ))}
       </div>
+      {text.buyer === null ? null : (
+        <div className="flex flex-col gap-0.5">
+          <p className="text-xs text-muted-foreground">{`${text.buyer.label}:`}</p>
+          {text.buyer.rows.map((row) => (
+            <p key={row} className="text-sm">
+              {row}
+            </p>
+          ))}
+        </div>
+      )}
       <ul className="flex flex-col divide-y">
         {text.lines.map((line) => (
           <li key={line.id} className="flex flex-col gap-0.5 py-2 text-sm">
@@ -220,6 +241,11 @@ function IssuedDocumentText({ issued }: { readonly issued: IssuedDocument }) {
               </span>
               <span className="shrink-0 tabular-nums">{line.amount}</span>
             </div>
+            {line.unitPriceWithoutVat === null ? null : (
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {line.unitPriceWithoutVat}
+              </span>
+            )}
             {line.discount === null ? null : (
               <div className="flex items-baseline justify-between gap-2 text-xs text-muted-foreground">
                 <span>{line.discount.label}</span>

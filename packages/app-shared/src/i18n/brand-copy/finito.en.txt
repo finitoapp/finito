@@ -40,6 +40,7 @@ settings.website.connect.error.foreignSite: "This link leads to a site Finito ca
 settings.website.skipped: "Some fields of this site need a newer version of Finito. Update it to fill them in."
 settings.website.unreadable: "This site needs a newer version of Finito. Update it to edit the site."
 settings.receiptPrinter.goojprt.confirm.description: "This changes a setting stored in the printer itself and is meant for Goojprt printers. Another printer may print nonsense or change in a way Finito cannot undo."
+paymentDetail.taxDocument.inputFromNewerApp: "This document was started in a newer version of Finito. Update the app to change it."
 paymentDetail.refunds.method.outside: "Outside Finito"
 refund.dialog.method.outside: "Outside Finito, for example on the card terminal"
 paymentWait.monetaWatch.unreachable: "The bank is not answering. Finito keeps checking."

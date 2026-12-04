@@ -40,6 +40,7 @@ settings.website.connect.error.foreignSite: "Odkaz vedie na web, ku ktorému sa 
 settings.website.skipped: "Niektoré polia tohto webu potrebujú novšiu verziu Finita. Aktualizujte ju, aby ste ich mohli vyplniť."
 settings.website.unreadable: "Tento web potrebuje novšiu verziu Finita. Aktualizujte ju, aby ste ho mohli upraviť."
 settings.receiptPrinter.goojprt.confirm.description: "Zmení nastavenie uložené priamo v tlačiarni a je určené pre tlačiarne Goojprt. Iná tlačiareň môže tlačiť nezmysly alebo sa zmeniť tak, že to Finito nevráti."
+paymentDetail.taxDocument.inputFromNewerApp: "Tento doklad bol rozpracovaný v novšej verzii Finita. Aktualizujte aplikáciu, aby ste ho mohli zmeniť."
 paymentDetail.refunds.method.outside: "Mimo Finita"
 refund.dialog.method.outside: "Mimo Finita, napríklad na platobnom termináli"
 paymentWait.monetaWatch.unreachable: "Banka neodpovedá. Finito to skúša ďalej."

@@ -6,6 +6,7 @@ import {
 } from "../shared/money.ts"
 import { Integer } from "../shared/schema.ts"
 import type {
+  DocumentBuyer,
   DocumentLine,
   DocumentPaymentMethod,
   DocumentRecapRow,
@@ -17,7 +18,16 @@ import type {
 const documentHeadings = {
   simplifiedTaxDocument: "Zjednodušený daňový doklad",
   receipt: "Doklad o zaplacení",
+  fullTaxDocument: "Daňový doklad",
+  receiptWithoutBuyer: "Doklad o zaplacení",
 } satisfies Record<TaxDocumentKind, string>
+
+const documentDisclaimers = {
+  simplifiedTaxDocument: null,
+  receipt: null,
+  fullTaxDocument: null,
+  receiptWithoutBuyer: "Není daňovým dokladem",
+} satisfies Record<TaxDocumentKind, string | null>
 
 const paymentMethodNames = {
   cash: "hotově",
@@ -69,10 +79,16 @@ export interface DocumentTextLine {
   readonly name: string
   readonly quantity: string
   readonly unitPrice: string
+  readonly unitPriceWithoutVat: string | null
   readonly amount: string
   readonly rate: string | null
   readonly exemption: string | null
   readonly discount: DocumentTextRow | null
+}
+
+export interface DocumentTextBuyer {
+  readonly label: string
+  readonly rows: ReadonlyArray<string>
 }
 
 export interface DocumentTextRecapRow {
@@ -84,8 +100,10 @@ export interface DocumentTextRecapRow {
 
 export interface DocumentText {
   readonly heading: string
+  readonly disclaimer: string | null
   readonly seller: ReadonlyArray<string>
   readonly facts: ReadonlyArray<DocumentTextRow>
+  readonly buyer: DocumentTextBuyer | null
   readonly lines: ReadonlyArray<DocumentTextLine>
   readonly recap: ReadonlyArray<DocumentTextRecapRow>
   readonly totals: ReadonlyArray<DocumentTextRow>
@@ -116,6 +134,15 @@ const sellerText = (
       : `Provozovna: ${seller.establishmentAddress}`,
   ].filter((line): line is string => line !== null)
 
+const buyerText = (buyer: DocumentBuyer): DocumentTextBuyer => ({
+  label: "Odběratel",
+  rows: [
+    buyer.name,
+    buyer.seat,
+    ...(buyer.dic === null ? [] : [`DIČ: ${buyer.dic}`]),
+  ],
+})
+
 const lineText = (line: DocumentLine): DocumentTextLine => {
   const isExempt = line.ratePercentage === 0
   return {
@@ -123,6 +150,10 @@ const lineText = (line: DocumentLine): DocumentTextLine => {
     name: line.name,
     quantity: number(line.quantity),
     unitPrice: amount(line.unitAmount),
+    unitPriceWithoutVat:
+      line.unitAmountWithoutVat === undefined
+        ? null
+        : `bez DPH ${amount(line.unitAmountWithoutVat)} za kus`,
     amount: amount(line.amount),
     rate:
       line.ratePercentage === null || isExempt
@@ -158,6 +189,7 @@ export const documentText = (
   eetCode: string | null
 ): DocumentText => ({
   heading: documentHeadings[document.kind],
+  disclaimer: documentDisclaimers[document.kind],
   seller: sellerText(document.seller, document.kind),
   facts: [
     { label: "Číslo", value: document.number },
@@ -177,6 +209,7 @@ export const documentText = (
           },
         ]),
   ],
+  buyer: document.buyer === undefined ? null : buyerText(document.buyer),
   lines: document.lines.map(lineText),
   recap: document.recap.map(recapRowText),
   totals: [

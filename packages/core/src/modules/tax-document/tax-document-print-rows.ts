@@ -54,6 +54,9 @@ const lineRows = (line: DocumentTextLine): ReadonlyArray<PrintRow> => [
     }`,
     line.amount
   ),
+  ...(line.unitPriceWithoutVat === null
+    ? []
+    : [left(`  ${line.unitPriceWithoutVat}`)]),
   ...(line.discount === null
     ? []
     : amountOnTheRight(`  ${line.discount.label}`, line.discount.value)),
@@ -125,7 +128,15 @@ export const documentPrintRows = (
     ...withTheFirstLarge(text.seller.map(centered)),
     separator,
     ...strong(centered(text.heading)),
+    ...(text.disclaimer === null ? [] : strong(centered(text.disclaimer))),
     ...text.facts.map((fact) => left(`${fact.label}: ${fact.value}`)),
+    ...(text.buyer === null
+      ? []
+      : [
+          separator,
+          left(`${text.buyer.label}:`),
+          ...text.buyer.rows.flatMap((row) => wrapPrintLine(row).map(left)),
+        ]),
     separator,
     ...text.lines.flatMap(lineRows),
     ...(text.recap.length === 0 ? [] : [separator, ...recapRows(text.recap)]),

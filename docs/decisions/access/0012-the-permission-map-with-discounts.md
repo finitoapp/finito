@@ -141,6 +141,8 @@ counting as no permissions.
   waits for, the VAT rate of a line sold without one.
 - Since `tax-document/0013` `confirm` also gates issuing here a document
   its owner has not issued.
+- Since `tax-document/0016` `confirm` also gates saving the buyer of a
+  document above 10 000 Kč and issuing one without a buyer.
 - End-to-end tests hold the gates where staff take money, the statistics
   gate and the catalog gate. The remaining action gates (excess
   settlement, confirming a payment or bill despite a cancellation, the bill

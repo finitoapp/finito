@@ -295,9 +295,9 @@ which device issues it or has not issued it, or that no device does
 the settling claim, and for a claim the app matched on its own the device
 that created the payment. No other device takes over, and the CLI issues
 nothing ([`tax-document/0003`](decisions/tax-document/)). A document that
-waited for something staff gave, such as a line's VAT rate chosen on the
-payment detail, is owned by the device on which staff last gave it
-([`tax-document/0012`](decisions/tax-document/)). When the owner has not
+waited for something staff gave, such as a line's VAT rate or the buyer
+above 10 000 Kč given on the payment detail, is owned by the device on which
+staff last gave it ([`tax-document/0012`](decisions/tax-document/)). When the owner has not
 issued a document 10 minutes after the settlement and after staff last gave
 something for it, and a minute after a device saw that it can be issued,
 that device offers to issue it at staff's press, in its own series. The
@@ -311,6 +311,11 @@ documents of one bill never state more than the bill, a rest payment waits
 until the earlier payment has its document, and a payment of part of a bill
 waits for its items to be named
 ([`tax-document/0005`](decisions/tax-document/)).
+
+**Above 10 000 Kč.** A VAT payer's document waits for its buyer. With the
+buyer staff saves it is a "Daňový doklad" that names the buyer, and without
+one it is a "Doklad o zaplacení" that is not a tax document and states no
+VAT ([`tax-document/0016`](decisions/tax-document/)).
 
 **Two documents of one payment.** The
 [duplicate settlement](#duplicate-settlement) above has a twin here: two

@@ -1714,6 +1714,8 @@ export const skSettings = {
   "access.action.markCardPaid": "Potvrdiť platbu platobnou kartou",
   "access.action.issueDocumentHere": "Vystaviť doklad na tomto zariadení",
   "access.action.giveDocumentRates": "Vybrať sadzbu DPH dokladu",
+  "access.action.giveDocumentBuyer": "Zadať odberateľa dokladu",
+  "access.action.issueWithoutBuyer": "Vystaviť doklad bez odberateľa",
   "access.action.removeAccount": "Odobrať účet z tohto zariadenia",
   "access.action.removeLines": "Odobrať položky z účtu",
   "access.action.switchAccount": "Prepnúť účet",

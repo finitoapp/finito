@@ -398,6 +398,11 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
+    native: "src/features/activity/payment-detail-buyer.tsx",
+    web: ["apps/web-app/src/features/activity/payment-detail-buyer.tsx"],
+    status: "matched",
+  },
+  {
     native: "src/features/payment-wait/paid-document.tsx",
     web: [],
     note: "the Paid screen's Print of the payment's document on the receipt printer, which only Finito has (receipt-printer/0001)",

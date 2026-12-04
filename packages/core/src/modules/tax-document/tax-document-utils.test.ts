@@ -14,8 +14,14 @@ import {
   testTill,
   testTransactionId,
 } from "../../testing/tax-documents.ts"
+import { Dic } from "../legal-entity/legal-entity-types.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
-import { NonNegativeInteger, TimestampMs } from "../shared/schema.ts"
+import {
+  NonEmptyString255,
+  NonNegativeInteger,
+  TimestampMs,
+} from "../shared/schema.ts"
+import type { GivenBuyer } from "./tax-document-types.ts"
 import {
   countDocumentsStillWaiting,
   deriveIssueHereFromByPayment,
@@ -26,6 +32,7 @@ import {
   documentMarksAt,
   issueHereFrom,
   offersIssueHere,
+  registeredBuyer,
   TaxDocumentInputJson,
   toPaymentDocumentFacts,
 } from "./tax-document-utils.ts"
@@ -149,6 +156,39 @@ describe("derivePaymentDocumentState", () => {
     })
   })
 
+  test("above 10 000 Kč takes the buyer staff saved, or the choice to issue without one, and the device that saved it owns the document", () => {
+    const aboveTheLimit = (buyer: GivenBuyer) =>
+      keypadSale(
+        {
+          amount: NonNegativeInteger(1_240_000),
+          claims: [testFactsRowClaim("card", { amount: 1_240_000 })],
+          inputJson: z.encode(TaxDocumentInputJson, {
+            deviceId: testPhone,
+            givenAt: TimestampMs(2_500),
+            lineRates: [],
+            buyer,
+          }),
+        },
+        { vatPayer: true }
+      )
+    const firma = {
+      name: "Firma a.s.",
+      seat: "Dlouhá 1, 110 00 Praha 1",
+      dic: "CZ12345678",
+    }
+
+    expect(derivePaymentDocumentState(aboveTheLimit(firma))).toMatchObject({
+      type: "due",
+      owner: testPhone,
+      draft: { kind: "fullTaxDocument", buyer: firma },
+    })
+    expect(derivePaymentDocumentState(aboveTheLimit("none"))).toMatchObject({
+      type: "due",
+      owner: testPhone,
+      draft: { kind: "receiptWithoutBuyer", recap: [] },
+    })
+  })
+
   test("the owner could issue a due document from its settlement, or from the moment staff last gave something for it when that came later", () => {
     const givenAt = (moment: number) =>
       keypadSale({
@@ -168,6 +208,31 @@ describe("derivePaymentDocumentState", () => {
     expect(derivePaymentDocumentState(givenAt(2_500))).toMatchObject({
       ownerCouldIssueAt: 2_500,
     })
+  })
+})
+
+describe("registeredBuyer", () => {
+  const registered = {
+    legalName: NonEmptyString255("Firma a.s."),
+    seatStreet: NonEmptyString255("Dlouhá 1"),
+    seatTown: NonEmptyString255("Praha 1"),
+    seatPostalCode: NonEmptyString255("110 00"),
+    dic: Dic("CZ88403173"),
+    registerEntry: null,
+  }
+
+  test("is the name, the sídlo on one row and the DIČ the register holds", () => {
+    expect(registeredBuyer(registered)).toEqual({
+      name: "Firma a.s.",
+      seat: "Dlouhá 1, 110 00 Praha 1",
+      dic: "CZ88403173",
+    })
+  })
+
+  test("leaves out a sídlo the register holds only in part", () => {
+    expect(
+      registeredBuyer({ ...registered, seatStreet: null, dic: null })
+    ).toEqual({ name: "Firma a.s.", seat: null, dic: null })
   })
 })
 
@@ -347,6 +412,21 @@ describe("derivePaymentDocumentsView", () => {
     })
     expect(
       view({ documents: [nonPayersDocument], goodsRefunded: 4_500 })
+    ).toMatchObject({ refundNeedsCorrection: false })
+  })
+
+  test("asks for a correction after goods were refunded from a full tax document, and for none from a receipt without a buyer", () => {
+    const issuedAs = (kind: "fullTaxDocument" | "receiptWithoutBuyer") =>
+      testIssuedDocumentRow(testDocumentContent({ kind }))
+
+    expect(
+      view({ documents: [issuedAs("fullTaxDocument")], goodsRefunded: 4_500 })
+    ).toMatchObject({ refundNeedsCorrection: true })
+    expect(
+      view({
+        documents: [issuedAs("receiptWithoutBuyer")],
+        goodsRefunded: 4_500,
+      })
     ).toMatchObject({ refundNeedsCorrection: false })
   })
 

@@ -15,7 +15,26 @@ export const enPayment = {
   "paymentDetail.cashReceived": "Received in cash {amount}",
   "paymentDetail.taxDocument.broughtLess":
     "The payment brought less than it asked, so no document was issued.",
+  "paymentDetail.taxDocument.buyer.aresFilled":
+    "Filled in from ARES. Check the buyer.",
+  "paymentDetail.taxDocument.buyer.aresReading": "Reading the buyer from ARES…",
+  "paymentDetail.taxDocument.buyer.aresUnknown":
+    "ARES knows no business with this IČO. Type the buyer yourself.",
+  "paymentDetail.taxDocument.buyer.aresUnreachable":
+    "ARES could not be read. Type the buyer yourself.",
+  "paymentDetail.taxDocument.buyer.dic": "DIČ (optional)",
+  "paymentDetail.taxDocument.buyer.ico": "IČO (optional)",
+  "paymentDetail.taxDocument.buyer.icoDescription":
+    "The buyer fills in from ARES. The IČO is not printed.",
+  "paymentDetail.taxDocument.buyer.name": "Registered name",
+  "paymentDetail.taxDocument.buyer.save": "Save the buyer",
+  "paymentDetail.taxDocument.buyer.seat": "Registered office",
+  "paymentDetail.taxDocument.buyer.title": "Buyer",
   "paymentDetail.taxDocument.chooseRates": "Choose the VAT rate",
+  "paymentDetail.taxDocument.dueWithin15Days":
+    "A tax document is due within 15 days of the payment.",
+  "paymentDetail.taxDocument.inputFromNewerApp":
+    "This document was started in a newer version of {appName}. Update the app to change it.",
   "paymentDetail.taxDocument.issueHere": "Issue here",
   "paymentDetail.taxDocument.issuedBy.device":
     "This payment's document is issued by the device {device}.",
@@ -58,6 +77,9 @@ export const enPayment = {
     "The document waits: the items this payment paid must be named.",
   "paymentDetail.taxDocument.wait.lineWithoutRate":
     "The document waits: no VAT rate on {lines}.",
+  "paymentDetail.taxDocument.withoutBuyer.issue": "Issue without a buyer",
+  "paymentDetail.taxDocument.withoutBuyer.warning":
+    "Without a buyer the guest gets a receipt that is not a tax document and can never become one.",
   "paymentDetail.eet.amount": "Amount sent",
   "paymentDetail.eet.cashRegister": "Cash register ID",
   "paymentDetail.eet.eic": "EIČ",

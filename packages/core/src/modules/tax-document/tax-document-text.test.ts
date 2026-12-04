@@ -16,6 +16,7 @@ describe("documentText", () => {
   test("reads a VAT payer's document in Czech, every amount in crowns with haléře", () => {
     expect(text(espressoAndCroissants)).toEqual({
       heading: "Zjednodušený daňový doklad",
+      disclaimer: null,
       seller: [
         "Kavárna U Lípy",
         "Lípa Gastro s.r.o.",
@@ -28,12 +29,14 @@ describe("documentText", () => {
         { label: "Číslo", value: "K7QM-2027-000042" },
         { label: "Vystaveno", value: "15. 3. 2027 9:05" },
       ],
+      buyer: null,
       lines: [
         {
           id: "espresso",
           name: "Espresso",
           quantity: "1",
           unitPrice: "65,00",
+          unitPriceWithoutVat: null,
           amount: "65,00",
           rate: "21 %",
           exemption: null,
@@ -44,6 +47,7 @@ describe("documentText", () => {
           name: "Croissant",
           quantity: "2",
           unitPrice: "45,00",
+          unitPriceWithoutVat: null,
           amount: "90,00",
           rate: "12 %",
           exemption: null,
@@ -69,6 +73,48 @@ describe("documentText", () => {
     expect(receipt.heading).toBe("Doklad o zaplacení")
     expect(receipt.seller).toContain("Neplátce DPH")
     expect(receipt.seller.join(" ")).not.toContain("DIČ")
+    expect(receipt.lines.map((line) => line.rate)).toEqual([null, null])
+    expect(receipt.recap).toEqual([])
+  })
+
+  test("a full tax document heads Daňový doklad and names its buyer and each line's unit price without VAT", () => {
+    const fullDocument = text({
+      ...espressoAndCroissants,
+      kind: "fullTaxDocument",
+      buyer: {
+        name: "Firma a.s.",
+        seat: "Dlouhá 1, 110 00 Praha 1",
+        dic: null,
+      },
+      lines: espressoAndCroissants.lines.map((line) => ({
+        ...line,
+        unitAmountWithoutVat: line.itemId === "espresso" ? 5_372 : 4_018,
+      })),
+    })
+
+    expect(fullDocument.heading).toBe("Daňový doklad")
+    expect(fullDocument.disclaimer).toBeNull()
+    expect(fullDocument.buyer).toEqual({
+      label: "Odběratel",
+      rows: ["Firma a.s.", "Dlouhá 1, 110 00 Praha 1"],
+    })
+    expect(fullDocument.lines.map((line) => line.unitPriceWithoutVat)).toEqual([
+      "bez DPH 53,72 za kus",
+      "bez DPH 40,18 za kus",
+    ])
+  })
+
+  test("a VAT payer's receipt without a buyer says it is not a tax document, keeps the seller's DIČ and states no rate", () => {
+    const receipt = text({
+      ...testNonPayerDocumentContent(),
+      kind: "receiptWithoutBuyer",
+      seller: espressoAndCroissants.seller,
+    })
+
+    expect(receipt.heading).toBe("Doklad o zaplacení")
+    expect(receipt.disclaimer).toBe("Není daňovým dokladem")
+    expect(receipt.seller).toContain("DIČ: CZ25596641")
+    expect(receipt.buyer).toBeNull()
     expect(receipt.lines.map((line) => line.rate)).toEqual([null, null])
     expect(receipt.recap).toEqual([])
   })

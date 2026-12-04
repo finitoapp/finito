@@ -47,6 +47,7 @@ vi.mock("@/hooks/use-access.ts", () => ({
 vi.mock("@/hooks/use-run-toast.ts", () => ({
   useRunToast: () => async () => true,
 }))
+vi.mock("@/hooks/use-app-run.ts", () => ({ useAppRun: () => () => undefined }))
 vi.mock("@/atoms/account.ts", () => ({ accountAtom: {} }))
 vi.mock("@payky/app-shared/tax-rate-prompt", () => ({ askTaxRateAtom: {} }))
 vi.mock("@/hooks/use-locale.ts", () => ({ useLocale: () => "cs-CZ" }))
@@ -245,7 +246,7 @@ describe("PaymentDetailDocuments", () => {
     expect(card).not.toContain(outsideApp)
   })
 
-  it("says a document above 10 000 Kč needs its buyer and must be issued outside the app", () => {
+  it("asks a document above 10 000 Kč for its buyer, says it is due within 15 days and offers to issue without one with its warning, never outside the app", () => {
     const card = show({
       facts: testPaymentDocumentFactsRow({
         amount: NonNegativeInteger(1_240_000),
@@ -254,9 +255,71 @@ describe("PaymentDetailDocuments", () => {
       account: testAccountDocumentFacts({ vatPayer: true }),
     })
 
-    expect(card).toContain("paymentDetail.taxDocument.wait.buyer")
-    expect(card).toContain(outsideApp)
+    for (const text of [
+      "paymentDetail.taxDocument.wait.buyer",
+      "paymentDetail.taxDocument.dueWithin15Days",
+      "paymentDetail.taxDocument.buyer.ico",
+      "paymentDetail.taxDocument.buyer.name",
+      "paymentDetail.taxDocument.buyer.seat",
+      "paymentDetail.taxDocument.buyer.dic",
+      "paymentDetail.taxDocument.buyer.save",
+      "paymentDetail.taxDocument.withoutBuyer.warning",
+      "paymentDetail.taxDocument.withoutBuyer.issue",
+    ]) {
+      expect(card).toContain(text)
+    }
+    expect(card).not.toContain(outsideApp)
     expect(card).not.toContain("paymentDetail.taxDocument.chooseRates")
+  })
+
+  it("shows a full tax document with its buyer and each line's unit price without VAT", () => {
+    const card = show({
+      documents: [
+        testIssuedDocumentRow(
+          testDocumentContent({
+            kind: "fullTaxDocument",
+            buyer: {
+              name: "Firma a.s.",
+              seat: "Dlouhá 1, 110 00 Praha 1",
+              dic: "CZ12345678",
+            },
+            lines: testDocumentContent().lines.map((line) => ({
+              ...line,
+              unitAmountWithoutVat: 5_372,
+            })),
+          })
+        ),
+      ],
+    })
+
+    for (const text of [
+      "Daňový doklad",
+      "Odběratel:",
+      "Firma a.s.",
+      "Dlouhá 1, 110 00 Praha 1",
+      "DIČ: CZ12345678",
+      "bez DPH 53,72 za kus",
+    ]) {
+      expect(card).toContain(text)
+    }
+  })
+
+  it("shows a receipt without a buyer as not a tax document, without any rate or VAT", () => {
+    const card = show({
+      documents: [
+        testIssuedDocumentRow(
+          testNonPayerDocumentContent({
+            kind: "receiptWithoutBuyer",
+            seller: testDocumentContent().seller,
+          })
+        ),
+      ],
+    })
+
+    expect(card).toContain("Doklad o zaplacení")
+    expect(card).toContain("Není daňovým dokladem")
+    expect(card).not.toContain("DPH 21")
+    expect(card).not.toContain("Základ")
   })
 
   it("says the items of a payment of part of its bill must be named, outside the app", () => {

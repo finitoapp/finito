@@ -193,9 +193,17 @@ where it is specified; the specification wins over this page.
 - **Document** (`taxDocument`, `docs/decisions/tax-document/`) — the tax
   document of one settled payment: a VAT payer's "Zjednodušený daňový
   doklad" or a non-payer's "Doklad o zaplacení", issued by one device, frozen
-  at issue and never changed. Its wording is Czech in every language of the
-  app (`documentText`). Not the **receipt** Qerko draws for its customer
-  (`qerko/0016`), not an EET sale, and not a print, which only shows it.
+  at issue and never changed. Above 10 000 Kč a VAT payer's document is a
+  "Daňový doklad" that names its **buyer**, or a "Doklad o zaplacení" that
+  is not a tax document when staff issues it without one
+  (`docs/decisions/tax-document/0016`). Its wording is Czech in every
+  language of the app (`documentText`). Not the **receipt** Qerko draws for
+  its customer (`qerko/0016`), not an EET sale, and not a print, which only
+  shows it.
+- **Buyer** (`DocumentBuyer`, "Odběratel" on the document) — the business a
+  "Daňový doklad" names: its name, its sídlo and its DIČ, which staff types
+  or the form fills from ARES by the buyer's IČO. The IČO only finds it and
+  is never kept. Not the **guest**, who pays and may be no business at all.
 - **Series code** (`device.documentSeriesCode`, `SeriesCode`) — the four
   Crockford characters a device numbers its documents under, as in
   `K7QM-2027-000042`: the code, the year of issue and a serial that starts

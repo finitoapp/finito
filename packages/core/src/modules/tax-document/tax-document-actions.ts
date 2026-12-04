@@ -1,5 +1,5 @@
 import {
-  type ConsoleDep,
+  err,
   type LockManagerDep,
   type MutationOptions,
   ok,
@@ -9,6 +9,7 @@ import {
 import { z } from "zod"
 
 import type { DateDep, DeviceIdDep, EvoluOwnerDep } from "../../deps.ts"
+import { defineError } from "../../error.ts"
 import {
   keepLastTaxDocumentSerial,
   lastTaxDocumentSerialQuery,
@@ -38,6 +39,7 @@ import {
 } from "./tax-document-queries.ts"
 import type { SeenDueDocumentsDep } from "./tax-document-seen-due.ts"
 import type {
+  DocumentBuyer,
   GivenLineRate,
   SeriesCode,
   TaxDocumentContent,
@@ -233,31 +235,36 @@ export const issueTaxDocumentHere =
       return ok(document.id)
     })
 
-export const giveLineRates =
-  ({
-    paymentId,
-    lineRates,
-  }: {
-    readonly paymentId: PaymentId
-    readonly lineRates: ReadonlyArray<GivenLineRate>
-  }): Task<TaxDocumentId | null, never, TaxDocumentIssuingDeps & ConsoleDep> =>
+const createUnreadableDocumentInputError = defineError(
+  "UnreadableDocumentInput"
+)<{ readonly paymentId: PaymentId }>()
+export type UnreadableDocumentInputError = ReturnType<
+  typeof createUnreadableDocumentInputError
+>
+
+const giveDocumentInput =
+  (
+    paymentId: PaymentId,
+    given: Partial<Pick<TaxDocumentInput, "lineRates" | "buyer">>
+  ): Task<
+    TaxDocumentId | null,
+    UnreadableDocumentInputError,
+    TaxDocumentIssuingDeps
+  > =>
   async (run) =>
     await underIssuingLock(run, async () => {
       const { evolu, evoluOwner, deviceId, date } = run.deps
       const facts = await run.ok(loadUndocumentedPayment(paymentId))
       if (facts === null) return ok(null)
       if (facts.unreadableInput) {
-        run.deps.console.warn(
-          "Kept a document input this version cannot read as it is.",
-          { paymentId }
-        )
-        return ok(null)
+        return err(createUnreadableDocumentInputError({ paymentId }))
       }
       const input: TaxDocumentInput = {
+        lineRates: [],
         ...facts.input,
+        ...given,
         deviceId,
         givenAt: date.now().getTime(),
-        lineRates: [...lineRates],
       }
       const state = derivePaymentDocumentState({ ...facts, input })
       const document =
@@ -283,6 +290,41 @@ export const giveLineRates =
       })
       return ok(document?.id ?? null)
     })
+
+export const giveLineRates = ({
+  paymentId,
+  lineRates,
+}: {
+  readonly paymentId: PaymentId
+  readonly lineRates: ReadonlyArray<GivenLineRate>
+}): Task<
+  TaxDocumentId | null,
+  UnreadableDocumentInputError,
+  TaxDocumentIssuingDeps
+> => giveDocumentInput(paymentId, { lineRates: [...lineRates] })
+
+export const giveBuyer = ({
+  paymentId,
+  buyer,
+}: {
+  readonly paymentId: PaymentId
+  readonly buyer: DocumentBuyer
+}): Task<
+  TaxDocumentId | null,
+  UnreadableDocumentInputError,
+  TaxDocumentIssuingDeps
+> =>
+  giveDocumentInput(paymentId, {
+    buyer: { name: buyer.name, seat: buyer.seat, dic: buyer.dic },
+  })
+
+export const issueWithoutBuyer = (
+  paymentId: PaymentId
+): Task<
+  TaxDocumentId | null,
+  UnreadableDocumentInputError,
+  TaxDocumentIssuingDeps
+> => giveDocumentInput(paymentId, { buyer: "none" })
 
 export const issueDueTaxDocuments =
   (): Task<void, never, TaxDocumentIssuingDeps & SeenDueDocumentsDep> =>

@@ -69,6 +69,9 @@ The product owner confirmed this on 2026-12-03.
   payer's payment above 10 000 Kč. The guest then holds no statement of VAT
   until the merchant issues the document outside the app, as the payment
   detail says (`tax-document/0009`).
+- Since `tax-document/0016` a payment above 10 000 Kč waits only for its
+  buyer, which staff gives on the payment detail, or for the choice to
+  issue without one.
 - Qerko keeps the receipt it was answered, so the receipt follows the
   switch as it stood when Qerko asked for it, not as it stands when the
   payment is settled.

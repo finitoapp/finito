@@ -127,7 +127,69 @@ const nonPayersReceipt = testNonPayerDocumentContent({
   paymentMethod: "cash",
 })
 
-const samples = [paidByTransferTheNextDay, paidInCash, nonPayersReceipt]
+const dinnerWithItsBuyer = testDocumentContent({
+  kind: "fullTaxDocument",
+  seller,
+  number: "K7QM-2027-000040",
+  issuedOn: "2027-03-14",
+  issuedAtTime: "22:10",
+  buyer: {
+    name: "Firma a.s.",
+    seat: "Dlouhá 1, 110 00 Praha 1",
+    dic: "CZ12345678",
+  },
+  lines: [
+    {
+      ...line("Degustační menu", 8, 1_240_000, 2100),
+      unitAmountWithoutVat: 128_099,
+    },
+  ],
+  recap: [recapRow(2100, 1_024_793, 215_207, 1_240_000)],
+  goodsTotal: 1_240_000,
+  paid: 1_240_000,
+  paymentMethod: "card",
+})
+
+const dinnerWithWaterAndABook = testDocumentContent({
+  ...dinnerWithItsBuyer,
+  lines: [
+    ...dinnerWithItsBuyer.lines,
+    {
+      ...line("Minerální voda", 4, 24_000, 1200),
+      unitAmountWithoutVat: 5_357,
+    },
+    { ...line("Kniha", 1, 30_000, 0), unitAmountWithoutVat: 30_000 },
+  ],
+  recap: [
+    recapRow(2100, 1_024_793, 215_207, 1_240_000),
+    recapRow(1200, 21_429, 2_571, 24_000),
+    recapRow(0, 30_000, 0, 30_000),
+  ],
+  goodsTotal: 1_294_000,
+  paid: 1_294_000,
+})
+
+const partyWithoutABuyer = testDocumentContent({
+  kind: "receiptWithoutBuyer",
+  seller,
+  number: "K7QM-2027-000041",
+  issuedOn: "2027-03-14",
+  issuedAtTime: "23:10",
+  lines: [line("Svatební menu", 20, 2_500_000, null)],
+  recap: [],
+  goodsTotal: 2_500_000,
+  paid: 2_500_000,
+  paymentMethod: "card",
+})
+
+const samples = [
+  paidByTransferTheNextDay,
+  paidInCash,
+  nonPayersReceipt,
+  dinnerWithItsBuyer,
+  dinnerWithWaterAndABook,
+  partyWithoutABuyer,
+]
 
 describe("documentPrintRows", () => {
   test("a VAT payer's document paid by transfer the day after, with a tip and its EET code", () => {
@@ -223,6 +285,144 @@ Espresso
 Celkem                  65,00 Kč
 Zaplaceno               65,00 Kč
 Platba: hotově`)
+  })
+
+  test("a VAT payer's full tax document names its buyer below the dates and each line's unit price without VAT", () => {
+    expect(printed(dinnerWithItsBuyer)).toBe(`         Kavárna U Lípy
+       Lípa Gastro s.r.o.
+   Dlouhá 12, 110 00 Praha 1
+         IČO: 25596641
+        DIČ: CZ25596641
+  C 123456 vedená u Městského
+         soudu v Praze
+--------------------------------
+         Daňový doklad
+Číslo: K7QM-2027-000040
+Vystaveno: 14. 3. 2027 22:10
+--------------------------------
+Odběratel:
+Firma a.s.
+Dlouhá 1, 110 00 Praha 1
+DIČ: CZ12345678
+--------------------------------
+Degustační menu
+  8 x 1 550,00  DPH 21 %
+                       12 400,00
+  bez DPH 1 280,99 za kus
+--------------------------------
+DPH 21 %
+  Základ               10 247,93
+  DPH                   2 152,07
+  Celkem               12 400,00
+--------------------------------
+Celkem              12 400,00 Kč
+Zaplaceno           12 400,00 Kč
+Platba: kartou`)
+  })
+
+  test("a VAT payer's receipt without a buyer keeps the seller, says it is not a tax document and states no VAT", () => {
+    expect(printed(partyWithoutABuyer)).toBe(`         Kavárna U Lípy
+       Lípa Gastro s.r.o.
+   Dlouhá 12, 110 00 Praha 1
+         IČO: 25596641
+        DIČ: CZ25596641
+  C 123456 vedená u Městského
+         soudu v Praze
+--------------------------------
+       Doklad o zaplacení
+     Není daňovým dokladem
+Číslo: K7QM-2027-000041
+Vystaveno: 14. 3. 2027 23:10
+--------------------------------
+Svatební menu
+  20 x 1 250,00        25 000,00
+--------------------------------
+Celkem              25 000,00 Kč
+Zaplaceno           25 000,00 Kč
+Platba: kartou`)
+  })
+
+  test("a full tax document lists each line's unit price without VAT at its own rate, an exempt line included, above a recap per rate", () => {
+    expect(printed(dinnerWithWaterAndABook)).toBe(`         Kavárna U Lípy
+       Lípa Gastro s.r.o.
+   Dlouhá 12, 110 00 Praha 1
+         IČO: 25596641
+        DIČ: CZ25596641
+  C 123456 vedená u Městského
+         soudu v Praze
+--------------------------------
+         Daňový doklad
+Číslo: K7QM-2027-000040
+Vystaveno: 14. 3. 2027 22:10
+--------------------------------
+Odběratel:
+Firma a.s.
+Dlouhá 1, 110 00 Praha 1
+DIČ: CZ12345678
+--------------------------------
+Degustační menu
+  8 x 1 550,00  DPH 21 %
+                       12 400,00
+  bez DPH 1 280,99 za kus
+Minerální voda
+  4 x 60,00  DPH 12 %     240,00
+  bez DPH 53,57 za kus
+Kniha
+  1 x 300,00              300,00
+  bez DPH 300,00 za kus
+  osvobozeno od DPH
+--------------------------------
+DPH 21 %
+  Základ               10 247,93
+  DPH                   2 152,07
+  Celkem               12 400,00
+DPH 12 %
+  Základ                  214,29
+  DPH                      25,71
+  Celkem                  240,00
+Osvobozeno od DPH         300,00
+--------------------------------
+Celkem              12 940,00 Kč
+Zaplaceno           12 940,00 Kč
+Platba: kartou`)
+  })
+
+  test("a discount on a full tax document prints including VAT, below the unit price without VAT", () => {
+    expect(
+      printed(
+        testDocumentContent({
+          ...dinnerWithItsBuyer,
+          lines: [
+            {
+              ...line("Degustační menu", 8, 1_240_000, 2100, -124_000),
+              unitAmountWithoutVat: 128_099,
+            },
+          ],
+          recap: [recapRow(2100, 922_314, 193_686, 1_116_000)],
+          goodsTotal: 1_116_000,
+          paid: 1_116_000,
+        })
+      )
+    ).toContain(`Degustační menu
+  8 x 1 550,00  DPH 21 %
+                       12 400,00
+  bez DPH 1 280,99 za kus
+  Sleva                -1 240,00
+--------------------------------`)
+  })
+
+  test("the business and the total of both kinds above 10 000 Kč print large, and their heading and Není daňovým dokladem strong", () => {
+    expect(rowsThatStandOut(dinnerWithItsBuyer)).toEqual([
+      { weight: "large", row: "         Kavárna U Lípy" },
+      { weight: "strong", row: "         Daňový doklad" },
+      { weight: "large", row: "Celkem              12 400,00 Kč" },
+    ])
+    expect(rowsThatStandOut(partyWithoutABuyer)).toEqual([
+      { weight: "large", row: "         Kavárna U Lípy" },
+      { weight: "strong", row: "       Doklad o zaplacení" },
+      { weight: "strong", row: "     Není daňovým dokladem" },
+      { weight: "large", row: "Celkem              25 000,00 Kč" },
+    ])
   })
 
   test("the business and the total of each sample print large and its heading strong, and every other row plain", () => {

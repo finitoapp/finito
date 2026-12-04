@@ -92,6 +92,10 @@ gives the rate on whichever device is at hand.
   `givenAt`, the moment staff gave the input, from which another device
   counts the 10 minutes before it offers to issue the document. An input
   written before has none and counts from the settlement.
+- Since `tax-document/0016` the row also holds the buyer of a payment above
+  10 000 Kč, or the choice to issue without one, under `buyer`, optional on
+  read like `givenAt`, and a save over a row this version cannot read says
+  that the document was started in a newer version of the app.
 
 ## Enforced by
 
