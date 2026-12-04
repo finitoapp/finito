@@ -74,3 +74,25 @@ export function watchServiceWorker(
     // A browser that refuses the worker: the app runs online, as before it.
   })
 }
+
+/** Whether there is a worker and its caches to clear: the error screen's repair. */
+export const canClearServiceWorker = (): boolean =>
+  "serviceWorker" in navigator && "caches" in window
+
+/**
+ * Web's `repairAndReload`: unregisters the worker, deletes its caches and
+ * reloads from the network. For a precache that serves an `index.html`
+ * whose chunks fail, where every plain reload hits the same cache.
+ */
+export async function clearServiceWorkerAndReload(): Promise<void> {
+  try {
+    const registrations = await navigator.serviceWorker.getRegistrations()
+    await Promise.all(
+      registrations.map((registration) => registration.unregister())
+    )
+    const keys = await caches.keys()
+    await Promise.all(keys.map((key) => caches.delete(key)))
+  } finally {
+    window.location.reload()
+  }
+}
