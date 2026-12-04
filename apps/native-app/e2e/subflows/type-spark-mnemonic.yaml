@@ -1,11 +1,15 @@
 # Types MNEMONIC into the change-wallet dialog's field. The Spark page behind
 # the dialog has a field with the same label, so the dialog's is the one below
-# the dialog's own description. The field is masked, so there is no check-back.
+# the dialog's own description and above its word count. The count shows
+# only with the field, so the tap also waits for the sheet to grow it after
+# "Your own wallet" is picked: until then the page's field was the one below
+# the description. The field is masked, so there is no check-back.
 appId: ${APP_ID}
 ---
 - tapOn:
     id: ${output.re(output.t["settings.sparkAccount.mnemonic.label"])}
     below: ${output.t["settings.sparkAccount.wallet.changeDialog.description"]}
+    above: '${output.t["settings.sparkAccount.wallet.changeDialog.wordCount"].replace("{value}", "\\d+")}'
 - inputText: ${MNEMONIC}
 # The keyboard covers the dialog's Cancel and Switch buttons.
 - runFlow:

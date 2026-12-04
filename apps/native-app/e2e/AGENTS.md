@@ -242,6 +242,9 @@ assertions.
    is already mirrored (native-e2e.md, 3.3). On web `id:` reads an element's
    aria-label before its testID, so a testID only works there on an element
    without a label (`table-tile` sits on the unlabeled wrapper, as on web).
+   An HTML `id` would come before both, but the e2e build hides the random
+   ones React's `useId` makes (a kit tab's, from Tamagui), so a tab is found
+   by its label like any other control.
 
 4. Inputs: `tap-input`/`fill-input`. A kit input's field label is also its
    aria-label and testID, so `id: <label>` finds it on both platforms (a text
@@ -292,10 +295,14 @@ Never coordinates, index-only selectors, or sleeps; wait with
   on every later settings write.
 - RN maps `aria-label` only on View-based components: RN's `Switch` needs
   `accessibilityLabel` (`ui/switch.tsx`).
-- Maestro's web driver scrolls only `window` and re-finds the focused input
-  through an index-less XPath; in an e2e build `src/e2e/e2e-setup.web.ts`
-  makes both work with React Native Web (an inner ScrollView, sibling inputs
-  sharing classes). Its native twin mutes LogBox.
+- Maestro's web driver scrolls only `window`, re-finds the focused input
+  through an index-less XPath and names an element by its HTML `id` first;
+  in an e2e build `src/e2e/e2e-setup.web.ts` makes all three work with
+  React Native Web (an inner ScrollView, sibling inputs sharing classes,
+  `useId` ids). Its native twin mutes LogBox.
+- Maestro's web driver measures an element unclipped: a long text in a
+  scroll box of its own can be taller than the screen and never show whole,
+  so `scrollUntilVisible` to it needs a `visibilityPercentage`.
 - `childOf` does not work on Android for a view with a testID: UIAutomator
   lists its children under another parent.
 - A Save button sharing its copy with the page title ("Add item"): select it

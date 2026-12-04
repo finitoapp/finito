@@ -19,9 +19,10 @@ tags: [access-gates]
     file: ../../subflows/tap-label.yaml
     env:
       LABEL: ${output.t["nav.settings"]}
-- extendedWaitUntil:
-    visible: ${output.t["settings.title"]}
-    timeout: 15000
+# Settings keeps the scroll it had when Devices was opened from it.
+- scrollUntilVisible:
+    element: ${output.t["settings.title"]}
+    direction: UP
 - runFlow:
     file: ../../subflows/open-settings-entry.yaml
     env:
@@ -50,7 +51,12 @@ tags: [access-gates]
           file: ../../subflows/assert-label.yaml
           env:
             LABEL: ${output.t["catalog.editor.more"]}
-# Going home, which the device covers, ends it.
+# Going home, which the device covers, ends it. Items opens above Settings,
+# without the bar: Back first.
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["nav.back"]}
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:

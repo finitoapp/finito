@@ -26,7 +26,11 @@ tags: [bill]
 - extendedWaitUntil:
     visible: ${output.t["paymentTip.title"]}
     timeout: 15000
-- assertVisible: \$5
+# The figure is named "$5", its unit and number drawn apart.
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: $5
 - tapOn: ${output.re(output.t["paymentTip.none"])}
 - runFlow:
     file: ../../subflows/tap-label.yaml

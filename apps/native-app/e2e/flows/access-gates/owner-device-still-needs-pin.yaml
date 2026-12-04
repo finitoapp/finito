@@ -34,6 +34,12 @@ tags: [access-gates]
     env:
       LABEL: ${output.t["access.newPin.label"]}
 - inputText: "99887766"
+# The card sits under the device list: its second field and Save may be
+# below the screen's edge.
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["access.save"]}
 - runFlow:
     file: ../../subflows/tap-input.yaml
     env:

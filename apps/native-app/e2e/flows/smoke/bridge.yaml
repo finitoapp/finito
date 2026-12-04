@@ -4,7 +4,11 @@ appId: ${APP_ID}
 tags: [smoke]
 ---
 - runFlow: ../../subflows/seed-onboarding.yaml
-- assertVisible: $0
+# The keypad's figure: named "$0", its unit and number drawn apart.
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: $0
 - runFlow:
     file: ../../subflows/e2e-action.yaml
     env:
