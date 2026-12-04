@@ -180,7 +180,17 @@ assertions.
   `bluetooth-off`, `permission-denied` and `not-paired` fail as named. It
   keeps a count of what it printed in the key-value store, so the
   `receiptPrinterLog` action still reads it after a link reloads web
-  (`prints:<n> switches:<n> testLetters:<n>`); turning the fake on clears it.
+  (`prints:<n> switches:<n> testLetters:<n>`); turning the fake on clears it,
+  unless `printLog=keep` arms it again after a link that reloaded
+  web dropped it. `receiptPrinterPrinted` (`text=` parts joined by `|`)
+  fails unless the last print holds every part, and with `image=first`
+  unless it starts with a raster image followed by the row of the first
+  part, or with `image=none` while it holds one. `receiptPrinterRepeated`
+  fails unless the last two prints are the same, or with `image=replaced`
+  the same rows under a different image.
+- `documentImage` (`pattern=stripes|checkerboard`) gives the account a
+  document image generated from numbers, through the conversion the
+  documents section uses.
 - `offline` is web's `context.setOffline(true)` for the restore sync screen
   only (`e2e-network.ts`: that screen reads the device as offline, requests
   still go out) until the app restarts, so move on with `next=`;

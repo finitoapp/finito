@@ -31,6 +31,7 @@ import {
   CardTitle,
 } from "@/components/ui/card.tsx"
 import { FieldDescription, FieldGroup } from "@/components/ui/field.tsx"
+import { DocumentImageField } from "@/features/settings/legal-entity/document-image-field.tsx"
 import { InlineEditField } from "@/features/shared/forms/inline-edit-field.tsx"
 import { useInlineSave } from "@/features/shared/forms/inline-edit-save.tsx"
 import { InlineEditSwitch } from "@/features/shared/forms/inline-edit-switch.tsx"
@@ -89,6 +90,9 @@ export function DocumentsSection({
       </CardHeader>
       <CardContent>
         <FieldGroup>
+          <Suspense fallback={null}>
+            <DocumentImageField />
+          </Suspense>
           <InlineEditField
             label={t("settings.documents.legalName")}
             defaultValue={legalEntity.legalName}

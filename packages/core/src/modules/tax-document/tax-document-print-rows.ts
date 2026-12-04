@@ -2,6 +2,7 @@ import {
   RECEIPT_LINE_WIDTH,
   wrapPrintLine,
 } from "../../integrations/escpos/escpos-encoder.ts"
+import type { PrintRaster } from "../shared/print-raster.ts"
 import type { PrintRow } from "../shared/print-rows.ts"
 import {
   type DocumentTextLine,
@@ -121,10 +122,14 @@ const eetCodeRows = (code: string): ReadonlyArray<PrintRow> => {
 
 export const documentPrintRows = (
   document: TaxDocumentContent,
-  eetCode: string | null
+  eetCode: string | null,
+  accountImage: PrintRaster | null
 ): ReadonlyArray<PrintRow> => {
   const text = documentText(document, eetCode)
   return [
+    ...(accountImage === null
+      ? []
+      : [{ type: "image", raster: accountImage } as const]),
     ...withTheFirstLarge(text.seller.map(centered)),
     separator,
     ...strong(centered(text.heading)),

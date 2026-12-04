@@ -95,6 +95,32 @@ const record = (bytes: Uint8Array) => {
   )
 }
 
+const PRINT_RASTER = "\x1dv0"
+
+export interface PrintedImage {
+  readonly raster: string
+  readonly before: string
+  readonly after: string
+}
+
+export const imageOfPrint = (print: string): PrintedImage | null => {
+  const start = print.indexOf(PRINT_RASTER)
+  if (start === -1) {
+    return null
+  }
+  let end = start
+  while (print.startsWith(PRINT_RASTER, end)) {
+    const rowBytes = print.charCodeAt(end + 4) + print.charCodeAt(end + 5) * 256
+    const rows = print.charCodeAt(end + 6) + print.charCodeAt(end + 7) * 256
+    end += 8 + rowBytes * rows
+  }
+  return {
+    raster: print.slice(start, end),
+    before: print.slice(0, start),
+    after: print.slice(end),
+  }
+}
+
 const rejection = (code: string): Error =>
   Object.assign(new Error(code), { code })
 
@@ -236,7 +262,8 @@ const listeners = new Set<
 const pairedDevicesQueryKey = ["receiptPrinterDevices"] as const
 
 export const setE2eReceiptPrinterScenario = (
-  scenario: E2eReceiptPrinterScenario | null
+  scenario: E2eReceiptPrinterScenario | null,
+  log: "clear" | "keep" = "clear"
 ): void => {
   if (!nativeEnv.EXPO_PUBLIC_PAYKY_E2E) return
   if (scenario === null) {
@@ -245,7 +272,9 @@ export const setE2eReceiptPrinterScenario = (
     activeScenario = scenario
     activeModule ??= createE2eReceiptPrinterModule(() => activeScenario)
   }
-  kvStore.removeItemSync(RELOAD_PROOF_PRINT_LOG_KEY)
+  if (log === "clear") {
+    kvStore.removeItemSync(RELOAD_PROOF_PRINT_LOG_KEY)
+  }
   for (const listener of listeners) listener(activeModule)
   void queryClient.invalidateQueries({ queryKey: pairedDevicesQueryKey })
 }

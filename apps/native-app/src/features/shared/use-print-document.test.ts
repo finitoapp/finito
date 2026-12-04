@@ -1,0 +1,104 @@
+import { createIdFromString, ok } from "@evolu/common"
+import type { IssuedDocument } from "@payky/core/modules/tax-document/tax-document-utils"
+import { testDocumentContent } from "@payky/core/testing/tax-documents"
+import { beforeEach, expect, test, vi } from "vitest"
+
+const fake = vi.hoisted(() => ({
+  slots: [] as Array<unknown>,
+  index: 0,
+  loadAccountImage: (): Promise<ReadonlyArray<unknown>> => Promise.resolve([]),
+  printedTo: [] as Array<string>,
+  toasts: [] as Array<string>,
+}))
+
+vi.mock("react", () => {
+  const slot = <T>(create: () => T): T => {
+    const index = fake.index
+    fake.index += 1
+    if (!(index in fake.slots)) fake.slots[index] = create()
+    return fake.slots[index] as T
+  }
+  return {
+    useState: <T>(initial: T) => {
+      const state = slot(() => ({ value: initial }))
+      return [
+        state.value,
+        (next: T) => {
+          state.value = next
+        },
+      ]
+    },
+    useRef: <T>(current: T) => slot(() => ({ current })),
+  }
+})
+vi.mock("jotai", () => ({
+  useAtomValue: () => ({ loadQuery: () => fake.loadAccountImage() }),
+}))
+vi.mock("../../atoms/evolu.ts", () => ({ evoluAtom: {} }))
+vi.mock("@payky/core/evolu/device-account", () => ({
+  receiptPrinterQuery: {},
+  receiptPrinterOf: () => ({
+    address: "00:11:22:33:44:55",
+    charset: "windows-1250",
+  }),
+}))
+vi.mock("../../hooks/use-evolu-query.ts", () => ({
+  useDeviceEvoluQuery: () => ({ data: [] }),
+}))
+vi.mock("../../hooks/use-feature-enabled.ts", () => ({
+  useFeatureEnabled: () => true,
+}))
+vi.mock("../../hooks/use-toast.ts", () => ({
+  useToast: () => ({
+    error: (message: string) => fake.toasts.push(`error ${message}`),
+    success: (message: string) => fake.toasts.push(`success ${message}`),
+  }),
+}))
+vi.mock("../../hooks/use-translation.ts", () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
+}))
+vi.mock("../../platform/receipt-printer.ts", () => ({
+  printOnReceiptPrinter: async (address: string) => {
+    fake.printedTo.push(address)
+    return ok("printed")
+  },
+}))
+
+const { usePrintDocument } = await import("./use-print-document.ts")
+
+const render = () => {
+  fake.index = 0
+  const documentPrint = usePrintDocument()
+  if (documentPrint === null) throw new Error("no print offered")
+  return documentPrint
+}
+
+const issued: IssuedDocument = {
+  id: createIdFromString<"TaxDocument">("document"),
+  deviceId: createIdFromString<"Device">("device"),
+  content: testDocumentContent(),
+  eetCode: null,
+}
+
+beforeEach(() => {
+  fake.slots = []
+  fake.printedTo = []
+  fake.toasts = []
+})
+
+test("Print works again after the account's image could not be read", async () => {
+  fake.loadAccountImage = () =>
+    Promise.reject(new Error("the account's Evolu is gone"))
+
+  await expect(render().print(issued)).rejects.toThrow(
+    "the account's Evolu is gone"
+  )
+  expect(render().isPrinting).toBe(false)
+
+  fake.loadAccountImage = () => Promise.resolve([])
+  await render().print(issued)
+
+  expect(fake.printedTo).toEqual(["00:11:22:33:44:55"])
+  expect(fake.toasts).toEqual(["success paymentDetail.taxDocument.printSent"])
+  expect(render().isPrinting).toBe(false)
+})

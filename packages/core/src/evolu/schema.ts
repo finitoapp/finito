@@ -66,7 +66,10 @@ import {
   fioPluginToken,
 } from "../modules/fio-plugin/fio-plugin.ts"
 import { item, itemIndexes } from "../modules/item/item.ts"
-import { legalEntity } from "../modules/legal-entity/legal-entity.ts"
+import {
+  documentImage,
+  legalEntity,
+} from "../modules/legal-entity/legal-entity.ts"
 import {
   monetaPlugin,
   monetaPluginIndexes,
@@ -167,6 +170,7 @@ export const AppSchema = {
   catalogItem,
   item,
   legalEntity,
+  documentImage,
   taxRate,
   table,
   area,

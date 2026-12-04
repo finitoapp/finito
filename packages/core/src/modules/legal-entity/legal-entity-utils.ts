@@ -1,18 +1,56 @@
 import { createIdFromString, sqliteTrue } from "@evolu/common"
+import { z } from "zod"
 
+import { RECEIPT_WIDTH_DOTS } from "../../integrations/escpos/escpos-encoder.ts"
+import { jsonCodec } from "../../zod-utils.ts"
 import type { AppSettingsRow } from "../app-settings/app-settings.ts"
 import { isFeatureEnabled } from "../app-settings/app-settings-utils.ts"
 import type { EetEic, EetEnvironment } from "../eet/eet-types.ts"
+import { type PrintRaster, rasterRowBytes } from "../shared/print-raster.ts"
 import {
   FiatCurrency,
   NonEmptyString255,
   type TimestampMs,
 } from "../shared/schema.ts"
-import type { LegalEntityRow } from "./legal-entity.ts"
+import type { DocumentImageRow, LegalEntityRow } from "./legal-entity.ts"
 import { type Ico, IcoSchema } from "./legal-entity-types.ts"
 
 export const legalEntityId =
   createIdFromString<"LegalEntity">("payky-legal-entity")
+
+export const documentImageId = createIdFromString<"DocumentImage">(
+  "payky-document-image"
+)
+
+export const documentImageBounds = {
+  width: RECEIPT_WIDTH_DOTS,
+  height: 240,
+} as const
+
+const DocumentImageSchema = z
+  .object({
+    width: z.int().min(1).max(documentImageBounds.width),
+    height: z.int().min(1).max(documentImageBounds.height),
+    dots: z.codec(z.base64(), z.instanceof(Uint8Array), {
+      decode: z.util.base64ToUint8Array,
+      encode: z.util.uint8ArrayToBase64,
+    }),
+  })
+  .refine(
+    (image) => image.dots.length === rasterRowBytes(image.width) * image.height
+  )
+
+export const DocumentImageJson = jsonCodec(DocumentImageSchema)
+
+export const documentImageOf = (
+  row: Pick<DocumentImageRow, "rasterJson"> | undefined
+): PrintRaster | null => {
+  if (row === undefined || row.rasterJson === null) {
+    return null
+  }
+  const decoded = z.safeDecode(DocumentImageJson, row.rasterJson)
+  return decoded.success ? decoded.data : null
+}
 
 /** A null `vatPayer` (never configured) is treated the same as `false`. */
 export const isVatPayer = (

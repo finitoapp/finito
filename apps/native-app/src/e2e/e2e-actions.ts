@@ -44,6 +44,8 @@ import { createEetSale } from "@payky/core/modules/eet/eet-actions"
 import { toEetCashRegisterId } from "@payky/core/modules/eet/eet-utils"
 import { upsertItemSnapshot } from "@payky/core/modules/item/item-actions"
 import { createStandaloneItemSnapshot } from "@payky/core/modules/item/item-utils"
+import { saveDocumentImage } from "@payky/core/modules/legal-entity/legal-entity-actions"
+import { documentImageBounds } from "@payky/core/modules/legal-entity/legal-entity-utils"
 import {
   createPayment,
   markPaymentPaidCash,
@@ -68,6 +70,7 @@ import {
   masterKeyToMnemonic,
 } from "@payky/core/modules/shared/key-derivation"
 import { createTestInvoice } from "@payky/core/modules/shared/lightning-invoice-test-fixtures"
+import { rasterOfPixels } from "@payky/core/modules/shared/print-raster"
 import {
   BankAccountInputIbanSchema,
   FiatCurrency,
@@ -95,6 +98,7 @@ import { setE2eOffline } from "./e2e-network.ts"
 import {
   e2eReceiptPrinterScenarios,
   e2eWebBluetoothModes,
+  imageOfPrint,
   readE2eReceiptPrinterLog,
   setE2eReceiptPrinterScenario,
   setE2eWebBluetooth,
@@ -137,7 +141,52 @@ const SetUpDocumentsParams = z.object({
   switchOn: z.stringbool().default(false),
 })
 
-const ReceiptPrinterPrintedParams = z.object({ text: z.string().min(1) })
+const ReceiptPrinterPrintedParams = z.object({
+  text: z.string().min(1),
+  image: z.enum(["first", "none"]).optional(),
+})
+
+const ReceiptPrinterRepeatedParams = z.object({
+  image: z.enum(["same", "replaced"]).default("same"),
+})
+
+const e2eDocumentImages = {
+  stripes: { width: 240, height: 48, isDark: (x: number) => x % 16 < 8 },
+  checkerboard: {
+    width: 160,
+    height: 72,
+    isDark: (x: number, y: number) =>
+      (Math.floor(x / 12) + Math.floor(y / 12)) % 2 === 0,
+  },
+} as const
+
+const DocumentImageParams = z.object({
+  pattern: z.enum(["stripes", "checkerboard"]),
+})
+
+const headOfPrint = (print: string, firstRow: string) => {
+  const printedImage = imageOfPrint(print)
+  if (printedImage === null) {
+    return "none"
+  }
+  const nothingPrintedBefore = !printedImage.before.includes("\n")
+  const firstRowFollows = (printedImage.after.split("\n")[0] ?? "").includes(
+    firstRow
+  )
+  return nothingPrintedBefore && firstRowFollows ? "first" : "elsewhere"
+}
+
+const sameRowsUnderANewImage = (earlier: string, later: string): boolean => {
+  const earlierImage = imageOfPrint(earlier)
+  const laterImage = imageOfPrint(later)
+  return (
+    earlierImage !== null &&
+    laterImage !== null &&
+    earlierImage.raster !== laterImage.raster &&
+    earlierImage.before + earlierImage.after ===
+      laterImage.before + laterImage.after
+  )
+}
 
 const ReceiptPrinterFeatureParams = z.object({ enabled: z.stringbool() })
 
@@ -149,6 +198,7 @@ const FakeParams = z.object({
   webSerial: z.enum(["on", "off"]).optional(),
   webBluetooth: z.enum([...e2eWebBluetoothModes, "off"]).optional(),
   productLibrary: z.enum(["fixture", "off"]).optional(),
+  printLog: z.enum(["clear", "keep"]).default("clear"),
 })
 
 export const e2eActions: Readonly<Record<string, E2eAction>> = {
@@ -210,6 +260,24 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
     return undefined
   },
 
+  documentImage: async (run, params) => {
+    const { width, height, isDark } =
+      e2eDocumentImages[DocumentImageParams.parse(params).pattern]
+    const rgba = new Uint8ClampedArray(width * height * 4)
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        const level = isDark(x, y) ? 0 : 255
+        rgba.set([level, level, level, 255], (y * width + x) * 4)
+      }
+    }
+    await run.orThrow(
+      saveDocumentImage(
+        rasterOfPixels({ width, height, rgba }, documentImageBounds)
+      )
+    )
+    return undefined
+  },
+
   /**
    * Swaps in a named fake for an outside service (`spark=funded`,
    * `cashu=manual|autopay`), standing in for web's `page.addInitScript` that sets
@@ -231,6 +299,7 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
       webSerial,
       webBluetooth,
       productLibrary,
+      printLog,
     } = FakeParams.parse(params)
     if (spark !== undefined) setE2eSparkPreset(spark)
     if (cashu !== undefined) setE2eCashu(cashu === "off" ? null : cashu)
@@ -238,7 +307,8 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
       setE2eSwitchioScenario(switchio === "off" ? null : switchio)
     if (receiptPrinter !== undefined)
       setE2eReceiptPrinterScenario(
-        receiptPrinter === "off" ? null : receiptPrinter
+        receiptPrinter === "off" ? null : receiptPrinter,
+        printLog
       )
     if (webSerial !== undefined) setE2eWebSerial(webSerial === "on")
     if (webBluetooth !== undefined) setE2eWebBluetooth(webBluetooth)
@@ -337,11 +407,18 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
   },
 
   receiptPrinterPrinted: async (_run, params) => {
-    const { text } = ReceiptPrinterPrintedParams.parse(params)
+    const { text, image } = ReceiptPrinterPrintedParams.parse(params)
     const lastPrint = readE2eReceiptPrinterLog().lastTwoPrints.at(-1) ?? ""
-    const missing = text.split("|").filter((part) => !lastPrint.includes(part))
+    const parts = text.split("|")
+    const missing = parts.filter((part) => !lastPrint.includes(part))
     if (missing.length > 0) {
       throw new Error(`the last print does not hold: ${missing.join(", ")}`)
+    }
+    if (
+      image !== undefined &&
+      headOfPrint(lastPrint, parts[0] ?? "") !== image
+    ) {
+      throw new Error(`the last print's image is not ${image}`)
     }
     return undefined
   },
@@ -352,10 +429,19 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
     return undefined
   },
 
-  receiptPrinterRepeated: async () => {
+  receiptPrinterRepeated: async (_run, params) => {
+    const { image } = ReceiptPrinterRepeatedParams.parse(params)
     const [earlier, later] = readE2eReceiptPrinterLog().lastTwoPrints
-    if (earlier === undefined || later === undefined || earlier !== later) {
-      throw new Error("the last two prints differ, or there were not two")
+    const repeated =
+      earlier !== undefined &&
+      later !== undefined &&
+      (image === "same"
+        ? earlier === later
+        : sameRowsUnderANewImage(earlier, later))
+    if (!repeated) {
+      throw new Error(
+        `the last two prints are not the ${image} image over the same rows, or there were not two`
+      )
     }
     return undefined
   },

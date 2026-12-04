@@ -195,3 +195,68 @@ describe("encodePrint", () => {
     }
   )
 })
+
+const band = (rows: number, paperRow: ReadonlyArray<number>) => [
+  GS,
+  0x76,
+  0x30,
+  0,
+  48,
+  0,
+  rows,
+  0,
+  ...Array.from({ length: rows }, () => paperRow).flat(),
+]
+
+describe("encodePrint with an image", () => {
+  test("prints an image of 50 dot rows as three bands of 48 bytes a row", () => {
+    const allBlack = Array.from({ length: 48 }, () => 0xff)
+
+    expect(
+      print([
+        {
+          type: "image",
+          raster: {
+            width: 384,
+            height: 50,
+            dots: new Uint8Array(48 * 50).fill(0xff),
+          },
+        },
+      ])
+    ).toEqual([
+      ESC,
+      0x40,
+      ...band(24, allBlack),
+      ...band(24, allBlack),
+      ...band(2, allBlack),
+      ...feed,
+    ])
+  })
+
+  test("centers a narrower image on the paper's 384 dots and goes on with the next row", () => {
+    const eightDotsInTheMiddle = [
+      ...Array.from({ length: 23 }, () => 0),
+      0x0f,
+      0xf0,
+      ...Array.from({ length: 23 }, () => 0),
+    ]
+
+    expect(
+      print([
+        {
+          type: "image",
+          raster: { width: 8, height: 1, dots: Uint8Array.of(0xff) },
+        },
+        text("Kavárna U Lípy"),
+      ])
+    ).toEqual([
+      ESC,
+      0x40,
+      ...band(1, eightDotsInTheMiddle),
+      ...leftPlain,
+      ...encode("Kavárna U Lípy", "windows-1250"),
+      LF,
+      ...feed,
+    ])
+  })
+})

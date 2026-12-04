@@ -52,6 +52,8 @@ it is a copy.
 - Staff prints a document again whole after a paper jam.
 - A print that fails says only that it failed and points to Settings. The
   printer page names the cause.
+- A print starts with the account's image where it has one, which no
+  document holds (`tax-document/0015`).
 
 ## Enforced by
 

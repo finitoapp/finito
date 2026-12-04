@@ -3,9 +3,13 @@ import {
   receiptPrinterQuery,
 } from "@payky/core/evolu/device-account"
 import { encodePrint } from "@payky/core/integrations/escpos/escpos-encoder"
+import { documentImageQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
+import { documentImageOf } from "@payky/core/modules/legal-entity/legal-entity-utils"
 import { documentPrintRows } from "@payky/core/modules/tax-document/tax-document-print-rows"
 import type { IssuedDocument } from "@payky/core/modules/tax-document/tax-document-utils"
+import { useAtomValue } from "jotai"
 import { useRef, useState } from "react"
+import { evoluAtom } from "../../atoms/evolu.ts"
 import { useDeviceEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useFeatureEnabled } from "../../hooks/use-feature-enabled.ts"
 import { useToast } from "../../hooks/use-toast.ts"
@@ -22,6 +26,7 @@ export function usePrintDocument(): DocumentPrint | null {
   const toast = useToast()
   const [isPrinting, setIsPrinting] = useState(false)
   const printInFlight = useRef(false)
+  const evolu = useAtomValue(evoluAtom)
   const isFeatureOn = useFeatureEnabled("receiptPrinterEnabled")
   const printer = receiptPrinterOf(
     useDeviceEvoluQuery(receiptPrinterQuery).data[0]
@@ -35,21 +40,29 @@ export function usePrintDocument(): DocumentPrint | null {
       if (printInFlight.current) return
       printInFlight.current = true
       setIsPrinting(true)
-      const printed = await printOnReceiptPrinter(
-        printer.address,
-        encodePrint([
-          {
-            charset: printer.charset,
-            rows: documentPrintRows(issued.content, issued.eetCode),
-          },
-        ])
-      )
-      printInFlight.current = false
-      setIsPrinting(false)
-      if (!printed.ok) {
-        toast.error(t("paymentDetail.taxDocument.printFailed"))
-      } else if (printed.value === "printed") {
-        toast.success(t("paymentDetail.taxDocument.printSent"))
+      try {
+        const [accountImage] = await evolu.loadQuery(documentImageQuery)
+        const printed = await printOnReceiptPrinter(
+          printer.address,
+          encodePrint([
+            {
+              charset: printer.charset,
+              rows: documentPrintRows(
+                issued.content,
+                issued.eetCode,
+                documentImageOf(accountImage)
+              ),
+            },
+          ])
+        )
+        if (!printed.ok) {
+          toast.error(t("paymentDetail.taxDocument.printFailed"))
+        } else if (printed.value === "printed") {
+          toast.success(t("paymentDetail.taxDocument.printSent"))
+        }
+      } finally {
+        printInFlight.current = false
+        setIsPrinting(false)
       }
     },
   }
