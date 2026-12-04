@@ -52,15 +52,20 @@ tags: [eet]
 - scrollUntilVisible:
     element: ${output.t["settings.eet.test.rawRequest"]}
 - tapOn: ${output.t["settings.eet.test.rawRequest"]}
-# The open request may end below the screen's edge.
+# The open request may end below the screen's edge. Its text scrolls in a box
+# of its own, but Maestro's web driver measures it unclipped, taller than
+# the screen: it can never show whole.
 - scrollUntilVisible:
     element: (?s).*<tns:Trzba.*
+    visibilityPercentage: 10
 - scrollUntilVisible:
     element: ${output.t["settings.eet.test.rawResponse"]}
 - tapOn: ${output.t["settings.eet.test.rawResponse"]}
-# The open request above it pushes the answer off the screen.
+# The open request above it pushes the answer off the screen; as tall as
+# the request, it never shows whole either.
 - scrollUntilVisible:
     element: (?s).*Potvrzeni.*
+    visibilityPercentage: 10
 # No sale record was created (a fresh screen: the open raw messages are
 # scroll views of their own).
 - runFlow:

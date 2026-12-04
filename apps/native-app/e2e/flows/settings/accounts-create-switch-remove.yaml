@@ -33,18 +33,39 @@ tags: [settings]
       text: ${output.t["settings.accounts.list.active"]}
       above: ${output.t["settings.accounts.list.switch"]}
     timeout: 30000
-# Cancelling the removal keeps the second account.
+# Cancelling the removal keeps the second account. Every row has its
+# Remove: the second-created one's sits below the active first row's badge.
 - runFlow:
-    file: ../../subflows/tap-label.yaml
-    env:
-      LABEL: ${output.t["settings.accounts.list.remove"]}
+    when:
+      platform: Web
+    commands:
+      - tapOn:
+          id: ${output.re(output.t["settings.accounts.list.remove"])}
+          below: ${output.t["settings.accounts.list.active"]}
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          text: ${output.re(output.t["settings.accounts.list.remove"])}
+          below: ${output.t["settings.accounts.list.active"]}
 - tapOn: ${output.t["settings.accounts.remove.confirm.cancel"]}
 - assertVisible: ${output.t["settings.accounts.list.switch"]}
 # Removing it after confirming leaves one account.
 - runFlow:
-    file: ../../subflows/tap-label.yaml
-    env:
-      LABEL: ${output.t["settings.accounts.list.remove"]}
+    when:
+      platform: Web
+    commands:
+      - tapOn:
+          id: ${output.re(output.t["settings.accounts.list.remove"])}
+          below: ${output.t["settings.accounts.list.active"]}
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          text: ${output.re(output.t["settings.accounts.list.remove"])}
+          below: ${output.t["settings.accounts.list.active"]}
 - tapOn: ${output.t["settings.accounts.remove.confirm.confirm"]}
 - extendedWaitUntil:
     notVisible: ${output.t["settings.accounts.list.switch"]}

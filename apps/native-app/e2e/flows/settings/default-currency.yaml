@@ -10,8 +10,17 @@ tags: [settings]
     env:
       ROUTE: settings/profile
       TEXT: ${output.t["settings.profile.npub.label"]}
-- tapOn: ${output.t["settings.fiat.usd.symbol"]}
-- tapOn: ${output.t["settings.fiat.czk.title"]}
+# Below the country, at the screen's edge; a kit select opens by its name.
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["settings.legalEntity.currency.label"]}
+- runFlow:
+    file: ../../subflows/tap-id.yaml
+    env:
+      LABEL: ${output.t["settings.legalEntity.currency.label"]}
+# The sheet's row reads "Kč · Czech koruna".
+- tapOn: '.*${output.re(output.t["settings.fiat.czk.title"])}'
 - extendedWaitUntil:
     visible: ${output.t["settings.fiat.czk.symbol"]}
     timeout: 10000

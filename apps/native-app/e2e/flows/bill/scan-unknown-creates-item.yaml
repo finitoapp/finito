@@ -10,9 +10,11 @@ tags: [bill]
     file: ../../subflows/inject-scan.yaml
     env:
       CODE: "3333"
+# The empty bill's own "Add item" sits level with the dialog's title, so the
+# dialog's is the one below its description.
 - tapOn:
     text: ${output.t["bill.scan.unknown.create"]}
-    below: ${output.t["bill.scan.unknown.title"]}
+    below: '${output.tv("bill.scan.unknown.description", { code: "3333" })}'
 - extendedWaitUntil:
     visible: ${output.t["bill.scan.create.title"]}
     timeout: 10000
@@ -31,7 +33,13 @@ tags: [bill]
       platform: Android
     commands:
       - hideKeyboard
-# Its copy is the unknown-code dialog's too, hence below the last select.
+# Its copy is the unknown-code dialog's too, hence below the last select,
+# at the foot of the sheet, past the screen's edge.
+- scrollUntilVisible:
+    element:
+      text: ${output.t["bill.scan.create.save"]}
+      below:
+        id: ${output.re(output.t["catalog.items.form.taxRate.label"])}
 - tapOn:
     text: ${output.t["bill.scan.create.save"]}
     below:
@@ -39,9 +47,10 @@ tags: [bill]
 # The new item is on the cart.
 # The search field takes the focus back from the closed dialog, and its
 # keyboard covers the bill's footer.
-- extendedWaitUntil:
-    visible: '${output.tv("bill.brick.remove.aria", { name: "Muffin" })}'
-    timeout: 15000
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: '${output.tv("bill.brick.remove.aria", { name: "Muffin" })}'
 - runFlow:
     when:
       platform: Android
