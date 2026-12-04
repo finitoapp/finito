@@ -57,6 +57,7 @@ export const testAccountDocumentFacts = ({
     seatTown: NonEmptyString255("Brno"),
     seatPostalCode: NonEmptyString255("602 00"),
     ico,
+    icoEntered: null,
     dic: vatPayer ? Dic("CZ25596641") : null,
     registerEntry: NonEmptyString255("C 123456 vedená u Městského soudu"),
     establishmentAddress: null,

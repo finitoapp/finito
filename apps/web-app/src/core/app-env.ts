@@ -10,6 +10,7 @@ export const appEnv = createEnv({
     // means the page's own origin, so every deployment calls its own /api.
     VITE_PAYKY_API_BASE_URL: z.url().optional(),
     VITE_PAYKY_EET_PRODUCTION_URL: z.url().optional(),
+    VITE_PAYKY_ARES_URL: z.url().optional(),
     // The `Pos-Id` header of every Qerko POS API call. The sandbox accepts any
     // value; the environment (production or sandbox) is chosen per account
     // when pairing, not here.

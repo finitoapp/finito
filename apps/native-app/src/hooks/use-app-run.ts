@@ -1,4 +1,6 @@
 import { createDateDep } from "@payky/core/deps"
+import { createAresApiDep } from "@payky/core/integrations/ares/ares-client"
+import { withFakeAres } from "@payky/core/integrations/ares/fake-ares"
 import { createEetApiDep } from "@payky/core/integrations/eet/eet-client"
 import { createNostrDep } from "@payky/core/integrations/nostr/nostr-client"
 import { createQerkoApiDep } from "@payky/core/integrations/qerko/qerko-client"
@@ -45,6 +47,9 @@ function useAppRunDeps() {
     // The bank calls of a run (connecting MONETA, the payment watch) go
     // through the service proxy in the PWA, as the bank jobs' do.
     const fetchDep = createFetchDep({ deviceEvolu })
+    const aresApiDep = createAresApiDep({
+      baseUrl: nativeEnv.EXPO_PUBLIC_PAYKY_ARES_URL,
+    })
     return {
       console: nativeConsole,
       evolu,
@@ -53,7 +58,8 @@ function useAppRunDeps() {
       masterKey: account.masterKey,
       lockManager,
       ...dateDep,
-      ...fetchDep,
+      ...(demo ? withFakeAres(fetchDep, aresApiDep) : fetchDep),
+      ...aresApiDep,
       ...(createE2eSparkWalletDep() ?? createSparkWalletDep()),
       ...createYadioApiDep({ baseUrl: nativeEnv.EXPO_PUBLIC_PAYKY_YADIO_URL }),
       ...createQerkoApiDep({

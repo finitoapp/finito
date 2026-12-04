@@ -13,6 +13,7 @@ export function pointAtMocks(host: string, port: number): void {
   process.env.EXPO_PUBLIC_PAYKY_EET_PRODUCTION_URL = `${base}/eet/services/EETServiceSOAP/v4`
   process.env.EXPO_PUBLIC_PAYKY_NOSTR_RELAYS = `ws://${host}:${port}/nostr`
   process.env.EXPO_PUBLIC_PAYKY_EET_PLAYGROUND_URL = `${base}/eet-playground/services/EETServiceSOAP/v4`
+  process.env.EXPO_PUBLIC_PAYKY_ARES_URL = `${base}/ares`
   // The mock server answers 404 here, which leaves the app without
   // suggestions, pictures or starter packs: flows and screenshots never
   // depend on what the live product library holds. A flow that needs a

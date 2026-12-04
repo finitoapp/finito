@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test"
+import { fakeAresUrl } from "./e2e/support/ares-mocks.ts"
 import { fakeEetProductionUrl } from "./e2e/support/eet-endpoints.ts"
 import { pageHeight, pageWidth } from "./e2e/support/viewport.ts"
 
@@ -61,7 +62,10 @@ export default defineConfig({
     },
     {
       command: webServerCommand,
-      env: { VITE_PAYKY_EET_PRODUCTION_URL: fakeEetProductionUrl },
+      env: {
+        VITE_PAYKY_EET_PRODUCTION_URL: fakeEetProductionUrl,
+        VITE_PAYKY_ARES_URL: fakeAresUrl,
+      },
       url: baseURL,
       ignoreHTTPSErrors: true,
       reuseExistingServer: !process.env.CI,

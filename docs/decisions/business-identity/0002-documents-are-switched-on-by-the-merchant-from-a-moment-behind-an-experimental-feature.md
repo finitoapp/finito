@@ -78,6 +78,8 @@ refused, so the Business page works as it did before documents.
   was turned off, also after it is turned on again.
 - The last change of the tax document stack removes the experimental
   feature. Its column stays in `appSettings`.
+- Replacing or clearing the IČO is refused while documents are on, also
+  where it empties nothing (`business-identity/0003`).
 
 ## Enforced by
 
