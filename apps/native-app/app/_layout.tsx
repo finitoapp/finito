@@ -38,7 +38,10 @@ import { EvoluStartupError } from "../src/components/app/evolu-startup-error.tsx
 import { NotOnboardedRedirect } from "../src/components/app/not-onboarded-redirect.tsx"
 import { PersistentStorageRequest } from "../src/components/app/persistent-storage-request.tsx"
 import { PinPromptHost } from "../src/components/app/pin-prompt-host.tsx"
-import { PwaUpdateToast } from "../src/components/app/pwa-update-toast.tsx"
+import {
+  PwaUpdateBanner,
+  PwaUpdateCheck,
+} from "../src/components/app/pwa-update-banner.tsx"
 import { SentryController } from "../src/components/app/sentry-controller.tsx"
 import { SwitchioRestoredClosure } from "../src/components/app/switchio-restored-closure.tsx"
 import { SwitchioRestoredRefund } from "../src/components/app/switchio-restored-refund.tsx"
@@ -258,10 +261,7 @@ function ThemedApp() {
               <NotOnboardedRedirect />
               <PersistentStorageRequest />
             </Suspense>
-            {/* Its own boundary: it registers the PWA's worker during onboarding too. */}
-            <Suspense fallback={null}>
-              <PwaUpdateToast />
-            </Suspense>
+            <PwaUpdateCheck />
             <Suspense fallback={null}>
               <SentryController />
               <DeviceRegistration />
@@ -334,10 +334,13 @@ function ThemedStack({
   }, [dark, background])
   const banner = useMemo(
     () => (
-      // Its own boundary: the EET settings query suspends on an account switch.
-      <Suspense fallback={null}>
-        <EetSandboxBanner />
-      </Suspense>
+      <>
+        {/* Its own boundary: the EET settings query suspends on an account switch. */}
+        <Suspense fallback={null}>
+          <EetSandboxBanner />
+        </Suspense>
+        <PwaUpdateBanner />
+      </>
     ),
     []
   )
