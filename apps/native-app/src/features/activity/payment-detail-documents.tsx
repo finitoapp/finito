@@ -1,11 +1,13 @@
 import {
+  cancelRefusal,
   chooseLineRates,
   documentInputRefusal,
-  pressBehindConfirm,
+  pressBehindPermission,
 } from "@payky/app-shared/payment-documents"
 import { askTaxRateAtom } from "@payky/app-shared/tax-rate-prompt"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import {
+  cancelSurplusDocument,
   giveLineRates,
   issueTaxDocumentHere,
 } from "@payky/core/modules/tax-document/tax-document-actions"
@@ -15,8 +17,13 @@ import {
   documentRecapColumns,
   documentText,
 } from "@payky/core/modules/tax-document/tax-document-text"
-import type { IssuedDocument } from "@payky/core/modules/tax-document/tax-document-utils"
+import type { TaxDocumentId } from "@payky/core/modules/tax-document/tax-document-types"
+import {
+  type IssuedDocument,
+  owedDocument,
+} from "@payky/core/modules/tax-document/tax-document-utils"
 import { useAtomValue, useSetAtom } from "jotai"
+import { Fragment, useRef, useState } from "react"
 import { Text, XStack, YStack } from "tamagui"
 import { accountAtom } from "../../atoms/account.ts"
 import { seenDueDocumentsStore } from "../../atoms/seen-due-documents.ts"
@@ -25,6 +32,7 @@ import { Section } from "../../components/section.tsx"
 import { Button } from "../../components/ui/button.tsx"
 import { Card, CardContent } from "../../components/ui/card.tsx"
 import { useRequirePermission } from "../../core/use-access.ts"
+import { useConfirm } from "../../hooks/use-confirm.ts"
 import { useRunToast } from "../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
 import { fontSize, fontWeight } from "../../theme/tokens.ts"
@@ -51,6 +59,7 @@ export function PaymentDetailDocuments({
   const documentPrint = usePrintDocument()
 
   if (view.type === "none") return null
+  const owed = owedDocument(view)
 
   return (
     <Section title={t("paymentDetail.taxDocument.title")}>
@@ -66,23 +75,37 @@ export function PaymentDetailDocuments({
               {notice}
             </Text>
           ))}
-          {view.type === "waits" && view.wait.reason === "lineWithoutRate" ? (
+          {owed.type === "waits" && owed.wait.reason === "lineWithoutRate" ? (
             <ChooseLineRatesButton
               paymentId={paymentId}
-              lines={view.wait.lines}
+              lines={owed.wait.lines}
             />
           ) : null}
-          {view.type === "waits" && view.wait.reason === "buyer" ? (
+          {owed.type === "waits" && owed.wait.reason === "buyer" ? (
             <PaymentDetailBuyer paymentId={paymentId} />
           ) : null}
           {offersIssueHere ? <IssueHereButton paymentId={paymentId} /> : null}
           {view.type === "issued"
             ? view.documents.map((issued) => (
-                <IssuedDocumentText
-                  key={issued.id}
-                  issued={issued}
-                  documentPrint={documentPrint}
-                />
+                <Fragment key={issued.id}>
+                  <IssuedDocumentText
+                    issued={issued}
+                    documentPrint={documentPrint}
+                  />
+                  {issued.isCancellable ? (
+                    <CancelDocumentButton
+                      documentId={issued.id}
+                      number={issued.content.number}
+                    />
+                  ) : null}
+                  {issued.corrections.map((correction) => (
+                    <IssuedDocumentText
+                      key={correction.id}
+                      issued={correction}
+                      documentPrint={documentPrint}
+                    />
+                  ))}
+                </Fragment>
               ))
             : null}
         </CardContent>
@@ -136,7 +159,8 @@ function IssueHereButton({ paymentId }: { readonly paymentId: PaymentId }) {
   const runToast = useRunToast()
 
   const issueHere = () =>
-    pressBehindConfirm({
+    pressBehindPermission({
+      permission: "confirm",
       require,
       action: "access.action.issueDocumentHere",
       act: () =>
@@ -161,7 +185,78 @@ function IssueHereButton({ paymentId }: { readonly paymentId: PaymentId }) {
   )
 }
 
-function IssuedDocumentText({
+function CancelDocumentButton({
+  documentId,
+  number,
+}: {
+  readonly documentId: TaxDocumentId
+  readonly number: string
+}) {
+  const { t } = useTranslation()
+  const account = useAtomValue(accountAtom)
+  const { require } = useRequirePermission()
+  const confirm = useConfirm()
+  const runToast = useRunToast()
+  const [isCancelling, setIsCancelling] = useState(false)
+  const inFlight = useRef(false)
+
+  const release = () => {
+    inFlight.current = false
+    setIsCancelling(false)
+  }
+
+  const cancel = async () => {
+    if (inFlight.current) return
+    inFlight.current = true
+    setIsCancelling(true)
+    try {
+      const cancelled = await pressBehindPermission({
+        permission: "refund",
+        require,
+        action: "access.action.cancelSurplusDocument",
+        act: async () =>
+          (await confirm({
+            title: t("paymentDetail.taxDocument.cancelConfirm.title"),
+            description: t(
+              "paymentDetail.taxDocument.cancelConfirm.description",
+              {
+                number,
+              }
+            ),
+            confirmLabel: t("paymentDetail.taxDocument.cancelConfirm.confirm"),
+            cancelLabel: t("paymentDetail.taxDocument.cancelConfirm.cancel"),
+            variant: "destructive",
+          })) &&
+          (await runToast(async (run) => {
+            await using cancelling = run.create({
+              ...run.deps,
+              deviceId: account.device.id,
+              deviceAccountId: account.id,
+            })
+            return cancelRefusal(
+              await cancelling(cancelSurplusDocument(documentId))
+            )
+          })),
+      })
+      if (cancelled !== true) release()
+    } catch (error) {
+      release()
+      throw error
+    }
+  }
+
+  return (
+    <Button
+      variant="outline"
+      self="flex-start"
+      label={t("paymentDetail.taxDocument.cancel")}
+      pending={isCancelling}
+      onPress={() => void cancel()}
+    />
+  )
+}
+
+export function IssuedDocumentText({
   issued,
   documentPrint,
 }: {
@@ -254,6 +349,15 @@ function IssuedDocumentText({
           </YStack>
         ))}
       </YStack>
+      {text.partOfPayment === null ? null : (
+        <Text
+          fontSize={fontSize.sm}
+          lineHeight={fontSize.sm}
+          color="foreground"
+        >
+          {text.partOfPayment}
+        </Text>
+      )}
       {text.recap.length === 0 ? null : (
         <YStack gap={4}>
           {text.recap.map((row) => (
@@ -273,8 +377,9 @@ function IssuedDocumentText({
       )}
       <YStack gap={8}>
         {[
-          ...text.totals,
-          text.paymentMethod,
+          text.total,
+          ...text.belowTotal,
+          ...(text.method === null ? [] : [text.method]),
           ...(text.eetCode === null ? [] : [text.eetCode]),
         ].map((row) => (
           <DetailRow key={row.label} label={row.label} value={row.value} />

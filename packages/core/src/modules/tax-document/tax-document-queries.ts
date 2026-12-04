@@ -5,21 +5,55 @@ import {
   kyselySql,
   sqliteTrue,
 } from "@evolu/common"
+import type { ExpressionBuilder, Kysely } from "kysely"
 
 import { createQuery } from "../../evolu/schema.ts"
 import { settingsId } from "../app-settings/app-settings-utils.ts"
 import type { DeviceId } from "../device/device-types.ts"
 import { legalEntityId } from "../legal-entity/legal-entity-utils.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
+import type { RefundId } from "../refund/refund-types.ts"
 import { quotedAmountSatsSql } from "../shared/claimed-amount.ts"
 import { cacheQuery } from "../shared/evolu-utils.ts"
 import type { PositiveInteger } from "../shared/schema.ts"
+import type { TaxDocumentId } from "./tax-document-types.ts"
+
+type AppDatabase = Parameters<Parameters<typeof createQuery>[0]>[0]
+
+type AppDb =
+  AppDatabase extends Pick<Kysely<infer Db>, "selectFrom"> ? Db : never
+
+const isStandingDocument = (
+  expression: ExpressionBuilder<AppDb, "taxDocument">
+) =>
+  expression.and([
+    expression("taxDocument.originalDocumentId", "is", null),
+    expression.not(
+      expression.exists(
+        expression
+          .selectFrom("taxDocument as cancel")
+          .select("cancel.id")
+          .whereRef("cancel.originalDocumentId", "=", "taxDocument.id")
+          .where("cancel.refundId", "is", null)
+          .where("cancel.isDeleted", "is not", sqliteTrue)
+      )
+    ),
+  ])
 
 export const taxDocumentsByPaymentIdQuery = cacheQuery((paymentId: PaymentId) =>
   createQuery((db) =>
     db
       .selectFrom("taxDocument")
-      .select(["id", "paymentId", "deviceId", "year", "serial", "contentJson"])
+      .select([
+        "id",
+        "paymentId",
+        "deviceId",
+        "year",
+        "serial",
+        "contentJson",
+        "refundId",
+        "originalDocumentId",
+      ])
       .where("paymentId", "=", paymentId)
       .where("isDeleted", "is not", sqliteTrue)
       .where("deviceId", "is not", null)
@@ -39,14 +73,16 @@ export const taxDocumentsByPaymentIdQuery = cacheQuery((paymentId: PaymentId) =>
   )
 )
 
-export const documentIdsOfPaymentQuery = cacheQuery((paymentId: PaymentId) =>
-  createQuery((db) =>
-    db
-      .selectFrom("taxDocument")
-      .select("id")
-      .where("paymentId", "=", paymentId)
-      .where("isDeleted", "is not", sqliteTrue)
-  )
+export const standingDocumentIdsOfPaymentQuery = cacheQuery(
+  (paymentId: PaymentId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("taxDocument")
+        .select("id")
+        .where("paymentId", "=", paymentId)
+        .where("isDeleted", "is not", sqliteTrue)
+        .where(isStandingDocument)
+    )
 )
 
 export const largestSerialQuery = cacheQuery(
@@ -71,7 +107,66 @@ export const deviceSeriesCodesQuery = createQuery((db) =>
     .$narrowType<{ documentSeriesCode: KyselyNotNull }>()
 )
 
-type AppDatabase = Parameters<Parameters<typeof createQuery>[0]>[0]
+const claimsOfPayment = (expression: ExpressionBuilder<AppDb, "payment">) =>
+  evoluJsonArrayFrom(
+    expression
+      .selectFrom("reconciliationClaim")
+      .innerJoin(
+        "accountTransaction",
+        "accountTransaction.id",
+        "reconciliationClaim.accountTransactionId"
+      )
+      .leftJoin("paymentBtc", (join) =>
+        join
+          .onRef("paymentBtc.id", "=", "reconciliationClaim.paymentId")
+          .on("paymentBtc.isDeleted", "is not", sqliteTrue)
+      )
+      .leftJoin("paymentCashu", (join) =>
+        join
+          .onRef("paymentCashu.id", "=", "reconciliationClaim.paymentId")
+          .on("paymentCashu.isDeleted", "is not", sqliteTrue)
+      )
+      .leftJoin("paymentLightningAddress", (join) =>
+        join
+          .onRef(
+            "paymentLightningAddress.id",
+            "=",
+            "reconciliationClaim.paymentId"
+          )
+          .on("paymentLightningAddress.isDeleted", "is not", sqliteTrue)
+      )
+      .select([
+        "reconciliationClaim.accountTransactionId",
+        "reconciliationClaim.deviceId",
+        "reconciliationClaim.claimedAt",
+        "accountTransaction.kind",
+        "accountTransaction.amount",
+        "accountTransaction.currency",
+        quotedAmountSatsSql({
+          kind: "accountTransaction.kind",
+          btc: "paymentBtc.amountSats",
+          cashu: "paymentCashu.amountSats",
+          lightningAddress: "paymentLightningAddress.amountSats",
+        }).as("paymentAmountSats"),
+      ])
+      .whereRef("reconciliationClaim.paymentId", "=", "payment.id")
+      .where("reconciliationClaim.isDeleted", "is not", sqliteTrue)
+      .where("reconciliationClaim.accountTransactionId", "is not", null)
+      .where("reconciliationClaim.claimedAt", "is not", null)
+      .where("accountTransaction.isDeleted", "is not", sqliteTrue)
+      .where("accountTransaction.kind", "is not", null)
+      .where("accountTransaction.amount", "is not", null)
+      .where("accountTransaction.currency", "is not", null)
+      .orderBy("reconciliationClaim.claimedAt")
+      .orderBy("reconciliationClaim.id")
+      .$narrowType<{
+        accountTransactionId: KyselyNotNull
+        claimedAt: KyselyNotNull
+        kind: KyselyNotNull
+        amount: KyselyNotNull
+        currency: KyselyNotNull
+      }>()
+  )
 
 const paymentsWithDocumentFacts = (db: AppDatabase) =>
   db
@@ -101,65 +196,7 @@ const paymentsWithDocumentFacts = (db: AppDatabase) =>
       "taxDocumentInput.contentJson as inputJson",
     ])
     .select((expression) => [
-      evoluJsonArrayFrom(
-        expression
-          .selectFrom("reconciliationClaim")
-          .innerJoin(
-            "accountTransaction",
-            "accountTransaction.id",
-            "reconciliationClaim.accountTransactionId"
-          )
-          .leftJoin("paymentBtc", (join) =>
-            join
-              .onRef("paymentBtc.id", "=", "reconciliationClaim.paymentId")
-              .on("paymentBtc.isDeleted", "is not", sqliteTrue)
-          )
-          .leftJoin("paymentCashu", (join) =>
-            join
-              .onRef("paymentCashu.id", "=", "reconciliationClaim.paymentId")
-              .on("paymentCashu.isDeleted", "is not", sqliteTrue)
-          )
-          .leftJoin("paymentLightningAddress", (join) =>
-            join
-              .onRef(
-                "paymentLightningAddress.id",
-                "=",
-                "reconciliationClaim.paymentId"
-              )
-              .on("paymentLightningAddress.isDeleted", "is not", sqliteTrue)
-          )
-          .select([
-            "reconciliationClaim.accountTransactionId",
-            "reconciliationClaim.deviceId",
-            "reconciliationClaim.claimedAt",
-            "accountTransaction.kind",
-            "accountTransaction.amount",
-            "accountTransaction.currency",
-            quotedAmountSatsSql({
-              kind: "accountTransaction.kind",
-              btc: "paymentBtc.amountSats",
-              cashu: "paymentCashu.amountSats",
-              lightningAddress: "paymentLightningAddress.amountSats",
-            }).as("paymentAmountSats"),
-          ])
-          .whereRef("reconciliationClaim.paymentId", "=", "payment.id")
-          .where("reconciliationClaim.isDeleted", "is not", sqliteTrue)
-          .where("reconciliationClaim.accountTransactionId", "is not", null)
-          .where("reconciliationClaim.claimedAt", "is not", null)
-          .where("accountTransaction.isDeleted", "is not", sqliteTrue)
-          .where("accountTransaction.kind", "is not", null)
-          .where("accountTransaction.amount", "is not", null)
-          .where("accountTransaction.currency", "is not", null)
-          .orderBy("reconciliationClaim.claimedAt")
-          .orderBy("reconciliationClaim.id")
-          .$narrowType<{
-            accountTransactionId: KyselyNotNull
-            claimedAt: KyselyNotNull
-            kind: KyselyNotNull
-            amount: KyselyNotNull
-            currency: KyselyNotNull
-          }>()
-      ).as("claims"),
+      claimsOfPayment(expression).as("claims"),
       evoluJsonArrayFrom(
         expression
           .selectFrom("paymentLine")
@@ -205,6 +242,7 @@ const paymentsWithDocumentFacts = (db: AppDatabase) =>
           .select(["taxDocument.paymentId", "taxDocument.contentJson"])
           .whereRef("documentedPayment.billId", "=", "payment.billId")
           .where("taxDocument.isDeleted", "is not", sqliteTrue)
+          .where(isStandingDocument)
           .where("taxDocument.paymentId", "is not", null)
           .where("taxDocument.contentJson", "is not", null)
           .$narrowType<{
@@ -244,6 +282,7 @@ export const undocumentedPaymentsFactsQuery = createQuery((db) =>
             .select("taxDocument.id")
             .whereRef("taxDocument.paymentId", "=", "payment.id")
             .where("taxDocument.isDeleted", "is not", sqliteTrue)
+            .where(isStandingDocument)
         )
       )
     )
@@ -274,9 +313,45 @@ export const twiceDocumentedPaymentsQuery = createQuery((db) =>
     .select("paymentId")
     .where("isDeleted", "is not", sqliteTrue)
     .where("paymentId", "is not", null)
+    .where(isStandingDocument)
     .groupBy("paymentId")
     .having((expression) => expression.fn.countAll(), ">", 1)
     .$narrowType<{ paymentId: KyselyNotNull }>()
+)
+
+export const twiceCorrectedDocumentsQuery = createQuery((db) =>
+  db
+    .selectFrom("taxDocument")
+    .select([
+      "id",
+      "paymentId",
+      "deviceId",
+      "contentJson",
+      "refundId",
+      "originalDocumentId",
+    ])
+    .where("isDeleted", "is not", sqliteTrue)
+    .where("paymentId", "is not", null)
+    .where("deviceId", "is not", null)
+    .where("contentJson", "is not", null)
+    .where((expression) => {
+      const correctedTwice = expression
+        .selectFrom("taxDocument as correction")
+        .select("correction.originalDocumentId")
+        .where("correction.originalDocumentId", "is not", null)
+        .where("correction.isDeleted", "is not", sqliteTrue)
+        .groupBy("correction.originalDocumentId")
+        .having((having) => having.fn.countAll(), ">", 1)
+      return expression.or([
+        expression("id", "in", correctedTwice),
+        expression("originalDocumentId", "in", correctedTwice),
+      ])
+    })
+    .$narrowType<{
+      paymentId: KyselyNotNull
+      deviceId: KyselyNotNull
+      contentJson: KyselyNotNull
+    }>()
 )
 
 export type PaymentDocumentFactsRow = InferRow<
@@ -324,6 +399,10 @@ export const taxDocumentTriggerQuery = createQuery((db) =>
       kyselySql<number>`(select count(*) from "taxDocumentInput")`.as(
         "inputCount"
       ),
+      kyselySql<number>`(select count(*) from "refund")`.as("refundCount"),
+      kyselySql<string | null>`(select max("updatedAt") from "refund")`.as(
+        "refundUpdatedAt"
+      ),
       kyselySql<
         string | null
       >`(select max("updatedAt") from "taxDocumentInput")`.as("inputUpdatedAt"),
@@ -347,3 +426,180 @@ export const taxDocumentTriggerQuery = createQuery((db) =>
       ])
     )
 )
+
+export const documentsBesideDocumentQuery = cacheQuery(
+  (documentId: TaxDocumentId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("taxDocument")
+        .select([
+          "id",
+          "paymentId",
+          "deviceId",
+          "contentJson",
+          "refundId",
+          "originalDocumentId",
+        ])
+        .where(
+          "paymentId",
+          "=",
+          db
+            .selectFrom("taxDocument as chosen")
+            .select("chosen.paymentId")
+            .where("chosen.id", "=", documentId)
+        )
+        .where("isDeleted", "is not", sqliteTrue)
+        .where("deviceId", "is not", null)
+        .where("contentJson", "is not", null)
+        .$narrowType<{
+          paymentId: KyselyNotNull
+          deviceId: KyselyNotNull
+          contentJson: KyselyNotNull
+        }>()
+    )
+)
+
+export const documentIdsOfRefundQuery = cacheQuery((refundId: RefundId) =>
+  createQuery((db) =>
+    db
+      .selectFrom("taxDocument")
+      .select("id")
+      .where("refundId", "=", refundId)
+      .where("isDeleted", "is not", sqliteTrue)
+  )
+)
+
+const refundsWithCorrectionFacts = (db: AppDatabase) =>
+  db
+    .selectFrom("refund")
+    .innerJoin("payment", "payment.id", "refund.paymentId")
+    .select([
+      "refund.id",
+      "refund.paymentId",
+      "refund.deviceId",
+      "refund.amount",
+      "refund.method",
+      "refund.refundedAt",
+      "refund.isTip",
+      "refund.issuesCorrection",
+      "payment.amount as paymentAmount",
+      "payment.currency as paymentCurrency",
+    ])
+    .select((expression) => [
+      claimsOfPayment(expression).as("claims"),
+      evoluJsonArrayFrom(
+        expression
+          .selectFrom("refundLine")
+          .innerJoin(
+            "paymentLine",
+            "paymentLine.id",
+            "refundLine.paymentLineId"
+          )
+          .select([
+            "paymentLine.itemId",
+            "refundLine.quantity",
+            "refundLine.amount",
+          ])
+          .whereRef("refundLine.refundId", "=", "refund.id")
+          .where("refundLine.isDeleted", "is not", sqliteTrue)
+          .where("paymentLine.itemId", "is not", null)
+          .where("refundLine.quantity", "is not", null)
+          .where("refundLine.amount", "is not", null)
+          .orderBy("refundLine.id")
+          .$narrowType<{
+            itemId: KyselyNotNull
+            quantity: KyselyNotNull
+            amount: KyselyNotNull
+          }>()
+      ).as("lines"),
+      evoluJsonArrayFrom(
+        expression
+          .selectFrom("taxDocument")
+          .select([
+            "taxDocument.id",
+            "taxDocument.deviceId",
+            "taxDocument.contentJson",
+            "taxDocument.refundId",
+            "taxDocument.originalDocumentId",
+          ])
+          .whereRef("taxDocument.paymentId", "=", "refund.paymentId")
+          .where("taxDocument.isDeleted", "is not", sqliteTrue)
+          .where("taxDocument.deviceId", "is not", null)
+          .where("taxDocument.contentJson", "is not", null)
+          .orderBy("taxDocument.id")
+          .$narrowType<{
+            deviceId: KyselyNotNull
+            contentJson: KyselyNotNull
+          }>()
+      ).as("documentsOfPayment"),
+      evoluJsonArrayFrom(
+        expression
+          .selectFrom("refund as refundOfPayment")
+          .select([
+            "refundOfPayment.id",
+            "refundOfPayment.amount",
+            "refundOfPayment.refundedAt",
+            "refundOfPayment.isTip",
+            kyselySql<number>`exists (select 1 from "refundLine" where "refundLine"."refundId" = "refundOfPayment"."id" and "refundLine"."isDeleted" is not ${sqliteTrue})`.as(
+              "byItems"
+            ),
+          ])
+          .whereRef("refundOfPayment.paymentId", "=", "refund.paymentId")
+          .where("refundOfPayment.isDeleted", "is not", sqliteTrue)
+          .where("refundOfPayment.amount", "is not", null)
+          .where("refundOfPayment.refundedAt", "is not", null)
+          .$narrowType<{ amount: KyselyNotNull; refundedAt: KyselyNotNull }>()
+      ).as("refundsOfPayment"),
+    ])
+    .where("refund.isDeleted", "is not", sqliteTrue)
+    .where("refund.paymentId", "is not", null)
+    .where("refund.amount", "is not", null)
+    .where("refund.method", "is not", null)
+    .where("refund.refundedAt", "is not", null)
+    .where("payment.amount", "is not", null)
+    .where("payment.currency", "is not", null)
+    .$narrowType<{
+      paymentId: KyselyNotNull
+      amount: KyselyNotNull
+      method: KyselyNotNull
+      refundedAt: KyselyNotNull
+      paymentAmount: KyselyNotNull
+      paymentCurrency: KyselyNotNull
+    }>()
+
+export const refundsToCorrectQuery = createQuery((db) =>
+  refundsWithCorrectionFacts(db)
+    .where("refund.isTip", "is", null)
+    .where((expression) =>
+      expression.and([
+        expression.exists(
+          expression
+            .selectFrom("taxDocument")
+            .select("taxDocument.id")
+            .whereRef("taxDocument.paymentId", "=", "refund.paymentId")
+            .where("taxDocument.isDeleted", "is not", sqliteTrue)
+        ),
+        expression.not(
+          expression.exists(
+            expression
+              .selectFrom("taxDocument")
+              .select("taxDocument.id")
+              .whereRef("taxDocument.refundId", "=", "refund.id")
+              .where("taxDocument.isDeleted", "is not", sqliteTrue)
+          )
+        ),
+      ])
+    )
+    .orderBy("refund.refundedAt")
+    .orderBy("refund.id")
+)
+
+export const refundCorrectionFactsQuery = cacheQuery((refundId: RefundId) =>
+  createQuery((db) =>
+    refundsWithCorrectionFacts(db).where("refund.id", "=", refundId)
+  )
+)
+
+export type RefundCorrectionFactsRow = InferRow<
+  ReturnType<typeof refundCorrectionFactsQuery>
+>

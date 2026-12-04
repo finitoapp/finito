@@ -17,7 +17,10 @@ import {
   waitForLocalWriteToSettle,
 } from "./support/navigation.ts"
 import { seedOnboarding } from "./support/onboarding.ts"
-import { markCashPaidAndSettle } from "./support/payment.ts"
+import {
+  markCashPaidAndSettle,
+  refundFromPaymentDetail,
+} from "./support/payment.ts"
 
 const espresso = "Espresso"
 const croissant = "Croissant"
@@ -312,5 +315,103 @@ test("a VAT payer's 25 000 Kč payment issued without a buyer gets a receipt tha
     await expect(card).not.toContainText(
       translate("en", "paymentDetail.taxDocument.withoutBuyer.issue")
     )
+  })
+})
+
+const documentNumber = /[0-9A-HJKMNP-TV-Z]{4}-\d{4}-\d{6}/u
+
+async function openTheOnlyRefund(page: Page): Promise<void> {
+  const row = page.getByTestId("payment-detail-refund")
+  await expect(row).toHaveCount(1)
+  await row.click()
+  await page
+    .getByRole("heading", { name: translate("en", "refundDetail.title") })
+    .waitFor()
+}
+
+test("refunding one of two croissants issues an Opravný daňový doklad, read on the refund detail with both numbers and -45,00", async ({
+  page,
+}) => {
+  test.slow()
+  await seedOnboarding(page, "en", { fiatCurrency: "CZK" })
+  await addTaxRate(page, "en", { name: "Standard rate", rate: "21" })
+  await addTaxRate(page, "en", { name: "Reduced rate", rate: "12" })
+  await addCatalogItem(page, "en", {
+    name: espresso,
+    price: "65",
+    taxRateName: "Standard rate",
+  })
+  await addCatalogItem(page, "en", {
+    name: croissant,
+    price: "45",
+    taxRateName: "Reduced rate",
+  })
+  await setUpDocuments(page, { vatPayer: true, switchOn: true })
+  let originalNumber = ""
+
+  await test.step("charge one espresso and two croissants in cash and read the document's number", async () => {
+    await gotoHome(page)
+    await startNewBill(page, "en")
+    await addBrick(page, espresso).click()
+    await expect(itemsOnBill(page, 1)).toBeVisible()
+    await addBrick(page, croissant).click()
+    await expect(itemsOnBill(page, 2)).toBeVisible()
+    await addBrick(page, croissant).click()
+    await expect(itemsOnBill(page, 3)).toBeVisible()
+    await chargeInCashAndOpenThePayment(page)
+    await expect(documentCard(page)).toContainText(documentNumber)
+    originalNumber =
+      (await documentCard(page).textContent())?.match(documentNumber)?.[0] ?? ""
+  })
+
+  await test.step("refund one croissant by items", async () => {
+    await refundFromPaymentDetail(page, "en", { items: [croissant] })
+  })
+
+  await test.step("the refund detail shows the corrective document with its own number, the original's and -45,00", async () => {
+    await openTheOnlyRefund(page)
+    const card = page.getByTestId("refund-detail-document")
+
+    await expect(card).toContainText("Opravný daňový doklad")
+    await expect(card).toContainText(`K dokladu${originalNumber}`)
+    await expect(card).toContainText(
+      originalNumber.replace(/\d{6}$/u, "000002")
+    )
+    await expect(card).toContainText(/12 %\s*-40,18\s*-4,82\s*-45,00/u)
+    await expect(card).toContainText(/Rozdíl celkem\s*-45,00\sKč/u)
+    await expect(card).toContainText(/Vráceno\s*hotově/u)
+  })
+})
+
+test("refunding a non-payer's espresso issues a Doklad o vrácení platby without VAT", async ({
+  page,
+}) => {
+  test.slow()
+  await seedOnboarding(page, "en", { fiatCurrency: "CZK" })
+  await addCatalogItem(page, "en", { name: espresso, price: "65" })
+  await setUpDocuments(page, { vatPayer: false, switchOn: true })
+
+  await test.step("charge one espresso in cash", async () => {
+    await gotoHome(page)
+    await startNewBill(page, "en")
+    await addBrick(page, espresso).click()
+    await expect(itemsOnBill(page, 1)).toBeVisible()
+    await chargeInCashAndOpenThePayment(page)
+    await expect(documentCard(page)).toContainText("Doklad o zaplacení")
+  })
+
+  await test.step("refund the espresso by items", async () => {
+    await refundFromPaymentDetail(page, "en", { items: [espresso] })
+  })
+
+  await test.step("the refund detail shows a Doklad o vrácení platby for -65,00 with no rate", async () => {
+    await openTheOnlyRefund(page)
+    const card = page.getByTestId("refund-detail-document")
+
+    await expect(card).toContainText("Doklad o vrácení platby")
+    await expect(card).toContainText("Neplátce DPH")
+    await expect(card).toContainText(/Vráceno celkem\s*-65,00\sKč/u)
+    await expect(card).not.toContainText("Sazba")
+    await expect(card).not.toContainText("DPH 21")
   })
 })

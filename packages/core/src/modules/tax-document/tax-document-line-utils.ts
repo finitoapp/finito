@@ -5,7 +5,7 @@ import type {
   DocumentLine,
   DocumentTipLine,
   GivenLineRate,
-  TaxDocumentContent,
+  SaleDocumentContent,
 } from "./tax-document-types.ts"
 
 export const keypadSaleLineName = "Zboží a služby"
@@ -32,7 +32,7 @@ export interface PaidLines {
   readonly tips: ReadonlyArray<DocumentTipLine>
 }
 
-type DocumentedLines = Pick<TaxDocumentContent, "lines" | "tipLines">
+type DocumentedLines = Pick<SaleDocumentContent, "lines" | "tipLines">
 
 const documentedByItem = <Line extends { readonly itemId: string | null }>(
   lines: ReadonlyArray<Line>

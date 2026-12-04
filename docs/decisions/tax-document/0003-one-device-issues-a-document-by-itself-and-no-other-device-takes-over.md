@@ -60,6 +60,9 @@ waits while the identity misses a value.
 - Since `tax-document/0013` staff can issue a document its owner has not
   issued on any device, at a press and after two waits, and a payment the
   CLI created waits for that press instead of going outside the app.
+- Since `tax-document/0017` the device that recorded a refund owns its
+  corrective document, and a refund without a device waits for the press of
+  `tax-document/0013`.
 
 ## Enforced by
 

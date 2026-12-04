@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest"
 
 import {
+  testCorrectiveDocumentContent,
   testDocumentContent,
   testNonPayerDocumentContent,
 } from "../../testing/tax-documents.ts"
@@ -58,11 +59,10 @@ describe("documentText", () => {
         { rate: "21 %", base: "53,72", vat: "11,28", total: "65,00" },
         { rate: "12 %", base: "80,36", vat: "9,64", total: "90,00" },
       ],
-      totals: [
-        { label: "Celkem", value: "155,00 Kč" },
-        { label: "Zaplaceno", value: "155,00 Kč" },
-      ],
-      paymentMethod: { label: "Platba", value: "kartou" },
+      partOfPayment: null,
+      total: { label: "Celkem", value: "155,00 Kč" },
+      belowTotal: [{ label: "Zaplaceno", value: "155,00 Kč" }],
+      method: { label: "Platba", value: "kartou" },
       eetCode: null,
     })
   })
@@ -183,13 +183,13 @@ describe("documentText", () => {
       amount: "130,00",
       discount: { label: "Sleva", value: "-13,00" },
     })
-    expect(cashWithTip.totals).toEqual([
-      { label: "Celkem", value: "78,90 Kč" },
+    expect(cashWithTip.total).toEqual({ label: "Celkem", value: "78,90 Kč" })
+    expect(cashWithTip.belowTotal).toEqual([
       { label: "Zaokrouhlení", value: "0,10 Kč" },
       { label: "Spropitné", value: "10,00 Kč" },
       { label: "Zaplaceno", value: "89,00 Kč" },
     ])
-    expect(cashWithTip.paymentMethod).toEqual({
+    expect(cashWithTip.method).toEqual({
       label: "Platba",
       value: "hotově",
     })
@@ -223,24 +223,146 @@ describe("documentText", () => {
       label: "DUZP",
       value: "14. 3. 2027",
     })
-    expect(transfer.totals).toEqual([
-      { label: "Celkem", value: "155,00 Kč" },
+    expect(transfer.belowTotal).toEqual([
       { label: "Přeplatek", value: "45,00 Kč" },
       { label: "Zaplaceno", value: "200,00 Kč" },
     ])
-    expect(transfer.paymentMethod.value).toBe("převodem")
+    expect(transfer.method?.value).toBe("převodem")
   })
 
   test("names Qerko and bitcoin, and ends with the EET code once there is one", () => {
     expect(
-      text({ ...espressoAndCroissants, paymentMethod: "qerko" }).paymentMethod
-        .value
+      text({ ...espressoAndCroissants, paymentMethod: "qerko" }).method?.value
     ).toBe("Qerko")
     expect(
       text({ ...espressoAndCroissants, paymentMethod: "bitcoin" }, "abc-123")
     ).toMatchObject({
-      paymentMethod: { label: "Platba", value: "bitcoinem" },
+      method: { label: "Platba", value: "bitcoinem" },
       eetCode: { label: "EET POK", value: "abc-123" },
+    })
+  })
+  test("a corrective tax document names the original, the day of the correction and the reason, and its total is the difference", () => {
+    const corrective = text(
+      testCorrectiveDocumentContent(),
+      "pok-of-the-reversal"
+    )
+
+    expect(corrective).toMatchObject({
+      heading: "Opravný daňový doklad",
+      disclaimer: null,
+      facts: [
+        { label: "Číslo", value: "K7QM-2027-000045" },
+        { label: "K dokladu", value: "K7QM-2027-000042" },
+        { label: "Vystaveno", value: "16. 3. 2027 10:12" },
+        { label: "Den opravy", value: "16. 3. 2027" },
+        { label: "Důvod", value: "Vrácení platby" },
+      ],
+      lines: [
+        {
+          name: "Croissant",
+          quantity: "-1",
+          unitPrice: "45,00",
+          amount: "-45,00",
+          rate: "12 %",
+        },
+      ],
+      partOfPayment: null,
+      recap: [{ rate: "12 %", base: "-40,18", vat: "-4,82", total: "-45,00" }],
+      total: { label: "Rozdíl celkem", value: "-45,00 Kč" },
+      belowTotal: [],
+      method: { label: "Vráceno", value: "hotově" },
+      eetCode: { label: "EET POK", value: "pok-of-the-reversal" },
+    })
+  })
+
+  test("a refund receipt says Den vrácení and Vráceno celkem, and states no rate", () => {
+    const refundReceipt = text(
+      testCorrectiveDocumentContent({
+        kind: "refundReceipt",
+        seller: testNonPayerDocumentContent().seller,
+        lines: [
+          {
+            itemId: "espresso",
+            catalogItemId: null,
+            name: "Espresso",
+            quantity: -1,
+            unitAmount: 6_500,
+            amount: -6_500,
+            discount: 0,
+            ratePercentage: null,
+            rateName: null,
+          },
+        ],
+        recap: [],
+        total: -6_500,
+      })
+    )
+
+    expect(refundReceipt.heading).toBe("Doklad o vrácení platby")
+    expect(refundReceipt.seller).toContain("Neplátce DPH")
+    expect(refundReceipt.facts).toContainEqual({
+      label: "Den vrácení",
+      value: "16. 3. 2027",
+    })
+    expect(refundReceipt.lines.map((line) => line.rate)).toEqual([null])
+    expect(refundReceipt.recap).toEqual([])
+    expect(refundReceipt.total).toEqual({
+      label: "Vráceno celkem",
+      value: "-65,00 Kč",
+    })
+  })
+
+  test("a correction by amount lists the one row Vrácení části platby, and each way the money went back is named", () => {
+    const byAmount = testCorrectiveDocumentContent({
+      corrects: "partOfPayment",
+      lines: [],
+    })
+
+    expect(text(byAmount)).toMatchObject({
+      lines: [],
+      partOfPayment: "Vrácení části platby",
+    })
+    expect(
+      (["cash", "card", "qerko", "other"] as const).map(
+        (refundMethod) => text({ ...byAmount, refundMethod }).method?.value
+      )
+    ).toEqual(["hotově", "kartou", "Qerko", "jinak"])
+  })
+
+  test("a cancelled duplicate says Duplicitní doklad and has no row saying how money went back", () => {
+    const cancel = text(
+      testCorrectiveDocumentContent({ reason: "duplicate", refundMethod: null })
+    )
+
+    expect(cancel.facts).toContainEqual({
+      label: "Důvod",
+      value: "Duplicitní doklad",
+    })
+    expect(cancel.method).toBeNull()
+  })
+
+  test("a reversed discount on a returned line reads as a positive Sleva", () => {
+    const returnedWithItsDiscount = text(
+      testCorrectiveDocumentContent({
+        lines: [
+          {
+            itemId: "espresso",
+            catalogItemId: null,
+            name: "Espresso",
+            quantity: -1,
+            unitAmount: 6_500,
+            amount: -6_500,
+            discount: 650,
+            ratePercentage: 2100,
+            rateName: "Základní",
+          },
+        ],
+      })
+    )
+
+    expect(returnedWithItsDiscount.lines[0]).toMatchObject({
+      amount: "-65,00",
+      discount: { label: "Sleva", value: "6,50" },
     })
   })
 })

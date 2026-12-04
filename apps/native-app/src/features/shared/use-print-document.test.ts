@@ -1,6 +1,9 @@
 import { createIdFromString, ok } from "@evolu/common"
 import type { IssuedDocument } from "@payky/core/modules/tax-document/tax-document-utils"
-import { testDocumentContent } from "@payky/core/testing/tax-documents"
+import {
+  testCorrectiveDocumentContent,
+  testDocumentContent,
+} from "@payky/core/testing/tax-documents"
 import { beforeEach, expect, test, vi } from "vitest"
 
 const fake = vi.hoisted(() => ({
@@ -8,6 +11,7 @@ const fake = vi.hoisted(() => ({
   index: 0,
   loadAccountImage: (): Promise<ReadonlyArray<unknown>> => Promise.resolve([]),
   printedTo: [] as Array<string>,
+  printedRows: [] as Array<string>,
   toasts: [] as Array<string>,
 }))
 
@@ -58,8 +62,9 @@ vi.mock("../../hooks/use-translation.ts", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }))
 vi.mock("../../platform/receipt-printer.ts", () => ({
-  printOnReceiptPrinter: async (address: string) => {
+  printOnReceiptPrinter: async (address: string, bytes: Uint8Array) => {
     fake.printedTo.push(address)
+    fake.printedRows.push(String.fromCharCode(...bytes))
     return ok("printed")
   },
 }))
@@ -83,6 +88,7 @@ const issued: IssuedDocument = {
 beforeEach(() => {
   fake.slots = []
   fake.printedTo = []
+  fake.printedRows = []
   fake.toasts = []
 })
 
@@ -101,4 +107,19 @@ test("Print works again after the account's image could not be read", async () =
   expect(fake.printedTo).toEqual(["00:11:22:33:44:55"])
   expect(fake.toasts).toEqual(["success paymentDetail.taxDocument.printSent"])
   expect(render().isPrinting).toBe(false)
+})
+
+test("Print sends a refund's corrective document as issued, with its own number, the original's and -45,00", async () => {
+  fake.loadAccountImage = () => Promise.resolve([])
+
+  await render().print({
+    ...issued,
+    content: testCorrectiveDocumentContent(),
+  })
+
+  const [printed] = fake.printedRows
+  expect(printed).toContain("K7QM-2027-000045")
+  expect(printed).toContain("K dokladu: K7QM-2027-000042")
+  expect(printed).toContain("-45,00")
+  expect(fake.toasts).toEqual(["success paymentDetail.taxDocument.printSent"])
 })

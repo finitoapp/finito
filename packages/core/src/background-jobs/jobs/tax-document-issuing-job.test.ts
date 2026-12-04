@@ -65,6 +65,9 @@ import {
 } from "../../modules/payment/payment-qerko-payment-actions.ts"
 import type { PaymentId } from "../../modules/payment/payment-types.ts"
 import { saveQerkoPlugin } from "../../modules/qerko-plugin/qerko-plugin-actions.ts"
+import { refundPayment } from "../../modules/refund/refund-actions.ts"
+import { refundablePaymentLinesQuery } from "../../modules/refund/refund-queries.ts"
+import type { RefundId } from "../../modules/refund/refund-types.ts"
 import {
   createRowId,
   runMutationWithCompletion,
@@ -76,10 +79,14 @@ import {
   NonNegativeInteger,
   PositiveInteger,
   PositiveNumber,
+  TimestampMs,
 } from "../../modules/shared/schema.ts"
 import {
+  cancelSurplusDocument,
   giveBuyer,
   giveLineRates,
+  issueCorrectiveDocument,
+  issueCorrectiveDocumentHere,
   issueDueTaxDocuments,
   issueTaxDocument,
   issueTaxDocumentHere,
@@ -95,19 +102,25 @@ import {
   paymentDocumentFactsQuery,
   taxDocumentsByPaymentIdQuery,
   taxDocumentTriggerQuery,
+  twiceCorrectedDocumentsQuery,
 } from "../../modules/tax-document/tax-document-queries.ts"
 import {
   createSeenDueDocumentsDep,
   createSeenDueDocumentsStore,
   type SeenDueDocumentsStore,
 } from "../../modules/tax-document/tax-document-seen-due.ts"
-import type { GivenLineRate } from "../../modules/tax-document/tax-document-types.ts"
+import type {
+  GivenLineRate,
+  TaxDocumentId,
+} from "../../modules/tax-document/tax-document-types.ts"
 import {
   createTaxDocumentInputId,
   derivePaymentDocumentState,
   documentMarksAt,
   readDocumentContent,
+  readSaleDocumentContent,
   registeredBuyer,
+  TaxDocumentContentJson,
   TaxDocumentInputJson,
   toPaymentDocumentFacts,
 } from "../../modules/tax-document/tax-document-utils.ts"
@@ -128,6 +141,10 @@ import {
   issueDocuments,
   testBusinessIdentity,
 } from "../../testing/documents.ts"
+import {
+  testCorrectiveDocumentContent,
+  testNonPayerDocumentContent,
+} from "../../testing/tax-documents.ts"
 import type { AppBackgroundJobContext } from "../background-job-types.ts"
 import { cliBackgroundJobs } from "../background-jobs.ts"
 import {
@@ -1633,6 +1650,51 @@ describe("tax document issuing job: the buyer above 10 000 Kč", () => {
   }, 15_000)
 })
 
+const restAfterAnEarlierPayment = async (
+  context: EetTestContext,
+  earlierOwner: DeviceId
+) => {
+  await using run = testCreateRun(context.deps)
+  const billId = await billWithLinesWithoutRate(context, [
+    { name: "Espresso", amount: 6_500 },
+  ])
+  const earlier = await createTestPayment(context, {
+    deviceId: earlierOwner,
+    billId,
+    amount: 6_500,
+  })
+  const cake = await run.ok(
+    createOrReuseItemSnapshot(
+      createStandaloneItemSnapshot({
+        catalogItemId: null,
+        name: NonEmptyString255("Dort"),
+        description: null,
+        currency: "CZK",
+        unitAmount: NonNegativeInteger(8_000),
+        taxRateId: null,
+      })
+    )
+  )
+  await run.ok(
+    appendBillLines([
+      {
+        billId,
+        deviceId: null,
+        catalogItemId: null,
+        itemId: cake.id,
+        type: "manualAmount",
+        kind: "add",
+        quantity: PositiveNumber(1),
+        totalAmount: NonNegativeInteger(8_000),
+      },
+    ])
+  )
+  await settleInCash(context, earlier, { deviceId: earlierOwner })
+  const rest = await createTestPayment(context, { billId, amount: 8_000 })
+  await settleInCash(context, rest)
+  return { earlier, rest }
+}
+
 describe("tax document issuing job: another device issues at staff's press", () => {
   const minutes = (count: number) => count * 60 * 1000
   const seconds = (count: number) => count * 1000
@@ -1658,51 +1720,6 @@ describe("tax document issuing job: another device issues at staff's press", () 
     const paymentId = await createTestPayment(context, { amount: 6_500 })
     await settleInCash(context, paymentId)
     return paymentId
-  }
-
-  const restAfterAnEarlierPayment = async (
-    context: EetTestContext,
-    earlierOwner: DeviceId
-  ) => {
-    await using run = testCreateRun(context.deps)
-    const billId = await billWithLinesWithoutRate(context, [
-      { name: "Espresso", amount: 6_500 },
-    ])
-    const earlier = await createTestPayment(context, {
-      deviceId: earlierOwner,
-      billId,
-      amount: 6_500,
-    })
-    const cake = await run.ok(
-      createOrReuseItemSnapshot(
-        createStandaloneItemSnapshot({
-          catalogItemId: null,
-          name: NonEmptyString255("Dort"),
-          description: null,
-          currency: "CZK",
-          unitAmount: NonNegativeInteger(8_000),
-          taxRateId: null,
-        })
-      )
-    )
-    await run.ok(
-      appendBillLines([
-        {
-          billId,
-          deviceId: null,
-          catalogItemId: null,
-          itemId: cake.id,
-          type: "manualAmount",
-          kind: "add",
-          quantity: PositiveNumber(1),
-          totalAmount: NonNegativeInteger(8_000),
-        },
-      ])
-    )
-    await settleInCash(context, earlier, { deviceId: earlierOwner })
-    const rest = await createTestPayment(context, { billId, amount: 8_000 })
-    await settleInCash(context, rest)
-    return { earlier, rest }
   }
 
   test("issue here is refused before the 10 minutes and issues with this device's series after them", async () => {
@@ -2165,4 +2182,868 @@ describe("tax document issuing job: its trigger", () => {
   test("is the job the app runs, and the CLI does not", () => {
     expect(cliBackgroundJobs).not.toContain(startTaxDocumentIssuingJob)
   })
+})
+
+const rowArrivesBySync = async (
+  context: EetTestContext,
+  row: {
+    readonly paymentId: PaymentId
+    readonly deviceId: DeviceId
+    readonly year: PositiveInteger
+    readonly serial: PositiveInteger
+    readonly contentJson: string
+    readonly refundId?: RefundId
+    readonly originalDocumentId?: TaxDocumentId
+  }
+): Promise<TaxDocumentId> => {
+  const { evolu, evoluOwner } = context.deps
+  const id = createTaxDocumentId(row)
+  await runMutationWithCompletion((options) => {
+    evolu.upsert(
+      "taxDocument",
+      { id, ...row },
+      { ...options, owner: evoluOwner }
+    )
+  })
+  return id
+}
+
+const issuedRowOf = async (context: EetTestContext, paymentId: PaymentId) => {
+  const [row] = await context.deps.evolu.loadQuery(
+    taxDocumentsByPaymentIdQuery(paymentId)
+  )
+  if (row === undefined) throw new Error("No document was issued.")
+  return row
+}
+
+describe("tax document issuing job: a payment's standing documents", () => {
+  test("a payment whose surplus document was cancelled carries no mark of two documents and gets no third", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    await using run = testCreateRun(context.deps)
+    const paymentId = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, paymentId)
+    await runOn(context, context.deviceId, issueTaxDocument(paymentId))
+    const tills = await issuedRowOf(context, paymentId)
+    const duplicate = await rowArrivesBySync(context, {
+      paymentId,
+      deviceId: tablet,
+      year: tills.year,
+      serial: PositiveInteger(1),
+      contentJson: tills.contentJson,
+    })
+    const marks = async () =>
+      (await run.ok(loadDocumentsOverview(new Map()))).standingMarks
+
+    expect(await marks()).toEqual(new Map([[paymentId, "two"]]))
+
+    await rowArrivesBySync(context, {
+      paymentId,
+      deviceId: tablet,
+      year: tills.year,
+      serial: PositiveInteger(2),
+      originalDocumentId: duplicate,
+      contentJson: z.encode(
+        TaxDocumentContentJson,
+        testCorrectiveDocumentContent({
+          reason: "duplicate",
+          refundMethod: null,
+        })
+      ),
+    })
+
+    expect(await marks()).toEqual(new Map())
+    expect(
+      await runOn(context, context.deviceId, issueTaxDocument(paymentId))
+    ).toBeNull()
+    expect(await documentsOf(context, paymentId)).toHaveLength(3)
+  }, 15_000)
+
+  test("a refund's corrective document of an earlier payment leaves the rest of its bill listing what it paid", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    const { earlier, rest } = await restAfterAnEarlierPayment(context, tablet)
+    await runOn(context, tablet, issueTaxDocument(earlier))
+    const tablets = await issuedRowOf(context, earlier)
+    await rowArrivesBySync(context, {
+      paymentId: earlier,
+      deviceId: tablet,
+      year: tablets.year,
+      serial: PositiveInteger(2),
+      refundId: createRowId<"Refund">(),
+      originalDocumentId: tablets.id,
+      contentJson: z.encode(
+        TaxDocumentContentJson,
+        testCorrectiveDocumentContent()
+      ),
+    })
+
+    await runOn(context, context.deviceId, issueTaxDocument(rest))
+
+    expect(await documentsOf(context, rest)).toMatchObject([
+      { content: { lines: [{ name: "Dort", amount: 8_000 }] } },
+    ])
+  }, 15_000)
+
+  test("a cancelled duplicate of an earlier payment's document no longer counts against what the rest of its bill pays", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    const { earlier, rest } = await restAfterAnEarlierPayment(context, tablet)
+    await runOn(context, tablet, issueTaxDocument(earlier))
+    const tablets = await issuedRowOf(context, earlier)
+    const espresso = readSaleDocumentContent(tablets.contentJson)
+    const [restFacts] = await context.deps.evolu.loadQuery(
+      paymentDocumentFactsQuery(rest)
+    )
+    const dort = restFacts?.frozenLines.find((line) => line.name === "Dort")
+    if (espresso === null || dort === undefined) {
+      throw new Error("No document or no cake.")
+    }
+    const duplicateListingTheCake = await rowArrivesBySync(context, {
+      paymentId: earlier,
+      deviceId: phone,
+      year: tablets.year,
+      serial: PositiveInteger(1),
+      contentJson: z.encode(TaxDocumentContentJson, {
+        ...espresso,
+        lines: [
+          ...espresso.lines,
+          {
+            itemId: dort.itemId,
+            catalogItemId: null,
+            name: "Dort",
+            quantity: 1,
+            unitAmount: 8_000,
+            amount: 8_000,
+            discount: 0,
+            ratePercentage: null,
+            rateName: null,
+          },
+        ],
+        goodsTotal: 14_500,
+      }),
+    })
+
+    expect(
+      await runOn(context, context.deviceId, issueTaxDocument(rest))
+    ).toBeNull()
+
+    await rowArrivesBySync(context, {
+      paymentId: earlier,
+      deviceId: phone,
+      year: tablets.year,
+      serial: PositiveInteger(2),
+      originalDocumentId: duplicateListingTheCake,
+      contentJson: z.encode(
+        TaxDocumentContentJson,
+        testCorrectiveDocumentContent({
+          reason: "duplicate",
+          refundMethod: null,
+        })
+      ),
+    })
+    await runOn(context, context.deviceId, issueTaxDocument(rest))
+
+    expect(await documentsOf(context, rest)).toMatchObject([
+      { content: { lines: [{ name: "Dort", amount: 8_000 }] } },
+    ])
+  }, 15_000)
+})
+
+describe("tax document issuing job: corrective documents", () => {
+  const minutes = (count: number) => count * 60 * 1000
+
+  const cafeBill = async (
+    context: EetTestContext,
+    {
+      vatPayer = true,
+      croissantPrice = 4_500,
+      cashReceived,
+    }: {
+      readonly vatPayer?: boolean
+      readonly croissantPrice?: number
+      readonly cashReceived?: number
+    } = {}
+  ) => {
+    await switchDocumentsOn(context, { vatPayer })
+    await using run = testCreateRun(context.deps)
+    const { standard, reduced } = await createRates(context)
+    const catalogItem = async (
+      name: string,
+      unitAmount: number,
+      taxRateId: TaxRateId
+    ) =>
+      await run.orThrow(
+        createCatalogItem({
+          deviceId: null,
+          categoryId: null,
+          name: NonEmptyString255(name),
+          description: null,
+          currency: "CZK",
+          unitAmount: NonNegativeInteger(unitAmount),
+          sortOrder: NonNegativeInteger(10),
+          scanCode: null,
+          ...(vatPayer ? { taxRateId } : {}),
+        })
+      )
+    const espresso = await catalogItem("Espresso", 6_500, standard)
+    const croissant = await catalogItem("Croissant", croissantPrice, reduced)
+    const billId = await run.ok(
+      createBill({
+        deviceId: null,
+        displayNumber: PositiveInteger(1),
+        label: null,
+        tableId: null,
+        currency: "CZK",
+      })
+    )
+    for (const [catalogItemId, quantity] of [
+      [espresso, 1],
+      [croissant, 2],
+    ] as const) {
+      await run.orThrow(
+        addCatalogItemToBill({
+          billId,
+          deviceId: null,
+          catalogItemId,
+          quantity: PositiveNumber(quantity),
+          expectedDiscount: null,
+        })
+      )
+    }
+    const paymentId = await createTestPayment(context, {
+      billId,
+      amount: 6_500 + 2 * croissantPrice,
+    })
+    await settleInCash(context, paymentId, { receivedAmount: cashReceived })
+    return paymentId
+  }
+
+  const refundOneCroissant = async (
+    context: EetTestContext,
+    paymentId: PaymentId,
+    deviceId: DeviceId | null
+  ): Promise<RefundId> => {
+    await using run = testCreateRun(context.deps)
+    const lines = await context.deps.evolu.loadQuery(
+      refundablePaymentLinesQuery(paymentId)
+    )
+    const croissant = lines.find((line) => line.name === "Croissant")
+    if (croissant === undefined) throw new Error("No croissant to refund.")
+    return await run.orThrow(
+      refundPayment({
+        paymentId,
+        method: "cashRegister",
+        deviceId,
+        lines: [{ paymentLineId: croissant.id, quantity: PositiveNumber(1) }],
+      })
+    )
+  }
+
+  const refundByAmount = async (
+    context: EetTestContext,
+    paymentId: PaymentId,
+    amount: number,
+    deviceId: DeviceId | null
+  ): Promise<RefundId> => {
+    await using run = testCreateRun(context.deps)
+    return await run.orThrow(
+      refundPayment({
+        paymentId,
+        method: "outside",
+        deviceId,
+        amount: NonNegativeInteger(amount),
+      })
+    )
+  }
+
+  const refundFromAnOlderApp = async (
+    context: EetTestContext,
+    paymentId: PaymentId,
+    deviceId: DeviceId
+  ): Promise<RefundId> => {
+    const { evolu, evoluOwner } = context.deps
+    const refundId = createRowId<"Refund">()
+    await runMutationWithCompletion((options) => {
+      evolu.upsert(
+        "refund",
+        {
+          id: refundId,
+          paymentId,
+          deviceId,
+          amount: NonNegativeInteger(4_500),
+          currency: "CZK",
+          method: "outside",
+          refundedAt: TimestampMs(context.clock.date.now().getTime()),
+        },
+        { ...options, owner: evoluOwner }
+      )
+    })
+    return refundId
+  }
+
+  const correctionsOf = async (context: EetTestContext, paymentId: PaymentId) =>
+    (
+      await context.deps.evolu.loadQuery(
+        taxDocumentsByPaymentIdQuery(paymentId)
+      )
+    )
+      .filter((row) => row.originalDocumentId !== null)
+      .map((row) => ({
+        deviceId: row.deviceId,
+        refundId: row.refundId,
+        originalDocumentId: row.originalDocumentId,
+        content: readDocumentContent(row.contentJson),
+      }))
+
+  test("a refund on another device than the payment's is corrected by the refund's device, in its own series", async () => {
+    await using context = await createEetTestContext()
+    const paymentId = await cafeBill(context)
+    await runOn(context, context.deviceId, issueTaxDocument(paymentId))
+    const original = await issuedRowOf(context, paymentId)
+
+    const refundId = await refundOneCroissant(context, paymentId, phone)
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    expect(await correctionsOf(context, paymentId)).toEqual([])
+
+    await runOn(context, phone, issueDueTaxDocuments())
+
+    expect(await correctionsOf(context, paymentId)).toMatchObject([
+      {
+        deviceId: phone,
+        refundId,
+        originalDocumentId: original.id,
+        content: {
+          kind: "correctiveTaxDocument",
+          number: `${deriveSeriesCode(phone, 0)}-2026-000001`,
+          originalNumber: readDocumentContent(original.contentJson)?.number,
+          reason: "refund",
+          refundMethod: "cash",
+          lines: [{ name: "Croissant", quantity: -1, amount: -4_500 }],
+          recap: [
+            { ratePercentage: 1200, base: -4_018, tax: -482, total: -4_500 },
+          ],
+          total: -4_500,
+        },
+      },
+    ])
+  }, 15_000)
+
+  test("a refund recorded by an updated device is corrected without staff action, once", async () => {
+    await using context = await createEetTestContext()
+    const paymentId = await cafeBill(context)
+    await runOn(context, context.deviceId, issueTaxDocument(paymentId))
+    const refundId = await refundOneCroissant(context, paymentId, phone)
+
+    await runOn(context, phone, issueDueTaxDocuments())
+    await runOn(context, phone, issueDueTaxDocuments())
+
+    expect(
+      await runOn(context, phone, issueCorrectiveDocument(refundId))
+    ).toBeNull()
+    expect(await correctionsOf(context, paymentId)).toHaveLength(1)
+  }, 15_000)
+
+  test("a refund without a device waits for issue here, and the device where staff presses issues it in its own series", async () => {
+    await using context = await createEetTestContext()
+    const paymentId = await cafeBill(context)
+    await runOn(context, context.deviceId, issueTaxDocument(paymentId))
+    const refundId = await refundOneCroissant(context, paymentId, null)
+    const phoneSaw = createSeenDueDocumentsStore()
+
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    await runOn(context, phone, issueDueTaxDocuments(), phoneSaw)
+    expect(await correctionsOf(context, paymentId)).toEqual([])
+    context.clock.advance(minutes(9))
+    expect(
+      await runOn(
+        context,
+        phone,
+        issueCorrectiveDocumentHere(refundId),
+        phoneSaw
+      )
+    ).toBeNull()
+
+    context.clock.advance(minutes(1))
+    expect(
+      await runOn(
+        context,
+        phone,
+        issueCorrectiveDocumentHere(refundId),
+        phoneSaw
+      )
+    ).not.toBeNull()
+    expect(await correctionsOf(context, paymentId)).toMatchObject([
+      {
+        deviceId: phone,
+        refundId,
+        content: { number: `${deriveSeriesCode(phone, 0)}-2026-000001` },
+      },
+    ])
+  }, 15_000)
+
+  test("a refund before the buyer was entered is corrected by the refund's device alone, after the Daňový doklad for the whole goods", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context, { vatPayer: true })
+    const { standard } = await createRates(context)
+    await using run = testCreateRun(context.deps)
+    await run.ok(setKeypadTaxRate(standard))
+    const paymentId = await createTestPayment(context, { amount: 1_240_000 })
+    await settleInCash(context, paymentId)
+    const refundId = await refundByAmount(context, paymentId, 100_000, phone)
+    await runOn(context, phone, issueDueTaxDocuments())
+    expect(await documentsOf(context, paymentId)).toEqual([])
+
+    await runOn(
+      context,
+      context.deviceId,
+      giveBuyer({
+        paymentId,
+        buyer: {
+          name: "Firma a.s.",
+          seat: "Dlouhá 1, 110 00 Praha 1",
+          dic: null,
+        },
+      })
+    )
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    expect(await correctionsOf(context, paymentId)).toEqual([])
+    await runOn(context, phone, issueDueTaxDocuments())
+
+    expect(
+      (await documentsOf(context, paymentId)).find(
+        ({ content }) => content?.kind === "fullTaxDocument"
+      )
+    ).toMatchObject({
+      deviceId: context.deviceId,
+      content: { goodsTotal: 1_240_000 },
+    })
+    expect(await correctionsOf(context, paymentId)).toMatchObject([
+      {
+        deviceId: phone,
+        refundId,
+        content: {
+          kind: "correctiveTaxDocument",
+          buyer: { name: "Firma a.s." },
+          corrects: "partOfPayment",
+          recap: [{ base: -82_645, tax: -17_355, total: -100_000 }],
+          total: -100_000,
+          refundMethod: "other",
+        },
+      },
+    ])
+  }, 15_000)
+
+  test("a refund after documents were switched off is still corrected", async () => {
+    await using context = await createEetTestContext()
+    const paymentId = await cafeBill(context)
+    await runOn(context, context.deviceId, issueTaxDocument(paymentId))
+    await using run = testCreateRun(context.deps)
+    await run.ok(switchDocumentsOff())
+
+    await refundOneCroissant(context, paymentId, phone)
+    await runOn(context, phone, issueDueTaxDocuments())
+
+    expect(await correctionsOf(context, paymentId)).toMatchObject([
+      { deviceId: phone, content: { total: -4_500 } },
+    ])
+  }, 15_000)
+
+  test("a refund after the sídlo changed holds the sídlo of the original", async () => {
+    await using context = await createEetTestContext()
+    const paymentId = await cafeBill(context)
+    await runOn(context, context.deviceId, issueTaxDocument(paymentId))
+    await using run = testCreateRun(context.deps)
+    await run.orThrow(
+      saveBusinessIdentity({ seatStreet: NonEmptyString255("Nová 1") })
+    )
+
+    await refundOneCroissant(context, paymentId, phone)
+    await runOn(context, phone, issueDueTaxDocuments())
+
+    expect(await correctionsOf(context, paymentId)).toMatchObject([
+      { content: { seller: { seatStreet: "Lipová 12" } } },
+    ])
+  }, 15_000)
+
+  test("a non-payer's receipt refunded after the account became a VAT payer gets a Doklad o vrácení platby without VAT", async () => {
+    await using context = await createEetTestContext()
+    const paymentId = await cafeBill(context, { vatPayer: false })
+    await runOn(context, context.deviceId, issueTaxDocument(paymentId))
+    await using run = testCreateRun(context.deps)
+    await run.ok(setLegalEntity({ country: "CZ", vatPayer: true }))
+
+    await refundOneCroissant(context, paymentId, phone)
+    await runOn(context, phone, issueDueTaxDocuments())
+
+    expect(await correctionsOf(context, paymentId)).toMatchObject([
+      {
+        content: {
+          kind: "refundReceipt",
+          lines: [{ name: "Croissant", ratePercentage: null }],
+          recap: [],
+          total: -4_500,
+        },
+      },
+    ])
+  }, 15_000)
+
+  const cashDocumentOf = async (
+    context: EetTestContext,
+    paymentId: PaymentId
+  ) => {
+    await runOn(context, context.deviceId, issueTaxDocument(paymentId))
+    return readDocumentContent(
+      (await issuedRowOf(context, paymentId)).contentJson
+    )
+  }
+
+  test("change left in cash comes back before any goods: 155,00 back of 155,00 paid with 200,00 corrects 110,00", async () => {
+    await using context = await createEetTestContext()
+    const paymentId = await cafeBill(context, { cashReceived: 20_000 })
+    expect(await cashDocumentOf(context, paymentId)).toMatchObject({
+      goodsTotal: 15_500,
+      paid: 20_000,
+      overpayment: 4_500,
+    })
+
+    await refundByAmount(context, paymentId, 15_500, context.deviceId)
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+
+    expect(await correctionsOf(context, paymentId)).toMatchObject([
+      {
+        content: {
+          corrects: "partOfPayment",
+          recap: [{ total: -4_613 }, { total: -6_387 }],
+          total: -11_000,
+        },
+      },
+    ])
+  }, 15_000)
+
+  test("155,40 in cash rounded down to 155,00 and refunded in full is corrected for all 155,40 its document states", async () => {
+    await using context = await createEetTestContext()
+    const paymentId = await cafeBill(context, { croissantPrice: 4_520 })
+    expect(await cashDocumentOf(context, paymentId)).toMatchObject({
+      goodsTotal: 15_540,
+      rounding: -40,
+      paid: 15_500,
+    })
+
+    await refundByAmount(context, paymentId, 15_500, context.deviceId)
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+
+    expect(await correctionsOf(context, paymentId)).toMatchObject([
+      {
+        content: {
+          recap: [
+            { base: -5_372, tax: -1_128, total: -6_500 },
+            { base: -8_071, tax: -969, total: -9_040 },
+          ],
+          total: -15_540,
+        },
+      },
+    ])
+  }, 15_000)
+
+  test("155,60 in cash rounded up to 156,00 returns its rounding first: 100,00 back corrects 99,60, and the last 56,00 corrects the 56,00 its document still states", async () => {
+    await using context = await createEetTestContext()
+    const paymentId = await cafeBill(context, {
+      croissantPrice: 4_530,
+      cashReceived: 15_600,
+    })
+    expect(await cashDocumentOf(context, paymentId)).toMatchObject({
+      goodsTotal: 15_560,
+      rounding: 40,
+      paid: 15_600,
+      overpayment: 0,
+    })
+
+    await refundByAmount(context, paymentId, 10_000, context.deviceId)
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    context.clock.advance(minutes(1))
+    await refundByAmount(context, paymentId, 5_600, context.deviceId)
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+
+    expect(await correctionsOf(context, paymentId)).toMatchObject([
+      { content: { total: -9_960 } },
+      { content: { total: -5_600 } },
+    ])
+  }, 15_000)
+
+  test("a refund of a payment without a document gets none", async () => {
+    await using context = await createEetTestContext()
+    const paymentId = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, paymentId)
+    context.clock.advance(minutes(5))
+    await switchDocumentsOn(context)
+
+    await refundByAmount(context, paymentId, 6_500, phone)
+    await runOn(context, phone, issueDueTaxDocuments())
+
+    expect(await documentsOf(context, paymentId)).toEqual([])
+  }, 15_000)
+
+  test("a refund an older app recorded gets none by itself, also when its payment's document is issued later, and its press issues it on this device", async () => {
+    await using context = await createEetTestContext()
+    const paymentId = await cafeBill(context, { vatPayer: false })
+    const refundId = await refundFromAnOlderApp(context, paymentId, phone)
+    await runOn(context, context.deviceId, issueTaxDocument(paymentId))
+
+    await runOn(context, phone, issueDueTaxDocuments())
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    expect(await correctionsOf(context, paymentId)).toEqual([])
+
+    expect(
+      await runOn(context, tablet, issueCorrectiveDocumentHere(refundId))
+    ).not.toBeNull()
+    expect(
+      await runOn(context, tablet, issueCorrectiveDocumentHere(refundId))
+    ).toBeNull()
+    expect(await correctionsOf(context, paymentId)).toMatchObject([
+      {
+        deviceId: tablet,
+        refundId,
+        content: {
+          kind: "refundReceipt",
+          corrects: "partOfPayment",
+          total: -4_500,
+          refundMethod: "other",
+        },
+      },
+    ])
+  }, 15_000)
+
+  test("a refund a device recorded before it updated stays uncorrected beside one an updated device recorded", async () => {
+    await using context = await createEetTestContext()
+    const paymentId = await cafeBill(context)
+    await runOn(context, context.deviceId, issueTaxDocument(paymentId))
+    const fromTheOlderTablet = await refundFromAnOlderApp(
+      context,
+      paymentId,
+      tablet
+    )
+    const fromTheUpdatedPhone = await refundOneCroissant(
+      context,
+      paymentId,
+      phone
+    )
+
+    await runOn(context, phone, issueDueTaxDocuments())
+    await runOn(context, tablet, issueDueTaxDocuments())
+
+    expect(await correctionsOf(context, paymentId)).toMatchObject([
+      { deviceId: phone, refundId: fromTheUpdatedPhone },
+    ])
+    expect(
+      (await correctionsOf(context, paymentId)).map(({ refundId }) => refundId)
+    ).not.toContain(fromTheOlderTablet)
+  }, 15_000)
+
+  test("the trigger moves when a refund arrives", async () => {
+    await using context = await createEetTestContext()
+    const { evolu } = context.deps
+    const paymentId = await cafeBill(context)
+    const [before] = await evolu.loadQuery(taxDocumentTriggerQuery)
+
+    await refundOneCroissant(context, paymentId, phone)
+
+    expect(before).toMatchObject({ refundCount: 0 })
+    expect(await evolu.loadQuery(taxDocumentTriggerQuery)).toMatchObject([
+      { refundCount: 1 },
+    ])
+  }, 15_000)
+})
+
+describe("tax document issuing job: cancelling a surplus document", () => {
+  const twoDocuments = async (context: EetTestContext) => {
+    await switchDocumentsOn(context)
+    const paymentId = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, paymentId)
+    await runOn(context, context.deviceId, issueTaxDocument(paymentId))
+    const tills = await issuedRowOf(context, paymentId)
+    const tablets = await rowArrivesBySync(context, {
+      paymentId,
+      deviceId: tablet,
+      year: tills.year,
+      serial: PositiveInteger(7),
+      contentJson: z.encode(TaxDocumentContentJson, {
+        ...testNonPayerDocumentContent({
+          number: `${deriveSeriesCode(tablet, 0)}-2026-000007`,
+          lines: [
+            {
+              itemId: null,
+              catalogItemId: null,
+              name: "Zboží a služby",
+              quantity: 1,
+              unitAmount: 6_500,
+              amount: 6_500,
+              discount: 0,
+              ratePercentage: null,
+              rateName: null,
+            },
+          ],
+          goodsTotal: 6_500,
+          paid: 6_500,
+        }),
+      }),
+    })
+    return { paymentId, tills: tills.id, tablets }
+  }
+
+  const rowsOf = async (context: EetTestContext, paymentId: PaymentId) =>
+    await context.deps.evolu.loadQuery(taxDocumentsByPaymentIdQuery(paymentId))
+
+  test("cancelling one of two documents issues a corrective document for the whole of it, with Duplicitní doklad and the day of the cancel, and neither issued row changes", async () => {
+    await using context = await createEetTestContext()
+    const { paymentId, tills, tablets } = await twoDocuments(context)
+    const issued = await rowsOf(context, paymentId)
+    context.clock.advance(24 * 60 * 60 * 1000)
+
+    const cancel = await resultOn(
+      context,
+      phone,
+      cancelSurplusDocument(tablets)
+    )
+
+    expect(cancel.ok).toBe(true)
+    const rows = await rowsOf(context, paymentId)
+    expect(rows.filter((row) => row.originalDocumentId === null)).toEqual(
+      issued
+    )
+    expect(
+      rows
+        .filter((row) => row.originalDocumentId !== null)
+        .map((row) => ({
+          deviceId: row.deviceId,
+          refundId: row.refundId,
+          originalDocumentId: row.originalDocumentId,
+          content: readDocumentContent(row.contentJson),
+        }))
+    ).toMatchObject([
+      {
+        deviceId: phone,
+        refundId: null,
+        originalDocumentId: tablets,
+        content: {
+          kind: "refundReceipt",
+          number: `${deriveSeriesCode(phone, 0)}-2026-000001`,
+          originalNumber: `${deriveSeriesCode(tablet, 0)}-2026-000007`,
+          reason: "duplicate",
+          issuedOn: "2026-06-06",
+          correctedOn: "2026-06-06",
+          lines: [{ name: "Zboží a služby", quantity: -1, amount: -6_500 }],
+          total: -6_500,
+          refundMethod: null,
+        },
+      },
+    ])
+    await using run = testCreateRun(context.deps)
+    expect(
+      (await run.ok(loadDocumentsOverview(new Map()))).standingMarks
+    ).toEqual(new Map())
+    expect(
+      await resultOn(context, phone, cancelSurplusDocument(tills))
+    ).toEqual(err({ type: "DocumentNotCancellable", documentId: tills }))
+  }, 15_000)
+
+  test("a document two devices each cancelled marks the payment with its surplus correction, and the overview reads only that document and its corrections", async () => {
+    await using context = await createEetTestContext()
+    const { paymentId, tablets } = await twoDocuments(context)
+    const documentsReadForMarks = async () =>
+      (await context.deps.evolu.loadQuery(twiceCorrectedDocumentsQuery)).map(
+        (row) => row.originalDocumentId ?? row.id
+      )
+    await runOn(context, phone, cancelSurplusDocument(tablets))
+    expect(await documentsReadForMarks()).toEqual([])
+    const tillsRow = await issuedRowOf(context, paymentId)
+    await rowArrivesBySync(context, {
+      paymentId,
+      deviceId: tablet,
+      year: tillsRow.year,
+      serial: PositiveInteger(8),
+      originalDocumentId: tablets,
+      contentJson: z.encode(
+        TaxDocumentContentJson,
+        testCorrectiveDocumentContent({
+          number: `${deriveSeriesCode(tablet, 0)}-2026-000008`,
+          issuedOn: "2026-06-05",
+          issuedAtTime: "23:00",
+          reason: "duplicate",
+          refundMethod: null,
+          lines: [],
+          recap: [],
+          total: -6_500,
+        })
+      ),
+    })
+    await using run = testCreateRun(context.deps)
+
+    expect(
+      (await run.ok(loadDocumentsOverview(new Map()))).standingMarks
+    ).toEqual(new Map([[paymentId, "surplusCorrection"]]))
+    expect(await documentsReadForMarks()).toEqual([tablets, tablets, tablets])
+  }, 15_000)
+
+  test("a payment with one document cannot be cancelled this way", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    const paymentId = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, paymentId)
+    await runOn(context, context.deviceId, issueTaxDocument(paymentId))
+    const { id } = await issuedRowOf(context, paymentId)
+
+    expect(await resultOn(context, phone, cancelSurplusDocument(id))).toEqual(
+      err({ type: "DocumentNotCancellable", documentId: id })
+    )
+    expect(await rowsOf(context, paymentId)).toHaveLength(1)
+  }, 15_000)
+
+  test("two devices that each cancel a different one of two documents leave none standing, and the payment's owner issues it again", async () => {
+    await using context = await createEetTestContext()
+    const { paymentId, tills, tablets } = await twoDocuments(context)
+    await runOn(context, phone, cancelSurplusDocument(tablets))
+    const tillsRow = await issuedRowOf(context, paymentId)
+    await rowArrivesBySync(context, {
+      paymentId,
+      deviceId: tablet,
+      year: tillsRow.year,
+      serial: PositiveInteger(8),
+      originalDocumentId: tills,
+      contentJson: z.encode(
+        TaxDocumentContentJson,
+        testCorrectiveDocumentContent({
+          reason: "duplicate",
+          refundMethod: null,
+        })
+      ),
+    })
+
+    expect(
+      await runOn(context, context.deviceId, issueTaxDocument(paymentId))
+    ).not.toBeNull()
+    expect(await rowsOf(context, paymentId)).toHaveLength(5)
+  }, 15_000)
+
+  test("a document a refund already corrected cannot be cancelled, and the other one can", async () => {
+    await using context = await createEetTestContext()
+    const { paymentId, tills, tablets } = await twoDocuments(context)
+    await using run = testCreateRun(context.deps)
+    await run.orThrow(
+      refundPayment({
+        paymentId,
+        method: "outside",
+        deviceId: context.deviceId,
+        amount: NonNegativeInteger(1_000),
+      })
+    )
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+
+    expect(
+      await resultOn(context, phone, cancelSurplusDocument(tills))
+    ).toEqual(err({ type: "DocumentNotCancellable", documentId: tills }))
+    expect(
+      (await resultOn(context, phone, cancelSurplusDocument(tablets))).ok
+    ).toBe(true)
+  }, 15_000)
 })

@@ -1,6 +1,6 @@
 import {
   documentInputRefusal,
-  pressBehindConfirm,
+  pressBehindPermission,
 } from "@payky/app-shared/payment-documents"
 import {
   type BuyerFormValues,
@@ -48,7 +48,8 @@ export function PaymentDetailBuyer({
   const save = () =>
     buyer === null
       ? undefined
-      : pressBehindConfirm({
+      : pressBehindPermission({
+          permission: "confirm",
           require,
           action: "access.action.giveDocumentBuyer",
           act: () =>
@@ -65,7 +66,8 @@ export function PaymentDetailBuyer({
         })
 
   const issueWithout = () =>
-    pressBehindConfirm({
+    pressBehindPermission({
+      permission: "confirm",
       require,
       action: "access.action.issueWithoutBuyer",
       act: () =>

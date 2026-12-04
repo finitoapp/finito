@@ -49,6 +49,9 @@ of the row before it.
   height and loses nothing.
 - A row a later change adds is plain unless the layout gives it a weight
   where it composes it.
+- Since `tax-document/0017` the total of a corrective document, "Rozdíl
+  celkem" or "Vráceno celkem", is its large row, and the document's text
+  names the total in a place of its own.
 
 ## Enforced by
 

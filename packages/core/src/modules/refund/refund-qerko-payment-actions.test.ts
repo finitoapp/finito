@@ -1,4 +1,4 @@
-import { testCreateRun } from "@evolu/common"
+import { sqliteTrue, testCreateRun } from "@evolu/common"
 import { describe, expect, test } from "vitest"
 
 import type { DateDep, EvoluOwnerDep, FetchDep } from "../../deps.ts"
@@ -34,6 +34,7 @@ import {
   NonEmptyStringSchema,
   NonNegativeInteger,
 } from "../shared/schema.ts"
+import { refundCorrectionFactsQuery } from "../tax-document/tax-document-queries.ts"
 import { refundPayment } from "./refund-actions.ts"
 import { refundQerkoPayment } from "./refund-qerko-payment-actions.ts"
 import { refundsByPaymentIdQuery } from "./refund-queries.ts"
@@ -198,6 +199,19 @@ describe("refundQerkoPayment", () => {
       { amount: -1_000, kind: "qerkoPayment" },
       { amount: 11_000, kind: "qerkoPayment" },
     ])
+  })
+
+  test("a refund Qerko cancelled is marked as one whose device issues its corrective document", async () => {
+    await using test = await setup()
+    await test.refund()
+    const refunds = await test.refunds()
+
+    for (const refund of refunds) {
+      await expect(
+        test.run.deps.evolu.loadQuery(refundCorrectionFactsQuery(refund.id))
+      ).resolves.toMatchObject([{ issuesCorrection: sqliteTrue }])
+    }
+    expect(refunds).toHaveLength(2)
   })
 
   test("returns the tip the customer chose in Qerko as the tip, not the one Payky's screen set", async () => {

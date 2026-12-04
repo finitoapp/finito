@@ -3,20 +3,34 @@ import type { Permission } from "@payky/core/modules/access/access-types"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
 import { devicesQuery } from "@payky/core/modules/device/device-queries"
 import type { DeviceId } from "@payky/core/modules/device/device-types"
-import { eetSalesByPaymentIdQuery } from "@payky/core/modules/eet/eet-queries"
+import {
+  eetReversalByRefundIdQuery,
+  eetReversalsByPaymentIdQuery,
+  eetSalesByPaymentIdQuery,
+} from "@payky/core/modules/eet/eet-queries"
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
-import { refundsByPaymentIdQuery } from "@payky/core/modules/refund/refund-queries"
+import type { RefundId } from "@payky/core/modules/refund/refund-types"
 import type { Money } from "@payky/core/modules/shared/money"
 import { Integer, type TimestampMs } from "@payky/core/modules/shared/schema"
-import type { UnreadableDocumentInputError } from "@payky/core/modules/tax-document/tax-document-actions"
+import type {
+  DocumentNotCancellableError,
+  UnreadableDocumentInputError,
+} from "@payky/core/modules/tax-document/tax-document-actions"
 import type {
   DocumentWait,
   LineWithoutRate,
 } from "@payky/core/modules/tax-document/tax-document-content-utils"
 import {
+  deriveRefundDocumentsView,
+  type RefundDocumentsView,
+  toRefundCorrectionFacts,
+} from "@payky/core/modules/tax-document/tax-document-correction-utils"
+import {
   type PaymentDocumentFactsRow,
   paymentDocumentFactsQuery,
+  type RefundCorrectionFactsRow,
+  refundCorrectionFactsQuery,
   taxDocumentsByPaymentIdQuery,
 } from "@payky/core/modules/tax-document/tax-document-queries"
 import type { GivenLineRate } from "@payky/core/modules/tax-document/tax-document-types"
@@ -24,6 +38,7 @@ import {
   type AccountDocumentFacts,
   type DocumentMark,
   derivePaymentDocumentsView,
+  type EetReversalOfPayment,
   type EetSaleOfPayment,
   offersIssueHere,
   type PaymentDocumentsView,
@@ -44,7 +59,7 @@ export const paymentDocumentsQueries = (paymentId: PaymentId) =>
     taxDocumentsByPaymentIdQuery(paymentId),
     paymentDocumentFactsQuery(paymentId),
     eetSalesByPaymentIdQuery(paymentId),
-    refundsByPaymentIdQuery(paymentId),
+    eetReversalsByPaymentIdQuery(paymentId),
     legalEntityQuery,
     settingsQuery,
     taxRatesQuery,
@@ -55,14 +70,14 @@ export const paymentDocumentsViewOf = ({
   documents,
   payment,
   salesOfPayment,
-  goodsRefunded,
+  reversalsOfPayment,
   account,
   seenDueAt,
 }: {
   readonly documents: ReadonlyArray<TaxDocumentOfPayment>
   readonly payment: PaymentDocumentFactsRow | undefined
   readonly salesOfPayment: ReadonlyArray<EetSaleOfPayment>
-  readonly goodsRefunded: number
+  readonly reversalsOfPayment: ReadonlyArray<EetReversalOfPayment>
   readonly account: AccountDocumentFacts
   readonly seenDueAt: TimestampMs | undefined
 }): PaymentDocumentsView =>
@@ -72,7 +87,7 @@ export const paymentDocumentsViewOf = ({
         documents,
         facts: toPaymentDocumentFacts(payment, account),
         salesOfPayment,
-        goodsRefunded,
+        reversalsOfPayment,
         seenDueAt,
       })
 
@@ -140,9 +155,16 @@ export const paymentDocumentNotices = ({
       return []
     case "issued":
       return [
-        view.documents.length + view.unreadableDocuments > 1
-          ? t("paymentDetail.taxDocument.two")
+        view.standingDocuments > 1
+          ? t(
+              view.documents.some((issued) => issued.isCancellable)
+                ? "paymentDetail.taxDocument.two"
+                : "paymentDetail.taxDocument.twoNotCancellable"
+            )
           : null,
+        ...view.surplusCorrections.map((number) =>
+          t("paymentDetail.taxDocument.surplusCorrection", { number })
+        ),
         view.unreadableDocuments > 0
           ? t("paymentDetail.taxDocument.unreadable")
           : null,
@@ -154,25 +176,132 @@ export const paymentDocumentNotices = ({
               }),
             })
           : null,
-        view.refundNeedsCorrection
-          ? t("paymentDetail.taxDocument.refundCorrection")
-          : null,
+        ...paymentDocumentNotices({
+          view: view.owed,
+          now,
+          thisDevice,
+          deviceNames,
+          t,
+          formatMoney,
+        }),
       ].filter((notice): notice is string => notice !== null)
     case "broughtLess":
       return [t("paymentDetail.taxDocument.broughtLess")]
     case "waits":
       return waitNotices(view.wait, t)
-    case "notIssuedYet": {
-      const keys = offersIssueHere(view.issueHereFrom, now)
-        ? notIssuedByKeys
-        : issuedByKeys
-      if (view.owner === null) return [t(keys.noDevice)]
-      if (view.owner === thisDevice) return [t(keys.thisDevice)]
-      const device = deviceNames.get(view.owner)
+    case "notIssuedYet":
       return [
-        device === undefined ? t(keys.otherDevice) : t(keys.device, { device }),
+        notIssuedYetNotice({
+          keys: offersIssueHere(view.issueHereFrom, now)
+            ? notIssuedByKeys
+            : issuedByKeys,
+          owner: view.owner,
+          thisDevice,
+          deviceNames,
+          t,
+        }),
       ]
-    }
+  }
+}
+
+const notIssuedYetNotice = ({
+  keys,
+  owner,
+  thisDevice,
+  deviceNames,
+  t,
+}: {
+  readonly keys: Readonly<
+    Record<"noDevice" | "thisDevice" | "device" | "otherDevice", TranslationKey>
+  >
+  readonly owner: DeviceId | null
+  readonly thisDevice: DeviceId
+  readonly deviceNames: ReadonlyMap<DeviceId, string>
+  readonly t: Translate
+}): string => {
+  if (owner === null) return t(keys.noDevice)
+  if (owner === thisDevice) return t(keys.thisDevice)
+  const device = deviceNames.get(owner)
+  return device === undefined ? t(keys.otherDevice) : t(keys.device, { device })
+}
+
+export const refundDocumentsQueries = (refundId: RefundId) =>
+  [
+    refundCorrectionFactsQuery(refundId),
+    eetReversalByRefundIdQuery(refundId),
+    devicesQuery,
+  ] as const
+
+export const refundDocumentsViewOf = ({
+  refund,
+  reversal,
+  seenDueAt,
+}: {
+  readonly refund: RefundCorrectionFactsRow | undefined
+  readonly reversal: EetReversalOfPayment | undefined
+  readonly seenDueAt: TimestampMs | undefined
+}): RefundDocumentsView =>
+  refund === undefined
+    ? { type: "none" }
+    : deriveRefundDocumentsView({
+        facts: toRefundCorrectionFacts(refund),
+        reversalsOfPayment: reversal === undefined ? [] : [reversal],
+        seenDueAt,
+      })
+
+const correctionIssuedByKeys = {
+  noDevice: "refundDetail.correction.issuedBy.noDevice",
+  thisDevice: "refundDetail.correction.issuedBy.thisDevice",
+  device: "refundDetail.correction.issuedBy.device",
+  otherDevice: "refundDetail.correction.issuedBy.otherDevice",
+} as const
+
+const correctionNotIssuedByKeys = {
+  noDevice: "refundDetail.correction.notIssuedBy.noDevice",
+  thisDevice: "refundDetail.correction.notIssuedBy.thisDevice",
+  device: "refundDetail.correction.notIssuedBy.device",
+  otherDevice: "refundDetail.correction.notIssuedBy.otherDevice",
+} as const
+
+export const refundDocumentNotices = ({
+  view,
+  now,
+  thisDevice,
+  deviceNames,
+  t,
+}: {
+  readonly view: RefundDocumentsView
+  readonly now: Date
+  readonly thisDevice: DeviceId
+  readonly deviceNames: ReadonlyMap<DeviceId, string>
+  readonly t: Translate
+}): ReadonlyArray<string> => {
+  switch (view.type) {
+    case "none":
+      return []
+    case "issued":
+      return [
+        ...view.surplusCorrections.map((number) =>
+          t("paymentDetail.taxDocument.surplusCorrection", { number })
+        ),
+        ...(view.unreadableDocuments > 0
+          ? [t("refundDetail.correction.unreadable")]
+          : []),
+      ]
+    case "offered":
+      return [t("refundDetail.correction.offered")]
+    case "notIssuedYet":
+      return [
+        notIssuedYetNotice({
+          keys: offersIssueHere(view.issueHereFrom, now)
+            ? correctionNotIssuedByKeys
+            : correctionIssuedByKeys,
+          owner: view.owner,
+          thisDevice,
+          deviceNames,
+          t,
+        }),
+      ]
   }
 }
 
@@ -181,16 +310,18 @@ type RequirePermission = (
   action: TranslationKey
 ) => Promise<boolean>
 
-export const pressBehindConfirm = async <T>({
+export const pressBehindPermission = async <T>({
+  permission,
   require,
   action,
   act,
 }: {
+  readonly permission: Permission
   readonly require: RequirePermission
   readonly action: TranslationKey
   readonly act: () => Promise<T>
 }): Promise<T | null> =>
-  (await require("confirm", action)) ? await act() : null
+  (await require(permission, action)) ? await act() : null
 
 export const chooseLineRates = ({
   lines,
@@ -205,7 +336,8 @@ export const chooseLineRates = ({
   ) => Promise<TaxRateId | null>
   readonly t: Translate
 }): Promise<ReadonlyArray<GivenLineRate> | null> =>
-  pressBehindConfirm({
+  pressBehindPermission({
+    permission: "confirm",
     require,
     action: "access.action.giveDocumentRates",
     act: async () => {
@@ -224,6 +356,15 @@ export const chooseLineRates = ({
     },
   })
 
+const cancelRefusalKeys = {
+  DocumentNotCancellable: "paymentDetail.taxDocument.notCancellable",
+} satisfies Record<DocumentNotCancellableError["type"], TranslationKey>
+
+export const cancelRefusal = (
+  cancel: Result<unknown, DocumentNotCancellableError>
+): TranslationKey | undefined =>
+  cancel.ok ? undefined : cancelRefusalKeys[cancel.error.type]
+
 const documentInputRefusalKeys = {
   UnreadableDocumentInput: "paymentDetail.taxDocument.inputFromNewerApp",
 } satisfies Record<UnreadableDocumentInputError["type"], TranslationKey>
@@ -237,4 +378,5 @@ export const documentMarkLabelKeys = {
   waits: "paymentHistory.documentWaits",
   two: "paymentHistory.twoDocuments",
   notIssued: "paymentHistory.documentNotIssued",
+  surplusCorrection: "paymentHistory.surplusCorrection",
 } satisfies Record<DocumentMark, TranslationKey>

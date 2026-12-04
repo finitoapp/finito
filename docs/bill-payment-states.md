@@ -258,6 +258,17 @@ that state and the refund list labels it as the tip. A cash refund writes a
 negative `cashRegister` account transaction that no payment claims, which
 keeps it out of every coverage sum.
 
+A refund of goods of a documented payment gets a corrective document
+([`tax-document/0017`](decisions/tax-document/)). Every refund this version
+records carries `issuesCorrection`, written with the refund, and the device
+that recorded it issues the corrective document, also after documents were
+switched off. A refund by items corrects the lines it returns. A refund by
+amount first returns money the payment took above its document's goods,
+and only the rest corrects the document. A tip refund corrects nothing. A
+refund without `issuesCorrection` was recorded by an older app and is
+offered on its refund detail instead. The corrective document is a
+document of its own and changes neither the refund nor the payment.
+
 ### Tax documents
 
 While documents are on (`documentsAreOn`,
@@ -323,17 +334,18 @@ offline devices that each settled one payment are each its owner, and each
 can issue before they sync. A press on "issue here" before the owner's
 document synced ends the same way. Both rows stay, each under its own
 number, since a row's id comes from the issuing device, the year and the
-serial. The payment detail shows both and says so, the payment history
-marks the payment, and the surplus document is corrected outside the app
-([`tax-document/0002`](decisions/tax-document/)). A device that sees a
-document for a payment issues none.
+serial. The payment detail shows both and says so, and the payment history
+marks the payment ([`tax-document/0002`](decisions/tax-document/)). Staff
+cancels the surplus one with a corrective document for all of it, after
+which the payment has one standing document again
+([`tax-document/0018`](decisions/tax-document/)). A device that sees a
+standing document for a payment issues none.
 
-**A refund of a documented payment** changes no document and issues none.
-Where the document states VAT and the refund returned goods, the payment
-detail says the document must be corrected outside the app within 15 days of
-the refund. A refund of the tip asks for nothing, and neither does a refund
-after a non-payer's receipt
-([`tax-document/0009`](decisions/tax-document/)).
+**A refund of a documented payment** changes no document. A refund of
+goods gets a corrective document of its own, of the kind its original
+calls for: an "Opravný daňový doklad" of a tax document, a "Doklad o
+vrácení platby" of a receipt ([`tax-document/0017`](decisions/tax-document/)).
+A refund of the tip gets none.
 
 ## Bill vertical
 

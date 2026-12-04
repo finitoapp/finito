@@ -1,5 +1,6 @@
 import type { InferRow } from "@evolu/common"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
+import { refundDocumentsQueries } from "@payky/app-shared/payment-documents"
 import { refundMethodLabelKey } from "@payky/app-shared/refund-form"
 import { billByIdQuery } from "@payky/core/modules/bill/bill-queries"
 import type { BillId } from "@payky/core/modules/bill/bill-types"
@@ -36,6 +37,7 @@ import {
   PaymentDetailSkeleton,
   PaymentDetailTechnical,
 } from "@/features/activity/payment-detail.tsx"
+import { RefundDetailDocuments } from "@/features/activity/refund-detail-documents.tsx"
 import { RefundEetReversal } from "@/features/activity/refund-eet-reversal.tsx"
 import {
   useEvoluQuery,
@@ -106,6 +108,7 @@ function RefundDetail({
     eetReversalByRefundIdQuery(refundId),
     paymentDetailQuery(paymentId),
     paymentNumberByPaymentIdQuery(paymentId),
+    ...refundDocumentsQueries(refundId),
   ])
   const { t } = useTranslation()
   const locale = useLocale()
@@ -232,6 +235,8 @@ function RefundDetail({
           </CardContent>
         </Card>
       )}
+
+      <RefundDetailDocuments refundId={refundId} />
 
       {reversal === undefined ? null : (
         <Card data-testid="refund-detail-eet">

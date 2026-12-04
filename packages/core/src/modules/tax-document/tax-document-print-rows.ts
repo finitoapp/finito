@@ -7,6 +7,7 @@ import type { PrintRow } from "../shared/print-rows.ts"
 import {
   type DocumentTextLine,
   type DocumentTextRecapRow,
+  type DocumentTextRow,
   documentRecapColumns,
   documentText,
 } from "./tax-document-text.ts"
@@ -28,6 +29,9 @@ const withTheFirstLarge = (
   blocks: ReadonlyArray<ReadonlyArray<TextRow>>
 ): ReadonlyArray<TextRow> =>
   blocks.flatMap((rows, index) => (index === 0 ? large(rows) : rows))
+
+const labeledRow = (row: DocumentTextRow): TextRow =>
+  left(`${row.label}: ${row.value}`)
 
 const keptWithTheNextWord = (text: string): string =>
   text.replace(/(^|\s)(\p{L})\s/gu, "$1$2\u00a0")
@@ -134,7 +138,7 @@ export const documentPrintRows = (
     separator,
     ...strong(centered(text.heading)),
     ...(text.disclaimer === null ? [] : strong(centered(text.disclaimer))),
-    ...text.facts.map((fact) => left(`${fact.label}: ${fact.value}`)),
+    ...text.facts.map(labeledRow),
     ...(text.buyer === null
       ? []
       : [
@@ -144,12 +148,12 @@ export const documentPrintRows = (
         ]),
     separator,
     ...text.lines.flatMap(lineRows),
+    ...(text.partOfPayment === null ? [] : [left(text.partOfPayment)]),
     ...(text.recap.length === 0 ? [] : [separator, ...recapRows(text.recap)]),
     separator,
-    ...withTheFirstLarge(
-      text.totals.map((row) => amountOnTheRight(row.label, row.value))
-    ),
-    left(`${text.paymentMethod.label}: ${text.paymentMethod.value}`),
+    ...large(amountOnTheRight(text.total.label, text.total.value)),
+    ...text.belowTotal.flatMap((row) => amountOnTheRight(row.label, row.value)),
+    ...(text.method === null ? [] : [labeledRow(text.method)]),
     ...(text.eetCode === null
       ? []
       : [

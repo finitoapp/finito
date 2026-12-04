@@ -32,9 +32,9 @@ import type {
   DocumentRecapRow,
   DocumentSeller,
   GivenBuyer,
-  TaxDocumentContent,
-  TaxDocumentDraft,
-  TaxDocumentKind,
+  SaleDocumentContent,
+  SaleDocumentDraft,
+  SaleDocumentKind,
 } from "./tax-document-types.ts"
 
 const pragueTimeZone = tz("Europe/Prague")
@@ -45,7 +45,7 @@ export const pragueDay = (moment: Date): string =>
 export const pragueYear = (moment: Date): PositiveInteger =>
   PositiveInteger(Number(format(moment, "yyyy", { in: pragueTimeZone })))
 
-const pragueClockTime = (moment: Date): string =>
+export const pragueClockTime = (moment: Date): string =>
   format(moment, "HH:mm", { in: pragueTimeZone })
 
 export const simplifiedDocumentGoodsLimit = 1_000_000
@@ -179,7 +179,7 @@ const kindAndBuyer = ({
   readonly vatPayer: boolean
   readonly goodsTotal: number
   readonly buyer: GivenBuyer | undefined
-}): Result<Pick<TaxDocumentDraft, "kind" | "buyer">, DocumentWait> => {
+}): Result<Pick<SaleDocumentDraft, "kind" | "buyer">, DocumentWait> => {
   if (!vatPayer) return ok({ kind: "receipt" })
   if (goodsTotal <= simplifiedDocumentGoodsLimit) {
     return ok({ kind: "simplifiedTaxDocument" })
@@ -199,7 +199,7 @@ const withoutItsRate = (line: DocumentLine): DocumentLine => ({
 })
 
 const linesOfKind = (
-  kind: TaxDocumentKind,
+  kind: SaleDocumentKind,
   linesAtTheirRates: ReadonlyArray<DocumentLine>
 ): ReadonlyArray<DocumentLine> => {
   switch (kind) {
@@ -213,7 +213,7 @@ const linesOfKind = (
   }
 }
 
-const recapOf = (
+export const recapOf = (
   lines: ReadonlyArray<DocumentLine>
 ): ReadonlyArray<DocumentRecapRow> => {
   const rows = new Map<number, DocumentRecapRow>()
@@ -250,7 +250,7 @@ const rowsBelowGoodsTotal = ({
   readonly cashReceivedAmount: NonNegativeInteger | null
   readonly goodsTotal: number
   readonly tipLinesTotal: number
-}): Pick<TaxDocumentDraft, "rounding" | "tip" | "overpayment" | "paid"> => {
+}): Pick<SaleDocumentDraft, "rounding" | "tip" | "overpayment" | "paid"> => {
   const paidInCash = settlement.claim.kind === "cashRegister"
   const paymentGoods = calculatePaymentBaseAmount(payment)
   const cashGoods = roundCashAmount({
@@ -289,7 +289,7 @@ export const draftDocument = ({
   readonly identity: SellerIdentity
   readonly taxRates: ReadonlyArray<DocumentRate>
   readonly buyer: GivenBuyer | undefined
-}): Result<TaxDocumentDraft, DocumentWait> => {
+}): Result<SaleDocumentDraft, DocumentWait> => {
   const seller = sellerOf(identity)
   if (!seller.ok) return seller
   if (!paidLinesAddUpTo(lines, calculatePaymentBaseAmount(payment))) {
@@ -334,13 +334,13 @@ export const draftDocument = ({
 }
 
 export const issueDraft = (
-  draft: TaxDocumentDraft,
+  draft: SaleDocumentDraft,
   issue: {
     readonly number: string
     readonly issuedAt: Date
     readonly paymentCreatedAt: Date
   }
-): TaxDocumentContent => {
+): SaleDocumentContent => {
   const issuedOn = pragueDay(issue.issuedAt)
   const suppliedOn = pragueDay(issue.paymentCreatedAt)
   return {

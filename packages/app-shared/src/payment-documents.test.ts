@@ -3,6 +3,8 @@ import type { DeviceId } from "@payky/core/modules/device/device-types"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import type { Money } from "@payky/core/modules/shared/money"
 import { TimestampMs } from "@payky/core/modules/shared/schema"
+import type { RefundDocumentsView } from "@payky/core/modules/tax-document/tax-document-correction-utils"
+import type { TaxDocumentId } from "@payky/core/modules/tax-document/tax-document-types"
 import type { PaymentDocumentsView } from "@payky/core/modules/tax-document/tax-document-utils"
 import type { TaxRateId } from "@payky/core/modules/tax-rate/tax-rate-types"
 import { describe, expect, test } from "vitest"
@@ -10,10 +12,12 @@ import { paykyBrand } from "./brand.ts"
 import { formatMoney } from "./format-money.ts"
 import { createTranslate } from "./i18n/translate.ts"
 import {
+  cancelRefusal,
   chooseLineRates,
   documentInputRefusal,
   paymentDocumentNotices,
-  pressBehindConfirm,
+  pressBehindPermission,
+  refundDocumentNotices,
 } from "./payment-documents.ts"
 
 const t = createTranslate("en", paykyBrand)
@@ -40,9 +44,11 @@ const issued = (
 ): PaymentDocumentsView => ({
   type: "issued",
   documents: [],
+  standingDocuments: 1,
   unreadableDocuments: 0,
   moneyWithoutDocument: 0,
-  refundNeedsCorrection: false,
+  surplusCorrections: [],
+  owed: { type: "none" },
   ...view,
 })
 
@@ -58,26 +64,62 @@ describe("paymentDocumentNotices", () => {
     expect(notices({ type: "none" })).toEqual([])
   })
 
-  test("says how much arrived after the document and that a refund of goods needs a correction outside the app", () => {
-    expect(
-      notices(
-        issued({ moneyWithoutDocument: 15_500, refundNeedsCorrection: true })
-      )
-    ).toEqual([
+  test("says how much arrived after the document, and nothing of a refund, which corrects the document itself", () => {
+    expect(notices(issued({ moneyWithoutDocument: 15_500 }))).toEqual([
       expect.stringMatching(/155.*arrived after the document/u),
-      "Where the refund returned goods, correct this document outside the app within 15 days of the refund.",
     ])
   })
 
-  test("says a payment has two documents and the surplus one is corrected outside the app", () => {
+  test("says a payment has two documents and the surplus one is cancelled", () => {
+    const document = { isCancellable: true } as Extract<
+      PaymentDocumentsView,
+      { type: "issued" }
+    >["documents"][number]
+
+    expect(
+      notices(issued({ documents: [document, document], standingDocuments: 2 }))
+    ).toEqual([
+      "This payment has two documents. Both stand as issued. Cancel the surplus one.",
+    ])
+  })
+
+  test("says the surplus one of two documents is corrected outside the app when neither can be cancelled here", () => {
+    const document = { isCancellable: false } as Extract<
+      PaymentDocumentsView,
+      { type: "issued" }
+    >["documents"][number]
+
+    expect(
+      notices(issued({ documents: [document, document], standingDocuments: 2 }))
+    ).toEqual([
+      "This payment has two documents. Both stand as issued, and neither can be cancelled here. Correct the surplus one outside the app.",
+    ])
+  })
+
+  test("names a surplus corrective document and sends it outside the app, and says what the payment is owed once no document stands", () => {
+    expect(
+      notices(
+        issued({
+          standingDocuments: 0,
+          surplusCorrections: ["B2XR-2027-000009"],
+          owed: { type: "notIssuedYet", owner: phone, issueHereFrom },
+        })
+      )
+    ).toEqual([
+      "The corrective document B2XR-2027-000009 is a surplus: it corrects a refund or a cancel a second time, or more than its document listed. Correct it outside the app.",
+      "This payment's document is issued by the device Owner's phone.",
+    ])
+  })
+
+  test("says nothing of two documents once one of them is cancelled", () => {
     const document = {} as Extract<
       PaymentDocumentsView,
       { type: "issued" }
     >["documents"][number]
 
-    expect(notices(issued({ documents: [document, document] }))).toEqual([
-      "This payment has two documents. Both stand as issued. Correct the surplus one outside the app.",
-    ])
+    expect(
+      notices(issued({ documents: [document, document], standingDocuments: 1 }))
+    ).toEqual([])
   })
 
   test("says a document cannot be read by this version of the app", () => {
@@ -224,11 +266,15 @@ describe("chooseLineRates", () => {
   })
 })
 
-describe("pressBehindConfirm", () => {
-  const press = async (permitted: boolean) => {
+describe("pressBehindPermission", () => {
+  const press = async (
+    permitted: boolean,
+    permission: "confirm" | "refund" = "confirm"
+  ) => {
     const permissions: string[] = []
     const acted: string[] = []
-    const pressed = await pressBehindConfirm({
+    const pressed = await pressBehindPermission({
+      permission,
       require: async (permission, action) => {
         permissions.push(`${permission} ${action}`)
         return permitted
@@ -242,12 +288,15 @@ describe("pressBehindConfirm", () => {
     return { permissions, acted, pressed }
   }
 
-  test("acts behind the confirm permission, asking it for the press's own action", async () => {
+  test("acts behind the permission it is given, asking it for the press's own action", async () => {
     expect(await press(true)).toEqual({
       permissions: ["confirm access.action.giveDocumentBuyer"],
       acted: ["saved the buyer"],
       pressed: "saved",
     })
+    expect((await press(true, "refund")).permissions).toEqual([
+      "refund access.action.giveDocumentBuyer",
+    ])
   })
 
   test("a device without the permission does not act", async () => {
@@ -272,5 +321,78 @@ describe("documentInputRefusal", () => {
       "This document was started in a newer version of Payky. Update the app to change it."
     )
     expect(documentInputRefusal(ok(null))).toBeUndefined()
+  })
+})
+
+describe("cancelRefusal", () => {
+  test("says a document that can no longer be cancelled is not cancelled, and nothing once it was", () => {
+    const documentId = createIdFromString<"TaxDocument">(
+      "document"
+    ) as TaxDocumentId
+
+    expect(
+      cancelRefusal(
+        err({ type: "DocumentNotCancellable", documentId } as const)
+      )
+    ).toBe("paymentDetail.taxDocument.notCancellable")
+    expect(cancelRefusal(ok(documentId))).toBeUndefined()
+  })
+})
+
+describe("refundDocumentNotices", () => {
+  const refundNotices = (view: RefundDocumentsView, now = beforeIssueHere) =>
+    refundDocumentNotices({
+      view,
+      now,
+      thisDevice: till,
+      deviceNames: new Map([[phone, "Owner's phone"]]),
+      t,
+    })
+
+  test("says a refund an older app recorded can be corrected here unless its document was corrected outside the app", () => {
+    expect(refundNotices({ type: "offered" })).toEqual([
+      "This refund was recorded before the app issued corrective documents. Issue one here unless its document was already corrected outside the app.",
+    ])
+  })
+
+  test("says which device issues a refund's corrective document, and that it did not once issue here is offered", () => {
+    expect(
+      refundNotices({ type: "notIssuedYet", owner: phone, issueHereFrom })
+    ).toEqual([
+      "This refund's corrective document is issued by the device Owner's phone.",
+    ])
+    expect(
+      refundNotices(
+        { type: "notIssuedYet", owner: null, issueHereFrom },
+        atIssueHere
+      )
+    ).toEqual([
+      "This refund's corrective document was not issued by any device.",
+    ])
+  })
+
+  test("names a refund's surplus corrective document and sends it outside the app", () => {
+    expect(
+      refundNotices({
+        type: "issued",
+        documents: [],
+        unreadableDocuments: 0,
+        surplusCorrections: ["B2XR-2027-000009"],
+      })
+    ).toEqual([
+      "The corrective document B2XR-2027-000009 is a surplus: it corrects a refund or a cancel a second time, or more than its document listed. Correct it outside the app.",
+    ])
+  })
+
+  test("says nothing beside a corrective document, or for a refund that corrects nothing", () => {
+    expect(
+      refundNotices({
+        type: "issued",
+        documents: [],
+        unreadableDocuments: 0,
+        surplusCorrections: [],
+      })
+    ).toEqual([])
+    expect(refundNotices({ type: "none" })).toEqual([])
   })
 })

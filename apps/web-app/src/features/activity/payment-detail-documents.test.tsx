@@ -1,9 +1,29 @@
-import { sqliteTrue } from "@evolu/common"
+// @vitest-environment jsdom
+import { createIdFromString, testCreateRun } from "@evolu/common"
 import { paymentDocumentsQueries } from "@payky/app-shared/payment-documents"
+import {
+  createEetTestContext,
+  createTestPayment,
+  settleInCash,
+} from "@payky/core/modules/eet/eet-test-fixtures"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
+import type { RefundId } from "@payky/core/modules/refund/refund-types"
+import { runMutationWithCompletion } from "@payky/core/modules/shared/evolu-utils"
 import { NonNegativeInteger } from "@payky/core/modules/shared/schema"
 import {
+  cancelSurplusDocument,
+  issueTaxDocument,
+  loadDocumentsOverview,
+} from "@payky/core/modules/tax-document/tax-document-actions"
+import { createTaxDocumentId } from "@payky/core/modules/tax-document/tax-document-number-utils"
+import { taxDocumentsByPaymentIdQuery } from "@payky/core/modules/tax-document/tax-document-queries"
+import { documentMarksAt } from "@payky/core/modules/tax-document/tax-document-utils"
+import { createInProcessLockManager } from "@payky/core/runtime/in-process-lock-manager"
+import { createTestDeviceAccountDep } from "@payky/core/testing/background-jobs"
+import { issueDocuments } from "@payky/core/testing/documents"
+import {
   testAccountDocumentFacts,
+  testCorrectiveDocumentContent,
   testDocumentContent,
   testFactsRowClaim,
   testIssuedDocumentRow,
@@ -13,17 +33,24 @@ import {
   testTill,
   testTransactionId,
 } from "@payky/core/testing/tax-documents"
+import { act } from "react"
+import { createRoot } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { PaymentDetailDocuments } from "./payment-detail-documents.tsx"
 import { PaymentDocumentMark } from "./payment-document-mark.tsx"
+
+Object.defineProperty(navigator, "locks", {
+  value: createInProcessLockManager(),
+  configurable: true,
+})
 
 const payment = testPaymentDocumentFactsRow()
 const [
   documentsQuery,
   factsQuery,
   salesQuery,
-  refundsQuery,
+  reversalsQuery,
   legalEntityQuery,
   settingsQuery,
   taxRatesQuery,
@@ -35,6 +62,10 @@ const state = vi.hoisted(() => ({
   account: { device: { id: "" }, demo: null as string | null },
   seenDue: new Map<string, number>(),
   now: new Date(0),
+  permitted: true,
+  asked: [] as string[],
+  questions: [] as string[],
+  actions: 0,
 }))
 
 vi.mock("jotai", () => ({
@@ -42,10 +73,24 @@ vi.mock("jotai", () => ({
   useSetAtom: () => () => undefined,
 }))
 vi.mock("@/hooks/use-access.ts", () => ({
-  useRequirePermission: () => ({ require: async () => true }),
+  useRequirePermission: () => ({
+    require: async (permission: string, action: string) => {
+      state.asked.push(`${permission} ${action}`)
+      return state.permitted
+    },
+  }),
 }))
 vi.mock("@/hooks/use-run-toast.ts", () => ({
-  useRunToast: () => async () => true,
+  useRunToast: () => async () => {
+    state.actions += 1
+    return true
+  },
+}))
+vi.mock("@/hooks/use-confirm-dialog.ts", () => ({
+  useConfirmDialog: () => async (options: { readonly description: string }) => {
+    state.questions.push(options.description)
+    return true
+  },
 }))
 vi.mock("@/hooks/use-app-run.ts", () => ({ useAppRun: () => () => undefined }))
 vi.mock("@/atoms/account.ts", () => ({ accountAtom: {} }))
@@ -70,20 +115,20 @@ const show = ({
   documents = [],
   facts = payment,
   sales = [],
-  refunds = [],
+  reversals = [],
   account = testAccountDocumentFacts(),
 }: {
   readonly documents?: ReadonlyArray<unknown>
   readonly facts?: typeof payment
   readonly sales?: ReadonlyArray<unknown>
-  readonly refunds?: ReadonlyArray<unknown>
+  readonly reversals?: ReadonlyArray<unknown>
   readonly account?: ReturnType<typeof testAccountDocumentFacts>
 } = {}): string => {
   state.rows = new Map<unknown, ReadonlyArray<unknown>>([
     [documentsQuery, documents],
     [factsQuery, [facts]],
     [salesQuery, sales],
-    [refundsQuery, refunds],
+    [reversalsQuery, reversals],
     [legalEntityQuery, [account.legalEntity]],
     [settingsQuery, [account.settings]],
     [taxRatesQuery, account.taxRates],
@@ -95,7 +140,6 @@ const show = ({
 }
 
 const payersDocument = testIssuedDocumentRow(testDocumentContent())
-const goodsRefund = { amount: NonNegativeInteger(4_500), isTip: null }
 const outsideApp = "paymentDetail.taxDocument.outsideApp"
 
 describe("PaymentDetailDocuments", () => {
@@ -103,6 +147,13 @@ describe("PaymentDetailDocuments", () => {
     state.account = { device: { id: testTill }, demo: null }
     state.seenDue = new Map()
     state.now = new Date(0)
+    state.permitted = true
+    state.asked = []
+    state.questions = []
+    state.actions = 0
+    ;(
+      globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+    ).IS_REACT_ACT_ENVIRONMENT = true
   })
 
   it("shows a document with its heading, number, date of issue, lines, recap and totals", () => {
@@ -167,7 +218,7 @@ describe("PaymentDetailDocuments", () => {
     expect(card).not.toContain("DIČ")
   })
 
-  it("shows both documents of a payment and says the surplus one is corrected outside the app", () => {
+  it("shows both documents of a payment, says it has two and offers to cancel each", () => {
     const card = show({
       documents: [
         payersDocument,
@@ -181,6 +232,140 @@ describe("PaymentDetailDocuments", () => {
     expect(card).toContain("K7QM-2027-000042")
     expect(card).toContain("3F8Z-2027-000007")
     expect(card).toContain("paymentDetail.taxDocument.two")
+    expect(card.match(/paymentDetail\.taxDocument\.cancel</gu)).toHaveLength(2)
+  })
+
+  it("asks for the refund permission and a confirmation naming the document before it cancels, and two presses cancel once", async () => {
+    show({
+      documents: [
+        payersDocument,
+        testIssuedDocumentRow(
+          testDocumentContent({ number: "3F8Z-2027-000007" }),
+          testPhone
+        ),
+      ],
+    })
+    const container = document.body.appendChild(document.createElement("div"))
+    const root = createRoot(container)
+    await act(async () => {
+      root.render(
+        <PaymentDetailDocuments paymentId={payment.id as PaymentId} />
+      )
+    })
+    const [cancel] = [...container.querySelectorAll("button")].filter(
+      (button) => button.textContent === "paymentDetail.taxDocument.cancel"
+    )
+    if (cancel === undefined) throw new Error("No cancel to press.")
+
+    await act(async () => {
+      cancel.click()
+      cancel.click()
+    })
+
+    expect(state.asked).toEqual(["refund access.action.cancelSurplusDocument"])
+    expect(state.questions).toEqual([
+      "paymentDetail.taxDocument.cancelConfirm.description K7QM-2027-000042",
+    ])
+    expect(state.actions).toBe(1)
+    await act(async () => {
+      root.unmount()
+    })
+  })
+
+  it("a device without the refund permission cancels nothing", async () => {
+    state.permitted = false
+    show({
+      documents: [
+        payersDocument,
+        testIssuedDocumentRow(
+          testDocumentContent({ number: "3F8Z-2027-000007" }),
+          testPhone
+        ),
+      ],
+    })
+    const container = document.body.appendChild(document.createElement("div"))
+    const root = createRoot(container)
+    await act(async () => {
+      root.render(
+        <PaymentDetailDocuments paymentId={payment.id as PaymentId} />
+      )
+    })
+    const [cancel] = [...container.querySelectorAll("button")].filter(
+      (button) => button.textContent === "paymentDetail.taxDocument.cancel"
+    )
+
+    await act(async () => {
+      cancel?.click()
+    })
+
+    expect(state.asked).toEqual(["refund access.action.cancelSurplusDocument"])
+    expect(state.questions).toEqual([])
+    expect(state.actions).toBe(0)
+    await act(async () => {
+      root.unmount()
+    })
+  })
+
+  it("after the cancel shows all three documents, no longer says the payment has two and offers no other cancel", () => {
+    const duplicate = testIssuedDocumentRow(
+      testDocumentContent({ number: "3F8Z-2027-000007" }),
+      testPhone
+    )
+    const card = show({
+      documents: [
+        payersDocument,
+        duplicate,
+        testIssuedDocumentRow(
+          testCorrectiveDocumentContent({
+            number: "3F8Z-2027-000008",
+            originalNumber: "3F8Z-2027-000007",
+            reason: "duplicate",
+            refundMethod: null,
+            total: -15_500,
+          }),
+          testPhone,
+          { originalDocumentId: duplicate.id }
+        ),
+      ],
+    })
+
+    expect(card).toContain("K7QM-2027-000042")
+    expect(card).toContain("3F8Z-2027-000007")
+    expect(card).toContain("3F8Z-2027-000008")
+    expect(card).toContain("Duplicitní doklad")
+    expect(card).not.toContain("paymentDetail.taxDocument.two")
+    expect(card).not.toContain("paymentDetail.taxDocument.cancel<")
+  })
+
+  it("lists a refund's corrective document under the document it corrects, with the reversal's EET code and never the sale's", () => {
+    const refundId = createIdFromString<"Refund">("croissant") as RefundId
+    const card = show({
+      documents: [
+        payersDocument,
+        testIssuedDocumentRow(testCorrectiveDocumentContent(), testPhone, {
+          refundId,
+          originalDocumentId: payersDocument.id,
+        }),
+      ],
+      sales: [
+        {
+          accountTransactionId: testTransactionId("card"),
+          extraFrom: null,
+          pok: "pok-of-the-sale",
+        },
+      ],
+      reversals: [{ refundId, pok: "pok-of-the-reversal" }],
+    })
+
+    expect(card.indexOf("Opravný daňový doklad")).toBeGreaterThan(
+      card.indexOf("K7QM-2027-000042")
+    )
+    expect(card).toContain("K7QM-2027-000045")
+    expect(card).toContain("-45,00")
+    expect(card).toContain("Rozdíl celkem")
+    expect(card.match(/pok-of-the-sale/gu)).toHaveLength(1)
+    expect(card).toContain("pok-of-the-reversal")
+    expect(card).not.toContain("paymentDetail.taxDocument.cancel<")
   })
 
   it("says a document cannot be read by this version of the app, and never that it is not issued", () => {
@@ -204,24 +389,6 @@ describe("PaymentDetailDocuments", () => {
     })
 
     expect(card).toMatch(/paymentDetail\.taxDocument\.moneyAfter 120,00 Kč/u)
-  })
-
-  it("says a refund of goods needs a correction of a document that states VAT, and nothing after a non-payer's", () => {
-    expect(
-      show({ documents: [payersDocument], refunds: [goodsRefund] })
-    ).toContain("paymentDetail.taxDocument.refundCorrection")
-    expect(
-      show({
-        documents: [testIssuedDocumentRow(testNonPayerDocumentContent())],
-        refunds: [goodsRefund],
-      })
-    ).not.toContain("paymentDetail.taxDocument.refundCorrection")
-    expect(
-      show({
-        documents: [payersDocument],
-        refunds: [{ ...goodsRefund, isTip: sqliteTrue }],
-      })
-    ).not.toContain("paymentDetail.taxDocument.refundCorrection")
   })
 
   it("names the identity value a document waits for", () => {
@@ -429,5 +596,50 @@ describe("PaymentDocumentMark", () => {
     expect(renderToStaticMarkup(<PaymentDocumentMark mark={undefined} />)).toBe(
       ""
     )
+  })
+
+  it("stops marking a payment once its surplus document is cancelled", async () => {
+    await using context = await createEetTestContext()
+    await using device = await createTestDeviceAccountDep()
+    await using run = testCreateRun({
+      ...context.deps,
+      ...device.deviceAccount,
+      deviceId: context.deviceId,
+    })
+    await issueDocuments(run, { vatPayer: false })
+    const paymentId = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, paymentId)
+    await run.ok(issueTaxDocument(paymentId))
+    const [tills] = await context.deps.evolu.loadQuery(
+      taxDocumentsByPaymentIdQuery(paymentId)
+    )
+    if (tills === undefined) throw new Error("No document was issued.")
+    const duplicate = createTaxDocumentId({
+      deviceId: testPhone,
+      year: tills.year,
+      serial: tills.serial,
+    })
+    await runMutationWithCompletion((options) => {
+      context.deps.evolu.upsert(
+        "taxDocument",
+        { ...tills, id: duplicate, deviceId: testPhone },
+        { ...options, owner: context.deps.evoluOwner }
+      )
+    })
+    const markInTheHistory = async () =>
+      renderToStaticMarkup(
+        <PaymentDocumentMark
+          mark={documentMarksAt(
+            await run.ok(loadDocumentsOverview(new Map())),
+            new Date()
+          ).get(paymentId)}
+        />
+      )
+
+    expect(await markInTheHistory()).toContain("paymentHistory.twoDocuments")
+
+    await run.orThrow(cancelSurplusDocument(duplicate))
+
+    expect(await markInTheHistory()).toBe("")
   })
 })

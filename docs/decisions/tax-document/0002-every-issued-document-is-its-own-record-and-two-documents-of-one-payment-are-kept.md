@@ -57,6 +57,11 @@ then sees a settled payment without a document.
   say so. A device that does come back never reuses the number
   (`tax-document/0004`).
 - The table is append only for good, like every released Evolu table.
+- Since `tax-document/0017` a corrective document is a row of the same
+  table, naming its refund and the document it corrects. Since
+  `tax-document/0018` staff cancels the surplus one of two documents with a
+  corrective document for all of it, and both issued rows stay as they
+  were.
 
 ## Enforced by
 

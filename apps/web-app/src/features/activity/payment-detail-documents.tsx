@@ -1,20 +1,23 @@
 import {
+  cancelRefusal,
   chooseLineRates,
   documentInputRefusal,
   paymentDocumentNotices,
   paymentDocumentsViewOf,
-  pressBehindConfirm,
+  pressBehindPermission,
 } from "@payky/app-shared/payment-documents"
 import { askTaxRateAtom } from "@payky/app-shared/tax-rate-prompt"
 import { useNow } from "@payky/app-shared/use-now"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
 import { devicesQuery } from "@payky/core/modules/device/device-queries"
-import { eetSalesByPaymentIdQuery } from "@payky/core/modules/eet/eet-queries"
+import {
+  eetReversalsByPaymentIdQuery,
+  eetSalesByPaymentIdQuery,
+} from "@payky/core/modules/eet/eet-queries"
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
-import { refundsByPaymentIdQuery } from "@payky/core/modules/refund/refund-queries"
-import { sumGoodsRefundAmounts } from "@payky/core/modules/refund/refund-utils"
 import {
+  cancelSurplusDocument,
   giveLineRates,
   issueTaxDocumentHere,
 } from "@payky/core/modules/tax-document/tax-document-actions"
@@ -28,12 +31,15 @@ import {
   documentRecapColumns,
   documentText,
 } from "@payky/core/modules/tax-document/tax-document-text"
+import type { TaxDocumentId } from "@payky/core/modules/tax-document/tax-document-types"
 import {
   type IssuedDocument,
   offersIssueHere,
+  owedDocument,
 } from "@payky/core/modules/tax-document/tax-document-utils"
 import { taxRatesQuery } from "@payky/core/modules/tax-rate/tax-rate-queries"
 import { useAtomValue, useSetAtom } from "jotai"
+import { Fragment, useRef, useState } from "react"
 import { accountAtom } from "@/atoms/account.ts"
 import { seenDueDocumentsStore } from "@/atoms/seen-due-documents.ts"
 import { DetailRow } from "@/components/detail-row.tsx"
@@ -46,6 +52,7 @@ import {
 } from "@/components/ui/card.tsx"
 import { PaymentDetailBuyer } from "@/features/activity/payment-detail-buyer.tsx"
 import { useRequirePermission } from "@/hooks/use-access.ts"
+import { useConfirmDialog } from "@/hooks/use-confirm-dialog.ts"
 import { useEvoluQuery } from "@/hooks/use-evolu-query.ts"
 import { useLocale } from "@/hooks/use-locale.ts"
 import { useRunToast } from "@/hooks/use-run-toast.ts"
@@ -64,7 +71,9 @@ export function PaymentDetailDocuments({
   const documents = useEvoluQuery(taxDocumentsByPaymentIdQuery(paymentId)).data
   const [payment] = useEvoluQuery(paymentDocumentFactsQuery(paymentId)).data
   const salesOfPayment = useEvoluQuery(eetSalesByPaymentIdQuery(paymentId)).data
-  const refunds = useEvoluQuery(refundsByPaymentIdQuery(paymentId)).data
+  const reversalsOfPayment = useEvoluQuery(
+    eetReversalsByPaymentIdQuery(paymentId)
+  ).data
   const [legalEntity] = useEvoluQuery(legalEntityQuery).data
   const [settings] = useEvoluQuery(settingsQuery).data
   const taxRates = useEvoluQuery(taxRatesQuery).data
@@ -75,11 +84,12 @@ export function PaymentDetailDocuments({
     documents,
     payment,
     salesOfPayment,
-    goodsRefunded: sumGoodsRefundAmounts(refunds),
+    reversalsOfPayment,
     account: { legalEntity, settings, taxRates },
     seenDueAt: seenDue.get(paymentId),
   })
-  const now = useNow([view.type === "notIssuedYet" ? view.issueHereFrom : null])
+  const owed = owedDocument(view)
+  const now = useNow([owed.type === "notIssuedYet" ? owed.issueHereFrom : null])
   if (view.type === "none" || account.demo !== null) return null
 
   const notices = paymentDocumentNotices({
@@ -102,22 +112,33 @@ export function PaymentDetailDocuments({
             {notice}
           </p>
         ))}
-        {view.type === "waits" && view.wait.reason === "lineWithoutRate" ? (
+        {owed.type === "waits" && owed.wait.reason === "lineWithoutRate" ? (
           <ChooseLineRatesButton
             paymentId={paymentId}
-            lines={view.wait.lines}
+            lines={owed.wait.lines}
           />
         ) : null}
-        {view.type === "waits" && view.wait.reason === "buyer" ? (
+        {owed.type === "waits" && owed.wait.reason === "buyer" ? (
           <PaymentDetailBuyer paymentId={paymentId} />
         ) : null}
-        {view.type === "notIssuedYet" &&
-        offersIssueHere(view.issueHereFrom, now) ? (
+        {owed.type === "notIssuedYet" &&
+        offersIssueHere(owed.issueHereFrom, now) ? (
           <IssueHereButton paymentId={paymentId} />
         ) : null}
         {view.type === "issued"
           ? view.documents.map((issued) => (
-              <IssuedDocumentText key={issued.id} issued={issued} />
+              <Fragment key={issued.id}>
+                <IssuedDocumentText issued={issued} />
+                {issued.isCancellable ? (
+                  <CancelDocumentButton
+                    documentId={issued.id}
+                    number={issued.content.number}
+                  />
+                ) : null}
+                {issued.corrections.map((correction) => (
+                  <IssuedDocumentText key={correction.id} issued={correction} />
+                ))}
+              </Fragment>
             ))
           : null}
       </CardContent>
@@ -171,7 +192,8 @@ function IssueHereButton({ paymentId }: { readonly paymentId: PaymentId }) {
   const runToast = useRunToast()
 
   const issueHere = () =>
-    pressBehindConfirm({
+    pressBehindPermission({
+      permission: "confirm",
       require,
       action: "access.action.issueDocumentHere",
       act: () =>
@@ -197,7 +219,83 @@ function IssueHereButton({ paymentId }: { readonly paymentId: PaymentId }) {
   )
 }
 
-function IssuedDocumentText({ issued }: { readonly issued: IssuedDocument }) {
+function CancelDocumentButton({
+  documentId,
+  number,
+}: {
+  readonly documentId: TaxDocumentId
+  readonly number: string
+}) {
+  const { t } = useTranslation()
+  const account = useAtomValue(accountAtom)
+  const { require } = useRequirePermission()
+  const confirm = useConfirmDialog()
+  const runToast = useRunToast()
+  const [isCancelling, setIsCancelling] = useState(false)
+  const inFlight = useRef(false)
+
+  const release = () => {
+    inFlight.current = false
+    setIsCancelling(false)
+  }
+
+  const cancel = async () => {
+    if (inFlight.current) return
+    inFlight.current = true
+    setIsCancelling(true)
+    try {
+      const cancelled = await pressBehindPermission({
+        permission: "refund",
+        require,
+        action: "access.action.cancelSurplusDocument",
+        act: async () =>
+          (await confirm({
+            title: t("paymentDetail.taxDocument.cancelConfirm.title"),
+            description: t(
+              "paymentDetail.taxDocument.cancelConfirm.description",
+              {
+                number,
+              }
+            ),
+            confirmLabel: t("paymentDetail.taxDocument.cancelConfirm.confirm"),
+            cancelLabel: t("paymentDetail.taxDocument.cancelConfirm.cancel"),
+            variant: "destructive",
+          })) &&
+          (await runToast(async (run) => {
+            await using cancelling = run.create({
+              ...run.deps,
+              deviceId: account.device.id,
+              deviceAccountId: account.id,
+            })
+            return cancelRefusal(
+              await cancelling(cancelSurplusDocument(documentId))
+            )
+          })),
+      })
+      if (cancelled !== true) release()
+    } catch (error) {
+      release()
+      throw error
+    }
+  }
+
+  return (
+    <Button
+      variant="outline"
+      className="self-start"
+      disabled={isCancelling}
+      onClick={() => void cancel()}
+    >
+      {t("paymentDetail.taxDocument.cancel")}
+    </Button>
+  )
+}
+
+export function IssuedDocumentText({
+  issued,
+}: {
+  readonly issued: IssuedDocument
+}) {
   const text = documentText(issued.content, issued.eetCode)
 
   return (
@@ -262,6 +360,9 @@ function IssuedDocumentText({ issued }: { readonly issued: IssuedDocument }) {
           </li>
         ))}
       </ul>
+      {text.partOfPayment === null ? null : (
+        <p className="text-sm">{text.partOfPayment}</p>
+      )}
       {text.recap.length === 0 ? null : (
         <table className="w-full text-xs tabular-nums">
           <thead className="text-muted-foreground">
@@ -294,8 +395,9 @@ function IssuedDocumentText({ issued }: { readonly issued: IssuedDocument }) {
       )}
       <div className="flex flex-col gap-2">
         {[
-          ...text.totals,
-          text.paymentMethod,
+          text.total,
+          ...text.belowTotal,
+          ...(text.method === null ? [] : [text.method]),
           ...(text.eetCode === null ? [] : [text.eetCode]),
         ].map((row) => (
           <DetailRow key={row.label} label={row.label} value={row.value} />

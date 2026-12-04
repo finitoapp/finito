@@ -8,12 +8,12 @@ import type { DeviceId } from "../device/device-types.ts"
 import type { LegalEntityRow } from "../legal-entity/legal-entity.ts"
 import {
   documentsAreOn,
-  isVatPayer,
   type RegisteredIdentity,
 } from "../legal-entity/legal-entity-utils.ts"
 import type { PaymentRow } from "../payment/payment.ts"
 import { calculatePaymentBaseAmount } from "../payment/payment-tip-utils.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
+import type { RefundId } from "../refund/refund-types.ts"
 import { toPaymentCurrencyAmount } from "../shared/claimed-amount.ts"
 import { type NonNegativeInteger, TimestampMs } from "../shared/schema.ts"
 import type { TaxRateRow } from "../tax-rate/tax-rate.ts"
@@ -21,6 +21,7 @@ import {
   type DocumentWait,
   draftDocument,
 } from "./tax-document-content-utils.ts"
+import { holdingsOf } from "./tax-document-holding-utils.ts"
 import {
   type FrozenLine,
   lineKeypadPaymentPaid,
@@ -28,6 +29,7 @@ import {
   withGivenRates,
 } from "./tax-document-line-utils.ts"
 import type { PaymentDocumentFactsRow } from "./tax-document-queries.ts"
+import type { DueDocumentKey } from "./tax-document-seen-due.ts"
 import {
   derivePaymentSettlement,
   documentOwner,
@@ -36,15 +38,16 @@ import {
   type SettlementClaim,
 } from "./tax-document-settlement-utils.ts"
 import {
+  type CorrectiveDocumentContent,
   type DocumentBuyer,
+  type SaleDocumentContent,
+  type SaleDocumentDraft,
   type TaxDocumentContent,
   TaxDocumentContentSchema,
-  type TaxDocumentDraft,
   type TaxDocumentId,
   type TaxDocumentInput,
   type TaxDocumentInputId,
   TaxDocumentInputSchema,
-  type TaxDocumentKind,
 } from "./tax-document-types.ts"
 
 export const TaxDocumentContentJson = jsonCodec(TaxDocumentContentSchema)
@@ -54,6 +57,18 @@ export const readDocumentContent = (
 ): TaxDocumentContent | null => {
   const decoded = z.safeDecode(TaxDocumentContentJson, contentJson)
   return decoded.success ? decoded.data : null
+}
+
+export const isCorrectiveDocument = (
+  content: TaxDocumentContent
+): content is CorrectiveDocumentContent =>
+  content.kind === "correctiveTaxDocument" || content.kind === "refundReceipt"
+
+export const readSaleDocumentContent = (
+  contentJson: string
+): SaleDocumentContent | null => {
+  const content = readDocumentContent(contentJson)
+  return content === null || isCorrectiveDocument(content) ? null : content
 }
 
 export const TaxDocumentInputJson = jsonCodec(TaxDocumentInputSchema)
@@ -109,12 +124,31 @@ export interface PaymentDocumentFacts extends AccountDocumentFacts {
   readonly cashReceivedAmount: NonNegativeInteger | null
   readonly frozenLines: ReadonlyArray<FrozenLine>
   readonly otherDocumentsOfBill: ReadonlyArray<Pick<
-    TaxDocumentContent,
+    SaleDocumentContent,
     "lines" | "tipLines"
   > | null>
   readonly input: TaxDocumentInput | null
   readonly unreadableInput: boolean
 }
+
+export const settlementClaimsOf = (
+  payment: Pick<PaymentRow, "amount" | "currency">,
+  claims: PaymentDocumentFactsRow["claims"]
+): ReadonlyArray<SettlementClaim> =>
+  claims.map((claim) => ({
+    accountTransactionId: claim.accountTransactionId,
+    deviceId: claim.deviceId,
+    claimedAt: claim.claimedAt,
+    kind: claim.kind,
+    money: toPaymentCurrencyAmount({
+      accountTransactionId: claim.accountTransactionId,
+      amount: claim.amount,
+      currency: claim.currency,
+      paymentAmount: payment.amount,
+      paymentCurrency: payment.currency,
+      paymentAmountSats: claim.paymentAmountSats,
+    }),
+  }))
 
 export const toPaymentDocumentFacts = (
   payment: PaymentDocumentFactsRow,
@@ -123,25 +157,12 @@ export const toPaymentDocumentFacts = (
   const input = readDocumentInput(payment.inputJson)
   return {
     payment,
-    claims: payment.claims.map((claim) => ({
-      accountTransactionId: claim.accountTransactionId,
-      deviceId: claim.deviceId,
-      claimedAt: claim.claimedAt,
-      kind: claim.kind,
-      money: toPaymentCurrencyAmount({
-        accountTransactionId: claim.accountTransactionId,
-        amount: claim.amount,
-        currency: claim.currency,
-        paymentAmount: payment.amount,
-        paymentCurrency: payment.currency,
-        paymentAmountSats: claim.paymentAmountSats,
-      }),
-    })),
+    claims: settlementClaimsOf(payment, payment.claims),
     cashReceivedAmount: payment.cashReceivedAmount,
     frozenLines: payment.frozenLines,
     otherDocumentsOfBill: payment.documentsOfBill
       .filter((document) => document.paymentId !== payment.id)
-      .map((document) => readDocumentContent(document.contentJson)),
+      .map((document) => readSaleDocumentContent(document.contentJson)),
     input,
     unreadableInput: payment.inputJson !== null && input === null,
     ...account,
@@ -157,7 +178,7 @@ export type PaymentDocumentState =
       readonly owner: DeviceId | null
       readonly ownerCouldIssueAt: TimestampMs
       readonly settlement: Settlement
-      readonly draft: TaxDocumentDraft
+      readonly draft: SaleDocumentDraft
     }
 
 export const derivePaymentDocumentState = (
@@ -248,7 +269,7 @@ export interface EetSaleOfPayment {
 }
 
 export const documentEetCode = (
-  document: Pick<TaxDocumentContent, "settlement">,
+  document: Pick<SaleDocumentContent, "settlement">,
   salesOfPayment: ReadonlyArray<EetSaleOfPayment>
 ): string | null =>
   salesOfPayment.find(
@@ -257,28 +278,45 @@ export const documentEetCode = (
       sale.accountTransactionId === document.settlement.accountTransactionId
   )?.pok ?? null
 
-export interface IssuedDocument {
+export interface EetReversalOfPayment {
+  readonly refundId: RefundId
+  readonly pok: string | null
+}
+
+const correctionEetCode = (
+  refundId: RefundId | null,
+  reversalsOfPayment: ReadonlyArray<EetReversalOfPayment>
+): string | null =>
+  refundId === null
+    ? null
+    : (reversalsOfPayment.find((reversal) => reversal.refundId === refundId)
+        ?.pok ?? null)
+
+export interface IssuedDocument<
+  Content extends TaxDocumentContent = TaxDocumentContent,
+> {
   readonly id: TaxDocumentId
   readonly deviceId: DeviceId
-  readonly content: TaxDocumentContent
+  readonly content: Content
   readonly eetCode: string | null
+}
+
+export interface DocumentOfPayment extends IssuedDocument<SaleDocumentContent> {
+  readonly corrections: ReadonlyArray<IssuedDocument<CorrectiveDocumentContent>>
+  readonly isCancelled: boolean
+  readonly isCancellable: boolean
 }
 
 export interface TaxDocumentOfPayment {
   readonly id: TaxDocumentId
   readonly deviceId: DeviceId
   readonly contentJson: string
+  readonly refundId: RefundId | null
+  readonly originalDocumentId: TaxDocumentId | null
 }
 
-export type PaymentDocumentsView =
+export type UnissuedDocumentView =
   | { readonly type: "none" }
-  | {
-      readonly type: "issued"
-      readonly documents: ReadonlyArray<IssuedDocument>
-      readonly unreadableDocuments: number
-      readonly moneyWithoutDocument: number
-      readonly refundNeedsCorrection: boolean
-    }
   | { readonly type: "broughtLess" }
   | { readonly type: "waits"; readonly wait: DocumentWait }
   | {
@@ -287,27 +325,180 @@ export type PaymentDocumentsView =
       readonly issueHereFrom: TimestampMs | null
     }
 
-const kindStatesVat = {
-  simplifiedTaxDocument: true,
-  fullTaxDocument: true,
-  receipt: false,
-  receiptWithoutBuyer: false,
-} satisfies Record<TaxDocumentKind, boolean>
+export type PaymentDocumentsView =
+  | UnissuedDocumentView
+  | {
+      readonly type: "issued"
+      readonly documents: ReadonlyArray<DocumentOfPayment>
+      readonly standingDocuments: number
+      readonly unreadableDocuments: number
+      readonly moneyWithoutDocument: number
+      readonly surplusCorrections: ReadonlyArray<string>
+      readonly owed: UnissuedDocumentView
+    }
+
+export const owedDocument = (
+  view: PaymentDocumentsView
+): UnissuedDocumentView => (view.type === "issued" ? view.owed : view)
+
+export const cancelledDocumentIds = (
+  documents: ReadonlyArray<
+    Pick<TaxDocumentOfPayment, "refundId" | "originalDocumentId">
+  >
+): ReadonlySet<TaxDocumentId> =>
+  new Set(
+    documents.flatMap((document) =>
+      document.originalDocumentId !== null && document.refundId === null
+        ? [document.originalDocumentId]
+        : []
+    )
+  )
+
+export const standingDocumentRows = <
+  Row extends Pick<
+    TaxDocumentOfPayment,
+    "id" | "refundId" | "originalDocumentId"
+  >,
+>(
+  documents: ReadonlyArray<Row>
+): ReadonlyArray<Row> => {
+  const cancelled = cancelledDocumentIds(documents)
+  return documents.filter(
+    (document) =>
+      document.originalDocumentId === null && !cancelled.has(document.id)
+  )
+}
+
+export interface CorrectionOfDocument
+  extends Pick<TaxDocumentOfPayment, "id" | "refundId"> {
+  readonly content: CorrectiveDocumentContent
+}
+
+export const readCorrectionsOf = (
+  originalId: TaxDocumentId,
+  documents: ReadonlyArray<TaxDocumentOfPayment>
+): ReadonlyArray<CorrectionOfDocument> | null => {
+  const rows = documents.filter(
+    (document) => document.originalDocumentId === originalId
+  )
+  const corrections = rows.flatMap((row) => {
+    const content = readDocumentContent(row.contentJson)
+    return content !== null && isCorrectiveDocument(content)
+      ? [{ id: row.id, refundId: row.refundId, content }]
+      : []
+  })
+  return corrections.length === rows.length ? corrections : null
+}
+
+export const cancellableDocumentIds = (
+  documents: ReadonlyArray<TaxDocumentOfPayment>
+): ReadonlySet<TaxDocumentId> => {
+  const standing = standingDocumentRows(documents)
+  if (standing.length < 2) return new Set()
+  const corrected = new Set(
+    documents.map((document) => document.originalDocumentId)
+  )
+  return new Set(
+    standing
+      .filter(
+        (document) =>
+          !corrected.has(document.id) &&
+          readSaleDocumentContent(document.contentJson) !== null
+      )
+      .map((document) => document.id)
+  )
+}
+
+export const byCodeUnits = (earlier: string, later: string): number =>
+  earlier < later ? -1 : earlier > later ? 1 : 0
+
+const inOrderOfIssue = (
+  earlier: CorrectionOfDocument,
+  later: CorrectionOfDocument
+): number =>
+  byCodeUnits(earlier.content.issuedOn, later.content.issuedOn) ||
+  byCodeUnits(earlier.content.issuedAtTime, later.content.issuedAtTime) ||
+  byCodeUnits(earlier.content.number, later.content.number) ||
+  byCodeUnits(earlier.id, later.id)
+
+export const surplusCorrectionIds = (
+  documents: ReadonlyArray<TaxDocumentOfPayment>
+): ReadonlySet<TaxDocumentId> => {
+  const surplus = new Set<TaxDocumentId>()
+  for (const document of documents) {
+    if (document.originalDocumentId !== null) continue
+    const original = readSaleDocumentContent(document.contentJson)
+    const corrections = readCorrectionsOf(document.id, documents)
+    if (original === null || corrections === null) continue
+    const accepted: CorrectiveDocumentContent[] = []
+    const correctedRefunds = new Set<RefundId>()
+    let isCancelled = false
+    for (const correction of [...corrections].sort(inOrderOfIssue)) {
+      const correctsAgain =
+        correction.refundId === null
+          ? isCancelled
+          : correctedRefunds.has(correction.refundId)
+      if (
+        correctsAgain ||
+        holdingsOf(original, [...accepted, correction.content]).some(
+          (holding) => holding.total < 0
+        )
+      ) {
+        surplus.add(correction.id)
+        continue
+      }
+      accepted.push(correction.content)
+      if (correction.refundId === null) isCancelled = true
+      else correctedRefunds.add(correction.refundId)
+    }
+  }
+  return surplus
+}
+
+const readOriginal = (
+  document: TaxDocumentOfPayment,
+  salesOfPayment: ReadonlyArray<EetSaleOfPayment>
+): IssuedDocument<SaleDocumentContent> | null => {
+  const content = readSaleDocumentContent(document.contentJson)
+  return content === null
+    ? null
+    : {
+        id: document.id,
+        deviceId: document.deviceId,
+        content,
+        eetCode: documentEetCode(content, salesOfPayment),
+      }
+}
+
+export const readCorrection = (
+  document: TaxDocumentOfPayment,
+  reversalsOfPayment: ReadonlyArray<EetReversalOfPayment>
+): IssuedDocument<CorrectiveDocumentContent> | null => {
+  const content = readDocumentContent(document.contentJson)
+  return content === null || !isCorrectiveDocument(content)
+    ? null
+    : {
+        id: document.id,
+        deviceId: document.deviceId,
+        content,
+        eetCode: correctionEetCode(document.refundId, reversalsOfPayment),
+      }
+}
 
 export const derivePaymentDocumentsView = ({
   documents,
   facts,
   salesOfPayment,
-  goodsRefunded,
+  reversalsOfPayment,
   seenDueAt,
 }: {
   readonly documents: ReadonlyArray<TaxDocumentOfPayment>
   readonly facts: PaymentDocumentFacts
   readonly salesOfPayment: ReadonlyArray<EetSaleOfPayment>
-  readonly goodsRefunded: number
+  readonly reversalsOfPayment: ReadonlyArray<EetReversalOfPayment>
   readonly seenDueAt: TimestampMs | undefined
 }): PaymentDocumentsView => {
-  if (documents.length === 0) {
+  const owed = (): UnissuedDocumentView => {
     const state = derivePaymentDocumentState(facts)
     return state.type === "due"
       ? {
@@ -317,52 +508,83 @@ export const derivePaymentDocumentsView = ({
         }
       : state
   }
+  if (documents.length === 0) return owed()
 
-  const issued = documents.flatMap(
-    (document): ReadonlyArray<IssuedDocument> => {
-      const content = readDocumentContent(document.contentJson)
-      return content === null
+  const originals = documents.filter(
+    (document) => document.originalDocumentId === null
+  )
+  const correctionRows = documents.filter(
+    (document) => document.originalDocumentId !== null
+  )
+  const corrections = correctionRows.flatMap((document) => {
+    const correction = readCorrection(document, reversalsOfPayment)
+    return correction === null
+      ? []
+      : [{ originalDocumentId: document.originalDocumentId, correction }]
+  })
+  const cancelledIds = cancelledDocumentIds(documents)
+  const cancellableIds = cancellableDocumentIds(documents)
+  const issued = originals.flatMap(
+    (document): ReadonlyArray<DocumentOfPayment> => {
+      const original = readOriginal(document, salesOfPayment)
+      return original === null
         ? []
         : [
             {
-              id: document.id,
-              deviceId: document.deviceId,
-              content,
-              eetCode: documentEetCode(content, salesOfPayment),
+              ...original,
+              corrections: corrections
+                .filter((entry) => entry.originalDocumentId === document.id)
+                .map((entry) => entry.correction),
+              isCancelled: cancelledIds.has(document.id),
+              isCancellable: cancellableIds.has(document.id),
             },
           ]
     }
   )
-  const unreadableDocuments = documents.length - issued.length
+  const unreadableDocuments =
+    originals.length -
+    issued.length +
+    correctionRows.length -
+    corrections.length
+  const readableStanding = issued.filter((document) => !document.isCancelled)
+  const standingDocuments = standingDocumentRows(documents).length
+  const surplus = surplusCorrectionIds(documents)
   return {
     type: "issued",
     documents: issued,
+    standingDocuments,
     unreadableDocuments,
     moneyWithoutDocument:
       unreadableDocuments > 0
         ? 0
         : moneyOutsideDocuments(
             facts.claims,
-            issued.flatMap(
+            readableStanding.flatMap(
               (document) => document.content.settlement.coveredTransactionIds
             )
           ),
-    refundNeedsCorrection:
-      goodsRefunded > 0 &&
-      (issued.some((document) => kindStatesVat[document.content.kind]) ||
-        (unreadableDocuments > 0 && isVatPayer(facts.legalEntity))),
+    surplusCorrections: issued.flatMap((document) =>
+      document.corrections
+        .filter((correction) => surplus.has(correction.id))
+        .map((correction) => correction.content.number)
+    ),
+    owed: standingDocuments === 0 ? owed() : { type: "none" },
   }
 }
 
-export type DocumentMark = "waits" | "two" | "notIssued"
+export type DocumentMark = "waits" | "two" | "notIssued" | "surplusCorrection"
 
 export const derivePaymentDocumentMarks = ({
   undocumented,
   twiceDocumented,
+  twiceCorrected,
   account,
 }: {
   readonly undocumented: ReadonlyArray<PaymentDocumentFactsRow>
   readonly twiceDocumented: ReadonlyArray<{ readonly paymentId: PaymentId }>
+  readonly twiceCorrected: ReadonlyArray<
+    TaxDocumentOfPayment & { readonly paymentId: PaymentId }
+  >
   readonly account: AccountDocumentFacts
 }): ReadonlyMap<PaymentId, DocumentMark> =>
   new Map<PaymentId, DocumentMark>([
@@ -374,6 +596,9 @@ export const derivePaymentDocumentMarks = ({
       )
       .map((payment) => [payment.id, "waits"] as const),
     ...twiceDocumented.map(({ paymentId }) => [paymentId, "two"] as const),
+    ...[...Map.groupBy(twiceCorrected, (document) => document.paymentId)]
+      .filter(([, documents]) => surplusCorrectionIds(documents).size > 0)
+      .map(([paymentId]) => [paymentId, "surplusCorrection"] as const),
   ])
 
 export const countDocumentsStillWaiting = ({
@@ -397,7 +622,7 @@ export const deriveIssueHereFromByPayment = ({
 }: {
   readonly undocumented: ReadonlyArray<PaymentDocumentFactsRow>
   readonly account: AccountDocumentFacts
-  readonly seenDue: ReadonlyMap<PaymentId, TimestampMs>
+  readonly seenDue: ReadonlyMap<DueDocumentKey, TimestampMs>
 }): ReadonlyMap<PaymentId, TimestampMs> =>
   new Map(
     undocumented.flatMap((payment) => {

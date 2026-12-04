@@ -31,6 +31,7 @@ export const refund = {
   method: RefundMethodSchema,
   refundedAt: TimestampMsSchema,
   isTip: SqliteTrueSchema.nullable(),
+  issuesCorrection: SqliteTrueSchema.nullable(),
 } as const
 
 /**

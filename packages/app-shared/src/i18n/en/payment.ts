@@ -30,6 +30,16 @@ export const enPayment = {
   "paymentDetail.taxDocument.buyer.save": "Save the buyer",
   "paymentDetail.taxDocument.buyer.seat": "Registered office",
   "paymentDetail.taxDocument.buyer.title": "Buyer",
+  "paymentDetail.taxDocument.cancel": "Cancel this document",
+  "paymentDetail.taxDocument.twoNotCancellable":
+    "This payment has two documents. Both stand as issued, and neither can be cancelled here. Correct the surplus one outside the app.",
+  "paymentDetail.taxDocument.surplusCorrection":
+    "The corrective document {number} is a surplus: it corrects a refund or a cancel a second time, or more than its document listed. Correct it outside the app.",
+  "paymentDetail.taxDocument.cancelConfirm.title": "Cancel this document?",
+  "paymentDetail.taxDocument.cancelConfirm.description":
+    "The document {number} gets a corrective document for its whole amount, issued on this device. The document itself stays as issued.",
+  "paymentDetail.taxDocument.cancelConfirm.confirm": "Cancel the document",
+  "paymentDetail.taxDocument.cancelConfirm.cancel": "Keep it",
   "paymentDetail.taxDocument.chooseRates": "Choose the VAT rate",
   "paymentDetail.taxDocument.dueWithin15Days":
     "A tax document is due within 15 days of the payment.",
@@ -46,6 +56,8 @@ export const enPayment = {
     "The document is issued by this device.",
   "paymentDetail.taxDocument.moneyAfter":
     "{amount} arrived after the document and has none.",
+  "paymentDetail.taxDocument.notCancellable":
+    "This document can no longer be cancelled: its payment does not have two documents, or a refund corrected it.",
   "paymentDetail.taxDocument.notIssuedBy.device":
     "This payment's document was not issued by the device {device}.",
   "paymentDetail.taxDocument.notIssuedBy.noDevice":
@@ -62,11 +74,9 @@ export const enPayment = {
   "paymentDetail.taxDocument.printSent": "Sent to the printer.",
   "paymentDetail.taxDocument.rateOfLine":
     "{name} was sold without a VAT rate. Choose the rate the document lists it at.",
-  "paymentDetail.taxDocument.refundCorrection":
-    "Where the refund returned goods, correct this document outside the app within 15 days of the refund.",
   "paymentDetail.taxDocument.title": "Document",
   "paymentDetail.taxDocument.two":
-    "This payment has two documents. Both stand as issued. Correct the surplus one outside the app.",
+    "This payment has two documents. Both stand as issued. Cancel the surplus one.",
   "paymentDetail.taxDocument.unreadable":
     "A document of this payment cannot be read by this version of the app. Update the app.",
   "paymentDetail.taxDocument.wait.buyer":
@@ -257,6 +267,7 @@ export const enPayment = {
   "paymentHistory.billUnderpaid": "Bill underpaid",
   "paymentHistory.documentNotIssued": "Document not issued",
   "paymentHistory.documentWaits": "Document waits",
+  "paymentHistory.surplusCorrection": "Surplus correction",
   "paymentHistory.twoDocuments": "Two documents",
   "paymentHistory.empty.description":
     "Created payment requests will appear here.",
@@ -647,5 +658,27 @@ export const enPayment = {
   "refundDetail.qerko.title": "Through Qerko",
   "refundDetail.qerko.description":
     "Qerko canceled the payment and returned the money to the customer.",
+  "refundDetail.correction.title": "Corrective document",
+  "refundDetail.correction.offered":
+    "This refund was recorded before the app issued corrective documents. Issue one here unless its document was already corrected outside the app.",
+  "refundDetail.correction.issue": "Issue the corrective document",
+  "refundDetail.correction.issuedBy.device":
+    "This refund's corrective document is issued by the device {device}.",
+  "refundDetail.correction.issuedBy.noDevice":
+    "No device issues this refund's corrective document by itself. Issue it here once the app offers it.",
+  "refundDetail.correction.issuedBy.otherDevice":
+    "This refund's corrective document is issued by another device.",
+  "refundDetail.correction.issuedBy.thisDevice":
+    "The corrective document is issued by this device.",
+  "refundDetail.correction.notIssuedBy.device":
+    "This refund's corrective document was not issued by the device {device}.",
+  "refundDetail.correction.notIssuedBy.noDevice":
+    "This refund's corrective document was not issued by any device.",
+  "refundDetail.correction.notIssuedBy.otherDevice":
+    "This refund's corrective document was not issued by the device that should issue it.",
+  "refundDetail.correction.notIssuedBy.thisDevice":
+    "The corrective document was not issued by this device.",
+  "refundDetail.correction.unreadable":
+    "This refund's corrective document cannot be read by this version of the app. Update the app.",
   "refundDetail.lines.title": "Items",
 } as const

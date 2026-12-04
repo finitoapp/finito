@@ -278,6 +278,7 @@ const upsertRecordedRefundRows = (
       method: refund.method,
       refundedAt: refund.refundedAt,
       ...(refund.isTip ? { isTip: sqliteTrue } : {}),
+      issuesCorrection: sqliteTrue,
       isDeleted: sqliteFalse,
     },
     options
