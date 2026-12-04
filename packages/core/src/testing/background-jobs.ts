@@ -7,15 +7,21 @@ import { createNotificationStore } from "../background-jobs/notifications.ts"
 import { deriveDeviceAccountId } from "../evolu/device-account.ts"
 import type { DeviceAccountDep } from "../modules/shared/evolu-deps.ts"
 import { MasterKey } from "../modules/shared/key-derivation.ts"
+import {
+  createSeenDueDocumentsDep,
+  type SeenDueDocumentsDep,
+} from "../modules/tax-document/tax-document-seen-due.ts"
 import { createTestDeviceEvolu } from "./device-evolu.ts"
 
 /**
- * A job context's in-memory stores, the notifications and the awaited
- * payments, each of their own and read by nothing.
+ * A job context's in-memory stores, each of their own and read by nothing.
  */
-export const testJobStoreDeps = (): NotificationsDep & AwaitedPaymentsDep => ({
+export const testJobStoreDeps = (): NotificationsDep &
+  AwaitedPaymentsDep &
+  SeenDueDocumentsDep => ({
   notifications: createNotificationStore().notifications,
   awaitedPayments: createAwaitedPayments(),
+  ...createSeenDueDocumentsDep(),
 })
 
 /** The account every test device database is opened for. */

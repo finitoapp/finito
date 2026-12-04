@@ -57,6 +57,9 @@ waits while the identity misses a value.
   can both issue (`tax-document/0002`).
 - Since `tax-document/0012` a document that waited for something staff
   gave is owned by the device on which staff last gave it.
+- Since `tax-document/0013` staff can issue a document its owner has not
+  issued on any device, at a press and after two waits, and a payment the
+  CLI created waits for that press instead of going outside the app.
 
 ## Enforced by
 

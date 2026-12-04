@@ -16,16 +16,25 @@ export const enPayment = {
   "paymentDetail.taxDocument.broughtLess":
     "The payment brought less than it asked, so no document was issued.",
   "paymentDetail.taxDocument.chooseRates": "Choose the VAT rate",
+  "paymentDetail.taxDocument.issueHere": "Issue here",
   "paymentDetail.taxDocument.issuedBy.device":
     "This payment's document is issued by the device {device}.",
   "paymentDetail.taxDocument.issuedBy.noDevice":
-    "This payment's document is issued by no device. Issue it outside the app.",
+    "No device issues this payment's document by itself. Issue it here once the app offers it.",
   "paymentDetail.taxDocument.issuedBy.otherDevice":
     "This payment's document is issued by another device.",
   "paymentDetail.taxDocument.issuedBy.thisDevice":
     "The document is issued by this device.",
   "paymentDetail.taxDocument.moneyAfter":
     "{amount} arrived after the document and has none.",
+  "paymentDetail.taxDocument.notIssuedBy.device":
+    "This payment's document was not issued by the device {device}.",
+  "paymentDetail.taxDocument.notIssuedBy.noDevice":
+    "This payment's document was not issued by any device.",
+  "paymentDetail.taxDocument.notIssuedBy.otherDevice":
+    "This payment's document was not issued by the device that should issue it.",
+  "paymentDetail.taxDocument.notIssuedBy.thisDevice":
+    "The document was not issued by this device.",
   "paymentDetail.taxDocument.outsideApp":
     "This document cannot be issued in the app. Issue it outside the app.",
   "paymentDetail.taxDocument.print": "Print",
@@ -224,6 +233,7 @@ export const enPayment = {
   "paymentDetail.updatedAt": "Updated at",
   "paymentHistory.billOverpaid": "Bill overpaid",
   "paymentHistory.billUnderpaid": "Bill underpaid",
+  "paymentHistory.documentNotIssued": "Document not issued",
   "paymentHistory.documentWaits": "Document waits",
   "paymentHistory.twoDocuments": "Two documents",
   "paymentHistory.empty.description":

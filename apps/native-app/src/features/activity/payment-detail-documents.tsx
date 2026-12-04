@@ -1,8 +1,15 @@
-import { chooseLineRates } from "@payky/app-shared/payment-documents"
+import {
+  chooseLineRates,
+  issueDocumentHere,
+} from "@payky/app-shared/payment-documents"
 import { askTaxRateAtom } from "@payky/app-shared/tax-rate-prompt"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
-import { giveLineRates } from "@payky/core/modules/tax-document/tax-document-actions"
+import {
+  giveLineRates,
+  issueTaxDocumentHere,
+} from "@payky/core/modules/tax-document/tax-document-actions"
 import type { LineWithoutRate } from "@payky/core/modules/tax-document/tax-document-content-utils"
+import { createSeenDueDocumentsDep } from "@payky/core/modules/tax-document/tax-document-seen-due"
 import {
   documentRecapColumns,
   documentText,
@@ -11,6 +18,7 @@ import type { IssuedDocument } from "@payky/core/modules/tax-document/tax-docume
 import { useAtomValue, useSetAtom } from "jotai"
 import { Text, XStack, YStack } from "tamagui"
 import { accountAtom } from "../../atoms/account.ts"
+import { seenDueDocumentsStore } from "../../atoms/seen-due-documents.ts"
 import { DetailRow } from "../../components/detail-row.tsx"
 import { Section } from "../../components/section.tsx"
 import { Button } from "../../components/ui/button.tsx"
@@ -37,7 +45,7 @@ export function PaymentDetailDocuments({
   readonly paymentId: PaymentId
 }) {
   const { t } = useTranslation()
-  const { view, notices } = usePaymentDocuments(paymentId)
+  const { view, notices, offersIssueHere } = usePaymentDocuments(paymentId)
   const documentPrint = usePrintDocument()
 
   if (view.type === "none") return null
@@ -62,6 +70,7 @@ export function PaymentDetailDocuments({
               lines={view.wait.lines}
             />
           ) : null}
+          {offersIssueHere ? <IssueHereButton paymentId={paymentId} /> : null}
           {view.type === "issued"
             ? view.documents.map((issued) => (
                 <IssuedDocumentText
@@ -109,6 +118,37 @@ function ChooseLineRatesButton({
       self="flex-start"
       label={t("paymentDetail.taxDocument.chooseRates")}
       onPress={() => void chooseRates()}
+    />
+  )
+}
+
+function IssueHereButton({ paymentId }: { readonly paymentId: PaymentId }) {
+  const { t } = useTranslation()
+  const account = useAtomValue(accountAtom)
+  const { require } = useRequirePermission()
+  const runToast = useRunToast()
+
+  const issueHere = () =>
+    issueDocumentHere({
+      require,
+      issue: () =>
+        runToast(async (run) => {
+          await using issuing = run.create({
+            ...run.deps,
+            deviceId: account.device.id,
+            deviceAccountId: account.id,
+            ...createSeenDueDocumentsDep(seenDueDocumentsStore),
+          })
+          await issuing.ok(issueTaxDocumentHere(paymentId))
+        }),
+    })
+
+  return (
+    <Button
+      variant="outline"
+      self="flex-start"
+      label={t("paymentDetail.taxDocument.issueHere")}
+      onPress={() => void issueHere()}
     />
   )
 }

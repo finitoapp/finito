@@ -22,6 +22,7 @@ import { createQerkoSocketDep } from "@payky/core/integrations/qerko/qerko-socke
 import type { DeviceId } from "@payky/core/modules/device/device-types"
 import { eetSettingsQuery } from "@payky/core/modules/eet/eet-queries"
 import { isEetLogSyncEnabled } from "@payky/core/modules/eet/eet-utils"
+import { createSeenDueDocumentsDep } from "@payky/core/modules/tax-document/tax-document-seen-due"
 import { useAtomValue } from "jotai"
 import {
   Component,
@@ -42,6 +43,7 @@ import { offerOwnerAtom } from "../../atoms/offer.ts"
 import { openingHoursOwnerAtom } from "../../atoms/opening-hours.ts"
 import { qerkoConnectionStatusStore } from "../../atoms/qerko-connection-status.ts"
 import { reservationOwnerAtom } from "../../atoms/reservation.ts"
+import { seenDueDocumentsStore } from "../../atoms/seen-due-documents.ts"
 import { captureReportedError } from "../../core/error-reporting.ts"
 import { nativeEnv } from "../../core/native-env.ts"
 import { nativeConsole, nativeRun } from "../../core/native-runtime.ts"
@@ -103,6 +105,7 @@ const createJobDeps = ({
     }),
     ...createQerkoSocketDep(),
     ...createQerkoConnectionStatusDep(qerkoConnectionStatusStore),
+    ...createSeenDueDocumentsDep(seenDueDocumentsStore),
     // The one lock authority of this JS runtime, shared with `nativeRun`.
     lockManager,
     console: nativeConsole,

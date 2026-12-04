@@ -139,6 +139,8 @@ counting as no permissions.
 - The AI assistant stays under `activity`, knowingly, as in access/0008.
 - Since `tax-document/0012` `confirm` also gates giving what a document
   waits for, the VAT rate of a line sold without one.
+- Since `tax-document/0013` `confirm` also gates issuing here a document
+  its owner has not issued.
 - End-to-end tests hold the gates where staff take money, the statistics
   gate and the catalog gate. The remaining action gates (excess
   settlement, confirming a payment or bill despite a cancellation, the bill

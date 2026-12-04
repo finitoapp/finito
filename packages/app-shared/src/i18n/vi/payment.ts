@@ -18,16 +18,25 @@ export const viPayment = {
   "paymentDetail.taxDocument.broughtLess":
     "Khoản thanh toán nhận được ít hơn số tiền yêu cầu nên không có chứng từ.",
   "paymentDetail.taxDocument.chooseRates": "Chọn mức VAT",
+  "paymentDetail.taxDocument.issueHere": "Phát hành tại đây",
   "paymentDetail.taxDocument.issuedBy.device":
     "Thiết bị {device} sẽ phát hành chứng từ cho khoản thanh toán này.",
   "paymentDetail.taxDocument.issuedBy.noDevice":
-    "Không thiết bị nào phát hành chứng từ cho khoản thanh toán này. Hãy phát hành bên ngoài ứng dụng.",
+    "Không thiết bị nào tự phát hành chứng từ cho khoản thanh toán này. Hãy phát hành tại đây khi ứng dụng đề xuất.",
   "paymentDetail.taxDocument.issuedBy.otherDevice":
     "Một thiết bị khác sẽ phát hành chứng từ cho khoản thanh toán này.",
   "paymentDetail.taxDocument.issuedBy.thisDevice":
     "Thiết bị này sẽ phát hành chứng từ.",
   "paymentDetail.taxDocument.moneyAfter":
     "{amount} đã đến sau khi phát hành chứng từ và không có chứng từ.",
+  "paymentDetail.taxDocument.notIssuedBy.device":
+    "Thiết bị {device} chưa phát hành chứng từ cho khoản thanh toán này.",
+  "paymentDetail.taxDocument.notIssuedBy.noDevice":
+    "Chưa có thiết bị nào phát hành chứng từ cho khoản thanh toán này.",
+  "paymentDetail.taxDocument.notIssuedBy.otherDevice":
+    "Một thiết bị khác chưa phát hành chứng từ cho khoản thanh toán này.",
+  "paymentDetail.taxDocument.notIssuedBy.thisDevice":
+    "Thiết bị này chưa phát hành chứng từ.",
   "paymentDetail.taxDocument.outsideApp":
     "Ứng dụng không thể phát hành chứng từ này. Hãy phát hành bên ngoài ứng dụng.",
   "paymentDetail.taxDocument.print": "In",
@@ -226,6 +235,7 @@ export const viPayment = {
   "paymentDetail.updatedAt": "Cập nhật lúc",
   "paymentHistory.billOverpaid": "Đơn trả thừa",
   "paymentHistory.billUnderpaid": "Đơn trả thiếu",
+  "paymentHistory.documentNotIssued": "Chưa phát hành chứng từ",
   "paymentHistory.documentWaits": "Chứng từ đang chờ",
   "paymentHistory.twoDocuments": "Hai chứng từ",
   "paymentHistory.empty.description":

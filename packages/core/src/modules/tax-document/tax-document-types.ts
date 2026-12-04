@@ -3,6 +3,7 @@ import { z } from "zod"
 
 import { standardSchemaToZod } from "../../zod-utils.ts"
 import { type DeviceId, DeviceIdRaw } from "../device/device-types.ts"
+import { TimestampMsSchema } from "../shared/schema.ts"
 import { type TaxRateId, TaxRateIdRaw } from "../tax-rate/tax-rate-types.ts"
 
 export const TaxDocumentIdRaw = id("TaxDocument")
@@ -120,6 +121,7 @@ export type GivenLineRate = z.output<typeof GivenLineRateSchema>
 
 export const TaxDocumentInputSchema = z.looseObject({
   deviceId: z.custom<DeviceId>((value) => DeviceIdRaw.is(value)),
+  givenAt: TimestampMsSchema.optional(),
   lineRates: z.array(GivenLineRateSchema),
 })
 export type TaxDocumentInput = z.output<typeof TaxDocumentInputSchema>

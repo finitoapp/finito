@@ -88,6 +88,10 @@ gives the rate on whichever device is at hand.
   (`draftDocument`), so the rate prompt shows once the identity is
   complete. Rates given before another device emptied a value of the
   identity are kept, and the giving device issues once the value is back.
+- Since `tax-document/0013` every version from that record on also writes
+  `givenAt`, the moment staff gave the input, from which another device
+  counts the 10 minutes before it offers to issue the document. An input
+  written before has none and counts from the settlement.
 
 ## Enforced by
 

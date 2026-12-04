@@ -1696,6 +1696,7 @@ export const enSettings = {
   "access.action.markCashPaid": "Confirm the cash was received",
   "access.action.markIbanPaid": "Confirm the transfer arrived",
   "access.action.markCardPaid": "Confirm the card payment",
+  "access.action.issueDocumentHere": "Issue a document on this device",
   "access.action.giveDocumentRates": "Choose a document's VAT rate",
   "access.action.removeAccount": "Remove the account from this device",
   "access.action.removeLines": "Remove items from the bill",

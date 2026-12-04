@@ -20,7 +20,7 @@ import { issuesDocuments } from "../legal-entity/legal-entity-utils.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import type { DeviceAccountDep, EvoluDep } from "../shared/evolu-deps.ts"
 import { runMutationWithCompletion } from "../shared/evolu-utils.ts"
-import type { PositiveInteger } from "../shared/schema.ts"
+import type { PositiveInteger, TimestampMs } from "../shared/schema.ts"
 import { taxRatesQuery } from "../tax-rate/tax-rate-queries.ts"
 import { issueDraft, pragueYear } from "./tax-document-content-utils.ts"
 import {
@@ -36,6 +36,7 @@ import {
   twiceDocumentedPaymentsQuery,
   undocumentedPaymentsFactsQuery,
 } from "./tax-document-queries.ts"
+import type { SeenDueDocumentsDep } from "./tax-document-seen-due.ts"
 import type {
   GivenLineRate,
   SeriesCode,
@@ -49,8 +50,11 @@ import {
   countDocumentsStillWaiting,
   createTaxDocumentInputId,
   type DocumentMark,
+  deriveIssueHereFromByPayment,
   derivePaymentDocumentMarks,
   derivePaymentDocumentState,
+  issueHereFrom,
+  offersIssueHere,
   type PaymentDocumentFacts,
   TaxDocumentContentJson,
   TaxDocumentInputJson,
@@ -195,6 +199,40 @@ export const issueTaxDocument =
       return ok(document.id)
     })
 
+export const issueTaxDocumentHere =
+  (
+    paymentId: PaymentId
+  ): Task<
+    TaxDocumentId | null,
+    never,
+    TaxDocumentIssuingDeps & SeenDueDocumentsDep
+  > =>
+  async (run) =>
+    await underIssuingLock(run, async () => {
+      const { date, seenDueDocuments } = run.deps
+      const facts = await run.ok(loadUndocumentedPayment(paymentId))
+      if (facts === null) return ok(null)
+      const state = derivePaymentDocumentState(facts)
+      const seenDueAt = seenDueDocuments.getSnapshot().get(paymentId)
+      if (
+        state.type !== "due" ||
+        !offersIssueHere(
+          issueHereFrom(state.ownerCouldIssueAt, seenDueAt),
+          date.now()
+        )
+      ) {
+        return ok(null)
+      }
+
+      const document = await run.ok(
+        takeDocumentNumber(state.draft, new Date(facts.payment.createdAt))
+      )
+      await runMutationWithCompletion((options) => {
+        upsertDocument(run.deps, paymentId, document, options)
+      })
+      return ok(document.id)
+    })
+
 export const giveLineRates =
   ({
     paymentId,
@@ -205,7 +243,7 @@ export const giveLineRates =
   }): Task<TaxDocumentId | null, never, TaxDocumentIssuingDeps & ConsoleDep> =>
   async (run) =>
     await underIssuingLock(run, async () => {
-      const { evolu, evoluOwner, deviceId } = run.deps
+      const { evolu, evoluOwner, deviceId, date } = run.deps
       const facts = await run.ok(loadUndocumentedPayment(paymentId))
       if (facts === null) return ok(null)
       if (facts.unreadableInput) {
@@ -218,6 +256,7 @@ export const giveLineRates =
       const input: TaxDocumentInput = {
         ...facts.input,
         deviceId,
+        givenAt: date.now().getTime(),
         lineRates: [...lineRates],
       }
       const state = derivePaymentDocumentState({ ...facts, input })
@@ -246,20 +285,29 @@ export const giveLineRates =
     })
 
 export const issueDueTaxDocuments =
-  (): Task<void, never, TaxDocumentIssuingDeps> => async (run) => {
-    const { evolu, deviceId } = run.deps
+  (): Task<void, never, TaxDocumentIssuingDeps & SeenDueDocumentsDep> =>
+  async (run) => {
+    const { evolu, deviceId, date, seenDueDocuments } = run.deps
     const account = await run.ok(loadAccountDocumentFacts())
     const { legalEntity, settings } = account
-    if (!issuesDocuments(legalEntity, settings)) return ok()
+    const undocumented = issuesDocuments(legalEntity, settings)
+      ? await evolu.loadQuery(undocumentedPaymentsFactsQuery)
+      : []
 
-    const undocumented = await evolu.loadQuery(undocumentedPaymentsFactsQuery)
-    for (const payment of undocumented) {
+    const due = undocumented.flatMap((payment) => {
       const state = derivePaymentDocumentState(
         toPaymentDocumentFacts(payment, account)
       )
-      if (state.type === "due" && state.owner === deviceId) {
-        await run.ok(issueTaxDocument(payment.id))
-      }
+      return state.type === "due"
+        ? [{ paymentId: payment.id, owner: state.owner }]
+        : []
+    })
+    seenDueDocuments.see(
+      due.map(({ paymentId }) => paymentId),
+      date.now().getTime()
+    )
+    for (const { paymentId, owner } of due) {
+      if (owner === deviceId) await run.ok(issueTaxDocument(paymentId))
     }
     return ok()
   }
@@ -269,13 +317,23 @@ export interface DocumentsOverview {
   readonly stillWaiting: number
 }
 
-export const noDocumentsOverview: DocumentsOverview = {
-  marks: new Map(),
+export interface LoadedDocumentsOverview {
+  readonly standingMarks: ReadonlyMap<PaymentId, DocumentMark>
+  readonly stillWaiting: number
+  readonly issueHereFromByPayment: ReadonlyMap<PaymentId, TimestampMs>
+}
+
+export const noLoadedDocumentsOverview: LoadedDocumentsOverview = {
+  standingMarks: new Map(),
   stillWaiting: 0,
+  issueHereFromByPayment: new Map(),
 }
 
 export const loadDocumentsOverview =
-  (): Task<DocumentsOverview, never, EvoluDep> => async (run) => {
+  (
+    seenDue: ReadonlyMap<PaymentId, TimestampMs>
+  ): Task<LoadedDocumentsOverview, never, EvoluDep> =>
+  async (run) => {
     const { evolu } = run.deps
     const [undocumented, twiceDocumented, account] = await Promise.all([
       evolu.loadQuery(undocumentedPaymentsFactsQuery),
@@ -283,11 +341,16 @@ export const loadDocumentsOverview =
       run.ok(loadAccountDocumentFacts()),
     ])
     return ok({
-      marks: derivePaymentDocumentMarks({
+      standingMarks: derivePaymentDocumentMarks({
         undocumented,
         twiceDocumented,
         account,
       }),
       stillWaiting: countDocumentsStillWaiting({ undocumented, account }),
+      issueHereFromByPayment: deriveIssueHereFromByPayment({
+        undocumented,
+        account,
+        seenDue,
+      }),
     })
   }

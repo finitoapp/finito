@@ -69,6 +69,10 @@ A refund changes no document and issues none.
 - Since `tax-document/0012` staff gives a line's rate on the payment
   detail, and a document that waits for a rate no longer says it must be
   issued outside the app.
+- Since `tax-document/0013` the payment detail of a document its owner has
+  not issued names that device and offers to issue it here once both waits
+  passed, the payment history marks the payment, and a payment the CLI
+  created no longer says it must be issued outside the app.
 
 ## Enforced by
 

@@ -33,6 +33,8 @@ const [
 const state = vi.hoisted(() => ({
   rows: new Map<unknown, ReadonlyArray<unknown>>(),
   account: { device: { id: "" }, demo: null as string | null },
+  seenDue: new Map<string, number>(),
+  now: new Date(0),
 }))
 
 vi.mock("jotai", () => ({
@@ -57,6 +59,11 @@ vi.mock("@/hooks/use-translation.ts", () => ({
 vi.mock("@/hooks/use-evolu-query.ts", () => ({
   useEvoluQuery: (query: unknown) => ({ data: state.rows.get(query) ?? [] }),
 }))
+vi.mock("@/hooks/use-seen-due-documents.ts", () => ({
+  useSeenDueDocuments: () => state.seenDue,
+}))
+vi.mock("@/atoms/seen-due-documents.ts", () => ({ seenDueDocumentsStore: {} }))
+vi.mock("@payky/app-shared/use-now", () => ({ useNow: () => state.now }))
 
 const show = ({
   documents = [],
@@ -93,6 +100,8 @@ const outsideApp = "paymentDetail.taxDocument.outsideApp"
 describe("PaymentDetailDocuments", () => {
   beforeEach(() => {
     state.account = { device: { id: testTill }, demo: null }
+    state.seenDue = new Map()
+    state.now = new Date(0)
   })
 
   it("shows a document with its heading, number, date of issue, lines, recap and totals", () => {
@@ -286,6 +295,36 @@ describe("PaymentDetailDocuments", () => {
     ).toContain("paymentDetail.taxDocument.issuedBy.noDevice")
   })
 
+  it("offers to issue here 10 minutes after the settlement, naming the device that has not issued, and not before", () => {
+    const facts = testPaymentDocumentFactsRow({
+      deviceId: testPhone,
+      claims: [testFactsRowClaim("transfer", { deviceId: null })],
+    })
+    state.seenDue = new Map([[facts.id, 2_000]])
+
+    state.now = new Date(2_000 + 10 * 60 * 1000 - 1)
+    const before = show({ facts })
+    expect(before).toContain(
+      "paymentDetail.taxDocument.issuedBy.device Owner&#x27;s phone"
+    )
+    expect(before).not.toContain("paymentDetail.taxDocument.issueHere")
+
+    state.now = new Date(2_000 + 10 * 60 * 1000)
+    const after = show({ facts })
+    expect(after).toContain(
+      "paymentDetail.taxDocument.notIssuedBy.device Owner&#x27;s phone"
+    )
+    expect(after).toContain("paymentDetail.taxDocument.issueHere")
+  })
+
+  it("offers nothing on a device that has not seen the document due yet", () => {
+    state.now = new Date(60 * 60 * 1000)
+
+    const card = show()
+    expect(card).toContain("paymentDetail.taxDocument.issuedBy.thisDevice")
+    expect(card).not.toContain("paymentDetail.taxDocument.issueHere")
+  })
+
   it("says a payment brought less than it asked", () => {
     expect(
       show({
@@ -314,13 +353,16 @@ describe("PaymentDetailDocuments", () => {
 })
 
 describe("PaymentDocumentMark", () => {
-  it("marks a payment whose document waits and one with two documents, and no other", () => {
+  it("marks a payment whose document waits, one with two documents and one its owner has not issued, and no other", () => {
     expect(
       renderToStaticMarkup(<PaymentDocumentMark mark="waits" />)
     ).toContain("paymentHistory.documentWaits")
     expect(renderToStaticMarkup(<PaymentDocumentMark mark="two" />)).toContain(
       "paymentHistory.twoDocuments"
     )
+    expect(
+      renderToStaticMarkup(<PaymentDocumentMark mark="notIssued" />)
+    ).toContain("paymentHistory.documentNotIssued")
     expect(renderToStaticMarkup(<PaymentDocumentMark mark={undefined} />)).toBe(
       ""
     )

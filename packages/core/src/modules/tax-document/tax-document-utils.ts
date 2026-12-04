@@ -14,7 +14,7 @@ import type { PaymentRow } from "../payment/payment.ts"
 import { calculatePaymentBaseAmount } from "../payment/payment-tip-utils.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import { toPaymentCurrencyAmount } from "../shared/claimed-amount.ts"
-import type { NonNegativeInteger } from "../shared/schema.ts"
+import { type NonNegativeInteger, TimestampMs } from "../shared/schema.ts"
 import type { TaxRateRow } from "../tax-rate/tax-rate.ts"
 import {
   type DocumentWait,
@@ -139,6 +139,7 @@ export type PaymentDocumentState =
   | {
       readonly type: "due"
       readonly owner: DeviceId | null
+      readonly ownerCouldIssueAt: TimestampMs
       readonly settlement: Settlement
       readonly draft: TaxDocumentDraft
     }
@@ -195,11 +196,33 @@ export const derivePaymentDocumentState = (
     ? {
         type: "due",
         owner: documentOwner(payment, settlement, facts.input),
+        ownerCouldIssueAt: TimestampMs(
+          Math.max(
+            settlement.settledAt,
+            facts.input?.givenAt ?? settlement.settledAt
+          )
+        ),
         settlement,
         draft: draft.value,
       }
     : { type: "waits", wait: draft.error }
 }
+
+const ownerWaitMs = 10 * 60 * 1000
+const seenWaitMs = 60 * 1000
+
+export const issueHereFrom = (
+  ownerCouldIssueAt: TimestampMs,
+  seenDueAt: TimestampMs | undefined
+): TimestampMs | null =>
+  seenDueAt === undefined
+    ? null
+    : TimestampMs(
+        Math.max(ownerCouldIssueAt + ownerWaitMs, seenDueAt + seenWaitMs)
+      )
+
+export const offersIssueHere = (from: TimestampMs | null, now: Date): boolean =>
+  from !== null && now.getTime() >= from
 
 export interface EetSaleOfPayment {
   readonly accountTransactionId: AccountTransactionId | null
@@ -241,23 +264,33 @@ export type PaymentDocumentsView =
     }
   | { readonly type: "broughtLess" }
   | { readonly type: "waits"; readonly wait: DocumentWait }
-  | { readonly type: "notIssuedYet"; readonly owner: DeviceId | null }
+  | {
+      readonly type: "notIssuedYet"
+      readonly owner: DeviceId | null
+      readonly issueHereFrom: TimestampMs | null
+    }
 
 export const derivePaymentDocumentsView = ({
   documents,
   facts,
   salesOfPayment,
   goodsRefunded,
+  seenDueAt,
 }: {
   readonly documents: ReadonlyArray<TaxDocumentOfPayment>
   readonly facts: PaymentDocumentFacts
   readonly salesOfPayment: ReadonlyArray<EetSaleOfPayment>
   readonly goodsRefunded: number
+  readonly seenDueAt: TimestampMs | undefined
 }): PaymentDocumentsView => {
   if (documents.length === 0) {
     const state = derivePaymentDocumentState(facts)
     return state.type === "due"
-      ? { type: "notIssuedYet", owner: state.owner }
+      ? {
+          type: "notIssuedYet",
+          owner: state.owner,
+          issueHereFrom: issueHereFrom(state.ownerCouldIssueAt, seenDueAt),
+        }
       : state
   }
 
@@ -299,7 +332,7 @@ export const derivePaymentDocumentsView = ({
   }
 }
 
-export type DocumentMark = "waits" | "two"
+export type DocumentMark = "waits" | "two" | "notIssued"
 
 export const derivePaymentDocumentMarks = ({
   undocumented,
@@ -334,3 +367,39 @@ export const countDocumentsStillWaiting = ({
     )
     return type === "waits" || type === "due"
   }).length
+
+export const deriveIssueHereFromByPayment = ({
+  undocumented,
+  account,
+  seenDue,
+}: {
+  readonly undocumented: ReadonlyArray<PaymentDocumentFactsRow>
+  readonly account: AccountDocumentFacts
+  readonly seenDue: ReadonlyMap<PaymentId, TimestampMs>
+}): ReadonlyMap<PaymentId, TimestampMs> =>
+  new Map(
+    undocumented.flatMap((payment) => {
+      const state = derivePaymentDocumentState(
+        toPaymentDocumentFacts(payment, account)
+      )
+      const from =
+        state.type === "due"
+          ? issueHereFrom(state.ownerCouldIssueAt, seenDue.get(payment.id))
+          : null
+      return from === null ? [] : [[payment.id, from] as const]
+    })
+  )
+
+export const documentMarksAt = (
+  overview: {
+    readonly standingMarks: ReadonlyMap<PaymentId, DocumentMark>
+    readonly issueHereFromByPayment: ReadonlyMap<PaymentId, TimestampMs>
+  },
+  now: Date
+): ReadonlyMap<PaymentId, DocumentMark> =>
+  new Map<PaymentId, DocumentMark>([
+    ...overview.standingMarks,
+    ...[...overview.issueHereFromByPayment]
+      .filter(([, from]) => offersIssueHere(from, now))
+      .map(([paymentId]) => [paymentId, "notIssued"] as const),
+  ])
