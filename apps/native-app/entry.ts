@@ -1,4 +1,5 @@
 import "./src/platform/native-portal"
+import "./src/platform/native-style-engine"
 import "./src/platform/polyfills"
 import "./src/platform/evolu-polyfills"
 import "./src/platform/native-crypto"
