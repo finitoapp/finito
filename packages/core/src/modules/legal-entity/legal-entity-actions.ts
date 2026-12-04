@@ -1,4 +1,5 @@
 import { err, ok, sqliteFalse, sqliteTrue, type Task } from "@evolu/common"
+import { z } from "zod"
 
 import type { DateDep, EvoluOwnerDep, FetchDep } from "../../deps.ts"
 import { defineError } from "../../error.ts"
@@ -14,11 +15,14 @@ import {
   removeUndefinedValues,
   runMutationWithCompletion,
 } from "../shared/evolu-utils.ts"
+import type { PrintRaster } from "../shared/print-raster.ts"
 import { type NonEmptyString255, TimestampMs } from "../shared/schema.ts"
 import type { LegalEntityRow } from "./legal-entity.ts"
 import { legalEntityQuery } from "./legal-entity-queries.ts"
 import type { CountryCode, Ico } from "./legal-entity-types.ts"
 import {
+  DocumentImageJson,
+  documentImageId,
   documentsAreOn,
   hasHeldIco,
   icoOfEetCertificate,
@@ -334,6 +338,43 @@ export const switchDocumentsOff =
         { ...options, owner: run.deps.evoluOwner }
       )
     )
+    return ok()
+  }
+
+const createDocumentImageTooLargeError = defineError("DocumentImageTooLarge")()
+export type DocumentImageTooLargeError = ReturnType<
+  typeof createDocumentImageTooLargeError
+>
+
+const writeDocumentImage = async (
+  run: { readonly deps: EvoluDep & EvoluOwnerDep },
+  rasterJson: string | null
+): Promise<void> => {
+  await runMutationWithCompletion((options) =>
+    run.deps.evolu.upsert(
+      "documentImage",
+      { id: documentImageId, rasterJson },
+      { ...options, owner: run.deps.evoluOwner }
+    )
+  )
+}
+
+export const saveDocumentImage =
+  (
+    image: PrintRaster
+  ): Task<void, DocumentImageTooLargeError, EvoluDep & EvoluOwnerDep> =>
+  async (run) => {
+    const rasterJson = z.safeEncode(DocumentImageJson, image)
+    if (!rasterJson.success) {
+      return err(createDocumentImageTooLargeError())
+    }
+    await writeDocumentImage(run, rasterJson.data)
+    return ok()
+  }
+
+export const removeDocumentImage =
+  (): Task<void, never, EvoluDep & EvoluOwnerDep> => async (run) => {
+    await writeDocumentImage(run, null)
     return ok()
   }
 

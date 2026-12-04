@@ -9,11 +9,15 @@ import {
   testDocumentContent,
   testNonPayerDocumentContent,
 } from "../../testing/tax-documents.ts"
+import type { PrintRaster } from "../shared/print-raster.ts"
 import type { PrintRow } from "../shared/print-rows.ts"
 import { documentPrintRows } from "./tax-document-print-rows.ts"
 import type { DocumentLine, TaxDocumentContent } from "./tax-document-types.ts"
 
 const asPrinted = (row: PrintRow): string => {
+  if (row.type === "image") {
+    return `[image ${row.raster.width} x ${row.raster.height}]`
+  }
   if (row.type === "separator") return "-".repeat(RECEIPT_LINE_WIDTH)
   return row.align === "center"
     ? " ".repeat(Math.floor((RECEIPT_LINE_WIDTH - row.text.length) / 2)) +
@@ -21,11 +25,15 @@ const asPrinted = (row: PrintRow): string => {
     : row.text
 }
 
-const printed = (document: TaxDocumentContent, eetCode: string | null = null) =>
-  documentPrintRows(document, eetCode).map(asPrinted).join("\n")
+const printed = (
+  document: TaxDocumentContent,
+  eetCode: string | null = null,
+  accountImage: PrintRaster | null = null
+) =>
+  documentPrintRows(document, eetCode, accountImage).map(asPrinted).join("\n")
 
 const weightOf = (row: PrintRow): "plain" | "strong" | "large" => {
-  if (row.type === "separator") {
+  if (row.type !== "text") {
     return "plain"
   }
   if (row.size === "large") {
@@ -38,7 +46,7 @@ const rowsThatStandOut = (
   document: TaxDocumentContent,
   eetCode: string | null = null
 ) =>
-  documentPrintRows(document, eetCode)
+  documentPrintRows(document, eetCode, null)
     .filter((row) => weightOf(row) !== "plain")
     .map((row) => ({ weight: weightOf(row), row: asPrinted(row) }))
 
@@ -190,6 +198,18 @@ const samples = [
   dinnerWithWaterAndABook,
   partyWithoutABuyer,
 ]
+
+const logo: PrintRaster = {
+  width: 200,
+  height: 100,
+  dots: new Uint8Array(25 * 100).fill(0b10101010),
+}
+
+const replacedLogo: PrintRaster = {
+  width: 96,
+  height: 48,
+  dots: new Uint8Array(12 * 48).fill(0b11110000),
+}
 
 describe("documentPrintRows", () => {
   test("a VAT payer's document paid by transfer the day after, with a tip and its EET code", () => {
@@ -613,7 +633,8 @@ Sazba   Základ      DPH   Celkem
     for (const sample of samples) {
       for (const row of documentPrintRows(
         sample,
-        "b3a09b52-7c87-4014-a496-4c7a53cf9125-03"
+        "b3a09b52-7c87-4014-a496-4c7a53cf9125-03",
+        null
       )) {
         expect(asPrinted(row).length).toBeLessThanOrEqual(RECEIPT_LINE_WIDTH)
       }
@@ -625,7 +646,8 @@ Sazba   Základ      DPH   Celkem
       for (const sample of samples) {
         for (const row of documentPrintRows(
           sample,
-          "b3a09b52-7c87-4014-a496-4c7a53cf9125-03"
+          "b3a09b52-7c87-4014-a496-4c7a53cf9125-03",
+          null
         )) {
           expect(toPrinterText(asPrinted(row), charset)).not.toContain("?")
         }
@@ -634,8 +656,8 @@ Sazba   Základ      DPH   Celkem
   })
 
   test("without diacritics the letters fold and every number prints as issued", () => {
-    const rows = documentPrintRows(paidByTransferTheNextDay, null).map((row) =>
-      toPrinterText(asPrinted(row), "plain")
+    const rows = documentPrintRows(paidByTransferTheNextDay, null, null).map(
+      (row) => toPrinterText(asPrinted(row), "plain")
     )
 
     expect(rows).toContain("   Zjednoduseny danovy doklad")
@@ -645,10 +667,11 @@ Sazba   Základ      DPH   Celkem
   })
 
   test("the EET code adds its separator, its label and its two rows, and changes nothing else", () => {
-    const without = documentPrintRows(paidInCash, null)
+    const without = documentPrintRows(paidInCash, null, null)
     const withCode = documentPrintRows(
       paidInCash,
-      "b3a09b52-7c87-4014-a496-4c7a53cf9125-03"
+      "b3a09b52-7c87-4014-a496-4c7a53cf9125-03",
+      null
     )
 
     expect(withCode.slice(0, without.length)).toEqual(without)
@@ -658,5 +681,43 @@ Sazba   Základ      DPH   Celkem
       "b3a09b52-7c87-4014-a496-",
       "4c7a53cf9125-03",
     ])
+  })
+
+  test("an account's image heads the print, and the whole seller follows it as text", () => {
+    expect(documentPrintRows(paidByTransferTheNextDay, null, logo)).toEqual([
+      { type: "image", raster: logo },
+      ...documentPrintRows(paidByTransferTheNextDay, null, null),
+    ])
+    expect(
+      printed(paidByTransferTheNextDay, null, logo).split("\n").slice(0, 5)
+    ).toEqual([
+      "[image 200 x 100]",
+      "         Kavárna U Lípy",
+      "       Lípa Gastro s.r.o.",
+      "   Dlouhá 12, 110 00 Praha 1",
+      "         IČO: 25596641",
+    ])
+  })
+
+  test("a document printed again after the image was replaced starts with the new image, and every row stays as issued", () => {
+    const eetCode = "b3a09b52-7c87-4014-a496-4c7a53cf9125-03"
+    const firstPrint = documentPrintRows(paidInCash, eetCode, logo)
+    const printAfterTheReplacement = documentPrintRows(
+      paidInCash,
+      eetCode,
+      replacedLogo
+    )
+
+    expect(printAfterTheReplacement[0]).toEqual({
+      type: "image",
+      raster: replacedLogo,
+    })
+    expect(printAfterTheReplacement.slice(1)).toEqual(firstPrint.slice(1))
+  })
+
+  test("without an image the print starts with the first row of the seller", () => {
+    expect(printed(nonPayersReceipt).split("\n")[0]).toBe(
+      "         Kavárna U Lípy"
+    )
   })
 })

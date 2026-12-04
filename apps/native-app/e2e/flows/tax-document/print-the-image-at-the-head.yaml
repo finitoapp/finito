@@ -1,0 +1,79 @@
+appId: ${APP_ID}
+tags: [tax-document, receipt-printer]
+---
+- runFlow:
+    file: ../../subflows/seed-onboarding.yaml
+    env:
+      QUERY: fiatCurrency=CZK&receiptPrinter=true
+- runFlow:
+    file: ../../subflows/e2e-action.yaml
+    env:
+      ACTION: setUpDocuments
+      QUERY: vatPayer=false&switchOn=true
+- runFlow:
+    file: ../../subflows/e2e-action.yaml
+    env:
+      ACTION: documentImage
+      QUERY: pattern=stripes
+- openLink: "${BASE_URL}e2e/fake?receiptPrinter=paired&next=/settings/printer"
+- extendedWaitUntil:
+    visible: ${output.t["settings.receiptPrinter.printer.title"]}
+    timeout: 30000
+- tapOn: MPT-II
+- extendedWaitUntil:
+    visible: ${output.t["settings.receiptPrinter.charset.title"]}
+    timeout: 15000
+- openLink: "${BASE_URL}e2e/fake?receiptPrinter=paired&next=/"
+- extendedWaitUntil:
+    visible: ${output.t["home.pay"]}
+    timeout: 15000
+- runFlow: ../../subflows/to-tip-step.yaml
+- tapOn: ${output.re(output.t["paymentTip.none"])}
+- runFlow: ../../subflows/mark-cash-paid.yaml
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: ${output.t["paymentDetail.taxDocument.print"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["paymentDetail.taxDocument.print"]}
+- extendedWaitUntil:
+    visible: ${output.t["paymentDetail.taxDocument.printSent"]}
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/e2e-action.yaml
+    env:
+      ACTION: receiptPrinterPrinted
+      QUERY: text=Gastro%20s.r.o.%7C-000001%7CDoklad%20o%20zaplacen&image=first
+- runFlow: ../../subflows/read-ids.yaml
+- runFlow:
+    file: ../../subflows/e2e-action.yaml
+    env:
+      ACTION: documentImage
+      QUERY: pattern=checkerboard
+- openLink: "${BASE_URL}e2e/fake?receiptPrinter=paired&printLog=keep&next=/activity/${output.paymentId}"
+- extendedWaitUntil:
+    visible: ${output.t["paymentDetail.title"]}
+    timeout: 30000
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["paymentDetail.taxDocument.print"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["paymentDetail.taxDocument.print"]}
+- extendedWaitUntil:
+    visible: ${output.t["paymentDetail.taxDocument.printSent"]}
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/e2e-action.yaml
+    env:
+      ACTION: receiptPrinterRepeated
+      QUERY: image=replaced
+- runFlow:
+    file: ../../subflows/e2e-action.yaml
+    env:
+      ACTION: receiptPrinterPrinted
+      QUERY: text=Gastro%20s.r.o.%7C-000001%7CDoklad%20o%20zaplacen&image=first

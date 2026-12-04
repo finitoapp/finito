@@ -9,6 +9,7 @@ import {
 import {
   CountryCodeSchema,
   DicSchema,
+  DocumentImageId,
   IcoSchema,
   LegalEntityId,
 } from "./legal-entity-types.ts"
@@ -46,3 +47,10 @@ export const legalEntity = {
 } as const
 
 export type LegalEntityRow = InferTable<typeof legalEntity>
+
+export const documentImage = {
+  id: DocumentImageId,
+  rasterJson: z.string().nullable(),
+} as const
+
+export type DocumentImageRow = InferTable<typeof documentImage>

@@ -2426,6 +2426,13 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
+    native: "src/features/settings/profile/document-image-field.tsx",
+    web: [
+      "apps/web-app/src/features/settings/legal-entity/document-image-field.tsx",
+    ],
+    status: "matched",
+  },
+  {
     native: "src/features/settings/profile/profile-settings-page.tsx",
     web: [
       "apps/web-app/src/features/settings/profile/profile-settings-page.tsx",

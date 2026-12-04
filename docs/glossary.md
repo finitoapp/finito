@@ -446,5 +446,8 @@ Table bookings the staff take (`packages/core/src/modules/reservation`,
   printer). Chosen per printer, read off the test page (`receipt-printer/0002`).
 - **Print row** (`PrintRow`, `packages/core/src/modules/shared/print-rows.ts`)
   — one line of a print: text with an alignment, optional emphasis and an
-  optional large size, or a separator. Wrapped at 32 columns when encoded
-  (`encodePrint`).
+  optional large size, a separator, or an image. Wrapped at 32 columns when
+  encoded (`encodePrint`). The one image a print holds is the account's
+  **document image** (`documentImage`, `tax-document/0015`), a black-and-white
+  raster of dots at the head of every document. Not the profile picture and
+  not an item's picture.

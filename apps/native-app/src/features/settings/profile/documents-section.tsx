@@ -36,6 +36,7 @@ import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useLocale, useTranslation } from "../../../hooks/use-translation.ts"
 import { useDocumentsOverview } from "../../shared/use-documents-overview.ts"
+import { DocumentImageField } from "./document-image-field.tsx"
 
 export function DocumentsSection({
   legalEntity,
@@ -86,6 +87,9 @@ export function DocumentsSection({
       <Card>
         <CardContent>
           <FieldGroup>
+            <Suspense fallback={null}>
+              <DocumentImageField />
+            </Suspense>
             <InlineEditField
               label={t("settings.documents.legalName")}
               defaultValue={legalEntity.legalName}

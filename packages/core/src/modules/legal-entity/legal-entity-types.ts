@@ -6,6 +6,10 @@ export const LegalEntityIdRaw = id("LegalEntity")
 export const LegalEntityId = standardSchemaToZod(LegalEntityIdRaw)
 export type LegalEntityId = typeof LegalEntityIdRaw.Output
 
+export const DocumentImageIdRaw = id("DocumentImage")
+export const DocumentImageId = standardSchemaToZod(DocumentImageIdRaw)
+export type DocumentImageId = typeof DocumentImageIdRaw.Output
+
 /** `null` on `legalEntity.country` means "other" (a country outside this enum) once the row exists. */
 export const CountryCodeSchema = z.enum(["CZ", "SK"])
 export type CountryCode = z.output<typeof CountryCodeSchema>

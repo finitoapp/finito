@@ -58,6 +58,7 @@
     "expo-splash-screen": "58.0.14",
     "expo-status-bar": "58.0.5",
     "expo-system-ui": "58.0.7",
+    "fflate": "0.8.3",
     "jotai": "3.0.2",
     "lucide-react-native": "1.75.0",
     "react": "19.3.0",

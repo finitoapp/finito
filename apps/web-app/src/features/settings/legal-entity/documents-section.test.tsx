@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { testCreateRun } from "@evolu/common"
+import { type Query, type Row, testCreateRun } from "@evolu/common"
 import { useEvoluQueryFor } from "@payky/app-shared/use-evolu-query-for"
 import { createDateDep } from "@payky/core/deps"
+import type { EvoluSchema } from "@payky/core/evolu/schema"
 import { createAresApiDep } from "@payky/core/integrations/ares/ares-client"
 import {
   createFakeAres,
@@ -40,12 +41,17 @@ Object.defineProperty(navigator, "locks", {
 
 const state = vi.hoisted(() => ({
   appRun: (): unknown => undefined,
+  evolu: undefined as unknown,
   agrees: true,
   questions: [] as Array<{ readonly description: unknown }>,
   toasts: [] as string[],
 }))
 
 vi.mock("@/hooks/use-app-run.ts", () => ({ useAppRun: () => state.appRun }))
+vi.mock("@/hooks/use-evolu-query.ts", () => ({
+  useEvoluQuery: <R extends Row>(query: Query<EvoluSchema, R>) =>
+    useEvoluQueryFor(state.evolu as Evolu, query),
+}))
 vi.mock("@/hooks/use-translation.ts", () => ({
   useTranslation: () => ({
     t: (key: string, params?: Record<string, string>) =>
@@ -133,6 +139,7 @@ describe("DocumentsSection and ARES", () => {
   }
 
   const openSection = async (evolu: Evolu) => {
+    state.evolu = evolu
     root = createRoot(container)
     await act(async () => {
       root?.render(

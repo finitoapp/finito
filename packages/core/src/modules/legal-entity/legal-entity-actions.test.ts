@@ -1,5 +1,6 @@
 import { testCreateRun } from "@evolu/common"
 import { describe, expect, test } from "vitest"
+import { z } from "zod"
 
 import { createAresApiDep } from "../../integrations/ares/ares-client.ts"
 import {
@@ -19,22 +20,28 @@ import { setFeatureEnabled } from "../app-settings/app-settings-actions.ts"
 import { configureEet, createEetTestContext } from "../eet/eet-test-fixtures.ts"
 import type { EetEic, EetEnvironment } from "../eet/eet-types.ts"
 import type { EvoluDep } from "../shared/evolu-deps.ts"
+import { runMutationWithCompletion } from "../shared/evolu-utils.ts"
+import { type PrintRaster, rasterRowBytes } from "../shared/print-raster.ts"
 import { NonEmptyString255 } from "../shared/schema.ts"
 import {
   adoptPublishedPublicName,
   enterIco,
   enterIcoFromEetCertificate,
   fillIdentityFromAres,
+  removeDocumentImage,
   saveBusinessIdentity,
+  saveDocumentImage,
   setGuardedLegalEntity,
   setLegalEntity,
   setLegalEntityPublicName,
   switchDocumentsOff,
   switchDocumentsOn,
 } from "./legal-entity-actions.ts"
-import { legalEntityQuery } from "./legal-entity-queries.ts"
+import { documentImageQuery, legalEntityQuery } from "./legal-entity-queries.ts"
 import { Ico } from "./legal-entity-types.ts"
 import {
+  documentImageId,
+  documentImageOf,
   hasHeldIco,
   legalEntityId,
   soleTraderRegisterEntry,
@@ -728,5 +735,128 @@ describe("documents switch", () => {
           documentsIssuedFrom: switchedOnAt.getTime(),
         },
       ])
+  }, 15_000)
+})
+
+const stripedRaster = (width: number, height: number): PrintRaster => ({
+  width,
+  height,
+  dots: new Uint8Array(rasterRowBytes(width) * height).fill(0b11001100),
+})
+
+const storedRaster = (width: number, height: number, bytes: number) => ({
+  width,
+  height,
+  dots: z.util.uint8ArrayToBase64(new Uint8Array(bytes)),
+})
+
+const imageTheAccountReads = async (evolu: EvoluDep["evolu"]) =>
+  documentImageOf((await evolu.loadQuery(documentImageQuery))[0])
+
+describe("the documents' image", () => {
+  test("reads back whole, and a later choice replaces it whole", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    await using run = testCreateRun(evoluTestDeps(evolu))
+
+    await run.orThrow(saveDocumentImage(stripedRaster(384, 240)))
+    await expect
+      .poll(() => imageTheAccountReads(evolu))
+      .toEqual(stripedRaster(384, 240))
+
+    await run.orThrow(saveDocumentImage(stripedRaster(200, 100)))
+    await expect
+      .poll(() => imageTheAccountReads(evolu))
+      .toEqual(stripedRaster(200, 100))
+  }, 15_000)
+
+  test.each([
+    { above: "the paper's 384 dots", width: 385, height: 10 },
+    { above: "240 dots of height", width: 10, height: 241 },
+  ])(
+    "refuses a raster above $above and keeps the image it had",
+    async ({ width, height }) => {
+      await using testEvolu = await createEvoluTest()
+      const { evolu } = testEvolu
+      await using run = testCreateRun(evoluTestDeps(evolu))
+      await run.orThrow(saveDocumentImage(stripedRaster(200, 100)))
+
+      const saved = await run(saveDocumentImage(stripedRaster(width, height)))
+
+      expect(saved).toEqual({
+        ok: false,
+        error: { type: "DocumentImageTooLarge" },
+      })
+      await expect
+        .poll(() => imageTheAccountReads(evolu))
+        .toEqual(stripedRaster(200, 100))
+    },
+    15_000
+  )
+
+  test.each([
+    { stored: "385 dots wide", raster: storedRaster(385, 1, 49) },
+    { stored: "241 dots high", raster: storedRaster(8, 241, 241) },
+    {
+      stored: "more dots than its 384 by 240 hold",
+      raster: storedRaster(384, 240, 48 * 240 + 3),
+    },
+  ])(
+    "reads an image another device stored $stored as no image",
+    async ({ raster }) => {
+      await using testEvolu = await createEvoluTest()
+      const { evolu } = testEvolu
+      await using run = testCreateRun(evoluTestDeps(evolu))
+
+      await runMutationWithCompletion((options) =>
+        run.deps.evolu.upsert(
+          "documentImage",
+          { id: documentImageId, rasterJson: JSON.stringify(raster) },
+          { ...options, owner: run.deps.evoluOwner }
+        )
+      )
+
+      await expect
+        .poll(() => evolu.loadQuery(documentImageQuery))
+        .toMatchObject([{ rasterJson: JSON.stringify(raster) }])
+      expect(await imageTheAccountReads(evolu)).toBeNull()
+    },
+    15_000
+  )
+
+  test("reads an image another device stored within the cap", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    await using run = testCreateRun(evoluTestDeps(evolu))
+
+    await runMutationWithCompletion((options) =>
+      run.deps.evolu.upsert(
+        "documentImage",
+        {
+          id: documentImageId,
+          rasterJson: JSON.stringify(storedRaster(384, 240, 48 * 240)),
+        },
+        { ...options, owner: run.deps.evoluOwner }
+      )
+    )
+
+    await expect
+      .poll(() => imageTheAccountReads(evolu))
+      .toEqual({
+        width: 384,
+        height: 240,
+        dots: new Uint8Array(48 * 240),
+      })
+  }, 15_000)
+
+  test("is gone once removed", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    await using run = testCreateRun(evoluTestDeps(evolu))
+    await run.orThrow(saveDocumentImage(stripedRaster(200, 100)))
+
+    await run.ok(removeDocumentImage())
+
+    await expect.poll(() => imageTheAccountReads(evolu)).toBeNull()
   }, 15_000)
 })

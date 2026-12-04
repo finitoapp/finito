@@ -40,4 +40,4 @@ tags: [tax-document, receipt-printer]
     file: ../../subflows/e2e-action.yaml
     env:
       ACTION: receiptPrinterPrinted
-      QUERY: text=-000001%7C5,90%7CDoklad%20o%20zaplacen%7CNepl
+      QUERY: text=-000001%7C5,90%7CDoklad%20o%20zaplacen%7CNepl&image=none
