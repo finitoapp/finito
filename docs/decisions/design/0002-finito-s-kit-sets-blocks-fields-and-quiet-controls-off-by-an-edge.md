@@ -1,6 +1,6 @@
 # 0002 Finito's kit sets blocks, fields and quiet controls off by an edge
 
-Status: accepted
+Status: superseded by design/0003
 Date: 2026-12-01
 
 ## Context

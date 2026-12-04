@@ -33,7 +33,7 @@ export const shape = {
 export const edgeWidth = 1
 
 /**
- * The kit's one border (design/0002): a 1 dp low-contrast rim, a translucent
+ * The kit's one border (design/0003): a 1 dp low-contrast rim, a translucent
  * veil of the ink that composites over the fill it rims. `block` sets a block
  * off the page (a card, a list group, a sheet, a toast, the menu), `control`
  * a field or a quiet control off its block (secondary and outline buttons,

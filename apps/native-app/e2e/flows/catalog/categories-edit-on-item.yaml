@@ -88,8 +88,9 @@ tags: [catalog]
       TEXT: ${output.t["catalog.items.title"]}
 - extendedWaitUntil:
     visible:
-      text: Desserts
-      below: Coffee
+      text: Coffee
+      below:
+        id: '${output.re(output.tv("catalog.editor.section.name", { name: "Desserts" }))}'
     timeout: 10000
 # Delete Drinks, which nothing holds now: it leaves the combobox.
 - tapOn: Coffee

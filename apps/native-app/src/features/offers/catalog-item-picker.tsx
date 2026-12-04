@@ -9,9 +9,9 @@ import {
   DialogTitle,
 } from "../../components/ui/dialog.tsx"
 import { useTranslation } from "../../hooks/use-translation.ts"
+import type { WriteQueue } from "../shared/use-write-queue.ts"
 import { CatalogPanel } from "./catalog-panel.tsx"
 import type { OfferDetail } from "./offer-line-dialog.tsx"
-import type { WriteQueue } from "./use-write-queue.ts"
 
 /**
  * The sheet "Add items" opens on a section below the width that shows the

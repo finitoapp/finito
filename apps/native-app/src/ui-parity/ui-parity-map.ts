@@ -549,15 +549,23 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
   {
     native: "src/features/onboarding/starter-pack-section.tsx",
     web: [],
-    note: "The starter packs under onboarding's \"Bills\" choice: the product library's packs, then the picked pack's products with a checkbox, a picture and an empty price each. Starter packs land in Finito first.",
+    note: "The starter packs under onboarding's \"Bills\" choice: the product library's packs, then the picked pack's price list (features/shared/starter-pack-prices.tsx) and how many items finishing adds. Starter packs land in Finito first.",
     status: "matched",
     allowedDifferences: {
       Card: "starter packs land in Finito first",
       CardContent: "starter packs land in Finito first",
-      Checkbox: "starter packs land in Finito first",
-      Input: "starter packs land in Finito first",
       ToggleGroup: "starter packs land in Finito first",
       ToggleGroupItem: "starter packs land in Finito first",
+    },
+  },
+  {
+    native: "src/features/shared/starter-pack-prices.tsx",
+    web: [],
+    note: "Finito only: a starter pack's products grouped by library category, each with its picture and a price field, those already in the catalog dimmed without one (onboarding/0017). Shared by onboarding's last step and the catalog editor. Starter packs land in Finito first.",
+    status: "matched",
+    allowedDifferences: {
+      Input: "starter packs land in Finito first",
+      VerticalNavTitle: "starter packs land in Finito first",
     },
   },
   {
@@ -1442,6 +1450,17 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     web: ["apps/web-app/src/features/catalog/items/item-form-page.tsx"],
     status: "matched",
     allowedDifferences: {
+      Card: "Finito lays the form out in sections (ItemFormSection, item-form-layout.tsx): a card each on a phone, drawn flat in the dialog over the catalog editor (navigation/0014), the staff and codes sections headed in a settings group's style; web keeps one Details card",
+      CardContent:
+        "Finito lays the form out in sections (ItemFormSection, item-form-layout.tsx): a card each on a phone, drawn flat in the dialog over the catalog editor (navigation/0014), the staff and codes sections headed in a settings group's style; web keeps one Details card",
+      CardDescription:
+        "the sections need no Details card description: the dialog's title and the section headings say what the fields are",
+      CardHeader:
+        "Finito lays the form out in sections (ItemFormSection, item-form-layout.tsx): a card each on a phone, drawn flat in the dialog over the catalog editor (navigation/0014), the staff and codes sections headed in a settings group's style; web keeps one Details card",
+      CardTitle:
+        "no Details card: the staff and codes sections are headed in a settings group's style (ItemFormSection)",
+      FieldGroup:
+        "Finito lays the form out in sections (ItemFormSection, item-form-layout.tsx): a card each on a phone, drawn flat in the dialog over the catalog editor (navigation/0014), the staff and codes sections headed in a settings group's style; web keeps one Details card",
       FieldError:
         "native auto-saving InlineEditField components own the validation messages; the web source also includes create-form FieldError parts",
       FieldContent:
@@ -1457,17 +1476,161 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
-    native: "src/features/catalog/items/items-page.tsx",
+    native: "src/features/catalog/items/catalog-editor-page.tsx",
     web: ["apps/web-app/src/features/catalog/items/items-page.tsx"],
     status: "matched",
+    allowedDifferences: {
+      Button:
+        "the header's ⋯ opening the editor's menu, in place of web's Add item (catalog/0010)",
+      DropdownMenu:
+        "the header's menu: Add a discount, Item with all fields (catalog/0010) and Starter pack (catalog/0011)",
+      DropdownMenuContent: "the header's menu (catalog/0010)",
+      DropdownMenuItem:
+        "Add a discount, Item with all fields (catalog/0010) and Starter pack (catalog/0011), each with a second line saying what it is for",
+      DropdownMenuSeparator:
+        "sets Starter pack apart from the full form's two entries in the header's menu",
+      DropdownMenuTrigger: "the header's ⋯ (catalog/0010)",
+      FadeHeader:
+        "web's CatalogListPage draws the header around the list; the editor draws its own with its menu",
+      Card: "an empty catalog's starter packs (catalog/0011) and Your own categories card with New category (catalog/0010)",
+      CardHeader: "an empty catalog's Your own categories card (catalog/0010)",
+      CardTitle: "an empty catalog's Your own categories card (catalog/0010)",
+      CardDescription:
+        "an empty catalog's explanation and the hint at the header's menu (catalog/0010)",
+      CardContent: "an empty catalog's New category field (catalog/0010)",
+      FieldSeparator:
+        "an empty catalog's or between the starter packs and Your own categories",
+      VerticalNav:
+        "the card holding the editor's sections, virtualized in a SectionList as web's CatalogEntityList holds its rows",
+      Separator: "the rule above New category at the end of the card",
+    },
+  },
+  {
+    native: "src/features/catalog/items/catalog-item-row.tsx",
+    web: [],
+    note: "Finito only: the catalog editor's rows (catalog/0010), a phone row opening the item's form or a wide window's table row edited in place; the web app keeps its list of items.",
+    status: "matched",
+    allowedDifferences: {
+      VerticalNavRow: "an item on a phone, opening its form",
+      Badge: "Added, on an item its create row just saved",
+      Button:
+        "a table row's expand button (maximize-2) opening the item's form over the table",
+      Select: "a table cell's and a create row's VAT rate",
+      SelectTrigger: "a table cell's and a create row's VAT rate",
+      SelectValue: "a table cell's and a create row's VAT rate",
+      SelectContent: "the VAT rates",
+      SelectGroup: "the VAT rates",
+      SelectItem: "each VAT rate",
+    },
+  },
+  {
+    native: "src/features/catalog/items/category-section.tsx",
+    web: [],
+    note: "Finito only: a category's heading in the catalog editor, renamed in place with its menu, and New category (catalog/0010); the web app keeps its categories screen.",
+    status: "matched",
+    allowedDifferences: {
+      Button: "a category's pencil and ⋯",
+      DropdownMenu:
+        "a category's menu: Rename, Move up, Move down, Delete category",
+      DropdownMenuContent: "a category's menu",
+      DropdownMenuItem: "Rename, Move up, Move down and Delete category",
+      DropdownMenuSeparator: "between the moves and Delete category",
+      DropdownMenuTrigger: "a category's ⋯",
+      Field: "New category's name",
+      FieldError: "an empty name or one over 255 characters",
+      Input: "New category's name",
+      Separator: "the rule above every section but the first",
+      Badge:
+        "New, on a category queued library products wait to make (catalog/0011)",
+    },
+  },
+  {
+    native: "src/features/catalog/items/new-item-row.tsx",
+    web: [],
+    note: "Finito only: a section's create row in the catalog editor, a name with library suggestions, a price and a VAT rate (catalog/0010); the web app adds an item in its form.",
+    status: "matched",
+    allowedDifferences: {
+      Input: "the new item's price",
+      FieldDescription: "a name the section already has, warned about",
+      FieldError:
+        "a name over 255 characters, or a price the full form would refuse",
+    },
+  },
+  {
+    native: "src/features/catalog/items/library-panel.tsx",
+    web: [],
+    note: "Finito only: the product library beside the catalog editor on a wide window, its packs, search and products to queue for a price (catalog/0011); the web app has no catalog editor and no library panel.",
+    status: "matched",
+    allowedDifferences: {
+      Button:
+        "Discard, while rows wait for a price, each starter pack, and Add the whole category on a library category's heading",
+      VerticalNavTitle: "the starter packs' heading",
+      SearchInput: "the library search",
+      VerticalNav:
+        "a library category's products, headed by Add the whole category",
+    },
+  },
+  {
+    native: "src/features/catalog/items/pending-item-row.tsx",
+    web: [],
+    note: "Finito only: a library product queued in the catalog editor, waiting for its price (catalog/0011); the web app has no catalog editor.",
+    status: "matched",
+    allowedDifferences: {
+      Badge: "Waiting for a price, beside the product's name",
+      Input: "the queued product's price",
+      Button: "× dropping the queued product",
+      FieldError: "a price the create row would refuse",
+    },
+  },
+  {
+    native: "src/features/catalog/items/starter-pack-dialog.tsx",
+    web: [],
+    note: "Finito only: the catalog editor's price list for a starter pack or a whole library category (catalog/0011, onboarding/0017); starter packs land in Finito first.",
+    status: "matched",
+    allowedDifferences: {
+      Dialog:
+        "the price list, a sheet on a phone and a card on a wide window (navigation/0012)",
+      DialogContent:
+        "the price list, 640 wide on a wide window, its header and footer pinned",
+      DialogBody: "the price list's products, the one part that scrolls",
+      DialogHeader: "the title and what a price does",
+      DialogTitle: "Starter pack, or Add the whole category",
+      DialogDescription: "what a typed price does (onboarding/0017)",
+      ToggleGroup: "the pack switch",
+      ToggleGroupItem: "each starter pack",
+      DialogFooter: "Cancel and Add items",
+      Button: "Cancel and Add items",
+    },
+  },
+  {
+    native: "src/features/catalog/items/item-form-layout.tsx",
+    web: [],
+    note: "Finito only: the sections and two-field rows its item forms are laid out in, a card each on a phone and flat in the dialog over the catalog editor (navigation/0014); web draws the same fields in one Details card.",
+    status: "matched",
+    allowedDifferences: {
+      Card: "a section of the item form",
+      CardContent: "a section's fields",
+      CardHeader: "a section's heading",
+      FieldGroup: "a section's fields",
+      VerticalNavTitle: "a section's heading, in a settings group's style",
+    },
   },
   {
     native: "src/features/catalog/items/new-item-page.tsx",
     web: ["apps/web-app/src/features/catalog/items/item-form-page.tsx"],
     status: "matched",
     allowedDifferences: {
-      CardFooter:
-        "the web SettingsFormCard feature helper composes CardFooter; native composes the same footer directly",
+      Card: "Finito lays the form out in sections (ItemFormSection, item-form-layout.tsx): a card each on a phone, drawn flat in the dialog over the catalog editor (navigation/0014), the staff and codes sections headed in a settings group's style; web keeps one Details card",
+      CardContent:
+        "Finito lays the form out in sections (ItemFormSection, item-form-layout.tsx): a card each on a phone, drawn flat in the dialog over the catalog editor (navigation/0014), the staff and codes sections headed in a settings group's style; web keeps one Details card",
+      CardDescription:
+        "the sections need no Details card description: the dialog's title and the section headings say what the fields are",
+      CardHeader:
+        "Finito lays the form out in sections (ItemFormSection, item-form-layout.tsx): a card each on a phone, drawn flat in the dialog over the catalog editor (navigation/0014), the staff and codes sections headed in a settings group's style; web keeps one Details card",
+      CardTitle:
+        "no Details card: the staff and codes sections are headed in a settings group's style (ItemFormSection)",
+      FieldGroup:
+        "Finito lays the form out in sections (ItemFormSection, item-form-layout.tsx): a card each on a phone, drawn flat in the dialog over the catalog editor (navigation/0014), the staff and codes sections headed in a settings group's style; web keeps one Details card",
       ScanCodeScanner:
         "native renders the camera inline after the scan-code field instead of inside a modal",
       ScanCodeScannerDialog:
@@ -1475,18 +1638,12 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
-    native: "src/features/catalog/items/related-products-card.tsx",
+    native: "src/features/catalog/items/related-chips.tsx",
     web: [],
-    note: "Finito only: product library suggestions land in Finito first; the items list's Add also card after an item from the library is created.",
+    note: "Finito only: Add also, the related products of a library item saved in the catalog editor, as chips under its section's create row that queue them for a price (catalog/0012); the web app has no catalog editor.",
     status: "matched",
     allowedDifferences: {
-      Button: "product library suggestions land in Finito first",
-      Card: "product library suggestions land in Finito first",
-      CardAction: "product library suggestions land in Finito first",
-      CardContent: "product library suggestions land in Finito first",
-      CardDescription: "product library suggestions land in Finito first",
-      CardHeader: "product library suggestions land in Finito first",
-      CardTitle: "product library suggestions land in Finito first",
+      Button: "a chip per related product, and × dismissing them",
     },
   },
   {

@@ -8,7 +8,7 @@ import { useFieldLabelId, useFieldLabelText } from "./field.tsx"
  * Web `apps/web-app/src/components/ui/input.tsx`, on Tamagui `Input`, in
  * fazole.fit's field (Linky's `packages/ui/src/styles.ts` `fieldStyle`): a
  * 12-round filled control 44 high, `px-3 py-2.5`, body text, set off by the
- * kit's control edge (`tokens.ts`'s `edge`, design/0002) for web's
+ * kit's control edge (`tokens.ts`'s `edge`, design/0003) for web's
  * `border-input`. Focus lifts the fill to `neutral-soft` and `invalid`
  * tints it, where web recolors the border; the edge stays as it is.
  *

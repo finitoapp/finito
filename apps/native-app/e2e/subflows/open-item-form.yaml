@@ -1,0 +1,13 @@
+# On the catalog editor (Settings > Items), opens the full create form from
+# the header's menu, "Item with all fields", or with DISCOUNT: "true" "Add a
+# discount" (catalog/0010), and waits for the form.
+appId: ${APP_ID}
+---
+- runFlow:
+    file: tap-label.yaml
+    env:
+      LABEL: ${output.t["catalog.editor.more"]}
+- tapOn: '${typeof DISCOUNT !== "undefined" && DISCOUNT === "true" ? output.re(output.t["catalog.editor.addDiscount"]) : output.re(output.t["catalog.editor.addFull"])}'
+- extendedWaitUntil:
+    visible: ${output.t["catalog.items.form.title.create"]}
+    timeout: 15000

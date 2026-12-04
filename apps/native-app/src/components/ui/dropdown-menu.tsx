@@ -41,7 +41,7 @@ import { Separator } from "./separator.tsx"
  * `gap-1.5 rounded-md px-1.5 py-1 text-sm focus:bg-accent`, destructive
  * `text-destructive focus:bg-destructive/10`; separator `-mx-1 my-1 h-px
  * bg-border`. Drawn in the kit's shapes: a 16-round block set off by the
- * block edge (`tokens.ts`'s `edge`, design/0002), items 44 high and 12
+ * block edge (`tokens.ts`'s `edge`, design/0003), items 44 high and 12
  * round with a 20 icon, filled under the finger or the pointer.
  *
  * Native differences: on a wide window (`cardMinWindowWidth`, where
@@ -52,7 +52,8 @@ import { Separator } from "./separator.tsx"
  * `ui/dialog`'s bottom sheet. Android's back button closes either
  * (`useCloseOnBackButton`). The menu is uncontrolled; choosing an item
  * closes it before its `onPress` runs. An item takes its label as text and
- * its icon as `icon`, where web nests an `<svg>`.
+ * its icon as `icon`, where web nests an `<svg>`, and may say more in a
+ * muted second line, `description`, where web would nest a second `span`.
  */
 
 interface Anchor {
@@ -234,12 +235,15 @@ const itemColors = {
 export function DropdownMenuItem({
   variant = "default",
   icon,
+  description,
   disabled = false,
   onPress,
   children,
 }: {
   readonly variant?: "default" | "destructive"
   readonly icon?: LucideIcon
+  /** Already translated: a muted line under the label. */
+  readonly description?: string
   readonly disabled?: boolean
   readonly onPress: () => void
   /** Already translated. */
@@ -265,15 +269,26 @@ export function DropdownMenuItem({
       aria-disabled={disabled}
     >
       {icon === undefined ? null : <Icon icon={icon} color={color} />}
-      <Text
-        flex={1}
-        numberOfLines={1}
-        fontSize={fontSize.sm}
-        lineHeight={fontSize.sm}
-        color={color}
-      >
-        {children}
-      </Text>
+      <View flex={1} minW={0} gap={4} py={description === undefined ? 0 : 8}>
+        <Text
+          numberOfLines={1}
+          fontSize={fontSize.sm}
+          lineHeight={fontSize.sm}
+          color={color}
+        >
+          {children}
+        </Text>
+        {description === undefined ? null : (
+          <Text
+            numberOfLines={2}
+            fontSize={fontSize.xs}
+            lineHeight={fontSize.xs}
+            color="muted-foreground"
+          >
+            {description}
+          </Text>
+        )}
+      </View>
     </ItemFrame>
   )
 }

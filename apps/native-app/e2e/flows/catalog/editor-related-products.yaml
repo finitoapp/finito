@@ -1,0 +1,78 @@
+# Native only, at a phone's width (catalog/0012): a library item saved from
+# a create row offers its related products as chips under that row. A chip
+# queues its product in the section for a price, and leaves the chips; once
+# priced and saved, its own related products take their place, one of
+# another library category sent to a section of that name. × dismisses them.
+appId: ${APP_ID}
+tags: [catalog, web-only]
+---
+- runFlow: ../../subflows/seed-onboarding.yaml
+# The mock's small library, until the app restarts.
+- openLink: ${BASE_URL}e2e/fake?productLibrary=fixture&next=/settings/items
+- extendedWaitUntil:
+    visible: ${output.t["catalog.editor.empty.title"]}
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/tap-input.yaml
+    env:
+      LABEL: ${output.t["catalog.editor.newCategory"]}
+- inputText: Coffee
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: '${output.re(output.tv("catalog.editor.section.name", { name: "Coffee" }))}'
+    timeout: 10000
+# A suggestion picked fills the name and goes on to the price.
+- inputText: Espr
+- tapOn: Espresso
+- inputText: "55"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: ${output.t["catalog.editor.related.title"]}
+    timeout: 10000
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: '${output.tv("catalog.library.add", { name: "Cappuccino", section: "Coffee" })}'
+- extendedWaitUntil:
+    visible:
+      id: '${output.re(output.tv("catalog.editor.row.price", { name: "Cappuccino" }))}'
+    timeout: 10000
+- assertNotVisible:
+    id: '${output.re(output.tv("catalog.library.add", { name: "Cappuccino", section: "Coffee" }))}'
+- assertVisible:
+    id: '${output.re(output.tv("catalog.library.add", { name: "Flat white", section: "Coffee" }))}'
+- runFlow:
+    file: ../../subflows/tap-input.yaml
+    env:
+      LABEL: '${output.tv("catalog.editor.row.price", { name: "Cappuccino" })}'
+- inputText: "69"
+- pressKey: Enter
+# Saved: Cappuccino's related products now, the croissant to a section of
+# its own library category.
+- extendedWaitUntil:
+    visible:
+      id: '${output.re(output.tv("catalog.library.add", { name: "Croissant", section: "Breakfast and pastry" }))}'
+    timeout: 10000
+- assertNotVisible:
+    id: '${output.re(output.tv("catalog.editor.row.price", { name: "Cappuccino" }))}'
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["catalog.editor.related.dismiss"]}
+- extendedWaitUntil:
+    notVisible: ${output.t["catalog.editor.related.title"]}
+    timeout: 10000
+# Both were saved in Coffee.
+- runFlow:
+    file: ../../subflows/reopen.yaml
+    env:
+      ROUTE: settings/items
+      TEXT: Cappuccino
+- assertVisible:
+    text: Espresso
+    below:
+      id: '${output.re(output.tv("catalog.editor.section.name", { name: "Coffee" }))}'
+- assertVisible:
+    text: Cappuccino
+    below: Espresso

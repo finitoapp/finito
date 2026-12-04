@@ -1,9 +1,9 @@
 import type {
   DefaultPaymentMethod,
-  OnboardingStarterItem,
   TerminalHomeMode,
 } from "@payky/core/modules/app-settings/app-settings-types"
 import { PaymentMethodOrderJson } from "@payky/core/modules/app-settings/app-settings-utils"
+import type { StarterItem } from "@payky/core/modules/catalog-item/catalog-item-types"
 import {
   BankAccountInputIbanSchema,
   FiatCurrency,
@@ -83,7 +83,7 @@ export const createFinishOnboardingInput = ({
   readonly tipsEnabled: boolean
   readonly cardSwitchio: boolean
   readonly publicName: NonEmptyString255 | null
-  readonly starterItems?: ReadonlyArray<OnboardingStarterItem>
+  readonly starterItems?: ReadonlyArray<StarterItem>
 }) => ({
   country: onboardingCountry,
   currency: onboardingCurrency,

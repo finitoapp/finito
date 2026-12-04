@@ -53,6 +53,12 @@ where it is specified; the specification wins over this page.
 - **Catalog item** (`catalog-item`) — a product in the catalog: price, SKU,
   scan code, category, sort order. Editable; editing it never changes past
   sales.
+- **Catalog editor** — Finito's Settings › Items (`/settings/items`): the
+  catalog as one card of sections, a **category** each, its items as rows
+  and a **create row** at its end where the next item's name, price and VAT
+  rate are typed and saved by themselves (`docs/decisions/catalog/0010`).
+  Not the item's form, which edits every field of one item, nor Payky's
+  list of items.
 - **Item** (`item`) — an immutable snapshot of what was sold (name, price,
   tax rate) that bill lines point at. Its `catalogItemId` is null for a
   manual amount or a tip.
@@ -77,8 +83,8 @@ where it is specified; the specification wins over this page.
   and editing it never changes the library product.
 - **Starter pack** (`starterPack`) — a named set of library products
   (Café, Bistro, Bar) onboarding offers a new account that sells from
-  items; the products the merchant keeps and prices become catalog items
-  (`docs/decisions/onboarding/0013`). Not a **category**, which groups the
+  items; the products the merchant prices become catalog items
+  (`docs/decisions/onboarding/0017`). Not a **category**, which groups the
   catalog's own items.
 - **Bill** (`bill`) — the tab: lines, an optional table, a total. Its status
   (`open`/`closed`/`canceled`) is derived, never stored

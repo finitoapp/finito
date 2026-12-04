@@ -66,7 +66,7 @@ export function WebColumn({
   readonly reservedWidth?: number
   /** Two screens side by side: twice the column, no gutters. */
   readonly panes?: boolean
-  /** The window's whole width, whatever the route (`dialogDetailWidths`, `masterPaneWidths`). */
+  /** The window's whole width, whatever the route (`dialogDetailWidths`, `masterPaneWidths`, `fullWindowDetails`). */
   readonly fullWidth?: boolean
 }) {
   const pathname = usePathname()
@@ -110,6 +110,19 @@ const scrollbarWidth = 5
 const stableScrollbarGutter = {
   scrollbarGutter: "stable both-edges",
 } as ViewStyle
+
+/**
+ * For a scroll view whose content is a card's body (the catalog editor's
+ * list): on web its scrollbar takes room inside the view, so a card drawn
+ * around the list ended its full-width rules that much short of its right
+ * edge. The view reaches past its column by the scrollbar's width and keeps
+ * that room, so the content spans the column and the scrollbar sits just
+ * outside the card. `null` on native, whose scroll indicator takes no room.
+ */
+export const scrollbarOutside: ViewStyle | null =
+  Platform.OS === "web"
+    ? ({ scrollbarGutter: "stable", marginRight: -scrollbarWidth } as ViewStyle)
+    : null
 
 /**
  * For a screen's scroll view, which on web spans the window, as web-app's

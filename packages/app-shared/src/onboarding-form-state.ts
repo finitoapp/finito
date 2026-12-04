@@ -1,9 +1,9 @@
 import type { TerminalHomeMode } from "@payky/core/modules/app-settings/app-settings-types"
 import { atom } from "jotai"
 import {
-  initialOnboardingStarterPack,
-  type OnboardingStarterPack,
-} from "./onboarding-starter-pack.ts"
+  initialStarterPackState,
+  type StarterPackState,
+} from "./starter-pack.ts"
 
 export type OnboardingStep =
   | "accountChoice"
@@ -51,7 +51,7 @@ interface OnboardingFormState {
   readonly homeMode: TerminalHomeMode | null
   readonly tipsEnabled: boolean
   /** "Start empty" until a pack is picked; Finito offers packs, web not yet. */
-  readonly starterPack: OnboardingStarterPack
+  readonly starterPack: StarterPackState
 }
 
 export const initialOnboardingFormState: OnboardingFormState = {
@@ -61,7 +61,7 @@ export const initialOnboardingFormState: OnboardingFormState = {
   iban: "",
   homeMode: null,
   tipsEnabled: true,
-  starterPack: initialOnboardingStarterPack,
+  starterPack: initialStarterPackState,
 }
 
 export const onboardingFormAtom = atom<OnboardingFormState>(

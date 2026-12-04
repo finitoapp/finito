@@ -211,7 +211,7 @@ const FieldSeparatorFrame = styled(View, {
 export function FieldSeparator({ children }: { readonly children?: string }) {
   return (
     <FieldSeparatorFrame>
-      <View position="absolute" l={0} r={0} h={1} bg="border-color" />
+      <View position="absolute" l={0} r={0} h={1} bg="border-subtle" />
       {children === undefined ? null : (
         <Text
           self="center"

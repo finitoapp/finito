@@ -17,7 +17,7 @@ style, at fixed sizes, content-addressed and cacheable for good.
 - **An item's picture is its library product's, and only that.** A catalog
   item remembers the library product it came from in `libraryProductId`,
   set when the merchant picks a suggestion (catalog/0005), a related
-  product (catalog/0007) or a starter pack product (onboarding/0013). Its
+  product (catalog/0007) or a starter pack product (onboarding/0017). Its
   picture is resolved through the loaded library each time it is shown
   (`libraryImageUrl`, the smallest published size at least as large as the
   slot on this screen), so a picture the library draws again reaches every

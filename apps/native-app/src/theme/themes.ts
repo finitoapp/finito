@@ -30,6 +30,7 @@ type Tones = Record<
   | "tile-primary-15"
   | "tile-info-10"
   | "tile-accent"
+  | "accent-soft"
   | "nav-bar"
   | "border-subtle"
   | "border-control"
@@ -184,10 +185,14 @@ const lightTones = (colors: Palette): Tones => ({
   "tile-primary-15": opaqueOver(lightAccent["primary-15"], white),
   "tile-info-10": opaqueOver(colors["info-10"], white),
   "tile-accent": opaqueOver(lightAccent.accent, white),
+  // A row marked inside a card (the catalog editor's queued and just saved
+  // rows): the gold at half the accent's strength, so several in a row stay
+  // rows rather than a block of their own.
+  "accent-soft": oklchToHex({ ...gold, alpha: 0.07 }),
   // The menu's fill, the bottom tab bar (a block like Linky's `TabBar` on
   // `surface`) and the wide window's rail alike.
   "nav-bar": white,
-  // The kit's edges (design/0002, `tokens.ts`'s `edge`): a veil of the ink
+  // The kit's edges (design/0003, `tokens.ts`'s `edge`): a veil of the ink
   // that composites over whatever fill it rims, a block's on the page and a
   // field's or quiet control's inside a block.
   "border-subtle": lightVeil(0.12),
@@ -251,6 +256,7 @@ const darkTones = (colors: Palette): Tones => ({
   "tile-primary-15": darkAccent["primary-15"],
   "tile-info-10": colors["info-10"],
   "tile-accent": darkAccent.accent,
+  "accent-soft": oklchToHex({ ...gold, alpha: 0.07 }),
   "nav-bar": darkVeil(0.13),
   "border-subtle": darkVeil(0.08),
   "border-control": darkVeil(0.06),

@@ -1,10 +1,13 @@
 import X from "lucide-react-native/icons/x"
 import {
   createContext,
+  type Dispatch,
   type ReactNode,
+  type SetStateAction,
   useContext,
   useEffect,
   useEffectEvent,
+  useLayoutEffect,
   useState,
 } from "react"
 import {
@@ -42,7 +45,7 @@ import { useKitTransition } from "./press-fill.tsx"
  * wide, 24-round as `ui/alert-dialog`, fading and growing in over the
  * overlay as it does, the overlay tapped or Escape pressed to dismiss.
  * `ui/select` and `ui/combobox` open their lists in it too. Either is set
- * off by the kit's block edge (`tokens.ts`'s `edge`, design/0002), the
+ * off by the kit's block edge (`tokens.ts`'s `edge`, design/0003), the
  * sheet on all but its foot.
  *
  * Base: a modal `Sheet`, portalled to the root over `react-native-teleport`
@@ -53,6 +56,14 @@ import { useKitTransition } from "./press-fill.tsx"
  * also turns off dragging it away. The close button shows only when
  * `closeLabel` (the translated "Close") is given: the kit has no
  * translations of its own.
+ *
+ * A dialog holding a list (a price list) takes two native props where web
+ * styles its `DialogContent` with classes: `size="wide"` draws the centered
+ * card 640 wide, web's `sm:max-w-2xl`; `scroll="body"` scrolls only the
+ * `DialogBody` among its children, the header above it and the footer under
+ * it staying in place, as web composes an `overflow-y-auto` `div` between
+ * `DialogHeader` and `DialogFooter`. Without them the whole content scrolls,
+ * the close button over it.
  */
 
 interface DialogContextValue {
@@ -69,8 +80,16 @@ export const cardMinWindowWidth = 961
 /** Web's `sm:max-w-sm`, the centered card's width at most. */
 const cardMaxWidth = 384
 
+/** Web's `sm:max-w-2xl`, a `size="wide"` card's width at most. */
+const wideCardMaxWidth = 640
+
 /** How the enclosing dialog is drawn, for `DialogContent`. */
 const DialogLayoutContext = createContext<"sheet" | "card">("sheet")
+
+/** Widens the enclosing card, for a `DialogContent` of `size="wide"`. */
+const DialogWideContext = createContext<Dispatch<SetStateAction<boolean>>>(
+  () => {}
+)
 
 /** Provided by `Dialog` and `AlertDialog` for the parts that close them. */
 export const DialogContext = createContext<DialogContextValue>({
@@ -145,6 +164,7 @@ function CardDialog({
   dismissOnOverlayPress = true,
 }: DialogProps) {
   const transition = useKitTransition("fast")
+  const [wideCard, setWideCard] = useState(false)
   useCloseOnBackButton(open, () => onOpenChange(false))
   const keepOpen = (event: { readonly cancel: () => void }) => {
     if (!dismissOnOverlayPress) event.cancel()
@@ -152,41 +172,43 @@ function CardDialog({
   return (
     <DialogContext value={{ onOpenChange }}>
       <DialogLayoutContext value="card">
-        <TamaguiDialog modal open={open} onOpenChange={onOpenChange}>
-          <TamaguiDialog.Portal p={16}>
-            <TamaguiDialog.Overlay
-              key="overlay"
-              position="absolute"
-              t={0}
-              r={0}
-              b={0}
-              l={0}
-              bg="rgba(0,0,0,0.5)"
-              opacity="1 enter:0 exit:0"
-              transition={transition}
-              onPress={
-                dismissOnOverlayPress ? () => onOpenChange(false) : undefined
-              }
-            />
-            <TamaguiDialog.Content
-              key="content"
-              w="100%"
-              maxW={cardMaxWidth}
-              rounded={shape.sheet}
-              overflow="hidden"
-              bg="popover"
-              {...edge("block")}
-              opacity="1 enter:0 exit:0"
-              scale="1 enter:0.95 exit:0.95"
-              transition={transition}
-              aria-modal
-              onPointerDownOutside={keepOpen}
-              onEscapeKeyDown={keepOpen}
-            >
-              {children}
-            </TamaguiDialog.Content>
-          </TamaguiDialog.Portal>
-        </TamaguiDialog>
+        <DialogWideContext value={setWideCard}>
+          <TamaguiDialog modal open={open} onOpenChange={onOpenChange}>
+            <TamaguiDialog.Portal p={16}>
+              <TamaguiDialog.Overlay
+                key="overlay"
+                position="absolute"
+                t={0}
+                r={0}
+                b={0}
+                l={0}
+                bg="rgba(0,0,0,0.5)"
+                opacity="1 enter:0 exit:0"
+                transition={transition}
+                onPress={
+                  dismissOnOverlayPress ? () => onOpenChange(false) : undefined
+                }
+              />
+              <TamaguiDialog.Content
+                key="content"
+                w="100%"
+                maxW={wideCard ? wideCardMaxWidth : cardMaxWidth}
+                rounded={shape.sheet}
+                overflow="hidden"
+                bg="popover"
+                {...edge("block")}
+                opacity="1 enter:0 exit:0"
+                scale="1 enter:0.95 exit:0.95"
+                transition={transition}
+                aria-modal
+                onPointerDownOutside={keepOpen}
+                onEscapeKeyDown={keepOpen}
+              >
+                {children}
+              </TamaguiDialog.Content>
+            </TamaguiDialog.Portal>
+          </TamaguiDialog>
+        </DialogWideContext>
       </DialogLayoutContext>
     </DialogContext>
   )
@@ -273,27 +295,59 @@ function SheetDialog({
 export function DialogContent({
   children,
   closeLabel,
+  size = "default",
+  scroll = "content",
 }: {
   readonly children: ReactNode
   readonly closeLabel?: string
+  /** `wide`: a centered card 640 wide, for a list (web's `sm:max-w-2xl`). */
+  readonly size?: "default" | "wide"
+  /**
+   * `body`: only the `DialogBody` among the children scrolls, the rest
+   * pinned above and under it; `content`: everything scrolls.
+   */
+  readonly scroll?: "content" | "body"
 }) {
   const { onOpenChange } = useDialog()
   const layout = useContext(DialogLayoutContext)
+  const setWideCard = useContext(DialogWideContext)
   const { height } = useWindowDimensions()
   const insets = useSafeAreaInsets()
+  useLayoutEffect(() => {
+    if (size !== "wide") return
+    setWideCard(true)
+    return () => setWideCard(false)
+  }, [size, setWideCard])
+  // A sheet leaves the status bar and a strip of the screen above it.
+  const maxHeight = layout === "card" ? height * 0.9 : height * 0.9 - insets.top
+  const close =
+    closeLabel === undefined ? null : (
+      <View position="absolute" t={8} r={8}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          iconStart={X}
+          aria-label={closeLabel}
+          onPress={() => onOpenChange(false)}
+        />
+      </View>
+    )
   return (
     <>
-      {layout === "card" ? (
+      {scroll === "body" ? (
+        <View maxH={maxHeight} p={16} gap={16}>
+          {children}
+        </View>
+      ) : layout === "card" ? (
         <ScrollView
-          style={{ maxHeight: height * 0.9 }}
+          style={{ maxHeight }}
           contentContainerStyle={{ padding: 16, gap: 16 }}
         >
           {children}
         </ScrollView>
       ) : (
         <Sheet.ScrollView
-          // Leaves the status bar and a strip of the screen above the sheet.
-          maxH={height * 0.9 - insets.top}
+          maxH={maxHeight}
           contentContainerStyle={{ padding: 16 }}
         >
           {/* The sheet wraps its content in a view of its own to measure
@@ -301,18 +355,35 @@ export function DialogContent({
           <View gap={16}>{children}</View>
         </Sheet.ScrollView>
       )}
-      {closeLabel === undefined ? null : (
-        <View position="absolute" t={8} r={8}>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            iconStart={X}
-            aria-label={closeLabel}
-            onPress={() => onOpenChange(false)}
-          />
-        </View>
-      )}
+      {close}
     </>
+  )
+}
+
+/**
+ * The part of a `scroll="body"` `DialogContent` that scrolls (a list),
+ * reaching its side edges so the scrollbar sits at the dialog's edge.
+ */
+export function DialogBody({ children }: { readonly children: ReactNode }) {
+  const layout = useContext(DialogLayoutContext)
+  return layout === "card" ? (
+    <ScrollView
+      style={{ flexGrow: 0, flexShrink: 1, marginHorizontal: -16 }}
+      contentContainerStyle={{ paddingHorizontal: 16 }}
+      keyboardShouldPersistTaps="handled"
+    >
+      {children}
+    </ScrollView>
+  ) : (
+    <Sheet.ScrollView
+      grow={0}
+      shrink={1}
+      mx={-16}
+      contentContainerStyle={{ paddingHorizontal: 16 }}
+      keyboardShouldPersistTaps="handled"
+    >
+      <View>{children}</View>
+    </Sheet.ScrollView>
   )
 }
 

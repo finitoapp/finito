@@ -33,6 +33,7 @@ import {
 } from "../../hooks/use-evolu-query.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
 import { control, fontSize, fontWeight } from "../../theme/tokens.ts"
+import { useWriteQueue } from "../shared/use-write-queue.ts"
 import { CatalogItemPicker } from "./catalog-item-picker.tsx"
 import { CatalogPanel } from "./catalog-panel.tsx"
 import { NewLineInput } from "./new-line-input.tsx"
@@ -44,7 +45,6 @@ import {
   type OpenOfferLine,
 } from "./offer-line-dialog.tsx"
 import { NewSectionInput, SectionCard } from "./offer-section.tsx"
-import { useWriteQueue } from "./use-write-queue.ts"
 
 /**
  * From this width of the offer's own screen the catalog stands beside it

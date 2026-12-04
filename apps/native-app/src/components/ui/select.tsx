@@ -28,6 +28,12 @@ import {
  * than a popup anchored to the trigger; items are at
  * least 44 high for touch, highlighted by the neutral fill. `SelectContent`
  * takes the translated `title` the sheet shows, usually the field's label.
+ * On the web the trigger takes the keyboard's focus in the page's order and
+ * opens on Space, Enter or Down, unless `onSubmitEditing` claims Enter for
+ * the row it stands in, as a text field's submit does (the catalog editor's
+ * create row saves on it, catalog/0010). A `quiet` trigger is a table cell:
+ * no edge, no fill and no chevron at rest, the fill and the chevron under
+ * the pointer or with the keyboard's focus.
  */
 
 interface SelectContextValue {
@@ -108,6 +114,7 @@ const TriggerFrame = styled(View, {
       sm: { h: control.sm, py: 0, rounded: shape.pill },
     },
     disabled: { true: { opacity: 0.5, pointerEvents: "none" } },
+    quiet: { true: { borderWidth: 0 } },
   } as const,
 
   defaultVariants: { size: "default" },
@@ -125,11 +132,17 @@ const itemFill = {
   rest: "transparent",
   pressed: "neutral-soft",
 } as const satisfies PressFillColors
+const quietTriggerFill = {
+  rest: "transparent",
+  pressed: "input-bg",
+} as const satisfies PressFillColors
 
 export function SelectTrigger({
   size,
   "aria-label": ariaLabel,
   fullWidth = false,
+  quiet = false,
+  onSubmitEditing,
   children,
 }: {
   readonly size?: "default" | "sm"
@@ -137,6 +150,10 @@ export function SelectTrigger({
   readonly "aria-label"?: string
   /** Web's `w-full` on the trigger. */
   readonly fullWidth?: boolean
+  /** A table cell's: no edge, filled and chevroned only under the pointer or finger. */
+  readonly quiet?: boolean
+  /** Enter on the focused trigger, on the web, in place of opening it. */
+  readonly onSubmitEditing?: () => void
   readonly children: ReactNode
 }) {
   const select = useSelect()
@@ -144,11 +161,23 @@ export function SelectTrigger({
   return (
     <TriggerFrame
       size={size}
+      quiet={quiet}
       disabled={select.disabled}
-      bg={pressFillClause(triggerFill)}
+      bg={pressFillClause(quiet ? quietTriggerFill : triggerFill)}
       transition={transition}
       hitSlop={size === "sm" ? 10 : 8}
       onPress={select.disabled ? undefined : () => select.setOpen(true)}
+      tabIndex={select.disabled ? -1 : 0}
+      onKeyDown={(event) => {
+        if (select.disabled) return
+        if (event.key === "Enter" && onSubmitEditing !== undefined) {
+          event.preventDefault()
+          onSubmitEditing()
+        } else if (["Enter", " ", "ArrowDown"].includes(event.key)) {
+          event.preventDefault()
+          select.setOpen(true)
+        }
+      }}
       role="combobox"
       aria-label={ariaLabel}
       // As ui/switch: its name doubles as testID for e2e `id:` selectors.
@@ -156,9 +185,12 @@ export function SelectTrigger({
       aria-expanded={select.open}
       aria-disabled={select.disabled}
       {...(fullWidth ? { self: "stretch" } : {})}
+      {...(quiet ? { group: true } : {})}
     >
       {children}
-      <Icon icon={ChevronDown} color="muted-foreground" />
+      <View {...(quiet ? { opacity: "0 group-hover:1 group-focus:1" } : {})}>
+        <Icon icon={ChevronDown} color="muted-foreground" />
+      </View>
     </TriggerFrame>
   )
 }

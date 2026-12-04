@@ -11,13 +11,7 @@ tags: [catalog]
       PRICE: "5"
       SCAN_CODE: "8594001234567"
 # A second item with the same scan code.
-- runFlow:
-    file: ../../subflows/tap-label.yaml
-    env:
-      LABEL: ${output.t["catalog.items.add"]}
-- extendedWaitUntil:
-    visible: ${output.t["catalog.items.form.title.create"]}
-    timeout: 15000
+- runFlow: ../../subflows/open-item-form.yaml
 - runFlow:
     file: ../../subflows/type-input.yaml
     env:

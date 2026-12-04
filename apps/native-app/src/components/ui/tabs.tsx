@@ -33,7 +33,7 @@ import {
  * keeps Activity's.
  *
  * The list's track, the `neutral-soft` pill, is set off by the kit's
- * control edge (`tokens.ts`'s `edge`, design/0002); the triggers and the
+ * control edge (`tokens.ts`'s `edge`, design/0003); the triggers and the
  * sliding pill draw none.
  *
  * Base: Tamagui `Tabs` (roles, ids, roving focus, press activation), always

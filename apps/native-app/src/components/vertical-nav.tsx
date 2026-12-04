@@ -1,7 +1,7 @@
 import type { Href } from "expo-router"
 import type { ReactNode } from "react"
 import { Linking } from "react-native"
-import { type GetProps, styled, Text, View } from "tamagui"
+import { type GetProps, styled, Text, View, XStack } from "tamagui"
 import { ListItemFrame, YGroup } from "tamagui/unstyled"
 import { usePathnameSelect } from "../core/current-pathname.ts"
 import { isDetailOf, useMasterPane } from "../core/master-pane.ts"
@@ -21,7 +21,7 @@ import {
  * an icon, a label and a trailing action or chevron, drawn as fazole.fit's
  * list (Linky's `packages/ui/src/lists.tsx` `ListRow` in a `Card`): a
  * 16-round `bg-card` shell set off by the kit's block edge (`tokens.ts`'s
- * `edge`, design/0002), an eyebrow title, and rows `px-4 py-2` at
+ * `edge`, design/0003), an eyebrow title, and rows `px-4 py-2` at
  * least 56 high that light up with the neutral fill when pressed and the
  * accent tint when active, with no rules between them.
  *
@@ -101,6 +101,7 @@ export function VerticalNav({
   items,
   empty,
   title,
+  titleAction,
   children,
   shrink = false,
   testID,
@@ -108,6 +109,8 @@ export function VerticalNav({
   readonly items: ReadonlyArray<VerticalNavItem>
   readonly empty?: ReactNode
   readonly title?: string
+  /** A small control at the end of the title's line (a link button). */
+  readonly titleAction?: ReactNode
   /** Custom virtualized body, still inside the shared card shell. */
   readonly children?: ReactNode
   /**
@@ -120,8 +123,16 @@ export function VerticalNav({
 }) {
   return (
     <VerticalNavShell shrink={shrink ? 1 : undefined} testID={testID}>
-      {title === undefined || title === "" ? null : (
+      {title === undefined || title === "" ? null : titleAction ===
+        undefined ? (
         <VerticalNavTitle role="heading">{title}</VerticalNavTitle>
+      ) : (
+        <XStack items="center" gap={8} pr={12}>
+          <VerticalNavTitle role="heading" flex={1} minW={0} numberOfLines={1}>
+            {title}
+          </VerticalNavTitle>
+          <View pt={12}>{titleAction}</View>
+        </XStack>
       )}
       {children !== undefined ? (
         children
@@ -216,6 +227,8 @@ export function VerticalNavRow({
   const pressable = interactive && !disabled && !active && onPress !== undefined
   return (
     <ListItemFrame
+      // So an action can show something on the row's hover (`group-hover:`).
+      group
       gap={12}
       minH={control.lg}
       px={16}

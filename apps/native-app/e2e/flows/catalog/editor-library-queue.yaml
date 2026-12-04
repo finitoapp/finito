@@ -1,0 +1,97 @@
+# Native only, on a wide web window (catalog/0011): the product library
+# stands beside the catalog editor. Three products picked there wait in the
+# section of their library category, made only once one of them is saved,
+# for a price. Enter on a price saves that item and moves the cursor to the
+# next price missing. Leaving with a row still waiting asks first: Stay
+# keeps it, Discard and leave goes, and the abandoned row's category is
+# never made.
+appId: ${APP_ID}
+tags: [catalog, web-only, wide]
+---
+- runFlow: ../../subflows/seed-onboarding.yaml
+# The mock's small library, until the app restarts.
+- openLink: ${BASE_URL}e2e/fake?productLibrary=fixture&next=/settings/items
+- extendedWaitUntil:
+    visible: ${output.t["catalog.library.title"]}
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: '${output.tv("catalog.library.add", { name: "Espresso", section: "Coffee" })}'
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: '${output.tv("catalog.library.add", { name: "Cappuccino", section: "Coffee" })}'
+# A queued product is no longer offered.
+- extendedWaitUntil:
+    visible: '${output.re(output.tv("catalog.library.pendingCount", { count: 2 }))}'
+    timeout: 10000
+- assertNotVisible:
+    id: '${output.re(output.tv("catalog.library.add", { name: "Espresso", section: "Coffee" }))}'
+# Further down the library: found by its search.
+- runFlow:
+    file: ../../subflows/fill-input.yaml
+    env:
+      LABEL: ${output.t["catalog.library.search"]}
+      VALUE: croiss
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: '${output.tv("catalog.library.add", { name: "Croissant", section: "Breakfast and pastry" })}'
+- extendedWaitUntil:
+    visible: '${output.re(output.tv("catalog.library.pendingCount", { count: 3 }))}'
+    timeout: 10000
+- runFlow:
+    file: ../../subflows/tap-input.yaml
+    env:
+      LABEL: '${output.tv("catalog.editor.row.price", { name: "Espresso" })}'
+- inputText: "55"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: ${output.t["catalog.editor.added"]}
+    timeout: 10000
+# The cursor moved on to Cappuccino's price.
+- inputText: "69"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: '${output.re(output.tv("catalog.library.pendingCount", { count: 1 }))}'
+    timeout: 10000
+- assertVisible:
+    id: '${output.re(output.tv("catalog.editor.section.name", { name: "Coffee" }))}'
+# Leaving asks; Stay keeps the waiting row.
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["nav.home"]}
+- extendedWaitUntil:
+    visible: '${output.re(output.t["catalog.editor.leave.title"])}'
+    timeout: 10000
+- tapOn: ${output.t["catalog.editor.leave.stay"]}
+- extendedWaitUntil:
+    visible:
+      id: '${output.re(output.tv("catalog.editor.row.price", { name: "Croissant" }))}'
+    timeout: 10000
+- assertNotVisible: '${output.re(output.t["catalog.editor.leave.title"])}'
+# Discard and leave goes home.
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["nav.home"]}
+- extendedWaitUntil:
+    visible: '${output.re(output.t["catalog.editor.leave.title"])}'
+    timeout: 10000
+- tapOn: ${output.t["catalog.editor.leave.discard"]}
+- extendedWaitUntil:
+    visible: ${output.t["home.pay"]}
+    timeout: 15000
+# The priced two were saved in Coffee; the abandoned Croissant made no
+# category.
+- runFlow:
+    file: ../../subflows/reopen.yaml
+    env:
+      ROUTE: settings/items
+      TEXT: Cappuccino
+- assertVisible:
+    id: '${output.re(output.tv("catalog.editor.section.name", { name: "Coffee" }))}'
+- assertNotVisible: Breakfast and pastry
+- assertNotVisible: Croissant

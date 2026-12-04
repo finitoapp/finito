@@ -13,7 +13,7 @@ import { Icon } from "./icon.tsx"
  * dark:bg-destructive/20 text-destructive`, `ghost` and `link` transparent.
  * As fazole.fit's pills, `outline` is the neutral fill; it and `secondary`,
  * the chips, take the kit's control edge (`tokens.ts`'s `edge`) in place of
- * web's `border-border`, and the others none (design/0002). Web's `[a]:hover` tints apply only to a badge that is a link;
+ * web's `border-border`, and the others none (design/0003). Web's `[a]:hover` tints apply only to a badge that is a link;
  * native badges are never pressable.
  */
 

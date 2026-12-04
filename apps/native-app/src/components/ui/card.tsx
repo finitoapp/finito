@@ -7,7 +7,7 @@ import { edge, fontSize, fontWeight, shape } from "../../theme/tokens.ts"
  * in fazole.fit's card (Linky's `packages/ui/src/layout.tsx` `Card`): a
  * 16-round `bg-card` surface set off by its fill and, in place of web's
  * `ring-1 ring-foreground/10`, the kit's block edge (`tokens.ts`'s `edge`,
- * design/0002).
+ * design/0003).
  *
  * Tailwind mirrored otherwise: `Card` `flex-col gap-4 py-4 overflow-hidden`
  * (sm: `gap-3 py-3`); `CardHeader` `gap-1 px-4` (sm `px-3`); `CardTitle`

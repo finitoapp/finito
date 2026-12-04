@@ -14,6 +14,7 @@ import type { EvoluDep } from "../shared/evolu-deps.ts"
 import {
   createRowId,
   getNextSortOrder,
+  moveSortOrders,
   removeUndefinedValues,
   runMutationWithCompletion,
 } from "../shared/evolu-utils.ts"
@@ -64,9 +65,8 @@ export const updateCatalogCategory =
 
 /**
  * Creates a catalog category appended after the current last one, deriving
- * `sortOrder` from the highest existing value instead of taking it as input.
- * There is no reorder UI yet, so this is the only way callers assign
- * `sortOrder` when adding a new category.
+ * `sortOrder` from the highest existing value instead of taking it as input;
+ * `moveCatalogCategory` moves it from there.
  */
 export const createCatalogCategoryAtEnd =
   (
@@ -105,6 +105,40 @@ export const deleteCatalogCategory =
       )
     )
     return ok(id)
+  }
+
+/**
+ * Moves a category one place up or down among the live ones, in one batch:
+ * nothing at either end. Ties two devices left by appending at once are
+ * renumbered on the way (`moveSortOrders`).
+ */
+export const moveCatalogCategory =
+  ({
+    id,
+    direction,
+  }: {
+    readonly id: CatalogCategoryId
+    readonly direction: "up" | "down"
+  }): Task<void, never, EvoluDep & EvoluOwnerDep> =>
+  async (run) => {
+    const { evolu, evoluOwner } = run.deps
+    const writes = moveSortOrders(
+      await evolu.loadQuery(catalogCategoriesQuery),
+      id,
+      direction
+    )
+    // An empty batch would never complete (`runMutationWithCompletion`).
+    if (writes.length === 0) return ok()
+
+    await runMutationWithCompletion((options) => {
+      for (const values of writes) {
+        evolu.update("catalogCategory", values, {
+          ...options,
+          owner: evoluOwner,
+        })
+      }
+    })
+    return ok()
   }
 
 /** A category a plan creates, its id chosen before the batch writing it. */

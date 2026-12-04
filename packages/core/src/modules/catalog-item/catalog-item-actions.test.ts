@@ -1,8 +1,10 @@
 import { type Run, testCreateRun } from "@evolu/common"
-import { describe, expect, test } from "vitest"
+import { describe, expect, test, vi } from "vitest"
 import type { EvoluOwnerDep } from "../../deps.ts"
 import { createEvoluTest } from "../../testing/evolu.ts"
 import { evoluTestDeps } from "../../testing/evolu-deps.ts"
+import { createCatalogCategoryAtEnd } from "../catalog-category/catalog-category-actions.ts"
+import { catalogCategoriesQuery } from "../catalog-category/catalog-category-queries.ts"
 import { setLegalEntity } from "../legal-entity/legal-entity-actions.ts"
 import type { EvoluDep } from "../shared/evolu-deps.ts"
 import {
@@ -10,12 +12,17 @@ import {
   NonEmptyString255,
   NonNegativeInteger,
 } from "../shared/schema.ts"
-import { createTaxRate } from "../tax-rate/tax-rate-actions.ts"
+import {
+  createTaxRate,
+  seedTaxRatesForCountry,
+} from "../tax-rate/tax-rate-actions.ts"
+import { activeTaxRatesQuery } from "../tax-rate/tax-rate-queries.ts"
 import { TaxRatePercentage } from "../tax-rate/tax-rate-types.ts"
 import {
   createCatalogItem,
   createCatalogItemAtEnd,
   createCatalogItemsAtEnd,
+  createStarterItems,
   deleteCatalogItem,
   updateCatalogItem,
 } from "./catalog-item-actions.ts"
@@ -23,6 +30,7 @@ import {
   catalogItemByIdQuery,
   catalogItemsQuery,
 } from "./catalog-item-queries.ts"
+import type { StarterItem } from "./catalog-item-types.ts"
 
 describe("catalog item actions", () => {
   test("creates and updates a catalog item through real Evolu", async () => {
@@ -439,6 +447,170 @@ describe("createCatalogItemsAtEnd", () => {
       value: [],
     })
     expect(await testEvolu.evolu.loadQuery(catalogItemsQuery)).toEqual([])
+  }, 15_000)
+})
+
+describe("createStarterItems", () => {
+  const starterItem = (
+    name: string,
+    unitAmount: number,
+    categoryName: string | null,
+    taxRatePercentage: number | null
+  ): StarterItem => ({
+    name: NonEmptyString255(name),
+    libraryProductId: NonEmptyString255(name.toLowerCase().replace(/ /g, "-")),
+    unitAmount: NonNegativeInteger(unitAmount),
+    categoryName:
+      categoryName === null ? null : NonEmptyString255(categoryName),
+    taxRatePercentage:
+      taxRatePercentage === null ? null : TaxRatePercentage(taxRatePercentage),
+  })
+
+  test("creates the items after the last one, in the categories they name, at the account's VAT rates", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    await using run = testCreateRun(evoluTestDeps(evolu))
+    await run.ok(seedTaxRatesForCountry("CZ"))
+    const coffee = await run.ok(
+      createCatalogCategoryAtEnd({
+        deviceId: null,
+        name: NonEmptyString255("káva"),
+      })
+    )
+    const water = await run.orThrow(
+      createCatalogItemAtEnd({
+        deviceId: null,
+        categoryId: null,
+        name: NonEmptyString255("Water"),
+        currency: "CZK",
+        unitAmount: Integer(2_000),
+      })
+    )
+
+    const ids = await run.orThrow(
+      createStarterItems({
+        currency: "CZK",
+        items: [
+          starterItem("Espresso", 5_900, "Káva", 1200),
+          starterItem("Točené pivo 0,5 l", 6_500, "Pivo", 2100),
+          starterItem("Cappuccino", 0, "Káva", 1200),
+          // No category, and no Czech rate of 15 %.
+          starterItem("Tonic", 4_500, null, 1500),
+        ],
+      })
+    )
+
+    await expect.poll(() => evolu.loadQuery(catalogItemsQuery)).toHaveLength(5)
+    const [items, categories, taxRates] = await Promise.all([
+      evolu.loadQuery(catalogItemsQuery),
+      evolu.loadQuery(catalogCategoriesQuery),
+      evolu.loadQuery(activeTaxRatesQuery),
+    ])
+    const beer = categories.find(({ name }) => name === "Pivo")?.id
+    const taxRateId = (rate: number) =>
+      taxRates.find((taxRate) => taxRate.rate === rate)?.id
+    // "Káva" is the merchant's "káva"; "Pivo" is made after it.
+    expect(categories.map(({ name }) => name)).toEqual(["káva", "Pivo"])
+    expect(items.map(({ id }) => id)).toEqual([water, ...ids])
+    expect(items.slice(1)).toEqual([
+      expect.objectContaining({
+        name: "Espresso",
+        libraryProductId: "espresso",
+        currency: "CZK",
+        unitAmount: 5_900,
+        categoryId: coffee,
+        taxRateId: taxRateId(1200),
+        sortOrder: 1,
+      }),
+      expect.objectContaining({
+        name: "Točené pivo 0,5 l",
+        categoryId: beer,
+        taxRateId: taxRateId(2100),
+        sortOrder: 2,
+      }),
+      expect.objectContaining({
+        name: "Cappuccino",
+        unitAmount: 0,
+        categoryId: coffee,
+        sortOrder: 3,
+      }),
+      expect.objectContaining({
+        name: "Tonic",
+        categoryId: null,
+        taxRateId: null,
+        sortOrder: 4,
+      }),
+    ])
+    expect(taxRateId(1200)).toBeDefined()
+  }, 15_000)
+
+  test("writes the new categories and the items in one batch", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    await using run = testCreateRun(evoluTestDeps(evolu))
+    const upsertSpy = vi.spyOn(evolu, "upsert")
+
+    await run.orThrow(
+      createStarterItems({
+        currency: "CZK",
+        items: [
+          starterItem("Espresso", 5_900, "Káva", null),
+          starterItem("Točené pivo 0,5 l", 6_500, "Pivo", null),
+        ],
+      })
+    )
+
+    const calls = upsertSpy.mock.calls
+    upsertSpy.mockRestore()
+    expect(calls.map(([table]) => table).toSorted()).toEqual([
+      "catalogCategory",
+      "catalogCategory",
+      "catalogItem",
+      "catalogItem",
+    ])
+    expect(new Set(calls.map((call) => call[2]?.onComplete)).size).toBe(1)
+  }, 15_000)
+
+  test("writes no category and no item when one breaks the pricing rules", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    await using run = testCreateRun(evoluTestDeps(evolu))
+    // A VAT payer, which a product given away without a VAT rate breaks
+    // (catalog/0001).
+    await run.ok(setLegalEntity({ country: "CZ", vatPayer: true }))
+
+    await expect(
+      run(
+        createStarterItems({
+          currency: "CZK",
+          items: [
+            starterItem("Espresso", 5_900, "Káva", null),
+            starterItem("Tap water", 0, "Nápoje", null),
+          ],
+        })
+      )
+    ).resolves.toEqual({
+      ok: false,
+      error: { type: "ZeroPriceWithoutTaxRate" },
+    })
+    const [items, categories] = await Promise.all([
+      evolu.loadQuery(catalogItemsQuery),
+      evolu.loadQuery(catalogCategoriesQuery),
+    ])
+    expect([items, categories]).toEqual([[], []])
+  }, 15_000)
+
+  test("writes nothing for no items", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    await using run = testCreateRun(evoluTestDeps(evolu))
+    const upsertSpy = vi.spyOn(evolu, "upsert")
+
+    await expect(
+      run(createStarterItems({ currency: "CZK", items: [] }))
+    ).resolves.toEqual({ ok: true, value: [] })
+    expect(upsertSpy).not.toHaveBeenCalled()
+    upsertSpy.mockRestore()
   }, 15_000)
 })
 

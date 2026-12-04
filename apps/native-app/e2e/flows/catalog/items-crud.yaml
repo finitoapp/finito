@@ -8,7 +8,7 @@ tags: [catalog]
     env:
       ROUTE: settings/items
       TEXT: ${output.t["catalog.items.title"]}
-- assertVisible: ${output.t["catalog.items.empty.title"]}
+- assertVisible: ${output.t["catalog.editor.empty.title"]}
 - runFlow:
     file: ../../subflows/add-catalog-item.yaml
     env:
@@ -63,9 +63,11 @@ tags: [catalog]
 - extendedWaitUntil:
     visible: ${output.re(output.t["inlineEdit.saved"])}
     timeout: 15000
-# The currency select saves as soon as it is picked.
+# The currency select saves as soon as it is picked; it sits beside the
+# price, above the codes.
 - scrollUntilVisible:
     element: USD
+    direction: UP
     centerElement: true
 - tapOn: USD
 - tapOn: EUR
@@ -94,6 +96,7 @@ tags: [catalog]
 - assertVisible:
     id: ${output.re(output.t["catalog.items.form.name.label"])}
     text: Espresso
+- assertVisible: EUR
 - scrollUntilVisible:
     element:
       id: ${output.re(output.t["catalog.items.form.scanCode.label"])}
@@ -101,7 +104,6 @@ tags: [catalog]
 - assertNotVisible:
     id: ${output.re(output.t["catalog.items.form.sku.label"])}
     text: COF-001
-- assertVisible: EUR
 - assertVisible:
     id: ${output.re(output.t["catalog.items.form.scanCode.label"])}
     text: "8594001234567"
@@ -111,5 +113,5 @@ tags: [catalog]
 - tapOn: ${output.t["catalog.items.delete"]}
 - tapOn: ${output.t["catalog.items.delete.confirm.confirm"]}
 - extendedWaitUntil:
-    visible: ${output.t["catalog.items.empty.title"]}
+    visible: ${output.t["catalog.editor.empty.title"]}
     timeout: 10000

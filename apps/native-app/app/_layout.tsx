@@ -2,6 +2,7 @@ import { QueryClientProvider } from "@tanstack/react-query"
 import {
   DarkTheme,
   DefaultTheme,
+  router,
   Stack,
   ThemeProvider,
   usePathname,
@@ -65,6 +66,8 @@ import {
 } from "../src/core/first-screen.ts"
 import {
   dialogDetailWidthOf,
+  fullWindowDialogOf,
+  isFullWindowDetail,
   MasterPaneContext,
   masterPaneWidthOf,
 } from "../src/core/master-pane.ts"
@@ -309,6 +312,35 @@ const stillStackScreenOptions = {
 } as const
 
 /**
+ * A wide window's detail in a dialog over the full-window screen it was
+ * opened from (navigation/0014): a transparent modal, so that screen stays
+ * drawn under it, the dialog's own fade standing in for a transition.
+ */
+const overFullWindowScreenOptions = {
+  headerShown: false,
+  presentation: "transparentModal",
+  animation: "none",
+} as const
+
+const fullWindowDialogClosers = new Map<string, () => void>()
+
+/**
+ * Closes a dialog over a full-window screen: back to what opened it, the
+ * editor under it, or to that screen when it was opened cold. One function
+ * per screen, so the dialog's context stays the same between renders.
+ */
+const closeOverFullWindow = (root: string): (() => void) => {
+  const known = fullWindowDialogClosers.get(root)
+  if (known !== undefined) return known
+  const close = () => {
+    if (router.canGoBack()) router.back()
+    else router.dismissTo(root)
+  }
+  fullWindowDialogClosers.set(root, close)
+  return close
+}
+
+/**
  * The navigator on the app's theme. React Navigation draws screens and their
  * transitions on its own theme's background, light grey by default, so a
  * route that suspends on its first open (rendering nothing until its data is
@@ -344,13 +376,38 @@ function ThemedStack({
     ),
     []
   )
+  const wide = useWindowDimensions().width >= menuSidebarMinWidth
+  // An item's form over the catalog editor (navigation/0014): framed as a
+  // dialog in every width, so resizing across never remounts it, and drawn
+  // as one, the editor left under it, on a wide window.
   const stack = useMemo(
     () => (
       <Stack
-        screenOptions={animated ? stackScreenOptions : stillStackScreenOptions}
+        screenOptions={({ route }) =>
+          wide && fullWindowDialogOf(`/${route.name}`) !== undefined
+            ? overFullWindowScreenOptions
+            : animated
+              ? stackScreenOptions
+              : stillStackScreenOptions
+        }
+        screenLayout={({ route, children }) => {
+          const over = fullWindowDialogOf(`/${route.name}`)
+          return over === undefined ? (
+            children
+          ) : (
+            <DetailFrame
+              panes={false}
+              dialogWidth={wide ? over.width : undefined}
+              root={over.root}
+              close={closeOverFullWindow(over.root)}
+            >
+              {children}
+            </DetailFrame>
+          )
+        }}
       />
     ),
-    [animated]
+    [animated, wide]
   )
   // The tabs (navigation/0001, navigation/0002): the rail on every screen of
   // them on a large window, the terminal's included; the bottom bar on a
@@ -362,13 +419,18 @@ function ThemedStack({
     tabSwitchTimer.arrive(pathname, logTabSwitch)
   }, [pathname])
   const menu = menuPositionOf(pathname)
-  const wide = useWindowDimensions().width >= menuSidebarMinWidth
   const sidebar = menu !== undefined && wide
   const bar = menu?.root === true && menu.tab !== "terminal" && !wide
   // A detail screen on a wide window sits right of the root it was opened
   // from, as Linky's desktop split view. The stack keeps its place in the
   // tree either way, so navigation state survives the window resizing.
-  const masterPath = wide ? menuDetailRootOf(pathname) : undefined
+  // A detail that takes the whole window beside the rail draws no root
+  // beside it, nor do the dialogs over it (navigation/0014).
+  const fullWindow =
+    wide &&
+    (isFullWindowDetail(pathname) || fullWindowDialogOf(pathname) !== undefined)
+  const masterPath =
+    wide && !fullWindow ? menuDetailRootOf(pathname) : undefined
   const MasterPage =
     masterPath === undefined ? undefined : masterPages[masterPath]
   const panes = MasterPage !== undefined
@@ -387,7 +449,11 @@ function ThemedStack({
             <WebColumn
               reservedWidth={sidebar ? menuSidebarWidth : 0}
               panes={panes}
-              fullWidth={dialogWidth !== undefined || masterWidth !== undefined}
+              fullWidth={
+                fullWindow ||
+                dialogWidth !== undefined ||
+                masterWidth !== undefined
+              }
             >
               <View flex={1}>
                 {banner}

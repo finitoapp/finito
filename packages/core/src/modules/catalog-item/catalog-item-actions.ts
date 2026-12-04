@@ -9,6 +9,11 @@ import {
 
 import type { EvoluOwnerDep } from "../../deps.ts"
 import { defineError } from "../../error.ts"
+import {
+  type NewCatalogCategory,
+  planCatalogCategoriesByName,
+  upsertNewCatalogCategories,
+} from "../catalog-category/catalog-category-actions.ts"
 import { legalEntityQuery } from "../legal-entity/legal-entity-queries.ts"
 import { isVatPayer } from "../legal-entity/legal-entity-utils.ts"
 import type { EvoluDep } from "../shared/evolu-deps.ts"
@@ -19,13 +24,15 @@ import {
   runMutationWithCompletion,
 } from "../shared/evolu-utils.ts"
 import { getFirstOr } from "../shared/result.ts"
-import { NonNegativeInteger } from "../shared/schema.ts"
+import { type FiatCurrency, NonNegativeInteger } from "../shared/schema.ts"
+import { activeTaxRatesQuery } from "../tax-rate/tax-rate-queries.ts"
+import { findActiveTaxRateByPercentage } from "../tax-rate/tax-rate-utils.ts"
 import type { CatalogItem } from "./catalog-item.ts"
 import {
   catalogItemByIdQuery,
   lastCatalogItemSortOrderQuery,
 } from "./catalog-item-queries.ts"
-import type { CatalogItemId } from "./catalog-item-types.ts"
+import type { CatalogItemId, StarterItem } from "./catalog-item-types.ts"
 import {
   type CatalogItemPricingError,
   validateCatalogItemPricing,
@@ -255,6 +262,106 @@ export const createCatalogItemsAtEnd =
         owner: evoluOwner,
       })
     )
+    return ok(items.map(({ id }) => id))
+  }
+
+/** A starter pack's priced products and the currency they are priced in. */
+export interface StarterItemsInput {
+  readonly items: ReadonlyArray<StarterItem>
+  readonly currency: FiatCurrency
+}
+
+/** A starter pack's rows, judged and placed, nothing of them written. */
+export interface StarterItemsPlan {
+  readonly categories: ReadonlyArray<NewCatalogCategory>
+  readonly items: ReadonlyArray<NewCatalogItem>
+}
+
+/**
+ * Plans a starter pack's items after the catalog's last item, without
+ * writing (onboarding/0017). Items naming one category share it: the
+ * merchant's category spelling that name, else one made at the end. An
+ * item's VAT becomes the account's active rate of that percentage, or none
+ * when it has no such rate. Every item's pricing is judged here, so a
+ * refused one stops the pack before anything of it is written. The
+ * load/compute half of `createStarterItems`, for `finishOnboarding`, which
+ * folds the rows into the batch of its settings row.
+ */
+export const planStarterItems =
+  ({
+    items,
+    currency,
+  }: StarterItemsInput): Task<
+    StarterItemsPlan,
+    CatalogItemPricingError,
+    EvoluDep
+  > =>
+  async (run) => {
+    if (items.length === 0) return ok({ categories: [], items: [] })
+
+    const [taxRates, categories] = await Promise.all([
+      run.deps.evolu.loadQuery(activeTaxRatesQuery),
+      run.ok(
+        planCatalogCategoriesByName(
+          items.flatMap(({ categoryName }) =>
+            categoryName === null ? [] : [categoryName]
+          )
+        )
+      ),
+    ])
+
+    const planned = await run(
+      planCatalogItemsAtEnd(
+        items.map((item) => ({
+          deviceId: null,
+          categoryId:
+            item.categoryName === null
+              ? null
+              : categories.idOf(item.categoryName),
+          name: item.name,
+          libraryProductId: item.libraryProductId,
+          currency,
+          unitAmount: item.unitAmount,
+          taxRateId:
+            item.taxRatePercentage === null
+              ? null
+              : (findActiveTaxRateByPercentage(
+                  taxRates,
+                  item.taxRatePercentage
+                ) ?? null),
+        }))
+      )
+    )
+    if (!planned.ok) return planned
+    return ok({ categories: categories.created, items: planned.value })
+  }
+
+/**
+ * Creates a starter pack's priced products as `planStarterItems` plans
+ * them, their new categories and items in one batch, so a pack lands whole
+ * or not at all. Returns the new items' ids in the order given.
+ */
+export const createStarterItems =
+  (
+    input: StarterItemsInput
+  ): Task<
+    ReadonlyArray<CatalogItemId>,
+    CatalogItemPricingError,
+    EvoluDep & EvoluOwnerDep
+  > =>
+  async (run) => {
+    const planned = await run(planStarterItems(input))
+    if (!planned.ok) return planned
+    const { categories, items } = planned.value
+    // An empty batch would never complete (`runMutationWithCompletion`).
+    if (items.length === 0) return ok([])
+
+    const { evoluOwner } = run.deps
+    await runMutationWithCompletion((options) => {
+      const ownerOptions = { ...options, owner: evoluOwner }
+      upsertNewCatalogCategories(run.deps.evolu, categories, ownerOptions)
+      upsertNewCatalogItems(run.deps.evolu, items, ownerOptions)
+    })
     return ok(items.map(({ id }) => id))
   }
 

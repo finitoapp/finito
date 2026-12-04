@@ -9,13 +9,15 @@ import { Separator as TamaguiSeparator } from "tamagui/unstyled"
  * web's `orientation="vertical"`), held to its line: Tamagui's is `flex: 1`,
  * which would grow it along a column, and kept on the pixel grid: Tamagui's
  * shifts it half a pixel (`y: -0.5`, `x: -0.5` vertical), which smears the
- * 1 px rule over two rows of pixels.
+ * 1 px rule over two rows of pixels. The rule takes the block edge's tone
+ * (`border-subtle`, design/0003) rather than web's `bg-border`, so a rule
+ * splitting a card reads no louder than the card's own rim.
  */
 const SeparatorFrame = styled(TamaguiSeparator, {
   name: "Separator",
   grow: 0,
   self: "stretch",
-  borderColor: "border-color",
+  borderColor: "border-subtle",
 })
 
 export function Separator({

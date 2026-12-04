@@ -38,7 +38,7 @@ products, one JSON file of tens of kilobytes compressed.
   focused and holds text, up to six library products show under it with
   their picture and library category. Typing on ignores them and the item
   is saved with exactly what was typed; picking one fills the form
-  (catalog/0007).
+  (catalog/0012).
 - **A library that does not load is no library.** The app then offers no
   suggestions, pictures or starter packs, exactly as before the library; a
   failed load is never toasted nor reported. Finito keeps the last library

@@ -180,16 +180,10 @@ export const viOnboarding = {
     "Khách có thể thêm tiền tip khi thanh toán.",
   "onboarding.selling.tips.label": "Tiền tip",
   "onboarding.selling.title": "Bạn bán hàng thế nào?",
+  "onboarding.starterPack.addCount": "Số mặt hàng sẽ thêm: {count}",
   "onboarding.starterPack.description":
-    "Chọn các mặt hàng có sẵn và nhập giá của bạn. Bạn có thể sửa sau.",
+    "Nhập giá cho các sản phẩm bạn bán. Sản phẩm không có giá sẽ được bỏ qua. Bạn có thể sửa tất cả sau.",
   "onboarding.starterPack.empty": "Bắt đầu trống",
-  "onboarding.starterPack.include": "Thêm {name}",
-  "onboarding.starterPack.missingPrices":
-    "Hãy nhập giá cho mọi mặt hàng đã chọn, hoặc bỏ chọn những mặt hàng bạn không bán.",
-  "onboarding.starterPack.priceLabel": "Giá của {name}",
-  "onboarding.starterPack.pricePlaceholder": "Giá",
-  "onboarding.starterPack.pricingFailed":
-    "Mặt hàng giá 0 cần có mức VAT, và một mặt hàng của bạn chưa có. Hãy nhập giá hoặc bỏ chọn.",
   "onboarding.starterPack.title": "Bắt đầu với thực đơn",
   "onboarding.starterPack.unavailable":
     "Thực đơn bạn chọn không còn nữa. Hãy chọn thực đơn khác hoặc bắt đầu trống.",

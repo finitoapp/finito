@@ -30,7 +30,10 @@ import {
  * selected item stays selected when pressed again. A selected item takes
  * the pressed fill (`button-outline-pressed`) instead of web's `bg-muted`,
  * which is lighter than the outline fill on a light page and outshouts a
- * card on a dark one. `columns` stands in for
+ * card on a dark one; a selected `outline` item, one choice among filled
+ * ones whose pressed fill is a step off theirs (too little on the dark
+ * page), takes the accent's tint and its label the accent's ink
+ * (`accent-text`), as the menu's active tab does. `columns` stands in for
  * the `grid grid-cols-N` class web pages put on the group. Items reach 48
  * through `hitSlop`. Base: Tamagui `ToggleGroup` (`type="single"`,
  * `disableDeactivation`), controlled through `value` (`""` for none),
@@ -40,7 +43,7 @@ import {
  * kit's `fast` transition (`press-fill.tsx`); a selection change fades it
  * too. Joined segments (`spacing={0}`) round only their outer corners.
  * `outline` items in a vertical list or joined segments take the kit's
- * control edge (`tokens.ts`'s `edge`, design/0002) for web's `border-input`;
+ * control edge (`tokens.ts`'s `edge`, design/0003) for web's `border-input`;
  * a horizontal row of separate ones is a row of chips (a filter bar), set
  * off by their fill alone, and default items draw none. Joined, each outline
  * item but the first leaves its leading side to its neighbour, as web's
@@ -101,7 +104,11 @@ const itemFills = {
     rest: "button-outline-pressed",
     pressed: "button-outline-pressed",
   },
-} as const satisfies Record<ToggleVariant | "selected", PressFillColors>
+  "outline-selected": { rest: "accent", pressed: "accent" },
+} as const satisfies Record<
+  ToggleVariant | "selected" | "outline-selected",
+  PressFillColors
+>
 
 /** An item is 12 round; a small one is a pill. */
 const radii = {
@@ -184,7 +191,11 @@ export function ToggleGroupItem({
   if (group === undefined)
     throw new Error("ToggleGroupItem must be inside a ToggleGroup")
   const selected = group.value === value
-  const fill = itemFills[selected ? "selected" : group.variant]
+  const outline = group.variant === "outline"
+  const fill =
+    itemFills[
+      selected ? (outline ? "outline-selected" : "selected") : group.variant
+    ]
   return (
     <ItemFrame
       variant={group.variant}
@@ -210,7 +221,11 @@ export function ToggleGroupItem({
       {...frameProps}
     >
       {typeof children === "string" ? (
-        <ItemText size={group.size} numberOfLines={1}>
+        <ItemText
+          size={group.size}
+          numberOfLines={1}
+          {...(selected && outline ? { color: "accent-text" } : {})}
+        >
           {children}
         </ItemText>
       ) : (

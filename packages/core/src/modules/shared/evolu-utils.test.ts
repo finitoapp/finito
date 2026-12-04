@@ -1,5 +1,10 @@
 import { describe, expect, test } from "vitest"
-import { cacheQueryByLimit, runMutationWithCompletion } from "./evolu-utils.ts"
+import {
+  cacheQueryByLimit,
+  moveSortOrders,
+  runMutationWithCompletion,
+} from "./evolu-utils.ts"
+import { NonNegativeInteger } from "./schema.ts"
 
 describe("runMutationWithCompletion", () => {
   test("resolves with the mutation's result once onComplete fires", async () => {
@@ -43,5 +48,37 @@ describe("cacheQueryByLimit", () => {
       "select 21",
     ])
     expect(built).toEqual([21, 41])
+  })
+})
+
+describe("moveSortOrders", () => {
+  const rows = (...sortOrders: ReadonlyArray<number>) =>
+    sortOrders.map((sortOrder, index) => ({
+      id: `row${index}`,
+      sortOrder: NonNegativeInteger(sortOrder),
+    }))
+
+  test("swaps a row with its neighbour", () => {
+    expect(moveSortOrders(rows(0, 1, 2), "row1", "up")).toEqual([
+      { id: "row1", sortOrder: 0 },
+      { id: "row0", sortOrder: 1 },
+    ])
+    expect(moveSortOrders(rows(0, 1, 2), "row1", "down")).toEqual([
+      { id: "row2", sortOrder: 1 },
+      { id: "row1", sortOrder: 2 },
+    ])
+  })
+
+  test("writes nothing at an edge or for a row not there", () => {
+    expect(moveSortOrders(rows(0, 1), "row0", "up")).toEqual([])
+    expect(moveSortOrders(rows(0, 1), "row1", "down")).toEqual([])
+    expect(moveSortOrders(rows(0, 1), "gone", "down")).toEqual([])
+  })
+
+  test("renumbers past a gap or a tie, which a swap of values would keep", () => {
+    expect(moveSortOrders(rows(4, 4), "row1", "up")).toEqual([
+      { id: "row1", sortOrder: 0 },
+      { id: "row0", sortOrder: 1 },
+    ])
   })
 })

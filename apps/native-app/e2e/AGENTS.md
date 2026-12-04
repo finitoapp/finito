@@ -37,7 +37,9 @@ assertions.
   `APP_ID`/`BASE_URL` per platform and, for web, wraps the body in a
   generated `url:` flow. A flow for one platform only adds `android-only`,
   `web-only` or `ios-only`; a step for one platform uses
-  `runFlow: { when: { platform: Android }, ... }`.
+  `runFlow: { when: { platform: Android }, ... }`. A web-only flow tagged
+  `wide` runs in a 1440x900 browser instead of the phone's 412x915, for the
+  rail and the panels beside a screen (the catalog editor's library).
 - The first step is exactly one of `subflows/start.yaml` (fresh app, strings
   loaded) or `subflows/seed-onboarding.yaml` (web's `seededPage`: fresh app,
   onboarded by the bridge, English, on the terminal home). Never start twice
@@ -63,8 +65,11 @@ assertions.
   `turn-on-access` (`PIN`, `PRESET`, `KEEP`, `IN_APP`) is `turnOnAccessControl` (it restarts the app to end the PIN session unless `KEEP: "true"`), `type-pin` (`PIN`, 4 digits) is `typePin`, `wrong-pins` five wrong ones, `open-settings-entry` (`TITLE`, `FROM_HOME`) is `openSettingsEntry`, `assert-prompt` (`ACTION`) waits for the one-shot PIN prompt, `open-menu-tab` (`TAB`) is `openMenuTabFromHome` (Home → hamburger → the menu tab), `open-sales` opens the Sales tab in-app (Home → hamburger → Sales), `open-locked-catalog` reaches the PIN screen for the catalog in-app (Settings → Items), `read-phrase` keeps the recovery phrase as `output.phrase`; `enter-amount` (`AMOUNT`, `<` = backspace) is `enterAmount`;
   `assert-checked` (`LABEL`, `CHECKED`) checks a switch, on Android only;
   `add-catalog-item`, `add-table` are web's `addCatalogItem`, `addTable`
-  (there is no `add-category`: a category is added on the item,
-  navigation/0003); `pick-category` (`CATEGORY`) is web's `pickCategory`,
+  (`add-catalog-item` goes through the full form, which `open-item-form`
+  opens from the catalog editor's header menu, `DISCOUNT: "true"` with its
+  switch on; there is no `add-category`: a category is typed in the
+  editor's "New category" or on the item, catalog/0010, catalog/0004);
+  `pick-category` (`CATEGORY`) is web's `pickCategory`,
   picking or adding a category in an item form's combobox (catalog/0004);
   `start-new-bill` is `startNewBill`,
   `new-bill` the same from the tables home; `charge-cash` pays the open bill
@@ -161,6 +166,10 @@ assertions.
   `reversal-declined`, `refund-unknown`, `closure-unknown`,
   `restored-approved`, `not-installed`, ...) and keeps its transactions and
   batch in memory, so a link that reloads web loses them.
+  `productLibrary=fixture` (`e2e-fetch.ts`, `off` to drop it) loads the
+  mock server's small product library (`mocks/product-library.ts`, the unit
+  tests' `testProductLibrary`) in place of the 404 every other flow gets;
+  open the screen with `next=`, as a later link reloads web and drops it.
   `receiptPrinter=<scenario>` (`e2e-receipt-printer.ts`, `off` to drop it)
   stands a fake Bluetooth printer in: `paired` lists "MPT-II" and a pair of
   headphones and takes every print, `none-paired`, `no-answer`,

@@ -1,15 +1,15 @@
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import Check from "lucide-react-native/icons/check"
 import X from "lucide-react-native/icons/x"
-import { type ComponentProps, type ReactNode, useState } from "react"
-import { View, XStack } from "tamagui"
+import { type ComponentProps, type ReactNode, useEffect, useState } from "react"
+import { Text, View, XStack } from "tamagui"
 import { z } from "zod"
 import { useToast } from "../hooks/use-toast.ts"
 import { useTranslation } from "../hooks/use-translation.ts"
-import { fontSize, fontWeight } from "../theme/tokens.ts"
+import { control, fontSize, fontWeight } from "../theme/tokens.ts"
 import { Button } from "./ui/button.tsx"
 import { Field, FieldDescription, FieldError, FieldLabel } from "./ui/field.tsx"
-import { Input } from "./ui/input.tsx"
+import { Input, type InputHandle } from "./ui/input.tsx"
 
 /**
  * A name edited where it is shown: its text as a heading, on no fill until
@@ -47,7 +47,18 @@ const headingLooks = {
  *
  * `look` other than `field` draws it as a title or a heading (`headingLooks`)
  * with its label for TalkBack only; `hideLabel` does that for a field whose
- * column says what it is (a table row).
+ * column says what it is (a table row). `quiet` is such a table cell: its
+ * value as plain text, on no fill and no edge until hovered or focused, when
+ * it fills as a field, and Escape drops its draft (catalog/0010).
+ *
+ * `display` is what the field shows while it is neither edited nor focused,
+ * in place of the value as typed: a price formatted as the rows around it
+ * write it ("55,50 Kč"), with no `trailing` then. `fit` sizes a heading to
+ * its text, so what follows it (a pencil, a count) sits right after it,
+ * widening to the room left while it is edited, for its Save and Discard.
+ * `onActiveChange` tells the caller when the field starts and stops being
+ * focused or edited, for one that lays it out otherwise meanwhile (a fitted
+ * heading taking its whole row while it is renamed).
  */
 export function InlineEditField<T extends string | number | null>({
   label,
@@ -64,6 +75,10 @@ export function InlineEditField<T extends string | number | null>({
   onEditFinished,
   look = "field",
   hideLabel = false,
+  inputRef,
+  display,
+  fit = false,
+  onActiveChange,
 }: {
   /** Already translated. */
   readonly label: string
@@ -86,9 +101,17 @@ export function InlineEditField<T extends string | number | null>({
   readonly startEditing?: boolean
   /** Called once the field is back to idle, saved or discarded. */
   readonly onEditFinished?: () => void
-  readonly look?: "field" | keyof typeof headingLooks
-  /** Names the input for TalkBack only; implied by a heading `look`. */
+  readonly look?: "field" | "quiet" | keyof typeof headingLooks
+  /** Names the input for TalkBack only; implied by a heading or quiet `look`. */
   readonly hideLabel?: boolean
+  /** The input, for a caller that starts an edit from elsewhere (a pencil). */
+  readonly inputRef?: InputHandle
+  /** Already formatted: shown at rest, neither edited nor focused. */
+  readonly display?: string
+  /** A heading `look` as wide as its text, not the whole row. */
+  readonly fit?: boolean
+  /** Whether the field is focused or holds a draft, each time that changes. */
+  readonly onActiveChange?: (active: boolean) => void
 }) {
   const { t } = useTranslation()
   const toast = useToast()
@@ -97,6 +120,17 @@ export function InlineEditField<T extends string | number | null>({
   )
   const [invalid, setInvalid] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const formatted = draft === null && !focused && display !== undefined
+  const shown = draft ?? (formatted ? display : z.encode(codec, defaultValue))
+  const headingStyle =
+    look === "title" || look === "heading" ? headingLooks[look] : undefined
+  const fitted = fit && headingStyle !== undefined
+  const padEnd = draft === null ? (trailing === undefined ? 10 : 48) : 80
+  const active = focused || draft !== null
+  useEffect(() => {
+    onActiveChange?.(active)
+  }, [active, onActiveChange])
 
   const discard = () => {
     setDraft(null)
@@ -139,28 +173,56 @@ export function InlineEditField<T extends string | number | null>({
           </View>
         </XStack>
       )}
-      <View position="relative">
+      <View
+        position="relative"
+        // Fitted, it is as wide as its text, which its row's room caps.
+        {...(fitted ? { h: control.md, ml: -headingInset } : {})}
+      >
+        {fitted ? (
+          // Sizes the field: the input lies over this copy of its text.
+          <Text
+            aria-hidden
+            opacity={0}
+            numberOfLines={1}
+            pl={12}
+            pr={padEnd + 2}
+            {...headingStyle}
+          >
+            {shown === "" ? (placeholder ?? " ") : shown}
+          </Text>
+        ) : null}
         <Input
-          value={draft ?? z.encode(codec, defaultValue)}
+          value={shown}
           placeholder={placeholder}
           keyboardType={keyboardType}
           disabled={saving}
           autoCorrect={false}
           invalid={invalid}
           aria-label={label}
-          pr={draft === null ? (trailing === undefined ? 10 : 48) : 80}
+          ref={inputRef}
+          pr={padEnd}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          {...(fitted ? { position: "absolute", t: 0, r: 0, b: 0, l: 0 } : {})}
           {...(look === "field"
             ? {}
-            : {
-                ...headingLooks[look],
-                borderWidth: 0,
-                ml: -headingInset,
-                ...(invalid
-                  ? {}
-                  : {
-                      bg: "transparent hover:neutral-soft focus:neutral-soft",
-                    }),
-              })}
+            : look === "quiet"
+              ? {
+                  borderWidth: 0,
+                  ...(invalid
+                    ? {}
+                    : { bg: "transparent hover:input-bg focus:neutral-soft" }),
+                }
+              : {
+                  ...headingLooks[look],
+                  borderWidth: 0,
+                  ...(fit ? {} : { ml: -headingInset }),
+                  ...(invalid
+                    ? {}
+                    : {
+                        bg: "transparent hover:neutral-soft focus:neutral-soft",
+                      }),
+                })}
           onChangeText={(text) => {
             setDraft(text)
             setInvalid(false)
@@ -168,8 +230,20 @@ export function InlineEditField<T extends string | number | null>({
           onSubmitEditing={() => {
             void commit()
           }}
+          {...(look === "quiet"
+            ? {
+                onKeyPress: (event: { nativeEvent: { key: string } }) => {
+                  if (
+                    event.nativeEvent.key === "Escape" &&
+                    draft !== null &&
+                    !saving
+                  )
+                    discard()
+                },
+              }
+            : {})}
         />
-        {draft === null && trailing !== undefined ? (
+        {draft === null && !formatted && trailing !== undefined ? (
           <View position="absolute" t={0} b={0} r={8} justify="center">
             {trailing}
           </View>

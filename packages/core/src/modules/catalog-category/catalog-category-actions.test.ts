@@ -1,5 +1,5 @@
-import { testCreateRun } from "@evolu/common"
-import { describe, expect, test } from "vitest"
+import { type Run, testCreateRun } from "@evolu/common"
+import { describe, expect, test, vi } from "vitest"
 import type { EvoluOwnerDep } from "../../deps.ts"
 import { createEvoluTest } from "../../testing/evolu.ts"
 import { evoluTestDeps } from "../../testing/evolu-deps.ts"
@@ -10,6 +10,7 @@ import {
   createCatalogCategoryAtEnd,
   deleteCatalogCategory,
   findOrCreateCatalogCategory,
+  moveCatalogCategory,
   renameCatalogCategory,
   updateCatalogCategory,
 } from "./catalog-category-actions.ts"
@@ -17,6 +18,7 @@ import {
   catalogCategoriesQuery,
   catalogCategoryByIdQuery,
 } from "./catalog-category-queries.ts"
+import type { CatalogCategoryId } from "./catalog-category-types.ts"
 
 describe("catalog category actions", () => {
   test("creates and updates a catalog category through real Evolu", async () => {
@@ -120,6 +122,79 @@ describe("catalog category actions", () => {
     expect(await run.ok(deleteCatalogCategory(id))).toBe(id)
 
     await expect.poll(() => evolu.loadQuery(catalogCategoriesQuery)).toEqual([])
+  }, 15_000)
+})
+
+describe("moveCatalogCategory", () => {
+  /** Coffee, Tea and Cake in that order, and a reader of their names. */
+  const setUpCategories = async (
+    evolu: EvoluDep["evolu"],
+    run: Run<EvoluDep & EvoluOwnerDep>
+  ) => {
+    const ids: CatalogCategoryId[] = []
+    for (const name of ["Coffee", "Tea", "Cake"]) {
+      ids.push(
+        await run.ok(
+          createCatalogCategoryAtEnd({
+            deviceId: null,
+            name: NonEmptyString255(name),
+          })
+        )
+      )
+    }
+    const names = async () =>
+      (await evolu.loadQuery(catalogCategoriesQuery)).map(({ name }) => name)
+    await expect.poll(names).toEqual(["Coffee", "Tea", "Cake"])
+    const [coffee, tea, cake] = ids
+    if (coffee === undefined || tea === undefined || cake === undefined)
+      throw new Error("Three categories were created.")
+    return { coffee, tea, cake, names }
+  }
+
+  test("swaps a category with its neighbour in one batch", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    await using run = testCreateRun(evoluTestDeps(evolu))
+    const { tea, cake, names } = await setUpCategories(evolu, run)
+    const updateSpy = vi.spyOn(evolu, "update")
+
+    await run.ok(moveCatalogCategory({ id: tea, direction: "up" }))
+    await expect.poll(names).toEqual(["Tea", "Coffee", "Cake"])
+    const calls = updateSpy.mock.calls
+    updateSpy.mockRestore()
+    expect(calls).toHaveLength(2)
+    expect(new Set(calls.map((call) => call[2]?.onComplete)).size).toBe(1)
+
+    await run.ok(moveCatalogCategory({ id: cake, direction: "up" }))
+    await expect.poll(names).toEqual(["Tea", "Cake", "Coffee"])
+  }, 15_000)
+
+  test("does nothing at either end", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    await using run = testCreateRun(evoluTestDeps(evolu))
+    const { coffee, cake, names } = await setUpCategories(evolu, run)
+    const updateSpy = vi.spyOn(evolu, "update")
+
+    await run.ok(moveCatalogCategory({ id: coffee, direction: "up" }))
+    await run.ok(moveCatalogCategory({ id: cake, direction: "down" }))
+
+    expect(updateSpy).not.toHaveBeenCalled()
+    updateSpy.mockRestore()
+    expect(await names()).toEqual(["Coffee", "Tea", "Cake"])
+  }, 15_000)
+
+  test("moves past a deleted category to the next live one", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    await using run = testCreateRun(evoluTestDeps(evolu))
+    const { coffee, tea, names } = await setUpCategories(evolu, run)
+    await run.ok(deleteCatalogCategory(tea))
+    await expect.poll(names).toEqual(["Coffee", "Cake"])
+
+    await run.ok(moveCatalogCategory({ id: coffee, direction: "down" }))
+
+    await expect.poll(names).toEqual(["Cake", "Coffee"])
   }, 15_000)
 })
 

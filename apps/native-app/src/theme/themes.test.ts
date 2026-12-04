@@ -42,7 +42,7 @@ test("the installed PWA's manifest paints the dark page", () => {
 })
 
 /**
- * The kit's edges (design/0002) are decorative: a rim a little off the fill
+ * The kit's edges (design/0003) are decorative: a rim a little off the fill
  * it sits on, about one step of the theme's fills, never a line a block is
  * drawn with. The band holds "unobtrusive" as a number; web's `border`
  * (`border-color`) is 2.77:1 on a dark card, far outside it.
