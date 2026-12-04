@@ -56,6 +56,9 @@ describe("parseLinkyContactInput", () => {
       "two words",
       "https://linky.fit/p/not-a-key",
       "npub1x",
+      // An on-chain address, though it reads as a name: the Cashu form
+      // says it cannot pay one, rather than that nobody in Linky has it.
+      "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq",
     ]) {
       expect(parseLinkyContactInput(text)).toBeNull()
     }
