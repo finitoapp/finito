@@ -1,5 +1,6 @@
 import type { DateIso, InferRow, KyselyNotNull, OwnerId } from "@evolu/common"
 import { createQuery } from "../../evolu/schema.ts"
+import { cacheQuery } from "../shared/evolu-utils.ts"
 import { openingHoursId } from "./opening-hours-types.ts"
 
 /*
@@ -8,7 +9,7 @@ import { openingHoursId } from "./opening-hours-types.ts"
  */
 
 /** The owner's base week and holiday country; no row until hours are saved. */
-export const openingHoursQuery = (ownerId: OwnerId) =>
+export const openingHoursQuery = cacheQuery((ownerId: OwnerId) =>
   createQuery((db) =>
     db
       .selectFrom("openingHours")
@@ -18,12 +19,13 @@ export const openingHoursQuery = (ownerId: OwnerId) =>
       .where("weekJson", "is not", null)
       .$narrowType<{ weekJson: KyselyNotNull }>()
   )
+)
 export type OpeningHoursQueryRow = InferRow<
   ReturnType<typeof openingHoursQuery>
 >
 
 /** The owner's seasons by start date, ended ones included. */
-export const openingHoursSeasonsQuery = (ownerId: OwnerId) =>
+export const openingHoursSeasonsQuery = cacheQuery((ownerId: OwnerId) =>
   createQuery((db) =>
     db
       .selectFrom("openingHoursSeason")
@@ -41,12 +43,13 @@ export const openingHoursSeasonsQuery = (ownerId: OwnerId) =>
       .orderBy("validFrom")
       .orderBy("id")
   )
+)
 export type OpeningHoursSeasonQueryRow = InferRow<
   ReturnType<typeof openingHoursSeasonsQuery>
 >
 
 /** The owner's exceptions by start date, ended ones included. */
-export const openingHoursExceptionsQuery = (ownerId: OwnerId) =>
+export const openingHoursExceptionsQuery = cacheQuery((ownerId: OwnerId) =>
   createQuery((db) =>
     db
       .selectFrom("openingHoursException")
@@ -64,6 +67,7 @@ export const openingHoursExceptionsQuery = (ownerId: OwnerId) =>
       .orderBy("dateFrom")
       .orderBy("id")
   )
+)
 export type OpeningHoursExceptionQueryRow = InferRow<
   ReturnType<typeof openingHoursExceptionsQuery>
 >
@@ -74,7 +78,7 @@ export type OpeningHoursExceptionQueryRow = InferRow<
  * null with no row. One row; a business site's content version
  * (`composeSiteContent`).
  */
-export const openingHoursOwnerVersionQuery = (ownerId: OwnerId) =>
+export const openingHoursOwnerVersionQuery = cacheQuery((ownerId: OwnerId) =>
   createQuery((db) =>
     db
       .selectFrom("openingHours")
@@ -105,3 +109,4 @@ export const openingHoursOwnerVersionQuery = (ownerId: OwnerId) =>
       .orderBy("version", "desc")
       .limit(1)
   )
+)

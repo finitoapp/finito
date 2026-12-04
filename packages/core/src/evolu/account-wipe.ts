@@ -12,7 +12,10 @@ import {
 } from "@evolu/common"
 import type { DeviceId } from "../modules/device/device-types.ts"
 import type { DeviceEvoluDep } from "../modules/shared/evolu-deps.ts"
-import { runMutationWithCompletion } from "../modules/shared/evolu-utils.ts"
+import {
+  cacheQuery,
+  runMutationWithCompletion,
+} from "../modules/shared/evolu-utils.ts"
 import type { MasterKey } from "../modules/shared/key-derivation.ts"
 import { TimestampMs } from "../modules/shared/schema.ts"
 import { createAppEvolu } from "./client.ts"
@@ -72,7 +75,7 @@ export const loadRemovedHere = async ({
   )
 }
 
-const registeredHereQuery = (accountId: DeviceAccountId) =>
+const registeredHereQuery = cacheQuery((accountId: DeviceAccountId) =>
   createDeviceQuery((db) =>
     db
       .selectFrom("account")
@@ -80,8 +83,9 @@ const registeredHereQuery = (accountId: DeviceAccountId) =>
       .where("account.id", "=", accountId)
       .where("account.deviceRegistered", "=", sqliteTrue)
   )
+)
 
-const deviceRemovedQuery = (deviceId: DeviceId) =>
+const deviceRemovedQuery = cacheQuery((deviceId: DeviceId) =>
   createQuery((db) =>
     db
       .selectFrom("device")
@@ -89,6 +93,7 @@ const deviceRemovedQuery = (deviceId: DeviceId) =>
       .where("device.id", "=", deviceId)
       .where("device.isDeleted", "=", sqliteTrue)
   )
+)
 
 /**
  * Starts syncing the account's app owner, unless its local copy already
@@ -143,7 +148,7 @@ export const deleteAccountLocalData =
     return await evolu.deleteDatabase()
   }
 
-const accountMasterKeyQuery = (accountId: DeviceAccountId) =>
+const accountMasterKeyQuery = cacheQuery((accountId: DeviceAccountId) =>
   createDeviceQuery((db) =>
     db
       .selectFrom("account")
@@ -152,9 +157,10 @@ const accountMasterKeyQuery = (accountId: DeviceAccountId) =>
       .where("account.masterKey", "is not", null)
       .$narrowType<{ masterKey: KyselyNotNull }>()
   )
+)
 
 /** The device's accounts but `accountId`, removed ones left out. */
-const otherAccountsQuery = (accountId: DeviceAccountId) =>
+const otherAccountsQuery = cacheQuery((accountId: DeviceAccountId) =>
   createDeviceQuery((db) =>
     db
       .selectFrom("account")
@@ -163,6 +169,7 @@ const otherAccountsQuery = (accountId: DeviceAccountId) =>
       .where("account.isDeleted", "is not", sqliteTrue)
       .where("account.masterKey", "is not", null)
   )
+)
 
 /** Removed accounts whose app database may still be on this device. */
 export const removedAccountsWithLocalDataQuery = createDeviceQuery((db) =>
@@ -175,7 +182,7 @@ export const removedAccountsWithLocalDataQuery = createDeviceQuery((db) =>
     .$narrowType<{ masterKey: KyselyNotNull }>()
 )
 
-const pinAttemptIdsQuery = (accountId: DeviceAccountId) =>
+const pinAttemptIdsQuery = cacheQuery((accountId: DeviceAccountId) =>
   createDeviceQuery((db) =>
     db
       .selectFrom("pinAttempt")
@@ -183,8 +190,9 @@ const pinAttemptIdsQuery = (accountId: DeviceAccountId) =>
       .where("accountId", "=", accountId)
       .where("isDeleted", "is not", sqliteTrue)
   )
+)
 
-const pinAttemptBaseIdsQuery = (accountId: DeviceAccountId) =>
+const pinAttemptBaseIdsQuery = cacheQuery((accountId: DeviceAccountId) =>
   createDeviceQuery((db) =>
     db
       .selectFrom("pinAttemptBase")
@@ -192,8 +200,9 @@ const pinAttemptBaseIdsQuery = (accountId: DeviceAccountId) =>
       .where("accountId", "=", accountId)
       .where("isDeleted", "is not", sqliteTrue)
   )
+)
 
-const cashuClaimAttemptIdsQuery = (accountId: DeviceAccountId) =>
+const cashuClaimAttemptIdsQuery = cacheQuery((accountId: DeviceAccountId) =>
   createDeviceQuery((db) =>
     db
       .selectFrom("cashuClaimAttempt")
@@ -201,8 +210,9 @@ const cashuClaimAttemptIdsQuery = (accountId: DeviceAccountId) =>
       .where("accountId", "=", accountId)
       .where("isDeleted", "is not", sqliteTrue)
   )
+)
 
-const cashuKnownMintIdsQuery = (accountId: DeviceAccountId) =>
+const cashuKnownMintIdsQuery = cacheQuery((accountId: DeviceAccountId) =>
   createDeviceQuery((db) =>
     db
       .selectFrom("cashuKnownMint")
@@ -210,17 +220,20 @@ const cashuKnownMintIdsQuery = (accountId: DeviceAccountId) =>
       .where("accountId", "=", accountId)
       .where("isDeleted", "is not", sqliteTrue)
   )
+)
 
-const qerkoTerminalSelectionIdsQuery = (accountId: DeviceAccountId) =>
-  createDeviceQuery((db) =>
-    db
-      .selectFrom("qerkoTerminalSelection")
-      .select("id")
-      .where("accountId", "=", accountId)
-      .where("isDeleted", "is not", sqliteTrue)
-  )
+const qerkoTerminalSelectionIdsQuery = cacheQuery(
+  (accountId: DeviceAccountId) =>
+    createDeviceQuery((db) =>
+      db
+        .selectFrom("qerkoTerminalSelection")
+        .select("id")
+        .where("accountId", "=", accountId)
+        .where("isDeleted", "is not", sqliteTrue)
+    )
+)
 
-const accountEvoluTransportIdsQuery = (accountId: DeviceAccountId) =>
+const accountEvoluTransportIdsQuery = cacheQuery((accountId: DeviceAccountId) =>
   createDeviceQuery((db) =>
     db
       .selectFrom("accountEvoluTransport")
@@ -228,6 +241,7 @@ const accountEvoluTransportIdsQuery = (accountId: DeviceAccountId) =>
       .where("accountId", "=", accountId)
       .where("isDeleted", "is not", sqliteTrue)
   )
+)
 
 /**
  * Removes the account and the device rows kept for it (access/0014): its

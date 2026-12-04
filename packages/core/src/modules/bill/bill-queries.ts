@@ -7,11 +7,11 @@ import {
 
 import { createQuery } from "../../evolu/schema.ts"
 import { quotedAmountSatsSql } from "../shared/claimed-amount.ts"
-import { cacheQueryByLimit } from "../shared/evolu-utils.ts"
+import { cacheQuery } from "../shared/evolu-utils.ts"
 import type { TableId } from "../table/table-types.ts"
 import type { BillId } from "./bill-types.ts"
 
-export const billByIdQuery = (idValue: BillId) =>
+export const billByIdQuery = cacheQuery((idValue: BillId) =>
   createQuery((db) =>
     db
       .selectFrom("bill")
@@ -25,6 +25,7 @@ export const billByIdQuery = (idValue: BillId) =>
         currency: KyselyNotNull
       }>()
   )
+)
 
 /**
  * A cheap, SQL-only approximation of "still open" for list views (the POS
@@ -163,7 +164,7 @@ export const openBillsQuery = createQuery((db) =>
  * table at all, so deleting an occupied table would leave its bill with no
  * tile to reach it from.
  */
-export const openBillsByTableIdQuery = (tableId: TableId) =>
+export const openBillsByTableIdQuery = cacheQuery((tableId: TableId) =>
   createQuery((db) =>
     db
       .selectFrom("bill")
@@ -173,6 +174,7 @@ export const openBillsByTableIdQuery = (tableId: TableId) =>
       .where("closedAt", "is", null)
       .where("isDeleted", "is not", sqliteTrue)
   )
+)
 
 /**
  * A page of the most recent bills, newest first, regardless of status — the
@@ -195,7 +197,7 @@ export const openBillsByTableIdQuery = (tableId: TableId) =>
  * `bill-utils.ts` then re-derives status/coverage from `lines`/
  * `claimedTransactions` with the same pure logic the detail page uses.
  */
-export const latestBillsQuery = cacheQueryByLimit((limit: number) =>
+export const latestBillsQuery = cacheQuery((limit: number) =>
   createQuery((db) =>
     db
       .selectFrom("bill")

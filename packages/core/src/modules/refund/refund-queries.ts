@@ -9,6 +9,7 @@ import type { BillId } from "../bill/bill-types.ts"
 import type { DeviceId } from "../device/device-types.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import { quotedAmountSatsSql } from "../shared/claimed-amount.ts"
+import { cacheQuery } from "../shared/evolu-utils.ts"
 import { type NonEmptyString255, NonNegativeInteger } from "../shared/schema.ts"
 import type { CardSwitchioRefundAttemptId, RefundId } from "./refund-types.ts"
 
@@ -31,7 +32,7 @@ type RefundRequiredColumns = {
   refundedAt: KyselyNotNull
 }
 
-export const refundsByPaymentIdQuery = (paymentId: PaymentId) =>
+export const refundsByPaymentIdQuery = cacheQuery((paymentId: PaymentId) =>
   createQuery((db) =>
     db
       .selectFrom("refund")
@@ -47,6 +48,7 @@ export const refundsByPaymentIdQuery = (paymentId: PaymentId) =>
       .orderBy("refund.id")
       .$narrowType<RefundRequiredColumns>()
   )
+)
 
 /**
  * One refund for its detail screen: the refund with the cash a refund from
@@ -55,7 +57,7 @@ export const refundsByPaymentIdQuery = (paymentId: PaymentId) =>
  * (`refundCardSwitchio`, `refundQerkoTerminal`). A refund written before any
  * of those rows existed reads them as `null`.
  */
-export const refundByIdQuery = (refundId: RefundId) =>
+export const refundByIdQuery = cacheQuery((refundId: RefundId) =>
   createQuery((db) =>
     db
       .selectFrom("refund")
@@ -102,6 +104,7 @@ export const refundByIdQuery = (refundId: RefundId) =>
       .where("refund.refundedAt", "is not", null)
       .$narrowType<RefundRequiredColumns>()
   )
+)
 
 const selectRefundSummaries = (
   db: Parameters<Parameters<typeof createQuery>[0]>[0]
@@ -191,10 +194,11 @@ export const refundSummariesQuery = createQuery((db) =>
   selectRefundSummaries(db)
 )
 
-export const refundSummariesByBillIdQuery = (billId: BillId) =>
+export const refundSummariesByBillIdQuery = cacheQuery((billId: BillId) =>
   createQuery((db) =>
     selectRefundSummaries(db).where("payment.billId", "=", billId)
   )
+)
 
 const selectRefundLines = (
   db: Parameters<Parameters<typeof createQuery>[0]>[0]
@@ -225,21 +229,23 @@ const selectRefundLines = (
       name: KyselyNotNull
     }>()
 
-export const refundLinesByPaymentIdQuery = (paymentId: PaymentId) =>
+export const refundLinesByPaymentIdQuery = cacheQuery((paymentId: PaymentId) =>
   createQuery((db) =>
     selectRefundLines(db).where("refundLine.paymentId", "=", paymentId)
   )
+)
 
 /** The goods lines of one refund, named by their item, for its detail screen. */
-export const refundLinesByRefundIdQuery = (refundId: RefundId) =>
+export const refundLinesByRefundIdQuery = cacheQuery((refundId: RefundId) =>
   createQuery((db) =>
     selectRefundLines(db)
       .where("refundLine.refundId", "=", refundId)
       .orderBy("item.name")
       .orderBy("refundLine.id")
   )
+)
 
-export const refundablePaymentLinesQuery = (paymentId: PaymentId) =>
+export const refundablePaymentLinesQuery = cacheQuery((paymentId: PaymentId) =>
   createQuery((db) =>
     db
       .selectFrom("paymentLine")
@@ -267,23 +273,26 @@ export const refundablePaymentLinesQuery = (paymentId: PaymentId) =>
         name: KyselyNotNull
       }>()
   )
+)
 
-export const otherClaimedPaymentOfBillQuery = (paymentId: PaymentId) =>
-  createQuery((db) =>
-    db
-      .selectFrom("payment as own")
-      .innerJoin("payment as other", "other.billId", "own.billId")
-      .innerJoin("reconciliationClaim", (join) =>
-        join
-          .onRef("reconciliationClaim.paymentId", "=", "other.id")
-          .on("reconciliationClaim.isDeleted", "is not", sqliteTrue)
-      )
-      .select(["other.id"])
-      .where("own.id", "=", paymentId)
-      .where("other.id", "!=", paymentId)
-      .where("other.isDeleted", "is not", sqliteTrue)
-      .limit(1)
-  )
+export const otherClaimedPaymentOfBillQuery = cacheQuery(
+  (paymentId: PaymentId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("payment as own")
+        .innerJoin("payment as other", "other.billId", "own.billId")
+        .innerJoin("reconciliationClaim", (join) =>
+          join
+            .onRef("reconciliationClaim.paymentId", "=", "other.id")
+            .on("reconciliationClaim.isDeleted", "is not", sqliteTrue)
+        )
+        .select(["other.id"])
+        .where("own.id", "=", paymentId)
+        .where("other.id", "!=", paymentId)
+        .where("other.isDeleted", "is not", sqliteTrue)
+        .limit(1)
+    )
+)
 
 const qerkoRefundAttemptColumns = [
   "id",
@@ -310,40 +319,42 @@ type QerkoRefundAttemptRequiredColumns = {
 }
 
 /** The refunds to the card of one payment that have not been written as refunds yet. */
-export const qerkoTerminalRefundAttemptsByPaymentIdQuery = (
-  paymentId: PaymentId
-) =>
-  createQuery((db) =>
-    db
-      .selectFrom("qerkoTerminalRefundAttempt")
-      .select(qerkoRefundAttemptColumns)
-      .where("paymentId", "=", paymentId)
-      .where("isDeleted", "is not", sqliteTrue)
-      .where("transactionId", "is not", null)
-      .where("terminalId", "is not", null)
-      .where("amount", "is not", null)
-      .where("status", "is not", null)
-      .where("startedAt", "is not", null)
-      .orderBy("startedAt", "desc")
-      .orderBy("id")
-      .$narrowType<QerkoRefundAttemptRequiredColumns>()
-  )
+export const qerkoTerminalRefundAttemptsByPaymentIdQuery = cacheQuery(
+  (paymentId: PaymentId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("qerkoTerminalRefundAttempt")
+        .select(qerkoRefundAttemptColumns)
+        .where("paymentId", "=", paymentId)
+        .where("isDeleted", "is not", sqliteTrue)
+        .where("transactionId", "is not", null)
+        .where("terminalId", "is not", null)
+        .where("amount", "is not", null)
+        .where("status", "is not", null)
+        .where("startedAt", "is not", null)
+        .orderBy("startedAt", "desc")
+        .orderBy("id")
+        .$narrowType<QerkoRefundAttemptRequiredColumns>()
+    )
+)
 
-export const qerkoTerminalRefundAttemptByIdQuery = (refundId: RefundId) =>
-  createQuery((db) =>
-    db
-      .selectFrom("qerkoTerminalRefundAttempt")
-      .select(qerkoRefundAttemptColumns)
-      .where("id", "=", refundId)
-      .where("isDeleted", "is not", sqliteTrue)
-      .where("paymentId", "is not", null)
-      .where("transactionId", "is not", null)
-      .where("terminalId", "is not", null)
-      .where("amount", "is not", null)
-      .where("status", "is not", null)
-      .where("startedAt", "is not", null)
-      .$narrowType<QerkoRefundAttemptRequiredColumns>()
-  )
+export const qerkoTerminalRefundAttemptByIdQuery = cacheQuery(
+  (refundId: RefundId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("qerkoTerminalRefundAttempt")
+        .select(qerkoRefundAttemptColumns)
+        .where("id", "=", refundId)
+        .where("isDeleted", "is not", sqliteTrue)
+        .where("paymentId", "is not", null)
+        .where("transactionId", "is not", null)
+        .where("terminalId", "is not", null)
+        .where("amount", "is not", null)
+        .where("status", "is not", null)
+        .where("startedAt", "is not", null)
+        .$narrowType<QerkoRefundAttemptRequiredColumns>()
+    )
+)
 
 /** Every card refund the terminal is still working on, for the sync job. */
 export const pendingQerkoTerminalRefundAttemptsQuery = createQuery((db) =>
@@ -437,46 +448,46 @@ type CardSwitchioRefundAttemptRequiredColumns = {
 }
 
 /** The SwitchioPay refunds to the card of one payment not written as refunds yet, newest first. */
-export const cardSwitchioRefundAttemptsByPaymentIdQuery = (
-  paymentId: PaymentId
-) =>
-  createQuery((db) =>
-    db
-      .selectFrom("cardSwitchioRefundAttempt")
-      .select(cardSwitchioRefundAttemptColumns)
-      .where("paymentId", "=", paymentId)
-      .where("isDeleted", "is not", sqliteTrue)
-      .where("deviceId", "is not", null)
-      .where("transactionId", "is not", null)
-      .where("kind", "is not", null)
-      .where("refundId", "is not", null)
-      .where("amount", "is not", null)
-      .where("status", "is not", null)
-      .where("startedAt", "is not", null)
-      .orderBy("startedAt", "desc")
-      .orderBy("id")
-      .$narrowType<CardSwitchioRefundAttemptRequiredColumns>()
-  )
+export const cardSwitchioRefundAttemptsByPaymentIdQuery = cacheQuery(
+  (paymentId: PaymentId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("cardSwitchioRefundAttempt")
+        .select(cardSwitchioRefundAttemptColumns)
+        .where("paymentId", "=", paymentId)
+        .where("isDeleted", "is not", sqliteTrue)
+        .where("deviceId", "is not", null)
+        .where("transactionId", "is not", null)
+        .where("kind", "is not", null)
+        .where("refundId", "is not", null)
+        .where("amount", "is not", null)
+        .where("status", "is not", null)
+        .where("startedAt", "is not", null)
+        .orderBy("startedAt", "desc")
+        .orderBy("id")
+        .$narrowType<CardSwitchioRefundAttemptRequiredColumns>()
+    )
+)
 
-export const cardSwitchioRefundAttemptByIdQuery = (
-  attemptId: CardSwitchioRefundAttemptId
-) =>
-  createQuery((db) =>
-    db
-      .selectFrom("cardSwitchioRefundAttempt")
-      .select(cardSwitchioRefundAttemptColumns)
-      .where("id", "=", attemptId)
-      .where("isDeleted", "is not", sqliteTrue)
-      .where("paymentId", "is not", null)
-      .where("deviceId", "is not", null)
-      .where("transactionId", "is not", null)
-      .where("kind", "is not", null)
-      .where("refundId", "is not", null)
-      .where("amount", "is not", null)
-      .where("status", "is not", null)
-      .where("startedAt", "is not", null)
-      .$narrowType<CardSwitchioRefundAttemptRequiredColumns>()
-  )
+export const cardSwitchioRefundAttemptByIdQuery = cacheQuery(
+  (attemptId: CardSwitchioRefundAttemptId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("cardSwitchioRefundAttempt")
+        .select(cardSwitchioRefundAttemptColumns)
+        .where("id", "=", attemptId)
+        .where("isDeleted", "is not", sqliteTrue)
+        .where("paymentId", "is not", null)
+        .where("deviceId", "is not", null)
+        .where("transactionId", "is not", null)
+        .where("kind", "is not", null)
+        .where("refundId", "is not", null)
+        .where("amount", "is not", null)
+        .where("status", "is not", null)
+        .where("startedAt", "is not", null)
+        .$narrowType<CardSwitchioRefundAttemptRequiredColumns>()
+    )
+)
 
 /**
  * The attempt a SwitchioPay result belongs to, by the request id it echoes.
@@ -484,35 +495,35 @@ export const cardSwitchioRefundAttemptByIdQuery = (
  * attempt whose approved result only comes back later, and that money did
  * go back to the card (refund/0007).
  */
-export const cardSwitchioRefundAttemptByTransactionIdQuery = (
-  transactionId: NonEmptyString255
-) =>
-  createQuery((db) =>
-    db
-      .selectFrom("cardSwitchioRefundAttempt")
-      .select(cardSwitchioRefundAttemptColumns)
-      .where("transactionId", "=", transactionId)
-      .where("paymentId", "is not", null)
-      .where("deviceId", "is not", null)
-      .where("kind", "is not", null)
-      .where("refundId", "is not", null)
-      .where("amount", "is not", null)
-      .where("status", "is not", null)
-      .where("startedAt", "is not", null)
-      .$narrowType<CardSwitchioRefundAttemptRequiredColumns>()
-  )
+export const cardSwitchioRefundAttemptByTransactionIdQuery = cacheQuery(
+  (transactionId: NonEmptyString255) =>
+    createQuery((db) =>
+      db
+        .selectFrom("cardSwitchioRefundAttempt")
+        .select(cardSwitchioRefundAttemptColumns)
+        .where("transactionId", "=", transactionId)
+        .where("paymentId", "is not", null)
+        .where("deviceId", "is not", null)
+        .where("kind", "is not", null)
+        .where("refundId", "is not", null)
+        .where("amount", "is not", null)
+        .where("status", "is not", null)
+        .where("startedAt", "is not", null)
+        .$narrowType<CardSwitchioRefundAttemptRequiredColumns>()
+    )
+)
 
 /** The attempts one phone launched whose outcome it has not settled yet. */
-export const openCardSwitchioRefundAttemptsByDeviceIdQuery = (
-  deviceId: DeviceId
-) =>
-  createQuery((db) =>
-    db
-      .selectFrom("cardSwitchioRefundAttempt")
-      .select(["id", "transactionId", "status"])
-      .where("deviceId", "=", deviceId)
-      .where("isDeleted", "is not", sqliteTrue)
-      .where("status", "in", ["pending", "unknown"])
-      .where("transactionId", "is not", null)
-      .$narrowType<{ transactionId: KyselyNotNull; status: KyselyNotNull }>()
-  )
+export const openCardSwitchioRefundAttemptsByDeviceIdQuery = cacheQuery(
+  (deviceId: DeviceId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("cardSwitchioRefundAttempt")
+        .select(["id", "transactionId", "status"])
+        .where("deviceId", "=", deviceId)
+        .where("isDeleted", "is not", sqliteTrue)
+        .where("status", "in", ["pending", "unknown"])
+        .where("transactionId", "is not", null)
+        .$narrowType<{ transactionId: KyselyNotNull; status: KyselyNotNull }>()
+    )
+)

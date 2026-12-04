@@ -5,10 +5,11 @@ import {
 } from "@evolu/common"
 
 import { createQuery } from "../../evolu/schema.ts"
+import { cacheQuery } from "../shared/evolu-utils.ts"
 import type { FioPluginId } from "./fio-plugin-types.ts"
 import { fioPluginId } from "./fio-plugin-utils.ts"
 
-export const fioPluginByIdQuery = (idValue: FioPluginId) =>
+export const fioPluginByIdQuery = cacheQuery((idValue: FioPluginId) =>
   createQuery((db) =>
     db
       .selectFrom("fioPlugin")
@@ -26,23 +27,26 @@ export const fioPluginByIdQuery = (idValue: FioPluginId) =>
         isActive: KyselyNotNull
       }>()
   )
+)
 
-export const fioPluginTokensByPluginIdQuery = (fioPluginId: FioPluginId) =>
-  createQuery((db) =>
-    db
-      .selectFrom("fioPluginToken")
-      .selectAll()
-      .where("fioPluginId", "=", fioPluginId)
-      .where("token", "is not", null)
-      .where("isDeleted", "is not", sqliteTrue)
-      .$narrowType<{
-        fioPluginId: KyselyNotNull
-        token: KyselyNotNull
-      }>()
-      .orderBy("createdAt")
-      .orderBy("ownerId")
-      .orderBy("id")
-  )
+export const fioPluginTokensByPluginIdQuery = cacheQuery(
+  (fioPluginId: FioPluginId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("fioPluginToken")
+        .selectAll()
+        .where("fioPluginId", "=", fioPluginId)
+        .where("token", "is not", null)
+        .where("isDeleted", "is not", sqliteTrue)
+        .$narrowType<{
+          fioPluginId: KyselyNotNull
+          token: KyselyNotNull
+        }>()
+        .orderBy("createdAt")
+        .orderBy("ownerId")
+        .orderBy("id")
+    )
+)
 
 export const fiatBankAccountFioPluginQuery = createQuery((db) =>
   db
@@ -62,18 +66,20 @@ export const fiatBankAccountFioPluginQuery = createQuery((db) =>
     }>()
 )
 
-export const fioPluginSyncPointerByPluginIdQuery = (fioPluginId: FioPluginId) =>
-  createQuery((db) =>
-    db
-      .selectFrom("fioPluginSyncPointer")
-      .selectAll()
-      .where("id", "=", fioPluginId)
-      .where("lastSyncedDate", "is not", null)
-      .where("isDeleted", "is not", sqliteTrue)
-      .$narrowType<{
-        lastSyncedDate: KyselyNotNull
-      }>()
-  )
+export const fioPluginSyncPointerByPluginIdQuery = cacheQuery(
+  (fioPluginId: FioPluginId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("fioPluginSyncPointer")
+        .selectAll()
+        .where("id", "=", fioPluginId)
+        .where("lastSyncedDate", "is not", null)
+        .where("isDeleted", "is not", sqliteTrue)
+        .$narrowType<{
+          lastSyncedDate: KyselyNotNull
+        }>()
+    )
+)
 
 export const activeFioPluginsQuery = createQuery((db) =>
   db

@@ -71,7 +71,10 @@ describe("the reservation table is isolated", () => {
 
   test("every query filters by the owner it is handed", () => {
     const queries = read(`${moduleDir}/reservation-queries.ts`)
-    const factories = calls(queries, /\bexport const \w+ = \(/gu)
+    const factories = calls(
+      queries,
+      /\bexport const \w+ = (?:cacheQuery\(\s*)?\(/gu
+    )
     const selects = queries.match(/\bselectFrom\(/gu) ?? []
     const ownerFilters =
       queries.match(
@@ -81,7 +84,7 @@ describe("the reservation table is isolated", () => {
     expect(factories.length).toBeGreaterThan(0)
     expect(
       factories.filter(
-        (factory) => !/^[^(]*\(\s*ownerId: OwnerId\b/u.test(factory)
+        (factory) => !/^[^(]*\((?:\s*\()?\s*ownerId: OwnerId\b/u.test(factory)
       )
     ).toEqual([])
     expect(ownerFilters.length).toBe(selects.length)

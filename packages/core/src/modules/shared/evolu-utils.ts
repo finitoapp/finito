@@ -122,23 +122,37 @@ const randomBytes = createRandomBytes()
 export const createRowId = <Entity extends TypeName>(): Id & Brand<Entity> =>
   createId<never>({ randomBytes }) as Id & Brand<Entity>
 
+/** How many argument lists each cached query factory remembers. */
+const queryCacheSize = 32
+
 /**
- * A query factory that builds each limit's query once. Kysely compiles a
- * query on every call, and an Activity list's page query is large: the
- * payment history's took ~50 ms of Hermes on a PAX A920Pro, paid on every
- * mount of the list. The query is a string, so the cached one is the same
- * query Evolu already holds; the limits a list asks for grow by its page
- * size, so the cache stays small.
+ * A query factory that builds each argument list's query once. Kysely compiles
+ * a query on every call, which a component does on every render and a
+ * screen's preload again: the Activity list's page query took ~50 ms of
+ * Hermes on a PAX A920Pro, and a payment detail's queries ~230 ms per open.
+ * The query is a string, so the cached one is the same query Evolu already
+ * holds. Arguments are keyed by their JSON, which every factory's ids,
+ * numbers, strings, arrays and plain objects survive; the least recently
+ * used list is dropped past `queryCacheSize`.
  */
-export const cacheQueryByLimit = <TQuery>(
-  create: (limit: number) => TQuery
-): ((limit: number) => TQuery) => {
-  const cache = new Map<number, TQuery>()
-  return (limit) => {
-    const cached = cache.get(limit)
-    if (cached !== undefined) return cached
-    const query = create(limit)
-    cache.set(limit, query)
+export const cacheQuery = <TArgs extends ReadonlyArray<unknown>, TQuery>(
+  create: (...args: TArgs) => TQuery
+): ((...args: TArgs) => TQuery) => {
+  const cache = new Map<string, TQuery>()
+  return (...args) => {
+    const key = JSON.stringify(args)
+    const cached = cache.get(key)
+    if (cached !== undefined) {
+      cache.delete(key)
+      cache.set(key, cached)
+      return cached
+    }
+    const query = create(...args)
+    cache.set(key, query)
+    if (cache.size > queryCacheSize) {
+      const oldest = cache.keys().next().value
+      if (oldest !== undefined) cache.delete(oldest)
+    }
     return query
   }
 }

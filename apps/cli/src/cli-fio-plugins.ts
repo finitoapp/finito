@@ -23,6 +23,7 @@ import {
 import { fioPluginTokensByPluginIdQuery } from "@payky/core/modules/fio-plugin/fio-plugin-queries"
 import { FioPluginId } from "@payky/core/modules/fio-plugin/fio-plugin-types"
 import type { EvoluDep } from "@payky/core/modules/shared/evolu-deps"
+import { cacheQuery } from "@payky/core/modules/shared/evolu-utils"
 import {
   DateStringSchema,
   NonEmptyString255Schema,
@@ -66,7 +67,7 @@ const fioPluginsWithTokensQuery = createQuery((db) =>
     .orderBy("fioPlugin.createdAt", "desc")
 )
 
-const fioPluginWithTokensByIdQuery = (id: FioPluginId) =>
+const fioPluginWithTokensByIdQuery = cacheQuery((id: FioPluginId) =>
   createQuery((db) =>
     db
       .selectFrom("fioPlugin")
@@ -90,6 +91,7 @@ const fioPluginWithTokensByIdQuery = (id: FioPluginId) =>
       ])
       .where("fioPlugin.id", "=", id)
   )
+)
 
 export const registerFioPluginsCommand =
   (program: Command): Task<void, never, EvoluDep & EvoluOwnerDep> =>

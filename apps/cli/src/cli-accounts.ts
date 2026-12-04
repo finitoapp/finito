@@ -14,6 +14,7 @@ import {
 } from "@payky/core/modules/account/account-types"
 import { DeviceId } from "@payky/core/modules/device/device-types"
 import type { EvoluDep } from "@payky/core/modules/shared/evolu-deps"
+import { cacheQuery } from "@payky/core/modules/shared/evolu-utils"
 import {
   createMasterKey,
   deriveDefaultSparkWalletSecret,
@@ -73,7 +74,7 @@ const accountsWithDetailsQuery = createQuery((db) =>
     .orderBy("account.name")
 )
 
-const accountWithDetailsByIdQuery = (id: AccountId) =>
+const accountWithDetailsByIdQuery = cacheQuery((id: AccountId) =>
   createQuery((db) =>
     db
       .selectFrom("account")
@@ -110,6 +111,7 @@ const accountWithDetailsByIdQuery = (id: AccountId) =>
       ])
       .where("account.id", "=", id)
   )
+)
 
 const SparkNetworkSchema = z.enum([
   "MAINNET",

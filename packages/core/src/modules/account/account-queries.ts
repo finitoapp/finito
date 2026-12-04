@@ -2,9 +2,10 @@ import { type KyselyNotNull, sqliteTrue } from "@evolu/common"
 import { sql } from "kysely"
 
 import { createQuery } from "../../evolu/schema.ts"
+import { cacheQuery } from "../shared/evolu-utils.ts"
 import type { AccountId } from "./account-types.ts"
 
-export const accountByIdQuery = (idValue: AccountId) =>
+export const accountByIdQuery = cacheQuery((idValue: AccountId) =>
   createQuery((db) =>
     db
       .selectFrom("account")
@@ -17,8 +18,9 @@ export const accountByIdQuery = (idValue: AccountId) =>
         kind: KyselyNotNull
       }>()
   )
+)
 
-export const cashRegisterAccountByIdQuery = (idValue: AccountId) =>
+export const cashRegisterAccountByIdQuery = cacheQuery((idValue: AccountId) =>
   createQuery((db) =>
     db
       .selectFrom("account")
@@ -40,8 +42,9 @@ export const cashRegisterAccountByIdQuery = (idValue: AccountId) =>
         currency: KyselyNotNull
       }>()
   )
+)
 
-export const cardSwitchioAccountByIdQuery = (idValue: AccountId) =>
+export const cardSwitchioAccountByIdQuery = cacheQuery((idValue: AccountId) =>
   createQuery((db) =>
     db
       .selectFrom("account")
@@ -64,8 +67,9 @@ export const cardSwitchioAccountByIdQuery = (idValue: AccountId) =>
         currency: KyselyNotNull
       }>()
   )
+)
 
-export const qerkoTerminalAccountByIdQuery = (idValue: AccountId) =>
+export const qerkoTerminalAccountByIdQuery = cacheQuery((idValue: AccountId) =>
   createQuery((db) =>
     db
       .selectFrom("account")
@@ -91,8 +95,9 @@ export const qerkoTerminalAccountByIdQuery = (idValue: AccountId) =>
         currency: KyselyNotNull
       }>()
   )
+)
 
-export const ibanAccountByIdQuery = (idValue: AccountId) =>
+export const ibanAccountByIdQuery = cacheQuery((idValue: AccountId) =>
   createQuery((db) =>
     db
       .selectFrom("account")
@@ -118,6 +123,7 @@ export const ibanAccountByIdQuery = (idValue: AccountId) =>
         currency: KyselyNotNull
       }>()
   )
+)
 
 /**
  * When an account was last saved: the latest change of its `detail` row,
@@ -267,7 +273,7 @@ export const cardSwitchioAccountQuery = createQuery((db) =>
     }>()
 )
 
-export const qerkoPaymentAccountByIdQuery = (idValue: AccountId) =>
+export const qerkoPaymentAccountByIdQuery = cacheQuery((idValue: AccountId) =>
   createQuery((db) =>
     db
       .selectFrom("account")
@@ -290,6 +296,7 @@ export const qerkoPaymentAccountByIdQuery = (idValue: AccountId) =>
         currency: KyselyNotNull
       }>()
   )
+)
 
 /** The Qerko payment account, enabled or not: there is at most one. */
 export const qerkoPaymentAccountQuery = createQuery((db) =>
@@ -369,7 +376,7 @@ export const cashuAccountQuery = createQuery((db) =>
     .$narrowType<{ name: KyselyNotNull; kind: KyselyNotNull }>()
 )
 
-export const activeCashuAccountByIdQuery = (idValue: AccountId) =>
+export const activeCashuAccountByIdQuery = cacheQuery((idValue: AccountId) =>
   createQuery((db) =>
     db
       .selectFrom("account")
@@ -380,6 +387,7 @@ export const activeCashuAccountByIdQuery = (idValue: AccountId) =>
       .where("account.isDeleted", "is not", sqliteTrue)
       .where("accountCashu.isDeleted", "is not", sqliteTrue)
   )
+)
 
 /** Picked the same way as `fiatBankAccountQuery`. */
 export const lightningAddressAccountQuery = createQuery((db) =>
@@ -417,26 +425,28 @@ export const lightningAddressAccountQuery = createQuery((db) =>
  * A Lightning address account by id, deleted or not: a payment prepared
  * before the address changed still settles to the account it was asked of.
  */
-export const lightningAddressAccountByIdQuery = (idValue: AccountId) =>
-  createQuery((db) =>
-    db
-      .selectFrom("account")
-      .innerJoin(
-        "accountLightningAddress",
-        "accountLightningAddress.id",
-        "account.id"
-      )
-      .select([
-        "account.id",
-        "account.isDeleted",
-        "accountLightningAddress.address",
-      ])
-      .where("account.id", "=", idValue)
-      .where("account.kind", "=", "lightningAddress")
-      .where("accountLightningAddress.isDeleted", "is not", sqliteTrue)
-      .where("accountLightningAddress.address", "is not", null)
-      .$narrowType<{ address: KyselyNotNull }>()
-  )
+export const lightningAddressAccountByIdQuery = cacheQuery(
+  (idValue: AccountId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("account")
+        .innerJoin(
+          "accountLightningAddress",
+          "accountLightningAddress.id",
+          "account.id"
+        )
+        .select([
+          "account.id",
+          "account.isDeleted",
+          "accountLightningAddress.address",
+        ])
+        .where("account.id", "=", idValue)
+        .where("account.kind", "=", "lightningAddress")
+        .where("accountLightningAddress.isDeleted", "is not", sqliteTrue)
+        .where("accountLightningAddress.address", "is not", null)
+        .$narrowType<{ address: KyselyNotNull }>()
+    )
+)
 
 /**
  * Every non-deleted account with the method-specific columns the payment

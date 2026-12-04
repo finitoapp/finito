@@ -3,6 +3,7 @@ import { sqliteTrue } from "@evolu/common"
 
 import { createQuery } from "../../evolu/schema.ts"
 import { quotedAmountSatsSql } from "../shared/claimed-amount.ts"
+import { cacheQuery } from "../shared/evolu-utils.ts"
 import type { BillId } from "./bill-types.ts"
 
 /**
@@ -18,7 +19,7 @@ import type { BillId } from "./bill-types.ts"
  * `claimedTransactionsByBillIdQuery` instead; see `claimedPaymentIdSet`'s
  * doc comment and docs/bill-payment-states.md.
  */
-export const claimedPaymentsByBillIdQuery = (billId: BillId) =>
+export const claimedPaymentsByBillIdQuery = cacheQuery((billId: BillId) =>
   createQuery((db) =>
     db
       .selectFrom("payment")
@@ -37,6 +38,7 @@ export const claimedPaymentsByBillIdQuery = (billId: BillId) =>
         tipAmount: KyselyNotNull
       }>()
   )
+)
 
 /**
  * Every distinct account transaction actively claimed against a payment of
@@ -54,7 +56,7 @@ export const claimedPaymentsByBillIdQuery = (billId: BillId) =>
  * along as the rate `calculateClaimedSum` converts with. See
  * docs/bill-payment-states.md.
  */
-export const claimedTransactionsByBillIdQuery = (billId: BillId) =>
+export const claimedTransactionsByBillIdQuery = cacheQuery((billId: BillId) =>
   createQuery((db) =>
     db
       .selectFrom("payment")
@@ -116,6 +118,7 @@ export const claimedTransactionsByBillIdQuery = (billId: BillId) =>
         currency: KyselyNotNull
       }>()
   )
+)
 
 /**
  * Every non-deleted payment for a bill, with just the fields needed to
@@ -123,7 +126,7 @@ export const claimedTransactionsByBillIdQuery = (billId: BillId) =>
  * whether the bill currently has a live (pending) payment locking it for
  * edits. See docs/bill-payment-states.md.
  */
-export const paymentsByBillIdQuery = (billId: BillId) =>
+export const paymentsByBillIdQuery = cacheQuery((billId: BillId) =>
   createQuery((db) =>
     db
       .selectFrom("payment")
@@ -131,3 +134,4 @@ export const paymentsByBillIdQuery = (billId: BillId) =>
       .where("payment.billId", "=", billId)
       .where("payment.isDeleted", "is not", sqliteTrue)
   )
+)

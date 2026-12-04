@@ -7,7 +7,7 @@ import { createQuery } from "../../evolu/schema.ts"
 import type { BillId } from "../bill/bill-types.ts"
 import type { DeviceId } from "../device/device-types.ts"
 import { quotedAmountSatsSql } from "../shared/claimed-amount.ts"
-import { cacheQueryByLimit } from "../shared/evolu-utils.ts"
+import { cacheQuery } from "../shared/evolu-utils.ts"
 import type { NonEmptyString, NonEmptyString255 } from "../shared/schema.ts"
 import type { PaymentId, QerkoPaymentAttemptId } from "./payment-types.ts"
 
@@ -18,7 +18,7 @@ import type { PaymentId, QerkoPaymentAttemptId } from "./payment-types.ts"
  * no rate to convert back to fiat with. See `calculateClaimedSum` and
  * `quotedAmountSats`.
  */
-export const paymentBillCoverageByIdQuery = (idValue: PaymentId) =>
+export const paymentBillCoverageByIdQuery = cacheQuery((idValue: PaymentId) =>
   createQuery((db) =>
     db
       .selectFrom("payment")
@@ -58,9 +58,10 @@ export const paymentBillCoverageByIdQuery = (idValue: PaymentId) =>
         tipAmount: KyselyNotNull
       }>()
   )
+)
 
 /** A live payment: one deleted (`cli payments delete`) is gone for every action. */
-export const paymentByIdQuery = (idValue: PaymentId) =>
+export const paymentByIdQuery = cacheQuery((idValue: PaymentId) =>
   createQuery((db) =>
     db
       .selectFrom("payment")
@@ -76,6 +77,7 @@ export const paymentByIdQuery = (idValue: PaymentId) =>
         tipAmount: KyselyNotNull
       }>()
   )
+)
 
 /**
  * Every non-deleted payment for a bill, newest first, with the transactions
@@ -92,7 +94,7 @@ export const paymentByIdQuery = (idValue: PaymentId) =>
  * here displayed a payment as paid while it funded nothing. Same reading
  * the editing lock settled on; see `claimedPaymentIdSet`.
  */
-export const paymentsWithClaimsByBillIdQuery = (billId: BillId) =>
+export const paymentsWithClaimsByBillIdQuery = cacheQuery((billId: BillId) =>
   createQuery((db) =>
     db
       .selectFrom("payment")
@@ -137,13 +139,14 @@ export const paymentsWithClaimsByBillIdQuery = (billId: BillId) =>
         createdAt: KyselyNotNull
       }>()
   )
+)
 
 /**
  * The account and invoice identifiers a Spark payment was prepared with, for
  * matching an incoming transfer the same way
  * `sparkReconciliationCandidateByAccountTransactionIdQuery` does.
  */
-export const paymentSparkDetailsByIdQuery = (idValue: PaymentId) =>
+export const paymentSparkDetailsByIdQuery = cacheQuery((idValue: PaymentId) =>
   createQuery((db) =>
     db
       .selectFrom("paymentBtc")
@@ -172,6 +175,7 @@ export const paymentSparkDetailsByIdQuery = (idValue: PaymentId) =>
         amountSats: KyselyNotNull
       }>()
   )
+)
 
 /**
  * The account ids of a payment's prepared methods that never expire on
@@ -182,52 +186,54 @@ export const paymentSparkDetailsByIdQuery = (idValue: PaymentId) =>
  * Lightning *and* cash), so the payment only expires while every prepared
  * method has an expiry window of its own. See docs/bill-payment-states.md.
  */
-export const paymentNonExpiringMethodsByIdQuery = (idValue: PaymentId) =>
-  createQuery((db) =>
-    db
-      .selectFrom("payment")
-      .leftJoin("paymentIban", (join) =>
-        join
-          .onRef("paymentIban.id", "=", "payment.id")
-          .on("paymentIban.isDeleted", "is not", sqliteTrue)
-      )
-      .leftJoin("paymentCashRegister", (join) =>
-        join
-          .onRef("paymentCashRegister.id", "=", "payment.id")
-          .on("paymentCashRegister.isDeleted", "is not", sqliteTrue)
-      )
-      .leftJoin("paymentCardSwitchio", (join) =>
-        join
-          .onRef("paymentCardSwitchio.id", "=", "payment.id")
-          .on("paymentCardSwitchio.isDeleted", "is not", sqliteTrue)
-      )
-      .leftJoin("paymentQerkoTerminal", (join) =>
-        join
-          .onRef("paymentQerkoTerminal.id", "=", "payment.id")
-          .on("paymentQerkoTerminal.isDeleted", "is not", sqliteTrue)
-      )
-      .leftJoin("paymentQerkoPayment", (join) =>
-        join
-          .onRef("paymentQerkoPayment.id", "=", "payment.id")
-          .on("paymentQerkoPayment.isDeleted", "is not", sqliteTrue)
-      )
-      .select([
-        "paymentIban.accountId as ibanAccountId",
-        "paymentCashRegister.accountId as cashRegisterAccountId",
-        "paymentCardSwitchio.accountId as cardAccountId",
-        "paymentQerkoTerminal.accountId as qerkoAccountId",
-        "paymentQerkoPayment.accountId as qerkoPaymentAccountId",
-      ])
-      .where("payment.id", "=", idValue)
-      .where("payment.isDeleted", "is not", sqliteTrue)
-  )
+export const paymentNonExpiringMethodsByIdQuery = cacheQuery(
+  (idValue: PaymentId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("payment")
+        .leftJoin("paymentIban", (join) =>
+          join
+            .onRef("paymentIban.id", "=", "payment.id")
+            .on("paymentIban.isDeleted", "is not", sqliteTrue)
+        )
+        .leftJoin("paymentCashRegister", (join) =>
+          join
+            .onRef("paymentCashRegister.id", "=", "payment.id")
+            .on("paymentCashRegister.isDeleted", "is not", sqliteTrue)
+        )
+        .leftJoin("paymentCardSwitchio", (join) =>
+          join
+            .onRef("paymentCardSwitchio.id", "=", "payment.id")
+            .on("paymentCardSwitchio.isDeleted", "is not", sqliteTrue)
+        )
+        .leftJoin("paymentQerkoTerminal", (join) =>
+          join
+            .onRef("paymentQerkoTerminal.id", "=", "payment.id")
+            .on("paymentQerkoTerminal.isDeleted", "is not", sqliteTrue)
+        )
+        .leftJoin("paymentQerkoPayment", (join) =>
+          join
+            .onRef("paymentQerkoPayment.id", "=", "payment.id")
+            .on("paymentQerkoPayment.isDeleted", "is not", sqliteTrue)
+        )
+        .select([
+          "paymentIban.accountId as ibanAccountId",
+          "paymentCashRegister.accountId as cashRegisterAccountId",
+          "paymentCardSwitchio.accountId as cardAccountId",
+          "paymentQerkoTerminal.accountId as qerkoAccountId",
+          "paymentQerkoPayment.accountId as qerkoPaymentAccountId",
+        ])
+        .where("payment.id", "=", idValue)
+        .where("payment.isDeleted", "is not", sqliteTrue)
+    )
+)
 
 /**
  * The card-terminal row of a payment, read by `payPaymentWithSwitchioCard`
  * for the previous attempt's `unresolvedTransactionId`, and by
  * `resolveSwitchioCardPayment` for the device that attempt went to.
  */
-export const paymentCardSwitchioByIdQuery = (idValue: PaymentId) =>
+export const paymentCardSwitchioByIdQuery = cacheQuery((idValue: PaymentId) =>
   createQuery((db) =>
     db
       .selectFrom("paymentCardSwitchio")
@@ -244,25 +250,26 @@ export const paymentCardSwitchioByIdQuery = (idValue: PaymentId) =>
       .where("accountId", "is not", null)
       .$narrowType<{ accountId: KyselyNotNull }>()
   )
+)
 
 /**
  * The card payments whose last attempt went to this device's SwitchioPay and
  * whose outcome is unknown: the ones this device asks its terminal about
  * (payment/0019).
  */
-export const unresolvedCardSwitchioPaymentsByDeviceIdQuery = (
-  deviceId: DeviceId
-) =>
-  createQuery((db) =>
-    db
-      .selectFrom("paymentCardSwitchio")
-      .select(["id", "unresolvedTransactionId"])
-      .where("deviceId", "=", deviceId)
-      .where("unresolvedTransactionId", "is not", null)
-      .where("isDeleted", "is not", sqliteTrue)
-      .where("accountId", "is not", null)
-      .$narrowType<{ unresolvedTransactionId: KyselyNotNull }>()
-  )
+export const unresolvedCardSwitchioPaymentsByDeviceIdQuery = cacheQuery(
+  (deviceId: DeviceId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("paymentCardSwitchio")
+        .select(["id", "unresolvedTransactionId"])
+        .where("deviceId", "=", deviceId)
+        .where("unresolvedTransactionId", "is not", null)
+        .where("isDeleted", "is not", sqliteTrue)
+        .where("accountId", "is not", null)
+        .$narrowType<{ unresolvedTransactionId: KyselyNotNull }>()
+    )
+)
 
 /**
  * What the SwitchioPay terminal answered for a card payment it approved, as
@@ -270,7 +277,7 @@ export const unresolvedCardSwitchioPaymentsByDeviceIdQuery = (
  * `cardLabel`) and the ids staff match against the terminal's statement.
  * Present on a payment whose card attempt was approved.
  */
-export const paymentCardSwitchioDetailQuery = (idValue: PaymentId) =>
+export const paymentCardSwitchioDetailQuery = cacheQuery((idValue: PaymentId) =>
   createQuery((db) =>
     db
       .selectFrom("paymentCardSwitchio")
@@ -293,6 +300,7 @@ export const paymentCardSwitchioDetailQuery = (idValue: PaymentId) =>
         ])
       )
   )
+)
 
 /**
  * What refunding a SwitchioPay payment to the card needs (payment/0009):
@@ -300,23 +308,25 @@ export const paymentCardSwitchioDetailQuery = (idValue: PaymentId) =>
  * card and when, and the approved attempt's `transactionId`, which a
  * reversal names. Present once the payment was paid on the terminal.
  */
-export const paymentCardSwitchioRefundSourceQuery = (idValue: PaymentId) =>
-  createQuery((db) =>
-    db
-      .selectFrom("paymentCardSwitchio")
-      .select([
-        "id",
-        "accountId",
-        "refundId",
-        "deviceId",
-        "approvedAt",
-        "transactionId",
-      ])
-      .where("id", "=", idValue)
-      .where("isDeleted", "is not", sqliteTrue)
-      .where("accountId", "is not", null)
-      .$narrowType<{ accountId: KyselyNotNull }>()
-  )
+export const paymentCardSwitchioRefundSourceQuery = cacheQuery(
+  (idValue: PaymentId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("paymentCardSwitchio")
+        .select([
+          "id",
+          "accountId",
+          "refundId",
+          "deviceId",
+          "approvedAt",
+          "transactionId",
+        ])
+        .where("id", "=", idValue)
+        .where("isDeleted", "is not", sqliteTrue)
+        .where("accountId", "is not", null)
+        .$narrowType<{ accountId: KyselyNotNull }>()
+    )
+)
 
 /**
  * The Qerko terminal row of a payment: what `startQerkoTerminalPayment` reads
@@ -324,7 +334,7 @@ export const paymentCardSwitchioRefundSourceQuery = (idValue: PaymentId) =>
  * polls.
  */
 /** The Qerko payment row of a payment: present once the method was prepared. */
-export const paymentQerkoPaymentByIdQuery = (idValue: PaymentId) =>
+export const paymentQerkoPaymentByIdQuery = cacheQuery((idValue: PaymentId) =>
   createQuery((db) =>
     db
       .selectFrom("paymentQerkoPayment")
@@ -334,6 +344,7 @@ export const paymentQerkoPaymentByIdQuery = (idValue: PaymentId) =>
       .where("accountId", "is not", null)
       .$narrowType<{ accountId: KyselyNotNull }>()
   )
+)
 
 const qerkoPaymentAttemptColumns = [
   "id",
@@ -351,41 +362,45 @@ const qerkoPaymentAttemptColumns = [
 ] as const
 
 /** One Qerko attempt, by the id `createQerkoPaymentAttemptId` derives. */
-export const qerkoPaymentAttemptByIdQuery = (idValue: QerkoPaymentAttemptId) =>
-  createQuery((db) =>
-    db
-      .selectFrom("qerkoPaymentAttempt")
-      .select(qerkoPaymentAttemptColumns)
-      .where("id", "=", idValue)
-      .where("isDeleted", "is not", sqliteTrue)
-      .where("paymentId", "is not", null)
-      .where("qerkoPaymentId", "is not", null)
-      .where("startedAt", "is not", null)
-      .$narrowType<{
-        paymentId: KyselyNotNull
-        qerkoPaymentId: KyselyNotNull
-        startedAt: KyselyNotNull
-      }>()
-  )
+export const qerkoPaymentAttemptByIdQuery = cacheQuery(
+  (idValue: QerkoPaymentAttemptId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("qerkoPaymentAttempt")
+        .select(qerkoPaymentAttemptColumns)
+        .where("id", "=", idValue)
+        .where("isDeleted", "is not", sqliteTrue)
+        .where("paymentId", "is not", null)
+        .where("qerkoPaymentId", "is not", null)
+        .where("startedAt", "is not", null)
+        .$narrowType<{
+          paymentId: KyselyNotNull
+          qerkoPaymentId: KyselyNotNull
+          startedAt: KyselyNotNull
+        }>()
+    )
+)
 
 /** A payment's Qerko attempts, oldest first: its history in Qerko. */
-export const qerkoPaymentAttemptsByPaymentIdQuery = (idValue: PaymentId) =>
-  createQuery((db) =>
-    db
-      .selectFrom("qerkoPaymentAttempt")
-      .select(qerkoPaymentAttemptColumns)
-      .where("paymentId", "=", idValue)
-      .where("isDeleted", "is not", sqliteTrue)
-      .where("qerkoPaymentId", "is not", null)
-      .where("startedAt", "is not", null)
-      .orderBy("startedAt")
-      .orderBy("id")
-      .$narrowType<{
-        paymentId: KyselyNotNull
-        qerkoPaymentId: KyselyNotNull
-        startedAt: KyselyNotNull
-      }>()
-  )
+export const qerkoPaymentAttemptsByPaymentIdQuery = cacheQuery(
+  (idValue: PaymentId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("qerkoPaymentAttempt")
+        .select(qerkoPaymentAttemptColumns)
+        .where("paymentId", "=", idValue)
+        .where("isDeleted", "is not", sqliteTrue)
+        .where("qerkoPaymentId", "is not", null)
+        .where("startedAt", "is not", null)
+        .orderBy("startedAt")
+        .orderBy("id")
+        .$narrowType<{
+          paymentId: KyselyNotNull
+          qerkoPaymentId: KyselyNotNull
+          startedAt: KyselyNotNull
+        }>()
+    )
+)
 
 /** Every Qerko attempt still in progress, whichever payment it belongs to. */
 export const pendingQerkoPaymentAttemptsQuery = createQuery((db) =>
@@ -405,7 +420,7 @@ export const pendingQerkoPaymentAttemptsQuery = createQuery((db) =>
     }>()
 )
 
-export const paymentQerkoTerminalByIdQuery = (idValue: PaymentId) =>
+export const paymentQerkoTerminalByIdQuery = cacheQuery((idValue: PaymentId) =>
   createQuery((db) =>
     db
       .selectFrom("paymentQerkoTerminal")
@@ -425,6 +440,7 @@ export const paymentQerkoTerminalByIdQuery = (idValue: PaymentId) =>
       .where("accountId", "is not", null)
       .$narrowType<{ accountId: KyselyNotNull }>()
   )
+)
 
 /**
  * Every payment with a Qerko attempt still to be resolved, for the sync job:
@@ -445,37 +461,39 @@ export const pendingQerkoTerminalPaymentsQuery = createQuery((db) =>
 )
 
 /** A payment's Lightning address method, for `syncLightningAddressPayment`. */
-export const paymentLightningAddressByIdQuery = (idValue: PaymentId) =>
-  createQuery((db) =>
-    db
-      .selectFrom("paymentLightningAddress")
-      .select([
-        "id",
-        "accountId",
-        "amountSats",
-        "lnInvoice",
-        "paymentHash",
-        "verifyUrl",
-        "invoiceExpiresAt",
-        "preimage",
-      ])
-      .where("id", "=", idValue)
-      .where("isDeleted", "is not", sqliteTrue)
-      .where("accountId", "is not", null)
-      .where("amountSats", "is not", null)
-      .where("lnInvoice", "is not", null)
-      .where("paymentHash", "is not", null)
-      .where("verifyUrl", "is not", null)
-      .where("invoiceExpiresAt", "is not", null)
-      .$narrowType<{
-        accountId: KyselyNotNull
-        amountSats: KyselyNotNull
-        lnInvoice: KyselyNotNull
-        paymentHash: KyselyNotNull
-        verifyUrl: KyselyNotNull
-        invoiceExpiresAt: KyselyNotNull
-      }>()
-  )
+export const paymentLightningAddressByIdQuery = cacheQuery(
+  (idValue: PaymentId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("paymentLightningAddress")
+        .select([
+          "id",
+          "accountId",
+          "amountSats",
+          "lnInvoice",
+          "paymentHash",
+          "verifyUrl",
+          "invoiceExpiresAt",
+          "preimage",
+        ])
+        .where("id", "=", idValue)
+        .where("isDeleted", "is not", sqliteTrue)
+        .where("accountId", "is not", null)
+        .where("amountSats", "is not", null)
+        .where("lnInvoice", "is not", null)
+        .where("paymentHash", "is not", null)
+        .where("verifyUrl", "is not", null)
+        .where("invoiceExpiresAt", "is not", null)
+        .$narrowType<{
+          accountId: KyselyNotNull
+          amountSats: KyselyNotNull
+          lnInvoice: KyselyNotNull
+          paymentHash: KyselyNotNull
+          verifyUrl: KyselyNotNull
+          invoiceExpiresAt: KyselyNotNull
+        }>()
+    )
+)
 
 /**
  * Every Lightning address invoice not yet proved paid, on a payment nobody
@@ -523,25 +541,25 @@ export const unsettledLightningAddressPaymentsQuery = createQuery((db) =>
  * The payment a terminal request id was launched for — how a result that
  * arrives after Android restarted the app finds its way back.
  */
-export const paymentCardSwitchioByTransactionIdQuery = (
-  transactionId: NonEmptyString255
-) =>
-  createQuery((db) =>
-    db
-      .selectFrom("paymentCardSwitchio")
-      .select(["id", "accountId"])
-      .where("transactionId", "=", transactionId)
-      .where("isDeleted", "is not", sqliteTrue)
-      .where("accountId", "is not", null)
-      .$narrowType<{ accountId: KyselyNotNull }>()
-  )
+export const paymentCardSwitchioByTransactionIdQuery = cacheQuery(
+  (transactionId: NonEmptyString255) =>
+    createQuery((db) =>
+      db
+        .selectFrom("paymentCardSwitchio")
+        .select(["id", "accountId"])
+        .where("transactionId", "=", transactionId)
+        .where("isDeleted", "is not", sqliteTrue)
+        .where("accountId", "is not", null)
+        .$narrowType<{ accountId: KyselyNotNull }>()
+    )
+)
 
 /**
  * The account, amount, and symbol identifiers an IBAN payment was prepared
  * with, for matching an incoming bank transaction the same way
  * `ibanReconciliationCandidateByAccountTransactionIdQuery` does.
  */
-export const paymentIbanDetailsByIdQuery = (idValue: PaymentId) =>
+export const paymentIbanDetailsByIdQuery = cacheQuery((idValue: PaymentId) =>
   createQuery((db) =>
     db
       .selectFrom("payment")
@@ -568,6 +586,7 @@ export const paymentIbanDetailsByIdQuery = (idValue: PaymentId) =>
         accountId: KyselyNotNull
       }>()
   )
+)
 
 /**
  * The payment row behind the payment detail screen. Deliberately separate
@@ -575,7 +594,7 @@ export const paymentIbanDetailsByIdQuery = (idValue: PaymentId) =>
  * for the waiting screen but skips `deviceId`/`tableId`/`updatedAt`, which
  * only the detail screen reads.
  */
-export const paymentDetailQuery = (paymentId: PaymentId) =>
+export const paymentDetailQuery = cacheQuery((paymentId: PaymentId) =>
   createQuery((db) =>
     db
       .selectFrom("payment")
@@ -622,8 +641,9 @@ export const paymentDetailQuery = (paymentId: PaymentId) =>
         createdAt: KyselyNotNull
       }>()
   )
+)
 
-export const paymentReconciliationsQuery = (paymentId: PaymentId) =>
+export const paymentReconciliationsQuery = cacheQuery((paymentId: PaymentId) =>
   createQuery((db) =>
     db
       .selectFrom("reconciliationClaim")
@@ -726,6 +746,7 @@ export const paymentReconciliationsQuery = (paymentId: PaymentId) =>
         transactionOccurredAt: KyselyNotNull
       }>()
   )
+)
 
 /**
  * The most recent payments, newest first — the read model behind the
@@ -758,7 +779,7 @@ export const paymentReconciliationsQuery = (paymentId: PaymentId) =>
  * `limit: pageSize + 1` and slice off the extra row to detect whether more
  * payments remain without a separate count query.
  */
-export const latestPaymentsQuery = cacheQueryByLimit((limit: number) =>
+export const latestPaymentsQuery = cacheQuery((limit: number) =>
   createQuery((db) =>
     db
       .selectFrom("payment")
@@ -1019,7 +1040,7 @@ export const latestPaymentsQuery = cacheQueryByLimit((limit: number) =>
   )
 )
 
-export const paymentRequestQuery = (paymentId: PaymentId) =>
+export const paymentRequestQuery = cacheQuery((paymentId: PaymentId) =>
   createQuery((db) =>
     db
       .selectFrom("payment")
@@ -1123,6 +1144,7 @@ export const paymentRequestQuery = (paymentId: PaymentId) =>
         tipAmount: KyselyNotNull
       }>()
   )
+)
 
 /**
  * Whether this payment has money against it, as one row or none. Joined
@@ -1131,7 +1153,7 @@ export const paymentRequestQuery = (paymentId: PaymentId) =>
  * coverage already ignores it — see `paymentsWithClaimsByBillIdQuery` and
  * `claimedPaymentIdSet` for the same reading elsewhere.
  */
-export const paymentClaimsQuery = (paymentId: PaymentId) =>
+export const paymentClaimsQuery = cacheQuery((paymentId: PaymentId) =>
   createQuery((db) =>
     db
       .selectFrom("reconciliationClaim")
@@ -1146,6 +1168,7 @@ export const paymentClaimsQuery = (paymentId: PaymentId) =>
       .where("accountTransaction.isDeleted", "is not", sqliteTrue)
       .limit(1)
   )
+)
 
 /**
  * Payments of ours this Lightning invoice belongs to, from Spark or from the
@@ -1153,20 +1176,22 @@ export const paymentClaimsQuery = (paymentId: PaymentId) =>
  * (withdraw/0006). Invoices are stored lowercase, as the SDK returns them and
  * as `parseLightningInvoice` gives them.
  */
-export const paymentIdsByLnInvoiceQuery = (lnInvoice: NonEmptyString) =>
-  createQuery((db) =>
-    db
-      .selectFrom("paymentBtcLightning")
-      .select(["paymentBtcLightning.id"])
-      .where("paymentBtcLightning.lnInvoice", "=", lnInvoice)
-      .union(
-        db
-          .selectFrom("paymentLightningAddress")
-          .select(["paymentLightningAddress.id"])
-          .where("paymentLightningAddress.lnInvoice", "=", lnInvoice)
-      )
-      .limit(1)
-  )
+export const paymentIdsByLnInvoiceQuery = cacheQuery(
+  (lnInvoice: NonEmptyString) =>
+    createQuery((db) =>
+      db
+        .selectFrom("paymentBtcLightning")
+        .select(["paymentBtcLightning.id"])
+        .where("paymentBtcLightning.lnInvoice", "=", lnInvoice)
+        .union(
+          db
+            .selectFrom("paymentLightningAddress")
+            .select(["paymentLightningAddress.id"])
+            .where("paymentLightningAddress.lnInvoice", "=", lnInvoice)
+        )
+        .limit(1)
+    )
+)
 
 /**
  * The mint quotes of Payky's Cashu payments: which pending `topup`
@@ -1186,7 +1211,7 @@ export const cashuPaymentQuotesQuery = createQuery((db) =>
 )
 
 /** The receive of a token sent for this payment, once it holds one. */
-export const paymentCashuReceiveQuery = (idValue: PaymentId) =>
+export const paymentCashuReceiveQuery = cacheQuery((idValue: PaymentId) =>
   createQuery((db) =>
     db
       .selectFrom("paymentCashu")
@@ -1194,6 +1219,7 @@ export const paymentCashuReceiveQuery = (idValue: PaymentId) =>
       .where("id", "=", idValue)
       .where("isDeleted", "is not", sqliteTrue)
   )
+)
 
 /**
  * The payments a Cashu token may pay (cashu/0006): every one with a Cashu

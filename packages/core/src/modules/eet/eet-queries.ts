@@ -10,6 +10,7 @@ import type { BillId } from "../bill/bill-types.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import type { RefundId } from "../refund/refund-types.ts"
 import { quotedAmountSatsSql } from "../shared/claimed-amount.ts"
+import { cacheQuery } from "../shared/evolu-utils.ts"
 import type { EetDateTime, EetReversalId, EetSaleId } from "./eet-types.ts"
 import { eetSettingsId } from "./eet-utils.ts"
 
@@ -529,7 +530,7 @@ type EetSaleRequiredColumns = {
   saleAt: KyselyNotNull
 }
 
-export const eetSaleByIdQuery = (saleId: EetSaleId) =>
+export const eetSaleByIdQuery = cacheQuery((saleId: EetSaleId) =>
   createQuery((db) =>
     db
       .selectFrom("eetSale")
@@ -545,8 +546,9 @@ export const eetSaleByIdQuery = (saleId: EetSaleId) =>
       .where("eetSale.saleAt", "is not", null)
       .$narrowType<EetSaleRequiredColumns>()
   )
+)
 
-export const eetSalesByPaymentIdQuery = (paymentId: PaymentId) =>
+export const eetSalesByPaymentIdQuery = cacheQuery((paymentId: PaymentId) =>
   createQuery((db) =>
     db
       .selectFrom("eetSale")
@@ -562,8 +564,9 @@ export const eetSalesByPaymentIdQuery = (paymentId: PaymentId) =>
       .orderBy("eetSale.extraFrom")
       .$narrowType<EetSaleRequiredColumns>()
   )
+)
 
-export const eetSalesByBillIdQuery = (billId: BillId) =>
+export const eetSalesByBillIdQuery = cacheQuery((billId: BillId) =>
   createQuery((db) =>
     db
       .selectFrom("eetSale")
@@ -580,6 +583,7 @@ export const eetSalesByBillIdQuery = (billId: BillId) =>
       .where("eetSale.saleAt", "is not", null)
       .$narrowType<EetSaleRequiredColumns>()
   )
+)
 
 export const unconfirmedEetSalesQuery = createQuery((db) =>
   db
@@ -747,21 +751,24 @@ const selectEetReversals = (
     .where("eetReversal.saleAt", "is not", null)
     .$narrowType<EetReversalRequiredColumns>()
 
-export const eetReversalByIdQuery = (reversalId: EetReversalId) =>
+export const eetReversalByIdQuery = cacheQuery((reversalId: EetReversalId) =>
   createQuery((db) =>
     selectEetReversals(db).where("eetReversal.id", "=", reversalId)
   )
+)
 
-export const eetReversalsByPaymentIdQuery = (paymentId: PaymentId) =>
+export const eetReversalsByPaymentIdQuery = cacheQuery((paymentId: PaymentId) =>
   createQuery((db) =>
     selectEetReversals(db).where("eetReversal.paymentId", "=", paymentId)
   )
+)
 
 /** The storno of one refund, for the refund's detail screen. */
-export const eetReversalByRefundIdQuery = (refundId: RefundId) =>
+export const eetReversalByRefundIdQuery = cacheQuery((refundId: RefundId) =>
   createQuery((db) =>
     selectEetReversals(db).where("eetReversal.refundId", "=", refundId)
   )
+)
 
 export const unconfirmedEetReversalsQuery = createQuery((db) =>
   selectEetReversals(db)

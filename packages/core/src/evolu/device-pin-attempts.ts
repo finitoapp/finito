@@ -4,7 +4,10 @@ import {
   type KyselyNotNull,
   sqliteTrue,
 } from "@evolu/common"
-import { runMutationWithCompletion } from "../modules/shared/evolu-utils.ts"
+import {
+  cacheQuery,
+  runMutationWithCompletion,
+} from "../modules/shared/evolu-utils.ts"
 import {
   NonEmptyString255,
   NonNegativeInteger,
@@ -22,7 +25,7 @@ import {
  * oldest first. Read and written only by the PIN screen and by applying an
  * unblock token.
  */
-export const pinAttemptsQuery = (accountId: DeviceAccountId) =>
+export const pinAttemptsQuery = cacheQuery((accountId: DeviceAccountId) =>
   createDeviceQuery((db) =>
     db
       .selectFrom("pinAttempt")
@@ -35,19 +38,21 @@ export const pinAttemptsQuery = (accountId: DeviceAccountId) =>
       .orderBy("createdAt")
       .$narrowType<{ attemptedAt: KyselyNotNull; target: KyselyNotNull }>()
   )
+)
 
 export type PinAttemptRow = InferRow<ReturnType<typeof pinAttemptsQuery>>
 
 const pinAttemptBaseId = (accountId: DeviceAccountId): PinAttemptBaseId =>
   createIdFromString<"PinAttemptBase">(`payky-pin-attempt-base:${accountId}`)
 
-export const pinAttemptBaseQuery = (accountId: DeviceAccountId) =>
+export const pinAttemptBaseQuery = cacheQuery((accountId: DeviceAccountId) =>
   createDeviceQuery((db) =>
     db
       .selectFrom("pinAttemptBase")
       .select(["unblockToken", "baseCount"])
       .where("id", "=", pinAttemptBaseId(accountId))
   )
+)
 
 export interface PinAttemptLog {
   readonly attempts: ReadonlyArray<PinAttemptRow>

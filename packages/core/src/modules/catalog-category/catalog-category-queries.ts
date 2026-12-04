@@ -2,22 +2,25 @@ import type { KyselyNotNull } from "@evolu/common"
 
 import { createQuery } from "../../evolu/schema.ts"
 import { buildDiacriticInsensitiveSearchCondition } from "../../utils/sql-text-search.ts"
+import { cacheQuery } from "../shared/evolu-utils.ts"
 import type { CatalogCategoryId } from "./catalog-category-types.ts"
 
-export const catalogCategoryByIdQuery = (idValue: CatalogCategoryId) =>
-  createQuery((db) =>
-    db
-      .selectFrom("catalogCategory")
-      .selectAll()
-      .where("id", "=", idValue)
-      .where("name", "is not", null)
-      .where("sortOrder", "is not", null)
-      .where("isDeleted", "is", null)
-      .$narrowType<{
-        name: KyselyNotNull
-        sortOrder: KyselyNotNull
-      }>()
-  )
+export const catalogCategoryByIdQuery = cacheQuery(
+  (idValue: CatalogCategoryId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("catalogCategory")
+        .selectAll()
+        .where("id", "=", idValue)
+        .where("name", "is not", null)
+        .where("sortOrder", "is not", null)
+        .where("isDeleted", "is", null)
+        .$narrowType<{
+          name: KyselyNotNull
+          sortOrder: KyselyNotNull
+        }>()
+    )
+)
 
 export const catalogCategoriesQuery = createQuery((db) =>
   db
@@ -74,31 +77,27 @@ export const catalogCategoriesExistQuery = createQuery((db) =>
  * Pass `limit: pageSize + 1` and slice off the extra row to detect whether
  * more items remain without a separate count query.
  */
-export const catalogCategoriesPageQuery = ({
-  search,
-  limit,
-}: {
-  readonly search: string
-  readonly limit: number
-}) =>
-  createQuery((db) => {
-    let query = db
-      .selectFrom("catalogCategory")
-      .selectAll()
-      .where("name", "is not", null)
-      .where("sortOrder", "is not", null)
-      .where("isDeleted", "is", null)
-      .$narrowType<{
-        name: KyselyNotNull
-        sortOrder: KyselyNotNull
-      }>()
+export const catalogCategoriesPageQuery = cacheQuery(
+  ({ search, limit }: { readonly search: string; readonly limit: number }) =>
+    createQuery((db) => {
+      let query = db
+        .selectFrom("catalogCategory")
+        .selectAll()
+        .where("name", "is not", null)
+        .where("sortOrder", "is not", null)
+        .where("isDeleted", "is", null)
+        .$narrowType<{
+          name: KyselyNotNull
+          sortOrder: KyselyNotNull
+        }>()
 
-    const term = search.trim()
-    if (term !== "") {
-      query = query.where((eb) =>
-        buildDiacriticInsensitiveSearchCondition(eb, ["name"], term)
-      )
-    }
+      const term = search.trim()
+      if (term !== "") {
+        query = query.where((eb) =>
+          buildDiacriticInsensitiveSearchCondition(eb, ["name"], term)
+        )
+      }
 
-    return query.orderBy("sortOrder", "asc").limit(limit)
-  })
+      return query.orderBy("sortOrder", "asc").limit(limit)
+    })
+)

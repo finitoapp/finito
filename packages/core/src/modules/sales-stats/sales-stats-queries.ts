@@ -10,6 +10,7 @@ import type { CatalogItemId } from "../catalog-item/catalog-item-types.ts"
 import type { DeviceId } from "../device/device-types.ts"
 import type { ItemId, ItemLineType } from "../item/item-types.ts"
 import type { RefundMethod } from "../refund/refund-types.ts"
+import { cacheQuery } from "../shared/evolu-utils.ts"
 import {
   type Currency,
   type FiatCurrency,
@@ -109,7 +110,7 @@ const paidPayments = (db: Db, { fromIso, toIso }: StatsRange) =>
  * rows in JS (`sales-stats-utils.ts`); a month is at most 744 rows per
  * currency.
  */
-export const salesByHourQuery = (range: StatsRange) =>
+export const salesByHourQuery = cacheQuery((range: StatsRange) =>
   createQuery((db) =>
     db
       .selectFrom(paidPayments(db, range))
@@ -123,6 +124,7 @@ export const salesByHourQuery = (range: StatsRange) =>
       .groupBy([kyselySql`substr("paid"."createdAt", 1, 13)`, "paid.currency"])
       .orderBy("utcHour")
   )
+)
 export type SalesByHourRow = InferRow<ReturnType<typeof salesByHourQuery>>
 
 /**
@@ -141,7 +143,7 @@ export type SalesByHourRow = InferRow<ReturnType<typeof salesByHourQuery>>
  * (the transaction amounts, tips included): the cash row's is the cash
  * input of `expectedCash`. `count` is distinct payments per method.
  */
-export const salesByMethodQuery = (range: StatsRange) =>
+export const salesByMethodQuery = cacheQuery((range: StatsRange) =>
   createQuery((db) => {
     // The settling method's own quote, as `quotedAmountSats`.
     const quoted = kyselySql<
@@ -230,6 +232,7 @@ export const salesByMethodQuery = (range: StatsRange) =>
       .groupBy(["method", "settlement.currency"])
       .orderBy("method")
   })
+)
 export type SalesByMethodRow = InferRow<ReturnType<typeof salesByMethodQuery>>
 
 /**
@@ -237,7 +240,7 @@ export type SalesByMethodRow = InferRow<ReturnType<typeof salesByMethodQuery>>
  * the refunded payment, split by `method` and `isTip` (1 for a tip refund,
  * which reduces tips; 0 reduces net revenue).
  */
-export const refundsQuery = (range: StatsRange) =>
+export const refundsQuery = cacheQuery((range: StatsRange) =>
   createQuery((db) => {
     const [fromMs, toMs] = msRange(range)
     return db
@@ -261,6 +264,7 @@ export const refundsQuery = (range: StatsRange) =>
       .where("refund.method", "is not", null)
       .groupBy(["currency", "method", "isTip"])
   })
+)
 export type RefundsRow = InferRow<ReturnType<typeof refundsQuery>>
 
 /**
@@ -268,7 +272,7 @@ export type RefundsRow = InferRow<ReturnType<typeof refundsQuery>>
  * device keeps its name here. `deviceId` is `null` for payments a CLI or
  * import wrote without one.
  */
-export const salesByDeviceQuery = (range: StatsRange) =>
+export const salesByDeviceQuery = cacheQuery((range: StatsRange) =>
   createQuery((db) =>
     db
       .selectFrom(paidPayments(db, range))
@@ -288,13 +292,14 @@ export const salesByDeviceQuery = (range: StatsRange) =>
       .groupBy(["paid.deviceId", "paid.currency"])
       .orderBy("gross", "desc")
   )
+)
 export type SalesByDeviceRow = InferRow<ReturnType<typeof salesByDeviceQuery>>
 
 /**
  * Paid sales without a bill — the keypad's — which have no items. They make
  * the "Without item" row of the category breakdown.
  */
-export const keypadSalesQuery = (range: StatsRange) =>
+export const keypadSalesQuery = cacheQuery((range: StatsRange) =>
   createQuery((db) =>
     db
       .selectFrom(paidPayments(db, range))
@@ -308,6 +313,7 @@ export const keypadSalesQuery = (range: StatsRange) =>
       .where(kyselySql<SqlBool>`+"paid"."billId" is null`)
       .groupBy("paid.currency")
   )
+)
 export type KeypadSalesRow = InferRow<ReturnType<typeof keypadSalesQuery>>
 
 /**
@@ -504,7 +510,7 @@ const nettedBillLines = (
  * whose `amount` is below zero: the leaderboard shows discounts apart instead
  * of ranking them as items that lost money (`splitItemSales`).
  */
-export const itemSalesQuery = (range: StatsRange) =>
+export const itemSalesQuery = cacheQuery((range: StatsRange) =>
   createQuery((db) =>
     db
       .selectFrom(nettedBillLines(db, range, "closed"))
@@ -528,6 +534,7 @@ export const itemSalesQuery = (range: StatsRange) =>
       ])
       .orderBy("amount", "desc")
   )
+)
 export type ItemSalesRow = InferRow<ReturnType<typeof itemSalesQuery>>
 
 /**
@@ -540,7 +547,7 @@ export type ItemSalesRow = InferRow<ReturnType<typeof itemSalesQuery>>
  * apart (`splitItemSales`), and summed in here they would lower a category
  * or take "Uncategorized" below zero.
  */
-export const categorySalesQuery = (range: StatsRange) =>
+export const categorySalesQuery = cacheQuery((range: StatsRange) =>
   createQuery((db) =>
     db
       .selectFrom(nettedBillLines(db, range, "closed"))
@@ -567,6 +574,7 @@ export const categorySalesQuery = (range: StatsRange) =>
       .groupBy(["catalogCategory.id", "line.currency"])
       .orderBy("amount", "desc")
   )
+)
 export type CategorySalesRow = InferRow<ReturnType<typeof categorySalesQuery>>
 
 /**
@@ -579,7 +587,7 @@ export type CategorySalesRow = InferRow<ReturnType<typeof categorySalesQuery>>
  * counted from net lines (catalog/0003), which takes `allocateDiscount`'s
  * per-line rounding, not a sum SQL could group.
  */
-export const taxRecapQuery = (range: StatsRange) =>
+export const taxRecapQuery = cacheQuery((range: StatsRange) =>
   createQuery((db) =>
     db
       .selectFrom(nettedBillLines(db, range, "closed"))
@@ -592,6 +600,7 @@ export const taxRecapQuery = (range: StatsRange) =>
       ])
       .groupBy(["line.currency", "line.taxRateId", "line.totalAmount"])
   )
+)
 export type TaxRecapQueryRow = InferRow<ReturnType<typeof taxRecapQuery>>
 
 /**
@@ -603,7 +612,7 @@ export type TaxRecapQueryRow = InferRow<ReturnType<typeof taxRecapQuery>>
  * the net lines to `taxRecapQuery`'s. Discounted bills are few, so their
  * lines cross into JS one by one.
  */
-export const discountedBillLinesQuery = (range: StatsRange) =>
+export const discountedBillLinesQuery = cacheQuery((range: StatsRange) =>
   createQuery((db) =>
     billLinesOf(db, range, "closed")
       .where(hasDiscountLine(kyselySql.ref("bill.id")))
@@ -625,6 +634,7 @@ export const discountedBillLinesQuery = (range: StatsRange) =>
       .orderBy("billLine.ownerId", "asc")
       .orderBy("billLine.id", "asc")
   )
+)
 export type DiscountedBillLineRow = InferRow<
   ReturnType<typeof discountedBillLinesQuery>
 >
@@ -646,7 +656,7 @@ export type SalesSignal = "canceledPayment" | "canceledBill" | "manualIban"
  *   transaction `kind = "iban"`), `claimedAt` in the range: the pattern
  *   access/0002 guards with `confirm`. Manual cash is normal and not here.
  */
-export const signalsQuery = (range: StatsRange) =>
+export const signalsQuery = cacheQuery((range: StatsRange) =>
   createQuery((db) => {
     const [fromMs, toMs] = msRange(range)
     const canceledPayments = db
@@ -702,4 +712,5 @@ export const signalsQuery = (range: StatsRange) =>
 
     return canceledPayments.unionAll(canceledBills).unionAll(manualIban)
   })
+)
 export type SignalsRow = InferRow<ReturnType<typeof signalsQuery>>

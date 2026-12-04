@@ -2,6 +2,7 @@ import { type KyselyNotNull, sqliteTrue } from "@evolu/common"
 
 import { createQuery } from "../../evolu/schema.ts"
 import type { QerkoRole } from "../../integrations/qerko/qerko-client.ts"
+import { cacheQuery } from "../shared/evolu-utils.ts"
 import { qerkoPluginIdByRole } from "./qerko-plugin-utils.ts"
 
 /**
@@ -9,7 +10,7 @@ import { qerkoPluginIdByRole } from "./qerko-plugin-utils.ts"
  * says its role, so the terminal's row, whose `role` predates the column and
  * is null, reads as `terminalPayments`.
  */
-export const qerkoPluginQuery = (role: QerkoRole) =>
+export const qerkoPluginQuery = cacheQuery((role: QerkoRole) =>
   createQuery((db) =>
     db
       .selectFrom("qerkoPlugin")
@@ -31,3 +32,4 @@ export const qerkoPluginQuery = (role: QerkoRole) =>
         country: KyselyNotNull
       }>()
   )
+)
