@@ -96,6 +96,10 @@ gives the rate on whichever device is at hand.
   10 000 Kč, or the choice to issue without one, under `buyer`, optional on
   read like `givenAt`, and a save over a row this version cannot read says
   that the document was started in a newer version of the app.
+- Since `tax-document/0019` the row also holds the items staff named for a
+  payment of part of a bill or for short money, under `namedItems`,
+  optional on read like `buyer`, and a save of the items replaces them
+  whole.
 
 ## Enforced by
 

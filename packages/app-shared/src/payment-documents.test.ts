@@ -4,6 +4,7 @@ import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import type { Money } from "@payky/core/modules/shared/money"
 import { TimestampMs } from "@payky/core/modules/shared/schema"
 import type { RefundDocumentsView } from "@payky/core/modules/tax-document/tax-document-correction-utils"
+import type { ItemNaming } from "@payky/core/modules/tax-document/tax-document-line-utils"
 import type { TaxDocumentId } from "@payky/core/modules/tax-document/tax-document-types"
 import type { PaymentDocumentsView } from "@payky/core/modules/tax-document/tax-document-utils"
 import type { TaxRateId } from "@payky/core/modules/tax-rate/tax-rate-types"
@@ -15,6 +16,7 @@ import {
   cancelRefusal,
   chooseLineRates,
   documentInputRefusal,
+  namedItemsRefusal,
   paymentDocumentNotices,
   pressBehindPermission,
   refundDocumentNotices,
@@ -51,6 +53,23 @@ const issued = (
   owed: { type: "none" },
   ...view,
 })
+
+const fiftyOfTheTiramisu: ItemNaming = {
+  goods: 5_000,
+  whole: [],
+  left: [
+    {
+      itemId: "tiramisu",
+      catalogItemId: null,
+      name: "Tiramisu",
+      quantity: 2,
+      unitAmount: 20_000,
+      amount: 40_000,
+      discount: 0,
+      taxRateId: null,
+    },
+  ],
+}
 
 const notIssuedYet = (owner: DeviceId | null): PaymentDocumentsView => ({
   type: "notIssuedYet",
@@ -141,9 +160,22 @@ describe("paymentDocumentNotices", () => {
     const outsideApp =
       "This document cannot be issued in the app. Issue it outside the app."
 
-    expect(notices({ type: "waits", wait: { reason: "items" } })).toEqual([
+    expect(
+      notices({ type: "waits", wait: { reason: "items", naming: null } })
+    ).toEqual([
       "The document waits: the items this payment paid must be named.",
       outsideApp,
+    ])
+  })
+
+  test("says a document waits for its items, and never sends it outside the app while they can be named here", () => {
+    expect(
+      notices({
+        type: "waits",
+        wait: { reason: "items", naming: fiftyOfTheTiramisu },
+      })
+    ).toEqual([
+      "The document waits: the items this payment paid must be named.",
     ])
   })
 
@@ -184,6 +216,12 @@ describe("paymentDocumentNotices", () => {
     ])
   })
 
+  test("says money that brought no more than its tip brought less than it asked, and nothing more, since no document is owed", () => {
+    expect(notices({ type: "broughtNoGoods" })).toEqual([
+      "The payment brought less than it asked, so no document was issued.",
+    ])
+  })
+
   test("says which device has not issued a document once it can be issued here, and never sends it outside the app", () => {
     expect(notices(notIssuedYet(till), atIssueHere)).toEqual([
       "The document was not issued by this device.",
@@ -200,8 +238,17 @@ describe("paymentDocumentNotices", () => {
   })
 
   test("says a payment brought less than it asked", () => {
-    expect(notices({ type: "broughtLess" })).toEqual([
+    expect(
+      notices({ type: "broughtLess", naming: fiftyOfTheTiramisu })
+    ).toEqual([
       "The payment brought less than it asked, so no document was issued.",
+    ])
+  })
+
+  test("says short money whose items cannot be named here must be documented outside the app", () => {
+    expect(notices({ type: "broughtLess", naming: null })).toEqual([
+      "The payment brought less than it asked, so no document was issued.",
+      "This document cannot be issued in the app. Issue it outside the app.",
     ])
   })
 })
@@ -321,6 +368,33 @@ describe("documentInputRefusal", () => {
       "This document was started in a newer version of Payky. Update the app to change it."
     )
     expect(documentInputRefusal(ok(null))).toBeUndefined()
+  })
+})
+
+describe("namedItemsRefusal", () => {
+  test("says why named items were not saved, and nothing once they were", () => {
+    const paymentId = createIdFromString<"Payment">("payment") as PaymentId
+
+    expect(
+      [
+        err({ type: "UnreadableDocumentInput", paymentId } as const),
+        err({ type: "MalformedItemChoice", paymentId } as const),
+        err({ type: "NoItemsToName", paymentId } as const),
+        err({ type: "ItemPaidByAnotherPayment", paymentId } as const),
+        err({
+          type: "NamedItemsDoNotAddUp",
+          paymentId,
+          stillToName: 5_000,
+        } as const),
+      ].map(namedItemsRefusal)
+    ).toEqual([
+      "paymentDetail.taxDocument.inputFromNewerApp",
+      "app.saveFailed",
+      "paymentDetail.taxDocument.items.noneToName",
+      "paymentDetail.taxDocument.items.paidByAnotherPayment",
+      "paymentDetail.taxDocument.items.doNotAddUp",
+    ])
+    expect(namedItemsRefusal(ok(null))).toBeUndefined()
   })
 })
 

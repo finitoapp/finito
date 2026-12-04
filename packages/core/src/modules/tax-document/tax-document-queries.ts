@@ -250,6 +250,43 @@ const paymentsWithDocumentFacts = (db: AppDatabase) =>
             contentJson: KyselyNotNull
           }>()
       ).as("documentsOfBill"),
+      evoluJsonArrayFrom(
+        expression
+          .selectFrom("taxDocumentInput")
+          .innerJoin(
+            "payment as givenPayment",
+            "givenPayment.id",
+            "taxDocumentInput.paymentId"
+          )
+          .select([
+            "taxDocumentInput.paymentId",
+            "taxDocumentInput.contentJson",
+          ])
+          .whereRef("givenPayment.billId", "=", "payment.billId")
+          .where("taxDocumentInput.isDeleted", "is not", sqliteTrue)
+          .where("taxDocumentInput.paymentId", "is not", null)
+          .where("taxDocumentInput.contentJson", "is not", null)
+          .where((input) =>
+            input.not(
+              input.exists(
+                input
+                  .selectFrom("taxDocument")
+                  .select("taxDocument.id")
+                  .whereRef(
+                    "taxDocument.paymentId",
+                    "=",
+                    "taxDocumentInput.paymentId"
+                  )
+                  .where("taxDocument.isDeleted", "is not", sqliteTrue)
+                  .where(isStandingDocument)
+              )
+            )
+          )
+          .$narrowType<{
+            paymentId: KyselyNotNull
+            contentJson: KyselyNotNull
+          }>()
+      ).as("inputsOfBill"),
     ])
     .where("payment.isDeleted", "is not", sqliteTrue)
     .where("payment.amount", "is not", null)
@@ -540,9 +577,33 @@ const refundsWithCorrectionFacts = (db: AppDatabase) =>
             "refundOfPayment.amount",
             "refundOfPayment.refundedAt",
             "refundOfPayment.isTip",
-            kyselySql<number>`exists (select 1 from "refundLine" where "refundLine"."refundId" = "refundOfPayment"."id" and "refundLine"."isDeleted" is not ${sqliteTrue})`.as(
-              "byItems"
-            ),
+          ])
+          .select((refundOfPayment) => [
+            evoluJsonArrayFrom(
+              refundOfPayment
+                .selectFrom("refundLine as returnedLine")
+                .innerJoin(
+                  "paymentLine as returnedPaymentLine",
+                  "returnedPaymentLine.id",
+                  "returnedLine.paymentLineId"
+                )
+                .select([
+                  "returnedPaymentLine.itemId",
+                  "returnedLine.quantity",
+                  "returnedLine.amount",
+                ])
+                .whereRef("returnedLine.refundId", "=", "refundOfPayment.id")
+                .where("returnedLine.isDeleted", "is not", sqliteTrue)
+                .where("returnedPaymentLine.itemId", "is not", null)
+                .where("returnedLine.quantity", "is not", null)
+                .where("returnedLine.amount", "is not", null)
+                .orderBy("returnedLine.id")
+                .$narrowType<{
+                  itemId: KyselyNotNull
+                  quantity: KyselyNotNull
+                  amount: KyselyNotNull
+                }>()
+            ).as("lines"),
           ])
           .whereRef("refundOfPayment.paymentId", "=", "refund.paymentId")
           .where("refundOfPayment.isDeleted", "is not", sqliteTrue)

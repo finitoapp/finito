@@ -85,6 +85,35 @@ describe("documentPrintout", () => {
     expect(drawnText(rows)).toContain("Polévka dne s domácím chlebem")
   })
 
+  test("draws a part of a line as the printer prints it, beside its rate or with the rate on the next row", () => {
+    const [line] = testDocumentContent().lines
+    if (line === undefined) throw new Error("no line")
+    const rows = documentPrintRows(
+      testDocumentContent({
+        lines: [
+          { ...line, name: "Tiramisu", amount: 5_000, partOf: 40_000 },
+          {
+            ...line,
+            name: "Degustační menu",
+            amount: 125_000,
+            partOf: 1_240_000,
+          },
+        ],
+      }),
+      null,
+      null
+    )
+
+    expect(drawnText(rows)).toEqual(printedOnPaper(rows))
+    expect(drawnText(rows)).toEqual(
+      expect.arrayContaining([
+        "  část 50,00 z 400,00  DPH 21 %",
+        "  část 1 250,00 z 12 400,00",
+        "  DPH 21 %              1 250,00",
+      ])
+    )
+  })
+
   test("draws an image first and the rows after it", () => {
     const rows = documentPrintRows(
       testDocumentContent(),

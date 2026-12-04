@@ -253,12 +253,130 @@ const duplicateCancelled = testCorrectiveDocumentContent({
   refundMethod: null,
 })
 
+const tiramisuLineRefunded = testCorrectiveDocumentContent({
+  seller,
+  number: "K7QM-2027-000049",
+  originalNumber: "K7QM-2027-000047",
+  issuedOn: "2027-03-16",
+  issuedAtTime: "11:05",
+  correctedOn: "2027-03-16",
+  corrects: "linesAndPartOfPayment",
+  lines: [{ ...line("Tiramisu", -1, -5_000, 1200, 0, 20_000), partOf: 40_000 }],
+  recap: [
+    recapRow(2100, -12_397, -2_603, -15_000),
+    recapRow(1200, -4_464, -536, -5_000),
+  ],
+  total: -20_000,
+  refundMethod: "other",
+})
+
 const corrections = [
   croissantRefunded,
   partOfTheDinnerRefunded,
   nonPayersEspressoRefunded,
   duplicateCancelled,
+  tiramisuLineRefunded,
 ]
+
+const pizzaAndPartOfTheTiramisu = testDocumentContent({
+  seller,
+  number: "K7QM-2027-000047",
+  issuedOn: "2027-03-15",
+  issuedAtTime: "20:40",
+  lines: [
+    line("Pizza", 1, 25_000, 2100),
+    { ...line("Tiramisu", 2, 5_000, 1200, 0, 20_000), partOf: 40_000 },
+  ],
+  recap: [
+    recapRow(2100, 20_661, 4_339, 25_000),
+    recapRow(1200, 4_464, 536, 5_000),
+  ],
+  goodsTotal: 30_000,
+  paid: 30_000,
+  paymentMethod: "transfer",
+})
+
+const partOfTheTastingMenu = testDocumentContent({
+  seller,
+  number: "K7QM-2027-000048",
+  issuedOn: "2027-03-15",
+  issuedAtTime: "22:15",
+  lines: [
+    {
+      ...line("Degustační menu", 8, 125_000, 2100, 0, 155_000),
+      partOf: 1_240_000,
+    },
+  ],
+  recap: [recapRow(2100, 103_306, 21_694, 125_000)],
+  goodsTotal: 125_000,
+  paid: 125_000,
+  paymentMethod: "transfer",
+})
+
+const partOfTheDinnerWithItsBuyer = testDocumentContent({
+  ...dinnerWithItsBuyer,
+  number: "K7QM-2027-000050",
+  lines: [
+    {
+      ...line("Degustační menu", 8, 1_100_000, 2100, 0, 155_000),
+      unitAmountWithoutVat: 128_099,
+      partOf: 1_240_000,
+    },
+  ],
+  recap: [recapRow(2100, 909_091, 190_909, 1_100_000)],
+  goodsTotal: 1_100_000,
+  paid: 1_100_000,
+  paymentMethod: "transfer",
+})
+
+const partOfThePartyWithoutABuyer = testDocumentContent({
+  ...partyWithoutABuyer,
+  number: "K7QM-2027-000051",
+  lines: [
+    {
+      ...line("Svatební menu", 20, 1_100_000, null, 0, 125_000),
+      partOf: 2_500_000,
+    },
+  ],
+  goodsTotal: 1_100_000,
+  paid: 1_100_000,
+  paymentMethod: "transfer",
+})
+
+const partWiderThanTheRow = testDocumentContent({
+  ...dinnerWithItsBuyer,
+  number: "K7QM-2027-000052",
+  lines: [
+    {
+      ...line("Svatební hostina", 100, 123_456_789, 2100, 0, 12_345_679),
+      unitAmountWithoutVat: 10_203_040,
+      partOf: 1_234_567_890,
+    },
+  ],
+  recap: [recapRow(2100, 102_030_404, 21_426_385, 123_456_789)],
+  goodsTotal: 123_456_789,
+  paid: 123_456_789,
+  paymentMethod: "transfer",
+})
+
+const partOfTheBanquetCorrected = testCorrectiveDocumentContent({
+  seller,
+  number: "K7QM-2027-000053",
+  originalNumber: "K7QM-2027-000052",
+  issuedOn: "2027-03-16",
+  issuedAtTime: "12:20",
+  correctedOn: "2027-03-16",
+  buyer: dinnerWithItsBuyer.buyer,
+  lines: [
+    {
+      ...line("Banket", -1, -12_500_000, 2100, 0, 1_550_000),
+      partOf: 124_000_000,
+    },
+  ],
+  recap: [recapRow(2100, -10_330_579, -2_169_421, -12_500_000)],
+  total: -12_500_000,
+  refundMethod: "other",
+})
 
 const samples = [
   paidByTransferTheNextDay,
@@ -267,6 +385,12 @@ const samples = [
   dinnerWithItsBuyer,
   dinnerWithWaterAndABook,
   partyWithoutABuyer,
+  pizzaAndPartOfTheTiramisu,
+  partOfTheTastingMenu,
+  partOfTheDinnerWithItsBuyer,
+  partOfThePartyWithoutABuyer,
+  partWiderThanTheRow,
+  partOfTheBanquetCorrected,
   ...corrections,
 ]
 
@@ -678,6 +802,160 @@ Platba: převodem`)
 --------------------------------
 Sazba   Základ      DPH   Celkem
 21 %     99,17    20,83   120,00`)
+  })
+
+  test("a part of a line on a full tax document names its buyer and keeps the line's unit price without VAT under the part", () => {
+    expect(printed(partOfTheDinnerWithItsBuyer)).toBe(`         Kavárna U Lípy
+       Lípa Gastro s.r.o.
+   Dlouhá 12, 110 00 Praha 1
+         IČO: 25596641
+        DIČ: CZ25596641
+  C 123456 vedená u Městského
+         soudu v Praze
+--------------------------------
+         Daňový doklad
+Číslo: K7QM-2027-000050
+Vystaveno: 14. 3. 2027 22:10
+--------------------------------
+Odběratel:
+Firma a.s.
+Dlouhá 1, 110 00 Praha 1
+DIČ: CZ12345678
+--------------------------------
+Degustační menu
+  část 11 000,00 z 12 400,00
+  DPH 21 %             11 000,00
+  bez DPH 1 280,99 za kus
+--------------------------------
+DPH 21 %
+  Základ                9 090,91
+  DPH                   1 909,09
+  Celkem               11 000,00
+--------------------------------
+Celkem              11 000,00 Kč
+Zaplaceno           11 000,00 Kč
+Platba: převodem`)
+  })
+
+  test("a part of a line on a receipt without a buyer states no rate, with the amount on a row of its own", () => {
+    expect(printed(partOfThePartyWithoutABuyer)).toBe(`         Kavárna U Lípy
+       Lípa Gastro s.r.o.
+   Dlouhá 12, 110 00 Praha 1
+         IČO: 25596641
+        DIČ: CZ25596641
+  C 123456 vedená u Městského
+         soudu v Praze
+--------------------------------
+       Doklad o zaplacení
+     Není daňovým dokladem
+Číslo: K7QM-2027-000051
+Vystaveno: 14. 3. 2027 23:10
+--------------------------------
+Svatební menu
+  část 11 000,00 z 25 000,00
+                       11 000,00
+--------------------------------
+Celkem              11 000,00 Kč
+Zaplaceno           11 000,00 Kč
+Platba: převodem`)
+  })
+
+  test("a part wider than the row puts z and the line's whole amount on a row of its own, and never breaks an amount", () => {
+    const rowsOf = (document: TaxDocumentContent) =>
+      printed(document).split("\n")
+
+    expect(rowsOf(partWiderThanTheRow)).toEqual(
+      expect.arrayContaining([
+        "  část 1 234 567,89",
+        "  z 12 345 678,90",
+        "  DPH 21 %          1 234 567,89",
+      ])
+    )
+    expect(rowsOf(partOfTheBanquetCorrected)).toEqual(
+      expect.arrayContaining(["  část -125 000,00", "  z 1 240 000,00"])
+    )
+  })
+
+  test("a simplified document of short money lays a part of a line out as část, the amount paid, z and the line's whole amount, beside its rate", () => {
+    expect(printed(pizzaAndPartOfTheTiramisu)).toBe(`         Kavárna U Lípy
+       Lípa Gastro s.r.o.
+   Dlouhá 12, 110 00 Praha 1
+         IČO: 25596641
+        DIČ: CZ25596641
+  C 123456 vedená u Městského
+         soudu v Praze
+--------------------------------
+   Zjednodušený daňový doklad
+Číslo: K7QM-2027-000047
+Vystaveno: 15. 3. 2027 20:40
+--------------------------------
+Pizza
+  1 x 250,00  DPH 21 %    250,00
+Tiramisu
+  část 50,00 z 400,00  DPH 12 %
+                           50,00
+--------------------------------
+Sazba   Základ      DPH   Celkem
+21 %    206,61    43,39   250,00
+12 %     44,64     5,36    50,00
+--------------------------------
+Celkem                 300,00 Kč
+Zaplaceno              300,00 Kč
+Platba: převodem`)
+  })
+
+  test("a part that leaves no room for its rate moves the rate to the next row, with the amount beside it", () => {
+    expect(printed(partOfTheTastingMenu)).toBe(`         Kavárna U Lípy
+       Lípa Gastro s.r.o.
+   Dlouhá 12, 110 00 Praha 1
+         IČO: 25596641
+        DIČ: CZ25596641
+  C 123456 vedená u Městského
+         soudu v Praze
+--------------------------------
+   Zjednodušený daňový doklad
+Číslo: K7QM-2027-000048
+Vystaveno: 15. 3. 2027 22:15
+--------------------------------
+Degustační menu
+  část 1 250,00 z 12 400,00
+  DPH 21 %              1 250,00
+--------------------------------
+Sazba   Základ      DPH   Celkem
+21 %  1 033,06   216,94 1 250,00
+--------------------------------
+Celkem               1 250,00 Kč
+Zaplaceno            1 250,00 Kč
+Platba: převodem`)
+  })
+
+  test("a refund of a line the document lists a part of prints the part back and the rest as Vrácení části platby", () => {
+    expect(printed(tiramisuLineRefunded)).toBe(`         Kavárna U Lípy
+       Lípa Gastro s.r.o.
+   Dlouhá 12, 110 00 Praha 1
+         IČO: 25596641
+        DIČ: CZ25596641
+  C 123456 vedená u Městského
+         soudu v Praze
+--------------------------------
+     Opravný daňový doklad
+Číslo: K7QM-2027-000049
+K dokladu: K7QM-2027-000047
+Vystaveno: 16. 3. 2027 11:05
+Den opravy: 16. 3. 2027
+Důvod: Vrácení platby
+--------------------------------
+Tiramisu
+  část -50,00 z 400,00  DPH 12 %
+                          -50,00
+Vrácení části platby
+--------------------------------
+Sazba   Základ      DPH   Celkem
+21 %   -123,97   -26,03  -150,00
+12 %    -44,64    -5,36   -50,00
+--------------------------------
+Rozdíl celkem         -200,00 Kč
+Vráceno: jinak`)
   })
 
   test("holds all 40 lines of a long document, with its seller, recap and totals", () => {

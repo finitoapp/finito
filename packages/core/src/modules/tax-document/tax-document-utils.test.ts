@@ -15,6 +15,7 @@ import {
   testTill,
   testTransactionId,
 } from "../../testing/tax-documents.ts"
+import type { ItemId } from "../item/item-types.ts"
 import { Dic } from "../legal-entity/legal-entity-types.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import type { RefundId } from "../refund/refund-types.ts"
@@ -23,9 +24,11 @@ import {
   NonNegativeInteger,
   TimestampMs,
 } from "../shared/schema.ts"
+import type { PaymentDocumentFactsRow } from "./tax-document-queries.ts"
 import type {
   CorrectiveDocumentContent,
   GivenBuyer,
+  NamedItem,
   TaxDocumentId,
 } from "./tax-document-types.ts"
 import {
@@ -37,6 +40,7 @@ import {
   documentEetCode,
   documentMarksAt,
   issueHereFrom,
+  itemsToName,
   offersIssueHere,
   registeredBuyer,
   surplusCorrectionIds,
@@ -87,7 +91,7 @@ describe("derivePaymentDocumentState", () => {
       derivePaymentDocumentState(
         keypadSale({ claims: [testFactsRowClaim("card", { amount: 3_000 })] })
       )
-    ).toEqual({ type: "broughtLess" })
+    ).toMatchObject({ type: "broughtLess", naming: { goods: 3_000 } })
   })
 
   test("a payment of a bill waits for named items while another document of the bill cannot be read", () => {
@@ -108,7 +112,7 @@ describe("derivePaymentDocumentState", () => {
       derivePaymentDocumentState(
         toPaymentDocumentFacts(rest, testAccountDocumentFacts())
       )
-    ).toEqual({ type: "waits", wait: { reason: "items" } })
+    ).toEqual({ type: "waits", wait: { reason: "items", naming: null } })
   })
 
   test("waits for the identity, for a rate and for the buyer", () => {
@@ -215,6 +219,412 @@ describe("derivePaymentDocumentState", () => {
     expect(derivePaymentDocumentState(givenAt(2_500))).toMatchObject({
       ownerCouldIssueAt: 2_500,
     })
+  })
+})
+
+const pizzaBill = "pizza-bill" as NonNullable<PaymentDocumentFactsRow["billId"]>
+
+const frozenLine = (
+  name: string,
+  quantity: number,
+  totalAmount: number,
+  type: PaymentDocumentFactsRow["frozenLines"][number]["type"] = "catalogItem"
+): PaymentDocumentFactsRow["frozenLines"][number] =>
+  ({
+    itemId: createIdFromString<"Item">(name) as ItemId,
+    catalogItemId: null,
+    type,
+    quantity,
+    totalAmount,
+    discountShare: null,
+    name,
+    unitAmount: totalAmount / quantity,
+    taxRateId: testStandardRate,
+  }) as PaymentDocumentFactsRow["frozenLines"][number]
+
+const pizzasBeersAndTiramisus = [
+  frozenLine("Pizza", 2, 50_000),
+  frozenLine("Pivo", 5, 30_000),
+  frozenLine("Tiramisu", 2, 40_000),
+]
+
+const onePizzaAndFiftyOfTheTiramisu: ReadonlyArray<NamedItem> = [
+  {
+    by: "pieces",
+    itemId: createIdFromString<"Item">("Pizza"),
+    quantity: 1,
+    amount: 25_000,
+    discount: 0,
+  },
+  {
+    by: "amount",
+    itemId: createIdFromString<"Item">("Tiramisu"),
+    amount: 5_000,
+  },
+]
+
+const namedOnThePhone = (namedItems: ReadonlyArray<NamedItem>) =>
+  z.encode(TaxDocumentInputJson, {
+    deviceId: testPhone,
+    givenAt: TimestampMs(2_500),
+    lineRates: [],
+    namedItems: [...namedItems],
+  })
+
+const transferOf = (amount: number, claimedAt = 2_000) =>
+  testFactsRowClaim(`transfer-${amount}-${claimedAt}`, {
+    amount,
+    claimedAt,
+    kind: "iban",
+  })
+
+const thirtyCrownsOfTwelveHundred = testPaymentDocumentFactsRow({
+  name: "short",
+  billId: pizzaBill,
+  amount: NonNegativeInteger(120_000),
+  claims: [transferOf(30_000)],
+  frozenLines: pizzasBeersAndTiramisus,
+})
+
+const ofThePizzaBill = (row: PaymentDocumentFactsRow) =>
+  toPaymentDocumentFacts(row, testAccountDocumentFacts({ vatPayer: true }))
+
+describe("derivePaymentDocumentState: named items", () => {
+  test("waits for named items when the lines do not add up to the payment's goods", () => {
+    const eightHundredOfTwelveHundred = testPaymentDocumentFactsRow({
+      billId: pizzaBill,
+      amount: NonNegativeInteger(80_000),
+      claims: [testFactsRowClaim("card", { amount: 80_000 })],
+      frozenLines: pizzasBeersAndTiramisus,
+    })
+
+    expect(
+      derivePaymentDocumentState(ofThePizzaBill(eightHundredOfTwelveHundred))
+    ).toMatchObject({
+      type: "waits",
+      wait: {
+        reason: "items",
+        naming: {
+          goods: 80_000,
+          left: [
+            { name: "Pizza", quantity: 2, amount: 50_000 },
+            { name: "Pivo", quantity: 5, amount: 30_000 },
+            { name: "Tiramisu", quantity: 2, amount: 40_000 },
+          ],
+        },
+      },
+    })
+  })
+
+  test("short money waits for what it paid to be named, and the 300 Kč named as 1× Pizza and 50 Kč of the Tiramisu is documented for 300,00 by the device that named it", () => {
+    expect(
+      derivePaymentDocumentState(ofThePizzaBill(thirtyCrownsOfTwelveHundred))
+    ).toMatchObject({ type: "broughtLess", naming: { goods: 30_000 } })
+
+    const named = derivePaymentDocumentState(
+      ofThePizzaBill({
+        ...thirtyCrownsOfTwelveHundred,
+        inputJson: namedOnThePhone(onePizzaAndFiftyOfTheTiramisu),
+      })
+    )
+
+    expect(named).toMatchObject({
+      type: "due",
+      owner: testPhone,
+      draft: {
+        kind: "simplifiedTaxDocument",
+        lines: [
+          { name: "Pizza", quantity: 1, amount: 25_000 },
+          { name: "Tiramisu", amount: 5_000, partOf: 40_000 },
+        ],
+        recap: [{ base: 24_793, tax: 5_207, total: 30_000 }],
+        goodsTotal: 30_000,
+        overpayment: 0,
+        paid: 30_000,
+        paymentMethod: "transfer",
+      },
+    })
+  })
+
+  test("the rest of 900 Kč after the 300 Kč named as 1× Pizza and 50 Kč of the Tiramisu lists 1× Pizza, 5× Pivo and 350 Kč of the Tiramisu, issued by its own owner", () => {
+    const rest = testPaymentDocumentFactsRow({
+      name: "rest",
+      billId: pizzaBill,
+      amount: NonNegativeInteger(90_000),
+      claims: [testFactsRowClaim("card", { amount: 90_000, claimedAt: 3_000 })],
+      frozenLines: pizzasBeersAndTiramisus,
+      inputsOfBill: [
+        {
+          paymentId: thirtyCrownsOfTwelveHundred.id,
+          contentJson: namedOnThePhone(onePizzaAndFiftyOfTheTiramisu),
+        },
+      ],
+    })
+
+    expect(derivePaymentDocumentState(ofThePizzaBill(rest))).toMatchObject({
+      type: "due",
+      owner: testTill,
+      draft: {
+        lines: [
+          { name: "Pizza", quantity: 1, amount: 25_000 },
+          { name: "Pivo", quantity: 5, amount: 30_000 },
+          { name: "Tiramisu", amount: 35_000, partOf: 40_000 },
+        ],
+        goodsTotal: 90_000,
+      },
+    })
+    expect(
+      itemsToName(
+        derivePaymentDocumentState(
+          ofThePizzaBill({
+            ...rest,
+            claims: [transferOf(50_000, 3_000)],
+          })
+        )
+      )?.left
+    ).toMatchObject([
+      { name: "Pizza", quantity: 1 },
+      { name: "Pivo", quantity: 5 },
+      { name: "Tiramisu", amount: 35_000, partOf: 40_000 },
+    ])
+  })
+
+  test("the rest waits while the items of another payment of its bill cannot be read, and another payment's input that names no items takes nothing", () => {
+    const restBeside = (contentJson: string) =>
+      ofThePizzaBill(
+        testPaymentDocumentFactsRow({
+          billId: pizzaBill,
+          amount: NonNegativeInteger(90_000),
+          claims: [testFactsRowClaim("card", { amount: 90_000 })],
+          frozenLines: pizzasBeersAndTiramisus,
+          inputsOfBill: [
+            { paymentId: thirtyCrownsOfTwelveHundred.id, contentJson },
+          ],
+        })
+      )
+
+    expect(
+      derivePaymentDocumentState(
+        restBeside(
+          JSON.stringify({
+            deviceId: testPhone,
+            lineRates: [],
+            namedItems: [{ by: "weight", itemId: "Pizza", grams: 300 }],
+          })
+        )
+      )
+    ).toEqual({ type: "waits", wait: { reason: "items", naming: null } })
+    expect(
+      derivePaymentDocumentState(
+        restBeside(
+          z.encode(TaxDocumentInputJson, {
+            deviceId: testPhone,
+            lineRates: [],
+            buyer: "none",
+          })
+        )
+      )
+    ).toMatchObject({
+      type: "waits",
+      wait: { reason: "items", naming: { goods: 90_000 } },
+    })
+    expect(
+      itemsToName(
+        derivePaymentDocumentState(
+          restBeside(
+            z.encode(TaxDocumentInputJson, {
+              deviceId: testPhone,
+              lineRates: [],
+            })
+          )
+        )
+      )?.left
+    ).toHaveLength(3)
+  })
+
+  test("a payment of a bill whose every line another payment paid has nothing to name, and waits", () => {
+    const wholeBill: ReadonlyArray<NamedItem> = pizzasBeersAndTiramisus.map(
+      (line) => ({
+        by: "pieces",
+        itemId: line.itemId,
+        quantity: line.quantity,
+        amount: line.totalAmount,
+        discount: 0,
+      })
+    )
+    const second = testPaymentDocumentFactsRow({
+      billId: pizzaBill,
+      amount: NonNegativeInteger(30_000),
+      claims: [testFactsRowClaim("card", { amount: 30_000 })],
+      frozenLines: pizzasBeersAndTiramisus,
+      inputsOfBill: [
+        {
+          paymentId: thirtyCrownsOfTwelveHundred.id,
+          contentJson: namedOnThePhone(wholeBill),
+        },
+      ],
+    })
+
+    expect(derivePaymentDocumentState(ofThePizzaBill(second))).toEqual({
+      type: "waits",
+      wait: { reason: "items", naming: null },
+    })
+  })
+
+  test("named items that another payment's named items took since wait for the items to be named again", () => {
+    const short = ofThePizzaBill({
+      ...thirtyCrownsOfTwelveHundred,
+      inputJson: namedOnThePhone(onePizzaAndFiftyOfTheTiramisu),
+      inputsOfBill: [
+        {
+          paymentId: createIdFromString<"Payment">("other") as PaymentId,
+          contentJson: namedOnThePhone([
+            {
+              by: "pieces",
+              itemId: createIdFromString<"Item">("Pizza"),
+              quantity: 2,
+              amount: 50_000,
+              discount: 0,
+            },
+          ]),
+        },
+      ],
+    })
+
+    expect(derivePaymentDocumentState(short)).toMatchObject({
+      type: "broughtLess",
+      naming: { goods: 30_000 },
+    })
+  })
+
+  test("short money that brought no more than its tip gets no document and offers nothing, and money above its tip is named", () => {
+    const withATip = (brought: number) =>
+      derivePaymentDocumentState(
+        ofThePizzaBill({
+          ...thirtyCrownsOfTwelveHundred,
+          tipAmount: NonNegativeInteger(5_000),
+          claims: [transferOf(brought)],
+        })
+      )
+
+    expect(withATip(5_000)).toEqual({ type: "broughtNoGoods" })
+    expect(withATip(5_001)).toMatchObject({
+      type: "broughtLess",
+      naming: { goods: 1 },
+    })
+  })
+
+  test("short money whose goods lines left cannot reach what it brought cannot be named here, and can once they reach it", () => {
+    const pizzaAndATip = [
+      frozenLine("Pizza", 1, 25_000),
+      frozenLine("Spropitné", 1, 10_000, "tip"),
+    ]
+    const transferFor = (brought: number) =>
+      derivePaymentDocumentState(
+        ofThePizzaBill(
+          testPaymentDocumentFactsRow({
+            billId: pizzaBill,
+            amount: NonNegativeInteger(35_000),
+            claims: [transferOf(brought)],
+            frozenLines: pizzaAndATip,
+          })
+        )
+      )
+
+    expect(transferFor(30_000)).toEqual({ type: "broughtLess", naming: null })
+    expect(transferFor(20_000)).toMatchObject({
+      type: "broughtLess",
+      naming: { goods: 20_000, left: [{ name: "Pizza", amount: 25_000 }] },
+    })
+  })
+
+  test("a tip line is never named and stays with the rest of the bill", () => {
+    const pizzaAndATip = [
+      frozenLine("Pizza", 1, 25_000),
+      frozenLine("Spropitné", 1, 10_000, "tip"),
+    ]
+    const twoHundredOfThePizza: ReadonlyArray<NamedItem> = [
+      {
+        by: "amount",
+        itemId: createIdFromString<"Item">("Pizza"),
+        amount: 20_000,
+      },
+    ]
+    const short = testPaymentDocumentFactsRow({
+      name: "short",
+      billId: pizzaBill,
+      amount: NonNegativeInteger(35_000),
+      claims: [transferOf(20_000)],
+      frozenLines: pizzaAndATip,
+      inputJson: namedOnThePhone(twoHundredOfThePizza),
+    })
+    const rest = testPaymentDocumentFactsRow({
+      name: "rest",
+      billId: pizzaBill,
+      amount: NonNegativeInteger(15_000),
+      claims: [testFactsRowClaim("card", { amount: 15_000, claimedAt: 3_000 })],
+      frozenLines: pizzaAndATip,
+      inputsOfBill: [
+        {
+          paymentId: short.id,
+          contentJson: namedOnThePhone(twoHundredOfThePizza),
+        },
+      ],
+    })
+
+    expect(derivePaymentDocumentState(ofThePizzaBill(short))).toMatchObject({
+      type: "due",
+      draft: {
+        lines: [{ name: "Pizza", amount: 20_000, partOf: 25_000 }],
+        tipLines: [],
+        goodsTotal: 20_000,
+      },
+    })
+    expect(derivePaymentDocumentState(ofThePizzaBill(rest))).toMatchObject({
+      type: "due",
+      draft: {
+        lines: [{ name: "Pizza", amount: 5_000, partOf: 25_000 }],
+        tipLines: [{ amount: 10_000 }],
+        goodsTotal: 5_000,
+      },
+    })
+  })
+
+  test("a payment first claimed before the documents moment gets none and offers no naming, also when more is claimed after it", () => {
+    const claimedBefore = ofThePizzaBill({
+      ...thirtyCrownsOfTwelveHundred,
+      claims: [transferOf(30_000, 500), transferOf(90_000, 3_000)],
+    })
+
+    expect(derivePaymentDocumentState(claimedBefore)).toEqual({ type: "none" })
+    expect(
+      derivePaymentDocumentState(
+        ofThePizzaBill({
+          ...thirtyCrownsOfTwelveHundred,
+          claims: [transferOf(30_000, 500)],
+        })
+      )
+    ).toEqual({ type: "none" })
+  })
+})
+
+describe("itemsToName", () => {
+  test("offers the items of a part payment and of short money, and nothing for any other state", () => {
+    const naming = {
+      goods: 30_000,
+      whole: [],
+      left: [],
+    }
+
+    expect(
+      itemsToName({ type: "waits", wait: { reason: "items", naming } })
+    ).toBe(naming)
+    expect(itemsToName({ type: "broughtLess", naming })).toBe(naming)
+    expect(
+      itemsToName({ type: "waits", wait: { reason: "items", naming: null } })
+    ).toBeNull()
+    expect(itemsToName({ type: "waits", wait: { reason: "buyer" } })).toBeNull()
+    expect(itemsToName({ type: "none" })).toBeNull()
   })
 })
 
@@ -377,6 +787,33 @@ describe("derivePaymentDocumentsView", () => {
         }),
       })
     ).toMatchObject({ type: "issued", moneyWithoutDocument: 3_000 })
+  })
+
+  test("leaves the document of short money as it was, and says the 900 Kč claimed after it has none", () => {
+    const shortMoneysDocument = testIssuedDocumentRow(
+      testDocumentContent({
+        settlement: {
+          accountTransactionId: transferOf(30_000).accountTransactionId,
+          coveredTransactionIds: [transferOf(30_000).accountTransactionId],
+        },
+      })
+    )
+
+    expect(
+      view({
+        documents: [shortMoneysDocument],
+        facts: ofThePizzaBill({
+          ...thirtyCrownsOfTwelveHundred,
+          claims: [transferOf(30_000), transferOf(90_000, 4_000)],
+          inputJson: namedOnThePhone(onePizzaAndFiftyOfTheTiramisu),
+        }),
+      })
+    ).toMatchObject({
+      type: "issued",
+      documents: [{ content: { number: "K7QM-2027-000042" } }],
+      moneyWithoutDocument: 90_000,
+      owed: { type: "none" },
+    })
   })
 
   test("says how much money arrived after the document", () => {
@@ -664,7 +1101,7 @@ describe("derivePaymentDocumentsView", () => {
           claims: [testFactsRowClaim("card", { amount: 3_000 })],
         }),
       })
-    ).toEqual({ type: "broughtLess" })
+    ).toMatchObject({ type: "broughtLess", naming: { goods: 3_000 } })
     expect(
       view({
         facts: keypadSale({
@@ -831,11 +1268,15 @@ describe("derivePaymentDocumentMarks", () => {
       name: "without-rate",
       keypadTaxRateId: null,
     })
+    const broughtLess = testPaymentDocumentFactsRow({
+      name: "brought-less",
+      claims: [transferOf(3_000)],
+    })
     const twice = createIdFromString<"Payment">("twice") as PaymentId
 
     expect(
       derivePaymentDocumentMarks({
-        undocumented: [withoutRate],
+        undocumented: [withoutRate, broughtLess],
         twiceDocumented: [{ paymentId: twice }],
         twiceCorrected: [],
         account: testAccountDocumentFacts({ vatPayer: true }),

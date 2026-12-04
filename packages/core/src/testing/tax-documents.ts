@@ -89,17 +89,19 @@ export const testFactsRowClaim = (
     amount = 12_000,
     claimedAt = 2_000,
     deviceId = testTill,
+    kind = "cardSwitchio",
   }: {
     readonly amount?: number
     readonly claimedAt?: number
     readonly deviceId?: DeviceId | null
+    readonly kind?: FactsRowClaim["kind"]
   } = {}
 ) =>
   ({
     accountTransactionId: testTransactionId(name),
     deviceId,
     claimedAt: TimestampMs(claimedAt),
-    kind: "cardSwitchio",
+    kind,
     amount,
     currency: "CZK",
     paymentAmountSats: null,
@@ -127,6 +129,7 @@ export const testPaymentDocumentFactsRow = ({
   claims: claims as PaymentDocumentFactsRow["claims"],
   frozenLines: [],
   documentsOfBill: [],
+  inputsOfBill: [],
   inputJson: null,
   ...row,
 })

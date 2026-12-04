@@ -82,6 +82,7 @@ import {
   PositiveNumber,
   TimestampMsSchema,
 } from "@payky/core/modules/shared/schema"
+import { claimTransferByHand } from "@payky/core/testing/documents"
 import { router } from "expo-router"
 import type { createStore } from "jotai"
 import type { SetStateAction } from "react"
@@ -576,6 +577,15 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
         { ...options, owner: run.deps.evoluOwner }
       )
     )
+    return undefined
+  },
+
+  claimTransferByHand: async (run, params, { deviceId }) => {
+    await claimTransferByHand(run, {
+      paymentId: PaymentId.parse(params.paymentId),
+      amount: z.coerce.number().int().positive().parse(params.amount),
+      deviceId,
+    })
     return undefined
   },
 

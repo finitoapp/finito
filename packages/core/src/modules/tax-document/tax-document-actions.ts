@@ -3,6 +3,7 @@ import {
   type LockManagerDep,
   type MutationOptions,
   ok,
+  type Result,
   type Run,
   type Task,
 } from "@evolu/common"
@@ -37,6 +38,11 @@ import {
   toRefundCorrectionFacts,
 } from "./tax-document-correction-utils.ts"
 import {
+  choicesAreWellFormed,
+  nameChoice,
+  netOfNamedItems,
+} from "./tax-document-line-utils.ts"
+import {
   createTaxDocumentId,
   formatDocumentNumber,
   nextSerial,
@@ -60,6 +66,7 @@ import type {
 import type {
   DocumentBuyer,
   GivenLineRate,
+  ItemChoice,
   SaleDocumentDraft,
   SeriesCode,
   TaxDocumentContent,
@@ -76,6 +83,7 @@ import {
   derivePaymentDocumentMarks,
   derivePaymentDocumentState,
   issueHereFrom,
+  itemsToName,
   offersIssueHere,
   type PaymentDocumentFacts,
   readSaleDocumentContent,
@@ -401,27 +409,34 @@ export type UnreadableDocumentInputError = ReturnType<
   typeof createUnreadableDocumentInputError
 >
 
+type GivenInput = Partial<
+  Pick<TaxDocumentInput, "lineRates" | "buyer" | "namedItems">
+>
+
 const giveDocumentInput =
-  (
+  <E = never>(
     paymentId: PaymentId,
-    given: Partial<Pick<TaxDocumentInput, "lineRates" | "buyer">>
+    give: (facts: PaymentDocumentFacts) => Result<GivenInput, E>,
+    whenNoDocumentIsOwed: Result<null, E> = ok(null)
   ): Task<
     TaxDocumentId | null,
-    UnreadableDocumentInputError,
+    UnreadableDocumentInputError | E,
     TaxDocumentIssuingDeps
   > =>
   async (run) =>
     await underIssuingLock(run, async () => {
       const { evolu, evoluOwner, deviceId, date } = run.deps
       const facts = await run.ok(loadUndocumentedPayment(paymentId))
-      if (facts === null) return ok(null)
+      if (facts === null) return whenNoDocumentIsOwed
       if (facts.unreadableInput) {
         return err(createUnreadableDocumentInputError({ paymentId }))
       }
+      const given = give(facts)
+      if (!given.ok) return given
       const input: TaxDocumentInput = {
         lineRates: [],
         ...facts.input,
-        ...given,
+        ...given.value,
         deviceId,
         givenAt: date.now().getTime(),
       }
@@ -462,7 +477,7 @@ export const giveLineRates = ({
   TaxDocumentId | null,
   UnreadableDocumentInputError,
   TaxDocumentIssuingDeps
-> => giveDocumentInput(paymentId, { lineRates: [...lineRates] })
+> => giveDocumentInput(paymentId, () => ok({ lineRates: [...lineRates] }))
 
 export const giveBuyer = ({
   paymentId,
@@ -475,9 +490,9 @@ export const giveBuyer = ({
   UnreadableDocumentInputError,
   TaxDocumentIssuingDeps
 > =>
-  giveDocumentInput(paymentId, {
-    buyer: { name: buyer.name, seat: buyer.seat, dic: buyer.dic },
-  })
+  giveDocumentInput(paymentId, () =>
+    ok({ buyer: { name: buyer.name, seat: buyer.seat, dic: buyer.dic } })
+  )
 
 export const issueWithoutBuyer = (
   paymentId: PaymentId
@@ -485,7 +500,72 @@ export const issueWithoutBuyer = (
   TaxDocumentId | null,
   UnreadableDocumentInputError,
   TaxDocumentIssuingDeps
-> => giveDocumentInput(paymentId, { buyer: "none" })
+> => giveDocumentInput(paymentId, () => ok({ buyer: "none" }))
+
+const createMalformedItemChoiceError = defineError("MalformedItemChoice")<{
+  readonly paymentId: PaymentId
+}>()
+export type MalformedItemChoiceError = ReturnType<
+  typeof createMalformedItemChoiceError
+>
+
+const createNoItemsToNameError = defineError("NoItemsToName")<{
+  readonly paymentId: PaymentId
+}>()
+export type NoItemsToNameError = ReturnType<typeof createNoItemsToNameError>
+
+const createItemPaidByAnotherPaymentError = defineError(
+  "ItemPaidByAnotherPayment"
+)<{ readonly paymentId: PaymentId }>()
+export type ItemPaidByAnotherPaymentError = ReturnType<
+  typeof createItemPaidByAnotherPaymentError
+>
+
+const createNamedItemsDoNotAddUpError = defineError("NamedItemsDoNotAddUp")<{
+  readonly paymentId: PaymentId
+  readonly stillToName: number
+}>()
+export type NamedItemsDoNotAddUpError = ReturnType<
+  typeof createNamedItemsDoNotAddUpError
+>
+
+type NamingRefusal =
+  | MalformedItemChoiceError
+  | NoItemsToNameError
+  | ItemPaidByAnotherPaymentError
+  | NamedItemsDoNotAddUpError
+
+export type NameItemsError = UnreadableDocumentInputError | NamingRefusal
+
+export const nameItems = ({
+  paymentId,
+  choices,
+}: {
+  readonly paymentId: PaymentId
+  readonly choices: ReadonlyArray<ItemChoice>
+}): Task<TaxDocumentId | null, NameItemsError, TaxDocumentIssuingDeps> =>
+  giveDocumentInput<NamingRefusal>(
+    paymentId,
+    (facts) => {
+      if (!choicesAreWellFormed(choices)) {
+        return err(createMalformedItemChoiceError({ paymentId }))
+      }
+      const naming = itemsToName(derivePaymentDocumentState(facts))
+      if (naming === null) return err(createNoItemsToNameError({ paymentId }))
+      const namedItems = choices.flatMap((choice) => {
+        const named = nameChoice(naming, choice)
+        return named === null ? [] : [named]
+      })
+      if (namedItems.length < choices.length) {
+        return err(createItemPaidByAnotherPaymentError({ paymentId }))
+      }
+      const stillToName = naming.goods - netOfNamedItems(namedItems)
+      return stillToName === 0
+        ? ok({ namedItems })
+        : err(createNamedItemsDoNotAddUpError({ paymentId, stillToName }))
+    },
+    err(createNoItemsToNameError({ paymentId }))
+  )
 
 export const issueDueTaxDocuments =
   (): Task<void, never, TaxDocumentIssuingDeps & SeenDueDocumentsDep> =>

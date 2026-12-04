@@ -16,17 +16,26 @@ export interface SettlementClaim {
   readonly money: number
 }
 
-export interface Settlement {
+export interface CoveredClaims {
   readonly claim: SettlementClaim
   readonly coveredTransactionIds: ReadonlyArray<AccountTransactionId>
-  readonly settledAt: TimestampMs
   readonly brought: number
+}
+
+export interface Settlement extends CoveredClaims {
+  readonly settledAt: TimestampMs
 }
 
 export type PaymentSettlement =
   | { readonly type: "notPaid" }
-  | { readonly type: "broughtLess"; readonly brought: number }
-  | ({ readonly type: "settled" } & Settlement)
+  | ({
+      readonly type: "broughtLess"
+      readonly firstPaidAt: TimestampMs
+    } & CoveredClaims)
+  | ({
+      readonly type: "settled"
+      readonly firstPaidAt: TimestampMs
+    } & Settlement)
 
 type SettledPayment = Pick<
   PaymentRow,
@@ -59,28 +68,40 @@ export const derivePaymentSettlement = (
   const readsCanceled =
     payment.canceledAt !== null && payment.confirmedPaidAt === null
   const ordered = claimsInOrder(claims)
-  if (readsCanceled || ordered.length === 0) return { type: "notPaid" }
+  const [first] = ordered
+  if (readsCanceled || first === undefined) return { type: "notPaid" }
 
+  const readsPaidFrom = (claim: SettlementClaim): TimestampMs =>
+    payment.confirmedPaidAt !== null &&
+    payment.confirmedPaidAt > claim.claimedAt
+      ? payment.confirmedPaidAt
+      : claim.claimedAt
   const goods = calculatePaymentBaseAmount(payment)
   let brought = 0
   for (const [index, claim] of ordered.entries()) {
     brought += claim.money
     if (brought - payment.tipAmount >= goods) {
-      const confirmedLater =
-        payment.confirmedPaidAt !== null &&
-        payment.confirmedPaidAt > claim.claimedAt
       return {
         type: "settled",
+        firstPaidAt: readsPaidFrom(first),
         claim,
         coveredTransactionIds: ordered
           .slice(0, index + 1)
           .map((covered) => covered.accountTransactionId),
         brought,
-        settledAt: confirmedLater ? payment.confirmedPaidAt : claim.claimedAt,
+        settledAt: readsPaidFrom(claim),
       }
     }
   }
-  return { type: "broughtLess", brought }
+  return {
+    type: "broughtLess",
+    firstPaidAt: readsPaidFrom(first),
+    claim: first,
+    coveredTransactionIds: ordered.map(
+      (covered) => covered.accountTransactionId
+    ),
+    brought,
+  }
 }
 
 export const moneyOutsideDocuments = (
@@ -96,7 +117,7 @@ export const moneyOutsideDocuments = (
 
 export const documentOwner = (
   payment: Pick<PaymentRow, "deviceId">,
-  settlement: Settlement,
+  settlement: Pick<CoveredClaims, "claim">,
   input: Pick<TaxDocumentInput, "deviceId"> | null
 ): DeviceId | null =>
   input?.deviceId ?? settlement.claim.deviceId ?? payment.deviceId

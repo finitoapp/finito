@@ -51,14 +51,30 @@ const amountOnTheRight = (
     ? [left(text + amount.padStart(RECEIPT_LINE_WIDTH - text.length))]
     : [left(text), left(amount.padStart(RECEIPT_LINE_WIDTH))]
 
+const whatWasPaid = (line: DocumentTextLine): ReadonlyArray<TextRow> => {
+  const rate =
+    line.rate === null ? "" : `  ${documentRecapColumns.vat} ${line.rate}`
+  if (line.part === null) {
+    return amountOnTheRight(
+      `  ${line.quantity} x ${line.unitPrice}${rate}`,
+      line.amount
+    )
+  }
+  const part = `  ${line.part.paid} ${line.part.ofTheLine}`
+  if (part.length + rate.length <= RECEIPT_LINE_WIDTH) {
+    return amountOnTheRight(part + rate, line.amount)
+  }
+  return [
+    ...(part.length <= RECEIPT_LINE_WIDTH
+      ? [left(part)]
+      : [left(`  ${line.part.paid}`), left(`  ${line.part.ofTheLine}`)]),
+    ...amountOnTheRight(rate, line.amount),
+  ]
+}
+
 const lineRows = (line: DocumentTextLine): ReadonlyArray<PrintRow> => [
   ...wrapPrintLine(line.name).map(left),
-  ...amountOnTheRight(
-    `  ${line.quantity} x ${line.unitPrice}${
-      line.rate === null ? "" : `  ${documentRecapColumns.vat} ${line.rate}`
-    }`,
-    line.amount
-  ),
+  ...whatWasPaid(line),
   ...(line.unitPriceWithoutVat === null
     ? []
     : [left(`  ${line.unitPriceWithoutVat}`)]),

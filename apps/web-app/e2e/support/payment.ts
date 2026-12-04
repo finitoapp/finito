@@ -238,6 +238,21 @@ export async function markIbanPaid(
     .waitFor()
 }
 
+export async function claimTransferByHand(
+  page: Page,
+  amount: number
+): Promise<void> {
+  const paymentId = getPaymentIdFromUrl(page)
+
+  await page.waitForFunction(
+    () => typeof window.__e2eClaimTransferByHand === "function"
+  )
+  await page.evaluate(
+    ([id, value]) => window.__e2eClaimTransferByHand?.(id, value),
+    [paymentId, amount] as const
+  )
+}
+
 /**
  * `startBillWithCoffee`, then begins a cash payment for it, skipping the tip
  * screen — shared setup for specs that need a bill mid-payment (coverage-

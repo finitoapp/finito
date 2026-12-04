@@ -283,15 +283,17 @@ and its claims bring at least its goods, its `amount` less its `tipAmount`,
 each claimed transaction counted once and the tip taken off the money once.
 The settlement is the claim that first covers the goods, and its moment is
 that claim's `claimedAt`, or `confirmedPaidAt` when staff confirmed a
-canceled payment later (`derivePaymentSettlement`).
+canceled payment later (`derivePaymentSettlement`). A payment is judged
+against the documents moment by the moment it first read Paid: its first
+claim, or `confirmedPaidAt` when that came later (`firstPaidAt`).
 
 | Payment | Document |
 |---|---|
 | pending, expired, canceled without money | none |
 | canceled, money claimed | none while it reads Canceled, one once `confirmPaymentPaidDespiteCancellation` ran |
-| paid, claims below its goods | none, the payment detail says it brought less than it asked |
-| paid, claims cover its goods at or after the documents moment | one, issued for that settlement |
-| settled before the documents moment | none |
+| paid, claims below its goods | one for the money it brought less its tip, once staff names what that money paid. Until then the payment detail says it brought less than it asked and offers the items, or says to issue the document outside the app where they cannot be named here |
+| paid, claims cover its goods, first paid at or after the documents moment | one, issued for that settlement |
+| first paid before the documents moment | none, also when a later claim settles it |
 | already documented, more money claimed | the document stays and the money gets none; the payment detail says how much arrived without one |
 
 A document is not a state either. It never touches the payment, its claims
@@ -316,12 +318,22 @@ owner offers it too, and a payment the CLI created waits for that press
 ([`tax-document/0013`](decisions/tax-document/)).
 
 **What a bill's payment paid.** Its frozen `paymentLine` rows, less the
-lines the bill's other documents list, matched by `item` id. A document is
-issued only when what is left adds up to the payment's goods. So the
-documents of one bill never state more than the bill, a rest payment waits
-until the earlier payment has its document, and a payment of part of a bill
-waits for its items to be named
+lines the bill's other documents list and the items named for another
+payment of the bill whose document is still to come, matched by `item` id.
+A document is issued only when what is left adds up to the payment's
+goods. So the documents of one bill never state more than the bill, a rest
+payment waits until the earlier payment has its document or its named
+items, and a payment of part of a bill waits for its items to be named
 ([`tax-document/0005`](decisions/tax-document/)).
+
+**Named items.** On the payment detail staff names what a payment of part
+of a bill, or short money, paid: whole pieces of a line or an amount of
+it, adding up to what the payment took for goods. They are part of the
+payment's input row. The device where staff named them owns the document
+and issues it in the same step when nothing else holds it, and they count
+as paid by that payment from the moment they are named. The rest of a
+line paid by amount is itself an amount of it, printed as "část 350,00 z
+400,00" ([`tax-document/0019`](decisions/tax-document/)).
 
 **Above 10 000 Kč.** A VAT payer's document waits for its buyer. With the
 buyer staff saves it is a "Daňový doklad" that names the buyer, and without
@@ -345,7 +357,9 @@ standing document for a payment issues none.
 goods gets a corrective document of its own, of the kind its original
 calls for: an "Opravný daňový doklad" of a tax document, a "Doklad o
 vrácení platby" of a receipt ([`tax-document/0017`](decisions/tax-document/)).
-A refund of the tip gets none.
+A refund of the tip gets none. A refund by items corrects each line by no
+more than the document lists of it, and the rest as a refund by amount
+([`tax-document/0019`](decisions/tax-document/)).
 
 ## Bill vertical
 

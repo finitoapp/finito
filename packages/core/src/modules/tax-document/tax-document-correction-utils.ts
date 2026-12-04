@@ -79,7 +79,7 @@ export interface RefundSummary {
   readonly amount: number
   readonly refundedAt: TimestampMs
   readonly isTip: boolean
-  readonly byItems: boolean
+  readonly lines: ReadonlyArray<ReturnedLine>
 }
 
 export interface OriginalDocument {
@@ -106,35 +106,70 @@ const negatedRecapRow = (row: DocumentRecapRow): DocumentRecapRow => ({
   total: negated(row.total),
 })
 
+type Deduction = Pick<CorrectiveDocumentContent, "lines" | "recap" | "total">
+
+interface ListedOfLine {
+  readonly quantity: number
+  readonly net: number
+}
+
+const listedOfLine = (
+  original: SaleDocumentContent,
+  earlierCorrections: ReadonlyArray<Deduction>,
+  itemId: string
+): ListedOfLine => {
+  const rows = [
+    ...original.lines,
+    ...earlierCorrections.flatMap((correction) => correction.lines),
+  ].filter((line) => line.itemId === itemId)
+  return {
+    quantity: sum(rows.map((line) => line.quantity)),
+    net: sum(rows.map((line) => line.amount + line.discount)),
+  }
+}
+
+interface ReturnedLineOutcome {
+  readonly corrected: DocumentLine | null
+  readonly beyondTheLine: number
+}
+
 const returnedLines = (
   original: SaleDocumentContent,
+  earlierCorrections: ReadonlyArray<Deduction>,
   holdings: ReadonlyArray<Holding>,
   lines: ReadonlyArray<ReturnedLine>
-): ReadonlyArray<DocumentLine> => {
-  const left = new Map(
+): ReadonlyArray<ReturnedLineOutcome> => {
+  const rateLeft = new Map(
     holdings.map((holding) => [holding.ratePercentage, holding.total])
   )
-  return lines.flatMap((returned) => {
+  return lines.map((returned) => {
     const line = original.lines.find(
       (listed) => listed.itemId === returned.itemId
     )
-    if (line === undefined) return []
-    const holding = left.get(line.ratePercentage) ?? 0
-    const net = Math.min(returned.amount, holding)
-    if (net <= 0) return []
-    left.set(line.ratePercentage, holding - net)
+    if (line === undefined) {
+      return { corrected: null, beyondTheLine: returned.amount }
+    }
+    const listed = listedOfLine(original, earlierCorrections, returned.itemId)
+    const rate = rateLeft.get(line.ratePercentage) ?? 0
+    const net = Math.min(Math.max(0, returned.amount), listed.net, rate)
+    const quantity = Math.min(returned.quantity, listed.quantity)
+    if (net <= 0 || quantity <= 0) {
+      return { corrected: null, beyondTheLine: returned.amount }
+    }
+    rateLeft.set(line.ratePercentage, rate - net)
     const discountBack = Math.min(
       net,
-      Math.round((negated(line.discount) * returned.quantity) / line.quantity)
+      Math.round((negated(line.discount) * quantity) / line.quantity)
     )
-    return [
-      {
+    return {
+      corrected: {
         ...line,
-        quantity: returned.quantity,
+        quantity,
         amount: net + discountBack,
         discount: negated(discountBack),
       },
-    ]
+      beyondTheLine: returned.amount - net,
+    }
   })
 }
 
@@ -204,7 +239,100 @@ const recapOfPartOfPayment = (
         ]
   )
 
-const correctionOf = (
+const correctedByAmount = ({
+  holdings,
+  returned,
+  aboveGoodsLeft,
+  returnsEverything,
+}: {
+  readonly holdings: ReadonlyArray<Holding>
+  readonly returned: number
+  readonly aboveGoodsLeft: number
+  readonly returnsEverything: boolean
+}): {
+  readonly total: number
+  readonly recap: ReadonlyArray<DocumentRecapRow>
+} => {
+  const stillHeld = sum(holdings.map((holding) => Math.max(0, holding.total)))
+  const total = returnsEverything
+    ? stillHeld
+    : Math.min(Math.max(0, returned - aboveGoodsLeft), stillHeld)
+  return {
+    total,
+    recap:
+      total === stillHeld
+        ? recapOfAllItHolds(holdings)
+        : recapOfPartOfPayment(holdings, total).map(
+            withinWhatItHolds(holdings)
+          ),
+  }
+}
+
+const recapPerRate = (
+  rows: ReadonlyArray<DocumentRecapRow>
+): ReadonlyArray<DocumentRecapRow> =>
+  [...Map.groupBy(rows, (row) => row.ratePercentage).values()]
+    .flatMap(([first, ...rest]) =>
+      first === undefined
+        ? []
+        : [
+            {
+              ...first,
+              base: first.base + sum(rest.map((row) => row.base)),
+              tax: first.tax + sum(rest.map((row) => row.tax)),
+              total: first.total + sum(rest.map((row) => row.total)),
+            },
+          ]
+    )
+    .sort((higher, lower) => lower.ratePercentage - higher.ratePercentage)
+
+interface LinesTakenBack {
+  readonly lines: ReadonlyArray<DocumentLine>
+  readonly recap: ReadonlyArray<DocumentRecapRow>
+  readonly total: number
+  readonly beyondTheLines: number
+}
+
+const takeBackTheLines = (
+  original: SaleDocumentContent,
+  earlierCorrections: ReadonlyArray<Deduction>,
+  refundLines: ReadonlyArray<ReturnedLine>
+): LinesTakenBack => {
+  const holdings = holdingsOf(original, earlierCorrections)
+  const returned = returnedLines(
+    original,
+    earlierCorrections,
+    holdings,
+    refundLines
+  )
+  const lines = returned.flatMap(({ corrected }) =>
+    corrected === null ? [] : [corrected]
+  )
+  return {
+    lines,
+    recap: recapOf(lines).map(withinWhatItHolds(holdings)),
+    total: sum(lines.map((line) => line.amount + line.discount)),
+    beyondTheLines: sum(returned.map((line) => line.beyondTheLine)),
+  }
+}
+
+const asDeduction = ({ lines, recap, total }: LinesTakenBack): Deduction => ({
+  lines: lines.map(negatedLine),
+  recap: recap.map(negatedRecapRow),
+  total: negated(total),
+})
+
+const whatItCorrects = (
+  ofTheLines: LinesTakenBack,
+  byAmountTotal: number
+): CorrectiveDocumentContent["corrects"] => {
+  if (byAmountTotal === 0) return "lines"
+  return ofTheLines.lines.length === 0
+    ? "partOfPayment"
+    : "linesAndPartOfPayment"
+}
+
+const correctiveDraft = (
   original: SaleDocumentContent,
   returned: Pick<
     CorrectiveDocumentDraft,
@@ -237,7 +365,7 @@ export const draftRefundCorrection = ({
   refund,
 }: {
   readonly original: SaleDocumentContent
-  readonly earlierCorrections: ReadonlyArray<CorrectiveDocumentContent>
+  readonly earlierCorrections: ReadonlyArray<Deduction>
   readonly aboveGoodsLeft: number
   readonly returnsEverything: boolean
   readonly refund: RefundWithLines
@@ -251,36 +379,48 @@ export const draftRefundCorrection = ({
   } as const
 
   if (refund.lines.length > 0) {
-    const lines = returnedLines(original, holdings, refund.lines)
-    const total = sum(lines.map((line) => line.amount + line.discount))
-    return total === 0
-      ? null
-      : correctionOf(original, {
-          ...byRefund,
-          corrects: "lines",
-          lines,
-          recap: recapOf(lines).map(withinWhatItHolds(holdings)),
-          total,
-        })
+    const ofTheLines = takeBackTheLines(
+      original,
+      earlierCorrections,
+      refund.lines
+    )
+    const byAmount =
+      ofTheLines.beyondTheLines > 0
+        ? correctedByAmount({
+            holdings: holdingsOf(original, [
+              ...earlierCorrections,
+              asDeduction(ofTheLines),
+            ]),
+            returned: ofTheLines.beyondTheLines,
+            aboveGoodsLeft,
+            returnsEverything,
+          })
+        : { total: 0, recap: [] }
+    const total = ofTheLines.total + byAmount.total
+    if (total === 0) return null
+    return correctiveDraft(original, {
+      ...byRefund,
+      corrects: whatItCorrects(ofTheLines, byAmount.total),
+      lines: ofTheLines.lines,
+      recap: recapPerRate([...ofTheLines.recap, ...byAmount.recap]),
+      total,
+    })
   }
 
-  const stillHeld = sum(holdings.map((holding) => Math.max(0, holding.total)))
-  const corrected = returnsEverything
-    ? stillHeld
-    : Math.min(Math.max(0, refund.amount - aboveGoodsLeft), stillHeld)
-  return corrected === 0
+  const byAmount = correctedByAmount({
+    holdings,
+    returned: refund.amount,
+    aboveGoodsLeft,
+    returnsEverything,
+  })
+  return byAmount.total === 0
     ? null
-    : correctionOf(original, {
+    : correctiveDraft(original, {
         ...byRefund,
         corrects: "partOfPayment",
         lines: [],
-        recap:
-          corrected === stillHeld
-            ? recapOfAllItHolds(holdings)
-            : recapOfPartOfPayment(holdings, corrected).map(
-                withinWhatItHolds(holdings)
-              ),
-        total: corrected,
+        recap: byAmount.recap,
+        total: byAmount.total,
       })
 }
 
@@ -301,7 +441,7 @@ export const draftDuplicateCancel = ({
   readonly original: SaleDocumentContent
   readonly cancelledAt: Date
 }): CorrectiveDocumentDraft =>
-  correctionOf(original, {
+  correctiveDraft(original, {
     reason: "duplicate",
     correctedOn: pragueDay(cancelledAt),
     refundMethod: null,
@@ -336,28 +476,51 @@ const correctedByRefund = (
   return corrected
 }
 
-const moneyAboveGoodsLeft = ({
+const whatEarlierRefundsTook = ({
   original,
+  issuedDeductions,
   claims,
   refundsBefore,
   corrected,
 }: {
   readonly original: SaleDocumentContent
+  readonly issuedDeductions: ReadonlyArray<Deduction>
   readonly claims: ReadonlyArray<SettlementClaim>
   readonly refundsBefore: ReadonlyArray<RefundSummary>
   readonly corrected: ReadonlyMap<RefundId, number>
-}): number =>
-  Math.max(
-    0,
-    moneyAboveGoods(original, claims) -
-      sum(
-        refundsBefore
-          .filter((refund) => !refund.isTip && !refund.byItems)
-          .map((refund) =>
-            Math.max(0, refund.amount - (corrected.get(refund.id) ?? 0))
-          )
+}): {
+  readonly aboveGoodsLeft: number
+  readonly owedDeductions: ReadonlyArray<Deduction>
+} => {
+  const owedDeductions: Deduction[] = []
+  let returnedAboveGoods = 0
+  for (const refund of refundsBefore
+    .filter((earlier) => !earlier.isTip)
+    .sort(inRefundOrder)) {
+    const correctedOfRefund = corrected.get(refund.id)
+    if (correctedOfRefund === undefined && refund.lines.length > 0) {
+      const owed = takeBackTheLines(
+        original,
+        [...issuedDeductions, ...owedDeductions],
+        refund.lines
       )
-  )
+      owedDeductions.push(asDeduction(owed))
+      returnedAboveGoods += Math.max(0, refund.amount - owed.total)
+    } else {
+      returnedAboveGoods += Math.max(
+        0,
+        refund.amount - (correctedOfRefund ?? 0)
+      )
+    }
+  }
+  return {
+    aboveGoodsLeft: Math.max(
+      0,
+      moneyAboveGoods(original, claims) - returnedAboveGoods
+    ),
+    owedDeductions,
+  }
+}
 
 export interface RefundCorrectionFacts {
   readonly refund: RefundWithLines & {
@@ -405,11 +568,11 @@ const standingOriginals = (
     })
     .sort(issuedFirst)
 
-const refundedBefore =
-  (refund: RefundWithLines) =>
-  (other: RefundSummary): boolean =>
-    other.refundedAt < refund.refundedAt ||
-    (other.refundedAt === refund.refundedAt && other.id < refund.id)
+const inRefundOrder = (
+  earlier: Pick<RefundSummary, "id" | "refundedAt">,
+  later: Pick<RefundSummary, "id" | "refundedAt">
+): number =>
+  earlier.refundedAt - later.refundedAt || byCodeUnits(earlier.id, later.id)
 
 export const deriveRefundCorrectionState = ({
   refund,
@@ -425,7 +588,9 @@ export const deriveRefundCorrectionState = ({
   const corrections = readCorrectionsOf(original.id, documentsOfPayment)
   if (corrections === null) return { type: "none" }
 
-  const refundsBefore = refundsOfPayment.filter(refundedBefore(refund))
+  const refundsBefore = refundsOfPayment.filter(
+    (other) => inRefundOrder(other, refund) < 0
+  )
   const refundedInAll =
     refund.amount + sum(refundsBefore.map((other) => other.amount))
   const paidInAll =
@@ -434,15 +599,18 @@ export const deriveRefundCorrectionState = ({
       claims,
       original.content.settlement.coveredTransactionIds
     )
+  const issuedDeductions = corrections.map(({ content }) => content)
+  const earlier = whatEarlierRefundsTook({
+    original: original.content,
+    issuedDeductions,
+    claims,
+    refundsBefore,
+    corrected: correctedByRefund(documentsOfPayment),
+  })
   const draft = draftRefundCorrection({
     original: original.content,
-    earlierCorrections: corrections.map(({ content }) => content),
-    aboveGoodsLeft: moneyAboveGoodsLeft({
-      original: original.content,
-      claims,
-      refundsBefore,
-      corrected: correctedByRefund(documentsOfPayment),
-    }),
+    earlierCorrections: [...issuedDeductions, ...earlier.owedDeductions],
+    aboveGoodsLeft: earlier.aboveGoodsLeft,
     returnsEverything: refundedInAll >= paidInAll,
     refund,
   })
@@ -545,6 +713,6 @@ export const toRefundCorrectionFacts = (
     amount: refund.amount,
     refundedAt: refund.refundedAt,
     isTip: refund.isTip === sqliteTrue,
-    byItems: refund.byItems === 1,
+    lines: refund.lines,
   })),
 })

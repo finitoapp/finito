@@ -56,6 +56,31 @@ export const skPayment = {
     "Doklad k tejto platbe vystaví iné zariadenie.",
   "paymentDetail.taxDocument.issuedBy.thisDevice":
     "Doklad vystaví toto zariadenie.",
+  "paymentDetail.taxDocument.items.amount": "Suma z položky {name}",
+  "paymentDetail.taxDocument.items.confirm.cancel": "Späť",
+  "paymentDetail.taxDocument.items.confirm.confirm": "Uložiť ich",
+  "paymentDetail.taxDocument.items.confirm.description":
+    "Doklad ich uvedie za {amount}. Keď bude vystavený, už sa nebudú dať zmeniť.",
+  "paymentDetail.taxDocument.items.confirm.title": "Uložiť tieto položky?",
+  "paymentDetail.taxDocument.items.doNotAddUp":
+    "Položky už nedávajú dokopy to, čo platba zaplatila. Vyberte ich znova.",
+  "paymentDetail.taxDocument.items.leftAmount":
+    "{name}: zostáva {amount} z {whole}",
+  "paymentDetail.taxDocument.items.leftPieces":
+    "{name}: zostáva {quantity} ks, {amount}",
+  "paymentDetail.taxDocument.items.moreThanLeft": "{name}: viac, než zostáva",
+  "paymentDetail.taxDocument.items.namedTooMuch":
+    "Určené o {amount} viac, než platba zaplatila",
+  "paymentDetail.taxDocument.items.noneToName":
+    "Doklad tejto platby už na svoje položky nečaká.",
+  "paymentDetail.taxDocument.items.paidByAnotherPayment":
+    "Časť týchto položiek medzitým zaplatila iná platba účtu. Vyberte ich znova.",
+  "paymentDetail.taxDocument.items.notAChoice":
+    "{name}: zadajte celé kusy alebo sumu",
+  "paymentDetail.taxDocument.items.pieces": "Kusy položky {name}",
+  "paymentDetail.taxDocument.items.save": "Uložiť položky",
+  "paymentDetail.taxDocument.items.stillToName": "Zostáva určiť: {amount}",
+  "paymentDetail.taxDocument.items.title": "Určte, čo zaplatilo {amount}",
   "paymentDetail.taxDocument.moneyAfter":
     "Po vystavení dokladu prišlo {amount} a doklad k nim nie je.",
   "paymentDetail.taxDocument.notCancellable":

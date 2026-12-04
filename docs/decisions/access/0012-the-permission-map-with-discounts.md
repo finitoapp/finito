@@ -147,6 +147,8 @@ counting as no permissions.
   document of a refund an older app recorded, and `confirm` issuing a
   refund's corrective document here. Since `tax-document/0018` `refund`
   also gates cancelling a surplus document.
+- Since `tax-document/0019` `confirm` also gates naming what a payment of
+  part of a bill, or short money, paid.
 - End-to-end tests hold the gates where staff take money, the statistics
   gate and the catalog gate. The remaining action gates (excess
   settlement, confirming a payment or bill despite a cancellation, the bill

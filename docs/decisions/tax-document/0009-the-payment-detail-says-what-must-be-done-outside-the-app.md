@@ -1,6 +1,6 @@
 # 0009 The payment detail says what must be done outside the app
 
-Status: accepted
+Status: superseded by tax-document/0020
 Date: 2026-12-03
 
 ## Context
@@ -81,6 +81,10 @@ A refund changes no document and issues none.
   from the app, and the payment detail no longer asks for a correction
   outside the app. Since `tax-document/0018` it asks staff to cancel the
   surplus one of two documents, and offers the cancel.
+- Since `tax-document/0019` the payment detail of a document that waits
+  for its items, and of a payment that brought less than it asked, offers
+  to name them, and says to issue the document outside the app only when
+  they cannot be named here.
 
 ## Enforced by
 

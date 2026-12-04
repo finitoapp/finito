@@ -54,6 +54,31 @@ export const enPayment = {
     "This payment's document is issued by another device.",
   "paymentDetail.taxDocument.issuedBy.thisDevice":
     "The document is issued by this device.",
+  "paymentDetail.taxDocument.items.amount": "Amount of {name}",
+  "paymentDetail.taxDocument.items.confirm.cancel": "Back",
+  "paymentDetail.taxDocument.items.confirm.confirm": "Save them",
+  "paymentDetail.taxDocument.items.confirm.description":
+    "The document lists them for {amount}. Once it is issued, they can no longer change.",
+  "paymentDetail.taxDocument.items.confirm.title": "Save these items?",
+  "paymentDetail.taxDocument.items.doNotAddUp":
+    "The items no longer add up to what the payment paid. Choose them again.",
+  "paymentDetail.taxDocument.items.leftAmount":
+    "{name}: {amount} of {whole} left",
+  "paymentDetail.taxDocument.items.leftPieces":
+    "{name}: {quantity} left, {amount}",
+  "paymentDetail.taxDocument.items.moreThanLeft": "{name}: more than is left",
+  "paymentDetail.taxDocument.items.namedTooMuch":
+    "Named {amount} more than the payment paid",
+  "paymentDetail.taxDocument.items.noneToName":
+    "This payment's document no longer waits for its items.",
+  "paymentDetail.taxDocument.items.paidByAnotherPayment":
+    "Another payment of the bill has paid some of these items meanwhile. Choose them again.",
+  "paymentDetail.taxDocument.items.notAChoice":
+    "{name}: enter whole pieces or an amount",
+  "paymentDetail.taxDocument.items.pieces": "Pieces of {name}",
+  "paymentDetail.taxDocument.items.save": "Save the items",
+  "paymentDetail.taxDocument.items.stillToName": "Still to name: {amount}",
+  "paymentDetail.taxDocument.items.title": "Name what {amount} paid",
   "paymentDetail.taxDocument.moneyAfter":
     "{amount} arrived after the document and has none.",
   "paymentDetail.taxDocument.notCancellable":

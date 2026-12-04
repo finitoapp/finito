@@ -24,8 +24,15 @@ import {
 import { holdingsOf } from "./tax-document-holding-utils.ts"
 import {
   type FrozenLine,
+  type ItemNaming,
+  itemNaming,
   lineKeypadPaymentPaid,
   linesBillPaymentPaid,
+  namedItemsFit,
+  namedLines,
+  type PaidLines,
+  type PaymentLines,
+  paidLinesAddUpTo,
   withGivenRates,
 } from "./tax-document-line-utils.ts"
 import type { PaymentDocumentFactsRow } from "./tax-document-queries.ts"
@@ -34,12 +41,13 @@ import {
   derivePaymentSettlement,
   documentOwner,
   moneyOutsideDocuments,
-  type Settlement,
+  type PaymentSettlement,
   type SettlementClaim,
 } from "./tax-document-settlement-utils.ts"
 import {
   type CorrectiveDocumentContent,
   type DocumentBuyer,
+  type NamedItem,
   type SaleDocumentContent,
   type SaleDocumentDraft,
   type TaxDocumentContent,
@@ -127,6 +135,7 @@ export interface PaymentDocumentFacts extends AccountDocumentFacts {
     SaleDocumentContent,
     "lines" | "tipLines"
   > | null>
+  readonly otherNamedItemsOfBill: ReadonlyArray<ReadonlyArray<NamedItem> | null>
   readonly input: TaxDocumentInput | null
   readonly unreadableInput: boolean
 }
@@ -163,6 +172,12 @@ export const toPaymentDocumentFacts = (
     otherDocumentsOfBill: payment.documentsOfBill
       .filter((document) => document.paymentId !== payment.id)
       .map((document) => readSaleDocumentContent(document.contentJson)),
+    otherNamedItemsOfBill: payment.inputsOfBill
+      .filter((other) => other.paymentId !== payment.id)
+      .map((other) => {
+        const given = readDocumentInput(other.contentJson)
+        return given === null ? null : (given.namedItems ?? [])
+      }),
     input,
     unreadableInput: payment.inputJson !== null && input === null,
     ...account,
@@ -171,79 +186,156 @@ export const toPaymentDocumentFacts = (
 
 export type PaymentDocumentState =
   | { readonly type: "none" }
-  | { readonly type: "broughtLess" }
+  | { readonly type: "broughtLess"; readonly naming: ItemNaming | null }
+  | { readonly type: "broughtNoGoods" }
   | { readonly type: "waits"; readonly wait: DocumentWait }
   | {
       readonly type: "due"
       readonly owner: DeviceId | null
       readonly ownerCouldIssueAt: TimestampMs
-      readonly settlement: Settlement
       readonly draft: SaleDocumentDraft
     }
 
-export const derivePaymentDocumentState = (
-  facts: PaymentDocumentFacts
-): PaymentDocumentState => {
-  const { payment, legalEntity, settings } = facts
+type PaidPayment = Exclude<PaymentSettlement, { readonly type: "notPaid" }>
+
+const paymentPaidSinceDocumentsAreOn = ({
+  payment,
+  legalEntity,
+  settings,
+  claims,
+}: PaymentDocumentFacts): {
+  readonly settlement: PaidPayment
+  readonly identity: LegalEntityRow
+} | null => {
   if (
     legalEntity === undefined ||
     legalEntity.documentsIssuedFrom === null ||
     !documentsAreOn(legalEntity, settings) ||
     payment.currency !== "CZK"
   ) {
-    return { type: "none" }
+    return null
   }
-  const issuedFrom = legalEntity.documentsIssuedFrom
+  const settlement = derivePaymentSettlement(payment, claims)
+  return settlement.type === "notPaid" ||
+    settlement.firstPaidAt < legalEntity.documentsIssuedFrom
+    ? null
+    : { settlement, identity: legalEntity }
+}
 
-  const settlement = derivePaymentSettlement(payment, facts.claims)
-  if (settlement.type === "notPaid") return { type: "none" }
-  if (settlement.type === "broughtLess") {
-    const moneyCameSinceDocumentsAreOn = facts.claims.some(
-      (claim) => claim.claimedAt >= issuedFrom
-    )
-    return moneyCameSinceDocumentsAreOn
-      ? { type: "broughtLess" }
-      : { type: "none" }
+const goodsPaid = (
+  payment: PaymentDocumentFacts["payment"],
+  settlement: PaidPayment
+): number =>
+  settlement.type === "settled"
+    ? calculatePaymentBaseAmount(payment)
+    : settlement.brought - payment.tipAmount
+
+const linesOfPayment = (facts: PaymentDocumentFacts): PaymentLines | null => {
+  const { payment, frozenLines } = facts
+  if (payment.billId === null) {
+    const keypadLine = lineKeypadPaymentPaid({
+      goods: calculatePaymentBaseAmount(payment),
+      keypadTaxRateId: payment.keypadTaxRateId,
+    })
+    return { whole: keypadLine, left: keypadLine }
   }
-  if (settlement.settledAt < issuedFrom) return { type: "none" }
-
-  const otherDocumentsOfBill = facts.otherDocumentsOfBill.filter(
+  const documents = facts.otherDocumentsOfBill.filter(
     (document) => document !== null
   )
-  if (otherDocumentsOfBill.length < facts.otherDocumentsOfBill.length) {
-    return { type: "waits", wait: { reason: "items" } }
+  const named = facts.otherNamedItemsOfBill.filter((items) => items !== null)
+  if (
+    documents.length < facts.otherDocumentsOfBill.length ||
+    named.length < facts.otherNamedItemsOfBill.length
+  ) {
+    return null
+  }
+  const whole = linesBillPaymentPaid(frozenLines, [])
+  return {
+    whole,
+    left: linesBillPaymentPaid(frozenLines, [
+      ...documents,
+      ...named.map((items) => {
+        const paid = namedLines(whole.goods, items)
+        return { lines: paid.goods, tipLines: paid.tips }
+      }),
+    ]),
+  }
+}
+
+const linesPaymentPaid = (
+  settlement: PaidPayment,
+  lines: PaymentLines | null,
+  naming: ItemNaming | null,
+  named: ReadonlyArray<NamedItem> | undefined
+): PaidLines | null => {
+  if (lines === null) return null
+  if (named === undefined) {
+    return settlement.type === "settled" ? lines.left : null
+  }
+  return naming !== null && namedItemsFit(naming, named)
+    ? namedLines(lines.whole.goods, named)
+    : null
+}
+
+export const derivePaymentDocumentState = (
+  facts: PaymentDocumentFacts
+): PaymentDocumentState => {
+  const { payment, input } = facts
+  const paid = paymentPaidSinceDocumentsAreOn(facts)
+  if (paid === null) return { type: "none" }
+  const { settlement, identity } = paid
+
+  const goods = goodsPaid(payment, settlement)
+  if (settlement.type === "broughtLess" && goods <= 0) {
+    return { type: "broughtNoGoods" }
+  }
+  const lines = linesOfPayment(facts)
+  const naming = itemNaming(goods, lines)
+  const paidLines = linesPaymentPaid(
+    settlement,
+    lines,
+    naming,
+    input?.namedItems
+  )
+  if (paidLines === null || !paidLinesAddUpTo(paidLines, goods)) {
+    return settlement.type === "settled"
+      ? { type: "waits", wait: { reason: "items", naming } }
+      : { type: "broughtLess", naming }
   }
 
-  const lines =
-    payment.billId === null
-      ? lineKeypadPaymentPaid({
-          goods: calculatePaymentBaseAmount(payment),
-          keypadTaxRateId: payment.keypadTaxRateId,
-        })
-      : linesBillPaymentPaid(facts.frozenLines, otherDocumentsOfBill)
+  const covered = settlement
   const draft = draftDocument({
     payment,
-    settlement,
+    covered,
     cashReceivedAmount: facts.cashReceivedAmount,
-    lines: withGivenRates(lines, facts.input?.lineRates ?? []),
-    identity: legalEntity,
+    lines: withGivenRates(paidLines, input?.lineRates ?? []),
+    identity,
     taxRates: facts.taxRates,
-    buyer: facts.input?.buyer,
+    buyer: input?.buyer,
   })
+  const paidAt =
+    settlement.type === "settled"
+      ? settlement.settledAt
+      : settlement.firstPaidAt
   return draft.ok
     ? {
         type: "due",
-        owner: documentOwner(payment, settlement, facts.input),
+        owner: documentOwner(payment, covered, input),
         ownerCouldIssueAt: TimestampMs(
-          Math.max(
-            settlement.settledAt,
-            facts.input?.givenAt ?? settlement.settledAt
-          )
+          Math.max(paidAt, input?.givenAt ?? paidAt)
         ),
-        settlement,
         draft: draft.value,
       }
     : { type: "waits", wait: draft.error }
+}
+
+export const itemsToName = (
+  state: PaymentDocumentState | UnissuedDocumentView
+): ItemNaming | null => {
+  if (state.type === "broughtLess") return state.naming
+  return state.type === "waits" && state.wait.reason === "items"
+    ? state.wait.naming
+    : null
 }
 
 const ownerWaitMs = 10 * 60 * 1000
@@ -317,7 +409,8 @@ export interface TaxDocumentOfPayment {
 
 export type UnissuedDocumentView =
   | { readonly type: "none" }
-  | { readonly type: "broughtLess" }
+  | { readonly type: "broughtLess"; readonly naming: ItemNaming | null }
+  | { readonly type: "broughtNoGoods" }
   | { readonly type: "waits"; readonly wait: DocumentWait }
   | {
       readonly type: "notIssuedYet"

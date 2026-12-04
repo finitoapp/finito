@@ -1,0 +1,120 @@
+appId: ${APP_ID}
+tags: [tax-document]
+---
+- runFlow:
+    file: ../../subflows/seed-onboarding.yaml
+    env:
+      QUERY: fiatCurrency=CZK
+- runFlow:
+    file: ../../subflows/add-tax-rate.yaml
+    env:
+      NAME: Standard rate
+      RATE: "21"
+- runFlow:
+    file: ../../subflows/add-tax-rate.yaml
+    env:
+      NAME: Reduced rate
+      RATE: "12"
+- runFlow:
+    file: ../../subflows/e2e-action.yaml
+    env:
+      ACTION: setUpDocuments
+      QUERY: vatPayer=true&switchOn=true
+- runFlow:
+    file: ../../subflows/add-catalog-item.yaml
+    env:
+      NAME: Pizza
+      PRICE: "250"
+      TAX_RATE: Standard rate.*
+- runFlow:
+    file: ../../subflows/add-catalog-item.yaml
+    env:
+      NAME: Tiramisu
+      PRICE: "200"
+      TAX_RATE: Reduced rate.*
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: ""
+      TEXT: ${output.re(output.t["home.pay"])}|${output.re(output.t["tables.tile.newBill"])}
+- tapOn: ${output.t["nav.pos"]}
+- extendedWaitUntil:
+    visible: ${output.t["tables.tile.newBill"]}
+    timeout: 15000
+- runFlow: ../../subflows/new-bill.yaml
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: '${output.tv("bill.brick.add.aria", { name: "Pizza" })}'
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: '${output.tv("bill.brick.add.aria", { name: "Tiramisu" })}'
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: '${output.tv("bill.brick.add.aria", { name: "Tiramisu" })}'
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["home.pay"]}
+- extendedWaitUntil:
+    visible: ${output.re(output.t["paymentTip.none"])}
+    timeout: 15000
+- tapOn: ${output.re(output.t["paymentTip.none"])}
+- extendedWaitUntil:
+    visible: ${output.re(output.t["paymentWait.cashPaid.action"])}
+    timeout: 15000
+- runFlow: ../../subflows/read-ids.yaml
+- runFlow:
+    file: ../../subflows/e2e-action.yaml
+    env:
+      ACTION: claimTransferByHand
+      QUERY: paymentId=${output.paymentId}&amount=30000
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: activity/${output.paymentId}
+      TEXT: ${output.t["paymentDetail.title"]}
+- scrollUntilVisible:
+    element: ${output.re(output.t["paymentDetail.taxDocument.broughtLess"])}
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: '${output.tv("paymentDetail.taxDocument.items.pieces", { name: "Pizza" })}'
+- runFlow:
+    file: ../../subflows/fill-input.yaml
+    env:
+      LABEL: '${output.tv("paymentDetail.taxDocument.items.pieces", { name: "Pizza" })}'
+      VALUE: "1"
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: '${output.tv("paymentDetail.taxDocument.items.amount", { name: "Tiramisu" })}'
+- runFlow:
+    file: ../../subflows/fill-input.yaml
+    env:
+      LABEL: '${output.tv("paymentDetail.taxDocument.items.amount", { name: "Tiramisu" })}'
+      VALUE: "50"
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["paymentDetail.taxDocument.items.save"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["paymentDetail.taxDocument.items.save"]}
+- extendedWaitUntil:
+    visible: ${output.t["paymentDetail.taxDocument.items.confirm.title"]}
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["paymentDetail.taxDocument.items.confirm.confirm"]}
+- scrollUntilVisible:
+    element: Zjednodušený daňový doklad
+    timeout: 20000
+- assertNotVisible: ${output.t["paymentDetail.taxDocument.items.save"]}
+- scrollUntilVisible:
+    element: část 50,00 z 400,00
+- assertVisible: 1× Pizza

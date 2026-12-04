@@ -4,13 +4,20 @@ import { describe, expect, test } from "vitest"
 import type { ItemId } from "../item/item-types.ts"
 import type { TaxRateId } from "../tax-rate/tax-rate-types.ts"
 import {
+  choicesAreWellFormed,
   type FrozenLine,
+  itemNaming,
   lineKeypadPaymentPaid,
   linesBillPaymentPaid,
+  nameChoice,
+  namedItemsFit,
+  namedLines,
+  netOfNamedItems,
   type PaidLines,
   paidLinesAddUpTo,
   withGivenRates,
 } from "./tax-document-line-utils.ts"
+import type { ItemChoice, NamedItem } from "./tax-document-types.ts"
 
 const standard = createIdFromString<"TaxRate">("standard") as TaxRateId
 const reduced = createIdFromString<"TaxRate">("reduced") as TaxRateId
@@ -153,6 +160,182 @@ describe("linesBillPaymentPaid", () => {
 
     expect(rest.tips).toEqual([])
     expect(paidLinesAddUpTo(rest, 8_000)).toBe(true)
+  })
+})
+
+describe("named items", () => {
+  const pizzas = frozen("Pizza", 2, 50_000, { taxRateId: standard })
+  const beers = frozen("Pivo", 5, 30_000, { taxRateId: standard })
+  const tiramisus = frozen("Tiramisu", 2, 40_000)
+  const bill = [pizzas, beers, tiramisus]
+  const whole = linesBillPaymentPaid(bill, [])
+
+  const paidBy = (
+    named: ReadonlyArray<NamedItem>,
+    frozenLines: ReadonlyArray<FrozenLine> = bill
+  ) => {
+    const paid = namedLines(linesBillPaymentPaid(frozenLines, []).goods, named)
+    return { lines: paid.goods, tipLines: paid.tips }
+  }
+
+  const namingFor = (
+    goods: number,
+    frozenLines: ReadonlyArray<FrozenLine>,
+    paidElsewhere: ReadonlyArray<ReadonlyArray<NamedItem>> = []
+  ) => {
+    const naming = itemNaming(goods, {
+      whole: linesBillPaymentPaid(frozenLines, []),
+      left: linesBillPaymentPaid(
+        frozenLines,
+        paidElsewhere.map((named) => paidBy(named, frozenLines))
+      ),
+    })
+    if (naming === null) throw new Error("Nothing to name.")
+    return naming
+  }
+
+  const onePizzaAndFiftyOfTheTiramisu: ReadonlyArray<NamedItem> = [
+    {
+      by: "pieces",
+      itemId: pizzas.itemId,
+      quantity: 1,
+      amount: 25_000,
+      discount: 0,
+    },
+    { by: "amount", itemId: tiramisus.itemId, amount: 5_000 },
+  ]
+
+  test("a named amount of a line is a part of the line, of the line's whole amount", () => {
+    expect(namedLines(whole.goods, onePizzaAndFiftyOfTheTiramisu)).toEqual({
+      goods: [
+        { ...whole.goods[0], quantity: 1, amount: 25_000, discount: 0 },
+        { ...whole.goods[2], amount: 5_000, discount: 0, partOf: 40_000 },
+      ],
+      tips: [],
+    })
+  })
+
+  test("the rest after a payment named 1× Pizza and 50 Kč of the Tiramisu is 1× Pizza, 5× Pivo and 350 Kč of the Tiramisu", () => {
+    const rest = linesBillPaymentPaid(bill, [
+      paidBy(onePizzaAndFiftyOfTheTiramisu),
+    ])
+
+    expect(rest.goods).toMatchObject([
+      { name: "Pizza", quantity: 1, amount: 25_000, discount: 0 },
+      { name: "Pivo", quantity: 5, amount: 30_000, discount: 0 },
+      { name: "Tiramisu", quantity: 2, amount: 35_000, partOf: 40_000 },
+    ])
+    expect(rest.goods[0]?.partOf).toBeUndefined()
+    expect(paidLinesAddUpTo(rest, 90_000)).toBe(true)
+  })
+
+  test("values pieces as a refund of items does: each share rounded and the last pieces take the rest, so the pieces of a line add up to it", () => {
+    const coffees = frozen("Káva", 3, 12_000, { discountShare: -2_000 })
+    const onePiece: ItemChoice = {
+      by: "pieces",
+      itemId: coffees.itemId,
+      quantity: 1,
+    }
+    const named: NamedItem[] = []
+    for (const _ of [1, 2, 3]) {
+      const piece = nameChoice(namingFor(3_333, [coffees], [named]), onePiece)
+      if (piece === null) throw new Error("The piece is not left.")
+      named.push(piece)
+    }
+
+    expect(named).toEqual([
+      { ...onePiece, amount: 4_000, discount: -667 },
+      { ...onePiece, amount: 4_000, discount: -667 },
+      { ...onePiece, amount: 4_000, discount: -666 },
+    ])
+    expect(named.map((item) => netOfNamedItems([item]))).toEqual([
+      3_333, 3_333, 3_334,
+    ])
+  })
+
+  test("names a choice only when it takes no more than is left of its line, so no choice is valued that does not fit", () => {
+    const left = namingFor(90_000, bill, [onePizzaAndFiftyOfTheTiramisu])
+    const pieces = (line: FrozenLine, quantity: number): ItemChoice => ({
+      by: "pieces",
+      itemId: line.itemId,
+      quantity,
+    })
+    const amountOf = (line: FrozenLine, amount: number): ItemChoice => ({
+      by: "amount",
+      itemId: line.itemId,
+      amount,
+    })
+
+    expect(nameChoice(left, pieces(beers, 5))).toEqual({
+      ...pieces(beers, 5),
+      amount: 30_000,
+      discount: 0,
+    })
+    expect(nameChoice(left, amountOf(tiramisus, 35_000))).toEqual(
+      amountOf(tiramisus, 35_000)
+    )
+    expect(nameChoice(left, pieces(beers, 6))).toBeNull()
+    expect(nameChoice(left, pieces(pizzas, 2))).toBeNull()
+    expect(nameChoice(left, amountOf(tiramisus, 35_001))).toBeNull()
+    expect(nameChoice(left, pieces(tiramisus, 1))).toBeNull()
+    expect(
+      nameChoice(
+        namingFor(30_000, bill, [
+          [{ ...pieces(pizzas, 2), amount: 50_000, discount: 0 }],
+        ]),
+        pieces(pizzas, 1)
+      )
+    ).toBeNull()
+  })
+
+  test("takes whole positive pieces or a positive amount, and each line once", () => {
+    const pizza = (quantity: number): ItemChoice => ({
+      by: "pieces",
+      itemId: pizzas.itemId,
+      quantity,
+    })
+    const ofTheTiramisu = (amount: number): ItemChoice => ({
+      by: "amount",
+      itemId: tiramisus.itemId,
+      amount,
+    })
+
+    expect(choicesAreWellFormed([pizza(1), ofTheTiramisu(5_000)])).toBe(true)
+    expect(choicesAreWellFormed([pizza(0.5)])).toBe(false)
+    expect(choicesAreWellFormed([pizza(0)])).toBe(false)
+    expect(choicesAreWellFormed([ofTheTiramisu(-20_000)])).toBe(false)
+    expect(choicesAreWellFormed([ofTheTiramisu(0.5)])).toBe(false)
+    expect(choicesAreWellFormed([pizza(1), pizza(1)])).toBe(false)
+  })
+
+  test("fit only what is left of a line: never an item another payment paid, more pieces or more money than is left, pieces of a line paid by amount, or a line named twice", () => {
+    const left = namingFor(30_000, bill, [onePizzaAndFiftyOfTheTiramisu])
+    const pizza = (quantity: number): NamedItem => ({
+      by: "pieces",
+      itemId: pizzas.itemId,
+      quantity,
+      amount: 25_000 * quantity,
+      discount: 0,
+    })
+    const ofTheTiramisu = (amount: number): NamedItem => ({
+      by: "amount",
+      itemId: tiramisus.itemId,
+      amount,
+    })
+
+    expect(namedItemsFit(left, [pizza(1), ofTheTiramisu(5_000)])).toBe(true)
+    expect(namedItemsFit(left, [ofTheTiramisu(35_000)])).toBe(true)
+    expect(namedItemsFit(left, [pizza(2)])).toBe(false)
+    expect(namedItemsFit(left, [ofTheTiramisu(35_001)])).toBe(false)
+    expect(
+      namedItemsFit(left, [
+        { ...pizza(1), itemId: tiramisus.itemId, amount: 20_000 },
+      ])
+    ).toBe(false)
+    expect(namedItemsFit(left, [pizza(1), pizza(1)])).toBe(false)
+    expect(
+      namedItemsFit(namingFor(30_000, bill, [[pizza(2)]]), [pizza(1)])
+    ).toBe(false)
   })
 })
 
