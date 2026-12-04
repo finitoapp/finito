@@ -1731,6 +1731,7 @@ export const enSettings = {
   "access.action.issueDocumentHere": "Issue a document on this device",
   "access.action.giveDocumentRates": "Choose a document's VAT rate",
   "access.action.giveDocumentBuyer": "Enter a document's buyer",
+  "access.action.nameDocumentItems": "Name the items a payment paid",
   "access.action.issueWithoutBuyer": "Issue a document without a buyer",
   "access.action.removeAccount": "Remove the account from this device",
   "access.action.removeLines": "Remove items from the bill",

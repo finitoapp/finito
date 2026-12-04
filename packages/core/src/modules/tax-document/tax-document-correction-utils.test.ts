@@ -19,6 +19,7 @@ import {
   type RefundCorrectionFacts,
   type RefundWithLines,
 } from "./tax-document-correction-utils.ts"
+import { holdingsOf } from "./tax-document-holding-utils.ts"
 import type { SettlementClaim } from "./tax-document-settlement-utils.ts"
 import type {
   CorrectiveDocumentContent,
@@ -126,7 +127,7 @@ const stateOf = ({
       amount: other.amount,
       refundedAt: other.refundedAt,
       isTip: other.isTip,
-      byItems: other.lines.length > 0,
+      lines: other.lines,
     })),
   })
 
@@ -137,6 +138,52 @@ const totalsOf = (state: ReturnType<typeof stateOf>) =>
         total: state.correction.draft.total,
         recap: state.correction.draft.recap.map((row) => row.total),
       }
+
+const pizzaAndFiftyOfTheTiramisu = testDocumentContent({
+  lines: [
+    {
+      itemId: "pizza",
+      catalogItemId: null,
+      name: "Pizza",
+      quantity: 1,
+      unitAmount: 25_000,
+      amount: 25_000,
+      discount: 0,
+      ratePercentage: 2100,
+      rateName: "Základní",
+    },
+    {
+      itemId: "tiramisu",
+      catalogItemId: null,
+      name: "Tiramisu",
+      quantity: 2,
+      unitAmount: 20_000,
+      amount: 5_000,
+      discount: 0,
+      partOf: 40_000,
+      ratePercentage: 1200,
+      rateName: "Snížená",
+    },
+  ],
+  recap: [
+    {
+      ratePercentage: 2100,
+      rateName: "Základní",
+      base: 20_661,
+      tax: 4_339,
+      total: 25_000,
+    },
+    {
+      ratePercentage: 1200,
+      rateName: "Snížená",
+      base: 4_464,
+      tax: 536,
+      total: 5_000,
+    },
+  ],
+  goodsTotal: 30_000,
+  paid: 30_000,
+})
 
 describe("draftRefundCorrection", () => {
   test("one refunded croissant corrects its line at 12 %: -40,18 / -4,82 / -45,00", () => {
@@ -283,6 +330,66 @@ describe("draftRefundCorrection", () => {
     })
   })
 
+  test("the Tiramisu line refunded for 200 Kč from a document that lists 50,00 of it corrects -50,00 of the Tiramisu, and the other 150,00 as a refund by amount at the Pizza's rate", () => {
+    expect(
+      draft(
+        refundOf("tiramisu-line", {
+          amount: 20_000,
+          lines: [{ itemId: "tiramisu", quantity: 1, amount: 20_000 }],
+        }),
+        { original: pizzaAndFiftyOfTheTiramisu }
+      )
+    ).toEqual({
+      ...draft(oneCroissant),
+      corrects: "linesAndPartOfPayment",
+      lines: [
+        {
+          ...pizzaAndFiftyOfTheTiramisu.lines[1],
+          quantity: -1,
+          amount: -5_000,
+          discount: 0,
+        },
+      ],
+      recap: [
+        {
+          ratePercentage: 2100,
+          rateName: "Základní",
+          base: -12_397,
+          tax: -2_603,
+          total: -15_000,
+        },
+        {
+          ratePercentage: 1200,
+          rateName: "Snížená",
+          base: -4_464,
+          tax: -536,
+          total: -5_000,
+        },
+      ],
+      total: -20_000,
+    })
+  })
+
+  test("two pizzas refunded from a document that lists one correct one pizza, and the rest as a refund by amount within what the document still holds", () => {
+    expect(
+      draft(
+        refundOf("two-pizzas", {
+          amount: 50_000,
+          lines: [{ itemId: "pizza", quantity: 2, amount: 50_000 }],
+        }),
+        { original: pizzaAndFiftyOfTheTiramisu }
+      )
+    ).toMatchObject({
+      corrects: "linesAndPartOfPayment",
+      lines: [{ name: "Pizza", quantity: -1, amount: -25_000 }],
+      recap: [
+        { ratePercentage: 2100, total: -25_000 },
+        { ratePercentage: 1200, base: -4_464, tax: -536, total: -5_000 },
+      ],
+      total: -30_000,
+    })
+  })
+
   test("a refund by items after one by amount corrects no more than its line's rate still holds", () => {
     const byAmount = draft(refundOf("by-amount", { amount: 15_000 }))
     if (byAmount === null) throw new Error("Nothing to correct.")
@@ -290,23 +397,87 @@ describe("draftRefundCorrection", () => {
     expect(
       draftRefundCorrection({
         original: espressoAndCroissants,
-        earlierCorrections: [
-          {
-            ...byAmount,
-            number: "K7QM-2027-000045",
-            issuedOn: "2027-03-16",
-            issuedAtTime: "10:00",
-          },
-        ],
+        earlierCorrections: [byAmount],
         aboveGoodsLeft: 0,
         returnsEverything: false,
         refund: oneCroissant,
       })
     ).toMatchObject({
+      corrects: "linesAndPartOfPayment",
       lines: [{ name: "Croissant", amount: -290 }],
-      recap: [{ ratePercentage: 1200, total: -290 }],
-      total: -290,
+      recap: [
+        { ratePercentage: 2100, base: -174, tax: -36, total: -210 },
+        { ratePercentage: 1200, base: -259, tax: -31, total: -290 },
+      ],
+      total: -500,
     })
+  })
+
+  test("a refund by items after one by amount corrects by amount what the line's rate no longer holds, so 250 of 300 refunded leaves the document holding 50,00", () => {
+    const issued = (
+      correction: CorrectiveDocumentDraft | null,
+      number: string
+    ): CorrectiveDocumentContent => {
+      if (correction === null) throw new Error("Nothing corrected.")
+      return {
+        ...correction,
+        number,
+        issuedOn: "2027-03-16",
+        issuedAtTime: "10:00",
+      }
+    }
+    const fifty = issued(
+      draft(refundOf("fifty", { amount: 5_000 }), {
+        original: pizzaAndFiftyOfTheTiramisu,
+      }),
+      "K7QM-2027-000046"
+    )
+    const tiramisu = issued(
+      draftRefundCorrection({
+        original: pizzaAndFiftyOfTheTiramisu,
+        earlierCorrections: [fifty],
+        aboveGoodsLeft: 0,
+        returnsEverything: false,
+        refund: refundOf("tiramisu", {
+          amount: 20_000,
+          lines: [{ itemId: "tiramisu", quantity: 1, amount: 20_000 }],
+        }),
+      }),
+      "K7QM-2027-000047"
+    )
+
+    expect(fifty.recap).toEqual([
+      expect.objectContaining({
+        ratePercentage: 2100,
+        base: -3_444,
+        tax: -723,
+        total: -4_167,
+      }),
+      expect.objectContaining({
+        ratePercentage: 1200,
+        base: -744,
+        tax: -89,
+        total: -833,
+      }),
+    ])
+    expect(tiramisu).toMatchObject({
+      corrects: "linesAndPartOfPayment",
+      lines: [{ name: "Tiramisu", amount: -4_167, partOf: 40_000 }],
+      recap: [
+        { ratePercentage: 2100, total: -15_833 },
+        { ratePercentage: 1200, total: -4_167 },
+      ],
+      total: -20_000,
+    })
+    expect(holdingsOf(pizzaAndFiftyOfTheTiramisu, [fifty, tiramisu])).toEqual([
+      expect.objectContaining({ ratePercentage: 2100, total: 5_000 }),
+      expect.objectContaining({
+        ratePercentage: 1200,
+        base: 0,
+        tax: 0,
+        total: 0,
+      }),
+    ])
   })
 
   test("the correction that empties a rate takes the rest of what the original stated, never a haléř of VAT more", () => {

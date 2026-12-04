@@ -18,6 +18,7 @@ import {
 } from "./support/navigation.ts"
 import { seedOnboarding } from "./support/onboarding.ts"
 import {
+  claimTransferByHand,
   markCashPaidAndSettle,
   refundFromPaymentDetail,
 } from "./support/payment.ts"
@@ -413,5 +414,121 @@ test("refunding a non-payer's espresso issues a Doklad o vrácení platby withou
     await expect(card).toContainText(/Vráceno celkem\s*-65,00\sKč/u)
     await expect(card).not.toContainText("Sazba")
     await expect(card).not.toContainText("DPH 21")
+  })
+})
+
+test("a 300 Kč transfer for a 1 200 Kč payment gets a document for the items staff names, and the rest charged after it gets its own without naming anything", async ({
+  page,
+}) => {
+  test.slow()
+  await seedOnboarding(page, "en", { fiatCurrency: "CZK" })
+  await addTaxRate(page, "en", { name: "Standard rate", rate: "21" })
+  await addTaxRate(page, "en", { name: "Reduced rate", rate: "12" })
+  for (const [name, price, taxRateName] of [
+    ["Pizza", "250", "Standard rate"],
+    ["Pivo", "60", "Standard rate"],
+    ["Tiramisu", "200", "Reduced rate"],
+  ] as const) {
+    await addCatalogItem(page, "en", { name, price, taxRateName })
+  }
+  await setUpDocuments(page, { vatPayer: true, switchOn: true })
+  let billId: string | null = null
+
+  await test.step("charge 2× Pizza, 5× Pivo and 2× Tiramisu, and claim a transfer of 300 Kč for the 1 200 Kč payment by hand", async () => {
+    await gotoHome(page)
+    await startNewBill(page, "en")
+    let items = 0
+    for (const [name, quantity] of [
+      ["Pizza", 2],
+      ["Pivo", 5],
+      ["Tiramisu", 2],
+    ] as const) {
+      for (let piece = 0; piece < quantity; piece += 1) {
+        await addBrick(page, name).click()
+        items += 1
+        await expect(itemsOnBill(page, items)).toBeVisible()
+      }
+    }
+    billId = new URL(page.url()).searchParams.get("billId")
+    await page
+      .getByRole("button", { name: translate("en", "home.pay") })
+      .click()
+    await page
+      .getByRole("button", { name: translate("en", "paymentTip.none") })
+      .click()
+    await page
+      .getByRole("button", {
+        name: translate("en", "paymentWait.cashPaid.action"),
+      })
+      .waitFor()
+    await claimTransferByHand(page, 30_000)
+    await page
+      .getByTestId("payment-paid-panel")
+      .getByRole("button", { name: translate("en", "paymentWait.detail") })
+      .click()
+    await page
+      .getByRole("heading", { name: translate("en", "paymentDetail.title") })
+      .waitFor()
+  })
+
+  await test.step("the payment detail says the payment brought less, and staff names 1× Pizza and 50 Kč of the Tiramisu", async () => {
+    const card = documentCard(page)
+
+    await expect(card).toContainText(
+      translate("en", "paymentDetail.taxDocument.broughtLess")
+    )
+    await expect(card).not.toContainText(
+      translate("en", "paymentDetail.taxDocument.outsideApp")
+    )
+    await card
+      .getByLabel(nameParam("paymentDetail.taxDocument.items.pieces", "Pizza"))
+      .fill("1")
+    await card
+      .getByLabel(
+        nameParam("paymentDetail.taxDocument.items.amount", "Tiramisu")
+      )
+      .fill("50")
+    await card
+      .getByRole("button", {
+        name: translate("en", "paymentDetail.taxDocument.items.save"),
+      })
+      .click()
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", {
+        name: translate(
+          "en",
+          "paymentDetail.taxDocument.items.confirm.confirm"
+        ),
+      })
+      .click()
+  })
+
+  await test.step("the document of the 300 Kč lists 1× Pizza and část 50,00 z 400,00 of the Tiramisu, for a goods total of 300,00 Kč", async () => {
+    const card = documentCard(page)
+
+    await expect(card).toContainText("Zjednodušený daňový doklad")
+    await expect(card).toContainText("1× Pizza")
+    await expect(card).toContainText("část 50,00 z 400,00")
+    await expect(card).toContainText(/Celkem\s*300,00\sKč/u)
+    await expect(card).toContainText(/Platba\s*převodem/u)
+    await expect(card).not.toContainText(
+      translate("en", "paymentDetail.taxDocument.items.save")
+    )
+  })
+
+  await test.step("the rest of 900 Kč charged in cash gets a document for 1× Pizza, 5× Pivo and 350,00 of the Tiramisu without naming anything", async () => {
+    await gotoPage(page, `/bill?billId=${billId}`, "en", "bill.title")
+    await chargeInCashAndOpenThePayment(page)
+    const card = documentCard(page)
+
+    await expect(card).toContainText("Zjednodušený daňový doklad")
+    await expect(card).toContainText("1× Pizza")
+    await expect(card).toContainText("5× Pivo")
+    await expect(card).toContainText("část 350,00 z 400,00")
+    await expect(card).toContainText(/Celkem\s*900,00\sKč/u)
+    await expect(card).not.toContainText(
+      translate("en", "paymentDetail.taxDocument.items.save")
+    )
   })
 })

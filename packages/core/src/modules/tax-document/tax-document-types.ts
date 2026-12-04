@@ -86,6 +86,7 @@ const DocumentLineSchema = z.object({
   unitAmountWithoutVat: MinorUnitsSchema.optional(),
   amount: MinorUnitsSchema,
   discount: MinorUnitsSchema.nonpositive(),
+  partOf: MinorUnitsSchema.positive().optional(),
   ratePercentage: z.number().int().nonnegative().nullable(),
   rateName: z.string().nullable(),
 })
@@ -152,7 +153,7 @@ const CorrectiveDocumentContentSchema = z.object({
   currency: z.literal("CZK"),
   seller: DocumentSellerSchema,
   buyer: DocumentBuyerSchema.optional(),
-  corrects: z.enum(["lines", "partOfPayment"]),
+  corrects: z.enum(["lines", "partOfPayment", "linesAndPartOfPayment"]),
   lines: z.array(CorrectiveLineSchema),
   recap: z.array(DocumentRecapRowSchema),
   total: MinorUnitsSchema.negative(),
@@ -190,10 +191,35 @@ const GivenBuyerSchema = z.union([
 ])
 export type GivenBuyer = z.output<typeof GivenBuyerSchema>
 
+const NamedPiecesSchema = z.looseObject({
+  by: z.literal("pieces"),
+  itemId: z.string().nullable(),
+  quantity: z.number().positive(),
+  amount: MinorUnitsSchema,
+  discount: MinorUnitsSchema.nonpositive(),
+})
+
+const NamedAmountSchema = z.looseObject({
+  by: z.literal("amount"),
+  itemId: z.string().nullable(),
+  amount: MinorUnitsSchema.positive(),
+})
+
+const NamedItemSchema = z.discriminatedUnion("by", [
+  NamedPiecesSchema,
+  NamedAmountSchema,
+])
+export type NamedItem = z.output<typeof NamedItemSchema>
+
+export type ItemChoice =
+  | Pick<z.output<typeof NamedPiecesSchema>, "by" | "itemId" | "quantity">
+  | Pick<z.output<typeof NamedAmountSchema>, "by" | "itemId" | "amount">
+
 export const TaxDocumentInputSchema = z.looseObject({
   deviceId: z.custom<DeviceId>((value) => DeviceIdRaw.is(value)),
   givenAt: TimestampMsSchema.optional(),
   lineRates: z.array(GivenLineRateSchema),
   buyer: GivenBuyerSchema.optional(),
+  namedItems: z.array(NamedItemSchema).optional(),
 })
 export type TaxDocumentInput = z.output<typeof TaxDocumentInputSchema>

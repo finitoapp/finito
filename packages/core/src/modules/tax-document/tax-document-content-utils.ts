@@ -20,12 +20,12 @@ import type { TaxRateRow } from "../tax-rate/tax-rate.ts"
 import { TaxRatePercentage } from "../tax-rate/tax-rate-types.ts"
 import { splitInclusiveAmount } from "../tax-rate/tax-rate-utils.ts"
 import {
+  type ItemNaming,
   netOfGoods,
   type PaidLines,
-  paidLinesAddUpTo,
   totalOfTipLines,
 } from "./tax-document-line-utils.ts"
-import type { Settlement } from "./tax-document-settlement-utils.ts"
+import type { CoveredClaims } from "./tax-document-settlement-utils.ts"
 import type {
   DocumentLine,
   DocumentPaymentMethod,
@@ -52,17 +52,20 @@ export const simplifiedDocumentGoodsLimit = 1_000_000
 
 export type LineWithoutRate = Pick<DocumentLine, "itemId" | "name">
 
-export type DocumentWait =
+type DraftWait =
   | {
       readonly reason: "identity"
       readonly missing: ReadonlyArray<RequiredIdentityValue>
     }
-  | { readonly reason: "items" }
   | {
       readonly reason: "lineWithoutRate"
       readonly lines: ReadonlyArray<LineWithoutRate>
     }
   | { readonly reason: "buyer" }
+
+export type DocumentWait =
+  | DraftWait
+  | { readonly reason: "items"; readonly naming: ItemNaming | null }
 
 const documentPaymentMethods = {
   cashRegister: "cash",
@@ -93,7 +96,7 @@ type SellerIdentity = Pick<
 
 const sellerOf = (
   identity: SellerIdentity
-): Result<DocumentSeller, DocumentWait> => {
+): Result<DocumentSeller, DraftWait> => {
   const missing = missingIdentityValues(identity)
   const {
     legalName,
@@ -133,7 +136,7 @@ type DocumentRate = Pick<TaxRateRow, "id" | "name" | "rate">
 const linesWithRates = (
   goods: PaidLines["goods"],
   taxRates: ReadonlyArray<DocumentRate>
-): Result<ReadonlyArray<DocumentLine>, DocumentWait> => {
+): Result<ReadonlyArray<DocumentLine>, DraftWait> => {
   const ratesById = new Map(taxRates.map((rate) => [rate.id, rate]))
   const lines = goods.map(({ taxRateId, ...line }) => {
     const rate = taxRateId === null ? undefined : ratesById.get(taxRateId)
@@ -179,7 +182,7 @@ const kindAndBuyer = ({
   readonly vatPayer: boolean
   readonly goodsTotal: number
   readonly buyer: GivenBuyer | undefined
-}): Result<Pick<SaleDocumentDraft, "kind" | "buyer">, DocumentWait> => {
+}): Result<Pick<SaleDocumentDraft, "kind" | "buyer">, DraftWait> => {
   if (!vatPayer) return ok({ kind: "receipt" })
   if (goodsTotal <= simplifiedDocumentGoodsLimit) {
     return ok({ kind: "simplifiedTaxDocument" })
@@ -240,18 +243,18 @@ export const recapOf = (
 
 const rowsBelowGoodsTotal = ({
   payment,
-  settlement,
+  covered,
   cashReceivedAmount,
   goodsTotal,
   tipLinesTotal,
 }: {
   readonly payment: Pick<PaymentRow, "amount" | "tipAmount" | "currency">
-  readonly settlement: Settlement
+  readonly covered: CoveredClaims
   readonly cashReceivedAmount: NonNegativeInteger | null
   readonly goodsTotal: number
   readonly tipLinesTotal: number
 }): Pick<SaleDocumentDraft, "rounding" | "tip" | "overpayment" | "paid"> => {
-  const paidInCash = settlement.claim.kind === "cashRegister"
+  const paidInCash = covered.claim.kind === "cashRegister"
   const paymentGoods = calculatePaymentBaseAmount(payment)
   const cashGoods = roundCashAmount({
     amount: paymentGoods,
@@ -264,7 +267,7 @@ const rowsBelowGoodsTotal = ({
   const tip = tipReceived + tipLinesTotal
   const paid = paidInCash
     ? (cashReceivedAmount ?? cashGoods + payment.tipAmount)
-    : settlement.brought
+    : covered.brought
   return {
     rounding,
     tip,
@@ -275,7 +278,7 @@ const rowsBelowGoodsTotal = ({
 
 export const draftDocument = ({
   payment,
-  settlement,
+  covered,
   cashReceivedAmount,
   lines,
   identity,
@@ -283,18 +286,15 @@ export const draftDocument = ({
   buyer,
 }: {
   readonly payment: Pick<PaymentRow, "amount" | "tipAmount" | "currency">
-  readonly settlement: Settlement
+  readonly covered: CoveredClaims
   readonly cashReceivedAmount: NonNegativeInteger | null
   readonly lines: PaidLines
   readonly identity: SellerIdentity
   readonly taxRates: ReadonlyArray<DocumentRate>
   readonly buyer: GivenBuyer | undefined
-}): Result<SaleDocumentDraft, DocumentWait> => {
+}): Result<SaleDocumentDraft, DraftWait> => {
   const seller = sellerOf(identity)
   if (!seller.ok) return seller
-  if (!paidLinesAddUpTo(lines, calculatePaymentBaseAmount(payment))) {
-    return err({ reason: "items" })
-  }
 
   const vatPayer = isVatPayer(identity)
   const linesAtTheirRates = vatPayer
@@ -320,15 +320,15 @@ export const draftDocument = ({
     goodsTotal,
     ...rowsBelowGoodsTotal({
       payment,
-      settlement,
+      covered,
       cashReceivedAmount,
       goodsTotal,
       tipLinesTotal: totalOfTipLines(lines.tips),
     }),
-    paymentMethod: documentPaymentMethods[settlement.claim.kind],
+    paymentMethod: documentPaymentMethods[covered.claim.kind],
     settlement: {
-      accountTransactionId: settlement.claim.accountTransactionId,
-      coveredTransactionIds: [...settlement.coveredTransactionIds],
+      accountTransactionId: covered.claim.accountTransactionId,
+      coveredTransactionIds: [...covered.coveredTransactionIds],
     },
   })
 }

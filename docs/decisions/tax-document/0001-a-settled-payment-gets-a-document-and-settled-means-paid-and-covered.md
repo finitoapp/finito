@@ -70,6 +70,11 @@ of 300 Kč claimed for a payment of 1 200 Kč reads Paid.
 - A refund changes no document and issues none (`tax-document/0009`).
 - Issuing never blocks checkout: the document comes after the payment is
   settled, from a job.
+- Since `tax-document/0019` a paid payment whose money brought less than
+  its goods gets a document for what it brought once staff names what it
+  paid, and a payment is judged by the moment it first read Paid, so one
+  first claimed before the documents moment gets none, also when a later
+  claim settles it.
 
 ## Enforced by
 

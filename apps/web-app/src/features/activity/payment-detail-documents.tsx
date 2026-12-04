@@ -34,6 +34,7 @@ import {
 import type { TaxDocumentId } from "@payky/core/modules/tax-document/tax-document-types"
 import {
   type IssuedDocument,
+  itemsToName,
   offersIssueHere,
   owedDocument,
 } from "@payky/core/modules/tax-document/tax-document-utils"
@@ -51,6 +52,7 @@ import {
   CardTitle,
 } from "@/components/ui/card.tsx"
 import { PaymentDetailBuyer } from "@/features/activity/payment-detail-buyer.tsx"
+import { PaymentDetailItems } from "@/features/activity/payment-detail-items.tsx"
 import { useRequirePermission } from "@/hooks/use-access.ts"
 import { useConfirmDialog } from "@/hooks/use-confirm-dialog.ts"
 import { useEvoluQuery } from "@/hooks/use-evolu-query.ts"
@@ -90,6 +92,7 @@ export function PaymentDetailDocuments({
     seenDueAt: seenDue.get(paymentId),
   })
   const owed = owedDocument(view)
+  const naming = itemsToName(owed)
   const now = useNow([owed.type === "notIssuedYet" ? owed.issueHereFrom : null])
   if (view.type === "none" || account.demo !== null) return null
 
@@ -113,6 +116,9 @@ export function PaymentDetailDocuments({
             {notice}
           </p>
         ))}
+        {naming === null ? null : (
+          <PaymentDetailItems paymentId={paymentId} naming={naming} />
+        )}
         {owed.type === "waits" && owed.wait.reason === "lineWithoutRate" ? (
           <ChooseLineRatesButton
             paymentId={paymentId}
@@ -337,10 +343,17 @@ export function IssuedDocumentText({
             <li key={line.id} className="flex flex-col gap-0.5 py-2 text-sm">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="min-w-0 truncate">
-                  {line.quantity}× {line.name}
+                  {line.part === null
+                    ? `${line.quantity}× ${line.name}`
+                    : line.name}
                 </span>
                 <span className="shrink-0 tabular-nums">{line.amount}</span>
               </div>
+              {line.part === null ? null : (
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  {`${line.part.paid} ${line.part.ofTheLine}`}
+                </span>
+              )}
               {line.unitPriceWithoutVat === null ? null : (
                 <span className="text-xs text-muted-foreground tabular-nums">
                   {line.unitPriceWithoutVat}

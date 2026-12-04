@@ -37,6 +37,7 @@ describe("documentText", () => {
           name: "Espresso",
           quantity: "1",
           unitPrice: "65,00",
+          part: null,
           unitPriceWithoutVat: null,
           amount: "65,00",
           rate: "21 %",
@@ -48,6 +49,7 @@ describe("documentText", () => {
           name: "Croissant",
           quantity: "2",
           unitPrice: "45,00",
+          part: null,
           unitPriceWithoutVat: null,
           amount: "90,00",
           rate: "12 %",
@@ -364,5 +366,52 @@ describe("documentText", () => {
       amount: "-65,00",
       discount: { label: "Sleva", value: "6,50" },
     })
+  })
+
+  test("a part of a line reads část, the amount paid, z and the line's whole amount, with its rate, and a correction of it reads the part back", () => {
+    const tiramisu = {
+      itemId: "tiramisu",
+      catalogItemId: null,
+      name: "Tiramisu",
+      quantity: 2,
+      unitAmount: 20_000,
+      amount: 5_000,
+      discount: 0,
+      partOf: 40_000,
+      ratePercentage: 1200,
+      rateName: "Snížená",
+    }
+
+    expect(
+      text(testDocumentContent({ lines: [tiramisu] })).lines[0]
+    ).toMatchObject({
+      name: "Tiramisu",
+      part: { paid: "část 50,00", ofTheLine: "z 400,00" },
+      amount: "50,00",
+      rate: "12 %",
+    })
+    expect(
+      text(
+        testCorrectiveDocumentContent({
+          lines: [{ ...tiramisu, quantity: -2, amount: -5_000 }],
+        })
+      ).lines[0]
+    ).toMatchObject({
+      part: { paid: "část -50,00", ofTheLine: "z 400,00" },
+      amount: "-50,00",
+    })
+    expect(text(espressoAndCroissants).lines.map((line) => line.part)).toEqual([
+      null,
+      null,
+    ])
+  })
+  test("a correction of lines and part of the payment lists its lines and the one row Vrácení části platby", () => {
+    const mixed = text(
+      testCorrectiveDocumentContent({ corrects: "linesAndPartOfPayment" })
+    )
+
+    expect(mixed.lines.map((line) => line.name)).toEqual(["Croissant"])
+    expect(mixed.partOfPayment).toBe("Vrácení části platby")
+    expect(text(testCorrectiveDocumentContent()).partOfPayment).toBeNull()
   })
 })

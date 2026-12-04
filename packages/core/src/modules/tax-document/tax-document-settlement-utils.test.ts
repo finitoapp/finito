@@ -64,9 +64,52 @@ describe("derivePaymentSettlement", () => {
   })
 
   test("money below the goods brings less than the payment asked", () => {
+    const transfer = claim("transfer", 30_000, 900)
+
+    expect(derivePaymentSettlement(payment, [transfer])).toEqual({
+      type: "broughtLess",
+      firstPaidAt: 900,
+      claim: transfer,
+      coveredTransactionIds: [transfer.accountTransactionId],
+      brought: 30_000,
+    })
+  })
+
+  test("money below the goods counts every claim, and the first of them is the moment the payment was first paid", () => {
+    const first = claim("first", 30_000, 900)
+    const second = claim("second", 20_000, 1_500)
+
+    expect(derivePaymentSettlement(payment, [second, first])).toEqual({
+      type: "broughtLess",
+      firstPaidAt: 900,
+      claim: first,
+      coveredTransactionIds: [
+        first.accountTransactionId,
+        second.accountTransactionId,
+      ],
+      brought: 50_000,
+    })
     expect(
-      derivePaymentSettlement(payment, [claim("transfer", 30_000, 900)])
-    ).toEqual({ type: "broughtLess", brought: 30_000 })
+      derivePaymentSettlement(payment, [first, claim("rest", 90_000, 2_000)])
+    ).toMatchObject({ type: "settled", firstPaidAt: 900, settledAt: 2_000 })
+  })
+
+  test("a canceled payment staff confirmed later was first paid when it was confirmed, also while its money is short", () => {
+    const confirmed = {
+      ...payment,
+      canceledAt: TimestampMs(500),
+      confirmedPaidAt: TimestampMs(2_000),
+    }
+
+    expect(
+      derivePaymentSettlement(confirmed, [claim("transfer", 30_000, 900)])
+    ).toMatchObject({ type: "broughtLess", firstPaidAt: 2_000 })
+    expect(
+      derivePaymentSettlement(confirmed, [
+        claim("transfer", 30_000, 900),
+        claim("rest", 90_000, 2_500),
+      ])
+    ).toMatchObject({ type: "settled", firstPaidAt: 2_000, settledAt: 2_500 })
   })
 
   test("the claim that first covers the goods settles the payment", () => {
@@ -76,6 +119,7 @@ describe("derivePaymentSettlement", () => {
 
     expect(derivePaymentSettlement(payment, [third, second, first])).toEqual({
       type: "settled",
+      firstPaidAt: 900,
       claim: second,
       coveredTransactionIds: [
         first.accountTransactionId,
@@ -107,7 +151,7 @@ describe("derivePaymentSettlement", () => {
         claim("transfer", 60_000, 900),
         claim("transfer", 60_000, 950),
       ])
-    ).toEqual({ type: "broughtLess", brought: 60_000 })
+    ).toMatchObject({ type: "broughtLess", brought: 60_000 })
   })
 })
 

@@ -16,7 +16,7 @@ const sum = (amounts: ReadonlyArray<number>): number =>
 
 export const holdingsOf = (
   original: SaleDocumentContent,
-  corrections: ReadonlyArray<CorrectiveDocumentContent>
+  corrections: ReadonlyArray<Pick<CorrectiveDocumentContent, "recap" | "total">>
 ): ReadonlyArray<Holding> => {
   if (original.recap.length === 0) {
     const total =

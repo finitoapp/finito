@@ -106,11 +106,17 @@ export interface DocumentTextRow {
   readonly value: string
 }
 
+export interface DocumentTextPart {
+  readonly paid: string
+  readonly ofTheLine: string
+}
+
 export interface DocumentTextLine {
   readonly id: string
   readonly name: string
   readonly quantity: string
   readonly unitPrice: string
+  readonly part: DocumentTextPart | null
   readonly unitPriceWithoutVat: string | null
   readonly amount: string
   readonly rate: string | null
@@ -184,6 +190,13 @@ const lineText = (line: DocumentLine): DocumentTextLine => {
     name: line.name,
     quantity: number(line.quantity),
     unitPrice: amount(line.unitAmount),
+    part:
+      line.partOf === undefined
+        ? null
+        : {
+            paid: `část ${amount(line.amount)}`,
+            ofTheLine: `z ${amount(line.partOf)}`,
+          },
     unitPriceWithoutVat:
       line.unitAmountWithoutVat === undefined
         ? null
@@ -267,8 +280,7 @@ const correctionText = (document: CorrectiveDocumentContent): KindText => {
       { label: labels.day, value: day(document.correctedOn) },
       { label: "Důvod", value: correctionReasons[document.reason] },
     ],
-    partOfPayment:
-      document.corrects === "partOfPayment" ? partOfPaymentLine : null,
+    partOfPayment: document.corrects === "lines" ? null : partOfPaymentLine,
     total: { label: labels.total, value: crowns(document.total) },
     belowTotal: [],
     method:

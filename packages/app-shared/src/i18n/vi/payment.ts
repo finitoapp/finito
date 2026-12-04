@@ -56,6 +56,33 @@ export const viPayment = {
     "Một thiết bị khác sẽ phát hành chứng từ cho khoản thanh toán này.",
   "paymentDetail.taxDocument.issuedBy.thisDevice":
     "Thiết bị này sẽ phát hành chứng từ.",
+  "paymentDetail.taxDocument.items.amount": "Số tiền của {name}",
+  "paymentDetail.taxDocument.items.confirm.cancel": "Quay lại",
+  "paymentDetail.taxDocument.items.confirm.confirm": "Lưu chúng",
+  "paymentDetail.taxDocument.items.confirm.description":
+    "Chứng từ sẽ ghi các mặt hàng này với tổng {amount}. Sau khi chứng từ được phát hành, chúng không thể thay đổi.",
+  "paymentDetail.taxDocument.items.confirm.title": "Lưu các mặt hàng này?",
+  "paymentDetail.taxDocument.items.doNotAddUp":
+    "Các mặt hàng không còn khớp với số tiền khoản thanh toán đã trả. Hãy chọn lại.",
+  "paymentDetail.taxDocument.items.leftAmount":
+    "{name}: còn {amount} trên {whole}",
+  "paymentDetail.taxDocument.items.leftPieces":
+    "{name}: còn {quantity}, {amount}",
+  "paymentDetail.taxDocument.items.moreThanLeft":
+    "{name}: nhiều hơn phần còn lại",
+  "paymentDetail.taxDocument.items.namedTooMuch":
+    "Đã chọn dư {amount} so với số tiền khoản thanh toán đã trả",
+  "paymentDetail.taxDocument.items.noneToName":
+    "Chứng từ của khoản thanh toán này không còn chờ các mặt hàng.",
+  "paymentDetail.taxDocument.items.paidByAnotherPayment":
+    "Trong lúc đó, một khoản thanh toán khác của hóa đơn đã trả một phần các mặt hàng này. Hãy chọn lại.",
+  "paymentDetail.taxDocument.items.notAChoice":
+    "{name}: nhập số lượng nguyên hoặc số tiền",
+  "paymentDetail.taxDocument.items.pieces": "Số lượng {name}",
+  "paymentDetail.taxDocument.items.save": "Lưu các mặt hàng",
+  "paymentDetail.taxDocument.items.stillToName": "Còn cần chọn: {amount}",
+  "paymentDetail.taxDocument.items.title":
+    "Chọn các mặt hàng mà {amount} đã trả",
   "paymentDetail.taxDocument.moneyAfter":
     "{amount} đã đến sau khi phát hành chứng từ và không có chứng từ.",
   "paymentDetail.taxDocument.notCancellable":

@@ -127,7 +127,7 @@ const draft = ({
       tipAmount: NonNegativeInteger(tipAmount),
       currency: "CZK",
     },
-    settlement: settledBy(kind, brought ?? amount),
+    covered: settledBy(kind, brought ?? amount),
     cashReceivedAmount:
       cashReceivedAmount === null
         ? null
@@ -190,6 +190,37 @@ describe("draftDocument for a VAT payer", () => {
     ])
   })
 
+  test("splits a part of a line from the amount paid at the line's rate, and keeps the line's whole amount", () => {
+    const document = drafted({
+      goods: [
+        goodsLine("Pizza", 1, 25_000, standard),
+        { ...goodsLine("Tiramisu", 2, 5_000, reduced), partOf: 40_000 },
+      ],
+      amount: 30_000,
+    })
+
+    expect(document.lines).toMatchObject([
+      { name: "Pizza", amount: 25_000 },
+      { name: "Tiramisu", amount: 5_000, partOf: 40_000, ratePercentage: 1200 },
+    ])
+    expect(document.recap).toEqual([
+      {
+        ratePercentage: 2100,
+        rateName: "Základní",
+        base: 20_661,
+        tax: 4_339,
+        total: 25_000,
+      },
+      {
+        ratePercentage: 1200,
+        rateName: "Snížená",
+        base: 4_464,
+        tax: 536,
+        total: 5_000,
+      },
+    ])
+  })
+
   test("rounds the base and leaves the rest as the VAT", () => {
     const document = drafted({
       goods: [goodsLine("Bageta", 1, 4_214, reduced)],
@@ -233,7 +264,7 @@ describe("draftDocument for a VAT payer", () => {
         tipAmount: NonNegativeInteger(0),
         currency: "CZK",
       },
-      settlement: settledBy("cardSwitchio", 13_500),
+      covered: settledBy("cardSwitchio", 13_500),
       cashReceivedAmount: null,
       lines: {
         goods: [twoCroissants, goodsLine("Bageta", 1, 4_500, alsoReduced)],
@@ -298,13 +329,6 @@ describe("draftDocument for a VAT payer", () => {
         reason: "lineWithoutRate",
         lines: [{ itemId: delivery.itemId, name: "Dovoz" }],
       },
-    })
-  })
-
-  test("waits for named items when the lines do not add up to the payment's goods", () => {
-    expect(draft({ amount: 10_000 })).toEqual({
-      ok: false,
-      error: { reason: "items" },
     })
   })
 

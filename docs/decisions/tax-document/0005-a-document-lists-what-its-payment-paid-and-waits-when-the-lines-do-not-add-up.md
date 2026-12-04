@@ -73,6 +73,10 @@ for a combined price), and Qerko's receipt does it (`qerko/0014`).
 - A keypad sale's one line, "Zboží a služby", is on the tax adviser's list.
 - Since `tax-document/0012` a line without a rate takes the rate staff gave
   on the payment detail, and the document splits it at that rate.
+- Since `tax-document/0019` staff names what a payment of part of a bill
+  paid on the payment detail, the items named for a payment whose document
+  is still to come count as paid by it, and the rest of a line another
+  payment paid by amount is a part of that line.
 
 ## Enforced by
 
@@ -91,7 +95,7 @@ for a combined price), and Qerko's receipt does it (`qerko/0014`).
 - `packages/core/src/modules/tax-document/tax-document-content-utils.test.ts > draftDocument for a VAT payer > rounds the base and leaves the rest as the VAT`
 - `packages/core/src/modules/tax-document/tax-document-content-utils.test.ts > draftDocument for a VAT payer > keeps a line at the zero rate on a recap row of its own with no VAT`
 - `packages/core/src/modules/tax-document/tax-document-content-utils.test.ts > draftDocument for a VAT payer > waits for the rate of a line that has none and names the line`
-- `packages/core/src/modules/tax-document/tax-document-content-utils.test.ts > draftDocument for a VAT payer > waits for named items when the lines do not add up to the payment's goods`
+- `packages/core/src/modules/tax-document/tax-document-utils.test.ts > derivePaymentDocumentState: named items > waits for named items when the lines do not add up to the payment's goods`
 - `packages/core/src/modules/tax-document/tax-document-content-utils.test.ts > draftDocument for a VAT payer > lists a keypad sale as one line at the rate the payment kept`
 - `packages/core/src/modules/tax-document/tax-document-content-utils.test.ts > draftDocument for a non-payer > is issued above 10 000 Kč and for a line without a rate`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: who issues > a rest payment whose earlier payment gets its document later is issued by the rest's owner alone`

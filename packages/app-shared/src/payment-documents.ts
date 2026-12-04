@@ -15,6 +15,7 @@ import type { Money } from "@payky/core/modules/shared/money"
 import { Integer, type TimestampMs } from "@payky/core/modules/shared/schema"
 import type {
   DocumentNotCancellableError,
+  NameItemsError,
   UnreadableDocumentInputError,
 } from "@payky/core/modules/tax-document/tax-document-actions"
 import type {
@@ -26,6 +27,7 @@ import {
   type RefundDocumentsView,
   toRefundCorrectionFacts,
 } from "@payky/core/modules/tax-document/tax-document-correction-utils"
+import type { ItemNaming } from "@payky/core/modules/tax-document/tax-document-line-utils"
 import {
   type PaymentDocumentFactsRow,
   paymentDocumentFactsQuery,
@@ -91,11 +93,19 @@ export const paymentDocumentsViewOf = ({
         seenDueAt,
       })
 
+const namedHereOrOutsideTheApp = (
+  notice: string,
+  naming: ItemNaming | null,
+  t: Translate
+): ReadonlyArray<string> =>
+  naming === null
+    ? [notice, t("paymentDetail.taxDocument.outsideApp")]
+    : [notice]
+
 const waitNotices = (
   wait: DocumentWait,
   t: Translate
 ): ReadonlyArray<string> => {
-  const outsideApp = t("paymentDetail.taxDocument.outsideApp")
   switch (wait.reason) {
     case "identity":
       return [
@@ -106,7 +116,11 @@ const waitNotices = (
         }),
       ]
     case "items":
-      return [t("paymentDetail.taxDocument.wait.items"), outsideApp]
+      return namedHereOrOutsideTheApp(
+        t("paymentDetail.taxDocument.wait.items"),
+        wait.naming,
+        t
+      )
     case "lineWithoutRate":
       return [
         t("paymentDetail.taxDocument.wait.lineWithoutRate", {
@@ -186,7 +200,11 @@ export const paymentDocumentNotices = ({
         }),
       ].filter((notice): notice is string => notice !== null)
     case "broughtLess":
-      return [t("paymentDetail.taxDocument.broughtLess")]
+      return namedHereOrOutsideTheApp(
+        t("paymentDetail.taxDocument.broughtLess"),
+        view.naming,
+        t
+      )
     case "waits":
       return waitNotices(view.wait, t)
     case "notIssuedYet":
@@ -201,6 +219,8 @@ export const paymentDocumentNotices = ({
           t,
         }),
       ]
+    case "broughtNoGoods":
+      return [t("paymentDetail.taxDocument.broughtLess")]
   }
 }
 
@@ -373,6 +393,20 @@ export const documentInputRefusal = (
   given: Result<unknown, UnreadableDocumentInputError>
 ): TranslationKey | undefined =>
   given.ok ? undefined : documentInputRefusalKeys[given.error.type]
+
+const namedItemsRefusalKeys = {
+  ...documentInputRefusalKeys,
+  MalformedItemChoice: "app.saveFailed",
+  NoItemsToName: "paymentDetail.taxDocument.items.noneToName",
+  ItemPaidByAnotherPayment:
+    "paymentDetail.taxDocument.items.paidByAnotherPayment",
+  NamedItemsDoNotAddUp: "paymentDetail.taxDocument.items.doNotAddUp",
+} satisfies Record<NameItemsError["type"], TranslationKey>
+
+export const namedItemsRefusal = (
+  named: Result<unknown, NameItemsError>
+): TranslationKey | undefined =>
+  named.ok ? undefined : namedItemsRefusalKeys[named.error.type]
 
 export const documentMarkLabelKeys = {
   waits: "paymentHistory.documentWaits",

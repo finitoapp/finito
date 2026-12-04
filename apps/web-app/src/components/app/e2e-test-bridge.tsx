@@ -70,6 +70,7 @@ import {
   TimestampMsSchema,
 } from "@payky/core/modules/shared/schema"
 import { taxRatesQuery } from "@payky/core/modules/tax-rate/tax-rate-queries"
+import { claimTransferByHand } from "@payky/core/testing/documents"
 import { jsonCodec } from "@payky/core/zod-utils"
 import { useAtomValue } from "jotai"
 import { useEffect } from "react"
@@ -103,6 +104,10 @@ declare global {
     __e2eMarkIbanPaid?: (paymentId: string) => Promise<void>
     __e2eSimulateCancelAfterClaim?: (paymentId: string) => Promise<void>
     __e2eSimulateDuplicateSettlement?: (paymentId: string) => Promise<void>
+    __e2eClaimTransferByHand?: (
+      paymentId: string,
+      amount: number
+    ) => Promise<void>
     __e2eSimulateBillModifiedDuringPayment?: (
       billId: string,
       mode: "add" | "removeAll"
@@ -494,6 +499,15 @@ export function E2eTestBridge() {
       )
     }
 
+    window.__e2eClaimTransferByHand = async (paymentIdValue, amount) => {
+      await using run = appRun()
+      await claimTransferByHand(run, {
+        paymentId: PaymentId.parse(paymentIdValue),
+        amount,
+        deviceId,
+      })
+    }
+
     window.__e2eSimulateBillModifiedDuringPayment = async (
       billIdValue,
       mode
@@ -766,6 +780,7 @@ export function E2eTestBridge() {
       delete window.__e2eMarkIbanPaid
       delete window.__e2eSimulateCancelAfterClaim
       delete window.__e2eSimulateDuplicateSettlement
+      delete window.__e2eClaimTransferByHand
       delete window.__e2eSimulateBillModifiedDuringPayment
       delete window.__e2eCreateAndPaySecondPayment
       delete window.__e2eCancelBill

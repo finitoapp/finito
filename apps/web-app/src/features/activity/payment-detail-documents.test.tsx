@@ -500,6 +500,23 @@ describe("PaymentDetailDocuments", () => {
     expect(card).toContain(outsideApp)
   })
 
+  it("offers to name what a payment that brought less paid, never outside the app, and no longer once its document is issued", () => {
+    const broughtLess = testPaymentDocumentFactsRow({
+      claims: [testFactsRowClaim("transfer", { amount: 3_000, kind: "iban" })],
+    })
+    const card = show({ facts: broughtLess })
+
+    expect(card).toContain("paymentDetail.taxDocument.broughtLess")
+    expect(card).toContain("paymentDetail.taxDocument.items.title 30,00 Kč")
+    expect(card).toContain(
+      "paymentDetail.taxDocument.items.amount Zboží a služby"
+    )
+    expect(card).not.toContain(outsideApp)
+    expect(
+      show({ facts: broughtLess, documents: [payersDocument] })
+    ).not.toContain("paymentDetail.taxDocument.items.title")
+  })
+
   it("says which device issues a document its owner has not issued yet", () => {
     const matchedByTheApp = [testFactsRowClaim("transfer", { deviceId: null })]
 

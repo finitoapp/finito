@@ -20,6 +20,7 @@ import {
 import type { TaxDocumentId } from "@payky/core/modules/tax-document/tax-document-types"
 import {
   type IssuedDocument,
+  itemsToName,
   owedDocument,
 } from "@payky/core/modules/tax-document/tax-document-utils"
 import { useAtomValue, useSetAtom } from "jotai"
@@ -43,6 +44,7 @@ import {
 } from "../shared/use-print-document.ts"
 import { DocumentPrintoutButton } from "./document-printout-button.tsx"
 import { PaymentDetailBuyer } from "./payment-detail-buyer.tsx"
+import { PaymentDetailItems } from "./payment-detail-items.tsx"
 
 const smallText = {
   fontSize: fontSize.xs,
@@ -61,6 +63,7 @@ export function PaymentDetailDocuments({
 
   if (view.type === "none") return null
   const owed = owedDocument(view)
+  const naming = itemsToName(owed)
 
   return (
     <Section title={t("paymentDetail.taxDocument.title")}>
@@ -76,6 +79,9 @@ export function PaymentDetailDocuments({
               {notice}
             </Text>
           ))}
+          {naming === null ? null : (
+            <PaymentDetailItems paymentId={paymentId} naming={naming} />
+          )}
           {owed.type === "waits" && owed.wait.reason === "lineWithoutRate" ? (
             <ChooseLineRatesButton
               paymentId={paymentId}
@@ -325,7 +331,9 @@ export function IssuedDocumentText({
                 lineHeight={fontSize.sm}
                 color="foreground"
               >
-                {`${line.quantity}× ${line.name}`}
+                {line.part === null
+                  ? `${line.quantity}× ${line.name}`
+                  : line.name}
               </Text>
               <Text
                 fontSize={fontSize.sm}
@@ -335,6 +343,11 @@ export function IssuedDocumentText({
                 {line.amount}
               </Text>
             </XStack>
+            {line.part === null ? null : (
+              <Text
+                {...smallText}
+              >{`${line.part.paid} ${line.part.ofTheLine}`}</Text>
+            )}
             {line.unitPriceWithoutVat === null ? null : (
               <Text {...smallText}>{line.unitPriceWithoutVat}</Text>
             )}

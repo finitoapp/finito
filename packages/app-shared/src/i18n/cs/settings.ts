@@ -1722,6 +1722,7 @@ export const csSettings = {
   "access.action.issueDocumentHere": "Vystavit doklad na tomto zařízení",
   "access.action.giveDocumentRates": "Vybrat sazbu DPH dokladu",
   "access.action.giveDocumentBuyer": "Zadat odběratele dokladu",
+  "access.action.nameDocumentItems": "Určit položky, které platba zaplatila",
   "access.action.issueWithoutBuyer": "Vystavit doklad bez odběratele",
   "access.action.removeAccount": "Odebrat účet z tohoto zařízení",
   "access.action.removeLines": "Odebrat položky z účtu",

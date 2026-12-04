@@ -26,6 +26,7 @@ import {
 import {
   addCatalogItemToBill,
   addManualAmountToBill,
+  addTipToBill,
   createBill,
 } from "../../modules/bill/bill-actions.ts"
 import type { BillId } from "../../modules/bill/bill-types.ts"
@@ -93,7 +94,9 @@ import {
   issueWithoutBuyer,
   loadAccountDocumentFacts,
   loadDocumentsOverview,
+  nameItems,
 } from "../../modules/tax-document/tax-document-actions.ts"
+import { holdingsOf } from "../../modules/tax-document/tax-document-holding-utils.ts"
 import {
   createTaxDocumentId,
   deriveSeriesCode,
@@ -110,13 +113,17 @@ import {
   type SeenDueDocumentsStore,
 } from "../../modules/tax-document/tax-document-seen-due.ts"
 import type {
+  DocumentLine,
   GivenLineRate,
+  ItemChoice,
   TaxDocumentId,
 } from "../../modules/tax-document/tax-document-types.ts"
 import {
   createTaxDocumentInputId,
   derivePaymentDocumentState,
+  derivePaymentDocumentsView,
   documentMarksAt,
+  isCorrectiveDocument,
   readDocumentContent,
   readSaleDocumentContent,
   registeredBuyer,
@@ -138,6 +145,8 @@ import {
   testJobStoreDeps,
 } from "../../testing/background-jobs.ts"
 import {
+  billOfCatalogItems,
+  claimTransferByHand,
   issueDocuments,
   testBusinessIdentity,
 } from "../../testing/documents.ts"
@@ -1278,7 +1287,7 @@ describe("tax document issuing job: staff gives the rate a line lacks", () => {
         deviceId: tablet,
         givenAt: context.clock.date.now().getTime(),
         lineRates: [],
-        namedItems: [{ itemId: "polevka", quantity: 1 }],
+        buyerReference: "PO-2027-118",
       })
     )
 
@@ -1299,7 +1308,7 @@ describe("tax document issuing job: staff gives the rate a line lacks", () => {
       deviceId: phone,
       givenAt: context.clock.date.now().getTime(),
       lineRates,
-      namedItems: [{ itemId: "polevka", quantity: 1 }],
+      buyerReference: "PO-2027-118",
     })
   }, 15_000)
 
@@ -1648,6 +1657,659 @@ describe("tax document issuing job: the buyer above 10 000 Kč", () => {
       { content: { kind: "receipt", goodsTotal: 2_500_000 } },
     ])
   }, 15_000)
+})
+
+const billOf = async (
+  context: EetTestContext,
+  lines: Parameters<typeof billOfCatalogItems>[1]
+): Promise<BillId> => {
+  await using run = testCreateRun(context.deps)
+  return await billOfCatalogItems(run, lines)
+}
+
+const pizzasBeersAndTiramisus = async (context: EetTestContext) => {
+  await switchDocumentsOn(context, { vatPayer: true })
+  const { standard, reduced } = await createRates(context)
+  return await billOf(context, [
+    { name: "Pizza", unitAmount: 25_000, quantity: 2, taxRateId: standard },
+    { name: "Pivo", unitAmount: 6_000, quantity: 5, taxRateId: standard },
+    { name: "Tiramisu", unitAmount: 20_000, quantity: 2, taxRateId: reduced },
+  ])
+}
+
+const transferClaimedOnTheTill = async (
+  context: EetTestContext,
+  billId: BillId,
+  { asked, brought }: { readonly asked: number; readonly brought: number }
+) => {
+  const paymentId = await createTestPayment(context, { billId, amount: asked })
+  await using run = testCreateRun(context.deps)
+  await claimTransferByHand(run, {
+    paymentId,
+    amount: brought,
+    deviceId: context.deviceId,
+  })
+  return paymentId
+}
+
+const lineOf = async (
+  context: EetTestContext,
+  paymentId: PaymentId,
+  name: string
+) => {
+  const [payment] = await context.deps.evolu.loadQuery(
+    paymentDocumentFactsQuery(paymentId)
+  )
+  const line = payment?.frozenLines.find((frozen) => frozen.name === name)
+  if (line === undefined) throw new Error(`No line ${name}.`)
+  return line.itemId
+}
+
+const piecesChoice = async (
+  context: EetTestContext,
+  paymentId: PaymentId,
+  name: string,
+  quantity: number
+): Promise<ItemChoice> => ({
+  by: "pieces",
+  itemId: await lineOf(context, paymentId, name),
+  quantity,
+})
+
+const amountChoice = async (
+  context: EetTestContext,
+  paymentId: PaymentId,
+  name: string,
+  amount: number
+): Promise<ItemChoice> => ({
+  by: "amount",
+  itemId: await lineOf(context, paymentId, name),
+  amount,
+})
+
+const documentsViewOf = async (
+  context: EetTestContext,
+  paymentId: PaymentId
+) => {
+  await using run = testCreateRun(context.deps)
+  const [[payment], documents] = await Promise.all([
+    context.deps.evolu.loadQuery(paymentDocumentFactsQuery(paymentId)),
+    context.deps.evolu.loadQuery(taxDocumentsByPaymentIdQuery(paymentId)),
+  ])
+  if (payment === undefined) throw new Error("No payment.")
+  return derivePaymentDocumentsView({
+    documents,
+    facts: toPaymentDocumentFacts(
+      payment,
+      await run.ok(loadAccountDocumentFacts())
+    ),
+    salesOfPayment: [],
+    reversalsOfPayment: [],
+    seenDueAt: undefined,
+  })
+}
+
+const restOfTheBill = expect.arrayContaining([
+  expect.objectContaining({ name: "Pizza", quantity: 1, amount: 25_000 }),
+  expect.objectContaining({ name: "Pivo", quantity: 5, amount: 30_000 }),
+  expect.objectContaining({
+    name: "Tiramisu",
+    amount: 35_000,
+    partOf: 40_000,
+  }),
+])
+
+describe("tax document issuing job: staff names the items of a part payment", () => {
+  test("the device where staff names what a 300 Kč transfer of a 1 200 Kč payment paid issues its document at once, and the rest charged after it is issued by the till without staff action", async () => {
+    await using context = await createEetTestContext()
+    const billId = await pizzasBeersAndTiramisus(context)
+    const transfer = await transferClaimedOnTheTill(context, billId, {
+      asked: 120_000,
+      brought: 30_000,
+    })
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    expect(await documentsOf(context, transfer)).toEqual([])
+
+    const issued = await runOn(
+      context,
+      phone,
+      nameItems({
+        paymentId: transfer,
+        choices: [
+          await piecesChoice(context, transfer, "Pizza", 1),
+          await amountChoice(context, transfer, "Tiramisu", 5_000),
+        ],
+      })
+    )
+
+    expect(issued).not.toBeNull()
+    expect(await documentsOf(context, transfer)).toMatchObject([
+      {
+        deviceId: phone,
+        content: {
+          kind: "simplifiedTaxDocument",
+          lines: [
+            {
+              name: "Pizza",
+              quantity: 1,
+              amount: 25_000,
+              ratePercentage: 2100,
+            },
+            {
+              name: "Tiramisu",
+              amount: 5_000,
+              partOf: 40_000,
+              ratePercentage: 1200,
+            },
+          ],
+          recap: [
+            { ratePercentage: 2100, base: 20_661, tax: 4_339, total: 25_000 },
+            { ratePercentage: 1200, base: 4_464, tax: 536, total: 5_000 },
+          ],
+          goodsTotal: 30_000,
+          paid: 30_000,
+          paymentMethod: "transfer",
+        },
+      },
+    ])
+
+    const rest = await createTestPayment(context, { billId, amount: 90_000 })
+    await settleInCash(context, rest)
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+
+    expect(await documentsOf(context, rest)).toMatchObject([
+      {
+        deviceId: context.deviceId,
+        content: { lines: restOfTheBill, goodsTotal: 90_000 },
+      },
+    ])
+    expect(await documentsOf(context, transfer)).toHaveLength(1)
+  }, 20_000)
+
+  test("the rest of 800 Kč after a 400 Kč transfer taken before documents were on is issued at once with exactly the items staff names for it", async () => {
+    await using context = await createEetTestContext()
+    const { standard, reduced } = await createRates(context)
+    const billId = await billOf(context, [
+      { name: "Pizza", unitAmount: 25_000, quantity: 2, taxRateId: standard },
+      { name: "Pivo", unitAmount: 6_000, quantity: 5, taxRateId: standard },
+      { name: "Tiramisu", unitAmount: 20_000, quantity: 2, taxRateId: reduced },
+    ])
+    const beforeDocuments = await transferClaimedOnTheTill(context, billId, {
+      asked: 40_000,
+      brought: 40_000,
+    })
+    context.clock.advance(60 * 60 * 1000)
+    await switchDocumentsOn(context, { vatPayer: true })
+    const rest = await createTestPayment(context, { billId, amount: 80_000 })
+    await settleInCash(context, rest)
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    expect(await documentsOf(context, rest)).toEqual([])
+
+    const issued = await runOn(
+      context,
+      phone,
+      nameItems({
+        paymentId: rest,
+        choices: [
+          await piecesChoice(context, rest, "Pizza", 1),
+          await piecesChoice(context, rest, "Pivo", 5),
+          await amountChoice(context, rest, "Tiramisu", 25_000),
+        ],
+      })
+    )
+
+    expect(issued).not.toBeNull()
+    expect(await documentsOf(context, rest)).toMatchObject([
+      {
+        deviceId: phone,
+        content: {
+          lines: [
+            { name: "Pizza", quantity: 1, amount: 25_000 },
+            { name: "Pivo", quantity: 5, amount: 30_000 },
+            { name: "Tiramisu", amount: 25_000, partOf: 40_000 },
+          ],
+          goodsTotal: 80_000,
+        },
+      },
+    ])
+    expect(await documentsOf(context, beforeDocuments)).toEqual([])
+  }, 20_000)
+
+  test("refuses a choice that does not add up, an item another payment paid and a change after the document was issued: no document comes of them, and the one issued stays the only one", async () => {
+    await using context = await createEetTestContext()
+    const billId = await pizzasBeersAndTiramisus(context)
+    const transfer = await transferClaimedOnTheTill(context, billId, {
+      asked: 120_000,
+      brought: 30_000,
+    })
+    const otherTransfer = await transferClaimedOnTheTill(context, billId, {
+      asked: 120_000,
+      brought: 50_000,
+    })
+    await runOn(
+      context,
+      tablet,
+      nameItems({
+        paymentId: otherTransfer,
+        choices: [await piecesChoice(context, otherTransfer, "Pizza", 2)],
+      })
+    )
+
+    expect(
+      await resultOn(
+        context,
+        phone,
+        nameItems({
+          paymentId: transfer,
+          choices: [
+            await piecesChoice(context, transfer, "Pivo", 4),
+            await amountChoice(context, transfer, "Tiramisu", 2_500),
+          ],
+        })
+      )
+    ).toEqual(
+      err({
+        type: "NamedItemsDoNotAddUp",
+        paymentId: transfer,
+        stillToName: 3_500,
+      })
+    )
+    expect(
+      await resultOn(
+        context,
+        phone,
+        nameItems({
+          paymentId: transfer,
+          choices: [
+            await piecesChoice(context, transfer, "Pizza", 1),
+            await amountChoice(context, transfer, "Tiramisu", 5_000),
+          ],
+        })
+      )
+    ).toEqual(err({ type: "ItemPaidByAnotherPayment", paymentId: transfer }))
+    await runOn(context, phone, issueDueTaxDocuments())
+    expect(await documentsOf(context, transfer)).toEqual([])
+    expect(await documentsViewOf(context, transfer)).toMatchObject({
+      type: "broughtLess",
+      naming: { goods: 30_000 },
+    })
+
+    await runOn(
+      context,
+      phone,
+      nameItems({
+        paymentId: transfer,
+        choices: [await piecesChoice(context, transfer, "Pivo", 5)],
+      })
+    )
+    expect(
+      await resultOn(
+        context,
+        tablet,
+        nameItems({
+          paymentId: transfer,
+          choices: [await amountChoice(context, transfer, "Tiramisu", 30_000)],
+        })
+      )
+    ).toEqual(err({ type: "NoItemsToName", paymentId: transfer }))
+    await runOn(context, tablet, issueDueTaxDocuments())
+    expect(await documentsOf(context, transfer)).toMatchObject([
+      { deviceId: phone, content: { lines: [{ name: "Pivo", quantity: 5 }] } },
+    ])
+    expect(await documentsViewOf(context, transfer)).toMatchObject({
+      type: "issued",
+      documents: [{ deviceId: phone }],
+      owed: { type: "none" },
+    })
+  }, 20_000)
+
+  test("refuses half a piece, no pieces, a negative amount and a line named twice before it values anything, and no document comes of them", async () => {
+    await using context = await createEetTestContext()
+    const billId = await pizzasBeersAndTiramisus(context)
+    const transfer = await transferClaimedOnTheTill(context, billId, {
+      asked: 120_000,
+      brought: 30_000,
+    })
+
+    for (const choices of [
+      [
+        await piecesChoice(context, transfer, "Pizza", 0.5),
+        await amountChoice(context, transfer, "Pivo", 17_500),
+      ],
+      [
+        await piecesChoice(context, transfer, "Pizza", 1),
+        await piecesChoice(context, transfer, "Pivo", 0),
+        await amountChoice(context, transfer, "Tiramisu", 5_000),
+      ],
+      [
+        await piecesChoice(context, transfer, "Pizza", 2),
+        await amountChoice(context, transfer, "Tiramisu", -20_000),
+      ],
+      [
+        await piecesChoice(context, transfer, "Pizza", 1),
+        await amountChoice(context, transfer, "Pizza", 5_000),
+      ],
+    ]) {
+      expect(
+        await resultOn(
+          context,
+          phone,
+          nameItems({ paymentId: transfer, choices })
+        )
+      ).toEqual(err({ type: "MalformedItemChoice", paymentId: transfer }))
+    }
+    await runOn(context, phone, issueDueTaxDocuments())
+    expect(await documentsOf(context, transfer)).toEqual([])
+    expect(await documentsViewOf(context, transfer)).toMatchObject({
+      type: "broughtLess",
+      naming: { goods: 30_000 },
+    })
+  }, 20_000)
+
+  test("a keypad sale settled on the till is not its items' to name: the phone is refused, writes nothing, and the till issues its document", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context, { vatPayer: true })
+    const { standard } = await createRates(context)
+    await using run = testCreateRun(context.deps)
+    await run.ok(setKeypadTaxRate(standard))
+    const paymentId = await createTestPayment(context, { amount: 15_500 })
+    await settleInCash(context, paymentId)
+
+    expect(
+      await resultOn(
+        context,
+        phone,
+        nameItems({
+          paymentId,
+          choices: [{ by: "amount", itemId: null, amount: 15_500 }],
+        })
+      )
+    ).toEqual(err({ type: "NoItemsToName", paymentId }))
+    expect(await documentsViewOf(context, paymentId)).toMatchObject({
+      type: "notIssuedYet",
+      owner: context.deviceId,
+    })
+    await runOn(context, phone, issueDueTaxDocuments())
+    expect(await documentsOf(context, paymentId)).toEqual([])
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+
+    expect(await documentsOf(context, paymentId)).toMatchObject([
+      {
+        deviceId: context.deviceId,
+        content: { lines: [{ name: "Zboží a služby", quantity: 1 }] },
+      },
+    ])
+    const [line] =
+      (await documentsOf(context, paymentId))[0]?.content?.lines ?? []
+    expect(line?.partOf).toBeUndefined()
+  }, 20_000)
+
+  test("a chooser left open for the rest that naming the short money freed names nothing, and the till alone issues the rest", async () => {
+    await using context = await createEetTestContext()
+    const billId = await pizzasBeersAndTiramisus(context)
+    const transfer = await transferClaimedOnTheTill(context, billId, {
+      asked: 120_000,
+      brought: 30_000,
+    })
+    const rest = await createTestPayment(context, { billId, amount: 90_000 })
+    await settleInCash(context, rest)
+    const leftOpenForTheRest = [
+      await piecesChoice(context, rest, "Pizza", 1),
+      await piecesChoice(context, rest, "Pivo", 5),
+      await amountChoice(context, rest, "Tiramisu", 35_000),
+    ]
+    await runOn(
+      context,
+      phone,
+      nameItems({
+        paymentId: transfer,
+        choices: [
+          await piecesChoice(context, transfer, "Pizza", 1),
+          await amountChoice(context, transfer, "Tiramisu", 5_000),
+        ],
+      })
+    )
+
+    expect(
+      await resultOn(
+        context,
+        phone,
+        nameItems({ paymentId: rest, choices: leftOpenForTheRest })
+      )
+    ).toEqual(err({ type: "NoItemsToName", paymentId: rest }))
+    expect(await documentsViewOf(context, rest)).toMatchObject({
+      type: "notIssuedYet",
+      owner: context.deviceId,
+    })
+    await runOn(context, phone, issueDueTaxDocuments())
+    expect(await documentsOf(context, rest)).toEqual([])
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+
+    expect(await documentsOf(context, rest)).toMatchObject([
+      {
+        deviceId: context.deviceId,
+        content: { lines: restOfTheBill, goodsTotal: 90_000 },
+      },
+    ])
+  }, 20_000)
+
+  test("the rest of a bill is issued by its own owner while the items named for the first payment wait with its document for a buyer", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context, { vatPayer: true })
+    const { standard } = await createRates(context)
+    const billId = await billOf(context, [
+      {
+        name: "Degustační menu",
+        unitAmount: 155_000,
+        quantity: 8,
+        taxRateId: standard,
+      },
+      { name: "Pivo", unitAmount: 6_000, quantity: 5, taxRateId: standard },
+    ])
+    const dinner = await transferClaimedOnTheTill(context, billId, {
+      asked: 1_270_000,
+      brought: 1_240_000,
+    })
+
+    expect(
+      await runOn(
+        context,
+        phone,
+        nameItems({
+          paymentId: dinner,
+          choices: [await piecesChoice(context, dinner, "Degustační menu", 8)],
+        })
+      )
+    ).toBeNull()
+    expect(await documentsViewOf(context, dinner)).toMatchObject({
+      type: "waits",
+      wait: { reason: "buyer" },
+    })
+    const rest = await createTestPayment(context, { billId, amount: 30_000 })
+    await settleInCash(context, rest)
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+
+    expect(await documentsOf(context, rest)).toMatchObject([
+      {
+        deviceId: context.deviceId,
+        content: {
+          lines: [{ name: "Pivo", quantity: 5, amount: 30_000 }],
+          goodsTotal: 30_000,
+        },
+      },
+    ])
+    expect(await documentsOf(context, dinner)).toEqual([])
+  }, 20_000)
+
+  test("of two devices that name the items at once, one device's whole choice stands and that device issues", async () => {
+    await using context = await createEetTestContext()
+    const billId = await pizzasBeersAndTiramisus(context)
+    const transfer = await transferClaimedOnTheTill(context, billId, {
+      asked: 120_000,
+      brought: 30_000,
+    })
+    const phoneChoice = [
+      await piecesChoice(context, transfer, "Pizza", 1),
+      await amountChoice(context, transfer, "Tiramisu", 5_000),
+    ]
+    const tabletNamed = z.encode(TaxDocumentInputJson, {
+      deviceId: tablet,
+      givenAt: context.clock.date.now().getTime(),
+      lineRates: [],
+      namedItems: [
+        {
+          by: "pieces",
+          itemId: await lineOf(context, transfer, "Pivo"),
+          quantity: 5,
+          amount: 30_000,
+          discount: 0,
+        },
+      ],
+    })
+    await anotherDeviceEmptiesTheIco(context)
+    const { evolu } = context.deps
+
+    await runOn(
+      context,
+      phone,
+      nameItems({ paymentId: transfer, choices: phoneChoice })
+    )
+    evolu.setMutationBackdate(Date.now() - 60_000)
+    await inputArrivesBySync(context, transfer, tabletNamed)
+    evolu.setMutationBackdate(null)
+    await using run = testCreateRun(context.deps)
+    await run.orThrow(saveBusinessIdentity({ ico: testBusinessIdentity.ico }))
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    await runOn(context, tablet, issueDueTaxDocuments())
+    expect(await documentsOf(context, transfer)).toEqual([])
+    await runOn(context, phone, issueDueTaxDocuments())
+
+    expect(await documentsOf(context, transfer)).toMatchObject([
+      {
+        deviceId: phone,
+        content: {
+          lines: [
+            { name: "Pizza", quantity: 1 },
+            { name: "Tiramisu", amount: 5_000, partOf: 40_000 },
+          ],
+        },
+      },
+    ])
+  }, 20_000)
+
+  test("the three pieces of a 100,00 Kč line, named one by one for three payments, add up to 100,00", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    const billId = await billOf(context, [
+      { name: "Káva", unitAmount: 4_000, quantity: 3, taxRateId: null },
+      { name: "Sleva", unitAmount: -2_000, quantity: 1, taxRateId: null },
+    ])
+    const coffeesDocumented: DocumentLine[] = []
+    for (const amount of [3_333, 3_333, 3_334]) {
+      const paymentId = await transferClaimedOnTheTill(context, billId, {
+        asked: 4_000,
+        brought: amount,
+      })
+      await runOn(
+        context,
+        phone,
+        nameItems({
+          paymentId,
+          choices: [await piecesChoice(context, paymentId, "Káva", 1)],
+        })
+      )
+      for (const { content } of await documentsOf(context, paymentId)) {
+        if (content !== null) coffeesDocumented.push(...content.lines)
+      }
+    }
+
+    expect(coffeesDocumented).toMatchObject([
+      { name: "Káva", quantity: 1 },
+      { name: "Káva", quantity: 1 },
+      { name: "Káva", quantity: 1 },
+    ])
+    expect(
+      coffeesDocumented.map((line) => line.amount + line.discount)
+    ).toEqual([3_333, 3_333, 3_334])
+  }, 20_000)
+
+  test("a device that holds another device's named items without the document issues nothing", async () => {
+    await using context = await createEetTestContext()
+    const billId = await pizzasBeersAndTiramisus(context)
+    const transfer = await transferClaimedOnTheTill(context, billId, {
+      asked: 120_000,
+      brought: 30_000,
+    })
+
+    await inputArrivesBySync(
+      context,
+      transfer,
+      z.encode(TaxDocumentInputJson, {
+        deviceId: phone,
+        givenAt: context.clock.date.now().getTime(),
+        lineRates: [],
+        namedItems: [
+          {
+            by: "pieces",
+            itemId: await lineOf(context, transfer, "Pizza"),
+            quantity: 1,
+            amount: 25_000,
+            discount: 0,
+          },
+          {
+            by: "amount",
+            itemId: await lineOf(context, transfer, "Tiramisu"),
+            amount: 5_000,
+          },
+        ],
+      })
+    )
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    await runOn(context, tablet, issueDueTaxDocuments())
+
+    expect(await documentsOf(context, transfer)).toEqual([])
+  }, 15_000)
+
+  test("a rest settled on the till before the short money was named is issued by the till alone, after the phone issued the short money's document", async () => {
+    await using context = await createEetTestContext()
+    const billId = await pizzasBeersAndTiramisus(context)
+    const transfer = await transferClaimedOnTheTill(context, billId, {
+      asked: 120_000,
+      brought: 30_000,
+    })
+    const rest = await createTestPayment(context, { billId, amount: 90_000 })
+    await settleInCash(context, rest)
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    expect(await documentsOf(context, rest)).toEqual([])
+
+    context.clock.advance(60 * 60 * 1000)
+    await runOn(
+      context,
+      phone,
+      nameItems({
+        paymentId: transfer,
+        choices: [
+          await piecesChoice(context, transfer, "Pizza", 1),
+          await amountChoice(context, transfer, "Tiramisu", 5_000),
+        ],
+      })
+    )
+    await runOn(context, phone, issueDueTaxDocuments())
+
+    expect(await documentsOf(context, transfer)).toMatchObject([
+      { deviceId: phone },
+    ])
+    expect(await documentsOf(context, rest)).toEqual([])
+
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+
+    expect(await documentsOf(context, rest)).toMatchObject([
+      {
+        deviceId: context.deviceId,
+        content: { lines: restOfTheBill, goodsTotal: 90_000 },
+      },
+    ])
+  }, 20_000)
 })
 
 const restAfterAnEarlierPayment = async (
@@ -3046,4 +3708,278 @@ describe("tax document issuing job: cancelling a surplus document", () => {
       (await resultOn(context, phone, cancelSurplusDocument(tablets))).ok
     ).toBe(true)
   }, 15_000)
+})
+
+describe("tax document issuing job: money above the goods comes back once", () => {
+  const namedShortTransfer = async (context: EetTestContext) => {
+    const billId = await pizzasBeersAndTiramisus(context)
+    const transfer = await transferClaimedOnTheTill(context, billId, {
+      asked: 120_000,
+      brought: 30_000,
+    })
+    await runOn(
+      context,
+      phone,
+      nameItems({
+        paymentId: transfer,
+        choices: [
+          await piecesChoice(context, transfer, "Pizza", 1),
+          await amountChoice(context, transfer, "Tiramisu", 5_000),
+        ],
+      })
+    )
+    return transfer
+  }
+
+  const claimedAfterTheDocument = async (
+    context: EetTestContext,
+    paymentId: PaymentId,
+    amount: number
+  ) => {
+    await using run = testCreateRun(context.deps)
+    await claimTransferByHand(run, {
+      paymentId,
+      amount,
+      deviceId: context.deviceId,
+    })
+  }
+
+  const refundItems = async (
+    context: EetTestContext,
+    paymentId: PaymentId,
+    { name, quantity }: { readonly name: string; readonly quantity: number },
+    deviceId: DeviceId
+  ) => {
+    context.clock.advance(60_000)
+    await using run = testCreateRun(context.deps)
+    const line = (
+      await context.deps.evolu.loadQuery(refundablePaymentLinesQuery(paymentId))
+    ).find((refundable) => refundable.name === name)
+    if (line === undefined) throw new Error(`No ${name} to refund.`)
+    await run.orThrow(
+      refundPayment({
+        paymentId,
+        method: "outside",
+        deviceId,
+        lines: [{ paymentLineId: line.id, quantity: PositiveNumber(quantity) }],
+      })
+    )
+  }
+
+  const refundAnAmount = async (
+    context: EetTestContext,
+    paymentId: PaymentId,
+    amount: number,
+    deviceId: DeviceId
+  ) => {
+    context.clock.advance(60_000)
+    await using run = testCreateRun(context.deps)
+    await run.orThrow(
+      refundPayment({
+        paymentId,
+        method: "outside",
+        deviceId,
+        amount: NonNegativeInteger(amount),
+      })
+    )
+  }
+
+  const correctionsOf = async (context: EetTestContext, paymentId: PaymentId) =>
+    (await documentsOf(context, paymentId)).flatMap(({ content }) =>
+      content !== null && isCorrectiveDocument(content) ? [content] : []
+    )
+
+  const heldPerRate = async (context: EetTestContext, paymentId: PaymentId) => {
+    const [original] = (await documentsOf(context, paymentId)).flatMap(
+      ({ content }) =>
+        content !== null && !isCorrectiveDocument(content) ? [content] : []
+    )
+    if (original === undefined) throw new Error("No document.")
+    return holdingsOf(original, await correctionsOf(context, paymentId))
+  }
+
+  const heldBy = async (context: EetTestContext, paymentId: PaymentId) =>
+    (await heldPerRate(context, paymentId)).reduce(
+      (held, holding) => held + holding.total,
+      0
+    )
+
+  test("1× Tiramisu by items and then 150 Kč by amount return the 100 Kč above the goods once, and 350 of 400 refunded leaves the document holding 50,00", async () => {
+    await using context = await createEetTestContext()
+    const transfer = await namedShortTransfer(context)
+    await claimedAfterTheDocument(context, transfer, 10_000)
+
+    await refundItems(
+      context,
+      transfer,
+      { name: "Tiramisu", quantity: 1 },
+      context.deviceId
+    )
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    await refundAnAmount(context, transfer, 15_000, context.deviceId)
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+
+    expect(
+      (await correctionsOf(context, transfer)).map(({ total }) => total)
+    ).toEqual([-10_000, -15_000])
+    expect(await heldBy(context, transfer)).toBe(5_000)
+  }, 20_000)
+
+  test("the Pivo the document never listed, refunded by items, takes money above the goods, so 700 Kč by amount after it corrects 100,00 and leaves 200,00", async () => {
+    await using context = await createEetTestContext()
+    const transfer = await namedShortTransfer(context)
+    await claimedAfterTheDocument(context, transfer, 90_000)
+
+    await refundItems(
+      context,
+      transfer,
+      { name: "Pivo", quantity: 5 },
+      context.deviceId
+    )
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    expect(await correctionsOf(context, transfer)).toEqual([])
+    await refundAnAmount(context, transfer, 70_000, context.deviceId)
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+
+    expect(
+      (await correctionsOf(context, transfer)).map(({ total }) => total)
+    ).toEqual([-10_000])
+    expect(await heldBy(context, transfer)).toBe(20_000)
+  }, 20_000)
+
+  test("a refund by amount while an earlier refund by items still owes its corrective document corrects no more than the goods it returned, and the two add up once the earlier one is issued", async () => {
+    await using context = await createEetTestContext()
+    const transfer = await namedShortTransfer(context)
+    await claimedAfterTheDocument(context, transfer, 10_000)
+
+    await refundItems(
+      context,
+      transfer,
+      { name: "Tiramisu", quantity: 1 },
+      tablet
+    )
+    await refundAnAmount(context, transfer, 15_000, context.deviceId)
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+
+    expect(
+      (await correctionsOf(context, transfer)).map(({ total }) => total)
+    ).toEqual([-15_000])
+    expect(await heldBy(context, transfer)).toBe(15_000)
+
+    await runOn(context, tablet, issueDueTaxDocuments())
+
+    expect(
+      (await correctionsOf(context, transfer))
+        .map(({ total }) => total)
+        .sort((lower, higher) => lower - higher)
+    ).toEqual([-15_000, -10_000])
+    expect(await heldBy(context, transfer)).toBe(5_000)
+  }, 20_000)
+
+  test("150 Kč by amount and then 1× Tiramisu by items also leave the document holding the 50,00 kept", async () => {
+    await using context = await createEetTestContext()
+    const transfer = await namedShortTransfer(context)
+    await claimedAfterTheDocument(context, transfer, 10_000)
+
+    await refundAnAmount(context, transfer, 15_000, context.deviceId)
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    await refundItems(
+      context,
+      transfer,
+      { name: "Tiramisu", quantity: 1 },
+      context.deviceId
+    )
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+
+    expect(
+      (await correctionsOf(context, transfer)).map(({ total }) => total)
+    ).toEqual([-5_000, -20_000])
+    expect(await heldBy(context, transfer)).toBe(5_000)
+  }, 20_000)
+
+  test("1× Tiramisu by items on the tablet and 240 Kč by amount on the till, issued till first, hold the 150,00 kept, as in the order recorded", async () => {
+    const heldWhenIssued = async (tillFirst: boolean) => {
+      await using context = await createEetTestContext()
+      const transfer = await namedShortTransfer(context)
+      await claimedAfterTheDocument(context, transfer, 29_000)
+      await refundItems(
+        context,
+        transfer,
+        { name: "Tiramisu", quantity: 1 },
+        tablet
+      )
+      await refundAnAmount(context, transfer, 24_000, context.deviceId)
+      for (const deviceId of tillFirst
+        ? [context.deviceId, tablet]
+        : [tablet, context.deviceId]) {
+        await runOn(context, deviceId, issueDueTaxDocuments())
+      }
+      return {
+        perRate: (await heldPerRate(context, transfer)).map(
+          ({ ratePercentage, total }) => ({ ratePercentage, total })
+        ),
+        total: await heldBy(context, transfer),
+      }
+    }
+    const kept = {
+      perRate: [
+        { ratePercentage: 2100, total: 15_000 },
+        { ratePercentage: 1200, total: 0 },
+      ],
+      total: 15_000,
+    }
+
+    expect(await heldWhenIssued(true)).toEqual(kept)
+    expect(await heldWhenIssued(false)).toEqual(kept)
+  }, 30_000)
+
+  test("a 650 document with a 50 Kč tip line holds the 200,00 kept after 1× Tiramisu twice by items and 100 Kč by amount, issued in reverse on three devices", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context, { vatPayer: true })
+    const { standard, reduced } = await createRates(context)
+    const billId = await billOf(context, [
+      { name: "Pizza", unitAmount: 25_000, quantity: 1, taxRateId: standard },
+      { name: "Tiramisu", unitAmount: 20_000, quantity: 2, taxRateId: reduced },
+    ])
+    await using run = testCreateRun(context.deps)
+    await run.orThrow(
+      addTipToBill({
+        billId,
+        deviceId: null,
+        name: NonEmptyString255("Spropitné"),
+        currency: "CZK",
+        totalAmount: NonNegativeInteger(5_000),
+      })
+    )
+    const paymentId = await transferClaimedOnTheTill(context, billId, {
+      asked: 70_000,
+      brought: 70_000,
+    })
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    expect(await heldBy(context, paymentId)).toBe(65_000)
+
+    await refundItems(
+      context,
+      paymentId,
+      { name: "Tiramisu", quantity: 1 },
+      tablet
+    )
+    await refundItems(
+      context,
+      paymentId,
+      { name: "Tiramisu", quantity: 1 },
+      phone
+    )
+    await refundAnAmount(context, paymentId, 10_000, context.deviceId)
+    for (const deviceId of [context.deviceId, phone, tablet]) {
+      await runOn(context, deviceId, issueDueTaxDocuments())
+    }
+
+    expect(
+      (await correctionsOf(context, paymentId))
+        .map(({ total }) => total)
+        .sort((lower, higher) => lower - higher)
+    ).toEqual([-20_000, -20_000, -5_000])
+    expect(await heldBy(context, paymentId)).toBe(20_000)
+  }, 30_000)
 })

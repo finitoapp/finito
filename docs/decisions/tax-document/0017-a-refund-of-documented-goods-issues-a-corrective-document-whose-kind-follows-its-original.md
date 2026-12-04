@@ -146,6 +146,13 @@ the merchant may have corrected its document outside the app.
   also when an older device started it.
 - Whether the day of issue may stand beside the day of the refund is
   question 4 for the tax adviser (`tax-documents-leave-experimental`).
+- Since `tax-document/0019` a refund by items corrects each line by no
+  more than the document still lists of it and its rate still holds, and
+  what it returns beyond that corrects as a refund by amount does, in one
+  corrective document that lists the lines and the row "Vrácení části
+  platby". Money above the goods comes back once, whatever kind the earlier
+  refunds were and in whatever order their corrective documents are
+  issued.
 
 ## Enforced by
 
@@ -192,6 +199,8 @@ the merchant may have corrected its document outside the app.
 - `packages/core/src/modules/tax-document/tax-document-print-rows.test.ts > documentPrintRows > a difference of 45 Kč back prints as -45,00 in every printer characters option`
 - `packages/core/src/modules/tax-document/tax-document-print-rows.test.ts > documentPrintRows > no row of any sample is longer than 32 characters`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: corrective documents > a refund on another device than the payment's is corrected by the refund's device, in its own series`
+- `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: money above the goods comes back once > 1× Tiramisu by items on the tablet and 240 Kč by amount on the till, issued till first, hold the 150,00 kept, as in the order recorded`
+- `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: money above the goods comes back once > a 650 document with a 50 Kč tip line holds the 200,00 kept after 1× Tiramisu twice by items and 100 Kč by amount, issued in reverse on three devices`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: corrective documents > a refund recorded by an updated device is corrected without staff action, once`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: corrective documents > a refund without a device waits for issue here, and the device where staff presses issues it in its own series`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: corrective documents > a refund before the buyer was entered is corrected by the refund's device alone, after the Daňový doklad for the whole goods`
