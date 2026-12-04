@@ -1,5 +1,7 @@
 import { createRun } from "@evolu/web"
 import { createDateDep } from "@payky/core/deps"
+import { createAresApiDep } from "@payky/core/integrations/ares/ares-client"
+import { withFakeAres } from "@payky/core/integrations/ares/fake-ares"
 import { createEetApiDep } from "@payky/core/integrations/eet/eet-client"
 import { createNostrDep } from "@payky/core/integrations/nostr/nostr-client"
 import { createQerkoApiDep } from "@payky/core/integrations/qerko/qerko-client"
@@ -54,6 +56,9 @@ const useAppRunDeps = () => {
   return useCallback(() => {
     const dateDep = createDateDep()
     const fetchDep = createFetchDep({ isServiceProxyEnabled })
+    const aresApiDep = createAresApiDep({
+      baseUrl: appEnv.VITE_PAYKY_ARES_URL,
+    })
 
     return {
       console,
@@ -63,7 +68,8 @@ const useAppRunDeps = () => {
       masterKey: account.masterKey,
       lockManager: navigator.locks,
       ...dateDep,
-      ...fetchDep,
+      ...(demo ? withFakeAres(fetchDep, aresApiDep) : fetchDep),
+      ...aresApiDep,
       ...(createE2eSparkWalletDep() ?? createSparkWalletDep()),
       ...createYadioApiDep(),
       ...createQerkoApiDep({ posId: appEnv.VITE_PAYKY_QERKO_POS_ID }),

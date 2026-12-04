@@ -2,8 +2,14 @@ import { createIdFromString, sqliteTrue } from "@evolu/common"
 
 import type { AppSettingsRow } from "../app-settings/app-settings.ts"
 import { isFeatureEnabled } from "../app-settings/app-settings-utils.ts"
-import { FiatCurrency, NonEmptyString255 } from "../shared/schema.ts"
+import type { EetEic, EetEnvironment } from "../eet/eet-types.ts"
+import {
+  FiatCurrency,
+  NonEmptyString255,
+  type TimestampMs,
+} from "../shared/schema.ts"
 import type { LegalEntityRow } from "./legal-entity.ts"
+import { type Ico, IcoSchema } from "./legal-entity-types.ts"
 
 export const legalEntityId =
   createIdFromString<"LegalEntity">("payky-legal-entity")
@@ -16,6 +22,19 @@ export const isVatPayer = (
 export const soleTraderRegisterEntry = NonEmptyString255(
   "Fyzická osoba zapsaná v živnostenském rejstříku"
 )
+
+export const registeredValues = [
+  "legalName",
+  "seatStreet",
+  "seatTown",
+  "seatPostalCode",
+  "dic",
+  "registerEntry",
+] as const
+
+export type RegisteredValue = (typeof registeredValues)[number]
+
+export type RegisteredIdentity = Pick<LegalEntityRow, RegisteredValue>
 
 const valuesEveryIdentityNeeds = [
   "legalName",
@@ -42,6 +61,30 @@ export const missingIdentityValues = (
     ? [...valuesEveryIdentityNeeds, "dic"]
     : valuesEveryIdentityNeeds
   return required.filter((value) => (entity?.[value] ?? null) === null)
+}
+
+export const hasHeldIco = (
+  entity: Pick<LegalEntityRow, "ico" | "icoEntered"> | undefined
+): boolean =>
+  entity !== undefined &&
+  (entity.icoEntered === sqliteTrue || entity.ico !== null)
+
+export const icoOfEetCertificate = (
+  eet:
+    | {
+        readonly enabledAt: TimestampMs | null
+        readonly environment: EetEnvironment | null
+        readonly eic: EetEic | null
+      }
+    | undefined
+): Ico | null => {
+  const reportsInProduction =
+    eet !== undefined &&
+    eet.enabledAt !== null &&
+    eet.environment === "production"
+  if (!reportsInProduction) return null
+  const ico = IcoSchema.safeParse(eet.eic?.match(/^CZ(\d{8})$/u)?.[1])
+  return ico.success ? ico.data : null
 }
 
 export const isIdentityComplete = (

@@ -208,6 +208,9 @@ assertions.
   `mocks/nostr.ts` is the only nostr relay of an e2e build (`/nostr`,
   websocket) and decides by the business name: "Café Skip" is refused,
   "Café Retry" refused once, a profile that is not the trimmed name refused.
+- `mocks/ares.ts` is ARES under `/ares`, the core's fake register
+  (`createFakeAres`): it knows the IČOs `25596641` and `73109525` and answers
+  any other as not found, so no e2e build asks the real register.
 - `mocks/business-site.ts` is the site API of every business site under
   `/sites/<slug>/api` (pair, read, publish): it pairs any code but `used`,
   serves one small manifest and answers the last version pushed. The

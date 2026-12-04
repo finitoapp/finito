@@ -17,6 +17,7 @@ export const nativeEnv = createEnv({
     EXPO_PUBLIC_PAYKY_EET_PRODUCTION_URL: z
       .url()
       .default("https://trzbyeet.gov.cz/eet/services/EETServiceSOAP/v4"),
+    EXPO_PUBLIC_PAYKY_ARES_URL: z.url().optional(),
     // Set by the e2e builds to the mock server; default is Yadio itself.
     EXPO_PUBLIC_PAYKY_YADIO_URL: z.url().optional(),
     // The `Pos-Id` header of every Qerko POS API call (see web's
@@ -68,6 +69,7 @@ export const nativeEnv = createEnv({
     EXPO_PUBLIC_PAYKY_API_BASE_URL: process.env.EXPO_PUBLIC_PAYKY_API_BASE_URL,
     EXPO_PUBLIC_PAYKY_EET_PRODUCTION_URL:
       process.env.EXPO_PUBLIC_PAYKY_EET_PRODUCTION_URL,
+    EXPO_PUBLIC_PAYKY_ARES_URL: process.env.EXPO_PUBLIC_PAYKY_ARES_URL,
     EXPO_PUBLIC_PAYKY_YADIO_URL: process.env.EXPO_PUBLIC_PAYKY_YADIO_URL,
     EXPO_PUBLIC_PAYKY_QERKO_POS_ID: process.env.EXPO_PUBLIC_PAYKY_QERKO_POS_ID,
     EXPO_PUBLIC_PAYKY_QERKO_BASE_URL:

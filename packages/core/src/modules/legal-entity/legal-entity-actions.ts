@@ -1,8 +1,14 @@
 import { err, ok, sqliteFalse, sqliteTrue, type Task } from "@evolu/common"
 
-import type { DateDep, EvoluOwnerDep } from "../../deps.ts"
+import type { DateDep, EvoluOwnerDep, FetchDep } from "../../deps.ts"
 import { defineError } from "../../error.ts"
+import {
+  type AresApiDep,
+  type AresLookupError,
+  lookUpAresIdentity,
+} from "../../integrations/ares/ares-client.ts"
 import { settingsQuery } from "../app-settings/app-settings-queries.ts"
+import { eetSettingsQuery } from "../eet/eet-queries.ts"
 import type { EvoluDep } from "../shared/evolu-deps.ts"
 import {
   removeUndefinedValues,
@@ -11,13 +17,18 @@ import {
 import { type NonEmptyString255, TimestampMs } from "../shared/schema.ts"
 import type { LegalEntityRow } from "./legal-entity.ts"
 import { legalEntityQuery } from "./legal-entity-queries.ts"
-import type { CountryCode } from "./legal-entity-types.ts"
+import type { CountryCode, Ico } from "./legal-entity-types.ts"
 import {
   documentsAreOn,
+  hasHeldIco,
+  icoOfEetCertificate,
   isVatPayer,
   legalEntityId,
   missingIdentityValues,
+  type RegisteredIdentity,
+  type RegisteredValue,
   type RequiredIdentityValue,
+  registeredValues,
 } from "./legal-entity-utils.ts"
 
 const createIdentityIncompleteError = defineError("IdentityIncomplete")<{
@@ -138,11 +149,45 @@ const requiredValuesTheSaveEmpties = (
   }).filter((value) => !missingBefore.includes(value))
 }
 
+const writeIdentityValues = async (
+  run: { readonly deps: EvoluDep & EvoluOwnerDep },
+  values: BusinessIdentityValues
+): Promise<void> => {
+  await runMutationWithCompletion((options) =>
+    run.deps.evolu.upsert(
+      "legalEntity",
+      removeUndefinedValues({
+        id: legalEntityId,
+        ...values,
+        icoEntered: values.ico === undefined ? undefined : sqliteTrue,
+      }),
+      { ...options, owner: run.deps.evoluOwner }
+    )
+  )
+}
+
+const createHeldIcoKeptError = defineError("HeldIcoKept")()
+export type HeldIcoKeptError = ReturnType<typeof createHeldIcoKeptError>
+
 export const saveBusinessIdentity =
   (
     values: BusinessIdentityValues
-  ): Task<void, IdentityValueEmptiedError, EvoluDep & EvoluOwnerDep> =>
+  ): Task<
+    void,
+    HeldIcoKeptError | IdentityValueEmptiedError,
+    EvoluDep & EvoluOwnerDep
+  > =>
   async (run) => {
+    const [saved] = await run.deps.evolu.loadQuery(legalEntityQuery)
+    const heldIco = saved?.ico ?? null
+    if (
+      values.ico !== undefined &&
+      heldIco !== null &&
+      values.ico !== heldIco
+    ) {
+      return err(createHeldIcoKeptError())
+    }
+
     const entity = await run.ok(loadEntityWhoseDocumentsAreOn())
     if (entity !== undefined) {
       const emptied = requiredValuesTheSaveEmpties(entity, values)
@@ -151,14 +196,108 @@ export const saveBusinessIdentity =
       }
     }
 
-    await runMutationWithCompletion((options) =>
-      run.deps.evolu.upsert(
-        "legalEntity",
-        removeUndefinedValues({ id: legalEntityId, ...values }),
-        { ...options, owner: run.deps.evoluOwner }
-      )
-    )
+    await writeIdentityValues(run, values)
     return ok()
+  }
+
+const createIcoLockedWhileDocumentsOnError = defineError(
+  "IcoLockedWhileDocumentsOn"
+)()
+export type IcoLockedWhileDocumentsOnError = ReturnType<
+  typeof createIcoLockedWhileDocumentsOnError
+>
+
+const noValuesOfTheBusiness = {
+  legalName: null,
+  legalNameAddition: null,
+  seatStreet: null,
+  seatTown: null,
+  seatPostalCode: null,
+  dic: null,
+  registerEntry: null,
+} satisfies Record<RegisteredValue | "legalNameAddition", null>
+
+export const enterIco =
+  (
+    ico: Ico | null
+  ): Task<void, IcoLockedWhileDocumentsOnError, EvoluDep & EvoluOwnerDep> =>
+  async (run) => {
+    const [entity] = await run.deps.evolu.loadQuery(legalEntityQuery)
+    const heldIco = entity?.ico ?? null
+    if (heldIco === ico) return ok()
+    if (heldIco === null) {
+      await writeIdentityValues(run, { ico })
+      return ok()
+    }
+
+    if ((await run.ok(loadEntityWhoseDocumentsAreOn())) !== undefined) {
+      return err(createIcoLockedWhileDocumentsOnError())
+    }
+    await writeIdentityValues(run, { ...noValuesOfTheBusiness, ico })
+    return ok()
+  }
+
+export interface RegisterAnswer {
+  readonly filled: ReadonlyArray<RegisteredValue>
+  readonly offered: Partial<RegisteredIdentity>
+}
+
+const valuesOf = (
+  identity: RegisteredIdentity,
+  values: ReadonlyArray<RegisteredValue>
+) =>
+  Object.fromEntries(
+    values.map((value) => [value, identity[value]])
+  ) as Partial<RegisteredIdentity>
+
+export const fillIdentityFromAres =
+  (
+    ico: Ico
+  ): Task<
+    RegisterAnswer,
+    AresLookupError,
+    EvoluDep & EvoluOwnerDep & AresApiDep & FetchDep
+  > =>
+  async (run) => {
+    const registered = await run(lookUpAresIdentity(ico))
+    if (!registered.ok) return registered
+
+    const [entity] = await run.deps.evolu.loadQuery(legalEntityQuery)
+    if (entity === undefined || entity.ico !== ico) {
+      return ok({ filled: [], offered: {} })
+    }
+    const held = registeredValues.filter(
+      (value) => registered.value[value] !== null
+    )
+    const filled = held.filter((value) => entity[value] === null)
+    const offered = held.filter(
+      (value) =>
+        entity[value] !== null && entity[value] !== registered.value[value]
+    )
+
+    if (filled.length > 0) {
+      await runMutationWithCompletion((options) =>
+        run.deps.evolu.upsert(
+          "legalEntity",
+          { id: legalEntityId, ...valuesOf(registered.value, filled) },
+          { ...options, owner: run.deps.evoluOwner }
+        )
+      )
+    }
+    return ok({ filled, offered: valuesOf(registered.value, offered) })
+  }
+
+export const enterIcoFromEetCertificate =
+  (): Task<Ico | null, never, EvoluDep & EvoluOwnerDep> => async (run) => {
+    const [[entity], [eet]] = await Promise.all([
+      run.deps.evolu.loadQuery(legalEntityQuery),
+      run.deps.evolu.loadQuery(eetSettingsQuery),
+    ])
+    const ico = hasHeldIco(entity) ? null : icoOfEetCertificate(eet)
+    if (ico === null) return ok(null)
+
+    await writeIdentityValues(run, { ico })
+    return ok(ico)
   }
 
 export const switchDocumentsOn =

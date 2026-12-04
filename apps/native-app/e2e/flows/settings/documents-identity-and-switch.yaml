@@ -62,7 +62,10 @@ tags: [settings]
     file: ../../subflows/fill-inline.yaml
     env:
       LABEL: ${output.t["settings.documents.ico"]}
-      VALUE: "25596641"
+      VALUE: "43483950"
+- extendedWaitUntil:
+    visible: ${output.re(output.t["settings.documents.aresUnknown"])}
+    timeout: 15000
 - scrollUntilVisible:
     element: '${output.tv("settings.documents.missing", { values: output.t["settings.documents.registerEntry"] })}'
 - tapOn: Fyzická osoba zapsaná v živnostenském rejstříku

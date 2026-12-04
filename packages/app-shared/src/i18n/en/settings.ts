@@ -1092,6 +1092,27 @@ export const enSettings = {
     "The DIČ is missing. Fill it in before marking the business a VAT payer.",
   "settings.documents.switchOffToChange":
     "Switch documents off first. Only a Czech business in CZK issues them.",
+  "settings.documents.switchOffToChangeIco":
+    "Switch documents off first. While they are on, the IČO stays as it is.",
+  "settings.documents.icoKept": "The IČO stays as it was.",
+  "settings.documents.replaceIco.title": "Change the IČO?",
+  "settings.documents.replaceIco.description":
+    "The name, the registered office, the DIČ and the register entry belong to the business with the IČO {ico}. They will be cleared.",
+  "settings.documents.replaceIco.confirm": "Change and clear",
+  "settings.documents.replaceIco.cancel": "Keep",
+  "settings.documents.icoFromEetCertificate":
+    "The IČO comes from your EET certificate.",
+  "settings.documents.aresReading": "Reading the business from ARES…",
+  "settings.documents.aresFilled": "Filled in from ARES: {values}. Check them.",
+  "settings.documents.aresMatches": "ARES holds the same values.",
+  "settings.documents.aresUnknown":
+    "ARES knows no business with this IČO. Fill in the values yourself.",
+  "settings.documents.aresUnreachable":
+    "ARES could not be read. Fill in the values yourself or try again.",
+  "settings.documents.aresOffer": "ARES holds: {value}",
+  "settings.documents.aresTake": "Use",
+  "settings.documents.aresTakeAll": "Use everything from ARES",
+  "settings.documents.aresReadAgain": "Read ARES again",
   "settings.paymentAccounts.default": "Default",
   "settings.paymentAccounts.experimental": "Experimental",
   "settings.paymentAccounts.method.cashRegister": "Cash",

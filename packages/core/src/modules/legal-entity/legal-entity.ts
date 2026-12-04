@@ -3,6 +3,7 @@ import { z } from "zod"
 import {
   type InferTable,
   NonEmptyString255Schema,
+  SqliteTrueSchema,
   TimestampMsSchema,
 } from "../shared/schema.ts"
 import {
@@ -37,6 +38,7 @@ export const legalEntity = {
   seatTown: NonEmptyString255Schema.nullable(),
   seatPostalCode: NonEmptyString255Schema.nullable(),
   ico: IcoSchema.nullable(),
+  icoEntered: SqliteTrueSchema.nullable(),
   dic: DicSchema.nullable(),
   registerEntry: NonEmptyString255Schema.nullable(),
   establishmentAddress: NonEmptyString255Schema.nullable(),

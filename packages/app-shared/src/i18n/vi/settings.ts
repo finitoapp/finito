@@ -1134,6 +1134,28 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
     "Thiếu DIČ. Hãy điền trước khi đánh dấu doanh nghiệp là người nộp VAT.",
   "settings.documents.switchOffToChange":
     "Hãy tắt chứng từ trước. Chỉ doanh nghiệp Séc tính bằng CZK mới xuất chứng từ.",
+  "settings.documents.switchOffToChangeIco":
+    "Hãy tắt chứng từ trước. Khi chứng từ đang bật, IČO được giữ nguyên.",
+  "settings.documents.icoKept": "IČO vẫn giữ như cũ.",
+  "settings.documents.replaceIco.title": "Đổi IČO?",
+  "settings.documents.replaceIco.description":
+    "Tên, trụ sở, DIČ và thông tin đăng ký thuộc về doanh nghiệp có IČO {ico}. Chúng sẽ bị xóa.",
+  "settings.documents.replaceIco.confirm": "Đổi và xóa",
+  "settings.documents.replaceIco.cancel": "Giữ nguyên",
+  "settings.documents.icoFromEetCertificate":
+    "IČO lấy từ chứng chỉ EET của bạn.",
+  "settings.documents.aresReading": "Đang đọc doanh nghiệp từ ARES…",
+  "settings.documents.aresFilled":
+    "Đã điền từ ARES: {values}. Hãy kiểm tra lại.",
+  "settings.documents.aresMatches": "ARES ghi các thông tin giống hệt.",
+  "settings.documents.aresUnknown":
+    "ARES không có doanh nghiệp nào với IČO này. Hãy tự điền thông tin.",
+  "settings.documents.aresUnreachable":
+    "Không đọc được ARES. Hãy tự điền thông tin hoặc thử lại.",
+  "settings.documents.aresOffer": "ARES ghi: {value}",
+  "settings.documents.aresTake": "Dùng",
+  "settings.documents.aresTakeAll": "Dùng tất cả từ ARES",
+  "settings.documents.aresReadAgain": "Đọc lại từ ARES",
   "settings.paymentAccounts.default": "Mặc định",
   "settings.paymentAccounts.experimental": "Thử nghiệm",
   "settings.paymentAccounts.method.cashRegister": "Tiền mặt",

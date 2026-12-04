@@ -6,6 +6,7 @@
 // request wins, anything else is a 404 (logged, so a missing mock shows).
 // The build points at it through EXPO_PUBLIC_* URLs (run.ts).
 
+import { aresMock } from "./mocks/ares.ts"
 import { assistantMock } from "./mocks/assistant.ts"
 import { businessSiteMock } from "./mocks/business-site.ts"
 import { donationMock } from "./mocks/donation.ts"
@@ -27,6 +28,7 @@ const handlers: ReadonlyArray<MockHandler> = [
   openFactsMock,
   qerkoMock,
   businessSiteMock,
+  aresMock,
   productLibraryMock,
 ]
 

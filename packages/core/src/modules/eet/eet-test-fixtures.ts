@@ -165,17 +165,19 @@ export const configureEet = async (
     environment = "playground",
     isTestCertificate = false,
     establishmentId = "24",
+    eic = eetTestEic,
   }: {
     readonly enabled?: boolean
     readonly environment?: EetEnvironment
     readonly isTestCertificate?: boolean
     readonly establishmentId?: string
+    readonly eic?: EetEic
   } = {}
 ): Promise<void> => {
   await using run = testCreateRun(context.deps)
   await run.ok(
     storeEetCertificate({
-      certificate: await getEetTestCertificateFile(),
+      certificate: await getEetTestCertificateFile(eic),
       isTestCertificate,
     })
   )

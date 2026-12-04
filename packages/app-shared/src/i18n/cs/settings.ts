@@ -1082,6 +1082,28 @@ export const csSettings = {
     "Chybí DIČ. Vyplňte ho, než podnik označíte jako plátce DPH.",
   "settings.documents.switchOffToChange":
     "Nejdřív vypněte doklady. Vystavuje je jen český podnik, který účtuje v korunách.",
+  "settings.documents.switchOffToChangeIco":
+    "Nejdřív vypněte doklady. Dokud jsou zapnuté, IČO zůstává, jak je.",
+  "settings.documents.icoKept": "IČO zůstává, jak bylo.",
+  "settings.documents.replaceIco.title": "Změnit IČO?",
+  "settings.documents.replaceIco.description":
+    "Obchodní firma, sídlo, DIČ a zápis v rejstříku patří podniku s IČO {ico}. Smažou se.",
+  "settings.documents.replaceIco.confirm": "Změnit a smazat",
+  "settings.documents.replaceIco.cancel": "Ponechat",
+  "settings.documents.icoFromEetCertificate":
+    "IČO je z vašeho certifikátu EET.",
+  "settings.documents.aresReading": "Načítám podnik z ARES…",
+  "settings.documents.aresFilled":
+    "Doplněno z ARES: {values}. Zkontrolujte to.",
+  "settings.documents.aresMatches": "ARES uvádí stejné údaje.",
+  "settings.documents.aresUnknown":
+    "ARES nezná žádný podnik s tímto IČO. Údaje vyplňte sami.",
+  "settings.documents.aresUnreachable":
+    "ARES se nepodařilo načíst. Údaje vyplňte sami, nebo to zkuste znovu.",
+  "settings.documents.aresOffer": "V ARES: {value}",
+  "settings.documents.aresTake": "Použít",
+  "settings.documents.aresTakeAll": "Použít vše z ARES",
+  "settings.documents.aresReadAgain": "Načíst z ARES znovu",
   "settings.paymentAccounts.default": "Výchozí",
   "settings.paymentAccounts.experimental": "Experimentální",
   "settings.paymentAccounts.method.cashRegister": "Hotovost",
