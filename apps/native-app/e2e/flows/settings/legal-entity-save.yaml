@@ -18,6 +18,11 @@ tags: [settings]
 - extendedWaitUntil:
     visible: ${output.t["country.sk"]}
     timeout: 10000
+# Below the currency, past the screen's edge.
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["settings.profile.vatPayer"]}
 - runFlow:
     file: ../../subflows/tap-id.yaml
     env:

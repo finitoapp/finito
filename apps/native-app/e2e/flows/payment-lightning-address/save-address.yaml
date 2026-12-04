@@ -11,12 +11,26 @@ tags: [payment-lightning-address]
 - extendedWaitUntil:
     visible: ${output.t["settings.lightningAddress.saved"]}
     timeout: 15000
+# Saving does not make it the main method; its switch on the Bitcoin screen
+# does, and the methods list then names it beside Bitcoin (settings/0003).
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: settings/payment-accounts/bitcoin
+      TEXT: ${output.t["settings.bitcoin.mainMethod"]}
+- tapOn: ${output.re(output.t["settings.paymentAccounts.method.lightningAddress"])}
+- runFlow:
+    file: ../../subflows/tap-id.yaml
+    env:
+      LABEL: ${output.t["settings.bitcoin.mainMethod"]}
 - runFlow:
     file: ../../subflows/goto.yaml
     env:
       ROUTE: settings/payment-accounts
       TEXT: ${output.t["settings.paymentAccounts.title"]}
-- assertVisible: shop@wallet.e2e.test
+- extendedWaitUntil:
+    visible: shop@wallet.e2e.test
+    timeout: 15000
 - runFlow:
     file: ../../subflows/assert-checked.yaml
     env:

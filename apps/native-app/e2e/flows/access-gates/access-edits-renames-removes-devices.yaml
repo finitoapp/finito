@@ -82,11 +82,20 @@ tags: [access-gates]
 - extendedWaitUntil:
     visible: Front till
     timeout: 10000
-# Removing another device takes it off the list.
+# Removing another device asks for the PIN, even on an Owner device: the
+# removal signs the device out (access/0013). Then it is off the list.
 - tapOn: Old tablet
 - scrollUntilVisible:
     element: ${output.t["access.detail.remove"]}
 - tapOn: ${output.t["access.detail.remove"]}
+- runFlow:
+    file: ../../subflows/assert-prompt.yaml
+    env:
+      ACTION: ${output.t["access.action.removeDevice"]}
+- runFlow:
+    file: ../../subflows/type-pin.yaml
+    env:
+      PIN: "4821"
 - tapOn: ${output.t["access.device.remove.confirm"]}
 - extendedWaitUntil:
     notVisible: Old tablet
