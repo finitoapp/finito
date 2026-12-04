@@ -156,4 +156,38 @@ config.transformer.getTransformOptions = async () => ({
   },
 })
 
-module.exports = config
+// Tamagui's compiler flattens styled views at build time, and its
+// `nativeFastPath` output links them to the native style engine
+// (src/platform/native-style-engine.ts). Its options are tamagui.build.ts,
+// found from `root` rather than the working directory Gradle bundles from.
+// Only Android takes it: the PWA keeps the transformer it had, since only the
+// terminal's build was measured and checked with it.
+const babelTransformerPath = require.resolve(
+  config.transformer.babelTransformerPath ?? "metro-babel-transformer"
+)
+const { withTamagui } = require("@tamagui/metro-plugin")
+const compiled = withTamagui(config, { root: __dirname })
+const nativeOnlyTransformer = path.join(
+  __dirname,
+  "node_modules/.cache/finito/native-only-babel-transformer.cjs"
+)
+require("node:fs").mkdirSync(path.dirname(nativeOnlyTransformer), {
+  recursive: true,
+})
+require("node:fs").writeFileSync(
+  nativeOnlyTransformer,
+  `'use strict'
+const web = require(${JSON.stringify(babelTransformerPath)})
+const native = require(${JSON.stringify(compiled.transformer.babelTransformerPath)})
+module.exports = {
+  ...native,
+  transform: (args) =>
+    (args.options.platform === "web" ? web : native).transform(args),
+  getCacheKey: () =>
+    [web.getCacheKey?.() ?? "", native.getCacheKey?.() ?? ""].join(":"),
+}
+`
+)
+compiled.transformer.babelTransformerPath = nativeOnlyTransformer
+
+module.exports = compiled
