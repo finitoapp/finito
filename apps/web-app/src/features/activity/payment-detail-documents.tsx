@@ -59,6 +59,7 @@ import { useRunToast } from "@/hooks/use-run-toast.ts"
 import { useSeenDueDocuments } from "@/hooks/use-seen-due-documents.ts"
 import { useTranslation } from "@/hooks/use-translation.ts"
 import { formatMoney } from "@/lib/format-utils.ts"
+import { DocumentPrintoutButton } from "./document-printout-button.tsx"
 
 export function PaymentDetailDocuments({
   paymentId,
@@ -299,110 +300,113 @@ export function IssuedDocumentText({
   const text = documentText(issued.content, issued.eetCode)
 
   return (
-    <section
-      lang="cs"
-      aria-label={`${text.heading} ${issued.content.number}`}
-      className="flex flex-col gap-3 border-t pt-4 first:border-t-0 first:pt-0"
-    >
-      <div className="flex flex-col gap-0.5">
-        <h3 className="text-sm font-semibold">{text.heading}</h3>
-        {text.disclaimer === null ? null : (
-          <p className="text-sm font-semibold">{text.disclaimer}</p>
-        )}
-        {text.seller.map((line) => (
-          <p key={line} className="text-xs text-muted-foreground">
-            {line}
-          </p>
-        ))}
-      </div>
-      <div className="flex flex-col gap-2">
-        {text.facts.map((fact) => (
-          <DetailRow key={fact.label} label={fact.label} value={fact.value} />
-        ))}
-      </div>
-      {text.buyer === null ? null : (
+    <>
+      <section
+        lang="cs"
+        aria-label={`${text.heading} ${issued.content.number}`}
+        className="flex flex-col gap-3 border-t pt-4 first:border-t-0 first:pt-0"
+      >
         <div className="flex flex-col gap-0.5">
-          <p className="text-xs text-muted-foreground">{`${text.buyer.label}:`}</p>
-          {text.buyer.rows.map((row) => (
-            <p key={row} className="text-sm">
-              {row}
+          <h3 className="text-sm font-semibold">{text.heading}</h3>
+          {text.disclaimer === null ? null : (
+            <p className="text-sm font-semibold">{text.disclaimer}</p>
+          )}
+          {text.seller.map((line) => (
+            <p key={line} className="text-xs text-muted-foreground">
+              {line}
             </p>
           ))}
         </div>
-      )}
-      <ul className="flex flex-col divide-y">
-        {text.lines.map((line) => (
-          <li key={line.id} className="flex flex-col gap-0.5 py-2 text-sm">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="min-w-0 truncate">
-                {line.quantity}× {line.name}
-              </span>
-              <span className="shrink-0 tabular-nums">{line.amount}</span>
-            </div>
-            {line.unitPriceWithoutVat === null ? null : (
-              <span className="text-xs text-muted-foreground tabular-nums">
-                {line.unitPriceWithoutVat}
-              </span>
-            )}
-            {line.discount === null ? null : (
-              <div className="flex items-baseline justify-between gap-2 text-xs text-muted-foreground">
-                <span>{line.discount.label}</span>
-                <span className="shrink-0 tabular-nums">
-                  {line.discount.value}
-                </span>
-              </div>
-            )}
-            {line.rate === null && line.exemption === null ? null : (
-              <span className="text-xs text-muted-foreground">
-                {line.rate ?? line.exemption}
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
-      {text.partOfPayment === null ? null : (
-        <p className="text-sm">{text.partOfPayment}</p>
-      )}
-      {text.recap.length === 0 ? null : (
-        <table className="w-full text-xs tabular-nums">
-          <thead className="text-muted-foreground">
-            <tr>
-              <th className="text-left font-normal">
-                {documentRecapColumns.rate}
-              </th>
-              <th className="text-right font-normal">
-                {documentRecapColumns.base}
-              </th>
-              <th className="text-right font-normal">
-                {documentRecapColumns.vat}
-              </th>
-              <th className="text-right font-normal">
-                {documentRecapColumns.total}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {text.recap.map((row) => (
-              <tr key={row.rate}>
-                <td className="text-left">{row.rate}</td>
-                <td className="text-right">{row.base}</td>
-                <td className="text-right">{row.vat}</td>
-                <td className="text-right">{row.total}</td>
-              </tr>
+        <div className="flex flex-col gap-2">
+          {text.facts.map((fact) => (
+            <DetailRow key={fact.label} label={fact.label} value={fact.value} />
+          ))}
+        </div>
+        {text.buyer === null ? null : (
+          <div className="flex flex-col gap-0.5">
+            <p className="text-xs text-muted-foreground">{`${text.buyer.label}:`}</p>
+            {text.buyer.rows.map((row) => (
+              <p key={row} className="text-sm">
+                {row}
+              </p>
             ))}
-          </tbody>
-        </table>
-      )}
-      <div className="flex flex-col gap-2">
-        {[
-          text.total,
-          ...text.belowTotal,
-          ...(text.method === null ? [] : [text.method]),
-          ...(text.eetCode === null ? [] : [text.eetCode]),
-        ].map((row) => (
-          <DetailRow key={row.label} label={row.label} value={row.value} />
-        ))}
-      </div>
-    </section>
+          </div>
+        )}
+        <ul className="flex flex-col divide-y">
+          {text.lines.map((line) => (
+            <li key={line.id} className="flex flex-col gap-0.5 py-2 text-sm">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="min-w-0 truncate">
+                  {line.quantity}× {line.name}
+                </span>
+                <span className="shrink-0 tabular-nums">{line.amount}</span>
+              </div>
+              {line.unitPriceWithoutVat === null ? null : (
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  {line.unitPriceWithoutVat}
+                </span>
+              )}
+              {line.discount === null ? null : (
+                <div className="flex items-baseline justify-between gap-2 text-xs text-muted-foreground">
+                  <span>{line.discount.label}</span>
+                  <span className="shrink-0 tabular-nums">
+                    {line.discount.value}
+                  </span>
+                </div>
+              )}
+              {line.rate === null && line.exemption === null ? null : (
+                <span className="text-xs text-muted-foreground">
+                  {line.rate ?? line.exemption}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+        {text.partOfPayment === null ? null : (
+          <p className="text-sm">{text.partOfPayment}</p>
+        )}
+        {text.recap.length === 0 ? null : (
+          <table className="w-full text-xs tabular-nums">
+            <thead className="text-muted-foreground">
+              <tr>
+                <th className="text-left font-normal">
+                  {documentRecapColumns.rate}
+                </th>
+                <th className="text-right font-normal">
+                  {documentRecapColumns.base}
+                </th>
+                <th className="text-right font-normal">
+                  {documentRecapColumns.vat}
+                </th>
+                <th className="text-right font-normal">
+                  {documentRecapColumns.total}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {text.recap.map((row) => (
+                <tr key={row.rate}>
+                  <td className="text-left">{row.rate}</td>
+                  <td className="text-right">{row.base}</td>
+                  <td className="text-right">{row.vat}</td>
+                  <td className="text-right">{row.total}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        <div className="flex flex-col gap-2">
+          {[
+            text.total,
+            ...text.belowTotal,
+            ...(text.method === null ? [] : [text.method]),
+            ...(text.eetCode === null ? [] : [text.eetCode]),
+          ].map((row) => (
+            <DetailRow key={row.label} label={row.label} value={row.value} />
+          ))}
+        </div>
+      </section>
+      <DocumentPrintoutButton issued={issued} />
+    </>
   )
 }

@@ -71,9 +71,12 @@ export const enPayment = {
   "paymentDetail.taxDocument.print": "Print",
   "paymentDetail.taxDocument.printFailed":
     "The document did not print. Check the printer in Settings.",
+  "paymentDetail.taxDocument.printInBrowser": "Print or save as PDF",
   "paymentDetail.taxDocument.printSent": "Sent to the printer.",
   "paymentDetail.taxDocument.rateOfLine":
     "{name} was sold without a VAT rate. Choose the rate the document lists it at.",
+  "paymentDetail.taxDocument.shareFailed": "The document could not be shared.",
+  "paymentDetail.taxDocument.sharePdf": "Share as PDF",
   "paymentDetail.taxDocument.title": "Document",
   "paymentDetail.taxDocument.two":
     "This payment has two documents. Both stand as issued. Cancel the surplus one.",

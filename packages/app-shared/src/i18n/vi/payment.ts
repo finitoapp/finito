@@ -73,9 +73,12 @@ export const viPayment = {
   "paymentDetail.taxDocument.print": "In",
   "paymentDetail.taxDocument.printFailed":
     "Chứng từ chưa được in. Hãy kiểm tra máy in trong Cài đặt.",
+  "paymentDetail.taxDocument.printInBrowser": "In hoặc lưu PDF",
   "paymentDetail.taxDocument.printSent": "Đã gửi đến máy in.",
   "paymentDetail.taxDocument.rateOfLine":
     "{name} đã được bán mà không có mức VAT. Hãy chọn mức thuế để ghi trên chứng từ.",
+  "paymentDetail.taxDocument.shareFailed": "Không thể chia sẻ chứng từ.",
+  "paymentDetail.taxDocument.sharePdf": "Chia sẻ dạng PDF",
   "paymentDetail.taxDocument.title": "Chứng từ",
   "paymentDetail.taxDocument.two":
     "Khoản thanh toán này có hai chứng từ. Cả hai đều có hiệu lực như đã phát hành. Hãy hủy chứng từ thừa.",

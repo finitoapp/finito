@@ -54,6 +54,8 @@ it is a copy.
   printer page names the cause.
 - A print starts with the account's image where it has one, which no
   document holds (`tax-document/0015`).
+- The browser's print and the Android PDF are offered whatever this
+  record's printer gate says (`tax-document/0021`).
 
 ## Enforced by
 
