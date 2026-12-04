@@ -201,10 +201,13 @@ export function useMenuTabs(): ReadonlyArray<MenuTab> {
 }
 
 /**
- * The bar or the rail with the account's tabs. While the settings that
- * say whether Reservations, Website and Offers are among them load (an
- * account switch), it draws the others rather than suspending the screens
- * around it.
+ * The bar or the rail with the account's tabs. While what depends on the
+ * account loads (an account switch): whether Reservations, Website and
+ * Offers are among the tabs, the notifications' dot and Activity's preload,
+ * it draws the other tabs without the dot rather than suspending. Nothing the
+ * fallback renders may suspend: the bar and the rail sit beside the Stack,
+ * and a suspension past them hides the navigator, so Expo Router remounts
+ * the root layout with a fresh jotai store (`access-gate.tsx`).
  */
 export function MenuNav(props: MenuNavProps) {
   return (
@@ -215,7 +218,20 @@ export function MenuNav(props: MenuNavProps) {
 }
 
 function AccountMenuNav(props: MenuNavProps) {
-  return <MenuNavTabs {...props} tabs={useMenuTabs()} />
+  return (
+    <MenuNavTabs
+      {...props}
+      tabs={useMenuTabs()}
+      unread={useActiveNotifications().length > 0}
+      preloadActivity={usePreloadActivity()}
+    />
+  )
+}
+
+interface MenuNavAccountProps {
+  /** Whether the notifications' tab carries their dot (home's hamburger the same). */
+  readonly unread?: boolean
+  readonly preloadActivity?: () => void
 }
 
 function MenuNavTabs({
@@ -224,7 +240,10 @@ function MenuNavTabs({
   visible = true,
   onSelect,
   tabs: shown,
-}: MenuNavProps & { readonly tabs: ReadonlyArray<MenuTab> }) {
+  unread = false,
+  preloadActivity,
+}: MenuNavProps &
+  MenuNavAccountProps & { readonly tabs: ReadonlyArray<MenuTab> }) {
   const { t } = useTranslation()
   const insets = useSafeAreaInsets()
   // -1 for a hidden tab, only until its screen sends the user home.
@@ -263,6 +282,8 @@ function MenuNavTabs({
               tab={tab}
               active={tab === active}
               variant="rail"
+              unread={unread}
+              preloadActivity={preloadActivity}
             />
           ))}
         </YStack>
@@ -318,6 +339,8 @@ function MenuNavTabs({
             active={tab === active}
             variant="bar"
             onSelect={onSelect}
+            unread={unread}
+            preloadActivity={preloadActivity}
           />
         ))}
       </XStack>
@@ -383,17 +406,17 @@ function MenuNavLink({
   active,
   variant,
   onSelect,
-}: {
+  unread: anyUnread = false,
+  preloadActivity,
+}: MenuNavAccountProps & {
   readonly tab: MenuTab
   readonly active: boolean
   readonly variant: "bar" | "rail"
   readonly onSelect?: ((tab: MenuTab) => void) | undefined
 }) {
   const { t } = useTranslation()
-  const preloadActivity = usePreloadActivity()
   const { icon, labelKey } = menuTabFaces[tab]
-  // The notifications' tab carries their dot (home's hamburger the same).
-  const unread = useActiveNotifications().length > 0 && tab === "notifications"
+  const unread = anyUnread && tab === "notifications"
   // The terminal's entry on the bar is Home: it leaves the section the way
   // it was entered, as web's `MenuHomeEntry` (navigation/0001). Home is the
   // first of the tabs navigator's screens (`app/(menu)/_layout.tsx`), so
@@ -411,7 +434,7 @@ function MenuNavLink({
         if (active) return
         onSelect?.(tab)
         tabSwitchTimer.markPress(tab)
-        if (tab === "activity") preloadActivity()
+        if (tab === "activity") preloadActivity?.()
         // The tab as it was left (navigation/0006); from a screen above the
         // tabs (the rail shows on every screen), the stack under it goes,
         // so Back from the tab does not return there.
