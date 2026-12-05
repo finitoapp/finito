@@ -36,18 +36,13 @@ import { EmptyState } from "../../../components/empty-state.tsx"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { InlineEditField } from "../../../components/inline-edit-field.tsx"
 import { Screen } from "../../../components/screen.tsx"
+import { Section } from "../../../components/section.tsx"
 import {
   SettingsTile,
   SettingsTileList,
 } from "../../../components/settings-tile.tsx"
 import { Button } from "../../../components/ui/button.tsx"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card.tsx"
+import { Card, CardContent } from "../../../components/ui/card.tsx"
 import {
   Field,
   FieldDescription,
@@ -84,7 +79,7 @@ const taxRatesSettingsPageQueries = [
 
 /**
  * Tax rates, as web's `TaxRatesSettingsPage`; every change is written at
- * once. Each card is headed by its title, the rates are tiles whose actions
+ * once. Each block is headed by its section, the rates are rows whose actions
  * are icon buttons, and a rate is added in the form under the list.
  */
 export function TaxRatesSettingsPage() {
@@ -100,46 +95,40 @@ export function TaxRatesSettingsPage() {
   return (
     <Screen>
       <FadeHeader title={t("settings.taxRates.title")} />
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("settings.taxRates.active.title")}</CardTitle>
-          <CardDescription>
-            {t("settings.taxRates.description")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {activeTaxRates.length === 0 ? (
-            <EmptyState
-              icon={Percent}
-              description={t("settings.taxRates.empty")}
-            />
-          ) : (
-            <SettingsTileList>
-              {activeTaxRates.map((taxRate) => (
-                <TaxRateRowItem key={taxRate.id} taxRate={taxRate} />
-              ))}
-            </SettingsTileList>
-          )}
-        </CardContent>
-      </Card>
+      <Section
+        title={t("settings.taxRates.active.title")}
+        footnote={t("settings.taxRates.description")}
+      >
+        {activeTaxRates.length === 0 ? (
+          <Card>
+            <CardContent>
+              <EmptyState
+                icon={Percent}
+                description={t("settings.taxRates.empty")}
+              />
+            </CardContent>
+          </Card>
+        ) : (
+          <SettingsTileList>
+            {activeTaxRates.map((taxRate) => (
+              <TaxRateRowItem key={taxRate.id} taxRate={taxRate} />
+            ))}
+          </SettingsTileList>
+        )}
+      </Section>
 
       {isVatPayer(legalEntity) && <KeypadTaxRateCard taxRates={taxRates} />}
 
       <NewTaxRateForm />
 
       {archivedTaxRates.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("settings.taxRates.archived.title")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <SettingsTileList>
-              {archivedTaxRates.map((taxRate) => (
-                <TaxRateRowItem key={taxRate.id} taxRate={taxRate} />
-              ))}
-            </SettingsTileList>
-          </CardContent>
-        </Card>
+        <Section title={t("settings.taxRates.archived.title")}>
+          <SettingsTileList>
+            {archivedTaxRates.map((taxRate) => (
+              <TaxRateRowItem key={taxRate.id} taxRate={taxRate} />
+            ))}
+          </SettingsTileList>
+        </Section>
       )}
     </Screen>
   )
@@ -325,46 +314,45 @@ function KeypadTaxRateCard({
   ]
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("settings.taxRates.keypad.label")}</CardTitle>
-        <CardDescription>
-          {t("settings.taxRates.keypad.description")}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Field>
-          <Select
-            value={z.encode(keypadTaxRateCodec, keypadTaxRate.value)}
-            disabled={keypadTaxRate.saving}
-            onValueChange={(value) =>
-              void keypadTaxRate.choose(
-                z.safeDecode(keypadTaxRateCodec, value).data ?? null
-              )
-            }
-            items={Object.fromEntries(
-              options.map((option) => [option.value, option.title])
-            )}
-          >
-            <SelectTrigger
-              fullWidth
-              aria-label={t("settings.taxRates.keypad.label")}
+    <Section
+      title={t("settings.taxRates.keypad.label")}
+      footnote={t("settings.taxRates.keypad.description")}
+    >
+      <Card>
+        <CardContent>
+          <Field>
+            <Select
+              value={z.encode(keypadTaxRateCodec, keypadTaxRate.value)}
+              disabled={keypadTaxRate.saving}
+              onValueChange={(value) =>
+                void keypadTaxRate.choose(
+                  z.safeDecode(keypadTaxRateCodec, value).data ?? null
+                )
+              }
+              items={Object.fromEntries(
+                options.map((option) => [option.value, option.title])
+              )}
             >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent title={t("settings.taxRates.keypad.label")}>
-              <SelectGroup>
-                {options.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.title}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </Field>
-      </CardContent>
-    </Card>
+              <SelectTrigger
+                fullWidth
+                aria-label={t("settings.taxRates.keypad.label")}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent title={t("settings.taxRates.keypad.label")}>
+                <SelectGroup>
+                  {options.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.title}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </Field>
+        </CardContent>
+      </Card>
+    </Section>
   )
 }
 
@@ -400,60 +388,59 @@ function NewTaxRateForm() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("settings.taxRates.add.title")}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <FieldGroup>
-          <Field>
-            <FieldLabel>{t("settings.taxRates.name.label")}</FieldLabel>
-            <Input
-              value={name}
-              disabled={pending}
-              autoCorrect={false}
-              invalid={nameError !== null}
-              placeholder={t("settings.taxRates.name.placeholder")}
-              onChangeText={(text) => {
-                setName(text)
-                setNameError(null)
+    <Section title={t("settings.taxRates.add.title")}>
+      <Card>
+        <CardContent>
+          <FieldGroup>
+            <Field>
+              <FieldLabel>{t("settings.taxRates.name.label")}</FieldLabel>
+              <Input
+                value={name}
+                disabled={pending}
+                autoCorrect={false}
+                invalid={nameError !== null}
+                placeholder={t("settings.taxRates.name.placeholder")}
+                onChangeText={(text) => {
+                  setName(text)
+                  setNameError(null)
+                }}
+              />
+              <FieldError>
+                {nameError === null ? undefined : t(nameError)}
+              </FieldError>
+            </Field>
+            <Field>
+              <FieldLabel>{t("settings.taxRates.rate.label")}</FieldLabel>
+              <Input
+                value={rateInput}
+                disabled={pending}
+                keyboardType="decimal-pad"
+                invalid={rateError !== null}
+                placeholder="21"
+                onChangeText={(text) => {
+                  setRateInput(text)
+                  setRateError(null)
+                }}
+              />
+              <FieldDescription>
+                {t("settings.taxRates.rate.description")}
+              </FieldDescription>
+              <FieldError>
+                {rateError === null ? undefined : t(rateError)}
+              </FieldError>
+            </Field>
+            <Button
+              label={t("settings.taxRates.add")}
+              iconStart={Plus}
+              variant="outline"
+              pending={pending}
+              onPress={() => {
+                void submit()
               }}
             />
-            <FieldError>
-              {nameError === null ? undefined : t(nameError)}
-            </FieldError>
-          </Field>
-          <Field>
-            <FieldLabel>{t("settings.taxRates.rate.label")}</FieldLabel>
-            <Input
-              value={rateInput}
-              disabled={pending}
-              keyboardType="decimal-pad"
-              invalid={rateError !== null}
-              placeholder="21"
-              onChangeText={(text) => {
-                setRateInput(text)
-                setRateError(null)
-              }}
-            />
-            <FieldDescription>
-              {t("settings.taxRates.rate.description")}
-            </FieldDescription>
-            <FieldError>
-              {rateError === null ? undefined : t(rateError)}
-            </FieldError>
-          </Field>
-          <Button
-            label={t("settings.taxRates.add")}
-            iconStart={Plus}
-            variant="outline"
-            pending={pending}
-            onPress={() => {
-              void submit()
-            }}
-          />
-        </FieldGroup>
-      </CardContent>
-    </Card>
+          </FieldGroup>
+        </CardContent>
+      </Card>
+    </Section>
   )
 }

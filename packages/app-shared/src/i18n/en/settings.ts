@@ -21,7 +21,7 @@ export const enSettings = {
     "Adapted for a local-first Bitcoin payment terminal.",
   "settings.about.terms.title": "Terms of Service",
   "settings.about.title": "About",
-  "settings.accountAndSync": "ACCOUNT & SYNC",
+  "settings.accountAndSync": "Account & sync",
   "settings.accounts.add.title": "Add an account",
   "settings.accounts.list.active": "Active",
   "settings.accounts.list.remove": "Remove",
@@ -48,7 +48,7 @@ export const enSettings = {
   "settings.accounts.title": "Accounts",
   "settings.appVersion": "App version:",
   "settings.appVersionCode": "Version code:",
-  "settings.appearance": "APPEARANCE & LANGUAGE",
+  "settings.appearance": "Appearance & language",
   "settings.cashRegisterAccount.enabled.label": "Enable cash register",
   "settings.cardSwitchioAccount.enabled.label": "Enable card terminal",
   "settings.qerkoTerminal.advanced": "Additional options",
@@ -332,7 +332,7 @@ export const enSettings = {
   "settings.demoData.warning.services":
     "Nothing is sent to the bank, the card terminal or the Lightning network: every outside service is simulated. EET stays off.",
   "settings.demoData.warning.title": "Read before you generate",
-  "settings.developers": "DEVELOPERS",
+  "settings.developers": "Developers",
   "settings.donations.amount.invalid": "Enter a positive whole number of sats.",
   "settings.donations.amount.range":
     "The amount is outside the allowed donation range.",
@@ -1045,7 +1045,7 @@ export const enSettings = {
   "settings.paymentNumberSeries.year.short.description":
     "Include the short two-digit year in generated payment numbers",
   "settings.paymentNumberSeries.year.short.title": "Short year",
-  "settings.payments": "PAYMENTS",
+  "settings.payments": "Payments",
   "settings.privacy.errorReporting.description":
     "Send crash reports and error details to help fix bugs. Off by default — nothing is sent unless you turn this on.",
   "settings.privacy.errorReporting.disable": "Disable",
@@ -1330,7 +1330,7 @@ export const enSettings = {
   "settings.chat.scrollToLatest": "Go to the latest message",
   "settings.assistant.stopped": "Stopped",
   "settings.assistant.failed": "Could not answer. Try again",
-  "settings.support": "SUPPORT & INFO",
+  "settings.support": "Support & info",
   "catalog.tables.add": "Add table",
   "catalog.tables.delete": "Delete table",
   "catalog.tables.delete.confirm.cancel": "Cancel",
@@ -1493,7 +1493,7 @@ export const enSettings = {
   "settings.withdrawals.description":
     "Send bitcoin from a Spark account on-chain or over Lightning",
   "settings.withdrawals.title": "Withdrawals",
-  "settings.taxesGroup": "TAXES & DOCUMENTS",
+  "settings.taxesGroup": "Taxes & documents",
   "settings.tips.nav.on": "On",
   "settings.tips.nav.off": "Off",
   "settings.paymentAccounts.nav.none": "None",
@@ -1721,7 +1721,7 @@ export const enSettings = {
   "settings.bitcoin.enabled.label": "Accept Bitcoin",
   "settings.bitcoin.wallet.spark": "Spark",
   "settings.bitcoin.wallet.linky": "Linky wallet",
-  "settings.salesGroup": "SALES",
+  "settings.salesGroup": "Sales",
   "catalog.items.form.category.search": "Search or add a category",
   "catalog.items.form.category.add": "Add “{name}”",
   "catalog.items.form.category.edit.aria": "Edit category {name}",

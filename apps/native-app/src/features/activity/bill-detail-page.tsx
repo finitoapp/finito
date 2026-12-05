@@ -34,6 +34,7 @@ import { AmountFigure } from "../../components/amount-figure.tsx"
 import { CollisionAlert } from "../../components/collision-alert.tsx"
 import { DetailRow } from "../../components/detail-row.tsx"
 import { NotFoundCard } from "../../components/not-found-card.tsx"
+import { Section } from "../../components/section.tsx"
 import { Button } from "../../components/ui/button.tsx"
 import {
   Card,
@@ -251,35 +252,34 @@ function BillDetail({ billId }: { readonly billId: BillId }) {
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("billDetail.payments")}</CardTitle>
-        </CardHeader>
-        <CardContent gap={12}>
-          {payments.length === 0 ? (
-            <Text
-              fontSize={fontSize.sm}
-              lineHeight={fontSize.sm}
-              color="muted-foreground"
-            >
-              {t("billDetail.payments.empty")}
-            </Text>
-          ) : (
-            <YStack>
-              {payments.map((payment) => (
-                <BillPaymentRowView
-                  key={payment.id}
-                  payment={payment}
-                  eetSale={eetSales.find(
-                    (sale) => sale.paymentId === payment.id
-                  )}
-                  refundSummary={refundsByPayment.get(payment.id)}
-                />
-              ))}
-            </YStack>
-          )}
-        </CardContent>
-      </Card>
+      <Section title={t("billDetail.payments")}>
+        <Card>
+          <CardContent gap={12}>
+            {payments.length === 0 ? (
+              <Text
+                fontSize={fontSize.sm}
+                lineHeight={fontSize.sm}
+                color="muted-foreground"
+              >
+                {t("billDetail.payments.empty")}
+              </Text>
+            ) : (
+              <YStack>
+                {payments.map((payment) => (
+                  <BillPaymentRowView
+                    key={payment.id}
+                    payment={payment}
+                    eetSale={eetSales.find(
+                      (sale) => sale.paymentId === payment.id
+                    )}
+                    refundSummary={refundsByPayment.get(payment.id)}
+                  />
+                ))}
+              </YStack>
+            )}
+          </CardContent>
+        </Card>
+      </Section>
 
       <Technical>
         <OptionalRow mono label={t("billDetail.id")} value={bill.id} />

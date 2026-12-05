@@ -24,18 +24,14 @@ import TriangleAlert from "lucide-react-native/icons/triangle-alert"
 import { useState } from "react"
 import { Linking } from "react-native"
 import { Text, View, XStack, YStack } from "tamagui"
+import { Section } from "../../../components/section.tsx"
 import {
   Alert,
   AlertDescription,
   AlertTitle,
 } from "../../../components/ui/alert.tsx"
 import { Button } from "../../../components/ui/button.tsx"
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card.tsx"
+import { Card, CardContent } from "../../../components/ui/card.tsx"
 import { Field, FieldError, FieldLabel } from "../../../components/ui/field.tsx"
 import { Icon } from "../../../components/ui/icon.tsx"
 import { Input } from "../../../components/ui/input.tsx"
@@ -146,30 +142,29 @@ export function EetSetupIntroStep({
           </YStack>
         }
       />
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("settings.eet.setup.intro.needs")}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <YStack gap={16}>
-            <NeedRow
-              icon={KeyRound}
-              title="settings.eet.setup.intro.login.title"
-              description="settings.eet.setup.intro.login.description"
-            />
-            <NeedRow
-              icon={Clock}
-              title="settings.eet.setup.intro.time.title"
-              description="settings.eet.setup.intro.time.description"
-            />
-            <NeedRow
-              icon={MonitorSmartphone}
-              title="settings.eet.setup.intro.device.title"
-              description="settings.eet.setup.intro.device.description"
-            />
-          </YStack>
-        </CardContent>
-      </Card>
+      <Section title={t("settings.eet.setup.intro.needs")}>
+        <Card>
+          <CardContent>
+            <YStack gap={16}>
+              <NeedRow
+                icon={KeyRound}
+                title="settings.eet.setup.intro.login.title"
+                description="settings.eet.setup.intro.login.description"
+              />
+              <NeedRow
+                icon={Clock}
+                title="settings.eet.setup.intro.time.title"
+                description="settings.eet.setup.intro.time.description"
+              />
+              <NeedRow
+                icon={MonitorSmartphone}
+                title="settings.eet.setup.intro.device.title"
+                description="settings.eet.setup.intro.device.description"
+              />
+            </YStack>
+          </CardContent>
+        </Card>
+      </Section>
     </WizardScreen>
   )
 }

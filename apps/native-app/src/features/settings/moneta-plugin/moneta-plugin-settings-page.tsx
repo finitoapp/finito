@@ -39,6 +39,7 @@ import { FadeHeader } from "../../../components/fade-header.tsx"
 import { InlineEditField } from "../../../components/inline-edit-field.tsx"
 import { PasswordTextarea } from "../../../components/password-textarea.tsx"
 import { Screen } from "../../../components/screen.tsx"
+import { Section } from "../../../components/section.tsx"
 import { SwitchRow } from "../../../components/switch-row.tsx"
 import { Alert, AlertDescription } from "../../../components/ui/alert.tsx"
 import { Button } from "../../../components/ui/button.tsx"
@@ -47,8 +48,6 @@ import {
   CardContent,
   CardDescription,
   CardFooter,
-  CardHeader,
-  CardTitle,
 } from "../../../components/ui/card.tsx"
 import {
   Field,
@@ -152,21 +151,20 @@ function MonetaPluginConnectedCard({
   const { t } = useTranslation()
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("settings.monetaPlugin.connected.title")}</CardTitle>
-      </CardHeader>
-      <CardContent gap={8}>
-        <DetailRow
-          label={t("settings.monetaPlugin.connected.iban")}
-          value={formatAddressGroups(iban)}
-        />
-        <DetailRow
-          label={t("settings.monetaPlugin.connected.token")}
-          value={maskMonetaToken(token)}
-        />
-      </CardContent>
-    </Card>
+    <Section title={t("settings.monetaPlugin.connected.title")}>
+      <Card>
+        <CardContent gap={8}>
+          <DetailRow
+            label={t("settings.monetaPlugin.connected.iban")}
+            value={formatAddressGroups(iban)}
+          />
+          <DetailRow
+            label={t("settings.monetaPlugin.connected.token")}
+            value={maskMonetaToken(token)}
+          />
+        </CardContent>
+      </Card>
+    </Section>
   )
 }
 
@@ -176,7 +174,8 @@ function MonetaPluginDisconnectButton() {
 
   return (
     <Button
-      variant="destructive"
+      variant="ghost"
+      labelColor="destructive"
       iconStart={Unplug}
       label={t("settings.monetaPlugin.disconnect.action")}
       onPress={() =>
@@ -227,61 +226,62 @@ function MonetaPluginSettingsCard({
   )
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("settings.monetaPlugin.settings.title")}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <FieldGroup>
-          <SwitchRow
-            label={t("settings.monetaPlugin.active.label")}
-            description={t("settings.monetaPlugin.active.description")}
-            checked={activeChoice.value}
-            disabled={activeChoice.saving}
-            onCheckedChange={(next) => {
-              void activeChoice.choose(next)
-            }}
-          />
+    <Section title={t("settings.monetaPlugin.settings.title")}>
+      <Card>
+        <CardContent>
+          <FieldGroup>
+            <SwitchRow
+              label={t("settings.monetaPlugin.active.label")}
+              description={t("settings.monetaPlugin.active.description")}
+              checked={activeChoice.value}
+              disabled={activeChoice.saving}
+              onCheckedChange={(next) => {
+                void activeChoice.choose(next)
+              }}
+            />
 
-          <InlineEditField
-            label={t("settings.monetaPlugin.interval.label")}
-            description={
-              numberOfSecondsBetweenChecks <
-              defaultMonetaPluginCheckIntervalSeconds
-                ? t("settings.monetaPlugin.interval.estimate", {
-                    calls: estimateMonetaDailyCalls(
-                      numberOfSecondsBetweenChecks
-                    ),
-                    limit: MONETA_DAILY_CALL_LIMIT,
-                  })
-                : t("settings.monetaPlugin.interval.description")
-            }
-            keyboardType="number-pad"
-            defaultValue={numberOfSecondsBetweenChecks}
-            codec={monetaCheckIntervalCodec}
-            errorKey="settings.monetaPlugin.interval.invalid"
-            onSave={(next) => save({ numberOfSecondsBetweenChecks: next })}
-          />
+            <InlineEditField
+              label={t("settings.monetaPlugin.interval.label")}
+              description={
+                numberOfSecondsBetweenChecks <
+                defaultMonetaPluginCheckIntervalSeconds
+                  ? t("settings.monetaPlugin.interval.estimate", {
+                      calls: estimateMonetaDailyCalls(
+                        numberOfSecondsBetweenChecks
+                      ),
+                      limit: MONETA_DAILY_CALL_LIMIT,
+                    })
+                  : t("settings.monetaPlugin.interval.description")
+              }
+              keyboardType="number-pad"
+              defaultValue={numberOfSecondsBetweenChecks}
+              codec={monetaCheckIntervalCodec}
+              errorKey="settings.monetaPlugin.interval.invalid"
+              onSave={(next) => save({ numberOfSecondsBetweenChecks: next })}
+            />
 
-          <InlineEditField
-            label={t("settings.monetaPlugin.lastSyncedDate.label")}
-            description={t("settings.monetaPlugin.lastSyncedDate.description")}
-            placeholder="yyyy-MM-dd"
-            keyboardType="numbers-and-punctuation"
-            defaultValue={lastSyncedDate}
-            codec={dateCodec}
-            errorKey="settings.monetaPlugin.lastSyncedDate.invalid"
-            onSave={(next) =>
-              runToast(async (run) => {
-                await run.ok(
-                  updateMonetaPluginSyncPointer({ lastSyncedDate: next })
-                )
-              })
-            }
-          />
-        </FieldGroup>
-      </CardContent>
-    </Card>
+            <InlineEditField
+              label={t("settings.monetaPlugin.lastSyncedDate.label")}
+              description={t(
+                "settings.monetaPlugin.lastSyncedDate.description"
+              )}
+              placeholder="yyyy-MM-dd"
+              keyboardType="numbers-and-punctuation"
+              defaultValue={lastSyncedDate}
+              codec={dateCodec}
+              errorKey="settings.monetaPlugin.lastSyncedDate.invalid"
+              onSave={(next) =>
+                runToast(async (run) => {
+                  await run.ok(
+                    updateMonetaPluginSyncPointer({ lastSyncedDate: next })
+                  )
+                })
+              }
+            />
+          </FieldGroup>
+        </CardContent>
+      </Card>
+    </Section>
   )
 }
 
@@ -347,52 +347,51 @@ function MonetaPluginConnectForm({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          {t(
-            isConnected
-              ? "settings.monetaPlugin.connect.replaceTitle"
-              : "settings.monetaPlugin.connect.title"
-          )}
-        </CardTitle>
-        <CardDescription>
-          {t("settings.monetaPlugin.connect.description")}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <FieldGroup>
-          <Field>
-            <FieldLabel>{t("settings.monetaPlugin.token.label")}</FieldLabel>
-            <PasswordTextarea
-              shown={revealed}
-              onShownChange={setRevealed}
-              value={token}
-              hideLabel={t("passwordTextarea.hide")}
-              showLabel={t("passwordTextarea.show")}
-              disabled={pending || disabled}
-              invalid={errorMessage !== undefined}
-              contextMenuHidden
-              onChangeText={(text) => {
-                setToken(text)
-                setTokenError(null)
-                setConnectError(null)
-              }}
-            />
-            <FieldDescription>{formatAddressGroups(iban)}</FieldDescription>
-            <FieldError>{errorMessage}</FieldError>
-          </Field>
-        </FieldGroup>
-      </CardContent>
-      <CardFooter justify="flex-end">
-        <Button
-          iconStart={Plug}
-          label={t("settings.monetaPlugin.connect.submit")}
-          pending={pending}
-          disabled={disabled}
-          onPress={() => void submit()}
-        />
-      </CardFooter>
-    </Card>
+    <Section
+      title={t(
+        isConnected
+          ? "settings.monetaPlugin.connect.replaceTitle"
+          : "settings.monetaPlugin.connect.title"
+      )}
+    >
+      <Card>
+        <CardContent gap={16}>
+          <CardDescription>
+            {t("settings.monetaPlugin.connect.description")}
+          </CardDescription>
+          <FieldGroup>
+            <Field>
+              <FieldLabel>{t("settings.monetaPlugin.token.label")}</FieldLabel>
+              <PasswordTextarea
+                shown={revealed}
+                onShownChange={setRevealed}
+                value={token}
+                hideLabel={t("passwordTextarea.hide")}
+                showLabel={t("passwordTextarea.show")}
+                disabled={pending || disabled}
+                invalid={errorMessage !== undefined}
+                contextMenuHidden
+                onChangeText={(text) => {
+                  setToken(text)
+                  setTokenError(null)
+                  setConnectError(null)
+                }}
+              />
+              <FieldDescription>{formatAddressGroups(iban)}</FieldDescription>
+              <FieldError>{errorMessage}</FieldError>
+            </Field>
+          </FieldGroup>
+        </CardContent>
+        <CardFooter justify="flex-end">
+          <Button
+            iconStart={Plug}
+            label={t("settings.monetaPlugin.connect.submit")}
+            pending={pending}
+            disabled={disabled}
+            onPress={() => void submit()}
+          />
+        </CardFooter>
+      </Card>
+    </Section>
   )
 }

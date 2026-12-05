@@ -53,19 +53,14 @@ import { FadeHeader } from "../../components/fade-header.tsx"
 import { InlineEditField } from "../../components/inline-edit-field.tsx"
 import { NotFoundCard } from "../../components/not-found-card.tsx"
 import { Screen, ScreenDialogFooter } from "../../components/screen.tsx"
+import { Section } from "../../components/section.tsx"
 import {
   Alert,
   AlertDescription,
   AlertTitle,
 } from "../../components/ui/alert.tsx"
 import { Button } from "../../components/ui/button.tsx"
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "../../components/ui/card.tsx"
+import { Card, CardContent, CardFooter } from "../../components/ui/card.tsx"
 import {
   Field,
   FieldError,
@@ -710,44 +705,43 @@ function BookingStatus({ booking }: { readonly booking: ReservationBooking }) {
     setVisit(booking, next)
   )
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("reservations.status.title")}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <FieldGroup>
-          <StatusField
-            label={t("reservations.status.approval")}
-            value={approval.value}
-            disabled={approval.saving}
-            options={ReservationApprovalSchema.options}
-            labels={approvalBadges}
-            onChange={(next) => void approval.choose(next)}
-          />
-          <StatusField
-            label={t("reservations.status.visit")}
-            value={visit.value}
-            disabled={visit.saving}
-            options={ReservationVisitSchema.options}
-            labels={visitBadges}
-            onChange={(next) => void visit.choose(next)}
-          />
-          {closed ? (
-            <InlineEditField
-              key={booking.approval}
-              label={t("reservations.reason.label")}
-              placeholder={t("reservations.reason.placeholder")}
-              defaultValue={booking.statusReason}
-              codec={optionalTextCodec}
-              errorKey="reservations.tooLong"
-              onSave={(reason) =>
-                setApproval(booking, booking.approval, reason)
-              }
+    <Section title={t("reservations.status.title")}>
+      <Card>
+        <CardContent>
+          <FieldGroup>
+            <StatusField
+              label={t("reservations.status.approval")}
+              value={approval.value}
+              disabled={approval.saving}
+              options={ReservationApprovalSchema.options}
+              labels={approvalBadges}
+              onChange={(next) => void approval.choose(next)}
             />
-          ) : null}
-        </FieldGroup>
-      </CardContent>
-    </Card>
+            <StatusField
+              label={t("reservations.status.visit")}
+              value={visit.value}
+              disabled={visit.saving}
+              options={ReservationVisitSchema.options}
+              labels={visitBadges}
+              onChange={(next) => void visit.choose(next)}
+            />
+            {closed ? (
+              <InlineEditField
+                key={booking.approval}
+                label={t("reservations.reason.label")}
+                placeholder={t("reservations.reason.placeholder")}
+                defaultValue={booking.statusReason}
+                codec={optionalTextCodec}
+                errorKey="reservations.tooLong"
+                onSave={(reason) =>
+                  setApproval(booking, booking.approval, reason)
+                }
+              />
+            ) : null}
+          </FieldGroup>
+        </CardContent>
+      </Card>
+    </Section>
   )
 }
 
@@ -799,6 +793,7 @@ function DeleteReservation({
 }) {
   const { t } = useTranslation()
   const confirmedRun = useConfirmedRun()
+  const inDialog = useDetailDialog() !== null
   const remove = async () => {
     const deleted = await confirmedRun(
       {
@@ -816,7 +811,10 @@ function DeleteReservation({
   }
   return (
     <Button
-      variant="destructive"
+      // A text button closing the screen (design/0005); a filled one in the
+      // dialog's footer beside Save.
+      variant={inDialog ? "destructive" : "ghost"}
+      labelColor={inDialog ? undefined : "destructive"}
       iconStart={Trash2}
       label={t("reservations.delete")}
       onPress={() => void remove()}

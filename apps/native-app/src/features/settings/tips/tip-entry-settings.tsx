@@ -19,6 +19,7 @@ import ArrowRight from "lucide-react-native/icons/arrow-right"
 import ConciergeBell from "lucide-react-native/icons/concierge-bell"
 import UserRound from "lucide-react-native/icons/user-round"
 import { Text, View, XStack, YStack } from "tamagui"
+import { Section } from "../../../components/section.tsx"
 import { SwitchRow } from "../../../components/switch-row.tsx"
 import { Card, CardContent } from "../../../components/ui/card.tsx"
 import {
@@ -56,21 +57,6 @@ const useFormatMinor = (currency: FiatCurrency) => {
   const locale = useLocale()
   return (value: number) =>
     formatMoney({ value: NonNegativeInteger(value), currency }, locale)
-}
-
-/** A small muted heading over a block, as the mockup's section labels. */
-function SectionLabel({ children }: { readonly children: string }) {
-  return (
-    <Text
-      px={4}
-      fontSize={fontSize.sm}
-      lineHeight={fontSize.sm}
-      fontWeight={fontWeight.semibold}
-      color="muted-foreground"
-    >
-      {children}
-    </Text>
-  )
 }
 
 /**
@@ -140,9 +126,8 @@ export function TipEntrySettings({
   ]
 
   return (
-    <YStack gap={20}>
-      <YStack gap={10}>
-        <SectionLabel>{t("settings.tips.entry.label")}</SectionLabel>
+    <YStack gap={24}>
+      <Section title={t("settings.tips.entry.label")}>
         <RadioGroup<TipEntry>
           aria-label={t("settings.tips.entry.label")}
           value={entry.value}
@@ -187,47 +172,47 @@ export function TipEntrySettings({
             ))}
           </XStack>
         </RadioGroup>
-      </YStack>
+      </Section>
 
       {entry.value === "staff" ? (
         <>
-          <Card size="sm">
-            <CardContent gap={12}>
-              <SectionLabel>{t("settings.tips.staff.howItWorks")}</SectionLabel>
-              <XStack items="center" gap={6}>
-                <ExampleStep
-                  label={t("settings.tips.staff.example.order")}
-                  value={formatMinor(order)}
-                />
-                <Icon icon={ArrowRight} size={16} color="muted-foreground" />
-                <ExampleStep
-                  label={t("settings.tips.staff.example.said", {
-                    amount: minorUnitsToDecimalString({
-                      value: said,
-                      currency: settings.fiatCurrency,
-                    }),
-                  })}
-                  value={formatMinor(said)}
-                />
-                <Icon icon={ArrowRight} size={16} color="muted-foreground" />
-                <ExampleStep
-                  label={t("settings.tips.staff.example.tip")}
-                  value={formatMinor(said - order)}
-                  highlighted
-                />
-              </XStack>
-              <Text
-                fontSize={fontSize.xs}
-                lineHeight={fontSize.xs}
-                color="muted-foreground"
-              >
-                {t("settings.tips.staff.explanation")}
-              </Text>
-            </CardContent>
-          </Card>
+          <Section title={t("settings.tips.staff.howItWorks")}>
+            <Card size="sm">
+              <CardContent gap={12}>
+                <XStack items="center" gap={6}>
+                  <ExampleStep
+                    label={t("settings.tips.staff.example.order")}
+                    value={formatMinor(order)}
+                  />
+                  <Icon icon={ArrowRight} size={16} color="muted-foreground" />
+                  <ExampleStep
+                    label={t("settings.tips.staff.example.said", {
+                      amount: minorUnitsToDecimalString({
+                        value: said,
+                        currency: settings.fiatCurrency,
+                      }),
+                    })}
+                    value={formatMinor(said)}
+                  />
+                  <Icon icon={ArrowRight} size={16} color="muted-foreground" />
+                  <ExampleStep
+                    label={t("settings.tips.staff.example.tip")}
+                    value={formatMinor(said - order)}
+                    highlighted
+                  />
+                </XStack>
+                <Text
+                  fontSize={fontSize.xs}
+                  lineHeight={fontSize.xs}
+                  color="muted-foreground"
+                >
+                  {t("settings.tips.staff.explanation")}
+                </Text>
+              </CardContent>
+            </Card>
+          </Section>
 
-          <YStack gap={10}>
-            <SectionLabel>{t("settings.tips.staff.section")}</SectionLabel>
+          <Section title={t("settings.tips.staff.section")}>
             <Card size="sm">
               <CardContent gap={12}>
                 <SwitchRow
@@ -277,7 +262,7 @@ export function TipEntrySettings({
                 </Field>
               </CardContent>
             </Card>
-          </YStack>
+          </Section>
         </>
       ) : null}
     </YStack>
@@ -342,29 +327,30 @@ export function TipCustomerPreview({
   const { t } = useTranslation()
 
   return (
-    <Card size="sm">
-      <CardContent gap={12}>
-        <SectionLabel>{t("settings.tips.preview.title")}</SectionLabel>
-        <View
-          px={12}
-          pt={16}
-          rounded={shape.control}
-          bg="background"
-          {...edge("control")}
-          pointerEvents="none"
-          importantForAccessibility="no-hide-descendants"
-          accessibilityElementsHidden
-        >
-          <TipChoices
-            amount={exampleOrder(currency)}
-            currency={currency}
-            percentages={percentages}
-            fixedAmounts={fixedAmounts}
-            onTip={() => undefined}
-            onCustom={() => undefined}
-          />
-        </View>
-      </CardContent>
-    </Card>
+    <Section title={t("settings.tips.preview.title")}>
+      <Card size="sm">
+        <CardContent gap={12}>
+          <View
+            px={12}
+            pt={16}
+            rounded={shape.control}
+            bg="background"
+            {...edge("control")}
+            pointerEvents="none"
+            importantForAccessibility="no-hide-descendants"
+            accessibilityElementsHidden
+          >
+            <TipChoices
+              amount={exampleOrder(currency)}
+              currency={currency}
+              percentages={percentages}
+              fixedAmounts={fixedAmounts}
+              onTip={() => undefined}
+              onCustom={() => undefined}
+            />
+          </View>
+        </CardContent>
+      </Card>
+    </Section>
   )
 }

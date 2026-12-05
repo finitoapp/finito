@@ -488,8 +488,9 @@ test("a styled frame that fades in a variant also sets its opacity at rest", () 
  * The kit's one border is its edge (design/0003): a `border-subtle` or
  * `border-control` rim `edgeWidth` wide, from `edge()` in `theme/tokens.ts`.
  * The other borders in `components/` are deliberate and listed: the radio's
- * 2-wide ring, which is the radio glyph, and a vertical-nav row's 3-wide
- * state stripe. A border on a feature's own
+ * 2-wide ring, which is the radio glyph (the ink or the gold when checked,
+ * design/0005), a selected choice's 2-wide gold rim, and a vertical-nav
+ * row's 3-wide state stripe. A border on a feature's own
  * element (the bill's dashed rule, its gold ring) is out of scope.
  */
 const borderValues = (
@@ -511,6 +512,8 @@ test("a border in components/ is the kit's edge or a listed deliberate one", () 
     "border-control",
     "muted-foreground",
     "transparent",
+    "radio-checked-ring",
+    "primary",
   ])
   const widths: Readonly<Record<string, ReadonlySet<string>>> = {
     "components/ui/radio-group.tsx": new Set(["2"]),
@@ -709,4 +712,65 @@ test("the switch and a checked checkbox draw no edge, an unchecked one does", ()
   expect(readFileSync(path.join(uiDir, "checkbox.tsx"), "utf8")).toMatch(
     /\(checked \? \{ borderWidth: 0 \} : edge\("control"\)\)/u
   )
+})
+
+const componentSource = (file: string) =>
+  readFileSync(path.join(srcDir, "components", file), "utf8")
+
+/**
+ * A list's title heads it from above, as a `Section` heading, never as an
+ * eyebrow inside its card (design/0005).
+ */
+test("a list's title is a section heading above its card", () => {
+  for (const file of ["vertical-nav.tsx", "list-skeleton.tsx"]) {
+    const source = componentSource(file)
+    expect(source, file).toMatch(
+      /<Section title=\{title\}[^>]*>\s*<VerticalNavShell/u
+    )
+    expect(source, file).not.toMatch(/<VerticalNavTitle/u)
+  }
+  const section = componentSource("section.tsx")
+  expect(section).toMatch(/\{hasTitle \? \([\s\S]*\{children\}[\s\S]*footnote/u)
+})
+
+/**
+ * The rows of one block are split by a hairline rule in the block edge's
+ * tone, with none above the first row or under a group label (design/0005).
+ */
+test("the rows of a block are split by the block edge's rule", () => {
+  const tokens = readFileSync(path.join(srcDir, "theme/tokens.ts"), "utf8")
+  expect(tokens).toMatch(
+    /rowRule = \(first: boolean\) =>\s*\(\{\s*borderTopWidth: first \? 0 : edgeWidth,\s*borderTopColor: "border-subtle",/u
+  )
+  expect(componentSource("vertical-nav.tsx")).toMatch(
+    /\{\.\.\.groupStyle\}\s*\{\.\.\.rowRule\(first\)\}/u
+  )
+  expect(componentSource("vertical-nav.tsx")).toMatch(
+    /<View \{\.\.\.rowRule\(index === 0\)\}>\s*<ListGroupLabel>/u
+  )
+  expect(componentSource("list-skeleton.tsx")).toMatch(
+    /\{\.\.\.rowRule\(index === 0\)\}/u
+  )
+  expect(componentSource("settings-tile.tsx")).toMatch(
+    /\{\.\.\.rowRule\(index === 0 \|\| isGroupLabel\(rows\[index - 1\]\)\)\}/u
+  )
+  // A settings list is one card, not tiles apart.
+  expect(componentSource("settings-tile.tsx")).toMatch(
+    /<VerticalNavShell testID=\{testID\}>/u
+  )
+})
+
+/** A selected choice is ringed in gold over its edge (design/0005). */
+test("a selected choice takes the gold rim", () => {
+  expect(componentSource("ui/radio-group.tsx")).toMatch(
+    /\{checked \? <ChoiceSelectedRim \/> : null\}/u
+  )
+  expect(componentSource("option-toggle-group.tsx")).toMatch(
+    /\{selected \? <ChoiceSelectedRim \/> : null\}/u
+  )
+  const rim = componentSource("ui/radio-group.tsx").slice(
+    componentSource("ui/radio-group.tsx").indexOf("function ChoiceSelectedRim")
+  )
+  expect(rim).toMatch(/borderWidth=\{2\}\s*borderColor="primary"/u)
+  expect(rim).not.toMatch(/transition/u)
 })

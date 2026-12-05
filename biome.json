@@ -107,6 +107,7 @@
                   "FieldError",
                   "FieldLabel",
                   "FieldSeparator",
+                  "ListGroupLabel",
                   "SelectItem",
                   "SelectLabel",
                   "SvgText",

@@ -5,15 +5,9 @@ import { fioPluginId } from "@payky/core/modules/fio-plugin/fio-plugin-utils"
 import Plus from "lucide-react-native/icons/plus"
 import { useState } from "react"
 import { PasswordTextarea } from "../../../components/password-textarea.tsx"
+import { Section } from "../../../components/section.tsx"
 import { Button } from "../../../components/ui/button.tsx"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card.tsx"
+import { Card, CardContent, CardFooter } from "../../../components/ui/card.tsx"
 import {
   Field,
   FieldDescription,
@@ -58,46 +52,45 @@ export function FioTokenForm() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("settings.fioPlugin.tokens.add.title")}</CardTitle>
-        <CardDescription>
-          {t("settings.fioPlugin.tokens.add.description")}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <FieldGroup>
-          <Field>
-            <FieldLabel>{t("settings.fioPlugin.token.label")}</FieldLabel>
-            <PasswordTextarea
-              shown={revealed}
-              onShownChange={setRevealed}
-              value={token}
-              hideLabel={t("passwordTextarea.hide")}
-              showLabel={t("passwordTextarea.show")}
-              disabled={pending}
-              invalid={error !== null}
-              contextMenuHidden
-              onChangeText={(text) => {
-                setToken(text)
-                setError(null)
-              }}
-            />
-            <FieldDescription>
-              {t("settings.fioPlugin.token.description")}
-            </FieldDescription>
-            <FieldError>{error === null ? undefined : t(error)}</FieldError>
-          </Field>
-        </FieldGroup>
-      </CardContent>
-      <CardFooter justify="flex-end">
-        <Button
-          iconStart={Plus}
-          label={t("settings.fioPlugin.tokens.add.submit")}
-          pending={pending}
-          onPress={() => void submit()}
-        />
-      </CardFooter>
-    </Card>
+    <Section
+      title={t("settings.fioPlugin.tokens.add.title")}
+      footnote={t("settings.fioPlugin.tokens.add.description")}
+    >
+      <Card>
+        <CardContent>
+          <FieldGroup>
+            <Field>
+              <FieldLabel>{t("settings.fioPlugin.token.label")}</FieldLabel>
+              <PasswordTextarea
+                shown={revealed}
+                onShownChange={setRevealed}
+                value={token}
+                hideLabel={t("passwordTextarea.hide")}
+                showLabel={t("passwordTextarea.show")}
+                disabled={pending}
+                invalid={error !== null}
+                contextMenuHidden
+                onChangeText={(text) => {
+                  setToken(text)
+                  setError(null)
+                }}
+              />
+              <FieldDescription>
+                {t("settings.fioPlugin.token.description")}
+              </FieldDescription>
+              <FieldError>{error === null ? undefined : t(error)}</FieldError>
+            </Field>
+          </FieldGroup>
+        </CardContent>
+        <CardFooter justify="flex-end">
+          <Button
+            iconStart={Plus}
+            label={t("settings.fioPlugin.tokens.add.submit")}
+            pending={pending}
+            onPress={() => void submit()}
+          />
+        </CardFooter>
+      </Card>
+    </Section>
   )
 }

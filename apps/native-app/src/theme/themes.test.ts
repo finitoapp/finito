@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import { expect, test } from "vitest"
+import { palette } from "./palette"
 import { appThemes } from "./themes"
 
 /**
@@ -89,4 +90,26 @@ test("an edge stays mild on the fills it rims, in both themes", () => {
         expect(ratio, `${mode} ${edge} on ${name}`).toBeLessThanOrEqual(1.6)
       }
   }
+})
+
+/**
+ * design/0005: on a light page the switch's checked thumb and the radio's
+ * checked ring and dot are the ink, the unchecked track an ink veil; the dark
+ * page keeps web's switch and radio exactly.
+ */
+test("a light switch and radio draw the ink; the dark page keeps web's", () => {
+  const { light, dark } = appThemes
+  expect(light["switch-thumb-on"]).toBe(light.foreground)
+  expect(light["switch-thumb-off"]).toBe("#ffffff")
+  expect(light["switch-track-off"]).toMatch(/^#[0-9a-f]{6}2e$/u)
+  expect(light["radio-checked-ring"]).toBe(light.foreground)
+  expect(light["radio-dot"]).toBe(light.foreground)
+  expect(light["radio-checked-fill"]).toMatch(/00$/u)
+  // Web's `.dark` primary-foreground, under the gold override.
+  expect(dark["switch-thumb-on"]).toBe(palette.dark["primary-foreground"])
+  expect(dark["switch-thumb-off"]).toBe(dark.foreground)
+  expect(dark["switch-track-off"]).toBe(dark["input-80"])
+  expect(dark["radio-checked-fill"]).toBe(dark.primary)
+  expect(dark["radio-checked-ring"]).toBe(dark.primary)
+  expect(dark["radio-dot"]).toBe(dark["primary-foreground"])
 })

@@ -28,17 +28,13 @@ import { Text, XStack, YStack } from "tamagui"
 import { FadeHeader, goBack } from "../../../components/fade-header.tsx"
 import { NotFoundCard } from "../../../components/not-found-card.tsx"
 import { Screen } from "../../../components/screen.tsx"
+import { ListGroupLabel, Section } from "../../../components/section.tsx"
+import { SettingsTileList } from "../../../components/settings-tile.tsx"
 import { SwitchRow } from "../../../components/switch-row.tsx"
 import { Alert, AlertDescription } from "../../../components/ui/alert.tsx"
 import { Badge } from "../../../components/ui/badge.tsx"
 import { Button } from "../../../components/ui/button.tsx"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card.tsx"
+import { Card, CardContent } from "../../../components/ui/card.tsx"
 import {
   Dialog,
   DialogContent,
@@ -69,7 +65,7 @@ import { useEvoluQuery } from "../../../hooks/use-evolu-query.ts"
 import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
-import { fontSize, fontWeight } from "../../../theme/tokens.ts"
+import { fontSize } from "../../../theme/tokens.ts"
 import {
   BlockedDeviceAlert,
   DeviceRoleTile,
@@ -283,50 +279,51 @@ function RoleCard({
   const title = t("access.detail.role.title")
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <RadioGroup<DeviceRole>
-          aria-label={title}
-          value={role.value}
-          disabled={role.saving}
-          onValueChange={(next) => {
-            void (async () => {
-              if (
-                await confirmKeepingAdmin(new Set(deviceRolePermissions[next]))
-              ) {
-                await role.choose(next)
-              }
-            })()
-          }}
-        >
-          {deviceRoleOrder.map((option) => (
-            <FieldLabel key={option}>
-              <Field orientation="horizontal" gap={12}>
-                <RadioGroupItem value={option} />
-                <Icon icon={deviceRoleIcons[option]} />
-                <FieldContent>
-                  <FieldTitle>{t(deviceRoleLabelKeys[option])}</FieldTitle>
-                  <FieldDescription>
-                    {t(deviceRoleDescriptionKeys[option])}
-                  </FieldDescription>
-                </FieldContent>
-              </Field>
-            </FieldLabel>
-          ))}
-        </RadioGroup>
-      </CardContent>
-    </Card>
+    <Section title={title}>
+      <Card>
+        <CardContent>
+          <RadioGroup<DeviceRole>
+            aria-label={title}
+            value={role.value}
+            disabled={role.saving}
+            onValueChange={(next) => {
+              void (async () => {
+                if (
+                  await confirmKeepingAdmin(
+                    new Set(deviceRolePermissions[next])
+                  )
+                ) {
+                  await role.choose(next)
+                }
+              })()
+            }}
+          >
+            {deviceRoleOrder.map((option) => (
+              <FieldLabel key={option}>
+                <Field orientation="horizontal" gap={12}>
+                  <RadioGroupItem value={option} />
+                  <Icon icon={deviceRoleIcons[option]} />
+                  <FieldContent>
+                    <FieldTitle>{t(deviceRoleLabelKeys[option])}</FieldTitle>
+                    <FieldDescription>
+                      {t(deviceRoleDescriptionKeys[option])}
+                    </FieldDescription>
+                  </FieldContent>
+                </Field>
+              </FieldLabel>
+            ))}
+          </RadioGroup>
+        </CardContent>
+      </Card>
+    </Section>
   )
 }
 
 /**
  * What the device may do without the PIN, a switch per permission; an edit
  * away from its role's makes the device Custom, and choosing the role again
- * puts them back (access/0015). Permissions apply only with the lock on, so with it off
- * the card only says so.
+ * puts them back (access/0015). Permissions apply only with the lock on, so
+ * with it off the section only says so.
  */
 function PermissionsCard({
   device,
@@ -350,33 +347,22 @@ function PermissionsCard({
       })
   )
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("access.detail.permissions.title")}</CardTitle>
-        <CardDescription>
-          {t(
-            accessControlOn
-              ? "access.detail.permissions.description"
-              : "access.detail.permissions.off"
-          )}
-        </CardDescription>
-      </CardHeader>
+    <Section
+      title={t("access.detail.permissions.title")}
+      footnote={t(
+        accessControlOn
+          ? "access.detail.permissions.description"
+          : "access.detail.permissions.off"
+      )}
+    >
       {accessControlOn ? (
-        <CardContent gap={16}>
-          {permissionGroups.map((group) => (
-            <YStack key={group.titleKey} gap={4}>
-              <Text
-                fontSize={fontSize.xs}
-                lineHeight={fontSize.xs}
-                fontWeight={fontWeight.bold}
-                letterSpacing={1}
-                textTransform="uppercase"
-                color="muted-foreground"
-                role="heading"
-              >
+        <YStack gap={12}>
+          <SettingsTileList>
+            {permissionGroups.flatMap((group) => [
+              <ListGroupLabel key={group.titleKey}>
                 {t(group.titleKey)}
-              </Text>
-              {group.permissions.map((permission) => (
+              </ListGroupLabel>,
+              ...group.permissions.map((permission) => (
                 <SwitchRow
                   key={permission}
                   label={t(permissionLabelKeys[permission])}
@@ -396,9 +382,9 @@ function PermissionsCard({
                     })()
                   }}
                 />
-              ))}
-            </YStack>
-          ))}
+              )),
+            ])}
+          </SettingsTileList>
           {granted.value.has("admin") ? (
             <Alert variant="destructive" icon={TriangleAlert}>
               <AlertDescription>
@@ -406,8 +392,8 @@ function PermissionsCard({
               </AlertDescription>
             </Alert>
           ) : null}
-        </CardContent>
+        </YStack>
       ) : null}
-    </Card>
+    </Section>
   )
 }

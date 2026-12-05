@@ -103,7 +103,7 @@ it("asks before a role or a switch takes admin away from this device while the l
   expect(page.match(/await confirmKeepingAdmin\(/gu)).toHaveLength(2)
   expectInOrder(
     page,
-    /await confirmKeepingAdmin\(new Set\(deviceRolePermissions\[next\]\)\)/,
+    /await confirmKeepingAdmin\(\s*new Set\(deviceRolePermissions\[next\]\)\s*\)/u,
     /await role\.choose\(next\)/
   )
   expectInOrder(

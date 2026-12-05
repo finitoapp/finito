@@ -23,14 +23,9 @@ import { Text, View, XStack, YStack } from "tamagui"
 import { EmptyState } from "../../../components/empty-state.tsx"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { Screen } from "../../../components/screen.tsx"
+import { Section } from "../../../components/section.tsx"
 import { Button } from "../../../components/ui/button.tsx"
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card.tsx"
+import { Card, CardContent } from "../../../components/ui/card.tsx"
 import {
   Collapsible,
   CollapsibleContent,
@@ -143,130 +138,131 @@ export function DebugConsolePage() {
           <CashuShardDebugCard />
         </Suspense>
       ) : null}
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("settings.debugConsole.history.title")}</CardTitle>
-          {entries.length > 0 ? (
-            <CardAction>
-              <Text
-                fontSize={fontSize.xs}
-                lineHeight={fontSize.xs}
-                color="muted-foreground"
-                style={{ fontFamily: "monospace" }}
-                testID="debug-console-counter"
-              >
-                {t("settings.debugConsole.filter.counter", {
-                  shown: shownEntries.length,
-                  total: entries.length,
-                })}
-              </Text>
-            </CardAction>
-          ) : null}
-        </CardHeader>
-        <CardContent gap={16}>
-          {/* One wrapping row, so another action fits without a relayout. */}
-          <XStack flexWrap="wrap" items="center" gap={4}>
-            <Button
-              size="sm"
-              label={t(
-                paused
-                  ? "settings.debugConsole.resume"
-                  : "settings.debugConsole.pause"
-              )}
-              iconStart={paused ? Play : Pause}
-              variant="ghost"
-              onPress={() => setPaused((value) => !value)}
-            />
-            <Button
-              size="sm"
-              label={t("settings.debugConsole.copy")}
-              iconStart={Copy}
-              variant="ghost"
-              disabled={shownEntries.length === 0}
-              onPress={() => void copyShown()}
-            />
-            <Button
-              size="sm"
-              label={t("settings.debugConsole.export")}
-              iconStart={Download}
-              variant="ghost"
-              onPress={() => void exportAll()}
-            />
-            <Button
-              size="sm"
-              label={t("settings.debugConsole.sendToSupport")}
-              iconStart={Send}
-              variant="ghost"
-              disabled={shownEntries.length === 0 || sendToSupport.sending}
-              onPress={() => void sendToSupport.send(shownEntries)}
-            />
-            <Button
-              size="sm"
-              label={t("settings.debugConsole.clear")}
-              iconStart={Trash}
-              variant="ghost"
-              disabled={entries.length === 0}
-              onPress={() => {
-                nativeConsoleHistory.clearEntries()
-                setEntries([])
-              }}
-            />
-            <XStack ml="auto" items="center" gap={8}>
-              <Switch
-                aria-label={t("settings.debugConsole.showPayload")}
-                checked={showPayload}
-                onCheckedChange={setShowPayload}
+      <Section
+        title={t("settings.debugConsole.history.title")}
+        action={
+          entries.length > 0 ? (
+            <Text
+              fontSize={fontSize.xs}
+              lineHeight={fontSize.xs}
+              color="muted-foreground"
+              style={{ fontFamily: "monospace" }}
+              testID="debug-console-counter"
+            >
+              {t("settings.debugConsole.filter.counter", {
+                shown: shownEntries.length,
+                total: entries.length,
+              })}
+            </Text>
+          ) : null
+        }
+      >
+        <Card>
+          <CardContent gap={16}>
+            {/* One wrapping row, so another action fits without a relayout. */}
+            <XStack flexWrap="wrap" items="center" gap={4}>
+              <Button
+                size="sm"
+                label={t(
+                  paused
+                    ? "settings.debugConsole.resume"
+                    : "settings.debugConsole.pause"
+                )}
+                iconStart={paused ? Play : Pause}
+                variant="ghost"
+                onPress={() => setPaused((value) => !value)}
               />
-              <Text fontSize={fontSize.xs} fontWeight="600">
-                {t("settings.debugConsole.showPayload")}
-              </Text>
-            </XStack>
-          </XStack>
-          {entries.length === 0 ? (
-            <EmptyState
-              icon={SquareTerminal}
-              description={t("settings.debugConsole.empty")}
-            />
-          ) : (
-            <>
-              <DebugConsoleFilters
-                entries={entries}
-                filter={filter}
-                onFilterChange={setFilter}
+              <Button
+                size="sm"
+                label={t("settings.debugConsole.copy")}
+                iconStart={Copy}
+                variant="ghost"
+                disabled={shownEntries.length === 0}
+                onPress={() => void copyShown()}
               />
-              {visibleEntries.length === 0 ? (
-                <EmptyState
-                  description={t("settings.debugConsole.filter.noMatches")}
-                  action={
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      label={t("settings.debugConsole.filter.clear")}
-                      onPress={() => setFilter(emptyConsoleFilter)}
-                    />
-                  }
+              <Button
+                size="sm"
+                label={t("settings.debugConsole.export")}
+                iconStart={Download}
+                variant="ghost"
+                onPress={() => void exportAll()}
+              />
+              <Button
+                size="sm"
+                label={t("settings.debugConsole.sendToSupport")}
+                iconStart={Send}
+                variant="ghost"
+                disabled={shownEntries.length === 0 || sendToSupport.sending}
+                onPress={() => void sendToSupport.send(shownEntries)}
+              />
+              <Button
+                size="sm"
+                label={t("settings.debugConsole.clear")}
+                iconStart={Trash}
+                variant="ghost"
+                disabled={entries.length === 0}
+                onPress={() => {
+                  nativeConsoleHistory.clearEntries()
+                  setEntries([])
+                }}
+              />
+              <XStack ml="auto" items="center" gap={8}>
+                <Switch
+                  aria-label={t("settings.debugConsole.showPayload")}
+                  checked={showPayload}
+                  onCheckedChange={setShowPayload}
                 />
-              ) : (
-                // Keyed by the switch, so flipping it resets every row the
-                // user opened or closed by hand, and no row animates.
-                <YStack
-                  key={String(showPayload)}
-                  gap={showPayload ? 2 : 0}
-                  testID="debug-console-entries"
-                >
-                  {visibleEntries.map((entry) => (
-                    <ConsoleEntryRow
-                      key={entry.id}
-                      entry={entry}
-                      defaultOpen={showPayload}
-                    />
-                  ))}
-                </YStack>
-              )}
-            </>
-          )}
-        </CardContent>
-      </Card>
+                <Text fontSize={fontSize.xs} fontWeight="600">
+                  {t("settings.debugConsole.showPayload")}
+                </Text>
+              </XStack>
+            </XStack>
+            {entries.length === 0 ? (
+              <EmptyState
+                icon={SquareTerminal}
+                description={t("settings.debugConsole.empty")}
+              />
+            ) : (
+              <>
+                <DebugConsoleFilters
+                  entries={entries}
+                  filter={filter}
+                  onFilterChange={setFilter}
+                />
+                {visibleEntries.length === 0 ? (
+                  <EmptyState
+                    description={t("settings.debugConsole.filter.noMatches")}
+                    action={
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        label={t("settings.debugConsole.filter.clear")}
+                        onPress={() => setFilter(emptyConsoleFilter)}
+                      />
+                    }
+                  />
+                ) : (
+                  // Keyed by the switch, so flipping it resets every row the
+                  // user opened or closed by hand, and no row animates.
+                  <YStack
+                    key={String(showPayload)}
+                    gap={showPayload ? 2 : 0}
+                    testID="debug-console-entries"
+                  >
+                    {visibleEntries.map((entry) => (
+                      <ConsoleEntryRow
+                        key={entry.id}
+                        entry={entry}
+                        defaultOpen={showPayload}
+                      />
+                    ))}
+                  </YStack>
+                )}
+              </>
+            )}
+          </CardContent>
+        </Card>
+      </Section>
     </Screen>
   )
 }

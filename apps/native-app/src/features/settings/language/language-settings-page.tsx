@@ -6,13 +6,8 @@ import { FadeHeader } from "../../../components/fade-header.tsx"
 import { languageOptions } from "../../../components/language-options.ts"
 import { OptionToggleGroup } from "../../../components/option-toggle-group.tsx"
 import { Screen } from "../../../components/screen.tsx"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card.tsx"
+import { Section } from "../../../components/section.tsx"
+import { Card, CardContent } from "../../../components/ui/card.tsx"
 import {
   useLocale,
   useSetLanguage,
@@ -44,44 +39,42 @@ export function LanguageSettingsPage() {
   return (
     <Screen>
       <FadeHeader title={t("settings.language.title")} />
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("settings.language.mode.title")}</CardTitle>
-          <CardDescription>
-            {t("settings.language.mode.description")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <OptionToggleGroup
-            value={language}
-            options={languageOptions.map(({ value, label }) => ({
-              value,
-              icon: Languages,
-              title: label,
-            }))}
-            onChange={setLanguage}
-          />
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("settings.language.locale.title")}</CardTitle>
-          <CardDescription>
-            {t("settings.language.locale.description")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <OptionToggleGroup
-            value={locale}
-            options={localeOptions.map(({ value, label }) => ({
-              value,
-              icon: Earth,
-              title: t(label),
-            }))}
-            onChange={setLocale}
-          />
-        </CardContent>
-      </Card>
+      <Section
+        title={t("settings.language.mode.title")}
+        footnote={t("settings.language.mode.description")}
+      >
+        <Card>
+          <CardContent>
+            <OptionToggleGroup
+              value={language}
+              options={languageOptions.map(({ value, label }) => ({
+                value,
+                icon: Languages,
+                title: label,
+              }))}
+              onChange={setLanguage}
+            />
+          </CardContent>
+        </Card>
+      </Section>
+      <Section
+        title={t("settings.language.locale.title")}
+        footnote={t("settings.language.locale.description")}
+      >
+        <Card>
+          <CardContent>
+            <OptionToggleGroup
+              value={locale}
+              options={localeOptions.map(({ value, label }) => ({
+                value,
+                icon: Earth,
+                title: t(label),
+              }))}
+              onChange={setLocale}
+            />
+          </CardContent>
+        </Card>
+      </Section>
     </Screen>
   )
 }

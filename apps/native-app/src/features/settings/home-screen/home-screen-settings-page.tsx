@@ -4,13 +4,8 @@ import { terminalHomeModes } from "@payky/core/modules/app-settings/app-settings
 import { XStack } from "tamagui"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { Screen } from "../../../components/screen.tsx"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card.tsx"
+import { Section } from "../../../components/section.tsx"
+import { Card, CardContent } from "../../../components/ui/card.tsx"
 import { homeModeLabelKeys } from "../../../core/home-mode-labels.ts"
 import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
@@ -25,7 +20,7 @@ const modeDescriptionKeys = {
 
 /**
  * The modes home offers (navigation/0004), as web's `HomeScreenSettingsPage`:
- * in a card that says what turning both on does, each mode as the pictured
+ * in a card whose footnote says what turning both on does, each mode as the pictured
  * choice onboarding offers, named as home's switch names it, and turned on
  * or off the moment it is touched. Turning off the last one is let through
  * to the save, so its refusal can say why (settings/0004).
@@ -37,25 +32,24 @@ export function HomeScreenSettingsPage() {
   return (
     <Screen>
       <FadeHeader title={t("settings.homeScreen.title")} />
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("settings.homeScreen.modes.title")}</CardTitle>
-          <CardDescription>
-            {t("settings.homeScreen.modes.description")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <XStack role="group" gap={12} items="stretch">
-            {terminalHomeModes.map((mode) => (
-              <HomeModeChoice
-                key={mode}
-                mode={mode}
-                enabledModes={enabledModes}
-              />
-            ))}
-          </XStack>
-        </CardContent>
-      </Card>
+      <Section
+        title={t("settings.homeScreen.modes.title")}
+        footnote={t("settings.homeScreen.modes.description")}
+      >
+        <Card>
+          <CardContent>
+            <XStack role="group" gap={12} items="stretch">
+              {terminalHomeModes.map((mode) => (
+                <HomeModeChoice
+                  key={mode}
+                  mode={mode}
+                  enabledModes={enabledModes}
+                />
+              ))}
+            </XStack>
+          </CardContent>
+        </Card>
+      </Section>
     </Screen>
   )
 }

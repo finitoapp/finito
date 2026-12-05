@@ -216,7 +216,10 @@ function EditCatalogItemForm({ item }: { readonly item: CatalogItemRow }) {
     <Button
       label={t("catalog.items.delete")}
       iconStart={Trash}
-      variant="destructive"
+      // A text button closing the screen (design/0005); a filled one in the
+      // dialog's footer beside Done.
+      variant={dialog === null ? "ghost" : "destructive"}
+      labelColor={dialog === null ? "destructive" : undefined}
       onPress={() => {
         void (async () => {
           const name = getStaffDisplayName(item)

@@ -1,16 +1,10 @@
 import { useAtomValue } from "jotai"
-import { Text, YStack } from "tamagui"
+import { Text } from "tamagui"
 import { accountAtom } from "../../../atoms/account.ts"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { Screen } from "../../../components/screen.tsx"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card.tsx"
+import { Section } from "../../../components/section.tsx"
+import { Card, CardContent } from "../../../components/ui/card.tsx"
 import { useTranslation } from "../../../hooks/use-translation.ts"
 import { fontSize } from "../../../theme/tokens.ts"
 import { TransportAddForm } from "../../shared/evolu-transports/transport-add-form.tsx"
@@ -25,42 +19,36 @@ export function BackendsSettingsPage() {
   return (
     <Screen>
       <FadeHeader title={t("settings.backends.title")} />
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("settings.security.transports.title")}</CardTitle>
-          <CardDescription>
-            {t("settings.security.transports.description")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <YStack gap={20}>
-            {isDemo ? (
-              <Text
-                fontSize={fontSize.sm}
-                lineHeight={fontSize.sm}
-                color="muted-foreground"
-              >
-                {t("settings.security.transports.demo")}
-              </Text>
-            ) : null}
-            <TransportToggleList
-              key={account.id}
-              accountId={account.id}
-              disabled={isDemo}
-            />
-            {isDemo ? null : <TransportAddForm accountId={account.id} />}
-          </YStack>
-        </CardContent>
-        <CardFooter>
+      <Section
+        title={t("settings.security.transports.title")}
+        footnote={[
+          t("settings.security.transports.description"),
+          t("settings.security.transports.footer"),
+        ]}
+      >
+        {isDemo ? (
           <Text
-            fontSize={fontSize.xs}
-            lineHeight={fontSize.xs}
+            px={4}
+            fontSize={fontSize.sm}
+            lineHeight={fontSize.sm}
             color="muted-foreground"
           >
-            {t("settings.security.transports.footer")}
+            {t("settings.security.transports.demo")}
           </Text>
-        </CardFooter>
-      </Card>
+        ) : null}
+        <TransportToggleList
+          key={account.id}
+          accountId={account.id}
+          disabled={isDemo}
+        />
+      </Section>
+      {isDemo ? null : (
+        <Card>
+          <CardContent>
+            <TransportAddForm accountId={account.id} />
+          </CardContent>
+        </Card>
+      )}
     </Screen>
   )
 }

@@ -254,73 +254,67 @@ function TurnOn() {
               />
             </CardFooter>
           </>
-        ) : (
-          <>
-            <CardContent gap={16}>
-              <SettingsTileList testID="wizard-devices">
-                {listed.map((device) => {
-                  const role =
-                    chosen.find((entry) => entry.id === device.id)?.role ?? null
-                  return (
-                    <SettingsTile
-                      key={device.id}
-                      icon={
-                        role === null ? customRoleIcon : deviceRoleIcons[role]
-                      }
-                      title={
-                        <XStack gap={8} items="center" flexWrap="wrap">
-                          <Text
-                            fontSize={fontSize.sm}
-                            lineHeight={fontSize.sm}
-                            fontWeight={fontWeight.semibold}
-                          >
-                            {device.name}
-                          </Text>
-                          {device.id === deviceId ? (
-                            <Badge
-                              variant="outline"
-                              label={t("access.device.this")}
-                            />
-                          ) : null}
-                        </XStack>
-                      }
-                      description={role === null ? undefined : allowance(role)}
-                      trailing={
-                        <DeviceRoleSelect
-                          label={t("access.wizard.role.label", {
-                            name: device.name,
-                          })}
-                          value={role}
-                          onChange={(next) =>
-                            setRoles((current) => ({
-                              ...current,
-                              [device.id]: next,
-                            }))
-                          }
+        ) : null}
+      </Card>
+      {step === "devices" ? (
+        <>
+          <SettingsTileList testID="wizard-devices">
+            {listed.map((device) => {
+              const role =
+                chosen.find((entry) => entry.id === device.id)?.role ?? null
+              return (
+                <SettingsTile
+                  key={device.id}
+                  icon={role === null ? customRoleIcon : deviceRoleIcons[role]}
+                  title={
+                    <XStack gap={8} items="center" flexWrap="wrap">
+                      <Text
+                        fontSize={fontSize.sm}
+                        lineHeight={fontSize.sm}
+                        fontWeight={fontWeight.semibold}
+                      >
+                        {device.name}
+                      </Text>
+                      {device.id === deviceId ? (
+                        <Badge
+                          variant="outline"
+                          label={t("access.device.this")}
                         />
+                      ) : null}
+                    </XStack>
+                  }
+                  description={role === null ? undefined : allowance(role)}
+                  trailing={
+                    <DeviceRoleSelect
+                      label={t("access.wizard.role.label", {
+                        name: device.name,
+                      })}
+                      value={role}
+                      onChange={(next) =>
+                        setRoles((current) => ({
+                          ...current,
+                          [device.id]: next,
+                        }))
                       }
                     />
-                  )
-                })}
-              </SettingsTileList>
-              <Alert variant="info" icon={Info}>
-                <AlertDescription>
-                  {t("access.wizard.roles.missing")}
-                </AlertDescription>
-              </Alert>
-            </CardContent>
-            <CardFooter>
-              <Button
-                flex={1}
-                iconStart={Lock}
-                label={t("access.wizard.turnOn")}
-                pending={pending}
-                onPress={() => void finish()}
-              />
-            </CardFooter>
-          </>
-        )}
-      </Card>
+                  }
+                />
+              )
+            })}
+          </SettingsTileList>
+          <Alert variant="info" icon={Info}>
+            <AlertDescription>
+              {t("access.wizard.roles.missing")}
+            </AlertDescription>
+          </Alert>
+          <Button
+            iconStart={Lock}
+            label={t("access.wizard.turnOn")}
+            pending={pending}
+            onPress={() => void finish()}
+          />
+        </>
+      ) : null}
     </Screen>
   )
 }

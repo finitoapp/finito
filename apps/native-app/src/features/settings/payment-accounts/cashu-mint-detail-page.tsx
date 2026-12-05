@@ -28,6 +28,7 @@ import { FadeHeader } from "../../../components/fade-header.tsx"
 import { LoadingView } from "../../../components/loading-view.tsx"
 import { RouteMessage } from "../../../components/route-message.tsx"
 import { Screen } from "../../../components/screen.tsx"
+import { Section } from "../../../components/section.tsx"
 import { Badge } from "../../../components/ui/badge.tsx"
 import { Button } from "../../../components/ui/button.tsx"
 import {
@@ -200,7 +201,8 @@ function CashuMintDetail({ mint }: { readonly mint: MintUrl }) {
       ) : null}
       {isDefault ? null : (
         <Button
-          variant="destructive"
+          variant="ghost"
+          labelColor="destructive"
           iconStart={Trash2}
           label={t("settings.cashuMints.remove")}
           onPress={() => void remove()}
@@ -297,60 +299,59 @@ function MoveFundsCard({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("settings.cashuMints.move.title")}</CardTitle>
-        <CardDescription>
-          {t("settings.cashuMints.move.description", {
-            mint: formatMintLabel(targetMint),
-          })}
-        </CardDescription>
-      </CardHeader>
-      <CardContent gap={12}>
-        <Field>
-          <FieldLabel>{t("settings.cashuMints.move.amount")}</FieldLabel>
-          <Input
-            aria-label={t("settings.cashuMints.move.amount")}
-            keyboardType="number-pad"
-            value={amount}
-            invalid={!amountValid}
-            disabled={pending}
-            onChangeText={(next) => {
-              setAmount(next)
-              setEstimate(null)
-            }}
-          />
-          <FieldDescription>
-            {t("settings.cashuMints.move.amountDescription")}
-          </FieldDescription>
-          <FieldError>
-            {moveErrorKey === null ? undefined : t(moveErrorKey)}
-          </FieldError>
-        </Field>
-        {estimate === null ? (
-          <Button
-            variant="outline"
-            label={t("settings.cashuMints.move.estimate")}
-            disabled={pending || !amountValid}
-            onPress={() => void estimateMove()}
-          />
-        ) : (
-          <>
-            <Text fontSize={fontSize.sm} lineHeight={fontSize.sm}>
-              {t("settings.cashuMints.move.estimateResult", {
-                amount: sats(estimate.amount),
-                total: sats(estimate.totalFromSource),
-              })}
-            </Text>
-            <Button
-              iconStart={ArrowRightLeft}
-              label={t("settings.cashuMints.move.confirm")}
-              pending={pending}
-              onPress={() => void move()}
+    <Section
+      title={t("settings.cashuMints.move.title")}
+      footnote={t("settings.cashuMints.move.description", {
+        mint: formatMintLabel(targetMint),
+      })}
+    >
+      <Card>
+        <CardContent gap={12}>
+          <Field>
+            <FieldLabel>{t("settings.cashuMints.move.amount")}</FieldLabel>
+            <Input
+              aria-label={t("settings.cashuMints.move.amount")}
+              keyboardType="number-pad"
+              value={amount}
+              invalid={!amountValid}
+              disabled={pending}
+              onChangeText={(next) => {
+                setAmount(next)
+                setEstimate(null)
+              }}
             />
-          </>
-        )}
-      </CardContent>
-    </Card>
+            <FieldDescription>
+              {t("settings.cashuMints.move.amountDescription")}
+            </FieldDescription>
+            <FieldError>
+              {moveErrorKey === null ? undefined : t(moveErrorKey)}
+            </FieldError>
+          </Field>
+          {estimate === null ? (
+            <Button
+              variant="outline"
+              label={t("settings.cashuMints.move.estimate")}
+              disabled={pending || !amountValid}
+              onPress={() => void estimateMove()}
+            />
+          ) : (
+            <>
+              <Text fontSize={fontSize.sm} lineHeight={fontSize.sm}>
+                {t("settings.cashuMints.move.estimateResult", {
+                  amount: sats(estimate.amount),
+                  total: sats(estimate.totalFromSource),
+                })}
+              </Text>
+              <Button
+                iconStart={ArrowRightLeft}
+                label={t("settings.cashuMints.move.confirm")}
+                pending={pending}
+                onPress={() => void move()}
+              />
+            </>
+          )}
+        </CardContent>
+      </Card>
+    </Section>
   )
 }

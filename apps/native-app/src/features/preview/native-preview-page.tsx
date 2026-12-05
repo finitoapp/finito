@@ -9,7 +9,7 @@ import { appBrand } from "../../core/app-brand.ts"
 import { checkSharedLogic } from "../../core/check-shared-logic.ts"
 import { checkLockAuthority } from "../../core/native-runtime.ts"
 import { BootstrapDiagnostics } from "./bootstrap-diagnostics.tsx"
-import { UiKitCard } from "./ui-kit-card.tsx"
+import { UiKitCard, UiKitSections } from "./ui-kit-card.tsx"
 
 export function NativePreviewPage() {
   const theme = useTheme()
@@ -52,6 +52,7 @@ export function NativePreviewPage() {
             <Text>Lock authority: {lockStatus}</Text>
             <BootstrapDiagnostics />
           </View>
+          <UiKitSections />
           <UiKitCard />
           <Button
             size="lg"

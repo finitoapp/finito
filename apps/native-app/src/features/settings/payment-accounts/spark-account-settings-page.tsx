@@ -34,6 +34,7 @@ import { InlineEditField } from "../../../components/inline-edit-field.tsx"
 import { OptionToggleGroup } from "../../../components/option-toggle-group.tsx"
 import { PasswordTextarea } from "../../../components/password-textarea.tsx"
 import { Screen } from "../../../components/screen.tsx"
+import { Section } from "../../../components/section.tsx"
 import { SettingsTile } from "../../../components/settings-tile.tsx"
 import { SwitchRow } from "../../../components/switch-row.tsx"
 import {
@@ -42,13 +43,7 @@ import {
   AlertDescription,
 } from "../../../components/ui/alert.tsx"
 import { Button } from "../../../components/ui/button.tsx"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card.tsx"
+import { Card, CardContent } from "../../../components/ui/card.tsx"
 import {
   Collapsible,
   CollapsibleContent,
@@ -141,73 +136,72 @@ function SparkAccountSettingsContent({
       {accountId === undefined ? null : (
         <SparkWalletBalance accountId={accountId} />
       )}
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("settings.sparkAccount.form.title")}</CardTitle>
-          <CardDescription>
-            {t(
-              isDefaultWallet
-                ? "settings.sparkAccount.form.description"
-                : "settings.sparkAccount.form.customDescription"
-            )}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <FieldGroup>
-            {secret === null || accountId === undefined ? null : (
-              <SparkWalletSummary
-                key={accountId}
-                secret={secret}
-                isDefaultWallet={isDefaultWallet}
-              />
-            )}
-
-            {secret === null ? null : (
-              <UiField>
-                <FieldLabel>
-                  {t("settings.sparkAccount.mnemonic.label")}
-                </FieldLabel>
-                <PasswordTextarea
-                  value={sparkSecretToMnemonic(secret)}
-                  hideLabel={t("passwordTextarea.hide")}
-                  showLabel={t("passwordTextarea.show")}
-                  disabled
-                  contextMenuHidden
+      <Section
+        title={t("settings.sparkAccount.form.title")}
+        footnote={t(
+          isDefaultWallet
+            ? "settings.sparkAccount.form.description"
+            : "settings.sparkAccount.form.customDescription"
+        )}
+      >
+        <Card>
+          <CardContent>
+            <FieldGroup>
+              {secret === null || accountId === undefined ? null : (
+                <SparkWalletSummary
+                  key={accountId}
+                  secret={secret}
+                  isDefaultWallet={isDefaultWallet}
                 />
-                <FieldDescription>
-                  {t("settings.sparkAccount.mnemonic.description")}
-                </FieldDescription>
-              </UiField>
-            )}
+              )}
 
-            <Collapsible>
-              <CollapsibleTrigger>
-                <AdvancedSettingsLabel
-                  label={t("settings.sparkAccount.advanced")}
-                />
-              </CollapsibleTrigger>
-              <CollapsibleContent pt={16}>
-                <FieldGroup>
-                  {secret === null || accountId === undefined ? null : (
-                    <SparkPrivacyMode
-                      key={`${accountId}:privacy`}
-                      activeAccountId={activeAccountId}
-                      sparkAccountId={accountId}
-                      secret={secret}
-                    />
-                  )}
-                  {accountId === undefined ? null : (
-                    <SparkSyncPointerField
-                      key={accountId}
-                      accountId={accountId}
-                    />
-                  )}
-                </FieldGroup>
-              </CollapsibleContent>
-            </Collapsible>
-          </FieldGroup>
-        </CardContent>
-      </Card>
+              {secret === null ? null : (
+                <UiField>
+                  <FieldLabel>
+                    {t("settings.sparkAccount.mnemonic.label")}
+                  </FieldLabel>
+                  <PasswordTextarea
+                    value={sparkSecretToMnemonic(secret)}
+                    hideLabel={t("passwordTextarea.hide")}
+                    showLabel={t("passwordTextarea.show")}
+                    disabled
+                    contextMenuHidden
+                  />
+                  <FieldDescription>
+                    {t("settings.sparkAccount.mnemonic.description")}
+                  </FieldDescription>
+                </UiField>
+              )}
+
+              <Collapsible>
+                <CollapsibleTrigger>
+                  <AdvancedSettingsLabel
+                    label={t("settings.sparkAccount.advanced")}
+                  />
+                </CollapsibleTrigger>
+                <CollapsibleContent pt={16}>
+                  <FieldGroup>
+                    {secret === null || accountId === undefined ? null : (
+                      <SparkPrivacyMode
+                        key={`${accountId}:privacy`}
+                        activeAccountId={activeAccountId}
+                        sparkAccountId={accountId}
+                        secret={secret}
+                      />
+                    )}
+                    {accountId === undefined ? null : (
+                      <SparkSyncPointerField
+                        key={accountId}
+                        accountId={accountId}
+                      />
+                    )}
+                  </FieldGroup>
+                </CollapsibleContent>
+              </Collapsible>
+            </FieldGroup>
+          </CardContent>
+        </Card>
+      </Section>
     </>
   )
 }

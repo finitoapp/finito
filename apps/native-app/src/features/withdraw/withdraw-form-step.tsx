@@ -31,14 +31,13 @@ import {
   QR_SCAN_TYPES,
   ScanCodeScanner,
 } from "../../components/scan-code-scanner.tsx"
+import { Section } from "../../components/section.tsx"
 import { Button } from "../../components/ui/button.tsx"
 import {
   Card,
   CardContent,
   CardDescription,
   CardFooter,
-  CardHeader,
-  CardTitle,
 } from "../../components/ui/card.tsx"
 import { Checkbox } from "../../components/ui/checkbox.tsx"
 import {
@@ -271,243 +270,249 @@ export function WithdrawFormFields({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("withdraw.form.title")}</CardTitle>
-        <CardDescription>
-          {t(
-            method === "spark"
-              ? "withdraw.form.description"
-              : "withdraw.cashu.form.description"
-          )}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <FieldGroup>
-          {beforeDestination}
+    <Section title={t("withdraw.form.title")}>
+      <Card>
+        <CardContent gap={16}>
+          <CardDescription>
+            {t(
+              method === "spark"
+                ? "withdraw.form.description"
+                : "withdraw.cashu.form.description"
+            )}
+          </CardDescription>
+          <FieldGroup>
+            {beforeDestination}
 
-          <YStack gap="1.5">
-            <Field
-              label={t("withdraw.destination.label")}
-              value={draft.destination}
-              placeholder={t(
-                method === "spark"
-                  ? "withdraw.destination.placeholder"
-                  : "withdraw.cashu.destinationPlaceholder"
-              )}
-              autoCapitalize="none"
-              autoCorrect={false}
-              error={
-                state.error === null || isContact ? undefined : t(state.error)
-              }
-              onChangeText={(value) => {
-                setSubmitError(null)
-                onDraftChange(draftWithDestination(draft, value))
-              }}
-            />
-            <XStack gap="2">
-              <Button
-                flex={1}
-                size="default"
-                variant="outline"
-                iconStart={ClipboardPaste}
-                label={t("withdraw.destination.paste")}
-                onPress={() => void pasteDestination()}
-              />
-              <Button
-                flex={1}
-                size="default"
-                variant="outline"
-                iconStart={ScanLine}
-                label={t("withdraw.destination.scan")}
-                onPress={() => setScanning((on) => !on)}
-              />
-            </XStack>
-            {scanning ? (
-              // A scan only fills the field: parsing, review and PIN run as usual.
-              <ScanCodeScanner
-                types={QR_SCAN_TYPES}
-                onScan={(raw) => {
-                  setScanning(false)
-                  update({ ...draftWithDestination(draft, raw.trim()) })
+            <YStack gap="1.5">
+              <Field
+                label={t("withdraw.destination.label")}
+                value={draft.destination}
+                placeholder={t(
+                  method === "spark"
+                    ? "withdraw.destination.placeholder"
+                    : "withdraw.cashu.destinationPlaceholder"
+                )}
+                autoCapitalize="none"
+                autoCorrect={false}
+                error={
+                  state.error === null || isContact ? undefined : t(state.error)
+                }
+                onChangeText={(value) => {
+                  setSubmitError(null)
+                  onDraftChange(draftWithDestination(draft, value))
                 }}
               />
-            ) : null}
-            {destination?.kind === "lightning-address" ? (
-              <LightningAddress address={destination.address} />
-            ) : null}
-            {contact.kind === "resolved" ? (
-              <Text fontSize={13} color="muted-foreground">
-                {`${t("withdraw.destination.kind.linkyContact")} · ${contact.contact.address ?? contact.contact.npub}`}
-              </Text>
-            ) : contact.kind === "resolving" ? (
-              <Text fontSize={13} color="muted-foreground">
-                {t("withdraw.contact.checking")}
-              </Text>
-            ) : contact.kind === "failed" ? (
-              <Text fontSize={13} color="destructive" role="alert">
-                {t(contact.key, { address: contact.address })}
-              </Text>
-            ) : null}
-            {state.hint === null || isContact ? null : (
-              <Text fontSize={13} color="muted-foreground">
-                {t(state.hint)}
-              </Text>
-            )}
-            {state.checkingAddress ? (
-              <Text fontSize={13} color="muted-foreground">
-                {t("withdraw.destination.checkingAddress")}
-              </Text>
-            ) : null}
-            {state.addressUnavailable ? (
-              <Text fontSize={13} color="destructive" role="alert">
-                {t("withdraw.error.lightningAddressUnavailable")}
-              </Text>
-            ) : null}
-          </YStack>
-
-          <YStack gap="1.5">
-            <KitField>
-              <XStack justify="space-between" items="center" gap="2">
-                <FieldLabel>{t("withdraw.amount.label")}</FieldLabel>
-                {invoiceAmountSats === null ? (
-                  <ToggleGroup<WithdrawDraft["unit"]>
-                    value={draft.unit}
-                    onValueChange={(unit) => update({ unit, amount: "" })}
-                    variant="outline"
-                    size="sm"
-                    aria-label={t("withdraw.amount.unit")}
-                    disabled={effectiveWithdrawAll}
-                  >
-                    <ToggleGroupItem value="sats">
-                      {t("withdraw.amount.unitSats")}
-                    </ToggleGroupItem>
-                    <ToggleGroupItem value="fiat" disabled={fiat.rate === null}>
-                      {fiat.currency}
-                    </ToggleGroupItem>
-                  </ToggleGroup>
-                ) : null}
+              <XStack gap="2">
+                <Button
+                  flex={1}
+                  size="default"
+                  variant="outline"
+                  iconStart={ClipboardPaste}
+                  label={t("withdraw.destination.paste")}
+                  onPress={() => void pasteDestination()}
+                />
+                <Button
+                  flex={1}
+                  size="default"
+                  variant="outline"
+                  iconStart={ScanLine}
+                  label={t("withdraw.destination.scan")}
+                  onPress={() => setScanning((on) => !on)}
+                />
               </XStack>
-              <Input
-                aria-label={t("withdraw.amount.label")}
-                value={
-                  invoiceAmountSats !== null
-                    ? String(invoiceAmountSats)
-                    : draft.amount
-                }
-                disabled={effectiveWithdrawAll || invoiceAmountSats !== null}
-                invalid={outOfRange || belowOnchainMinimum}
-                keyboardType={
-                  draft.unit === "sats" ? "number-pad" : "decimal-pad"
-                }
-                placeholder={
-                  draft.unit === "sats"
-                    ? t("withdraw.amount.placeholder")
-                    : t("withdraw.amount.placeholderFiat", {
-                        currency: fiat.currency,
-                      })
-                }
-                onChangeText={(amount) => update({ amount })}
-              />
-              {invoiceAmountSats !== null ? (
+              {scanning ? (
+                // A scan only fills the field: parsing, review and PIN run as usual.
+                <ScanCodeScanner
+                  types={QR_SCAN_TYPES}
+                  onScan={(raw) => {
+                    setScanning(false)
+                    update({ ...draftWithDestination(draft, raw.trim()) })
+                  }}
+                />
+              ) : null}
+              {destination?.kind === "lightning-address" ? (
+                <LightningAddress address={destination.address} />
+              ) : null}
+              {contact.kind === "resolved" ? (
                 <Text fontSize={13} color="muted-foreground">
-                  {t("withdraw.amount.fromInvoice")}
+                  {`${t("withdraw.destination.kind.linkyContact")} · ${contact.contact.address ?? contact.contact.npub}`}
+                </Text>
+              ) : contact.kind === "resolving" ? (
+                <Text fontSize={13} color="muted-foreground">
+                  {t("withdraw.contact.checking")}
+                </Text>
+              ) : contact.kind === "failed" ? (
+                <Text fontSize={13} color="destructive" role="alert">
+                  {t(contact.key, { address: contact.address })}
                 </Text>
               ) : null}
-              {state.range === null ? null : (
-                <Text
-                  fontSize={13}
-                  color={outOfRange ? "destructive" : "muted-foreground"}
-                >
-                  {t("withdraw.amount.range", {
-                    min: sats(state.range.minSendableSats),
-                    max: sats(state.range.maxSendableSats),
-                  })}
-                </Text>
-              )}
-              {onchainMinimumSats === null ? null : (
-                <Text
-                  fontSize={13}
-                  color={
-                    belowOnchainMinimum ? "destructive" : "muted-foreground"
-                  }
-                >
-                  {t("withdraw.amount.onchainMinimum", {
-                    amount: sats(onchainMinimumSats),
-                  })}
-                </Text>
-              )}
-              {availableSats === null ? null : (
+              {state.hint === null || isContact ? null : (
                 <Text fontSize={13} color="muted-foreground">
-                  {t("withdraw.amount.available", {
-                    amount: sats(availableSats),
-                  })}
+                  {t(state.hint)}
                 </Text>
               )}
+              {state.checkingAddress ? (
+                <Text fontSize={13} color="muted-foreground">
+                  {t("withdraw.destination.checkingAddress")}
+                </Text>
+              ) : null}
+              {state.addressUnavailable ? (
+                <Text fontSize={13} color="destructive" role="alert">
+                  {t("withdraw.error.lightningAddressUnavailable")}
+                </Text>
+              ) : null}
+            </YStack>
+
+            <YStack gap="1.5">
+              <KitField>
+                <XStack justify="space-between" items="center" gap="2">
+                  <FieldLabel>{t("withdraw.amount.label")}</FieldLabel>
+                  {invoiceAmountSats === null ? (
+                    <ToggleGroup<WithdrawDraft["unit"]>
+                      value={draft.unit}
+                      onValueChange={(unit) => update({ unit, amount: "" })}
+                      variant="outline"
+                      size="sm"
+                      aria-label={t("withdraw.amount.unit")}
+                      disabled={effectiveWithdrawAll}
+                    >
+                      <ToggleGroupItem value="sats">
+                        {t("withdraw.amount.unitSats")}
+                      </ToggleGroupItem>
+                      <ToggleGroupItem
+                        value="fiat"
+                        disabled={fiat.rate === null}
+                      >
+                        {fiat.currency}
+                      </ToggleGroupItem>
+                    </ToggleGroup>
+                  ) : null}
+                </XStack>
+                <Input
+                  aria-label={t("withdraw.amount.label")}
+                  value={
+                    invoiceAmountSats !== null
+                      ? String(invoiceAmountSats)
+                      : draft.amount
+                  }
+                  disabled={effectiveWithdrawAll || invoiceAmountSats !== null}
+                  invalid={outOfRange || belowOnchainMinimum}
+                  keyboardType={
+                    draft.unit === "sats" ? "number-pad" : "decimal-pad"
+                  }
+                  placeholder={
+                    draft.unit === "sats"
+                      ? t("withdraw.amount.placeholder")
+                      : t("withdraw.amount.placeholderFiat", {
+                          currency: fiat.currency,
+                        })
+                  }
+                  onChangeText={(amount) => update({ amount })}
+                />
+                {invoiceAmountSats !== null ? (
+                  <Text fontSize={13} color="muted-foreground">
+                    {t("withdraw.amount.fromInvoice")}
+                  </Text>
+                ) : null}
+                {state.range === null ? null : (
+                  <Text
+                    fontSize={13}
+                    color={outOfRange ? "destructive" : "muted-foreground"}
+                  >
+                    {t("withdraw.amount.range", {
+                      min: sats(state.range.minSendableSats),
+                      max: sats(state.range.maxSendableSats),
+                    })}
+                  </Text>
+                )}
+                {onchainMinimumSats === null ? null : (
+                  <Text
+                    fontSize={13}
+                    color={
+                      belowOnchainMinimum ? "destructive" : "muted-foreground"
+                    }
+                  >
+                    {t("withdraw.amount.onchainMinimum", {
+                      amount: sats(onchainMinimumSats),
+                    })}
+                  </Text>
+                )}
+                {availableSats === null ? null : (
+                  <Text fontSize={13} color="muted-foreground">
+                    {t("withdraw.amount.available", {
+                      amount: sats(availableSats),
+                    })}
+                  </Text>
+                )}
+              </KitField>
+            </YStack>
+
+            <KitField orientation="horizontal">
+              <Checkbox
+                checked={effectiveWithdrawAll}
+                aria-label={t("withdraw.all.label")}
+                disabled={withdrawAllUnavailable !== null}
+                onCheckedChange={(withdrawAll) => update({ withdrawAll })}
+              />
+              <FieldContent>
+                <FieldLabel>{t("withdraw.all.label")}</FieldLabel>
+                <FieldDescription>
+                  {t(withdrawAllUnavailable ?? "withdraw.all.description")}
+                </FieldDescription>
+              </FieldContent>
             </KitField>
-          </YStack>
 
-          <KitField orientation="horizontal">
-            <Checkbox
-              checked={effectiveWithdrawAll}
-              aria-label={t("withdraw.all.label")}
-              disabled={withdrawAllUnavailable !== null}
-              onCheckedChange={(withdrawAll) => update({ withdrawAll })}
-            />
-            <FieldContent>
-              <FieldLabel>{t("withdraw.all.label")}</FieldLabel>
-              <FieldDescription>
-                {t(withdrawAllUnavailable ?? "withdraw.all.description")}
-              </FieldDescription>
-            </FieldContent>
-          </KitField>
-
-          <Collapsible
-            label={t("withdraw.options.label")}
-            defaultOpen={draft.recipientComment !== "" || draft.comment !== ""}
-          >
-            {state.commentAllowed > 0 ? (
+            <Collapsible
+              label={t("withdraw.options.label")}
+              defaultOpen={
+                draft.recipientComment !== "" || draft.comment !== ""
+              }
+            >
+              {state.commentAllowed > 0 ? (
+                <YStack gap="1">
+                  <Field
+                    label={t("withdraw.recipientComment.label")}
+                    value={draft.recipientComment}
+                    maxLength={state.commentAllowed}
+                    onChangeText={(recipientComment) =>
+                      update({ recipientComment })
+                    }
+                  />
+                  <Text fontSize={13} color="muted-foreground">
+                    {t("withdraw.recipientComment.hint", {
+                      max: state.commentAllowed,
+                    })}
+                  </Text>
+                </YStack>
+              ) : null}
               <YStack gap="1">
                 <Field
-                  label={t("withdraw.recipientComment.label")}
-                  value={draft.recipientComment}
-                  maxLength={state.commentAllowed}
-                  onChangeText={(recipientComment) =>
-                    update({ recipientComment })
-                  }
+                  label={t("withdraw.comment.label")}
+                  value={draft.comment}
+                  maxLength={255}
+                  onChangeText={(comment) => update({ comment })}
                 />
                 <Text fontSize={13} color="muted-foreground">
-                  {t("withdraw.recipientComment.hint", {
-                    max: state.commentAllowed,
-                  })}
+                  {t("withdraw.comment.hint")}
                 </Text>
               </YStack>
-            ) : null}
-            <YStack gap="1">
-              <Field
-                label={t("withdraw.comment.label")}
-                value={draft.comment}
-                maxLength={255}
-                onChangeText={(comment) => update({ comment })}
-              />
-              <Text fontSize={13} color="muted-foreground">
-                {t("withdraw.comment.hint")}
-              </Text>
-            </YStack>
-          </Collapsible>
+            </Collapsible>
 
-          <FieldError>{submitError ?? undefined}</FieldError>
-        </FieldGroup>
-      </CardContent>
-      <CardFooter>
-        <Button
-          size="default"
-          label={pending ? t("withdraw.quotePending") : t("withdraw.continue")}
-          pending={pending}
-          disabled={!canSubmit}
-          onPress={() => void submit()}
-        />
-      </CardFooter>
-    </Card>
+            <FieldError>{submitError ?? undefined}</FieldError>
+          </FieldGroup>
+        </CardContent>
+        <CardFooter>
+          <Button
+            size="default"
+            label={
+              pending ? t("withdraw.quotePending") : t("withdraw.continue")
+            }
+            pending={pending}
+            disabled={!canSubmit}
+            onPress={() => void submit()}
+          />
+        </CardFooter>
+      </Card>
+    </Section>
   )
 }

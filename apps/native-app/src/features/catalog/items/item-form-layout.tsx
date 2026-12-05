@@ -1,8 +1,8 @@
 import { Children, isValidElement, type ReactNode } from "react"
 import { View, XStack } from "tamagui"
-import { Card, CardContent, CardHeader } from "../../../components/ui/card.tsx"
+import { Section } from "../../../components/section.tsx"
+import { Card, CardContent } from "../../../components/ui/card.tsx"
 import { FieldGroup } from "../../../components/ui/field.tsx"
-import { VerticalNavTitle } from "../../../components/vertical-nav.tsx"
 
 /** The currency select after a price field, wide enough for "CZK". */
 export const CURRENCY_SELECT_WIDTH = 96
@@ -11,8 +11,8 @@ export const CURRENCY_SELECT_WIDTH = 96
  * A section of an item's form, its create and edit screens alike: a card of
  * its own on a phone; in the dialog over the catalog editor
  * (navigation/0014) its fields straight on the dialog's surface, where
- * `DetailFrame` draws every card flat. A `title` heads it as a settings
- * group is headed, small, muted and in capitals.
+ * `DetailFrame` draws every card flat. A `title` heads it from above, as a
+ * `Section` (design/0005).
  */
 export function ItemFormSection({
   title,
@@ -23,18 +23,13 @@ export function ItemFormSection({
   readonly children: ReactNode
 }) {
   return (
-    <Card>
-      {title === undefined ? null : (
-        <CardHeader>
-          <VerticalNavTitle px={0} pt={0} pb={0} role="heading" aria-level={3}>
-            {title}
-          </VerticalNavTitle>
-        </CardHeader>
-      )}
-      <CardContent>
-        <FieldGroup>{children}</FieldGroup>
-      </CardContent>
-    </Card>
+    <Section title={title}>
+      <Card>
+        <CardContent>
+          <FieldGroup>{children}</FieldGroup>
+        </CardContent>
+      </Card>
+    </Section>
   )
 }
 

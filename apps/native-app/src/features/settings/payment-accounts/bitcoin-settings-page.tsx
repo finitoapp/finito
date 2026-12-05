@@ -6,6 +6,7 @@ import {
 import { useState } from "react"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { Screen } from "../../../components/screen.tsx"
+import { SettingsTileList } from "../../../components/settings-tile.tsx"
 import { SwitchRow } from "../../../components/switch-row.tsx"
 import { Tabs, TabsList, TabsTrigger } from "../../../components/ui/tabs.tsx"
 import { usePreloadEvoluQueries } from "../../../hooks/use-evolu-query.ts"
@@ -86,13 +87,15 @@ function MainMethodRow({
   )
 
   return (
-    <SwitchRow
-      label={t("settings.bitcoin.mainMethod")}
-      checked={choice.value}
-      disabled={!canSelect || choice.saving}
-      onCheckedChange={(next) => {
-        void choice.choose(next)
-      }}
-    />
+    <SettingsTileList>
+      <SwitchRow
+        label={t("settings.bitcoin.mainMethod")}
+        checked={choice.value}
+        disabled={!canSelect || choice.saving}
+        onCheckedChange={(next) => {
+          void choice.choose(next)
+        }}
+      />
+    </SettingsTileList>
   )
 }
