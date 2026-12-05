@@ -79,10 +79,12 @@ export async function addCatalogItem(
   item: CatalogItem
 ): Promise<void> {
   await page.goto("/settings/items")
-  const add = page
-    .getByRole("button", { name: translate(language, "catalog.items.add") })
+  // The catalog editor's header menu opens the full form (open-item-form).
+  await page
+    .getByRole("button", { name: translate(language, "catalog.editor.more") })
     .first()
-  await add.click()
+    .click()
+  await page.getByText(translate(language, "catalog.editor.addFull")).click()
   await page
     .getByRole("textbox", {
       name: translate(language, "catalog.items.form.name.label"),
@@ -100,9 +102,8 @@ export async function addCatalogItem(
       name: translate(language, "catalog.items.form.save.create"),
     })
     .click()
-  await page
-    .getByRole("link", { name: new RegExp(`^${escapeRegExp(item.name)} `) })
-    .waitFor()
+  // Back on the catalog editor, which lists the new item.
+  await page.getByText(item.name, { exact: true }).first().waitFor()
 }
 
 /** A four-seat table through its form, as the `add-table` subflow. */

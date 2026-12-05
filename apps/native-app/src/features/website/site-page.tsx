@@ -186,7 +186,8 @@ function SiteEditor({
         />
       )}
       <Button
-        variant="destructive"
+        variant="ghost"
+        labelColor="destructive"
         iconStart={Trash2}
         label={t("settings.website.disconnect")}
         onPress={() => void disconnect()}

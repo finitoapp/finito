@@ -7,13 +7,15 @@ import {
   useContext,
 } from "react"
 import { Text, View, XStack, YStack } from "tamagui"
-import { YGroup } from "tamagui/unstyled"
-import { fontSize, fontWeight, shape } from "../theme/tokens.ts"
-import { Icon } from "./ui/icon.tsx"
+import { fontSize, fontWeight, rowRule, shape } from "../theme/tokens.ts"
+import { ListGroupLabel, RowIcon, type RowTileTone } from "./section.tsx"
+import { VerticalNavShell } from "./vertical-nav.tsx"
 
 export interface SettingsTileProps {
-  /** Drawn at 20, as a `VerticalNavRow`'s icon. */
+  /** Drawn at 20, as a `VerticalNavRow`'s icon, or on a tile with `iconTile`. */
   readonly icon?: LucideIcon
+  /** Draws `icon` on a 40 `RowTile` of this tone (design/0005). */
+  readonly iconTile?: RowTileTone
   /** A string is drawn `sm` semibold; a node (a status line, a URL) as is. */
   readonly title: ReactNode
   /** A string is drawn `xs` muted under the title; a node as is. */
@@ -28,16 +30,22 @@ export interface SettingsTileProps {
 /**
  * One editable row of a settings list, where a `VerticalNavRow` is for a
  * row that navigates or only reads: a device, a Fio token, a transport, a
- * tip preset. A `neutral-soft` fill 12 round (`shape.control`), at least 56
- * high, no border; the icon, the title over its description and any custom
- * body, and the trailing control. Lay several out in `SettingsTileList`.
- * Native only: web has no counterpart file.
+ * tip preset. The icon (bare, or on a `RowTile`), the title over its
+ * description and any custom body, and the trailing control, at least 56
+ * high. In a `SettingsTileList` it is a row of the list's card, `px-4` on the
+ * card's fill; alone, a `neutral-soft` fill 12 round (`shape.control`),
+ * `px-3`. Native only: web has no counterpart file.
  */
 
-/** True inside a `SettingsTileList`, whose group rounds the tiles instead. */
+/** True inside a `SettingsTileList`, whose card draws the rows' fill and rules. */
 const GroupedContext = createContext(false)
+
+/** Whether a row sits in a `SettingsTileList`'s card, for `SwitchRow`. */
+export const useInSettingsTileList = () => useContext(GroupedContext)
+
 export function SettingsTile({
   icon,
+  iconTile,
   title,
   description,
   trailing,
@@ -50,13 +58,13 @@ export function SettingsTile({
       items="center"
       gap={12}
       minH={56}
-      px={12}
+      px={grouped ? 16 : 12}
       py={8}
       rounded={grouped ? 0 : shape.control}
-      bg="neutral-soft"
+      bg={grouped ? "transparent" : "neutral-soft"}
       testID={testID}
     >
-      {icon === undefined ? null : <Icon icon={icon} />}
+      <RowIcon icon={icon} tile={iconTile} />
       <YStack flex={1} minW={0} gap={4}>
         {typeof title === "string" ? (
           <Text
@@ -91,11 +99,16 @@ export function SettingsTile({
   )
 }
 
+const isGroupLabel = (child: ReactNode) =>
+  isValidElement(child) && child.type === ListGroupLabel
+
 /**
- * `SettingsTile`s as one grouped block (Tamagui `YGroup`): 2 apart, only
- * the block's outer corners rounded. Each child sits in a clipping
- * `YGroup.Item` view, so a tile drawn by another component (a device row)
- * is grouped as well.
+ * Rows as one card (design/0005): the list's shell (`VerticalNavShell`, the
+ * block edge), the rows split by hairline rules (`tokens.ts`'s `rowRule`).
+ * Its rows are `SettingsTile`s, `SwitchRow`s and `ListGroupLabel`s: no rule
+ * above the first child or between a label and its first row. Each child sits
+ * in a view of its own, so a row drawn by another component (a device row)
+ * takes its rule as well. Put its title in a `Section` above it.
  */
 export function SettingsTileList({
   children,
@@ -104,18 +117,20 @@ export function SettingsTileList({
   readonly children: ReactNode
   readonly testID?: string
 }) {
+  const rows = Children.toArray(children)
   return (
     <GroupedContext value={true}>
-      <YGroup gap={2} testID={testID}>
-        {Children.toArray(children).map((child) => (
+      <VerticalNavShell testID={testID}>
+        {rows.map((child, index) => (
           // `toArray` keys every child, so a reordered list keeps its rows.
-          <YGroup.Item key={isValidElement(child) ? child.key : null}>
-            <View rounded={shape.control} overflow="hidden">
-              {child}
-            </View>
-          </YGroup.Item>
+          <View
+            key={isValidElement(child) ? child.key : null}
+            {...rowRule(index === 0 || isGroupLabel(rows[index - 1]))}
+          >
+            {child}
+          </View>
         ))}
-      </YGroup>
+      </VerticalNavShell>
     </GroupedContext>
   )
 }

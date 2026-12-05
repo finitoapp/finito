@@ -4,13 +4,8 @@ import BookOpen from "lucide-react-native/icons/book-open"
 import Database from "lucide-react-native/icons/database"
 import PowerOff from "lucide-react-native/icons/power-off"
 import { OptionToggleGroup } from "../../../components/option-toggle-group.tsx"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card.tsx"
+import { Section } from "../../../components/section.tsx"
+import { Card, CardContent } from "../../../components/ui/card.tsx"
 import { useRequirePermission } from "../../../core/use-access.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
 import { usePrivacySettings } from "./use-privacy-settings.ts"
@@ -48,32 +43,31 @@ export function AiAssistantCard() {
   const { require } = useRequirePermission()
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("settings.privacy.aiAssistant.title")}</CardTitle>
-        <CardDescription>
-          {t("settings.privacy.aiAssistant.description")}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        {/* It decides what leaves the device, on a `free` page (access/0002). */}
-        <OptionToggleGroup
-          value={aiAssistantAccess}
-          options={accessOptions.map((option) => ({
-            value: option.value,
-            icon: option.icon,
-            title: t(option.title),
-            description: t(option.description),
-          }))}
-          onChange={(next) => {
-            void (async () => {
-              if (await require("admin", "access.action.aiAccess")) {
-                setAiAssistantAccess(next)
-              }
-            })()
-          }}
-        />
-      </CardContent>
-    </Card>
+    <Section
+      title={t("settings.privacy.aiAssistant.title")}
+      footnote={t("settings.privacy.aiAssistant.description")}
+    >
+      <Card>
+        <CardContent>
+          {/* It decides what leaves the device, on a `free` page (access/0002). */}
+          <OptionToggleGroup
+            value={aiAssistantAccess}
+            options={accessOptions.map((option) => ({
+              value: option.value,
+              icon: option.icon,
+              title: t(option.title),
+              description: t(option.description),
+            }))}
+            onChange={(next) => {
+              void (async () => {
+                if (await require("admin", "access.action.aiAccess")) {
+                  setAiAssistantAccess(next)
+                }
+              })()
+            }}
+          />
+        </CardContent>
+      </Card>
+    </Section>
   )
 }

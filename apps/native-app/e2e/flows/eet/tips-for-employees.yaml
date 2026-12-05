@@ -18,9 +18,11 @@ tags: [eet]
     env:
       ROUTE: settings/eet
       TEXT: ${output.t["settings.eet.title"]}
+# The description is the footnote under the tips block (design/0005).
 - scrollUntilVisible:
     element: ${output.re(output.t["settings.eet.tip.note"])}
-- assertVisible: ${output.re(output.t["settings.eet.tip.description"])}
+- scrollUntilVisible:
+    element: ${output.re(output.t["settings.eet.tip.description"])}
 - runFlow:
     file: ../../subflows/assert-checked.yaml
     env:

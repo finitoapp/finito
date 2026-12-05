@@ -47,6 +47,17 @@ export const edge = (scope: "block" | "control") =>
   }) as const
 
 /**
+ * A hairline rule along a row's top, splitting the rows of one block
+ * (design/0005): the block edge's tone, as every rule (design/0003), and none
+ * on a block's first row or on the row right under a group label.
+ */
+export const rowRule = (first: boolean) =>
+  ({
+    borderTopWidth: first ? 0 : edgeWidth,
+    borderTopColor: "border-subtle",
+  }) as const
+
+/**
  * fazole.fit's control heights: `sm` 32 for a chip or a small action, `md`
  * 44 for a field or a button (a finger's target), `lg` 56 for a screen's
  * main action.

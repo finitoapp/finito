@@ -60,8 +60,10 @@ import { QerkoTerminalChooser } from "./qerko-terminal-chooser.tsx"
  *
  * Native differences: a sandbox key shows a Sandbox badge in the card's
  * header, as Qerko payments' does; each paired value is a `DetailRow`; and
- * unpairing, which removes the screen's subject, is a full-width destructive
- * button under the card rather than the first of its footer's buttons.
+ * unpairing, which removes the screen's subject, is a destructive text
+ * button closing the screen rather than the first of its footer's buttons;
+ * the terminal chooser opens under the card, its locations sections of
+ * their own.
  */
 export function QerkoTerminalSettingsPage() {
   const { t } = useTranslation()
@@ -210,18 +212,6 @@ function QerkoPairedView({
             }
           />
 
-          {choosing ? (
-            <QerkoTerminalChooser
-              onKeyRejected={() => {
-                void unpair()
-              }}
-              onChosen={(terminalId) => {
-                setChoosing(false)
-                void test(terminalId)
-              }}
-            />
-          ) : null}
-
           {testResult === null ? null : (
             <Alert
               variant={testResult.ok ? "success" : "destructive"}
@@ -278,8 +268,20 @@ function QerkoPairedView({
           />
         </CardFooter>
       </Card>
+      {choosing ? (
+        <QerkoTerminalChooser
+          onKeyRejected={() => {
+            void unpair()
+          }}
+          onChosen={(terminalId) => {
+            setChoosing(false)
+            void test(terminalId)
+          }}
+        />
+      ) : null}
       <Button
-        variant="destructive"
+        variant="ghost"
+        labelColor="destructive"
         label={t("settings.qerkoTerminal.unpair.action")}
         onPress={() => {
           void unpair()

@@ -15,14 +15,9 @@ import Trash from "lucide-react-native/icons/trash"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { InlineEditField } from "../../../components/inline-edit-field.tsx"
 import { Screen } from "../../../components/screen.tsx"
+import { Section } from "../../../components/section.tsx"
 import { Button } from "../../../components/ui/button.tsx"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card.tsx"
+import { Card, CardContent } from "../../../components/ui/card.tsx"
 import {
   Field,
   FieldDescription,
@@ -113,46 +108,46 @@ function EditTableForm({ table }: { readonly table: TableRow }) {
   return (
     <Screen>
       <FadeHeader title={t("catalog.tables.form.title.edit")} />
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("catalog.tables.form.card.title")}</CardTitle>
-          <CardDescription>
-            {t("catalog.tables.form.card.description")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <FieldGroup>
-            <InlineEditField
-              label={t("catalog.tables.form.name.label")}
-              placeholder={t("catalog.tables.form.name.placeholder")}
-              defaultValue={table.name}
-              codec={requiredTextCodec}
-              errorKey="catalog.tables.form.name.invalid"
-              onSave={(name) => saveTable({ name })}
-            />
-            <InlineEditField
-              label={t("catalog.tables.form.seatCount.label")}
-              placeholder={t("catalog.tables.form.seatCount.placeholder")}
-              keyboardType="number-pad"
-              defaultValue={table.seatCount}
-              codec={optionalPositiveIntegerCodec}
-              errorKey="catalog.tables.form.seatCount.invalid"
-              onSave={(seatCount) => saveTable({ seatCount })}
-            />
-            <Field>
-              <FieldLabel>{t("catalog.tables.form.code.label")}</FieldLabel>
-              <Input value={table.code} disabled readOnly />
-              <FieldDescription>
-                {t("catalog.tables.form.code.description")}
-              </FieldDescription>
-            </Field>
-          </FieldGroup>
-        </CardContent>
-      </Card>
+      <Section
+        title={t("catalog.tables.form.card.title")}
+        footnote={t("catalog.tables.form.card.description")}
+      >
+        <Card>
+          <CardContent>
+            <FieldGroup>
+              <InlineEditField
+                label={t("catalog.tables.form.name.label")}
+                placeholder={t("catalog.tables.form.name.placeholder")}
+                defaultValue={table.name}
+                codec={requiredTextCodec}
+                errorKey="catalog.tables.form.name.invalid"
+                onSave={(name) => saveTable({ name })}
+              />
+              <InlineEditField
+                label={t("catalog.tables.form.seatCount.label")}
+                placeholder={t("catalog.tables.form.seatCount.placeholder")}
+                keyboardType="number-pad"
+                defaultValue={table.seatCount}
+                codec={optionalPositiveIntegerCodec}
+                errorKey="catalog.tables.form.seatCount.invalid"
+                onSave={(seatCount) => saveTable({ seatCount })}
+              />
+              <Field>
+                <FieldLabel>{t("catalog.tables.form.code.label")}</FieldLabel>
+                <Input value={table.code} disabled readOnly />
+                <FieldDescription>
+                  {t("catalog.tables.form.code.description")}
+                </FieldDescription>
+              </Field>
+            </FieldGroup>
+          </CardContent>
+        </Card>
+      </Section>
       <Button
         label={t("catalog.tables.delete")}
         iconStart={Trash}
-        variant="destructive"
+        variant="ghost"
+        labelColor="destructive"
         onPress={() => {
           void handleDelete()
         }}

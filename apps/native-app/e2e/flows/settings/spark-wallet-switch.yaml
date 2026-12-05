@@ -16,7 +16,12 @@ tags: [settings]
       TEXT: ${output.t["settings.sparkAccount.form.title"]}
 # Start on the Payky wallet; keep its phrase for the way back.
 - assertVisible: ${output.t["settings.sparkAccount.wallet.payky.title"]}
-- assertVisible: ${output.t["settings.sparkAccount.form.description"]}
+# The description is the footnote under the wallet form (design/0005).
+- scrollUntilVisible:
+    element: ${output.t["settings.sparkAccount.form.description"]}
+- scrollUntilVisible:
+    element: ${output.t["settings.sparkAccount.wallet.payky.title"]}
+    direction: UP
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:
@@ -37,7 +42,12 @@ tags: [settings]
     env:
       PHRASE: legal winner thank year wave sausage worth useful legal winner thank yellow
 - assertVisible: ${output.t["settings.sparkAccount.wallet.custom.title"]}
-- assertVisible: ${output.t["settings.sparkAccount.form.customDescription"]}
+# The description is the footnote under the wallet form (design/0005).
+- scrollUntilVisible:
+    element: ${output.t["settings.sparkAccount.form.customDescription"]}
+- scrollUntilVisible:
+    element: ${output.t["settings.sparkAccount.wallet.custom.title"]}
+    direction: UP
 # Replace it with another one.
 - runFlow: ../../subflows/open-spark-wallet-dialog.yaml
 - runFlow:
@@ -58,4 +68,9 @@ tags: [settings]
     file: ../../subflows/assert-spark-phrase.yaml
     env:
       PHRASE: ${output.paykyPhrase}
-- assertVisible: ${output.t["settings.sparkAccount.form.description"]}
+# The description is the footnote under the wallet form (design/0005).
+- scrollUntilVisible:
+    element: ${output.t["settings.sparkAccount.form.description"]}
+- scrollUntilVisible:
+    element: ${output.t["settings.sparkAccount.wallet.payky.title"]}
+    direction: UP

@@ -18,15 +18,11 @@ import { Text, YStack } from "tamagui"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { OptionToggleGroup } from "../../../components/option-toggle-group.tsx"
 import { Screen } from "../../../components/screen.tsx"
+import { Section } from "../../../components/section.tsx"
+import { SettingsTileList } from "../../../components/settings-tile.tsx"
 import { SwitchRow } from "../../../components/switch-row.tsx"
 import { Button } from "../../../components/ui/button.tsx"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card.tsx"
+import { Card, CardContent } from "../../../components/ui/card.tsx"
 import { useEvoluQuery } from "../../../hooks/use-evolu-query.ts"
 import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
@@ -89,75 +85,67 @@ export function CardSwitchioSettingsPage() {
   return (
     <Screen>
       <FadeHeader title={t("settings.paymentAccounts.method.cardSwitchio")} />
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("settings.cardSwitchioAccount.info.title")}</CardTitle>
-          <CardDescription>
-            {t("settings.cardSwitchioAccount.info.description")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <YStack gap={8}>
-            <Text
-              fontSize={fontSize.sm}
-              lineHeight={fontSize.sm}
-              color="muted-foreground"
-            >{`• ${t("settings.cardSwitchioAccount.info.switchioPay")}`}</Text>
-            <Text
-              fontSize={fontSize.sm}
-              lineHeight={fontSize.sm}
-              color="muted-foreground"
-            >{`• ${t("settings.cardSwitchioAccount.info.contract")}`}</Text>
-            <Button
-              size="lg"
-              variant="outline"
-              iconStart={ExternalLink}
-              label={t("settings.cardSwitchioAccount.info.switchioPayLink")}
-              onPress={() => void Linking.openURL(SWITCHIO_PAY_URL)}
+      <Section title={t("settings.cardSwitchioAccount.info.title")}>
+        <Card>
+          <CardContent>
+            <YStack gap={8}>
+              {/* It leads into the list, so it is read before it. */}
+              <Text fontSize={fontSize.sm} lineHeight={fontSize.sm}>
+                {t("settings.cardSwitchioAccount.info.description")}
+              </Text>
+              <Text
+                fontSize={fontSize.sm}
+                lineHeight={fontSize.sm}
+                color="muted-foreground"
+              >{`• ${t("settings.cardSwitchioAccount.info.switchioPay")}`}</Text>
+              <Text
+                fontSize={fontSize.sm}
+                lineHeight={fontSize.sm}
+                color="muted-foreground"
+              >{`• ${t("settings.cardSwitchioAccount.info.contract")}`}</Text>
+              <Button
+                size="lg"
+                variant="outline"
+                iconStart={ExternalLink}
+                label={t("settings.cardSwitchioAccount.info.switchioPayLink")}
+                onPress={() => void Linking.openURL(SWITCHIO_PAY_URL)}
+              />
+            </YStack>
+          </CardContent>
+        </Card>
+      </Section>
+      <Section
+        title={t("settings.cardSwitchioAccount.autoLaunch.title")}
+        footnote={t("settings.cardSwitchioAccount.autoLaunch.description")}
+      >
+        <Card>
+          <CardContent>
+            <OptionToggleGroup
+              value={autoLaunch.value}
+              options={CardSwitchioAutoLaunchSchema.options.map((value) => ({
+                value,
+                title: t(cardAutoLaunchLabelKeys[value].title),
+                description: t(cardAutoLaunchLabelKeys[value].description),
+              }))}
+              disabled={account === undefined || autoLaunch.saving}
+              onChange={(next) => void autoLaunch.choose(next)}
             />
-          </YStack>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            {t("settings.cardSwitchioAccount.autoLaunch.title")}
-          </CardTitle>
-          <CardDescription>
-            {t("settings.cardSwitchioAccount.autoLaunch.description")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <OptionToggleGroup
-            value={autoLaunch.value}
-            options={CardSwitchioAutoLaunchSchema.options.map((value) => ({
-              value,
-              title: t(cardAutoLaunchLabelKeys[value].title),
-              description: t(cardAutoLaunchLabelKeys[value].description),
-            }))}
-            disabled={account === undefined || autoLaunch.saving}
-            onChange={(next) => void autoLaunch.choose(next)}
-          />
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            {t("settings.cardSwitchioAccount.manualConfirm.title")}
-          </CardTitle>
-          <CardDescription>
-            {t("settings.cardSwitchioAccount.manualConfirm.description")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+          </CardContent>
+        </Card>
+      </Section>
+      <Section
+        title={t("settings.cardSwitchioAccount.manualConfirm.title")}
+        footnote={t("settings.cardSwitchioAccount.manualConfirm.description")}
+      >
+        <SettingsTileList>
           <SwitchRow
             label={t("settings.cardSwitchioAccount.manualConfirm.label")}
             checked={manualConfirm.value}
             disabled={account === undefined || manualConfirm.saving}
             onCheckedChange={(next) => void manualConfirm.choose(next)}
           />
-        </CardContent>
-      </Card>
+        </SettingsTileList>
+      </Section>
       {/* The closure has its own screen: it needs `confirm`, this one `admin` (access/0011). */}
       <Button
         size="lg"

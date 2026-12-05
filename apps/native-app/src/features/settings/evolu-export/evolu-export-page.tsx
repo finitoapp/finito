@@ -9,6 +9,7 @@ import { Text, XStack, YStack } from "tamagui"
 import { evoluAtom } from "../../../atoms/evolu.ts"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { Screen } from "../../../components/screen.tsx"
+import { Section } from "../../../components/section.tsx"
 import {
   Alert,
   AlertDescription,
@@ -16,14 +17,7 @@ import {
 } from "../../../components/ui/alert.tsx"
 import { Badge } from "../../../components/ui/badge.tsx"
 import { Button } from "../../../components/ui/button.tsx"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card.tsx"
+import { Card, CardContent, CardFooter } from "../../../components/ui/card.tsx"
 import { Checkbox } from "../../../components/ui/checkbox.tsx"
 import {
   Field,
@@ -119,89 +113,90 @@ export function EvoluExportPage() {
         </AlertDescription>
       </Alert>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("settings.evoluExport.options.title")}</CardTitle>
-          <CardDescription>
-            {t("settings.evoluExport.options.description")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent gap={16}>
-          <FieldGroup>
-            <FieldSet>
-              <FieldLegend>
-                {t("settings.evoluExport.options.format")}
-              </FieldLegend>
-              <XStack items="center" gap={8}>
-                <Badge
-                  variant="outline"
-                  label={t("settings.evoluExport.format.sqlite")}
-                />
-                <Text
-                  color="muted-foreground"
-                  fontSize={fontSize.sm}
-                  lineHeight={fontSize.sm}
-                >
-                  {t("settings.evoluExport.format.description")}
-                </Text>
-              </XStack>
-            </FieldSet>
+      <Section
+        title={t("settings.evoluExport.options.title")}
+        footnote={t("settings.evoluExport.options.description")}
+      >
+        <Card>
+          <CardContent gap={16}>
+            <FieldGroup>
+              <FieldSet>
+                <FieldLegend>
+                  {t("settings.evoluExport.options.format")}
+                </FieldLegend>
+                <XStack items="center" gap={8}>
+                  <Badge
+                    variant="outline"
+                    label={t("settings.evoluExport.format.sqlite")}
+                  />
+                  <Text
+                    color="muted-foreground"
+                    fontSize={fontSize.sm}
+                    lineHeight={fontSize.sm}
+                  >
+                    {t("settings.evoluExport.format.description")}
+                  </Text>
+                </XStack>
+              </FieldSet>
 
-            <Field orientation="horizontal">
-              <Checkbox
-                checked={acceptedWarning}
-                disabled={pending}
-                aria-label={t("settings.evoluExport.confirm.label")}
-                onCheckedChange={setAcceptedWarning}
-              />
-              <FieldContent>
-                <FieldLabel>
-                  {t("settings.evoluExport.confirm.label")}
-                </FieldLabel>
-                <FieldDescription>
-                  {t("settings.evoluExport.confirm.description")}
-                </FieldDescription>
-              </FieldContent>
-            </Field>
-          </FieldGroup>
-          <Text
-            color="muted-foreground"
-            fontSize={fontSize.sm}
-            lineHeight={fontSize.sm}
-          >
-            {t(
-              Platform.OS === "web"
-                ? "settings.evoluExport.destination.web"
-                : "settings.evoluExport.destination.capacitor"
-            )}
-          </Text>
-          {failed ? (
-            <Alert variant="destructive" icon={TriangleAlert}>
-              <AlertTitle>{t("settings.evoluExport.status.error")}</AlertTitle>
-            </Alert>
-          ) : handedOff && Platform.OS !== "web" ? (
-            // A browser shows its own download; the note fits only native.
-            <Alert variant="info" icon={Info}>
-              <AlertDescription>
-                {t("settings.evoluExport.status.handedOff")}
-              </AlertDescription>
-            </Alert>
-          ) : null}
-        </CardContent>
-        <CardFooter justify="flex-end">
-          <Button
-            label={t(
-              pending
-                ? "settings.evoluExport.action.pending"
-                : "settings.evoluExport.action"
-            )}
-            iconStart={Download}
-            disabled={!acceptedWarning}
-            pending={pending}
-            onPress={() => void exportDatabase()}
-          />
-        </CardFooter>
-      </Card>
+              <Field orientation="horizontal">
+                <Checkbox
+                  checked={acceptedWarning}
+                  disabled={pending}
+                  aria-label={t("settings.evoluExport.confirm.label")}
+                  onCheckedChange={setAcceptedWarning}
+                />
+                <FieldContent>
+                  <FieldLabel>
+                    {t("settings.evoluExport.confirm.label")}
+                  </FieldLabel>
+                  <FieldDescription>
+                    {t("settings.evoluExport.confirm.description")}
+                  </FieldDescription>
+                </FieldContent>
+              </Field>
+            </FieldGroup>
+            <Text
+              color="muted-foreground"
+              fontSize={fontSize.sm}
+              lineHeight={fontSize.sm}
+            >
+              {t(
+                Platform.OS === "web"
+                  ? "settings.evoluExport.destination.web"
+                  : "settings.evoluExport.destination.capacitor"
+              )}
+            </Text>
+            {failed ? (
+              <Alert variant="destructive" icon={TriangleAlert}>
+                <AlertTitle>
+                  {t("settings.evoluExport.status.error")}
+                </AlertTitle>
+              </Alert>
+            ) : handedOff && Platform.OS !== "web" ? (
+              // A browser shows its own download; the note fits only native.
+              <Alert variant="info" icon={Info}>
+                <AlertDescription>
+                  {t("settings.evoluExport.status.handedOff")}
+                </AlertDescription>
+              </Alert>
+            ) : null}
+          </CardContent>
+          <CardFooter justify="flex-end">
+            <Button
+              label={t(
+                pending
+                  ? "settings.evoluExport.action.pending"
+                  : "settings.evoluExport.action"
+              )}
+              iconStart={Download}
+              disabled={!acceptedWarning}
+              pending={pending}
+              onPress={() => void exportDatabase()}
+            />
+          </CardFooter>
+        </Card>
+      </Section>
     </Screen>
   )
 }

@@ -34,6 +34,7 @@ import { z } from "zod"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { InlineEditField } from "../../../components/inline-edit-field.tsx"
 import { Screen } from "../../../components/screen.tsx"
+import { Section } from "../../../components/section.tsx"
 import { SwitchRow } from "../../../components/switch-row.tsx"
 import {
   Alert,
@@ -41,13 +42,7 @@ import {
   AlertDescription,
 } from "../../../components/ui/alert.tsx"
 import { Button } from "../../../components/ui/button.tsx"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card.tsx"
+import { Card, CardContent } from "../../../components/ui/card.tsx"
 import {
   Field,
   FieldError,
@@ -99,82 +94,83 @@ export function ProfileSettingsPage() {
   return (
     <Screen>
       <FadeHeader title={t("settings.profile.title")} />
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("settings.profile.public.title")}</CardTitle>
-          <CardDescription>
-            {t("settings.profile.public.description")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <FieldGroup>
-            {profile.data !== null ? (
-              <ProfileEditor pubkey={identity.pubkey} profile={profile.data} />
-            ) : profile.failed && !profile.loading ? (
-              <Alert variant="destructive" icon={TriangleAlert}>
-                <AlertDescription>
-                  {t("settings.profile.loadFailed")}
-                </AlertDescription>
-                <AlertAction>
-                  <Button
-                    size="sm"
-                    label={t("settings.profile.retry")}
-                    variant="outline"
-                    onPress={profile.refetch}
-                  />
-                </AlertAction>
-              </Alert>
-            ) : (
-              <YStack gap={12} aria-label={t("settings.profile.title")}>
-                <Skeleton w={80} h={80} rounded={radius.full} />
-                <Skeleton h={40} />
-              </YStack>
-            )}
-            <Field>
-              <FieldLabel>{t("settings.profile.npub.label")}</FieldLabel>
-              {/* Shortened, as on the settings list: the whole key does not
-                  fit a phone's width and pushed the copy button off it. The
-                  button copies all of it. */}
-              <XStack items="center" gap={4}>
-                <Text
-                  flex={1}
-                  minW={0}
-                  numberOfLines={1}
-                  fontSize={fontSize.xs}
-                  lineHeight={fontSize.xs}
-                  color="muted-foreground"
-                >
-                  {shortenNpub(identity.npub)}
-                </Text>
-                <Button
-                  size="icon-sm"
-                  variant="ghost"
-                  labelColor="muted-foreground"
-                  aria-label={t("settings.profile.npub.copy")}
-                  iconStart={Copy}
-                  onPress={() =>
-                    void copy(identity.npub, {
-                      copied: t("settings.profile.npub.copied"),
-                      failed: t("settings.profile.npub.copyFailed"),
-                    })
-                  }
+      <Section
+        title={t("settings.profile.public.title")}
+        footnote={t("settings.profile.public.description")}
+      >
+        <Card>
+          <CardContent>
+            <FieldGroup>
+              {profile.data !== null ? (
+                <ProfileEditor
+                  pubkey={identity.pubkey}
+                  profile={profile.data}
                 />
-              </XStack>
-            </Field>
-          </FieldGroup>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("settings.legalEntity.title")}</CardTitle>
-          <CardDescription>
-            {t("settings.profile.business.description")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <BusinessFields />
-        </CardContent>
-      </Card>
+              ) : profile.failed && !profile.loading ? (
+                <Alert variant="destructive" icon={TriangleAlert}>
+                  <AlertDescription>
+                    {t("settings.profile.loadFailed")}
+                  </AlertDescription>
+                  <AlertAction>
+                    <Button
+                      size="sm"
+                      label={t("settings.profile.retry")}
+                      variant="outline"
+                      onPress={profile.refetch}
+                    />
+                  </AlertAction>
+                </Alert>
+              ) : (
+                <YStack gap={12} aria-label={t("settings.profile.title")}>
+                  <Skeleton w={80} h={80} rounded={radius.full} />
+                  <Skeleton h={40} />
+                </YStack>
+              )}
+              <Field>
+                <FieldLabel>{t("settings.profile.npub.label")}</FieldLabel>
+                {/* Shortened, as on the settings list: the whole key does not
+                    fit a phone's width and pushed the copy button off it. The
+                    button copies all of it. */}
+                <XStack items="center" gap={4}>
+                  <Text
+                    flex={1}
+                    minW={0}
+                    numberOfLines={1}
+                    fontSize={fontSize.xs}
+                    lineHeight={fontSize.xs}
+                    color="muted-foreground"
+                  >
+                    {shortenNpub(identity.npub)}
+                  </Text>
+                  <Button
+                    size="icon-sm"
+                    variant="ghost"
+                    labelColor="muted-foreground"
+                    aria-label={t("settings.profile.npub.copy")}
+                    iconStart={Copy}
+                    onPress={() =>
+                      void copy(identity.npub, {
+                        copied: t("settings.profile.npub.copied"),
+                        failed: t("settings.profile.npub.copyFailed"),
+                      })
+                    }
+                  />
+                </XStack>
+              </Field>
+            </FieldGroup>
+          </CardContent>
+        </Card>
+      </Section>
+      <Section
+        title={t("settings.legalEntity.title")}
+        footnote={t("settings.profile.business.description")}
+      >
+        <Card>
+          <CardContent>
+            <BusinessFields />
+          </CardContent>
+        </Card>
+      </Section>
     </Screen>
   )
 }

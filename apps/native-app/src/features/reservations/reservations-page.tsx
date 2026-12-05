@@ -43,6 +43,7 @@ import {
   menuSidebarMinWidth,
 } from "../../components/menu-nav.tsx"
 import { Screen } from "../../components/screen.tsx"
+import { Section } from "../../components/section.tsx"
 import { Badge } from "../../components/ui/badge.tsx"
 import { Button } from "../../components/ui/button.tsx"
 import { Icon } from "../../components/ui/icon.tsx"
@@ -50,7 +51,6 @@ import {
   VerticalNav,
   VerticalNavRow,
   VerticalNavShell,
-  VerticalNavTitle,
 } from "../../components/vertical-nav.tsx"
 import { useWideWindow } from "../../components/web-column.tsx"
 import { useMasterPane } from "../../core/master-pane.ts"
@@ -511,31 +511,36 @@ function ReservationList({
   readonly onReject: (booking: ReservationBooking) => void
 }) {
   return (
-    <VerticalNavShell>
-      <VerticalNavTitle role="heading">{title}</VerticalNavTitle>
-      {reservations.map((reservation) => (
-        <ReservationRow
-          key={reservation.id}
-          reservation={reservation}
-          table={
-            reservation.tableId === null
-              ? null
-              : (tableNames.get(reservation.tableId) ?? null)
-          }
-          withDate={withDate}
-          onReject={onReject}
-        />
-      ))}
-    </VerticalNavShell>
+    <Section title={title}>
+      <VerticalNavShell>
+        {reservations.map((reservation, index) => (
+          <ReservationRow
+            key={reservation.id}
+            first={index === 0}
+            reservation={reservation}
+            table={
+              reservation.tableId === null
+                ? null
+                : (tableNames.get(reservation.tableId) ?? null)
+            }
+            withDate={withDate}
+            onReject={onReject}
+          />
+        ))}
+      </VerticalNavShell>
+    </Section>
   )
 }
 
 function ReservationRow({
+  first,
   reservation,
   table,
   withDate,
   onReject,
 }: {
+  /** The list's first row: no rule above it. */
+  readonly first: boolean
   readonly reservation: Reservation
   readonly table: string | null
   readonly withDate: boolean
@@ -597,6 +602,7 @@ function ReservationRow({
             </YStack>
           ),
         }}
+        first={first}
       />
       {booking === null ? null : (
         <QuickActions booking={booking} onReject={onReject} />

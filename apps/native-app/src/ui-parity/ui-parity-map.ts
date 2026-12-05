@@ -225,6 +225,10 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     native: "src/components/option-toggle-group.tsx",
     web: ["apps/web-app/src/components/option-toggle-group.tsx"],
     status: "matched",
+    allowedDifferences: {
+      ChoiceSelectedRim:
+        "web rings the selected item with a border-primary class; native lays the kit's gold rim over its control edge (design/0005)",
+    },
   },
   {
     native: "src/components/password-textarea.tsx",
@@ -580,6 +584,10 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     web: ["apps/web-app/src/features/onboarding/restore-sync-page.tsx"],
     status: "matched",
     allowedDifferences: {
+      CardHeader:
+        "the relays are a SettingsTileList, a card of its own, headed from above by a Section (design/0005); web titles a card around them",
+      CardTitle:
+        "the relays are a SettingsTileList, a card of its own, headed from above by a Section (design/0005); web titles a card around them",
       ActivityIndicator:
         "the native page uses React Native's platform spinner while sync is in progress",
     },
@@ -855,6 +863,12 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     ],
     status: "matched",
     allowedDifferences: {
+      CardDescription:
+        "design/0005: the role and the permissions are blocks under section headings, the permissions' description their footnote, not card headers",
+      CardHeader:
+        "design/0005: the role and the permissions are blocks under section headings, the permissions' description their footnote, not card headers",
+      CardTitle:
+        "design/0005: the role and the permissions are blocks under section headings, the permissions' description their footnote, not card headers",
       CardFooter:
         "native-only screen: web edits a device in dialogs on its list, Finito on the device's own screen (access/0015), which saves each change at once and has no save footer",
       DialogDescription:
@@ -1069,6 +1083,10 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     allowedDifferences: {
       Skeleton:
         "the snapshot's lines while the shard store starts and the snapshot loads, where web renders nothing",
+      CardHeader:
+        "Finito heads the block with a Section above its card (design/0005)",
+      CardTitle:
+        "Finito heads the block with a Section above its card (design/0005)",
     },
   },
   {
@@ -1093,6 +1111,12 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     allowedDifferences: {
       Label:
         "the payload switch's caption: the kit's Switch takes its name as aria-label, so the caption is plain Text",
+      CardHeader:
+        "Finito heads the block with a Section above its card (design/0005)",
+      CardTitle:
+        "Finito heads the block with a Section above its card (design/0005)",
+      CardAction:
+        "the line counter is the action on the Section heading's line (design/0005)",
     },
   },
   {
@@ -1147,6 +1171,12 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
         "a failed load or invoice is a destructive Alert in Finito's settings; web draws it as destructive text",
       CardFooter:
         "Create invoice is the card's action, in its footer in Finito's settings; web puts it at the end of the form",
+      CardHeader:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardTitle:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardDescription:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
     },
   },
   {
@@ -1356,6 +1386,14 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     native: "src/features/settings/eet/eet-test-section.tsx",
     web: ["apps/web-app/src/features/settings/eet/eet-test-card.tsx"],
     status: "matched",
+    allowedDifferences: {
+      CardHeader:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardTitle:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardDescription:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+    },
   },
   {
     native: "src/features/settings/eet/eet-tip-owner-choice.tsx",
@@ -1371,6 +1409,14 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     ],
     status: "matched",
     allowedDifferences: {
+      CardHeader:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardTitle:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardDescription:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      VerticalNav:
+        "the unconfirmed sales are a VerticalNav, a card of its own under the Section heading (design/0005); web lists them inside a titled card",
       VerticalNavRow:
         "each sale opens its payment, so it is the navigable row every native settings list draws; web links plain list items. An empty list is native's EmptyState, which is not a kit component.",
     },
@@ -1387,6 +1433,12 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       AlertTitle: "the warning's title and the failed export's message",
       AlertDescription:
         "the warning's description and bullets, and the share-sheet hand-off note",
+      CardHeader:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardTitle:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardDescription:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
     },
   },
   {
@@ -1396,6 +1448,12 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     ],
     status: "matched",
     allowedDifferences: {
+      CardHeader:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardTitle:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardDescription:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
       Alert:
         "the wrong-bank warning when the fiat bank account is not at Fio banka, as MONETA's screen warns for its bank; web shows it only in the IBAN screen's plugin row",
       AlertDescription: "the wrong-bank warning's text",
@@ -1421,6 +1479,10 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     ],
     status: "matched",
     allowedDifferences: {
+      CardHeader:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardTitle:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
       CardDescription:
         "web's connect card gets its description through SettingsFormCard, a web wrapper the kit has no counterpart of; native draws the same card from Card parts, as fio-token-form.tsx does",
       DetailRow:
@@ -1434,6 +1496,12 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     ],
     status: "matched",
     allowedDifferences: {
+      CardHeader:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardTitle:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardDescription:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
       Badge:
         "web's per-token Active badge; native's fio-token-list.tsx drops it because every saved token is active",
       CardFooter:
@@ -1448,6 +1516,12 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     ],
     status: "matched",
     allowedDifferences: {
+      CardHeader:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardTitle:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardDescription:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
       Badge:
         "web marks every token Active, the same on every row, so it says nothing; native's token rows are SettingsTiles (not a kit component) with only the labelled remove, and an empty list is EmptyState",
       FadeHeader: "rendered by the parent fio-plugin-settings-page.tsx",
@@ -1464,17 +1538,17 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     web: ["apps/web-app/src/features/catalog/items/item-form-page.tsx"],
     status: "matched",
     allowedDifferences: {
-      Card: "Finito lays the form out in sections (ItemFormSection, item-form-layout.tsx): a card each on a phone, drawn flat in the dialog over the catalog editor (navigation/0014), the staff and codes sections headed in a settings group's style; web keeps one Details card",
+      Card: "Finito lays the form out in sections (ItemFormSection, item-form-layout.tsx): a card each on a phone, drawn flat in the dialog over the catalog editor (navigation/0014), the staff and codes sections headed by a Section above their cards (design/0005); web keeps one Details card",
       CardContent:
-        "Finito lays the form out in sections (ItemFormSection, item-form-layout.tsx): a card each on a phone, drawn flat in the dialog over the catalog editor (navigation/0014), the staff and codes sections headed in a settings group's style; web keeps one Details card",
+        "Finito lays the form out in sections (ItemFormSection, item-form-layout.tsx): a card each on a phone, drawn flat in the dialog over the catalog editor (navigation/0014), the staff and codes sections headed by a Section above their cards (design/0005); web keeps one Details card",
       CardDescription:
         "the sections need no Details card description: the dialog's title and the section headings say what the fields are",
       CardHeader:
-        "Finito lays the form out in sections (ItemFormSection, item-form-layout.tsx): a card each on a phone, drawn flat in the dialog over the catalog editor (navigation/0014), the staff and codes sections headed in a settings group's style; web keeps one Details card",
+        "Finito lays the form out in sections (ItemFormSection, item-form-layout.tsx): a card each on a phone, drawn flat in the dialog over the catalog editor (navigation/0014), the staff and codes sections headed by a Section above their cards (design/0005); web keeps one Details card",
       CardTitle:
-        "no Details card: the staff and codes sections are headed in a settings group's style (ItemFormSection)",
+        "no Details card: the staff and codes sections are headed by a Section above their cards (ItemFormSection, design/0005)",
       FieldGroup:
-        "Finito lays the form out in sections (ItemFormSection, item-form-layout.tsx): a card each on a phone, drawn flat in the dialog over the catalog editor (navigation/0014), the staff and codes sections headed in a settings group's style; web keeps one Details card",
+        "Finito lays the form out in sections (ItemFormSection, item-form-layout.tsx): a card each on a phone, drawn flat in the dialog over the catalog editor (navigation/0014), the staff and codes sections headed by a Section above their cards (design/0005); web keeps one Details card",
       FieldError:
         "native auto-saving InlineEditField components own the validation messages; the web source also includes create-form FieldError parts",
       FieldContent:
@@ -1578,7 +1652,6 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     allowedDifferences: {
       Button:
         "Discard, while rows wait for a price, each starter pack, and Add the whole category on a library category's heading",
-      VerticalNavTitle: "the starter packs' heading",
       SearchInput: "the library search",
       VerticalNav:
         "a library category's products, headed by Add the whole category",
@@ -1624,9 +1697,7 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     allowedDifferences: {
       Card: "a section of the item form",
       CardContent: "a section's fields",
-      CardHeader: "a section's heading",
       FieldGroup: "a section's fields",
-      VerticalNavTitle: "a section's heading, in a settings group's style",
     },
   },
   {
@@ -1634,17 +1705,17 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     web: ["apps/web-app/src/features/catalog/items/item-form-page.tsx"],
     status: "matched",
     allowedDifferences: {
-      Card: "Finito lays the form out in sections (ItemFormSection, item-form-layout.tsx): a card each on a phone, drawn flat in the dialog over the catalog editor (navigation/0014), the staff and codes sections headed in a settings group's style; web keeps one Details card",
+      Card: "Finito lays the form out in sections (ItemFormSection, item-form-layout.tsx): a card each on a phone, drawn flat in the dialog over the catalog editor (navigation/0014), the staff and codes sections headed by a Section above their cards (design/0005); web keeps one Details card",
       CardContent:
-        "Finito lays the form out in sections (ItemFormSection, item-form-layout.tsx): a card each on a phone, drawn flat in the dialog over the catalog editor (navigation/0014), the staff and codes sections headed in a settings group's style; web keeps one Details card",
+        "Finito lays the form out in sections (ItemFormSection, item-form-layout.tsx): a card each on a phone, drawn flat in the dialog over the catalog editor (navigation/0014), the staff and codes sections headed by a Section above their cards (design/0005); web keeps one Details card",
       CardDescription:
         "the sections need no Details card description: the dialog's title and the section headings say what the fields are",
       CardHeader:
-        "Finito lays the form out in sections (ItemFormSection, item-form-layout.tsx): a card each on a phone, drawn flat in the dialog over the catalog editor (navigation/0014), the staff and codes sections headed in a settings group's style; web keeps one Details card",
+        "Finito lays the form out in sections (ItemFormSection, item-form-layout.tsx): a card each on a phone, drawn flat in the dialog over the catalog editor (navigation/0014), the staff and codes sections headed by a Section above their cards (design/0005); web keeps one Details card",
       CardTitle:
-        "no Details card: the staff and codes sections are headed in a settings group's style (ItemFormSection)",
+        "no Details card: the staff and codes sections are headed by a Section above their cards (ItemFormSection, design/0005)",
       FieldGroup:
-        "Finito lays the form out in sections (ItemFormSection, item-form-layout.tsx): a card each on a phone, drawn flat in the dialog over the catalog editor (navigation/0014), the staff and codes sections headed in a settings group's style; web keeps one Details card",
+        "Finito lays the form out in sections (ItemFormSection, item-form-layout.tsx): a card each on a phone, drawn flat in the dialog over the catalog editor (navigation/0014), the staff and codes sections headed by a Section above their cards (design/0005); web keeps one Details card",
       ScanCodeScanner:
         "native renders the camera inline after the scan-code field instead of inside a modal",
       ScanCodeScannerDialog:
@@ -1714,6 +1785,14 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       "apps/web-app/src/features/settings/language/language-settings-page.tsx",
     ],
     status: "matched",
+    allowedDifferences: {
+      CardHeader:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardTitle:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardDescription:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+    },
   },
   {
     native: "src/features/settings/card-closure/card-closure-detail-page.tsx",
@@ -1739,6 +1818,8 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     note: "Finito only: closing the SwitchioPay batch needs the Expo module's closure intent, which web's Capacitor bridge does not have (payment/0008, access/0011).",
     status: "matched",
     allowedDifferences: {
+      VerticalNavShell:
+        "the terminals' last closures are rows of a VerticalNavShell, a card of its own under the Section heading (design/0005)",
       FadeHeader: "the screen's title, Terminal closures",
       Card: "one card each for this terminal, the result, the business's terminals and the history",
       CardHeader: "each card's title and description",
@@ -1794,6 +1875,14 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       "apps/web-app/src/features/settings/payment-accounts/card-switchio-settings-page.tsx",
     ],
     status: "matched",
+    allowedDifferences: {
+      CardHeader:
+        "Finito heads each block with a Section above its card (design/0005): the descriptions are footnotes, the requirements' lead-in the first line of its card, and the manual confirmation a SettingsTileList of one switch",
+      CardTitle:
+        "Finito heads each block with a Section above its card (design/0005): the descriptions are footnotes, the requirements' lead-in the first line of its card, and the manual confirmation a SettingsTileList of one switch",
+      CardDescription:
+        "Finito heads each block with a Section above its card (design/0005): the descriptions are footnotes, the requirements' lead-in the first line of its card, and the manual confirmation a SettingsTileList of one switch",
+    },
   },
   {
     native:
@@ -1882,6 +1971,9 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     ],
     status: "matched",
     allowedDifferences: {
+      Card: "no terminal at all is an EmptyState in a card: the chooser's blocks are cards of their own, drawn beside the screen's cards, never in one (design/0005)",
+      CardContent:
+        "no terminal at all is an EmptyState in a card: the chooser's blocks are cards of their own, drawn beside the screen's cards, never in one (design/0005)",
       Alert:
         "A failed load or pairing is a destructive Alert with TriangleAlert and its retry in the AlertAction, where web writes a line of destructive text (native settings rule R12).",
       AlertAction:
@@ -1983,6 +2075,12 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     ],
     status: "matched",
     allowedDifferences: {
+      CardHeader:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardTitle:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardDescription:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
       Select:
         "native bottom-sheet selector replaces web's feature-level InlineEditSelect",
       SelectContent:
@@ -2029,6 +2127,12 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     ],
     status: "matched",
     allowedDifferences: {
+      CardHeader:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardTitle:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardDescription:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
       Switch:
         "known control-type gap: native draws privacy mode as a SwitchRow (settings rule R4) where web saves the same choice through InlineEditCheckbox, which wraps ui/checkbox",
       VerticalNav:
@@ -2057,6 +2161,12 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     ],
     status: "matched",
     allowedDifferences: {
+      CardHeader:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardTitle:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardDescription:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
       DateInput:
         "native edits the existing yyyy-MM-dd value with a keyboard field; web uses the browser date input",
       FieldDescription:
@@ -2067,26 +2177,13 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     native: "src/features/settings/privacy/ai-assistant-card.tsx",
     web: ["apps/web-app/src/features/settings/privacy/ai-assistant-card.tsx"],
     status: "matched",
-  },
-  {
-    native: "src/features/settings/privacy/consent-card.tsx",
-    web: [
-      "apps/web-app/src/features/settings/privacy/error-reporting-card.tsx",
-      "apps/web-app/src/features/settings/privacy/product-lookup-card.tsx",
-      "apps/web-app/src/features/settings/privacy/service-proxy-card.tsx",
-    ],
-    status: "matched",
     allowedDifferences: {
-      Badge:
-        "each consent is a SwitchRow, so the switch shows its state and no status badge repeats it",
-      Button:
-        "each consent is a SwitchRow; web flips it with an Enable/Disable button",
       CardHeader:
-        "the SwitchRow's label is the consent's title, so the card has no header to repeat it",
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
       CardTitle:
-        "the SwitchRow's label is the consent's title, so the card has no header to repeat it",
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
       CardDescription:
-        "what the consent sends is the SwitchRow's description, under its label",
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
     },
   },
   {
@@ -2100,8 +2197,21 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     native: "src/features/settings/privacy/privacy-settings-page.tsx",
     web: [
       "apps/web-app/src/features/settings/privacy/privacy-settings-page.tsx",
+      "apps/web-app/src/features/settings/privacy/error-reporting-card.tsx",
+      "apps/web-app/src/features/settings/privacy/product-lookup-card.tsx",
+      "apps/web-app/src/features/settings/privacy/service-proxy-card.tsx",
     ],
     status: "matched",
+    allowedDifferences: {
+      Badge:
+        "each consent is a SwitchRow, so the switch shows its state and no status badge repeats it",
+      Button:
+        "each consent is a SwitchRow; web flips it with an Enable/Disable button",
+      CardHeader:
+        "the consents are one SettingsTileList whose SwitchRow labels are their titles, and the privacy policy is headed by a Section above its card (design/0005)",
+      CardTitle:
+        "the consents are one SettingsTileList whose SwitchRow labels are their titles, and the privacy policy is headed by a Section above its card (design/0005)",
+    },
   },
   {
     native: "src/features/settings/profile/profile-card.tsx",
@@ -2137,6 +2247,12 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
         "a profile that fails to load is a destructive Alert with its retry, where web shows destructive text over a button",
       AlertAction:
         "a profile that fails to load is a destructive Alert with its retry, where web shows destructive text over a button",
+      CardHeader:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardTitle:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardDescription:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
     },
   },
   {
@@ -2207,6 +2323,16 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       "apps/web-app/src/features/settings/backends/evolu-transport-card.tsx",
     ],
     status: "matched",
+    allowedDifferences: {
+      CardHeader:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardTitle:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardDescription:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardFooter:
+        "the transports list is a card of its own under a Section, so the footer note joins the description in the Section's footnote (design/0005)",
+    },
   },
   {
     native: "src/features/shared/amount-keypad.tsx",
@@ -2294,6 +2420,12 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     web: ["apps/web-app/src/features/catalog/tables/table-form-page.tsx"],
     status: "matched",
     allowedDifferences: {
+      CardHeader:
+        "Finito heads the card from above with a Section, its description the Section's footnote (design/0005); web keeps both inside the card",
+      CardTitle:
+        "Finito heads the card from above with a Section, its description the Section's footnote (design/0005); web keeps both inside the card",
+      CardDescription:
+        "Finito heads the card from above with a Section, its description the Section's footnote (design/0005); web keeps both inside the card",
       FieldError:
         "native auto-saving InlineEditField components own validation messages; the web source also includes create-form FieldError parts",
     },
@@ -2303,6 +2435,12 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     web: ["apps/web-app/src/features/catalog/tables/table-form-page.tsx"],
     status: "matched",
     allowedDifferences: {
+      CardHeader:
+        "Finito heads the card from above with a Section, its description the Section's footnote (design/0005); web keeps both inside the card",
+      CardTitle:
+        "Finito heads the card from above with a Section, its description the Section's footnote (design/0005); web keeps both inside the card",
+      CardDescription:
+        "Finito heads the card from above with a Section, its description the Section's footnote (design/0005); web keeps both inside the card",
       CardFooter:
         "the web SettingsFormCard feature helper composes CardFooter; native composes the same footer directly",
       FieldDescription:
@@ -2322,6 +2460,8 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     ],
     status: "matched",
     allowedDifferences: {
+      CardHeader:
+        "Finito heads each block with a Section above it, the rates a SettingsTileList, a card of its own (design/0005)",
       Star: "the default-rate button uses the native secondary variant but the lucide-react-native star remains unfilled; the web fills its star icon",
       CardDescription:
         "every native card is headed by CardTitle and CardDescription; web renders the list's and the keypad rate's copy as paragraphs",
@@ -2333,6 +2473,14 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     native: "src/features/settings/theme/theme-settings-page.tsx",
     web: ["apps/web-app/src/features/settings/theme/theme-settings-page.tsx"],
     status: "matched",
+    allowedDifferences: {
+      CardHeader:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardTitle:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardDescription:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+    },
   },
   {
     native: "src/features/website/website-page.tsx",
@@ -2404,10 +2552,7 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     status: "matched",
     allowedDifferences: {
       FadeHeader: "the screen's title, Opening hours, with Back",
-      Card: "one card each for the week, public holidays, seasons, exceptions and the next 14 days",
-      CardHeader: "each card's title and description",
-      CardTitle: "each card's title",
-      CardDescription: "what each part of the hours does",
+      Card: "one card each for the week, public holidays, seasons, exceptions and the next 14 days, each headed by a Section above it (design/0005)",
       CardContent: "the week editor, the holidays select and the next 14 days",
       CardFooter:
         "the week's Save and the Add season and Add exception buttons",
@@ -2430,9 +2575,7 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     allowedDifferences: {
       FadeHeader: "the screen's title, New season or Season, with Back",
       NotFoundCard: "a season id that matches no season",
-      Card: "one card for the name and dates, one for the season's week",
-      CardHeader: "the week card's title",
-      CardTitle: "the week card's title",
+      Card: "one card for the name and dates, one for the season's week, headed by a Section above it (design/0005)",
       CardContent: "each card's body",
       CardFooter: "the Save button",
       FieldGroup: "the name and the dates",
@@ -2491,8 +2634,8 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       MenuBarSpacer: "the room the bar takes under a tab's root screen",
       VerticalNav:
         "a card per group of offers (live now, scheduled, drafts; offer/0011), each offer opening its own screen with its validity under its name, and the new menu's three choices",
-      VerticalNavShell: "the past offers' card, folded under its heading",
-      VerticalNavTitle: "the past offers' heading with their count",
+      VerticalNavShell:
+        "the past offers' card, folded under its heading with their count, which sits above it as a Section's does (design/0005)",
       VerticalNavRow: "each past offer, opening its own screen",
       Collapsible: "the past offers, folded away until opened",
       CollapsibleTrigger: "the past offers' heading, which opens them",
@@ -2653,8 +2796,7 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       VerticalNav:
         "what needs a look on the day, each line opening its reservation",
       VerticalNavShell:
-        "the waiting bookings and the day's reservations, each row with its quick steps under it",
-      VerticalNavTitle: "Waiting for approval, and the day's reservations",
+        "the waiting bookings and the day's reservations, each row with its quick steps under it, headed by a Section above the card (design/0005)",
       VerticalNavRow: "each reservation, opening its screen",
       Badge: "where a booking stands, or that it is a block",
     },
@@ -2671,9 +2813,7 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       Alert: "what needs a look about the reservation",
       AlertTitle: "the warnings' title",
       AlertDescription: "one line per warning",
-      Card: "one card for the details, one for a booking's status",
-      CardHeader: "the status card's title",
-      CardTitle: "Status",
+      Card: "one card for the details, one for a booking's status, headed Status by a Section above it (design/0005)",
       CardContent: "the details, and the approval and visit",
       CardFooter: "the details' Save",
       FieldGroup: "the details' fields, and the status's",
@@ -2726,8 +2866,8 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     note: "Finito only: the day's reservations across its hours, one row per table, on a wide window of the Reservations tab (reservation/0003), which the web app does not offer.",
     status: "matched",
     allowedDifferences: {
-      VerticalNavShell: "the timeline's card, as the day's lists draw theirs",
-      VerticalNavTitle: "By table",
+      VerticalNavShell:
+        "the timeline's card, headed By table by a Section above it, as the day's lists are (design/0005)",
     },
   },
   {
@@ -3070,6 +3210,12 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     status: "matched",
     note: "Native has Paste but no 'Use from clipboard' suggestion: web reads the clipboard on open only when the browser grants it without asking, and Android announces every read (iOS and the web build prompt), so native reads it on Paste only.",
     allowedDifferences: {
+      CardHeader:
+        "Finito heads the card from above with a Section, its description the Section's footnote (design/0005); web keeps both inside the card",
+      CardTitle:
+        "Finito heads the card from above with a Section, its description the Section's footnote (design/0005); web keeps both inside the card",
+      CardDescription:
+        "Finito heads the card from above with a Section, its description the Section's footnote (design/0005); web keeps both inside the card",
       ScanCodeScanner:
         "Native adds QR scanning to fill the same destination field before review.",
     },
@@ -3103,6 +3249,12 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     native: "src/features/withdraw/withdraw-review-step.tsx",
     web: ["apps/web-app/src/features/withdraw/withdraw-review-step.tsx"],
     status: "matched",
+    allowedDifferences: {
+      CardHeader:
+        "Finito heads the card from above with a Section (design/0005); web keeps the title inside it",
+      CardTitle:
+        "Finito heads the card from above with a Section (design/0005); web keeps the title inside it",
+    },
   },
   {
     native: "src/features/shared/library-name-field.tsx",
@@ -3204,6 +3356,12 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
         "each mode is the pictured HomeModeCard onboarding offers, side by side, rather than a group of switch rows",
       InlineEditSwitch:
         "each mode is the pictured HomeModeCard onboarding offers, turned on or off by a tap, over useInlineChoice",
+      CardHeader:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardTitle:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      CardDescription:
+        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
     },
   },
   {

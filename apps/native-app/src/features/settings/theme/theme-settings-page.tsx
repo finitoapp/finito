@@ -11,13 +11,8 @@ import Zap from "lucide-react-native/icons/zap"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { OptionToggleGroup } from "../../../components/option-toggle-group.tsx"
 import { Screen } from "../../../components/screen.tsx"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card.tsx"
+import { Section } from "../../../components/section.tsx"
+import { Card, CardContent } from "../../../components/ui/card.tsx"
 import {
   useAnimationsPreference,
   useSetAnimationsPreference,
@@ -87,46 +82,44 @@ export function ThemeSettingsPage() {
   return (
     <Screen>
       <FadeHeader title={t("settings.theme.title")} />
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("settings.theme.mode.title")}</CardTitle>
-          <CardDescription>
-            {t("settings.theme.mode.description")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <OptionToggleGroup
-            value={theme}
-            options={themes.map((value) => ({
-              value,
-              icon: themeIcons[value],
-              title: t(themeLabelKeys[value]),
-              description: t(themeDescriptionKeys[value]),
-            }))}
-            onChange={setTheme}
-          />
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("settings.theme.animations.title")}</CardTitle>
-          <CardDescription>
-            {t("settings.theme.animations.description")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <OptionToggleGroup
-            value={animations}
-            options={animationsOptions.map((value) => ({
-              value,
-              icon: animationsIcons[value],
-              title: t(animationsLabelKeys[value]),
-              description: t(animationsDescriptionKeys[value]),
-            }))}
-            onChange={setAnimations}
-          />
-        </CardContent>
-      </Card>
+      <Section
+        title={t("settings.theme.mode.title")}
+        footnote={t("settings.theme.mode.description")}
+      >
+        <Card>
+          <CardContent>
+            <OptionToggleGroup
+              value={theme}
+              options={themes.map((value) => ({
+                value,
+                icon: themeIcons[value],
+                title: t(themeLabelKeys[value]),
+                description: t(themeDescriptionKeys[value]),
+              }))}
+              onChange={setTheme}
+            />
+          </CardContent>
+        </Card>
+      </Section>
+      <Section
+        title={t("settings.theme.animations.title")}
+        footnote={t("settings.theme.animations.description")}
+      >
+        <Card>
+          <CardContent>
+            <OptionToggleGroup
+              value={animations}
+              options={animationsOptions.map((value) => ({
+                value,
+                icon: animationsIcons[value],
+                title: t(animationsLabelKeys[value]),
+                description: t(animationsDescriptionKeys[value]),
+              }))}
+              onChange={setAnimations}
+            />
+          </CardContent>
+        </Card>
+      </Section>
     </Screen>
   )
 }

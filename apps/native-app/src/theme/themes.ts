@@ -23,6 +23,9 @@ type Tones = Record<
   | "switch-track-off"
   | "switch-thumb-on"
   | "switch-thumb-off"
+  | "radio-checked-fill"
+  | "radio-checked-ring"
+  | "radio-dot"
   | "tabs-trigger"
   | "track"
   | "tile"
@@ -168,11 +171,16 @@ const lightTones = (colors: Palette): Tones => ({
   // ui/input: fazole's filled field, `neutralSoft`; disabled dims it
   "input-bg": lightVeil(0.06),
   "input-disabled": lightVeil(0.06),
-  // ui/switch: `data-unchecked:bg-input`, thumb `bg-background` — white, as
-  // the grey page would dull it
-  "switch-track-off": colors.input,
-  "switch-thumb-on": white,
+  // ui/switch (design/0005): off, an ink veil under a white thumb; on, the
+  // gold under an ink thumb, which a white one would wash out
+  "switch-track-off": lightVeil(0.18),
+  "switch-thumb-on": colors.foreground,
   "switch-thumb-off": white,
+  // ui/radio-group checked (design/0005): an ink ring round an ink dot,
+  // on whatever fill it sits on
+  "radio-checked-fill": withAlpha(white, 0),
+  "radio-checked-ring": colors.foreground,
+  "radio-dot": colors.foreground,
   // ui/tabs trigger: `text-foreground/60`; the active one is the accent pill
   "tabs-trigger": colors["foreground-60"],
   // The empty part of a chart's bar, a heatmap cell or a stepper's line:
@@ -247,6 +255,11 @@ const darkTones = (colors: Palette): Tones => ({
   "switch-track-off": colors["input-80"],
   "switch-thumb-on": colors["primary-foreground"],
   "switch-thumb-off": colors.foreground,
+  // ui/radio-group checked: web's `bg-primary` circle with a
+  // `primary-foreground` dot (the ring is the fill's own color)
+  "radio-checked-fill": darkAccent.primary,
+  "radio-checked-ring": darkAccent.primary,
+  "radio-dot": darkAccent["primary-foreground"],
   // `dark:bg-input/30`
   // `dark:text-muted-foreground`
   "tabs-trigger": colors["muted-foreground"],

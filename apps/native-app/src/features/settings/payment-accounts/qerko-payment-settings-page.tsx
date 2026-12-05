@@ -85,9 +85,9 @@ const qerkoPaymentPageQueries = [
  * while the app is in the foreground.
  *
  * Native differences: the "this device" switch is a `SwitchRow`, each step a
- * `SettingsTile` and each paired value a `DetailRow`; unpairing, which removes
- * the screen's subject, is a full-width destructive button under the card
- * rather than in its footer.
+ * `SettingsTile` in a list of their own under the card, and each paired value
+ * a `DetailRow`; unpairing, which removes the screen's subject, is a
+ * destructive text button closing the screen rather than in its footer.
  */
 export function QerkoPaymentSettingsPage() {
   usePreloadEvoluQueries(qerkoPaymentPageQueries)
@@ -175,17 +175,21 @@ function QerkoPaymentFinishStep({
   }
 
   return (
-    <QerkoLocationChooser
-      confirmLabel={t("settings.qerkoPayment.confirm.finish")}
-      onPaired={finish}
-    >
-      <SwitchRow
-        label={t("settings.qerkoPayment.confirm.thisDevice")}
-        description={t("settings.qerkoPayment.confirm.description")}
-        checked={thisDevice}
-        onCheckedChange={setThisDevice}
-      />
-    </QerkoLocationChooser>
+    <Card>
+      <CardContent>
+        <QerkoLocationChooser
+          confirmLabel={t("settings.qerkoPayment.confirm.finish")}
+          onPaired={finish}
+        >
+          <SwitchRow
+            label={t("settings.qerkoPayment.confirm.thisDevice")}
+            description={t("settings.qerkoPayment.confirm.description")}
+            checked={thisDevice}
+            onCheckedChange={setThisDevice}
+          />
+        </QerkoLocationChooser>
+      </CardContent>
+    </Card>
   )
 }
 
@@ -200,8 +204,8 @@ type StepState = "done" | "pending" | "blocked"
 /**
  * The paired Qerko payments, as web's: whether customers can pay, the
  * location, the method switch and the device holding the connection, each
- * with its own fix; right after the wizard, that the method is on. The card
- * and the unpair button under it are sections of the screen.
+ * with its own fix; right after the wizard, that the method is on. The card,
+ * the steps' list and the unpair button under them are blocks of the screen.
  */
 function QerkoPaymentPairedView({
   plugin,
@@ -312,83 +316,6 @@ function QerkoPaymentPairedView({
             )})`}
           />
 
-          <SettingsTileList>
-            <StepRow
-              state={hasLocation ? "done" : "blocked"}
-              label={t("settings.qerkoPayment.location.label")}
-              value={
-                plugin.locationName ?? t("settings.qerkoPayment.location.none")
-              }
-            />
-            <StepRow
-              state={enabled ? "done" : "blocked"}
-              label={t("settings.qerkoPayment.paired.enabled")}
-              action={
-                <Switch
-                  aria-label={t("settings.qerkoPayment.enabled.label")}
-                  checked={enabledChoice.value}
-                  // A key without a location cannot take payments (qerko/0007).
-                  disabled={enabledChoice.saving || (!hasLocation && !enabled)}
-                  onCheckedChange={(checked) => {
-                    void enabledChoice.choose(checked)
-                  }}
-                />
-              }
-            />
-            <StepRow
-              state={deviceState}
-              label={t("settings.qerkoPayment.paired.device")}
-              value={
-                <>
-                  <ConnectionDeviceName
-                    deviceId={connectionDeviceId}
-                    isThisDevice={isThisDevice}
-                  />
-                  {isThisDevice
-                    ? ` · ${t(qerkoConnectionStatusKeys[status.type])}`
-                    : null}
-                </>
-              }
-              action={
-                isThisDevice && status.type !== "stolen" ? (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    label={t("settings.qerkoPayment.stopHere")}
-                    onPress={() => {
-                      void chooseDevice(null)
-                    }}
-                  />
-                ) : (
-                  <Button
-                    size="sm"
-                    label={t("settings.qerkoPayment.acceptHere")}
-                    onPress={() => {
-                      void chooseDevice(account.device.id)
-                    }}
-                  />
-                )
-              }
-            />
-          </SettingsTileList>
-
-          {!hasLocation ? (
-            // Pairing was left before its location was chosen (qerko/0007).
-            <QerkoLocationChooser
-              confirmLabel={t("settings.qerkoPayment.location.use")}
-              onPaired={() => {}}
-            />
-          ) : null}
-
-          {isThisDevice &&
-          (status.type === "stolen" || status.type === "unauthorized") ? (
-            <Alert variant="destructive" icon={TriangleAlert}>
-              <AlertDescription>
-                {t(qerkoConnectionStatusKeys[status.type])}
-              </AlertDescription>
-            </Alert>
-          ) : null}
-
           <Collapsible>
             <CollapsibleTrigger>
               <AdvancedSettingsLabel
@@ -415,8 +342,89 @@ function QerkoPaymentPairedView({
           </Collapsible>
         </CardContent>
       </Card>
+      <SettingsTileList>
+        <StepRow
+          state={hasLocation ? "done" : "blocked"}
+          label={t("settings.qerkoPayment.location.label")}
+          value={
+            plugin.locationName ?? t("settings.qerkoPayment.location.none")
+          }
+        />
+        <StepRow
+          state={enabled ? "done" : "blocked"}
+          label={t("settings.qerkoPayment.paired.enabled")}
+          action={
+            <Switch
+              aria-label={t("settings.qerkoPayment.enabled.label")}
+              checked={enabledChoice.value}
+              // A key without a location cannot take payments (qerko/0007).
+              disabled={enabledChoice.saving || (!hasLocation && !enabled)}
+              onCheckedChange={(checked) => {
+                void enabledChoice.choose(checked)
+              }}
+            />
+          }
+        />
+        <StepRow
+          state={deviceState}
+          label={t("settings.qerkoPayment.paired.device")}
+          value={
+            <>
+              <ConnectionDeviceName
+                deviceId={connectionDeviceId}
+                isThisDevice={isThisDevice}
+              />
+              {isThisDevice
+                ? ` · ${t(qerkoConnectionStatusKeys[status.type])}`
+                : null}
+            </>
+          }
+          action={
+            isThisDevice && status.type !== "stolen" ? (
+              <Button
+                size="sm"
+                variant="outline"
+                label={t("settings.qerkoPayment.stopHere")}
+                onPress={() => {
+                  void chooseDevice(null)
+                }}
+              />
+            ) : (
+              <Button
+                size="sm"
+                label={t("settings.qerkoPayment.acceptHere")}
+                onPress={() => {
+                  void chooseDevice(account.device.id)
+                }}
+              />
+            )
+          }
+        />
+      </SettingsTileList>
+
+      {!hasLocation ? (
+        // Pairing was left before its location was chosen (qerko/0007).
+        <Card>
+          <CardContent>
+            <QerkoLocationChooser
+              confirmLabel={t("settings.qerkoPayment.location.use")}
+              onPaired={() => {}}
+            />
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {isThisDevice &&
+      (status.type === "stolen" || status.type === "unauthorized") ? (
+        <Alert variant="destructive" icon={TriangleAlert}>
+          <AlertDescription>
+            {t(qerkoConnectionStatusKeys[status.type])}
+          </AlertDescription>
+        </Alert>
+      ) : null}
       <Button
-        variant="destructive"
+        variant="ghost"
+        labelColor="destructive"
         label={t("settings.qerkoTerminal.unpair.action")}
         onPress={() => {
           void unpair()

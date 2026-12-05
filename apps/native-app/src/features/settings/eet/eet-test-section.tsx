@@ -14,14 +14,9 @@ import Receipt from "lucide-react-native/icons/receipt"
 import { useState } from "react"
 import { Text, XStack, YStack } from "tamagui"
 import { accountAtom } from "../../../atoms/account.ts"
+import { Section } from "../../../components/section.tsx"
 import { Button } from "../../../components/ui/button.tsx"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card.tsx"
+import { Card, CardContent } from "../../../components/ui/card.tsx"
 import {
   Collapsible,
   CollapsibleChevron,
@@ -72,42 +67,43 @@ export function EetTestSection({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("settings.eet.test.title")}</CardTitle>
-        <CardDescription>{t("settings.eet.test.description")}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <YStack gap={16}>
-          <XStack gap={8} flexWrap="wrap">
-            <Button
-              label={t("settings.eet.test.connection")}
-              variant="outline"
-              iconStart={PlugZap}
-              disabled={!canSend}
-              pending={pending}
-              onPress={() => {
-                void send("verification")
-              }}
-            />
-            {environment === "playground" ? (
+    <Section
+      title={t("settings.eet.test.title")}
+      footnote={t("settings.eet.test.description")}
+    >
+      <Card>
+        <CardContent>
+          <YStack gap={16}>
+            <XStack gap={8} flexWrap="wrap">
               <Button
-                label={t("settings.eet.test.sale")}
+                label={t("settings.eet.test.connection")}
                 variant="outline"
-                iconStart={Receipt}
+                iconStart={PlugZap}
                 disabled={!canSend}
+                pending={pending}
                 onPress={() => {
-                  void send("sale")
+                  void send("verification")
                 }}
               />
-            ) : null}
-          </XStack>
-          {submission === null ? null : (
-            <EetTestResult submission={submission} />
-          )}
-        </YStack>
-      </CardContent>
-    </Card>
+              {environment === "playground" ? (
+                <Button
+                  label={t("settings.eet.test.sale")}
+                  variant="outline"
+                  iconStart={Receipt}
+                  disabled={!canSend}
+                  onPress={() => {
+                    void send("sale")
+                  }}
+                />
+              ) : null}
+            </XStack>
+            {submission === null ? null : (
+              <EetTestResult submission={submission} />
+            )}
+          </YStack>
+        </CardContent>
+      </Card>
+    </Section>
   )
 }
 

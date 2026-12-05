@@ -16,16 +16,14 @@ import {
   StyleSheet,
 } from "react-native"
 import { Text, View, XStack, YStack } from "tamagui"
+import { Section } from "../../components/section.tsx"
 import { Icon } from "../../components/ui/icon.tsx"
 import {
   type PressFillColors,
   pressFillClause,
   useFastTransition,
 } from "../../components/ui/press-fill.tsx"
-import {
-  VerticalNavShell,
-  VerticalNavTitle,
-} from "../../components/vertical-nav.tsx"
+import { VerticalNavShell } from "../../components/vertical-nav.tsx"
 import { usePathnameSelect } from "../../core/current-pathname.ts"
 import { isDetailOf, useMasterPane } from "../../core/master-pane.ts"
 import { useOpenDetail } from "../../hooks/use-open-detail.ts"
@@ -198,180 +196,179 @@ export function ReservationTimeline({
   })
 
   return (
-    <VerticalNavShell>
-      <VerticalNavTitle role="heading">
-        {t("reservations.timeline.title")}
-      </VerticalNavTitle>
-      <XStack pb={12}>
-        <YStack w={namesWidth} shrink={0} pt={headerHeight}>
-          {rows.map((row, index) => (
-            <View
-              key={row.id}
-              h={rowHeight}
-              justify="center"
-              gap={2}
-              pl={16}
-              pr={8}
-            >
-              <Text
-                numberOfLines={1}
-                fontSize={fontSize.sm}
-                lineHeight={fontSize.sm}
-                fontWeight={fontWeight.medium}
-                color={row.id === "none" ? "muted-foreground" : "color"}
+    <Section title={t("reservations.timeline.title")}>
+      <VerticalNavShell>
+        <XStack pt={8} pb={12}>
+          <YStack w={namesWidth} shrink={0} pt={headerHeight}>
+            {rows.map((row, index) => (
+              <View
+                key={row.id}
+                h={rowHeight}
+                justify="center"
+                gap={2}
+                pl={16}
+                pr={8}
               >
-                {row.name}
-              </Text>
-              {row.seatCount === null ? null : (
                 <Text
                   numberOfLines={1}
-                  fontSize={fontSize.xs}
-                  lineHeight={fontSize.xs}
-                  color="muted-foreground"
+                  fontSize={fontSize.sm}
+                  lineHeight={fontSize.sm}
+                  fontWeight={fontWeight.medium}
+                  color={row.id === "none" ? "muted-foreground" : "color"}
                 >
-                  {t("tables.seatCount", { value: row.seatCount })}
+                  {row.name}
                 </Text>
-              )}
-              {index === rows.length - 1 ? null : <RowRule inset={16} />}
-            </View>
-          ))}
-        </YStack>
-        <ScrollView
-          ref={scrollRef}
-          horizontal
-          style={{ flex: 1 }}
-          onLayout={(event) => {
-            // A tab hidden under Activity measures 0; keep the last width.
-            const width = event.nativeEvent.layout.width
-            if (width > 0) setViewport(width)
-          }}
-        >
-          {viewport === 0 ? null : (
-            <View
-              w={hours.length * hourWidth}
-              onLayout={() => {
-                if (scrolled.current) return
-                scrolled.current = true
-                scrollRef.current?.scrollTo({ x: scrollX, animated: false })
-              }}
-            >
-              {/* Under everything: the closed hours, then the grid. */}
-              {closed.map((span) => (
-                <View
-                  key={span.left}
-                  position="absolute"
-                  t={headerHeight}
-                  b={0}
-                  l={span.left}
-                  w={span.width}
-                  bg="neutral-soft"
-                  pointerEvents="none"
-                />
-              ))}
-              {hours.map((hour, index) => (
-                <GridLine
-                  key={hour}
-                  left={index * hourWidth}
-                  top={headerHeight - hourTick}
-                  color="card-ring"
-                />
-              ))}
-              {hours.map((hour, index) => (
-                <GridLine
-                  key={hour}
-                  left={index * hourWidth + halfHour}
-                  top={headerHeight}
-                  color="neutral-soft"
-                />
-              ))}
-              <XStack h={headerHeight - hourTick} items="center">
-                {hours.map((hour) => (
+                {row.seatCount === null ? null : (
                   <Text
-                    key={hour}
-                    w={hourWidth}
-                    pl={6}
                     numberOfLines={1}
                     fontSize={fontSize.xs}
                     lineHeight={fontSize.xs}
                     color="muted-foreground"
-                    fontVariant={["tabular-nums"]}
                   >
-                    {formatTime(set(dayStart, { hours: hour }), locale)}
+                    {t("tables.seatCount", { value: row.seatCount })}
                   </Text>
-                ))}
-              </XStack>
-              <View h={hourTick} />
-              {rows.map((row, index) => (
-                <View key={row.id} h={rowHeight}>
-                  {index === rows.length - 1 ? null : <RowRule inset={0} />}
-                  {hover?.row === row.id ? (
-                    <View
-                      position="absolute"
-                      t={4}
-                      b={4}
-                      l={hover.slot * halfHour + 1}
-                      w={halfHour - 2}
-                      items="center"
-                      justify="center"
-                      rounded={shape.control}
-                      bg="accent"
-                      pointerEvents="none"
-                    >
-                      <Icon icon={Plus} size={16} color="accent-foreground" />
-                    </View>
-                  ) : null}
-                  {/* Free time under the blocks: a tap there starts a booking
-                    at its half hour and table (reservation/0007). */}
-                  <Pressable
-                    role="button"
-                    aria-label={t("reservations.timeline.newAt", {
-                      table: row.name,
-                    })}
-                    onPointerMove={(event) => hoverAt(row.id, event)}
-                    onHoverOut={() => setHover(null)}
-                    onPress={(event) =>
-                      openDetail({
-                        pathname: "/reservations/new",
-                        params: {
-                          kind: "booking",
-                          startAt: String(
-                            timelineSlotAt({
-                              x: eventX(event),
-                              day: bounds,
-                              firstHour,
-                              hourWidth,
-                            })
-                          ),
-                          ...(row.id === "none" ? {} : { tableId: row.id }),
-                        },
-                      })
-                    }
-                    style={[StyleSheet.absoluteFill, { cursor: "pointer" }]}
+                )}
+                {index === rows.length - 1 ? null : <RowRule inset={16} />}
+              </View>
+            ))}
+          </YStack>
+          <ScrollView
+            ref={scrollRef}
+            horizontal
+            style={{ flex: 1 }}
+            onLayout={(event) => {
+              // A tab hidden under Activity measures 0; keep the last width.
+              const width = event.nativeEvent.layout.width
+              if (width > 0) setViewport(width)
+            }}
+          >
+            {viewport === 0 ? null : (
+              <View
+                w={hours.length * hourWidth}
+                onLayout={() => {
+                  if (scrolled.current) return
+                  scrolled.current = true
+                  scrollRef.current?.scrollTo({ x: scrollX, animated: false })
+                }}
+              >
+                {/* Under everything: the closed hours, then the grid. */}
+                {closed.map((span) => (
+                  <View
+                    key={span.left}
+                    position="absolute"
+                    t={headerHeight}
+                    b={0}
+                    l={span.left}
+                    w={span.width}
+                    bg="neutral-soft"
+                    pointerEvents="none"
                   />
-                  {row.reservations.map((reservation) => (
-                    <TimelineBlock
-                      key={reservation.id}
-                      reservation={reservation}
-                      {...timelineBlock(
-                        reservation,
-                        bounds,
-                        firstHour,
-                        hourWidth
-                      )}
-                    />
+                ))}
+                {hours.map((hour, index) => (
+                  <GridLine
+                    key={hour}
+                    left={index * hourWidth}
+                    top={headerHeight - hourTick}
+                    color="card-ring"
+                  />
+                ))}
+                {hours.map((hour, index) => (
+                  <GridLine
+                    key={hour}
+                    left={index * hourWidth + halfHour}
+                    top={headerHeight}
+                    color="neutral-soft"
+                  />
+                ))}
+                <XStack h={headerHeight - hourTick} items="center">
+                  {hours.map((hour) => (
+                    <Text
+                      key={hour}
+                      w={hourWidth}
+                      pl={6}
+                      numberOfLines={1}
+                      fontSize={fontSize.xs}
+                      lineHeight={fontSize.xs}
+                      color="muted-foreground"
+                      fontVariant={["tabular-nums"]}
+                    >
+                      {formatTime(set(dayStart, { hours: hour }), locale)}
+                    </Text>
                   ))}
-                </View>
-              ))}
-              <NowLine
-                day={bounds}
-                firstHour={firstHour}
-                hourWidth={hourWidth}
-              />
-            </View>
-          )}
-        </ScrollView>
-      </XStack>
-    </VerticalNavShell>
+                </XStack>
+                <View h={hourTick} />
+                {rows.map((row, index) => (
+                  <View key={row.id} h={rowHeight}>
+                    {index === rows.length - 1 ? null : <RowRule inset={0} />}
+                    {hover?.row === row.id ? (
+                      <View
+                        position="absolute"
+                        t={4}
+                        b={4}
+                        l={hover.slot * halfHour + 1}
+                        w={halfHour - 2}
+                        items="center"
+                        justify="center"
+                        rounded={shape.control}
+                        bg="accent"
+                        pointerEvents="none"
+                      >
+                        <Icon icon={Plus} size={16} color="accent-foreground" />
+                      </View>
+                    ) : null}
+                    {/* Free time under the blocks: a tap there starts a booking
+                    at its half hour and table (reservation/0007). */}
+                    <Pressable
+                      role="button"
+                      aria-label={t("reservations.timeline.newAt", {
+                        table: row.name,
+                      })}
+                      onPointerMove={(event) => hoverAt(row.id, event)}
+                      onHoverOut={() => setHover(null)}
+                      onPress={(event) =>
+                        openDetail({
+                          pathname: "/reservations/new",
+                          params: {
+                            kind: "booking",
+                            startAt: String(
+                              timelineSlotAt({
+                                x: eventX(event),
+                                day: bounds,
+                                firstHour,
+                                hourWidth,
+                              })
+                            ),
+                            ...(row.id === "none" ? {} : { tableId: row.id }),
+                          },
+                        })
+                      }
+                      style={[StyleSheet.absoluteFill, { cursor: "pointer" }]}
+                    />
+                    {row.reservations.map((reservation) => (
+                      <TimelineBlock
+                        key={reservation.id}
+                        reservation={reservation}
+                        {...timelineBlock(
+                          reservation,
+                          bounds,
+                          firstHour,
+                          hourWidth
+                        )}
+                      />
+                    ))}
+                  </View>
+                ))}
+                <NowLine
+                  day={bounds}
+                  firstHour={firstHour}
+                  hourWidth={hourWidth}
+                />
+              </View>
+            )}
+          </ScrollView>
+        </XStack>
+      </VerticalNavShell>
+    </Section>
   )
 }
 

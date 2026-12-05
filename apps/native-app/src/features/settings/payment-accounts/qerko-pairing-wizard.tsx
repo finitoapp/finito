@@ -103,6 +103,7 @@ export function QerkoPairingWizard({
 }: {
   readonly qerkoRole: QerkoRole
   readonly onPairing: () => void
+  /** Drawn under the step's card, as blocks of its own (design/0005). */
   readonly lastStep: ReactNode
 }) {
   const { t } = useTranslation()
@@ -201,243 +202,248 @@ export function QerkoPairingWizard({
   const resendIn = request === null ? 0 : Math.max(0, request.resendAt - now)
 
   return (
-    <Card>
-      <CardHeader>
-        <Stepper value={stepByPhase[phase]}>
-          <StepperNav>
-            {[1, 2, 3].map((step) => (
-              <StepperItem key={step} step={step} last={step === 3}>
-                <StepperIndicator
-                  size={8}
-                  inactiveColor="muted-foreground-30"
-                />
-                {step < 3 ? <StepperSeparator /> : null}
-              </StepperItem>
-            ))}
-          </StepperNav>
-        </Stepper>
-        <CardTitle>
-          {phase === "company"
-            ? t("settings.qerkoTerminal.unpaired.title")
-            : phase === "code"
-              ? t("settings.qerkoTerminal.code.title")
-              : t(copy.lastStepTitle)}
-        </CardTitle>
-        <CardDescription>
-          {phase === "company"
-            ? t(copy.unpairedDescription)
-            : phase === "code"
-              ? t("settings.qerkoTerminal.code.instructions")
-              : t(copy.lastStepDescription)}
-        </CardDescription>
-      </CardHeader>
+    <>
+      <Card>
+        <CardHeader>
+          <Stepper value={stepByPhase[phase]}>
+            <StepperNav>
+              {[1, 2, 3].map((step) => (
+                <StepperItem key={step} step={step} last={step === 3}>
+                  <StepperIndicator
+                    size={8}
+                    inactiveColor="muted-foreground-30"
+                  />
+                  {step < 3 ? <StepperSeparator /> : null}
+                </StepperItem>
+              ))}
+            </StepperNav>
+          </Stepper>
+          <CardTitle>
+            {phase === "company"
+              ? t("settings.qerkoTerminal.unpaired.title")
+              : phase === "code"
+                ? t("settings.qerkoTerminal.code.title")
+                : t(copy.lastStepTitle)}
+          </CardTitle>
+          <CardDescription>
+            {phase === "company"
+              ? t(copy.unpairedDescription)
+              : phase === "code"
+                ? t("settings.qerkoTerminal.code.instructions")
+                : t(copy.lastStepDescription)}
+          </CardDescription>
+        </CardHeader>
 
-      {phase === "company" ? (
-        <>
-          <CardContent>
-            <FieldGroup>
-              <Field>
-                <FieldLabel>
-                  {t(
-                    "settings.qerkoTerminal.company.identificationNumber.label"
-                  )}
-                </FieldLabel>
-                <Input
-                  value={identificationNumber}
-                  keyboardType="number-pad"
-                  autoComplete="off"
-                  invalid={invalidCompany}
-                  onChangeText={setIdentificationNumber}
-                />
-                <FieldError>
-                  {invalidCompany
-                    ? t(
-                        "settings.qerkoTerminal.company.identificationNumber.invalid"
+        {phase === "company" ? (
+          <>
+            <CardContent>
+              <FieldGroup>
+                <Field>
+                  <FieldLabel>
+                    {t(
+                      "settings.qerkoTerminal.company.identificationNumber.label"
+                    )}
+                  </FieldLabel>
+                  <Input
+                    value={identificationNumber}
+                    keyboardType="number-pad"
+                    autoComplete="off"
+                    invalid={invalidCompany}
+                    onChangeText={setIdentificationNumber}
+                  />
+                  <FieldError>
+                    {invalidCompany
+                      ? t(
+                          "settings.qerkoTerminal.company.identificationNumber.invalid"
+                        )
+                      : undefined}
+                  </FieldError>
+                </Field>
+                <Field>
+                  <FieldLabel>
+                    {t("settings.qerkoTerminal.company.country.label")}
+                  </FieldLabel>
+                  <Select
+                    value={country}
+                    onValueChange={(next) => {
+                      const parsed = qerkoCountryOptions.find(
+                        (option) => option === next
                       )
-                    : undefined}
-                </FieldError>
-              </Field>
-              <Field>
-                <FieldLabel>
-                  {t("settings.qerkoTerminal.company.country.label")}
-                </FieldLabel>
-                <Select
-                  value={country}
-                  onValueChange={(next) => {
-                    const parsed = qerkoCountryOptions.find(
-                      (option) => option === next
-                    )
-                    if (parsed !== undefined) setCountry(parsed)
-                  }}
-                  items={Object.fromEntries(
-                    qerkoCountryOptions.map((option) => [
-                      option,
-                      t(qerkoCountryLabelKeys[option]),
-                    ])
-                  )}
-                >
-                  <SelectTrigger
-                    fullWidth
-                    aria-label={t(
-                      "settings.qerkoTerminal.company.country.label"
+                      if (parsed !== undefined) setCountry(parsed)
+                    }}
+                    items={Object.fromEntries(
+                      qerkoCountryOptions.map((option) => [
+                        option,
+                        t(qerkoCountryLabelKeys[option]),
+                      ])
                     )}
                   >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent
-                    title={t("settings.qerkoTerminal.company.country.label")}
-                  >
-                    {qerkoCountryOptions.map((option) => (
-                      <SelectItem key={option} value={option}>
-                        {t(qerkoCountryLabelKeys[option])}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Field>
-
-              <Collapsible>
-                <CollapsibleTrigger>
-                  <AdvancedSettingsLabel
-                    label={t("settings.qerkoTerminal.advanced")}
-                  />
-                </CollapsibleTrigger>
-                <CollapsibleContent pt={16}>
-                  <Field>
-                    <FieldLabel>
-                      {t("settings.qerkoTerminal.environment.label")}
-                    </FieldLabel>
-                    <Select
-                      value={environment}
-                      onValueChange={(next) => {
-                        const parsed = QerkoEnvironmentSchema.safeParse(next)
-                        if (parsed.success) setEnvironment(parsed.data)
-                      }}
-                      items={Object.fromEntries(
-                        QerkoEnvironmentSchema.options.map((option) => [
-                          option,
-                          t(qerkoEnvironmentLabelKeys[option]),
-                        ])
+                    <SelectTrigger
+                      fullWidth
+                      aria-label={t(
+                        "settings.qerkoTerminal.company.country.label"
                       )}
                     >
-                      <SelectTrigger
-                        fullWidth
-                        aria-label={t(
-                          "settings.qerkoTerminal.environment.label"
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent
+                      title={t("settings.qerkoTerminal.company.country.label")}
+                    >
+                      {qerkoCountryOptions.map((option) => (
+                        <SelectItem key={option} value={option}>
+                          {t(qerkoCountryLabelKeys[option])}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
+
+                <Collapsible>
+                  <CollapsibleTrigger>
+                    <AdvancedSettingsLabel
+                      label={t("settings.qerkoTerminal.advanced")}
+                    />
+                  </CollapsibleTrigger>
+                  <CollapsibleContent pt={16}>
+                    <Field>
+                      <FieldLabel>
+                        {t("settings.qerkoTerminal.environment.label")}
+                      </FieldLabel>
+                      <Select
+                        value={environment}
+                        onValueChange={(next) => {
+                          const parsed = QerkoEnvironmentSchema.safeParse(next)
+                          if (parsed.success) setEnvironment(parsed.data)
+                        }}
+                        items={Object.fromEntries(
+                          QerkoEnvironmentSchema.options.map((option) => [
+                            option,
+                            t(qerkoEnvironmentLabelKeys[option]),
+                          ])
                         )}
                       >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent
-                        title={t("settings.qerkoTerminal.environment.label")}
-                      >
-                        {QerkoEnvironmentSchema.options.map((option) => (
-                          <SelectItem key={option} value={option}>
-                            {t(qerkoEnvironmentLabelKeys[option])}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FieldDescription>
-                      {t("settings.qerkoTerminal.environment.description")}
-                    </FieldDescription>
-                  </Field>
-                </CollapsibleContent>
-              </Collapsible>
+                        <SelectTrigger
+                          fullWidth
+                          aria-label={t(
+                            "settings.qerkoTerminal.environment.label"
+                          )}
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent
+                          title={t("settings.qerkoTerminal.environment.label")}
+                        >
+                          {QerkoEnvironmentSchema.options.map((option) => (
+                            <SelectItem key={option} value={option}>
+                              {t(qerkoEnvironmentLabelKeys[option])}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FieldDescription>
+                        {t("settings.qerkoTerminal.environment.description")}
+                      </FieldDescription>
+                    </Field>
+                  </CollapsibleContent>
+                </Collapsible>
 
-              {message !== null ? (
-                <Alert variant="destructive" icon={TriangleAlert}>
-                  <AlertDescription>
-                    {t(message.key, message.params)}
-                  </AlertDescription>
-                </Alert>
+                {message !== null ? (
+                  <Alert variant="destructive" icon={TriangleAlert}>
+                    <AlertDescription>
+                      {t(message.key, message.params)}
+                    </AlertDescription>
+                  </Alert>
+                ) : null}
+              </FieldGroup>
+            </CardContent>
+            <CardFooter justify="flex-end">
+              <Button
+                label={t("settings.qerkoTerminal.requestCode")}
+                pending={pending}
+                onPress={() => {
+                  void requestCode()
+                }}
+              />
+            </CardFooter>
+          </>
+        ) : null}
+
+        {phase === "code" ? (
+          <>
+            <CardContent gap={16}>
+              <Field>
+                <FieldLabel>
+                  {t("settings.qerkoTerminal.code.label")}
+                </FieldLabel>
+                <InputOTP
+                  value={code}
+                  maxLength={QERKO_CODE_LENGTH}
+                  autoFocus
+                  aria-label={t("settings.qerkoTerminal.code.label")}
+                  onChange={(next) => setCode(next.replace(/\D/gu, ""))}
+                >
+                  <InputOTPGroup>
+                    {codeSlots.map((slot) => (
+                      <InputOTPSlot
+                        key={slot}
+                        index={slot}
+                        first={slot === 0}
+                        last={slot === QERKO_CODE_LENGTH - 1}
+                        invalid={message !== null}
+                        size="lg"
+                      />
+                    ))}
+                  </InputOTPGroup>
+                </InputOTP>
+                <FieldError>
+                  {message === null
+                    ? undefined
+                    : t(message.key, message.params)}
+                </FieldError>
+              </Field>
+              {resendIn > 0 ? (
+                <Text
+                  fontSize={fontSize.sm}
+                  lineHeight={fontSize.sm}
+                  color="muted-foreground"
+                >
+                  {t("settings.qerkoTerminal.code.resendIn", {
+                    time: formatCountdown(resendIn),
+                  })}
+                </Text>
               ) : null}
-            </FieldGroup>
-          </CardContent>
-          <CardFooter justify="flex-end">
-            <Button
-              label={t("settings.qerkoTerminal.requestCode")}
-              pending={pending}
-              onPress={() => {
-                void requestCode()
-              }}
-            />
-          </CardFooter>
-        </>
-      ) : null}
-
-      {phase === "code" ? (
-        <>
-          <CardContent gap={16}>
-            <Field>
-              <FieldLabel>{t("settings.qerkoTerminal.code.label")}</FieldLabel>
-              <InputOTP
-                value={code}
-                maxLength={QERKO_CODE_LENGTH}
-                autoFocus
-                aria-label={t("settings.qerkoTerminal.code.label")}
-                onChange={(next) => setCode(next.replace(/\D/gu, ""))}
-              >
-                <InputOTPGroup>
-                  {codeSlots.map((slot) => (
-                    <InputOTPSlot
-                      key={slot}
-                      index={slot}
-                      first={slot === 0}
-                      last={slot === QERKO_CODE_LENGTH - 1}
-                      invalid={message !== null}
-                      size="lg"
-                    />
-                  ))}
-                </InputOTPGroup>
-              </InputOTP>
-              <FieldError>
-                {message === null ? undefined : t(message.key, message.params)}
-              </FieldError>
-            </Field>
-            {resendIn > 0 ? (
-              <Text
-                fontSize={fontSize.sm}
-                lineHeight={fontSize.sm}
-                color="muted-foreground"
-              >
-                {t("settings.qerkoTerminal.code.resendIn", {
-                  time: formatCountdown(resendIn),
-                })}
-              </Text>
-            ) : null}
-          </CardContent>
-          <CardFooter justify="flex-end" flexWrap="wrap" gap={8}>
-            <Button
-              variant="outline"
-              label={t("settings.qerkoTerminal.code.resend")}
-              disabled={pending || resendIn > 0}
-              onPress={() => {
-                void requestCode()
-              }}
-            />
-            <Button
-              variant="ghost"
-              label={t("settings.qerkoTerminal.code.back")}
-              disabled={pending}
-              onPress={() => {
-                setMessage(null)
-                setPhase("company")
-              }}
-            />
-            <Button
-              label={t("settings.qerkoTerminal.code.confirm")}
-              pending={pending}
-              disabled={!isQerkoCodeComplete(code)}
-              onPress={() => {
-                void confirmCode()
-              }}
-            />
-          </CardFooter>
-        </>
-      ) : null}
-
-      {phase === "last" ? <CardContent>{lastStep}</CardContent> : null}
-    </Card>
+            </CardContent>
+            <CardFooter justify="flex-end" flexWrap="wrap" gap={8}>
+              <Button
+                variant="outline"
+                label={t("settings.qerkoTerminal.code.resend")}
+                disabled={pending || resendIn > 0}
+                onPress={() => {
+                  void requestCode()
+                }}
+              />
+              <Button
+                variant="ghost"
+                label={t("settings.qerkoTerminal.code.back")}
+                disabled={pending}
+                onPress={() => {
+                  setMessage(null)
+                  setPhase("company")
+                }}
+              />
+              <Button
+                label={t("settings.qerkoTerminal.code.confirm")}
+                pending={pending}
+                disabled={!isQerkoCodeComplete(code)}
+                onPress={() => {
+                  void confirmCode()
+                }}
+              />
+            </CardFooter>
+          </>
+        ) : null}
+      </Card>
+      {phase === "last" ? lastStep : null}
+    </>
   )
 }

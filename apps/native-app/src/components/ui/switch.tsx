@@ -9,7 +9,9 @@ import { control } from "../../theme/tokens.ts"
  * checked and `bg-input` (dark `bg-input/80`) when not, thumb
  * `bg-background` (dark: `primary-foreground` checked, `foreground` not)
  * sitting inside the track and sliding across it
- * (`transition-transform`), `disabled:opacity-50`.
+ * (`transition-transform`), `disabled:opacity-50`. On a light page Finito
+ * draws the checked thumb in the ink and the unchecked track as an ink veil
+ * (`switch-*` theme keys, design/0005); the dark page keeps web's.
  *
  * Base: Tamagui `Switch` (`createSwitch`), controlled through `checked`,
  * with the kit's own track and thumb: their `active` variants read the

@@ -26,6 +26,7 @@ import { FadeHeader } from "../../../components/fade-header.tsx"
 import { LoadingView } from "../../../components/loading-view.tsx"
 import { OptionToggleGroup } from "../../../components/option-toggle-group.tsx"
 import { Screen } from "../../../components/screen.tsx"
+import { Section } from "../../../components/section.tsx"
 import {
   Alert,
   AlertAction,
@@ -137,33 +138,32 @@ function ReceiptPrinterSettings() {
 
   return (
     <>
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("settings.receiptPrinter.printer.title")}</CardTitle>
-          <CardDescription>
-            {t("settings.receiptPrinter.printer.description")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent gap={12}>
-          {choice === "browserPicker" ? (
-            <BrowserPrinterChoice printer={printer} onChoose={choose} />
-          ) : (
-            <PairedDeviceList printer={printer} onChoose={choose} />
+      <Section
+        title={t("settings.receiptPrinter.printer.title")}
+        footnote={t("settings.receiptPrinter.printer.description")}
+      >
+        <Card>
+          <CardContent gap={12}>
+            {choice === "browserPicker" ? (
+              <BrowserPrinterChoice printer={printer} onChoose={choose} />
+            ) : (
+              <PairedDeviceList printer={printer} onChoose={choose} />
+            )}
+          </CardContent>
+          {printer === null ? null : (
+            <CardFooter justify="flex-end">
+              <Button
+                variant="ghost"
+                label={t("settings.receiptPrinter.remove")}
+                onPress={() => {
+                  setFailure(null)
+                  selectReceiptPrinter(deviceEvolu, null)
+                }}
+              />
+            </CardFooter>
           )}
-        </CardContent>
-        {printer === null ? null : (
-          <CardFooter justify="flex-end">
-            <Button
-              variant="ghost"
-              label={t("settings.receiptPrinter.remove")}
-              onPress={() => {
-                setFailure(null)
-                selectReceiptPrinter(deviceEvolu, null)
-              }}
-            />
-          </CardFooter>
-        )}
-      </Card>
+        </Card>
+      </Section>
       {printer === null ? null : (
         <PrinterCharacters
           printer={printer}
@@ -426,36 +426,35 @@ function PrinterCharacters({
 
   return (
     <>
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("settings.receiptPrinter.charset.title")}</CardTitle>
-          <CardDescription>
-            {t("settings.receiptPrinter.charset.description")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent gap={12}>
-          <OptionToggleGroup
-            value={printer.charset}
-            options={receiptPrinterCharsets.map((charset) => ({
-              value: charset,
-              title: t(receiptPrinterCharsetTitleKeys[charset]),
-              description: t(receiptPrinterCharsetDescriptionKeys[charset]),
-            }))}
-            onChange={(charset) =>
-              setReceiptPrinterCharset(deviceEvolu, charset)
-            }
-          />
-          {failure === null ? null : <FailureAlert {...failure} />}
-        </CardContent>
-        <CardFooter justify="flex-end">
-          <Button
-            iconStart={Printer}
-            label={t("settings.receiptPrinter.testPage")}
-            pending={pending}
-            onPress={() => void printTestPage()}
-          />
-        </CardFooter>
-      </Card>
+      <Section
+        title={t("settings.receiptPrinter.charset.title")}
+        footnote={t("settings.receiptPrinter.charset.description")}
+      >
+        <Card>
+          <CardContent gap={12}>
+            <OptionToggleGroup
+              value={printer.charset}
+              options={receiptPrinterCharsets.map((charset) => ({
+                value: charset,
+                title: t(receiptPrinterCharsetTitleKeys[charset]),
+                description: t(receiptPrinterCharsetDescriptionKeys[charset]),
+              }))}
+              onChange={(charset) =>
+                setReceiptPrinterCharset(deviceEvolu, charset)
+              }
+            />
+            {failure === null ? null : <FailureAlert {...failure} />}
+          </CardContent>
+          <CardFooter justify="flex-end">
+            <Button
+              iconStart={Printer}
+              label={t("settings.receiptPrinter.testPage")}
+              pending={pending}
+              onPress={() => void printTestPage()}
+            />
+          </CardFooter>
+        </Card>
+      </Section>
       {printer.charset === "cp852" ? (
         <Card>
           <CardHeader>

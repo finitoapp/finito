@@ -1,15 +1,23 @@
 import type { Href } from "expo-router"
 import type { ReactNode } from "react"
 import { Linking } from "react-native"
-import { type GetProps, styled, Text, View, XStack } from "tamagui"
+import { type GetProps, styled, Text, View } from "tamagui"
 import { ListItemFrame, YGroup } from "tamagui/unstyled"
 import { usePathnameSelect } from "../core/current-pathname.ts"
 import { isDetailOf, useMasterPane } from "../core/master-pane.ts"
 import { useOpenDetail } from "../hooks/use-open-detail.ts"
 import { useAppColors } from "../theme/app-colors.ts"
 import type { ThemeColor } from "../theme/themes.ts"
-import { control, edge, fontSize, fontWeight, shape } from "../theme/tokens.ts"
+import {
+  control,
+  edge,
+  fontSize,
+  fontWeight,
+  rowRule,
+  shape,
+} from "../theme/tokens.ts"
 import { LucideGlyph } from "./lucide-glyph"
+import { ListGroupLabel, Section } from "./section.tsx"
 import { type PressFillColors, pressFillClause } from "./ui/press-fill.tsx"
 
 /**
@@ -17,9 +25,11 @@ import { type PressFillColors, pressFillClause } from "./ui/press-fill.tsx"
  * an icon, a label and a trailing action or chevron, drawn as fazole.fit's
  * list (Linky's `packages/ui/src/lists.tsx` `ListRow` in a `Card`): a
  * 16-round `bg-card` shell set off by the kit's block edge (`tokens.ts`'s
- * `edge`, design/0003), an eyebrow title, and rows `px-4 py-2` at
- * least 56 high that light up with the neutral fill when pressed and the
- * accent tint when active, with no rules between them.
+ * `edge`, design/0003), and rows `px-4 py-2` at least 56 high that light
+ * up with the neutral fill when pressed and the accent tint when active,
+ * split by hairline rules in the block edge's tone (`tokens.ts`'s `rowRule`).
+ * The title is a `Section` heading above the shell, and items carrying a
+ * `group` are split into groups by a `ListGroupLabel` (design/0005).
  *
  * Native difference: a grouped list. The shell is Tamagui `YGroup` and each
  * row a Tamagui `ListItemFrame` running edge to edge, so a row's fill reaches
@@ -46,7 +56,11 @@ export const VerticalNavShell = styled(YGroup, {
   overflow: "hidden",
 })
 
-/** The title row a `VerticalNav` draws, shared with `ListSkeleton` for the same reason. */
+/**
+ * The eyebrow title a list drew inside its shell before design/0005. Kept
+ * for the feature screens that still draw one; a new list puts its title in
+ * a `Section` above the block instead.
+ */
 export const VerticalNavTitle = styled(Text, {
   name: "VerticalNavTitle",
   px: 16,
@@ -84,6 +98,11 @@ export type VerticalNavItem = NavItemTarget & {
   readonly disabled?: boolean
   /** Tint a selected static row, as in the active account list item. */
   readonly active?: boolean
+  /**
+   * Already translated: the group the row belongs to. Where it differs from
+   * the previous item's, a `ListGroupLabel` heads the row inside the card.
+   */
+  readonly group?: string
   /** TalkBack name when `label` is not a string. */
   readonly accessibilityLabel?: string
   /**
@@ -104,6 +123,7 @@ export function VerticalNav({
 }: {
   readonly items: ReadonlyArray<VerticalNavItem>
   readonly empty?: ReactNode
+  /** Already translated, sentence case: drawn as a `Section` heading above the card. */
   readonly title?: string
   /** A small control at the end of the title's line (a link button). */
   readonly titleAction?: ReactNode
@@ -118,35 +138,44 @@ export function VerticalNav({
   readonly testID?: string
 }) {
   return (
-    <VerticalNavShell shrink={shrink ? 1 : undefined} testID={testID}>
-      {title === undefined || title === "" ? null : titleAction ===
-        undefined ? (
-        <VerticalNavTitle role="heading">{title}</VerticalNavTitle>
-      ) : (
-        <XStack items="center" gap={8} pr={12}>
-          <VerticalNavTitle role="heading" flex={1} minW={0} numberOfLines={1}>
-            {title}
-          </VerticalNavTitle>
-          <View pt={12}>{titleAction}</View>
-        </XStack>
-      )}
-      {children !== undefined ? (
-        children
-      ) : items.length === 0 && empty !== undefined ? (
-        <YGroup.Item>
-          <VerticalNavRow
-            item={{ kind: "static", disableAction: true, label: empty }}
-            first
-          />
-        </YGroup.Item>
-      ) : (
-        items.map((item, index) => (
-          <YGroup.Item key={item.id ?? index}>
-            <VerticalNavRow item={item} first={index === 0} />
+    <Section title={title} action={titleAction} shrink={shrink}>
+      <VerticalNavShell shrink={shrink ? 1 : undefined} testID={testID}>
+        {children !== undefined ? (
+          children
+        ) : items.length === 0 && empty !== undefined ? (
+          <YGroup.Item>
+            <VerticalNavRow
+              item={{ kind: "static", disableAction: true, label: empty }}
+              first
+            />
           </YGroup.Item>
-        ))
-      )}
-    </VerticalNavShell>
+        ) : (
+          items.flatMap((item, index) => {
+            const key = item.id ?? index
+            const row = (
+              <YGroup.Item key={key}>
+                <VerticalNavRow item={item} first={index === 0} />
+              </YGroup.Item>
+            )
+            if (
+              item.group === undefined ||
+              item.group === items[index - 1]?.group
+            )
+              return [row]
+            return [
+              <YGroup.Item key={`group-${key}`}>
+                <View {...rowRule(index === 0)}>
+                  <ListGroupLabel>{item.group}</ListGroupLabel>
+                </View>
+              </YGroup.Item>,
+              <YGroup.Item key={key}>
+                <VerticalNavRow item={item} first />
+              </YGroup.Item>,
+            ]
+          })
+        )}
+      </VerticalNavShell>
+    </Section>
   )
 }
 
@@ -196,11 +225,14 @@ type GroupItemStyle = Pick<
  */
 export function VerticalNavRow({
   item,
-  first: _first,
+  first = true,
   ...groupStyle
 }: {
   readonly item: VerticalNavItem
-  /** Kept for the callers that number their rows; rows have no rule to drop. */
+  /**
+   * The block's first row, or the first under a group label: no rule above
+   * it. A caller drawing rows of its own passes `index === 0`.
+   */
   readonly first?: boolean
 } & Partial<GroupItemStyle>) {
   const openDetail = useOpenDetail()
@@ -231,6 +263,10 @@ export function VerticalNavRow({
       py={8}
       rounded={shape.card}
       {...groupStyle}
+      {...rowRule(first)}
+      // A rule runs straight across: a row under another squares its top
+      // corners, and the shell's clipping rounds the block's own.
+      {...(first ? {} : { borderTopLeftRadius: 0, borderTopRightRadius: 0 })}
       borderLeftWidth={item.stripeColor === undefined ? 0 : 3}
       borderLeftColor={item.stripeColor ?? "transparent"}
       bg={

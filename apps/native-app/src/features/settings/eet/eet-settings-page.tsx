@@ -32,6 +32,7 @@ import { FadeHeader } from "../../../components/fade-header.tsx"
 import { InlineEditField } from "../../../components/inline-edit-field.tsx"
 import { OptionToggleGroup } from "../../../components/option-toggle-group.tsx"
 import { Screen } from "../../../components/screen.tsx"
+import { Section } from "../../../components/section.tsx"
 import { SwitchRow } from "../../../components/switch-row.tsx"
 import {
   Alert,
@@ -245,15 +246,16 @@ function EetOverview({
         formattedValidTo={formattedValidTo}
         onReplaceCertificate={onReplaceCertificate}
       />
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("settings.eet.tip.title")}</CardTitle>
-          <CardDescription>{t("settings.eet.tip.description")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <EetTipOwnerChoice tipOwner={eet.tipOwner} />
-        </CardContent>
-      </Card>
+      <Section
+        title={t("settings.eet.tip.title")}
+        footnote={t("settings.eet.tip.description")}
+      >
+        <Card>
+          <CardContent>
+            <EetTipOwnerChoice tipOwner={eet.tipOwner} />
+          </CardContent>
+        </Card>
+      </Section>
       <EetUnconfirmedSales />
       <AdvancedSection />
     </Screen>
@@ -292,76 +294,75 @@ function ReportingCard({
   )
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("settings.eet.reporting.title")}</CardTitle>
-        <CardDescription>
-          {t("settings.eet.reporting.description")}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <FieldGroup>
-          <SwitchRow
-            label={t("settings.eet.enabled.label")}
-            description={
-              cannotEnable
-                ? t("settings.eet.enabled.missing", {
-                    missing: gaps
-                      .map((gap) => t(configurationGapKeys[gap]))
-                      .join(", "),
-                  })
-                : t("settings.eet.enabled.description")
-            }
-            checked={enabled.value}
-            disabled={cannotEnable || enabled.saving}
-            onCheckedChange={(checked) => {
-              void enabled.choose(checked)
-            }}
-          />
-          <Separator />
-          <YStack gap={12}>
-            <OverviewRow
-              label={t("settings.eet.setup.result.eic")}
-              value={eet.settings?.eic ?? null}
-              testID="eet-certificate-eic"
-            >
-              {eet.isTestCertificate ? (
-                <Badge
-                  variant="secondary"
-                  label={t("settings.eet.certificate.testBadge")}
-                  bg="info-10"
-                  labelColor="info"
-                />
-              ) : null}
-            </OverviewRow>
-            <OverviewRow
-              label={t("settings.eet.overview.certificateValidTo")}
-              value={formattedValidTo}
+    <Section
+      title={t("settings.eet.reporting.title")}
+      footnote={t("settings.eet.reporting.description")}
+    >
+      <Card>
+        <CardContent>
+          <FieldGroup>
+            <SwitchRow
+              label={t("settings.eet.enabled.label")}
+              description={
+                cannotEnable
+                  ? t("settings.eet.enabled.missing", {
+                      missing: gaps
+                        .map((gap) => t(configurationGapKeys[gap]))
+                        .join(", "),
+                    })
+                  : t("settings.eet.enabled.description")
+              }
+              checked={enabled.value}
+              disabled={cannotEnable || enabled.saving}
+              onCheckedChange={(checked) => {
+                void enabled.choose(checked)
+              }}
             />
-          </YStack>
-          <InlineEditField
-            label={t("settings.eet.establishment.label")}
-            description={t("settings.eet.establishment.description")}
-            keyboardType="number-pad"
-            defaultValue={establishmentId}
-            codec={establishmentIdCodec}
-            errorKey="settings.eet.establishment.invalid"
-            onSave={(next) =>
-              runToast(async (run) => {
-                if (next === null) return undefined
-                await run.ok(saveEetEstablishmentId(next))
-              })
-            }
-          />
-          <Button
-            variant="outline"
-            iconStart={RefreshCw}
-            label={t("settings.eet.overview.replaceCertificate")}
-            onPress={onReplaceCertificate}
-          />
-        </FieldGroup>
-      </CardContent>
-    </Card>
+            <Separator />
+            <YStack gap={12}>
+              <OverviewRow
+                label={t("settings.eet.setup.result.eic")}
+                value={eet.settings?.eic ?? null}
+                testID="eet-certificate-eic"
+              >
+                {eet.isTestCertificate ? (
+                  <Badge
+                    variant="secondary"
+                    label={t("settings.eet.certificate.testBadge")}
+                    bg="info-10"
+                    labelColor="info"
+                  />
+                ) : null}
+              </OverviewRow>
+              <OverviewRow
+                label={t("settings.eet.overview.certificateValidTo")}
+                value={formattedValidTo}
+              />
+            </YStack>
+            <InlineEditField
+              label={t("settings.eet.establishment.label")}
+              description={t("settings.eet.establishment.description")}
+              keyboardType="number-pad"
+              defaultValue={establishmentId}
+              codec={establishmentIdCodec}
+              errorKey="settings.eet.establishment.invalid"
+              onSave={(next) =>
+                runToast(async (run) => {
+                  if (next === null) return undefined
+                  await run.ok(saveEetEstablishmentId(next))
+                })
+              }
+            />
+            <Button
+              variant="outline"
+              iconStart={RefreshCw}
+              label={t("settings.eet.overview.replaceCertificate")}
+              onPress={onReplaceCertificate}
+            />
+          </FieldGroup>
+        </CardContent>
+      </Card>
+    </Section>
   )
 }
 
@@ -418,26 +419,23 @@ function AdvancedSection() {
       </Card>
       <CollapsibleContent>
         <YStack gap={24} pt={24}>
-          <Card>
-            <CardHeader>
-              <CardTitle>{t("settings.eet.environment.title")}</CardTitle>
-              <CardDescription>
-                {t("settings.eet.environment.description")}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <YStack gap={16}>
+          <Section
+            title={t("settings.eet.environment.title")}
+            footnote={t("settings.eet.environment.description")}
+          >
+            <Card>
+              <CardContent>
                 <EnvironmentChoice
                   environment={eet.environment}
                   isProductionAvailable={eet.isProductionAvailable}
                   isTestCertificate={eet.isTestCertificate}
                 />
-                {eet.environment === "playground" ? (
-                  <EetOfficialTestCertificates />
-                ) : null}
-              </YStack>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          </Section>
+          {eet.environment === "playground" ? (
+            <EetOfficialTestCertificates />
+          ) : null}
           <EetTestSection environment={eet.environment} gaps={[]} />
         </YStack>
       </CollapsibleContent>

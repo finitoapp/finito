@@ -24,15 +24,9 @@ import { accountAtom } from "../../atoms/account.ts"
 import { openingHoursOwnerAtom } from "../../atoms/opening-hours.ts"
 import { FadeHeader } from "../../components/fade-header.tsx"
 import { Screen } from "../../components/screen.tsx"
+import { Section } from "../../components/section.tsx"
 import { Button } from "../../components/ui/button.tsx"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "../../components/ui/card.tsx"
+import { Card, CardContent, CardFooter } from "../../components/ui/card.tsx"
 import {
   Select,
   SelectContent,
@@ -145,29 +139,28 @@ function WeekCard({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("settings.openingHours.week.title")}</CardTitle>
-        <CardDescription>
-          {t("settings.openingHours.week.description")}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <WeekEditor
-          value={draft ?? saved}
-          disabled={pending}
-          onChange={setDraft}
-        />
-      </CardContent>
-      <CardFooter justify="flex-end">
-        <Button
-          label={t("settings.openingHours.save")}
-          pending={pending}
-          disabled={week === null}
-          onPress={() => void save()}
-        />
-      </CardFooter>
-    </Card>
+    <Section
+      title={t("settings.openingHours.week.title")}
+      footnote={t("settings.openingHours.week.description")}
+    >
+      <Card>
+        <CardContent>
+          <WeekEditor
+            value={draft ?? saved}
+            disabled={pending}
+            onChange={setDraft}
+          />
+        </CardContent>
+        <CardFooter justify="flex-end">
+          <Button
+            label={t("settings.openingHours.save")}
+            pending={pending}
+            disabled={week === null}
+            onPress={() => void save()}
+          />
+        </CardFooter>
+      </Card>
+    </Section>
   )
 }
 
@@ -202,38 +195,37 @@ function HolidaysCard({
     SK: t("country.sk"),
   } satisfies Record<HolidayChoice, string>
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("settings.openingHours.holidays.title")}</CardTitle>
-        <CardDescription>
-          {t("settings.openingHours.holidays.description")}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Select
-          value={choice.value}
-          items={items}
-          disabled={choice.saving}
-          onValueChange={(next) => void choice.choose(next)}
-        >
-          <SelectTrigger
-            fullWidth
-            aria-label={t("settings.openingHours.holidays.title")}
+    <Section
+      title={t("settings.openingHours.holidays.title")}
+      footnote={t("settings.openingHours.holidays.description")}
+    >
+      <Card>
+        <CardContent>
+          <Select
+            value={choice.value}
+            items={items}
+            disabled={choice.saving}
+            onValueChange={(next) => void choice.choose(next)}
           >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent title={t("settings.openingHours.holidays.title")}>
-            <SelectGroup>
-              {(["none", "CZ", "SK"] as const).map((value) => (
-                <SelectItem key={value} value={value}>
-                  {items[value]}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-      </CardContent>
-    </Card>
+            <SelectTrigger
+              fullWidth
+              aria-label={t("settings.openingHours.holidays.title")}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent title={t("settings.openingHours.holidays.title")}>
+              <SelectGroup>
+                {(["none", "CZ", "SK"] as const).map((value) => (
+                  <SelectItem key={value} value={value}>
+                    {items[value]}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </CardContent>
+      </Card>
+    </Section>
   )
 }
 
@@ -276,46 +268,46 @@ function SeasonsCard({ data }: { readonly data: OpeningHoursData }) {
   const from = today()
   const seasons = data.seasons.filter((season) => season.validTo >= from)
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("settings.openingHours.seasons.title")}</CardTitle>
-        <CardDescription>
-          {t("settings.openingHours.seasons.description")}
-        </CardDescription>
-      </CardHeader>
-      {seasons.length === 0 ? null : (
-        <YStack>
-          {seasons.map((season) => {
-            const title =
-              season.name ?? t("settings.openingHours.season.unnamed")
-            const range = formatDateRange(
-              season.validFrom,
-              season.validTo,
-              locale
-            )
-            return (
-              <VerticalNavRow
-                key={season.id}
-                item={{
-                  kind: "link",
-                  href: `/settings/opening-hours/seasons/${season.id}`,
-                  accessibilityLabel: `${title}, ${range}`,
-                  label: <RowLabel title={title} lines={[range]} />,
-                }}
-              />
-            )
-          })}
-        </YStack>
-      )}
-      <CardFooter>
-        <Button
-          variant="secondary"
-          iconStart={Plus}
-          label={t("settings.openingHours.seasons.add")}
-          onPress={() => openDetail("/settings/opening-hours/seasons/new")}
-        />
-      </CardFooter>
-    </Card>
+    <Section
+      title={t("settings.openingHours.seasons.title")}
+      footnote={t("settings.openingHours.seasons.description")}
+    >
+      <Card>
+        {seasons.length === 0 ? null : (
+          <YStack>
+            {seasons.map((season, index) => {
+              const title =
+                season.name ?? t("settings.openingHours.season.unnamed")
+              const range = formatDateRange(
+                season.validFrom,
+                season.validTo,
+                locale
+              )
+              return (
+                <VerticalNavRow
+                  key={season.id}
+                  item={{
+                    kind: "link",
+                    href: `/settings/opening-hours/seasons/${season.id}`,
+                    accessibilityLabel: `${title}, ${range}`,
+                    label: <RowLabel title={title} lines={[range]} />,
+                  }}
+                  first={index === 0}
+                />
+              )
+            })}
+          </YStack>
+        )}
+        <CardFooter>
+          <Button
+            variant="secondary"
+            iconStart={Plus}
+            label={t("settings.openingHours.seasons.add")}
+            onPress={() => openDetail("/settings/opening-hours/seasons/new")}
+          />
+        </CardFooter>
+      </Card>
+    </Section>
   )
 }
 
@@ -329,50 +321,50 @@ function ExceptionsCard({ data }: { readonly data: OpeningHoursData }) {
     (exception) => exception.dateTo >= from
   )
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("settings.openingHours.exceptions.title")}</CardTitle>
-        <CardDescription>
-          {t("settings.openingHours.exceptions.description")}
-        </CardDescription>
-      </CardHeader>
-      {exceptions.length === 0 ? null : (
-        <YStack>
-          {exceptions.map((exception) => {
-            const range = formatDateRange(
-              exception.dateFrom,
-              exception.dateTo,
-              locale
-            )
-            const lines = [
-              exception.intervals.length === 0
-                ? t("settings.openingHours.closed")
-                : formatIntervals(exception.intervals),
-              ...(exception.note === null ? [] : [exception.note]),
-            ]
-            return (
-              <VerticalNavRow
-                key={exception.id}
-                item={{
-                  kind: "link",
-                  href: `/settings/opening-hours/exceptions/${exception.id}`,
-                  accessibilityLabel: [range, ...lines].join(", "),
-                  label: <RowLabel title={range} lines={lines} />,
-                }}
-              />
-            )
-          })}
-        </YStack>
-      )}
-      <CardFooter>
-        <Button
-          variant="secondary"
-          iconStart={Plus}
-          label={t("settings.openingHours.exceptions.add")}
-          onPress={() => openDetail("/settings/opening-hours/exceptions/new")}
-        />
-      </CardFooter>
-    </Card>
+    <Section
+      title={t("settings.openingHours.exceptions.title")}
+      footnote={t("settings.openingHours.exceptions.description")}
+    >
+      <Card>
+        {exceptions.length === 0 ? null : (
+          <YStack>
+            {exceptions.map((exception, index) => {
+              const range = formatDateRange(
+                exception.dateFrom,
+                exception.dateTo,
+                locale
+              )
+              const lines = [
+                exception.intervals.length === 0
+                  ? t("settings.openingHours.closed")
+                  : formatIntervals(exception.intervals),
+                ...(exception.note === null ? [] : [exception.note]),
+              ]
+              return (
+                <VerticalNavRow
+                  key={exception.id}
+                  item={{
+                    kind: "link",
+                    href: `/settings/opening-hours/exceptions/${exception.id}`,
+                    accessibilityLabel: [range, ...lines].join(", "),
+                    label: <RowLabel title={range} lines={lines} />,
+                  }}
+                  first={index === 0}
+                />
+              )
+            })}
+          </YStack>
+        )}
+        <CardFooter>
+          <Button
+            variant="secondary"
+            iconStart={Plus}
+            label={t("settings.openingHours.exceptions.add")}
+            onPress={() => openDetail("/settings/opening-hours/exceptions/new")}
+          />
+        </CardFooter>
+      </Card>
+    </Section>
   )
 }
 
@@ -413,46 +405,45 @@ function NextDaysCard({ data }: { readonly data: OpeningHoursData }) {
     return { key: index, label: dayFormat.format(date), day }
   })
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("settings.openingHours.nextDays.title")}</CardTitle>
-        <CardDescription>
-          {t("settings.openingHours.nextDays.description")}
-        </CardDescription>
-      </CardHeader>
-      <CardContent gap={12}>
-        {days.map(({ key, label, day }) => {
-          const source = sourceLabel(day, t)
-          return (
-            <XStack key={key} gap={12} items="flex-start">
-              <Text
-                w={96}
-                fontSize={fontSize.sm}
-                lineHeight={fontSize.sm}
-                color="muted-foreground"
-              >
-                {label}
-              </Text>
-              <YStack flex={1} minW={0} gap={2}>
-                <Text fontSize={fontSize.sm} lineHeight={fontSize.sm}>
-                  {day.intervals.length === 0
-                    ? t("settings.openingHours.closed")
-                    : formatIntervals(day.intervals)}
+    <Section
+      title={t("settings.openingHours.nextDays.title")}
+      footnote={t("settings.openingHours.nextDays.description")}
+    >
+      <Card>
+        <CardContent gap={12}>
+          {days.map(({ key, label, day }) => {
+            const source = sourceLabel(day, t)
+            return (
+              <XStack key={key} gap={12} items="flex-start">
+                <Text
+                  w={96}
+                  fontSize={fontSize.sm}
+                  lineHeight={fontSize.sm}
+                  color="muted-foreground"
+                >
+                  {label}
                 </Text>
-                {source === null ? null : (
-                  <Text
-                    fontSize={fontSize.xs}
-                    lineHeight={fontSize.xs}
-                    color="muted-foreground"
-                  >
-                    {source}
+                <YStack flex={1} minW={0} gap={2}>
+                  <Text fontSize={fontSize.sm} lineHeight={fontSize.sm}>
+                    {day.intervals.length === 0
+                      ? t("settings.openingHours.closed")
+                      : formatIntervals(day.intervals)}
                   </Text>
-                )}
-              </YStack>
-            </XStack>
-          )
-        })}
-      </CardContent>
-    </Card>
+                  {source === null ? null : (
+                    <Text
+                      fontSize={fontSize.xs}
+                      lineHeight={fontSize.xs}
+                      color="muted-foreground"
+                    >
+                      {source}
+                    </Text>
+                  )}
+                </YStack>
+              </XStack>
+            )
+          })}
+        </CardContent>
+      </Card>
+    </Section>
   )
 }

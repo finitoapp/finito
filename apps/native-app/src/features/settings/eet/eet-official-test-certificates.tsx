@@ -4,7 +4,8 @@ import { storeEetCertificate } from "@payky/core/modules/eet/eet-actions"
 import { useQuery } from "@tanstack/react-query"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
 import { useState } from "react"
-import { Text, YStack } from "tamagui"
+import { Text } from "tamagui"
+import { Section } from "../../../components/section.tsx"
 import {
   SettingsTile,
   SettingsTileList,
@@ -15,6 +16,7 @@ import {
   AlertTitle,
 } from "../../../components/ui/alert.tsx"
 import { Button } from "../../../components/ui/button.tsx"
+import { Card, CardContent } from "../../../components/ui/card.tsx"
 import { Skeleton } from "../../../components/ui/skeleton.tsx"
 import { apiUrl } from "../../../core/native-env.ts"
 import { useAppRun } from "../../../hooks/use-app-run.ts"
@@ -68,21 +70,23 @@ export function EetOfficialTestCertificates() {
 
   if (!requested) {
     return (
-      <YStack gap={8} p={12} rounded={shape.control} bg="neutral-soft">
-        <Text
-          fontSize={fontSize.sm}
-          lineHeight={fontSize.sm}
-          color="muted-foreground"
-        >
-          {t("settings.eet.officialTest.description")}
-        </Text>
-        <Button
-          size="sm"
-          label={t("settings.eet.officialTest.show")}
-          variant="outline"
-          onPress={() => setRequested(true)}
-        />
-      </YStack>
+      <Card size="sm">
+        <CardContent gap={8}>
+          <Text
+            fontSize={fontSize.sm}
+            lineHeight={fontSize.sm}
+            color="muted-foreground"
+          >
+            {t("settings.eet.officialTest.description")}
+          </Text>
+          <Button
+            size="sm"
+            label={t("settings.eet.officialTest.show")}
+            variant="outline"
+            onPress={() => setRequested(true)}
+          />
+        </CardContent>
+      </Card>
     )
   }
 
@@ -105,14 +109,7 @@ export function EetOfficialTestCertificates() {
   }
 
   return (
-    <YStack gap={8}>
-      <Text
-        fontSize={fontSize.sm}
-        lineHeight={fontSize.sm}
-        fontWeight={fontWeight.semibold}
-      >
-        {t("settings.eet.officialTest.title")}
-      </Text>
+    <Section title={t("settings.eet.officialTest.title")}>
       <SettingsTileList>
         {certificatesQuery.data.map((certificate) => (
           <SettingsTile
@@ -146,6 +143,6 @@ export function EetOfficialTestCertificates() {
           />
         ))}
       </SettingsTileList>
-    </YStack>
+    </Section>
   )
 }

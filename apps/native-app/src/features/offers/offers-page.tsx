@@ -33,7 +33,6 @@ import {
   CollapsibleChevron,
   CollapsibleContent,
   CollapsibleTrigger,
-  useCollapsible,
 } from "../../components/ui/collapsible.tsx"
 import {
   Dialog,
@@ -47,7 +46,6 @@ import {
   type VerticalNavItem,
   VerticalNavRow,
   VerticalNavShell,
-  VerticalNavTitle,
 } from "../../components/vertical-nav.tsx"
 import {
   useEvoluQuery,
@@ -375,7 +373,11 @@ function OfferList({
   })
 }
 
-/** The past offers, folded under their heading and count until opened. */
+/**
+ * The past offers, folded under their heading and count until opened: the
+ * heading sits above the card as a `Section`'s does (design/0005), and the
+ * card shows only while open.
+ */
 function PastOffers({
   items,
 }: {
@@ -383,27 +385,37 @@ function PastOffers({
 }) {
   return (
     <Collapsible>
-      <VerticalNavShell>
+      <YStack gap={8}>
         <PastOffersTrigger count={items.length} />
         <CollapsibleContent>
-          {items.map((item) => (
-            <VerticalNavRow key={item.id} item={item} />
-          ))}
+          <VerticalNavShell>
+            {items.map((item, index) => (
+              <VerticalNavRow key={item.id} item={item} first={index === 0} />
+            ))}
+          </VerticalNavShell>
         </CollapsibleContent>
-      </VerticalNavShell>
+      </YStack>
     </Collapsible>
   )
 }
 
+/** A `Section` heading that folds its card, the chevron at its end. */
 function PastOffersTrigger({ count }: { readonly count: number }) {
   const { t } = useTranslation()
-  const { open } = useCollapsible()
   return (
     <CollapsibleTrigger>
-      <XStack items="center" pr={16}>
-        <VerticalNavTitle role="heading" flex={1} pb={open ? 4 : 16}>
+      <XStack items="center" gap={8} px={4}>
+        <Text
+          role="heading"
+          flex={1}
+          minW={0}
+          fontSize={fontSize.sm}
+          lineHeight={fontSize.sm}
+          fontWeight={fontWeight.semibold}
+          color="muted-foreground"
+        >
           {t(groupTitleKeys.past, { count })}
-        </VerticalNavTitle>
+        </Text>
         <CollapsibleChevron size={16} color="muted-foreground" />
       </XStack>
     </CollapsibleTrigger>

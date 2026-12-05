@@ -4,7 +4,7 @@ import {
   RadioGroupContext,
   RadioGroup as TamaguiRadioGroup,
 } from "tamagui/unstyled"
-import { control, edge, shape } from "../../theme/tokens.ts"
+import { control, edge, edgeWidth, shape } from "../../theme/tokens.ts"
 import {
   type PressFillColors,
   pressFillClause,
@@ -19,8 +19,9 @@ import {
  *
  * Native differences: the circle is 20, Linky's control size, its ring the
  * radio itself in `muted-foreground` (the control's shape, as web's is, not
- * the kit's edge), checked a filled `primary` with an 8
- * dot. A plain `value`/`onValueChange` as `ui/toggle-group`, and an item
+ * the kit's edge); checked, an 8 dot in its ring, both the ink on a light
+ * page and web's filled `primary` round a `primary-foreground` dot on a dark
+ * one (the `radio-*` theme keys, design/0005). A plain `value`/`onValueChange` as `ui/toggle-group`, and an item
  * selected stays selected when pressed again. The item alone reaches 48
  * through `hitSlop`.
  *
@@ -85,7 +86,11 @@ const RadioGroupItemFrame = styled(TamaguiRadioGroup.Item, {
 
   variants: {
     checked: {
-      true: { bg: "primary", borderWidth: 0 },
+      true: {
+        bg: "radio-checked-fill",
+        borderWidth: 2,
+        borderColor: "radio-checked-ring",
+      },
       false: {
         bg: "transparent",
         borderWidth: 2,
@@ -108,7 +113,11 @@ const RadioGroupItemCircle = styled(View, {
 
   variants: {
     checked: {
-      true: { bg: "primary", borderWidth: 0 },
+      true: {
+        bg: "radio-checked-fill",
+        borderWidth: 2,
+        borderColor: "radio-checked-ring",
+      },
       false: {
         bg: "transparent",
         borderWidth: 2,
@@ -138,7 +147,7 @@ export function RadioGroupItem({
       w={8}
       h={8}
       rounded={shape.pill}
-      bg="primary-foreground"
+      bg="radio-dot"
     />
   )
   if (useContext(InCardContext))
@@ -187,7 +196,8 @@ const RadioGroupItemCardFrame = styled(TamaguiRadioGroup.Item, {
  * kit's `fast` transition (`press-fill.tsx`). Web draws `rounded-lg border
  * p-2.5`, checked `bg-primary/5 border-primary/30`; here a `surface-raised`
  * fill, checked the `primary-10` tint, both set off by the kit's control
- * edge (`tokens.ts`'s `edge`, design/0003).
+ * edge (`tokens.ts`'s `edge`, design/0003), and checked ringed in gold by a
+ * `ChoiceSelectedRim` (design/0005).
  */
 const cardFills = {
   unchecked: { rest: "surface-raised", pressed: "neutral-soft" },
@@ -219,7 +229,30 @@ export function RadioGroupItemCard({
       bg={pressFillClause(cardFills[checked ? "checked" : "unchecked"])}
       transition={transition}
     >
+      {checked ? <ChoiceSelectedRim /> : null}
       <InCardContext value={true}>{children}</InCardContext>
     </RadioGroupItemCardFrame>
+  )
+}
+
+/**
+ * A selected choice's 2 dp gold rim (design/0005), laid over the control edge
+ * of the 12-round choice it is put in (`position: relative`), so a selection
+ * moves nothing and the rim takes no part in the fill's transition: a
+ * `RadioGroupItemCard`'s, an `OptionToggleGroup` item's.
+ */
+export function ChoiceSelectedRim() {
+  return (
+    <View
+      position="absolute"
+      t={-edgeWidth}
+      l={-edgeWidth}
+      r={-edgeWidth}
+      b={-edgeWidth}
+      rounded={shape.control}
+      borderWidth={2}
+      borderColor="primary"
+      pointerEvents="none"
+    />
   )
 }

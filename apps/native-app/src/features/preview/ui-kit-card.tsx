@@ -1,7 +1,10 @@
 import ArrowLeft from "lucide-react-native/icons/arrow-left"
+import Bell from "lucide-react-native/icons/bell"
 import Check from "lucide-react-native/icons/check"
 import ChevronRight from "lucide-react-native/icons/chevron-right"
 import Plus from "lucide-react-native/icons/plus"
+import Store from "lucide-react-native/icons/store"
+import Trash2 from "lucide-react-native/icons/trash-2"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
 import { useState } from "react"
 import { Text, View } from "tamagui"
@@ -12,7 +15,13 @@ import { NotFoundCard } from "../../components/not-found-card.tsx"
 import { OptionToggleGroup } from "../../components/option-toggle-group.tsx"
 import { PasswordTextarea } from "../../components/password-textarea.tsx"
 import { SearchInput } from "../../components/search-input.tsx"
+import { ListGroupLabel, RowTile, Section } from "../../components/section.tsx"
+import {
+  SettingsTile,
+  SettingsTileList,
+} from "../../components/settings-tile.tsx"
 import { SuccessPanel } from "../../components/success-panel.tsx"
+import { SwitchRow } from "../../components/switch-row.tsx"
 import {
   Alert,
   AlertAction,
@@ -46,11 +55,13 @@ import {
 } from "../../components/ui/dialog.tsx"
 import {
   Field,
+  FieldContent,
   FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
   FieldSeparator,
+  FieldTitle,
 } from "../../components/ui/field.tsx"
 import { Icon } from "../../components/ui/icon.tsx"
 import { Input } from "../../components/ui/input.tsx"
@@ -60,6 +71,7 @@ import {
   InputOTPSeparator,
   InputOTPSlot,
 } from "../../components/ui/input-otp.tsx"
+import { RadioGroup, RadioGroupItem } from "../../components/ui/radio-group.tsx"
 import {
   Select,
   SelectContent,
@@ -314,24 +326,6 @@ export function UiKitCard() {
           <AlertDescription>Alert description</AlertDescription>
         </Alert>
       ))}
-      <VerticalNav
-        title="VERTICAL NAV"
-        items={[
-          {
-            kind: "button",
-            label: "Button row",
-            icon: <Icon icon={Plus} size={20} color="muted-foreground" />,
-          },
-          {
-            kind: "static",
-            label: "Static row with action",
-            action: <Badge label="Badge" />,
-          },
-          { kind: "href", label: "External link", href: "https://finito.fit" },
-        ]}
-      />
-      <VerticalNav items={[]} empty="Empty list" />
-      <ListSkeleton rows={3} title="LIST SKELETON" />
       <Card>
         <CardContent gap={8}>
           <DetailRow label="Detail row" value="Value" />
@@ -434,6 +428,128 @@ export function UiKitCard() {
           <Text>No footer</Text>
         </CardContent>
       </Card>
+    </View>
+  )
+}
+
+/**
+ * Dev-only: design/0005's grouped blocks on the page, as a screen stacks
+ * them: sections headed from outside, rows split by rules, icon tiles, group
+ * labels, switch rows, choice cards and a destructive end action.
+ */
+export function UiKitSections() {
+  const [on, setOn] = useState(true)
+  const [choice, setChoice] = useState<"a" | "b">("a")
+  return (
+    <View gap={24}>
+      <VerticalNav
+        title="Vertical nav"
+        titleAction={<Button variant="link" size="xs" label="See all" />}
+        items={[
+          {
+            kind: "button",
+            label: "Accent tile",
+            icon: <RowTile icon={Store} tone="accent" />,
+          },
+          {
+            kind: "button",
+            label: "Neutral tile",
+            icon: <RowTile icon={Bell} />,
+          },
+          {
+            kind: "static",
+            label: "Static row with action",
+            action: <Badge label="Badge" />,
+          },
+          {
+            kind: "href",
+            label: "Grouped link",
+            href: "https://finito.fit",
+            group: "A group",
+          },
+          {
+            kind: "button",
+            label: "Same group",
+            icon: <Icon icon={Plus} size={20} color="muted-foreground" />,
+            group: "A group",
+          },
+        ]}
+      />
+      <VerticalNav items={[]} empty="Empty list" />
+      <ListSkeleton rows={3} title="List skeleton" />
+      <Section title="Settings list" footnote="A footnote under the block.">
+        <SettingsTileList>
+          <SwitchRow
+            label="Switch row"
+            description="With a description"
+            icon={Bell}
+            iconTile="accent"
+            checked={on}
+            onCheckedChange={setOn}
+          />
+          <SwitchRow
+            label="Inverse switch row"
+            checked={!on}
+            onCheckedChange={(next) => setOn(!next)}
+          />
+          <ListGroupLabel>Group label</ListGroupLabel>
+          <SettingsTile
+            icon={Store}
+            iconTile="neutral"
+            title="Settings tile"
+            description="Its description"
+            trailing={<Badge variant="secondary" label="Badge" />}
+          />
+          <SettingsTile title="Plain tile" description="No icon" />
+        </SettingsTileList>
+      </Section>
+      <Section title="Choice">
+        <Card>
+          <CardContent>
+            <RadioGroup
+              aria-label="Choice"
+              value={choice}
+              onValueChange={setChoice}
+            >
+              {(["a", "b"] as const).map((value) => (
+                <FieldLabel key={value}>
+                  <Field orientation="horizontal" gap={12}>
+                    <RadioGroupItem value={value} />
+                    <FieldContent>
+                      <FieldTitle>{`Choice card ${value}`}</FieldTitle>
+                      <FieldDescription>Its description</FieldDescription>
+                    </FieldContent>
+                  </Field>
+                </FieldLabel>
+              ))}
+            </RadioGroup>
+          </CardContent>
+        </Card>
+      </Section>
+      <Section title="Plain radios">
+        <Card>
+          <CardContent>
+            <RadioGroup
+              aria-label="Plain"
+              value={choice}
+              onValueChange={setChoice}
+            >
+              {(["a", "b"] as const).map((value) => (
+                <View key={value} flexDirection="row" gap={12} items="center">
+                  <RadioGroupItem value={value} aria-label={`Radio ${value}`} />
+                  <Text>{`Radio ${value}`}</Text>
+                </View>
+              ))}
+            </RadioGroup>
+          </CardContent>
+        </Card>
+      </Section>
+      <Button
+        variant="ghost"
+        labelColor="destructive"
+        iconStart={Trash2}
+        label="Delete (end of a detail screen)"
+      />
     </View>
   )
 }

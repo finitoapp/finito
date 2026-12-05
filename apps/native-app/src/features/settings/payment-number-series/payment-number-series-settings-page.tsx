@@ -21,13 +21,8 @@ import { FadeHeader } from "../../../components/fade-header.tsx"
 import { InlineEditField } from "../../../components/inline-edit-field.tsx"
 import { OptionToggleGroup } from "../../../components/option-toggle-group.tsx"
 import { Screen } from "../../../components/screen.tsx"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card.tsx"
+import { Section } from "../../../components/section.tsx"
+import { Card, CardContent } from "../../../components/ui/card.tsx"
 import { Field, FieldGroup, FieldLabel } from "../../../components/ui/field.tsx"
 import { useEvoluQuery } from "../../../hooks/use-evolu-query.ts"
 import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
@@ -66,45 +61,42 @@ function LastNumberSection() {
     })
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          {t("settings.paymentNumberSeries.lastNumber.title")}
-        </CardTitle>
-        <CardDescription>
-          {t("settings.paymentNumberSeries.lastNumber.description")}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <FieldGroup>
-          <InlineEditField
-            label={t(
-              "settings.paymentNumberSeries.lastNumber.serialNumber.label"
-            )}
-            description={t(
-              "settings.paymentNumberSeries.lastNumber.serialNumber.description"
-            )}
-            keyboardType="number-pad"
-            defaultValue={serialNumber}
-            codec={nonNegativeIntegerCodec}
-            errorKey="settings.paymentNumberSeries.lastNumber.serialNumber.invalid"
-            onSave={(next) => save({ serialNumber: next, date })}
-          />
-          <InlineEditField
-            label={t("settings.paymentNumberSeries.lastNumber.date.label")}
-            description={t(
-              "settings.paymentNumberSeries.lastNumber.date.description"
-            )}
-            placeholder="yyyy-MM-dd"
-            keyboardType="numbers-and-punctuation"
-            defaultValue={date}
-            codec={optionalDateCodec}
-            errorKey="settings.paymentNumberSeries.lastNumber.date.invalid"
-            onSave={(next) => save({ serialNumber, date: next })}
-          />
-        </FieldGroup>
-      </CardContent>
-    </Card>
+    <Section
+      title={t("settings.paymentNumberSeries.lastNumber.title")}
+      footnote={t("settings.paymentNumberSeries.lastNumber.description")}
+    >
+      <Card>
+        <CardContent>
+          <FieldGroup>
+            <InlineEditField
+              label={t(
+                "settings.paymentNumberSeries.lastNumber.serialNumber.label"
+              )}
+              description={t(
+                "settings.paymentNumberSeries.lastNumber.serialNumber.description"
+              )}
+              keyboardType="number-pad"
+              defaultValue={serialNumber}
+              codec={nonNegativeIntegerCodec}
+              errorKey="settings.paymentNumberSeries.lastNumber.serialNumber.invalid"
+              onSave={(next) => save({ serialNumber: next, date })}
+            />
+            <InlineEditField
+              label={t("settings.paymentNumberSeries.lastNumber.date.label")}
+              description={t(
+                "settings.paymentNumberSeries.lastNumber.date.description"
+              )}
+              placeholder="yyyy-MM-dd"
+              keyboardType="numbers-and-punctuation"
+              defaultValue={date}
+              codec={optionalDateCodec}
+              errorKey="settings.paymentNumberSeries.lastNumber.date.invalid"
+              onSave={(next) => save({ serialNumber, date: next })}
+            />
+          </FieldGroup>
+        </CardContent>
+      </Card>
+    </Section>
   )
 }
 
@@ -154,66 +146,65 @@ function SeriesFormatSection() {
     }))
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("settings.paymentNumberSeries.form.title")}</CardTitle>
-        <CardDescription>
-          {t("settings.paymentNumberSeries.form.description")}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <FieldGroup>
-          <InlineEditField
-            label={t("settings.paymentNumberSeries.serialNumberDigits.label")}
-            description={t(
-              "settings.paymentNumberSeries.serialNumberDigits.description"
-            )}
-            keyboardType="number-pad"
-            defaultValue={series.serialNumberDigits}
-            codec={positiveIntegerCodec}
-            errorKey="settings.paymentNumberSeries.serialNumberDigits.invalid"
-            onSave={(serialNumberDigits) => save({ serialNumberDigits })}
-          />
-          <InlineEditField
-            label={t("settings.paymentNumberSeries.prefix.label")}
-            description={t("settings.paymentNumberSeries.prefix.description")}
-            defaultValue={series.prefix}
-            codec={optionalTextCodec}
-            errorKey="settings.paymentNumberSeries.prefix.invalid"
-            onSave={(prefix) => save({ prefix })}
-          />
-          <Field>
-            <FieldLabel>
-              {t("settings.paymentNumberSeries.year.label")}
-            </FieldLabel>
-            <OptionToggleGroup
-              value={year.value}
-              options={options(yearFormatOptions)}
-              onChange={(value) => void year.choose(value)}
+    <Section
+      title={t("settings.paymentNumberSeries.form.title")}
+      footnote={t("settings.paymentNumberSeries.form.description")}
+    >
+      <Card>
+        <CardContent>
+          <FieldGroup>
+            <InlineEditField
+              label={t("settings.paymentNumberSeries.serialNumberDigits.label")}
+              description={t(
+                "settings.paymentNumberSeries.serialNumberDigits.description"
+              )}
+              keyboardType="number-pad"
+              defaultValue={series.serialNumberDigits}
+              codec={positiveIntegerCodec}
+              errorKey="settings.paymentNumberSeries.serialNumberDigits.invalid"
+              onSave={(serialNumberDigits) => save({ serialNumberDigits })}
             />
-          </Field>
-          <Field>
-            <FieldLabel>
-              {t("settings.paymentNumberSeries.month.label")}
-            </FieldLabel>
-            <OptionToggleGroup
-              value={month.value}
-              options={options(monthFormatOptions)}
-              onChange={(value) => void month.choose(value)}
+            <InlineEditField
+              label={t("settings.paymentNumberSeries.prefix.label")}
+              description={t("settings.paymentNumberSeries.prefix.description")}
+              defaultValue={series.prefix}
+              codec={optionalTextCodec}
+              errorKey="settings.paymentNumberSeries.prefix.invalid"
+              onSave={(prefix) => save({ prefix })}
             />
-          </Field>
-          <Field>
-            <FieldLabel>
-              {t("settings.paymentNumberSeries.day.label")}
-            </FieldLabel>
-            <OptionToggleGroup
-              value={day.value}
-              options={options(dayFormatOptions)}
-              onChange={(value) => void day.choose(value)}
-            />
-          </Field>
-        </FieldGroup>
-      </CardContent>
-    </Card>
+            <Field>
+              <FieldLabel>
+                {t("settings.paymentNumberSeries.year.label")}
+              </FieldLabel>
+              <OptionToggleGroup
+                value={year.value}
+                options={options(yearFormatOptions)}
+                onChange={(value) => void year.choose(value)}
+              />
+            </Field>
+            <Field>
+              <FieldLabel>
+                {t("settings.paymentNumberSeries.month.label")}
+              </FieldLabel>
+              <OptionToggleGroup
+                value={month.value}
+                options={options(monthFormatOptions)}
+                onChange={(value) => void month.choose(value)}
+              />
+            </Field>
+            <Field>
+              <FieldLabel>
+                {t("settings.paymentNumberSeries.day.label")}
+              </FieldLabel>
+              <OptionToggleGroup
+                value={day.value}
+                options={options(dayFormatOptions)}
+                onChange={(value) => void day.choose(value)}
+              />
+            </Field>
+          </FieldGroup>
+        </CardContent>
+      </Card>
+    </Section>
   )
 }
