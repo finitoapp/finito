@@ -227,6 +227,64 @@ export const testNonPayerDocumentContent = (
   }
 }
 
+export const testReceiptWithoutBuyerContent = (
+  content: Partial<SaleDocumentContent> = {}
+): SaleDocumentContent =>
+  testDocumentContent({
+    kind: "receiptWithoutBuyer",
+    number: "K7QM-2027-000041",
+    lines: [
+      {
+        itemId: null,
+        catalogItemId: null,
+        name: "Zboží a služby",
+        quantity: 1,
+        unitAmount: 2_500_000,
+        amount: 2_500_000,
+        discount: 0,
+        ratePercentage: null,
+        rateName: null,
+      },
+    ],
+    recap: [],
+    goodsTotal: 2_500_000,
+    paid: 2_500_000,
+    ...content,
+  })
+
+export const testTaxDocumentReplacingReceiptContent = (
+  content: Partial<SaleDocumentContent> = {}
+): SaleDocumentContent => {
+  const receipt = testReceiptWithoutBuyerContent()
+  return {
+    ...receipt,
+    kind: "fullTaxDocument",
+    number: "K7QM-2027-000047",
+    replacedNumber: receipt.number,
+    buyer: {
+      name: "Firma a.s.",
+      seat: "Dlouhá 1, 110 00 Praha 1",
+      dic: "CZ12345678",
+    },
+    lines: receipt.lines.map((line) => ({
+      ...line,
+      unitAmountWithoutVat: 2_066_116,
+      ratePercentage: 2100,
+      rateName: "Základní",
+    })),
+    recap: [
+      {
+        ratePercentage: 2100,
+        rateName: "Základní",
+        base: 2_066_116,
+        tax: 433_884,
+        total: 2_500_000,
+      },
+    ],
+    ...content,
+  }
+}
+
 export const testCorrectiveDocumentContent = (
   content: Partial<CorrectiveDocumentContent> = {}
 ): CorrectiveDocumentContent => {
@@ -279,9 +337,11 @@ export const testIssuedDocumentRow = (
   {
     refundId = null,
     originalDocumentId = null,
+    replacedDocumentId = null,
   }: {
     readonly refundId?: RefundId | null
     readonly originalDocumentId?: TaxDocumentId | null
+    readonly replacedDocumentId?: TaxDocumentId | null
   } = {}
 ) => ({
   id: testDocumentId(content.number),
@@ -292,6 +352,7 @@ export const testIssuedDocumentRow = (
   contentJson: z.encode(TaxDocumentContentJson, content),
   refundId,
   originalDocumentId,
+  replacedDocumentId,
 })
 
 export const testRefundCorrectionFactsRow = ({

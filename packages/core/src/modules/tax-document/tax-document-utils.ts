@@ -395,8 +395,8 @@ export interface IssuedDocument<
 
 export interface DocumentOfPayment extends IssuedDocument<SaleDocumentContent> {
   readonly corrections: ReadonlyArray<IssuedDocument<CorrectiveDocumentContent>>
-  readonly isCancelled: boolean
   readonly isCancellable: boolean
+  readonly replacedByNumber: string | null
 }
 
 export interface TaxDocumentOfPayment {
@@ -405,6 +405,7 @@ export interface TaxDocumentOfPayment {
   readonly contentJson: string
   readonly refundId: RefundId | null
   readonly originalDocumentId: TaxDocumentId | null
+  readonly replacedDocumentId: TaxDocumentId | null
 }
 
 export type UnissuedDocumentView =
@@ -418,6 +419,12 @@ export type UnissuedDocumentView =
       readonly issueHereFrom: TimestampMs | null
     }
 
+export type ReceiptReplacement =
+  | { readonly type: "none" }
+  | { readonly type: "offered"; readonly receiptId: TaxDocumentId }
+  | { readonly type: "issueOutsideApp" }
+  | { readonly type: "correctOutsideApp" }
+
 export type PaymentDocumentsView =
   | UnissuedDocumentView
   | {
@@ -428,6 +435,7 @@ export type PaymentDocumentsView =
       readonly moneyWithoutDocument: number
       readonly surplusCorrections: ReadonlyArray<string>
       readonly owed: UnissuedDocumentView
+      readonly receiptReplacement: ReceiptReplacement
     }
 
 export const owedDocument = (
@@ -447,18 +455,30 @@ export const cancelledDocumentIds = (
     )
   )
 
+const replacedDocumentIds = (
+  documents: ReadonlyArray<Pick<TaxDocumentOfPayment, "replacedDocumentId">>
+): ReadonlySet<TaxDocumentId> =>
+  new Set(
+    documents.flatMap((document) =>
+      document.replacedDocumentId === null ? [] : [document.replacedDocumentId]
+    )
+  )
+
 export const standingDocumentRows = <
   Row extends Pick<
     TaxDocumentOfPayment,
-    "id" | "refundId" | "originalDocumentId"
+    "id" | "refundId" | "originalDocumentId" | "replacedDocumentId"
   >,
 >(
   documents: ReadonlyArray<Row>
 ): ReadonlyArray<Row> => {
   const cancelled = cancelledDocumentIds(documents)
+  const replaced = replacedDocumentIds(documents)
   return documents.filter(
     (document) =>
-      document.originalDocumentId === null && !cancelled.has(document.id)
+      document.originalDocumentId === null &&
+      !cancelled.has(document.id) &&
+      !replaced.has(document.id)
   )
 }
 
@@ -500,6 +520,68 @@ export const cancellableDocumentIds = (
       )
       .map((document) => document.id)
   )
+}
+
+interface StandingReceiptWithoutBuyer {
+  readonly id: TaxDocumentId
+  readonly content: SaleDocumentContent
+  readonly isReplaceable: boolean
+}
+
+export const soleStandingReceiptWithoutBuyer = (
+  documents: ReadonlyArray<TaxDocumentOfPayment>
+): StandingReceiptWithoutBuyer | null => {
+  const [receipt, ...otherStanding] = standingDocumentRows(documents)
+  if (receipt === undefined || otherStanding.length > 0) return null
+  const content = readSaleDocumentContent(receipt.contentJson)
+  if (content?.kind !== "receiptWithoutBuyer") return null
+  const isCorrected = documents.some(
+    (document) => document.originalDocumentId === receipt.id
+  )
+  return { id: receipt.id, content, isReplaceable: !isCorrected }
+}
+
+export const draftTaxDocumentReplacing = (
+  receipt: Pick<SaleDocumentContent, "number" | "goodsTotal">,
+  facts: PaymentDocumentFacts,
+  buyer: DocumentBuyer
+): {
+  readonly input: TaxDocumentInput
+  readonly draft: SaleDocumentDraft
+} | null => {
+  if (facts.input === null) return null
+  const input = { ...facts.input, buyer }
+  const state = derivePaymentDocumentState({ ...facts, input })
+  return state.type === "due" &&
+    state.draft.kind === "fullTaxDocument" &&
+    state.draft.goodsTotal === receipt.goodsTotal
+    ? { input, draft: { ...state.draft, replacedNumber: receipt.number } }
+    : null
+}
+
+const anyBuyer: DocumentBuyer = { name: "-", seat: "-", dic: null }
+
+const deriveReceiptReplacement = (
+  documents: ReadonlyArray<TaxDocumentOfPayment>,
+  facts: PaymentDocumentFacts
+): ReceiptReplacement => {
+  const replaced = replacedDocumentIds(documents)
+  const refundCorrectedAReplacedReceipt = documents.some(
+    (document) =>
+      document.refundId !== null &&
+      document.originalDocumentId !== null &&
+      replaced.has(document.originalDocumentId)
+  )
+  if (refundCorrectedAReplacedReceipt) return { type: "correctOutsideApp" }
+
+  const receipt = soleStandingReceiptWithoutBuyer(documents)
+  if (receipt === null) return { type: "none" }
+  const saveAnswersToUpdateTheApp = facts.unreadableInput
+  const canBeDrafted =
+    draftTaxDocumentReplacing(receipt.content, facts, anyBuyer) !== null
+  return receipt.isReplaceable && (canBeDrafted || saveAnswersToUpdateTheApp)
+    ? { type: "offered", receiptId: receipt.id }
+    : { type: "issueOutsideApp" }
 }
 
 export const byCodeUnits = (earlier: string, later: string): number =>
@@ -615,8 +697,21 @@ export const derivePaymentDocumentsView = ({
       ? []
       : [{ originalDocumentId: document.originalDocumentId, correction }]
   })
-  const cancelledIds = cancelledDocumentIds(documents)
   const cancellableIds = cancellableDocumentIds(documents)
+  const standingIds = new Set(
+    standingDocumentRows(documents).map((document) => document.id)
+  )
+  const numberOfReplacement = (receiptId: TaxDocumentId): string | null => {
+    const replacements = originals.filter(
+      (document) => document.replacedDocumentId === receiptId
+    )
+    const replacement =
+      replacements.find((document) => standingIds.has(document.id)) ??
+      replacements[0]
+    return replacement === undefined
+      ? null
+      : (readSaleDocumentContent(replacement.contentJson)?.number ?? null)
+  }
   const issued = originals.flatMap(
     (document): ReadonlyArray<DocumentOfPayment> => {
       const original = readOriginal(document, salesOfPayment)
@@ -628,8 +723,8 @@ export const derivePaymentDocumentsView = ({
               corrections: corrections
                 .filter((entry) => entry.originalDocumentId === document.id)
                 .map((entry) => entry.correction),
-              isCancelled: cancelledIds.has(document.id),
               isCancellable: cancellableIds.has(document.id),
+              replacedByNumber: numberOfReplacement(document.id),
             },
           ]
     }
@@ -639,8 +734,10 @@ export const derivePaymentDocumentsView = ({
     issued.length +
     correctionRows.length -
     corrections.length
-  const readableStanding = issued.filter((document) => !document.isCancelled)
-  const standingDocuments = standingDocumentRows(documents).length
+  const readableStanding = issued.filter((document) =>
+    standingIds.has(document.id)
+  )
+  const standingDocuments = standingIds.size
   const surplus = surplusCorrectionIds(documents)
   return {
     type: "issued",
@@ -662,6 +759,7 @@ export const derivePaymentDocumentsView = ({
         .map((correction) => correction.content.number)
     ),
     owed: standingDocuments === 0 ? owed() : { type: "none" },
+    receiptReplacement: deriveReceiptReplacement(documents, facts),
   }
 }
 

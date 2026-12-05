@@ -153,6 +153,9 @@ the merchant may have corrected its document outside the app.
   platby". Money above the goods comes back once, whatever kind the earlier
   refunds were and in whatever order their corrective documents are
   issued.
+- Since `tax-document/0022` a receipt without a buyer that a tax document
+  replaced no longer stands either, so a refund recorded after it is
+  corrected against the tax document.
 
 ## Enforced by
 

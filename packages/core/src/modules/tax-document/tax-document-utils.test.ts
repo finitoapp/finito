@@ -11,7 +11,9 @@ import {
   testIssuedDocumentRow,
   testPaymentDocumentFactsRow,
   testPhone,
+  testReceiptWithoutBuyerContent,
   testStandardRate,
+  testTaxDocumentReplacingReceiptContent,
   testTill,
   testTransactionId,
 } from "../../testing/tax-documents.ts"
@@ -25,6 +27,7 @@ import {
   TimestampMs,
 } from "../shared/schema.ts"
 import type { PaymentDocumentFactsRow } from "./tax-document-queries.ts"
+import { documentText } from "./tax-document-text.ts"
 import type {
   CorrectiveDocumentContent,
   GivenBuyer,
@@ -39,10 +42,14 @@ import {
   derivePaymentDocumentsView,
   documentEetCode,
   documentMarksAt,
+  draftTaxDocumentReplacing,
   issueHereFrom,
   itemsToName,
   offersIssueHere,
+  readSaleDocumentContent,
   registeredBuyer,
+  soleStandingReceiptWithoutBuyer,
+  standingDocumentRows,
   surplusCorrectionIds,
   TaxDocumentInputJson,
   toPaymentDocumentFacts,
@@ -868,7 +875,6 @@ describe("derivePaymentDocumentsView", () => {
               eetCode: null,
             },
           ],
-          isCancelled: false,
         },
       ],
       standingDocuments: 1,
@@ -911,10 +917,10 @@ describe("derivePaymentDocumentsView", () => {
     ).toMatchObject({
       type: "issued",
       documents: [
-        { content: { number: "K7QM-2027-000042" }, isCancelled: false },
+        { content: { number: "K7QM-2027-000042" }, isCancellable: false },
         {
           content: { number: "B2XR-2027-000007" },
-          isCancelled: true,
+          isCancellable: false,
           corrections: [
             {
               content: { number: "B2XR-2027-000008", reason: "duplicate" },
@@ -1109,6 +1115,315 @@ describe("derivePaymentDocumentsView", () => {
         }),
       })
     ).toEqual({ type: "none" })
+  })
+})
+
+const firma = testTaxDocumentReplacingReceiptContent().buyer ?? {
+  name: "",
+  seat: "",
+  dic: null,
+}
+
+const partyOf25000 = (
+  row: Parameters<typeof testPaymentDocumentFactsRow>[0] = {},
+  account: Parameters<typeof testAccountDocumentFacts>[0] = {}
+) =>
+  keypadSale(
+    {
+      amount: NonNegativeInteger(2_500_000),
+      claims: [testFactsRowClaim("card", { amount: 2_500_000 })],
+      inputJson: z.encode(TaxDocumentInputJson, {
+        deviceId: testPhone,
+        givenAt: TimestampMs(2_500),
+        lineRates: [],
+        buyer: "none",
+      }),
+      ...row,
+    },
+    { vatPayer: true, ...account }
+  )
+
+const partysReceiptContent = testReceiptWithoutBuyerContent()
+
+const partysReceipt = testIssuedDocumentRow(partysReceiptContent, testPhone)
+
+const partysTaxDocument = testIssuedDocumentRow(
+  testTaxDocumentReplacingReceiptContent(),
+  testPhone,
+  { replacedDocumentId: partysReceipt.id }
+)
+
+const refundOfTheReceipt = testIssuedDocumentRow(
+  testCorrectiveDocumentContent({
+    kind: "refundReceipt",
+    number: "K7QM-2027-000044",
+    originalNumber: "K7QM-2027-000041",
+  }),
+  testPhone,
+  {
+    refundId: createIdFromString<"Refund">("refund") as RefundId,
+    originalDocumentId: partysReceipt.id,
+  }
+)
+
+describe("standingDocumentRows", () => {
+  test("a receipt a tax document replaced no longer stands, and the tax document does", () => {
+    expect(
+      standingDocumentRows([partysReceipt, partysTaxDocument]).map(
+        (document) => document.id
+      )
+    ).toEqual([partysTaxDocument.id])
+  })
+
+  test("a document an earlier version wrote, which names no receipt in its row or its content, still reads, stands and prints no Nahrazuje", () => {
+    const { replacedNumber: _, ...asAnEarlierVersionWroteIt } =
+      testTaxDocumentReplacingReceiptContent()
+    const written = {
+      ...partysTaxDocument,
+      contentJson: JSON.stringify(asAnEarlierVersionWroteIt),
+      replacedDocumentId: null,
+    }
+    const content = readSaleDocumentContent(written.contentJson)
+
+    expect(content).toMatchObject({ kind: "fullTaxDocument" })
+    expect(standingDocumentRows([written])).toEqual([written])
+    expect(
+      content === null
+        ? []
+        : documentText(content, null).facts.map((fact) => fact.label)
+    ).toEqual(["Číslo", "Vystaveno"])
+  })
+})
+
+describe("soleStandingReceiptWithoutBuyer", () => {
+  test("is the receipt without a buyer that is the payment's only standing document, and it can be replaced", () => {
+    expect(soleStandingReceiptWithoutBuyer([partysReceipt])).toMatchObject({
+      id: partysReceipt.id,
+      content: { number: "K7QM-2027-000041" },
+      isReplaceable: true,
+    })
+  })
+
+  test("cannot be replaced once a refund corrected it", () => {
+    expect(
+      soleStandingReceiptWithoutBuyer([partysReceipt, refundOfTheReceipt])
+    ).toMatchObject({ id: partysReceipt.id, isReplaceable: false })
+  })
+
+  test("is none while two documents stand", () => {
+    const duplicate = testIssuedDocumentRow(
+      testReceiptWithoutBuyerContent({ number: "B2XR-2027-000007" }),
+      testTill
+    )
+
+    expect(
+      soleStandingReceiptWithoutBuyer([partysReceipt, duplicate])
+    ).toBeNull()
+  })
+
+  test("is the receipt left standing once the other of two receipts was cancelled, and none once both were", () => {
+    const duplicate = testIssuedDocumentRow(
+      testReceiptWithoutBuyerContent({ number: "B2XR-2027-000007" }),
+      testTill
+    )
+    const cancelOf = (number: string, originalDocumentId: TaxDocumentId) =>
+      testIssuedDocumentRow(
+        testCorrectiveDocumentContent({
+          kind: "refundReceipt",
+          number,
+          reason: "duplicate",
+          refundMethod: null,
+        }),
+        testTill,
+        { originalDocumentId }
+      )
+    const duplicateCancelled = [
+      partysReceipt,
+      duplicate,
+      cancelOf("B2XR-2027-000008", duplicate.id),
+    ]
+
+    expect(soleStandingReceiptWithoutBuyer(duplicateCancelled)).toMatchObject({
+      id: partysReceipt.id,
+      isReplaceable: true,
+    })
+    expect(
+      soleStandingReceiptWithoutBuyer([
+        ...duplicateCancelled,
+        cancelOf("B2XR-2027-000009", partysReceipt.id),
+      ])
+    ).toBeNull()
+  })
+
+  test("is none for a simplified document, a non-payer's receipt, a full tax document and a receipt already replaced", () => {
+    expect(soleStandingReceiptWithoutBuyer([payersDocument])).toBeNull()
+    expect(
+      soleStandingReceiptWithoutBuyer([
+        testIssuedDocumentRow(testDocumentContent({ kind: "receipt" })),
+      ])
+    ).toBeNull()
+    expect(
+      soleStandingReceiptWithoutBuyer([
+        testIssuedDocumentRow(testTaxDocumentReplacingReceiptContent()),
+      ])
+    ).toBeNull()
+    expect(
+      soleStandingReceiptWithoutBuyer([partysReceipt, partysTaxDocument])
+    ).toBeNull()
+  })
+})
+
+describe("draftTaxDocumentReplacing", () => {
+  test("drafts a full tax document for the buyer that names the receipt, each line at its rate, and gives the buyer in place of none", () => {
+    expect(
+      draftTaxDocumentReplacing(partysReceiptContent, partyOf25000(), firma)
+    ).toMatchObject({
+      input: { deviceId: testPhone, lineRates: [], buyer: firma },
+      draft: {
+        kind: "fullTaxDocument",
+        replacedNumber: "K7QM-2027-000041",
+        buyer: firma,
+        lines: [{ ratePercentage: 2100, unitAmountWithoutVat: 2_066_116 }],
+        recap: [{ base: 2_066_116, tax: 433_884, total: 2_500_000 }],
+        goodsTotal: 2_500_000,
+      },
+    })
+  })
+
+  test("drafts none once the account stopped being a VAT payer, or the rate of a line was removed", () => {
+    expect(
+      draftTaxDocumentReplacing(
+        partysReceiptContent,
+        partyOf25000({}, { vatPayer: false }),
+        firma
+      )
+    ).toBeNull()
+    expect(
+      draftTaxDocumentReplacing(
+        partysReceiptContent,
+        { ...partyOf25000(), taxRates: [] },
+        firma
+      )
+    ).toBeNull()
+  })
+
+  test("drafts none when the goods no longer add up to the receipt's total", () => {
+    expect(
+      draftTaxDocumentReplacing(
+        { ...partysReceiptContent, goodsTotal: 2_400_000 },
+        partyOf25000(),
+        firma
+      )
+    ).toBeNull()
+  })
+
+  test("drafts none for a payment whose input has not arrived", () => {
+    expect(
+      draftTaxDocumentReplacing(
+        partysReceiptContent,
+        partyOf25000({ inputJson: null }),
+        firma
+      )
+    ).toBeNull()
+  })
+})
+
+describe("derivePaymentDocumentsView: a tax document after a receipt without a buyer", () => {
+  const partysView = (
+    documents: ReadonlyArray<ReturnType<typeof testIssuedDocumentRow>>,
+    facts = partyOf25000()
+  ) => view({ documents, facts })
+
+  test("offers a tax document for the receipt that is the payment's only document", () => {
+    expect(partysView([partysReceipt])).toMatchObject({
+      receiptReplacement: { type: "offered", receiptId: partysReceipt.id },
+    })
+  })
+
+  test("offers none for a simplified document or a full tax document", () => {
+    expect(view({ documents: [payersDocument] })).toMatchObject({
+      receiptReplacement: { type: "none" },
+    })
+    expect(
+      partysView([
+        testIssuedDocumentRow(testTaxDocumentReplacingReceiptContent()),
+      ])
+    ).toMatchObject({ receiptReplacement: { type: "none" } })
+  })
+
+  test("shows the receipt and the tax document that replaced it as one standing document, with no cancel and no second offer", () => {
+    expect(partysView([partysReceipt, partysTaxDocument])).toMatchObject({
+      documents: [
+        {
+          content: { number: "K7QM-2027-000041" },
+          replacedByNumber: "K7QM-2027-000047",
+          isCancellable: false,
+        },
+        {
+          content: { number: "K7QM-2027-000047" },
+          replacedByNumber: null,
+          isCancellable: false,
+        },
+      ],
+      standingDocuments: 1,
+      moneyWithoutDocument: 0,
+      owed: { type: "none" },
+      receiptReplacement: { type: "none" },
+    })
+  })
+
+  test("two tax documents two devices issued for one receipt both stand, and each can be cancelled", () => {
+    const tabletsTaxDocument = testIssuedDocumentRow(
+      testTaxDocumentReplacingReceiptContent({ number: "B2XR-2027-000003" }),
+      testTill,
+      { replacedDocumentId: partysReceipt.id }
+    )
+
+    expect(
+      partysView([partysReceipt, partysTaxDocument, tabletsTaxDocument])
+    ).toMatchObject({
+      documents: [
+        { replacedByNumber: "K7QM-2027-000047", isCancellable: false },
+        { isCancellable: true },
+        { isCancellable: true },
+      ],
+      standingDocuments: 2,
+    })
+  })
+
+  test("sends a receipt a refund corrected outside the app", () => {
+    expect(partysView([partysReceipt, refundOfTheReceipt])).toMatchObject({
+      receiptReplacement: { type: "issueOutsideApp" },
+    })
+  })
+
+  test("sends a receipt whose tax document would not match it outside the app", () => {
+    expect(
+      partysView([partysReceipt], partyOf25000({}, { vatPayer: false }))
+    ).toMatchObject({ receiptReplacement: { type: "issueOutsideApp" } })
+    expect(
+      partysView([partysReceipt], partyOf25000({ keypadTaxRateId: null }))
+    ).toMatchObject({ receiptReplacement: { type: "issueOutsideApp" } })
+  })
+
+  test("still offers the tax document over an input of a newer app, whose save answers to update the app", () => {
+    expect(
+      partysView(
+        [partysReceipt],
+        partyOf25000({ inputJson: '{"deviceId":"of a newer app"}' })
+      )
+    ).toMatchObject({
+      receiptReplacement: { type: "offered", receiptId: partysReceipt.id },
+    })
+  })
+
+  test("says the tax document is corrected outside the app when a refund corrected the receipt it replaced", () => {
+    expect(
+      partysView([partysReceipt, refundOfTheReceipt, partysTaxDocument])
+    ).toMatchObject({
+      standingDocuments: 1,
+      receiptReplacement: { type: "correctOutsideApp" },
+    })
   })
 })
 

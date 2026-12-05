@@ -20,6 +20,7 @@ import {
   paymentDocumentNotices,
   pressBehindPermission,
   refundDocumentNotices,
+  replaceReceiptRefusal,
 } from "./payment-documents.ts"
 
 const t = createTranslate("en", paykyBrand)
@@ -51,6 +52,7 @@ const issued = (
   moneyWithoutDocument: 0,
   surplusCorrections: [],
   owed: { type: "none" },
+  receiptReplacement: { type: "none" },
   ...view,
 })
 
@@ -87,6 +89,41 @@ describe("paymentDocumentNotices", () => {
     expect(notices(issued({ moneyWithoutDocument: 15_500 }))).toEqual([
       expect.stringMatching(/155.*arrived after the document/u),
     ])
+  })
+
+  test("offers a tax document for a buyer after a receipt without one, with the 15 days", () => {
+    expect(
+      notices(
+        issued({
+          receiptReplacement: {
+            type: "offered",
+            receiptId: "receipt" as TaxDocumentId,
+          },
+        })
+      )
+    ).toEqual([
+      "A buyer who asks for a tax document can still get one for this payment.",
+      "A tax document is due within 15 days of the payment.",
+    ])
+  })
+
+  test("sends a tax document the app cannot issue or correct after a receipt outside the app", () => {
+    expect(
+      notices(issued({ receiptReplacement: { type: "issueOutsideApp" } }))
+    ).toEqual([
+      "A tax document for this payment cannot be issued in the app. If a buyer asks for one, issue it outside the app.",
+    ])
+    expect(
+      notices(issued({ receiptReplacement: { type: "correctOutsideApp" } }))
+    ).toEqual([
+      "A refund was corrected against the receipt a tax document replaced. Correct the tax document outside the app.",
+    ])
+  })
+
+  test("the warning before a receipt without a buyer says a tax document can follow for a buyer", () => {
+    expect(t("paymentDetail.taxDocument.withoutBuyer.warning")).toBe(
+      "Without a buyer the guest gets a receipt that is not a tax document, though one can be issued for a buyer afterwards."
+    )
   })
 
   test("says a payment has two documents and the surplus one is cancelled", () => {
@@ -410,6 +447,29 @@ describe("cancelRefusal", () => {
       )
     ).toBe("paymentDetail.taxDocument.notCancellable")
     expect(cancelRefusal(ok(documentId))).toBeUndefined()
+  })
+})
+
+describe("replaceReceiptRefusal", () => {
+  test("says a receipt that can no longer be replaced is not, that an input of a newer app cannot be changed here, and nothing once the tax document was issued", () => {
+    const receiptId = createIdFromString<"TaxDocument">(
+      "receipt"
+    ) as TaxDocumentId
+    const paymentId = createIdFromString<"Payment">("payment") as PaymentId
+
+    expect(
+      [
+        err({ type: "ReceiptNotReplaceable", receiptId } as const),
+        err({ type: "UnreadableDocumentInput", paymentId } as const),
+      ].map(replaceReceiptRefusal)
+    ).toEqual([
+      "paymentDetail.taxDocument.afterReceipt.notReplaceable",
+      "paymentDetail.taxDocument.inputFromNewerApp",
+    ])
+    expect(t("paymentDetail.taxDocument.afterReceipt.notReplaceable")).toBe(
+      "A tax document can no longer replace this receipt."
+    )
+    expect(replaceReceiptRefusal(ok(receiptId))).toBeUndefined()
   })
 })
 

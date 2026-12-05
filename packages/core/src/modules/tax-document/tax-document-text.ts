@@ -249,6 +249,9 @@ type KindText = Pick<
 const saleText = (document: SaleDocumentContent): KindText => ({
   facts: [
     { label: "Číslo", value: document.number },
+    ...(document.replacedNumber === undefined
+      ? []
+      : [{ label: "Nahrazuje", value: document.replacedNumber }]),
     issuedAt(document),
     ...(document.suppliedOn === null
       ? []

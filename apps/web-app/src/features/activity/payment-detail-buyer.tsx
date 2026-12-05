@@ -1,6 +1,7 @@
 import {
   documentInputRefusal,
   pressBehindPermission,
+  replaceReceiptRefusal,
 } from "@payky/app-shared/payment-documents"
 import {
   type BuyerFormValues,
@@ -12,8 +13,11 @@ import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import {
   giveBuyer,
   issueWithoutBuyer,
+  replaceReceiptWithTaxDocument,
 } from "@payky/core/modules/tax-document/tax-document-actions"
+import type { TaxDocumentId } from "@payky/core/modules/tax-document/tax-document-types"
 import { useAtomValue } from "jotai"
+import { useRef, useState } from "react"
 import { accountAtom } from "@/atoms/account.ts"
 import { Button } from "@/components/ui/button.tsx"
 import {
@@ -144,6 +148,88 @@ export function PaymentDetailBuyer({
         onClick={() => void issueWithout()}
       >
         {t("paymentDetail.taxDocument.withoutBuyer.issue")}
+      </Button>
+    </div>
+  )
+}
+
+export function PaymentDetailReceiptReplacement({
+  receiptId,
+}: {
+  readonly receiptId: TaxDocumentId
+}) {
+  const { t } = useTranslation()
+  const [isOpen, setIsOpen] = useState(false)
+
+  return isOpen ? (
+    <TaxDocumentBuyerForm receiptId={receiptId} />
+  ) : (
+    <Button
+      variant="outline"
+      className="self-start"
+      onClick={() => setIsOpen(true)}
+    >
+      {t("paymentDetail.taxDocument.afterReceipt.issue")}
+    </Button>
+  )
+}
+
+function TaxDocumentBuyerForm({
+  receiptId,
+}: {
+  readonly receiptId: TaxDocumentId
+}) {
+  const { t } = useTranslation()
+  const account = useAtomValue(accountAtom)
+  const { require } = useRequirePermission()
+  const runToast = useRunToast()
+  const form = useBuyerForm({ appRun: useAppRun() })
+  const buyer = buyerToSave(form.values)
+  const [isIssuing, setIsIssuing] = useState(false)
+  const inFlight = useRef(false)
+
+  const release = () => {
+    inFlight.current = false
+    setIsIssuing(false)
+  }
+
+  const issue = async () => {
+    if (buyer === null || inFlight.current) return
+    inFlight.current = true
+    setIsIssuing(true)
+    try {
+      const issued = await pressBehindPermission({
+        permission: "confirm",
+        require,
+        action: "access.action.giveDocumentBuyer",
+        act: () =>
+          runToast(async (run) => {
+            await using issuing = run.create({
+              ...run.deps,
+              deviceId: account.device.id,
+              deviceAccountId: account.id,
+            })
+            return replaceReceiptRefusal(
+              await issuing(replaceReceiptWithTaxDocument({ receiptId, buyer }))
+            )
+          }),
+      })
+      if (issued !== true) release()
+    } catch (error) {
+      release()
+      throw error
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <BuyerFields form={form} />
+      <Button
+        className="self-start"
+        disabled={buyer === null || isIssuing}
+        onClick={() => void issue()}
+      >
+        {t("paymentDetail.taxDocument.buyer.save")}
       </Button>
     </div>
   )

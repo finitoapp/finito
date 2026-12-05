@@ -32,7 +32,9 @@ it last owns the document (`tax-document/0012`).
   - the buyer: its name, its sídlo and an optional DIČ (`giveBuyer`)
   - issuing without a buyer, for a guest who is not a business
     (`issueWithoutBuyer`). Before staff chooses, the detail says that such a
-    document is not a tax document and can never become one.
+    document is not a tax document. Since `tax-document/0022` it adds that
+    one can be issued for a buyer afterwards, where it first said the
+    document could never become one.
 - The answer is the `buyer` key of the payment's input row, the buyer or
   `"none"` (`TaxDocumentInputSchema`). It is optional on read, so a row an
   older version wrote still decodes. A save keeps what another save gave,
@@ -91,8 +93,11 @@ it last owns the document (`tax-document/0012`).
 
 ## Consequences
 
-- A document issued without a buyer cannot become a tax document. A
-  business guest who asks afterwards is served by a refund and a new charge.
+- Until `tax-document/0022` a document issued without a buyer could not
+  become a tax document, and a business guest who asked afterwards was
+  served by a refund and a new charge. Since that record a "Daňový doklad"
+  for a buyer can follow the receipt for the same payment and replaces it,
+  and the warning before issuing without a buyer says that one can follow.
 - The merchant owes the VAT of a supply documented by a receipt without a
   buyer either way and takes it from its sales records. This reading is
   ours, and `tax-documents-leave-experimental` puts it to the tax adviser

@@ -38,6 +38,15 @@ const isStandingDocument = (
           .where("cancel.isDeleted", "is not", sqliteTrue)
       )
     ),
+    expression.not(
+      expression.exists(
+        expression
+          .selectFrom("taxDocument as replacement")
+          .select("replacement.id")
+          .whereRef("replacement.replacedDocumentId", "=", "taxDocument.id")
+          .where("replacement.isDeleted", "is not", sqliteTrue)
+      )
+    ),
   ])
 
 export const taxDocumentsByPaymentIdQuery = cacheQuery((paymentId: PaymentId) =>
@@ -53,6 +62,7 @@ export const taxDocumentsByPaymentIdQuery = cacheQuery((paymentId: PaymentId) =>
         "contentJson",
         "refundId",
         "originalDocumentId",
+        "replacedDocumentId",
       ])
       .where("paymentId", "=", paymentId)
       .where("isDeleted", "is not", sqliteTrue)
@@ -308,6 +318,20 @@ export const paymentDocumentFactsQuery = cacheQuery((paymentId: PaymentId) =>
   )
 )
 
+export const paymentOfDocumentFactsQuery = cacheQuery(
+  (documentId: TaxDocumentId) =>
+    createQuery((db) =>
+      paymentsWithDocumentFacts(db).where(
+        "payment.id",
+        "=",
+        db
+          .selectFrom("taxDocument as chosen")
+          .select("chosen.paymentId")
+          .where("chosen.id", "=", documentId)
+      )
+    )
+)
+
 export const undocumentedPaymentsFactsQuery = createQuery((db) =>
   paymentsWithDocumentFacts(db)
     .where("payment.currency", "=", "CZK")
@@ -366,6 +390,7 @@ export const twiceCorrectedDocumentsQuery = createQuery((db) =>
       "contentJson",
       "refundId",
       "originalDocumentId",
+      "replacedDocumentId",
     ])
     .where("isDeleted", "is not", sqliteTrue)
     .where("paymentId", "is not", null)
@@ -476,6 +501,7 @@ export const documentsBesideDocumentQuery = cacheQuery(
           "contentJson",
           "refundId",
           "originalDocumentId",
+          "replacedDocumentId",
         ])
         .where(
           "paymentId",
@@ -558,6 +584,7 @@ const refundsWithCorrectionFacts = (db: AppDatabase) =>
             "taxDocument.contentJson",
             "taxDocument.refundId",
             "taxDocument.originalDocumentId",
+            "taxDocument.replacedDocumentId",
           ])
           .whereRef("taxDocument.paymentId", "=", "refund.paymentId")
           .where("taxDocument.isDeleted", "is not", sqliteTrue)

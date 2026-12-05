@@ -9,7 +9,10 @@ import {
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import type { RefundId } from "@payky/core/modules/refund/refund-types"
 import { runMutationWithCompletion } from "@payky/core/modules/shared/evolu-utils"
-import { NonNegativeInteger } from "@payky/core/modules/shared/schema"
+import {
+  NonNegativeInteger,
+  TimestampMs,
+} from "@payky/core/modules/shared/schema"
 import {
   cancelSurplusDocument,
   issueTaxDocument,
@@ -17,7 +20,10 @@ import {
 } from "@payky/core/modules/tax-document/tax-document-actions"
 import { createTaxDocumentId } from "@payky/core/modules/tax-document/tax-document-number-utils"
 import { taxDocumentsByPaymentIdQuery } from "@payky/core/modules/tax-document/tax-document-queries"
-import { documentMarksAt } from "@payky/core/modules/tax-document/tax-document-utils"
+import {
+  documentMarksAt,
+  TaxDocumentInputJson,
+} from "@payky/core/modules/tax-document/tax-document-utils"
 import { createInProcessLockManager } from "@payky/core/runtime/in-process-lock-manager"
 import { createTestDeviceAccountDep } from "@payky/core/testing/background-jobs"
 import { issueDocuments } from "@payky/core/testing/documents"
@@ -30,6 +36,8 @@ import {
   testNonPayerDocumentContent,
   testPaymentDocumentFactsRow,
   testPhone,
+  testReceiptWithoutBuyerContent,
+  testTaxDocumentReplacingReceiptContent,
   testTill,
   testTransactionId,
 } from "@payky/core/testing/tax-documents"
@@ -37,6 +45,7 @@ import { act } from "react"
 import { createRoot } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+import { z } from "zod"
 import { PaymentDetailDocuments } from "./payment-detail-documents.tsx"
 import { PaymentDocumentMark } from "./payment-document-mark.tsx"
 
@@ -580,6 +589,104 @@ describe("PaymentDetailDocuments", () => {
         }),
       })
     ).toContain("paymentDetail.taxDocument.broughtLess")
+  })
+
+  describe("after a receipt without a buyer", () => {
+    const afterReceipt = "paymentDetail.taxDocument.afterReceipt"
+    const partyOf25000 = testPaymentDocumentFactsRow({
+      amount: NonNegativeInteger(2_500_000),
+      claims: [testFactsRowClaim("card", { amount: 2_500_000 })],
+      inputJson: z.encode(TaxDocumentInputJson, {
+        deviceId: testPhone,
+        givenAt: TimestampMs(2_500),
+        lineRates: [],
+        buyer: "none",
+      }),
+    })
+    const vatPayer = testAccountDocumentFacts({ vatPayer: true })
+    const receipt = testIssuedDocumentRow(
+      testReceiptWithoutBuyerContent(),
+      testPhone
+    )
+    const taxDocument = testIssuedDocumentRow(
+      testTaxDocumentReplacingReceiptContent(),
+      testPhone,
+      { replacedDocumentId: receipt.id }
+    )
+    const refundOfTheReceipt = testIssuedDocumentRow(
+      testCorrectiveDocumentContent({
+        kind: "refundReceipt",
+        number: "K7QM-2027-000044",
+        originalNumber: "K7QM-2027-000041",
+      }),
+      testPhone,
+      {
+        refundId: createIdFromString<"Refund">("refund") as RefundId,
+        originalDocumentId: receipt.id,
+      }
+    )
+    const offerButton = `${afterReceipt}.issue</button>`
+    const showParty = (documents: ReadonlyArray<unknown>, account = vatPayer) =>
+      show({ documents, facts: partyOf25000, account })
+
+    it("offers a tax document for a buyer and says it is due within 15 days, and still offers it 30 days after the payment", () => {
+      const offered = [
+        `${afterReceipt}.offer`,
+        "paymentDetail.taxDocument.dueWithin15Days",
+        offerButton,
+      ]
+
+      state.now = new Date("2027-03-16T09:05:00.000Z")
+      const nextDay = showParty([receipt])
+      state.now = new Date("2027-04-14T09:05:00.000Z")
+      const aMonthLater = showParty([receipt])
+
+      for (const text of offered) {
+        expect(nextDay).toContain(text)
+        expect(aMonthLater).toContain(text)
+      }
+      expect(nextDay).not.toContain(`${afterReceipt}.issueOutsideApp`)
+    })
+
+    it("shows the receipt and the tax document that replaced it, says on the receipt which document replaced it, and nothing about two documents", () => {
+      const card = showParty([receipt, taxDocument])
+
+      for (const text of [
+        "Doklad o zaplacení",
+        "Daňový doklad",
+        "Nahrazuje",
+        "bez DPH 20 661,16 za kus",
+        "paymentDetail.taxDocument.replacedBy K7QM-2027-000047",
+      ]) {
+        expect(card).toContain(text)
+      }
+      for (const text of [
+        "paymentDetail.taxDocument.two",
+        "paymentDetail.taxDocument.cancel",
+        `${afterReceipt}.offer`,
+        offerButton,
+      ]) {
+        expect(card).not.toContain(text)
+      }
+    })
+
+    it("offers no tax document for a receipt a refund corrected, or one of an account that stopped being a VAT payer, and says it is issued outside the app", () => {
+      for (const card of [
+        showParty([receipt, refundOfTheReceipt]),
+        showParty([receipt], testAccountDocumentFacts({ vatPayer: false })),
+      ]) {
+        expect(card).toContain(`${afterReceipt}.issueOutsideApp`)
+        expect(card).not.toContain(offerButton)
+        expect(card).not.toContain("paymentDetail.taxDocument.dueWithin15Days")
+      }
+    })
+
+    it("says the tax document is corrected outside the app when a refund corrected the receipt it replaced", () => {
+      const card = showParty([receipt, refundOfTheReceipt, taxDocument])
+
+      expect(card).toContain(`${afterReceipt}.correctOutsideApp`)
+      expect(card).not.toContain("paymentDetail.taxDocument.two")
+    })
   })
 
   it("shows nothing for a payment settled before documents were on, without documents on, or on a demo account", () => {

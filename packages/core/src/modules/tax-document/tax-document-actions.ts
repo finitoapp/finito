@@ -53,6 +53,7 @@ import {
   documentIdsOfRefundQuery,
   documentsBesideDocumentQuery,
   largestSerialQuery,
+  paymentOfDocumentFactsQuery,
   refundsToCorrectQuery,
   standingDocumentIdsOfPaymentQuery,
   twiceCorrectedDocumentsQuery,
@@ -82,11 +83,13 @@ import {
   deriveIssueHereFromByPayment,
   derivePaymentDocumentMarks,
   derivePaymentDocumentState,
+  draftTaxDocumentReplacing,
   issueHereFrom,
   itemsToName,
   offersIssueHere,
   type PaymentDocumentFacts,
   readSaleDocumentContent,
+  soleStandingReceiptWithoutBuyer,
   TaxDocumentContentJson,
   TaxDocumentInputJson,
   toPaymentDocumentFacts,
@@ -142,6 +145,7 @@ interface Issuable {
   readonly paymentId: PaymentId
   readonly refundId: RefundId | null
   readonly originalDocumentId: TaxDocumentId | null
+  readonly replacedDocumentId: TaxDocumentId | null
   readonly contentAt: (issue: DocumentIssue) => TaxDocumentContent
 }
 
@@ -194,7 +198,12 @@ const takeDocumentNumber =
 
 const upsertDocument = (
   { evolu, evoluOwner, deviceId }: TaxDocumentIssuingDeps,
-  { paymentId, refundId, originalDocumentId }: Omit<Issuable, "contentAt">,
+  {
+    paymentId,
+    refundId,
+    originalDocumentId,
+    replacedDocumentId,
+  }: Omit<Issuable, "contentAt">,
   document: NumberedDocument,
   options: MutationOptions
 ): void => {
@@ -216,6 +225,7 @@ const upsertDocument = (
       contentJson: z.encode(TaxDocumentContentJson, document.content),
       refundId: refundId ?? undefined,
       originalDocumentId: originalDocumentId ?? undefined,
+      replacedDocumentId: replacedDocumentId ?? undefined,
     }),
     { ...options, owner: evoluOwner }
   )
@@ -243,6 +253,7 @@ const paymentDocument = (
   paymentId,
   refundId: null,
   originalDocumentId: null,
+  replacedDocumentId: null,
   contentAt: (issue) =>
     issueDraft(draft, {
       ...issue,
@@ -312,6 +323,7 @@ const correctiveDocument = ({
   ...row
 }: IssuableCorrection): Issuable => ({
   ...row,
+  replacedDocumentId: null,
   contentAt: (issue) => issueCorrection(draft, issue),
 })
 
@@ -390,6 +402,7 @@ export const cancelSurplusDocument =
             paymentId: chosen.paymentId,
             refundId: null,
             originalDocumentId: documentId,
+            replacedDocumentId: null,
             contentAt: (issue) =>
               issueCorrection(
                 draftDuplicateCancel({ original, cancelledAt: issue.issuedAt }),
@@ -510,6 +523,74 @@ export const issueWithoutBuyer = (
   UnreadableDocumentInputError,
   TaxDocumentIssuingDeps
 > => giveDocumentInput(paymentId, () => ok({ buyer: "none" }))
+
+const createReceiptNotReplaceableError = defineError("ReceiptNotReplaceable")<{
+  readonly receiptId: TaxDocumentId
+}>()
+export type ReceiptNotReplaceableError = ReturnType<
+  typeof createReceiptNotReplaceableError
+>
+
+export type ReplaceReceiptError =
+  | ReceiptNotReplaceableError
+  | UnreadableDocumentInputError
+
+export const replaceReceiptWithTaxDocument =
+  ({
+    receiptId,
+    buyer,
+  }: {
+    readonly receiptId: TaxDocumentId
+    readonly buyer: DocumentBuyer
+  }): Task<TaxDocumentId, ReplaceReceiptError, TaxDocumentIssuingDeps> =>
+  async (run) =>
+    await underIssuingLock(run, async () => {
+      const { evolu, deviceId, date } = run.deps
+      const notReplaceable = err(
+        createReceiptNotReplaceableError({ receiptId })
+      )
+      const [documents, [payment], account] = await Promise.all([
+        evolu.loadQuery(documentsBesideDocumentQuery(receiptId)),
+        evolu.loadQuery(paymentOfDocumentFactsQuery(receiptId)),
+        run.ok(loadAccountDocumentFacts()),
+      ])
+      const receipt = soleStandingReceiptWithoutBuyer(documents)
+      if (
+        payment === undefined ||
+        receipt?.id !== receiptId ||
+        !receipt.isReplaceable
+      ) {
+        return notReplaceable
+      }
+      const facts = toPaymentDocumentFacts(payment, account)
+      if (facts.unreadableInput) {
+        return err(
+          createUnreadableDocumentInputError({ paymentId: payment.id })
+        )
+      }
+      const replacement = draftTaxDocumentReplacing(receipt.content, facts, {
+        name: buyer.name,
+        seat: buyer.seat,
+        dic: buyer.dic,
+      })
+      if (replacement === null) return notReplaceable
+
+      const input: TaxDocumentInput = {
+        ...replacement.input,
+        deviceId,
+        givenAt: date.now().getTime(),
+      }
+      const issuable = {
+        ...paymentDocument(payment.id, facts, replacement.draft),
+        replacedDocumentId: receiptId,
+      }
+      const document = await run.ok(takeDocumentNumber(issuable.contentAt))
+      await runMutationWithCompletion((options) => {
+        upsertDocumentInput(run.deps, payment.id, input, options)
+        upsertDocument(run.deps, issuable, document, options)
+      })
+      return ok(document.id)
+    })
 
 const createMalformedItemChoiceError = defineError("MalformedItemChoice")<{
   readonly paymentId: PaymentId

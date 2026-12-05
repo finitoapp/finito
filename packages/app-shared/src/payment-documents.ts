@@ -16,6 +16,7 @@ import { Integer, type TimestampMs } from "@payky/core/modules/shared/schema"
 import type {
   DocumentNotCancellableError,
   NameItemsError,
+  ReplaceReceiptError,
   UnreadableDocumentInputError,
 } from "@payky/core/modules/tax-document/tax-document-actions"
 import type {
@@ -44,6 +45,7 @@ import {
   type EetSaleOfPayment,
   offersIssueHere,
   type PaymentDocumentsView,
+  type ReceiptReplacement,
   type TaxDocumentOfPayment,
   toPaymentDocumentFacts,
 } from "@payky/core/modules/tax-document/tax-document-utils"
@@ -135,6 +137,18 @@ const waitNotices = (
   }
 }
 
+const receiptReplacementNoticeKeys = {
+  none: [],
+  offered: [
+    "paymentDetail.taxDocument.afterReceipt.offer",
+    "paymentDetail.taxDocument.dueWithin15Days",
+  ],
+  issueOutsideApp: ["paymentDetail.taxDocument.afterReceipt.issueOutsideApp"],
+  correctOutsideApp: [
+    "paymentDetail.taxDocument.afterReceipt.correctOutsideApp",
+  ],
+} satisfies Record<ReceiptReplacement["type"], ReadonlyArray<TranslationKey>>
+
 const issuedByKeys = {
   noDevice: "paymentDetail.taxDocument.issuedBy.noDevice",
   thisDevice: "paymentDetail.taxDocument.issuedBy.thisDevice",
@@ -190,6 +204,9 @@ export const paymentDocumentNotices = ({
               }),
             })
           : null,
+        ...receiptReplacementNoticeKeys[view.receiptReplacement.type].map(
+          (key) => t(key)
+        ),
         ...paymentDocumentNotices({
           view: view.owed,
           now,
@@ -393,6 +410,17 @@ export const documentInputRefusal = (
   given: Result<unknown, UnreadableDocumentInputError>
 ): TranslationKey | undefined =>
   given.ok ? undefined : documentInputRefusalKeys[given.error.type]
+
+const replaceReceiptRefusalKeys = {
+  ...documentInputRefusalKeys,
+  ReceiptNotReplaceable:
+    "paymentDetail.taxDocument.afterReceipt.notReplaceable",
+} satisfies Record<ReplaceReceiptError["type"], TranslationKey>
+
+export const replaceReceiptRefusal = (
+  replaced: Result<unknown, ReplaceReceiptError>
+): TranslationKey | undefined =>
+  replaced.ok ? undefined : replaceReceiptRefusalKeys[replaced.error.type]
 
 const namedItemsRefusalKeys = {
   ...documentInputRefusalKeys,
