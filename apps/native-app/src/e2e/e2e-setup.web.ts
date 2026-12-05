@@ -9,7 +9,7 @@ import {
 } from "./e2e-switchio-presets.ts"
 
 /**
- * Two gaps between Maestro's web driver and React Native Web, closed in an
+ * Three gaps between Maestro's web driver and React Native Web, closed in an
  * e2e build only, and Playwright's handle on the fake SwitchioPay.
  *
  * Scrolling: the driver (`scroll`, `scrollUntilVisible`, swipes) calls
@@ -24,6 +24,13 @@ import {
  * `maestro.createXPathFromElement`, whose path steps by `class` without an
  * index, and Tamagui gives sibling inputs the same classes — so it typed into
  * the first input of a form. Its path here indexes every step.
+ *
+ * Naming: the driver names an element by its `id` property before its
+ * `aria-label` or testID, and an id React's `useId` made (`_r_65_`, a
+ * Tamagui tab's `_r_65_-trigger-pos`) is no name, only a random handle: it
+ * hid every kit tab's label. Such an id reads empty here, so the driver
+ * falls back to the label, as on Android; the attribute, which `aria-*`
+ * links and `getElementById` read, stays.
  *
  * SwitchioPay (`e2e-switchio-presets.ts`): Playwright switches the fake on or
  * changes its scenario with `window.__e2eSwitchio.setScenario("declined")`
@@ -81,6 +88,14 @@ if (nativeEnv.EXPO_PUBLIC_PAYKY_E2E) {
     configurable: true,
     get: () => xPath,
     set: () => {},
+  })
+  const elementId = Object.getOwnPropertyDescriptor(Element.prototype, "id")
+  Object.defineProperty(Element.prototype, "id", {
+    ...elementId,
+    get(this: Element) {
+      const id = elementId?.get?.call(this)
+      return typeof id === "string" && /^_r_[0-9a-z]+_/.test(id) ? "" : id
+    },
   })
   const switchioWindow = window as {
     __e2eSwitchio?: object

@@ -30,7 +30,9 @@ tags: [access]
 - extendedWaitUntil:
     visible: '${output.tv("access.attempts.title", { count: 2 })}'
     timeout: 15000
-- assertVisible: /catalog.*
+# Each attempt names the route it was typed on: the catalog sits under
+# Settings (navigation/0004).
+- assertVisible: /settings/items
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:

@@ -26,8 +26,9 @@ tags: [settings]
     env:
       LABEL: '${output.tv("settings.taxRates.archive", { name: "Standard rate" })}'
 - tapOn: ${output.t["settings.taxRates.archive.confirm.confirm"]}
-- extendedWaitUntil:
-    visible: ${output.t["settings.taxRates.archived.title"]}
+# The archived rates are listed below the form that adds one.
+- scrollUntilVisible:
+    element: ${output.t["settings.taxRates.archived.title"]}
     timeout: 10000
 # The item still shows it, marked as archived.
 - runFlow:

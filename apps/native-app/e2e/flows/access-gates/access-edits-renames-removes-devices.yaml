@@ -1,5 +1,5 @@
-# web access-gates.spec.ts: "Settings → Access edits, renames and removes devices". Devices are listed by name,
-# so Old tablet comes before this device's generated lower-case name.
+# web access-gates.spec.ts: "Settings → Devices edits, renames and removes devices". This device's own
+# buttons are the ones below its "This device" badge.
 appId: ${APP_ID}
 tags: [access-gates]
 ---
@@ -77,11 +77,20 @@ tags: [access-gates]
 - extendedWaitUntil:
     visible: Front till
     timeout: 10000
-# Removing another device takes it off the list.
+# Removing another device asks for the PIN, even on an Owner device: the
+# removal signs the device out (access/0013). Then it is off the list.
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:
       LABEL: ${output.t["access.device.remove"]}
+- runFlow:
+    file: ../../subflows/assert-prompt.yaml
+    env:
+      ACTION: ${output.t["access.action.removeDevice"]}
+- runFlow:
+    file: ../../subflows/type-pin.yaml
+    env:
+      PIN: "4821"
 - tapOn: ${output.t["access.device.remove.confirm"]}
 - extendedWaitUntil:
     notVisible: Old tablet

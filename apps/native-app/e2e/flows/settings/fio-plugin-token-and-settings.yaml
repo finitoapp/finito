@@ -35,9 +35,10 @@ tags: [settings]
     file: ../../subflows/tap-label.yaml
     env:
       LABEL: ${output.t["settings.fioPlugin.tokens.add.submit"]}
-# Only the last four characters of the token show.
-- extendedWaitUntil:
-    visible: ${output.re("********oken")}
+# Only the last four characters of the token show, in the list below the
+# form, past the screen's edge.
+- scrollUntilVisible:
+    element: ${output.re("********oken")}
     timeout: 15000
 - assertNotVisible: ${output.t["settings.fioPlugin.tokens.empty"]}
 # Save a setting without touching the token.

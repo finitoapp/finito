@@ -120,16 +120,23 @@ tags: [bill]
       platform: Android
     commands:
       - hideKeyboard
-# Its copy is the unknown-code dialog's too, hence below the last select.
+# Its copy is the unknown-code dialog's too, hence below the last select,
+# at the foot of the sheet, past the screen's edge.
+- scrollUntilVisible:
+    element:
+      text: ${output.t["bill.scan.create.save"]}
+      below:
+        id: ${output.re(output.t["catalog.items.form.taxRate.label"])}
 - tapOn:
     text: ${output.t["bill.scan.create.save"]}
     below:
       id: ${output.re(output.t["catalog.items.form.taxRate.label"])}
 # The search field takes the focus back from the closed dialog, and its
 # keyboard covers the bill's footer.
-- extendedWaitUntil:
-    visible: '${output.tv("bill.brick.remove.aria", { name: "Coca-Cola Original" })}'
-    timeout: 15000
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: '${output.tv("bill.brick.remove.aria", { name: "Coca-Cola Original" })}'
 - runFlow:
     when:
       platform: Android

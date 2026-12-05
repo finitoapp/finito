@@ -1,6 +1,7 @@
 import { err, ok, type Task } from "@evolu/common"
 import type { FetchDep } from "../../deps.ts"
 import { defineError } from "../../error.ts"
+import { parseWithdrawDestination } from "../../modules/withdraw/withdraw-destination-utils.ts"
 import {
   type Nip05Address,
   type Nip05Error,
@@ -46,8 +47,9 @@ const parseLinkyPubkey = (text: string): string | null => {
 /**
  * Reads what the merchant typed as a Linky contact: a key names one outright;
  * `jmeno` names a NIP-05 address on linky.fit, and only there, because
- * `jmeno@domena.cz` is a Lightning address to the withdrawal form. `null` for
- * anything else.
+ * `jmeno@domena.cz` is a Lightning address to the withdrawal form, and a
+ * Bitcoin address an on-chain one, though it could pass for a name. `null`
+ * for anything else.
  */
 export const parseLinkyContactInput = (
   text: string
@@ -63,13 +65,16 @@ export const parseLinkyContactInput = (
   const domain = (
     at < 0 ? LINKY_CONTACT_DOMAIN : trimmed.slice(at + 1)
   ).toLowerCase()
-  // A half-typed key or a Lightning invoice is not a name to look up.
+  // A half-typed key, a Lightning invoice or a Bitcoin address is not a
+  // name to look up.
   if (
     domain !== LINKY_CONTACT_DOMAIN ||
     !NAME.test(name) ||
     /^(npub1|nprofile1|lnbc|lntb|lnbcrt|lnurl)/u.test(name)
   )
     return null
+  const destination = parseWithdrawDestination(trimmed)
+  if (destination.ok && destination.value.kind === "onchain") return null
   return { kind: "nip05", name, domain, address: `${name}@${domain}` }
 }
 

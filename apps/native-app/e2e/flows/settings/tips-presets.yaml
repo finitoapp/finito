@@ -8,7 +8,17 @@ tags: [settings]
     env:
       ROUTE: settings/tips
       TEXT: ${output.t["settings.tips.title"]}
-# The defaults leave a percentage slot free: add 25%.
+# The defaults leave a percentage slot free: add 25%. The presets sit below
+# who enters the tip and the customer's preview; their Add opens a field,
+# whose own Add saves it.
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["settings.tips.percentages.add"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.tips.percentages.add"]}
 - runFlow:
     file: ../../subflows/type-input.yaml
     env:
@@ -25,10 +35,14 @@ tags: [settings]
       LABEL: ${output.t["settings.tips.percentages.add"]}
 - assertVisible: '${output.tv("settings.tips.percentages.value", { value: 25 })}'
 # And a fixed amount; each change saves itself.
-- scrollUntilVisible:
-    element:
-      id: ${output.re(output.t["settings.tips.fixedAmounts.label"])}
-    centerElement: true
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["settings.tips.fixedAmounts.add"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.tips.fixedAmounts.add"]}
 - runFlow:
     file: ../../subflows/type-input.yaml
     env:
@@ -49,7 +63,8 @@ tags: [settings]
     env:
       ROUTE: settings/tips
       TEXT: ${output.t["settings.tips.title"]}
-- assertVisible: '${output.tv("settings.tips.percentages.value", { value: 25 })}'
+- scrollUntilVisible:
+    element: '${output.tv("settings.tips.percentages.value", { value: 25 })}'
 # Reset to the defaults, which asks first.
 - scrollUntilVisible:
     element: ${output.t["settings.tips.reset"]}
