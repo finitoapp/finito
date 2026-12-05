@@ -1582,6 +1582,10 @@ export const enSettings = {
   "access.detail.group.management": "Management",
   "access.detail.customized": "Customized from the role",
   "access.detail.reset": "Reset",
+  "access.detail.loseAdmin.confirm": "Take away",
+  "access.detail.loseAdmin.description":
+    "This device will ask for the PIN for Settings → Devices straight away. Only the PIN gives Administration back.",
+  "access.detail.loseAdmin.title": "Take Administration away from this device?",
   "access.detail.notFound": "This device is no longer in the account.",
   "access.detail.remove": "Remove from the account",
   "access.newPin.description":

@@ -127,7 +127,7 @@ function TurnOn() {
       const result = await run(
         enableAccessControl({
           pin,
-          devices: wizardDeviceRoles(devices, roles, deviceId),
+          devices: wizardDeviceRoles(devices, roles),
         })
       )
       if (!result.ok) {
@@ -153,7 +153,7 @@ function TurnOn() {
   const listed = [...devices].sort(
     (a, b) => Number(b.id === deviceId) - Number(a.id === deviceId)
   )
-  const chosen = wizardDeviceRoles(devices, roles, deviceId)
+  const chosen = wizardDeviceRoles(devices, roles)
 
   return (
     <Screen>

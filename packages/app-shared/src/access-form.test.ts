@@ -170,8 +170,7 @@ describe("isCustomizedForRole", () => {
 })
 
 describe("wizardDeviceRoles", () => {
-  it("keeps a device's role, makes an untouched one a waiter's phone and this device the counter", () => {
-    const self = deviceId("self")
+  it("keeps a device's role and makes an untouched one, this device included, a waiter's phone", () => {
     const untouched = deviceId("untouched")
     const owner = deviceId("owner")
     const chosen = deviceId("chosen")
@@ -179,7 +178,6 @@ describe("wizardDeviceRoles", () => {
     expect(
       wizardDeviceRoles(
         [
-          { id: self, role: null, defaultPermissions: null },
           { id: untouched, role: null, defaultPermissions: null },
           {
             id: owner,
@@ -189,11 +187,9 @@ describe("wizardDeviceRoles", () => {
           { id: chosen, role: "owner", defaultPermissions: null },
           { id: display, role: "customerDisplay", defaultPermissions: null },
         ],
-        { [chosen]: "counter" },
-        self
+        { [chosen]: "counter" }
       )
     ).toEqual([
-      { id: self, role: "counter", permissions: deviceRolePermissions.counter },
       {
         id: untouched,
         role: "waiter",
@@ -206,6 +202,28 @@ describe("wizardDeviceRoles", () => {
         permissions: deviceRolePermissions.counter,
       },
       { id: display, role: "customerDisplay", permissions: [] },
+    ])
+  })
+
+  it("keeps the permissions edited by hand on a device that keeps its role", () => {
+    const edited = deviceId("edited")
+    const device = {
+      id: edited,
+      role: "waiter",
+      defaultPermissions: '["sell"]',
+    } as const
+    expect(wizardDeviceRoles([device], {})).toEqual([
+      { id: edited, role: "waiter", permissions: ["sell"] },
+    ])
+    expect(wizardDeviceRoles([device], { [edited]: "waiter" })).toEqual([
+      { id: edited, role: "waiter", permissions: ["sell"] },
+    ])
+    expect(wizardDeviceRoles([device], { [edited]: "counter" })).toEqual([
+      {
+        id: edited,
+        role: "counter",
+        permissions: deviceRolePermissions.counter,
+      },
     ])
   })
 })

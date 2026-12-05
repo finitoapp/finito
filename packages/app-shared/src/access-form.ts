@@ -127,28 +127,28 @@ export const wizardDeviceDefaults = (
 
 /**
  * What Finito's turn-on wizard saves for each listed device (access/0015):
- * the role chosen, else the device's stored role, else the role its
- * permissions equal. A device with neither a role nor permissions — every
- * device before access control was first turned on — starts as a waiter's
- * phone, and this device as the counter: like Basic before, neither locks
- * anyone out of selling, while the owner role would leave this device
- * unlocked for anyone holding it.
+ * the role chosen, else the device's role (`roleOfDevice`). A device on
+ * neither — every device before access control was first turned on, this
+ * one included — starts as a waiter's phone, which sells but refunds and
+ * confirms nothing without the PIN. A device that keeps its stored role
+ * keeps the permissions it holds, so hand edits survive turning the lock
+ * off and on again.
  */
 export const wizardDeviceRoles = (
   devices: ReadonlyArray<DeviceWithRole & { readonly id: DeviceId }>,
-  roles: Readonly<Record<DeviceId, DeviceRole>>,
-  thisDeviceId: DeviceId
+  roles: Readonly<Record<DeviceId, DeviceRole>>
 ): ReadonlyArray<{
   readonly id: DeviceId
   readonly role: DeviceRole
   readonly permissions: ReadonlyArray<Permission>
 }> =>
   devices.map((device) => {
-    const role =
-      roles[device.id] ??
-      roleOfDevice(device) ??
-      (device.id === thisDeviceId ? "counter" : "waiter")
-    return { id: device.id, role, permissions: deviceRolePermissions[role] }
+    const role = roles[device.id] ?? roleOfDevice(device) ?? "waiter"
+    const permissions =
+      role === device.role
+        ? [...decodePermissions(device.defaultPermissions)]
+        : deviceRolePermissions[role]
+    return { id: device.id, role, permissions }
   })
 
 /**

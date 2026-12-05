@@ -45,7 +45,7 @@ it("asks for the current PIN before keeping it, and holds the session from befor
 
 it("turns access control on with every device's role in the same batch as the PIN", () => {
   expect(read("turn-on-page.tsx")).toMatch(
-    /enableAccessControl\(\{\s*pin,\s*devices: wizardDeviceRoles\(devices, roles, deviceId\),\s*\}\)/u
+    /enableAccessControl\(\{\s*pin,\s*devices: wizardDeviceRoles\(devices, roles\),\s*\}\)/u
   )
 })
 

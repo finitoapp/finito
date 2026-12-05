@@ -1575,9 +1575,13 @@ export const skSettings = {
     "Oprávnenia začnú platiť až so zámkom PINom. Dovtedy smie každé zariadenie všetko.",
   "access.detail.group.sales": "Predaj",
   "access.detail.group.money": "Peniaze",
-  "access.detail.group.management": "Správa",
+  "access.detail.group.management": "Vedenie",
   "access.detail.customized": "Upravené oproti role",
   "access.detail.reset": "Vrátiť",
+  "access.detail.loseAdmin.confirm": "Odobrať",
+  "access.detail.loseAdmin.description":
+    "Toto zariadenie bude hneď chcieť PIN pre Nastavenia → Zariadenia. Správu mu vráti iba PIN.",
+  "access.detail.loseAdmin.title": "Odobrať tomuto zariadeniu Správu?",
   "access.detail.notFound": "Toto zariadenie už v účte nie je.",
   "access.detail.remove": "Odobrať z účtu",
   "access.newPin.description":

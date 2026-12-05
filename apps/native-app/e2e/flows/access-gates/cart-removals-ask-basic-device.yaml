@@ -8,7 +8,10 @@ tags: [access-gates]
     env:
       NAME: Coffee
       PRICE: "5"
-- runFlow: ../../subflows/turn-on-access.yaml
+- runFlow:
+    file: ../../subflows/turn-on-access.yaml
+    env:
+      KEEP: "true"
 # No role equals the old Basic preset: a waiter's phone without discarding
 # does (access/0015).
 - tapOn:
@@ -31,6 +34,11 @@ tags: [access-gates]
     file: ../../subflows/tap-label.yaml
     env:
       LABEL: ${output.t["nav.back"]}
+# A restart ends the PIN session turning the lock on started.
+- runFlow:
+    file: ../../subflows/relaunch.yaml
+    env:
+      TEXT: ${output.re(output.t["home.pay"])}
 # Adding needs no PIN.
 - runFlow: ../../subflows/start-new-bill.yaml
 - runFlow:

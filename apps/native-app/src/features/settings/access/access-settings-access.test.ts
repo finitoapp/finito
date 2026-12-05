@@ -34,7 +34,7 @@ it("edits device roles and permissions only through the core actions, from the r
   expect(detail).toMatch(/setDeviceRole\(\{ id: device\.id, role: to \}\)/)
   expect(detail).toMatch(/deviceRoleOrder\.map\(\(option\)/)
   expect(detail).toMatch(
-    /withPermission\(granted\.value, permission, checked\)/
+    /withPermission\(\s*granted\.value,\s*permission,\s*checked\s*\)/
   )
   // Every permission is offered, in exactly one group.
   const groups = detail.match(
@@ -87,5 +87,27 @@ it("asks for the current PIN, awaited, before unblocking, and only for another b
   )
   expect(read("device-detail-page.tsx")).toMatch(
     /device\.pinBlockedAt !== null && !thisDevice/
+  )
+})
+
+it("asks before a role, a reset or a switch takes admin away from this device while the lock is on", () => {
+  const page = read("device-detail-page.tsx")
+  expectInOrder(
+    page,
+    /function useConfirmKeepingAdmin/,
+    /enabled &&\s*thisDevice &&/,
+    /\.has\("admin"\) &&\s*!next\.has\("admin"\)/,
+    /await confirm\(/
+  )
+  expect(page.match(/await confirmKeepingAdmin\(/gu)).toHaveLength(3)
+  expectInOrder(
+    page,
+    /await confirmKeepingAdmin\(new Set\(deviceRolePermissions\[next\]\)\)/,
+    /await role\.choose\(next\)/
+  )
+  expectInOrder(
+    page,
+    /if \(await confirmKeepingAdmin\(next\)\) \{/,
+    /await granted\.choose\(next\)/
   )
 })

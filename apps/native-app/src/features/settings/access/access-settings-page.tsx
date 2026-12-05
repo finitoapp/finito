@@ -162,7 +162,6 @@ function PinLockSection({ enabled }: { readonly enabled: boolean }) {
       id: "lock",
       kind: "static",
       icon: <Icon icon={enabled ? Lock : LockOpen} />,
-      accessibilityLabel: switchLabel,
       label: (
         <YStack gap={4}>
           <Text
