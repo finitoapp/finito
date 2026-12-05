@@ -1,6 +1,5 @@
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import type {
-  AccessPreset,
   DeviceRole,
   Permission,
 } from "@payky/core/modules/access/access-types"
@@ -28,15 +27,6 @@ export const permissionDescriptionKeys = {
   settings: "access.permission.settings.description",
   admin: "access.permission.admin.description",
 } satisfies Record<Permission, TranslationKey>
-
-export const accessPresetLabelKeys = {
-  none: "access.preset.none",
-  basic: "access.preset.basic",
-  staff: "access.preset.staff",
-  shiftLead: "access.preset.shiftLead",
-  manager: "access.preset.manager",
-  owner: "access.preset.owner",
-} satisfies Record<AccessPreset, TranslationKey>
 
 export const deviceRoleLabelKeys = {
   counter: "access.role.counter",

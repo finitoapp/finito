@@ -14,7 +14,7 @@ tags: [access-gates]
 - runFlow:
     file: ../../subflows/turn-on-access.yaml
     env:
-      PRESET: ${output.t["access.preset.owner"]}
+      ROLE: ${output.t["access.role.owner"]}
 # A fresh start: no session, the device's own admin opens Devices.
 - runFlow:
     file: ../../subflows/open-settings-entry.yaml
@@ -22,13 +22,10 @@ tags: [access-gates]
       FROM_HOME: "true"
       TITLE: ${output.t["devices.title"]}
 - extendedWaitUntil:
-    visible: ${output.t["access.status.on"]}
+    visible: ${output.t["access.list.lock.changePin"]}
     timeout: 15000
-# Changing the PIN asks for the current one.
-- runFlow:
-    file: ../../subflows/tap-label.yaml
-    env:
-      LABEL: ${output.t["access.changePin"]}
+# Changing the PIN, on its own screen, asks for the current one.
+- tapOn: ${output.t["access.list.lock.changePin"]}
 - runFlow:
     file: ../../subflows/tap-input.yaml
     env:
@@ -57,7 +54,7 @@ tags: [access-gates]
     env:
       PIN: "4821"
 - extendedWaitUntil:
-    visible: ${output.t["access.status.on"]}
+    visible: ${output.t["access.list.lock.changePin"]}
     timeout: 15000
 # Unblocking asks for it; cancelled, nothing is written.
 - runFlow:
@@ -85,12 +82,12 @@ tags: [access-gates]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: settings/access
-      TEXT: ${output.t["access.status.on"]}
+      TEXT: ${output.t["access.list.lock.changePin"]}
 # Turning off asks for it, and only the new PIN does.
 - runFlow:
-    file: ../../subflows/tap-label.yaml
+    file: ../../subflows/tap-id.yaml
     env:
-      LABEL: ${output.t["access.turnOff"]}
+      LABEL: ${output.t["access.list.lock.switch"]}
 - runFlow:
     file: ../../subflows/type-pin.yaml
     env:
@@ -108,13 +105,13 @@ tags: [access-gates]
     env:
       LABEL: ${output.t["access.attempts.continue"]}
 - extendedWaitUntil:
-    visible: ${output.t["access.status.off"]}
+    visible: ${output.t["access.list.lock.off"]}
     timeout: 15000
-# Turning on again can reuse the PIN, after entering it.
+# Turning on again opens the wizard, which can reuse the PIN after entering it.
 - runFlow:
-    file: ../../subflows/tap-label.yaml
+    file: ../../subflows/tap-id.yaml
     env:
-      LABEL: ${output.t["access.turnOn"]}
+      LABEL: ${output.t["access.list.lock.switch"]}
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:
@@ -133,7 +130,7 @@ tags: [access-gates]
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:
-      LABEL: ${output.t["access.turnOn"]}
+      LABEL: ${output.t["access.wizard.turnOn"]}
 - extendedWaitUntil:
-    visible: ${output.t["access.status.on"]}
+    visible: ${output.t["access.list.lock.changePin"]}
     timeout: 15000

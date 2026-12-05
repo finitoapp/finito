@@ -1,3 +1,4 @@
+import { deviceRoleOrder } from "@payky/app-shared/access-form"
 import { formatCountdown } from "@payky/app-shared/format-text"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { createDateDep } from "@payky/core/deps"
@@ -9,8 +10,8 @@ import {
 } from "@payky/core/integrations/nostr/nostr-account-transfer"
 import { createNostrDep } from "@payky/core/integrations/nostr/nostr-client"
 import {
-  accessPresets,
-  type Permission,
+  type DeviceRole,
+  deviceRolePermissions,
 } from "@payky/core/modules/access/access-types"
 import { setDeviceDefaultPermissions } from "@payky/core/modules/device/device-actions"
 import { router } from "expo-router"
@@ -42,9 +43,11 @@ import {
 } from "../../../components/ui/card.tsx"
 import {
   Field,
+  FieldContent,
   FieldDescription,
   FieldError,
   FieldLabel,
+  FieldTitle,
 } from "../../../components/ui/field.tsx"
 import { Icon } from "../../../components/ui/icon.tsx"
 import {
@@ -54,19 +57,27 @@ import {
   InputOTPSlot,
 } from "../../../components/ui/input-otp.tsx"
 import {
+  RadioGroup,
+  RadioGroupItem,
+} from "../../../components/ui/radio-group.tsx"
+import {
   Stepper,
   StepperIndicator,
   StepperItem,
   StepperNav,
   StepperSeparator,
 } from "../../../components/ui/stepper.tsx"
+import {
+  deviceRoleDescriptionKeys,
+  deviceRoleLabelKeys,
+} from "../../../core/access-labels.ts"
 import { nativeEnv } from "../../../core/native-env.ts"
 import { useAccess, useRequirePermission } from "../../../core/use-access.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useScreenWakeLock } from "../../../hooks/use-screen-wake-lock.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
 import { fontSize, fontWeight } from "../../../theme/tokens.ts"
-import { PermissionsFields } from "./permissions-fields.tsx"
+import { deviceRoleIcons, useRoleAllowance } from "./device-role.tsx"
 
 type FailureReason = Extract<TransferSourceState, { phase: "failed" }>["reason"]
 
@@ -113,14 +124,14 @@ export function AccountTransferSourcePage() {
   const { t } = useTranslation()
   const account = useAtomValue(accountAtom)
   const accountVersion = useAtomValue(evoluCounterAtom)
-  // What the new device may do without the PIN is chosen before it is sent
-  // and saved once it says which device it is (access/0013); an older one
-  // that does not starts with none, set later in Settings → Devices.
+  // The new device's role is chosen before it is sent and saved, with the
+  // role's permissions, once it says which device it is (access/0015); an
+  // older one that does not starts with none, set later in Settings →
+  // Devices.
   const { enabled: accessControlOn } = useAccess()
   const runToast = useRunToast()
-  const [granted, setGranted] = useState<ReadonlySet<Permission>>(
-    () => new Set(accessPresets.basic)
-  )
+  const allowance = useRoleAllowance()
+  const [chosenRole, setChosenRole] = useState<DeviceRole>("waiter")
   const { require } = useRequirePermission()
   const [state, setState] = useState<TransferSourceState | null>(null)
   const [code, setCode] = useState("")
@@ -154,7 +165,7 @@ export function AccountTransferSourcePage() {
     setCode("")
     setNow(Date.now())
     const payload = createTransferPayload(account)
-    const permissions = accessControlOn ? granted : null
+    const role = accessControlOn ? chosenRole : null
     let lock = 0
     sessionRef.current = startTransferSource(
       {
@@ -174,13 +185,19 @@ export function AccountTransferSourcePage() {
           if (
             next.phase !== "done" ||
             next.deviceId === null ||
-            permissions === null
+            role === null
           ) {
             return
           }
           const id = next.deviceId
           void runToast(async (run) => {
-            await run.ok(setDeviceDefaultPermissions({ id, permissions }))
+            await run.ok(
+              setDeviceDefaultPermissions({
+                id,
+                permissions: deviceRolePermissions[role],
+                role,
+              })
+            )
           })
         },
       }
@@ -222,6 +239,13 @@ export function AccountTransferSourcePage() {
         <CardContent gap={16}>
           {state === null ? (
             <YStack gap={12}>
+              {accessControlOn ? (
+                <RolePicker
+                  value={chosenRole}
+                  onChange={setChosenRole}
+                  allowance={allowance(chosenRole)}
+                />
+              ) : null}
               {/* The three steps the header's dots count, in order. */}
               {introSteps.map(({ label, icon }) => (
                 <XStack key={label} items="center" gap={12}>
@@ -243,31 +267,6 @@ export function AccountTransferSourcePage() {
                   {t("accountTransfer.source.warning.description")}
                 </AlertDescription>
               </Alert>
-              {accessControlOn ? (
-                <YStack gap={12}>
-                  <YStack gap={4}>
-                    <Text
-                      fontSize={fontSize.sm}
-                      lineHeight={fontSize.sm}
-                      fontWeight={fontWeight.semibold}
-                    >
-                      {t("accountTransfer.source.permissions.title")}
-                    </Text>
-                    <Text
-                      fontSize={fontSize.sm}
-                      lineHeight={fontSize.sm}
-                      color="muted-foreground"
-                    >
-                      {t("accountTransfer.source.permissions.description")}
-                    </Text>
-                  </YStack>
-                  <PermissionsFields
-                    label={t("accountTransfer.source.permissions.title")}
-                    granted={granted}
-                    onChange={setGranted}
-                  />
-                </YStack>
-              ) : null}
             </YStack>
           ) : null}
 
@@ -448,5 +447,67 @@ export function AccountTransferSourcePage() {
         </CardFooter>
       </Card>
     </Screen>
+  )
+}
+
+/**
+ * The new device's role as four choice cards, two by two (access/0015), and
+ * what it may then do without the PIN. Its permissions are edited later in
+ * the device's detail.
+ */
+function RolePicker({
+  value,
+  onChange,
+  allowance,
+}: {
+  readonly value: DeviceRole
+  readonly onChange: (role: DeviceRole) => void
+  /** Already translated: what `value` allows without the PIN. */
+  readonly allowance: string
+}) {
+  const { t } = useTranslation()
+  const rows = [deviceRoleOrder.slice(0, 2), deviceRoleOrder.slice(2)]
+
+  return (
+    <YStack gap={12}>
+      <Text
+        fontSize={fontSize.base}
+        lineHeight={fontSize.base}
+        fontWeight={fontWeight.semibold}
+        role="heading"
+        aria-level={3}
+      >
+        {t("access.addDevice.role.title")}
+      </Text>
+      <RadioGroup
+        aria-label={t("access.addDevice.role.title")}
+        value={value}
+        onValueChange={onChange}
+      >
+        {rows.map((row) => (
+          <XStack key={row.join()} gap={8}>
+            {row.map((role) => (
+              <YStack key={role} flex={1}>
+                <FieldLabel>
+                  <Field orientation="horizontal" gap={10} items="flex-start">
+                    <RadioGroupItem value={role} />
+                    <FieldContent gap={4}>
+                      <Icon icon={deviceRoleIcons[role]} color="primary" />
+                      <FieldTitle>{t(deviceRoleLabelKeys[role])}</FieldTitle>
+                      <FieldDescription>
+                        {t(deviceRoleDescriptionKeys[role])}
+                      </FieldDescription>
+                    </FieldContent>
+                  </Field>
+                </FieldLabel>
+              </YStack>
+            ))}
+          </XStack>
+        ))}
+      </RadioGroup>
+      <Text fontSize={fontSize.sm} lineHeight={fontSize.sm} aria-live="polite">
+        {t("access.addDevice.role.allows", { permissions: allowance })}
+      </Text>
+    </YStack>
   )
 }

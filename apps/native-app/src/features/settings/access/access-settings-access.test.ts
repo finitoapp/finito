@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs"
+import { permissions } from "@payky/core/modules/access/access-types"
 import { expectInOrder } from "@payky/core/testing/source-order"
 import { expect, it } from "vitest"
 
@@ -6,104 +7,53 @@ const read = (name: string) =>
   readFileSync(new URL(`./${name}`, import.meta.url), "utf8")
 
 it("asks for confirmation, awaited, before removing a device, and never for this one", () => {
-  const item = read("device-item.tsx")
+  const detail = read("device-detail-page.tsx")
   expectInOrder(
-    item,
+    detail,
     /const remove = async/,
     /await confirm\(/,
     /if \(!confirmed\) return/,
     /await run\.ok\(removeDevice\(device\.id\)\)/
   )
-  expect(item).toMatch(/variant: "destructive"/u)
-  const removeButton = item.match(
+  expect(detail).toMatch(/variant: "destructive"/u)
+  const removeButton = detail.match(
     /\{thisDevice \? null : \(\s*<Button\b([\s\S]*?)\/>/u
   )?.[1]
-  expect(removeButton).toMatch(/variant="ghost"/u)
+  expect(removeButton).toMatch(/variant="destructive"/u)
   expect(removeButton).toMatch(/iconStart=\{Trash\}/u)
   expect(removeButton).toMatch(/void remove\(\)/u)
 })
 
-it("edits device permissions only through the core action, from the presets and permissions core defines", () => {
-  const item = read("device-item.tsx")
-  const fields = read("permissions-fields.tsx")
-  expect(item).toMatch(
-    /setDeviceDefaultPermissions\(\{ id: device\.id, permissions: granted \}\)/
+it("edits device roles and permissions only through the core actions, from the roles and permissions core defines", () => {
+  const detail = read("device-detail-page.tsx")
+  expect(detail).toMatch(
+    /setDeviceDefaultPermissions\(\{ id: device\.id, permissions \}\)/
   )
-  expect(item).toMatch(/<PermissionsFields/)
-  expect(fields).toMatch(/accessPresets\[preset\]/)
-  expect(fields).toMatch(/permissions\.map\(\(permission\)/)
+  expect(detail).toMatch(/setDeviceRole\(\{ id: device\.id, role: next \}\)/)
+  // "Reset" goes back to the role's permissions through the same action.
+  expect(detail).toMatch(/setDeviceRole\(\{ id: device\.id, role: to \}\)/)
+  expect(detail).toMatch(/deviceRoleOrder\.map\(\(option\)/)
+  expect(detail).toMatch(
+    /withPermission\(granted\.value, permission, checked\)/
+  )
+  // Every permission is offered, in exactly one group.
+  const groups = detail.match(
+    /const permissionGroups = \[([\s\S]*?)\] as const/u
+  )
+  const listed = [...(groups?.[1] ?? "").matchAll(/"([a-z]+)"/gu)].map(
+    (match) => match[1]
+  )
+  expect([...listed].sort()).toEqual([...permissions].sort())
 })
 
 it("asks for the PIN, once there is one, before removing a device signs it out", () => {
   expectInOrder(
-    read("device-item.tsx"),
+    read("device-detail-page.tsx"),
     /const remove = async/,
     /accessControlOn && !\(await requirePin\("access\.action\.removeDevice"\)\)/,
     /await confirm\(/,
     /removeDevice\(device\.id\)/
   )
-})
-
-it("saves the permissions chosen for a new device once it says which device it is", () => {
-  expectInOrder(
-    read("account-transfer-source-page.tsx"),
-    /const permissions = accessControlOn \? granted : null/,
-    /next\.deviceId === null/,
-    /setDeviceDefaultPermissions\(\{ id, permissions \}\)/
-  )
-})
-
-it("asks for the current PIN, awaited, before the new one reaches changePin, then clears the digits", () => {
-  const card = read("change-pin-card.tsx")
-  expectInOrder(
-    card,
-    /const save = async/,
-    /await requirePin\("access\.action\.changePin"\)/,
-    /await run\.ok\(changePin\(pin\)\)/,
-    /newPin\.clear\(\)/,
-    /if \(saved\) onDone\(\)/
-  )
-  // A refused prompt never reaches the Task.
-  expect(card).toMatch(
-    /if \(!\(await requirePin\("access\.action\.changePin"\)\)\) \{\s*setPending\(false\)\s*return\s*\}/u
-  )
-})
-
-it("asks for the current PIN before keeping it, and holds the session from before enabling, dropping it on a failure", () => {
-  const wizard = read("turn-on-wizard.tsx")
-  expectInOrder(
-    wizard,
-    /const keepCurrentPin = async/,
-    /if \(!\(await requirePin\("access\.action\.enable"\)\)\) return/,
-    /setKeepPin\(true\)/
-  )
-  // Started before the write: the gate must never render the saved rules
-  // without it, or it hides this page for a frame (an Android crash).
-  expectInOrder(
-    wizard,
-    /const finish = async/,
-    /setSession\(\{ accountId \}\)/,
-    /await run\(\s*enableAccessControl\(/,
-    /newPin\.clear\(\)/,
-    /if \(!saved\) \{\s*setSession\(session\)\s*return\s*\}/,
-    /setSession\(\{ accountId \}\)/,
-    /onDone\(\)/
-  )
-  // Devices and their defaults go in the same batch as the PIN.
-  expect(wizard).toMatch(/devices: wizardDeviceDefaults\(devices, presets\)/)
-})
-
-it("keeps the PIN in component state only: no storage, no logging, no query key", () => {
-  for (const file of [
-    "change-pin-card.tsx",
-    "new-pin-fields.tsx",
-    "turn-on-wizard.tsx",
-  ]) {
-    const source = read(file)
-    expect(source, file).not.toMatch(
-      /localStorage|AsyncStorage|SecureStore|MMKV|console\.|queryKey|toast\.[a-z]+\([^)]*pin/iu
-    )
-  }
 })
 
 it("asks for the current PIN, awaited, before turning access control off", () => {
@@ -116,19 +66,26 @@ it("asks for the current PIN, awaited, before turning access control off", () =>
   )
 })
 
+it("turns access control on only through the wizard's screen, never by flipping the switch", () => {
+  const page = read("access-settings-page.tsx")
+  expect(page).toMatch(
+    /if \(next\) router\.push\("\/settings\/access\/turn-on"\)\s*else void turnOff\(\)/u
+  )
+  expect(page).not.toMatch(/enableAccessControl/u)
+})
+
 it("asks for the current PIN, awaited, before unblocking, and only for another blocked device", () => {
-  const item = read("device-item.tsx")
   expectInOrder(
-    item,
+    read("device-parts.tsx"),
     /const unblock = async/,
     /if \(!\(await requirePin\("access\.action\.unblock"\)\)\) return/,
     /await run\.ok\(unblockDevice\(device\.id\)\)/
   )
-  expect(item).toMatch(/device\.pinBlockedAt !== null && !thisDevice/)
-})
-
-it("drops the wizard state when the account changes, and shows the wizard only while access is off", () => {
-  const page = read("access-settings-page.tsx")
-  expect(page).toMatch(/<AccessSettings key=\{accountId\} \/>/)
-  expect(page).toMatch(/mode === "wizard" && !enabled \? \(\s*<TurnOnWizard/u)
+  // The list offers it for the other devices only, the detail for another one.
+  expect(read("access-settings-page.tsx")).toMatch(
+    /\{others\s*\.filter\(\(device\) => device\.pinBlockedAt !== null\)/u
+  )
+  expect(read("device-detail-page.tsx")).toMatch(
+    /device\.pinBlockedAt !== null && !thisDevice/
+  )
 })

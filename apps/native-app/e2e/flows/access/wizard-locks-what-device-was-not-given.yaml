@@ -7,7 +7,8 @@ tags: [access]
     file: ../../subflows/turn-on-access.yaml
     env:
       KEEP: "true"
-- assertVisible: ${output.t["access.preset.basic"]}
+# The subflow made this device a waiter's phone.
+- assertVisible: ${output.t["access.role.waiter"]}
 # Adding a device starts next to the device list.
 - runFlow:
     file: ../../subflows/tap-label.yaml
@@ -16,7 +17,7 @@ tags: [access]
 - extendedWaitUntil:
     visible: ${output.t["accountTransfer.source.title"]}
     timeout: 15000
-- assertVisible: ${output.t["accountTransfer.source.permissions.title"]}
+- assertVisible: ${output.t["access.addDevice.role.title"]}
 # Selling stays open without the PIN.
 - runFlow:
     file: ../../subflows/goto.yaml

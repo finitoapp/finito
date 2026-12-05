@@ -6,7 +6,7 @@ tags: [stats]
 - runFlow:
     file: ../../subflows/turn-on-access.yaml
     env:
-      PRESET: ${output.t["access.preset.manager"]}
+      ROLE: ${output.t["access.role.owner"]}
 # The statistics open from Activity's tabs (the app restarted, so the PIN
 # session is gone).
 - runFlow:

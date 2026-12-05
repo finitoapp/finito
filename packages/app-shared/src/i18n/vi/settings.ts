@@ -1592,6 +1592,35 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "access.devices.description":
     "Các thiết bị của tài khoản này và những gì mỗi thiết bị được làm mà không cần mã PIN. Thiết bị hiện ra sau khi đã đồng bộ.",
   "access.devices.title": "Thiết bị",
+  "access.list.blocked.title": "{name} đã bị khóa nhập PIN",
+  "access.list.blocked.description":
+    "Ai đó đã nhập sai PIN {count} lần trên thiết bị này. Thiết bị vẫn giữ các quyền của mình, chỉ là không thể nhập PIN trên đó.",
+  "access.list.others": "Thiết bị khác",
+  "access.list.customized": "{role} · đã tùy chỉnh",
+  "access.list.lock.title": "Khóa bằng PIN",
+  "access.list.lock.switch": "Bật khóa bằng PIN",
+  "access.list.lock.on":
+    "Thiết bị chỉ được làm những gì bạn cho phép. Mã PIN của chủ mở khóa phần còn lại.",
+  "access.list.lock.off":
+    "Đang tắt — mọi thiết bị hiện được làm mọi thứ, kể cả hoàn tiền và cài đặt.",
+  "access.list.lock.changePin": "Đổi mã PIN của chủ",
+  "access.list.lock.footer.on":
+    "Khóa này ngăn nhân viên và khách tại quầy, không ngăn kẻ tấn công.",
+  "access.list.lock.footer.off":
+    "Vai trò áp dụng cả khi không bật khóa: nó cho biết thiết bị dùng để làm gì. Quyền chỉ có hiệu lực khi bật khóa.",
+  "access.detail.role.title": "Thiết bị dùng để làm gì",
+  "access.detail.permissions.title": "Được phép khi không có PIN",
+  "access.detail.permissions.description":
+    "Mã PIN của chủ mở khóa phần còn lại. Thay đổi được lưu ngay.",
+  "access.detail.permissions.off":
+    "Quyền chỉ có hiệu lực khi bật khóa PIN. Cho đến lúc đó, mọi thiết bị được làm mọi thứ.",
+  "access.detail.group.sales": "Bán hàng",
+  "access.detail.group.money": "Tiền",
+  "access.detail.group.management": "Quản lý",
+  "access.detail.customized": "Đã tùy chỉnh so với vai trò",
+  "access.detail.reset": "Khôi phục",
+  "access.detail.notFound": "Thiết bị này không còn trong tài khoản.",
+  "access.detail.remove": "Xóa khỏi tài khoản",
   "access.newPin.description":
     "4–8 chữ số. Đừng dùng lại mã PIN của thẻ ngân hàng hay điện thoại: mã băm của nó được lưu trên mọi thiết bị của tài khoản này và trong mọi bản xuất cơ sở dữ liệu.",
   "access.newPin.label": "Mã PIN mới",
@@ -1680,6 +1709,25 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "access.wizard.pin.description":
     "Mã PIN của chủ mở khóa mọi thứ. Chỉ chủ nên biết.",
   "access.wizard.pin.title": "Mã PIN của chủ",
+  "access.wizard.title": "Bật khóa bằng mã PIN",
+  "access.wizard.step.devices": "Thiết bị",
+  "access.wizard.pin.heading": "Chọn mã PIN của chủ",
+  "access.wizard.pin.hint":
+    "4–8 chữ số chỉ chủ biết. Đừng dùng mã PIN của thẻ hay điện thoại: dấu vết của nó có trên mọi thiết bị của tài khoản.",
+  "access.wizard.roles.title": "Mỗi thiết bị được làm gì?",
+  "access.wizard.roles.description":
+    "Theo vai trò. Không có mã PIN, thiết bị chỉ được làm những gì vai trò cho phép; phần còn lại mở bằng mã PIN.",
+  "access.wizard.roles.missing":
+    "Thiết bị không có ở đây là chưa đồng bộ. Nó bắt đầu không có quyền nào cho đến khi bạn gán vai trò cho nó.",
+  "access.wizard.role.label": "Vai trò của {name}",
+  "access.wizard.turnOn": "Bật khóa",
+  "access.wizard.allowsAll": "mọi thứ",
+  "access.wizard.allowsNothing": "không gì cả",
+  "access.changePin.description":
+    "Mã PIN mới thay mã hiện tại trên mọi thiết bị của tài khoản. Trước khi lưu, bạn cần nhập mã hiện tại.",
+  "access.addDevice.role.title": "Thiết bị mới sẽ được dùng thế nào?",
+  "access.addDevice.role.allows":
+    "Không có mã PIN, thiết bị được: {permissions}.",
   "settings.paymentAccounts.method.lightningAddress": "Địa chỉ Lightning",
   "settings.paymentAccounts.status.missingLightningAddress":
     "Chưa đặt địa chỉ Lightning",

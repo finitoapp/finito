@@ -1555,6 +1555,35 @@ export const enSettings = {
   "access.devices.description":
     "Devices of this account and what each may do without the PIN. A device appears once it has synced.",
   "access.devices.title": "Devices",
+  "access.list.blocked.title": "PIN blocked on {name}",
+  "access.list.blocked.description":
+    "Someone entered a wrong PIN {count} times on it. The device keeps its permissions; only the PIN can't be entered there.",
+  "access.list.others": "Other devices",
+  "access.list.customized": "{role} · customized",
+  "access.list.lock.title": "PIN lock",
+  "access.list.lock.switch": "Lock with a PIN",
+  "access.list.lock.on":
+    "Devices may do only what you give them. The owner's PIN unlocks the rest.",
+  "access.list.lock.off":
+    "Off — every device may do everything now, refunds and settings included.",
+  "access.list.lock.changePin": "Change the owner's PIN",
+  "access.list.lock.footer.on":
+    "The lock keeps staff and customers at the till out, not an attacker.",
+  "access.list.lock.footer.off":
+    "A role applies without the lock too: it says what the device is for. Permissions apply only with the lock on.",
+  "access.detail.role.title": "What the device is for",
+  "access.detail.permissions.title": "Allowed without the PIN",
+  "access.detail.permissions.description":
+    "The owner's PIN unlocks the rest. Changes are saved at once.",
+  "access.detail.permissions.off":
+    "Permissions apply once the PIN lock is on. Until then, every device may do everything.",
+  "access.detail.group.sales": "Sales",
+  "access.detail.group.money": "Money",
+  "access.detail.group.management": "Management",
+  "access.detail.customized": "Customized from the role",
+  "access.detail.reset": "Reset",
+  "access.detail.notFound": "This device is no longer in the account.",
+  "access.detail.remove": "Remove from the account",
   "access.newPin.description":
     "4–8 digits. Don't reuse a PIN from a bank card or phone: its hash is stored on every device of this account and in every database export.",
   "access.newPin.label": "New PIN",
@@ -1644,6 +1673,24 @@ export const enSettings = {
   "access.wizard.pin.description":
     "The owner PIN unlocks everything. Only the owner should know it.",
   "access.wizard.pin.title": "Owner PIN",
+  "access.wizard.title": "Turn on the PIN lock",
+  "access.wizard.step.devices": "Devices",
+  "access.wizard.pin.heading": "Choose the owner PIN",
+  "access.wizard.pin.hint":
+    "4–8 digits only the owner knows. Not a card or phone PIN: its fingerprint is on every device of the account.",
+  "access.wizard.roles.title": "What may each device do?",
+  "access.wizard.roles.description":
+    "By its role. Without the PIN a device may do only what its role allows; the PIN unlocks the rest.",
+  "access.wizard.roles.missing":
+    "A device missing here hasn't synced yet. It starts with no permissions until you give it a role.",
+  "access.wizard.role.label": "Role of {name}",
+  "access.wizard.turnOn": "Turn on the lock",
+  "access.wizard.allowsAll": "everything",
+  "access.wizard.allowsNothing": "nothing",
+  "access.changePin.description":
+    "The new PIN replaces the current one on every device of the account. Saving asks for the current PIN first.",
+  "access.addDevice.role.title": "How will the new device be used?",
+  "access.addDevice.role.allows": "Without the PIN it may: {permissions}.",
   "settings.paymentAccounts.method.lightningAddress": "Lightning address",
   "settings.paymentAccounts.status.missingLightningAddress":
     "No Lightning address set",

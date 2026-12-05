@@ -1551,6 +1551,35 @@ export const skSettings = {
   "access.devices.description":
     "Zariadenia tohto účtu a čo každé smie bez PINu. Zariadenie sa objaví, keď sa zosynchronizuje.",
   "access.devices.title": "Zariadenia",
+  "access.list.blocked.title": "{name} má zablokovaný PIN",
+  "access.list.blocked.description":
+    "Niekto na ňom {count}× zadal nesprávny PIN. Zariadenie si drží svoje oprávnenia, len sa na ňom nedá zadať PIN.",
+  "access.list.others": "Ostatné zariadenia",
+  "access.list.customized": "{role} · upravené",
+  "access.list.lock.title": "Zámok PINom",
+  "access.list.lock.switch": "Zamykať PINom",
+  "access.list.lock.on":
+    "Zariadenie smie len to, čo mu dáte. Ostatné odomkne PIN majiteľa.",
+  "access.list.lock.off":
+    "Vypnuté – každé zariadenie teraz smie všetko, aj vratky a nastavenia.",
+  "access.list.lock.changePin": "Zmeniť PIN majiteľa",
+  "access.list.lock.footer.on":
+    "Zámok chráni pred personálom a zákazníkmi pri pokladni, nie pred útočníkom.",
+  "access.list.lock.footer.off":
+    "Rola platí aj bez zámku: určuje, na čo zariadenie slúži. Oprávnenia začnú platiť až so zámkom.",
+  "access.detail.role.title": "Na čo zariadenie slúži",
+  "access.detail.permissions.title": "Bez PINu smie",
+  "access.detail.permissions.description":
+    "Ostatné odomkne PIN majiteľa. Zmeny sa uložia hneď.",
+  "access.detail.permissions.off":
+    "Oprávnenia začnú platiť až so zámkom PINom. Dovtedy smie každé zariadenie všetko.",
+  "access.detail.group.sales": "Predaj",
+  "access.detail.group.money": "Peniaze",
+  "access.detail.group.management": "Správa",
+  "access.detail.customized": "Upravené oproti role",
+  "access.detail.reset": "Vrátiť",
+  "access.detail.notFound": "Toto zariadenie už v účte nie je.",
+  "access.detail.remove": "Odobrať z účtu",
   "access.newPin.description":
     "4–8 číslic. Nepoužívajte PIN z platobnej karty ani telefónu: jeho hash je uložený na každom zariadení účtu a v každom exporte databázy.",
   "access.newPin.label": "Nový PIN",
@@ -1639,6 +1668,24 @@ export const skSettings = {
   "access.wizard.pin.description":
     "PIN majiteľa odomkne všetko. Mal by ho poznať len majiteľ.",
   "access.wizard.pin.title": "PIN majiteľa",
+  "access.wizard.title": "Zapnúť zámok PINom",
+  "access.wizard.step.devices": "Zariadenia",
+  "access.wizard.pin.heading": "Zvoľte PIN majiteľa",
+  "access.wizard.pin.hint":
+    "4–8 číslic, ktoré pozná len majiteľ. Nie PIN od karty ani telefónu – jeho odtlačok je na každom zariadení účtu.",
+  "access.wizard.roles.title": "Čo smie každé zariadenie?",
+  "access.wizard.roles.description":
+    "Podľa roly. Bez PINu smie len to, čo rola dovolí; zvyšok odomknete PINom.",
+  "access.wizard.roles.missing":
+    "Zariadenie, ktoré tu chýba, sa ešte nezosynchronizovalo. Začne bez oprávnení, kým mu rolu nedáte.",
+  "access.wizard.role.label": "Rola zariadenia {name}",
+  "access.wizard.turnOn": "Zapnúť zámok",
+  "access.wizard.allowsAll": "všetko",
+  "access.wizard.allowsNothing": "nič",
+  "access.changePin.description":
+    "Nový PIN nahradí súčasný na všetkých zariadeniach účtu. Pred uložením zadáte ten súčasný.",
+  "access.addDevice.role.title": "Ako sa bude nové zariadenie používať?",
+  "access.addDevice.role.allows": "Bez PINu bude smieť: {permissions}.",
   "settings.paymentAccounts.method.lightningAddress": "Lightning adresa",
   "settings.paymentAccounts.status.missingLightningAddress":
     "Lightning adresa nie je nastavená",

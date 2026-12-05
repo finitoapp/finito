@@ -9,6 +9,28 @@ tags: [access-gates]
       NAME: Coffee
       PRICE: "5"
 - runFlow: ../../subflows/turn-on-access.yaml
+# No role equals the old Basic preset: a waiter's phone without discarding
+# does (access/0015).
+- tapOn:
+    text: ${output.re(output.t["access.role.waiter"])}
+    below: ${output.t["access.device.this"]}
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["access.permission.discard"]}
+- runFlow:
+    file: ../../subflows/tap-id.yaml
+    env:
+      LABEL: ${output.t["access.permission.discard"]}
+- runFlow:
+    file: ../../subflows/assert-checked.yaml
+    env:
+      LABEL: ${output.t["access.permission.discard"]}
+      CHECKED: "false"
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["nav.back"]}
 # Adding needs no PIN.
 - runFlow: ../../subflows/start-new-bill.yaml
 - runFlow:

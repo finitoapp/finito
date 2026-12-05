@@ -6,7 +6,7 @@ tags: [access]
 - runFlow:
     file: ../../subflows/turn-on-access.yaml
     env:
-      PRESET: ${output.t["access.preset.none"]}
+      ROLE: ${output.t["access.role.customerDisplay"]}
 - runFlow:
     file: ../../subflows/goto.yaml
     env:
