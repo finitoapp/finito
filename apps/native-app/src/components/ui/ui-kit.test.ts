@@ -446,6 +446,20 @@ test("a transition names a preset, never a list of properties", () => {
 })
 
 /**
+ * A list row's pressed fill snaps on (design/0004): a transition gives every
+ * row of a list an animated view, and on a PAX A920Pro that was 29 % of the
+ * JS time scrolling the payments list.
+ */
+test("a list row's pressed fill has no transition", () => {
+  const source = readFileSync(
+    path.join(srcDir, "components/vertical-nav.tsx"),
+    "utf8"
+  )
+  expect(source).toMatch(/pressFillClause\(rowFill\)/u)
+  expect(source).not.toMatch(/\btransition[=:]/u)
+})
+
+/**
  * A key a transition animates must stay in the style: when a `disabled`
  * variant's opacity leaves it, Tamagui's driver drops the native-driven
  * value and Fabric keeps the view faded (`useKitTransition`). On a PAX
