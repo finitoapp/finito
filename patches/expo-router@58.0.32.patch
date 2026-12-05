@@ -1,0 +1,51 @@
+diff --git a/build/fork/getStateFromPath.js b/build/fork/getStateFromPath.js
+index 3006e9ccc20775758659b1d4f7f17e3a9a8da4f9..ef51d421b1d1958ccb3f6d88f96691860043423e 100644
+--- a/build/fork/getStateFromPath.js
++++ b/build/fork/getStateFromPath.js
+@@ -116,13 +116,43 @@ function getStateFromPath(path, options, segments = []) {
+     undefined,
+     prepareConfigResources()
+ ];
++// Finito's patch: the resources depend on the options and the current
++// segments only, so they are built once per pair. Rebuilding them (every
++// route's config normalized, sorted and turned into a regex) on every
++// navigation was ~7 % of the JS time opening a payment's detail on a PAX
++// A920Pro. Nothing mutates them: a match builds its own routes.
++//
++// Upstream fix: expo/expo#53003 (open as of 2026-12-05) caches the parse
++// per options and sorts by the segments on every call. Once an expo-router
++// release has it, drop this patch (src/platform/expo-router-patch.test.ts
++// then fails), and measure whether the per-call sort still costs enough on
++// the PAX to keep a small cache of the sorted result per segments, as a
++// comment on that PR does.
++const configResourcesByOptions = new WeakMap();
+ function getConfigResources(options, previousSegments) {
+-    // Recompute every time because config resources depend on the current state.
++    if (!options) {
++        cachedConfigResources = [
++            options,
++            prepareConfigResources(options, previousSegments)
++        ];
++        return cachedConfigResources[1];
++    }
++    let bySegments = configResourcesByOptions.get(options);
++    if (!bySegments) {
++        bySegments = new Map();
++        configResourcesByOptions.set(options, bySegments);
++    }
++    const key = (previousSegments ?? []).join('/');
++    let resources = bySegments.get(key);
++    if (!resources) {
++        resources = prepareConfigResources(options, previousSegments);
++        bySegments.set(key, resources);
++    }
+     cachedConfigResources = [
+         options,
+-        prepareConfigResources(options, previousSegments)
++        resources
+     ];
+-    return cachedConfigResources[1];
++    return resources;
+ }
+ function prepareConfigResources(options, previousSegments) {
+     if (options) {
