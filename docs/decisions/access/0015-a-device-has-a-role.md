@@ -33,8 +33,8 @@ Finito.
 - Editing permissions by hand keeps the role; the device then shows as
   customized for it, with a way back to the role's permissions.
 - A device without a stored role — every device from before roles — shows
-  the role its permissions equal (no permissions match the customer
-  display), else Custom.
+  the role its permissions equal, else Custom; no permissions at all match
+  no role, so only a stored role says customer display.
 - `role` is written only by whoever holds the PIN (or `admin`), as
   `defaultPermissions` is, and cleared with it when the device is removed.
   The device's own start-up upsert never writes it.
@@ -42,10 +42,14 @@ Finito.
   others by role in the order above, Custom last, then by name. The PIN
   lock is a switch below the list; turning it on opens the wizard on its
   own screen: the PIN, then each device's role. A device with neither a
-  role nor permissions starts there as a waiter's phone and this device as
-  the counter (`wizardDeviceRoles`): like Basic before, neither locks
-  anyone out of selling, and the owner role would leave this device open to
-  whoever holds it.
+  role nor permissions starts there as a waiter's phone, this device
+  included (`wizardDeviceRoles`): it sells and discards but refunds and
+  confirms nothing without the PIN, one permission more than Basic gave
+  before, and the owner role would leave this device open to whoever holds
+  it. A device that keeps its stored role keeps the permissions it holds,
+  so hand edits survive turning the lock off and on again; one changed to
+  another role takes that role's. Taking `admin` away from this device
+  while the lock is on asks first, since only the PIN gives it back.
 - Finito's add-device asks for the new device's role, with what it allows
   without the PIN shown, before the QR, and saves the role and its
   permissions onto the device id the new device sends once the transfer is
@@ -137,7 +141,9 @@ What access/0013 decided otherwise holds unchanged:
 - `packages/app-shared/src/access-form.test.ts > roleOfDevice > shows a device without a role the role its permissions match, else Custom`
 - `packages/app-shared/src/access-form.test.ts > roleOfDevice > shows a device with no permissions and no role as Custom, not as a customer display`
 - `packages/app-shared/src/access-form.test.ts > isCustomizedForRole > is true only when the permissions differ from the role's`
-- `packages/app-shared/src/access-form.test.ts > wizardDeviceRoles > keeps a device's role, makes an untouched one a waiter's phone and this device the counter`
+- `packages/app-shared/src/access-form.test.ts > wizardDeviceRoles > keeps a device's role and makes an untouched one, this device included, a waiter's phone`
+- `packages/app-shared/src/access-form.test.ts > wizardDeviceRoles > keeps the permissions edited by hand on a device that keeps its role`
+- `apps/native-app/src/features/settings/access/access-settings-access.test.ts > asks before a role, a reset or a switch takes admin away from this device while the lock is on`
 - `packages/app-shared/src/access-form.test.ts > sortDevicesByRole > lists devices by role, Custom last, then by name`
 - `packages/app-shared/src/access-form.test.ts > sortDevicesByPermissions > lists admins first, then by how much a device may do, then by name`
 - `packages/core/src/modules/device/device-actions.test.ts > device rows > registering again keeps the name and permissions the owner set`

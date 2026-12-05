@@ -1,7 +1,8 @@
 # web's turnOnAccessControl: Settings → Devices and its wizard screen, PIN
 # (default 4821) as the owner PIN, then this device's role: ROLE (an
-# access.role.* key's text, e.g. "Owner"), else the waiter's phone, the role
-# closest to web's default Basic (it adds only discarding). Turning it on
+# access.role.* key's text, e.g. "Owner"), else the waiter's phone, the
+# wizard's default and the role closest to web's default Basic (it adds only
+# discarding). Turning it on
 # starts a PIN session and returns to the Devices list, as web's helper leaves
 # it: KEEP: "true" stays there with it; otherwise the app restarts to end the
 # session, which web's specs do with a reload.
@@ -25,7 +26,7 @@ appId: ${APP_ID}
       TITLE: ${output.t["devices.title"]}
 # The list's lock switch opens the wizard's screen.
 - runFlow:
-    file: tap-label.yaml
+    file: tap-id.yaml
     env:
       LABEL: ${output.t["access.list.lock.switch"]}
 - extendedWaitUntil:
@@ -53,10 +54,14 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: ${output.t["access.device.this"]}
     timeout: 15000
-# This device's select, listed first, shows the wizard's default for it, the
-# counter; the other devices start as waiters' phones.
-- tapOn: ${output.re(output.t["access.role.counter"])}
-- tapOn: '${output.re(typeof ROLE === "undefined" ? output.t["access.role.waiter"] : ROLE)}'
+# Every device starts as a waiter's phone, the wizard's default. With ROLE,
+# this device's select, listed first, takes it.
+- runFlow:
+    when:
+      true: ${typeof ROLE !== "undefined"}
+    commands:
+      - tapOn: ${output.re(output.t["access.role.waiter"])}
+      - tapOn: ${output.re(ROLE)}
 - runFlow:
     file: tap-label.yaml
     env:

@@ -1570,9 +1570,13 @@ export const csSettings = {
     "Oprávnění začnou platit až se zámkem PINem. Do té doby smí každé zařízení vše.",
   "access.detail.group.sales": "Prodej",
   "access.detail.group.money": "Peníze",
-  "access.detail.group.management": "Správa",
+  "access.detail.group.management": "Vedení",
   "access.detail.customized": "Upraveno oproti roli",
   "access.detail.reset": "Vrátit",
+  "access.detail.loseAdmin.confirm": "Odebrat",
+  "access.detail.loseAdmin.description":
+    "Toto zařízení bude hned chtít PIN pro Nastavení → Zařízení. Správu mu vrátí jen PIN.",
+  "access.detail.loseAdmin.title": "Odebrat tomuto zařízení Správu?",
   "access.detail.notFound": "Toto zařízení už v účtu není.",
   "access.detail.remove": "Odebrat z účtu",
   "access.newPin.description":

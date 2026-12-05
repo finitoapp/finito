@@ -1619,6 +1619,10 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "access.detail.group.management": "Quản lý",
   "access.detail.customized": "Đã tùy chỉnh so với vai trò",
   "access.detail.reset": "Khôi phục",
+  "access.detail.loseAdmin.confirm": "Gỡ",
+  "access.detail.loseAdmin.description":
+    "Thiết bị này sẽ yêu cầu PIN cho Cài đặt → Thiết bị ngay lập tức. Chỉ PIN mới trả lại quyền Quản trị.",
+  "access.detail.loseAdmin.title": "Gỡ quyền Quản trị khỏi thiết bị này?",
   "access.detail.notFound": "Thiết bị này không còn trong tài khoản.",
   "access.detail.remove": "Xóa khỏi tài khoản",
   "access.newPin.description":

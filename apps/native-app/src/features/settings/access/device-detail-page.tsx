@@ -5,9 +5,10 @@ import {
   withPermission,
 } from "@payky/app-shared/access-form"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
-import type {
-  DeviceRole,
-  Permission,
+import {
+  type DeviceRole,
+  deviceRolePermissions,
+  type Permission,
 } from "@payky/core/modules/access/access-types"
 import { decodePermissions } from "@payky/core/modules/access/access-utils"
 import {
@@ -194,8 +195,12 @@ function DeviceDetail({ device }: { readonly device: DeviceListRow }) {
       {device.pinBlockedAt !== null && !thisDevice ? (
         <BlockedDeviceAlert device={device} />
       ) : null}
-      <RoleCard device={device} />
-      <PermissionsCard device={device} accessControlOn={accessControlOn} />
+      <RoleCard device={device} thisDevice={thisDevice} />
+      <PermissionsCard
+        device={device}
+        thisDevice={thisDevice}
+        accessControlOn={accessControlOn}
+      />
       {thisDevice ? null : (
         <Button
           variant="destructive"
@@ -225,10 +230,45 @@ function DeviceDetail({ device }: { readonly device: DeviceListRow }) {
   )
 }
 
+/**
+ * Asks before one tap takes `admin` away from this device while the lock is
+ * on: the access gate would cover the screen with the PIN at once, and only
+ * the PIN gives it back.
+ */
+function useConfirmKeepingAdmin(
+  device: DeviceListRow,
+  thisDevice: boolean
+): (next: ReadonlySet<Permission>) => Promise<boolean> {
+  const { t } = useTranslation()
+  const confirm = useConfirm()
+  const { enabled } = useAccess()
+  return async (next) => {
+    const losesAdmin =
+      enabled &&
+      thisDevice &&
+      decodePermissions(device.defaultPermissions).has("admin") &&
+      !next.has("admin")
+    if (!losesAdmin) return true
+    return await confirm({
+      title: t("access.detail.loseAdmin.title"),
+      description: t("access.detail.loseAdmin.description"),
+      confirmLabel: t("access.detail.loseAdmin.confirm"),
+      cancelLabel: t("access.cancel"),
+    })
+  }
+}
+
 /** The role as choice cards; choosing one resets the permissions to it. */
-function RoleCard({ device }: { readonly device: DeviceListRow }) {
+function RoleCard({
+  device,
+  thisDevice,
+}: {
+  readonly device: DeviceListRow
+  readonly thisDevice: boolean
+}) {
   const { t } = useTranslation()
   const runToast = useRunToast()
+  const confirmKeepingAdmin = useConfirmKeepingAdmin(device, thisDevice)
   const role = useInlineChoice<DeviceRole | null>(
     roleOfDevice(device),
     (next) =>
@@ -250,7 +290,15 @@ function RoleCard({ device }: { readonly device: DeviceListRow }) {
           aria-label={title}
           value={role.value}
           disabled={role.saving}
-          onValueChange={(next) => void role.choose(next)}
+          onValueChange={(next) => {
+            void (async () => {
+              if (
+                await confirmKeepingAdmin(new Set(deviceRolePermissions[next]))
+              ) {
+                await role.choose(next)
+              }
+            })()
+          }}
         >
           {deviceRoleOrder.map((option) => (
             <FieldLabel key={option}>
@@ -280,13 +328,16 @@ function RoleCard({ device }: { readonly device: DeviceListRow }) {
  */
 function PermissionsCard({
   device,
+  thisDevice,
   accessControlOn,
 }: {
   readonly device: DeviceListRow
+  readonly thisDevice: boolean
   readonly accessControlOn: boolean
 }) {
   const { t } = useTranslation()
   const runToast = useRunToast()
+  const confirmKeepingAdmin = useConfirmKeepingAdmin(device, thisDevice)
   const role = roleOfDevice(device)
   const granted = useInlineChoice<ReadonlySet<Permission>>(
     decodePermissions(device.defaultPermissions),
@@ -297,10 +348,17 @@ function PermissionsCard({
         )
       })
   )
-  const reset = (to: DeviceRole) =>
-    runToast(async (run) => {
+  const [resetting, setResetting] = useState(false)
+  const reset = async (to: DeviceRole) => {
+    if (!(await confirmKeepingAdmin(new Set(deviceRolePermissions[to])))) {
+      return
+    }
+    setResetting(true)
+    await runToast(async (run) => {
       await run.ok(setDeviceRole({ id: device.id, role: to }))
     })
+    setResetting(false)
+  }
 
   return (
     <Card>
@@ -331,7 +389,7 @@ function PermissionsCard({
                 variant="outline"
                 iconStart={RotateCcw}
                 label={t("access.detail.reset")}
-                disabled={granted.saving}
+                disabled={granted.saving || resetting}
                 onPress={() => void reset(role)}
               />
             </XStack>
@@ -356,11 +414,18 @@ function PermissionsCard({
                   description={t(permissionDescriptionKeys[permission])}
                   checked={granted.value.has(permission)}
                   disabled={granted.saving}
-                  onCheckedChange={(checked) =>
-                    void granted.choose(
-                      withPermission(granted.value, permission, checked)
+                  onCheckedChange={(checked) => {
+                    const next = withPermission(
+                      granted.value,
+                      permission,
+                      checked
                     )
-                  }
+                    void (async () => {
+                      if (await confirmKeepingAdmin(next)) {
+                        await granted.choose(next)
+                      }
+                    })()
+                  }}
                 />
               ))}
             </YStack>
