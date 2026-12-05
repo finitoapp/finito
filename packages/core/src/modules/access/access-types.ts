@@ -56,6 +56,27 @@ export const accessPresets = {
   owner: permissions,
 } satisfies Record<AccessPreset, ReadonlyArray<Permission>>
 
+/**
+ * What a device is for (access/0015): the counter till, a waiter's phone, a
+ * display facing the customer, the owner's own. Choosing one copies its
+ * permissions onto the device, as a preset does.
+ */
+export const DeviceRoleSchema = z.enum([
+  "counter",
+  "waiter",
+  "customerDisplay",
+  "owner",
+])
+export type DeviceRole = z.output<typeof DeviceRoleSchema>
+
+/** The permissions a role copies onto its device (access/0015). */
+export const deviceRolePermissions = {
+  counter: accessPresets.shiftLead,
+  waiter: accessPresets.staff,
+  customerDisplay: accessPresets.none,
+  owner: accessPresets.owner,
+} satisfies Record<DeviceRole, ReadonlyArray<Permission>>
+
 /** After this many failed attempts in a row PIN entry blocks (rule 7). */
 export const maxFailedPinAttempts = 5
 

@@ -1,14 +1,22 @@
-import { accessPresets } from "@payky/core/modules/access/access-types"
+import {
+  accessPresets,
+  deviceRolePermissions,
+} from "@payky/core/modules/access/access-types"
 import type { DeviceId } from "@payky/core/modules/device/device-types"
 import { describe, expect, it } from "vitest"
 import {
   accessPresetOrder,
   checkNewPin,
+  deviceRoleOrder,
+  isCustomizedForRole,
   presetOf,
+  roleOfDevice,
   sanitizePinInput,
   sortDevicesByPermissions,
+  sortDevicesByRole,
   withPermission,
   wizardDeviceDefaults,
+  wizardDeviceRoles,
 } from "./access-form.ts"
 
 const deviceId = (value: string) => value as DeviceId
@@ -116,6 +124,114 @@ describe("sortDevicesByPermissions", () => {
       "Anna's phone",
       "Bar",
       "Kiosk",
+    ])
+  })
+})
+
+const encoded = (permissions: ReadonlyArray<string>) =>
+  permissions.length === 0 ? null : JSON.stringify(permissions)
+
+describe("roleOfDevice", () => {
+  it("shows the stored role, however the permissions were edited", () => {
+    expect(
+      roleOfDevice({ role: "counter", defaultPermissions: '["sell"]' })
+    ).toBe("counter")
+  })
+
+  it("shows a device without a role the role its permissions match, else Custom", () => {
+    for (const role of deviceRoleOrder.filter(
+      (role) => role !== "customerDisplay"
+    )) {
+      expect(
+        roleOfDevice({
+          role: null,
+          defaultPermissions: encoded([...deviceRolePermissions[role]]),
+        })
+      ).toBe(role)
+    }
+    expect(
+      roleOfDevice({ role: null, defaultPermissions: '["sell","refund"]' })
+    ).toBeNull()
+  })
+
+  it("shows a device with no permissions and no role as Custom, not as a customer display", () => {
+    expect(roleOfDevice({ role: null, defaultPermissions: null })).toBeNull()
+  })
+})
+
+describe("isCustomizedForRole", () => {
+  it("is true only when the permissions differ from the role's", () => {
+    expect(
+      isCustomizedForRole("waiter", new Set(deviceRolePermissions.waiter))
+    ).toBe(false)
+    expect(isCustomizedForRole("waiter", new Set(["sell"]))).toBe(true)
+    expect(isCustomizedForRole("customerDisplay", new Set())).toBe(false)
+  })
+})
+
+describe("wizardDeviceRoles", () => {
+  it("keeps a device's role, makes an untouched one a waiter's phone and this device the counter", () => {
+    const self = deviceId("self")
+    const untouched = deviceId("untouched")
+    const owner = deviceId("owner")
+    const chosen = deviceId("chosen")
+    const display = deviceId("display")
+    expect(
+      wizardDeviceRoles(
+        [
+          { id: self, role: null, defaultPermissions: null },
+          { id: untouched, role: null, defaultPermissions: null },
+          {
+            id: owner,
+            role: null,
+            defaultPermissions: encoded(accessPresets.owner),
+          },
+          { id: chosen, role: "owner", defaultPermissions: null },
+          { id: display, role: "customerDisplay", defaultPermissions: null },
+        ],
+        { [chosen]: "counter" },
+        self
+      )
+    ).toEqual([
+      { id: self, role: "counter", permissions: deviceRolePermissions.counter },
+      {
+        id: untouched,
+        role: "waiter",
+        permissions: deviceRolePermissions.waiter,
+      },
+      { id: owner, role: "owner", permissions: deviceRolePermissions.owner },
+      {
+        id: chosen,
+        role: "counter",
+        permissions: deviceRolePermissions.counter,
+      },
+      { id: display, role: "customerDisplay", permissions: [] },
+    ])
+  })
+})
+
+describe("sortDevicesByRole", () => {
+  it("lists devices by role, Custom last, then by name", () => {
+    const device = (
+      name: string,
+      role: (typeof deviceRoleOrder)[number] | null,
+      permissions: ReadonlyArray<string> = []
+    ) => ({ name, role, defaultPermissions: encoded(permissions) })
+    const sorted = sortDevicesByRole([
+      device("Odd one", null, ["sell", "refund"]),
+      device("Owner phone", "owner"),
+      device("Display", "customerDisplay"),
+      device("Bara's phone", null, accessPresets.staff),
+      device("Anna's phone", "waiter"),
+      device("Till", "counter", ["sell"]),
+    ])
+    expect(sorted.map(({ name }) => name)).toEqual([
+      "Till",
+      "Anna's phone",
+      "Bara's phone",
+      "Display",
+      "Owner phone",
+      "Odd one",
     ])
   })
 })

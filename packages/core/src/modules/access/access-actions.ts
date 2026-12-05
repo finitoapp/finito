@@ -29,6 +29,7 @@ import { TimestampMs } from "../shared/schema.ts"
 import { accessControlQuery } from "./access-queries.ts"
 import {
   accessControlId,
+  type DeviceRole,
   maxFailedPinAttempts,
   type Permission,
 } from "./access-types.ts"
@@ -51,8 +52,9 @@ export type AccessAlreadyEnabledError = ReturnType<
 
 /**
  * Switches access control on (access/0001) in one batch with the PIN and the
- * turn-on wizard's device defaults (access/0004): otherwise every existing
- * device, all `null`, would stop working, the owner's own included. `pin`
+ * turn-on wizard's device defaults and roles (access/0015): otherwise every
+ * existing device, all `null`, would stop working, the owner's own included.
+ * `pin`
  * `null` keeps the PIN set before, which must still decode. Refuses while
  * access control is already on, so a wizard left open on a device cannot
  * replace the PIN after another device turned access on (access/0001).
@@ -66,6 +68,8 @@ export const enableAccessControl =
     readonly devices: ReadonlyArray<{
       readonly id: DeviceId
       readonly permissions: ReadonlyArray<Permission>
+      /** Written with the permissions when given (access/0015). */
+      readonly role?: DeviceRole
     }>
   }): Task<
     void,

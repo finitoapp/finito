@@ -9,7 +9,11 @@ import { bytesToHex, randomBytes } from "@noble/hashes/utils.js"
 
 import type { DateDep, EvoluOwnerDep } from "../../deps.ts"
 import type { Evolu } from "../../evolu/schema.ts"
-import type { Permission } from "../access/access-types.ts"
+import {
+  type DeviceRole,
+  deviceRolePermissions,
+  type Permission,
+} from "../access/access-types.ts"
 import { encodePermissions } from "../access/access-utils.ts"
 import type { EvoluDep } from "../shared/evolu-deps.ts"
 import { runMutationWithCompletion } from "../shared/evolu-utils.ts"
@@ -19,7 +23,7 @@ import type { DeviceId } from "./device-types.ts"
 
 /**
  * Puts this device's row into the active account's app database on start
- * (access/0004, access/0013). Never writes `defaultPermissions`,
+ * (access/0004, access/0015). Never writes `defaultPermissions`, `role`,
  * `pinBlockedAt` or `pinUnblockToken`, and `name` only while the row has
  * none: Evolu resolves each column last-write-wins, so writing them on every
  * start would undo what the owner set.
@@ -81,13 +85,16 @@ export const registerDevice =
 
 /**
  * The plain write, for a caller folding it into its own batch, as
- * `enableAccessControl` does with the turn-on wizard's devices.
+ * `enableAccessControl` does with the turn-on wizard's devices. A `role`
+ * left out keeps the device's role, so permissions edited by hand show as
+ * customized for it (access/0015).
  */
 export const updateDeviceDefaultPermissions = (
   evolu: Evolu,
   device: {
     readonly id: DeviceId
     readonly permissions: Iterable<Permission>
+    readonly role?: DeviceRole
   },
   options: MutationOptions
 ) =>
@@ -96,14 +103,21 @@ export const updateDeviceDefaultPermissions = (
     {
       id: device.id,
       defaultPermissions: encodePermissions(device.permissions),
+      ...(device.role === undefined ? {} : { role: device.role }),
     },
     options
   )
 
+/**
+ * Saves what a device may do without the PIN, and its role with it when
+ * given, as adding a device does with the role chosen and its permissions
+ * as edited there (access/0015).
+ */
 export const setDeviceDefaultPermissions =
   (device: {
     readonly id: DeviceId
     readonly permissions: Iterable<Permission>
+    readonly role?: DeviceRole
   }): Task<void, never, EvoluDep & EvoluOwnerDep> =>
   async (run) => {
     const { evolu, evoluOwner } = run.deps
@@ -115,6 +129,23 @@ export const setDeviceDefaultPermissions =
     )
     return ok()
   }
+
+/**
+ * Gives a device a role and resets its permissions to the role's, in one
+ * write (access/0015).
+ */
+export const setDeviceRole = ({
+  id,
+  role,
+}: {
+  readonly id: DeviceId
+  readonly role: DeviceRole
+}): Task<void, never, EvoluDep & EvoluOwnerDep> =>
+  setDeviceDefaultPermissions({
+    id,
+    role,
+    permissions: deviceRolePermissions[role],
+  })
 
 export const renameDevice =
   ({
@@ -179,9 +210,9 @@ export const unblockDevice =
   }
 
 /**
- * Removes a device row and its permissions together (access/0013): the
- * device signs itself out of the account once it sees the removal, and one
- * that joins the account again starts with none.
+ * Removes a device row with its permissions and role (access/0013,
+ * access/0015): the device signs itself out of the account once it sees the
+ * removal, and one that joins the account again starts with none.
  */
 export const removeDevice =
   (id: DeviceId): Task<void, never, EvoluDep & EvoluOwnerDep> =>
@@ -190,7 +221,7 @@ export const removeDevice =
     await runMutationWithCompletion((options) =>
       evolu.update(
         "device",
-        { id, defaultPermissions: null, isDeleted: sqliteTrue },
+        { id, defaultPermissions: null, role: null, isDeleted: sqliteTrue },
         { ...options, owner: evoluOwner }
       )
     )

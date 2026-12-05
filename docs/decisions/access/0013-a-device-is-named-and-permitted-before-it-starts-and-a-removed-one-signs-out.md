@@ -1,6 +1,6 @@
 # 0013 A device is named and permitted before it starts, and a removed one signs out
 
-Status: accepted
+Status: superseded by access/0015
 Date: 2026-11-16
 
 ## Context
