@@ -1,6 +1,8 @@
 import { emptyScanBuffer, readScanKey } from "@payky/app-shared/hardware-scan"
 import { useFocusEffect } from "expo-router"
+import { useAtomValue } from "jotai"
 import { useCallback, useEffectEvent } from "react"
+import { routeLockedAtom } from "../atoms/route-locked.ts"
 import { addHardwareKeyListener } from "../platform/hardware-keys"
 
 /**
@@ -14,7 +16,9 @@ import { addHardwareKeyListener } from "../platform/hardware-keys"
  * screen under the one on top never reacts to the same scan: through
  * `useFocusEffect`, not `useIsFocused`, so a screen that loses focus is not
  * rendered again for it (on a slow terminal, re-rendering home as it is
- * covered cost ~200 ms per navigation). Not verified against a real scanner.
+ * covered cost ~200 ms per navigation). Nor while the gate's PIN screen hides
+ * the screen (`routeLockedAtom`): a scan is not the PIN pad's typing. Not
+ * verified against a real scanner.
  */
 export function useHardwareScanner({
   enabled,
@@ -24,10 +28,12 @@ export function useHardwareScanner({
   readonly onScan: (code: string) => void
 }) {
   const handleScan = useEffectEvent(onScan)
+  const routeLocked = useAtomValue(routeLockedAtom) === true
+  const listening = enabled && !routeLocked
 
   useFocusEffect(
     useCallback(() => {
-      if (!enabled) return
+      if (!listening) return
 
       let buffer = emptyScanBuffer
       return addHardwareKeyListener((event) => {
@@ -35,6 +41,6 @@ export function useHardwareScanner({
         buffer = result.buffer
         if (result.scanned !== null) handleScan(result.scanned)
       })
-    }, [enabled])
+    }, [listening])
   )
 }

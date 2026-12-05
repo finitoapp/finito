@@ -4,6 +4,7 @@ import type { FiatCurrency } from "@payky/core/modules/shared/schema"
 import { useFocusEffect } from "expo-router"
 import { type PrimitiveAtom, useAtomValue, useStore } from "jotai"
 import { useCallback, useEffectEvent } from "react"
+import { routeLockedAtom } from "../../atoms/route-locked.ts"
 import { useIsConfirmOpen } from "../../hooks/use-is-confirm-open.ts"
 import { addHardwareKeyListener } from "../../platform/hardware-keys"
 import { initialKeypadKeyboardState, readKeypadKey } from "./keypad-keyboard.ts"
@@ -30,9 +31,11 @@ export function useKeypadKeyboard({
   readonly onCharge: (minor: number) => void
 }) {
   const store = useStore()
-  // A PIN prompt over the keypad takes the digits; they must not show here.
+  // A PIN prompt over the keypad, or the gate's PIN screen over home, takes
+  // the digits; they must not show here, and Enter must not charge them.
   const pinPromptOpen = useAtomValue(pinPromptQueueAtom).length > 0
-  const confirmOpen = useIsConfirmOpen() || pinPromptOpen
+  const routeLocked = useAtomValue(routeLockedAtom) === true
+  const confirmOpen = useIsConfirmOpen() || pinPromptOpen || routeLocked
   const charge = useEffectEvent(onCharge)
   const isPending = useEffectEvent(() => pending)
 
