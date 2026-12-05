@@ -10,11 +10,7 @@ import { useAppColors } from "../theme/app-colors.ts"
 import type { ThemeColor } from "../theme/themes.ts"
 import { control, edge, fontSize, fontWeight, shape } from "../theme/tokens.ts"
 import { LucideGlyph } from "./lucide-glyph"
-import {
-  type PressFillColors,
-  pressFillClause,
-  useFastTransition,
-} from "./ui/press-fill.tsx"
+import { type PressFillColors, pressFillClause } from "./ui/press-fill.tsx"
 
 /**
  * Web `apps/web-app/src/components/vertical-nav.tsx`: a card of rows, each
@@ -192,8 +188,9 @@ type GroupItemStyle = Pick<
 
 /**
  * One row of a `VerticalNav`, also drawn alone by a few screens: a Tamagui
- * `ListItemFrame`, its fill a flat clause on the kit's `fast` transition
- * (`ui/press-fill.tsx`). Inside a `VerticalNav` its `YGroup.Item` squares
+ * `ListItemFrame`, its fill a flat clause (`ui/press-fill.tsx`) that snaps
+ * on with no transition (design/0004): a transition gives every row an
+ * animated view, and a list's rows are many. Inside a `VerticalNav` its `YGroup.Item` squares
  * the corners it shares with its neighbours. The label is Tamagui `Text`,
  * the kit's type.
  */
@@ -209,7 +206,6 @@ export function VerticalNavRow({
   const openDetail = useOpenDetail()
   const masterPane = useMasterPane()
   const colors = useAppColors()
-  const transition = useFastTransition()
   // In a master pane the row whose detail is open beside it reads as
   // selected. Only that fact is read from the route, so a navigation renders
   // the rows whose selection it changes, not the whole list under it.
@@ -240,7 +236,6 @@ export function VerticalNavRow({
       bg={
         active ? "accent" : pressable ? pressFillClause(rowFill) : "transparent"
       }
-      transition={transition}
       opacity={disabled ? 0.5 : 1}
       cursor={pressable ? "web:pointer" : undefined}
       onPress={pressable ? onPress : undefined}
