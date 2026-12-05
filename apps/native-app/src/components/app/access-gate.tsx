@@ -10,10 +10,10 @@ import {
   Suspense,
   useEffect,
   useLayoutEffect,
-  useState,
 } from "react"
 import { AppState, StyleSheet, View } from "react-native"
 import { evoluCounterAtom } from "../../atoms/evolu-counter.ts"
+import { routeLockedAtom } from "../../atoms/route-locked.ts"
 import {
   endsSessionOnAppState,
   isIdleExpired,
@@ -138,7 +138,7 @@ export function AccessGate({ children }: { readonly children: ReactNode }) {
 
   // Unknown (null) until the gate first resolves, then kept through an
   // account switch until the next account's rules are read.
-  const [locked, setLocked] = useState<boolean | null>(null)
+  const [locked, setLocked] = useAtom(routeLockedAtom)
 
   // The Stack stays mounted and outside every Suspense of the gate: the gate
   // suspends on each account switch, and a navigator hidden behind a fallback
