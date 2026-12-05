@@ -64,7 +64,7 @@ import CreditCard from "lucide-react-native/icons/credit-card"
 import Landmark from "lucide-react-native/icons/landmark"
 import Nfc from "lucide-react-native/icons/nfc"
 import X from "lucide-react-native/icons/x"
-import { Suspense, useEffect, useMemo, useRef, useState } from "react"
+import { Activity, Suspense, useEffect, useMemo, useRef, useState } from "react"
 import { ActivityIndicator } from "react-native"
 import { Text, XStack, YStack } from "tamagui"
 import { accountAtom } from "../../atoms/account.ts"
@@ -409,6 +409,10 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
   const offered = methods.filter(({ id }) => isOffered(id))
   const cashRefused = !cashPayable && methods.some(({ id }) => id === "cash")
   const active = offered.find(({ id }) => id === selected) ?? offered[0]
+  // The methods opened so far, whose panels stay mounted (see `panelFor`).
+  const [visited, setVisited] = useState<ReadonlySet<MethodId>>(new Set())
+  if (active !== undefined && !visited.has(active.id))
+    setVisited(new Set([...visited, active.id]))
   // What last put the card tab on screen, until it opens the terminal by
   // itself or staff pick another tab (payment/0033): the screen opening on
   // it, or staff switching to it.
@@ -817,7 +821,11 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
       setCardManualPending(true)
       await runToast(async (run) => {
         const result = await run(
-          markPaymentPaidCard({ paymentId, accountId: cardAccountId, deviceId })
+          markPaymentPaidCard({
+            paymentId,
+            accountId: cardAccountId,
+            deviceId,
+          })
         )
         if (!result.ok) {
           nativeConsole.error("Failed to mark card payment paid", result.error)
@@ -840,7 +848,11 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
       setIbanPending(true)
       await runToast(async (run) => {
         const result = await run(
-          markPaymentPaidIban({ paymentId, accountId: ibanAccountId, deviceId })
+          markPaymentPaidIban({
+            paymentId,
+            accountId: ibanAccountId,
+            deviceId,
+          })
         )
         if (!result.ok) {
           nativeConsole.error("Failed to mark bank transfer paid", result.error)
@@ -959,6 +971,192 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
           locale
         )
 
+  const panelFor = (id: MethodId, accountId: AccountId) =>
+    id === "spark" ? (
+      <YStack gap={12} items="center" w="100%">
+        {sparkInvoice !== null ? (
+          <CopyableQrCode value={sparkInvoice} />
+        ) : (
+          <XStack items="center" gap={8}>
+            <ActivityIndicator />
+            <Text
+              fontSize={fontSize.sm}
+              lineHeight={fontSize.sm}
+              color="muted-foreground"
+            >
+              {t("paymentWait.preparing.spark")}
+            </Text>
+          </XStack>
+        )}
+        {status === "expired" ? (
+          <Text color="muted-foreground">{t("payment.status.expired")}</Text>
+        ) : null}
+        {/* A Bolt Card pays a Lightning invoice, not a Spark one. */}
+        {status === "pending" && payment.lnInvoice !== null ? (
+          <BoltCardReader paymentId={paymentId} />
+        ) : null}
+      </YStack>
+    ) : id === "lightningAddress" ? (
+      <LightningAddressPaymentTab
+        paymentId={paymentId}
+        invoice={payment.lightningAddressLnInvoice ?? null}
+        payable={status === "pending"}
+        expired={status === "expired"}
+      />
+    ) : id === "cashu" ? (
+      <YStack gap={12} items="center" w="100%">
+        <CashuPaymentTab
+          paymentId={paymentId}
+          qrPayload={cashuQrPayload}
+          quoteExpired={
+            cashuQuoteExpiresAt !== null && now.getTime() >= cashuQuoteExpiresAt
+          }
+          newQuotePending={newQuotePending}
+          onNewQuote={() => void requestNewQuote()}
+        />
+      </YStack>
+    ) : id === "iban" && ibanNumber !== null ? (
+      <IbanPaymentTab
+        paymentId={paymentId}
+        accountId={accountId}
+        createdAt={payment.createdAt}
+        payable={status === "pending"}
+        qrPayload={bankQrPayload}
+        iban={ibanNumber}
+        recipient={publicName ?? ibanName}
+        variableSymbol={payment.variableSymbol}
+        preparing={preparing}
+        canMarkPaid={canMarkIbanPaid}
+        pending={ibanPending}
+        errorKey={ibanErrorKey}
+        onMarkPaid={() => void markIbanPaid()}
+        cancelPending={cancelPending}
+        onCancel={() => void cancel()}
+      />
+    ) : id === "qerkoPayment" ? (
+      <QerkoQrPaymentTab
+        paymentId={paymentId}
+        qrPayload={
+          qerkoRestaurantId !== null && isSet(payment.qerkoPaymentAccountId)
+            ? createQerkoPaymentQrPayload({
+                restaurantId: qerkoRestaurantId,
+                qrIdentifier: paymentId,
+              })
+            : null
+        }
+        payable={status === "pending"}
+        connectionDeviceId={
+          qerkoPaymentAccount?.qerkoPaymentConnectionDeviceId ?? null
+        }
+        hasTip={payment.tipAmount > 0}
+      />
+    ) : id === "qerko" ? (
+      <QerkoPaymentTab
+        paymentId={paymentId}
+        accountId={payment.qerkoAccountId}
+        payable={status === "pending"}
+        pendingTransactionId={payment.qerkoPendingTransactionId}
+        unresolvedTransactionId={payment.qerkoUnresolvedTransactionId}
+        failureReason={payment.qerkoFailureReason}
+      />
+    ) : id === "card" ? (
+      <CardPaymentTab
+        canPayCard={canPayCard}
+        pending={cardPending}
+        errorKey={cardErrorKey}
+        hasAccount={cardAccountId !== null && cardAccountId !== undefined}
+        unresolvedTransactionId={cardUnresolvedTransactionId}
+        onPayCard={() => void payCard()}
+        asking={cardAsking}
+        onAskTerminal={canAskCardTerminal ? () => void askCardTerminal() : null}
+        showTerminal={cardTerminal}
+        onMarkPaid={cardManualConfirm ? () => void markCardPaid() : null}
+        canMarkPaid={canMarkCardPaid}
+        markPending={cardManualPending}
+        markErrorKey={cardManualErrorKey}
+      />
+    ) : (
+      <YStack w="100%" items="center" gap={12} py={16}>
+        {preparing ? (
+          <XStack items="center" gap={8}>
+            <ActivityIndicator />
+            <Text
+              fontSize={fontSize.sm}
+              lineHeight={fontSize.sm}
+              color="muted-foreground"
+            >
+              {t("paymentWait.preparing.cash")}
+            </Text>
+          </XStack>
+        ) : null}
+        <Field w="100%" maxW={288}>
+          <FieldLabel>{t("paymentWait.cashPaid.received")}</FieldLabel>
+          <Input
+            h={48}
+            text="center"
+            fontSize={fontSize.lg}
+            lineHeight={fontSize.lg}
+            fontWeight={fontWeight.semibold}
+            value={text}
+            keyboardType="decimal-pad"
+            autoComplete="off"
+            disabled={markPending}
+            invalid={receivedAmount === null}
+            onChangeText={setEdited}
+          />
+          {receivedAmount === null ? (
+            <FieldError>
+              {t("paymentWait.cashPaid.receivedTooLow", {
+                amount: formatMinor(leastReceived),
+              })}
+            </FieldError>
+          ) : receivedAmount === payment.amount ? null : (
+            <FieldDescription>
+              {t("paymentWait.cashPaid.difference", {
+                amount: formatMinor(receivedAmount - payment.amount),
+              })}
+            </FieldDescription>
+          )}
+        </Field>
+        <Button
+          size="lg"
+          h={56}
+          px={32}
+          iconStart={Check}
+          label={
+            markPending
+              ? t("paymentWait.cashPaid.pending")
+              : t("paymentWait.cashPaid.action")
+          }
+          pending={markPending}
+          disabled={!canMarkCashPaid || receivedAmount === null}
+          onPress={() => void markPaid()}
+        />
+        {errorKey === null ? null : (
+          <Text
+            fontSize={fontSize.sm}
+            lineHeight={fontSize.sm}
+            fontWeight={fontWeight.medium}
+            color="destructive"
+            role="alert"
+          >
+            {t(errorKey)}
+          </Text>
+        )}
+        {canMarkCashPaid ? null : (
+          <Text
+            maxW={288}
+            fontSize={fontSize.sm}
+            lineHeight={fontSize.sm}
+            color="muted-foreground"
+            text="center"
+          >
+            {t("paymentWait.cashPaid.unavailable")}
+          </Text>
+        )}
+      </YStack>
+    )
+
   return (
     <Screen>
       <FadeHeader />
@@ -1062,226 +1260,51 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
           </Text>
         ) : null}
 
-        {/* A tab reads its own data only once opened, and its first read
-            suspends. This boundary keeps that to the tab, under a QR-sized
-            placeholder, instead of the route's, which would blank the whole
-            screen for a moment. */}
-        <Suspense
-          fallback={
-            active === undefined ? null : (
-              <TabContentFallback label={t(preparingKeys[active.id])} />
-            )
-          }
-        >
-          {active !== undefined && preparationStatus?.status === "failed" ? (
-            <YStack gap={12} items="center">
-              <Text
-                maxW={288}
-                fontSize={fontSize.sm}
-                lineHeight={fontSize.sm}
-                fontWeight={fontWeight.medium}
-                color="destructive"
-                text="center"
+        {active !== undefined && preparationStatus?.status === "failed" ? (
+          <YStack gap={12} items="center">
+            <Text
+              maxW={288}
+              fontSize={fontSize.sm}
+              lineHeight={fontSize.sm}
+              fontWeight={fontWeight.medium}
+              color="destructive"
+              text="center"
+            >
+              {t("paymentWait.prepareError")}
+            </Text>
+            <Button
+              variant="outline"
+              label={t("paymentWait.prepareRetry")}
+              onPress={retryPreparation}
+            />
+          </YStack>
+        ) : null}
+        {/* Every method opened so far stays mounted, its panel hidden under
+            React's Activity while another is shown: switching back creates
+            no QR or field again, whose remount made a PAX A920Pro's slowest
+            frames of a switch 90-117 ms instead of 65-73. Hidden, a panel's
+            effects stop (a Bolt Card reader's NFC session among them). A tab
+            reads its own data only once opened, and its first read
+            suspends; its own boundary keeps that to it, under a QR-sized
+            placeholder. */}
+        {methods
+          .filter(({ id }) => visited.has(id) || id === active?.id)
+          .map(({ id, accountId }) => (
+            <Activity
+              key={id}
+              mode={
+                id === active?.id && preparationStatus?.status !== "failed"
+                  ? "visible"
+                  : "hidden"
+              }
+            >
+              <Suspense
+                fallback={<TabContentFallback label={t(preparingKeys[id])} />}
               >
-                {t("paymentWait.prepareError")}
-              </Text>
-              <Button
-                variant="outline"
-                label={t("paymentWait.prepareRetry")}
-                onPress={retryPreparation}
-              />
-            </YStack>
-          ) : active === undefined ? null : active.id === "spark" ? (
-            <YStack gap={12} items="center" w="100%">
-              {sparkInvoice !== null ? (
-                <CopyableQrCode value={sparkInvoice} />
-              ) : (
-                <XStack items="center" gap={8}>
-                  <ActivityIndicator />
-                  <Text
-                    fontSize={fontSize.sm}
-                    lineHeight={fontSize.sm}
-                    color="muted-foreground"
-                  >
-                    {t("paymentWait.preparing.spark")}
-                  </Text>
-                </XStack>
-              )}
-              {status === "expired" ? (
-                <Text color="muted-foreground">
-                  {t("payment.status.expired")}
-                </Text>
-              ) : null}
-              {/* A Bolt Card pays a Lightning invoice, not a Spark one. */}
-              {status === "pending" && payment.lnInvoice !== null ? (
-                <BoltCardReader paymentId={paymentId} />
-              ) : null}
-            </YStack>
-          ) : active.id === "lightningAddress" ? (
-            <LightningAddressPaymentTab
-              paymentId={paymentId}
-              invoice={payment.lightningAddressLnInvoice ?? null}
-              payable={status === "pending"}
-              expired={status === "expired"}
-            />
-          ) : active.id === "cashu" ? (
-            <YStack gap={12} items="center" w="100%">
-              <CashuPaymentTab
-                paymentId={paymentId}
-                qrPayload={cashuQrPayload}
-                quoteExpired={
-                  cashuQuoteExpiresAt !== null &&
-                  now.getTime() >= cashuQuoteExpiresAt
-                }
-                newQuotePending={newQuotePending}
-                onNewQuote={() => void requestNewQuote()}
-              />
-            </YStack>
-          ) : active.id === "iban" && ibanNumber !== null ? (
-            <IbanPaymentTab
-              paymentId={paymentId}
-              accountId={active.accountId}
-              createdAt={payment.createdAt}
-              payable={status === "pending"}
-              qrPayload={bankQrPayload}
-              iban={ibanNumber}
-              recipient={publicName ?? ibanName}
-              variableSymbol={payment.variableSymbol}
-              preparing={preparing}
-              canMarkPaid={canMarkIbanPaid}
-              pending={ibanPending}
-              errorKey={ibanErrorKey}
-              onMarkPaid={() => void markIbanPaid()}
-              cancelPending={cancelPending}
-              onCancel={() => void cancel()}
-            />
-          ) : active.id === "qerkoPayment" ? (
-            <QerkoQrPaymentTab
-              paymentId={paymentId}
-              qrPayload={
-                qerkoRestaurantId !== null &&
-                isSet(payment.qerkoPaymentAccountId)
-                  ? createQerkoPaymentQrPayload({
-                      restaurantId: qerkoRestaurantId,
-                      qrIdentifier: paymentId,
-                    })
-                  : null
-              }
-              payable={status === "pending"}
-              connectionDeviceId={
-                qerkoPaymentAccount?.qerkoPaymentConnectionDeviceId ?? null
-              }
-              hasTip={payment.tipAmount > 0}
-            />
-          ) : active.id === "qerko" ? (
-            <QerkoPaymentTab
-              paymentId={paymentId}
-              accountId={payment.qerkoAccountId}
-              payable={status === "pending"}
-              pendingTransactionId={payment.qerkoPendingTransactionId}
-              unresolvedTransactionId={payment.qerkoUnresolvedTransactionId}
-              failureReason={payment.qerkoFailureReason}
-            />
-          ) : active.id === "card" ? (
-            <CardPaymentTab
-              canPayCard={canPayCard}
-              pending={cardPending}
-              errorKey={cardErrorKey}
-              hasAccount={cardAccountId !== null && cardAccountId !== undefined}
-              unresolvedTransactionId={cardUnresolvedTransactionId}
-              onPayCard={() => void payCard()}
-              asking={cardAsking}
-              onAskTerminal={
-                canAskCardTerminal ? () => void askCardTerminal() : null
-              }
-              showTerminal={cardTerminal}
-              onMarkPaid={cardManualConfirm ? () => void markCardPaid() : null}
-              canMarkPaid={canMarkCardPaid}
-              markPending={cardManualPending}
-              markErrorKey={cardManualErrorKey}
-            />
-          ) : (
-            <YStack w="100%" items="center" gap={12} py={16}>
-              {preparing ? (
-                <XStack items="center" gap={8}>
-                  <ActivityIndicator />
-                  <Text
-                    fontSize={fontSize.sm}
-                    lineHeight={fontSize.sm}
-                    color="muted-foreground"
-                  >
-                    {t("paymentWait.preparing.cash")}
-                  </Text>
-                </XStack>
-              ) : null}
-              <Field w="100%" maxW={288}>
-                <FieldLabel>{t("paymentWait.cashPaid.received")}</FieldLabel>
-                <Input
-                  h={48}
-                  text="center"
-                  fontSize={fontSize.lg}
-                  lineHeight={fontSize.lg}
-                  fontWeight={fontWeight.semibold}
-                  value={text}
-                  keyboardType="decimal-pad"
-                  autoComplete="off"
-                  disabled={markPending}
-                  invalid={receivedAmount === null}
-                  onChangeText={setEdited}
-                />
-                {receivedAmount === null ? (
-                  <FieldError>
-                    {t("paymentWait.cashPaid.receivedTooLow", {
-                      amount: formatMinor(leastReceived),
-                    })}
-                  </FieldError>
-                ) : receivedAmount === payment.amount ? null : (
-                  <FieldDescription>
-                    {t("paymentWait.cashPaid.difference", {
-                      amount: formatMinor(receivedAmount - payment.amount),
-                    })}
-                  </FieldDescription>
-                )}
-              </Field>
-              <Button
-                size="lg"
-                h={56}
-                px={32}
-                iconStart={Check}
-                label={
-                  markPending
-                    ? t("paymentWait.cashPaid.pending")
-                    : t("paymentWait.cashPaid.action")
-                }
-                pending={markPending}
-                disabled={!canMarkCashPaid || receivedAmount === null}
-                onPress={() => void markPaid()}
-              />
-              {errorKey === null ? null : (
-                <Text
-                  fontSize={fontSize.sm}
-                  lineHeight={fontSize.sm}
-                  fontWeight={fontWeight.medium}
-                  color="destructive"
-                  role="alert"
-                >
-                  {t(errorKey)}
-                </Text>
-              )}
-              {canMarkCashPaid ? null : (
-                <Text
-                  maxW={288}
-                  fontSize={fontSize.sm}
-                  lineHeight={fontSize.sm}
-                  color="muted-foreground"
-                  text="center"
-                >
-                  {t("paymentWait.cashPaid.unavailable")}
-                </Text>
-              )}
-            </YStack>
-          )}
-        </Suspense>
+                {panelFor(id, accountId)}
+              </Suspense>
+            </Activity>
+          ))}
         <CardAutoLaunch
           armed={cardAutoLaunch}
           onLaunch={() => {

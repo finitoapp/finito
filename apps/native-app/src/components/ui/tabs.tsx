@@ -1,7 +1,6 @@
 import { createContext, type ReactNode, useContext, useState } from "react"
 import type { LayoutRectangle } from "react-native"
 import { type GetProps, styled, Text, View } from "tamagui"
-import { Tabs as TamaguiTabs } from "tamagui/unstyled"
 import { edge, fontSize, fontWeight, shape } from "../../theme/tokens.ts"
 import {
   type PressFillColors,
@@ -36,18 +35,23 @@ import {
  * control edge (`tokens.ts`'s `edge`, design/0003); the triggers and the
  * sliding pill draw none.
  *
- * Base: Tamagui `Tabs` (roles, ids, roving focus, press activation), always
- * controlled by the kit's own value so a trigger knows whether it is
- * active; the selected trigger reports its layout through `onInteraction`,
- * which places the pill.
+ * Base: Tamagui `View`s with the tab roles, as the menu bar's entries, not
+ * Tamagui's `Tabs`: its roving focus group, slots and providers made a
+ * switch of the payment screen's methods render ~70 components on a PAX
+ * A920Pro, the list three times over as the pill's target came back through
+ * `onInteraction`. Each trigger reports its layout when it lays out; the
+ * list keeps them and places the pill from the active one's in the same
+ * render as the switch, so only a trigger that lays out anew (the payment
+ * methods', whose active one takes its name) renders the list again. A pointer cannot move
+ * between triggers by arrow key, as Tamagui's roving focus allowed; Tab
+ * and Enter still reach and select each.
  *
  * An inactive trigger's hover and press fill is a flat clause on its frame,
  * faded by the kit's `fast` transition (`press-fill.tsx`).
  *
  * Controlled (`value` + `onValueChange`) or not (`defaultValue`), as web.
  * A trigger with its own `onPress` (web's `render={<Link />}`, a tab that is
- * a route) still selects its value. Base: Tamagui `View`s with the tab
- * roles, not Tamagui `Tabs`, which has not been tried on the device.
+ * a route) still selects its value.
  */
 
 interface TabsContextValue {
@@ -90,14 +94,12 @@ export function Tabs<Value extends string>(props: TabsProps<Value>) {
   }
   return (
     <TabsContext value={{ value, select }}>
-      <TamaguiTabs value={value} onValueChange={select} gap={8}>
-        {props.children}
-      </TamaguiTabs>
+      <View gap={8}>{props.children}</View>
     </TabsContext>
   )
 }
 
-const ListFrame = styled(TamaguiTabs.List, {
+const ListFrame = styled(View, {
   name: "TabsList",
   flexDirection: "row",
   items: "center",
@@ -127,9 +129,17 @@ const ListEdge = styled(View, {
 })
 
 /** Where the selected trigger sits in its list, for the pill. */
-const SelectedLayoutContext = createContext<
-  ((layout: LayoutRectangle) => void) | undefined
+/** A trigger's report of where it laid out, for the pill. */
+const TriggerLayoutContext = createContext<
+  ((value: string, layout: LayoutRectangle) => void) | undefined
 >(undefined)
+
+const sameLayout = (a: LayoutRectangle, b: LayoutRectangle | undefined) =>
+  b !== undefined &&
+  a.x === b.x &&
+  a.y === b.y &&
+  a.width === b.width &&
+  a.height === b.height
 
 /**
  * The accent pill under the selected trigger, sliding to it on the kit's
@@ -174,24 +184,31 @@ export function SlidingPill({
 export type TabsListProps = GetProps<typeof ListFrame>
 
 export function TabsList({ children, ...frameProps }: TabsListProps) {
-  const [target, setTarget] = useState<LayoutRectangle>()
+  const tabs = useTabs()
+  // Every trigger's last layout, so a switch places the pill at once.
+  const [layouts, setLayouts] = useState<ReadonlyMap<string, LayoutRectangle>>(
+    new Map()
+  )
+  const report = (value: string, layout: LayoutRectangle) =>
+    setLayouts((current) =>
+      sameLayout(layout, current.get(value))
+        ? current
+        : new Map(current).set(value, layout)
+    )
+  const target = layouts.get(tabs.value)
   return (
-    <ListFrame {...frameProps}>
+    <ListFrame role="tablist" {...frameProps}>
       {target === undefined ? null : (
         <SlidingPill layout={target} rounded={shape.pill} />
       )}
-      <SelectedLayoutContext value={setTarget}>
-        {children}
-      </SelectedLayoutContext>
+      <TriggerLayoutContext value={report}>{children}</TriggerLayoutContext>
       <ListEdge aria-hidden />
     </ListFrame>
   )
 }
 
-const TriggerFrame = styled(TamaguiTabs.Tab, {
+const TriggerFrame = styled(View, {
   name: "TabsTrigger",
-  // Tamagui renders the trigger as a `<button>` on web.
-  borderWidth: 0,
   // An equal share of the list, written as its longhands: Yoga reads an
   // explicit `flexBasis: "auto"` as no basis at all, so under the `flex: 1`
   // shorthand a trigger sized by its content (the payment screen's methods)
@@ -257,21 +274,28 @@ export function TabsTrigger({
   ...frameProps
 }: TabsTriggerProps) {
   const tabs = useTabs()
-  const reportSelected = useContext(SelectedLayoutContext)
+  const report = useContext(TriggerLayoutContext)
   const active = tabs.value === value
   const transition = useFastTransition()
   return (
     <TriggerFrame
-      value={value}
       disabled={disabled}
-      // Tamagui's list is a Group, which squares inner corners; keep pills.
       rounded={shape.pill}
       bg={active ? "transparent" : pressFillClause(triggerFill)}
       transition={transition}
-      onInteraction={(type, layout) => {
-        if (type === "select" && layout !== null) reportSelected?.(layout)
-      }}
-      onPress={onPress}
+      onLayout={(event) => report?.(value, event.nativeEvent.layout)}
+      onPress={
+        disabled
+          ? undefined
+          : () => {
+              tabs.select(value)
+              onPress?.()
+            }
+      }
+      accessible
+      role="tab"
+      aria-selected={active}
+      aria-disabled={disabled || undefined}
       {...frameProps}
     >
       {typeof children === "string" ? (
@@ -293,9 +317,11 @@ export function TabsContent({
   readonly value: string
   readonly children: ReactNode
 }) {
+  const tabs = useTabs()
+  if (tabs.value !== value) return null
   return (
-    <TamaguiTabs.Content value={value} flex={1}>
+    <View role="tabpanel" flex={1}>
       {children}
-    </TamaguiTabs.Content>
+    </View>
   )
 }

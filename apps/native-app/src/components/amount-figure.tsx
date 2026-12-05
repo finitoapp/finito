@@ -34,6 +34,15 @@ const figureFill = {
  * The touch area a pressable figure adds above and below its `lg` number
  * (a 40 line): enough to reach a large control's 56.
  */
+/**
+ * Whether the number may not fit its line at its size. Fitting costs a
+ * redraw on every change, ~6.5 ms of a PAX A920Pro's frame per typed digit
+ * at 6xl, which took most keypad frames past 16.7 ms. Six digits and their
+ * separators fit a 320 dp wide screen at 6xl (60), so only a longer number
+ * is fitted.
+ */
+const needsFitting = (number: string) => number.replace(/\D/gu, "").length > 6
+
 const pressSlop = {
   top: (control.lg - 40) / 2,
   bottom: (control.lg - 40) / 2,
@@ -115,7 +124,7 @@ export function AmountFigure({
           lineHeight={sizes[size].number}
           fontWeight={fontWeight.semibold}
           fontVariant={["tabular-nums"]}
-          adjustsFontSizeToFit
+          adjustsFontSizeToFit={needsFitting(number)}
           numberOfLines={1}
           shrink={1}
         >
