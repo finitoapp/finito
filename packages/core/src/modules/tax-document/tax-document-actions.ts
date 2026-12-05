@@ -409,6 +409,23 @@ export type UnreadableDocumentInputError = ReturnType<
   typeof createUnreadableDocumentInputError
 >
 
+const upsertDocumentInput = (
+  { evolu, evoluOwner }: TaxDocumentIssuingDeps,
+  paymentId: PaymentId,
+  input: TaxDocumentInput,
+  options: MutationOptions
+): void => {
+  evolu.upsert(
+    "taxDocumentInput",
+    {
+      id: createTaxDocumentInputId(paymentId),
+      paymentId,
+      contentJson: z.encode(TaxDocumentInputJson, input),
+    },
+    { ...options, owner: evoluOwner }
+  )
+}
+
 type GivenInput = Partial<
   Pick<TaxDocumentInput, "lineRates" | "buyer" | "namedItems">
 >
@@ -425,7 +442,7 @@ const giveDocumentInput =
   > =>
   async (run) =>
     await underIssuingLock(run, async () => {
-      const { evolu, evoluOwner, deviceId, date } = run.deps
+      const { deviceId, date } = run.deps
       const facts = await run.ok(loadUndocumentedPayment(paymentId))
       if (facts === null) return whenNoDocumentIsOwed
       if (facts.unreadableInput) {
@@ -451,15 +468,7 @@ const giveDocumentInput =
           : await run.ok(takeDocumentNumber(issuable.contentAt))
 
       await runMutationWithCompletion((options) => {
-        evolu.upsert(
-          "taxDocumentInput",
-          {
-            id: createTaxDocumentInputId(paymentId),
-            paymentId,
-            contentJson: z.encode(TaxDocumentInputJson, input),
-          },
-          { ...options, owner: evoluOwner }
-        )
+        upsertDocumentInput(run.deps, paymentId, input, options)
         if (issuable !== null && document !== null) {
           upsertDocument(run.deps, issuable, document, options)
         }

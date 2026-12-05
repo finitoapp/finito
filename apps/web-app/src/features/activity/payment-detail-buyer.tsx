@@ -30,6 +30,51 @@ import { useAppRun } from "@/hooks/use-app-run.ts"
 import { useRunToast } from "@/hooks/use-run-toast.ts"
 import { useTranslation } from "@/hooks/use-translation.ts"
 
+function BuyerFields({
+  form,
+}: {
+  readonly form: ReturnType<typeof useBuyerForm>
+}) {
+  const { t } = useTranslation()
+  const lookupLine = buyerLookupLine(form, t)
+
+  const valueField = (value: keyof BuyerFormValues, label: string) => (
+    <Field>
+      <FieldLabel htmlFor={`document-buyer-${value}`}>{label}</FieldLabel>
+      <Input
+        id={`document-buyer-${value}`}
+        value={form.values[value]}
+        onChange={(event) => form.changeValue(value, event.target.value)}
+      />
+    </Field>
+  )
+
+  return (
+    <FieldSet>
+      <FieldLegend>{t("paymentDetail.taxDocument.buyer.title")}</FieldLegend>
+      <FieldGroup>
+        <Field>
+          <FieldLabel htmlFor="document-buyer-ico">
+            {t("paymentDetail.taxDocument.buyer.ico")}
+          </FieldLabel>
+          <Input
+            id="document-buyer-ico"
+            inputMode="numeric"
+            value={form.icoText}
+            onChange={(event) => form.changeIco(event.target.value)}
+          />
+          <FieldDescription>
+            {lookupLine ?? t("paymentDetail.taxDocument.buyer.icoDescription")}
+          </FieldDescription>
+        </Field>
+        {valueField("name", t("paymentDetail.taxDocument.buyer.name"))}
+        {valueField("seat", t("paymentDetail.taxDocument.buyer.seat"))}
+        {valueField("dic", t("paymentDetail.taxDocument.buyer.dic"))}
+      </FieldGroup>
+    </FieldSet>
+  )
+}
+
 export function PaymentDetailBuyer({
   paymentId,
 }: {
@@ -40,7 +85,6 @@ export function PaymentDetailBuyer({
   const { require } = useRequirePermission()
   const runToast = useRunToast()
   const form = useBuyerForm({ appRun: useAppRun() })
-  const lookupLine = buyerLookupLine(form, t)
   const buyer = buyerToSave(form.values)
 
   const save = () =>
@@ -81,42 +125,9 @@ export function PaymentDetailBuyer({
         }),
     })
 
-  const valueField = (value: keyof BuyerFormValues, label: string) => (
-    <Field>
-      <FieldLabel htmlFor={`document-buyer-${value}`}>{label}</FieldLabel>
-      <Input
-        id={`document-buyer-${value}`}
-        value={form.values[value]}
-        onChange={(event) => form.changeValue(value, event.target.value)}
-      />
-    </Field>
-  )
-
   return (
     <div className="flex flex-col gap-4">
-      <FieldSet>
-        <FieldLegend>{t("paymentDetail.taxDocument.buyer.title")}</FieldLegend>
-        <FieldGroup>
-          <Field>
-            <FieldLabel htmlFor="document-buyer-ico">
-              {t("paymentDetail.taxDocument.buyer.ico")}
-            </FieldLabel>
-            <Input
-              id="document-buyer-ico"
-              inputMode="numeric"
-              value={form.icoText}
-              onChange={(event) => form.changeIco(event.target.value)}
-            />
-            <FieldDescription>
-              {lookupLine ??
-                t("paymentDetail.taxDocument.buyer.icoDescription")}
-            </FieldDescription>
-          </Field>
-          {valueField("name", t("paymentDetail.taxDocument.buyer.name"))}
-          {valueField("seat", t("paymentDetail.taxDocument.buyer.seat"))}
-          {valueField("dic", t("paymentDetail.taxDocument.buyer.dic"))}
-        </FieldGroup>
-      </FieldSet>
+      <BuyerFields form={form} />
       <Button
         className="self-start"
         disabled={buyer === null}
