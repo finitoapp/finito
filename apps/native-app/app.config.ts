@@ -129,6 +129,7 @@ export default {
     "./plugins/with-no-data-extraction.cjs",
     "./plugins/with-optional-hardware-features.cjs",
     "./plugins/with-hardware-key-events.cjs",
+    "./plugins/with-cxx-native-animated.cjs",
     "./plugins/with-switchio-result-capture.cjs",
     "./plugins/with-library-compile-sdk.cjs",
     "./plugins/with-release-proguard-rules.cjs",
