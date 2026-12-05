@@ -1,7 +1,7 @@
 import { router } from "expo-router"
 import ArrowLeft from "lucide-react-native/icons/arrow-left"
 import X from "lucide-react-native/icons/x"
-import { type ReactNode, useContext, useEffect, useState } from "react"
+import { type ReactNode, useContext } from "react"
 import { Animated } from "react-native"
 import { Text, View, XStack } from "tamagui"
 import { useDetailDialog } from "../core/master-pane.ts"
@@ -33,8 +33,9 @@ export const goBack = () =>
  * Inside a `Screen` it fades out over the first 75 px of scroll and drifts
  * up at 1/2.5 of the scroll speed, as web's fixed bar does: it stays the
  * first child of the scroll content and is shifted down by the rest of the
- * offset. Once faded it stops taking touches, so a tap on the content under
- * it never goes back.
+ * offset. Once faded it moves far off the screen, so a tap on the content
+ * under it never goes back: all on the native driver, as a JS listener on
+ * the offset would cross to JS on every scrolled frame.
  *
  * In a dialog over a root (`useDetailDialog`, navigation/0011) it is a
  * dialog's header instead, still above the scrolling content and never
@@ -49,6 +50,8 @@ export const goBack = () =>
 
 const fadeDistance = 75
 const driftRatio = 1 / 2.5
+/** Where a faded bar goes, well above any screen. */
+const hiddenOffset = -10_000
 /**
  * Web's content starts 16 px below its fixed header (`py-6`, an `h-6`
  * spacer and `gap-6` under the bar); this bar sits in the flow, so inside a
@@ -78,15 +81,6 @@ export function FadeHeader({
   const scrollY = useScreenScroll()
   const screenGap = useContext(ScreenGapContext)
   const dialog = useDetailDialog()
-  const [faded, setFaded] = useState(false)
-
-  useEffect(() => {
-    if (scrollY === null) return
-    const listener = scrollY.addListener(({ value }) => {
-      setFaded(value >= fadeDistance)
-    })
-    return () => scrollY.removeListener(listener)
-  }, [scrollY])
 
   if (dialog !== null)
     return (
@@ -178,7 +172,6 @@ export function FadeHeader({
   if (scrollY === null) return bar
   return (
     <Animated.View
-      pointerEvents={faded ? "none" : "auto"}
       style={{
         marginTop: -screenPadding,
         marginBottom: headerGap - (screenGap ?? headerGap),
@@ -190,11 +183,19 @@ export function FadeHeader({
         }),
         transform: [
           {
-            translateY: scrollY.interpolate({
-              inputRange: [0, 1],
-              outputRange: [0, 1 - driftRatio],
-              extrapolateLeft: "clamp",
-            }),
+            translateY: Animated.add(
+              scrollY.interpolate({
+                inputRange: [0, 1],
+                outputRange: [0, 1 - driftRatio],
+                extrapolateLeft: "clamp",
+              }),
+              // Out of the way of touches once (all but) invisible.
+              scrollY.interpolate({
+                inputRange: [fadeDistance - 1, fadeDistance],
+                outputRange: [0, hiddenOffset],
+                extrapolate: "clamp",
+              })
+            ),
           },
         ],
       }}
