@@ -1,61 +1,109 @@
-import { accessPresetOrder } from "@payky/app-shared/access-form"
-import type { AccessPreset } from "@payky/core/modules/access/access-types"
-import { renameDevice } from "@payky/core/modules/device/device-actions"
+import { roleOfDevice } from "@payky/app-shared/access-form"
+import { maxFailedPinAttempts } from "@payky/core/modules/access/access-types"
+import {
+  renameDevice,
+  unblockDevice,
+} from "@payky/core/modules/device/device-actions"
 import type { DeviceListRow } from "@payky/core/modules/device/device-queries"
 import { NonEmptyString255Schema } from "@payky/core/modules/shared/schema"
 import Ban from "lucide-react-native/icons/ban"
+import LockOpen from "lucide-react-native/icons/lock-open"
 import { useState } from "react"
-import { Text, XStack, YStack } from "tamagui"
-import { Badge } from "../../../components/ui/badge.tsx"
+import { View, YStack } from "tamagui"
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+} from "../../../components/ui/alert.tsx"
 import { Button } from "../../../components/ui/button.tsx"
 import { DialogFooter } from "../../../components/ui/dialog.tsx"
 import { Field, FieldLabel } from "../../../components/ui/field.tsx"
+import { Icon } from "../../../components/ui/icon.tsx"
 import { Input } from "../../../components/ui/input.tsx"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../../../components/ui/select.tsx"
-import { accessPresetLabelKeys } from "../../../core/access-labels.ts"
+import { useRequirePermission } from "../../../core/use-access.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
-import { fontSize, fontWeight } from "../../../theme/tokens.ts"
+import { shape } from "../../../theme/tokens.ts"
+import { customRoleIcon, deviceRoleIcons } from "./device-role.tsx"
 
 /**
- * A device's name with its "this device" and blocked badges (access/0004),
- * the title of its `SettingsTile`.
+ * Unblocks another device's PIN entry (access/0006). The current PIN even on
+ * a device with `admin` (access/0001), awaited before the Task writes the
+ * fresh token. This device never offers it: blocked, it cannot take a PIN.
  */
-export function DeviceTitle({
+export function useUnblockDevice() {
+  const runToast = useRunToast()
+  const { requirePin } = useRequirePermission()
+
+  const unblock = async (device: DeviceListRow) => {
+    if (!(await requirePin("access.action.unblock"))) return
+    await runToast(async (run) => {
+      await run.ok(unblockDevice(device.id))
+    })
+  }
+  return unblock
+}
+
+/** Another device whose PIN entry is blocked, with its unblock (access/0006). */
+export function BlockedDeviceAlert({
   device,
-  thisDevice,
 }: {
   readonly device: DeviceListRow
-  readonly thisDevice: boolean
 }) {
   const { t } = useTranslation()
+  const unblock = useUnblockDevice()
 
   return (
-    <XStack gap={8} items="center" flexWrap="wrap">
-      <Text
-        fontSize={fontSize.sm}
-        lineHeight={fontSize.sm}
-        fontWeight={fontWeight.semibold}
-      >
-        {device.name}
-      </Text>
-      {thisDevice ? (
-        <Badge variant="outline" label={t("access.device.this")} />
-      ) : null}
-      {device.pinBlockedAt !== null ? (
-        <Badge
-          variant="destructive"
-          icon={Ban}
-          label={t("access.device.blocked")}
+    <Alert variant="destructive" icon={Ban}>
+      <AlertTitle>
+        {t("access.list.blocked.title", { name: device.name })}
+      </AlertTitle>
+      <AlertDescription>
+        {t("access.list.blocked.description", { count: maxFailedPinAttempts })}
+      </AlertDescription>
+      <AlertAction>
+        <Button
+          size="sm"
+          variant="outline"
+          iconStart={LockOpen}
+          label={t("access.device.unblock")}
+          onPress={() => {
+            void unblock(device)
+          }}
         />
-      ) : null}
-    </XStack>
+      </AlertAction>
+    </Alert>
+  )
+}
+
+/**
+ * A device's role icon on an accent tile (access/0015), the leading tile of
+ * its row and of its detail; a device on no role gets the neutral one.
+ */
+export function DeviceRoleTile({
+  device,
+  size = 40,
+}: {
+  readonly device: Pick<DeviceListRow, "role" | "defaultPermissions">
+  readonly size?: number
+}) {
+  const role = roleOfDevice(device)
+  return (
+    <View
+      w={size}
+      h={size}
+      rounded={shape.control}
+      bg={role === null ? "neutral-soft" : "accent"}
+      items="center"
+      justify="center"
+    >
+      <Icon
+        icon={role === null ? customRoleIcon : deviceRoleIcons[role]}
+        size={size / 2}
+        color={role === null ? "color" : "accent-text"}
+      />
+    </View>
   )
 }
 
@@ -65,53 +113,6 @@ export const deviceDetails = (device: DeviceListRow): string | undefined => {
     .filter((value) => value !== null)
     .join(" · ")
   return details === "" ? undefined : details
-}
-
-/**
- * The presets offered for a device. A hand-edited set equals none of them: it
- * is shown as "Custom" and picking a preset replaces it (access/0004).
- */
-export function PresetPicker({
-  label,
-  value,
-  onChange,
-}: {
-  /** Already translated: whose permissions these are. */
-  readonly label: string
-  readonly value: AccessPreset | null
-  readonly onChange: (preset: AccessPreset) => void
-}) {
-  const { t } = useTranslation()
-  const options = accessPresetOrder.map((preset) => ({
-    value: preset as AccessPreset | "custom",
-    title: t(accessPresetLabelKeys[preset]),
-  }))
-  if (value === null) {
-    options.push({ value: "custom", title: t("access.preset.custom") })
-  }
-
-  return (
-    <Select
-      value={value ?? "custom"}
-      onValueChange={(preset) => {
-        if (preset !== "custom") onChange(preset)
-      }}
-      items={Object.fromEntries(
-        options.map((option) => [option.value, option.title])
-      )}
-    >
-      <SelectTrigger fullWidth aria-label={label}>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent title={label}>
-        {options.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
-            {option.title}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  )
 }
 
 /** Renames a device (synced, access/0004), in its rename dialog. */

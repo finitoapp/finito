@@ -1,5 +1,5 @@
-# web access-gates.spec.ts: "Settings → Access edits, renames and removes devices". Devices are listed by name,
-# so Old tablet comes before this device's generated lower-case name.
+# web access-gates.spec.ts: "Settings → Access edits, renames and removes devices". Finito edits a device on its own
+# screen (access/0015): its role, then each permission, saved at once.
 appId: ${APP_ID}
 tags: [access-gates]
 ---
@@ -13,29 +13,15 @@ tags: [access-gates]
     file: ../../subflows/turn-on-access.yaml
     env:
       KEEP: "true"
-# A preset is a starting point the owner can adjust.
+# This device's row, under its own heading, opens its screen.
 - tapOn:
-    text: ${output.re(output.t["access.device.permissions"])}
+    text: ${output.re(output.t["access.role.waiter"])}
     below: ${output.t["access.device.this"]}
 - extendedWaitUntil:
-    visible: '${output.re(output.tv("access.device.preset", { name: "" }))}.+'
+    visible: ${output.t["access.detail.role.title"]}
     timeout: 10000
-# The preset select, named after the device (on Android that name is also
-# the field label's text, so the select is the value under it).
-- runFlow:
-    when:
-      platform: Web
-    file: ../../subflows/tap-label.yaml
-    env:
-      PATTERN: '${output.re(output.tv("access.device.preset", { name: "" }))}.+'
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - tapOn:
-          text: ${output.re(output.t["access.preset.basic"])}
-          below: '${output.re(output.tv("access.device.preset", { name: "" }))}.+'
-- tapOn: ${output.re(output.t["access.preset.manager"])}
+# A role is a starting point the owner can adjust.
+- tapOn: ${output.re(output.t["access.role.counter"])}
 - runFlow:
     file: ../../subflows/scroll-to-label.yaml
     env:
@@ -43,8 +29,13 @@ tags: [access-gates]
 - runFlow:
     file: ../../subflows/assert-checked.yaml
     env:
-      LABEL: ${output.t["access.permission.settings"]}
+      LABEL: ${output.t["access.permission.refund"]}
       CHECKED: "true"
+- runFlow:
+    file: ../../subflows/assert-checked.yaml
+    env:
+      LABEL: ${output.t["access.permission.settings"]}
+      CHECKED: "false"
 - runFlow:
     file: ../../subflows/tap-id.yaml
     env:
@@ -52,17 +43,23 @@ tags: [access-gates]
 - scrollUntilVisible:
     element: ${output.t["access.device.adminWarning"]}
 - scrollUntilVisible:
-    element: ${output.t["access.save"]}
-- tapOn: ${output.t["access.save"]}
+    element: ${output.t["access.detail.customized"]}
+    direction: UP
+# Back to the role's permissions.
+- tapOn: ${output.t["access.detail.reset"]}
 - extendedWaitUntil:
-    visible:
-      text: ${output.re(output.t["access.preset.owner"])}
-      below: ${output.t["access.device.this"]}
+    notVisible: ${output.t["access.detail.customized"]}
     timeout: 10000
+- runFlow:
+    file: ../../subflows/assert-checked.yaml
+    env:
+      LABEL: ${output.t["access.permission.admin"]}
+      CHECKED: "false"
 # Renaming a device shows its new name.
-- tapOn:
-    text: ${output.re(output.t["access.device.rename"])}
-    below: ${output.t["access.device.this"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["access.device.rename"]}
 - runFlow:
     file: ../../subflows/fill-input.yaml
     env:
@@ -77,11 +74,18 @@ tags: [access-gates]
 - extendedWaitUntil:
     visible: Front till
     timeout: 10000
-# Removing another device takes it off the list.
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:
-      LABEL: ${output.t["access.device.remove"]}
+      LABEL: ${output.t["nav.back"]}
+- extendedWaitUntil:
+    visible: Front till
+    timeout: 10000
+# Removing another device takes it off the list.
+- tapOn: Old tablet
+- scrollUntilVisible:
+    element: ${output.t["access.detail.remove"]}
+- tapOn: ${output.t["access.detail.remove"]}
 - tapOn: ${output.t["access.device.remove.confirm"]}
 - extendedWaitUntil:
     notVisible: Old tablet

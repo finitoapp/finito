@@ -1,5 +1,9 @@
 import { deviceRoleOrder } from "@payky/app-shared/access-form"
-import type { DeviceRole } from "@payky/core/modules/access/access-types"
+import {
+  type DeviceRole,
+  deviceRolePermissions,
+  permissions,
+} from "@payky/core/modules/access/access-types"
 import type { LucideIcon } from "lucide-react-native"
 import Briefcase from "lucide-react-native/icons/briefcase"
 import Monitor from "lucide-react-native/icons/monitor"
@@ -13,7 +17,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../../components/ui/select.tsx"
-import { deviceRoleLabelKeys } from "../../../core/access-labels.ts"
+import {
+  deviceRoleLabelKeys,
+  permissionLabelKeys,
+} from "../../../core/access-labels.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
 
 /** What a device is for, at a glance (access/0015). */
@@ -26,6 +33,25 @@ export const deviceRoleIcons = {
 
 /** A device whose permissions match no role (`roleOfDevice` is `null`). */
 export const customRoleIcon: LucideIcon = SlidersHorizontal
+
+/**
+ * What a role lets its device do without the PIN, in a few words
+ * ("sell, history, discard"; everything, or nothing), for the turn-on
+ * wizard and add-device (access/0015).
+ */
+export function useRoleAllowance(): (role: DeviceRole) => string {
+  const { t, language } = useTranslation()
+  return (role) => {
+    const granted = deviceRolePermissions[role]
+    if (granted.length === permissions.length)
+      return t("access.wizard.allowsAll")
+    if (granted.length === 0) return t("access.wizard.allowsNothing")
+    return granted
+      .map((permission) => t(permissionLabelKeys[permission]))
+      .join(", ")
+      .toLocaleLowerCase(language)
+  }
+}
 
 /**
  * Picks a device's role (access/0015). A device on no role shows "Custom",

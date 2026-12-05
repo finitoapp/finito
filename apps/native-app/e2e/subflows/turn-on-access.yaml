@@ -1,8 +1,10 @@
-# web's turnOnAccessControl: Settings → Devices and its wizard, PIN (default
-# 4821) as the owner PIN, optional PRESET (an access.preset.* key's text, e.g.
-# "None") for this device. Turning it on starts a PIN session on the Access
-# page, as web's helper leaves it: KEEP: "true" stays there with it; otherwise
-# the app restarts to end the session, which web's specs do with a reload.
+# web's turnOnAccessControl: Settings → Devices and its wizard screen, PIN
+# (default 4821) as the owner PIN, then this device's role: ROLE (an
+# access.role.* key's text, e.g. "Owner"), else the waiter's phone, the role
+# closest to web's default Basic (it adds only discarding). Turning it on
+# starts a PIN session and returns to the Devices list, as web's helper leaves
+# it: KEEP: "true" stays there with it; otherwise the app restarts to end the
+# session, which web's specs do with a reload.
 # IN_APP: "true" opens Devices from the terminal home through Settings
 # (web's `navigate: false` after opening it in-app), so nothing reloads.
 appId: ${APP_ID}
@@ -21,10 +23,14 @@ appId: ${APP_ID}
     env:
       FROM_HOME: "true"
       TITLE: ${output.t["devices.title"]}
+# The list's lock switch opens the wizard's screen.
 - runFlow:
     file: tap-label.yaml
     env:
-      LABEL: ${output.t["access.turnOn"]}
+      LABEL: ${output.t["access.list.lock.switch"]}
+- extendedWaitUntil:
+    visible: ${output.t["access.wizard.pin.heading"]}
+    timeout: 15000
 - runFlow:
     file: tap-input.yaml
     env:
@@ -47,21 +53,17 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: ${output.t["access.device.this"]}
     timeout: 15000
-- runFlow:
-    when:
-      true: ${typeof PRESET !== "undefined"}
-    commands:
-      # This device's select: other devices have one too.
-      - tapOn:
-          text: ${output.re(output.t["access.preset.basic"])}
-          below: ${output.t["access.device.this"]}
-      - tapOn: '${typeof PRESET === "undefined" ? "" : output.re(PRESET)}'
+# This device's select, listed first, shows the wizard's default for it, the
+# counter; the other devices start as waiters' phones.
+- tapOn: ${output.re(output.t["access.role.counter"])}
+- tapOn: '${output.re(typeof ROLE === "undefined" ? output.t["access.role.waiter"] : ROLE)}'
 - runFlow:
     file: tap-label.yaml
     env:
-      LABEL: ${output.t["access.turnOn"]}
+      LABEL: ${output.t["access.wizard.turnOn"]}
+# Back on the list, which offers changing the PIN only while the lock is on.
 - extendedWaitUntil:
-    visible: ${output.t["access.status.on"]}
+    visible: ${output.t["access.list.lock.changePin"]}
     timeout: 15000
 - runFlow:
     when:

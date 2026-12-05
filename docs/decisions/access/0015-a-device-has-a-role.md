@@ -46,9 +46,10 @@ Finito.
   the counter (`wizardDeviceRoles`): like Basic before, neither locks
   anyone out of selling, and the owner role would leave this device open to
   whoever holds it.
-- Finito's add-device asks for the new device's role, with its permissions
-  shown and editable, before the QR, and saves both onto the device id the
-  new device sends once the transfer is done.
+- Finito's add-device asks for the new device's role, with what it allows
+  without the PIN shown, before the QR, and saves the role and its
+  permissions onto the device id the new device sends once the transfer is
+  done; the permissions are adjusted afterwards on the device's screen.
 - The web app keeps access/0013's presets, its add-device question (Basic
   preselected) and its list order — those with `admin` first, then by how
   many permissions they hold, then by name — for now. It writes no role, so
@@ -150,6 +151,7 @@ What access/0013 decided otherwise holds unchanged:
 - `packages/core/src/modules/access/access-utils.test.ts > device permissions > null is no permissions`
 - `packages/core/src/migrations/device-id-migration.test.ts > deviceIdMigration > moves the device id out of localStorage into the device database`
 - `apps/native-app/src/features/settings/access/access-settings-access.test.ts > asks for the PIN, once there is one, before removing a device signs it out`
-- `apps/native-app/src/features/settings/access/access-settings-access.test.ts > saves the permissions chosen for a new device once it says which device it is`
+- `apps/native-app/src/features/settings/access/access-flows-access.test.ts > saves the role chosen for a new device, with its permissions, once it says which device it is`
+- `apps/native-app/src/features/settings/access/access-flows-access.test.ts > turns access control on with every device's role in the same batch as the PIN`
 - `apps/web-app/e2e/access.spec.ts > a device with no permissions starts on the PIN screen`
 - `apps/web-app/e2e/access-gates.spec.ts > Settings → Devices edits, renames and removes devices`

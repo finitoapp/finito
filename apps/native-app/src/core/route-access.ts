@@ -70,6 +70,9 @@ export type NativeRoutePath =
   | "/settings/eet"
   | "/settings/access"
   | "/settings/access/add-device"
+  | "/settings/access/turn-on"
+  | "/settings/access/change-pin"
+  | "/settings/access/device/:id"
   | "/settings/security"
   | "/settings/security/backup"
   | "/settings/backends"
@@ -211,6 +214,11 @@ export const routeAccess = {
   "/settings/access": "admin",
   // Like web's `_terminal/settings/access_/add-device`: sends the account away, owner-only.
   "/settings/access/add-device": "admin",
+  // Finito only: the turn-on wizard and the PIN change, each on its own screen (access/0015), owner-only as the Devices section.
+  "/settings/access/turn-on": "admin",
+  "/settings/access/change-pin": "admin",
+  // Finito only: one device's role and permissions, owner-only as the list (access/0015).
+  "/settings/access/device/:id": "admin",
   // Like web's `_terminal/settings/security`: the recovery phrase is owner-only.
   "/settings/security": "admin",
   // Like web's `_terminal/settings/backends`: the sync relays are owner-only.

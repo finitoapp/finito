@@ -95,6 +95,6 @@ where devices were.
 - `packages/core/src/modules/access/access-utils.test.ts > device permissions > null is no permissions`
 - `packages/core/src/migrations/device-id-migration.test.ts > deviceIdMigration > moves the device id out of localStorage into the device database`
 - `apps/native-app/src/features/settings/access/access-settings-access.test.ts > asks for the PIN, once there is one, before removing a device signs it out`
-- `apps/native-app/src/features/settings/access/access-settings-access.test.ts > saves the permissions chosen for a new device once it says which device it is`
+- `apps/native-app/src/features/settings/access/access-flows-access.test.ts > saves the role chosen for a new device, with its permissions, once it says which device it is`
 - `apps/web-app/e2e/access.spec.ts > a device with no permissions starts on the PIN screen`
 - `apps/web-app/e2e/access-gates.spec.ts > Settings → Devices edits, renames and removes devices`

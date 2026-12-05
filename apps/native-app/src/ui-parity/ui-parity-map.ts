@@ -726,44 +726,45 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     web: ["apps/web-app/src/features/settings/access/access-settings-page.tsx"],
     status: "matched",
     allowedDifferences: {
-      Badge:
-        "web keeps device badges in this page; native extracts them to device-parts.tsx",
-      Checkbox:
-        "web keeps permission controls in this page; native extracts them to device-item.tsx",
+      Card: "Finito's device list (access/0015) is rows that open each device's screen, where web edits devices in cards and dialogs on this page",
+      CardContent:
+        "Finito's device list (access/0015) is rows that open each device's screen, where web edits devices in cards and dialogs on this page",
+      CardDescription:
+        "Finito's device list (access/0015) is rows that open each device's screen, where web edits devices in cards and dialogs on this page",
+      CardFooter:
+        "Finito's device list (access/0015) is rows that open each device's screen, where web edits devices in cards and dialogs on this page",
+      CardHeader:
+        "Finito's device list (access/0015) is rows that open each device's screen, where web edits devices in cards and dialogs on this page",
+      CardTitle:
+        "Finito's device list (access/0015) is rows that open each device's screen, where web edits devices in cards and dialogs on this page",
       Dialog:
-        "web keeps device editors in this page; native extracts them to device-item.tsx",
+        "Finito's device list (access/0015) is rows that open each device's screen, where web edits devices in cards and dialogs on this page",
       DialogContent:
-        "web keeps device editors in this page; native extracts them to device-item.tsx",
+        "Finito's device list (access/0015) is rows that open each device's screen, where web edits devices in cards and dialogs on this page",
       DialogDescription:
-        "web keeps device editors in this page; native extracts them to device-item.tsx",
+        "Finito's device list (access/0015) is rows that open each device's screen, where web edits devices in cards and dialogs on this page",
       DialogFooter:
-        "web keeps device editors in this page; native extracts them to device-item.tsx",
+        "Finito's device list (access/0015) is rows that open each device's screen, where web edits devices in cards and dialogs on this page",
       DialogHeader:
-        "web keeps device editors in this page; native extracts them to device-item.tsx",
+        "Finito's device list (access/0015) is rows that open each device's screen, where web edits devices in cards and dialogs on this page",
       DialogTitle:
-        "web keeps device editors in this page; native extracts them to device-item.tsx",
+        "Finito's device list (access/0015) is rows that open each device's screen, where web edits devices in cards and dialogs on this page",
       Field:
-        "web keeps PIN and permission fields in this page; native extracts them to new-pin-fields.tsx and device-item.tsx",
+        "Finito's device list (access/0015) is rows that open each device's screen, where web edits devices in cards and dialogs on this page",
       FieldDescription:
-        "web keeps PIN and permission fields in this page; native extracts them to new-pin-fields.tsx and device-item.tsx",
+        "Finito's device list (access/0015) is rows that open each device's screen, where web edits devices in cards and dialogs on this page",
       FieldError:
-        "web keeps PIN and permission fields in this page; native extracts them to new-pin-fields.tsx and device-item.tsx",
+        "Finito's device list (access/0015) is rows that open each device's screen, where web edits devices in cards and dialogs on this page",
       FieldGroup:
-        "web keeps PIN and permission fields in this page; native extracts them to new-pin-fields.tsx and device-item.tsx",
+        "Finito's device list (access/0015) is rows that open each device's screen, where web edits devices in cards and dialogs on this page",
       FieldLabel:
-        "web keeps PIN and permission fields in this page; native extracts them to new-pin-fields.tsx and device-item.tsx",
+        "Finito's device list (access/0015) is rows that open each device's screen, where web edits devices in cards and dialogs on this page",
       Input:
-        "web keeps PIN and rename fields in this page; native extracts them to new-pin-fields.tsx and device-parts.tsx",
-      Select:
-        "web keeps device preset controls in this page; native extracts them to device-parts.tsx",
-      SelectContent:
-        "web keeps device preset controls in this page; native extracts them to device-parts.tsx",
-      SelectItem:
-        "web keeps device preset controls in this page; native extracts them to device-parts.tsx",
-      SelectTrigger:
-        "web keeps device preset controls in this page; native extracts them to device-parts.tsx",
-      SelectValue:
-        "web keeps device preset controls in this page; native extracts them to device-parts.tsx",
+        "Finito's device list (access/0015) is rows that open each device's screen, where web edits devices in cards and dialogs on this page",
+      Switch:
+        "the PIN lock is a switch row below the list; turning it on opens the wizard's own screen",
+      VerticalNav:
+        "Finito lists devices and the PIN lock as Settings rows (VerticalNav), each device row opening device-detail-page.tsx",
     },
   },
   {
@@ -772,154 +773,206 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       "apps/web-app/src/features/settings/account-transfer-source-page.tsx",
     ],
     status: "matched",
-  },
-  {
-    native: "src/features/settings/access/change-pin-card.tsx",
-    web: ["apps/web-app/src/features/settings/access/access-settings-page.tsx"],
-    status: "matched",
     allowedDifferences: {
-      Badge:
-        "the web file contains the full access page; native keeps this PIN card in its own file",
-      CardDescription:
-        "the web file contains the full access page; native keeps this PIN card in its own file",
-      Checkbox:
-        "the web file contains the full access page; native keeps permission controls in sibling files",
-      Dialog:
-        "the web file contains the full access page; native keeps device editors in sibling files",
-      DialogContent:
-        "the web file contains the full access page; native keeps device editors in sibling files",
-      DialogDescription:
-        "the web file contains the full access page; native keeps device editors in sibling files",
-      DialogFooter:
-        "the web file contains the full access page; native keeps device editors in sibling files",
-      DialogHeader:
-        "the web file contains the full access page; native keeps device editors in sibling files",
-      DialogTitle:
-        "the web file contains the full access page; native keeps device editors in sibling files",
-      FadeHeader:
-        "the web page owns its route header; this native child renders only the PIN card",
-      Field:
-        "the web file contains the full access page; native extracts the PIN fields to new-pin-fields.tsx",
-      FieldDescription:
-        "the web file contains the full access page; native extracts the PIN fields to new-pin-fields.tsx",
-      FieldError:
-        "the web file contains the full access page; native extracts the PIN fields to new-pin-fields.tsx",
-      FieldGroup:
-        "the web file contains the full access page; native extracts the PIN fields to new-pin-fields.tsx",
-      FieldLabel:
-        "the web file contains the full access page; native extracts the PIN fields to new-pin-fields.tsx",
-      Input:
-        "the web file contains the full access page; native extracts the PIN fields to new-pin-fields.tsx",
-      Select:
-        "the web file contains the full access page; native keeps device presets in device-parts.tsx",
-      SelectContent:
-        "the web file contains the full access page; native keeps device presets in device-parts.tsx",
-      SelectItem:
-        "the web file contains the full access page; native keeps device presets in device-parts.tsx",
-      SelectTrigger:
-        "the web file contains the full access page; native keeps device presets in device-parts.tsx",
-      SelectValue:
-        "the web file contains the full access page; native keeps device presets in device-parts.tsx",
+      FieldContent:
+        "Finito asks for the new device's role as choice cards (access/0015); web keeps its preset and permission checkboxes",
+      FieldTitle:
+        "Finito asks for the new device's role as choice cards (access/0015); web keeps its preset and permission checkboxes",
+      RadioGroup:
+        "Finito asks for the new device's role as choice cards (access/0015); web keeps its preset and permission checkboxes",
+      RadioGroupItem:
+        "Finito asks for the new device's role as choice cards (access/0015); web keeps its preset and permission checkboxes",
     },
   },
   {
-    native: "src/features/settings/access/permissions-fields.tsx",
+    native: "src/features/settings/access/device-role.tsx",
     web: ["apps/web-app/src/features/settings/access/permissions-fields.tsx"],
     status: "matched",
     allowedDifferences: {
-      Select:
-        "web keeps the preset select in this file; native's PresetPicker lives in device-parts.tsx",
-      SelectContent:
-        "web keeps the preset select in this file; native's PresetPicker lives in device-parts.tsx",
-      SelectItem:
-        "web keeps the preset select in this file; native's PresetPicker lives in device-parts.tsx",
-      SelectTrigger:
-        "web keeps the preset select in this file; native's PresetPicker lives in device-parts.tsx",
-      SelectValue:
-        "web keeps the preset select in this file; native's PresetPicker lives in device-parts.tsx",
-      FieldContent:
-        "native's field kit groups the permission label and description; web's field markup does not need this wrapper",
-      Alert:
-        "the Owner warning is the kit's destructive Alert, where web draws a local Warning box",
-      AlertDescription:
-        "the Owner warning is the kit's destructive Alert, where web draws a local Warning box",
-    },
-  },
-  {
-    native: "src/features/settings/access/device-item.tsx",
-    web: ["apps/web-app/src/features/settings/access/access-settings-page.tsx"],
-    status: "matched",
-    allowedDifferences: {
-      Badge:
-        "the web file contains the full access page; native renders device badges in device-parts.tsx",
-      Card: "the web file contains the full access page; native places this row inside the parent card in access-settings-page.tsx",
-      CardContent:
-        "the web file contains the full access page; native places this row inside the parent card in access-settings-page.tsx",
-      CardDescription:
-        "the web file contains the full access page; native places this row inside the parent card in access-settings-page.tsx",
-      CardFooter:
-        "the web file contains the full access page; native places this row inside the parent card in access-settings-page.tsx",
-      CardHeader:
-        "the web file contains the full access page; native places this row inside the parent card in access-settings-page.tsx",
-      CardTitle:
-        "the web file contains the full access page; native places this row inside the parent card in access-settings-page.tsx",
-      FadeHeader:
-        "the web page owns its route header; this native child renders one device row",
-      FieldError:
-        "the web file contains the full access page; the native permission editor has no input error field",
+      Checkbox:
+        "this file holds only the role select (web's preset select); the permissions themselves are edited on the device's screen (device-detail-page.tsx)",
       Field:
-        "the web file contains the full access page; native keeps the permission fields in permissions-fields.tsx",
-      FieldGroup:
-        "the web file contains the full access page; native keeps the permission fields in permissions-fields.tsx",
-      FieldLabel:
-        "the web file contains the full access page; native keeps the permission fields in permissions-fields.tsx",
+        "this file holds only the role select (web's preset select); the permissions themselves are edited on the device's screen (device-detail-page.tsx)",
       FieldDescription:
-        "the web file contains the full access page; native keeps the permission fields in permissions-fields.tsx",
-      Input:
-        "the web file contains the full access page; native keeps the device rename input in device-parts.tsx",
+        "this file holds only the role select (web's preset select); the permissions themselves are edited on the device's screen (device-detail-page.tsx)",
+      FieldGroup:
+        "this file holds only the role select (web's preset select); the permissions themselves are edited on the device's screen (device-detail-page.tsx)",
+      FieldLabel:
+        "this file holds only the role select (web's preset select); the permissions themselves are edited on the device's screen (device-detail-page.tsx)",
     },
   },
   {
     native: "src/features/settings/access/device-parts.tsx",
+    web: ["apps/web-app/src/features/settings/access/access-settings-page.tsx"],
+    status: "matched",
+    allowedDifferences: {
+      Badge:
+        "native-only helpers of the Devices screens: the role tile, the blocked-device alert and the rename form; web draws the page around them in this file",
+      Card: "native-only helpers of the Devices screens: the role tile, the blocked-device alert and the rename form; web draws the page around them in this file",
+      CardContent:
+        "native-only helpers of the Devices screens: the role tile, the blocked-device alert and the rename form; web draws the page around them in this file",
+      CardDescription:
+        "native-only helpers of the Devices screens: the role tile, the blocked-device alert and the rename form; web draws the page around them in this file",
+      CardFooter:
+        "native-only helpers of the Devices screens: the role tile, the blocked-device alert and the rename form; web draws the page around them in this file",
+      CardHeader:
+        "native-only helpers of the Devices screens: the role tile, the blocked-device alert and the rename form; web draws the page around them in this file",
+      CardTitle:
+        "native-only helpers of the Devices screens: the role tile, the blocked-device alert and the rename form; web draws the page around them in this file",
+      Dialog:
+        "native-only helpers of the Devices screens: the role tile, the blocked-device alert and the rename form; web draws the page around them in this file",
+      DialogContent:
+        "native-only helpers of the Devices screens: the role tile, the blocked-device alert and the rename form; web draws the page around them in this file",
+      DialogDescription:
+        "native-only helpers of the Devices screens: the role tile, the blocked-device alert and the rename form; web draws the page around them in this file",
+      DialogHeader:
+        "native-only helpers of the Devices screens: the role tile, the blocked-device alert and the rename form; web draws the page around them in this file",
+      DialogTitle:
+        "native-only helpers of the Devices screens: the role tile, the blocked-device alert and the rename form; web draws the page around them in this file",
+      FadeHeader:
+        "native-only helpers of the Devices screens: the role tile, the blocked-device alert and the rename form; web draws the page around them in this file",
+      FieldDescription:
+        "native-only helpers of the Devices screens: the role tile, the blocked-device alert and the rename form; web draws the page around them in this file",
+      FieldError:
+        "native-only helpers of the Devices screens: the role tile, the blocked-device alert and the rename form; web draws the page around them in this file",
+      FieldGroup:
+        "native-only helpers of the Devices screens: the role tile, the blocked-device alert and the rename form; web draws the page around them in this file",
+      Alert:
+        "web shows a blocked device by its badge only; Finito names it in an alert with its unblock at the top of the list and on its screen",
+      AlertAction:
+        "web shows a blocked device by its badge only; Finito names it in an alert with its unblock at the top of the list and on its screen",
+      AlertDescription:
+        "web shows a blocked device by its badge only; Finito names it in an alert with its unblock at the top of the list and on its screen",
+      AlertTitle:
+        "web shows a blocked device by its badge only; Finito names it in an alert with its unblock at the top of the list and on its screen",
+    },
+  },
+  {
+    native: "src/features/settings/access/device-detail-page.tsx",
     web: [
       "apps/web-app/src/features/settings/access/access-settings-page.tsx",
       "apps/web-app/src/features/settings/access/permissions-fields.tsx",
     ],
     status: "matched",
     allowedDifferences: {
-      Card: "the web file contains the full access page; native places these device helpers in their parent card and row",
-      CardContent:
-        "the web file contains the full access page; native places these device helpers in their parent card and row",
-      CardDescription:
-        "the web file contains the full access page; native places these device helpers in their parent card and row",
       CardFooter:
-        "the web file contains the full access page; native places these device helpers in their parent card and row",
-      CardHeader:
-        "the web file contains the full access page; native places these device helpers in their parent card and row",
-      CardTitle:
-        "the web file contains the full access page; native places these device helpers in their parent card and row",
-      Checkbox:
-        "the web file contains the full access page; native keeps permission checkboxes in device-item.tsx",
-      Dialog:
-        "the web file contains the full access page; native keeps device dialogs in device-item.tsx",
-      DialogContent:
-        "the web file contains the full access page; native keeps device dialogs in device-item.tsx",
+        "native-only screen: web edits a device in dialogs on its list, Finito on the device's own screen (access/0015), which saves each change at once and has no save footer",
       DialogDescription:
-        "the web file contains the full access page; native keeps device dialogs in device-item.tsx",
-      DialogFooter:
-        "the web file contains the full access page; native keeps device dialogs in device-item.tsx",
-      DialogHeader:
-        "the web file contains the full access page; native keeps device dialogs in device-item.tsx",
-      DialogTitle:
-        "the web file contains the full access page; native keeps device dialogs in device-item.tsx",
-      FadeHeader:
-        "the web page owns its route header; this native file supplies device subcomponents",
-      FieldDescription:
-        "the web file contains the full access page; native keeps permission descriptions in device-item.tsx",
+        "native-only screen: web edits a device in dialogs on its list, Finito on the device's own screen (access/0015), which saves each change at once and has no save footer",
       FieldError:
-        "the web file contains the full access page; native keeps permission errors in device-item.tsx",
+        "native-only screen: web edits a device in dialogs on its list, Finito on the device's own screen (access/0015), which saves each change at once and has no save footer",
       FieldGroup:
-        "the web file contains the full access page; native keeps permission groups in device-item.tsx",
+        "native-only screen: web edits a device in dialogs on its list, Finito on the device's own screen (access/0015), which saves each change at once and has no save footer",
+      DialogFooter:
+        "the rename dialog's field and footer are RenameForm in device-parts.tsx",
+      Input:
+        "the rename dialog's field and footer are RenameForm in device-parts.tsx",
+      Checkbox:
+        "each permission is a SwitchRow saved at once, where web ticks checkboxes in a dialog and saves them together",
+      Select:
+        "the role is picked from choice cards with their descriptions (access/0015), where web picks a preset from a select",
+      SelectContent:
+        "the role is picked from choice cards with their descriptions (access/0015), where web picks a preset from a select",
+      SelectItem:
+        "the role is picked from choice cards with their descriptions (access/0015), where web picks a preset from a select",
+      SelectTrigger:
+        "the role is picked from choice cards with their descriptions (access/0015), where web picks a preset from a select",
+      SelectValue:
+        "the role is picked from choice cards with their descriptions (access/0015), where web picks a preset from a select",
+      RadioGroup:
+        "the role is picked from choice cards with their descriptions (access/0015), where web picks a preset from a select",
+      RadioGroupItem:
+        "the role is picked from choice cards with their descriptions (access/0015), where web picks a preset from a select",
+      FieldContent:
+        "the role is picked from choice cards with their descriptions (access/0015), where web picks a preset from a select",
+      FieldTitle:
+        "the role is picked from choice cards with their descriptions (access/0015), where web picks a preset from a select",
+      Alert:
+        "the Owner warning is the kit's destructive Alert, where web draws a local Warning box",
+      AlertDescription:
+        "the Owner warning is the kit's destructive Alert, where web draws a local Warning box",
+      NotFoundCard:
+        "a device removed meanwhile leaves its screen showing that it is gone; web has no device screen",
+    },
+  },
+  {
+    native: "src/features/settings/access/change-pin-page.tsx",
+    web: ["apps/web-app/src/features/settings/access/access-settings-page.tsx"],
+    status: "matched",
+    allowedDifferences: {
+      Badge:
+        "the web file contains the full access page; native draws device badges on the device list",
+      CardTitle:
+        "the screen's header names the PIN change, so its one card needs no title",
+      Dialog:
+        "the web file contains the full access page; native keeps device editors in device-detail-page.tsx",
+      DialogContent:
+        "the web file contains the full access page; native keeps device editors in device-detail-page.tsx",
+      DialogDescription:
+        "the web file contains the full access page; native keeps device editors in device-detail-page.tsx",
+      DialogFooter:
+        "the web file contains the full access page; native keeps device editors in device-detail-page.tsx",
+      DialogHeader:
+        "the web file contains the full access page; native keeps device editors in device-detail-page.tsx",
+      DialogTitle:
+        "the web file contains the full access page; native keeps device editors in device-detail-page.tsx",
+      Field:
+        "the web file contains the full access page; native extracts the PIN fields to new-pin-fields.tsx",
+      FieldDescription:
+        "the web file contains the full access page; native extracts the PIN fields to new-pin-fields.tsx",
+      FieldError:
+        "the web file contains the full access page; native extracts the PIN fields to new-pin-fields.tsx",
+      FieldGroup:
+        "the web file contains the full access page; native extracts the PIN fields to new-pin-fields.tsx",
+      FieldLabel:
+        "the web file contains the full access page; native extracts the PIN fields to new-pin-fields.tsx",
+      Input:
+        "the web file contains the full access page; native extracts the PIN fields to new-pin-fields.tsx",
+    },
+  },
+  {
+    native: "src/features/settings/access/turn-on-page.tsx",
+    web: ["apps/web-app/src/features/settings/access/access-settings-page.tsx"],
+    status: "matched",
+    allowedDifferences: {
+      Dialog:
+        "the web file contains the full access page; native keeps device editors in device-detail-page.tsx",
+      DialogContent:
+        "the web file contains the full access page; native keeps device editors in device-detail-page.tsx",
+      DialogDescription:
+        "the web file contains the full access page; native keeps device editors in device-detail-page.tsx",
+      DialogFooter:
+        "the web file contains the full access page; native keeps device editors in device-detail-page.tsx",
+      DialogHeader:
+        "the web file contains the full access page; native keeps device editors in device-detail-page.tsx",
+      DialogTitle:
+        "the web file contains the full access page; native keeps device editors in device-detail-page.tsx",
+      Field:
+        "the web file contains the full access page; native extracts the PIN fields to new-pin-fields.tsx",
+      FieldDescription:
+        "the web file contains the full access page; native extracts the PIN fields to new-pin-fields.tsx",
+      FieldError:
+        "the web file contains the full access page; native extracts the PIN fields to new-pin-fields.tsx",
+      FieldGroup:
+        "the web file contains the full access page; native extracts the PIN fields to new-pin-fields.tsx",
+      FieldLabel:
+        "the web file contains the full access page; native extracts the PIN fields to new-pin-fields.tsx",
+      Input:
+        "the web file contains the full access page; native extracts the PIN fields to new-pin-fields.tsx",
+      Alert:
+        "Finito's wizard says in a note why a device may be missing (access/0015); web says it in the step's description",
+      AlertDescription:
+        "Finito's wizard says in a note why a device may be missing (access/0015); web says it in the step's description",
+      Stepper:
+        "Finito's wizard is its own screen and counts its two steps with a Stepper (access/0015); web's is inline cards",
+      StepperIndicator:
+        "Finito's wizard is its own screen and counts its two steps with a Stepper (access/0015); web's is inline cards",
+      StepperItem:
+        "Finito's wizard is its own screen and counts its two steps with a Stepper (access/0015); web's is inline cards",
+      StepperNav:
+        "Finito's wizard is its own screen and counts its two steps with a Stepper (access/0015); web's is inline cards",
+      StepperSeparator:
+        "Finito's wizard is its own screen and counts its two steps with a Stepper (access/0015); web's is inline cards",
     },
   },
   {
@@ -958,45 +1011,6 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
         "the web file contains the full access page; native keeps device dialogs in device-item.tsx",
       FadeHeader:
         "the web page owns its route header; this native child renders only PIN fields",
-      Select:
-        "the web file contains the full access page; native keeps device presets in device-parts.tsx",
-      SelectContent:
-        "the web file contains the full access page; native keeps device presets in device-parts.tsx",
-      SelectItem:
-        "the web file contains the full access page; native keeps device presets in device-parts.tsx",
-      SelectTrigger:
-        "the web file contains the full access page; native keeps device presets in device-parts.tsx",
-      SelectValue:
-        "the web file contains the full access page; native keeps device presets in device-parts.tsx",
-    },
-  },
-  {
-    native: "src/features/settings/access/turn-on-wizard.tsx",
-    web: ["apps/web-app/src/features/settings/access/access-settings-page.tsx"],
-    status: "matched",
-    allowedDifferences: {
-      Badge:
-        "the web file contains the full access page; native renders device badges in device-parts.tsx",
-      Checkbox:
-        "the web file contains the full access page; native renders permission controls in device-item.tsx",
-      DialogDescription:
-        "the wizard's rename dialog has no description, which only repeated the Name field's label; the permissions dialog's is in device-item.tsx",
-      DialogFooter:
-        "the web file contains the full access page; native keeps dialog actions in device-item.tsx",
-      FadeHeader:
-        "the web page owns its route header; this native child renders only the enable wizard",
-      Field:
-        "the web file contains the full access page; native extracts PIN fields to new-pin-fields.tsx",
-      FieldDescription:
-        "the web file contains the full access page; native extracts PIN fields to new-pin-fields.tsx",
-      FieldError:
-        "the web file contains the full access page; native extracts PIN fields to new-pin-fields.tsx",
-      FieldGroup:
-        "the web file contains the full access page; native extracts PIN fields to new-pin-fields.tsx",
-      FieldLabel:
-        "the web file contains the full access page; native extracts PIN fields to new-pin-fields.tsx",
-      Input:
-        "the web file contains the full access page; native extracts PIN fields to new-pin-fields.tsx",
       Select:
         "the web file contains the full access page; native keeps device presets in device-parts.tsx",
       SelectContent:

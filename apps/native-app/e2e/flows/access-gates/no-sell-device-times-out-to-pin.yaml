@@ -9,7 +9,7 @@ tags: [access-gates, android-only]
     env:
       IN_APP: "true"
       KEEP: "true"
-      PRESET: ${output.t["access.preset.none"]}
+      ROLE: ${output.t["access.role.customerDisplay"]}
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:
