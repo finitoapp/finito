@@ -73,11 +73,11 @@ it("drops typed PINs when the account changes, and leaves the wizard once access
   )
 })
 
-it("saves the role chosen for a new device, with its permissions, once it says which device it is", () => {
+it("saves the permissions of the role chosen for a new device once it says which device it is", () => {
   expectInOrder(
     read("account-transfer-source-page.tsx"),
     /const role = accessControlOn \? chosenRole : null/,
     /next\.deviceId === null/,
-    /setDeviceDefaultPermissions\(\{\s*id,\s*permissions: deviceRolePermissions\[role\],\s*role,\s*\}\)/u
+    /setDeviceDefaultPermissions\(\{\s*id,\s*permissions: deviceRolePermissions\[role\],\s*\}\)/u
   )
 })

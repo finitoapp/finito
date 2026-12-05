@@ -45,6 +45,7 @@ import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
 import { fontSize, fontWeight } from "../../../theme/tokens.ts"
 import {
+  customRoleIcon,
   DeviceRoleSelect,
   deviceRoleIcons,
   useRoleAllowance,
@@ -263,7 +264,9 @@ function TurnOn() {
                   return (
                     <SettingsTile
                       key={device.id}
-                      icon={role === null ? undefined : deviceRoleIcons[role]}
+                      icon={
+                        role === null ? customRoleIcon : deviceRoleIcons[role]
+                      }
                       title={
                         <XStack gap={8} items="center" flexWrap="wrap">
                           <Text

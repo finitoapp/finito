@@ -17,7 +17,6 @@ import {
   removeDevice,
   renameDevice,
   setDeviceDefaultPermissions,
-  setDeviceRole,
 } from "./device-actions.ts"
 import { deviceByIdQuery, devicesQuery } from "./device-queries.ts"
 import type { DeviceId } from "./device-types.ts"
@@ -113,75 +112,6 @@ describe("device rows", () => {
         name: "Samsung SM-A546B",
         defaultPermissions: '["sell"]',
       },
-    ])
-  })
-})
-
-describe("device roles", () => {
-  test("choosing a role saves it with the role's permissions", async () => {
-    await using testEvolu = await createEvoluTest()
-    const { evolu } = testEvolu
-    await using run = testCreateRun(evoluTestDeps(evolu))
-    await run.ok(register("Till", true))
-    await run.ok(
-      setDeviceDefaultPermissions({ id: deviceId, permissions: ["admin"] })
-    )
-
-    await run.ok(setDeviceRole({ id: deviceId, role: "waiter" }))
-
-    expect(await evolu.loadQuery(deviceByIdQuery(deviceId))).toMatchObject([
-      { role: "waiter", defaultPermissions: '["sell","activity","discard"]' },
-    ])
-  })
-
-  test("editing permissions by hand keeps the role, and registering again keeps both", async () => {
-    await using testEvolu = await createEvoluTest()
-    const { evolu } = testEvolu
-    await using run = testCreateRun(evoluTestDeps(evolu))
-    await run.ok(register("Till", true))
-    await run.ok(setDeviceRole({ id: deviceId, role: "counter" }))
-
-    await run.ok(
-      setDeviceDefaultPermissions({ id: deviceId, permissions: ["sell"] })
-    )
-    await run.ok(register("Till"))
-
-    expect(await evolu.loadQuery(deviceByIdQuery(deviceId))).toMatchObject([
-      { role: "counter", defaultPermissions: '["sell"]' },
-    ])
-  })
-
-  test("a new device can be given a role with permissions edited before it registers", async () => {
-    await using testEvolu = await createEvoluTest()
-    const { evolu } = testEvolu
-    await using run = testCreateRun(evoluTestDeps(evolu))
-
-    await run.ok(
-      setDeviceDefaultPermissions({
-        id: deviceId,
-        role: "waiter",
-        permissions: ["sell", "refund"],
-      })
-    )
-    await run.ok(register("Samsung SM-A546B", true))
-
-    expect(await evolu.loadQuery(deviceByIdQuery(deviceId))).toMatchObject([
-      { role: "waiter", defaultPermissions: '["sell","refund"]' },
-    ])
-  })
-
-  test("removing a device clears its role, so it rejoins with none", async () => {
-    await using testEvolu = await createEvoluTest()
-    const { evolu } = testEvolu
-    await using run = testCreateRun(evoluTestDeps(evolu))
-    await run.ok(register("Till", true))
-    await run.ok(setDeviceRole({ id: deviceId, role: "owner" }))
-
-    await run.ok(removeDevice(deviceId))
-    await run.ok(register("Till", true))
-
-    expect(await evolu.loadQuery(deviceByIdQuery(deviceId))).toMatchObject([
-      { isDeleted: 0, role: null, defaultPermissions: null },
     ])
   })
 })

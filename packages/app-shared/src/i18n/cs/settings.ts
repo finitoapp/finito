@@ -1550,7 +1550,6 @@ export const csSettings = {
   "access.list.blocked.description":
     "Někdo na něm {count}× zadal špatný PIN. Zařízení si drží svá oprávnění, jen na něm nejde zadat PIN.",
   "access.list.others": "Ostatní zařízení",
-  "access.list.customized": "{role} · upraveno",
   "access.list.lock.title": "Zámek PINem",
   "access.list.lock.switch": "Zamykat PINem",
   "access.list.lock.on":
@@ -1571,8 +1570,6 @@ export const csSettings = {
   "access.detail.group.sales": "Prodej",
   "access.detail.group.money": "Peníze",
   "access.detail.group.management": "Vedení",
-  "access.detail.customized": "Upraveno oproti roli",
-  "access.detail.reset": "Vrátit",
   "access.detail.loseAdmin.confirm": "Odebrat",
   "access.detail.loseAdmin.description":
     "Toto zařízení bude hned chtít PIN pro Nastavení → Zařízení. Správu mu vrátí jen PIN.",

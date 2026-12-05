@@ -42,14 +42,15 @@ tags: [access-gates]
       LABEL: ${output.t["access.permission.admin"]}
 - scrollUntilVisible:
     element: ${output.t["access.device.adminWarning"]}
+# A role is a template: choosing it again puts its permissions back.
 - scrollUntilVisible:
-    element: ${output.t["access.detail.customized"]}
+    element: ${output.re(output.t["access.role.counter"])}
     direction: UP
-# Back to the role's permissions.
-- tapOn: ${output.t["access.detail.reset"]}
-- extendedWaitUntil:
-    notVisible: ${output.t["access.detail.customized"]}
-    timeout: 10000
+- tapOn: ${output.re(output.t["access.role.counter"])}
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["access.permission.admin"]}
 - runFlow:
     file: ../../subflows/assert-checked.yaml
     env:

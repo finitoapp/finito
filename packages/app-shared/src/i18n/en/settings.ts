@@ -1559,7 +1559,6 @@ export const enSettings = {
   "access.list.blocked.description":
     "Someone entered a wrong PIN {count} times on it. The device keeps its permissions; only the PIN can't be entered there.",
   "access.list.others": "Other devices",
-  "access.list.customized": "{role} · customized",
   "access.list.lock.title": "PIN lock",
   "access.list.lock.switch": "Lock with a PIN",
   "access.list.lock.on":
@@ -1580,8 +1579,6 @@ export const enSettings = {
   "access.detail.group.sales": "Sales",
   "access.detail.group.money": "Money",
   "access.detail.group.management": "Management",
-  "access.detail.customized": "Customized from the role",
-  "access.detail.reset": "Reset",
   "access.detail.loseAdmin.confirm": "Take away",
   "access.detail.loseAdmin.description":
     "This device will ask for the PIN for Settings → Devices straight away. Only the PIN gives Administration back.",
