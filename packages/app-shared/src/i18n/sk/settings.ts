@@ -1555,7 +1555,6 @@ export const skSettings = {
   "access.list.blocked.description":
     "Niekto na ňom {count}× zadal nesprávny PIN. Zariadenie si drží svoje oprávnenia, len sa na ňom nedá zadať PIN.",
   "access.list.others": "Ostatné zariadenia",
-  "access.list.customized": "{role} · upravené",
   "access.list.lock.title": "Zámok PINom",
   "access.list.lock.switch": "Zamykať PINom",
   "access.list.lock.on":
@@ -1576,8 +1575,6 @@ export const skSettings = {
   "access.detail.group.sales": "Predaj",
   "access.detail.group.money": "Peniaze",
   "access.detail.group.management": "Vedenie",
-  "access.detail.customized": "Upravené oproti role",
-  "access.detail.reset": "Vrátiť",
   "access.detail.loseAdmin.confirm": "Odobrať",
   "access.detail.loseAdmin.description":
     "Toto zariadenie bude hneď chcieť PIN pre Nastavenia → Zariadenia. Správu mu vráti iba PIN.",

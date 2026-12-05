@@ -11,7 +11,6 @@ const deviceColumns = [
   "browserName",
   "osName",
   "defaultPermissions",
-  "role",
   "pinBlockedAt",
   "pinUnblockToken",
 ] as const

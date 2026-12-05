@@ -45,20 +45,19 @@ export const deviceRoleOrder: ReadonlyArray<DeviceRole> = [
   "owner",
 ]
 
-interface DeviceWithRole {
-  readonly role: DeviceRole | null
+interface DeviceWithPermissions {
   readonly defaultPermissions: string | null
 }
 
 /**
- * The role a device shows (access/0015): the one stored, else the one its
- * permissions equal, so a device set up from a preset before roles shows
- * one; `null` is Custom. No permissions at all is every device before
- * access control was first turned on, so only a stored role says customer
- * display.
+ * The role a device's permissions equal (access/0015), `null` for Custom.
+ * Roles are templates, never stored: a device edited by hand shows as
+ * Custom, and one with no permissions at all — every device before access
+ * control was first turned on, and a customer display — matches no role.
  */
-export const roleOfDevice = (device: DeviceWithRole): DeviceRole | null => {
-  if (device.role !== null) return device.role
+export const roleOfDevice = (
+  device: DeviceWithPermissions
+): DeviceRole | null => {
   const granted = decodePermissions(device.defaultPermissions)
   if (granted.size === 0) return null
   return (
@@ -67,12 +66,6 @@ export const roleOfDevice = (device: DeviceWithRole): DeviceRole | null => {
     ) ?? null
   )
 }
-
-/** Permissions edited by hand away from the role's (access/0015). */
-export const isCustomizedForRole = (
-  role: DeviceRole,
-  granted: ReadonlySet<Permission>
-): boolean => !samePermissions(deviceRolePermissions[role], granted)
 
 /** A copy of `current` with one permission granted or taken away. */
 export const withPermission = (
@@ -127,28 +120,31 @@ export const wizardDeviceDefaults = (
 
 /**
  * What Finito's turn-on wizard saves for each listed device (access/0015):
- * the role chosen, else the device's role (`roleOfDevice`). A device on
- * neither — every device before access control was first turned on, this
- * one included — starts as a waiter's phone, which sells but refunds and
- * confirms nothing without the PIN. A device that keeps its stored role
- * keeps the permissions it holds, so hand edits survive turning the lock
- * off and on again.
+ * the role chosen, else the role its permissions equal. A device with no
+ * permissions — every device before access control was first turned on,
+ * this one included — starts as a waiter's phone, which sells but refunds
+ * and confirms nothing without the PIN. A device edited by hand that the
+ * owner leaves alone keeps its permissions (`role` `null`, Custom).
  */
 export const wizardDeviceRoles = (
-  devices: ReadonlyArray<DeviceWithRole & { readonly id: DeviceId }>,
+  devices: ReadonlyArray<DeviceWithPermissions & { readonly id: DeviceId }>,
   roles: Readonly<Record<DeviceId, DeviceRole>>
 ): ReadonlyArray<{
   readonly id: DeviceId
-  readonly role: DeviceRole
+  readonly role: DeviceRole | null
   readonly permissions: ReadonlyArray<Permission>
 }> =>
   devices.map((device) => {
-    const role = roles[device.id] ?? roleOfDevice(device) ?? "waiter"
-    const permissions =
-      role === device.role
-        ? [...decodePermissions(device.defaultPermissions)]
-        : deviceRolePermissions[role]
-    return { id: device.id, role, permissions }
+    const granted = decodePermissions(device.defaultPermissions)
+    const role =
+      roles[device.id] ??
+      roleOfDevice(device) ??
+      (granted.size === 0 ? "waiter" : null)
+    return {
+      id: device.id,
+      role,
+      permissions: role === null ? [...granted] : deviceRolePermissions[role],
+    }
   })
 
 /**
@@ -156,7 +152,7 @@ export const wizardDeviceRoles = (
  * (access/0015): by role in `deviceRoleOrder`, Custom last, then by name.
  */
 export const sortDevicesByRole = <
-  Device extends DeviceWithRole & { readonly name: string },
+  Device extends DeviceWithPermissions & { readonly name: string },
 >(
   devices: ReadonlyArray<Device>
 ): ReadonlyArray<Device> => {

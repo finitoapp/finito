@@ -1,10 +1,5 @@
-import {
-  isCustomizedForRole,
-  roleOfDevice,
-  sortDevicesByRole,
-} from "@payky/app-shared/access-form"
+import { roleOfDevice, sortDevicesByRole } from "@payky/app-shared/access-form"
 import { disableAccessControl } from "@payky/core/modules/access/access-actions"
-import { decodePermissions } from "@payky/core/modules/access/access-utils"
 import {
   type DeviceListRow,
   devicesQuery,
@@ -48,7 +43,7 @@ export function AccessSettingsPage() {
   const others = sortDevicesByRole(
     devices.filter((device) => device.id !== deviceId)
   )
-  const toItem = (device: DeviceListRow) => deviceItem(device, enabled, t)
+  const toItem = (device: DeviceListRow) => deviceItem(device, t)
 
   return (
     <Screen>
@@ -84,23 +79,17 @@ export function AccessSettingsPage() {
 }
 
 /**
- * A device's row: its role tile, name and blocked badge, and its role,
- * marked customized only while the lock is on, as permissions apply only
- * then.
+ * A device's row: its role tile, name and blocked badge, and the role its
+ * permissions equal, or Custom.
  */
 const deviceItem = (
   device: DeviceListRow,
-  accessControlOn: boolean,
   t: ReturnType<typeof useTranslation>["t"]
 ): VerticalNavItem => {
   const role = roleOfDevice(device)
   const roleLabel = t(
     role === null ? "access.preset.custom" : deviceRoleLabelKeys[role]
   )
-  const customized =
-    accessControlOn &&
-    role !== null &&
-    isCustomizedForRole(role, decodePermissions(device.defaultPermissions))
   return {
     id: device.id,
     kind: "link",
@@ -128,9 +117,7 @@ const deviceItem = (
           color="muted-foreground"
           numberOfLines={1}
         >
-          {customized
-            ? t("access.list.customized", { role: roleLabel })
-            : roleLabel}
+          {roleLabel}
         </Text>
       </YStack>
     ),

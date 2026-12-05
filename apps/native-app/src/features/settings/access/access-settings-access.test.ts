@@ -29,9 +29,10 @@ it("edits device roles and permissions only through the core actions, from the r
   expect(detail).toMatch(
     /setDeviceDefaultPermissions\(\{ id: device\.id, permissions \}\)/
   )
-  expect(detail).toMatch(/setDeviceRole\(\{ id: device\.id, role: next \}\)/)
-  // "Reset" goes back to the role's permissions through the same action.
-  expect(detail).toMatch(/setDeviceRole\(\{ id: device\.id, role: to \}\)/)
+  // A role is a template: choosing one copies its permissions.
+  expect(detail).toMatch(
+    /setDeviceDefaultPermissions\(\{\s*id: device\.id,\s*permissions: deviceRolePermissions\[next\],\s*\}\)/u
+  )
   expect(detail).toMatch(/deviceRoleOrder\.map\(\(option\)/)
   expect(detail).toMatch(
     /withPermission\(\s*granted\.value,\s*permission,\s*checked\s*\)/
@@ -90,7 +91,7 @@ it("asks for the current PIN, awaited, before unblocking, and only for another b
   )
 })
 
-it("asks before a role, a reset or a switch takes admin away from this device while the lock is on", () => {
+it("asks before a role or a switch takes admin away from this device while the lock is on", () => {
   const page = read("device-detail-page.tsx")
   expectInOrder(
     page,
@@ -99,7 +100,7 @@ it("asks before a role, a reset or a switch takes admin away from this device wh
     /\.has\("admin"\) &&\s*!next\.has\("admin"\)/,
     /await confirm\(/
   )
-  expect(page.match(/await confirmKeepingAdmin\(/gu)).toHaveLength(3)
+  expect(page.match(/await confirmKeepingAdmin\(/gu)).toHaveLength(2)
   expectInOrder(
     page,
     /await confirmKeepingAdmin\(new Set\(deviceRolePermissions\[next\]\)\)/,

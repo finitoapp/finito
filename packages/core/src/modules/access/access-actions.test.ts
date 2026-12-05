@@ -91,26 +91,6 @@ describe("enableAccessControl", () => {
     expect(other?.defaultPermissions).toBeNull()
   })
 
-  test("saves each device's role with its permissions when the wizard gives one", async () => {
-    await using env = await setUp()
-    await env.run.ok(disableAccessControl())
-
-    await env.run.orThrow(
-      enableAccessControl({
-        pin: null,
-        devices: [{ id: otherDeviceId, role: "waiter", permissions: ["sell"] }],
-      })
-    )
-
-    const [other] = await env.evolu.loadQuery(deviceByIdQuery(otherDeviceId))
-    expect(other).toMatchObject({
-      role: "waiter",
-      defaultPermissions: '["sell"]',
-    })
-    const [device] = await env.evolu.loadQuery(deviceByIdQuery(deviceId))
-    expect(device?.role).toBeNull()
-  })
-
   test("turning it off keeps the PIN, and on again can reuse it", async () => {
     await using env = await setUp()
 

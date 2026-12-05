@@ -85,7 +85,7 @@ export function DeviceRoleTile({
   device,
   size = 40,
 }: {
-  readonly device: Pick<DeviceListRow, "role" | "defaultPermissions">
+  readonly device: Pick<DeviceListRow, "defaultPermissions">
   readonly size?: number
 }) {
   const role = roleOfDevice(device)

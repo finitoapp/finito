@@ -195,7 +195,6 @@ export function AccountTransferSourcePage() {
               setDeviceDefaultPermissions({
                 id,
                 permissions: deviceRolePermissions[role],
-                role,
               })
             )
           })

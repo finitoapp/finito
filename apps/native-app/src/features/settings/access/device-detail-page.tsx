@@ -1,6 +1,5 @@
 import {
   deviceRoleOrder,
-  isCustomizedForRole,
   roleOfDevice,
   withPermission,
 } from "@payky/app-shared/access-form"
@@ -14,7 +13,6 @@ import { decodePermissions } from "@payky/core/modules/access/access-utils"
 import {
   removeDevice,
   setDeviceDefaultPermissions,
-  setDeviceRole,
 } from "@payky/core/modules/device/device-actions"
 import {
   type DeviceListRow,
@@ -23,7 +21,6 @@ import {
 import { useLocalSearchParams } from "expo-router"
 import Ban from "lucide-react-native/icons/ban"
 import Pencil from "lucide-react-native/icons/pencil"
-import RotateCcw from "lucide-react-native/icons/rotate-ccw"
 import Trash from "lucide-react-native/icons/trash"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
 import { useState } from "react"
@@ -274,7 +271,12 @@ function RoleCard({
     (next) =>
       runToast(async (run) => {
         if (next !== null) {
-          await run.ok(setDeviceRole({ id: device.id, role: next }))
+          await run.ok(
+            setDeviceDefaultPermissions({
+              id: device.id,
+              permissions: deviceRolePermissions[next],
+            })
+          )
         }
       })
   )
@@ -322,8 +324,8 @@ function RoleCard({
 
 /**
  * What the device may do without the PIN, a switch per permission; an edit
- * keeps the role and marks the device customized for it, with the way back
- * (access/0015). Permissions apply only with the lock on, so with it off
+ * away from its role's makes the device Custom, and choosing the role again
+ * puts them back (access/0015). Permissions apply only with the lock on, so with it off
  * the card only says so.
  */
 function PermissionsCard({
@@ -338,7 +340,6 @@ function PermissionsCard({
   const { t } = useTranslation()
   const runToast = useRunToast()
   const confirmKeepingAdmin = useConfirmKeepingAdmin(device, thisDevice)
-  const role = roleOfDevice(device)
   const granted = useInlineChoice<ReadonlySet<Permission>>(
     decodePermissions(device.defaultPermissions),
     (permissions) =>
@@ -348,18 +349,6 @@ function PermissionsCard({
         )
       })
   )
-  const [resetting, setResetting] = useState(false)
-  const reset = async (to: DeviceRole) => {
-    if (!(await confirmKeepingAdmin(new Set(deviceRolePermissions[to])))) {
-      return
-    }
-    setResetting(true)
-    await runToast(async (run) => {
-      await run.ok(setDeviceRole({ id: device.id, role: to }))
-    })
-    setResetting(false)
-  }
-
   return (
     <Card>
       <CardHeader>
@@ -374,26 +363,6 @@ function PermissionsCard({
       </CardHeader>
       {accessControlOn ? (
         <CardContent gap={16}>
-          {role !== null && isCustomizedForRole(role, granted.value) ? (
-            <XStack items="center" justify="space-between" gap={8}>
-              <Text
-                flex={1}
-                fontSize={fontSize.sm}
-                lineHeight={fontSize.sm}
-                color="muted-foreground"
-              >
-                {t("access.detail.customized")}
-              </Text>
-              <Button
-                size="sm"
-                variant="outline"
-                iconStart={RotateCcw}
-                label={t("access.detail.reset")}
-                disabled={granted.saving || resetting}
-                onPress={() => void reset(role)}
-              />
-            </XStack>
-          ) : null}
           {permissionGroups.map((group) => (
             <YStack key={group.titleKey} gap={4}>
               <Text

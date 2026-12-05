@@ -201,11 +201,10 @@ The word "account" means two unrelated things here.
   through the Cashu shard store; `appSettings` is Payky's own.
 - **Permission** / **preset** — a permission (`sell`, `refund`, ...) gates a
   route or an action; a preset is a named set of them, copied onto a device
-  when chosen and never linked afterward (`access-types.ts`). A device's
-  **role** (`device.role`: counter, waiter, customer display, owner;
-  `docs/decisions/access/0015`) is what the device is for; choosing one copies
-  its permissions onto the device like a preset, but the role stays stored,
-  so permissions edited away from it show as customized.
+  when chosen and never linked afterward (`access-types.ts`). A **role**
+  (counter, waiter, customer display, owner; `docs/decisions/access/0015`) is
+  Finito's name for what a device is for: a preset by another name, not
+  stored, shown as the role a device's permissions equal, else Custom.
 - **Transport** vs **relay** — a transport is a WebSocket URL a device account
   syncs its Evolu data through; a relay is a nostr server the support chat and
   the contact form talk to.

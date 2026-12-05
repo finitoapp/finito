@@ -1596,7 +1596,6 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "access.list.blocked.description":
     "Ai đó đã nhập sai PIN {count} lần trên thiết bị này. Thiết bị vẫn giữ các quyền của mình, chỉ là không thể nhập PIN trên đó.",
   "access.list.others": "Thiết bị khác",
-  "access.list.customized": "{role} · đã tùy chỉnh",
   "access.list.lock.title": "Khóa bằng PIN",
   "access.list.lock.switch": "Bật khóa bằng PIN",
   "access.list.lock.on":
@@ -1617,8 +1616,6 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "access.detail.group.sales": "Bán hàng",
   "access.detail.group.money": "Tiền",
   "access.detail.group.management": "Quản lý",
-  "access.detail.customized": "Đã tùy chỉnh so với vai trò",
-  "access.detail.reset": "Khôi phục",
   "access.detail.loseAdmin.confirm": "Gỡ",
   "access.detail.loseAdmin.description":
     "Thiết bị này sẽ yêu cầu PIN cho Cài đặt → Thiết bị ngay lập tức. Chỉ PIN mới trả lại quyền Quản trị.",
