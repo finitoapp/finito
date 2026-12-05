@@ -14,11 +14,12 @@ import { useQuery } from "@tanstack/react-query"
 import { useAtomValue } from "jotai"
 import CreditCard from "lucide-react-native/icons/credit-card"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
-import { Text, XStack, YStack } from "tamagui"
+import { XStack, YStack } from "tamagui"
 import { accountAtom } from "../../../atoms/account.ts"
 import { deviceEvoluAtom } from "../../../atoms/device-evolu.ts"
 import { EmptyState } from "../../../components/empty-state.tsx"
 import { ListSkeleton } from "../../../components/list-skeleton.tsx"
+import { Section } from "../../../components/section.tsx"
 import {
   SettingsTile,
   SettingsTileList,
@@ -30,11 +31,11 @@ import {
 } from "../../../components/ui/alert.tsx"
 import { Badge } from "../../../components/ui/badge.tsx"
 import { Button } from "../../../components/ui/button.tsx"
+import { Card, CardContent } from "../../../components/ui/card.tsx"
 import { useAppRun } from "../../../hooks/use-app-run.ts"
 import { useEvoluQuery } from "../../../hooks/use-evolu-query.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
-import { fontSize, fontWeight } from "../../../theme/tokens.ts"
 
 /**
  * Web's `QerkoTerminalChooser`: the terminals Qerko lists for the paired
@@ -42,9 +43,11 @@ import { fontSize, fontWeight } from "../../../theme/tokens.ts"
  * (qerko/0001), written to the device database so it never syncs.
  *
  * Native differences: the list loads behind `ListSkeleton` rows where web
- * spins a loader; each terminal is a `SettingsTile` with its platform as an
- * outline tag; a failure is a destructive `Alert` carrying its actions, and
- * no terminal at all an `EmptyState`, where web writes lines of text.
+ * spins a loader; each location is a `Section` over its terminals, each a
+ * `SettingsTile` with its platform as an outline tag; a failure is a
+ * destructive `Alert` carrying its actions, and no terminal at all an
+ * `EmptyState` in a card, where web writes lines of text. Its blocks are
+ * cards of their own, so it is drawn beside a card, never in one.
  */
 export function QerkoTerminalChooser({
   enableAccount = false,
@@ -169,38 +172,35 @@ export function QerkoTerminalChooser({
 
   if (terminals.data.locations.length === 0) {
     return (
-      <EmptyState
-        icon={CreditCard}
-        title={t("settings.qerkoTerminal.terminals.empty")}
-        description={t("settings.qerkoTerminal.terminals.empty.help")}
-        action={
-          <XStack gap={8} flexWrap="wrap" justify="center">
-            <Button
-              variant="outline"
-              label={t("settings.qerkoTerminal.terminals.retry")}
-              pending={terminals.isFetching}
-              onPress={() => {
-                void terminals.refetch()
-              }}
-            />
-            {skip}
-          </XStack>
-        }
-      />
+      <Card>
+        <CardContent>
+          <EmptyState
+            icon={CreditCard}
+            title={t("settings.qerkoTerminal.terminals.empty")}
+            description={t("settings.qerkoTerminal.terminals.empty.help")}
+            action={
+              <XStack gap={8} flexWrap="wrap" justify="center">
+                <Button
+                  variant="outline"
+                  label={t("settings.qerkoTerminal.terminals.retry")}
+                  pending={terminals.isFetching}
+                  onPress={() => {
+                    void terminals.refetch()
+                  }}
+                />
+                {skip}
+              </XStack>
+            }
+          />
+        </CardContent>
+      </Card>
     )
   }
 
   return (
-    <YStack gap={16}>
+    <YStack gap={24}>
       {terminals.data.locations.map((location) => (
-        <YStack key={location.locationId} gap={8}>
-          <Text
-            fontSize={fontSize.sm}
-            lineHeight={fontSize.sm}
-            fontWeight={fontWeight.semibold}
-          >
-            {location.locationName}
-          </Text>
+        <Section key={location.locationId} title={location.locationName}>
           <SettingsTileList>
             {location.terminals.map((terminal) => (
               <SettingsTile
@@ -228,7 +228,7 @@ export function QerkoTerminalChooser({
               />
             ))}
           </SettingsTileList>
-        </YStack>
+        </Section>
       ))}
       {skip}
     </YStack>

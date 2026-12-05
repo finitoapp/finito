@@ -1,6 +1,9 @@
+import type { LucideIcon } from "lucide-react-native"
 import { Text, YStack } from "tamagui"
 import { ListItemFrame } from "tamagui/unstyled"
 import { fontSize, fontWeight, shape } from "../theme/tokens.ts"
+import { RowIcon, type RowTileTone } from "./section.tsx"
+import { useInSettingsTileList } from "./settings-tile.tsx"
 import { pressFillClause, useFastTransition } from "./ui/press-fill.tsx"
 import { Switch } from "./ui/switch.tsx"
 
@@ -16,10 +19,17 @@ import { Switch } from "./ui/switch.tsx"
  * A Tamagui `ListItemFrame`: a press anywhere on the row flips the switch,
  * under the neutral fill on the kit's `fast` transition. The row itself is
  * not announced; the switch is.
+ *
+ * In a card's content its fill reaches 8 past the text. In a
+ * `SettingsTileList` it is one of the list's rows (design/0005): at least 56
+ * high, `px-4`, its fill reaching the card's sides, an optional icon or
+ * `RowTile` leading it.
  */
 export function SwitchRow({
   label,
   description,
+  icon,
+  iconTile,
   checked,
   disabled = false,
   onCheckedChange,
@@ -28,19 +38,24 @@ export function SwitchRow({
   readonly label: string
   /** Already translated; drawn under the label. */
   readonly description?: string
+  /** Drawn at 20 before the label, or on a tile with `iconTile`. */
+  readonly icon?: LucideIcon
+  /** Draws `icon` on a 40 `RowTile` of this tone. */
+  readonly iconTile?: RowTileTone
   readonly checked: boolean
   readonly disabled?: boolean
   readonly onCheckedChange: (checked: boolean) => void
 }) {
   const transition = useFastTransition()
+  const inList = useInSettingsTileList()
   return (
     <ListItemFrame
       gap={12}
-      minH={44}
-      // The fill reaches 8 past the text, which stays 4 in as before.
-      px={12}
-      mx={-8}
-      rounded={shape.control}
+      // In a card's content the fill reaches 8 past the text, which stays 4
+      // in as before; in a list it reaches the card's sides.
+      {...(inList
+        ? { minH: 56, px: 16, py: 8, rounded: 0 }
+        : { minH: 44, px: 12, mx: -8, rounded: shape.control })}
       bg={
         disabled
           ? "transparent"
@@ -52,6 +67,7 @@ export function SwitchRow({
       role="none"
       accessible={false}
     >
+      <RowIcon icon={icon} tile={iconTile} />
       <YStack flex={1} minW={0} gap={4}>
         <Text
           fontSize={fontSize.sm}

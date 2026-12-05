@@ -8,13 +8,13 @@ import Zap from "lucide-react-native/icons/zap"
 import { Text, YStack } from "tamagui"
 import { EmptyState } from "../../../components/empty-state.tsx"
 import { ListSkeleton } from "../../../components/list-skeleton.tsx"
+import { RowTile } from "../../../components/section.tsx"
 import {
   Alert,
   AlertAction,
   AlertDescription,
 } from "../../../components/ui/alert.tsx"
 import { Button } from "../../../components/ui/button.tsx"
-import { Icon } from "../../../components/ui/icon.tsx"
 import { VerticalNav } from "../../../components/vertical-nav.tsx"
 import { apiUrl } from "../../../core/native-env.ts"
 import { useAppRun } from "../../../hooks/use-app-run.ts"
@@ -98,19 +98,7 @@ export function DonationHistory() {
           id: `${item.occurredAt}-${item.amountSats}`,
           kind: "static" as const,
           disableAction: true,
-          icon: (
-            <YStack
-              w={32}
-              h={32}
-              shrink={0}
-              rounded="full"
-              bg="primary-10"
-              items="center"
-              justify="center"
-            >
-              <Icon icon={Zap} color="primary" />
-            </YStack>
-          ),
+          icon: <RowTile icon={Zap} tone="accent" />,
           label: (
             <YStack gap={4}>
               <Text

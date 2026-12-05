@@ -23,9 +23,9 @@ import { useState } from "react"
 import { Text, XStack, YStack } from "tamagui"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { Screen } from "../../../components/screen.tsx"
+import { SettingsTileList } from "../../../components/settings-tile.tsx"
 import { SwitchRow } from "../../../components/switch-row.tsx"
 import { Button } from "../../../components/ui/button.tsx"
-import { Card, CardContent } from "../../../components/ui/card.tsx"
 import { Field, FieldError, FieldLabel } from "../../../components/ui/field.tsx"
 import { Input } from "../../../components/ui/input.tsx"
 import { Skeleton } from "../../../components/ui/skeleton.tsx"
@@ -199,19 +199,17 @@ function TipsSettingsForm({
   }
 
   return (
-    <YStack gap={20}>
-      <Card size="sm">
-        <CardContent>
-          <SwitchRow
-            label={t("settings.tips.enabled.label")}
-            checked={enabledChoice.value}
-            disabled={enabledChoice.saving}
-            onCheckedChange={(next) => {
-              void enabledChoice.choose(next)
-            }}
-          />
-        </CardContent>
-      </Card>
+    <YStack gap={24}>
+      <SettingsTileList>
+        <SwitchRow
+          label={t("settings.tips.enabled.label")}
+          checked={enabledChoice.value}
+          disabled={enabledChoice.saving}
+          onCheckedChange={(next) => {
+            void enabledChoice.choose(next)
+          }}
+        />
+      </SettingsTileList>
 
       {enabledChoice.value ? <TipEntrySettings settings={settings} /> : null}
 

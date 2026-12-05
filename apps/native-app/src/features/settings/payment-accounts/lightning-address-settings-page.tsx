@@ -9,15 +9,9 @@ import { lightningAddressAccountQuery } from "@payky/core/modules/account/accoun
 import { useState } from "react"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { Screen } from "../../../components/screen.tsx"
+import { Section } from "../../../components/section.tsx"
 import { Button } from "../../../components/ui/button.tsx"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card.tsx"
+import { Card, CardContent, CardFooter } from "../../../components/ui/card.tsx"
 import {
   Field,
   FieldDescription,
@@ -98,48 +92,47 @@ export function LightningAddressSettingsBody() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("settings.lightningAddress.form.title")}</CardTitle>
-        <CardDescription>
-          {t("settings.lightningAddress.form.description")}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <FieldGroup>
-          <Field>
-            <FieldLabel>
-              {t("settings.lightningAddress.address.label")}
-            </FieldLabel>
-            <Input
-              value={value}
-              disabled={pending}
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="email-address"
-              placeholder={t("settings.lightningAddress.address.placeholder")}
-              invalid={error !== null}
-              onChangeText={(text) => {
-                setDraft(text)
-                setError(null)
-              }}
-            />
-            <FieldDescription>
-              {t("settings.lightningAddress.address.description")}
-            </FieldDescription>
-            <FieldError>{error === null ? undefined : t(error)}</FieldError>
-          </Field>
-        </FieldGroup>
-      </CardContent>
-      <CardFooter justify="flex-end">
-        <Button
-          label={t("settings.lightningAddress.submit")}
-          pending={pending}
-          onPress={() => {
-            void submit()
-          }}
-        />
-      </CardFooter>
-    </Card>
+    <Section
+      title={t("settings.lightningAddress.form.title")}
+      footnote={t("settings.lightningAddress.form.description")}
+    >
+      <Card>
+        <CardContent>
+          <FieldGroup>
+            <Field>
+              <FieldLabel>
+                {t("settings.lightningAddress.address.label")}
+              </FieldLabel>
+              <Input
+                value={value}
+                disabled={pending}
+                autoCapitalize="none"
+                autoCorrect={false}
+                keyboardType="email-address"
+                placeholder={t("settings.lightningAddress.address.placeholder")}
+                invalid={error !== null}
+                onChangeText={(text) => {
+                  setDraft(text)
+                  setError(null)
+                }}
+              />
+              <FieldDescription>
+                {t("settings.lightningAddress.address.description")}
+              </FieldDescription>
+              <FieldError>{error === null ? undefined : t(error)}</FieldError>
+            </Field>
+          </FieldGroup>
+        </CardContent>
+        <CardFooter justify="flex-end">
+          <Button
+            label={t("settings.lightningAddress.submit")}
+            pending={pending}
+            onPress={() => {
+              void submit()
+            }}
+          />
+        </CardFooter>
+      </Card>
+    </Section>
   )
 }

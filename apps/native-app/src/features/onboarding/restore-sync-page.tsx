@@ -34,13 +34,9 @@ import { deviceEvoluAtom } from "../../atoms/device-evolu.ts"
 import { evoluAtom } from "../../atoms/evolu.ts"
 import { reloadAppEvoluAtom } from "../../atoms/evolu-counter.ts"
 import { Screen } from "../../components/screen.tsx"
+import { Section } from "../../components/section.tsx"
 import { Button } from "../../components/ui/button.tsx"
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "../../components/ui/card.tsx"
+import { Card, CardContent } from "../../components/ui/card.tsx"
 import { Icon } from "../../components/ui/icon.tsx"
 import { showMenuRoot } from "../../core/menu-navigation.ts"
 import { nativeRun } from "../../core/native-runtime.ts"
@@ -241,29 +237,28 @@ export function RestoreSyncPage() {
           </Text>
         </YStack>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("accountRestore.relays.title")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <YStack gap="4">
-              <TransportToggleList accountId={account.id} />
-              {settled && addingRelay ? (
+        {/* The relays are a settings list, a card of their own: the add
+            form gets a card beside it, as on the backends screen. */}
+        <Section title={t("accountRestore.relays.title")}>
+          <TransportToggleList accountId={account.id} />
+          {settled && addingRelay ? (
+            <Card>
+              <CardContent>
                 <TransportAddForm accountId={account.id} />
-              ) : null}
-              {settled && !addingRelay ? (
-                <XStack>
-                  <Button
-                    variant="outline"
-                    iconStart={Plus}
-                    label={t("accountRestore.action.addRelay")}
-                    onPress={() => setAddingRelay(true)}
-                  />
-                </XStack>
-              ) : null}
-            </YStack>
-          </CardContent>
-        </Card>
+              </CardContent>
+            </Card>
+          ) : null}
+          {settled && !addingRelay ? (
+            <XStack>
+              <Button
+                variant="outline"
+                iconStart={Plus}
+                label={t("accountRestore.action.addRelay")}
+                onPress={() => setAddingRelay(true)}
+              />
+            </XStack>
+          ) : null}
+        </Section>
 
         <YStack gap="2">
           {settled ? (

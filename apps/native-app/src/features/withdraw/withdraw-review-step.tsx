@@ -23,14 +23,9 @@ import type { ReactNode } from "react"
 import { useEffect, useState } from "react"
 import { Text, XStack, YStack } from "tamagui"
 import { DetailRow } from "../../components/detail-row.tsx"
+import { Section } from "../../components/section.tsx"
 import { Button } from "../../components/ui/button.tsx"
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "../../components/ui/card.tsx"
+import { Card, CardContent, CardFooter } from "../../components/ui/card.tsx"
 import { FieldError, FieldGroup } from "../../components/ui/field.tsx"
 import {
   ToggleGroup,
@@ -256,72 +251,71 @@ export function WithdrawReviewCard({
 }) {
   const { t } = useTranslation()
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("withdraw.review.title")}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <FieldGroup>
-          {children}
-          {recipientComment === null ? null : (
-            <DetailRow label={t("withdraw.review.recipientComment")} stacked>
-              <Text>{recipientComment}</Text>
-            </DetailRow>
-          )}
-          {comment === null ? null : (
-            <DetailRow label={t("withdraw.review.comment")} stacked>
-              <Text>{comment}</Text>
-            </DetailRow>
-          )}
-          <Text color="muted-foreground">{t("withdraw.review.warning")}</Text>
-          <FieldError>{error ?? undefined}</FieldError>
-          {!uncertain && (error !== null || nearlyExpired) ? (
-            <XStack>
-              <Button
-                size="default"
-                variant="outline"
-                iconStart={RefreshCw}
-                label={t("withdraw.review.newQuote")}
-                disabled={confirming || requoting}
-                pending={requoting}
-                onPress={onNewQuote}
-              />
-            </XStack>
-          ) : null}
-        </FieldGroup>
-      </CardContent>
-      <CardFooter gap="2">
-        <Button
-          size="default"
-          variant="outline"
-          iconStart={ArrowLeft}
-          label={t("withdraw.review.back")}
-          disabled={confirming}
-          onPress={onBack}
-        />
-        {uncertain ? (
+    <Section title={t("withdraw.review.title")}>
+      <Card>
+        <CardContent>
+          <FieldGroup>
+            {children}
+            {recipientComment === null ? null : (
+              <DetailRow label={t("withdraw.review.recipientComment")} stacked>
+                <Text>{recipientComment}</Text>
+              </DetailRow>
+            )}
+            {comment === null ? null : (
+              <DetailRow label={t("withdraw.review.comment")} stacked>
+                <Text>{comment}</Text>
+              </DetailRow>
+            )}
+            <Text color="muted-foreground">{t("withdraw.review.warning")}</Text>
+            <FieldError>{error ?? undefined}</FieldError>
+            {!uncertain && (error !== null || nearlyExpired) ? (
+              <XStack>
+                <Button
+                  size="default"
+                  variant="outline"
+                  iconStart={RefreshCw}
+                  label={t("withdraw.review.newQuote")}
+                  disabled={confirming || requoting}
+                  pending={requoting}
+                  onPress={onNewQuote}
+                />
+              </XStack>
+            ) : null}
+          </FieldGroup>
+        </CardContent>
+        <CardFooter gap="2">
           <Button
             size="default"
-            flex={1}
-            label={t("withdraw.history.title")}
-            onPress={onOpenHistory}
+            variant="outline"
+            iconStart={ArrowLeft}
+            label={t("withdraw.review.back")}
+            disabled={confirming}
+            onPress={onBack}
           />
-        ) : (
-          <Button
-            size="default"
-            flex={1}
-            label={
-              confirming
-                ? t("withdraw.review.confirming")
-                : t("withdraw.review.confirm")
-            }
-            pending={confirming}
-            disabled={requoting || expired}
-            onPress={onConfirm}
-          />
-        )}
-      </CardFooter>
-    </Card>
+          {uncertain ? (
+            <Button
+              size="default"
+              flex={1}
+              label={t("withdraw.history.title")}
+              onPress={onOpenHistory}
+            />
+          ) : (
+            <Button
+              size="default"
+              flex={1}
+              label={
+                confirming
+                  ? t("withdraw.review.confirming")
+                  : t("withdraw.review.confirm")
+              }
+              pending={confirming}
+              disabled={requoting || expired}
+              onPress={onConfirm}
+            />
+          )}
+        </CardFooter>
+      </Card>
+    </Section>
   )
 }
 

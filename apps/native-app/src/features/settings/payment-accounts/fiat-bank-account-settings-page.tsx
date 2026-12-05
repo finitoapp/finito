@@ -25,14 +25,9 @@ import { Text, XStack, YStack } from "tamagui"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { InlineEditField } from "../../../components/inline-edit-field.tsx"
 import { Screen } from "../../../components/screen.tsx"
+import { Section } from "../../../components/section.tsx"
 import { Badge } from "../../../components/ui/badge.tsx"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card.tsx"
+import { Card, CardContent } from "../../../components/ui/card.tsx"
 import {
   Collapsible,
   CollapsibleContent,
@@ -126,143 +121,145 @@ export function FiatBankAccountSettingsPage() {
   return (
     <Screen>
       <FadeHeader title={t("settings.paymentAccounts.method.iban")} />
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("settings.fiatBankAccount.form.title")}</CardTitle>
-          <CardDescription>
-            {t("settings.fiatBankAccount.form.description")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <FieldGroup>
-            <InlineEditField
-              label={t("settings.fiatBankAccount.iban.label")}
-              description={
-                bank === undefined
-                  ? t("settings.fiatBankAccount.iban.description")
-                  : `${bank ?? t("settings.fiatBankAccount.iban.unknownBank")}\n${t("settings.fiatBankAccount.iban.description")}`
-              }
-              defaultValue={iban}
-              codec={optionalIbanCodecs[ibanFormat]}
-              errorKey="settings.fiatBankAccount.iban.invalid"
-              labelAction={
-                iban !== null && czechIbanToBban(iban) !== null ? (
-                  <ToggleGroup
-                    size="sm"
-                    variant="outline"
-                    spacing={0}
-                    value={ibanFormat}
-                    onValueChange={setIbanFormat}
-                  >
-                    {[
-                      {
-                        value: "bban",
-                        title: t("settings.fiatBankAccount.iban.format.bban"),
-                      },
-                      {
-                        value: "iban",
-                        title: t("settings.fiatBankAccount.iban.format.iban"),
-                      },
-                    ].map((option) => (
-                      <ToggleGroupItem key={option.value} value={option.value}>
-                        {option.title}
-                      </ToggleGroupItem>
-                    ))}
-                  </ToggleGroup>
-                ) : undefined
-              }
-              onSave={(nextIban) => save({ iban: nextIban ?? undefined })}
-            />
-            <Collapsible>
-              <CollapsibleTrigger>
-                <AdvancedSettingsLabel
-                  label={t("settings.fiatBankAccount.advanced")}
-                />
-              </CollapsibleTrigger>
-              <CollapsibleContent pt={16}>
-                <FieldGroup>
-                  <Field>
-                    <FieldLabel>
-                      {t("settings.fiatBankAccount.currency.label")}
-                    </FieldLabel>
-                    <Select
-                      value={currencyChoice.value}
-                      onValueChange={(next) => {
-                        void currencyChoice.choose(next)
-                      }}
-                      items={Object.fromEntries(
-                        fiatCurrencyOptions.map((option) => [
-                          option.value,
-                          t(option.label),
-                        ])
-                      )}
+      <Section
+        title={t("settings.fiatBankAccount.form.title")}
+        footnote={t("settings.fiatBankAccount.form.description")}
+      >
+        <Card>
+          <CardContent>
+            <FieldGroup>
+              <InlineEditField
+                label={t("settings.fiatBankAccount.iban.label")}
+                description={
+                  bank === undefined
+                    ? t("settings.fiatBankAccount.iban.description")
+                    : `${bank ?? t("settings.fiatBankAccount.iban.unknownBank")}\n${t("settings.fiatBankAccount.iban.description")}`
+                }
+                defaultValue={iban}
+                codec={optionalIbanCodecs[ibanFormat]}
+                errorKey="settings.fiatBankAccount.iban.invalid"
+                labelAction={
+                  iban !== null && czechIbanToBban(iban) !== null ? (
+                    <ToggleGroup
+                      size="sm"
+                      variant="outline"
+                      spacing={0}
+                      value={ibanFormat}
+                      onValueChange={setIbanFormat}
                     >
-                      <SelectTrigger
-                        fullWidth
-                        aria-label={t(
-                          "settings.fiatBankAccount.currency.label"
+                      {[
+                        {
+                          value: "bban",
+                          title: t("settings.fiatBankAccount.iban.format.bban"),
+                        },
+                        {
+                          value: "iban",
+                          title: t("settings.fiatBankAccount.iban.format.iban"),
+                        },
+                      ].map((option) => (
+                        <ToggleGroupItem
+                          key={option.value}
+                          value={option.value}
+                        >
+                          {option.title}
+                        </ToggleGroupItem>
+                      ))}
+                    </ToggleGroup>
+                  ) : undefined
+                }
+                onSave={(nextIban) => save({ iban: nextIban ?? undefined })}
+              />
+              <Collapsible>
+                <CollapsibleTrigger>
+                  <AdvancedSettingsLabel
+                    label={t("settings.fiatBankAccount.advanced")}
+                  />
+                </CollapsibleTrigger>
+                <CollapsibleContent pt={16}>
+                  <FieldGroup>
+                    <Field>
+                      <FieldLabel>
+                        {t("settings.fiatBankAccount.currency.label")}
+                      </FieldLabel>
+                      <Select
+                        value={currencyChoice.value}
+                        onValueChange={(next) => {
+                          void currencyChoice.choose(next)
+                        }}
+                        items={Object.fromEntries(
+                          fiatCurrencyOptions.map((option) => [
+                            option.value,
+                            t(option.label),
+                          ])
                         )}
                       >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent
-                        title={t("settings.fiatBankAccount.currency.label")}
-                      >
-                        {fiatCurrencyOptions.map((option) => (
-                          <SelectItem key={option.value} value={option.value}>
-                            {t(option.label)}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FieldDescription>
-                      {t("settings.fiatBankAccount.currency.description")}
-                    </FieldDescription>
-                  </Field>
-                  <Field>
-                    <FieldLabel>
-                      {t("settings.fiatBankAccount.qrFormat.label")}
-                    </FieldLabel>
-                    <Select
-                      value={qrFormatChoice.value}
-                      onValueChange={(next) => {
-                        void qrFormatChoice.choose(next)
-                      }}
-                      items={Object.fromEntries(
-                        fiatBankAccountQrFormatOptions.map((option) => [
-                          option.value,
-                          t(option.label),
-                        ])
-                      )}
-                    >
-                      <SelectTrigger
-                        fullWidth
-                        aria-label={t(
-                          "settings.fiatBankAccount.qrFormat.label"
+                        <SelectTrigger
+                          fullWidth
+                          aria-label={t(
+                            "settings.fiatBankAccount.currency.label"
+                          )}
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent
+                          title={t("settings.fiatBankAccount.currency.label")}
+                        >
+                          {fiatCurrencyOptions.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                              {t(option.label)}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FieldDescription>
+                        {t("settings.fiatBankAccount.currency.description")}
+                      </FieldDescription>
+                    </Field>
+                    <Field>
+                      <FieldLabel>
+                        {t("settings.fiatBankAccount.qrFormat.label")}
+                      </FieldLabel>
+                      <Select
+                        value={qrFormatChoice.value}
+                        onValueChange={(next) => {
+                          void qrFormatChoice.choose(next)
+                        }}
+                        items={Object.fromEntries(
+                          fiatBankAccountQrFormatOptions.map((option) => [
+                            option.value,
+                            t(option.label),
+                          ])
                         )}
                       >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent
-                        title={t("settings.fiatBankAccount.qrFormat.label")}
-                      >
-                        {fiatBankAccountQrFormatOptions.map((option) => (
-                          <SelectItem key={option.value} value={option.value}>
-                            {t(option.label)}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FieldDescription>
-                      {t("settings.fiatBankAccount.qrFormat.description")}
-                    </FieldDescription>
-                  </Field>
-                </FieldGroup>
-              </CollapsibleContent>
-            </Collapsible>
-          </FieldGroup>
-        </CardContent>
-      </Card>
+                        <SelectTrigger
+                          fullWidth
+                          aria-label={t(
+                            "settings.fiatBankAccount.qrFormat.label"
+                          )}
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent
+                          title={t("settings.fiatBankAccount.qrFormat.label")}
+                        >
+                          {fiatBankAccountQrFormatOptions.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                              {t(option.label)}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FieldDescription>
+                        {t("settings.fiatBankAccount.qrFormat.description")}
+                      </FieldDescription>
+                    </Field>
+                  </FieldGroup>
+                </CollapsibleContent>
+              </Collapsible>
+            </FieldGroup>
+          </CardContent>
+        </Card>
+      </Section>
       <VerticalNav
         items={[
           ...(showsMonetaPlugin

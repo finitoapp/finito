@@ -5,13 +5,9 @@ import { useAtomValue } from "jotai"
 import { useEffect } from "react"
 import { Text, XStack, YStack } from "tamagui"
 import { cashuShardStoreAtom } from "../../../atoms/cashu.ts"
+import { Section } from "../../../components/section.tsx"
 import { Button } from "../../../components/ui/button.tsx"
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card.tsx"
+import { Card, CardContent } from "../../../components/ui/card.tsx"
 import { Skeleton } from "../../../components/ui/skeleton.tsx"
 import { useTranslation } from "../../../hooks/use-translation.ts"
 import { fontSize } from "../../../theme/tokens.ts"
@@ -58,49 +54,48 @@ export function CashuShardDebugCard() {
   )
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("settings.debugConsole.cashu.title")}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        {snapshot.data ? (
-          <YStack gap={4}>
-            {line(
-              t("settings.debugConsole.cashu.activeShard", {
-                index: String(snapshot.data.activeIndex),
-              })
-            )}
-            {line(
-              t("settings.debugConsole.cashu.hydrated", {
-                hydrated: String(snapshot.data.hydrated),
-              })
-            )}
-            {/* Phase 1's write check: the row must show up in Linky's
-                synced store. A throwaway key Linky's settings ignore. */}
-            <XStack>
-              <Button
-                variant="outline"
-                size="sm"
-                label={t("settings.debugConsole.cashu.writeTestSetting")}
-                onPress={() => {
-                  void store.writeSetting(
-                    "paykyWriteCheck",
-                    new Date().toISOString()
-                  )
-                }}
-              />
-            </XStack>
-            {snapshot.data.balances.length === 0
-              ? line(t("settings.debugConsole.cashu.noBalance"))
-              : snapshot.data.balances.map(([mint, sats]) =>
-                  line(`${mint}: ${sats} sat`, mint)
-                )}
-          </YStack>
-        ) : (
-          <SnapshotSkeleton />
-        )}
-      </CardContent>
-    </Card>
+    <Section title={t("settings.debugConsole.cashu.title")}>
+      <Card>
+        <CardContent>
+          {snapshot.data ? (
+            <YStack gap={4}>
+              {line(
+                t("settings.debugConsole.cashu.activeShard", {
+                  index: String(snapshot.data.activeIndex),
+                })
+              )}
+              {line(
+                t("settings.debugConsole.cashu.hydrated", {
+                  hydrated: String(snapshot.data.hydrated),
+                })
+              )}
+              {/* Phase 1's write check: the row must show up in Linky's
+                  synced store. A throwaway key Linky's settings ignore. */}
+              <XStack>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  label={t("settings.debugConsole.cashu.writeTestSetting")}
+                  onPress={() => {
+                    void store.writeSetting(
+                      "paykyWriteCheck",
+                      new Date().toISOString()
+                    )
+                  }}
+                />
+              </XStack>
+              {snapshot.data.balances.length === 0
+                ? line(t("settings.debugConsole.cashu.noBalance"))
+                : snapshot.data.balances.map(([mint, sats]) =>
+                    line(`${mint}: ${sats} sat`, mint)
+                  )}
+            </YStack>
+          ) : (
+            <SnapshotSkeleton />
+          )}
+        </CardContent>
+      </Card>
+    </Section>
   )
 }
 
@@ -120,13 +115,12 @@ function SnapshotSkeleton() {
 export function CashuShardDebugCardSkeleton() {
   const { t } = useTranslation()
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("settings.debugConsole.cashu.title")}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <SnapshotSkeleton />
-      </CardContent>
-    </Card>
+    <Section title={t("settings.debugConsole.cashu.title")}>
+      <Card>
+        <CardContent>
+          <SnapshotSkeleton />
+        </CardContent>
+      </Card>
+    </Section>
   )
 }

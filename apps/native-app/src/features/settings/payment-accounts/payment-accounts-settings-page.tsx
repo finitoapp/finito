@@ -66,7 +66,12 @@ import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
 import { hapticButtonPress } from "../../../platform/haptics.ts"
 import { isSwitchioSupported } from "../../../platform/switchio.ts"
-import { control, fontSize, fontWeight } from "../../../theme/tokens.ts"
+import {
+  control,
+  fontSize,
+  fontWeight,
+  rowRule,
+} from "../../../theme/tokens.ts"
 import {
   bitcoinWalletQueries,
   useBitcoinWallet,
@@ -439,9 +444,10 @@ export function PaymentAccountsSettingsPage() {
         {t("settings.paymentAccounts.order.description")}
       </Text>
       <VerticalNavShell>
-        {shownOrder.map((method) => (
+        {shownOrder.map((method, index) => (
           <PaymentMethodRow
             key={method}
+            first={index === 0}
             row={rows[method]}
             isDefault={method === firstAvailable}
             drag={rowDrag(method)}
@@ -455,11 +461,14 @@ export function PaymentAccountsSettingsPage() {
 
 function PaymentMethodRow({
   row,
+  first,
   isDefault,
   drag,
   onMove,
 }: {
   readonly row: PaymentMethodRowState
+  /** The list's first row: no rule above it (design/0005). */
+  readonly first: boolean
   readonly isDefault: boolean
   readonly drag: RowDrag
   /** TalkBack's move, one place up or down. */
@@ -488,6 +497,7 @@ function PaymentMethodRow({
         pl={4}
         pr={12}
         bg={drag.isDragging ? "neutral-soft" : "transparent"}
+        {...rowRule(first)}
       >
         <DragHandle
           label={t("settings.paymentAccounts.reorder.aria", { name })}

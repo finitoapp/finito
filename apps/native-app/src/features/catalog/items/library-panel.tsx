@@ -21,12 +21,12 @@ import {
   ROW_PICTURE_SIZE,
 } from "../../../components/library-picture.tsx"
 import { SearchInput } from "../../../components/search-input.tsx"
+import { Section } from "../../../components/section.tsx"
 import { Button } from "../../../components/ui/button.tsx"
 import { Icon } from "../../../components/ui/icon.tsx"
 import {
   VerticalNav,
   type VerticalNavItem,
-  VerticalNavTitle,
 } from "../../../components/vertical-nav.tsx"
 import { useProductLibrary } from "../../../hooks/use-product-library.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
@@ -250,12 +250,9 @@ export function LibraryPanel({
         </XStack>
       )}
       {packs.length === 0 ? null : (
-        <YStack gap={8}>
-          <VerticalNavTitle px={0} pt={0} pb={0} role="heading" aria-level={3}>
-            {t("catalog.library.packs")}
-          </VerticalNavTitle>
+        <Section title={t("catalog.library.packs")}>
           <StarterPackButtons library={library} onPack={onPack} />
-        </YStack>
+        </Section>
       )}
       <SearchInput
         value={search}

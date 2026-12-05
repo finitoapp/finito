@@ -23,14 +23,9 @@ import { openingHoursOwnerAtom } from "../../atoms/opening-hours.ts"
 import { FadeHeader } from "../../components/fade-header.tsx"
 import { NotFoundCard } from "../../components/not-found-card.tsx"
 import { Screen } from "../../components/screen.tsx"
+import { Section } from "../../components/section.tsx"
 import { Button } from "../../components/ui/button.tsx"
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "../../components/ui/card.tsx"
+import { Card, CardContent, CardFooter } from "../../components/ui/card.tsx"
 import {
   Field,
   FieldDescription,
@@ -191,33 +186,33 @@ function SeasonForm({
           </FieldGroup>
         </CardContent>
       </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("settings.openingHours.week.title")}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <WeekEditor
-            value={week ?? baseWeek}
-            disabled={pending}
-            onChange={setWeek}
-          />
-        </CardContent>
-        <CardFooter justify="flex-end">
-          <Button
-            label={t("settings.openingHours.save")}
-            pending={pending}
-            disabled={
-              !decodedName.success || range === null || parsedWeek === null
-            }
-            onPress={() => void save()}
-          />
-        </CardFooter>
-      </Card>
+      <Section title={t("settings.openingHours.week.title")}>
+        <Card>
+          <CardContent>
+            <WeekEditor
+              value={week ?? baseWeek}
+              disabled={pending}
+              onChange={setWeek}
+            />
+          </CardContent>
+          <CardFooter justify="flex-end">
+            <Button
+              label={t("settings.openingHours.save")}
+              pending={pending}
+              disabled={
+                !decodedName.success || range === null || parsedWeek === null
+              }
+              onPress={() => void save()}
+            />
+          </CardFooter>
+        </Card>
+      </Section>
       {season === null ? null : (
         <Button
           label={t("settings.openingHours.season.delete")}
           iconStart={Trash}
-          variant="destructive"
+          variant="ghost"
+          labelColor="destructive"
           disabled={pending}
           onPress={() => void remove(season.id)}
         />

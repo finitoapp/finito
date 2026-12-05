@@ -22,6 +22,7 @@ import { Text, YStack } from "tamagui"
 import { AmountFigure } from "../../components/amount-figure.tsx"
 import { DetailRow } from "../../components/detail-row.tsx"
 import { NotFoundCard } from "../../components/not-found-card.tsx"
+import { Section } from "../../components/section.tsx"
 import { Badge } from "../../components/ui/badge.tsx"
 import { Button } from "../../components/ui/button.tsx"
 import {
@@ -202,48 +203,45 @@ function RefundDetail({
       <RefundCardCard refund={refund} />
 
       {refund.method === "qerkoPayment" ? (
-        <Card testID="refund-detail-qerko">
-          <CardHeader>
-            <CardTitle>{t("refundDetail.qerko.title")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Text
-              fontSize={fontSize.sm}
-              lineHeight={fontSize.sm}
-              color="muted-foreground"
-            >
-              {t("refundDetail.qerko.description")}
-            </Text>
-          </CardContent>
-        </Card>
+        <Section title={t("refundDetail.qerko.title")}>
+          <Card testID="refund-detail-qerko">
+            <CardContent>
+              <Text
+                fontSize={fontSize.sm}
+                lineHeight={fontSize.sm}
+                color="muted-foreground"
+              >
+                {t("refundDetail.qerko.description")}
+              </Text>
+            </CardContent>
+          </Card>
+        </Section>
       ) : null}
 
       {lines.length === 0 ? null : (
-        <Card testID="refund-detail-lines">
-          <CardHeader>
-            <CardTitle>{t("refundDetail.lines.title")}</CardTitle>
-          </CardHeader>
-          <CardContent gap={8}>
-            {lines.map((line) => (
-              <DetailRow
-                key={line.id}
-                label={`${line.quantity} × ${line.name}`}
-                value={money(line.amount)}
-              />
-            ))}
-          </CardContent>
-        </Card>
+        <Section title={t("refundDetail.lines.title")}>
+          <Card testID="refund-detail-lines">
+            <CardContent gap={8}>
+              {lines.map((line) => (
+                <DetailRow
+                  key={line.id}
+                  label={`${line.quantity} × ${line.name}`}
+                  value={money(line.amount)}
+                />
+              ))}
+            </CardContent>
+          </Card>
+        </Section>
       )}
 
       {reversal === undefined ? null : (
-        <Card testID="refund-detail-eet">
-          <CardHeader>
-            <CardTitle>{t("paymentDetail.eet.title")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <RefundEetReversal reversal={reversal} />
-          </CardContent>
-        </Card>
+        <Section title={t("paymentDetail.eet.title")}>
+          <Card testID="refund-detail-eet">
+            <CardContent>
+              <RefundEetReversal reversal={reversal} />
+            </CardContent>
+          </Card>
+        </Section>
       )}
 
       <Technical>
@@ -295,24 +293,23 @@ function RefundCashCard({
   const handed = refund.cashHandedAmount ?? refund.amount
   const rounding = Integer(handed - refund.amount)
   return (
-    <Card testID="refund-detail-cash">
-      <CardHeader>
-        <CardTitle>{t("refundDetail.cash.title")}</CardTitle>
-      </CardHeader>
-      <CardContent gap={8}>
-        <DetailRow
-          emphasize
-          label={t("refundDetail.cash.handed")}
-          value={money(handed)}
-        />
-        {rounding === 0 ? null : (
+    <Section title={t("refundDetail.cash.title")}>
+      <Card testID="refund-detail-cash">
+        <CardContent gap={8}>
           <DetailRow
-            label={t("refundDetail.cash.rounding")}
-            value={`${rounding > 0 ? "+" : ""}${money(rounding)}`}
+            emphasize
+            label={t("refundDetail.cash.handed")}
+            value={money(handed)}
           />
-        )}
-      </CardContent>
-    </Card>
+          {rounding === 0 ? null : (
+            <DetailRow
+              label={t("refundDetail.cash.rounding")}
+              value={`${rounding > 0 ? "+" : ""}${money(rounding)}`}
+            />
+          )}
+        </CardContent>
+      </Card>
+    </Section>
   )
 }
 
@@ -343,48 +340,47 @@ function RefundCardCard({ refund }: { readonly refund: RefundDetailRow }) {
       : null
   if (switchio === null && qerko === null) return null
   return (
-    <Card testID="refund-detail-card">
-      <CardHeader>
-        <CardTitle>{t("refundDetail.card.title")}</CardTitle>
-      </CardHeader>
-      <CardContent gap={8}>
-        {switchio === null ? null : (
-          <>
-            <DetailRow
-              label={t("refundDetail.card.kind")}
-              value={t(cardSwitchioKindKeys[switchio.kind])}
-            />
-            <DetailRow
-              mono
-              label={t("refundDetail.card.transactionId")}
-              value={switchio.transactionId}
-            />
-            <OptionalRow
-              mono
-              label={t("refundDetail.card.authCode")}
-              value={refund.cardSwitchioAuthCode}
-            />
-            <OptionalRow
-              mono
-              label={t("refundDetail.card.sequenceNumber")}
-              value={refund.cardSwitchioSequenceNumber}
-            />
-          </>
-        )}
-        {qerko === null ? null : (
-          <>
-            <DetailRow
-              label={t("refundDetail.card.terminalId")}
-              value={qerko.terminalId}
-            />
-            <DetailRow
-              mono
-              label={t("refundDetail.card.transactionId")}
-              value={qerko.transactionId}
-            />
-          </>
-        )}
-      </CardContent>
-    </Card>
+    <Section title={t("refundDetail.card.title")}>
+      <Card testID="refund-detail-card">
+        <CardContent gap={8}>
+          {switchio === null ? null : (
+            <>
+              <DetailRow
+                label={t("refundDetail.card.kind")}
+                value={t(cardSwitchioKindKeys[switchio.kind])}
+              />
+              <DetailRow
+                mono
+                label={t("refundDetail.card.transactionId")}
+                value={switchio.transactionId}
+              />
+              <OptionalRow
+                mono
+                label={t("refundDetail.card.authCode")}
+                value={refund.cardSwitchioAuthCode}
+              />
+              <OptionalRow
+                mono
+                label={t("refundDetail.card.sequenceNumber")}
+                value={refund.cardSwitchioSequenceNumber}
+              />
+            </>
+          )}
+          {qerko === null ? null : (
+            <>
+              <DetailRow
+                label={t("refundDetail.card.terminalId")}
+                value={qerko.terminalId}
+              />
+              <DetailRow
+                mono
+                label={t("refundDetail.card.transactionId")}
+                value={qerko.transactionId}
+              />
+            </>
+          )}
+        </CardContent>
+      </Card>
+    </Section>
   )
 }

@@ -5,6 +5,7 @@ import type { FeatureToggle } from "@payky/core/modules/app-settings/app-setting
 import { isFeatureEnabled } from "@payky/core/modules/app-settings/app-settings-utils"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { Screen } from "../../../components/screen.tsx"
+import { SettingsTileList } from "../../../components/settings-tile.tsx"
 import { SwitchRow } from "../../../components/switch-row.tsx"
 import { useEvoluQuery } from "../../../hooks/use-evolu-query.ts"
 import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
@@ -46,7 +47,7 @@ const featureToggles = Object.keys(
 
 /**
  * Settings → About → For developers → the account's feature switches
- * (settings/0009), Finito only: a switch row per feature, written the moment
+ * (settings/0009), Finito only: a switch row per feature in one list, written the moment
  * it is touched, as the tips switch is. A demo account has no way here
  * (`AboutPage`), as it has none of these features.
  */
@@ -57,13 +58,15 @@ export function FeatureTogglesPage() {
   return (
     <Screen>
       <FadeHeader title={t("settings.features.title")} />
-      {featureToggles.map((feature) => (
-        <FeatureToggleRow
-          key={feature}
-          feature={feature}
-          enabled={isFeatureEnabled(settings, feature)}
-        />
-      ))}
+      <SettingsTileList>
+        {featureToggles.map((feature) => (
+          <FeatureToggleRow
+            key={feature}
+            feature={feature}
+            enabled={isFeatureEnabled(settings, feature)}
+          />
+        ))}
+      </SettingsTileList>
     </Screen>
   )
 }

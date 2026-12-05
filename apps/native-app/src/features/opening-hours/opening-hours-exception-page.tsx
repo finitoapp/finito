@@ -245,7 +245,8 @@ function ExceptionForm({
         <Button
           label={t("settings.openingHours.exception.delete")}
           iconStart={Trash}
-          variant="destructive"
+          variant="ghost"
+          labelColor="destructive"
           disabled={pending}
           onPress={() => void remove(exception.id)}
         />

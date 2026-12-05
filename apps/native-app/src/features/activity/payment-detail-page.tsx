@@ -60,6 +60,7 @@ import { AmountFigure } from "../../components/amount-figure.tsx"
 import { CollisionAlert } from "../../components/collision-alert.tsx"
 import { DetailRow } from "../../components/detail-row.tsx"
 import { NotFoundCard } from "../../components/not-found-card.tsx"
+import { Section } from "../../components/section.tsx"
 import { Badge } from "../../components/ui/badge.tsx"
 import { Button } from "../../components/ui/button.tsx"
 import {
@@ -395,134 +396,138 @@ function PaymentDetail({ paymentId }: { readonly paymentId: PaymentId }) {
 
       <PaymentEetCards paymentId={paymentId} />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("paymentDetail.reconciliations")}</CardTitle>
-        </CardHeader>
-        <CardContent gap={12}>
-          {reconciliations.length === 0 ? (
-            <Text color="muted-foreground">
-              {t("paymentDetail.reconciliations.empty")}
-            </Text>
-          ) : (
-            <Timeline value={reconciliations.length}>
-              {reconciliations.map((reconciliation, index) => (
-                <TimelineItem
-                  key={reconciliation.id}
-                  step={index + 1}
-                  last={index === reconciliations.length - 1}
-                >
-                  <TimelineHeader>
-                    <TimelineDate>
-                      {formatDateTime(
-                        new Date(reconciliation.claimedAt),
-                        locale
-                      )}
-                    </TimelineDate>
-                    <TimelineTitle>
-                      {t(paymentMethodLabelKey[reconciliation.transactionKind])}
-                      <Badge
-                        variant="secondary"
-                        label={t(claimSourceLabelKey[reconciliation.source])}
-                      />
-                    </TimelineTitle>
-                  </TimelineHeader>
-                  <TimelineIndicator />
-                  <TimelineSeparator />
-                  <TimelineContent>
-                    <YStack mt={8} gap={8} rounded={8.8} bg="muted-20" p={12}>
-                      <DetailRow
-                        label={t("paymentDetail.transaction.amount")}
-                        value={formatMoney(
-                          {
-                            value: reconciliation.transactionAmount,
-                            currency: reconciliation.transactionCurrency,
-                          },
+      <Section title={t("paymentDetail.reconciliations")}>
+        <Card>
+          <CardContent gap={12}>
+            {reconciliations.length === 0 ? (
+              <Text color="muted-foreground">
+                {t("paymentDetail.reconciliations.empty")}
+              </Text>
+            ) : (
+              <Timeline value={reconciliations.length}>
+                {reconciliations.map((reconciliation, index) => (
+                  <TimelineItem
+                    key={reconciliation.id}
+                    step={index + 1}
+                    last={index === reconciliations.length - 1}
+                  >
+                    <TimelineHeader>
+                      <TimelineDate>
+                        {formatDateTime(
+                          new Date(reconciliation.claimedAt),
                           locale
                         )}
-                        emphasize
-                      />
-                      <OptionalRow
-                        label={t("paymentDetail.transaction.account")}
-                        value={
-                          reconciliation.accountName ?? reconciliation.accountId
-                        }
-                      />
-                      <OptionalRow
-                        label={t("paymentDetail.transaction.variableSymbol")}
-                        value={reconciliation.variableSymbol}
-                      />
-                      <OptionalRow
-                        label={t("paymentDetail.transaction.note")}
-                        value={reconciliation.transactionNote}
-                      />
-                      <Technical>
+                      </TimelineDate>
+                      <TimelineTitle>
+                        {t(
+                          paymentMethodLabelKey[reconciliation.transactionKind]
+                        )}
+                        <Badge
+                          variant="secondary"
+                          label={t(claimSourceLabelKey[reconciliation.source])}
+                        />
+                      </TimelineTitle>
+                    </TimelineHeader>
+                    <TimelineIndicator />
+                    <TimelineSeparator />
+                    <TimelineContent>
+                      <YStack mt={8} gap={8} rounded={8.8} bg="muted-20" p={12}>
                         <DetailRow
-                          label={t("paymentDetail.transaction.occurredAt")}
-                          value={formatDateTime(
-                            new Date(reconciliation.transactionOccurredAt),
+                          label={t("paymentDetail.transaction.amount")}
+                          value={formatMoney(
+                            {
+                              value: reconciliation.transactionAmount,
+                              currency: reconciliation.transactionCurrency,
+                            },
                             locale
                           )}
+                          emphasize
                         />
-                        {reconciliation.transactionRecordedAt ===
-                        null ? null : (
+                        <OptionalRow
+                          label={t("paymentDetail.transaction.account")}
+                          value={
+                            reconciliation.accountName ??
+                            reconciliation.accountId
+                          }
+                        />
+                        <OptionalRow
+                          label={t("paymentDetail.transaction.variableSymbol")}
+                          value={reconciliation.variableSymbol}
+                        />
+                        <OptionalRow
+                          label={t("paymentDetail.transaction.note")}
+                          value={reconciliation.transactionNote}
+                        />
+                        <Technical>
                           <DetailRow
-                            label={t("paymentDetail.transaction.recordedAt")}
+                            label={t("paymentDetail.transaction.occurredAt")}
                             value={formatDateTime(
-                              new Date(reconciliation.transactionRecordedAt),
+                              new Date(reconciliation.transactionOccurredAt),
                               locale
                             )}
                           />
-                        )}
-                        {reconciliation.transactionSource === null ? null : (
-                          <DetailRow
-                            label={t("paymentDetail.transaction.source")}
-                            value={t(
-                              claimSourceLabelKey[
-                                reconciliation.transactionSource
-                              ]
-                            )}
+                          {reconciliation.transactionRecordedAt ===
+                          null ? null : (
+                            <DetailRow
+                              label={t("paymentDetail.transaction.recordedAt")}
+                              value={formatDateTime(
+                                new Date(reconciliation.transactionRecordedAt),
+                                locale
+                              )}
+                            />
+                          )}
+                          {reconciliation.transactionSource === null ? null : (
+                            <DetailRow
+                              label={t("paymentDetail.transaction.source")}
+                              value={t(
+                                claimSourceLabelKey[
+                                  reconciliation.transactionSource
+                                ]
+                              )}
+                            />
+                          )}
+                          <OptionalRow
+                            mono
+                            label={t("paymentDetail.transaction.id")}
+                            value={reconciliation.accountTransactionId}
                           />
-                        )}
-                        <OptionalRow
-                          mono
-                          label={t("paymentDetail.transaction.id")}
-                          value={reconciliation.accountTransactionId}
-                        />
-                        <OptionalRow
-                          mono
-                          label={t("paymentDetail.transaction.bankReference")}
-                          value={reconciliation.bankReference}
-                        />
-                        <OptionalRow
-                          mono
-                          label={t("paymentDetail.transaction.sparkTransferId")}
-                          value={reconciliation.sparkTransferId}
-                        />
-                        <OptionalRow
-                          mono
-                          label={t("paymentDetail.transaction.paymentHash")}
-                          value={reconciliation.paymentHash}
-                        />
-                        <OptionalRow
-                          mono
-                          label={t("paymentDetail.transaction.preimage")}
-                          value={reconciliation.preimage}
-                        />
-                        <OptionalRow
-                          mono
-                          label={t("paymentDetail.reconciliation.id")}
-                          value={reconciliation.id}
-                        />
-                      </Technical>
-                    </YStack>
-                  </TimelineContent>
-                </TimelineItem>
-              ))}
-            </Timeline>
-          )}
-        </CardContent>
-      </Card>
+                          <OptionalRow
+                            mono
+                            label={t("paymentDetail.transaction.bankReference")}
+                            value={reconciliation.bankReference}
+                          />
+                          <OptionalRow
+                            mono
+                            label={t(
+                              "paymentDetail.transaction.sparkTransferId"
+                            )}
+                            value={reconciliation.sparkTransferId}
+                          />
+                          <OptionalRow
+                            mono
+                            label={t("paymentDetail.transaction.paymentHash")}
+                            value={reconciliation.paymentHash}
+                          />
+                          <OptionalRow
+                            mono
+                            label={t("paymentDetail.transaction.preimage")}
+                            value={reconciliation.preimage}
+                          />
+                          <OptionalRow
+                            mono
+                            label={t("paymentDetail.reconciliation.id")}
+                            value={reconciliation.id}
+                          />
+                        </Technical>
+                      </YStack>
+                    </TimelineContent>
+                  </TimelineItem>
+                ))}
+              </Timeline>
+            )}
+          </CardContent>
+        </Card>
+      </Section>
 
       <Technical>
         <OptionalRow mono label={t("paymentDetail.id")} value={payment.id} />
@@ -557,37 +562,36 @@ function PaymentCardSwitchioCard({
   const [card] = useEvoluQuery(paymentCardSwitchioDetailQuery(paymentId)).data
   if (card === undefined) return null
   return (
-    <Card testID="payment-detail-card">
-      <CardHeader>
-        <CardTitle>{t("paymentDetail.card.title")}</CardTitle>
-      </CardHeader>
-      <CardContent gap={8}>
-        <OptionalRow
-          label={t("paymentDetail.card.brand")}
-          value={card.cardLabel}
-        />
-        <OptionalRow
-          mono
-          label={t("paymentDetail.card.maskedPan")}
-          value={card.maskedPan}
-        />
-        <OptionalRow
-          mono
-          label={t("paymentDetail.card.authCode")}
-          value={card.authCode}
-        />
-        <OptionalRow
-          mono
-          label={t("paymentDetail.card.transactionId")}
-          value={card.transactionId}
-        />
-        <OptionalRow
-          mono
-          label={t("paymentDetail.card.terminalId")}
-          value={card.terminalId}
-        />
-      </CardContent>
-    </Card>
+    <Section title={t("paymentDetail.card.title")}>
+      <Card testID="payment-detail-card">
+        <CardContent gap={8}>
+          <OptionalRow
+            label={t("paymentDetail.card.brand")}
+            value={card.cardLabel}
+          />
+          <OptionalRow
+            mono
+            label={t("paymentDetail.card.maskedPan")}
+            value={card.maskedPan}
+          />
+          <OptionalRow
+            mono
+            label={t("paymentDetail.card.authCode")}
+            value={card.authCode}
+          />
+          <OptionalRow
+            mono
+            label={t("paymentDetail.card.transactionId")}
+            value={card.transactionId}
+          />
+          <OptionalRow
+            mono
+            label={t("paymentDetail.card.terminalId")}
+            value={card.terminalId}
+          />
+        </CardContent>
+      </Card>
+    </Section>
   )
 }
 

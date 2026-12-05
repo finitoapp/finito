@@ -26,15 +26,10 @@ import TriangleAlert from "lucide-react-native/icons/triangle-alert"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { InlineEditField } from "../../../components/inline-edit-field.tsx"
 import { Screen } from "../../../components/screen.tsx"
+import { Section } from "../../../components/section.tsx"
 import { SwitchRow } from "../../../components/switch-row.tsx"
 import { Alert, AlertDescription } from "../../../components/ui/alert.tsx"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card.tsx"
+import { Card, CardContent } from "../../../components/ui/card.tsx"
 import { FieldGroup } from "../../../components/ui/field.tsx"
 import { useAccess } from "../../../core/use-access.ts"
 import { useEvoluQuery } from "../../../hooks/use-evolu-query.ts"
@@ -151,68 +146,67 @@ function FioPluginForm({
   )
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("settings.fioPlugin.form.title")}</CardTitle>
-        <CardDescription>
-          {t("settings.fioPlugin.form.description")}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <FieldGroup>
-          <SwitchRow
-            label={t("settings.fioPlugin.active.label")}
-            description={t("settings.fioPlugin.active.description")}
-            checked={activeChoice.value}
-            disabled={activeChoice.saving || !canReachBank}
-            onCheckedChange={(next) => {
-              void activeChoice.choose(next)
-            }}
-          />
+    <Section
+      title={t("settings.fioPlugin.form.title")}
+      footnote={t("settings.fioPlugin.form.description")}
+    >
+      <Card>
+        <CardContent>
+          <FieldGroup>
+            <SwitchRow
+              label={t("settings.fioPlugin.active.label")}
+              description={t("settings.fioPlugin.active.description")}
+              checked={activeChoice.value}
+              disabled={activeChoice.saving || !canReachBank}
+              onCheckedChange={(next) => {
+                void activeChoice.choose(next)
+              }}
+            />
 
-          <InlineEditField
-            label={t("settings.fioPlugin.interval.label")}
-            description={t("settings.fioPlugin.interval.description")}
-            keyboardType="number-pad"
-            defaultValue={numberOfSecondsBetweenChecks}
-            codec={positiveIntegerCodec}
-            errorKey="settings.fioPlugin.interval.invalid"
-            onSave={(next) =>
-              savePlugin({ numberOfSecondsBetweenChecks: next })
-            }
-          />
+            <InlineEditField
+              label={t("settings.fioPlugin.interval.label")}
+              description={t("settings.fioPlugin.interval.description")}
+              keyboardType="number-pad"
+              defaultValue={numberOfSecondsBetweenChecks}
+              codec={positiveIntegerCodec}
+              errorKey="settings.fioPlugin.interval.invalid"
+              onSave={(next) =>
+                savePlugin({ numberOfSecondsBetweenChecks: next })
+              }
+            />
 
-          <InlineEditField
-            label={t("settings.fioPlugin.syncLookbackDays.label")}
-            description={t("settings.fioPlugin.syncLookbackDays.description")}
-            keyboardType="number-pad"
-            defaultValue={syncLookbackDays}
-            codec={positiveIntegerCodec}
-            errorKey="settings.fioPlugin.syncLookbackDays.invalid"
-            onSave={(next) => savePlugin({ syncLookbackDays: next })}
-          />
+            <InlineEditField
+              label={t("settings.fioPlugin.syncLookbackDays.label")}
+              description={t("settings.fioPlugin.syncLookbackDays.description")}
+              keyboardType="number-pad"
+              defaultValue={syncLookbackDays}
+              codec={positiveIntegerCodec}
+              errorKey="settings.fioPlugin.syncLookbackDays.invalid"
+              onSave={(next) => savePlugin({ syncLookbackDays: next })}
+            />
 
-          <InlineEditField
-            label={t("settings.fioPlugin.lastSyncedDate.label")}
-            description={t("settings.fioPlugin.lastSyncedDate.description")}
-            placeholder="yyyy-MM-dd"
-            keyboardType="numbers-and-punctuation"
-            defaultValue={lastSyncedDate}
-            codec={dateCodec}
-            errorKey="settings.fioPlugin.lastSyncedDate.invalid"
-            onSave={(next) =>
-              runToast(async (run) => {
-                await run.ok(
-                  updateFioPluginSyncPointer({
-                    id: fioPluginId,
-                    lastSyncedDate: next,
-                  })
-                )
-              })
-            }
-          />
-        </FieldGroup>
-      </CardContent>
-    </Card>
+            <InlineEditField
+              label={t("settings.fioPlugin.lastSyncedDate.label")}
+              description={t("settings.fioPlugin.lastSyncedDate.description")}
+              placeholder="yyyy-MM-dd"
+              keyboardType="numbers-and-punctuation"
+              defaultValue={lastSyncedDate}
+              codec={dateCodec}
+              errorKey="settings.fioPlugin.lastSyncedDate.invalid"
+              onSave={(next) =>
+                runToast(async (run) => {
+                  await run.ok(
+                    updateFioPluginSyncPointer({
+                      id: fioPluginId,
+                      lastSyncedDate: next,
+                    })
+                  )
+                })
+              }
+            />
+          </FieldGroup>
+        </CardContent>
+      </Card>
+    </Section>
   )
 }

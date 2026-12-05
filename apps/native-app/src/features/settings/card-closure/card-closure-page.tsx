@@ -27,21 +27,15 @@ import { FadeHeader } from "../../../components/fade-header.tsx"
 import { LoadingView } from "../../../components/loading-view.tsx"
 import { SafeAreaView } from "../../../components/safe-area-view.tsx"
 import { screenPaddingX } from "../../../components/screen.tsx"
+import { Section } from "../../../components/section.tsx"
 import { Alert, AlertDescription } from "../../../components/ui/alert.tsx"
 import { Badge } from "../../../components/ui/badge.tsx"
 import { Button } from "../../../components/ui/button.tsx"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card.tsx"
+import { Card, CardContent, CardFooter } from "../../../components/ui/card.tsx"
 import { Skeleton } from "../../../components/ui/skeleton.tsx"
 import {
   VerticalNavRow,
-  VerticalNavTitle,
+  VerticalNavShell,
 } from "../../../components/vertical-nav.tsx"
 import { useRequirePermission } from "../../../core/use-access.ts"
 import { useAppRun } from "../../../hooks/use-app-run.ts"
@@ -150,20 +144,17 @@ function CardClosureList() {
         <YStack gap={24}>
           <ThisTerminalCard />
           <TerminalsCard />
-          {/* The top of the history card, which its rows continue. */}
-          <View
-            bg="card"
-            {...edge("block")}
-            borderBottomWidth={0}
-            px={8}
-            pt={8}
-            borderTopLeftRadius={shape.card}
-            borderTopRightRadius={shape.card}
-          >
-            <VerticalNavTitle role="heading">
-              {t("settings.cardClosure.history.title")}
-            </VerticalNavTitle>
-          </View>
+          <Section title={t("settings.cardClosure.history.title")}>
+            {/* The top of the history card, which its rows continue. */}
+            <View
+              bg="card"
+              {...edge("block")}
+              borderBottomWidth={0}
+              pt={8}
+              borderTopLeftRadius={shape.card}
+              borderTopRightRadius={shape.card}
+            />
+          </Section>
         </YStack>
       }
       ListEmptyComponent={
@@ -177,7 +168,6 @@ function CardClosureList() {
           bg="card"
           {...edge("block")}
           borderTopWidth={0}
-          px={8}
           pb={8}
           borderBottomLeftRadius={shape.card}
           borderBottomRightRadius={shape.card}
@@ -185,9 +175,9 @@ function CardClosureList() {
           {hasMore ? <HistoryRowSkeleton /> : null}
         </View>
       }
-      renderItem={({ item }) => (
+      renderItem={({ item, index }) => (
         <HistoryRowFrame>
-          <HistoryRow row={item} locale={locale} />
+          <HistoryRow row={item} locale={locale} first={index === 0} />
         </HistoryRowFrame>
       )}
     />
@@ -215,19 +205,14 @@ function HistoryRowSkeleton() {
 }
 
 /**
- * The history card's side padding and fill around one row, and the sides of
- * its block edge (`tokens.ts`'s `edge`): the list draws the card in pieces,
- * whose top and bottom close the edge.
+ * The history card's fill around one row, and the sides of its block edge
+ * (`tokens.ts`'s `edge`): the list draws the card in pieces, whose top and
+ * bottom close the edge. Its rows run to the card's sides, split by the
+ * block's rules.
  */
 function HistoryRowFrame({ children }: { readonly children: ReactNode }) {
   return (
-    <View
-      bg="card"
-      {...edge("block")}
-      borderTopWidth={0}
-      borderBottomWidth={0}
-      px={8}
-    >
+    <View bg="card" {...edge("block")} borderTopWidth={0} borderBottomWidth={0}>
       {children}
     </View>
   )
@@ -236,15 +221,23 @@ function HistoryRowFrame({ children }: { readonly children: ReactNode }) {
 function HistoryRow({
   row,
   locale,
+  first,
 }: {
   readonly row: CardSwitchioClosureListRow
   readonly locale: string
+  readonly first: boolean
 }) {
   const { t } = useTranslation()
   const deviceLabel = useClosureDeviceLabel()
   const closedAt = formatDateTime(new Date(row.closedAt), locale)
   return (
     <VerticalNavRow
+      first={first}
+      // Square, so a pressed fill runs to the card's sides.
+      borderTopLeftRadius={0}
+      borderTopRightRadius={0}
+      borderBottomLeftRadius={0}
+      borderBottomRightRadius={0}
       item={{
         kind: "link",
         href: cardClosureHref(row.id),
@@ -339,68 +332,67 @@ function ThisTerminalCard() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("settings.cardClosure.thisTerminal.title")}</CardTitle>
-        <CardDescription>
-          {t("settings.cardClosure.thisTerminal.description")}
-        </CardDescription>
-      </CardHeader>
-      <CardContent gap={12}>
-        {/* One row shape with or without a closure, so the card keeps its height. */}
-        <VerticalNavRow
-          item={{
-            ...(last === undefined
-              ? ({ kind: "static", disableAction: true } as const)
-              : ({ kind: "link", href: cardClosureHref(last.id) } as const)),
-            accessibilityLabel: t("settings.cardClosure.thisTerminal.last"),
-            label: (
-              <XStack items="center" justify="space-between" gap={12}>
-                <Text
-                  color="muted-foreground"
-                  fontSize={fontSize.sm}
-                  lineHeight={fontSize.sm}
-                >
-                  {t("settings.cardClosure.thisTerminal.last")}
-                </Text>
-                <Text
-                  fontSize={fontSize.sm}
-                  lineHeight={fontSize.sm}
-                  fontWeight={fontWeight.semibold}
-                >
-                  {last === undefined
-                    ? t("settings.cardClosure.thisTerminal.never")
-                    : formatDateTime(new Date(last.closedAt), locale)}
-                </Text>
-              </XStack>
-            ),
-          }}
-        />
-        {installed ? null : (
-          <Alert variant="warning" icon={TriangleAlert}>
-            <AlertDescription>
-              {t("settings.cardSwitchioAccount.notInstalledWarning")}
-            </AlertDescription>
-          </Alert>
-        )}
-        {unknownOutcome ? (
-          <Alert variant="warning" icon={TriangleAlert}>
-            <AlertDescription>
-              {t("settings.cardClosure.error.unknown")}
-            </AlertDescription>
-          </Alert>
-        ) : null}
-      </CardContent>
-      <CardFooter justify="flex-end">
-        <Button
-          iconStart={CalendarCheck}
-          label={t("settings.cardClosure.action")}
-          disabled={!installed}
-          pending={pending}
-          onPress={() => void close()}
-        />
-      </CardFooter>
-    </Card>
+    <Section
+      title={t("settings.cardClosure.thisTerminal.title")}
+      footnote={t("settings.cardClosure.thisTerminal.description")}
+    >
+      <Card>
+        <CardContent gap={12}>
+          {/* One row shape with or without a closure, so the card keeps its height. */}
+          <VerticalNavRow
+            item={{
+              ...(last === undefined
+                ? ({ kind: "static", disableAction: true } as const)
+                : ({ kind: "link", href: cardClosureHref(last.id) } as const)),
+              accessibilityLabel: t("settings.cardClosure.thisTerminal.last"),
+              label: (
+                <XStack items="center" justify="space-between" gap={12}>
+                  <Text
+                    color="muted-foreground"
+                    fontSize={fontSize.sm}
+                    lineHeight={fontSize.sm}
+                  >
+                    {t("settings.cardClosure.thisTerminal.last")}
+                  </Text>
+                  <Text
+                    fontSize={fontSize.sm}
+                    lineHeight={fontSize.sm}
+                    fontWeight={fontWeight.semibold}
+                  >
+                    {last === undefined
+                      ? t("settings.cardClosure.thisTerminal.never")
+                      : formatDateTime(new Date(last.closedAt), locale)}
+                  </Text>
+                </XStack>
+              ),
+            }}
+          />
+          {installed ? null : (
+            <Alert variant="warning" icon={TriangleAlert}>
+              <AlertDescription>
+                {t("settings.cardSwitchioAccount.notInstalledWarning")}
+              </AlertDescription>
+            </Alert>
+          )}
+          {unknownOutcome ? (
+            <Alert variant="warning" icon={TriangleAlert}>
+              <AlertDescription>
+                {t("settings.cardClosure.error.unknown")}
+              </AlertDescription>
+            </Alert>
+          ) : null}
+        </CardContent>
+        <CardFooter justify="flex-end">
+          <Button
+            iconStart={CalendarCheck}
+            label={t("settings.cardClosure.action")}
+            disabled={!installed}
+            pending={pending}
+            onPress={() => void close()}
+          />
+        </CardFooter>
+      </Card>
+    </Section>
   )
 }
 
@@ -413,22 +405,20 @@ function TerminalsCard() {
   const now = useNow([TimestampMs(startOfTomorrow().getTime())])
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("settings.cardClosure.terminals.title")}</CardTitle>
-        <CardDescription>
-          {t("settings.cardClosure.terminals.description")}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+    <Section
+      title={t("settings.cardClosure.terminals.title")}
+      footnote={t("settings.cardClosure.terminals.description")}
+    >
+      <VerticalNavShell>
         {rows.length === 0 ? (
           <EmptyListRow label={t("settings.cardClosure.terminals.empty")} />
         ) : (
-          rows.map((row) => {
+          rows.map((row, index) => {
             const closedToday = isSameDay(new Date(row.closedAt), now)
             return (
               <VerticalNavRow
                 key={row.deviceId}
+                first={index === 0}
                 item={{
                   kind: "static",
                   accessibilityLabel: deviceLabel(row),
@@ -465,7 +455,7 @@ function TerminalsCard() {
             )
           })
         )}
-      </CardContent>
-    </Card>
+      </VerticalNavShell>
+    </Section>
   )
 }
