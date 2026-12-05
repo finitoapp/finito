@@ -43,7 +43,10 @@ import {
   usePrintDocument,
 } from "../shared/use-print-document.ts"
 import { DocumentPrintoutButton } from "./document-printout-button.tsx"
-import { PaymentDetailBuyer } from "./payment-detail-buyer.tsx"
+import {
+  PaymentDetailBuyer,
+  PaymentDetailReceiptReplacement,
+} from "./payment-detail-buyer.tsx"
 import { PaymentDetailItems } from "./payment-detail-items.tsx"
 
 const smallText = {
@@ -92,6 +95,12 @@ export function PaymentDetailDocuments({
             <PaymentDetailBuyer paymentId={paymentId} />
           ) : null}
           {offersIssueHere ? <IssueHereButton paymentId={paymentId} /> : null}
+          {view.type === "issued" &&
+          view.receiptReplacement.type === "offered" ? (
+            <PaymentDetailReceiptReplacement
+              receiptId={view.receiptReplacement.receiptId}
+            />
+          ) : null}
           {view.type === "issued"
             ? view.documents.map((issued) => (
                 <Fragment key={issued.id}>
@@ -99,6 +108,17 @@ export function PaymentDetailDocuments({
                     issued={issued}
                     documentPrint={documentPrint}
                   />
+                  {issued.replacedByNumber === null ? null : (
+                    <Text
+                      fontSize={fontSize.sm}
+                      lineHeight={fontSize.sm}
+                      color="muted-foreground"
+                    >
+                      {t("paymentDetail.taxDocument.replacedBy", {
+                        number: issued.replacedByNumber,
+                      })}
+                    </Text>
+                  )}
                   {issued.isCancellable ? (
                     <CancelDocumentButton
                       documentId={issued.id}

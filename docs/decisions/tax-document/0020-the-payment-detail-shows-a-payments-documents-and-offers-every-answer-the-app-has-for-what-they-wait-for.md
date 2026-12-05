@@ -65,6 +65,11 @@ whose document is only due, carry no mark.
   the app cannot name here.
 - A refund's corrective document also shows on its refund detail
   (`tax-document/0017`).
+- Since `tax-document/0022` the payment detail also offers a tax document
+  for a buyer after a receipt without one, behind `confirm`, and says on a
+  replaced receipt which document replaced it. It sends the merchant
+  outside the app for a tax document it cannot issue after a receipt, and
+  for one to correct after a refund corrected the receipt it replaced.
 
 ## Enforced by
 

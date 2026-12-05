@@ -16,6 +16,7 @@ export const taxDocument = {
   contentJson: z.string(),
   refundId: RefundId.nullable(),
   originalDocumentId: TaxDocumentId.nullable(),
+  replacedDocumentId: TaxDocumentId.nullable(),
 } as const
 
 export type TaxDocumentRow = InferTable<typeof taxDocument>
@@ -35,6 +36,9 @@ export const taxDocumentIndexes = ((create) => [
   create("taxDocument_originalDocumentId")
     .on("taxDocument")
     .column("originalDocumentId"),
+  create("taxDocument_replacedDocumentId")
+    .on("taxDocument")
+    .column("replacedDocumentId"),
   create("taxDocumentInput_paymentId")
     .on("taxDocumentInput")
     .column("paymentId"),

@@ -1,0 +1,145 @@
+appId: ${APP_ID}
+tags: [tax-document, receipt-printer]
+---
+- runFlow:
+    file: ../../subflows/seed-onboarding.yaml
+    env:
+      QUERY: fiatCurrency=CZK&receiptPrinter=true
+- runFlow:
+    file: ../../subflows/add-tax-rate.yaml
+    env:
+      NAME: Standard rate
+      RATE: "21"
+- runFlow:
+    file: ../../subflows/e2e-action.yaml
+    env:
+      ACTION: setUpDocuments
+      QUERY: vatPayer=true&switchOn=true
+- openLink: "${BASE_URL}e2e/fake?receiptPrinter=paired&next=/settings/printer"
+- extendedWaitUntil:
+    visible: ${output.t["settings.receiptPrinter.printer.title"]}
+    timeout: 30000
+- tapOn: MPT-II
+- extendedWaitUntil:
+    visible: ${output.t["settings.receiptPrinter.charset.title"]}
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      PATTERN: ${output.re(output.t["settings.receiptPrinter.charset.plain.title"])}
+- tapOn: ${output.t["settings.receiptPrinter.charset.plain.title"]}
+- openLink: "${BASE_URL}e2e/fake?receiptPrinter=paired&next=/"
+- extendedWaitUntil:
+    visible: ${output.t["home.pay"]}
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/enter-amount.yaml
+    env:
+      AMOUNT: "25000"
+- tapOn: ${output.t["home.pay"]}
+- extendedWaitUntil:
+    visible: ${output.t["taxRatePrompt.keypad.title"]}
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      PATTERN: Standard rate \(21%\)
+- extendedWaitUntil:
+    visible: ${output.t["paymentTip.title"]}
+    timeout: 15000
+- tapOn: ${output.re(output.t["paymentTip.none"])}
+- runFlow: ../../subflows/mark-cash-paid.yaml
+- extendedWaitUntil:
+    visible: ${output.t["paymentDetail.taxDocument.wait.buyer"]}
+    timeout: 20000
+- runFlow: ../../subflows/open-paid-detail.yaml
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["paymentDetail.taxDocument.withoutBuyer.issue"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["paymentDetail.taxDocument.withoutBuyer.issue"]}
+- scrollUntilVisible:
+    element: Není daňovým dokladem
+    timeout: 30000
+- scrollUntilVisible:
+    element: ${output.t["paymentDetail.taxDocument.afterReceipt.offer"]}
+    direction: UP
+- assertVisible: ${output.t["paymentDetail.taxDocument.dueWithin15Days"]}
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["paymentDetail.taxDocument.afterReceipt.issue"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["paymentDetail.taxDocument.afterReceipt.issue"]}
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["paymentDetail.taxDocument.buyer.ico"]}
+- runFlow:
+    file: ../../subflows/fill-input.yaml
+    env:
+      LABEL: ${output.t["paymentDetail.taxDocument.buyer.ico"]}
+      VALUE: "88403173"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- extendedWaitUntil:
+    visible:
+      id: ${output.re(output.t["paymentDetail.taxDocument.buyer.name"])}
+      text: ${output.re("Firma a.s.")}
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["paymentDetail.taxDocument.buyer.save"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["paymentDetail.taxDocument.buyer.save"]}
+- scrollUntilVisible:
+    element: Nahrazuje
+    timeout: 30000
+- scrollUntilVisible:
+    element: "Odběratel:"
+- scrollUntilVisible:
+    element: ${output.re("bez DPH 20 661,16 za kus")}
+- assertNotVisible: ${output.t["paymentDetail.taxDocument.two"]}
+- runFlow:
+    when:
+      platform: Web
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: ${output.re(output.t["paymentDetail.taxDocument.print"])}
+            childOf:
+              id: document-.*-000002
+      - tapOn:
+          id: ${output.re(output.t["paymentDetail.taxDocument.print"])}
+          childOf:
+            id: document-.*-000002
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: ${output.re(output.t["paymentDetail.taxDocument.print"])}
+            below: .*-000002
+      - tapOn:
+          text: ${output.re(output.t["paymentDetail.taxDocument.print"])}
+          below: .*-000002
+- extendedWaitUntil:
+    visible: ${output.t["paymentDetail.taxDocument.printSent"]}
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/e2e-action.yaml
+    env:
+      ACTION: receiptPrinterPrinted
+      QUERY: text=Danovy%20doklad%7CNahrazuje:%7C-000001%7C-000002%7COdberatel:%7CFirma%20a.s.%7Cbez%20DPH%2020%20661,16%20za%20kus

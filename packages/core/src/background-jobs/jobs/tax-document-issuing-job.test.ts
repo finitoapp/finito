@@ -95,7 +95,9 @@ import {
   loadAccountDocumentFacts,
   loadDocumentsOverview,
   nameItems,
+  replaceReceiptWithTaxDocument,
 } from "../../modules/tax-document/tax-document-actions.ts"
+import { pragueDay } from "../../modules/tax-document/tax-document-content-utils.ts"
 import { holdingsOf } from "../../modules/tax-document/tax-document-holding-utils.ts"
 import {
   createTaxDocumentId,
@@ -125,6 +127,7 @@ import {
   documentMarksAt,
   isCorrectiveDocument,
   readDocumentContent,
+  readDocumentInput,
   readSaleDocumentContent,
   registeredBuyer,
   TaxDocumentContentJson,
@@ -2856,6 +2859,7 @@ const rowArrivesBySync = async (
     readonly contentJson: string
     readonly refundId?: RefundId
     readonly originalDocumentId?: TaxDocumentId
+    readonly replacedDocumentId?: TaxDocumentId
   }
 ): Promise<TaxDocumentId> => {
   const { evolu, evoluOwner } = context.deps
@@ -3982,4 +3986,339 @@ describe("tax document issuing job: money above the goods comes back once", () =
     ).toEqual([-20_000, -20_000, -5_000])
     expect(await heldBy(context, paymentId)).toBe(20_000)
   }, 30_000)
+})
+
+describe("tax document issuing job: a tax document after a receipt without a buyer", () => {
+  const firma = {
+    name: "Firma a.s.",
+    seat: "Dlouhá 1, 110 00 Praha 1",
+    dic: "CZ12345678",
+  }
+  const sixDays = 6 * 24 * 60 * 60 * 1000
+
+  const weddingBill = async (context: EetTestContext, menus: number) => {
+    await switchDocumentsOn(context, { vatPayer: true })
+    const { standard } = await createRates(context)
+    return await billOf(context, [
+      {
+        name: "Svatební menu",
+        unitAmount: 125_000,
+        quantity: menus,
+        taxRateId: standard,
+      },
+    ])
+  }
+
+  const partyWithItsReceipt = async (context: EetTestContext) => {
+    const billId = await weddingBill(context, 20)
+    const paymentId = await settledOnTheTill(context, billId, 2_500_000)
+    await runOn(context, phone, issueWithoutBuyer(paymentId))
+    return { paymentId, receipt: await issuedRowOf(context, paymentId) }
+  }
+
+  const rowsOf = async (context: EetTestContext, paymentId: PaymentId) =>
+    await context.deps.evolu.loadQuery(taxDocumentsByPaymentIdQuery(paymentId))
+
+  const factsRowOf = async (context: EetTestContext, paymentId: PaymentId) => {
+    const [payment] = await context.deps.evolu.loadQuery(
+      paymentDocumentFactsQuery(paymentId)
+    )
+    if (payment === undefined) throw new Error("No payment.")
+    return payment
+  }
+
+  const marksOf = async (context: EetTestContext) => {
+    await using run = testCreateRun(context.deps)
+    return (await run.ok(loadDocumentsOverview(new Map()))).standingMarks
+  }
+
+  const refundOneMenu = async (
+    context: EetTestContext,
+    paymentId: PaymentId,
+    deviceId: DeviceId
+  ) => {
+    await using run = testCreateRun(context.deps)
+    const lines = await context.deps.evolu.loadQuery(
+      refundablePaymentLinesQuery(paymentId)
+    )
+    const menu = lines.find((line) => line.name === "Svatební menu")
+    if (menu === undefined) throw new Error("No menu to refund.")
+    return await run.orThrow(
+      refundPayment({
+        paymentId,
+        method: "cashRegister",
+        deviceId,
+        lines: [{ paymentLineId: menu.id, quantity: PositiveNumber(1) }],
+      })
+    )
+  }
+
+  test("the device where staff saves the buyer issues a Daňový doklad at once, with its own series number, that names the receipt and the day of the payment, and the receipt stays as issued", async () => {
+    await using context = await createEetTestContext()
+    const { paymentId, receipt } = await partyWithItsReceipt(context)
+    context.clock.advance(sixDays)
+
+    const issued = await runOn(
+      context,
+      tablet,
+      replaceReceiptWithTaxDocument({ receiptId: receipt.id, buyer: firma })
+    )
+
+    const rows = await rowsOf(context, paymentId)
+    expect(rows).toHaveLength(2)
+    expect(rows.find((row) => row.id === receipt.id)).toEqual(receipt)
+    const taxDocument = rows.find((row) => row.id === issued)
+    expect(taxDocument).toMatchObject({
+      deviceId: tablet,
+      refundId: null,
+      originalDocumentId: null,
+      replacedDocumentId: receipt.id,
+    })
+    const payment = await factsRowOf(context, paymentId)
+    expect(readDocumentContent(taxDocument?.contentJson ?? "")).toMatchObject({
+      kind: "fullTaxDocument",
+      number: `${deriveSeriesCode(tablet, 0)}-2026-000001`,
+      replacedNumber: readSaleDocumentContent(receipt.contentJson)?.number,
+      issuedOn: "2026-06-11",
+      suppliedOn: pragueDay(new Date(payment.createdAt)),
+      buyer: firma,
+      lines: [
+        {
+          name: "Svatební menu",
+          quantity: 20,
+          unitAmountWithoutVat: 103_306,
+          ratePercentage: 2100,
+        },
+      ],
+      recap: [
+        {
+          ratePercentage: 2100,
+          base: 2_066_116,
+          tax: 433_884,
+          total: 2_500_000,
+        },
+      ],
+      goodsTotal: 2_500_000,
+    })
+    expect(readDocumentInput(payment.inputJson)).toMatchObject({
+      deviceId: tablet,
+      buyer: firma,
+    })
+  }, 20_000)
+
+  test("a second save, on the same device or on one the tax document reached, issues nothing and says the receipt can no longer be replaced", async () => {
+    await using context = await createEetTestContext()
+    const { paymentId, receipt } = await partyWithItsReceipt(context)
+    const replace = replaceReceiptWithTaxDocument({
+      receiptId: receipt.id,
+      buyer: firma,
+    })
+    await runOn(context, tablet, replace)
+
+    for (const device of [tablet, context.deviceId]) {
+      expect(await resultOn(context, device, replace)).toEqual(
+        err({ type: "ReceiptNotReplaceable", receiptId: receipt.id })
+      )
+    }
+    expect(await rowsOf(context, paymentId)).toHaveLength(2)
+  }, 20_000)
+
+  test("a save over an input this app cannot read leaves it as it was and issues nothing", async () => {
+    await using context = await createEetTestContext()
+    const { paymentId, receipt } = await partyWithItsReceipt(context)
+    const unreadable = JSON.stringify({
+      deviceId: tablet,
+      lineRates: { byItem: "a shape this app does not know" },
+    })
+    await inputArrivesBySync(context, paymentId, unreadable)
+
+    expect(
+      await resultOn(
+        context,
+        tablet,
+        replaceReceiptWithTaxDocument({ receiptId: receipt.id, buyer: firma })
+      )
+    ).toEqual(err({ type: "UnreadableDocumentInput", paymentId }))
+    expect((await factsRowOf(context, paymentId)).inputJson).toBe(unreadable)
+    expect(await rowsOf(context, paymentId)).toEqual([receipt])
+  }, 20_000)
+
+  test("a payment with a receipt and the tax document that replaced it carries no mark of two documents, offers no cancel and gets no third document", async () => {
+    await using context = await createEetTestContext()
+    const { paymentId, receipt } = await partyWithItsReceipt(context)
+    await runOn(
+      context,
+      tablet,
+      replaceReceiptWithTaxDocument({ receiptId: receipt.id, buyer: firma })
+    )
+
+    expect(await marksOf(context)).toEqual(new Map())
+    expect(await documentsViewOf(context, paymentId)).toMatchObject({
+      standingDocuments: 1,
+      documents: [{ isCancellable: false }, { isCancellable: false }],
+      receiptReplacement: { type: "none" },
+    })
+    expect(
+      await runOn(context, context.deviceId, issueTaxDocument(paymentId))
+    ).toBeNull()
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    expect(await rowsOf(context, paymentId)).toHaveLength(2)
+  }, 20_000)
+
+  test("the rest of a bill of 21 menus lists 1× Svatební menu when the replaced receipt and its tax document each list 20", async () => {
+    await using context = await createEetTestContext()
+    const billId = await weddingBill(context, 21)
+    const party = await settledOnTheTill(context, billId, 2_500_000)
+    await runOn(
+      context,
+      phone,
+      nameItems({
+        paymentId: party,
+        choices: [await piecesChoice(context, party, "Svatební menu", 20)],
+      })
+    )
+    await runOn(context, phone, issueWithoutBuyer(party))
+    const receipt = await issuedRowOf(context, party)
+    await runOn(
+      context,
+      tablet,
+      replaceReceiptWithTaxDocument({ receiptId: receipt.id, buyer: firma })
+    )
+    expect(
+      (await documentsOf(context, party)).map(
+        (document) => document.content?.lines
+      )
+    ).toMatchObject([[{ quantity: 20 }], [{ quantity: 20 }]])
+
+    const rest = await settledOnTheTill(context, billId, 125_000)
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+
+    expect(await documentsOf(context, rest)).toMatchObject([
+      {
+        content: {
+          kind: "simplifiedTaxDocument",
+          lines: [{ name: "Svatební menu", quantity: 1, amount: 125_000 }],
+          goodsTotal: 125_000,
+        },
+      },
+    ])
+  }, 30_000)
+
+  test("two devices that each replace the receipt offline leave two standing tax documents, and cancelling one leaves the payment with one", async () => {
+    await using context = await createEetTestContext()
+    const { paymentId, receipt } = await partyWithItsReceipt(context)
+    const tablets = await runOn(
+      context,
+      tablet,
+      replaceReceiptWithTaxDocument({ receiptId: receipt.id, buyer: firma })
+    )
+    const tabletsRow = (await rowsOf(context, paymentId)).find(
+      (row) => row.id === tablets
+    )
+    if (tabletsRow === undefined) throw new Error("No tax document.")
+    const tills = await rowArrivesBySync(context, {
+      paymentId,
+      deviceId: context.deviceId,
+      year: tabletsRow.year,
+      serial: PositiveInteger(7),
+      replacedDocumentId: receipt.id,
+      contentJson: tabletsRow.contentJson,
+    })
+
+    expect(await marksOf(context)).toEqual(new Map([[paymentId, "two"]]))
+    const both = await documentsViewOf(context, paymentId)
+    expect(both).toMatchObject({ standingDocuments: 2 })
+    expect(
+      both.type === "issued"
+        ? both.documents
+            .filter((document) => document.isCancellable)
+            .map((document) => document.id)
+            .sort()
+        : []
+    ).toEqual([tablets, tills].sort())
+
+    await runOn(context, phone, cancelSurplusDocument(tills))
+
+    expect(await marksOf(context)).toEqual(new Map())
+    expect(await documentsViewOf(context, paymentId)).toMatchObject({
+      standingDocuments: 1,
+      receiptReplacement: { type: "none" },
+    })
+  }, 20_000)
+
+  test("a refund of one menu after the tax document gets an Opravný daňový doklad of the tax document that names the buyer, and no Doklad o vrácení platby", async () => {
+    await using context = await createEetTestContext()
+    const { paymentId, receipt } = await partyWithItsReceipt(context)
+    const taxDocumentId = await runOn(
+      context,
+      tablet,
+      replaceReceiptWithTaxDocument({ receiptId: receipt.id, buyer: firma })
+    )
+
+    const refundId = await refundOneMenu(context, paymentId, phone)
+    await runOn(context, phone, issueDueTaxDocuments())
+
+    expect(
+      (await rowsOf(context, paymentId))
+        .filter((row) => row.originalDocumentId !== null)
+        .map((row) => ({
+          deviceId: row.deviceId,
+          refundId: row.refundId,
+          originalDocumentId: row.originalDocumentId,
+          content: readDocumentContent(row.contentJson),
+        }))
+    ).toMatchObject([
+      {
+        deviceId: phone,
+        refundId,
+        originalDocumentId: taxDocumentId,
+        content: {
+          kind: "correctiveTaxDocument",
+          originalNumber: `${deriveSeriesCode(tablet, 0)}-2026-000001`,
+          buyer: firma,
+          lines: [{ name: "Svatební menu", quantity: -1, amount: -125_000 }],
+          recap: [{ base: -103_306, tax: -21_694, total: -125_000 }],
+          total: -125_000,
+        },
+      },
+    ])
+  }, 20_000)
+
+  test("a receipt a refund corrected is not replaced, and its payment detail sends the tax document outside the app", async () => {
+    await using context = await createEetTestContext()
+    const { paymentId, receipt } = await partyWithItsReceipt(context)
+    await refundOneMenu(context, paymentId, phone)
+    await runOn(context, phone, issueDueTaxDocuments())
+
+    expect(
+      await resultOn(
+        context,
+        tablet,
+        replaceReceiptWithTaxDocument({ receiptId: receipt.id, buyer: firma })
+      )
+    ).toEqual(err({ type: "ReceiptNotReplaceable", receiptId: receipt.id }))
+    expect(await documentsViewOf(context, paymentId)).toMatchObject({
+      receiptReplacement: { type: "issueOutsideApp" },
+    })
+    expect(await rowsOf(context, paymentId)).toHaveLength(2)
+  }, 20_000)
+
+  test("a receipt of an account that stopped being a VAT payer is not replaced", async () => {
+    await using context = await createEetTestContext()
+    const { paymentId, receipt } = await partyWithItsReceipt(context)
+    await using run = testCreateRun(context.deps)
+    await run.ok(setLegalEntity({ country: "CZ", vatPayer: false }))
+
+    expect(
+      await resultOn(
+        context,
+        tablet,
+        replaceReceiptWithTaxDocument({ receiptId: receipt.id, buyer: firma })
+      )
+    ).toEqual(err({ type: "ReceiptNotReplaceable", receiptId: receipt.id }))
+    expect(await documentsViewOf(context, paymentId)).toMatchObject({
+      receiptReplacement: { type: "issueOutsideApp" },
+    })
+    expect(await rowsOf(context, paymentId)).toEqual([receipt])
+  }, 20_000)
 })

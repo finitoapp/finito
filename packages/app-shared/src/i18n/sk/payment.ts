@@ -15,6 +15,15 @@ export const skPayment = {
   "paymentDetail.card.transactionId": "ID transakcie terminálu",
   "paymentDetail.card.terminalId": "Terminál (TID)",
   "paymentDetail.cashReceived": "Prijaté v hotovosti {amount}",
+  "paymentDetail.taxDocument.afterReceipt.correctOutsideApp":
+    "Vrátenie opravilo doklad o zaplatení nahradený daňovým dokladom. Daňový doklad opravte mimo aplikácie.",
+  "paymentDetail.taxDocument.afterReceipt.issue": "Vystaviť daňový doklad",
+  "paymentDetail.taxDocument.afterReceipt.notReplaceable":
+    "Tento doklad už daňovým dokladom nahradiť nemožno.",
+  "paymentDetail.taxDocument.afterReceipt.offer":
+    "Odberateľovi, ktorý si o daňový doklad povie, ho k tejto platbe ešte vystavíte.",
+  "paymentDetail.taxDocument.afterReceipt.issueOutsideApp":
+    "Daňový doklad k tejto platbe aplikácia vystaviť nevie. Keď si oň odberateľ povie, vystavte ho mimo aplikácie.",
   "paymentDetail.taxDocument.broughtLess":
     "Platba priniesla menej, než žiadala, preto nemá doklad.",
   "paymentDetail.taxDocument.buyer.aresFilled":
@@ -102,6 +111,8 @@ export const skPayment = {
   "paymentDetail.taxDocument.printSent": "Odoslané na tlačiareň.",
   "paymentDetail.taxDocument.rateOfLine":
     "Položka {name} sa predala bez sadzby DPH. Vyberte sadzbu, s ktorou ju doklad uvedie.",
+  "paymentDetail.taxDocument.replacedBy":
+    "Nahradený daňovým dokladom {number}.",
   "paymentDetail.taxDocument.shareFailed": "Doklad sa nepodarilo zdieľať.",
   "paymentDetail.taxDocument.sharePdf": "Zdieľať ako PDF",
   "paymentDetail.taxDocument.title": "Doklad",
@@ -119,7 +130,7 @@ export const skPayment = {
     "Doklad čaká: chýba sadzba DPH pri {lines}.",
   "paymentDetail.taxDocument.withoutBuyer.issue": "Vystaviť bez odberateľa",
   "paymentDetail.taxDocument.withoutBuyer.warning":
-    "Bez odberateľa dostane hosť doklad o zaplatení, ktorý nie je daňovým dokladom a nikdy sa ním nestane.",
+    "Bez odberateľa dostane hosť doklad o zaplatení, ktorý nie je daňovým dokladom. Daňový doklad na odberateľa môžete vystaviť aj neskôr.",
   "paymentDetail.eet.amount": "Odoslaná suma",
   "paymentDetail.eet.cashRegister": "Označenie pokladnice",
   "paymentDetail.eet.eic": "EIČ",

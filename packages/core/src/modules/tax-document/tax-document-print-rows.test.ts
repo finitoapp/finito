@@ -191,6 +191,24 @@ const partyWithoutABuyer = testDocumentContent({
   paymentMethod: "card",
 })
 
+const partyWithItsBuyerAfterTheReceipt = testDocumentContent({
+  ...partyWithoutABuyer,
+  kind: "fullTaxDocument",
+  number: "K7QM-2027-000047",
+  replacedNumber: partyWithoutABuyer.number,
+  issuedOn: "2027-03-20",
+  issuedAtTime: "10:05",
+  suppliedOn: "2027-03-14",
+  buyer: dinnerWithItsBuyer.buyer,
+  lines: [
+    {
+      ...line("Svatební menu", 20, 2_500_000, 2100),
+      unitAmountWithoutVat: 103_306,
+    },
+  ],
+  recap: [recapRow(2100, 2_066_116, 433_884, 2_500_000)],
+})
+
 const croissantRefunded = testCorrectiveDocumentContent({
   seller,
   number: "K7QM-2027-000045",
@@ -385,6 +403,7 @@ const samples = [
   dinnerWithItsBuyer,
   dinnerWithWaterAndABook,
   partyWithoutABuyer,
+  partyWithItsBuyerAfterTheReceipt,
   pizzaAndPartOfTheTiramisu,
   partOfTheTastingMenu,
   partOfTheDinnerWithItsBuyer,
@@ -555,6 +574,57 @@ Svatební menu
 Celkem              25 000,00 Kč
 Zaplaceno           25 000,00 Kč
 Platba: kartou`)
+  })
+
+  test("a tax document issued six days after a receipt without a buyer names the receipt under its number and the day of the payment as DUZP", () => {
+    expect(
+      printed(partyWithItsBuyerAfterTheReceipt)
+    ).toBe(`         Kavárna U Lípy
+       Lípa Gastro s.r.o.
+   Dlouhá 12, 110 00 Praha 1
+         IČO: 25596641
+        DIČ: CZ25596641
+  C 123456 vedená u Městského
+         soudu v Praze
+--------------------------------
+         Daňový doklad
+Číslo: K7QM-2027-000047
+Nahrazuje: K7QM-2027-000041
+Vystaveno: 20. 3. 2027 10:05
+DUZP: 14. 3. 2027
+--------------------------------
+Odběratel:
+Firma a.s.
+Dlouhá 1, 110 00 Praha 1
+DIČ: CZ12345678
+--------------------------------
+Svatební menu
+  20 x 1 250,00  DPH 21 %
+                       25 000,00
+  bez DPH 1 033,06 za kus
+--------------------------------
+DPH 21 %
+  Základ               20 661,16
+  DPH                   4 338,84
+  Celkem               25 000,00
+--------------------------------
+Celkem              25 000,00 Kč
+Zaplaceno           25 000,00 Kč
+Platba: kartou`)
+  })
+
+  test("a tax document issued on the day of the payment names the receipt and holds no DUZP", () => {
+    const rows = printed({
+      ...partyWithItsBuyerAfterTheReceipt,
+      issuedOn: "2027-03-14",
+      issuedAtTime: "23:40",
+      suppliedOn: null,
+    })
+
+    expect(rows).toContain(
+      "Číslo: K7QM-2027-000047\nNahrazuje: K7QM-2027-000041\nVystaveno: 14. 3. 2027 23:40\n-----"
+    )
+    expect(rows).not.toContain("DUZP")
   })
 
   test("a full tax document lists each line's unit price without VAT at its own rate, an exempt line included, above a recap per rate", () => {

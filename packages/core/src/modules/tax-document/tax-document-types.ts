@@ -114,6 +114,7 @@ const ClockTimeSchema = z.string().regex(/^\d{2}:\d{2}$/u)
 const SaleDocumentContentSchema = z.object({
   kind: SaleDocumentKindSchema,
   number: z.string(),
+  replacedNumber: z.string().optional(),
   issuedOn: DaySchema,
   issuedAtTime: ClockTimeSchema,
   suppliedOn: DaySchema.nullable(),

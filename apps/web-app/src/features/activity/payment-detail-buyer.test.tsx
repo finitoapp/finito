@@ -11,8 +11,18 @@ import {
   settleInCash,
 } from "@payky/core/modules/eet/eet-test-fixtures"
 import { NonEmptyString255 } from "@payky/core/modules/shared/schema"
-import { taxDocumentsByPaymentIdQuery } from "@payky/core/modules/tax-document/tax-document-queries"
-import { readDocumentContent } from "@payky/core/modules/tax-document/tax-document-utils"
+import {
+  issueWithoutBuyer,
+  replaceReceiptWithTaxDocument,
+} from "@payky/core/modules/tax-document/tax-document-actions"
+import {
+  paymentDocumentFactsQuery,
+  taxDocumentsByPaymentIdQuery,
+} from "@payky/core/modules/tax-document/tax-document-queries"
+import {
+  readDocumentContent,
+  readDocumentInput,
+} from "@payky/core/modules/tax-document/tax-document-utils"
 import { createTaxRate } from "@payky/core/modules/tax-rate/tax-rate-actions"
 import { TaxRatePercentage } from "@payky/core/modules/tax-rate/tax-rate-types"
 import { createInProcessLockManager } from "@payky/core/runtime/in-process-lock-manager"
@@ -26,7 +36,10 @@ import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
-import { PaymentDetailBuyer } from "./payment-detail-buyer.tsx"
+import {
+  PaymentDetailBuyer,
+  PaymentDetailReceiptReplacement,
+} from "./payment-detail-buyer.tsx"
 
 Object.defineProperty(navigator, "locks", {
   value: createInProcessLockManager(),
@@ -39,6 +52,7 @@ const state = vi.hoisted(() => ({
   permitted: true,
   asked: [] as string[],
   inFlight: [] as Promise<unknown>[],
+  refusals: [] as unknown[],
 }))
 
 vi.mock("jotai", () => ({
@@ -78,6 +92,7 @@ describe("PaymentDetailBuyer", () => {
     state.permitted = true
     state.asked = []
     state.inFlight = []
+    state.refusals = []
   })
 
   afterEach(async () => {
@@ -105,12 +120,25 @@ describe("PaymentDetailBuyer", () => {
 
   const openForm = async ({
     aresAnswers = true,
+    afterAReceipt = false,
   }: {
     readonly aresAnswers?: boolean
+    readonly afterAReceipt?: boolean
   } = {}) => {
     const context = await createEetTestContext()
     const device = await createTestDeviceAccountDep()
     const paymentId = await settledAboveTheLimit(context)
+    const onThisDevice = () =>
+      testCreateRun({
+        ...context.deps,
+        ...device.deviceAccount,
+        deviceId: testPhone,
+      })
+    const issueTheReceipt = async () => {
+      await using run = onThisDevice()
+      return await run.orThrow(issueWithoutBuyer(paymentId))
+    }
+    const receiptId = afterAReceipt ? await issueTheReceipt() : null
     const ares = createFakeAres()
     const register: {
       answers: boolean
@@ -146,23 +174,34 @@ describe("PaymentDetailBuyer", () => {
     }
     state.runToast = async (action) => {
       const giving = (async () => {
-        await using run = testCreateRun({
-          ...context.deps,
-          ...device.deviceAccount,
-        })
-        await action(run as never)
+        await using run = onThisDevice()
+        return await action(run as never)
       })()
       state.inFlight.push(giving)
-      await giving
-      return true
+      const refusal = await giving
+      if (refusal !== undefined) state.refusals.push(refusal)
+      return refusal === undefined
     }
     root = createRoot(container)
     await act(async () => {
-      root?.render(<PaymentDetailBuyer paymentId={paymentId} />)
+      root?.render(
+        receiptId === null ? (
+          <PaymentDetailBuyer paymentId={paymentId} />
+        ) : (
+          <PaymentDetailReceiptReplacement receiptId={receiptId} />
+        )
+      )
     })
     return {
       ares,
       register,
+      replaceOnAnotherTab: async () => {
+        if (receiptId === null) throw new Error("No receipt.")
+        await using run = onThisDevice()
+        await run.orThrow(
+          replaceReceiptWithTaxDocument({ receiptId, buyer: firma })
+        )
+      },
       everyLookupAnswered: () => Promise.all(lookups),
       documentsOf: async () =>
         (
@@ -170,6 +209,12 @@ describe("PaymentDetailBuyer", () => {
             taxDocumentsByPaymentIdQuery(paymentId)
           )
         ).map((row) => readDocumentContent(row.contentJson)),
+      buyerOf: async () => {
+        const [payment] = await context.deps.evolu.loadQuery(
+          paymentDocumentFactsQuery(paymentId)
+        )
+        return readDocumentInput(payment?.inputJson ?? null)?.buyer
+      },
       [Symbol.asyncDispose]: async () => {
         await device[Symbol.asyncDispose]()
         await context[Symbol.asyncDispose]()
@@ -390,5 +435,89 @@ describe("PaymentDetailBuyer", () => {
     await Promise.all(state.inFlight)
 
     expect(await form.documentsOf()).toEqual([])
+  })
+
+  describe("after a receipt without a buyer", () => {
+    const offer = "paymentDetail.taxDocument.afterReceipt.issue"
+    const save = "paymentDetail.taxDocument.buyer.save"
+
+    test("the offer opens the buyer form, and a buyer found by its IČO is saved into a Daňový doklad that names the receipt", async () => {
+      await using form = await openForm({ afterAReceipt: true })
+      const [receipt] = await form.documentsOf()
+
+      await press(offer)
+      await typeIco("88403173")
+      expect(valuesOfTheForm()).toEqual(firma)
+      await press(save)
+
+      await vi.waitFor(async () =>
+        expect(await form.documentsOf()).toHaveLength(2)
+      )
+      expect(await form.documentsOf()).toEqual(
+        expect.arrayContaining([
+          receipt,
+          expect.objectContaining({
+            kind: "fullTaxDocument",
+            buyer: firma,
+            replacedNumber: receipt?.number,
+          }),
+        ])
+      )
+      expect(state.refusals).toEqual([])
+    })
+
+    test("a save after the receipt was replaced elsewhere issues nothing and says the receipt can no longer be replaced", async () => {
+      await using form = await openForm({ afterAReceipt: true })
+      await press(offer)
+      await typeIco("88403173")
+      await form.replaceOnAnotherTab()
+
+      await press(save)
+
+      await vi.waitFor(() =>
+        expect(state.refusals).toEqual([
+          "paymentDetail.taxDocument.afterReceipt.notReplaceable",
+        ])
+      )
+      expect(await form.documentsOf()).toHaveLength(2)
+    })
+
+    test("two presses of the save ask for the permission once and issue one tax document", async () => {
+      await using form = await openForm({ afterAReceipt: true })
+      await press(offer)
+      await typeIco("88403173")
+      const saveButton = [...container.querySelectorAll("button")].find(
+        (element) => element.textContent === save
+      )
+
+      await act(async () => {
+        saveButton?.click()
+        saveButton?.click()
+      })
+      await vi.waitFor(async () =>
+        expect(await form.documentsOf()).toHaveLength(2)
+      )
+
+      expect(state.asked).toEqual(["confirm access.action.giveDocumentBuyer"])
+      expect(state.refusals).toEqual([])
+    })
+
+    test("a device without the permission saves no buyer and issues nothing", async () => {
+      await using form = await openForm({ afterAReceipt: true })
+      state.permitted = false
+      await press(offer)
+      await typeIco("88403173")
+
+      await press(save)
+      await vi.waitFor(() =>
+        expect(state.asked).toEqual(["confirm access.action.giveDocumentBuyer"])
+      )
+      await Promise.all(state.inFlight)
+
+      expect(await form.documentsOf()).toMatchObject([
+        { kind: "receiptWithoutBuyer" },
+      ])
+      expect(await form.buyerOf()).toBe("none")
+    })
   })
 })

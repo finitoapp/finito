@@ -13,6 +13,15 @@ export const enPayment = {
   "paymentDetail.card.transactionId": "Terminal transaction ID",
   "paymentDetail.card.terminalId": "Terminal (TID)",
   "paymentDetail.cashReceived": "Received in cash {amount}",
+  "paymentDetail.taxDocument.afterReceipt.correctOutsideApp":
+    "A refund was corrected against the receipt a tax document replaced. Correct the tax document outside the app.",
+  "paymentDetail.taxDocument.afterReceipt.issue": "Issue a tax document",
+  "paymentDetail.taxDocument.afterReceipt.notReplaceable":
+    "A tax document can no longer replace this receipt.",
+  "paymentDetail.taxDocument.afterReceipt.offer":
+    "A buyer who asks for a tax document can still get one for this payment.",
+  "paymentDetail.taxDocument.afterReceipt.issueOutsideApp":
+    "A tax document for this payment cannot be issued in the app. If a buyer asks for one, issue it outside the app.",
   "paymentDetail.taxDocument.broughtLess":
     "The payment brought less than it asked, so no document was issued.",
   "paymentDetail.taxDocument.buyer.aresFilled":
@@ -100,6 +109,7 @@ export const enPayment = {
   "paymentDetail.taxDocument.printSent": "Sent to the printer.",
   "paymentDetail.taxDocument.rateOfLine":
     "{name} was sold without a VAT rate. Choose the rate the document lists it at.",
+  "paymentDetail.taxDocument.replacedBy": "Replaced by tax document {number}.",
   "paymentDetail.taxDocument.shareFailed": "The document could not be shared.",
   "paymentDetail.taxDocument.sharePdf": "Share as PDF",
   "paymentDetail.taxDocument.title": "Document",
@@ -117,7 +127,7 @@ export const enPayment = {
     "The document waits: no VAT rate on {lines}.",
   "paymentDetail.taxDocument.withoutBuyer.issue": "Issue without a buyer",
   "paymentDetail.taxDocument.withoutBuyer.warning":
-    "Without a buyer the guest gets a receipt that is not a tax document and can never become one.",
+    "Without a buyer the guest gets a receipt that is not a tax document, though one can be issued for a buyer afterwards.",
   "paymentDetail.eet.amount": "Amount sent",
   "paymentDetail.eet.cashRegister": "Cash register ID",
   "paymentDetail.eet.eic": "EIČ",

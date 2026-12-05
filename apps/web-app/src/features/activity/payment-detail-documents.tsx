@@ -51,7 +51,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card.tsx"
-import { PaymentDetailBuyer } from "@/features/activity/payment-detail-buyer.tsx"
+import {
+  PaymentDetailBuyer,
+  PaymentDetailReceiptReplacement,
+} from "@/features/activity/payment-detail-buyer.tsx"
 import { PaymentDetailItems } from "@/features/activity/payment-detail-items.tsx"
 import { useRequirePermission } from "@/hooks/use-access.ts"
 import { useConfirmDialog } from "@/hooks/use-confirm-dialog.ts"
@@ -132,10 +135,23 @@ export function PaymentDetailDocuments({
         offersIssueHere(owed.issueHereFrom, now) ? (
           <IssueHereButton paymentId={paymentId} />
         ) : null}
+        {view.type === "issued" &&
+        view.receiptReplacement.type === "offered" ? (
+          <PaymentDetailReceiptReplacement
+            receiptId={view.receiptReplacement.receiptId}
+          />
+        ) : null}
         {view.type === "issued"
           ? view.documents.map((issued) => (
               <Fragment key={issued.id}>
                 <IssuedDocumentText issued={issued} />
+                {issued.replacedByNumber === null ? null : (
+                  <p className="text-sm text-muted-foreground">
+                    {t("paymentDetail.taxDocument.replacedBy", {
+                      number: issued.replacedByNumber,
+                    })}
+                  </p>
+                )}
                 {issued.isCancellable ? (
                   <CancelDocumentButton
                     documentId={issued.id}

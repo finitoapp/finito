@@ -15,6 +15,15 @@ export const viPayment = {
   "paymentDetail.card.transactionId": "Mã giao dịch trên máy POS",
   "paymentDetail.card.terminalId": "Máy POS (TID)",
   "paymentDetail.cashReceived": "Đã nhận tiền mặt {amount}",
+  "paymentDetail.taxDocument.afterReceipt.correctOutsideApp":
+    "Một khoản hoàn tiền đã điều chỉnh biên nhận mà chứng từ thuế đã thay thế. Hãy điều chỉnh chứng từ thuế bên ngoài ứng dụng.",
+  "paymentDetail.taxDocument.afterReceipt.issue": "Phát hành chứng từ thuế",
+  "paymentDetail.taxDocument.afterReceipt.notReplaceable":
+    "Không thể thay thế biên nhận này bằng chứng từ thuế nữa.",
+  "paymentDetail.taxDocument.afterReceipt.offer":
+    "Người mua yêu cầu chứng từ thuế vẫn có thể nhận được chứng từ cho khoản thanh toán này.",
+  "paymentDetail.taxDocument.afterReceipt.issueOutsideApp":
+    "Ứng dụng không thể phát hành chứng từ thuế cho khoản thanh toán này. Nếu người mua yêu cầu, hãy phát hành bên ngoài ứng dụng.",
   "paymentDetail.taxDocument.broughtLess":
     "Khoản thanh toán nhận được ít hơn số tiền yêu cầu nên không có chứng từ.",
   "paymentDetail.taxDocument.buyer.aresFilled":
@@ -104,6 +113,8 @@ export const viPayment = {
   "paymentDetail.taxDocument.printSent": "Đã gửi đến máy in.",
   "paymentDetail.taxDocument.rateOfLine":
     "{name} đã được bán mà không có mức VAT. Hãy chọn mức thuế để ghi trên chứng từ.",
+  "paymentDetail.taxDocument.replacedBy":
+    "Đã được thay thế bằng chứng từ thuế {number}.",
   "paymentDetail.taxDocument.shareFailed": "Không thể chia sẻ chứng từ.",
   "paymentDetail.taxDocument.sharePdf": "Chia sẻ dạng PDF",
   "paymentDetail.taxDocument.title": "Chứng từ",
@@ -122,7 +133,7 @@ export const viPayment = {
   "paymentDetail.taxDocument.withoutBuyer.issue":
     "Phát hành không có người mua",
   "paymentDetail.taxDocument.withoutBuyer.warning":
-    "Không có người mua, khách nhận biên nhận thanh toán, không phải chứng từ thuế và không bao giờ trở thành chứng từ thuế.",
+    "Không có người mua, khách nhận biên nhận thanh toán, không phải chứng từ thuế. Sau này vẫn có thể phát hành chứng từ thuế cho người mua.",
   "paymentDetail.eet.amount": "Số tiền đã gửi",
   "paymentDetail.eet.cashRegister": "Mã máy tính tiền",
   "paymentDetail.eet.eic": "EIČ",

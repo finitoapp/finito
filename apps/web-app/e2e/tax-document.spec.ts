@@ -330,6 +330,141 @@ async function openTheOnlyRefund(page: Page): Promise<void> {
     .waitFor()
 }
 
+const issueATaxDocumentButton = (page: Page) =>
+  documentCard(page).getByRole("button", {
+    name: translate("en", "paymentDetail.taxDocument.afterReceipt.issue"),
+  })
+
+async function chargeTwoWeddingMenusAndIssueWithoutABuyer(
+  page: Page
+): Promise<string> {
+  await seedOnboarding(page, "en", { fiatCurrency: "CZK" })
+  await addTaxRate(page, "en", { name: "Standard rate", rate: "21" })
+  await addCatalogItem(page, "en", {
+    name: "Svatební menu",
+    price: "12500",
+    taxRateName: "Standard rate",
+  })
+  await setUpDocuments(page, { vatPayer: true, switchOn: true })
+  await chargeTheItemInCash(page, "Svatební menu", 2)
+  await documentCard(page)
+    .getByRole("button", {
+      name: translate("en", "paymentDetail.taxDocument.withoutBuyer.issue"),
+    })
+    .click()
+  await expect(documentCard(page)).toContainText("Není daňovým dokladem")
+  return (
+    (await documentCard(page).textContent())?.match(documentNumber)?.[0] ?? ""
+  )
+}
+
+async function issueTheTaxDocumentForFirma(page: Page): Promise<void> {
+  await issueATaxDocumentButton(page).click()
+  await buyerField(page, "paymentDetail.taxDocument.buyer.ico").fill("88403173")
+  await expect(
+    buyerField(page, "paymentDetail.taxDocument.buyer.name")
+  ).toHaveValue("Firma a.s.")
+  await documentCard(page)
+    .getByRole("button", {
+      name: translate("en", "paymentDetail.taxDocument.buyer.save"),
+    })
+    .click()
+  await expect(documentCard(page)).toContainText("Odběratel:")
+}
+
+test("a company that asks after a 25 000 Kč receipt without a buyer gets a Daňový doklad for the same payment, entered by its IČO, that names the receipt it replaces", async ({
+  page,
+}) => {
+  test.slow()
+  const ares = await routeFakeAres(page)
+  let receiptNumber = ""
+
+  await test.step("charge two wedding menus in cash and issue without a buyer", async () => {
+    receiptNumber = await chargeTwoWeddingMenusAndIssueWithoutABuyer(page)
+    await expect(documentCard(page)).toContainText("Doklad o zaplacení")
+  })
+
+  await test.step("the payment detail offers a tax document for a buyer and says it is due within 15 days", async () => {
+    const card = documentCard(page)
+
+    await expect(card).toContainText(
+      translate("en", "paymentDetail.taxDocument.afterReceipt.offer")
+    )
+    await expect(card).toContainText(
+      translate("en", "paymentDetail.taxDocument.dueWithin15Days")
+    )
+    await expect(issueATaxDocumentButton(page)).toBeVisible()
+  })
+
+  await test.step("the IČO alone fills the buyer from the register, and saving it issues the tax document", async () => {
+    await issueTheTaxDocumentForFirma(page)
+    expect(ares.lookups).toEqual(["88403173"])
+  })
+
+  await test.step("the Daňový doklad names the receipt, the buyer and the unit price without VAT, and the receipt says which document replaced it", async () => {
+    const card = documentCard(page)
+    const taxDocumentNumber = receiptNumber.replace(/\d{6}$/u, "000002")
+
+    await expect(card).toContainText("Daňový doklad")
+    await expect(card).toContainText(`Číslo${taxDocumentNumber}`)
+    await expect(card).toContainText(`Nahrazuje${receiptNumber}`)
+    await expect(card).toContainText("Firma a.s.")
+    await expect(card).toContainText("DIČ: CZ88403173")
+    await expect(card).toContainText("bez DPH 10 330,58 za kus")
+    await expect(card).toContainText(/21 %\s*20 661,16\s*4 338,84\s*25 000,00/)
+    await expect(card).toContainText(
+      translate("en", "paymentDetail.taxDocument.replacedBy").replace(
+        "{number}",
+        taxDocumentNumber
+      )
+    )
+    await expect(card).toContainText("Není daňovým dokladem")
+  })
+
+  await test.step("the payment does not have two documents, and no second tax document is offered", async () => {
+    const card = documentCard(page)
+
+    await expect(card).not.toContainText(
+      translate("en", "paymentDetail.taxDocument.two")
+    )
+    await expect(issueATaxDocumentButton(page)).toHaveCount(0)
+    await expect(
+      card.getByRole("button", {
+        name: translate("en", "paymentDetail.taxDocument.cancel"),
+      })
+    ).toHaveCount(0)
+  })
+})
+
+test("refunding one menu after a tax document replaced the receipt issues an Opravný daňový doklad of the tax document, with its buyer", async ({
+  page,
+}) => {
+  test.slow()
+  await routeFakeAres(page)
+  let taxDocumentNumber = ""
+
+  await test.step("issue a receipt without a buyer, then the tax document for the buyer", async () => {
+    const receiptNumber = await chargeTwoWeddingMenusAndIssueWithoutABuyer(page)
+    await issueTheTaxDocumentForFirma(page)
+    taxDocumentNumber = receiptNumber.replace(/\d{6}$/u, "000002")
+  })
+
+  await test.step("refund one wedding menu by items", async () => {
+    await refundFromPaymentDetail(page, "en", { items: ["Svatební menu"] })
+  })
+
+  await test.step("the refund detail shows an Opravný daňový doklad of the tax document for -12 500,00, and no Doklad o vrácení platby", async () => {
+    await openTheOnlyRefund(page)
+    const card = page.getByTestId("refund-detail-document")
+
+    await expect(card).toContainText("Opravný daňový doklad")
+    await expect(card).toContainText(`K dokladu${taxDocumentNumber}`)
+    await expect(card).toContainText("Firma a.s.")
+    await expect(card).toContainText(/Rozdíl celkem\s*-12 500,00\sKč/u)
+    await expect(card).not.toContainText("Doklad o vrácení platby")
+  })
+})
+
 test("refunding one of two croissants issues an Opravný daňový doklad, read on the refund detail with both numbers and -45,00", async ({
   page,
 }) => {

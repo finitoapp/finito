@@ -15,6 +15,15 @@ export const csPayment = {
   "paymentDetail.card.transactionId": "ID transakce terminálu",
   "paymentDetail.card.terminalId": "Terminál (TID)",
   "paymentDetail.cashReceived": "Přijato v hotovosti {amount}",
+  "paymentDetail.taxDocument.afterReceipt.correctOutsideApp":
+    "Vrácení opravilo doklad o zaplacení nahrazený daňovým dokladem. Daňový doklad opravte mimo aplikaci.",
+  "paymentDetail.taxDocument.afterReceipt.issue": "Vystavit daňový doklad",
+  "paymentDetail.taxDocument.afterReceipt.notReplaceable":
+    "Tento doklad už daňovým dokladem nahradit nelze.",
+  "paymentDetail.taxDocument.afterReceipt.offer":
+    "Odběrateli, který si o daňový doklad řekne, ho k této platbě ještě vystavíte.",
+  "paymentDetail.taxDocument.afterReceipt.issueOutsideApp":
+    "Daňový doklad k této platbě aplikace vystavit neumí. Když si o něj odběratel řekne, vystavte ho mimo aplikaci.",
   "paymentDetail.taxDocument.broughtLess":
     "Platba přinesla méně, než žádala, proto nemá doklad.",
   "paymentDetail.taxDocument.buyer.aresFilled":
@@ -102,6 +111,7 @@ export const csPayment = {
   "paymentDetail.taxDocument.printSent": "Odesláno na tiskárnu.",
   "paymentDetail.taxDocument.rateOfLine":
     "Položka {name} se prodala bez sazby DPH. Vyberte sazbu, se kterou ji doklad uvede.",
+  "paymentDetail.taxDocument.replacedBy": "Nahrazen daňovým dokladem {number}.",
   "paymentDetail.taxDocument.shareFailed": "Doklad se nepodařilo sdílet.",
   "paymentDetail.taxDocument.sharePdf": "Sdílet jako PDF",
   "paymentDetail.taxDocument.title": "Doklad",
@@ -119,7 +129,7 @@ export const csPayment = {
     "Doklad čeká: chybí sazba DPH u {lines}.",
   "paymentDetail.taxDocument.withoutBuyer.issue": "Vystavit bez odběratele",
   "paymentDetail.taxDocument.withoutBuyer.warning":
-    "Bez odběratele dostane host doklad o zaplacení, který není daňovým dokladem a nikdy se jím nestane.",
+    "Bez odběratele dostane host doklad o zaplacení, který není daňovým dokladem. Daňový doklad na odběratele můžete vystavit i později.",
   "paymentDetail.eet.amount": "Odeslaná částka",
   "paymentDetail.eet.cashRegister": "Označení pokladny",
   "paymentDetail.eet.eic": "EIČ",
