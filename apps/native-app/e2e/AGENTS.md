@@ -62,9 +62,10 @@ assertions.
   `fill-inline` is `fillInlineField` (type, Save, wait for "Saved"); `tap-id`
   taps a control by testID; `relaunch` (`TEXT`) is `reloadPage`;
   `reopen` (`ROUTE`, `TEXT`) is `relaunch` then `goto`, to check a change survived;
-  `turn-on-access` (`PIN`, `ROLE`, `KEEP`, `IN_APP`) is `turnOnAccessControl` (it restarts the app to end the PIN session unless `KEEP: "true"`), `type-pin` (`PIN`, 4 digits) is `typePin`, `wrong-pins` five wrong ones, `open-settings-entry` (`TITLE`, `FROM_HOME`) is `openSettingsEntry`, `assert-prompt` (`ACTION`) waits for the one-shot PIN prompt, `open-menu-tab` (`TAB`) is `openMenuTabFromHome` (Home → hamburger → the menu tab), `open-sales` opens the Sales tab in-app (Home → hamburger → Sales), `open-locked-catalog` reaches the PIN screen for the catalog in-app (Settings → Items), `read-phrase` keeps the recovery phrase as `output.phrase`; `enter-amount` (`AMOUNT`, `<` = backspace) is `enterAmount`;
+  `turn-on-access` (`PIN`, `ROLE`, `KEEP`, `IN_APP`) is `turnOnAccessControl` (it restarts the app to end the PIN session unless `KEEP: "true"`), `type-pin` (`PIN`, 4 digits) is `typePin`, `wrong-pins` five wrong ones, `open-settings-entry` (`TITLE`, `FROM_HOME`) is `openSettingsEntry`, `assert-prompt` (`ACTION`) waits for the one-shot PIN prompt, `open-menu-tab` (`TAB`) is `openMenuTabFromHome` (Home → hamburger → the menu tab), `open-sales` switches home to Sales in-app and waits for its New bill (navigation/0016), `open-locked-catalog` reaches the PIN screen for the catalog in-app (Settings → Items), `read-phrase` keeps the recovery phrase as `output.phrase`; `enter-amount` (`AMOUNT`, `<` = backspace) is `enterAmount`;
   `assert-checked` (`LABEL`, `CHECKED`) checks a switch, on Android only;
   `add-catalog-item`, `add-table` are web's `addCatalogItem`, `addTable`
+  (`add-table` with `AREA` adds it from that area's "Add table to" row);
   (`add-catalog-item` goes through the full form, which `open-item-form`
   opens from the catalog editor's header menu, `DISCOUNT: "true"` with its
   switch on; there is no `add-category`: a category is typed in the
@@ -72,7 +73,10 @@ assertions.
   `pick-category` (`CATEGORY`) is web's `pickCategory`,
   picking or adding a category in an item form's combobox (catalog/0004);
   `start-new-bill` is `startNewBill`,
-  `new-bill` the same from the tables home; `charge-cash` pays the open bill
+  `new-bill` the same from Sales (its New bill, a bill on no table); a
+  table's tile is told by its label, "Table A, Free, 2 seats" while free, and
+  tapped by it (`tap-label` `PATTERN: 'Table A, .*'`): its name is also the
+  title of its sheet and of the bill; `charge-cash` pays the open bill
   in cash and returns home; `read-ids` is web's `new URL(page.url())` for
   ids: the newest bill's and payment's ids as `output.billId` and
   `output.paymentId` (it leaves the app on the bridge page, so `goto` next);

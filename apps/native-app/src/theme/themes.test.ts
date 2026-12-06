@@ -161,3 +161,49 @@ test("light status colors and the gold ink meet AA as text on a card and their t
     )
   }
 })
+
+/**
+ * navigation/0016: an occupied table is the tile spec's pale gold on the
+ * light page, and on an occupied or a paying tile its name, its secondary
+ * text, a reservation's "in N min" (reservation/0008) and a payment badge
+ * read at AA in both themes, a long or forgotten bill's time (bold) at
+ * 3.9:1 or more. The grid lays a tile on the page; an area's plan
+ * (navigation/0018) lays a table on the room's card, a free one in the
+ * neutral fill.
+ */
+test("a table's tile fills keep its text readable, in both themes", () => {
+  expect(appThemes.light.occupied).toBe("#fbe7a6")
+  for (const [mode, theme] of Object.entries(appThemes)) {
+    const page = over(theme.background, [0, 0, 0])
+    const card = over(theme.card, page)
+    const tiles = [
+      ["free on the page", page],
+      ["occupied on the page", over(theme.occupied, page)],
+      ["paying on the page", over(theme.paying, page)],
+      ["free on the plan", over(theme["neutral-soft"], card)],
+      ["occupied on the plan", over(theme.occupied, card)],
+      ["paying on the plan", over(theme.paying, card)],
+    ] as const
+    const minimums = [
+      ["color", 4.5],
+      ["muted-foreground", 4.5],
+      ["accent-text", 4.5],
+      ["warning", 3.9],
+      ["overdue", 3.9],
+    ] as const
+    const unreadable = tiles.flatMap(([where, tile]) =>
+      minimums.flatMap(([text, minimum]) => {
+        const ratio = contrast(over(theme[text], tile), tile)
+        return ratio < minimum
+          ? [`${mode} ${text}, ${where}: ${ratio.toFixed(2)}`]
+          : []
+      })
+    )
+    expect(unreadable).toEqual([])
+    const badge = over(theme.info, page)
+    expect(
+      contrast(over(theme["on-info"], badge), badge),
+      `${mode} badge`
+    ).toBeGreaterThanOrEqual(4.5)
+  }
+})

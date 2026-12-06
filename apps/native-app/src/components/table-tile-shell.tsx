@@ -6,8 +6,9 @@ import { Card } from "./ui/card.tsx"
 import { Icon } from "./ui/icon.tsx"
 
 /**
- * The visual shell of every table tile (the overview grid and the bill's
- * table picker), web's `TableTileShell` in
+ * The visual shell of a table picker's tiles (the bill's and the
+ * reservation's; home's grid draws its own, navigation/0016), web's
+ * `TableTileShell` in
  * `apps/web-app/src/features/shared/table-tile.tsx`: occupancy is the whole
  * surface, so a free table stays bare and an occupied one is tinted, in the
  * info tone for one that needs a look (`attention`). Takes a plain

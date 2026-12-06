@@ -28,7 +28,8 @@ toggle's label, a choice card's check, a link button and the icons drawn in
   screen's dark check in its disc.
 - **Gold as text.** `accent-text` on the light page is an olive gold that
   holds the accent's hue at AA on white and on the accent's tint (about
-  5:1). Gold text and icons draw `accent-text`, never `primary`, which is
+  6:1), and on a table's gold and info fills (navigation/0016). Gold text
+  and icons draw `accent-text`, never `primary`, which is
   the fill: the selected toggle, the link button and badge, and the icons
   that drew `primary`.
 

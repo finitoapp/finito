@@ -1,7 +1,8 @@
 # web tables-overview.spec.ts: "a table with multiple open bills lists each
 # one, and each links straight to it". Bills are #1 and #2 on Table B, #3 on
-# Table C; a tile's own bills are told apart by position (Table B's column
-# is left of "Table C", Table C's right of "Table B").
+# Table C. Finito's tile counts its bills on a badge, and a press on a table
+# with several opens its sheet, which lists them and starts another at the
+# table; a table with one opens it straight (navigation/0016).
 appId: ${APP_ID}
 tags: [tables-overview]
 ---
@@ -25,7 +26,7 @@ tags: [tables-overview]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: ""
-      TEXT: ${output.re(output.t["home.pay"])}|${output.re(output.t["bill.table.dialog.none"])}
+      TEXT: ${output.re(output.t["home.pay"])}|${output.re(output.t["tables.tile.newBill"])}
 - runFlow: ../../subflows/open-sales.yaml
 - runFlow:
     file: ../../subflows/park-cart.yaml
@@ -39,33 +40,39 @@ tags: [tables-overview]
     file: ../../subflows/park-cart.yaml
     env:
       TABLE: Table C
-# Table B lists its two bills, Table C its one.
+# Table B counts its two bills, Table C has one.
+- extendedWaitUntil:
+    visible: '${output.tv("home.sales.summary.billsTables", { bills: 3, occupied: 2, total: 2 })}'
+    timeout: 10000
 - runFlow:
-    when:
-      platform: Web
-    commands:
-      - assertVisible:
-          id: '${output.re(output.tv("bill.list.label", { number: 1 }))}'
-          leftOf: Table C
-      - assertVisible:
-          id: '${output.re(output.tv("bill.list.label", { number: 2 }))}'
-          leftOf: Table C
-      - assertVisible:
-          id: '${output.re(output.tv("bill.list.label", { number: 3 }))}'
-          rightOf: Table B
+    file: ../../subflows/assert-label.yaml
+    env:
+      PATTERN: 'Table B, .*, ${output.re(output.tv("home.sales.tile.bills", { count: 2 }))}'
 - runFlow:
-    when:
-      platform: Android
-    commands:
-      - assertVisible:
-          text: '${output.re(output.tv("bill.list.label", { number: 1 }))}'
-          leftOf: Table C
-      - assertVisible:
-          text: '${output.re(output.tv("bill.list.label", { number: 2 }))}'
-          leftOf: Table C
-      - assertVisible:
-          text: '${output.re(output.tv("bill.list.label", { number: 3 }))}'
-          rightOf: Table B
+    file: ../../subflows/assert-label.yaml
+    env:
+      PATTERN: 'Table C, .*${output.re(output.tv("tables.tile.itemCount", { value: 1 }))}'
+# Table B's sheet lists its two bills, not Table C's.
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      PATTERN: "Table B, .*"
+- extendedWaitUntil:
+    visible: ${output.t["home.sales.table.total"]}
+    timeout: 10000
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: '${output.tv("bill.list.label", { number: 1 })}'
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: '${output.tv("bill.list.label", { number: 2 })}'
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: '${output.tv("bill.list.label", { number: 3 })}'
+      HIDDEN: "true"
 # One of Table B's bills opens that exact bill.
 - runFlow:
     file: ../../subflows/tap-label.yaml
@@ -76,28 +83,40 @@ tags: [tables-overview]
     timeout: 10000
 - assertVisible: '${output.tv("bill.list.label", { number: 1 })}'
 - assertVisible: Table B
-# Table B's "+" starts another bill on the same table.
+# The sheet starts another bill on the same table.
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:
       LABEL: ${output.t["nav.back"]}
+- extendedWaitUntil:
+    visible: ${output.t["tables.tile.newBill"]}
+    timeout: 10000
 - runFlow:
-    when:
-      platform: Web
-    commands:
-      - tapOn:
-          id: ${output.re(output.t["tables.tile.newBill"])}
-          leftOf: Table C
-          rightOf: Table B
+    file: ../../subflows/tap-label.yaml
+    env:
+      PATTERN: "Table B, .*"
 - runFlow:
-    when:
-      platform: Android
-    commands:
-      - tapOn:
-          text: ${output.re(output.t["tables.tile.newBill"])}
-          leftOf: Table C
-          below: ${output.t["bill.table.dialog.none"]}
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["home.sales.table.newBill"]}
 - extendedWaitUntil:
     visible: ${output.t["bill.title"]}
     timeout: 15000
 - assertVisible: Table B
+- assertNotVisible: '${output.tv("bill.itemsCount", { value: 1 })}'
+# Table C's one bill opens straight.
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["nav.back"]}
+- extendedWaitUntil:
+    visible: ${output.t["tables.tile.newBill"]}
+    timeout: 10000
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      PATTERN: "Table C, .*"
+- extendedWaitUntil:
+    visible: '${output.tv("bill.list.label", { number: 3 })}'
+    timeout: 10000
+- assertVisible: '${output.tv("bill.itemsCount", { value: 1 })}'

@@ -34,7 +34,7 @@ tags: [onboarding]
     env:
       LABEL: ${output.t["onboarding.finish"]}
 - extendedWaitUntil:
-    visible: ${output.t["bill.table.dialog.none"]}
+    visible: ${output.t["tables.tile.newBill"]}
     timeout: 30000
 - runFlow:
     file: ../../subflows/assert-label.yaml

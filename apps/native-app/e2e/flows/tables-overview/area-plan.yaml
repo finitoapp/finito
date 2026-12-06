@@ -1,0 +1,110 @@
+# Finito: an area's plan on the Sales home (navigation/0018). An area with
+# one table the plan editor arranged onto its plan and one left off it: the
+# area's chip offers the grid/plan switch, the plan draws the placed table
+# and lists the other as a tile under it, and the placed table starts a
+# bill on it as its tile would. Home keeps showing the plan afterwards.
+appId: ${APP_ID}
+tags: [tables-overview]
+---
+- runFlow: ../../subflows/seed-onboarding.yaml
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: settings/tables
+      TEXT: ${output.t["catalog.tables.areasTitle"]}
+# An area, Hall.
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["catalog.areas.add"]}
+- runFlow:
+    file: ../../subflows/type-input.yaml
+    env:
+      LABEL: ${output.t["catalog.areas.form.name.label"]}
+      VALUE: Hall
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+# The Save button shares its copy with the page title.
+- tapOn:
+    text: ${output.re(output.t["catalog.areas.form.save.create"])}
+    below:
+      id: ${output.re(output.t["catalog.areas.form.name.label"])}
+- extendedWaitUntil:
+    visible: '${output.tv("catalog.tables.addToArea", { area: "Hall" })}'
+    timeout: 15000
+# Table A in it, placed by the plan editor's automatic arrangement.
+- runFlow:
+    file: ../../subflows/add-table.yaml
+    env:
+      NAME: Table A
+      SEATS: "4"
+      AREA: Hall
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["catalog.areas.plan"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["catalog.tablePlan.arrange"]}
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: '${"Table A, " + output.tv("catalog.tables.seatCount", { value: 4 })}'
+# Table B in it, left off the plan.
+- runFlow:
+    file: ../../subflows/add-table.yaml
+    env:
+      NAME: Table B
+      SEATS: "4"
+      AREA: Hall
+# Home's Sales mode shows grids, with no switch, until the area's chip
+# offers its plan.
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: ""
+      TEXT: ${output.re(output.t["home.pay"])}|${output.re(output.t["tables.tile.newBill"])}
+- runFlow: ../../subflows/open-sales.yaml
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: ${output.t["home.sales.view.plan"]}
+      HIDDEN: "true"
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      PATTERN: "Hall .*"
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["home.sales.view.plan"]}
+- extendedWaitUntil:
+    visible:
+      id: plan-table
+    timeout: 10000
+- assertVisible: ${output.t["home.sales.plan.unplaced"]}
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: '${"Table B, " + output.t["tables.tile.free"] + ", " + output.tv("tables.seatCount", { value: 4 })}'
+# The placed table starts a bill on it.
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      PATTERN: "Table A, .*"
+- extendedWaitUntil:
+    visible: ${output.t["bill.title"]}
+    timeout: 15000
+- assertVisible: Table A
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["nav.back"]}
+- extendedWaitUntil:
+    visible:
+      id: plan-table
+    timeout: 10000

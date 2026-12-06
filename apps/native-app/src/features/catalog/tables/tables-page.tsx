@@ -40,8 +40,8 @@ import { useOpenDetail } from "../../../hooks/use-open-detail.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
 import { fontSize, fontWeight, rowRule } from "../../../theme/tokens.ts"
+import { swapped, tableSections } from "../../shared/table-sections.ts"
 import { tableShapeIcons } from "./plan-drawing.tsx"
-import { swapped, tableSections } from "./table-sections.ts"
 
 type Table = InferRow<typeof tablesQuery>
 

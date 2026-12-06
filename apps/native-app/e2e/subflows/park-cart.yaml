@@ -1,5 +1,5 @@
-# tables-overview.spec.ts's parkCart: from the tables home, starts a bill from
-# the "no table" strip, puts it on TABLE (optional), adds a Coffee and goes
+# tables-overview.spec.ts's parkCart: from the tables home, starts a bill on
+# no table with New bill, puts it on TABLE (optional), adds a Coffee and goes
 # back home.
 appId: ${APP_ID}
 ---
@@ -31,6 +31,5 @@ appId: ${APP_ID}
     env:
       LABEL: ${output.t["nav.back"]}
 - extendedWaitUntil:
-    visible:
-      id: no-table-tile
+    visible: ${output.t["tables.tile.newBill"]}
     timeout: 10000

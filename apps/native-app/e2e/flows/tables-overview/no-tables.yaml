@@ -1,10 +1,14 @@
 # web tables-overview.spec.ts: "shows only the free 'no table' tile when
-# there are no tables or open bills yet".
+# there are no tables or open bills yet". Finito sells from the bill list
+# without tables (navigation/0016): its empty state, a quiet way to add
+# tables and New bill, no tile.
 appId: ${APP_ID}
 tags: [tables-overview]
 ---
 - runFlow: ../../subflows/seed-onboarding.yaml
 - runFlow: ../../subflows/open-sales.yaml
+- assertVisible: ${output.t["home.sales.empty.title"]}
+- assertVisible: ${output.t["home.sales.addTables"]}
 - assertVisible: ${output.t["home.pos.noTable.empty"]}
 - assertNotVisible:
     id: table-tile

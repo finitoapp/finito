@@ -1,5 +1,4 @@
 import {
-  chairPositions,
   PLAN_CELL_CM,
   type PlanElement,
   type PlanPoint,
@@ -9,9 +8,6 @@ import {
 } from "@payky/core/modules/area/area-plan-utils"
 import type { TableId } from "@payky/core/modules/table/table-types"
 import { atom, type PrimitiveAtom, useAtomValue, useStore } from "jotai"
-import Scan from "lucide-react-native/icons/scan"
-import ZoomIn from "lucide-react-native/icons/zoom-in"
-import ZoomOut from "lucide-react-native/icons/zoom-out"
 import {
   type ReactNode,
   useEffect,
@@ -28,11 +24,17 @@ import {
   StyleSheet,
   type ViewStyle,
 } from "react-native"
-import Svg, { Circle, Defs, Pattern, Rect } from "react-native-svg"
-import { Text, useTheme, View, XStack } from "tamagui"
-import { Button } from "../../../components/ui/button.tsx"
+import { Text, View } from "tamagui"
 import { useTranslation } from "../../../hooks/use-translation.ts"
-import { edge, fontSize, fontWeight, shape } from "../../../theme/tokens.ts"
+import { fontSize, fontWeight, shape } from "../../../theme/tokens.ts"
+import {
+  fittingLabel,
+  PlanChairs,
+  PlanRoomFloor,
+  PlanZone as PlanZoneFrame,
+  PlanZoomControls,
+  planSurfaceFrame,
+} from "../../shared/floor-plan.tsx"
 import { useMetres } from "../tables/form-fields.tsx"
 import {
   elementBox,
@@ -478,11 +480,6 @@ export function PlanCanvas(props: PlanCanvasProps) {
     []
   )
 
-  const zoomIndex = ZOOMS.indexOf(zoom as (typeof ZOOMS)[number])
-  const zoomTo = (index: number) => {
-    const next = ZOOMS[index]
-    if (next !== undefined) setZoom(next)
-  }
   const toneOf = (id: string): ItemTone =>
     selected.has(id) ? "selected" : (issueLevels.get(id) ?? "default")
   const contentStyle = {
@@ -507,7 +504,7 @@ export function PlanCanvas(props: PlanCanvasProps) {
       {cell === 0 ? null : (
         <Animated.View pointerEvents="none" style={contentStyle}>
           <View position="absolute" l={PAD} t={padTop} w={roomW} h={roomH}>
-            <RoomFloor width={roomW} height={roomH} cell={cell} />
+            <PlanRoomFloor width={roomW} height={roomH} cell={cell} />
             {rulers ? <Rulers room={room} cell={cell} /> : null}
             {elements.map((element) => (
               <PlanZone
@@ -579,102 +576,16 @@ export function PlanCanvas(props: PlanCanvasProps) {
           </View>
         </Animated.View>
       )}
-      <XStack
+      <PlanZoomControls
         position="absolute"
         t={8}
         r={8}
-        items="center"
-        gap={2}
-        p={2}
-        rounded={shape.pill}
-        bg="card"
-        {...edge("block")}
-      >
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          iconStart={ZoomOut}
-          aria-label={t("catalog.tablePlan.zoom.out")}
-          disabled={zoomIndex <= 0}
-          onPress={() => zoomTo(zoomIndex - 1)}
-        />
-        <Text
-          minW={44}
-          text="center"
-          fontSize={fontSize.xs}
-          lineHeight={fontSize.xs}
-          color="muted-foreground"
-        >
-          {t("catalog.tablePlan.zoom.value", { value: Math.round(zoom * 100) })}
-        </Text>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          iconStart={ZoomIn}
-          aria-label={t("catalog.tablePlan.zoom.in")}
-          disabled={zoomIndex >= ZOOMS.length - 1}
-          onPress={() => zoomTo(zoomIndex + 1)}
-        />
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          iconStart={Scan}
-          aria-label={t("catalog.tablePlan.zoom.fit")}
-          onPress={() => setZoom(1)}
-        />
-      </XStack>
+        zoom={zoom}
+        steps={ZOOMS}
+        onZoom={setZoom}
+      />
       {dropZone ? <DropZone previewAtom={previewAtom} /> : null}
     </View>
-  )
-}
-
-/** The floor and its walls, with a dot at every cell's corner once cells are big enough to tell apart. */
-function RoomFloor({
-  width,
-  height,
-  cell,
-}: {
-  readonly width: number
-  readonly height: number
-  readonly cell: number
-}) {
-  const theme = useTheme()
-  return (
-    <>
-      <View position="absolute" t={0} l={0} w={width} h={height} bg="card" />
-      {cell < 6 ? null : (
-        <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
-          <Defs>
-            <Pattern
-              id="plan-dots"
-              patternUnits="userSpaceOnUse"
-              x={-cell / 2}
-              y={-cell / 2}
-              width={cell}
-              height={cell}
-            >
-              <Circle
-                cx={cell / 2}
-                cy={cell / 2}
-                r={1}
-                fill={theme["muted-foreground"]?.val}
-                opacity={0.45}
-              />
-            </Pattern>
-          </Defs>
-          <Rect width={width} height={height} fill="url(#plan-dots)" />
-        </Svg>
-      )}
-      <View
-        position="absolute"
-        t={-2}
-        l={-2}
-        w={width + 4}
-        h={height + 4}
-        borderWidth={2}
-        borderColor="foreground-40"
-      />
-    </>
   )
 }
 
@@ -737,14 +648,6 @@ const toneLooks = {
   warning: { borderWidth: 2, borderColor: "warning", bg: "warning-10" },
 } as const satisfies Record<ItemTone, object>
 
-/**
- * A label short enough for a table `width` px wide: the whole name, or its
- * last word ("10" of "Stůl 10") when the name would not fit.
- */
-// ponytail: guesses a name's width from its length; measure text if names clip.
-const fittingLabel = (name: string, width: number): string =>
-  name.length * 7 <= width - 4 ? name : (name.split(/\s+/u).at(-1) ?? name)
-
 /** A table by its shape and seat count, its chairs around it. */
 function PlanTableShape({
   table,
@@ -766,9 +669,7 @@ function PlanTableShape({
   const { t } = useTranslation()
   const width = box.w * cell
   const height = box.h * cell
-  const round = table.shape === "round"
-  const diameter = Math.min(width, height)
-  const chairSize = Math.max(4, cell * 0.6)
+  const surface = planSurfaceFrame(table.shape, box, cell)
   const seats =
     table.seatCount === null
       ? null
@@ -789,25 +690,10 @@ function PlanTableShape({
       }
       onAccessibilityAction={onActivate}
     >
-      {chairPositions(table.shape, box, table.seatCount).map((chair) => (
-        <View
-          key={`${chair.x}:${chair.y}`}
-          position="absolute"
-          l={chair.x * cell - chairSize / 2}
-          t={chair.y * cell - chairSize / 2}
-          w={chairSize}
-          h={chairSize}
-          rounded={chairSize / 3}
-          bg="muted-foreground-30"
-        />
-      ))}
+      <PlanChairs table={table} size={box} cell={cell} />
       <View
         position="absolute"
-        l={round ? (width - diameter) / 2 : 0}
-        t={round ? (height - diameter) / 2 : 0}
-        w={round ? diameter : width}
-        h={round ? diameter : height}
-        rounded={round ? shape.pill : Math.min(8, cell * 0.3)}
+        {...surface}
         items="center"
         justify="center"
         {...toneLooks[tone]}
@@ -818,7 +704,7 @@ function PlanTableShape({
           fontWeight={fontWeight.semibold}
           numberOfLines={1}
         >
-          {fittingLabel(label, round ? diameter : width)}
+          {fittingLabel(label, surface.w)}
         </Text>
         {seats === null || height < 44 || width < 56 ? null : (
           <Text
@@ -835,7 +721,7 @@ function PlanTableShape({
   )
 }
 
-/** A zone: a dashed rectangle with its label. */
+/** A zone in its tone: selected, or failing or warned of by a check. */
 function PlanZone({
   label,
   box,
@@ -852,22 +738,16 @@ function PlanZone({
   readonly onActivate?: () => void
 }) {
   return (
-    <View
-      position="absolute"
-      l={box.x * cell}
-      t={box.y * cell}
-      w={box.w * cell}
-      h={box.h * cell}
+    <PlanZoneFrame
+      label={label}
+      box={box}
+      cell={cell}
       opacity={faded ? 0.35 : 1}
-      rounded={4}
       bg={tone === "selected" ? "primary-10" : "muted-50"}
       borderWidth={tone === "default" ? 1.5 : 2}
-      borderStyle="dashed"
       borderColor={
         tone === "default" ? "muted-foreground" : toneLooks[tone].borderColor
       }
-      items="center"
-      justify="center"
       accessible={onActivate !== undefined}
       role={onActivate === undefined ? undefined : "button"}
       aria-label={label}
@@ -875,17 +755,7 @@ function PlanZone({
         onActivate === undefined ? undefined : [{ name: "activate" }]
       }
       onAccessibilityAction={onActivate}
-    >
-      <Text
-        fontSize={fontSize.xs}
-        lineHeight={fontSize.xs}
-        color="muted-foreground"
-        numberOfLines={1}
-        px={4}
-      >
-        {label}
-      </Text>
-    </View>
+    />
   )
 }
 

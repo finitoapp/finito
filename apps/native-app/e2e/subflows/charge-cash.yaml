@@ -22,6 +22,5 @@ appId: ${APP_ID}
 - assertVisible: ${output.t["paymentWait.paid"]}
 - tapOn: ${output.t["paymentWait.back"]}
 - extendedWaitUntil:
-    visible:
-      id: no-table-tile
+    visible: ${output.t["tables.tile.newBill"]}
     timeout: 15000

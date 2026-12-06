@@ -36,7 +36,7 @@ tags: [menu]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: ""
-      TEXT: ${output.t["bill.table.dialog.none"]}
+      TEXT: ${output.t["tables.tile.newBill"]}
 - runFlow:
     file: ../../subflows/assert-label.yaml
     env:
