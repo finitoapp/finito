@@ -42,8 +42,9 @@ import { useSiteStatus } from "./use-site-status.ts"
 
 /**
  * The Website tab, Finito only: the business sites the account is connected
- * to, each opening its form, and Connect a site, which takes the pairing link
- * the site's admin handed out. A tab's root screen, so no Back, with the bar
+ * to, each opening its form, and Connect a site as their last row (or the
+ * empty state's button), which takes the pairing link the site's admin
+ * handed out. A tab's root screen, so no Back, with the bar
  * under it, and only while the account's website switch is on
  * (navigation/0007); off, or in a demo account, it sends the user home.
  */
@@ -63,20 +64,7 @@ function Website() {
 
   return (
     <Screen footer={<MenuBarSpacer />}>
-      <FadeHeader
-        title={t("settings.website.title")}
-        startAddon={null}
-        endAddon={
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t("settings.website.connect")}
-            onPress={connect}
-          >
-            <Icon icon={Plus} color="primary" />
-          </Button>
-        }
-      />
+      <FadeHeader title={t("settings.website.title")} startAddon={null} />
       {connections.length === 0 ? (
         <EmptyState
           icon={Globe}
@@ -92,13 +80,22 @@ function Website() {
         />
       ) : (
         <VerticalNav
-          items={connections.map((connection) => ({
-            kind: "link",
-            id: connection.id,
-            href: `/website/${connection.id}`,
-            accessibilityLabel: siteConnectionName(connection),
-            label: <SiteRow connection={connection} />,
-          }))}
+          items={[
+            ...connections.map((connection) => ({
+              kind: "link" as const,
+              id: connection.id,
+              href: `/website/${connection.id}` as const,
+              accessibilityLabel: siteConnectionName(connection),
+              label: <SiteRow connection={connection} />,
+            })),
+            {
+              kind: "button",
+              id: "connect",
+              icon: <Icon icon={Plus} color="muted-foreground" />,
+              label: t("settings.website.connect"),
+              onPress: connect,
+            },
+          ]}
         />
       )}
       <ConnectDialog open={connecting} onClose={() => setConnecting(false)} />

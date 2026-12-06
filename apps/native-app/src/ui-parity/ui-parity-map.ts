@@ -734,6 +734,8 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     web: ["apps/web-app/src/features/settings/access/access-settings-page.tsx"],
     status: "matched",
     allowedDifferences: {
+      Button:
+        "Finito adds a device from the last row of the other devices' list, where web has an Add a device button under its device cards",
       Card: "Finito's device list (access/0015) is rows that open each device's screen, where web edits devices in cards and dialogs on this page",
       CardContent:
         "Finito's device list (access/0015) is rows that open each device's screen, where web edits devices in cards and dialogs on this page",
@@ -2552,19 +2554,18 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     status: "matched",
     allowedDifferences: {
       FadeHeader: "the screen's title, Opening hours, with Back",
-      Card: "one card each for the week, public holidays, seasons, exceptions and the next 14 days, each headed by a Section above it (design/0005)",
+      Card: "one card each for the week, public holidays and the next 14 days, each headed by a Section above it (design/0005)",
       CardContent: "the week editor, the holidays select and the next 14 days",
-      CardFooter:
-        "the week's Save and the Add season and Add exception buttons",
-      Button: "the week's Save, Add season and Add exception",
+      CardFooter: "the week's Save",
+      Button: "the week's Save",
       Select: "the country whose public holidays close the business",
       SelectTrigger: "the holidays select's trigger",
       SelectValue: "the chosen country, or Do not close",
       SelectContent: "the holidays select's sheet",
       SelectGroup: "the three choices",
       SelectItem: "Do not close, Czechia and Slovakia",
-      VerticalNavRow:
-        "a season or an exception still to come, opening its screen",
+      VerticalNav:
+        "the seasons and the exceptions still to come, each opening its screen, ending in Add season or Add exception",
     },
   },
   {

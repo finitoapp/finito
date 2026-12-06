@@ -27,6 +27,7 @@ import { Screen } from "../../components/screen.tsx"
 import { Section } from "../../components/section.tsx"
 import { Button } from "../../components/ui/button.tsx"
 import { Card, CardContent, CardFooter } from "../../components/ui/card.tsx"
+import { Icon } from "../../components/ui/icon.tsx"
 import {
   Select,
   SelectContent,
@@ -35,14 +36,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../components/ui/select.tsx"
-import { VerticalNavRow } from "../../components/vertical-nav.tsx"
+import { VerticalNav } from "../../components/vertical-nav.tsx"
 import {
   useEvoluQuery,
   usePreloadEvoluQueries,
 } from "../../hooks/use-evolu-query.ts"
 import { useFeatureEnabled } from "../../hooks/use-feature-enabled.ts"
 import { useInlineChoice } from "../../hooks/use-inline-choice.ts"
-import { useOpenDetail } from "../../hooks/use-open-detail.ts"
 import { useRunToast } from "../../hooks/use-run-toast.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { fontSize, fontWeight } from "../../theme/tokens.ts"
@@ -264,7 +264,6 @@ function RowLabel({
 function SeasonsCard({ data }: { readonly data: OpeningHoursData }) {
   const { t } = useTranslation()
   const locale = useLocale()
-  const openDetail = useOpenDetail()
   const from = today()
   const seasons = data.seasons.filter((season) => season.validTo >= from)
   return (
@@ -272,41 +271,33 @@ function SeasonsCard({ data }: { readonly data: OpeningHoursData }) {
       title={t("settings.openingHours.seasons.title")}
       footnote={t("settings.openingHours.seasons.description")}
     >
-      <Card>
-        {seasons.length === 0 ? null : (
-          <YStack>
-            {seasons.map((season, index) => {
-              const title =
-                season.name ?? t("settings.openingHours.season.unnamed")
-              const range = formatDateRange(
-                season.validFrom,
-                season.validTo,
-                locale
-              )
-              return (
-                <VerticalNavRow
-                  key={season.id}
-                  item={{
-                    kind: "link",
-                    href: `/settings/opening-hours/seasons/${season.id}`,
-                    accessibilityLabel: `${title}, ${range}`,
-                    label: <RowLabel title={title} lines={[range]} />,
-                  }}
-                  first={index === 0}
-                />
-              )
-            })}
-          </YStack>
-        )}
-        <CardFooter>
-          <Button
-            variant="secondary"
-            iconStart={Plus}
-            label={t("settings.openingHours.seasons.add")}
-            onPress={() => openDetail("/settings/opening-hours/seasons/new")}
-          />
-        </CardFooter>
-      </Card>
+      <VerticalNav
+        items={[
+          ...seasons.map((season) => {
+            const title =
+              season.name ?? t("settings.openingHours.season.unnamed")
+            const range = formatDateRange(
+              season.validFrom,
+              season.validTo,
+              locale
+            )
+            return {
+              id: season.id,
+              kind: "link" as const,
+              href: `/settings/opening-hours/seasons/${season.id}` as const,
+              accessibilityLabel: `${title}, ${range}`,
+              label: <RowLabel title={title} lines={[range]} />,
+            }
+          }),
+          {
+            id: "add",
+            kind: "link",
+            href: "/settings/opening-hours/seasons/new",
+            icon: <Icon icon={Plus} color="muted-foreground" />,
+            label: t("settings.openingHours.seasons.add"),
+          },
+        ]}
+      />
     </Section>
   )
 }
@@ -315,7 +306,6 @@ function SeasonsCard({ data }: { readonly data: OpeningHoursData }) {
 function ExceptionsCard({ data }: { readonly data: OpeningHoursData }) {
   const { t } = useTranslation()
   const locale = useLocale()
-  const openDetail = useOpenDetail()
   const from = today()
   const exceptions = data.exceptions.filter(
     (exception) => exception.dateTo >= from
@@ -325,45 +315,37 @@ function ExceptionsCard({ data }: { readonly data: OpeningHoursData }) {
       title={t("settings.openingHours.exceptions.title")}
       footnote={t("settings.openingHours.exceptions.description")}
     >
-      <Card>
-        {exceptions.length === 0 ? null : (
-          <YStack>
-            {exceptions.map((exception, index) => {
-              const range = formatDateRange(
-                exception.dateFrom,
-                exception.dateTo,
-                locale
-              )
-              const lines = [
-                exception.intervals.length === 0
-                  ? t("settings.openingHours.closed")
-                  : formatIntervals(exception.intervals),
-                ...(exception.note === null ? [] : [exception.note]),
-              ]
-              return (
-                <VerticalNavRow
-                  key={exception.id}
-                  item={{
-                    kind: "link",
-                    href: `/settings/opening-hours/exceptions/${exception.id}`,
-                    accessibilityLabel: [range, ...lines].join(", "),
-                    label: <RowLabel title={range} lines={lines} />,
-                  }}
-                  first={index === 0}
-                />
-              )
-            })}
-          </YStack>
-        )}
-        <CardFooter>
-          <Button
-            variant="secondary"
-            iconStart={Plus}
-            label={t("settings.openingHours.exceptions.add")}
-            onPress={() => openDetail("/settings/opening-hours/exceptions/new")}
-          />
-        </CardFooter>
-      </Card>
+      <VerticalNav
+        items={[
+          ...exceptions.map((exception) => {
+            const range = formatDateRange(
+              exception.dateFrom,
+              exception.dateTo,
+              locale
+            )
+            const lines = [
+              exception.intervals.length === 0
+                ? t("settings.openingHours.closed")
+                : formatIntervals(exception.intervals),
+              ...(exception.note === null ? [] : [exception.note]),
+            ]
+            return {
+              id: exception.id,
+              kind: "link" as const,
+              href: `/settings/opening-hours/exceptions/${exception.id}` as const,
+              accessibilityLabel: [range, ...lines].join(", "),
+              label: <RowLabel title={range} lines={lines} />,
+            }
+          }),
+          {
+            id: "add",
+            kind: "link",
+            href: "/settings/opening-hours/exceptions/new",
+            icon: <Icon icon={Plus} color="muted-foreground" />,
+            label: t("settings.openingHours.exceptions.add"),
+          },
+        ]}
+      />
     </Section>
   )
 }
