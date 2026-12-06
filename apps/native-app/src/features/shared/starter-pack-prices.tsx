@@ -18,7 +18,7 @@ import { VerticalNavTitle } from "../../components/vertical-nav.tsx"
 import { useProductLibrary } from "../../hooks/use-product-library.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatAmountParts } from "../../lib/format-money.ts"
-import { fontSize } from "../../theme/tokens.ts"
+import { control, fontSize } from "../../theme/tokens.ts"
 
 /** A product's picture beside its name, as small as a list row allows. */
 const PICTURE_SIZE = 40
@@ -107,7 +107,7 @@ export function StarterPackPrices({
                   key={product.id}
                   items="center"
                   gap={12}
-                  minH={56}
+                  minH={control.lg}
                   opacity={added ? 0.55 : 1}
                 >
                   <LibraryPicture

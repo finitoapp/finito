@@ -11,7 +11,13 @@ import { Card, CardContent } from "../../../components/ui/card.tsx"
 import { Icon } from "../../../components/ui/icon.tsx"
 import { useCopyToClipboard } from "../../../hooks/use-copy-to-clipboard.ts"
 import { useLocale, useTranslation } from "../../../hooks/use-translation.ts"
-import { edge, fontSize, fontWeight, shape } from "../../../theme/tokens.ts"
+import {
+  control,
+  edge,
+  fontSize,
+  fontWeight,
+  shape,
+} from "../../../theme/tokens.ts"
 
 /** Where the merchant logs in to DIS+, as CA EET's own guide links it. */
 export const MOJE_DANE_LOGIN_URL =
@@ -247,7 +253,7 @@ export function CopyValue({ value }: { readonly value: string }) {
     <XStack
       items="center"
       gap={8}
-      minH={44}
+      minH={control.md}
       pl={12}
       pr={6}
       rounded={shape.control}

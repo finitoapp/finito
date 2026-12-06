@@ -41,7 +41,7 @@ import { Separator } from "./separator.tsx"
  * `gap-1.5 rounded-md px-1.5 py-1 text-sm focus:bg-accent`, destructive
  * `text-destructive focus:bg-destructive/10`; separator `-mx-1 my-1 h-px
  * bg-border`. Drawn in the kit's shapes: a 16-round block set off by the
- * block edge (`tokens.ts`'s `edge`, design/0003), items 44 high and 12
+ * block edge (`tokens.ts`'s `edge`, design/0003), items `control.md` high and 12
  * round with a 20 icon, filled under the finger or the pointer.
  *
  * Native differences: on a wide window (`cardMinWindowWidth`, where

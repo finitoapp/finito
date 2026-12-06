@@ -33,8 +33,8 @@ import {
  * Web `apps/web-app/src/components/ui/button.tsx`: the same `variant` and
  * `size` names and defaults, as a `styled()` frame and text sharing a styled
  * context, drawn in fazole.fit's shapes (Linky's `packages/ui/src/controls.tsx`
- * `Button`/`IconButton`): a 12-round control 44 high (`lg` 56,
- * `sm` a 32 pill), `px-4 gap-2`, a bold 14 label and 20 icons; icon-only
+ * `Button`/`IconButton`): a 12-round control 40 high (`lg` 48,
+ * `sm` a 28 pill, `control` in `tokens.ts`, design/0007), `px-4 gap-2`, a bold 14 label and 20 icons; icon-only
  * sizes are pills. Built on Tamagui's unstyled button (`tamagui/unstyled`),
  * which on web renders a real `<button>` that takes focus and the keyboard,
  * rather than the styled `Button` from `tamagui`, whose own sizes, `level2`
@@ -96,10 +96,10 @@ const ButtonFrame = styled(ButtonBehaviorFrame, {
       link: { bg: "transparent", opacity: "1 hover:0.7 press:0.7" },
     },
     size: {
-      default: { minH: control.md, px: 16, py: 10, gap: 8 },
+      default: { minH: control.md, px: 14, py: 8, gap: 8 },
       xs: { minH: 28, px: 10, gap: 4 },
       sm: { minH: control.sm, px: 12, py: 4, gap: 6 },
-      lg: { minH: control.lg, px: 16, py: 12, gap: 8 },
+      lg: { minH: control.lg, px: 16, py: 10, gap: 8 },
       icon: { w: control.md, h: control.md },
       "icon-xs": { w: 28, h: 28 },
       "icon-sm": { w: control.sm, h: control.sm },

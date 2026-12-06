@@ -19,14 +19,14 @@ import {
  *
  * Tailwind mirrored: trigger `gap-1.5 py-2 pr-2.5 pl-3 text-sm` with a
  * muted `ChevronDown`, drawn as fazole.fit's filled field (`ui/input`): 12
- * round, 44 high, set off by the kit's control edge (`tokens.ts`'s `edge`)
+ * round, `control.md` high, set off by the kit's control edge (`tokens.ts`'s `edge`)
  * (`sm` a 32 pill); label `px-1.5 py-1 text-xs
  * text-muted-foreground`; item `gap-1.5 rounded-md py-1 pl-1.5 text-sm
  * focus:bg-accent` with a `Check` on the selected one.
  *
  * Native differences: the list opens in `ui/dialog`'s bottom sheet rather
  * than a popup anchored to the trigger; items are at
- * least 44 high for touch, highlighted by the neutral fill. `SelectContent`
+ * least `control.md` high for touch, highlighted by the neutral fill. `SelectContent`
  * takes the translated `title` the sheet shows, usually the field's label.
  * On the web the trigger takes the keyboard's focus in the page's order and
  * opens on Space, Enter or Down, unless `onSubmitEditing` claims Enter for
@@ -107,7 +107,7 @@ const TriggerFrame = styled(View, {
 
   variants: {
     size: {
-      // fazole's filled field, 44 to match the kit Input next to it in a form.
+      // fazole's filled field, `control.md` to match the kit Input next to it in a form.
       default: { h: control.md },
       // No vertical padding: 8 of it left 10 of the 28 for 14-high text,
       // which React Native clips where CSS lets it overflow.
@@ -272,7 +272,7 @@ const ItemFrame = styled(View, {
   flexDirection: "row",
   items: "center",
   gap: 6,
-  minH: 44,
+  minH: control.md,
   py: 4,
   pl: 6,
   pr: 8,

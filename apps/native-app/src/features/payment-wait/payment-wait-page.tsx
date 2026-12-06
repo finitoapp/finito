@@ -1120,7 +1120,7 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
         </Field>
         <Button
           size="lg"
-          h={56}
+          h={control.lg}
           px={32}
           iconStart={Check}
           label={

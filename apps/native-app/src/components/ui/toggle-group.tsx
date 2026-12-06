@@ -7,7 +7,13 @@ import {
 } from "react"
 import { type GetProps, styled, Text, View } from "tamagui"
 import { ToggleGroup as TamaguiToggleGroup } from "tamagui/unstyled"
-import { edge, fontSize, fontWeight, shape } from "../../theme/tokens.ts"
+import {
+  control,
+  edge,
+  fontSize,
+  fontWeight,
+  shape,
+} from "../../theme/tokens.ts"
 import {
   type PressFillColors,
   pressFillClause,
@@ -85,7 +91,7 @@ const ItemFrame = styled(TamaguiToggleGroup.Item, {
   variants: {
     variant: { default: {}, outline: {} },
     size: {
-      default: { h: 32, minW: 32, px: 10 },
+      default: { h: control.sm, minW: control.sm, px: 10 },
       sm: { h: 28, minW: 28, px: 10 },
       lg: { h: 36, minW: 36, px: 10 },
     },

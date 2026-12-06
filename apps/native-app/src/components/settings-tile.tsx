@@ -7,7 +7,13 @@ import {
   useContext,
 } from "react"
 import { Text, View, XStack, YStack } from "tamagui"
-import { fontSize, fontWeight, rowRule, shape } from "../theme/tokens.ts"
+import {
+  control,
+  fontSize,
+  fontWeight,
+  rowRule,
+  shape,
+} from "../theme/tokens.ts"
 import { ListGroupLabel, RowIcon, type RowTileTone } from "./section.tsx"
 import { VerticalNavShell } from "./vertical-nav.tsx"
 
@@ -31,7 +37,7 @@ export interface SettingsTileProps {
  * One editable row of a settings list, where a `VerticalNavRow` is for a
  * row that navigates or only reads: a device, a Fio token, a transport, a
  * tip preset. The icon (bare, or on a `RowTile`), the title over its
- * description and any custom body, and the trailing control, at least 56
+ * description and any custom body, and the trailing control, at least `control.lg`
  * high. In a `SettingsTileList` it is a row of the list's card, `px-4` on the
  * card's fill; alone, a `neutral-soft` fill 12 round (`shape.control`),
  * `px-3`. Native only: web has no counterpart file.
@@ -57,9 +63,9 @@ export function SettingsTile({
     <XStack
       items="center"
       gap={12}
-      minH={56}
-      px={grouped ? 16 : 12}
-      py={8}
+      minH={control.lg}
+      px={12}
+      py={6}
       rounded={grouped ? 0 : shape.control}
       bg={grouped ? "transparent" : "neutral-soft"}
       testID={testID}

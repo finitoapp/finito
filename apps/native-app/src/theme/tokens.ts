@@ -58,14 +58,15 @@ export const rowRule = (first: boolean) =>
   }) as const
 
 /**
- * fazole.fit's control heights: `sm` 32 for a chip or a small action, `md`
- * 44 for a field or a button (a finger's target), `lg` 56 for a screen's
- * main action.
+ * The kit's control heights, a step under fazole.fit's 32/44/56 so a small
+ * display holds more (design/0007): `sm` 28 for a chip or a small action,
+ * `md` 40 for a field or a button (a finger's target, 48 with its
+ * `hitSlop`), `lg` 48 for a screen's main action or a list row.
  */
 export const control = {
-  sm: 32,
-  md: 44,
-  lg: 56,
+  sm: 28,
+  md: 40,
+  lg: 48,
 } as const
 
 /**

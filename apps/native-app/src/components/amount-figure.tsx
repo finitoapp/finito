@@ -32,7 +32,7 @@ const figureFill = {
 
 /**
  * The touch area a pressable figure adds above and below its `lg` number
- * (a 40 line): enough to reach a large control's 56.
+ * (a 40 line): enough to reach a large control's height.
  */
 /**
  * Whether the number may not fit its line at its size. Fitting costs a

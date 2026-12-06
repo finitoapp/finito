@@ -139,6 +139,7 @@ import { formatMoney } from "../../lib/format-money.ts"
 import { hapticButtonPress } from "../../platform/haptics.ts"
 import { isSwitchioSupported } from "../../platform/switchio.ts"
 import {
+  control,
   edgeWidth,
   fontSize,
   fontWeight,
@@ -1204,7 +1205,7 @@ function BillCart({
                         <Button
                           variant="outline"
                           size="sm"
-                          h={44}
+                          h={control.md}
                           px={12}
                           iconStart={Undo2}
                           label={t("bill.summary.undo")}
@@ -1214,7 +1215,7 @@ function BillCart({
                         <Button
                           variant="outline"
                           size="sm"
-                          h={44}
+                          h={control.md}
                           px={12}
                           iconStart={Redo2}
                           label={t("bill.summary.redo")}
@@ -1225,7 +1226,7 @@ function BillCart({
                       <Button
                         variant="outline"
                         size="sm"
-                        h={44}
+                        h={control.md}
                         px={12}
                         label={t("bill.summary.clear")}
                         disabled={summaries.length === 0}
@@ -1730,7 +1731,7 @@ function ItemBrick({
 
   return (
     <Card
-      aspectRatio={1}
+      aspectRatio={1.6}
       p={0}
       gap={0}
       // The gold ring takes over the card's edge, as one 3 dp ring.

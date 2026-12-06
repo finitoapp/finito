@@ -4,7 +4,7 @@ import Info from "lucide-react-native/icons/info"
 import OctagonX from "lucide-react-native/icons/octagon-x"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
 import { styled, Text, View } from "tamagui"
-import { edge, fontWeight, shape } from "../../theme/tokens.ts"
+import { edge, fontSize, fontWeight, shape } from "../../theme/tokens.ts"
 import { Icon } from "./icon.tsx"
 
 /**
@@ -66,7 +66,12 @@ export function Toast({
       aria-live="assertive"
     >
       {icon === null ? null : <Icon icon={icon} color="popover-foreground" />}
-      <Text flex={1} fontSize={13} color="popover-foreground">
+      <Text
+        flex={1}
+        fontSize={fontSize.sm}
+        lineHeight={fontSize.sm}
+        color="popover-foreground"
+      >
         {message}
       </Text>
       {action === undefined ? null : (

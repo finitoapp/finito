@@ -24,7 +24,7 @@ import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useToast } from "../../../hooks/use-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
 import { eetNativeCrypto } from "../../../platform/eet-crypto"
-import { fontSize, fontWeight, shape } from "../../../theme/tokens.ts"
+import { control, fontSize, fontWeight, shape } from "../../../theme/tokens.ts"
 
 /**
  * The sandbox's official test certificates, fetched only on request: the
@@ -105,7 +105,7 @@ export function EetOfficialTestCertificates() {
 
   // One tile's place while the list is fetched.
   if (certificatesQuery.data === undefined) {
-    return <Skeleton h={56} rounded={shape.control} />
+    return <Skeleton h={control.lg} rounded={shape.control} />
   }
 
   return (

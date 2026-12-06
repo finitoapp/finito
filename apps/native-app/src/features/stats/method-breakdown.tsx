@@ -14,6 +14,7 @@ import Svg, { Circle, G } from "react-native-svg"
 import { Text, useTheme, XStack, YStack } from "tamagui"
 import { Icon } from "../../components/ui/icon.tsx"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
+import { fontSize } from "../../theme/tokens.ts"
 import { paymentMethodIcon } from "../shared/payment-method-display.ts"
 import { BreakdownLine } from "./kpi-tiles.tsx"
 import {
@@ -257,7 +258,7 @@ function MethodDonut({
       {chosen === undefined ? null : (
         <YStack gap="1" aria-live="polite" w="100%">
           <Text fontWeight="600">{t(methodLabelKey(chosen.method))}</Text>
-          <Text fontSize={13}>
+          <Text fontSize={fontSize.sm} lineHeight={fontSize.sm}>
             {`${numberFormat(locale, {
               style: "percent",
               maximumFractionDigits: 0,

@@ -16,7 +16,7 @@ import {
   ToggleGroupItem,
 } from "../../components/ui/toggle-group.tsx"
 import { useTranslation } from "../../hooks/use-translation.ts"
-import { fontSize, fontWeight } from "../../theme/tokens.ts"
+import { control, fontSize, fontWeight } from "../../theme/tokens.ts"
 import { StarterPackPrices } from "../shared/starter-pack-prices.tsx"
 
 /** "Start empty" in the pack choice; a library id is never empty. */
@@ -86,11 +86,11 @@ export function StarterPackSection({
         columns={2}
         disabled={pending}
       >
-        <ToggleGroupItem value={START_EMPTY} minH={44}>
+        <ToggleGroupItem value={START_EMPTY} minH={control.md}>
           {t("onboarding.starterPack.empty")}
         </ToggleGroupItem>
         {packs.map((pack) => (
-          <ToggleGroupItem key={pack.id} value={pack.id} minH={44}>
+          <ToggleGroupItem key={pack.id} value={pack.id} minH={control.md}>
             {pack.names[libraryLanguage(language)]}
           </ToggleGroupItem>
         ))}

@@ -44,7 +44,7 @@ import { usePreloadActivity } from "../../hooks/use-preload-activity.ts"
 import { useScreenWakeLock } from "../../hooks/use-screen-wake-lock.ts"
 import { useTerminalHomeMode } from "../../hooks/use-terminal-home-mode.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
-import { maxWidth } from "../../theme/tokens.ts"
+import { control, maxWidth } from "../../theme/tokens.ts"
 import { AmountKeypad } from "../shared/amount-keypad.tsx"
 import { usePreloadBill } from "../shared/use-preload-bill.ts"
 import { PosOverviewPage } from "./pos-overview-page.tsx"
@@ -120,7 +120,7 @@ export function TerminalHomePage() {
           gap={12}
           mb={12}
           px={16}
-          minH={44}
+          minH={control.md}
         >
           {showSwitch ? (
             <HomeModeSwitch mode={mode} onChange={setMode} />
