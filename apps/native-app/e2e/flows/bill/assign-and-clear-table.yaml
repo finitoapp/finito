@@ -42,23 +42,25 @@ tags: [bill]
     visible: '${output.tv("bill.list.label", { number: "\\d+" })}'
     timeout: 10000
 - assertVisible: Patio 1
-# The tables home shows the bill on Patio 1's tile.
+# The tables home shows the bill on Patio 1's tile, occupied, and none on no
+# table (navigation/0016).
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:
       LABEL: ${output.t["nav.back"]}
-# (Android lists no children under a testID view, so this is the bill's label
-# plus an empty "no table" strip rather than web's lookup inside the tile.)
+- extendedWaitUntil:
+    visible: '${output.tv("home.sales.summary.billsTables", { bills: 1, occupied: 1, total: 1 })}'
+    timeout: 10000
 - runFlow:
     file: ../../subflows/assert-label.yaml
     env:
-      PATTERN: '${output.tv("bill.list.label", { number: "\\d+" })}'
-- assertVisible: ${output.t["home.pos.noTable.empty"]}
-# Clear the table assignment.
+      PATTERN: 'Patio 1, .*${output.re(output.tv("tables.tile.itemCount", { value: 1 }))}'
+- assertNotVisible: ${output.t["bill.table.dialog.none"]}
+# Clear the table assignment: the tile opens its one bill.
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:
-      PATTERN: '${output.tv("bill.list.label", { number: "\\d+" })}'
+      PATTERN: "Patio 1, .*"
 - extendedWaitUntil:
     visible: '${output.tv("bill.itemsCount", { value: 1 })}'
     timeout: 10000

@@ -50,6 +50,16 @@ export const buildBillRows = (
     }))
     .sort((a, b) => b.bill.displayNumber - a.bill.displayNumber)
 
+/**
+ * Finito's empty bill (navigation/0017): nothing on it, no name and no
+ * payment. It neither occupies its table nor shows on Finito's home, and a
+ * press on its free table opens it again rather than starting another. A
+ * named one is a tab kept for a guest and counts; so does one with a
+ * payment, whatever it holds. Payky counts every open bill.
+ */
+export const isEmptyBill = ({ bill, stats }: BillWithStats): boolean =>
+  stats.itemCount === 0 && bill.label === null && bill.payments.length === 0
+
 export const groupBillRowsByTableId = (
   rows: ReadonlyArray<BillWithStats>
 ): ReadonlyMap<TableId | null, ReadonlyArray<BillWithStats>> => {

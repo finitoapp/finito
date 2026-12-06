@@ -76,8 +76,7 @@ tags: [bill]
     env:
       LABEL: ${output.t["nav.back"]}
 - extendedWaitUntil:
-    visible:
-      id: no-table-tile
+    visible: ${output.t["tables.tile.newBill"]}
     timeout: 10000
 - runFlow:
     file: ../../subflows/tap-label.yaml

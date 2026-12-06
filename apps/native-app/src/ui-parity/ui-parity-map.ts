@@ -2595,10 +2595,16 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
   {
     native: "src/features/catalog/table-plan/plan-canvas.tsx",
     web: [],
-    note: "Finito only: the plan itself, its room, zones and tables drawn to scale and edited by touch (catalog/0014); the web app has no floor plan.",
+    note: "Finito only: the plan itself, its room, zones and tables drawn to scale and edited by touch (catalog/0014), from the pieces of features/shared/floor-plan.tsx; the web app has no floor plan.",
+    status: "matched",
+  },
+  {
+    native: "src/features/shared/floor-plan.tsx",
+    web: [],
+    note: "Finito only: the floor plan's pieces in views, the room on its grid, a zone, a table's chairs and surface and the zoom, which the plan editor's canvas and home's plan of an area draw (catalog/0014, navigation/0018); the web app has no floor plan.",
     status: "matched",
     allowedDifferences: {
-      Button: "zoom out, zoom in and fit, over the plan's corner",
+      Button: "zoom out, zoom in and fit, over a plan's corner",
     },
   },
   {
@@ -3290,12 +3296,61 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     status: "matched",
   },
   {
+    native: "src/features/terminal-home/open-bill-list.tsx",
+    web: [],
+    note: "Finito only (navigation/0016): the open bills as rows, on no table and in a table's sheet and panel; web's pos overview keeps them as chips in its tiles and its no-table strip.",
+    status: "matched",
+    allowedDifferences: {
+      VerticalNav: "the bills as one block of rows",
+      Badge: "a payment under way on a bill's row",
+    },
+  },
+  {
     native: "src/features/terminal-home/pos-overview-page.tsx",
     web: ["apps/web-app/src/features/terminal-home/pos-overview-page.tsx"],
+    note: "Finito's Sales home is its own layout (navigation/0016): area chips instead of the free/occupied filter, sections per area, the bills on no table as rows, a summary bar with New bill (in the header with a side panel on a wide window). Web keeps its floor stats, filter and no-table strip; both read the shared derivations of packages/app-shared/src/pos-overview.ts.",
     status: "matched",
     allowedDifferences: {
       Button:
-        "web draws its new-bill links as a Link styled with buttonVariants; native has no Link element, so they are ui/button",
+        "web draws its new-bill links as a Link styled with buttonVariants; native's New bill, in the bottom bar or a wide window's header, is ui/button (navigation/0016)",
+    },
+  },
+  {
+    native: "src/features/terminal-home/sales-plan.tsx",
+    web: [],
+    note: "Finito only (navigation/0018): an area's plan in place of its grid on the Sales home, its tables drawn from table-display.ts as the tiles are, the unplaced ones as tiles under it, and the grid/plan switch; the web app has no floor plan.",
+    status: "matched",
+    allowedDifferences: {
+      Badge: "a plan table's count of bills or its payment under way",
+      Tabs: "the grid/plan switch, the kit's segmented Tabs as home's mode switch",
+      TabsList:
+        "the grid/plan switch, the kit's segmented Tabs as home's mode switch",
+      TabsTrigger:
+        "the grid/plan switch, the kit's segmented Tabs as home's mode switch",
+    },
+  },
+  {
+    native: "src/features/terminal-home/table-details.tsx",
+    web: [],
+    note: "Finito only (navigation/0016): a table's sheet on a phone and its side panel on a wide window; web's tiles list their bills as chips and have no sheet or panel.",
+    status: "matched",
+    allowedDifferences: {
+      Dialog: "the phone's table sheet",
+      DialogContent: "the phone's table sheet",
+      DialogHeader: "the sheet's table name and what it holds",
+      DialogTitle: "the sheet's table name",
+      DialogDescription: "what the table holds, under its name",
+      Card: "the wide window's side panel, and a single bill's lines in it",
+      Button: "Open bill and New bill at this table",
+    },
+  },
+  {
+    native: "src/features/terminal-home/table-tile.tsx",
+    web: [],
+    note: "Finito only (navigation/0016): the home grid's tile, drawn from table-display.ts so an area's plan can draw the same; web's grid keeps its TableTileShell, which native's bill and reservation table pickers still mirror (src/components/table-tile-shell.tsx).",
+    status: "matched",
+    allowedDifferences: {
+      Badge: "a tile's count of bills or its payment under way",
     },
   },
   {

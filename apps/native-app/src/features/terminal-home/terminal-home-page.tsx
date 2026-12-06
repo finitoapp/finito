@@ -26,6 +26,7 @@ import { evoluAtom } from "../../atoms/evolu.ts"
 import { terminalAmountInputAtom } from "../../atoms/terminal-amount.ts"
 import { LoadingView } from "../../components/loading-view.tsx"
 import { menuSidebarMinWidth } from "../../components/menu-nav.tsx"
+import type { SafeAreaEdge } from "../../components/safe-area-padding.ts"
 import { SafeAreaView } from "../../components/safe-area-view.tsx"
 import { screenPaddingX } from "../../components/screen.tsx"
 import { Button } from "../../components/ui/button.tsx"
@@ -58,6 +59,8 @@ const keypadColumn = {
   maxWidth: maxWidth.xl + 2 * screenPaddingX,
   alignSelf: "center",
 } as const
+
+const edgesAboveFoot: ReadonlyArray<SafeAreaEdge> = ["top", "left", "right"]
 
 /**
  * The root screen, like web's `_terminal/` index: the keypad or the tables
@@ -97,10 +100,14 @@ export function TerminalHomePage() {
 
   return (
     <SafeAreaView
+      // Sales draws its own foot: the bar on the bottom edge, or the room
+      // for the bottom inset beside a wide window's panel.
+      edges={mode === "pos" ? edgesAboveFoot : undefined}
       style={[
         {
           flex: 1,
-          paddingVertical: 16,
+          paddingTop: 16,
+          paddingBottom: mode === "pos" ? 0 : 16,
           paddingHorizontal: screenPaddingX,
           backgroundColor: theme.background.val,
         },

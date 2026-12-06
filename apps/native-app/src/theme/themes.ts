@@ -38,9 +38,26 @@ type Tones = Record<
   | "border-subtle"
   | "border-control"
   | StatusFill
+  | TableTone
   | PhotoTone,
   string
 >
+
+/**
+ * The home's table tiles (navigation/0016): an occupied table in the gold,
+ * one being paid in the info tone, each with its fill under the finger; the
+ * ink of a badge drawn in `info`; and `overdue`, a bill open 12 hours, which
+ * on the dark page's gold reads 2.9:1 in `destructive`. Stronger than
+ * `tile-primary-10`, which on the dark page read as a muddy olive beside a
+ * free table's bare edge.
+ */
+type TableTone =
+  | "occupied"
+  | "occupied-pressed"
+  | "paying"
+  | "paying-pressed"
+  | "on-info"
+  | "overdue"
 
 /**
  * A status color as a fill (a row's stripe, a dot, the paid screen's disc):
@@ -125,6 +142,11 @@ const photoTones = (dim: number): Record<PhotoTone, string> => {
  */
 const lightPage = { l: 0.96, c: 0.005, h: 95 } as const
 const white = "#ffffff"
+/** An occupied table on the light page, the tile spec's `#FBE7A6`. */
+const lightOccupied = "#fbe7a6"
+/** A table being paid on the light page: web's violet at 18 % over white. */
+const lightPaying = (colors: Palette) =>
+  opaqueOver(withAlpha(colors.info, 0.18), white)
 const lightMuted = { ...lightPage, l: 0.975 } as const
 
 /**
@@ -241,6 +263,14 @@ const lightTones = (colors: Palette): Tones => ({
   // field's or quiet control's inside a block.
   "border-subtle": lightVeil(0.12),
   "border-control": lightVeil(0.08),
+  // The tile spec's pale gold, and the info tone a little under a fifth
+  // over white, where secondary text still reads at AA.
+  occupied: lightOccupied,
+  "occupied-pressed": opaqueOver(lightVeil(0.08), lightOccupied),
+  paying: lightPaying(colors),
+  "paying-pressed": opaqueOver(lightVeil(0.08), lightPaying(colors)),
+  "on-info": white,
+  overdue: colors.destructive,
   ...photoTones(0),
   ...statusFills(colors),
 })
@@ -310,6 +340,16 @@ const darkTones = (colors: Palette): Tones => ({
   "nav-bar": darkVeil(0.13),
   "border-subtle": darkVeil(0.08),
   "border-control": darkVeil(0.06),
+  // No more gold than a long bill's time in `warning` still reads on at
+  // 3.9:1 where it is lightest: over the plan's card (navigation/0018).
+  occupied: oklchToHex({ ...gold, alpha: 0.17 }),
+  "occupied-pressed": oklchToHex({ ...gold, alpha: 0.3 }),
+  paying: withAlpha(colors.info, 0.22),
+  "paying-pressed": withAlpha(colors.info, 0.3),
+  // The dark page's own near-black on web's light blue.
+  "on-info": oklchToHex({ ...darkPage, alpha: 1 }),
+  // The tile spec's light red.
+  overdue: "#ff6b78",
   ...photoTones(0.18),
   ...statusFills(colors),
 })
@@ -326,11 +366,13 @@ const darkTones = (colors: Palette): Tones => ({
  * landing does: a gold deep enough to carry a white label turns brown. Where
  * the gold itself is the text or an icon on a light page it deepens to
  * `lightInk`, an olive gold that holds its hue and meets AA as text on white
- * and on the accent's tint (about 5:1, design/0008); the flyer's lighter
- * mustard (3.1:1) washed out under a selected toggle's label.
+ * and on the accent's tint (about 6:1, design/0008), and on a table's gold
+ * and info fills, where a near reservation reads in it (reservation/0008);
+ * the flyer's lighter mustard (3.1:1) washed out under a selected toggle's
+ * label.
  */
 const gold = { l: 0.83, c: 0.16, h: 88, alpha: 1 } as const
-const lightInk = { l: 0.54, c: 0.12, h: 88, alpha: 1 } as const
+const lightInk = { l: 0.5, c: 0.12, h: 88, alpha: 1 } as const
 
 const brandAccent = (
   tone: typeof gold,

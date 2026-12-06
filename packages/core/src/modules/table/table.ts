@@ -23,7 +23,8 @@ export const table = {
   sortOrder: NonNegativeIntegerSchema,
   /**
    * The area the table belongs to, or null for one in none (catalog/0013).
-   * Read only through `area-plan-utils.ts` and the area screens.
+   * Read only through `area-plan-utils.ts`, the area screens and Finito's
+   * home, which groups its tables by area (navigation/0016).
    */
   areaId: AreaId.nullable(),
   /** Null is `square` (catalog/0014). */

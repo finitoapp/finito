@@ -16,7 +16,7 @@ export interface TableSection<Area, Table> {
  * (or in one another device deleted), shown while it has any or while there
  * are no areas, when it is the whole list. A search keeps the tables whose
  * name holds it, case and diacritics aside, and only the sections left with
- * any.
+ * any. Home's Sales mode groups its tiles the same way (`salesAreas`).
  */
 export const tableSections = <
   Area extends { readonly id: AreaId },

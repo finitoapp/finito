@@ -25,8 +25,7 @@ tags: [bill]
     env:
       LABEL: ${output.t["nav.back"]}
 - extendedWaitUntil:
-    visible:
-      id: no-table-tile
+    visible: ${output.t["tables.tile.newBill"]}
     timeout: 10000
 # Edit the catalog price.
 - runFlow:
@@ -48,7 +47,7 @@ tags: [bill]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: ""
-      TEXT: ${output.t["bill.table.dialog.none"]}
+      TEXT: ${output.t["tables.tile.newBill"]}
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:

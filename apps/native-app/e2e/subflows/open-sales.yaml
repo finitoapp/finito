@@ -1,17 +1,17 @@
 # From the terminal home, in-app (a PIN session survives): home's switch to
-# Sales (navigation/0004), the tables-and-bills grid that is web's pos mode,
-# and waits for its "no table" strip. Home remembers the mode, so it may
-# already show the grid.
+# Sales (navigation/0004), the tables-and-bills screen that is web's pos
+# mode, and waits for its New bill (navigation/0016). Home remembers the
+# mode, so it may already show Sales.
 appId: ${APP_ID}
 ---
 - runFlow:
     when:
-      notVisible: ${output.t["bill.table.dialog.none"]}
+      notVisible: ${output.t["tables.tile.newBill"]}
     commands:
       - runFlow:
           file: tap-label.yaml
           env:
             LABEL: ${output.t["nav.pos"]}
 - extendedWaitUntil:
-    visible: ${output.t["bill.table.dialog.none"]}
+    visible: ${output.t["tables.tile.newBill"]}
     timeout: 15000

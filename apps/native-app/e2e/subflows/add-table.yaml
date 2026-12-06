@@ -1,6 +1,7 @@
 # web's addTable: adds a table (NAME, optional SEATS) through the settings
 # form and ends on the tables list. Without SEATS the seat count is left
-# empty: a table without seats (catalog/0008).
+# empty: a table without seats (catalog/0008). With AREA it is added from
+# that area's "Add table to" row, into the area (catalog/0013).
 appId: ${APP_ID}
 ---
 - runFlow:
@@ -9,9 +10,16 @@ appId: ${APP_ID}
       ROUTE: settings/tables
       TEXT: ${output.t["catalog.tables.areasTitle"]}
 - runFlow:
+    when:
+      true: ${typeof AREA === "undefined"}
     file: tap-label.yaml
     env:
       LABEL: ${output.t["catalog.tables.add"]}
+- runFlow:
+    when:
+      true: ${typeof AREA !== "undefined"}
+    commands:
+      - tapOn: '${output.tv("catalog.tables.addToArea", { area: typeof AREA === "undefined" ? "" : AREA })}'
 - extendedWaitUntil:
     visible: ${output.t["catalog.tables.form.title.create"]}
     timeout: 15000

@@ -90,6 +90,11 @@ where it is specified; the specification wins over this page.
   (`open`/`closed`/`canceled`) is derived, never stored
   (`docs/bill-payment-states.md`). In the UI a canceled bill is
   **discarded** (`bill.discard`).
+- **Empty bill** — an open bill with nothing on it, no name and no payment
+  (`isEmptyBill`). Finito's home neither shows it nor lets it occupy its
+  table, and a press on that free table opens it again
+  (`docs/decisions/navigation/0017`). Not a **discarded** bill, which is
+  canceled.
 - **Bill line** (`bill-line`) — an append-only ledger entry on a bill, `kind`
   `add` or `remove`. A bill's total is adds minus removes; a line is never
   edited in place.
@@ -97,6 +102,11 @@ where it is specified; the specification wins over this page.
   (`docs/decisions/catalog/0008`); a bill can be assigned to one, and the pos
   grid shows them. Its **shape** (`TableShape`: square, round, rect) is how
   its area's plan draws it.
+- **Table sheet** / **table panel** — what Finito's home shows of one table
+  (`table-details.tsx`, `docs/decisions/navigation/0016`): its bills, their
+  total, its next reservation and a new bill at it, in a bottom sheet on a
+  phone and a side panel beside the grid on a wide window. Not the bill's
+  table picker, which assigns a table to a bill.
 - **Area** (`area`, cs *oblast*) — a part of the venue its tables are
   grouped into (Sál, Terasa, Bar), each table in one area or none
   (`docs/decisions/catalog/0013`). Finito only. Not a **category**, which
@@ -105,12 +115,14 @@ where it is specified; the specification wins over this page.
   (`planWidth` × `planHeight`) with its tables placed on it and its
   **area elements** (`areaElement`, a labelled `zone`, cs *plocha*, such
   as a bar counter; `docs/decisions/catalog/0014`). Not the pos grid,
-  which shows tables as tiles.
+  which shows tables as tiles, though Finito's home may show an area's
+  plan in its place (`docs/decisions/navigation/0018`).
 - **Plan cell** (`PLAN_CELL_CM`) — the plan's grid square, 50 × 50 cm; every
   position and size on a plan is a whole number of them.
 - **Unplaced table** (cs *neumístěný stůl*) — a table with no
   `planX`/`planY`, in an area or not: it sells from the pos grid like any
-  other, only the plan does not show it.
+  other, only the plan does not show it (home lists it as a tile under the
+  plan).
 
 ## Collecting money
 

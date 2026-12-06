@@ -6,7 +6,7 @@ appId: ${APP_ID}
     file: goto.yaml
     env:
       ROUTE: ""
-      TEXT: ${output.re(output.t["home.pay"])}|${output.re(output.t["bill.table.dialog.none"])}
+      TEXT: ${output.re(output.t["home.pay"])}|${output.re(output.t["tables.tile.newBill"])}
 - runFlow: start-new-bill.yaml
 - runFlow:
     file: tap-label.yaml

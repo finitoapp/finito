@@ -1,3 +1,4 @@
+import { buildBillRows, isEmptyBill } from "@payky/app-shared/pos-overview"
 import {
   type OpenBillRow,
   openBillsQuery,
@@ -31,7 +32,8 @@ import { fontSize, fontWeight } from "../../theme/tokens.ts"
 /**
  * Table picker for the bill, as web's `AssignTableDialog`: every table as an
  * occupancy tile (free, this bill's current table, or held by other bills),
- * so staff see which tables are free before assigning one. Drawn as web's: a
+ * so staff see which tables are free before assigning one. An empty bill
+ * holds no table, as on home (navigation/0017). Drawn as web's: a
  * dialog with a two-column grid, "no table" first as a card with a `Ban`
  * icon, each table a `TableTileShell`.
  */
@@ -56,8 +58,10 @@ export function AssignTableDialog({
   // "occupied by someone else" while it is the one being assigned.
   const otherBillsByTableId = useMemo(() => {
     const map = new Map<TableId, ReadonlyArray<OpenBillRow>>()
-    for (const bill of openBills) {
-      if (bill.tableId === null || bill.id === billId) continue
+    for (const row of buildBillRows(openBills)) {
+      const { bill } = row
+      if (bill.tableId === null || bill.id === billId || isEmptyBill(row))
+        continue
       map.set(bill.tableId, [...(map.get(bill.tableId) ?? []), bill])
     }
     return map

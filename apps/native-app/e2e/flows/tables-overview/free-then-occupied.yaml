@@ -1,5 +1,7 @@
 # web tables-overview.spec.ts: "shows a free table, starts a cart from it,
-# then shows it occupied".
+# then shows it occupied". Finito's tile is named by its state
+# (navigation/0016): "Table A, Free, 2 seats" while free; once occupied its
+# label carries the amount instead, and the summary counts it.
 appId: ${APP_ID}
 tags: [tables-overview]
 ---
@@ -18,15 +20,21 @@ tags: [tables-overview]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: ""
-      TEXT: ${output.re(output.t["home.pay"])}|${output.re(output.t["bill.table.dialog.none"])}
+      TEXT: ${output.re(output.t["home.pay"])}|${output.re(output.t["tables.tile.newBill"])}
 - runFlow: ../../subflows/open-sales.yaml
-# The table is free.
-- assertVisible:
-    text: ${output.t["tables.tile.free"]}
-    below: Table A
+- evalScript: '${output.freeTableA = "Table A, " + output.t["tables.tile.free"] + ", " + output.tv("tables.seatCount", { value: 2 })}'
+# The table is free, and nothing is open.
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: ${output.freeTableA}
+- assertVisible: ${output.t["home.pos.noTable.empty"]}
 - assertNotVisible: '${output.tv("bill.list.label", { number: "\\d+" })}'
 # Its tile starts a bill on it.
-- tapOn: Table A
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      PATTERN: "Table A, .*"
 - extendedWaitUntil:
     visible: ${output.t["bill.title"]}
     timeout: 15000
@@ -44,25 +52,18 @@ tags: [tables-overview]
     env:
       LABEL: ${output.t["nav.back"]}
 - extendedWaitUntil:
-    visible:
-      id: no-table-tile
+    visible: '${output.tv("home.sales.summary.billsTables", { bills: 1, occupied: 1, total: 1 })}'
     timeout: 10000
-- assertNotVisible:
-    text: ${output.t["tables.tile.free"]}
-    below: Table A
 - runFlow:
     file: ../../subflows/assert-label.yaml
     env:
-      LABEL: '${output.tv("bill.list.label", { number: 1 })}'
-- runFlow:
-    file: ../../subflows/assert-label.yaml
-    env:
-      LABEL: ${output.t["tables.tile.newBill"]}
+      LABEL: ${output.freeTableA}
+      HIDDEN: "true"
 # The tile resumes its bill.
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:
-      LABEL: '${output.tv("bill.list.label", { number: 1 })}'
+      PATTERN: "Table A, .*"
 - extendedWaitUntil:
     visible: '${output.tv("bill.itemsCount", { value: 1 })}'
     timeout: 10000
