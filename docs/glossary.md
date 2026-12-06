@@ -95,7 +95,22 @@ where it is specified; the specification wins over this page.
   edited in place.
 - **Table** (`table`) — a table in the venue, with an optional seat count
   (`docs/decisions/catalog/0008`); a bill can be assigned to one, and the pos
-  grid shows them.
+  grid shows them. Its **shape** (`TableShape`: square, round, rect) is how
+  its area's plan draws it.
+- **Area** (`area`, cs *oblast*) — a part of the venue its tables are
+  grouped into (Sál, Terasa, Bar), each table in one area or none
+  (`docs/decisions/catalog/0013`). Finito only. Not a **category**, which
+  groups catalog items, nor a **zone**, an element drawn on a plan.
+- **Floor plan** (cs *plánek*) — an area's rectangular room
+  (`planWidth` × `planHeight`) with its tables placed on it and its
+  **area elements** (`areaElement`, a labelled `zone`, cs *plocha*, such
+  as a bar counter; `docs/decisions/catalog/0014`). Not the pos grid,
+  which shows tables as tiles.
+- **Plan cell** (`PLAN_CELL_CM`) — the plan's grid square, 50 × 50 cm; every
+  position and size on a plan is a whole number of them.
+- **Unplaced table** (cs *neumístěný stůl*) — a table with no
+  `planX`/`planY`, in an area or not: it sells from the pos grid like any
+  other, only the plan does not show it.
 
 ## Collecting money
 

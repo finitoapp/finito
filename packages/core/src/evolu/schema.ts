@@ -27,6 +27,7 @@ import {
   accountTransactionSparkInvoice,
 } from "../modules/account-transaction/account-transaction.ts"
 import { appSettings } from "../modules/app-settings/app-settings.ts"
+import { area, areaElement } from "../modules/area/area.ts"
 import { bill, billIndexes } from "../modules/bill/bill.ts"
 import { billLine, billLineIndexes } from "../modules/bill-line/bill-line.ts"
 import { businessSiteConnection } from "../modules/business-site/business-site.ts"
@@ -162,6 +163,8 @@ export const AppSchema = {
   legalEntity,
   taxRate,
   table,
+  area,
+  areaElement,
   bill,
   billLine,
   payment,
