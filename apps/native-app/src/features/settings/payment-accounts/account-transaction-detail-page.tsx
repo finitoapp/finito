@@ -6,6 +6,7 @@ import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import type { AccountKind } from "@payky/core/modules/account/account-types"
 import { accountTransactionDetailQuery } from "@payky/core/modules/account-transaction/account-transaction-queries"
 import { AccountTransactionId } from "@payky/core/modules/account-transaction/account-transaction-types"
+import { deriveAccountTransactionFee } from "@payky/core/modules/account-transaction/account-transaction-utils"
 import { Integer, type SyncSource } from "@payky/core/modules/shared/schema"
 import type { Href } from "expo-router"
 import { useLocalSearchParams } from "expo-router"
@@ -120,6 +121,13 @@ function AccountTransactionDetail({
   const incoming = row.amount > 0
   const sats = (value: number) =>
     formatMoney({ value: Integer(value), currency: "BTC" }, locale)
+  const fee = deriveAccountTransactionFee({
+    amount: row.amount,
+    currency: row.currency,
+    onchainFeeSats: row.feeSats,
+    withdrawalAmountSats: row.withdrawalAmountSats,
+    lnInvoice: row.lnInvoice,
+  })
   const withdrawal =
     row.withdrawalId === null
       ? null
@@ -144,6 +152,23 @@ function AccountTransactionDetail({
           </CardDescription>
         </CardHeader>
         <CardContent gap={12}>
+          {fee === null ? null : (
+            <>
+              <DetailRow
+                label={t(
+                  incoming
+                    ? "settings.accountTransactions.detail.paidByPayer"
+                    : "settings.accountTransactions.detail.sentToRecipient"
+                )}
+                value={sats(fee.principalSats)}
+              />
+              <DetailRow
+                label={t("withdraw.detail.fee")}
+                value={sats(fee.feeSats)}
+              />
+              <Separator />
+            </>
+          )}
           <DetailRow
             label={t("settings.accountTransactions.detail.direction")}
             value={t(
@@ -199,12 +224,6 @@ function AccountTransactionDetail({
               label={t("withdraw.detail.txid")}
               value={row.txid}
               mono
-            />
-          )}
-          {row.feeSats === null ? null : (
-            <DetailRow
-              label={t("withdraw.detail.fee")}
-              value={sats(row.feeSats)}
             />
           )}
           {row.exitSpeed === null ? null : (

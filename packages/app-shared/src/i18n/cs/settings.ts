@@ -2267,4 +2267,6 @@ export const csSettings = {
   "settings.accountTransactions.detail.coopExitRequestId": "Žádost o výstup",
   "settings.accountTransactions.detail.sparkInvoice": "Faktura Spark",
   "settings.accountTransactions.detail.internalTransfer": "Interní převod",
+  "settings.accountTransactions.detail.sentToRecipient": "Odesláno příjemci",
+  "settings.accountTransactions.detail.paidByPayer": "Zaplatil plátce",
 } satisfies Record<keyof typeof enSettings, string>
