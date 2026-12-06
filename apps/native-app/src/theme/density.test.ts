@@ -30,7 +30,7 @@ describe("density", () => {
 
   test("the type scale is a step under Tailwind's", () => {
     const font = withSmallerType({
-      size: { xs: 12, sm: 14, base: 16, lg: 18, "2xl": 24, $4: 14 },
+      size: { xs: 12, sm: 14, base: 16, lg: 18, "2xl": 24, true: 16 },
       lineHeight: { xs: 16, sm: 20, base: 24 },
     })
     expect(font.size).toEqual({
@@ -39,7 +39,7 @@ describe("density", () => {
       base: 15,
       lg: 17,
       "2xl": 22,
-      $4: 14,
+      true: 15,
     })
     expect(font.lineHeight).toEqual({ xs: 15, sm: 18, base: 22 })
   })

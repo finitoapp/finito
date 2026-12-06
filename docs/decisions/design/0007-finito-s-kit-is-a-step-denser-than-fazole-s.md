@@ -26,10 +26,15 @@ a smaller type scale) and chose the last.
 - **Spacing.** `Screen` pads its content 12 and stacks its children 16
   apart (was 16 and 24); a `Card` pads 12 (was 16); a settings row is
   `control.lg` high, 12 in, 6 over and under.
-- **Type.** The Tailwind type scale (`xs` … `9xl`) is set a step smaller
-  through `withSmallerType` (`apps/native-app/src/theme/type-scale.ts`):
-  12/14/16 are 11/13/15, their line heights 15/18/22. Text takes its size
-  from the scale, not a number of its own, so it shrinks with it.
+- **Type.** The type scale is set a step smaller through `withSmallerType`
+  (`apps/native-app/src/theme/type-scale.ts`): 12/14/16 are 11/13/15,
+  their line heights 15/18/22, Tamagui's numbered sizes with them, so a
+  `Text` with no size of its own is 15. Text takes its size from the scale,
+  not a number of its own, so it shrinks with it.
+- **List rows.** A row's title is `sm` semibold, as a settings row's is,
+  its details `xs` and an amount at its end `sm`: the activity lists, an
+  account's transactions and the notifications, whose titles were the
+  default size in bold, a size above everything around them.
 - **Grids.** A catalog item's brick in the bill is 1.6 times as wide as it
   is tall (was square) and a table's tile at least 96 high (was 144), so
   the bill shows six items and the tables screen six tables on that

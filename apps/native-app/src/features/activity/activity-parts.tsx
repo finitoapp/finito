@@ -148,7 +148,12 @@ function ActivityDay({ group }: { readonly group: ActivityGroup }) {
         icon: <View p={8}>{row.statusIcon}</View>,
         label: (
           <YStack w="100%" gap={4} items="flex-start">
-            <Text fontWeight={fontWeight.bold} numberOfLines={1}>
+            <Text
+              fontSize={fontSize.sm}
+              lineHeight={fontSize.sm}
+              fontWeight={fontWeight.semibold}
+              numberOfLines={1}
+            >
               {row.title}
             </Text>
             <XStack flexWrap="wrap" items="center" gap={8}>
