@@ -2,6 +2,7 @@ import type { KyselyNotNull } from "@evolu/common"
 
 import { createQuery } from "../../evolu/schema.ts"
 import { buildDiacriticInsensitiveSearchCondition } from "../../utils/sql-text-search.ts"
+import type { AreaId } from "../area/area-types.ts"
 import { cacheQuery } from "../shared/evolu-utils.ts"
 import type { TableId } from "./table-types.ts"
 
@@ -89,6 +90,26 @@ export const tablesPageQuery = cacheQuery(
 
       return query.orderBy("sortOrder", "asc").limit(limit)
     })
+)
+
+/** The live tables of one area, placed or not, in the same order as `tablesQuery`. */
+export const tablesByAreaIdQuery = cacheQuery((areaId: AreaId) =>
+  createQuery((db) =>
+    db
+      .selectFrom("table")
+      .selectAll()
+      .where("areaId", "=", areaId)
+      .where("name", "is not", null)
+      .where("code", "is not", null)
+      .where("sortOrder", "is not", null)
+      .where("isDeleted", "is", null)
+      .$narrowType<{
+        name: KyselyNotNull
+        code: KyselyNotNull
+        sortOrder: KyselyNotNull
+      }>()
+      .orderBy("sortOrder", "asc")
+  )
 )
 
 export const tableByIdQuery = cacheQuery((idValue: TableId) =>
