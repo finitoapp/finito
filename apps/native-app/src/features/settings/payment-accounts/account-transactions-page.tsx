@@ -171,7 +171,12 @@ function AccountTransactions({ accountId }: { readonly accountId: AccountId }) {
                 ),
                 label: (
                   <YStack w="100%" gap={4} items="flex-start">
-                    <Text fontWeight={fontWeight.bold} numberOfLines={1}>
+                    <Text
+                      fontSize={fontSize.sm}
+                      lineHeight={fontSize.sm}
+                      fontWeight={fontWeight.semibold}
+                      numberOfLines={1}
+                    >
                       {title}
                     </Text>
                     <Text

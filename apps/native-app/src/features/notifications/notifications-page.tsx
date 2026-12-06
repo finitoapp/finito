@@ -80,7 +80,13 @@ function NotificationCard({
           <Icon icon={renderer.icon} size={24} color="primary" />
         </View>
         <YStack flex={1} minW={0}>
-          <Text fontWeight={fontWeight.semibold}>{t(renderer.title)}</Text>
+          <Text
+            fontSize={fontSize.sm}
+            lineHeight={fontSize.sm}
+            fontWeight={fontWeight.semibold}
+          >
+            {t(renderer.title)}
+          </Text>
           <Text fontSize={fontSize.sm} color="muted-foreground">
             {t(renderer.description)}
           </Text>
