@@ -89,32 +89,41 @@ const photoTones = (dim: number): Record<PhotoTone, string> => {
 }
 
 /**
- * The light page: a near-neutral cool grey a step below web's `:root`
+ * The light page: a barely warm off-white a step below web's `:root`
  * background (`#fbfaf7`, L 0.985), under white blocks, as Linky's light
- * theme lays its `surface` on `slate100`. Two rules make it one system with
- * the dark page:
+ * theme lays its `surface` on `slate100`. Two rules make it one system:
  *
- * - One temperature. Web's light neutrals are split — a warm page, card and
- *   `muted` under cool slate text, borders and fields — and the ink's veils
- *   go dead grey over the warm ones. Here every neutral takes the dark
- *   page's hue at its faintness: near white, a chroma the dark page can
- *   carry reads as icy blue, so the page is the dark theme's text color
- *   (`#eff0f1`), its mirror, and the gold stays the only hue.
+ * - One faint warmth. The page and `muted` lean to the gold's hue (95, the
+ *   accent's 88 rounded off) at a chroma too low to read as beige, the warmth
+ *   of the landing and web's page; the ink, its veils and the edges stay the
+ *   cool `#1c232c` and mostly lie inside white blocks, where the warm page
+ *   cannot muddy them. The dark page keeps its cool hue: the two are never
+ *   seen side by side (design/0006).
  * - One direction. A block on the page — a card, a tile, a panel — is lifted
  *   above it, lighter, as on the dark page; a field, a chip or a secondary
  *   button sinks into the block. The `tile*` keys are a block that is not a
  *   `Card`: white here, the neutral fill on the dark page.
  *
+ * The page sits at L 0.96 rather than the devices prototype's 0.97, so a
+ * white card still stands off it on a cheap terminal's screen in daylight.
  * `app.config.ts`'s splash and `public/index.html` paint the same page
  * before the app does (`themes.test.ts`).
  */
-const lightPage = { l: 0.955, c: 0.0015, h: 255 } as const
+const lightPage = { l: 0.96, c: 0.005, h: 95 } as const
 const white = "#ffffff"
-const lightMuted = { l: 0.97, c: 0.0015, h: 255 } as const
+const lightMuted = { ...lightPage, l: 0.975 } as const
 
-/** Web's warm light neutrals, in the slate. */
+/**
+ * Secondary text on the light page: web's `#6e757e` reads 4.1:1 there, under
+ * WCAG AA; this deeper slate of the same hue reads 5.3:1 (`themes.test.ts`).
+ */
+const lightMutedForeground = "#5f666f"
+
+/** Web's light neutrals, on Finito's page. */
 const lightSurfaces = {
   popover: white,
+  "muted-foreground": lightMutedForeground,
+  "muted-foreground-30": withAlpha(lightMutedForeground, 0.3),
   muted: oklchToHex({ ...lightMuted, alpha: 1 }),
   "muted-50": oklchToHex({ ...lightMuted, alpha: 0.5 }),
   "muted-20": oklchToHex({ ...lightMuted, alpha: 0.2 }),
@@ -122,7 +131,7 @@ const lightSurfaces = {
 
 /**
  * A translucent `#rrggbbaa` tone laid on `base`, as one opaque color: a tint
- * on a white tile, which over the grey page would read as beige.
+ * on a white tile, which over the page would read as beige.
  */
 const opaqueOver = (tone: string, base: string): string => {
   const channel = (hex: string, index: number) =>
@@ -155,7 +164,7 @@ const lightTones = (colors: Palette): Tones => ({
   // where web draws a border.
   "surface-raised": lightVeil(0.075),
   "neutral-soft": lightVeil(0.06),
-  // A sheet above the grey page.
+  // A sheet above the page.
   card: white,
   // The gold as text or an icon on a light page: the landing's
   // `--landing-ink` and the flyer's gold text.
