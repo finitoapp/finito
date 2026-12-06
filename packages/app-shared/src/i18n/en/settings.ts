@@ -2281,4 +2281,7 @@ export const enSettings = {
   "settings.accountTransactions.detail.coopExitRequestId": "Exit request",
   "settings.accountTransactions.detail.sparkInvoice": "Spark invoice",
   "settings.accountTransactions.detail.internalTransfer": "Internal transfer",
+  "settings.accountTransactions.detail.sentToRecipient":
+    "Sent to the recipient",
+  "settings.accountTransactions.detail.paidByPayer": "Paid by the payer",
 } as const

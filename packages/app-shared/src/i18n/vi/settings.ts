@@ -2314,4 +2314,7 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.accountTransactions.detail.coopExitRequestId": "Yêu cầu rút ra",
   "settings.accountTransactions.detail.sparkInvoice": "Hóa đơn Spark",
   "settings.accountTransactions.detail.internalTransfer": "Chuyển nội bộ",
+  "settings.accountTransactions.detail.sentToRecipient":
+    "Đã gửi cho người nhận",
+  "settings.accountTransactions.detail.paidByPayer": "Người trả đã thanh toán",
 } satisfies Record<keyof typeof enSettings, string>

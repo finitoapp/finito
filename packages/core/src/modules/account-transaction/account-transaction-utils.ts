@@ -4,7 +4,8 @@ import type { AccountId } from "../account/account-types.ts"
 import type { CashuOperationId } from "../cashu/cashu-types.ts"
 import type { PaymentAccountKind, PaymentId } from "../payment/payment-types.ts"
 import type { RefundId } from "../refund/refund-types.ts"
-import type { NonEmptyString } from "../shared/schema.ts"
+import { parseLightningInvoice } from "../shared/lightning-invoice-utils.ts"
+import type { Currency, NonEmptyString } from "../shared/schema.ts"
 import type { AccountTransactionId } from "./account-transaction-types.ts"
 
 /**
@@ -112,3 +113,55 @@ export const deriveLightningAddressAccountTransactionId = ({
   createIdFromString<"AccountTransaction">(
     `accountTransaction:lightningAddress:${accountId}:${paymentHash}`
   )
+
+export interface AccountTransactionFee {
+  readonly feeSats: number
+  /**
+   * The money apart from the fee: what the recipient got for an outgoing
+   * movement, what the payer sent for an incoming one.
+   */
+  readonly principalSats: number
+}
+
+/**
+ * The fee a bitcoin movement paid, worked out from what is recorded rather
+ * than stored (account/0013): an on-chain exit's own `feeSats`, else what
+ * left beyond the withdrawal's amount, else the gap between the movement and
+ * its Lightning invoice. `null` when none of them knows it, or it is zero.
+ */
+export const deriveAccountTransactionFee = ({
+  amount,
+  currency,
+  onchainFeeSats,
+  withdrawalAmountSats,
+  lnInvoice,
+}: {
+  readonly amount: number
+  readonly currency: Currency
+  readonly onchainFeeSats: number | null
+  readonly withdrawalAmountSats: number | null
+  readonly lnInvoice: string | null
+}): AccountTransactionFee | null => {
+  if (currency !== "BTC") return null
+  const moved = Math.abs(amount)
+  const outgoing = amount < 0
+  const fee = (feeSats: number): AccountTransactionFee | null =>
+    feeSats > 0 && feeSats < moved
+      ? {
+          feeSats,
+          principalSats: outgoing ? moved - feeSats : moved + feeSats,
+        }
+      : null
+
+  if (onchainFeeSats !== null) return fee(onchainFeeSats)
+  if (outgoing && withdrawalAmountSats !== null)
+    return fee(moved - withdrawalAmountSats)
+  if (lnInvoice === null) return null
+  const invoice = parseLightningInvoice(lnInvoice)
+  if (!invoice.ok || invoice.value.amountSats === null) return null
+  return fee(
+    outgoing
+      ? moved - invoice.value.amountSats
+      : invoice.value.amountSats - moved
+  )
+}

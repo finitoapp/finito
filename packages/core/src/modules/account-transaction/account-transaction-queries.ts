@@ -241,6 +241,7 @@ export const accountTransactionDetailQuery = cacheQuery(
           "cashu.quoteId as cashuQuoteId",
           "cashu.mintUrl as cashuMintUrl",
           "withdrawal.id as withdrawalId",
+          "withdrawal.amountSats as withdrawalAmountSats",
         ])
         .select((eb) => [
           evoluJsonArrayFrom(
