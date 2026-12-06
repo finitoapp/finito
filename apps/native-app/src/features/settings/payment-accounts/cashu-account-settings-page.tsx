@@ -25,6 +25,7 @@ import {
   useCashuWalletSnapshot,
 } from "../../shared/cashu/use-cashu-wallet-snapshot.ts"
 import { WalletBody } from "../../shared/wallet-body.tsx"
+import { accountTransactionsNavItem } from "./account-transactions-link.tsx"
 import { cashuPaymentQrLabelKeys } from "./cashu-payment-qr-page.tsx"
 
 export function CashuAccountSettingsPage() {
@@ -130,6 +131,14 @@ function CashuAccountSettingsContent() {
           icon: <Icon icon={Clock3} color="muted-foreground" />,
           label: t("withdraw.history.title"),
         },
+        ...(account === undefined
+          ? []
+          : [
+              accountTransactionsNavItem(
+                account.id,
+                t("settings.accountTransactions.title")
+              ),
+            ]),
       ]}
     />
   )

@@ -87,7 +87,8 @@ export type NativeRoutePath =
   | "/settings/payment-accounts/cashu/mints/new"
   | "/settings/payment-accounts/cashu/mints/:mint"
   | "/settings/payment-accounts/spark"
-  | "/settings/payment-accounts/spark/transactions"
+  | "/settings/payment-accounts/:accountId/transactions"
+  | "/settings/payment-accounts/:accountId/transactions/:transactionId"
   | "/settings/payment-accounts/card-switchio"
   | "/settings/card-closure"
   | "/settings/card-closure/:closureId"
@@ -247,8 +248,10 @@ export const routeAccess = {
   "/settings/payment-accounts/cashu/mints/:mint": "admin",
   // Like web's `_terminal/settings/payment-accounts/spark` (owner-only).
   "/settings/payment-accounts/spark": "admin",
-  // Like web's `_terminal/settings/payment-accounts/spark/transactions` (owner-only).
-  "/settings/payment-accounts/spark/transactions": "admin",
+  // Finito only: any account's transactions and one of them, owner-only as
+  // the payment methods they are reached from (web has only Spark's list).
+  "/settings/payment-accounts/:accountId/transactions": "admin",
+  "/settings/payment-accounts/:accountId/transactions/:transactionId": "admin",
   // Like web's `_terminal/settings/payment-accounts/card-switchio` (owner-only).
   "/settings/payment-accounts/card-switchio": "admin",
   // Finito only, no web route: closing the terminal's batch is a shift lead's task (access/0011), so it is not under the owner-only payment methods.

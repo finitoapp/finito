@@ -2257,4 +2257,28 @@ export const enSettings = {
     "The browser no longer has access to the printer. Choose it again.",
   "settings.receiptPrinter.tryAgain": "Try again",
   "settings.receiptPrinter.openAppSettings": "Open app settings",
+  "settings.accountTransactions.title": "Account transactions",
+  "settings.accountTransactions.empty.title": "No transactions yet",
+  "settings.accountTransactions.empty.description":
+    "Money this account receives or sends will show up here.",
+  "settings.accountTransactions.accountNotFound":
+    "This account could not be found.",
+  "settings.accountTransactions.incoming": "Incoming",
+  "settings.accountTransactions.outgoing": "Outgoing",
+  "settings.accountTransactions.linked.payment": "Payment",
+  "settings.accountTransactions.linked.withdrawal": "Withdrawal",
+  "settings.accountTransactions.detail.title": "Transaction",
+  "settings.accountTransactions.detail.notFound":
+    "This transaction could not be found.",
+  "settings.accountTransactions.detail.direction": "Direction",
+  "settings.accountTransactions.detail.kind": "Type",
+  "settings.accountTransactions.detail.linked": "Linked to",
+  "settings.accountTransactions.detail.constantSymbol": "Constant symbol",
+  "settings.accountTransactions.detail.specificSymbol": "Specific symbol",
+  "settings.accountTransactions.detail.exitSpeed": "Speed",
+  "settings.accountTransactions.detail.cashuQuoteId": "Quote ID",
+  "settings.accountTransactions.detail.cashuOperationId": "Cashu operation",
+  "settings.accountTransactions.detail.coopExitRequestId": "Exit request",
+  "settings.accountTransactions.detail.sparkInvoice": "Spark invoice",
+  "settings.accountTransactions.detail.internalTransfer": "Internal transfer",
 } as const

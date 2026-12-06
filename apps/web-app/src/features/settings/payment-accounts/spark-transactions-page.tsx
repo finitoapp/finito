@@ -36,7 +36,9 @@ export function SparkTransactionsPage() {
 function SparkTransactions({ accountId }: { readonly accountId: AccountId }) {
   const { t } = useTranslation()
   const locale = useLocale()
-  const { data } = useEvoluQuery(accountTransactionsByAccountQuery(accountId))
+  const { data } = useEvoluQuery(
+    accountTransactionsByAccountQuery(accountId, 200)
+  )
 
   return (
     <VerticalNav

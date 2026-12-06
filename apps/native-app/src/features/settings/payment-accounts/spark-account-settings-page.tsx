@@ -23,7 +23,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useAtomValue } from "jotai"
 import Clock3 from "lucide-react-native/icons/clock-3"
 import KeyRound from "lucide-react-native/icons/key-round"
-import ReceiptText from "lucide-react-native/icons/receipt-text"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
 import Wallet from "lucide-react-native/icons/wallet"
 import { useState } from "react"
@@ -73,6 +72,7 @@ import { useToast } from "../../../hooks/use-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
 import { useSparkBalance } from "../../shared/use-spark-balance.ts"
 import { WalletBody } from "../../shared/wallet-body.tsx"
+import { accountTransactionsNavItem } from "./account-transactions-link.tsx"
 import { AdvancedSettingsLabel } from "./advanced-settings-label.tsx"
 
 const privacyModeQueryKey = (
@@ -228,12 +228,10 @@ function SparkWalletBalance({ accountId }: { readonly accountId: AccountId }) {
           icon: <Icon icon={Clock3} color="muted-foreground" />,
           label: t("settings.withdrawals.title"),
         },
-        {
-          kind: "link",
-          href: "/settings/payment-accounts/spark/transactions",
-          icon: <Icon icon={ReceiptText} color="muted-foreground" />,
-          label: t("withdraw.transactions.title"),
-        },
+        accountTransactionsNavItem(
+          accountId,
+          t("settings.accountTransactions.title")
+        ),
       ]}
     />
   )

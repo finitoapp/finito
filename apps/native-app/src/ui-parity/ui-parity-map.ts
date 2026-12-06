@@ -2148,11 +2148,51 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
   },
   {
     native:
-      "src/features/settings/payment-accounts/spark-transactions-page.tsx",
-    web: [
-      "apps/web-app/src/features/settings/payment-accounts/spark-transactions-page.tsx",
-    ],
+      "src/features/settings/payment-accounts/account-transactions-page.tsx",
+    web: [],
+    note: "Finito only: any account's transactions, a day to a card, each opening its detail; web keeps its read-only list of the Spark account's (spark-transactions-page.tsx).",
     status: "matched",
+    allowedDifferences: {
+      FadeHeader:
+        "the screen's title, Account transactions, over the account's name",
+      NotFoundCard: "an id that matches no account",
+      VerticalNav:
+        "one card a day of the account's transactions, or the empty state",
+      ListSkeleton: "the next page while it loads",
+    },
+  },
+  {
+    native:
+      "src/features/settings/payment-accounts/account-transaction-detail-page.tsx",
+    web: [],
+    note: "Finito only: one account transaction, its kind's details, the payment or withdrawal it belongs to and its identifiers; web's Spark list opens no detail.",
+    status: "matched",
+    allowedDifferences: {
+      FadeHeader: "the screen's title, Transaction, over the account's name",
+      NotFoundCard: "an id that matches no transaction",
+      Card: "the transaction's amount, date and the details its kind records",
+      CardHeader: "the amount over the date",
+      CardTitle: "the signed amount",
+      CardDescription: "when the money moved",
+      CardContent: "the transaction's details",
+      DetailRow: "each detail, and each identifier under Technical details",
+      VerticalNav:
+        "the payments the transaction pays and the withdrawal it made",
+      Collapsible: "Technical details, collapsed as on the payment detail",
+      CollapsibleTrigger: "the Technical details trigger",
+      CollapsibleContent: "the identifiers and who recorded the transaction",
+      Separator: "between the records of who recorded it",
+    },
+  },
+  {
+    native:
+      "src/features/settings/payment-accounts/account-transactions-link.tsx",
+    web: [],
+    note: "Finito only: the row each payment account's screen opens its transactions with.",
+    status: "matched",
+    allowedDifferences: {
+      VerticalNav: "the one Account transactions row",
+    },
   },
   {
     native:

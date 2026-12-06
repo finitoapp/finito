@@ -60,6 +60,7 @@ import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
 import { fontSize, fontWeight } from "../../../theme/tokens.ts"
+import { accountTransactionsNavItem } from "./account-transactions-link.tsx"
 import { AdvancedSettingsLabel } from "./advanced-settings-label.tsx"
 
 /**
@@ -325,6 +326,14 @@ export function FiatBankAccountSettingsPage() {
                 } satisfies VerticalNavItem,
               ]
             : []),
+          ...(account === undefined
+            ? []
+            : [
+                accountTransactionsNavItem(
+                  account.id,
+                  t("settings.accountTransactions.title")
+                ),
+              ]),
         ]}
       />
     </Screen>

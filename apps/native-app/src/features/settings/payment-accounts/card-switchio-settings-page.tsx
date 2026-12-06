@@ -28,6 +28,7 @@ import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
 import { fontSize } from "../../../theme/tokens.ts"
+import { AccountTransactionsLink } from "./account-transactions-link.tsx"
 
 /** Switchio's page about the terminal app, still under its SoftPOS name. */
 const SWITCHIO_PAY_URL = "https://switchio.com/try-softpos/"
@@ -154,6 +155,7 @@ export function CardSwitchioSettingsPage() {
         label={t("settings.cardSwitchioAccount.closureLink")}
         onPress={() => router.push("/settings/card-closure")}
       />
+      <AccountTransactionsLink accountId={account?.id} />
     </Screen>
   )
 }
