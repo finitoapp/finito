@@ -575,7 +575,7 @@ function TableTile({
       : () => openBill(onlyBill.id)
 
   return (
-    <View style={{ flex: 1 }} testID="table-tile">
+    <View style={{ flexGrow: 1 }} testID="table-tile">
       {onPress === undefined ? (
         tile
       ) : (
@@ -588,7 +588,7 @@ function TableTile({
             ...(reservationLine === null ? [] : [reservationLine]),
           ].join(", ")}
           onPress={onPress}
-          style={{ flex: 1 }}
+          style={{ flexGrow: 1 }}
         >
           {tile}
         </Pressable>
