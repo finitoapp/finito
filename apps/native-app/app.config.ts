@@ -122,7 +122,7 @@ export default {
         // screen is ready (app/_layout.tsx).
         image: "./assets/app-icon.png",
         imageWidth: 140,
-        backgroundColor: "#eff0f1",
+        backgroundColor: "#f3f2ee",
         dark: { image: "./assets/app-icon.png", backgroundColor: "#0a0b0d" },
       },
     ],

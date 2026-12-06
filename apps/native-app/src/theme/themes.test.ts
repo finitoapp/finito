@@ -42,6 +42,32 @@ test("the installed PWA's manifest paints the dark page", () => {
   expect(manifest.theme_color).toBe(appThemes.dark.background)
 })
 
+/** `#rrggbb(aa)` as rgba channels. */
+const channels = (hex: string) =>
+  [0, 1, 2, 3].map((index) =>
+    index === 3 && hex.length === 7
+      ? 255
+      : Number.parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16)
+  )
+// A `#rrggbb(aa)` laid on an opaque rgb.
+const over = (hex: string, base: ReadonlyArray<number>) => {
+  const [r = 0, g = 0, b = 0, a = 255] = channels(hex)
+  return [r, g, b].map(
+    (channel, index) => (channel * a) / 255 + (base[index] ?? 0) * (1 - a / 255)
+  )
+}
+const luminance = (rgb: ReadonlyArray<number>) => {
+  const [r = 0, g = 0, b = 0] = rgb.map((channel) => {
+    const value = channel / 255
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+const contrast = (a: ReadonlyArray<number>, b: ReadonlyArray<number>) => {
+  const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return ((high ?? 0) + 0.05) / ((low ?? 0) + 0.05)
+}
+
 /**
  * The kit's edges (design/0003) are decorative: a rim a little off the fill
  * it sits on, about one step of the theme's fills, never a line a block is
@@ -49,32 +75,6 @@ test("the installed PWA's manifest paints the dark page", () => {
  * (`border-color`) is 2.77:1 on a dark card, far outside it.
  */
 test("an edge stays mild on the fills it rims, in both themes", () => {
-  const channels = (hex: string) =>
-    [0, 1, 2, 3].map((index) =>
-      index === 3 && hex.length === 7
-        ? 255
-        : Number.parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16)
-    )
-  // A `#rrggbb(aa)` laid on an opaque rgb.
-  const over = (hex: string, base: ReadonlyArray<number>) => {
-    const [r = 0, g = 0, b = 0, a = 255] = channels(hex)
-    return [r, g, b].map(
-      (channel, index) =>
-        (channel * a) / 255 + (base[index] ?? 0) * (1 - a / 255)
-    )
-  }
-  const luminance = (rgb: ReadonlyArray<number>) => {
-    const [r = 0, g = 0, b = 0] = rgb.map((channel) => {
-      const value = channel / 255
-      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
-    })
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b
-  }
-  const contrast = (a: ReadonlyArray<number>, b: ReadonlyArray<number>) => {
-    const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x)
-    return ((high ?? 0) + 0.05) / ((low ?? 0) + 0.05)
-  }
-
   for (const [mode, theme] of Object.entries(appThemes)) {
     const page = over(theme.background, [0, 0, 0])
     const card = over(theme.card, page)
@@ -112,4 +112,22 @@ test("a light switch and radio draw the ink; the dark page keeps web's", () => {
   expect(dark["radio-checked-fill"]).toBe(dark.primary)
   expect(dark["radio-checked-ring"]).toBe(dark.primary)
   expect(dark["radio-dot"]).toBe(dark["primary-foreground"])
+})
+
+/**
+ * design/0006: the light page is a barely warm off-white, its secondary text
+ * meets WCAG AA on the page and on a card, and a white card still stands off
+ * the page; the dark page keeps web's secondary text.
+ */
+test("light secondary text meets AA and a card stands off the page", () => {
+  const { light, dark } = appThemes
+  const page = over(light.background, [0, 0, 0])
+  const card = over(light.card, page)
+  const text = over(light["muted-foreground"], card)
+  expect(contrast(text, page)).toBeGreaterThanOrEqual(4.5)
+  expect(contrast(text, card)).toBeGreaterThanOrEqual(4.5)
+  expect(contrast(card, page)).toBeGreaterThanOrEqual(1.1)
+  const [r = 0, , b = 0] = page
+  expect(r, "the page leans warm").toBeGreaterThan(b)
+  expect(dark["muted-foreground"]).toBe(palette.dark["muted-foreground"])
 })
