@@ -25,7 +25,7 @@ import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
 import { eetNativeCrypto } from "../../../platform/eet-crypto"
 import { pickCertificateFile } from "../../../platform/pick-certificate-file"
-import { edge, fontWeight, shape } from "../../../theme/tokens.ts"
+import { edge, fontSize, fontWeight, shape } from "../../../theme/tokens.ts"
 import { CertificateSummary, SetupHeading } from "./eet-setup-parts.tsx"
 import {
   footerButtonProps,
@@ -198,6 +198,8 @@ export function EetCertificateFromPhone({
                 >
                   <Icon icon={FileKey} color="accent-text" />
                   <Text
+                    fontSize={fontSize.sm}
+                    lineHeight={fontSize.sm}
                     flex={1}
                     numberOfLines={1}
                     fontWeight={fontWeight.semibold}

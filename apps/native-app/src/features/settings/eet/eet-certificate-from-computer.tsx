@@ -253,15 +253,27 @@ export function EetCertificateFromComputer({
           steps={[
             {
               id: "file",
-              content: <Text>{t("settings.eet.setup.computer.step1")}</Text>,
+              content: (
+                <Text fontSize={fontSize.sm} lineHeight={fontSize.sm}>
+                  {t("settings.eet.setup.computer.step1")}
+                </Text>
+              ),
             },
             {
               id: "qr",
-              content: <Text>{t("settings.eet.setup.computer.step2")}</Text>,
+              content: (
+                <Text fontSize={fontSize.sm} lineHeight={fontSize.sm}>
+                  {t("settings.eet.setup.computer.step2")}
+                </Text>
+              ),
             },
             {
               id: "code",
-              content: <Text>{t("settings.eet.setup.computer.step3")}</Text>,
+              content: (
+                <Text fontSize={fontSize.sm} lineHeight={fontSize.sm}>
+                  {t("settings.eet.setup.computer.step3")}
+                </Text>
+              ),
             },
           ]}
         />
@@ -303,7 +315,12 @@ export function EetCertificateFromComputer({
           />
           <ScanCodeScanner types={QR_SCAN_TYPES} onScan={onScan} />
           {view.error === null ? null : (
-            <Text color="destructive" role="alert">
+            <Text
+              fontSize={fontSize.sm}
+              lineHeight={fontSize.sm}
+              color="destructive"
+              role="alert"
+            >
               {t(view.error)}
             </Text>
           )}
@@ -313,7 +330,9 @@ export function EetCertificateFromComputer({
       {view.phase === "connecting" || view.phase === "storing" ? (
         <XStack items="center" gap={8} aria-live="polite">
           <ActivityIndicator size="small" color={theme.primary.val} />
-          <Text>{t("settings.eet.setup.computer.connecting")}</Text>
+          <Text fontSize={fontSize.sm} lineHeight={fontSize.sm}>
+            {t("settings.eet.setup.computer.connecting")}
+          </Text>
         </XStack>
       ) : null}
 
@@ -343,7 +362,11 @@ export function EetCertificateFromComputer({
                     size="small"
                     color={theme["muted-foreground"].val}
                   />
-                  <Text color="muted-foreground">
+                  <Text
+                    fontSize={fontSize.sm}
+                    lineHeight={fontSize.sm}
+                    color="muted-foreground"
+                  >
                     {t("settings.eet.setup.computer.code.waiting")}
                   </Text>
                 </XStack>

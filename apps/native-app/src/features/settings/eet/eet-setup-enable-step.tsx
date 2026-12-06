@@ -181,10 +181,21 @@ function SummaryRow({
   return (
     <XStack items="center" gap={12}>
       <Icon icon={Check} size={18} color="success" />
-      <Text flex={1} color="muted-foreground">
+      <Text
+        fontSize={fontSize.sm}
+        lineHeight={fontSize.sm}
+        flex={1}
+        color="muted-foreground"
+      >
         {label}
       </Text>
-      <Text fontWeight={fontWeight.semibold}>{value}</Text>
+      <Text
+        fontSize={fontSize.sm}
+        lineHeight={fontSize.sm}
+        fontWeight={fontWeight.semibold}
+      >
+        {value}
+      </Text>
     </XStack>
   )
 }
@@ -241,7 +252,11 @@ function VerificationResult({
     return (
       <XStack items="center" gap={8} aria-live="polite">
         <ActivityIndicator size="small" color={theme.primary.val} />
-        <Text color="muted-foreground">
+        <Text
+          fontSize={fontSize.sm}
+          lineHeight={fontSize.sm}
+          color="muted-foreground"
+        >
           {t("settings.eet.setup.enable.verify.pending")}
         </Text>
       </XStack>

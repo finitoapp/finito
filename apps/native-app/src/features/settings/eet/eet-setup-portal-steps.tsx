@@ -125,10 +125,18 @@ export function EetSetupIntroStep({
         title={t("settings.eet.setup.intro.title")}
         description={
           <YStack gap={10} items="flex-start">
-            <Text color="muted-foreground">
+            <Text
+              fontSize={fontSize.sm}
+              lineHeight={fontSize.sm}
+              color="muted-foreground"
+            >
               {t("settings.eet.setup.intro.scope")}
             </Text>
-            <Text color="muted-foreground">
+            <Text
+              fontSize={fontSize.sm}
+              lineHeight={fontSize.sm}
+              color="muted-foreground"
+            >
               {t("settings.eet.setup.intro.eetOff")}
             </Text>
             <Button
@@ -183,7 +191,13 @@ function NeedRow({
     <XStack gap={12} items="flex-start">
       <Icon icon={icon} color="muted-foreground" />
       <YStack flex={1} gap={2}>
-        <Text fontWeight={fontWeight.semibold}>{t(title)}</Text>
+        <Text
+          fontSize={fontSize.sm}
+          lineHeight={fontSize.sm}
+          fontWeight={fontWeight.semibold}
+        >
+          {t(title)}
+        </Text>
         <Text
           fontSize={fontSize.sm}
           lineHeight={fontSize.sm}
