@@ -151,7 +151,7 @@ const textColors = {
   secondary: "secondary-foreground",
   ghost: "color",
   destructive: "destructive",
-  link: "primary",
+  link: "accent-text",
 } as const satisfies Record<ButtonVariant, ThemeColor>
 
 const ButtonText = styled(Text, {

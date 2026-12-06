@@ -30,7 +30,7 @@ export function SuccessPanel({
         w={96}
         h={96}
         rounded={radius.full}
-        bg="success"
+        bg="success-fill"
         items="center"
         justify="center"
       >

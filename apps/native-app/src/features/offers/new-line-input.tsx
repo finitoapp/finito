@@ -268,7 +268,7 @@ export function NewLineInput({
                     { name: item.name }
                   ),
                   action: added ? (
-                    <Icon icon={Check} color="primary" />
+                    <Icon icon={Check} color="accent-text" />
                   ) : (
                     <Icon icon={Plus} color="muted-foreground" />
                   ),

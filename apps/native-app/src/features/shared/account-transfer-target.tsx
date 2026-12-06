@@ -175,7 +175,7 @@ export function AccountTransferTarget({
                 fontSize="sm"
                 lineHeight="sm"
                 fontWeight="700"
-                color="primary"
+                color="accent-text"
               >
                 {t("accountTransfer.target.fallback")}
               </Text>

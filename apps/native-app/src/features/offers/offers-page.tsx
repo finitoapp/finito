@@ -97,7 +97,7 @@ function Offers() {
             aria-label={t("offers.new")}
             onPress={create}
           >
-            <Icon icon={Plus} color="primary" />
+            <Icon icon={Plus} color="accent-text" />
           </Button>
         }
       />

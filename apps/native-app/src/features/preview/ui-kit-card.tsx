@@ -181,6 +181,19 @@ export function UiKitCard() {
           )
         )}
       </View>
+      <View flexDirection="row" gap="2" flexWrap="wrap">
+        {(["warning", "success", "info", "destructive"] as const).map(
+          (tone) => (
+            <Badge
+              key={tone}
+              bg={`${tone}-10`}
+              labelColor={tone}
+              label={tone}
+              icon={TriangleAlert}
+            />
+          )
+        )}
+      </View>
       <Separator />
       <View flexDirection="row" gap="3" items="center" h={40}>
         <Skeleton w={40} h={40} rounded={9999} />

@@ -21,9 +21,9 @@ import { useLocale, useTranslation } from "../../../hooks/use-translation.ts"
 import { fontSize } from "../../../theme/tokens.ts"
 
 const kindDotColors = {
-  synced: "success",
-  syncing: "info",
-  connecting: "warning",
+  synced: "success-fill",
+  syncing: "info-fill",
+  connecting: "warning-fill",
   offline: "muted-foreground",
   error: "destructive",
 } as const satisfies Record<TransportSyncKind, string>

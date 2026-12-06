@@ -144,7 +144,8 @@ function ActivityDay({ group }: { readonly group: ActivityGroup }) {
         href: row.href,
         onOpen: row.onOpen,
         accessibilityLabel: `${row.title}, ${row.amount}, ${row.statusLabel}`,
-        stripeColor: row.issues.length > 0 ? ("warning" as const) : undefined,
+        stripeColor:
+          row.issues.length > 0 ? ("warning-fill" as const) : undefined,
         icon: <View p={8}>{row.statusIcon}</View>,
         label: (
           <YStack w="100%" gap={4} items="flex-start">
