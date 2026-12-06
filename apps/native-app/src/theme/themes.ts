@@ -37,9 +37,23 @@ type Tones = Record<
   | "nav-bar"
   | "border-subtle"
   | "border-control"
+  | StatusFill
   | PhotoTone,
   string
 >
+
+/**
+ * A status color as a fill (a row's stripe, a dot, the paid screen's disc):
+ * web's own 500s on both pages, which `lightStatus` deepens only for text
+ * and icons (design/0008).
+ */
+type StatusFill = "warning-fill" | "success-fill" | "info-fill"
+
+const statusFills = (colors: Palette): Record<StatusFill, string> => ({
+  "warning-fill": colors.warning,
+  "success-fill": colors.success,
+  "info-fill": colors.info,
+})
 
 /**
  * What is drawn over a library picture filling a tile (the bill's item
@@ -130,6 +144,19 @@ const lightSurfaces = {
 } as const satisfies Partial<Record<keyof Palette, string>>
 
 /**
+ * The status colors as text and icons on a light page (design/0008): web's
+ * Tailwind 500s (`yellow`, `emerald`, `violet`) read 1.9, 2.5 and 4.4:1 on
+ * white, so a "paid twice" badge or an open bill's icon washed out. The
+ * light page takes the same families' 700s, AA on white and on their own
+ * `-10` tints, which stay the 500s'; the dark page keeps web's.
+ */
+const lightStatus = {
+  warning: "#a65f00",
+  success: "#007a55",
+  info: "#7008e7",
+} as const satisfies Partial<Record<keyof Palette, string>>
+
+/**
  * A translucent `#rrggbbaa` tone laid on `base`, as one opaque color: a tint
  * on a white tile, which over the page would read as beige.
  */
@@ -215,6 +242,7 @@ const lightTones = (colors: Palette): Tones => ({
   "border-subtle": lightVeil(0.12),
   "border-control": lightVeil(0.08),
   ...photoTones(0),
+  ...statusFills(colors),
 })
 
 /**
@@ -283,6 +311,7 @@ const darkTones = (colors: Palette): Tones => ({
   "border-subtle": darkVeil(0.08),
   "border-control": darkVeil(0.06),
   ...photoTones(0.18),
+  ...statusFills(colors),
 })
 
 /**
@@ -296,11 +325,12 @@ const darkTones = (colors: Palette): Tones => ({
  * Both pages take the same yellow under the same dark ink (10:1), as the
  * landing does: a gold deep enough to carry a white label turns brown. Where
  * the gold itself is the text or an icon on a light page it deepens to
- * `lightInk`, a mustard that holds its hue (3.1:1 on white, the flyer's gold
- * text) — for large or bold type and icons, never for running text.
+ * `lightInk`, an olive gold that holds its hue and meets AA as text on white
+ * and on the accent's tint (about 5:1, design/0008); the flyer's lighter
+ * mustard (3.1:1) washed out under a selected toggle's label.
  */
 const gold = { l: 0.83, c: 0.16, h: 88, alpha: 1 } as const
-const lightInk = { l: 0.66, c: 0.14, h: 88, alpha: 1 } as const
+const lightInk = { l: 0.54, c: 0.12, h: 88, alpha: 1 } as const
 
 const brandAccent = (
   tone: typeof gold,
@@ -362,7 +392,7 @@ const appTheme = (
   ...colors,
   ...(mode === "dark"
     ? pageColors(darkPage)
-    : { ...pageColors(lightPage), ...lightSurfaces }),
+    : { ...pageColors(lightPage), ...lightSurfaces, ...lightStatus }),
   ...(mode === "dark" ? darkAccent : lightAccent),
   ...goldRamp(mode),
   foreground,

@@ -131,3 +131,33 @@ test("light secondary text meets AA and a card stands off the page", () => {
   expect(r, "the page leans warm").toBeGreaterThan(b)
   expect(dark["muted-foreground"]).toBe(palette.dark["muted-foreground"])
 })
+
+/**
+ * design/0008: on the light page a status color or the gold drawn as text
+ * meets WCAG AA on a card and on its own tint; the dark page keeps web's
+ * status colors.
+ */
+test("light status colors and the gold ink meet AA as text on a card and their tint", () => {
+  const { light, dark } = appThemes
+  const page = over(light.background, [0, 0, 0])
+  const card = over(light.card, page)
+  for (const [text, tint] of [
+    ["warning", "warning-10"],
+    ["success", "success-10"],
+    ["info", "info-10"],
+    ["destructive", "destructive-10"],
+    ["accent-text", "accent"],
+  ] as const) {
+    const ink = over(light[text], card)
+    expect(contrast(ink, card), text).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(ink, over(light[tint], card)), text).toBeGreaterThanOrEqual(
+      4.5
+    )
+  }
+  for (const status of ["warning", "success", "info"] as const) {
+    expect(dark[status]).toBe(palette.dark[status])
+    expect(light[`${status}-fill`], "a fill keeps web's").toBe(
+      palette.light[status]
+    )
+  }
+})

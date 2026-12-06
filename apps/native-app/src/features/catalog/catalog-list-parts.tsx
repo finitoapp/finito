@@ -63,7 +63,7 @@ export function CatalogListShell({
               aria-label={addLabel}
               onPress={() => openDetail(addHref)}
             >
-              <Icon icon={Plus} color="primary" />
+              <Icon icon={Plus} color="accent-text" />
             </Button>
           )
         }

@@ -70,7 +70,7 @@ export function OptionToggleGroup<Value extends string>({
               )}
             </View>
             <View opacity={selected ? 1 : 0}>
-              <Icon icon={Check} color="primary" />
+              <Icon icon={Check} color="accent-text" />
             </View>
           </ToggleGroupItem>
         )

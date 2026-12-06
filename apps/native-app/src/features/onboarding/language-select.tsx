@@ -52,7 +52,9 @@ export function LanguageSelect({ disabled }: { readonly disabled?: boolean }) {
               active: option.value === language,
               // The chosen language is marked; the others are plain rows.
               ...(option.value === language
-                ? { action: <Icon icon={Check} size={20} color="primary" /> }
+                ? {
+                    action: <Icon icon={Check} size={20} color="accent-text" />,
+                  }
                 : { disableAction: true }),
               onPress: () => choose(option.value),
             }))}

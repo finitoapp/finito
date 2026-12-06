@@ -263,7 +263,7 @@ function CatalogGroups({
       kind: "button",
       id: "category",
       label: t("offers.catalog.addCategory"),
-      icon: <Icon icon={ListPlus} color="primary" />,
+      icon: <Icon icon={ListPlus} color="accent-text" />,
       disabled: complete,
       accessibilityLabel: t("offers.catalog.addCategory.label", {
         name: sectionName(section),
@@ -283,7 +283,7 @@ function CatalogGroups({
             label,
             icon,
             accessibilityLabel: t("offers.picker.added", { name: item.name }),
-            action: <Icon icon={Check} color="primary" />,
+            action: <Icon icon={Check} color="accent-text" />,
           }
         : {
             kind: "button",

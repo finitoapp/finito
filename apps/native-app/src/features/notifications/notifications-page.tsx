@@ -77,7 +77,7 @@ function NotificationCard({
           rounded={shape.pill}
           bg="primary-10"
         >
-          <Icon icon={renderer.icon} size={24} color="primary" />
+          <Icon icon={renderer.icon} size={24} color="accent-text" />
         </View>
         <YStack flex={1} minW={0}>
           <Text

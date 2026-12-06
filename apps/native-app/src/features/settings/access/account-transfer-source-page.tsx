@@ -491,7 +491,7 @@ function RolePicker({
                   <Field orientation="horizontal" gap={10} items="flex-start">
                     <RadioGroupItem value={role} />
                     <FieldContent gap={4}>
-                      <Icon icon={deviceRoleIcons[role]} color="primary" />
+                      <Icon icon={deviceRoleIcons[role]} color="accent-text" />
                       <FieldTitle>{t(deviceRoleLabelKeys[role])}</FieldTitle>
                       <FieldDescription>
                         {t(deviceRoleDescriptionKeys[role])}

@@ -638,7 +638,7 @@ function BillChip({
         bg="background-70"
       >
         {paymentState !== undefined && (
-          <YStack w={8} h={8} rounded={radius.full} bg="info" />
+          <YStack w={8} h={8} rounded={radius.full} bg="info-fill" />
         )}
         {bill.label !== null && (
           <Text

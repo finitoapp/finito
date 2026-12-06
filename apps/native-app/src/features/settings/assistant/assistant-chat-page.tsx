@@ -124,7 +124,7 @@ function AssistantChat({ access }: { readonly access: Access }) {
               variant="ghost"
               onPress={startOver}
             >
-              <Icon icon={MessageSquarePlus} size={20} color="primary" />
+              <Icon icon={MessageSquarePlus} size={20} color="accent-text" />
             </Button>
           )
         }

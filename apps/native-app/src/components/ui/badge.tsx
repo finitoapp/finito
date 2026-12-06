@@ -63,7 +63,7 @@ const textColors = {
   destructive: "destructive",
   outline: "color",
   ghost: "color",
-  link: "primary",
+  link: "accent-text",
 } as const satisfies Record<BadgeVariant, ThemeColor>
 
 const BadgeText = styled(Text, {
