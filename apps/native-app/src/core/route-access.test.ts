@@ -129,7 +129,10 @@ describe("native route access", () => {
     ).toBe("admin")
     expect(requiredPermission("/settings/payment-accounts/spark")).toBe("admin")
     expect(
-      requiredPermission("/settings/payment-accounts/spark/transactions")
+      requiredPermission("/settings/payment-accounts/abc/transactions")
+    ).toBe("admin")
+    expect(
+      requiredPermission("/settings/payment-accounts/abc/transactions/def")
     ).toBe("admin")
     expect(requiredPermission("/settings/payment-accounts/card-switchio")).toBe(
       "admin"

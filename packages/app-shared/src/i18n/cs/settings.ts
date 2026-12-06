@@ -2243,4 +2243,28 @@ export const csSettings = {
     "Prohlížeč už k tiskárně nemá přístup. Vyberte ji znovu.",
   "settings.receiptPrinter.tryAgain": "Zkusit znovu",
   "settings.receiptPrinter.openAppSettings": "Otevřít nastavení aplikace",
+  "settings.accountTransactions.title": "Pohyby na účtu",
+  "settings.accountTransactions.empty.title": "Zatím žádné pohyby",
+  "settings.accountTransactions.empty.description":
+    "Peníze, které na účet přijdou nebo z něj odejdou, se zobrazí tady.",
+  "settings.accountTransactions.accountNotFound":
+    "Tento účet se nepodařilo najít.",
+  "settings.accountTransactions.incoming": "Příchozí",
+  "settings.accountTransactions.outgoing": "Odchozí",
+  "settings.accountTransactions.linked.payment": "Platba",
+  "settings.accountTransactions.linked.withdrawal": "Výběr",
+  "settings.accountTransactions.detail.title": "Pohyb na účtu",
+  "settings.accountTransactions.detail.notFound":
+    "Tento pohyb se nepodařilo najít.",
+  "settings.accountTransactions.detail.direction": "Směr",
+  "settings.accountTransactions.detail.kind": "Typ",
+  "settings.accountTransactions.detail.linked": "Patří k",
+  "settings.accountTransactions.detail.constantSymbol": "Konstantní symbol",
+  "settings.accountTransactions.detail.specificSymbol": "Specifický symbol",
+  "settings.accountTransactions.detail.exitSpeed": "Rychlost",
+  "settings.accountTransactions.detail.cashuQuoteId": "ID nabídky",
+  "settings.accountTransactions.detail.cashuOperationId": "Operace Cashu",
+  "settings.accountTransactions.detail.coopExitRequestId": "Žádost o výstup",
+  "settings.accountTransactions.detail.sparkInvoice": "Faktura Spark",
+  "settings.accountTransactions.detail.internalTransfer": "Interní převod",
 } satisfies Record<keyof typeof enSettings, string>

@@ -24,6 +24,7 @@ import { useEvoluQuery } from "../../../hooks/use-evolu-query.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useToast } from "../../../hooks/use-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
+import { AccountTransactionsLink } from "./account-transactions-link.tsx"
 import { useBitcoinWallet } from "./use-bitcoin-wallet.ts"
 
 /**
@@ -92,47 +93,52 @@ export function LightningAddressSettingsBody() {
   }
 
   return (
-    <Section
-      title={t("settings.lightningAddress.form.title")}
-      footnote={t("settings.lightningAddress.form.description")}
-    >
-      <Card>
-        <CardContent>
-          <FieldGroup>
-            <Field>
-              <FieldLabel>
-                {t("settings.lightningAddress.address.label")}
-              </FieldLabel>
-              <Input
-                value={value}
-                disabled={pending}
-                autoCapitalize="none"
-                autoCorrect={false}
-                keyboardType="email-address"
-                placeholder={t("settings.lightningAddress.address.placeholder")}
-                invalid={error !== null}
-                onChangeText={(text) => {
-                  setDraft(text)
-                  setError(null)
-                }}
-              />
-              <FieldDescription>
-                {t("settings.lightningAddress.address.description")}
-              </FieldDescription>
-              <FieldError>{error === null ? undefined : t(error)}</FieldError>
-            </Field>
-          </FieldGroup>
-        </CardContent>
-        <CardFooter justify="flex-end">
-          <Button
-            label={t("settings.lightningAddress.submit")}
-            pending={pending}
-            onPress={() => {
-              void submit()
-            }}
-          />
-        </CardFooter>
-      </Card>
-    </Section>
+    <>
+      <Section
+        title={t("settings.lightningAddress.form.title")}
+        footnote={t("settings.lightningAddress.form.description")}
+      >
+        <Card>
+          <CardContent>
+            <FieldGroup>
+              <Field>
+                <FieldLabel>
+                  {t("settings.lightningAddress.address.label")}
+                </FieldLabel>
+                <Input
+                  value={value}
+                  disabled={pending}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  keyboardType="email-address"
+                  placeholder={t(
+                    "settings.lightningAddress.address.placeholder"
+                  )}
+                  invalid={error !== null}
+                  onChangeText={(text) => {
+                    setDraft(text)
+                    setError(null)
+                  }}
+                />
+                <FieldDescription>
+                  {t("settings.lightningAddress.address.description")}
+                </FieldDescription>
+                <FieldError>{error === null ? undefined : t(error)}</FieldError>
+              </Field>
+            </FieldGroup>
+          </CardContent>
+          <CardFooter justify="flex-end">
+            <Button
+              label={t("settings.lightningAddress.submit")}
+              pending={pending}
+              onPress={() => {
+                void submit()
+              }}
+            />
+          </CardFooter>
+        </Card>
+      </Section>
+      <AccountTransactionsLink accountId={account?.id} />
+    </>
   )
 }

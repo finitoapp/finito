@@ -10,6 +10,7 @@ import {
 } from "@payky/core/evolu/device-qerko"
 import { getQerkoTerminalStatus } from "@payky/core/integrations/qerko/qerko-client"
 import { saveQerkoTerminalAccount } from "@payky/core/modules/account/account-actions"
+import { qerkoTerminalAccountQuery } from "@payky/core/modules/account/account-queries"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
 import { getFiatCurrency } from "@payky/core/modules/app-settings/app-settings-utils"
 import type { QerkoPluginRow } from "@payky/core/modules/qerko-plugin/qerko-plugin"
@@ -49,6 +50,7 @@ import {
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
 import { fontSize } from "../../../theme/tokens.ts"
+import { AccountTransactionsLink } from "./account-transactions-link.tsx"
 import { AdvancedSettingsLabel } from "./advanced-settings-label.tsx"
 import { QerkoPairingWizard } from "./qerko-pairing-wizard.tsx"
 import { QerkoTerminalChooser } from "./qerko-terminal-chooser.tsx"
@@ -68,6 +70,7 @@ import { QerkoTerminalChooser } from "./qerko-terminal-chooser.tsx"
 export function QerkoTerminalSettingsPage() {
   const { t } = useTranslation()
   const plugin = useEvoluQuery(qerkoPluginQuery("terminalPayments")).data[0]
+  const [paymentAccount] = useEvoluQuery(qerkoTerminalAccountQuery).data
   // Pairing saves the key, which would swap the wizard for the paired view
   // before the terminal is chosen; the wizard raises this before it confirms
   // the code.
@@ -98,10 +101,13 @@ export function QerkoTerminalSettingsPage() {
           }
         />
       ) : (
-        <QerkoPairedView
-          plugin={plugin}
-          initialTestTerminalId={chosenTerminalId}
-        />
+        <>
+          <QerkoPairedView
+            plugin={plugin}
+            initialTestTerminalId={chosenTerminalId}
+          />
+          <AccountTransactionsLink accountId={paymentAccount?.id} />
+        </>
       )}
     </Screen>
   )

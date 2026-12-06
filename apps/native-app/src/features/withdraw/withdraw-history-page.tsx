@@ -200,7 +200,9 @@ function WithdrawHistory({
                   role="link"
                   cursor="web:pointer"
                   onPress={() =>
-                    router.push("/settings/payment-accounts/spark/transactions")
+                    router.push(
+                      `/settings/payment-accounts/${accountId}/transactions`
+                    )
                   }
                 >
                   {t("withdraw.history.transactionsLink")}

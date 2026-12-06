@@ -1,5 +1,5 @@
 import type { KyselyNotNull, NonEmptyReadonlyArray } from "@evolu/common"
-import { sqliteTrue } from "@evolu/common"
+import { evoluJsonArrayFrom, sqliteTrue } from "@evolu/common"
 
 import { createQuery } from "../../evolu/schema.ts"
 import type { AccountId } from "../account/account-types.ts"
@@ -92,12 +92,13 @@ export const accountTransactionAmountByIdQuery = cacheQuery(
 )
 
 /**
- * One account's latest transactions, newest first, for the read-only list
- * the withdrawal history points to for withdrawals made before it existed.
+ * One account's transactions, newest first, a page of `limit` at a time:
+ * Finito's transaction history of any account, and web's read-only Spark
+ * list. `isClaimed` and `isWithdrawal` say what the row was for, a payment
+ * it paid or a withdrawal it made, so the list can say so without opening it.
  */
-// ponytail: fixed page of 200, page with useInfiniteEvoluQuery if accounts outgrow it
 export const accountTransactionsByAccountQuery = cacheQuery(
-  (accountId: AccountId) =>
+  (accountId: AccountId, limit: number) =>
     createQuery((db) =>
       db
         .selectFrom("accountTransaction")
@@ -109,17 +110,219 @@ export const accountTransactionsByAccountQuery = cacheQuery(
           "accountTransaction.occurredAt",
           "accountTransaction.note",
         ])
+        .select((eb) => [
+          eb
+            .exists(
+              eb
+                .selectFrom("reconciliationClaim")
+                .select("reconciliationClaim.id")
+                .whereRef(
+                  "reconciliationClaim.accountTransactionId",
+                  "=",
+                  "accountTransaction.id"
+                )
+                .where("reconciliationClaim.isDeleted", "is not", sqliteTrue)
+                .where("reconciliationClaim.paymentId", "is not", null)
+            )
+            .$castTo<0 | 1>()
+            .as("isClaimed"),
+          eb
+            .exists(
+              eb
+                .selectFrom("withdrawal")
+                .select("withdrawal.id")
+                .whereRef(
+                  "withdrawal.accountTransactionId",
+                  "=",
+                  "accountTransaction.id"
+                )
+                .where("withdrawal.isDeleted", "is not", sqliteTrue)
+            )
+            .$castTo<0 | 1>()
+            .as("isWithdrawal"),
+        ])
         .where("accountTransaction.accountId", "=", accountId)
         .where("accountTransaction.isDeleted", "is not", sqliteTrue)
         .where("accountTransaction.amount", "is not", null)
+        .where("accountTransaction.currency", "is not", null)
         .where("accountTransaction.occurredAt", "is not", null)
         .where("accountTransaction.kind", "is not", null)
         .orderBy("accountTransaction.occurredAt", "desc")
-        .limit(200)
+        .orderBy("accountTransaction.id", "desc")
+        .limit(limit)
         .$narrowType<{
           kind: KyselyNotNull
           amount: KyselyNotNull
+          currency: KyselyNotNull
           occurredAt: KyselyNotNull
+        }>()
+    )
+)
+
+/**
+ * Everything recorded about one account transaction, for its detail screen:
+ * the account it moved, the detail row of its kind (IBAN symbols, Spark
+ * transfer, Lightning invoice, on-chain exit, Cashu operation), the
+ * withdrawal it made, the payments it pays (`payments`, with what titles
+ * them in the activity list) and who recorded it (`sources`, with the
+ * device's name). A detail table's columns are `null` when the kind has none.
+ */
+export const accountTransactionDetailQuery = cacheQuery(
+  (id: AccountTransactionId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("accountTransaction")
+        .innerJoin("account", "account.id", "accountTransaction.accountId")
+        .leftJoin("accountTransactionIban as iban", (join) =>
+          join
+            .onRef("iban.id", "=", "accountTransaction.id")
+            .on("iban.isDeleted", "is not", sqliteTrue)
+        )
+        .leftJoin("accountTransactionSpark as spark", (join) =>
+          join
+            .onRef("spark.id", "=", "accountTransaction.id")
+            .on("spark.isDeleted", "is not", sqliteTrue)
+        )
+        .leftJoin("accountTransactionSparkInvoice as sparkInvoice", (join) =>
+          join
+            .onRef("sparkInvoice.id", "=", "accountTransaction.id")
+            .on("sparkInvoice.isDeleted", "is not", sqliteTrue)
+        )
+        .leftJoin("accountTransactionLightning as lightning", (join) =>
+          join
+            .onRef("lightning.id", "=", "accountTransaction.id")
+            .on("lightning.isDeleted", "is not", sqliteTrue)
+        )
+        .leftJoin("accountTransactionOnchain as onchain", (join) =>
+          join
+            .onRef("onchain.id", "=", "accountTransaction.id")
+            .on("onchain.isDeleted", "is not", sqliteTrue)
+        )
+        .leftJoin("accountTransactionCashu as cashu", (join) =>
+          join
+            .onRef("cashu.id", "=", "accountTransaction.id")
+            .on("cashu.isDeleted", "is not", sqliteTrue)
+        )
+        .leftJoin("withdrawal", (join) =>
+          join
+            .onRef(
+              "withdrawal.accountTransactionId",
+              "=",
+              "accountTransaction.id"
+            )
+            .on("withdrawal.isDeleted", "is not", sqliteTrue)
+        )
+        .select([
+          "accountTransaction.id",
+          "accountTransaction.accountId",
+          "account.name as accountName",
+          "account.kind as accountKind",
+          "accountTransaction.kind",
+          "accountTransaction.amount",
+          "accountTransaction.currency",
+          "accountTransaction.occurredAt",
+          "accountTransaction.note",
+          "accountTransaction.internalTransferGroupId",
+          "iban.variableSymbol",
+          "iban.constantSymbol",
+          "iban.specificSymbol",
+          "iban.bankReference",
+          "spark.sparkTransferId",
+          "sparkInvoice.sparkInvoice",
+          "lightning.lnInvoice",
+          "lightning.paymentHash",
+          "lightning.preImage",
+          "onchain.onchainAddress",
+          "onchain.txid",
+          "onchain.feeSats",
+          "onchain.exitSpeed",
+          "onchain.coopExitRequestId",
+          "cashu.cashuOperationId",
+          "cashu.quoteId as cashuQuoteId",
+          "cashu.mintUrl as cashuMintUrl",
+          "withdrawal.id as withdrawalId",
+        ])
+        .select((eb) => [
+          evoluJsonArrayFrom(
+            eb
+              .selectFrom("reconciliationClaim")
+              .innerJoin(
+                "payment",
+                "payment.id",
+                "reconciliationClaim.paymentId"
+              )
+              .leftJoin("bill", (join) =>
+                join
+                  .onRef("bill.id", "=", "payment.billId")
+                  .on("bill.isDeleted", "is not", sqliteTrue)
+              )
+              .leftJoin("paymentNumber", (join) =>
+                join
+                  .onRef("paymentNumber.id", "=", "payment.id")
+                  .on("paymentNumber.isDeleted", "is not", sqliteTrue)
+              )
+              .select([
+                "payment.id as paymentId",
+                "payment.amount",
+                "payment.currency",
+                "bill.label as billLabel",
+                "bill.displayNumber as billDisplayNumber",
+                "paymentNumber.serialNumber as paymentSerialNumber",
+                "reconciliationClaim.source",
+              ])
+              .whereRef(
+                "reconciliationClaim.accountTransactionId",
+                "=",
+                "accountTransaction.id"
+              )
+              .where("reconciliationClaim.isDeleted", "is not", sqliteTrue)
+              .where("payment.isDeleted", "is not", sqliteTrue)
+              .where("payment.amount", "is not", null)
+              .where("payment.currency", "is not", null)
+              .orderBy("reconciliationClaim.claimedAt")
+              .$narrowType<{
+                paymentId: KyselyNotNull
+                amount: KyselyNotNull
+                currency: KyselyNotNull
+              }>()
+          ).as("payments"),
+          evoluJsonArrayFrom(
+            eb
+              .selectFrom("accountTransactionSource as source")
+              .leftJoin("device", (join) =>
+                join
+                  .onRef("device.id", "=", "source.deviceId")
+                  .on("device.isDeleted", "is not", sqliteTrue)
+              )
+              .select([
+                "source.id",
+                "source.source",
+                "source.recordedAt",
+                "device.name as deviceName",
+              ])
+              .whereRef(
+                "source.accountTransactionId",
+                "=",
+                "accountTransaction.id"
+              )
+              .where("source.isDeleted", "is not", sqliteTrue)
+              .orderBy("source.recordedAt")
+          ).as("sources"),
+        ])
+        .where("accountTransaction.id", "=", id)
+        .where("accountTransaction.isDeleted", "is not", sqliteTrue)
+        .where("accountTransaction.amount", "is not", null)
+        .where("accountTransaction.currency", "is not", null)
+        .where("accountTransaction.occurredAt", "is not", null)
+        .where("accountTransaction.kind", "is not", null)
+        .where("account.kind", "is not", null)
+        .limit(1)
+        .$narrowType<{
+          kind: KyselyNotNull
+          amount: KyselyNotNull
+          currency: KyselyNotNull
+          occurredAt: KyselyNotNull
+          accountKind: KyselyNotNull
         }>()
     )
 )

@@ -67,6 +67,7 @@ import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
 import type { ThemeColor } from "../../../theme/themes.ts"
 import { fontSize, fontWeight } from "../../../theme/tokens.ts"
+import { AccountTransactionsLink } from "./account-transactions-link.tsx"
 import { AdvancedSettingsLabel } from "./advanced-settings-label.tsx"
 import { QerkoLocationChooser } from "./qerko-location-chooser.tsx"
 import { QerkoPairingWizard } from "./qerko-pairing-wizard.tsx"
@@ -93,6 +94,7 @@ export function QerkoPaymentSettingsPage() {
   usePreloadEvoluQueries(qerkoPaymentPageQueries)
   const { t } = useTranslation()
   const plugin = useEvoluQuery(qerkoPluginQuery("standard")).data[0]
+  const [paymentAccount] = useEvoluQuery(qerkoPaymentAccountQuery).data
   // Pairing saves the key, which would swap the wizard for the paired view
   // before the device is chosen; the wizard raises this before it confirms
   // the code.
@@ -118,7 +120,10 @@ export function QerkoPaymentSettingsPage() {
           }
         />
       ) : (
-        <QerkoPaymentPairedView plugin={plugin} justPaired={justPaired} />
+        <>
+          <QerkoPaymentPairedView plugin={plugin} justPaired={justPaired} />
+          <AccountTransactionsLink accountId={paymentAccount?.id} />
+        </>
       )}
     </Screen>
   )
