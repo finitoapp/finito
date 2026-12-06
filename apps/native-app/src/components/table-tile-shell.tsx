@@ -48,7 +48,9 @@ export function TableTileShell({
 }) {
   return (
     <Card
-      flex={1}
+      // Grows to its row, never below its content: `flex={1}`'s zero basis
+      // let a tile listing several bills clip its total.
+      grow={1}
       minH={112}
       p={16}
       gap={12}
