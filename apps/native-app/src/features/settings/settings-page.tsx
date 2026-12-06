@@ -392,7 +392,7 @@ function SalesNav({
       { icon: "tag", title: "catalog.items.title", href: "/settings/items" },
       {
         icon: "table-2",
-        title: "catalog.tables.title",
+        title: "catalog.tables.areasTitle",
         href: "/settings/tables",
       },
       ...(openingHours

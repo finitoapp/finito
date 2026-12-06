@@ -7,7 +7,7 @@ appId: ${APP_ID}
     file: goto.yaml
     env:
       ROUTE: settings/tables
-      TEXT: ${output.t["catalog.tables.title"]}
+      TEXT: ${output.t["catalog.tables.areasTitle"]}
 - runFlow:
     file: tap-label.yaml
     env:
@@ -38,5 +38,5 @@ appId: ${APP_ID}
     below:
       id: ${output.re(output.t["catalog.tables.form.seatCount.label"])}
 - extendedWaitUntil:
-    visible: ${output.t["catalog.tables.title"]}
+    visible: ${output.t["catalog.tables.areasTitle"]}
     timeout: 15000

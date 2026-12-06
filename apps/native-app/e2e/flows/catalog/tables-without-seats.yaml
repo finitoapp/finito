@@ -45,7 +45,7 @@ tags: [catalog]
     file: ../../subflows/reopen.yaml
     env:
       ROUTE: settings/tables
-      TEXT: ${output.t["catalog.tables.title"]}
+      TEXT: ${output.t["catalog.tables.areasTitle"]}
 - assertVisible: Patio 1
 - assertVisible: Bar
 - assertNotVisible: '${output.tv("catalog.tables.seatCount", { value: "\\d+" })}'

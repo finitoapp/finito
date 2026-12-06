@@ -65,6 +65,9 @@ export type NativeRoutePath =
   | "/settings/tables"
   | "/settings/tables/new"
   | "/settings/tables/:tableId"
+  | "/settings/tables/areas/new"
+  | "/settings/tables/areas/:areaId"
+  | "/settings/tables/plan/:areaId"
   | "/settings/accounts"
   | "/settings/accounts/open"
   | "/settings/eet"
@@ -205,6 +208,11 @@ export const routeAccess = {
   "/settings/tables": "catalog",
   "/settings/tables/new": "catalog",
   "/settings/tables/:tableId": "catalog",
+  // Finito only, no web route: the areas tables are grouped into (catalog/0013), set up beside the tables, so `catalog` like them.
+  "/settings/tables/areas/new": "catalog",
+  "/settings/tables/areas/:areaId": "catalog",
+  // Finito only, no web route: an area's floor plan editor (catalog/0014), set up beside its tables, so `catalog` like them.
+  "/settings/tables/plan/:areaId": "catalog",
   // Like web's `_terminal/settings/accounts`: switching and removing accounts is owner-only.
   "/settings/accounts": "admin",
   // Adds an account the user already has (onboarding/0011); owner-only like the accounts screen.

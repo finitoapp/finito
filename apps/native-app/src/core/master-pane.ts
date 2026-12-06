@@ -109,18 +109,32 @@ export const masterPaneWidthOf = (
  * The details a wide window draws over the whole window beside the rail,
  * with no root beside them (navigation/0014): the catalog editor sets up
  * every category and item in one table, and the settings list beside it
- * would take the room its columns need. Their own details open in a dialog
- * over them (`fullWindowDialogWidths`).
+ * would take the room its columns need; an area's plan editor draws the
+ * room between its palette and its inspector (navigation/0015). Their own
+ * details open in a dialog over them (`fullWindowDialogWidths`). A route's
+ * `[param]` segment matches any one segment.
  */
 export const fullWindowDetails: ReadonlySet<string> = new Set([
   "/settings/items",
+  "/settings/tables/plan/[areaId]",
 ])
 
-/** Whether the screen at `pathname` takes the whole window beside the rail. */
-export const isFullWindowDetail = (pathname: string): boolean =>
-  fullWindowDetails.has(
-    pathname.length > 1 ? pathname.replace(/\/+$/u, "") : pathname
+const matchesRoute = (route: string, path: string): boolean => {
+  const want = route.split("/")
+  const got = path.split("/")
+  return (
+    want.length === got.length &&
+    want.every((part, index) =>
+      /^\[[^\]]+\]$/u.test(part) ? got[index] !== "" : part === got[index]
+    )
   )
+}
+
+/** Whether the screen at `pathname` takes the whole window beside the rail. */
+export const isFullWindowDetail = (pathname: string): boolean => {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/u, "") : pathname
+  return [...fullWindowDetails].some((route) => matchesRoute(route, path))
+}
 
 /**
  * The screens one level under a full-window detail that a wide window draws
