@@ -2,11 +2,9 @@ import { formatMintLabel } from "@payky/app-shared/cashu-withdraw-flow"
 import { PRODUCTION_MINTS } from "@payky/core/cashu/cashu-mints"
 import type { MintUrl } from "@payky/core/modules/cashu/cashu-types"
 import { Currency, Integer } from "@payky/core/modules/shared/schema"
-import { Link } from "@tanstack/react-router"
 import { PlusIcon } from "lucide-react"
 import { FadeHeader } from "@/components/fade-header.tsx"
 import { Badge } from "@/components/ui/badge.tsx"
-import { Button } from "@/components/ui/button.tsx"
 import { VerticalNav } from "@/components/vertical-nav.tsx"
 import { useCashuWallet } from "@/features/shared/cashu/use-cashu-wallet.ts"
 import { useLocale } from "@/hooks/use-locale.ts"
@@ -15,8 +13,8 @@ import { formatMoney } from "@/lib/format-utils.ts"
 
 /**
  * The mints of the wallet shared with Linky (cashu.md §7): every known mint
- * with its balance and the default badge, then Linky's presets as
- * suggestions.
+ * with its balance and the default badge, ending in Add a mint, then Linky's
+ * presets as suggestions.
  */
 export function CashuMintsPage() {
   const { t } = useTranslation()
@@ -62,8 +60,25 @@ export function CashuMintsPage() {
       <div className="flex flex-col gap-4">
         <VerticalNav
           title={t("settings.cashuMints.known")}
-          items={listed.map(row)}
-          empty={t("settings.cashuMints.empty")}
+          items={[
+            ...(listed.length === 0
+              ? [
+                  {
+                    id: "empty",
+                    kind: "static" as const,
+                    disableAction: true,
+                    label: t("settings.cashuMints.empty"),
+                  },
+                ]
+              : listed.map(row)),
+            {
+              id: "add",
+              kind: "link" as const,
+              to: "/settings/payment-accounts/cashu/mints/new" as const,
+              icon: <PlusIcon className="text-muted-foreground" />,
+              label: t("settings.cashuMints.add"),
+            },
+          ]}
         />
         {suggestions.length > 0 ? (
           <VerticalNav
@@ -71,14 +86,6 @@ export function CashuMintsPage() {
             items={suggestions.map(row)}
           />
         ) : null}
-        <Button
-          variant="outline"
-          nativeButton={false}
-          render={<Link to="/settings/payment-accounts/cashu/mints/new" />}
-        >
-          <PlusIcon />
-          {t("settings.cashuMints.add")}
-        </Button>
       </div>
     </>
   )

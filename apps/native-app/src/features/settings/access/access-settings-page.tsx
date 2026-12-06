@@ -9,11 +9,10 @@ import KeyRound from "lucide-react-native/icons/key-round"
 import Lock from "lucide-react-native/icons/lock"
 import LockOpen from "lucide-react-native/icons/lock-open"
 import Plus from "lucide-react-native/icons/plus"
-import { Text, XStack, YStack } from "tamagui"
+import { Text, View, XStack, YStack } from "tamagui"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { Screen } from "../../../components/screen.tsx"
 import { Badge } from "../../../components/ui/badge.tsx"
-import { Button } from "../../../components/ui/button.tsx"
 import { Icon } from "../../../components/ui/icon.tsx"
 import { Switch } from "../../../components/ui/switch.tsx"
 import {
@@ -30,8 +29,8 @@ import { BlockedDeviceAlert, DeviceRoleTile } from "./device-parts.tsx"
 
 /**
  * Settings → Devices (access/0001, access/0015) in Finito: another device
- * whose PIN is blocked, this device, the others by role, adding one, and
- * the PIN lock below them. A row opens the device's own screen, where its
+ * whose PIN is blocked, this device, the others by role with adding one
+ * as their last row, and the PIN lock below them. A row opens the device's own screen, where its
  * role and permissions are set. The route is `admin` (access/0002). Web
  * keeps access/0013's single page for now.
  */
@@ -59,19 +58,25 @@ export function AccessSettingsPage() {
           items={thisDevice.map(toItem)}
         />
       )}
-      {others.length === 0 ? null : (
-        <VerticalNav
-          title={t("access.list.others")}
-          items={others.map(toItem)}
-          testID="access-devices"
-        />
-      )}
-      {/* Sends this account to the new device by QR (account/0012). */}
-      <Button
-        variant="secondary"
-        iconStart={Plus}
-        label={t("access.devices.add")}
-        onPress={() => router.push("/settings/access/add-device")}
+      <VerticalNav
+        title={t("access.list.others")}
+        items={[
+          ...others.map(toItem),
+          // Sends this account to the new device by QR (account/0012).
+          {
+            id: "add",
+            kind: "link",
+            href: "/settings/access/add-device",
+            // As wide as the role tiles above, so the labels line up.
+            icon: (
+              <View w={40} items="center">
+                <Icon icon={Plus} color="muted-foreground" />
+              </View>
+            ),
+            label: t("access.devices.add"),
+          },
+        ]}
+        testID="access-devices"
       />
       <PinLockSection enabled={enabled} />
     </Screen>
