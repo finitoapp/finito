@@ -61,7 +61,7 @@ import { useConfirm } from "../../../hooks/use-confirm.ts"
 import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useLocale, useTranslation } from "../../../hooks/use-translation.ts"
-import { fontWeight } from "../../../theme/tokens.ts"
+import { fontSize, fontWeight } from "../../../theme/tokens.ts"
 import { useEetSettings } from "../../shared/use-eet-settings.ts"
 import { EetOfficialTestCertificates } from "./eet-official-test-certificates.tsx"
 import {
@@ -379,11 +379,21 @@ function OverviewRow({
 }) {
   return (
     <XStack items="center" gap={12}>
-      <Text flex={1} color="muted-foreground">
+      <Text
+        fontSize={fontSize.sm}
+        lineHeight={fontSize.sm}
+        flex={1}
+        color="muted-foreground"
+      >
         {label}
       </Text>
       {children}
-      <Text fontWeight={fontWeight.semibold} testID={testID}>
+      <Text
+        fontSize={fontSize.sm}
+        lineHeight={fontSize.sm}
+        fontWeight={fontWeight.semibold}
+        testID={testID}
+      >
         {value ?? "–"}
       </Text>
     </XStack>

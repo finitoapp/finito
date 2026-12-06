@@ -66,7 +66,7 @@ const chipSize = { base: "sm", sm: "xs", xs: "xs" } as const
 export function PortalText({
   text,
   muted = false,
-  size = "base",
+  size = "sm",
 }: {
   readonly text: string
   readonly muted?: boolean
@@ -119,16 +119,22 @@ export function SetupHeading({
   return (
     <YStack gap={8}>
       <Text
-        fontSize={fontSize["2xl"]}
-        lineHeight={fontSize["2xl"]}
-        fontWeight={fontWeight.bold}
+        fontSize={fontSize.base}
+        lineHeight={fontSize.base}
+        fontWeight={fontWeight.semibold}
         role="heading"
         aria-level={1}
       >
         {title}
       </Text>
       {description === undefined ? null : typeof description === "string" ? (
-        <Text color="muted-foreground">{description}</Text>
+        <Text
+          fontSize={fontSize.sm}
+          lineHeight={fontSize.sm}
+          color="muted-foreground"
+        >
+          {description}
+        </Text>
       ) : (
         description
       )}
@@ -159,7 +165,11 @@ export function PortalCard({
             <Icon icon={Landmark} color="accent-text" />
           </View>
           <YStack flex={1} gap={2}>
-            <Text fontWeight={fontWeight.semibold}>
+            <Text
+              fontSize={fontSize.sm}
+              lineHeight={fontSize.sm}
+              fontWeight={fontWeight.semibold}
+            >
               {t("settings.eet.setup.portal.name")}
             </Text>
             <Text
@@ -244,7 +254,13 @@ export function CopyValue({ value }: { readonly value: string }) {
       bg="input-bg"
       {...edge("control")}
     >
-      <Text flex={1} numberOfLines={1} select="text">
+      <Text
+        fontSize={fontSize.sm}
+        lineHeight={fontSize.sm}
+        flex={1}
+        numberOfLines={1}
+        select="text"
+      >
         {value}
       </Text>
       <Button
@@ -304,15 +320,27 @@ export function CertificateSummary({
     >
       <XStack items="center" gap={10}>
         <Icon icon={ShieldCheck} color="success" />
-        <Text fontWeight={fontWeight.bold}>
+        <Text
+          fontSize={fontSize.sm}
+          lineHeight={fontSize.sm}
+          fontWeight={fontWeight.semibold}
+        >
           {t("settings.eet.setup.result.title")}
         </Text>
       </XStack>
       <YStack gap={8}>
         {rows.map(([label, value]) => (
           <XStack key={label} justify="space-between" gap={12}>
-            <Text color="muted-foreground">{label}</Text>
             <Text
+              fontSize={fontSize.sm}
+              lineHeight={fontSize.sm}
+              color="muted-foreground"
+            >
+              {label}
+            </Text>
+            <Text
+              fontSize={fontSize.sm}
+              lineHeight={fontSize.sm}
               fontWeight={fontWeight.semibold}
               shrink={1}
               text="right"
@@ -328,8 +356,8 @@ export function CertificateSummary({
         ))}
       </YStack>
       <Text
-        fontSize={fontSize.sm}
-        lineHeight={fontSize.sm}
+        fontSize={fontSize.xs}
+        lineHeight={fontSize.xs}
         color="muted-foreground"
       >
         {t("settings.eet.setup.result.check")}

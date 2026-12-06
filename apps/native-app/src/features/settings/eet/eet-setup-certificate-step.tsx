@@ -134,58 +134,46 @@ export function EetSetupCertificateStep({
           />
         </AlertDescription>
       </Alert>
-      <YStack gap={10}>
-        <Text
-          fontSize={fontSize.lg}
-          lineHeight={fontSize.lg}
-          fontWeight={fontWeight.bold}
-          role="heading"
-          aria-level={2}
-        >
-          {t("settings.eet.setup.certificate.where")}
-        </Text>
-        <VerticalNav
-          testID="eet-setup-certificate-source"
-          items={[
-            {
-              id: "phone",
-              kind: "button",
-              icon: <Icon icon={Smartphone} color="muted-foreground" />,
-              label: (
-                <SourceLabel
-                  title={t("settings.eet.setup.certificate.where.phone.title")}
-                  description={t(
-                    "settings.eet.setup.certificate.where.phone.description"
-                  )}
-                />
-              ),
-              accessibilityLabel: t(
-                "settings.eet.setup.certificate.where.phone.title"
-              ),
-              onPress: onPhone,
-            },
-            {
-              id: "computer",
-              kind: "button",
-              icon: <Icon icon={Monitor} color="muted-foreground" />,
-              label: (
-                <SourceLabel
-                  title={t(
-                    "settings.eet.setup.certificate.where.computer.title"
-                  )}
-                  description={t(
-                    "settings.eet.setup.certificate.where.computer.description"
-                  )}
-                />
-              ),
-              accessibilityLabel: t(
-                "settings.eet.setup.certificate.where.computer.title"
-              ),
-              onPress: onComputer,
-            },
-          ]}
-        />
-      </YStack>
+      <VerticalNav
+        title={t("settings.eet.setup.certificate.where")}
+        testID="eet-setup-certificate-source"
+        items={[
+          {
+            id: "phone",
+            kind: "button",
+            icon: <Icon icon={Smartphone} color="muted-foreground" />,
+            label: (
+              <SourceLabel
+                title={t("settings.eet.setup.certificate.where.phone.title")}
+                description={t(
+                  "settings.eet.setup.certificate.where.phone.description"
+                )}
+              />
+            ),
+            accessibilityLabel: t(
+              "settings.eet.setup.certificate.where.phone.title"
+            ),
+            onPress: onPhone,
+          },
+          {
+            id: "computer",
+            kind: "button",
+            icon: <Icon icon={Monitor} color="muted-foreground" />,
+            label: (
+              <SourceLabel
+                title={t("settings.eet.setup.certificate.where.computer.title")}
+                description={t(
+                  "settings.eet.setup.certificate.where.computer.description"
+                )}
+              />
+            ),
+            accessibilityLabel: t(
+              "settings.eet.setup.certificate.where.computer.title"
+            ),
+            onPress: onComputer,
+          },
+        ]}
+      />
     </WizardScreen>
   )
 }
@@ -199,7 +187,13 @@ function SourceLabel({
 }) {
   return (
     <YStack gap="1">
-      <Text fontWeight={fontWeight.semibold}>{title}</Text>
+      <Text
+        fontSize={fontSize.sm}
+        lineHeight={fontSize.sm}
+        fontWeight={fontWeight.medium}
+      >
+        {title}
+      </Text>
       <Text
         fontSize={fontSize.xs}
         lineHeight={fontSize.xs}

@@ -121,6 +121,8 @@ function EetTestResult({ submission }: { readonly submission: EetSubmission }) {
       testID="eet-test-result"
     >
       <Text
+        fontSize={fontSize.sm}
+        lineHeight={fontSize.sm}
         fontWeight={fontWeight.bold}
         color={isSuccess ? "success" : "destructive"}
       >
@@ -136,7 +138,7 @@ function EetTestResult({ submission }: { readonly submission: EetSubmission }) {
         </Text>
       ) : null}
       {outcome.type === "retry" || outcome.type === "rejected" ? (
-        <Text>
+        <Text fontSize={fontSize.sm} lineHeight={fontSize.sm}>
           {outcome.code === null
             ? outcome.message
             : t("settings.eet.test.errorCode", {
