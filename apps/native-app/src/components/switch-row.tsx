@@ -1,14 +1,14 @@
 import type { LucideIcon } from "lucide-react-native"
 import { Text, YStack } from "tamagui"
 import { ListItemFrame } from "tamagui/unstyled"
-import { fontSize, fontWeight, shape } from "../theme/tokens.ts"
+import { control, fontSize, fontWeight, shape } from "../theme/tokens.ts"
 import { RowIcon, type RowTileTone } from "./section.tsx"
 import { useInSettingsTileList } from "./settings-tile.tsx"
 import { pressFillClause, useFastTransition } from "./ui/press-fill.tsx"
 import { Switch } from "./ui/switch.tsx"
 
 /**
- * One settings row that is a label and a switch, at least 44 high: the main
+ * One settings row that is a label and a switch, at least `control.md` high: the main
  * bitcoin method, tips on or off, the VAT status. The switch trails; an
  * optional description sits under the label in `xs` muted text, and the label
  * column wraps beside the switch when either runs long. The label names the
@@ -21,8 +21,8 @@ import { Switch } from "./ui/switch.tsx"
  * not announced; the switch is.
  *
  * In a card's content its fill reaches 8 past the text. In a
- * `SettingsTileList` it is one of the list's rows (design/0005): at least 56
- * high, `px-4`, its fill reaching the card's sides, an optional icon or
+ * `SettingsTileList` it is one of the list's rows (design/0005): at least
+ * `control.lg` high, `px-3`, its fill reaching the card's sides, an optional icon or
  * `RowTile` leading it.
  */
 export function SwitchRow({
@@ -54,8 +54,8 @@ export function SwitchRow({
       // In a card's content the fill reaches 8 past the text, which stays 4
       // in as before; in a list it reaches the card's sides.
       {...(inList
-        ? { minH: 56, px: 16, py: 8, rounded: 0 }
-        : { minH: 44, px: 12, mx: -8, rounded: shape.control })}
+        ? { minH: control.lg, px: 12, py: 6, rounded: 0 }
+        : { minH: control.md, px: 12, mx: -8, rounded: shape.control })}
       bg={
         disabled
           ? "transparent"

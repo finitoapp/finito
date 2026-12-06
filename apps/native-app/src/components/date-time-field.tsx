@@ -21,7 +21,7 @@ import {
 /**
  * A time or a date picked from Android's own dialog
  * (`DateTimePickerAndroid`, 24-hour), in a field that looks like the kit's
- * `Input`: a 12-round filled control 44 high, `destructive-tint` when
+ * `Input`: a 12-round filled control `control.md` high, `destructive-tint` when
  * `invalid`. Not a kit file, as web has no counterpart to mirror; the PWA
  * draws a browser `<input type="time|date">` instead
  * (`date-time-field.web.tsx`). Import it without the extension, so Metro

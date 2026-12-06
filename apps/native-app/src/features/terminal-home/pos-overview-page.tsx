@@ -57,7 +57,13 @@ import { useFeatureEnabled } from "../../hooks/use-feature-enabled.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
 import { viewStateAtom } from "../../platform/view-state-atom.ts"
-import { edge, fontSize, fontWeight, radius } from "../../theme/tokens.ts"
+import {
+  control,
+  edge,
+  fontSize,
+  fontWeight,
+  radius,
+} from "../../theme/tokens.ts"
 import { usePreloadBill } from "../shared/use-preload-bill.ts"
 
 const tableFilterLabelKeys = {
@@ -376,8 +382,8 @@ function NoTableStrip({
       </View>
       <Button
         size="lg"
-        h={44}
-        minH={44}
+        h={control.md}
+        minH={control.md}
         shrink={0}
         iconStart={Plus}
         label={t("tables.tile.newBill")}
@@ -436,14 +442,14 @@ function TableTile({
       attention={paymentState !== undefined}
       // A minimum, not a fixed height: a row grows together when one tile
       // lists several bills.
-      minH={144}
+      minH={96}
       justify="space-between"
       gap={8}
       icon={
         occupied ? (
           <Button
             variant="ghost"
-            size="icon-lg"
+            size="icon"
             m={-6}
             rounded={radius.full}
             fillColors={{ rest: "background-60", pressed: "background" }}
@@ -621,7 +627,7 @@ function BillChip({
       role="button"
       aria-label={billLabel(bill, t)}
       onPress={() => openBill(bill.id)}
-      style={{ minHeight: 44, justifyContent: "center" }}
+      style={{ minHeight: control.md, justifyContent: "center" }}
     >
       <XStack
         items="center"

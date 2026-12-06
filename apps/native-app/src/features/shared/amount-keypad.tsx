@@ -25,7 +25,7 @@ import { useChangePulse } from "../../hooks/use-change-pulse.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { hapticButtonPress } from "../../platform/haptics.ts"
 import { isReduceMotionEnabled } from "../../platform/reduce-motion.ts"
-import { fontSize, fontWeight, radius } from "../../theme/tokens.ts"
+import { control, fontSize, fontWeight, radius } from "../../theme/tokens.ts"
 import { useKeypadKeyboard } from "./use-keypad-keyboard.ts"
 
 type AmountInputAtom = PrimitiveAtom<string>
@@ -325,7 +325,7 @@ function KeypadKey({
     <Button
       variant="ghost"
       flex={1}
-      h={72}
+      h={60}
       rounded={radius.full}
       overflow="hidden"
       aria-label={label}
@@ -407,7 +407,7 @@ function ChargeButton({
   return (
     <Button
       variant="default"
-      h={56}
+      h={control.lg}
       rounded={radius.full}
       aria-label={label}
       pending={pending}

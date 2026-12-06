@@ -6,7 +6,7 @@ import { useEffect, useEffectEvent, useRef } from "react"
 import { Text, YStack } from "tamagui"
 import { Button } from "../../components/ui/button.tsx"
 import { useTranslation } from "../../hooks/use-translation.ts"
-import { fontSize, fontWeight } from "../../theme/tokens.ts"
+import { control, fontSize, fontWeight } from "../../theme/tokens.ts"
 
 /**
  * The card tab, as web's `CardPaymentTab`: one 56-high button with a card
@@ -62,7 +62,7 @@ export function CardPaymentTab({
       {showTerminal ? (
         <Button
           size="lg"
-          h={56}
+          h={control.lg}
           px={32}
           iconStart={CreditCard}
           label={

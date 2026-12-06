@@ -26,8 +26,8 @@ export const goBack = () =>
 /**
  * Web `apps/web-app/src/components/fade-header.tsx`: a centered title between
  * two slots, the start one holding a ghost back button, drawn as fazole.fit's
- * `TopBar` (Linky's `packages/ui/src/navigation.tsx`): a 44-high bar `py-2
- * gap-2`, 44-wide slots, a round ghost icon button with `ArrowLeft`, and a
+ * `TopBar` (Linky's `packages/ui/src/navigation.tsx`): a bar `control.md`
+ * high, `gap-2`, slots as wide, a round ghost icon button with `ArrowLeft`, and a
  * bold 14 title in the muted text color, with a 12 muted subtitle under it.
  *
  * Inside a `Screen` it fades out over the first 75 px of scroll and drifts
@@ -122,8 +122,8 @@ export function FadeHeader({
     )
 
   const bar = (
-    // 44 high with a button in a slot or without: a `py` on top of the
-    // 44-high button made the bar 60 on the screens with one (a back, a "+")
+    // `control.md` high with a button in a slot or without: a `py` on top
+    // of the button made the bar 60 on the screens with one (a back, a "+")
     // and pushed their content 16 px further down than on the others.
     <XStack items="center" gap={8} minH={control.md}>
       <View minW={control.md} items="flex-start">

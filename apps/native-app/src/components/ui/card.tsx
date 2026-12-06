@@ -45,7 +45,7 @@ export const Card = styled(View, {
 
   variants: {
     size: {
-      default: { py: 16, gap: 16 },
+      default: { py: 12, gap: 12 },
       sm: { py: 12, gap: 12 },
     },
     flat: { true: { bg: "transparent", borderWidth: 0, rounded: 0, py: 0 } },
@@ -60,7 +60,7 @@ export const CardHeader = styled(View, {
   gap: 4,
 
   variants: {
-    size: { default: { px: 16 }, sm: { px: 12 } },
+    size: { default: { px: 12 }, sm: { px: 12 } },
     flat: { true: { px: 0 } },
   } as const,
 })
@@ -103,7 +103,7 @@ export const CardContent = styled(View, {
   context: CardContext,
 
   variants: {
-    size: { default: { px: 16 }, sm: { px: 12 } },
+    size: { default: { px: 12 }, sm: { px: 12 } },
     flat: { true: { px: 0 } },
   } as const,
 })

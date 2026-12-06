@@ -63,6 +63,7 @@ import {
   type ReceiptPrinterFailure,
   receiptPrinterChoice,
 } from "../../../platform/receipt-printer.ts"
+import { control } from "../../../theme/tokens.ts"
 import {
   browserPrinterWayKeys,
   receiptPrinterCharsetDescriptionKeys,
@@ -290,7 +291,7 @@ function PairedDeviceList({
   const [showAll, setShowAll] = useState(false)
 
   const result = devices.data
-  if (result === undefined) return <Skeleton h={56} />
+  if (result === undefined) return <Skeleton h={control.lg} />
   if (!result.ok)
     return (
       <FailureAlert

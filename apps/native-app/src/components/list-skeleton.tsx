@@ -1,5 +1,5 @@
 import { View } from "tamagui"
-import { radius, rowRule } from "../theme/tokens.ts"
+import { control, radius, rowRule } from "../theme/tokens.ts"
 import { Section } from "./section.tsx"
 import { Skeleton } from "./ui/skeleton.tsx"
 import { VerticalNavShell } from "./vertical-nav.tsx"
@@ -32,7 +32,7 @@ export function ListSkeleton({
             flexDirection="row"
             items="center"
             gap={12}
-            minH={56}
+            minH={control.lg}
             px={12}
             py={8}
             opacity={fadeOpacity(index, rows)}

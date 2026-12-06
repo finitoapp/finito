@@ -29,7 +29,7 @@ stay as it was.
   (`apps/native-app/src/components/section.tsx`), the title `sm` semibold
   muted, an optional control at its end, an optional `xs` muted footnote
   under the block, 4 in from the block's side and 8 from it. Screens stack
-  sections in `Screen`'s gap (24). `VerticalNav`'s `title` and
+  sections in `Screen`'s gap (16, design/0007). `VerticalNav`'s `title` and
   `ListSkeleton`'s draw a `Section`. A title stays inside its card only
   where the card's header carries a description and actions of its own
   (`CardHeader` with `CardDescription` and `CardAction`), and in a dialog;

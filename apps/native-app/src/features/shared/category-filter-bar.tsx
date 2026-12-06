@@ -6,6 +6,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "../../components/ui/toggle-group.tsx"
+import { control } from "../../theme/tokens.ts"
 
 interface FilterChip<Value extends string> {
   readonly value: Value
@@ -69,7 +70,7 @@ export function CategoryFilterBar<Extra extends string = never>({
           <ToggleGroupItem
             key={chip.value}
             value={chip.value}
-            minH={44}
+            minH={control.md}
             px={16}
           >
             {chip.label}

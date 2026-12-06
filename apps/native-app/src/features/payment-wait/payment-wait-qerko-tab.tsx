@@ -28,7 +28,7 @@ import { useConfirm } from "../../hooks/use-confirm.ts"
 import { useDeviceEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useToast } from "../../hooks/use-toast.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
-import { fontSize, fontWeight } from "../../theme/tokens.ts"
+import { control, fontSize, fontWeight } from "../../theme/tokens.ts"
 
 type Outcome =
   | {
@@ -256,7 +256,7 @@ export function QerkoPaymentTab({
     <YStack w="100%" gap={8} items="center" py={16}>
       <Button
         size="lg"
-        h={56}
+        h={control.lg}
         px={32}
         iconStart={Nfc}
         label={t(

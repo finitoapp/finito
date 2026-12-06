@@ -28,7 +28,7 @@ import {
 import { useAppRun } from "../../../hooks/use-app-run.ts"
 import { useEvoluQuery } from "../../../hooks/use-evolu-query.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
-import { fontSize, fontWeight, shape } from "../../../theme/tokens.ts"
+import { control, fontSize, fontWeight, shape } from "../../../theme/tokens.ts"
 
 /**
  * The locations of the paired company, as web's `QerkoLocationChooser`
@@ -87,8 +87,8 @@ export function QerkoLocationChooser({
     return (
       <YStack gap={8}>
         <Skeleton h={14} w={96} />
-        <Skeleton h={56} rounded={shape.control} />
-        <Skeleton h={56} rounded={shape.control} opacity={0.5} />
+        <Skeleton h={control.lg} rounded={shape.control} />
+        <Skeleton h={control.lg} rounded={shape.control} opacity={0.5} />
       </YStack>
     )
   }

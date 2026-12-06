@@ -3,6 +3,7 @@ import { createTamagui, isWeb } from "tamagui"
 import { animations } from "./src/theme/animations"
 import { appThemes } from "./src/theme/themes"
 import { radius } from "./src/theme/tokens"
+import { withSmallerType } from "./src/theme/type-scale"
 
 // Manrope, as Linky's `packages/ui/src/config.ts`: regular, semibold and
 // bold. The APK carries one face per weight (app.config.ts), which Tamagui
@@ -28,8 +29,8 @@ export const tamaguiConfig = createTamagui({
   ...defaultConfig,
   animations,
   fonts: {
-    body: { ...defaultConfig.fonts.body, ...manrope },
-    heading: { ...defaultConfig.fonts.heading, ...manrope },
+    body: withSmallerType({ ...defaultConfig.fonts.body, ...manrope }),
+    heading: withSmallerType({ ...defaultConfig.fonts.heading, ...manrope }),
   },
   themes: nativeThemes,
   settings: {

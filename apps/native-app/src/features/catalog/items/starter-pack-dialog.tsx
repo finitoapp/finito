@@ -38,7 +38,7 @@ import {
 import { useEvoluQuery } from "../../../hooks/use-evolu-query.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
-import { fontSize } from "../../../theme/tokens.ts"
+import { control, fontSize } from "../../../theme/tokens.ts"
 import { StarterPackPrices } from "../../shared/starter-pack-prices.tsx"
 import type { WriteQueue } from "../../shared/use-write-queue.ts"
 
@@ -204,7 +204,7 @@ function PriceList({
           disabled={pending}
         >
           {packs.map((pack) => (
-            <ToggleGroupItem key={pack.id} value={pack.id} minH={44}>
+            <ToggleGroupItem key={pack.id} value={pack.id} minH={control.md}>
               {pack.names[libraryLanguage(language)]}
             </ToggleGroupItem>
           ))}

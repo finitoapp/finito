@@ -15,6 +15,7 @@ import Svg, { G, Line, Rect, Text as SvgText } from "react-native-svg"
 import { Text, useTheme, View, XStack, YStack } from "tamagui"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatAmount } from "../../lib/format-money.ts"
+import { fontSize } from "../../theme/tokens.ts"
 import { formatStatsRange } from "./kpi-tiles.tsx"
 import { StatsSection } from "./stats-section.tsx"
 
@@ -350,10 +351,19 @@ function DetailLine({
 }) {
   return (
     <XStack justify="space-between" gap="3" pl={sub ? 8 : 0}>
-      <Text flex={1} fontSize={13} color="muted-foreground">
+      <Text
+        flex={1}
+        fontSize={fontSize.sm}
+        lineHeight={fontSize.sm}
+        color="muted-foreground"
+      >
         {label}
       </Text>
-      <Text fontSize={13} fontWeight={strong ? "700" : "400"}>
+      <Text
+        fontSize={fontSize.sm}
+        lineHeight={fontSize.sm}
+        fontWeight={strong ? "700" : "400"}
+      >
         {children}
       </Text>
     </XStack>

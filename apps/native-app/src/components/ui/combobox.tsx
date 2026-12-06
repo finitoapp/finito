@@ -22,7 +22,7 @@ import {
  * items by `inputValue` itself, as web's `filter={null}`.
  *
  * Drawn as `ui/select`: the trigger is the filled field with a muted
- * `ChevronDown`, the items 44 high with a `Check` on the selected one.
+ * `ChevronDown`, the items `control.md` high with a `Check` on the selected one.
  *
  * Native differences: the popup is `ui/dialog`'s centered sheet, as
  * `ui/select`'s, with the search at its top and focused, so the keyboard
@@ -249,7 +249,7 @@ const ItemFrame = styled(View, {
   flexDirection: "row",
   items: "center",
   gap: 6,
-  minH: 44,
+  minH: control.md,
   py: 4,
   pl: 6,
   pr: 8,

@@ -25,7 +25,7 @@ import { type PressFillColors, pressFillClause } from "./ui/press-fill.tsx"
  * an icon, a label and a trailing action or chevron, drawn as fazole.fit's
  * list (Linky's `packages/ui/src/lists.tsx` `ListRow` in a `Card`): a
  * 16-round `bg-card` shell set off by the kit's block edge (`tokens.ts`'s
- * `edge`, design/0003), and rows `px-4 py-2` at least 56 high that light
+ * `edge`, design/0003), and rows `px-4 py-2` at least `control.lg` high that light
  * up with the neutral fill when pressed and the accent tint when active,
  * split by hairline rules in the block edge's tone (`tokens.ts`'s `rowRule`).
  * The title is a `Section` heading above the shell, and items carrying a

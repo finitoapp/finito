@@ -33,7 +33,7 @@ import {
   addHardwareKeyListener,
   type HardwareKeyEvent,
 } from "../../platform/hardware-keys"
-import { fontSize, fontWeight, radius } from "../../theme/tokens.ts"
+import { control, fontSize, fontWeight, radius } from "../../theme/tokens.ts"
 import { PasswordTextarea } from "../password-textarea.tsx"
 import { Button } from "../ui/button.tsx"
 import {
@@ -318,7 +318,7 @@ function PinPad({
       <Button
         variant="outline"
         size="lg"
-        h={56}
+        h={control.lg}
         {...flashFill(digit, "button-outline-pressed")}
         aria-label={digit}
         disabled={pending}
@@ -382,7 +382,7 @@ function PinPad({
             <Button
               variant="ghost"
               size="lg"
-              h={56}
+              h={control.lg}
               iconStart={Delete}
               {...flashFill("erase", "button-ghost-pressed")}
               aria-label={t("access.pin.erase")}
@@ -394,7 +394,7 @@ function PinPad({
           <YStack flex={1}>
             <Button
               size="lg"
-              h={56}
+              h={control.lg}
               label={t("access.pin.submit")}
               {...flashFill("submit", "primary-pressed")}
               pending={pending}

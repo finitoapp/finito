@@ -14,6 +14,7 @@ import {
 } from "../../components/ui/collapsible.tsx"
 import { useTranslation } from "../../hooks/use-translation.ts"
 import type { ThemeColor } from "../../theme/themes.ts"
+import { fontSize } from "../../theme/tokens.ts"
 
 /** The withdrawal screens' small shared display pieces. */
 
@@ -111,7 +112,12 @@ export function Collapsible({
 function CollapsibleLabel({ label }: { readonly label: string }) {
   return (
     <XStack w="100%" items="center" justify="space-between">
-      <Text fontSize={13} fontWeight="600" color="muted-foreground">
+      <Text
+        fontSize={fontSize.sm}
+        lineHeight={fontSize.sm}
+        fontWeight="600"
+        color="muted-foreground"
+      >
         {label}
       </Text>
       <CollapsibleChevron color="muted-foreground" />

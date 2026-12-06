@@ -26,7 +26,7 @@ import { Button } from "./ui/button.tsx"
 import { useColumnScroll } from "./web-column.tsx"
 
 /** `Screen`'s vertical content padding. */
-export const screenPadding = 16
+export const screenPadding = 12
 
 /** A screen's side padding, web's `px-3` (`_terminal.tsx`'s viewport). */
 export const screenPaddingX = 12
@@ -35,7 +35,7 @@ export const screenPaddingX = 12
 const dialogPaddingX = 24
 
 /** The space between a `Screen`'s children, web's PhoneViewport `gap-6`. */
-const screenGap = 24
+const screenGap = 16
 
 /** `Screen`'s gap, for `FadeHeader`; `null` outside a `Screen`. */
 export const ScreenGapContext = createContext<number | null>(null)

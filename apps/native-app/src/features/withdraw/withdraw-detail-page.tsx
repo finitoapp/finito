@@ -50,6 +50,7 @@ import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useRunToast } from "../../hooks/use-run-toast.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatSatsAmount } from "../../lib/format-money.ts"
+import { fontSize } from "../../theme/tokens.ts"
 import { BitcoinAmount } from "../shared/bitcoin-amount.tsx"
 import { useSparkBalance } from "../shared/use-spark-balance.ts"
 import { Collapsible, Mono, WithdrawalStatusBadge } from "./withdraw-parts.tsx"
@@ -220,7 +221,11 @@ function OnchainResolutionButtons({
   return (
     <YStack gap="2">
       {balance === null ? null : (
-        <Text fontSize={13} color="muted-foreground">
+        <Text
+          fontSize={fontSize.sm}
+          lineHeight={fontSize.sm}
+          color="muted-foreground"
+        >
           {t("withdraw.detail.balanceNow", {
             balance: formatSatsAmount(balance, locale),
             amount: debited,

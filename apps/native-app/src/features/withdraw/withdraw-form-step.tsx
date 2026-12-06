@@ -59,6 +59,7 @@ import { useDebouncedValue } from "../../hooks/use-debounced-value.ts"
 import { useToast } from "../../hooks/use-toast.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatSatsAmount } from "../../lib/format-money.ts"
+import { fontSize } from "../../theme/tokens.ts"
 import type { LinkyContactState } from "./use-linky-contact.ts"
 import { Collapsible, LightningAddress } from "./withdraw-parts.tsx"
 
@@ -334,30 +335,56 @@ export function WithdrawFormFields({
                 <LightningAddress address={destination.address} />
               ) : null}
               {contact.kind === "resolved" ? (
-                <Text fontSize={13} color="muted-foreground">
+                <Text
+                  fontSize={fontSize.sm}
+                  lineHeight={fontSize.sm}
+                  color="muted-foreground"
+                >
                   {`${t("withdraw.destination.kind.linkyContact")} · ${contact.contact.address ?? contact.contact.npub}`}
                 </Text>
               ) : contact.kind === "resolving" ? (
-                <Text fontSize={13} color="muted-foreground">
+                <Text
+                  fontSize={fontSize.sm}
+                  lineHeight={fontSize.sm}
+                  color="muted-foreground"
+                >
                   {t("withdraw.contact.checking")}
                 </Text>
               ) : contact.kind === "failed" ? (
-                <Text fontSize={13} color="destructive" role="alert">
+                <Text
+                  fontSize={fontSize.sm}
+                  lineHeight={fontSize.sm}
+                  color="destructive"
+                  role="alert"
+                >
                   {t(contact.key, { address: contact.address })}
                 </Text>
               ) : null}
               {state.hint === null || isContact ? null : (
-                <Text fontSize={13} color="muted-foreground">
+                <Text
+                  fontSize={fontSize.sm}
+                  lineHeight={fontSize.sm}
+                  color="muted-foreground"
+                >
                   {t(state.hint)}
                 </Text>
               )}
               {state.checkingAddress ? (
-                <Text fontSize={13} color="muted-foreground">
+                <Text
+                  fontSize={fontSize.sm}
+                  lineHeight={fontSize.sm}
+                  color="muted-foreground"
+                >
                   {t("withdraw.destination.checkingAddress")}
                 </Text>
               ) : null}
               {state.addressUnavailable ? (
-                <Text fontSize={13} color="destructive" role="alert">
+                <Text
+                  fontSize={fontSize.sm}
+                  lineHeight={fontSize.sm}
+                  color="destructive"
+                  role="alert"
+                >
                   {t("withdraw.error.lightningAddressUnavailable")}
                 </Text>
               ) : null}
@@ -410,13 +437,18 @@ export function WithdrawFormFields({
                   onChangeText={(amount) => update({ amount })}
                 />
                 {invoiceAmountSats !== null ? (
-                  <Text fontSize={13} color="muted-foreground">
+                  <Text
+                    fontSize={fontSize.sm}
+                    lineHeight={fontSize.sm}
+                    color="muted-foreground"
+                  >
                     {t("withdraw.amount.fromInvoice")}
                   </Text>
                 ) : null}
                 {state.range === null ? null : (
                   <Text
-                    fontSize={13}
+                    fontSize={fontSize.sm}
+                    lineHeight={fontSize.sm}
                     color={outOfRange ? "destructive" : "muted-foreground"}
                   >
                     {t("withdraw.amount.range", {
@@ -427,7 +459,8 @@ export function WithdrawFormFields({
                 )}
                 {onchainMinimumSats === null ? null : (
                   <Text
-                    fontSize={13}
+                    fontSize={fontSize.sm}
+                    lineHeight={fontSize.sm}
                     color={
                       belowOnchainMinimum ? "destructive" : "muted-foreground"
                     }
@@ -438,7 +471,11 @@ export function WithdrawFormFields({
                   </Text>
                 )}
                 {availableSats === null ? null : (
-                  <Text fontSize={13} color="muted-foreground">
+                  <Text
+                    fontSize={fontSize.sm}
+                    lineHeight={fontSize.sm}
+                    color="muted-foreground"
+                  >
                     {t("withdraw.amount.available", {
                       amount: sats(availableSats),
                     })}
@@ -478,7 +515,11 @@ export function WithdrawFormFields({
                       update({ recipientComment })
                     }
                   />
-                  <Text fontSize={13} color="muted-foreground">
+                  <Text
+                    fontSize={fontSize.sm}
+                    lineHeight={fontSize.sm}
+                    color="muted-foreground"
+                  >
                     {t("withdraw.recipientComment.hint", {
                       max: state.commentAllowed,
                     })}
@@ -492,7 +533,11 @@ export function WithdrawFormFields({
                   maxLength={255}
                   onChangeText={(comment) => update({ comment })}
                 />
-                <Text fontSize={13} color="muted-foreground">
+                <Text
+                  fontSize={fontSize.sm}
+                  lineHeight={fontSize.sm}
+                  color="muted-foreground"
+                >
                   {t("withdraw.comment.hint")}
                 </Text>
               </YStack>
