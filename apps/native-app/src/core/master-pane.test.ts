@@ -79,6 +79,19 @@ describe("a detail over the whole window beside the rail (navigation/0014)", () 
   })
 })
 
+describe("the plan editor over the whole window beside the rail (navigation/0015)", () => {
+  it("draws an area's plan editor alone, and no other screen of the tables", () => {
+    expect(isFullWindowDetail("/settings/tables/plan/abc")).toBe(true)
+    expect(isFullWindowDetail("/settings/tables/plan/abc/")).toBe(true)
+    expect(isFullWindowDetail("/settings/tables/plan")).toBe(false)
+    expect(isFullWindowDetail("/settings/tables/plan/abc/more")).toBe(false)
+    expect(isFullWindowDetail("/settings/tables/areas/abc")).toBe(false)
+    expect(isFullWindowDetail("/settings/tables/abc")).toBe(false)
+    expect(fullWindowDialogOf("/settings/tables/plan/abc")).toBeUndefined()
+    expect(fullWindowDialogOf("/settings/tables/plan/[areaId]")).toBeUndefined()
+  })
+})
+
 describe("a detail in a dialog over a full-window one (navigation/0014)", () => {
   it("opens an item's form and the full create form in a dialog over the catalog editor, nothing else", () => {
     const overEditor = { root: "/settings/items", width: 640 }

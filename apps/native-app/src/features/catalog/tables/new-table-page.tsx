@@ -1,7 +1,10 @@
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { parseTableForm } from "@payky/app-shared/table-form"
+import { areasQuery } from "@payky/core/modules/area/area-queries"
+import { AreaId } from "@payky/core/modules/area/area-types"
 import { createTableAtEnd } from "@payky/core/modules/table/table-actions"
-import { router } from "expo-router"
+import type { TableShape } from "@payky/core/modules/table/table-types"
+import { router, useLocalSearchParams } from "expo-router"
 import { useState } from "react"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { Screen } from "../../../components/screen.tsx"
@@ -15,13 +18,29 @@ import {
   FieldLabel,
 } from "../../../components/ui/field.tsx"
 import { Input } from "../../../components/ui/input.tsx"
+import { useEvoluQuery } from "../../../hooks/use-evolu-query.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
+import { AreaSelect, TableShapeChoice } from "./form-fields.tsx"
 
-/** Adds a table, as web's `NewTablePage`: validates both fields, inserts, goes back. */
+/**
+ * Adds a table, as web's `NewTablePage`: validates both fields, inserts, goes
+ * back. In Finito it also takes the table's area, the one whose "Add table"
+ * row opened it (`areaId`) to begin with, and its shape (catalog/0013,
+ * catalog/0014).
+ */
 export function NewTablePage() {
   const { t } = useTranslation()
   const runToast = useRunToast()
+  const areas = useEvoluQuery(areasQuery).data
+  const params = useLocalSearchParams<{ areaId?: string }>()
+  const [areaId, setAreaId] = useState(() => {
+    const parsed = AreaId.safeParse(params.areaId)
+    return parsed.success && areas.some((area) => area.id === parsed.data)
+      ? parsed.data
+      : null
+  })
+  const [shape, setShape] = useState<TableShape | null>(null)
   const [name, setName] = useState("")
   const [seatCount, setSeatCount] = useState("")
   const [nameError, setNameError] = useState<TranslationKey | null>(null)
@@ -46,6 +65,8 @@ export function NewTablePage() {
           deviceId: null,
           name: form.name,
           seatCount: form.seatCount,
+          areaId,
+          shape,
         })
       )
     })
@@ -105,6 +126,20 @@ export function NewTablePage() {
                   {seatCountError === null ? undefined : t(seatCountError)}
                 </FieldError>
               </Field>
+              {areas.length === 0 ? null : (
+                <AreaSelect
+                  areas={areas}
+                  value={areaId}
+                  disabled={pending}
+                  onChange={setAreaId}
+                />
+              )}
+              <TableShapeChoice
+                value={shape}
+                seatCount={/^\d+$/u.test(seatCount) ? Number(seatCount) : null}
+                disabled={pending}
+                onChange={setShape}
+              />
             </FieldGroup>
           </CardContent>
           <CardFooter justify="flex-end">

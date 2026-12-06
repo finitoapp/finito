@@ -9,7 +9,7 @@ tags: [catalog]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: settings/tables
-      TEXT: ${output.t["catalog.tables.title"]}
+      TEXT: ${output.t["catalog.tables.areasTitle"]}
 - assertVisible: ${output.t["catalog.tables.empty.title"]}
 - runFlow:
     file: ../../subflows/add-table.yaml
@@ -19,7 +19,7 @@ tags: [catalog]
 - assertVisible: Patio 1
 - assertVisible:
     text: .*4.*
-    below: ${output.t["catalog.tables.title"]}
+    below: ${output.t["catalog.tables.areasTitle"]}
 # Edit it, and see its generated code.
 - tapOn: Patio 1
 - extendedWaitUntil:
@@ -67,7 +67,7 @@ tags: [catalog]
     file: ../../subflows/reopen.yaml
     env:
       ROUTE: settings/tables
-      TEXT: ${output.t["catalog.tables.title"]}
+      TEXT: ${output.t["catalog.tables.areasTitle"]}
 - tapOn: Patio 2
 - extendedWaitUntil:
     visible: ${output.t["catalog.tables.form.title.edit"]}

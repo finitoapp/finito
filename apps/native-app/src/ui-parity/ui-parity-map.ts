@@ -2470,6 +2470,8 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
         "Finito heads the card from above with a Section, its description the Section's footnote (design/0005); web keeps both inside the card",
       FieldError:
         "native auto-saving InlineEditField components own validation messages; the web source also includes create-form FieldError parts",
+      VerticalNav:
+        "Finito only: the row opening the table's place on its area's plan (catalog/0014), under a Plan heading; web has no areas",
     },
   },
   {
@@ -2493,6 +2495,130 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     native: "src/features/catalog/tables/tables-page.tsx",
     web: ["apps/web-app/src/features/catalog/tables/tables-page.tsx"],
     status: "matched",
+    note: "Finito groups the tables into areas (catalog/0013); with no area it is web's flat list, a hint under it.",
+    allowedDifferences: {
+      FadeHeader:
+        "web's CatalogListPage draws the header around the list; Finito's page draws its own, titled Tables and areas",
+      Button:
+        "Add table and Add area under the header, each area's Plan, and the ⋯ of an area or a table",
+      VerticalNavShell:
+        "a card per area holding its tables and its Add table row, as web's CatalogEntityList holds its rows",
+      VerticalNavRow: "each table, opening its form, and an area's Add table",
+      DropdownMenu:
+        "the menu of an area or a table: Move up and Move down, as a category's in the catalog editor (catalog/0010)",
+      DropdownMenuTrigger: "the ⋯ of an area or a table",
+      DropdownMenuContent: "the menu of an area or a table",
+      DropdownMenuItem: "Move up and Move down",
+    },
+  },
+  {
+    native: "src/features/catalog/tables/new-area-page.tsx",
+    web: [],
+    note: "Finito only: adds an area tables are grouped into, its name and its room (catalog/0013, catalog/0014); the web app has no areas.",
+    status: "matched",
+    allowedDifferences: {
+      FadeHeader: "the screen's title, Add area",
+      Card: "the area's details, headed by a Section above it (design/0005)",
+      CardContent: "the name and the room's width and depth",
+      CardFooter: "Add area, as the new table form's footer",
+      FieldGroup: "the name and the room's width and depth",
+      Field: "the area's name",
+      FieldLabel: "the area's name",
+      Input: "the area's name",
+      FieldError: "an empty name or one over 255 characters",
+      Button: "Add area",
+    },
+  },
+  {
+    native: "src/features/catalog/tables/edit-area-page.tsx",
+    web: [],
+    note: "Finito only: one area, its name and room saved as changed, its plan drawn small with the way to the editor, and Delete keeping its tables (catalog/0013, catalog/0014); the web app has no areas.",
+    status: "matched",
+    allowedDifferences: {
+      FadeHeader: "the area's name as the screen's title",
+      Card: "the area's details, its room and its plan, each headed by a Section above it (design/0005)",
+      CardContent:
+        "the name, the room's width and depth, and the plan with its figures",
+      Button: "Edit plan and Delete area",
+    },
+  },
+  {
+    native: "src/features/catalog/tables/form-fields.tsx",
+    web: [],
+    note: "Finito only: the blocks the table and area forms share, a table's area and shape and an area's room size (catalog/0013, catalog/0014); the web app has no areas or shapes.",
+    status: "matched",
+    allowedDifferences: {
+      Field: "a table's area and shape, and each shape's choice card",
+      FieldLabel: "Area and Shape, and the label a choice card is",
+      FieldTitle: "each shape's name, and Width and Depth",
+      Select: "a table's area, or none",
+      SelectTrigger: "a table's area",
+      SelectValue: "a table's area",
+      SelectContent: "the areas and No area",
+      SelectGroup: "the areas and No area",
+      SelectItem: "each area, and No area",
+      RadioGroup: "a table's shape: square, round, rectangular",
+      RadioGroupItem: "each shape's choice card",
+      Button: "the room's width and depth, each stepped down and up",
+    },
+  },
+  {
+    native: "src/features/catalog/tables/plan-drawing.tsx",
+    web: [],
+    note: "Finito only: the icon of each table shape, a table with its chairs and an area's plan drawn small (catalog/0014); the web app has no floor plan.",
+    status: "matched",
+  },
+  {
+    native: "src/features/catalog/table-plan/table-plan-page.tsx",
+    web: [],
+    note: "Finito only: an area's floor plan editor (catalog/0014, catalog/0015), over the whole window beside the rail on a wide one (navigation/0015); the web app has no floor plan.",
+    status: "matched",
+    allowedDifferences: {
+      FadeHeader:
+        "the area's name over Floor plan, with undo, redo and the menu at its end; the title over an area deleted or never there",
+      NotFoundCard: "an area deleted or never there",
+      Button:
+        "undo, redo, the menu's trigger, the empty plan's Arrange automatically, and the phone's Unplaced and Add to the plan",
+      DropdownMenu: "the editor's further actions behind its menu button",
+      DropdownMenuTrigger: "the menu button at the header's end",
+      DropdownMenuContent:
+        "Arrange automatically, Number tables, Room size and Clear plan",
+      DropdownMenuItem:
+        "Arrange automatically, Number tables, Room size and Clear plan",
+      DropdownMenuSeparator: "sets Clear plan apart from the rest",
+      Dialog: "the phone's Add to the plan sheet",
+      DialogContent: "what can be added to the plan",
+      DialogHeader: "Add to the plan",
+      DialogTitle: "Add to the plan",
+    },
+  },
+  {
+    native: "src/features/catalog/table-plan/plan-canvas.tsx",
+    web: [],
+    note: "Finito only: the plan itself, its room, zones and tables drawn to scale and edited by touch (catalog/0014); the web app has no floor plan.",
+    status: "matched",
+    allowedDifferences: {
+      Button: "zoom out, zoom in and fit, over the plan's corner",
+    },
+  },
+  {
+    native: "src/features/catalog/table-plan/plan-panels.tsx",
+    web: [],
+    note: "Finito only: the plan editor's panels, the selection's inspector or docked sheet, what can be added, the checks and numbering (catalog/0014, catalog/0015); the web app has no floor plan.",
+    status: "matched",
+    allowedDifferences: {
+      Button:
+        "the steppers' − and +, turn, duplicate, place or take off the plan, delete, the table's form, the alignments and distributions, the presets, the zone, the unplaced tables, the checks' status and Show, and numbering's Left to right, Cancel and Apply",
+      ToggleGroup: "a table's shape: square, round, rectangular",
+      ToggleGroupItem: "each shape, by its icon",
+      Separator: "sets Delete table apart in the inspector",
+      Dialog: "the plan's issues",
+      DialogContent: "each issue with what it means and Show",
+      DialogHeader: "Plan check and the counts",
+      DialogTitle: "Plan check",
+      DialogDescription: "how many errors and warnings",
+      Input: "numbering's prefix",
+    },
   },
   {
     native: "src/features/settings/tax-rates/tax-rates-settings-page.tsx",
