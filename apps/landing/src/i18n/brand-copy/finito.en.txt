@@ -1,6 +1,15 @@
 app.name
 Finito
 
+landing.card.body
+Finito takes payment cards too. A card payment is recorded with all the others, so your day's takings stay in one place.
+
+landing.card.optional.body
+Keep your own terminal, Finito covers the other payments.
+
+landing.card.stage.phone.alt
+Finito on a phone confirming a received payment
+
 landing.closing.contact.body
 Leave an email or a phone number and we'll get in touch. We'll answer your questions, set Finito up with you and fine-tune it for your business, so payments run smoothly and securely.
 
@@ -89,6 +98,16 @@ landing.faq.catch.answer
 We're just starting out and learning. In time we'll need to charge for premium features, and we'd like to reward those who start using Finito with us now and help us shape it for merchants.
 
 Later on we plan to add optional card payments. From those transactions we'd like to keep a small part of the fee.
+
+landing.faq.card.answer
+Yes. Each card payment carries a 1% fee, and the terminal costs CZK 300 a month, free when your turnover is over CZK 100,000 a month. Card payments work on a phone too.
+
+None of this is required, though. If you already take cards another way, keep your setup and use Finito next to it for every other way of paying.
+
+landing.faq.catch.cardAnswer
+We're just starting out and learning. In time we'll need to charge for premium features, and we'd like to reward those who start using Finito with us now and help us shape it for merchants.
+
+Card payments are optional, and we keep a small part of their fee.
 
 landing.faq.eet.question
 Does Finito support the Czech EET 2.0 system?

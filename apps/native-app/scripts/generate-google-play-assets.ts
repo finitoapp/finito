@@ -37,7 +37,7 @@ import {
   scenarioShots,
   scenarios,
 } from "./screenshots/finito-scenarios.ts"
-import { startFinitoWeb } from "./screenshots/finito-web.ts"
+import { startScenarioWebs } from "./screenshots/finito-web.ts"
 
 /**
  * The listing's screenshot slots. Google Play takes up to eight per device,
@@ -336,7 +336,8 @@ async function run(): Promise<void> {
     await rm(outputDirectory, { recursive: true, force: true })
   }
 
-  await using web = await startFinitoWeb({
+  await using web = await startScenarioWebs({
+    switchio: selectedScenarios.some((scenario) => scenario.switchio === true),
     appDir,
     webDir: join(appDir, ".tmp/google-play-web"),
     webPort: env.PAYKY_GOOGLE_PLAY_WEB_PORT,
@@ -373,6 +374,7 @@ async function run(): Promise<void> {
       // A fresh app, onboarded anew, driven in the phone's viewport the
       // steps are written for.
       const context = await web.newContext({
+        switchio: scenario.switchio,
         language,
         viewport: phoneViewport,
         deviceScaleFactor,

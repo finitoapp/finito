@@ -19,13 +19,17 @@ import {
   createPayment,
   enterAmount,
   generateDemoData,
+  goBack,
   leaveBill,
   markCashPaid,
   openBillSummary,
+  openHome,
+  openPaymentMethods,
   openSettings,
   startNewBill,
   startTableBill,
   translate,
+  turnOnCardPayments,
 } from "./finito-steps.ts"
 
 /**
@@ -45,6 +49,12 @@ export type Shoot = (
  */
 export interface ScreenshotScenario {
   readonly name: ShotName
+  /**
+   * Runs on the e2e export with the fake SwitchioPay on at every load
+   * (`switchioOnEveryLoad`), where the card payment method can be turned on;
+   * the plain export has no SwitchioPay to offer it.
+   */
+  readonly switchio?: boolean
   /** Every shot `capture` takes, when it is more than the one named after it. */
   readonly shots?: ReadonlyArray<ShotName>
   readonly capture: (
@@ -84,14 +94,24 @@ export const scenarios: ReadonlyArray<ScreenshotScenario> = [
   },
   {
     name: "payment",
+    // The card among the methods on offer, the transfer's QR still showing.
+    switchio: true,
     async capture(page, language, shoot) {
       await completeOnboarding(page, language)
+      await openSettings(page, language)
+      await openPaymentMethods(page, language)
+      await turnOnCardPayments(page, language)
+      await goBack(page, language)
+      await openHome(page, language)
       await createPayment(page, language, paymentAmountByLanguage[language])
       await expect(
         page.getByRole("button", {
           name: translate(language, "paymentWait.copyQr"),
         })
       ).toBeEnabled()
+      // The tip's click leaves the pointer over the confirm button, pressed.
+      await page.mouse.move(0, 0)
+      await page.waitForTimeout(300)
       await shoot("payment")
     },
   },

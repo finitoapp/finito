@@ -393,6 +393,14 @@ describe("renderLandingDocument", () => {
     expect(renderSitemap()).not.toContain("landing/eet<")
   })
 
+  test("keeps card payments off Payky's home page", () => {
+    const body = renderLandingDocument(template, "cs").split("<body>")[1]
+
+    expect(body).not.toContain(resources.cs["landing.card.title"])
+    expect(body).not.toContain(resources.cs["landing.faq.card.question"])
+    expect(body).toContain(resources.cs["landing.faq.terminal.question"])
+  })
+
   test("leads from the footer of every landing page to the privacy policy", () => {
     const link = `href="/landing/en/privacy"`
 

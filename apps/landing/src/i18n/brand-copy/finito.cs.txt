@@ -1,6 +1,15 @@
 app.name
 Finito
 
+landing.card.body
+Finito přijme i platební kartu. Platba kartou se zapíše k ostatním platbám, takže celou denní tržbu máte pohromadě.
+
+landing.card.optional.body
+Svůj terminál si nechte, Finito pokryje ostatní platby.
+
+landing.card.stage.phone.alt
+Finito v mobilu potvrzuje přijatou platbu
+
 landing.closing.contact.body
 Nechte nám e-mail nebo telefon a ozveme se. Zodpovíme vaše dotazy, Finito s vámi nastavíme a vyladíme ho pro váš provoz, aby placení běželo hladce a bezpečně.
 
@@ -84,6 +93,11 @@ Spropitné, které patří podniku, se počítá do tržby. Pokud patří zaměs
 
 landing.eet.setup.title
 V aplikaci Finito to nastavíte za pár minut
+
+landing.faq.card.answer
+Ano. Z každé platby kartou je poplatek 1 % a terminál stojí 300 Kč měsíčně, při obratu nad 100 000 Kč měsíčně je zdarma. Kartou se dá platit i na mobilu.
+
+Nic z toho ale není podmínkou. Pokud už platby kartou přijímáte jinak, nechte si své řešení a Finito používejte vedle něj na všechny ostatní způsoby placení.
 
 landing.faq.eet.question
 Podporuje Finito EET 2.0?

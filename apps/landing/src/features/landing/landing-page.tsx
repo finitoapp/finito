@@ -27,6 +27,7 @@ import {
   landingTechPaths,
   landingTerminalPaths,
 } from "@/core/landing-site.ts"
+import { LandingCardPayments } from "@/features/landing/landing-card-payments.tsx"
 import {
   LandingClosing,
   LandingDownload,
@@ -97,11 +98,18 @@ const moreItems: ReadonlyArray<IconItem> = [
   },
 ]
 
-/** Also the prerendered page's FAQ structured data (landing/0002). */
+/**
+ * Also the prerendered page's FAQ structured data (landing/0002). The landing
+ * that documents the card terminal, Finito's, answers what card payments cost
+ * instead of saying they are still to come (landing/0017).
+ */
 export const faqItems: ReadonlyArray<FaqItem> = [
   {
     question: "landing.faq.catch.question",
-    answer: "landing.faq.catch.answer",
+    answer:
+      landingTerminalPaths === undefined
+        ? "landing.faq.catch.answer"
+        : "landing.faq.catch.cardAnswer",
   },
   {
     question: "landing.faq.money.question",
@@ -111,10 +119,15 @@ export const faqItems: ReadonlyArray<FaqItem> = [
     question: "landing.faq.eet.question",
     answer: "landing.faq.eet.answer",
   },
-  {
-    question: "landing.faq.terminal.question",
-    answer: "landing.faq.terminal.answer",
-  },
+  landingTerminalPaths === undefined
+    ? {
+        question: "landing.faq.terminal.question",
+        answer: "landing.faq.terminal.answer",
+      }
+    : {
+        question: "landing.faq.card.question",
+        answer: "landing.faq.card.answer",
+      },
 ]
 
 export const githubUrl = "https://github.com/finitoapp/finito"
@@ -393,6 +406,7 @@ export function LandingPage({ language }: { readonly language: Language }) {
       <LandingHero />
       <LandingFeatureStory />
       <NotNeeded />
+      <LandingCardPayments />
       <More />
       <LandingDownload />
       <Faq items={faqItems} />

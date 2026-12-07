@@ -2,12 +2,14 @@ import type { LucideIcon } from "lucide-react"
 import {
   ArrowDownIcon,
   BanknoteIcon,
+  CreditCardIcon,
   LandmarkIcon,
   PlayIcon,
   ZapIcon,
 } from "lucide-react"
 import { type PointerEvent, useId } from "react"
 import { buttonVariants } from "@/components/ui/button.tsx"
+import { landingTerminalPaths } from "@/core/landing-site.ts"
 import {
   mockupBoxStyle,
   mockupHeight,
@@ -42,6 +44,17 @@ const nodes: ReadonlyArray<StageNode> = [
   { icon: LandmarkIcon, label: "landing.stage.transfer", x: 22, y: 5 },
   { icon: BanknoteIcon, label: "landing.stage.cash", x: 14, y: 97 },
   { icon: ZapIcon, label: "landing.stage.bitcoin", x: 97, y: 62 },
+  // Where the landing documents the card terminal, Finito's (landing/0017).
+  ...(landingTerminalPaths === undefined
+    ? []
+    : [
+        {
+          icon: CreditCardIcon,
+          label: "landing.stage.card",
+          x: 8,
+          y: 52,
+        } as const,
+      ]),
 ]
 
 /** The ways to pay, each sending a spark of light into the phone. */

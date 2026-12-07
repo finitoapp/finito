@@ -494,13 +494,12 @@ export async function goBack(
 }
 
 /**
- * Turns the "Payment card" method on in Settings › Payment methods (if it
- * is not on yet) and
- * drags it to the top of the list, so the payment screen opens on it, as the
- * Maestro `enable-card` subflow (which leaves the order alone). Starts and
- * ends on the payment methods.
+ * Turns the "Payment card" method on in Settings › Payment methods, if it is
+ * not on yet, as the Maestro `enable-card` subflow: last in the list, so the
+ * payment screen still opens on the first method. Needs the fake SwitchioPay
+ * (`switchioOnEveryLoad`). Starts and ends on the payment methods.
  */
-export async function enableCardPayments(
+export async function turnOnCardPayments(
   page: Page,
   language: DocumentationLanguage
 ): Promise<void> {
@@ -510,6 +509,18 @@ export async function enableCardPayments(
   await expect(enabled).toBeEnabled()
   if (!(await enabled.isChecked())) await enabled.click()
   await expect(enabled).toBeChecked()
+}
+
+/**
+ * Turns the "Payment card" method on (`turnOnCardPayments`) and drags it to
+ * the top of the list, so the payment screen opens on it. Starts and ends on
+ * the payment methods.
+ */
+export async function enableCardPayments(
+  page: Page,
+  language: Language
+): Promise<void> {
+  await turnOnCardPayments(page, language)
 
   const card = translate(
     language,
