@@ -1,12 +1,13 @@
 import { router } from "expo-router"
 import ArrowLeft from "lucide-react-native/icons/arrow-left"
+import Pencil from "lucide-react-native/icons/pencil"
 import X from "lucide-react-native/icons/x"
 import { type ReactNode, useContext } from "react"
 import { Animated } from "react-native"
 import { Text, View, XStack } from "tamagui"
 import { useDetailDialog } from "../core/master-pane.ts"
 import { useTranslation } from "../hooks/use-translation.ts"
-import { control, fontSize, fontWeight } from "../theme/tokens.ts"
+import { control, fontSize, fontWeight, radius } from "../theme/tokens.ts"
 import {
   ScreenDialogHeader,
   ScreenGapContext,
@@ -15,6 +16,11 @@ import {
 } from "./screen.tsx"
 import { Button } from "./ui/button.tsx"
 import { Icon } from "./ui/icon.tsx"
+import {
+  type PressFillColors,
+  pressFillClause,
+  useFastTransition,
+} from "./ui/press-fill.tsx"
 
 /**
  * Back to the previous screen, or home when this one was opened cold: the
@@ -60,8 +66,56 @@ const hiddenOffset = -10_000
  */
 const headerGap = 16
 
+/** A title that can be renamed: pressing it calls `onPress`. */
+export interface TitleEdit {
+  /** Already translated, the button's name. */
+  readonly label: string
+  readonly onPress: () => void
+}
+
+const titleEditFill = {
+  rest: "transparent",
+  pressed: "neutral-soft",
+} as const satisfies PressFillColors
+
+/**
+ * The title as it is, or with `edit` a button around it with a small muted
+ * pencil after it, as web's renamable bill title.
+ */
+export function EditableTitle({
+  edit,
+  children,
+}: {
+  readonly edit: TitleEdit | undefined
+  readonly children: ReactNode
+}) {
+  const transition = useFastTransition()
+  if (edit === undefined) return children
+  return (
+    <XStack
+      role="button"
+      aria-label={edit.label}
+      cursor="web:pointer"
+      onPress={edit.onPress}
+      items="center"
+      gap={4}
+      px={8}
+      mx={-8}
+      rounded={radius.md}
+      bg={pressFillClause(titleEditFill)}
+      transition={transition}
+    >
+      <View shrink={1} minW={0}>
+        {children}
+      </View>
+      <Icon icon={Pencil} size={14} color="muted-foreground" />
+    </XStack>
+  )
+}
+
 export function FadeHeader({
   title,
+  titleEdit,
   subtitle,
   startAddon,
   endAddon,
@@ -69,6 +123,8 @@ export function FadeHeader({
 }: {
   /** Already translated. */
   readonly title?: string
+  /** Makes the title a button that renames what it names. */
+  readonly titleEdit?: TitleEdit
   /** A muted second line under the title, as web's bill header has. */
   readonly subtitle?: string
   /** Replaces the back button; `null` leaves the slot empty. */
@@ -87,16 +143,18 @@ export function FadeHeader({
       <ScreenDialogHeader>
         <XStack items="center" gap={8} pl={24} pr={12} pt={16} pb={8}>
           <View flex={1} minW={0} gap={4}>
-            <Text
-              fontSize={fontSize.lg}
-              lineHeight={fontSize.lg}
-              fontWeight={fontWeight.semibold}
-              numberOfLines={1}
-              role="heading"
-              aria-level={2}
-            >
-              {title}
-            </Text>
+            <EditableTitle edit={titleEdit}>
+              <Text
+                fontSize={fontSize.lg}
+                lineHeight={fontSize.lg}
+                fontWeight={fontWeight.semibold}
+                numberOfLines={1}
+                role="heading"
+                aria-level={2}
+              >
+                {title}
+              </Text>
+            </EditableTitle>
             {subtitle === undefined ? null : (
               <Text
                 fontSize={fontSize.sm}
@@ -141,18 +199,20 @@ export function FadeHeader({
         )}
       </View>
       <View flex={1} items="center">
-        <Text
-          text="center"
-          fontSize={fontSize.sm}
-          lineHeight={fontSize.sm}
-          fontWeight={fontWeight.bold}
-          color="muted-foreground"
-          numberOfLines={1}
-          role="heading"
-          aria-level={2}
-        >
-          {title}
-        </Text>
+        <EditableTitle edit={titleEdit}>
+          <Text
+            text="center"
+            fontSize={fontSize.sm}
+            lineHeight={fontSize.sm}
+            fontWeight={fontWeight.bold}
+            color="muted-foreground"
+            numberOfLines={1}
+            role="heading"
+            aria-level={2}
+          >
+            {title}
+          </Text>
+        </EditableTitle>
         {subtitle === undefined ? null : (
           <Text
             fontSize={fontSize.xs}

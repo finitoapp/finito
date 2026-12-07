@@ -49,6 +49,16 @@ export const csBill = {
   "bill.locked": "Tento účet čeká na platbu, teď ho nelze upravovat.",
   "bill.locked.viewPayment": "Zobrazit platbu",
   "bill.locked.viewPayment.numbered": "Zobrazit platbu {number}",
+  "bill.rename.open": "Pojmenovat účet",
+  "bill.rename.title": "Pojmenovat účet",
+  "bill.rename.description":
+    "Podle jména účet rychle najdete na stolech i v historii.",
+  "bill.rename.label": "Název",
+  "bill.rename.hint": "Prázdné pole vrátí číslo účtu.",
+  "bill.rename.clear": "Vymazat",
+  "bill.rename.save": "Uložit",
+  "bill.rename.cancel": "Zrušit",
+  "bill.rename.failed": "Účet se nepodařilo přejmenovat.",
   "bill.scan.collision.description":
     "Tomuto kódu odpovídá více položek. Vyberte tu, kterou jste chtěli přidat.",
   "bill.scan.collision.title": "Odpovídá více položek",

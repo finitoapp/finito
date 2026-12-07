@@ -82,7 +82,11 @@ import {
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { styled, Text, useTheme, View, XStack, YStack } from "tamagui"
-import { FadeHeader, goBack } from "../../components/fade-header.tsx"
+import {
+  EditableTitle,
+  FadeHeader,
+  goBack,
+} from "../../components/fade-header.tsx"
 import {
   LibraryPictureFill,
   libraryPictureUrlReader,
@@ -155,6 +159,7 @@ import {
 } from "../shared/use-bill-state.ts"
 import { billGridQuery, billPageQueries } from "../shared/use-preload-bill.ts"
 import { AssignTableDialog } from "./assign-table-dialog.tsx"
+import { BillRenameDialog } from "./bill-rename-dialog.tsx"
 import { BillScanView } from "./bill-scan-view.tsx"
 import { CreateCatalogItemDialog } from "./create-catalog-item-dialog.tsx"
 import { buildItemGridRows, itemGridColumns } from "./item-grid-rows.ts"
@@ -305,6 +310,11 @@ function BillPage({
         bill === undefined
           ? t("bill.title")
           : (bill.label ?? t("bill.list.label", { number: bill.displayNumber }))
+      }
+      naming={
+        bill === undefined
+          ? undefined
+          : { label: bill.label, displayNumber: bill.displayNumber }
       }
       currency={bill?.currency ?? getFiatCurrency(settings)}
       tipsEnabled={settings?.tipsEnabled === sqliteTrue}
@@ -459,6 +469,7 @@ function BillCart({
   tableName,
   onTableSeedChange,
   title,
+  naming,
   currency,
   tipsEnabled,
   summaries,
@@ -476,6 +487,10 @@ function BillCart({
   readonly tableName: string | undefined
   readonly onTableSeedChange: (tableId: TableId | null) => void
   readonly title: string
+  /** The bill's name and number once its row exists: the title renames it. */
+  readonly naming:
+    | { readonly label: string | null; readonly displayNumber: number }
+    | undefined
   readonly currency: FiatCurrency
   readonly tipsEnabled: boolean
   readonly summaries: ReadonlyArray<BillLineSummary>
@@ -488,6 +503,16 @@ function BillCart({
   const locale = useLocale()
   const theme = useTheme()
   const insets = useSafeAreaInsets()
+  const [renaming, setRenaming] = useState(false)
+  const titleEdit =
+    naming === undefined
+      ? undefined
+      : { label: t("bill.rename.open"), onPress: () => setRenaming(true) }
+  // A named bill keeps its number in the subtitle (payment/0037).
+  const numberLabel =
+    naming === undefined || naming.label === null
+      ? undefined
+      : t("bill.list.label", { number: naming.displayNumber })
   // Web's `lg`: the summary moves into a side panel beside the items, on the
   // web and on a wide Android tablet alike.
   const wide = useWideWindow()
@@ -849,8 +874,9 @@ function BillCart({
           {wide ? null : (
             <FadeHeader
               title={title}
+              titleEdit={titleEdit}
               subtitle={
-                [tableName, opened]
+                [numberLabel, tableName, opened]
                   .filter((part) => part !== undefined)
                   .join(" · ") || undefined
               }
@@ -1062,17 +1088,19 @@ function BillCart({
                   justify="space-between"
                   gap={8}
                 >
-                  <YStack flex={1} minW={0}>
-                    <Text
-                      role="heading"
-                      aria-level={2}
-                      fontSize={fontSize.lg}
-                      lineHeight={fontSize.lg}
-                      fontWeight={fontWeight.semibold}
-                      numberOfLines={1}
-                    >
-                      {title}
-                    </Text>
+                  <YStack flex={1} minW={0} items="flex-start">
+                    <EditableTitle edit={titleEdit}>
+                      <Text
+                        role="heading"
+                        aria-level={2}
+                        fontSize={fontSize.lg}
+                        lineHeight={fontSize.lg}
+                        fontWeight={fontWeight.semibold}
+                        numberOfLines={1}
+                      >
+                        {title}
+                      </Text>
+                    </EditableTitle>
                     {/* Only when it opened, as web's: the table button names the table. */}
                     {opened === undefined ? null : (
                       <Text
@@ -1081,7 +1109,9 @@ function BillCart({
                         color="muted-foreground"
                         numberOfLines={1}
                       >
-                        {opened}
+                        {[numberLabel, opened]
+                          .filter((part) => part !== undefined)
+                          .join(" · ")}
                       </Text>
                     )}
                   </YStack>
@@ -1442,6 +1472,15 @@ function BillCart({
         pending={split.pending}
         onConfirm={(input) => void split.split(input)}
       />
+      {naming === undefined ? null : (
+        <BillRenameDialog
+          billId={billId}
+          label={naming.label}
+          displayNumber={naming.displayNumber}
+          open={renaming}
+          onOpenChange={setRenaming}
+        />
+      )}
     </SafeAreaView>
   )
 }

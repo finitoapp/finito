@@ -11,6 +11,7 @@ import {
 import {
   type FiatCurrency,
   type Integer,
+  NonEmptyString255,
   NonNegativeInteger,
   type TimestampMs,
 } from "../shared/schema.ts"
@@ -431,3 +432,13 @@ export const hasPendingPayment = (
   now: Date
 ): boolean =>
   derivePendingPaymentIds(payments, claimedPaymentIds, now).length > 0
+
+/**
+ * The name a bill is stored under from what the staff typed: trimmed and cut
+ * to 255 characters, and `null`, the bill's number, when nothing is left
+ * (payment/0037).
+ */
+export const normalizeBillLabel = (input: string): NonEmptyString255 | null => {
+  const trimmed = input.trim().slice(0, 255).trim()
+  return trimmed === "" ? null : NonEmptyString255(trimmed)
+}

@@ -67,6 +67,7 @@ import {
   ChevronDown,
   Eraser,
   Minus,
+  Pencil,
   Plus,
   Redo2,
   ScanLineIcon,
@@ -106,6 +107,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible.tsx"
 import { AssignTableDialog } from "@/features/bill/assign-table-dialog.tsx"
+import { BillRenameDialog } from "@/features/bill/bill-rename-dialog.tsx"
 import { BillScanView } from "@/features/bill/bill-scan-view.tsx"
 import {
   ItemBrickGridSkeleton,
@@ -239,14 +241,34 @@ export function BillPage({
     }
   )
 
+  const [renameOpen, setRenameOpen] = useState(false)
   const title =
     bill === undefined
-      ? undefined
+      ? t("bill.title")
       : (bill.label ?? t("bill.list.label", { number: bill.displayNumber }))
+  // Renaming needs the row, so the cart's title becomes a button only once
+  // the first item has created it (payment/0037).
+  const renameTitle =
+    bill === undefined ? (
+      title
+    ) : (
+      <button
+        type="button"
+        aria-label={t("bill.rename.open")}
+        className="inline-flex max-w-full items-center gap-1.5 rounded-md align-bottom outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        onClick={() => setRenameOpen(true)}
+      >
+        <span className="truncate">{title}</span>
+        <Pencil className="size-3.5 shrink-0 text-muted-foreground" />
+      </button>
+    )
+  // A named bill keeps its number under the name.
+  const numberLabel =
+    bill === undefined || bill.label === null
+      ? undefined
+      : t("bill.list.label", { number: bill.displayNumber })
   const { tableName, opened } = useBillSubtitleParts(bill, pendingTableId)
-  const subtitleParts = [tableName, opened].filter((part) => part !== undefined)
-  const subtitle =
-    subtitleParts.length === 0 ? undefined : subtitleParts.join(" · ")
+  const subtitle = joinSubtitle([numberLabel, tableName, opened])
 
   // Owned here rather than by the cart, which the closed bill unmounts.
   const finishBill = useFinishBill(billId)
@@ -274,8 +296,8 @@ export function BillPage({
     titleInPanel = true
     content = (
       <BillCartView
-        title={title ?? t("bill.title")}
-        openedAt={opened}
+        title={renameTitle}
+        subtitle={joinSubtitle([numberLabel, opened])}
         billId={billId}
         billExists={bill !== undefined}
         currency={bill?.currency ?? fallbackCurrency}
@@ -302,13 +324,29 @@ export function BillPage({
 
   return (
     <BillPageLayout
-      title={title}
+      title={titleInPanel ? renameTitle : title}
       subtitle={subtitle}
       titleInPanel={titleInPanel}
     >
       {content}
+      {bill === undefined ? null : (
+        <BillRenameDialog
+          billId={bill.id}
+          label={bill.label}
+          displayNumber={bill.displayNumber}
+          open={renameOpen}
+          onOpenChange={setRenameOpen}
+        />
+      )}
     </BillPageLayout>
   )
+}
+
+const joinSubtitle = (
+  parts: ReadonlyArray<string | undefined>
+): string | undefined => {
+  const present = parts.filter((part) => part !== undefined)
+  return present.length === 0 ? undefined : present.join(" · ")
 }
 
 /**
@@ -348,8 +386,7 @@ function useBillSubtitleParts(
  * renders through this single frame, so the header — and its always-visible
  * link to saved carts — can never be left out of one state by accident.
  * `title` shows the bill's own label (falling back to its number) once one
- * exists; before that, and for the not-found/closed messages, it falls
- * back to the generic "Bill" title.
+ * exists; before that it is the generic "Bill" title.
  */
 function BillPageLayout({
   title,
@@ -357,7 +394,7 @@ function BillPageLayout({
   titleInPanel,
   children,
 }: {
-  readonly title?: string
+  readonly title: ReactNode
   readonly subtitle?: string
   /**
    * On a large monitor the cart's side panel heads itself with the title
@@ -366,8 +403,6 @@ function BillPageLayout({
   readonly titleInPanel: boolean
   readonly children: ReactNode
 }) {
-  const { t } = useTranslation()
-
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {/* The fixed header is a line taller with a subtitle. */}
@@ -382,7 +417,7 @@ function BillPageLayout({
         className={titleInPanel ? "lg:hidden" : "lg:max-w-none lg:px-6"}
         title={
           <>
-            <span className="block">{title ?? t("bill.title")}</span>
+            <span className="block">{title}</span>
             {subtitle === undefined ? null : (
               <span className="block truncate text-sm font-normal text-muted-foreground">
                 {subtitle}
@@ -521,7 +556,7 @@ interface SharedCartViewProps {
 
 function BillCartView({
   title,
-  openedAt,
+  subtitle,
   billId,
   billExists,
   currency,
@@ -541,9 +576,9 @@ function BillCartView({
   finishPending,
 }: {
   /** The bill's heading, which the side panel shows on a large monitor. */
-  readonly title: string
-  /** When the bill was opened, under the side panel's title. */
-  readonly openedAt: string | undefined
+  readonly title: ReactNode
+  /** Its number when named, and when it was opened, under the side panel's title. */
+  readonly subtitle: string | undefined
   readonly billId: BillId
   /** Whether `billId`'s row has been written to Evolu yet. */
   readonly billExists: boolean
@@ -1084,9 +1119,9 @@ function BillCartView({
             <div className="hidden items-start justify-between gap-2 pt-4 lg:flex">
               <div className="min-w-0">
                 <p className="truncate text-lg font-semibold">{title}</p>
-                {openedAt === undefined ? null : (
+                {subtitle === undefined ? null : (
                   <p className="truncate text-sm text-muted-foreground">
-                    {openedAt}
+                    {subtitle}
                   </p>
                 )}
               </div>

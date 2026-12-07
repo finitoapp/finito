@@ -50,6 +50,16 @@ export const skBill = {
   "bill.locked": "Tento účet čaká na platbu, teraz ho nemožno upravovať.",
   "bill.locked.viewPayment": "Zobraziť platbu",
   "bill.locked.viewPayment.numbered": "Zobraziť platbu {number}",
+  "bill.rename.open": "Pomenovať účet",
+  "bill.rename.title": "Pomenovať účet",
+  "bill.rename.description":
+    "Podľa mena účet rýchlo nájdete na stoloch aj v histórii.",
+  "bill.rename.label": "Názov",
+  "bill.rename.hint": "Prázdne pole vráti číslo účtu.",
+  "bill.rename.clear": "Vymazať",
+  "bill.rename.save": "Uložiť",
+  "bill.rename.cancel": "Zrušiť",
+  "bill.rename.failed": "Účet sa nepodarilo premenovať.",
   "bill.scan.collision.description":
     "Tomuto kódu zodpovedá viac položiek. Vyberte tú, ktorú ste chceli pridať.",
   "bill.scan.collision.title": "Zodpovedá viac položiek",

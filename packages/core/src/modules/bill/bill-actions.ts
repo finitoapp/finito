@@ -79,7 +79,11 @@ import {
 } from "./bill-guards.ts"
 import { lastBillDisplayNumberQuery, openBillsQuery } from "./bill-queries.ts"
 import type { BillId } from "./bill-types.ts"
-import { deriveZeroBillRefusal, type ZeroBillRefusal } from "./bill-utils.ts"
+import {
+  deriveZeroBillRefusal,
+  normalizeBillLabel,
+  type ZeroBillRefusal,
+} from "./bill-utils.ts"
 
 const createBillLineSummaryMissingError = defineError(
   "BillLineSummaryMissing"
@@ -216,6 +220,36 @@ export const assignBillToTable =
           id: input.id,
           tableId: input.tableId,
         },
+        { ...options, owner: evoluOwner }
+      )
+    )
+
+    return ok(input.id)
+  }
+/** `renameBill`'s refusals: the editing guard's (`requireEditableBill`). */
+export type RenameBillError =
+  | BillNotFoundError
+  | BillStatusNotAllowedError
+  | BillLockedError
+/**
+ * Names an open bill as the staff typed it, or gives it back its number when
+ * nothing is left after `normalizeBillLabel` (payment/0037).
+ */
+export const renameBill =
+  (input: {
+    readonly id: BillId
+    readonly label: string
+  }): Task<BillId, RenameBillError, EvoluDep & EvoluOwnerDep & DateDep> =>
+  async (run) => {
+    const billResult = await run(requireEditableBill(input.id))
+    if (!billResult.ok) return billResult
+
+    const { evoluOwner } = run.deps
+
+    await runMutationWithCompletion((options) =>
+      run.deps.evolu.update(
+        "bill",
+        { id: input.id, label: normalizeBillLabel(input.label) },
         { ...options, owner: evoluOwner }
       )
     )
