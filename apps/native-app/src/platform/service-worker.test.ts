@@ -17,7 +17,7 @@ const createListeners = () => {
   }
 }
 
-const setUp = () => {
+const setUp = ({ controlled = true } = {}) => {
   const calls: string[] = []
   const workboxEvents = createListeners()
   const workbox: ServiceWorkerHandle = {
@@ -40,6 +40,7 @@ const setUp = () => {
   }
   const page: ServiceWorkerPage = {
     document,
+    isControlled: () => controlled,
     reload: () => calls.push("reload"),
   }
   const offers: Array<() => void> = []
@@ -64,6 +65,13 @@ describe("watchServiceWorker", () => {
     expect(calls).toEqual(["register", "skipWaiting"])
     workboxEvents.emit("controlling")
     expect(calls).toEqual(["register", "skipWaiting", "reload"])
+  })
+
+  it("offers nothing to a page the worker does not control", () => {
+    const { offers, workboxEvents } = setUp({ controlled: false })
+
+    workboxEvents.emit("waiting")
+    expect(offers).toHaveLength(0)
   })
 
   it("looks for a new worker when the app comes back and every hour", () => {

@@ -14,7 +14,10 @@ export function PwaUpdateToast() {
   } = useRegisterSW()
 
   useEffect(() => {
-    if (!needRefresh) {
+    // A page the worker does not control (a hard reload) came from the
+    // network, newer than the waiting worker, and vite-plugin-pwa reloads
+    // only a page that was controlled when it registered.
+    if (!needRefresh || navigator.serviceWorker.controller === null) {
       return
     }
 

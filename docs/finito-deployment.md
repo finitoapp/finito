@@ -45,7 +45,9 @@ serves. `src/platform/service-worker.web.ts` registers it (not in Expo's dev
 server or the e2e exports); a new deployment's worker waits until the
 "new version" panel above a tab's root screen (`PwaUpdateBanner`) is
 accepted, which reloads the app, or until every window of it is closed, and
-the app looks for one whenever it returns to the foreground and hourly.
+the app looks for one whenever it returns to the foreground and hourly. A page
+the worker does not control, after a hard reload, came from the network and is
+offered nothing: taking a worker over would not reload it.
 Should a precache ever serve a shell whose chunks fail, the error screen's
 "Clear cache and reload" unregisters the worker and deletes its caches. Once
 the device holds an onboarded account the app asks the browser to keep its
