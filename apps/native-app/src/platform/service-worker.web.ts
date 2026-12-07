@@ -20,6 +20,8 @@ export interface ServiceWorkerPage {
     ) => void
     readonly visibilityState: DocumentVisibilityState
   }
+  /** Whether the worker serves this page: a hard reload bypasses it. */
+  readonly isControlled: () => boolean
   readonly reload: () => void
 }
 
@@ -39,6 +41,7 @@ export function registerServiceWorker(
   if (!("serviceWorker" in navigator)) return
   watchServiceWorker(onUpdate, new Workbox("/sw.js"), {
     document,
+    isControlled: () => navigator.serviceWorker.controller !== null,
     reload: () => window.location.reload(),
   })
 }
@@ -61,6 +64,12 @@ export function watchServiceWorker(
   }
   // Also fires when the worker was already waiting before this load.
   workbox.addEventListener("waiting", () => {
+    // A page the worker does not control (a hard reload) came from the
+    // network, newer than a worker already waiting, and taking a worker over
+    // fires no `controlling` in it, so `apply` would never reload.
+    // ponytail: such a page is offered no update found later either; the next
+    // ordinary reload is controlled again.
+    if (!page.isControlled()) return
     onUpdate(() => {
       workbox.addEventListener("controlling", page.reload)
       workbox.messageSkipWaiting()
