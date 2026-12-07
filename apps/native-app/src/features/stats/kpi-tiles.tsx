@@ -1,11 +1,9 @@
 import { numberFormat } from "@payky/app-shared/number-format"
-import type { StatsRange } from "@payky/core/modules/sales-stats/sales-stats-types"
 import {
   type SalesKpis,
   statsDelta,
 } from "@payky/core/modules/sales-stats/sales-stats-utils"
 import { type Currency, Integer } from "@payky/core/modules/shared/schema"
-import { startOfDay, subMilliseconds } from "date-fns"
 import ArrowDown from "lucide-react-native/icons/arrow-down"
 import ArrowUp from "lucide-react-native/icons/arrow-up"
 import { useState } from "react"
@@ -20,26 +18,6 @@ import { Icon } from "../../components/ui/icon.tsx"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
 import { edge } from "../../theme/tokens.ts"
-
-/**
- * A range for the caption under the period: whole days as dates, a to-date
- * range (it stops at the same time a week or month earlier) with its end time.
- */
-export const formatStatsRange = (range: StatsRange, locale: string) => {
-  const from = new Date(range.fromIso)
-  const to = new Date(range.toIso)
-  const wholeDays = startOfDay(to).getTime() === to.getTime()
-  const format = new Intl.DateTimeFormat(
-    locale,
-    wholeDays
-      ? { dateStyle: "medium" }
-      : { dateStyle: "medium", timeStyle: "short" }
-  )
-  // Hermes has no `Intl.DateTimeFormat.formatRange`: join the two ends.
-  const start = format.format(from)
-  const end = format.format(wholeDays ? subMilliseconds(to, 1) : to)
-  return start === end ? start : `${start} – ${end}`
-}
 
 interface Tile {
   readonly label: string

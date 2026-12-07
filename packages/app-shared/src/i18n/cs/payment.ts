@@ -61,6 +61,11 @@ export const csPayment = {
   "paymentDetail.eet.unsupported":
     "EET přijímá jen tržby v korunách, proto tato tržba nebyla odeslána.",
   "paymentDetail.eet.warning": "Varování EET {code}",
+  "paymentDetail.eetLog.extra": "Doplatek {amount}",
+  "paymentDetail.eetLog.reversal": "Storno {amount}",
+  "paymentDetail.eetLog.sale": "Tržba {amount}",
+  "paymentDetail.eetLog.showAll": "Zobrazit vše ({count})",
+  "paymentDetail.eetLog.title": "Komunikace s EET",
   "paymentDetail.number": "Platba č. {number}",
   "paymentDetail.refunds.action": "Vrátit peníze",
   "paymentDetail.refunds.method.cashRegister": "Z pokladny",

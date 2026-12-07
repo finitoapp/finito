@@ -39,6 +39,7 @@ export const eetSettingsQuery = createQuery((db) =>
       "eetSettings.establishmentId",
       "eetSettings.certificateId",
       "eetSettings.tipOwner",
+      "eetSettings.logSyncEnabled",
       "eetCertificate.eic",
       "eetCertificate.description",
       "eetCertificate.validFrom",

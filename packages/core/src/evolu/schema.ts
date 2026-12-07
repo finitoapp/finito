@@ -50,6 +50,7 @@ import {
 } from "../modules/catalog-item/catalog-item.ts"
 import { device, deviceIndexes } from "../modules/device/device.ts"
 import {
+  eetAttempt,
   eetCertificate,
   eetIndexes,
   eetReversal,
@@ -229,6 +230,8 @@ export const AppSchema = {
   offerLine,
   // Under the account's reservation owner only (modules/reservation/reservation.ts).
   reservation,
+  // Under the account's EET log owner only (modules/eet/eet.ts).
+  eetAttempt,
 } as const
 
 export const createQuery = createQueryBuilder(AppSchema)

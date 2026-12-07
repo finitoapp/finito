@@ -1,4 +1,4 @@
-import { sqliteTrue, testCreateRun } from "@evolu/common"
+import { sqliteFalse, sqliteTrue, testCreateRun } from "@evolu/common"
 import { describe, expect, test } from "vitest"
 
 import { createQuery } from "../../evolu/schema.ts"
@@ -25,6 +25,7 @@ import {
   enableEet,
   retryEetSale,
   saveEetEstablishmentId,
+  saveEetLogSyncEnabled,
   saveEetTipOwner,
   selectEetEnvironment,
   sendEetTestMessage,
@@ -137,6 +138,27 @@ describe("enableEet", () => {
     await expect
       .poll(() => context.deps.evolu.loadQuery(eetSettingsQuery))
       .toMatchObject([{ enabledAt: null }])
+  })
+})
+
+describe("saveEetLogSyncEnabled", () => {
+  test("switches the log's sync for the account, off until it is set", async () => {
+    await using context = await createEetTestContext()
+    await configureEet(context)
+    await using run = testCreateRun(context.deps)
+    await expect(
+      context.deps.evolu.loadQuery(eetSettingsQuery)
+    ).resolves.toMatchObject([{ logSyncEnabled: null }])
+
+    await run.ok(saveEetLogSyncEnabled(true))
+    await expect(
+      context.deps.evolu.loadQuery(eetSettingsQuery)
+    ).resolves.toMatchObject([{ logSyncEnabled: sqliteTrue }])
+
+    await run.ok(saveEetLogSyncEnabled(false))
+    await expect(
+      context.deps.evolu.loadQuery(eetSettingsQuery)
+    ).resolves.toMatchObject([{ logSyncEnabled: sqliteFalse }])
   })
 })
 

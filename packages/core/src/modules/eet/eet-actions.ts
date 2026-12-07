@@ -3,6 +3,7 @@ import {
   type LockManagerDep,
   type MutationOptions,
   ok,
+  type SqliteBoolean,
   sqliteFalse,
   sqliteTrue,
   type Task,
@@ -39,10 +40,10 @@ import {
   type FiatCurrency,
   Integer,
   NonEmptyString255,
-  NonEmptyStringSchema,
   NonNegativeInteger,
   TimestampMs,
 } from "../shared/schema.ts"
+import { submitEetAttempt } from "./eet-attempt-actions.ts"
 import {
   eetReversalByIdQuery,
   eetReversalsByPaymentIdQuery,
@@ -82,6 +83,8 @@ import {
   parseEetDateTime,
   resolveEetEnvironment,
   toEetCashRegisterId,
+  toEetNonEmpty,
+  toEetNonEmpty255,
 } from "./eet-utils.ts"
 
 const createEetConfigurationIncompleteError = defineError(
@@ -172,6 +175,7 @@ interface EetSettingsValues {
   readonly establishmentId?: EetEstablishmentId
   readonly certificateId?: EetCertificateId
   readonly tipOwner?: EetTipOwner
+  readonly logSyncEnabled?: SqliteBoolean
 }
 
 const upsertEetSettings = (
@@ -208,6 +212,20 @@ export const saveEetTipOwner =
       upsertEetSettings(run, { tipOwner }, options)
     )
     return ok(tipOwner)
+  }
+
+/** Switches the EET log's sync on or off for the whole account (eet/0017). */
+export const saveEetLogSyncEnabled =
+  (enabled: boolean): Task<boolean, never, EvoluDep & EvoluOwnerDep> =>
+  async (run) => {
+    await runMutationWithCompletion((options) =>
+      upsertEetSettings(
+        run,
+        { logSyncEnabled: enabled ? sqliteTrue : sqliteFalse },
+        options
+      )
+    )
+    return ok(enabled)
   }
 
 export const selectEetEnvironment =
@@ -478,14 +496,6 @@ export const createEetExtraSale = ({
   })
 }
 
-const toNonEmpty255 = (value: string | null) =>
-  value === null || value.trim() === ""
-    ? null
-    : NonEmptyString255(value.trim().slice(0, 255))
-
-const toNonEmpty = (value: string) =>
-  value.trim() === "" ? null : NonEmptyStringSchema.decode(value)
-
 const toEetAttemptValues = (
   outcome: EetDeliveryOutcome,
   attemptedAt: TimestampMs
@@ -496,7 +506,9 @@ const toEetAttemptValues = (
       return {
         attempt: {
           lastAttemptAt: attemptedAt,
-          lastGlobalTransactionId: toNonEmpty255(outcome.globalTransactionId),
+          lastGlobalTransactionId: toEetNonEmpty255(
+            outcome.globalTransactionId
+          ),
         },
         confirmation:
           outcome.type === "accepted"
@@ -506,7 +518,9 @@ const toEetAttemptValues = (
                 isTest: outcome.isTest ? sqliteTrue : sqliteFalse,
                 warningsJson: z.encode(EetWarningsJson, outcome.warnings),
                 messageUuid: NonEmptyString255(outcome.messageUuid),
-                globalTransactionId: toNonEmpty255(outcome.globalTransactionId),
+                globalTransactionId: toEetNonEmpty255(
+                  outcome.globalTransactionId
+                ),
                 isDeleted: sqliteFalse,
               } as const)
             : null,
@@ -517,10 +531,12 @@ const toEetAttemptValues = (
         attempt: removeUndefinedValues({
           lastAttemptAt: attemptedAt,
           lastAttemptResult: outcome.type,
-          lastErrorType: toNonEmpty255(outcome.errorType),
+          lastErrorType: toEetNonEmpty255(outcome.errorType),
           lastErrorCode: outcome.code === null ? null : Integer(outcome.code),
-          lastErrorMessage: toNonEmpty(outcome.message),
-          lastGlobalTransactionId: toNonEmpty255(outcome.globalTransactionId),
+          lastErrorMessage: toEetNonEmpty(outcome.message),
+          lastGlobalTransactionId: toEetNonEmpty255(
+            outcome.globalTransactionId
+          ),
           hadUnansweredAttempt: outcome.unanswered ? sqliteTrue : undefined,
         }),
         confirmation: null,
@@ -658,7 +674,15 @@ export const deliverEetSale =
             { ...options, owner: evoluOwner }
           )
         )
-        const { outcome } = await run.deps.eetApi.submit({
+        const { outcome } = await submitEetAttempt(run, {
+          kind: "sale",
+          saleId: id,
+          reversalId: null,
+          paymentId: sale.paymentId,
+          refundId: null,
+          deviceId,
+          amount: Integer(sale.amount),
+          currency: sale.currency,
           environment: sale.environment,
           certificate: toSigningCertificate(certificate),
           receipt: {
@@ -894,7 +918,16 @@ export const deliverEetReversal =
             { ...options, owner: evoluOwner }
           )
         )
-        const { outcome } = await run.deps.eetApi.submit({
+        const amount = Integer(-reversal.amount)
+        const { outcome } = await submitEetAttempt(run, {
+          kind: "reversal",
+          saleId: reversal.saleId,
+          reversalId: id,
+          paymentId: reversal.paymentId,
+          refundId: reversal.refundId,
+          deviceId,
+          amount,
+          currency: reversal.currency,
           environment: reversal.environment,
           certificate: toSigningCertificate(certificate),
           receipt: {
@@ -904,7 +937,7 @@ export const deliverEetReversal =
             sequenceNumber: reversal.sequenceNumber,
             saleAt: reversal.saleAt,
             totalAmount: minorUnitsToFixedDecimalString({
-              value: Integer(-reversal.amount),
+              value: amount,
               currency: reversal.currency,
             }),
           },
@@ -941,7 +974,7 @@ export const sendEetTestMessage =
   }): Task<
     EetSubmission,
     EetConfigurationIncompleteError | EetTestSaleOutsidePlaygroundError,
-    EvoluDep & DateDep & EetApiDep
+    EvoluDep & EvoluOwnerDep & DateDep & EetApiDep
   > =>
   async (run) => {
     const { evolu, eetApi } = run.deps
@@ -981,7 +1014,16 @@ export const sendEetTestMessage =
     }
 
     return ok(
-      await eetApi.submit({
+      await submitEetAttempt(run, {
+        kind: kind === "verification" ? "verification" : "testSale",
+        saleId: null,
+        reversalId: null,
+        paymentId: null,
+        refundId: null,
+        deviceId,
+        // The receipt's 1.00.
+        amount: Integer(100),
+        currency: "CZK",
         environment,
         certificate: toSigningCertificate(certificate),
         receipt,

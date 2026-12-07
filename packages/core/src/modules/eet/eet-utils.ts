@@ -1,4 +1,8 @@
-import { createIdFromString } from "@evolu/common"
+import {
+  createIdFromString,
+  type SqliteBoolean,
+  sqliteTrue,
+} from "@evolu/common"
 import {
   addDays,
   addHours,
@@ -22,11 +26,15 @@ import {
 } from "../shared/claimed-amount.ts"
 import {
   type FiatCurrency,
+  NonEmptyString255,
+  NonEmptyStringSchema,
   NonNegativeInteger,
   TimestampMs,
 } from "../shared/schema.ts"
 import {
+  type EetAttemptOutcome,
   type EetAttemptResult,
+  type EetAttemptState,
   type EetBase64,
   EetBase64Schema,
   type EetCashRegisterId,
@@ -491,3 +499,45 @@ export const parseEetWarnings = (json: string): ReadonlyArray<EetWarning> => {
   const parsed = z.safeDecode(EetWarningsJson, json)
   return parsed.success ? parsed.data : []
 }
+
+/**
+ * Where one request of the EET log stands (eet/0017). A row with no outcome
+ * was sent by an app that stopped before the answer came; a failure with no
+ * request never left the device; one whose answer was never read (a network
+ * error, a timeout, a fault, an unreadable or unsigned response) may still
+ * have reached EET, which is why the next attempt goes as a repeat.
+ */
+export const deriveEetAttemptState = ({
+  outcome,
+  unanswered,
+  hasRequest,
+}: {
+  readonly outcome: EetAttemptOutcome | null
+  readonly unanswered: SqliteBoolean | null
+  readonly hasRequest: boolean
+}): EetAttemptState => {
+  if (outcome === null) return "unfinished"
+  if (outcome === "accepted" || outcome === "verified") return outcome
+  if (!hasRequest) return "unsent"
+  return unanswered === sqliteTrue ? "unanswered" : outcome
+}
+
+/** Whether the EET log's owner syncs (eet/0017); `null`, never set, is off. */
+export const isEetLogSyncEnabled = (
+  settings: { readonly logSyncEnabled: SqliteBoolean | null } | undefined
+): boolean => settings?.logSyncEnabled === sqliteTrue
+
+/** `uuid_zpravy` of a request or response to EET, `null` when it has none. */
+export const extractEetMessageUuid = (xml: string): string | null =>
+  /\buuid_zpravy="([^"]+)"/u.exec(xml)?.[1] ?? null
+
+/** A text EET or its client gave, trimmed and cut to 255, `null` when blank. */
+export const toEetNonEmpty255 = (
+  value: string | null
+): NonEmptyString255 | null =>
+  value === null || value.trim() === ""
+    ? null
+    : NonEmptyString255(value.trim().slice(0, 255))
+
+export const toEetNonEmpty = (value: string) =>
+  value.trim() === "" ? null : NonEmptyStringSchema.decode(value)

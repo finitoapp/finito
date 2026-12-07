@@ -201,12 +201,37 @@ describe("createEetApiDep", () => {
     expect(responder.requests).toEqual([])
   })
 
+  test("hands over the signed request before sending it", async () => {
+    const responder = await createFakeEetResponder()
+    const { eetApi } = createEetApiDep(
+      { fetch: responder.fetch, date: { now: () => new Date() } },
+      { productionUrl: undefined, timeoutMs: 200 }
+    )
+    const handedOver: string[] = []
+
+    const submission = await eetApi.submit({
+      environment: "playground",
+      certificate: cashRegister,
+      receipt,
+      firstSubmission: true,
+      verification: false,
+      onRequest: async (rawRequest) => {
+        handedOver.push(rawRequest)
+        expect(responder.requests).toEqual([])
+      },
+    })
+
+    expect(handedOver).toEqual([responder.requests[0]?.body])
+    expect(submission.rawRequest).toBe(handedOver[0])
+  })
+
   test("rejects locally a stored private key that cannot sign", async () => {
     const responder = await createFakeEetResponder()
     const { eetApi } = createEetApiDep(
       { fetch: responder.fetch, date: { now: () => new Date() } },
       { productionUrl: undefined }
     )
+    const handedOver: string[] = []
 
     const submission = await eetApi.submit({
       environment: "playground",
@@ -214,7 +239,12 @@ describe("createEetApiDep", () => {
       receipt,
       firstSubmission: true,
       verification: false,
+      onRequest: async (rawRequest) => {
+        handedOver.push(rawRequest)
+      },
     })
+
+    expect(handedOver).toEqual([])
 
     expect(submission.outcome).toMatchObject({
       type: "rejected",

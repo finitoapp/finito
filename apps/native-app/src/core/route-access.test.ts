@@ -54,6 +54,11 @@ describe("native route access", () => {
     expect(requiredPermission("/settings/donations-invoice")).toBeNull()
   })
 
+  it("keeps the EET request log owner-only, as the EET settings", () => {
+    expect(requiredPermission("/settings/eet/log")).toBe("admin")
+    expect(requiredPermission("/settings/eet/log/abc123")).toBe("admin")
+  })
+
   it("lets a shift lead close the card terminal's batch, while its settings stay owner-only", () => {
     expect(requiredPermission("/settings/card-closure")).toBe("confirm")
     expect(requiredPermission("/settings/card-closure/abc123")).toBe("confirm")

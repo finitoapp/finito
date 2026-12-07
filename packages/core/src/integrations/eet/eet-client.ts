@@ -63,6 +63,14 @@ export interface EetApi {
     readonly receipt: EetReceipt
     readonly firstSubmission: boolean
     readonly verification: boolean
+    /**
+     * Called with the signed request once it is built and awaited before it
+     * is sent, so it can be kept first (eet/0017). Not called when the
+     * attempt fails before anything is sent. Must not throw: a throw ends
+     * the attempt as a network failure. The wait runs on the request's
+     * timeout.
+     */
+    readonly onRequest?: (rawRequest: string) => Promise<void>
   }) => Promise<EetSubmission>
 }
 
@@ -227,6 +235,7 @@ export const createEetApiDep = (
       receipt,
       firstSubmission,
       verification,
+      onRequest,
     }) => {
       const [
         sdk,
@@ -288,6 +297,7 @@ export const createEetApiDep = (
         responseSignatureVerifier: createEetResponseVerifier(deps, native),
         fetch: async (input: RequestInfo | URL, init?: RequestInit) => {
           rawRequest = requestBodyText(init?.body)
+          if (rawRequest !== null) await onRequest?.(rawRequest)
           const response = await deps.fetch(input, init)
           rawResponse = await response.clone().text()
           return response
