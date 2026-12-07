@@ -1,10 +1,7 @@
 appId: ${APP_ID}
 tags: [receipt-printer, web-only]
 ---
-- runFlow:
-    file: ../../subflows/seed-onboarding.yaml
-    env:
-      QUERY: receiptPrinter=true
+- runFlow: ../../subflows/seed-onboarding.yaml
 - openLink: "${BASE_URL}e2e/fake?webSerial=on&webBluetooth=off&next=/settings/printer"
 - extendedWaitUntil:
     visible: ${output.t["settings.receiptPrinter.printer.title"]}

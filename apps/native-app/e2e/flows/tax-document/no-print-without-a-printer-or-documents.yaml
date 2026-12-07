@@ -4,7 +4,7 @@ tags: [tax-document, receipt-printer]
 - runFlow:
     file: ../../subflows/seed-onboarding.yaml
     env:
-      QUERY: fiatCurrency=CZK&receiptPrinter=true
+      QUERY: fiatCurrency=CZK
 - runFlow:
     file: ../../subflows/e2e-action.yaml
     env:
@@ -70,39 +70,6 @@ tags: [tax-document, receipt-printer]
     element: ${output.t["paymentDetail.technical"]}
     timeout: 20000
 - assertNotVisible: Doklad o zaplacení
-- runFlow:
-    when:
-      platform: Web
-    commands:
-      - assertNotVisible:
-          id: ${output.re(output.t["paymentDetail.taxDocument.print"])}
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - assertNotVisible: ${output.re(output.t["paymentDetail.taxDocument.print"])}
-- runFlow:
-    file: ../../subflows/e2e-action.yaml
-    env:
-      ACTION: setUpDocuments
-      QUERY: vatPayer=false&switchOn=true
-- runFlow:
-    file: ../../subflows/e2e-action.yaml
-    env:
-      ACTION: receiptPrinterFeature
-      QUERY: enabled=false
-- runFlow:
-    file: ../../subflows/goto.yaml
-    env:
-      ROUTE: ""
-      TEXT: ${output.t["home.pay"]}
-- runFlow: ../../subflows/to-tip-step.yaml
-- tapOn: ${output.re(output.t["paymentTip.none"])}
-- runFlow: ../../subflows/mark-cash-paid.yaml
-- runFlow: ../../subflows/open-paid-detail.yaml
-- scrollUntilVisible:
-    element: Doklad o zaplacení
-    timeout: 20000
 - runFlow:
     when:
       platform: Web

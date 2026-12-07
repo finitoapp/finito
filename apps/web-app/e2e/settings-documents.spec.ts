@@ -40,17 +40,21 @@ async function openCzechBusiness(page: Page): Promise<void> {
   )
 }
 
-test("the documents section stays hidden while the experimental feature is off", async ({
+test("a Czech account in CZK is offered the documents section with its switch off, and a Slovak account is not", async ({
   page,
 }) => {
   await seedOnboarding(page, "en", { fiatCurrency: "CZK" })
   await openCzechBusiness(page)
 
-  await expect(
-    page.getByRole("checkbox", {
-      name: translate("en", "settings.legalEntity.vatPayer.label"),
-    })
-  ).toBeEnabled()
+  await expect(documentsSwitch(page)).toBeVisible()
+  await expect(documentsSwitch(page)).not.toBeChecked()
+
+  await pickInlineOption(
+    page,
+    "settings.legalEntity.country.label",
+    translate("en", "country.sk")
+  )
+  await expect(documentsSwitch(page)).toHaveCount(0)
   await expect(
     page.getByText(translate("en", "settings.documents.title"))
   ).toHaveCount(0)
@@ -59,7 +63,7 @@ test("the documents section stays hidden while the experimental feature is off",
 test("the merchant fills the identity, switches documents on and cannot break them while they are on", async ({
   page,
 }) => {
-  await seedOnboarding(page, "en", { fiatCurrency: "CZK", taxDocuments: true })
+  await seedOnboarding(page, "en", { fiatCurrency: "CZK" })
   await openCzechBusiness(page)
 
   await test.step("an empty identity lists every required value and keeps the switch off", async () => {
@@ -205,7 +209,7 @@ test("the merchant fills the identity, switches documents on and cannot break th
 test("the merchant enters only the IČO and types the identity by hand when ARES does not answer for another IČO", async ({
   page,
 }) => {
-  await seedOnboarding(page, "en", { fiatCurrency: "CZK", taxDocuments: true })
+  await seedOnboarding(page, "en", { fiatCurrency: "CZK" })
   await openCzechBusiness(page)
   const ares = await routeFakeAres(page)
 

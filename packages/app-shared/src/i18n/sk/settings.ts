@@ -2199,15 +2199,9 @@ export const skSettings = {
   "settings.features.offers": "Ponuka",
   "settings.features.offersDescription":
     "Zostavte, čo podávate, a ukážte to na svojom webe. Pridá do menu záložku Ponuka.",
-  "settings.features.receiptPrinter": "Tlačiareň účteniek",
-  "settings.features.receiptPrinterDescription":
-    "Tlačte na Bluetooth tlačiareň účteniek z tohto telefónu. Pridá do Nastavení riadok Tlačiareň.",
   "settings.features.reservations": "Rezervácie",
   "settings.features.reservationsDescription":
     "Evidujte rezervácie stolov, ktoré obsluha prijme telefonicky alebo osobne, na všetkých zariadeniach účtu. Pridá do menu záložku Rezervácie.",
-  "settings.features.taxDocuments": "Daňové doklady",
-  "settings.features.taxDocumentsDescription":
-    "Zadajte údaje podniku, ktoré sa tlačia na doklady, a doklady zapnite. Pridá oddiel Daňové doklady do nastavení podniku, ak je český a účtuje v korunách.",
   "settings.website.title": "Webová stránka",
   "settings.website.empty.title": "Nie je pripojený žiadny web",
   "settings.website.empty.description":

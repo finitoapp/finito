@@ -4,7 +4,7 @@ tags: [tax-document, receipt-printer]
 - runFlow:
     file: ../../subflows/seed-onboarding.yaml
     env:
-      QUERY: fiatCurrency=CZK&receiptPrinter=true
+      QUERY: fiatCurrency=CZK
 - runFlow:
     file: ../../subflows/add-tax-rate.yaml
     env:

@@ -248,17 +248,5 @@ describe("isFeatureEnabled", () => {
         "offerEnabled"
       )
     ).toBe(true)
-    expect(
-      isFeatureEnabled(
-        { offerEnabled: sqliteTrue, receiptPrinterEnabled: null },
-        "receiptPrinterEnabled"
-      )
-    ).toBe(false)
-    expect(
-      isFeatureEnabled(
-        { offerEnabled: null, receiptPrinterEnabled: sqliteTrue },
-        "receiptPrinterEnabled"
-      )
-    ).toBe(true)
   })
 })

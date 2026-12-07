@@ -16,7 +16,7 @@ import {
 } from "../../testing/documents.ts"
 import { createEvoluTest } from "../../testing/evolu.ts"
 import { evoluTestDeps } from "../../testing/evolu-deps.ts"
-import { setFeatureEnabled } from "../app-settings/app-settings-actions.ts"
+import { updateSettings } from "../app-settings/app-settings-actions.ts"
 import { configureEet, createEetTestContext } from "../eet/eet-test-fixtures.ts"
 import type { EetEic, EetEnvironment } from "../eet/eet-types.ts"
 import type { EvoluDep } from "../shared/evolu-deps.ts"
@@ -720,7 +720,7 @@ describe("documents switch", () => {
     await offerDocuments(run, { vatPayer: false })
     await run.orThrow(saveBusinessIdentity(identity))
     await run.orThrow(switchDocumentsOn())
-    await run.ok(setFeatureEnabled("taxDocumentsEnabled", false))
+    await run.ok(updateSettings({ fiatCurrency: "EUR" }))
 
     await run.orThrow(setGuardedLegalEntity({ country: "SK", vatPayer: true }))
     await run.orThrow(setGuardedLegalEntity({ country: "CZ", vatPayer: true }))

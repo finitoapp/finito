@@ -10,6 +10,7 @@ const fake = vi.hoisted(() => ({
   slots: [] as Array<unknown>,
   index: 0,
   loadAccountImage: (): Promise<ReadonlyArray<unknown>> => Promise.resolve([]),
+  hasPrinter: true,
   printedTo: [] as Array<string>,
   printedRows: [] as Array<string>,
   toasts: [] as Array<string>,
@@ -41,16 +42,13 @@ vi.mock("jotai", () => ({
 vi.mock("../../atoms/evolu.ts", () => ({ evoluAtom: {} }))
 vi.mock("@payky/core/evolu/device-account", () => ({
   receiptPrinterQuery: {},
-  receiptPrinterOf: () => ({
-    address: "00:11:22:33:44:55",
-    charset: "windows-1250",
-  }),
+  receiptPrinterOf: () =>
+    fake.hasPrinter
+      ? { address: "00:11:22:33:44:55", charset: "windows-1250" }
+      : null,
 }))
 vi.mock("../../hooks/use-evolu-query.ts", () => ({
   useDeviceEvoluQuery: () => ({ data: [] }),
-}))
-vi.mock("../../hooks/use-feature-enabled.ts", () => ({
-  useFeatureEnabled: () => true,
 }))
 vi.mock("../../hooks/use-toast.ts", () => ({
   useToast: () => ({
@@ -86,10 +84,20 @@ const issued: IssuedDocument = {
 }
 
 beforeEach(() => {
+  fake.hasPrinter = true
   fake.slots = []
   fake.printedTo = []
   fake.printedRows = []
   fake.toasts = []
+})
+
+test("Print is offered once this device has a printer chosen, and not before", () => {
+  fake.hasPrinter = false
+  fake.index = 0
+  expect(usePrintDocument()).toBeNull()
+
+  fake.hasPrinter = true
+  expect(render().isPrinting).toBe(false)
 })
 
 test("Print works again after the account's image could not be read", async () => {

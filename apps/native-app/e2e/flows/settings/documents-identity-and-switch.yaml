@@ -4,7 +4,7 @@ tags: [settings]
 - runFlow:
     file: ../../subflows/seed-onboarding.yaml
     env:
-      QUERY: fiatCurrency=CZK&taxDocuments=true
+      QUERY: fiatCurrency=CZK
 - runFlow:
     file: ../../subflows/goto.yaml
     env:

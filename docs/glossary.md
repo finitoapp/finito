@@ -257,11 +257,10 @@ The word "account" means two unrelated things here.
   court, section and file, or a sole trader's trade register.
 - **Documents switch** / **documents moment**
   (`legalEntity.documentsIssuedFrom`) — the merchant's decision to issue tax
-  documents and the moment it was made; `null` is off. Not the experimental
-  feature `taxDocumentsEnabled`, which only shows the documents section.
-  **Documents are on** where the section shows and the switch is on
-  (`documentsAreOn`), and an account **issues documents** while they are on
-  and its identity is complete (`issuesDocuments`, `business-identity/0002`).
+  documents and the moment it was made; `null` is off. **Documents are on**
+  where the section shows and the switch is on (`documentsAreOn`), and an
+  account **issues documents** while they are on and its identity is complete
+  (`issuesDocuments`, `business-identity/0004`).
 - **Owner** — in access control, the person holding the account's one owner
   PIN (`docs/decisions/access/0001`) and the `owner` preset. Unrelated to an
   Evolu owner (`evoluOwner`), which is the dataset's sync identity.

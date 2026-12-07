@@ -344,10 +344,8 @@ export function SettingsPage() {
         <PaymentsNavWithCardClosure />
       </Suspense>
       {/* The opening hours row joins once the account's switch is read. */}
-      <Suspense
-        fallback={<SalesNav openingHours={false} receiptPrinter={false} />}
-      >
-        <SalesNavWithSwitches />
+      <Suspense fallback={<SalesNav openingHours={false} />}>
+        <SalesNavWithOpeningHours />
       </Suspense>
       <VerticalNav title={t("settings.taxesGroup")} items={taxItems} />
       <VerticalNav title={t("settings.accountAndSync")} items={accountItems} />
@@ -360,31 +358,16 @@ export function SettingsPage() {
   )
 }
 
-/**
- * Opening hours (opening-hours/0004) and the receipt printer, each once the
- * account switched it on (settings/0009); the printer also needs a build
- * that can print.
- */
-function SalesNavWithSwitches() {
-  const openingHours = useFeatureEnabled("openingHoursEnabled")
-  const receiptPrinter =
-    useFeatureEnabled("receiptPrinterEnabled") && isReceiptPrinterSupported()
-  return (
-    <SalesNav openingHours={openingHours} receiptPrinter={receiptPrinter} />
-  )
+/** Opening hours, once the account switched them on (opening-hours/0004). */
+function SalesNavWithOpeningHours() {
+  return <SalesNav openingHours={useFeatureEnabled("openingHoursEnabled")} />
 }
 
 /**
  * Items, tables and the modes home offers are set up here; the tables grid
  * itself is a mode of home (navigation/0004).
  */
-function SalesNav({
-  openingHours,
-  receiptPrinter,
-}: {
-  readonly openingHours: boolean
-  readonly receiptPrinter: boolean
-}) {
+function SalesNav({ openingHours }: { readonly openingHours: boolean }) {
   const { t } = useTranslation()
   const colors = useAppColors()
   const items = createSettingsNavItems(
@@ -414,7 +397,7 @@ function SalesNav({
         ),
         href: "/settings/home-screen",
       },
-      ...(receiptPrinter
+      ...(isReceiptPrinterSupported()
         ? [
             {
               icon: "printer",

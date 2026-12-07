@@ -4,7 +4,6 @@ import { z } from "zod"
 import { RECEIPT_WIDTH_DOTS } from "../../integrations/escpos/escpos-encoder.ts"
 import { jsonCodec } from "../../zod-utils.ts"
 import type { AppSettingsRow } from "../app-settings/app-settings.ts"
-import { isFeatureEnabled } from "../app-settings/app-settings-utils.ts"
 import type { EetEic, EetEnvironment } from "../eet/eet-types.ts"
 import { type PrintRaster, rasterRowBytes } from "../shared/print-raster.ts"
 import {
@@ -129,17 +128,13 @@ export const isIdentityComplete = (
   entity: IdentityCompletenessInput | undefined
 ): boolean => missingIdentityValues(entity).length === 0
 
-type DocumentsSettings = Partial<
-  Pick<AppSettingsRow, "fiatCurrency" | "taxDocumentsEnabled">
->
+type DocumentsSettings = Partial<Pick<AppSettingsRow, "fiatCurrency">>
 
 export const documentsAreOffered = (
   entity: Pick<LegalEntityRow, "country"> | undefined,
   settings: DocumentsSettings | undefined
 ): boolean =>
-  entity?.country === "CZ" &&
-  settings?.fiatCurrency === FiatCurrency.CZK &&
-  isFeatureEnabled(settings, "taxDocumentsEnabled")
+  entity?.country === "CZ" && settings?.fiatCurrency === FiatCurrency.CZK
 
 export const documentsAreOn = (
   entity: Pick<LegalEntityRow, "country" | "documentsIssuedFrom"> | undefined,

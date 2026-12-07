@@ -442,11 +442,6 @@ export const taxDocumentTriggerQuery = createQuery((db) =>
       >`(select "fiatCurrency" from "appSettings" where "id" = ${settingsId})`.as(
         "fiatCurrency"
       ),
-      kyselySql<
-        number | null
-      >`(select "taxDocumentsEnabled" from "appSettings" where "id" = ${settingsId})`.as(
-        "taxDocumentsEnabled"
-      ),
       kyselySql<number>`(select count(*) from "reconciliationClaim")`.as(
         "claimCount"
       ),

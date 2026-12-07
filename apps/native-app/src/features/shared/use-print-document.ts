@@ -11,7 +11,6 @@ import { useAtomValue } from "jotai"
 import { useRef, useState } from "react"
 import { evoluAtom } from "../../atoms/evolu.ts"
 import { useDeviceEvoluQuery } from "../../hooks/use-evolu-query.ts"
-import { useFeatureEnabled } from "../../hooks/use-feature-enabled.ts"
 import { useToast } from "../../hooks/use-toast.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
 import { printOnReceiptPrinter } from "../../platform/receipt-printer.ts"
@@ -27,12 +26,11 @@ export function usePrintDocument(): DocumentPrint | null {
   const [isPrinting, setIsPrinting] = useState(false)
   const printInFlight = useRef(false)
   const evolu = useAtomValue(evoluAtom)
-  const isFeatureOn = useFeatureEnabled("receiptPrinterEnabled")
   const printer = receiptPrinterOf(
     useDeviceEvoluQuery(receiptPrinterQuery).data[0]
   )
 
-  if (!isFeatureOn || printer === null) return null
+  if (printer === null) return null
 
   return {
     isPrinting,

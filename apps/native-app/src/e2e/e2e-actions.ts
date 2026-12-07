@@ -19,7 +19,6 @@ import { createAccountTransaction } from "@payky/core/modules/account-transactio
 import {
   completeOnboarding,
   markRecoveryPhraseVerified,
-  setFeatureEnabled,
 } from "@payky/core/modules/app-settings/app-settings-actions"
 import { PaymentMethodOrderJson } from "@payky/core/modules/app-settings/app-settings-utils"
 import { cancelBill } from "@payky/core/modules/bill/bill-actions"
@@ -133,8 +132,6 @@ const SeedOnboardingParams = z.object({
   spark: z.stringbool().default(false),
   fiatCurrency: z.enum(FiatCurrency).default(FiatCurrency.USD),
   unverifiedBackup: z.stringbool().default(false),
-  receiptPrinter: z.stringbool().default(false),
-  taxDocuments: z.stringbool().default(false),
 })
 
 const SetUpDocumentsParams = z.object({
@@ -189,8 +186,6 @@ const sameRowsUnderANewImage = (earlier: string, later: string): boolean => {
   )
 }
 
-const ReceiptPrinterFeatureParams = z.object({ enabled: z.stringbool() })
-
 const FakeParams = z.object({
   spark: z.enum(e2eSparkPresetNames).optional(),
   cashu: z.enum(["manual", "autopay", "off"]).optional(),
@@ -211,18 +206,11 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
    * currency), plus English, so no flow depends on the device locale. It
    * marks the recovery phrase verified, as web's does, so the backup reminder
    * (account/0007) does not cover the screen after the first payment;
-   * `unverifiedBackup=true` keeps it for a flow that tests the reminder;
-   * `receiptPrinter=true` switches the receipt printer on (settings/0009),
-   * `taxDocuments=true` tax documents.
+   * `unverifiedBackup=true` keeps it for a flow that tests the reminder.
    */
   seedOnboarding: async (run, params) => {
-    const {
-      spark,
-      fiatCurrency,
-      unverifiedBackup,
-      receiptPrinter,
-      taxDocuments,
-    } = SeedOnboardingParams.parse(params)
+    const { spark, fiatCurrency, unverifiedBackup } =
+      SeedOnboardingParams.parse(params)
     updateDeviceSettings(run.deps.deviceEvolu, {
       language: "en",
       locale: getDeviceLocaleForLanguage("en"),
@@ -249,10 +237,6 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
       })
     )
     if (!unverifiedBackup) await run.ok(markRecoveryPhraseVerified())
-    if (receiptPrinter)
-      await run.ok(setFeatureEnabled("receiptPrinterEnabled", true))
-    if (taxDocuments)
-      await run.ok(setFeatureEnabled("taxDocumentsEnabled", true))
     return undefined
   },
 
@@ -421,12 +405,6 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
     ) {
       throw new Error(`the last print's image is not ${image}`)
     }
-    return undefined
-  },
-
-  receiptPrinterFeature: async (run, params) => {
-    const { enabled } = ReceiptPrinterFeatureParams.parse(params)
-    await run.ok(setFeatureEnabled("receiptPrinterEnabled", enabled))
     return undefined
   },
 

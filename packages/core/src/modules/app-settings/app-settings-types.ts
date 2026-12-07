@@ -26,9 +26,7 @@ export type FeatureToggle =
   | "websiteEnabled"
   | "openingHoursEnabled"
   | "offerEnabled"
-  | "receiptPrinterEnabled"
   | "reservationEnabled"
-  | "taxDocumentsEnabled"
 
 /**
  * Who types the tip (payment/0036): the customer picks one on the tip step

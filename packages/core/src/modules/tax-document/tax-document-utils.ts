@@ -109,9 +109,7 @@ export const registeredBuyer = (
 
 export interface AccountDocumentFacts {
   readonly legalEntity: LegalEntityRow | undefined
-  readonly settings:
-    | Partial<Pick<AppSettingsRow, "fiatCurrency" | "taxDocumentsEnabled">>
-    | undefined
+  readonly settings: Partial<Pick<AppSettingsRow, "fiatCurrency">> | undefined
   readonly taxRates: ReadonlyArray<Pick<TaxRateRow, "id" | "name" | "rate">>
 }
 
