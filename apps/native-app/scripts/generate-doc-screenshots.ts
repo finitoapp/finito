@@ -24,7 +24,7 @@ import {
   type Shoot,
   scenarios,
 } from "./screenshots/finito-scenarios.ts"
-import { startFinitoWeb } from "./screenshots/finito-web.ts"
+import { startScenarioWebs } from "./screenshots/finito-web.ts"
 
 const env = createEnv({
   server: {
@@ -66,7 +66,8 @@ if (selectedScenarios.length === 0) {
 
 async function run(): Promise<void> {
   await rm(rawScreenshotsDirectory, { recursive: true, force: true })
-  await using web = await startFinitoWeb({
+  await using web = await startScenarioWebs({
+    switchio: selectedScenarios.some((scenario) => scenario.switchio === true),
     appDir,
     webDir: join(appDir, ".tmp/docs-web"),
     webPort: env.PAYKY_SCREENSHOT_WEB_PORT,
@@ -88,6 +89,7 @@ async function run(): Promise<void> {
         )
         // A context of its own: a fresh app, onboarded anew.
         const context = await web.newContext({
+          switchio: scenario.switchio,
           language,
           viewport: { width: captureWidth, height: captureHeight },
           deviceScaleFactor,

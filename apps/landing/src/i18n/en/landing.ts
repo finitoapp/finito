@@ -1,4 +1,24 @@
 export const enLanding = {
+  "landing.card.body":
+    "{appName} takes payment cards too. A card payment is recorded with all the others, so your day's takings stay in one place.",
+  "landing.card.eyebrow": "Card payments",
+  "landing.card.fee.body": "On each card payment.",
+  "landing.card.fee.title": "1%",
+  "landing.card.link": "How card payments work",
+  "landing.card.mobile.body": "A phone takes cards too.",
+  "landing.card.mobile.title": "On a phone too",
+  "landing.card.optional.body":
+    "Keep your own terminal, {appName} covers the other payments.",
+  "landing.card.optional.title": "Optional",
+  "landing.card.stage.phone": "Phone",
+  "landing.card.stage.phone.alt":
+    "{appName} on a phone confirming a received payment",
+  "landing.card.stage.terminal": "Terminal",
+  "landing.card.stage.terminal.alt": "A payment terminal for card payments",
+  "landing.card.terminal.body":
+    "For the terminal. Free over CZK 100,000 turnover.",
+  "landing.card.terminal.title": "CZK 300/month",
+  "landing.card.title": "When a customer wants to pay by card",
   "landing.closing.contact.body":
     "Leave an email or a phone number and we'll get in touch. We'll answer your questions, set {appName} up with you and fine-tune it for your business, so payments run smoothly and securely.",
   "landing.closing.contact.title": "We'll help you",
@@ -194,6 +214,11 @@ export const enLanding = {
   "landing.eet.timeline.title": "Only a few weeks to get ready",
   "landing.faq.catch.answer":
     "We're just starting out and learning. In time we'll need to charge for premium features, and we'd like to reward those who start using {appName} with us now and help us shape it for merchants.\n\nLater on we plan to add optional card payments. From those transactions we'd like to keep a small part of the fee.",
+  "landing.faq.card.answer":
+    "Yes. Each card payment carries a 1% fee, and the terminal costs CZK 300 a month, free when your turnover is over CZK 100,000 a month. Card payments work on a phone too.\n\nNone of this is required, though. If you already take cards another way, keep your setup and use {appName} next to it for every other way of paying.",
+  "landing.faq.card.question": "Can I take card payments?",
+  "landing.faq.catch.cardAnswer":
+    "We're just starting out and learning. In time we'll need to charge for premium features, and we'd like to reward those who start using {appName} with us now and help us shape it for merchants.\n\nCard payments are optional, and we keep a small part of their fee.",
   "landing.faq.catch.question": "Is it really free? How do you keep going?",
   "landing.faq.eet.answer":
     "Yes. Turn EET on in the settings, add your certificate, and every received payment is reported as a sale — including cash and tips. When the network is down, the app keeps retrying on its own.",
@@ -309,6 +334,7 @@ export const enLanding = {
     "What data {appName} handles, which services it talks to and what they see. The policy the app shows under Settings › About › Data and privacy.",
   "landing.privacy.meta.title": "{appName} privacy policy",
   "landing.stage.bitcoin": "Bitcoin",
+  "landing.stage.card": "Card",
   "landing.stage.cash": "Cash",
   "landing.stage.eet": "Handles EET",
   "landing.stage.transfer": "Bank transfer",

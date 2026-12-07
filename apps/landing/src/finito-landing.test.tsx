@@ -137,6 +137,32 @@ describe("Finito's landing", () => {
     expect(renderSitemap()).toContain("<loc>https://finito.fit/sk/eet</loc>")
   })
 
+  // Card payments, their price and that they are optional (landing/0017).
+  test("presents card payments and their price on its home page", () => {
+    for (const language of ["cs", "en", "sk"] as const) {
+      const copy = landingResources[language]
+      const body = renderLandingDocument(template, language).split("<body>")[1]
+      const data = renderLandingDocument(template, language).match(
+        /<script type="application\/ld\+json">(.*?)<\/script>/su
+      )?.[1]
+
+      for (const key of [
+        "landing.card.title",
+        "landing.card.fee.title",
+        "landing.card.terminal.title",
+        "landing.card.terminal.body",
+        "landing.card.mobile.title",
+        "landing.card.optional.body",
+      ] as const) {
+        expect(body).toContain(copy[key])
+      }
+      expect(body).toContain(`href="${landingSite.paths.terminal?.[language]}"`)
+      expect(data).toContain(copy["landing.faq.card.question"])
+      expect(body).not.toContain(copy["landing.faq.terminal.answer"])
+      expect(body).not.toContain(copy["landing.faq.catch.answer"])
+    }
+  })
+
   test("sends visitors to the app on app.finito.fit", () => {
     const html = renderLandingDocument(template, "sk")
 

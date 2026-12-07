@@ -1,6 +1,25 @@
 import type { enLanding } from "../en/landing.ts"
 
 export const skLanding = {
+  "landing.card.body":
+    "{appName} prijme aj platobnú kartu. Platba kartou sa zapíše k ostatným platbám, takže celú dennú tržbu máte pokope.",
+  "landing.card.eyebrow": "Platby kartou",
+  "landing.card.fee.body": "Z každej platby kartou.",
+  "landing.card.fee.title": "1 %",
+  "landing.card.link": "Ako funguje platba kartou",
+  "landing.card.mobile.body": "Kartu prijme aj telefón.",
+  "landing.card.mobile.title": "Aj na mobile",
+  "landing.card.optional.body":
+    "Svoj terminál si nechajte, {appName} pokryje ostatné platby.",
+  "landing.card.optional.title": "Nepovinné",
+  "landing.card.stage.phone": "Mobil",
+  "landing.card.stage.phone.alt":
+    "{appName} v mobile potvrdzuje prijatú platbu",
+  "landing.card.stage.terminal": "Terminál",
+  "landing.card.stage.terminal.alt": "Platobný terminál pre platby kartou",
+  "landing.card.terminal.body": "Za terminál. Nad 100 000 Kč obratu zadarmo.",
+  "landing.card.terminal.title": "300 Kč/mesiac",
+  "landing.card.title": "Keď chce zákazník platiť kartou",
   "landing.closing.contact.body":
     "Nechajte nám e-mail alebo telefón a ozveme sa. Zodpovieme vaše otázky, {appName} s vami nastavíme a vyladíme ho pre vašu prevádzku, aby platenie bežalo hladko a bezpečne.",
   "landing.closing.contact.title": "Pomôžeme vám",
@@ -193,6 +212,11 @@ export const skLanding = {
   "landing.eet.timeline.title": "Na prípravu zostáva pár týždňov",
   "landing.faq.catch.answer":
     "Len začíname a učíme sa za pochodu. Časom zavedieme poplatky za prémiové funkcie — a chceme zvýhodniť tých, ktorí s nami pôjdu od začiatku a pomôžu nám aplikáciu vyladiť pre potreby obchodníkov.\n\nDo budúcna chystáme aj voliteľné platenie kartou. Pri platbách kartou by sme si potom brali malý podiel z poplatku.",
+  "landing.faq.card.answer":
+    "Áno. Z každej platby kartou je poplatok 1 % a terminál stojí 300 Kč mesačne, pri obrate nad 100 000 Kč mesačne je zadarmo. Kartou sa dá platiť aj na mobile.\n\nNič z toho však nie je podmienkou. Ak už platby kartou prijímate inak, nechajte si svoje riešenie a {appName} používajte popri ňom na všetky ostatné spôsoby platenia.",
+  "landing.faq.card.question": "Môžem prijímať aj platby kartou?",
+  "landing.faq.catch.cardAnswer":
+    "Len začíname a učíme sa za pochodu. Časom zavedieme poplatky za prémiové funkcie — a chceme zvýhodniť tých, ktorí s nami pôjdu od začiatku a pomôžu nám aplikáciu vyladiť pre potreby obchodníkov.\n\nPlatenie kartou je voliteľné a z poplatku zaň si berieme malý podiel.",
   "landing.faq.catch.question": "Naozaj je to zadarmo? Z čoho sa budete živiť?",
   "landing.faq.eet.answer":
     "Áno. V nastaveniach zapnete EET, nahráte certifikát a každá prijatá platba sa odošle ako tržba — vrátane hotovosti a sprepitného. Keď práve nie je signál, aplikácia to sama skúsi znova.",
@@ -306,6 +330,7 @@ export const skLanding = {
     "Aké dáta {appName} spracúva, s ktorými službami komunikuje a čo tieto služby vidia. Tie isté zásady, ktoré aplikácia ukazuje v Nastaveniach › O aplikácii › Dáta a súkromie.",
   "landing.privacy.meta.title": "Zásady ochrany súkromia {appNameGen}",
   "landing.stage.bitcoin": "Bitcoin",
+  "landing.stage.card": "Karta",
   "landing.stage.cash": "Hotovosť",
   "landing.stage.eet": "Vyrieši EET",
   "landing.stage.transfer": "Bankový prevod",

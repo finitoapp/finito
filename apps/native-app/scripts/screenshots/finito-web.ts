@@ -92,3 +92,62 @@ export async function startFinitoWeb({
     },
   }
 }
+
+/** A fresh app for a scenario, as `FinitoWeb.newContext` makes one. */
+export interface ScenarioWebs extends AsyncDisposable {
+  readonly browser: Browser
+  /**
+   * `switchio` (`ScreenshotScenario.switchio`) opens the app on the e2e
+   * export with the fake SwitchioPay approving at every load; otherwise on
+   * the plain export.
+   */
+  readonly newContext: (
+    options: Parameters<FinitoWeb["newContext"]>[0] & {
+      readonly switchio?: boolean
+    }
+  ) => Promise<BrowserContext>
+}
+
+/**
+ * The plain export, and beside it, when a scenario needs the card payment
+ * method, an e2e export (`webDir` with `-e2e`, ports 10 up) whose fake
+ * SwitchioPay offers it: the plain export keeps every other shot.
+ */
+export async function startScenarioWebs({
+  switchio,
+  ...options
+}: Omit<Parameters<typeof startFinitoWeb>[0], "e2e"> & {
+  readonly switchio: boolean
+}): Promise<ScenarioWebs> {
+  const plain = await startFinitoWeb(options)
+  const e2e = switchio
+    ? await startFinitoWeb({
+        ...options,
+        webDir: `${options.webDir}-e2e`,
+        webPort: options.webPort + 10,
+        mockPort: options.mockPort + 10,
+        e2e: true,
+      })
+    : undefined
+
+  return {
+    browser: plain.browser,
+    async newContext({ switchio: needsSwitchio = false, ...context }) {
+      if (!needsSwitchio) return plain.newContext(context)
+      if (e2e === undefined) {
+        throw new Error("No e2e export started for a SwitchioPay scenario.")
+      }
+      const created = await e2e.newContext(context)
+      // As switchioOnEveryLoad (finito-steps.ts), for every page of it.
+      await created.addInitScript(() => {
+        ;(window as { __e2eSwitchioScenario?: string }).__e2eSwitchioScenario =
+          "approved"
+      })
+      return created
+    },
+    async [Symbol.asyncDispose]() {
+      await e2e?.[Symbol.asyncDispose]()
+      await plain[Symbol.asyncDispose]()
+    },
+  }
+}
