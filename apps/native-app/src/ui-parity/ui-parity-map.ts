@@ -443,6 +443,16 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     allowedDifferences: {
       RouteMessage:
         "web answers an unparsable bill id in the route file (_terminal.bill.tsx); native's route renders this page, which does it",
+      EditableTitle:
+        "web wraps the title in a plain <button> with a pencil; native's FadeHeader takes the same button as its titleEdit, and the wide summary panel's title shares it",
+    },
+  },
+  {
+    native: "src/features/bill/bill-rename-dialog.tsx",
+    web: ["apps/web-app/src/features/bill/bill-rename-dialog.tsx"],
+    status: "matched",
+    allowedDifferences: {
+      DialogClose: "the native dialog has no close part; Cancel calls onClose",
     },
   },
   {

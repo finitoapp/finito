@@ -47,6 +47,16 @@ export const viBill = {
   "bill.locked": "Đơn này đang chờ thanh toán nên hiện không thể sửa.",
   "bill.locked.viewPayment": "Xem thanh toán",
   "bill.locked.viewPayment.numbered": "Xem thanh toán {number}",
+  "bill.rename.open": "Đặt tên đơn",
+  "bill.rename.title": "Đặt tên đơn",
+  "bill.rename.description":
+    "Đặt tên giúp bạn tìm đơn nhanh trên sơ đồ bàn và trong lịch sử.",
+  "bill.rename.label": "Tên",
+  "bill.rename.hint": "Để trống để quay lại số đơn.",
+  "bill.rename.clear": "Xóa",
+  "bill.rename.save": "Lưu",
+  "bill.rename.cancel": "Hủy",
+  "bill.rename.failed": "Không đổi tên được đơn.",
   "bill.scan.collision.description":
     "Mã này được gán cho nhiều mặt hàng. Hãy chọn mặt hàng bạn muốn thêm.",
   "bill.scan.collision.title": "Có nhiều mặt hàng khớp",

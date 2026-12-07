@@ -30,6 +30,7 @@ import {
   deriveZeroBillRefusal,
   hasPendingPayment,
   isPayableThroughAnyMethod,
+  normalizeBillLabel,
 } from "./bill-utils.ts"
 
 const now = new Date("2026-06-05T12:00:00.000Z")
@@ -807,5 +808,16 @@ describe("deriveCartWriteClosing", () => {
         })
       ).toBe("reject")
     }
+  })
+})
+
+describe("normalizeBillLabel", () => {
+  test("trims the name, cuts it to 255 characters and reads a blank one as no name", () => {
+    expect(normalizeBillLabel("  Pepa – firma Novák ")).toBe(
+      "Pepa – firma Novák"
+    )
+    expect(normalizeBillLabel(" \t ")).toBeNull()
+    expect(normalizeBillLabel("")).toBeNull()
+    expect(normalizeBillLabel("x".repeat(300))).toBe("x".repeat(255))
   })
 })

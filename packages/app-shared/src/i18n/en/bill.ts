@@ -49,6 +49,16 @@ export const enBill = {
   "bill.locked": "This bill is awaiting payment and can't be edited right now.",
   "bill.locked.viewPayment": "View payment",
   "bill.locked.viewPayment.numbered": "View payment {number}",
+  "bill.rename.open": "Name the bill",
+  "bill.rename.title": "Name the bill",
+  "bill.rename.description":
+    "A name makes the bill quick to find on the tables and in the history.",
+  "bill.rename.label": "Name",
+  "bill.rename.hint": "Leave it empty to go back to the bill number.",
+  "bill.rename.clear": "Clear",
+  "bill.rename.save": "Save",
+  "bill.rename.cancel": "Cancel",
+  "bill.rename.failed": "Couldn't rename the bill.",
   "bill.scan.collision.description":
     "This code is assigned to more than one item. Choose the one you meant to add.",
   "bill.scan.collision.title": "Multiple items match",

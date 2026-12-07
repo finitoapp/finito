@@ -49,6 +49,7 @@ import {
   createBillAtEnd,
   listOpenBills,
   removeTableFromBill,
+  renameBill,
   splitBill,
   splitBillIntoNewBill,
 } from "./bill-actions.ts"
@@ -3056,4 +3057,79 @@ describe("bills with a discount", () => {
       run.ok(loadCalculatedBillLineSummaries(billId))
     ).resolves.toMatchObject([{ quantity: 2, totalAmount: 1_000 }])
   }, 20_000)
+})
+
+describe("renameBill", () => {
+  test("names an open bill as typed, trimmed, and clears a blank name back to its number", async () => {
+    await using testEvolu = await createEvoluTest()
+    const deps = {
+      ...evoluTestDeps(testEvolu.evolu),
+      ...createTestDateDep(),
+    } satisfies EvoluDep & EvoluOwnerDep & DateDep
+    await using run = testCreateRun(deps)
+    const billId = await createOpenBill(deps)
+
+    await expect(
+      run(renameBill({ id: billId, label: "  Pepa – firma Novák  " }))
+    ).resolves.toEqual({ ok: true, value: billId })
+    await expect
+      .poll(() => testEvolu.evolu.loadQuery(billByIdQuery(billId)))
+      .toMatchObject([{ id: billId, label: "Pepa – firma Novák" }])
+
+    await run.orThrow(renameBill({ id: billId, label: "   " }))
+    await expect
+      .poll(() => testEvolu.evolu.loadQuery(billByIdQuery(billId)))
+      .toMatchObject([{ id: billId, label: null }])
+  }, 15_000)
+
+  test("refuses a canceled or closed bill", async () => {
+    await using testEvolu = await createEvoluTest()
+    const deps = {
+      ...evoluTestDeps(testEvolu.evolu),
+      ...createTestDateDep(),
+    } satisfies EvoluDep & EvoluOwnerDep & DateDep
+    await using run = testCreateRun(deps)
+
+    const canceledId = await createOpenBill(deps)
+    await run.orThrow(cancelBill(canceledId))
+    await expect(
+      run(renameBill({ id: canceledId, label: "Pepa" }))
+    ).resolves.toMatchObject({
+      ok: false,
+      error: { type: "BillStatusNotAllowed", status: "canceled" },
+    })
+
+    const water = await run.orThrow(
+      createCatalogItem({
+        deviceId: null,
+        categoryId: null,
+        name: NonEmptyString255("Tap water"),
+        description: null,
+        currency: "CZK",
+        unitAmount: NonNegativeInteger(0),
+        sortOrder: NonNegativeInteger(0),
+        scanCode: null,
+      })
+    )
+    const closedId = await createOpenBill(deps, { displayNumber: 2 })
+    await run.orThrow(
+      addCatalogItemToBill({
+        billId: closedId,
+        deviceId: null,
+        catalogItemId: water,
+        quantity: PositiveNumber(1),
+        expectedDiscount: null,
+      })
+    )
+    await run.orThrow(closeZeroBill(closedId))
+    await expect(
+      run(renameBill({ id: closedId, label: "Pepa" }))
+    ).resolves.toMatchObject({
+      ok: false,
+      error: { type: "BillStatusNotAllowed", status: "closed" },
+    })
+    await expect
+      .poll(() => testEvolu.evolu.loadQuery(billByIdQuery(closedId)))
+      .toMatchObject([{ id: closedId, label: null }])
+  }, 15_000)
 })
