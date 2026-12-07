@@ -27,7 +27,7 @@ documents the two would state more VAT than the bill owes.
 ## Decision
 
 - While documents are on (`documentsAreOn`: a Czech account in CZK with the
-  feature shown and the documents switch on, `business-identity/0002`), the
+  documents switch on, `business-identity/0004`), the
   receipt answered to Qerko carries an empty `taxInfo`, for a VAT payer and
   for a non-payer, for a payment of a whole bill, of part of it and from the
   keypad. Its items are unchanged.

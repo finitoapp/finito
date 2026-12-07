@@ -342,43 +342,6 @@ describe("setFeatureEnabled", () => {
       ])
   })
 
-  test("switches the receipt printer apart from the other features", async () => {
-    await using testEvolu = await createEvoluTest()
-    const { evolu } = testEvolu
-    await using run = testCreateRun(evoluTestDeps(evolu))
-
-    await run.orThrow(
-      completeOnboarding({
-        fiatCurrency: "EUR",
-        defaultPaymentMethod,
-        paymentMethodOrderJson: JSON.stringify(defaultPaymentMethodOrder),
-        homeMode: "pos",
-        tipsEnabled: false,
-      })
-    )
-    await run.ok(setFeatureEnabled("websiteEnabled", true))
-    await run.ok(setFeatureEnabled("receiptPrinterEnabled", true))
-    await expect
-      .poll(() => evolu.loadQuery(settingsQuery))
-      .toEqual([
-        expect.objectContaining({
-          websiteEnabled: 1,
-          offerEnabled: null,
-          receiptPrinterEnabled: 1,
-        }),
-      ])
-
-    await run.ok(setFeatureEnabled("receiptPrinterEnabled", false))
-    await expect
-      .poll(() => evolu.loadQuery(settingsQuery))
-      .toEqual([
-        expect.objectContaining({
-          websiteEnabled: 1,
-          receiptPrinterEnabled: 0,
-        }),
-      ])
-  })
-
   test("switches reservations apart from the other features", async () => {
     await using testEvolu = await createEvoluTest()
     const { evolu } = testEvolu
@@ -415,50 +378,6 @@ describe("setFeatureEnabled", () => {
         }),
       ])
   })
-
-  test("switches tax documents on and off, writing no other setting", async () => {
-    await using testEvolu = await createEvoluTest()
-    const { evolu } = testEvolu
-    await using run = testCreateRun(evoluTestDeps(evolu))
-
-    await run.orThrow(
-      completeOnboarding({
-        fiatCurrency: "CZK",
-        defaultPaymentMethod,
-        paymentMethodOrderJson: JSON.stringify(defaultPaymentMethodOrder),
-        homeMode: "pos",
-        tipsEnabled: false,
-      })
-    )
-    const otherSettings = {
-      fiatCurrency: "CZK",
-      tipsEnabled: 0,
-      enabledHomeModesJson: '["pos"]',
-      receiptPrinterEnabled: null,
-    }
-    await expect
-      .poll(() => evolu.loadQuery(settingsQuery))
-      .toEqual([
-        expect.objectContaining({
-          ...otherSettings,
-          taxDocumentsEnabled: null,
-        }),
-      ])
-
-    await run.ok(setFeatureEnabled("taxDocumentsEnabled", true))
-    await expect
-      .poll(() => evolu.loadQuery(settingsQuery))
-      .toEqual([
-        expect.objectContaining({ ...otherSettings, taxDocumentsEnabled: 1 }),
-      ])
-
-    await run.ok(setFeatureEnabled("taxDocumentsEnabled", false))
-    await expect
-      .poll(() => evolu.loadQuery(settingsQuery))
-      .toEqual([
-        expect.objectContaining({ ...otherSettings, taxDocumentsEnabled: 0 }),
-      ])
-  })
 })
 
 describe("setFiatCurrency", () => {
@@ -482,7 +401,6 @@ describe("setFiatCurrency", () => {
       .poll(() => evolu.loadQuery(settingsQuery))
       .toEqual([expect.objectContaining({ fiatCurrency: "CZK" })])
 
-    await run.ok(setFeatureEnabled("taxDocumentsEnabled", true))
     await run.ok(setLegalEntity({ country: "CZ", vatPayer: false }))
     await run.orThrow(
       saveBusinessIdentity({
@@ -520,7 +438,6 @@ describe("setFiatCurrency", () => {
         paymentMethodOrderJson: JSON.stringify(defaultPaymentMethodOrder),
       })
     )
-    await run.ok(setFeatureEnabled("taxDocumentsEnabled", true))
     await run.ok(setLegalEntity({ country: "CZ", vatPayer: false }))
     await run.orThrow(
       saveBusinessIdentity({
@@ -533,14 +450,13 @@ describe("setFiatCurrency", () => {
       })
     )
     await run.orThrow(switchDocumentsOn())
-    await run.ok(setFeatureEnabled("taxDocumentsEnabled", false))
+    await run.ok(setLegalEntity({ country: "SK", vatPayer: false }))
 
     await run.orThrow(setFiatCurrency("EUR"))
     await expect
       .poll(() => evolu.loadQuery(settingsQuery))
       .toEqual([expect.objectContaining({ fiatCurrency: "EUR" })])
 
-    await run.ok(setFeatureEnabled("taxDocumentsEnabled", true))
     await run.orThrow(setFiatCurrency("CZK"))
     await expect
       .poll(() => evolu.loadQuery(settingsQuery))

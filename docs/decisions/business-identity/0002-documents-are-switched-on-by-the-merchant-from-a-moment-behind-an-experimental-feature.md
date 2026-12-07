@@ -1,6 +1,6 @@
 # 0002 Documents are switched on by the merchant from a moment, behind an experimental feature
 
-Status: accepted
+Status: superseded by business-identity/0004
 Date: 2026-12-03
 
 ## Context

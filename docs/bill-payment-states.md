@@ -272,7 +272,7 @@ document of its own and changes neither the refund nor the payment.
 ### Tax documents
 
 While documents are on (`documentsAreOn`,
-[`business-identity/0002`](decisions/business-identity/)), a settled payment
+[`business-identity/0004`](decisions/business-identity/)), a settled payment
 gets a tax document: a row of `taxDocument` that is written once and never
 changed. The decisions are in
 [`decisions/tax-document/`](decisions/tax-document/).

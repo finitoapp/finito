@@ -14,7 +14,7 @@ An item priced below zero is a discount and never carries a rate
 (`catalog/0002`).
 
 Documents are issued only by an account whose rule says so
-(`business-identity/0002`). A VAT payer who issues documents from another
+(`business-identity/0004`). A VAT payer who issues documents from another
 till must keep selling as today.
 
 ## Decision
@@ -71,7 +71,6 @@ This narrows `catalog/0001`, which keeps holding on every other account.
 
 - `packages/core/src/modules/legal-entity/legal-entity-utils.test.ts > asksForVatRates > asks on a VAT payer's account that issues documents`
 - `packages/core/src/modules/legal-entity/legal-entity-utils.test.ts > asksForVatRates > does not ask a VAT payer whose documents switch is off`
-- `packages/core/src/modules/legal-entity/legal-entity-utils.test.ts > asksForVatRates > does not ask a VAT payer whose experimental feature is off`
 - `packages/core/src/modules/legal-entity/legal-entity-utils.test.ts > asksForVatRates > does not ask a non-payer that issues documents`
 - `packages/core/src/modules/bill/bill-actions.test.ts > bill actions > gives a line the rate staff chose where its catalog item has none, and leaves the catalog item as it is`
 - `packages/core/src/modules/item/item-utils.test.ts > rateCatalogItemSellsAtOnBill > finds the rate a line of the same catalog item already carries`

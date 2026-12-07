@@ -25,10 +25,9 @@ a trigger that watches only the latest `updatedAt` misses it.
   else. The query has a row while the documents switch is on or the account
   holds a document, and no row otherwise.
 - The row holds the business identity by its values, the country, the
-  VAT-payer flag, the account's currency and the experimental feature, the
-  count and the latest `updatedAt` of the claims, the count of the
-  documents, and the count and the latest moment of the payments staff
-  confirmed paid.
+  VAT-payer flag and the account's currency, the count and the latest
+  `updatedAt` of the claims, the count of the documents, and the count and
+  the latest moment of the payments staff confirmed paid.
 - When the row moves, and once when the job starts, the job runs one pass
   in a queue that never runs two at once (`issueDueTaxDocuments`):
   1. It stops unless the account issues documents (`issuesDocuments`).

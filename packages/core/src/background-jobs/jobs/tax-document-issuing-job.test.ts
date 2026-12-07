@@ -19,7 +19,6 @@ import {
 } from "../../modules/account/account-actions.ts"
 import { createQerkoPaymentAccountId } from "../../modules/account/account-utils.ts"
 import {
-  setFeatureEnabled,
   setKeypadTaxRate,
   updateSettings,
 } from "../../modules/app-settings/app-settings-actions.ts"
@@ -600,18 +599,11 @@ describe("tax document issuing job: where documents are issued", () => {
     expect(await documentsOf(context, issued)).toHaveLength(1)
   }, 15_000)
 
-  test("issues none while the experimental feature is off or the account is in EUR", async () => {
+  test("issues none while the account is in EUR", async () => {
     await using context = await createEetTestContext()
     await switchDocumentsOn(context)
     await using _till = await startJob(context, { recheckMs: 50 })
     await using run = testCreateRun(context.deps)
-
-    await run.ok(setFeatureEnabled("taxDocumentsEnabled", false))
-    const withoutFeature = await settledPayment(context)
-    await run.ok(setFeatureEnabled("taxDocumentsEnabled", true))
-    await expect
-      .poll(() => documentsOf(context, withoutFeature))
-      .toHaveLength(1)
 
     await run.ok(updateSettings({ fiatCurrency: "EUR" }))
     const inEur = await settledPayment(context)

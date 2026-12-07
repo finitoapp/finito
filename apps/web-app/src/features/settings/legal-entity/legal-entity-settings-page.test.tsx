@@ -59,22 +59,16 @@ describe("LegalEntitySettingsPage", () => {
       vatPayer: 0,
       documentsIssuedFrom: null,
     }
-    state.settings = { fiatCurrency: "CZK", taxDocumentsEnabled: 1 }
+    state.settings = { fiatCurrency: "CZK" }
     state.stillWaiting = 0
   })
 
-  it("shows the documents section on a Czech account in CZK with the feature on", () => {
+  it("shows the documents section on a Czech account in CZK", () => {
     const page = renderPage()
 
     expect(page).toContain("settings.documents.title")
     expect(page).toContain("settings.documents.notIssued")
     expect(page).not.toContain("settings.documents.missing")
-  })
-
-  it("shows no documents section while the feature is off", () => {
-    state.settings = { fiatCurrency: "CZK", taxDocumentsEnabled: null }
-
-    expect(renderPage()).not.toContain("settings.documents")
   })
 
   it("shows no documents section on a Slovak account", () => {
@@ -84,7 +78,7 @@ describe("LegalEntitySettingsPage", () => {
   })
 
   it("shows no documents section on an account in another currency", () => {
-    state.settings = { fiatCurrency: "EUR", taxDocumentsEnabled: 1 }
+    state.settings = { fiatCurrency: "EUR" }
 
     expect(renderPage()).not.toContain("settings.documents")
   })

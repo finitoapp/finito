@@ -71,7 +71,7 @@ export const testAccountDocumentFacts = ({
     establishmentAddress: null,
     documentsIssuedFrom,
   },
-  settings: { fiatCurrency: "CZK", taxDocumentsEnabled: sqliteTrue },
+  settings: { fiatCurrency: "CZK" },
   taxRates: [
     {
       id: testStandardRate,

@@ -3,10 +3,7 @@ import type { Run } from "@evolu/common"
 import type { DateDep, EvoluOwnerDep } from "../deps.ts"
 import { createAccount } from "../modules/account/account-actions.ts"
 import { createAccountTransaction } from "../modules/account-transaction/account-transaction-actions.ts"
-import {
-  completeOnboarding,
-  setFeatureEnabled,
-} from "../modules/app-settings/app-settings-actions.ts"
+import { completeOnboarding } from "../modules/app-settings/app-settings-actions.ts"
 import {
   defaultPaymentMethod,
   defaultPaymentMethodOrder,
@@ -64,7 +61,6 @@ export const offerDocuments = async (
       paymentMethodOrderJson: JSON.stringify(defaultPaymentMethodOrder),
     })
   )
-  await run.ok(setFeatureEnabled("taxDocumentsEnabled", true))
   await run.ok(setLegalEntity({ country: "CZ", vatPayer: account.vatPayer }))
 }
 

@@ -2196,15 +2196,9 @@ export const csSettings = {
   "settings.features.offers": "Nabídka",
   "settings.features.offersDescription":
     "Sestavte, co podáváte, a ukažte to na svém webu. Přidá do menu záložku Nabídka.",
-  "settings.features.receiptPrinter": "Tiskárna účtenek",
-  "settings.features.receiptPrinterDescription":
-    "Tiskněte na Bluetooth tiskárnu účtenek z tohoto telefonu. Přidá do Nastavení řádek Tiskárna.",
   "settings.features.reservations": "Rezervace",
   "settings.features.reservationsDescription":
     "Evidujte rezervace stolů, které obsluha přijme po telefonu nebo osobně, na všech zařízeních účtu. Přidá do menu záložku Rezervace.",
-  "settings.features.taxDocuments": "Daňové doklady",
-  "settings.features.taxDocumentsDescription":
-    "Zadejte údaje podniku, které se tisknou na doklady, a doklady zapněte. Přidá oddíl Daňové doklady do nastavení podniku, pokud je český a účtuje v korunách.",
   "settings.website.title": "Webová stránka",
   "settings.website.empty.title": "Žádný web není připojený",
   "settings.website.empty.description":

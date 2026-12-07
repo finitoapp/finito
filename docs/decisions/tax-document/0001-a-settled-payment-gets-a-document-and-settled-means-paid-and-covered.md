@@ -22,7 +22,7 @@ of 300 Kč claimed for a payment of 1 200 Kč reads Paid.
 
 ## Decision
 
-- While documents are on (`business-identity/0002`), every CZK payment
+- While documents are on (`business-identity/0004`), every CZK payment
   settled at or after the documents moment gets one document, issued by a
   background job without any staff action. A payment settled before that
   moment gets none, and switching documents on never reaches back.
@@ -94,7 +94,7 @@ of 300 Kč claimed for a payment of 1 200 Kč reads Paid.
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: who issues > issues a document at once for cash on the till, with the till's series number`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: where documents are issued > issues none for a payment settled before the documents moment`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: where documents are issued > issues none while documents are switched off, and keeps what was issued`
-- `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: where documents are issued > issues none while the experimental feature is off or the account is in EUR`
+- `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: where documents are issued > issues none while the account is in EUR`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: where documents are issued > waits while another device's edit left the IČO empty, and issues once it is back`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: where documents are issued > issues once staff confirms a canceled payment that money arrived for`
 - `packages/core/src/demo-data/demo-data-generator.test.ts > generateDemoData > leaves documents switched off and issues none`

@@ -13,19 +13,16 @@ ochraně spotřebitele § 16), not with every payment.
 
 A print writes nothing (`receipt-printer/0003`), and the PWA cannot open a
 printer without a press once the browser forgot it (`receipt-printer/0005`).
-The receipt printer is an experimental feature of the account
-(`settings/0009`), and each device chooses its own printer. Thermal paper
-fades, a print can stop halfway, and the app never learns whether an earlier
-print reached paper. No rule read for this work asks a reprint to say that
-it is a copy.
+Every account is offered the receipt printer (`receipt-printer/0006`), and
+each device chooses its own printer. Thermal paper fades, a print can stop
+halfway, and the app never learns whether an earlier print reached paper. No
+rule read for this work asks a reprint to say that it is a copy.
 
 ## Decision
 
 - Finito offers Print on each document of the payment detail and on the
-  Paid screen, in the Android app and in the PWA, only while the account's
-  receipt printer feature is on and this device has a printer chosen
-  (`usePrintDocument`). Both are read at the moment of drawing, so a printer
-  chosen before the feature was switched off prints nothing.
+  Paid screen, in the Android app and in the PWA, only while this device has
+  a printer chosen (`usePrintDocument`).
 - The Paid screen reads the payment's document by itself and never waits
   for it: its way back works at once, Print appears when the document is
   issued, and a document that waits shows what it waits for.
@@ -59,5 +56,6 @@ it is a copy.
 
 ## Enforced by
 
+- `apps/native-app/src/features/shared/use-print-document.test.ts > Print is offered once this device has a printer chosen, and not before`
 - `packages/core/src/modules/tax-document/tax-document-print-rows.test.ts > documentPrintRows > the EET code adds its separator, its label and its two rows, and changes nothing else`
 - `packages/core/src/modules/tax-document/tax-document-print-rows.test.ts > documentPrintRows > holds all 40 lines of a long document, with its seller, recap and totals`

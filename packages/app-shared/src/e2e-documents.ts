@@ -1,6 +1,5 @@
 import { ok, type Task } from "@evolu/common"
 import type { DateDep, EvoluOwnerDep } from "@payky/core/deps"
-import { setFeatureEnabled } from "@payky/core/modules/app-settings/app-settings-actions"
 import {
   setLegalEntity,
   switchDocumentsOff,
@@ -14,7 +13,6 @@ export const setUpDocumentsForE2e =
     readonly switchOn: boolean
   }): Task<void, never, EvoluDep & EvoluOwnerDep & DateDep> =>
   async (run) => {
-    await run.ok(setFeatureEnabled("taxDocumentsEnabled", true))
     await run.ok(setLegalEntity({ country: "CZ", vatPayer: account.vatPayer }))
     if (account.switchOn) {
       await completeIdentityAndSwitchDocumentsOn(run, account)

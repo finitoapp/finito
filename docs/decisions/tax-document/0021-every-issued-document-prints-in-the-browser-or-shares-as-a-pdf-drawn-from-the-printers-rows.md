@@ -6,11 +6,10 @@ Date: 2026-12-04
 ## Context
 
 A document reached paper only through Finito's receipt printer, which
-needs the account's receipt printer feature on and a printer chosen on the
-device (`tax-document/0011`). Payky's web app has no receipt printer. The
-law owes a document on request (ZDPH § 28 odst. 1, zákon o ochraně
-spotřebitele § 16), and a merchant needs a file of it for a guest who asks
-by e-mail and for the accountant.
+needs a printer chosen on the device (`tax-document/0011`). Payky's web app
+has no receipt printer. The law owes a document on request (ZDPH § 28 odst.
+1, zákon o ochraně spotřebitele § 16), and a merchant needs a file of it for
+a guest who asks by e-mail and for the accountant.
 
 A document is one set of rows at 32 columns for every way out
 (`tax-document/0010`), with its weights (`tax-document/0014`) and the
@@ -26,8 +25,8 @@ iframe is printed. The web view of a Capacitor shell has no print.
 
 ## Decision
 
-- Every issued document on the payment detail offers a way out whatever
-  the receipt printer feature and the device's printer are: Print or save
+- Every issued document on the payment detail offers a way out with or
+  without a printer chosen on the device: Print or save
   as PDF in Payky's web app and in Finito's PWA, Share as PDF in Finito's
   Android app.
 - The way out draws the rows the receipt printer is given, normalized as

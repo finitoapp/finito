@@ -11,7 +11,6 @@ import {
 } from "@payky/core/integrations/escpos/escpos-encoder"
 import { receiptPrinterTestPage } from "@payky/core/integrations/escpos/receipt-printer-test-page"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { Redirect } from "expo-router"
 import { useAtomValue } from "jotai"
 import Bluetooth from "lucide-react-native/icons/bluetooth"
 import Copy from "lucide-react-native/icons/copy"
@@ -46,7 +45,6 @@ import { Skeleton } from "../../../components/ui/skeleton.tsx"
 import { appBrand } from "../../../core/app-brand.ts"
 import { useConfirm } from "../../../hooks/use-confirm.ts"
 import { useCopyToClipboard } from "../../../hooks/use-copy-to-clipboard.ts"
-import { useFeatureEnabled } from "../../../hooks/use-feature-enabled.ts"
 import { useToast } from "../../../hooks/use-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
 import {
@@ -83,11 +81,8 @@ interface RetryableFailure {
   readonly retry: () => void
 }
 
-/** Off the account's switch (settings/0009), it sends the user back to Settings. */
 export function ReceiptPrinterSettingsPage() {
   const { t } = useTranslation()
-  if (!useFeatureEnabled("receiptPrinterEnabled"))
-    return <Redirect href="/settings" />
   return (
     <Screen>
       <FadeHeader title={t("settings.receiptPrinter.title")} />

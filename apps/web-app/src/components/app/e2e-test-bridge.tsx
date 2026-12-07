@@ -15,7 +15,6 @@ import { createAccountTransaction } from "@payky/core/modules/account-transactio
 import {
   completeOnboarding,
   markRecoveryPhraseVerified,
-  setFeatureEnabled,
 } from "@payky/core/modules/app-settings/app-settings-actions"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
 import { PaymentMethodOrderJson } from "@payky/core/modules/app-settings/app-settings-utils"
@@ -90,7 +89,6 @@ declare global {
       readonly spark?: boolean
       readonly fiatCurrency?: FiatCurrency
       readonly unverifiedBackup?: boolean
-      readonly taxDocuments?: boolean
     }) => Promise<void>
     __e2eSetUpDocuments?: (options: {
       readonly vatPayer: boolean
@@ -291,9 +289,6 @@ export function E2eTestBridge() {
       )
       if (!options?.unverifiedBackup) {
         await run.ok(markRecoveryPhraseVerified())
-      }
-      if (options?.taxDocuments) {
-        await run.ok(setFeatureEnabled("taxDocumentsEnabled", true))
       }
     }
 

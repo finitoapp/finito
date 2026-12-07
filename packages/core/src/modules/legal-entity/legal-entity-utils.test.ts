@@ -32,10 +32,7 @@ const payer = {
   dic: Dic("CZ25596641"),
 } as const
 
-const czechSettings = {
-  fiatCurrency: "CZK",
-  taxDocumentsEnabled: sqliteTrue,
-} as const
+const czechSettings = { fiatCurrency: "CZK" } as const
 
 describe("missingIdentityValues", () => {
   test("names the DIČ a VAT payer has not filled", () => {
@@ -67,17 +64,15 @@ describe("missingIdentityValues", () => {
 })
 
 describe("documentsAreOffered", () => {
-  test("shows on a Czech account in CZK with the feature on", () => {
+  test("shows on a Czech account in CZK", () => {
     expect(documentsAreOffered(payer, czechSettings)).toBe(true)
   })
 
-  test("hides while the feature is off or the settings have not loaded", () => {
+  test("hides in another country or currency and while the settings have not loaded", () => {
     expect(
-      documentsAreOffered(payer, {
-        ...czechSettings,
-        taxDocumentsEnabled: null,
-      })
+      documentsAreOffered({ ...payer, country: "SK" }, czechSettings)
     ).toBe(false)
+    expect(documentsAreOffered(payer, { fiatCurrency: "EUR" })).toBe(false)
     expect(documentsAreOffered(payer, undefined)).toBe(false)
   })
 })
@@ -117,15 +112,6 @@ describe("issuesDocuments", () => {
     ).toBe(false)
   })
 
-  test("does not issue while the experimental feature is off", () => {
-    expect(
-      issuesDocuments(payer, {
-        ...czechSettings,
-        taxDocumentsEnabled: sqliteFalse,
-      })
-    ).toBe(false)
-  })
-
   test("does not issue while the switch is off", () => {
     expect(
       issuesDocuments({ ...payer, documentsIssuedFrom: null }, czechSettings)
@@ -150,12 +136,6 @@ describe("asksForVatRates", () => {
     const switchedOff = { ...payer, documentsIssuedFrom: null }
 
     expect(asksForVatRates(switchedOff, czechSettings)).toBe(false)
-  })
-
-  test("does not ask a VAT payer whose experimental feature is off", () => {
-    expect(
-      asksForVatRates(payer, { ...czechSettings, taxDocumentsEnabled: null })
-    ).toBe(false)
   })
 
   test("does not ask a non-payer that issues documents", () => {
