@@ -512,7 +512,7 @@ export const enSettings = {
     "Requests: {total} · accepted: {confirmed} · unconfirmed: {unconfirmed}",
   "settings.eet.log.sync.label": "Sync between devices",
   "settings.eet.log.sync.off":
-    "Each device keeps only its own requests. Once on, what the device has already recorded is sent too.",
+    "Each device keeps only its own requests; what already synced stays where it went. Once on, what the device has already recorded is sent too.",
   "settings.eet.log.sync.on":
     "The log goes to the account's backends and every device sees all requests. It takes about 9 kB per request, hundreds of MB a year for a busy business.",
   "settings.eet.log.syncOff":

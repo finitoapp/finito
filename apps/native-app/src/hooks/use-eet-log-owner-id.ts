@@ -6,8 +6,8 @@ import { evoluAtom } from "../atoms/evolu.ts"
 
 /**
  * The EET log owner's id, which every query of the log names (eet/0017).
- * Derived, never read from `eetLogOwnerAtom`: reading that atom starts the
- * owner's sync, which only the account's switch may do.
+ * Only derived: syncing the owner is `useEetLogOwnerSync`'s, which only the
+ * account's switch may start.
  */
 export function useEetLogOwnerId(): OwnerId {
   const { appOwner } = useAtomValue(evoluAtom)

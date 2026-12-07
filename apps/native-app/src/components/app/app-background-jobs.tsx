@@ -36,7 +36,6 @@ import { appMigrationsAtom } from "../../atoms/app-migrations.ts"
 import { awaitedPaymentsAtom } from "../../atoms/awaited-payments.ts"
 import { cashuShardStoreAtom, cashuWalletDepAtom } from "../../atoms/cashu.ts"
 import { deviceEvoluAtom } from "../../atoms/device-evolu.ts"
-import { eetLogOwnerAtom } from "../../atoms/eet-log.ts"
 import { evoluAtom } from "../../atoms/evolu.ts"
 import { notificationStoreAtom } from "../../atoms/notifications.ts"
 import { offerOwnerAtom } from "../../atoms/offer.ts"
@@ -46,6 +45,7 @@ import { reservationOwnerAtom } from "../../atoms/reservation.ts"
 import { captureReportedError } from "../../core/error-reporting.ts"
 import { nativeEnv } from "../../core/native-env.ts"
 import { nativeConsole, nativeRun } from "../../core/native-runtime.ts"
+import { useEetLogOwnerSync } from "../../hooks/use-eet-log-owner-sync.ts"
 import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useFeatureEnabled } from "../../hooks/use-feature-enabled.ts"
 import { useCanReachBanks } from "../../hooks/use-service-proxy.ts"
@@ -391,12 +391,10 @@ function ReservationOwner() {
 
 /**
  * While the account switches the EET log's sync on (eet/0017), keeps its log
- * owner syncing (`eetLogOwnerAtom`) wherever the app owner syncs, so every
+ * owner syncing wherever the app owner syncs (`useEetLogOwnerSync`), so every
  * device sees every request and a request kept offline leaves once the
- * device is back. Off, as it is until set, nothing reads the atom and the
- * log stays on each device. The atom itself leaves a demo account unsynced.
- * ponytail: as `ReservationOwnerSync`'s, a started sync runs until the
- * account switches or the app starts again, even once switched off.
+ * device is back. Off, as it is until set, the sync stops at once and the
+ * log stays on each device. A demo account never syncs it.
  */
 function EetLogOwnerSync() {
   const [settings] = useEvoluQuery(eetSettingsQuery).data
@@ -404,7 +402,7 @@ function EetLogOwnerSync() {
 }
 
 function EetLogOwner() {
-  useAtomValue(eetLogOwnerAtom)
+  useEetLogOwnerSync()
   return null
 }
 

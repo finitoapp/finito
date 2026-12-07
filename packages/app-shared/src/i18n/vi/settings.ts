@@ -568,7 +568,7 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
     "Yêu cầu: {total} · đã chấp nhận: {confirmed} · chưa xác nhận: {unconfirmed}",
   "settings.eet.log.sync.label": "Đồng bộ giữa các thiết bị",
   "settings.eet.log.sync.off":
-    "Mỗi thiết bị chỉ giữ các yêu cầu của riêng mình. Khi bật, những gì thiết bị đã ghi lại cũng sẽ được gửi đi.",
+    "Mỗi thiết bị chỉ giữ các yêu cầu của riêng mình; những gì đã đồng bộ vẫn ở lại nơi đã đến. Khi bật, những gì thiết bị đã ghi lại cũng sẽ được gửi đi.",
   "settings.eet.log.sync.on":
     "Nhật ký được gửi lên các máy chủ của tài khoản và mọi thiết bị đều thấy yêu cầu của tất cả. Mỗi yêu cầu chiếm khoảng 9 kB, với cơ sở đông khách là hàng trăm MB mỗi năm.",
   "settings.eet.log.syncOff":
