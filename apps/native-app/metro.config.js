@@ -156,9 +156,9 @@ config.transformer.getTransformOptions = async () => ({
   },
 })
 
-// Tamagui's compiler flattens styled views at build time, and its
-// `nativeFastPath` output links them to the native style engine
-// (src/platform/native-style-engine.ts). Its options are tamagui.build.ts,
+// Tamagui's compiler flattens styled views at build time. Its native style
+// engine (`setNativeStyleEngine`) stays off: with it the kit's sheets and
+// dialogs opened invisible on a device. Its options are tamagui.build.ts,
 // found from `root` rather than the working directory Gradle bundles from.
 // Only Android takes it: the PWA keeps the transformer it had, since only the
 // terminal's build was measured and checked with it.
