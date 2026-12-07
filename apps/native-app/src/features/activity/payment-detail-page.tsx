@@ -84,6 +84,7 @@ import {
   TimelineSeparator,
   TimelineTitle,
 } from "../../components/ui/timeline.tsx"
+import { useEetLogOwnerId } from "../../hooks/use-eet-log-owner-id.ts"
 import {
   useEvoluQuery,
   usePreloadEvoluQueries,
@@ -115,6 +116,7 @@ import {
   Technical,
 } from "./detail-parts.tsx"
 import { PaymentDeleteButton } from "./payment-delete-button.tsx"
+import { PaymentEetAttempts } from "./payment-eet-attempts.tsx"
 import { PaymentQerkoAttempts } from "./payment-qerko-attempts.tsx"
 import { PaymentRefunds } from "./payment-refunds.tsx"
 import { PaymentStatusBadge } from "./payment-status-display.tsx"
@@ -174,8 +176,12 @@ export function PaymentDetailSkeleton() {
 function PaymentDetail({ paymentId }: { readonly paymentId: PaymentId }) {
   // This card's queries and those of the cards below that need only the
   // payment's id; `PaymentBillCard` preloads its own once the bill id is read.
+  const eetLogOwnerId = useEetLogOwnerId()
   usePreloadEvoluQueries(
-    useMemo(() => paymentDetailQueries(paymentId), [paymentId])
+    useMemo(
+      () => paymentDetailQueries(paymentId, eetLogOwnerId),
+      [paymentId, eetLogOwnerId]
+    )
   )
   const { t } = useTranslation()
   const locale = useLocale()
@@ -395,6 +401,7 @@ function PaymentDetail({ paymentId }: { readonly paymentId: PaymentId }) {
       )}
 
       <PaymentEetCards paymentId={paymentId} />
+      <PaymentEetAttempts paymentId={paymentId} />
 
       <Section title={t("paymentDetail.reconciliations")}>
         <Card>

@@ -3,7 +3,11 @@ import {
   type StatsSearch,
   statsPeriodKinds,
 } from "@payky/app-shared/stats-search"
-import type { StatsPeriod } from "@payky/core/modules/sales-stats/sales-stats-types"
+import type {
+  StatsPeriod,
+  StatsRange,
+} from "@payky/core/modules/sales-stats/sales-stats-types"
+import { startOfDay, subMilliseconds } from "date-fns"
 import { useState } from "react"
 import { Text, XStack, YStack } from "tamagui"
 import { z } from "zod"
@@ -23,7 +27,28 @@ const periodLabelKeys = {
 } satisfies Record<StatsPeriod["kind"], TranslationKey>
 
 /**
- * Today / Yesterday / 7 days / Month / Custom. Custom takes two typed days
+ * A range for the caption under the period: whole days as dates, a to-date
+ * range (it stops at the same time a week or month earlier) with its end time.
+ */
+export const formatStatsRange = (range: StatsRange, locale: string) => {
+  const from = new Date(range.fromIso)
+  const to = new Date(range.toIso)
+  const wholeDays = startOfDay(to).getTime() === to.getTime()
+  const format = new Intl.DateTimeFormat(
+    locale,
+    wholeDays
+      ? { dateStyle: "medium" }
+      : { dateStyle: "medium", timeStyle: "short" }
+  )
+  // Hermes has no `Intl.DateTimeFormat.formatRange`: join the two ends.
+  const start = format.format(from)
+  const end = format.format(wholeDays ? subMilliseconds(to, 1) : to)
+  return start === end ? start : `${start} – ${end}`
+}
+
+/**
+ * Today / Yesterday / 7 days / Month / Custom, for the statistics and the
+ * EET log. Custom takes two typed days
  * (`yyyy-mm-dd`, both inclusive, no limit on the span); a field applies once
  * it holds a real day.
  */

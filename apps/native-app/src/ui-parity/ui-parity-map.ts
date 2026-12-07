@@ -349,6 +349,16 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
+    native: "src/features/activity/payment-eet-attempts.tsx",
+    web: [],
+    note: "Finito only: a payment's requests from the EET request log (eet/0017), whose screens are Finito's alone.",
+    status: "matched",
+    allowedDifferences: {
+      VerticalNav:
+        "the payment's newest requests to EET, each opening its detail, and Show all opening the log on this payment, headed by a Section above the card (design/0005)",
+    },
+  },
+  {
     native: "src/features/activity/payment-qerko-attempts.tsx",
     web: ["apps/web-app/src/features/activity/payment-qerko-attempts.tsx"],
     status: "matched",
@@ -1267,6 +1277,72 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
         "The native certificate file/password fields are in the sibling EetCertificateImport component.",
       Input:
         "The native certificate file/password fields are in the sibling EetCertificateImport component.",
+    },
+  },
+  {
+    native: "src/features/settings/eet/eet-attempt-page.tsx",
+    web: [],
+    note: "Finito only: the EET request log (eet/0017) has its screens in this app alone; the web app writes the log but has no screen for it.",
+    status: "matched",
+    allowedDifferences: {
+      FadeHeader: "the request's title with Back",
+      ListSkeleton: "the request while it loads",
+      NotFoundCard: "a request this device does not keep, or an invalid id",
+      Card: "the state card, and the cards of the progress, the sale sent, the request and the response, each headed by a Section above it (design/0005)",
+      CardContent: "those cards' rows",
+      DetailRow: "the POK, the progress's and the sale's rows",
+      Alert: "the note that a request with no answer read may have reached EET",
+      AlertDescription: "that note's text",
+      VerticalNav:
+        "the payment, the refund, and the attempts before and after it",
+      Collapsible: "the request's and the response's XML, folded until opened",
+      CollapsibleTrigger: "the XML's size, which opens it",
+      CollapsibleContent: "the XML laid out for reading",
+      Button: "Copy and Share of the exact XML",
+    },
+  },
+  {
+    native: "src/features/settings/eet/eet-log-export-dialog.tsx",
+    web: [],
+    note: "Finito only: the EET request log (eet/0017) has its screens in this app alone; the web app writes the log but has no screen for it.",
+    status: "matched",
+    allowedDifferences: {
+      Dialog: "the CSV export's sheet",
+      DialogContent: "the period, the count, the XML switch and the file name",
+      DialogHeader: "the sheet's title",
+      DialogTitle: "Export to CSV",
+      FieldGroup: "the export's rows",
+      DetailRow: "the period, the count and the file name",
+      DialogFooter: "Cancel and Export",
+      Button: "Cancel and Export",
+    },
+  },
+  {
+    native: "src/features/settings/eet/eet-log-page.tsx",
+    web: [],
+    note: "Finito only: the EET request log (eet/0017) has its screens in this app alone; the web app writes the log but has no screen for it.",
+    status: "matched",
+    allowedDifferences: {
+      FadeHeader: "the log's title with Back and the CSV export",
+      Button:
+        "the CSV export, the payment filter's chip, and the way to the EET settings",
+      Alert:
+        "the note that the log is this device's alone while its sync is off",
+      AlertDescription: "that note's text",
+      AlertAction: "the way to the EET settings",
+      VerticalNav:
+        "a day's requests, headed by the day above the card (design/0005), or the empty period",
+      ListSkeleton: "the next page while it loads",
+    },
+  },
+  {
+    native: "src/features/settings/eet/eet-log-section.tsx",
+    web: [],
+    note: "Finito only: the EET request log (eet/0017) has its screens in this app alone; the web app writes the log but has no screen for it.",
+    status: "matched",
+    allowedDifferences: {
+      VerticalNavRow:
+        "the row opening the log with the last 7 days' count, in one list with the log's sync switch",
     },
   },
   {
@@ -3175,6 +3251,12 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     status: "matched",
   },
   {
+    native: "src/features/shared/eet-attempt-display.tsx",
+    web: [],
+    note: "Finito only: how the EET request log (eet/0017) and the payment detail draw one request, as Finito alone has the log's screens.",
+    status: "matched",
+  },
+  {
     native: "src/features/shared/eet-sale-status.tsx",
     web: ["apps/web-app/src/features/shared/eet-sale-status.tsx"],
     status: "matched",
@@ -3241,7 +3323,7 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     status: "matched",
   },
   {
-    native: "src/features/stats/period-selector.tsx",
+    native: "src/features/shared/period-selector.tsx",
     web: ["apps/web-app/src/features/stats/period-selector.tsx"],
     status: "matched",
     allowedDifferences: {

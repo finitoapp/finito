@@ -16,7 +16,7 @@ import { Text, useTheme, View, XStack, YStack } from "tamagui"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatAmount } from "../../lib/format-money.ts"
 import { fontSize } from "../../theme/tokens.ts"
-import { formatStatsRange } from "./kpi-tiles.tsx"
+import { formatStatsRange } from "../shared/period-selector.tsx"
 import { StatsSection } from "./stats-section.tsx"
 
 const chartHeight = 192

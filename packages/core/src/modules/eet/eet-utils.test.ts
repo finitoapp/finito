@@ -1,3 +1,4 @@
+import { sqliteFalse, sqliteTrue } from "@evolu/common"
 import { describe, expect, test } from "vitest"
 
 import type { AccountTransactionId } from "../account-transaction/account-transaction-types.ts"
@@ -15,17 +16,20 @@ import {
   createEetExtraSaleId,
   createEetSaleId,
   deriveDueEetExtraSale,
+  deriveEetAttemptState,
   deriveEetCertificateExpiry,
   deriveEetSaleStatus,
   deriveEetSetupStep,
   type EetExtraClaim,
   eetBase64ToBytes,
+  extractEetMessageUuid,
   formatEetDateTime,
   getEetRecordingDeviceWaitEndsAt,
   getEetReversalStartsAt,
   getEetUnsupportedReason,
   hasLostEetAnswer,
   isEetFirstSending,
+  isEetLogSyncEnabled,
   isEetSaleOverdue,
   isEetSandboxActive,
   looksLikeDisEstablishmentId,
@@ -851,5 +855,89 @@ describe("suggestEetCertificateLabel", () => {
       businessName: "Ž".repeat(80),
     })
     expect(Array.from(label)).toHaveLength(64)
+  })
+})
+
+describe("extractEetMessageUuid", () => {
+  test("reads uuid_zpravy from a request's header", () => {
+    expect(
+      extractEetMessageUuid(
+        '<eet:Hlavicka dat_odesl="2026-12-01T09:00:00+01:00" uuid_zpravy="a5f1e3b0-0000-4000-8000-000000000001" prvni_zaslani="true"/>'
+      )
+    ).toBe("a5f1e3b0-0000-4000-8000-000000000001")
+  })
+
+  test("gives null for a message without one", () => {
+    expect(extractEetMessageUuid("<soap:Fault/>")).toBeNull()
+  })
+})
+
+describe("isEetLogSyncEnabled", () => {
+  test.each([
+    { name: "settings never written", settings: undefined, expected: false },
+    {
+      name: "a switch never set",
+      settings: { logSyncEnabled: null },
+      expected: false,
+    },
+    {
+      name: "a switch off",
+      settings: { logSyncEnabled: sqliteFalse },
+      expected: false,
+    },
+    {
+      name: "a switch on",
+      settings: { logSyncEnabled: sqliteTrue },
+      expected: true,
+    },
+  ] as const)("reads $name as $expected", ({ settings, expected }) => {
+    expect(isEetLogSyncEnabled(settings)).toBe(expected)
+  })
+})
+
+describe("deriveEetAttemptState", () => {
+  test.each([
+    {
+      name: "a sale EET accepted",
+      row: { outcome: "accepted", unanswered: sqliteFalse, hasRequest: true },
+      expected: "accepted",
+    },
+    {
+      name: "a test message EET answered",
+      row: { outcome: "verified", unanswered: sqliteFalse, hasRequest: true },
+      expected: "verified",
+    },
+    {
+      name: "a request whose answer was never read",
+      row: { outcome: "retry", unanswered: sqliteTrue, hasRequest: true },
+      expected: "unanswered",
+    },
+    {
+      name: "a response whose signature failed",
+      row: { outcome: "rejected", unanswered: sqliteTrue, hasRequest: true },
+      expected: "unanswered",
+    },
+    {
+      name: "an answer asking to send again",
+      row: { outcome: "retry", unanswered: sqliteFalse, hasRequest: true },
+      expected: "retry",
+    },
+    {
+      name: "an answer refusing the sale",
+      row: { outcome: "rejected", unanswered: sqliteFalse, hasRequest: true },
+      expected: "rejected",
+    },
+    {
+      name: "a failure before anything was sent",
+      row: { outcome: "retry", unanswered: sqliteFalse, hasRequest: false },
+      expected: "unsent",
+    },
+    {
+      name: "a request the app never heard back on",
+      row: { outcome: null, unanswered: null, hasRequest: true },
+      expected: "unfinished",
+    },
+  ] as const)("reads $name as $expected", ({ row, expected }) => {
+    expect(deriveEetAttemptState(row)).toBe(expected)
   })
 })

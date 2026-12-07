@@ -20,6 +20,14 @@ const fake = vi.hoisted(() => {
     openingHoursEvents: [] as string[],
     offerEvents: [] as string[],
     reservationEvents: [] as string[],
+    eetLogEvents: [] as string[],
+    // The EET settings row's log sync switch, as `EetLogOwnerSync` reads it.
+    eetLogSync: null as 0 | 1 | null,
+    eetLogListeners: new Set<() => void>(),
+    setEetLogSync(value: 0 | 1 | null) {
+      this.eetLogSync = value
+      for (const listener of this.eetLogListeners) listener()
+    },
     // The account's feature switches, as `useFeatureEnabled` reads them.
     features: {
       websiteEnabled: false,
@@ -190,6 +198,19 @@ vi.mock("../../atoms/reservation.ts", async () => {
     }),
   }
 })
+// Reading the EET log owner is what syncs it (`eetLogOwnerAtom`).
+vi.mock("../../atoms/eet-log.ts", async () => {
+  const { atom } = await import("jotai")
+  return {
+    eetLogOwnerAtom: atom(() => {
+      fake.eetLogEvents.push("read EET log owner")
+      return {}
+    }),
+  }
+})
+vi.mock("@payky/core/modules/eet/eet-queries", () => ({
+  eetSettingsQuery: { name: "eetSettings" },
+}))
 vi.mock("../../hooks/use-feature-enabled.ts", async () => {
   const { useSyncExternalStore } = await import("react")
   return {
@@ -229,10 +250,21 @@ vi.mock("../../atoms/qerko-connection-status.ts", () => ({
   qerkoConnectionStatusStore: {},
 }))
 
-// The consent row of the device database, as `useCanReachBanks` reads it.
+// The consent row of the device database, as `useCanReachBanks` reads it,
+// and the EET settings row of the app's, as `EetLogOwnerSync` reads it.
 vi.mock("../../hooks/use-evolu-query.ts", async () => {
   const { useSyncExternalStore } = await import("react")
   return {
+    useEvoluQuery: () => {
+      const logSyncEnabled = useSyncExternalStore(
+        (listener) => {
+          fake.eetLogListeners.add(listener)
+          return () => fake.eetLogListeners.delete(listener)
+        },
+        () => fake.eetLogSync
+      )
+      return { data: [{ logSyncEnabled }] }
+    },
     useDeviceEvoluQuery: () => {
       const serviceProxyEnabled = useSyncExternalStore(
         (listener) => {
@@ -320,6 +352,8 @@ describe("app background jobs and the service proxy consent", () => {
     fake.openingHoursEvents = []
     fake.offerEvents = []
     fake.reservationEvents = []
+    fake.eetLogEvents = []
+    fake.eetLogSync = null
     fake.features = {
       websiteEnabled: false,
       openingHoursEnabled: false,
@@ -490,6 +524,26 @@ describe("app background jobs and the service proxy consent", () => {
     })
     await vi.waitFor(() => {
       expect(fake.offerEvents).toEqual(["read offer owner"])
+    })
+  })
+
+  test("the EET log owner syncs only while the account switches the log's sync on (eet/0017)", async () => {
+    await renderJobs()
+    await vi.waitFor(() => {
+      expect(fake.events).toEqual(["start app", "start cashu"])
+    })
+    // Never set is off, and so is off.
+    expect(fake.eetLogEvents).toEqual([])
+    await act(async () => {
+      fake.setEetLogSync(0)
+    })
+    expect(fake.eetLogEvents).toEqual([])
+
+    await act(async () => {
+      fake.setEetLogSync(1)
+    })
+    await vi.waitFor(() => {
+      expect(fake.eetLogEvents).toEqual(["read EET log owner"])
     })
   })
 })

@@ -63,6 +63,11 @@ export const viPayment = {
   "paymentDetail.eet.unsupported":
     "EET chỉ nhận doanh thu bằng koruna Séc nên lượt bán này không được gửi.",
   "paymentDetail.eet.warning": "Cảnh báo EET {code}",
+  "paymentDetail.eetLog.extra": "Khoản trả thêm {amount}",
+  "paymentDetail.eetLog.reversal": "Giao dịch đảo {amount}",
+  "paymentDetail.eetLog.sale": "Doanh thu {amount}",
+  "paymentDetail.eetLog.showAll": "Xem tất cả ({count})",
+  "paymentDetail.eetLog.title": "Giao tiếp với EET",
   "paymentDetail.number": "Thanh toán #{number}",
   "paymentDetail.refunds.action": "Hoàn tiền",
   "paymentDetail.refunds.method.cashRegister": "Từ két tiền",

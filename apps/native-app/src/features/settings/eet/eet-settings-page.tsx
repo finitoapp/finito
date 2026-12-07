@@ -63,6 +63,7 @@ import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useLocale, useTranslation } from "../../../hooks/use-translation.ts"
 import { fontSize, fontWeight } from "../../../theme/tokens.ts"
 import { useEetSettings } from "../../shared/use-eet-settings.ts"
+import { EetLogSection } from "./eet-log-section.tsx"
 import { EetOfficialTestCertificates } from "./eet-official-test-certificates.tsx"
 import {
   EetSetupWizard,
@@ -257,6 +258,7 @@ function EetOverview({
         </Card>
       </Section>
       <EetUnconfirmedSales />
+      <EetLogSection />
       <AdvancedSection />
     </Screen>
   )

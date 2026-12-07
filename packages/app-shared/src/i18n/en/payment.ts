@@ -62,6 +62,11 @@ export const enPayment = {
   "paymentDetail.eet.unsupported":
     "EET accepts sales in Czech crowns only, so this sale was not sent.",
   "paymentDetail.eet.warning": "EET warning {code}",
+  "paymentDetail.eetLog.extra": "Extra payment {amount}",
+  "paymentDetail.eetLog.reversal": "Reversal {amount}",
+  "paymentDetail.eetLog.sale": "Sale {amount}",
+  "paymentDetail.eetLog.showAll": "Show all ({count})",
+  "paymentDetail.eetLog.title": "EET requests",
   "paymentDetail.number": "Payment #{number}",
   "paymentDetail.refunds.action": "Refund money",
   "paymentDetail.refunds.method.cashRegister": "From the cash register",

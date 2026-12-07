@@ -18,6 +18,10 @@ export const EetReversalIdRaw = id("EetReversal")
 export const EetReversalId = standardSchemaToZod(EetReversalIdRaw)
 export type EetReversalId = typeof EetReversalIdRaw.Output
 
+export const EetAttemptIdRaw = id("EetAttempt")
+export const EetAttemptId = standardSchemaToZod(EetAttemptIdRaw)
+export type EetAttemptId = typeof EetAttemptIdRaw.Output
+
 export const EetEnvironmentSchema = z.enum(["production", "playground"])
 export type EetEnvironment = z.output<typeof EetEnvironmentSchema>
 
@@ -71,6 +75,50 @@ export type EetUnsupportedReason = z.output<typeof EetUnsupportedReasonSchema>
 
 export const EetAttemptResultSchema = z.enum(["retry", "rejected"])
 export type EetAttemptResult = z.output<typeof EetAttemptResultSchema>
+
+/**
+ * What one request to EET was (eet/0017): a sale's or a reversal's delivery,
+ * or one of the settings' test messages, which report nothing.
+ */
+export const EetAttemptKindSchema = z.enum([
+  "sale",
+  "reversal",
+  "verification",
+  "testSale",
+])
+export type EetAttemptKind = z.output<typeof EetAttemptKindSchema>
+
+/** How a request to EET ended: `EetDeliveryOutcome`'s type. */
+export const EetAttemptOutcomeSchema = z.enum([
+  "accepted",
+  "verified",
+  "retry",
+  "rejected",
+])
+export type EetAttemptOutcome = z.output<typeof EetAttemptOutcomeSchema>
+
+/**
+ * Where one request to EET stands for the screens (`deriveEetAttemptState`):
+ * confirmed (`accepted`, a test message `verified`), sent with no answer read
+ * (`unanswered`), answered with a code to send again (`retry`) or refused
+ * (`rejected`), failed before anything left (`unsent`), or left by an app
+ * that stopped before the answer came (`unfinished`).
+ */
+export type EetAttemptState =
+  | "accepted"
+  | "verified"
+  | "unanswered"
+  | "retry"
+  | "rejected"
+  | "unsent"
+  | "unfinished"
+
+/**
+ * A request or response to EET, exactly as sent or received. Bounded so a
+ * row always fits one Evolu mutation; a real message is a few kB.
+ */
+export const EetXmlSchema = z.string().min(1).max(65_536).brand<"EetXml">()
+export type EetXml = z.output<typeof EetXmlSchema>
 
 export const EetWarningSchema = z.object({
   code: z.number().int(),

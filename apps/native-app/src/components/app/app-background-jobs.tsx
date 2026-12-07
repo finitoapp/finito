@@ -20,6 +20,8 @@ import { createQerkoApiDep } from "@payky/core/integrations/qerko/qerko-client"
 import { createQerkoConnectionStatusDep } from "@payky/core/integrations/qerko/qerko-connection-status"
 import { createQerkoSocketDep } from "@payky/core/integrations/qerko/qerko-socket"
 import type { DeviceId } from "@payky/core/modules/device/device-types"
+import { eetSettingsQuery } from "@payky/core/modules/eet/eet-queries"
+import { isEetLogSyncEnabled } from "@payky/core/modules/eet/eet-utils"
 import { useAtomValue } from "jotai"
 import {
   Component,
@@ -34,6 +36,7 @@ import { appMigrationsAtom } from "../../atoms/app-migrations.ts"
 import { awaitedPaymentsAtom } from "../../atoms/awaited-payments.ts"
 import { cashuShardStoreAtom, cashuWalletDepAtom } from "../../atoms/cashu.ts"
 import { deviceEvoluAtom } from "../../atoms/device-evolu.ts"
+import { eetLogOwnerAtom } from "../../atoms/eet-log.ts"
 import { evoluAtom } from "../../atoms/evolu.ts"
 import { notificationStoreAtom } from "../../atoms/notifications.ts"
 import { offerOwnerAtom } from "../../atoms/offer.ts"
@@ -43,6 +46,7 @@ import { reservationOwnerAtom } from "../../atoms/reservation.ts"
 import { captureReportedError } from "../../core/error-reporting.ts"
 import { nativeEnv } from "../../core/native-env.ts"
 import { nativeConsole, nativeRun } from "../../core/native-runtime.ts"
+import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useFeatureEnabled } from "../../hooks/use-feature-enabled.ts"
 import { useCanReachBanks } from "../../hooks/use-service-proxy.ts"
 import { eetNativeCrypto } from "../../platform/eet-crypto"
@@ -386,6 +390,25 @@ function ReservationOwner() {
 }
 
 /**
+ * While the account switches the EET log's sync on (eet/0017), keeps its log
+ * owner syncing (`eetLogOwnerAtom`) wherever the app owner syncs, so every
+ * device sees every request and a request kept offline leaves once the
+ * device is back. Off, as it is until set, nothing reads the atom and the
+ * log stays on each device. The atom itself leaves a demo account unsynced.
+ * ponytail: as `ReservationOwnerSync`'s, a started sync runs until the
+ * account switches or the app starts again, even once switched off.
+ */
+function EetLogOwnerSync() {
+  const [settings] = useEvoluQuery(eetSettingsQuery).data
+  return isEetLogSyncEnabled(settings) ? <EetLogOwner /> : null
+}
+
+function EetLogOwner() {
+  useAtomValue(eetLogOwnerAtom)
+  return null
+}
+
+/**
  * Renders nothing: a broken app Evolu client already shows on the screens that
  * need it, and the shell has to keep working without background sync. Still
  * reported, so it cannot vanish silently (the sanctioned twin of web's
@@ -416,8 +439,8 @@ class AppEvoluConsumersBoundary extends Component<
  * the UI. The bank jobs sit under a boundary and Suspense of their own, as
  * Cashu's do, so the consent they wait on suspends and fails apart from the
  * other jobs; so do the business sites' publish job, behind the website
- * switch, and the opening hours owner's, the offer owner's and the
- * reservation owner's syncs, which no job needs.
+ * switch, and the opening hours owner's, the offer owner's, the
+ * reservation owner's and the EET log owner's syncs, which no job needs.
  */
 export function AppEvoluConsumers() {
   return (
@@ -442,6 +465,7 @@ export function AppEvoluConsumers() {
           <OpeningHoursOwnerSync />
           <OfferOwnerSync />
           <ReservationOwnerSync />
+          <EetLogOwnerSync />
         </Suspense>
       </AppEvoluConsumersBoundary>
     </>

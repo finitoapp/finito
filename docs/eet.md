@@ -18,6 +18,7 @@ and refund ones in [`decisions/payment/`](decisions/payment/) and
 | `eetSaleConfirmation` (same id as sale) | same | FIK/`pok`, `receivedAt`, `isTest`, warnings. Its existence = confirmed |
 | `eetReversal` (id = `eetReversal:<refundId>`) | same | Frozen snapshot of the negative sale one refund reports + last attempt bookkeeping |
 | `eetReversalConfirmation` (same id as reversal) | same | Same as `eetSaleConfirmation`, for a reversal |
+| `eetAttempt` (under the EET log owner) | same; `eet-attempt-actions.ts` writes it, `eet-attempt-queries.ts` reads it | One row per request sent to EET, its request and response XML included (see "Request log") |
 | Reporting job | `background-jobs/jobs/eet-reporting-job.ts` | Creates sales, delivers them, backs off |
 | Client | `integrations/eet/eet-client.ts` | Signs + submits via `@finitoapp/eet-client`, maps errors to `retry`/`rejected` |
 | Response verifier | `integrations/eet/eet-response-verifier.ts` | Checks the response signature |
@@ -25,7 +26,8 @@ and refund ones in [`decisions/payment/`](decisions/payment/) and
 
 All tables live in the **app** Evolu database, so settings, the certificate
 with its private key, and every sale sync to all devices of the account
-(end-to-end encrypted by Evolu).
+(end-to-end encrypted by Evolu). The request log is the exception: it lives
+under an owner of its own, synced only while the account switches it on.
 
 ## Setup
 
@@ -56,7 +58,7 @@ with its private key, and every sale sync to all devices of the account
 
 The settings page also has a test card: a verification message (`overovaci`
 mode, anywhere) or a real 1.00 CZK test sale (playground only). Neither writes
-an `eetSale`.
+an `eetSale`; both are kept in the request log.
 
 ### Finito's setup wizard
 
@@ -319,6 +321,89 @@ manual retry. Manual retry never rewrites a reversal's frozen data.
 
 Each refund shows its reversal status on the payment detail, and Settings →
 EET lists unconfirmed reversals next to unconfirmed sales.
+
+## Request log
+
+Every request sent to EET is kept for disputes with the tax office
+(eet/0017): one `eetAttempt` row per request, under the account's EET log
+owner (`deriveEetLogOwner`, `eet-log-owner.ts`, a `ShardOwner` on the pinned
+path `["eet-log"]`). `submitEetAttempt` in `eet-attempt-actions.ts`, the one
+writer, wraps `eetApi.submit` for `deliverEetSale`, `deliverEetReversal` (and
+so both retries) and `sendEetTestMessage`:
+
+1. The client hands the signed request to `onRequest` before it sends it, and
+   the row is written then: everything sent, the sending device, `startedAt`
+   and the request XML, no outcome yet.
+2. Once `submit` returns, the same row gets `finishedAt`, the outcome, the
+   error or the FIK and warnings, and the response XML. An attempt that
+   failed before anything was sent (signer, refused receipt, no production
+   URL) has its row created here, without XML.
+
+A row still without an outcome is a request whose answer never came: the
+app stopped while it waited. The XML is stored exactly as it went, up to
+64 kB a message. A log write that fails is reported to the console and
+changes nothing about the delivery (eet/0002).
+
+| Column | Holds |
+|---|---|
+| `kind` | `sale` (an extra money sale too: its sale's `extraFrom` is set), `reversal`, `verification`, `testSale` |
+| `saleId`, `reversalId`, `paymentId`, `refundId` | what it reports; a reversal names its sale and payment too |
+| `deviceId` | the device that **sent** it, not the recording device |
+| `amount`, `totalAmount` | minor units, negative for a reversal; `celk_trzba` as sent |
+| `eic`, `establishmentId`, `cashRegisterId`, `sequenceNumber`, `saleAt`, `firstSubmission`, `environment`, `messageUuid` | the receipt and header as sent |
+| `startedAt`, `finishedAt` | when the request left (or the attempt began, if nothing did) and when it ended |
+| `outcome`, `unanswered`, `errorType`, `errorCode`, `errorMessage`, `globalTransactionId` | how it ended, as `eet-client.ts` maps it |
+| `pok`, `receivedAt`, `isTest`, `warningsJson` | what EET confirmed |
+| `requestXml`, `responseXml` | the messages, `null` when none went or came |
+
+The owner syncs only while `eetSettings.logSyncEnabled` is on
+(`saveEetLogSyncEnabled`, `isEetLogSyncEnabled`), for the whole account;
+`null` is off. Off, each device keeps what it sent. Finito keeps the owner
+synced through the account's backends while the switch is on and shows the
+log; Payky writes it but never syncs it.
+
+The lists (`eetAttemptsQuery`, `eetAttemptsByPaymentIdQuery`) and the
+period's counts (`eetAttemptSummaryQuery`) never read the XML;
+`eetAttemptByIdQuery` does, and `eetRecordAttemptsQuery` lists a sale's or a
+reversal's attempts in order. `eetAttemptsExportQuery` and
+`formatEetAttemptsCsv` (`eet-attempt-csv.ts`) export a period as CSV for
+Czech Excel, the XML optional, named by `eetAttemptsCsvFileName`. Nothing
+deletes a row yet.
+
+### Finito's screens
+
+Only Finito shows the log (`apps/native-app/src/features/settings/eet/`),
+owner-only like the rest of EET:
+
+- **Settings → EET** has a section "EET requests" in its overview (once
+  reporting has been on): a row opening the log with the last 7 days' count,
+  and the account's switch "Sync between devices" (`EetLogSection`), saved
+  through `saveEetLogSyncEnabled`.
+- **The log**, `/settings/eet/log` (`EetLogPage`): the statistics' period
+  selector, 7 days by default, the period's summary, and the requests a day
+  to a card, newest first; a header button exports the period as CSV with
+  or without the XML (`EetLogExportDialog`, through the share sheet). With
+  `?paymentId=` it lists that payment's requests instead, without a period
+  or export. While the sync is off it says it shows this device's requests
+  only.
+- **A request**, `/settings/eet/log/[attemptId]` (`EetAttemptPage`): its
+  state, a note when no answer was read, links to the payment, the refund of
+  a reversal and the attempts before and after it, how it went, the sale it
+  sent, and the request and response laid out for reading
+  (`formatXmlForReading`), copied or shared as the exact text.
+- **The payment detail** lists the payment's newest requests and opens the
+  log on them (`PaymentEetAttempts`); a device without the owner's
+  permission is asked for the PIN on the way, by the route's gate.
+
+A row's state is `deriveEetAttemptState`: accepted, verified, unanswered
+(sent, no answer read: it may have reached EET), retry and rejected (EET's
+code), unsent (no request left: the lists read `hasRequest`, not the XML)
+and unfinished (no outcome). The screens take the owner's id from
+`useEetLogOwnerId`, which derives it; only `EetLogOwnerSync` in
+`app-background-jobs.tsx` reads `eetLogOwnerAtom`, and only while the
+switch is on, which is what starts the owner's sync, through the account's
+own backends as the reservation owner's. A sync once started runs until the
+account switches or the app restarts, even if the switch goes off.
 
 ## Edge cases
 
