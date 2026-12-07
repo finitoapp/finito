@@ -507,7 +507,7 @@ export const csSettings = {
     "Požadavky: {total} · přijato: {confirmed} · bez potvrzení: {unconfirmed}",
   "settings.eet.log.sync.label": "Synchronizovat mezi zařízeními",
   "settings.eet.log.sync.off":
-    "Každé zařízení drží jen svoje požadavky. Po zapnutí se odešle i to, co už zařízení zaznamenalo.",
+    "Každé zařízení drží jen svoje požadavky; co už se synchronizovalo, tam zůstává. Po zapnutí se odešle i to, co už zařízení zaznamenalo.",
   "settings.eet.log.sync.on":
     "Log se odesílá na backendy účtu a každé zařízení vidí požadavky všech. Zabere asi 9 kB na požadavek, u vytíženého provozu stovky MB ročně.",
   "settings.eet.log.syncOff":

@@ -45,6 +45,9 @@ EET log owner, and nowhere else.
   for the whole account; `null`, as every row written before it has, is off.
   Off, a device keeps what it sent and nothing more; on, the owner syncs
   through the account's own backends as the reservation owner does.
+  Switched off, the sync stops at once, not at the next start as the other
+  shared owners' does, since a terminal runs for days; what already synced
+  stays on the relay and the other devices.
 - **Never in the way.** Keeping the log never blocks or changes a delivery
   (eet/0002): a write that fails is reported to the console and the attempt
   goes on as before.
@@ -99,7 +102,7 @@ EET log owner, and nowhere else.
 - `packages/core/src/modules/eet/eet-utils.test.ts > isEetLogSyncEnabled > reads $name as $expected`
 - `packages/core/src/modules/eet/eet-utils.test.ts > deriveEetAttemptState > reads $name as $expected`
 - `packages/core/src/modules/eet/eet-attempt-queries.test.ts > EET log queries > tell a request that left from one that never did, without reading its XML`
-- `apps/native-app/src/atoms/eet-log.test.ts > the EET log owner > a real account syncs it through its own backends, in the app owner's rooms`
-- `apps/native-app/src/atoms/eet-log.test.ts > the EET log owner > a demo account, or one with every backend off, syncs nothing`
+- `apps/native-app/src/hooks/use-eet-log-owner-sync.test.ts > the EET log owner's sync > a real account syncs it through its own backends, in the app owner's rooms, until stopped`
+- `apps/native-app/src/hooks/use-eet-log-owner-sync.test.ts > the EET log owner's sync > a demo account, or one with every backend off, syncs nothing`
 - `apps/native-app/src/core/route-access.test.ts > native route access > keeps the EET request log owner-only, as the EET settings`
-- `apps/native-app/src/components/app/app-background-jobs.test.ts > app background jobs and the service proxy consent > the EET log owner syncs only while the account switches the log's sync on (eet/0017)`
+- `apps/native-app/src/components/app/app-background-jobs.test.ts > app background jobs and the service proxy consent > the EET log owner syncs only while the account switches the log's sync on, and stops at once when it goes off (eet/0017)`

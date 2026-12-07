@@ -198,14 +198,19 @@ vi.mock("../../atoms/reservation.ts", async () => {
     }),
   }
 })
-// Reading the EET log owner is what syncs it (`eetLogOwnerAtom`).
-vi.mock("../../atoms/eet-log.ts", async () => {
-  const { atom } = await import("jotai")
+// The EET log owner's sync, started on mount and stopped on unmount, as
+// `useEetLogOwnerSync`'s effect does.
+vi.mock("../../hooks/use-eet-log-owner-sync.ts", async () => {
+  const { useEffect } = await import("react")
   return {
-    eetLogOwnerAtom: atom(() => {
-      fake.eetLogEvents.push("read EET log owner")
-      return {}
-    }),
+    useEetLogOwnerSync: () => {
+      useEffect(() => {
+        fake.eetLogEvents.push("start EET log sync")
+        return () => {
+          fake.eetLogEvents.push("stop EET log sync")
+        }
+      }, [])
+    },
   }
 })
 vi.mock("@payky/core/modules/eet/eet-queries", () => ({
@@ -527,7 +532,7 @@ describe("app background jobs and the service proxy consent", () => {
     })
   })
 
-  test("the EET log owner syncs only while the account switches the log's sync on (eet/0017)", async () => {
+  test("the EET log owner syncs only while the account switches the log's sync on, and stops at once when it goes off (eet/0017)", async () => {
     await renderJobs()
     await vi.waitFor(() => {
       expect(fake.events).toEqual(["start app", "start cashu"])
@@ -543,7 +548,15 @@ describe("app background jobs and the service proxy consent", () => {
       fake.setEetLogSync(1)
     })
     await vi.waitFor(() => {
-      expect(fake.eetLogEvents).toEqual(["read EET log owner"])
+      expect(fake.eetLogEvents).toEqual(["start EET log sync"])
     })
+
+    await act(async () => {
+      fake.setEetLogSync(0)
+    })
+    expect(fake.eetLogEvents).toEqual([
+      "start EET log sync",
+      "stop EET log sync",
+    ])
   })
 })

@@ -399,11 +399,11 @@ A row's state is `deriveEetAttemptState`: accepted, verified, unanswered
 (sent, no answer read: it may have reached EET), retry and rejected (EET's
 code), unsent (no request left: the lists read `hasRequest`, not the XML)
 and unfinished (no outcome). The screens take the owner's id from
-`useEetLogOwnerId`, which derives it; only `EetLogOwnerSync` in
-`app-background-jobs.tsx` reads `eetLogOwnerAtom`, and only while the
-switch is on, which is what starts the owner's sync, through the account's
-own backends as the reservation owner's. A sync once started runs until the
-account switches or the app restarts, even if the switch goes off.
+`useEetLogOwnerId`, which derives it and starts nothing. Only
+`EetLogOwnerSync` in `app-background-jobs.tsx` syncs the owner
+(`useEetLogOwnerSync`), and only while the switch is on, through the
+account's own backends as the reservation owner's. Switched off, the sync
+stops at once; what already synced stays on the relay and the other devices.
 
 ## Edge cases
 

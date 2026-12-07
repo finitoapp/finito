@@ -511,7 +511,7 @@ export const skSettings = {
     "Požiadavky: {total} · prijaté: {confirmed} · bez potvrdenia: {unconfirmed}",
   "settings.eet.log.sync.label": "Synchronizovať medzi zariadeniami",
   "settings.eet.log.sync.off":
-    "Každé zariadenie drží len svoje požiadavky. Po zapnutí sa odošle aj to, čo už zariadenie zaznamenalo.",
+    "Každé zariadenie drží len svoje požiadavky; čo sa už synchronizovalo, tam zostáva. Po zapnutí sa odošle aj to, čo už zariadenie zaznamenalo.",
   "settings.eet.log.sync.on":
     "Log sa odosiela na backendy účtu a každé zariadenie vidí požiadavky všetkých. Zaberie asi 9 kB na požiadavku, pri vyťaženej prevádzke stovky MB ročne.",
   "settings.eet.log.syncOff":
