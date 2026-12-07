@@ -7,7 +7,7 @@ import { useFieldLabelId, useFieldLabelText } from "./field.tsx"
 /**
  * Web `apps/web-app/src/components/ui/input.tsx`, on Tamagui `Input`, in
  * fazole.fit's field (Linky's `packages/ui/src/styles.ts` `fieldStyle`): a
- * 12-round filled control `control.md` (40) high, `px-3 py-2.5`, body text, set off by the
+ * 12-round filled control `control.md` (40) high, `px-3`, body text, set off by the
  * kit's control edge (`tokens.ts`'s `edge`, design/0003) for web's
  * `border-input`. Focus lifts the fill to `neutral-soft` and `invalid`
  * tints it, where web recolors the border; the edge stays as it is.
@@ -19,7 +19,9 @@ import { useFieldLabelId, useFieldLabelText } from "./field.tsx"
 
 const InputFrame = styled(TamaguiInput, {
   name: "Input",
-  minH: control.md,
+  // Fixed, as the select and the button beside it: with `py` and the
+  // body text, Android's TextInput grew a minimum height to 44.
+  h: control.md,
   rounded: shape.control,
   // The kit's edge, never the browser's focus outline: focus lifts the fill.
   ...edge("control"),
@@ -29,7 +31,7 @@ const InputFrame = styled(TamaguiInput, {
   // beat a caller's `pl`/`pr` (an icon inside the field).
   pl: 12,
   pr: 12,
-  py: 10,
+  py: 0,
   color: "color",
   fontSize: fontSize.base,
   placeholderTextColor: "foreground-40",

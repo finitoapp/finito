@@ -1,7 +1,7 @@
 import Check from "lucide-react-native/icons/check"
 import ChevronDown from "lucide-react-native/icons/chevron-down"
 import { createContext, type ReactNode, useContext, useState } from "react"
-import { styled, Text, View } from "tamagui"
+import { isWeb, styled, Text, View } from "tamagui"
 import { control, edge, fontSize, shape } from "../../theme/tokens.ts"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./dialog.tsx"
 import { Icon } from "./icon.tsx"
@@ -167,17 +167,23 @@ export function SelectTrigger({
       transition={transition}
       hitSlop={size === "sm" ? 10 : 8}
       onPress={select.disabled ? undefined : () => select.setOpen(true)}
-      tabIndex={select.disabled ? -1 : 0}
-      onKeyDown={(event) => {
-        if (select.disabled) return
-        if (event.key === "Enter" && onSubmitEditing !== undefined) {
-          event.preventDefault()
-          onSubmitEditing()
-        } else if (["Enter", " ", "ArrowDown"].includes(event.key)) {
-          event.preventDefault()
-          select.setOpen(true)
-        }
-      }}
+      // Web only: on Android `tabIndex` becomes `focusable`, which makes the
+      // view natively clickable, so it swallows the tap `onPress` waits for.
+      {...(isWeb
+        ? {
+            tabIndex: select.disabled ? -1 : 0,
+            onKeyDown: (event: { key: string; preventDefault(): void }) => {
+              if (select.disabled) return
+              if (event.key === "Enter" && onSubmitEditing !== undefined) {
+                event.preventDefault()
+                onSubmitEditing()
+              } else if (["Enter", " ", "ArrowDown"].includes(event.key)) {
+                event.preventDefault()
+                select.setOpen(true)
+              }
+            },
+          }
+        : {})}
       role="combobox"
       aria-label={ariaLabel}
       // As ui/switch: its name doubles as testID for e2e `id:` selectors.
