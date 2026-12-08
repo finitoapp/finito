@@ -78,6 +78,8 @@ export const csBill = {
   "bill.scan.unknown.title": "Neznámý kód",
   "bill.search": "Hledat položky...",
   "bill.search.clear.aria": "Vymazat hledání",
+  "bill.search.open.aria": "Hledat položky",
+  "bill.search.close.aria": "Zavřít hledání",
   "bill.split.availableCount": "{value} na účtu",
   "bill.split.button.aria": "Rozdělit účet",
   "bill.split.cancel": "Zrušit",

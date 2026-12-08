@@ -80,6 +80,8 @@ export const skBill = {
   "bill.scan.unknown.title": "Neznámy kód",
   "bill.search": "Hľadať položky...",
   "bill.search.clear.aria": "Vymazať hľadanie",
+  "bill.search.open.aria": "Hľadať položky",
+  "bill.search.close.aria": "Zavrieť hľadanie",
   "bill.split.availableCount": "{value} na účte",
   "bill.split.button.aria": "Rozdeliť účet",
   "bill.split.cancel": "Zrušiť",

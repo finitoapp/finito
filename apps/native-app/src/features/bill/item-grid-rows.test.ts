@@ -3,6 +3,7 @@ import {
   buildItemGridRows,
   type ItemGridRow,
   itemGridColumns,
+  phoneItemGrid,
 } from "./item-grid-rows.ts"
 
 const items = [
@@ -71,4 +72,18 @@ test("fits as many 12rem bricks as the width allows, never fewer than two", () =
   expect(itemGridColumns(600)).toBe(3)
   expect(itemGridColumns(792)).toBe(4)
   expect(itemGridColumns(1000)).toBe(5)
+})
+
+test("a phone lays its items out three square bricks a row", () => {
+  expect(phoneItemGrid).toEqual({ columns: 3, aspectRatio: 1 })
+  expect(
+    shape(
+      buildItemGridRows(
+        manyItems,
+        (item) => item.group,
+        true,
+        phoneItemGrid.columns
+      )
+    )
+  ).toEqual(["# drinks", "abc", "de", "# food", "fgh", "i"])
 })

@@ -55,6 +55,7 @@ import Minus from "lucide-react-native/icons/minus"
 import Plus from "lucide-react-native/icons/plus"
 import Redo2 from "lucide-react-native/icons/redo-2"
 import ScanLine from "lucide-react-native/icons/scan-line"
+import Search from "lucide-react-native/icons/search"
 import ShoppingBag from "lucide-react-native/icons/shopping-bag"
 import Split from "lucide-react-native/icons/split"
 import Table2 from "lucide-react-native/icons/table-2"
@@ -109,6 +110,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "../../components/ui/collapsible.tsx"
+import { useCloseOnBackButton } from "../../components/ui/dialog.tsx"
 import { Icon } from "../../components/ui/icon.tsx"
 import {
   type PressFillColors,
@@ -162,7 +164,12 @@ import { AssignTableDialog } from "./assign-table-dialog.tsx"
 import { BillRenameDialog } from "./bill-rename-dialog.tsx"
 import { BillScanView } from "./bill-scan-view.tsx"
 import { CreateCatalogItemDialog } from "./create-catalog-item-dialog.tsx"
-import { buildItemGridRows, itemGridColumns } from "./item-grid-rows.ts"
+import {
+  buildItemGridRows,
+  itemGridColumns,
+  phoneItemGrid,
+  wideBrickAspectRatio,
+} from "./item-grid-rows.ts"
 import { ItemQuantityDialog } from "./item-quantity-controls.tsx"
 import { ScanCodeCollisionDialog } from "./scan-code-collision-dialog.tsx"
 import { SplitBillDialog } from "./split-bill-dialog.tsx"
@@ -519,7 +526,10 @@ function BillCart({
   const summaryPanelWidth = useBillSummaryPanelWidth()
   // As many columns as web's `auto-fill` grid fits, once measured.
   const [wideGridColumns, setWideGridColumns] = useState(2)
-  const gridColumns = wide ? wideGridColumns : 2
+  const gridColumns = wide ? wideGridColumns : phoneItemGrid.columns
+  const brickAspectRatio = wide
+    ? wideBrickAspectRatio
+    : phoneItemGrid.aspectRatio
   const { totalAmount, itemCount } = useMemo(
     () => deriveBillSummaryStats(summaries),
     [summaries]
@@ -675,6 +685,16 @@ function BillCart({
     else await addScanned(first)
   }
   const [search, setSearch] = useState("")
+  // A phone keeps the search field behind the header's magnifier, so the
+  // grid starts higher (navigation/0019); a search still typed in keeps it
+  // open, as when a wide window narrows.
+  const [searchOpen, setSearchOpen] = useState(false)
+  const searchShown = wide || searchOpen || search !== ""
+  const closeSearch = () => {
+    setSearch("")
+    setSearchOpen(false)
+  }
+  useCloseOnBackButton(!wide && searchShown, closeSearch)
   // At any time, not only in scan mode, as web (scanner/0001).
   useHardwareScanner({
     enabled: !scanDialogOpen,
@@ -870,53 +890,85 @@ function BillCart({
             setWideGridColumns(itemGridColumns(event.nativeEvent.layout.width))
           }
         >
-          {/* A large monitor heads the summary panel with the title instead. */}
-          {wide ? null : (
-            <FadeHeader
-              title={title}
-              titleEdit={titleEdit}
-              subtitle={
-                [numberLabel, tableName, opened]
-                  .filter((part) => part !== undefined)
-                  .join(" · ") || undefined
-              }
-            />
-          )}
-
-          <XStack mt={8} gap={8} items="center">
-            {/* The header's back button, which a large monitor leaves out. */}
-            {wide ? (
-              <Button
-                variant="ghost"
-                size="icon"
-                w={48}
-                h={48}
-                shrink={0}
-                iconStart={ArrowLeft}
-                aria-label={t("nav.back")}
-                onPress={goBack}
-              />
-            ) : null}
-            <YStack flex={1} minW={0}>
-              <SearchInput
-                value={search}
-                onChange={setSearch}
-                placeholder={t("bill.search")}
-                clearAriaLabel={t("bill.search.clear.aria")}
+          {/* A large monitor heads the summary panel with the title instead;
+              an open search takes the header's place on a phone, both
+              `control.md` high under the same `mt`, so the grid holds still. */}
+          {searchShown ? null : (
+            <YStack mt={8}>
+              <FadeHeader
+                title={title}
+                titleEdit={titleEdit}
+                subtitle={
+                  [numberLabel, tableName, opened]
+                    .filter((part) => part !== undefined)
+                    .join(" · ") || undefined
+                }
+                endAddon={
+                  <XStack gap={4}>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      iconStart={Search}
+                      aria-label={t("bill.search.open.aria")}
+                      onPress={() => setSearchOpen(true)}
+                    />
+                    <Button
+                      variant={scanMode ? "default" : "ghost"}
+                      size="icon"
+                      iconStart={ScanLine}
+                      aria-label={t("bill.scan.toggle.aria")}
+                      aria-selected={scanMode}
+                      onPress={() => setScanMode((on) => !on)}
+                    />
+                  </XStack>
+                }
               />
             </YStack>
-            <Button
-              variant={scanMode ? "default" : "outline"}
-              size="icon"
-              w={48}
-              h={48}
-              shrink={0}
-              iconStart={ScanLine}
-              aria-label={t("bill.scan.toggle.aria")}
-              aria-selected={scanMode}
-              onPress={() => setScanMode((on) => !on)}
-            />
-          </XStack>
+          )}
+
+          {searchShown ? (
+            <XStack mt={8} gap={8} items="center">
+              {/* The header's back button, which a large monitor leaves out;
+                  a phone's search takes the whole width, its ✕ closing it. */}
+              {wide ? (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  shrink={0}
+                  iconStart={ArrowLeft}
+                  aria-label={t("nav.back")}
+                  onPress={goBack}
+                />
+              ) : null}
+              <YStack flex={1} minW={0}>
+                <SearchInput
+                  value={search}
+                  onChange={setSearch}
+                  placeholder={t("bill.search")}
+                  clearAriaLabel={
+                    wide
+                      ? t("bill.search.clear.aria")
+                      : t("bill.search.close.aria")
+                  }
+                  autoFocus={searchOpen}
+                  onDismiss={wide ? undefined : closeSearch}
+                />
+              </YStack>
+              {/* A phone keeps scan in the header: a press here would blur
+                  an empty field first, and that closes the row under it. */}
+              {wide ? (
+                <Button
+                  variant={scanMode ? "default" : "outline"}
+                  size="icon"
+                  shrink={0}
+                  iconStart={ScanLine}
+                  aria-label={t("bill.scan.toggle.aria")}
+                  aria-selected={scanMode}
+                  onPress={() => setScanMode((on) => !on)}
+                />
+              ) : null}
+            </XStack>
+          ) : null}
           {scanMode ? null : (
             <YStack mt={8}>
               <CategoryFilterBar
@@ -952,6 +1004,7 @@ function BillCart({
                           locale={locale}
                           actions={brickActions}
                           onOpenQuantity={setQuantityTarget}
+                          aspectRatio={brickAspectRatio}
                         />
                       </View>
                       {gridColumnIndexes(gridColumns)
@@ -1020,6 +1073,7 @@ function BillCart({
                             locale={locale}
                             actions={brickActions}
                             onOpenQuantity={setQuantityTarget}
+                            aspectRatio={brickAspectRatio}
                           />
                         </View>
                       ))}
@@ -1668,10 +1722,11 @@ function CatalogEmpty() {
 }
 
 /**
- * The side, in points, a tile's library picture is asked for: the grid's
- * narrowest column (`itemGridColumns`' 192), which on a phone's density
- * already asks for the library's largest picture, so a wider tile on a wide
- * window gets no sharper one and nothing waits for the grid's measure.
+ * The side, in points, a tile's library picture is asked for: the wide
+ * grid's narrowest column (`itemGridColumns`' 192), which on a phone's
+ * density already asks for the library's largest picture, so neither a
+ * phone's smaller tile nor a wider one asks for another and nothing waits
+ * for the grid's measure.
  */
 const TILE_PICTURE_SIZE = 192
 
@@ -1684,16 +1739,6 @@ const brickFills = {
   plain: { rest: "transparent", pressed: "card-ring" },
 } as const satisfies Record<string, PressFillColors>
 
-/**
- * A tile of the bill's item grid, a square whatever it shows so a row keeps
- * one height. A pictured item's library picture fills it, its name and
- * price over a dark scrim at the bottom; an item without one is the card
- * with its name on top and its price below. On the bill it is ringed in the
- * gold, its quantity in the top corner.
- *
- * A tap anywhere on the tile adds one, as on a till. The brick has no
- * `disabled`: the cart queues taps, and a button disabled mid-tap drops one.
- */
 /**
  * Finish or Charge. A cart write still in flight may change the total
  * Finish closes, so Finish waits it out; only this button reads that, so a
@@ -1735,8 +1780,20 @@ const sameIds = (
 ) => a.length === b.length && a.every((id, index) => id === b[index])
 
 /**
- * One item of the grid. Its props are primitives, rows and handlers made
- * once, so a tap renders only the bricks whose quantity it changed.
+ * A tile of the bill's item grid, of one shape whatever it shows so a row
+ * keeps one height: a square on a phone, 1.6 times as wide as tall on a
+ * wide window (`phoneItemGrid`, `wideBrickAspectRatio`). A pictured item's library picture fills
+ * it, its name and price over a dark scrim at the bottom; an item without
+ * one is the card with its name and price at the bottom too, so the names
+ * of a row line up. On the bill it is ringed in the gold, a gold pill in
+ * its top corner taking one off and showing how many, which opens the
+ * quantity dialog.
+ *
+ * A tap anywhere on the tile adds one, as on a till. The brick has no
+ * `disabled`: the cart queues taps, and a button disabled mid-tap drops one.
+ *
+ * Its props are primitives, rows and handlers made once, so a tap renders
+ * only the bricks whose quantity it changed.
  */
 function ItemBrick({
   catalogItem,
@@ -1746,8 +1803,11 @@ function ItemBrick({
   locale,
   actions,
   onOpenQuantity,
+  aspectRatio,
 }: BrickState & {
   readonly catalogItem: CatalogItemRow
+  /** Width over height. */
+  readonly aspectRatio: number
   /** Its library picture's URL (`libraryPictureUrl`), if it has one. */
   readonly pictureUrl: string | undefined
   readonly locale: string
@@ -1770,7 +1830,7 @@ function ItemBrick({
 
   return (
     <Card
-      aspectRatio={1.6}
+      aspectRatio={aspectRatio}
       p={0}
       gap={0}
       // The gold ring takes over the card's edge, as one 3 dp ring.
@@ -1813,12 +1873,12 @@ function ItemBrick({
           actions.add(catalogItem)
         }}
       />
-      {/* The name and price leave the minus button its corner. */}
+      {/* The name and price leave the gold pill its corner at the top. */}
       {pictured ? (
         <YStack
           position="absolute"
           l={10}
-          r={52}
+          r={10}
           b={10}
           gap={2}
           pointerEvents="none"
@@ -1852,16 +1912,14 @@ function ItemBrick({
       ) : (
         <YStack
           position="absolute"
-          t={12}
           l={12}
-          r={52}
+          r={10}
           b={10}
-          justify="space-between"
-          gap={4}
+          gap={2}
           pointerEvents="none"
         >
           <Text
-            numberOfLines={3}
+            numberOfLines={2}
             fontSize={fontSize.base}
             lineHeight={fontSize.base}
             fontWeight={fontWeight.semibold}
@@ -1899,60 +1957,57 @@ function ItemBrick({
           pointerEvents="none"
         />
       ) : null}
-      <Button
-        size="sm"
+      {/* Kept in place but invisible off the bill, so nothing moves under
+          the finger; a tap there then adds one, as anywhere on the tile. */}
+      <XStack
         position="absolute"
         t={8}
         r={8}
         h={28}
-        minW={28}
-        px={8}
         rounded={radius.full}
+        overflow="hidden"
+        bg="primary"
         opacity={inCart ? 1 : 0}
-        disabled={!inCart}
+        pointerEvents={inCart ? "auto" : "none"}
         aria-hidden={!inCart}
-        aria-label={t("bill.brick.quantity.trigger.aria", { name })}
-        onPress={() => onOpenQuantity(catalogItem)}
       >
-        <Animated.View style={quantityPulse}>
-          <Text
-            fontSize={12.8}
-            fontWeight={fontWeight.bold}
-            fontVariant={["tabular-nums"]}
-            color="primary-foreground"
-          >
-            {quantity}
-          </Text>
-        </Animated.View>
-      </Button>
-      <Button
-        variant={pictured ? "ghost" : "outline"}
-        size="icon"
-        position="absolute"
-        r={8}
-        b={8}
-        w={36}
-        h={36}
-        rounded={radius.full}
-        {...(pictured
-          ? {
-              fillColors: {
-                rest: "photo-control",
-                pressed: "photo-control-pressed",
-              },
-              labelColor: "photo-foreground",
-            }
-          : {})}
-        iconStart={Minus}
-        aria-label={t("bill.brick.remove.aria", { name })}
-        opacity={inCart ? 1 : 0}
-        disabled={!inCart}
-        onPress={() => {
-          if (latestSummary === undefined) return
-          hapticButtonPress()
-          actions.remove(latestSummary)
-        }}
-      />
+        <Button
+          size="icon-sm"
+          w={28}
+          h={28}
+          rounded={radius.full}
+          iconStart={Minus}
+          aria-label={t("bill.brick.remove.aria", { name })}
+          disabled={!inCart}
+          onPress={() => {
+            if (latestSummary === undefined) return
+            hapticButtonPress()
+            actions.remove(latestSummary)
+          }}
+        />
+        <Button
+          size="sm"
+          h={28}
+          minW={28}
+          pl={2}
+          pr={10}
+          rounded={radius.full}
+          disabled={!inCart}
+          aria-label={t("bill.brick.quantity.trigger.aria", { name })}
+          onPress={() => onOpenQuantity(catalogItem)}
+        >
+          <Animated.View style={quantityPulse}>
+            <Text
+              fontSize={12.8}
+              fontWeight={fontWeight.bold}
+              fontVariant={["tabular-nums"]}
+              color="primary-foreground"
+            >
+              {quantity}
+            </Text>
+          </Animated.View>
+        </Button>
+      </XStack>
     </Card>
   )
 }
