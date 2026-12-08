@@ -24,6 +24,7 @@ import { edge, fontSize, fontWeight, shape } from "../../theme/tokens.ts"
 import { Button } from "./button.tsx"
 import { CardContext } from "./card.tsx"
 import { useKitTransition } from "./press-fill.tsx"
+import { SheetSettledContext } from "./sheet-settled.ts"
 
 /**
  * Web `apps/web-app/src/components/ui/dialog.tsx`: `Dialog`,
@@ -224,6 +225,8 @@ function SheetDialog({
   const insets = useSafeAreaInsets()
   const [mounted, setMounted] = useState(open)
   if (open && !mounted) setMounted(true)
+  const [settled, setSettled] = useState(false)
+  if (!open && settled) setSettled(false)
   // Read once per mount, as `ui/switch`: the React Native driver ignores
   // the system's reduce-motion setting.
   const [reduceMotion] = useState(isReduceMotionEnabled)
@@ -239,55 +242,54 @@ function SheetDialog({
   if (!mounted) return null
   return (
     <DialogContext value={{ onOpenChange }}>
-      <Sheet
-        modal
-        open={open}
-        onOpenChange={onOpenChange}
-        snapPointsMode="fit"
-        dismissOnSnapToBottom
-        dismissOnOverlayPress={dismissOnOverlayPress}
-        disableDrag={!dismissOnOverlayPress}
-        moveOnKeyboardChange
-        transitionConfig={reduceMotion ? noMotion : sheetSpring}
-        onTransition={(event) => {
-          if (
-            event.phase === "end" &&
-            event.cause === "close" &&
-            event.finished !== false
-          )
-            setMounted(false)
-        }}
-      >
-        <Sheet.Overlay
-          bg="rgba(0,0,0,0.5)"
-          opacity="1 enter:0 exit:0"
-          transition={reduceMotion ? undefined : "fast"}
-        />
-        <Sheet.Container
-          w="100%"
-          maxW={640}
-          self="center"
-          bg="popover"
-          {...edge("block")}
-          // The sheet's foot is the screen's bottom edge.
-          borderBottomWidth={0}
-          borderTopLeftRadius={shape.sheet}
-          borderTopRightRadius={shape.sheet}
-          pb={insets.bottom}
-          aria-modal
+      <SheetSettledContext value={settled}>
+        <Sheet
+          modal
+          open={open}
+          onOpenChange={onOpenChange}
+          snapPointsMode="fit"
+          dismissOnSnapToBottom
+          dismissOnOverlayPress={dismissOnOverlayPress}
+          disableDrag={!dismissOnOverlayPress}
+          moveOnKeyboardChange
+          transitionConfig={reduceMotion ? noMotion : sheetSpring}
+          onTransition={(event) => {
+            if (event.phase !== "end" || event.finished === false) return
+            if (event.cause === "open") setSettled(true)
+            if (event.cause === "close") setMounted(false)
+          }}
         >
-          <View
-            self="center"
-            mt={8}
-            w={36}
-            h={4}
-            rounded={2}
-            bg="muted-foreground"
-            opacity={0.4}
+          <Sheet.Overlay
+            bg="rgba(0,0,0,0.5)"
+            opacity="1 enter:0 exit:0"
+            transition={reduceMotion ? undefined : "fast"}
           />
-          {children}
-        </Sheet.Container>
-      </Sheet>
+          <Sheet.Container
+            w="100%"
+            maxW={640}
+            self="center"
+            bg="popover"
+            {...edge("block")}
+            // The sheet's foot is the screen's bottom edge.
+            borderBottomWidth={0}
+            borderTopLeftRadius={shape.sheet}
+            borderTopRightRadius={shape.sheet}
+            pb={insets.bottom}
+            aria-modal
+          >
+            <View
+              self="center"
+              mt={8}
+              w={36}
+              h={4}
+              rounded={2}
+              bg="muted-foreground"
+              opacity={0.4}
+            />
+            {children}
+          </Sheet.Container>
+        </Sheet>
+      </SheetSettledContext>
     </DialogContext>
   )
 }
