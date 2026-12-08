@@ -54,7 +54,12 @@ export type InputHandle = ComponentProps<typeof InputFrame>["ref"]
  * selector too).
  */
 export function Input(rawProps: InputProps & { readonly ref?: InputHandle }) {
-  const props = Platform.OS === "web" ? toWebInputProps(rawProps) : rawProps
+  const props =
+    Platform.OS === "web"
+      ? toWebInputProps(rawProps)
+      : // Tamagui's native input reads `autoFocusNative` and drops
+        // `autoFocus`, so a field opened to be typed in stayed unfocused.
+        { ...rawProps, autoFocusNative: rawProps.autoFocus }
   const fieldLabel = useFieldLabelText()
   const name = props["aria-label"] ?? fieldLabel
   // The disabled look is applied here, not as a variant, so `disabled`
