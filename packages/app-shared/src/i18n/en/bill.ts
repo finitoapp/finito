@@ -78,6 +78,8 @@ export const enBill = {
   "bill.scan.unknown.title": "Unknown code",
   "bill.search": "Search items...",
   "bill.search.clear.aria": "Clear search",
+  "bill.search.open.aria": "Search items",
+  "bill.search.close.aria": "Close search",
   "bill.split.availableCount": "{value} on bill",
   "bill.split.button.aria": "Split bill",
   "bill.split.cancel": "Cancel",

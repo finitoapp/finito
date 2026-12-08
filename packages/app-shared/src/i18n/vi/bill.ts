@@ -76,6 +76,8 @@ export const viBill = {
   "bill.scan.unknown.title": "Mã không xác định",
   "bill.search": "Tìm mặt hàng...",
   "bill.search.clear.aria": "Xóa tìm kiếm",
+  "bill.search.open.aria": "Tìm mặt hàng",
+  "bill.search.close.aria": "Đóng tìm kiếm",
   "bill.split.availableCount": "{value} trong đơn",
   "bill.split.button.aria": "Tách đơn",
   "bill.split.cancel": "Hủy",

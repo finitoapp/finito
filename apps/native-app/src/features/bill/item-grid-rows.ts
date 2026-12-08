@@ -6,6 +6,15 @@ export type ItemGridRow<Item, Group> =
       readonly items: ReadonlyArray<Item>
     }
 
+/**
+ * A phone's bill grid: three square bricks a row, so a phone shows about ten
+ * items above the bill's summary (navigation/0019).
+ */
+export const phoneItemGrid = { columns: 3, aspectRatio: 1 } as const
+
+/** A wide window's bricks, 1.6 times as wide as they are tall (design/0007). */
+export const wideBrickAspectRatio = 1.6
+
 /** Web's 12rem minimum width of an item brick in the wide bill grid. */
 const MIN_BRICK_WIDTH = 192
 
@@ -15,7 +24,7 @@ const GRID_GAP = 8
 /**
  * How many columns of item bricks fit in `width`, as web's
  * `lg:grid-cols-[repeat(auto-fill,minmax(12rem,1fr))]` fills them: as many
- * 12rem bricks and their gaps as fit, never fewer than the phone's two.
+ * 12rem bricks and their gaps as fit, never fewer than two.
  */
 export function itemGridColumns(width: number): number {
   return Math.max(
@@ -26,7 +35,7 @@ export function itemGridColumns(width: number): number {
 
 /**
  * The bill grid's rows of `columns` items, as web's CSS grid lays them out:
- * two columns on a phone, as many as fit on a wide window
+ * `phoneItemGrid`'s three columns on a phone, as many as fit on a wide window
  * (`itemGridColumns`, web's `lg:grid-cols-[repeat(auto-fill,minmax(12rem,1fr))]`).
  * With headings on, each group starts with a full-width heading row and its
  * items on a fresh row, so a group's short last row leaves the cells beside
