@@ -1,6 +1,5 @@
-# Opens the EET overview's Advanced section (the environment, the test
-# messages and the official test certificates). Once per visit: a second tap
-# folds it again.
+# Opens the EET overview's Advanced screen (the environment, the test
+# messages and the official test certificates) from its row.
 appId: ${APP_ID}
 ---
 - scrollUntilVisible:

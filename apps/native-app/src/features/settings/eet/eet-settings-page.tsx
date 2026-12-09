@@ -2,15 +2,11 @@ import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { useNow } from "@payky/app-shared/use-now"
 import {
   disableEet,
-  type EetProductionUnavailableError,
-  type EetTestCertificateBlocksProductionError,
   enableEet,
   saveEetEstablishmentId,
-  selectEetEnvironment,
 } from "@payky/core/modules/eet/eet-actions"
 import {
   type EetConfigurationGap,
-  type EetEnvironment,
   type EetEstablishmentId,
   EetEstablishmentIdSchema,
 } from "@payky/core/modules/eet/eet-types"
@@ -22,7 +18,6 @@ import {
 import { useLocalSearchParams } from "expo-router"
 import CircleCheck from "lucide-react-native/icons/circle-check"
 import FlaskConical from "lucide-react-native/icons/flask-conical"
-import Landmark from "lucide-react-native/icons/landmark"
 import RefreshCw from "lucide-react-native/icons/refresh-cw"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
 import { type ReactNode, useState } from "react"
@@ -30,7 +25,6 @@ import { Text, XStack, YStack } from "tamagui"
 import { z } from "zod"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { InlineEditField } from "../../../components/inline-edit-field.tsx"
-import { OptionToggleGroup } from "../../../components/option-toggle-group.tsx"
 import { Screen } from "../../../components/screen.tsx"
 import { Section } from "../../../components/section.tsx"
 import { SwitchRow } from "../../../components/switch-row.tsx"
@@ -42,35 +36,21 @@ import {
 } from "../../../components/ui/alert.tsx"
 import { Badge } from "../../../components/ui/badge.tsx"
 import { Button } from "../../../components/ui/button.tsx"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../../../components/ui/card.tsx"
-import {
-  Collapsible,
-  CollapsibleChevron,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "../../../components/ui/collapsible.tsx"
-import { Field, FieldGroup } from "../../../components/ui/field.tsx"
+import { Card, CardContent } from "../../../components/ui/card.tsx"
+import { FieldGroup } from "../../../components/ui/field.tsx"
 import { Separator } from "../../../components/ui/separator.tsx"
-import { useConfirm } from "../../../hooks/use-confirm.ts"
+import { VerticalNav } from "../../../components/vertical-nav.tsx"
 import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useLocale, useTranslation } from "../../../hooks/use-translation.ts"
 import { fontSize, fontWeight } from "../../../theme/tokens.ts"
 import { useEetSettings } from "../../shared/use-eet-settings.ts"
 import { EetLogSection } from "./eet-log-section.tsx"
-import { EetOfficialTestCertificates } from "./eet-official-test-certificates.tsx"
 import {
   EetSetupWizard,
   type EetWizardStep,
   wizardStepOf,
 } from "./eet-setup-wizard.tsx"
-import { EetTestSection } from "./eet-test-section.tsx"
 import { EetTipOwnerChoice } from "./eet-tip-owner-choice.tsx"
 import { EetUnconfirmedSales } from "./eet-unconfirmed-sales.tsx"
 
@@ -88,19 +68,6 @@ const configurationGapKeys = {
   certificateExpired: "settings.eet.gap.certificateExpired",
   establishment: "settings.eet.gap.establishment",
 } satisfies Record<EetConfigurationGap, TranslationKey>
-
-const environmentErrorKeys = {
-  EetProductionUnavailableError:
-    "settings.eet.environment.productionUnavailable",
-  EetTestCertificateBlocksProductionError:
-    "settings.eet.environment.testCertificateBlocksProduction",
-} satisfies Record<
-  (
-    | EetProductionUnavailableError
-    | EetTestCertificateBlocksProductionError
-  )["type"],
-  TranslationKey
->
 
 /**
  * Settings → EET: the setup wizard until reporting is on, its overview from
@@ -259,7 +226,7 @@ function EetOverview({
       </Section>
       <EetUnconfirmedSales />
       <EetLogSection />
-      <AdvancedSection />
+      <AdvancedRow />
     </Screen>
   )
 }
@@ -403,115 +370,42 @@ function OverviewRow({
 }
 
 /**
- * What a merchant rarely needs once reporting runs: the environment, the
- * test messages and, in the sandbox, the official test certificates.
+ * The way to what a merchant rarely needs once reporting runs: the
+ * environment, the test messages and, in the sandbox, the official test
+ * certificates (`EetAdvancedPage`).
  */
-function AdvancedSection() {
+function AdvancedRow() {
   const { t } = useTranslation()
-  const eet = useEetSettings()
+  const title = t("settings.eet.overview.advanced.title")
+  const description = t("settings.eet.overview.advanced.description")
 
   return (
-    <Collapsible>
-      <Card>
-        <CollapsibleTrigger>
-          <CardHeader>
-            <XStack items="center" gap={8}>
-              <YStack flex={1} gap={4}>
-                <CardTitle>
-                  {t("settings.eet.overview.advanced.title")}
-                </CardTitle>
-                <CardDescription>
-                  {t("settings.eet.overview.advanced.description")}
-                </CardDescription>
-              </YStack>
-              <CollapsibleChevron color="muted-foreground" />
-            </XStack>
-          </CardHeader>
-        </CollapsibleTrigger>
-      </Card>
-      <CollapsibleContent>
-        <YStack gap={24} pt={24}>
-          <Section
-            title={t("settings.eet.environment.title")}
-            footnote={t("settings.eet.environment.description")}
-          >
-            <Card>
-              <CardContent>
-                <EnvironmentChoice
-                  environment={eet.environment}
-                  isProductionAvailable={eet.isProductionAvailable}
-                  isTestCertificate={eet.isTestCertificate}
-                />
-              </CardContent>
-            </Card>
-          </Section>
-          {eet.environment === "playground" ? (
-            <EetOfficialTestCertificates />
-          ) : null}
-          <EetTestSection environment={eet.environment} gaps={[]} />
-        </YStack>
-      </CollapsibleContent>
-    </Collapsible>
-  )
-}
-
-function EnvironmentChoice({
-  environment,
-  isProductionAvailable,
-  isTestCertificate,
-}: {
-  readonly environment: EetEnvironment
-  readonly isProductionAvailable: boolean
-  readonly isTestCertificate: boolean
-}) {
-  const { t } = useTranslation()
-  const confirm = useConfirm()
-  const runToast = useRunToast()
-  // A choice saves silently; a refusal still says why.
-  const choice = useInlineChoice(environment, async (next) => {
-    if (next === "playground") {
-      const confirmed = await confirm({
-        title: t("settings.eet.environment.sandboxConfirm.title"),
-        description: t("settings.eet.environment.sandboxConfirm.description"),
-        confirmLabel: t("settings.eet.environment.sandboxConfirm.confirm"),
-        cancelLabel: t("settings.eet.environment.sandboxConfirm.cancel"),
-      })
-      if (!confirmed) return false
-    }
-    return runToast(async (run) => {
-      const result = await run(selectEetEnvironment(next))
-      return result.ok ? undefined : environmentErrorKeys[result.error.type]
-    })
-  })
-
-  const productionDescription = !isProductionAvailable
-    ? t("settings.eet.environment.productionUnavailable")
-    : isTestCertificate
-      ? t("settings.eet.environment.testCertificateBlocksProduction")
-      : t("settings.eet.environment.production.description")
-
-  return (
-    <Field>
-      <OptionToggleGroup<EetEnvironment>
-        value={choice.value}
-        options={[
-          {
-            value: "production",
-            icon: Landmark,
-            title: t("settings.eet.environment.production.title"),
-            description: productionDescription,
-          },
-          {
-            value: "playground",
-            icon: FlaskConical,
-            title: t("settings.eet.environment.playground.title"),
-            description: t("settings.eet.environment.playground.description"),
-          },
-        ]}
-        onChange={(next) => {
-          void choice.choose(next)
-        }}
-      />
-    </Field>
+    <VerticalNav
+      items={[
+        {
+          kind: "link",
+          href: "/settings/eet/advanced",
+          accessibilityLabel: `${title}, ${description}`,
+          label: (
+            <YStack gap={4}>
+              <Text
+                fontSize={fontSize.sm}
+                lineHeight={fontSize.sm}
+                fontWeight={fontWeight.medium}
+              >
+                {title}
+              </Text>
+              <Text
+                fontSize={fontSize.xs}
+                lineHeight={fontSize.xs}
+                color="muted-foreground"
+              >
+                {description}
+              </Text>
+            </YStack>
+          ),
+        },
+      ]}
+    />
   )
 }

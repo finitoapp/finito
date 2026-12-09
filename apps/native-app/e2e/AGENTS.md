@@ -131,7 +131,7 @@ assertions.
   wizard from its opening question to the upload from this phone (number 24),
   `import-eet-certificate` (`PASSWORD`) is `importEetCertificate` there, and
   the check then turns reporting on; `open-eet-advanced` opens the EET
-  overview's Advanced section once per visit, and `select-eet-sandbox`
+  overview's Advanced screen, and `select-eet-sandbox`
   (`CONFIRM`) is `selectEetSandbox` inside it;
   `take-cash-payment` (`AMOUNT`) is `takeCashPayment`, leaving
   `output.paymentId`; `eet-pay-with-tip` is the refund tests' `payWithTip`

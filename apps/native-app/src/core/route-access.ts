@@ -71,6 +71,7 @@ export type NativeRoutePath =
   | "/settings/accounts"
   | "/settings/accounts/open"
   | "/settings/eet"
+  | "/settings/eet/advanced"
   | "/settings/eet/log"
   | "/settings/eet/log/:attemptId"
   | "/settings/access"
@@ -221,6 +222,8 @@ export const routeAccess = {
   "/settings/accounts/open": "admin",
   // Like web's `_terminal/settings/eet`: fiscal reporting is owner-only.
   "/settings/eet": "admin",
+  // Finito only, no web route: the environment and the test messages web shows on its EET settings page, owner-only as that page.
+  "/settings/eet/advanced": "admin",
   // Finito only, no web route: every request sent to EET and one of them (eet/0017), owner-only as the EET settings they are reached from.
   "/settings/eet/log": "admin",
   "/settings/eet/log/:attemptId": "admin",
