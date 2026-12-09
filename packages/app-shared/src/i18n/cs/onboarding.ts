@@ -123,7 +123,7 @@ export const csOnboarding = {
   "onboarding.accountChoice.description":
     "Založte nový účet nebo otevřete ten, který už používáte.",
   "accountChoice.new.description":
-    "Vygenerujte novou recovery phrase a začněte s prázdným účtem.",
+    "Vygenerujte novou obnovovací frázi a začněte s prázdným účtem.",
   "accountChoice.new.title": "Založit nový účet",
   "onboarding.back": "Zpět",
   "onboarding.alreadyOnboarded": "Tento účet už je nastavený.",
