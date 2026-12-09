@@ -153,7 +153,7 @@ export const documentPrintRows = (
     ...withTheFirstLarge(text.seller.map(centered)),
     separator,
     ...strong(centered(text.heading)),
-    ...(text.disclaimer === null ? [] : strong(centered(text.disclaimer))),
+    ...(text.taxStatus === null ? [] : strong(centered(text.taxStatus))),
     ...text.facts.map(labeledRow),
     ...(text.buyer === null
       ? []

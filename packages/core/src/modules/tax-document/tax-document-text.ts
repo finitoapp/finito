@@ -21,22 +21,20 @@ import type {
 } from "./tax-document-types.ts"
 import { isCorrectiveDocument } from "./tax-document-utils.ts"
 
-const documentHeadings = {
-  simplifiedTaxDocument: "Zjednodušený daňový doklad",
-  receipt: "Doklad o zaplacení",
-  fullTaxDocument: "Daňový doklad",
-  receiptWithoutBuyer: "Doklad o zaplacení",
-  correctiveTaxDocument: "Opravný daňový doklad",
-  refundReceipt: "Doklad o vrácení platby",
-} satisfies Record<TaxDocumentKind, string>
+const saleHeading = "Doklad o zaplacení"
 
-const documentDisclaimers = {
-  simplifiedTaxDocument: null,
+const correctionHeadings = {
+  refund: "Doklad o vrácení platby",
+  duplicate: "Storno dokladu",
+} satisfies Record<CorrectionReason, string>
+
+const taxStatuses = {
+  simplifiedTaxDocument: "Zjednodušený daňový doklad",
   receipt: null,
-  fullTaxDocument: null,
+  fullTaxDocument: "Daňový doklad",
   receiptWithoutBuyer: "Není daňovým dokladem",
-  correctiveTaxDocument: null,
-  refundReceipt: null,
+  correctiveTaxDocument: "Opravný daňový doklad",
+  refundReceipt: "Není daňovým dokladem",
 } satisfies Record<TaxDocumentKind, string | null>
 
 const paymentMethodNames = {
@@ -55,11 +53,17 @@ const refundMethodNames = {
 } satisfies Record<DocumentRefundMethod, string>
 
 const correctionLabels = {
-  correctiveTaxDocument: { day: "Den opravy", total: "Rozdíl celkem" },
-  refundReceipt: { day: "Den vrácení", total: "Vráceno celkem" },
+  correctiveTaxDocument: {
+    refund: { day: "Den opravy", total: "Rozdíl celkem" },
+    duplicate: { day: "Den opravy", total: "Rozdíl celkem" },
+  },
+  refundReceipt: {
+    refund: { day: "Den vrácení", total: "Vráceno celkem" },
+    duplicate: { day: "Den storna", total: "Rozdíl celkem" },
+  },
 } satisfies Record<
   CorrectiveDocumentKind,
-  { readonly day: string; readonly total: string }
+  Record<CorrectionReason, { readonly day: string; readonly total: string }>
 >
 
 const correctionReasons = {
@@ -138,7 +142,7 @@ export interface DocumentTextRecapRow {
 
 export interface DocumentText {
   readonly heading: string
-  readonly disclaimer: string | null
+  readonly taxStatus: string | null
   readonly seller: ReadonlyArray<string>
   readonly facts: ReadonlyArray<DocumentTextRow>
   readonly buyer: DocumentTextBuyer | null
@@ -243,10 +247,11 @@ const issuedAt = (document: TaxDocumentContent): DocumentTextRow => ({
 
 type KindText = Pick<
   DocumentText,
-  "facts" | "partOfPayment" | "total" | "belowTotal" | "method"
+  "heading" | "facts" | "partOfPayment" | "total" | "belowTotal" | "method"
 >
 
 const saleText = (document: SaleDocumentContent): KindText => ({
+  heading: saleHeading,
   facts: [
     { label: "Číslo", value: document.number },
     ...(document.replacedNumber === undefined
@@ -274,8 +279,9 @@ const saleText = (document: SaleDocumentContent): KindText => ({
 })
 
 const correctionText = (document: CorrectiveDocumentContent): KindText => {
-  const labels = correctionLabels[document.kind]
+  const labels = correctionLabels[document.kind][document.reason]
   return {
+    heading: correctionHeadings[document.reason],
     facts: [
       { label: "Číslo", value: document.number },
       { label: "K dokladu", value: document.originalNumber },
@@ -300,8 +306,7 @@ export const documentText = (
   document: TaxDocumentContent,
   eetCode: string | null
 ): DocumentText => ({
-  heading: documentHeadings[document.kind],
-  disclaimer: documentDisclaimers[document.kind],
+  taxStatus: document.seller.dic === null ? null : taxStatuses[document.kind],
   seller: sellerText(document.seller, document.kind),
   buyer: document.buyer === undefined ? null : buyerText(document.buyer),
   lines: document.lines.map(lineText),

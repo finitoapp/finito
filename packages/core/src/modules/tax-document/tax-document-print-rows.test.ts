@@ -441,6 +441,7 @@ describe("documentPrintRows", () => {
          soudu v Praze
   Provozovna: Náměstí 3, Brno
 --------------------------------
+       Doklad o zaplacení
    Zjednodušený daňový doklad
 Číslo: K7QM-2027-000042
 Vystaveno: 15. 3. 2027 9:05
@@ -474,6 +475,7 @@ b3a09b52-7c87-4014-a496-
   C 123456 vedená u Městského
          soudu v Praze
 --------------------------------
+       Doklad o zaplacení
    Zjednodušený daňový doklad
 Číslo: K7QM-2027-000039
 Vystaveno: 14. 3. 2027 12:31
@@ -530,6 +532,7 @@ Platba: hotově`)
   C 123456 vedená u Městského
          soudu v Praze
 --------------------------------
+       Doklad o zaplacení
          Daňový doklad
 Číslo: K7QM-2027-000040
 Vystaveno: 14. 3. 2027 22:10
@@ -587,6 +590,7 @@ Platba: kartou`)
   C 123456 vedená u Městského
          soudu v Praze
 --------------------------------
+       Doklad o zaplacení
          Daňový doklad
 Číslo: K7QM-2027-000047
 Nahrazuje: K7QM-2027-000041
@@ -636,6 +640,7 @@ Platba: kartou`)
   C 123456 vedená u Městského
          soudu v Praze
 --------------------------------
+       Doklad o zaplacení
          Daňový doklad
 Číslo: K7QM-2027-000040
 Vystaveno: 14. 3. 2027 22:10
@@ -699,6 +704,7 @@ Platba: kartou`)
   test("the business and the total of both kinds above 10 000 Kč print large, and their heading and Není daňovým dokladem strong", () => {
     expect(rowsThatStandOut(dinnerWithItsBuyer)).toEqual([
       { weight: "large", row: "         Kavárna U Lípy" },
+      { weight: "strong", row: "       Doklad o zaplacení" },
       { weight: "strong", row: "         Daňový doklad" },
       { weight: "large", row: "Celkem              12 400,00 Kč" },
     ])
@@ -718,11 +724,13 @@ Platba: kartou`)
       )
     ).toEqual([
       { weight: "large", row: "         Kavárna U Lípy" },
+      { weight: "strong", row: "       Doklad o zaplacení" },
       { weight: "strong", row: "   Zjednodušený daňový doklad" },
       { weight: "large", row: "Celkem                 155,00 Kč" },
     ])
     expect(rowsThatStandOut(paidInCash)).toEqual([
       { weight: "large", row: "         Kavárna U Lípy" },
+      { weight: "strong", row: "       Doklad o zaplacení" },
       { weight: "strong", row: "   Zjednodušený daňový doklad" },
       { weight: "large", row: "Celkem                 495,90 Kč" },
     ])
@@ -744,6 +752,7 @@ Platba: kartou`)
     ).toEqual([
       { weight: "large", row: "   Kavárna a cukrárna U Lípy" },
       { weight: "large", row: "         v Dlouhé ulici" },
+      { weight: "strong", row: "       Doklad o zaplacení" },
       { weight: "strong", row: "   Zjednodušený daňový doklad" },
       { weight: "large", row: "Celkem                 155,00 Kč" },
     ])
@@ -756,6 +765,7 @@ Platba: kartou`)
       )
     ).toEqual([
       { weight: "large", row: "       Lípa Gastro s.r.o." },
+      { weight: "strong", row: "       Doklad o zaplacení" },
       { weight: "strong", row: "   Zjednodušený daňový doklad" },
       { weight: "large", row: "Celkem                 155,00 Kč" },
     ])
@@ -883,6 +893,7 @@ Sazba   Základ      DPH   Celkem
   C 123456 vedená u Městského
          soudu v Praze
 --------------------------------
+       Doklad o zaplacení
          Daňový doklad
 Číslo: K7QM-2027-000050
 Vystaveno: 14. 3. 2027 22:10
@@ -955,6 +966,7 @@ Platba: převodem`)
   C 123456 vedená u Městského
          soudu v Praze
 --------------------------------
+       Doklad o zaplacení
    Zjednodušený daňový doklad
 Číslo: K7QM-2027-000047
 Vystaveno: 15. 3. 2027 20:40
@@ -983,6 +995,7 @@ Platba: převodem`)
   C 123456 vedená u Městského
          soudu v Praze
 --------------------------------
+       Doklad o zaplacení
    Zjednodušený daňový doklad
 Číslo: K7QM-2027-000048
 Vystaveno: 15. 3. 2027 22:15
@@ -1008,6 +1021,7 @@ Platba: převodem`)
   C 123456 vedená u Městského
          soudu v Praze
 --------------------------------
+    Doklad o vrácení platby
      Opravný daňový doklad
 Číslo: K7QM-2027-000049
 K dokladu: K7QM-2027-000047
@@ -1111,6 +1125,7 @@ Vráceno: jinak`)
   C 123456 vedená u Městského
          soudu v Praze
 --------------------------------
+    Doklad o vrácení platby
      Opravný daňový doklad
 Číslo: K7QM-2027-000045
 K dokladu: K7QM-2027-000042
@@ -1137,6 +1152,7 @@ Vráceno: hotově`)
   C 123456 vedená u Městského
          soudu v Praze
 --------------------------------
+    Doklad o vrácení platby
      Opravný daňový doklad
 Číslo: K7QM-2027-000046
 K dokladu: K7QM-2027-000040
@@ -1186,7 +1202,9 @@ Vráceno: hotově`)
   test("a cancelled duplicate prints Důvod: Duplicitní doklad and no row saying how money went back", () => {
     const rows = printed(duplicateCancelled)
 
-    expect(rows).toContain(`Číslo: B2XR-2027-000008
+    expect(rows).toContain(`         Storno dokladu
+     Opravný daňový doklad
+Číslo: B2XR-2027-000008
 K dokladu: B2XR-2027-000007
 Vystaveno: 16. 3. 2027 12:05
 Den opravy: 16. 3. 2027
@@ -1203,11 +1221,13 @@ Croissant
   test("the business and the total of each corrective document print large, its heading strong, and every other row plain", () => {
     expect(rowsThatStandOut(croissantRefunded)).toEqual([
       { weight: "large", row: "         Kavárna U Lípy" },
+      { weight: "strong", row: "    Doklad o vrácení platby" },
       { weight: "strong", row: "     Opravný daňový doklad" },
       { weight: "large", row: "Rozdíl celkem          -45,00 Kč" },
     ])
     expect(rowsThatStandOut(partOfTheDinnerRefunded)).toEqual([
       { weight: "large", row: "         Kavárna U Lípy" },
+      { weight: "strong", row: "    Doklad o vrácení platby" },
       { weight: "strong", row: "     Opravný daňový doklad" },
       { weight: "large", row: "Rozdíl celkem       -1 210,00 Kč" },
     ])

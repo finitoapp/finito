@@ -453,7 +453,7 @@ test("refunding one menu after a tax document replaced the receipt issues an Opr
     await refundFromPaymentDetail(page, "en", { items: ["Svatební menu"] })
   })
 
-  await test.step("the refund detail shows an Opravný daňový doklad of the tax document for -12 500,00, and no Doklad o vrácení platby", async () => {
+  await test.step("the refund detail shows an Opravný daňový doklad of the tax document for -12 500,00, and no Vráceno celkem of a receipt", async () => {
     await openTheOnlyRefund(page)
     const card = page.getByTestId("refund-detail-document")
 
@@ -461,7 +461,7 @@ test("refunding one menu after a tax document replaced the receipt issues an Opr
     await expect(card).toContainText(`K dokladu${taxDocumentNumber}`)
     await expect(card).toContainText("Firma a.s.")
     await expect(card).toContainText(/Rozdíl celkem\s*-12 500,00\sKč/u)
-    await expect(card).not.toContainText("Doklad o vrácení platby")
+    await expect(card).not.toContainText("Vráceno celkem")
   })
 })
 
