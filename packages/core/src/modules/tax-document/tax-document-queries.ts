@@ -9,7 +9,6 @@ import type { ExpressionBuilder, Kysely } from "kysely"
 
 import { createQuery } from "../../evolu/schema.ts"
 import { settingsId } from "../app-settings/app-settings-utils.ts"
-import type { DeviceId } from "../device/device-types.ts"
 import { legalEntityId } from "../legal-entity/legal-entity-utils.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import type { RefundId } from "../refund/refund-types.ts"
@@ -95,26 +94,15 @@ export const standingDocumentIdsOfPaymentQuery = cacheQuery(
     )
 )
 
-export const largestSerialQuery = cacheQuery(
-  (deviceId: DeviceId, year: PositiveInteger) =>
-    createQuery((db) =>
-      db
-        .selectFrom("taxDocument")
-        .select((expression) =>
-          expression.fn.max("taxDocument.serial").as("largestSerial")
-        )
-        .where("deviceId", "=", deviceId)
-        .where("year", "=", year)
-    )
-)
-
-export const deviceSeriesCodesQuery = createQuery((db) =>
-  db
-    .selectFrom("device")
-    .select(["id", "documentSeriesCode"])
-    .where("isDeleted", "is not", sqliteTrue)
-    .where("documentSeriesCode", "is not", null)
-    .$narrowType<{ documentSeriesCode: KyselyNotNull }>()
+export const largestSerialQuery = cacheQuery((year: PositiveInteger) =>
+  createQuery((db) =>
+    db
+      .selectFrom("taxDocument")
+      .select((expression) =>
+        expression.fn.max("taxDocument.serial").as("largestSerial")
+      )
+      .where("year", "=", year)
+  )
 )
 
 const claimsOfPayment = (expression: ExpressionBuilder<AppDb, "payment">) =>

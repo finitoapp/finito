@@ -5,7 +5,6 @@ import {
   NonEmptyString255Schema,
   TimestampMsSchema,
 } from "../shared/schema.ts"
-import { SeriesCodeSchema } from "../tax-document/tax-document-types.ts"
 import { DeviceId } from "./device-types.ts"
 
 export const device = {
@@ -24,7 +23,6 @@ export const device = {
   pinBlockedAt: TimestampMsSchema.nullable(),
   /** Written by an unblock from another device (access/0006). */
   pinUnblockToken: NonEmptyString255Schema.nullable(),
-  documentSeriesCode: SeriesCodeSchema.nullable(),
 } as const
 
 export const deviceIndexes = ((create) => [

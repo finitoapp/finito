@@ -23,7 +23,7 @@ tags: [tax-document]
     element: Doklad o zaplacení
     timeout: 20000
 - assertVisible: Neplátce DPH
-- assertVisible: .*-\d{4}-000001
+- assertVisible: .*\d{4}-000001
 - scrollUntilVisible:
     element: .*Zboží a služby
 - scrollUntilVisible:

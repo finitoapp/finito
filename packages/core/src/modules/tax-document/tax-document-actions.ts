@@ -16,7 +16,6 @@ import {
   lastTaxDocumentSerialQuery,
 } from "../../evolu/device-tax-document.ts"
 import { settingsQuery } from "../app-settings/app-settings-queries.ts"
-import { setDeviceDocumentSeriesCode } from "../device/device-actions.ts"
 import { legalEntityQuery } from "../legal-entity/legal-entity-queries.ts"
 import { issuesDocuments } from "../legal-entity/legal-entity-utils.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
@@ -46,10 +45,8 @@ import {
   createTaxDocumentId,
   formatDocumentNumber,
   nextSerial,
-  seriesCodeToIssueWith,
 } from "./tax-document-number-utils.ts"
 import {
-  deviceSeriesCodesQuery,
   documentIdsOfRefundQuery,
   documentsBesideDocumentQuery,
   largestSerialQuery,
@@ -69,7 +66,6 @@ import type {
   GivenLineRate,
   ItemChoice,
   SaleDocumentDraft,
-  SeriesCode,
   TaxDocumentContent,
   TaxDocumentId,
   TaxDocumentInput,
@@ -153,7 +149,6 @@ interface NumberedDocument {
   readonly id: TaxDocumentId
   readonly year: PositiveInteger
   readonly serial: PositiveInteger
-  readonly seriesCode: { readonly code: SeriesCode; readonly isNew: boolean }
   readonly content: TaxDocumentContent
 }
 
@@ -165,12 +160,10 @@ const takeDocumentNumber =
     const { evolu, deviceEvolu, deviceId, deviceAccountId, date } = run.deps
     const issuedAt = date.now()
     const year = pragueYear(issuedAt)
-    const [codesDevicesHold, [synced], [kept]] = await Promise.all([
-      evolu.loadQuery(deviceSeriesCodesQuery),
-      evolu.loadQuery(largestSerialQuery(deviceId, year)),
+    const [[synced], [kept]] = await Promise.all([
+      evolu.loadQuery(largestSerialQuery(year)),
       deviceEvolu.loadQuery(lastTaxDocumentSerialQuery(deviceAccountId, year)),
     ])
-    const seriesCode = seriesCodeToIssueWith(deviceId, codesDevicesHold)
     const serial = nextSerial(
       synced?.largestSerial ?? null,
       kept?.lastSerial ?? null
@@ -184,13 +177,8 @@ const takeDocumentNumber =
       id: createTaxDocumentId({ deviceId, year, serial }),
       year,
       serial,
-      seriesCode,
       content: contentAt({
-        number: formatDocumentNumber({
-          seriesCode: seriesCode.code,
-          year,
-          serial,
-        }),
+        number: formatDocumentNumber({ year, serial }),
         issuedAt,
       }),
     })
@@ -207,13 +195,6 @@ const upsertDocument = (
   document: NumberedDocument,
   options: MutationOptions
 ): void => {
-  if (document.seriesCode.isNew) {
-    setDeviceDocumentSeriesCode(
-      evolu,
-      { id: deviceId, documentSeriesCode: document.seriesCode.code },
-      { ...options, owner: evoluOwner }
-    )
-  }
   evolu.upsert(
     "taxDocument",
     removeUndefinedValues({

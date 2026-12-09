@@ -29,9 +29,9 @@ export const taxDocumentInput = {
 
 export const taxDocumentIndexes = ((create) => [
   create("taxDocument_paymentId").on("taxDocument").column("paymentId"),
-  create("taxDocument_deviceId_year_serial")
+  create("taxDocument_year_serial")
     .on("taxDocument")
-    .columns(["deviceId", "year", "serial"]),
+    .columns(["year", "serial"]),
   create("taxDocument_refundId").on("taxDocument").column("refundId"),
   create("taxDocument_originalDocumentId")
     .on("taxDocument")
