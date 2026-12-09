@@ -46,7 +46,9 @@ under an owner of its own, synced only while the account switches it on.
    | yes | no | stored `environment`, default `production` |
 
    `selectEetEnvironment("production")` refuses without a production URL or
-   with a test certificate.
+   with a test certificate. Finito's `EXPO_PUBLIC_PAYKY_EET_PRODUCTION_URL`
+   defaults to EET's production endpoint, so every Finito build has one;
+   Payky's web build has it only where its deployment sets it.
 4. **Enable.** `enableEet` requires a non-expired certificate and an
    establishment id, then sets `enabledAt = now`. Disabling sets it to `null`.
    While enabled in `playground`, the terminal shows the sandbox banner and
