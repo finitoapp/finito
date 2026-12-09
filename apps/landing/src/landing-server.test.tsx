@@ -128,7 +128,7 @@ describe("renderLandingDocument", () => {
     expect(links).toEqual([
       "/onboarding?lang=en",
       "https://zapstore.dev/apps/me.payky",
-      "https://github.com/finitoapp/finito/releases/latest/download/app-release-signed.apk",
+      "https://github.com/finitoapp/finito/releases/download/v26.12.0/app-release-signed.apk",
     ])
     expect(document).toContain(resources.en["landing.cta.moreOptions"])
   })

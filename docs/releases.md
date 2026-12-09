@@ -2,10 +2,10 @@
 
 | Target | Ships | Version shown |
 | --- | --- | --- |
-| `edge.payky.me`, `edge.app.finito.fit` (PWAs) | every push to `main` | `<last release>-edge.<sha>` |
-| `payky.me`, `app.finito.fit` (PWAs), both Android apps on Google Play (internal track) and GitHub Releases | a `v<version>` tag | `<version>` |
+| `edge.app.finito.fit` (PWA) | every push to `main` | `<last release>-edge.<sha>` |
+| `app.finito.fit` (PWA), Finito's Android app on Google Play (internal track) and GitHub Releases | a `v<version>` tag | `<version>` |
 
-One tag ships both brands (`docs/decisions/brand/`): Payky is the web app and its Capacitor shell (`me.payky`), Finito the native app (`fit.finito.app`, `docs/finito-deployment.md`).
+A tag ships Finito, the native app (`fit.finito.app`, `docs/finito-deployment.md`). Payky (`docs/decisions/brand/`), the web app and its Capacitor shell (`me.payky`), is no longer built in CI since 2026-12-09: v26.12.0 was its last Android release, and its iOS build (Codemagic), the Capacitor debug build and the web app's Playwright workflow are gone too.
 
 Versions are CalVer `YY.M.MICRO` (`26.10.3`); MICRO restarts at 0 each month and stays below 100, because Payky's Android `versionCode` is `YY*10000 + M*100 + MICRO` (`apps/native-shell/android/app/build.gradle`). Finito's is `YY*1000000 + M*10000 + MICRO` (`apps/native-app/app.config.ts`). Each release's `versionCode` must be higher than that of every AAB Google Play already has for the app, one uploaded by hand included.
 
@@ -17,9 +17,9 @@ Versions are CalVer `YY.M.MICRO` (`26.10.3`); MICRO restarts at 0 each month and
 
 1. On an up-to-date `main` with a clean working tree, run `bun run release`.
 2. The pushed tag starts `.github/workflows/release.yml`, which checks the tag matches `package.json`, runs `bun run check`, then in parallel:
-   - `web` force-pushes the `production` branch to the tag; the `payky` and `finito` Vercel projects deploy it to `payky.me` and `app.finito.fit`.
-   - `android` builds Payky's signed APK and AAB from `apps/native-shell`, `finito-android` Finito's AAB from `apps/native-app` (`expo prebuild`, then Gradle, signed by `apps/native-app/plugins/with-release-signing.cjs`) and from that AAB, with `bundletool`'s system mode, one APK per ABI — `arm64-v8a`, `armeabi-v7a`, `x86_64` and `x86`, ~55–75 MB each (the universal APK of all four was ~200 MB) — each checked not to carry the debug key. Each job keeps its APKs for the release, then uploads its AAB to Google Play's internal track with the one service account (`GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`), which may release both `me.payky` and `fit.finito.app`. Finito's AAB is also kept as the run's `finito-aab` artifact, for uploading to Google Play by hand should its upload fail.
-   - `github-release` then creates one release, `Payky / Finito v<version>`, with Payky's APK and Finito's four, once both jobs have built them, even if a Google Play upload failed. The landings link `https://github.com/finitoapp/finito/releases/latest/download/app-release-signed.apk` and `.../finito-release-signed.apk`, so those files keep their names and every release carries both (`docs/decisions/landing/0005`). `finito-release-signed.apk` is the `arm64-v8a` one, which nearly every Android phone runs, and it is the only one of Finito's without its ABI in the name: the others are `finito-release-signed-armeabi-v7a.apk` (older 32-bit phones), `-x86_64.apk` and `-x86.apk` (emulators, Chromebooks). arm64-v8a gets no suffixed copy, which would be a second 70 MB asset with the same bytes.
+   - `web` force-pushes the `production` branch to the tag; the `finito` Vercel project deploys it to `app.finito.fit`.
+   - `finito-android` builds Finito's AAB from `apps/native-app` (`expo prebuild`, then Gradle, signed by `apps/native-app/plugins/with-release-signing.cjs`) and from that AAB, with `bundletool`'s system mode, one APK per ABI — `arm64-v8a`, `armeabi-v7a`, `x86_64` and `x86`, ~55–75 MB each (the universal APK of all four was ~200 MB) — each checked not to carry the debug key. It keeps the APKs for the release, then uploads the AAB to Google Play's internal track with the service account (`GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`), which may release `fit.finito.app`. Finito's AAB is also kept as the run's `finito-aab` artifact, for uploading to Google Play by hand should its upload fail.
+   - `github-release` then creates the release, `Finito v<version>`, with Finito's four APKs, once the job has built them, even if the Google Play upload failed. Finito's landing links `https://github.com/finitoapp/finito/releases/latest/download/finito-release-signed.apk`, so that file keeps its name (`docs/decisions/landing/0005`); Payky's links v26.12.0's `app-release-signed.apk` (`docs/decisions/landing/0019`). `finito-release-signed.apk` is the `arm64-v8a` one, which nearly every Android phone runs, and it is the only one of Finito's without its ABI in the name: the others are `finito-release-signed-armeabi-v7a.apk` (older 32-bit phones), `-x86_64.apk` and `-x86.apk` (emulators, Chromebooks). arm64-v8a gets no suffixed copy, which would be a second 70 MB asset with the same bytes.
 
 A failed job is re-run from the Actions page. A tag is never moved: a fix ships as the next version.
 
@@ -41,12 +41,12 @@ Edge is a separate origin with its own local storage, but it syncs through the s
 
 Two Vercel projects build the payment app from this repository:
 
-- `payky`: Production Branch `production`, domain `payky.me`. Preview deployments are disabled and the Ignored Build Step is `[ "$VERCEL_GIT_COMMIT_REF" != "production" ]`, so it builds nothing else.
-- `payky-edge`: Production Branch `main`, domain `edge.payky.me`. Pull request previews come from this project.
+- `payky`: domain `payky.me`. Its Ignored Build Step is `exit 0` since 2026-12-09, so it builds nothing and payky.me keeps its last deployment.
+- `payky-edge`: domain `edge.payky.me`. Its Ignored Build Step is `exit 0` since 2026-12-09 too, so neither `main` nor pull requests build there.
 
 Each app project has its own environment variables (AI proxy key, donation wallet, Sentry); a new one goes into both, and into Finito's `finito` and `finito-edge`, which serve the same API on `app.finito.fit` (`docs/finito-deployment.md`).
 
-GitHub secrets used by `release.yml`: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` for Payky, `FINITO_ANDROID_KEYSTORE_BASE64`, `FINITO_ANDROID_KEYSTORE_PASSWORD`, `FINITO_ANDROID_KEY_ALIAS`, `FINITO_ANDROID_KEY_PASSWORD` for Finito, and `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`, which needs release access to both apps.
+GitHub secrets used by `release.yml`: `FINITO_ANDROID_KEYSTORE_BASE64`, `FINITO_ANDROID_KEYSTORE_PASSWORD`, `FINITO_ANDROID_KEY_ALIAS`, `FINITO_ANDROID_KEY_PASSWORD`, and `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`, which needs release access to `fit.finito.app`. Payky's `ANDROID_KEYSTORE_*` and `ANDROID_KEY_*` secrets are no longer read.
 
 ## Workspace build inputs
 
