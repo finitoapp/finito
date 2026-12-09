@@ -16,8 +16,8 @@ const text = (document: TaxDocumentContent, eetCode: string | null = null) =>
 describe("documentText", () => {
   test("reads a VAT payer's document in Czech, every amount in crowns with haléře", () => {
     expect(text(espressoAndCroissants)).toEqual({
-      heading: "Zjednodušený daňový doklad",
-      disclaimer: null,
+      heading: "Doklad o zaplacení",
+      taxStatus: "Zjednodušený daňový doklad",
       seller: [
         "Kavárna U Lípy",
         "Lípa Gastro s.r.o.",
@@ -73,13 +73,14 @@ describe("documentText", () => {
     const receipt = text(testNonPayerDocumentContent())
 
     expect(receipt.heading).toBe("Doklad o zaplacení")
+    expect(receipt.taxStatus).toBeNull()
     expect(receipt.seller).toContain("Neplátce DPH")
     expect(receipt.seller.join(" ")).not.toContain("DIČ")
     expect(receipt.lines.map((line) => line.rate)).toEqual([null, null])
     expect(receipt.recap).toEqual([])
   })
 
-  test("a full tax document heads Daňový doklad and names its buyer and each line's unit price without VAT", () => {
+  test("a full tax document says Daňový doklad under Doklad o zaplacení and names its buyer and each line's unit price without VAT", () => {
     const fullDocument = text({
       ...espressoAndCroissants,
       kind: "fullTaxDocument",
@@ -94,8 +95,8 @@ describe("documentText", () => {
       })),
     })
 
-    expect(fullDocument.heading).toBe("Daňový doklad")
-    expect(fullDocument.disclaimer).toBeNull()
+    expect(fullDocument.heading).toBe("Doklad o zaplacení")
+    expect(fullDocument.taxStatus).toBe("Daňový doklad")
     expect(fullDocument.buyer).toEqual({
       label: "Odběratel",
       rows: ["Firma a.s.", "Dlouhá 1, 110 00 Praha 1"],
@@ -114,7 +115,7 @@ describe("documentText", () => {
     })
 
     expect(receipt.heading).toBe("Doklad o zaplacení")
-    expect(receipt.disclaimer).toBe("Není daňovým dokladem")
+    expect(receipt.taxStatus).toBe("Není daňovým dokladem")
     expect(receipt.seller).toContain("DIČ: CZ25596641")
     expect(receipt.buyer).toBeNull()
     expect(receipt.lines.map((line) => line.rate)).toEqual([null, null])
@@ -250,8 +251,8 @@ describe("documentText", () => {
     )
 
     expect(corrective).toMatchObject({
-      heading: "Opravný daňový doklad",
-      disclaimer: null,
+      heading: "Doklad o vrácení platby",
+      taxStatus: "Opravný daňový doklad",
       facts: [
         { label: "Číslo", value: "K7QM-2027-000045" },
         { label: "K dokladu", value: "K7QM-2027-000042" },
@@ -301,6 +302,7 @@ describe("documentText", () => {
     )
 
     expect(refundReceipt.heading).toBe("Doklad o vrácení platby")
+    expect(refundReceipt.taxStatus).toBeNull()
     expect(refundReceipt.seller).toContain("Neplátce DPH")
     expect(refundReceipt.facts).toContainEqual({
       label: "Den vrácení",
@@ -336,10 +338,54 @@ describe("documentText", () => {
       testCorrectiveDocumentContent({ reason: "duplicate", refundMethod: null })
     )
 
+    expect(cancel.heading).toBe("Storno dokladu")
+    expect(cancel.taxStatus).toBe("Opravný daňový doklad")
     expect(cancel.facts).toContainEqual({
       label: "Důvod",
       value: "Duplicitní doklad",
     })
+    expect(cancel.method).toBeNull()
+  })
+
+  test("a VAT payer's refund of a receipt without a buyer says it is not a tax document under its heading", () => {
+    const refundReceipt = text(
+      testCorrectiveDocumentContent({ kind: "refundReceipt", recap: [] })
+    )
+
+    expect(refundReceipt.heading).toBe("Doklad o vrácení platby")
+    expect(refundReceipt.taxStatus).toBe("Není daňovým dokladem")
+    expect(refundReceipt.seller).toContain("DIČ: CZ25596641")
+
+    const cancel = text(
+      testCorrectiveDocumentContent({
+        kind: "refundReceipt",
+        reason: "duplicate",
+        refundMethod: null,
+        recap: [],
+      })
+    )
+    expect(cancel.heading).toBe("Storno dokladu")
+    expect(cancel.taxStatus).toBe("Není daňovým dokladem")
+  })
+
+  test("a cancelled duplicate of a receipt says Den storna and Rozdíl celkem, never that money went back", () => {
+    const cancel = text(
+      testCorrectiveDocumentContent({
+        kind: "refundReceipt",
+        reason: "duplicate",
+        refundMethod: null,
+        seller: testNonPayerDocumentContent().seller,
+        recap: [],
+      })
+    )
+
+    expect(cancel.heading).toBe("Storno dokladu")
+    expect(cancel.taxStatus).toBeNull()
+    expect(cancel.facts).toContainEqual({
+      label: "Den storna",
+      value: "16. 3. 2027",
+    })
+    expect(cancel.total).toEqual({ label: "Rozdíl celkem", value: "-45,00 Kč" })
     expect(cancel.method).toBeNull()
   })
 

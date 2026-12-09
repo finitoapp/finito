@@ -126,7 +126,7 @@ it last owns the document (`tax-document/0012`).
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > derivePaymentDocumentState > above 10 000 Kč takes the buyer staff saved, or the choice to issue without one, and the device that saved it owns the document`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > registeredBuyer > is the name, the sídlo on one row and the DIČ the register holds`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > registeredBuyer > leaves out a sídlo the register holds only in part`
-- `packages/core/src/modules/tax-document/tax-document-text.test.ts > documentText > a full tax document heads Daňový doklad and names its buyer and each line's unit price without VAT`
+- `packages/core/src/modules/tax-document/tax-document-text.test.ts > documentText > a full tax document says Daňový doklad under Doklad o zaplacení and names its buyer and each line's unit price without VAT`
 - `packages/core/src/modules/tax-document/tax-document-text.test.ts > documentText > a VAT payer's receipt without a buyer says it is not a tax document, keeps the seller's DIČ and states no rate`
 - `packages/core/src/modules/tax-document/tax-document-print-rows.test.ts > documentPrintRows > a VAT payer's full tax document names its buyer below the dates and each line's unit price without VAT`
 - `packages/core/src/modules/tax-document/tax-document-print-rows.test.ts > documentPrintRows > a VAT payer's receipt without a buyer keeps the seller, says it is not a tax document and states no VAT`

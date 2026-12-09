@@ -304,14 +304,14 @@ export function IssuedDocumentText({
         >
           {text.heading}
         </Text>
-        {text.disclaimer === null ? null : (
+        {text.taxStatus === null ? null : (
           <Text
             fontSize={fontSize.sm}
             lineHeight={fontSize.sm}
             fontWeight={fontWeight.semibold}
             color="foreground"
           >
-            {text.disclaimer}
+            {text.taxStatus}
           </Text>
         )}
         {text.seller.map((line) => (

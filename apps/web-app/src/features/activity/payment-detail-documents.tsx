@@ -330,8 +330,8 @@ export function IssuedDocumentText({
       >
         <div className="flex flex-col gap-0.5">
           <h3 className="text-sm font-semibold">{text.heading}</h3>
-          {text.disclaimer === null ? null : (
-            <p className="text-sm font-semibold">{text.disclaimer}</p>
+          {text.taxStatus === null ? null : (
+            <p className="text-sm font-semibold">{text.taxStatus}</p>
           )}
           {text.seller.map((line) => (
             <p key={line} className="text-xs text-muted-foreground">
