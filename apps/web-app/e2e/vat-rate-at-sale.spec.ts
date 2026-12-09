@@ -171,12 +171,17 @@ test("a VAT payer that issues documents is asked for the rate of an item without
     ).resolves.toEqual({ payment: "Reduced rate", setting: null })
   })
 
-  await test.step("with a keypad rate set the keypad still asks what was sold", async () => {
+  await test.step("with a keypad rate set the keypad still asks what was sold, by the names set for a rate", async () => {
     await gotoPage(page, "/settings/tax-rates", "en", "settings.taxRates.title")
     await pickInlineOption(
       page,
       "settings.taxRates.keypad.label",
       /Standard rate/
+    )
+    await fillInlineField(
+      page,
+      page.getByRole("textbox", { name: reducedRate }),
+      "Káva, Dort"
     )
     await gotoHome(page)
     await page
@@ -186,6 +191,12 @@ test("a VAT payer that issues documents is asked for the rate of an item without
     await page
       .getByRole("button", { name: translate("en", "home.pay") })
       .click()
+    await expect(rateQuestion(page).getByRole("button")).toHaveText([
+      "Káva (12%)",
+      "Dort (12%)",
+      alcoholicDrinks,
+      translate("en", "taxRatePrompt.cancel"),
+    ])
     await rateQuestion(page)
       .getByRole("button", { name: alcoholicDrinks })
       .click()

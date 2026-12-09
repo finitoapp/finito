@@ -104,3 +104,31 @@ tags: [vat-rate]
 - extendedWaitUntil:
     visible: ${output.t["paymentTip.title"]}
     timeout: 15000
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: settings/tax-rates
+      TEXT: ${output.t["settings.taxRates.generalItems.title"]}
+- runFlow:
+    file: ../../subflows/fill-inline.yaml
+    env:
+      LABEL: Reduced rate (12%)
+      VALUE: Káva, Dort
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: ""
+      TEXT: ${output.t["nav.numpad"]}
+- tapOn: ${output.t["nav.numpad"]}
+- runFlow:
+    file: ../../subflows/enter-amount.yaml
+    env:
+      AMOUNT: "120"
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["home.pay"]}
+- extendedWaitUntil:
+    visible: Káva \(12%\)
+    timeout: 15000
+- assertVisible: Dort \(12%\)

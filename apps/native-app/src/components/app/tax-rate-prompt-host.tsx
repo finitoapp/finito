@@ -72,10 +72,13 @@ function TaxRateChoices({
   const { t } = useTranslation()
   const { data: taxRates } = useEvoluQuery(activeTaxRatesQuery)
   const choices = asksGeneralItem
-    ? offeredGeneralItems(taxRates).map((item) => ({
-        key: item.key,
+    ? offeredGeneralItems(taxRates).map((item, index) => ({
+        key: index,
         label: formatTaxRateLabel({
-          name: t(`taxRatePrompt.generalItem.${item.key}`),
+          name:
+            item.key === undefined
+              ? item.name
+              : t(`taxRatePrompt.generalItem.${item.key}`),
           rate: item.rate,
         }),
         choose: () => onChoose(null, item),

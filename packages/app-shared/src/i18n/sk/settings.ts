@@ -1585,6 +1585,9 @@ export const skSettings = {
   "settings.taxRates.description":
     "Sadzbu po vytvorení nemožno upraviť ani vymazať — namiesto zmeny percenta ju archivujte a založte novú, ak sa sadzba reálne zmení.",
   "settings.taxRates.empty": "Zatiaľ žiadne daňové sadzby.",
+  "settings.taxRates.generalItems.description":
+    "Čo sa v každej sadzbe predáva z klávesnice. Názvy oddeľte čiarkou, obsluha z nich vyberá pri platení.",
+  "settings.taxRates.generalItems.title": "Predaj z klávesnice",
   "settings.taxRates.keypad.description":
     "Sadzba DPH sumy zadanej na klávesnici, ktorú uvádza účtenka z Qerka. Bez nej účtenka DPH neuvádza.",
   "settings.taxRates.keypad.label": "Sadzba DPH sumy z klávesnice",

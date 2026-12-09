@@ -42,12 +42,31 @@ export interface ChosenGeneralItem {
 }
 
 export const offeredGeneralItems = (
-  taxRates: ReadonlyArray<Pick<TaxRateRow, "id" | "rate" | "deactivatedAt">>
+  taxRates: ReadonlyArray<
+    Pick<TaxRateRow, "id" | "rate" | "deactivatedAt" | "generalItemNames">
+  >
 ) =>
-  generalItems.flatMap((item) => {
-    const taxRateId = findActiveTaxRateByPercentage(taxRates, item.rate)
-    return taxRateId === undefined ? [] : [{ ...item, taxRateId }]
-  })
+  taxRates
+    .toSorted((one, other) => one.rate - other.rate)
+    .flatMap((taxRate) => {
+      if (taxRate.deactivatedAt !== null) return []
+      const typed = taxRate.generalItemNames
+        ?.split(/,(?!\d)/)
+        .map((name) => ({ key: undefined, name: name.trim() }))
+        .filter((item) => item.name !== "")
+      const items =
+        typed ??
+        generalItems.filter(
+          (item) =>
+            findActiveTaxRateByPercentage(taxRates, item.rate) === taxRate.id
+        )
+      return items.map(({ key, name }) => ({
+        key,
+        name,
+        rate: taxRate.rate,
+        taxRateId: taxRate.id,
+      }))
+    })
 
 export interface FrozenLine {
   readonly itemId: ItemId

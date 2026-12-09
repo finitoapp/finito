@@ -26,12 +26,17 @@ its rate on the item it sold, and a document reads a rate from there.
   general item keeps no item. The payment row holds
   no rate, and a payment of a bill gets no such item. The id is enough,
   since a rate's percentage never changes once the rate exists.
-- A general item is a name a document can list and a percentage: "Jídlo" at
-  12 %, "Nealkoholické nápoje" at 12 % and "Alkoholické nápoje" at 21 %,
-  constants of the code. Its rate is the account's active rate of that
-  percentage, and an item the account has no such rate for is not offered.
-  The item keeps the Czech name, as its document does, and the keypad names
-  it in the app's language.
+- A general item is a name a document can list, sold at one of the account's
+  rates. The merchant names what each rate sells under VAT rates, and the
+  rate keeps the names as typed, separated by commas
+  (`taxRate.generalItemNames`). A comma before a digit belongs to the name,
+  as in "Limonáda 0,5 l". A rate never set sells the defaults of its
+  percentage while it is the first active rate of that percentage: "Jídlo"
+  and "Nealkoholické nápoje" at 12 %, "Alkoholické nápoje" at 21 %,
+  constants of the code. A rate set to no name sells none, and neither does
+  an archived rate. A default keeps the Czech name, as its document does,
+  and the keypad names it in the app's language. A name the merchant set
+  reads as typed.
 - A keypad payment of any other account keeps no item and no line.
 - On an account that asks, the keypad asks what was sold when staff presses
   Charge, before the tip screen, also with a keypad rate set: a rate names
@@ -52,8 +57,12 @@ its rate on the item it sold, and a document reads a rate from there.
 - **The account's VAT rates as the choice, under the name "Zboží a
   služby".** A document has to say what was sold, and a cashier knows that
   better than its percentage.
-- **General items the merchant edits.** Three fixed ones start it. The sale
-  takes any name and rate, so an edited list can replace the constants.
+- **A table of general items, or one list in the account's settings.** The
+  names on the rate cannot point at a rate that is gone, two devices that
+  edit two rates lose neither write, and the question reads the rates
+  anyway.
+- **A JSON list of names on the rate.** The merchant types one line of
+  text, and a line kept as typed comes back as typed.
 - **Storing the percentage.** An `item` row freezes a rate by its id for the
   same reason: the id never points at another percentage.
 
@@ -67,11 +76,12 @@ its rate on the item it sold, and a document reads a rate from there.
   demo creates. Its document waits for the rate staff gives.
 - A payment line without a bill exists for the first time, and staff can
   refund it as an item (`refund/0015`).
-- An account with no active rate of 12 % or 21 % is offered no general item
-  and charges nothing from the keypad until it has one.
-- The percentages are the ones zákon č. 180/2026 Sb. sets from 2027-01-01.
-  Until then a non-alcoholic drink is served at 21 %, and "Nealkoholické
-  nápoje" charges 12 % all the same.
+- An account whose rates sell no general item charges nothing from the
+  keypad until the merchant names one.
+- The defaults' percentages are the ones zákon č. 180/2026 Sb. sets from
+  2027-01-01. Until then a non-alcoholic drink is served at 21 %, so a
+  merchant moves "Nealkoholické nápoje" to that rate.
+- The question lists the names from the lowest rate up, then as typed.
 - On an account that asks, Qerko's receipt of a keypad payment may lack the
   rate the sale's item keeps. The tax document states it.
 
@@ -82,5 +92,7 @@ its rate on the item it sold, and a document reads a rate from there.
 - `packages/core/src/modules/payment/payment-actions.test.ts > keypad payment's VAT rate > keeps no item for a keypad payment of an account that does not ask for VAT rates`
 - `packages/core/src/modules/payment/payment-actions.test.ts > keypad payment's VAT rate > keeps no general item on a payment of a bill`
 - `packages/core/src/modules/tax-document/tax-document-line-utils.test.ts > offeredGeneralItems > offers a general item only while the account has an active rate of its percentage`
+- `packages/core/src/modules/tax-document/tax-document-line-utils.test.ts > offeredGeneralItems > offers the names typed for a rate in place of its defaults, lowest rate first, and none for a blank or archived one`
+- `packages/core/src/modules/tax-rate/tax-rate-actions.test.ts > tax rate actions > keeps the general item names typed for a rate`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: where documents are issued > issues none for a VAT payer's line without a rate or goods above 10 000 Kč`
 - `apps/web-app/e2e/vat-rate-at-sale.spec.ts > a VAT payer that issues documents is asked for the rate of an item without one and of a keypad sale`

@@ -2,6 +2,7 @@ import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import {
   NO_OPTION,
   optionalIdCodec,
+  optionalTextCodec,
   requiredTextCodec,
 } from "@payky/app-shared/inline-edit-codecs"
 import { parseTaxRateForm } from "@payky/app-shared/tax-rate-form"
@@ -9,6 +10,7 @@ import { setKeypadTaxRate } from "@payky/core/modules/app-settings/app-settings-
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
 import { isVatPayer } from "@payky/core/modules/legal-entity/legal-entity-utils"
+import { offeredGeneralItems } from "@payky/core/modules/tax-document/tax-document-line-utils"
 import type { TaxRateRow } from "@payky/core/modules/tax-rate/tax-rate"
 import {
   activateTaxRate,
@@ -16,6 +18,7 @@ import {
   createTaxRate,
   renameTaxRate,
   setDefaultTaxRate,
+  setGeneralItemNames,
 } from "@payky/core/modules/tax-rate/tax-rate-actions"
 import { taxRatesQuery } from "@payky/core/modules/tax-rate/tax-rate-queries"
 import type { TaxRateId } from "@payky/core/modules/tax-rate/tax-rate-types"
@@ -32,6 +35,7 @@ import {
   StarIcon,
 } from "lucide-react"
 import { useId, useState } from "react"
+import { z } from "zod"
 import { FadeHeader } from "@/components/fade-header.tsx"
 import { Button } from "@/components/ui/button.tsx"
 import { Card, CardContent, CardHeader } from "@/components/ui/card.tsx"
@@ -101,6 +105,10 @@ export function TaxRatesSettingsPage() {
         </Card>
 
         {isVatPayer(legalEntity) && <KeypadTaxRateCard taxRates={taxRates} />}
+
+        {isVatPayer(legalEntity) && (
+          <GeneralItemsCard taxRates={activeTaxRates} />
+        )}
 
         <NewTaxRateCard />
 
@@ -328,6 +336,57 @@ function KeypadTaxRateCard({
             await run.ok(setKeypadTaxRate(taxRateId))
           }}
         />
+      </CardContent>
+    </Card>
+  )
+}
+
+function GeneralItemsCard({
+  taxRates,
+}: {
+  readonly taxRates: ReadonlyArray<TaxRateRow>
+}) {
+  const appRun = useAppRun()
+  const { t } = useTranslation()
+  const offered = offeredGeneralItems(taxRates)
+  const namesSoldAt = (taxRate: TaxRateRow) =>
+    taxRate.generalItemNames ??
+    offered
+      .filter((item) => item.taxRateId === taxRate.id)
+      .map((item) => item.name)
+      .join(", ")
+
+  return (
+    <Card>
+      <CardHeader>
+        <p className="text-sm font-medium">
+          {t("settings.taxRates.generalItems.title")}
+        </p>
+        <p className="text-sm text-muted-foreground">
+          {t("settings.taxRates.generalItems.description")}
+        </p>
+      </CardHeader>
+      <CardContent>
+        <FieldGroup>
+          {taxRates.map((taxRate) => (
+            <InlineEditField
+              key={taxRate.id}
+              label={formatTaxRateLabel(taxRate)}
+              defaultValue={
+                z.safeDecode(optionalTextCodec, namesSoldAt(taxRate)).data ??
+                null
+              }
+              codec={optionalTextCodec}
+              errorKey="settings.documents.textInvalid"
+              onSave={async (names) => {
+                await using run = appRun()
+                await run.ok(
+                  setGeneralItemNames({ id: taxRate.id, names: names ?? "" })
+                )
+              }}
+            />
+          ))}
+        </FieldGroup>
       </CardContent>
     </Card>
   )
