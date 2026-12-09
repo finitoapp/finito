@@ -59,6 +59,10 @@ describe("native route access", () => {
     expect(requiredPermission("/settings/eet/log/abc123")).toBe("admin")
   })
 
+  it("keeps the EET advanced settings owner-only, as the EET settings", () => {
+    expect(requiredPermission("/settings/eet/advanced")).toBe("admin")
+  })
+
   it("lets a shift lead close the card terminal's batch, while its settings stay owner-only", () => {
     expect(requiredPermission("/settings/card-closure")).toBe("confirm")
     expect(requiredPermission("/settings/card-closure/abc123")).toBe("confirm")

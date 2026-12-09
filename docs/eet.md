@@ -93,8 +93,9 @@ merchant's own valid certificate, and at the final check with both.
    are, and turns reporting on in production.
 
 The overview keeps the switch, the certificate, the number, the tips and the
-unconfirmed sales in view, and folds the environment, the test card and the
-official test certificates into "Advanced". `eet-certificate-expiry-job.ts`
+unconfirmed sales in view, and moves the environment, the test card and the
+official test certificates to an "Advanced" screen behind a row of its own
+(`/settings/eet/advanced`). `eet-certificate-expiry-job.ts`
 raises the `eetCertificateExpiring` notification while reporting is on and
 the merchant's certificate is within the 21-day warning or expired, so the
 warning reaches a merchant who never opens these settings; its link opens the

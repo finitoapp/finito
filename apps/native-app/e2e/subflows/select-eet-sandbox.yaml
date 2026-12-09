@@ -1,4 +1,4 @@
-# web's selectEetSandbox: on the EET overview with Advanced open
+# web's selectEetSandbox: on the EET Advanced screen
 # (open-eet-advanced.yaml), picks the sandbox and answers its confirmation
 # (CONFIRM: "true", or "false" to cancel).
 appId: ${APP_ID}

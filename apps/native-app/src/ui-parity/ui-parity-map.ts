@@ -1280,6 +1280,29 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
+    native: "src/features/settings/eet/eet-advanced-page.tsx",
+    web: [
+      "apps/web-app/src/features/settings/eet/eet-settings-page.tsx",
+      "apps/web-app/src/features/shared/forms/inline-edit-toggle-group.tsx",
+    ],
+    note: "Finito only as a screen: web shows the environment and the test messages on its EET settings page; Finito's overview opens them behind a row, since a merchant rarely needs them once reporting runs.",
+    status: "matched",
+    allowedDifferences: {
+      CardHeader:
+        "Finito heads each block with a Section above its card, the description its footnote (design/0005)",
+      CardTitle:
+        "Finito heads each block with a Section above its card, the description its footnote (design/0005)",
+      CardDescription:
+        "Finito heads each block with a Section above its card, the description its footnote (design/0005)",
+      FieldGroup:
+        "web's group is its reporting card, which stays on Finito's overview",
+      FieldLabel:
+        "Web's environment label is visually hidden; the native environment choices already announce each option and do not repeat the section title.",
+      FieldDescription:
+        "the environment's description is the section's footnote",
+    },
+  },
+  {
     native: "src/features/settings/eet/eet-attempt-page.tsx",
     web: [],
     note: "Finito only: the EET request log (eet/0017) has its screens in this app alone; the web app writes the log but has no screen for it.",
@@ -1450,16 +1473,22 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
         "Finito's overview alerts carry what they ask for: going live from the sandbox, replacing an expiring certificate.",
       Separator:
         "Finito's reporting card separates the switch from the certificate and number it reports with.",
-      Collapsible:
-        "Finito folds the environment, the test messages and the official test certificates into Advanced, which a merchant rarely needs once reporting runs.",
-      CollapsibleTrigger:
-        "Finito folds the environment, the test messages and the official test certificates into Advanced, which a merchant rarely needs once reporting runs.",
-      CollapsibleContent:
-        "Finito folds the environment, the test messages and the official test certificates into Advanced, which a merchant rarely needs once reporting runs.",
+      VerticalNav:
+        "Finito moves the environment, the test messages and the official test certificates to an Advanced screen of their own (eet-advanced-page.tsx), which a merchant rarely needs once reporting runs.",
+      CardHeader:
+        "Finito heads each block with a Section above its card, the description its footnote (design/0005)",
+      CardTitle:
+        "Finito heads each block with a Section above its card, the description its footnote (design/0005)",
+      CardDescription:
+        "Finito heads each block with a Section above its card, the description its footnote (design/0005)",
+      Field:
+        "Finito chooses the environment on its Advanced screen (eet-advanced-page.tsx), off the overview.",
+      OptionToggleGroup:
+        "Finito chooses the environment on its Advanced screen (eet-advanced-page.tsx), off the overview.",
       FieldDescription:
         "The tip note is drawn by EetTipOwnerChoice, which the setup wizard's last step shares.",
       FieldLabel:
-        "Web's environment label is visually hidden; the native environment choices already announce each option and do not repeat the card title.",
+        "The native InlineEditField child renders its label internally; the environment's hidden label went with the environment to eet-advanced-page.tsx.",
       Switch:
         "The reporting switch is native's SwitchRow (label, its description under it, the switch trailing), as every settings switch; web draws a horizontal Field around a Switch.",
       FieldContent:
