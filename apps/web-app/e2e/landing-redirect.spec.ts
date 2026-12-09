@@ -170,7 +170,7 @@ test("the download section offers every way in, the web app first", async ({
     })
   ).toHaveAttribute(
     "href",
-    "https://github.com/finitoapp/finito/releases/latest/download/app-release-signed.apk"
+    "https://github.com/finitoapp/finito/releases/download/v26.12.0/app-release-signed.apk"
   )
   await page
     .getByRole("link", { name: translate("en", "landing.cta.moreOptions") })

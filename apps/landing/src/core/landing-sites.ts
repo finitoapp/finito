@@ -46,7 +46,9 @@ export const landingSites = {
     siteUrl: "https://payky.me",
     paths: createLandingSitePaths("/landing"),
     appOrigin: null,
-    apkUrl: `${releasesUrl}/app-release-signed.apk`,
+    // Payky is no longer released; its last APK stays (landing/0019).
+    apkUrl:
+      "https://github.com/finitoapp/finito/releases/download/v26.12.0/app-release-signed.apk",
     googlePlayUrl: null,
     zapstoreUrl: "https://zapstore.dev/apps/me.payky",
   },

@@ -1,10 +1,9 @@
 name: Release
 
 # A v<version> tag, pushed by `bun run release` on the commit that set that
-# version, ships it for both brands: the PWAs by moving the `production`
-# branch, which the `payky` and `finito` Vercel projects deploy to payky.me and
-# app.finito.fit, and both Android apps to Google Play and one GitHub release.
-# See docs/releases.md.
+# version, ships it: the PWA by moving the `production` branch, which the
+# `finito` Vercel project deploys to app.finito.fit, and Finito's Android app to
+# Google Play and a GitHub release. Payky is no longer built (docs/releases.md).
 on:
   push:
     tags:
@@ -48,7 +47,7 @@ jobs:
         run: bun run check
 
   web:
-    name: Ship the PWAs to payky.me and app.finito.fit
+    name: Ship the PWA to app.finito.fit
     needs: check
     runs-on: ubuntu-latest
     permissions:
@@ -61,81 +60,6 @@ jobs:
       # Forced, because a hotfix tag is not an ancestor of the next release.
       - name: Move the production branch to the release
         run: git push --force origin HEAD:refs/heads/production
-
-  android:
-    name: Ship Payky's Android app
-    needs: check
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    env:
-      ANDROID_BUILD_TOOLS_VERSION: 36.0.0
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
-
-      - name: Install Android SDK packages
-        run: |
-          sdkmanager \
-            "platform-tools" \
-            "platforms;android-36" \
-            "build-tools;${ANDROID_BUILD_TOOLS_VERSION}"
-
-      - name: Configure Android SDK environment
-        run: |
-          echo "ANDROID_SDK_ROOT=${ANDROID_HOME}" >> "${GITHUB_ENV}"
-          echo "${ANDROID_HOME}/build-tools/${ANDROID_BUILD_TOOLS_VERSION}" >> "${GITHUB_PATH}"
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-
-      - name: Decode release keystore
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        run: |
-          printf '%s' "${ANDROID_KEYSTORE_BASE64}" | base64 --decode > payky-release.keystore
-
-      - name: Build release Android app
-        env:
-          PAYKY_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          PAYKY_ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          PAYKY_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          bun run cap:android:sync
-          bun run cap build android --androidreleasetype APK --signing-type apksigner --keystorepath ../../../payky-release.keystore --keystorepass "${PAYKY_ANDROID_KEYSTORE_PASSWORD}" --keystorealias "${PAYKY_ANDROID_KEY_ALIAS}" --keystorealiaspass "${PAYKY_ANDROID_KEY_PASSWORD}"
-          bun run cap build android --androidreleasetype AAB --keystorepath ../../../payky-release.keystore --keystorepass "${PAYKY_ANDROID_KEYSTORE_PASSWORD}" --keystorealias "${PAYKY_ANDROID_KEY_ALIAS}" --keystorealiaspass "${PAYKY_ANDROID_KEY_PASSWORD}"
-
-      # Before Google Play, so a failed upload does not hold back the APK.
-      - name: Keep the APK for the GitHub release
-        uses: actions/upload-artifact@v4
-        with:
-          name: payky-apk
-          # One file, not a glob: upload-artifact keeps a glob's path below its
-          # wildcard, and `github-release` reads the APK at the artifact's root.
-          path: apps/native-shell/android/app/build/outputs/apk/release/app-release-signed.apk
-          if-no-files-found: error
-
-      - name: Upload to Google Play internal track
-        uses: r0adkll/upload-google-play@v1
-        with:
-          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: me.payky
-          releaseFiles: apps/native-shell/android/app/build/outputs/bundle/**/*-signed.aab
-          tracks: internal
-          status: completed
 
   finito-android:
     name: Ship Finito's Android app
@@ -274,9 +198,9 @@ jobs:
           path: apps/native-app/android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
 
-      # The service account Payky's upload uses, with release permission for
-      # fit.finito.app too. The AAB's versionCode (app.config.ts) must be
-      # higher than every one Google Play has, an AAB uploaded by hand included.
+      # The service account with release permission for fit.finito.app. The
+      # AAB's versionCode (app.config.ts) must be higher than every one Google
+      # Play has, an AAB uploaded by hand included.
       - name: Upload to Google Play internal track
         uses: r0adkll/upload-google-play@v1
         with:
@@ -288,10 +212,10 @@ jobs:
 
   github-release:
     name: Publish the GitHub release
-    needs: [android, finito-android]
-    # Once both APKs are built, even when a Google Play upload failed: the
-    # landings link releases/latest, so a release must carry both.
-    if: ${{ !cancelled() && needs.android.result != 'skipped' && needs.finito-android.result != 'skipped' }}
+    needs: finito-android
+    # Once the APKs are built, even when the Google Play upload failed: the
+    # landing links releases/latest, so a release must carry them.
+    if: ${{ !cancelled() && needs.finito-android.result != 'skipped' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -307,14 +231,12 @@ jobs:
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          name: Payky / Finito ${{ github.ref_name }}
+          name: Finito ${{ github.ref_name }}
           generate_release_notes: true
-          # Only the signed APKs. The landings link app-release-signed.apk and
-          # finito-release-signed.apk (arm64-v8a) as
-          # releases/latest/download/<name> (landing/0005), so those keep
-          # their names; Finito's other ABIs carry theirs in a suffix.
+          # Only the signed APKs. Finito's landing links finito-release-signed.apk
+          # (arm64-v8a) as releases/latest/download/<name> (landing/0005), so it
+          # keeps its name; the other ABIs carry theirs in a suffix.
           files: |
-            apks/app-release-signed.apk
             apks/finito-release-signed.apk
             apks/finito-release-signed-armeabi-v7a.apk
             apks/finito-release-signed-x86_64.apk
