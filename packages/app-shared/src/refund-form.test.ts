@@ -31,7 +31,6 @@ const refundable = {
 }
 
 const payment = {
-  billId: "bill-1" as never,
   amount: n(10000),
   tipAmount: n(0),
   currency: "CZK" as const,
@@ -49,17 +48,11 @@ describe("refund availability (refund/0014, 0005)", () => {
     hasOtherClaimedPayment: false,
   }
 
-  test("offers items only from a bill's only payment", () => {
+  test("offers the items of a payment unless another payment of its bill has a claim", () => {
     expect(deriveRefundAvailability(base).refundableLines).toHaveLength(1)
     expect(
       deriveRefundAvailability({ ...base, hasOtherClaimedPayment: true })
         .refundableLines
-    ).toEqual([])
-    expect(
-      deriveRefundAvailability({
-        ...base,
-        payment: { ...payment, billId: null },
-      }).refundableLines
     ).toEqual([])
   })
 

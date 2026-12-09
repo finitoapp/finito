@@ -10,7 +10,12 @@ import {
   waitForLocalWriteToSettle,
 } from "./support/navigation.ts"
 import { seedOnboarding } from "./support/onboarding.ts"
-import { enterAmount, getPaymentIdFromUrl } from "./support/payment.ts"
+import {
+  enterAmount,
+  getPaymentIdFromUrl,
+  markCashPaidAndSettle,
+  refundFromPaymentDetail,
+} from "./support/payment.ts"
 
 const cake = "Domácí koláč"
 const espresso = "Espresso"
@@ -174,6 +179,23 @@ test("a VAT payer that issues documents is asked for the rate of an item without
       .click()
     await tipStep(page).waitFor()
     await expect(rateQuestion(page)).toHaveCount(0)
+  })
+
+  await test.step("the sale's item is refunded as an item, and the refund's corrective document lists it", async () => {
+    await page
+      .getByRole("button", { name: translate("en", "paymentTip.none") })
+      .click()
+    await markCashPaidAndSettle(page, "en")
+    await page
+      .getByTestId("payment-paid-panel")
+      .getByRole("button", { name: translate("en", "paymentWait.detail") })
+      .click()
+    await refundFromPaymentDetail(page, "en", { items: ["Zboží a služby"] })
+    await page.getByTestId("payment-detail-refund").click()
+
+    await expect(page.getByTestId("refund-detail-document")).toContainText(
+      /Zboží a služby[\s\S]*-120,00/u
+    )
   })
 })
 

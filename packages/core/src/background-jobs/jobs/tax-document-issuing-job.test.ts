@@ -3503,6 +3503,42 @@ describe("tax document issuing job: corrective documents", () => {
       { refundCount: 1 },
     ])
   }, 15_000)
+
+  test("a keypad sale's item is refunded as an item and listed on its corrective document", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context, { vatPayer: true })
+    const { standard } = await createRates(context)
+    await using run = testCreateRun(context.deps)
+    await run.ok(setKeypadTaxRate(standard))
+    const paymentId = await createTestPayment(context, { amount: 12_100 })
+    await settleInCash(context, paymentId)
+    await runOn(context, context.deviceId, issueTaxDocument(paymentId))
+    const [line] = await context.deps.evolu.loadQuery(
+      refundablePaymentLinesQuery(paymentId)
+    )
+    if (line === undefined) throw new Error("No line of the keypad sale.")
+
+    await run.orThrow(
+      refundPayment({
+        paymentId,
+        method: "outside",
+        deviceId: context.deviceId,
+        lines: [{ paymentLineId: line.id, quantity: PositiveNumber(1) }],
+      })
+    )
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+
+    expect(await correctionsOf(context, paymentId)).toMatchObject([
+      {
+        content: {
+          corrects: "lines",
+          lines: [{ name: "Zboží a služby", quantity: -1, amount: -12_100 }],
+          recap: [{ ratePercentage: 2100, total: -12_100 }],
+          total: -12_100,
+        },
+      },
+    ])
+  }, 15_000)
 })
 
 describe("tax document issuing job: cancelling a surplus document", () => {
