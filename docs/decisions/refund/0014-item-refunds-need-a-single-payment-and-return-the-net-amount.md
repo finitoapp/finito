@@ -74,6 +74,6 @@ comes back, as its gross amount was before.
 - `packages/core/src/modules/refund/refund-utils.test.ts > deriveRefundableLines > offers a discounted goods line at its net amount, and neither the discount line nor a line it took to zero`
 - `packages/core/src/modules/refund/refund-utils.test.ts > calculateRefundLineAmount > returns the rest of the line without a rounding remainder`
 - `packages/core/src/modules/refund/refund-utils.test.ts > calculateRefundLineAmount > returns a discounted line's net amount, pro rata to the quantity returned`
-- `packages/app-shared/src/refund-form.test.ts > refund availability (refund/0014, 0005) > offers items only from a bill's only payment`
+- `packages/app-shared/src/refund-form.test.ts > refund availability (refund/0014, 0005) > offers the items of a payment unless another payment of its bill has a claim`
 - `packages/app-shared/src/refund-form.test.ts > refund availability (refund/0014, 0005) > offers a discounted line at its net amount, and never the discount line`
 - `packages/app-shared/src/refund-form.test.ts > refund form > items of a discounted payment refund their net amount, pro rata`

@@ -1,7 +1,6 @@
 import type { sqliteTrue } from "@evolu/common"
 import { describeQerkoPaymentError } from "@payky/app-shared/qerko-terminal-flow"
 import type { QerkoNotStartedReason } from "@payky/core/integrations/qerko/qerko-client"
-import type { BillId } from "@payky/core/modules/bill/bill-types"
 import type { ItemLineType } from "@payky/core/modules/item/item-types"
 import type { PaymentLineId } from "@payky/core/modules/payment-line/payment-line-types"
 import type {
@@ -157,7 +156,7 @@ export const qerkoPaymentRefundErrorKeys = {
 /**
  * What a payment's refund panel offers (refund/0014, 0004, 0005): the limit of
  * goods left, the tip left, and the lines that may be refunded one by one,
- * which is none unless the payment is its bill's only one.
+ * which is none while another payment of its bill has a claim.
  */
 export const deriveRefundAvailability = ({
   payment,
@@ -169,7 +168,6 @@ export const deriveRefundAvailability = ({
   hasOtherClaimedPayment,
 }: {
   readonly payment: {
-    readonly billId: BillId | null
     readonly amount: NonNegativeInteger
     readonly tipAmount: NonNegativeInteger
     readonly currency: FiatCurrency
@@ -193,10 +191,9 @@ export const deriveRefundAvailability = ({
     ...payment,
     refunds,
   })
-  const refundableLines =
-    payment.billId === null || hasOtherClaimedPayment
-      ? []
-      : deriveRefundableLines(paymentLines, refundLines)
+  const refundableLines = hasOtherClaimedPayment
+    ? []
+    : deriveRefundableLines(paymentLines, refundLines)
 
   return {
     refundableAmount,

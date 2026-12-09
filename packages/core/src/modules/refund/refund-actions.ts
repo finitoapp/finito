@@ -20,7 +20,6 @@ import {
   upsertAccountTransactionRows,
 } from "../account-transaction/account-transaction-actions.ts"
 import { deriveCashRefundAccountTransactionId } from "../account-transaction/account-transaction-utils.ts"
-import type { BillId } from "../bill/bill-types.ts"
 import type { DeviceId } from "../device/device-types.ts"
 import {
   type CashRegisterAccountNotFoundError,
@@ -121,11 +120,9 @@ export interface RefundLineValues extends RefundLineInput {
 const loadRefundLines =
   ({
     paymentId,
-    billId,
     lines,
   }: {
     readonly paymentId: PaymentId
-    readonly billId: BillId | null
     readonly lines: ReadonlyArray<RefundLineInput>
   }): Task<
     ReadonlyArray<RefundLineValues>,
@@ -137,7 +134,7 @@ const loadRefundLines =
     const otherClaimedPayments = await evolu.loadQuery(
       otherClaimedPaymentOfBillQuery(paymentId)
     )
-    if (billId === null || otherClaimedPayments.length > 0) {
+    if (otherClaimedPayments.length > 0) {
       return err(createRefundItemsUnavailableError({ paymentId }))
     }
 
@@ -392,7 +389,6 @@ export const loadGoodsRefundPlan =
       const linesResult = await run(
         loadRefundLines({
           paymentId,
-          billId: payment.billId,
           lines,
         })
       )

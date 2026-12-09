@@ -57,9 +57,8 @@ its rate on the item it sold, and a document reads a rate from there.
 - On an account that asks, every payment without a bill keeps its item this
   way, also one the CLI or the demo creates, which reads the account's
   keypad rate.
-- A payment line without a bill exists for the first time. The refund screen
-  still offers items only for a payment of a bill, so a keypad sale is
-  refunded by amount.
+- A payment line without a bill exists for the first time, and staff can
+  refund it as an item (`refund/0015`).
 - An account with no active rate cannot answer the keypad's question and
   charges nothing from the keypad until it has one or sets a keypad rate.
 - On an account that asks, Qerko's receipt of a keypad payment may lack the
