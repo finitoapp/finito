@@ -188,7 +188,6 @@ const paymentsWithDocumentFacts = (db: AppDatabase) =>
       "payment.currency",
       "payment.canceledAt",
       "payment.confirmedPaidAt",
-      "payment.keypadTaxRateId",
       "payment.createdAt",
       "paymentCashRegister.receivedAmount as cashReceivedAmount",
       "taxDocumentInput.contentJson as inputJson",

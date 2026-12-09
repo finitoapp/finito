@@ -121,20 +121,17 @@ export const linesBillPaymentPaid = (
   return { goods, tips }
 }
 
-export const lineKeypadPaymentPaid = (payment: {
-  readonly goods: number
-  readonly keypadTaxRateId: TaxRateId | null
-}): PaidLines => ({
+export const lineKeypadPaymentPaid = (goods: number): PaidLines => ({
   goods: [
     {
       itemId: null,
       catalogItemId: null,
       name: keypadSaleLineName,
-      unitAmount: payment.goods,
+      unitAmount: goods,
       quantity: 1,
-      amount: payment.goods,
+      amount: goods,
       discount: 0,
-      taxRateId: payment.keypadTaxRateId,
+      taxRateId: null,
     },
   ],
   tips: [],

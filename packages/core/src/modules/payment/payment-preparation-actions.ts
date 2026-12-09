@@ -62,6 +62,7 @@ import {
   type TimestampMs,
   TimestampMsSchema,
 } from "../shared/schema.ts"
+import type { TaxRateId } from "../tax-rate/tax-rate-types.ts"
 import type {
   payment,
   paymentBtc,
@@ -302,6 +303,7 @@ export const createPreparedPayment =
     readonly iban?: Omit<InsertValues<typeof paymentIban>, "id">
     /** As `createPayment`'s (payment/0017). */
     readonly cardTerminalLinked?: boolean
+    readonly keypadTaxRateId?: TaxRateId | null
   }): Task<
     PaymentId,
     CreatePreparedPaymentError,

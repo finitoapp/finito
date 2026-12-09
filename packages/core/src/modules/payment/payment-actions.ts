@@ -40,7 +40,15 @@ import type { BillLineSummary } from "../bill-line/bill-line-summary.ts"
 import { deriveBillGoodsTotal } from "../bill-line/bill-line-utils.ts"
 import type { CashuOperationId } from "../cashu/cashu-types.ts"
 import type { DeviceId } from "../device/device-types.ts"
-import { snapshotBillLinesForPayment } from "../payment-line/payment-line-actions.ts"
+import type { ItemRow } from "../item/item.ts"
+import { upsertItemSnapshot } from "../item/item-actions.ts"
+import { createStandaloneItemSnapshot } from "../item/item-utils.ts"
+import { legalEntityQuery } from "../legal-entity/legal-entity-queries.ts"
+import { asksForVatRates } from "../legal-entity/legal-entity-utils.ts"
+import {
+  insertPaymentLineRows,
+  snapshotBillLinesForPayment,
+} from "../payment-line/payment-line-actions.ts"
 import {
   loadNextPaymentNumber,
   upsertPaymentNumberRows,
@@ -70,6 +78,7 @@ import {
   NonEmptyString255,
   NonEmptyString255Schema,
   NonNegativeInteger,
+  PositiveNumber,
   type SyncSource,
   TimestampMs,
   TimestampMsSchema,
@@ -78,6 +87,7 @@ import {
   assertHasSparkIdentifier,
   type WithSparkDetails,
 } from "../shared/spark-details.ts"
+import { keypadSaleLineName } from "../tax-document/tax-document-line-utils.ts"
 import type { TaxRateId } from "../tax-rate/tax-rate-types.ts"
 import type {
   PaymentRow,
@@ -273,14 +283,32 @@ const loadPaymentMethodsOffered =
     )
   }
 
-const loadRateAKeypadPaymentKeeps =
-  (
-    rateAskedAtTheKeypad: TaxRateId | null
-  ): Task<TaxRateId | null, never, EvoluDep> =>
+const loadItemOfKeypadSale =
+  ({
+    goods,
+    currency,
+    rateAskedAtTheKeypad,
+  }: {
+    readonly goods: Integer
+    readonly currency: FiatCurrency
+    readonly rateAskedAtTheKeypad: TaxRateId | null
+  }): Task<ItemRow | null, never, EvoluDep> =>
   async (run) => {
-    if (rateAskedAtTheKeypad !== null) return ok(rateAskedAtTheKeypad)
-    const [settings] = await run.deps.evolu.loadQuery(settingsQuery)
-    return ok(settings?.keypadTaxRateId ?? null)
+    const [[legalEntity], [settings]] = await Promise.all([
+      run.deps.evolu.loadQuery(legalEntityQuery),
+      run.deps.evolu.loadQuery(settingsQuery),
+    ])
+    if (!asksForVatRates(legalEntity, settings)) return ok(null)
+    return ok(
+      createStandaloneItemSnapshot({
+        catalogItemId: null,
+        name: NonEmptyString255(keypadSaleLineName),
+        description: null,
+        currency,
+        unitAmount: goods,
+        taxRateId: rateAskedAtTheKeypad ?? settings?.keypadTaxRateId ?? null,
+      })
+    )
   }
 
 export const createPayment =
@@ -289,6 +317,7 @@ export const createPayment =
     spark,
     iban,
     cardTerminalLinked = false,
+    keypadTaxRateId = null,
     ...input
   }: InsertValues<typeof payment> & {
     readonly cashRegister?: Omit<InsertValues<typeof paymentCashRegister>, "id">
@@ -301,6 +330,7 @@ export const createPayment =
      * browser, the PWA and the CLI.
      */
     readonly cardTerminalLinked?: boolean
+    readonly keypadTaxRateId?: TaxRateId | null
   }): Task<PaymentId, CreatePaymentError, EvoluDep & EvoluOwnerDep & DateDep> =>
   async (run) => {
     assertHasSparkIdentifier(
@@ -321,7 +351,8 @@ export const createPayment =
     // this projection, so this both saves a second sequential round trip and
     // freezes the same read the guard just accepted.
     const billId = input.billId ?? null
-    const [openResult, methodsResult, keypadTaxRateId] = await Promise.all([
+    const paymentGoodsTotal = Integer(calculatePaymentBaseAmount(input))
+    const [openResult, methodsResult, itemOfKeypadSale] = await Promise.all([
       billId === null ? null : run(requireBillAcceptingPayment(billId)),
       run(
         loadPaymentMethodsOffered({
@@ -333,7 +364,13 @@ export const createPayment =
         })
       ),
       billId === null
-        ? run.ok(loadRateAKeypadPaymentKeeps(input.keypadTaxRateId ?? null))
+        ? run.ok(
+            loadItemOfKeypadSale({
+              goods: paymentGoodsTotal,
+              currency: input.currency,
+              rateAskedAtTheKeypad: keypadTaxRateId,
+            })
+          )
         : null,
     ])
     if (openResult !== null && !openResult.ok) return openResult
@@ -349,7 +386,6 @@ export const createPayment =
     // nothing. This is the one place a payment row is written, so the rule
     // holds for every method and for the CLI; nothing after it judges the
     // bill again. See docs/bill-payment-states.md.
-    const paymentGoodsTotal = Integer(calculatePaymentBaseAmount(input))
     const methods = methodsResult.value
     const goodsTotals =
       billLineSnapshot === null
@@ -424,13 +460,32 @@ export const createPayment =
         })
       }
 
+      if (itemOfKeypadSale !== null) {
+        upsertItemSnapshot(run.deps.evolu, itemOfKeypadSale, {
+          ...options,
+          owner: evoluOwner,
+        })
+        insertPaymentLineRows(
+          run.deps.evolu,
+          [
+            {
+              paymentId: id,
+              billId: null,
+              catalogItemId: null,
+              itemId: itemOfKeypadSale.id,
+              type: "manualAmount",
+              quantity: PositiveNumber(1),
+              totalAmount: paymentGoodsTotal,
+              discountShare: null,
+            },
+          ],
+          { ...options, owner: evoluOwner }
+        )
+      }
+
       return run.deps.evolu.upsert(
         "payment",
-        removeUndefinedValues({
-          ...input,
-          id,
-          keypadTaxRateId,
-        }),
+        removeUndefinedValues({ ...input, id }),
         { ...options, owner: evoluOwner }
       )
     })

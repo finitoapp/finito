@@ -352,10 +352,12 @@ describe("draftDocument for a VAT payer", () => {
     ).toBeNull()
   })
 
-  test("lists a keypad sale as one line at the rate the payment kept", () => {
+  test("lists a keypad sale without an item as one line at the rate staff gave", () => {
     const document = drafted({
-      goods: lineKeypadPaymentPaid({ goods: 12_000, keypadTaxRateId: standard })
-        .goods,
+      goods: lineKeypadPaymentPaid(12_000).goods.map((line) => ({
+        ...line,
+        taxRateId: standard,
+      })),
       amount: 12_000,
     })
 

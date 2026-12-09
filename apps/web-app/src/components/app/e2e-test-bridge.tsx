@@ -37,13 +37,13 @@ import { DeviceId } from "@payky/core/modules/device/device-types"
 import { createEetSale } from "@payky/core/modules/eet/eet-actions"
 import { toEetCashRegisterId } from "@payky/core/modules/eet/eet-utils"
 import { upsertItemSnapshot } from "@payky/core/modules/item/item-actions"
+import { itemsByPaymentIdQuery } from "@payky/core/modules/item/item-queries"
 import { createStandaloneItemSnapshot } from "@payky/core/modules/item/item-utils"
 import {
   createPayment,
   markPaymentPaidCash,
 } from "@payky/core/modules/payment/payment-actions"
 import {
-  paymentByIdQuery,
   paymentDetailQuery,
   paymentIbanDetailsByIdQuery,
   paymentSparkDetailsByIdQuery,
@@ -300,15 +300,15 @@ export function E2eTestBridge() {
     window.__e2eReadKeypadRateNames = async (paymentIdValue) => {
       await using run = appRun()
       const { evolu } = run.deps
-      const [[payment], [settings], taxRates] = await Promise.all([
-        evolu.loadQuery(paymentByIdQuery(PaymentId.parse(paymentIdValue))),
+      const [[itemOfSale], [settings], taxRates] = await Promise.all([
+        evolu.loadQuery(itemsByPaymentIdQuery(PaymentId.parse(paymentIdValue))),
         evolu.loadQuery(settingsQuery),
         evolu.loadQuery(taxRatesQuery),
       ])
       const nameOf = (taxRateId: string | null | undefined) =>
         taxRates.find((taxRate) => taxRate.id === taxRateId)?.name ?? null
       return {
-        payment: nameOf(payment?.keypadTaxRateId),
+        payment: nameOf(itemOfSale?.taxRateId),
         setting: nameOf(settings?.keypadTaxRateId),
       }
     }

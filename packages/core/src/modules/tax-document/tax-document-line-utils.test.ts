@@ -340,11 +340,8 @@ describe("named items", () => {
 })
 
 describe("lineKeypadPaymentPaid", () => {
-  test("is one line of goods and services at the rate the payment kept", () => {
-    const paid = lineKeypadPaymentPaid({
-      goods: 12_000,
-      keypadTaxRateId: standard,
-    })
+  test("is one line of goods and services without a rate", () => {
+    const paid = lineKeypadPaymentPaid(12_000)
 
     expect(paid.goods).toEqual([
       {
@@ -355,7 +352,7 @@ describe("lineKeypadPaymentPaid", () => {
         quantity: 1,
         amount: 12_000,
         discount: 0,
-        taxRateId: standard,
+        taxRateId: null,
       },
     ])
     expect(paidLinesAddUpTo(paid, 12_000)).toBe(true)
@@ -379,7 +376,7 @@ describe("withGivenRates", () => {
   })
 
   test("gives a keypad sale without a rate the rate staff gave", () => {
-    const paid = lineKeypadPaymentPaid({ goods: 5_000, keypadTaxRateId: null })
+    const paid = lineKeypadPaymentPaid(5_000)
 
     expect(
       withGivenRates(paid, [{ itemId: null, taxRateId: reduced }]).goods
