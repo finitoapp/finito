@@ -39,7 +39,7 @@ for a combined price), and Qerko's receipt does it (`qerko/0014`).
   | the bill's only payment, for all of it | every frozen line |
   | the rest after an earlier documented payment | the frozen lines the earlier document does not list |
   | anything that does not add up | none, the document waits |
-  | from the keypad | one line, "Zboží a služby", at the rate the payment kept (`payment/0038`) |
+  | from the keypad | the sale's one line, "Zboží a služby", at the rate its item kept (`payment/0038`), or with no rate when the sale kept no item |
 
 - On a VAT payer's document each line is split at its frozen rate on its
   amount net of its discount (`splitInclusiveAmount`): the base is rounded
@@ -89,14 +89,14 @@ for a combined price), and Qerko's receipt does it (`qerko/0014`).
 - `packages/core/src/modules/tax-document/tax-document-line-utils.test.ts > linesBillPaymentPaid > a discounted line keeps its share of the discount`
 - `packages/core/src/modules/tax-document/tax-document-line-utils.test.ts > linesBillPaymentPaid > a tip line is kept apart from the goods and still counts towards what the payment paid`
 - `packages/core/src/modules/tax-document/tax-document-line-utils.test.ts > linesBillPaymentPaid > a tip line an earlier document holds is not paid twice`
-- `packages/core/src/modules/tax-document/tax-document-line-utils.test.ts > lineKeypadPaymentPaid > is one line of goods and services at the rate the payment kept`
+- `packages/core/src/modules/tax-document/tax-document-line-utils.test.ts > lineKeypadPaymentPaid > is one line of goods and services without a rate`
 - `packages/core/src/modules/tax-document/tax-document-content-utils.test.ts > draftDocument for a VAT payer > splits 155 Kč into a recap row per rate`
 - `packages/core/src/modules/tax-document/tax-document-content-utils.test.ts > draftDocument for a VAT payer > splits a discounted line on what is left after its discount`
 - `packages/core/src/modules/tax-document/tax-document-content-utils.test.ts > draftDocument for a VAT payer > rounds the base and leaves the rest as the VAT`
 - `packages/core/src/modules/tax-document/tax-document-content-utils.test.ts > draftDocument for a VAT payer > keeps a line at the zero rate on a recap row of its own with no VAT`
 - `packages/core/src/modules/tax-document/tax-document-content-utils.test.ts > draftDocument for a VAT payer > waits for the rate of a line that has none and names the line`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > derivePaymentDocumentState: named items > waits for named items when the lines do not add up to the payment's goods`
-- `packages/core/src/modules/tax-document/tax-document-content-utils.test.ts > draftDocument for a VAT payer > lists a keypad sale as one line at the rate the payment kept`
+- `packages/core/src/modules/tax-document/tax-document-content-utils.test.ts > draftDocument for a VAT payer > lists a keypad sale without an item as one line at the rate staff gave`
 - `packages/core/src/modules/tax-document/tax-document-content-utils.test.ts > draftDocument for a non-payer > is issued above 10 000 Kč and for a line without a rate`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: who issues > a rest payment whose earlier payment gets its document later is issued by the rest's owner alone`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: where documents are issued > issues none for a VAT payer's line without a rate or goods above 10 000 Kč`

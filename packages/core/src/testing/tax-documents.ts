@@ -9,12 +9,14 @@ import { legalEntityId } from "../modules/legal-entity/legal-entity-utils.ts"
 import type { PaymentId } from "../modules/payment/payment-types.ts"
 import type { RefundId } from "../modules/refund/refund-types.ts"
 import {
+  Integer,
   NonEmptyString255,
   NonNegativeInteger,
   PositiveInteger,
   PositiveNumber,
   TimestampMs,
 } from "../modules/shared/schema.ts"
+import { keypadSaleLineName } from "../modules/tax-document/tax-document-line-utils.ts"
 import type {
   PaymentDocumentFactsRow,
   RefundCorrectionFactsRow,
@@ -107,13 +109,30 @@ export const testFactsRowClaim = (
     paymentAmountSats: null,
   }) as FactsRowClaim
 
+const frozenLineOfKeypadSale = (
+  goods: number,
+  taxRateId: TaxRateId
+): PaymentDocumentFactsRow["frozenLines"][number] => ({
+  itemId: createIdFromString<"Item">("keypad-sale") as ItemId,
+  catalogItemId: null,
+  type: "manualAmount",
+  quantity: PositiveNumber(1),
+  totalAmount: Integer(goods),
+  discountShare: null,
+  name: NonEmptyString255(keypadSaleLineName),
+  unitAmount: Integer(goods),
+  taxRateId,
+})
+
 export const testPaymentDocumentFactsRow = ({
   name = "payment",
   claims = [testFactsRowClaim("card")],
+  keypadTaxRateId = testStandardRate,
   ...row
 }: Partial<Omit<PaymentDocumentFactsRow, "claims">> & {
   readonly name?: string
   readonly claims?: ReadonlyArray<FactsRowClaim>
+  readonly keypadTaxRateId?: TaxRateId | null
 } = {}): PaymentDocumentFactsRow => ({
   id: createIdFromString<"Payment">(name) as PaymentId,
   deviceId: testTill,
@@ -123,11 +142,18 @@ export const testPaymentDocumentFactsRow = ({
   currency: "CZK",
   canceledAt: null,
   confirmedPaidAt: null,
-  keypadTaxRateId: testStandardRate,
   createdAt: "2027-03-15T08:00:00.000Z" as PaymentDocumentFactsRow["createdAt"],
   cashReceivedAmount: null,
   claims: claims as PaymentDocumentFactsRow["claims"],
-  frozenLines: [],
+  frozenLines:
+    (row.billId ?? null) === null && keypadTaxRateId !== null
+      ? [
+          frozenLineOfKeypadSale(
+            (row.amount ?? 12_000) - (row.tipAmount ?? 0),
+            keypadTaxRateId
+          ),
+        ]
+      : [],
   documentsOfBill: [],
   inputsOfBill: [],
   inputJson: null,

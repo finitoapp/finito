@@ -123,7 +123,6 @@ export interface PaymentDocumentFacts extends AccountDocumentFacts {
     | "currency"
     | "canceledAt"
     | "confirmedPaidAt"
-    | "keypadTaxRateId"
   > &
     Pick<PaymentDocumentFactsRow, "createdAt">
   readonly claims: ReadonlyArray<SettlementClaim>
@@ -231,11 +230,11 @@ const goodsPaid = (
 const linesOfPayment = (facts: PaymentDocumentFacts): PaymentLines | null => {
   const { payment, frozenLines } = facts
   if (payment.billId === null) {
-    const keypadLine = lineKeypadPaymentPaid({
-      goods: calculatePaymentBaseAmount(payment),
-      keypadTaxRateId: payment.keypadTaxRateId,
-    })
-    return { whole: keypadLine, left: keypadLine }
+    const keypadSale =
+      frozenLines.length > 0
+        ? linesBillPaymentPaid(frozenLines, [])
+        : lineKeypadPaymentPaid(calculatePaymentBaseAmount(payment))
+    return { whole: keypadSale, left: keypadSale }
   }
   const documents = facts.otherDocumentsOfBill.filter(
     (document) => document !== null
