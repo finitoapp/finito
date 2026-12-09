@@ -1635,6 +1635,9 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.taxRates.description":
     "Không thể sửa hay xóa mức thuế sau khi tạo — hãy lưu trữ thay vì đổi phần trăm, và thêm mức mới nếu mức thuế thay đổi.",
   "settings.taxRates.empty": "Chưa có mức thuế nào.",
+  "settings.taxRates.generalItems.description":
+    "Những gì được bán từ bàn phím số ở mỗi mức thuế. Phân cách các tên bằng dấu phẩy, nhân viên chọn một tên khi tính tiền.",
+  "settings.taxRates.generalItems.title": "Bán từ bàn phím số",
   "settings.taxRates.keypad.description":
     "Mức VAT của số tiền nhập trên bàn phím số, được ghi trên biên lai Qerko. Nếu không có, biên lai không ghi VAT.",
   "settings.taxRates.keypad.label": "Mức VAT của số tiền nhập tay",

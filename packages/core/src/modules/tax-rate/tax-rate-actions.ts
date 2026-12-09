@@ -91,6 +91,24 @@ export const renameTaxRate =
     return ok(input.id)
   }
 
+export const setGeneralItemNames =
+  (input: {
+    readonly id: TaxRateId
+    readonly names: NonEmptyString255 | ""
+  }): Task<TaxRateId, never, EvoluDep & EvoluOwnerDep> =>
+  async (run) => {
+    const { evoluOwner } = run.deps
+
+    await runMutationWithCompletion((options) =>
+      run.deps.evolu.update(
+        "taxRate",
+        { id: input.id, generalItemNames: input.names },
+        { ...options, owner: evoluOwner }
+      )
+    )
+    return ok(input.id)
+  }
+
 /**
  * Sets exactly one tax rate as default, unsetting any other row's
  * `isDefault` in the same batch. Pass `null` to clear the default so no tax

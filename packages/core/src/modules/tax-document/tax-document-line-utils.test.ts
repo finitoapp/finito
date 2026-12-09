@@ -396,6 +396,7 @@ describe("offeredGeneralItems", () => {
       id,
       rate: TaxRatePercentage(percentage),
       deactivatedAt: active ? null : TimestampMs(1),
+      generalItemNames: null,
     })
 
     expect(
@@ -409,5 +410,39 @@ describe("offeredGeneralItems", () => {
       offeredGeneralItems([rate(reduced, 1200, false), rate(standard, 2100)])
     ).toMatchObject([{ name: "Alkoholické nápoje", taxRateId: standard }])
     expect(offeredGeneralItems([rate(standard, 1000)])).toEqual([])
+    expect(
+      offeredGeneralItems([rate(reduced, 1200), rate(standard, 1200)])
+    ).toMatchObject([
+      { name: "Jídlo", taxRateId: reduced },
+      { name: "Nealkoholické nápoje", taxRateId: reduced },
+    ])
+  })
+
+  test("offers the names typed for a rate in place of its defaults, lowest rate first, and none for a blank or archived one", () => {
+    const rate = (id: TaxRateId, percentage: number, names: string | null) => ({
+      id,
+      rate: TaxRatePercentage(percentage),
+      deactivatedAt: null,
+      generalItemNames: names,
+    })
+
+    expect(
+      offeredGeneralItems([
+        rate(standard, 2100, null),
+        rate(reduced, 1200, "Káva, Limonáda 0,5 l ,"),
+      ])
+    ).toMatchObject([
+      { name: "Káva", taxRateId: reduced, rate: 1200 },
+      { name: "Limonáda 0,5 l", taxRateId: reduced, rate: 1200 },
+      { name: "Alkoholické nápoje", taxRateId: standard },
+    ])
+    expect(
+      offeredGeneralItems([rate(standard, 2100, ""), rate(reduced, 2100, null)])
+    ).toEqual([])
+    expect(
+      offeredGeneralItems([
+        { ...rate(reduced, 1200, "Káva"), deactivatedAt: TimestampMs(1) },
+      ])
+    ).toEqual([])
   })
 })

@@ -11,6 +11,7 @@ import {
   renameTaxRate,
   seedTaxRatesForCountry,
   setDefaultTaxRate,
+  setGeneralItemNames,
 } from "./tax-rate-actions.ts"
 import { activeTaxRatesQuery, taxRatesQuery } from "./tax-rate-queries.ts"
 import { TaxRatePercentage } from "./tax-rate-types.ts"
@@ -102,6 +103,33 @@ describe("tax rate actions", () => {
     await expect
       .poll(() => evolu.loadQuery(taxRatesQuery))
       .toMatchObject([{ id, name: "Standardní sazba", rate: 2100 }])
+  }, 15_000)
+
+  test("keeps the general item names typed for a rate", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    await using run = testCreateRun(evoluTestDeps(evolu))
+    const id = await run.ok(
+      createTaxRate({
+        name: NonEmptyString255("Snížená sazba"),
+        rate: TaxRatePercentage(1200),
+        isDefault: false,
+      })
+    )
+
+    await run.ok(
+      setGeneralItemNames({ id, names: NonEmptyString255("Káva, Dort") })
+    )
+
+    await expect
+      .poll(() => evolu.loadQuery(taxRatesQuery))
+      .toMatchObject([{ id, generalItemNames: "Káva, Dort" }])
+
+    await run.ok(setGeneralItemNames({ id, names: "" }))
+
+    await expect
+      .poll(() => evolu.loadQuery(taxRatesQuery))
+      .toMatchObject([{ id, generalItemNames: "" }])
   }, 15_000)
 
   test("setDefaultTaxRate keeps exactly one default", async () => {

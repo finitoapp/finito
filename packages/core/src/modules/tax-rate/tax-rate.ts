@@ -1,5 +1,6 @@
 import { SqliteBoolean } from "@evolu/common"
 import type { IndexesConfig } from "@evolu/common/local-first"
+import { z } from "zod"
 
 import {
   type InferTable,
@@ -17,6 +18,7 @@ export const taxRate = {
   isDefault: SqliteBoolean,
   /** Archival timestamp; `null` means the rate is active. See `TaxRatePercentageSchema` for why rates are archived instead of edited or deleted. */
   deactivatedAt: TimestampMsSchema.nullable(),
+  generalItemNames: z.string().max(255).nullable(),
 } as const
 
 export const taxRateIndexes = ((create) => [
