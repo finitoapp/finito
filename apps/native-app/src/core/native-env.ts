@@ -11,7 +11,12 @@ export const nativeEnv = createEnv({
     // The brand's production API: the Android app has no origin of its own,
     // and its web export is served beside it.
     EXPO_PUBLIC_PAYKY_API_BASE_URL: z.url().default(appBrand.apiBaseUrl),
-    EXPO_PUBLIC_PAYKY_EET_PRODUCTION_URL: z.url().optional(),
+    // EET 2.0's production endpoint (`EetEndpoint.production` of
+    // `@finitoapp/eet-client`), so every build can report for real; the e2e
+    // builds point it at the mock server.
+    EXPO_PUBLIC_PAYKY_EET_PRODUCTION_URL: z
+      .url()
+      .default("https://trzbyeet.gov.cz/eet/services/EETServiceSOAP/v4"),
     // Set by the e2e builds to the mock server; default is Yadio itself.
     EXPO_PUBLIC_PAYKY_YADIO_URL: z.url().optional(),
     // The `Pos-Id` header of every Qerko POS API call (see web's
