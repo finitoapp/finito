@@ -19,7 +19,9 @@ import {
 
 /**
  * The screens an app's documentation screenshots show, by file name. An app
- * captures the ones it has; the landing and the Zapstore listings name them.
+ * captures the ones it has; the landing and the Zapstore listings name them,
+ * and the help center's guides (landing/0018) the screens from `welcome` on,
+ * which only Finito captures.
  */
 export type ShotName =
   | "home"
@@ -33,6 +35,30 @@ export type ShotName =
   | "split"
   | "stats"
   | "stats-charts"
+  | "welcome"
+  | "business-setup"
+  | "selling"
+  | "starter-pack"
+  | "open-account"
+  | "backup"
+  | "fio"
+  | "moneta"
+  | "eet-intro"
+  | "eet-certificate"
+  | "eet-enable"
+  | "refund"
+  | "refunds"
+  | "tax-rates"
+  | "devices"
+  | "add-device"
+  | "table-areas"
+  | "table-plan"
+  | "home-plan"
+  | "tip-settings"
+  | "tip-step"
+  | "accounts"
+  | "bitcoin-settings"
+  | "bitcoin-payment"
 
 const framePath = fileURLToPath(new URL("./phone-frame.svg", import.meta.url))
 const capturedWidth = captureWidth * deviceScaleFactor

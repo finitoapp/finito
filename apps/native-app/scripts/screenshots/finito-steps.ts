@@ -209,19 +209,24 @@ export async function openSettings(
     .waitFor()
 }
 
-/** A new bill without a table, from the bills home, as the `new-bill` subflow. */
+/** Sales' New bill, in the phone's foot bar (navigation/0016). */
+function newBillButton(page: Page, language: DocumentationLanguage) {
+  return page.getByRole("button", {
+    name: translate(language, "tables.tile.newBill"),
+    exact: true,
+  })
+}
+
+/** A new bill without a table, from Sales, as the `new-bill` subflow. */
 export async function startNewBill(
   page: Page,
   language: DocumentationLanguage
 ): Promise<void> {
-  await page
-    .getByTestId("no-table-tile")
-    .getByRole("button", { name: translate(language, "tables.tile.newBill") })
-    .click()
+  await newBillButton(page, language).click()
   await waitForBill(page, language)
 }
 
-/** A new bill at `tableName`, from its tile on the bills home. */
+/** A new bill at the free table `tableName`, by a press on its tile. */
 export async function startTableBill(
   page: Page,
   language: DocumentationLanguage,
@@ -230,7 +235,7 @@ export async function startTableBill(
   await page
     .getByTestId("table-tile")
     .filter({ hasText: tableName })
-    .getByRole("button", { name: translate(language, "tables.tile.newBill") })
+    .getByRole("button")
     .click()
   await waitForBill(page, language)
 }
@@ -284,7 +289,7 @@ export async function assignTable(
   await expect(dialog).toBeHidden()
 }
 
-/** Back from the bill to the bills home. */
+/** Back from the bill to Sales. */
 export async function leaveBill(
   page: Page,
   language: DocumentationLanguage
@@ -293,7 +298,51 @@ export async function leaveBill(
     .getByRole("button", { name: translate(language, "nav.back") })
     .first()
     .click()
-  await page.getByTestId("no-table-tile").waitFor()
+  await newBillButton(page, language).waitFor()
+}
+
+/**
+ * Allows this device the service proxy (Settings › About › Data and
+ * privacy), which the browser reaches the banks through (service-proxy/0001).
+ */
+export async function allowServiceProxy(
+  page: Page,
+  language: DocumentationLanguage
+): Promise<void> {
+  await page.goto("/settings/about/privacy")
+  const proxy = page.getByRole("switch", {
+    name: translate(language, "settings.privacy.serviceProxy.title"),
+  })
+  await proxy.click()
+  await expect(proxy).toBeChecked()
+}
+
+/** Saves `account` as the bank transfer's account, on its settings screen. */
+export async function setBankAccount(
+  page: Page,
+  language: DocumentationLanguage,
+  account: string
+): Promise<void> {
+  await page.goto("/settings/payment-accounts/iban")
+  await page
+    .getByRole("textbox", {
+      name: translate(language, "settings.fiatBankAccount.iban.label"),
+    })
+    .fill(account)
+  await page
+    .getByRole("button", { name: translate(language, "inlineEdit.save") })
+    .click()
+  await waitForToastGone(page, translate(language, "inlineEdit.saved"))
+}
+
+/** Waits until the toast reading `text` has come and gone, out of a shot. */
+export async function waitForToastGone(
+  page: Page,
+  text: string
+): Promise<void> {
+  const toast = page.getByText(text, { exact: true })
+  await toast.waitFor()
+  await expect(toast).toBeHidden({ timeout: 15000 })
 }
 
 /** Matches `demoData.running.progress`, capturing `{done}`. */
@@ -912,6 +961,6 @@ export function alertDialog(page: Page, title: string) {
     .filter({ has: page.getByRole("heading", { name: title }) })
 }
 
-function escapeRegExp(text: string): string {
+export function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")
 }
