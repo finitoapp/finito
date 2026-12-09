@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/collapsible.tsx"
 import {
   landingEetPaths,
+  landingHelpPaths,
   landingPaths,
   landingPrivacyPaths,
   landingResources,
@@ -289,7 +290,7 @@ function Footer() {
   const { language, t } = useLandingTranslation()
   return (
     <footer className="bg-muted/50">
-      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:px-6 md:flex-row md:items-center lg:px-8">
+      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:px-6 md:flex-row md:items-center lg:px-8 in-[.landing-wide]:max-w-7xl">
         <div className="inline-flex items-center gap-2 text-base font-bold tracking-tight">
           <img src="/landing/pwa-icon.svg" alt="" className="size-6 shrink-0" />
           <span>{t("app.name")}</span>
@@ -298,6 +299,12 @@ function Footer() {
           {t("landing.footer.description")}
         </span>
         <div className="flex flex-wrap gap-5 md:ml-auto">
+          {/* Finito's landing alone has a help center (landing/0018). */}
+          {landingHelpPaths === undefined ? null : (
+            <FooterLink href={landingHelpPaths[language]}>
+              {t("landing.menu.help")}
+            </FooterLink>
+          )}
           <FooterLink href={landingTechPaths[language]}>
             {t("landing.footer.tech")}
           </FooterLink>
@@ -331,10 +338,13 @@ function Footer() {
 export function LandingShell({
   language,
   paths,
+  wide = false,
   children,
 }: {
   readonly language: Language
   readonly paths: Readonly<Record<Language, string>>
+  /** Widens the header and footer to a three-column page (the help guides). */
+  readonly wide?: boolean
   readonly children: ReactNode
 }) {
   const translation = useMemo<LandingTranslation>(
@@ -391,7 +401,12 @@ export function LandingShell({
 
   return (
     <LandingTranslationContext.Provider value={translation}>
-      <div className="landing min-h-svh bg-background text-foreground">
+      <div
+        className={cn(
+          "landing min-h-svh bg-background text-foreground",
+          wide && "landing-wide"
+        )}
+      >
         <LandingHeader />
         <main>{children}</main>
         <Footer />

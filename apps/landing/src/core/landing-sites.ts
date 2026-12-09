@@ -55,7 +55,11 @@ export const landingSites = {
   finito: {
     brand: finitoBrand,
     siteUrl: "https://finito.fit",
-    paths: createLandingSitePaths("", { terminal: true, certificate: true }),
+    paths: createLandingSitePaths("", {
+      terminal: true,
+      certificate: true,
+      help: true,
+    }),
     appOrigin: finitoBrand.apiBaseUrl,
     apkUrl: `${releasesUrl}/finito-release-signed.apk`,
     googlePlayUrl:
@@ -81,18 +85,25 @@ export type LandingResources = Readonly<
   Record<Language, Readonly<Record<TranslationKey, string>>>
 >
 
+/** `text` as `site` reads it in `language`: its app's name and hosts filled in. */
+export const fillLandingCopy = (
+  site: LandingSite,
+  language: Language,
+  text: string
+): string =>
+  Object.entries(landingHosts(site)).reduce(
+    (result, [placeholder, host]) =>
+      result.replaceAll(`{${placeholder}}`, host),
+    applyBrandName(text, site.brand.names[language])
+  )
+
 /** The copy as `site` reads it: its app's name and hosts filled in. */
 export function createLandingResources(site: LandingSite): LandingResources {
-  const hosts = Object.entries(landingHosts(site))
   const fill = (language: Language) =>
     Object.fromEntries(
       Object.entries(resources[language]).map(([key, text]) => [
         key,
-        hosts.reduce(
-          (result, [placeholder, host]) =>
-            result.replaceAll(`{${placeholder}}`, host),
-          applyBrandName(text, site.brand.names[language])
-        ),
+        fillLandingCopy(site, language, text),
       ])
     ) as Readonly<Record<TranslationKey, string>>
   return { en: fill("en"), cs: fill("cs"), sk: fill("sk") }

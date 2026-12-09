@@ -5,18 +5,22 @@ import {
   isLandingPrivacyPath,
   isLandingTechPath,
   isLandingTerminalPath,
+  landingHelpSlugFromPath,
   landingLanguageFromPath,
   readLandingRedirectEnvironment,
 } from "@payky/web-shared/landing-redirect"
 import { StrictMode } from "react"
 import { createRoot, hydrateRoot } from "react-dom/client"
 import { landingAppEntryUrl, landingSite } from "@/core/landing-site.ts"
+import { isHelpSlug } from "@/features/help/help-guide.ts"
+import { HelpGuidePage, HelpIndexPage } from "@/features/help/help-pages.tsx"
 import { LandingCertificatePage } from "@/features/landing/landing-certificate-page.tsx"
 import { LandingEetPage } from "@/features/landing/landing-eet-page.tsx"
 import { LandingPage } from "@/features/landing/landing-page.tsx"
 import { LandingPrivacyPage } from "@/features/landing/landing-privacy-page.tsx"
 import { LandingTechPage } from "@/features/landing/landing-tech-page.tsx"
 import { LandingTerminalPage } from "@/features/landing/landing-terminal-page.tsx"
+import type { Language } from "@/i18n/resources.ts"
 import "@/index.css"
 
 // The contact form's `await using` needs `Symbol.asyncDispose`.
@@ -29,17 +33,26 @@ if (rootElement === null) {
 }
 
 const language = landingLanguageFromPath(location.pathname, landingSite.paths)
-const Page = isLandingEetPath(location.pathname, landingSite.paths)
-  ? LandingEetPage
-  : isLandingTechPath(location.pathname, landingSite.paths)
-    ? LandingTechPage
-    : isLandingPrivacyPath(location.pathname, landingSite.paths)
-      ? LandingPrivacyPage
-      : isLandingTerminalPath(location.pathname, landingSite.paths)
-        ? LandingTerminalPage
-        : isLandingCertificatePath(location.pathname, landingSite.paths)
-          ? LandingCertificatePage
-          : LandingPage
+// The help center's index, a guide by its slug, or neither (landing/0018).
+const helpSlug = landingHelpSlugFromPath(location.pathname, landingSite.paths)
+const Page =
+  helpSlug === null
+    ? HelpIndexPage
+    : helpSlug !== undefined && isHelpSlug(helpSlug)
+      ? ({ language }: { readonly language: Language }) => (
+          <HelpGuidePage language={language} slug={helpSlug} />
+        )
+      : isLandingEetPath(location.pathname, landingSite.paths)
+        ? LandingEetPage
+        : isLandingTechPath(location.pathname, landingSite.paths)
+          ? LandingTechPage
+          : isLandingPrivacyPath(location.pathname, landingSite.paths)
+            ? LandingPrivacyPage
+            : isLandingTerminalPath(location.pathname, landingSite.paths)
+              ? LandingTerminalPage
+              : isLandingCertificatePath(location.pathname, landingSite.paths)
+                ? LandingCertificatePage
+                : LandingPage
 const page = (
   <StrictMode>
     <Page language={language} />

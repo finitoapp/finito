@@ -32,11 +32,19 @@ function landingPagesPlugin(brand: LandingBrand): PluginOption {
     `^(?:/landing)?(?:/([a-z]{2}))?(?:/(${Object.keys(documentFiles).join("|")}))?/?(?:\\?.*)?$`,
     "u"
   )
+  // Finito's help center (landing/0018): its index and a guide by its slug.
+  const helpPath =
+    brand === "finito"
+      ? /^(?:\/([a-z]{2}))?\/napoveda(?:\/([a-z0-9-]+))?\/?(?:\?.*)?$/u
+      : null
   return {
     name: "payky-landing-pages",
     configureServer(server) {
       server.middlewares.use((request, _response, next) => {
-        if (request.url !== undefined && landingPath.test(request.url)) {
+        if (
+          request.url !== undefined &&
+          (landingPath.test(request.url) || helpPath?.test(request.url))
+        ) {
           request.url = "/landing/landing.html"
         }
         next()
@@ -44,6 +52,12 @@ function landingPagesPlugin(brand: LandingBrand): PluginOption {
     },
     configurePreviewServer(server) {
       server.middlewares.use((request, _response, next) => {
+        const help = helpPath === null ? null : request.url?.match(helpPath)
+        if (help) {
+          request.url = `/landing/landing-help${help[2] === undefined ? "" : `-${help[2]}`}-${help[1] ?? "cs"}.html`
+          next()
+          return
+        }
         const match = request.url?.match(landingPath)
         if (match) {
           request.url = `/landing/landing${documentFiles[match[2] ?? ""] ?? ""}-${match[1] ?? "cs"}.html`

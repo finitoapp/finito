@@ -387,6 +387,18 @@ describe("renderLandingDocument", () => {
     }
   })
 
+  // The help center's guides are written for Finito (landing/0018).
+  test("keeps the help center to Finito's landing", () => {
+    expect(landingDocuments).not.toContain("help")
+    expect(renderSitemap()).not.toContain("napoveda")
+    for (const document of landingDocuments) {
+      const body = renderLandingDocument(template, "en", document).split(
+        "<body>"
+      )[1]
+      expect(body).not.toContain("napoveda")
+    }
+  })
+
   // The certificate handoff names Finito's EET setup (eet/0016).
   test("keeps the certificate handoff to Finito's landing", () => {
     expect(landingDocuments).not.toContain("certificate")

@@ -127,6 +127,246 @@
       "destination": "/landing-certificate-sk.html"
     },
     {
+      "source": "/napoveda",
+      "destination": "/landing-help-cs.html"
+    },
+    {
+      "source": "/en/napoveda",
+      "destination": "/landing-help-en.html"
+    },
+    {
+      "source": "/sk/napoveda",
+      "destination": "/landing-help-sk.html"
+    },
+    {
+      "source": "/napoveda/instalace",
+      "destination": "/landing-help-instalace-cs.html"
+    },
+    {
+      "source": "/en/napoveda/instalace",
+      "destination": "/landing-help-instalace-en.html"
+    },
+    {
+      "source": "/sk/napoveda/instalace",
+      "destination": "/landing-help-instalace-sk.html"
+    },
+    {
+      "source": "/napoveda/prvni-spusteni",
+      "destination": "/landing-help-prvni-spusteni-cs.html"
+    },
+    {
+      "source": "/en/napoveda/prvni-spusteni",
+      "destination": "/landing-help-prvni-spusteni-en.html"
+    },
+    {
+      "source": "/sk/napoveda/prvni-spusteni",
+      "destination": "/landing-help-prvni-spusteni-sk.html"
+    },
+    {
+      "source": "/napoveda/prvni-platba",
+      "destination": "/landing-help-prvni-platba-cs.html"
+    },
+    {
+      "source": "/en/napoveda/prvni-platba",
+      "destination": "/landing-help-prvni-platba-en.html"
+    },
+    {
+      "source": "/sk/napoveda/prvni-platba",
+      "destination": "/landing-help-prvni-platba-sk.html"
+    },
+    {
+      "source": "/napoveda/zaloha-uctu",
+      "destination": "/landing-help-zaloha-uctu-cs.html"
+    },
+    {
+      "source": "/en/napoveda/zaloha-uctu",
+      "destination": "/landing-help-zaloha-uctu-en.html"
+    },
+    {
+      "source": "/sk/napoveda/zaloha-uctu",
+      "destination": "/landing-help-zaloha-uctu-sk.html"
+    },
+    {
+      "source": "/napoveda/prodej-na-ucty",
+      "destination": "/landing-help-prodej-na-ucty-cs.html"
+    },
+    {
+      "source": "/en/napoveda/prodej-na-ucty",
+      "destination": "/landing-help-prodej-na-ucty-en.html"
+    },
+    {
+      "source": "/sk/napoveda/prodej-na-ucty",
+      "destination": "/landing-help-prodej-na-ucty-sk.html"
+    },
+    {
+      "source": "/napoveda/fio-banka",
+      "destination": "/landing-help-fio-banka-cs.html"
+    },
+    {
+      "source": "/en/napoveda/fio-banka",
+      "destination": "/landing-help-fio-banka-en.html"
+    },
+    {
+      "source": "/sk/napoveda/fio-banka",
+      "destination": "/landing-help-fio-banka-sk.html"
+    },
+    {
+      "source": "/napoveda/moneta-money-bank",
+      "destination": "/landing-help-moneta-money-bank-cs.html"
+    },
+    {
+      "source": "/en/napoveda/moneta-money-bank",
+      "destination": "/landing-help-moneta-money-bank-en.html"
+    },
+    {
+      "source": "/sk/napoveda/moneta-money-bank",
+      "destination": "/landing-help-moneta-money-bank-sk.html"
+    },
+    {
+      "source": "/napoveda/polozky-a-dph",
+      "destination": "/landing-help-polozky-a-dph-cs.html"
+    },
+    {
+      "source": "/en/napoveda/polozky-a-dph",
+      "destination": "/landing-help-polozky-a-dph-en.html"
+    },
+    {
+      "source": "/sk/napoveda/polozky-a-dph",
+      "destination": "/landing-help-polozky-a-dph-sk.html"
+    },
+    {
+      "source": "/napoveda/vraceni-penez",
+      "destination": "/landing-help-vraceni-penez-cs.html"
+    },
+    {
+      "source": "/en/napoveda/vraceni-penez",
+      "destination": "/landing-help-vraceni-penez-en.html"
+    },
+    {
+      "source": "/sk/napoveda/vraceni-penez",
+      "destination": "/landing-help-vraceni-penez-sk.html"
+    },
+    {
+      "source": "/napoveda/vice-zarizeni",
+      "destination": "/landing-help-vice-zarizeni-cs.html"
+    },
+    {
+      "source": "/en/napoveda/vice-zarizeni",
+      "destination": "/landing-help-vice-zarizeni-en.html"
+    },
+    {
+      "source": "/sk/napoveda/vice-zarizeni",
+      "destination": "/landing-help-vice-zarizeni-sk.html"
+    },
+    {
+      "source": "/napoveda/vice-podniku",
+      "destination": "/landing-help-vice-podniku-cs.html"
+    },
+    {
+      "source": "/en/napoveda/vice-podniku",
+      "destination": "/landing-help-vice-podniku-en.html"
+    },
+    {
+      "source": "/sk/napoveda/vice-podniku",
+      "destination": "/landing-help-vice-podniku-sk.html"
+    },
+    {
+      "source": "/napoveda/ai-asistent",
+      "destination": "/landing-help-ai-asistent-cs.html"
+    },
+    {
+      "source": "/en/napoveda/ai-asistent",
+      "destination": "/landing-help-ai-asistent-en.html"
+    },
+    {
+      "source": "/sk/napoveda/ai-asistent",
+      "destination": "/landing-help-ai-asistent-sk.html"
+    },
+    {
+      "source": "/napoveda/pomoc-v-aplikaci",
+      "destination": "/landing-help-pomoc-v-aplikaci-cs.html"
+    },
+    {
+      "source": "/en/napoveda/pomoc-v-aplikaci",
+      "destination": "/landing-help-pomoc-v-aplikaci-en.html"
+    },
+    {
+      "source": "/sk/napoveda/pomoc-v-aplikaci",
+      "destination": "/landing-help-pomoc-v-aplikaci-sk.html"
+    },
+    {
+      "source": "/napoveda/stoly-a-planek",
+      "destination": "/landing-help-stoly-a-planek-cs.html"
+    },
+    {
+      "source": "/en/napoveda/stoly-a-planek",
+      "destination": "/landing-help-stoly-a-planek-en.html"
+    },
+    {
+      "source": "/sk/napoveda/stoly-a-planek",
+      "destination": "/landing-help-stoly-a-planek-sk.html"
+    },
+    {
+      "source": "/napoveda/platby-bitcoinem",
+      "destination": "/landing-help-platby-bitcoinem-cs.html"
+    },
+    {
+      "source": "/en/napoveda/platby-bitcoinem",
+      "destination": "/landing-help-platby-bitcoinem-en.html"
+    },
+    {
+      "source": "/sk/napoveda/platby-bitcoinem",
+      "destination": "/landing-help-platby-bitcoinem-sk.html"
+    },
+    {
+      "source": "/napoveda/spropitne",
+      "destination": "/landing-help-spropitne-cs.html"
+    },
+    {
+      "source": "/en/napoveda/spropitne",
+      "destination": "/landing-help-spropitne-en.html"
+    },
+    {
+      "source": "/sk/napoveda/spropitne",
+      "destination": "/landing-help-spropitne-sk.html"
+    },
+    {
+      "source": "/napoveda/statistiky",
+      "destination": "/landing-help-statistiky-cs.html"
+    },
+    {
+      "source": "/en/napoveda/statistiky",
+      "destination": "/landing-help-statistiky-en.html"
+    },
+    {
+      "source": "/sk/napoveda/statistiky",
+      "destination": "/landing-help-statistiky-sk.html"
+    },
+    {
+      "source": "/napoveda/cislovani-plateb",
+      "destination": "/landing-help-cislovani-plateb-cs.html"
+    },
+    {
+      "source": "/en/napoveda/cislovani-plateb",
+      "destination": "/landing-help-cislovani-plateb-en.html"
+    },
+    {
+      "source": "/sk/napoveda/cislovani-plateb",
+      "destination": "/landing-help-cislovani-plateb-sk.html"
+    },
+    {
+      "source": "/napoveda/nastaveni-eet",
+      "destination": "/landing-help-nastaveni-eet-cs.html"
+    },
+    {
+      "source": "/en/napoveda/nastaveni-eet",
+      "destination": "/landing-help-nastaveni-eet-en.html"
+    },
+    {
+      "source": "/sk/napoveda/nastaveni-eet",
+      "destination": "/landing-help-nastaveni-eet-sk.html"
+    },
+    {
       "source": "/.well-known/lnurlp/donate",
       "has": [
         {

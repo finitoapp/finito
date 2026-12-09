@@ -11,6 +11,8 @@ vi.mock("@/core/app-env.ts", () => ({
 const { landingDocuments, renderLandingDocument, renderRobots, renderSitemap } =
   await import("@/landing-server.tsx")
 const { landingResources, landingSite } = await import("@/core/landing-site.ts")
+const { helpSlugs } = await import("@/features/help/help-guide.ts")
+const { helpGuides } = await import("@/features/help/help-guides.ts")
 
 const template = `<!doctype html><html lang="cs"><head><!--landing-head--></head><body><div id="root"><!--landing-app--></div></body></html>`
 
@@ -32,14 +34,7 @@ describe("Finito's landing", () => {
   })
 
   test("names Finito and none of Payky's hosts", () => {
-    for (const document of [
-      "home",
-      "eet",
-      "tech",
-      "privacy",
-      "terminal",
-      "certificate",
-    ] as const) {
+    for (const document of landingDocuments) {
       for (const language of ["cs", "en", "sk"] as const) {
         const html = renderLandingDocument(template, language, document)
         expect(html).toContain("Finito")
@@ -210,6 +205,8 @@ describe("Finito's landing", () => {
       "https://play.google.com/store/apps/details?id=fit.finito.app",
       "https://zapstore.dev/apps/fit.finito.app",
       "https://github.com/finitoapp/finito/releases/latest/download/finito-release-signed.apk",
+      // The help center's installation guide (landing/0018).
+      "/en/napoveda/instalace",
     ])
     expect(landingSite.googlePlayUrl).toBe(
       "https://play.google.com/store/apps/details?id=fit.finito.app"
@@ -217,5 +214,95 @@ describe("Finito's landing", () => {
     expect(landingSite.zapstoreUrl).toBe(
       "https://zapstore.dev/apps/fit.finito.app"
     )
+  })
+
+  // Finito's help center (landing/0018): an index, and a document per guide
+  // in every language, its date in the sitemap and in its structured data.
+  test("serves its help center at finito.fit/napoveda, a page per guide", () => {
+    expect(landingDocuments).toEqual(
+      expect.arrayContaining([
+        "help",
+        ...helpSlugs.map((slug) => `help/${slug}`),
+      ])
+    )
+    const index = renderLandingDocument(template, "cs", "help")
+    expect(index).toContain(
+      '<link rel="canonical" href="https://finito.fit/napoveda"/>'
+    )
+    for (const slug of helpSlugs) {
+      expect(index).toContain(`href="/napoveda/${slug}"`)
+    }
+
+    const html = renderLandingDocument(template, "sk", "help/zaloha-uctu")
+    const body = html.split("<body>")[1] ?? ""
+    const data: unknown = JSON.parse(
+      html.match(
+        /<script type="application\/ld\+json">(.*?)<\/script>/su
+      )?.[1] ?? "null"
+    )
+    const title = helpGuides["zaloha-uctu"].content.sk.title
+
+    expect(html).toContain(
+      '<link rel="canonical" href="https://finito.fit/sk/napoveda/zaloha-uctu"/>'
+    )
+    expect(html).toContain(
+      '<link rel="alternate" hrefLang="en" href="https://finito.fit/en/napoveda/zaloha-uctu"/>'
+    )
+    expect(html).toContain(`<title>${title}</title>`)
+    expect(data).toEqual([
+      expect.objectContaining({
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          expect.objectContaining({ item: "https://finito.fit/sk" }),
+          expect.objectContaining({ item: "https://finito.fit/sk/napoveda" }),
+          expect.objectContaining({
+            name: title,
+            item: "https://finito.fit/sk/napoveda/zaloha-uctu",
+          }),
+        ],
+      }),
+      expect.objectContaining({
+        "@type": "Article",
+        headline: title,
+        inLanguage: "sk",
+        dateModified: helpGuides["zaloha-uctu"].updated,
+      }),
+    ])
+    // The app's own labels, as the app shows them, and nothing left unfilled.
+    expect(body).toContain("Obnovovacia fráza")
+    expect(body).not.toMatch(/\{\w+\}|\*\*/u)
+    expect(renderSitemap()).toContain(
+      `<loc>https://finito.fit/en/napoveda/instalace</loc>\n    <lastmod>${helpGuides.instalace.updated}</lastmod>`
+    )
+  })
+
+  test("reads getting started as a series, each guide leading on to its next step", () => {
+    const text = (document: Parameters<typeof renderLandingDocument>[2]) =>
+      (renderLandingDocument(template, "cs", document).split("<body>")[1] ?? "")
+        .replaceAll("<!-- -->", "")
+        .replace(/<[^>]+>/gu, " ")
+    const backup = text("help/zaloha-uctu")
+    const next = helpGuides["pomoc-v-aplikaci"].content.cs.title
+
+    expect(backup).toContain("Krok 4/5")
+    expect(backup).toMatch(
+      new RegExp(`Další krok v sérii Začínáme\\s+${next}`, "u")
+    )
+    // Several businesses wait among the advanced topics, outside the series.
+    expect(text("help/vice-podniku")).not.toMatch(/Krok \d\/\d/u)
+    expect(text("help/vice-podniku")).toContain("Pokročilé funkce")
+  })
+
+  test("leads to its help center from every page's menu and footer, marked on a guide", () => {
+    for (const document of landingDocuments) {
+      const body = renderLandingDocument(template, "en", document).split(
+        "<body>"
+      )[1]
+      expect(body?.split("</header>")[0]).toContain('href="/en/napoveda"')
+      expect(body?.split("<footer")[1]).toContain('href="/en/napoveda"')
+    }
+    expect(
+      renderLandingDocument(template, "en", "help/prvni-platba")
+    ).toContain('href="/en/napoveda" aria-current="page"')
   })
 })
