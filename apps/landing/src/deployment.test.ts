@@ -8,6 +8,7 @@ import {
   landingFileName,
   landingLanguages,
   renderLandingDocument,
+  siteDocumentPaths,
   siteDocuments,
 } from "./landing-server.tsx"
 
@@ -44,7 +45,7 @@ describe("landing deployment", () => {
       for (const document of siteDocuments(site.paths)) {
         for (const language of landingLanguages) {
           expect(landingConfig.rewrites).toContainEqual({
-            source: site.paths[document]?.[language],
+            source: siteDocumentPaths(site.paths, document)?.[language],
             destination: `/${landingFileName(document, language)}`,
           })
         }
@@ -87,6 +88,22 @@ describe("landing deployment", () => {
       "/en/eet",
       "/sk/eet",
     ])
+  })
+
+  // The help center is Finito's alone (landing/0018): its index and every
+  // guide at finito.fit's root, in every language, none under /landing.
+  test("serves the help center at Finito's addresses only", () => {
+    expect(siteDocuments(landingSites.finito.paths)).toContain("help")
+    expect(siteDocuments(landingSites.payky.paths)).not.toContain("help")
+    const helpSources = landingConfig.rewrites
+      .filter((rewrite) => rewrite.destination.startsWith("/landing-help-"))
+      .map((rewrite) => rewrite.source)
+    expect(helpSources).toEqual(
+      expect.arrayContaining(["/napoveda", "/en/napoveda/instalace"])
+    )
+    expect(
+      helpSources.every((source) => /^(?:\/en|\/sk)?\/napoveda/u.test(source))
+    ).toBe(true)
   })
 
   test.each([

@@ -2,7 +2,8 @@ import { useEventListener } from "@dedalik/use-react"
 import { rememberInstallLanguage } from "@payky/web-shared/landing-redirect"
 import { type LucideIcon, PlayIcon } from "lucide-react"
 import { buttonVariants } from "@/components/ui/button.tsx"
-import { landingAppEntryUrl } from "@/core/landing-site.ts"
+import { landingAppEntryUrl, landingHelpPaths } from "@/core/landing-site.ts"
+import { helpGuidePaths } from "@/features/help/help-guides.ts"
 import { LandingContactForm } from "@/features/landing/landing-contact-form.tsx"
 import { Glow, Reveal } from "@/features/landing/landing-parts.tsx"
 import { useLandingTranslation } from "@/features/landing/landing-translation.ts"
@@ -52,10 +53,11 @@ function HelpYou() {
 }
 
 /**
- * Getting the app, as Linky's landing has it: every way in at once, the
- * visitor's main one first and the only one filled in (landing/0016).
+ * Every way in at once, the visitor's main one first and the only one filled
+ * in (landing/0016): the home page's download section and the help center's
+ * installation guide (landing/0018) show them.
  */
-function GetTheApp() {
+export function LandingWaysIn({ className }: { readonly className?: string }) {
   const { language, t } = useLandingTranslation()
   const isAndroid = useIsAndroid()
   const [recommended, ...otherNative] = nativeOptions
@@ -94,24 +96,41 @@ function GetTheApp() {
   const nativeFirst = isAndroid && recommended !== undefined
 
   return (
+    <div className={cn("flex flex-wrap gap-3", className)}>
+      {nativeFirst
+        ? [
+            nativeButton(recommended, true),
+            webButton(false),
+            ...otherNative.map((option) => nativeButton(option, false)),
+          ]
+        : [
+            webButton(true),
+            ...nativeOptions.map((option) => nativeButton(option, false)),
+          ]}
+    </div>
+  )
+}
+
+/** Getting the app, as Linky's landing has it: the logo and every way in. */
+function GetTheApp() {
+  const { language, t } = useLandingTranslation()
+  return (
     <div className="relative isolate flex flex-col items-center gap-10 py-8 text-center sm:py-12">
       <Glow size="40%" top="30%" left="50%" />
       <img src="/landing/pwa-icon.svg" alt="" className="size-24 sm:size-32" />
       <h2 className="text-4xl font-extrabold tracking-tight text-balance sm:text-6xl">
         {t("landing.closing.get.title")}
       </h2>
-      <div className="flex flex-wrap justify-center gap-3">
-        {nativeFirst
-          ? [
-              nativeButton(recommended, true),
-              webButton(false),
-              ...otherNative.map((option) => nativeButton(option, false)),
-            ]
-          : [
-              webButton(true),
-              ...nativeOptions.map((option) => nativeButton(option, false)),
-            ]}
-      </div>
+      <LandingWaysIn className="justify-center" />
+      {/* Finito's help center explains each way in (landing/0018). */}
+      {landingHelpPaths === undefined ? null : (
+        <a
+          href={helpGuidePaths("instalace")[language]}
+          className="font-semibold text-(--landing-ink) hover:underline"
+        >
+          {t("landing.help.install")}
+        </a>
+      )}
     </div>
   )
 }

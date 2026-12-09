@@ -7,6 +7,18 @@ import {
   landingResources,
   landingSite,
 } from "@/core/landing-site.ts"
+import { fillLandingCopy } from "@/core/landing-sites.ts"
+import {
+  type HelpSlug,
+  helpSlugs,
+  isHelpSlug,
+} from "@/features/help/help-guide.ts"
+import {
+  guidePathsUnder,
+  helpGuides,
+  helpIndexPaths,
+} from "@/features/help/help-guides.ts"
+import { HelpGuidePage, HelpIndexPage } from "@/features/help/help-pages.tsx"
 import { LandingCertificatePage } from "@/features/landing/landing-certificate-page.tsx"
 import {
   eetFaqItems,
@@ -44,8 +56,8 @@ export const landingLanguages = Object.keys(
 /**
  * The prerendered landing documents: the home page, the EET 2.0 page, the
  * page on how the app works, the privacy policy, and the card terminal
- * documentation (landing/0015) and the EET certificate handoff (eet/0016),
- * which only Finito's landing has.
+ * documentation (landing/0015), the EET certificate handoff (eet/0016) and
+ * the help center's index (landing/0018), which only Finito's landing has.
  */
 const allLandingDocuments = [
   "home",
@@ -54,15 +66,31 @@ const allLandingDocuments = [
   "privacy",
   "terminal",
   "certificate",
+  "help",
 ] as const satisfies ReadonlyArray<keyof LandingSitePaths>
 
-export type LandingDocument = (typeof allLandingDocuments)[number]
+type SiteDocument = (typeof allLandingDocuments)[number]
 
-/** The documents a brand's site has addresses for. */
+/** A help guide (landing/0018), a document of its own under the help center. */
+type HelpGuideDocument = `help/${HelpSlug}`
+
+export type LandingDocument = SiteDocument | HelpGuideDocument
+
+/** The guide `document` is, if it is one. */
+const guideOf = (document: LandingDocument): HelpSlug | undefined => {
+  const slug = document.startsWith("help/") ? document.slice(5) : ""
+  return isHelpSlug(slug) ? slug : undefined
+}
+
+/** The documents a brand's site has addresses for, a help center's guides too. */
 export const siteDocuments = (
   paths: LandingSitePaths
-): ReadonlyArray<LandingDocument> =>
-  allLandingDocuments.filter((document) => paths[document] !== undefined)
+): ReadonlyArray<LandingDocument> => [
+  ...allLandingDocuments.filter((document) => paths[document] !== undefined),
+  ...(paths.help === undefined
+    ? []
+    : helpSlugs.map((slug): HelpGuideDocument => `help/${slug}`)),
+]
 
 /** The documents this build prerenders. */
 export const landingDocuments = siteDocuments(landingSite.paths)
@@ -74,12 +102,24 @@ export const landingFileName = (
 ): string =>
   document === "home"
     ? `landing-${language}.html`
-    : `landing-${document}-${language}.html`
+    : `landing-${document.replace("/", "-")}-${language}.html`
+
+/** `document`'s addresses on a site with `paths`, if it has the document. */
+export const siteDocumentPaths = (
+  paths: LandingSitePaths,
+  document: LandingDocument
+): Readonly<Record<Language, string>> | undefined => {
+  const guide = guideOf(document)
+  if (guide === undefined) return paths[document as SiteDocument]
+  return paths.help === undefined
+    ? undefined
+    : guidePathsUnder(paths.help, guide)
+}
 
 const documentPaths = (
   document: LandingDocument
 ): Readonly<Record<Language, string>> => {
-  const paths = landingSite.paths[document]
+  const paths = siteDocumentPaths(landingSite.paths, document)
   if (paths === undefined) {
     throw new Error(`This landing has no ${document} document.`)
   }
@@ -111,10 +151,32 @@ const documentMeta = {
     title: "landing.certificate.meta.title",
     description: "landing.certificate.meta.description",
   },
+  help: {
+    title: "landing.help.meta.title",
+    description: "landing.help.meta.description",
+  },
 } satisfies Record<
-  LandingDocument,
+  SiteDocument,
   { readonly title: TranslationKey; readonly description: TranslationKey }
 >
+
+/** What search results show for `document`: a guide's own title and line. */
+const documentTitleAndDescription = (
+  document: LandingDocument,
+  language: Language
+): { readonly title: string; readonly description: string } => {
+  const guide = guideOf(document)
+  if (guide !== undefined) {
+    const article = helpGuides[guide].content[language]
+    return {
+      title: fillLandingCopy(landingSite, language, article.title),
+      description: fillLandingCopy(landingSite, language, article.description),
+    }
+  }
+  const t = landingResources[language]
+  const meta = documentMeta[document as SiteDocument]
+  return { title: t[meta.title], description: t[meta.description] }
+}
 
 const pageUrl = (document: LandingDocument, language: Language) =>
   `${siteUrl}${documentPaths(document)[language]}`
@@ -149,14 +211,73 @@ const faqStructuredData = (
   })),
 })
 
+/** The way from the home page to `document` in the help center (landing/0018). */
+const helpBreadcrumbs = (language: Language, guide?: HelpSlug) => {
+  const t = landingResources[language]
+  const crumbs = [
+    { name: t["landing.menu.home"], item: pageUrl("home", language) },
+    {
+      name: t["landing.help.title"],
+      item: `${siteUrl}${helpIndexPaths()[language]}`,
+    },
+    ...(guide === undefined
+      ? []
+      : [
+          {
+            name: documentTitleAndDescription(`help/${guide}`, language).title,
+            item: pageUrl(`help/${guide}`, language),
+          },
+        ]),
+  ]
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map((crumb, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      ...crumb,
+    })),
+  }
+}
+
+/**
+ * A guide as an article with its date, which search results show; no
+ * HowTo or FAQPage, which Google no longer shows for a site like this one.
+ */
+const helpGuideStructuredData = (guide: HelpSlug) => (language: Language) => {
+  const { title, description } = documentTitleAndDescription(
+    `help/${guide}`,
+    language
+  )
+  return [
+    helpBreadcrumbs(language, guide),
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: title,
+      description,
+      inLanguage: language,
+      dateModified: helpGuides[guide].updated,
+      mainEntityOfPage: pageUrl(`help/${guide}`, language),
+      image: `${siteUrl}${ogImages[language]}`,
+      publisher: {
+        "@type": "Organization",
+        name: landingResources[language]["app.name"],
+        logo: `${appUrl}/pwa-icon-512.png`,
+      },
+    },
+  ]
+}
+
 /**
  * Structured data for search results: who makes the app, the app with its
  * price and downloads, and the page's FAQ, whose answers the page shows too.
  * The EET page, the page on how the app works and the card terminal
  * documentation describe only their own FAQ; the privacy policy and the
- * certificate handoff have none.
+ * certificate handoff have none; the help center its place on the site, and
+ * each guide its date (landing/0018).
  */
-const structuredData = {
+const siteStructuredData = {
   home: (language) => {
     const t = landingResources[language]
     return [
@@ -191,10 +312,18 @@ const structuredData = {
   privacy: () => [],
   terminal: (language) => [faqStructuredData(language, terminalFaqItems)],
   certificate: () => [],
-} satisfies Record<
-  LandingDocument,
-  (language: Language) => ReadonlyArray<object>
->
+  help: (language) => [helpBreadcrumbs(language)],
+} satisfies Record<SiteDocument, (language: Language) => ReadonlyArray<object>>
+
+const structuredData = (
+  document: LandingDocument,
+  language: Language
+): ReadonlyArray<object> => {
+  const guide = guideOf(document)
+  return guide === undefined
+    ? siteStructuredData[document as SiteDocument](language)
+    : helpGuideStructuredData(guide)(language)
+}
 
 // Inside a <script>, so nothing in the copy may close it.
 const scriptJson = (data: ReadonlyArray<object>) =>
@@ -209,9 +338,8 @@ function LandingHead({
   readonly language: Language
 }) {
   const t = landingResources[language]
-  const data = structuredData[document](language)
-  const title = t[documentMeta[document].title]
-  const description = t[documentMeta[document].description]
+  const data = structuredData(document, language)
+  const { title, description } = documentTitleAndDescription(document, language)
 
   return (
     <>
@@ -289,10 +417,20 @@ const documentPages = {
   privacy: LandingPrivacyPage,
   terminal: LandingTerminalPage,
   certificate: LandingCertificatePage,
+  help: HelpIndexPage,
 } satisfies Record<
-  LandingDocument,
+  SiteDocument,
   (props: { readonly language: Language }) => ReactNode
 >
+
+const documentPage = (document: LandingDocument, language: Language) => {
+  const guide = guideOf(document)
+  if (guide !== undefined) {
+    return <HelpGuidePage language={language} slug={guide} />
+  }
+  const Page = documentPages[document as SiteDocument]
+  return <Page language={language} />
+}
 
 /**
  * Fills the built `landing.html` with `document` in `language` (landing/0002,
@@ -305,7 +443,6 @@ export function renderLandingDocument(
   language: Language,
   document: LandingDocument = "home"
 ): string {
-  const Page = documentPages[document]
   return template
     .replace(/<html lang="[^"]*"/u, `<html lang="${language}"`)
     .replace(
@@ -314,7 +451,10 @@ export function renderLandingDocument(
         <LandingHead document={document} language={language} />
       )
     )
-    .replace("<!--landing-app-->", renderToString(<Page language={language} />))
+    .replace(
+      "<!--landing-app-->",
+      renderToString(documentPage(document, language))
+    )
 }
 
 /**
@@ -331,11 +471,19 @@ export function renderSitemap(): string {
       ),
       `    <xhtml:link rel="alternate" hreflang="x-default" href="${pageUrl(document, "cs")}"/>`,
     ].join("\n")
+  // A guide says when it last changed (landing/0018).
+  const lastmod = (document: LandingDocument) => {
+    const guide = guideOf(document)
+    return guide === undefined
+      ? []
+      : [`    <lastmod>${helpGuides[guide].updated}</lastmod>`]
+  }
   const urls = landingDocuments.flatMap((document) =>
     landingLanguages.map((language) =>
       [
         "  <url>",
         `    <loc>${pageUrl(document, language)}</loc>`,
+        ...lastmod(document),
         alternates(document),
         "  </url>",
       ].join("\n")

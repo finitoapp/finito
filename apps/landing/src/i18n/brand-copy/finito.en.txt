@@ -389,3 +389,15 @@ Have the certificate from MOJE daně downloaded on this computer? Send it to Fin
 
 landing.certificate.guide.more
 Finito walks you through every step in Settings → EET.
+
+landing.help.meta.title
+Finito help: step-by-step guides
+
+landing.help.meta.description
+Guides to Finito: installing it, the first payment, selling on bills and tables, items and VAT, tips, bitcoin, refunds, several devices and the PIN, statistics, Fio, MONETA, EET and backups.
+
+landing.help.body
+Step-by-step guides to installing, setting up and using Finito.
+
+landing.help.heading
+Finito help

@@ -1,4 +1,5 @@
 import {
+  CircleHelpIcon,
   DownloadIcon,
   HouseIcon,
   LanguagesIcon,
@@ -25,7 +26,11 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu.tsx"
-import { landingEetPaths, landingPaths } from "@/core/landing-site.ts"
+import {
+  landingEetPaths,
+  landingHelpPaths,
+  landingPaths,
+} from "@/core/landing-site.ts"
 import { useLandingTranslation } from "@/features/landing/landing-translation.ts"
 import {
   nativeLinkProps,
@@ -62,12 +67,27 @@ interface MenuLink {
 }
 
 /**
- * The header's menu: the home page, the EET page (landing/0006) and the
- * home page's contact form, which only the home page carries (landing/0010).
- * The page on how Payky works is linked from the footer (landing/0008).
+ * The header's menu: the home page, the EET page (landing/0006), the help
+ * center on Finito's landing, active on its guides too (landing/0018), and
+ * the home page's contact form, which only the home page carries
+ * (landing/0010). The page on how Payky works is linked from the footer
+ * (landing/0008).
  */
 function useMenuLinks(): ReadonlyArray<MenuLink> {
   const { language, paths } = useLandingTranslation()
+  const help: ReadonlyArray<MenuLink> =
+    landingHelpPaths === undefined
+      ? []
+      : [
+          {
+            label: "landing.menu.help",
+            icon: CircleHelpIcon,
+            href: landingHelpPaths[language],
+            active:
+              paths[language] === landingHelpPaths[language] ||
+              paths[language].startsWith(`${landingHelpPaths[language]}/`),
+          },
+        ]
   return [
     {
       label: "landing.menu.home",
@@ -81,6 +101,7 @@ function useMenuLinks(): ReadonlyArray<MenuLink> {
       href: landingEetPaths[language],
       active: paths === landingEetPaths,
     },
+    ...help,
     {
       label: "landing.menu.contact",
       icon: MailIcon,
@@ -138,7 +159,7 @@ export function LandingHeader() {
 
   return (
     <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8 in-[.landing-wide]:max-w-7xl">
         <a
           href={landingPaths[language]}
           className="inline-flex shrink-0 items-center gap-2.5 text-lg font-bold tracking-tight"

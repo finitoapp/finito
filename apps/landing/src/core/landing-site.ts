@@ -35,6 +35,8 @@ export const landingPrivacyPaths = landingSite.paths.privacy
 export const landingTerminalPaths = landingSite.paths.terminal
 /** The EET certificate handoff, Finito's only (eet/0016). */
 export const landingCertificatePaths = landingSite.paths.certificate
+/** The help center's index, Finito's only (landing/0018). */
+export const landingHelpPaths = landingSite.paths.help
 
 /**
  * Where the landing's ways into the web app lead, in the page's language

@@ -9,6 +9,7 @@ import {
   isLandingTechPath,
   isLandingTerminalPath,
   LandingLanguageSchema,
+  landingHelpSlugFromPath,
   landingLanguageFromPath,
   markAppEntered,
   preferredLandingLanguage,
@@ -22,6 +23,7 @@ const paykySite = createLandingSitePaths("/landing")
 const finitoSite = createLandingSitePaths("", {
   terminal: true,
   certificate: true,
+  help: true,
 })
 
 test("Payky and the landing offer Payky's languages", () => {
@@ -184,6 +186,32 @@ describe("isLandingCertificatePath", () => {
   test("finds no certificate handoff on Payky's landing", () => {
     expect(paykySite.certificate).toBeUndefined()
     expect(isLandingCertificatePath("/landing/eet", paykySite)).toBe(false)
+  })
+})
+
+describe("landingHelpSlugFromPath", () => {
+  test.each([
+    ["/napoveda", null, "cs"],
+    ["/en/napoveda/", null, "en"],
+    ["/napoveda/instalace", "instalace", "cs"],
+    ["/sk/napoveda/zaloha-uctu/", "zaloha-uctu", "sk"],
+    ["/en/napoveda/prvni-platba", "prvni-platba", "en"],
+    ["/napovedaa", undefined, "cs"],
+    ["/en/terminal", undefined, "en"],
+  ] as const)(
+    "reads %s on Finito's landing as the help center's %s, in %s",
+    (pathname, slug, language) => {
+      expect(landingHelpSlugFromPath(pathname, finitoSite)).toBe(slug)
+      expect(landingLanguageFromPath(pathname, finitoSite)).toBe(language)
+    }
+  )
+
+  // Only Finito's landing has a help center (landing/0018).
+  test("finds no help center on Payky's landing", () => {
+    expect(paykySite.help).toBeUndefined()
+    expect(
+      landingHelpSlugFromPath("/landing/napoveda/instalace", paykySite)
+    ).toBeUndefined()
   })
 })
 

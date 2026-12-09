@@ -376,3 +376,15 @@ Máte certifikát z MOJE daně stažený v tomto počítači? Tady ho za minutu 
 
 landing.certificate.guide.more
 Celý postup krok za krokem ukazuje Finito v Nastavení → EET.
+
+landing.help.meta.title
+Nápověda k aplikaci Finito: návody krok za krokem
+
+landing.help.meta.description
+Návody k aplikaci Finito: instalace, první platba, prodej na účty a stoly, položky a DPH, spropitné, bitcoin, vrácení peněz, více zařízení a PIN, statistiky, Fio, MONETA, EET a záloha účtu.
+
+landing.help.body
+Návody krok za krokem, jak Finito nainstalovat, nastavit a používat.
+
+landing.help.heading
+Nápověda k Finitu

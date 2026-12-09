@@ -13,9 +13,10 @@ const installLanguageStorageKey = "payky.installLanguage"
  * The addresses of the landing documents, one per language: the home page
  * (landing/0002), the EET 2.0 page (landing/0006), the page on how the app
  * works (landing/0008), the privacy policy (landing/0014) and, on Finito's
- * landing only, the card terminal documentation (landing/0015) and the page
- * that sends an EET certificate from a computer to the phone (eet/0016),
- * Czech at the bare path.
+ * landing only, the card terminal documentation (landing/0015), the page
+ * that sends an EET certificate from a computer to the phone (eet/0016) and
+ * the help center's index, whose guides sit under it (landing/0018), Czech at
+ * the bare path.
  */
 export interface LandingSitePaths {
   readonly home: Readonly<Record<Language, string>>
@@ -25,21 +26,27 @@ export interface LandingSitePaths {
   /** A landing without the document has no addresses for it. */
   readonly terminal?: Readonly<Record<Language, string>>
   readonly certificate?: Readonly<Record<Language, string>>
+  readonly help?: Readonly<Record<Language, string>>
 }
 
 /**
  * The documents under `base`: `/landing` on payky.me, which the web app
  * proxies there, the domain's root on finito.fit (landing/0013). `terminal`
  * adds the card terminal documentation (landing/0015) and `certificate` the
- * EET certificate handoff at `/eet` (eet/0016), which only Finito's landing
- * has.
+ * EET certificate handoff at `/eet` (eet/0016) and `help` the help center at
+ * `/napoveda` (landing/0018), which only Finito's landing has.
  */
 export const createLandingSitePaths = (
   base: "/landing" | "",
   {
     terminal = false,
     certificate = false,
-  }: { readonly terminal?: boolean; readonly certificate?: boolean } = {}
+    help = false,
+  }: {
+    readonly terminal?: boolean
+    readonly certificate?: boolean
+    readonly help?: boolean
+  } = {}
 ): LandingSitePaths => ({
   home: { cs: base === "" ? "/" : base, en: `${base}/en`, sk: `${base}/sk` },
   eet: {
@@ -72,6 +79,15 @@ export const createLandingSitePaths = (
           cs: `${base}/eet`,
           en: `${base}/en/eet`,
           sk: `${base}/sk/eet`,
+        },
+      }
+    : {}),
+  ...(help
+    ? {
+        help: {
+          cs: `${base}/napoveda`,
+          en: `${base}/en/napoveda`,
+          sk: `${base}/sk/napoveda`,
         },
       }
     : {}),
@@ -198,21 +214,48 @@ export const landingAppEntryPath = (language: Language): string =>
 const normalizeLandingPath = (pathname: string) =>
   pathname.replace(/(?<=.)\/+$/u, "")
 
-/** The language of the landing page at `pathname`, Czech for the bare path. */
+/**
+ * The language of the landing page at `pathname`, Czech for the bare path. A
+ * help guide's language is its help center's (landing/0018).
+ */
 export function landingLanguageFromPath(
   pathname: string,
   site: LandingSitePaths
 ): Language {
   const normalized = normalizeLandingPath(pathname)
-  const match = [
-    ...Object.entries(site.home),
-    ...Object.entries(site.eet),
-    ...Object.entries(site.tech),
-    ...Object.entries(site.privacy),
-    ...Object.entries(site.terminal ?? {}),
-    ...Object.entries(site.certificate ?? {}),
-  ].find(([, path]) => path === normalized)
+  const match =
+    [
+      ...Object.entries(site.home),
+      ...Object.entries(site.eet),
+      ...Object.entries(site.tech),
+      ...Object.entries(site.privacy),
+      ...Object.entries(site.terminal ?? {}),
+      ...Object.entries(site.certificate ?? {}),
+      ...Object.entries(site.help ?? {}),
+    ].find(([, path]) => path === normalized) ??
+    Object.entries(site.help ?? {}).find(([, path]) =>
+      normalized.startsWith(`${path}/`)
+    )
   return LandingLanguageSchema.catch("cs").parse(match?.[0])
+}
+
+/**
+ * Where `pathname` is in the help center (landing/0018): `null` for its
+ * index, the slug after it for a guide, `undefined` outside it, which a
+ * landing without one always is.
+ */
+export function landingHelpSlugFromPath(
+  pathname: string,
+  site: LandingSitePaths
+): string | null | undefined {
+  const normalized = normalizeLandingPath(pathname)
+  for (const path of Object.values<string>(site.help ?? {})) {
+    if (normalized === path) return null
+    if (normalized.startsWith(`${path}/`)) {
+      return normalized.slice(path.length + 1)
+    }
+  }
+  return undefined
 }
 
 /** Whether `pathname` is the EET 2.0 page in one of its languages. */
