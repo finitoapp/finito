@@ -32,7 +32,7 @@ export const csSettings = {
   "settings.accounts.remove.confirm.cancel": "Ponechat účet",
   "settings.accounts.remove.confirm.confirm": "Odebrat účet",
   "settings.accounts.remove.confirm.description":
-    "Zařízení tento účet zapomene a smaže jeho data. Změny, které z něj ještě neodešly, se už neodešlou. Vrátit ho zpět jde jen pomocí jeho recovery phrase — bez ní je vše v účtu nadobro ztracené.",
+    "Zařízení tento účet zapomene a smaže jeho data. Změny, které z něj ještě neodešly, se už neodešlou. Vrátit ho zpět jde jen pomocí jeho obnovovací fráze — bez ní je vše v účtu nadobro ztracené.",
   "settings.accounts.remove.confirm.title": "Odebrat účet {name}?",
   "settings.accounts.restore.failed":
     "Účet se nepodařilo obnovit. Zkuste to prosím znovu.",
@@ -41,10 +41,11 @@ export const csSettings = {
   "settings.accounts.restore.mnemonic.foreign":
     "Tohle vypadá jako seed z jiné peněženky. {appName} obnovuje jen své 20slovné fráze.",
   "settings.accounts.restore.mnemonic.invalid":
-    "Zadejte 20 slov z recovery phrase {appNameGen}.",
-  "settings.accounts.restore.mnemonic.label": "Recovery phrase",
-  "settings.accounts.restore.mnemonic.required": "Recovery phrase je povinná.",
-  "settings.accounts.restore.mnemonic.wordCount": "Recovery phrase má 20 slov.",
+    "Zadejte 20 slov obnovovací fráze {appNameGen}.",
+  "settings.accounts.restore.mnemonic.label": "Obnovovací fráze",
+  "settings.accounts.restore.mnemonic.required": "Obnovovací fráze je povinná.",
+  "settings.accounts.restore.mnemonic.wordCount":
+    "Obnovovací fráze má 20 slov.",
   "settings.accounts.title": "Účty",
   "settings.appVersion": "Verze aplikace:",
   "settings.appVersionCode": "Kód verze:",
@@ -793,7 +794,7 @@ export const csSettings = {
     "lokální konfigurace aplikace a nastavení synchronizace",
   "settings.evoluExport.warning.payments": "účtenky, platby a transakce",
   "settings.evoluExport.warning.secrets":
-    "mnemoniky peněženek, recovery phrase a API tokeny",
+    "mnemoniky peněženek, obnovovací fráze a API tokeny",
   "settings.evoluExport.warning.title": "Citlivý export",
   "settings.evoluExport.warning.walletMetadata":
     "metadata související s peněženkou",
@@ -1231,15 +1232,15 @@ export const csSettings = {
   "settings.qerkoTerminal.unpaired.description":
     "Propojte účet své firmy v Qerku a přijímejte platby kartou na jeho platebních terminálech. Qerko pošle potvrzovací kód na e-mail firmy.",
   "settings.qerkoTerminal.unpaired.title": "Spárovat s Qerkem",
-  "settings.security.mnemonic.copied": "Recovery phrase zkopírována.",
+  "settings.security.mnemonic.copied": "Obnovovací fráze zkopírována.",
   "settings.security.mnemonic.copy": "Kopírovat",
   "settings.security.mnemonic.copyError":
-    "Recovery phrase se nepodařilo zkopírovat.",
+    "Obnovovací frázi se nepodařilo zkopírovat.",
   "settings.security.mnemonic.description":
-    "Zobrazení recovery phrase pro aktivní lokální účet.",
+    "Zobrazení obnovovací fráze pro aktivní lokální účet.",
   "settings.security.mnemonic.help":
     "Udržujte tuto frázi v soukromí. Kdo ji zná, může účet obnovit.",
-  "settings.security.mnemonic.label": "Recovery phrase",
+  "settings.security.mnemonic.label": "Obnovovací fráze",
   "settings.security.mnemonic.title": "Obnova účtu",
   "settings.security.mnemonic.warning":
     "Pokud tuto frázi ztratíte, tento účet a jeho data už nikdy nepůjde obnovit – ani nám se to nepodaří.",
@@ -1249,7 +1250,7 @@ export const csSettings = {
     "Opište slova na papír v uvedeném pořadí, obrazovku nefoťte. Potom zálohu ověřte.",
   "settings.security.mnemonic.savePasswords": "Uložit do hesel",
   "settings.security.mnemonic.savePasswords.saved":
-    "Recovery phrase uložena do správce hesel.",
+    "Obnovovací fráze uložena do správce hesel.",
   "settings.security.mnemonic.savePasswords.unsupported":
     "Tento prohlížeč neumí ukládat do správce hesel. Zkopírujte frázi nebo ji opište.",
   "settings.security.mnemonic.savePasswords.failed":
@@ -1262,15 +1263,15 @@ export const csSettings = {
   "settings.security.verify.submit": "Zkontrolovat",
   "settings.security.verify.cancel": "Zrušit",
   "settings.security.verify.wrong":
-    "Slova nesedí s vaší recovery phrase. Zkontrolujte svůj zápis a zkuste to znovu.",
+    "Slova nesedí s vaší obnovovací frází. Zkontrolujte svůj zápis a zkuste to znovu.",
   "settings.security.verify.success": "Záloha ověřena.",
   "settings.security.verify.status.verified": "Ověřeno {date}",
   "settings.security.verify.status.unverified": "Neověřeno",
   "settings.security.backup.description":
-    "Zda je recovery phrase zazálohovaná a ověřená.",
+    "Zda je obnovovací fráze zazálohovaná a ověřená.",
   "settings.security.backup.open": "Zálohovat",
   "settings.security.backup.view": "Zobrazit zálohu",
-  "settings.security.backup.start": "Zobrazit recovery phrase",
+  "settings.security.backup.start": "Zobrazit obnovovací frázi",
   "settings.security.backup.continue": "Mám zapsáno — ověřit",
   "settings.security.verify.skip": "Přeskočit ověření",
   "settings.security.transports.add": "Přidat transport",
@@ -1743,15 +1744,15 @@ export const csSettings = {
     "Statistiky prodeje: tržby, způsoby platby, nejprodávanější položky, očekávaná hotovost",
   "access.phrase.back": "Zpět na PIN",
   "access.phrase.description":
-    "Fráze pro obnovení účtu odemkne na tomto zařízení vše a zruší blokaci PINu.",
-  "access.phrase.label": "Fráze pro obnovení",
+    "Obnovovací fráze účtu odemkne na tomto zařízení vše a zruší blokaci PINu.",
+  "access.phrase.label": "Obnovovací fráze",
   "access.phrase.setNewPin": "Nastavit nový PIN",
   "access.phrase.submit": "Odemknout",
   "access.phrase.warning":
-    "Psaní fráze pro obnovení u pokladny ji může prozradit kamerám a lidem okolo. Otevírá celý účet. Lepší je odblokovat zařízení z jiného zařízení v Nastavení → Zařízení.",
-  "access.phrase.wrong": "Tohle není fráze pro obnovení tohoto účtu.",
+    "Psaní obnovovací fráze u pokladny ji může prozradit kamerám a lidem okolo. Otevírá celý účet. Lepší je odblokovat zařízení z jiného zařízení v Nastavení → Zařízení.",
+  "access.phrase.wrong": "Tohle není obnovovací fráze tohoto účtu.",
   "access.pin.blocked.description":
-    "Příliš mnoho špatných PINů. Majitel může toto zařízení odblokovat z jiného zařízení v Nastavení → Zařízení, nebo tady frází pro obnovení. Zařízení si mezitím drží svá oprávnění.",
+    "Příliš mnoho špatných PINů. Majitel může toto zařízení odblokovat z jiného zařízení v Nastavení → Zařízení, nebo tady obnovovací frází. Zařízení si mezitím drží svá oprávnění.",
   "access.pin.blocked.title": "Zadávání PINu je na tomto zařízení zablokované",
   "access.pin.cancel": "Zrušit",
   "access.pin.entered": "Zadaných číslic: {count}",
@@ -2029,7 +2030,7 @@ export const csSettings = {
     "Toto zařízení bylo odebráno z účtu {name}. Data účtu se z něj mažou.",
   "access.action.removeDevice": "Odebrat zařízení",
   "settings.backup.title": "Záloha",
-  "settings.backup.description": "Recovery phrase tohoto účtu",
+  "settings.backup.description": "Obnovovací fráze tohoto účtu",
   "settings.backends.title": "Backendy",
   "settings.backends.description": "Servery, přes které se účet synchronizuje",
   "settings.accounts.add.description":
@@ -2037,9 +2038,9 @@ export const csSettings = {
   "settings.accounts.remove.confirm.otherDevices":
     "Toto zařízení účet zapomene a smaže jeho data. Změny, které z něj ještě neodešly, se už neodešlou. Na ostatních zařízeních účtu zůstane.",
   "settings.accounts.remove.backupFirst.title":
-    "Nejdřív zálohujte recovery phrase",
+    "Nejdřív zálohujte obnovovací frázi",
   "settings.accounts.remove.backupFirst.description":
-    "Účet {name} není na žádném jiném zařízení a jeho recovery phrase není zálohovaná. Kdybyste ho teď odebrali, byl by nadobro ztracený.",
+    "Účet {name} není na žádném jiném zařízení a jeho obnovovací fráze není zálohovaná. Kdybyste ho teď odebrali, byl by nadobro ztracený.",
   "settings.accounts.remove.backupFirst.confirm": "Zálohovat",
   "settings.features.title": "Experimentální funkce",
   "settings.features.description":

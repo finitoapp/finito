@@ -5,7 +5,7 @@ settings.about.terms.body: "Finito - PODMÍNKY POUŽÍVÁNÍ\n\n1. PŘIJETÍ\nPo
 settings.about.terms.description: "Přečtěte si podmínky platné pro používání Finita."
 settings.about.terms.heading: "Podmínky používání Finita"
 settings.accounts.restore.mnemonic.foreign: "Tohle vypadá jako seed z jiné peněženky. Finito obnovuje jen své 20slovné fráze."
-settings.accounts.restore.mnemonic.invalid: "Zadejte 20 slov z recovery phrase Finita."
+settings.accounts.restore.mnemonic.invalid: "Zadejte 20 slov obnovovací fráze Finita."
 settings.donations.description: "Podpořte vývoj Finita"
 settings.eet.certificate.description: "Certifikát, který vydala CA EET pro podepisování tržeb. Určuje evidující EIČ a Finito si jeho heslo neukládá."
 settings.eet.environment.description: "Kam Finito tržby odesílá."
