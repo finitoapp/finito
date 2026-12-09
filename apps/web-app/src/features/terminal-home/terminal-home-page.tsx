@@ -1,5 +1,5 @@
 import { sqliteTrue } from "@evolu/common"
-import { askTaxRateAtom } from "@payky/app-shared/tax-rate-prompt"
+import { askGeneralItemAtom } from "@payky/app-shared/tax-rate-prompt"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
 import { getFiatCurrency } from "@payky/core/modules/app-settings/app-settings-utils"
 import { createRandomBillId } from "@payky/core/modules/bill/bill-types"
@@ -14,7 +14,7 @@ import { BellIcon, Calculator, LayoutGrid, MenuIcon } from "lucide-react"
 import { LayoutGroup, motion } from "motion/react"
 import { Suspense } from "react"
 import {
-  rateAskedForKeypadSaleAtom,
+  generalItemOfKeypadSaleAtom,
   terminalAmountInputAtom,
 } from "@/atoms/terminal-amount.ts"
 import { NotificationDot } from "@/components/notification-dot.tsx"
@@ -142,22 +142,22 @@ function TerminalPaymentKeypadLoader() {
   const { data } = useEvoluQuery(settingsQuery)
   const [settings] = data
   const loadRatesAsked = useLoadRatesAskedAtTheTill()
-  const askTaxRate = useSetAtom(askTaxRateAtom)
-  const setRateAskedForSale = useSetAtom(rateAskedForKeypadSaleAtom)
+  const askGeneralItem = useSetAtom(askGeneralItemAtom)
+  const setGeneralItemOfSale = useSetAtom(generalItemOfKeypadSaleAtom)
 
   const handleCharge = async (money: Money) => {
     const amount = NonNegativeInteger(money.value)
     const currency = FiatCurrencySchema.parse(money.currency)
 
-    const asksForSaleRate = (await loadRatesAsked()).ofKeypadSale
-    const saleRate = asksForSaleRate
-      ? await askTaxRate({
+    const asksForGeneralItem = (await loadRatesAsked()).ofItems
+    const generalItem = asksForGeneralItem
+      ? await askGeneralItem({
           title: t("taxRatePrompt.keypad.title"),
           description: t("taxRatePrompt.keypad.description"),
         })
       : null
-    if (asksForSaleRate && saleRate === null) return
-    setRateAskedForSale(saleRate)
+    if (asksForGeneralItem && generalItem === null) return
+    setGeneralItemOfSale(generalItem)
 
     if (settings?.tipsEnabled === sqliteTrue) {
       await navigate({

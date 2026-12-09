@@ -232,9 +232,12 @@ export const viCommon = {
   "taxRatePrompt.line.title": "Mức VAT của mặt hàng",
   "taxRatePrompt.line.description":
     "{name} chưa có mức VAT trong danh mục. Hãy chọn mức thuế khi bán.",
-  "taxRatePrompt.keypad.title": "Mức VAT của lần bán",
+  "taxRatePrompt.keypad.title": "Loại hàng",
   "taxRatePrompt.keypad.description":
-    "Chưa đặt mức VAT cho bán hàng từ bàn phím. Hãy chọn mức thuế cho lần bán này.",
+    "Hãy chọn loại hàng đã bán. Lựa chọn này đặt tên cho lần bán trên chứng từ và xác định mức VAT của nó.",
+  "taxRatePrompt.generalItem.food": "Đồ ăn",
+  "taxRatePrompt.generalItem.nonAlcoholicDrinks": "Đồ uống không cồn",
+  "taxRatePrompt.generalItem.alcoholicDrinks": "Đồ uống có cồn",
   "taxRatePrompt.noRates": "Hãy thêm mức VAT trong Cài đặt trước.",
   "taxRatePrompt.cancel": "Hủy",
 } satisfies Record<keyof typeof enCommon, string>

@@ -39,7 +39,7 @@ for a combined price), and Qerko's receipt does it (`qerko/0014`).
   | the bill's only payment, for all of it | every frozen line |
   | the rest after an earlier documented payment | the frozen lines the earlier document does not list |
   | anything that does not add up | none, the document waits |
-  | from the keypad | the sale's one line, "Zboží a služby", at the rate its item kept (`payment/0038`), or with no rate when the sale kept no item |
+  | from the keypad | the sale's one line, under the name and at the rate its item kept (`payment/0038`), or "Zboží a služby" with no rate when the sale kept no item |
 
 - On a VAT payer's document each line is split at its frozen rate on its
   amount net of its discount (`splitInclusiveAmount`): the base is rounded
@@ -70,7 +70,8 @@ for a combined price), and Qerko's receipt does it (`qerko/0014`).
   whole. `part-payment-names-its-items` lets staff name what a part payment
   paid, and until then the merchant issues that document outside the app
   (`tax-document/0009`).
-- A keypad sale's one line, "Zboží a služby", is on the tax adviser's list.
+- The one line "Zboží a služby" of a keypad sale that kept no item is on
+  the tax adviser's list.
 - Since `tax-document/0012` a line without a rate takes the rate staff gave
   on the payment detail, and the document splits it at that rate.
 - Since `tax-document/0019` staff names what a payment of part of a bill

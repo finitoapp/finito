@@ -3,7 +3,6 @@ import { testCreateRun } from "@evolu/common"
 import { createDateDep } from "@payky/core/deps"
 import { createAresApiDep } from "@payky/core/integrations/ares/ares-client"
 import { createFakeAres } from "@payky/core/integrations/ares/fake-ares"
-import { setKeypadTaxRate } from "@payky/core/modules/app-settings/app-settings-actions"
 import {
   createEetTestContext,
   createTestPayment,
@@ -112,8 +111,10 @@ describe("PaymentDetailBuyer", () => {
         isDefault: true,
       })
     )
-    await run.ok(setKeypadTaxRate(standard))
-    const paymentId = await createTestPayment(context, { amount: 1_240_000 })
+    const paymentId = await createTestPayment(context, {
+      amount: 1_240_000,
+      generalItem: { name: "Alkoholické nápoje", taxRateId: standard },
+    })
     await settleInCash(context, paymentId)
     return paymentId
   }

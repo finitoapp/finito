@@ -235,9 +235,12 @@ export const skCommon = {
   "taxRatePrompt.line.title": "Sadzba DPH položky",
   "taxRatePrompt.line.description":
     "Položka {name} nemá v katalógu sadzbu DPH. Vyberte, s akou sadzbou sa predáva.",
-  "taxRatePrompt.keypad.title": "Sadzba DPH predaja",
+  "taxRatePrompt.keypad.title": "Druh tovaru",
   "taxRatePrompt.keypad.description":
-    "Pre predaj z klávesnice nie je nastavená sadzba DPH. Vyberte sadzbu tohto predaja.",
+    "Vyberte, čo ste predali. Podľa toho sa predaj pomenuje na doklade a určí sa jeho sadzba DPH.",
+  "taxRatePrompt.generalItem.food": "Jedlo",
+  "taxRatePrompt.generalItem.nonAlcoholicDrinks": "Nealkoholické nápoje",
+  "taxRatePrompt.generalItem.alcoholicDrinks": "Alkoholické nápoje",
   "taxRatePrompt.noRates": "Najprv pridajte sadzbu DPH v Nastaveniach.",
   "taxRatePrompt.cancel": "Zrušiť",
 } satisfies Record<keyof typeof enCommon, string>

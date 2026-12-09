@@ -175,7 +175,7 @@ describe("keypad payment's VAT rate", () => {
         .where("paymentId", "=", paymentId)
     )
 
-  test("keeps the rate it was charged at after the keypad's rate moves", async () => {
+  test("keeps the name and rate of the general item it was sold as, whatever the keypad's rate", async () => {
     await using testEvolu = await createEvoluTest()
     const { evolu } = testEvolu
     const deps = {
@@ -191,15 +191,15 @@ describe("keypad payment's VAT rate", () => {
     const id = await run.orThrow(
       createPayment({
         ...keypadPayment,
+        generalItem: { name: "Jídlo", taxRateId: reduced },
         cashRegister: { accountId: cashRegisterAccountId },
       })
     )
-    await run.ok(setKeypadTaxRate(reduced))
 
     await expect(
       evolu.loadQuery(itemsByPaymentIdQuery(id))
     ).resolves.toMatchObject([
-      { name: "Zboží a služby", unitAmount: 12_000, taxRateId: standard },
+      { name: "Jídlo", unitAmount: 12_000, taxRateId: reduced },
     ])
     await expect(
       evolu.loadQuery(linesOfPaymentQuery(id))
@@ -208,7 +208,7 @@ describe("keypad payment's VAT rate", () => {
     ])
   }, 15_000)
 
-  test("keeps the rate staff chose at the keypad where none is set, and none where neither is", async () => {
+  test("keeps no item for a keypad payment sold as no general item", async () => {
     await using testEvolu = await createEvoluTest()
     const { evolu } = testEvolu
     const deps = {
@@ -218,28 +218,17 @@ describe("keypad payment's VAT rate", () => {
     await using run = testCreateRun(deps)
     const { cashRegisterAccountId } = await createPaymentAccounts(deps)
     await issueDocuments(run, { vatPayer: true })
-    const { reduced } = await createRates(run)
+    const { standard } = await createRates(run)
+    await run.ok(setKeypadTaxRate(standard))
 
-    const asked = await run.orThrow(
-      createPayment({
-        ...keypadPayment,
-        keypadTaxRateId: reduced,
-        cashRegister: { accountId: cashRegisterAccountId },
-      })
-    )
-    const withoutRate = await run.orThrow(
+    const id = await run.orThrow(
       createPayment({
         ...keypadPayment,
         cashRegister: { accountId: cashRegisterAccountId },
       })
     )
 
-    await expect(
-      evolu.loadQuery(itemsByPaymentIdQuery(asked))
-    ).resolves.toMatchObject([{ taxRateId: reduced }])
-    await expect(
-      evolu.loadQuery(itemsByPaymentIdQuery(withoutRate))
-    ).resolves.toMatchObject([{ taxRateId: null }])
+    await expect(evolu.loadQuery(linesOfPaymentQuery(id))).resolves.toEqual([])
   }, 15_000)
 
   test("keeps no item for a keypad payment of an account that does not ask for VAT rates", async () => {
@@ -258,7 +247,7 @@ describe("keypad payment's VAT rate", () => {
     const id = await run.orThrow(
       createPayment({
         ...keypadPayment,
-        keypadTaxRateId: standard,
+        generalItem: { name: "Jídlo", taxRateId: standard },
         cashRegister: { accountId: cashRegisterAccountId },
       })
     )
@@ -266,7 +255,7 @@ describe("keypad payment's VAT rate", () => {
     await expect(evolu.loadQuery(linesOfPaymentQuery(id))).resolves.toEqual([])
   }, 15_000)
 
-  test("keeps no keypad rate on a payment of a bill", async () => {
+  test("keeps no general item on a payment of a bill", async () => {
     await using testEvolu = await createEvoluTest()
     const { evolu } = testEvolu
     const deps = {
@@ -293,7 +282,7 @@ describe("keypad payment's VAT rate", () => {
       createPayment({
         ...keypadPayment,
         billId,
-        keypadTaxRateId: standard,
+        generalItem: { name: "Jídlo", taxRateId: standard },
         cashRegister: { accountId: cashRegisterAccountId },
       })
     )

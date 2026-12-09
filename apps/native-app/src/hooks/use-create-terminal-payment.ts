@@ -10,7 +10,7 @@ import { useAtomValue, useStore } from "jotai"
 import { useCallback } from "react"
 import { accountAtom } from "../atoms/account.ts"
 import {
-  rateAskedForKeypadSaleAtom,
+  generalItemOfKeypadSaleAtom,
   terminalAmountInputAtom,
 } from "../atoms/terminal-amount.ts"
 import { nativeConsole } from "../core/native-runtime.ts"
@@ -58,7 +58,7 @@ export function useCreateTerminalPayment() {
             currency,
             tipAmount,
             canceledAt: null,
-            keypadTaxRateId: jotaiStore.get(rateAskedForKeypadSaleAtom),
+            generalItem: jotaiStore.get(generalItemOfKeypadSaleAtom),
             cardTerminalLinked: isSwitchioSupported(),
           })
         )
@@ -71,7 +71,7 @@ export function useCreateTerminalPayment() {
         preloadPaymentWait(result.value)
         if (billId === null) {
           jotaiStore.set(terminalAmountInputAtom, "")
-          jotaiStore.set(rateAskedForKeypadSaleAtom, null)
+          jotaiStore.set(generalItemOfKeypadSaleAtom, null)
         }
         const leave = fromTipScreen ? router.replace : router.push
         leave({

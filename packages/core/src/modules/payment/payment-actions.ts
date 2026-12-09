@@ -87,8 +87,7 @@ import {
   assertHasSparkIdentifier,
   type WithSparkDetails,
 } from "../shared/spark-details.ts"
-import { keypadSaleLineName } from "../tax-document/tax-document-line-utils.ts"
-import type { TaxRateId } from "../tax-rate/tax-rate-types.ts"
+import type { ChosenGeneralItem } from "../tax-document/tax-document-line-utils.ts"
 import type {
   PaymentRow,
   payment,
@@ -287,13 +286,14 @@ const loadItemOfKeypadSale =
   ({
     goods,
     currency,
-    rateAskedAtTheKeypad,
+    generalItem,
   }: {
     readonly goods: Integer
     readonly currency: FiatCurrency
-    readonly rateAskedAtTheKeypad: TaxRateId | null
+    readonly generalItem: ChosenGeneralItem | null
   }): Task<ItemRow | null, never, EvoluDep> =>
   async (run) => {
+    if (generalItem === null) return ok(null)
     const [[legalEntity], [settings]] = await Promise.all([
       run.deps.evolu.loadQuery(legalEntityQuery),
       run.deps.evolu.loadQuery(settingsQuery),
@@ -302,11 +302,11 @@ const loadItemOfKeypadSale =
     return ok(
       createStandaloneItemSnapshot({
         catalogItemId: null,
-        name: NonEmptyString255(keypadSaleLineName),
+        name: NonEmptyString255(generalItem.name),
         description: null,
         currency,
         unitAmount: goods,
-        taxRateId: rateAskedAtTheKeypad ?? settings?.keypadTaxRateId ?? null,
+        taxRateId: generalItem.taxRateId,
       })
     )
   }
@@ -317,7 +317,7 @@ export const createPayment =
     spark,
     iban,
     cardTerminalLinked = false,
-    keypadTaxRateId = null,
+    generalItem = null,
     ...input
   }: InsertValues<typeof payment> & {
     readonly cashRegister?: Omit<InsertValues<typeof paymentCashRegister>, "id">
@@ -330,7 +330,7 @@ export const createPayment =
      * browser, the PWA and the CLI.
      */
     readonly cardTerminalLinked?: boolean
-    readonly keypadTaxRateId?: TaxRateId | null
+    readonly generalItem?: ChosenGeneralItem | null
   }): Task<PaymentId, CreatePaymentError, EvoluDep & EvoluOwnerDep & DateDep> =>
   async (run) => {
     assertHasSparkIdentifier(
@@ -368,7 +368,7 @@ export const createPayment =
             loadItemOfKeypadSale({
               goods: paymentGoodsTotal,
               currency: input.currency,
-              rateAskedAtTheKeypad: keypadTaxRateId,
+              generalItem,
             })
           )
         : null,

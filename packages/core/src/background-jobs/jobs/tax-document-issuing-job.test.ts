@@ -18,10 +18,7 @@ import {
   setCardSwitchioManualConfirm,
 } from "../../modules/account/account-actions.ts"
 import { createQerkoPaymentAccountId } from "../../modules/account/account-utils.ts"
-import {
-  setKeypadTaxRate,
-  updateSettings,
-} from "../../modules/app-settings/app-settings-actions.ts"
+import { updateSettings } from "../../modules/app-settings/app-settings-actions.ts"
 import {
   addCatalogItemToBill,
   addManualAmountToBill,
@@ -98,6 +95,7 @@ import {
 } from "../../modules/tax-document/tax-document-actions.ts"
 import { pragueDay } from "../../modules/tax-document/tax-document-content-utils.ts"
 import { holdingsOf } from "../../modules/tax-document/tax-document-holding-utils.ts"
+import type { ChosenGeneralItem } from "../../modules/tax-document/tax-document-line-utils.ts"
 import { createTaxDocumentId } from "../../modules/tax-document/tax-document-number-utils.ts"
 import {
   paymentDocumentFactsQuery,
@@ -559,9 +557,10 @@ describe("tax document issuing job: who issues", () => {
 describe("tax document issuing job: where documents are issued", () => {
   const settledPayment = async (
     context: EetTestContext,
-    amount = 6_500
+    amount = 6_500,
+    generalItem?: ChosenGeneralItem
   ): Promise<PaymentId> => {
-    const paymentId = await createTestPayment(context, { amount })
+    const paymentId = await createTestPayment(context, { amount, generalItem })
     await settleInCash(context, paymentId)
     return paymentId
   }
@@ -642,9 +641,9 @@ describe("tax document issuing job: where documents are issued", () => {
         isDefault: true,
       })
     )
-    await run.ok(setKeypadTaxRate(standard))
-    const aboveLimit = await settledPayment(context, 1_240_000)
-    const atTheRate = await settledPayment(context, 12_000)
+    const alcohol = { name: "Alkoholické nápoje", taxRateId: standard }
+    const aboveLimit = await settledPayment(context, 1_240_000, alcohol)
+    const atTheRate = await settledPayment(context, 12_000, alcohol)
 
     await expect
       .poll(() => documentsOf(context, atTheRate))
@@ -652,7 +651,7 @@ describe("tax document issuing job: where documents are issued", () => {
         {
           content: {
             kind: "simplifiedTaxDocument",
-            lines: [{ name: "Zboží a služby", ratePercentage: 2100 }],
+            lines: [{ name: "Alkoholické nápoje", ratePercentage: 2100 }],
             recap: [{ base: 9_917, tax: 2_083, total: 12_000 }],
           },
         },
@@ -859,8 +858,10 @@ describe("tax document issuing job: an issued document never changes", () => {
         isDefault: true,
       })
     )
-    await run.ok(setKeypadTaxRate(standard))
-    const paymentId = await createTestPayment(context, { amount: 12_000 })
+    const paymentId = await createTestPayment(context, {
+      amount: 12_000,
+      generalItem: { name: "Alkoholické nápoje", taxRateId: standard },
+    })
     await settleInCash(context, paymentId)
     await expect.poll(() => documentsOf(context, paymentId)).toHaveLength(1)
     const [issued] = await documentsOf(context, paymentId)
@@ -1371,15 +1372,16 @@ describe("tax document issuing job: the buyer above 10 000 Kč", () => {
 
   const settledAboveTheLimit = async (
     context: EetTestContext,
-    { amount = 1_240_000, keypadRate = true } = {}
+    { amount = 1_240_000, soldAsGeneralItem = true } = {}
   ) => {
     await switchDocumentsOn(context, { vatPayer: true })
     const { standard } = await createRates(context)
-    if (keypadRate) {
-      await using run = testCreateRun(context.deps)
-      await run.ok(setKeypadTaxRate(standard))
-    }
-    const paymentId = await createTestPayment(context, { amount })
+    const paymentId = await createTestPayment(context, {
+      amount,
+      generalItem: soldAsGeneralItem
+        ? { name: "Alkoholické nápoje", taxRateId: standard }
+        : null,
+    })
     await settleInCash(context, paymentId)
     return { paymentId, standard }
   }
@@ -1501,7 +1503,7 @@ describe("tax document issuing job: the buyer above 10 000 Kč", () => {
   test("rates given over a buyer a newer app wrote keep what this app does not know of the buyer, and the document holds what it knows", async () => {
     await using context = await createEetTestContext()
     const { paymentId, standard } = await settledAboveTheLimit(context, {
-      keypadRate: false,
+      soldAsGeneralItem: false,
     })
     const lineRates = await ratesFor(context, paymentId, () => standard)
     const buyerOfANewerApp = { ...firma, branch: "Brno" }
@@ -1559,7 +1561,7 @@ describe("tax document issuing job: the buyer above 10 000 Kč", () => {
   test("a payment that also lacks a rate is issued by the device of the last input once both are given, with what each gave", async () => {
     await using context = await createEetTestContext()
     const { paymentId, standard } = await settledAboveTheLimit(context, {
-      keypadRate: false,
+      soldAsGeneralItem: false,
     })
     const lineRates = await ratesFor(context, paymentId, () => standard)
 
@@ -1611,11 +1613,10 @@ describe("tax document issuing job: the buyer above 10 000 Kč", () => {
     await using context = await createEetTestContext()
     await switchDocumentsOn(context, { vatPayer: true })
     const { standard } = await createRates(context)
-    await using run = testCreateRun(context.deps)
-    await run.ok(setKeypadTaxRate(standard))
     const paymentId = await createTestPayment(context, {
       amount: 1_030_000,
       tipAmount: 50_000,
+      generalItem: { name: "Alkoholické nápoje", taxRateId: standard },
     })
     await settleInCash(context, paymentId)
 
@@ -1997,9 +1998,10 @@ describe("tax document issuing job: staff names the items of a part payment", ()
     await using context = await createEetTestContext()
     await switchDocumentsOn(context, { vatPayer: true })
     const { standard } = await createRates(context)
-    await using run = testCreateRun(context.deps)
-    await run.ok(setKeypadTaxRate(standard))
-    const paymentId = await createTestPayment(context, { amount: 15_500 })
+    const paymentId = await createTestPayment(context, {
+      amount: 15_500,
+      generalItem: { name: "Alkoholické nápoje", taxRateId: standard },
+    })
     await settleInCash(context, paymentId)
 
     expect(
@@ -2023,7 +2025,7 @@ describe("tax document issuing job: staff names the items of a part payment", ()
     expect(await documentsOf(context, paymentId)).toMatchObject([
       {
         deviceId: context.deviceId,
-        content: { lines: [{ name: "Zboží a služby", quantity: 1 }] },
+        content: { lines: [{ name: "Alkoholické nápoje", quantity: 1 }] },
       },
     ])
     const [line] =
@@ -2672,8 +2674,10 @@ describe("the documents overview", () => {
     )
     const withoutRate = await createTestPayment(context, { amount: 6_500 })
     await settleInCash(context, withoutRate)
-    await run.ok(setKeypadTaxRate(standard))
-    const due = await createTestPayment(context, { amount: 6_500 })
+    const due = await createTestPayment(context, {
+      amount: 6_500,
+      generalItem: { name: "Alkoholické nápoje", taxRateId: standard },
+    })
     await settleInCash(context, due)
 
     expect(await run.ok(loadDocumentsOverview(new Map()))).toEqual({
@@ -3236,9 +3240,10 @@ describe("tax document issuing job: corrective documents", () => {
     await using context = await createEetTestContext()
     await switchDocumentsOn(context, { vatPayer: true })
     const { standard } = await createRates(context)
-    await using run = testCreateRun(context.deps)
-    await run.ok(setKeypadTaxRate(standard))
-    const paymentId = await createTestPayment(context, { amount: 1_240_000 })
+    const paymentId = await createTestPayment(context, {
+      amount: 1_240_000,
+      generalItem: { name: "Alkoholické nápoje", taxRateId: standard },
+    })
     await settleInCash(context, paymentId)
     const refundId = await refundByAmount(context, paymentId, 100_000, phone)
     await runOn(context, phone, issueDueTaxDocuments())
@@ -3515,8 +3520,10 @@ describe("tax document issuing job: corrective documents", () => {
     await switchDocumentsOn(context, { vatPayer: true })
     const { standard } = await createRates(context)
     await using run = testCreateRun(context.deps)
-    await run.ok(setKeypadTaxRate(standard))
-    const paymentId = await createTestPayment(context, { amount: 12_100 })
+    const paymentId = await createTestPayment(context, {
+      amount: 12_100,
+      generalItem: { name: "Alkoholické nápoje", taxRateId: standard },
+    })
     await settleInCash(context, paymentId)
     await runOn(context, context.deviceId, issueTaxDocument(paymentId))
     const [line] = await context.deps.evolu.loadQuery(
@@ -3538,7 +3545,9 @@ describe("tax document issuing job: corrective documents", () => {
       {
         content: {
           corrects: "lines",
-          lines: [{ name: "Zboží a služby", quantity: -1, amount: -12_100 }],
+          lines: [
+            { name: "Alkoholické nápoje", quantity: -1, amount: -12_100 },
+          ],
           recap: [{ ratePercentage: 2100, total: -12_100 }],
           total: -12_100,
         },

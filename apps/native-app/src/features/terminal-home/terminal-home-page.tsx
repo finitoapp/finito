@@ -1,5 +1,5 @@
 import { sqliteTrue } from "@evolu/common"
-import { askTaxRateAtom } from "@payky/app-shared/tax-rate-prompt"
+import { askGeneralItemAtom } from "@payky/app-shared/tax-rate-prompt"
 import {
   findOwnerRelays,
   initialSyncIdleLimitMs,
@@ -25,7 +25,7 @@ import { useTheme, View, XStack, YStack } from "tamagui"
 import { accountAtom } from "../../atoms/account.ts"
 import { evoluAtom } from "../../atoms/evolu.ts"
 import {
-  rateAskedForKeypadSaleAtom,
+  generalItemOfKeypadSaleAtom,
   terminalAmountInputAtom,
 } from "../../atoms/terminal-amount.ts"
 import { LoadingView } from "../../components/loading-view.tsx"
@@ -189,19 +189,19 @@ function TerminalPaymentKeypadLoader({
   const { t } = useTranslation()
   const createTerminalPayment = useCreateTerminalPayment()
   const loadRatesAsked = useLoadRatesAskedAtTheTill()
-  const askTaxRate = useSetAtom(askTaxRateAtom)
-  const setRateAskedForSale = useSetAtom(rateAskedForKeypadSaleAtom)
+  const askGeneralItem = useSetAtom(askGeneralItemAtom)
+  const setGeneralItemOfSale = useSetAtom(generalItemOfKeypadSaleAtom)
 
   const charge = async (amount: NonNegativeInteger): Promise<boolean> => {
-    const asksForSaleRate = (await loadRatesAsked()).ofKeypadSale
-    const saleRate = asksForSaleRate
-      ? await askTaxRate({
+    const asksForGeneralItem = (await loadRatesAsked()).ofItems
+    const generalItem = asksForGeneralItem
+      ? await askGeneralItem({
           title: t("taxRatePrompt.keypad.title"),
           description: t("taxRatePrompt.keypad.description"),
         })
       : null
-    if (asksForSaleRate && saleRate === null) return false
-    setRateAskedForSale(saleRate)
+    if (asksForGeneralItem && generalItem === null) return false
+    setGeneralItemOfSale(generalItem)
 
     if (tipsEnabled) {
       router.push({
