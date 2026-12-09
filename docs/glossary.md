@@ -62,6 +62,10 @@ where it is specified; the specification wins over this page.
 - **Item** (`item`) — an immutable snapshot of what was sold (name, price,
   tax rate) that bill lines point at. Its `catalogItemId` is null for a
   manual amount or a tip.
+- **General item** — what a keypad sale is sold as on an account that asks
+  for VAT rates: "Jídlo", "Nealkoholické nápoje" or "Alkoholické nápoje", a
+  name and a VAT percentage that the sale's item takes
+  (`docs/decisions/payment/0038`). Not a catalog item, nor a category.
 - **Discount** — a catalog item priced below zero, a fixed amount taken off
   the bill and sold like any other item (`docs/decisions/catalog/0002`). It
   has no VAT rate: before VAT is counted it is spread over the bill's goods

@@ -10,7 +10,7 @@ import { useStore } from "jotai"
 import { useCallback } from "react"
 import { accountAtom } from "@/atoms/account.ts"
 import {
-  rateAskedForKeypadSaleAtom,
+  generalItemOfKeypadSaleAtom,
   terminalAmountInputAtom,
 } from "@/atoms/terminal-amount.ts"
 import { useConsole } from "@/hooks/use-console.ts"
@@ -64,7 +64,7 @@ export function useCreateTerminalPayment() {
             currency,
             tipAmount,
             canceledAt: null,
-            keypadTaxRateId: jotaiStore.get(rateAskedForKeypadSaleAtom),
+            generalItem: jotaiStore.get(generalItemOfKeypadSaleAtom),
             cardTerminalLinked: isCardTerminalLinked(),
           })
         )
@@ -76,7 +76,7 @@ export function useCreateTerminalPayment() {
 
         if (billId === null) {
           jotaiStore.set(terminalAmountInputAtom, "")
-          jotaiStore.set(rateAskedForKeypadSaleAtom, null)
+          jotaiStore.set(generalItemOfKeypadSaleAtom, null)
         }
         await navigate({
           to: "/payment/$paymentId",

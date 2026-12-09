@@ -233,9 +233,12 @@ export const enCommon = {
   "taxRatePrompt.line.title": "VAT rate of the item",
   "taxRatePrompt.line.description":
     "{name} has no VAT rate in the catalog. Choose the rate it is sold at.",
-  "taxRatePrompt.keypad.title": "VAT rate of the sale",
+  "taxRatePrompt.keypad.title": "Kind of goods",
   "taxRatePrompt.keypad.description":
-    "No VAT rate is set for keypad sales. Choose the rate of this sale.",
+    "Choose what this sale was. It names the sale on its document and sets its VAT rate.",
+  "taxRatePrompt.generalItem.food": "Food",
+  "taxRatePrompt.generalItem.nonAlcoholicDrinks": "Non-alcoholic drinks",
+  "taxRatePrompt.generalItem.alcoholicDrinks": "Alcoholic drinks",
   "taxRatePrompt.noRates": "Add a VAT rate in Settings first.",
   "taxRatePrompt.cancel": "Cancel",
 } as const

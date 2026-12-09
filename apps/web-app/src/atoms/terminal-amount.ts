@@ -1,4 +1,4 @@
-import type { TaxRateId } from "@payky/core/modules/tax-rate/tax-rate-types"
+import type { ChosenGeneralItem } from "@payky/core/modules/tax-document/tax-document-line-utils"
 import { atom, type SetStateAction } from "jotai"
 import { evoluCounterAtom } from "@/atoms/evolu-counter.ts"
 
@@ -34,22 +34,22 @@ export const terminalAmountInputAtom = atom(
   }
 )
 
-const keypadSaleRateDraftAtom = atom<{
+const keypadSaleDraftAtom = atom<{
   readonly accountVersion: number
-  readonly taxRateId: TaxRateId | null
-}>({ accountVersion: 0, taxRateId: null })
+  readonly generalItem: ChosenGeneralItem | null
+}>({ accountVersion: 0, generalItem: null })
 
-export const rateAskedForKeypadSaleAtom = atom(
+export const generalItemOfKeypadSaleAtom = atom(
   (get) => {
-    const draft = get(keypadSaleRateDraftAtom)
+    const draft = get(keypadSaleDraftAtom)
     return draft.accountVersion === get(evoluCounterAtom)
-      ? draft.taxRateId
+      ? draft.generalItem
       : null
   },
-  (get, set, taxRateId: TaxRateId | null) => {
-    set(keypadSaleRateDraftAtom, {
+  (get, set, generalItem: ChosenGeneralItem | null) => {
+    set(keypadSaleDraftAtom, {
       accountVersion: get(evoluCounterAtom),
-      taxRateId,
+      generalItem,
     })
   }
 )

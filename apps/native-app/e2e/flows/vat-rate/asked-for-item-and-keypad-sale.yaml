@@ -100,7 +100,7 @@ tags: [vat-rate]
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:
-      PATTERN: Reduced rate \(12%\)
+      PATTERN: ${output.re(output.t["taxRatePrompt.generalItem.food"])} \(12%\)
 - extendedWaitUntil:
     visible: ${output.t["paymentTip.title"]}
     timeout: 15000

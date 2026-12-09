@@ -20,6 +20,9 @@ import {
 const cake = "Domácí koláč"
 const espresso = "Espresso"
 const reducedRate = "Reduced rate (12%)"
+const food = `${translate("en", "taxRatePrompt.generalItem.food")} (12%)`
+const nonAlcoholicDrinks = `${translate("en", "taxRatePrompt.generalItem.nonAlcoholicDrinks")} (12%)`
+const alcoholicDrinks = `${translate("en", "taxRatePrompt.generalItem.alcoholicDrinks")} (21%)`
 
 const rateQuestion = (page: Page) => page.getByRole("alertdialog")
 
@@ -126,7 +129,7 @@ test("a VAT payer that issues documents is asked for the rate of an item without
     ).toHaveCount(1)
   })
 
-  await test.step("a keypad sale asks while no keypad rate is set, and a dismissed question charges nothing", async () => {
+  await test.step("a keypad sale asks what was sold, and a dismissed question charges nothing", async () => {
     await gotoHome(page)
     await page
       .getByRole("button", { name: translate("en", "nav.numpad") })
@@ -138,6 +141,12 @@ test("a VAT payer that issues documents is asked for the rate of an item without
     await expect(rateQuestion(page)).toContainText(
       translate("en", "taxRatePrompt.keypad.title")
     )
+    await expect(rateQuestion(page).getByRole("button")).toHaveText([
+      food,
+      nonAlcoholicDrinks,
+      alcoholicDrinks,
+      translate("en", "taxRatePrompt.cancel"),
+    ])
     await rateQuestion(page)
       .getByRole("button", { name: translate("en", "taxRatePrompt.cancel") })
       .click()
@@ -148,7 +157,7 @@ test("a VAT payer that issues documents is asked for the rate of an item without
     await page
       .getByRole("button", { name: translate("en", "home.pay") })
       .click()
-    await rateQuestion(page).getByRole("button", { name: reducedRate }).click()
+    await rateQuestion(page).getByRole("button", { name: food }).click()
     await tipStep(page).waitFor()
     await page
       .getByRole("button", { name: translate("en", "paymentTip.none") })
@@ -162,7 +171,7 @@ test("a VAT payer that issues documents is asked for the rate of an item without
     ).resolves.toEqual({ payment: "Reduced rate", setting: null })
   })
 
-  await test.step("with a keypad rate set the keypad charges without asking", async () => {
+  await test.step("with a keypad rate set the keypad still asks what was sold", async () => {
     await gotoPage(page, "/settings/tax-rates", "en", "settings.taxRates.title")
     await pickInlineOption(
       page,
@@ -177,8 +186,10 @@ test("a VAT payer that issues documents is asked for the rate of an item without
     await page
       .getByRole("button", { name: translate("en", "home.pay") })
       .click()
+    await rateQuestion(page)
+      .getByRole("button", { name: alcoholicDrinks })
+      .click()
     await tipStep(page).waitFor()
-    await expect(rateQuestion(page)).toHaveCount(0)
   })
 
   await test.step("the sale's item is refunded as an item, and the refund's corrective document lists it", async () => {
@@ -190,11 +201,11 @@ test("a VAT payer that issues documents is asked for the rate of an item without
       .getByTestId("payment-paid-panel")
       .getByRole("button", { name: translate("en", "paymentWait.detail") })
       .click()
-    await refundFromPaymentDetail(page, "en", { items: ["Zboží a služby"] })
+    await refundFromPaymentDetail(page, "en", { items: ["Alkoholické nápoje"] })
     await page.getByTestId("payment-detail-refund").click()
 
     await expect(page.getByTestId("refund-detail-document")).toContainText(
-      /Zboží a služby[\s\S]*-120,00/u
+      /Alkoholické nápoje[\s\S]*-120,00/u
     )
   })
 })

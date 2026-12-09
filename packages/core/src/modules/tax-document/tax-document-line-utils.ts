@@ -6,7 +6,12 @@ import {
   NonNegativeInteger,
   PositiveNumber,
 } from "../shared/schema.ts"
-import type { TaxRateId } from "../tax-rate/tax-rate-types.ts"
+import type { TaxRateRow } from "../tax-rate/tax-rate.ts"
+import {
+  type TaxRateId,
+  TaxRatePercentage,
+} from "../tax-rate/tax-rate-types.ts"
+import { findActiveTaxRateByPercentage } from "../tax-rate/tax-rate-utils.ts"
 import type {
   DocumentLine,
   DocumentTipLine,
@@ -16,6 +21,33 @@ import type {
 } from "./tax-document-types.ts"
 
 export const keypadSaleLineName = "Zboží a služby"
+
+const generalItems = [
+  { key: "food", name: "Jídlo", rate: TaxRatePercentage(1200) },
+  {
+    key: "nonAlcoholicDrinks",
+    name: "Nealkoholické nápoje",
+    rate: TaxRatePercentage(1200),
+  },
+  {
+    key: "alcoholicDrinks",
+    name: "Alkoholické nápoje",
+    rate: TaxRatePercentage(2100),
+  },
+] as const
+
+export interface ChosenGeneralItem {
+  readonly name: string
+  readonly taxRateId: TaxRateId
+}
+
+export const offeredGeneralItems = (
+  taxRates: ReadonlyArray<Pick<TaxRateRow, "id" | "rate" | "deactivatedAt">>
+) =>
+  generalItems.flatMap((item) => {
+    const taxRateId = findActiveTaxRateByPercentage(taxRates, item.rate)
+    return taxRateId === undefined ? [] : [{ ...item, taxRateId }]
+  })
 
 export interface FrozenLine {
   readonly itemId: ItemId

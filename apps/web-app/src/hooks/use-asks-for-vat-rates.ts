@@ -24,10 +24,6 @@ export function useLoadRatesAskedAtTheTill() {
       evolu.loadQuery(legalEntityQuery),
       evolu.loadQuery(settingsQuery),
     ])
-    const ofItems = asksForVatRates(legalEntity, settings)
-    return {
-      ofItems,
-      ofKeypadSale: ofItems && (settings?.keypadTaxRateId ?? null) === null,
-    }
+    return { ofItems: asksForVatRates(legalEntity, settings) }
   }, [evolu])
 }

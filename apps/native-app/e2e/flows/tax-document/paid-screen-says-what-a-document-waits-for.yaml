@@ -38,7 +38,7 @@ tags: [tax-document, receipt-printer]
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:
-      PATTERN: Standard rate \(21%\)
+      PATTERN: ${output.re(output.t["taxRatePrompt.generalItem.alcoholicDrinks"])} \(21%\)
 - extendedWaitUntil:
     visible: ${output.t["paymentTip.title"]}
     timeout: 15000

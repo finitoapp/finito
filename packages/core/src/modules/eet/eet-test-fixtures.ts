@@ -46,6 +46,7 @@ import {
   NonNegativeInteger,
   TimestampMs,
 } from "../shared/schema.ts"
+import type { ChosenGeneralItem } from "../tax-document/tax-document-line-utils.ts"
 import {
   enableEet,
   saveEetEstablishmentId,
@@ -196,12 +197,14 @@ export const createTestPayment = async (
     tipAmount = 0,
     currency = "CZK",
     billId = null,
+    generalItem = null,
   }: {
     readonly deviceId?: DeviceId | null
     readonly amount?: number
     readonly tipAmount?: number
     readonly currency?: FiatCurrency
     readonly billId?: BillId | null
+    readonly generalItem?: ChosenGeneralItem | null
   } = {}
 ): Promise<PaymentId> => {
   await using run = testCreateRun(context.deps)
@@ -215,6 +218,7 @@ export const createTestPayment = async (
       tipAmount: NonNegativeInteger(tipAmount),
       canceledAt: null,
       expiresAt: null,
+      generalItem,
     })
   )
 }

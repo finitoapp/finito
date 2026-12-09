@@ -1,10 +1,11 @@
 import {
   answerTaxRatePromptAtom,
   dismissTaxRatePromptsAtom,
+  type TaxRatePrompt,
   taxRatePromptQueueAtom,
 } from "@payky/app-shared/tax-rate-prompt"
+import { offeredGeneralItems } from "@payky/core/modules/tax-document/tax-document-line-utils"
 import { activeTaxRatesQuery } from "@payky/core/modules/tax-rate/tax-rate-queries"
-import type { TaxRateId } from "@payky/core/modules/tax-rate/tax-rate-types"
 import { formatTaxRateLabel } from "@payky/core/modules/tax-rate/tax-rate-utils"
 import { usePathname } from "expo-router"
 import { useAtomValue, useSetAtom } from "jotai"
@@ -33,8 +34,8 @@ export function TaxRatePromptHost() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: accountVersion and pathname are the triggers
   useEffect(() => dismissAll, [accountVersion, pathname, dismissAll])
 
-  const answerAsked = (taxRateId: TaxRateId | null) => {
-    if (asked !== undefined) answer({ prompt: asked, taxRateId })
+  const answerAsked: TaxRatePrompt["resolve"] = (taxRateId, generalItem) => {
+    if (asked !== undefined) answer({ prompt: asked, taxRateId, generalItem })
   }
 
   return (
@@ -51,7 +52,10 @@ export function TaxRatePromptHost() {
             <AlertDialogDescription>{asked.description}</AlertDialogDescription>
           </AlertDialogHeader>
           <Suspense fallback={null}>
-            <TaxRateChoices onChoose={answerAsked} />
+            <TaxRateChoices
+              asksGeneralItem={asked.asksGeneralItem}
+              onChoose={answerAsked}
+            />
           </Suspense>
         </AlertDialogContent>
       )}
@@ -60,26 +64,41 @@ export function TaxRatePromptHost() {
 }
 
 function TaxRateChoices({
+  asksGeneralItem,
   onChoose,
-}: {
-  readonly onChoose: (taxRateId: TaxRateId | null) => void
+}: Pick<TaxRatePrompt, "asksGeneralItem"> & {
+  readonly onChoose: TaxRatePrompt["resolve"]
 }) {
   const { t } = useTranslation()
   const { data: taxRates } = useEvoluQuery(activeTaxRatesQuery)
+  const choices = asksGeneralItem
+    ? offeredGeneralItems(taxRates).map((item) => ({
+        key: item.key,
+        label: formatTaxRateLabel({
+          name: t(`taxRatePrompt.generalItem.${item.key}`),
+          rate: item.rate,
+        }),
+        choose: () => onChoose(null, item),
+      }))
+    : taxRates.map((taxRate) => ({
+        key: taxRate.id,
+        label: formatTaxRateLabel(taxRate),
+        choose: () => onChoose(taxRate.id),
+      }))
 
   return (
     <YStack gap={8}>
-      {taxRates.length === 0 ? (
+      {choices.length === 0 ? (
         <AlertDialogDescription>
           {t("taxRatePrompt.noRates")}
         </AlertDialogDescription>
       ) : null}
-      {taxRates.map((taxRate) => (
+      {choices.map((choice) => (
         <AlertDialogAction
-          key={taxRate.id}
+          key={choice.key}
           size="lg"
-          label={formatTaxRateLabel(taxRate)}
-          onPress={() => onChoose(taxRate.id)}
+          label={choice.label}
+          onPress={choice.choose}
         />
       ))}
       <AlertDialogCancel

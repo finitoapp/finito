@@ -2,7 +2,11 @@ import { createIdFromString } from "@evolu/common"
 import { describe, expect, test } from "vitest"
 
 import type { ItemId } from "../item/item-types.ts"
-import type { TaxRateId } from "../tax-rate/tax-rate-types.ts"
+import { TimestampMs } from "../shared/schema.ts"
+import {
+  type TaxRateId,
+  TaxRatePercentage,
+} from "../tax-rate/tax-rate-types.ts"
 import {
   choicesAreWellFormed,
   type FrozenLine,
@@ -13,6 +17,7 @@ import {
   namedItemsFit,
   namedLines,
   netOfNamedItems,
+  offeredGeneralItems,
   type PaidLines,
   paidLinesAddUpTo,
   withGivenRates,
@@ -382,5 +387,27 @@ describe("withGivenRates", () => {
       withGivenRates(paid, [{ itemId: null, taxRateId: reduced }]).goods
     ).toMatchObject([{ name: "Zboží a služby", taxRateId: reduced }])
     expect(withGivenRates(paid, []).goods).toMatchObject([{ taxRateId: null }])
+  })
+})
+
+describe("offeredGeneralItems", () => {
+  test("offers a general item only while the account has an active rate of its percentage", () => {
+    const rate = (id: TaxRateId, percentage: number, active = true) => ({
+      id,
+      rate: TaxRatePercentage(percentage),
+      deactivatedAt: active ? null : TimestampMs(1),
+    })
+
+    expect(
+      offeredGeneralItems([rate(reduced, 1200), rate(standard, 2100)])
+    ).toMatchObject([
+      { name: "Jídlo", taxRateId: reduced },
+      { name: "Nealkoholické nápoje", taxRateId: reduced },
+      { name: "Alkoholické nápoje", taxRateId: standard },
+    ])
+    expect(
+      offeredGeneralItems([rate(reduced, 1200, false), rate(standard, 2100)])
+    ).toMatchObject([{ name: "Alkoholické nápoje", taxRateId: standard }])
+    expect(offeredGeneralItems([rate(standard, 1000)])).toEqual([])
   })
 })
