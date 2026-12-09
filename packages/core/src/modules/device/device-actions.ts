@@ -14,7 +14,6 @@ import { encodePermissions } from "../access/access-utils.ts"
 import type { EvoluDep } from "../shared/evolu-deps.ts"
 import { runMutationWithCompletion } from "../shared/evolu-utils.ts"
 import { NonEmptyString255, TimestampMs } from "../shared/schema.ts"
-import type { SeriesCode } from "../tax-document/tax-document-types.ts"
 import { deviceByIdQuery } from "./device-queries.ts"
 import type { DeviceId } from "./device-types.ts"
 
@@ -116,17 +115,6 @@ export const setDeviceDefaultPermissions =
     )
     return ok()
   }
-
-export const setDeviceDocumentSeriesCode = (
-  evolu: EvoluDep["evolu"],
-  device: {
-    readonly id: DeviceId
-    readonly documentSeriesCode: SeriesCode
-  },
-  options: MutationOptions
-): void => {
-  evolu.update("device", device, options)
-}
 
 export const renameDevice =
   ({

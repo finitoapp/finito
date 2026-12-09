@@ -14,13 +14,6 @@ export const TaxDocumentInputIdRaw = id("TaxDocumentInput")
 export const TaxDocumentInputId = standardSchemaToZod(TaxDocumentInputIdRaw)
 export type TaxDocumentInputId = typeof TaxDocumentInputIdRaw.Output
 
-export const SeriesCodeSchema = z
-  .string()
-  .regex(/^[0-9A-HJKMNP-TV-Z]{4}$/u)
-  .brand<"SeriesCode">()
-export type SeriesCode = z.output<typeof SeriesCodeSchema>
-export const SeriesCode = SeriesCodeSchema.decode
-
 const SaleDocumentKindSchema = z.enum([
   "simplifiedTaxDocument",
   "receipt",

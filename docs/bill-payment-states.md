@@ -313,7 +313,7 @@ above 10 000 Kč given on the payment detail, is owned by the device on which
 staff last gave it ([`tax-document/0012`](decisions/tax-document/)). When the owner has not
 issued a document 10 minutes after the settlement and after staff last gave
 something for it, and a minute after a device saw that it can be issued,
-that device offers to issue it at staff's press, in its own series. The
+that device offers to issue it at staff's press. The
 owner offers it too, and a payment the CLI created waits for that press
 ([`tax-document/0013`](decisions/tax-document/)).
 

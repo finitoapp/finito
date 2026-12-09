@@ -215,11 +215,10 @@ where it is specified; the specification wins over this page.
   "Daňový doklad" names: its name, its sídlo and its DIČ, which staff types
   or the form fills from ARES by the buyer's IČO. The IČO only finds it and
   is never kept. Not the **guest**, who pays and may be no business at all.
-- **Series code** (`device.documentSeriesCode`, `SeriesCode`) — the four
-  Crockford characters a device numbers its documents under, as in
-  `K7QM-2027-000042`: the code, the year of issue and a serial that starts
-  at 1 each year (`docs/decisions/tax-document/0004`). Not the **payment
-  number series**, which formats a payment's number for the whole account.
+- **Document number** ("Číslo" on the document) — a document's evidenční
+  číslo, as in `2027-000042`: the year of issue and a serial of the account
+  that starts at 1 each year (`docs/decisions/tax-document/0004`). Not the
+  **payment number**, which the payment number series formats.
 - **A payment's goods** vs **a document's goods total** — a payment's goods
   are its `amount` less its `tipAmount`, and they include the bill's tip
   lines, which are lines of the bill like any other

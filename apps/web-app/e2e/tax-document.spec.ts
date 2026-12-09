@@ -97,7 +97,7 @@ test("a VAT payer's cash payment gets a simplified tax document, read on the pay
     const card = documentCard(page)
 
     await expect(card).toContainText("Zjednodušený daňový doklad")
-    await expect(card).toContainText(/[0-9A-HJKMNP-TV-Z]{4}-\d{4}-000001/)
+    await expect(card).toContainText(/\d{4}-000001/)
     await expect(card).toContainText("DIČ: CZ25596641")
     await expect(card).toContainText(/21 %\s*53,72\s*11,28\s*65,00/)
     await expect(card).toContainText(/12 %\s*80,36\s*9,64\s*90,00/)
@@ -319,7 +319,7 @@ test("a VAT payer's 25 000 Kč payment issued without a buyer gets a receipt tha
   })
 })
 
-const documentNumber = /[0-9A-HJKMNP-TV-Z]{4}-\d{4}-\d{6}/u
+const documentNumber = /\d{4}-\d{6}/u
 
 async function openTheOnlyRefund(page: Page): Promise<void> {
   const row = page.getByTestId("payment-detail-refund")

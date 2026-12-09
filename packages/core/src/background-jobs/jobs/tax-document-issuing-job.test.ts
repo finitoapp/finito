@@ -98,10 +98,7 @@ import {
 } from "../../modules/tax-document/tax-document-actions.ts"
 import { pragueDay } from "../../modules/tax-document/tax-document-content-utils.ts"
 import { holdingsOf } from "../../modules/tax-document/tax-document-holding-utils.ts"
-import {
-  createTaxDocumentId,
-  deriveSeriesCode,
-} from "../../modules/tax-document/tax-document-number-utils.ts"
+import { createTaxDocumentId } from "../../modules/tax-document/tax-document-number-utils.ts"
 import {
   paymentDocumentFactsQuery,
   taxDocumentsByPaymentIdQuery,
@@ -334,9 +331,7 @@ describe("tax document issuing job: who issues", () => {
           serial: 1,
           content: {
             kind: "receipt",
-            number: expect.stringMatching(
-              /^[0-9A-HJKMNP-TV-Z]{4}-2026-000001$/u
-            ),
+            number: "2026-000001",
             goodsTotal: 6_500,
             paymentMethod: "cash",
           },
@@ -688,7 +683,7 @@ describe("tax document issuing job: where documents are issued", () => {
 })
 
 describe("tax document issuing job: numbers", () => {
-  test("two devices number from two series", async () => {
+  test("two devices number from one series", async () => {
     await using context = await createEetTestContext()
     await switchDocumentsOn(context)
     await using _till = await startJob(context)
@@ -700,19 +695,16 @@ describe("tax document issuing job: numbers", () => {
       amount: 6_500,
     })
     await settleInCash(context, onTill)
+    await expect.poll(() => documentsOf(context, onTill)).toHaveLength(1)
     await settleInCash(context, onTablet, { deviceId: tablet })
 
-    await expect.poll(() => documentsOf(context, onTill)).toHaveLength(1)
     await expect.poll(() => documentsOf(context, onTablet)).toHaveLength(1)
     const [[tillDocument], [tabletDocument]] = await Promise.all([
       documentsOf(context, onTill),
       documentsOf(context, onTablet),
     ])
-    expect(tillDocument?.serial).toBe(1)
-    expect(tabletDocument?.serial).toBe(1)
-    expect(tillDocument?.content?.number.slice(0, 4)).not.toBe(
-      tabletDocument?.content?.number.slice(0, 4)
-    )
+    expect(tillDocument?.content?.number).toBe("2026-000001")
+    expect(tabletDocument?.content?.number).toBe("2026-000002")
   }, 15_000)
 
   test("a device numbers in the order it issues and restarts at 1 in a new Prague year", async () => {
@@ -1423,7 +1415,7 @@ describe("tax document issuing job: the buyer above 10 000 Kč", () => {
         deviceId: phone,
         content: {
           kind: "fullTaxDocument",
-          number: `${deriveSeriesCode(phone, 0)}-2026-000001`,
+          number: "2026-000001",
           buyer: firma,
           lines: [{ unitAmountWithoutVat: 1_024_793, ratePercentage: 2100 }],
         },
@@ -2402,7 +2394,7 @@ describe("tax document issuing job: another device issues at staff's press", () 
     expect(await documentsOf(context, paymentId)).toMatchObject([
       {
         deviceId: phone,
-        content: { number: `${deriveSeriesCode(phone, 0)}-2026-000001` },
+        content: { number: "2026-000001" },
       },
     ])
   }, 15_000)
@@ -3173,7 +3165,7 @@ describe("tax document issuing job: corrective documents", () => {
         originalDocumentId: original.id,
         content: {
           kind: "correctiveTaxDocument",
-          number: `${deriveSeriesCode(phone, 0)}-2026-000001`,
+          number: "2026-000002",
           originalNumber: readDocumentContent(original.contentJson)?.number,
           reason: "refund",
           refundMethod: "cash",
@@ -3235,7 +3227,7 @@ describe("tax document issuing job: corrective documents", () => {
       {
         deviceId: phone,
         refundId,
-        content: { number: `${deriveSeriesCode(phone, 0)}-2026-000001` },
+        content: { number: "2026-000002" },
       },
     ])
   }, 15_000)
@@ -3527,7 +3519,7 @@ describe("tax document issuing job: cancelling a surplus document", () => {
       serial: PositiveInteger(7),
       contentJson: z.encode(TaxDocumentContentJson, {
         ...testNonPayerDocumentContent({
-          number: `${deriveSeriesCode(tablet, 0)}-2026-000007`,
+          number: "2026-000007",
           lines: [
             {
               itemId: null,
@@ -3585,8 +3577,8 @@ describe("tax document issuing job: cancelling a surplus document", () => {
         originalDocumentId: tablets,
         content: {
           kind: "refundReceipt",
-          number: `${deriveSeriesCode(phone, 0)}-2026-000001`,
-          originalNumber: `${deriveSeriesCode(tablet, 0)}-2026-000007`,
+          number: "2026-000008",
+          originalNumber: "2026-000007",
           reason: "duplicate",
           issuedOn: "2026-06-06",
           correctedOn: "2026-06-06",
@@ -3624,7 +3616,7 @@ describe("tax document issuing job: cancelling a surplus document", () => {
       contentJson: z.encode(
         TaxDocumentContentJson,
         testCorrectiveDocumentContent({
-          number: `${deriveSeriesCode(tablet, 0)}-2026-000008`,
+          number: "2026-000008",
           issuedOn: "2026-06-05",
           issuedAtTime: "23:00",
           reason: "duplicate",
@@ -4069,7 +4061,7 @@ describe("tax document issuing job: a tax document after a receipt without a buy
     const payment = await factsRowOf(context, paymentId)
     expect(readDocumentContent(taxDocument?.contentJson ?? "")).toMatchObject({
       kind: "fullTaxDocument",
-      number: `${deriveSeriesCode(tablet, 0)}-2026-000001`,
+      number: "2026-000002",
       replacedNumber: readSaleDocumentContent(receipt.contentJson)?.number,
       issuedOn: "2026-06-11",
       suppliedOn: pragueDay(new Date(payment.createdAt)),
@@ -4266,7 +4258,7 @@ describe("tax document issuing job: a tax document after a receipt without a buy
         originalDocumentId: taxDocumentId,
         content: {
           kind: "correctiveTaxDocument",
-          originalNumber: `${deriveSeriesCode(tablet, 0)}-2026-000001`,
+          originalNumber: "2026-000002",
           buyer: firma,
           lines: [{ name: "Svatební menu", quantity: -1, amount: -125_000 }],
           recap: [{ base: -103_306, tax: -21_694, total: -125_000 }],
