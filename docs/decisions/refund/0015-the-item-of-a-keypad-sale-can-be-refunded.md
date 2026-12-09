@@ -13,10 +13,11 @@ payment without one had no lines.
 A keypad sale of an account that asks for VAT rates now keeps one sold item
 with its name and rate as a line of its payment (payment/0038). That line is
 the payment's own: no other payment shares it. Refused as an item, the sale
-could only be refunded by amount, and a refund by amount issues a corrective
-document that names no item. The law does not ask for the items there while
-the document points at the original, but the merchant's books and an audit
-read them.
+could only be refunded by amount, and a refund by amount names its items on
+the corrective document only when it returns all the document lists or a
+part of its only item (tax-document/0017). The law does not ask for the items there while the
+document points at the original, but the merchant's books and an audit read
+them.
 
 ## Decision
 
@@ -29,7 +30,8 @@ line.
 ## Consequences
 
 A keypad sale has one line of quantity one, so its item comes back whole. A
-part of it is refunded by amount, and that corrective document names no item.
+part of it is refunded by amount, and that corrective document names the item
+as a part (tax-document/0017).
 
 ## Enforced by
 

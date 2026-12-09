@@ -3275,7 +3275,8 @@ describe("tax document issuing job: corrective documents", () => {
         content: {
           kind: "correctiveTaxDocument",
           buyer: { name: "Firma a.s." },
-          corrects: "partOfPayment",
+          corrects: "lines",
+          lines: [{ amount: -100_000, partOf: 1_240_000 }],
           recap: [{ base: -82_645, tax: -17_355, total: -100_000 }],
           total: -100_000,
           refundMethod: "other",
@@ -3386,6 +3387,11 @@ describe("tax document issuing job: corrective documents", () => {
     expect(await correctionsOf(context, paymentId)).toMatchObject([
       {
         content: {
+          corrects: "lines",
+          lines: expect.arrayContaining([
+            expect.objectContaining({ name: "Espresso", amount: -6_500 }),
+            expect.objectContaining({ name: "Croissant", amount: -9_040 }),
+          ]),
           recap: [
             { base: -5_372, tax: -1_128, total: -6_500 },
             { base: -8_071, tax: -969, total: -9_040 },

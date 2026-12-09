@@ -69,6 +69,13 @@ the merchant may have corrected its document outside the app.
     is the cash handed over, which a cash claim does not record: 155,00
     back of 155,00 paid with 200,00 corrects 110,00, and 155,40 rounded
     down to 155,00 and refunded in full leaves nothing stated.
+  - A refund by amount that takes back all the document lists, with no
+    correction before it, lists the document's lines with negative
+    quantity, as a duplicate cancel does (`tax-document/0018`). Any other
+    refund by amount of a document that lists one item lists the item as a
+    part, "část" with the amount, "z" and the line's whole amount, and
+    leaves its pieces to a later refund by items. Any other lists the one
+    row "Vrácení části platby".
   - At each rate a correction keeps the VAT its share splits into, moved
     just enough that neither the VAT nor the base passes what the rate
     still holds, and its base is the rest of its total. The correction
@@ -121,13 +128,14 @@ the merchant may have corrected its document outside the app.
 - **One moment for the account from which refunds are corrected.** Devices
   update at different times, so a refund an older device records after
   that moment would be corrected as well.
-- **Spreading a refund by amount over the lines.** A refund by amount cannot
-  say which goods came back. The difference per rate is what § 45 odst. 1
-  asks for.
+- **Spreading a refund by amount over the lines.** A refund by amount of a
+  part of a document of several items cannot say which goods came back. The
+  difference per rate is what § 45 odst. 1 asks for.
 
 ## Consequences
 
-- A refund by amount lists no items, only "Vrácení části platby".
+- A refund by amount of a part of a document of several items lists no
+  items, only "Vrácení části platby".
 - A corrective document can miss the 15 days of § 42 odst. 5 while its
   original still waits. The payment detail says what the original waits
   for.
@@ -163,6 +171,8 @@ the merchant may have corrected its document outside the app.
 - `packages/core/src/modules/tax-document/tax-document-correction-utils.test.ts > draftRefundCorrection > a refund of the tip corrects nothing`
 - `packages/core/src/modules/tax-document/tax-document-correction-utils.test.ts > draftRefundCorrection > 1 210 Kč by amount of the 12 400 Kč dinner corrects -1 000,00 / -210,00 / -1 210,00 and keeps its buyer`
 - `packages/core/src/modules/tax-document/tax-document-correction-utils.test.ts > draftRefundCorrection > 31 Kč by amount across 21 % and 12 % corrects -13,00 and -18,00`
+- `packages/core/src/modules/tax-document/tax-document-correction-utils.test.ts > draftRefundCorrection > a refund by amount of all the document lists takes back its lines, and after an earlier correction only the rest of the payment`
+- `packages/core/src/modules/tax-document/tax-document-correction-utils.test.ts > draftRefundCorrection > a part by amount of a one-item document lists the item as a part, and the item can still be refunded for the rest`
 - `packages/core/src/modules/tax-document/tax-document-correction-utils.test.ts > draftRefundCorrection > returns a line's share of its discount with it`
 - `packages/core/src/modules/tax-document/tax-document-correction-utils.test.ts > draftRefundCorrection > a refund by items after one by amount corrects no more than its line's rate still holds`
 - `packages/core/src/modules/tax-document/tax-document-correction-utils.test.ts > draftRefundCorrection > the kind follows the original, never the account: a tax document gets an Opravný daňový doklad and a receipt a Doklad o vrácení platby`

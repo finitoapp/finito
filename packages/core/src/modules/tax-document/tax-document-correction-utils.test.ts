@@ -270,8 +270,8 @@ describe("draftRefundCorrection", () => {
       kind: "correctiveTaxDocument",
       originalNumber: "K7QM-2027-000040",
       buyer: { name: "Firma a.s." },
-      corrects: "partOfPayment",
-      lines: [],
+      corrects: "lines",
+      lines: [{ name: "Degustační menu", amount: -121_000, partOf: 1_240_000 }],
       recap: [
         { ratePercentage: 2100, base: -100_000, tax: -21_000, total: -121_000 },
       ],
@@ -281,12 +281,95 @@ describe("draftRefundCorrection", () => {
 
   test("31 Kč by amount across 21 % and 12 % corrects -13,00 and -18,00", () => {
     expect(draft(refundOf("31-crowns", { amount: 3_100 }))).toMatchObject({
+      corrects: "partOfPayment",
+      lines: [],
       recap: [
         { ratePercentage: 2100, base: -1_074, tax: -226, total: -1_300 },
         { ratePercentage: 1200, base: -1_607, tax: -193, total: -1_800 },
       ],
       total: -3_100,
     })
+  })
+
+  test("a part by amount of a one-item document lists the item as a part, and the item can still be refunded for the rest", () => {
+    const food = testDocumentContent({
+      lines: [
+        {
+          itemId: "food",
+          catalogItemId: null,
+          name: "Jídlo",
+          quantity: 1,
+          unitAmount: 5_500,
+          amount: 5_500,
+          discount: 0,
+          ratePercentage: 1200,
+          rateName: "Snížená",
+        },
+      ],
+      recap: [
+        {
+          ratePercentage: 1200,
+          rateName: "Snížená",
+          base: 4_911,
+          tax: 589,
+          total: 5_500,
+        },
+      ],
+      goodsTotal: 5_500,
+      paid: 5_500,
+    })
+    const part = draft(refundOf("part", { amount: 2_500 }), { original: food })
+    if (part === null) throw new Error("Nothing to correct.")
+    expect(part).toMatchObject({
+      corrects: "lines",
+      lines: [{ name: "Jídlo", quantity: -1, amount: -2_500, partOf: 5_500 }],
+      recap: [{ ratePercentage: 1200, base: -2_232, tax: -268, total: -2_500 }],
+      total: -2_500,
+    })
+
+    expect(
+      draftRefundCorrection({
+        original: food,
+        earlierCorrections: [part],
+        aboveGoodsLeft: 0,
+        returnsEverything: false,
+        refund: refundOf("the-food", {
+          amount: 3_000,
+          lines: [{ itemId: "food", quantity: 1, amount: 3_000 }],
+        }),
+      })
+    ).toMatchObject({
+      corrects: "lines",
+      lines: [{ name: "Jídlo", quantity: -1, amount: -3_000 }],
+      total: -3_000,
+    })
+  })
+
+  test("a refund by amount of all the document lists takes back its lines, and after an earlier correction only the rest of the payment", () => {
+    expect(draft(refundOf("everything", { amount: 15_500 }))).toMatchObject({
+      corrects: "lines",
+      lines: [
+        { name: "Espresso", quantity: -1, amount: -6_500 },
+        { name: "Croissant", quantity: -2, amount: -9_000 },
+      ],
+      recap: [
+        { ratePercentage: 2100, base: -5_372, tax: -1_128, total: -6_500 },
+        { ratePercentage: 1200, base: -8_036, tax: -964, total: -9_000 },
+      ],
+      total: -15_500,
+    })
+
+    const croissantBack = draft(oneCroissant)
+    if (croissantBack === null) throw new Error("Nothing to correct.")
+    expect(
+      draftRefundCorrection({
+        original: espressoAndCroissants,
+        earlierCorrections: [croissantBack],
+        aboveGoodsLeft: 0,
+        returnsEverything: true,
+        refund: refundOf("the-rest", { amount: 11_000 }),
+      })
+    ).toMatchObject({ corrects: "partOfPayment", lines: [], total: -11_000 })
   })
 
   test("returns a line's share of its discount with it", () => {

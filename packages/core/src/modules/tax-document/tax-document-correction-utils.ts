@@ -118,13 +118,17 @@ const listedOfLine = (
   earlierCorrections: ReadonlyArray<Deduction>,
   itemId: string
 ): ListedOfLine => {
-  const rows = [
-    ...original.lines,
-    ...earlierCorrections.flatMap((correction) => correction.lines),
-  ].filter((line) => line.itemId === itemId)
+  const ofItem = (line: DocumentLine) => line.itemId === itemId
+  const listed = original.lines.filter(ofItem)
+  const corrected = earlierCorrections
+    .flatMap((correction) => correction.lines)
+    .filter(ofItem)
+  const piecesBack = corrected.filter((line) => line.partOf === undefined)
   return {
-    quantity: sum(rows.map((line) => line.quantity)),
-    net: sum(rows.map((line) => line.amount + line.discount)),
+    quantity: sum([...listed, ...piecesBack].map((line) => line.quantity)),
+    net: sum(
+      [...listed, ...corrected].map((line) => line.amount + line.discount)
+    ),
   }
 }
 
@@ -413,12 +417,27 @@ export const draftRefundCorrection = ({
     aboveGoodsLeft,
     returnsEverything,
   })
+  const returnsAllItLists =
+    earlierCorrections.length === 0 && byAmount.total === original.goodsTotal
+  const [onlyLine, ...otherLines] = original.lines
+  const partOfItsOnlyLine =
+    onlyLine === undefined || otherLines.length > 0
+      ? []
+      : [
+          {
+            ...onlyLine,
+            amount: byAmount.total,
+            discount: 0,
+            partOf: onlyLine.amount + onlyLine.discount,
+          },
+        ]
+  const lines = returnsAllItLists ? original.lines : partOfItsOnlyLine
   return byAmount.total === 0
     ? null
     : correctiveDraft(original, {
         ...byRefund,
-        corrects: "partOfPayment",
-        lines: [],
+        corrects: lines.length === 0 ? "partOfPayment" : "lines",
+        lines,
         recap: byAmount.recap,
         total: byAmount.total,
       })
