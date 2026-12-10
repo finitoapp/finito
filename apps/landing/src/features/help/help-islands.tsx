@@ -9,11 +9,13 @@
 
 import { useEventListener } from "@dedalik/use-react"
 import { ChevronDownIcon, SearchIcon } from "lucide-react"
+import { useRouter } from "next/navigation"
 import { type MouseEvent, type ReactNode, useMemo, useState } from "react"
 import {
   type HelpSearchIndex,
   searchHelp,
 } from "@/features/help/help-search.ts"
+import { RouteLink } from "@/features/landing/route-link.tsx"
 import { cn } from "@/lib/utils.ts"
 
 const labelClassName =
@@ -44,6 +46,7 @@ export function HelpSearch({
   /** What shows when nothing is found: the way to a person. */
   readonly empty: ReactNode
 }) {
+  const router = useRouter()
   const [query, setQuery] = useState("")
   const results = searchHelp(index, query)
   const found = [
@@ -58,7 +61,7 @@ export function HelpSearch({
       <form
         onSubmit={(event) => {
           event.preventDefault()
-          if (first !== undefined) window.location.assign(first.href)
+          if (first !== undefined) router.push(first.route)
         }}
         className="flex w-full flex-col gap-2 text-left"
       >
@@ -90,16 +93,16 @@ export function HelpSearch({
                       {heading}
                     </p>
                     {hits.map((hit) => (
-                      <a
-                        key={`${hit.href} ${hit.title}`}
-                        href={hit.href}
+                      <RouteLink
+                        key={`${hit.route} ${hit.title}`}
+                        href={hit.route}
                         className="flex flex-col rounded-xl px-3 py-2 transition-colors hover:bg-muted focus-visible:bg-muted"
                       >
                         <span className="font-semibold">{hit.title}</span>
                         <span className="line-clamp-1 text-sm text-muted-foreground">
                           {hit.detail}
                         </span>
-                      </a>
+                      </RouteLink>
                     ))}
                   </div>
                 )
@@ -236,20 +239,9 @@ export function HelpContentsBar({
   const active = useActiveSection(sections)
   const activeTitle = sections.find((section) => section.id === active)?.title
 
-  // A section's link closes the panel at once. Another guide's leaves it
-  // open until the page goes: a link hidden while its tap is still on the
-  // way cancels the prerender the press started (landing/0022).
   const closeContents = (event: MouseEvent<HTMLElement>) => {
-    const link =
-      event.target instanceof Element ? event.target.closest("a") : null
-    const contents = event.currentTarget.closest("details")
-    if (link === null || contents === null) return
-    if (link.getAttribute("href")?.startsWith("#") === true) {
-      contents.removeAttribute("open")
-    } else {
-      addEventListener("pagehide", () => contents.removeAttribute("open"), {
-        once: true,
-      })
+    if (event.target instanceof Element && event.target.closest("a") !== null) {
+      event.currentTarget.closest("details")?.removeAttribute("open")
     }
   }
 

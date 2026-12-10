@@ -4,7 +4,8 @@ import type { Viewport } from "next"
 import type { ReactNode } from "react"
 import { preload } from "react-dom"
 import { landingFontPreloads } from "@/core/landing-font-preloads.ts"
-import { landingAppEntryUrl, landingPaths } from "@/core/landing-site.ts"
+import { landingAppEntryUrl } from "@/core/landing-site.ts"
+import { HistoryScroll } from "@/features/landing/landing-effects.tsx"
 import type { Language } from "@/i18n/resources.ts"
 
 export const landingViewport: Viewport = { themeColor: "#00C245" }
@@ -23,39 +24,6 @@ const installedAppRedirect = (language: Language) =>
  * first paint so the prerendered page never flashes the wrong one.
  */
 const themeScript = `(()=>{var t=null;try{t=localStorage.getItem("payky.landingTheme")}catch{}if(t==='"dark"'||(t!=='"light"'&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")})()`
-
-/**
- * A link to another landing document is a plain document load; a Chromium
- * browser prerenders it once the visitor shows intent (a mouse resting on it,
- * a press), so the move shows a page it has had time to load at once
- * (landing/0022). Only the landing's own addresses: Payky's share the origin
- * with the app, under `/landing`; Finito's are the whole origin. Never a link
- * that leaves the tab, downloads, only moves within the page, or is the page
- * itself.
- */
-const speculationRules = {
-  prerender: [
-    {
-      where: {
-        and: [
-          {
-            href_matches: [
-              landingPaths.cs,
-              `${landingPaths.cs.replace(/\/$/u, "")}/*`,
-            ],
-          },
-          {
-            not: {
-              selector_matches:
-                "[target], [download], [rel~=nofollow], [rel~=external], [href^='#'], [aria-current=page]",
-            },
-          },
-        ],
-      },
-      eagerness: "moderate",
-    },
-  ],
-}
 
 /** Sections fade in on scroll only when a script can reveal them. */
 const noScriptStyle = "<style>.landing-reveal{opacity:1;transform:none}</style>"
@@ -76,8 +44,14 @@ export function LandingRootLayout({
     preload(href, { as: "font", type: "font/woff2", crossOrigin: "anonymous" })
   }
   return (
-    // The theme script sets `dark` on it before React hydrates.
-    <html lang={language} suppressHydrationWarning>
+    // The theme script sets `dark` on it before React hydrates. The data
+    // attribute tells Next's router that index.css scrolls smoothly, so it jumps
+    // instead when a move scrolls a new page to its top, its hash or back.
+    <html
+      lang={language}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <head>
         <script
           // biome-ignore lint/security/noDangerouslySetInnerHtml: a constant script with a JSON-encoded URL.
@@ -87,17 +61,15 @@ export function LandingRootLayout({
           // biome-ignore lint/security/noDangerouslySetInnerHtml: a constant script.
           dangerouslySetInnerHTML={{ __html: themeScript }}
         />
-        <script
-          type="speculationrules"
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: constant JSON.
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(speculationRules) }}
-        />
         <noscript
           // biome-ignore lint/security/noDangerouslySetInnerHtml: a constant style.
           dangerouslySetInnerHTML={{ __html: noScriptStyle }}
         />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <HistoryScroll />
+      </body>
     </html>
   )
 }

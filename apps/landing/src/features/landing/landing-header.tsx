@@ -14,6 +14,7 @@ import {
   documentPaths,
   guideOf,
   type LandingDocument,
+  landingRoute,
 } from "@/core/landing-documents.ts"
 import {
   landingAppEntryUrl,
@@ -29,6 +30,7 @@ import {
   MobileMenu,
   ThemeToggle,
 } from "@/features/landing/landing-header-menus.tsx"
+import { LandingLink } from "@/features/landing/landing-link.tsx"
 import { MainWayInLink } from "@/features/landing/landing-ways-in.tsx"
 import type { Language, TranslationKey } from "@/i18n/resources.ts"
 import { cn } from "@/lib/utils.ts"
@@ -122,7 +124,7 @@ export function LandingHeader({
   return (
     <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8 in-[.landing-wide]:max-w-7xl">
-        <a
+        <LandingLink
           href={landingPaths[language]}
           className="inline-flex shrink-0 items-center gap-2.5 text-lg font-bold tracking-tight"
           aria-label={t("app.name")}
@@ -130,14 +132,14 @@ export function LandingHeader({
           <img src="/landing/pwa-icon.svg" alt="" className="size-8 shrink-0" />
           {/* The smallest phones need the room for the menu button. */}
           <span className="hidden min-[380px]:inline">{t("app.name")}</span>
-        </a>
+        </LandingLink>
 
         <nav
           aria-label={t("landing.menu.label")}
           className="mr-auto ml-8 hidden items-center gap-1 md:flex"
         >
           {links.map((link) => (
-            <a
+            <LandingLink
               key={link.label}
               href={link.href}
               aria-current={link.active ? "page" : undefined}
@@ -151,7 +153,7 @@ export function LandingHeader({
               )}
             >
               {t(link.label)}
-            </a>
+            </LandingLink>
           ))}
         </nav>
 
@@ -196,7 +198,8 @@ export function LandingHeader({
             links={links.map(
               (link): HeaderMenuLink => ({
                 label: t(link.label),
-                href: link.href,
+                // Every menu link is one of the landing's documents.
+                route: landingRoute(link.href) ?? link.href,
                 active: link.active,
                 icon: (
                   <link.icon

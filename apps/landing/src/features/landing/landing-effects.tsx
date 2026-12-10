@@ -1,13 +1,32 @@
 "use client"
 
 import { useIntersectionObserver } from "@payky/web-shared/use-intersection-observer"
-import { type PointerEvent, type ReactNode, useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
+import {
+  type ComponentProps,
+  type PointerEvent,
+  type ReactNode,
+  useEffect,
+  useState,
+} from "react"
 import { cn } from "@/lib/utils.ts"
 
 /*
  * The landing's small behaviours, each a client island around markup the
  * server rendered: nothing here reads the copy.
  */
+
+/**
+ * An image a page loads at once, in its first view, drawn as a client
+ * component (landing/0022). The page's own HTML still preloads it, but the
+ * payload Next's router prefetches for a link to the page names it no more:
+ * React hints there every image a server component renders without
+ * `loading="lazy"`, and the page holding the link would download the first
+ * view of every page it links to.
+ */
+export function FirstViewImage({ alt, ...props }: ComponentProps<"img">) {
+  return <img alt={alt} {...props} />
+}
 
 /** Turns true the first time the element scrolls into view, and stays so. */
 export function useInViewOnce<T extends Element>() {
@@ -78,6 +97,43 @@ export function HashScroll() {
     const timeout = window.setTimeout(stop, 3000)
     return stop
   }, [])
+  return null
+}
+
+/**
+ * Back and Forward put the page where it was at once, as a document load did
+ * (landing/0022). The browser restores the position once the router has drawn
+ * the page, and under index.css's `scroll-behavior: smooth` it slid there from
+ * the top; Next's `data-scroll-behavior` covers only the scrolls it makes
+ * itself.
+ *
+ * A plain `#anchor` link keeps the browser's own move, glide included, but its
+ * history entry carries no router state, and Next ignores a Back or Forward to
+ * such an entry: from another page, it changed the address and left that page
+ * on screen. The router takes the entry over as it is made, without scrolling.
+ */
+export function HistoryScroll() {
+  const router = useRouter()
+  useEffect(() => {
+    const html = document.documentElement
+    const smooth = () => {
+      html.style.removeProperty("scroll-behavior")
+      removeEventListener("scroll", smooth)
+      removeEventListener("click", smooth, true)
+    }
+    const traverse = (event: PopStateEvent) => {
+      if (event.state === null) {
+        router.replace(location.href, { scroll: false })
+        return
+      }
+      html.style.scrollBehavior = "auto"
+      // The restoring scroll, or the next click when nothing had to move.
+      addEventListener("scroll", smooth)
+      addEventListener("click", smooth, true)
+    }
+    addEventListener("popstate", traverse)
+    return () => removeEventListener("popstate", traverse)
+  }, [router])
   return null
 }
 

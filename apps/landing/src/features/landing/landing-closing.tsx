@@ -7,6 +7,7 @@ import {
 } from "@/core/landing-site.ts"
 import { LandingContactForm } from "@/features/landing/landing-contact-form.tsx"
 import { Reveal } from "@/features/landing/landing-effects.tsx"
+import { LandingLink } from "@/features/landing/landing-link.tsx"
 import { Glow } from "@/features/landing/landing-parts.tsx"
 import { LandingWaysIn } from "@/features/landing/landing-ways-in.tsx"
 import type { Language } from "@/i18n/resources.ts"
@@ -78,12 +79,12 @@ function GetTheApp({ language }: { readonly language: Language }) {
       <ServerWaysIn language={language} className="justify-center" />
       {/* Finito's getting started goes on from here to the first payment (landing/0021). */}
       {landingStartPaths === undefined ? null : (
-        <a
+        <LandingLink
           href={landingStartPaths[language]}
           className="font-semibold text-(--landing-ink) hover:underline"
         >
           {t("landing.start.link")}
-        </a>
+        </LandingLink>
       )}
     </div>
   )

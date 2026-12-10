@@ -42,6 +42,7 @@ import {
   inlineMarks,
 } from "@/features/help/help-text.tsx"
 import { ServerWaysIn } from "@/features/landing/landing-closing.tsx"
+import { LandingLink } from "@/features/landing/landing-link.tsx"
 import {
   mockupHeight,
   mockupWidth,
@@ -367,7 +368,7 @@ function GuideTree({
       className="flex flex-col gap-1 text-sm"
     >
       {landingStartPaths === undefined ? null : (
-        <a
+        <LandingLink
           href={landingStartPaths[language]}
           className="mb-4 flex items-center gap-2.5 rounded-[10px] bg-accent px-2 py-2 font-bold transition-colors hover:bg-accent/70"
         >
@@ -375,7 +376,7 @@ function GuideTree({
             <PlayIcon aria-hidden="true" className="size-3" />
           </span>
           {t("landing.menu.start")}
-        </a>
+        </LandingLink>
       )}
       <p className={cn(labelClassName, "mb-1")}>{t("landing.help.topics")}</p>
       {helpCategoryLinks(language).map(({ category, links }) => (
@@ -396,7 +397,7 @@ function GuideTree({
           </summary>
           <div className="flex flex-col pb-1.5">
             {links.map((link) => (
-              <a
+              <LandingLink
                 key={link.href}
                 href={link.href}
                 aria-current={link.slug === current ? "page" : undefined}
@@ -408,7 +409,7 @@ function GuideTree({
                 )}
               >
                 {link.title}
-              </a>
+              </LandingLink>
             ))}
           </div>
         </details>
@@ -440,12 +441,12 @@ function ContactCard({
       <p className="text-sm text-muted-foreground">
         {t("landing.help.contact.body")}
       </p>
-      <a
+      <LandingLink
         href={contactHref(language)}
         className={cn(helpLinkClassName, "text-sm font-bold")}
       >
         {t("landing.help.contact.action")} <span aria-hidden="true">→</span>
-      </a>
+      </LandingLink>
     </aside>
   )
 }
@@ -497,12 +498,12 @@ function Guide({
           <nav aria-label={t("landing.help.breadcrumb")}>
             <ol className="flex flex-wrap items-center gap-2 text-sm font-medium text-muted-foreground">
               <li>
-                <a
+                <LandingLink
                   href={helpIndexPaths()[language]}
                   className="transition-colors hover:text-foreground"
                 >
                   {t("landing.help.title")}
-                </a>
+                </LandingLink>
               </li>
               <li aria-hidden="true">›</li>
               <li>{t(categoryLooks[guide.category].name)}</li>
@@ -540,7 +541,7 @@ function Guide({
             {related.map((related) => {
               const relatedArticle = helpGuides[related].content[language]
               return (
-                <a
+                <LandingLink
                   key={related}
                   href={helpGuidePaths(related)[language]}
                   className="flex flex-col gap-1 rounded-[14px] bg-muted px-[18px] py-4 transition-colors hover:bg-accent"
@@ -551,7 +552,7 @@ function Guide({
                   <span className="text-sm leading-relaxed text-pretty text-muted-foreground">
                     {fill(relatedArticle.description)}
                   </span>
-                </a>
+                </LandingLink>
               )
             })}
           </div>
@@ -559,7 +560,7 @@ function Guide({
             {previous === undefined ? (
               <span className="hidden sm:block" />
             ) : (
-              <a
+              <LandingLink
                 href={helpGuidePaths(previous)[language]}
                 className="flex flex-col gap-0.5 rounded-[14px] px-[18px] py-3.5 ring-1 ring-border ring-inset transition-colors hover:bg-muted"
               >
@@ -570,10 +571,10 @@ function Guide({
                 <span className="font-bold">
                   {fill(helpGuides[previous].content[language].title)}
                 </span>
-              </a>
+              </LandingLink>
             )}
             {next === undefined ? null : (
-              <a
+              <LandingLink
                 href={helpGuidePaths(next)[language]}
                 className="flex flex-col gap-0.5 rounded-[14px] px-[18px] py-3.5 text-right ring-1 ring-border ring-inset transition-colors hover:bg-muted"
               >
@@ -584,7 +585,7 @@ function Guide({
                 <span className="font-bold">
                   {fill(helpGuides[next].content[language].title)}
                 </span>
-              </a>
+              </LandingLink>
             )}
           </nav>
         </section>
@@ -660,13 +661,13 @@ function Topic({
         {t(look.lead)}
       </p>
       {links.map((link) => (
-        <a
+        <LandingLink
           key={link.href}
           href={link.href}
           className="border-t border-border/70 py-2 text-sm leading-snug font-semibold transition-colors hover:text-(--landing-ink)"
         >
           {link.title}
-        </a>
+        </LandingLink>
       ))}
     </HelpTopic>
   )
@@ -698,9 +699,12 @@ function Index({ language }: { readonly language: Language }) {
               empty={
                 <>
                   {t("landing.help.search.empty")}{" "}
-                  <a href={contactHref(language)} className={helpLinkClassName}>
+                  <LandingLink
+                    href={contactHref(language)}
+                    className={helpLinkClassName}
+                  >
                     {t("landing.help.contact.action")}
-                  </a>
+                  </LandingLink>
                 </>
               }
             />
@@ -710,13 +714,13 @@ function Index({ language }: { readonly language: Language }) {
               {t("landing.help.tasks")}
             </span>
             {commonTasks.map(([label, slug]) => (
-              <a
+              <LandingLink
                 key={slug}
                 href={helpGuidePaths(slug)[language]}
                 className="inline-flex h-9 items-center rounded-full bg-card px-4 text-sm font-semibold ring-1 ring-border ring-inset transition-colors hover:bg-muted"
               >
                 {t(label)}
-              </a>
+              </LandingLink>
             ))}
           </div>
         </div>
@@ -725,7 +729,7 @@ function Index({ language }: { readonly language: Language }) {
       {/* Getting started is a page of its own, led to from here (landing/0021). */}
       {landingStartPaths === undefined ? null : (
         <section className={cn(pageClassName, "pt-12 sm:pt-14")}>
-          <a
+          <LandingLink
             href={landingStartPaths[language]}
             className="flex flex-wrap items-center gap-x-6 gap-y-4 rounded-3xl bg-accent px-6 py-6 transition-colors hover:bg-accent/70 sm:flex-nowrap sm:px-8"
           >
@@ -744,7 +748,7 @@ function Index({ language }: { readonly language: Language }) {
               {t("landing.menu.start")}
               <ArrowRightIcon aria-hidden="true" className="size-4" />
             </span>
-          </a>
+          </LandingLink>
         </section>
       )}
 
@@ -772,18 +776,18 @@ function Index({ language }: { readonly language: Language }) {
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">
-            <a
+            <LandingLink
               href={contactHref(language)}
               className="inline-flex h-12 items-center rounded-full bg-primary px-6 font-bold text-primary-foreground transition-opacity hover:opacity-90"
             >
               {t("landing.help.contact.action")}
-            </a>
-            <a
+            </LandingLink>
+            <LandingLink
               href={helpGuidePaths("pomoc-v-aplikaci")[language]}
               className="inline-flex h-12 items-center rounded-full bg-background/10 px-5 font-semibold transition-colors hover:bg-background/20"
             >
               {t("landing.help.contact.inAppAction")}
-            </a>
+            </LandingLink>
           </div>
         </div>
       </section>

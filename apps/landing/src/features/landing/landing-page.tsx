@@ -23,6 +23,7 @@ import { Faq } from "@/features/landing/landing-faq.tsx"
 import { homeFaqItems } from "@/features/landing/landing-faqs.ts"
 import { LandingFeatureStory } from "@/features/landing/landing-feature-story.tsx"
 import { LandingHero } from "@/features/landing/landing-hero.tsx"
+import { LandingLink } from "@/features/landing/landing-link.tsx"
 import {
   mockupHeight,
   mockupMarks,
@@ -136,13 +137,13 @@ function More({ language }: { readonly language: Language }) {
                     {t(item.body)}
                   </p>
                   {item.link === undefined ? null : (
-                    <a
+                    <LandingLink
                       className="inline-flex items-center gap-1 font-semibold text-(--landing-ink) hover:underline"
                       href={item.link.href[language]}
                     >
                       {t(item.link.label)}
                       <ArrowRightIcon aria-hidden="true" className="size-4" />
-                    </a>
+                    </LandingLink>
                   )}
                 </article>
               </Reveal>

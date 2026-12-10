@@ -17,6 +17,15 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "src"),
+      // Next's router outside Next (`src/testing/next-router.tsx`).
+      "next/link": path.resolve(
+        import.meta.dirname,
+        "src/testing/next-router.tsx"
+      ),
+      "next/navigation": path.resolve(
+        import.meta.dirname,
+        "src/testing/next-router.tsx"
+      ),
     },
   },
   test: {

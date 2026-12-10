@@ -91,3 +91,25 @@ export const documentPaths = (
 /** `document`'s address in `language`, under the brand's own site. */
 export const pageUrl = (document: LandingDocument, language: Language) =>
   `${landingSite.siteUrl}${documentPaths(document)[language]}`
+
+/** Every address this build has a document at, as its links name them. */
+const documentAddresses: ReadonlySet<string> = new Set(
+  landingDocuments.flatMap((document) => Object.values(documentPaths(document)))
+)
+
+/** What Next's `basePath` (next.config.ts) puts before every route. */
+const basePath =
+  landingSite.paths.home.cs === "/" ? "" : landingSite.paths.home.cs
+
+/**
+ * A link's address as Next's router takes it, if it is one of this landing's
+ * documents (landing/0022): without the `basePath`, which the router adds
+ * itself, so Payky's `/landing/en` is `/en` and `/landing#contact` is
+ * `/#contact`. `undefined` for any other address: the app's on Payky's
+ * shared origin, a file, another site, an anchor on the page.
+ */
+export function landingRoute(href: string): string | undefined {
+  const [, path = "", rest = ""] = /^([^#?]*)(.*)$/u.exec(href) ?? []
+  if (!documentAddresses.has(path)) return undefined
+  return `${path.slice(basePath.length) || "/"}${rest}`
+}

@@ -32,8 +32,10 @@ version, production branch or native release.
    app release to production. Keep both public domains attached to their app
    projects. Host conditions route `edge.payky.me` and `payky-edge`'s Vercel
    aliases, including previews, to `payky-landing-edge`; other app hosts use
-   `payky-landing`. Rewrites preserve `/landing`, including assets, and forward
-   `/sitemap.xml` to the corresponding landing project's root sitemap.
+   `payky-landing`. Rewrites preserve `/landing`, including assets and
+   `/landing.txt` (the home page's payload, which Next's router asks for
+   outside the `basePath`, landing/0022), and forward `/sitemap.xml` to the
+   corresponding landing project's root sitemap.
 5. Later landing changes ship to edge on a push to `main`. Promote a verified
    commit by moving `landing-production` to it; this deploys only the production
    landing. Use the corresponding landing project's rollback to revert it.
@@ -75,9 +77,11 @@ defaults unless set, and loads its tool only on that page.
 - `bun run build` builds only core and the payment web app.
 - `bun run build:landing` builds only core and the marketing site.
 - `bun run preview:landing` serves the last build's `out/` on
-  `http://127.0.0.1:5175` as the Vercel projects do, Payky's under `/landing`,
-  and answers an unknown address with a plain `NOT_FOUND`. Both brands build
-  into the same `out/`.
+  `http://127.0.0.1:5175` as the Vercel projects do, Payky's under `/landing`
+  and its home page's payload at `/landing.txt`, and answers an unknown
+  address with a plain `NOT_FOUND`. Both brands build into the same `out/`.
+  Prefetching runs in a production build only, so judge a move between
+  documents here, not under `bun run dev:landing`.
 - `bun run check` checks both workspaces and the shared browser package.
 - `bun run test:e2e:preview` builds and serves both sites for browser tests.
 

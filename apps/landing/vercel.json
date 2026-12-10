@@ -44,6 +44,10 @@
       "destination": "/"
     },
     {
+      "source": "/landing.txt",
+      "destination": "/index.txt"
+    },
+    {
       "source": "/landing/:path*",
       "destination": "/:path*"
     },

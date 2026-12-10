@@ -9,6 +9,7 @@ import {
   frameWidth,
 } from "@payky/doc-mockups/phone-frame-geometry"
 import type { CSSProperties, ReactNode } from "react"
+import { FirstViewImage } from "@/features/landing/landing-effects.tsx"
 import { percent } from "@/features/landing/landing-parts.tsx"
 import type { ScreenBox } from "@/features/start/start-demo.ts"
 import { cn } from "@/lib/utils.ts"
@@ -70,7 +71,7 @@ export function Phone({
       )}
     >
       {shots.map((shot, index) => (
-        <img
+        <FirstViewImage
           key={shot.name}
           src={shot.src}
           alt={index === shown ? shot.alt : ""}
