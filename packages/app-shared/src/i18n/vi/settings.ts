@@ -655,7 +655,7 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.eet.setup.certificate.emailWarning":
     "Không thể thêm sau. Thông báo sẽ được gửi đến địa chỉ này trước khi chứng chỉ hết hạn.",
   "settings.eet.setup.certificate.later":
-    "Bạn đang dùng máy tính nhưng muốn có chứng chỉ trên điện thoại này? Chạm vào {button} rồi tải về trên điện thoại. Chứng chỉ được giữ 30 ngày trên cổng thông tin.",
+    "Bạn đang mở cổng thông tin trên thiết bị khác nhưng muốn có chứng chỉ ở đây? Chạm vào {button} rồi tải về trên thiết bị này. Chứng chỉ được giữ 30 ngày trên cổng thông tin.",
   "settings.eet.setup.certificate.step1":
     "Ở thẻ {tab}, mở {tile} và chạm vào {button}.",
   "settings.eet.setup.certificate.step2": "Điền {field}.",
@@ -666,12 +666,13 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
     "Tệp tự tải xuống. Sao chép mật khẩu bằng biểu tượng bên cạnh, đánh dấu xác nhận và chạm vào {finish}.",
   "settings.eet.setup.certificate.title": "Tạo chứng chỉ máy tính tiền",
   "settings.eet.setup.certificate.where": "Chứng chỉ đã tải về ở đâu?",
-  "settings.eet.setup.certificate.where.computer.description":
-    "Gửi nó đến điện thoại này bằng mã QR",
-  "settings.eet.setup.certificate.where.computer.title": "Trên máy tính",
-  "settings.eet.setup.certificate.where.phone.description":
+  "settings.eet.setup.certificate.where.otherDevice.description":
+    "Ví dụ trên máy tính. Gửi nó đến đây bằng mã QR",
+  "settings.eet.setup.certificate.where.otherDevice.title":
+    "Trên thiết bị khác",
+  "settings.eet.setup.certificate.where.thisDevice.description":
     "Chọn tệp và dán mật khẩu",
-  "settings.eet.setup.certificate.where.phone.title": "Trên điện thoại này",
+  "settings.eet.setup.certificate.where.thisDevice.title": "Trên thiết bị này",
   "settings.eet.setup.computer.code.description":
     "Điều đó xác nhận bạn đang gửi chứng chỉ từ máy tính của chính mình.",
   "settings.eet.setup.computer.code.title": "Nhập mã trên máy tính",

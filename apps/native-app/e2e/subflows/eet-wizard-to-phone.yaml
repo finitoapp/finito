@@ -54,11 +54,11 @@ appId: ${APP_ID}
 - runFlow:
     file: scroll-to-label.yaml
     env:
-      LABEL: ${output.t["settings.eet.setup.certificate.where.phone.title"]}
+      LABEL: ${output.t["settings.eet.setup.certificate.where.thisDevice.title"]}
 - runFlow:
     file: tap-label.yaml
     env:
-      LABEL: ${output.t["settings.eet.setup.certificate.where.phone.title"]}
+      LABEL: ${output.t["settings.eet.setup.certificate.where.thisDevice.title"]}
 - extendedWaitUntil:
     visible: ${output.re(output.t["settings.eet.setup.phone.title"])}
     timeout: 10000

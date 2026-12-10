@@ -474,7 +474,9 @@ export const scenarios: ReadonlyArray<ScreenshotScenario> = [
       await heading("settings.eet.setup.certificate.title").waitFor()
       await shoot("eet-certificate")
 
-      await button("settings.eet.setup.certificate.where.phone.title").click()
+      await button(
+        "settings.eet.setup.certificate.where.thisDevice.title"
+      ).click()
       await button("settings.eet.setup.phone.pick").click()
       await page.getByText("CZ1234567890.p12").waitFor()
       await page
