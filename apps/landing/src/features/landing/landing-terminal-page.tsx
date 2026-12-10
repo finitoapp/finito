@@ -7,20 +7,17 @@ import {
   XIcon,
 } from "lucide-react"
 import type { ReactNode } from "react"
-import { landingTerminalPaths } from "@/core/landing-site.ts"
-import {
-  Faq,
-  type FaqItem,
-  LandingShell,
-} from "@/features/landing/landing-page.tsx"
+import { landingT } from "@/core/landing-copy.ts"
+import { Faq } from "@/features/landing/landing-faq.tsx"
+import { terminalFaqItems } from "@/features/landing/landing-faqs.ts"
 import {
   Band,
   bodyClassName,
   Eyebrow,
   SectionHeading,
 } from "@/features/landing/landing-parts.tsx"
+import { LandingShell } from "@/features/landing/landing-shell.tsx"
 import { terminalShots } from "@/features/landing/landing-terminal-shots.ts"
-import { useLandingTranslation } from "@/features/landing/landing-translation.ts"
 import type { Language, TranslationKey } from "@/i18n/resources.ts"
 import { cn } from "@/lib/utils.ts"
 
@@ -356,30 +353,6 @@ const limits: ReadonlyArray<TranslationKey> = [
   "landing.terminal.limits.reconciliation",
 ]
 
-/** Also the prerendered page's FAQ structured data (landing/0015). */
-export const terminalFaqItems: ReadonlyArray<FaqItem> = [
-  {
-    question: "landing.terminal.faq.otherTerminal.question",
-    answer: "landing.terminal.faq.otherTerminal.answer",
-  },
-  {
-    question: "landing.terminal.faq.forgotClosure.question",
-    answer: "landing.terminal.faq.forgotClosure.answer",
-  },
-  {
-    question: "landing.terminal.faq.cardNumber.question",
-    answer: "landing.terminal.faq.cardNumber.answer",
-  },
-  {
-    question: "landing.terminal.faq.receipts.question",
-    answer: "landing.terminal.faq.receipts.answer",
-  },
-  {
-    question: "landing.terminal.faq.login.question",
-    answer: "landing.terminal.faq.login.answer",
-  },
-]
-
 const flows = [
   activationSteps,
   paymentSteps,
@@ -426,13 +399,15 @@ const screenClassName = "w-full max-w-60 rounded-[1.75rem]"
 
 /** One screenshot, or nothing while it has not been generated yet. */
 function ShotImage({
+  language,
   shot,
   className,
 }: {
+  readonly language: Language
   readonly shot: TerminalShotName
   readonly className?: string
 }) {
-  const { language, t } = useLandingTranslation()
+  const t = landingT(language)
   const src = terminalShots[language][shot]
   if (src === undefined) return null
   return (
@@ -455,11 +430,13 @@ function ShotImage({
  * and drawn in the page's light or dark theme.
  */
 export function SwitchioPayPlaceholder({
+  language,
   labelKey,
 }: {
+  readonly language: Language
   readonly labelKey: TranslationKey
 }) {
-  const { t } = useLandingTranslation()
+  const t = landingT(language)
   return (
     <figure
       data-switchio-pay-placeholder=""
@@ -485,11 +462,13 @@ export function SwitchioPayPlaceholder({
 
 /** The app's labels a step quotes, as the path through them. */
 function Labels({
+  language,
   labels,
 }: {
+  readonly language: Language
   readonly labels: ReadonlyArray<TranslationKey>
 }) {
-  const { t } = useLandingTranslation()
+  const t = landingT(language)
   return (
     <p className="flex flex-wrap items-center gap-1.5 text-sm">
       {labels.map((label, index) => (
@@ -514,11 +493,13 @@ function Labels({
  * stacked on a phone and two to a row on a wider screen.
  */
 export function ScreenshotSteps({
+  language,
   steps,
 }: {
+  readonly language: Language
   readonly steps: ReadonlyArray<ScreenStep>
 }) {
-  const { t } = useLandingTranslation()
+  const t = landingT(language)
   return (
     <ol className="mt-12 grid gap-6 md:grid-cols-2">
       {steps.map((step, index) => (
@@ -536,15 +517,22 @@ export function ScreenshotSteps({
             <div className="flex flex-col gap-3 pt-1">
               <p className="leading-relaxed text-pretty">{t(step.text)}</p>
               {step.kind === "shot" && step.labels !== undefined ? (
-                <Labels labels={step.labels} />
+                <Labels language={language} labels={step.labels} />
               ) : null}
             </div>
           </div>
           <div className="mt-auto flex justify-center">
             {step.kind === "shot" ? (
-              <ShotImage shot={step.shot} className={screenClassName} />
+              <ShotImage
+                language={language}
+                shot={step.shot}
+                className={screenClassName}
+              />
             ) : (
-              <SwitchioPayPlaceholder labelKey={step.labelKey} />
+              <SwitchioPayPlaceholder
+                language={language}
+                labelKey={step.labelKey}
+              />
             )}
           </div>
         </li>
@@ -554,13 +542,15 @@ export function ScreenshotSteps({
 }
 
 function IconList({
+  language,
   items,
   icon: Icon,
 }: {
+  readonly language: Language
   readonly items: ReadonlyArray<TranslationKey>
   readonly icon: LucideIcon
 }) {
-  const { t } = useLandingTranslation()
+  const t = landingT(language)
   return (
     <ul className="flex flex-col gap-3">
       {items.map((item) => (
@@ -576,8 +566,8 @@ function IconList({
   )
 }
 
-function Hero() {
-  const { t } = useLandingTranslation()
+function Hero({ language }: { readonly language: Language }) {
+  const t = landingT(language)
   return (
     <section className="landing-dots relative isolate overflow-hidden">
       <div className="mx-auto flex max-w-4xl flex-col gap-7 px-4 pt-12 pb-16 sm:px-6 lg:px-8 lg:pt-24 lg:pb-24">
@@ -628,17 +618,18 @@ const permissions: ReadonlyArray<{
   },
 ]
 
-function Requirements() {
-  const { t } = useLandingTranslation()
+function Requirements({ language }: { readonly language: Language }) {
+  const t = landingT(language)
   return (
     <Band id="requirements" muted>
       <SectionHeading
-        eyebrow="landing.terminal.requirements.eyebrow"
-        title="landing.terminal.requirements.title"
+        eyebrow={t("landing.terminal.requirements.eyebrow")}
+        title={t("landing.terminal.requirements.title")}
       />
       <div className="mt-12 grid gap-6 lg:grid-cols-2">
         <div className="flex flex-col gap-6 rounded-2xl bg-card p-6 shadow-sm">
           <IconList
+            language={language}
             icon={CheckIcon}
             items={[
               "landing.terminal.requirements.terminal",
@@ -681,6 +672,7 @@ function Requirements() {
 }
 
 function FlowSection({
+  language,
   id,
   muted = false,
   name,
@@ -688,6 +680,7 @@ function FlowSection({
   before,
   after,
 }: {
+  readonly language: Language
   readonly id: string
   readonly muted?: boolean
   readonly name: "activation" | "payment" | "reversal" | "refund" | "closure"
@@ -697,17 +690,18 @@ function FlowSection({
   /** What it adds below its steps. */
   readonly after?: ReactNode
 }) {
+  const t = landingT(language)
   return (
     <Band id={id} muted={muted}>
       <SectionHeading
-        eyebrow={`landing.terminal.${name}.eyebrow`}
-        title={`landing.terminal.${name}.title`}
-        body={`landing.terminal.${name}.body`}
+        eyebrow={t(`landing.terminal.${name}.eyebrow`)}
+        title={t(`landing.terminal.${name}.title`)}
+        body={t(`landing.terminal.${name}.body`)}
       />
       {before === undefined ? null : (
         <div className="mt-8 max-w-3xl">{before}</div>
       )}
-      <ScreenshotSteps steps={steps} />
+      <ScreenshotSteps language={language} steps={steps} />
       {after === undefined ? null : (
         <div className="mt-10 max-w-3xl">{after}</div>
       )}
@@ -715,8 +709,14 @@ function FlowSection({
   )
 }
 
-function Note({ text }: { readonly text: TranslationKey }) {
-  const { t } = useLandingTranslation()
+function Note({
+  language,
+  text,
+}: {
+  readonly language: Language
+  readonly text: TranslationKey
+}) {
+  const t = landingT(language)
   return (
     <p className="leading-relaxed text-pretty text-muted-foreground">
       {t(text)}
@@ -728,8 +728,14 @@ const cellClassName =
   "px-5 py-4 align-top md:bg-card before:block before:font-mono before:text-xs before:font-semibold before:tracking-[0.08em] before:text-muted-foreground before:uppercase before:content-[attr(data-label)] max-md:py-2 md:before:hidden"
 
 /** The app's own words, quoted. */
-function Quote({ text }: { readonly text: TranslationKey }) {
-  const { t } = useLandingTranslation()
+function Quote({
+  language,
+  text,
+}: {
+  readonly language: Language
+  readonly text: TranslationKey
+}) {
+  const t = landingT(language)
   return <q className="mt-1 block font-semibold">{t(text)}</q>
 }
 
@@ -738,8 +744,8 @@ function Quote({ text }: { readonly text: TranslationKey }) {
  * row turns into a card with its own column labels, as the comparison on
  * the page on how the app works does.
  */
-function EdgeCases() {
-  const { t } = useLandingTranslation()
+function EdgeCases({ language }: { readonly language: Language }) {
+  const t = landingT(language)
   const columns = {
     see: t("landing.terminal.edge.column.see"),
     do: t("landing.terminal.edge.column.do"),
@@ -748,9 +754,9 @@ function EdgeCases() {
   return (
     <Band id="edge-cases" muted>
       <SectionHeading
-        eyebrow="landing.terminal.edge.eyebrow"
-        title="landing.terminal.edge.title"
-        body="landing.terminal.edge.body"
+        eyebrow={t("landing.terminal.edge.eyebrow")}
+        title={t("landing.terminal.edge.title")}
+        body={t("landing.terminal.edge.body")}
       />
       <table className="mt-12 w-full border-separate border-spacing-y-2 text-left max-md:block">
         <thead className="max-md:sr-only">
@@ -790,13 +796,14 @@ function EdgeCases() {
                   {t(`landing.terminal.edge.${edgeCase.id}.see`)}
                 </span>
                 {edgeCase.quote === undefined ? null : (
-                  <Quote text={edgeCase.quote} />
+                  <Quote language={language} text={edgeCase.quote} />
                 )}
                 {edgeCase.shots.length === 0 ? null : (
                   <span className="mt-3 flex gap-2">
                     {edgeCase.shots.map((shot) => (
                       <ShotImage
                         key={shot}
+                        language={language}
                         shot={shot}
                         className="w-24 rounded-lg"
                       />
@@ -824,8 +831,8 @@ function EdgeCases() {
   )
 }
 
-function Testing() {
-  const { t } = useLandingTranslation()
+function Testing({ language }: { readonly language: Language }) {
+  const t = landingT(language)
   const columns = {
     simulator: t("landing.terminal.testing.column.simulator"),
     app: t("landing.terminal.testing.column.app"),
@@ -833,9 +840,9 @@ function Testing() {
   return (
     <Band id="testing">
       <SectionHeading
-        eyebrow="landing.terminal.testing.eyebrow"
-        title="landing.terminal.testing.title"
-        body="landing.terminal.testing.body"
+        eyebrow={t("landing.terminal.testing.eyebrow")}
+        title={t("landing.terminal.testing.title")}
+        body={t("landing.terminal.testing.body")}
       />
       <table className="mt-12 w-full border-separate border-spacing-y-2 text-left max-md:block">
         <thead className="max-md:sr-only">
@@ -878,7 +885,10 @@ function Testing() {
               >
                 {row.app === "declined" ? (
                   <>
-                    <Quote text="paymentWait.cardPaid.error.declined" />
+                    <Quote
+                      language={language}
+                      text="paymentWait.cardPaid.error.declined"
+                    />
                     <span className="mt-1 block text-muted-foreground">
                       {t("landing.terminal.testing.declined")}
                     </span>
@@ -892,7 +902,7 @@ function Testing() {
         </tbody>
       </table>
       <div className="mt-8 max-w-3xl">
-        <Note text="landing.terminal.testing.operations" />
+        <Note language={language} text="landing.terminal.testing.operations" />
       </div>
       <p className="mt-4 max-w-3xl text-sm leading-relaxed text-pretty text-muted-foreground">
         {t("landing.terminal.testing.source")}{" "}
@@ -909,15 +919,16 @@ function Testing() {
   )
 }
 
-function Limits() {
+function Limits({ language }: { readonly language: Language }) {
+  const t = landingT(language)
   return (
     <Band id="limits" muted>
       <SectionHeading
-        eyebrow="landing.terminal.limits.eyebrow"
-        title="landing.terminal.limits.title"
+        eyebrow={t("landing.terminal.limits.eyebrow")}
+        title={t("landing.terminal.limits.title")}
       />
       <div className="mt-12 max-w-3xl rounded-2xl bg-card p-6 shadow-sm">
-        <IconList icon={XIcon} items={limits} />
+        <IconList language={language} icon={XIcon} items={limits} />
       </div>
     </Band>
   )
@@ -928,45 +939,74 @@ function Limits() {
  * turn card payments on and run each operation SwitchioPay integrates, step
  * by step with the app's own screens, then what goes differently, how to
  * test it with Comgate and what the app does not do. Bands alternate muted
- * and plain, starting muted below the hero.
+ * and plain, starting muted below the hero. The server renders it whole.
  */
 export function LandingTerminalPage({
   language,
 }: {
   readonly language: Language
 }) {
-  if (landingTerminalPaths === undefined) {
-    throw new Error("Only Finito's landing documents the card terminal.")
-  }
+  const t = landingT(language)
   return (
-    <LandingShell language={language} paths={landingTerminalPaths}>
-      <Hero />
-      <Requirements />
-      <FlowSection id="activation" name="activation" steps={activationSteps} />
+    <LandingShell document="terminal" language={language}>
+      <Hero language={language} />
+      <Requirements language={language} />
       <FlowSection
+        language={language}
+        id="activation"
+        name="activation"
+        steps={activationSteps}
+      />
+      <FlowSection
+        language={language}
         id="payment"
         name="payment"
         steps={paymentSteps}
         muted
-        after={<Note text="landing.terminal.payment.note" />}
+        after={
+          <Note language={language} text="landing.terminal.payment.note" />
+        }
       />
       <FlowSection
+        language={language}
         id="reversal"
         name="reversal"
         steps={reversalSteps}
-        before={<IconList icon={CheckIcon} items={reversalRules} />}
+        before={
+          <IconList
+            language={language}
+            icon={CheckIcon}
+            items={reversalRules}
+          />
+        }
       />
-      <FlowSection id="refund" name="refund" steps={refundSteps} muted />
       <FlowSection
+        language={language}
+        id="refund"
+        name="refund"
+        steps={refundSteps}
+        muted
+      />
+      <FlowSection
+        language={language}
         id="closure"
         name="closure"
         steps={closureSteps}
-        after={<IconList icon={CheckIcon} items={closureNotes} />}
+        after={
+          <IconList language={language} icon={CheckIcon} items={closureNotes} />
+        }
       />
-      <EdgeCases />
-      <Testing />
-      <Limits />
-      <Faq items={terminalFaqItems} muted={false} />
+      <EdgeCases language={language} />
+      <Testing language={language} />
+      <Limits language={language} />
+      <Faq
+        title={t("landing.faq.title")}
+        muted={false}
+        items={terminalFaqItems.map((item) => ({
+          question: t(item.question),
+          answer: t(item.answer),
+        }))}
+      />
     </LandingShell>
   )
 }

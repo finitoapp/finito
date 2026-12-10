@@ -2,12 +2,9 @@ import {
   type Language,
   landingAppEntryPath,
 } from "@payky/web-shared/landing-redirect"
+import type { TranslationKey } from "../i18n/resources.ts"
 import { appEnv } from "./app-env.ts"
-import {
-  createLandingResources,
-  type LandingSite,
-  landingSites,
-} from "./landing-sites.ts"
+import { type LandingSite, landingSites } from "./landing-sites.ts"
 
 const builtSite = landingSites[appEnv.PAYKY_LANDING_BRAND]
 
@@ -24,17 +21,12 @@ export const landingSite: LandingSite = {
       : (appEnv.VITE_PAYKY_API_BASE_URL ?? builtSite.appOrigin),
 }
 
-/** The copy as this landing reads it. */
-export const landingResources = createLandingResources(landingSite)
-
 export const landingPaths = landingSite.paths.home
 export const landingEetPaths = landingSite.paths.eet
 export const landingTechPaths = landingSite.paths.tech
 export const landingPrivacyPaths = landingSite.paths.privacy
 /** The card terminal documentation, Finito's only (landing/0015). */
 export const landingTerminalPaths = landingSite.paths.terminal
-/** The EET certificate handoff, Finito's only (eet/0016). */
-export const landingCertificatePaths = landingSite.paths.certificate
 /** The help center's index, Finito's only (landing/0018). */
 export const landingHelpPaths = landingSite.paths.help
 /** Getting started, Finito's only (landing/0021). */
@@ -55,12 +47,46 @@ export const landingAppEntryUrl = (language: Language): string =>
  */
 export const installsFromLanding = landingSite.appOrigin === null
 
-/** `pathname` on the app's API, which the contact form calls. */
-export const apiUrl = (pathname: string): string =>
-  new URL(
-    pathname,
-    appEnv.VITE_PAYKY_API_BASE_URL ??
-      landingSite.appOrigin ??
-      globalThis.location?.origin ??
-      landingSite.brand.apiBaseUrl
-  ).href
+/**
+ * The origin of the app's API the contact form calls, `null` where it is the
+ * origin the page is served from, which only the browser knows.
+ */
+export const apiBaseUrl: string | null =
+  appEnv.VITE_PAYKY_API_BASE_URL ?? landingSite.appOrigin
+
+/** The app's source, which the footer and the structured data name. */
+export const githubUrl = "https://github.com/finitoapp/finito"
+
+export type NativeWayInId = "googlePlay" | "zapstore" | "apk"
+
+const nativeWayInSources: ReadonlyArray<{
+  readonly id: NativeWayInId
+  readonly label: TranslationKey
+  /** `null` where the brand's app is not there. */
+  readonly href: string | null
+}> = [
+  {
+    id: "googlePlay",
+    label: "landing.closing.get.googlePlay.label",
+    href: landingSite.googlePlayUrl,
+  },
+  {
+    id: "zapstore",
+    label: "landing.closing.get.zapstore.label",
+    href: landingSite.zapstoreUrl,
+  },
+  {
+    id: "apk",
+    label: "landing.closing.get.apk.label",
+    href: landingSite.apkUrl,
+  },
+]
+
+/**
+ * Where the native app comes from, in order: the stores the brand's app is
+ * listed in, then the newest APK (landing/0016). The first is the one an
+ * Android visitor is sent to.
+ */
+export const nativeWayIns = nativeWayInSources.flatMap((source) =>
+  source.href === null ? [] : [{ ...source, href: source.href }]
+)

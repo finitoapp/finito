@@ -1,4 +1,6 @@
 import type { ShotName } from "@payky/doc-mockups/compose-mockup"
+import type { StaticImageData } from "next/image"
+import { guidePathsUnder } from "@/core/landing-documents.ts"
 import { landingHelpPaths } from "@/core/landing-site.ts"
 import { aiAsistent } from "@/features/help/guides/ai-asistent.ts"
 import { cislovaniPlateb } from "@/features/help/guides/cislovani-plateb.ts"
@@ -25,11 +27,7 @@ import { zalohaUctu } from "@/features/help/guides/zaloha-uctu.ts"
 import type { HelpGuide, HelpSlug } from "@/features/help/help-guide.ts"
 import type { Language } from "@/i18n/resources.ts"
 
-/**
- * Every guide of the help center (landing/0018) by its slug.
- * ponytail: all of them ship in the client bundle; load each page's own
- * through a non-eager `import.meta.glob` once that weighs.
- */
+/** Every guide of the help center (landing/0018) by its slug. */
 export const helpGuides: Readonly<Record<HelpSlug, HelpGuide>> = {
   instalace,
   "zaloha-uctu": zalohaUctu,
@@ -63,16 +61,6 @@ export function helpIndexPaths(): Readonly<Record<Language, string>> {
   return landingHelpPaths
 }
 
-/** A guide's address in every language: its slug under the help center's `index`. */
-export const guidePathsUnder = (
-  index: Readonly<Record<Language, string>>,
-  slug: HelpSlug
-): Readonly<Record<Language, string>> => ({
-  cs: `${index.cs}/${slug}`,
-  en: `${index.en}/${slug}`,
-  sk: `${index.sk}/${slug}`,
-})
-
 /** A guide's address on this landing in every language. */
 export const helpGuidePaths = (
   slug: HelpSlug
@@ -101,9 +89,9 @@ export const helpGuideShots: ReadonlyArray<ShotName> = Object.values(
  * screen not captured yet leaves its step without a picture instead of
  * failing the build; `help-shots.test.ts` fails on it instead.
  */
-const mockupFiles = import.meta.glob<string>(
+const mockupFiles = import.meta.glob<{ readonly default: StaticImageData }>(
   "../../../../native-app/docs/mockup/*/*.webp",
-  { eager: true, import: "default" }
+  { eager: true }
 )
 
 const mockupPath = /\/mockup\/(cs|en|sk)\/([a-z-]+)\.webp$/u
@@ -115,4 +103,4 @@ export const helpShotUrl = (
   Object.entries(mockupFiles).find(([path]) => {
     const [, pathLanguage, name] = mockupPath.exec(path) ?? []
     return pathLanguage === language && name === shot
-  })?.[1]
+  })?.[1].default.src

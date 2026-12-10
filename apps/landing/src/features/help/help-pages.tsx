@@ -1,4 +1,3 @@
-import { useEventListener } from "@dedalik/use-react"
 import {
   ArrowRightIcon,
   ChartColumnIcon,
@@ -8,19 +7,13 @@ import {
   type LucideIcon,
   PlayIcon,
   ReceiptTextIcon,
-  SearchIcon,
   ShieldCheckIcon,
   SlidersHorizontalIcon,
   SmartphoneIcon,
   UsersIcon,
 } from "lucide-react"
-import { Fragment, type MouseEvent, useMemo, useState } from "react"
-import {
-  landingPaths,
-  landingSite,
-  landingStartPaths,
-} from "@/core/landing-site.ts"
-import { fillLandingCopy } from "@/core/landing-sites.ts"
+import { landingT } from "@/core/landing-copy.ts"
+import { landingPaths, landingStartPaths } from "@/core/landing-site.ts"
 import {
   type HelpBlock,
   type HelpCategory,
@@ -28,7 +21,6 @@ import {
   type HelpSlug,
   helpCategories,
   helpSlugs,
-  isHelpSlug,
 } from "@/features/help/help-guide.ts"
 import {
   helpGuidePaths,
@@ -36,78 +28,34 @@ import {
   helpIndexPaths,
   helpShotUrl,
 } from "@/features/help/help-guides.ts"
-import { helpSearchIndex, searchHelp } from "@/features/help/help-search.ts"
-import { LandingWaysIn } from "@/features/landing/landing-closing.tsx"
+import {
+  HelpContentsBar,
+  HelpSearch,
+  HelpSectionLinks,
+  HelpTopic,
+} from "@/features/help/help-islands.tsx"
+import { helpSearchIndex } from "@/features/help/help-search-index.ts"
+import {
+  fillHelp,
+  HelpText,
+  helpLinkClassName,
+  inlineMarks,
+} from "@/features/help/help-text.tsx"
+import { ServerWaysIn } from "@/features/landing/landing-closing.tsx"
 import {
   mockupHeight,
   mockupWidth,
 } from "@/features/landing/landing-mockups.ts"
-import { LandingShell } from "@/features/landing/landing-page.tsx"
-import { useLandingTranslation } from "@/features/landing/landing-translation.ts"
+import { LandingShell } from "@/features/landing/landing-shell.tsx"
 import type { Language, TranslationKey } from "@/i18n/resources.ts"
 import { cn } from "@/lib/utils.ts"
 
-/** A guide's text in the page's language, its brand and hosts filled in. */
-function useFill(): (text: string) => string {
-  const { language } = useLandingTranslation()
-  return (text) => fillLandingCopy(landingSite, language, text)
-}
-
-// `**label**` and `[text](target)`, kept by `split` at the odd indexes.
-const inlineMarks = /(\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/u
-const linkMark = /^\[([^\]]+)\]\(([^)\s]+)\)$/u
-
-const linkClassName =
-  "font-semibold text-(--landing-ink) underline-offset-4 hover:underline"
-
-/** A link's target: a guide's slug, getting started and its section, or an address. */
-function linkHref(target: string, language: Language): string {
-  if (isHelpSlug(target)) return helpGuidePaths(target)[language]
-  const [page, section] = target.split("#")
-  if (page === "zaciname" && landingStartPaths !== undefined) {
-    return `${landingStartPaths[language]}${section === undefined ? "" : `#${section}`}`
-  }
-  return target
-}
-
-/**
- * A guide's text with its marks: an app label in bold, as the app shows it,
- * and a link to another guide or to getting started in the page's language,
- * or to an address. Getting started marks its labels its own way.
+/*
+ * The help center, Finito's only (landing/0018): rendered on the server per
+ * language, the guides and the app's labels they quote resolved while the
+ * page is prerendered. Only the search, the index's folding topics and a
+ * guide's contents run in the browser (`help-islands.tsx`).
  */
-export function HelpText({
-  text,
-  labelClassName = "font-bold text-foreground",
-}: {
-  readonly text: string
-  readonly labelClassName?: string
-}) {
-  const { language } = useLandingTranslation()
-  const fill = useFill()
-  return fill(text)
-    .split(inlineMarks)
-    .map((part, index) => {
-      // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one fixed string.
-      if (index % 2 === 0) return <Fragment key={index}>{part}</Fragment>
-      const link = linkMark.exec(part)
-      if (link === null) {
-        return (
-          // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one fixed string.
-          <strong key={index} className={labelClassName}>
-            {part.slice(2, -2)}
-          </strong>
-        )
-      }
-      const [, label = "", target = ""] = link
-      const href = linkHref(target, language)
-      return (
-        // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one fixed string.
-        <a key={index} href={href} className={linkClassName}>
-          {label}
-        </a>
-      )
-    })
-}
 
 /**
  * A step's first sentence, its heading, and the rest, its detail. A sentence
@@ -133,8 +81,13 @@ const proseClassName = "leading-[1.7] text-pretty text-foreground/80"
 type Step = Extract<HelpBlock, { kind: "steps" }>["items"][number]
 
 /** One screen of the app, phone-framed on a panel, or nothing until it is captured. */
-function Shot({ shot }: { readonly shot: NonNullable<Step["shot"]> }) {
-  const { language } = useLandingTranslation()
+function Shot({
+  language,
+  shot,
+}: {
+  readonly language: Language
+  readonly shot: NonNullable<Step["shot"]>
+}) {
   const src = helpShotUrl(language, shot.name)
   if (src === undefined) return null
   return (
@@ -153,19 +106,21 @@ function Shot({ shot }: { readonly shot: NonNullable<Step["shot"]> }) {
 }
 
 function Block({
+  language,
   block,
   checklist = false,
 }: {
+  readonly language: Language
   readonly block: HelpBlock
   /** A list of what the reader needs, as ticked tiles. */
   readonly checklist?: boolean
 }) {
-  const { t } = useLandingTranslation()
+  const t = landingT(language)
   switch (block.kind) {
     case "paragraph":
       return (
         <p className={proseClassName}>
-          <HelpText text={block.text} />
+          <HelpText language={language} text={block.text} />
         </p>
       )
     case "list":
@@ -183,7 +138,7 @@ function Block({
                   className="mt-1 size-4 shrink-0 text-emerald-700 dark:text-emerald-400"
                 />
                 <span>
-                  <HelpText text={item} />
+                  <HelpText language={language} text={item} />
                 </span>
               </li>
             ))}
@@ -199,7 +154,7 @@ function Block({
         >
           {block.items.map((item) => (
             <li key={item}>
-              <HelpText text={item} />
+              <HelpText language={language} text={item} />
             </li>
           ))}
         </ul>
@@ -219,14 +174,16 @@ function Block({
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col gap-3 pt-1">
                   <p className="text-lg leading-snug font-bold text-pretty">
-                    <HelpText text={heading} />
+                    <HelpText language={language} text={heading} />
                   </p>
                   {detail === "" ? null : (
                     <p className={proseClassName}>
-                      <HelpText text={detail} />
+                      <HelpText language={language} text={detail} />
                     </p>
                   )}
-                  {item.shot === undefined ? null : <Shot shot={item.shot} />}
+                  {item.shot === undefined ? null : (
+                    <Shot language={language} shot={item.shot} />
+                  )}
                 </div>
               </li>
             )
@@ -251,7 +208,7 @@ function Block({
             )}
           </p>
           <p className="text-sm leading-relaxed text-pretty text-foreground/80">
-            <HelpText text={block.text} />
+            <HelpText language={language} text={block.text} />
           </p>
         </aside>
       )
@@ -264,17 +221,17 @@ function Block({
               className="flex flex-col gap-1.5 border-b border-border/70 py-3"
             >
               <h3 className="font-bold text-pretty">
-                <HelpText text={item.question} />
+                <HelpText language={language} text={item.question} />
               </h3>
               <p className="text-[15px] leading-[1.65] text-pretty text-foreground/80">
-                <HelpText text={item.answer} />
+                <HelpText language={language} text={item.answer} />
               </p>
             </div>
           ))}
         </div>
       )
     case "getApp":
-      return <LandingWaysIn />
+      return <ServerWaysIn language={language} />
   }
 }
 
@@ -286,8 +243,13 @@ const checklistId = "co-budete-potrebovat"
 const sectionHeadingClassName =
   "text-[1.75rem] leading-tight font-bold tracking-[-0.02em] text-balance"
 
-function GuideSection({ section }: { readonly section: HelpSection }) {
-  const fill = useFill()
+function GuideSection({
+  language,
+  section,
+}: {
+  readonly language: Language
+  readonly section: HelpSection
+}) {
   const summary = section.id === summaryId
   return (
     <section
@@ -300,64 +262,18 @@ function GuideSection({ section }: { readonly section: HelpSection }) {
       <h2
         className={summary ? "text-[15px] font-bold" : sectionHeadingClassName}
       >
-        {fill(section.title)}
+        {fillHelp(language)(section.title)}
       </h2>
       {section.blocks.map((block, index) => (
         <Block
           // biome-ignore lint/suspicious/noArrayIndexKey: a section's fixed blocks.
           key={index}
+          language={language}
           block={block}
           checklist={section.id === checklistId}
         />
       ))}
     </section>
-  )
-}
-
-/** Below this far from the top a section's heading has passed under the header. */
-const passedTop = 128
-
-/** The section being read: the last whose heading has scrolled past the header. */
-function useActiveSection(ids: ReadonlyArray<string>): string | undefined {
-  const [active, setActive] = useState(ids[0])
-  useEventListener("scroll", () => {
-    const passed = ids.filter((id) => {
-      const top = document.getElementById(id)?.getBoundingClientRect().top
-      return top !== undefined && top < passedTop
-    })
-    setActive(passed.at(-1) ?? ids[0])
-  })
-  return active
-}
-
-/** A guide's sections as links to their anchors, the one being read marked. */
-function SectionLinks({
-  sections,
-  active,
-}: {
-  readonly sections: ReadonlyArray<HelpSection>
-  readonly active: string | undefined
-}) {
-  const fill = useFill()
-  return (
-    <ol className="flex flex-col gap-0.5 text-sm">
-      {sections.map((section) => (
-        <li key={section.id}>
-          <a
-            href={`#${section.id}`}
-            aria-current={section.id === active ? "location" : undefined}
-            className={cn(
-              "block py-1.5 pl-3 transition-colors",
-              section.id === active
-                ? "font-bold text-foreground shadow-[inset_2px_0_0_var(--primary)]"
-                : "text-muted-foreground shadow-[inset_2px_0_0_var(--border)] hover:text-foreground"
-            )}
-          >
-            {fill(section.title)}
-          </a>
-        </li>
-      ))}
-    </ol>
   )
 }
 
@@ -411,27 +327,24 @@ interface HelpCategoryLinks {
   readonly links: ReadonlyArray<{
     readonly title: string
     readonly href: string
-    readonly slug?: HelpSlug
+    readonly slug: HelpSlug
   }>
 }
 
-/** The help center's categories and their guides. */
-function useHelpCategories(): ReadonlyArray<HelpCategoryLinks> {
-  const { language } = useLandingTranslation()
-  const fill = useFill()
-  return helpCategories.map((category) => ({
+/** The help center's categories and their guides in `language`. */
+const helpCategoryLinks = (
+  language: Language
+): ReadonlyArray<HelpCategoryLinks> =>
+  helpCategories.map((category) => ({
     category,
-    links: [
-      ...helpSlugs
-        .filter((slug) => helpGuides[slug].category === category)
-        .map((slug) => ({
-          title: fill(helpGuides[slug].content[language].title),
-          href: helpGuidePaths(slug)[language],
-          slug,
-        })),
-    ],
+    links: helpSlugs
+      .filter((slug) => helpGuides[slug].category === category)
+      .map((slug) => ({
+        title: fillHelp(language)(helpGuides[slug].content[language].title),
+        href: helpGuidePaths(slug)[language],
+        slug,
+      })),
   }))
-}
 
 const labelClassName =
   "px-2 text-xs font-bold tracking-[0.04em] text-muted-foreground uppercase"
@@ -440,9 +353,14 @@ const labelClassName =
  * Every guide by its category, the open guide's unfolded, under the way to
  * getting started, which is a page of its own (landing/0021).
  */
-function GuideTree({ current }: { readonly current: HelpSlug }) {
-  const { language, t } = useLandingTranslation()
-  const categories = useHelpCategories()
+function GuideTree({
+  language,
+  current,
+}: {
+  readonly language: Language
+  readonly current: HelpSlug
+}) {
+  const t = landingT(language)
   return (
     <nav
       aria-label={t("landing.help.all")}
@@ -460,7 +378,7 @@ function GuideTree({ current }: { readonly current: HelpSlug }) {
         </a>
       )}
       <p className={cn(labelClassName, "mb-1")}>{t("landing.help.topics")}</p>
-      {categories.map(({ category, links }) => (
+      {helpCategoryLinks(language).map(({ category, links }) => (
         <details
           key={category}
           open={category === helpGuides[current].category}
@@ -499,9 +417,18 @@ function GuideTree({ current }: { readonly current: HelpSlug }) {
   )
 }
 
-/** The help center's way to a person, its home page's contact form (landing/0010). */
-function ContactCard({ className }: { readonly className?: string }) {
-  const { language, t } = useLandingTranslation()
+/** The way to a person, the home page's contact form (landing/0010). */
+const contactHref = (language: Language) => `${landingPaths[language]}#contact`
+
+/** The help center's way to a person beside a guide. */
+function ContactCard({
+  language,
+  className,
+}: {
+  readonly language: Language
+  readonly className?: string
+}) {
+  const t = landingT(language)
   return (
     <aside
       className={cn(
@@ -514,8 +441,8 @@ function ContactCard({ className }: { readonly className?: string }) {
         {t("landing.help.contact.body")}
       </p>
       <a
-        href={`${landingPaths[language]}#contact`}
-        className={cn(linkClassName, "text-sm font-bold")}
+        href={contactHref(language)}
+        className={cn(helpLinkClassName, "text-sm font-bold")}
       >
         {t("landing.help.contact.action")} <span aria-hidden="true">→</span>
       </a>
@@ -531,31 +458,25 @@ const updatedFormats = {
   sk: new Intl.DateTimeFormat("sk", { dateStyle: "long", timeZone: "UTC" }),
 } satisfies Record<Language, Intl.DateTimeFormat>
 
-function Guide({ slug }: { readonly slug: HelpSlug }) {
-  const { language, t } = useLandingTranslation()
-  const fill = useFill()
+function Guide({
+  language,
+  slug,
+}: {
+  readonly language: Language
+  readonly slug: HelpSlug
+}) {
+  const t = landingT(language)
+  const fill = fillHelp(language)
   const guide = helpGuides[slug]
   const article = guide.content[language]
   const position = helpSlugs.indexOf(slug)
   const previous = helpSlugs[position - 1]
   const next = helpSlugs[position + 1]
   const related = guide.related
-  const active = useActiveSection(
-    useMemo(
-      () => article.sections.map((section) => section.id),
-      [article.sections]
-    )
-  )
-  const activeTitle = article.sections.find(
-    (section) => section.id === active
-  )?.title
-
-  // A link in the phone's contents closes them as it jumps.
-  const closeContents = (event: MouseEvent<HTMLElement>) => {
-    if (event.target instanceof Element && event.target.closest("a") !== null) {
-      event.currentTarget.closest("details")?.removeAttribute("open")
-    }
-  }
+  const sections = article.sections.map((section) => ({
+    id: section.id,
+    title: fill(section.title),
+  }))
 
   return (
     <div
@@ -563,33 +484,12 @@ function Guide({ slug }: { readonly slug: HelpSlug }) {
         "mx-auto grid max-w-7xl gap-x-10 px-4 sm:px-6 lg:px-8 lg:grid-cols-[minmax(0,1fr)_13rem] xl:grid-cols-[13rem_minmax(0,1fr)_13rem]"
       )}
     >
-      {/* On a phone the columns beside fold into a bar under the header. */}
-      <details className="group sticky top-16 z-40 -mx-4 border-b border-border/70 bg-muted sm:-mx-6 lg:hidden">
-        <summary className="flex h-11 cursor-pointer list-none items-center gap-2 px-4 text-sm font-semibold sm:px-6 [&::-webkit-details-marker]:hidden">
-          {t("landing.help.contents")}
-          {activeTitle === undefined ? null : (
-            <span className="min-w-0 truncate font-medium text-muted-foreground">
-              · {fill(activeTitle)}
-            </span>
-          )}
-          <ChevronDownIcon
-            aria-hidden="true"
-            className="ml-auto size-4 shrink-0 transition-transform group-open:rotate-180"
-          />
-        </summary>
-        {/* biome-ignore lint/a11y/noStaticElementInteractions: closes on the click of a link inside, which is the control. */}
-        {/* biome-ignore lint/a11y/useKeyWithClickEvents: a link's Enter fires the same click. */}
-        <div
-          onClick={closeContents}
-          className="flex max-h-[70svh] flex-col gap-5 overflow-y-auto border-t border-border/70 bg-background px-4 py-4 sm:px-6"
-        >
-          <SectionLinks sections={article.sections} active={active} />
-          <GuideTree current={slug} />
-        </div>
-      </details>
+      <HelpContentsBar label={t("landing.help.contents")} sections={sections}>
+        <GuideTree language={language} current={slug} />
+      </HelpContentsBar>
 
       <aside className="hidden border-r border-border/70 py-8 pr-5 xl:block">
-        <GuideTree current={slug} />
+        <GuideTree language={language} current={slug} />
       </aside>
 
       <article className="flex min-w-0 flex-col gap-7 pt-6 pb-20 lg:pt-8">
@@ -623,7 +523,11 @@ function Guide({ slug }: { readonly slug: HelpSlug }) {
         </header>
 
         {article.sections.map((section) => (
-          <GuideSection key={section.id} section={section} />
+          <GuideSection
+            key={section.id}
+            language={language}
+            section={section}
+          />
         ))}
 
         <section className="flex flex-col gap-3.5">
@@ -685,7 +589,7 @@ function Guide({ slug }: { readonly slug: HelpSlug }) {
           </nav>
         </section>
 
-        <ContactCard className="lg:hidden" />
+        <ContactCard language={language} className="lg:hidden" />
       </article>
 
       <aside className="hidden py-8 lg:block">
@@ -694,16 +598,16 @@ function Guide({ slug }: { readonly slug: HelpSlug }) {
             <p className={cn(labelClassName, "mb-2 px-0")}>
               {t("landing.help.contents")}
             </p>
-            <SectionLinks sections={article.sections} active={active} />
+            <HelpSectionLinks sections={sections} />
           </nav>
-          <ContactCard className="mt-5" />
+          <ContactCard language={language} className="mt-5" />
         </div>
       </aside>
     </div>
   )
 }
 
-/** One guide of the help center at its own address (landing/0018). */
+/** One guide at its own address, on a wide three-column page (landing/0018). */
 export function HelpGuidePage({
   language,
   slug,
@@ -711,10 +615,9 @@ export function HelpGuidePage({
   readonly language: Language
   readonly slug: HelpSlug
 }) {
-  const paths = useMemo(() => helpGuidePaths(slug), [slug])
   return (
-    <LandingShell language={language} paths={paths} wide>
-      <Guide slug={slug} />
+    <LandingShell document={`help/${slug}`} language={language} wide>
+      <Guide language={language} slug={slug} />
     </LandingShell>
   )
 }
@@ -729,147 +632,48 @@ const commonTasks = [
 ] as const satisfies ReadonlyArray<readonly [TranslationKey, HelpSlug]>
 
 /**
- * A search through every guide, its sections and its questions as one
- * types; Enter opens the first hit. Nothing shows before a query, so the
- * prerendered page needs no script to read.
- */
-function HelpSearch() {
-  const { language, t } = useLandingTranslation()
-  const [query, setQuery] = useState("")
-  const index = useMemo(() => helpSearchIndex(language), [language])
-  const results = searchHelp(index, query)
-  const groups = [
-    ["landing.help.search.guides", results.guides],
-    ["landing.help.search.sections", results.sections],
-    ["landing.help.search.questions", results.questions],
-  ] as const
-  const first = groups.flatMap(([, hits]) => hits)[0]
-
-  return (
-    <search>
-      <form
-        onSubmit={(event) => {
-          event.preventDefault()
-          if (first !== undefined) window.location.assign(first.href)
-        }}
-        className="flex w-full flex-col gap-2 text-left"
-      >
-        <div className="relative">
-          <SearchIcon
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2 text-muted-foreground"
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            aria-label={t("landing.help.search.label")}
-            placeholder={t("landing.help.search.placeholder")}
-            className="h-14 w-full rounded-full bg-card pr-5 pl-13 text-base shadow-[0_8px_24px_rgb(23_25_28/0.06)] ring-2 ring-primary outline-none placeholder:text-muted-foreground focus-visible:ring-[3px]"
-          />
-        </div>
-        {query.trim() === "" ? null : (
-          <div className="flex max-h-[60svh] flex-col gap-1 overflow-y-auto rounded-[18px] bg-card p-2 shadow-xl ring-1 ring-border">
-            {first === undefined ? (
-              <p className="px-3 py-3 text-[15px] text-muted-foreground">
-                {t("landing.help.search.empty")}{" "}
-                <a
-                  href={`${landingPaths[language]}#contact`}
-                  className={linkClassName}
-                >
-                  {t("landing.help.contact.action")}
-                </a>
-              </p>
-            ) : (
-              groups.map(([label, hits]) =>
-                hits.length === 0 ? null : (
-                  <div key={label} className="flex flex-col">
-                    <p className={cn(labelClassName, "px-3 pt-2 pb-1")}>
-                      {t(label)}
-                    </p>
-                    {hits.map((hit) => (
-                      <a
-                        key={`${hit.href} ${hit.title}`}
-                        href={hit.href}
-                        className="flex flex-col rounded-xl px-3 py-2 transition-colors hover:bg-muted focus-visible:bg-muted"
-                      >
-                        <span className="font-semibold">{hit.title}</span>
-                        <span className="line-clamp-1 text-sm text-muted-foreground">
-                          {hit.detail}
-                        </span>
-                      </a>
-                    ))}
-                  </div>
-                )
-              )
-            )}
-          </div>
-        )}
-      </form>
-    </search>
-  )
-}
-
-/**
  * A category on the index: its guides beside the others on a wide window,
  * folded under its heading on a phone.
  */
-function Topic({ category, links }: HelpCategoryLinks) {
-  const { t } = useLandingTranslation()
-  const [open, setOpen] = useState(false)
+function Topic({
+  language,
+  category,
+  links,
+}: HelpCategoryLinks & { readonly language: Language }) {
+  const t = landingT(language)
   const look = categoryLooks[category]
-  const heading = (
-    <>
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-accent">
-        <look.icon
-          aria-hidden="true"
-          className="size-[18px] text-(--landing-ink)"
-        />
-      </span>
-      {t(look.name)}
-    </>
-  )
   return (
-    <div className="flex flex-col border-t border-border/70 py-3 lg:border-0 lg:py-0">
-      <h3 className="text-[17px] font-extrabold">
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-          className="flex w-full items-center gap-3 text-left lg:hidden"
+    <HelpTopic
+      heading={
+        <>
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-accent">
+            <look.icon
+              aria-hidden="true"
+              className="size-[18px] text-(--landing-ink)"
+            />
+          </span>
+          {t(look.name)}
+        </>
+      }
+    >
+      <p className="mb-2.5 text-[13px] leading-normal text-pretty text-muted-foreground">
+        {t(look.lead)}
+      </p>
+      {links.map((link) => (
+        <a
+          key={link.href}
+          href={link.href}
+          className="border-t border-border/70 py-2 text-sm leading-snug font-semibold transition-colors hover:text-(--landing-ink)"
         >
-          {heading}
-          <ChevronDownIcon
-            aria-hidden="true"
-            className={cn(
-              "ml-auto size-4 text-muted-foreground transition-transform",
-              open && "rotate-180"
-            )}
-          />
-        </button>
-        <span className="hidden items-center gap-3 lg:flex">{heading}</span>
-      </h3>
-      <div className={cn("mt-2 flex-col", open ? "flex" : "hidden lg:flex")}>
-        <p className="mb-2.5 text-[13px] leading-normal text-pretty text-muted-foreground">
-          {t(look.lead)}
-        </p>
-        {links.map((link) => (
-          <a
-            key={link.href}
-            href={link.href}
-            className="border-t border-border/70 py-2 text-sm leading-snug font-semibold transition-colors hover:text-(--landing-ink)"
-          >
-            {link.title}
-          </a>
-        ))}
-      </div>
-    </div>
+          {link.title}
+        </a>
+      ))}
+    </HelpTopic>
   )
 }
 
-function Index() {
-  const { language, t } = useLandingTranslation()
-  const categories = useHelpCategories()
+function Index({ language }: { readonly language: Language }) {
+  const t = landingT(language)
 
   return (
     <>
@@ -882,7 +686,24 @@ function Index() {
             {t("landing.help.body")}
           </p>
           <div className="mt-2 w-full">
-            <HelpSearch />
+            <HelpSearch
+              index={helpSearchIndex(language)}
+              label={t("landing.help.search.label")}
+              placeholder={t("landing.help.search.placeholder")}
+              groups={{
+                guides: t("landing.help.search.guides"),
+                sections: t("landing.help.search.sections"),
+                questions: t("landing.help.search.questions"),
+              }}
+              empty={
+                <>
+                  {t("landing.help.search.empty")}{" "}
+                  <a href={contactHref(language)} className={helpLinkClassName}>
+                    {t("landing.help.contact.action")}
+                  </a>
+                </>
+              }
+            />
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2">
             <span className="mr-1 text-[13px] font-bold text-muted-foreground">
@@ -934,8 +755,8 @@ function Index() {
           {t("landing.help.topics")}
         </h2>
         <div className="grid gap-x-10 sm:grid-cols-2 sm:gap-y-2 lg:grid-cols-3 lg:gap-y-10">
-          {categories.map((topic) => (
-            <Topic key={topic.category} {...topic} />
+          {helpCategoryLinks(language).map((topic) => (
+            <Topic key={topic.category} language={language} {...topic} />
           ))}
         </div>
       </section>
@@ -952,7 +773,7 @@ function Index() {
           </div>
           <div className="flex flex-wrap gap-2.5">
             <a
-              href={`${landingPaths[language]}#contact`}
+              href={contactHref(language)}
               className="inline-flex h-12 items-center rounded-full bg-primary px-6 font-bold text-primary-foreground transition-opacity hover:opacity-90"
             >
               {t("landing.help.contact.action")}
@@ -973,8 +794,8 @@ function Index() {
 /** The help center's index: a search, the way to getting started and the topics (landing/0018, landing/0021). */
 export function HelpIndexPage({ language }: { readonly language: Language }) {
   return (
-    <LandingShell language={language} paths={helpIndexPaths()}>
-      <Index />
+    <LandingShell document="help" language={language}>
+      <Index language={language} />
     </LandingShell>
   )
 }

@@ -7,9 +7,14 @@ import {
   PlayIcon,
   ZapIcon,
 } from "lucide-react"
-import { type PointerEvent, useId } from "react"
 import { buttonVariants } from "@/components/ui/button.tsx"
-import { landingTerminalPaths } from "@/core/landing-site.ts"
+import { type LandingT, landingT } from "@/core/landing-copy.ts"
+import {
+  landingAppEntryUrl,
+  landingTerminalPaths,
+  nativeWayIns,
+} from "@/core/landing-site.ts"
+import { TiltStage } from "@/features/landing/landing-effects.tsx"
 import {
   mockupBoxStyle,
   mockupHeight,
@@ -17,6 +22,7 @@ import {
   mockupsByLanguage,
   mockupWidth,
 } from "@/features/landing/landing-mockups.ts"
+import { nativeWayInIcons } from "@/features/landing/landing-native-icons.ts"
 import {
   Glow,
   Placed,
@@ -24,12 +30,8 @@ import {
   Pulse,
   percent,
 } from "@/features/landing/landing-parts.tsx"
-import { useLandingTranslation } from "@/features/landing/landing-translation.ts"
-import {
-  nativeLinkProps,
-  useMainWayIn,
-} from "@/features/landing/landing-ways-in.tsx"
-import type { TranslationKey } from "@/i18n/resources.ts"
+import { MainWayInLink } from "@/features/landing/landing-ways-in.tsx"
+import type { Language, TranslationKey } from "@/i18n/resources.ts"
 import { cn } from "@/lib/utils.ts"
 
 interface StageNode extends Point {
@@ -58,8 +60,7 @@ const nodes: ReadonlyArray<StageNode> = [
 ]
 
 /** The ways to pay, each sending a spark of light into the phone. */
-function Network() {
-  const { t } = useLandingTranslation()
+function Network({ t }: { readonly t: LandingT }) {
   return (
     <>
       <svg
@@ -134,9 +135,9 @@ const stampRimHole = "M12,100 a88,88 0 1,0 176,0 a88,88 0 1,0 -176,0 Z"
  * background. The filter roughens the edges and takes speckles out of the
  * ink, the way a real print comes out.
  */
-function EetStamp() {
-  const { t } = useLandingTranslation()
-  const filterId = useId()
+function EetStamp({ t }: { readonly t: LandingT }) {
+  // The page's only stamp.
+  const filterId = "landing-eet-stamp-rough"
   // "Vyřeší EET" on two lines: the verb above, the acronym below.
   const lines = t("landing.stage.eet").split(" ")
 
@@ -201,42 +202,18 @@ function EetStamp() {
   )
 }
 
-/** Leans the phones after a mouse through `--landing-px/py` (landing.css). */
-function tiltToward(event: PointerEvent<HTMLDivElement>) {
-  if (event.pointerType !== "mouse") return
-  const rect = event.currentTarget.getBoundingClientRect()
-  const style = event.currentTarget.style
-  style.setProperty(
-    "--landing-px",
-    String(((event.clientX - rect.left) / rect.width) * 2 - 1)
-  )
-  style.setProperty(
-    "--landing-py",
-    String(((event.clientY - rect.top) / rect.height) * 2 - 1)
-  )
-}
-
-function resetTilt(event: PointerEvent<HTMLDivElement>) {
-  event.currentTarget.style.removeProperty("--landing-px")
-  event.currentTarget.style.removeProperty("--landing-py")
-}
-
 /** Two tilted phones in a pool of accent light: the keypad behind, the QR in front. */
-function Stage() {
-  const { language, t } = useLandingTranslation()
+function Stage({ language }: { readonly language: Language }) {
+  const t = landingT(language)
   const mockups = mockupsByLanguage[language]
 
   return (
-    <div
-      className="relative mx-auto aspect-[0.82] w-full max-w-md lg:max-w-lg"
-      onPointerMove={tiltToward}
-      onPointerLeave={resetTilt}
-    >
+    <TiltStage className="relative mx-auto aspect-[0.82] w-full max-w-md lg:max-w-lg">
       <Glow size="110%" top="50%" left="58%" />
-      <Network />
+      <Network t={t} />
       <Placed left="-4%" top="18%" width="56%" className="landing-tilt-back">
         <img
-          src={mockups.home}
+          src={mockups.home.src}
           alt={t("landing.mockup.home.alt")}
           width={mockupWidth}
           height={mockupHeight}
@@ -246,7 +223,7 @@ function Stage() {
       </Placed>
       <Placed right="2%" top="0" width="64%" className="landing-tilt">
         <img
-          src={mockups.payment}
+          src={mockups.payment.src}
           alt={t("landing.mockup.payment.alt")}
           width={mockupWidth}
           height={mockupHeight}
@@ -265,16 +242,15 @@ function Stage() {
       {/* Stamped on the phone's corner: the one thing a Czech merchant asks first. */}
       <Placed right="-2%" bottom="-2%" className="landing-stamp z-20">
         <div className="size-32 -rotate-12 sm:size-40">
-          <EetStamp />
+          <EetStamp t={t} />
         </div>
       </Placed>
-    </div>
+    </TiltStage>
   )
 }
 
 /** The title with its accent words set in the accent color. */
-function AccentedTitle() {
-  const { t } = useLandingTranslation()
+function AccentedTitle({ t }: { readonly t: LandingT }) {
   const title = t("landing.hero.title")
   const accent = t("landing.hero.titleAccent")
   const [before = "", after = ""] = title.split(accent)
@@ -293,37 +269,51 @@ const mainActionClassName = cn(
   "landing-nudge h-12 rounded-full px-7 text-base font-semibold has-data-[icon=inline-start]:pl-6"
 )
 
-export function LandingHero() {
-  const { language, t } = useLandingTranslation()
-  const mainWayIn = useMainWayIn(language)
+export function LandingHero({ language }: { readonly language: Language }) {
+  const t = landingT(language)
+  const [recommended] = nativeWayIns
+  const RecommendedIcon =
+    recommended === undefined ? null : nativeWayInIcons[recommended.id]
 
   return (
     <section className="landing-dots relative isolate overflow-hidden">
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-12 pb-16 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8 lg:pt-24 lg:pb-24">
         <div className="flex flex-col gap-7">
-          <AccentedTitle />
+          <AccentedTitle t={t} />
           <p className="landing-rise landing-delay-1 max-w-xl text-lg leading-relaxed text-pretty text-muted-foreground sm:text-xl">
             {t("landing.hero.subtitle")}
           </p>
           <div className="landing-rise landing-delay-2 flex flex-wrap gap-3">
-            {mainWayIn.kind === "native" ? (
-              <a
-                {...nativeLinkProps(mainWayIn.option)}
-                className={mainActionClassName}
-              >
-                <mainWayIn.option.icon
-                  aria-hidden="true"
-                  data-icon="inline-start"
-                />
-                {t(mainWayIn.option.label)}
-              </a>
-            ) : (
-              // A plain link: the app is another document (landing/0003).
-              <a href={mainWayIn.href} className={mainActionClassName}>
-                <PlayIcon aria-hidden="true" data-icon="inline-start" />
-                {t("landing.cta.start")}
-              </a>
-            )}
+            {/* The store on Android, else the app: a plain link, the app is
+                another document (landing/0003, landing/0016). */}
+            <MainWayInLink
+              className={mainActionClassName}
+              native={
+                recommended === undefined || RecommendedIcon === null
+                  ? undefined
+                  : {
+                      option: { ...recommended, label: t(recommended.label) },
+                      content: (
+                        <>
+                          <RecommendedIcon
+                            aria-hidden="true"
+                            data-icon="inline-start"
+                          />
+                          {t(recommended.label)}
+                        </>
+                      ),
+                    }
+              }
+              web={{
+                href: landingAppEntryUrl(language),
+                content: (
+                  <>
+                    <PlayIcon aria-hidden="true" data-icon="inline-start" />
+                    {t("landing.cta.start")}
+                  </>
+                ),
+              }}
+            />
             {/* Every way in waits in the download section (landing/0016). */}
             <a
               href="#download"
@@ -338,7 +328,7 @@ export function LandingHero() {
           </div>
         </div>
         <div className="landing-rise landing-delay-3 py-6 lg:py-0">
-          <Stage />
+          <Stage language={language} />
         </div>
       </div>
     </section>

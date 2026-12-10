@@ -2,64 +2,36 @@ import {
   CircleHelpIcon,
   DownloadIcon,
   HouseIcon,
-  LanguagesIcon,
   type LucideIcon,
   MailIcon,
-  MenuIcon,
-  MonitorIcon,
-  MoonIcon,
   PlayIcon,
   ReceiptTextIcon,
   RocketIcon,
-  SunIcon,
 } from "lucide-react"
-import { flushSync } from "react-dom"
-
-type Theme = "system" | "light" | "dark"
-
-import { languageOptions } from "@payky/web-shared/language-options"
 import { buttonVariants } from "@/components/ui/button.tsx"
+import { landingT } from "@/core/landing-copy.ts"
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu.tsx"
+  documentPaths,
+  guideOf,
+  type LandingDocument,
+} from "@/core/landing-documents.ts"
 import {
+  landingAppEntryUrl,
   landingEetPaths,
   landingHelpPaths,
   landingPaths,
   landingStartPaths,
+  nativeWayIns,
 } from "@/core/landing-site.ts"
-import { useLandingTranslation } from "@/features/landing/landing-translation.ts"
 import {
-  nativeLinkProps,
-  useMainWayIn,
-} from "@/features/landing/landing-ways-in.tsx"
-import { useLandingTheme } from "@/features/landing/use-landing-theme.ts"
+  type HeaderMenuLink,
+  LanguageMenu,
+  MobileMenu,
+  ThemeToggle,
+} from "@/features/landing/landing-header-menus.tsx"
+import { MainWayInLink } from "@/features/landing/landing-ways-in.tsx"
 import type { Language, TranslationKey } from "@/i18n/resources.ts"
 import { cn } from "@/lib/utils.ts"
-
-const themeIcons = {
-  system: MonitorIcon,
-  light: SunIcon,
-  dark: MoonIcon,
-} satisfies Record<Theme, LucideIcon>
-
-const themeLabelKeys = {
-  system: "settings.theme.system.title",
-  light: "settings.theme.light.title",
-  dark: "settings.theme.dark.title",
-} satisfies Record<Theme, TranslationKey>
-
-/** Auto, light, dark, and round again, as the app's own setting does. */
-const nextTheme = {
-  system: "light",
-  light: "dark",
-  dark: "system",
-} satisfies Record<Theme, Theme>
 
 interface MenuLink {
   readonly label: TranslationKey
@@ -71,13 +43,14 @@ interface MenuLink {
 /**
  * The header's menu: the home page, getting started on Finito's landing
  * (landing/0021), the EET page (landing/0006), the help center on Finito's
- * landing, active on its guides too (landing/0018), and
- * the home page's contact form, which only the home page carries
- * (landing/0010). The page on how Payky works is linked from the footer
- * (landing/0008).
+ * landing, active on its guides too (landing/0018), and the home page's
+ * contact form, which only the home page carries (landing/0010). The page on
+ * how the app works is linked from the footer (landing/0008).
  */
-function useMenuLinks(): ReadonlyArray<MenuLink> {
-  const { language, paths } = useLandingTranslation()
+function menuLinks(
+  document: LandingDocument,
+  language: Language
+): ReadonlyArray<MenuLink> {
   const help: ReadonlyArray<MenuLink> =
     landingHelpPaths === undefined
       ? []
@@ -86,9 +59,7 @@ function useMenuLinks(): ReadonlyArray<MenuLink> {
             label: "landing.menu.help",
             icon: CircleHelpIcon,
             href: landingHelpPaths[language],
-            active:
-              paths[language] === landingHelpPaths[language] ||
-              paths[language].startsWith(`${landingHelpPaths[language]}/`),
+            active: document === "help" || guideOf(document) !== undefined,
           },
         ]
   const start: ReadonlyArray<MenuLink> =
@@ -99,7 +70,7 @@ function useMenuLinks(): ReadonlyArray<MenuLink> {
             label: "landing.menu.start",
             icon: RocketIcon,
             href: landingStartPaths[language],
-            active: paths === landingStartPaths,
+            active: document === "start",
           },
         ]
   return [
@@ -107,14 +78,14 @@ function useMenuLinks(): ReadonlyArray<MenuLink> {
       label: "landing.menu.home",
       icon: HouseIcon,
       href: landingPaths[language],
-      active: paths === landingPaths,
+      active: document === "home",
     },
     ...start,
     {
       label: "landing.menu.eet",
       icon: ReceiptTextIcon,
       href: landingEetPaths[language],
-      active: paths === landingEetPaths,
+      active: document === "eet",
     },
     ...help,
     {
@@ -132,45 +103,21 @@ const iconButtonClassName = cn(
 )
 
 /**
- * Applies a theme change as a circle growing out of `origin` (landing.css),
- * or at once where View Transitions are missing or motion is reduced.
- */
-function switchTheme(origin: Element, apply: () => void) {
-  if (
-    typeof document.startViewTransition !== "function" ||
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  ) {
-    apply()
-    return
-  }
-  const rect = origin.getBoundingClientRect()
-  const x = rect.left + rect.width / 2
-  const y = rect.top + rect.height / 2
-  const radius = Math.hypot(
-    Math.max(x, window.innerWidth - x),
-    Math.max(y, window.innerHeight - y)
-  )
-  const root = document.documentElement.style
-  root.setProperty("--landing-theme-x", `${x}px`)
-  root.setProperty("--landing-theme-y", `${y}px`)
-  root.setProperty("--landing-theme-r", `${radius}px`)
-  // Synchronous, so the `dark` class is on before the new snapshot is taken.
-  document.startViewTransition(() => flushSync(apply))
-}
-
-/**
  * Brand and menu on the left; on the right the one action, the language and
  * the appearance. The menu's links sit in the bar on wide screens and behind
  * a menu button on narrow ones. The header's button is the page's main way
  * in, as the hero's is: the store on Android, the app elsewhere (landing/0016).
  */
-export function LandingHeader() {
-  const { language, setLanguage, t } = useLandingTranslation()
-  const mainWayIn = useMainWayIn(language)
-  const [theme, setTheme] = useLandingTheme()
-  const ThemeIcon = themeIcons[theme]
-  const themeLabel = `${t("landing.theme.label")}: ${t(themeLabelKeys[theme])}`
-  const menuLinks = useMenuLinks()
+export function LandingHeader({
+  document,
+  language,
+}: {
+  readonly document: LandingDocument
+  readonly language: Language
+}) {
+  const t = landingT(language)
+  const links = menuLinks(document, language)
+  const [recommended] = nativeWayIns
 
   return (
     <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md">
@@ -189,7 +136,7 @@ export function LandingHeader() {
           aria-label={t("landing.menu.label")}
           className="mr-auto ml-8 hidden items-center gap-1 md:flex"
         >
-          {menuLinks.map((link) => (
+          {links.map((link) => (
             <a
               key={link.label}
               href={link.href}
@@ -209,113 +156,77 @@ export function LandingHeader() {
         </nav>
 
         <div className="flex items-center gap-1">
-          <a
-            // The main way in: the store on Android, else the app, a plain
-            // link to another document (landing/0003, landing/0016).
-            {...(mainWayIn.kind === "native"
-              ? nativeLinkProps(mainWayIn.option)
-              : { href: mainWayIn.href })}
+          {/* The main way in: the store on Android, else the app, a plain
+              link to another document (landing/0003, landing/0016). */}
+          <MainWayInLink
             className={cn(
               buttonVariants({ size: "lg" }),
               "mr-2 rounded-full px-4 font-semibold has-data-[icon=inline-start]:pl-3.5"
             )}
-          >
-            {mainWayIn.kind === "native" ? (
-              <>
-                <DownloadIcon aria-hidden="true" data-icon="inline-start" />
-                {t("landing.cta.download")}
-              </>
-            ) : (
-              <>
-                <PlayIcon aria-hidden="true" data-icon="inline-start" />
-                {t("landing.cta.startShort")}
-              </>
-            )}
-          </a>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              className={cn(iconButtonClassName, "md:hidden")}
-              aria-label={t("landing.menu.label")}
-              title={t("landing.menu.label")}
-            >
-              <MenuIcon aria-hidden="true" />
-            </DropdownMenuTrigger>
-            {/* Portalled out of the page: `landing` brings its gold along. */}
-            <DropdownMenuContent align="end" className="landing min-w-48">
-              {menuLinks.map((link) => {
-                const Icon = link.icon
-                return (
-                  <DropdownMenuItem
-                    key={link.label}
-                    className={cn(
-                      "gap-2.5 px-2.5 py-2",
-                      link.active && "font-semibold"
-                    )}
-                    render={
-                      <a
-                        href={link.href}
-                        aria-current={link.active ? "page" : undefined}
-                      />
-                    }
-                  >
-                    <Icon
-                      aria-hidden="true"
-                      className={cn(
-                        "text-muted-foreground",
-                        link.active && "text-(--landing-ink)"
-                      )}
-                    />
-                    {t(link.label)}
-                    {link.active ? (
-                      <span
-                        aria-hidden="true"
-                        className="ml-auto size-2 rounded-full bg-primary"
-                      />
-                    ) : null}
-                  </DropdownMenuItem>
-                )
-              })}
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              className={iconButtonClassName}
-              aria-label={t("landing.language.label")}
-              title={t("landing.language.label")}
-            >
-              <LanguagesIcon aria-hidden="true" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="min-w-40">
-              <DropdownMenuRadioGroup
-                value={language}
-                onValueChange={(value) => setLanguage(value as Language)}
-              >
-                {languageOptions.map((option) => (
-                  <DropdownMenuRadioItem
-                    key={option.value}
-                    value={option.value}
-                    className="py-1.5"
-                  >
-                    {option.label}
-                  </DropdownMenuRadioItem>
-                ))}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          <button
-            type="button"
-            className={iconButtonClassName}
-            aria-label={themeLabel}
-            title={themeLabel}
-            onClick={(event) =>
-              switchTheme(event.currentTarget, () => setTheme(nextTheme[theme]))
+            native={
+              recommended === undefined
+                ? undefined
+                : {
+                    option: { ...recommended, label: t(recommended.label) },
+                    content: (
+                      <>
+                        <DownloadIcon
+                          aria-hidden="true"
+                          data-icon="inline-start"
+                        />
+                        {t("landing.cta.download")}
+                      </>
+                    ),
+                  }
             }
-          >
-            <ThemeIcon aria-hidden="true" />
-          </button>
+            web={{
+              href: landingAppEntryUrl(language),
+              content: (
+                <>
+                  <PlayIcon aria-hidden="true" data-icon="inline-start" />
+                  {t("landing.cta.startShort")}
+                </>
+              ),
+            }}
+          />
+
+          <MobileMenu
+            label={t("landing.menu.label")}
+            className={iconButtonClassName}
+            links={links.map(
+              (link): HeaderMenuLink => ({
+                label: t(link.label),
+                href: link.href,
+                active: link.active,
+                icon: (
+                  <link.icon
+                    aria-hidden="true"
+                    className={cn(
+                      "text-muted-foreground",
+                      link.active && "text-(--landing-ink)"
+                    )}
+                  />
+                ),
+              })
+            )}
+          />
+
+          <LanguageMenu
+            label={t("landing.language.label")}
+            className={iconButtonClassName}
+            language={language}
+            paths={documentPaths(document)}
+          />
+
+          <ThemeToggle
+            className={iconButtonClassName}
+            labels={{
+              label: t("landing.theme.label"),
+              system: t("settings.theme.system.title"),
+              light: t("settings.theme.light.title"),
+              dark: t("settings.theme.dark.title"),
+            }}
+          />
         </div>
       </div>
     </header>

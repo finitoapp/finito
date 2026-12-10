@@ -1,7 +1,6 @@
-import { landingPrivacyPaths } from "@/core/landing-site.ts"
-import { LandingShell } from "@/features/landing/landing-page.tsx"
+import { landingT } from "@/core/landing-copy.ts"
 import { bodyClassName, Eyebrow } from "@/features/landing/landing-parts.tsx"
-import { useLandingTranslation } from "@/features/landing/landing-translation.ts"
+import { LandingShell } from "@/features/landing/landing-shell.tsx"
 import type { Language } from "@/i18n/resources.ts"
 
 /** A run of the policy's lines: a paragraph, or the lines of a "- " list. */
@@ -24,9 +23,7 @@ const numberedTitle = /^\d+\.\s/u
  * list. The text opens with its own title, which the app shows in its card;
  * here the page's heading stands for it, so it is left out.
  */
-export function privacyPolicySections(
-  body: string
-): ReadonlyArray<PolicySection> {
+function privacyPolicySections(body: string): ReadonlyArray<PolicySection> {
   const sections: PolicySection[] = []
   for (const paragraph of body.split(/\n{2,}/u).slice(1)) {
     const lines = paragraph.split("\n")
@@ -116,44 +113,39 @@ function PolicyBlocks({
 /**
  * The privacy policy at an address of its own (landing/0014), which an app
  * store can link to directly: the whole text prerendered, readable before
- * any script runs, with no sign-up or app screen in the way.
+ * any script runs, with no sign-up or app screen in the way. The text is the
+ * app's, read on the server only.
  */
 export function LandingPrivacyPage({
   language,
 }: {
   readonly language: Language
 }) {
-  return (
-    <LandingShell language={language} paths={landingPrivacyPaths}>
-      <PrivacyPolicy />
-    </LandingShell>
-  )
-}
-
-function PrivacyPolicy() {
-  const { t } = useLandingTranslation()
+  const t = landingT(language)
   const sections = privacyPolicySections(t("settings.about.privacy.body"))
   return (
-    <section className="mx-auto max-w-3xl px-4 pt-12 pb-16 sm:px-6 lg:px-8 lg:pt-24 lg:pb-24">
-      <div className="flex flex-col gap-5">
-        <Eyebrow>{t("landing.footer.privacy")}</Eyebrow>
-        <h1 className="text-4xl font-extrabold tracking-tight text-balance sm:text-5xl">
-          {t("settings.about.privacy.heading")}
-        </h1>
-        <p className={bodyClassName}>{t("settings.about.privacy.summary")}</p>
-      </div>
-      <article className="mt-12 flex flex-col gap-10">
-        {sections.map((section) => (
-          <div key={section.title ?? ""} className="flex flex-col gap-3">
-            {section.title === null ? null : (
-              <h2 className="text-xl font-bold tracking-tight">
-                {section.title}
-              </h2>
-            )}
-            <PolicyBlocks blocks={section.blocks} />
-          </div>
-        ))}
-      </article>
-    </section>
+    <LandingShell document="privacy" language={language}>
+      <section className="mx-auto max-w-3xl px-4 pt-12 pb-16 sm:px-6 lg:px-8 lg:pt-24 lg:pb-24">
+        <div className="flex flex-col gap-5">
+          <Eyebrow>{t("landing.footer.privacy")}</Eyebrow>
+          <h1 className="text-4xl font-extrabold tracking-tight text-balance sm:text-5xl">
+            {t("settings.about.privacy.heading")}
+          </h1>
+          <p className={bodyClassName}>{t("settings.about.privacy.summary")}</p>
+        </div>
+        <article className="mt-12 flex flex-col gap-10">
+          {sections.map((section) => (
+            <div key={section.title ?? ""} className="flex flex-col gap-3">
+              {section.title === null ? null : (
+                <h2 className="text-xl font-bold tracking-tight">
+                  {section.title}
+                </h2>
+              )}
+              <PolicyBlocks blocks={section.blocks} />
+            </div>
+          ))}
+        </article>
+      </section>
+    </LandingShell>
   )
 }

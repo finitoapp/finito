@@ -24,13 +24,11 @@ import {
   WalletIcon,
   XIcon,
 } from "lucide-react"
-import { landingAppEntryUrl, landingTechPaths } from "@/core/landing-site.ts"
-import {
-  Faq,
-  type FaqItem,
-  githubUrl,
-  LandingShell,
-} from "@/features/landing/landing-page.tsx"
+import { type LandingT, landingT } from "@/core/landing-copy.ts"
+import { githubUrl, landingAppEntryUrl } from "@/core/landing-site.ts"
+import { Reveal } from "@/features/landing/landing-effects.tsx"
+import { Faq } from "@/features/landing/landing-faq.tsx"
+import { techFaqItems } from "@/features/landing/landing-faqs.ts"
 import {
   Band,
   bodyClassName,
@@ -38,9 +36,9 @@ import {
   type IconCard,
   IconGrid,
   primaryActionClassName,
-  Reveal,
   SectionHeading,
 } from "@/features/landing/landing-parts.tsx"
+import { LandingShell } from "@/features/landing/landing-shell.tsx"
 import {
   BackupDiagram,
   CompareDiagram,
@@ -49,7 +47,6 @@ import {
   MoneyDiagram,
   TargetDiagram,
 } from "@/features/landing/landing-tech-diagrams.tsx"
-import { useLandingTranslation } from "@/features/landing/landing-translation.ts"
 import type { Language, TranslationKey } from "@/i18n/resources.ts"
 import { cn } from "@/lib/utils.ts"
 
@@ -63,7 +60,11 @@ interface TitledText {
 
 /** One espresso from the counter to the second till, each step leading to its section. */
 const journeySteps: ReadonlyArray<
-  IconCard & { readonly href: string; readonly encrypted?: boolean }
+  TitledText & {
+    readonly icon: LucideIcon
+    readonly href: string
+    readonly encrypted?: boolean
+  }
 > = [
   {
     icon: CoffeeIcon,
@@ -106,34 +107,34 @@ const compareRows = [
 const offlineNow = ["bill", "qr", "cash"] as const
 const offlineLater = ["bank", "bitcoin", "eet", "sync"] as const
 
-const localPoints: ReadonlyArray<IconCard> = [
+const localPoints = (t: LandingT): ReadonlyArray<IconCard> => [
   {
     icon: MonitorSmartphoneIcon,
-    title: "landing.tech.local.devices.title",
-    body: "landing.tech.local.devices.body",
+    title: t("landing.tech.local.devices.title"),
+    body: t("landing.tech.local.devices.body"),
   },
   {
     icon: GaugeIcon,
-    title: "landing.tech.local.speed.title",
-    body: "landing.tech.local.speed.body",
+    title: t("landing.tech.local.speed.title"),
+    body: t("landing.tech.local.speed.body"),
   },
 ]
 
-const accountPoints: ReadonlyArray<IconCard> = [
+const accountPoints = (t: LandingT): ReadonlyArray<IconCard> => [
   {
     icon: UserRoundCheckIcon,
-    title: "landing.tech.account.why.title",
-    body: "landing.tech.account.why.body",
+    title: t("landing.tech.account.why.title"),
+    body: t("landing.tech.account.why.body"),
   },
   {
     icon: KeyRoundIcon,
-    title: "landing.tech.account.phrase.title",
-    body: "landing.tech.account.phrase.body",
+    title: t("landing.tech.account.phrase.title"),
+    body: t("landing.tech.account.phrase.body"),
   },
   {
     icon: ShieldCheckIcon,
-    title: "landing.tech.account.kyc.title",
-    body: "landing.tech.account.kyc.body",
+    title: t("landing.tech.account.kyc.title"),
+    body: t("landing.tech.account.kyc.body"),
   },
 ]
 
@@ -239,31 +240,31 @@ const moneyTexts: ReadonlyArray<TitledText> = [
   },
 ]
 
-const securityPoints: ReadonlyArray<IconCard> = [
+const securityPoints = (t: LandingT): ReadonlyArray<IconCard> => [
   {
     icon: CrosshairIcon,
-    title: "landing.tech.security.target.title",
-    body: "landing.tech.security.target.body",
+    title: t("landing.tech.security.target.title"),
+    body: t("landing.tech.security.target.body"),
   },
   {
     icon: KeyRoundIcon,
-    title: "landing.tech.security.ownership.title",
-    body: "landing.tech.security.ownership.body",
+    title: t("landing.tech.security.ownership.title"),
+    body: t("landing.tech.security.ownership.body"),
   },
   {
     icon: FileLockIcon,
-    title: "landing.tech.security.secrets.title",
-    body: "landing.tech.security.secrets.body",
+    title: t("landing.tech.security.secrets.title"),
+    body: t("landing.tech.security.secrets.body"),
   },
   {
     icon: LockIcon,
-    title: "landing.tech.security.pin.title",
-    body: "landing.tech.security.pin.body",
+    title: t("landing.tech.security.pin.title"),
+    body: t("landing.tech.security.pin.body"),
   },
   {
     icon: BellOffIcon,
-    title: "landing.tech.security.tracking.title",
-    body: "landing.tech.security.tracking.body",
+    title: t("landing.tech.security.tracking.title"),
+    body: t("landing.tech.security.tracking.body"),
   },
 ]
 
@@ -373,22 +374,22 @@ const outageRows: ReadonlyArray<StatusRow> = (
   cells: [{ ok, text: `landing.tech.exit.outage.${id}.state` as const }],
 }))
 
-const transparencyPoints: ReadonlyArray<IconCard> = [
+const transparencyPoints = (t: LandingT): ReadonlyArray<IconCard> => [
   {
     icon: CodeIcon,
-    title: "landing.tech.transparency.code.title",
-    body: "landing.tech.transparency.code.body",
-    link: { label: "landing.tech.exit.code.link", href: githubUrl },
+    title: t("landing.tech.transparency.code.title"),
+    body: t("landing.tech.transparency.code.body"),
+    link: { label: t("landing.tech.exit.code.link"), href: githubUrl },
   },
   {
     icon: FileCheckIcon,
-    title: "landing.tech.transparency.rules.title",
-    body: "landing.tech.transparency.rules.body",
+    title: t("landing.tech.transparency.rules.title"),
+    body: t("landing.tech.transparency.rules.body"),
   },
   {
     icon: EyeIcon,
-    title: "landing.tech.transparency.limits.title",
-    body: "landing.tech.transparency.limits.body",
+    title: t("landing.tech.transparency.limits.title"),
+    body: t("landing.tech.transparency.limits.body"),
   },
 ]
 
@@ -429,53 +430,34 @@ const proofSteps: ReadonlyArray<
   },
 ]
 
-const exitPoints: ReadonlyArray<IconCard> = [
+const exitPoints = (t: LandingT): ReadonlyArray<IconCard> => [
   {
     icon: SmartphoneIcon,
-    title: "landing.tech.exit.data.title",
-    body: "landing.tech.exit.data.body",
+    title: t("landing.tech.exit.data.title"),
+    body: t("landing.tech.exit.data.body"),
   },
   {
     icon: RefreshCwIcon,
-    title: "landing.tech.exit.sync.title",
-    body: "landing.tech.exit.sync.body",
+    title: t("landing.tech.exit.sync.title"),
+    body: t("landing.tech.exit.sync.body"),
   },
   {
     icon: WalletIcon,
-    title: "landing.tech.exit.money.title",
-    body: "landing.tech.exit.money.body",
+    title: t("landing.tech.exit.money.title"),
+    body: t("landing.tech.exit.money.body"),
   },
   {
     icon: CodeIcon,
-    title: "landing.tech.exit.code.title",
-    body: "landing.tech.exit.code.body",
-    link: { label: "landing.tech.exit.code.link", href: githubUrl },
+    title: t("landing.tech.exit.code.title"),
+    body: t("landing.tech.exit.code.body"),
+    link: { label: t("landing.tech.exit.code.link"), href: githubUrl },
   },
 ]
 
-/** Also the prerendered page's FAQ structured data (landing/0008). */
-export const techFaqItems: ReadonlyArray<FaqItem> = (
-  [
-    "where",
-    "read",
-    "signup",
-    "kyc",
-    "lostPhone",
-    "lostAll",
-    "offline",
-    "server",
-    "ownRelay",
-    "openCode",
-  ] as const
-).map((id) => ({
-  question: `landing.tech.faq.${id}.question` as const,
-  answer: `landing.tech.faq.${id}.answer` as const,
-}))
-
 const subheadingClassName = "text-2xl font-bold tracking-tight text-balance"
 
-function Hero() {
-  const { language, t } = useLandingTranslation()
+function Hero({ language }: { readonly language: Language }) {
+  const t = landingT(language)
   return (
     <section className="landing-dots relative isolate overflow-hidden">
       <div className="mx-auto flex max-w-6xl flex-col gap-12 px-4 pt-12 pb-16 sm:px-6 lg:px-8 lg:pt-24 lg:pb-24">
@@ -498,15 +480,14 @@ function Hero() {
             {t("landing.cta.start")}
           </a>
         </div>
-        <Journey />
+        <Journey t={t} />
       </div>
     </section>
   )
 }
 
 /** One sale followed through the app; the cards double as the page's table of contents. */
-function Journey() {
-  const { t } = useLandingTranslation()
+function Journey({ t }: { readonly t: LandingT }) {
   return (
     <div className="landing-rise landing-delay-3 flex flex-col gap-5">
       <h2 className={subheadingClassName}>{t("landing.tech.journey.title")}</h2>
@@ -554,15 +535,15 @@ function Journey() {
  * Payky against a typical cloud app, row by row. On a phone each row turns
  * into a card with its own column labels, so the table never scrolls sideways.
  */
-function Compare() {
-  const { t } = useLandingTranslation()
+function Compare({ language }: { readonly language: Language }) {
+  const t = landingT(language)
   const cloud = t("landing.tech.compare.cloud")
   const payky = t("landing.tech.compare.payky")
   return (
     <Band id="compare" muted>
       <SectionHeading
-        eyebrow="landing.tech.compare.eyebrow"
-        title="landing.tech.compare.title"
+        eyebrow={t("landing.tech.compare.eyebrow")}
+        title={t("landing.tech.compare.title")}
       />
       <Reveal className="mt-12">
         <table className="w-full border-separate border-spacing-y-1 text-left max-md:block">
@@ -614,7 +595,7 @@ function Compare() {
           </tbody>
         </table>
       </Reveal>
-      <CompareDiagram />
+      <CompareDiagram t={t} />
     </Band>
   )
 }
@@ -624,17 +605,18 @@ function Compare() {
  * the words. On a phone each row becomes a card, as in the comparison.
  */
 function StatusTable({
+  t,
   caption,
   topic,
   columns,
   rows,
 }: {
+  readonly t: LandingT
   readonly caption: TranslationKey
   readonly topic: TranslationKey
   readonly columns: ReadonlyArray<TranslationKey>
   readonly rows: ReadonlyArray<StatusRow>
 }) {
-  const { t } = useLandingTranslation()
   return (
     <Reveal className="mt-12">
       <table className="w-full border-separate border-spacing-y-1 text-left max-md:block">
@@ -709,15 +691,16 @@ function StatusTable({
 }
 
 function OfflineList({
+  t,
   title,
   icon: Icon,
   items,
 }: {
+  readonly t: LandingT
   readonly title: TranslationKey
   readonly icon: LucideIcon
   readonly items: ReadonlyArray<TranslationKey>
 }) {
-  const { t } = useLandingTranslation()
   return (
     <div className="flex flex-col gap-4 rounded-2xl bg-card p-6 shadow-sm">
       <h4 className="font-mono text-xs font-semibold tracking-[0.08em] text-(--landing-ink) uppercase">
@@ -738,14 +721,14 @@ function OfflineList({
   )
 }
 
-function LocalFirst() {
-  const { t } = useLandingTranslation()
+function LocalFirst({ language }: { readonly language: Language }) {
+  const t = landingT(language)
   return (
     <Band id="local">
       <SectionHeading
-        eyebrow="landing.tech.local.eyebrow"
-        title="landing.tech.local.title"
-        body="landing.tech.local.body"
+        eyebrow={t("landing.tech.local.eyebrow")}
+        title={t("landing.tech.local.title")}
+        body={t("landing.tech.local.body")}
       />
       <Reveal className="mt-12 flex flex-col gap-6">
         <h3 className={subheadingClassName}>
@@ -753,6 +736,7 @@ function LocalFirst() {
         </h3>
         <div className="grid gap-6 md:grid-cols-2">
           <OfflineList
+            t={t}
             title="landing.tech.local.offline.now.title"
             icon={CheckIcon}
             items={offlineNow.map(
@@ -760,6 +744,7 @@ function LocalFirst() {
             )}
           />
           <OfflineList
+            t={t}
             title="landing.tech.local.offline.later.title"
             icon={ClockIcon}
             items={offlineLater.map(
@@ -771,13 +756,12 @@ function LocalFirst() {
           {t("landing.tech.local.offline.body")}
         </p>
       </Reveal>
-      <IconGrid items={localPoints} />
+      <IconGrid items={localPoints(t)} />
     </Band>
   )
 }
 
-function PhraseSample() {
-  const { t } = useLandingTranslation()
+function PhraseSample({ t }: { readonly t: LandingT }) {
   return (
     <Reveal className="mt-12 flex flex-col gap-4 rounded-2xl bg-card p-6 shadow-sm">
       <p className="text-sm text-pretty text-muted-foreground">
@@ -798,18 +782,19 @@ function PhraseSample() {
   )
 }
 
-function Account() {
-  const { t } = useLandingTranslation()
+function Account({ language }: { readonly language: Language }) {
+  const t = landingT(language)
   return (
     <Band id="account" muted>
       <SectionHeading
-        eyebrow="landing.tech.account.eyebrow"
-        title="landing.tech.account.title"
-        body="landing.tech.account.body"
+        eyebrow={t("landing.tech.account.eyebrow")}
+        title={t("landing.tech.account.title")}
+        body={t("landing.tech.account.body")}
       />
-      <IconGrid items={accountPoints} />
-      <PhraseSample />
+      <IconGrid items={accountPoints(t)} />
+      <PhraseSample t={t} />
       <StatusTable
+        t={t}
         caption="landing.tech.account.cost.title"
         topic="landing.tech.account.whatIf.topic"
         columns={whatIfColumns}
@@ -824,16 +809,16 @@ function Account() {
   )
 }
 
-function Backup() {
-  const { t } = useLandingTranslation()
+function Backup({ language }: { readonly language: Language }) {
+  const t = landingT(language)
   return (
     <Band id="backup">
       <SectionHeading
-        eyebrow="landing.tech.backup.eyebrow"
-        title="landing.tech.backup.title"
-        body="landing.tech.backup.body"
+        eyebrow={t("landing.tech.backup.eyebrow")}
+        title={t("landing.tech.backup.title")}
+        body={t("landing.tech.backup.body")}
       />
-      <BackupDiagram />
+      <BackupDiagram t={t} />
       <dl className="mt-12 grid gap-x-10 gap-y-6 md:grid-cols-2 lg:grid-cols-3">
         {backupPoints.map((point) => (
           <Reveal key={point.title} className="flex flex-col gap-2">
@@ -850,16 +835,16 @@ function Backup() {
   )
 }
 
-function Money() {
-  const { t } = useLandingTranslation()
+function Money({ language }: { readonly language: Language }) {
+  const t = landingT(language)
   return (
     <Band id="money" muted>
       <SectionHeading
-        eyebrow="landing.tech.money.eyebrow"
-        title="landing.tech.money.title"
-        body="landing.tech.money.body"
+        eyebrow={t("landing.tech.money.eyebrow")}
+        title={t("landing.tech.money.title")}
+        body={t("landing.tech.money.body")}
       />
-      <MoneyDiagram />
+      <MoneyDiagram t={t} />
       <Reveal className="mt-12 flex flex-col gap-5">
         <h3 className="text-xl font-semibold tracking-tight">
           {t("landing.tech.money.qr.title")}
@@ -907,16 +892,17 @@ function Money() {
   )
 }
 
-function Security() {
+function Security({ language }: { readonly language: Language }) {
+  const t = landingT(language)
   return (
     <Band id="security">
       <SectionHeading
-        eyebrow="landing.tech.security.eyebrow"
-        title="landing.tech.security.title"
-        body="landing.tech.security.body"
+        eyebrow={t("landing.tech.security.eyebrow")}
+        title={t("landing.tech.security.title")}
+        body={t("landing.tech.security.body")}
       />
-      <TargetDiagram />
-      <IconGrid items={securityPoints} />
+      <TargetDiagram t={t} />
+      <IconGrid items={securityPoints(t)} />
     </Band>
   )
 }
@@ -926,13 +912,13 @@ function Security() {
  * makes the claims checkable, one claim followed to its test, and the one
  * thing that cannot be checked yet.
  */
-function Transparency() {
-  const { t } = useLandingTranslation()
+function Transparency({ language }: { readonly language: Language }) {
+  const t = landingT(language)
   return (
     <Band id="transparency" muted>
       <SectionHeading
-        eyebrow="landing.tech.transparency.eyebrow"
-        title="landing.tech.transparency.title"
+        eyebrow={t("landing.tech.transparency.eyebrow")}
+        title={t("landing.tech.transparency.title")}
       />
       <Reveal className="mt-4 max-w-3xl">
         <p className={bodyClassName}>
@@ -942,8 +928,8 @@ function Transparency() {
           {t("landing.tech.transparency.body")}
         </p>
       </Reveal>
-      <GlassSafeDiagram />
-      <IconGrid items={transparencyPoints} />
+      <GlassSafeDiagram t={t} />
+      <IconGrid items={transparencyPoints(t)} />
       <Reveal className="mt-12 flex flex-col gap-5">
         <h3 className={subheadingClassName}>
           {t("landing.tech.transparency.proof.title")}
@@ -1002,13 +988,14 @@ function Transparency() {
 }
 
 function ServiceFact({
+  t,
   label,
   value,
 }: {
+  readonly t: LandingT
   readonly label: TranslationKey
   readonly value: TranslationKey
 }) {
-  const { t } = useLandingTranslation()
   return (
     <div>
       <dt className="font-mono text-xs font-semibold tracking-[0.08em] text-(--landing-ink) uppercase">
@@ -1019,8 +1006,13 @@ function ServiceFact({
   )
 }
 
-function ServiceCard({ id }: { readonly id: ServiceId }) {
-  const { t } = useLandingTranslation()
+function ServiceCard({
+  t,
+  id,
+}: {
+  readonly t: LandingT
+  readonly id: ServiceId
+}) {
   return (
     <li className="flex flex-col gap-3 rounded-2xl bg-card p-5 shadow-sm">
       <div className="flex flex-col items-start gap-2">
@@ -1044,15 +1036,18 @@ function ServiceCard({ id }: { readonly id: ServiceId }) {
       </div>
       <dl className="flex flex-col gap-2 text-sm leading-relaxed">
         <ServiceFact
+          t={t}
           label="landing.tech.services.sent"
           value={`landing.tech.services.${id}.sent`}
         />
         <ServiceFact
+          t={t}
           label="landing.tech.services.when"
           value={`landing.tech.services.${id}.when`}
         />
         {isPaykyService(id) ? (
           <ServiceFact
+            t={t}
             label="landing.tech.services.why"
             value={`landing.tech.services.${id}.why`}
           />
@@ -1062,14 +1057,14 @@ function ServiceCard({ id }: { readonly id: ServiceId }) {
   )
 }
 
-function Services() {
-  const { t } = useLandingTranslation()
+function Services({ language }: { readonly language: Language }) {
+  const t = landingT(language)
   return (
     <Band id="services">
       <SectionHeading
-        eyebrow="landing.tech.services.eyebrow"
-        title="landing.tech.services.title"
-        body="landing.tech.services.body"
+        eyebrow={t("landing.tech.services.eyebrow")}
+        title={t("landing.tech.services.title")}
+        body={t("landing.tech.services.body")}
       />
       <Reveal className="mt-10 max-w-3xl">
         <p className="text-2xl font-bold tracking-tight text-balance">
@@ -1081,7 +1076,7 @@ function Services() {
           <h3 className={subheadingClassName}>{t(group.title)}</h3>
           <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {group.ids.map((id) => (
-              <ServiceCard key={id} id={id} />
+              <ServiceCard key={id} t={t} id={id} />
             ))}
           </ul>
         </div>
@@ -1093,16 +1088,17 @@ function Services() {
   )
 }
 
-function Exit() {
-  const { t } = useLandingTranslation()
+function Exit({ language }: { readonly language: Language }) {
+  const t = landingT(language)
   return (
     <Band id="exit" muted>
       <SectionHeading
-        eyebrow="landing.tech.exit.eyebrow"
-        title="landing.tech.exit.title"
-        body="landing.tech.exit.body"
+        eyebrow={t("landing.tech.exit.eyebrow")}
+        title={t("landing.tech.exit.title")}
+        body={t("landing.tech.exit.body")}
       />
       <StatusTable
+        t={t}
         caption="landing.tech.exit.outage.title"
         topic="landing.tech.exit.outage.topic"
         columns={["landing.tech.exit.outage.state"]}
@@ -1111,14 +1107,14 @@ function Exit() {
       <Reveal className="mt-12">
         <h3 className={subheadingClassName}>{t("landing.tech.exit.end")}</h3>
       </Reveal>
-      <IconGrid items={exitPoints} />
+      <IconGrid items={exitPoints(t)} />
     </Band>
   )
 }
 
 /** The page's own call to try it, before the closing every landing page shares. */
-function TryIt() {
-  const { language, t } = useLandingTranslation()
+function TryIt({ language }: { readonly language: Language }) {
+  const t = landingT(language)
   return (
     <Band muted>
       <Reveal className="landing-beam flex flex-col gap-5 rounded-3xl p-6 shadow-sm sm:p-10 lg:flex-row lg:items-center lg:justify-between">
@@ -1147,28 +1143,37 @@ function TryIt() {
 }
 
 /**
- * The page on what makes Payky different (landing/0008): one sale followed
- * through the app under the hero, a comparison with a typical cloud app,
- * then how each part works — local-first, the account, backup, the money's
- * path, security, transparency, everything the app talks to, what happens
- * if Payky goes down or ends — the FAQ and a call to try it. Bands
- * alternate muted and plain below the hero, the FAQ's band included.
+ * The page on what makes the app different (landing/0008), rendered on the
+ * server: one sale followed through the app under the hero, a comparison
+ * with a typical cloud app, then how each part works — local-first, the
+ * account, backup, the money's path, security, transparency, everything the
+ * app talks to, what happens if the app's servers go down or end — the FAQ
+ * and a call to try it. Bands alternate muted and plain below the hero, the
+ * FAQ's band included.
  */
 export function LandingTechPage({ language }: { readonly language: Language }) {
+  const t = landingT(language)
   return (
-    <LandingShell language={language} paths={landingTechPaths}>
-      <Hero />
-      <Compare />
-      <LocalFirst />
-      <Account />
-      <Backup />
-      <Money />
-      <Security />
-      <Transparency />
-      <Services />
-      <Exit />
-      <Faq items={techFaqItems} muted={false} />
-      <TryIt />
+    <LandingShell document="tech" language={language}>
+      <Hero language={language} />
+      <Compare language={language} />
+      <LocalFirst language={language} />
+      <Account language={language} />
+      <Backup language={language} />
+      <Money language={language} />
+      <Security language={language} />
+      <Transparency language={language} />
+      <Services language={language} />
+      <Exit language={language} />
+      <Faq
+        title={t("landing.faq.title")}
+        muted={false}
+        items={techFaqItems.map((item) => ({
+          question: t(item.question),
+          answer: t(item.answer),
+        }))}
+      />
+      <TryIt language={language} />
     </LandingShell>
   )
 }

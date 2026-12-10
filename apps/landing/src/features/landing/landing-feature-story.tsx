@@ -1,3 +1,5 @@
+"use client"
+
 import { useHash, useMediaQuery } from "@dedalik/use-react"
 import {
   CalculatorIcon,
@@ -5,7 +7,14 @@ import {
   ShoppingBasketIcon,
   UtensilsCrossedIcon,
 } from "lucide-react"
-import { type RefObject, useEffect, useRef, useState } from "react"
+import {
+  createContext,
+  type RefObject,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react"
 
 import {
   Tabs,
@@ -13,17 +22,39 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs.tsx"
-import {
-  type MockupScreen,
-  mockupHeight,
-  mockupMarks,
-  mockupsByLanguage,
-  mockupWidth,
-} from "@/features/landing/landing-mockups.ts"
-import { Glow, Reveal } from "@/features/landing/landing-parts.tsx"
-import { useLandingTranslation } from "@/features/landing/landing-translation.ts"
-import type { TranslationKey } from "@/i18n/resources.ts"
+import type { LandingCopy } from "@/core/landing-copy.ts"
+import { Reveal } from "@/features/landing/landing-effects.tsx"
+import type { MockupScreen } from "@/features/landing/landing-mockups.ts"
+import { Glow } from "@/features/landing/landing-parts.tsx"
 import { cn } from "@/lib/utils.ts"
+
+/** The story's copy: the flows, the statistics and the screens' alt texts. */
+export type FeatureStoryCopy = LandingCopy<
+  "landing.flows." | "landing.stats." | "landing.mockup."
+>
+type TranslationKey = keyof FeatureStoryCopy
+
+/** The phone the story shows, in the page's language and the brand's look. */
+export interface FeatureStoryPhone {
+  readonly screens: Readonly<Record<MockupScreen, string>>
+  readonly width: number
+  readonly height: number
+  /** Where the paid screen's check sits, in percent of the mockup. */
+  readonly paidCheck: { readonly top: number; readonly width: number }
+}
+
+interface Story {
+  readonly t: (key: TranslationKey) => string
+  readonly phone: FeatureStoryPhone
+}
+
+const StoryContext = createContext<Story | null>(null)
+
+function useStory(): Story {
+  const story = useContext(StoryContext)
+  if (story === null) throw new Error("useStory needs LandingFeatureStory")
+  return story
+}
 
 interface Step {
   readonly screen: MockupScreen
@@ -170,7 +201,7 @@ function FeatureText({
   readonly index: number
   readonly numbered: boolean
 }) {
-  const { t } = useLandingTranslation()
+  const { t } = useStory()
   return (
     <div className="flex max-w-lg flex-col gap-4">
       {numbered ? (
@@ -195,14 +226,14 @@ function PhoneScreen({
   readonly screen: MockupScreen
   readonly className?: string
 }) {
-  const { language, t } = useLandingTranslation()
+  const { phone, t } = useStory()
   return (
     <div className={cn("relative", className)}>
       <img
-        src={mockupsByLanguage[language][screen]}
+        src={phone.screens[screen]}
         alt={t(mockupAltKeys[screen])}
-        width={mockupWidth}
-        height={mockupHeight}
+        width={phone.width}
+        height={phone.height}
         className="w-full drop-shadow-2xl"
         loading="lazy"
       />
@@ -212,8 +243,8 @@ function PhoneScreen({
           aria-hidden="true"
           className="landing-check-ping absolute left-1/2 aspect-square"
           style={{
-            top: `${mockupMarks.paidCheck.top}%`,
-            width: `${mockupMarks.paidCheck.width}%`,
+            top: `${phone.paidCheck.top}%`,
+            width: `${phone.paidCheck.width}%`,
           }}
         />
       ) : null}
@@ -350,7 +381,7 @@ function Story({
 
 /** What the statistics show, whichever way the merchant sells. */
 function StatsStory({ wide }: { readonly wide: boolean }) {
-  const { t } = useLandingTranslation()
+  const { t } = useStory()
   return (
     <div className="mt-20 rounded-3xl bg-muted/40 px-6 py-10 sm:px-10 lg:mt-28 lg:px-14 lg:pt-14 lg:pb-0">
       <Reveal className="flex max-w-2xl flex-col gap-4">
@@ -394,7 +425,7 @@ function useScrolledPast(target: RefObject<HTMLElement | null>) {
 
 /** A photo card per flow: the tab itself, with whom the flow is for. */
 function FlowCard({ flow }: { readonly flow: Flow }) {
-  const { t } = useLandingTranslation()
+  const { t } = useStory()
   const Icon = flow.icon
   return (
     <TabsTrigger
@@ -441,7 +472,7 @@ function CompactSwitcher({
   readonly visible: boolean
   readonly onSelect: (flow: FlowId) => void
 }) {
-  const { t } = useLandingTranslation()
+  const { t } = useStory()
   const activeIndex = flows.findIndex((flow) => flow.id === active)
   return (
     // Takes no room: it only overlays the story while stuck.
@@ -483,8 +514,14 @@ function CompactSwitcher({
   )
 }
 
-export function LandingFeatureStory() {
-  const { t } = useLandingTranslation()
+export function LandingFeatureStory({
+  copy,
+  phone,
+}: {
+  readonly copy: FeatureStoryCopy
+  readonly phone: FeatureStoryPhone
+}) {
+  const t = (key: TranslationKey) => copy[key]
   // Narrow until hydrated, as the prerendered page is (landing/0002).
   const wide = useMediaQuery("(min-width: 64rem)", {
     initializeWithValue: false,
@@ -514,68 +551,70 @@ export function LandingFeatureStory() {
   }, [active])
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-      <Reveal>
-        <h2 className="text-4xl font-extrabold tracking-tight text-balance sm:text-5xl">
-          {t("landing.flows.title")}
-        </h2>
-        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-pretty text-muted-foreground">
-          {t("landing.flows.subtitle")}
-        </p>
-      </Reveal>
-      <Tabs
-        className="mt-10 flex-col gap-0"
-        value={active}
-        onValueChange={(value) => {
-          const next = flows.find((flow) => flow.id === value)
-          if (next !== undefined) setActive(next.id)
-        }}
-      >
-        <TabsList
-          ref={cards}
-          variant="line"
-          aria-label={t("landing.flows.label")}
-          // Narrow: a row that scrolls sideways, padded so the ring shows.
-          className="-mx-4 flex h-auto w-auto snap-x snap-mandatory items-stretch justify-start gap-4 overflow-x-auto px-4 py-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible sm:px-0"
-        >
-          {flows.map((flow) => (
-            <FlowCard key={flow.id} flow={flow} />
-          ))}
-        </TabsList>
-        <CompactSwitcher
-          active={active}
-          visible={cardsGone}
-          onSelect={(flow) => {
-            setActive(flow)
-            // Deep in one story, the next one starts from its first step.
-            if ((story.current?.getBoundingClientRect().top ?? 0) < 0) {
-              const reduce = window.matchMedia(
-                "(prefers-reduced-motion: reduce)"
-              ).matches
-              story.current?.scrollIntoView({
-                behavior: reduce ? "instant" : "smooth",
-              })
-            }
+    <StoryContext.Provider value={{ t, phone }}>
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+        <Reveal>
+          <h2 className="text-4xl font-extrabold tracking-tight text-balance sm:text-5xl">
+            {t("landing.flows.title")}
+          </h2>
+          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-pretty text-muted-foreground">
+            {t("landing.flows.subtitle")}
+          </p>
+        </Reveal>
+        <Tabs
+          className="mt-10 flex-col gap-0"
+          value={active}
+          onValueChange={(value) => {
+            const next = flows.find((flow) => flow.id === value)
+            if (next !== undefined) setActive(next.id)
           }}
-        />
-        <div ref={story} className="scroll-mt-16 lg:scroll-mt-0">
-          {flows.map((flow) => (
-            // Every flow stays in the prerendered page, hidden until chosen.
-            <TabsContent
-              key={flow.id}
-              value={flow.id}
-              keepMounted
-              className="text-base"
-            >
-              {/* Narrow: room under the stuck switcher after a switch scrolls here. */}
-              <div className={wide ? "mt-4" : "mt-20"}>
-                <Story steps={flow.steps} wide={wide} numbered />
-              </div>
-            </TabsContent>
-          ))}
-        </div>
-      </Tabs>
-      <StatsStory wide={wide} />
-    </section>
+        >
+          <TabsList
+            ref={cards}
+            variant="line"
+            aria-label={t("landing.flows.label")}
+            // Narrow: a row that scrolls sideways, padded so the ring shows.
+            className="-mx-4 flex h-auto w-auto snap-x snap-mandatory items-stretch justify-start gap-4 overflow-x-auto px-4 py-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible sm:px-0"
+          >
+            {flows.map((flow) => (
+              <FlowCard key={flow.id} flow={flow} />
+            ))}
+          </TabsList>
+          <CompactSwitcher
+            active={active}
+            visible={cardsGone}
+            onSelect={(flow) => {
+              setActive(flow)
+              // Deep in one story, the next one starts from its first step.
+              if ((story.current?.getBoundingClientRect().top ?? 0) < 0) {
+                const reduce = window.matchMedia(
+                  "(prefers-reduced-motion: reduce)"
+                ).matches
+                story.current?.scrollIntoView({
+                  behavior: reduce ? "instant" : "smooth",
+                })
+              }
+            }}
+          />
+          <div ref={story} className="scroll-mt-16 lg:scroll-mt-0">
+            {flows.map((flow) => (
+              // Every flow stays in the prerendered page, hidden until chosen.
+              <TabsContent
+                key={flow.id}
+                value={flow.id}
+                keepMounted
+                className="text-base"
+              >
+                {/* Narrow: room under the stuck switcher after a switch scrolls here. */}
+                <div className={wide ? "mt-4" : "mt-20"}>
+                  <Story steps={flow.steps} wide={wide} numbered />
+                </div>
+              </TabsContent>
+            ))}
+          </div>
+        </Tabs>
+        <StatsStory wide={wide} />
+      </section>
+    </StoryContext.Provider>
   )
 }

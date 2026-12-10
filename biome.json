@@ -24,6 +24,8 @@
       "!**/dist",
       "!**/dist-ssr",
       "!**/.next",
+      "!apps/landing/out",
+      "!**/next-env.d.ts",
       "!**/node_modules",
       "!**/coverage",
       "!**/test-results",
@@ -118,6 +120,19 @@
                 ]
               }
             }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/landing/**"],
+      "linter": {
+        "rules": {
+          "performance": {
+            "noImgElement": "off"
+          },
+          "style": {
+            "noHeadElement": "off"
           }
         }
       }

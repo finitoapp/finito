@@ -8,9 +8,8 @@ vi.mock("@/core/app-env.ts", () => ({
   },
 }))
 
-const { helpSearchIndex, searchHelp } = await import(
-  "@/features/help/help-search.ts"
-)
+const { helpSearchIndex } = await import("@/features/help/help-search-index.ts")
+const { searchHelp } = await import("@/features/help/help-search.ts")
 
 describe("help search", () => {
   const cs = helpSearchIndex("cs")

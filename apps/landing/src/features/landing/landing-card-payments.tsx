@@ -6,16 +6,12 @@ import {
   SmartphoneIcon,
   WalletIcon,
 } from "lucide-react"
+import { type LandingT, landingT } from "@/core/landing-copy.ts"
 import { landingTerminalPaths } from "@/core/landing-site.ts"
-import {
-  Eyebrow,
-  Glow,
-  Placed,
-  Reveal,
-} from "@/features/landing/landing-parts.tsx"
+import { Reveal } from "@/features/landing/landing-effects.tsx"
+import { Eyebrow, Glow, Placed } from "@/features/landing/landing-parts.tsx"
 import { terminalShots } from "@/features/landing/landing-terminal-shots.ts"
-import { useLandingTranslation } from "@/features/landing/landing-translation.ts"
-import type { TranslationKey } from "@/i18n/resources.ts"
+import type { Language, TranslationKey } from "@/i18n/resources.ts"
 import { cn } from "@/lib/utils.ts"
 
 interface CardFact {
@@ -87,8 +83,8 @@ function Phone({ src, alt }: { readonly src?: string; readonly alt: string }) {
 }
 
 /** A photo of the card terminal, a phone taking a card payment beside it. */
-function CardStage() {
-  const { language, t } = useLandingTranslation()
+function CardStage({ language }: { readonly language: Language }) {
+  const t = landingT(language)
 
   return (
     <div className="relative mx-auto aspect-[1.05] w-full max-w-lg">
@@ -109,22 +105,33 @@ function CardStage() {
           alt={t("landing.card.stage.phone.alt")}
         />
       </Placed>
-      <StageLabel left="30%" bottom="10%" label="landing.card.stage.terminal" />
-      <StageLabel left="84%" bottom="-4%" label="landing.card.stage.phone" />
+      <StageLabel
+        t={t}
+        left="30%"
+        bottom="10%"
+        label="landing.card.stage.terminal"
+      />
+      <StageLabel
+        t={t}
+        left="84%"
+        bottom="-4%"
+        label="landing.card.stage.phone"
+      />
     </div>
   )
 }
 
 function StageLabel({
+  t,
   left,
   bottom,
   label,
 }: {
+  readonly t: LandingT
   readonly left: string
   readonly bottom: string
   readonly label: TranslationKey
 }) {
-  const { t } = useLandingTranslation()
   return (
     <Placed left={left} bottom={bottom} className="z-30 -translate-x-1/2">
       <span className="inline-flex items-center rounded-full bg-card/90 px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap shadow-lg backdrop-blur-sm">
@@ -138,8 +145,12 @@ function StageLabel({
  * Card payments and what they cost, on the home page of the landing that
  * documents the card terminal, Finito's (landing/0017).
  */
-export function LandingCardPayments() {
-  const { language, t } = useLandingTranslation()
+export function LandingCardPayments({
+  language,
+}: {
+  readonly language: Language
+}) {
+  const t = landingT(language)
   if (landingTerminalPaths === undefined) return null
 
   return (
@@ -196,7 +207,7 @@ export function LandingCardPayments() {
             </a>
           </Reveal>
           <Reveal className="px-2 pb-6 sm:px-6">
-            <CardStage />
+            <CardStage language={language} />
           </Reveal>
         </div>
       </div>

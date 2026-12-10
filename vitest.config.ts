@@ -28,7 +28,7 @@ export default defineConfig({
     },
     projects: [
       "apps/web-app/vite.config.ts",
-      "apps/landing/vite.config.ts",
+      "apps/landing/vitest.config.ts",
       {
         test: {
           name: "web-shared",

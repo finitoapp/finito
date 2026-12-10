@@ -1,455 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "trailingSlash": false,
-  "rewrites": [
-    {
-      "source": "/landing",
-      "destination": "/landing-cs.html"
-    },
-    {
-      "source": "/landing/en",
-      "destination": "/landing-en.html"
-    },
-    {
-      "source": "/landing/sk",
-      "destination": "/landing-sk.html"
-    },
-    {
-      "source": "/landing/eet-2-0",
-      "destination": "/landing-eet-cs.html"
-    },
-    {
-      "source": "/landing/en/eet-2-0",
-      "destination": "/landing-eet-en.html"
-    },
-    {
-      "source": "/landing/sk/eet-2-0",
-      "destination": "/landing-eet-sk.html"
-    },
-    {
-      "source": "/landing/jak-to-funguje",
-      "destination": "/landing-tech-cs.html"
-    },
-    {
-      "source": "/landing/en/jak-to-funguje",
-      "destination": "/landing-tech-en.html"
-    },
-    {
-      "source": "/landing/sk/jak-to-funguje",
-      "destination": "/landing-tech-sk.html"
-    },
-    {
-      "source": "/landing/privacy",
-      "destination": "/landing-privacy-cs.html"
-    },
-    {
-      "source": "/landing/en/privacy",
-      "destination": "/landing-privacy-en.html"
-    },
-    {
-      "source": "/landing/sk/privacy",
-      "destination": "/landing-privacy-sk.html"
-    },
-    {
-      "source": "/landing/:path*",
-      "destination": "/:path*"
-    },
-    {
-      "source": "/",
-      "destination": "/landing-cs.html"
-    },
-    {
-      "source": "/en",
-      "destination": "/landing-en.html"
-    },
-    {
-      "source": "/sk",
-      "destination": "/landing-sk.html"
-    },
-    {
-      "source": "/eet-2-0",
-      "destination": "/landing-eet-cs.html"
-    },
-    {
-      "source": "/en/eet-2-0",
-      "destination": "/landing-eet-en.html"
-    },
-    {
-      "source": "/sk/eet-2-0",
-      "destination": "/landing-eet-sk.html"
-    },
-    {
-      "source": "/jak-to-funguje",
-      "destination": "/landing-tech-cs.html"
-    },
-    {
-      "source": "/en/jak-to-funguje",
-      "destination": "/landing-tech-en.html"
-    },
-    {
-      "source": "/sk/jak-to-funguje",
-      "destination": "/landing-tech-sk.html"
-    },
-    {
-      "source": "/privacy",
-      "destination": "/landing-privacy-cs.html"
-    },
-    {
-      "source": "/en/privacy",
-      "destination": "/landing-privacy-en.html"
-    },
-    {
-      "source": "/sk/privacy",
-      "destination": "/landing-privacy-sk.html"
-    },
-    {
-      "source": "/terminal",
-      "destination": "/landing-terminal-cs.html"
-    },
-    {
-      "source": "/en/terminal",
-      "destination": "/landing-terminal-en.html"
-    },
-    {
-      "source": "/sk/terminal",
-      "destination": "/landing-terminal-sk.html"
-    },
-    {
-      "source": "/eet",
-      "destination": "/landing-certificate-cs.html"
-    },
-    {
-      "source": "/en/eet",
-      "destination": "/landing-certificate-en.html"
-    },
-    {
-      "source": "/sk/eet",
-      "destination": "/landing-certificate-sk.html"
-    },
-    {
-      "source": "/napoveda",
-      "destination": "/landing-help-cs.html"
-    },
-    {
-      "source": "/en/napoveda",
-      "destination": "/landing-help-en.html"
-    },
-    {
-      "source": "/sk/napoveda",
-      "destination": "/landing-help-sk.html"
-    },
-    {
-      "source": "/zaciname",
-      "destination": "/landing-start-cs.html"
-    },
-    {
-      "source": "/en/zaciname",
-      "destination": "/landing-start-en.html"
-    },
-    {
-      "source": "/sk/zaciname",
-      "destination": "/landing-start-sk.html"
-    },
-    {
-      "source": "/napoveda/instalace",
-      "destination": "/landing-help-instalace-cs.html"
-    },
-    {
-      "source": "/en/napoveda/instalace",
-      "destination": "/landing-help-instalace-en.html"
-    },
-    {
-      "source": "/sk/napoveda/instalace",
-      "destination": "/landing-help-instalace-sk.html"
-    },
-    {
-      "source": "/napoveda/zaloha-uctu",
-      "destination": "/landing-help-zaloha-uctu-cs.html"
-    },
-    {
-      "source": "/en/napoveda/zaloha-uctu",
-      "destination": "/landing-help-zaloha-uctu-en.html"
-    },
-    {
-      "source": "/sk/napoveda/zaloha-uctu",
-      "destination": "/landing-help-zaloha-uctu-sk.html"
-    },
-    {
-      "source": "/napoveda/prodej-castkou",
-      "destination": "/landing-help-prodej-castkou-cs.html"
-    },
-    {
-      "source": "/en/napoveda/prodej-castkou",
-      "destination": "/landing-help-prodej-castkou-en.html"
-    },
-    {
-      "source": "/sk/napoveda/prodej-castkou",
-      "destination": "/landing-help-prodej-castkou-sk.html"
-    },
-    {
-      "source": "/napoveda/prodej-na-ucty",
-      "destination": "/landing-help-prodej-na-ucty-cs.html"
-    },
-    {
-      "source": "/en/napoveda/prodej-na-ucty",
-      "destination": "/landing-help-prodej-na-ucty-en.html"
-    },
-    {
-      "source": "/sk/napoveda/prodej-na-ucty",
-      "destination": "/landing-help-prodej-na-ucty-sk.html"
-    },
-    {
-      "source": "/napoveda/fio-banka",
-      "destination": "/landing-help-fio-banka-cs.html"
-    },
-    {
-      "source": "/en/napoveda/fio-banka",
-      "destination": "/landing-help-fio-banka-en.html"
-    },
-    {
-      "source": "/sk/napoveda/fio-banka",
-      "destination": "/landing-help-fio-banka-sk.html"
-    },
-    {
-      "source": "/napoveda/moneta-money-bank",
-      "destination": "/landing-help-moneta-money-bank-cs.html"
-    },
-    {
-      "source": "/en/napoveda/moneta-money-bank",
-      "destination": "/landing-help-moneta-money-bank-en.html"
-    },
-    {
-      "source": "/sk/napoveda/moneta-money-bank",
-      "destination": "/landing-help-moneta-money-bank-sk.html"
-    },
-    {
-      "source": "/napoveda/polozky-a-dph",
-      "destination": "/landing-help-polozky-a-dph-cs.html"
-    },
-    {
-      "source": "/en/napoveda/polozky-a-dph",
-      "destination": "/landing-help-polozky-a-dph-en.html"
-    },
-    {
-      "source": "/sk/napoveda/polozky-a-dph",
-      "destination": "/landing-help-polozky-a-dph-sk.html"
-    },
-    {
-      "source": "/napoveda/vraceni-penez",
-      "destination": "/landing-help-vraceni-penez-cs.html"
-    },
-    {
-      "source": "/en/napoveda/vraceni-penez",
-      "destination": "/landing-help-vraceni-penez-en.html"
-    },
-    {
-      "source": "/sk/napoveda/vraceni-penez",
-      "destination": "/landing-help-vraceni-penez-sk.html"
-    },
-    {
-      "source": "/napoveda/vice-zarizeni",
-      "destination": "/landing-help-vice-zarizeni-cs.html"
-    },
-    {
-      "source": "/en/napoveda/vice-zarizeni",
-      "destination": "/landing-help-vice-zarizeni-en.html"
-    },
-    {
-      "source": "/sk/napoveda/vice-zarizeni",
-      "destination": "/landing-help-vice-zarizeni-sk.html"
-    },
-    {
-      "source": "/napoveda/vice-podniku",
-      "destination": "/landing-help-vice-podniku-cs.html"
-    },
-    {
-      "source": "/en/napoveda/vice-podniku",
-      "destination": "/landing-help-vice-podniku-en.html"
-    },
-    {
-      "source": "/sk/napoveda/vice-podniku",
-      "destination": "/landing-help-vice-podniku-sk.html"
-    },
-    {
-      "source": "/napoveda/ai-asistent",
-      "destination": "/landing-help-ai-asistent-cs.html"
-    },
-    {
-      "source": "/en/napoveda/ai-asistent",
-      "destination": "/landing-help-ai-asistent-en.html"
-    },
-    {
-      "source": "/sk/napoveda/ai-asistent",
-      "destination": "/landing-help-ai-asistent-sk.html"
-    },
-    {
-      "source": "/napoveda/pomoc-v-aplikaci",
-      "destination": "/landing-help-pomoc-v-aplikaci-cs.html"
-    },
-    {
-      "source": "/en/napoveda/pomoc-v-aplikaci",
-      "destination": "/landing-help-pomoc-v-aplikaci-en.html"
-    },
-    {
-      "source": "/sk/napoveda/pomoc-v-aplikaci",
-      "destination": "/landing-help-pomoc-v-aplikaci-sk.html"
-    },
-    {
-      "source": "/napoveda/stoly-a-planek",
-      "destination": "/landing-help-stoly-a-planek-cs.html"
-    },
-    {
-      "source": "/en/napoveda/stoly-a-planek",
-      "destination": "/landing-help-stoly-a-planek-en.html"
-    },
-    {
-      "source": "/sk/napoveda/stoly-a-planek",
-      "destination": "/landing-help-stoly-a-planek-sk.html"
-    },
-    {
-      "source": "/napoveda/platby-bitcoinem",
-      "destination": "/landing-help-platby-bitcoinem-cs.html"
-    },
-    {
-      "source": "/en/napoveda/platby-bitcoinem",
-      "destination": "/landing-help-platby-bitcoinem-en.html"
-    },
-    {
-      "source": "/sk/napoveda/platby-bitcoinem",
-      "destination": "/landing-help-platby-bitcoinem-sk.html"
-    },
-    {
-      "source": "/napoveda/spropitne",
-      "destination": "/landing-help-spropitne-cs.html"
-    },
-    {
-      "source": "/en/napoveda/spropitne",
-      "destination": "/landing-help-spropitne-en.html"
-    },
-    {
-      "source": "/sk/napoveda/spropitne",
-      "destination": "/landing-help-spropitne-sk.html"
-    },
-    {
-      "source": "/napoveda/statistiky",
-      "destination": "/landing-help-statistiky-cs.html"
-    },
-    {
-      "source": "/en/napoveda/statistiky",
-      "destination": "/landing-help-statistiky-en.html"
-    },
-    {
-      "source": "/sk/napoveda/statistiky",
-      "destination": "/landing-help-statistiky-sk.html"
-    },
-    {
-      "source": "/napoveda/cislovani-plateb",
-      "destination": "/landing-help-cislovani-plateb-cs.html"
-    },
-    {
-      "source": "/en/napoveda/cislovani-plateb",
-      "destination": "/landing-help-cislovani-plateb-en.html"
-    },
-    {
-      "source": "/sk/napoveda/cislovani-plateb",
-      "destination": "/landing-help-cislovani-plateb-sk.html"
-    },
-    {
-      "source": "/napoveda/nastaveni-eet",
-      "destination": "/landing-help-nastaveni-eet-cs.html"
-    },
-    {
-      "source": "/en/napoveda/nastaveni-eet",
-      "destination": "/landing-help-nastaveni-eet-en.html"
-    },
-    {
-      "source": "/sk/napoveda/nastaveni-eet",
-      "destination": "/landing-help-nastaveni-eet-sk.html"
-    },
-    {
-      "source": "/napoveda/platba-v-hotovosti",
-      "destination": "/landing-help-platba-v-hotovosti-cs.html"
-    },
-    {
-      "source": "/en/napoveda/platba-v-hotovosti",
-      "destination": "/landing-help-platba-v-hotovosti-en.html"
-    },
-    {
-      "source": "/sk/napoveda/platba-v-hotovosti",
-      "destination": "/landing-help-platba-v-hotovosti-sk.html"
-    },
-    {
-      "source": "/napoveda/platby-kartou",
-      "destination": "/landing-help-platby-kartou-cs.html"
-    },
-    {
-      "source": "/en/napoveda/platby-kartou",
-      "destination": "/landing-help-platby-kartou-en.html"
-    },
-    {
-      "source": "/sk/napoveda/platby-kartou",
-      "destination": "/landing-help-platby-kartou-sk.html"
-    },
-    {
-      "source": "/napoveda/tiskarna-uctenek",
-      "destination": "/landing-help-tiskarna-uctenek-cs.html"
-    },
-    {
-      "source": "/en/napoveda/tiskarna-uctenek",
-      "destination": "/landing-help-tiskarna-uctenek-en.html"
-    },
-    {
-      "source": "/sk/napoveda/tiskarna-uctenek",
-      "destination": "/landing-help-tiskarna-uctenek-sk.html"
-    },
-    {
-      "source": "/napoveda/doklady",
-      "destination": "/landing-help-doklady-cs.html"
-    },
-    {
-      "source": "/en/napoveda/doklady",
-      "destination": "/landing-help-doklady-en.html"
-    },
-    {
-      "source": "/sk/napoveda/doklady",
-      "destination": "/landing-help-doklady-sk.html"
-    },
-    {
-      "source": "/.well-known/lnurlp/donate",
-      "has": [
-        {
-          "type": "host",
-          "value": "(?:edge\\.finito\\.fit|finito-landing-edge(?:-[a-z0-9-]+)?\\.vercel\\.app)"
-        }
-      ],
-      "destination": "https://edge.app.finito.fit/.well-known/lnurlp/donate"
-    },
-    {
-      "source": "/.well-known/lnurlp/donate",
-      "has": [
-        {
-          "type": "host",
-          "value": "(?:(?:www\\.)?finito\\.fit|finito-landing(?:-[a-z0-9-]+)?\\.vercel\\.app)"
-        }
-      ],
-      "destination": "https://app.finito.fit/.well-known/lnurlp/donate"
-    }
-  ],
-  "headers": [
-    {
-      "source": "/landing/assets/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        }
-      ]
-    }
-  ],
+  "framework": null,
   "installCommand": "cd ../.. && bun install --frozen-lockfile",
   "buildCommand": "cd ../.. && bun run build:landing",
-  "outputDirectory": "dist",
-  "framework": "vite",
+  "outputDirectory": "out",
+  "cleanUrls": true,
+  "trailingSlash": false,
   "redirects": [
     {
       "source": "/napoveda/prvni-spusteni",
@@ -480,6 +36,56 @@
       "source": "/sk/napoveda/prvni-platba",
       "destination": "/sk/zaciname#platba",
       "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/landing",
+      "destination": "/"
+    },
+    {
+      "source": "/landing/:path*",
+      "destination": "/:path*"
+    },
+    {
+      "source": "/.well-known/lnurlp/donate",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?:edge\\.finito\\.fit|finito-landing-edge(?:-[a-z0-9-]+)?\\.vercel\\.app)"
+        }
+      ],
+      "destination": "https://edge.app.finito.fit/.well-known/lnurlp/donate"
+    },
+    {
+      "source": "/.well-known/lnurlp/donate",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?:(?:www\\.)?finito\\.fit|finito-landing(?:-[a-z0-9-]+)?\\.vercel\\.app)"
+        }
+      ],
+      "destination": "https://app.finito.fit/.well-known/lnurlp/donate"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/_next/static/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/landing/_next/static/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     }
   ]
 }

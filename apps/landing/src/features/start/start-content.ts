@@ -1,31 +1,10 @@
 import type { ShotName } from "@payky/doc-mockups/compose-mockup"
 import type { HelpSlug } from "@/features/help/help-guide.ts"
 import { appLabels, appTexts } from "@/features/help/help-guide.ts"
+import type { ScreenBox, StartSection } from "@/features/start/start-demo.ts"
 import type { Language } from "@/i18n/resources.ts"
 
-/**
- * Getting started (landing/0021): its four sections in order, each an
- * anchor of the page. `podnik` and `platba` are where the guides it replaced
- * redirect to.
- */
-export const startSections = [
-  "instalace",
-  "podnik",
-  "platba",
-  "zaloha",
-] as const
-
-export type StartSection = (typeof startSections)[number]
-
 export type StartDevice = "android" | "ios" | "pc"
-
-/** A place on the app's screen, in percent of the screen's width and height. */
-export interface ScreenBox {
-  readonly left: number
-  readonly top: number
-  readonly width: number
-  readonly height: number
-}
 
 /**
  * The page's text: brand and host placeholders as the landing's copy has
@@ -176,26 +155,6 @@ const starterPackPrices: ScreenBox = {
   top: 54.8,
   width: 32,
   height: 22.6,
-}
-
-/** The demo's phone, in percent of the screen (`start-demo.tsx`). */
-export const paymentConfirmBox: ScreenBox = {
-  left: 9.5,
-  top: 75,
-  width: 81,
-  height: 7.1,
-}
-export const paymentBackBox: ScreenBox = {
-  left: 2,
-  top: 4,
-  width: 14,
-  height: 5.5,
-}
-export const paidBackBox: ScreenBox = {
-  left: 9.5,
-  top: 55.5,
-  width: 81,
-  height: 8.8,
 }
 
 const cs = appLabels("cs")

@@ -18,14 +18,13 @@ import {
   ZapIcon,
 } from "lucide-react"
 import { Fragment, type ReactNode } from "react"
-
+import type { LandingT } from "@/core/landing-copy.ts"
+import { Reveal } from "@/features/landing/landing-effects.tsx"
 import {
   type Point,
   Pulse,
   percent,
-  Reveal,
 } from "@/features/landing/landing-parts.tsx"
-import { useLandingTranslation } from "@/features/landing/landing-translation.ts"
 import type { TranslationKey } from "@/i18n/resources.ts"
 import { cn } from "@/lib/utils.ts"
 
@@ -117,13 +116,14 @@ const linkToneProps = {
 >
 
 function StageNodeView({
+  t,
   node,
   position,
 }: {
+  readonly t: LandingT
   readonly node: StageNode
   readonly position: Point
 }) {
-  const { t } = useLandingTranslation()
   const Icon = node.icon
   return (
     <div
@@ -158,15 +158,16 @@ function StageNodeView({
 }
 
 function StageView({
+  t,
   stage,
   wide,
   className,
 }: {
+  readonly t: LandingT
   readonly stage: StageLayout
   readonly wide: boolean
   readonly className?: string
 }) {
-  const { t } = useLandingTranslation()
   const nodesById = new Map(stage.nodes.map((node) => [node.id, node]))
   const lines = stage.links.flatMap((link) => {
     const from = nodesById.get(link.from)
@@ -266,6 +267,7 @@ function StageView({
       })}
       {stage.nodes.map((node) => (
         <StageNodeView
+          t={t}
           key={node.id}
           node={node}
           position={positionOf(node, wide)}
@@ -279,12 +281,18 @@ function StageView({
  * A stage laid out across on a wide screen and top to bottom on a narrow
  * one; only one of the two is displayed, so only one is read.
  */
-function Stage({ stage }: { readonly stage: StageLayout }) {
+function Stage({
+  t,
+  stage,
+}: {
+  readonly t: LandingT
+  readonly stage: StageLayout
+}) {
   return (
     // Room below for the labels of the last row of nodes.
     <div className="pb-14">
-      <StageView stage={stage} wide className="hidden md:block" />
-      <StageView stage={stage} wide={false} className="md:hidden" />
+      <StageView t={t} stage={stage} wide className="hidden md:block" />
+      <StageView t={t} stage={stage} wide={false} className="md:hidden" />
     </div>
   )
 }
@@ -398,8 +406,13 @@ function PaykyWatermark() {
 }
 
 /** What the two kinds of line mean. */
-function CompareLegend({ className }: { readonly className?: string }) {
-  const { t } = useLandingTranslation()
+function CompareLegend({
+  t,
+  className,
+}: {
+  readonly t: LandingT
+  readonly className?: string
+}) {
   return (
     <ul
       className={cn(
@@ -432,12 +445,17 @@ const stepLabelClassName =
  * The two lanes under one row of step labels on a wide screen; on a narrow
  * one, two columns beside one column of labels.
  */
-function CompareLanes({ wide }: { readonly wide: boolean }) {
-  const { t } = useLandingTranslation()
+function CompareLanes({
+  t,
+  wide,
+}: {
+  readonly t: LandingT
+  readonly wide: boolean
+}) {
   if (wide) {
     return (
       <div className="hidden grid-cols-[8rem_minmax(0,1fr)] gap-x-6 gap-y-1 md:grid">
-        <CompareLegend className="self-end" />
+        <CompareLegend t={t} className="self-end" />
         <div className="relative h-10">
           {compareSteps.map((step) => (
             <span
@@ -465,7 +483,7 @@ function CompareLanes({ wide }: { readonly wide: boolean }) {
                 {t(lane.title)}
               </p>
             </div>
-            <StageView stage={lane.stage} wide className="h-24" />
+            <StageView t={t} stage={lane.stage} wide className="h-24" />
           </Fragment>
         ))}
       </div>
@@ -473,7 +491,7 @@ function CompareLanes({ wide }: { readonly wide: boolean }) {
   }
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_4.5rem_4.5rem] gap-x-3 gap-y-3 md:hidden">
-      <CompareLegend className="self-end" />
+      <CompareLegend t={t} className="self-end" />
       {compareLanes.map((lane) => (
         <p
           key={lane.id}
@@ -500,7 +518,7 @@ function CompareLanes({ wide }: { readonly wide: boolean }) {
         ))}
       </div>
       {compareLanes.map((lane) => (
-        <StageView key={lane.id} stage={lane.stage} wide={false} />
+        <StageView t={t} key={lane.id} stage={lane.stage} wide={false} />
       ))}
     </div>
   )
@@ -510,13 +528,12 @@ function CompareLanes({ wide }: { readonly wide: boolean }) {
  * One payment, two roads for the app: round through the provider's server
  * with a typical cloud app, over its head straight to the bank with Payky.
  */
-export function CompareDiagram() {
-  const { t } = useLandingTranslation()
+export function CompareDiagram({ t }: { readonly t: LandingT }) {
   return (
     <Reveal className="relative isolate mt-12 overflow-hidden rounded-3xl bg-card p-6 shadow-sm sm:p-8">
       <PaykyWatermark />
-      <CompareLanes wide />
-      <CompareLanes wide={false} />
+      <CompareLanes t={t} wide />
+      <CompareLanes t={t} wide={false} />
       <div className="mt-6 grid gap-4 text-sm leading-relaxed text-pretty text-muted-foreground md:grid-cols-2">
         {compareLanes.map((lane) => (
           <p key={lane.id}>
@@ -646,10 +663,10 @@ const moneyStage: StageLayout = {
 }
 
 /** The three ways money comes in, each a route Payky is not on. */
-export function MoneyDiagram() {
+export function MoneyDiagram({ t }: { readonly t: LandingT }) {
   return (
     <Reveal className="mt-12 rounded-3xl bg-card p-6 shadow-sm sm:p-10">
-      <Stage stage={moneyStage} />
+      <Stage t={t} stage={moneyStage} />
     </Reveal>
   )
 }
@@ -781,8 +798,7 @@ export const cipherSample = "9f3a e71c 04bd c2a8 5e19 b7f0 1d6e 83c4 …"
  * readable to everyone who reaches it, or through a relay that sees noise.
  * Laid out across on every screen; three steps fit a phone.
  */
-export function BackupDiagram() {
-  const { t } = useLandingTranslation()
+export function BackupDiagram({ t }: { readonly t: LandingT }) {
   return (
     <Reveal className="mt-12 rounded-3xl bg-card p-6 shadow-sm sm:p-8">
       <div className="grid gap-x-6 gap-y-1 md:grid-cols-[8rem_minmax(0,1fr)]">
@@ -814,7 +830,7 @@ export function BackupDiagram() {
                 {t(lane.title)}
               </p>
             </div>
-            <StageView stage={lane.stage} wide className="h-36" />
+            <StageView t={t} stage={lane.stage} wide className="h-36" />
           </Fragment>
         ))}
       </div>
@@ -911,15 +927,16 @@ const targetSides = {
 >
 
 function TargetCard({
+  t,
   side,
   label,
   children,
 }: {
+  readonly t: LandingT
   readonly side: keyof typeof targetSides
   readonly label: TranslationKey
   readonly children: ReactNode
 }) {
-  const { t } = useLandingTranslation()
   const { title, titleClassName, cardClassName } = targetSides[side]
   return (
     <Reveal
@@ -941,11 +958,15 @@ function TargetCard({
 }
 
 /** One database every merchant feeds, against devices with nothing joining them. */
-export function TargetDiagram() {
+export function TargetDiagram({ t }: { readonly t: LandingT }) {
   const center: Point = { x: 50, y: 50 }
   return (
     <div className="mt-12 grid gap-6 md:grid-cols-2">
-      <TargetCard side="cloud" label="landing.tech.security.diagram.cloud">
+      <TargetCard
+        t={t}
+        side="cloud"
+        label="landing.tech.security.diagram.cloud"
+      >
         <svg
           className="landing-network"
           viewBox="0 0 100 100"
@@ -988,6 +1009,7 @@ export function TargetDiagram() {
         ))}
         {merchantPoints.map((point) => (
           <StageNodeView
+            t={t}
             key={pointKey(point)}
             node={{
               id: pointKey(point),
@@ -999,6 +1021,7 @@ export function TargetDiagram() {
           />
         ))}
         <StageNodeView
+          t={t}
           node={{
             id: "database",
             icon: DatabaseIcon,
@@ -1008,7 +1031,11 @@ export function TargetDiagram() {
           position={center}
         />
       </TargetCard>
-      <TargetCard side="payky" label="landing.tech.security.diagram.payky">
+      <TargetCard
+        t={t}
+        side="payky"
+        label="landing.tech.security.diagram.payky"
+      >
         {devicePoints.map((point) => (
           <div
             key={pointKey(point)}
@@ -1473,12 +1500,15 @@ function Loupe({
  * whose every gear is in view and which still stays locked, because the key
  * is only the merchant's.
  */
-export function GlassSafeDiagram() {
-  const { t } = useLandingTranslation()
+export function GlassSafeDiagram({ t }: { readonly t: LandingT }) {
   return (
     <div className="mt-12 grid gap-6 md:grid-cols-2">
       <SafeDefs />
-      <TargetCard side="cloud" label="landing.tech.transparency.diagram.cloud">
+      <TargetCard
+        t={t}
+        side="cloud"
+        label="landing.tech.transparency.diagram.cloud"
+      >
         <div className="absolute inset-[6%]">
           <SteelSafe />
         </div>
@@ -1491,7 +1521,11 @@ export function GlassSafeDiagram() {
           {t("landing.tech.transparency.diagram.stamp")}
         </p>
       </TargetCard>
-      <TargetCard side="payky" label="landing.tech.transparency.diagram.payky">
+      <TargetCard
+        t={t}
+        side="payky"
+        label="landing.tech.transparency.diagram.payky"
+      >
         <div className="absolute inset-[6%]">
           <GlassSafe />
         </div>

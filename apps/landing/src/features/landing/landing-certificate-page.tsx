@@ -1,36 +1,14 @@
 import { ExternalLinkIcon } from "lucide-react"
-import { lazy, Suspense, useSyncExternalStore } from "react"
 import { buttonVariants } from "@/components/ui/button.tsx"
-import { landingCertificatePaths } from "@/core/landing-site.ts"
-import { LandingShell } from "@/features/landing/landing-page.tsx"
+import { type LandingT, landingCopy, landingT } from "@/core/landing-copy.ts"
+import { CertificateTool } from "@/features/landing/landing-certificate-tool-loader.tsx"
 import { bodyClassName, Eyebrow } from "@/features/landing/landing-parts.tsx"
-import { useLandingTranslation } from "@/features/landing/landing-translation.ts"
+import { LandingShell } from "@/features/landing/landing-shell.tsx"
 import type { Language, TranslationKey } from "@/i18n/resources.ts"
 import { cn } from "@/lib/utils.ts"
 
 /** Where the MOJE daně portal signs a merchant in (CA EET's own link). */
-export const mojeDaneLoginUrl =
-  "https://mojedane.gov.cz/pmd/home/prihlaseni-do-dis"
-
-/**
- * The tool reads the certificate and talks to Nostr relays, so it loads
- * only on this page and only in the browser, after hydration: no other
- * landing page carries it, and the prerender has nothing to run.
- */
-const CertificateTool = lazy(async () => ({
-  default: (await import("./landing-certificate-tool.tsx"))
-    .LandingCertificateTool,
-}))
-
-const subscribeToNothing = () => () => undefined
-
-/** False in the prerender and while hydrating, true in the browser after. */
-const useHydrated = () =>
-  useSyncExternalStore(
-    subscribeToNothing,
-    () => true,
-    () => false
-  )
+const mojeDaneLoginUrl = "https://mojedane.gov.cz/pmd/home/prihlaseni-do-dis"
 
 const certificateStepTitles = [
   "landing.certificate.file.title",
@@ -46,57 +24,8 @@ const guideSteps = [
   "landing.certificate.guide.step5",
 ] as const satisfies ReadonlyArray<TranslationKey>
 
-/**
- * Sends a cash-register certificate downloaded on a computer to the phone
- * (eet/0016), at finito.fit/eet, the address the app's EET setup names.
- * The page and its guide are prerendered; the tool mounts after hydration.
- */
-export function LandingCertificatePage({
-  language,
-}: {
-  readonly language: Language
-}) {
-  if (landingCertificatePaths === undefined) {
-    throw new Error("This landing has no certificate page.")
-  }
-  return (
-    <LandingShell language={language} paths={landingCertificatePaths}>
-      <CertificateHandoff />
-    </LandingShell>
-  )
-}
-
-function CertificateHandoff() {
-  const { t } = useLandingTranslation()
-  const hydrated = useHydrated()
-  return (
-    <section className="mx-auto max-w-6xl px-4 pt-12 pb-16 sm:px-6 lg:px-8 lg:pt-20 lg:pb-24">
-      <div className="flex max-w-3xl flex-col gap-4">
-        <Eyebrow>{t("landing.certificate.eyebrow")}</Eyebrow>
-        <h1 className="text-4xl font-extrabold tracking-tight text-balance sm:text-5xl">
-          {t("landing.certificate.title")}
-        </h1>
-        <p className={bodyClassName}>{t("landing.certificate.body")}</p>
-      </div>
-      <div className="mt-10 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="min-w-0 rounded-3xl bg-muted/50 p-5 sm:p-8">
-          {hydrated ? (
-            <Suspense fallback={<ToolOutline />}>
-              <CertificateTool />
-            </Suspense>
-          ) : (
-            <ToolOutline />
-          )}
-        </div>
-        <CertificateGuide />
-      </div>
-    </section>
-  )
-}
-
 /** The tool's three steps, before the tool itself has loaded. */
-function ToolOutline() {
-  const { t } = useLandingTranslation()
+function ToolOutline({ t }: { readonly t: LandingT }) {
   return (
     <ol className="flex flex-col gap-6">
       {certificateStepTitles.map((title, index) => (
@@ -128,8 +57,7 @@ function PortalText({ text }: { readonly text: string }) {
   )
 }
 
-function CertificateGuide() {
-  const { t } = useLandingTranslation()
+function CertificateGuide({ t }: { readonly t: LandingT }) {
   return (
     <aside className="flex flex-col gap-5 rounded-3xl bg-muted/50 p-5 sm:p-8">
       <h2 className="text-xl font-bold tracking-tight">
@@ -163,5 +91,42 @@ function CertificateGuide() {
         {t("landing.certificate.guide.more")}
       </p>
     </aside>
+  )
+}
+
+/**
+ * Sends a cash-register certificate downloaded on a computer to the phone
+ * (eet/0016), at finito.fit/eet, the address the app's EET setup names,
+ * Finito's only. The server renders the page and its guide; the tool
+ * mounts after hydration (`CertificateTool`).
+ */
+export function LandingCertificatePage({
+  language,
+}: {
+  readonly language: Language
+}) {
+  const t = landingT(language)
+  return (
+    <LandingShell document="certificate" language={language}>
+      <section className="mx-auto max-w-6xl px-4 pt-12 pb-16 sm:px-6 lg:px-8 lg:pt-20 lg:pb-24">
+        <div className="flex max-w-3xl flex-col gap-4">
+          <Eyebrow>{t("landing.certificate.eyebrow")}</Eyebrow>
+          <h1 className="text-4xl font-extrabold tracking-tight text-balance sm:text-5xl">
+            {t("landing.certificate.title")}
+          </h1>
+          <p className={bodyClassName}>{t("landing.certificate.body")}</p>
+        </div>
+        <div className="mt-10 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <div className="min-w-0 rounded-3xl bg-muted/50 p-5 sm:p-8">
+            <CertificateTool
+              copy={landingCopy(language, "landing.certificate.")}
+              language={language}
+              outline={<ToolOutline t={t} />}
+            />
+          </div>
+          <CertificateGuide t={t} />
+        </div>
+      </section>
+    </LandingShell>
   )
 }

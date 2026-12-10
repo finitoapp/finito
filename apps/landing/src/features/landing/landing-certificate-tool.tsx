@@ -1,3 +1,4 @@
+import { installPolyfills } from "@evolu/common/polyfills"
 import { createDateDep } from "@payky/core/deps"
 import {
   type EetCertificateError,
@@ -38,9 +39,17 @@ import { encode } from "uqr"
 import { Button } from "@/components/ui/button.tsx"
 import { Input } from "@/components/ui/input.tsx"
 import { appEnv } from "@/core/app-env.ts"
-import { useLandingTranslation } from "@/features/landing/landing-translation.ts"
-import type { TranslationKey } from "@/i18n/resources.ts"
+import type { LandingCopy } from "@/core/landing-copy.ts"
+import type { Language } from "@/i18n/resources.ts"
 import { cn } from "@/lib/utils.ts"
+
+// The Nostr client and its `await using` need them in older browsers.
+installPolyfills()
+
+/** The page's copy for the tool, which the server hands it. */
+export type CertificateCopy = LandingCopy<"landing.certificate.">
+
+type CertificateKey = keyof CertificateCopy
 
 const certificateErrorKeys = {
   EetCertificateUnreadableError: "landing.certificate.error.unreadable",
@@ -49,7 +58,7 @@ const certificateErrorKeys = {
   EetCertificateWithoutEicError: "landing.certificate.error.withoutEic",
   EetCertificateExpiredError: "landing.certificate.error.expired",
   EetCertificateNotYetValidError: "landing.certificate.error.notYetValid",
-} satisfies Record<EetCertificateError["type"], TranslationKey>
+} satisfies Record<EetCertificateError["type"], CertificateKey>
 
 type FailureReason = Extract<TransferSourceState, { phase: "failed" }>["reason"]
 
@@ -59,7 +68,7 @@ const failureKeys = {
   codeMismatch: "landing.certificate.failed.codeMismatch",
   timeout: "landing.certificate.failed.timeout",
   network: "landing.certificate.failed.network",
-} satisfies Record<FailureReason, TranslationKey>
+} satisfies Record<FailureReason, CertificateKey>
 
 /** A file the payload's cap could carry; a CA EET `.p12` is 4–7 KiB. */
 const maxFileBytes = 45_000
@@ -79,11 +88,10 @@ function Step({
   children,
 }: {
   readonly number: 1 | 2 | 3
-  readonly title: TranslationKey
+  readonly title: string
   readonly state: StepState
   readonly children?: ReactNode
 }) {
-  const { t } = useLandingTranslation()
   return (
     <li className="flex gap-4">
       <span
@@ -107,7 +115,7 @@ function Step({
             state === "pending" && "text-muted-foreground"
           )}
         >
-          {t(title)}
+          {title}
         </h2>
         {children}
       </div>
@@ -154,12 +162,18 @@ function QrCode({
  * never logged, and go once the certificate is sent. Leaving the page or
  * choosing another file cancels the session.
  */
-export function LandingCertificateTool() {
-  const { language, t } = useLandingTranslation()
+export function LandingCertificateTool({
+  copy,
+  language,
+}: {
+  readonly copy: CertificateCopy
+  readonly language: Language
+}) {
+  const t = (key: CertificateKey) => copy[key]
   const id = useId()
   const [file, setFile] = useState<File | null>(null)
   const [password, setPassword] = useState("")
-  const [error, setError] = useState<TranslationKey | null>(null)
+  const [error, setError] = useState<CertificateKey | null>(null)
   const [checking, setChecking] = useState(false)
   const [certificate, setCertificate] = useState<CheckedCertificate | null>(
     null
@@ -297,7 +311,7 @@ export function LandingCertificateTool() {
       <ol className="flex flex-col gap-8">
         <Step
           number={1}
-          title="landing.certificate.file.title"
+          title={t("landing.certificate.file.title")}
           state={certificate === null ? "active" : "done"}
         >
           {certificate === null ? (
@@ -417,7 +431,7 @@ export function LandingCertificateTool() {
 
         <Step
           number={2}
-          title="landing.certificate.qr.title"
+          title={t("landing.certificate.qr.title")}
           state={
             certificate === null ? "pending" : connected ? "done" : "active"
           }
@@ -474,7 +488,7 @@ export function LandingCertificateTool() {
 
         <Step
           number={3}
-          title="landing.certificate.code.title"
+          title={t("landing.certificate.code.title")}
           state={connected ? "active" : "pending"}
         >
           {session?.phase === "locked" || session?.phase === "sending" ? (

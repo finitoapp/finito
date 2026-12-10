@@ -1,16 +1,64 @@
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { describe, expect, test } from "vitest"
 import appConfig from "../../web-app/vercel.json"
 import landingConfig from "../vercel.json"
-import { landingSites } from "./core/landing-sites.ts"
 import {
+  type LandingDocument,
   landingDocuments,
-  landingFileName,
   landingLanguages,
-  renderLandingDocument,
   siteDocumentPaths,
   siteDocuments,
-} from "./landing-server.tsx"
+} from "./core/landing-documents.ts"
+import { documentMetadata } from "./core/landing-head.ts"
+import { generateHelpSlugParams } from "./core/landing-route.ts"
+import { type LandingSite, landingSites } from "./core/landing-sites.ts"
+import { helpSlugs } from "./features/help/help-guide.ts"
+import {
+  prerendersOnIntent,
+  renderLandingDocument,
+} from "./testing/landing-document.tsx"
+
+/** The documents only Finito's build has, its routes `page.finito.tsx`. */
+const finitoOnly = new Set<LandingDocument>(
+  siteDocuments(landingSites.finito.paths).filter(
+    (document) => !siteDocuments(landingSites.payky.paths).includes(document)
+  )
+)
+
+/**
+ * The route file that exports `address` of `site`: the address less the
+ * `basePath`, Czech under `(cs)`, English and Slovak under `[lang]`, a help
+ * guide's slug as `[slug]`. A Finito-only document's is `page.finito.tsx`,
+ * which only Finito's `pageExtensions` read (next.config.ts).
+ */
+const routeFile = (
+  site: LandingSite,
+  document: LandingDocument,
+  address: string
+): string => {
+  const base = site.paths.home.cs === "/" ? "" : site.paths.home.cs
+  const [first, ...rest] = address.slice(base.length).split("/").filter(Boolean)
+  const segments =
+    first === "en" || first === "sk"
+      ? ["[lang]", ...rest]
+      : ["(cs)", ...(first === undefined ? [] : [first]), ...rest]
+  const folders = document.startsWith("help/")
+    ? [...segments.slice(0, -1), "[slug]"]
+    : segments
+  const page = finitoOnly.has(document) ? "page.finito.tsx" : "page.tsx"
+  return new URL(`app/${[...folders, page].join("/")}`, import.meta.url)
+    .pathname
+}
+
+/**
+ * The file the static export writes for a route (`cleanUrls` serves it
+ * without `.html`): `index.html` for the root, `en.html` for `/en`.
+ */
+const exportedFile = (site: LandingSite, address: string): string => {
+  const base = site.paths.home.cs === "/" ? "" : site.paths.home.cs
+  const route = address.slice(base.length)
+  return route === "" || route === "/" ? "index.html" : `${route.slice(1)}.html`
+}
 
 interface Rewrite {
   readonly source: string
@@ -40,17 +88,35 @@ const rewriteFor = (
 
 describe("landing deployment", () => {
   test("serves every prerendered language and document at its existing address", () => {
-    // Payky's under /landing, Finito's at the root (landing/0013).
+    // Payky's under /landing, Finito's at the root (landing/0013): a route
+    // per address, which the static export writes to a file of its own.
     for (const site of Object.values(landingSites)) {
       for (const document of siteDocuments(site.paths)) {
         for (const language of landingLanguages) {
-          expect(landingConfig.rewrites).toContainEqual({
-            source: siteDocumentPaths(site.paths, document)?.[language],
-            destination: `/${landingFileName(document, language)}`,
-          })
+          const address = siteDocumentPaths(site.paths, document)?.[language]
+          expect(address).toBeDefined()
+          expect(existsSync(routeFile(site, document, address ?? ""))).toBe(
+            true
+          )
+          expect(exportedFile(site, address ?? "")).toMatch(/\.html$/u)
         }
       }
     }
+    // The help guides' routes export every guide.
+    expect(generateHelpSlugParams()).toEqual(
+      helpSlugs.map((slug) => ({ slug }))
+    )
+    // Files served without `.html`, Payky's from under /landing.
+    expect(landingConfig.cleanUrls).toBe(true)
+    expect(landingConfig.outputDirectory).toBe("out")
+    expect(landingConfig.rewrites).toContainEqual({
+      source: "/landing",
+      destination: "/",
+    })
+    expect(landingConfig.rewrites).toContainEqual({
+      source: "/landing/:path*",
+      destination: "/:path*",
+    })
   })
 
   // The card terminal documentation is Finito's alone (landing/0015): three
@@ -58,21 +124,15 @@ describe("landing deployment", () => {
   test("serves the card terminal documentation at Finito's addresses only", () => {
     expect(siteDocuments(landingSites.finito.paths)).toContain("terminal")
     expect(siteDocuments(landingSites.payky.paths)).not.toContain("terminal")
-    const terminalRewrites = landingConfig.rewrites.filter((rewrite) =>
-      rewrite.destination.startsWith("/landing-terminal-")
-    )
-    expect(terminalRewrites.map((rewrite) => rewrite.source)).toEqual([
-      "/terminal",
-      "/en/terminal",
-      "/sk/terminal",
-    ])
+    expect(finitoOnly).toContain("terminal")
     expect(
-      landingConfig.rewrites.filter((rewrite) =>
-        rewrite.source.startsWith("/landing/")
+      ["/terminal", "/en/terminal", "/sk/terminal"].map((address) =>
+        existsSync(routeFile(landingSites.finito, "terminal", address))
       )
-    ).not.toContainEqual(
-      expect.objectContaining({ source: expect.stringMatching(/terminal/u) })
-    )
+    ).toEqual([true, true, true])
+    expect(
+      existsSync(new URL("app/(cs)/terminal/page.tsx", import.meta.url))
+    ).toBe(false)
   })
 
   // The EET certificate handoff is Finito's alone (eet/0016): the address
@@ -80,14 +140,12 @@ describe("landing deployment", () => {
   test("serves the certificate handoff at Finito's addresses only", () => {
     expect(siteDocuments(landingSites.finito.paths)).toContain("certificate")
     expect(siteDocuments(landingSites.payky.paths)).not.toContain("certificate")
-    const certificateRewrites = landingConfig.rewrites.filter((rewrite) =>
-      rewrite.destination.startsWith("/landing-certificate-")
-    )
-    expect(certificateRewrites.map((rewrite) => rewrite.source)).toEqual([
-      "/eet",
-      "/en/eet",
-      "/sk/eet",
-    ])
+    expect(finitoOnly).toContain("certificate")
+    expect(
+      ["/eet", "/en/eet", "/sk/eet"].map((address) =>
+        existsSync(routeFile(landingSites.finito, "certificate", address))
+      )
+    ).toEqual([true, true, true])
   })
 
   // The help center is Finito's alone (landing/0018): its index and every
@@ -95,14 +153,17 @@ describe("landing deployment", () => {
   test("serves the help center at Finito's addresses only", () => {
     expect(siteDocuments(landingSites.finito.paths)).toContain("help")
     expect(siteDocuments(landingSites.payky.paths)).not.toContain("help")
-    const helpSources = landingConfig.rewrites
-      .filter((rewrite) => rewrite.destination.startsWith("/landing-help-"))
-      .map((rewrite) => rewrite.source)
-    expect(helpSources).toEqual(
-      expect.arrayContaining(["/napoveda", "/en/napoveda/instalace"])
-    )
+    expect(finitoOnly).toContain("help")
+    for (const address of ["/napoveda", "/en/napoveda/instalace"]) {
+      const document = address.endsWith("instalace") ? "help/instalace" : "help"
+      expect(
+        existsSync(routeFile(landingSites.finito, document, address))
+      ).toBe(true)
+    }
     expect(
-      helpSources.every((source) => /^(?:\/en|\/sk)?\/napoveda/u.test(source))
+      siteDocuments(landingSites.finito.paths)
+        .filter((document) => document.startsWith("help"))
+        .every((document) => finitoOnly.has(document))
     ).toBe(true)
   })
 
@@ -112,10 +173,10 @@ describe("landing deployment", () => {
     expect(siteDocuments(landingSites.finito.paths)).toContain("start")
     expect(siteDocuments(landingSites.payky.paths)).not.toContain("start")
     expect(
-      landingConfig.rewrites
-        .filter((rewrite) => rewrite.destination.startsWith("/landing-start-"))
-        .map((rewrite) => rewrite.source)
-    ).toEqual(["/zaciname", "/en/zaciname", "/sk/zaciname"])
+      ["/zaciname", "/en/zaciname", "/sk/zaciname"].map((address) =>
+        existsSync(routeFile(landingSites.finito, "start", address))
+      )
+    ).toEqual([true, true, true])
     expect(landingConfig.redirects).toEqual(
       expect.arrayContaining([
         {
@@ -150,15 +211,17 @@ describe("landing deployment", () => {
   })
 
   test("caches the build's assets for a year, as their names change with their content", () => {
-    expect(landingConfig.headers).toContainEqual({
-      source: "/landing/assets/(.*)",
-      headers: [
-        {
-          key: "Cache-Control",
-          value: "public, max-age=31536000, immutable",
-        },
-      ],
-    })
+    for (const source of ["/_next/static/(.*)", "/landing/_next/static/(.*)"]) {
+      expect(landingConfig.headers).toContainEqual({
+        source,
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      })
+    }
   })
 
   test("proxies landing pages, assets and sitemap before the app fallback", () => {
@@ -173,27 +236,52 @@ describe("landing deployment", () => {
       expect(index).toBeLessThan(fallback)
       expect(appConfig.rewrites[index]?.destination).toMatch(/^https:\/\//)
     }
-    // The landing's own pages first, then everything else under /landing,
-    // its assets on finito.fit too, from the build's root.
+    // Everything under /landing, Payky's pages and assets, and finito.fit's
+    // public files too, from the build's root.
     const assets = landingConfig.rewrites.findIndex(
       (route) => route.source === "/landing/:path*"
     )
     expect(landingConfig.rewrites[assets]?.destination).toBe("/:path*")
-    for (const path of Object.values(landingSites.payky.paths).flatMap(
-      Object.values
-    )) {
-      expect(
-        landingConfig.rewrites.findIndex((route) => route.source === path)
-      ).toBeLessThan(assets)
+  })
+
+  // landing/0022: a move between the landing's documents is a document
+  // load, which a Chromium browser prerenders on intent; on payky.me only
+  // the landing's addresses, as the app shares the origin.
+  test("prerenders the landing's documents on intent, never the app", () => {
+    const page = "https://payky.me/landing/en/eet-2-0"
+    const html = renderLandingDocument("en", "eet")
+    for (const document of siteDocuments(landingSites.payky.paths)) {
+      for (const address of Object.values(
+        siteDocumentPaths(landingSites.payky.paths, document) ?? {}
+      )) {
+        expect(prerendersOnIntent(html, page, address)).toBe(true)
+      }
+    }
+    expect(prerendersOnIntent(html, page, "/landing#contact")).toBe(true)
+    for (const href of [
+      "/",
+      "/onboarding?lang=en",
+      "/landingx",
+      "https://finito.fit/",
+      "https://github.com/finitoapp/finito",
+    ]) {
+      expect(prerendersOnIntent(html, page, href)).toBe(false)
+    }
+    // Nor a link that leaves the tab, downloads or stays on the page.
+    for (const excluded of [
+      "[target]",
+      "[download]",
+      "[rel~=nofollow]",
+      "[rel~=external]",
+      "[href^='#']",
+      "[aria-current=page]",
+    ]) {
+      expect(html).toContain(excluded)
     }
   })
 
   test("installs the existing app from the public origin", () => {
-    const template = readFileSync(
-      new URL("../landing.html", import.meta.url),
-      "utf8"
-    )
-    const html = renderLandingDocument(template, "en")
+    const html = renderLandingDocument("en")
     expect(html).toContain(
       '<link rel="manifest" href="/manifest.webmanifest"/>'
     )
@@ -201,18 +289,18 @@ describe("landing deployment", () => {
   })
 
   test("serves the logo and favicon from the landing namespace", () => {
-    const template = readFileSync(
-      new URL("../landing.html", import.meta.url),
-      "utf8"
-    )
     const icon = readFileSync(
       new URL("../public/pwa-icon.svg", import.meta.url),
       "utf8"
     )
-    expect(template).toContain('href="/landing/pwa-icon.svg"')
     expect(icon).toContain("<svg")
     for (const document of landingDocuments) {
-      const html = renderLandingDocument(template, "en", document)
+      expect(documentMetadata(document, "en").icons).toEqual(
+        expect.objectContaining({
+          icon: expect.objectContaining({ url: "/landing/pwa-icon.svg" }),
+        })
+      )
+      const html = renderLandingDocument("en", document)
       expect(html).toContain('src="/landing/pwa-icon.svg"')
       expect(html).not.toContain('src="/pwa-icon.svg"')
     }

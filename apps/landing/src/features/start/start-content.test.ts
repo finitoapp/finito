@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest"
 import { helpGuides } from "@/features/help/help-guides.ts"
-import { startContent, startSections } from "@/features/start/start-content.ts"
+import { startContent } from "@/features/start/start-content.ts"
+import { startSections } from "@/features/start/start-demo.ts"
 import type { Language } from "@/i18n/resources.ts"
 
 const languages: ReadonlyArray<Language> = ["cs", "en", "sk"]

@@ -1,8 +1,8 @@
-import { landingSite } from "@/core/landing-site.ts"
-import { fillLandingCopy } from "@/core/landing-sites.ts"
-import { blockTexts, helpSlugs } from "@/features/help/help-guide.ts"
-import { helpGuidePaths, helpGuides } from "@/features/help/help-guides.ts"
-import type { Language } from "@/i18n/resources.ts"
+/*
+ * The help center's search, run in the browser as one types: no copy and no
+ * guide here, so its island can import it. The server builds the index it
+ * searches (`help-search-index.ts`) and hands it the page's language only.
+ */
 
 /** What a search finds: a guide, one of its sections or one of its questions. */
 export interface HelpSearchHit {
@@ -18,6 +18,21 @@ export interface HelpSearchResults {
   readonly questions: ReadonlyArray<HelpSearchHit>
 }
 
+/**
+ * Everything a search looks through, in one language: what the page hands
+ * its search island. A hit is found first by its title (and a guide's
+ * description), then a guide by the rest of its text.
+ */
+export interface HelpSearchIndex {
+  readonly guides: ReadonlyArray<{
+    readonly hit: HelpSearchHit
+    /** The words of the guide's text, space-separated. */
+    readonly text: string
+  }>
+  readonly sections: ReadonlyArray<HelpSearchHit>
+  readonly questions: ReadonlyArray<HelpSearchHit>
+}
+
 interface Entry {
   readonly hit: HelpSearchHit
   /** The words a hit is found by first. */
@@ -26,84 +41,14 @@ interface Entry {
   readonly moreWords: ReadonlyArray<string>
 }
 
-export interface HelpSearchIndex {
-  readonly guides: ReadonlyArray<Entry>
-  readonly sections: ReadonlyArray<Entry>
-  readonly questions: ReadonlyArray<Entry>
-}
-
-// Sections every guide has: a search for them would list every guide again.
-const commonSections: ReadonlySet<string> = new Set([
-  "v-kostce",
-  "co-budete-potrebovat",
-  "postup",
-  "kdyz-neco-nejde",
-  "caste-otazky",
-])
-
-const words = (text: string): ReadonlyArray<string> =>
+/** A text's words, without accents and case. */
+export const searchWords = (text: string): ReadonlyArray<string> =>
   text
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .toLowerCase()
     .split(/[^\p{L}\p{N}]+/u)
     .filter((word) => word !== "")
-
-/** A guide's text as it reads: the brand filled in, its marks dropped. */
-const plain = (language: Language, text: string): string =>
-  fillLandingCopy(landingSite, language, text)
-    .replace(/\*\*([^*]+)\*\*/gu, "$1")
-    .replace(/\[([^\]]+)\]\([^)\s]+\)/gu, "$1")
-
-/** Everything a search in `language` looks through, built once per language. */
-export function helpSearchIndex(language: Language): HelpSearchIndex {
-  const guides: Entry[] = []
-  const sections: Entry[] = []
-  const questions: Entry[] = []
-  for (const slug of helpSlugs) {
-    const article = helpGuides[slug].content[language]
-    const path = helpGuidePaths(slug)[language]
-    const title = plain(language, article.title)
-    const description = plain(language, article.description)
-    const body = article.sections.flatMap((section) => [
-      section.title,
-      ...section.blocks.flatMap(blockTexts),
-    ])
-    guides.push({
-      hit: { title, detail: description, href: path },
-      words: words(`${title} ${description}`),
-      moreWords: words(plain(language, body.join(" "))),
-    })
-    for (const section of article.sections) {
-      if (!commonSections.has(section.id)) {
-        sections.push({
-          hit: {
-            title: plain(language, section.title),
-            detail: title,
-            href: `${path}#${section.id}`,
-          },
-          words: words(plain(language, section.title)),
-          moreWords: [],
-        })
-      }
-      for (const block of section.blocks) {
-        if (block.kind !== "faq") continue
-        for (const item of block.items) {
-          questions.push({
-            hit: {
-              title: plain(language, item.question),
-              detail: title,
-              href: `${path}#${section.id}`,
-            },
-            words: words(plain(language, item.question)),
-            moreWords: [],
-          })
-        }
-      }
-    }
-  }
-  return { guides, sections, questions }
-}
 
 /**
  * The hits for `query`: every word of it must start a word of the hit, its
@@ -116,7 +61,7 @@ export function searchHelp(
   index: HelpSearchIndex,
   query: string
 ): HelpSearchResults {
-  const stems = words(query).map((word) =>
+  const stems = searchWords(query).map((word) =>
     word.length > 4 ? word.slice(0, -2) : word
   )
   const matches = (found: ReadonlyArray<string>) =>
@@ -130,9 +75,21 @@ export function searchHelp(
     )
     return [...first, ...more].slice(0, limit).map((entry) => entry.hit)
   }
+  const byTitle = (hit: HelpSearchHit): Entry => ({
+    hit,
+    words: searchWords(hit.title),
+    moreWords: [],
+  })
   return {
-    guides: find(index.guides, 5),
-    sections: find(index.sections, 5),
-    questions: find(index.questions, 3),
+    guides: find(
+      index.guides.map(({ hit, text }) => ({
+        hit,
+        words: searchWords(`${hit.title} ${hit.detail}`),
+        moreWords: text.split(" "),
+      })),
+      5
+    ),
+    sections: find(index.sections.map(byTitle), 5),
+    questions: find(index.questions.map(byTitle), 3),
   }
 }
