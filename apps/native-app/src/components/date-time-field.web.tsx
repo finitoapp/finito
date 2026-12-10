@@ -48,6 +48,9 @@ function PickerField<Value extends string>({
     <XStack items="center" gap={4}>
       <Input
         colorScheme={dark ? "dark" : "light"}
+        // React Native Web draws the input as a column flexbox, which pins
+        // the browser's date and time text to the top of the field.
+        justify="center"
         flex={1}
         minW={0}
         type={type}
