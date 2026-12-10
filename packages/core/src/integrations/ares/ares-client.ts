@@ -7,8 +7,8 @@ import {
 } from "../../deps.ts"
 import { defineError } from "../../error.ts"
 import {
-  DicSchema,
   type Ico,
+  VatNumberSchema,
 } from "../../modules/legal-entity/legal-entity-types.ts"
 import {
   type RegisteredIdentity,
@@ -148,13 +148,13 @@ const seatToFill = (seat: AresAddress | undefined) => {
 
 const identityOf = (business: AresBusiness): RegisteredIdentity => {
   const seat = seatToFill(business.sidlo)
-  const dic = DicSchema.safeParse(business.dic)
+  const vatNumber = VatNumberSchema.safeParse(business.dic)
   return {
     legalName: text(business.obchodniJmeno),
-    seatStreet: seat === undefined ? null : streetOf(seat),
-    seatTown: text(seat?.nazevMestskehoObvodu ?? seat?.nazevObce),
-    seatPostalCode: seat?.psc === undefined ? null : postalCodeOf(seat.psc),
-    dic: dic.success ? dic.data : null,
+    addressLine: seat === undefined ? null : streetOf(seat),
+    city: text(seat?.nazevMestskehoObvodu ?? seat?.nazevObce),
+    postalCode: seat?.psc === undefined ? null : postalCodeOf(seat.psc),
+    vatNumber: vatNumber.success ? vatNumber.data : null,
     registerEntry: registerEntryOf(business),
   }
 }

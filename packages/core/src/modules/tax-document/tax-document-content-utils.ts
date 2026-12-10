@@ -3,6 +3,8 @@ import { err, ok, type Result } from "@evolu/common"
 import { format } from "date-fns"
 
 import type { AccountTransactionKind } from "../account-transaction/account-transaction-types.ts"
+import type { EstablishmentRow } from "../establishment/establishment.ts"
+import { establishmentAddressOf } from "../establishment/establishment-utils.ts"
 import type { LegalEntityRow } from "../legal-entity/legal-entity.ts"
 import {
   isVatPayer,
@@ -15,6 +17,7 @@ import {
   roundCashAmount,
 } from "../payment/payment-cash-utils.ts"
 import { calculatePaymentBaseAmount } from "../payment/payment-tip-utils.ts"
+import { isSamePostalAddress } from "../shared/postal-address.ts"
 import { NonNegativeInteger, PositiveInteger } from "../shared/schema.ts"
 import type { TaxRateRow } from "../tax-rate/tax-rate.ts"
 import { TaxRatePercentage } from "../tax-rate/tax-rate-types.ts"
@@ -84,50 +87,58 @@ type SellerIdentity = Pick<
   | "publicName"
   | "legalName"
   | "legalNameAddition"
-  | "seatStreet"
-  | "seatTown"
-  | "seatPostalCode"
-  | "ico"
-  | "dic"
+  | "addressLine"
+  | "city"
+  | "postalCode"
+  | "registrationNumber"
+  | "vatNumber"
   | "registerEntry"
-  | "establishmentAddress"
   | "vatPayer"
 >
 
+export type SellerEstablishment = Pick<
+  EstablishmentRow,
+  "addressLine" | "city" | "postalCode"
+>
+
 const sellerOf = (
-  identity: SellerIdentity
+  identity: SellerIdentity,
+  establishment: SellerEstablishment | undefined
 ): Result<DocumentSeller, DraftWait> => {
   const missing = missingIdentityValues(identity)
   const {
     legalName,
-    seatStreet,
-    seatTown,
-    seatPostalCode,
-    ico,
+    addressLine,
+    city,
+    postalCode,
+    registrationNumber,
     registerEntry,
   } = identity
   if (
     missing.length > 0 ||
     legalName === null ||
-    seatStreet === null ||
-    seatTown === null ||
-    seatPostalCode === null ||
-    ico === null ||
+    addressLine === null ||
+    city === null ||
+    postalCode === null ||
+    registrationNumber === null ||
     registerEntry === null
   ) {
     return err({ reason: "identity", missing })
   }
+  const address = { addressLine, city, postalCode }
+  const premises = establishmentAddressOf(establishment)
   return ok({
     publicName: identity.publicName === legalName ? null : identity.publicName,
     legalName,
     legalNameAddition: identity.legalNameAddition,
-    seatStreet,
-    seatTown,
-    seatPostalCode,
-    ico,
-    dic: isVatPayer(identity) ? identity.dic : null,
+    address,
+    establishmentAddress:
+      premises === null || isSamePostalAddress(premises, address)
+        ? null
+        : premises,
+    registrationNumber,
+    vatNumber: isVatPayer(identity) ? identity.vatNumber : null,
     registerEntry,
-    establishmentAddress: identity.establishmentAddress,
   })
 }
 
@@ -282,6 +293,7 @@ export const draftDocument = ({
   cashReceivedAmount,
   lines,
   identity,
+  establishment,
   taxRates,
   buyer,
 }: {
@@ -290,10 +302,11 @@ export const draftDocument = ({
   readonly cashReceivedAmount: NonNegativeInteger | null
   readonly lines: PaidLines
   readonly identity: SellerIdentity
+  readonly establishment: SellerEstablishment | undefined
   readonly taxRates: ReadonlyArray<DocumentRate>
   readonly buyer: GivenBuyer | undefined
 }): Result<SaleDocumentDraft, DraftWait> => {
-  const seller = sellerOf(identity)
+  const seller = sellerOf(identity, establishment)
   if (!seller.ok) return seller
 
   const vatPayer = isVatPayer(identity)

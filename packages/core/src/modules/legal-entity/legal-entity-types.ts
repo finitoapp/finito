@@ -32,9 +32,10 @@ export const IcoSchema = z
 export type Ico = z.output<typeof IcoSchema>
 export const Ico = IcoSchema.decode
 
-export const DicSchema = z
+/** A Czech VAT number (DIČ). */
+export const VatNumberSchema = z
   .string()
   .regex(/^CZ\d{8,10}$/u)
-  .brand<"Dic">()
-export type Dic = z.output<typeof DicSchema>
-export const Dic = DicSchema.decode
+  .brand<"VatNumber">()
+export type VatNumber = z.output<typeof VatNumberSchema>
+export const VatNumber = VatNumberSchema.decode

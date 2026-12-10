@@ -9,6 +9,7 @@ import type { ExpressionBuilder, Kysely } from "kysely"
 
 import { createQuery } from "../../evolu/schema.ts"
 import { settingsId } from "../app-settings/app-settings-utils.ts"
+import { establishmentId } from "../establishment/establishment-utils.ts"
 import { legalEntityId } from "../legal-entity/legal-entity-utils.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import type { RefundId } from "../refund/refund-types.ts"
@@ -336,10 +337,10 @@ export const undocumentedPaymentsFactsQuery = createQuery((db) =>
     )
     .where((expression) => {
       const documentsIssuedFrom = expression
-        .selectFrom("legalEntity")
-        .select("legalEntity.documentsIssuedFrom")
-        .where("legalEntity.id", "=", legalEntityId)
-        .where("legalEntity.isDeleted", "is not", sqliteTrue)
+        .selectFrom("legalEntityCz")
+        .select("legalEntityCz.documentsIssuedFrom")
+        .where("legalEntityCz.id", "=", legalEntityId)
+        .where("legalEntityCz.isDeleted", "is not", sqliteTrue)
       return expression.or([
         expression("payment.confirmedPaidAt", ">=", documentsIssuedFrom),
         expression(
@@ -410,20 +411,26 @@ export type PaymentDocumentFactsRow = InferRow<
 export const taxDocumentTriggerQuery = createQuery((db) =>
   db
     .selectFrom("legalEntity")
+    .leftJoin("legalEntityCz", "legalEntityCz.id", "legalEntity.id")
+    .leftJoin("establishment", (join) =>
+      join.on("establishment.id", "=", establishmentId)
+    )
     .select([
       "legalEntity.country",
       "legalEntity.vatPayer",
       "legalEntity.publicName",
       "legalEntity.legalName",
       "legalEntity.legalNameAddition",
-      "legalEntity.seatStreet",
-      "legalEntity.seatTown",
-      "legalEntity.seatPostalCode",
-      "legalEntity.ico",
-      "legalEntity.dic",
+      "legalEntity.addressLine",
+      "legalEntity.city",
+      "legalEntity.postalCode",
+      "legalEntity.vatNumber",
       "legalEntity.registerEntry",
-      "legalEntity.establishmentAddress",
-      "legalEntity.documentsIssuedFrom",
+      "legalEntityCz.registrationNumber",
+      "legalEntityCz.documentsIssuedFrom",
+      "establishment.addressLine as establishmentAddressLine",
+      "establishment.city as establishmentCity",
+      "establishment.postalCode as establishmentPostalCode",
       kyselySql<
         string | null
       >`(select "fiatCurrency" from "appSettings" where "id" = ${settingsId})`.as(
@@ -463,7 +470,7 @@ export const taxDocumentTriggerQuery = createQuery((db) =>
     .where("legalEntity.isDeleted", "is not", sqliteTrue)
     .where((expression) =>
       expression.or([
-        expression("legalEntity.documentsIssuedFrom", "is not", null),
+        expression("legalEntityCz.documentsIssuedFrom", "is not", null),
         expression.exists(
           expression.selectFrom("taxDocument").select("taxDocument.id")
         ),

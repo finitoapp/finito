@@ -249,18 +249,25 @@ The word "account" means two unrelated things here.
   one device and does not sync (its accounts, settings, PIN attempts). The app
   database is the active device account's synced data. Both have a `device`
   table; the app one is what other devices see of this one.
-- **Legal entity** (`legal-entity`) — the merchant's country and VAT-payer
-  status; one row per account.
+- **Legal entity** (`legal-entity`) — the business as a legal person, in
+  values every country has (`legalEntity`: its country, VAT-payer status and
+  the business identity below), with what only a Czech one has in
+  `legalEntityCz` under the same id; one row each per account. Code names
+  follow EN 16931 (`business-identity/0005`): **registration number** is the
+  IČO, **VAT number** the DIČ, **address** the sídlo.
+- **Establishment** (`establishment`, cs *provozovna*) — the premises where
+  customers buy, an address of its own. Not the sídlo, which every document
+  prints; a document adds the establishment only where it differs.
 - **Business identity** (`docs/decisions/business-identity/`) — what every
   document names as the seller: the registered name, the sídlo, the IČO, the
-  DIČ and the register entry, kept on the legal entity row. Not the **public
+  DIČ and the register entry, kept on the legal entity rows. Not the **public
   name**, which is what customers call the business. **Complete** means every
   value a document must print is filled (`missingIdentityValues`).
 - **Register entry** (`legalEntity.registerEntry`) — where the business is
   registered, as OZ § 435 asks every commercial document to say: a company's
   court, section and file, or a sole trader's trade register.
 - **Documents switch** / **documents moment**
-  (`legalEntity.documentsIssuedFrom`) — the merchant's decision to issue tax
+  (`legalEntityCz.documentsIssuedFrom`) — the merchant's decision to issue tax
   documents and the moment it was made; `null` is off. **Documents are on**
   where the section shows and the switch is on (`documentsAreOn`), and an
   account **issues documents** while they are on and its identity is complete

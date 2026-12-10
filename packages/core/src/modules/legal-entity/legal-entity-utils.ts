@@ -62,10 +62,10 @@ export const soleTraderRegisterEntry = NonEmptyString255(
 
 export const registeredValues = [
   "legalName",
-  "seatStreet",
-  "seatTown",
-  "seatPostalCode",
-  "dic",
+  "addressLine",
+  "city",
+  "postalCode",
+  "vatNumber",
   "registerEntry",
 ] as const
 
@@ -75,16 +75,16 @@ export type RegisteredIdentity = Pick<LegalEntityRow, RegisteredValue>
 
 const valuesEveryIdentityNeeds = [
   "legalName",
-  "seatStreet",
-  "seatTown",
-  "seatPostalCode",
-  "ico",
+  "addressLine",
+  "city",
+  "postalCode",
+  "registrationNumber",
   "registerEntry",
 ] as const
 
 export type RequiredIdentityValue =
   | (typeof valuesEveryIdentityNeeds)[number]
-  | "dic"
+  | "vatNumber"
 
 type IdentityCompletenessInput = Pick<
   LegalEntityRow,
@@ -95,18 +95,16 @@ export const missingIdentityValues = (
   entity: IdentityCompletenessInput | undefined
 ): ReadonlyArray<RequiredIdentityValue> => {
   const required: ReadonlyArray<RequiredIdentityValue> = isVatPayer(entity)
-    ? [...valuesEveryIdentityNeeds, "dic"]
+    ? [...valuesEveryIdentityNeeds, "vatNumber"]
     : valuesEveryIdentityNeeds
   return required.filter((value) => (entity?.[value] ?? null) === null)
 }
 
-export const hasHeldIco = (
-  entity: Pick<LegalEntityRow, "ico" | "icoEntered"> | undefined
-): boolean =>
-  entity !== undefined &&
-  (entity.icoEntered === sqliteTrue || entity.ico !== null)
+export const hasHeldRegistrationNumber = (
+  entity: Pick<LegalEntityRow, "registrationNumberEntered"> | undefined
+): boolean => entity?.registrationNumberEntered === sqliteTrue
 
-export const icoOfEetCertificate = (
+export const registrationNumberOfEetCertificate = (
   eet:
     | {
         readonly enabledAt: TimestampMs | null
@@ -120,8 +118,10 @@ export const icoOfEetCertificate = (
     eet.enabledAt !== null &&
     eet.environment === "production"
   if (!reportsInProduction) return null
-  const ico = IcoSchema.safeParse(eet.eic?.match(/^CZ(\d{8})$/u)?.[1])
-  return ico.success ? ico.data : null
+  const registrationNumber = IcoSchema.safeParse(
+    eet.eic?.match(/^CZ(\d{8})$/u)?.[1]
+  )
+  return registrationNumber.success ? registrationNumber.data : null
 }
 
 export const isIdentityComplete = (

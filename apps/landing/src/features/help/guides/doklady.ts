@@ -53,10 +53,10 @@ export const doklady: HelpGuide = {
                   text: `V části ${cs("settings.legalEntity.title")} musí být země Česko a měna CZK. Jinak se část ${cs("settings.documents.title")} vůbec neukáže. Když jste plátce DPH, zapněte tu i ${cs("settings.profile.vatPayer")}.`,
                 },
                 {
-                  text: `V části ${cs("settings.documents.title")} zadejte ${cs("settings.documents.ico")}. Aplikace se zeptá rejstříku ARES a doplní obchodní firmu, sídlo, DIČ a zápis v rejstříku. Údaje zkontrolujte.`,
+                  text: `V části ${cs("settings.documents.title")} zadejte ${cs("settings.documents.registrationNumber")}. Aplikace se zeptá rejstříku ARES a doplní obchodní firmu, sídlo, DIČ a zápis v rejstříku. Údaje zkontrolujte.`,
                 },
                 {
-                  text: `Doplňte, co chybí. Povinné jsou ${cs("settings.documents.legalName")}, ${cs("settings.documents.seatStreet")}, ${cs("settings.documents.seatTown")}, ${cs("settings.documents.seatPostalCode")}, ${cs("settings.documents.ico")} a ${cs("settings.documents.registerEntry")}, plátce DPH navíc ${cs("settings.documents.dic")}. Co ještě chybí, vypíše řádek „${csText("settings.documents.missing").replace(": {values}", "")}“.`,
+                  text: `Doplňte, co chybí. Povinné jsou ${cs("settings.documents.legalName")}, ${cs("settings.documents.addressLine")}, ${cs("settings.documents.city")}, ${cs("settings.documents.postalCode")}, ${cs("settings.documents.registrationNumber")} a ${cs("settings.documents.registerEntry")}, plátce DPH navíc ${cs("settings.documents.vatNumber")}. Co ještě chybí, vypíše řádek „${csText("settings.documents.missing").replace(": {values}", "")}“.`,
                 },
                 {
                   text: `Zapněte ${cs("settings.documents.switch")}. Pod přepínačem se objeví „${csText("settings.documents.issuedFrom").replace("{moment}", "…")}“ s datem a časem.`,
@@ -351,10 +351,10 @@ export const doklady: HelpGuide = {
                   text: `V časti ${sk("settings.legalEntity.title")} musí byť krajina Česko a mena CZK. Inak sa časť ${sk("settings.documents.title")} vôbec neukáže. Keď ste platiteľ DPH, zapnite tu aj ${sk("settings.profile.vatPayer")}.`,
                 },
                 {
-                  text: `V časti ${sk("settings.documents.title")} zadajte ${sk("settings.documents.ico")}. Aplikácia sa opýta registra ARES a doplní obchodné meno, sídlo, DIČ a zápis v registri. Údaje skontrolujte.`,
+                  text: `V časti ${sk("settings.documents.title")} zadajte ${sk("settings.documents.registrationNumber")}. Aplikácia sa opýta registra ARES a doplní obchodné meno, sídlo, DIČ a zápis v registri. Údaje skontrolujte.`,
                 },
                 {
-                  text: `Doplňte, čo chýba. Povinné sú ${sk("settings.documents.legalName")}, ${sk("settings.documents.seatStreet")}, ${sk("settings.documents.seatTown")}, ${sk("settings.documents.seatPostalCode")}, ${sk("settings.documents.ico")} a ${sk("settings.documents.registerEntry")}, platiteľ DPH navyše ${sk("settings.documents.dic")}. Čo ešte chýba, vypíše riadok „${skText("settings.documents.missing").replace(": {values}", "")}“.`,
+                  text: `Doplňte, čo chýba. Povinné sú ${sk("settings.documents.legalName")}, ${sk("settings.documents.addressLine")}, ${sk("settings.documents.city")}, ${sk("settings.documents.postalCode")}, ${sk("settings.documents.registrationNumber")} a ${sk("settings.documents.registerEntry")}, platiteľ DPH navyše ${sk("settings.documents.vatNumber")}. Čo ešte chýba, vypíše riadok „${skText("settings.documents.missing").replace(": {values}", "")}“.`,
                 },
                 {
                   text: `Zapnite ${sk("settings.documents.switch")}. Pod prepínačom sa objaví „${skText("settings.documents.issuedFrom").replace("{moment}", "…")}“ s dátumom a časom.`,
@@ -649,10 +649,10 @@ export const doklady: HelpGuide = {
                   text: `Under ${en("settings.legalEntity.title")}, the country has to be Czechia and the currency CZK. Otherwise ${en("settings.documents.title")} doesn't show at all. If you're a VAT payer, turn on ${en("settings.profile.vatPayer")} here too.`,
                 },
                 {
-                  text: `Under ${en("settings.documents.title")}, enter the ${en("settings.documents.ico")}. The app asks the ARES register and fills in the registered name, the registered office, the DIČ and the register entry. Check them.`,
+                  text: `Under ${en("settings.documents.title")}, enter the ${en("settings.documents.registrationNumber")}. The app asks the ARES register and fills in the registered name, the registered office, the DIČ and the register entry. Check them.`,
                 },
                 {
-                  text: `Fill in what's missing. Required are ${en("settings.documents.legalName")}, ${en("settings.documents.seatStreet")}, ${en("settings.documents.seatTown")}, ${en("settings.documents.seatPostalCode")}, ${en("settings.documents.ico")} and ${en("settings.documents.registerEntry")}, plus ${en("settings.documents.dic")} for a VAT payer. The line "${enText("settings.documents.missing").replace(": {values}", "")}" lists what's still missing.`,
+                  text: `Fill in what's missing. Required are ${en("settings.documents.legalName")}, ${en("settings.documents.addressLine")}, ${en("settings.documents.city")}, ${en("settings.documents.postalCode")}, ${en("settings.documents.registrationNumber")} and ${en("settings.documents.registerEntry")}, plus ${en("settings.documents.vatNumber")} for a VAT payer. The line "${enText("settings.documents.missing").replace(": {values}", "")}" lists what's still missing.`,
                 },
                 {
                   text: `Turn on ${en("settings.documents.switch")}. Below the switch you'll see "${enText("settings.documents.issuedFrom").replace("{moment}", "…")}" with the date and time.`,

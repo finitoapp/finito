@@ -18,7 +18,10 @@ import {
   setLegalEntity,
 } from "@payky/core/modules/legal-entity/legal-entity-actions"
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
-import { Dic, Ico } from "@payky/core/modules/legal-entity/legal-entity-types"
+import {
+  Ico,
+  VatNumber,
+} from "@payky/core/modules/legal-entity/legal-entity-types"
 import { legalEntityId } from "@payky/core/modules/legal-entity/legal-entity-utils"
 import type { EvoluDep } from "@payky/core/modules/shared/evolu-deps"
 import { NonEmptyString255 } from "@payky/core/modules/shared/schema"
@@ -213,7 +216,7 @@ describe("DocumentsSection and ARES", () => {
     const ares = createFakeAres()
     await using run = testCreateRun(runsAgainst(evolu, ares))
     await run.ok(setLegalEntity({ country: "CZ", vatPayer: false }))
-    await run.orThrow(saveBusinessIdentity({ ico: lipaGastro }))
+    await run.orThrow(saveBusinessIdentity({ registrationNumber: lipaGastro }))
 
     await openSection(evolu)
     expect(ares.lookups).toEqual([])
@@ -238,14 +241,16 @@ describe("DocumentsSection and ARES", () => {
 
     await act(async () => {
       evolu.upsert(
-        "legalEntity",
-        { id: legalEntityId, ico: soleTrader },
+        "legalEntityCz",
+        { id: legalEntityId, registrationNumber: soleTrader },
         { owner: evolu.appOwner }
       )
     })
 
     await vi.waitFor(() =>
-      expect(field("settings.documents.ico").value).toBe("73109525")
+      expect(field("settings.documents.registrationNumber").value).toBe(
+        "73109525"
+      )
     )
     expect(ares.lookups).toEqual([])
   })
@@ -258,11 +263,11 @@ describe("DocumentsSection and ARES", () => {
     await run.ok(setLegalEntity({ country: "CZ", vatPayer: false }))
     await openSection(evolu)
 
-    await enter("settings.documents.ico", "25596641")
+    await enter("settings.documents.registrationNumber", "25596641")
 
     await vi.waitFor(() =>
       expect(container.textContent).toContain(
-        "settings.documents.aresFilled settings.documents.legalName, settings.documents.seatStreet, settings.documents.seatTown, settings.documents.seatPostalCode, settings.documents.dic, settings.documents.registerEntry"
+        "settings.documents.aresFilled settings.documents.legalName, settings.documents.addressLine, settings.documents.city, settings.documents.postalCode, settings.documents.vatNumber, settings.documents.registerEntry"
       )
     )
     await vi.waitFor(() =>
@@ -294,9 +299,11 @@ describe("DocumentsSection and ARES", () => {
         "Lípa Gastro s.r.o."
       )
     )
-    expect(field("settings.documents.ico").value).toBe("25596641")
+    expect(field("settings.documents.registrationNumber").value).toBe(
+      "25596641"
+    )
     expect(container.textContent).toContain(
-      "settings.documents.icoFromEetCertificate"
+      "settings.documents.registrationNumberFromEetCertificate"
     )
     expect(ares.lookups).toEqual(["25596641"])
   })
@@ -309,28 +316,31 @@ describe("DocumentsSection and ARES", () => {
     await run.ok(setLegalEntity({ country: "CZ", vatPayer: false }))
     await run.orThrow(
       saveBusinessIdentity({
-        ico: lipaGastro,
+        registrationNumber: lipaGastro,
         legalName: NonEmptyString255("Lípa Gastro s.r.o."),
       })
     )
     await openSection(evolu)
     state.agrees = false
 
-    await enter("settings.documents.ico", "73109525")
+    await enter("settings.documents.registrationNumber", "73109525")
 
     await vi.waitFor(() =>
       expect(state.questions).toEqual([
         {
-          title: "settings.documents.replaceIco.title",
-          description: "settings.documents.replaceIco.description 25596641",
-          confirmLabel: "settings.documents.replaceIco.confirm",
-          cancelLabel: "settings.documents.replaceIco.cancel",
+          title: "settings.documents.replaceRegistrationNumber.title",
+          description:
+            "settings.documents.replaceRegistrationNumber.description 25596641",
+          confirmLabel: "settings.documents.replaceRegistrationNumber.confirm",
+          cancelLabel: "settings.documents.replaceRegistrationNumber.cancel",
           variant: "destructive",
         },
       ])
     )
     await vi.waitFor(() =>
-      expect(field("settings.documents.ico").value).toBe("25596641")
+      expect(field("settings.documents.registrationNumber").value).toBe(
+        "25596641"
+      )
     )
     expect(field("settings.documents.legalName").value).toBe(
       "Lípa Gastro s.r.o."
@@ -344,19 +354,19 @@ describe("DocumentsSection and ARES", () => {
     const ares = createFakeAres()
     await using run = testCreateRun(runsAgainst(evolu, ares))
     await run.ok(setLegalEntity({ country: "CZ", vatPayer: false }))
-    await run.orThrow(saveBusinessIdentity({ ico: lipaGastro }))
+    await run.orThrow(saveBusinessIdentity({ registrationNumber: lipaGastro }))
     await openSection(evolu)
     await press("settings.documents.aresReadAgain")
     await vi.waitFor(() =>
-      expect(field("settings.documents.dic").value).toBe("CZ25596641")
+      expect(field("settings.documents.vatNumber").value).toBe("CZ25596641")
     )
 
-    await enter("settings.documents.ico", "73109525")
+    await enter("settings.documents.registrationNumber", "73109525")
 
     await vi.waitFor(() =>
       expect(field("settings.documents.legalName").value).toBe("Tomáš Javorek")
     )
-    expect(field("settings.documents.dic").value).toBe("")
+    expect(field("settings.documents.vatNumber").value).toBe("")
     expect(state.questions).toHaveLength(1)
     expect(ares.lookups).toEqual(["25596641", "73109525"])
   })
@@ -369,18 +379,18 @@ describe("DocumentsSection and ARES", () => {
     await run.ok(setLegalEntity({ country: "CZ", vatPayer: false }))
     await run.orThrow(
       saveBusinessIdentity({
-        ico: lipaGastro,
+        registrationNumber: lipaGastro,
         legalName: NonEmptyString255("Lípa Gastro s.r.o."),
       })
     )
     await openSection(evolu)
 
-    await enter("settings.documents.ico", "")
+    await enter("settings.documents.registrationNumber", "")
 
     await vi.waitFor(() =>
       expect(field("settings.documents.legalName").value).toBe("")
     )
-    expect(field("settings.documents.ico").value).toBe("")
+    expect(field("settings.documents.registrationNumber").value).toBe("")
     expect(state.questions).toHaveLength(1)
     expect(ares.lookups).toEqual([])
   })
@@ -393,8 +403,8 @@ describe("DocumentsSection and ARES", () => {
     await run.ok(setLegalEntity({ country: "CZ", vatPayer: false }))
     await run.orThrow(
       saveBusinessIdentity({
-        ico: lipaGastro,
-        seatStreet: NonEmptyString255("Dlouha 12"),
+        registrationNumber: lipaGastro,
+        addressLine: NonEmptyString255("Dlouha 12"),
       })
     )
     await openSection(evolu)
@@ -405,12 +415,12 @@ describe("DocumentsSection and ARES", () => {
         "settings.documents.aresOffer Dlouhá 12"
       )
     )
-    expect(field("settings.documents.seatStreet").value).toBe("Dlouha 12")
+    expect(field("settings.documents.addressLine").value).toBe("Dlouha 12")
 
     await press("settings.documents.aresTakeAll")
 
     await vi.waitFor(() =>
-      expect(field("settings.documents.seatStreet").value).toBe("Dlouhá 12")
+      expect(field("settings.documents.addressLine").value).toBe("Dlouhá 12")
     )
     expect(container.textContent).not.toContain("settings.documents.aresOffer")
   })
@@ -423,12 +433,16 @@ describe("DocumentsSection and ARES", () => {
     await issueDocuments(run, { vatPayer: false })
     await openSection(evolu)
 
-    await enter("settings.documents.ico", "73109525")
+    await enter("settings.documents.registrationNumber", "73109525")
 
     await vi.waitFor(() =>
-      expect(field("settings.documents.ico").value).toBe("25596641")
+      expect(field("settings.documents.registrationNumber").value).toBe(
+        "25596641"
+      )
     )
-    expect(state.toasts).toEqual(["settings.documents.switchOffToChangeIco"])
+    expect(state.toasts).toEqual([
+      "settings.documents.switchOffToChangeRegistrationNumber",
+    ])
     expect(state.questions).toEqual([])
     expect(ares.lookups).toEqual([])
   })
@@ -441,12 +455,12 @@ describe("DocumentsSection and ARES", () => {
     await run.ok(setLegalEntity({ country: "CZ", vatPayer: false }))
     await run.orThrow(
       saveBusinessIdentity({
-        ico: lipaGastro,
+        registrationNumber: lipaGastro,
         legalName: NonEmptyString255("Lípa Gastro s.r.o."),
-        seatStreet: NonEmptyString255("Lipová 12"),
-        seatTown: NonEmptyString255("Praha 1"),
-        seatPostalCode: NonEmptyString255("110 00"),
-        dic: Dic("CZ25596641"),
+        addressLine: NonEmptyString255("Lipová 12"),
+        city: NonEmptyString255("Praha 1"),
+        postalCode: NonEmptyString255("110 00"),
+        vatNumber: VatNumber("CZ25596641"),
         registerEntry: NonEmptyString255(
           "C 123456 vedená u Městského soudu v Praze"
         ),
@@ -471,7 +485,7 @@ describe("DocumentsSection and ARES", () => {
     await vi.waitFor(() =>
       expect(container.textContent).toContain("settings.documents.aresMatches")
     )
-    expect(field("settings.documents.seatStreet").value).toBe("Dlouhá 12")
+    expect(field("settings.documents.addressLine").value).toBe("Dlouhá 12")
     expect(ares.lookups).toEqual(["25596641"])
   })
 
@@ -491,11 +505,11 @@ describe("DocumentsSection and ARES", () => {
       })
     )
     await run.ok(setLegalEntity({ country: "CZ", vatPayer: false }))
-    await run.orThrow(saveBusinessIdentity({ ico: lipaGastro }))
+    await run.orThrow(saveBusinessIdentity({ registrationNumber: lipaGastro }))
     await openSection(evolu)
     await press("settings.documents.aresReadAgain")
 
-    await enter("settings.documents.ico", "73109525")
+    await enter("settings.documents.registrationNumber", "73109525")
     await vi.waitFor(() =>
       expect(field("settings.documents.legalName").value).toBe("Tomáš Javorek")
     )
@@ -519,12 +533,14 @@ describe("DocumentsSection and ARES", () => {
     await run.ok(setLegalEntity({ country: "CZ", vatPayer: false }))
     await openSection(evolu)
 
-    await enter("settings.documents.ico", "43483950")
+    await enter("settings.documents.registrationNumber", "43483950")
 
     await vi.waitFor(() =>
       expect(container.textContent).toContain("settings.documents.aresUnknown")
     )
-    expect(field("settings.documents.ico").value).toBe("43483950")
+    expect(field("settings.documents.registrationNumber").value).toBe(
+      "43483950"
+    )
     expect(field("settings.documents.legalName").value).toBe("")
     expect(ares.lookups).toEqual(["43483950"])
   })
@@ -545,7 +561,7 @@ describe("DocumentsSection and ARES", () => {
     await run.ok(setLegalEntity({ country: "CZ", vatPayer: false }))
     await openSection(evolu)
 
-    await enter("settings.documents.ico", "25596641")
+    await enter("settings.documents.registrationNumber", "25596641")
 
     await vi.waitFor(() =>
       expect(container.textContent).toContain(
@@ -574,9 +590,9 @@ describe("DocumentsSection and ARES", () => {
     await run.ok(setLegalEntity({ country: "CZ", vatPayer: false }))
     await run.orThrow(
       saveBusinessIdentity({
-        ico: lipaGastro,
-        seatStreet: NonEmptyString255("Lipová 12"),
-        seatTown: NonEmptyString255("Praha"),
+        registrationNumber: lipaGastro,
+        addressLine: NonEmptyString255("Lipová 12"),
+        city: NonEmptyString255("Praha"),
       })
     )
     await openSection(evolu)
@@ -590,9 +606,9 @@ describe("DocumentsSection and ARES", () => {
     await takeOffer("Dlouhá 12")
 
     await vi.waitFor(() =>
-      expect(field("settings.documents.seatStreet").value).toBe("Dlouhá 12")
+      expect(field("settings.documents.addressLine").value).toBe("Dlouhá 12")
     )
-    expect(field("settings.documents.seatTown").value).toBe("Praha")
+    expect(field("settings.documents.city").value).toBe("Praha")
     expect(container.textContent).toContain(
       "settings.documents.aresOffer Praha 1"
     )
@@ -609,17 +625,19 @@ describe("DocumentsSection and ARES", () => {
     await run.ok(setLegalEntity({ country: "CZ", vatPayer: false }))
     await run.orThrow(
       saveBusinessIdentity({
-        ico: lipaGastro,
+        registrationNumber: lipaGastro,
         legalName: NonEmptyString255("Lípa Gastro s.r.o."),
       })
     )
     await openSection(evolu)
     state.agrees = false
 
-    await enter("settings.documents.ico", "")
+    await enter("settings.documents.registrationNumber", "")
 
     await vi.waitFor(() =>
-      expect(field("settings.documents.ico").value).toBe("25596641")
+      expect(field("settings.documents.registrationNumber").value).toBe(
+        "25596641"
+      )
     )
     expect(state.questions).toHaveLength(1)
     expect(field("settings.documents.legalName").value).toBe(

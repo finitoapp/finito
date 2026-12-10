@@ -18,7 +18,7 @@ import {
   testTransactionId,
 } from "../../testing/tax-documents.ts"
 import type { ItemId } from "../item/item-types.ts"
-import { Dic } from "../legal-entity/legal-entity-types.ts"
+import { VatNumber } from "../legal-entity/legal-entity-types.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import type { RefundId } from "../refund/refund-types.ts"
 import {
@@ -123,9 +123,11 @@ describe("derivePaymentDocumentState", () => {
   })
 
   test("waits for the identity, for a rate and for the buyer", () => {
-    expect(derivePaymentDocumentState(keypadSale({}, { ico: null }))).toEqual({
+    expect(
+      derivePaymentDocumentState(keypadSale({}, { registrationNumber: null }))
+    ).toEqual({
       type: "waits",
-      wait: { reason: "identity", missing: ["ico"] },
+      wait: { reason: "identity", missing: ["registrationNumber"] },
     })
     expect(
       derivePaymentDocumentState(
@@ -191,8 +193,8 @@ describe("derivePaymentDocumentState", () => {
       )
     const firma = {
       name: "Firma a.s.",
-      seat: "Dlouhá 1, 110 00 Praha 1",
-      dic: "CZ12345678",
+      address: "Dlouhá 1, 110 00 Praha 1",
+      vatNumber: "CZ12345678",
     }
 
     expect(derivePaymentDocumentState(aboveTheLimit(firma))).toMatchObject({
@@ -638,25 +640,25 @@ describe("itemsToName", () => {
 describe("registeredBuyer", () => {
   const registered = {
     legalName: NonEmptyString255("Firma a.s."),
-    seatStreet: NonEmptyString255("Dlouhá 1"),
-    seatTown: NonEmptyString255("Praha 1"),
-    seatPostalCode: NonEmptyString255("110 00"),
-    dic: Dic("CZ88403173"),
+    addressLine: NonEmptyString255("Dlouhá 1"),
+    city: NonEmptyString255("Praha 1"),
+    postalCode: NonEmptyString255("110 00"),
+    vatNumber: VatNumber("CZ88403173"),
     registerEntry: null,
   }
 
   test("is the name, the sídlo on one row and the DIČ the register holds", () => {
     expect(registeredBuyer(registered)).toEqual({
       name: "Firma a.s.",
-      seat: "Dlouhá 1, 110 00 Praha 1",
-      dic: "CZ88403173",
+      address: "Dlouhá 1, 110 00 Praha 1",
+      vatNumber: "CZ88403173",
     })
   })
 
   test("leaves out a sídlo the register holds only in part", () => {
     expect(
-      registeredBuyer({ ...registered, seatStreet: null, dic: null })
-    ).toEqual({ name: "Firma a.s.", seat: null, dic: null })
+      registeredBuyer({ ...registered, addressLine: null, vatNumber: null })
+    ).toEqual({ name: "Firma a.s.", address: null, vatNumber: null })
   })
 })
 
@@ -1097,9 +1099,11 @@ describe("derivePaymentDocumentsView", () => {
   })
 
   test("without a document says what it waits for, that the payment brought less, or nothing", () => {
-    expect(view({ facts: keypadSale({}, { ico: null }) })).toEqual({
+    expect(
+      view({ facts: keypadSale({}, { registrationNumber: null }) })
+    ).toEqual({
       type: "waits",
-      wait: { reason: "identity", missing: ["ico"] },
+      wait: { reason: "identity", missing: ["registrationNumber"] },
     })
     expect(
       view({
@@ -1120,8 +1124,8 @@ describe("derivePaymentDocumentsView", () => {
 
 const firma = testTaxDocumentReplacingReceiptContent().buyer ?? {
   name: "",
-  seat: "",
-  dic: null,
+  address: "",
+  vatNumber: null,
 }
 
 const partyOf25000 = (

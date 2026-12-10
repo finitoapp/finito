@@ -33,13 +33,15 @@ export const viPayment = {
     "ARES không có doanh nghiệp nào với IČO này. Hãy tự nhập người mua.",
   "paymentDetail.taxDocument.buyer.aresUnreachable":
     "Không đọc được ARES. Hãy tự nhập người mua.",
-  "paymentDetail.taxDocument.buyer.dic": "DIČ (không bắt buộc)",
-  "paymentDetail.taxDocument.buyer.ico": "IČO (không bắt buộc)",
-  "paymentDetail.taxDocument.buyer.icoDescription":
+  "paymentDetail.taxDocument.buyer.vatNumber":
+    "Mã số VAT (DIČ, không bắt buộc)",
+  "paymentDetail.taxDocument.buyer.registrationNumber":
+    "Mã số doanh nghiệp (IČO, không bắt buộc)",
+  "paymentDetail.taxDocument.buyer.registrationNumberDescription":
     "Người mua được điền từ ARES. IČO không được in.",
   "paymentDetail.taxDocument.buyer.name": "Tên doanh nghiệp hoặc họ tên",
   "paymentDetail.taxDocument.buyer.save": "Lưu người mua",
-  "paymentDetail.taxDocument.buyer.seat": "Trụ sở",
+  "paymentDetail.taxDocument.buyer.address": "Trụ sở",
   "paymentDetail.taxDocument.buyer.title": "Người mua",
   "paymentDetail.taxDocument.cancel": "Hủy chứng từ này",
   "paymentDetail.taxDocument.twoNotCancellable":

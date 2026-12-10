@@ -6,7 +6,7 @@ import type {
 } from "../account-transaction/account-transaction-types.ts"
 import { DefaultPaymentMethodSchema } from "../app-settings/app-settings-types.ts"
 import type { ItemId } from "../item/item-types.ts"
-import { Dic, Ico } from "../legal-entity/legal-entity-types.ts"
+import { Ico, VatNumber } from "../legal-entity/legal-entity-types.ts"
 import {
   NonEmptyString255,
   NonNegativeInteger,
@@ -16,7 +16,11 @@ import {
   type TaxRateId,
   TaxRatePercentage,
 } from "../tax-rate/tax-rate-types.ts"
-import { draftDocument, issueDraft } from "./tax-document-content-utils.ts"
+import {
+  draftDocument,
+  issueDraft,
+  type SellerEstablishment,
+} from "./tax-document-content-utils.ts"
 import {
   lineKeypadPaymentPaid,
   type PaidLines,
@@ -46,17 +50,16 @@ const payer = {
   publicName: NonEmptyString255("Kavárna U Lípy"),
   legalName: NonEmptyString255("Lípa Gastro s.r.o."),
   legalNameAddition: null,
-  seatStreet: NonEmptyString255("Lipová 12"),
-  seatTown: NonEmptyString255("Brno"),
-  seatPostalCode: NonEmptyString255("602 00"),
-  ico: Ico("25596641"),
-  dic: Dic("CZ25596641"),
+  addressLine: NonEmptyString255("Lipová 12"),
+  city: NonEmptyString255("Brno"),
+  postalCode: NonEmptyString255("602 00"),
+  registrationNumber: Ico("25596641"),
+  vatNumber: VatNumber("CZ25596641"),
   registerEntry: NonEmptyString255("C 123456 vedená u Městského soudu v Praze"),
-  establishmentAddress: null,
   vatPayer: sqliteTrue,
 } as const
 
-const nonPayer = { ...payer, vatPayer: sqliteFalse, dic: null } as const
+const nonPayer = { ...payer, vatPayer: sqliteFalse, vatNumber: null } as const
 
 const goodsLine = (
   name: string,
@@ -109,6 +112,7 @@ const draft = ({
   brought,
   cashReceivedAmount = null,
   identity = payer,
+  establishment,
   buyer,
 }: {
   readonly goods?: PaidLines["goods"]
@@ -119,6 +123,7 @@ const draft = ({
   readonly brought?: number
   readonly cashReceivedAmount?: number | null
   readonly identity?: typeof payer | typeof nonPayer
+  readonly establishment?: SellerEstablishment
   readonly buyer?: GivenBuyer
 }) =>
   draftDocument({
@@ -134,6 +139,7 @@ const draft = ({
         : NonNegativeInteger(cashReceivedAmount),
     lines: { goods, tips },
     identity,
+    establishment,
     taxRates,
     buyer,
   })
@@ -271,6 +277,7 @@ describe("draftDocument for a VAT payer", () => {
         tips: [],
       },
       identity: payer,
+      establishment: undefined,
       taxRates: [
         ...taxRates,
         {
@@ -334,15 +341,21 @@ describe("draftDocument for a VAT payer", () => {
 
   test("waits for the identity while a value is missing", () => {
     expect(
-      draft({ amount: 15_500, identity: { ...payer, ico: null } as never })
-    ).toEqual({ ok: false, error: { reason: "identity", missing: ["ico"] } })
+      draft({
+        amount: 15_500,
+        identity: { ...payer, registrationNumber: null } as never,
+      })
+    ).toEqual({
+      ok: false,
+      error: { reason: "identity", missing: ["registrationNumber"] },
+    })
   })
 
   test("leads with the public name only where it differs from the registered one", () => {
     expect(drafted({ amount: 15_500 }).seller).toMatchObject({
       publicName: "Kavárna U Lípy",
       legalName: "Lípa Gastro s.r.o.",
-      dic: "CZ25596641",
+      vatNumber: "CZ25596641",
     })
     expect(
       drafted({
@@ -377,11 +390,42 @@ describe("draftDocument for a VAT payer", () => {
   })
 })
 
+describe("the seller's establishment on a document", () => {
+  const premises = {
+    addressLine: NonEmptyString255("Náměstí 3"),
+    city: NonEmptyString255("Brno"),
+    postalCode: NonEmptyString255("602 00"),
+  }
+  const establishmentOf = (establishment: SellerEstablishment) => {
+    const document = draft({ amount: 15_500, establishment })
+    return document.ok ? document.value.seller.establishmentAddress : undefined
+  }
+
+  test("names the premises where they differ from the registered office", () => {
+    expect(establishmentOf(premises)).toEqual({
+      addressLine: "Náměstí 3",
+      city: "Brno",
+      postalCode: "602 00",
+    })
+  })
+
+  test("names none for premises at the registered office or not fully stated", () => {
+    expect(
+      establishmentOf({
+        addressLine: payer.addressLine,
+        city: payer.city,
+        postalCode: payer.postalCode,
+      })
+    ).toBeNull()
+    expect(establishmentOf({ ...premises, city: null })).toBeNull()
+  })
+})
+
 describe("draftDocument for a VAT payer above 10 000 Kč", () => {
   const firma = {
     name: "Firma a.s.",
-    seat: "Dlouhá 1, 110 00 Praha 1",
-    dic: "CZ12345678",
+    address: "Dlouhá 1, 110 00 Praha 1",
+    vatNumber: "CZ12345678",
   }
   const degustationDinner = goodsLine("Degustační menu", 8, 1_240_000, standard)
   const weddingParty = goodsLine("Svatební menu", 20, 2_500_000, standard)
@@ -440,7 +484,7 @@ describe("draftDocument for a VAT payer above 10 000 Kč", () => {
       },
     ])
     expect(document.recap).toEqual([])
-    expect(document.seller.dic).toBe("CZ25596641")
+    expect(document.seller.vatNumber).toBe("CZ25596641")
   })
 
   test("waits for the rate of a line before it asks for the buyer", () => {
@@ -531,7 +575,7 @@ describe("draftDocument for a non-payer", () => {
     expect(document.lines).toMatchObject([
       { name: "Espresso", ratePercentage: null, rateName: null },
     ])
-    expect(document.seller.dic).toBeNull()
+    expect(document.seller.vatNumber).toBeNull()
   })
 
   test("is issued above 10 000 Kč and for a line without a rate", () => {

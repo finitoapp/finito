@@ -4,6 +4,7 @@ import {
   currencyFractionDigits,
   minorUnitsToDecimalString,
 } from "../shared/money.ts"
+import { formatPostalAddress } from "../shared/postal-address.ts"
 import { Integer } from "../shared/schema.ts"
 import type {
   CorrectionReason,
@@ -167,23 +168,23 @@ const sellerText = (
     seller.legalNameAddition === null
       ? seller.legalName
       : `${seller.legalName}, ${seller.legalNameAddition}`,
-    `${seller.seatStreet}, ${seller.seatPostalCode} ${seller.seatTown}`,
-    `IČO: ${seller.ico}`,
-    kind === "receipt" || seller.dic === null
+    formatPostalAddress(seller.address),
+    `IČO: ${seller.registrationNumber}`,
+    kind === "receipt" || seller.vatNumber === null
       ? "Neplátce DPH"
-      : `DIČ: ${seller.dic}`,
+      : `DIČ: ${seller.vatNumber}`,
     seller.registerEntry,
     seller.establishmentAddress === null
       ? null
-      : `Provozovna: ${seller.establishmentAddress}`,
+      : `Provozovna: ${formatPostalAddress(seller.establishmentAddress)}`,
   ].filter((line): line is string => line !== null)
 
 const buyerText = (buyer: DocumentBuyer): DocumentTextBuyer => ({
   label: "Odběratel",
   rows: [
     buyer.name,
-    buyer.seat,
-    ...(buyer.dic === null ? [] : [`DIČ: ${buyer.dic}`]),
+    buyer.address,
+    ...(buyer.vatNumber === null ? [] : [`DIČ: ${buyer.vatNumber}`]),
   ],
 })
 
@@ -306,7 +307,8 @@ export const documentText = (
   document: TaxDocumentContent,
   eetCode: string | null
 ): DocumentText => ({
-  taxStatus: document.seller.dic === null ? null : taxStatuses[document.kind],
+  taxStatus:
+    document.seller.vatNumber === null ? null : taxStatuses[document.kind],
   seller: sellerText(document.seller, document.kind),
   buyer: document.buyer === undefined ? null : buyerText(document.buyer),
   lines: document.lines.map(lineText),

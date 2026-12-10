@@ -57,11 +57,11 @@ tags: [tax-document, receipt-printer]
 - runFlow:
     file: ../../subflows/scroll-to-label.yaml
     env:
-      LABEL: ${output.t["paymentDetail.taxDocument.buyer.ico"]}
+      LABEL: ${output.t["paymentDetail.taxDocument.buyer.registrationNumber"]}
 - runFlow:
     file: ../../subflows/fill-input.yaml
     env:
-      LABEL: ${output.t["paymentDetail.taxDocument.buyer.ico"]}
+      LABEL: ${output.t["paymentDetail.taxDocument.buyer.registrationNumber"]}
       VALUE: "88403173"
 - runFlow:
     when:
@@ -74,7 +74,7 @@ tags: [tax-document, receipt-printer]
       text: ${output.re("Firma a.s.")}
     timeout: 15000
 - assertVisible:
-    id: ${output.re(output.t["paymentDetail.taxDocument.buyer.seat"])}
+    id: ${output.re(output.t["paymentDetail.taxDocument.buyer.address"])}
     text: ${output.re("Dlouhá 1, 110 00 Praha 1")}
 - runFlow:
     file: ../../subflows/scroll-to-label.yaml

@@ -6,8 +6,8 @@ import type {
 } from "@payky/core/integrations/ares/ares-client"
 import type { LegalEntityRow } from "@payky/core/modules/legal-entity/legal-entity"
 import {
-  enterIco,
-  enterIcoFromEetCertificate,
+  enterRegistrationNumber,
+  enterRegistrationNumberFromEetCertificate,
   fillIdentityFromAres,
   type RegisterAnswer,
 } from "@payky/core/modules/legal-entity/legal-entity-actions"
@@ -77,27 +77,29 @@ export function useAresLookup({
 }: {
   readonly legalEntity: LegalEntityRow
   readonly appRun: () => AresLookupRun
-  readonly confirmReplacing: (ico: Ico) => Promise<boolean>
+  readonly confirmReplacing: (registrationNumber: Ico) => Promise<boolean>
 }) {
   const [lookup, setLookup] = useState<{
-    readonly ico: Ico
+    readonly registrationNumber: Ico
     readonly state: AresLookupState
   } | null>(null)
-  const [icoFromEetCertificate, setIcoFromEetCertificate] =
-    useState<Ico | null>(null)
+  const [
+    registrationNumberFromEetCertificate,
+    setRegistrationNumberFromEetCertificate,
+  ] = useState<Ico | null>(null)
   const certificateRead = useRef(false)
   const latestLookup = useRef(0)
 
   const lookUp = useCallback(
-    async (ico: Ico) => {
+    async (registrationNumber: Ico) => {
       latestLookup.current += 1
       const lookupNumber = latestLookup.current
-      setLookup({ ico, state: { type: "reading" } })
+      setLookup({ registrationNumber, state: { type: "reading" } })
       await using run = appRun()
-      const answer = await run(fillIdentityFromAres(ico))
+      const answer = await run(fillIdentityFromAres(registrationNumber))
       if (lookupNumber !== latestLookup.current) return
       setLookup({
-        ico,
+        registrationNumber,
         state: answer.ok
           ? { type: "answered", ...answer.value }
           : { type: "failed", error: answer.error.type },
@@ -111,38 +113,45 @@ export function useAresLookup({
     certificateRead.current = true
     void (async () => {
       await using run = appRun()
-      const ico = await run.ok(enterIcoFromEetCertificate())
-      if (ico === null) return
-      setIcoFromEetCertificate(ico)
-      await lookUp(ico)
+      const registrationNumber = await run.ok(
+        enterRegistrationNumberFromEetCertificate()
+      )
+      if (registrationNumber === null) return
+      setRegistrationNumberFromEetCertificate(registrationNumber)
+      await lookUp(registrationNumber)
     })()
   }, [appRun, lookUp])
 
-  const submitIco = async (
-    ico: Ico | null
+  const submitRegistrationNumber = async (
+    registrationNumber: Ico | null
   ): Promise<TranslationKey | undefined> => {
-    const heldIco = legalEntity.ico
-    if (heldIco !== null) {
+    const heldRegistrationNumber = legalEntity.registrationNumber
+    if (heldRegistrationNumber !== null) {
       if (legalEntity.documentsIssuedFrom !== null) {
-        return documentsRefusalKeys.IcoLockedWhileDocumentsOn
+        return documentsRefusalKeys.RegistrationNumberLockedWhileDocumentsOn
       }
-      if (!(await confirmReplacing(heldIco))) {
-        return "settings.documents.icoKept"
+      if (!(await confirmReplacing(heldRegistrationNumber))) {
+        return documentsRefusalKeys.HeldRegistrationNumberKept
       }
     }
     await using run = appRun()
-    const entered = await run(enterIco(ico))
+    const entered = await run(enterRegistrationNumber(registrationNumber))
     if (!entered.ok) return documentsRefusalKeys[entered.error.type]
-    if (ico !== null) void lookUp(ico)
+    if (registrationNumber !== null) void lookUp(registrationNumber)
     return undefined
   }
 
   const readAgain = async () => {
-    if (legalEntity.ico !== null) await lookUp(legalEntity.ico)
+    if (legalEntity.registrationNumber !== null) {
+      await lookUp(legalEntity.registrationNumber)
+    }
   }
 
   const state =
-    lookup !== null && lookup.ico === legalEntity.ico ? lookup.state : null
+    lookup !== null &&
+    lookup.registrationNumber === legalEntity.registrationNumber
+      ? lookup.state
+      : null
 
   return {
     state,
@@ -150,10 +159,10 @@ export function useAresLookup({
       state?.type === "answered"
         ? offersStillDiffering(state.offered, legalEntity)
         : {},
-    icoFromEetCertificate:
-      icoFromEetCertificate !== null &&
-      icoFromEetCertificate === legalEntity.ico,
-    submitIco,
+    registrationNumberFromEetCertificate:
+      registrationNumberFromEetCertificate !== null &&
+      registrationNumberFromEetCertificate === legalEntity.registrationNumber,
+    submitRegistrationNumber,
     readAgain,
   }
 }

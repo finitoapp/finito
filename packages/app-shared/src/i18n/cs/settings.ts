@@ -1052,20 +1052,19 @@ export const csSettings = {
     "Údaje prodávajícího, které uvádí každý doklad. Zadávají se jednou pro všechna zařízení účtu.",
   "settings.documents.legalName": "Obchodní firma nebo jméno",
   "settings.documents.legalNameAddition": "Dodatek ke jménu (nepovinné)",
-  "settings.documents.seatStreet": "Ulice a číslo",
-  "settings.documents.seatTown": "Obec",
-  "settings.documents.seatPostalCode": "PSČ",
-  "settings.documents.ico": "IČO",
-  "settings.documents.dic": "DIČ",
+  "settings.documents.addressLine": "Ulice a číslo",
+  "settings.documents.city": "Obec",
+  "settings.documents.postalCode": "PSČ",
+  "settings.documents.registrationNumber": "IČO",
+  "settings.documents.vatNumber": "DIČ",
   "settings.documents.registerEntry": "Zápis v rejstříku",
   "settings.documents.registerEntryDescription":
     "Tiskne se na každý doklad. Společnost uvede soud, oddíl a vložku, například „C 123456 vedená u Městského soudu v Praze“. Živnostník uvede rejstřík, ve kterém je zapsaný.",
   "settings.documents.soleTrader": "Jste živnostník? Vyplňte:",
-  "settings.documents.establishmentAddress": "Adresa provozovny (nepovinné)",
   "settings.documents.textInvalid": "Zadejte nejvýše 255 znaků.",
-  "settings.documents.icoInvalid":
+  "settings.documents.registrationNumberInvalid":
     "Toto IČO není platné. IČO má 8 číslic a poslední z nich je kontrolní.",
-  "settings.documents.dicInvalid":
+  "settings.documents.vatNumberInvalid":
     "DIČ začíná písmeny CZ, po kterých následuje 8 až 10 číslic.",
   "settings.documents.missing": "Ještě chybí: {values}",
   "settings.documents.switch": "Vystavovat daňové doklady",
@@ -1078,19 +1077,19 @@ export const csSettings = {
   "settings.documents.fillInFirst": "Nejdřív doplňte, co chybí.",
   "settings.documents.switchOffFirst":
     "Nejdřív vypněte doklady. Dokud jsou zapnuté, musí zůstat vyplněný každý údaj, který se na ně tiskne.",
-  "settings.documents.dicMissing":
+  "settings.documents.vatNumberMissing":
     "Chybí DIČ. Vyplňte ho, než podnik označíte jako plátce DPH.",
   "settings.documents.switchOffToChange":
     "Nejdřív vypněte doklady. Vystavuje je jen český podnik, který účtuje v korunách.",
-  "settings.documents.switchOffToChangeIco":
+  "settings.documents.switchOffToChangeRegistrationNumber":
     "Nejdřív vypněte doklady. Dokud jsou zapnuté, IČO zůstává, jak je.",
-  "settings.documents.icoKept": "IČO zůstává, jak bylo.",
-  "settings.documents.replaceIco.title": "Změnit IČO?",
-  "settings.documents.replaceIco.description":
-    "Obchodní firma, sídlo, DIČ a zápis v rejstříku patří podniku s IČO {ico}. Smažou se.",
-  "settings.documents.replaceIco.confirm": "Změnit a smazat",
-  "settings.documents.replaceIco.cancel": "Ponechat",
-  "settings.documents.icoFromEetCertificate":
+  "settings.documents.registrationNumberKept": "IČO zůstává, jak bylo.",
+  "settings.documents.replaceRegistrationNumber.title": "Změnit IČO?",
+  "settings.documents.replaceRegistrationNumber.description":
+    "Obchodní firma, sídlo, DIČ a zápis v rejstříku patří podniku s IČO {registrationNumber}. Smažou se.",
+  "settings.documents.replaceRegistrationNumber.confirm": "Změnit a smazat",
+  "settings.documents.replaceRegistrationNumber.cancel": "Ponechat",
+  "settings.documents.registrationNumberFromEetCertificate":
     "IČO je z vašeho certifikátu EET.",
   "settings.documents.aresReading": "Načítám podnik z ARES…",
   "settings.documents.aresFilled":
@@ -1112,6 +1111,12 @@ export const csSettings = {
   "settings.documents.imageChoose": "Vybrat obrázek",
   "settings.documents.imageReplace": "Vyměnit obrázek",
   "settings.documents.imageRemove": "Odebrat obrázek",
+  "settings.establishment.title": "Provozovna",
+  "settings.establishment.description":
+    "Místo, kde zákazníci nakupují. Doklady uvádějí její adresu, když se liší od sídla.",
+  "settings.establishment.addressLine": "Ulice a číslo",
+  "settings.establishment.city": "Obec",
+  "settings.establishment.postalCode": "PSČ",
   "settings.paymentAccounts.default": "Výchozí",
   "settings.paymentAccounts.experimental": "Experimentální",
   "settings.paymentAccounts.method.cashRegister": "Hotovost",

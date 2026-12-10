@@ -14,6 +14,7 @@ import {
   eetReversalsByPaymentIdQuery,
   eetSalesByPaymentIdQuery,
 } from "@payky/core/modules/eet/eet-queries"
+import { establishmentQuery } from "@payky/core/modules/establishment/establishment-queries"
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import {
@@ -81,6 +82,7 @@ export function PaymentDetailDocuments({
     eetReversalsByPaymentIdQuery(paymentId)
   ).data
   const [legalEntity] = useEvoluQuery(legalEntityQuery).data
+  const [establishment] = useEvoluQuery(establishmentQuery).data
   const [settings] = useEvoluQuery(settingsQuery).data
   const taxRates = useEvoluQuery(taxRatesQuery).data
   const devices = useEvoluQuery(devicesQuery).data
@@ -91,7 +93,7 @@ export function PaymentDetailDocuments({
     payment,
     salesOfPayment,
     reversalsOfPayment,
-    account: { legalEntity, settings, taxRates },
+    account: { legalEntity, establishment, settings, taxRates },
     seenDueAt: seenDue.get(paymentId),
   })
   const owed = owedDocument(view)

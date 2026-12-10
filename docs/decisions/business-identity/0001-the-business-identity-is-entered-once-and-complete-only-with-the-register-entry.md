@@ -1,6 +1,6 @@
 # 0001 The business identity is entered once and complete only with the register entry
 
-Status: accepted
+Status: superseded by business-identity/0005
 Date: 2026-12-03
 
 ## Context

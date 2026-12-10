@@ -9,6 +9,7 @@ import {
 import { setFiatCurrency } from "@payky/core/modules/app-settings/app-settings-actions"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
 import { getFiatCurrency } from "@payky/core/modules/app-settings/app-settings-utils"
+import { establishmentQuery } from "@payky/core/modules/establishment/establishment-queries"
 import { setGuardedLegalEntity } from "@payky/core/modules/legal-entity/legal-entity-actions"
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
 import type { CountryCode } from "@payky/core/modules/legal-entity/legal-entity-types"
@@ -17,6 +18,7 @@ import {
   issuesDocuments,
 } from "@payky/core/modules/legal-entity/legal-entity-utils"
 import { FiatCurrencySchema } from "@payky/core/modules/shared/schema"
+import { Suspense } from "react"
 import { FadeHeader } from "@/components/fade-header.tsx"
 import {
   Card,
@@ -27,13 +29,24 @@ import {
 } from "@/components/ui/card.tsx"
 import { FieldDescription, FieldGroup } from "@/components/ui/field.tsx"
 import { DocumentsSection } from "@/features/settings/legal-entity/documents-section.tsx"
+import { EstablishmentSection } from "@/features/settings/legal-entity/establishment-section.tsx"
 import { InlineEditCheckbox } from "@/features/shared/forms/inline-edit-checkbox.tsx"
 import { InlineEditSelect } from "@/features/shared/forms/inline-edit-select.tsx"
 import { useAppRun } from "@/hooks/use-app-run.ts"
-import { useEvoluQuery } from "@/hooks/use-evolu-query.ts"
+import {
+  useEvoluQuery,
+  usePreloadEvoluQueries,
+} from "@/hooks/use-evolu-query.ts"
 import { useTranslation } from "@/hooks/use-translation.ts"
 
+const legalEntityPageQueries = [
+  legalEntityQuery,
+  settingsQuery,
+  establishmentQuery,
+]
+
 export function LegalEntitySettingsPage() {
+  usePreloadEvoluQueries(legalEntityPageQueries)
   const appRun = useAppRun()
   const { t } = useTranslation()
   const { data } = useEvoluQuery(legalEntityQuery)
@@ -124,10 +137,15 @@ export function LegalEntitySettingsPage() {
 
       {legalEntity !== undefined &&
         documentsAreOffered(legalEntity, settings) && (
-          <DocumentsSection
-            legalEntity={legalEntity}
-            issuesDocuments={issuesDocuments(legalEntity, settings)}
-          />
+          <>
+            <DocumentsSection
+              legalEntity={legalEntity}
+              issuesDocuments={issuesDocuments(legalEntity, settings)}
+            />
+            <Suspense fallback={null}>
+              <EstablishmentSection />
+            </Suspense>
+          </>
         )}
     </>
   )

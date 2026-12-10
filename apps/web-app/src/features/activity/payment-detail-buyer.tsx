@@ -58,22 +58,30 @@ function BuyerFields({
       <FieldLegend>{t("paymentDetail.taxDocument.buyer.title")}</FieldLegend>
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="document-buyer-ico">
-            {t("paymentDetail.taxDocument.buyer.ico")}
+          <FieldLabel htmlFor="document-buyer-registration-number">
+            {t("paymentDetail.taxDocument.buyer.registrationNumber")}
           </FieldLabel>
           <Input
-            id="document-buyer-ico"
+            id="document-buyer-registration-number"
             inputMode="numeric"
-            value={form.icoText}
-            onChange={(event) => form.changeIco(event.target.value)}
+            value={form.registrationNumberText}
+            onChange={(event) =>
+              form.changeRegistrationNumber(event.target.value)
+            }
           />
           <FieldDescription>
-            {lookupLine ?? t("paymentDetail.taxDocument.buyer.icoDescription")}
+            {lookupLine ??
+              t(
+                "paymentDetail.taxDocument.buyer.registrationNumberDescription"
+              )}
           </FieldDescription>
         </Field>
         {valueField("name", t("paymentDetail.taxDocument.buyer.name"))}
-        {valueField("seat", t("paymentDetail.taxDocument.buyer.seat"))}
-        {valueField("dic", t("paymentDetail.taxDocument.buyer.dic"))}
+        {valueField("address", t("paymentDetail.taxDocument.buyer.address"))}
+        {valueField(
+          "vatNumber",
+          t("paymentDetail.taxDocument.buyer.vatNumber")
+        )}
       </FieldGroup>
     </FieldSet>
   )

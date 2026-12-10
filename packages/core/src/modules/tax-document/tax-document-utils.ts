@@ -5,6 +5,7 @@ import { jsonCodec } from "../../zod-utils.ts"
 import type { AccountTransactionId } from "../account-transaction/account-transaction-types.ts"
 import type { AppSettingsRow } from "../app-settings/app-settings.ts"
 import type { DeviceId } from "../device/device-types.ts"
+import type { EstablishmentRow } from "../establishment/establishment.ts"
 import type { LegalEntityRow } from "../legal-entity/legal-entity.ts"
 import {
   documentsAreOn,
@@ -15,6 +16,7 @@ import { calculatePaymentBaseAmount } from "../payment/payment-tip-utils.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import type { RefundId } from "../refund/refund-types.ts"
 import { toPaymentCurrencyAmount } from "../shared/claimed-amount.ts"
+import { formatPostalAddress } from "../shared/postal-address.ts"
 import { type NonNegativeInteger, TimestampMs } from "../shared/schema.ts"
 import type { TaxRateRow } from "../tax-rate/tax-rate.ts"
 import {
@@ -98,17 +100,22 @@ export const registeredBuyer = (
   identity: RegisteredIdentity
 ): { readonly [Value in keyof DocumentBuyer]: string | null } => ({
   name: identity.legalName,
-  seat:
-    identity.seatStreet === null ||
-    identity.seatPostalCode === null ||
-    identity.seatTown === null
+  address:
+    identity.addressLine === null ||
+    identity.city === null ||
+    identity.postalCode === null
       ? null
-      : `${identity.seatStreet}, ${identity.seatPostalCode} ${identity.seatTown}`,
-  dic: identity.dic,
+      : formatPostalAddress({
+          addressLine: identity.addressLine,
+          city: identity.city,
+          postalCode: identity.postalCode,
+        }),
+  vatNumber: identity.vatNumber,
 })
 
 export interface AccountDocumentFacts {
   readonly legalEntity: LegalEntityRow | undefined
+  readonly establishment: EstablishmentRow | undefined
   readonly settings: Partial<Pick<AppSettingsRow, "fiatCurrency">> | undefined
   readonly taxRates: ReadonlyArray<Pick<TaxRateRow, "id" | "name" | "rate">>
 }
@@ -307,6 +314,7 @@ export const derivePaymentDocumentState = (
     cashReceivedAmount: facts.cashReceivedAmount,
     lines: withGivenRates(paidLines, input?.lineRates ?? []),
     identity,
+    establishment: facts.establishment,
     taxRates: facts.taxRates,
     buyer: input?.buyer,
   })
@@ -556,7 +564,7 @@ export const draftTaxDocumentReplacing = (
     : null
 }
 
-const anyBuyer: DocumentBuyer = { name: "-", seat: "-", dic: null }
+const anyBuyer: DocumentBuyer = { name: "-", address: "-", vatNumber: null }
 
 const deriveReceiptReplacement = (
   documents: ReadonlyArray<TaxDocumentOfPayment>,

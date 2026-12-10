@@ -232,8 +232,8 @@ describe("draftRefundCorrection", () => {
       number: "K7QM-2027-000040",
       buyer: {
         name: "Firma a.s.",
-        seat: "Dlouhá 1, 110 00 Praha 1",
-        dic: null,
+        address: "Dlouhá 1, 110 00 Praha 1",
+        vatNumber: null,
       },
       lines: [
         {

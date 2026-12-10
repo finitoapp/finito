@@ -33,13 +33,13 @@ export const csPayment = {
     "ARES nezná firmu s tímto IČO. Odběratele vyplňte sami.",
   "paymentDetail.taxDocument.buyer.aresUnreachable":
     "ARES se nepodařilo načíst. Odběratele vyplňte sami.",
-  "paymentDetail.taxDocument.buyer.dic": "DIČ (nepovinné)",
-  "paymentDetail.taxDocument.buyer.ico": "IČO (nepovinné)",
-  "paymentDetail.taxDocument.buyer.icoDescription":
+  "paymentDetail.taxDocument.buyer.vatNumber": "DIČ (nepovinné)",
+  "paymentDetail.taxDocument.buyer.registrationNumber": "IČO (nepovinné)",
+  "paymentDetail.taxDocument.buyer.registrationNumberDescription":
     "Odběratel se doplní z ARES. IČO se netiskne.",
   "paymentDetail.taxDocument.buyer.name": "Obchodní firma nebo jméno",
   "paymentDetail.taxDocument.buyer.save": "Uložit odběratele",
-  "paymentDetail.taxDocument.buyer.seat": "Sídlo",
+  "paymentDetail.taxDocument.buyer.address": "Sídlo",
   "paymentDetail.taxDocument.buyer.title": "Odběratel",
   "paymentDetail.taxDocument.cancel": "Zrušit tento doklad",
   "paymentDetail.taxDocument.twoNotCancellable":

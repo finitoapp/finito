@@ -16,6 +16,7 @@ import {
   lastTaxDocumentSerialQuery,
 } from "../../evolu/device-tax-document.ts"
 import { settingsQuery } from "../app-settings/app-settings-queries.ts"
+import { establishmentQuery } from "../establishment/establishment-queries.ts"
 import { legalEntityQuery } from "../legal-entity/legal-entity-queries.ts"
 import { issuesDocuments } from "../legal-entity/legal-entity-utils.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
@@ -101,12 +102,14 @@ export type TaxDocumentIssuingDeps = EvoluDep &
 export const loadAccountDocumentFacts =
   (): Task<AccountDocumentFacts, never, EvoluDep> => async (run) => {
     const { evolu } = run.deps
-    const [[legalEntity], [settings], taxRates] = await Promise.all([
-      evolu.loadQuery(legalEntityQuery),
-      evolu.loadQuery(settingsQuery),
-      evolu.loadQuery(taxRatesQuery),
-    ])
-    return ok({ legalEntity, settings, taxRates })
+    const [[legalEntity], [establishment], [settings], taxRates] =
+      await Promise.all([
+        evolu.loadQuery(legalEntityQuery),
+        evolu.loadQuery(establishmentQuery),
+        evolu.loadQuery(settingsQuery),
+        evolu.loadQuery(taxRatesQuery),
+      ])
+    return ok({ legalEntity, establishment, settings, taxRates })
   }
 
 const underIssuingLock = <T>(
@@ -494,7 +497,13 @@ export const giveBuyer = ({
   TaxDocumentIssuingDeps
 > =>
   giveDocumentInput(paymentId, () =>
-    ok({ buyer: { name: buyer.name, seat: buyer.seat, dic: buyer.dic } })
+    ok({
+      buyer: {
+        name: buyer.name,
+        address: buyer.address,
+        vatNumber: buyer.vatNumber,
+      },
+    })
   )
 
 export const issueWithoutBuyer = (
@@ -551,8 +560,8 @@ export const replaceReceiptWithTaxDocument =
       }
       const replacement = draftTaxDocumentReplacing(receipt.content, facts, {
         name: buyer.name,
-        seat: buyer.seat,
-        dic: buyer.dic,
+        address: buyer.address,
+        vatNumber: buyer.vatNumber,
       })
       if (replacement === null) return notReplaceable
 
