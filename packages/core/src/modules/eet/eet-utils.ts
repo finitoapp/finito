@@ -1,3 +1,4 @@
+import { TZDate } from "@date-fns/tz"
 import {
   createIdFromString,
   type SqliteBoolean,
@@ -25,6 +26,8 @@ import {
   toPaymentCurrencyAmount,
 } from "../shared/claimed-amount.ts"
 import {
+  type DateString,
+  DateStringSchema,
   type FiatCurrency,
   NonEmptyString255,
   NonEmptyStringSchema,
@@ -123,6 +126,25 @@ const EET_CERTIFICATE_EXPIRY_WARNING_DAYS = 21
 export const EET_PRIORITY_PERIOD_MS = 10 * 60 * 1000
 
 const EET_FIRST_SENDING_PERIOD_MS = 5 * 60 * 1000
+
+/** The day EET 2.0 opens its production endpoint (eet/0018). */
+export const EET_DEFAULT_PRODUCTION_FROM: DateString =
+  DateStringSchema.decode("2027-01-01")
+
+/**
+ * When reporting to production starts (eet/0018): midnight in Prague of the
+ * stored day, or of the day EET 2.0 opens when none is stored.
+ */
+export const getEetProductionStartsAt = (
+  productionFrom: DateString | null
+): TimestampMs => {
+  const [year, month, day] = (productionFrom ?? EET_DEFAULT_PRODUCTION_FROM)
+    .split("-")
+    .map(Number)
+  return TimestampMs(
+    new TZDate(year ?? 0, (month ?? 1) - 1, day ?? 1, "Europe/Prague").getTime()
+  )
+}
 
 export const toEetCashRegisterId = (deviceId: DeviceId): EetCashRegisterId =>
   EetCashRegisterIdSchema.decode(deviceId.slice(0, 20))
@@ -306,12 +328,24 @@ export const eetBase64ToBytes = (value: EetBase64): Uint8Array =>
 export const getEetUnsupportedReason = ({
   amount,
   currency,
+  environment,
+  settledAt,
+  productionFrom,
 }: {
   readonly amount: NonNegativeInteger
   readonly currency: FiatCurrency
+  readonly environment: EetEnvironment
+  readonly settledAt: TimestampMs
+  readonly productionFrom: DateString | null
 }): EetUnsupportedReason | null => {
   if (currency !== "CZK") return "currency"
   if (amount > EET_MAX_AMOUNT_MINOR_UNITS) return "amount"
+  if (
+    environment === "production" &&
+    settledAt < getEetProductionStartsAt(productionFrom)
+  ) {
+    return "beforeProductionStart"
+  }
   return null
 }
 
@@ -343,6 +377,9 @@ export const deriveEetSaleStatus = ({
     return confirmation.isTest || environment === "playground"
       ? "testConfirmed"
       : "confirmed"
+  }
+  if (unsupportedReason === "beforeProductionStart") {
+    return "beforeProductionStart"
   }
   if (unsupportedReason !== null) return "unsupported"
   if (lastAttemptResult === "rejected") return "rejected"

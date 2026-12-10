@@ -36,6 +36,7 @@ const eetSaleStatusLabelKey = {
   testConfirmed: "eet.status.testConfirmed",
   rejected: "eet.status.rejected",
   unsupported: "eet.status.unsupported",
+  beforeProductionStart: "eet.status.beforeProductionStart",
 } satisfies Record<EetSaleStatus, TranslationKey>
 
 const eetSaleStatusBadgeClassName = {
@@ -44,6 +45,7 @@ const eetSaleStatusBadgeClassName = {
   testConfirmed: "bg-info/10 text-info",
   rejected: "bg-destructive/10 text-destructive",
   unsupported: "bg-destructive/10 text-destructive",
+  beforeProductionStart: "bg-muted text-muted-foreground",
 } satisfies Record<EetSaleStatus, string>
 
 export function useEetSaleStatus(sale: EetSaleStatusFields) {

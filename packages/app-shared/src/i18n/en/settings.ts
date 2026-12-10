@@ -549,6 +549,13 @@ export const enSettings = {
   "settings.eet.test.rawResponse": "Response",
   "settings.eet.test.sale": "Send test sale",
   "settings.eet.test.title": "Test",
+  "settings.eet.productionFrom.description":
+    "EET 2.0 opens its production on {date}. Sales made before the chosen day are not reported. If EET opens sooner, choose an earlier day and verify the connection right away.",
+  "settings.eet.productionFrom.label": "Start day",
+  "settings.eet.productionFrom.reset": "Use the default day",
+  "settings.eet.productionFrom.title": "Report to production from",
+  "settings.eet.productionStart.pending":
+    "EET opens its production on {date}. The connection will be verified once it runs.",
   "settings.eet.test.unavailable":
     "Set up the certificate and the establishment number first.",
   "settings.eet.overview.advanced.description":

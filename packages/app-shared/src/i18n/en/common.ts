@@ -51,6 +51,7 @@ export const enCommon = {
   "eet.status.pending": "EET pending",
   "eet.status.rejected": "EET rejected",
   "eet.status.testConfirmed": "EET test",
+  "eet.status.beforeProductionStart": "Before EET starts",
   "eet.status.unsupported": "Not for EET",
   "home.keypad.backspace": "Delete last digit",
   "home.keypad.decimal": "Decimal separator",

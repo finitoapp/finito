@@ -177,6 +177,8 @@ export const enPayment = {
   "paymentDetail.eet.transactionId": "EET transaction ID",
   "paymentDetail.eet.unsupported":
     "EET accepts sales in Czech crowns only, so this sale was not sent.",
+  "paymentDetail.eet.unsupported.beforeProductionStart":
+    "The sale was made before reporting to EET production started, so it is not sent.",
   "paymentDetail.eet.warning": "EET warning {code}",
   "paymentDetail.eetLog.extra": "Extra payment {amount}",
   "paymentDetail.eetLog.reversal": "Reversal {amount}",

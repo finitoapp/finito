@@ -66,6 +66,7 @@ import {
   runMutationWithCompletion,
 } from "../../modules/shared/evolu-utils.ts"
 import {
+  DateStringSchema,
   IbanSchema,
   NonEmptyString255,
   NonEmptyStringSchema,
@@ -424,6 +425,55 @@ describe("eet reporting job: sale records", () => {
       .toMatchObject([{ unsupportedReason: "currency", lastAttemptAt: null }])
     await settleLater(100)
     expect(context.responder.requests).toEqual([])
+    expect(job.errors).toEqual([])
+  })
+
+  test("leaves a production sale made before reporting starts unsent", async () => {
+    await using context = await createEetTestContext({
+      now: new Date("2026-12-31T23:59:00+01:00"),
+      productionUrl: "https://eet.invalid/production",
+    })
+    await configureEet(context, {
+      environment: "production",
+      productionFrom: null,
+    })
+    await using job = await startJob(context)
+    const paymentId = await createTestPayment(context)
+
+    await settleInCash(context, paymentId)
+
+    await expect
+      .poll(() => saleOf(context, paymentId))
+      .toMatchObject([
+        {
+          environment: "production",
+          unsupportedReason: "beforeProductionStart",
+          lastAttemptAt: null,
+        },
+      ])
+    await settleLater(100)
+    expect(context.responder.requests).toEqual([])
+    expect(job.errors).toEqual([])
+  })
+
+  test("reports a production sale from the day the merchant chose", async () => {
+    await using context = await createEetTestContext({
+      now: new Date("2026-12-20T10:00:00+01:00"),
+      productionUrl: "https://eet.invalid/production",
+    })
+    await configureEet(context, {
+      environment: "production",
+      productionFrom: DateStringSchema.decode("2026-12-20"),
+    })
+    await using job = await startJob(context)
+    const paymentId = await createTestPayment(context)
+
+    await settleInCash(context, paymentId)
+
+    await expect
+      .poll(() => saleOf(context, paymentId))
+      .toMatchObject([{ environment: "production", unsupportedReason: null }])
+    await expect.poll(() => context.responder.requests).toHaveLength(1)
     expect(job.errors).toEqual([])
   })
 

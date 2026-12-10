@@ -963,6 +963,15 @@ function PaymentEetSaleCard({ sale }: { readonly sale: PaymentEetSale }) {
             {t("paymentDetail.eet.unsupported")}
           </Text>
         ) : null}
+        {status === "beforeProductionStart" ? (
+          <Text
+            fontSize={fontSize.sm}
+            lineHeight={fontSize.sm}
+            color="muted-foreground"
+          >
+            {t("paymentDetail.eet.unsupported.beforeProductionStart")}
+          </Text>
+        ) : null}
         {waitEndsAt === null ? null : (
           <Text
             fontSize={fontSize.sm}

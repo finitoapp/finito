@@ -53,6 +53,7 @@ export const csCommon = {
   "eet.status.pending": "EET čeká",
   "eet.status.rejected": "EET odmítnuto",
   "eet.status.testConfirmed": "EET test",
+  "eet.status.beforeProductionStart": "Před spuštěním EET",
   "eet.status.unsupported": "Mimo EET",
   "home.keypad.backspace": "Smazat poslední číslici",
   "home.keypad.decimal": "Desetinný oddělovač",

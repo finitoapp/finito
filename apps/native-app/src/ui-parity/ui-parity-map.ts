@@ -1556,6 +1556,10 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     web: ["apps/web-app/src/features/settings/eet/eet-test-card.tsx"],
     status: "matched",
     allowedDifferences: {
+      Alert:
+        "Finito says when production opens in place of a failed verification before reporting to production starts (eet/0018); web, which has no production endpoint, does not.",
+      AlertDescription:
+        "Finito says when production opens in place of a failed verification before reporting to production starts (eet/0018); web, which has no production endpoint, does not.",
       CardHeader:
         "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
       CardTitle:

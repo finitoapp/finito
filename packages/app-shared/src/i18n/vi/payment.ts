@@ -183,6 +183,8 @@ export const viPayment = {
   "paymentDetail.eet.transactionId": "Mã giao dịch EET",
   "paymentDetail.eet.unsupported":
     "EET chỉ nhận doanh thu bằng koruna Séc nên lượt bán này không được gửi.",
+  "paymentDetail.eet.unsupported.beforeProductionStart":
+    "Giao dịch diễn ra trước khi bắt đầu ghi nhận vào môi trường chính thức của EET nên không được gửi.",
   "paymentDetail.eet.warning": "Cảnh báo EET {code}",
   "paymentDetail.eetLog.extra": "Khoản trả thêm {amount}",
   "paymentDetail.eetLog.reversal": "Giao dịch đảo {amount}",

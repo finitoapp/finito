@@ -36,6 +36,7 @@ const eetSaleStatusLabelKey = {
   testConfirmed: "eet.status.testConfirmed",
   rejected: "eet.status.rejected",
   unsupported: "eet.status.unsupported",
+  beforeProductionStart: "eet.status.beforeProductionStart",
 } satisfies Record<EetSaleStatus, TranslationKey>
 
 const eetSaleStatusColors = {
@@ -44,6 +45,10 @@ const eetSaleStatusColors = {
   testConfirmed: { background: "info-10", text: "info" },
   rejected: { background: "destructive-10", text: "destructive" },
   unsupported: { background: "destructive-10", text: "destructive" },
+  beforeProductionStart: {
+    background: "neutral-soft",
+    text: "muted-foreground",
+  },
 } as const satisfies Record<
   EetSaleStatus,
   { readonly background: ThemeColor; readonly text: ThemeColor }

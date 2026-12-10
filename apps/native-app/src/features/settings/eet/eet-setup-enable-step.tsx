@@ -36,6 +36,7 @@ import {
   type WizardNav,
   WizardScreen,
 } from "./eet-setup-wizard.tsx"
+import { EetProductionPendingAlert } from "./eet-test-section.tsx"
 import { EetTipOwnerChoice } from "./eet-tip-owner-choice.tsx"
 
 /**
@@ -247,6 +248,14 @@ function VerificationResult({
 }) {
   const { t } = useTranslation()
   const theme = useTheme()
+  const eet = useEetSettings()
+  // The check asks production whatever environment is stored, so it is
+  // production's start that explains a failure, unless a test certificate
+  // or a build without production sends it to the playground.
+  const isBeforeProductionStart =
+    eet.isProductionPending &&
+    eet.isProductionAvailable &&
+    !eet.isTestCertificate
 
   if (verification.isFetching) {
     return (
@@ -276,6 +285,13 @@ function VerificationResult({
   )
 
   const outcome = verification.data
+  const succeeded =
+    outcome !== undefined &&
+    (outcome.type === "verified" || outcome.type === "accepted")
+  if (!succeeded && isBeforeProductionStart) {
+    return <EetProductionPendingAlert startsAt={eet.productionStartsAt} />
+  }
+
   if (outcome === undefined) {
     return (
       <Alert variant="warning" icon={TriangleAlert}>

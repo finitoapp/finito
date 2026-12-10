@@ -70,6 +70,8 @@ export const EetUnsupportedReasonSchema = z.enum([
   "disabled",
   "environment",
   "taxpayer",
+  /** A production sale made before reporting to production starts (eet/0018). */
+  "beforeProductionStart",
 ])
 export type EetUnsupportedReason = z.output<typeof EetUnsupportedReasonSchema>
 
@@ -132,6 +134,8 @@ export type EetSaleStatus =
   | "testConfirmed"
   | "rejected"
   | "unsupported"
+  /** Made before reporting to production starts, so never sent (eet/0018). */
+  | "beforeProductionStart"
 
 export type EetCertificateExpiry = "valid" | "expiresSoon" | "expired"
 

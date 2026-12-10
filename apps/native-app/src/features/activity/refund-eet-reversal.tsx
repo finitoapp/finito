@@ -57,6 +57,7 @@ const reversalUnsupportedKeys = {
   disabled: "paymentDetail.eet.reversal.unsupported.disabled",
   environment: "paymentDetail.eet.reversal.unsupported.environment",
   taxpayer: "paymentDetail.eet.reversal.unsupported.taxpayer",
+  beforeProductionStart: "paymentDetail.eet.unsupported.beforeProductionStart",
 } satisfies Record<EetUnsupportedReason, TranslationKey>
 
 /**

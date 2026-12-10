@@ -9,6 +9,7 @@ import { DeviceId } from "../device/device-types.ts"
 import { PaymentId } from "../payment/payment-types.ts"
 import { RefundId } from "../refund/refund-types.ts"
 import {
+  DateStringSchema,
   FiatCurrencySchema,
   type InferTable,
   IntegerSchema,
@@ -50,6 +51,12 @@ export const eetSettings = {
    * `null`, as every row written before it existed has, is off.
    */
   logSyncEnabled: standardSchemaToZod(SqliteBoolean).nullable(),
+  /**
+   * The day, in Prague, from whose midnight sales are reported to production
+   * (eet/0018). `null` is `EET_DEFAULT_PRODUCTION_FROM`, the day EET 2.0
+   * opens; an earlier day lets a merchant report as soon as EET opens sooner.
+   */
+  productionFrom: DateStringSchema.nullable(),
 } as const
 
 export const eetCertificate = {
