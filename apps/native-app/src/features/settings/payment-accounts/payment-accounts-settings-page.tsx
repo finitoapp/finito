@@ -19,6 +19,7 @@ import {
   qerkoPaymentAccountQuery,
   qerkoTerminalAccountQuery,
 } from "@payky/core/modules/account/account-queries"
+import { cardSwitchioProtocol } from "@payky/core/modules/account/account-utils"
 import { setPaymentMethodOrder } from "@payky/core/modules/app-settings/app-settings-actions"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
 import type { DefaultPaymentMethod } from "@payky/core/modules/app-settings/app-settings-types"
@@ -164,6 +165,8 @@ export function PaymentAccountsSettingsPage() {
   const cashEnabled = cash !== undefined && cash.isDeleted !== 1
   const cardEnabled = card !== undefined && card.isDeleted !== 1
   const switchioInstalled = useIsSwitchioInstalled()
+  // On Comgate's protocol the terminal needs no SwitchioPay (comgate/0001).
+  const cardOnComgate = cardEnabled && cardSwitchioProtocol(card) === "comgate"
   const qerkoEnabled = qerko !== undefined && qerko.isDeleted !== 1
   const qerkoPaymentEnabled =
     qerkoPayment !== undefined && qerkoPayment.isDeleted !== 1
@@ -252,7 +255,7 @@ export function PaymentAccountsSettingsPage() {
       canEnable: isSwitchioSupported(),
       status: !isSwitchioSupported()
         ? t("settings.paymentAccounts.status.nativeOnly")
-        : !switchioInstalled
+        : !switchioInstalled && !cardOnComgate
           ? t("settings.cardSwitchioAccount.notInstalledWarning")
           : cardEnabled
             ? currencyMismatch(card.currency)

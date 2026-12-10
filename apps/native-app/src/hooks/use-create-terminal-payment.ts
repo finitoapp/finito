@@ -15,6 +15,7 @@ import {
 } from "../atoms/terminal-amount.ts"
 import { nativeConsole } from "../core/native-runtime.ts"
 import { isSwitchioSupported } from "../platform/switchio.ts"
+import { useComgateReachable } from "./use-comgate-reachable.ts"
 import { usePreloadPaymentWait } from "./use-preload-payment-wait.ts"
 import { useRunToast } from "./use-run-toast.ts"
 
@@ -32,6 +33,7 @@ export function useCreateTerminalPayment() {
   const { device } = useAtomValue(accountAtom)
   const jotaiStore = useStore()
   const preloadPaymentWait = usePreloadPaymentWait()
+  const comgateReachable = useComgateReachable()
 
   return useCallback(
     async ({
@@ -60,6 +62,7 @@ export function useCreateTerminalPayment() {
             canceledAt: null,
             generalItem: jotaiStore.get(generalItemOfKeypadSaleAtom),
             cardTerminalLinked: isSwitchioSupported(),
+            comgateReachable,
           })
         )
 
@@ -79,6 +82,6 @@ export function useCreateTerminalPayment() {
           params: { paymentId: result.value },
         })
       }),
-    [device.id, jotaiStore, preloadPaymentWait, runToast]
+    [comgateReachable, device.id, jotaiStore, preloadPaymentWait, runToast]
   )
 }

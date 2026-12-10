@@ -138,6 +138,17 @@ export const deriveQerkoPaymentRefund = ({
     ? NonNegativeInteger(refundableAmount + refundableTipAmount)
     : null
 
+/**
+ * Whether a refund to the card of the payment is still open — a Qerko
+ * terminal's, or a SwitchioPay or Comgate one Finito started, `pending` or
+ * `unknown`. No other refund starts meanwhile, in cash or outside the app
+ * either: the card may get the money back, and a second refund would pay the
+ * customer twice (qerko/0004, refund/0007, comgate/0006).
+ */
+export const isCardRefundRunning = (
+  attempts: ReadonlyArray<{ readonly status: string }>
+): boolean => attempts.some(({ status }) => status !== "failed")
+
 export const qerkoPaymentRefundErrorKeys = {
   PaymentNotFound: "paymentDetail.notFound",
   RefundPaymentNotPaid: "refund.error.notPaid",
@@ -383,7 +394,9 @@ const arrivalRefundMethods = [
  *   `tip` is offered.
  * - The cash register and outside the app suit every choice. A refund to the
  *   card through SwitchioPay (refund/0007, 0008) or the Qerko terminal
- *   (qerko/0004, 0006) suits every choice where this device can make it.
+ *   (qerko/0004, 0006) suits every choice where this device can make it. A
+ *   payment that went through Comgate goes back to the card only whole, as
+ *   a reversal (comgate/0006).
  *   A Qerko payment is refunded only whole, and only while nothing of it was
  *   refunded (qerko/0010).
  * - It starts on `whole`, by the method the payment came in (the card back to
@@ -395,6 +408,7 @@ export const deriveRefundOptions = ({
   qerkoPaymentRefundable,
   qerkoTerminalRefundable,
   switchioRefundable,
+  comgateReversible,
 }: {
   /** The kinds of the transactions that settled the payment. */
   readonly paymentMethodKinds: ReadonlyArray<string>
@@ -415,6 +429,11 @@ export const deriveRefundOptions = ({
    * can run SwitchioPay.
    */
   readonly switchioRefundable: boolean
+  /**
+   * The payment went through Comgate, nothing of it was refunded, and this
+   * device reaches Comgate: the card is offered for the whole payment only.
+   */
+  readonly comgateReversible: boolean
 }): RefundOptions => {
   const {
     remainingAmount,
@@ -443,7 +462,8 @@ export const deriveRefundOptions = ({
     { choice: "tip", amount: tipLeft, tipAmount: tipLeft },
   ] satisfies ReadonlyArray<RefundChoiceOption>
   const allowed = {
-    cardSwitchio: () => switchioRefundable,
+    cardSwitchio: (choice) =>
+      switchioRefundable || (choice === "whole" && comgateReversible),
     qerkoTerminal: () => qerkoTerminalRefundable,
     qerkoPayment: (choice) => choice === "whole" && qerkoPaymentRefundable,
     cashRegister: () => true,

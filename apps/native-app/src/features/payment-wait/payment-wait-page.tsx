@@ -20,8 +20,14 @@ import {
   cashuAccountQuery,
   enabledPaymentMethodAccountsQuery,
 } from "@payky/core/modules/account/account-queries"
-import type { AccountId } from "@payky/core/modules/account/account-types"
-import { cardTerminalOpensItself } from "@payky/core/modules/account/account-utils"
+import type {
+  AccountId,
+  CardSwitchioProtocol,
+} from "@payky/core/modules/account/account-types"
+import {
+  cardPaymentProtocol,
+  cardTerminalOpensItself,
+} from "@payky/core/modules/account/account-utils"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
 import type { DefaultPaymentMethod } from "@payky/core/modules/app-settings/app-settings-types"
 import { getPaymentMethodOrder } from "@payky/core/modules/app-settings/app-settings-utils"
@@ -90,6 +96,7 @@ import { nativeEnv } from "../../core/native-env.ts"
 import { nativeConsole } from "../../core/native-runtime.ts"
 import { useRequirePermission } from "../../core/use-access.ts"
 import { useAppRun, useCashuAppRun } from "../../hooks/use-app-run.ts"
+import { useComgateReachable } from "../../hooks/use-comgate-reachable.ts"
 import { useConfirm } from "../../hooks/use-confirm.ts"
 import {
   useEvoluQuery,
@@ -115,6 +122,7 @@ import { PaidDocument } from "./paid-document.tsx"
 import { BoltCardReader } from "./payment-wait-bolt-card.tsx"
 import { CardAutoLaunch, CardPaymentTab } from "./payment-wait-card-tab.tsx"
 import { CashuPaymentTab } from "./payment-wait-cashu-tab.tsx"
+import { ComgatePaymentTab } from "./payment-wait-comgate-tab.tsx"
 import { IbanPaymentTab } from "./payment-wait-iban-tab.tsx"
 import { LightningAddressPaymentTab } from "./payment-wait-lightning-address-tab.tsx"
 import { QerkoPaymentTab as QerkoQrPaymentTab } from "./payment-wait-qerko-payment-tab.tsx"
@@ -216,6 +224,7 @@ const cardPaymentErrorKeys = {
   PaymentNotFound: "paymentWait.cardPaid.error.generic",
   PaymentNotPayable: "paymentWait.cardPaid.error.notPayable",
   CardSwitchioAccountNotFound: "paymentWait.cardPaid.error.generic",
+  CardSwitchioNotEcr: "paymentWait.cardPaid.error.notEcr",
   AccountCurrencyMismatch: "paymentWait.cardPaid.error.generic",
   SwitchioAttemptUnresolved: "paymentWait.cardPaid.error.unreadable",
   SwitchioUnavailable: "paymentWait.cardPaid.error.unavailable",
@@ -287,6 +296,7 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
   const [cardManualErrorKey, setCardManualErrorKey] =
     useState<TranslationKey | null>(null)
   const switchioInstalled = useIsSwitchioInstalled()
+  const comgateReachable = useComgateReachable()
   const [selected, setSelected] = useState<MethodId | null>(null)
   const [legalEntity] = useEvoluQuery(legalEntityQuery).data
   // Refs close the window before the pending state re-renders, so repeated
@@ -315,15 +325,37 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
   )
   // A Cashu account is not tied to a currency: the quote is for the sats.
   const cashuAccount = accounts.find((account) => account.kind === "cashu")
-  // The terminal is driven through Android intents: offered only where the
-  // module is linked, since a tab whose button can never work is worse.
-  const cardAccount = isSwitchioSupported()
-    ? accounts.find(
-        (account) =>
-          account.kind === "cardSwitchio" &&
-          account.cardCurrency === payment?.currency
-      )
-    : undefined
+  // On the `ecr` protocol the terminal is driven through Android intents:
+  // offered only where the module is linked, since a tab whose button can
+  // never work is worse. On `comgate` it is driven over Comgate's REST API,
+  // offered only where this device reaches it, never SwitchioPay
+  // (comgate/0001). The same checks as the payment's methods (payment/0017).
+  // An open attempt is followed by its own protocol, whatever the account
+  // says now (comgate/0002).
+  const cardProtocolOf = (account: {
+    readonly cardProtocol: CardSwitchioProtocol | null
+  }) =>
+    cardPaymentProtocol({
+      attempt:
+        payment === undefined
+          ? null
+          : {
+              unresolvedTransactionId:
+                payment.cardUnresolvedTransactionId ?? null,
+              protocol: payment.cardAttemptProtocol ?? null,
+            },
+      account: { protocol: account.cardProtocol },
+    })
+  const cardAccount = accounts.find(
+    (account) =>
+      account.kind === "cardSwitchio" &&
+      account.cardCurrency === payment?.currency &&
+      (cardProtocolOf(account) === "ecr"
+        ? isSwitchioSupported()
+        : comgateReachable)
+  )
+  const cardComgate =
+    cardAccount !== undefined && cardProtocolOf(cardAccount) === "comgate"
   // Qerko is plain HTTP with CORS open, so unlike the Switchio terminal it
   // needs no module and is offered everywhere.
   const qerkoAccount = accounts.find(
@@ -694,7 +726,7 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
   // (payment/0035); a phone without SwitchioPay then offers only that, and
   // never opens the terminal by itself.
   const cardManualConfirm = cardAccount?.cardManualConfirm === sqliteTrue
-  const cardTerminal = !cardManualConfirm || switchioInstalled
+  const cardTerminal = cardComgate || !cardManualConfirm || switchioInstalled
   const canMarkCardPaid =
     cardManualConfirm &&
     canPayCard &&
@@ -1060,6 +1092,24 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
         unresolvedTransactionId={payment.qerkoUnresolvedTransactionId}
         failureReason={payment.qerkoFailureReason}
       />
+    ) : id === "card" && cardComgate ? (
+      <ComgatePaymentTab
+        paymentId={paymentId}
+        accountId={cardAccountId}
+        payable={status === "pending"}
+        transactionId={payment.cardTransactionId ?? null}
+        unresolvedTransactionId={cardUnresolvedTransactionId}
+        comgateTransId={payment.cardComgateTransId ?? null}
+        failureReason={payment.cardFailureReason ?? null}
+        autoLaunch={cardAutoLaunch}
+        onAutoLaunched={() => {
+          setCardLaunch(null)
+        }}
+        onMarkPaid={cardManualConfirm ? () => void markCardPaid() : null}
+        canMarkPaid={canMarkCardPaid}
+        markPending={cardManualPending}
+        markErrorKey={cardManualErrorKey}
+      />
     ) : id === "card" ? (
       <CardPaymentTab
         canPayCard={canPayCard}
@@ -1306,8 +1356,9 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
               </Suspense>
             </Activity>
           ))}
+        {/* The Comgate tab sends the payment itself. */}
         <CardAutoLaunch
-          armed={cardAutoLaunch}
+          armed={cardAutoLaunch && !cardComgate}
           onLaunch={() => {
             setCardLaunch(null)
             void payCard()

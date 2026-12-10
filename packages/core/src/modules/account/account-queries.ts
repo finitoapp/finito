@@ -44,6 +44,22 @@ export const cashRegisterAccountByIdQuery = cacheQuery((idValue: AccountId) =>
   )
 )
 
+/**
+ * The Comgate login on a card account's row, read whatever became of the
+ * account since: an attempt that went through Comgate is followed through
+ * Comgate (comgate/0002), and its money recorded, though the account was
+ * turned off or switched back to ECR meanwhile (payment/0022).
+ */
+export const cardSwitchioComgateLoginByIdQuery = cacheQuery(
+  (idValue: AccountId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("accountCardSwitchio")
+        .select(["id", "comgateLogin", "comgateSecret"])
+        .where("id", "=", idValue)
+    )
+)
+
 export const cardSwitchioAccountByIdQuery = cacheQuery((idValue: AccountId) =>
   createQuery((db) =>
     db
@@ -55,6 +71,9 @@ export const cardSwitchioAccountByIdQuery = cacheQuery((idValue: AccountId) =>
         "account.kind",
         "accountCardSwitchio.currency",
         "accountCardSwitchio.manualConfirm",
+        "accountCardSwitchio.protocol",
+        "accountCardSwitchio.comgateLogin",
+        "accountCardSwitchio.comgateSecret",
       ])
       .where("account.id", "=", idValue)
       .where("account.kind", "=", "cardSwitchio")
@@ -256,6 +275,9 @@ export const cardSwitchioAccountQuery = createQuery((db) =>
       "accountCardSwitchio.currency",
       "accountCardSwitchio.autoLaunch",
       "accountCardSwitchio.manualConfirm",
+      "accountCardSwitchio.protocol",
+      "accountCardSwitchio.comgateLogin",
+      "accountCardSwitchio.comgateSecret",
     ])
     .where("account.kind", "=", "cardSwitchio")
     .where("accountCardSwitchio.isDeleted", "is not", sqliteTrue)
@@ -506,6 +528,7 @@ export const enabledPaymentMethodAccountsQuery = createQuery((db) =>
       "accountCardSwitchio.currency as cardCurrency",
       "accountCardSwitchio.autoLaunch as cardAutoLaunch",
       "accountCardSwitchio.manualConfirm as cardManualConfirm",
+      "accountCardSwitchio.protocol as cardProtocol",
       "accountQerkoTerminal.currency as qerkoTerminalCurrency",
       "accountQerkoPayment.currency as qerkoPaymentCurrency",
       "accountQerkoPayment.connectionDeviceId as qerkoPaymentConnectionDeviceId",

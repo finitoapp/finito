@@ -27,7 +27,10 @@ import {
   ibanAccountByIdQuery,
 } from "../account/account-queries.ts"
 import type { AccountId, AccountKind } from "../account/account-types.ts"
-import { derivePaymentMethodsOffered } from "../account/account-utils.ts"
+import {
+  cardSwitchioProtocol,
+  derivePaymentMethodsOffered,
+} from "../account/account-utils.ts"
 import {
   computeAccountTransactionRows,
   upsertAccountTransactionRows,
@@ -103,6 +106,7 @@ import {
   type CreatePaymentError,
   createCardManualConfirmDisabledError,
   createCardSwitchioAccountNotFoundError,
+  createCardSwitchioNotEcrError,
   createCashAmountRoundsToZeroError,
   createCashReceivedBelowChargeError,
   createCashRegisterAccountNotFoundError,
@@ -257,12 +261,14 @@ const loadPaymentMethodsOffered =
     iban,
     currency,
     cardTerminalLinked,
+    comgateReachable,
   }: {
     readonly cashRegister: object | undefined
     readonly spark: object | undefined
     readonly iban: object | undefined
     readonly currency: FiatCurrency
     readonly cardTerminalLinked: boolean
+    readonly comgateReachable: boolean
   }): Task<ReadonlyArray<AccountKind>, never, EvoluDep> =>
   async (run) => {
     if (cashRegister !== undefined) return ok(["cashRegister"])
@@ -277,6 +283,7 @@ const loadPaymentMethodsOffered =
         accounts,
         currency,
         cardTerminalLinked,
+        comgateReachable,
         qerkoRestaurantPaired: (qerkoPlugin?.restaurantId ?? null) !== null,
       })
     )
@@ -318,6 +325,7 @@ export const createPayment =
     iban,
     cardTerminalLinked = false,
     generalItem = null,
+    comgateReachable = false,
     ...input
   }: InsertValues<typeof payment> & {
     readonly cashRegister?: Omit<InsertValues<typeof paymentCashRegister>, "id">
@@ -331,6 +339,12 @@ export const createPayment =
      */
     readonly cardTerminalLinked?: boolean
     readonly generalItem?: ChosenGeneralItem | null
+    /**
+     * Whether the creating device can reach Comgate, which a card account on
+     * the `comgate` protocol needs instead (comgate/0001): true only in
+     * Finito's native app outside a demo.
+     */
+    readonly comgateReachable?: boolean
   }): Task<PaymentId, CreatePaymentError, EvoluDep & EvoluOwnerDep & DateDep> =>
   async (run) => {
     assertHasSparkIdentifier(
@@ -361,6 +375,7 @@ export const createPayment =
           iban,
           currency: input.currency,
           cardTerminalLinked,
+          comgateReachable,
         })
       ),
       billId === null
@@ -1068,19 +1083,31 @@ const recordSwitchioTerminalOutcome =
  * payment + account (so a repeated result settles once, not twice) and one
  * reconciliation claim, which is what makes `derivePaymentStatus` report the
  * payment as paid.
+ *
+ * A Comgate approval (`syncComgateCardPayment`) is recorded here too, with
+ * the `comgateTransId` Comgate charged under, which a reversal names; an ECR
+ * approval clears an earlier Comgate attempt's, so the row names the attempt
+ * that charged the card, and its protocol.
+ *
+ * The money is always recorded. The attempt's fields are not written while
+ * the row holds a newer attempt still open (its `unresolvedTransactionId` is
+ * another): a late approval of an older attempt must not settle or overwrite
+ * one still on the terminal, whose own answer settles it (comgate/0005).
  */
-const recordSwitchioApproval =
+export const recordSwitchioApproval =
   ({
     paymentId,
     accountId,
     deviceId,
     transactionId,
+    comgateTransId,
     result,
   }: {
     readonly paymentId: PaymentId
     readonly accountId: AccountId
     readonly deviceId?: DeviceId | null
     readonly transactionId: NonEmptyString255
+    readonly comgateTransId?: NonEmptyString255
     readonly result: SwitchioCardPaymentResult
   }): Task<
     PaymentId,
@@ -1115,6 +1142,17 @@ const recordSwitchioApproval =
     const [cardRow] = await run.deps.evolu.loadQuery(
       paymentCardSwitchioByIdQuery(paymentId)
     )
+    if (
+      cardRow !== undefined &&
+      cardRow.unresolvedTransactionId !== null &&
+      cardRow.unresolvedTransactionId !== transactionId
+    ) {
+      run.deps.console.info("[payment] Approval of an older card attempt", {
+        paymentId,
+        transactionId,
+      })
+      return settleResult
+    }
     // The same result recorded again — through its promise, then restored —
     // keeps the moment it was first recorded.
     const approvedAt =
@@ -1138,6 +1176,9 @@ const recordSwitchioApproval =
           refundId: optionalNonEmptyString255(result.refundId),
           deviceId: deviceId ?? null,
           approvedAt,
+          failureReason: null,
+          comgateTransId: comgateTransId ?? null,
+          protocol: comgateTransId === undefined ? "ecr" : "comgate",
         },
         { ...options, owner: evoluOwner }
       )
@@ -1170,6 +1211,10 @@ const recordSwitchioApproval =
  * started, payment/0021). Neither is an unknown outcome: the row is put back
  * as it was before this attempt, the previous attempt's marker and request
  * id included, which a stored result of that attempt is matched by.
+ *
+ * An account on the `comgate` protocol is refused before anything is
+ * written (`CardSwitchioNotEcr`, comgate/0001): its terminal is driven over
+ * Comgate's REST API, never through SwitchioPay.
  */
 export const payPaymentWithSwitchioCard =
   ({
@@ -1205,6 +1250,9 @@ export const payPaymentWithSwitchioCard =
       expectedCurrency: payment.currency,
     })
     if (!accountResult.ok) return accountResult
+    if (cardSwitchioProtocol(accountResult.value) !== "ecr") {
+      return err(createCardSwitchioNotEcrError({ id: accountId }))
+    }
 
     const payable = await run(requirePayablePayment(payment))
     if (!payable.ok) return payable
@@ -1243,6 +1291,10 @@ export const payPaymentWithSwitchioCard =
           transactionId,
           unresolvedTransactionId: transactionId,
           deviceId: deviceId ?? null,
+          // An earlier Comgate attempt's id and reason are not this one's.
+          comgateTransId: null,
+          failureReason: null,
+          protocol: "ecr",
         },
         { ...options, owner: evoluOwner }
       )
@@ -1290,6 +1342,8 @@ export const payPaymentWithSwitchioCard =
               unresolvedTransactionId:
                 previous?.unresolvedTransactionId ?? null,
               deviceId: previous?.deviceId ?? null,
+              comgateTransId: previous?.comgateTransId ?? null,
+              protocol: previous?.protocol ?? null,
             },
             { ...options, owner: evoluOwner }
           )
@@ -1429,7 +1483,8 @@ export type SwitchioCardPaymentResolution =
  * unknown and another one still needs staff's confirmation. Only the device
  * the attempt went to is asked, since no other terminal saw it; an attempt
  * written before the device was kept with it is asked anywhere, which at
- * worst learns nothing.
+ * worst learns nothing. A Comgate attempt is refused (`CardSwitchioNotEcr`):
+ * Comgate answers for it (comgate/0005), and SwitchioPay never saw it.
  */
 export const resolveSwitchioCardPayment =
   ({
@@ -1451,6 +1506,10 @@ export const resolveSwitchioCardPayment =
     const transactionId = cardRow?.unresolvedTransactionId ?? null
     if (cardRow === undefined || transactionId === null) {
       return ok({ status: "idle" })
+    }
+    // Comgate, not SwitchioPay, answers for a Comgate attempt (comgate/0005).
+    if (cardRow.protocol === "comgate") {
+      return err(createCardSwitchioNotEcrError({ id: cardRow.accountId }))
     }
     if (cardRow.deviceId !== null && cardRow.deviceId !== deviceId) {
       return err(

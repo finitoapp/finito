@@ -222,26 +222,63 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.cardSwitchioAccount.info.title": "Thanh toán thẻ",
   "settings.cardSwitchioAccount.autoLaunch.title": "Mở máy POS",
   "settings.cardSwitchioAccount.autoLaunch.description":
-    "Khi nào màn hình thanh toán tự mở SwitchioPay mà không cần nút.",
+    "Khi nào màn hình thanh toán tự khởi động máy POS mà không cần nút.",
   "settings.cardSwitchioAccount.autoLaunch.open.title":
     "Ngay khi mở thanh toán",
   "settings.cardSwitchioAccount.autoLaunch.open.description":
-    "Cả khi thanh toán mở ở tab thẻ. Nếu khách trả bằng cách khác, đóng SwitchioPay sẽ để lại một giao dịch cần kiểm tra.",
+    "Cả khi thanh toán mở ở tab thẻ. Nếu khách trả bằng cách khác, hủy trên máy POS có thể để lại một giao dịch cần kiểm tra.",
   "settings.cardSwitchioAccount.autoLaunch.select.title": "Khi chuyển sang thẻ",
   "settings.cardSwitchioAccount.autoLaunch.select.description":
     "Khi bạn chạm vào tab thẻ. Thanh toán mở sẵn ở tab này sẽ chờ nút.",
   "settings.cardSwitchioAccount.autoLaunch.button.title": "Chỉ bằng nút",
   "settings.cardSwitchioAccount.autoLaunch.button.description":
-    "SwitchioPay chỉ mở khi bạn chạm vào Trả bằng thẻ.",
+    "Máy POS chỉ khởi động khi bạn chạm vào nút ở tab thẻ.",
   "settings.cardSwitchioAccount.manualConfirm.title": "Xác nhận thủ công",
   "settings.cardSwitchioAccount.manualConfirm.description":
-    "Cho phép đánh dấu thanh toán thẻ là đã trả mà không cần SwitchioPay, ví dụ khi thẻ đã được thanh toán trên máy POS khác.",
+    "Cho phép đánh dấu thanh toán thẻ là đã trả mà không cần phản hồi của máy POS, ví dụ khi thẻ đã được thanh toán trên máy POS khác.",
   "settings.cardSwitchioAccount.manualConfirm.label":
     "Cho phép xác nhận thủ công",
   "settings.cardSwitchioAccount.notInstalledWarning":
     "Ứng dụng SwitchioPay chưa được cài trên thiết bị này.",
   "settings.cardSwitchioAccount.nativeRuntimeWarning":
     "Máy POS thẻ chỉ có trong ứng dụng gốc.",
+  "settings.cardSwitchioAccount.protocol.title": "Kết nối với máy POS",
+  "settings.cardSwitchioAccount.protocol.description":
+    "Cách ứng dụng gửi thanh toán đến máy POS thẻ.",
+  "settings.cardSwitchioAccount.protocol.ecr.title":
+    "SwitchioPay trên thiết bị này",
+  "settings.cardSwitchioAccount.protocol.ecr.description":
+    "Ứng dụng mở SwitchioPay trên cùng thiết bị để nhận thẻ.",
+  "settings.cardSwitchioAccount.protocol.comgate.title": "Comgate API",
+  "settings.cardSwitchioAccount.protocol.comgate.description":
+    "Bất kỳ thiết bị nào của tài khoản cũng gửi thanh toán đến máy POS qua internet, bằng thông tin đăng nhập Comgate của máy POS.",
+  "settings.cardSwitchioAccount.protocol.comgate.webUnavailable":
+    "Comgate API chỉ hoạt động trong ứng dụng Android: Comgate không cho trình duyệt truy cập.",
+  "settings.cardSwitchioAccount.protocol.comgate.currencyUnavailable":
+    "Comgate chỉ nhận thanh toán bằng CZK và EUR.",
+  "settings.cardSwitchioAccount.comgate.title": "Đăng nhập Comgate",
+  "settings.cardSwitchioAccount.comgate.description":
+    "Terminal ID và mật khẩu của máy POS từ cổng Comgate.",
+  "settings.cardSwitchioAccount.comgate.login": "Terminal ID",
+  "settings.cardSwitchioAccount.comgate.secret": "Mật khẩu",
+  "settings.cardSwitchioAccount.comgate.invalid": "Nhập tối đa 255 ký tự.",
+  "settings.cardSwitchioAccount.comgate.check": "Kiểm tra kết nối",
+  "settings.cardSwitchioAccount.comgate.check.online":
+    "Máy POS đang trực tuyến và sẵn sàng.",
+  "settings.cardSwitchioAccount.comgate.check.offline":
+    "Máy POS đang ngoại tuyến. Hãy bật máy và kết nối internet.",
+  "settings.cardSwitchioAccount.comgate.check.busy":
+    "Máy POS đang bận với thao tác khác.",
+  "settings.cardSwitchioAccount.comgate.check.unknown":
+    "Comgate không biết trạng thái của máy POS.",
+  "settings.cardSwitchioAccount.comgate.check.unauthorized":
+    "Comgate từ chối Terminal ID hoặc mật khẩu.",
+  "settings.cardSwitchioAccount.comgate.check.noResponse":
+    "Comgate không phản hồi. Hãy kiểm tra kết nối internet.",
+  "settings.cardSwitchioAccount.comgate.check.failed":
+    "Comgate không kiểm tra được máy POS.",
+  "settings.cardSwitchioAccount.comgateElsewhere":
+    "Thanh toán thẻ qua Comgate API được nhận trong ứng dụng {cardApp} trên Android.",
   "catalog.categories.add": "Thêm danh mục",
   "catalog.categories.delete": "Xóa danh mục",
   "catalog.categories.delete.confirm.cancel": "Hủy",
@@ -2155,6 +2192,31 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
     "Lần chốt sổ máy POS không nhận được phản hồi từ SwitchioPay. Hãy kiểm tra trong ứng dụng SwitchioPay xem lô đã được chốt chưa.",
   "settings.cardClosure.restored.unresolved":
     "Không đọc được kết quả chốt sổ. Hãy kiểm tra trong ứng dụng SwitchioPay.",
+  "settings.cardClosure.result.batchOnly": "Lô {batch}",
+  "settings.cardClosure.result.closedFrom": "Thực hiện từ",
+  "settings.cardClosure.comgate.title": "Máy POS {terminal}",
+  "settings.cardClosure.comgate.description":
+    "Chốt sổ sẽ gửi các khoản thanh toán thẻ nhận trên máy POS Comgate đi quyết toán. Bất kỳ thiết bị nào của tài khoản cũng có thể chốt. Hãy chốt mỗi ngày sau khi hết ca.",
+  "settings.cardClosure.comgate.unreachable":
+    "Chốt sổ qua Comgate chỉ hoạt động trong ứng dụng Android và ngoài tài khoản demo.",
+  "settings.cardClosure.comgate.confirm.openReversals":
+    "Một lệnh hủy thanh toán thẻ trên máy POS này chưa được xử lý xong. Sau khi chốt sổ, Comgate không thể hủy thanh toán nữa. Các khoản thanh toán thẻ kể từ lần chốt trước sẽ được gửi đi quyết toán.",
+  "settings.cardClosure.comgate.error.busy":
+    "Máy POS đang bận với thao tác khác. Hãy thử chốt sổ lại sau.",
+  "settings.cardClosure.comgate.error.notConnected":
+    "Máy POS chưa được kết nối. Hãy kiểm tra máy đã bật và có mạng, rồi thử lại sau.",
+  "settings.cardClosure.comgate.error.unfinished":
+    "Máy POS chưa hoàn tất chốt sổ. Hãy thử lại sau.",
+  "settings.cardClosure.comgate.error.providerUnavailable":
+    "Nhà cung cấp thanh toán thẻ hiện không khả dụng. Hãy thử lại sau.",
+  "settings.cardClosure.comgate.error.failed":
+    "Chốt sổ không thành công. Hãy thử lại sau.",
+  "settings.cardClosure.comgate.error.unauthorized":
+    "Comgate từ chối Terminal ID hoặc mật khẩu. Hãy kiểm tra trong cài đặt thanh toán thẻ.",
+  "settings.cardClosure.comgate.error.loginMissing":
+    "Hãy nhập Terminal ID và mật khẩu của máy POS trong cài đặt thanh toán thẻ trước.",
+  "settings.cardClosure.comgate.error.unknown":
+    "Chúng tôi không biết việc chốt sổ có thành công không. Hãy kiểm tra lô trong cổng Comgate trước khi chốt lại.",
   "settings.cardSwitchioAccount.closureLink": "Chốt sổ máy POS",
   "devices.title": "Thiết bị",
   "devices.nav.description":

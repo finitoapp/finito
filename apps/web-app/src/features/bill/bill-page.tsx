@@ -794,6 +794,9 @@ function BillCartView({
     currency,
     paymentAccounts,
     cardTerminalLinked: isCardTerminalLinked(),
+    // Comgate answers no browser, and Payky takes no Comgate payment
+    // (comgate/0001).
+    comgateReachable: false,
     qerkoRestaurantPaired: (qerkoPaymentPlugin?.restaurantId ?? null) !== null,
   })
   const checkoutHintKey = billCheckoutHintKeys[checkout]

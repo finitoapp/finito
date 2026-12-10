@@ -1,0 +1,37 @@
+# The card method switched to Comgate's API in its settings, the terminal's
+# login checked, then a payment sent to the mock's terminal: it reads paid at
+# its first status read (comgate/0005), and the payment's detail says so.
+appId: ${APP_ID}
+tags: [comgate]
+---
+- runFlow:
+    file: ../../subflows/seed-onboarding.yaml
+    env:
+      QUERY: fiatCurrency=CZK
+- runFlow:
+    file: ../../subflows/enable-comgate.yaml
+    env:
+      LOGIN: E2E-PAY
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.cardSwitchioAccount.comgate.check"]}
+- extendedWaitUntil:
+    visible: ${output.re(output.t["settings.cardSwitchioAccount.comgate.check.online"])}
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: ""
+      TEXT: ${output.t["home.pay"]}
+- runFlow: ../../subflows/pay-by-card.yaml
+- extendedWaitUntil:
+    visible:
+      id: payment-paid-panel
+    timeout: 20000
+- assertVisible: ${output.t["paymentWait.paid"]}
+- tapOn: ${output.t["paymentWait.detail"]}
+- extendedWaitUntil:
+    visible: ${output.t["paymentDetail.title"]}
+    timeout: 15000
+- assertVisible: ${output.t["payment.status.paid"]}

@@ -21,6 +21,10 @@ import {
   wholeRefundErrorKeys,
 } from "@payky/app-shared/refund-form"
 import { useNow } from "@payky/app-shared/use-now"
+import {
+  type ComgateTerminalRefusal,
+  comgateTerminalRefusal,
+} from "@payky/core/integrations/comgate/comgate-terminal-client"
 import { cardSwitchioClosuresOfDeviceSinceQuery } from "@payky/core/modules/card-switchio-closure/card-switchio-closure-queries"
 import type { DeviceId } from "@payky/core/modules/device/device-types"
 import {
@@ -35,6 +39,10 @@ import {
   refundPaymentTip,
   refundWholePayment,
 } from "@payky/core/modules/refund/refund-actions"
+import {
+  type ReverseComgateCardPaymentError,
+  reverseComgateCardPayment,
+} from "@payky/core/modules/refund/refund-comgate-actions"
 import { startQerkoTerminalRefund } from "@payky/core/modules/refund/refund-qerko-actions"
 import { refundQerkoPayment } from "@payky/core/modules/refund/refund-qerko-payment-actions"
 import type { qerkoTerminalRefundAttemptsByPaymentIdQuery } from "@payky/core/modules/refund/refund-queries"
@@ -196,12 +204,14 @@ function RefundScreen({
 
 /**
  * Where a refund to the card stands while the screen waits for it: the
- * phone's SwitchioPay in the foreground, a reversal the terminal declined
- * (refund/0008), or the Qerko terminal's attempt started at `startedAt`.
+ * phone's SwitchioPay in the foreground, Comgate reversing the payment
+ * (comgate/0006), a reversal the terminal declined (refund/0008), or the
+ * Qerko terminal's attempt started at `startedAt`.
  */
 type CardStep =
   | { readonly kind: "idle" }
   | { readonly kind: "switchio" }
+  | { readonly kind: "comgate" }
   | {
       readonly kind: "reversalDeclined"
       readonly input: StartCardSwitchioRefundInput
@@ -230,6 +240,38 @@ const switchioRefundErrorKeys = {
   SwitchioLaunchRefused: "refund.switchio.error.notStarted",
   SwitchioUnavailable: "paymentWait.cardPaid.error.unavailable",
 } satisfies Record<StartCardSwitchioRefundError["type"], TranslationKey>
+
+const comgateReversalErrorKeys = {
+  PaymentNotFound: "paymentDetail.notFound",
+  RefundPaymentNotPaid: "refund.error.notPaid",
+  RefundAmountInvalid: "refund.error.amount",
+  CardSwitchioRefundNotAvailable: "refund.comgate.failed",
+  CardSwitchioRefundAttemptRunning: "refund.switchio.error.running",
+  ComgatePaymentPartlyRefunded: "refund.comgate.error.partlyRefunded",
+  ComgateLoginMissing: "paymentWait.comgate.error.login",
+  ComgateTerminalChanged: "refund.comgate.error.terminalChanged",
+  ComgateReversalRefused: "refund.comgate.notReversible",
+  ComgateResultError: "refund.comgate.failed",
+  ComgateUnauthorizedError: "paymentWait.comgate.error.login",
+  ComgateHttpError: "refund.comgate.failed",
+  ComgateApiError: "paymentWait.comgate.error.unreachable",
+  ComgateNoResponseError: "paymentWait.comgate.error.unreachable",
+} satisfies Record<ReverseComgateCardPaymentError["type"], TranslationKey>
+
+const comgateReversalRefusalKeys = {
+  busy: "refund.comgate.error.busy",
+  notConnected: "refund.comgate.error.offline",
+} satisfies Record<ComgateTerminalRefusal, TranslationKey>
+
+const comgateReversalErrorKey = (
+  error: ReverseComgateCardPaymentError
+): TranslationKey => {
+  const refusal =
+    error.type === "ComgateResultError" ? comgateTerminalRefusal(error) : null
+  return refusal === null
+    ? comgateReversalErrorKeys[error.type]
+    : comgateReversalRefusalKeys[refusal]
+}
 
 /** Each method's mark on its choice card. */
 const refundMethodIcons = {
@@ -273,6 +315,7 @@ function RefundForm({
     qerkoTerminalTid,
     qerkoAttempts,
     switchioSource,
+    comgatePayment,
     options,
   } = usePaymentRefundState({ payment, excess, isPaid, paymentMethodKinds })
   const { remainingAmount, refundableTipAmount, refundableLines } = availability
@@ -333,8 +376,9 @@ function RefundForm({
   const form = formOf(method ?? "outside")
   const { amountText } = form
   const refundAmount = refundAmountOf(method ?? "outside")
-  const switchioRefundKind = useSwitchioRefundKind(
-    choiceOption?.choice === "whole" &&
+  const ecrRefundKind = useSwitchioRefundKind(
+    !comgatePayment &&
+      choiceOption?.choice === "whole" &&
       options.methods.whole.includes("cardSwitchio") &&
       switchioSource !== undefined
       ? {
@@ -347,6 +391,8 @@ function RefundForm({
         }
       : null
   )
+  // Comgate takes a card payment back only as a reversal (comgate/0006).
+  const switchioRefundKind = comgatePayment ? "reversal" : ecrRefundKind
 
   const backToPayment = useCallback(() => {
     if (router.canGoBack()) router.back()
@@ -412,6 +458,25 @@ function RefundForm({
     setStep(next)
     if (settled === "refunded") leave("success", "refund.switchio.done")
     if (settled === "unresolved") leave("error", "refund.switchio.unresolved")
+  }
+
+  const runComgate = async () => {
+    setStep({ kind: "comgate" })
+    let settled = null as "refunded" | "unresolved" | null
+    await runToast(async (run) => {
+      const result = await run(
+        reverseComgateCardPayment({
+          paymentId: payment.id,
+          deviceId: device.id,
+        })
+      )
+      if (!result.ok) return comgateReversalErrorKey(result.error)
+      settled = result.value.status === "refunded" ? "refunded" : "unresolved"
+      return undefined
+    })
+    setStep({ kind: "idle" })
+    if (settled === "refunded") leave("success", "refund.switchio.done")
+    if (settled === "unresolved") leave("error", "refund.comgate.unresolved")
   }
 
   const runQerkoTerminal = async (what: RefundWhat) => {
@@ -509,7 +574,9 @@ function RefundForm({
                 })),
               }
     try {
-      if (method === "cardSwitchio") {
+      if (method === "cardSwitchio" && comgatePayment) {
+        await runComgate()
+      } else if (method === "cardSwitchio") {
         await runSwitchio({
           paymentId: payment.id,
           deviceId: device.id,
@@ -703,7 +770,9 @@ function RefundForm({
                           ? t("refund.dialog.method.qerkoTerminalTid", {
                               tid: qerkoTerminalTid,
                             })
-                          : t(refundOptionMethodLabelKey[option])}
+                          : option === "cardSwitchio" && comgatePayment
+                            ? t("refund.dialog.method.cardComgate")
+                            : t(refundOptionMethodLabelKey[option])}
                       </FieldTitle>
                       <FieldDescription>
                         {t(outcome.key, outcome.params)}
@@ -721,6 +790,12 @@ function RefundForm({
         <CardProgress
           title={t("refund.switchio.pending")}
           detail={t("refund.page.switchio.waiting")}
+        />
+      ) : null}
+      {step.kind === "comgate" ? (
+        <CardProgress
+          title={t("refund.comgate.pending")}
+          detail={t("refund.comgate.waiting")}
         />
       ) : null}
       {step.kind === "qerko" ? (
@@ -763,7 +838,9 @@ function RefundForm({
               ? t("refund.dialog.confirmEmpty")
               : t("refund.dialog.confirm", { amount: money(refundAmount) })
           }
-          pending={pending || step.kind === "switchio"}
+          pending={
+            pending || step.kind === "switchio" || step.kind === "comgate"
+          }
           disabled={refundAmount === null || step.kind === "qerko"}
           onPress={() => void confirm()}
         />

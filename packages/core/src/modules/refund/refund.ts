@@ -53,7 +53,8 @@ export const refundCashRegister = {
  * What SwitchioPay answered for a refund to the card it approved
  * (refund/0007), beside the `refund` row under its id, as
  * `paymentCardSwitchio` keeps a payment's answer. `transactionId` is the ECR
- * request id the attempt sent, by which SwitchioPay finds the refund; `kind`
+ * request id the attempt sent, by which SwitchioPay finds the refund, or for
+ * a Comgate reversal the payment's `transId` (comgate/0006); `kind`
  * whether the terminal took the payment back or refunded to the card
  * (refund/0008). `authCode` and `sequenceNumber` are what the terminal's
  * receipt prints, when its answer carried them: a refund recorded because
@@ -133,9 +134,10 @@ export const qerkoTerminalRefundAttempt = {
 
 /**
  * A refund to the card the SwitchioPay terminal on one phone is working on,
- * or was (refund/0007). Like {@link qerkoTerminalRefundAttempt}, the `refund`
- * row and its money movement are written only once the terminal approved;
- * until then this row is all there is.
+ * or was (refund/0007), or a reversal of a payment that went through a
+ * Comgate terminal (comgate/0006). Like {@link qerkoTerminalRefundAttempt},
+ * the `refund` row and its money movement are written only once the
+ * terminal approved; until then this row is all there is.
  *
  * Unlike Qerko's, each attempt has its own random id and its row is never
  * reused, so `transactionId` never changes and a result that comes back late
@@ -143,25 +145,36 @@ export const qerkoTerminalRefundAttempt = {
  * finds its attempt after another one began. `refundId` is the refund it
  * will write, fixed when it starts.
  *
- * Only `deviceId`, the phone that launched SwitchioPay, ever gets the result,
- * so only it writes `status` and `failureReason`. Another device only takes
- * the attempt away (`isDeleted`), after staff checked SwitchioPay: a separate
- * column, so neither write overwrites the other. A taken-away attempt is
- * still found by its `transactionId`, and an approved result for it is
- * still recorded, since the money did go back.
+ * An ECR attempt's result reaches only `deviceId`, the phone that launched
+ * SwitchioPay, so only it writes `status` and `failureReason`. Another
+ * device only takes the attempt away (`isDeleted`), after staff checked
+ * SwitchioPay: a separate column, so neither write overwrites the other. A
+ * taken-away attempt is still found by its `transactionId`, and an approved
+ * result for it is still recorded, since the money did go back.
  *
- * `pending` is waiting for SwitchioPay; `unknown` means the card may have
+ * A Comgate attempt (`comgateTransId` set: the `transId` of the payment it
+ * reverses) is answered over HTTP, so **any** device may settle it
+ * (comgate/0005, 0006); `deviceId` is the one that started it, and
+ * `transactionId` is the payment's `transId` too, as Comgate gives a
+ * reversal no id of its own. It is always a `reversal` of the whole payment.
+ *
+ * `pending` is waiting for the terminal; `unknown` means the card may have
  * been refunded and blocks another attempt; `failed` is a definite no, kept
- * so the screen can say so. `kind` says whether the terminal is asked to take
- * the payment back (`reversal`) or to refund to the card (`referralRefund`,
- * refund/0008); `tipAmount` is the tip such an attempt returns beside the
- * goods, written as the tip's own refund.
+ * so the screen can say so: `notReversible` when Comgate would not reverse
+ * the payment any more (after the terminal's closing, comgate/0006). `kind`
+ * says whether the terminal is asked to take the payment back (`reversal`)
+ * or to refund to the card (`referralRefund`, refund/0008); `tipAmount` is
+ * the tip such an attempt returns beside the goods, written as the tip's own
+ * refund.
  */
 export const cardSwitchioRefundAttempt = {
   id: CardSwitchioRefundAttemptId,
   paymentId: PaymentId,
   deviceId: DeviceId,
-  /** The ECR request id, stored before SwitchioPay is launched. */
+  /**
+   * The ECR request id, stored before SwitchioPay is launched; for Comgate,
+   * the reversed payment's `transId`.
+   */
   transactionId: NonEmptyString255Schema,
   kind: z.enum(["reversal", "referralRefund"]),
   refundId: RefundId,
@@ -172,8 +185,10 @@ export const cardSwitchioRefundAttempt = {
   isTip: SqliteTrueSchema.nullable(),
   linesJson: NonEmptyStringSchema.nullable(),
   status: z.enum(["pending", "failed", "unknown"]),
-  failureReason: z.enum(["declined", "cancelled"]).nullable(),
+  failureReason: z.enum(["declined", "cancelled", "notReversible"]).nullable(),
   startedAt: TimestampMsSchema,
+  /** The reversed payment's Comgate `transId`; `null` for SwitchioPay's ECR. */
+  comgateTransId: NonEmptyString255Schema.nullable(),
 } as const
 
 export const refundIndexes = ((create) => [
@@ -197,6 +212,9 @@ export const refundIndexes = ((create) => [
   create("cardSwitchioRefundAttempt_deviceId_status")
     .on("cardSwitchioRefundAttempt")
     .columns(["deviceId", "status"]),
+  create("cardSwitchioRefundAttempt_comgateTransId")
+    .on("cardSwitchioRefundAttempt")
+    .column("comgateTransId"),
 ]) satisfies IndexesConfig
 
 export type RefundRow = InferTable<typeof refund>

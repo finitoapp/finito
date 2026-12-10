@@ -1,4 +1,5 @@
 import {
+  err,
   type InsertValues,
   type MutationOptions,
   ok,
@@ -42,6 +43,7 @@ import type {
 } from "./account.ts"
 import {
   accountByIdQuery,
+  cardSwitchioAccountByIdQuery,
   cardSwitchioAccountQuery,
   cashRegisterAccountQuery,
   cashuAccountQuery,
@@ -56,6 +58,7 @@ import type {
   AccountId,
   BankQrFormat,
   CardSwitchioAutoLaunch,
+  CardSwitchioProtocol,
 } from "./account-types.ts"
 import {
   createCardSwitchioAccountId,
@@ -66,6 +69,7 @@ import {
   createQerkoPaymentAccountId,
   createQerkoTerminalAccountId,
   createSparkAccountId,
+  isComgateCurrency,
 } from "./account-utils.ts"
 
 type AccountIbanCreateInput = Omit<
@@ -635,7 +639,8 @@ export const updateSparkAccountSyncPointer =
  * Enables or disables the SwitchioPay card terminal, mirroring
  * {@link saveCashRegisterAccount}. Only Android can drive the terminal (the
  * ECR protocol is intent-based), but the account itself is plain synced data
- * — the runtime gate belongs in the UI, not here.
+ * — the runtime gate belongs in the UI, not here. A currency change moves
+ * the terminal's settings and Comgate login to the new currency's account.
  */
 export const saveCardSwitchioAccount =
   ({
@@ -665,11 +670,27 @@ export const saveCardSwitchioAccount =
     }
 
     const id = createCardSwitchioAccountId(currency)
+    // A new currency is a new account: it keeps what the old one was set
+    // to, except Comgate, which takes CZK and EUR only (comgate/0001).
+    const carried =
+      current === undefined || current.id === id
+        ? {}
+        : {
+            autoLaunch: current.autoLaunch,
+            manualConfirm: current.manualConfirm,
+            protocol: isComgateCurrency(currency) ? current.protocol : "ecr",
+            comgateLogin: current.comgateLogin,
+            comgateSecret: current.comgateSecret,
+          }
 
     await runMutationWithCompletion((options) => {
       const mutationOptions = { ...options, owner: evoluOwner }
 
-      evolu.upsert("accountCardSwitchio", { id, currency }, mutationOptions)
+      evolu.upsert(
+        "accountCardSwitchio",
+        { id, currency, ...carried },
+        mutationOptions
+      )
 
       if (current !== undefined && current.id !== id) {
         evolu.update(
@@ -982,6 +1003,89 @@ export const setCardSwitchioManualConfirm =
           id: accountId,
           manualConfirm: enabled ? sqliteTrue : sqliteFalse,
         },
+        { ...options, owner: evoluOwner }
+      )
+    )
+    return ok()
+  }
+
+export const createComgateCurrencyUnsupportedError = defineError(
+  "ComgateCurrencyUnsupported"
+)<{
+  readonly id: AccountId
+  readonly currency: FiatCurrency
+}>()
+export type ComgateCurrencyUnsupportedError = ReturnType<
+  typeof createComgateCurrencyUnsupportedError
+>
+
+/**
+ * How the card terminal is driven (comgate/0001). `comgate` is refused for
+ * an account Comgate cannot charge in, any currency but CZK and EUR.
+ */
+export const setCardSwitchioProtocol =
+  ({
+    accountId,
+    protocol,
+  }: {
+    readonly accountId: AccountId
+    readonly protocol: CardSwitchioProtocol
+  }): Task<
+    void,
+    AccountNotFoundError | ComgateCurrencyUnsupportedError,
+    EvoluDep & EvoluOwnerDep
+  > =>
+  async (run) => {
+    const { evolu, evoluOwner } = run.deps
+    if (protocol === "comgate") {
+      const account = getFirstOr(
+        await evolu.loadQuery(cardSwitchioAccountByIdQuery(accountId)),
+        createAccountNotFoundError({ id: accountId })
+      )
+      if (!account.ok) return account
+      if (!isComgateCurrency(account.value.currency)) {
+        return err(
+          createComgateCurrencyUnsupportedError({
+            id: accountId,
+            currency: account.value.currency,
+          })
+        )
+      }
+    }
+    await runMutationWithCompletion((options) =>
+      evolu.update(
+        "accountCardSwitchio",
+        { id: accountId, protocol },
+        { ...options, owner: evoluOwner }
+      )
+    )
+    return ok()
+  }
+
+/**
+ * The terminal's login to Comgate's REST API (comgate/0001): its "Terminal
+ * ID" and "Password", each saved on its own and `null` when cleared.
+ */
+export const setCardSwitchioComgateCredentials =
+  ({
+    accountId,
+    login,
+    secret,
+  }: {
+    readonly accountId: AccountId
+    readonly login?: NonEmptyString255 | null
+    readonly secret?: NonEmptyString255 | null
+  }): Task<void, never, EvoluDep & EvoluOwnerDep> =>
+  async (run) => {
+    const { evolu, evoluOwner } = run.deps
+    await runMutationWithCompletion((options) =>
+      evolu.update(
+        "accountCardSwitchio",
+        removeUndefinedValues({
+          id: accountId,
+          comgateLogin: login,
+          comgateSecret: secret,
+        }),
         { ...options, owner: evoluOwner }
       )
     )

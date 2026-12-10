@@ -1,9 +1,10 @@
 import { type InferRow, type KyselyNotNull, sqliteTrue } from "@evolu/common"
 
 import { createQuery } from "../../evolu/schema.ts"
+import type { AccountId } from "../account/account-types.ts"
 import type { DeviceId } from "../device/device-types.ts"
 import { cacheQuery } from "../shared/evolu-utils.ts"
-import type { TimestampMs } from "../shared/schema.ts"
+import type { NonEmptyString255, TimestampMs } from "../shared/schema.ts"
 import type { CardSwitchioClosureId } from "./card-switchio-closure-types.ts"
 
 const closureColumns = [
@@ -20,6 +21,7 @@ const closureColumns = [
   "cardSwitchioClosure.adjsCount",
   "cardSwitchioClosure.adjsAmount",
   "cardSwitchioClosure.terminalDateTime",
+  "cardSwitchioClosure.terminalId",
   "cardSwitchioClosure.closedAt",
   "device.name as deviceName",
 ] as const
@@ -29,17 +31,14 @@ interface ClosureNotNull {
   readonly deviceId: KyselyNotNull
   readonly currency: KyselyNotNull
   readonly batchNumber: KyselyNotNull
-  readonly shiftNumber: KyselyNotNull
   readonly debitsCount: KyselyNotNull
   readonly debitsAmount: KyselyNotNull
   readonly creditsCount: KyselyNotNull
   readonly creditsAmount: KyselyNotNull
-  readonly adjsCount: KyselyNotNull
-  readonly adjsAmount: KyselyNotNull
   readonly closedAt: KyselyNotNull
 }
 
-/** Every closure of every device, the newest first. */
+/** Every SwitchioPay (ECR) closure of every device, the newest first. */
 export const cardSwitchioClosuresQuery = cacheQuery((limit: number) =>
   createQuery((db) =>
     db
@@ -48,6 +47,7 @@ export const cardSwitchioClosuresQuery = cacheQuery((limit: number) =>
       .select(closureColumns)
       .where("cardSwitchioClosure.isDeleted", "is not", sqliteTrue)
       .where("cardSwitchioClosure.closedAt", "is not", null)
+      .where("cardSwitchioClosure.terminalId", "is", null)
       .orderBy("cardSwitchioClosure.closedAt", "desc")
       .orderBy("cardSwitchioClosure.id")
       .limit(limit)
@@ -56,9 +56,38 @@ export const cardSwitchioClosuresQuery = cacheQuery((limit: number) =>
 )
 
 /**
- * Whether one phone closed its terminal's batch after a moment, by that
- * phone's own clock (refund/0008): the closures it recorded since. Its own
- * writes, so never stale on the phone itself.
+ * The closures of one Comgate terminal, by its login, under one card
+ * account, the newest first (comgate/0007): any device may have run them.
+ */
+export const comgateTerminalClosuresQuery =
+  ({
+    accountId,
+    terminalId,
+  }: {
+    readonly accountId: AccountId
+    readonly terminalId: NonEmptyString255
+  }) =>
+  (limit: number) =>
+    createQuery((db) =>
+      db
+        .selectFrom("cardSwitchioClosure")
+        .leftJoin("device", "device.id", "cardSwitchioClosure.deviceId")
+        .select(closureColumns)
+        .where("cardSwitchioClosure.accountId", "=", accountId)
+        .where("cardSwitchioClosure.terminalId", "=", terminalId)
+        .where("cardSwitchioClosure.isDeleted", "is not", sqliteTrue)
+        .where("cardSwitchioClosure.closedAt", "is not", null)
+        .orderBy("cardSwitchioClosure.closedAt", "desc")
+        .orderBy("cardSwitchioClosure.id")
+        .limit(limit)
+        .$narrowType<ClosureNotNull>()
+    )
+
+/**
+ * Whether one phone closed its SwitchioPay batch after a moment, by that
+ * phone's own clock (refund/0008): the ECR closures it recorded since. Its
+ * own writes, so never stale on the phone itself. A Comgate closure run
+ * from the phone closed no SwitchioPay batch of its own.
  */
 export const cardSwitchioClosuresOfDeviceSinceQuery = cacheQuery(
   ({
@@ -73,6 +102,7 @@ export const cardSwitchioClosuresOfDeviceSinceQuery = cacheQuery(
         .selectFrom("cardSwitchioClosure")
         .select(["id", "closedAt"])
         .where("deviceId", "=", deviceId)
+        .where("terminalId", "is", null)
         .where("closedAt", ">", since)
         .where("isDeleted", "is not", sqliteTrue)
         .limit(1)
@@ -84,8 +114,9 @@ export type CardSwitchioClosureListRow = InferRow<
 >
 
 /**
- * The latest closure of each device that has ever closed a batch, with the
- * device's name: the business's terminals, as far as this app knows them.
+ * The latest SwitchioPay (ECR) closure of each device that has ever closed a
+ * batch, with the device's name: the business's terminals, as far as this
+ * app knows them.
  */
 export const lastCardSwitchioClosurePerDeviceQuery = createQuery((db) =>
   db
@@ -95,6 +126,7 @@ export const lastCardSwitchioClosurePerDeviceQuery = createQuery((db) =>
     .where("cardSwitchioClosure.isDeleted", "is not", sqliteTrue)
     .where("cardSwitchioClosure.closedAt", "is not", null)
     .where("cardSwitchioClosure.deviceId", "is not", null)
+    .where("cardSwitchioClosure.terminalId", "is", null)
     // A removed device is no terminal to close any more; one that registers
     // again comes back. A closure by a device whose row has not synced yet
     // is still shown, as an unknown device.
@@ -106,6 +138,7 @@ export const lastCardSwitchioClosurePerDeviceQuery = createQuery((db) =>
             .selectFrom("cardSwitchioClosure as newer")
             .select("newer.id")
             .whereRef("newer.deviceId", "=", "cardSwitchioClosure.deviceId")
+            .where("newer.terminalId", "is", null)
             .where("newer.isDeleted", "is not", sqliteTrue)
             .where((eb) =>
               eb.or([
@@ -136,7 +169,7 @@ export type LastCardSwitchioClosureRow = InferRow<
   typeof lastCardSwitchioClosurePerDeviceQuery
 >
 
-/** One closure, by its derived id. */
+/** One closure, on either protocol, by its id. */
 export const cardSwitchioClosureByIdQuery = cacheQuery(
   (id: CardSwitchioClosureId) =>
     createQuery((db) =>

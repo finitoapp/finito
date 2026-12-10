@@ -2,6 +2,7 @@ import {
   deriveQerkoPaymentRefund,
   deriveRefundAvailability,
   deriveRefundOptions,
+  isCardRefundRunning,
 } from "@payky/app-shared/refund-form"
 import type { BillId } from "@payky/core/modules/bill/bill-types"
 import { eetReversalsByPaymentIdQuery } from "@payky/core/modules/eet/eet-queries"
@@ -11,6 +12,7 @@ import {
 } from "@payky/core/modules/payment/payment-queries"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import {
+  cardSwitchioRefundAttemptsByPaymentIdQuery,
   otherClaimedPaymentOfBillQuery,
   qerkoTerminalRefundAttemptsByPaymentIdQuery,
   refundablePaymentLinesQuery,
@@ -36,6 +38,7 @@ export const paymentRefundsQueries = (paymentId: PaymentId) => [
   paymentQerkoTerminalByIdQuery(paymentId),
   qerkoTerminalRefundAttemptsByPaymentIdQuery(paymentId),
   qerkoPaymentAttemptsByPaymentIdQuery(paymentId),
+  cardSwitchioRefundAttemptsByPaymentIdQuery(paymentId),
 ]
 
 export interface RefundablePayment {
@@ -52,7 +55,8 @@ export interface RefundablePayment {
  * panel and the refund screen: the refunds and attempts so far, what is left
  * (`deriveRefundAvailability`, refund/0014, 0004, 0005), and the choices and
  * methods the refund screen offers (`deriveRefundOptions`). Web never refunds
- * to the card through SwitchioPay, which only Finito offers (refund/0007).
+ * to the card through SwitchioPay or Comgate, which only Finito offers
+ * (refund/0007, comgate/0006).
  */
 export function usePaymentRefundState({
   payment,
@@ -83,6 +87,10 @@ export function usePaymentRefundState({
   ).data
   const qerkoPaymentAttempts = useEvoluQuery(
     qerkoPaymentAttemptsByPaymentIdQuery(payment.id)
+  ).data
+  // Finito's refunds to the card, a Comgate reversal included (comgate/0006).
+  const switchioAttempts = useEvoluQuery(
+    cardSwitchioRefundAttemptsByPaymentIdQuery(payment.id)
   ).data
 
   // A refund to the card needs the id Qerko's receipt handed out and the
@@ -117,12 +125,12 @@ export function usePaymentRefundState({
     qerkoPaymentRefundable: qerkoPaymentRefundAmount !== null,
     qerkoTerminalRefundable,
     switchioRefundable: false,
+    comgateReversible: false,
   })
-  // A refund to the card the terminal has not settled: another one could
-  // refund the card twice, so the actions refuse it (qerko/0004).
-  const cardAttemptRunning = qerkoAttempts.some(
-    ({ status }) => status !== "failed"
-  )
+  const cardAttemptRunning = isCardRefundRunning([
+    ...qerkoAttempts,
+    ...switchioAttempts,
+  ])
 
   return {
     refunds,

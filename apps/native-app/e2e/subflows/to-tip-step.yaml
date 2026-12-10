@@ -1,10 +1,10 @@
-# From the keypad: 5.9, Pay, and wait for the tip step.
+# From the keypad: AMOUNT (default 5.9), Pay, and wait for the tip step.
 appId: ${APP_ID}
 ---
 - runFlow:
     file: enter-amount.yaml
     env:
-      AMOUNT: "5.9"
+      AMOUNT: '${typeof AMOUNT === "undefined" ? "5.9" : AMOUNT}'
 - tapOn: ${output.t["home.pay"]}
 - extendedWaitUntil:
     visible: ${output.t["paymentTip.title"]}

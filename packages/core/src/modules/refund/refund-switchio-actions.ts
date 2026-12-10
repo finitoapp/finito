@@ -142,6 +142,14 @@ export type CardSwitchioRefundOtherDeviceError = ReturnType<
   typeof createCardSwitchioRefundOtherDeviceError
 >
 
+/**
+ * The one id of a payment's reversal, by SwitchioPay or Comgate, so two
+ * reversals of one payment, or one written twice, record it once
+ * (refund/0008).
+ */
+export const reversalRefundId = (paymentId: PaymentId): RefundId =>
+  createIdFromString<"Refund">(`refund:reversal:${paymentId}`)
+
 /** Where a refund to the card stands after its outcome was applied. */
 export type CardSwitchioRefundProgress =
   | { readonly status: "refunded" }
@@ -176,7 +184,7 @@ export type SettleRestoredCardSwitchioRefundError =
 
 type SettleDeps = EvoluDep & EvoluOwnerDep & DateDep
 
-type AttemptRow = Pick<
+export type CardSwitchioRefundAttemptToSettle = Pick<
   CardSwitchioRefundAttemptRow,
   | "id"
   | "paymentId"
@@ -211,14 +219,15 @@ type AttemptRow = Pick<
  * `answer` is the terminal's approval of this attempt, kept beside the
  * refund (`refundCardSwitchio`) for what its receipt prints; `null` when the
  * refund is recorded without one, because the payment it took back reads as
- * reversed.
+ * reversed — always so for a Comgate reversal, whose approval carries
+ * nothing (comgate/0006).
  */
-const settleApprovedAttempt =
+export const settleApprovedCardSwitchioRefund =
   ({
     attempt,
     answer,
   }: {
-    readonly attempt: AttemptRow
+    readonly attempt: CardSwitchioRefundAttemptToSettle
     readonly answer: SwitchioCardRefundResult | null
   }): Task<CardSwitchioRefundProgress, never, SettleDeps> =>
   async (run) => {
@@ -302,13 +311,15 @@ const applyRefundOutcome =
     attempt,
     outcome,
   }: {
-    readonly attempt: AttemptRow
+    readonly attempt: CardSwitchioRefundAttemptToSettle
     readonly outcome: Result<SwitchioCardRefundResult, SwitchioRefundError>
   }): Task<CardSwitchioRefundProgress, OutcomeError, SettleDeps> =>
   async (run) => {
     const { evolu, evoluOwner } = run.deps
     if (outcome.ok) {
-      return run(settleApprovedAttempt({ attempt, answer: outcome.value }))
+      return run(
+        settleApprovedCardSwitchioRefund({ attempt, answer: outcome.value })
+      )
     }
 
     const { error } = outcome
@@ -487,11 +498,9 @@ export const startCardSwitchioRefund =
     const tipOnly = "tip" in what
     const refundId = tipOnly
       ? tipRefundId(paymentId)
-      : createIdFromString<"Refund">(
-          kind === "reversal"
-            ? `refund:reversal:${paymentId}`
-            : `refund:switchio:${attemptId}`
-        )
+      : kind === "reversal"
+        ? reversalRefundId(paymentId)
+        : createIdFromString<"Refund">(`refund:switchio:${attemptId}`)
     const transactionId = NonEmptyString255(run.deps.uuid.create())
     const attempt = {
       id: attemptId,
@@ -552,7 +561,7 @@ export const startCardSwitchioRefund =
       if (original.type === "approved" && original.reversed) {
         // The terminal's answer about the payment is not this refund's.
         return run(
-          settleApprovedAttempt({
+          settleApprovedCardSwitchioRefund({
             attempt: { ...attempt, isTip: attempt.isTip ?? null },
             answer: null,
           })
@@ -632,7 +641,12 @@ export const resolveCardSwitchioRefundAttempt =
     const [attempt] = await evolu.loadQuery(
       cardSwitchioRefundAttemptByIdQuery(attemptId)
     )
-    if (attempt === undefined || attempt.status === "failed") {
+    // A Comgate reversal is asked of Comgate (`syncComgateCardReversal`).
+    if (
+      attempt === undefined ||
+      attempt.status === "failed" ||
+      attempt.comgateTransId !== null
+    ) {
       return ok({ status: "idle" })
     }
     if (attempt.deviceId !== deviceId) {
@@ -641,7 +655,9 @@ export const resolveCardSwitchioRefundAttempt =
 
     const own = await run.deps.switchioRefund.lookup(attempt.transactionId)
     if (own.type === "approved" && !own.reversed) {
-      return run(settleApprovedAttempt({ attempt, answer: own.result }))
+      return run(
+        settleApprovedCardSwitchioRefund({ attempt, answer: own.result })
+      )
     }
     if (attempt.kind === "reversal") {
       const [source] = await evolu.loadQuery(
@@ -652,7 +668,7 @@ export const resolveCardSwitchioRefundAttempt =
           ? null
           : await run.deps.switchioRefund.lookup(source.transactionId)
       if (original?.type === "approved" && original.reversed) {
-        return run(settleApprovedAttempt({ attempt, answer: null }))
+        return run(settleApprovedCardSwitchioRefund({ attempt, answer: null }))
       }
     }
 

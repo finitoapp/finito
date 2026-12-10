@@ -1,5 +1,6 @@
 import type { FetchError } from "../../deps.ts"
 import { defineError } from "../../error.ts"
+import type { ComgateClientError } from "../../integrations/comgate/comgate-terminal-client.ts"
 import type { LnurlError } from "../../integrations/lnurl/lnurl-client.ts"
 import type {
   LightningAddressInvoiceMismatchError,
@@ -16,6 +17,7 @@ import type {
   YadioHttpError,
 } from "../../integrations/yadio/yadio-client.ts"
 import type { SwitchioPaymentError } from "../../switchio.ts"
+import type { ComgateCurrencyUnsupportedError } from "../account/account-actions.ts"
 import type { AccountId, AccountKind } from "../account/account-types.ts"
 import type {
   BillNotFoundError,
@@ -204,6 +206,17 @@ export type CardSwitchioAccountNotFoundError = ReturnType<
   typeof createCardSwitchioAccountNotFoundError
 >
 
+/**
+ * The card account drives its terminal through Comgate's REST API, so
+ * SwitchioPay's ECR is never launched for it (comgate/0001).
+ */
+export const createCardSwitchioNotEcrError = defineError("CardSwitchioNotEcr")<{
+  readonly id: AccountId
+}>()
+export type CardSwitchioNotEcrError = ReturnType<
+  typeof createCardSwitchioNotEcrError
+>
+
 export const createQerkoTerminalAccountNotFoundError = defineError(
   "QerkoTerminalAccountNotFound"
 )<{
@@ -366,6 +379,7 @@ export type SwitchioAttemptOtherDeviceError = ReturnType<
 
 export type ResolveSwitchioCardPaymentError =
   | SwitchioAttemptOtherDeviceError
+  | CardSwitchioNotEcrError
   | PaymentNotFoundError
 
 export type PayPaymentWithSwitchioCardError =
@@ -373,8 +387,63 @@ export type PayPaymentWithSwitchioCardError =
   | PaymentNotPayableError
   | SwitchioAttemptUnresolvedError
   | CardSwitchioAccountNotFoundError
+  | CardSwitchioNotEcrError
   | AccountCurrencyMismatchError
   | SwitchioPaymentError
+
+/**
+ * The card account drives its terminal through SwitchioPay's ECR, so
+ * Comgate's REST API is never asked to charge for it (comgate/0001).
+ */
+export const createCardSwitchioNotComgateError = defineError(
+  "CardSwitchioNotComgate"
+)<{
+  readonly id: AccountId
+}>()
+export type CardSwitchioNotComgateError = ReturnType<
+  typeof createCardSwitchioNotComgateError
+>
+
+/** The card account on the `comgate` protocol has no complete login yet. */
+export const createComgateLoginMissingError = defineError(
+  "ComgateLoginMissing"
+)<{
+  readonly id: AccountId
+}>()
+export type ComgateLoginMissingError = ReturnType<
+  typeof createComgateLoginMissingError
+>
+
+/**
+ * Comgate reported the terminal `OFFLINE` or `BUSY` before the payment was
+ * created, so nothing was charged and nothing was written (comgate/0004).
+ */
+export const createComgateTerminalUnavailableError = defineError(
+  "ComgateTerminalUnavailable"
+)<{
+  readonly id: AccountId
+  readonly status: "OFFLINE" | "BUSY"
+}>()
+export type ComgateTerminalUnavailableError = ReturnType<
+  typeof createComgateTerminalUnavailableError
+>
+
+export type PayPaymentWithComgateCardError =
+  | PaymentNotFoundError
+  | PaymentNotPayableError
+  | SwitchioAttemptUnresolvedError
+  | CardSwitchioAccountNotFoundError
+  | CardSwitchioNotComgateError
+  | ComgateLoginMissingError
+  | ComgateCurrencyUnsupportedError
+  | AccountCurrencyMismatchError
+  | ComgateTerminalUnavailableError
+  | ComgateClientError
+
+export type SyncComgateCardPaymentError =
+  | PaymentNotFoundError
+  | ComgateLoginMissingError
+  | ComgateClientError
 
 /**
  * A Bolt Card was tapped for a payment with no Lightning invoice — a Spark

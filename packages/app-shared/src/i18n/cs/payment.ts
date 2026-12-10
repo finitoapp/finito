@@ -378,6 +378,8 @@ export const csPayment = {
     "V demo účtu nelze přijmout skutečnou platbu kartou.",
   "paymentWait.cardPaid.error.unavailable":
     "Aplikace SwitchioPay není na tomto zařízení dostupná.",
+  "paymentWait.cardPaid.error.notEcr":
+    "Terminál je připojený přes Comgate API, ne přes SwitchioPay.",
   "paymentWait.cardPaid.error.unreadable":
     "Terminál nevrátil srozumitelný výsledek. Než to zkusíte znovu, zkontrolujte transakci ve SwitchioPay.",
   "paymentWait.cardPaid.error.notPayable":
@@ -397,6 +399,28 @@ export const csPayment = {
   "paymentWait.cardPaid.retryUnresolved.title": "Zkusit platbu kartou znovu?",
   "paymentWait.cardPaid.unresolved":
     "Výsledek posledního pokusu ({transactionId}) není známý. Než to zkusíte znovu, zkontrolujte transakci ve SwitchioPay.",
+  "paymentWait.comgate.action": "Poslat na terminál",
+  "paymentWait.comgate.retry": "Poslat na terminál znovu",
+  "paymentWait.comgate.waiting": "Čekám na kartu na terminálu…",
+  "paymentWait.comgate.declined": "Terminál kartu nepřijal: {reason}",
+  "paymentWait.comgate.declinedNoReason": "Terminál kartu nepřijal.",
+  "paymentWait.comgate.unknown":
+    "Odpověď terminálu se ztratila a karta mohla být strhnutá. Než platbu pošlete znovu, vyhledejte ji v portálu Comgate podle reference {refId}.",
+  "paymentWait.comgate.retryUnresolved.cancel": "Zpět",
+  "paymentWait.comgate.retryUnresolved.confirm": "Ověřil(a) jsem, poslat znovu",
+  "paymentWait.comgate.retryUnresolved.description":
+    "Terminál už mohl kartu strhnout. Platbu pošlete znovu, jen pokud jste v portálu Comgate ({refId}) ověřili, že neprošla.",
+  "paymentWait.comgate.retryUnresolved.title": "Poslat platbu znovu?",
+  "paymentWait.comgate.error.busy":
+    "Terminál ještě dokončuje předchozí transakci. Nic se nestrhlo; zkuste to za chvíli.",
+  "paymentWait.comgate.error.login":
+    "Comgate nepřijal přihlášení terminálu. Zkontrolujte ho v nastavení platební karty.",
+  "paymentWait.comgate.error.offline":
+    "Terminál je offline. Nic se nestrhlo; zkontrolujte, že je zapnutý a připojený.",
+  "paymentWait.comgate.error.refused":
+    "Comgate platbu odmítl. Nic se nestrhlo.",
+  "paymentWait.comgate.error.unreachable":
+    "Nepodařilo se spojit s Comgate. Zkuste to znovu.",
   "paymentWait.cardManual.action": "Platba kartou proběhla",
   "paymentWait.cardManual.pending": "Ukládám...",
   "paymentWait.cardManual.confirm.title": "Proběhla platba kartou?",
@@ -604,6 +628,25 @@ export const csPayment = {
     "Dávka byla nejspíš už uzavřena. Peníze ale můžete vrátit na kartu, kterou zákazník platil. Vrátit je?",
   "refund.switchio.reversalDeclined.confirm": "Vrátit na kartu",
   "refund.switchio.reversalDeclined.cancel": "Zpět",
+  "refund.dialog.method.cardComgate": "Zpět na kartu přes terminál Comgate",
+  "refund.comgate.pending": "Stornuji platbu přes Comgate",
+  "refund.comgate.waiting": "Čekám na odpověď Comgate…",
+  "refund.comgate.unresolved":
+    "Comgate neřekl, jestli platbu stornoval, peníze se tedy možná už vrátily. Před dalším vrácením platbu zkontrolujte v portálu Comgate.",
+  "refund.comgate.notReversible":
+    "Comgate už tuto platbu stornovat nemůže, nejspíš proto, že terminál provedl uzávěrku. Vraťte ji v hotovosti nebo mimo aplikaci.",
+  "refund.comgate.failed": "Comgate storno platby odmítl.",
+  "refund.comgate.check": "Zeptat se Comgate",
+  "refund.comgate.dismissPending.description":
+    "Comgate ji ještě může stornovat. Pokud se peníze vrátily, vrácení se zapíše, jakmile to Comgate ohlásí.",
+  "refund.comgate.error.partlyRefunded":
+    "Část této platby už byla vrácena, terminál ji tedy nemůže vzít zpět celou. Zbytek vraťte v hotovosti nebo mimo aplikaci.",
+  "refund.comgate.error.busy":
+    "Terminál ještě dokončuje předchozí transakci. Nic se nevrátilo; zkuste to za chvíli.",
+  "refund.comgate.error.offline":
+    "Terminál je offline. Nic se nevrátilo; zkontrolujte, že je zapnutý a připojený.",
+  "refund.comgate.error.terminalChanged":
+    "Přihlášení Comgate na účtu patří jinému terminálu než tomu, který platbu přijal.",
   "refund.qerko.dismiss": "Zavřít",
   "refund.qerko.dismissUnresolved": "Zkontroloval(a) jsem, zavřít",
   "refund.qerko.error.notAvailable":

@@ -16,6 +16,7 @@ import {
   AccountKindSchema,
   BankQrFormatSchema,
   CardSwitchioAutoLaunchSchema,
+  CardSwitchioProtocolSchema,
 } from "./account-types.ts"
 
 export const account = {
@@ -60,8 +61,10 @@ export const accountCashRegister = {
 /**
  * The card terminal the SwitchioPay app is paired with. Owns a currency and
  * when the payment screen opens it: everything else about the terminal
- * (merchant id, acquirer, batches) lives in SwitchioPay itself, which this app only drives through
- * intents. See `src/core/native/switchio.ts`.
+ * (merchant id, acquirer, batches) lives in SwitchioPay itself, which this app
+ * drives through intents (`src/core/native/switchio.ts`) or, on the `comgate`
+ * protocol, through Comgate's REST API with the terminal's login
+ * (comgate/0001).
  */
 export const accountCardSwitchio = {
   id: AccountId,
@@ -79,6 +82,20 @@ export const accountCardSwitchio = {
    * existed, and older apps, keep it off.
    */
   manualConfirm: standardSchemaToZod(SqliteBoolean).nullable(),
+  /**
+   * How the terminal is driven (comgate/0001); `null` means `ecr`, so rows
+   * written before the column existed, and older apps, keep SwitchioPay.
+   * `comgate` only for a CZK or EUR account, the currencies Comgate takes.
+   */
+  protocol: CardSwitchioProtocolSchema.nullable(),
+  /** The terminal's "Terminal ID" in Comgate's REST API. */
+  comgateLogin: NonEmptyString255Schema.nullable(),
+  /**
+   * The terminal's "Password" in Comgate's REST API. It syncs with the
+   * account, end-to-end encrypted as Qerko's key does (qerko/0001), so every
+   * device of the account reaches the one terminal; it never reaches a log.
+   */
+  comgateSecret: NonEmptyString255Schema.nullable(),
 } as const
 
 /**

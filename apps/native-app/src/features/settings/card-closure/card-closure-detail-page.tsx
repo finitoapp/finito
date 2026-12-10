@@ -29,8 +29,9 @@ import { formatMoney } from "../../../lib/format-money.ts"
 import { useClosureDeviceLabel } from "./use-closure-device-label.ts"
 
 /**
- * `/settings/card-closure/[closureId]`: one recorded closure (payment/0008)
- * with every total the terminal reported, opened from the history or right
+ * `/settings/card-closure/[closureId]`: one recorded closure, SwitchioPay's
+ * (payment/0008) or a Comgate terminal's (comgate/0007, which reports no
+ * shift or adjustments), with every total the terminal reported, opened from the history or right
  * after the batch was closed. Gated by `confirm`, as the list (access/0011).
  */
 export function CardClosureDetailPage() {
@@ -98,25 +99,42 @@ function ClosureResultCard({
           label={t("settings.cardClosure.result.refunds")}
           value={countAndAmount(closure.creditsCount, closure.creditsAmount)}
         />
-        {closure.adjsCount === 0 && closure.adjsAmount === 0 ? null : (
+        {closure.adjsCount === null ||
+        closure.adjsAmount === null ||
+        (closure.adjsCount === 0 && closure.adjsAmount === 0) ? null : (
           <DetailRow
             label={t("settings.cardClosure.result.adjustments")}
             value={countAndAmount(closure.adjsCount, closure.adjsAmount)}
           />
         )}
         <Separator />
-        <DetailRow
-          label={t("settings.cardClosure.result.device")}
-          value={deviceLabel(closure)}
-        />
+        {closure.terminalId === null ? (
+          <DetailRow
+            label={t("settings.cardClosure.result.device")}
+            value={deviceLabel(closure)}
+          />
+        ) : (
+          <>
+            <DetailRow
+              label={t("settings.cardClosure.result.device")}
+              value={closure.terminalId}
+            />
+            <DetailRow
+              label={t("settings.cardClosure.result.closedFrom")}
+              value={deviceLabel(closure)}
+            />
+          </>
+        )}
         <DetailRow
           label={t("settings.cardClosure.result.batch")}
           value={String(closure.batchNumber)}
         />
-        <DetailRow
-          label={t("settings.cardClosure.result.shift")}
-          value={String(closure.shiftNumber)}
-        />
+        {closure.shiftNumber === null ? null : (
+          <DetailRow
+            label={t("settings.cardClosure.result.shift")}
+            value={String(closure.shiftNumber)}
+          />
+        )}
         {closure.terminalDateTime === null ? null : (
           <DetailRow
             label={t("settings.cardClosure.result.terminalTime")}

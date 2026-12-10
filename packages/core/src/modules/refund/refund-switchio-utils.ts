@@ -50,3 +50,18 @@ export const chooseSwitchioRefundKind = ({
   !closedSinceApproval
     ? "reversal"
     : "referralRefund"
+
+/**
+ * The Comgate id a reversal of the payment names, or `null` when the payment
+ * did not go through Comgate (comgate/0002, 0006): its card row must carry
+ * the `comgateTransId` of an attempt the terminal approved. One sent to
+ * Comgate but settled otherwise (confirmed by hand, or paid by another
+ * method) was never charged there, and there is nothing to reverse.
+ */
+export const comgateReversalTransId = <TransId extends string>({
+  comgateTransId,
+  approvedAt,
+}: {
+  readonly comgateTransId: TransId | null
+  readonly approvedAt: TimestampMs | null
+}): TransId | null => (approvedAt === null ? null : comgateTransId)

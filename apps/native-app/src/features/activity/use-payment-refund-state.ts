@@ -2,6 +2,7 @@ import {
   deriveQerkoPaymentRefund,
   deriveRefundAvailability,
   deriveRefundOptions,
+  isCardRefundRunning,
 } from "@payky/app-shared/refund-form"
 import type { BillId } from "@payky/core/modules/bill/bill-types"
 import { eetReversalsByPaymentIdQuery } from "@payky/core/modules/eet/eet-queries"
@@ -19,10 +20,12 @@ import {
   refundLinesByPaymentIdQuery,
   refundsByPaymentIdQuery,
 } from "@payky/core/modules/refund/refund-queries"
+import { comgateReversalTransId } from "@payky/core/modules/refund/refund-switchio-utils"
 import type {
   FiatCurrency,
   NonNegativeInteger,
 } from "@payky/core/modules/shared/schema"
+import { useComgateReachable } from "../../hooks/use-comgate-reachable.ts"
 import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useIsSwitchioInstalled } from "../../hooks/use-is-switchio-installed.ts"
 
@@ -71,6 +74,7 @@ export function usePaymentRefundState({
   readonly paymentMethodKinds: ReadonlyArray<string>
 }) {
   const switchioInstalled = useIsSwitchioInstalled()
+  const comgateReachable = useComgateReachable()
   const refunds = useEvoluQuery(refundsByPaymentIdQuery(payment.id)).data
   const refundLines = useEvoluQuery(
     refundLinesByPaymentIdQuery(payment.id)
@@ -109,6 +113,19 @@ export function usePaymentRefundState({
     switchioSource !== undefined &&
     switchioSource.refundId !== null &&
     switchioInstalled
+  // A payment that went through Comgate goes back to the card only as a
+  // reversal of all of it, from a device that reaches Comgate, and not once
+  // Comgate said it can no longer reverse it (comgate/0006).
+  const comgatePayment =
+    switchioSource !== undefined &&
+    comgateReversalTransId(switchioSource) !== null
+  const comgateReversible =
+    comgatePayment &&
+    comgateReachable &&
+    refunds.length === 0 &&
+    !switchioAttempts.some(
+      ({ failureReason }) => failureReason === "notReversible"
+    )
   const availability = deriveRefundAvailability({
     payment,
     excess,
@@ -134,12 +151,12 @@ export function usePaymentRefundState({
     qerkoPaymentRefundable: qerkoPaymentRefundAmount !== null,
     qerkoTerminalRefundable,
     switchioRefundable,
+    comgateReversible,
   })
-  // A refund to the card the terminal has not settled: another one could
-  // refund the card twice, so the actions refuse it (qerko/0004, refund/0007).
-  const cardAttemptRunning =
-    qerkoAttempts.some(({ status }) => status !== "failed") ||
-    switchioAttempts.some(({ status }) => status !== "failed")
+  const cardAttemptRunning = isCardRefundRunning([
+    ...qerkoAttempts,
+    ...switchioAttempts,
+  ])
 
   return {
     refunds,
@@ -149,6 +166,7 @@ export function usePaymentRefundState({
     qerkoAttempts,
     switchioSource,
     switchioAttempts,
+    comgatePayment,
     options,
     cardAttemptRunning,
   }

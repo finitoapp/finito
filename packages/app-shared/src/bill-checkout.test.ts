@@ -50,6 +50,7 @@ const account = (
   ibanCurrency: kind === "iban" ? currency : null,
   cashRegisterCurrency: kind === "cashRegister" ? currency : null,
   cardCurrency: kind === "cardSwitchio" ? currency : null,
+  cardProtocol: null,
   qerkoTerminalCurrency: kind === "qerkoTerminal" ? currency : null,
   qerkoPaymentCurrency: kind === "qerkoPayment" ? currency : null,
   lightningAddress:
@@ -69,6 +70,7 @@ describe("deriveBillCheckout", () => {
       currency: "CZK",
       paymentAccounts,
       cardTerminalLinked: true,
+      comgateReachable: false,
       qerkoRestaurantPaired: true,
     })
 
@@ -115,6 +117,7 @@ describe("deriveBillCheckout", () => {
         currency: "CZK",
         paymentAccounts: accounts,
         cardTerminalLinked,
+        comgateReachable: false,
         qerkoRestaurantPaired,
       })
     // A browser without a paired Qerko restaurant shows only cash.

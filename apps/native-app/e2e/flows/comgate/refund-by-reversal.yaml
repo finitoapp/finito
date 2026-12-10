@@ -1,0 +1,57 @@
+# A Comgate payment refunded whole before the terminal's closing: Comgate
+# reverses it (comgate/0006), and the payment shows the refund back to the
+# card.
+appId: ${APP_ID}
+tags: [comgate]
+---
+- runFlow:
+    file: ../../subflows/seed-onboarding.yaml
+    env:
+      QUERY: fiatCurrency=CZK
+- runFlow:
+    file: ../../subflows/enable-comgate.yaml
+    env:
+      LOGIN: E2E-REVERSAL
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: ""
+      TEXT: ${output.t["home.pay"]}
+- runFlow: ../../subflows/pay-by-card.yaml
+- extendedWaitUntil:
+    visible:
+      id: payment-paid-panel
+    timeout: 20000
+- tapOn: ${output.t["paymentWait.detail"]}
+- extendedWaitUntil:
+    visible: ${output.t["paymentDetail.title"]}
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["paymentDetail.refunds.action"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["paymentDetail.refunds.action"]}
+- extendedWaitUntil:
+    visible: ${output.t["refund.dialog.method.label"]}
+    timeout: 15000
+- tapOn: ${output.t["refund.dialog.method.cardComgate"]}
+# A Comgate payment goes back to the card only whole, as a reversal.
+- extendedWaitUntil:
+    visible: ${output.t["refund.outcome.reversal"]}
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      PATTERN: '${output.re(output.t["refund.dialog.confirm"]).replace("\\{amount\\}", ".*5\\.90.*")}'
+- extendedWaitUntil:
+    visible: ${output.t["refund.switchio.done"]}
+    timeout: 15000
+# Back on the payment: refunded to the card, nothing left to refund.
+- extendedWaitUntil:
+    visible: ${output.t["paymentDetail.refunds.title"]}
+    timeout: 15000
+- assertVisible: '${output.re(output.t["paymentDetail.refunds.method.cardSwitchio"])} · .*'
+- assertNotVisible: ${output.t["paymentDetail.refunds.action"]}

@@ -1,0 +1,33 @@
+# A closure on a terminal Comgate reports busy (HTTP 503, "Terminal busy"):
+# nothing is recorded and the screen says to try again later (comgate/0007).
+appId: ${APP_ID}
+tags: [comgate]
+---
+- runFlow:
+    file: ../../subflows/seed-onboarding.yaml
+    env:
+      QUERY: fiatCurrency=CZK
+- runFlow:
+    file: ../../subflows/enable-comgate.yaml
+    env:
+      LOGIN: E2E-BUSY
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: settings/card-closure
+      TEXT: '${output.re(output.tv("settings.cardClosure.comgate.title", { terminal: "E2E-BUSY" }))}'
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.cardClosure.action"]}
+- extendedWaitUntil:
+    visible: ${output.t["settings.cardClosure.confirm.title"]}
+    timeout: 15000
+- tapOn:
+    text: ${output.t["settings.cardClosure.action"]}
+    below: ${output.t["settings.cardClosure.confirm.description"]}
+- extendedWaitUntil:
+    visible: ${output.t["settings.cardClosure.comgate.error.busy"]}
+    timeout: 15000
+- assertNotVisible: ${output.t["settings.cardClosure.detail.title"]}
+- assertVisible: ${output.t["settings.cardClosure.thisTerminal.never"]}

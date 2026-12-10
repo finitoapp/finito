@@ -2,9 +2,11 @@ import type {
   AppBackgroundJob,
   BackgroundJob,
   CashuBackgroundJob,
+  ComgateBackgroundJob,
 } from "./background-job-types.ts"
 import { createBusinessSitePublishJob } from "./jobs/business-site-publish-job.ts"
 import { startCashuAccountSyncJob } from "./jobs/cashu-account-sync-job.ts"
+import { startComgateTerminalSyncJob } from "./jobs/comgate-terminal-sync-job.ts"
 import { startEetCertificateExpiryJob } from "./jobs/eet-certificate-expiry-job.ts"
 import { startEetReportingJob } from "./jobs/eet-reporting-job.ts"
 import { startFioAccountTransactionSyncJob } from "./jobs/fio-account-transaction-sync-job.ts"
@@ -78,3 +80,13 @@ export const businessSiteBackgroundJobs = (
 ): ReadonlyArray<AppBackgroundJob> => [
   createBusinessSitePublishJob({ sitesUrl }),
 ]
+
+/**
+ * The job that settles card payments waiting on a Comgate terminal
+ * (comgate/0005). Comgate answers no browser, so only Finito's APK mounts
+ * it, apart from the others, and never for a demo account, which reaches no
+ * outside service. Payky and the CLI do not run it.
+ */
+export const comgateBackgroundJobs = [
+  startComgateTerminalSyncJob,
+] satisfies ReadonlyArray<ComgateBackgroundJob>

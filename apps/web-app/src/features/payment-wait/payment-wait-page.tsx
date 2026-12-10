@@ -14,7 +14,10 @@ import { buildCashuPaymentUri } from "@payky/core/cashu/cashu-payment-request"
 import { createQerkoPaymentQrPayload } from "@payky/core/integrations/qerko/qerko-client"
 import { enabledPaymentMethodAccountsQuery } from "@payky/core/modules/account/account-queries"
 import type { BankQrFormat } from "@payky/core/modules/account/account-types"
-import { cardTerminalOpensItself } from "@payky/core/modules/account/account-utils"
+import {
+  cardSwitchioProtocol,
+  cardTerminalOpensItself,
+} from "@payky/core/modules/account/account-utils"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
 import { getPaymentMethodOrder } from "@payky/core/modules/app-settings/app-settings-utils"
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
@@ -129,6 +132,7 @@ const cardPaymentErrorKeys = {
   PaymentNotFound: "paymentWait.cardPaid.error.generic",
   PaymentNotPayable: "paymentWait.cardPaid.error.notPayable",
   CardSwitchioAccountNotFound: "paymentWait.cardPaid.error.generic",
+  CardSwitchioNotEcr: "paymentWait.cardPaid.error.notEcr",
   AccountCurrencyMismatch: "paymentWait.cardPaid.error.generic",
   SwitchioAttemptUnresolved: "paymentWait.cardPaid.error.unreadable",
   SwitchioUnavailable: "paymentWait.cardPaid.error.unavailable",
@@ -364,11 +368,15 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
 
     // The SwitchioPay terminal is driven through Android intents, so the
     // method only exists inside the native app — offering it in a browser or
-    // PWA would render a tab whose only button can never work.
+    // PWA would render a tab whose only button can never work. An account on
+    // the `comgate` protocol is Finito's alone: Payky never launches
+    // SwitchioPay for it (comgate/0001).
     const enabledCardAccount = isCardTerminalLinked()
       ? enabledPaymentMethodAccounts.find(
           (account) =>
             account.kind === "cardSwitchio" &&
+            cardSwitchioProtocol({ protocol: account.cardProtocol }) ===
+              "ecr" &&
             account.cardCurrency === payment?.currency
         )
       : undefined

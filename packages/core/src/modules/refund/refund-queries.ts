@@ -434,6 +434,7 @@ const cardSwitchioRefundAttemptColumns = [
   "status",
   "failureReason",
   "startedAt",
+  "comgateTransId",
 ] as const
 
 type CardSwitchioRefundAttemptRequiredColumns = {
@@ -513,7 +514,11 @@ export const cardSwitchioRefundAttemptByTransactionIdQuery = cacheQuery(
     )
 )
 
-/** The attempts one phone launched whose outcome it has not settled yet. */
+/**
+ * The attempts one phone launched through SwitchioPay whose outcome it has
+ * not settled yet. Comgate's are left out: any device asks Comgate about
+ * them ({@link openComgateRefundAttemptsQuery}).
+ */
 export const openCardSwitchioRefundAttemptsByDeviceIdQuery = cacheQuery(
   (deviceId: DeviceId) =>
     createQuery((db) =>
@@ -524,6 +529,21 @@ export const openCardSwitchioRefundAttemptsByDeviceIdQuery = cacheQuery(
         .where("isDeleted", "is not", sqliteTrue)
         .where("status", "in", ["pending", "unknown"])
         .where("transactionId", "is not", null)
+        .where("comgateTransId", "is", null)
         .$narrowType<{ transactionId: KyselyNotNull; status: KyselyNotNull }>()
     )
+)
+
+/**
+ * Every reversal on a Comgate terminal not settled yet, on any device, for
+ * the Comgate sync job (comgate/0006).
+ */
+export const openComgateRefundAttemptsQuery = createQuery((db) =>
+  db
+    .selectFrom("cardSwitchioRefundAttempt")
+    .select(["id", "status"])
+    .where("isDeleted", "is not", sqliteTrue)
+    .where("status", "in", ["pending", "unknown"])
+    .where("comgateTransId", "is not", null)
+    .$narrowType<{ status: KyselyNotNull }>()
 )

@@ -1,11 +1,16 @@
 import type { InferRow } from "@evolu/common"
 import { formatDateTime } from "@payky/app-shared/format-date"
+import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import {
   isQerkoKeyRejected,
   qerkoStepKeys,
 } from "@payky/app-shared/qerko-terminal-flow"
 import { refundMethodLabelKey } from "@payky/app-shared/refund-form"
 import { eetReversalsByPaymentIdQuery } from "@payky/core/modules/eet/eet-queries"
+import {
+  type SyncComgateCardReversalError,
+  syncComgateCardReversal,
+} from "@payky/core/modules/refund/refund-comgate-actions"
 import {
   dismissQerkoTerminalRefundAttempt,
   syncQerkoTerminalRefund,
@@ -45,6 +50,7 @@ import {
 } from "../../components/ui/card.tsx"
 import { VerticalNavRow } from "../../components/vertical-nav.tsx"
 import { useAppRun } from "../../hooks/use-app-run.ts"
+import { useComgateReachable } from "../../hooks/use-comgate-reachable.ts"
 import { useConfirm } from "../../hooks/use-confirm.ts"
 import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useRunToast } from "../../hooks/use-run-toast.ts"
@@ -117,13 +123,21 @@ export function PaymentRefunds({
             formatMinor={money}
           />
         ))}
-        {switchioAttempts.map((attempt) => (
-          <SwitchioRefundAttempt
-            key={attempt.id}
-            attempt={attempt}
-            formatMinor={money}
-          />
-        ))}
+        {switchioAttempts.map((attempt) =>
+          attempt.comgateTransId === null ? (
+            <SwitchioRefundAttempt
+              key={attempt.id}
+              attempt={attempt}
+              formatMinor={money}
+            />
+          ) : (
+            <ComgateRefundAttempt
+              key={attempt.id}
+              attempt={attempt}
+              formatMinor={money}
+            />
+          )
+        )}
         {canStartRefund ? (
           <Button
             variant="outline"
@@ -398,6 +412,16 @@ function QerkoRefundAttempt({
   )
 }
 
+const comgateSyncErrorKeys = {
+  ComgateLoginMissing: "paymentWait.comgate.error.login",
+  ComgateTerminalChanged: "refund.comgate.error.terminalChanged",
+  ComgateResultError: "paymentWait.comgate.error.unreachable",
+  ComgateUnauthorizedError: "paymentWait.comgate.error.login",
+  ComgateHttpError: "paymentWait.comgate.error.unreachable",
+  ComgateApiError: "paymentWait.comgate.error.unreachable",
+  ComgateNoResponseError: "paymentWait.comgate.error.unreachable",
+} satisfies Record<SyncComgateCardReversalError["type"], TranslationKey>
+
 type SwitchioRefundAttemptRow = InferRow<
   ReturnType<typeof cardSwitchioRefundAttemptsByPaymentIdQuery>
 >
@@ -536,6 +560,157 @@ function SwitchioRefundAttempt({
               iconStart={RotateCw}
               pending={checking}
               label={t("refund.switchio.check")}
+              onPress={() => void check()}
+            />
+          ) : null}
+          <Button
+            variant="outline"
+            label={t("refund.qerko.dismissUnresolved")}
+            onPress={() => void dismiss()}
+          />
+        </>
+      ) : null}
+    </YStack>
+  )
+}
+
+/** What staff read of a Comgate reversal Comgate refused, by its reason. */
+const comgateFailureKeys = {
+  notReversible: "refund.comgate.notReversible",
+  declined: "refund.comgate.failed",
+  cancelled: "refund.comgate.failed",
+} satisfies Record<
+  NonNullable<SwitchioRefundAttemptRow["failureReason"]>,
+  TranslationKey
+>
+
+/**
+ * A reversal on a Comgate terminal not written as a refund (comgate/0006).
+ * Any device asks Comgate about it, and the Comgate job does on its own; an
+ * unknown one is checked in Comgate's portal and dismissed. One Comgate no
+ * longer reverses says the card is out of reach: cash or outside the app
+ * remain.
+ */
+function ComgateRefundAttempt({
+  attempt,
+  formatMinor,
+}: {
+  readonly attempt: SwitchioRefundAttemptRow
+  readonly formatMinor: (value: NonNegativeInteger) => string
+}) {
+  const { t } = useTranslation()
+  const runToast = useRunToast()
+  const toast = useToast()
+  const confirm = useConfirm()
+  const comgateReachable = useComgateReachable()
+  const [checking, setChecking] = useState(false)
+
+  const dismiss = async () => {
+    if (attempt.status === "pending") {
+      const confirmed = await confirm({
+        title: t("refund.switchio.dismissPending.title"),
+        description: t("refund.comgate.dismissPending.description"),
+        confirmLabel: t("refund.switchio.dismissPending.confirm"),
+        cancelLabel: t("refund.switchio.dismissPending.cancel"),
+        variant: "destructive",
+      })
+      if (!confirmed) return
+    }
+    await runToast(async (run) => {
+      await run.ok(dismissCardSwitchioRefundAttempt(attempt.id))
+    })
+  }
+
+  const check = async () => {
+    if (checking) return
+    setChecking(true)
+    let refunded = false
+    await runToast(async (run) => {
+      const result = await run(
+        syncComgateCardReversal({ attemptId: attempt.id })
+      )
+      if (!result.ok) return comgateSyncErrorKeys[result.error.type]
+      if (result.value.status === "unresolved")
+        return "refund.comgate.unresolved"
+      refunded = result.value.status === "refunded"
+      return undefined
+    })
+    setChecking(false)
+    if (refunded) toast.success(t("refund.switchio.done"))
+  }
+
+  return (
+    <YStack
+      testID="payment-detail-comgate-refund"
+      gap={8}
+      bg="tile"
+      {...edge("block")}
+      rounded={8}
+      px={12}
+      py={8}
+    >
+      <Text
+        fontSize={fontSize.sm}
+        lineHeight={fontSize.sm}
+        fontWeight={fontWeight.semibold}
+      >
+        {t("refund.comgate.pending")} ·{" "}
+        {formatMinor(
+          NonNegativeInteger(attempt.amount + (attempt.tipAmount ?? 0))
+        )}
+      </Text>
+      {attempt.status === "pending" ? (
+        <>
+          <XStack items="center" gap={8}>
+            <ActivityIndicator />
+            <Text
+              fontSize={fontSize.sm}
+              lineHeight={fontSize.sm}
+              color="muted-foreground"
+            >
+              {t("refund.comgate.waiting")}
+            </Text>
+          </XStack>
+          <Button
+            variant="outline"
+            label={t("refund.qerko.dismissUnresolved")}
+            onPress={() => void dismiss()}
+          />
+        </>
+      ) : null}
+      {attempt.status === "failed" ? (
+        <>
+          <Text
+            fontSize={fontSize.sm}
+            lineHeight={fontSize.sm}
+            fontWeight={fontWeight.medium}
+            color="destructive"
+          >
+            {t(comgateFailureKeys[attempt.failureReason ?? "declined"])}
+          </Text>
+          <Button
+            variant="outline"
+            label={t("refund.qerko.dismiss")}
+            onPress={() => void dismiss()}
+          />
+        </>
+      ) : null}
+      {attempt.status === "unknown" ? (
+        <>
+          <Text
+            fontSize={fontSize.sm}
+            lineHeight={fontSize.sm}
+            fontWeight={fontWeight.medium}
+            color="destructive"
+          >
+            {t("refund.comgate.unresolved")}
+          </Text>
+          {comgateReachable ? (
+            <Button
+              variant="outline"
+              iconStart={RotateCw}
+              pending={checking}
+              label={t("refund.comgate.check")}
               onPress={() => void check()}
             />
           ) : null}

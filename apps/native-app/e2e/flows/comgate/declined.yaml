@@ -1,0 +1,32 @@
+# 13.00 is a payment the mock's terminal declines (fakeComgateAmounts): the
+# attempt settles with Comgate's reason, which the card tab shows, and the
+# payment stays unpaid, ready to be sent again.
+appId: ${APP_ID}
+tags: [comgate]
+---
+- runFlow:
+    file: ../../subflows/seed-onboarding.yaml
+    env:
+      QUERY: fiatCurrency=CZK
+- runFlow:
+    file: ../../subflows/enable-comgate.yaml
+    env:
+      LOGIN: E2E-DECLINED
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: ""
+      TEXT: ${output.t["home.pay"]}
+- runFlow:
+    file: ../../subflows/pay-by-card.yaml
+    env:
+      AMOUNT: "13"
+- extendedWaitUntil:
+    visible: '${output.re(output.tv("paymentWait.comgate.declined", { reason: "Declined" }))}'
+    timeout: 20000
+- assertNotVisible:
+    id: payment-paid-panel
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: ${output.t["paymentWait.comgate.action"]}

@@ -1,0 +1,67 @@
+# 15.00 is a payment whose answer the mock loses (fakeComgateAmounts): an
+# unknown outcome (comgate/0003). The card tab names the reference to look up
+# in Comgate's portal, sending it again asks first, and staff then confirm it
+# by hand (payment/0035), which the card settings allow here.
+appId: ${APP_ID}
+tags: [comgate]
+---
+- runFlow:
+    file: ../../subflows/seed-onboarding.yaml
+    env:
+      QUERY: fiatCurrency=CZK
+- runFlow:
+    file: ../../subflows/enable-comgate.yaml
+    env:
+      LOGIN: E2E-UNKNOWN
+- scrollUntilVisible:
+    element:
+      id: ${output.re(output.t["settings.cardSwitchioAccount.manualConfirm.label"])}
+    centerElement: true
+- runFlow:
+    file: ../../subflows/tap-id.yaml
+    env:
+      LABEL: ${output.t["settings.cardSwitchioAccount.manualConfirm.label"]}
+- runFlow:
+    file: ../../subflows/assert-checked.yaml
+    env:
+      LABEL: ${output.t["settings.cardSwitchioAccount.manualConfirm.label"]}
+      CHECKED: "true"
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: ""
+      TEXT: ${output.t["home.pay"]}
+- runFlow:
+    file: ../../subflows/pay-by-card.yaml
+    env:
+      AMOUNT: "15"
+- extendedWaitUntil:
+    visible: '${output.re(output.t["paymentWait.comgate.unknown"].split("{refId}")[0])}.*'
+    timeout: 20000
+- assertNotVisible:
+    id: payment-paid-panel
+# Sending it again asks first; the staff go back instead.
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["paymentWait.comgate.retry"]}
+- extendedWaitUntil:
+    visible: ${output.t["paymentWait.comgate.retryUnresolved.title"]}
+    timeout: 15000
+- tapOn: ${output.t["paymentWait.comgate.retryUnresolved.cancel"]}
+- assertNotVisible: ${output.t["paymentWait.comgate.retryUnresolved.title"]}
+- assertVisible: '${output.re(output.t["paymentWait.comgate.unknown"].split("{refId}")[0])}.*'
+# The portal shows it paid: confirmed by hand.
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["paymentWait.cardManual.action"]}
+- extendedWaitUntil:
+    visible: ${output.t["paymentWait.cardManual.confirm.title"]}
+    timeout: 15000
+- tapOn: ${output.t["paymentWait.cardManual.confirm.confirm"]}
+- extendedWaitUntil:
+    visible:
+      id: payment-paid-panel
+    timeout: 20000
+- assertVisible: ${output.t["paymentWait.paid"]}
