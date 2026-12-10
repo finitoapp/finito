@@ -106,6 +106,32 @@ describe("landing deployment", () => {
     ).toBe(true)
   })
 
+  // Getting started is Finito's alone (landing/0021), and the two guides it
+  // took over send their readers to its sections, in their language.
+  test("serves getting started at Finito's addresses only, where its guides were too", () => {
+    expect(siteDocuments(landingSites.finito.paths)).toContain("start")
+    expect(siteDocuments(landingSites.payky.paths)).not.toContain("start")
+    expect(
+      landingConfig.rewrites
+        .filter((rewrite) => rewrite.destination.startsWith("/landing-start-"))
+        .map((rewrite) => rewrite.source)
+    ).toEqual(["/zaciname", "/en/zaciname", "/sk/zaciname"])
+    expect(landingConfig.redirects).toEqual(
+      expect.arrayContaining([
+        {
+          source: "/napoveda/prvni-spusteni",
+          destination: "/zaciname#podnik",
+          permanent: true,
+        },
+        {
+          source: "/en/napoveda/prvni-platba",
+          destination: "/en/zaciname#platba",
+          permanent: true,
+        },
+      ])
+    )
+  })
+
   test.each([
     ["finito.fit", "https://app.finito.fit"],
     ["www.finito.fit", "https://app.finito.fit"],

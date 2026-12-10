@@ -2,8 +2,7 @@ import { useEventListener } from "@dedalik/use-react"
 import { rememberInstallLanguage } from "@payky/web-shared/landing-redirect"
 import { type LucideIcon, PlayIcon } from "lucide-react"
 import { buttonVariants } from "@/components/ui/button.tsx"
-import { landingAppEntryUrl, landingHelpPaths } from "@/core/landing-site.ts"
-import { helpGuidePaths } from "@/features/help/help-guides.ts"
+import { landingAppEntryUrl, landingStartPaths } from "@/core/landing-site.ts"
 import { LandingContactForm } from "@/features/landing/landing-contact-form.tsx"
 import { Glow, Reveal } from "@/features/landing/landing-parts.tsx"
 import { useLandingTranslation } from "@/features/landing/landing-translation.ts"
@@ -122,13 +121,13 @@ function GetTheApp() {
         {t("landing.closing.get.title")}
       </h2>
       <LandingWaysIn className="justify-center" />
-      {/* Finito's help center explains each way in (landing/0018). */}
-      {landingHelpPaths === undefined ? null : (
+      {/* Finito's getting started goes on from here to the first payment (landing/0021). */}
+      {landingStartPaths === undefined ? null : (
         <a
-          href={helpGuidePaths("instalace")[language]}
+          href={landingStartPaths[language]}
           className="font-semibold text-(--landing-ink) hover:underline"
         >
-          {t("landing.help.install")}
+          {t("landing.start.link")}
         </a>
       )}
     </div>

@@ -9,9 +9,9 @@ const enText = appTexts("en")
 
 /** The recovery phrase, and opening the account on another device (account/0008). */
 export const zalohaUctu: HelpGuide = {
-  category: "start",
+  category: "account",
   updated: "2026-12-09",
-  related: ["instalace", "prvni-spusteni"],
+  related: ["instalace"],
   content: {
     cs: {
       title: "Záloha účtu a přechod na nový telefon",

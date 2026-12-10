@@ -21,8 +21,8 @@ describe("help search", () => {
   })
 
   test("ranks a guide named by the query before one mentioning it", () => {
-    const { guides } = searchHelp(cs, "fio")
-    expect(guides[0]?.href).toBe("/napoveda/fio-banka")
+    const { guides } = searchHelp(cs, "statistiky")
+    expect(guides[0]?.href).toBe("/napoveda/statistiky")
     expect(guides.length).toBeGreaterThan(1)
   })
 

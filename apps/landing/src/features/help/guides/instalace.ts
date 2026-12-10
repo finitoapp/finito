@@ -6,9 +6,9 @@ const en = appLabels("en")
 
 /** Where to get the app on each kind of device (landing/0016). */
 export const instalace: HelpGuide = {
-  category: "start",
+  category: "account",
   updated: "2026-12-09",
-  related: ["prvni-spusteni", "zaloha-uctu"],
+  related: ["zaloha-uctu"],
   content: {
     cs: {
       title: "Jak nainstalovat {appName} na telefon, tablet a počítač",
@@ -49,7 +49,7 @@ export const instalace: HelpGuide = {
                   text: "Klepněte na Instalovat a po instalaci na Otevřít.",
                 },
                 {
-                  text: "Pokračujte [prvním spuštěním](prvni-spusteni): založíte podnik, nebo otevřete účet, který už máte.",
+                  text: "Pokračujte [prvním spuštěním](zaciname#podnik): založíte podnik, nebo otevřete účet, který už máte.",
                 },
               ],
             },
@@ -159,7 +159,7 @@ export const instalace: HelpGuide = {
                   text: "Ťuknite na Inštalovať a po inštalácii na Otvoriť.",
                 },
                 {
-                  text: "Pokračujte [prvým spustením](prvni-spusteni): založíte podnik alebo otvoríte účet, ktorý už máte.",
+                  text: "Pokračujte [prvým spustením](zaciname#podnik): založíte podnik alebo otvoríte účet, ktorý už máte.",
                 },
               ],
             },
@@ -267,7 +267,7 @@ export const instalace: HelpGuide = {
                 },
                 { text: "Tap Install, and Open once it is installed." },
                 {
-                  text: "Go on with [the first start](prvni-spusteni): set up your business, or open the account you already have.",
+                  text: "Go on with [the first start](zaciname#podnik): set up your business, or open the account you already have.",
                 },
               ],
             },

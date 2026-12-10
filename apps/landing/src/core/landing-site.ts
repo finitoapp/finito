@@ -37,6 +37,8 @@ export const landingTerminalPaths = landingSite.paths.terminal
 export const landingCertificatePaths = landingSite.paths.certificate
 /** The help center's index, Finito's only (landing/0018). */
 export const landingHelpPaths = landingSite.paths.help
+/** Getting started, Finito's only (landing/0021). */
+export const landingStartPaths = landingSite.paths.start
 
 /**
  * Where the landing's ways into the web app lead, in the page's language

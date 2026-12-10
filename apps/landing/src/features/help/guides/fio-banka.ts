@@ -11,7 +11,7 @@ const enText = appTexts("en")
 export const fioBanka: HelpGuide = {
   category: "payments",
   updated: "2026-12-09",
-  related: ["moneta-money-bank", "prvni-platba"],
+  related: ["moneta-money-bank"],
   content: {
     cs: {
       title: "Propojení s Fio bankou",

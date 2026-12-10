@@ -11,10 +11,15 @@ import {
   SearchIcon,
   ShieldCheckIcon,
   SlidersHorizontalIcon,
+  SmartphoneIcon,
   UsersIcon,
 } from "lucide-react"
 import { Fragment, type MouseEvent, useMemo, useState } from "react"
-import { landingPaths, landingSite } from "@/core/landing-site.ts"
+import {
+  landingPaths,
+  landingSite,
+  landingStartPaths,
+} from "@/core/landing-site.ts"
 import { fillLandingCopy } from "@/core/landing-sites.ts"
 import {
   type HelpBlock,
@@ -55,11 +60,28 @@ const linkMark = /^\[([^\]]+)\]\(([^)\s]+)\)$/u
 const linkClassName =
   "font-semibold text-(--landing-ink) underline-offset-4 hover:underline"
 
+/** A link's target: a guide's slug, getting started and its section, or an address. */
+function linkHref(target: string, language: Language): string {
+  if (isHelpSlug(target)) return helpGuidePaths(target)[language]
+  const [page, section] = target.split("#")
+  if (page === "zaciname" && landingStartPaths !== undefined) {
+    return `${landingStartPaths[language]}${section === undefined ? "" : `#${section}`}`
+  }
+  return target
+}
+
 /**
  * A guide's text with its marks: an app label in bold, as the app shows it,
- * and a link to another guide in the page's language or to an address.
+ * and a link to another guide or to getting started in the page's language,
+ * or to an address. Getting started marks its labels its own way.
  */
-function HelpText({ text }: { readonly text: string }) {
+export function HelpText({
+  text,
+  labelClassName = "font-bold text-foreground",
+}: {
+  readonly text: string
+  readonly labelClassName?: string
+}) {
   const { language } = useLandingTranslation()
   const fill = useFill()
   return fill(text)
@@ -71,15 +93,13 @@ function HelpText({ text }: { readonly text: string }) {
       if (link === null) {
         return (
           // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one fixed string.
-          <strong key={index} className="font-bold text-foreground">
+          <strong key={index} className={labelClassName}>
             {part.slice(2, -2)}
           </strong>
         )
       }
       const [, label = "", target = ""] = link
-      const href = isHelpSlug(target)
-        ? helpGuidePaths(target)[language]
-        : target
+      const href = linkHref(target, language)
       return (
         // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one fixed string.
         <a key={index} href={href} className={linkClassName}>
@@ -342,10 +362,10 @@ function SectionLinks({
 }
 
 const categoryLooks = {
-  start: {
-    name: "landing.help.start",
-    lead: "landing.help.start.lead",
-    icon: PlayIcon,
+  account: {
+    name: "landing.help.account",
+    lead: "landing.help.account.lead",
+    icon: SmartphoneIcon,
   },
   selling: {
     name: "landing.help.selling",
@@ -413,98 +433,68 @@ function useHelpCategories(): ReadonlyArray<HelpCategoryLinks> {
   }))
 }
 
-/** Getting started read in order, one guide after another (landing/0018). */
-const startSeries = helpSlugs.filter(
-  (slug) => helpGuides[slug].category === "start"
-)
-
 const labelClassName =
   "px-2 text-xs font-bold tracking-[0.04em] text-muted-foreground uppercase"
 
 /**
- * Every guide: getting started as numbered steps, then the other categories,
- * the open guide's unfolded.
+ * Every guide by its category, the open guide's unfolded, under the way to
+ * getting started, which is a page of its own (landing/0021).
  */
 function GuideTree({ current }: { readonly current: HelpSlug }) {
   const { language, t } = useLandingTranslation()
-  const fill = useFill()
   const categories = useHelpCategories()
   return (
     <nav
       aria-label={t("landing.help.all")}
       className="flex flex-col gap-1 text-sm"
     >
-      <p className={cn(labelClassName, "mb-1")}>{t("landing.help.start")}</p>
-      <ol className="flex flex-col gap-0.5">
-        {startSeries.map((slug, index) => (
-          <li key={slug}>
-            <a
-              href={helpGuidePaths(slug)[language]}
-              aria-current={slug === current ? "page" : undefined}
-              className={cn(
-                "flex items-center gap-2.5 rounded-[10px] px-2 py-1.5 transition-colors",
-                slug === current
-                  ? "bg-accent font-bold"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <span
+      {landingStartPaths === undefined ? null : (
+        <a
+          href={landingStartPaths[language]}
+          className="mb-4 flex items-center gap-2.5 rounded-[10px] bg-accent px-2 py-2 font-bold transition-colors hover:bg-accent/70"
+        >
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+            <PlayIcon aria-hidden="true" className="size-3" />
+          </span>
+          {t("landing.menu.start")}
+        </a>
+      )}
+      <p className={cn(labelClassName, "mb-1")}>{t("landing.help.topics")}</p>
+      {categories.map(({ category, links }) => (
+        <details
+          key={category}
+          open={category === helpGuides[current].category}
+          className="group/category"
+        >
+          <summary className="flex cursor-pointer list-none items-center justify-between rounded-[10px] px-2 py-1.5 font-semibold transition-colors hover:bg-muted [&::-webkit-details-marker]:hidden">
+            {t(categoryLooks[category].name)}
+            <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
+              {links.length}
+              <ChevronDownIcon
+                aria-hidden="true"
+                className="size-3.5 -rotate-90 transition-transform group-open/category:rotate-0"
+              />
+            </span>
+          </summary>
+          <div className="flex flex-col pb-1.5">
+            {links.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                aria-current={link.slug === current ? "page" : undefined}
                 className={cn(
-                  "flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-extrabold",
-                  slug === current
-                    ? "bg-primary text-primary-foreground"
-                    : "text-foreground ring-[1.5px] ring-border ring-inset"
+                  "rounded-lg py-1.5 pr-2 pl-4 transition-colors",
+                  link.slug === current
+                    ? "bg-accent font-bold shadow-[inset_3px_0_0_var(--primary)]"
+                    : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                {index + 1}
-              </span>
-              <span className="leading-snug">
-                {fill(helpGuides[slug].content[language].title)}
-              </span>
-            </a>
-          </li>
-        ))}
-      </ol>
-      <p className={cn(labelClassName, "mt-5 mb-1")}>
-        {t("landing.help.otherTopics")}
-      </p>
-      {categories
-        .filter(({ category }) => category !== "start")
-        .map(({ category, links }) => (
-          <details
-            key={category}
-            open={category === helpGuides[current].category}
-            className="group/category"
-          >
-            <summary className="flex cursor-pointer list-none items-center justify-between rounded-[10px] px-2 py-1.5 font-semibold transition-colors hover:bg-muted [&::-webkit-details-marker]:hidden">
-              {t(categoryLooks[category].name)}
-              <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
-                {links.length}
-                <ChevronDownIcon
-                  aria-hidden="true"
-                  className="size-3.5 -rotate-90 transition-transform group-open/category:rotate-0"
-                />
-              </span>
-            </summary>
-            <div className="flex flex-col pb-1.5">
-              {links.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  aria-current={link.slug === current ? "page" : undefined}
-                  className={cn(
-                    "rounded-lg py-1.5 pr-2 pl-4 transition-colors",
-                    link.slug === current
-                      ? "bg-accent font-bold shadow-[inset_3px_0_0_var(--primary)]"
-                      : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  {link.title}
-                </a>
-              ))}
-            </div>
-          </details>
-        ))}
+                {link.title}
+              </a>
+            ))}
+          </div>
+        </details>
+      ))}
     </nav>
   )
 }
@@ -549,10 +539,7 @@ function Guide({ slug }: { readonly slug: HelpSlug }) {
   const position = helpSlugs.indexOf(slug)
   const previous = helpSlugs[position - 1]
   const next = helpSlugs[position + 1]
-  // A getting-started guide leads on to its next step, not the next guide.
-  const step = startSeries.indexOf(slug)
-  const nextStep = step === -1 ? undefined : startSeries[step + 1]
-  const related = guide.related.filter((other) => other !== nextStep)
+  const related = guide.related
   const active = useActiveSection(
     useMemo(
       () => article.sections.map((section) => section.id),
@@ -619,30 +606,8 @@ function Guide({ slug }: { readonly slug: HelpSlug }) {
               </li>
               <li aria-hidden="true">›</li>
               <li>{t(categoryLooks[guide.category].name)}</li>
-              {step === -1 ? null : (
-                <>
-                  <li aria-hidden="true">›</li>
-                  <li className="font-bold text-foreground">
-                    {t("landing.help.series.step")} {step + 1}/
-                    {startSeries.length}
-                  </li>
-                </>
-              )}
             </ol>
           </nav>
-          {step === -1 ? null : (
-            <div aria-hidden="true" className="flex max-w-xs gap-1.5">
-              {startSeries.map((other, index) => (
-                <span
-                  key={other}
-                  className={cn(
-                    "h-1.5 flex-1 rounded-full",
-                    index <= step ? "bg-primary" : "bg-muted"
-                  )}
-                />
-              ))}
-            </div>
-          )}
           <h1 className="text-4xl leading-[1.08] font-extrabold tracking-[-0.025em] text-balance sm:text-[2.75rem]">
             {fill(article.title)}
           </h1>
@@ -660,32 +625,6 @@ function Guide({ slug }: { readonly slug: HelpSlug }) {
         {article.sections.map((section) => (
           <GuideSection key={section.id} section={section} />
         ))}
-
-        {nextStep === undefined ? null : (
-          <a
-            href={helpGuidePaths(nextStep)[language]}
-            className="flex flex-wrap items-start gap-x-5 gap-y-4 rounded-[20px] bg-foreground px-6 py-6 text-background transition-opacity hover:opacity-95 sm:flex-nowrap sm:items-center"
-          >
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-lg font-extrabold text-primary-foreground">
-              {step + 2}
-            </span>
-            <span className="flex min-w-0 flex-1 basis-56 flex-col gap-1">
-              <span className="text-[13px] font-semibold opacity-75">
-                {t("landing.help.series.next")}
-              </span>
-              <span className="text-xl leading-snug font-bold text-balance">
-                {fill(helpGuides[nextStep].content[language].title)}
-              </span>
-              <span className="text-sm leading-relaxed text-pretty opacity-85">
-                {fill(helpGuides[nextStep].content[language].description)}
-              </span>
-            </span>
-            <span className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-primary px-5 font-bold text-primary-foreground">
-              {t("landing.help.series.continue")}
-              <ArrowRightIcon aria-hidden="true" className="size-4" />
-            </span>
-          </a>
-        )}
 
         <section className="flex flex-col gap-3.5">
           {related.length === 0 ? null : (
@@ -712,40 +651,38 @@ function Guide({ slug }: { readonly slug: HelpSlug }) {
               )
             })}
           </div>
-          {nextStep !== undefined ? null : (
-            <nav className="mt-2 grid gap-3 sm:grid-cols-2">
-              {previous === undefined ? (
-                <span className="hidden sm:block" />
-              ) : (
-                <a
-                  href={helpGuidePaths(previous)[language]}
-                  className="flex flex-col gap-0.5 rounded-[14px] px-[18px] py-3.5 ring-1 ring-border ring-inset transition-colors hover:bg-muted"
-                >
-                  <span className="text-[13px] text-muted-foreground">
-                    <span aria-hidden="true">← </span>
-                    {t("landing.help.previous")}
-                  </span>
-                  <span className="font-bold">
-                    {fill(helpGuides[previous].content[language].title)}
-                  </span>
-                </a>
-              )}
-              {next === undefined ? null : (
-                <a
-                  href={helpGuidePaths(next)[language]}
-                  className="flex flex-col gap-0.5 rounded-[14px] px-[18px] py-3.5 text-right ring-1 ring-border ring-inset transition-colors hover:bg-muted"
-                >
-                  <span className="text-[13px] text-muted-foreground">
-                    {t("landing.help.next")}
-                    <span aria-hidden="true"> →</span>
-                  </span>
-                  <span className="font-bold">
-                    {fill(helpGuides[next].content[language].title)}
-                  </span>
-                </a>
-              )}
-            </nav>
-          )}
+          <nav className="mt-2 grid gap-3 sm:grid-cols-2">
+            {previous === undefined ? (
+              <span className="hidden sm:block" />
+            ) : (
+              <a
+                href={helpGuidePaths(previous)[language]}
+                className="flex flex-col gap-0.5 rounded-[14px] px-[18px] py-3.5 ring-1 ring-border ring-inset transition-colors hover:bg-muted"
+              >
+                <span className="text-[13px] text-muted-foreground">
+                  <span aria-hidden="true">← </span>
+                  {t("landing.help.previous")}
+                </span>
+                <span className="font-bold">
+                  {fill(helpGuides[previous].content[language].title)}
+                </span>
+              </a>
+            )}
+            {next === undefined ? null : (
+              <a
+                href={helpGuidePaths(next)[language]}
+                className="flex flex-col gap-0.5 rounded-[14px] px-[18px] py-3.5 text-right ring-1 ring-border ring-inset transition-colors hover:bg-muted"
+              >
+                <span className="text-[13px] text-muted-foreground">
+                  {t("landing.help.next")}
+                  <span aria-hidden="true"> →</span>
+                </span>
+                <span className="font-bold">
+                  {fill(helpGuides[next].content[language].title)}
+                </span>
+              </a>
+            )}
+          </nav>
         </section>
 
         <ContactCard className="lg:hidden" />
@@ -785,7 +722,6 @@ export function HelpGuidePage({
 /** What people come to the help center for most, each to its guide. */
 const commonTasks = [
   ["landing.help.task.install", "instalace"],
-  ["landing.help.task.firstPayment", "prvni-platba"],
   ["landing.help.task.fio", "fio-banka"],
   ["landing.help.task.eet", "nastaveni-eet"],
   ["landing.help.task.refund", "vraceni-penez"],
@@ -933,7 +869,6 @@ function Topic({ category, links }: HelpCategoryLinks) {
 
 function Index() {
   const { language, t } = useLandingTranslation()
-  const fill = useFill()
   const categories = useHelpCategories()
 
   return (
@@ -966,41 +901,31 @@ function Index() {
         </div>
       </section>
 
-      <section
-        className={cn(pageClassName, "flex flex-col gap-4 pt-12 sm:pt-14")}
-      >
-        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <h2 className="text-[1.75rem] font-bold tracking-[-0.02em]">
-            {t("landing.help.start")}
-          </h2>
-          <p className="text-[15px] text-muted-foreground">
-            {t("landing.help.start.lead")}
-          </p>
-        </div>
-        <ol className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0 lg:pb-0">
-          {startSeries.map((slug, index) => {
-            const article = helpGuides[slug].content[language]
-            return (
-              <li key={slug} className="w-60 shrink-0 snap-start lg:w-auto">
-                <a
-                  href={helpGuidePaths(slug)[language]}
-                  className="flex h-full flex-col gap-1.5 rounded-2xl bg-muted p-4 transition-colors hover:bg-accent"
-                >
-                  <span className="mb-1.5 flex size-7 items-center justify-center rounded-full bg-foreground text-[13px] font-extrabold text-background">
-                    {index + 1}
-                  </span>
-                  <span className="leading-snug font-bold text-balance">
-                    {fill(article.title)}
-                  </span>
-                  <span className="line-clamp-3 text-[13px] leading-normal text-muted-foreground">
-                    {fill(article.description)}
-                  </span>
-                </a>
-              </li>
-            )
-          })}
-        </ol>
-      </section>
+      {/* Getting started is a page of its own, led to from here (landing/0021). */}
+      {landingStartPaths === undefined ? null : (
+        <section className={cn(pageClassName, "pt-12 sm:pt-14")}>
+          <a
+            href={landingStartPaths[language]}
+            className="flex flex-wrap items-center gap-x-6 gap-y-4 rounded-3xl bg-accent px-6 py-6 transition-colors hover:bg-accent/70 sm:flex-nowrap sm:px-8"
+          >
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+              <PlayIcon aria-hidden="true" className="size-5" />
+            </span>
+            <span className="flex min-w-0 flex-1 basis-64 flex-col gap-1">
+              <span className="text-xl font-extrabold tracking-[-0.01em] text-balance">
+                {t("landing.help.startBand.title")}
+              </span>
+              <span className="text-[15px] leading-relaxed text-pretty text-muted-foreground">
+                {t("landing.help.startBand.body")}
+              </span>
+            </span>
+            <span className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-foreground px-5 font-bold text-background">
+              {t("landing.menu.start")}
+              <ArrowRightIcon aria-hidden="true" className="size-4" />
+            </span>
+          </a>
+        </section>
+      )}
 
       <section
         className={cn(pageClassName, "flex flex-col gap-5 pt-12 sm:pt-14")}
@@ -1009,11 +934,9 @@ function Index() {
           {t("landing.help.topics")}
         </h2>
         <div className="grid gap-x-10 sm:grid-cols-2 sm:gap-y-2 lg:grid-cols-3 lg:gap-y-10">
-          {categories
-            .filter(({ category }) => category !== "start")
-            .map((topic) => (
-              <Topic key={topic.category} {...topic} />
-            ))}
+          {categories.map((topic) => (
+            <Topic key={topic.category} {...topic} />
+          ))}
         </div>
       </section>
 
@@ -1047,7 +970,7 @@ function Index() {
   )
 }
 
-/** The help center's index: a search, getting started and the topics (landing/0018). */
+/** The help center's index: a search, the way to getting started and the topics (landing/0018, landing/0021). */
 export function HelpIndexPage({ language }: { readonly language: Language }) {
   return (
     <LandingShell language={language} paths={helpIndexPaths()}>

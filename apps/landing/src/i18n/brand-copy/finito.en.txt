@@ -394,10 +394,16 @@ landing.help.meta.title
 Finito help: step-by-step guides
 
 landing.help.meta.description
-Guides to Finito: installing it, the first payment, selling on bills and tables, items and VAT, tips, bitcoin, refunds, several devices and the PIN, statistics, Fio, MONETA, EET and backups.
+Guides to Finito: installing it, selling on bills and tables, items and VAT, tips, bitcoin, refunds, several devices and the PIN, statistics, Fio, MONETA, EET and backups.
 
 landing.help.body
 Step-by-step guides to installing, setting up and using Finito.
 
 landing.help.heading
 Finito help
+
+landing.start.meta.title
+Getting started with Finito: from installing to the first payment
+
+landing.start.meta.description
+Install Finito, set up your business, take your first QR payment and back up the account. Four steps on one page, with a payment you can try for free.

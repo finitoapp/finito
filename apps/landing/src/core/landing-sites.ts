@@ -59,6 +59,7 @@ export const landingSites = {
       terminal: true,
       certificate: true,
       help: true,
+      start: true,
     }),
     appOrigin: finitoBrand.apiBaseUrl,
     apkUrl: `${releasesUrl}/finito-release-signed.apk`,

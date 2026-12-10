@@ -1,6 +1,6 @@
 # 0020 Finito's help center explains card payments in a guide of its own
 
-Status: accepted
+Status: superseded by landing/0021
 Date: 2026-12-10
 
 ## Context

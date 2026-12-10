@@ -14,8 +14,6 @@ import { polozkyADph } from "@/features/help/guides/polozky-a-dph.ts"
 import { pomocVAplikaci } from "@/features/help/guides/pomoc-v-aplikaci.ts"
 import { prodejCastkou } from "@/features/help/guides/prodej-castkou.ts"
 import { prodejNaUcty } from "@/features/help/guides/prodej-na-ucty.ts"
-import { prvniPlatba } from "@/features/help/guides/prvni-platba.ts"
-import { prvniSpusteni } from "@/features/help/guides/prvni-spusteni.ts"
 import { spropitne } from "@/features/help/guides/spropitne.ts"
 import { statistiky } from "@/features/help/guides/statistiky.ts"
 import { stolyAPlanek } from "@/features/help/guides/stoly-a-planek.ts"
@@ -34,8 +32,6 @@ import type { Language } from "@/i18n/resources.ts"
  */
 export const helpGuides: Readonly<Record<HelpSlug, HelpGuide>> = {
   instalace,
-  "prvni-spusteni": prvniSpusteni,
-  "prvni-platba": prvniPlatba,
   "zaloha-uctu": zalohaUctu,
   "vice-podniku": vicePodniku,
   "ai-asistent": aiAsistent,

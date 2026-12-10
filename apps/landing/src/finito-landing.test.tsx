@@ -205,8 +205,8 @@ describe("Finito's landing", () => {
       "https://play.google.com/store/apps/details?id=fit.finito.app",
       "https://zapstore.dev/apps/fit.finito.app",
       "https://github.com/finitoapp/finito/releases/latest/download/finito-release-signed.apk",
-      // The help center's installation guide (landing/0018).
-      "/en/napoveda/instalace",
+      // Getting started (landing/0021).
+      "/en/zaciname",
     ])
     expect(landingSite.googlePlayUrl).toBe(
       "https://play.google.com/store/apps/details?id=fit.finito.app"
@@ -289,33 +289,53 @@ describe("Finito's landing", () => {
     )
   })
 
-  test("reads getting started as a series, each guide leading on to its next step", () => {
-    const text = (document: Parameters<typeof renderLandingDocument>[2]) =>
-      (renderLandingDocument(template, "cs", document).split("<body>")[1] ?? "")
-        .replaceAll("<!-- -->", "")
-        .replace(/<[^>]+>/gu, " ")
-    const backup = text("help/zaloha-uctu")
-    const next = helpGuides["pomoc-v-aplikaci"].content.cs.title
+  // Getting started is one page of its own (landing/0021): its four
+  // sections, the app's own labels, and the help center leading to it.
+  test("serves getting started at finito.fit/zaciname, the help center leading to it", () => {
+    const html = renderLandingDocument(template, "cs", "start")
+    const body = (html.split("<body>")[1] ?? "").replaceAll("<!-- -->", "")
 
-    expect(backup).toContain("Krok 4/5")
-    expect(backup).toMatch(
-      new RegExp(`Další krok v sérii Začínáme\\s+${next}`, "u")
+    expect(landingDocuments).toContain("start")
+    expect(html).toContain(
+      '<link rel="canonical" href="https://finito.fit/zaciname"/>'
     )
-    // Several businesses wait among the advanced topics, outside the series.
-    expect(text("help/vice-podniku")).not.toMatch(/Krok \d\/\d/u)
-    expect(text("help/vice-podniku")).toContain("Pokročilé funkce")
+    expect(html).toContain(
+      '<link rel="alternate" hrefLang="en" href="https://finito.fit/en/zaciname"/>'
+    )
+    expect(html).toContain(
+      `<title>${landingResources.cs["landing.start.meta.title"]}</title>`
+    )
+    for (const section of ["instalace", "podnik", "platba", "zaloha"]) {
+      expect(body).toContain(`id="${section}"`)
+    }
+    // The app's own labels, as the app shows them, and nothing left unfilled.
+    expect(body).toContain("Začít používat Finito")
+    expect(body).toContain("Přijal jsem převod")
+    expect(body).not.toMatch(/\{\w+\}|\*\*/u)
+    expect(renderSitemap()).toContain(
+      "<loc>https://finito.fit/sk/zaciname</loc>"
+    )
+    // The help center leads to it instead of a series of its own.
+    const index = renderLandingDocument(template, "en", "help")
+    expect(index).toContain('href="/en/zaciname"')
+    expect(index).not.toContain("prvni-platba")
+    expect(helpSlugs).not.toContain("prvni-spusteni")
+    expect(renderLandingDocument(template, "cs", "help/instalace")).toContain(
+      'href="/zaciname#podnik"'
+    )
   })
 
-  test("leads to its help center from every page's menu and footer, marked on a guide", () => {
+  test("leads to its help center and getting started from every page's menu, the help center from the footer too, marked on a guide", () => {
     for (const document of landingDocuments) {
       const body = renderLandingDocument(template, "en", document).split(
         "<body>"
       )[1]
       expect(body?.split("</header>")[0]).toContain('href="/en/napoveda"')
+      expect(body?.split("</header>")[0]).toContain('href="/en/zaciname"')
       expect(body?.split("<footer")[1]).toContain('href="/en/napoveda"')
     }
     expect(
-      renderLandingDocument(template, "en", "help/prvni-platba")
+      renderLandingDocument(template, "en", "help/vraceni-penez")
     ).toContain('href="/en/napoveda" aria-current="page"')
   })
 })

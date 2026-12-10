@@ -6,6 +6,7 @@ import {
   isLandingCertificatePath,
   isLandingEetPath,
   isLandingPrivacyPath,
+  isLandingStartPath,
   isLandingTechPath,
   isLandingTerminalPath,
   LandingLanguageSchema,
@@ -24,6 +25,7 @@ const finitoSite = createLandingSitePaths("", {
   terminal: true,
   certificate: true,
   help: true,
+  start: true,
 })
 
 test("Payky and the landing offer Payky's languages", () => {
@@ -189,13 +191,35 @@ describe("isLandingCertificatePath", () => {
   })
 })
 
+describe("isLandingStartPath", () => {
+  test.each([
+    ["/zaciname", true, "cs"],
+    ["/en/zaciname/", true, "en"],
+    ["/sk/zaciname", true, "sk"],
+    ["/napoveda", false, "cs"],
+    ["/landing/zaciname", false, "cs"],
+  ] as const)(
+    "reads %s on Finito's landing as getting started: %s, in %s",
+    (pathname, isStart, language) => {
+      expect(isLandingStartPath(pathname, finitoSite)).toBe(isStart)
+      expect(landingLanguageFromPath(pathname, finitoSite)).toBe(language)
+    }
+  )
+
+  // Only Finito's landing has the page (landing/0021).
+  test("finds no getting started on Payky's landing", () => {
+    expect(paykySite.start).toBeUndefined()
+    expect(isLandingStartPath("/landing/zaciname", paykySite)).toBe(false)
+  })
+})
+
 describe("landingHelpSlugFromPath", () => {
   test.each([
     ["/napoveda", null, "cs"],
     ["/en/napoveda/", null, "en"],
     ["/napoveda/instalace", "instalace", "cs"],
     ["/sk/napoveda/zaloha-uctu/", "zaloha-uctu", "sk"],
-    ["/en/napoveda/prvni-platba", "prvni-platba", "en"],
+    ["/en/napoveda/vraceni-penez", "vraceni-penez", "en"],
     ["/napovedaa", undefined, "cs"],
     ["/en/terminal", undefined, "en"],
   ] as const)(

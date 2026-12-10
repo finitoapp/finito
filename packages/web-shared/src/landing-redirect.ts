@@ -14,9 +14,9 @@ const installLanguageStorageKey = "payky.installLanguage"
  * (landing/0002), the EET 2.0 page (landing/0006), the page on how the app
  * works (landing/0008), the privacy policy (landing/0014) and, on Finito's
  * landing only, the card terminal documentation (landing/0015), the page
- * that sends an EET certificate from a computer to the phone (eet/0016) and
- * the help center's index, whose guides sit under it (landing/0018), Czech at
- * the bare path.
+ * that sends an EET certificate from a computer to the phone (eet/0016), the
+ * help center's index, whose guides sit under it (landing/0018), and getting
+ * started (landing/0021), Czech at the bare path.
  */
 export interface LandingSitePaths {
   readonly home: Readonly<Record<Language, string>>
@@ -27,14 +27,16 @@ export interface LandingSitePaths {
   readonly terminal?: Readonly<Record<Language, string>>
   readonly certificate?: Readonly<Record<Language, string>>
   readonly help?: Readonly<Record<Language, string>>
+  readonly start?: Readonly<Record<Language, string>>
 }
 
 /**
  * The documents under `base`: `/landing` on payky.me, which the web app
  * proxies there, the domain's root on finito.fit (landing/0013). `terminal`
  * adds the card terminal documentation (landing/0015) and `certificate` the
- * EET certificate handoff at `/eet` (eet/0016) and `help` the help center at
- * `/napoveda` (landing/0018), which only Finito's landing has.
+ * EET certificate handoff at `/eet` (eet/0016), `help` the help center at
+ * `/napoveda` (landing/0018) and `start` getting started at `/zaciname`
+ * (landing/0021), which only Finito's landing has.
  */
 export const createLandingSitePaths = (
   base: "/landing" | "",
@@ -42,10 +44,12 @@ export const createLandingSitePaths = (
     terminal = false,
     certificate = false,
     help = false,
+    start = false,
   }: {
     readonly terminal?: boolean
     readonly certificate?: boolean
     readonly help?: boolean
+    readonly start?: boolean
   } = {}
 ): LandingSitePaths => ({
   home: { cs: base === "" ? "/" : base, en: `${base}/en`, sk: `${base}/sk` },
@@ -88,6 +92,15 @@ export const createLandingSitePaths = (
           cs: `${base}/napoveda`,
           en: `${base}/en/napoveda`,
           sk: `${base}/sk/napoveda`,
+        },
+      }
+    : {}),
+  ...(start
+    ? {
+        start: {
+          cs: `${base}/zaciname`,
+          en: `${base}/en/zaciname`,
+          sk: `${base}/sk/zaciname`,
         },
       }
     : {}),
@@ -232,6 +245,7 @@ export function landingLanguageFromPath(
       ...Object.entries(site.terminal ?? {}),
       ...Object.entries(site.certificate ?? {}),
       ...Object.entries(site.help ?? {}),
+      ...Object.entries(site.start ?? {}),
     ].find(([, path]) => path === normalized) ??
     Object.entries(site.help ?? {}).find(([, path]) =>
       normalized.startsWith(`${path}/`)
@@ -302,3 +316,14 @@ export const isLandingCertificatePath = (
   Object.values<string>(site.certificate).includes(
     normalizeLandingPath(pathname)
   )
+
+/**
+ * Whether `pathname` is getting started in one of its languages, which a
+ * landing without it never is (landing/0021).
+ */
+export const isLandingStartPath = (
+  pathname: string,
+  site: LandingSitePaths
+): boolean =>
+  site.start !== undefined &&
+  Object.values<string>(site.start).includes(normalizeLandingPath(pathname))

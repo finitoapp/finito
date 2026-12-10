@@ -11,7 +11,7 @@ const enText = appTexts("en")
 export const vraceniPenez: HelpGuide = {
   category: "payments",
   updated: "2026-12-10",
-  related: ["prvni-platba", "nastaveni-eet"],
+  related: ["nastaveni-eet"],
   content: {
     cs: {
       title: "Vrácení peněz a zrušení platby",

@@ -18,14 +18,14 @@ function landingPagesPlugin(brand: LandingBrand): PluginOption {
   // The EET page (landing/0006), the page on how the app works (landing/0008)
   // and the privacy policy (landing/0014) have a file of their own per
   // language, and on Finito's landing the card terminal documentation
-  // (landing/0015) and the EET certificate handoff (eet/0016), which Payky's
-  // does not serve.
+  // (landing/0015), the EET certificate handoff (eet/0016) and getting
+  // started (landing/0021), which Payky's does not serve.
   const documentFiles: Record<string, string> = {
     "eet-2-0": "-eet",
     "jak-to-funguje": "-tech",
     privacy: "-privacy",
     ...(brand === "finito"
-      ? { terminal: "-terminal", eet: "-certificate" }
+      ? { terminal: "-terminal", eet: "-certificate", zaciname: "-start" }
       : {}),
   }
   const landingPath = new RegExp(

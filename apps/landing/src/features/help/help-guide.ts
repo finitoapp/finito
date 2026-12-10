@@ -26,8 +26,6 @@ import type { Language } from "@/i18n/resources.ts"
  */
 export const helpSlugs = [
   "instalace",
-  "prvni-spusteni",
-  "prvni-platba",
   "zaloha-uctu",
   "pomoc-v-aplikaci",
   "prodej-castkou",
@@ -55,7 +53,7 @@ export type HelpSlug = (typeof helpSlugs)[number]
 
 /** The help center's categories, in the order its index shows them. */
 export const helpCategories = [
-  "start",
+  "account",
   "selling",
   "payments",
   "devices",

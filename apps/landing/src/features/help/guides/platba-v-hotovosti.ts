@@ -11,7 +11,7 @@ const enText = appTexts("en")
 export const platbaVHotovosti: HelpGuide = {
   category: "payments",
   updated: "2026-12-10",
-  related: ["prvni-platba", "spropitne", "vraceni-penez", "statistiky"],
+  related: ["spropitne", "vraceni-penez", "statistiky"],
   content: {
     cs: {
       title: "Platba v hotovosti",

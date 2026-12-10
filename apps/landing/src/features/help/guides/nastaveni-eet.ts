@@ -14,7 +14,7 @@ const enText = appTexts("en")
 export const nastaveniEet: HelpGuide = {
   category: "eet",
   updated: "2026-12-09",
-  related: ["prvni-platba", "zaloha-uctu"],
+  related: ["zaloha-uctu"],
   content: {
     cs: {
       title: "Nastavení EET",

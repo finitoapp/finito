@@ -381,10 +381,16 @@ landing.help.meta.title
 Pomoc k aplikácii Finito: návody krok za krokom
 
 landing.help.meta.description
-Návody k aplikácii Finito: inštalácia, prvá platba, predaj na účty a stoly, položky a DPH, prepitné, bitcoin, vrátenie peňazí, viac zariadení a PIN, štatistiky, Fio, MONETA, EET a záloha účtu.
+Návody k aplikácii Finito: inštalácia, predaj na účty a stoly, položky a DPH, prepitné, bitcoin, vrátenie peňazí, viac zariadení a PIN, štatistiky, Fio, MONETA, EET a záloha účtu.
 
 landing.help.body
 Návody krok za krokom, ako Finito nainštalovať, nastaviť a používať.
 
 landing.help.heading
 Pomoc k Finitu
+
+landing.start.meta.title
+Začíname s aplikáciou Finito: od inštalácie k prvej platbe
+
+landing.start.meta.description
+Nainštalujte Finito, založte podnik, prijmite prvú platbu QR kódom a zazálohujte účet. Štyri kroky na jednej stránke, platbu si vyskúšate nanečisto.
