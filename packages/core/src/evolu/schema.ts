@@ -49,6 +49,7 @@ import {
   catalogItemIndexes,
 } from "../modules/catalog-item/catalog-item.ts"
 import {
+  _closingVerified,
   closing,
   closingEntry,
   closingIndexes,
@@ -244,6 +245,8 @@ export const AppSchema = {
   cashuOperation,
   // Local-only: never synced (src/core/modules/cashu/cashu.ts).
   _cashuBookingCursor,
+  // Local-only: never synced (modules/closing/closing.ts).
+  _closingVerified,
   // Under the account's opening hours owner only (modules/opening-hours/opening-hours.ts).
   openingHours,
   openingHoursSeason,

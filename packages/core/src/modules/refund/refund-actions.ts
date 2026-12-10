@@ -20,6 +20,7 @@ import {
   upsertAccountTransactionRows,
 } from "../account-transaction/account-transaction-actions.ts"
 import { deriveCashRefundAccountTransactionId } from "../account-transaction/account-transaction-utils.ts"
+import type { ClosingId } from "../closing/closing-types.ts"
 import type { DeviceId } from "../device/device-types.ts"
 import {
   type CashRegisterAccountNotFoundError,
@@ -706,3 +707,18 @@ export const refundWholePayment =
       tipRefundId: refunds.find(({ isTip }) => isTip)?.id ?? null,
     })
   }
+
+/**
+ * Names the closing that took these refunds (closing/0009), in the press's
+ * own batch. Only the press calls it (`closing-hint-isolation.test.ts`).
+ */
+export const markRefundsClosed = (
+  evolu: EvoluDep["evolu"],
+  closingId: ClosingId,
+  refundIds: ReadonlyArray<RefundId>,
+  options: MutationOptions
+): void => {
+  for (const id of refundIds) {
+    evolu.update("refund", { id, closingId }, options)
+  }
+}

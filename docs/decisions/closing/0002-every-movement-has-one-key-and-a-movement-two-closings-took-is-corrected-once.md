@@ -59,17 +59,21 @@ payment (tax-document/0002), collision claims (payment/0004).
 
 - **An entry id from the movement alone**: at most one entry after a merge,
   but last-write-wins then hides which other closing took it.
-- **A `closingId` column on payments and refunds**: writes another module's
-  tables, and last-write-wins hides a double assignment instead of showing
-  it.
+- **A `closingId` column on payments and refunds as the truth**:
+  last-write-wins hides a double assignment instead of showing it. Such a
+  column exists now only as a hint for finding what is not closed yet
+  (closing/0009). The owning modules write it, and the entries outrank it.
 
 ## Consequences
 
 - An export of the closings sums right after a double take without
   touching a closing already exported: the correction is a row of a later
   closing.
-- The preview lists every double take (`ClosingPlan.doubleTakes`), corrected
-  or not, for the Closings tab.
+- The preview lists the double takes among the payments of closings this
+  device has not verified yet (`ClosingPlan.doubleTakes`, closing/0009). An
+  uncorrected double take keeps its closings unverified, so it stays listed
+  until its correction is booked. A closing that took a movement twice and
+  was corrected is marked on the closings list (`corrected`).
 
 ## Enforced by
 

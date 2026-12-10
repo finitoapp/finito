@@ -719,6 +719,8 @@ export const csPayment = {
   "closing.reason.documentWaits": "Čeká na doklad",
   "closing.reason.twoDocuments": "Má dva doklady",
   "closing.reason.correctionWaits": "Čeká na opravný doklad",
+  "closing.reason.underpaid": "Nedoplaceno",
+  "closing.reason.canceledWithMoney": "Zrušeno, peníze přišly",
   "closing.kind.sale": "Prodej",
   "closing.kind.refund": "Vrácení",
   "closing.kind.extraMoney": "Platba navíc",
@@ -801,6 +803,7 @@ export const csPayment = {
   "closing.detail.previous": "Předchozí uzávěrka",
   "closing.payment.title": "Uzávěrka",
   "closing.payment.in": "V uzávěrce {number}",
+  "closing.payment.inReturned": "Vrácené peníze, v uzávěrce {number}",
   "closing.payment.inCorrected": "Podruhé v uzávěrce {number}, opraveno",
   "closing.payment.inUncorrected":
     "Podruhé v uzávěrce {number}, další uzávěrka to opraví",

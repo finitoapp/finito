@@ -8,6 +8,7 @@ import {
   CashuQuoteIdSchema,
   MintUrlSchema,
 } from "../cashu/cashu-types.ts"
+import { ClosingId } from "../closing/closing-types.ts"
 import { DeviceId } from "../device/device-types.ts"
 import {
   FiatCurrencySchema,
@@ -46,6 +47,12 @@ export const payment = {
    */
   excessAcknowledgedAt: TimestampMsSchema.nullable(),
   expiresAt: TimestampMsSchema.nullable(),
+  /**
+   * The closing that took the payment's sale (closing/0009): a hint the
+   * press writes with its entries (`markSalesClosed`), so finding what is
+   * still to close is an index seek. The closing's entries stay the truth.
+   */
+  closingId: ClosingId.nullable(),
 } as const
 
 export const paymentCashRegister = {
@@ -297,6 +304,10 @@ export const paymentIndexes = ((create) => [
   // The sales statistics' cancelled-payments signal ranges over it.
   create("payment_canceledAt").on("payment").column("canceledAt"),
   create("payment_confirmedPaidAt").on("payment").column("confirmedPaidAt"),
+  // What no closing took yet, from the opening on (closing/0009).
+  create("payment_closingId_confirmedPaidAt")
+    .on("payment")
+    .columns(["closingId", "confirmedPaidAt", "isDeleted"]),
   create("paymentCashRegister_accountId")
     .on("paymentCashRegister")
     .column("accountId"),

@@ -730,6 +730,8 @@ export const viPayment = {
   "closing.reason.documentWaits": "Đang chờ chứng từ",
   "closing.reason.twoDocuments": "Có hai chứng từ",
   "closing.reason.correctionWaits": "Đang chờ chứng từ điều chỉnh",
+  "closing.reason.underpaid": "Thanh toán thiếu",
+  "closing.reason.canceledWithMoney": "Đã hủy nhưng tiền đã đến",
   "closing.kind.sale": "Bán hàng",
   "closing.kind.refund": "Hoàn tiền",
   "closing.kind.extraMoney": "Thanh toán thêm",
@@ -811,6 +813,7 @@ export const viPayment = {
   "closing.detail.previous": "Lần chốt trước",
   "closing.payment.title": "Lần chốt",
   "closing.payment.in": "Trong lần chốt {number}",
+  "closing.payment.inReturned": "Tiền đã hoàn lại, trong lần chốt {number}",
   "closing.payment.inCorrected":
     "Lần thứ hai trong lần chốt {number}, đã điều chỉnh",
   "closing.payment.inUncorrected":

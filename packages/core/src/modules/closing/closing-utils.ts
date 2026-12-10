@@ -54,6 +54,7 @@ import {
 import type {
   ClaimRow,
   ClosingListRow,
+  ClosingReads,
   DoubleTakeEntryRow,
   PaymentMovementRow,
   RefundMovementRow,
@@ -116,10 +117,24 @@ export interface PlannedEntry {
   readonly reconciliationClaimId: ReconciliationClaimId | null
   readonly correctsClosingId: ClosingId | null
   readonly content: ClosingEntryContent
+  /** The claims whose money it takes: the press marks them with its closing (closing/0009). */
+  readonly claimIds: ReadonlyArray<ReconciliationClaimId>
 }
 
-interface Movement extends PlannedEntry {
+/** A movement no entry holds yet. */
+export interface Movement extends PlannedEntry {
   readonly heldBack: HeldBackReason | null
+  /** The closing its rows name already (closing/0009): one that took it, its entry not here. */
+  readonly flagged: ClosingId | null
+}
+
+/**
+ * Money a payment brought that no sale holds (closing/0010): underpaid, or
+ * canceled after it came. `returned`: its refunds gave all of it back.
+ */
+interface Unresolved {
+  readonly reason: Extract<HeldBackReason, "underpaid" | "canceledWithMoney">
+  readonly returned: boolean
 }
 
 type TaxRates = ReadonlyArray<Pick<TaxRateRow, "id" | "name" | "rate">>
@@ -133,6 +148,7 @@ interface MovementContext {
   readonly correctionWaits: ReadonlySet<RefundId>
   /** Refunds of money above the goods only, which no corrective document corrects. */
   readonly correctsNothing: ReadonlySet<RefundId>
+  readonly unresolved: ReadonlyMap<PaymentId, Unresolved>
 }
 
 const unrated = (total: number): ClosingVatRow => ({
@@ -275,11 +291,211 @@ const frozenSaleOf = (
   )
 }
 
-/** A settled payment's sale and its extra money that no entry holds yet (closing/0002). */
+/** Every claim row of the given transactions: the press marks them all (closing/0009). */
+const claimIdsOf = (
+  payment: PaymentMovementRow,
+  transactionIds: ReadonlyArray<string | null>
+): ReadonlyArray<ReconciliationClaimId> =>
+  payment.claims
+    .filter((claim) => transactionIds.includes(claim.accountTransactionId))
+    .map((claim) => claim.claimId)
+
+const flaggedOf = (
+  payment: PaymentMovementRow,
+  transactionIds: ReadonlyArray<string | null>
+): ClosingId | null =>
+  payment.claims.find(
+    (claim) =>
+      claim.closingId !== null &&
+      transactionIds.includes(claim.accountTransactionId)
+  )?.closingId ?? null
+
+const moneyByTransaction = (
+  payment: PaymentMovementRow,
+  claims: ReadonlyArray<ClaimRow>
+): ReadonlyMap<string, number> =>
+  new Map(
+    settlementClaimsOf(payment, [...claims]).map((claim) => [
+      claim.accountTransactionId,
+      claim.money,
+    ])
+  )
+
+/**
+ * A payment's claims, less those whose money a closing already booked as
+ * extra money once all of it came back (closing/0010).
+ */
+const unbookedClaimsOf = (
+  payment: PaymentMovementRow
+): ReadonlyArray<ClaimRow> => {
+  const closedKeys = new Set<string>(
+    payment.entries.map((entry) => entry.movementKey)
+  )
+  return distinctClaims(payment.claims).filter(
+    (claim) =>
+      !closedKeys.has(extraMoneyKey(payment.id, claim.accountTransactionId))
+  )
+}
+
+/**
+ * Whether the payment brought money no sale holds (closing/0010): no sale
+ * entry, not settled, and money came that no closing booked yet, underpaid
+ * or canceled after it came. It is returned once the refunds no closing
+ * booked yet give all of that money back.
+ */
+export const unresolvedOf = (
+  payment: PaymentMovementRow
+): Unresolved | null => {
+  const closedKeys = new Set<string>(
+    payment.entries.map((entry) => entry.movementKey)
+  )
+  if (closedKeys.has(saleKey(payment.id))) return null
+  const claims = distinctClaims(payment.claims)
+  if (
+    derivePaymentSettlement(payment, settlementClaimsOf(payment, [...claims]))
+      .type === "settled"
+  ) {
+    return null
+  }
+  const brought = sum([
+    ...moneyByTransaction(payment, unbookedClaimsOf(payment)).values(),
+  ])
+  if (brought <= 0) return null
+  return {
+    reason:
+      payment.canceledAt !== null && payment.confirmedPaidAt === null
+        ? "canceledWithMoney"
+        : "underpaid",
+    returned:
+      sum(
+        payment.refunds
+          .filter((refund) => !closedKeys.has(refundKey(refund.id)))
+          .map((refund) => refund.amount)
+      ) >= brought,
+  }
+}
+
+/** Money a claim brought above any sale: its own movement (closing/0002). */
+const extraMoneyOf = (
+  payment: PaymentMovementRow,
+  claim: ClaimRow,
+  amount: number,
+  heldBack: HeldBackReason | null,
+  context: MovementContext
+): Movement => {
+  const deviceId = claim.deviceId ?? payment.deviceId
+  return {
+    movementKey: extraMoneyKey(payment.id, claim.accountTransactionId),
+    kind: "extraMoney",
+    paymentId: payment.id,
+    refundId: null,
+    reconciliationClaimId: claim.claimId,
+    correctsClosingId: null,
+    claimIds: claimIdsOf(payment, [claim.accountTransactionId]),
+    heldBack,
+    flagged: flaggedOf(payment, [claim.accountTransactionId]),
+    content: {
+      movedAt: claim.claimedAt,
+      suppliedOn: pragueDay(new Date(claim.claimedAt)),
+      late: claim.claimedAt < context.periodFrom,
+      method: claim.kind,
+      currency: payment.currency,
+      amount,
+      goods: 0,
+      tip: 0,
+      rounding: 0,
+      overpayment: amount,
+      parts: [partOf(payment, claim, amount)],
+      vat: [],
+      documents: [],
+      paymentNumber: payment.paymentNumber,
+      deviceId,
+      deviceName: deviceNameOf(deviceId, context),
+      originalDocumentNumber: null,
+      cashHanded: null,
+    },
+  }
+}
+
+/**
+ * An unresolved payment's money no closing booked yet (closing/0010): held
+ * back whole, under the sale's key, never booked; or, once its refunds gave
+ * all of it back, each claim as extra money beside refunds that return no
+ * goods.
+ */
+const unresolvedMovements = (
+  payment: PaymentMovementRow,
+  { reason, returned }: Unresolved,
+  context: MovementContext
+): ReadonlyArray<Movement> => {
+  const claims = unbookedClaimsOf(payment)
+  const moneyOf = moneyByTransaction(payment, claims)
+  if (returned) {
+    return claims.map((claim) =>
+      extraMoneyOf(
+        payment,
+        claim,
+        moneyOf.get(claim.accountTransactionId) ?? 0,
+        null,
+        context
+      )
+    )
+  }
+  const [first] = claims
+  if (first === undefined) return []
+  const parts = claims.map((claim) =>
+    partOf(payment, claim, moneyOf.get(claim.accountTransactionId) ?? 0)
+  )
+  const amount = sum(parts.map((part) => part.amount))
+  const transactionIds = claims.map((claim) => claim.accountTransactionId)
+  const deviceId = first.deviceId ?? payment.deviceId
+  return [
+    {
+      movementKey: saleKey(payment.id),
+      kind: "sale",
+      paymentId: payment.id,
+      refundId: null,
+      reconciliationClaimId: first.claimId,
+      correctsClosingId: null,
+      claimIds: claimIdsOf(payment, transactionIds),
+      heldBack: reason,
+      flagged: payment.closingId ?? flaggedOf(payment, transactionIds),
+      content: {
+        movedAt: first.claimedAt,
+        suppliedOn: pragueDay(new Date(first.claimedAt)),
+        late: first.claimedAt < context.periodFrom,
+        method: first.kind,
+        currency: payment.currency,
+        amount,
+        goods: 0,
+        tip: 0,
+        rounding: 0,
+        overpayment: amount,
+        parts,
+        vat: [],
+        documents: [],
+        paymentNumber: payment.paymentNumber,
+        deviceId,
+        deviceName: deviceNameOf(deviceId, context),
+        originalDocumentNumber: null,
+        cashHanded: null,
+      },
+    },
+  ]
+}
+
+/**
+ * A payment's movements no entry holds yet: a settled payment's sale and
+ * its extra money (closing/0002), an unresolved one's money (closing/0010).
+ */
 export const paymentMovements = (
   payment: PaymentMovementRow,
   context: MovementContext
 ): ReadonlyArray<Movement> => {
+  const unresolved = context.unresolved.get(payment.id)
+  if (unresolved !== undefined) {
+    return unresolvedMovements(payment, unresolved, context)
+  }
   const settlement = derivePaymentSettlement(
     payment,
     settlementClaimsOf(payment, payment.claims)
@@ -291,12 +507,7 @@ export const paymentMovements = (
   )
   const frozenSale = frozenSaleOf(payment.entries)
   const claims = distinctClaims(payment.claims)
-  const moneyOf = new Map(
-    settlementClaimsOf(payment, [...claims]).map((claim) => [
-      claim.accountTransactionId,
-      claim.money,
-    ])
-  )
+  const moneyOf = moneyByTransaction(payment, claims)
   const standing = standingDocumentRows(payment.documents)
   const saleHeldBack: HeldBackReason | null =
     standing.length > 1
@@ -346,7 +557,9 @@ export const paymentMovements = (
             claim.accountTransactionId === settlement.claim.accountTransactionId
         )?.claimId ?? null,
       correctsClosingId: null,
+      claimIds: claimIdsOf(payment, settlement.coveredTransactionIds),
       heldBack: saleHeldBack,
+      flagged: payment.closingId,
       content: {
         movedAt: settlement.settledAt,
         suppliedOn:
@@ -387,42 +600,24 @@ export const paymentMovements = (
     if (covered.has(claim.accountTransactionId) || closedKeys.has(extraKey)) {
       continue
     }
-    const amount = moneyOf.get(claim.accountTransactionId) ?? 0
-    const deviceId = claim.deviceId ?? payment.deviceId
-    movements.push({
-      movementKey: extraKey,
-      kind: "extraMoney",
-      paymentId: payment.id,
-      refundId: null,
-      reconciliationClaimId: claim.claimId,
-      correctsClosingId: null,
-      heldBack: frozenSale === null ? saleHeldBack : null,
-      content: {
-        movedAt: claim.claimedAt,
-        suppliedOn: pragueDay(new Date(claim.claimedAt)),
-        late: claim.claimedAt < context.periodFrom,
-        method: claim.kind,
-        currency: payment.currency,
-        amount,
-        goods: 0,
-        tip: 0,
-        rounding: 0,
-        overpayment: amount,
-        parts: [partOf(payment, claim, amount)],
-        vat: [],
-        documents: [],
-        paymentNumber: payment.paymentNumber,
-        deviceId,
-        deviceName: deviceNameOf(deviceId, context),
-        originalDocumentNumber: null,
-        cashHanded: null,
-      },
-    })
+    movements.push(
+      extraMoneyOf(
+        payment,
+        claim,
+        moneyOf.get(claim.accountTransactionId) ?? 0,
+        frozenSale === null ? saleHeldBack : null,
+        context
+      )
+    )
   }
   return movements
 }
 
-/** A refund no entry holds yet (closing/0002), its money below zero. */
+/**
+ * A refund no entry holds yet (closing/0002), its money below zero. An
+ * unresolved payment's waits with it, or, once all its money came back,
+ * returns no goods (closing/0010).
+ */
 export const refundMovement = (
   refund: RefundMovementRow,
   context: MovementContext
@@ -439,10 +634,14 @@ export const refundMovement = (
       : []
   })
   const [document] = documents
+  const unresolved = context.unresolved.get(refund.paymentId)
   // A corrective document states the goods only: money the payment took
   // above them comes back first and corrects nothing (tax-document/0017).
+  // No sale took an unresolved payment's goods, so none come back.
   const aboveGoodsOnly =
-    isTip || (document === undefined && context.correctsNothing.has(refund.id))
+    isTip ||
+    unresolved !== undefined ||
+    (document === undefined && context.correctsNothing.has(refund.id))
   const goods = aboveGoodsOnly ? 0 : (document?.content.total ?? -refund.amount)
   const vat = aboveGoodsOnly
     ? []
@@ -464,7 +663,14 @@ export const refundMovement = (
     refundId: refund.id,
     reconciliationClaimId: null,
     correctsClosingId: null,
-    heldBack: context.correctionWaits.has(refund.id) ? "correctionWaits" : null,
+    claimIds: [],
+    heldBack:
+      unresolved !== undefined && !unresolved.returned
+        ? unresolved.reason
+        : context.correctionWaits.has(refund.id)
+          ? "correctionWaits"
+          : null,
+    flagged: refund.closingId,
     content: {
       movedAt: refund.refundedAt,
       suppliedOn:
@@ -702,6 +908,7 @@ const correctionOf = (
     refundId: entry.refundId,
     reconciliationClaimId: entry.reconciliationClaimId,
     correctsClosingId: entry.closingId,
+    claimIds: [],
     content: {
       ...content,
       movedAt: now,
@@ -722,12 +929,18 @@ const correctionOf = (
   }
 }
 
-/** Whether every entry a closing wrote has synced here (closing/0005). */
+/**
+ * Whether every entry a closing wrote has synced here (closing/0005). An
+ * opening has none. A closing whose content cannot be read, not synced yet
+ * or written by a newer app, has an entry count nobody knows, so it is not
+ * whole (closing/0009).
+ */
 export const isClosingWhole = (
-  closing: Pick<ClosingListRow, "contentJson" | "syncedEntryCount">
+  closing: Pick<ClosingListRow, "kind" | "contentJson" | "syncedEntryCount">
 ): boolean => {
+  if (closing.kind === "opening") return true
   const content = readClosingContent(closing.contentJson)
-  return content === null || closing.syncedEntryCount >= content.entryCount
+  return content !== null && closing.syncedEntryCount >= content.entryCount
 }
 
 /** The closing with the highest number: its device is the closing device (closing/0001). */
@@ -793,6 +1006,10 @@ export interface ClosingFacts {
   /** The start day the caller gives for the first press; `null` reads as `defaultStartDay`. */
   readonly startDay: string | null
   readonly closings: ReadonlyArray<ClosingListRow>
+  /** Closings a hint or an entry names whose row is not here (closing/0009). */
+  readonly orphans: ReadonlyArray<ClosingId>
+  /** Closings this device verified: no double take among their entries (closing/0009). */
+  readonly verified: ReadonlySet<string>
   readonly payments: ReadonlyArray<PaymentMovementRow>
   readonly refunds: ReadonlyArray<RefundMovementRow>
   readonly doubleTakeEntries: ReadonlyArray<DoubleTakeEntryRow>
@@ -840,10 +1057,184 @@ export interface ClosingPlan {
   readonly heldBack: ReadonlyArray<HeldBackMovement>
   /** Movements from the cutoff on, by another device's clock: the next press takes them. */
   readonly afterCutoff: ReadonlyArray<PlannedEntry>
+  /** Every movement no entry holds from the opening on, held back or not, with its content. */
+  readonly movements: ReadonlyArray<Movement>
   readonly doubleTakes: ReadonlyArray<DoubleTake>
   readonly ownerDeposits: ReadonlyArray<Omit<OwnerDeposit, "confirmed">>
   readonly tipOwner: EetTipOwner
   readonly bitcoinOwner: BitcoinOwner
+  /** What the movements were read by; a live screen keeps the same reads loaded. */
+  readonly reads: ClosingReads
+  /**
+   * The closings this device may mark verified (closing/0009): each whole,
+   * and no suspect payment of its entries with a correction due or a
+   * movement whose rows name a closing but no entry.
+   */
+  readonly verifiable: ReadonlyArray<ClosingId>
+  readonly lateHints: ReadonlyArray<LateHint>
+}
+
+/**
+ * A row whose movement an entry already holds but that names no closing
+ * (closing/0009): a claim that came after its transaction was closed, or a
+ * hint cleared. The press names the closing whose entry holds it, so the
+ * row stops being read.
+ */
+export type LateHint =
+  | {
+      readonly table: "payment"
+      readonly id: PaymentId
+      readonly closingId: ClosingId
+    }
+  | {
+      readonly table: "refund"
+      readonly id: RefundId
+      readonly closingId: ClosingId
+    }
+  | {
+      readonly table: "reconciliationClaim"
+      readonly id: ReconciliationClaimId
+      readonly closingId: ClosingId
+    }
+
+/** The closing whose entry holds `key`, once every closing holding it synced (closing/0002). */
+const holderOf = (
+  entries: PaymentMovementRow["entries"],
+  key: string
+): PaymentMovementRow["entries"][number] | null => {
+  const holding = entries.filter((entry) => entry.movementKey === key)
+  return holding.some((entry) => entry.closingCutoffAt === null)
+    ? null
+    : (holding.toSorted(byCutoffThenId)[0] ?? null)
+}
+
+const lateHintsOf = (payment: PaymentMovementRow): ReadonlyArray<LateHint> => {
+  const sale = holderOf(payment.entries, saleKey(payment.id))
+  const saleTransactions =
+    sale?.saleContentJson === null || sale === null
+      ? []
+      : (readClosingEntryContent(sale.saleContentJson)?.parts.map(
+          (part) => part.transactionId
+        ) ?? [])
+  return [
+    ...(payment.closingId === null && sale !== null
+      ? [
+          {
+            table: "payment",
+            id: payment.id,
+            closingId: sale.closingId,
+          } as const,
+        ]
+      : []),
+    ...payment.refunds.flatMap((refund) => {
+      const holder =
+        refund.closingId === null
+          ? holderOf(payment.entries, refundKey(refund.id))
+          : null
+      return holder === null
+        ? []
+        : [
+            {
+              table: "refund",
+              id: refund.id,
+              closingId: holder.closingId,
+            } as const,
+          ]
+    }),
+    ...payment.claims.flatMap((claim) => {
+      const holder =
+        claim.closingId !== null
+          ? null
+          : sale !== null &&
+              saleTransactions.includes(claim.accountTransactionId)
+            ? sale
+            : holderOf(
+                payment.entries,
+                extraMoneyKey(payment.id, claim.accountTransactionId)
+              )
+      return holder === null
+        ? []
+        : [
+            {
+              table: "reconciliationClaim",
+              id: claim.claimId,
+              closingId: holder.closingId,
+            } as const,
+          ]
+    }),
+  ]
+}
+
+/**
+ * What a preview or a press reads its movements by (closing/0009): from the
+ * opening on what names no closing, what names a closing not whole here or
+ * missing, and the payments of the closings not verified here.
+ */
+export const closingReadsOf = ({
+  since,
+  closings,
+  orphans,
+  verified,
+}: {
+  readonly since: TimestampMs
+  readonly closings: ReadonlyArray<ClosingListRow>
+  readonly orphans: ReadonlyArray<ClosingId>
+  readonly verified: ReadonlySet<string>
+}): ClosingReads => {
+  const ofClosings = closings.filter((closing) => closing.kind === "closing")
+  return {
+    since,
+    open: [
+      ...ofClosings
+        .filter((closing) => !isClosingWhole(closing))
+        .map((closing) => closing.id),
+      ...orphans,
+    ],
+    unverified: [
+      ...ofClosings
+        .filter((closing) => !verified.has(closing.id))
+        .map((closing) => closing.id),
+      ...orphans,
+    ],
+  }
+}
+
+const verifiableOf = ({
+  facts,
+  movements,
+  due,
+}: {
+  readonly facts: ClosingFacts
+  readonly movements: ReadonlyArray<Movement>
+  readonly due: ReadonlyArray<CorrectionDue>
+}): ReadonlyArray<ClosingId> => {
+  // Each closing on its own: one whole here wrote every entry it ever will,
+  // and an entry or closing that comes later belongs to a closing not
+  // verified yet, whose check reads every entry of its suspect payments.
+  const entriesById = new Map(
+    facts.doubleTakeEntries.map((entry) => [entry.id, entry])
+  )
+  const unsettled = new Set<string>([
+    ...due.flatMap(({ entryId }) => entriesById.get(entryId)?.paymentId ?? []),
+    ...movements
+      .filter((movement) => movement.flagged !== null)
+      .map((movement) => movement.paymentId),
+  ])
+  const entriesOf = Map.groupBy(
+    facts.doubleTakeEntries,
+    (entry) => entry.closingId
+  )
+  return facts.closings
+    .filter(
+      (closing) =>
+        closing.kind === "closing" &&
+        isClosingWhole(closing) &&
+        !facts.verified.has(closing.id) &&
+        (entriesOf.get(closing.id) ?? []).every(
+          (entry) => !unsettled.has(entry.paymentId)
+        )
+    )
+    .map((closing) => closing.id)
 }
 
 const byCurrency = (
@@ -961,6 +1352,12 @@ export const planClosing = (facts: ClosingFacts): ClosingPlan => {
     documentWaits: facts.documentWaits,
     correctionWaits: facts.correctionWaits,
     correctsNothing: facts.correctsNothing,
+    unresolved: new Map(
+      facts.payments.flatMap((payment) => {
+        const unresolved = unresolvedOf(payment)
+        return unresolved === null ? [] : [[payment.id, unresolved] as const]
+      })
+    ),
   }
   const movements = [
     ...facts.payments.flatMap((payment) => paymentMovements(payment, context)),
@@ -980,7 +1377,8 @@ export const planClosing = (facts: ClosingFacts): ClosingPlan => {
   const entriesById = new Map(
     facts.doubleTakeEntries.map((entry) => [entry.id, entry])
   )
-  const corrections = correctionsDue(facts.doubleTakeEntries).flatMap((due) => {
+  const dueNow = correctionsDue(facts.doubleTakeEntries)
+  const corrections = dueNow.flatMap((due) => {
     const entry = entriesById.get(due.entryId)
     const correction =
       entry === undefined ? null : correctionOf(entry, due.correctionKey, now)
@@ -990,7 +1388,7 @@ export const planClosing = (facts: ClosingFacts): ClosingPlan => {
   const entries: ReadonlyArray<PlannedEntry> = [
     ...beforeCutoff
       .filter((movement) => movement.heldBack === null)
-      .map(({ heldBack: _, ...entry }) => entry),
+      .map(({ heldBack: _, flagged: __, ...entry }) => entry),
     ...corrections,
   ]
   return {
@@ -1033,7 +1431,8 @@ export const planClosing = (facts: ClosingFacts): ClosingPlan => {
     ),
     afterCutoff: movements
       .filter((movement) => movement.content.movedAt >= now)
-      .map(({ heldBack: _, ...entry }) => entry),
+      .map(({ heldBack: _, flagged: __, ...entry }) => entry),
+    movements,
     doubleTakes,
     ownerDeposits: ownerDepositsOf({
       entries,
@@ -1042,6 +1441,14 @@ export const planClosing = (facts: ClosingFacts): ClosingPlan => {
     }),
     tipOwner: facts.tipOwner,
     bitcoinOwner: facts.bitcoinOwner,
+    reads: closingReadsOf({
+      since,
+      closings: facts.closings,
+      orphans: facts.orphans,
+      verified: facts.verified,
+    }),
+    verifiable: verifiableOf({ facts, movements, due: dueNow }),
+    lateHints: facts.payments.flatMap(lateHintsOf),
   }
 }
 
@@ -1313,6 +1720,17 @@ export type PaymentClosingState =
       /** `nextPress`: nothing holds it back, the next press takes it. */
       readonly reason: HeldBackReason | "nextPress"
     }
+  /**
+   * Money came without a sale and all of it went back: these closings hold
+   * it as extra money beside its refunds (closing/0010).
+   */
+  | {
+      readonly type: "returned"
+      readonly closings: ReadonlyArray<{
+        readonly closingId: ClosingId
+        readonly number: string | null
+      }>
+    }
   /** Before the opening's cutoff, or not settled yet: no closing takes it. */
   | { readonly type: "beforeClosings" }
   /** No closing was made yet. */
@@ -1365,16 +1783,39 @@ export const derivePaymentClosingState = ({
       })),
     }
   }
-  const isSale = (movement: Pick<PlannedEntry, "kind" | "paymentId">) =>
-    movement.kind === "sale" && movement.paymentId === paymentId
+  // With no sale, its money is a sale held back, or extra money once all of
+  // it went back (closing/0010).
+  const isMoney = (movement: Pick<PlannedEntry, "kind" | "paymentId">) =>
+    (movement.kind === "sale" || movement.kind === "extraMoney") &&
+    movement.paymentId === paymentId
   const heldBack = plan.heldBack.find(
     (movement) => movement.kind === "sale" && movement.paymentId === paymentId
   )
   if (heldBack !== undefined) {
     return { type: "unclosed", reason: heldBack.reason }
   }
-  if (plan.entries.some(isSale) || plan.afterCutoff.some(isSale)) {
+  if (plan.entries.some(isMoney) || plan.afterCutoff.some(isMoney)) {
     return { type: "unclosed", reason: "nextPress" }
+  }
+  const returned = entries.filter((entry) => entry.kind === "extraMoney")
+  if (returned.length > 0) {
+    return {
+      type: "returned",
+      closings: [
+        ...new Map(
+          returned.map((entry) => [
+            entry.closingId,
+            {
+              closingId: entry.closingId,
+              number: closingNumberOf({
+                year: entry.closingYear,
+                serial: entry.closingSerial,
+              }),
+            },
+          ])
+        ).values(),
+      ],
+    }
   }
   return plan.opening?.isNew !== false
     ? { type: "noClosings" }

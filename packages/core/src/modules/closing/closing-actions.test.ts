@@ -14,7 +14,7 @@ import {
   type EetTestContext,
   settleInCash,
 } from "../eet/eet-test-fixtures.ts"
-import { createPayment } from "../payment/payment-actions.ts"
+import { cancelPayment, createPayment } from "../payment/payment-actions.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import { claimManualReconciliation } from "../reconciliation-claim/reconciliation-claim-actions.ts"
 import { refundPayment } from "../refund/refund-actions.ts"
@@ -36,11 +36,22 @@ import {
   type ClosingDeps,
   closeNow,
   previewClosing,
+  previewPaymentClosing,
   setClosingBitcoinOwner,
 } from "./closing-actions.ts"
-import { closingEntriesQuery, closingsQuery } from "./closing-queries.ts"
+import {
+  closingEntriesOfPaymentQuery,
+  closingEntriesQuery,
+  closingsQuery,
+  doubleTakeEntriesQuery,
+  paymentMovementsQuery,
+} from "./closing-queries.ts"
 import type { ClosingId } from "./closing-types.ts"
-import { readClosingContent, readClosingEntryContent } from "./closing-utils.ts"
+import {
+  derivePaymentClosingState,
+  readClosingContent,
+  readClosingEntryContent,
+} from "./closing-utils.ts"
 
 type TestDevice = Awaited<ReturnType<typeof createTestDeviceAccountDep>>
 
@@ -94,7 +105,10 @@ const entriesOf = async (evolu: Evolu, closingId: ClosingId) =>
     content: readClosingEntryContent(entry.contentJson),
   }))
 
-const tables = Object.keys(AppSchema) as ReadonlyArray<keyof typeof AppSchema>
+// A local-only table (`_closingVerified`) never syncs.
+const tables = (
+  Object.keys(AppSchema) as ReadonlyArray<keyof typeof AppSchema>
+).filter((table) => !table.startsWith("_"))
 
 /**
  * What sync does between two devices: every row of `from` lands in `to`,
@@ -156,7 +170,8 @@ const settleInCashApart = async (
   context: EetTestContext,
   evolu: Evolu,
   deviceId: DeviceId,
-  paymentId: PaymentId
+  paymentId: PaymentId,
+  amount = 25_000
 ): Promise<void> => {
   await using run = testCreateRun({
     ...context.deps,
@@ -168,7 +183,7 @@ const settleInCashApart = async (
       id: createRowId<"AccountTransaction">(),
       accountId: context.cashRegisterAccountId,
       kind: "cashRegister",
-      amount: Integer(25_000),
+      amount: Integer(amount),
       currency: "CZK",
       occurredAt: TimestampMs(context.clock.date.now().getTime()),
       note: null,
@@ -747,5 +762,627 @@ describe("closeNow", () => {
     await pressOk(deps)
     const [settled] = await closingsOf(context.deps.evolu)
     expect(settled?.content?.ownerDeposits).toEqual([])
+  })
+})
+
+/** The closing each of a payment's rows names (closing/0009). */
+const hintsOf = async (evolu: Evolu, paymentId: PaymentId) => {
+  const [[payment], claims, refunds] = await Promise.all([
+    evolu.loadQuery(
+      createQuery((db) =>
+        db.selectFrom("payment").select("closingId").where("id", "=", paymentId)
+      )
+    ),
+    evolu.loadQuery(
+      createQuery((db) =>
+        db
+          .selectFrom("reconciliationClaim")
+          .select(["id", "closingId"])
+          .where("paymentId", "=", paymentId)
+      )
+    ),
+    evolu.loadQuery(
+      createQuery((db) =>
+        db
+          .selectFrom("refund")
+          .select("closingId")
+          .where("paymentId", "=", paymentId)
+      )
+    ),
+  ])
+  return {
+    payment: payment?.closingId ?? null,
+    claims: claims.map((claim) => claim.closingId),
+    refunds: refunds.map((refund) => refund.closingId),
+    claimIds: claims.map((claim) => claim.id),
+  }
+}
+
+const previewOn = async (deps: ClosingDeps) => {
+  await using run = testCreateRun(deps)
+  return await run.ok(previewClosing())
+}
+
+describe("what is not closed yet (closing/0009)", () => {
+  test("the press names its closing on the payment, the claims and the refunds it took", async () => {
+    await using context = await createEetTestContext()
+    await using device = await createTestDeviceAccountDep()
+    const deps = on(context, device, context.deviceId)
+    const paymentId = await paidInCash(context)
+    await using run = testCreateRun(context.deps)
+    await run.orThrow(
+      refundPayment({
+        paymentId,
+        method: "cashRegister",
+        deviceId: context.deviceId,
+        amount: NonNegativeInteger(5_000),
+      })
+    )
+    context.clock.advance(minute)
+
+    const closingId = await pressOk(deps)
+
+    expect(await hintsOf(context.deps.evolu, paymentId)).toMatchObject({
+      payment: closingId,
+      claims: [closingId],
+      refunds: [closingId],
+    })
+    const next = await previewOn(deps)
+    expect(next.movements).toEqual([])
+    expect(next.reads.open).toEqual([])
+  })
+
+  test("a hint whose closing is missing or not whole leaves its movement to be read", async () => {
+    await using context = await createEetTestContext()
+    await using phoneEvolu = await createEvoluTest()
+    await using till = await createTestDeviceAccountDep()
+    await using phone = await createTestDeviceAccountDep()
+    const phoneId = createRowId<"Device">()
+    const tillEvolu = context.deps.evolu
+    const paymentId = await paidInCash(context)
+    const tillClosing = await pressOk(on(context, till, context.deviceId))
+    const phoneDeps = on(context, phone, phoneId, phoneEvolu.evolu)
+    const sale = `sale:${paymentId}`
+    const unclosedOn = async () =>
+      (await previewOn(phoneDeps)).movements.map(
+        ({ movementKey, flagged }) => ({
+          movementKey,
+          flagged,
+        })
+      )
+
+    // The hints synced, the closing and its entries not: the closing is
+    // missing, so what names it is read and nothing holds it here.
+    await syncInto(tillEvolu, phoneEvolu.evolu, {}, ["closing", "closingEntry"])
+    expect((await previewOn(phoneDeps)).reads.open).toEqual([tillClosing])
+    expect(await unclosedOn()).toEqual([
+      { movementKey: sale, flagged: tillClosing },
+    ])
+
+    // The closing synced without its entry: not whole, still read.
+    await syncInto(tillEvolu, phoneEvolu.evolu, {}, ["closingEntry"])
+    expect((await previewOn(phoneDeps)).reads.open).toEqual([tillClosing])
+    expect(await unclosedOn()).toEqual([
+      { movementKey: sale, flagged: tillClosing },
+    ])
+
+    await syncInto(tillEvolu, phoneEvolu.evolu)
+    const synced = await previewOn(phoneDeps)
+    expect(synced.reads.open).toEqual([])
+    expect(synced.movements).toEqual([])
+  })
+
+  test("an entry whose closing has not synced holds its movement, and its closing is read as missing", async () => {
+    await using context = await createEetTestContext()
+    await using phoneEvolu = await createEvoluTest()
+    await using till = await createTestDeviceAccountDep()
+    await using phone = await createTestDeviceAccountDep()
+    const phoneId = createRowId<"Device">()
+    await paidInCash(context)
+    const tillClosing = await pressOk(on(context, till, context.deviceId))
+
+    await syncInto(context.deps.evolu, phoneEvolu.evolu, {}, ["closing"])
+    const preview = await previewOn(
+      on(context, phone, phoneId, phoneEvolu.evolu)
+    )
+    expect(preview.reads).toMatchObject({
+      open: [tillClosing],
+      unverified: [tillClosing],
+    })
+    expect(preview.movements).toEqual([])
+    expect(preview.verifiable).toEqual([])
+  })
+
+  test("a closing verified here is checked again when another closing of its movement syncs in", async () => {
+    await using context = await createEetTestContext()
+    await using phoneEvolu = await createEvoluTest()
+    await using till = await createTestDeviceAccountDep()
+    await using phone = await createTestDeviceAccountDep()
+    const phoneId = createRowId<"Device">()
+    const tillEvolu = context.deps.evolu
+    const paymentId = await paidInCash(context)
+    await syncInto(tillEvolu, phoneEvolu.evolu)
+
+    const tillDeps = on(context, till, context.deviceId)
+    const tillClosing = await pressOk(tillDeps)
+    expect((await previewOn(tillDeps)).verifiable).toEqual([tillClosing])
+    expect((await previewOn(tillDeps)).reads.unverified).toEqual([])
+
+    context.clock.advance(minute)
+    const phoneClosing = await pressOk(
+      on(context, phone, phoneId, phoneEvolu.evolu)
+    )
+    await syncInto(phoneEvolu.evolu, tillEvolu)
+    context.clock.advance(minute)
+
+    const twice = await previewOn(tillDeps)
+    expect(twice.reads.unverified).toEqual([phoneClosing])
+    expect(twice.doubleTakes).toEqual([
+      {
+        movementKey: `sale:${paymentId}`,
+        keptBy: tillClosing,
+        surplus: [
+          expect.objectContaining({
+            closingId: phoneClosing,
+            corrected: false,
+          }),
+        ],
+      },
+    ])
+    expect(twice.verifiable).toEqual([])
+
+    const correcting = await pressOk(on(context, phone, phoneId))
+    context.clock.advance(minute)
+    expect((await previewOn(tillDeps)).verifiable.toSorted()).toEqual(
+      [phoneClosing, correcting].toSorted()
+    )
+    const settled = await previewOn(tillDeps)
+    expect(settled.reads.unverified).toEqual([])
+    expect(settled.doubleTakes).toEqual([])
+    const [phoneRow] = (await tillEvolu.loadQuery(closingsQuery)).filter(
+      (closing) => closing.id === phoneClosing
+    )
+    expect(phoneRow?.corrected).toBe(1)
+  })
+
+  test("a device verifies its closings in one pass, reading only the payments that could hold a double take", async () => {
+    await using context = await createEetTestContext()
+    await using phoneEvolu = await createEvoluTest()
+    await using till = await createTestDeviceAccountDep()
+    await using phone = await createTestDeviceAccountDep()
+    await using office = await createTestDeviceAccountDep()
+    const phoneId = createRowId<"Device">()
+    const tillEvolu = context.deps.evolu
+    const twice = await paidInCash(context)
+    await syncInto(tillEvolu, phoneEvolu.evolu)
+    const tillDeps = on(context, till, context.deviceId)
+    const tillClosing = await pressOk(tillDeps)
+    const phoneClosing = await pressOk(
+      on(context, phone, phoneId, phoneEvolu.evolu)
+    )
+    await paidInCash(context)
+    const laterClosing = await pressOk(tillDeps)
+    await syncInto(phoneEvolu.evolu, tillEvolu)
+    context.clock.advance(minute)
+
+    // A device that verified nothing yet.
+    await using officeEvolu = await createEvoluTest()
+    await syncInto(tillEvolu, officeEvolu.evolu)
+    const officeDeps = on(
+      context,
+      office,
+      createRowId<"Device">(),
+      officeEvolu.evolu
+    )
+    const first = await previewOn(officeDeps)
+    expect(first.reads.unverified.toSorted()).toEqual(
+      [tillClosing, phoneClosing, laterClosing].toSorted()
+    )
+    expect(first.verifiable).toEqual([laterClosing])
+    const read = await officeEvolu.evolu.loadQuery(
+      paymentMovementsQuery(first.reads)
+    )
+    expect(read.map(({ id }) => id)).toEqual([twice])
+    const doubleTakeEntries = await officeEvolu.evolu.loadQuery(
+      doubleTakeEntriesQuery(first.reads.unverified)
+    )
+    expect(doubleTakeEntries.map(({ paymentId }) => paymentId)).toEqual([
+      twice,
+      twice,
+    ])
+    const next = await previewOn(officeDeps)
+    expect(next.reads.unverified.toSorted()).toEqual(
+      [tillClosing, phoneClosing].toSorted()
+    )
+    expect(next.doubleTakes).toEqual([
+      expect.objectContaining({ movementKey: `sale:${twice}` }),
+    ])
+  })
+
+  test("verified marks go with the app database, so an account added again checks a double take whose closings sync back in any order", async () => {
+    await using context = await createEetTestContext()
+    await using phoneEvolu = await createEvoluTest()
+    await using till = await createTestDeviceAccountDep()
+    await using phone = await createTestDeviceAccountDep()
+    const phoneId = createRowId<"Device">()
+    const tillEvolu = context.deps.evolu
+    const paymentId = await paidInCash(context)
+    await syncInto(tillEvolu, phoneEvolu.evolu)
+    const tillDeps = on(context, till, context.deviceId)
+    const tillClosing = await pressOk(tillDeps)
+    await previewOn(tillDeps)
+    expect((await previewOn(tillDeps)).reads.unverified).toEqual([])
+
+    // The phone took the same sale while apart.
+    context.clock.advance(minute)
+    const phoneClosing = await pressOk(
+      on(context, phone, phoneId, phoneEvolu.evolu)
+    )
+
+    // The till's account removed and added again: a new app database, the
+    // same device database. The phone's rows sync back first.
+    await using readded = await createEvoluTest()
+    const readdedDeps = on(context, till, context.deviceId, readded.evolu)
+    await syncInto(phoneEvolu.evolu, readded.evolu)
+    expect((await previewOn(readdedDeps)).verifiable).toEqual([phoneClosing])
+    await syncInto(tillEvolu, readded.evolu)
+    context.clock.advance(minute)
+
+    const after = await previewOn(readdedDeps)
+    expect(after.reads.unverified).toEqual([tillClosing])
+    expect(after.doubleTakes).toEqual([
+      expect.objectContaining({
+        movementKey: `sale:${paymentId}`,
+        keptBy: tillClosing,
+      }),
+    ])
+  })
+
+  test("a closing that is not whole keeps back only its own verification, and is checked once its entries arrive", async () => {
+    await using context = await createEetTestContext()
+    await using phoneEvolu = await createEvoluTest()
+    await using till = await createTestDeviceAccountDep()
+    await using phone = await createTestDeviceAccountDep()
+    const phoneId = createRowId<"Device">()
+    const tillEvolu = context.deps.evolu
+    const paymentId = await paidInCash(context)
+    await syncInto(tillEvolu, phoneEvolu.evolu)
+    const tillDeps = on(context, till, context.deviceId)
+    const tillClosing = await pressOk(tillDeps)
+    context.clock.advance(minute)
+    const phoneClosing = await pressOk(
+      on(context, phone, phoneId, phoneEvolu.evolu)
+    )
+
+    // The phone's closing synced, its entry not yet.
+    await syncInto(phoneEvolu.evolu, tillEvolu, {}, ["closingEntry"])
+    const partial = await previewOn(tillDeps)
+    expect(partial.reads.open).toEqual([phoneClosing])
+    expect(partial.verifiable).toEqual([tillClosing])
+
+    await syncInto(phoneEvolu.evolu, tillEvolu)
+    context.clock.advance(minute)
+    const whole = await previewOn(tillDeps)
+    expect(whole.reads.unverified).toEqual([phoneClosing])
+    expect(whole.verifiable).toEqual([])
+    expect(whole.doubleTakes).toEqual([
+      expect.objectContaining({
+        movementKey: `sale:${paymentId}`,
+        keptBy: tillClosing,
+        surplus: [expect.objectContaining({ closingId: phoneClosing })],
+      }),
+    ])
+  })
+
+  test("a row whose movement an entry holds but that names no closing is named by the next press, which takes nothing twice", async () => {
+    await using context = await createEetTestContext()
+    await using device = await createTestDeviceAccountDep()
+    const deps = on(context, device, context.deviceId)
+    const evolu = context.deps.evolu
+    const paymentId = await paidInCash(context)
+    const closingId = await pressOk(deps)
+
+    // The payment's hint cleared, and a second claim of its transaction (an
+    // automatic one beside the hand-made) synced in after the press.
+    const [claim] = await evolu.loadQuery(
+      createQuery((db) =>
+        db
+          .selectFrom("reconciliationClaim")
+          .select("accountTransactionId")
+          .where("paymentId", "=", paymentId)
+      )
+    )
+    await runMutationWithCompletion((options) => {
+      evolu.update(
+        "payment",
+        { id: paymentId, closingId: null },
+        { ...options, owner: evolu.appOwner }
+      )
+      if (claim?.accountTransactionId !== null && claim !== undefined) {
+        evolu.insert(
+          "reconciliationClaim",
+          {
+            deviceId: null,
+            paymentId,
+            accountTransactionId: claim.accountTransactionId,
+            source: "auto",
+            claimedAt: TimestampMs(context.clock.date.now().getTime()),
+          },
+          { ...options, owner: evolu.appOwner }
+        )
+      }
+    })
+    context.clock.advance(minute)
+
+    const preview = await previewOn(deps)
+    expect(preview.movements).toEqual([])
+    expect(preview.lateHints.map(({ table }) => table).toSorted()).toEqual([
+      "payment",
+      "reconciliationClaim",
+    ])
+    const next = await pressOk(deps)
+    expect(await entriesOf(evolu, next)).toEqual([])
+    expect(await hintsOf(evolu, paymentId)).toMatchObject({
+      payment: closingId,
+      claims: [closingId, closingId],
+    })
+    const after = await previewOn(deps)
+    expect(after.lateHints).toEqual([])
+    expect(await evolu.loadQuery(paymentMovementsQuery(after.reads))).toEqual(
+      []
+    )
+  })
+
+  test("the preview, a payment's own preview and the press take the same movements", async () => {
+    await using context = await createEetTestContext()
+    await using device = await createTestDeviceAccountDep()
+    const deps = on(context, device, context.deviceId)
+    const evolu = context.deps.evolu
+    await paidInCash(context)
+    await pressOk(deps)
+    const paid = await paidInCash(context)
+    await using run = testCreateRun(deps)
+    await run.orThrow(
+      refundPayment({
+        paymentId: paid,
+        method: "cashRegister",
+        deviceId: context.deviceId,
+        amount: NonNegativeInteger(5_000),
+      })
+    )
+    const underpaid = await createTestPayment(context, { amount: 25_000 })
+    await settleInCashApart(context, evolu, context.deviceId, underpaid, 10_000)
+    context.clock.advance(minute)
+
+    const preview = await previewOn(deps)
+    const byKey = (a: { movementKey: string }, b: { movementKey: string }) =>
+      a.movementKey.localeCompare(b.movementKey)
+    // A payment's closing line reads its sale, which its own preview plans
+    // as the whole preview does.
+    for (const paymentId of [paid, underpaid]) {
+      const own = await run.ok(previewPaymentClosing(paymentId))
+      const isSale = (movement: { kind: string; paymentId: string }) =>
+        movement.kind === "sale" && movement.paymentId === paymentId
+      expect(own.entries.filter(isSale)).toEqual(preview.entries.filter(isSale))
+      expect(own.heldBack.filter(isSale)).toEqual(
+        preview.heldBack.filter(isSale)
+      )
+    }
+
+    const closingId = await pressOk(deps)
+    expect(closingId).toBe(preview.closingId)
+    // Through JSON, as the press stores the content: a refund's -0 tax reads 0.
+    expect((await entriesOf(evolu, closingId)).toSorted(byKey)).toEqual(
+      JSON.parse(
+        JSON.stringify(
+          preview.entries
+            .map(({ movementKey, kind, correctsClosingId, content }) => ({
+              movementKey,
+              kind,
+              correctsClosingId,
+              content,
+            }))
+            .toSorted(byKey)
+        )
+      )
+    )
+    expect(
+      (await closingsOf(evolu)).find((closing) => closing.id === closingId)
+        ?.content?.heldBack
+    ).toEqual(preview.heldBack)
+    expect(preview.entries.map(({ kind }) => kind).toSorted()).toEqual([
+      "refund",
+      "sale",
+    ])
+    expect(preview.heldBack.map(({ reason }) => reason)).toEqual(["underpaid"])
+  })
+
+  test("a preview whose closings another preview marked verified first still resolves", async () => {
+    await using context = await createEetTestContext()
+    await using device = await createTestDeviceAccountDep()
+    const deps = on(context, device, context.deviceId)
+    await paidInCash(context)
+    const closingId = await pressOk(deps)
+    context.clock.advance(minute)
+
+    // Another preview (the press page's, the export's) marks the closing
+    // between this preview's screen read and its verification read, which
+    // then finds nothing left to mark. A hang fails the test by timeout.
+    let marked = false
+    const racing = new Proxy(deps.evolu, {
+      get: (target, key) =>
+        key !== "loadQuery"
+          ? Reflect.get(target, key)
+          : async (query: Parameters<Evolu["loadQuery"]>[0]) => {
+              if (!marked && String(query).includes('"verify"')) {
+                marked = true
+                await runMutationWithCompletion((options) => {
+                  target.upsert(
+                    "_closingVerified",
+                    { id: closingId },
+                    { ...options, owner: target.appOwner }
+                  )
+                })
+              }
+              return await target.loadQuery(query)
+            },
+    })
+    await previewOn({ ...deps, evolu: racing })
+    expect(marked).toBe(true)
+  })
+})
+
+describe("unresolved money (closing/0010)", () => {
+  test("an underpaid payment's money is held back and listed, its refund with it, until all of it came back", async () => {
+    await using context = await createEetTestContext()
+    await using device = await createTestDeviceAccountDep()
+    const deps = on(context, device, context.deviceId)
+    const evolu = context.deps.evolu
+    const paymentId = await createTestPayment(context, { amount: 25_000 })
+    await settleInCashApart(context, evolu, context.deviceId, paymentId, 10_000)
+    context.clock.advance(minute)
+    const sale = `sale:${paymentId}`
+
+    const first = await pressOk(deps)
+    expect(await entriesOf(evolu, first)).toEqual([])
+    const [firstClosing] = await closingsOf(evolu)
+    expect(firstClosing?.content?.heldBack).toEqual([
+      expect.objectContaining({
+        movementKey: sale,
+        kind: "sale",
+        paymentId,
+        reason: "underpaid",
+        amount: 10_000,
+      }),
+    ])
+    await using run = testCreateRun(deps)
+    expect(
+      derivePaymentClosingState({
+        paymentId,
+        entries: [],
+        plan: await run.ok(previewPaymentClosing(paymentId)),
+      })
+    ).toEqual({ type: "unclosed", reason: "underpaid" })
+
+    // Part of the money back: the refund waits with the money, no refund
+    // below zero without the money it returns.
+    await run.orThrow(
+      refundPayment({
+        paymentId,
+        method: "cashRegister",
+        deviceId: context.deviceId,
+        amount: NonNegativeInteger(4_000),
+      })
+    )
+    context.clock.advance(minute)
+    const second = await pressOk(deps)
+    expect(await entriesOf(evolu, second)).toEqual([])
+    const [secondClosing] = await closingsOf(evolu)
+    expect(
+      secondClosing?.content?.heldBack.map(({ kind, reason, amount }) => ({
+        kind,
+        reason,
+        amount,
+      }))
+    ).toEqual([
+      { kind: "sale", reason: "underpaid", amount: 10_000 },
+      { kind: "refund", reason: "underpaid", amount: -4_000 },
+    ])
+
+    // The rest back: the money and its refunds close together, no goods.
+    await run.orThrow(
+      refundPayment({
+        paymentId,
+        method: "cashRegister",
+        deviceId: context.deviceId,
+        amount: NonNegativeInteger(6_000),
+      })
+    )
+    context.clock.advance(minute)
+    const third = await pressOk(deps)
+    const entries = await entriesOf(evolu, third)
+    expect(
+      entries.map(({ kind, content }) => ({
+        kind,
+        amount: content?.amount,
+        goods: content?.goods,
+        vat: content?.vat,
+      }))
+    ).toEqual([
+      { kind: "extraMoney", amount: 10_000, goods: 0, vat: [] },
+      { kind: "refund", amount: -4_000, goods: 0, vat: [] },
+      { kind: "refund", amount: -6_000, goods: 0, vat: [] },
+    ])
+    const [thirdClosing] = await closingsOf(evolu)
+    expect(thirdClosing?.content?.heldBack).toEqual([])
+    expect((await previewOn(deps)).movements).toEqual([])
+  })
+
+  test("money booked once all of it came back stays out of what is held back when more comes", async () => {
+    await using context = await createEetTestContext()
+    await using device = await createTestDeviceAccountDep()
+    const deps = on(context, device, context.deviceId)
+    const evolu = context.deps.evolu
+    const paymentId = await createTestPayment(context, { amount: 25_000 })
+    await settleInCashApart(context, evolu, context.deviceId, paymentId, 10_000)
+    context.clock.advance(minute)
+    await using run = testCreateRun(deps)
+    await run.orThrow(
+      refundPayment({
+        paymentId,
+        method: "cashRegister",
+        deviceId: context.deviceId,
+        amount: NonNegativeInteger(10_000),
+      })
+    )
+    context.clock.advance(minute)
+    const first = await pressOk(deps)
+    const stateOf = async () =>
+      derivePaymentClosingState({
+        paymentId,
+        entries: await evolu.loadQuery(closingEntriesOfPaymentQuery(paymentId)),
+        plan: await run.ok(previewPaymentClosing(paymentId)),
+      })
+    expect(await stateOf()).toEqual({
+      type: "returned",
+      closings: [{ closingId: first, number: "Z-2026-0001" }],
+    })
+
+    // More comes, still short of the amount: only it is held back.
+    await settleInCashApart(context, evolu, context.deviceId, paymentId, 5_000)
+    context.clock.advance(minute)
+    const plan = await previewOn(deps)
+    expect(
+      plan.heldBack.map(({ kind, reason, amount }) => ({
+        kind,
+        reason,
+        amount,
+      }))
+    ).toEqual([{ kind: "sale", reason: "underpaid", amount: 5_000 }])
+    expect(plan.verifiable).toEqual([first])
+    expect(await stateOf()).toEqual({ type: "unclosed", reason: "underpaid" })
+  })
+
+  test("money that came to a canceled payment is held back and listed", async () => {
+    await using context = await createEetTestContext()
+    await using device = await createTestDeviceAccountDep()
+    const deps = on(context, device, context.deviceId)
+    const evolu = context.deps.evolu
+    const paymentId = await createTestPayment(context, { amount: 25_000 })
+    await using run = testCreateRun(deps)
+    await run.orThrow(cancelPayment(paymentId))
+    await settleInCashApart(context, evolu, context.deviceId, paymentId)
+    context.clock.advance(minute)
+
+    const closingId = await pressOk(deps)
+    expect(await entriesOf(evolu, closingId)).toEqual([])
+    const [closing] = await closingsOf(evolu)
+    expect(closing?.content?.heldBack).toEqual([
+      expect.objectContaining({
+        movementKey: `sale:${paymentId}`,
+        reason: "canceledWithMoney",
+        amount: 25_000,
+      }),
+    ])
   })
 })

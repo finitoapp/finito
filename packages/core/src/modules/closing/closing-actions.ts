@@ -1,8 +1,10 @@
 import {
   err,
+  type InferRow,
   type LockManagerDep,
   type MutationOptions,
   ok,
+  sqliteFalse,
   type Task,
 } from "@evolu/common"
 import { z } from "zod"
@@ -15,7 +17,10 @@ import {
 } from "../../evolu/device-closing.ts"
 import { eetSettingsQuery } from "../eet/eet-queries.ts"
 import { isVatPayer } from "../legal-entity/legal-entity-utils.ts"
+import { markSalesClosed } from "../payment/payment-actions.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
+import { markClaimsClosed } from "../reconciliation-claim/reconciliation-claim-actions.ts"
+import { markRefundsClosed } from "../refund/refund-actions.ts"
 import type { RefundId } from "../refund/refund-types.ts"
 import type { DeviceAccountDep, EvoluDep } from "../shared/evolu-deps.ts"
 import {
@@ -31,12 +36,15 @@ import {
   toRefundCorrectionFacts,
 } from "../tax-document/tax-document-correction-utils.ts"
 import {
+  type PaymentDocumentFactsRow,
+  paymentsDocumentFactsQuery,
   type RefundCorrectionFactsRow,
-  refundsToCorrectQuery,
-  undocumentedPaymentsFactsQuery,
+  refundsToCorrectAmongQuery,
 } from "../tax-document/tax-document-queries.ts"
 import {
+  type AccountDocumentFacts,
   derivePaymentDocumentState,
+  standingDocumentRows,
   toPaymentDocumentFacts,
 } from "../tax-document/tax-document-utils.ts"
 import {
@@ -48,15 +56,10 @@ import {
 import {
   type ClosingReadFor,
   closingDeviceNamesQuery,
+  closingFactQueries,
   closingSettingsQuery,
-  closingsForPressQuery,
   closingsQuery,
-  doubleTakeEntriesForPressQuery,
-  doubleTakeEntriesQuery,
-  paymentMovementsForPressQuery,
-  paymentMovementsQuery,
-  refundMovementsForPressQuery,
-  refundMovementsQuery,
+  paymentMovementsOfPaymentQuery,
 } from "./closing-queries.ts"
 import type { BitcoinOwner, ClosingId } from "./closing-types.ts"
 import {
@@ -65,6 +68,7 @@ import {
   type ClosingFacts,
   type ClosingPlan,
   closingContentOf,
+  closingReadsOf,
   effectiveOpening,
   planClosing,
 } from "./closing-utils.ts"
@@ -76,20 +80,20 @@ export type ClosingReadDeps = EvoluDep &
 
 export type ClosingDeps = ClosingReadDeps & EvoluOwnerDep & LockManagerDep
 
-const queriesFor = {
-  screen: {
-    closings: closingsQuery,
-    payments: paymentMovementsQuery,
-    refunds: refundMovementsQuery,
-    doubleTakes: doubleTakeEntriesQuery,
-  },
-  press: {
-    closings: closingsForPressQuery,
-    payments: paymentMovementsForPressQuery,
-    refunds: refundMovementsForPressQuery,
-    doubleTakes: doubleTakeEntriesForPressQuery,
-  },
-} satisfies Record<ClosingReadFor, unknown>
+/** Marks closings verified on this device (closing/0009), in the app database's local-only table. */
+const markClosingsVerified = (
+  { evolu, evoluOwner }: EvoluDep & EvoluOwnerDep,
+  closingIds: ReadonlyArray<ClosingId>,
+  options?: MutationOptions
+): void => {
+  for (const id of closingIds) {
+    evolu.upsert(
+      "_closingVerified",
+      { id, isDeleted: sqliteFalse },
+      { ...options, owner: evoluOwner }
+    )
+  }
+}
 
 /**
  * Which uncorrected refunds wait for their corrective document, and which
@@ -116,9 +120,41 @@ export const refundCorrectionsOf = (
   }
 }
 
+/** The payments whose sale waits for its document (closing/0004). */
+const documentWaitsOf = (
+  payments: ReadonlyArray<PaymentDocumentFactsRow>,
+  account: AccountDocumentFacts
+): ReadonlySet<PaymentId> =>
+  new Set<PaymentId>(
+    payments.flatMap((payment) => {
+      const { type } = derivePaymentDocumentState(
+        toPaymentDocumentFacts(payment, account)
+      )
+      return type === "waits" || type === "due" ? [payment.id] : []
+    })
+  )
+
+const deviceStateOf = (
+  row: InferRow<ReturnType<typeof closingDeviceStateQuery>> | undefined
+): ClosingFacts["deviceState"] =>
+  row === undefined ||
+  row.lastClosingId === null ||
+  row.year === null ||
+  row.lastSerial === null
+    ? null
+    : {
+        lastClosingId: row.lastClosingId,
+        year: row.year,
+        lastSerial: row.lastSerial,
+      }
+
 /**
- * Everything a press reads (closing/0001). The movements are read from the
- * effective opening's cutoff, or from the start day's for the first press.
+ * Everything a press reads (closing/0001), in three steps each bounded by
+ * what is not closed yet (closing/0009): the closings and what this device
+ * verified; then the movements from the effective opening's cutoff (or the
+ * start day's for the first press) that name no closing or an open one, and
+ * the entries of the payments of closings not verified; then the documents'
+ * and the refunds' facts of just those.
  *
  * ponytail: which sales wait for their document comes from the documents'
  * own queries, which a screen may keep loaded and Evolu may answer from
@@ -136,75 +172,86 @@ const loadClosingFacts =
   }): Task<ClosingFacts, never, ClosingReadDeps> =>
   async (run) => {
     const { evolu, deviceEvolu, deviceAccountId, deviceId, date } = run.deps
-    const queries = queriesFor[readFor]
+    const queries = closingFactQueries[readFor]
     const now = date.now()
     const [
       closings,
+      orphanRows,
+      verifiedRows,
       [deviceState],
       account,
-      undocumented,
-      uncorrected,
       deviceNames,
       [eetSettings],
       [settings],
     ] = await Promise.all([
       evolu.loadQuery(queries.closings),
+      evolu.loadQuery(queries.orphans),
+      evolu.loadQuery(queries.verified),
       deviceEvolu.loadQuery(closingDeviceStateQuery(deviceAccountId, readFor)),
       run.ok(loadAccountDocumentFacts()),
-      evolu.loadQuery(undocumentedPaymentsFactsQuery),
-      evolu.loadQuery(refundsToCorrectQuery),
       evolu.loadQuery(closingDeviceNamesQuery),
       evolu.loadQuery(eetSettingsQuery),
       evolu.loadQuery(closingSettingsQuery),
     ])
-    const since =
-      effectiveOpening(closings)?.cutoffAt ??
-      startDayCutoff(startDay ?? defaultStartDay(now)) ??
-      TimestampMs(now.getTime())
+    const orphans = orphanRows.map(({ closingId }) => closingId)
+    const verified = new Set<string>(verifiedRows.map(({ id }) => id))
+    const reads = closingReadsOf({
+      since:
+        effectiveOpening(closings)?.cutoffAt ??
+        startDayCutoff(startDay ?? defaultStartDay(now)) ??
+        TimestampMs(now.getTime()),
+      closings,
+      orphans,
+      verified,
+    })
     const [payments, refunds, doubleTakeEntries] = await Promise.all([
-      evolu.loadQuery(queries.payments(since)),
-      evolu.loadQuery(queries.refunds(since)),
-      evolu.loadQuery(queries.doubleTakes),
+      evolu.loadQuery(queries.payments(reads)),
+      evolu.loadQuery(queries.refunds(reads)),
+      evolu.loadQuery(queries.doubleTakes(reads.unverified)),
+    ])
+    const [undocumented, uncorrected] = await Promise.all([
+      evolu.loadQuery(
+        paymentsDocumentFactsQuery(
+          payments.flatMap((payment) =>
+            standingDocumentRows(payment.documents).length === 0
+              ? [payment.id]
+              : []
+          )
+        )
+      ),
+      evolu.loadQuery(
+        refundsToCorrectAmongQuery(refunds.map((refund) => refund.id))
+      ),
     ])
     return ok({
       now,
       deviceId,
       startDay,
       closings,
+      orphans,
+      verified,
       payments,
       refunds,
       doubleTakeEntries,
-      documentWaits: new Set<PaymentId>(
-        undocumented.flatMap((payment) => {
-          const { type } = derivePaymentDocumentState(
-            toPaymentDocumentFacts(payment, account)
-          )
-          return type === "waits" || type === "due" ? [payment.id] : []
-        })
-      ),
+      documentWaits: documentWaitsOf(undocumented, account),
       ...refundCorrectionsOf(uncorrected),
       vatPayer: isVatPayer(account.legalEntity),
       taxRates: account.taxRates,
       deviceNames: new Map(deviceNames.map(({ id, name }) => [id, name])),
       tipOwner: eetSettings?.tipOwner ?? "business",
       bitcoinOwner: settings?.bitcoinOwner ?? "business",
-      deviceState:
-        deviceState === undefined ||
-        deviceState.lastClosingId === null ||
-        deviceState.year === null ||
-        deviceState.lastSerial === null
-          ? null
-          : {
-              lastClosingId: deviceState.lastClosingId,
-              year: deviceState.year,
-              lastSerial: deviceState.lastSerial,
-            },
+      deviceState: deviceStateOf(deviceState),
     })
   }
 
 /**
  * What a press made now would write: the screen shows it and the press
  * writes exactly it (closing/0001).
+ *
+ * When a closing became verifiable, the facts are read again past any
+ * screen's cache, through queries of their own that neither a screen nor
+ * the press loads, and the closings that still are are marked verified on
+ * this device (closing/0009).
  */
 export const previewClosing =
   ({
@@ -212,13 +259,79 @@ export const previewClosing =
   }: {
     /** The first press's start day (`yyyy-MM-dd`); `null` reads as the 1st of this month. */
     readonly startDay?: string | null
-  } = {}): Task<ClosingPlan, never, ClosingReadDeps> =>
-  async (run) =>
-    ok(
-      planClosing(
-        await run.ok(loadClosingFacts({ readFor: "screen", startDay }))
-      )
+  } = {}): Task<ClosingPlan, never, ClosingReadDeps & EvoluOwnerDep> =>
+  async (run) => {
+    const plan = planClosing(
+      await run.ok(loadClosingFacts({ readFor: "screen", startDay }))
     )
+    if (plan.verifiable.length > 0) {
+      const { verifiable } = planClosing(
+        await run.ok(loadClosingFacts({ readFor: "verify", startDay }))
+      )
+      // A batch that writes nothing never completes, so the preview would
+      // hang when another preview marked them first or a closing synced in.
+      if (verifiable.length > 0)
+        await runMutationWithCompletion((options) => {
+          markClosingsVerified(run.deps, verifiable, options)
+        })
+    }
+    return ok(plan)
+  }
+
+/**
+ * One payment's part of the preview, for its detail (closing/0008): the
+ * plan over its own rows, which says whether the next press takes its sale
+ * or what holds it back. Reads no other payment.
+ */
+export const previewPaymentClosing =
+  (
+    paymentId: PaymentId
+  ): Task<
+    Pick<ClosingPlan, "opening" | "entries" | "heldBack" | "afterCutoff">,
+    never,
+    ClosingReadDeps
+  > =>
+  async (run) => {
+    const { evolu, deviceEvolu, deviceAccountId, deviceId, date } = run.deps
+    const now = date.now()
+    const [
+      closings,
+      [deviceState],
+      account,
+      payments,
+      undocumented,
+      deviceNames,
+    ] = await Promise.all([
+      evolu.loadQuery(closingsQuery),
+      deviceEvolu.loadQuery(closingDeviceStateQuery(deviceAccountId, "screen")),
+      run.ok(loadAccountDocumentFacts()),
+      evolu.loadQuery(paymentMovementsOfPaymentQuery(paymentId)),
+      evolu.loadQuery(paymentsDocumentFactsQuery([paymentId])),
+      evolu.loadQuery(closingDeviceNamesQuery),
+    ])
+    return ok(
+      planClosing({
+        now,
+        deviceId,
+        startDay: null,
+        closings,
+        orphans: [],
+        verified: new Set(),
+        payments,
+        refunds: [],
+        doubleTakeEntries: [],
+        documentWaits: documentWaitsOf(undocumented, account),
+        correctionWaits: new Set(),
+        correctsNothing: new Set(),
+        vatPayer: isVatPayer(account.legalEntity),
+        taxRates: account.taxRates,
+        deviceNames: new Map(deviceNames.map(({ id, name }) => [id, name])),
+        tipOwner: "business",
+        bitcoinOwner: "business",
+        deviceState: deviceStateOf(deviceState),
+      })
+    )
+  }
 
 const createInvalidStartDayError = defineError("InvalidStartDay")<{
   readonly startDay: string
@@ -307,6 +420,50 @@ const upsertClosing = (
       { ...options, owner: evoluOwner }
     )
   }
+  // What the closing took names it, in the same batch (closing/0009). The
+  // batch is one transaction here, but not on another device: Evolu sends
+  // a protocol message only the CRDT messages that fit its size limit and
+  // the rest in later sync rounds (`createProtocolMessageFromCrdtMessages`
+  // in @evolu/common's src/local-first/Protocol.ts), applying each message
+  // in its own transaction (`writeMessages` in Db.ts). So a device can hold
+  // a hint before its closing or its entries, which is why a hint naming
+  // a closing missing or not whole leaves its movement a candidate.
+  const owned = { ...options, owner: evoluOwner }
+  markSalesClosed(
+    evolu,
+    plan.closingId,
+    plan.entries.flatMap((entry) =>
+      entry.kind === "sale" ? [entry.paymentId] : []
+    ),
+    owned
+  )
+  markRefundsClosed(
+    evolu,
+    plan.closingId,
+    plan.entries.flatMap((entry) =>
+      entry.kind === "refund" && entry.refundId !== null ? [entry.refundId] : []
+    ),
+    owned
+  )
+  markClaimsClosed(
+    evolu,
+    plan.closingId,
+    plan.entries.flatMap((entry) => entry.claimIds),
+    owned
+  )
+  for (const hint of plan.lateHints) {
+    switch (hint.table) {
+      case "payment":
+        markSalesClosed(evolu, hint.closingId, [hint.id], owned)
+        break
+      case "refund":
+        markRefundsClosed(evolu, hint.closingId, [hint.id], owned)
+        break
+      case "reconciliationClaim":
+        markClaimsClosed(evolu, hint.closingId, [hint.id], owned)
+        break
+    }
+  }
 }
 
 /**
@@ -382,6 +539,7 @@ export const closeNow =
         })
         await runMutationWithCompletion((options) => {
           upsertClosing(run.deps, plan, { ownerDepositConfirmed }, options)
+          markClosingsVerified(run.deps, plan.verifiable, options)
         })
         return ok(plan.closingId)
       }

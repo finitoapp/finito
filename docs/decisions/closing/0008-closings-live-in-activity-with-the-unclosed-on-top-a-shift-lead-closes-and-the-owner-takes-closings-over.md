@@ -34,16 +34,20 @@ not go missing silently.
   before the ZIP goes to the share sheet.
 - **The unclosed on top.** The tab opens on the movements no closing holds
   (`unclosedMovements`): first the held back with their reason (the document
-  waits, two documents, the corrective document waits), then the next
+  waits, two documents, the corrective document waits, underpaid, canceled
+  after the money came (closing/0010)), then the next
   press's (after the last closing), each newest first, with their count and
   money per currency; each opens its payment. Then the press, a warning while
   a movement two closings took is uncorrected, and the closings newest
   first, a syncing one and one that took a movement twice marked, ending with
   the effective opening (closing/0003).
-- **One plan.** The tab's unclosed movements, the press's preview and a
-  payment's closing line read the same `previewClosing` plan, which the press
-  writes (closing/0001). A payment's detail names the closing holding its
-  sale, or why none does (`derivePaymentClosingState`).
+- **One plan.** The tab's unclosed movements and the press's preview read
+  the same `previewClosing` plan, which the press writes (closing/0001). A
+  payment's closing line plans only that payment's own rows
+  (`previewPaymentClosing`, closing/0009), and plans its sale the same way.
+  A payment's detail names the closing holding its sale, or why none does
+  (`derivePaymentClosingState`). It shows this for a paid payment and for
+  any payment money came to (closing/0010).
 
 ## Alternatives considered
 
@@ -68,3 +72,4 @@ not go missing silently.
 - `apps/native-app/src/features/activity/closing-view.test.ts > the Closings tab's unclosed movements (closing/0008) > sums the money per currency`
 - `apps/native-app/src/features/activity/closing-view.test.ts > the export's period (closing/0008) > defaults to the last calendar month by the Prague day, or this month up to today`
 - `apps/native-app/src/features/activity/closing-view.test.ts > the export's period (closing/0008) > covers whole Prague days, reversed days swapped`
+- `packages/core/src/modules/closing/closing-actions.test.ts > what is not closed yet (closing/0009) > the preview, a payment's own preview and the press take the same movements`

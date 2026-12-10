@@ -5,7 +5,7 @@ import {
   kyselySql,
   sqliteTrue,
 } from "@evolu/common"
-import type { ExpressionBuilder, Kysely } from "kysely"
+import type { ExpressionBuilder, Kysely, SqlBool } from "kysely"
 
 import { createQuery } from "../../evolu/schema.ts"
 import { settingsId } from "../app-settings/app-settings-utils.ts"
@@ -14,7 +14,7 @@ import { legalEntityId } from "../legal-entity/legal-entity-utils.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import type { RefundId } from "../refund/refund-types.ts"
 import { quotedAmountSatsSql } from "../shared/claimed-amount.ts"
-import { cacheQuery } from "../shared/evolu-utils.ts"
+import { cacheQuery, sqlIdsIn } from "../shared/evolu-utils.ts"
 import type { PositiveInteger } from "../shared/schema.ts"
 import type { TaxDocumentId } from "./tax-document-types.ts"
 
@@ -231,13 +231,13 @@ const paymentsWithDocumentFacts = (db: AppDatabase) =>
       ).as("frozenLines"),
       evoluJsonArrayFrom(
         expression
-          .selectFrom("taxDocument")
-          .innerJoin(
-            "payment as documentedPayment",
-            "documentedPayment.id",
-            "taxDocument.paymentId"
-          )
+          // The bill's payments first, then their documents: SQLite keeps a
+          // CROSS JOIN's order, and would otherwise walk every original
+          // document (`originalDocumentId IS NULL`) for each payment.
+          .selectFrom("payment as documentedPayment")
+          .crossJoin("taxDocument")
           .select(["taxDocument.paymentId", "taxDocument.contentJson"])
+          .whereRef("taxDocument.paymentId", "=", "documentedPayment.id")
           .whereRef("documentedPayment.billId", "=", "payment.billId")
           .where("taxDocument.isDeleted", "is not", sqliteTrue)
           .where(isStandingDocument)
@@ -304,6 +304,16 @@ export const paymentDocumentFactsQuery = cacheQuery((paymentId: PaymentId) =>
   createQuery((db) =>
     paymentsWithDocumentFacts(db).where("payment.id", "=", paymentId)
   )
+)
+
+/** The given payments' document facts: a closing's candidates (closing/0009). */
+export const paymentsDocumentFactsQuery = cacheQuery(
+  (paymentIds: ReadonlyArray<PaymentId>) =>
+    createQuery((db) =>
+      paymentsWithDocumentFacts(db)
+        .clearOrderBy()
+        .where(kyselySql<SqlBool>`"payment"."id" in ${sqlIdsIn(paymentIds)}`)
+    )
 )
 
 export const paymentOfDocumentFactsQuery = cacheQuery(
@@ -644,7 +654,7 @@ const refundsWithCorrectionFacts = (db: AppDatabase) =>
       paymentCurrency: KyselyNotNull
     }>()
 
-export const refundsToCorrectQuery = createQuery((db) =>
+const refundsToCorrect = (db: AppDatabase) =>
   refundsWithCorrectionFacts(db)
     .where("refund.isTip", "is", null)
     .where((expression) =>
@@ -667,8 +677,19 @@ export const refundsToCorrectQuery = createQuery((db) =>
         ),
       ])
     )
-    .orderBy("refund.refundedAt")
-    .orderBy("refund.id")
+
+export const refundsToCorrectQuery = createQuery((db) =>
+  refundsToCorrect(db).orderBy("refund.refundedAt").orderBy("refund.id")
+)
+
+/** Which of the given refunds still wait for a corrective document: a closing's (closing/0009). */
+export const refundsToCorrectAmongQuery = cacheQuery(
+  (refundIds: ReadonlyArray<RefundId>) =>
+    createQuery((db) =>
+      refundsToCorrect(db).where(
+        kyselySql<SqlBool>`"refund"."id" in ${sqlIdsIn(refundIds)}`
+      )
+    )
 )
 
 export const refundCorrectionFactsQuery = cacheQuery((refundId: RefundId) =>

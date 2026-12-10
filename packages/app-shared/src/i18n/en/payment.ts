@@ -735,6 +735,8 @@ export const enPayment = {
   "closing.reason.documentWaits": "Waits for its document",
   "closing.reason.twoDocuments": "Has two documents",
   "closing.reason.correctionWaits": "Waits for its corrective document",
+  "closing.reason.underpaid": "Underpaid",
+  "closing.reason.canceledWithMoney": "Canceled, the money came",
   "closing.kind.sale": "Sale",
   "closing.kind.refund": "Refund",
   "closing.kind.extraMoney": "Extra payment",
@@ -815,6 +817,7 @@ export const enPayment = {
   "closing.detail.previous": "Previous closing",
   "closing.payment.title": "Closing",
   "closing.payment.in": "In closing {number}",
+  "closing.payment.inReturned": "Returned money, in closing {number}",
   "closing.payment.inCorrected": "Twice in closing {number}, corrected",
   "closing.payment.inUncorrected":
     "Twice in closing {number}, the next closing corrects it",

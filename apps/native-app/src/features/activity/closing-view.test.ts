@@ -49,6 +49,7 @@ const entry = (
   refundId: null,
   reconciliationClaimId: null,
   correctsClosingId: null,
+  claimIds: [],
   content: content(movedAt, amount, currency),
 })
 

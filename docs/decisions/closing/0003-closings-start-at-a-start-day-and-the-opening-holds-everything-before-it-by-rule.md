@@ -52,6 +52,9 @@ whole.
   (`derivePaymentClosingState`).
 - A movement that syncs in late with a moment before the opening never
   enters a closing.
+- The opening's cutoff bounds what the preview reads: a row no closing
+  names is read only from the cutoff on, through the hint indexes
+  (closing/0009).
 - The Closings tab and an opening's detail show the effective opening; a
   later opening stays a row nothing reads.
 

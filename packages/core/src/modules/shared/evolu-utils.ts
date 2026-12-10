@@ -3,6 +3,7 @@ import {
   createId,
   createRandomBytes,
   type Id,
+  kyselySql,
   type MutationOptions,
   type TypeName,
 } from "@evolu/common"
@@ -121,6 +122,13 @@ const randomBytes = createRandomBytes()
  */
 export const createRowId = <Entity extends TypeName>(): Id & Brand<Entity> =>
   createId<never>({ randomBytes }) as Id & Brand<Entity>
+
+/**
+ * A list of ids for `in`, bound as one JSON value: one query string for any
+ * number of ids, which SQLite seeks one by one.
+ */
+export const sqlIdsIn = (ids: ReadonlyArray<string>) =>
+  kyselySql`(select "value" from json_each(${JSON.stringify(ids)}))`
 
 /** How many argument lists each cached query factory remembers. */
 const queryCacheSize = 32
