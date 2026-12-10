@@ -1,7 +1,10 @@
 import type { IndexesConfig } from "@evolu/common/local-first"
 import { z } from "zod"
 
-import { AccountId } from "../account/account-types.ts"
+import {
+  AccountId,
+  CardSwitchioProtocolSchema,
+} from "../account/account-types.ts"
 import { BillId } from "../bill/bill-types.ts"
 import {
   CashuOperationId,
@@ -109,6 +112,33 @@ export const paymentBtcSpark = {
  * attempt with an unknown outcome went to can ask its terminal about it
  * (payment/0019); until an approval it names that device, not one that
  * charged anything.
+ *
+ * An attempt on the `comgate` protocol (comgate/0001) is the same row driven
+ * over Comgate's REST API, from any device: `transactionId` is our attempt id
+ * `${paymentId}-${ms}`, written with `unresolvedTransactionId` before the
+ * terminal is asked, and `comgateTransId` is Comgate's id of that attempt,
+ * cleared when an attempt starts and written once Comgate answered. So:
+ *
+ * - `unresolvedTransactionId === transactionId` with `comgateTransId` set:
+ *   the terminal waits for the card, and any device polls it (comgate/0005);
+ * - the same with `comgateTransId` null: the answer to creating the payment
+ *   was lost, an unknown outcome until staff confirm a retry (comgate/0003);
+ * - `unresolvedTransactionId` null: the attempt is settled, approved (with
+ *   `approvedAt`) or not (with Comgate's `failureReason`, which the next
+ *   attempt clears).
+ *
+ * `protocol` is the protocol of the row's attempt, written with every
+ * attempt and its approval (`ecr` or `comgate`; `null` on a row written
+ * before the column, which only ECR wrote). It, not `comgateTransId` — still
+ * null after a lost answer — tells an attempt's protocol: SwitchioPay is
+ * never asked about a Comgate attempt (payment/0019), and the payment screen
+ * follows an open attempt's protocol, whatever the account says now
+ * (comgate/0002).
+ *
+ * A payment went through Comgate when `comgateTransId` is set, whatever the
+ * account says now (comgate/0002). Its `maskedPan` is Comgate's `cardNumber`
+ * and `terminalId` the terminal's Comgate login; the ECR-only trace fields
+ * stay null.
  */
 export const paymentCardSwitchio = {
   id: PaymentId,
@@ -125,6 +155,11 @@ export const paymentCardSwitchio = {
   refundId: NonEmptyString255Schema.nullable(),
   deviceId: DeviceId.nullable(),
   approvedAt: TimestampMsSchema.nullable(),
+  comgateTransId: NonEmptyString255Schema.nullable(),
+  /** Comgate's `paymentErrorReason` of the last attempt that ended without money. */
+  failureReason: NonEmptyString255Schema.nullable(),
+  /** The protocol of the row's attempt; `null` is `ecr`. */
+  protocol: CardSwitchioProtocolSchema.nullable(),
 } as const
 
 /**
@@ -313,6 +348,10 @@ export const paymentIndexes = ((create) => [
   create("paymentCardSwitchio_transactionId")
     .on("paymentCardSwitchio")
     .column("transactionId"),
+  // The Comgate sync job watches the attempts Comgate has an id for.
+  create("paymentCardSwitchio_comgateTransId")
+    .on("paymentCardSwitchio")
+    .column("comgateTransId"),
   create("paymentQerkoTerminal_accountId")
     .on("paymentQerkoTerminal")
     .column("accountId"),

@@ -383,6 +383,8 @@ export const enPayment = {
     "A real card payment cannot be taken in a demo account.",
   "paymentWait.cardPaid.error.unavailable":
     "The SwitchioPay terminal app is not available on this device.",
+  "paymentWait.cardPaid.error.notEcr":
+    "The card terminal is connected through the Comgate API, not SwitchioPay.",
   "paymentWait.cardPaid.error.unreadable":
     "The terminal did not report a readable result. Check the transaction in SwitchioPay before trying again.",
   "paymentWait.cardPaid.error.notPayable":
@@ -402,6 +404,29 @@ export const enPayment = {
   "paymentWait.cardPaid.retryUnresolved.title": "Charge the card again?",
   "paymentWait.cardPaid.unresolved":
     "The result of the last attempt ({transactionId}) is unknown. Check the transaction in SwitchioPay before trying again.",
+  "paymentWait.comgate.action": "Send to the terminal",
+  "paymentWait.comgate.retry": "Send to the terminal again",
+  "paymentWait.comgate.waiting": "Waiting for the card on the terminal…",
+  "paymentWait.comgate.declined":
+    "The terminal did not take the card: {reason}",
+  "paymentWait.comgate.declinedNoReason": "The terminal did not take the card.",
+  "paymentWait.comgate.unknown":
+    "The terminal's answer was lost and the card may have been charged. Look the payment up in the Comgate portal by its reference {refId} before sending it again.",
+  "paymentWait.comgate.retryUnresolved.cancel": "Back",
+  "paymentWait.comgate.retryUnresolved.confirm": "I have checked, send again",
+  "paymentWait.comgate.retryUnresolved.description":
+    "The terminal may already have charged the card. Send the payment again only after checking in the Comgate portal ({refId}) that it did not go through.",
+  "paymentWait.comgate.retryUnresolved.title": "Send the payment again?",
+  "paymentWait.comgate.error.busy":
+    "The terminal is still finishing the last transaction. Nothing was charged; try again in a moment.",
+  "paymentWait.comgate.error.login":
+    "Comgate did not accept the terminal's login. Check it in the payment card settings.",
+  "paymentWait.comgate.error.offline":
+    "The terminal is offline. Nothing was charged; check that it is on and connected.",
+  "paymentWait.comgate.error.refused":
+    "Comgate refused the payment. Nothing was charged.",
+  "paymentWait.comgate.error.unreachable":
+    "Could not reach Comgate. Try again.",
   "paymentWait.cardManual.action": "Card payment went through",
   "paymentWait.cardManual.pending": "Saving...",
   "paymentWait.cardManual.confirm.title": "Did the card payment go through?",
@@ -616,6 +641,26 @@ export const enPayment = {
     "Its batch was most likely closed. The money can still be refunded to the card that paid. Refund it?",
   "refund.switchio.reversalDeclined.confirm": "Refund to the card",
   "refund.switchio.reversalDeclined.cancel": "Back",
+  "refund.dialog.method.cardComgate":
+    "Back to the card on the Comgate terminal",
+  "refund.comgate.pending": "Reversing the payment through Comgate",
+  "refund.comgate.waiting": "Waiting for Comgate's answer…",
+  "refund.comgate.unresolved":
+    "Comgate did not say whether the payment was reversed, so the money may have gone back. Check the payment in the Comgate portal before refunding it again.",
+  "refund.comgate.notReversible":
+    "Comgate can no longer reverse this payment, most likely because the terminal's batch was closed. Refund it in cash or outside the app.",
+  "refund.comgate.failed": "Comgate refused to reverse the payment.",
+  "refund.comgate.check": "Ask Comgate",
+  "refund.comgate.dismissPending.description":
+    "Comgate may still reverse it. If the money went back, the refund is recorded once Comgate reports it.",
+  "refund.comgate.error.partlyRefunded":
+    "Part of this payment was refunded already, so the terminal cannot take the whole of it back. Refund the rest in cash or outside the app.",
+  "refund.comgate.error.busy":
+    "The terminal is still finishing the last transaction. Nothing was reversed; try again in a moment.",
+  "refund.comgate.error.offline":
+    "The terminal is offline. Nothing was reversed; check that it is on and connected.",
+  "refund.comgate.error.terminalChanged":
+    "The account's Comgate login belongs to another terminal than the one that took this payment.",
   "refund.qerko.dismiss": "Dismiss",
   "refund.qerko.dismissUnresolved": "I have checked, dismiss",
   "refund.qerko.error.notAvailable":

@@ -158,27 +158,64 @@ export const skSettings = {
   "settings.cardSwitchioAccount.info.title": "Platby platobnou kartou",
   "settings.cardSwitchioAccount.autoLaunch.title": "Spustenie terminálu",
   "settings.cardSwitchioAccount.autoLaunch.description":
-    "Kedy platobná obrazovka spustí SwitchioPay bez tlačidla.",
+    "Kedy platobná obrazovka spustí terminál bez tlačidla.",
   "settings.cardSwitchioAccount.autoLaunch.open.title":
     "Hneď po otvorení platby",
   "settings.cardSwitchioAccount.autoLaunch.open.description":
-    "Aj keď sa platba otvorí na záložke karty. Keď zákazník zaplatí inak, po zatvorení SwitchioPay zostane pokus na kontrolu.",
+    "Aj keď sa platba otvorí na záložke karty. Keď zákazník zaplatí inak, po zrušení na termináli môže zostať pokus na kontrolu.",
   "settings.cardSwitchioAccount.autoLaunch.select.title":
     "Po prepnutí na kartu",
   "settings.cardSwitchioAccount.autoLaunch.select.description":
     "Keď ťuknete na záložku karty. Platba otvorená rovno na nej čaká na tlačidlo.",
   "settings.cardSwitchioAccount.autoLaunch.button.title": "Len tlačidlom",
   "settings.cardSwitchioAccount.autoLaunch.button.description":
-    "SwitchioPay sa spustí len po ťuknutí na Zaplatiť platobnou kartou.",
+    "Terminál sa spustí len po ťuknutí na tlačidlo na záložke karty.",
   "settings.cardSwitchioAccount.manualConfirm.title": "Ručné potvrdenie platby",
   "settings.cardSwitchioAccount.manualConfirm.description":
-    "Platbu platobnou kartou bude možné označiť ako zaplatenú aj bez SwitchioPay, napríklad keď karta prešla na inom termináli.",
+    "Platbu platobnou kartou bude možné označiť ako zaplatenú aj bez odpovede terminálu, napríklad keď karta prešla na inom termináli.",
   "settings.cardSwitchioAccount.manualConfirm.label":
     "Povoliť ručné potvrdenie",
   "settings.cardSwitchioAccount.notInstalledWarning":
     "Aplikácia SwitchioPay nie je na tomto zariadení nainštalovaná.",
   "settings.cardSwitchioAccount.nativeRuntimeWarning":
     "Platobný terminál je dostupný len v natívnej aplikácii.",
+  "settings.cardSwitchioAccount.protocol.title": "Spojenie s terminálom",
+  "settings.cardSwitchioAccount.protocol.description":
+    "Ako aplikácia posiela platby na platobný terminál.",
+  "settings.cardSwitchioAccount.protocol.ecr.title":
+    "SwitchioPay na tomto zariadení",
+  "settings.cardSwitchioAccount.protocol.ecr.description":
+    "Aplikácia otvorí SwitchioPay na tom istom zariadení a tá prijme kartu.",
+  "settings.cardSwitchioAccount.protocol.comgate.title": "Comgate API",
+  "settings.cardSwitchioAccount.protocol.comgate.description":
+    "Platbu na terminál pošle cez internet ktorékoľvek zariadenie účtu, s prihlásením terminálu do Comgate.",
+  "settings.cardSwitchioAccount.protocol.comgate.webUnavailable":
+    "Comgate API funguje len v aplikácii pre Android, prehliadaču ho Comgate nesprístupní.",
+  "settings.cardSwitchioAccount.protocol.comgate.currencyUnavailable":
+    "Comgate prijíma platby len v CZK a EUR.",
+  "settings.cardSwitchioAccount.comgate.title": "Prihlásenie do Comgate",
+  "settings.cardSwitchioAccount.comgate.description":
+    "Terminal ID a heslo terminálu z portálu Comgate.",
+  "settings.cardSwitchioAccount.comgate.login": "Terminal ID",
+  "settings.cardSwitchioAccount.comgate.secret": "Heslo",
+  "settings.cardSwitchioAccount.comgate.invalid": "Zadajte najviac 255 znakov.",
+  "settings.cardSwitchioAccount.comgate.check": "Overiť spojenie",
+  "settings.cardSwitchioAccount.comgate.check.online":
+    "Terminál je online a pripravený.",
+  "settings.cardSwitchioAccount.comgate.check.offline":
+    "Terminál je offline. Zapnite ho a pripojte na internet.",
+  "settings.cardSwitchioAccount.comgate.check.busy":
+    "Terminál práve vykonáva inú operáciu.",
+  "settings.cardSwitchioAccount.comgate.check.unknown":
+    "Comgate stav terminálu nepozná.",
+  "settings.cardSwitchioAccount.comgate.check.unauthorized":
+    "Comgate odmietol Terminal ID alebo heslo.",
+  "settings.cardSwitchioAccount.comgate.check.noResponse":
+    "Comgate neodpovedal. Skontrolujte pripojenie na internet.",
+  "settings.cardSwitchioAccount.comgate.check.failed":
+    "Comgate terminál neoveril.",
+  "settings.cardSwitchioAccount.comgateElsewhere":
+    "Platby kartou cez Comgate API prijíma aplikácia {cardApp} pre Android.",
   "catalog.categories.add": "Pridať kategóriu",
   "catalog.categories.delete": "Vymazať kategóriu",
   "catalog.categories.delete.confirm.cancel": "Zrušiť",
@@ -2106,6 +2143,31 @@ export const skSettings = {
     "Uzávierka terminálu nedostala zo SwitchioPay odpoveď. Skontrolujte v aplikácii SwitchioPay, či bola dávka uzavretá.",
   "settings.cardClosure.restored.unresolved":
     "Výsledok uzávierky sa nepodarilo prečítať. Skontrolujte ju v aplikácii SwitchioPay.",
+  "settings.cardClosure.result.batchOnly": "Dávka {batch}",
+  "settings.cardClosure.result.closedFrom": "Vykonané zo zariadenia",
+  "settings.cardClosure.comgate.title": "Terminál {terminal}",
+  "settings.cardClosure.comgate.description":
+    "Uzávierka odošle platby kartou z terminálu Comgate na vyrovnanie. Vykonať ju môže ktorékoľvek zariadenie účtu. Vykonávajte ju každý deň po skončení zmeny.",
+  "settings.cardClosure.comgate.unreachable":
+    "Uzávierka cez Comgate funguje len v aplikácii pre Android a mimo demo účtu.",
+  "settings.cardClosure.comgate.confirm.openReversals":
+    "Storno platby kartou na tomto termináli ešte nie je vybavené. Po uzávierke už Comgate platby stornovať nevie. Platby kartou od poslednej uzávierky sa odošlú na vyrovnanie.",
+  "settings.cardClosure.comgate.error.busy":
+    "Terminál práve vykonáva inú operáciu. Skúste uzávierku neskôr.",
+  "settings.cardClosure.comgate.error.notConnected":
+    "Terminál nie je pripojený. Skontrolujte, že je zapnutý a online, a skúste to neskôr.",
+  "settings.cardClosure.comgate.error.unfinished":
+    "Terminál uzávierku nedokončil. Skúste to neskôr.",
+  "settings.cardClosure.comgate.error.providerUnavailable":
+    "Poskytovateľ kartových platieb je nedostupný. Skúste to neskôr.",
+  "settings.cardClosure.comgate.error.failed":
+    "Uzávierka sa nepodarila. Skúste to neskôr.",
+  "settings.cardClosure.comgate.error.unauthorized":
+    "Comgate odmietol Terminal ID alebo heslo. Skontrolujte ich v nastaveniach platieb kartou.",
+  "settings.cardClosure.comgate.error.loginMissing":
+    "Najprv vyplňte Terminal ID a heslo terminálu v nastaveniach platieb kartou.",
+  "settings.cardClosure.comgate.error.unknown":
+    "Nevieme, či uzávierka prebehla. Skôr než ju spustíte znova, skontrolujte dávku v portáli Comgate.",
   "settings.cardSwitchioAccount.closureLink": "Uzávierky terminálov",
   "devices.title": "Zariadenia",
   "devices.nav.description": "Zariadenia tohto účtu a čo každé smie bez PINu",

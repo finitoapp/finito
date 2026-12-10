@@ -56,8 +56,8 @@ export type BillCheckout =
  * (`enabledPaymentMethodAccountsQuery`); the payment will offer those in the
  * bill's currency that the payment screen shows a tab for
  * (`derivePaymentMethodsOffered`, payment/0017), which is what the core
- * judges too: `cardTerminalLinked` and `qerkoRestaurantPaired` are the same
- * checks the payment screen makes. Only cash rounds, so this refuses goods
+ * judges too: `cardTerminalLinked`, `comgateReachable` and
+ * `qerkoRestaurantPaired` are the same checks the payment screen makes. Only cash rounds, so this refuses goods
  * above zero only in a shop whose one method shown is cash. With no method
  * turned on the goods are judged as they stand, and the payment screen says
  * what is missing.
@@ -67,12 +67,14 @@ export const deriveBillCheckout = ({
   currency,
   paymentAccounts,
   cardTerminalLinked,
+  comgateReachable,
   qerkoRestaurantPaired,
 }: {
   readonly summaries: ReadonlyArray<BillLineSummary>
   readonly currency: FiatCurrency
   readonly paymentAccounts: ReadonlyArray<PaymentMethodAccount>
   readonly cardTerminalLinked: boolean
+  readonly comgateReachable: boolean
   readonly qerkoRestaurantPaired: boolean
 }): BillCheckout => {
   if (summaries.length === 0) return "empty"
@@ -85,6 +87,7 @@ export const deriveBillCheckout = ({
     accounts: paymentAccounts,
     currency,
     cardTerminalLinked,
+    comgateReachable,
     qerkoRestaurantPaired,
   })
   return isPayableThroughAnyMethod({ goodsTotal, currency, methods })

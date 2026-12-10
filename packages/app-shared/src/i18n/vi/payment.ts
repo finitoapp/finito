@@ -387,6 +387,8 @@ export const viPayment = {
     "Không thể nhận thanh toán thẻ thật trong tài khoản demo.",
   "paymentWait.cardPaid.error.unavailable":
     "Ứng dụng SwitchioPay không có trên thiết bị này.",
+  "paymentWait.cardPaid.error.notEcr":
+    "Máy POS được kết nối qua Comgate API, không qua SwitchioPay.",
   "paymentWait.cardPaid.error.unreadable":
     "Máy POS không báo kết quả đọc được. Hãy kiểm tra giao dịch trong SwitchioPay trước khi thử lại.",
   "paymentWait.cardPaid.error.notPayable":
@@ -406,6 +408,28 @@ export const viPayment = {
   "paymentWait.cardPaid.retryUnresolved.title": "Thu tiền từ thẻ lần nữa?",
   "paymentWait.cardPaid.unresolved":
     "Kết quả lần gần nhất ({transactionId}) chưa rõ. Hãy kiểm tra giao dịch trong SwitchioPay trước khi thử lại.",
+  "paymentWait.comgate.action": "Gửi đến máy POS",
+  "paymentWait.comgate.retry": "Gửi lại đến máy POS",
+  "paymentWait.comgate.waiting": "Đang chờ thẻ trên máy POS…",
+  "paymentWait.comgate.declined": "Máy POS không chấp nhận thẻ: {reason}",
+  "paymentWait.comgate.declinedNoReason": "Máy POS không chấp nhận thẻ.",
+  "paymentWait.comgate.unknown":
+    "Phản hồi của máy POS bị mất và thẻ có thể đã bị trừ tiền. Hãy tìm thanh toán trong cổng Comgate theo mã tham chiếu {refId} trước khi gửi lại.",
+  "paymentWait.comgate.retryUnresolved.cancel": "Quay lại",
+  "paymentWait.comgate.retryUnresolved.confirm": "Tôi đã kiểm tra, gửi lại",
+  "paymentWait.comgate.retryUnresolved.description":
+    "Máy POS có thể đã trừ tiền thẻ. Chỉ gửi lại sau khi đã kiểm tra trong cổng Comgate ({refId}) rằng thanh toán chưa thành công.",
+  "paymentWait.comgate.retryUnresolved.title": "Gửi lại thanh toán?",
+  "paymentWait.comgate.error.busy":
+    "Máy POS vẫn đang hoàn tất giao dịch trước. Chưa trừ tiền; hãy thử lại sau giây lát.",
+  "paymentWait.comgate.error.login":
+    "Comgate không chấp nhận thông tin đăng nhập của máy POS. Hãy kiểm tra trong cài đặt thẻ thanh toán.",
+  "paymentWait.comgate.error.offline":
+    "Máy POS đang ngoại tuyến. Chưa trừ tiền; hãy kiểm tra máy đã bật và kết nối.",
+  "paymentWait.comgate.error.refused":
+    "Comgate đã từ chối thanh toán. Chưa trừ tiền.",
+  "paymentWait.comgate.error.unreachable":
+    "Không thể kết nối với Comgate. Hãy thử lại.",
   "paymentWait.cardManual.action": "Thanh toán thẻ đã thành công",
   "paymentWait.cardManual.pending": "Đang lưu...",
   "paymentWait.cardManual.confirm.title": "Thanh toán thẻ đã thành công?",
@@ -614,6 +638,25 @@ export const viPayment = {
     "Rất có thể lô giao dịch đã được chốt. Vẫn có thể hoàn tiền về thẻ đã trả. Hoàn tiền?",
   "refund.switchio.reversalDeclined.confirm": "Hoàn về thẻ",
   "refund.switchio.reversalDeclined.cancel": "Quay lại",
+  "refund.dialog.method.cardComgate": "Về thẻ qua máy POS Comgate",
+  "refund.comgate.pending": "Đang hủy thanh toán qua Comgate",
+  "refund.comgate.waiting": "Đang chờ Comgate trả lời…",
+  "refund.comgate.unresolved":
+    "Comgate không cho biết thanh toán đã được hủy chưa nên tiền có thể đã được hoàn. Hãy kiểm tra thanh toán trong cổng Comgate trước khi hoàn lại.",
+  "refund.comgate.notReversible":
+    "Comgate không thể hủy thanh toán này nữa, có lẽ vì máy POS đã chốt ca. Hãy hoàn bằng tiền mặt hoặc bên ngoài ứng dụng.",
+  "refund.comgate.failed": "Comgate từ chối hủy thanh toán.",
+  "refund.comgate.check": "Hỏi Comgate",
+  "refund.comgate.dismissPending.description":
+    "Comgate vẫn có thể hủy thanh toán. Nếu tiền đã được hoàn, lần hoàn tiền sẽ được ghi lại khi Comgate báo.",
+  "refund.comgate.error.partlyRefunded":
+    "Một phần thanh toán này đã được hoàn nên máy POS không thể thu hồi toàn bộ. Hãy hoàn phần còn lại bằng tiền mặt hoặc bên ngoài ứng dụng.",
+  "refund.comgate.error.busy":
+    "Máy POS vẫn đang hoàn tất giao dịch trước. Chưa hoàn tiền; hãy thử lại sau giây lát.",
+  "refund.comgate.error.offline":
+    "Máy POS đang ngoại tuyến. Chưa hoàn tiền; hãy kiểm tra máy đã bật và kết nối.",
+  "refund.comgate.error.terminalChanged":
+    "Thông tin đăng nhập Comgate của tài khoản thuộc về máy POS khác với máy đã nhận thanh toán này.",
   "refund.qerko.dismiss": "Bỏ qua",
   "refund.qerko.dismissUnresolved": "Tôi đã kiểm tra, bỏ qua",
   "refund.qerko.error.notAvailable":

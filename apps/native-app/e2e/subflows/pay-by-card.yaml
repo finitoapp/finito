@@ -1,11 +1,24 @@
-# From the home after enable-card: 5.90 with no tip, then the "Payment card"
-# tab, whose tap launches the fake SwitchioPay by itself (payment/0033). The
-# caller asserts the outcome (the paid panel when the scenario approves).
+# From the home after enable-card: 5.90 (or AMOUNT) with no tip, then the
+# "Payment card" tab, whose tap launches the fake SwitchioPay, or sends the
+# payment to the Comgate terminal, by itself (payment/0033). The caller
+# asserts the outcome (the paid panel when the scenario approves).
 appId: ${APP_ID}
 ---
-- runFlow: to-tip-step.yaml
-- tapOn: ${output.re(output.t["paymentTip.none"])}
 - runFlow:
-    file: tap-label.yaml
+    file: to-tip-step.yaml
     env:
-      LABEL: ${output.t["paymentWait.method.card"]}
+      AMOUNT: '${typeof AMOUNT === "undefined" ? "5.9" : AMOUNT}'
+- tapOn: ${output.re(output.t["paymentTip.none"])}
+# On web Tamagui's tab trigger carries an id of its own
+# (`<tabs id>-trigger-<value>`), which Maestro reads before its aria-label.
+- runFlow:
+    when:
+      platform: Web
+    commands:
+      - tapOn:
+          id: .*-trigger-card
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: ${output.re(output.t["paymentWait.method.card"])}

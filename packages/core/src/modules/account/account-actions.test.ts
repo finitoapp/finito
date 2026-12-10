@@ -30,17 +30,22 @@ import {
   createAccount,
   deleteAccount,
   loadAccount,
+  saveCardSwitchioAccount,
   saveCashRegisterAccount,
   saveFiatBankAccount,
   saveLightningAddressAccount,
   saveSparkAccount,
   selectCustomSparkWallet,
   selectDefaultSparkWallet,
+  setCardSwitchioAutoLaunch,
+  setCardSwitchioComgateCredentials,
+  setCardSwitchioProtocol,
   updateAccount,
   updateSparkAccountSyncPointer,
 } from "./account-actions.ts"
 import {
   accountByIdQuery,
+  cardSwitchioAccountQuery,
   cashRegisterAccountQuery,
   fiatBankAccountQuery,
   lightningAddressAccountQuery,
@@ -48,6 +53,7 @@ import {
 } from "./account-queries.ts"
 import type { AccountId } from "./account-types.ts"
 import {
+  createCardSwitchioAccountId,
   createCashRegisterAccountId,
   createIbanAccountId,
   createLightningAddressAccountId,
@@ -723,5 +729,134 @@ describe("account actions", () => {
     await expect
       .poll(() => evolu.loadQuery(sparkAccountSyncPointerByIdQuery(defaultId)))
       .toMatchObject([{ lastSyncedAt: Date.parse("2026-09-01T00:00:00.000Z") }])
+  }, 15_000)
+})
+
+describe("card terminal account (comgate/0001)", () => {
+  const setUp = async () => {
+    const testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    const run = testCreateRun({
+      ...evoluTestDeps(evolu),
+    } satisfies EvoluDep & EvoluOwnerDep)
+    return {
+      evolu,
+      run,
+      [Symbol.asyncDispose]: async () => {
+        await run[Symbol.asyncDispose]()
+        await testEvolu[Symbol.asyncDispose]()
+      },
+    }
+  }
+
+  test("refuses the comgate protocol for a currency Comgate does not take", async () => {
+    await using ctx = await setUp()
+    const { evolu, run } = ctx
+    const accountId = createCardSwitchioAccountId("USD")
+    await run.ok(saveCardSwitchioAccount({ enabled: true, currency: "USD" }))
+
+    await expect(
+      run(setCardSwitchioProtocol({ accountId, protocol: "comgate" }))
+    ).resolves.toMatchObject({
+      ok: false,
+      error: { type: "ComgateCurrencyUnsupported", currency: "USD" },
+    })
+    await expect(
+      evolu.loadQuery(cardSwitchioAccountQuery)
+    ).resolves.toMatchObject([{ id: accountId, protocol: null }])
+  }, 15_000)
+
+  test("saves the comgate protocol and the terminal's login for a CZK account", async () => {
+    await using ctx = await setUp()
+    const { evolu, run } = ctx
+    const accountId = createCardSwitchioAccountId("CZK")
+    await run.ok(saveCardSwitchioAccount({ enabled: true, currency: "CZK" }))
+
+    await run.orThrow(
+      setCardSwitchioProtocol({ accountId, protocol: "comgate" })
+    )
+    await run.ok(
+      setCardSwitchioComgateCredentials({
+        accountId,
+        login: NonEmptyString255("T-1"),
+        secret: NonEmptyString255("s3cret"),
+      })
+    )
+    // Each half is saved on its own: clearing one keeps the other.
+    await run.ok(setCardSwitchioComgateCredentials({ accountId, secret: null }))
+
+    await expect(
+      evolu.loadQuery(cardSwitchioAccountQuery)
+    ).resolves.toMatchObject([
+      {
+        id: accountId,
+        protocol: "comgate",
+        comgateLogin: "T-1",
+        comgateSecret: null,
+      },
+    ])
+  }, 15_000)
+
+  test("moves the protocol and the Comgate login to the new currency's account", async () => {
+    await using ctx = await setUp()
+    const { evolu, run } = ctx
+    const czk = createCardSwitchioAccountId("CZK")
+    await run.ok(saveCardSwitchioAccount({ enabled: true, currency: "CZK" }))
+    await run.orThrow(
+      setCardSwitchioProtocol({ accountId: czk, protocol: "comgate" })
+    )
+    await run.ok(
+      setCardSwitchioComgateCredentials({
+        accountId: czk,
+        login: NonEmptyString255("T-1"),
+        secret: NonEmptyString255("s3cret"),
+      })
+    )
+    await run.ok(
+      setCardSwitchioAutoLaunch({ accountId: czk, autoLaunch: "open" })
+    )
+
+    await run.ok(saveCardSwitchioAccount({ enabled: true, currency: "EUR" }))
+
+    await expect
+      .poll(() => evolu.loadQuery(cardSwitchioAccountQuery))
+      .toMatchObject([
+        {
+          id: createCardSwitchioAccountId("EUR"),
+          currency: "EUR",
+          protocol: "comgate",
+          comgateLogin: "T-1",
+          comgateSecret: "s3cret",
+          autoLaunch: "open",
+        },
+      ])
+  }, 15_000)
+
+  test("falls back to ECR when the new currency is one Comgate does not take", async () => {
+    await using ctx = await setUp()
+    const { evolu, run } = ctx
+    const czk = createCardSwitchioAccountId("CZK")
+    await run.ok(saveCardSwitchioAccount({ enabled: true, currency: "CZK" }))
+    await run.orThrow(
+      setCardSwitchioProtocol({ accountId: czk, protocol: "comgate" })
+    )
+    await run.ok(
+      setCardSwitchioComgateCredentials({
+        accountId: czk,
+        login: NonEmptyString255("T-1"),
+      })
+    )
+
+    await run.ok(saveCardSwitchioAccount({ enabled: true, currency: "USD" }))
+
+    await expect
+      .poll(() => evolu.loadQuery(cardSwitchioAccountQuery))
+      .toMatchObject([
+        {
+          id: createCardSwitchioAccountId("USD"),
+          protocol: "ecr",
+          comgateLogin: "T-1",
+        },
+      ])
   }, 15_000)
 })

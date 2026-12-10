@@ -1,7 +1,13 @@
 import { err, ok, type Result, sqliteTrue, type Task } from "@evolu/common"
 
-import type { DateDep, EvoluOwnerDep } from "../../deps.ts"
+import type { DateDep, EvoluOwnerDep, FetchDep } from "../../deps.ts"
 import { defineError } from "../../error.ts"
+import {
+  type ComgateClientError,
+  type ComgateClosingFailedError,
+  type ComgateTerminalApiDep,
+  closeComgateTerminal,
+} from "../../integrations/comgate/comgate-terminal-client.ts"
 import {
   interpretSwitchioClosureResult,
   type SwitchioClosure,
@@ -9,9 +15,22 @@ import {
   type SwitchioClosureError,
   type SwitchioNativeRestoredClosure,
 } from "../../switchio.ts"
-import { cardSwitchioAccountQuery } from "../account/account-queries.ts"
+import {
+  cardSwitchioAccountByIdQuery,
+  cardSwitchioAccountQuery,
+} from "../account/account-queries.ts"
 import type { AccountId } from "../account/account-types.ts"
+import {
+  cardSwitchioProtocol,
+  comgateCredentialsOf,
+} from "../account/account-utils.ts"
 import type { DeviceId } from "../device/device-types.ts"
+import {
+  type CardSwitchioNotComgateError,
+  type ComgateLoginMissingError,
+  createCardSwitchioNotComgateError,
+  createComgateLoginMissingError,
+} from "../payment/payment-errors.ts"
 import type { EvoluDep } from "../shared/evolu-deps.ts"
 import {
   createRowId,
@@ -27,7 +46,10 @@ import {
 } from "../shared/schema.ts"
 import { cardSwitchioClosureByIdQuery } from "./card-switchio-closure-queries.ts"
 import { CardSwitchioClosureId } from "./card-switchio-closure-types.ts"
-import { createCardSwitchioClosureId } from "./card-switchio-closure-utils.ts"
+import {
+  createCardSwitchioClosureId,
+  createComgateClosureId,
+} from "./card-switchio-closure-utils.ts"
 
 const createCardSwitchioClosureAccountNotFoundError = defineError(
   "CardSwitchioClosureAccountNotFound"
@@ -253,3 +275,97 @@ export const recordRestoredCardSwitchioClosure =
         account: await run(loadCardSwitchioAccount()),
       })
     )
+
+export type CloseComgateCardTerminalError =
+  | CardSwitchioClosureAccountNotFoundError
+  | CardSwitchioNotComgateError
+  | ComgateLoginMissingError
+  | ComgateClientError
+  | ComgateClosingFailedError
+
+/**
+ * Closes the batch of the card account's Comgate terminal and records it
+ * when Comgate reports it closed (comgate/0007). Any device of the account
+ * that reaches Comgate may run it; `deviceId` is the one that did. The
+ * closure is the terminal's, under its login, and its id derives from the
+ * login and Comgate's batch number, so the same answer written twice is one
+ * row. Of Comgate's totals per currency only the account's currency is
+ * kept (none means nothing was taken in it); the others are logged. A
+ * failure writes nothing and is never retried here: closing again is
+ * staff's call.
+ */
+export const closeComgateCardTerminal =
+  ({
+    accountId,
+    deviceId,
+  }: {
+    readonly accountId: AccountId
+    readonly deviceId: DeviceId
+  }): Task<
+    CardSwitchioClosureId,
+    CloseComgateCardTerminalError,
+    EvoluDep & EvoluOwnerDep & DateDep & ComgateTerminalApiDep & FetchDep
+  > =>
+  async (run) => {
+    const { evolu } = run.deps
+    const [account] = await evolu.loadQuery(
+      cardSwitchioAccountByIdQuery(accountId)
+    )
+    if (account === undefined) {
+      return err(createCardSwitchioClosureAccountNotFoundError())
+    }
+    if (cardSwitchioProtocol(account) !== "comgate") {
+      return err(createCardSwitchioNotComgateError({ id: accountId }))
+    }
+    const credentials = comgateCredentialsOf(account)
+    if (credentials === null) {
+      return err(createComgateLoginMissingError({ id: accountId }))
+    }
+
+    const closing = await run(closeComgateTerminal(credentials))
+    if (!closing.ok) {
+      run.deps.console.warn("[comgate] Terminal closing failed", closing.error)
+      return closing
+    }
+    const { batchNumber, batchData } = closing.value
+    const others = batchData.filter(({ curr }) => curr !== account.currency)
+    if (others.length > 0) {
+      run.deps.console.info(
+        "[comgate] Closed totals in other currencies than the account's",
+        others
+      )
+    }
+
+    const id = createComgateClosureId({
+      terminalId: credentials.login,
+      batchNumber,
+    })
+    const [existing] = await evolu.loadQuery(cardSwitchioClosureByIdQuery(id))
+    if (existing !== undefined) return ok(id)
+
+    const totals = batchData.find(({ curr }) => curr === account.currency)
+    await runMutationWithCompletion((options) =>
+      evolu.upsert(
+        "cardSwitchioClosure",
+        {
+          id,
+          accountId,
+          deviceId,
+          currency: account.currency,
+          batchNumber: NonNegativeInteger(batchNumber),
+          shiftNumber: null,
+          debitsCount: NonNegativeInteger(totals?.debitsCount ?? 0),
+          debitsAmount: Integer(totals?.debitsAmount ?? 0),
+          creditsCount: NonNegativeInteger(totals?.creditsCount ?? 0),
+          creditsAmount: Integer(totals?.creditsAmount ?? 0),
+          adjsCount: null,
+          adjsAmount: null,
+          terminalDateTime: null,
+          terminalId: NonEmptyString255(credentials.login),
+          closedAt: TimestampMs(run.deps.date.now().getTime()),
+        },
+        { ...options, owner: run.deps.evoluOwner }
+      )
+    )
+    return ok(id)
+  }

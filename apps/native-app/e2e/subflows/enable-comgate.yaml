@@ -1,0 +1,69 @@
+# The card method on Comgate's API (comgate/0001): enable-card turns the
+# "Payment card" method on (on web the fake SwitchioPay lets the switch be
+# used; Comgate needs none of it), then the card settings choose the Comgate
+# API and save LOGIN as the Terminal ID and a password. The mock server keeps
+# a terminal per login (e2e/scripts/mocks/comgate.ts), so each flow passes its
+# own; one containing BUSY is a busy terminal. Needs a seeded CZK app
+# (seed-onboarding with QUERY "fiatCurrency=CZK": Comgate takes CZK and EUR
+# only). Ends on the card settings: `goto` the home next.
+appId: ${APP_ID}
+---
+- runFlow: enable-card.yaml
+- runFlow:
+    file: goto.yaml
+    env:
+      ROUTE: settings/payment-accounts/card-switchio
+      TEXT: ${output.t["settings.cardSwitchioAccount.protocol.title"]}
+- tapOn: ${output.re(output.t["settings.cardSwitchioAccount.protocol.comgate.title"])}
+- extendedWaitUntil:
+    visible: ${output.t["settings.cardSwitchioAccount.comgate.title"]}
+    timeout: 15000
+- runFlow:
+    file: assert-checked.yaml
+    env:
+      LABEL: ${output.t["settings.cardSwitchioAccount.protocol.comgate.title"]}
+      BY_TEXT: "true"
+- scrollUntilVisible:
+    element:
+      id: ${output.re(output.t["settings.cardSwitchioAccount.comgate.login"])}
+    centerElement: true
+- runFlow:
+    file: fill-inline.yaml
+    env:
+      LABEL: ${output.t["settings.cardSwitchioAccount.comgate.login"]}
+      VALUE: ${LOGIN}
+# The password is masked, so it is typed without a check-back.
+- scrollUntilVisible:
+    element:
+      id: ${output.re(output.t["settings.cardSwitchioAccount.comgate.secret"])}
+    centerElement: true
+- runFlow:
+    file: tap-input.yaml
+    env:
+      LABEL: ${output.t["settings.cardSwitchioAccount.comgate.secret"]}
+- inputText: e2e-secret
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    file: tap-label.yaml
+    env:
+      LABEL: ${output.t["inlineEdit.save"]}
+# Saved once its Save button goes (an id on web, text on Android).
+- runFlow:
+    when:
+      platform: Web
+    commands:
+      - extendedWaitUntil:
+          notVisible:
+            id: ${output.re(output.t["inlineEdit.save"])}
+          timeout: 15000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - extendedWaitUntil:
+          notVisible: ${output.re(output.t["inlineEdit.save"])}
+          timeout: 15000

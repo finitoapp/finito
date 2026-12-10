@@ -8,6 +8,7 @@ import {
   deriveRefundOptions,
   describeQerkoRefundError,
   describeRefundOutcome,
+  isCardRefundRunning,
   type RefundablePaymentLine,
   type RefundChoice,
   selectRefundMethod,
@@ -239,6 +240,7 @@ describe("deriveRefundOptions", () => {
     qerkoPaymentRefundable: true,
     qerkoTerminalRefundable: true,
     switchioRefundable: true,
+    comgateReversible: false,
   }
   const allowed = (method: string, choice: RefundChoice) =>
     deriveRefundOptions(everything).methods[choice].includes(method as never)
@@ -274,6 +276,23 @@ describe("deriveRefundOptions", () => {
       part: ["cashRegister", "outside"],
       tip: ["cashRegister", "outside"],
     })
+  })
+
+  test("offers the card for a payment that went through Comgate only whole (comgate/0006)", () => {
+    const { methods, defaultMethod } = deriveRefundOptions({
+      ...everything,
+      paymentMethodKinds: ["cardSwitchio"],
+      qerkoPaymentRefundable: false,
+      qerkoTerminalRefundable: false,
+      switchioRefundable: false,
+      comgateReversible: true,
+    })
+    expect(methods).toEqual({
+      whole: ["cardSwitchio", "cashRegister", "outside"],
+      part: ["cashRegister", "outside"],
+      tip: ["cashRegister", "outside"],
+    })
+    expect(defaultMethod).toBe("cardSwitchio")
   })
 
   test("offers the whole payment with its tip, the goods alone, and the tip alone", () => {
@@ -359,6 +378,7 @@ describe("deriveRefundOptions", () => {
           qerkoPaymentRefundable: false,
           qerkoTerminalRefundable: false,
           switchioRefundable: false,
+          comgateReversible: false,
           ...flags,
         })
       ).toMatchObject({ defaultChoice: "whole", defaultMethod: method })
@@ -481,4 +501,15 @@ describe("describeRefundOutcome", () => {
       ).toEqual({ key, params: { amount: handed } })
     }
   )
+})
+
+describe("isCardRefundRunning", () => {
+  test("an open Comgate reversal blocks a refund in cash or outside too (comgate/0006)", () => {
+    expect(isCardRefundRunning([{ status: "unknown" }])).toBe(true)
+    expect(isCardRefundRunning([{ status: "pending" }])).toBe(true)
+    expect(
+      isCardRefundRunning([{ status: "failed" }, { status: "failed" }])
+    ).toBe(false)
+    expect(isCardRefundRunning([])).toBe(false)
+  })
 })

@@ -1,4 +1,8 @@
 import { createIdFromString, type InferRow, type OwnerId } from "@evolu/common"
+import {
+  type ComgateCredentials,
+  ComgateCurrencySchema,
+} from "../../integrations/comgate/comgate-terminal-client.ts"
 import type { SparkSecret } from "../shared/key-derivation.ts"
 import type { FiatCurrency, Iban } from "../shared/schema.ts"
 import type { enabledPaymentMethodAccountsQuery } from "./account-queries.ts"
@@ -6,6 +10,7 @@ import {
   type AccountId,
   type AccountKind,
   type CardSwitchioAutoLaunch,
+  type CardSwitchioProtocol,
   defaultCardSwitchioAutoLaunch,
 } from "./account-types.ts"
 
@@ -18,6 +23,7 @@ export type PaymentMethodAccount = Pick<
   | "ibanCurrency"
   | "cashRegisterCurrency"
   | "cardCurrency"
+  | "cardProtocol"
   | "qerkoTerminalCurrency"
   | "qerkoPaymentCurrency"
   | "lightningAddress"
@@ -99,19 +105,24 @@ export const normalizeMnemonic = (value: string): string =>
  *
  * Two methods also need what the screen checks before it shows their tab,
  * or a payment only they could take would be created where nothing on screen
- * can settle it (payment/0017): the card terminal needs `cardTerminalLinked`,
- * true only where the device can drive it (the native app), and Qerko
- * payments need `qerkoRestaurantPaired`, the restaurant their QR code names.
+ * can settle it (payment/0017): the card terminal on the `ecr` protocol
+ * needs `cardTerminalLinked`, true only where the device can drive
+ * SwitchioPay (the native app), and on the `comgate` protocol
+ * `comgateReachable`, true only in Finito's native app outside a demo
+ * (comgate/0001); Qerko payments need `qerkoRestaurantPaired`, the
+ * restaurant their QR code names.
  */
 export const derivePaymentMethodsOffered = ({
   accounts,
   currency,
   cardTerminalLinked,
+  comgateReachable,
   qerkoRestaurantPaired,
 }: {
   readonly accounts: ReadonlyArray<PaymentMethodAccount>
   readonly currency: FiatCurrency
   readonly cardTerminalLinked: boolean
+  readonly comgateReachable: boolean
   readonly qerkoRestaurantPaired: boolean
 }): ReadonlyArray<AccountKind> => {
   const offered = {
@@ -120,7 +131,10 @@ export const derivePaymentMethodsOffered = ({
       account.iban !== null && account.ibanCurrency === currency,
     cashRegister: (account) => account.cashRegisterCurrency === currency,
     cardSwitchio: (account) =>
-      cardTerminalLinked && account.cardCurrency === currency,
+      account.cardCurrency === currency &&
+      (cardSwitchioProtocol({ protocol: account.cardProtocol }) === "ecr"
+        ? cardTerminalLinked
+        : comgateReachable),
     qerkoTerminal: (account) => account.qerkoTerminalCurrency === currency,
     qerkoPayment: (account) =>
       qerkoRestaurantPaired && account.qerkoPaymentCurrency === currency,
@@ -159,3 +173,55 @@ export const cardTerminalOpensItself = ({
   const choice = autoLaunch ?? defaultCardSwitchioAutoLaunch
   return choice === "open" || (choice === "select" && trigger === "select")
 }
+
+/** How the card account drives its terminal; `null` is `ecr` (comgate/0001). */
+export const cardSwitchioProtocol = ({
+  protocol,
+}: {
+  readonly protocol: CardSwitchioProtocol | null
+}): CardSwitchioProtocol => protocol ?? "ecr"
+
+/**
+ * The protocol a payment's card tab follows: an open attempt's own (its
+ * `paymentCardSwitchio.protocol`), whatever the account says now, else the
+ * account's (comgate/0002).
+ */
+export const cardPaymentProtocol = ({
+  attempt,
+  account,
+}: {
+  /** The payment's card row, if it has one. */
+  readonly attempt: {
+    readonly unresolvedTransactionId: string | null
+    readonly protocol: CardSwitchioProtocol | null
+  } | null
+  readonly account: { readonly protocol: CardSwitchioProtocol | null }
+}): CardSwitchioProtocol =>
+  cardSwitchioProtocol(
+    attempt !== null && attempt.unresolvedTransactionId !== null
+      ? attempt
+      : account
+  )
+
+/** Whether Comgate takes the account's currency, as `comgate` needs. */
+export const isComgateCurrency = (currency: FiatCurrency): boolean =>
+  ComgateCurrencySchema.safeParse(currency).success
+
+/**
+ * The terminal's Comgate login, once the account is on the `comgate`
+ * protocol and both halves are set; `null` otherwise (comgate/0001).
+ */
+export const comgateCredentialsOf = ({
+  protocol,
+  comgateLogin,
+  comgateSecret,
+}: {
+  readonly protocol: CardSwitchioProtocol | null
+  readonly comgateLogin: string | null
+  readonly comgateSecret: string | null
+}): ComgateCredentials | null =>
+  cardSwitchioProtocol({ protocol }) === "comgate" &&
+  comgateLogin !== null &&
+  comgateSecret !== null
+    ? { login: comgateLogin, secret: comgateSecret }
+    : null

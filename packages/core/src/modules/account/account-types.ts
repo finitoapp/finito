@@ -41,3 +41,12 @@ export type CardSwitchioAutoLaunch = z.output<
 
 /** What an account that has not chosen gets (payment/0033). */
 export const defaultCardSwitchioAutoLaunch: CardSwitchioAutoLaunch = "select"
+
+/**
+ * How the card terminal is driven (comgate/0001): `ecr` through the
+ * SwitchioPay app's Android intents on the same device, `comgate` through
+ * Comgate's REST API from any device of the account.
+ */
+export const CardSwitchioProtocolSchema = z.enum(["ecr", "comgate"])
+
+export type CardSwitchioProtocol = z.output<typeof CardSwitchioProtocolSchema>

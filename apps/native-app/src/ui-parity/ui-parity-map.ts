@@ -730,6 +730,16 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     status: "matched",
   },
   {
+    native: "src/features/payment-wait/payment-wait-comgate-tab.tsx",
+    web: [],
+    note: "Finito only: the card tab of an account on the comgate protocol, which sends the payment over Comgate's REST API; Comgate answers no browser, so web takes no Comgate payment (comgate/0001).",
+    status: "matched",
+    allowedDifferences: {
+      Button:
+        "the Comgate tab's send and confirm-by-hand buttons, Finito's alone (comgate/0001)",
+    },
+  },
+  {
     native: "src/features/payment-wait/payment-wait-cashu-tab.tsx",
     web: [
       "apps/web-app/src/features/payment-wait/payment-wait-cashu-tab.tsx",
@@ -1966,7 +1976,7 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
   {
     native: "src/features/settings/card-closure/card-closure-detail-page.tsx",
     web: [],
-    note: "Finito only: one recorded closure of the SwitchioPay batch, which web does not close (payment/0008, access/0011).",
+    note: "Finito only: one recorded closure of the SwitchioPay batch or of the Comgate terminal, which web does not close (payment/0008, comgate/0007, access/0011).",
     status: "matched",
     allowedDifferences: {
       FadeHeader: "the screen's title, Closure detail",
@@ -1977,14 +1987,14 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       CardDescription: "when the closure was recorded",
       CardContent: "the card's body",
       DetailRow:
-        "the counts and amounts of payments, refunds and adjustments, then the terminal, batch, shift and terminal time",
+        "the counts and amounts of payments, refunds and adjustments, then the terminal, the device a Comgate closure was run from, batch, shift and terminal time",
       Separator: "the totals apart from where and when the batch was closed",
     },
   },
   {
     native: "src/features/settings/card-closure/card-closure-page.tsx",
     web: [],
-    note: "Finito only: closing the SwitchioPay batch needs the Expo module's closure intent, which web's Capacitor bridge does not have (payment/0008, access/0011).",
+    note: "Finito only: closing the SwitchioPay batch needs the Expo module's closure intent, which web's Capacitor bridge does not have, and Comgate answers no browser (payment/0008, comgate/0007, access/0011).",
     status: "matched",
     allowedDifferences: {
       VerticalNavShell:
@@ -1997,9 +2007,9 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
         "what the closure does, when the shown result was recorded, and that another phone's terminal cannot be closed from here",
       CardContent: "each card's body",
       Alert:
-        "SwitchioPay missing on this device, and an unknown outcome that stays on screen until staff checks SwitchioPay",
+        "SwitchioPay missing on this device, Comgate unreachable or without a login, and an unknown outcome that stays on screen until staff checks SwitchioPay or Comgate's portal",
       AlertDescription:
-        "the missing-SwitchioPay warning and the unknown outcome's message",
+        "the missing-SwitchioPay or Comgate warning and the unknown outcome's message",
       Button: "the one action, Close the batch",
       CardFooter: "this terminal's card action, Close the batch",
       Skeleton: "the history's next page while it loads",
@@ -2051,6 +2061,12 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
         "Finito heads each block with a Section above its card (design/0005): the descriptions are footnotes, the requirements' lead-in the first line of its card, and the manual confirmation a SettingsTileList of one switch",
       CardDescription:
         "Finito heads each block with a Section above its card (design/0005): the descriptions are footnotes, the requirements' lead-in the first line of its card, and the manual confirmation a SettingsTileList of one switch",
+      FieldGroup:
+        "the Comgate login card, Finito's alone: Comgate answers no browser, so web shows the protocol read-only and has no login to edit or check (comgate/0001)",
+      Alert:
+        "the Comgate login card, Finito's alone: Comgate answers no browser, so web shows the protocol read-only and has no login to edit or check (comgate/0001)",
+      AlertDescription:
+        "the Comgate login card, Finito's alone: Comgate answers no browser, so web shows the protocol read-only and has no login to edit or check (comgate/0001)",
     },
   },
   {

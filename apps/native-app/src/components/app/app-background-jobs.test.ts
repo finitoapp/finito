@@ -70,6 +70,7 @@ vi.mock("@payky/core/background-jobs/background-jobs", () => ({
   bankBackgroundJobs: [{ group: "bank" }],
   cashuBackgroundJobs: [{ group: "cashu" }],
   businessSiteBackgroundJobs: () => [{ group: "business-site" }],
+  comgateBackgroundJobs: [{ group: "comgate" }],
 }))
 
 vi.mock("@payky/core/background-jobs/run-background-jobs", () => {
@@ -135,6 +136,9 @@ vi.mock("../../core/error-reporting.ts", () => ({
   },
 }))
 vi.mock("../../core/native-env.ts", () => ({ nativeEnv: {} }))
+vi.mock("@payky/core/integrations/comgate/comgate-terminal-client", () => ({
+  createComgateTerminalApiDep: () => ({}),
+}))
 vi.mock("@payky/core/integrations/eet/eet-client", () => ({
   createEetApiDep: () => ({}),
 }))
@@ -418,6 +422,8 @@ describe("app background jobs and the service proxy consent", () => {
         "start app",
         "start bank",
         "start cashu",
+        // Comgate answers the APK alone (comgate/0005).
+        "start comgate",
       ])
     })
 
@@ -426,7 +432,7 @@ describe("app background jobs and the service proxy consent", () => {
     await setConsent(null)
     await new Promise((resolve) => setTimeout(resolve, 10))
 
-    expect(fake.events).toHaveLength(3)
+    expect(fake.events).toHaveLength(4)
   })
 
   test("the business sites' publish job runs only while the account's website switch is on (business-site/0007)", async () => {

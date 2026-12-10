@@ -143,6 +143,21 @@ payment stays **Pending**: only Qerko's `PAID` records the money and its claim
 customer can try again; another attempt is refused only while one is still in
 progress.
 
+**A Comgate card attempt is not a status either.** A card account on the
+`comgate` protocol sends the payment to its terminal over Comgate's REST API
+([`comgate/0001`](decisions/comgate/0001-comgate-is-a-protocol-of-the-card-account.md)).
+The attempt is written on `paymentCardSwitchio` before Comgate is asked and
+stays unresolved while the terminal waits for the card; any device, or the
+Comgate background job, polls it by `comgateTransId` and settles it: `PAID`
+records the money and its claim, `CANCELLED` ends the attempt with Comgate's
+`failureReason`
+([`comgate/0005`](decisions/comgate/0005-any-device-asks-comgate-and-a-job-settles-what-nobody-watches.md)).
+A lost answer to creating it leaves it unresolved without `comgateTransId`,
+an unknown outcome that needs staff's confirmation before another attempt or
+a cancel
+([`comgate/0003`](decisions/comgate/0003-a-lost-answer-to-creating-the-payment-is-an-unknown-outcome.md)).
+The payment stays **Pending** throughout.
+
 ### Guard
 
 `cancelPayment` rejects a payment that already has an active
@@ -552,7 +567,8 @@ once it rounds them**
      With no method turned on nothing rounds, and the payment screen says
      what is missing.
    - The card terminal counts as offered only where the creating device
-     can drive it (`cardTerminalLinked`, the native app), and Qerko payments
+     can drive it (`cardTerminalLinked`, the native app, or for an account
+     on the `comgate` protocol `comgateReachable`, Finito's APK), and Qerko payments
      only with the pairing's restaurant: the checks the payment screen shows
      their tabs by. Counting a method the screen leaves out created a
      payment nothing on screen could settle.

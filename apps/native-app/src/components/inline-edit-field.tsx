@@ -79,6 +79,7 @@ export function InlineEditField<T extends string | number | null>({
   display,
   fit = false,
   onActiveChange,
+  secureTextEntry = false,
 }: {
   /** Already translated. */
   readonly label: string
@@ -112,6 +113,8 @@ export function InlineEditField<T extends string | number | null>({
   readonly fit?: boolean
   /** Whether the field is focused or holds a draft, each time that changes. */
   readonly onActiveChange?: (active: boolean) => void
+  /** Masks the value, saved and typed alike: a password. */
+  readonly secureTextEntry?: boolean
 }) {
   const { t } = useTranslation()
   const toast = useToast()
@@ -195,6 +198,7 @@ export function InlineEditField<T extends string | number | null>({
           value={shown}
           placeholder={placeholder}
           keyboardType={keyboardType}
+          secureTextEntry={secureTextEntry}
           disabled={saving}
           autoCorrect={false}
           invalid={invalid}

@@ -304,6 +304,8 @@ export const createPreparedPayment =
     /** As `createPayment`'s (payment/0017). */
     readonly cardTerminalLinked?: boolean
     readonly generalItem?: ChosenGeneralItem | null
+    /** As `createPayment`'s (comgate/0001). */
+    readonly comgateReachable?: boolean
   }): Task<
     PaymentId,
     CreatePreparedPaymentError,

@@ -158,11 +158,11 @@ export const enSettings = {
   "settings.cardSwitchioAccount.info.title": "Payment card payments",
   "settings.cardSwitchioAccount.autoLaunch.title": "Opening the terminal",
   "settings.cardSwitchioAccount.autoLaunch.description":
-    "When the payment screen opens SwitchioPay without its button.",
+    "When the payment screen starts the terminal without its button.",
   "settings.cardSwitchioAccount.autoLaunch.open.title":
     "As soon as the payment opens",
   "settings.cardSwitchioAccount.autoLaunch.open.description":
-    "Also when the payment opens on the card tab. If the customer pays another way, closing SwitchioPay leaves an attempt to check.",
+    "Also when the payment opens on the card tab. If the customer pays another way, canceling on the terminal may leave an attempt to check.",
   "settings.cardSwitchioAccount.autoLaunch.select.title":
     "On switching to card",
   "settings.cardSwitchioAccount.autoLaunch.select.description":
@@ -170,16 +170,54 @@ export const enSettings = {
   "settings.cardSwitchioAccount.autoLaunch.button.title":
     "Only with the button",
   "settings.cardSwitchioAccount.autoLaunch.button.description":
-    "SwitchioPay opens only when you tap Pay with payment card.",
+    "The terminal starts only when you tap the button on the card tab.",
   "settings.cardSwitchioAccount.manualConfirm.title": "Confirming by hand",
   "settings.cardSwitchioAccount.manualConfirm.description":
-    "Lets staff mark a card payment as paid without SwitchioPay, for example when the card went through on another terminal.",
+    "Lets staff mark a card payment as paid without the terminal's answer, for example when the card went through on another terminal.",
   "settings.cardSwitchioAccount.manualConfirm.label":
     "Allow confirming by hand",
   "settings.cardSwitchioAccount.notInstalledWarning":
     "The SwitchioPay app is not installed on this device.",
   "settings.cardSwitchioAccount.nativeRuntimeWarning":
     "The card terminal is available only in the native app.",
+  "settings.cardSwitchioAccount.protocol.title": "Connection to the terminal",
+  "settings.cardSwitchioAccount.protocol.description":
+    "How this app sends payments to the card terminal.",
+  "settings.cardSwitchioAccount.protocol.ecr.title":
+    "SwitchioPay on this device",
+  "settings.cardSwitchioAccount.protocol.ecr.description":
+    "The app opens SwitchioPay on the same device, which takes the card.",
+  "settings.cardSwitchioAccount.protocol.comgate.title": "Comgate API",
+  "settings.cardSwitchioAccount.protocol.comgate.description":
+    "Any device of the account sends the payment to the terminal over the internet, with the terminal's Comgate login.",
+  "settings.cardSwitchioAccount.protocol.comgate.webUnavailable":
+    "The Comgate API works only in the Android app: Comgate does not let a browser reach it.",
+  "settings.cardSwitchioAccount.protocol.comgate.currencyUnavailable":
+    "Comgate takes payments in CZK and EUR only.",
+  "settings.cardSwitchioAccount.comgate.title": "Comgate login",
+  "settings.cardSwitchioAccount.comgate.description":
+    "The terminal's Terminal ID and Password from the Comgate portal.",
+  "settings.cardSwitchioAccount.comgate.login": "Terminal ID",
+  "settings.cardSwitchioAccount.comgate.secret": "Password",
+  "settings.cardSwitchioAccount.comgate.invalid":
+    "Enter at most 255 characters.",
+  "settings.cardSwitchioAccount.comgate.check": "Verify connection",
+  "settings.cardSwitchioAccount.comgate.check.online":
+    "The terminal is online and ready.",
+  "settings.cardSwitchioAccount.comgate.check.offline":
+    "The terminal is offline. Turn it on and connect it to the internet.",
+  "settings.cardSwitchioAccount.comgate.check.busy":
+    "The terminal is busy with another operation.",
+  "settings.cardSwitchioAccount.comgate.check.unknown":
+    "Comgate does not know the terminal's state.",
+  "settings.cardSwitchioAccount.comgate.check.unauthorized":
+    "Comgate refused the Terminal ID or Password.",
+  "settings.cardSwitchioAccount.comgate.check.noResponse":
+    "Comgate did not answer. Check the internet connection.",
+  "settings.cardSwitchioAccount.comgate.check.failed":
+    "Comgate could not check the terminal.",
+  "settings.cardSwitchioAccount.comgateElsewhere":
+    "Card payments through the Comgate API are taken in the {cardApp} app for Android.",
   "catalog.categories.add": "Add category",
   "catalog.categories.delete": "Delete category",
   "catalog.categories.delete.confirm.cancel": "Cancel",
@@ -2117,6 +2155,31 @@ export const enSettings = {
     "A terminal closure got no answer from SwitchioPay. Check in the SwitchioPay app whether the batch was closed.",
   "settings.cardClosure.restored.unresolved":
     "The closure's result could not be read. Check it in the SwitchioPay app.",
+  "settings.cardClosure.result.batchOnly": "Batch {batch}",
+  "settings.cardClosure.result.closedFrom": "Run from",
+  "settings.cardClosure.comgate.title": "Terminal {terminal}",
+  "settings.cardClosure.comgate.description":
+    "The closure sends the card payments taken on the Comgate terminal for settlement. Any device of the account can run it. Run it every day after the end of the shift.",
+  "settings.cardClosure.comgate.unreachable":
+    "The closure through Comgate runs only in the Android app, outside a demo account.",
+  "settings.cardClosure.comgate.confirm.openReversals":
+    "A card reversal on this terminal has not been settled yet. After the closure Comgate can no longer reverse payments. Card payments since the last closure will be sent for settlement.",
+  "settings.cardClosure.comgate.error.busy":
+    "The terminal is busy with another operation. Try the closure again later.",
+  "settings.cardClosure.comgate.error.notConnected":
+    "The terminal is not connected. Check that it is on and online, then try again later.",
+  "settings.cardClosure.comgate.error.unfinished":
+    "The terminal did not finish the closure. Try again later.",
+  "settings.cardClosure.comgate.error.providerUnavailable":
+    "The card payment provider is unavailable. Try again later.",
+  "settings.cardClosure.comgate.error.failed":
+    "The closure did not go through. Try again later.",
+  "settings.cardClosure.comgate.error.unauthorized":
+    "Comgate refused the Terminal ID or Password. Check them in the card payment settings.",
+  "settings.cardClosure.comgate.error.loginMissing":
+    "Enter the terminal's Terminal ID and Password in the card payment settings first.",
+  "settings.cardClosure.comgate.error.unknown":
+    "We don't know whether the closure went through. Check the batch in the Comgate portal before running it again.",
   "settings.cardSwitchioAccount.closureLink": "Terminal closures",
   "devices.title": "Devices",
   "devices.nav.description":

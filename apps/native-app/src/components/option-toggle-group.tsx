@@ -11,6 +11,8 @@ export interface OptionToggleGroupOption<Value extends string> {
   readonly icon?: LucideIcon
   readonly title: string
   readonly description?: string
+  /** This option alone can't be picked; the screen says why. */
+  readonly disabled?: boolean
 }
 
 interface OptionToggleGroupProps<Value extends string> {
@@ -49,6 +51,7 @@ export function OptionToggleGroup<Value extends string>({
           <ToggleGroupItem
             key={option.value}
             value={option.value}
+            disabled={option.disabled}
             aria-label={option.title}
             h="auto"
             justify="flex-start"

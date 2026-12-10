@@ -2,24 +2,36 @@ import { formatDateTime } from "@payky/app-shared/format-date"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { firstInfinitePageQuery } from "@payky/app-shared/use-infinite-evolu-query"
 import { useNow } from "@payky/app-shared/use-now"
+import type { ComgateClosingFailureReason } from "@payky/core/integrations/comgate/comgate-terminal-client"
 import { cardSwitchioAccountQuery } from "@payky/core/modules/account/account-queries"
+import type { AccountId } from "@payky/core/modules/account/account-types"
+import { cardSwitchioProtocol } from "@payky/core/modules/account/account-utils"
 import {
   type CloseCardSwitchioBatchError,
+  type CloseComgateCardTerminalError,
   closeCardSwitchioBatch,
+  closeComgateCardTerminal,
 } from "@payky/core/modules/card-switchio-closure/card-switchio-closure-actions"
 import {
   type CardSwitchioClosureListRow,
   cardSwitchioClosuresQuery,
+  comgateTerminalClosuresQuery,
   lastCardSwitchioClosurePerDeviceQuery,
 } from "@payky/core/modules/card-switchio-closure/card-switchio-closure-queries"
 import type { CardSwitchioClosureId } from "@payky/core/modules/card-switchio-closure/card-switchio-closure-types"
-import { Integer, TimestampMs } from "@payky/core/modules/shared/schema"
+import { isComgateClosureOutcomeUnknown } from "@payky/core/modules/card-switchio-closure/card-switchio-closure-utils"
+import { openComgateRefundAttemptsQuery } from "@payky/core/modules/refund/refund-queries"
+import {
+  Integer,
+  type NonEmptyString255,
+  TimestampMs,
+} from "@payky/core/modules/shared/schema"
 import { isSameDay, startOfTomorrow } from "date-fns"
 import type { Href } from "expo-router"
 import { useAtomValue } from "jotai"
 import CalendarCheck from "lucide-react-native/icons/calendar-check"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
-import { type ReactNode, Suspense, useState } from "react"
+import { type ReactNode, Suspense, useRef, useState } from "react"
 import { FlatList } from "react-native"
 import { Text, useTheme, View, XStack, YStack } from "tamagui"
 import { accountAtom } from "../../../atoms/account.ts"
@@ -39,9 +51,11 @@ import {
 } from "../../../components/vertical-nav.tsx"
 import { useRequirePermission } from "../../../core/use-access.ts"
 import { useAppRun } from "../../../hooks/use-app-run.ts"
+import { useComgateReachable } from "../../../hooks/use-comgate-reachable.ts"
 import { useConfirm } from "../../../hooks/use-confirm.ts"
 import {
   useEvoluQuery,
+  useOptionalEvoluQuery,
   usePreloadEvoluQueries,
 } from "../../../hooks/use-evolu-query.ts"
 import { useInfiniteEvoluQuery } from "../../../hooks/use-infinite-evolu-query.ts"
@@ -65,6 +79,7 @@ const cardClosurePageQueries = [
   lastCardSwitchioClosurePerDeviceQuery,
   // The history's first page, exactly as `CardClosureList` asks for it.
   firstInfinitePageQuery(cardSwitchioClosuresQuery),
+  openComgateRefundAttemptsQuery,
 ]
 
 const closureErrorKeys = {
@@ -88,6 +103,35 @@ const closureErrorKey = (
   return closureErrorKeys[error.type]
 }
 
+const comgateClosureErrorKeys = {
+  CardSwitchioClosureAccountNotFound:
+    "settings.cardClosure.error.accountMissing",
+  CardSwitchioNotComgate: "settings.cardClosure.comgate.error.failed",
+  ComgateLoginMissing: "settings.cardClosure.comgate.error.loginMissing",
+  ComgateUnauthorizedError: "settings.cardClosure.comgate.error.unauthorized",
+  ComgateResultError: "settings.cardClosure.comgate.error.failed",
+  ComgateHttpError: "settings.cardClosure.comgate.error.failed",
+  ComgateApiError: "settings.cardClosure.comgate.error.unknown",
+  ComgateNoResponseError: "settings.cardClosure.comgate.error.unknown",
+  ComgateClosingFailedError: "settings.cardClosure.comgate.error.failed",
+} satisfies Record<CloseComgateCardTerminalError["type"], TranslationKey>
+
+/** Comgate's 503 closing failures, each with "try later" (comgate/0007). */
+const comgateClosingFailureKeys = {
+  busy: "settings.cardClosure.comgate.error.busy",
+  notConnected: "settings.cardClosure.comgate.error.notConnected",
+  unfinished: "settings.cardClosure.comgate.error.unfinished",
+  providerUnavailable: "settings.cardClosure.comgate.error.providerUnavailable",
+  other: "settings.cardClosure.comgate.error.failed",
+} satisfies Record<ComgateClosingFailureReason, TranslationKey>
+
+const comgateClosureErrorKey = (
+  error: CloseComgateCardTerminalError
+): TranslationKey =>
+  error.type === "ComgateClosingFailedError"
+    ? comgateClosingFailureKeys[error.reason]
+    : comgateClosureErrorKeys[error.type]
+
 /** The detail screen of one closure. */
 export const cardClosureHref = (id: CardSwitchioClosureId): Href => ({
   pathname: "/settings/card-closure/[closureId]",
@@ -95,11 +139,14 @@ export const cardClosureHref = (id: CardSwitchioClosureId): Href => ({
 })
 
 /**
- * The daily closure of the SwitchioPay terminal (payment/0008, access/0011).
- * Finito only: web's Capacitor bridge takes card payments but does not close
- * batches. The button closes the terminal on this phone; the other devices'
- * closures are listed, never started, from here. One virtualized list, so
- * the history pages in as it scrolls: the cards above it are its header.
+ * The daily closure of the card terminal (access/0011), by the card
+ * account's protocol. On ECR (payment/0008) the button closes the
+ * SwitchioPay terminal on this phone; the other devices' closures are
+ * listed, never started, from here. On Comgate (comgate/0007) any device
+ * that reaches Comgate closes the account's one terminal, and the history is
+ * that terminal's. Finito only: web's Capacitor bridge takes card payments
+ * but does not close batches. One virtualized list, so the history pages in
+ * as it scrolls: the cards above it are its header.
  */
 export function CardClosurePage() {
   usePreloadEvoluQueries(cardClosurePageQueries)
@@ -116,18 +163,61 @@ export function CardClosurePage() {
     >
       <FadeHeader title={t("settings.cardClosure.title")} />
       <Suspense fallback={<LoadingView />}>
-        <CardClosureList />
+        <CardClosureBody />
       </Suspense>
     </SafeAreaView>
   )
 }
 
-function CardClosureList() {
+function CardClosureBody() {
+  const [account] = useEvoluQuery(cardSwitchioAccountQuery).data
+  if (account === undefined || cardSwitchioProtocol(account) === "ecr") {
+    return (
+      <CardClosureList
+        header={
+          <>
+            <ThisTerminalCard />
+            <TerminalsCard />
+          </>
+        }
+        deps={[]}
+        pageQuery={cardSwitchioClosuresQuery}
+      />
+    )
+  }
+  const terminalId = account.comgateLogin
+  const header = (
+    <ComgateTerminalCard accountId={account.id} terminalId={terminalId} />
+  )
+  // Without a login there is no terminal to list closures of.
+  if (terminalId === null) return header
+  return (
+    <CardClosureList
+      header={header}
+      deps={[account.id, terminalId]}
+      pageQuery={comgateTerminalClosuresQuery({
+        accountId: account.id,
+        terminalId,
+      })}
+    />
+  )
+}
+
+function CardClosureList({
+  header,
+  deps,
+  pageQuery,
+}: {
+  readonly header: ReactNode
+  /** Every value `pageQuery` closes over, as `useInfiniteEvoluQuery` takes them. */
+  readonly deps: ReadonlyArray<unknown>
+  readonly pageQuery: typeof cardSwitchioClosuresQuery
+}) {
   const { t } = useTranslation()
   const locale = useLocale()
   const { rows, hasMore, isPending, loadMore } = useInfiniteEvoluQuery(
-    [],
-    cardSwitchioClosuresQuery
+    deps,
+    pageQuery
   )
 
   return (
@@ -142,8 +232,7 @@ function CardClosureList() {
       }}
       ListHeaderComponent={
         <YStack gap={24}>
-          <ThisTerminalCard />
-          <TerminalsCard />
+          {header}
           <Section title={t("settings.cardClosure.history.title")}>
             {/* The top of the history card, which its rows continue. */}
             <View
@@ -260,10 +349,14 @@ function HistoryRow({
               >
                 {[
                   deviceLabel(row),
-                  t("settings.cardClosure.result.batchAndShift", {
-                    batch: String(row.batchNumber),
-                    shift: String(row.shiftNumber),
-                  }),
+                  row.shiftNumber === null
+                    ? t("settings.cardClosure.result.batchOnly", {
+                        batch: String(row.batchNumber),
+                      })
+                    : t("settings.cardClosure.result.batchAndShift", {
+                        batch: String(row.batchNumber),
+                        shift: String(row.shiftNumber),
+                      }),
                 ].join(" · ")}
               </Text>
             </YStack>
@@ -387,6 +480,161 @@ function ThisTerminalCard() {
             iconStart={CalendarCheck}
             label={t("settings.cardClosure.action")}
             disabled={!installed}
+            pending={pending}
+            onPress={() => void close()}
+          />
+        </CardFooter>
+      </Card>
+    </Section>
+  )
+}
+
+/**
+ * The account's Comgate terminal (comgate/0007): its last closure and the
+ * button that closes it from this device, where Comgate is reachable. A
+ * failure is shown and never retried by itself; an answer that never came
+ * stays on screen, since the batch may be closed.
+ */
+function ComgateTerminalCard({
+  accountId,
+  terminalId,
+}: {
+  readonly accountId: AccountId
+  readonly terminalId: NonEmptyString255 | null
+}) {
+  const { t } = useTranslation()
+  const locale = useLocale()
+  const deviceId = useAtomValue(accountAtom).device.id
+  const appRun = useAppRun()
+  const confirm = useConfirm()
+  const toast = useToast()
+  const openDetail = useOpenDetail()
+  const { require } = useRequirePermission()
+  const reachable = useComgateReachable()
+  const [last] = useOptionalEvoluQuery(
+    terminalId === null
+      ? null
+      : comgateTerminalClosuresQuery({ accountId, terminalId })(1)
+  ).data
+  const openReversals =
+    useEvoluQuery(openComgateRefundAttemptsQuery).data.length > 0
+  const [unknownOutcome, setUnknownOutcome] = useState(false)
+  const [pending, setPending] = useState(false)
+  // Two taps can land before React re-renders `pending`: one closing only.
+  const busyRef = useRef(false)
+
+  const close = async () => {
+    if (busyRef.current) return
+    busyRef.current = true
+    try {
+      await closeOnce()
+    } finally {
+      busyRef.current = false
+    }
+  }
+
+  const closeOnce = async () => {
+    if (!(await require("confirm", "access.action.closeCardBatch"))) return
+    const confirmed = await confirm({
+      title: t("settings.cardClosure.confirm.title"),
+      description: t(
+        openReversals
+          ? "settings.cardClosure.comgate.confirm.openReversals"
+          : "settings.cardClosure.confirm.description"
+      ),
+      confirmLabel: t("settings.cardClosure.action"),
+      cancelLabel: t("settings.cardClosure.confirm.cancel"),
+    })
+    if (!confirmed) return
+
+    setPending(true)
+    setUnknownOutcome(false)
+    try {
+      // Not `useRunToast`: a closed batch opens its detail, and an answer
+      // that never came stays on screen.
+      await using run = appRun()
+      const result = await run(
+        closeComgateCardTerminal({ accountId, deviceId })
+      )
+      if (result.ok) {
+        openDetail(cardClosureHref(result.value))
+      } else if (isComgateClosureOutcomeUnknown(result.error)) {
+        // The batch may be closed: staff check Comgate's portal.
+        setUnknownOutcome(true)
+      } else {
+        toast.error(t(comgateClosureErrorKey(result.error)))
+      }
+    } finally {
+      setPending(false)
+    }
+  }
+
+  return (
+    <Section
+      title={
+        terminalId === null
+          ? t("settings.cardClosure.thisTerminal.title")
+          : t("settings.cardClosure.comgate.title", { terminal: terminalId })
+      }
+      footnote={t("settings.cardClosure.comgate.description")}
+    >
+      <Card>
+        <CardContent gap={12}>
+          <VerticalNavRow
+            item={{
+              ...(last === undefined
+                ? ({ kind: "static", disableAction: true } as const)
+                : ({ kind: "link", href: cardClosureHref(last.id) } as const)),
+              accessibilityLabel: t("settings.cardClosure.thisTerminal.last"),
+              label: (
+                <XStack items="center" justify="space-between" gap={12}>
+                  <Text
+                    color="muted-foreground"
+                    fontSize={fontSize.sm}
+                    lineHeight={fontSize.sm}
+                  >
+                    {t("settings.cardClosure.thisTerminal.last")}
+                  </Text>
+                  <Text
+                    fontSize={fontSize.sm}
+                    lineHeight={fontSize.sm}
+                    fontWeight={fontWeight.semibold}
+                  >
+                    {last === undefined
+                      ? t("settings.cardClosure.thisTerminal.never")
+                      : formatDateTime(new Date(last.closedAt), locale)}
+                  </Text>
+                </XStack>
+              ),
+            }}
+          />
+          {terminalId === null ? (
+            <Alert variant="warning" icon={TriangleAlert}>
+              <AlertDescription>
+                {t("settings.cardClosure.comgate.error.loginMissing")}
+              </AlertDescription>
+            </Alert>
+          ) : null}
+          {reachable ? null : (
+            <Alert variant="warning" icon={TriangleAlert}>
+              <AlertDescription>
+                {t("settings.cardClosure.comgate.unreachable")}
+              </AlertDescription>
+            </Alert>
+          )}
+          {unknownOutcome ? (
+            <Alert variant="warning" icon={TriangleAlert}>
+              <AlertDescription>
+                {t("settings.cardClosure.comgate.error.unknown")}
+              </AlertDescription>
+            </Alert>
+          ) : null}
+        </CardContent>
+        <CardFooter justify="flex-end">
+          <Button
+            iconStart={CalendarCheck}
+            label={t("settings.cardClosure.action")}
+            disabled={!reachable || terminalId === null}
             pending={pending}
             onPress={() => void close()}
           />

@@ -1,4 +1,5 @@
 import { Capacitor } from "@capacitor/core"
+import { brandName, finitoBrand } from "@payky/app-shared/brand"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import {
   saveCardSwitchioAccount,
@@ -20,6 +21,7 @@ import {
   qerkoTerminalAccountQuery,
   sparkAccountQuery,
 } from "@payky/core/modules/account/account-queries"
+import { cardSwitchioProtocol } from "@payky/core/modules/account/account-utils"
 import { setPaymentMethodOrder } from "@payky/core/modules/app-settings/app-settings-actions"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
 import type { DefaultPaymentMethod } from "@payky/core/modules/app-settings/app-settings-types"
@@ -132,6 +134,9 @@ export function PaymentAccountsSettingsPage() {
   const sparkEnabled = spark !== undefined && spark.isDeleted !== 1
   const cashEnabled = cash !== undefined && cash.isDeleted !== 1
   const cardEnabled = card !== undefined && card.isDeleted !== 1
+  // Comgate's API is Finito's alone: Payky never launches SwitchioPay for an
+  // account on it (comgate/0001).
+  const cardOnComgate = cardEnabled && cardSwitchioProtocol(card) === "comgate"
   const qerkoEnabled = qerko !== undefined && qerko.isDeleted !== 1
   const qerkoPaired = qerkoPluginData.length > 0
   const qerkoPaymentEnabled =
@@ -229,15 +234,22 @@ export function PaymentAccountsSettingsPage() {
       switchLabel: "settings.cardSwitchioAccount.enabled.label",
       enabled: cardEnabled,
       available:
-        isNativeRuntime && cardEnabled && card.currency === appCurrency,
+        isNativeRuntime &&
+        cardEnabled &&
+        !cardOnComgate &&
+        card.currency === appCurrency,
       canEnable: isNativeRuntime,
-      status: !isNativeRuntime
-        ? t("settings.paymentAccounts.status.nativeOnly")
-        : switchioInstalledQuery.data === false
-          ? t("settings.cardSwitchioAccount.notInstalledWarning")
-          : cardEnabled
-            ? currencyMismatch(card.currency)
-            : null,
+      status: cardOnComgate
+        ? t("settings.cardSwitchioAccount.comgateElsewhere", {
+            cardApp: brandName(finitoBrand),
+          })
+        : !isNativeRuntime
+          ? t("settings.paymentAccounts.status.nativeOnly")
+          : switchioInstalledQuery.data === false
+            ? t("settings.cardSwitchioAccount.notInstalledWarning")
+            : cardEnabled
+              ? currencyMismatch(card.currency)
+              : null,
       to: "/settings/payment-accounts/card-switchio",
       saveEnabled: async (enabled) => {
         await using run = appRun()

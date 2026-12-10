@@ -1,6 +1,7 @@
 import { createDateDep } from "@payky/core/deps"
 import { createAresApiDep } from "@payky/core/integrations/ares/ares-client"
 import { withFakeAres } from "@payky/core/integrations/ares/fake-ares"
+import { createComgateTerminalApiDep } from "@payky/core/integrations/comgate/comgate-terminal-client"
 import { createEetApiDep } from "@payky/core/integrations/eet/eet-client"
 import { createNostrDep } from "@payky/core/integrations/nostr/nostr-client"
 import { createQerkoApiDep } from "@payky/core/integrations/qerko/qerko-client"
@@ -30,8 +31,8 @@ import {
  * Native composition root for Task actions, the counterpart of web's
  * `useAppRun`: the same dependency set (console, evolu, deviceEvolu,
  * evoluOwner, masterKey, lockManager, date, fetch, sparkWallet, yadioApi,
- * qerkoApi, switchioTerminal, switchioPaymentLookup, switchioClosure,
- * switchioRefund, eetApi, nostr), built fresh for each run. Use as `await using run = appRun()`. The Cashu wallet comes from `useCashuAppRun`.
+ * qerkoApi, comgateTerminalApi, switchioTerminal, switchioPaymentLookup,
+ * switchioClosure, switchioRefund, eetApi, nostr), built fresh for each run. Use as `await using run = appRun()`. The Cashu wallet comes from `useCashuAppRun`.
  */
 /** Every app dependency but the Cashu ones, built fresh for each run. */
 function useAppRunDeps() {
@@ -65,6 +66,9 @@ function useAppRunDeps() {
       ...createQerkoApiDep({
         posId: nativeEnv.EXPO_PUBLIC_PAYKY_QERKO_POS_ID,
         baseUrl: nativeEnv.EXPO_PUBLIC_PAYKY_QERKO_BASE_URL,
+      }),
+      ...createComgateTerminalApiDep({
+        baseUrl: nativeEnv.EXPO_PUBLIC_PAYKY_COMGATE_BASE_URL,
       }),
       uuid: { create: () => Crypto.randomUUID() },
       ...createSwitchioTerminalDep({

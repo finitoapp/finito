@@ -382,6 +382,8 @@ export const skPayment = {
     "V demo účte nemožno prijať skutočnú platbu kartou.",
   "paymentWait.cardPaid.error.unavailable":
     "Aplikácia terminálu SwitchioPay nie je na tomto zariadení dostupná.",
+  "paymentWait.cardPaid.error.notEcr":
+    "Terminál je pripojený cez Comgate API, nie cez SwitchioPay.",
   "paymentWait.cardPaid.error.unreadable":
     "Terminál nevrátil čitateľný výsledok. Predtým, než to skúsite znova, skontrolujte transakciu v SwitchioPay.",
   "paymentWait.cardPaid.error.notPayable":
@@ -401,6 +403,28 @@ export const skPayment = {
   "paymentWait.cardPaid.retryUnresolved.title": "Strhnúť kartu znova?",
   "paymentWait.cardPaid.unresolved":
     "Výsledok posledného pokusu ({transactionId}) nie je známy. Predtým, než to skúsite znova, skontrolujte transakciu v SwitchioPay.",
+  "paymentWait.comgate.action": "Poslať na terminál",
+  "paymentWait.comgate.retry": "Poslať na terminál znova",
+  "paymentWait.comgate.waiting": "Čakám na kartu na termináli…",
+  "paymentWait.comgate.declined": "Terminál kartu neprijal: {reason}",
+  "paymentWait.comgate.declinedNoReason": "Terminál kartu neprijal.",
+  "paymentWait.comgate.unknown":
+    "Odpoveď terminálu sa stratila a karta mohla byť stiahnutá. Predtým, než platbu pošlete znova, vyhľadajte ju v portáli Comgate podľa referencie {refId}.",
+  "paymentWait.comgate.retryUnresolved.cancel": "Späť",
+  "paymentWait.comgate.retryUnresolved.confirm": "Overil(a) som, poslať znova",
+  "paymentWait.comgate.retryUnresolved.description":
+    "Terminál už mohol kartu stiahnuť. Platbu pošlite znova, len ak ste v portáli Comgate ({refId}) overili, že neprešla.",
+  "paymentWait.comgate.retryUnresolved.title": "Poslať platbu znova?",
+  "paymentWait.comgate.error.busy":
+    "Terminál ešte dokončuje predchádzajúcu transakciu. Nič sa nestiahlo; skúste to o chvíľu.",
+  "paymentWait.comgate.error.login":
+    "Comgate neprijal prihlásenie terminálu. Skontrolujte ho v nastaveniach platobnej karty.",
+  "paymentWait.comgate.error.offline":
+    "Terminál je offline. Nič sa nestiahlo; skontrolujte, že je zapnutý a pripojený.",
+  "paymentWait.comgate.error.refused":
+    "Comgate platbu odmietol. Nič sa nestiahlo.",
+  "paymentWait.comgate.error.unreachable":
+    "Nepodarilo sa spojiť s Comgate. Skúste to znova.",
   "paymentWait.cardManual.action": "Platba kartou prebehla",
   "paymentWait.cardManual.pending": "Ukladám...",
   "paymentWait.cardManual.confirm.title": "Prebehla platba platobnou kartou?",
@@ -609,6 +633,25 @@ export const skPayment = {
     "Jeho dávka bola najskôr uzavretá. Peniaze sa však dajú vrátiť na kartu, ktorou zákazník platil. Vrátiť ich?",
   "refund.switchio.reversalDeclined.confirm": "Vrátiť na kartu",
   "refund.switchio.reversalDeclined.cancel": "Späť",
+  "refund.dialog.method.cardComgate": "Späť na kartu cez terminál Comgate",
+  "refund.comgate.pending": "Stornujem platbu cez Comgate",
+  "refund.comgate.waiting": "Čakám na odpoveď Comgate…",
+  "refund.comgate.unresolved":
+    "Comgate nepovedal, či platbu stornoval, peniaze sa teda možno už vrátili. Pred ďalším vrátením platbu skontrolujte v portáli Comgate.",
+  "refund.comgate.notReversible":
+    "Comgate už túto platbu stornovať nemôže, najskôr preto, že terminál urobil uzávierku. Vráťte ju v hotovosti alebo mimo aplikácie.",
+  "refund.comgate.failed": "Comgate storno platby odmietol.",
+  "refund.comgate.check": "Opýtať sa Comgate",
+  "refund.comgate.dismissPending.description":
+    "Comgate ju ešte môže stornovať. Ak sa peniaze vrátili, vrátenie sa zapíše, keď to Comgate ohlási.",
+  "refund.comgate.error.partlyRefunded":
+    "Časť tejto platby už bola vrátená, terminál ju teda nemôže vziať späť celú. Zvyšok vráťte v hotovosti alebo mimo aplikácie.",
+  "refund.comgate.error.busy":
+    "Terminál ešte dokončuje predchádzajúcu transakciu. Nič sa nevrátilo; skúste to o chvíľu.",
+  "refund.comgate.error.offline":
+    "Terminál je offline. Nič sa nevrátilo; skontrolujte, že je zapnutý a pripojený.",
+  "refund.comgate.error.terminalChanged":
+    "Prihlásenie Comgate na účte patrí inému terminálu než tomu, ktorý platbu prijal.",
   "refund.qerko.dismiss": "Zavrieť",
   "refund.qerko.dismissUnresolved": "Skontroloval(a) som, zavrieť",
   "refund.qerko.error.notAvailable":

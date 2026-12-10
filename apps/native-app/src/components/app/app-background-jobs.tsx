@@ -1,10 +1,11 @@
 import type { AwaitedPaymentsDep } from "@payky/core/background-jobs/awaited-payments"
-import type { AppBackgroundJob } from "@payky/core/background-jobs/background-job-types"
+import type { ComgateBackgroundJob } from "@payky/core/background-jobs/background-job-types"
 import {
   appBackgroundJobs,
   bankBackgroundJobs,
   businessSiteBackgroundJobs,
   cashuBackgroundJobs,
+  comgateBackgroundJobs,
 } from "@payky/core/background-jobs/background-jobs"
 import type { NotificationStore } from "@payky/core/background-jobs/notifications"
 import { runBackgroundJobs } from "@payky/core/background-jobs/run-background-jobs"
@@ -14,6 +15,7 @@ import type {
   DeviceEvolu,
 } from "@payky/core/evolu/device-client"
 import type { Evolu } from "@payky/core/evolu/schema"
+import { createComgateTerminalApiDep } from "@payky/core/integrations/comgate/comgate-terminal-client"
 import { createEetApiDep } from "@payky/core/integrations/eet/eet-client"
 import { createNostrDep } from "@payky/core/integrations/nostr/nostr-client"
 import { createQerkoApiDep } from "@payky/core/integrations/qerko/qerko-client"
@@ -47,6 +49,7 @@ import { seenDueDocumentsStore } from "../../atoms/seen-due-documents.ts"
 import { captureReportedError } from "../../core/error-reporting.ts"
 import { nativeEnv } from "../../core/native-env.ts"
 import { nativeConsole, nativeRun } from "../../core/native-runtime.ts"
+import { useComgateReachable } from "../../hooks/use-comgate-reachable.ts"
 import { useEetLogOwnerSync } from "../../hooks/use-eet-log-owner-sync.ts"
 import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useFeatureEnabled } from "../../hooks/use-feature-enabled.ts"
@@ -106,6 +109,9 @@ const createJobDeps = ({
     ...createQerkoSocketDep(),
     ...createQerkoConnectionStatusDep(qerkoConnectionStatusStore),
     ...createSeenDueDocumentsDep(seenDueDocumentsStore),
+    ...createComgateTerminalApiDep({
+      baseUrl: nativeEnv.EXPO_PUBLIC_PAYKY_COMGATE_BASE_URL,
+    }),
     // The one lock authority of this JS runtime, shared with `nativeRun`.
     lockManager,
     console: nativeConsole,
@@ -247,11 +253,22 @@ function BusinessSiteBackgroundJobs() {
   ) : null
 }
 
+/**
+ * The Comgate terminal job (comgate/0005), only where this device reaches
+ * Comgate: the APK, never the PWA, which Comgate answers no call from. A demo
+ * account runs none (`useBackgroundJobs`).
+ */
+function ComgateBackgroundJobs() {
+  return useComgateReachable() ? (
+    <RunningBackgroundJobs jobs={comgateBackgroundJobs} />
+  ) : null
+}
+
 /** A group of jobs mounted on a condition of its own; `jobs` is a module constant. */
 function RunningBackgroundJobs({
   jobs,
 }: {
-  readonly jobs: ReadonlyArray<AppBackgroundJob>
+  readonly jobs: ReadonlyArray<ComgateBackgroundJob>
 }) {
   const evolu = useAtomValue(evoluAtom)
   const account = useAtomValue(accountAtom)
@@ -440,8 +457,9 @@ class AppEvoluConsumersBoundary extends Component<
  * the UI. The bank jobs sit under a boundary and Suspense of their own, as
  * Cashu's do, so the consent they wait on suspends and fails apart from the
  * other jobs; so do the business sites' publish job, behind the website
- * switch, and the opening hours owner's, the offer owner's, the
- * reservation owner's and the EET log owner's syncs, which no job needs.
+ * switch, the Comgate job, only in the APK, and the opening hours owner's,
+ * the offer owner's, the reservation owner's and the EET log owner's syncs,
+ * which no job needs.
  */
 export function AppEvoluConsumers() {
   return (
@@ -459,6 +477,11 @@ export function AppEvoluConsumers() {
       <AppEvoluConsumersBoundary>
         <Suspense fallback={null}>
           <BusinessSiteBackgroundJobs />
+        </Suspense>
+      </AppEvoluConsumersBoundary>
+      <AppEvoluConsumersBoundary>
+        <Suspense fallback={null}>
+          <ComgateBackgroundJobs />
         </Suspense>
       </AppEvoluConsumersBoundary>
       <AppEvoluConsumersBoundary>

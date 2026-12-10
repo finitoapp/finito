@@ -124,6 +124,7 @@ import {
 import { nativeConsole } from "../../core/native-runtime.ts"
 import { useRequirePermission } from "../../core/use-access.ts"
 import { useChangePulse } from "../../hooks/use-change-pulse.ts"
+import { useComgateReachable } from "../../hooks/use-comgate-reachable.ts"
 import { useConfirm } from "../../hooks/use-confirm.ts"
 import { useCreateTerminalPayment } from "../../hooks/use-create-terminal-payment.ts"
 import { useDebouncedValue } from "../../hooks/use-debounced-value.ts"
@@ -591,12 +592,14 @@ function BillCart({
 
   // Charge, or Finish in its place for a bill whose goods come to zero.
   const paymentAccounts = useEvoluQuery(enabledPaymentMethodAccountsQuery).data
+  const comgateReachable = useComgateReachable()
   const [qerkoPaymentPlugin] = useEvoluQuery(qerkoPluginQuery("standard")).data
   const checkout = deriveBillCheckout({
     summaries,
     currency,
     paymentAccounts,
     cardTerminalLinked: isSwitchioSupported(),
+    comgateReachable,
     qerkoRestaurantPaired: (qerkoPaymentPlugin?.restaurantId ?? null) !== null,
   })
   const checkoutHintKey = billCheckoutHintKeys[checkout]

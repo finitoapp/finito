@@ -6,6 +6,14 @@ import {
 } from "@evolu/common"
 import { describe, expect, test } from "vitest"
 import {
+  type ComgateCredentials,
+  type ComgateCurrency,
+  createComgateTerminalApiDep,
+  createComgateTerminalPayment,
+  getComgateTerminalPayment,
+} from "../../integrations/comgate/comgate-terminal-client.ts"
+import { createFakeComgateTerminal } from "../../integrations/comgate/fake-comgate-terminal.ts"
+import {
   createSwitchioLaunchRefusedError,
   createSwitchioResultUnreadableError,
   interpretSwitchioClosureResult,
@@ -16,19 +24,29 @@ import {
 import { createTestDateDep } from "../../testing/date-dep.ts"
 import { createEvoluTest } from "../../testing/evolu.ts"
 import { evoluTestDeps } from "../../testing/evolu-deps.ts"
-import { saveCardSwitchioAccount } from "../account/account-actions.ts"
+import {
+  saveCardSwitchioAccount,
+  setCardSwitchioComgateCredentials,
+  setCardSwitchioProtocol,
+} from "../account/account-actions.ts"
 import { createCardSwitchioAccountId } from "../account/account-utils.ts"
 import { registerDevice, removeDevice } from "../device/device-actions.ts"
-import { NonEmptyString255 } from "../shared/schema.ts"
+import { NonEmptyString255, TimestampMs } from "../shared/schema.ts"
 import {
   closeCardSwitchioBatch,
+  closeComgateCardTerminal,
   recordRestoredCardSwitchioClosure,
 } from "./card-switchio-closure-actions.ts"
 import {
+  cardSwitchioClosuresOfDeviceSinceQuery,
   cardSwitchioClosuresQuery,
+  comgateTerminalClosuresQuery,
   lastCardSwitchioClosurePerDeviceQuery,
 } from "./card-switchio-closure-queries.ts"
-import { createCardSwitchioClosureId } from "./card-switchio-closure-utils.ts"
+import {
+  createCardSwitchioClosureId,
+  isComgateClosureOutcomeUnknown,
+} from "./card-switchio-closure-utils.ts"
 
 const thisDevice = createIdFromString<"Device">("closure-this-device")
 const otherDevice = createIdFromString<"Device">("closure-other-device")
@@ -59,9 +77,14 @@ const setUp = async (
     interpretSwitchioClosureResult(closedBatch),
   ],
   /** Runs while the terminal is closing the batch, as another device would. */
-  duringClose: () => Promise<void> = async () => {}
+  duringClose: () => Promise<void> = async () => {},
+  /** Wraps the fake Comgate terminal's `fetch`, to answer otherwise. */
+  wrapComgateFetch: (
+    fake: typeof globalThis.fetch
+  ) => typeof globalThis.fetch = (fake) => fake
 ) => {
   const testEvolu = await createEvoluTest()
+  const comgate = createFakeComgateTerminal()
   const queue = [...results]
   let calls = 0
   const closureIds: string[] = []
@@ -89,10 +112,13 @@ const setUp = async (
     ...evoluTestDeps(testEvolu.evolu),
     ...dateDep,
     ...switchioClosure,
+    ...createComgateTerminalApiDep(),
+    fetch: wrapComgateFetch(comgate.fetch),
   })
   return {
     evolu: testEvolu.evolu,
     run,
+    comgate,
     dateDep,
     calls: () => calls,
     closureIds: (): ReadonlyArray<string> => closureIds,
@@ -381,5 +407,239 @@ describe("lastCardSwitchioClosurePerDeviceQuery", () => {
     await expect
       .poll(() => t.evolu.loadQuery(lastCardSwitchioClosurePerDeviceQuery))
       .toHaveLength(2)
+  })
+})
+
+describe("closeComgateCardTerminal (comgate/0007)", () => {
+  const accountId = createCardSwitchioAccountId("CZK")
+  const credentials: ComgateCredentials = {
+    login: NonEmptyString255("T-0001"),
+    secret: NonEmptyString255("s3cret"),
+  }
+  const terminalId = NonEmptyString255(credentials.login)
+
+  type T = Awaited<ReturnType<typeof setUp>>
+
+  const useComgate = async (t: T) => {
+    await t.run.ok(saveCardSwitchioAccount({ enabled: true, currency: "CZK" }))
+    await t.run.orThrow(
+      setCardSwitchioProtocol({ accountId, protocol: "comgate" })
+    )
+    await t.run.ok(
+      setCardSwitchioComgateCredentials({
+        accountId,
+        login: terminalId,
+        secret: NonEmptyString255(credentials.secret),
+      })
+    )
+  }
+
+  /** A payment the terminal took, straight on the fake. */
+  const pay = async (t: T, price: number, currency: ComgateCurrency) => {
+    const { transId } = await t.run.orThrow(
+      createComgateTerminalPayment({ credentials, price, currency })
+    )
+    await t.run.orThrow(getComgateTerminalPayment({ credentials, transId }))
+  }
+
+  const comgateClosures = (t: T) =>
+    t.evolu.loadQuery(
+      comgateTerminalClosuresQuery({ accountId, terminalId })(30)
+    )
+
+  test("records the terminal's closure under its login, with the totals in the account's currency only", async () => {
+    await using t = await setUp()
+    await useComgate(t)
+    await pay(t, 250_00, "CZK")
+    await pay(t, 120_00, "CZK")
+    await pay(t, 9_50, "EUR")
+
+    const id = await t.run.orThrow(
+      closeComgateCardTerminal({ accountId, deviceId: otherDevice })
+    )
+
+    await expect
+      .poll(() => comgateClosures(t))
+      .toMatchObject([
+        {
+          id,
+          accountId,
+          deviceId: otherDevice,
+          terminalId: "T-0001",
+          currency: "CZK",
+          batchNumber: 1,
+          shiftNumber: null,
+          debitsCount: 2,
+          debitsAmount: 370_00,
+          creditsCount: 0,
+          creditsAmount: 0,
+          adjsCount: null,
+          adjsAmount: null,
+          terminalDateTime: null,
+        },
+      ])
+  })
+
+  test("records a batch with nothing in the account's currency as zero", async () => {
+    await using t = await setUp()
+    await useComgate(t)
+    await pay(t, 9_50, "EUR")
+
+    await t.run.orThrow(
+      closeComgateCardTerminal({ accountId, deviceId: thisDevice })
+    )
+
+    await expect
+      .poll(() => comgateClosures(t))
+      .toMatchObject([{ debitsCount: 0, debitsAmount: 0, currency: "CZK" }])
+  })
+
+  test("writes the same answer once, however often it is recorded", async () => {
+    let firstAnswer: Response | undefined
+    await using t = await setUp(
+      undefined,
+      undefined,
+      (fake) => async (input, init) => {
+        const url = new Request(input, init).url
+        if (!url.endsWith("/terminalClosing.json")) return fake(input, init)
+        firstAnswer ??= await fake(input, init)
+        return firstAnswer.clone()
+      }
+    )
+    await useComgate(t)
+    await pay(t, 250_00, "CZK")
+
+    const first = await t.run.orThrow(
+      closeComgateCardTerminal({ accountId, deviceId: thisDevice })
+    )
+    await expect.poll(() => comgateClosures(t)).toHaveLength(1)
+    const [recorded] = await comgateClosures(t)
+    t.dateDep.advance(60_000)
+    const second = await t.run.orThrow(
+      closeComgateCardTerminal({ accountId, deviceId: otherDevice })
+    )
+
+    expect(second).toBe(first)
+    expect(await comgateClosures(t)).toEqual([recorded])
+  })
+
+  test("writes nothing when the terminal is busy or not connected", async () => {
+    await using t = await setUp()
+    await useComgate(t)
+    await pay(t, 250_00, "CZK")
+
+    t.comgate.setTerminalStatus("BUSY")
+    const busy = await t.run(
+      closeComgateCardTerminal({ accountId, deviceId: thisDevice })
+    )
+    t.comgate.setTerminalStatus("OFFLINE")
+    const offline = await t.run(
+      closeComgateCardTerminal({ accountId, deviceId: thisDevice })
+    )
+
+    expect(busy).toMatchObject({
+      ok: false,
+      error: { type: "ComgateClosingFailedError", reason: "busy" },
+    })
+    expect(offline).toMatchObject({
+      ok: false,
+      error: { type: "ComgateClosingFailedError", reason: "notConnected" },
+    })
+    expect(await comgateClosures(t)).toEqual([])
+  })
+
+  test("writes nothing when Comgate refuses the login", async () => {
+    await using t = await setUp(
+      undefined,
+      undefined,
+      () => async () => new Response("Unauthorized", { status: 401 })
+    )
+    await useComgate(t)
+
+    const result = await t.run(
+      closeComgateCardTerminal({ accountId, deviceId: thisDevice })
+    )
+
+    expect(result).toMatchObject({
+      ok: false,
+      error: { type: "ComgateUnauthorizedError" },
+    })
+    expect(await comgateClosures(t)).toEqual([])
+  })
+
+  test("a server error without Comgate's answer is an unknown outcome, a busy terminal is not", async () => {
+    await using t = await setUp(
+      undefined,
+      undefined,
+      () => async () => new Response("Bad gateway", { status: 502 })
+    )
+    await useComgate(t)
+
+    const result = await t.run(
+      closeComgateCardTerminal({ accountId, deviceId: thisDevice })
+    )
+
+    expect(result).toMatchObject({
+      ok: false,
+      error: { type: "ComgateHttpError", status: 502 },
+    })
+    expect(!result.ok && isComgateClosureOutcomeUnknown(result.error)).toBe(
+      true
+    )
+    expect(
+      isComgateClosureOutcomeUnknown({
+        type: "ComgateClosingFailedError",
+        reason: "busy",
+        message: "Terminal busy",
+      })
+    ).toBe(false)
+    expect(await comgateClosures(t)).toEqual([])
+  })
+
+  test("closes through Comgate only on the comgate protocol, with a login", async () => {
+    await using t = await setUp()
+    await t.run.ok(saveCardSwitchioAccount({ enabled: true, currency: "CZK" }))
+
+    const ecr = await t.run(
+      closeComgateCardTerminal({ accountId, deviceId: thisDevice })
+    )
+    await t.run.orThrow(
+      setCardSwitchioProtocol({ accountId, protocol: "comgate" })
+    )
+    const noLogin = await t.run(
+      closeComgateCardTerminal({ accountId, deviceId: thisDevice })
+    )
+
+    expect(!ecr.ok && ecr.error.type).toBe("CardSwitchioNotComgate")
+    expect(!noLogin.ok && noLogin.error.type).toBe("ComgateLoginMissing")
+  })
+
+  test("keeps the SwitchioPay closures of each phone apart from the terminal's", async () => {
+    await using t = await setUp()
+    await t.run.ok(saveCardSwitchioAccount({ enabled: true, currency: "CZK" }))
+    const ecr = await t.run.orThrow(
+      closeCardSwitchioBatch({ deviceId: thisDevice })
+    )
+    await useComgate(t)
+    t.dateDep.advance(60_000)
+    const comgate = await t.run.orThrow(
+      closeComgateCardTerminal({ accountId, deviceId: thisDevice })
+    )
+
+    await expect.poll(() => comgateClosures(t)).toMatchObject([{ id: comgate }])
+    expect(
+      await t.evolu.loadQuery(cardSwitchioClosuresQuery(30))
+    ).toMatchObject([{ id: ecr.id, terminalId: null, shiftNumber: 3 }])
+    expect(
+      await t.evolu.loadQuery(lastCardSwitchioClosurePerDeviceQuery)
+    ).toMatchObject([{ id: ecr.id }])
+    expect(
+      await t.evolu.loadQuery(
+        cardSwitchioClosuresOfDeviceSinceQuery({
+          deviceId: thisDevice,
+          since: TimestampMs(ecr.closedAt),
+        })
+      )
+    ).toEqual([])
   })
 })

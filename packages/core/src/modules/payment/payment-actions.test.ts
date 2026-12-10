@@ -31,6 +31,7 @@ import {
   saveCardSwitchioAccount,
   saveCashRegisterAccount,
   setCardSwitchioManualConfirm,
+  setCardSwitchioProtocol,
 } from "../account/account-actions.ts"
 import { cashRegisterAccountByIdQuery } from "../account/account-queries.ts"
 import { createCardSwitchioAccountId } from "../account/account-utils.ts"
@@ -4202,6 +4203,27 @@ describe("payment actions", () => {
         status: "paid",
       })
       expect(requests).toHaveLength(1)
+    }, 15_000)
+
+    test("never launches SwitchioPay for an account on the comgate protocol", async () => {
+      await using ctx = await setUp(async () => approved)
+      const { evolu, run, requests, accountId, paymentId } = ctx
+
+      await run.orThrow(
+        setCardSwitchioProtocol({ accountId, protocol: "comgate" })
+      )
+      const result = await run(
+        payPaymentWithSwitchioCard({ paymentId, accountId })
+      )
+
+      expect(!result.ok && result.error).toMatchObject({
+        type: "CardSwitchioNotEcr",
+        id: accountId,
+      })
+      expect(requests).toHaveLength(0)
+      await expect(
+        evolu.loadQuery(paymentCardSwitchioByPaymentIdQuery(paymentId))
+      ).resolves.toEqual([])
     }, 15_000)
 
     test("refuses a canceled payment before the terminal is asked", async () => {

@@ -1,0 +1,51 @@
+# A Comgate payment, then the terminal's closure from Settings > Terminal
+# closures (comgate/0007): the closure is the terminal's, named by its login,
+# and its detail shows the one payment the mock's batch held.
+appId: ${APP_ID}
+tags: [comgate]
+---
+- runFlow:
+    file: ../../subflows/seed-onboarding.yaml
+    env:
+      QUERY: fiatCurrency=CZK
+- runFlow:
+    file: ../../subflows/enable-comgate.yaml
+    env:
+      LOGIN: E2E-CLOSURE
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: ""
+      TEXT: ${output.t["home.pay"]}
+- runFlow: ../../subflows/pay-by-card.yaml
+- extendedWaitUntil:
+    visible:
+      id: payment-paid-panel
+    timeout: 20000
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: settings/card-closure
+      TEXT: '${output.re(output.tv("settings.cardClosure.comgate.title", { terminal: "E2E-CLOSURE" }))}'
+- assertVisible: ${output.t["settings.cardClosure.thisTerminal.never"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.cardClosure.action"]}
+- extendedWaitUntil:
+    visible: ${output.t["settings.cardClosure.confirm.title"]}
+    timeout: 15000
+# The dialog's confirm shares its copy with the page's button behind it,
+# which sits higher: take the one below the dialog's description.
+- tapOn:
+    text: ${output.t["settings.cardClosure.action"]}
+    below: ${output.t["settings.cardClosure.confirm.description"]}
+- extendedWaitUntil:
+    visible: ${output.t["settings.cardClosure.detail.title"]}
+    timeout: 15000
+# The terminal's totals: the one 5.90 payment, nothing refunded, under the
+# terminal's login.
+- assertVisible: ${output.re(output.t["settings.cardClosure.result.payments"])}
+- assertVisible: '1× · .*5\.90.*'
+- assertVisible: E2E-CLOSURE
+- assertVisible: ${output.t["settings.cardClosure.result.batch"]}

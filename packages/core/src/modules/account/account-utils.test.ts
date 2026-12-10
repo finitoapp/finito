@@ -8,7 +8,10 @@ import {
 } from "../shared/schema.ts"
 import type { AccountKind } from "./account-types.ts"
 import {
+  cardPaymentProtocol,
+  cardSwitchioProtocol,
   cardTerminalOpensItself,
+  comgateCredentialsOf,
   derivePaymentMethodsOffered,
   normalizeMnemonic,
   type PaymentMethodAccount,
@@ -46,6 +49,7 @@ describe("derivePaymentMethodsOffered", () => {
     ibanCurrency: kind === "iban" ? currency : null,
     cashRegisterCurrency: kind === "cashRegister" ? currency : null,
     cardCurrency: kind === "cardSwitchio" ? currency : null,
+    cardProtocol: null,
     qerkoTerminalCurrency: kind === "qerkoTerminal" ? currency : null,
     qerkoPaymentCurrency: kind === "qerkoPayment" ? currency : null,
     lightningAddress:
@@ -68,6 +72,7 @@ describe("derivePaymentMethodsOffered", () => {
         ],
         currency: "CZK",
         cardTerminalLinked: true,
+        comgateReachable: false,
         qerkoRestaurantPaired: true,
       })
     ).toEqual([
@@ -89,6 +94,7 @@ describe("derivePaymentMethodsOffered", () => {
         ],
         currency: "CZK",
         cardTerminalLinked: true,
+        comgateReachable: false,
         qerkoRestaurantPaired: true,
       })
     ).toEqual([])
@@ -105,6 +111,7 @@ describe("derivePaymentMethodsOffered", () => {
         accounts,
         currency: "CZK",
         cardTerminalLinked: false,
+        comgateReachable: false,
         qerkoRestaurantPaired: false,
       })
     ).toEqual(["cashRegister"])
@@ -113,9 +120,117 @@ describe("derivePaymentMethodsOffered", () => {
         accounts,
         currency: "CZK",
         cardTerminalLinked: true,
+        comgateReachable: false,
         qerkoRestaurantPaired: true,
       })
     ).toEqual(["cashRegister", "cardSwitchio", "qerkoPayment"])
+  })
+
+  test("never offers a card account on the comgate protocol through SwitchioPay", () => {
+    expect(
+      derivePaymentMethodsOffered({
+        accounts: [
+          { ...account("cardSwitchio"), cardProtocol: "comgate" },
+          account("cashRegister"),
+        ],
+        currency: "CZK",
+        cardTerminalLinked: true,
+        comgateReachable: false,
+        qerkoRestaurantPaired: true,
+      })
+    ).toEqual(["cashRegister"])
+  })
+
+  test("offers a card account on the comgate protocol only where the device reaches Comgate", () => {
+    const accounts = [
+      { ...account("cardSwitchio"), cardProtocol: "comgate" as const },
+      account("cashRegister"),
+    ]
+    const offered = (cardTerminalLinked: boolean, comgateReachable: boolean) =>
+      derivePaymentMethodsOffered({
+        accounts,
+        currency: "CZK",
+        cardTerminalLinked,
+        comgateReachable,
+        qerkoRestaurantPaired: false,
+      })
+    expect(offered(false, true)).toEqual(["cardSwitchio", "cashRegister"])
+    expect(offered(true, false)).toEqual(["cashRegister"])
+    // An ECR account still needs SwitchioPay, wherever Comgate is reached.
+    expect(
+      derivePaymentMethodsOffered({
+        accounts: [account("cardSwitchio")],
+        currency: "CZK",
+        cardTerminalLinked: false,
+        comgateReachable: true,
+        qerkoRestaurantPaired: false,
+      })
+    ).toEqual([])
+  })
+})
+
+describe("cardSwitchioProtocol", () => {
+  test("an account that never chose drives SwitchioPay", () => {
+    expect(cardSwitchioProtocol({ protocol: null })).toBe("ecr")
+    expect(cardSwitchioProtocol({ protocol: "comgate" })).toBe("comgate")
+  })
+})
+
+describe("cardPaymentProtocol", () => {
+  test("follows an open attempt's protocol, not the account's switched since (comgate/0002)", () => {
+    expect(
+      cardPaymentProtocol({
+        attempt: { unresolvedTransactionId: "p-1", protocol: "comgate" },
+        account: { protocol: "ecr" },
+      })
+    ).toBe("comgate")
+    expect(
+      cardPaymentProtocol({
+        attempt: { unresolvedTransactionId: "p-1", protocol: null },
+        account: { protocol: "comgate" },
+      })
+    ).toBe("ecr")
+  })
+
+  test("follows the account once no attempt is open", () => {
+    expect(
+      cardPaymentProtocol({
+        attempt: { unresolvedTransactionId: null, protocol: "comgate" },
+        account: { protocol: null },
+      })
+    ).toBe("ecr")
+    expect(
+      cardPaymentProtocol({ attempt: null, account: { protocol: "comgate" } })
+    ).toBe("comgate")
+  })
+})
+
+describe("comgateCredentialsOf", () => {
+  const login = NonEmptyString255("T-1")
+  const secret = NonEmptyString255("s3cret")
+
+  test("gives the login only on the comgate protocol with both halves set", () => {
+    expect(
+      comgateCredentialsOf({
+        protocol: "comgate",
+        comgateLogin: login,
+        comgateSecret: secret,
+      })
+    ).toEqual({ login: "T-1", secret: "s3cret" })
+    expect(
+      comgateCredentialsOf({
+        protocol: "comgate",
+        comgateLogin: login,
+        comgateSecret: null,
+      })
+    ).toBeNull()
+    expect(
+      comgateCredentialsOf({
+        protocol: null,
+        comgateLogin: login,
+        comgateSecret: secret,
+      })
+    ).toBeNull()
   })
 })
 

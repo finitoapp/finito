@@ -6,8 +6,10 @@ import {
   businessSiteBackgroundJobs,
   cashuBackgroundJobs,
   cliBackgroundJobs,
+  comgateBackgroundJobs,
 } from "./background-jobs.ts"
 import { startCashuAccountSyncJob } from "./jobs/cashu-account-sync-job.ts"
+import { startComgateTerminalSyncJob } from "./jobs/comgate-terminal-sync-job.ts"
 import { startEetCertificateExpiryJob } from "./jobs/eet-certificate-expiry-job.ts"
 import { startEetReportingJob } from "./jobs/eet-reporting-job.ts"
 import { startFioAccountTransactionSyncJob } from "./jobs/fio-account-transaction-sync-job.ts"
@@ -61,6 +63,12 @@ describe("background job groups", () => {
 
   test("keeps EET reporting out of the CLI, which has no terminal device", () => {
     expect(cliBackgroundJobs).not.toContain(startEetReportingJob)
+  })
+
+  test("keeps the Comgate job in a group of its own, out of the app's and the CLI's", () => {
+    expect(comgateBackgroundJobs).toEqual([startComgateTerminalSyncJob])
+    expect(appBackgroundJobs).not.toContain(startComgateTerminalSyncJob)
+    expect(cliBackgroundJobs).not.toContain(startComgateTerminalSyncJob)
   })
 
   test("keeps the Qerko job out of the CLI, which has no terminal device", () => {

@@ -96,7 +96,10 @@ assertions.
   withdrawal, by taps only. `enable-card` (`SCENARIO`, default `approved`)
   puts the fake SwitchioPay in place and turns the "Payment card" method on,
   ending on Payment methods (see the bridge's `fake`); `pay-by-card` takes
-  5.90 with no tip on the card tab, leaving the outcome to the caller.
+  5.90 (or `AMOUNT`, which `to-tip-step` takes too) with no tip on the card
+  tab, leaving the outcome to the caller. `enable-comgate` (`LOGIN`) puts the
+  card method on Comgate's API with LOGIN as the Terminal ID, ending on the
+  card settings; it needs `seed-onboarding` with `fiatCurrency=CZK`.
   `open-spark-wallet-dialog`, `type-spark-mnemonic`
   (`MNEMONIC`, into the dialog's masked field, not the page's twin behind it),
   `assert-spark-phrase` (`PHRASE`, restarts and reveals the wallet's phrase) and
@@ -227,6 +230,13 @@ assertions.
   serves one small manifest and answers the last version pushed. The
   `pairingLink` action prints `link=<link>` on the sites host the build
   points at (`flows/website/connect-site.yaml` copies it).
+- `mocks/comgate.ts` is Comgate's CloudPOS API under `/comgate`: core's
+  fake terminal (`fake-comgate-terminal.ts`), whose amount decides the
+  outcome (13.00 declined, 14.00 pending, 15.00 its answer lost, as a 504).
+  It keeps a terminal per login, so each flow types its own Terminal ID; a
+  login containing `BUSY` is a busy terminal. Comgate answers no browser,
+  but the mock does, so an e2e build's web export drives it as the APK does
+  (`platformReachesComgate`).
 - `mocks/open-facts.ts` answers every Open Food Facts lookup with web's
   Coca-Cola product and counts them: `open-facts-mock` (`PATH`) calls
   `/__mock/open-facts/reset` or `.../expect?count=N` (web's `lookedUpUrls`)

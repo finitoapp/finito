@@ -230,8 +230,9 @@ export const paymentNonExpiringMethodsByIdQuery = cacheQuery(
 
 /**
  * The card-terminal row of a payment, read by `payPaymentWithSwitchioCard`
- * for the previous attempt's `unresolvedTransactionId`, and by
- * `resolveSwitchioCardPayment` for the device that attempt went to.
+ * for the previous attempt's `unresolvedTransactionId`, by
+ * `resolveSwitchioCardPayment` for the device that attempt went to, and by
+ * `syncComgateCardPayment` for the Comgate attempt it polls.
  */
 export const paymentCardSwitchioByIdQuery = cacheQuery((idValue: PaymentId) =>
   createQuery((db) =>
@@ -244,6 +245,8 @@ export const paymentCardSwitchioByIdQuery = cacheQuery((idValue: PaymentId) =>
         "unresolvedTransactionId",
         "deviceId",
         "approvedAt",
+        "comgateTransId",
+        "protocol",
       ])
       .where("id", "=", idValue)
       .where("isDeleted", "is not", sqliteTrue)
@@ -255,7 +258,8 @@ export const paymentCardSwitchioByIdQuery = cacheQuery((idValue: PaymentId) =>
 /**
  * The card payments whose last attempt went to this device's SwitchioPay and
  * whose outcome is unknown: the ones this device asks its terminal about
- * (payment/0019).
+ * (payment/0019). A Comgate attempt, which Comgate answers instead
+ * (comgate/0005), is left out.
  */
 export const unresolvedCardSwitchioPaymentsByDeviceIdQuery = cacheQuery(
   (deviceId: DeviceId) =>
@@ -265,10 +269,30 @@ export const unresolvedCardSwitchioPaymentsByDeviceIdQuery = cacheQuery(
         .select(["id", "unresolvedTransactionId"])
         .where("deviceId", "=", deviceId)
         .where("unresolvedTransactionId", "is not", null)
+        .where((eb) =>
+          eb.or([eb("protocol", "is", null), eb("protocol", "=", "ecr")])
+        )
         .where("isDeleted", "is not", sqliteTrue)
         .where("accountId", "is not", null)
         .$narrowType<{ unresolvedTransactionId: KyselyNotNull }>()
     )
+)
+
+/**
+ * The card payments waiting on a Comgate terminal: an attempt Comgate gave an
+ * id that is still the payment's unsettled one. The Comgate sync job polls
+ * them (comgate/0005).
+ */
+export const pendingComgateCardPaymentsQuery = createQuery((db) =>
+  db
+    .selectFrom("paymentCardSwitchio")
+    .select(["id", "comgateTransId"])
+    .where("comgateTransId", "is not", null)
+    .where("unresolvedTransactionId", "is not", null)
+    .whereRef("unresolvedTransactionId", "=", "transactionId")
+    .where("isDeleted", "is not", sqliteTrue)
+    .where("accountId", "is not", null)
+    .$narrowType<{ comgateTransId: KyselyNotNull }>()
 )
 
 /**
@@ -306,7 +330,9 @@ export const paymentCardSwitchioDetailQuery = cacheQuery((idValue: PaymentId) =>
  * What refunding a SwitchioPay payment to the card needs (payment/0009):
  * its card account, the terminal's `refundId`, the phone that charged the
  * card and when, and the approved attempt's `transactionId`, which a
- * reversal names. Present once the payment was paid on the terminal.
+ * reversal names. A payment that went through Comgate is reversed by its
+ * `comgateTransId` on the terminal `terminalId` names (comgate/0006).
+ * Present once the payment was paid on the terminal.
  */
 export const paymentCardSwitchioRefundSourceQuery = cacheQuery(
   (idValue: PaymentId) =>
@@ -320,6 +346,8 @@ export const paymentCardSwitchioRefundSourceQuery = cacheQuery(
           "deviceId",
           "approvedAt",
           "transactionId",
+          "comgateTransId",
+          "terminalId",
         ])
         .where("id", "=", idValue)
         .where("isDeleted", "is not", sqliteTrue)
@@ -1113,8 +1141,12 @@ export const paymentRequestQuery = cacheQuery((paymentId: PaymentId) =>
         "paymentIban.specificSymbol",
         "paymentCashRegister.accountId as cashRegisterAccountId",
         "paymentCardSwitchio.accountId as cardAccountId",
+        "paymentCardSwitchio.transactionId as cardTransactionId",
         "paymentCardSwitchio.unresolvedTransactionId as cardUnresolvedTransactionId",
         "paymentCardSwitchio.deviceId as cardDeviceId",
+        "paymentCardSwitchio.comgateTransId as cardComgateTransId",
+        "paymentCardSwitchio.failureReason as cardFailureReason",
+        "paymentCardSwitchio.protocol as cardAttemptProtocol",
         "paymentQerkoTerminal.accountId as qerkoAccountId",
         "paymentQerkoTerminal.pendingTransactionId as qerkoPendingTransactionId",
         "paymentQerkoTerminal.unresolvedTransactionId as qerkoUnresolvedTransactionId",
