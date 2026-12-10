@@ -53,6 +53,7 @@ export const skCommon = {
   "eet.status.pending": "EET čaká",
   "eet.status.rejected": "EET odmietnuté",
   "eet.status.testConfirmed": "EET test",
+  "eet.status.beforeProductionStart": "Pred spustením EET",
   "eet.status.unsupported": "Mimo EET",
   "home.keypad.backspace": "Vymazať poslednú číslicu",
   "home.keypad.decimal": "Desatinný oddeľovač",

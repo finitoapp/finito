@@ -53,6 +53,7 @@ export const viCommon = {
   "eet.status.pending": "Đang chờ EET",
   "eet.status.rejected": "EET từ chối",
   "eet.status.testConfirmed": "EET thử nghiệm",
+  "eet.status.beforeProductionStart": "Trước khi EET bắt đầu",
   "eet.status.unsupported": "Không thuộc EET",
   "home.keypad.backspace": "Xóa chữ số cuối",
   "home.keypad.decimal": "Dấu thập phân",

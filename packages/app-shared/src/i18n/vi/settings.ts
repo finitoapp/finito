@@ -604,6 +604,13 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.eet.test.rawResponse": "Phản hồi",
   "settings.eet.test.sale": "Gửi lượt bán thử",
   "settings.eet.test.title": "Thử",
+  "settings.eet.productionFrom.description":
+    "Môi trường chính thức của EET 2.0 mở vào {date}. Các giao dịch trước ngày đã chọn không được ghi nhận. Nếu EET mở sớm hơn, hãy chọn ngày sớm hơn và kiểm tra kết nối ngay.",
+  "settings.eet.productionFrom.label": "Ngày bắt đầu",
+  "settings.eet.productionFrom.reset": "Dùng ngày mặc định",
+  "settings.eet.productionFrom.title": "Ghi nhận vào môi trường chính thức từ",
+  "settings.eet.productionStart.pending":
+    "Môi trường chính thức của EET mở vào {date}. Kết nối sẽ được kiểm tra khi nó hoạt động.",
   "settings.eet.test.unavailable":
     "Trước tiên hãy thiết lập chứng thư và số cơ sở kinh doanh.",
   "settings.eet.overview.advanced.description":

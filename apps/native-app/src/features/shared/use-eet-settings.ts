@@ -1,6 +1,8 @@
 import { sqliteTrue } from "@evolu/common"
+import { useNow } from "@payky/app-shared/use-now"
 import { eetSettingsQuery } from "@payky/core/modules/eet/eet-queries"
 import {
+  getEetProductionStartsAt,
   isEetSandboxActive,
   resolveEetEnvironment,
 } from "@payky/core/modules/eet/eet-utils"
@@ -21,9 +23,20 @@ export function useEetSettings() {
     isProductionAvailable: isEetProductionConfigured,
   })
 
+  const productionFrom = settings?.productionFrom ?? null
+  const productionStartsAt = getEetProductionStartsAt(productionFrom)
+  const now = useNow([productionStartsAt])
+
   return {
     settings,
     environment,
+    productionFrom,
+    productionStartsAt,
+    /** The day reporting to production starts has not come yet (eet/0018). */
+    isProductionPending: now.getTime() < productionStartsAt,
+    /** As `isProductionPending`, for a device that reports to production. */
+    isBeforeProductionStart:
+      environment === "production" && now.getTime() < productionStartsAt,
     isEnabled: enabledAt !== null,
     isTestCertificate,
     isProductionAvailable: isEetProductionConfigured,

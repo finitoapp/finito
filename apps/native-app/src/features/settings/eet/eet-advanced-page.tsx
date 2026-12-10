@@ -1,12 +1,20 @@
+import { formatDate } from "@payky/app-shared/format-date"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import {
   type EetProductionUnavailableError,
   type EetTestCertificateBlocksProductionError,
+  saveEetProductionFrom,
   selectEetEnvironment,
 } from "@payky/core/modules/eet/eet-actions"
 import type { EetEnvironment } from "@payky/core/modules/eet/eet-types"
+import {
+  EET_DEFAULT_PRODUCTION_FROM,
+  getEetProductionStartsAt,
+} from "@payky/core/modules/eet/eet-utils"
+import type { DateString } from "@payky/core/modules/shared/schema"
 import FlaskConical from "lucide-react-native/icons/flask-conical"
 import Landmark from "lucide-react-native/icons/landmark"
+import { DateField } from "../../../components/date-time-field"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { OptionToggleGroup } from "../../../components/option-toggle-group.tsx"
 import { Screen } from "../../../components/screen.tsx"
@@ -16,7 +24,7 @@ import { Field } from "../../../components/ui/field.tsx"
 import { useConfirm } from "../../../hooks/use-confirm.ts"
 import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
-import { useTranslation } from "../../../hooks/use-translation.ts"
+import { useLocale, useTranslation } from "../../../hooks/use-translation.ts"
 import { useEetSettings } from "../../shared/use-eet-settings.ts"
 import { EetOfficialTestCertificates } from "./eet-official-test-certificates.tsx"
 import { EetTestSection } from "./eet-test-section.tsx"
@@ -37,8 +45,8 @@ const environmentErrorKeys = {
 /**
  * `/settings/eet/advanced`: what a merchant rarely needs once reporting
  * runs, a screen of its own behind a row of the EET overview: the
- * environment, the test messages and, in the sandbox, the official test
- * certificates.
+ * environment, the day reporting to production starts (eet/0018), the test
+ * messages and, in the sandbox, the official test certificates.
  */
 export function EetAdvancedPage() {
   const { t } = useTranslation()
@@ -61,6 +69,7 @@ export function EetAdvancedPage() {
           </CardContent>
         </Card>
       </Section>
+      <ProductionFromSection productionFrom={eet.productionFrom} />
       {eet.environment === "playground" ? (
         <EetOfficialTestCertificates />
       ) : null}
@@ -127,5 +136,53 @@ function EnvironmentChoice({
         }}
       />
     </Field>
+  )
+}
+
+/**
+ * The day reporting to production starts (eet/0018). Empty, it is the day
+ * EET 2.0 opens; an earlier day is for EET opening sooner.
+ */
+function ProductionFromSection({
+  productionFrom,
+}: {
+  readonly productionFrom: DateString | null
+}) {
+  const { t } = useTranslation()
+  const locale = useLocale()
+  const runToast = useRunToast()
+  const choice = useInlineChoice(productionFrom, (next) =>
+    runToast(async (run) => {
+      await run.ok(saveEetProductionFrom(next))
+    })
+  )
+
+  return (
+    <Section
+      title={t("settings.eet.productionFrom.title")}
+      footnote={t("settings.eet.productionFrom.description", {
+        date: formatDate(
+          new Date(getEetProductionStartsAt(EET_DEFAULT_PRODUCTION_FROM)),
+          locale
+        ),
+      })}
+    >
+      <Card>
+        <CardContent>
+          <Field>
+            <DateField
+              value={choice.value ?? EET_DEFAULT_PRODUCTION_FROM}
+              label={t("settings.eet.productionFrom.label")}
+              {...(choice.value === null
+                ? {}
+                : { clearLabel: t("settings.eet.productionFrom.reset") })}
+              onChange={(next) => {
+                void choice.choose(next)
+              }}
+            />
+          </Field>
+        </CardContent>
+      </Card>
+    </Section>
   )
 }

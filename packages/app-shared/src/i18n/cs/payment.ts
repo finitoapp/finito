@@ -175,6 +175,8 @@ export const csPayment = {
   "paymentDetail.eet.transactionId": "ID transakce EET",
   "paymentDetail.eet.unsupported":
     "EET přijímá jen tržby v korunách, proto tato tržba nebyla odeslána.",
+  "paymentDetail.eet.unsupported.beforeProductionStart":
+    "Prodej proběhl před začátkem evidence do produkce EET, proto se neodesílá.",
   "paymentDetail.eet.warning": "Varování EET {code}",
   "paymentDetail.eetLog.extra": "Doplatek {amount}",
   "paymentDetail.eetLog.reversal": "Storno {amount}",

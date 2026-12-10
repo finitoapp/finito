@@ -5,7 +5,11 @@ import type { AccountTransactionId } from "../account-transaction/account-transa
 import type { DeviceId } from "../device/device-types.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import type { ReconciliationClaimId } from "../reconciliation-claim/reconciliation-claim-types.ts"
-import { NonNegativeInteger, TimestampMs } from "../shared/schema.ts"
+import {
+  DateStringSchema,
+  NonNegativeInteger,
+  TimestampMs,
+} from "../shared/schema.ts"
 import {
   type EetDateTime,
   EetEstablishmentIdSchema,
@@ -24,6 +28,7 @@ import {
   eetBase64ToBytes,
   extractEetMessageUuid,
   formatEetDateTime,
+  getEetProductionStartsAt,
   getEetRecordingDeviceWaitEndsAt,
   getEetReversalStartsAt,
   getEetUnsupportedReason,
@@ -106,31 +111,71 @@ describe("bytesToEetBase64", () => {
 })
 
 describe("getEetUnsupportedReason", () => {
+  const reportable = {
+    amount: NonNegativeInteger(25_000),
+    currency: "CZK",
+    environment: "production",
+    settledAt: TimestampMs(Date.parse("2027-01-01T00:00:00+01:00")),
+    productionFrom: null,
+  } as const
+
   test("accepts a CZK amount", () => {
-    expect(
-      getEetUnsupportedReason({
-        amount: NonNegativeInteger(25_000),
-        currency: "CZK",
-      })
-    ).toBeNull()
+    expect(getEetUnsupportedReason(reportable)).toBeNull()
   })
 
   test("refuses another currency", () => {
-    expect(
-      getEetUnsupportedReason({
-        amount: NonNegativeInteger(25_000),
-        currency: "EUR",
-      })
-    ).toBe("currency")
+    expect(getEetUnsupportedReason({ ...reportable, currency: "EUR" })).toBe(
+      "currency"
+    )
   })
 
   test("refuses an amount EET cannot carry", () => {
     expect(
       getEetUnsupportedReason({
+        ...reportable,
         amount: NonNegativeInteger(10_000_000_000),
-        currency: "CZK",
       })
     ).toBe("amount")
+  })
+
+  test("leaves out a production sale made before EET 2.0 opens", () => {
+    expect(
+      getEetUnsupportedReason({
+        ...reportable,
+        settledAt: TimestampMs(Date.parse("2026-12-31T23:59:59+01:00")),
+      })
+    ).toBe("beforeProductionStart")
+  })
+
+  test("reports from an earlier day the merchant chose", () => {
+    expect(
+      getEetUnsupportedReason({
+        ...reportable,
+        settledAt: TimestampMs(Date.parse("2026-12-15T00:00:00+01:00")),
+        productionFrom: DateStringSchema.decode("2026-12-15"),
+      })
+    ).toBeNull()
+  })
+
+  test("sends to the playground whatever the day", () => {
+    expect(
+      getEetUnsupportedReason({
+        ...reportable,
+        environment: "playground",
+        settledAt: TimestampMs(Date.parse("2026-07-01T00:00:00+02:00")),
+      })
+    ).toBeNull()
+  })
+})
+
+describe("getEetProductionStartsAt", () => {
+  test("starts at midnight in Prague, summer time included", () => {
+    expect(getEetProductionStartsAt(null)).toBe(
+      Date.parse("2027-01-01T00:00:00+01:00")
+    )
+    expect(
+      getEetProductionStartsAt(DateStringSchema.decode("2026-10-01"))
+    ).toBe(Date.parse("2026-10-01T00:00:00+02:00"))
   })
 })
 

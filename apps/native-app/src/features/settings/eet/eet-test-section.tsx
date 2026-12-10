@@ -1,3 +1,4 @@
+import { formatDate } from "@payky/app-shared/format-date"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import type {
   EetDeliveryOutcome,
@@ -8,13 +9,16 @@ import type {
   EetConfigurationGap,
   EetEnvironment,
 } from "@payky/core/modules/eet/eet-types"
+import type { TimestampMs } from "@payky/core/modules/shared/schema"
 import { useAtomValue } from "jotai"
+import Info from "lucide-react-native/icons/info"
 import PlugZap from "lucide-react-native/icons/plug-zap"
 import Receipt from "lucide-react-native/icons/receipt"
 import { useState } from "react"
 import { Text, XStack, YStack } from "tamagui"
 import { accountAtom } from "../../../atoms/account.ts"
 import { Section } from "../../../components/section.tsx"
+import { Alert, AlertDescription } from "../../../components/ui/alert.tsx"
 import { Button } from "../../../components/ui/button.tsx"
 import { Card, CardContent } from "../../../components/ui/card.tsx"
 import {
@@ -24,8 +28,9 @@ import {
   CollapsibleTrigger,
 } from "../../../components/ui/collapsible.tsx"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
-import { useTranslation } from "../../../hooks/use-translation.ts"
+import { useLocale, useTranslation } from "../../../hooks/use-translation.ts"
 import { fontSize, fontWeight, shape } from "../../../theme/tokens.ts"
+import { useEetSettings } from "../../shared/use-eet-settings.ts"
 
 type EetTestKind = "verification" | "sale"
 
@@ -52,6 +57,7 @@ export function EetTestSection({
   const deviceId = useAtomValue(accountAtom).device.id
   const [pending, setPending] = useState(false)
   const [submission, setSubmission] = useState<EetSubmission | null>(null)
+  const { isBeforeProductionStart, productionStartsAt } = useEetSettings()
   const canSend = gaps.length === 0 && !pending
 
   const send = async (kind: EetTestKind) => {
@@ -97,7 +103,10 @@ export function EetTestSection({
                 />
               ) : null}
             </XStack>
-            {submission === null ? null : (
+            {submission === null ? null : isBeforeProductionStart &&
+              !isSuccessful(submission.outcome) ? (
+              <EetProductionPendingAlert startsAt={productionStartsAt} />
+            ) : (
               <EetTestResult submission={submission} />
             )}
           </YStack>
@@ -107,10 +116,37 @@ export function EetTestSection({
   )
 }
 
+const isSuccessful = (outcome: EetDeliveryOutcome): boolean =>
+  outcome.type === "accepted" || outcome.type === "verified"
+
+/**
+ * In place of a failed verification while production has not opened yet
+ * (eet/0018): EET cannot be reached before then, so the failure says nothing
+ * about the merchant's setup.
+ */
+export function EetProductionPendingAlert({
+  startsAt,
+}: {
+  readonly startsAt: TimestampMs
+}) {
+  const { t } = useTranslation()
+  const locale = useLocale()
+
+  return (
+    <Alert variant="info" icon={Info}>
+      <AlertDescription>
+        {t("settings.eet.productionStart.pending", {
+          date: formatDate(new Date(startsAt), locale),
+        })}
+      </AlertDescription>
+    </Alert>
+  )
+}
+
 function EetTestResult({ submission }: { readonly submission: EetSubmission }) {
   const { t } = useTranslation()
   const { outcome } = submission
-  const isSuccess = outcome.type === "accepted" || outcome.type === "verified"
+  const isSuccess = isSuccessful(outcome)
 
   return (
     <YStack

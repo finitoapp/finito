@@ -38,6 +38,8 @@ import type { EvoluDep } from "../shared/evolu-deps.ts"
 import { createRowId } from "../shared/evolu-utils.ts"
 import { SparkSecret } from "../shared/key-derivation.ts"
 import {
+  type DateString,
+  DateStringSchema,
   type FiatCurrency,
   IbanSchema,
   Integer,
@@ -50,6 +52,7 @@ import type { ChosenGeneralItem } from "../tax-document/tax-document-line-utils.
 import {
   enableEet,
   saveEetEstablishmentId,
+  saveEetProductionFrom,
   selectEetEnvironment,
   storeEetCertificate,
 } from "./eet-actions.ts"
@@ -167,7 +170,10 @@ export const configureEet = async (
     isTestCertificate = false,
     establishmentId = "24",
     eic = eetTestEic,
+    // Production stands open in these tests unless one says otherwise.
+    productionFrom = DateStringSchema.decode("2020-01-01"),
   }: {
+    readonly productionFrom?: DateString | null
     readonly enabled?: boolean
     readonly environment?: EetEnvironment
     readonly isTestCertificate?: boolean
@@ -186,6 +192,7 @@ export const configureEet = async (
     saveEetEstablishmentId(EetEstablishmentIdSchema.decode(establishmentId))
   )
   await run.orThrow(selectEetEnvironment(environment))
+  await run.ok(saveEetProductionFrom(productionFrom))
   if (enabled) await run.orThrow(enableEet())
 }
 

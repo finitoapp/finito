@@ -37,6 +37,7 @@ import {
 import { minorUnitsToFixedDecimalString } from "../shared/money.ts"
 import { getFirstOr } from "../shared/result.ts"
 import {
+  type DateString,
   type FiatCurrency,
   Integer,
   NonEmptyString255,
@@ -176,6 +177,7 @@ interface EetSettingsValues {
   readonly certificateId?: EetCertificateId
   readonly tipOwner?: EetTipOwner
   readonly logSyncEnabled?: SqliteBoolean
+  readonly productionFrom?: DateString | null
 }
 
 const upsertEetSettings = (
@@ -226,6 +228,21 @@ export const saveEetLogSyncEnabled =
       )
     )
     return ok(enabled)
+  }
+
+/**
+ * Sets the day reporting to production starts (eet/0018); `null` returns to
+ * the day EET 2.0 opens.
+ */
+export const saveEetProductionFrom =
+  (
+    productionFrom: DateString | null
+  ): Task<DateString | null, never, EvoluDep & EvoluOwnerDep> =>
+  async (run) => {
+    await runMutationWithCompletion((options) =>
+      upsertEetSettings(run, { productionFrom }, options)
+    )
+    return ok(productionFrom)
   }
 
 export const selectEetEnvironment =
@@ -378,6 +395,11 @@ const createEetSaleRecord =
         : receivedAmount
     const reportedTipAmount =
       settings.tipOwner === "employees" ? NonNegativeInteger(0) : tipAmount
+    const environment = resolveEetEnvironment({
+      environment: settings.environment,
+      isTestCertificate: settings.isTestCertificate === sqliteTrue,
+      isProductionAvailable: run.deps.eetApi.isProductionAvailable,
+    })
     await runMutationWithCompletion((options) =>
       evolu.upsert(
         "eetSale",
@@ -391,11 +413,7 @@ const createEetSaleRecord =
           amount: reportedAmount,
           reportedTipAmount,
           currency: payment.currency,
-          environment: resolveEetEnvironment({
-            environment: settings.environment,
-            isTestCertificate: settings.isTestCertificate === sqliteTrue,
-            isProductionAvailable: run.deps.eetApi.isProductionAvailable,
-          }),
+          environment,
           eic,
           establishmentId,
           cashRegisterId: toEetCashRegisterId(deviceId),
@@ -404,6 +422,9 @@ const createEetSaleRecord =
           unsupportedReason: getEetUnsupportedReason({
             amount: reportedAmount,
             currency: payment.currency,
+            environment,
+            settledAt,
+            productionFrom: settings.productionFrom,
           }),
           hadUnansweredAttempt: sqliteFalse,
           attemptStartedAt: null,

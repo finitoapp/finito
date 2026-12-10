@@ -545,6 +545,13 @@ export const csSettings = {
   "settings.eet.test.rawResponse": "Odpověď",
   "settings.eet.test.sale": "Odeslat testovací tržbu",
   "settings.eet.test.title": "Test",
+  "settings.eet.productionFrom.description":
+    "Produkce EET 2.0 se otevírá {date}. Prodeje před zvoleným dnem se neevidují. Pokud se EET otevře dřív, zvolte dřívější den a spojení hned ověřte.",
+  "settings.eet.productionFrom.label": "Den začátku",
+  "settings.eet.productionFrom.reset": "Použít výchozí den",
+  "settings.eet.productionFrom.title": "Evidovat do produkce od",
+  "settings.eet.productionStart.pending":
+    "Produkce EET se otevírá {date}. Spojení ověříme, až bude v provozu.",
   "settings.eet.test.unavailable":
     "Nejdřív nastavte certifikát a číslo evidenční jednotky.",
   "settings.eet.overview.advanced.description":

@@ -1026,6 +1026,11 @@ function PaymentDetailEetSaleCard({
             {t("paymentDetail.eet.unsupported")}
           </p>
         ) : null}
+        {status === "beforeProductionStart" ? (
+          <p className="text-sm text-muted-foreground">
+            {t("paymentDetail.eet.unsupported.beforeProductionStart")}
+          </p>
+        ) : null}
         {waitEndsAt === null ? null : (
           <p className="text-sm text-muted-foreground">
             {t("paymentDetail.eet.waitingForDevice", {
