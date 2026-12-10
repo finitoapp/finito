@@ -19,6 +19,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu.tsx"
+import { RouteLink } from "@/features/landing/route-link.tsx"
 import {
   type LandingTheme,
   useLandingTheme,
@@ -31,10 +32,10 @@ import { cn } from "@/lib/utils.ts"
  * Each takes the few strings it shows.
  */
 
-/** A menu link as the server resolved it. */
+/** A menu link as the server resolved it: `route` for `RouteLink`. */
 export interface HeaderMenuLink {
   readonly label: string
-  readonly href: string
+  readonly route: string
   readonly active: boolean
   readonly icon: ReactNode
 }
@@ -62,14 +63,14 @@ export function MobileMenu({
       <DropdownMenuContent align="end" className="landing min-w-48">
         {links.map((link) => (
           <DropdownMenuItem
-            key={link.href}
+            key={link.route}
             className={cn(
               "gap-2.5 px-2.5 py-2",
               link.active && "font-semibold"
             )}
             render={
-              <a
-                href={link.href}
+              <RouteLink
+                href={link.route}
                 aria-current={link.active ? "page" : undefined}
               />
             }

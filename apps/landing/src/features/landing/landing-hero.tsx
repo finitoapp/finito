@@ -14,7 +14,10 @@ import {
   landingTerminalPaths,
   nativeWayIns,
 } from "@/core/landing-site.ts"
-import { TiltStage } from "@/features/landing/landing-effects.tsx"
+import {
+  FirstViewImage,
+  TiltStage,
+} from "@/features/landing/landing-effects.tsx"
 import {
   mockupBoxStyle,
   mockupHeight,
@@ -212,7 +215,7 @@ function Stage({ language }: { readonly language: Language }) {
       <Glow size="110%" top="50%" left="58%" />
       <Network t={t} />
       <Placed left="-4%" top="18%" width="56%" className="landing-tilt-back">
-        <img
+        <FirstViewImage
           src={mockups.home.src}
           alt={t("landing.mockup.home.alt")}
           width={mockupWidth}
@@ -222,7 +225,7 @@ function Stage({ language }: { readonly language: Language }) {
         />
       </Placed>
       <Placed right="2%" top="0" width="64%" className="landing-tilt">
-        <img
+        <FirstViewImage
           src={mockups.payment.src}
           alt={t("landing.mockup.payment.alt")}
           width={mockupWidth}

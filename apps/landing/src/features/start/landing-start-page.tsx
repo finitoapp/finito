@@ -25,6 +25,7 @@ import {
   helpShotUrl,
 } from "@/features/help/help-guides.ts"
 import { fillHelp, HelpText } from "@/features/help/help-text.tsx"
+import { LandingLink } from "@/features/landing/landing-link.tsx"
 import { LandingShell } from "@/features/landing/landing-shell.tsx"
 import {
   type StartContent,
@@ -360,12 +361,12 @@ function Install({ language, content }: PageProps) {
         />
         <span className="text-sm font-semibold text-muted-foreground">
           {install.sameAccount}{" "}
-          <a
+          <LandingLink
             href={helpGuidePaths("instalace")[language]}
             className="text-(--landing-ink) hover:underline"
           >
             {install.otherWays}
-          </a>
+          </LandingLink>
         </span>
       </div>
       <StartDoneRow
@@ -553,13 +554,13 @@ function Backup({ language, content }: PageProps) {
         {backup.lead}
       </p>
       <NumberedSteps language={language} steps={backup.steps} />
-      <a
+      <LandingLink
         href={`${helpGuidePaths("zaloha-uctu")[language]}#novy-telefon`}
         className="inline-flex items-center gap-1.5 self-start font-bold text-(--landing-ink) hover:underline"
       >
         {backup.newPhone}
         <ArrowRightIcon aria-hidden="true" className="size-4" />
-      </a>
+      </LandingLink>
       <StartDoneRow
         section="zaloha"
         markDone={content.markDone}
@@ -587,29 +588,32 @@ function Finish({ language, content }: PageProps) {
         />
         <div className="grid gap-3 sm:grid-cols-3">
           {finish.next.map((next) => (
-            <a
+            <LandingLink
               key={next.slug}
               href={helpGuidePaths(next.slug)[language]}
               className="flex flex-col gap-1 rounded-[18px] bg-background/10 px-5 py-[18px] transition-colors hover:bg-background/15"
             >
               <b className="text-[17px]">{next.title}</b>
               <span className="text-sm opacity-75">{next.body}</span>
-            </a>
+            </LandingLink>
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-background/15 pt-6 font-bold text-primary">
-          <a href={helpIndexPaths()[language]} className="hover:underline">
+          <LandingLink
+            href={helpIndexPaths()[language]}
+            className="hover:underline"
+          >
             {finish.help}
-          </a>
+          </LandingLink>
           <span aria-hidden="true" className="opacity-50">
             ·
           </span>
-          <a
+          <LandingLink
             href={`${landingPaths[language]}#contact`}
             className="hover:underline"
           >
             {finish.contact}
-          </a>
+          </LandingLink>
         </div>
       </div>
     </section>

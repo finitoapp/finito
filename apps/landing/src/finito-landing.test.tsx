@@ -8,11 +8,11 @@ vi.mock("@/core/app-env.ts", () => ({
   },
 }))
 
-const { documentPaths, landingDocuments } = await import(
+const { landingDocuments, landingLanguages, landingRoute } = await import(
   "@/core/landing-documents.ts"
 )
 const { renderRobots, renderSitemap } = await import("@/core/landing-head.ts")
-const { prerendersOnIntent, renderLandingDocument } = await import(
+const { documentLinks, misroutedLinks, renderLandingDocument } = await import(
   "@/testing/landing-document.tsx"
 )
 const { landingResources } = await import("@/core/landing-copy.ts")
@@ -342,22 +342,28 @@ describe("Finito's landing", () => {
   })
 
   // landing/0022: the whole of finito.fit is the landing, its app at
-  // app.finito.fit, so a link to any of its addresses prerenders on intent,
-  // the certificate tool and getting started too: neither writes or
-  // connects before the visitor acts.
-  test("prerenders its documents on intent, never the app", () => {
-    const html = renderLandingDocument("cs", "help/doklady")
-    const page = "https://finito.fit/napoveda/doklady"
-    for (const document of landingDocuments) {
-      for (const address of Object.values(documentPaths(document))) {
-        expect(prerendersOnIntent(html, page, address)).toBe(true)
+  // app.finito.fit, so every root address of a document is a route of
+  // Next's router; a file under /landing and the app stay document loads.
+  test("moves between its documents through the router, never to the app", () => {
+    for (const language of landingLanguages) {
+      for (const document of landingDocuments) {
+        const html = renderLandingDocument(language, document)
+        expect(html).not.toContain("speculationrules")
+        expect(misroutedLinks(html)).toEqual([])
+        expect(documentLinks(html).some((link) => link.router)).toBe(true)
       }
     }
-    expect(prerendersOnIntent(html, page, "https://app.finito.fit/")).toBe(
-      false
+    expect(landingRoute("/")).toBe("/")
+    expect(landingRoute("/en/napoveda/doklady#postup")).toBe(
+      "/en/napoveda/doklady#postup"
     )
-    expect(prerendersOnIntent(html, page, "https://sites.finito.fit/")).toBe(
-      false
-    )
+    for (const href of [
+      "/landing/pwa-icon.svg",
+      "/napoveda/prvni-platba",
+      "https://app.finito.fit/",
+      "https://sites.finito.fit/",
+    ]) {
+      expect(landingRoute(href)).toBeUndefined()
+    }
   })
 })

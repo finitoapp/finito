@@ -132,16 +132,3 @@ describe("client components", () => {
     expect(misuses).toEqual([])
   })
 })
-
-// landing/0022: a link between the landing's documents is a plain `<a>`,
-// a document load the browser prerenders on intent; Next's client router,
-// which moves by fetching the next page's payload and scripts in a row,
-// was slower on a slow phone.
-test("links between documents are document loads: nothing imports next/link", () => {
-  const importers = sourceFiles(sourceRoot).filter((path) =>
-    [...readFileSync(path, "utf8").matchAll(importPattern)].some(
-      (match) => (match[1] ?? match[2]) === "next/link"
-    )
-  )
-  expect(importers.map((path) => relative(sourceRoot, path))).toEqual([])
-})

@@ -9,6 +9,7 @@ import {
 import { type LandingT, landingT } from "@/core/landing-copy.ts"
 import { landingTerminalPaths } from "@/core/landing-site.ts"
 import { Reveal } from "@/features/landing/landing-effects.tsx"
+import { LandingLink } from "@/features/landing/landing-link.tsx"
 import { Eyebrow, Glow, Placed } from "@/features/landing/landing-parts.tsx"
 import { terminalShots } from "@/features/landing/landing-terminal-shots.ts"
 import type { Language, TranslationKey } from "@/i18n/resources.ts"
@@ -198,13 +199,13 @@ export function LandingCardPayments({
                 )
               })}
             </dl>
-            <a
+            <LandingLink
               className="inline-flex items-center gap-1 font-semibold text-(--landing-ink) hover:underline"
               href={landingTerminalPaths[language]}
             >
               {t("landing.card.link")}
               <ArrowRightIcon aria-hidden="true" className="size-4" />
-            </a>
+            </LandingLink>
           </Reveal>
           <Reveal className="px-2 pb-6 sm:px-6">
             <CardStage language={language} />

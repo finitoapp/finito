@@ -2,8 +2,10 @@ import type { Metadata } from "next"
 import type { ComponentType } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import {
+  documentPaths,
   guideOf,
   type LandingDocument,
+  landingDocuments,
   type SiteDocument,
 } from "@/core/landing-documents.ts"
 import { documentMetadata } from "@/core/landing-head.ts"
@@ -103,31 +105,39 @@ export function renderLandingDocument(
 }
 
 /**
- * Whether a document's speculation rules (`html`, served at `pageUrl`)
- * prerender a link to `href` on intent, by the addresses they match: the
- * rule's URL patterns resolve against the page, as the browser's do.
+ * The links of a rendered document: each `<a>`'s address and whether it
+ * moves through Next's router (`src/testing/next-router.tsx`).
  */
-export function prerendersOnIntent(
-  html: string,
-  pageUrl: string,
-  href: string
-): boolean {
-  const json = /<script type="speculationrules">(.*?)<\/script>/u.exec(html)
-  const rules = JSON.parse(json?.[1] ?? "{}") as {
-    readonly prerender?: ReadonlyArray<{
-      readonly eagerness: string
-      readonly where: {
-        readonly and: readonly [
-          { readonly href_matches: ReadonlyArray<string> },
+export function documentLinks(
+  html: string
+): ReadonlyArray<{ readonly href: string; readonly router: boolean }> {
+  return [...html.matchAll(/<a\s[^>]*>/gu)].flatMap(([tag]) => {
+    const href = /\shref="([^"]*)"/u.exec(tag)?.[1]
+    return href === undefined
+      ? []
+      : [
+          {
+            href: href.replaceAll("&amp;", "&"),
+            router: tag.includes(' data-router-link=""'),
+          },
         ]
-      }
-    }>
-  }
-  return (rules.prerender ?? []).some(
-    (rule) =>
-      rule.eagerness === "moderate" &&
-      rule.where.and[0].href_matches.some((pattern) =>
-        new URLPattern(pattern, pageUrl).test(new URL(href, pageUrl))
-      )
+  })
+}
+
+/**
+ * The links of a rendered document that break landing/0022: one to a
+ * landing document that is a document load, or one through the router to
+ * anything else (the app, a file, another site, an anchor on the page).
+ */
+export function misroutedLinks(html: string): ReadonlyArray<string> {
+  const addresses = new Set(
+    landingDocuments.flatMap((document) =>
+      Object.values(documentPaths(document))
+    )
   )
+  return documentLinks(html)
+    .filter(
+      (link) => link.router !== addresses.has(link.href.split(/[#?]/u)[0] ?? "")
+    )
+    .map((link) => `${link.router ? "router" : "document load"}: ${link.href}`)
 }

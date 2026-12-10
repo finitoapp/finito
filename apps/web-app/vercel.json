@@ -18,6 +18,16 @@
       "destination": "https://payky-landing-edge.vercel.app/landing"
     },
     {
+      "source": "/landing.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?:edge\\.payky\\.me|payky-edge(?:-[a-z0-9-]+)?\\.vercel\\.app)"
+        }
+      ],
+      "destination": "https://payky-landing-edge.vercel.app/landing.txt"
+    },
+    {
       "source": "/landing/:path*",
       "has": [
         {
@@ -40,6 +50,10 @@
     {
       "source": "/landing",
       "destination": "https://payky-landing.vercel.app/landing"
+    },
+    {
+      "source": "/landing.txt",
+      "destination": "https://payky-landing.vercel.app/landing.txt"
     },
     {
       "source": "/landing/:path*",

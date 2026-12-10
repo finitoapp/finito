@@ -1,3 +1,4 @@
+import { landingRoute } from "@/core/landing-documents.ts"
 import { landingSite } from "@/core/landing-site.ts"
 import { fillLandingCopy } from "@/core/landing-sites.ts"
 import { blockTexts, helpSlugs } from "@/features/help/help-guide.ts"
@@ -46,7 +47,9 @@ export function helpSearchIndex(language: Language): HelpSearchIndex {
   const questions: HelpSearchHit[] = []
   for (const slug of helpSlugs) {
     const article = helpGuides[slug].content[language]
-    const path = helpGuidePaths(slug)[language]
+    const address = helpGuidePaths(slug)[language]
+    // A guide is one of the landing's documents: it always has a route.
+    const path = landingRoute(address) ?? address
     const title = plain(language, article.title)
     const description = plain(language, article.description)
     const body = article.sections.flatMap((section) => [
@@ -54,7 +57,7 @@ export function helpSearchIndex(language: Language): HelpSearchIndex {
       ...section.blocks.flatMap(blockTexts),
     ])
     guides.push({
-      hit: { title, detail: description, href: path },
+      hit: { title, detail: description, route: path },
       text: distinctWords(plain(language, body.join(" "))),
     })
     for (const section of article.sections) {
@@ -62,7 +65,7 @@ export function helpSearchIndex(language: Language): HelpSearchIndex {
         sections.push({
           title: plain(language, section.title),
           detail: title,
-          href: `${path}#${section.id}`,
+          route: `${path}#${section.id}`,
         })
       }
       for (const block of section.blocks) {
@@ -71,7 +74,7 @@ export function helpSearchIndex(language: Language): HelpSearchIndex {
           questions.push({
             title: plain(language, item.question),
             detail: title,
-            href: `${path}#${section.id}`,
+            route: `${path}#${section.id}`,
           })
         }
       }

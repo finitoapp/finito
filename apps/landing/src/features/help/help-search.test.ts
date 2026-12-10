@@ -16,12 +16,12 @@ describe("help search", () => {
 
   test("finds a guide by an inflected word without its accents", () => {
     const { guides } = searchHelp(cs, "  vraceni  PENĚZ ")
-    expect(guides[0]?.href).toBe("/napoveda/vraceni-penez")
+    expect(guides[0]?.route).toBe("/napoveda/vraceni-penez")
   })
 
   test("ranks a guide named by the query before one mentioning it", () => {
     const { guides } = searchHelp(cs, "statistiky")
-    expect(guides[0]?.href).toBe("/napoveda/statistiky")
+    expect(guides[0]?.route).toBe("/napoveda/statistiky")
     expect(guides.length).toBeGreaterThan(1)
   })
 
@@ -30,7 +30,7 @@ describe("help search", () => {
     expect(sections).toContainEqual({
       title: "Token v bance",
       detail: "Propojení s Fio bankou",
-      href: "/napoveda/fio-banka#token-v-bance",
+      route: "/napoveda/fio-banka#token-v-bance",
     })
     expect(questions.map((hit) => hit.title)).toContain(
       "Může aplikace s tokenem posílat peníze?"

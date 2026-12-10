@@ -9,7 +9,8 @@ export interface HelpSearchHit {
   readonly title: string
   /** The guide's title under a section or a question, its description under a guide. */
   readonly detail: string
-  readonly href: string
+  /** Where it is, as Next's router takes it (`landingRoute`). */
+  readonly route: string
 }
 
 export interface HelpSearchResults {

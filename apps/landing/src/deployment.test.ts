@@ -6,6 +6,7 @@ import {
   type LandingDocument,
   landingDocuments,
   landingLanguages,
+  landingRoute,
   siteDocumentPaths,
   siteDocuments,
 } from "./core/landing-documents.ts"
@@ -14,7 +15,8 @@ import { generateHelpSlugParams } from "./core/landing-route.ts"
 import { type LandingSite, landingSites } from "./core/landing-sites.ts"
 import { helpSlugs } from "./features/help/help-guide.ts"
 import {
-  prerendersOnIntent,
+  documentLinks,
+  misroutedLinks,
   renderLandingDocument,
 } from "./testing/landing-document.tsx"
 
@@ -228,7 +230,14 @@ describe("landing deployment", () => {
     const fallback = appConfig.rewrites.findIndex(
       (route) => route.destination === "/index.html"
     )
-    for (const source of ["/landing", "/landing/:path*", "/sitemap.xml"]) {
+    // `/landing.txt` is the home page's payload, which the router asks for
+    // there rather than under the `basePath` (landing/0022).
+    for (const source of [
+      "/landing",
+      "/landing.txt",
+      "/landing/:path*",
+      "/sitemap.xml",
+    ]) {
       const index = appConfig.rewrites.findIndex(
         (route) => route.source === source
       )
@@ -236,47 +245,48 @@ describe("landing deployment", () => {
       expect(index).toBeLessThan(fallback)
       expect(appConfig.rewrites[index]?.destination).toMatch(/^https:\/\//)
     }
-    // Everything under /landing, Payky's pages and assets, and finito.fit's
-    // public files too, from the build's root.
+    // Everything under /landing, Payky's pages, their payloads and the
+    // assets, and finito.fit's public files too, from the build's root.
     const assets = landingConfig.rewrites.findIndex(
       (route) => route.source === "/landing/:path*"
     )
     expect(landingConfig.rewrites[assets]?.destination).toBe("/:path*")
+    expect(landingConfig.rewrites).toContainEqual({
+      source: "/landing.txt",
+      destination: "/index.txt",
+    })
   })
 
-  // landing/0022: a move between the landing's documents is a document
-  // load, which a Chromium browser prerenders on intent; on payky.me only
-  // the landing's addresses, as the app shares the origin.
-  test("prerenders the landing's documents on intent, never the app", () => {
-    const page = "https://payky.me/landing/en/eet-2-0"
-    const html = renderLandingDocument("en", "eet")
-    for (const document of siteDocuments(landingSites.payky.paths)) {
-      for (const address of Object.values(
-        siteDocumentPaths(landingSites.payky.paths, document) ?? {}
-      )) {
-        expect(prerendersOnIntent(html, page, address)).toBe(true)
+  // landing/0022: a link to one of the landing's documents moves there
+  // through Next's router, which takes the address without Payky's
+  // `basePath` and prefetches the page; the app, which shares payky.me,
+  // and every other address stay links to other documents.
+  test("moves between the landing's documents through the router, never to the app", () => {
+    for (const language of landingLanguages) {
+      for (const document of landingDocuments) {
+        const html = renderLandingDocument(language, document)
+        expect(html).not.toContain("speculationrules")
+        // index.css scrolls smoothly; the router jumps when it scrolls a move.
+        expect(html).toContain(
+          `<html lang="${language}" data-scroll-behavior="smooth"`
+        )
+        expect(misroutedLinks(html)).toEqual([])
+        expect(documentLinks(html).some((link) => link.router)).toBe(true)
       }
     }
-    expect(prerendersOnIntent(html, page, "/landing#contact")).toBe(true)
+    expect(landingRoute("/landing")).toBe("/")
+    expect(landingRoute("/landing/en/eet-2-0")).toBe("/en/eet-2-0")
+    expect(landingRoute("/landing#contact")).toBe("/#contact")
     for (const href of [
       "/",
       "/onboarding?lang=en",
       "/landingx",
-      "https://finito.fit/",
+      "/landing/pwa-icon.svg",
+      "#download",
+      "https://payky.me/landing",
       "https://github.com/finitoapp/finito",
     ]) {
-      expect(prerendersOnIntent(html, page, href)).toBe(false)
-    }
-    // Nor a link that leaves the tab, downloads or stays on the page.
-    for (const excluded of [
-      "[target]",
-      "[download]",
-      "[rel~=nofollow]",
-      "[rel~=external]",
-      "[href^='#']",
-      "[aria-current=page]",
-    ]) {
-      expect(html).toContain(excluded)
+      expect(landingRoute(href)).toBeUndefined()
     }
   })
 
@@ -317,7 +327,12 @@ describe("landing deployment", () => {
     ["payky-josef-ks-projects.vercel.app", "payky-landing"],
     ["payky-git-production-josef-ks-projects.vercel.app", "payky-landing"],
   ])("pairs %s with %s", (host, upstream) => {
-    for (const source of ["/landing", "/landing/:path*", "/sitemap.xml"]) {
+    for (const source of [
+      "/landing",
+      "/landing.txt",
+      "/landing/:path*",
+      "/sitemap.xml",
+    ]) {
       const route = appConfig.rewrites.find(
         (candidate) =>
           candidate.source === source &&

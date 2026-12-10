@@ -3,6 +3,7 @@ import { landingSite, landingStartPaths } from "@/core/landing-site.ts"
 import { fillLandingCopy } from "@/core/landing-sites.ts"
 import { isHelpSlug } from "@/features/help/help-guide.ts"
 import { helpGuidePaths } from "@/features/help/help-guides.ts"
+import { LandingLink } from "@/features/landing/landing-link.tsx"
 import type { Language } from "@/i18n/resources.ts"
 
 /** A guide's text in `language`, its brand and hosts filled in. */
@@ -58,14 +59,14 @@ export function HelpText({
       }
       const [, label = "", target = ""] = link
       return (
-        <a
+        <LandingLink
           // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one fixed string.
           key={index}
           href={linkHref(target, language)}
           className={helpLinkClassName}
         >
           {label}
-        </a>
+        </LandingLink>
       )
     })
 }

@@ -12,6 +12,7 @@ import {
 } from "@/core/landing-site.ts"
 import { HashScroll } from "@/features/landing/landing-effects.tsx"
 import { LandingHeader } from "@/features/landing/landing-header.tsx"
+import { LandingLink } from "@/features/landing/landing-link.tsx"
 import type { Language } from "@/i18n/resources.ts"
 import { cn } from "@/lib/utils.ts"
 
@@ -26,12 +27,12 @@ function FooterLink({
   readonly children: string
 }) {
   return (
-    <a
+    <LandingLink
       className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
       href={href}
     >
       {children}
-    </a>
+    </LandingLink>
   )
 }
 

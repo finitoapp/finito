@@ -6,7 +6,7 @@ import { extname, resolve, sep } from "node:path"
 /**
  * Serves the static export (`out/`) as the Vercel project does
  * (`vercel.json`): `/landing/...` from the export's root, addresses without
- * `.html`. The e2e run and the web app's dev proxy reach it on port 5175.
+ * `.html`, and `/landing.txt` as the export's `index.txt`. The e2e run and the web app's dev proxy reach it on port 5175.
  */
 const root = resolve(import.meta.dirname, "../out")
 
@@ -24,6 +24,9 @@ const contentTypes: Readonly<Record<string, string>> = {
 }
 
 const candidates = (pathname: string): ReadonlyArray<string> => {
+  // `/landing.txt` is Payky's home page's payload, which the router asks
+  // for outside the `basePath`.
+  if (pathname === "/landing.txt") return ["/index.txt"]
   const path = pathname.replace(/^\/landing(?=\/|$)/u, "") || "/"
   return path === "/"
     ? ["/index.html"]
