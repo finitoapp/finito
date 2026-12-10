@@ -2,6 +2,7 @@ import {
   type TerminalShotName,
   terminalShotNames,
 } from "@payky/doc-mockups/terminal-shots"
+import type { StaticImageData } from "next/image"
 import type { Language } from "@/i18n/resources.ts"
 
 /**
@@ -11,9 +12,9 @@ import type { Language } from "@/i18n/resources.ts"
  * a screenshot not generated yet leaves its step without an image instead of
  * failing the build; `landing-terminal-shots.test.ts` fails on it instead.
  */
-const files = import.meta.glob<string>(
+const files = import.meta.glob<{ readonly default: StaticImageData }>(
   "../../../../native-app/docs/terminal/*/*.webp",
-  { eager: true, import: "default" }
+  { eager: true }
 )
 
 const shotPath = /\/terminal\/(cs|en|sk)\/([a-z-]+)\.webp$/u
@@ -30,7 +31,7 @@ const shotsOf = (language: Language): ShotUrls =>
       return pathLanguage === language &&
         name !== undefined &&
         isTerminalShotName(name)
-        ? [[name, url]]
+        ? [[name, url.default.src]]
         : []
     })
   )

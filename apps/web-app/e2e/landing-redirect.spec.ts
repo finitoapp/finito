@@ -58,7 +58,9 @@ test("an installed PWA without an account goes straight to onboarding", async ({
 test("switching the landing page's language moves to that language's page", async ({
   page,
 }) => {
-  await page.goto("/landing/en", { waitUntil: "domcontentloaded" })
+  // The menu opens once the page has hydrated, and its scripts load
+  // asynchronously, after DOMContentLoaded: wait for the load event.
+  await page.goto("/landing/en")
   await page
     .getByRole("button", { name: translate("en", "landing.language.label") })
     .click()
@@ -234,7 +236,7 @@ test("the app origin serves the independent landing documents and assets", async
 
   const html = await (await request.get("/landing")).text()
   const assets = [
-    ...html.matchAll(/(?:src|href)="(\/landing\/(?:assets|src)\/[^" ]+)"/gu),
+    ...html.matchAll(/(?:src|href)="(\/landing\/_next\/[^" ]+)"/gu),
   ]
   expect(assets.length).toBeGreaterThan(0)
   for (const asset of assets) {
@@ -300,7 +302,8 @@ test("the independent landing submits contact to the app origin", async ({
   await page.route("**/api/contact", (route) =>
     route.fulfill({ json: { status: "OK" } })
   )
-  await page.goto("/landing/en", { waitUntil: "domcontentloaded" })
+  // The form sends once the page has hydrated: wait for its scripts.
+  await page.goto("/landing/en")
   await page
     .getByLabel(translate("en", "landing.contact.email.label"), { exact: true })
     .fill("merchant@example.com")

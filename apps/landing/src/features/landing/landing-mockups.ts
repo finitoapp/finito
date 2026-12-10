@@ -1,4 +1,5 @@
 import type { BrandId } from "@payky/app-shared/brand"
+import type { StaticImageData } from "next/image"
 import { landingSite } from "@/core/landing-site.ts"
 import type { Language } from "@/i18n/resources.ts"
 import finitoCzechBillMockup from "../../../../native-app/docs/mockup/cs/bill.webp"
@@ -83,7 +84,7 @@ export type MockupScreen =
 export const mockupWidth = 1164
 export const mockupHeight = 2044
 
-export type LandingMockups = Readonly<Record<MockupScreen, string>>
+export type LandingMockups = Readonly<Record<MockupScreen, StaticImageData>>
 
 const mockupsByBrand: Readonly<
   Record<BrandId, Readonly<Record<Language, LandingMockups>>>

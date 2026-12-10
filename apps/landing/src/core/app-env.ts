@@ -4,7 +4,7 @@ import { z } from "zod"
 export const appEnv = createEnv({
   clientPrefix: "VITE_",
   // Which app the landing presents (landing/0013), inlined at build time
-  // (`envPrefix` in vite.config.ts) so the prerender and the hydration agree.
+  // (`env` in next.config.ts) so the prerender and the hydration agree.
   shared: {
     PAYKY_LANDING_BRAND: z.enum(["payky", "finito"]).default("payky"),
   },
@@ -24,6 +24,11 @@ export const appEnv = createEnv({
         "wss://nos.lol",
       ]),
   },
-  runtimeEnv: import.meta.env,
+  // Read one by one, as Next inlines `process.env.NAME` and nothing else.
+  runtimeEnv: {
+    PAYKY_LANDING_BRAND: process.env.PAYKY_LANDING_BRAND,
+    VITE_PAYKY_API_BASE_URL: process.env.VITE_PAYKY_API_BASE_URL,
+    VITE_PAYKY_NOSTR_RELAYS: process.env.VITE_PAYKY_NOSTR_RELAYS,
+  },
   emptyStringAsUndefined: true,
 })

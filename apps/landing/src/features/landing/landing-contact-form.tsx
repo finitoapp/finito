@@ -1,4 +1,5 @@
-import { createRun } from "@evolu/web"
+"use client"
+
 import type { ContactMessage } from "@payky/core/modules/contact/contact-message"
 import {
   CircleCheckIcon,
@@ -8,7 +9,6 @@ import {
   SendIcon,
 } from "lucide-react"
 import { type FormEvent, useId, useState } from "react"
-import { z } from "zod"
 import { Button } from "@/components/ui/button.tsx"
 import {
   Field,
@@ -21,11 +21,13 @@ import {
 import { Input } from "@/components/ui/input.tsx"
 import { Textarea } from "@/components/ui/textarea.tsx"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group.tsx"
-import { sendContactMessage } from "@/core/integrations/contact/contact-client.ts"
-import { useLandingTranslation } from "@/features/landing/landing-translation.ts"
-import type { Language, TranslationKey } from "@/i18n/resources.ts"
+import type { LandingCopy } from "@/core/landing-copy.ts"
+import type { Language } from "@/i18n/resources.ts"
 import { cn } from "@/lib/utils.ts"
-import { createFetchDep } from "@/platform/platform-deps.ts"
+
+/** The form's copy, all of it under `landing.contact.`. */
+type ContactCopy = LandingCopy<"landing.contact.">
+type ContactKey = keyof ContactCopy
 
 /** Which one of the two the sender gives; the other stays empty. */
 type Channel = "email" | "phone"
@@ -51,18 +53,19 @@ const emptyValues: ContactFormValues = {
   website: "",
 }
 
-type FieldErrors = Partial<Record<Channel, TranslationKey>>
+type FieldErrors = Partial<Record<Channel, ContactKey>>
 
 const optional = (value: string): string | undefined =>
   value.trim() === "" ? undefined : value.trim()
 
 /** The form's one check: a usable address for the channel the sender picked. */
 const validate = (
-  values: ContactFormValues
+  values: ContactFormValues,
+  isEmail: (value: string) => boolean
 ): { readonly errors: FieldErrors; readonly ok: boolean } => {
   const errors: FieldErrors =
     values.channel === "email"
-      ? z.email().safeParse(values.email.trim()).success
+      ? isEmail(values.email.trim())
         ? {}
         : { email: "landing.contact.error.email" }
       : values.phone.trim().length >= 3
@@ -91,18 +94,23 @@ const inputClassName =
 const channelItemClassName =
   "h-11 flex-1 rounded-full bg-muted px-5 text-base font-semibold text-muted-foreground data-pressed:bg-primary data-pressed:text-primary-foreground hover:bg-muted hover:text-foreground"
 
-function OptionalMark() {
-  const { t } = useLandingTranslation()
+function OptionalMark({ copy }: { readonly copy: ContactCopy }) {
   return (
     <span className="font-normal text-muted-foreground">
-      ({t("landing.contact.optional")})
+      ({copy["landing.contact.optional"]})
     </span>
   )
 }
 
 /** What the form shows after a message got through. */
-function ContactSent({ onReset }: { readonly onReset: () => void }) {
-  const { t } = useLandingTranslation()
+function ContactSent({
+  copy,
+  onReset,
+}: {
+  readonly copy: ContactCopy
+  readonly onReset: () => void
+}) {
+  const t = (key: ContactKey) => copy[key]
   return (
     <div
       className="flex flex-col items-start gap-3 rounded-2xl bg-muted p-6"
@@ -122,12 +130,21 @@ function ContactSent({ onReset }: { readonly onReset: () => void }) {
 }
 
 /**
- * Runs its one Task on a run of its own: the landing page loads no account,
- * so `useAppRun` and the app's toaster are not there (landing/0002). A
- * failure is said next to the button instead.
+ * The home page's contact form (landing/0010). Its check and its sending load
+ * on the first send (`landing-contact-send.ts`); a failure is said next to
+ * the button, as the landing has no toaster.
  */
-export function LandingContactForm() {
-  const { language, t } = useLandingTranslation()
+export function LandingContactForm({
+  copy,
+  language,
+  apiBaseUrl,
+}: {
+  readonly copy: ContactCopy
+  readonly language: Language
+  /** The API's origin, `null` for the one the page is served from. */
+  readonly apiBaseUrl: string | null
+}) {
+  const t = (key: ContactKey) => copy[key]
   const id = useId()
   const [values, setValues] = useState<ContactFormValues>(emptyValues)
   const [errors, setErrors] = useState<FieldErrors>({})
@@ -140,18 +157,23 @@ export function LandingContactForm() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const checked = validate(values)
+    setFailed(false)
+    let send: typeof import("./landing-contact-send.ts")
+    try {
+      send = await import("./landing-contact-send.ts")
+    } catch {
+      setFailed(true)
+      return
+    }
+    const checked = validate(values, send.isEmail)
     setErrors(checked.errors)
     if (!checked.ok) return
 
     setPending(true)
-    setFailed(false)
     try {
-      await using run = createRun(createFetchDep())
-      const result = await run(
-        sendContactMessage(toContactMessage(values, language))
-      )
-      if (result.ok) {
+      if (
+        await send.sendContact(apiBaseUrl, toContactMessage(values, language))
+      ) {
         setSent(true)
         setValues(emptyValues)
       } else {
@@ -163,7 +185,7 @@ export function LandingContactForm() {
   }
 
   if (sent) {
-    return <ContactSent onReset={() => setSent(false)} />
+    return <ContactSent copy={copy} onReset={() => setSent(false)} />
   }
 
   const byEmail = values.channel === "email"
@@ -241,7 +263,7 @@ export function LandingContactForm() {
         <FieldSet className="gap-4">
           <Field>
             <FieldLabel htmlFor={`${id}-message`}>
-              {t("landing.contact.message.label")} <OptionalMark />
+              {t("landing.contact.message.label")} <OptionalMark copy={copy} />
             </FieldLabel>
             <Textarea
               id={`${id}-message`}
@@ -255,7 +277,8 @@ export function LandingContactForm() {
           <div className="grid gap-4 sm:grid-cols-2">
             <Field>
               <FieldLabel htmlFor={`${id}-business`}>
-                {t("landing.contact.business.label")} <OptionalMark />
+                {t("landing.contact.business.label")}{" "}
+                <OptionalMark copy={copy} />
               </FieldLabel>
               <Input
                 id={`${id}-business`}
@@ -269,7 +292,7 @@ export function LandingContactForm() {
             </Field>
             <Field>
               <FieldLabel htmlFor={`${id}-place`}>
-                {t("landing.contact.place.label")} <OptionalMark />
+                {t("landing.contact.place.label")} <OptionalMark copy={copy} />
               </FieldLabel>
               <Input
                 id={`${id}-place`}

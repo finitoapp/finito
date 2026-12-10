@@ -2,18 +2,12 @@ import { readFileSync } from "node:fs"
 import { applyBrandName } from "@payky/app-shared/brand"
 import { enSettings } from "@payky/app-shared/i18n/en/settings"
 import { describe, expect, test } from "vitest"
-import {
-  landingSite,
-  landingResources as resources,
-} from "@/core/landing-site.ts"
+import { landingResources as resources } from "@/core/landing-copy.ts"
+import { landingDocuments } from "@/core/landing-documents.ts"
+import { renderSitemap } from "@/core/landing-head.ts"
+import { landingSite } from "@/core/landing-site.ts"
 import { transparencyProof } from "@/features/landing/landing-tech-page.tsx"
-import {
-  landingDocuments,
-  renderLandingDocument,
-  renderSitemap,
-} from "@/landing-server.tsx"
-
-const template = `<!doctype html><html lang="cs"><head><!--landing-head--></head><body><div id="root"><!--landing-app--></div></body></html>`
+import { renderLandingDocument } from "@/testing/landing-document.tsx"
 
 describe("renderLandingDocument", () => {
   test.each([
@@ -23,7 +17,7 @@ describe("renderLandingDocument", () => {
   ] as const)(
     "prerenders the page in %s at its own address",
     (language, url) => {
-      const document = renderLandingDocument(template, language)
+      const document = renderLandingDocument(language)
 
       expect(document).toContain(`<html lang="${language}"`)
       expect(document).toContain(`<link rel="canonical" href="${url}"/>`)
@@ -35,8 +29,8 @@ describe("renderLandingDocument", () => {
   test("preloads the Manrope faces its language's text needs", () => {
     const preloads = (language: "cs" | "en" | "sk") =>
       [
-        ...renderLandingDocument(template, language).matchAll(
-          /<link rel="preload" href="([^"]+)" as="font" type="font\/woff2" crossorigin="anonymous"\/>/gu
+        ...renderLandingDocument(language).matchAll(
+          /<link rel="preload" href="([^"]+)" as="font"[^>]* type="font\/woff2"\/>/gu
         ),
       ].map((match) => match[1])
 
@@ -51,7 +45,7 @@ describe("renderLandingDocument", () => {
   })
 
   test("links every language's page to the others", () => {
-    const document = renderLandingDocument(template, "cs")
+    const document = renderLandingDocument("cs")
 
     expect(document).toContain(
       `<link rel="alternate" hrefLang="en" href="https://payky.me/landing/en"/>`
@@ -65,7 +59,7 @@ describe("renderLandingDocument", () => {
   })
 
   test("describes the app and the page's FAQ for search results", () => {
-    const document = renderLandingDocument(template, "sk")
+    const document = renderLandingDocument("sk")
     const json = document.match(
       /<script type="application\/ld\+json">(.*?)<\/script>/su
     )?.[1]
@@ -95,14 +89,14 @@ describe("renderLandingDocument", () => {
   })
 
   test("shows the FAQ answers its structured data names", () => {
-    const document = renderLandingDocument(template, "cs")
+    const document = renderLandingDocument("cs")
     const body = document.slice(document.indexOf("<body>"))
 
     expect(body).toContain(resources.cs["landing.faq.money.answer"])
   })
 
   test("titles each page for search results with its own copy", () => {
-    const document = renderLandingDocument(template, "cs")
+    const document = renderLandingDocument("cs")
 
     expect(document).toContain(
       `<title>${resources.cs["landing.meta.title"]}</title>`
@@ -115,7 +109,7 @@ describe("renderLandingDocument", () => {
   // Prerendered as a page away from Android sees it: the web app is the main
   // way in, and the download section, before the FAQ, lists every way.
   test("offers every way in before the FAQ, opening the web app first", () => {
-    const document = renderLandingDocument(template, "en")
+    const document = renderLandingDocument("en")
     const download = document.split('id="download"')[1]?.split("</section>")[0]
     const links = [
       ...(download ?? "").matchAll(/<a [^>]*href="([^"]+)"/gu),
@@ -140,7 +134,7 @@ describe("renderLandingDocument", () => {
   ] as const)(
     "prerenders the EET page in %s at its own address",
     (language, url) => {
-      const document = renderLandingDocument(template, language, "eet")
+      const document = renderLandingDocument(language, "eet")
 
       expect(document).toContain(`<html lang="${language}"`)
       expect(document).toContain(`<link rel="canonical" href="${url}"/>`)
@@ -152,7 +146,7 @@ describe("renderLandingDocument", () => {
   )
 
   test("links the EET page's languages to each other", () => {
-    const document = renderLandingDocument(template, "cs", "eet")
+    const document = renderLandingDocument("cs", "eet")
 
     expect(document).toContain(
       `<link rel="alternate" hrefLang="en" href="https://payky.me/landing/en/eet-2-0"/>`
@@ -163,7 +157,7 @@ describe("renderLandingDocument", () => {
   })
 
   test("describes the EET page's FAQ for search results and shows its answers", () => {
-    const document = renderLandingDocument(template, "cs", "eet")
+    const document = renderLandingDocument("cs", "eet")
     const json = document.match(
       /<script type="application\/ld\+json">(.*?)<\/script>/su
     )?.[1]
@@ -185,14 +179,14 @@ describe("renderLandingDocument", () => {
   })
 
   test("names where the EET page's facts come from", () => {
-    const body = renderLandingDocument(template, "cs", "eet").split("<body>")[1]
+    const body = renderLandingDocument("cs", "eet").split("<body>")[1]
 
     expect(body).toContain(resources.cs["landing.eet.source"])
     expect(body).toContain(`href="https://eet.gov.cz"`)
   })
 
   test("leads from the home page to the EET page", () => {
-    const body = renderLandingDocument(template, "en").split("<body>")[1]
+    const body = renderLandingDocument("en").split("<body>")[1]
 
     expect(body).toContain(`href="/landing/en/eet-2-0"`)
   })
@@ -204,7 +198,7 @@ describe("renderLandingDocument", () => {
   ] as const)(
     "prerenders the page on how Payky works in %s at its own address",
     (language, url) => {
-      const document = renderLandingDocument(template, language, "tech")
+      const document = renderLandingDocument(language, "tech")
       // React writes an apostrophe in the copy as an entity.
       const html = (text: string) => text.replaceAll("'", "&#x27;")
 
@@ -219,7 +213,7 @@ describe("renderLandingDocument", () => {
   )
 
   test("links the languages of the page on how Payky works to each other", () => {
-    const document = renderLandingDocument(template, "cs", "tech")
+    const document = renderLandingDocument("cs", "tech")
 
     expect(document).toContain(
       `<link rel="alternate" hrefLang="en" href="https://payky.me/landing/en/jak-to-funguje"/>`
@@ -230,7 +224,7 @@ describe("renderLandingDocument", () => {
   })
 
   test("describes the FAQ of the page on how Payky works for search results and shows its answers", () => {
-    const document = renderLandingDocument(template, "cs", "tech")
+    const document = renderLandingDocument("cs", "tech")
 
     expect(document).toContain(
       JSON.stringify(resources.cs["landing.tech.faq.signup.question"])
@@ -241,9 +235,7 @@ describe("renderLandingDocument", () => {
   })
 
   test("lists every service the app talks to on the page on how Payky works", () => {
-    const body = renderLandingDocument(template, "en", "tech").split(
-      "<body>"
-    )[1]
+    const body = renderLandingDocument("en", "tech").split("<body>")[1]
 
     for (const key of [
       "landing.tech.services.relay.name",
@@ -260,9 +252,7 @@ describe("renderLandingDocument", () => {
   })
 
   test("follows a claim of the page on how Payky works to the decision and the test that hold it", () => {
-    const body = renderLandingDocument(template, "en", "tech").split(
-      "<body>"
-    )[1]
+    const body = renderLandingDocument("en", "tech").split("<body>")[1]
     const enforcedBy = readFileSync(
       new URL(`../../../${transparencyProof.decision}`, import.meta.url),
       "utf8"
@@ -280,13 +270,11 @@ describe("renderLandingDocument", () => {
   })
 
   test("ends only the home page with installing and contact, and leads to the contact form from the menu", () => {
-    const home = renderLandingDocument(template, "en").split("<body>")[1]
+    const home = renderLandingDocument("en").split("<body>")[1]
     expect(home).toContain(`id="contact"`)
 
     for (const document of ["eet", "tech"] as const) {
-      const body = renderLandingDocument(template, "en", document).split(
-        "<body>"
-      )[1]
+      const body = renderLandingDocument("en", document).split("<body>")[1]
       expect(body).not.toContain(`id="get-started"`)
       expect(body).toContain(`href="/landing/en#contact"`)
     }
@@ -296,9 +284,7 @@ describe("renderLandingDocument", () => {
     const link = `href="/landing/en/jak-to-funguje"`
 
     for (const document of ["home", "eet", "tech"] as const) {
-      const body = renderLandingDocument(template, "en", document).split(
-        "<body>"
-      )[1]
+      const body = renderLandingDocument("en", document).split("<body>")[1]
       const header = body?.split("</header>")[0]
       const footer = body?.split("<footer")[1]
 
@@ -308,7 +294,7 @@ describe("renderLandingDocument", () => {
   })
 
   test("offers a menu of the landing pages, marking the one shown", () => {
-    const body = renderLandingDocument(template, "sk", "eet").split("<body>")[1]
+    const body = renderLandingDocument("sk", "eet").split("<body>")[1]
 
     expect(body).toContain(
       `href="/landing/sk" data-label="${resources.sk["landing.menu.home"]}"`
@@ -323,7 +309,7 @@ describe("renderLandingDocument", () => {
   ] as const)(
     "prerenders the privacy policy in %s at its own address",
     (language, url) => {
-      const document = renderLandingDocument(template, language, "privacy")
+      const document = renderLandingDocument(language, "privacy")
 
       expect(document).toContain(`<link rel="canonical" href="${url}"/>`)
       expect(document).toContain(
@@ -336,9 +322,7 @@ describe("renderLandingDocument", () => {
   )
 
   test("prerenders the privacy policy the app shows, every line of it", () => {
-    const body = renderLandingDocument(template, "en", "privacy").split(
-      "<body>"
-    )[1]
+    const body = renderLandingDocument("en", "privacy").split("<body>")[1]
     // React escapes the text it renders.
     const html = (text: string) =>
       text
@@ -367,9 +351,7 @@ describe("renderLandingDocument", () => {
   })
 
   test("leads from the privacy policy to the contact form", () => {
-    const body = renderLandingDocument(template, "en", "privacy").split(
-      "<body>"
-    )[1]
+    const body = renderLandingDocument("en", "privacy").split("<body>")[1]
 
     expect(body).toContain(`href="https://payky.me/landing/en#contact"`)
   })
@@ -380,9 +362,7 @@ describe("renderLandingDocument", () => {
     expect(landingDocuments).not.toContain("terminal")
     expect(renderSitemap()).not.toContain("terminal")
     for (const document of landingDocuments) {
-      const body = renderLandingDocument(template, "en", document).split(
-        "<body>"
-      )[1]
+      const body = renderLandingDocument("en", document).split("<body>")[1]
       expect(body).not.toContain("/terminal")
     }
   })
@@ -392,9 +372,7 @@ describe("renderLandingDocument", () => {
     expect(landingDocuments).not.toContain("help")
     expect(renderSitemap()).not.toContain("napoveda")
     for (const document of landingDocuments) {
-      const body = renderLandingDocument(template, "en", document).split(
-        "<body>"
-      )[1]
+      const body = renderLandingDocument("en", document).split("<body>")[1]
       expect(body).not.toContain("napoveda")
     }
   })
@@ -406,7 +384,7 @@ describe("renderLandingDocument", () => {
   })
 
   test("keeps card payments off Payky's home page", () => {
-    const body = renderLandingDocument(template, "cs").split("<body>")[1]
+    const body = renderLandingDocument("cs").split("<body>")[1]
 
     expect(body).not.toContain(resources.cs["landing.card.title"])
     expect(body).not.toContain(resources.cs["landing.faq.card.question"])
@@ -417,7 +395,7 @@ describe("renderLandingDocument", () => {
     const link = `href="/landing/en/privacy"`
 
     for (const document of ["home", "eet", "tech", "privacy"] as const) {
-      const footer = renderLandingDocument(template, "en", document)
+      const footer = renderLandingDocument("en", document)
         .split("<body>")[1]
         ?.split("<footer")[1]
 

@@ -11,7 +11,6 @@ import {
 } from "@payky/core/modules/contact/contact-message"
 import { jsonCodec } from "@payky/core/zod-utils"
 import { z } from "zod"
-import { apiUrl } from "@/core/landing-site.ts"
 
 const ContactMessageJson = jsonCodec(ContactMessageSchema)
 
@@ -37,15 +36,18 @@ export type ContactError = ContactHttpError | ContactResponseError | FetchError
 /**
  * Hands the landing page's contact form to the app's API, which passes it on
  * to the support team (support/0003). Ok once a relay accepted it for them.
+ * `apiBaseUrl` is the API's origin, `null` for the page's own.
  */
 export const sendContactMessage =
   (
+    apiBaseUrl: string | null,
     contact: ContactMessage
   ): Task<z.output<typeof ContactResponseSchema>, ContactError, FetchDep> =>
   (run) =>
     run(
       fetchAndValidateJson({
-        url: apiUrl("/api/contact"),
+        url: new URL("/api/contact", apiBaseUrl ?? globalThis.location.origin)
+          .href,
         init: {
           method: "POST",
           headers: { "content-type": "application/json" },

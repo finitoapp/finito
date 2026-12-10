@@ -1,10 +1,14 @@
-import { useIntersectionObserver } from "@payky/web-shared/use-intersection-observer"
 import type { LucideIcon } from "lucide-react"
-import { type CSSProperties, type ReactNode, useState } from "react"
+import type { CSSProperties, ReactNode } from "react"
 import { buttonVariants } from "@/components/ui/button.tsx"
-import { useLandingTranslation } from "@/features/landing/landing-translation.ts"
-import type { TranslationKey } from "@/i18n/resources.ts"
+import { Reveal } from "@/features/landing/landing-effects.tsx"
 import { cn } from "@/lib/utils.ts"
+
+/*
+ * The pieces the landing's pages are built of. None holds state or reads the
+ * copy or the site: a page passes them its strings and addresses, so a
+ * server component and a client component can both draw them.
+ */
 
 export interface Point {
   readonly x: number
@@ -12,35 +16,6 @@ export interface Point {
 }
 
 export const percent = (value: number) => `${value}%`
-
-/** Turns true the first time the element scrolls into view, and stays so. */
-export function useInViewOnce<T extends Element>() {
-  const [visible, setVisible] = useState(false)
-  const ref = useIntersectionObserver<T>(() => setVisible(true), {
-    enabled: !visible,
-    rootMargin: "-10% 0px",
-  })
-  return { ref, visible }
-}
-
-/** Fades its content in the first time it scrolls into view. */
-export function Reveal({
-  children,
-  className,
-}: {
-  readonly children: ReactNode
-  readonly className?: string
-}) {
-  const { ref, visible } = useInViewOnce<HTMLDivElement>()
-  return (
-    <div
-      ref={ref}
-      className={cn("landing-reveal", visible && "is-visible", className)}
-    >
-      {children}
-    </div>
-  )
-}
 
 /** A soft pool of accent light behind the product. */
 export function Glow({
@@ -176,25 +151,24 @@ export function SectionHeading({
   title,
   body,
 }: {
-  readonly eyebrow: TranslationKey
-  readonly title: TranslationKey
-  readonly body?: TranslationKey
+  readonly eyebrow: string
+  readonly title: string
+  readonly body?: string
 }) {
-  const { t } = useLandingTranslation()
   return (
     <Reveal className="flex max-w-3xl flex-col gap-4">
-      <Eyebrow>{t(eyebrow)}</Eyebrow>
-      <h2 className={titleClassName}>{t(title)}</h2>
-      {body === undefined ? null : <p className={bodyClassName}>{t(body)}</p>}
+      <Eyebrow>{eyebrow}</Eyebrow>
+      <h2 className={titleClassName}>{title}</h2>
+      {body === undefined ? null : <p className={bodyClassName}>{body}</p>}
     </Reveal>
   )
 }
 
 export interface IconCard {
   readonly icon: LucideIcon
-  readonly title: TranslationKey
-  readonly body: TranslationKey
-  readonly link?: { readonly label: TranslationKey; readonly href: string }
+  readonly title: string
+  readonly body: string
+  readonly link?: { readonly label: string; readonly href: string }
 }
 
 export function IconGrid({
@@ -202,7 +176,6 @@ export function IconGrid({
 }: {
   readonly items: ReadonlyArray<IconCard>
 }) {
-  const { t } = useLandingTranslation()
   return (
     <div className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((item) => {
@@ -214,17 +187,17 @@ export function IconGrid({
                 <Icon aria-hidden="true" className="size-5" />
               </span>
               <h3 className="text-xl font-semibold tracking-tight">
-                {t(item.title)}
+                {item.title}
               </h3>
               <p className="leading-relaxed text-pretty text-muted-foreground">
-                {t(item.body)}
+                {item.body}
               </p>
               {item.link === undefined ? null : (
                 <a
                   className="font-semibold text-(--landing-ink) hover:underline"
                   href={item.link.href}
                 >
-                  {t(item.link.label)}
+                  {item.link.label}
                 </a>
               )}
             </article>

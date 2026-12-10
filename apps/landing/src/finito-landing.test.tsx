@@ -8,22 +8,26 @@ vi.mock("@/core/app-env.ts", () => ({
   },
 }))
 
-const { landingDocuments, renderLandingDocument, renderRobots, renderSitemap } =
-  await import("@/landing-server.tsx")
-const { landingResources, landingSite } = await import("@/core/landing-site.ts")
+const { documentPaths, landingDocuments } = await import(
+  "@/core/landing-documents.ts"
+)
+const { renderRobots, renderSitemap } = await import("@/core/landing-head.ts")
+const { prerendersOnIntent, renderLandingDocument } = await import(
+  "@/testing/landing-document.tsx"
+)
+const { landingResources } = await import("@/core/landing-copy.ts")
+const { landingSite } = await import("@/core/landing-site.ts")
 const { helpSlugs } = await import("@/features/help/help-guide.ts")
 const { helpGuides } = await import("@/features/help/help-guides.ts")
 
-const template = `<!doctype html><html lang="cs"><head><!--landing-head--></head><body><div id="root"><!--landing-app--></div></body></html>`
-
 describe("Finito's landing", () => {
   test("lives at the root of finito.fit", () => {
-    const html = renderLandingDocument(template, "cs")
+    const html = renderLandingDocument("cs")
 
     expect(html).toContain('<link rel="canonical" href="https://finito.fit/"/>')
     expect(html).toContain('hrefLang="en" href="https://finito.fit/en"')
     expect(
-      renderLandingDocument(template, "sk", "eet").includes(
+      renderLandingDocument("sk", "eet").includes(
         '<link rel="canonical" href="https://finito.fit/sk/eet-2-0"/>'
       )
     ).toBe(true)
@@ -36,7 +40,7 @@ describe("Finito's landing", () => {
   test("names Finito and none of Payky's hosts", () => {
     for (const document of landingDocuments) {
       for (const language of ["cs", "en", "sk"] as const) {
-        const html = renderLandingDocument(template, language, document)
+        const html = renderLandingDocument(language, document)
         expect(html).toContain("Finito")
         expect(html).not.toMatch(/\bPayky\b|payky\.me/u)
       }
@@ -46,7 +50,7 @@ describe("Finito's landing", () => {
   // The address Google Play's listing links to, which must show the policy
   // itself rather than a page leading to it (landing/0014).
   test("serves its privacy policy at finito.fit/en/privacy", () => {
-    const html = renderLandingDocument(template, "en", "privacy")
+    const html = renderLandingDocument("en", "privacy")
 
     expect(html).toContain(
       '<link rel="canonical" href="https://finito.fit/en/privacy"/>'
@@ -60,7 +64,7 @@ describe("Finito's landing", () => {
   // (landing/0015).
   test("serves its card terminal documentation at finito.fit/terminal", () => {
     expect(landingDocuments).toContain("terminal")
-    const html = renderLandingDocument(template, "cs", "terminal")
+    const html = renderLandingDocument("cs", "terminal")
     const body = html.split("<body>")[1]
     const data: unknown = JSON.parse(
       html.match(
@@ -98,7 +102,7 @@ describe("Finito's landing", () => {
       "<loc>https://finito.fit/en/terminal</loc>"
     )
     for (const document of landingDocuments) {
-      const footer = renderLandingDocument(template, "en", document)
+      const footer = renderLandingDocument("en", document)
         .split("<body>")[1]
         ?.split("<footer")[1]
       expect(footer).toContain('href="/en/terminal"')
@@ -109,7 +113,7 @@ describe("Finito's landing", () => {
   // guide prerendered, the tool's steps outlined until it loads.
   test("serves the certificate handoff at finito.fit/eet", () => {
     expect(landingDocuments).toContain("certificate")
-    const html = renderLandingDocument(template, "cs", "certificate")
+    const html = renderLandingDocument("cs", "certificate")
     const body = html.split("<body>")[1]
 
     expect(html).toContain(
@@ -136,8 +140,8 @@ describe("Finito's landing", () => {
   test("presents card payments and their price on its home page", () => {
     for (const language of ["cs", "en", "sk"] as const) {
       const copy = landingResources[language]
-      const body = renderLandingDocument(template, language).split("<body>")[1]
-      const data = renderLandingDocument(template, language).match(
+      const body = renderLandingDocument(language).split("<body>")[1]
+      const data = renderLandingDocument(language).match(
         /<script type="application\/ld\+json">(.*?)<\/script>/su
       )?.[1]
 
@@ -159,7 +163,7 @@ describe("Finito's landing", () => {
   })
 
   test("sends visitors to the app on app.finito.fit", () => {
-    const html = renderLandingDocument(template, "sk")
+    const html = renderLandingDocument("sk")
 
     expect(html).toContain('href="https://app.finito.fit/onboarding?lang=sk"')
     expect(html).toContain(
@@ -173,13 +177,13 @@ describe("Finito's landing", () => {
   // Installing happens in the app on its own origin; the landing has no
   // manifest to install from.
   test("offers no install from the page", () => {
-    const html = renderLandingDocument(template, "en")
+    const html = renderLandingDocument("en")
 
     expect(html).not.toContain('rel="manifest"')
   })
 
   test("offers Google Play first, then Zapstore and the APK", () => {
-    const html = renderLandingDocument(template, "en")
+    const html = renderLandingDocument("en")
     const data: unknown = JSON.parse(
       html.match(
         /<script type="application\/ld\+json">(.*?)<\/script>/su
@@ -220,12 +224,12 @@ describe("Finito's landing", () => {
   // leads on to the terminal documentation Comgate certifies by
   // (landing/0020); only the footer links that documentation directly.
   test("leads to card payments through its own guide, the terminal documentation behind it", () => {
-    const index = renderLandingDocument(template, "cs", "help")
+    const index = renderLandingDocument("cs", "help")
     const main = index.split("<footer")[0] ?? ""
     expect(main).toContain('href="/napoveda/platby-kartou"')
     expect(main).not.toContain('href="/terminal"')
 
-    const guide = renderLandingDocument(template, "en", "help/platby-kartou")
+    const guide = renderLandingDocument("en", "help/platby-kartou")
     expect(guide.split("<footer")[0]).toContain('href="/en/terminal"')
   })
 
@@ -238,7 +242,7 @@ describe("Finito's landing", () => {
         ...helpSlugs.map((slug) => `help/${slug}`),
       ])
     )
-    const index = renderLandingDocument(template, "cs", "help")
+    const index = renderLandingDocument("cs", "help")
     expect(index).toContain(
       '<link rel="canonical" href="https://finito.fit/napoveda"/>'
     )
@@ -246,7 +250,7 @@ describe("Finito's landing", () => {
       expect(index).toContain(`href="/napoveda/${slug}"`)
     }
 
-    const html = renderLandingDocument(template, "sk", "help/zaloha-uctu")
+    const html = renderLandingDocument("sk", "help/zaloha-uctu")
     const body = html.split("<body>")[1] ?? ""
     const data: unknown = JSON.parse(
       html.match(
@@ -292,7 +296,7 @@ describe("Finito's landing", () => {
   // Getting started is one page of its own (landing/0021): its four
   // sections, the app's own labels, and the help center leading to it.
   test("serves getting started at finito.fit/zaciname, the help center leading to it", () => {
-    const html = renderLandingDocument(template, "cs", "start")
+    const html = renderLandingDocument("cs", "start")
     const body = (html.split("<body>")[1] ?? "").replaceAll("<!-- -->", "")
 
     expect(landingDocuments).toContain("start")
@@ -316,26 +320,44 @@ describe("Finito's landing", () => {
       "<loc>https://finito.fit/sk/zaciname</loc>"
     )
     // The help center leads to it instead of a series of its own.
-    const index = renderLandingDocument(template, "en", "help")
+    const index = renderLandingDocument("en", "help")
     expect(index).toContain('href="/en/zaciname"')
     expect(index).not.toContain("prvni-platba")
     expect(helpSlugs).not.toContain("prvni-spusteni")
-    expect(renderLandingDocument(template, "cs", "help/instalace")).toContain(
+    expect(renderLandingDocument("cs", "help/instalace")).toContain(
       'href="/zaciname#podnik"'
     )
   })
 
   test("leads to its help center and getting started from every page's menu, the help center from the footer too, marked on a guide", () => {
     for (const document of landingDocuments) {
-      const body = renderLandingDocument(template, "en", document).split(
-        "<body>"
-      )[1]
+      const body = renderLandingDocument("en", document).split("<body>")[1]
       expect(body?.split("</header>")[0]).toContain('href="/en/napoveda"')
       expect(body?.split("</header>")[0]).toContain('href="/en/zaciname"')
       expect(body?.split("<footer")[1]).toContain('href="/en/napoveda"')
     }
-    expect(
-      renderLandingDocument(template, "en", "help/vraceni-penez")
-    ).toContain('href="/en/napoveda" aria-current="page"')
+    expect(renderLandingDocument("en", "help/vraceni-penez")).toContain(
+      'href="/en/napoveda" aria-current="page"'
+    )
+  })
+
+  // landing/0022: the whole of finito.fit is the landing, its app at
+  // app.finito.fit, so a link to any of its addresses prerenders on intent,
+  // the certificate tool and getting started too: neither writes or
+  // connects before the visitor acts.
+  test("prerenders its documents on intent, never the app", () => {
+    const html = renderLandingDocument("cs", "help/doklady")
+    const page = "https://finito.fit/napoveda/doklady"
+    for (const document of landingDocuments) {
+      for (const address of Object.values(documentPaths(document))) {
+        expect(prerendersOnIntent(html, page, address)).toBe(true)
+      }
+    }
+    expect(prerendersOnIntent(html, page, "https://app.finito.fit/")).toBe(
+      false
+    )
+    expect(prerendersOnIntent(html, page, "https://sites.finito.fit/")).toBe(
+      false
+    )
   })
 })

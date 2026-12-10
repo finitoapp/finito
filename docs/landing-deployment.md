@@ -8,7 +8,10 @@ version, production branch or native release.
 
 1. Create two projects from `finitoapp/payky`, both with Root Directory `apps/landing`.
    Enable files outside the Root Directory as build inputs. The committed
-   `vercel.json` installs from the root and runs `bun run build:landing`.
+   `vercel.json` installs from the root, runs `bun run build:landing` and
+   serves its output, the Next.js static export in `out/` (landing/0022), as
+   static files with no framework preset. The build deletes the export's
+   `404.html`, so an unknown address gets Vercel's own `NOT_FOUND`.
 2. Configure the projects as follows, independently of the app's `production`
    branch and CalVer release:
 
@@ -24,7 +27,7 @@ version, production branch or native release.
    If Vercel assigns different stable addresses, update `apps/web-app/vercel.json`.
 3. Deploy both landing projects first. Verify `/landing`, `/landing/en`,
    `/landing/eet-2-0`, `/landing/jak-to-funguje`, `/landing/privacy`, their language variants,
-   and their `/landing/assets/` resources on its stable address.
+   and their `/landing/_next/` resources on its stable address.
 4. Deploy the web-app proxy configuration to edge, then through the normal
    app release to production. Keep both public domains attached to their app
    projects. Host conditions route `edge.payky.me` and `payky-edge`'s Vercel
@@ -49,14 +52,15 @@ in the landing project.
 
 The root robots file remains with web-app. Canonical URLs, hreflang and
 sitemap entries keep pointing at `https://payky.me/landing`, never at the
-upstream deployment address. The prerender writes `sitemap.xml` for the
+upstream deployment address. The build writes `sitemap.xml` for the
 brand being built.
 
 The same workspace builds Finito's landing on `finito.fit` when
 `PAYKY_LANDING_BRAND=finito` (landing/0013, `docs/finito-deployment.md`).
 Only that build has the card terminal documentation at `/terminal`,
 `/en/terminal` and `/sk/terminal` (landing/0015); Payky's has no
-`/landing/terminal`, and its build writes no `landing-terminal-*.html`.
+`/landing/terminal`: the route is `page.finito.tsx`, which only Finito's
+build reads, as are the routes of the other Finito-only documents.
 It alone also has the EET certificate handoff at `/eet`, `/en/eet` and
 `/sk/eet` (eet/0016), the page Finito's EET setup sends a merchant to; it
 talks to the Nostr relays `VITE_PAYKY_NOSTR_RELAYS` names, the apps'
@@ -70,7 +74,10 @@ defaults unless set, and loads its tool only on that page.
   `http://127.0.0.1:5175/landing`.
 - `bun run build` builds only core and the payment web app.
 - `bun run build:landing` builds only core and the marketing site.
-- `bun run preview:landing` serves the prerendered site after its build.
+- `bun run preview:landing` serves the last build's `out/` on
+  `http://127.0.0.1:5175` as the Vercel projects do, Payky's under `/landing`,
+  and answers an unknown address with a plain `NOT_FOUND`. Both brands build
+  into the same `out/`.
 - `bun run check` checks both workspaces and the shared browser package.
 - `bun run test:e2e:preview` builds and serves both sites for browser tests.
 

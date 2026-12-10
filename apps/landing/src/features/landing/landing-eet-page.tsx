@@ -16,12 +16,11 @@ import {
   XIcon,
 } from "lucide-react"
 import { buttonVariants } from "@/components/ui/button.tsx"
-import { landingAppEntryUrl, landingEetPaths } from "@/core/landing-site.ts"
-import {
-  Faq,
-  type FaqItem,
-  LandingShell,
-} from "@/features/landing/landing-page.tsx"
+import { type LandingT, landingT } from "@/core/landing-copy.ts"
+import { landingAppEntryUrl } from "@/core/landing-site.ts"
+import { Reveal } from "@/features/landing/landing-effects.tsx"
+import { Faq } from "@/features/landing/landing-faq.tsx"
+import { eetFaqItems } from "@/features/landing/landing-faqs.ts"
 import {
   Band,
   bodyClassName,
@@ -29,10 +28,9 @@ import {
   type IconCard,
   IconGrid,
   primaryActionClassName,
-  Reveal,
   SectionHeading,
 } from "@/features/landing/landing-parts.tsx"
-import { useLandingTranslation } from "@/features/landing/landing-translation.ts"
+import { LandingShell } from "@/features/landing/landing-shell.tsx"
 import type { Language, TranslationKey } from "@/i18n/resources.ts"
 import { cn } from "@/lib/utils.ts"
 
@@ -48,7 +46,7 @@ interface TimelineItem extends Step {
 
 // Every fact on this page comes from eet.gov.cz as of the date the source
 // line names; what could not be confirmed there is listed in landing/0007.
-export const eetSourceUrl = "https://eet.gov.cz"
+const eetSourceUrl = "https://eet.gov.cz"
 const eetExemptionsUrl =
   "https://eet.gov.cz/cs/koho-se-eet-tyka/co-je-z-evidence-trzeb-vyjmuto"
 
@@ -79,31 +77,31 @@ const notRecorded: ReadonlyArray<TranslationKey> = [
   "landing.eet.scope.no.private",
 ]
 
-const changes: ReadonlyArray<IconCard> = [
+const changes = (t: LandingT): ReadonlyArray<IconCard> => [
   {
     icon: FileTextIcon,
-    title: "landing.eet.changes.data.title",
-    body: "landing.eet.changes.data.body",
+    title: t("landing.eet.changes.data.title"),
+    body: t("landing.eet.changes.data.body"),
   },
   {
     icon: ReceiptTextIcon,
-    title: "landing.eet.changes.receipt.title",
-    body: "landing.eet.changes.receipt.body",
+    title: t("landing.eet.changes.receipt.title"),
+    body: t("landing.eet.changes.receipt.body"),
   },
   {
     icon: SmartphoneIcon,
-    title: "landing.eet.changes.cards.title",
-    body: "landing.eet.changes.cards.body",
+    title: t("landing.eet.changes.cards.title"),
+    body: t("landing.eet.changes.cards.body"),
   },
   {
     icon: WifiOffIcon,
-    title: "landing.eet.changes.offline.title",
-    body: "landing.eet.changes.offline.body",
+    title: t("landing.eet.changes.offline.title"),
+    body: t("landing.eet.changes.offline.body"),
   },
   {
     icon: PercentIcon,
-    title: "landing.eet.changes.credit.title",
-    body: "landing.eet.changes.credit.body",
+    title: t("landing.eet.changes.credit.title"),
+    body: t("landing.eet.changes.credit.body"),
   },
 ]
 
@@ -144,84 +142,36 @@ const paykySteps: ReadonlyArray<Step> = [
   { title: "landing.eet.setup.on.title", body: "landing.eet.setup.on.body" },
 ]
 
-const handled: ReadonlyArray<IconCard> = [
+const handled = (t: LandingT): ReadonlyArray<IconCard> => [
   {
     icon: TimerIcon,
-    title: "landing.eet.handles.background.title",
-    body: "landing.eet.handles.background.body",
+    title: t("landing.eet.handles.background.title"),
+    body: t("landing.eet.handles.background.body"),
   },
   {
     icon: RotateCcwIcon,
-    title: "landing.eet.handles.offline.title",
-    body: "landing.eet.handles.offline.body",
+    title: t("landing.eet.handles.offline.title"),
+    body: t("landing.eet.handles.offline.body"),
   },
   {
     icon: Undo2Icon,
-    title: "landing.eet.handles.refund.title",
-    body: "landing.eet.handles.refund.body",
+    title: t("landing.eet.handles.refund.title"),
+    body: t("landing.eet.handles.refund.body"),
   },
   {
     icon: SmartphoneIcon,
-    title: "landing.eet.handles.devices.title",
-    body: "landing.eet.handles.devices.body",
+    title: t("landing.eet.handles.devices.title"),
+    body: t("landing.eet.handles.devices.body"),
   },
   {
     icon: CheckIcon,
-    title: "landing.eet.handles.code.title",
-    body: "landing.eet.handles.code.body",
+    title: t("landing.eet.handles.code.title"),
+    body: t("landing.eet.handles.code.body"),
   },
   {
     icon: ShieldCheckIcon,
-    title: "landing.eet.handles.certificate.title",
-    body: "landing.eet.handles.certificate.body",
-  },
-]
-
-/** Also the prerendered page's FAQ structured data (landing/0006). */
-export const eetFaqItems: ReadonlyArray<FaqItem> = [
-  {
-    question: "landing.eet.faq.device.question",
-    answer: "landing.eet.faq.device.answer",
-  },
-  {
-    question: "landing.eet.faq.offline.question",
-    answer: "landing.eet.faq.offline.answer",
-  },
-  {
-    question: "landing.eet.faq.receipt.question",
-    answer: "landing.eet.faq.receipt.answer",
-  },
-  {
-    question: "landing.eet.faq.card.question",
-    answer: "landing.eet.faq.card.answer",
-  },
-  {
-    question: "landing.eet.faq.bitcoin.question",
-    answer: "landing.eet.faq.bitcoin.answer",
-  },
-  {
-    question: "landing.eet.faq.tip.question",
-    answer: "landing.eet.faq.tip.answer",
-  },
-  {
-    question: "landing.eet.faq.refund.question",
-    answer: "landing.eet.faq.refund.answer",
-  },
-  {
-    question: "landing.eet.faq.certificate.question",
-    answer: "landing.eet.faq.certificate.answer",
-  },
-  {
-    question: "landing.eet.faq.units.question",
-    answer: "landing.eet.faq.units.answer",
-  },
-  {
-    question: "landing.eet.faq.off.question",
-    answer: "landing.eet.faq.off.answer",
-  },
-  {
-    question: "landing.eet.faq.price.question",
-    answer: "landing.eet.faq.price.answer",
+    title: t("landing.eet.handles.certificate.title"),
+    body: t("landing.eet.handles.certificate.body"),
   },
 ]
 
@@ -230,8 +180,8 @@ const secondaryActionClassName = cn(
   "h-12 rounded-full px-6 text-base font-semibold has-data-[icon=inline-end]:pr-5"
 )
 
-function Hero() {
-  const { language, t } = useLandingTranslation()
+function Hero({ language }: { readonly language: Language }) {
+  const t = landingT(language)
   return (
     <section className="landing-dots relative isolate overflow-hidden">
       <div className="mx-auto flex max-w-4xl flex-col gap-7 px-4 pt-12 pb-16 sm:px-6 lg:px-8 lg:pt-24 lg:pb-24">
@@ -263,13 +213,13 @@ function Hero() {
   )
 }
 
-function Timeline() {
-  const { t } = useLandingTranslation()
+function Timeline({ language }: { readonly language: Language }) {
+  const t = landingT(language)
   return (
     <Band muted>
       <SectionHeading
-        eyebrow="landing.eet.timeline.eyebrow"
-        title="landing.eet.timeline.title"
+        eyebrow={t("landing.eet.timeline.eyebrow")}
+        title={t("landing.eet.timeline.title")}
       />
       <ol className="mt-12 grid gap-6 md:grid-cols-2">
         {timeline.map((item) => (
@@ -299,15 +249,16 @@ function Timeline() {
 }
 
 function ScopeList({
+  t,
   title,
   items,
   icon: Icon,
 }: {
+  readonly t: LandingT
   readonly title: TranslationKey
   readonly items: ReadonlyArray<TranslationKey>
   readonly icon: LucideIcon
 }) {
-  const { t } = useLandingTranslation()
   return (
     <Reveal className="flex flex-col gap-4 rounded-2xl bg-card p-6 shadow-sm">
       <h3 className="text-xl font-semibold tracking-tight">{t(title)}</h3>
@@ -326,22 +277,24 @@ function ScopeList({
   )
 }
 
-function Scope() {
-  const { t } = useLandingTranslation()
+function Scope({ language }: { readonly language: Language }) {
+  const t = landingT(language)
   return (
     <Band>
       <SectionHeading
-        eyebrow="landing.eet.scope.eyebrow"
-        title="landing.eet.scope.title"
-        body="landing.eet.scope.body"
+        eyebrow={t("landing.eet.scope.eyebrow")}
+        title={t("landing.eet.scope.title")}
+        body={t("landing.eet.scope.body")}
       />
       <div className="mt-12 grid gap-6 md:grid-cols-2">
         <ScopeList
+          t={t}
           title="landing.eet.scope.yes.title"
           items={recorded}
           icon={CheckIcon}
         />
         <ScopeList
+          t={t}
           title="landing.eet.scope.no.title"
           items={notRecorded}
           icon={XIcon}
@@ -372,20 +325,26 @@ function Scope() {
   )
 }
 
-function Changes() {
+function Changes({ language }: { readonly language: Language }) {
+  const t = landingT(language)
   return (
     <Band>
       <SectionHeading
-        eyebrow="landing.eet.changes.eyebrow"
-        title="landing.eet.changes.title"
+        eyebrow={t("landing.eet.changes.eyebrow")}
+        title={t("landing.eet.changes.title")}
       />
-      <IconGrid items={changes} />
+      <IconGrid items={changes(t)} />
     </Band>
   )
 }
 
-function NumberedSteps({ steps }: { readonly steps: ReadonlyArray<Step> }) {
-  const { t } = useLandingTranslation()
+function NumberedSteps({
+  t,
+  steps,
+}: {
+  readonly t: LandingT
+  readonly steps: ReadonlyArray<Step>
+}) {
   return (
     <ol className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
       {steps.map((step, index) => (
@@ -418,29 +377,30 @@ function NumberedSteps({ steps }: { readonly steps: ReadonlyArray<Step> }) {
   )
 }
 
-function Prepare() {
+function Prepare({ language }: { readonly language: Language }) {
+  const t = landingT(language)
   return (
     <Band id="dis" muted>
       <SectionHeading
-        eyebrow="landing.eet.prepare.eyebrow"
-        title="landing.eet.prepare.title"
-        body="landing.eet.prepare.body"
+        eyebrow={t("landing.eet.prepare.eyebrow")}
+        title={t("landing.eet.prepare.title")}
+        body={t("landing.eet.prepare.body")}
       />
-      <NumberedSteps steps={officeSteps} />
+      <NumberedSteps t={t} steps={officeSteps} />
     </Band>
   )
 }
 
-function Setup() {
-  const { language, t } = useLandingTranslation()
+function Setup({ language }: { readonly language: Language }) {
+  const t = landingT(language)
   return (
     <Band id="setup" muted>
       <SectionHeading
-        eyebrow="landing.eet.setup.eyebrow"
-        title="landing.eet.setup.title"
-        body="landing.eet.setup.body"
+        eyebrow={t("landing.eet.setup.eyebrow")}
+        title={t("landing.eet.setup.title")}
+        body={t("landing.eet.setup.body")}
       />
-      <NumberedSteps steps={paykySteps} />
+      <NumberedSteps t={t} steps={paykySteps} />
       <Reveal className="landing-beam mt-10 flex flex-col gap-5 rounded-3xl p-6 shadow-sm sm:p-10 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex max-w-2xl flex-col gap-3">
           <h3 className="text-2xl font-bold tracking-tight sm:text-3xl">
@@ -460,21 +420,22 @@ function Setup() {
   )
 }
 
-function Handles() {
+function Handles({ language }: { readonly language: Language }) {
+  const t = landingT(language)
   return (
     <Band>
       <SectionHeading
-        eyebrow="landing.eet.handles.eyebrow"
-        title="landing.eet.handles.title"
+        eyebrow={t("landing.eet.handles.eyebrow")}
+        title={t("landing.eet.handles.title")}
       />
-      <IconGrid items={handled} />
+      <IconGrid items={handled(t)} />
     </Band>
   )
 }
 
 /** Where the facts come from and when they were checked (landing/0007). */
-function Source() {
-  const { t } = useLandingTranslation()
+function Source({ language }: { readonly language: Language }) {
+  const t = landingT(language)
   return (
     <section className="mx-auto max-w-6xl px-4 pb-4 sm:px-6 lg:px-8">
       <p className="text-sm leading-relaxed text-pretty text-muted-foreground">
@@ -493,22 +454,30 @@ function Source() {
 }
 
 /**
- * The EET 2.0 page: how to turn it on in Payky first, then the law in brief.
- * Bands alternate muted and plain in this order, starting muted below the
- * hero so the FAQ's muted band follows a plain one.
+ * The EET 2.0 page (landing/0006): how to turn it on in the app first, then
+ * the law in brief, rendered on the server. Bands alternate muted and plain
+ * in this order, starting muted below the hero so the FAQ's muted band
+ * follows a plain one.
  */
 export function LandingEetPage({ language }: { readonly language: Language }) {
+  const t = landingT(language)
   return (
-    <LandingShell language={language} paths={landingEetPaths}>
-      <Hero />
-      <Setup />
-      <Handles />
-      <Timeline />
-      <Scope />
-      <Prepare />
-      <Changes />
-      <Faq items={eetFaqItems} />
-      <Source />
+    <LandingShell document="eet" language={language}>
+      <Hero language={language} />
+      <Setup language={language} />
+      <Handles language={language} />
+      <Timeline language={language} />
+      <Scope language={language} />
+      <Prepare language={language} />
+      <Changes language={language} />
+      <Faq
+        title={t("landing.faq.title")}
+        items={eetFaqItems.map((item) => ({
+          question: t(item.question),
+          answer: t(item.answer),
+        }))}
+      />
+      <Source language={language} />
     </LandingShell>
   )
 }

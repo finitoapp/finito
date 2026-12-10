@@ -15,10 +15,8 @@ const { terminalShots } = await import(
 const { terminalPageShots, terminalSwitchioPaySteps } = await import(
   "@/features/landing/landing-terminal-page.tsx"
 )
-const { renderLandingDocument } = await import("@/landing-server.tsx")
-const { landingResources } = await import("@/core/landing-site.ts")
-
-const template = `<!doctype html><html lang="cs"><head><!--landing-head--></head><body><div id="root"><!--landing-app--></div></body></html>`
+const { renderLandingDocument } = await import("@/testing/landing-document.tsx")
+const { landingResources } = await import("@/core/landing-copy.ts")
 
 describe("the card terminal documentation's screenshots", () => {
   // Generated from the real app into apps/native-app/docs/terminal by
@@ -41,9 +39,7 @@ describe("the card terminal documentation's screenshots", () => {
   })
 
   test("stands a placeholder in for SwitchioPay's own screens", () => {
-    const body = renderLandingDocument(template, "cs", "terminal").split(
-      "<body>"
-    )[1]
+    const body = renderLandingDocument("cs", "terminal").split("<body>")[1]
 
     expect(terminalSwitchioPaySteps.length).toBeGreaterThan(0)
     expect(body?.match(/data-switchio-pay-placeholder=""/gu)).toHaveLength(

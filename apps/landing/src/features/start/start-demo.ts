@@ -1,4 +1,47 @@
 /**
+ * Getting started (landing/0021): its four sections in order, each an
+ * anchor of the page. `podnik` and `platba` are where the guides it replaced
+ * redirect to. Here rather than with the page's copy, which the client
+ * components showing the sections must not import.
+ */
+export const startSections = [
+  "instalace",
+  "podnik",
+  "platba",
+  "zaloha",
+] as const
+
+export type StartSection = (typeof startSections)[number]
+
+/** A place on the app's screen, in percent of the screen's width and height. */
+export interface ScreenBox {
+  readonly left: number
+  readonly top: number
+  readonly width: number
+  readonly height: number
+}
+
+/** The demo's phone, in percent of the screen. */
+export const paymentConfirmBox: ScreenBox = {
+  left: 9.5,
+  top: 75,
+  width: 81,
+  height: 7.1,
+}
+export const paymentBackBox: ScreenBox = {
+  left: 2,
+  top: 4,
+  width: 14,
+  height: 5.5,
+}
+export const paidBackBox: ScreenBox = {
+  left: 9.5,
+  top: 55.5,
+  width: 81,
+  height: 8.8,
+}
+
+/**
  * The first payment on getting started (landing/0021), tried on a phone that
  * plays the app: the keypad, then the documentation's own screens of the
  * payment and of the money received.

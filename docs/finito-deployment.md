@@ -132,7 +132,7 @@ variants. The terminal page's screenshots come from
 `apps/native-app/docs/terminal/<language>/` (see below); a missing one fails
 `landing-terminal-shots.test.ts`. `VITE_PAYKY_API_BASE_URL` names the
 app they send visitors to and whose `/api/contact` the form calls:
-`https://app.finito.fit`, resp. `https://edge.app.finito.fit`. The prerender
+`https://app.finito.fit`, resp. `https://edge.app.finito.fit`. The build
 writes the site's `sitemap.xml` and `robots.txt`; `apps/landing/vercel.json`
 forwards `/.well-known/lnurlp/donate` to the matching app, which answers
 `donate@finito.fit`.

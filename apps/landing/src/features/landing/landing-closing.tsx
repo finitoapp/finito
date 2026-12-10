@@ -1,38 +1,19 @@
-import { useEventListener } from "@dedalik/use-react"
-import { rememberInstallLanguage } from "@payky/web-shared/landing-redirect"
-import { type LucideIcon, PlayIcon } from "lucide-react"
-import { buttonVariants } from "@/components/ui/button.tsx"
-import { landingAppEntryUrl, landingStartPaths } from "@/core/landing-site.ts"
-import { LandingContactForm } from "@/features/landing/landing-contact-form.tsx"
-import { Glow, Reveal } from "@/features/landing/landing-parts.tsx"
-import { useLandingTranslation } from "@/features/landing/landing-translation.ts"
+import { landingCopy, landingT } from "@/core/landing-copy.ts"
 import {
-  nativeLinkProps,
-  nativeOptions,
-  useIsAndroid,
-} from "@/features/landing/landing-ways-in.tsx"
-import { cn } from "@/lib/utils.ts"
-
-declare global {
-  interface WindowEventMap {
-    readonly appinstalled: Event
-  }
-}
-
-const actionClassName = (primary: boolean) =>
-  cn(
-    buttonVariants({ variant: primary ? "default" : "secondary", size: "lg" }),
-    "h-12 rounded-full px-7 text-base font-semibold has-data-[icon=inline-start]:pl-6"
-  )
-
-function ActionIcon({ icon: Icon }: { readonly icon: LucideIcon }) {
-  return <Icon aria-hidden="true" data-icon="inline-start" />
-}
+  apiBaseUrl,
+  landingAppEntryUrl,
+  landingStartPaths,
+  nativeWayIns,
+} from "@/core/landing-site.ts"
+import { LandingContactForm } from "@/features/landing/landing-contact-form.tsx"
+import { Reveal } from "@/features/landing/landing-effects.tsx"
+import { Glow } from "@/features/landing/landing-parts.tsx"
+import { LandingWaysIn } from "@/features/landing/landing-ways-in.tsx"
+import type { Language } from "@/i18n/resources.ts"
 
 /** "We'll help you": the one thing the page asks for, a way to reach the sender. */
-function HelpYou() {
-  const { t } = useLandingTranslation()
-
+function HelpYou({ language }: { readonly language: Language }) {
+  const t = landingT(language)
   return (
     <article className="landing-beam grid gap-8 rounded-3xl p-6 shadow-sm sm:p-10 lg:grid-cols-[2fr_3fr] lg:gap-14">
       <div className="flex flex-col gap-4">
@@ -45,74 +26,48 @@ function HelpYou() {
       </div>
       {/* The menu's #contact lands on the form itself, not on the heading above it. */}
       <div id="contact" className="scroll-mt-24">
-        <LandingContactForm />
+        <LandingContactForm
+          copy={landingCopy(language, "landing.contact.")}
+          language={language}
+          apiBaseUrl={apiBaseUrl}
+        />
       </div>
     </article>
   )
 }
 
 /**
- * Every way in at once, the visitor's main one first and the only one filled
- * in (landing/0016): the home page's download section and the help center's
- * installation guide (landing/0018) show them.
+ * Every way in at once (landing/0016), in `language`: the home page's
+ * download section and the help center's installation guide (landing/0018)
+ * show them.
  */
-export function LandingWaysIn({ className }: { readonly className?: string }) {
-  const { language, t } = useLandingTranslation()
-  const isAndroid = useIsAndroid()
-  const [recommended, ...otherNative] = nativeOptions
-
-  // The browser installs the app from its own menu, where the landing shares
-  // the app's manifest; the app then starts in this page's language.
-  useEventListener("appinstalled", () => {
-    rememberInstallLanguage(language)
-  })
-
-  const nativeButton = (
-    option: (typeof nativeOptions)[number],
-    primary: boolean
-  ) => (
-    <a
-      key={option.id}
-      {...nativeLinkProps(option)}
-      className={actionClassName(primary)}
-    >
-      <ActionIcon icon={option.icon} />
-      {t(option.label)}
-    </a>
-  )
-  const webButton = (primary: boolean) => (
-    // The app is another document than this prerendered page, and starts in
-    // this page's language (landing/0003).
-    <a
-      key="web"
-      href={landingAppEntryUrl(language)}
-      className={actionClassName(primary)}
-    >
-      <ActionIcon icon={PlayIcon} />
-      {t("landing.cta.startShort")}
-    </a>
-  )
-  const nativeFirst = isAndroid && recommended !== undefined
-
+export function ServerWaysIn({
+  language,
+  className,
+}: {
+  readonly language: Language
+  readonly className?: string
+}) {
+  const t = landingT(language)
   return (
-    <div className={cn("flex flex-wrap gap-3", className)}>
-      {nativeFirst
-        ? [
-            nativeButton(recommended, true),
-            webButton(false),
-            ...otherNative.map((option) => nativeButton(option, false)),
-          ]
-        : [
-            webButton(true),
-            ...nativeOptions.map((option) => nativeButton(option, false)),
-          ]}
-    </div>
+    <LandingWaysIn
+      language={language}
+      className={className}
+      native={nativeWayIns.map((option) => ({
+        ...option,
+        label: t(option.label),
+      }))}
+      web={{
+        href: landingAppEntryUrl(language),
+        label: t("landing.cta.startShort"),
+      }}
+    />
   )
 }
 
 /** Getting the app, as Linky's landing has it: the logo and every way in. */
-function GetTheApp() {
-  const { language, t } = useLandingTranslation()
+function GetTheApp({ language }: { readonly language: Language }) {
+  const t = landingT(language)
   return (
     <div className="relative isolate flex flex-col items-center gap-10 py-8 text-center sm:py-12">
       <Glow size="40%" top="30%" left="50%" />
@@ -120,7 +75,7 @@ function GetTheApp() {
       <h2 className="text-4xl font-extrabold tracking-tight text-balance sm:text-6xl">
         {t("landing.closing.get.title")}
       </h2>
-      <LandingWaysIn className="justify-center" />
+      <ServerWaysIn language={language} className="justify-center" />
       {/* Finito's getting started goes on from here to the first payment (landing/0021). */}
       {landingStartPaths === undefined ? null : (
         <a
@@ -135,28 +90,28 @@ function GetTheApp() {
 }
 
 /** Installing the app, the hero's "More options" lead here (landing/0016). */
-export function LandingDownload() {
+export function LandingDownload({ language }: { readonly language: Language }) {
   return (
     <section
       id="download"
       className="mx-auto flex max-w-6xl scroll-mt-16 flex-col px-4 py-16 sm:px-6 lg:px-8 lg:py-24"
     >
       <Reveal>
-        <GetTheApp />
+        <GetTheApp language={language} />
       </Reveal>
     </section>
   )
 }
 
 /** The home page's end, after the FAQ: the contact form. */
-export function LandingClosing() {
+export function LandingClosing({ language }: { readonly language: Language }) {
   return (
     <section
       id="get-started"
       className="mx-auto flex max-w-6xl scroll-mt-16 flex-col gap-6 px-4 py-16 sm:px-6 lg:px-8 lg:py-24"
     >
       <Reveal>
-        <HelpYou />
+        <HelpYou language={language} />
       </Reveal>
     </section>
   )

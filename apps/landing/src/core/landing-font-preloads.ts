@@ -19,7 +19,7 @@ const latinExt = [
  * parsed and the text laid out (each face's `unicode-range`), and paints
  * the fallback font first. Every weight `index.css` imports, in the basic
  * Latin subset, and for Czech and Slovak the extended one their accents
- * need; English pulls that in only if a page uses it. Vite names the files
+ * need; English pulls that in only if a page uses it. The bundler names the files
  * by their content, so these are the URLs the stylesheet asks for.
  */
 export const landingFontPreloads = {
