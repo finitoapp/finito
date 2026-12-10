@@ -600,7 +600,7 @@ export const enSettings = {
   "settings.eet.setup.certificate.emailWarning":
     "It cannot be added later. A notice comes to it before the certificate expires.",
   "settings.eet.setup.certificate.later":
-    "At a computer and want the certificate on this phone? Tap {button} and download it on the phone. It waits 30 days on the portal.",
+    "Using the portal on another device and want the certificate here? Tap {button} and download it on this device. It waits 30 days on the portal.",
   "settings.eet.setup.certificate.step1":
     "On the {tab} tab, open {tile} and tap {button}.",
   "settings.eet.setup.certificate.step2": "Fill in {field}.",
@@ -612,12 +612,12 @@ export const enSettings = {
   "settings.eet.setup.certificate.title": "Create a cash register certificate",
   "settings.eet.setup.certificate.where":
     "Where is the downloaded certificate?",
-  "settings.eet.setup.certificate.where.computer.description":
-    "Send it to this phone with a QR code",
-  "settings.eet.setup.certificate.where.computer.title": "On a computer",
-  "settings.eet.setup.certificate.where.phone.description":
+  "settings.eet.setup.certificate.where.otherDevice.description":
+    "A computer, say. Send it here with a QR code",
+  "settings.eet.setup.certificate.where.otherDevice.title": "On another device",
+  "settings.eet.setup.certificate.where.thisDevice.description":
     "Pick the file and paste the password",
-  "settings.eet.setup.certificate.where.phone.title": "On this phone",
+  "settings.eet.setup.certificate.where.thisDevice.title": "On this device",
   "settings.eet.setup.computer.code.description":
     "That confirms you are sending the certificate from your own computer.",
   "settings.eet.setup.computer.code.title": "Type the code on the computer",

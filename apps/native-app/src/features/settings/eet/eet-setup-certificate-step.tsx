@@ -27,8 +27,10 @@ import { type WizardNav, WizardScreen } from "./eet-setup-wizard.tsx"
 /**
  * Step 4: create the cash register certificate in DIS+, then say where it
  * was downloaded. CA EET generates the key itself, so the certificate always
- * comes from the portal; it reaches the app from this phone's downloads or,
- * from a computer, over an ephemeral encrypted session (eet/0016).
+ * comes from the portal; it reaches the app from this device's downloads or,
+ * from any other device, over an ephemeral encrypted session (eet/0016). The
+ * choice names the device, not its kind: the app also runs as a PWA on a
+ * computer and on card terminals.
  */
 export function EetSetupCertificateStep({
   nav,
@@ -144,14 +146,16 @@ export function EetSetupCertificateStep({
             icon: <Icon icon={Smartphone} color="muted-foreground" />,
             label: (
               <SourceLabel
-                title={t("settings.eet.setup.certificate.where.phone.title")}
+                title={t(
+                  "settings.eet.setup.certificate.where.thisDevice.title"
+                )}
                 description={t(
-                  "settings.eet.setup.certificate.where.phone.description"
+                  "settings.eet.setup.certificate.where.thisDevice.description"
                 )}
               />
             ),
             accessibilityLabel: t(
-              "settings.eet.setup.certificate.where.phone.title"
+              "settings.eet.setup.certificate.where.thisDevice.title"
             ),
             onPress: onPhone,
           },
@@ -161,14 +165,16 @@ export function EetSetupCertificateStep({
             icon: <Icon icon={Monitor} color="muted-foreground" />,
             label: (
               <SourceLabel
-                title={t("settings.eet.setup.certificate.where.computer.title")}
+                title={t(
+                  "settings.eet.setup.certificate.where.otherDevice.title"
+                )}
                 description={t(
-                  "settings.eet.setup.certificate.where.computer.description"
+                  "settings.eet.setup.certificate.where.otherDevice.description"
                 )}
               />
             ),
             accessibilityLabel: t(
-              "settings.eet.setup.certificate.where.computer.title"
+              "settings.eet.setup.certificate.where.otherDevice.title"
             ),
             onPress: onComputer,
           },

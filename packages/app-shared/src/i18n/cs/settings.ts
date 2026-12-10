@@ -597,7 +597,7 @@ export const csSettings = {
   "settings.eet.setup.certificate.emailWarning":
     "Později ho už doplnit nejde. Přijde na něj upozornění, než certifikát vyprší.",
   "settings.eet.setup.certificate.later":
-    "Jste u počítače a certifikát chcete mít rovnou v telefonu? Klikněte na {button} a stáhněte ho pak v telefonu. Na portálu počká 30 dní.",
+    "Portál máte otevřený na jiném zařízení a certifikát chcete mít rovnou tady? Klikněte na {button} a stáhněte ho pak na tomto zařízení. Na portálu počká 30 dní.",
   "settings.eet.setup.certificate.step1":
     "Na záložce {tab} otevřete {tile} a klikněte na {button}.",
   "settings.eet.setup.certificate.step2": "Vyplňte {field}.",
@@ -608,12 +608,12 @@ export const csSettings = {
     "Soubor se stáhne sám. Heslo zkopírujte ikonou vedle něj, zaškrtněte potvrzení a klikněte na {finish}.",
   "settings.eet.setup.certificate.title": "Vytvořte pokladní certifikát",
   "settings.eet.setup.certificate.where": "Kde máte stažený certifikát?",
-  "settings.eet.setup.certificate.where.computer.description":
-    "Pošlete ho do telefonu přes QR kód",
-  "settings.eet.setup.certificate.where.computer.title": "V počítači",
-  "settings.eet.setup.certificate.where.phone.description":
+  "settings.eet.setup.certificate.where.otherDevice.description":
+    "Třeba v počítači. Pošlete ho sem přes QR kód",
+  "settings.eet.setup.certificate.where.otherDevice.title": "Na jiném zařízení",
+  "settings.eet.setup.certificate.where.thisDevice.description":
     "Vyberete soubor a vložíte heslo",
-  "settings.eet.setup.certificate.where.phone.title": "V tomto telefonu",
+  "settings.eet.setup.certificate.where.thisDevice.title": "Na tomto zařízení",
   "settings.eet.setup.computer.code.description":
     "Tím potvrdíte, že certifikát posíláte z vlastního počítače.",
   "settings.eet.setup.computer.code.title": "Opište kód na počítači",

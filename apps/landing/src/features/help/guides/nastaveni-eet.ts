@@ -82,7 +82,7 @@ export const nastaveniEet: HelpGuide = {
                   },
                 },
                 {
-                  text: `Nahrajte certifikát do aplikace. Zvolte ${cs("settings.eet.setup.certificate.where.phone.title")}, vyberte stažený soubor, vložte heslo a klepněte na ${cs("settings.eet.setup.phone.upload")}. Aplikace ukáže DIČ z certifikátu: je-li vaše, klepněte na ${cs("settings.eet.setup.result.continue")}. Certifikát v počítači pošlete do telefonu, jak popisuje část Certifikát z počítače.`,
+                  text: `Nahrajte certifikát do aplikace. Stáhli jste ho na zařízení, kde aplikaci máte? Zvolte ${cs("settings.eet.setup.certificate.where.thisDevice.title")}, vyberte stažený soubor, vložte heslo a klepněte na ${cs("settings.eet.setup.phone.upload")}. Aplikace ukáže DIČ z certifikátu: je-li vaše, klepněte na ${cs("settings.eet.setup.result.continue")}. Certifikát stažený jinde, třeba v počítači, pošlete do aplikace, jak popisuje část Certifikát z jiného zařízení.`,
                 },
                 {
                   text: `Zkontrolujte a zapněte evidenci. Aplikace pošle finanční správě zkušební zprávu, která se do tržeb nepočítá, a ukáže „${csText("settings.eet.setup.enable.verify.ok")}“ Pod ${cs("settings.eet.tip.label")} zvolte podnik, nebo zaměstnance, a klepněte na ${cs("settings.eet.setup.enable.action")}.`,
@@ -102,15 +102,15 @@ export const nastaveniEet: HelpGuide = {
         },
         {
           id: "certifikat-z-pocitace",
-          title: "Certifikát z počítače",
+          title: "Certifikát z jiného zařízení",
           blocks: [
             {
               kind: "paragraph",
-              text: `Stáhli jste certifikát v počítači? V kroku s certifikátem zvolte ${cs("settings.eet.setup.certificate.where.computer.title")}. V počítači otevřete [{siteHost}/eet](/eet), přetáhněte na stránku stažený soubor a vložte heslo. Stránka ukáže QR kód: v telefonu klepněte na ${cs("settings.eet.setup.computer.scan")} a naskenujte ho. Telefon pak ukáže šestimístný kód, který opíšete v počítači.`,
+              text: `Stáhli jste certifikát jinde, než máte aplikaci, třeba v počítači? V kroku s certifikátem zvolte ${cs("settings.eet.setup.certificate.where.otherDevice.title")}. Na zařízení s certifikátem otevřete [{siteHost}/eet](/eet), přetáhněte na stránku stažený soubor a vložte heslo. Stránka ukáže QR kód: v aplikaci klepněte na ${cs("settings.eet.setup.computer.scan")} a naskenujte ho. Aplikace pak ukáže šestimístný kód, který opíšete na stránce.`,
             },
             {
               kind: "paragraph",
-              text: "Certifikát putuje šifrovaně rovnou do telefonu a počítač se k vašemu účtu nepřipojí. Na portálu můžete stažení také odložit tlačítkem VYŘÍDÍM POZDĚJI a certifikát si stáhnout až v telefonu: počká tam 30 dní.",
+              text: "Certifikát putuje šifrovaně rovnou do aplikace a druhé zařízení se k vašemu účtu nepřipojí. Na portálu můžete stažení také odložit tlačítkem VYŘÍDÍM POZDĚJI a certifikát si stáhnout až na zařízení s aplikací: na portálu počká 30 dní.",
             },
           ],
         },
@@ -283,7 +283,7 @@ export const nastaveniEet: HelpGuide = {
                   },
                 },
                 {
-                  text: `Nahrajte certifikát do aplikácie. Zvoľte ${sk("settings.eet.setup.certificate.where.phone.title")}, vyberte stiahnutý súbor, vložte heslo a ťuknite na ${sk("settings.eet.setup.phone.upload")}. Aplikácia ukáže DIČ z certifikátu: ak je vaše, ťuknite na ${sk("settings.eet.setup.result.continue")}. Certifikát v počítači pošlete do telefónu, ako popisuje časť Certifikát z počítača.`,
+                  text: `Nahrajte certifikát do aplikácie. Stiahli ste ho na zariadenie, kde aplikáciu máte? Zvoľte ${sk("settings.eet.setup.certificate.where.thisDevice.title")}, vyberte stiahnutý súbor, vložte heslo a ťuknite na ${sk("settings.eet.setup.phone.upload")}. Aplikácia ukáže DIČ z certifikátu: ak je vaše, ťuknite na ${sk("settings.eet.setup.result.continue")}. Certifikát stiahnutý inde, napríklad v počítači, pošlite do aplikácie, ako popisuje časť Certifikát z iného zariadenia.`,
                 },
                 {
                   text: `Skontrolujte a zapnite evidenciu. Aplikácia pošle finančnej správe skúšobnú správu, ktorá sa do tržieb nepočíta, a ukáže „${skText("settings.eet.setup.enable.verify.ok")}“ Pod ${sk("settings.eet.tip.label")} zvoľte podnik alebo zamestnancov a ťuknite na ${sk("settings.eet.setup.enable.action")}.`,
@@ -303,15 +303,15 @@ export const nastaveniEet: HelpGuide = {
         },
         {
           id: "certifikat-z-pocitace",
-          title: "Certifikát z počítača",
+          title: "Certifikát z iného zariadenia",
           blocks: [
             {
               kind: "paragraph",
-              text: `Stiahli ste certifikát v počítači? V kroku s certifikátom zvoľte ${sk("settings.eet.setup.certificate.where.computer.title")}. V počítači otvorte [{siteHost}/sk/eet](/sk/eet), pretiahnite na stránku stiahnutý súbor a vložte heslo. Stránka ukáže QR kód: v telefóne ťuknite na ${sk("settings.eet.setup.computer.scan")} a naskenujte ho. Telefón potom ukáže šesťmiestny kód, ktorý opíšete v počítači.`,
+              text: `Stiahli ste certifikát inde, než máte aplikáciu, napríklad v počítači? V kroku s certifikátom zvoľte ${sk("settings.eet.setup.certificate.where.otherDevice.title")}. Na zariadení s certifikátom otvorte [{siteHost}/sk/eet](/sk/eet), pretiahnite na stránku stiahnutý súbor a vložte heslo. Stránka ukáže QR kód: v aplikácii ťuknite na ${sk("settings.eet.setup.computer.scan")} a naskenujte ho. Aplikácia potom ukáže šesťmiestny kód, ktorý opíšete na stránke.`,
             },
             {
               kind: "paragraph",
-              text: "Certifikát putuje šifrovane rovno do telefónu a počítač sa k vášmu účtu nepripojí. Na portáli môžete stiahnutie aj odložiť tlačidlom VYŘÍDÍM POZDĚJI a certifikát si stiahnuť až v telefóne: počká tam 30 dní.",
+              text: "Certifikát putuje šifrovane rovno do aplikácie a druhé zariadenie sa k vášmu účtu nepripojí. Na portáli môžete stiahnutie aj odložiť tlačidlom VYŘÍDÍM POZDĚJI a certifikát si stiahnuť až na zariadení s aplikáciou: na portáli počká 30 dní.",
             },
           ],
         },
@@ -484,7 +484,7 @@ export const nastaveniEet: HelpGuide = {
                   },
                 },
                 {
-                  text: `Upload the certificate to the app. Choose ${en("settings.eet.setup.certificate.where.phone.title")}, pick the downloaded file, paste the password and tap ${en("settings.eet.setup.phone.upload")}. The app shows the certificate's tax ID: if it is yours, tap ${en("settings.eet.setup.result.continue")}. Send a certificate on a computer to the phone as Certificate from a computer describes.`,
+                  text: `Upload the certificate to the app. Downloaded it on the device the app runs on? Choose ${en("settings.eet.setup.certificate.where.thisDevice.title")}, pick the downloaded file, paste the password and tap ${en("settings.eet.setup.phone.upload")}. The app shows the certificate's tax ID: if it is yours, tap ${en("settings.eet.setup.result.continue")}. Send a certificate downloaded elsewhere, on a computer say, to the app as Certificate from another device describes.`,
                 },
                 {
                   text: `Check and turn on reporting. The app sends the tax administration a check message, which does not count as a sale, and shows “${enText("settings.eet.setup.enable.verify.ok")}” Under ${en("settings.eet.tip.label")}, choose the business or the employees, and tap ${en("settings.eet.setup.enable.action")}.`,
@@ -504,15 +504,15 @@ export const nastaveniEet: HelpGuide = {
         },
         {
           id: "certifikat-z-pocitace",
-          title: "Certificate from a computer",
+          title: "Certificate from another device",
           blocks: [
             {
               kind: "paragraph",
-              text: `Downloaded the certificate on a computer? At the certificate step, choose ${en("settings.eet.setup.certificate.where.computer.title")}. On the computer open [{siteHost}/en/eet](/en/eet), drop the downloaded file onto the page and paste the password. The page shows a QR code: on the phone tap ${en("settings.eet.setup.computer.scan")} and scan it. The phone then shows a six-digit code, which you type on the computer.`,
+              text: `Downloaded the certificate somewhere other than the app, on a computer say? At the certificate step, choose ${en("settings.eet.setup.certificate.where.otherDevice.title")}. On the device with the certificate open [{siteHost}/en/eet](/en/eet), drop the downloaded file onto the page and paste the password. The page shows a QR code: in the app tap ${en("settings.eet.setup.computer.scan")} and scan it. The app then shows a six-digit code, which you type on the page.`,
             },
             {
               kind: "paragraph",
-              text: "The certificate travels encrypted straight to the phone, and the computer gets no access to your account. On the portal you can also put the download off with VYŘÍDÍM POZDĚJI and download the certificate on the phone instead: it waits there for 30 days.",
+              text: "The certificate travels encrypted straight to the app, and the other device gets no access to your account. On the portal you can also put the download off with VYŘÍDÍM POZDĚJI and download the certificate on the device with the app instead: it waits on the portal for 30 days.",
             },
           ],
         },
