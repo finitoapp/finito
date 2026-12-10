@@ -12,7 +12,7 @@ import {
   testBusinessIdentity as identity,
   issueDocuments,
   offerDocuments,
-  testDic,
+  testVatNumber,
 } from "../../testing/documents.ts"
 import { createEvoluTest } from "../../testing/evolu.ts"
 import { evoluTestDeps } from "../../testing/evolu-deps.ts"
@@ -25,8 +25,8 @@ import { type PrintRaster, rasterRowBytes } from "../shared/print-raster.ts"
 import { NonEmptyString255 } from "../shared/schema.ts"
 import {
   adoptPublishedPublicName,
-  enterIco,
-  enterIcoFromEetCertificate,
+  enterRegistrationNumber,
+  enterRegistrationNumberFromEetCertificate,
   fillIdentityFromAres,
   removeDocumentImage,
   saveBusinessIdentity,
@@ -42,7 +42,7 @@ import { Ico } from "./legal-entity-types.ts"
 import {
   documentImageId,
   documentImageOf,
-  hasHeldIco,
+  hasHeldRegistrationNumber,
   legalEntityId,
   soleTraderRegisterEntry,
 } from "./legal-entity-utils.ts"
@@ -148,7 +148,7 @@ describe("business identity", () => {
     await run.orThrow(
       saveBusinessIdentity({
         legalNameAddition: NonEmptyString255("Hospoda U Lípy"),
-        seatTown: NonEmptyString255("Praha"),
+        city: NonEmptyString255("Praha"),
       })
     )
 
@@ -160,8 +160,8 @@ describe("business identity", () => {
           country: "CZ",
           vatPayer: 0,
           legalNameAddition: "Hospoda U Lípy",
-          seatTown: "Praha",
-          dic: null,
+          city: "Praha",
+          vatNumber: null,
           documentsIssuedFrom: null,
         },
       ])
@@ -174,11 +174,17 @@ describe("business identity", () => {
     await run.orThrow(saveBusinessIdentity(identity))
 
     await expect(
-      run(saveBusinessIdentity({ ico: Ico("73109525") }))
-    ).resolves.toMatchObject({ ok: false, error: { type: "HeldIcoKept" } })
+      run(saveBusinessIdentity({ registrationNumber: Ico("73109525") }))
+    ).resolves.toMatchObject({
+      ok: false,
+      error: { type: "HeldRegistrationNumberKept" },
+    })
     await expect(
-      run(saveBusinessIdentity({ ico: null }))
-    ).resolves.toMatchObject({ ok: false, error: { type: "HeldIcoKept" } })
+      run(saveBusinessIdentity({ registrationNumber: null }))
+    ).resolves.toMatchObject({
+      ok: false,
+      error: { type: "HeldRegistrationNumberKept" },
+    })
 
     await expect(evolu.loadQuery(legalEntityQuery)).resolves.toMatchObject([
       { ...identity },
@@ -207,44 +213,22 @@ describe("an identity that has held an IČO", () => {
     await using testEvolu = await createEvoluTest()
     const { evolu } = testEvolu
     await using run = testCreateRun(evoluTestDeps(evolu))
-    const heldIco = async () =>
-      hasHeldIco((await evolu.loadQuery(legalEntityQuery))[0])
+    const heldRegistrationNumber = async () =>
+      hasHeldRegistrationNumber((await evolu.loadQuery(legalEntityQuery))[0])
 
     await run.orThrow(saveBusinessIdentity({ legalName: identity.legalName }))
-    expect(await heldIco()).toBe(false)
+    expect(await heldRegistrationNumber()).toBe(false)
 
-    await run.orThrow(saveBusinessIdentity({ ico: identity.ico }))
-    await expect.poll(heldIco).toBe(true)
-
-    await run.orThrow(enterIco(null))
-    await expect
-      .poll(() => evolu.loadQuery(legalEntityQuery))
-      .toMatchObject([{ ico: null }])
-    expect(await heldIco()).toBe(true)
-  }, 15_000)
-
-  test("counts an identity typed before it was remembered as having held its IČO, also once the IČO is cleared", async () => {
-    await using testEvolu = await createEvoluTest()
-    const { evolu } = testEvolu
-    await using run = testCreateRun(evoluTestDeps(evolu))
-    const heldIco = async () =>
-      hasHeldIco((await evolu.loadQuery(legalEntityQuery))[0])
-    evolu.upsert(
-      "legalEntity",
-      { id: legalEntityId, ico: identity.ico },
-      { owner: evolu.appOwner }
+    await run.orThrow(
+      saveBusinessIdentity({ registrationNumber: identity.registrationNumber })
     )
+    await expect.poll(heldRegistrationNumber).toBe(true)
+
+    await run.orThrow(enterRegistrationNumber(null))
     await expect
       .poll(() => evolu.loadQuery(legalEntityQuery))
-      .toMatchObject([{ ico: identity.ico }])
-
-    expect(await heldIco()).toBe(true)
-
-    await run.orThrow(enterIco(null))
-    await expect
-      .poll(() => evolu.loadQuery(legalEntityQuery))
-      .toMatchObject([{ ico: null }])
-    expect(await heldIco()).toBe(true)
+      .toMatchObject([{ registrationNumber: null }])
+    expect(await heldRegistrationNumber()).toBe(true)
   }, 15_000)
 })
 
@@ -281,35 +265,35 @@ const createAresTest = async ({
 const businessValuesOf = async (evolu: Evolu) => {
   const [entity] = await evolu.loadQuery(legalEntityQuery)
   return {
-    ico: entity?.ico,
+    registrationNumber: entity?.registrationNumber,
     legalName: entity?.legalName,
     legalNameAddition: entity?.legalNameAddition,
-    seatStreet: entity?.seatStreet,
-    seatTown: entity?.seatTown,
-    seatPostalCode: entity?.seatPostalCode,
-    dic: entity?.dic,
+    addressLine: entity?.addressLine,
+    city: entity?.city,
+    postalCode: entity?.postalCode,
+    vatNumber: entity?.vatNumber,
     registerEntry: entity?.registerEntry,
   }
 }
 
 const lipaGastroIdentity = {
-  ico: lipaGastro,
+  registrationNumber: lipaGastro,
   legalName: "Lípa Gastro s.r.o.",
   legalNameAddition: null,
-  seatStreet: "Dlouhá 12",
-  seatTown: "Praha 1",
-  seatPostalCode: "110 00",
-  dic: "CZ25596641",
+  addressLine: "Dlouhá 12",
+  city: "Praha 1",
+  postalCode: "110 00",
+  vatNumber: "CZ25596641",
   registerEntry: "C 123456 vedená u Městského soudu v Praze",
 }
 
 const noBusinessValues = {
   legalName: null,
   legalNameAddition: null,
-  seatStreet: null,
-  seatTown: null,
-  seatPostalCode: null,
-  dic: null,
+  addressLine: null,
+  city: null,
+  postalCode: null,
+  vatNumber: null,
   registerEntry: null,
 }
 
@@ -318,27 +302,21 @@ describe("filling the identity from ARES", () => {
     await using test = await createAresTest()
     const { evolu, run } = test
     await run.orThrow(
-      saveBusinessIdentity({ seatStreet: NonEmptyString255("Dlouha 12") })
+      saveBusinessIdentity({ addressLine: NonEmptyString255("Dlouha 12") })
     )
-    await run.orThrow(enterIco(lipaGastro))
+    await run.orThrow(enterRegistrationNumber(lipaGastro))
 
     const answer = await run.orThrow(fillIdentityFromAres(lipaGastro))
 
     expect(answer).toEqual({
-      filled: [
-        "legalName",
-        "seatTown",
-        "seatPostalCode",
-        "dic",
-        "registerEntry",
-      ],
-      offered: { seatStreet: "Dlouhá 12" },
+      filled: ["legalName", "city", "postalCode", "vatNumber", "registerEntry"],
+      offered: { addressLine: "Dlouhá 12" },
     })
     await expect
       .poll(() => businessValuesOf(evolu))
       .toEqual({
         ...lipaGastroIdentity,
-        seatStreet: "Dlouha 12",
+        addressLine: "Dlouha 12",
       })
   }, 15_000)
 
@@ -348,10 +326,10 @@ describe("filling the identity from ARES", () => {
     await run.orThrow(
       saveBusinessIdentity({
         legalName: NonEmptyString255("Lipa Gastro"),
-        seatStreet: NonEmptyString255("Dlouha 12"),
+        addressLine: NonEmptyString255("Dlouha 12"),
       })
     )
-    await run.orThrow(enterIco(lipaGastro))
+    await run.orThrow(enterRegistrationNumber(lipaGastro))
     const { offered } = await run.orThrow(fillIdentityFromAres(lipaGastro))
 
     await run.orThrow(saveBusinessIdentity(offered))
@@ -362,23 +340,23 @@ describe("filling the identity from ARES", () => {
   test("leaves nothing of the first business once another IČO is entered and looked up", async () => {
     await using test = await createAresTest()
     const { evolu, run } = test
-    await run.orThrow(enterIco(lipaGastro))
+    await run.orThrow(enterRegistrationNumber(lipaGastro))
     await run.orThrow(fillIdentityFromAres(lipaGastro))
     await run.orThrow(saveBusinessIdentity({ legalNameAddition: addition }))
     await run.ok(setLegalEntityPublicName({ publicName: placeName }))
 
-    await run.orThrow(enterIco(soleTrader))
+    await run.orThrow(enterRegistrationNumber(soleTrader))
     await run.orThrow(fillIdentityFromAres(soleTrader))
 
     await expect
       .poll(() => businessValuesOf(evolu))
       .toEqual({
-        ico: soleTrader,
+        registrationNumber: soleTrader,
         legalName: "Tomáš Javorek",
-        seatStreet: "č.p. 10",
-        seatTown: "Dubová Lhota",
-        seatPostalCode: "395 01",
-        dic: null,
+        addressLine: "č.p. 10",
+        city: "Dubová Lhota",
+        postalCode: "395 01",
+        vatNumber: null,
         registerEntry: soleTraderRegisterEntry,
         legalNameAddition: null,
       })
@@ -391,11 +369,11 @@ describe("filling the identity from ARES", () => {
     const ares = createFakeAres()
     await using test = await createAresTest({ ares })
     const { evolu, run } = test
-    await run.orThrow(enterIco(lipaGastro))
+    await run.orThrow(enterRegistrationNumber(lipaGastro))
     await run.orThrow(fillIdentityFromAres(lipaGastro))
     ares.businesses.clear()
 
-    await run.orThrow(enterIco(soleTrader))
+    await run.orThrow(enterRegistrationNumber(soleTrader))
     await expect(run(fillIdentityFromAres(soleTrader))).resolves.toMatchObject({
       ok: false,
       error: { type: "AresBusinessNotFound" },
@@ -403,22 +381,22 @@ describe("filling the identity from ARES", () => {
 
     await expect
       .poll(() => businessValuesOf(evolu))
-      .toEqual({ ico: soleTrader, ...noBusinessValues })
+      .toEqual({ registrationNumber: soleTrader, ...noBusinessValues })
   }, 15_000)
 
   test("clears the business's values with the IČO", async () => {
     await using test = await createAresTest()
     const { evolu, run } = test
-    await run.orThrow(enterIco(lipaGastro))
+    await run.orThrow(enterRegistrationNumber(lipaGastro))
     await run.orThrow(fillIdentityFromAres(lipaGastro))
     await run.orThrow(saveBusinessIdentity({ legalNameAddition: addition }))
     await run.ok(setLegalEntityPublicName({ publicName: placeName }))
 
-    await run.orThrow(enterIco(null))
+    await run.orThrow(enterRegistrationNumber(null))
 
     await expect
       .poll(() => businessValuesOf(evolu))
-      .toEqual({ ico: null, ...noBusinessValues })
+      .toEqual({ registrationNumber: null, ...noBusinessValues })
     await expect(evolu.loadQuery(legalEntityQuery)).resolves.toMatchObject([
       { publicName: placeName },
     ])
@@ -437,10 +415,10 @@ describe("filling the identity from ARES", () => {
       },
     })
     const { evolu, run } = test
-    await run.orThrow(enterIco(lipaGastro))
+    await run.orThrow(enterRegistrationNumber(lipaGastro))
     const answerForLipaGastro = run(fillIdentityFromAres(lipaGastro))
 
-    await run.orThrow(enterIco(soleTrader))
+    await run.orThrow(enterRegistrationNumber(soleTrader))
     released.resolve()
 
     await expect(answerForLipaGastro).resolves.toEqual({
@@ -449,7 +427,7 @@ describe("filling the identity from ARES", () => {
     })
     await expect
       .poll(() => businessValuesOf(evolu))
-      .toEqual({ ico: soleTrader, ...noBusinessValues })
+      .toEqual({ registrationNumber: soleTrader, ...noBusinessValues })
   }, 15_000)
 
   test("refuses another IČO and a cleared one while documents are on", async () => {
@@ -457,16 +435,18 @@ describe("filling the identity from ARES", () => {
     const { evolu, run } = test
     await issueDocuments(run, { vatPayer: false })
 
-    await expect(run(enterIco(soleTrader))).resolves.toMatchObject({
+    await expect(
+      run(enterRegistrationNumber(soleTrader))
+    ).resolves.toMatchObject({
       ok: false,
-      error: { type: "IcoLockedWhileDocumentsOn" },
+      error: { type: "RegistrationNumberLockedWhileDocumentsOn" },
     })
-    await expect(run(enterIco(null))).resolves.toMatchObject({
+    await expect(run(enterRegistrationNumber(null))).resolves.toMatchObject({
       ok: false,
-      error: { type: "IcoLockedWhileDocumentsOn" },
+      error: { type: "RegistrationNumberLockedWhileDocumentsOn" },
     })
     await expect(businessValuesOf(evolu)).resolves.toMatchObject({
-      ico: identity.ico,
+      registrationNumber: identity.registrationNumber,
       legalName: identity.legalName,
     })
   }, 15_000)
@@ -474,7 +454,7 @@ describe("filling the identity from ARES", () => {
 
 const productionEetUrl = "https://eet-production.invalid/eet/services"
 
-const icoTakenFromEet = async ({
+const registrationNumberTakenFromEet = async ({
   eic,
   environment = "production",
 }: {
@@ -486,9 +466,9 @@ const icoTakenFromEet = async ({
   })
   await configureEet(context, { eic: eic as EetEic, environment })
   await using run = testCreateRun(context.deps)
-  const entered = await run.ok(enterIcoFromEetCertificate())
+  const entered = await run.ok(enterRegistrationNumberFromEetCertificate())
   const [entity] = await context.deps.evolu.loadQuery(legalEntityQuery)
-  return { entered, ico: entity?.ico ?? null }
+  return { entered, registrationNumber: entity?.registrationNumber ?? null }
 }
 
 const deliverIdentity = async (from: Evolu, to: Evolu) => {
@@ -499,38 +479,60 @@ const deliverIdentity = async (from: Evolu, to: Evolu) => {
     updatedAt: _updatedAt,
     isDeleted: _isDeleted,
     ownerId: _ownerId,
+    registrationNumber,
+    registrationNumberEntered,
+    documentsIssuedFrom,
     ...columns
   } = row
   to.upsert("legalEntity", columns, { owner: to.appOwner })
+  to.upsert(
+    "legalEntityCz",
+    {
+      id: row.id,
+      registrationNumber,
+      registrationNumberEntered,
+      documentsIssuedFrom,
+    },
+    { owner: to.appOwner }
+  )
   await expect.poll(() => to.loadQuery(legalEntityQuery)).toHaveLength(1)
 }
 
 describe("the IČO from the EET certificate", () => {
   test("enters the IČO of a company's EIČ while it reports to EET in production", async () => {
-    await expect(icoTakenFromEet({ eic: "CZ25596641" })).resolves.toEqual({
+    await expect(
+      registrationNumberTakenFromEet({ eic: "CZ25596641" })
+    ).resolves.toEqual({
       entered: "25596641",
-      ico: "25596641",
+      registrationNumber: "25596641",
     })
   }, 30_000)
 
   test("takes nothing from an EIČ of CZ and 10 digits", async () => {
-    await expect(icoTakenFromEet({ eic: "CZ9999999999" })).resolves.toEqual({
+    await expect(
+      registrationNumberTakenFromEet({ eic: "CZ9999999999" })
+    ).resolves.toEqual({
       entered: null,
-      ico: null,
+      registrationNumber: null,
     })
   }, 30_000)
 
   test("takes nothing from 8 digits that fail the IČO check", async () => {
-    await expect(icoTakenFromEet({ eic: "CZ25596642" })).resolves.toEqual({
+    await expect(
+      registrationNumberTakenFromEet({ eic: "CZ25596642" })
+    ).resolves.toEqual({
       entered: null,
-      ico: null,
+      registrationNumber: null,
     })
   }, 30_000)
 
   test("takes nothing in the playground", async () => {
     await expect(
-      icoTakenFromEet({ eic: "CZ25596641", environment: "playground" })
-    ).resolves.toEqual({ entered: null, ico: null })
+      registrationNumberTakenFromEet({
+        eic: "CZ25596641",
+        environment: "playground",
+      })
+    ).resolves.toEqual({ entered: null, registrationNumber: null })
   }, 30_000)
 
   test("takes nothing again once the merchant cleared it, on this device or another", async () => {
@@ -549,19 +551,21 @@ describe("the IČO from the EET certificate", () => {
       environment: "production",
     })
     await using run = testCreateRun(thisDevice.deps)
-    await run.ok(enterIcoFromEetCertificate())
-    await run.orThrow(enterIco(null))
+    await run.ok(enterRegistrationNumberFromEetCertificate())
+    await run.orThrow(enterRegistrationNumber(null))
 
-    await expect(run.ok(enterIcoFromEetCertificate())).resolves.toBeNull()
+    await expect(
+      run.ok(enterRegistrationNumberFromEetCertificate())
+    ).resolves.toBeNull()
 
     await deliverIdentity(thisDevice.deps.evolu, anotherDevice.deps.evolu)
     await using anotherRun = testCreateRun(anotherDevice.deps)
     await expect(
-      anotherRun.ok(enterIcoFromEetCertificate())
+      anotherRun.ok(enterRegistrationNumberFromEetCertificate())
     ).resolves.toBeNull()
     await expect(
       anotherDevice.deps.evolu.loadQuery(legalEntityQuery)
-    ).resolves.toMatchObject([{ ico: null }])
+    ).resolves.toMatchObject([{ registrationNumber: null }])
   }, 30_000)
 })
 
@@ -613,11 +617,16 @@ describe("documents switch", () => {
     const { evolu, run } = documents
 
     await offerDocuments(run, { vatPayer: true })
-    await run.orThrow(saveBusinessIdentity({ ...identity, ico: null }))
+    await run.orThrow(
+      saveBusinessIdentity({ ...identity, registrationNumber: null })
+    )
 
     await expect(run(switchDocumentsOn())).resolves.toMatchObject({
       ok: false,
-      error: { type: "IdentityIncomplete", missing: ["ico", "dic"] },
+      error: {
+        type: "IdentityIncomplete",
+        missing: ["registrationNumber", "vatNumber"],
+      },
     })
     await expect
       .poll(() => evolu.loadQuery(legalEntityQuery))
@@ -629,22 +638,24 @@ describe("documents switch", () => {
     const { evolu, run } = documents
 
     await offerDocuments(run, { vatPayer: true })
-    await run.orThrow(saveBusinessIdentity({ ...identity, dic: testDic }))
+    await run.orThrow(
+      saveBusinessIdentity({ ...identity, vatNumber: testVatNumber })
+    )
     await run.orThrow(switchDocumentsOn())
 
     await expect(
-      run(saveBusinessIdentity({ dic: null }))
+      run(saveBusinessIdentity({ vatNumber: null }))
     ).resolves.toMatchObject({
       ok: false,
-      error: { type: "IdentityValueEmptied", emptied: ["dic"] },
+      error: { type: "IdentityValueEmptied", emptied: ["vatNumber"] },
     })
     await run.orThrow(
-      saveBusinessIdentity({ seatStreet: NonEmptyString255("Lipová 14") })
+      saveBusinessIdentity({ addressLine: NonEmptyString255("Lipová 14") })
     )
 
     await expect
       .poll(() => evolu.loadQuery(legalEntityQuery))
-      .toMatchObject([{ dic: "CZ25596641", seatStreet: "Lipová 14" }])
+      .toMatchObject([{ vatNumber: "CZ25596641", addressLine: "Lipová 14" }])
   }, 15_000)
 
   test("takes a save that fills one of two values another device emptied", async () => {
@@ -656,20 +667,20 @@ describe("documents switch", () => {
     await run.orThrow(switchDocumentsOn())
     evolu.upsert(
       "legalEntity",
-      { id: legalEntityId, seatStreet: null, seatTown: null },
+      { id: legalEntityId, addressLine: null, city: null },
       { owner: evolu.appOwner }
     )
     await expect
       .poll(() => evolu.loadQuery(legalEntityQuery))
-      .toMatchObject([{ seatStreet: null, seatTown: null }])
+      .toMatchObject([{ addressLine: null, city: null }])
 
     await run.orThrow(
-      saveBusinessIdentity({ seatStreet: NonEmptyString255("Lipová 14") })
+      saveBusinessIdentity({ addressLine: NonEmptyString255("Lipová 14") })
     )
 
     await expect
       .poll(() => evolu.loadQuery(legalEntityQuery))
-      .toMatchObject([{ seatStreet: "Lipová 14", seatTown: null }])
+      .toMatchObject([{ addressLine: "Lipová 14", city: null }])
   }, 15_000)
 
   test("refuses becoming a VAT payer without a DIČ while documents are on", async () => {
@@ -731,7 +742,7 @@ describe("documents switch", () => {
         {
           country: "CZ",
           vatPayer: 1,
-          dic: null,
+          vatNumber: null,
           documentsIssuedFrom: switchedOnAt.getTime(),
         },
       ])

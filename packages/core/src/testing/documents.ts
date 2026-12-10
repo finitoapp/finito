@@ -20,7 +20,7 @@ import {
   setLegalEntity,
   switchDocumentsOn,
 } from "../modules/legal-entity/legal-entity-actions.ts"
-import { Dic, Ico } from "../modules/legal-entity/legal-entity-types.ts"
+import { Ico, VatNumber } from "../modules/legal-entity/legal-entity-types.ts"
 import type { PaymentId } from "../modules/payment/payment-types.ts"
 import { claimManualReconciliation } from "../modules/reconciliation-claim/reconciliation-claim-actions.ts"
 import type { EvoluDep } from "../modules/shared/evolu-deps.ts"
@@ -37,14 +37,14 @@ import type { TaxRateId } from "../modules/tax-rate/tax-rate-types.ts"
 
 export const testBusinessIdentity = {
   legalName: NonEmptyString255("Lípa Gastro s.r.o."),
-  seatStreet: NonEmptyString255("Lipová 12"),
-  seatTown: NonEmptyString255("Brno"),
-  seatPostalCode: NonEmptyString255("602 00"),
-  ico: Ico("25596641"),
+  addressLine: NonEmptyString255("Lipová 12"),
+  city: NonEmptyString255("Brno"),
+  postalCode: NonEmptyString255("602 00"),
+  registrationNumber: Ico("25596641"),
   registerEntry: NonEmptyString255("C 123456 vedená u Městského soudu v Praze"),
 }
 
-export const testDic = Dic("CZ25596641")
+export const testVatNumber = VatNumber("CZ25596641")
 
 interface TestAccount {
   readonly vatPayer: boolean
@@ -71,7 +71,7 @@ export const completeIdentityAndSwitchDocumentsOn = async (
   await run.orThrow(
     saveBusinessIdentity({
       ...testBusinessIdentity,
-      dic: account.vatPayer ? testDic : null,
+      vatNumber: account.vatPayer ? testVatNumber : null,
     })
   )
   await run.orThrow(switchDocumentsOn())

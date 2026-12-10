@@ -405,10 +405,10 @@ describe("setFiatCurrency", () => {
     await run.orThrow(
       saveBusinessIdentity({
         legalName: NonEmptyString255("Lípa Gastro s.r.o."),
-        seatStreet: NonEmptyString255("Lipová 12"),
-        seatTown: NonEmptyString255("Brno"),
-        seatPostalCode: NonEmptyString255("602 00"),
-        ico: Ico("25596641"),
+        addressLine: NonEmptyString255("Lipová 12"),
+        city: NonEmptyString255("Brno"),
+        postalCode: NonEmptyString255("602 00"),
+        registrationNumber: Ico("25596641"),
         registerEntry: soleTraderRegisterEntry,
       })
     )
@@ -442,10 +442,10 @@ describe("setFiatCurrency", () => {
     await run.orThrow(
       saveBusinessIdentity({
         legalName: NonEmptyString255("Lípa Gastro s.r.o."),
-        seatStreet: NonEmptyString255("Lipová 12"),
-        seatTown: NonEmptyString255("Brno"),
-        seatPostalCode: NonEmptyString255("602 00"),
-        ico: Ico("25596641"),
+        addressLine: NonEmptyString255("Lipová 12"),
+        city: NonEmptyString255("Brno"),
+        postalCode: NonEmptyString255("602 00"),
+        registrationNumber: Ico("25596641"),
         registerEntry: soleTraderRegisterEntry,
       })
     )

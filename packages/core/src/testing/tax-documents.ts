@@ -4,7 +4,7 @@ import { z } from "zod"
 import type { AccountTransactionId } from "../modules/account-transaction/account-transaction-types.ts"
 import type { DeviceId } from "../modules/device/device-types.ts"
 import type { ItemId } from "../modules/item/item-types.ts"
-import { Dic, Ico } from "../modules/legal-entity/legal-entity-types.ts"
+import { Ico, VatNumber } from "../modules/legal-entity/legal-entity-types.ts"
 import { legalEntityId } from "../modules/legal-entity/legal-entity-utils.ts"
 import type { PaymentId } from "../modules/payment/payment-types.ts"
 import type { RefundId } from "../modules/refund/refund-types.ts"
@@ -49,11 +49,11 @@ export const testDocumentsOnAt = TimestampMs(1_000)
 
 export const testAccountDocumentFacts = ({
   vatPayer = false,
-  ico = Ico("25596641"),
+  registrationNumber = Ico("25596641"),
   documentsIssuedFrom = testDocumentsOnAt,
 }: {
   readonly vatPayer?: boolean
-  readonly ico?: Ico | null
+  readonly registrationNumber?: Ico | null
   readonly documentsIssuedFrom?: TimestampMs | null
 } = {}): AccountDocumentFacts => ({
   legalEntity: {
@@ -63,16 +63,16 @@ export const testAccountDocumentFacts = ({
     publicName: null,
     legalName: NonEmptyString255("Lípa Gastro s.r.o."),
     legalNameAddition: null,
-    seatStreet: NonEmptyString255("Lipová 12"),
-    seatTown: NonEmptyString255("Brno"),
-    seatPostalCode: NonEmptyString255("602 00"),
-    ico,
-    icoEntered: null,
-    dic: vatPayer ? Dic("CZ25596641") : null,
+    addressLine: NonEmptyString255("Lipová 12"),
+    city: NonEmptyString255("Brno"),
+    postalCode: NonEmptyString255("602 00"),
+    vatNumber: vatPayer ? VatNumber("CZ25596641") : null,
     registerEntry: NonEmptyString255("C 123456 vedená u Městského soudu"),
-    establishmentAddress: null,
+    registrationNumber,
+    registrationNumberEntered: null,
     documentsIssuedFrom,
   },
+  establishment: undefined,
   settings: { fiatCurrency: "CZK" },
   taxRates: [
     {
@@ -173,13 +173,11 @@ export const testDocumentContent = (
     publicName: "Kavárna U Lípy",
     legalName: "Lípa Gastro s.r.o.",
     legalNameAddition: null,
-    seatStreet: "Lipová 12",
-    seatTown: "Brno",
-    seatPostalCode: "602 00",
-    ico: "25596641",
-    dic: "CZ25596641",
-    registerEntry: "C 123456 vedená u Městského soudu v Praze",
+    address: { addressLine: "Lipová 12", city: "Brno", postalCode: "602 00" },
     establishmentAddress: null,
+    registrationNumber: "25596641",
+    vatNumber: "CZ25596641",
+    registerEntry: "C 123456 vedená u Městského soudu v Praze",
   },
   lines: [
     {
@@ -242,7 +240,7 @@ export const testNonPayerDocumentContent = (
   return {
     ...payers,
     kind: "receipt",
-    seller: { ...payers.seller, dic: null },
+    seller: { ...payers.seller, vatNumber: null },
     lines: payers.lines.map((line) => ({
       ...line,
       ratePercentage: null,
@@ -289,8 +287,8 @@ export const testTaxDocumentReplacingReceiptContent = (
     replacedNumber: receipt.number,
     buyer: {
       name: "Firma a.s.",
-      seat: "Dlouhá 1, 110 00 Praha 1",
-      dic: "CZ12345678",
+      address: "Dlouhá 1, 110 00 Praha 1",
+      vatNumber: "CZ12345678",
     },
     lines: receipt.lines.map((line) => ({
       ...line,

@@ -64,9 +64,9 @@ const identityOf = async (business: AresBusinessAnswer) => {
 const seatOf = async (seat: AresBusinessAnswer["sidlo"]) => {
   const identity = await identityOf({ ...naturalPerson, sidlo: seat })
   return {
-    street: identity.seatStreet,
-    town: identity.seatTown,
-    postalCode: identity.seatPostalCode,
+    street: identity.addressLine,
+    town: identity.city,
+    postalCode: identity.postalCode,
   }
 }
 
@@ -78,10 +78,10 @@ describe("lookUpAresIdentity", () => {
   test("fills a company's name, sídlo, DIČ and register entry", async () => {
     await expect(identityOf(company)).resolves.toEqual({
       legalName: "Lípa Gastro s.r.o.",
-      seatStreet: "Habrová 2318/9",
-      seatTown: "Praha 4",
-      seatPostalCode: "140 00",
-      dic: "CZ25596641",
+      addressLine: "Habrová 2318/9",
+      city: "Praha 4",
+      postalCode: "140 00",
+      vatNumber: "CZ25596641",
       registerEntry: "C 123456 vedená u Městského soudu v Praze",
     })
   })
@@ -137,10 +137,10 @@ describe("lookUpAresIdentity", () => {
   test("fills the name and the sídlo of a natural person outside the trade register, and no register entry", async () => {
     await expect(identityOf(naturalPerson)).resolves.toEqual({
       legalName: "Tomáš Javorek",
-      seatStreet: "Lipová 1442",
-      seatTown: "Brno",
-      seatPostalCode: "602 00",
-      dic: null,
+      addressLine: "Lipová 1442",
+      city: "Brno",
+      postalCode: "602 00",
+      vatNumber: null,
       registerEntry: null,
     })
   })
@@ -150,8 +150,8 @@ describe("lookUpAresIdentity", () => {
 
     await expect(identityOf(withoutDic)).resolves.toMatchObject({
       legalName: "Lípa Gastro s.r.o.",
-      seatStreet: "Habrová 2318/9",
-      dic: null,
+      addressLine: "Habrová 2318/9",
+      vatNumber: null,
       registerEntry: "C 123456 vedená u Městského soudu v Praze",
     })
   })
@@ -251,9 +251,9 @@ describe("lookUpAresIdentity", () => {
     }
 
     await expect(identityOf(withDeliveryAddress)).resolves.toMatchObject({
-      seatStreet: "Habrová 2318/9",
-      seatTown: "Praha 4",
-      seatPostalCode: "140 00",
+      addressLine: "Habrová 2318/9",
+      city: "Praha 4",
+      postalCode: "140 00",
     })
   })
 
@@ -267,9 +267,9 @@ describe("lookUpAresIdentity", () => {
 
     expect(identity).toMatchObject({
       legalName: "Lípa Gastro s.r.o.",
-      seatStreet: null,
-      seatTown: null,
-      seatPostalCode: null,
+      addressLine: null,
+      city: null,
+      postalCode: null,
     })
   })
 
@@ -282,7 +282,7 @@ describe("lookUpAresIdentity", () => {
 
     await expect(identityOf(answerInAnotherShape)).resolves.toMatchObject({
       legalName: "Lípa Gastro s.r.o.",
-      seatStreet: "Habrová 2318/9",
+      addressLine: "Habrová 2318/9",
       registerEntry: "C 123456 vedená u Městského soudu v Praze",
     })
   })

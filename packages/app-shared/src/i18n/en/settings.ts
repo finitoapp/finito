@@ -1062,20 +1062,19 @@ export const enSettings = {
     "What every document names as the seller. Entered once, for every device of the account.",
   "settings.documents.legalName": "Registered name",
   "settings.documents.legalNameAddition": "Addition to the name (optional)",
-  "settings.documents.seatStreet": "Street and number",
-  "settings.documents.seatTown": "Town",
-  "settings.documents.seatPostalCode": "Postal code",
-  "settings.documents.ico": "IČO",
-  "settings.documents.dic": "DIČ",
+  "settings.documents.addressLine": "Street and number",
+  "settings.documents.city": "Town",
+  "settings.documents.postalCode": "Postal code",
+  "settings.documents.registrationNumber": "Company ID (IČO)",
+  "settings.documents.vatNumber": "VAT number (DIČ)",
   "settings.documents.registerEntry": "Register entry",
   "settings.documents.registerEntryDescription":
     "Every document prints it. A company enters its court, section and file, such as “C 123456 vedená u Městského soudu v Praze”. A sole trader enters the register that holds the trade.",
   "settings.documents.soleTrader": "Sole trader? Fill in:",
-  "settings.documents.establishmentAddress": "Establishment address (optional)",
   "settings.documents.textInvalid": "Enter at most 255 characters.",
-  "settings.documents.icoInvalid":
+  "settings.documents.registrationNumberInvalid":
     "This IČO is not valid. An IČO has 8 digits and the last one checks the others.",
-  "settings.documents.dicInvalid":
+  "settings.documents.vatNumberInvalid":
     "A DIČ starts with CZ followed by 8 to 10 digits.",
   "settings.documents.missing": "Still missing: {values}",
   "settings.documents.switch": "Issue tax documents",
@@ -1088,19 +1087,19 @@ export const enSettings = {
   "settings.documents.fillInFirst": "Fill in what is missing first.",
   "settings.documents.switchOffFirst":
     "Switch documents off first. While they are on, every value they print has to stay filled in.",
-  "settings.documents.dicMissing":
+  "settings.documents.vatNumberMissing":
     "The DIČ is missing. Fill it in before marking the business a VAT payer.",
   "settings.documents.switchOffToChange":
     "Switch documents off first. Only a Czech business in CZK issues them.",
-  "settings.documents.switchOffToChangeIco":
+  "settings.documents.switchOffToChangeRegistrationNumber":
     "Switch documents off first. While they are on, the IČO stays as it is.",
-  "settings.documents.icoKept": "The IČO stays as it was.",
-  "settings.documents.replaceIco.title": "Change the IČO?",
-  "settings.documents.replaceIco.description":
-    "The name, the registered office, the DIČ and the register entry belong to the business with the IČO {ico}. They will be cleared.",
-  "settings.documents.replaceIco.confirm": "Change and clear",
-  "settings.documents.replaceIco.cancel": "Keep",
-  "settings.documents.icoFromEetCertificate":
+  "settings.documents.registrationNumberKept": "The IČO stays as it was.",
+  "settings.documents.replaceRegistrationNumber.title": "Change the IČO?",
+  "settings.documents.replaceRegistrationNumber.description":
+    "The name, the registered office, the DIČ and the register entry belong to the business with the IČO {registrationNumber}. They will be cleared.",
+  "settings.documents.replaceRegistrationNumber.confirm": "Change and clear",
+  "settings.documents.replaceRegistrationNumber.cancel": "Keep",
+  "settings.documents.registrationNumberFromEetCertificate":
     "The IČO comes from your EET certificate.",
   "settings.documents.aresReading": "Reading the business from ARES…",
   "settings.documents.aresFilled": "Filled in from ARES: {values}. Check them.",
@@ -1121,6 +1120,12 @@ export const enSettings = {
   "settings.documents.imageChoose": "Choose an image",
   "settings.documents.imageReplace": "Replace the image",
   "settings.documents.imageRemove": "Remove the image",
+  "settings.establishment.title": "Establishment",
+  "settings.establishment.description":
+    "The premises where customers buy. Documents print its address when it differs from the registered office.",
+  "settings.establishment.addressLine": "Street and number",
+  "settings.establishment.city": "Town",
+  "settings.establishment.postalCode": "Postal code",
   "settings.paymentAccounts.default": "Default",
   "settings.paymentAccounts.experimental": "Experimental",
   "settings.paymentAccounts.method.cashRegister": "Cash",

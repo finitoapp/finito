@@ -3,6 +3,7 @@ import { z } from "zod"
 
 import { standardSchemaToZod } from "../../zod-utils.ts"
 import { type DeviceId, DeviceIdRaw } from "../device/device-types.ts"
+import { PostalAddressSchema } from "../shared/postal-address.ts"
 import { TimestampMsSchema } from "../shared/schema.ts"
 import { type TaxRateId, TaxRateIdRaw } from "../tax-rate/tax-rate-types.ts"
 
@@ -53,20 +54,21 @@ const DocumentSellerSchema = z.object({
   publicName: z.string().nullable(),
   legalName: z.string(),
   legalNameAddition: z.string().nullable(),
-  seatStreet: z.string(),
-  seatTown: z.string(),
-  seatPostalCode: z.string(),
-  ico: z.string(),
-  dic: z.string().nullable(),
+  /** The registered office (sídlo). */
+  address: PostalAddressSchema,
+  /** The premises, where they differ from the registered office. */
+  establishmentAddress: PostalAddressSchema.nullable(),
+  registrationNumber: z.string(),
+  vatNumber: z.string().nullable(),
   registerEntry: z.string(),
-  establishmentAddress: z.string().nullable(),
 })
 export type DocumentSeller = z.output<typeof DocumentSellerSchema>
 
 export const DocumentBuyerSchema = z.object({
   name: z.string().min(1),
-  seat: z.string().min(1),
-  dic: z.string().min(1).nullable(),
+  /** The registered office, typed on one row. */
+  address: z.string().min(1),
+  vatNumber: z.string().min(1).nullable(),
 })
 export type DocumentBuyer = z.output<typeof DocumentBuyerSchema>
 

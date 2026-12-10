@@ -2,7 +2,7 @@ import { sqliteFalse, sqliteTrue } from "@evolu/common"
 import { describe, expect, test } from "vitest"
 
 import { NonEmptyString255, TimestampMs } from "../shared/schema.ts"
-import { Dic, Ico } from "./legal-entity-types.ts"
+import { Ico, VatNumber } from "./legal-entity-types.ts"
 import {
   asksForVatRates,
   documentsAreOffered,
@@ -17,11 +17,11 @@ const nonPayer = {
   country: "CZ",
   vatPayer: sqliteFalse,
   legalName: NonEmptyString255("Lípa Gastro s.r.o."),
-  seatStreet: NonEmptyString255("Lipová 12"),
-  seatTown: NonEmptyString255("Brno"),
-  seatPostalCode: NonEmptyString255("602 00"),
-  ico: Ico("25596641"),
-  dic: null,
+  addressLine: NonEmptyString255("Lipová 12"),
+  city: NonEmptyString255("Brno"),
+  postalCode: NonEmptyString255("602 00"),
+  registrationNumber: Ico("25596641"),
+  vatNumber: null,
   registerEntry: soleTraderRegisterEntry,
   documentsIssuedFrom: TimestampMs(1_805_000_000_000),
 } as const
@@ -29,15 +29,17 @@ const nonPayer = {
 const payer = {
   ...nonPayer,
   vatPayer: sqliteTrue,
-  dic: Dic("CZ25596641"),
+  vatNumber: VatNumber("CZ25596641"),
 } as const
 
 const czechSettings = { fiatCurrency: "CZK" } as const
 
 describe("missingIdentityValues", () => {
   test("names the DIČ a VAT payer has not filled", () => {
-    expect(missingIdentityValues({ ...payer, dic: null })).toEqual(["dic"])
-    expect(isIdentityComplete({ ...payer, dic: null })).toBe(false)
+    expect(missingIdentityValues({ ...payer, vatNumber: null })).toEqual([
+      "vatNumber",
+    ])
+    expect(isIdentityComplete({ ...payer, vatNumber: null })).toBe(false)
   })
 
   test("asks a non-payer for no DIČ", () => {
@@ -54,10 +56,10 @@ describe("missingIdentityValues", () => {
   test("names every required value of an account with no identity", () => {
     expect(missingIdentityValues(undefined)).toEqual([
       "legalName",
-      "seatStreet",
-      "seatTown",
-      "seatPostalCode",
-      "ico",
+      "addressLine",
+      "city",
+      "postalCode",
+      "registrationNumber",
       "registerEntry",
     ])
   })
@@ -79,9 +81,9 @@ describe("documentsAreOffered", () => {
 
 describe("documentsAreOn", () => {
   test("is on where the section shows and the switch is on, whatever the identity lacks", () => {
-    const withoutIco = { ...payer, ico: null }
+    const withoutRegistrationNumber = { ...payer, registrationNumber: null }
 
-    expect(documentsAreOn(withoutIco, czechSettings)).toBe(true)
+    expect(documentsAreOn(withoutRegistrationNumber, czechSettings)).toBe(true)
   })
 
   test("is off while the switch is off or the section does not show", () => {
@@ -119,7 +121,9 @@ describe("issuesDocuments", () => {
   })
 
   test("does not issue while the IČO is missing", () => {
-    expect(issuesDocuments({ ...payer, ico: null }, czechSettings)).toBe(false)
+    expect(
+      issuesDocuments({ ...payer, registrationNumber: null }, czechSettings)
+    ).toBe(false)
   })
 
   test("does not issue before the legal entity has synced", () => {

@@ -1,9 +1,9 @@
 import {
   documentsRefusalKeys,
   identityValueLabelKeys,
-  optionalDicCodec,
-  optionalIcoCodec,
-  replaceIcoQuestion,
+  optionalRegistrationNumberCodec,
+  optionalVatNumberCodec,
+  replaceRegistrationNumberQuestion,
 } from "@payky/app-shared/business-identity-form"
 import { optionalTextCodec } from "@payky/app-shared/inline-edit-codecs"
 import {
@@ -66,7 +66,8 @@ export function DocumentsSection({
   const ares = useAresLookup({
     legalEntity,
     appRun,
-    confirmReplacing: (ico) => confirm(replaceIcoQuestion(t, ico)),
+    confirmReplacing: (registrationNumber) =>
+      confirm(replaceRegistrationNumberQuestion(t, registrationNumber)),
   })
   const aresLine = aresLookupLine(ares, t)
 
@@ -112,55 +113,53 @@ export function DocumentsSection({
             onSave={(legalNameAddition) => save({ legalNameAddition })}
           />
           <InlineEditField
-            label={t("settings.documents.seatStreet")}
-            defaultValue={legalEntity.seatStreet}
+            label={t("settings.documents.addressLine")}
+            defaultValue={legalEntity.addressLine}
             codec={optionalTextCodec}
             errorKey="settings.documents.textInvalid"
-            onSave={(seatStreet) => save({ seatStreet })}
+            onSave={(addressLine) => save({ addressLine })}
           />
           <AresOffer
-            offered={ares.offers.seatStreet}
-            onTake={(seatStreet) => void offerTaken.save({ seatStreet })}
+            offered={ares.offers.addressLine}
+            onTake={(addressLine) => void offerTaken.save({ addressLine })}
           />
           <InlineEditField
-            label={t("settings.documents.seatTown")}
-            defaultValue={legalEntity.seatTown}
+            label={t("settings.documents.city")}
+            defaultValue={legalEntity.city}
             codec={optionalTextCodec}
             errorKey="settings.documents.textInvalid"
-            onSave={(seatTown) => save({ seatTown })}
+            onSave={(city) => save({ city })}
           />
           <AresOffer
-            offered={ares.offers.seatTown}
-            onTake={(seatTown) => void offerTaken.save({ seatTown })}
+            offered={ares.offers.city}
+            onTake={(city) => void offerTaken.save({ city })}
           />
           <InlineEditField
-            label={t("settings.documents.seatPostalCode")}
-            defaultValue={legalEntity.seatPostalCode}
+            label={t("settings.documents.postalCode")}
+            defaultValue={legalEntity.postalCode}
             codec={optionalTextCodec}
             errorKey="settings.documents.textInvalid"
-            onSave={(seatPostalCode) => save({ seatPostalCode })}
+            onSave={(postalCode) => save({ postalCode })}
           />
           <AresOffer
-            offered={ares.offers.seatPostalCode}
-            onTake={(seatPostalCode) =>
-              void offerTaken.save({ seatPostalCode })
-            }
+            offered={ares.offers.postalCode}
+            onTake={(postalCode) => void offerTaken.save({ postalCode })}
           />
           <InlineEditField
-            label={t("settings.documents.ico")}
+            label={t("settings.documents.registrationNumber")}
             inputMode="numeric"
-            defaultValue={legalEntity.ico}
-            codec={optionalIcoCodec}
-            errorKey="settings.documents.icoInvalid"
-            onSave={ares.submitIco}
+            defaultValue={legalEntity.registrationNumber}
+            codec={optionalRegistrationNumberCodec}
+            errorKey="settings.documents.registrationNumberInvalid"
+            onSave={ares.submitRegistrationNumber}
           />
-          {ares.icoFromEetCertificate && (
+          {ares.registrationNumberFromEetCertificate && (
             <FieldDescription>
-              {t("settings.documents.icoFromEetCertificate")}
+              {t("settings.documents.registrationNumberFromEetCertificate")}
             </FieldDescription>
           )}
           {aresLine !== null && <FieldDescription>{aresLine}</FieldDescription>}
-          {legalEntity.ico !== null && (
+          {legalEntity.registrationNumber !== null && (
             <div className="flex flex-wrap items-center gap-2">
               {Object.keys(ares.offers).length > 0 && (
                 <Button
@@ -183,15 +182,15 @@ export function DocumentsSection({
             </div>
           )}
           <InlineEditField
-            label={t("settings.documents.dic")}
-            defaultValue={legalEntity.dic}
-            codec={optionalDicCodec}
-            errorKey="settings.documents.dicInvalid"
-            onSave={(dic) => save({ dic })}
+            label={t("settings.documents.vatNumber")}
+            defaultValue={legalEntity.vatNumber}
+            codec={optionalVatNumberCodec}
+            errorKey="settings.documents.vatNumberInvalid"
+            onSave={(vatNumber) => save({ vatNumber })}
           />
           <AresOffer
-            offered={ares.offers.dic}
-            onTake={(dic) => void offerTaken.save({ dic })}
+            offered={ares.offers.vatNumber}
+            onTake={(vatNumber) => void offerTaken.save({ vatNumber })}
           />
           <InlineEditField
             label={t("settings.documents.registerEntry")}
@@ -222,13 +221,6 @@ export function DocumentsSection({
               {soleTraderRegisterEntry}
             </Button>
           </div>
-          <InlineEditField
-            label={t("settings.documents.establishmentAddress")}
-            defaultValue={legalEntity.establishmentAddress}
-            codec={optionalTextCodec}
-            errorKey="settings.documents.textInvalid"
-            onSave={(establishmentAddress) => save({ establishmentAddress })}
-          />
           {missing.length > 0 && (
             <FieldDescription>
               {t("settings.documents.missing", {

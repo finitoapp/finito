@@ -13,8 +13,12 @@ import {
 import { gotoPage, reloadPage } from "./support/navigation.ts"
 import { seedOnboarding } from "./support/onboarding.ts"
 
+// The establishment card below the documents card repeats the address
+// labels; the documents card's field comes first.
 const field = (page: Page, labelKey: TranslationKey) =>
-  page.getByRole("textbox", { name: translate("en", labelKey), exact: true })
+  page
+    .getByRole("textbox", { name: translate("en", labelKey), exact: true })
+    .first()
 
 const missingValues = (page: Page) =>
   page.getByText(
@@ -70,10 +74,10 @@ test("the merchant fills the identity, switches documents on and cannot break th
     await expect(missingValues(page)).toContainText(
       [
         "settings.documents.legalName",
-        "settings.documents.seatStreet",
-        "settings.documents.seatTown",
-        "settings.documents.seatPostalCode",
-        "settings.documents.ico",
+        "settings.documents.addressLine",
+        "settings.documents.city",
+        "settings.documents.postalCode",
+        "settings.documents.registrationNumber",
         "settings.documents.registerEntry",
       ]
         .map((key) => translate("en", key as TranslationKey))
@@ -83,11 +87,13 @@ test("the merchant fills the identity, switches documents on and cannot break th
   })
 
   await test.step("an IČO with a wrong check digit is refused where it is typed", async () => {
-    const ico = field(page, "settings.documents.ico")
+    const ico = field(page, "settings.documents.registrationNumber")
     await ico.fill("25596642")
     await ico.press("Enter")
     await expect(
-      page.getByText(translate("en", "settings.documents.icoInvalid"))
+      page.getByText(
+        translate("en", "settings.documents.registrationNumberInvalid")
+      )
     ).toBeVisible()
     await ico.press("Escape")
   })
@@ -100,22 +106,18 @@ test("the merchant fills the identity, switches documents on and cannot break th
     )
     await fillInlineField(
       page,
-      field(page, "settings.documents.seatStreet"),
+      field(page, "settings.documents.addressLine"),
       "Lipová 12"
     )
+    await fillInlineField(page, field(page, "settings.documents.city"), "Brno")
     await fillInlineField(
       page,
-      field(page, "settings.documents.seatTown"),
-      "Brno"
-    )
-    await fillInlineField(
-      page,
-      field(page, "settings.documents.seatPostalCode"),
+      field(page, "settings.documents.postalCode"),
       "602 00"
     )
     await fillInlineField(
       page,
-      field(page, "settings.documents.ico"),
+      field(page, "settings.documents.registrationNumber"),
       "25596641"
     )
     await expect(missingValues(page)).toHaveText(
@@ -153,17 +155,17 @@ test("the merchant fills the identity, switches documents on and cannot break th
     })
     await vatPayer.click()
     await expect(
-      page.getByText(translate("en", "settings.documents.dicMissing"))
+      page.getByText(translate("en", "settings.documents.vatNumberMissing"))
     ).toBeVisible()
     await expect(vatPayer).not.toBeChecked()
   })
 
   await test.step("a DIČ is checked by its form, and with it the account becomes a VAT payer", async () => {
-    const dic = field(page, "settings.documents.dic")
+    const dic = field(page, "settings.documents.vatNumber")
     await dic.fill("25596641")
     await dic.press("Enter")
     await expect(
-      page.getByText(translate("en", "settings.documents.dicInvalid"))
+      page.getByText(translate("en", "settings.documents.vatNumberInvalid"))
     ).toBeVisible()
     await dic.press("Escape")
     await fillInlineField(page, dic, "CZ25596641")
@@ -172,7 +174,7 @@ test("the merchant fills the identity, switches documents on and cannot break th
   })
 
   await test.step("clearing the DIČ is refused while documents are on", async () => {
-    const dic = field(page, "settings.documents.dic")
+    const dic = field(page, "settings.documents.vatNumber")
     await dic.fill("")
     await dic.press("Enter")
     await expect(
@@ -216,22 +218,20 @@ test("the merchant enters only the IČO and types the identity by hand when ARES
   await test.step("the IČO alone fills the name, the sídlo, the DIČ and the register entry", async () => {
     await fillInlineField(
       page,
-      field(page, "settings.documents.ico"),
+      field(page, "settings.documents.registrationNumber"),
       "25596641"
     )
     await expect(field(page, "settings.documents.legalName")).toHaveValue(
       "Lípa Gastro s.r.o."
     )
-    await expect(field(page, "settings.documents.seatStreet")).toHaveValue(
+    await expect(field(page, "settings.documents.addressLine")).toHaveValue(
       "Dlouhá 12"
     )
-    await expect(field(page, "settings.documents.seatTown")).toHaveValue(
-      "Praha 1"
-    )
-    await expect(field(page, "settings.documents.seatPostalCode")).toHaveValue(
+    await expect(field(page, "settings.documents.city")).toHaveValue("Praha 1")
+    await expect(field(page, "settings.documents.postalCode")).toHaveValue(
       "110 00"
     )
-    await expect(field(page, "settings.documents.dic")).toHaveValue(
+    await expect(field(page, "settings.documents.vatNumber")).toHaveValue(
       "CZ25596641"
     )
     await expect(field(page, "settings.documents.registerEntry")).toHaveValue(
@@ -243,10 +243,10 @@ test("the merchant enters only the IČO and types the identity by hand when ARES
           "{values}",
           [
             "settings.documents.legalName",
-            "settings.documents.seatStreet",
-            "settings.documents.seatTown",
-            "settings.documents.seatPostalCode",
-            "settings.documents.dic",
+            "settings.documents.addressLine",
+            "settings.documents.city",
+            "settings.documents.postalCode",
+            "settings.documents.vatNumber",
             "settings.documents.registerEntry",
           ]
             .map((key) => translate("en", key as TranslationKey))
@@ -260,14 +260,17 @@ test("the merchant enters only the IČO and types the identity by hand when ARES
 
   await test.step("another IČO asks first, clears the first business and finds ARES unreachable", async () => {
     await cutOffAres(page)
-    const ico = field(page, "settings.documents.ico")
+    const ico = field(page, "settings.documents.registrationNumber")
     await ico.fill("73109525")
     await ico.press("Enter")
     const question = page.getByRole("alertdialog")
     await expect(question).toContainText("25596641")
     await question
       .getByRole("button", {
-        name: translate("en", "settings.documents.replaceIco.confirm"),
+        name: translate(
+          "en",
+          "settings.documents.replaceRegistrationNumber.confirm"
+        ),
       })
       .click()
 
@@ -276,7 +279,7 @@ test("the merchant enters only the IČO and types the identity by hand when ARES
     ).toBeVisible()
     await expect(ico).toHaveValue("73109525")
     await expect(field(page, "settings.documents.legalName")).toHaveValue("")
-    await expect(field(page, "settings.documents.dic")).toHaveValue("")
+    await expect(field(page, "settings.documents.vatNumber")).toHaveValue("")
     await expect(missingValues(page)).toContainText(
       translate("en", "settings.documents.registerEntry")
     )
@@ -290,17 +293,17 @@ test("the merchant enters only the IČO and types the identity by hand when ARES
     )
     await fillInlineField(
       page,
-      field(page, "settings.documents.seatStreet"),
+      field(page, "settings.documents.addressLine"),
       "č.p. 10"
     )
     await fillInlineField(
       page,
-      field(page, "settings.documents.seatTown"),
+      field(page, "settings.documents.city"),
       "Dubová Lhota"
     )
     await fillInlineField(
       page,
-      field(page, "settings.documents.seatPostalCode"),
+      field(page, "settings.documents.postalCode"),
       "395 01"
     )
     await page.getByRole("button", { name: soleTraderRegisterEntry }).click()

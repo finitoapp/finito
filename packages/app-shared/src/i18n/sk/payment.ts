@@ -33,13 +33,13 @@ export const skPayment = {
     "ARES nepozná firmu s týmto IČO. Odberateľa vyplňte sami.",
   "paymentDetail.taxDocument.buyer.aresUnreachable":
     "ARES sa nepodarilo načítať. Odberateľa vyplňte sami.",
-  "paymentDetail.taxDocument.buyer.dic": "DIČ (nepovinné)",
-  "paymentDetail.taxDocument.buyer.ico": "IČO (nepovinné)",
-  "paymentDetail.taxDocument.buyer.icoDescription":
+  "paymentDetail.taxDocument.buyer.vatNumber": "DIČ (nepovinné)",
+  "paymentDetail.taxDocument.buyer.registrationNumber": "IČO (nepovinné)",
+  "paymentDetail.taxDocument.buyer.registrationNumberDescription":
     "Odberateľ sa doplní z ARES. IČO sa netlačí.",
   "paymentDetail.taxDocument.buyer.name": "Obchodné meno alebo meno",
   "paymentDetail.taxDocument.buyer.save": "Uložiť odberateľa",
-  "paymentDetail.taxDocument.buyer.seat": "Sídlo",
+  "paymentDetail.taxDocument.buyer.address": "Sídlo",
   "paymentDetail.taxDocument.buyer.title": "Odberateľ",
   "paymentDetail.taxDocument.cancel": "Zrušiť tento doklad",
   "paymentDetail.taxDocument.twoNotCancellable":

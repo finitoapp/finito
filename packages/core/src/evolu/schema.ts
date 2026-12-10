@@ -59,6 +59,7 @@ import {
   eetSaleConfirmation,
   eetSettings,
 } from "../modules/eet/eet.ts"
+import { establishment } from "../modules/establishment/establishment.ts"
 import {
   fioPlugin,
   fioPluginIndexes,
@@ -69,6 +70,7 @@ import { item, itemIndexes } from "../modules/item/item.ts"
 import {
   documentImage,
   legalEntity,
+  legalEntityCz,
 } from "../modules/legal-entity/legal-entity.ts"
 import {
   monetaPlugin,
@@ -170,6 +172,8 @@ export const AppSchema = {
   catalogItem,
   item,
   legalEntity,
+  legalEntityCz,
+  establishment,
   documentImage,
   taxRate,
   table,

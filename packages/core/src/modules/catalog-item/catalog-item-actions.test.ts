@@ -6,7 +6,7 @@ import {
   completeIdentityAndSwitchDocumentsOn,
   offerDocuments,
   testBusinessIdentity,
-  testDic,
+  testVatNumber,
 } from "../../testing/documents.ts"
 import { createEvoluTest } from "../../testing/evolu.ts"
 import { evoluTestDeps } from "../../testing/evolu-deps.ts"
@@ -803,7 +803,10 @@ describe("catalog item on an account that asks for rates", () => {
     await using run = testCreateRun(evoluTestDeps(testEvolu.evolu))
     await offerDocuments(run, { vatPayer: true })
     await run.orThrow(
-      saveBusinessIdentity({ ...testBusinessIdentity, dic: testDic })
+      saveBusinessIdentity({
+        ...testBusinessIdentity,
+        vatNumber: testVatNumber,
+      })
     )
 
     await run.orThrow(createCatalogItemAtEnd({ ...cake, taxRateId: null }))

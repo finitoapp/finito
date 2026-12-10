@@ -613,8 +613,8 @@ describe("tax document issuing job: where documents are issued", () => {
     const { evolu, evoluOwner } = context.deps
 
     evolu.upsert(
-      "legalEntity",
-      { id: legalEntityId, ico: null },
+      "legalEntityCz",
+      { id: legalEntityId, registrationNumber: null },
       { owner: evoluOwner }
     )
     const paymentId = await settledPayment(context)
@@ -622,7 +622,11 @@ describe("tax document issuing job: where documents are issued", () => {
     expect(await documentsOf(context, paymentId)).toEqual([])
 
     await using run = testCreateRun(context.deps)
-    await run.orThrow(saveBusinessIdentity({ ico: testBusinessIdentity.ico }))
+    await run.orThrow(
+      saveBusinessIdentity({
+        registrationNumber: testBusinessIdentity.registrationNumber,
+      })
+    )
 
     await expect.poll(() => documentsOf(context, paymentId)).toHaveLength(1)
   }, 15_000)
@@ -871,14 +875,17 @@ describe("tax document issuing job: an issued document never changes", () => {
     )
     await run.ok(switchDocumentsOff())
     await run.orThrow(
-      saveBusinessIdentity({ seatStreet: NonEmptyString255("Nová 1") })
+      saveBusinessIdentity({ addressLine: NonEmptyString255("Nová 1") })
     )
     await run.ok(setLegalEntity({ country: "CZ", vatPayer: false }))
 
     expect(await documentsOf(context, paymentId)).toEqual([issued])
     expect(issued?.content).toMatchObject({
       kind: "simplifiedTaxDocument",
-      seller: { seatStreet: "Lipová 12", dic: "CZ25596641" },
+      seller: {
+        address: { addressLine: "Lipová 12" },
+        vatNumber: "CZ25596641",
+      },
       lines: [{ rateName: "Základní" }],
     })
   }, 15_000)
@@ -1086,8 +1093,8 @@ const anotherDeviceEmptiesTheIco = async (context: EetTestContext) => {
   const { evolu, evoluOwner } = context.deps
   await runMutationWithCompletion((options) => {
     evolu.upsert(
-      "legalEntity",
-      { id: legalEntityId, ico: null },
+      "legalEntityCz",
+      { id: legalEntityId, registrationNumber: null },
       { ...options, owner: evoluOwner }
     )
   })
@@ -1205,7 +1212,11 @@ describe("tax document issuing job: staff gives the rate a line lacks", () => {
     expect(await documentsOf(context, paymentId)).toEqual([])
 
     await using run = testCreateRun(context.deps)
-    await run.orThrow(saveBusinessIdentity({ ico: testBusinessIdentity.ico }))
+    await run.orThrow(
+      saveBusinessIdentity({
+        registrationNumber: testBusinessIdentity.registrationNumber,
+      })
+    )
     await runOn(context, context.deviceId, issueDueTaxDocuments())
     expect(await documentsOf(context, paymentId)).toEqual([])
     await runOn(context, phone, issueDueTaxDocuments())
@@ -1242,7 +1253,11 @@ describe("tax document issuing job: staff gives the rate a line lacks", () => {
     )
     evolu.setMutationBackdate(null)
     await using run = testCreateRun(context.deps)
-    await run.orThrow(saveBusinessIdentity({ ico: testBusinessIdentity.ico }))
+    await run.orThrow(
+      saveBusinessIdentity({
+        registrationNumber: testBusinessIdentity.registrationNumber,
+      })
+    )
     await runOn(context, context.deviceId, issueDueTaxDocuments())
     await runOn(context, tablet, issueDueTaxDocuments())
     expect(await documentsOf(context, paymentId)).toEqual([])
@@ -1319,7 +1334,11 @@ describe("tax document issuing job: staff gives the rate a line lacks", () => {
       giveLineRates({ paymentId, lineRates }),
       giveBuyer({
         paymentId,
-        buyer: { name: "Firma a.s.", seat: "Dlouhá 1, Praha", dic: null },
+        buyer: {
+          name: "Firma a.s.",
+          address: "Dlouhá 1, Praha",
+          vatNumber: null,
+        },
       }),
       issueWithoutBuyer(paymentId),
     ]) {
@@ -1366,8 +1385,8 @@ describe("tax document issuing job: staff gives the rate a line lacks", () => {
 describe("tax document issuing job: the buyer above 10 000 Kč", () => {
   const firma = {
     name: "Firma a.s.",
-    seat: "Dlouhá 1, 110 00 Praha 1",
-    dic: "CZ12345678",
+    address: "Dlouhá 1, 110 00 Praha 1",
+    vatNumber: "CZ12345678",
   }
 
   const settledAboveTheLimit = async (
@@ -1454,23 +1473,23 @@ describe("tax document issuing job: the buyer above 10 000 Kč", () => {
       fetch: async (input: RequestInfo | URL) =>
         (await ares.fetch(input)) ?? new Response("offline", { status: 503 }),
     })
-    const ico = Ico("88403173")
+    const registrationNumber = Ico("88403173")
     const registered = registeredBuyer(
-      await lookup.orThrow(lookUpAresIdentity(ico))
+      await lookup.orThrow(lookUpAresIdentity(registrationNumber))
     )
     const filledForm = {
-      ico,
+      registrationNumber,
       name: registered.name ?? "",
-      seat: registered.seat ?? "",
-      dic: registered.dic,
+      address: registered.address ?? "",
+      vatNumber: registered.vatNumber,
     }
 
     await runOn(context, phone, giveBuyer({ paymentId, buyer: filledForm }))
 
     const saved = {
       name: "Firma a.s.",
-      seat: "Dlouhá 1, 110 00 Praha 1",
-      dic: "CZ88403173",
+      address: "Dlouhá 1, 110 00 Praha 1",
+      vatNumber: "CZ88403173",
     }
     expect((await inputOf(context, paymentId))?.buyer).toEqual(saved)
     expect((await documentsOf(context, paymentId))[0]?.content?.buyer).toEqual(
@@ -1489,7 +1508,11 @@ describe("tax document issuing job: the buyer above 10 000 Kč", () => {
     await runOn(context, tablet, issueWithoutBuyer(paymentId))
     evolu.setMutationBackdate(null)
     await using run = testCreateRun(context.deps)
-    await run.orThrow(saveBusinessIdentity({ ico: testBusinessIdentity.ico }))
+    await run.orThrow(
+      saveBusinessIdentity({
+        registrationNumber: testBusinessIdentity.registrationNumber,
+      })
+    )
     await runOn(context, context.deviceId, issueDueTaxDocuments())
     await runOn(context, tablet, issueDueTaxDocuments())
     expect(await documentsOf(context, paymentId)).toEqual([])
@@ -1539,8 +1562,8 @@ describe("tax document issuing job: the buyer above 10 000 Kč", () => {
           paymentId,
           buyer: {
             name: "Jiná firma s.r.o.",
-            seat: "Krátká 2, Brno",
-            dic: null,
+            address: "Krátká 2, Brno",
+            vatNumber: null,
           },
         })
       )
@@ -2167,7 +2190,11 @@ describe("tax document issuing job: staff names the items of a part payment", ()
     await inputArrivesBySync(context, transfer, tabletNamed)
     evolu.setMutationBackdate(null)
     await using run = testCreateRun(context.deps)
-    await run.orThrow(saveBusinessIdentity({ ico: testBusinessIdentity.ico }))
+    await run.orThrow(
+      saveBusinessIdentity({
+        registrationNumber: testBusinessIdentity.registrationNumber,
+      })
+    )
     await runOn(context, context.deviceId, issueDueTaxDocuments())
     await runOn(context, tablet, issueDueTaxDocuments())
     expect(await documentsOf(context, transfer)).toEqual([])
@@ -2558,7 +2585,11 @@ describe("tax document issuing job: another device issues at staff's press", () 
     await runOn(context, phone, issueDueTaxDocuments(), phoneSaw)
     context.clock.advance(minutes(30))
     await using run = testCreateRun(context.deps)
-    await run.orThrow(saveBusinessIdentity({ ico: testBusinessIdentity.ico }))
+    await run.orThrow(
+      saveBusinessIdentity({
+        registrationNumber: testBusinessIdentity.registrationNumber,
+      })
+    )
     await runOn(context, phone, issueDueTaxDocuments(), phoneSaw)
 
     context.clock.advance(seconds(59))
@@ -2792,14 +2823,14 @@ describe("tax document issuing job: its trigger", () => {
 
     evolu.setMutationBackdate(hourAgo)
     await run.orThrow(
-      saveBusinessIdentity({ seatTown: NonEmptyString255("Praha") })
+      saveBusinessIdentity({ city: NonEmptyString255("Praha") })
     )
     evolu.setMutationBackdate(null)
 
     await expect
       .poll(() => evolu.loadQuery(taxDocumentTriggerQuery))
-      .toMatchObject([{ seatTown: "Praha" }])
-    expect(before).toMatchObject({ seatTown: "Brno", claimCount: 1 })
+      .toMatchObject([{ city: "Praha" }])
+    expect(before).toMatchObject({ city: "Brno", claimCount: 1 })
   }, 15_000)
 
   test("moves when a document input arrives by sync, also with a timestamp older than the latest change", async () => {
@@ -3256,8 +3287,8 @@ describe("tax document issuing job: corrective documents", () => {
         paymentId,
         buyer: {
           name: "Firma a.s.",
-          seat: "Dlouhá 1, 110 00 Praha 1",
-          dic: null,
+          address: "Dlouhá 1, 110 00 Praha 1",
+          vatNumber: null,
         },
       })
     )
@@ -3311,14 +3342,14 @@ describe("tax document issuing job: corrective documents", () => {
     await runOn(context, context.deviceId, issueTaxDocument(paymentId))
     await using run = testCreateRun(context.deps)
     await run.orThrow(
-      saveBusinessIdentity({ seatStreet: NonEmptyString255("Nová 1") })
+      saveBusinessIdentity({ addressLine: NonEmptyString255("Nová 1") })
     )
 
     await refundOneCroissant(context, paymentId, phone)
     await runOn(context, phone, issueDueTaxDocuments())
 
     expect(await correctionsOf(context, paymentId)).toMatchObject([
-      { content: { seller: { seatStreet: "Lipová 12" } } },
+      { content: { seller: { address: { addressLine: "Lipová 12" } } } },
     ])
   }, 15_000)
 
@@ -4026,8 +4057,8 @@ describe("tax document issuing job: money above the goods comes back once", () =
 describe("tax document issuing job: a tax document after a receipt without a buyer", () => {
   const firma = {
     name: "Firma a.s.",
-    seat: "Dlouhá 1, 110 00 Praha 1",
-    dic: "CZ12345678",
+    address: "Dlouhá 1, 110 00 Praha 1",
+    vatNumber: "CZ12345678",
   }
   const sixDays = 6 * 24 * 60 * 60 * 1000
 

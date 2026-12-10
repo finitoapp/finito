@@ -1103,21 +1103,19 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.documents.legalName": "Tên doanh nghiệp hoặc họ tên",
   "settings.documents.legalNameAddition":
     "Phần bổ sung cho tên (không bắt buộc)",
-  "settings.documents.seatStreet": "Đường và số nhà",
-  "settings.documents.seatTown": "Thành phố",
-  "settings.documents.seatPostalCode": "Mã bưu chính",
-  "settings.documents.ico": "IČO",
-  "settings.documents.dic": "DIČ",
+  "settings.documents.addressLine": "Đường và số nhà",
+  "settings.documents.city": "Thành phố",
+  "settings.documents.postalCode": "Mã bưu chính",
+  "settings.documents.registrationNumber": "Mã số doanh nghiệp (IČO)",
+  "settings.documents.vatNumber": "Mã số VAT (DIČ)",
   "settings.documents.registerEntry": "Thông tin đăng ký",
   "settings.documents.registerEntryDescription":
     "Được in trên mọi chứng từ. Công ty ghi tòa án, phần và số hồ sơ, ví dụ “C 123456 vedená u Městského soudu v Praze”. Hộ kinh doanh cá thể ghi sổ đăng ký nơi mình được ghi nhận.",
   "settings.documents.soleTrader": "Bạn là hộ kinh doanh cá thể? Điền:",
-  "settings.documents.establishmentAddress":
-    "Địa chỉ cơ sở kinh doanh (không bắt buộc)",
   "settings.documents.textInvalid": "Nhập tối đa 255 ký tự.",
-  "settings.documents.icoInvalid":
+  "settings.documents.registrationNumberInvalid":
     "IČO này không hợp lệ. IČO có 8 chữ số và chữ số cuối là số kiểm tra.",
-  "settings.documents.dicInvalid":
+  "settings.documents.vatNumberInvalid":
     "DIČ bắt đầu bằng CZ, theo sau là 8 đến 10 chữ số.",
   "settings.documents.missing": "Còn thiếu: {values}",
   "settings.documents.switch": "Xuất chứng từ thuế",
@@ -1130,19 +1128,19 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.documents.fillInFirst": "Hãy điền phần còn thiếu trước.",
   "settings.documents.switchOffFirst":
     "Hãy tắt chứng từ trước. Khi đang bật, mọi thông tin in trên chứng từ phải được điền đầy đủ.",
-  "settings.documents.dicMissing":
+  "settings.documents.vatNumberMissing":
     "Thiếu DIČ. Hãy điền trước khi đánh dấu doanh nghiệp là người nộp VAT.",
   "settings.documents.switchOffToChange":
     "Hãy tắt chứng từ trước. Chỉ doanh nghiệp Séc tính bằng CZK mới xuất chứng từ.",
-  "settings.documents.switchOffToChangeIco":
+  "settings.documents.switchOffToChangeRegistrationNumber":
     "Hãy tắt chứng từ trước. Khi chứng từ đang bật, IČO được giữ nguyên.",
-  "settings.documents.icoKept": "IČO vẫn giữ như cũ.",
-  "settings.documents.replaceIco.title": "Đổi IČO?",
-  "settings.documents.replaceIco.description":
-    "Tên, trụ sở, DIČ và thông tin đăng ký thuộc về doanh nghiệp có IČO {ico}. Chúng sẽ bị xóa.",
-  "settings.documents.replaceIco.confirm": "Đổi và xóa",
-  "settings.documents.replaceIco.cancel": "Giữ nguyên",
-  "settings.documents.icoFromEetCertificate":
+  "settings.documents.registrationNumberKept": "IČO vẫn giữ như cũ.",
+  "settings.documents.replaceRegistrationNumber.title": "Đổi IČO?",
+  "settings.documents.replaceRegistrationNumber.description":
+    "Tên, trụ sở, DIČ và thông tin đăng ký thuộc về doanh nghiệp có IČO {registrationNumber}. Chúng sẽ bị xóa.",
+  "settings.documents.replaceRegistrationNumber.confirm": "Đổi và xóa",
+  "settings.documents.replaceRegistrationNumber.cancel": "Giữ nguyên",
+  "settings.documents.registrationNumberFromEetCertificate":
     "IČO lấy từ chứng chỉ EET của bạn.",
   "settings.documents.aresReading": "Đang đọc doanh nghiệp từ ARES…",
   "settings.documents.aresFilled":
@@ -1164,6 +1162,12 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.documents.imageChoose": "Chọn hình ảnh",
   "settings.documents.imageReplace": "Thay hình ảnh",
   "settings.documents.imageRemove": "Xóa hình ảnh",
+  "settings.establishment.title": "Cơ sở kinh doanh",
+  "settings.establishment.description":
+    "Nơi khách hàng mua hàng. Chứng từ in địa chỉ này khi nó khác với trụ sở.",
+  "settings.establishment.addressLine": "Đường và số nhà",
+  "settings.establishment.city": "Thành phố",
+  "settings.establishment.postalCode": "Mã bưu chính",
   "settings.paymentAccounts.default": "Mặc định",
   "settings.paymentAccounts.experimental": "Thử nghiệm",
   "settings.paymentAccounts.method.cashRegister": "Tiền mặt",

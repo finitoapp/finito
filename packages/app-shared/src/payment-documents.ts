@@ -8,6 +8,7 @@ import {
   eetReversalsByPaymentIdQuery,
   eetSalesByPaymentIdQuery,
 } from "@payky/core/modules/eet/eet-queries"
+import { establishmentQuery } from "@payky/core/modules/establishment/establishment-queries"
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import type { RefundId } from "@payky/core/modules/refund/refund-types"
@@ -65,6 +66,7 @@ export const paymentDocumentsQueries = (paymentId: PaymentId) =>
     eetSalesByPaymentIdQuery(paymentId),
     eetReversalsByPaymentIdQuery(paymentId),
     legalEntityQuery,
+    establishmentQuery,
     settingsQuery,
     taxRatesQuery,
     devicesQuery,

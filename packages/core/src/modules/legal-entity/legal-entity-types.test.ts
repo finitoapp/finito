@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest"
 
-import { DicSchema, IcoSchema } from "./legal-entity-types.ts"
+import { IcoSchema, VatNumberSchema } from "./legal-entity-types.ts"
 
 describe("IcoSchema", () => {
   test("accepts 8 digits whose last one is the mod-11 check digit", () => {
@@ -26,16 +26,16 @@ describe("IcoSchema", () => {
 
 describe("DicSchema", () => {
   test("accepts CZ followed by 8 to 10 digits", () => {
-    expect(DicSchema.safeParse("CZ25596641").success).toBe(true)
-    expect(DicSchema.safeParse("CZ9999999999").success).toBe(true)
+    expect(VatNumberSchema.safeParse("CZ25596641").success).toBe(true)
+    expect(VatNumberSchema.safeParse("CZ9999999999").success).toBe(true)
   })
 
   test("refuses a value without the country prefix", () => {
-    expect(DicSchema.safeParse("25596641").success).toBe(false)
+    expect(VatNumberSchema.safeParse("25596641").success).toBe(false)
   })
 
   test("refuses fewer than 8 or more than 10 digits", () => {
-    expect(DicSchema.safeParse("CZ2559664").success).toBe(false)
-    expect(DicSchema.safeParse("CZ25596641123").success).toBe(false)
+    expect(VatNumberSchema.safeParse("CZ2559664").success).toBe(false)
+    expect(VatNumberSchema.safeParse("CZ25596641123").success).toBe(false)
   })
 })

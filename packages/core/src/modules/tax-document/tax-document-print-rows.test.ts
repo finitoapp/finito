@@ -55,13 +55,11 @@ const seller = {
   publicName: "Kavárna U Lípy",
   legalName: "Lípa Gastro s.r.o.",
   legalNameAddition: null,
-  seatStreet: "Dlouhá 12",
-  seatTown: "Praha 1",
-  seatPostalCode: "110 00",
-  ico: "25596641",
-  dic: "CZ25596641",
-  registerEntry: "C 123456 vedená u Městského soudu v Praze",
+  address: { addressLine: "Dlouhá 12", city: "Praha 1", postalCode: "110 00" },
   establishmentAddress: null,
+  registrationNumber: "25596641",
+  vatNumber: "CZ25596641",
+  registerEntry: "C 123456 vedená u Městského soudu v Praze",
 }
 
 const line = (
@@ -91,7 +89,14 @@ const recapRow = (
 ) => ({ ratePercentage, rateName: "Sazba", base, tax, total })
 
 const paidByTransferTheNextDay = testDocumentContent({
-  seller: { ...seller, establishmentAddress: "Náměstí 3, Brno" },
+  seller: {
+    ...seller,
+    establishmentAddress: {
+      addressLine: "Náměstí 3",
+      city: "Brno",
+      postalCode: "602 00",
+    },
+  },
   suppliedOn: "2027-03-14",
   tip: 1_000,
   paid: 16_500,
@@ -124,7 +129,7 @@ const nonPayersReceipt = testNonPayerDocumentContent({
   seller: {
     ...seller,
     legalName: "Jana Lípová",
-    dic: null,
+    vatNumber: null,
     registerEntry: "Fyzická osoba zapsaná v živnostenském rejstříku",
   },
   number: "M3T8-2027-000017",
@@ -144,8 +149,8 @@ const dinnerWithItsBuyer = testDocumentContent({
   issuedAtTime: "22:10",
   buyer: {
     name: "Firma a.s.",
-    seat: "Dlouhá 1, 110 00 Praha 1",
-    dic: "CZ12345678",
+    address: "Dlouhá 1, 110 00 Praha 1",
+    vatNumber: "CZ12345678",
   },
   lines: [
     {
@@ -439,7 +444,8 @@ describe("documentPrintRows", () => {
         DIČ: CZ25596641
   C 123456 vedená u Městského
          soudu v Praze
-  Provozovna: Náměstí 3, Brno
+ Provozovna: Náměstí 3, 602 00
+              Brno
 --------------------------------
        Doklad o zaplacení
    Zjednodušený daňový doklad

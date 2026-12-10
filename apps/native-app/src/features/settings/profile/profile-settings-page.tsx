@@ -18,6 +18,7 @@ import {
 import { setFiatCurrency } from "@payky/core/modules/app-settings/app-settings-actions"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
 import { getFiatCurrency } from "@payky/core/modules/app-settings/app-settings-utils"
+import { establishmentQuery } from "@payky/core/modules/establishment/establishment-queries"
 import {
   setGuardedLegalEntity,
   setLegalEntityPublicName,
@@ -79,6 +80,7 @@ import { pickProfilePicture } from "../../../platform/pick-profile-picture"
 import { fontSize, radius } from "../../../theme/tokens.ts"
 import { AccountAvatar } from "../account-avatar.tsx"
 import { DocumentsSection } from "./documents-section.tsx"
+import { EstablishmentSection } from "./establishment-section.tsx"
 
 /**
  * The business's profile in cards, as what is public and what is not:
@@ -317,7 +319,11 @@ function ProfileEditor({
   )
 }
 
-const settingsPageQueries = [legalEntityQuery, settingsQuery]
+const settingsPageQueries = [
+  legalEntityQuery,
+  settingsQuery,
+  establishmentQuery,
+]
 
 /**
  * Country, accounting currency and VAT status, as web's
@@ -443,9 +449,12 @@ function DocumentsSectionWhereOffered() {
 
   return legalEntity !== undefined &&
     documentsAreOffered(legalEntity, settings) ? (
-    <DocumentsSection
-      legalEntity={legalEntity}
-      issuesDocuments={issuesDocuments(legalEntity, settings)}
-    />
+    <>
+      <DocumentsSection
+        legalEntity={legalEntity}
+        issuesDocuments={issuesDocuments(legalEntity, settings)}
+      />
+      <EstablishmentSection />
+    </>
   ) : null
 }

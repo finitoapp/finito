@@ -31,13 +31,14 @@ export const enPayment = {
     "ARES knows no business with this IČO. Type the buyer yourself.",
   "paymentDetail.taxDocument.buyer.aresUnreachable":
     "ARES could not be read. Type the buyer yourself.",
-  "paymentDetail.taxDocument.buyer.dic": "DIČ (optional)",
-  "paymentDetail.taxDocument.buyer.ico": "IČO (optional)",
-  "paymentDetail.taxDocument.buyer.icoDescription":
+  "paymentDetail.taxDocument.buyer.vatNumber": "VAT number (DIČ, optional)",
+  "paymentDetail.taxDocument.buyer.registrationNumber":
+    "Company ID (IČO, optional)",
+  "paymentDetail.taxDocument.buyer.registrationNumberDescription":
     "The buyer fills in from ARES. The IČO is not printed.",
   "paymentDetail.taxDocument.buyer.name": "Registered name",
   "paymentDetail.taxDocument.buyer.save": "Save the buyer",
-  "paymentDetail.taxDocument.buyer.seat": "Registered office",
+  "paymentDetail.taxDocument.buyer.address": "Registered office",
   "paymentDetail.taxDocument.buyer.title": "Buyer",
   "paymentDetail.taxDocument.cancel": "Cancel this document",
   "paymentDetail.taxDocument.twoNotCancellable":

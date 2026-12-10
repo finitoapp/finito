@@ -26,11 +26,11 @@ currency is CZK (`documentsAreOffered`). No experimental feature stands in
 front of it, and Finito's developer page has no switch for it.
 
 One layer stands between an account and its documents: the documents switch,
-`legalEntity.documentsIssuedFrom`, a moment where `null` is off, switched in
+`legalEntityCz.documentsIssuedFrom` (`business-identity/0005`), a moment where `null` is off, switched in
 the documents section of the Business page in both apps.
 
 The switch turns on only while the identity is complete
-(`business-identity/0001`) and records the moment it was turned on. Turning
+(`business-identity/0005`) and records the moment it was turned on. Turning
 it off clears the moment, and turning it on again records a new one. A
 second press while it is on keeps the earlier moment.
 

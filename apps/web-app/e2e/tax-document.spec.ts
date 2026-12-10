@@ -240,17 +240,18 @@ test("a VAT payer's 12 400 Kč payment waits for its buyer, entered by its IČO,
   })
 
   await test.step("the IČO alone fills the buyer from the register, and saving it issues the document", async () => {
-    await buyerField(page, "paymentDetail.taxDocument.buyer.ico").fill(
-      "88403173"
-    )
+    await buyerField(
+      page,
+      "paymentDetail.taxDocument.buyer.registrationNumber"
+    ).fill("88403173")
     await expect(
       buyerField(page, "paymentDetail.taxDocument.buyer.name")
     ).toHaveValue("Firma a.s.")
     await expect(
-      buyerField(page, "paymentDetail.taxDocument.buyer.seat")
+      buyerField(page, "paymentDetail.taxDocument.buyer.address")
     ).toHaveValue("Dlouhá 1, 110 00 Praha 1")
     await expect(
-      buyerField(page, "paymentDetail.taxDocument.buyer.dic")
+      buyerField(page, "paymentDetail.taxDocument.buyer.vatNumber")
     ).toHaveValue("CZ88403173")
     await documentCard(page)
       .getByRole("button", {
@@ -360,7 +361,10 @@ async function chargeTwoWeddingMenusAndIssueWithoutABuyer(
 
 async function issueTheTaxDocumentForFirma(page: Page): Promise<void> {
   await issueATaxDocumentButton(page).click()
-  await buyerField(page, "paymentDetail.taxDocument.buyer.ico").fill("88403173")
+  await buyerField(
+    page,
+    "paymentDetail.taxDocument.buyer.registrationNumber"
+  ).fill("88403173")
   await expect(
     buyerField(page, "paymentDetail.taxDocument.buyer.name")
   ).toHaveValue("Firma a.s.")

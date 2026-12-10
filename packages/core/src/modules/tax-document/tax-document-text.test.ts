@@ -86,8 +86,8 @@ describe("documentText", () => {
       kind: "fullTaxDocument",
       buyer: {
         name: "Firma a.s.",
-        seat: "Dlouhá 1, 110 00 Praha 1",
-        dic: null,
+        address: "Dlouhá 1, 110 00 Praha 1",
+        vatNumber: null,
       },
       lines: espressoAndCroissants.lines.map((line) => ({
         ...line,
@@ -207,7 +207,11 @@ describe("documentText", () => {
         publicName: null,
         legalName: "Jana Lípová",
         legalNameAddition: "kavárna",
-        establishmentAddress: "Náměstí 3, Brno",
+        establishmentAddress: {
+          addressLine: "Náměstí 3",
+          city: "Brno",
+          postalCode: "602 00",
+        },
       },
       overpayment: 4_500,
       paid: 20_000,
@@ -220,7 +224,7 @@ describe("documentText", () => {
       "IČO: 25596641",
       "DIČ: CZ25596641",
       "C 123456 vedená u Městského soudu v Praze",
-      "Provozovna: Náměstí 3, Brno",
+      "Provozovna: Náměstí 3, 602 00 Brno",
     ])
     expect(transfer.facts).toContainEqual({
       label: "DUZP",

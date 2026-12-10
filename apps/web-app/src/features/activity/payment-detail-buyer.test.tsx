@@ -76,8 +76,8 @@ vi.mock("@/hooks/use-translation.ts", () => ({
 
 const firma = {
   name: "Firma a.s.",
-  seat: "Dlouhá 1, 110 00 Praha 1",
-  dic: "CZ88403173",
+  address: "Dlouhá 1, 110 00 Praha 1",
+  vatNumber: "CZ88403173",
 }
 
 describe("PaymentDetailBuyer", () => {
@@ -234,8 +234,8 @@ describe("PaymentDetailBuyer", () => {
 
   const valuesOfTheForm = () => ({
     name: field("paymentDetail.taxDocument.buyer.name").value,
-    seat: field("paymentDetail.taxDocument.buyer.seat").value,
-    dic: field("paymentDetail.taxDocument.buyer.dic").value,
+    address: field("paymentDetail.taxDocument.buyer.address").value,
+    vatNumber: field("paymentDetail.taxDocument.buyer.vatNumber").value,
   })
 
   const type = async (label: string, value: string) => {
@@ -250,7 +250,7 @@ describe("PaymentDetailBuyer", () => {
   }
 
   const typeIco = async (ico: string) => {
-    await type("paymentDetail.taxDocument.buyer.ico", ico)
+    await type("paymentDetail.taxDocument.buyer.registrationNumber", ico)
     await act(async () => {
       await vi.waitFor(() =>
         expect(container.textContent).not.toContain(
@@ -318,8 +318,8 @@ describe("PaymentDetailBuyer", () => {
     await typeIco("59952890")
     expect(valuesOfTheForm()).toEqual({
       name: "Javor Catering s.r.o.",
-      seat: "Javorová 7, 602 00 Brno",
-      dic: "CZ59952890",
+      address: "Javorová 7, 602 00 Brno",
+      vatNumber: "CZ59952890",
     })
     await typeIco("88403173")
     expect(valuesOfTheForm()).toEqual(firma)
@@ -329,8 +329,8 @@ describe("PaymentDetailBuyer", () => {
 
     expect(valuesOfTheForm()).toEqual({
       name: "Firma, pobočka Brno",
-      seat: "Javorová 7, 602 00 Brno",
-      dic: "CZ59952890",
+      address: "Javorová 7, 602 00 Brno",
+      vatNumber: "CZ59952890",
     })
   })
 
@@ -340,7 +340,7 @@ describe("PaymentDetailBuyer", () => {
     form.register.answersOnlyAfter = new Promise<void>((resolve) => {
       answer = resolve
     })
-    await type("paymentDetail.taxDocument.buyer.ico", "59952890")
+    await type("paymentDetail.taxDocument.buyer.registrationNumber", "59952890")
 
     form.register.answersOnlyAfter = null
     await typeIco("88403173")
@@ -355,7 +355,7 @@ describe("PaymentDetailBuyer", () => {
       "paymentDetail.taxDocument.buyer.aresFilled"
     )
     await typeIco("")
-    expect(valuesOfTheForm()).toEqual({ name: "", seat: "", dic: "" })
+    expect(valuesOfTheForm()).toEqual({ name: "", address: "", vatNumber: "" })
   })
 
   test("a replaced IČO the register does not answer leaves empty what the first lookup filled, and says ARES could not be read", async () => {
@@ -365,7 +365,7 @@ describe("PaymentDetailBuyer", () => {
     form.register.answers = false
     await typeIco("88403173")
 
-    expect(valuesOfTheForm()).toEqual({ name: "", seat: "", dic: "" })
+    expect(valuesOfTheForm()).toEqual({ name: "", address: "", vatNumber: "" })
     expect(container.textContent).toContain(
       "paymentDetail.taxDocument.buyer.aresUnreachable"
     )
@@ -379,13 +379,17 @@ describe("PaymentDetailBuyer", () => {
       "paymentDetail.taxDocument.buyer.aresUnreachable"
     )
     await type("paymentDetail.taxDocument.buyer.name", "Firma a.s.")
-    await type("paymentDetail.taxDocument.buyer.seat", "Dlouhá 1, Praha")
+    await type("paymentDetail.taxDocument.buyer.address", "Dlouhá 1, Praha")
     await press("paymentDetail.taxDocument.buyer.save")
 
     await vi.waitFor(async () =>
       expect(await form.documentsOf()).toMatchObject([
         {
-          buyer: { name: "Firma a.s.", seat: "Dlouhá 1, Praha", dic: null },
+          buyer: {
+            name: "Firma a.s.",
+            address: "Dlouhá 1, Praha",
+            vatNumber: null,
+          },
         },
       ])
     )

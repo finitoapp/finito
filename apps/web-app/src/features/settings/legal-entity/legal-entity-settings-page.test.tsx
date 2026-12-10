@@ -1,3 +1,4 @@
+import { establishmentQuery } from "@payky/core/modules/establishment/establishment-queries"
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
 import { renderToStaticMarkup } from "react-dom/server"
 import { beforeEach, describe, expect, it, vi } from "vitest"
@@ -7,13 +8,12 @@ import { LegalEntitySettingsPage } from "./legal-entity-settings-page.tsx"
 const identity = {
   legalName: "Lípa Gastro s.r.o.",
   legalNameAddition: null,
-  seatStreet: "Lipová 12",
-  seatTown: "Brno",
-  seatPostalCode: "602 00",
-  ico: "25596641",
-  dic: null,
+  addressLine: "Lipová 12",
+  city: "Brno",
+  postalCode: "602 00",
+  registrationNumber: "25596641",
+  vatNumber: null,
   registerEntry: "C 123456 vedená u Městského soudu v Praze",
-  establishmentAddress: null,
 }
 
 const state = vi.hoisted(() => ({
@@ -35,8 +35,12 @@ vi.mock("@/hooks/use-locale.ts", () => ({ useLocale: () => "cs-CZ" }))
 vi.mock("@/hooks/use-app-run.ts", () => ({ useAppRun: () => vi.fn() }))
 vi.mock("@/hooks/use-run-toast.ts", () => ({ useRunToast: () => vi.fn() }))
 vi.mock("@/hooks/use-evolu-query.ts", () => ({
+  usePreloadEvoluQueries: () => undefined,
   useEvoluQuery: (query: unknown) => ({
-    data: [query === legalEntityQuery ? state.legalEntity : state.settings],
+    data:
+      query === establishmentQuery
+        ? []
+        : [query === legalEntityQuery ? state.legalEntity : state.settings],
   }),
 }))
 vi.mock("@/features/shared/use-documents-overview.ts", () => ({
@@ -83,12 +87,22 @@ describe("LegalEntitySettingsPage", () => {
     expect(renderPage()).not.toContain("settings.documents")
   })
 
+  it("shows the establishment section beside the documents section, and neither where documents are not offered", () => {
+    expect(renderPage()).toContain("settings.establishment.title")
+
+    state.legalEntity = { ...state.legalEntity, country: "SK" }
+
+    expect(renderPage()).not.toContain("settings.establishment")
+  })
+
   it("lists the DIČ a VAT payer has not filled and keeps the switch off", () => {
     state.legalEntity = { ...state.legalEntity, vatPayer: 1 }
 
     const page = renderPage()
 
-    expect(page).toContain("settings.documents.missing settings.documents.dic")
+    expect(page).toContain(
+      "settings.documents.missing settings.documents.vatNumber"
+    )
     expect(documentsSwitch(page)).toContain('aria-disabled="true"')
   })
 
@@ -99,7 +113,7 @@ describe("LegalEntitySettingsPage", () => {
   it("says documents wait while a synced edit left the identity incomplete", () => {
     state.legalEntity = {
       ...state.legalEntity,
-      seatTown: null,
+      city: null,
       documentsIssuedFrom: new Date(2027, 2, 15, 9, 5).getTime(),
     }
 

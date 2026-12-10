@@ -188,9 +188,11 @@ describe("paymentDocumentNotices", () => {
     expect(
       notices({
         type: "waits",
-        wait: { reason: "identity", missing: ["ico", "seatTown"] },
+        wait: { reason: "identity", missing: ["registrationNumber", "city"] },
       })
-    ).toEqual(["The document waits for the business identity: IČO, Town."])
+    ).toEqual([
+      "The document waits for the business identity: Company ID (IČO), Town.",
+    ])
   })
 
   test("says what else a document waits for and that it must be issued outside the app", () => {

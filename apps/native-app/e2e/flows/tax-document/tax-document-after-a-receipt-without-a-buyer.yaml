@@ -79,11 +79,11 @@ tags: [tax-document, receipt-printer]
 - runFlow:
     file: ../../subflows/scroll-to-label.yaml
     env:
-      LABEL: ${output.t["paymentDetail.taxDocument.buyer.ico"]}
+      LABEL: ${output.t["paymentDetail.taxDocument.buyer.registrationNumber"]}
 - runFlow:
     file: ../../subflows/fill-input.yaml
     env:
-      LABEL: ${output.t["paymentDetail.taxDocument.buyer.ico"]}
+      LABEL: ${output.t["paymentDetail.taxDocument.buyer.registrationNumber"]}
       VALUE: "88403173"
 - runFlow:
     when:

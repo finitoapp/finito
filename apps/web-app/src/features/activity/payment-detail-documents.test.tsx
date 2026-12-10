@@ -61,6 +61,7 @@ const [
   salesQuery,
   reversalsQuery,
   legalEntityQuery,
+  establishmentQuery,
   settingsQuery,
   taxRatesQuery,
   devicesQuery,
@@ -139,6 +140,10 @@ const show = ({
     [salesQuery, sales],
     [reversalsQuery, reversals],
     [legalEntityQuery, [account.legalEntity]],
+    [
+      establishmentQuery,
+      account.establishment === undefined ? [] : [account.establishment],
+    ],
     [settingsQuery, [account.settings]],
     [taxRatesQuery, account.taxRates],
     [devicesQuery, [{ id: testPhone, name: "Owner's phone" }]],
@@ -401,10 +406,12 @@ describe("PaymentDetailDocuments", () => {
   })
 
   it("names the identity value a document waits for", () => {
-    const card = show({ account: testAccountDocumentFacts({ ico: null }) })
+    const card = show({
+      account: testAccountDocumentFacts({ registrationNumber: null }),
+    })
 
     expect(card).toContain(
-      "paymentDetail.taxDocument.wait.identity settings.documents.ico"
+      "paymentDetail.taxDocument.wait.identity settings.documents.registrationNumber"
     )
     expect(card).not.toContain(outsideApp)
   })
@@ -434,10 +441,10 @@ describe("PaymentDetailDocuments", () => {
     for (const text of [
       "paymentDetail.taxDocument.wait.buyer",
       "paymentDetail.taxDocument.dueWithin15Days",
-      "paymentDetail.taxDocument.buyer.ico",
+      "paymentDetail.taxDocument.buyer.registrationNumber",
       "paymentDetail.taxDocument.buyer.name",
-      "paymentDetail.taxDocument.buyer.seat",
-      "paymentDetail.taxDocument.buyer.dic",
+      "paymentDetail.taxDocument.buyer.address",
+      "paymentDetail.taxDocument.buyer.vatNumber",
       "paymentDetail.taxDocument.buyer.save",
       "paymentDetail.taxDocument.withoutBuyer.warning",
       "paymentDetail.taxDocument.withoutBuyer.issue",
@@ -456,8 +463,8 @@ describe("PaymentDetailDocuments", () => {
             kind: "fullTaxDocument",
             buyer: {
               name: "Firma a.s.",
-              seat: "Dlouhá 1, 110 00 Praha 1",
-              dic: "CZ12345678",
+              address: "Dlouhá 1, 110 00 Praha 1",
+              vatNumber: "CZ12345678",
             },
             lines: testDocumentContent().lines.map((line) => ({
               ...line,

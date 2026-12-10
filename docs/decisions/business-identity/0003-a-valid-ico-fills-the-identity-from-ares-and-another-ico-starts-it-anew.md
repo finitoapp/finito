@@ -49,19 +49,20 @@ and set the IČO without seeing each other.
   does an IČO that arrives by sync.
 - Another IČO over a held one, or a cleared IČO, is asked about first and
   clears the name with its addition, the sídlo, the DIČ and the register
-  entry, and is refused while documents are on (`enterIco`). The public
-  name stays: it names the place, not the business. `enterIco` is the one
+  entry, and is refused while documents are on (`enterRegistrationNumber`). The public
+  name stays: it names the place, not the business. `enterRegistrationNumber` is the one
   way to replace a held IČO, since the identity save keeps a held IČO and
   refuses another (`saveBusinessIdentity`).
 - A company that reports to EET in production gets its IČO from the EIČ of
   the certificate `eetSettings.certificateId` names: only `CZ` followed by
   8 digits that pass the IČO check, only those digits, and only into an
-  identity that has never held an IČO (`enterIcoFromEetCertificate`).
+  identity that has never held an IČO (`enterRegistrationNumberFromEetCertificate`).
   `isTestCertificate` is not enough, since a playground file imported by
   hand is stored with it false.
-- `legalEntity.icoEntered` is a true-or-null column that every save writing
-  or clearing an IČO sets, and nothing clears. An identity has held an IČO
-  when it is set or an IČO is present (`hasHeldIco`).
+- `legalEntityCz.registrationNumberEntered` is a true-or-null column that
+  every save writing or clearing an IČO sets, and nothing clears. An identity
+  has held an IČO when it is set (`hasHeldRegistrationNumber`,
+  `business-identity/0005`).
 - A register that does not answer, or holds no business with the IČO, is
   named as such, the IČO is saved and every value stays open to typing.
 - Tests, a demo account and e2e builds answer from `fake-ares.ts`, which
@@ -118,7 +119,6 @@ and set the IČO without seeing each other.
 - `packages/core/src/integrations/ares/ares-client.test.ts > lookUpAresIdentity > fails without an answer after 5 seconds`
 - `packages/core/src/integrations/ares/fake-ares.test.ts > withFakeAres > answers the register from the fake and leaves every other request to the device`
 - `packages/core/src/modules/legal-entity/legal-entity-actions.test.ts > an identity that has held an IČO > has held one from its first IČO and still has once the IČO is cleared`
-- `packages/core/src/modules/legal-entity/legal-entity-actions.test.ts > an identity that has held an IČO > counts an identity typed before it was remembered as having held its IČO, also once the IČO is cleared`
 - `packages/core/src/modules/legal-entity/legal-entity-actions.test.ts > filling the identity from ARES > fills only empty values, in one answer naming them, and offers a value that differs`
 - `packages/core/src/modules/legal-entity/legal-entity-actions.test.ts > filling the identity from ARES > replaces the values when the merchant takes every offer`
 - `packages/core/src/modules/legal-entity/legal-entity-actions.test.ts > filling the identity from ARES > leaves nothing of the first business once another IČO is entered and looked up`

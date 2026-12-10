@@ -30,38 +30,38 @@ tags: [settings]
 - runFlow:
     file: ../../subflows/scroll-to-label.yaml
     env:
-      LABEL: ${output.t["settings.documents.seatStreet"]}
+      LABEL: ${output.t["settings.documents.addressLine"]}
 - runFlow:
     file: ../../subflows/fill-inline.yaml
     env:
-      LABEL: ${output.t["settings.documents.seatStreet"]}
+      LABEL: ${output.t["settings.documents.addressLine"]}
       VALUE: Lipová 12
 - runFlow:
     file: ../../subflows/scroll-to-label.yaml
     env:
-      LABEL: ${output.t["settings.documents.seatTown"]}
+      LABEL: ${output.t["settings.documents.city"]}
 - runFlow:
     file: ../../subflows/fill-inline.yaml
     env:
-      LABEL: ${output.t["settings.documents.seatTown"]}
+      LABEL: ${output.t["settings.documents.city"]}
       VALUE: Brno
 - runFlow:
     file: ../../subflows/scroll-to-label.yaml
     env:
-      LABEL: ${output.t["settings.documents.seatPostalCode"]}
+      LABEL: ${output.t["settings.documents.postalCode"]}
 - runFlow:
     file: ../../subflows/fill-inline.yaml
     env:
-      LABEL: ${output.t["settings.documents.seatPostalCode"]}
+      LABEL: ${output.t["settings.documents.postalCode"]}
       VALUE: 602 00
 - runFlow:
     file: ../../subflows/scroll-to-label.yaml
     env:
-      LABEL: ${output.t["settings.documents.ico"]}
+      LABEL: ${output.t["settings.documents.registrationNumber"]}
 - runFlow:
     file: ../../subflows/fill-inline.yaml
     env:
-      LABEL: ${output.t["settings.documents.ico"]}
+      LABEL: ${output.t["settings.documents.registrationNumber"]}
       VALUE: "43483950"
 - extendedWaitUntil:
     visible: ${output.re(output.t["settings.documents.aresUnknown"])}
@@ -93,7 +93,7 @@ tags: [settings]
     env:
       LABEL: ${output.t["settings.profile.vatPayer"]}
 - extendedWaitUntil:
-    visible: ${output.re(output.t["settings.documents.dicMissing"])}
+    visible: ${output.re(output.t["settings.documents.vatNumberMissing"])}
     timeout: 15000
 - runFlow:
     file: ../../subflows/tap-id.yaml
