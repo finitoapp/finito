@@ -1,6 +1,6 @@
 # 0018 Finito's help center is a set of landing documents
 
-Status: accepted
+Status: superseded by landing/0020
 Date: 2026-12-09
 
 ## Context

@@ -18,19 +18,19 @@ export const enHelp = {
   "landing.help.start": "Getting started",
   "landing.help.selling": "Selling",
   "landing.help.selling.lead":
-    "Selling on bills, tables and the floor plan, items and categories, VAT rates and barcodes.",
+    "Selling by the amount, selling on bills, tables and the floor plan, items and categories, VAT rates and barcodes.",
   "landing.help.payments": "Payments",
   "landing.help.payments.lead":
-    "Bank transfers checked with Fio and MONETA, card payments, bitcoin, tips and refunds.",
+    "Cash, card payments, bank transfers checked with Fio and MONETA, bitcoin, tips and refunds.",
   "landing.help.devices": "Devices and staff",
   "landing.help.devices.lead":
-    "More phones and tablets in your business, the owner's PIN and what staff may do.",
+    "More phones and tablets in your business, the owner's PIN, what staff may do and the receipt printer.",
   "landing.help.reports": "Reports",
   "landing.help.reports.lead":
     "Statistics, cash at the end of the day and payment numbering.",
-  "landing.help.eet": "EET",
+  "landing.help.eet": "EET and receipts",
   "landing.help.eet.lead":
-    "Reporting sales to EET from the app and the cash register certificate.",
+    "Reporting sales to EET from the app, the cash register certificate and the documents customers get.",
   "landing.help.advanced": "Advanced",
   "landing.help.advanced.lead":
     "Several businesses in one app, a demo account to try it out and the AI assistant.",

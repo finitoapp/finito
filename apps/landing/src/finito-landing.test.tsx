@@ -216,6 +216,19 @@ describe("Finito's landing", () => {
     )
   })
 
+  // The help center explains card payments in a guide of its own, which
+  // leads on to the terminal documentation Comgate certifies by
+  // (landing/0020); only the footer links that documentation directly.
+  test("leads to card payments through its own guide, the terminal documentation behind it", () => {
+    const index = renderLandingDocument(template, "cs", "help")
+    const main = index.split("<footer")[0] ?? ""
+    expect(main).toContain('href="/napoveda/platby-kartou"')
+    expect(main).not.toContain('href="/terminal"')
+
+    const guide = renderLandingDocument(template, "en", "help/platby-kartou")
+    expect(guide.split("<footer")[0]).toContain('href="/en/terminal"')
+  })
+
   // Finito's help center (landing/0018): an index, and a document per guide
   // in every language, its date in the sitemap and in its structured data.
   test("serves its help center at finito.fit/napoveda, a page per guide", () => {

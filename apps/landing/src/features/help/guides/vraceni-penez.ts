@@ -10,7 +10,7 @@ const enText = appTexts("en")
 /** Refunds by method, cancelling a waiting payment and discarding a bill. */
 export const vraceniPenez: HelpGuide = {
   category: "payments",
-  updated: "2026-12-09",
+  updated: "2026-12-10",
   related: ["prvni-platba", "nastaveni-eet"],
   content: {
     cs: {
@@ -68,7 +68,7 @@ export const vraceniPenez: HelpGuide = {
             {
               kind: "note",
               tone: "tip",
-              text: `Po položkách vracíte jen platbu účtu, který se platil jednou platbou. Platbu zadanou na klávesnici a rozdělený účet vrátíte částkou. Položka se vrací za cenu po slevě účtu.`,
+              text: `Po položkách vracíte jen platbu účtu, který se platil jednou platbou. Položku prodeje z klávesnice vrátíte také jako položku. Rozdělený účet a prodej z klávesnice bez položky vrátíte částkou. Položka se vrací za cenu po slevě účtu.`,
             },
           ],
         },
@@ -306,7 +306,7 @@ export const vraceniPenez: HelpGuide = {
             {
               kind: "note",
               tone: "tip",
-              text: "Po položkách vraciate len platbu účtu, ktorý sa platil jednou platbou. Platbu zadanú na klávesnici a rozdelený účet vrátite sumou. Položka sa vracia za cenu po zľave účtu.",
+              text: "Po položkách vraciate len platbu účtu, ktorý sa platil jednou platbou. Položku predaja z klávesnice vrátite tiež ako položku. Rozdelený účet a predaj z klávesnice bez položky vrátite sumou. Položka sa vracia za cenu po zľave účtu.",
             },
           ],
         },
@@ -544,7 +544,7 @@ export const vraceniPenez: HelpGuide = {
             {
               kind: "note",
               tone: "tip",
-              text: "Refunding by items works only for the payment of a bill paid in one payment. A keypad payment or a split bill is refunded by amount. An item is refunded at its price after the bill's discount.",
+              text: "Refunding by items works only for the payment of a bill paid in one payment. The item of a keypad sale is refunded as an item too. A split bill, or a keypad sale with no item, is refunded by amount. An item is refunded at its price after the bill's discount.",
             },
           ],
         },

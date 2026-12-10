@@ -17,19 +17,19 @@ export const csHelp = {
   "landing.help.start": "Začínáme",
   "landing.help.selling": "Prodej",
   "landing.help.selling.lead":
-    "Prodej na účty, stoly a plánek, položky a kategorie, sazby DPH a čárové kódy.",
+    "Prodej zadáním částky, prodej na účty, stoly a plánek, položky a kategorie, sazby DPH a čárové kódy.",
   "landing.help.payments": "Platby",
   "landing.help.payments.lead":
-    "Bankovní převody ověřené přes Fio a MONETA, platby kartou, bitcoin, spropitné a vrácení peněz.",
+    "Hotovost, platby kartou, bankovní převody ověřené přes Fio a MONETA, bitcoin, spropitné a vrácení peněz.",
   "landing.help.devices": "Zařízení a obsluha",
   "landing.help.devices.lead":
-    "Další telefony a tablety v podniku, PIN majitele a co smí obsluha.",
+    "Další telefony a tablety v podniku, PIN majitele, co smí obsluha a tiskárna účtenek.",
   "landing.help.reports": "Přehledy",
   "landing.help.reports.lead":
     "Statistiky, hotovost na konci dne a číslování plateb.",
-  "landing.help.eet": "EET",
+  "landing.help.eet": "EET a doklady",
   "landing.help.eet.lead":
-    "Evidence tržeb přímo z aplikace a pokladní certifikát.",
+    "Evidence tržeb přímo z aplikace, pokladní certifikát a doklady pro zákazníky.",
   "landing.help.advanced": "Pokročilé funkce",
   "landing.help.advanced.lead":
     "Více podniků v jedné aplikaci, demo účet na vyzkoušení a AI asistent.",

@@ -14,11 +14,7 @@ import {
   UsersIcon,
 } from "lucide-react"
 import { Fragment, type MouseEvent, useMemo, useState } from "react"
-import {
-  landingPaths,
-  landingSite,
-  landingTerminalPaths,
-} from "@/core/landing-site.ts"
+import { landingPaths, landingSite } from "@/core/landing-site.ts"
 import { fillLandingCopy } from "@/core/landing-sites.ts"
 import {
   type HelpBlock,
@@ -399,26 +395,10 @@ interface HelpCategoryLinks {
   }>
 }
 
-/**
- * The help center's categories: their guides, then the documents the
- * landing already has on the same subject, which stay at their addresses.
- */
+/** The help center's categories and their guides. */
 function useHelpCategories(): ReadonlyArray<HelpCategoryLinks> {
-  const { language, t } = useLandingTranslation()
+  const { language } = useLandingTranslation()
   const fill = useFill()
-  const documents: Partial<
-    Record<HelpCategory, ReadonlyArray<HelpCategoryLinks["links"][number]>>
-  > = {
-    payments:
-      landingTerminalPaths === undefined
-        ? []
-        : [
-            {
-              title: t("landing.terminal.hero.title"),
-              href: landingTerminalPaths[language],
-            },
-          ],
-  }
   return helpCategories.map((category) => ({
     category,
     links: [
@@ -429,7 +409,6 @@ function useHelpCategories(): ReadonlyArray<HelpCategoryLinks> {
           href: helpGuidePaths(slug)[language],
           slug,
         })),
-      ...(documents[category] ?? []),
     ],
   }))
 }
