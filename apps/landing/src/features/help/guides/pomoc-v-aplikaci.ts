@@ -9,7 +9,7 @@ const enText = appTexts("en")
 
 /** The support chat, inside the app. */
 export const pomocVAplikaci: HelpGuide = {
-  category: "start",
+  category: "account",
   updated: "2026-12-09",
   related: ["vice-zarizeni", "zaloha-uctu"],
   content: {

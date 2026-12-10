@@ -39,6 +39,7 @@ import {
   LandingTerminalPage,
   terminalFaqItems,
 } from "@/features/landing/landing-terminal-page.tsx"
+import { LandingStartPage } from "@/features/start/landing-start-page.tsx"
 import type { Language, TranslationKey } from "@/i18n/resources.ts"
 
 const { siteUrl } = landingSite
@@ -56,8 +57,9 @@ export const landingLanguages = Object.keys(
 /**
  * The prerendered landing documents: the home page, the EET 2.0 page, the
  * page on how the app works, the privacy policy, and the card terminal
- * documentation (landing/0015), the EET certificate handoff (eet/0016) and
- * the help center's index (landing/0018), which only Finito's landing has.
+ * documentation (landing/0015), the EET certificate handoff (eet/0016),
+ * the help center's index (landing/0018) and getting started (landing/0021),
+ * which only Finito's landing has.
  */
 const allLandingDocuments = [
   "home",
@@ -67,6 +69,7 @@ const allLandingDocuments = [
   "terminal",
   "certificate",
   "help",
+  "start",
 ] as const satisfies ReadonlyArray<keyof LandingSitePaths>
 
 type SiteDocument = (typeof allLandingDocuments)[number]
@@ -154,6 +157,10 @@ const documentMeta = {
   help: {
     title: "landing.help.meta.title",
     description: "landing.help.meta.description",
+  },
+  start: {
+    title: "landing.start.meta.title",
+    description: "landing.start.meta.description",
   },
 } satisfies Record<
   SiteDocument,
@@ -274,8 +281,8 @@ const helpGuideStructuredData = (guide: HelpSlug) => (language: Language) => {
  * price and downloads, and the page's FAQ, whose answers the page shows too.
  * The EET page, the page on how the app works and the card terminal
  * documentation describe only their own FAQ; the privacy policy and the
- * certificate handoff have none; the help center its place on the site, and
- * each guide its date (landing/0018).
+ * certificate handoff have none, nor has getting started (landing/0021); the
+ * help center its place on the site, and each guide its date (landing/0018).
  */
 const siteStructuredData = {
   home: (language) => {
@@ -313,6 +320,7 @@ const siteStructuredData = {
   terminal: (language) => [faqStructuredData(language, terminalFaqItems)],
   certificate: () => [],
   help: (language) => [helpBreadcrumbs(language)],
+  start: () => [],
 } satisfies Record<SiteDocument, (language: Language) => ReadonlyArray<object>>
 
 const structuredData = (
@@ -418,6 +426,7 @@ const documentPages = {
   terminal: LandingTerminalPage,
   certificate: LandingCertificatePage,
   help: HelpIndexPage,
+  start: LandingStartPage,
 } satisfies Record<
   SiteDocument,
   (props: { readonly language: Language }) => ReactNode

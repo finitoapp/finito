@@ -204,6 +204,25 @@
   }
 }
 
+/* Getting started marks where to tap on the app's screen with a pulsing ring (landing/0021). */
+.landing-hotspot {
+  position: absolute;
+  border: 3px solid var(--primary);
+  border-radius: 14px;
+  pointer-events: none;
+  animation: landing-hotspot 1.6s ease-out infinite;
+}
+
+@keyframes landing-hotspot {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklch, var(--primary) 75%, transparent);
+  }
+  80%,
+  to {
+    box-shadow: 0 0 0 14px color-mix(in oklch, var(--primary) 0%, transparent);
+  }
+}
+
 /* The phones lean a little after the mouse, the front one further. */
 .landing-tilt,
 .landing-tilt-back {
@@ -552,6 +571,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .landing-hotspot,
   .landing-loupe,
   .landing-gear,
   .landing-rise,

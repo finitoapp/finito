@@ -14,7 +14,7 @@ const enText = appTexts("en")
 export const prodejCastkou: HelpGuide = {
   category: "selling",
   updated: "2026-12-10",
-  related: ["prvni-platba", "prodej-na-ucty", "polozky-a-dph", "doklady"],
+  related: ["prodej-na-ucty", "polozky-a-dph", "doklady"],
   content: {
     cs: {
       title: "Prodej finální částkou",
@@ -56,7 +56,7 @@ export const prodejCastkou: HelpGuide = {
             },
             {
               kind: "paragraph",
-              text: `Nový podnik má zapnutý režim, který jste vybrali při [prvním spuštění](prvni-spusteni). Aspoň jeden režim musí zůstat zapnutý. Když vypnete poslední, aplikace ho nechá zapnutý a řekne proč. S jediným zapnutým režimem přepínač zmizí.`,
+              text: `Nový podnik má zapnutý režim, který jste vybrali při [prvním spuštění](zaciname#podnik). Aspoň jeden režim musí zůstat zapnutý. Když vypnete poslední, aplikace ho nechá zapnutý a řekne proč. S jediným zapnutým režimem přepínač zmizí.`,
             },
           ],
         },
@@ -84,7 +84,7 @@ export const prodejCastkou: HelpGuide = {
                   text: "Máte-li zapnuté [spropitné](spropitne), aplikace se na něj zeptá. Spropitné se přičte k zadané částce.",
                 },
                 {
-                  text: "Přijměte platbu. QR platbu popisuje návod [První platba QR kódem](prvni-platba), dál [platba v hotovosti](platba-v-hotovosti), [platby kartou](platby-kartou) a [platby bitcoinem](platby-bitcoinem).",
+                  text: "Přijměte platbu. QR platbu si nanečisto vyzkoušíte na stránce [Začínáme](zaciname#platba), dál [platba v hotovosti](platba-v-hotovosti), [platby kartou](platby-kartou) a [platby bitcoinem](platby-bitcoinem).",
                 },
               ],
             },
@@ -243,7 +243,7 @@ export const prodejCastkou: HelpGuide = {
             },
             {
               kind: "paragraph",
-              text: "Nový podnik má zapnutý režim, ktorý ste vybrali pri [prvom spustení](prvni-spusteni). Aspoň jeden režim musí zostať zapnutý. Keď vypnete posledný, aplikácia ho nechá zapnutý a povie prečo. S jediným zapnutým režimom prepínač zmizne.",
+              text: "Nový podnik má zapnutý režim, ktorý ste vybrali pri [prvom spustení](zaciname#podnik). Aspoň jeden režim musí zostať zapnutý. Keď vypnete posledný, aplikácia ho nechá zapnutý a povie prečo. S jediným zapnutým režimom prepínač zmizne.",
             },
           ],
         },
@@ -271,7 +271,7 @@ export const prodejCastkou: HelpGuide = {
                   text: "Ak máte zapnuté [prepitné](spropitne), aplikácia sa naň opýta. Prepitné sa pripočíta k zadanej sume.",
                 },
                 {
-                  text: "Prijmite platbu. QR platbu popisuje návod [Prvá platba QR kódom](prvni-platba), ďalej [platba v hotovosti](platba-v-hotovosti), [platby kartou](platby-kartou) a [platby bitcoinom](platby-bitcoinem).",
+                  text: "Prijmite platbu. QR platbu si nanečisto vyskúšate na stránke [Začíname](zaciname#platba), ďalej [platba v hotovosti](platba-v-hotovosti), [platby kartou](platby-kartou) a [platby bitcoinom](platby-bitcoinem).",
                 },
               ],
             },
@@ -429,7 +429,7 @@ export const prodejCastkou: HelpGuide = {
             },
             {
               kind: "paragraph",
-              text: "A new business has the mode you picked at the [first start](prvni-spusteni). At least one mode stays on: if you turn off the last one, the app keeps it on and says why. With only one mode on, the switch disappears.",
+              text: "A new business has the mode you picked at the [first start](zaciname#podnik). At least one mode stays on: if you turn off the last one, the app keeps it on and says why. With only one mode on, the switch disappears.",
             },
           ],
         },
@@ -457,7 +457,7 @@ export const prodejCastkou: HelpGuide = {
                   text: "If [tips](spropitne) are on, the app asks for one. The tip is added to the amount you typed.",
                 },
                 {
-                  text: "Take the payment. [First QR payment](prvni-platba) walks through a QR payment; see also [cash payments](platba-v-hotovosti), [card payments](platby-kartou) and [bitcoin payments](platby-bitcoinem).",
+                  text: "Take the payment. Try a QR payment on the [Get started](zaciname#platba) page; see also [cash payments](platba-v-hotovosti), [card payments](platby-kartou) and [bitcoin payments](platby-bitcoinem).",
                 },
               ],
             },

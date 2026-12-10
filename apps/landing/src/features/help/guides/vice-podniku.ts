@@ -8,7 +8,7 @@ const en = appLabels("en")
 export const vicePodniku: HelpGuide = {
   category: "advanced",
   updated: "2026-12-09",
-  related: ["prvni-spusteni", "zaloha-uctu"],
+  related: ["zaloha-uctu"],
   content: {
     cs: {
       title: "Více podniků a demo účet",
@@ -48,7 +48,7 @@ export const vicePodniku: HelpGuide = {
                   text: `Klepněte na ${cs("settings.accounts.add.title")}. Otevře se úvodní obrazovka jako při prvním spuštění.`,
                 },
                 {
-                  text: `Zvolte, odkud podnik bude. ${cs("onboarding.welcome.new")} nastavíte jako při [prvním spuštění](prvni-spusteni). ${cs("onboarding.welcome.restore")} otevře podnik z jiného zařízení nebo z obnovovací fráze.`,
+                  text: `Zvolte, odkud podnik bude. ${cs("onboarding.welcome.new")} nastavíte jako při [prvním spuštění](zaciname#podnik). ${cs("onboarding.welcome.restore")} otevře podnik z jiného zařízení nebo z obnovovací fráze.`,
                 },
               ],
             },
@@ -184,7 +184,7 @@ export const vicePodniku: HelpGuide = {
                   text: `Ťuknite na ${sk("settings.accounts.add.title")}. Otvorí sa úvodná obrazovka ako pri prvom spustení.`,
                 },
                 {
-                  text: `Zvoľte, odkiaľ podnik bude. ${sk("onboarding.welcome.new")} nastavíte ako pri [prvom spustení](prvni-spusteni). ${sk("onboarding.welcome.restore")} otvorí podnik z iného zariadenia alebo z obnovovacej frázy.`,
+                  text: `Zvoľte, odkiaľ podnik bude. ${sk("onboarding.welcome.new")} nastavíte ako pri [prvom spustení](zaciname#podnik). ${sk("onboarding.welcome.restore")} otvorí podnik z iného zariadenia alebo z obnovovacej frázy.`,
                 },
               ],
             },
@@ -320,7 +320,7 @@ export const vicePodniku: HelpGuide = {
                   text: `Tap ${en("settings.accounts.add.title")}. The welcome screen opens, as on the first start.`,
                 },
                 {
-                  text: `Choose where the business comes from. Set up a ${en("onboarding.welcome.new")} as on the [first start](prvni-spusteni). ${en("onboarding.welcome.restore")} opens a business from another device or from its recovery phrase.`,
+                  text: `Choose where the business comes from. Set up a ${en("onboarding.welcome.new")} as on the [first start](zaciname#podnik). ${en("onboarding.welcome.restore")} opens a business from another device or from its recovery phrase.`,
                 },
               ],
             },

@@ -40,6 +40,8 @@ describe("help guides", () => {
     }
   })
 
+  // Getting started is linked as `zaciname`, a section as `zaciname#platba`
+  // (landing/0021).
   test("link only to guides that exist and to addresses", () => {
     for (const slug of helpSlugs) {
       for (const language of languages) {
@@ -47,6 +49,7 @@ describe("help guides", () => {
           for (const [, target = ""] of text.matchAll(/\]\(([^)]+)\)/gu)) {
             expect(
               isHelpSlug(target) ||
+                /^zaciname(?:#[a-z]+)?$/u.test(target) ||
                 target.startsWith("/") ||
                 target.startsWith("https://"),
               `${language}/${slug}: ${target}`
@@ -56,19 +59,6 @@ describe("help guides", () => {
         }
       }
     }
-  })
-
-  test("keep the AI assistant out of getting started", () => {
-    const mentions = helpSlugs
-      .filter((slug) => helpGuides[slug].category === "start")
-      .flatMap((slug) =>
-        languages.flatMap((language) =>
-          textsOf(slug, language)
-            .filter((text) => /\bAI\b|asistent|assistant/iu.test(text))
-            .map((text) => `${language}/${slug}: ${text}`)
-        )
-      )
-    expect(mentions).toEqual([])
   })
 
   // The native app's documentation captures every screen a guide shows

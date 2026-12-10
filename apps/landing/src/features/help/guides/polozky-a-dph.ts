@@ -11,7 +11,7 @@ const enText = appTexts("en")
 export const polozkyADph: HelpGuide = {
   category: "selling",
   updated: "2026-12-09",
-  related: ["prodej-na-ucty", "prvni-spusteni"],
+  related: ["prodej-na-ucty"],
   content: {
     cs: {
       title: "Položky, kategorie a DPH",

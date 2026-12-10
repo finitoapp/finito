@@ -1,20 +1,23 @@
 import type { enHelp } from "../en/help.ts"
 
-/** The help center (landing/0018), on Finito's landing only. */
+/** The help center (landing/0018, landing/0021), on Finito's landing only. */
 export const skHelp = {
   "landing.menu.help": "Pomoc",
   "landing.help.meta.title":
     "Pomoc k aplikácii {appName}: návody krok za krokom",
   "landing.help.meta.description":
-    "Návody k aplikácii {appName}: inštalácia, prvá platba, predaj na účty a stoly, položky a DPH, prepitné, bitcoin, vrátenie peňazí, viac zariadení a PIN, štatistiky, Fio, MONETA, EET a záloha účtu.",
+    "Návody k aplikácii {appName}: inštalácia, predaj na účty a stoly, položky a DPH, prepitné, bitcoin, vrátenie peňazí, viac zariadení a PIN, štatistiky, Fio, MONETA, EET a záloha účtu.",
   "landing.help.title": "Pomoc",
   "landing.help.body":
     "Návody krok za krokom, ako {appName} nainštalovať, nastaviť a používať.",
   "landing.help.all": "Všetky návody",
-  "landing.help.start.lead":
-    "Inštalácia, založenie podniku, prvá platba, záloha účtu a pomoc v aplikácii.",
   "landing.help.heading": "Pomoc k {appNameDat}",
-  "landing.help.start": "Začíname",
+  "landing.help.account": "Účet a aplikácia",
+  "landing.help.account.lead":
+    "Inštalácia, záloha účtu, prechod na nový telefón a pomoc v aplikácii.",
+  "landing.help.startBand.title": "Len začínate?",
+  "landing.help.startBand.body":
+    "Od inštalácie k prvej platbe za 10 minút. Štyri kroky na jednej stránke, platbu si vyskúšate nanečisto.",
   "landing.help.selling": "Predaj",
   "landing.help.selling.lead":
     "Predaj zadaním sumy, predaj na účty, stoly a plán, položky a kategórie, sadzby DPH a čiarové kódy.",
@@ -44,7 +47,6 @@ export const skHelp = {
   "landing.help.contact.title": "Nenašli ste odpoveď?",
   "landing.help.contact.body": "Napíšte nám a poradíme vám.",
   "landing.help.contact.action": "Napísať nám",
-  "landing.help.install": "Návod na inštaláciu",
   "landing.help.search.label": "Hľadať v pomoci",
   "landing.help.search.placeholder": "Hľadajte, napríklad Fio alebo EET",
   "landing.help.search.guides": "Návody",
@@ -53,16 +55,11 @@ export const skHelp = {
   "landing.help.search.empty": "Nič sme nenašli.",
   "landing.help.tasks": "Časté úlohy:",
   "landing.help.task.install": "Nainštalovať aplikáciu",
-  "landing.help.task.firstPayment": "Prijať prvú platbu",
   "landing.help.task.fio": "Prepojiť Fio banku",
   "landing.help.task.eet": "Nastaviť EET",
   "landing.help.task.refund": "Vrátiť peniaze",
   "landing.help.task.backup": "Zálohovať účet",
   "landing.help.topics": "Témy",
-  "landing.help.otherTopics": "Ďalšie témy",
-  "landing.help.series.step": "Krok",
-  "landing.help.series.next": "Ďalší krok v sérii Začíname",
-  "landing.help.series.continue": "Pokračovať",
   "landing.help.contact.inApp":
     "Napíšte nám alebo sa opýtajte priamo v aplikácii.",
   "landing.help.contact.inAppAction": "Pomoc v aplikácii",

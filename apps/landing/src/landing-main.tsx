@@ -3,6 +3,7 @@ import {
   isLandingCertificatePath,
   isLandingEetPath,
   isLandingPrivacyPath,
+  isLandingStartPath,
   isLandingTechPath,
   isLandingTerminalPath,
   landingHelpSlugFromPath,
@@ -20,6 +21,7 @@ import { LandingPage } from "@/features/landing/landing-page.tsx"
 import { LandingPrivacyPage } from "@/features/landing/landing-privacy-page.tsx"
 import { LandingTechPage } from "@/features/landing/landing-tech-page.tsx"
 import { LandingTerminalPage } from "@/features/landing/landing-terminal-page.tsx"
+import { LandingStartPage } from "@/features/start/landing-start-page.tsx"
 import type { Language } from "@/i18n/resources.ts"
 import "@/index.css"
 
@@ -52,7 +54,9 @@ const Page =
               ? LandingTerminalPage
               : isLandingCertificatePath(location.pathname, landingSite.paths)
                 ? LandingCertificatePage
-                : LandingPage
+                : isLandingStartPath(location.pathname, landingSite.paths)
+                  ? LandingStartPage
+                  : LandingPage
 const page = (
   <StrictMode>
     <Page language={language} />

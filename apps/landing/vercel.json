@@ -139,6 +139,18 @@
       "destination": "/landing-help-sk.html"
     },
     {
+      "source": "/zaciname",
+      "destination": "/landing-start-cs.html"
+    },
+    {
+      "source": "/en/zaciname",
+      "destination": "/landing-start-en.html"
+    },
+    {
+      "source": "/sk/zaciname",
+      "destination": "/landing-start-sk.html"
+    },
+    {
       "source": "/napoveda/instalace",
       "destination": "/landing-help-instalace-cs.html"
     },
@@ -149,30 +161,6 @@
     {
       "source": "/sk/napoveda/instalace",
       "destination": "/landing-help-instalace-sk.html"
-    },
-    {
-      "source": "/napoveda/prvni-spusteni",
-      "destination": "/landing-help-prvni-spusteni-cs.html"
-    },
-    {
-      "source": "/en/napoveda/prvni-spusteni",
-      "destination": "/landing-help-prvni-spusteni-en.html"
-    },
-    {
-      "source": "/sk/napoveda/prvni-spusteni",
-      "destination": "/landing-help-prvni-spusteni-sk.html"
-    },
-    {
-      "source": "/napoveda/prvni-platba",
-      "destination": "/landing-help-prvni-platba-cs.html"
-    },
-    {
-      "source": "/en/napoveda/prvni-platba",
-      "destination": "/landing-help-prvni-platba-en.html"
-    },
-    {
-      "source": "/sk/napoveda/prvni-platba",
-      "destination": "/landing-help-prvni-platba-sk.html"
     },
     {
       "source": "/napoveda/zaloha-uctu",
@@ -461,5 +449,37 @@
   "installCommand": "cd ../.. && bun install --frozen-lockfile",
   "buildCommand": "cd ../.. && bun run build:landing",
   "outputDirectory": "dist",
-  "framework": "vite"
+  "framework": "vite",
+  "redirects": [
+    {
+      "source": "/napoveda/prvni-spusteni",
+      "destination": "/zaciname#podnik",
+      "permanent": true
+    },
+    {
+      "source": "/en/napoveda/prvni-spusteni",
+      "destination": "/en/zaciname#podnik",
+      "permanent": true
+    },
+    {
+      "source": "/sk/napoveda/prvni-spusteni",
+      "destination": "/sk/zaciname#podnik",
+      "permanent": true
+    },
+    {
+      "source": "/napoveda/prvni-platba",
+      "destination": "/zaciname#platba",
+      "permanent": true
+    },
+    {
+      "source": "/en/napoveda/prvni-platba",
+      "destination": "/en/zaciname#platba",
+      "permanent": true
+    },
+    {
+      "source": "/sk/napoveda/prvni-platba",
+      "destination": "/sk/zaciname#platba",
+      "permanent": true
+    }
+  ]
 }

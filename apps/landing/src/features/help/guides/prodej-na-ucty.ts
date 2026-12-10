@@ -11,7 +11,7 @@ const enText = appTexts("en")
 export const prodejNaUcty: HelpGuide = {
   category: "selling",
   updated: "2026-12-09",
-  related: ["stoly-a-planek", "polozky-a-dph", "prvni-platba"],
+  related: ["stoly-a-planek", "polozky-a-dph"],
   content: {
     cs: {
       title: "Prodej na účty",
@@ -69,7 +69,7 @@ export const prodejNaUcty: HelpGuide = {
                   },
                 },
                 {
-                  text: `Zaplaťte. Klepněte na ${cs("home.pay")}: aplikace naúčtuje, co na účtu zbývá, a se zapnutým spropitným se nejdřív zeptá na spropitné. Platbu přijmete jako [první platbu](prvni-platba) a zaplacený účet zmizí z hlavní obrazovky.`,
+                  text: `Zaplaťte. Klepněte na ${cs("home.pay")}: aplikace naúčtuje, co na účtu zbývá, a se zapnutým spropitným se nejdřív zeptá na spropitné. Platbu přijmete jako [první platbu](zaciname#platba) a zaplacený účet zmizí z hlavní obrazovky.`,
                 },
               ],
             },
@@ -260,7 +260,7 @@ export const prodejNaUcty: HelpGuide = {
                   },
                 },
                 {
-                  text: `Zaplaťte. Ťuknite na ${sk("home.pay")}: aplikácia naúčtuje, čo na účte zostáva, a so zapnutým prepitným sa najprv opýta na prepitné. Platbu prijmete ako [prvú platbu](prvni-platba) a zaplatený účet zmizne z hlavnej obrazovky.`,
+                  text: `Zaplaťte. Ťuknite na ${sk("home.pay")}: aplikácia naúčtuje, čo na účte zostáva, a so zapnutým prepitným sa najprv opýta na prepitné. Platbu prijmete ako [prvú platbu](zaciname#platba) a zaplatený účet zmizne z hlavnej obrazovky.`,
                 },
               ],
             },
@@ -451,7 +451,7 @@ export const prodejNaUcty: HelpGuide = {
                   },
                 },
                 {
-                  text: `Charge it. Tap ${en("home.pay")}: the app charges what is left on the bill, asking for a tip first when tips are on. Take the payment as in [the first payment](prvni-platba), and the paid bill leaves the home screen.`,
+                  text: `Charge it. Tap ${en("home.pay")}: the app charges what is left on the bill, asking for a tip first when tips are on. Take the payment as in [the first payment](zaciname#platba), and the paid bill leaves the home screen.`,
                 },
               ],
             },

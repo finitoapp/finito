@@ -11,7 +11,7 @@ const enText = appTexts("en")
 export const monetaMoneyBank: HelpGuide = {
   category: "payments",
   updated: "2026-12-09",
-  related: ["fio-banka", "prvni-platba"],
+  related: ["fio-banka"],
   content: {
     cs: {
       title: "Propojení s MONETA Money Bank",

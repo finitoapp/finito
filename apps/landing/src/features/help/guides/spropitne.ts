@@ -11,7 +11,7 @@ const enText = appTexts("en")
 export const spropitne: HelpGuide = {
   category: "payments",
   updated: "2026-12-09",
-  related: ["prvni-platba", "vraceni-penez"],
+  related: ["vraceni-penez"],
   content: {
     cs: {
       title: "Spropitné",

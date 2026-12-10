@@ -10,6 +10,7 @@ import {
   MoonIcon,
   PlayIcon,
   ReceiptTextIcon,
+  RocketIcon,
   SunIcon,
 } from "lucide-react"
 import { flushSync } from "react-dom"
@@ -30,6 +31,7 @@ import {
   landingEetPaths,
   landingHelpPaths,
   landingPaths,
+  landingStartPaths,
 } from "@/core/landing-site.ts"
 import { useLandingTranslation } from "@/features/landing/landing-translation.ts"
 import {
@@ -67,8 +69,9 @@ interface MenuLink {
 }
 
 /**
- * The header's menu: the home page, the EET page (landing/0006), the help
- * center on Finito's landing, active on its guides too (landing/0018), and
+ * The header's menu: the home page, getting started on Finito's landing
+ * (landing/0021), the EET page (landing/0006), the help center on Finito's
+ * landing, active on its guides too (landing/0018), and
  * the home page's contact form, which only the home page carries
  * (landing/0010). The page on how Payky works is linked from the footer
  * (landing/0008).
@@ -88,6 +91,17 @@ function useMenuLinks(): ReadonlyArray<MenuLink> {
               paths[language].startsWith(`${landingHelpPaths[language]}/`),
           },
         ]
+  const start: ReadonlyArray<MenuLink> =
+    landingStartPaths === undefined
+      ? []
+      : [
+          {
+            label: "landing.menu.start",
+            icon: RocketIcon,
+            href: landingStartPaths[language],
+            active: paths === landingStartPaths,
+          },
+        ]
   return [
     {
       label: "landing.menu.home",
@@ -95,6 +109,7 @@ function useMenuLinks(): ReadonlyArray<MenuLink> {
       href: landingPaths[language],
       active: paths === landingPaths,
     },
+    ...start,
     {
       label: "landing.menu.eet",
       icon: ReceiptTextIcon,
