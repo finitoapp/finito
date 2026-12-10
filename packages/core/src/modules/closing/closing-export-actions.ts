@@ -1,20 +1,13 @@
 import { err, ok, type Task } from "@evolu/common"
 
+import type { EvoluOwnerDep } from "../../deps.ts"
 import { defineError } from "../../error.ts"
-import { isVatPayer } from "../legal-entity/legal-entity-utils.ts"
-import type { PaymentId } from "../payment/payment-types.ts"
-import type { RefundId } from "../refund/refund-types.ts"
 import { toPaymentCurrencyAmount } from "../shared/claimed-amount.ts"
 import { csvDay } from "../shared/csv-utils.ts"
 import type { TimestampMs } from "../shared/schema.ts"
 import { loadAccountDocumentFacts } from "../tax-document/tax-document-actions.ts"
-import { refundsToCorrectQuery } from "../tax-document/tax-document-queries.ts"
 import { readDocumentContent } from "../tax-document/tax-document-utils.ts"
-import {
-  type ClosingReadDeps,
-  previewClosing,
-  refundCorrectionsOf,
-} from "./closing-actions.ts"
+import { type ClosingReadDeps, previewClosing } from "./closing-actions.ts"
 import {
   type BitcoinStatementAccount,
   type BitcoinStatementMovement,
@@ -38,17 +31,14 @@ import {
   closingEntriesQuery,
   closingSettingsQuery,
   closingsQuery,
-  paymentMovementsQuery,
-  refundMovementsQuery,
+  doubleTakeEntriesQuery,
 } from "./closing-queries.ts"
-import type { HeldBackReason } from "./closing-types.ts"
 import {
   closingNumberOf,
+  deriveDoubleTakes,
   isClosingWhole,
-  paymentMovements,
   readClosingContent,
   readClosingEntryContent,
-  refundMovement,
 } from "./closing-utils.ts"
 
 const createNotCzechBusinessError = defineError("NotCzechBusiness")<{
@@ -115,7 +105,11 @@ export const loadAccountantExport =
   }: {
     readonly from: TimestampMs
     readonly to: TimestampMs
-  }): Task<AccountantExport, NotCzechBusinessError, ClosingReadDeps> =>
+  }): Task<
+    AccountantExport,
+    NotCzechBusinessError,
+    ClosingReadDeps & EvoluOwnerDep
+  > =>
   async (run) => {
     const { evolu } = run.deps
     const account = await run.ok(loadAccountDocumentFacts())
@@ -139,12 +133,6 @@ export const loadAccountantExport =
       evolu.loadQuery(bitcoinMovementsQuery(from, to)),
       evolu.loadQuery(sparkBalancesQuery(from)),
     ])
-    const since = plan.opening?.cutoffAt ?? plan.cutoffAt
-    const [payments, refunds, uncorrected] = await Promise.all([
-      evolu.loadQuery(paymentMovementsQuery(since)),
-      evolu.loadQuery(refundMovementsQuery(since)),
-      evolu.loadQuery(refundsToCorrectQuery),
-    ])
     const deviceNames = new Map<string, string>(
       deviceNameRows.map(({ id, name }) => [id, name])
     )
@@ -154,18 +142,22 @@ export const loadAccountantExport =
         return number === null ? [] : [[closing.id, number]]
       })
     )
-    const surplus = plan.doubleTakes.flatMap((take) =>
-      take.surplus.map(({ closingId }) => closingId)
+    const inPeriod = closingRows.filter(
+      (closing) =>
+        closing.kind === "closing" &&
+        closing.cutoffAt >= from &&
+        closing.cutoffAt < to
     )
+    // The period's closings' payments' entries: every double take among
+    // them, whichever closing keeps it (closing/0002, closing/0009).
+    const surplus = deriveDoubleTakes(
+      await evolu.loadQuery(
+        doubleTakeEntriesQuery(inPeriod.map((closing) => closing.id))
+      )
+    ).flatMap((take) => take.surplus.map(({ closingId }) => closingId))
 
     const closings = await Promise.all(
-      closingRows
-        .filter(
-          (closing) =>
-            closing.kind === "closing" &&
-            closing.cutoffAt >= from &&
-            closing.cutoffAt < to
-        )
+      inPeriod
         .toReversed()
         .flatMap((closing) => {
           const content = readClosingContent(closing.contentJson)
@@ -195,36 +187,15 @@ export const loadAccountantExport =
         )
     )
 
-    // What the next press would take or hold back (closing/0004), before the
-    // period's end. Its content is computed without the waits, whose reasons
-    // come from the preview, so a held-back movement is listed whole.
-    const context = {
-      periodFrom: plan.periodFrom,
-      vatPayer: isVatPayer(account.legalEntity),
-      taxRates: account.taxRates,
-      deviceNames,
-      documentWaits: new Set<PaymentId>(),
-      correctionWaits: new Set<RefundId>(),
-      correctsNothing: refundCorrectionsOf(uncorrected).correctsNothing,
-    }
-    const reasons = new Map<string, HeldBackReason>(
-      plan.heldBack.map(({ movementKey, reason }) => [movementKey, reason])
-    )
-    const unclosed = [
-      ...payments.flatMap((payment) => paymentMovements(payment, context)),
-      ...refunds.map((refund) => refundMovement(refund, context)),
-    ]
-      .filter(({ content }) => content.movedAt >= since && content.movedAt < to)
-      .toSorted(
-        (earlier, later) =>
-          earlier.content.movedAt - later.content.movedAt ||
-          (earlier.movementKey < later.movementKey ? -1 : 1)
-      )
+    // What the next press would take or hold back (closing/0004, closing/0010),
+    // before the period's end, a held-back movement listed whole.
+    const unclosed = plan.movements
+      .filter(({ content }) => content.movedAt < to)
       .map(
-        ({ heldBack: _, ...entry }): ExportedMovement => ({
+        ({ heldBack, flagged: _, ...entry }): ExportedMovement => ({
           entry,
           closing: null,
-          reason: reasons.get(entry.movementKey) ?? "nextPress",
+          reason: heldBack ?? "nextPress",
         })
       )
 

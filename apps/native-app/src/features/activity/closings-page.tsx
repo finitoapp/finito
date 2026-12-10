@@ -213,11 +213,14 @@ function ClosingList({
   const { t } = useTranslation()
   const locale = useLocale()
   const money = useClosingMoney()
-  const takenTwice = new Set(
-    (plan?.doubleTakes ?? []).flatMap((take) =>
+  // A double take not corrected yet is the plan's; a corrected one names
+  // its closing in the correction (closing/0002, closing/0009).
+  const takenTwice = new Set<string>([
+    ...(plan?.doubleTakes ?? []).flatMap((take) =>
       take.surplus.map((surplus) => surplus.closingId)
-    )
-  )
+    ),
+    ...closings.flatMap((closing) => (closing.corrected ? [closing.id] : [])),
+  ])
   const opening = effectiveOpening(closings)
   const items: ReadonlyArray<VerticalNavItem> = [
     ...closings

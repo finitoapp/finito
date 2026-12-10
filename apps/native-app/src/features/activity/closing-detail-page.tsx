@@ -79,7 +79,7 @@ function ClosingDetail({ closingId }: { readonly closingId: ClosingId }) {
   usePreloadEvoluQueries([
     closingsQuery,
     closingEntriesQuery(closingId),
-    doubleTakeEntriesQuery,
+    doubleTakeEntriesQuery([closingId]),
     settingsQuery,
   ])
   const closings = useEvoluQuery(closingsQuery).data
@@ -128,7 +128,9 @@ function MadeClosing({
   const locale = useLocale()
   const movementItem = useMovementItem()
   const entryRows = useEvoluQuery(closingEntriesQuery(closing.id)).data
-  const doubleTakeRows = useEvoluQuery(doubleTakeEntriesQuery).data
+  const doubleTakeRows = useEvoluQuery(
+    doubleTakeEntriesQuery([closing.id])
+  ).data
   const [settings] = useEvoluQuery(settingsQuery).data
   const content = readClosingContent(closing.contentJson)
   if (content === null) {

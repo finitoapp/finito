@@ -12,7 +12,7 @@ import {
 import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
 import { closingHref, unclosedReasonLabelKey } from "./closing-view.ts"
-import { useClosingPreview } from "./use-closing-preview.ts"
+import { usePaymentClosingPreview } from "./use-closing-preview.ts"
 
 /** What `derivePaymentClosingState` reads of a plan while none is loaded: a closing holding the sale needs none. */
 const noPlan: Pick<
@@ -30,22 +30,28 @@ const takenTwiceLabelKey = {
 >
 
 /**
- * A settled payment's closing (closing/0008): the closing that holds its
- * sale, opening it, or why none does: before closings started, or not yet
- * and why. Only when no closing holds the sale does it read the preview.
+ * The closing of a payment money came to (closing/0008): the closing that
+ * holds its sale, opening it, or why none does: before closings started,
+ * or not yet and why, an underpaid or canceled payment's money included
+ * (closing/0010). Only when no closing holds the sale does it read the
+ * payment's part of the preview.
  */
 export function PaymentClosing({
   paymentId,
-  settled,
+  withMoney,
 }: {
   readonly paymentId: PaymentId
-  readonly settled: boolean
+  /** Paid, or money came to it: underpaid or canceled after it came. */
+  readonly withMoney: boolean
 }) {
   const { t } = useTranslation()
   const entries = useEvoluQuery(closingEntriesOfPaymentQuery(paymentId)).data
   const closed = entries.some((entry) => entry.kind === "sale")
-  const { data: plan } = useClosingPreview({ enabled: settled && !closed })
-  if (!settled || (!closed && plan === undefined)) return null
+  const { data: plan } = usePaymentClosingPreview({
+    paymentId,
+    enabled: withMoney && !closed,
+  })
+  if (!withMoney || (!closed && plan === undefined)) return null
 
   const state = derivePaymentClosingState({
     paymentId,
@@ -62,20 +68,27 @@ export function PaymentClosing({
             number: number ?? "",
           }),
         }))
-      : [
-          {
-            kind: "static",
-            disableAction: true,
-            label:
-              state.type === "unclosed"
-                ? t("closing.payment.unclosed", {
-                    reason: t(unclosedReasonLabelKey[state.reason]),
-                  })
-                : state.type === "beforeClosings"
-                  ? t("closing.opening.title")
-                  : t("closing.payment.noClosings"),
-          },
-        ]
+      : state.type === "returned"
+        ? state.closings.map(({ closingId, number }) => ({
+            id: closingId,
+            kind: "link",
+            href: closingHref(closingId),
+            label: t("closing.payment.inReturned", { number: number ?? "" }),
+          }))
+        : [
+            {
+              kind: "static",
+              disableAction: true,
+              label:
+                state.type === "unclosed"
+                  ? t("closing.payment.unclosed", {
+                      reason: t(unclosedReasonLabelKey[state.reason]),
+                    })
+                  : state.type === "beforeClosings"
+                    ? t("closing.opening.title")
+                    : t("closing.payment.noClosings"),
+            },
+          ]
 
   return <VerticalNav title={t("closing.payment.title")} items={items} />
 }

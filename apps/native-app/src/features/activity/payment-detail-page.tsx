@@ -403,7 +403,10 @@ function PaymentDetail({ paymentId }: { readonly paymentId: PaymentId }) {
       )}
 
       <PaymentDetailDocuments paymentId={paymentId} />
-      <PaymentClosing paymentId={paymentId} settled={status === "paid"} />
+      <PaymentClosing
+        paymentId={paymentId}
+        withMoney={status === "paid" || reconciliations.length > 0}
+      />
 
       <PaymentEetCards paymentId={paymentId} />
       <PaymentEetAttempts paymentId={paymentId} />

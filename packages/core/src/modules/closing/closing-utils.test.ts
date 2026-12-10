@@ -17,6 +17,7 @@ import {
   deriveDoubleTakes,
   derivePaymentClosingState,
   effectiveOpening,
+  isClosingWhole,
   latestClosing,
   refundMovement,
 } from "./closing-utils.ts"
@@ -253,6 +254,25 @@ describe("latestClosing", () => {
   })
 })
 
+describe("isClosingWhole", () => {
+  test("a closing whose content cannot be read is not whole, and an opening has nothing to wait for", () => {
+    expect(
+      isClosingWhole({
+        kind: "closing",
+        contentJson: JSON.stringify({ entryCount: "unknown" }),
+        syncedEntryCount: 3,
+      })
+    ).toBe(false)
+    expect(
+      isClosingWhole({
+        kind: "opening",
+        contentJson: null,
+        syncedEntryCount: 0,
+      })
+    ).toBe(true)
+  })
+})
+
 describe("effectiveOpening", () => {
   const opening = (name: string, cutoffAt: number) => ({
     id: closingId(name),
@@ -289,6 +309,7 @@ describe("refundMovement", () => {
     documentWaits: new Set<never>(),
     correctionWaits: new Set<never>(),
     correctsNothing: new Set<never>(),
+    unresolved: new Map<never, never>(),
   }
   const seller = {
     publicName: null,
@@ -317,6 +338,7 @@ describe("refundMovement", () => {
       authCode: null,
       sequenceNumber: null,
       paymentNumber: null,
+      closingId: null,
       readFor: "screen",
       lines: [],
       documents: [

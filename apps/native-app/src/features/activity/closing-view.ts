@@ -92,6 +92,8 @@ export const unclosedReasonLabelKey = {
   documentWaits: "closing.reason.documentWaits",
   twoDocuments: "closing.reason.twoDocuments",
   correctionWaits: "closing.reason.correctionWaits",
+  underpaid: "closing.reason.underpaid",
+  canceledWithMoney: "closing.reason.canceledWithMoney",
 } as const satisfies Record<UnclosedReason, TranslationKey>
 
 export const movementKindLabelKey = {

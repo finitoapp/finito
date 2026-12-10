@@ -724,6 +724,8 @@ export const skPayment = {
   "closing.reason.documentWaits": "Čaká na doklad",
   "closing.reason.twoDocuments": "Má dva doklady",
   "closing.reason.correctionWaits": "Čaká na opravný doklad",
+  "closing.reason.underpaid": "Nedoplatené",
+  "closing.reason.canceledWithMoney": "Zrušené, peniaze prišli",
   "closing.kind.sale": "Predaj",
   "closing.kind.refund": "Vrátenie",
   "closing.kind.extraMoney": "Platba navyše",
@@ -807,6 +809,7 @@ export const skPayment = {
   "closing.detail.previous": "Predchádzajúca uzávierka",
   "closing.payment.title": "Uzávierka",
   "closing.payment.in": "V uzávierke {number}",
+  "closing.payment.inReturned": "Vrátené peniaze, v uzávierke {number}",
   "closing.payment.inCorrected": "Druhýkrát v uzávierke {number}, opravené",
   "closing.payment.inUncorrected":
     "Druhýkrát v uzávierke {number}, ďalšia uzávierka to opraví",

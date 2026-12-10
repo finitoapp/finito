@@ -63,6 +63,16 @@ export const closingEntry = {
   contentJson: z.string(),
 } as const
 
+/**
+ * Local-only (the leading underscore keeps Evolu from syncing it): a closing
+ * this device verified (closing/0009), its row id the closing's. It lives in
+ * the app database, not the device database, so it goes with it: an account
+ * removed and added again verifies every closing anew as its rows sync back.
+ */
+export const _closingVerified = {
+  id: ClosingId,
+} as const
+
 /** Singleton (`closingSettingsId`). */
 export const closingSettings = {
   id: ClosingSettingsId,
@@ -73,9 +83,21 @@ export const closingSettings = {
 export const closingIndexes = ((create) => [
   create("closing_cutoffAt").on("closing").column("cutoffAt"),
   create("closing_year_serial").on("closing").columns(["year", "serial"]),
-  create("closingEntry_closingId").on("closingEntry").column("closingId"),
+  // A closing's entry count and the payments its entries name, from the
+  // index alone (closing/0005, closing/0009).
+  create("closingEntry_closingId_isDeleted_paymentId")
+    .on("closingEntry")
+    .columns(["closingId", "isDeleted", "paymentId"]),
+  // The closings a correction names: which took a movement twice (closing/0002).
+  create("closingEntry_correctsClosingId_isDeleted")
+    .on("closingEntry")
+    .columns(["correctsClosingId", "isDeleted"]),
   create("closingEntry_movementKey").on("closingEntry").column("movementKey"),
-  create("closingEntry_paymentId").on("closingEntry").column("paymentId"),
+  // A payment's entries, and from the index alone whether any could be a
+  // double take (`suspectPaymentSql`, closing/0009).
+  create("closingEntry_paymentId_isDeleted_movementKey_kind")
+    .on("closingEntry")
+    .columns(["paymentId", "isDeleted", "movementKey", "kind"]),
 ]) satisfies IndexesConfig
 
 export type ClosingRow = InferTable<typeof closing>

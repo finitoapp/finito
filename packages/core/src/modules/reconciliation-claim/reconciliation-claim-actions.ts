@@ -10,6 +10,7 @@ import type {
 import { upsertBillClosedAt } from "../bill/bill-actions.ts"
 import { loadBillClosedAtIfCovered } from "../bill/bill-guards.ts"
 import type { BillId } from "../bill/bill-types.ts"
+import type { ClosingId } from "../closing/closing-types.ts"
 import type { DeviceId } from "../device/device-types.ts"
 import { paymentBillCoverageByIdQuery } from "../payment/payment-queries.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
@@ -34,7 +35,10 @@ import {
   sparkReconciliationCandidateByAccountTransactionIdQuery,
   sparkReconciliationCandidateByValuesQuery,
 } from "./reconciliation-claim-queries.ts"
-import type { ReconciliationClaimWrite } from "./reconciliation-claim-types.ts"
+import type {
+  ReconciliationClaimId,
+  ReconciliationClaimWrite,
+} from "./reconciliation-claim-types.ts"
 import {
   createAutomaticReconciliationClaim,
   deriveManualReconciliationClaimId,
@@ -340,3 +344,19 @@ export const reconcileAccountTransaction =
 
     return ok(candidate.paymentId)
   }
+
+/**
+ * Names the closing that took the money these claims brought, as a sale's
+ * part or as extra money (closing/0009), in the press's own batch. Only the
+ * press calls it (`closing-hint-isolation.test.ts`).
+ */
+export const markClaimsClosed = (
+  evolu: EvoluDep["evolu"],
+  closingId: ClosingId,
+  claimIds: ReadonlyArray<ReconciliationClaimId>,
+  options: MutationOptions
+): void => {
+  for (const id of claimIds) {
+    evolu.update("reconciliationClaim", { id, closingId }, options)
+  }
+}

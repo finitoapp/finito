@@ -27,7 +27,9 @@ rows one by one, so a device can hold a closing before all its entries.
 - **Whole.** A closing whose synced entries are fewer than its
   `entryCount` is still syncing (`isClosingWhole`): it is not the closing
   device's last word, and the press waits for it, unless the owner presses
-  through (closing/0001).
+  through (closing/0001). A closing whose content this app cannot read is
+  not whole either, since its entry count is unknown; an opening holds no
+  entries and is always whole.
 - **One writer.** Only `closing-actions.ts` writes the three closing tables,
   every write names the owner, and nothing ever updates a closing or an
   entry after its press.
@@ -45,6 +47,7 @@ rows one by one, so a device can hold a closing before all its entries.
 
 ## Enforced by
 
+- `packages/core/src/modules/closing/closing-utils.test.ts > isClosingWhole > a closing whose content cannot be read is not whole, and an opening has nothing to wait for`
 - `packages/core/src/modules/closing/closing-isolation.test.ts > the closing tables are isolated > only closing-actions.ts writes them`
 - `packages/core/src/modules/closing/closing-isolation.test.ts > the closing tables are isolated > every write names an owner`
 - `packages/core/src/modules/closing/closing-actions.test.ts > closeNow > the first press writes the opening with the closing`

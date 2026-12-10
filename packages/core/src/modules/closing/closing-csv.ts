@@ -88,6 +88,8 @@ const reasonLabels = {
   documentWaits: "čeká na doklad",
   twoDocuments: "dva doklady",
   correctionWaits: "čeká na opravný doklad",
+  underpaid: "nedoplaceno",
+  canceledWithMoney: "zrušeno, peníze přišly",
   nextPress: "po poslední uzávěrce",
 } satisfies Record<HeldBackReason | "nextPress", string>
 

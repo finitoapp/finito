@@ -1,6 +1,7 @@
 import type { IndexesConfig } from "@evolu/common/local-first"
 
 import { AccountTransactionId } from "../account-transaction/account-transaction-types.ts"
+import { ClosingId } from "../closing/closing-types.ts"
 import { DeviceId } from "../device/device-types.ts"
 import { PaymentId } from "../payment/payment-types.ts"
 import {
@@ -17,6 +18,12 @@ export const reconciliationClaim = {
   accountTransactionId: AccountTransactionId,
   source: SyncSourceSchema,
   claimedAt: TimestampMsSchema,
+  /**
+   * The closing that took the money this claim brought, as the sale's part
+   * or as extra money (closing/0009): a hint the press writes with its
+   * entries (`markClaimsClosed`); the entries stay the truth.
+   */
+  closingId: ClosingId.nullable(),
 } as const
 
 export const reconciliationClaimIndexes = ((create) => [
@@ -37,6 +44,10 @@ export const reconciliationClaimIndexes = ((create) => [
   create("reconciliationClaim_claimedAt")
     .on("reconciliationClaim")
     .column("claimedAt"),
+  // What no closing took yet, from the opening on (closing/0009).
+  create("reconciliationClaim_closingId_claimedAt")
+    .on("reconciliationClaim")
+    .columns(["closingId", "claimedAt", "isDeleted"]),
 ]) satisfies IndexesConfig
 
 export type ReconciliationClaimRow = InferTable<typeof reconciliationClaim>

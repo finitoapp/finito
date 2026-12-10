@@ -2,6 +2,7 @@ import type { IndexesConfig } from "@evolu/common/local-first"
 
 import { z } from "zod"
 import { AccountId } from "../account/account-types.ts"
+import { ClosingId } from "../closing/closing-types.ts"
 import { DeviceId } from "../device/device-types.ts"
 import { PaymentId } from "../payment/payment-types.ts"
 import { PaymentLineId } from "../payment-line/payment-line-types.ts"
@@ -32,6 +33,12 @@ export const refund = {
   refundedAt: TimestampMsSchema,
   isTip: SqliteTrueSchema.nullable(),
   issuesCorrection: SqliteTrueSchema.nullable(),
+  /**
+   * The closing that took the refund (closing/0009): a hint the press
+   * writes with its entries (`markRefundsClosed`); the entries stay the
+   * truth.
+   */
+  closingId: ClosingId.nullable(),
 } as const
 
 /**
@@ -181,7 +188,12 @@ export const refundIndexes = ((create) => [
   create("refund_deviceId").on("refund").column("deviceId"),
   // The sales statistics count a refund on the day it was paid out.
   create("refund_refundedAt").on("refund").column("refundedAt"),
+  // What no closing took yet, from the opening on (closing/0009).
+  create("refund_closingId_refundedAt")
+    .on("refund")
+    .columns(["closingId", "refundedAt", "isDeleted"]),
   create("refundLine_paymentId").on("refundLine").column("paymentId"),
+  create("refundLine_refundId").on("refundLine").column("refundId"),
   create("qerkoTerminalRefundAttempt_paymentId")
     .on("qerkoTerminalRefundAttempt")
     .column("paymentId"),
