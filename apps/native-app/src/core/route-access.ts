@@ -17,6 +17,9 @@ export type NativeRoutePath =
   | "/activity"
   | "/activity/bills"
   | "/activity/stats"
+  | "/activity/closings"
+  | "/activity/closings/new"
+  | "/activity/closings/:closingId"
   | "/activity/bills/:billId"
   | "/activity/:paymentId"
   | "/activity/:paymentId/refund"
@@ -129,6 +132,14 @@ export const routeAccess = {
   "/activity": "activity",
   "/activity/bills": "activity",
   "/activity/bills/:billId": "activity",
+  // Finito only, no web route: Activity's Closings tab and a closing's
+  // detail, history as the payments (closing/0008); the press with its
+  // preview is a shift lead's, as the card batch closure (access/0011). The
+  // takeover asks for `admin` at the press. These static segments stay above
+  // `/activity/:paymentId/refund`, as the bill's do.
+  "/activity/closings": "activity",
+  "/activity/closings/new": "confirm",
+  "/activity/closings/:closingId": "activity",
   "/activity/:paymentId": "activity",
   // Like web's `_terminal/activity_/$paymentId_/refund`: every refund starts
   // on this screen, so its route asks for `refund` (access/0002, 0003).

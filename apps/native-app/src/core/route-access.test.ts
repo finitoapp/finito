@@ -72,6 +72,13 @@ describe("native route access", () => {
     )
   })
 
+  it("lets the closings be read with activity and pressed by a shift lead (closing/0008)", () => {
+    expect(requiredPermission("/activity/closings")).toBe("activity")
+    expect(requiredPermission("/activity/closings/abc123")).toBe("activity")
+    expect(requiredPermission("/activity/closings/new")).toBe("confirm")
+    expect(requiredPermission("/activity/closings/refund")).toBe("activity")
+  })
+
   it("matches a dynamic segment and prefers the static sibling", () => {
     expect(requiredPermission("/payment/tip")).toBe("sell")
     expect(requiredPermission("/payment/custom-tip")).toBe("sell")

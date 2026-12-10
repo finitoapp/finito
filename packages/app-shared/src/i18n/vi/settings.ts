@@ -2120,6 +2120,12 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.cardClosure.title": "Chốt sổ máy POS",
   "settings.cardClosure.action": "Chốt sổ",
   "access.action.closeCardBatch": "Chốt sổ máy POS",
+  "access.action.takeOverClosings": "Chuyển việc chốt sang thiết bị này",
+  "access.action.closeAnyway": "Chốt dù lần chốt gần nhất chưa đồng bộ",
+  "access.action.exportForAccountant": "Xuất dữ liệu cho kế toán",
+  "settings.bitcoin.ownerKeeps": "Bitcoin nhận được thuộc về chủ",
+  "settings.bitcoin.ownerKeeps.description":
+    "Chủ nộp giá trị tương đương bằng tiền mặt vào két, xác nhận ở mỗi lần chốt.",
   "settings.cardClosure.confirm.title": "Chốt sổ máy POS?",
   "settings.cardClosure.confirm.description":
     "Các khoản thanh toán thẻ kể từ lần chốt trước sẽ được gửi đi quyết toán.",

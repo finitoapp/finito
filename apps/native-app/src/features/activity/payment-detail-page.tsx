@@ -115,6 +115,7 @@ import {
   OptionalRow,
   Technical,
 } from "./detail-parts.tsx"
+import { PaymentClosing } from "./payment-closing.tsx"
 import { PaymentDeleteButton } from "./payment-delete-button.tsx"
 import { PaymentDetailDocuments } from "./payment-detail-documents.tsx"
 import { PaymentEetAttempts } from "./payment-eet-attempts.tsx"
@@ -402,6 +403,7 @@ function PaymentDetail({ paymentId }: { readonly paymentId: PaymentId }) {
       )}
 
       <PaymentDetailDocuments paymentId={paymentId} />
+      <PaymentClosing paymentId={paymentId} settled={status === "paid"} />
 
       <PaymentEetCards paymentId={paymentId} />
       <PaymentEetAttempts paymentId={paymentId} />

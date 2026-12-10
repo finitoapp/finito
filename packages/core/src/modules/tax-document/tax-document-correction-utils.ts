@@ -593,19 +593,27 @@ const inRefundOrder = (
 ): number =>
   earlier.refundedAt - later.refundedAt || byCodeUnits(earlier.id, later.id)
 
-export const deriveRefundCorrectionState = ({
+/**
+ * The corrective document an uncorrected refund calls for, its `draft`
+ * `null` when it would correct nothing; `null` when no standing document,
+ * or no readable correction of it, stands for the payment.
+ */
+const draftOfRefund = ({
   refund,
   documentsOfPayment,
   claims,
   refundsOfPayment,
-}: RefundCorrectionFacts): RefundCorrectionState => {
+}: RefundCorrectionFacts): {
+  readonly original: OriginalDocument
+  readonly draft: CorrectiveDocumentDraft | null
+} | null => {
   const isCorrected = documentsOfPayment.some(
     (document) => document.refundId === refund.id
   )
   const [original] = standingOriginals(documentsOfPayment)
-  if (isCorrected || original === undefined) return { type: "none" }
+  if (isCorrected || original === undefined) return null
   const corrections = readCorrectionsOf(original.id, documentsOfPayment)
-  if (corrections === null) return { type: "none" }
+  if (corrections === null) return null
 
   const refundsBefore = refundsOfPayment.filter(
     (other) => inRefundOrder(other, refund) < 0
@@ -633,7 +641,23 @@ export const deriveRefundCorrectionState = ({
     returnsEverything: refundedInAll >= paidInAll,
     refund,
   })
-  if (draft === null) return { type: "none" }
+  return { original, draft }
+}
+
+/**
+ * A refund the payment's document stands for that returned only money above
+ * its goods: a corrective document would correct nothing (tax-document/0017).
+ */
+export const refundCorrectsNothing = (facts: RefundCorrectionFacts): boolean =>
+  draftOfRefund(facts)?.draft === null
+
+export const deriveRefundCorrectionState = (
+  facts: RefundCorrectionFacts
+): RefundCorrectionState => {
+  const { refund } = facts
+  const drafted = draftOfRefund(facts)
+  if (drafted === null || drafted.draft === null) return { type: "none" }
+  const { original, draft } = drafted
   const correction = {
     paymentId: refund.paymentId,
     refundId: refund.id,

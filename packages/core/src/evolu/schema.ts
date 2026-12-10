@@ -48,6 +48,12 @@ import {
   catalogItem,
   catalogItemIndexes,
 } from "../modules/catalog-item/catalog-item.ts"
+import {
+  closing,
+  closingEntry,
+  closingIndexes,
+  closingSettings,
+} from "../modules/closing/closing.ts"
 import { device, deviceIndexes } from "../modules/device/device.ts"
 import {
   eetAttempt,
@@ -200,6 +206,9 @@ export const AppSchema = {
   reconciliationClaim,
   taxDocument,
   taxDocumentInput,
+  closing,
+  closingEntry,
+  closingSettings,
   appSettings,
   paymentNumberSeries,
   fioPlugin,
@@ -264,6 +273,7 @@ export const createAppIndexes: IndexesConfig = (create) => [
   ...paymentLineIndexes(create),
   ...reconciliationClaimIndexes(create),
   ...taxDocumentIndexes(create),
+  ...closingIndexes(create),
   ...deviceIndexes(create),
   ...fioPluginIndexes(create),
   ...monetaPluginIndexes(create),

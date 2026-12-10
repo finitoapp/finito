@@ -1,5 +1,6 @@
 export const enCommon = {
   "activity.tabs.bills": "Bills",
+  "activity.tabs.closings": "Closings",
   "activity.tabs.payments": "Payments",
   "activity.tabs.stats": "Statistics",
   "activity.title": "Activity",
