@@ -17,19 +17,19 @@ export const skHelp = {
   "landing.help.start": "Začíname",
   "landing.help.selling": "Predaj",
   "landing.help.selling.lead":
-    "Predaj na účty, stoly a plán, položky a kategórie, sadzby DPH a čiarové kódy.",
+    "Predaj zadaním sumy, predaj na účty, stoly a plán, položky a kategórie, sadzby DPH a čiarové kódy.",
   "landing.help.payments": "Platby",
   "landing.help.payments.lead":
-    "Bankové prevody overené cez Fio a MONETA, platby kartou, bitcoin, prepitné a vrátenie peňazí.",
+    "Hotovosť, platby kartou, bankové prevody overené cez Fio a MONETA, bitcoin, prepitné a vrátenie peňazí.",
   "landing.help.devices": "Zariadenia a obsluha",
   "landing.help.devices.lead":
-    "Ďalšie telefóny a tablety v podniku, PIN majiteľa a čo smie obsluha.",
+    "Ďalšie telefóny a tablety v podniku, PIN majiteľa, čo smie obsluha a tlačiareň účteniek.",
   "landing.help.reports": "Prehľady",
   "landing.help.reports.lead":
     "Štatistiky, hotovosť na konci dňa a číslovanie platieb.",
-  "landing.help.eet": "EET",
+  "landing.help.eet": "EET a doklady",
   "landing.help.eet.lead":
-    "Evidencia tržieb priamo z aplikácie a pokladničný certifikát.",
+    "Evidencia tržieb priamo z aplikácie, pokladničný certifikát a doklady pre zákazníkov.",
   "landing.help.advanced": "Pokročilé funkcie",
   "landing.help.advanced.lead":
     "Viac podnikov v jednej aplikácii, demo účet na vyskúšanie a AI asistent.",

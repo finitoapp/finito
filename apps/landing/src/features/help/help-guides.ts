@@ -2,19 +2,24 @@ import type { ShotName } from "@payky/doc-mockups/compose-mockup"
 import { landingHelpPaths } from "@/core/landing-site.ts"
 import { aiAsistent } from "@/features/help/guides/ai-asistent.ts"
 import { cislovaniPlateb } from "@/features/help/guides/cislovani-plateb.ts"
+import { doklady } from "@/features/help/guides/doklady.ts"
 import { fioBanka } from "@/features/help/guides/fio-banka.ts"
 import { instalace } from "@/features/help/guides/instalace.ts"
 import { monetaMoneyBank } from "@/features/help/guides/moneta-money-bank.ts"
 import { nastaveniEet } from "@/features/help/guides/nastaveni-eet.ts"
+import { platbaVHotovosti } from "@/features/help/guides/platba-v-hotovosti.ts"
 import { platbyBitcoinem } from "@/features/help/guides/platby-bitcoinem.ts"
+import { platbyKartou } from "@/features/help/guides/platby-kartou.ts"
 import { polozkyADph } from "@/features/help/guides/polozky-a-dph.ts"
 import { pomocVAplikaci } from "@/features/help/guides/pomoc-v-aplikaci.ts"
+import { prodejCastkou } from "@/features/help/guides/prodej-castkou.ts"
 import { prodejNaUcty } from "@/features/help/guides/prodej-na-ucty.ts"
 import { prvniPlatba } from "@/features/help/guides/prvni-platba.ts"
 import { prvniSpusteni } from "@/features/help/guides/prvni-spusteni.ts"
 import { spropitne } from "@/features/help/guides/spropitne.ts"
 import { statistiky } from "@/features/help/guides/statistiky.ts"
 import { stolyAPlanek } from "@/features/help/guides/stoly-a-planek.ts"
+import { tiskarnaUctenek } from "@/features/help/guides/tiskarna-uctenek.ts"
 import { vicePodniku } from "@/features/help/guides/vice-podniku.ts"
 import { viceZarizeni } from "@/features/help/guides/vice-zarizeni.ts"
 import { vraceniPenez } from "@/features/help/guides/vraceni-penez.ts"
@@ -35,6 +40,7 @@ export const helpGuides: Readonly<Record<HelpSlug, HelpGuide>> = {
   "vice-podniku": vicePodniku,
   "ai-asistent": aiAsistent,
   "pomoc-v-aplikaci": pomocVAplikaci,
+  "prodej-castkou": prodejCastkou,
   "prodej-na-ucty": prodejNaUcty,
   "stoly-a-planek": stolyAPlanek,
   "polozky-a-dph": polozkyADph,
@@ -47,6 +53,10 @@ export const helpGuides: Readonly<Record<HelpSlug, HelpGuide>> = {
   statistiky,
   "cislovani-plateb": cislovaniPlateb,
   "nastaveni-eet": nastaveniEet,
+  "platba-v-hotovosti": platbaVHotovosti,
+  "platby-kartou": platbyKartou,
+  "tiskarna-uctenek": tiskarnaUctenek,
+  doklady,
 }
 
 /** The help center's index in every language; only Finito's landing has one. */

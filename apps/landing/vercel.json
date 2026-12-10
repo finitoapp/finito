@@ -187,6 +187,18 @@
       "destination": "/landing-help-zaloha-uctu-sk.html"
     },
     {
+      "source": "/napoveda/prodej-castkou",
+      "destination": "/landing-help-prodej-castkou-cs.html"
+    },
+    {
+      "source": "/en/napoveda/prodej-castkou",
+      "destination": "/landing-help-prodej-castkou-en.html"
+    },
+    {
+      "source": "/sk/napoveda/prodej-castkou",
+      "destination": "/landing-help-prodej-castkou-sk.html"
+    },
+    {
       "source": "/napoveda/prodej-na-ucty",
       "destination": "/landing-help-prodej-na-ucty-cs.html"
     },
@@ -365,6 +377,54 @@
     {
       "source": "/sk/napoveda/nastaveni-eet",
       "destination": "/landing-help-nastaveni-eet-sk.html"
+    },
+    {
+      "source": "/napoveda/platba-v-hotovosti",
+      "destination": "/landing-help-platba-v-hotovosti-cs.html"
+    },
+    {
+      "source": "/en/napoveda/platba-v-hotovosti",
+      "destination": "/landing-help-platba-v-hotovosti-en.html"
+    },
+    {
+      "source": "/sk/napoveda/platba-v-hotovosti",
+      "destination": "/landing-help-platba-v-hotovosti-sk.html"
+    },
+    {
+      "source": "/napoveda/platby-kartou",
+      "destination": "/landing-help-platby-kartou-cs.html"
+    },
+    {
+      "source": "/en/napoveda/platby-kartou",
+      "destination": "/landing-help-platby-kartou-en.html"
+    },
+    {
+      "source": "/sk/napoveda/platby-kartou",
+      "destination": "/landing-help-platby-kartou-sk.html"
+    },
+    {
+      "source": "/napoveda/tiskarna-uctenek",
+      "destination": "/landing-help-tiskarna-uctenek-cs.html"
+    },
+    {
+      "source": "/en/napoveda/tiskarna-uctenek",
+      "destination": "/landing-help-tiskarna-uctenek-en.html"
+    },
+    {
+      "source": "/sk/napoveda/tiskarna-uctenek",
+      "destination": "/landing-help-tiskarna-uctenek-sk.html"
+    },
+    {
+      "source": "/napoveda/doklady",
+      "destination": "/landing-help-doklady-cs.html"
+    },
+    {
+      "source": "/en/napoveda/doklady",
+      "destination": "/landing-help-doklady-en.html"
+    },
+    {
+      "source": "/sk/napoveda/doklady",
+      "destination": "/landing-help-doklady-sk.html"
     },
     {
       "source": "/.well-known/lnurlp/donate",

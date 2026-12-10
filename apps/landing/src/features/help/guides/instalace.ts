@@ -24,7 +24,7 @@ export const instalace: HelpGuide = {
               items: [
                 "Telefon, tablet nebo platební terminál s Androidem: aplikace z Google Play, ze Zapstore nebo jako soubor APK.",
                 "iPhone, iPad a počítač: webová aplikace na [{appHost}](https://{appHost}), kterou si přidáte na plochu.",
-                "Platby kartou přes platební terminál umí jen aplikace pro Android. Jak se terminál nastavuje, popisuje [stránka o platebním terminálu](/terminal).",
+                "Platby kartou přes platební terminál umí jen aplikace pro Android. Co k nim potřebujete, popisuje návod [Platby kartou](platby-kartou).",
                 "Aplikace i webová aplikace otevřou stejný účet, takže ho můžete mít na více zařízeních najednou.",
               ],
             },
@@ -134,7 +134,7 @@ export const instalace: HelpGuide = {
               items: [
                 "Telefón, tablet alebo platobný terminál s Androidom: aplikácia z Google Play, zo Zapstore alebo ako súbor APK.",
                 "iPhone, iPad a počítač: webová aplikácia na [{appHost}](https://{appHost}), ktorú si pridáte na plochu.",
-                "Platby kartou cez platobný terminál vie len aplikácia pre Android. Ako sa terminál nastavuje, opisuje [stránka o platobnom termináli](/sk/terminal).",
+                "Platby kartou cez platobný terminál vie len aplikácia pre Android. Čo k nim potrebujete, opisuje návod [Platby kartou](platby-kartou).",
                 "Aplikácia aj webová aplikácia otvoria ten istý účet, takže ho môžete mať na viacerých zariadeniach naraz.",
               ],
             },
@@ -244,7 +244,7 @@ export const instalace: HelpGuide = {
               items: [
                 "An Android phone, tablet or payment terminal: the app from Google Play, from Zapstore or as an APK file.",
                 "An iPhone, iPad or computer: the web app at [{appHost}](https://{appHost}), which you add to your home screen.",
-                "Only the Android app takes card payments through a payment terminal. The [payment terminal page](/en/terminal) explains how to set one up.",
+                "Only the Android app takes card payments through a payment terminal. The [card payments](platby-kartou) guide explains what you need.",
                 "The app and the web app open the same account, so you can have it on several devices at once.",
               ],
             },
