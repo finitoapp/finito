@@ -2072,6 +2072,13 @@ export const skSettings = {
   "settings.cardClosure.title": "Uzávierky terminálov",
   "settings.cardClosure.action": "Vykonať uzávierku",
   "access.action.closeCardBatch": "Vykonať uzávierku terminálu",
+  "access.action.takeOverClosings": "Prevziať uzávierky na toto zariadenie",
+  "access.action.closeAnyway":
+    "Uzavrieť, aj keď sa posledná uzávierka nesynchronizovala",
+  "access.action.exportForAccountant": "Exportovať pre účtovníka",
+  "settings.bitcoin.ownerKeeps": "Prijatý bitcoin patrí majiteľovi",
+  "settings.bitcoin.ownerKeeps.description":
+    "Majiteľ zaň vloží rovnakú sumu v hotovosti do pokladne a potvrdí to pri uzávierke.",
   "settings.cardClosure.confirm.title": "Vykonať uzávierku terminálu?",
   "settings.cardClosure.confirm.description":
     "Platby kartou od poslednej uzávierky sa odošlú na vyrovnanie.",

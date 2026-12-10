@@ -2,6 +2,7 @@ import type { enCommon } from "../en/common.ts"
 
 export const viCommon = {
   "activity.tabs.bills": "Đơn",
+  "activity.tabs.closings": "Chốt ca",
   "activity.tabs.payments": "Thanh toán",
   "activity.tabs.stats": "Thống kê",
   "activity.title": "Hoạt động",

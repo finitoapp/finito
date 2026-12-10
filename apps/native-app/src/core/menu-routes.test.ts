@@ -164,6 +164,12 @@ describe("the terminal, home's modes, notifications and nesting (navigation/0004
     // So does a refund's detail (refund-detail), the list staying beside it.
     expect(menuDetailRootOf("/activity/abc/refunds/def")).toBe("/activity")
     expect(menuDetailRootOf("/activity/bills/abc")).toBe("/activity/bills")
+    expect(menuDetailRootOf("/activity/closings/abc")).toBe(
+      "/activity/closings"
+    )
+    expect(menuDetailRootOf("/activity/closings/new")).toBe(
+      "/activity/closings"
+    )
     expect(menuDetailRootOf("/settings/items/new")).toBe("/settings")
     expect(menuDetailRootOf("/settings/tables/abc/")).toBe("/settings")
     expect(menuDetailRootOf("/settings/card-closure")).toBe("/settings")

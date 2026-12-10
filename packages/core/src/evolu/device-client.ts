@@ -68,6 +68,10 @@ export const TaxDocumentSerialIdRaw = id("TaxDocumentSerial")
 export const TaxDocumentSerialId = standardSchemaToZod(TaxDocumentSerialIdRaw)
 export type TaxDocumentSerialId = typeof TaxDocumentSerialIdRaw.Output
 
+export const ClosingDeviceStateIdRaw = id("ClosingDeviceState")
+export const ClosingDeviceStateId = standardSchemaToZod(ClosingDeviceStateIdRaw)
+export type ClosingDeviceStateId = typeof ClosingDeviceStateIdRaw.Output
+
 export const QerkoTerminalSelectionIdRaw = id("QerkoTerminalSelection")
 export const QerkoTerminalSelectionId = standardSchemaToZod(
   QerkoTerminalSelectionIdRaw
@@ -250,6 +254,18 @@ const deviceEvoluSchema = {
   taxDocumentSerial: {
     id: TaxDocumentSerialId,
     accountId: DeviceAccountId,
+    year: PositiveIntegerSchema,
+    lastSerial: PositiveIntegerSchema,
+  },
+  /**
+   * The last closing this device made, per account (closing/0001): the
+   * serial a device whose app database was emptied goes on from, and the
+   * closing it waits for before it closes again.
+   */
+  closingDeviceState: {
+    id: ClosingDeviceStateId,
+    accountId: DeviceAccountId,
+    lastClosingId: NonEmptyString255Schema,
     year: PositiveIntegerSchema,
     lastSerial: PositiveIntegerSchema,
   },

@@ -2,6 +2,7 @@ import type { enCommon } from "../en/common.ts"
 
 export const csCommon = {
   "activity.tabs.bills": "Účty",
+  "activity.tabs.closings": "Uzávěrky",
   "activity.tabs.payments": "Platby",
   "activity.tabs.stats": "Statistiky",
   "activity.title": "Aktivita",

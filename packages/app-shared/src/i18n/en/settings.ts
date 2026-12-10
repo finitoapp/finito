@@ -2081,6 +2081,12 @@ export const enSettings = {
   "settings.cardClosure.title": "Terminal closures",
   "settings.cardClosure.action": "Run the closure",
   "access.action.closeCardBatch": "Close the terminal",
+  "access.action.takeOverClosings": "Take closings over to this device",
+  "access.action.closeAnyway": "Close although the last closing has not synced",
+  "access.action.exportForAccountant": "Export for the accountant",
+  "settings.bitcoin.ownerKeeps": "Bitcoin received belongs to the owner",
+  "settings.bitcoin.ownerKeeps.description":
+    "The owner pays its value into the till in cash, confirmed at each closing.",
   "settings.cardClosure.confirm.title": "Run the terminal closure?",
   "settings.cardClosure.confirm.description":
     "Card payments since the last closure will be sent for settlement.",

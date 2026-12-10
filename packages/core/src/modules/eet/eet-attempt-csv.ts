@@ -1,6 +1,7 @@
 import type { SqliteBoolean } from "@evolu/common"
 import { format } from "date-fns"
 
+import { type CsvColumns, formatCsv } from "../shared/csv-utils.ts"
 import type { TimestampMs } from "../shared/schema.ts"
 
 /**
@@ -39,8 +40,6 @@ export interface EetAttemptCsvRow {
   readonly responseXml: string | null
 }
 
-type CsvValue = string | number | null
-
 const toIso = (timestamp: number | null): string | null =>
   timestamp === null ? null : new Date(timestamp).toISOString()
 
@@ -52,9 +51,7 @@ const toBoolean = (value: SqliteBoolean | null): string | null =>
  * language: EET's own attribute names where it has one, stable technical ones
  * otherwise.
  */
-const columns: ReadonlyArray<
-  readonly [string, (row: EetAttemptCsvRow) => CsvValue]
-> = [
+const columns: CsvColumns<EetAttemptCsvRow> = [
   ["sent_at", (row) => toIso(row.startedAt)],
   ["finished_at", (row) => toIso(row.finishedAt)],
   [
@@ -92,12 +89,6 @@ const xmlColumns: typeof columns = [
   ["response_xml", (row) => row.responseXml],
 ]
 
-/** RFC 4180 quoting, with `;` as the separator. */
-const toCsvField = (value: CsvValue): string => {
-  const text = value === null ? "" : String(value)
-  return /[;"\r\n]/u.test(text) ? `"${text.replaceAll('"', '""')}"` : text
-}
-
 /**
  * The EET log as CSV for Czech Excel: `;`-separated, CRLF line ends, a UTF-8
  * byte order mark, every value as stored (`celk_trzba` as sent, times in
@@ -106,14 +97,7 @@ const toCsvField = (value: CsvValue): string => {
 export const formatEetAttemptsCsv = (
   rows: ReadonlyArray<EetAttemptCsvRow>,
   { withXml }: { readonly withXml: boolean }
-): string => {
-  const selected = withXml ? [...columns, ...xmlColumns] : columns
-  const lines = [
-    selected.map(([header]) => header),
-    ...rows.map((row) => selected.map(([, value]) => toCsvField(value(row)))),
-  ]
-  return `﻿${lines.map((line) => `${line.join(";")}\r\n`).join("")}`
-}
+): string => formatCsv(withXml ? [...columns, ...xmlColumns] : columns, rows)
 
 /** `eet-2026-12-01_2026-12-31.csv`: the first and the last day of `[from, to)`. */
 export const eetAttemptsCsvFileName = ({

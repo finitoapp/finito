@@ -21,7 +21,9 @@ const activityTabOf = (pathname: string): ActivityTab =>
     ? "bills"
     : pathname.startsWith("/activity/stats")
       ? "stats"
-      : "payments"
+      : pathname.startsWith("/activity/closings")
+        ? "closings"
+        : "payments"
 
 /**
  * The lists' placeholder, below the header as the list will be. Each list
@@ -40,10 +42,10 @@ export function ActivityFallback() {
 
 /**
  * Web `apps/web-app/src/features/activity/activity-layout.tsx`: the header
- * and tabs over Activity's three root screens, payments, bills and
- * statistics (navigation/0001), mounted once by `app/(menu)/activity/(tabs)` so
+ * and tabs over Activity's root screens, payments, bills, statistics and
+ * Finito's closings (navigation/0001, closing/0008), mounted once by `app/(menu)/activity/(tabs)` so
  * switching tabs swaps only the screen under them: the tabs keep one
- * height on all three and their pill slides to the new tab. The header's
+ * height on every one and their pill slides to the new tab. The header's
  * start stays empty, as on every root screen of the menu section, whose
  * Home entry leads out. As on web, header and tabs scroll away with the
  * screen under them (`ScrollAwayHeader`).

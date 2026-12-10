@@ -369,6 +369,109 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
+    native: "src/features/activity/closings-page.tsx",
+    web: [],
+    note: "Finito only: Activity's Closings tab (closing/0008); the web app makes no closings.",
+    status: "matched",
+    allowedDifferences: {
+      ListSkeleton: "the unclosed movements while the preview loads",
+      Button: "Close, which opens the press, and the export for the accountant",
+      VerticalNav:
+        "the unclosed movements, each opening its payment, and the closings newest first ending with the opening, each headed by a Section above the card (design/0005)",
+      Alert: "movements two closings took that no closing has corrected yet",
+      AlertTitle: "that alert's title",
+      AlertDescription: "that alert's text",
+      Badge: "a closing still syncing, or one that took a movement twice",
+    },
+  },
+  {
+    native: "src/features/activity/closing-press-page.tsx",
+    web: [],
+    note: "Finito only: the closing press with its preview (closing/0008); the web app makes no closings.",
+    status: "matched",
+    allowedDifferences: {
+      Alert:
+        "the last closing not synced back, and the takeover naming the closing device",
+      AlertTitle: "the takeover's title",
+      AlertDescription: "each alert's text",
+      Card: "the new closing's number, period and the first press's start day; the owner's deposit to confirm",
+      CardHeader: "the number and the period",
+      CardTitle: "the number",
+      CardDescription: "the period",
+      CardContent: "the start day, and the owner's deposit switch",
+      Button: "Close, or take closings over and close here",
+    },
+  },
+  {
+    native: "src/features/activity/closing-detail-page.tsx",
+    web: [],
+    note: "Finito only: one closing or the opening (closing/0008); the web app makes no closings.",
+    status: "matched",
+    allowedDifferences: {
+      NotFoundCard:
+        "an id no closing on this device has, or a content this version cannot read",
+      Card: "the closing's number, period, device, takeover and previous closing; the opening's rule",
+      CardHeader: "the number and the period",
+      CardTitle: "the number, or the opening's title",
+      CardDescription: "the period, or the opening's start day",
+      CardContent: "the device rows, or the opening's rule",
+      Alert: "the closing still syncing to this device",
+      AlertDescription: "how many of its movements are here so far",
+      DetailRow:
+        "the device, the device taken over from and the previous closing",
+      VerticalNav:
+        "the closing's movements, each opening its payment, headed by a Section above the card (design/0005)",
+      Badge: "a movement taken twice, or one that synced in late",
+    },
+  },
+  {
+    native: "src/features/activity/closing-parts.tsx",
+    web: [],
+    note: "Finito only: the blocks the Closings tab, the press and a closing's detail share (closing/0008).",
+    status: "matched",
+    allowedDifferences: {
+      VerticalNav:
+        "the held back and the corrections, each opening its payment",
+      Badge: "the closing a correction takes a double take back from",
+      Card: "the takings, VAT, devices and cash blocks",
+      CardContent: "each block's rows",
+      DetailRow:
+        "the totals, VAT rows, devices, cash movement, owner's deposit and documents",
+      Separator: "the takings by kind, by method and their parts apart",
+    },
+  },
+  {
+    native: "src/features/activity/accountant-export-dialog.tsx",
+    web: [],
+    note: "Finito only: the export for the accountant (closing/0007, closing/0008); the web app makes no closings.",
+    status: "matched",
+    allowedDifferences: {
+      Dialog: "the export's sheet",
+      DialogContent:
+        "the period, what it holds, the closings still syncing and the file name",
+      DialogHeader: "the sheet's title",
+      DialogTitle: "Export for the accountant",
+      FieldGroup: "the export's rows",
+      ToggleGroup: "last month, this month or custom days",
+      ToggleGroupItem: "each period",
+      DetailRow: "the period, the closings, the documents and the file name",
+      Alert: "closings still syncing, or the export refused or failed",
+      AlertDescription: "each alert's text",
+      DialogFooter: "Cancel and Export",
+      Button: "Cancel and Export",
+    },
+  },
+  {
+    native: "src/features/activity/payment-closing.tsx",
+    web: [],
+    note: "Finito only: the closing that holds a payment, or why none does (closing/0008).",
+    status: "matched",
+    allowedDifferences: {
+      VerticalNav:
+        "the closing holding the payment, opening it, or why none does, headed by a Section above the card (design/0005)",
+    },
+  },
+  {
     native: "src/features/activity/payment-qerko-attempts.tsx",
     web: ["apps/web-app/src/features/activity/payment-qerko-attempts.tsx"],
     status: "matched",

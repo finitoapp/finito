@@ -6,17 +6,19 @@ import {
 } from "../../hooks/use-preload-activity.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
 
-export type ActivityTab = "payments" | "bills" | "stats"
+export type ActivityTab = "payments" | "bills" | "stats" | "closings"
 
 const activityTabHrefs = {
   payments: "/activity",
   bills: "/activity/bills",
   stats: "/activity/stats",
+  closings: "/activity/closings",
 } as const satisfies Record<ActivityTab, string>
 
 /**
  * Web `apps/web-app/src/features/shared/activity-tabs.tsx`: Activity's
- * payments, bills and statistics (navigation/0001), each its own route;
+ * payments, bills and statistics (navigation/0001), and Finito's closings
+ * (closing/0008), each its own route;
  * switching replaces rather than pushes, so Back and the menu's Home leave
  * Activity instead of rewinding through tabs. The statistics need `stats`,
  * so the access gate asks for the PIN there (access/0012). `onSelect`
@@ -38,6 +40,7 @@ export function ActivityTabs({
     payments: preloadPayments,
     bills: preloadBills,
     stats: undefined,
+    closings: undefined,
   } satisfies Record<ActivityTab, (() => void) | undefined>
   const go = (tab: ActivityTab) => {
     if (tab === active) return
@@ -57,6 +60,9 @@ export function ActivityTabs({
         </TabsTrigger>
         <TabsTrigger value="stats" onPress={() => go("stats")}>
           {t("activity.tabs.stats")}
+        </TabsTrigger>
+        <TabsTrigger value="closings" onPress={() => go("closings")}>
+          {t("activity.tabs.closings")}
         </TabsTrigger>
       </TabsList>
     </Tabs>

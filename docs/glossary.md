@@ -232,6 +232,25 @@ where it is specified; the specification wins over this page.
   it enters a VAT rate and the 10 000 Kč limit
   (`docs/decisions/tax-document/0007`). A document is issued when its goods
   total and its tip lines add up to its payment's goods.
+- **Closing** (`closing`, cs *uzávěrka*, the Z-report,
+  `docs/decisions/closing/`) — Finito's frozen batch of the whole account's
+  movements, made only by staff's press on the **closing device** (the
+  device of the highest-numbered closing), numbered `Z-2027-0001`. Not the
+  SwitchioPay **closure** (`cardSwitchioClosure`), which closes one card
+  terminal's batch, and not a bill's `closed` status.
+  - **Movement** (cs *pohyb*, `closingEntry.kind`) — what moved money of a
+    payment, the unit a closing takes once: a `sale` (a settled payment),
+    `extraMoney` (a transaction claimed after the settlement), a `refund`,
+    or a `correction` of a movement two closings took. Each has one key
+    (`movementKey`); it is unclosed while no entry has that key.
+  - **Opening** (`closing` of `kind: "opening"`) — says where closings
+    start: its cutoff is the start day a device's first press took. Each
+    device that saw none writes its own, and the earliest holds
+    (`effectiveOpening`). Every movement before it belongs to it by rule,
+    with no entry.
+  - **Held back** — an unclosed movement the press leaves out on purpose,
+    its document still waiting or doubled (closing/0004). Not a movement
+    after the last press, which the next press simply takes.
 
 ## Accounts, devices, owners
 
@@ -429,7 +448,7 @@ Table bookings the staff take (`packages/core/src/modules/reservation`,
     transactions at the end of the day, which sends them for settlement. It
     closes the SwitchioPay on the phone it runs on; Finito records each
     successful one per device (`cardSwitchioClosure`, payment/0008). Not a
-    bill's `closed` status.
+    bill's `closed` status, and not a **closing** of the account.
   - **Refund to the card** (cs *vrácení na kartu*, ECR *referral refund*) —
     money back to the card that paid, named by the payment's `refundId`
     (payment/0009); may be less than was paid. Finito writes the `refund`
