@@ -1,3 +1,10 @@
+# Finito's Business screen (business-identity/0006): a Czech business enters
+# its IČO in the one "IČO or company name" field; ARES does not know it
+# (mocks/ares.ts), so the IČO is kept and the company is typed by hand on
+# its edit screen, saved at once, until nothing is missing. Then Receipts
+# switches documents on (settings/0010), and while they are on neither the
+# VAT status without a DIČ nor the currency can change; they survive a
+# restart.
 appId: ${APP_ID}
 tags: [settings]
 ---
@@ -10,20 +17,54 @@ tags: [settings]
     env:
       ROUTE: settings/profile
       TEXT: ${output.t["settings.profile.npub.label"]}
-- assertNotVisible: ${output.t["settings.documents.title"]}
+# The company section is for a Czech business only.
+- assertNotVisible:
+    id: ${output.re(output.t["settings.business.lookupLabel"])}
 - runFlow:
     file: ../../subflows/tap-id.yaml
     env:
       LABEL: ${output.t["settings.legalEntity.country.label"]}
 - tapOn: ${output.t["country.cz"]}
 - scrollUntilVisible:
-    element: ${output.t["settings.documents.title"]}
-- scrollUntilVisible:
     element:
-      id: ${output.re(output.t["settings.documents.legalName"])}
-    centerElement: true
+      id: ${output.re(output.t["settings.business.lookupLabel"])}
+    direction: UP
 - runFlow:
-    file: ../../subflows/fill-inline.yaml
+    file: ../../subflows/fill-input.yaml
+    env:
+      LABEL: ${output.t["settings.business.lookupLabel"]}
+      VALUE: "43483950"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.business.search"]}
+- extendedWaitUntil:
+    visible: ${output.re(output.t["settings.documents.aresUnknown"])}
+    timeout: 15000
+- scrollUntilVisible:
+    element: '${output.tv("settings.documents.missing", { values: ".*" })}'
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["settings.business.edit"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.business.edit"]}
+- extendedWaitUntil:
+    visible: ${output.t["settings.business.editTitle"]}
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["settings.documents.legalName"]}
+- runFlow:
+    file: ../../subflows/fill-input.yaml
     env:
       LABEL: ${output.t["settings.documents.legalName"]}
       VALUE: Lípa Gastro s.r.o.
@@ -32,7 +73,7 @@ tags: [settings]
     env:
       LABEL: ${output.t["settings.documents.addressLine"]}
 - runFlow:
-    file: ../../subflows/fill-inline.yaml
+    file: ../../subflows/fill-input.yaml
     env:
       LABEL: ${output.t["settings.documents.addressLine"]}
       VALUE: Lipová 12
@@ -41,7 +82,7 @@ tags: [settings]
     env:
       LABEL: ${output.t["settings.documents.city"]}
 - runFlow:
-    file: ../../subflows/fill-inline.yaml
+    file: ../../subflows/fill-input.yaml
     env:
       LABEL: ${output.t["settings.documents.city"]}
       VALUE: Brno
@@ -50,32 +91,51 @@ tags: [settings]
     env:
       LABEL: ${output.t["settings.documents.postalCode"]}
 - runFlow:
-    file: ../../subflows/fill-inline.yaml
+    file: ../../subflows/fill-input.yaml
     env:
       LABEL: ${output.t["settings.documents.postalCode"]}
       VALUE: 602 00
 - runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
     file: ../../subflows/scroll-to-label.yaml
     env:
-      LABEL: ${output.t["settings.documents.registrationNumber"]}
+      LABEL: ${output.t["settings.business.soleTrader"]}
 - runFlow:
-    file: ../../subflows/fill-inline.yaml
+    file: ../../subflows/tap-label.yaml
     env:
-      LABEL: ${output.t["settings.documents.registrationNumber"]}
-      VALUE: "43483950"
-- extendedWaitUntil:
-    visible: ${output.re(output.t["settings.documents.aresUnknown"])}
-    timeout: 15000
+      LABEL: ${output.t["settings.business.soleTrader"]}
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["settings.business.save"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.business.save"]}
+# Back on Business (the edit screen has no Edit), the company is complete
+# and read only.
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["settings.business.edit"]}
+- assertNotVisible: '${output.tv("settings.documents.missing", { values: ".*" })}'
 - scrollUntilVisible:
-    element: '${output.tv("settings.documents.missing", { values: output.t["settings.documents.registerEntry"] })}'
-- tapOn: Fyzická osoba zapsaná v živnostenském rejstříku
-- extendedWaitUntil:
-    notVisible: '${output.tv("settings.documents.missing", { values: ".*" })}'
-    timeout: 15000
+    element: Fyzická osoba zapsaná v živnostenském rejstříku
+    direction: UP
+- scrollUntilVisible:
+    element: Lípa Gastro s.r.o.
+    direction: UP
+# The documents switch lives on Receipts (settings/0010): over the complete
+# identity it turns documents on at once.
 - runFlow:
-    file: ../../subflows/scroll-to-label.yaml
+    file: ../../subflows/goto.yaml
     env:
-      LABEL: ${output.t["settings.documents.switch"]}
+      ROUTE: settings/receipts
+      TEXT: ${output.t["settings.documents.switch"]}
 - assertVisible: ${output.t["settings.documents.notIssued"]}
 - runFlow:
     file: ../../subflows/tap-id.yaml
@@ -84,17 +144,41 @@ tags: [settings]
 - extendedWaitUntil:
     visible: '${output.tv("settings.documents.issuedFrom", { moment: ".*" })}'
     timeout: 15000
-- scrollUntilVisible:
-    element:
-      id: ${output.re(output.t["settings.profile.vatPayer"])}
-    direction: UP
+# While documents are on, the company cannot become a VAT payer without a DIČ.
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: settings/profile/identity
+      TEXT: ${output.t["settings.business.editTitle"]}
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["settings.profile.vatPayer"]}
 - runFlow:
     file: ../../subflows/tap-id.yaml
     env:
       LABEL: ${output.t["settings.profile.vatPayer"]}
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["settings.business.save"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.business.save"]}
 - extendedWaitUntil:
     visible: ${output.re(output.t["settings.documents.vatNumberMissing"])}
     timeout: 15000
+# Nor can the account's currency change from CZK.
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: settings/profile
+      TEXT: ${output.t["settings.profile.npub.label"]}
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["settings.legalEntity.currency.label"]}
 - runFlow:
     file: ../../subflows/tap-id.yaml
     env:
@@ -106,7 +190,8 @@ tags: [settings]
 - runFlow:
     file: ../../subflows/reopen.yaml
     env:
-      ROUTE: settings/profile
-      TEXT: ${output.t["settings.profile.npub.label"]}
-- scrollUntilVisible:
-    element: '${output.tv("settings.documents.issuedFrom", { moment: ".*" })}'
+      ROUTE: settings/receipts
+      TEXT: ${output.t["settings.documents.switch"]}
+- extendedWaitUntil:
+    visible: '${output.tv("settings.documents.issuedFrom", { moment: ".*" })}'
+    timeout: 15000

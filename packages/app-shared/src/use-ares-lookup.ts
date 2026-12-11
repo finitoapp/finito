@@ -12,7 +12,11 @@ import {
   type RegisterAnswer,
 } from "@payky/core/modules/legal-entity/legal-entity-actions"
 import type { Ico } from "@payky/core/modules/legal-entity/legal-entity-types"
-import type { RegisteredIdentity } from "@payky/core/modules/legal-entity/legal-entity-utils"
+import {
+  type RegisteredIdentity,
+  type RegisteredValue,
+  registeredValueOf,
+} from "@payky/core/modules/legal-entity/legal-entity-utils"
 import type { EvoluDep } from "@payky/core/modules/shared/evolu-deps"
 import { useCallback, useEffect, useRef, useState } from "react"
 import {
@@ -66,7 +70,7 @@ const offersStillDiffering = (
   Object.fromEntries(
     Object.entries(offered).filter(
       ([value, registered]) =>
-        legalEntity[value as keyof RegisteredIdentity] !== registered
+        registeredValueOf(legalEntity, value as RegisteredValue) !== registered
     )
   ) as Partial<RegisteredIdentity>
 

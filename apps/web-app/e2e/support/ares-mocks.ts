@@ -18,7 +18,11 @@ export async function routeFakeAres(page: Page): Promise<FakeAres> {
   await keepRealAresOut(page)
   const ares = createFakeAres({ baseUrl: fakeAresUrl })
   await page.route(aresRequests, async (route) => {
-    const response = await ares.fetch(route.request().url())
+    const request = route.request()
+    const response = await ares.fetch(request.url(), {
+      method: request.method(),
+      body: request.postData() ?? undefined,
+    })
     if (response === null) {
       await route.abort()
       return

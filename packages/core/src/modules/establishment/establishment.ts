@@ -1,4 +1,8 @@
-import { type InferTable, NonEmptyString255Schema } from "../shared/schema.ts"
+import {
+  type InferTable,
+  NonEmptyString255Schema,
+  SqliteTrueSchema,
+} from "../shared/schema.ts"
 import { EstablishmentId } from "./establishment-types.ts"
 
 /**
@@ -10,6 +14,11 @@ export const establishment = {
   addressLine: NonEmptyString255Schema.nullable(),
   city: NonEmptyString255Schema.nullable(),
   postalCode: NonEmptyString255Schema.nullable(),
+  /**
+   * Whether documents name the premises (business-identity/0007); `null`
+   * means not, and the address is kept either way.
+   */
+  printOnDocuments: SqliteTrueSchema.nullable(),
 } as const
 
 export type EstablishmentRow = InferTable<typeof establishment>

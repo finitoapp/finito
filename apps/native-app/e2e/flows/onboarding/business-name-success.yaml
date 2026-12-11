@@ -26,7 +26,7 @@ tags: [onboarding]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: settings/profile
-      TEXT: ${output.t["settings.profile.title"]}
+      TEXT: ${output.t["settings.business.title"]}
 - extendedWaitUntil:
     visible: Café Example
     timeout: 15000

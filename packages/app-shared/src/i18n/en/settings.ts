@@ -1119,6 +1119,45 @@ export const enSettings = {
   "settings.documents.aresTake": "Use",
   "settings.documents.aresTakeAll": "Use everything from ARES",
   "settings.documents.aresReadAgain": "Read ARES again",
+  "settings.business.aresVatPayer": "VAT payer",
+  "settings.business.aresNotVatPayer": "not a VAT payer",
+  "settings.business.aresSearchNameTooShort":
+    "Type at least 3 characters of the name.",
+  "settings.business.aresSearchTooBroad":
+    "ARES found too many businesses. Type more of the name.",
+  "settings.business.aresSearchNone": "ARES knows no business of that name.",
+  "settings.business.title": "Business",
+  "settings.business.company": "Company",
+  "settings.business.countryAndCurrency": "Country and currency",
+  "settings.business.countryAndCurrencyDescription":
+    "Where the business is and the currency it sells in. They are not published.",
+  "settings.business.lookupLabel": "Company ID (IČO) or company name",
+  "settings.business.lookupDescription":
+    "The name, registered office, DIČ, VAT status and register entry are filled in from the ARES register.",
+  "settings.business.search": "Search ARES",
+  "settings.business.searching": "Searching ARES…",
+  "settings.business.fillByHand": "Fill in by hand",
+  "settings.business.lookupPrivacy":
+    "Only what you type goes to ARES, straight from this device. You can edit the values afterwards.",
+  "settings.business.registrationNumberShort": "IČO {registrationNumber}",
+  "settings.business.registeredOffice": "Registered office",
+  "settings.business.valueMissing": "Missing",
+  "settings.business.yes": "Yes",
+  "settings.business.no": "No",
+  "settings.business.edit": "Edit",
+  "settings.business.loaded":
+    "Loaded from ARES. Check that this is your business.",
+  "settings.business.loadedConfirm": "That's right",
+  "settings.business.notMine": "Not my business",
+  "settings.business.aresDiffers": "ARES holds other values: {values}.",
+  "settings.business.editTitle": "Company details",
+  "settings.business.identification": "Identification",
+  "settings.business.name": "Name",
+  "settings.business.changeRegistrationNumber": "Change IČO",
+  "settings.business.changeRegistrationNumberDescription":
+    "Another IČO clears this business's values and reads the new ones from ARES. While documents are issued, switch them off first.",
+  "settings.business.soleTrader": "I'm a sole trader – insert the sentence",
+  "settings.business.save": "Save",
   "settings.documents.image": "Image on documents",
   "settings.documents.imageDescription":
     "A PNG or a JPEG, such as your logo. It prints black and white at the head of every document, at most 48 by 30 mm.",
@@ -1133,6 +1172,67 @@ export const enSettings = {
   "settings.establishment.addressLine": "Street and number",
   "settings.establishment.city": "Town",
   "settings.establishment.postalCode": "Postal code",
+  "settings.receipts.title": "Receipts",
+  "settings.receipts.nav.on": "On",
+  "settings.receipts.nav.off": "Off",
+  "settings.receipts.notOffered":
+    "Tax documents are issued only by a Czech business that sells in CZK. Set the country and the currency in Business.",
+  "settings.receipts.switchFootnote":
+    "Once documents are on, every payment paid from that moment gets one.",
+  "settings.receipts.identityMissing":
+    "A document must name who sells. The IČO is enough: the rest is read from ARES.",
+  "settings.receipts.fillIn": "Fill in by IČO",
+  "settings.receipts.openBusiness": "Company details in Business",
+  "settings.receipts.preview.title": "Your receipt",
+  "settings.receipts.preview.description":
+    "Drawn from your details over a sample payment.",
+  "settings.receipts.preview.label": "Receipt preview",
+  "settings.receipts.preview.unavailable":
+    "The receipt's preview shows once the company's details are complete.",
+  "settings.receipts.appearance": "Receipt look",
+  "settings.receipts.footer.label": "Footer text",
+  "settings.receipts.footer.placeholder": "Thank you for your visit!",
+  "settings.receipts.footer.description":
+    "At most {max} lines. Printed at the end of every document, which keeps it even when you change it later.",
+  "settings.receipts.footer.invalid":
+    "Enter at most {max} lines and 255 characters.",
+  "settings.receipts.footer.save": "Save the footer",
+  "settings.receipts.premises.footnote":
+    "The address stays saved when printing is off.",
+  "settings.receipts.premises.print": "Print on receipts",
+  "settings.receipts.premises.printed": "Printed under the registered office.",
+  "settings.receipts.premises.off": "Not printed.",
+  "settings.receipts.premises.incomplete":
+    "Not printed until the whole address is filled in.",
+  "settings.receipts.premises.sameAsSeat":
+    "Not printed: it is the registered office.",
+  "settings.receipts.premises.fromAres": "Pick from ARES",
+  "settings.receipts.premises.aresReading": "Reading the premises from ARES…",
+  "settings.receipts.premises.aresNone":
+    "ARES lists no premises of this business.",
+  "settings.receipts.premises.aresHint": "Premises according to ARES",
+  "settings.receipts.numbering": "Numbering",
+  "settings.receipts.setup.title": "Switch documents on",
+  "settings.receipts.setup.progress": "Step {step} of {count}",
+  "settings.receipts.setup.icoTitle": "What is your company's IČO?",
+  "settings.receipts.setup.icoDescription":
+    "The name, registered office, DIČ, VAT status and register entry are then read from ARES. You need not copy any of it.",
+  "settings.receipts.setup.checkTitle": "Is this your company?",
+  "settings.receipts.setup.checkDescription":
+    "Every document names it like this.",
+  "settings.receipts.setup.notMine": "Not my company – enter another IČO",
+  "settings.receipts.setup.premisesTitle": "Where do customers buy?",
+  "settings.receipts.setup.premisesSeat":
+    "At the registered office – don't print",
+  "settings.receipts.setup.premisesOther": "Another address",
+  "settings.receipts.setup.premisesFootnote":
+    "The premises picked print on receipts. Printing can be switched off in Receipts.",
+  "settings.receipts.setup.premisesIncomplete":
+    "Fill in the street and number, the town and the postal code.",
+  "settings.receipts.setup.switchOn": "Issue documents from now on",
+  "settings.receipts.setup.switchOnDescription":
+    "Every payment paid from now on gets a document; earlier payments do not.",
+  "access.action.switchDocuments": "Switch tax documents on or off",
   "settings.paymentAccounts.default": "Default",
   "settings.paymentAccounts.experimental": "Experimental",
   "settings.paymentAccounts.method.cashRegister": "Cash",

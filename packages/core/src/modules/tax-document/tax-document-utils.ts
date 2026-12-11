@@ -97,7 +97,10 @@ export const createTaxDocumentInputId = (
   createIdFromString<"TaxDocumentInput">(`taxDocumentInput:${paymentId}`)
 
 export const registeredBuyer = (
-  identity: RegisteredIdentity
+  identity: Pick<
+    RegisteredIdentity,
+    "legalName" | "addressLine" | "city" | "postalCode" | "vatNumber"
+  >
 ): { readonly [Value in keyof DocumentBuyer]: string | null } => ({
   name: identity.legalName,
   address:

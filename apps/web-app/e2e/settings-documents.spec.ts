@@ -247,6 +247,7 @@ test("the merchant enters only the IČO and types the identity by hand when ARES
             "settings.documents.city",
             "settings.documents.postalCode",
             "settings.documents.vatNumber",
+            "settings.profile.vatPayer",
             "settings.documents.registerEntry",
           ]
             .map((key) => translate("en", key as TranslationKey))

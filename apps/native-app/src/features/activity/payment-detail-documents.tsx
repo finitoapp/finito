@@ -419,6 +419,11 @@ export function IssuedDocumentText({
           <DetailRow key={row.label} label={row.label} value={row.value} />
         ))}
       </YStack>
+      {/* The merchant's footer as the document froze it at issue
+          (tax-document/0025), its blank lines kept. */}
+      {text.footer.length === 0 ? null : (
+        <Text {...smallText}>{text.footer.join("\n")}</Text>
+      )}
       {documentPrint === null ? null : (
         <Button
           variant="outline"

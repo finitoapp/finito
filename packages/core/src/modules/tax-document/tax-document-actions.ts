@@ -31,7 +31,11 @@ import {
 } from "../shared/evolu-utils.ts"
 import type { PositiveInteger, TimestampMs } from "../shared/schema.ts"
 import { taxRatesQuery } from "../tax-rate/tax-rate-queries.ts"
-import { issueDraft, pragueYear } from "./tax-document-content-utils.ts"
+import {
+  type DocumentIssue,
+  issueDraft,
+  pragueYear,
+} from "./tax-document-content-utils.ts"
 import {
   deriveRefundCorrectionState,
   draftDuplicateCancel,
@@ -140,11 +144,6 @@ const loadUndocumentedPayment =
     return ok(toPaymentDocumentFacts(payment, account))
   }
 
-interface DocumentIssue {
-  readonly number: string
-  readonly issuedAt: Date
-}
-
 interface Issuable {
   readonly paymentId: PaymentId
   readonly refundId: RefundId | null
@@ -168,9 +167,10 @@ const takeDocumentNumber =
     const { evolu, deviceEvolu, deviceId, deviceAccountId, date } = run.deps
     const issuedAt = date.now()
     const year = pragueYear(issuedAt)
-    const [[synced], [kept]] = await Promise.all([
+    const [[synced], [kept], [settings]] = await Promise.all([
       evolu.loadQuery(largestSerialQuery(year)),
       deviceEvolu.loadQuery(lastTaxDocumentSerialQuery(deviceAccountId, year)),
+      evolu.loadQuery(settingsQuery),
     ])
     const serial = nextSerial(
       synced?.largestSerial ?? null,
@@ -188,6 +188,7 @@ const takeDocumentNumber =
       content: contentAt({
         number: formatDocumentNumber({ year, serial }),
         issuedAt,
+        footer: settings?.documentFooter ?? null,
       }),
     })
   }

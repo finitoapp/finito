@@ -1,0 +1,43 @@
+# Finito's Receipts (settings/0010): the footer typed and saved there ends
+# the preview of the next receipt (tax-document/0025), centered on the
+# paper's 32 characters.
+appId: ${APP_ID}
+tags: [settings]
+---
+- runFlow:
+    file: ../../subflows/seed-onboarding.yaml
+    env:
+      QUERY: fiatCurrency=CZK
+- runFlow:
+    file: ../../subflows/e2e-action.yaml
+    env:
+      ACTION: setUpDocuments
+      QUERY: switchOn=true
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: settings/receipts
+      TEXT: ${output.t["settings.receipts.preview.title"]}
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["settings.receipts.footer.label"]}
+- runFlow:
+    file: ../../subflows/fill-input.yaml
+    env:
+      LABEL: ${output.t["settings.receipts.footer.label"]}
+      VALUE: Wi-Fi lipa-host
+      PLACEHOLDER: ${output.t["settings.receipts.footer.placeholder"]}
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.receipts.footer.save"]}
+# The preview's row, padded on both sides; the field holds the text alone.
+- scrollUntilVisible:
+    element: " +Wi-Fi lipa-host +"
+    direction: UP

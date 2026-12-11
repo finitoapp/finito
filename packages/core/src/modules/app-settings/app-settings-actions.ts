@@ -55,6 +55,7 @@ import {
 import type {
   AppSettingsId,
   DefaultPaymentMethod,
+  DocumentFooter,
   FeatureToggle,
   TerminalHomeMode,
   TipEntry,
@@ -248,6 +249,18 @@ export const setKeypadTaxRate =
   ): Task<AppSettingsId, never, EvoluDep & EvoluOwnerDep> =>
   async (run) =>
     await run(updateSettings({ keypadTaxRateId: taxRateId }))
+
+/**
+ * Saves the text printed at the end of every document from its next issue
+ * on, or clears it with `null` (tax-document/0025). Issued documents keep
+ * the footer they were issued with.
+ */
+export const setDocumentFooter =
+  (
+    footer: DocumentFooter | null
+  ): Task<AppSettingsId, never, EvoluDep & EvoluOwnerDep> =>
+  async (run) =>
+    await run(updateSettings({ documentFooter: footer }))
 
 /**
  * Switches a feature on or off for the account (settings/0009). It writes

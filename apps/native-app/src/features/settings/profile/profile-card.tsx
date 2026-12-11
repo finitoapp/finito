@@ -1,4 +1,6 @@
 import { shortenNpub } from "@payky/core/integrations/nostr/nostr-client"
+import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
+import { Suspense } from "react"
 import { Text, YStack } from "tamagui"
 import { LucideGlyph } from "../../../components/lucide-glyph"
 import {
@@ -8,7 +10,8 @@ import {
 } from "../../../components/ui/press-fill.tsx"
 import { VerticalNavShell } from "../../../components/vertical-nav.tsx"
 import { usePathnameSelect } from "../../../core/current-pathname.ts"
-import { useMasterPane } from "../../../core/master-pane.ts"
+import { isDetailOf, useMasterPane } from "../../../core/master-pane.ts"
+import { useEvoluQuery } from "../../../hooks/use-evolu-query.ts"
 import {
   useActiveNostrProfile,
   useNostrIdentity,
@@ -36,6 +39,10 @@ const cardFill = {
  * `truncate text-base font-semibold`, muted while unset; npub `truncate
  * text-xs text-muted-foreground`; `ChevronRight` `size-4` muted.
  *
+ * Finito difference: once the business holds an IČO, the second line names
+ * the company, "legal name · IČO 12345678", in place of the npub
+ * (business-identity/0006).
+ *
  * Native differences: the npub uses Manrope, as native has no mono font
  * token; in a wide window's master pane the card is tinted while the
  * editor is open beside it (navigation/0002); the hover fill is also the
@@ -49,7 +56,8 @@ export function ProfileCard() {
   const colors = useAppColors()
   const masterPane = useMasterPane()
   const editorOpen = usePathnameSelect(
-    (pathname) => masterPane !== null && pathname === "/settings/profile"
+    (pathname) =>
+      masterPane !== null && isDetailOf(pathname, "/settings/profile")
   )
   const name = profile.data?.name ?? null
   const pending = profile.data === null && profile.loading
@@ -82,14 +90,9 @@ export function ProfileCard() {
         >
           {pending ? " " : (name ?? t("settings.profile.setName"))}
         </Text>
-        <Text
-          fontSize={fontSize.xs}
-          lineHeight={fontSize.xs}
-          color="muted-foreground"
-          numberOfLines={1}
-        >
-          {shortenNpub(identity.npub)}
-        </Text>
+        <Suspense fallback={<SecondLine text={shortenNpub(identity.npub)} />}>
+          <CompanyLine npub={identity.npub} />
+        </Suspense>
       </YStack>
       <LucideGlyph
         name="chevron-right"
@@ -98,5 +101,39 @@ export function ProfileCard() {
         allowFontScaling={false}
       />
     </VerticalNavShell>
+  )
+}
+
+function CompanyLine({ npub }: { readonly npub: string }) {
+  const { t } = useTranslation()
+  const [legalEntity] = useEvoluQuery(legalEntityQuery).data
+  const registrationNumber = legalEntity?.registrationNumber ?? null
+  const legalName = legalEntity?.legalName ?? null
+  return (
+    <SecondLine
+      text={
+        registrationNumber === null
+          ? shortenNpub(npub)
+          : [
+              ...(legalName === null ? [] : [legalName]),
+              t("settings.business.registrationNumberShort", {
+                registrationNumber,
+              }),
+            ].join(" · ")
+      }
+    />
+  )
+}
+
+function SecondLine({ text }: { readonly text: string }) {
+  return (
+    <Text
+      fontSize={fontSize.xs}
+      lineHeight={fontSize.xs}
+      color="muted-foreground"
+      numberOfLines={1}
+    >
+      {text}
+    </Text>
   )
 }

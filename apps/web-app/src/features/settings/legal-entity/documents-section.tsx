@@ -1,4 +1,5 @@
 import {
+  aresOfferText,
   documentsRefusalKeys,
   identityValueLabelKeys,
   optionalRegistrationNumberCodec,
@@ -19,6 +20,8 @@ import {
 } from "@payky/core/modules/legal-entity/legal-entity-actions"
 import {
   missingIdentityValues,
+  type RegisteredIdentity,
+  type RegisteredValue,
   soleTraderRegisterEntry,
 } from "@payky/core/modules/legal-entity/legal-entity-utils"
 import { Suspense } from "react"
@@ -192,6 +195,10 @@ export function DocumentsSection({
             offered={ares.offers.vatNumber}
             onTake={(vatNumber) => void offerTaken.save({ vatNumber })}
           />
+          <AresOffer
+            offered={ares.offers.vatPayer}
+            onTake={(vatPayer) => void offerTaken.save({ vatPayer })}
+          />
           <InlineEditField
             label={t("settings.documents.registerEntry")}
             description={t("settings.documents.registerEntryDescription")}
@@ -269,7 +276,7 @@ function DocumentsStillWaiting() {
   )
 }
 
-function AresOffer<T extends string>({
+function AresOffer<T extends NonNullable<RegisteredIdentity[RegisteredValue]>>({
   offered,
   onTake,
 }: {
@@ -283,7 +290,9 @@ function AresOffer<T extends string>({
   return (
     <div className="flex flex-wrap items-center gap-2">
       <FieldDescription>
-        {t("settings.documents.aresOffer", { value: offered })}
+        {t("settings.documents.aresOffer", {
+          value: aresOfferText(offered, t),
+        })}
       </FieldDescription>
       <Button
         type="button"

@@ -154,6 +154,8 @@ export interface DocumentText {
   readonly belowTotal: ReadonlyArray<DocumentTextRow>
   readonly method: DocumentTextRow | null
   readonly eetCode: DocumentTextRow | null
+  /** The merchant's own lines that end the document (tax-document/0025). */
+  readonly footer: ReadonlyArray<string>
 }
 
 const rateText = (ratePercentage: number): string =>
@@ -317,4 +319,8 @@ export const documentText = (
     ? correctionText(document)
     : saleText(document)),
   eetCode: eetCode === null ? null : { label: "EET POK", value: eetCode },
+  footer:
+    document.footer === undefined
+      ? []
+      : document.footer.split("\n").map((line) => line.trim()),
 })

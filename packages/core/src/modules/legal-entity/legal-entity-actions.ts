@@ -31,6 +31,7 @@ import {
   type RegisteredIdentity,
   type RegisteredValue,
   type RequiredIdentityValue,
+  registeredValueOf,
   registeredValues,
   registrationNumberOfEetCertificate,
 } from "./legal-entity-utils.ts"
@@ -65,6 +66,12 @@ const loadEntityWhoseDocumentsAreOn =
     ])
     return ok(documentsAreOn(entity, settings) ? entity : undefined)
   }
+
+/** Refused while documents are on, by every write of the VAT status. */
+const becomesVatPayerWithoutDic = (
+  before: LegalEntityRow,
+  after: Pick<LegalEntityRow, "vatPayer" | "vatNumber">
+) => isVatPayer(after) && !isVatPayer(before) && after.vatNumber === null
 
 export const requireDocumentsOff =
   (): Task<void, DocumentsAreOnError, EvoluDep> => async (run) =>
@@ -119,8 +126,12 @@ export const setGuardedLegalEntity =
       if (input.country !== entity.country) {
         return err(createDocumentsAreOnError())
       }
-      const becomesVatPayer = input.vatPayer && !isVatPayer(entity)
-      if (becomesVatPayer && entity.vatNumber === null) {
+      if (
+        becomesVatPayerWithoutDic(entity, {
+          vatPayer: input.vatPayer ? sqliteTrue : sqliteFalse,
+          vatNumber: entity.vatNumber,
+        })
+      ) {
         return err(createVatPayerWithoutDicError())
       }
     }
@@ -137,19 +148,19 @@ export type BusinessIdentityValues = Partial<
     | "postalCode"
     | "registrationNumber"
     | "vatNumber"
+    | "vatPayer"
     | "registerEntry"
   >
 >
 
 const requiredValuesTheSaveEmpties = (
   entity: LegalEntityRow,
-  values: BusinessIdentityValues
+  saved: LegalEntityRow
 ): ReadonlyArray<RequiredIdentityValue> => {
   const missingBefore = missingIdentityValues(entity)
-  return missingIdentityValues({
-    ...entity,
-    ...removeUndefinedValues(values),
-  }).filter((value) => !missingBefore.includes(value))
+  return missingIdentityValues(saved).filter(
+    (value) => !missingBefore.includes(value)
+  )
 }
 
 /**
@@ -196,7 +207,9 @@ export const saveBusinessIdentity =
     values: BusinessIdentityValues
   ): Task<
     void,
-    HeldRegistrationNumberKeptError | IdentityValueEmptiedError,
+    | HeldRegistrationNumberKeptError
+    | IdentityValueEmptiedError
+    | VatPayerWithoutDicError,
     EvoluDep & EvoluOwnerDep
   > =>
   async (run) => {
@@ -212,7 +225,11 @@ export const saveBusinessIdentity =
 
     const entity = await run.ok(loadEntityWhoseDocumentsAreOn())
     if (entity !== undefined) {
-      const emptied = requiredValuesTheSaveEmpties(entity, values)
+      const saved = { ...entity, ...removeUndefinedValues(values) }
+      if (becomesVatPayerWithoutDic(entity, saved)) {
+        return err(createVatPayerWithoutDicError())
+      }
+      const emptied = requiredValuesTheSaveEmpties(entity, saved)
       if (emptied.length > 0) {
         return err(createIdentityValueEmptiedError({ emptied }))
       }
@@ -236,6 +253,7 @@ const noValuesOfTheBusiness = {
   city: null,
   postalCode: null,
   vatNumber: null,
+  vatPayer: null,
   registerEntry: null,
 } satisfies Record<RegisteredValue | "legalNameAddition", null>
 
@@ -298,14 +316,16 @@ export const fillIdentityFromAres =
     ) {
       return ok({ filled: [], offered: {} })
     }
-    const held = registeredValues.filter(
-      (value) => registered.value[value] !== null
-    )
-    const filled = held.filter((value) => entity[value] === null)
-    const offered = held.filter(
+    const differing = registeredValues.filter(
       (value) =>
-        entity[value] !== null && entity[value] !== registered.value[value]
+        registered.value[value] !== null &&
+        registeredValueOf(entity, value) !== registered.value[value]
     )
+    // The VAT status goes with the DIČ: filled while the identity has none.
+    const fills = (value: RegisteredValue) =>
+      (value === "vatPayer" ? entity.vatNumber : entity[value]) === null
+    const filled = differing.filter(fills)
+    const offered = differing.filter((value) => !fills(value))
 
     if (filled.length > 0) {
       await runMutationWithCompletion((options) =>

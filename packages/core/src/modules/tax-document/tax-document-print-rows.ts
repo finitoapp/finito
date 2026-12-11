@@ -177,5 +177,8 @@ export const documentPrintRows = (
           left(`${text.eetCode.label}:`),
           ...eetCodeRows(text.eetCode.value),
         ]),
+    ...(text.footer.length === 0
+      ? []
+      : [separator, ...text.footer.flatMap(centered)]),
   ]
 }

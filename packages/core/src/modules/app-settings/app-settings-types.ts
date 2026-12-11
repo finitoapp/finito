@@ -1,6 +1,7 @@
 import { id } from "@evolu/common"
 import { z } from "zod"
 import { standardSchemaToZod } from "../../zod-utils.ts"
+import { NonEmptyString255Schema } from "../shared/schema.ts"
 
 export const AppSettingsIdRaw = id("AppSettings")
 export const AppSettingsId = standardSchemaToZod(AppSettingsIdRaw)
@@ -38,3 +39,16 @@ export type TipEntry = z.output<typeof TipEntrySchema>
 
 export const TerminalHomeModeSchema = z.enum(["numpad", "pos"])
 export type TerminalHomeMode = z.output<typeof TerminalHomeModeSchema>
+
+export const documentFooterMaxLines = 4
+
+/**
+ * The merchant's text printed at the end of every document
+ * (tax-document/0025): at most 4 lines and 255 characters.
+ */
+export const DocumentFooterSchema = NonEmptyString255Schema.refine(
+  (text) => text.split("\n").length <= documentFooterMaxLines,
+  `At most ${documentFooterMaxLines} lines.`
+).brand<"DocumentFooter">()
+export type DocumentFooter = z.output<typeof DocumentFooterSchema>
+export const DocumentFooter = DocumentFooterSchema.decode

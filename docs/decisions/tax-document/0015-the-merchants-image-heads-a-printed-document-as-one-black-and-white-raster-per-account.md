@@ -112,7 +112,7 @@ synced data.
 - `apps/web-app/src/features/settings/legal-entity/document-image-pixels.test.ts > readDocumentImagePixels > draws an image of $picked.width by $picked.height pixels at $asked.width by $asked.height dots`
 - `apps/native-app/src/platform/pick-document-image.web.test.ts > pickDocumentImage in the browser > draws an image of $picked.width by $picked.height pixels at $asked.width by $asked.height dots`
 - `apps/native-app/src/platform/pick-document-image.test.ts > pickDocumentImage > asks the image manipulator for $asked.width by $asked.height dots of an image of $picked.width by $picked.height pixels`
-- `apps/native-app/src/features/settings/profile/document-image-preview.test.ts > documentImagePreview > draws each dot as a square of whole device pixels, as many as fit the width`
+- `apps/native-app/src/features/settings/receipts/document-image-preview.test.ts > documentImagePreview > draws each dot as a square of whole device pixels, as many as fit the width`
 - `apps/native-app/src/platform/decode-png.test.ts > decodePng > decodes an RGBA PNG whose rows use each of the five filters`
 - `apps/native-app/src/platform/decode-png.test.ts > decodePng > decodes an RGB PNG as opaque`
 - `apps/native-app/src/platform/decode-png.test.ts > decodePng > reads $png as nothing`

@@ -46,6 +46,9 @@ export type NativeRoutePath =
   | "/notifications"
   | "/settings/home-screen"
   | "/settings/profile"
+  | "/settings/profile/identity"
+  | "/settings/receipts"
+  | "/settings/receipts/setup"
   | "/settings/tax-rates"
   | "/settings/tips"
   | "/settings/features"
@@ -189,6 +192,14 @@ export const routeAccess = {
   "/settings/home-screen": "settings",
   // Like web's `_terminal/settings/profile`: the public profile is owner-only (access/0002).
   "/settings/profile": "admin",
+  // Finito only: the company's form under Business (business-identity/0006), owner-only as Business.
+  "/settings/profile/identity": "admin",
+  // Finito only: how the documents look (settings/0010), a setting like the
+  // number series it leads to; switching documents on or off there asks for
+  // the owner's permission on its own.
+  "/settings/receipts": "settings",
+  // Finito only: the wizard switching documents on (settings/0010), owner-only as the switch.
+  "/settings/receipts/setup": "admin",
   // Like web's `_terminal/settings/tax-rates` (access/0002: `settings`).
   "/settings/tax-rates": "settings",
   // Like web's `_terminal/settings/tips` (access/0002: `settings`).

@@ -40,6 +40,7 @@ import {
   finishOnboarding,
   markRecoveryPhraseVerified,
   requireNotOnboarded,
+  setDocumentFooter,
   setEnabledHomeModes,
   setFeatureEnabled,
   setFiatCurrency,
@@ -48,6 +49,7 @@ import {
   updateTipSettings,
 } from "./app-settings-actions.ts"
 import { settingsQuery } from "./app-settings-queries.ts"
+import { DocumentFooter, DocumentFooterSchema } from "./app-settings-types.ts"
 import {
   createDefaultSettings,
   defaultPaymentMethod,
@@ -223,6 +225,44 @@ describe("setKeypadTaxRate", () => {
     await expect
       .poll(() => evolu.loadQuery(settingsQuery))
       .toEqual([expect.objectContaining({ keypadTaxRateId: null })])
+  })
+})
+
+describe("the document footer", () => {
+  test("is at most 4 lines and 255 characters", () => {
+    expect(DocumentFooterSchema.safeParse("1\n2\n3\n4").success).toBe(true)
+    expect(DocumentFooterSchema.safeParse("1\n2\n3\n4\n5").success).toBe(false)
+    expect(DocumentFooterSchema.safeParse("a".repeat(255)).success).toBe(true)
+    expect(DocumentFooterSchema.safeParse("a".repeat(256)).success).toBe(false)
+    expect(DocumentFooterSchema.safeParse(" \n ").success).toBe(false)
+  })
+
+  test("a new account has none, and setDocumentFooter saves one and clears it", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    await using run = testCreateRun(evoluTestDeps(evolu))
+    await run.orThrow(
+      completeOnboarding({
+        fiatCurrency: "CZK",
+        defaultPaymentMethod,
+        paymentMethodOrderJson: JSON.stringify(defaultPaymentMethodOrder),
+      })
+    )
+    await expect
+      .poll(() => evolu.loadQuery(settingsQuery))
+      .toEqual([expect.objectContaining({ documentFooter: null })])
+
+    await run.ok(setDocumentFooter(DocumentFooter("Děkujeme!\nWi-Fi: lipa")))
+    await expect
+      .poll(() => evolu.loadQuery(settingsQuery))
+      .toEqual([
+        expect.objectContaining({ documentFooter: "Děkujeme!\nWi-Fi: lipa" }),
+      ])
+
+    await run.ok(setDocumentFooter(null))
+    await expect
+      .poll(() => evolu.loadQuery(settingsQuery))
+      .toEqual([expect.objectContaining({ documentFooter: null })])
   })
 })
 

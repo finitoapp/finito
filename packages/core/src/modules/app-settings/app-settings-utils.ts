@@ -47,6 +47,7 @@ export const EnabledHomeModesJson = jsonCodec(
  * reads them (receipt-printer/0006, business-identity/0004).
  * `tipEntry`, `tipRoundUpEnabled` and `tipConfirmAbovePercent` are left out:
  * `null` means their defaults (`readTipEntrySettings`).
+ * `documentFooter` is left out: `null` means documents end without one.
  */
 /** The fiat currency an account works in before its settings row exists. */
 export const defaultFiatCurrency = FiatCurrency.CZK
@@ -73,6 +74,7 @@ export const createDefaultSettings = (): Omit<
   | "tipEntry"
   | "tipRoundUpEnabled"
   | "tipConfirmAbovePercent"
+  | "documentFooter"
 > => ({
   id: settingsId,
   onboardingCompleted: null,

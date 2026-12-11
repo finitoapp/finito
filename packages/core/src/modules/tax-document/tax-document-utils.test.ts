@@ -46,11 +46,13 @@ import {
   issueHereFrom,
   itemsToName,
   offersIssueHere,
+  readDocumentContent,
   readSaleDocumentContent,
   registeredBuyer,
   soleStandingReceiptWithoutBuyer,
   standingDocumentRows,
   surplusCorrectionIds,
+  TaxDocumentContentJson,
   TaxDocumentInputJson,
   toPaymentDocumentFacts,
 } from "./tax-document-utils.ts"
@@ -1657,5 +1659,28 @@ describe("documentMarksAt", () => {
         [notIssued, "notIssued"],
       ])
     )
+  })
+})
+
+describe("readDocumentContent", () => {
+  test("reads a document stored before the footer existed as one without a footer", () => {
+    const sale = testDocumentContent()
+    const correction = testCorrectiveDocumentContent()
+    expect(sale).not.toHaveProperty("footer")
+
+    expect(readDocumentContent(JSON.stringify(sale))).toEqual(sale)
+    expect(readDocumentContent(JSON.stringify(correction))).toEqual(correction)
+    expect(
+      documentText(sale, null).footer.length +
+        documentText(correction, null).footer.length
+    ).toBe(0)
+  })
+
+  test("reads a document's footer back as it was frozen", () => {
+    const sale = testDocumentContent({ footer: "Děkujeme!\nWi-Fi: lipa" })
+
+    expect(
+      readDocumentContent(z.encode(TaxDocumentContentJson, sale))
+    ).toMatchObject({ footer: "Děkujeme!\nWi-Fi: lipa" })
   })
 })

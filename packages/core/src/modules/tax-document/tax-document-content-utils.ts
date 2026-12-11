@@ -4,7 +4,7 @@ import { format } from "date-fns"
 
 import type { AccountTransactionKind } from "../account-transaction/account-transaction-types.ts"
 import type { EstablishmentRow } from "../establishment/establishment.ts"
-import { establishmentAddressOf } from "../establishment/establishment-utils.ts"
+import { printedEstablishmentAddress } from "../establishment/establishment-utils.ts"
 import type { LegalEntityRow } from "../legal-entity/legal-entity.ts"
 import {
   isVatPayer,
@@ -17,7 +17,6 @@ import {
   roundCashAmount,
 } from "../payment/payment-cash-utils.ts"
 import { calculatePaymentBaseAmount } from "../payment/payment-tip-utils.ts"
-import { isSamePostalAddress } from "../shared/postal-address.ts"
 import { NonNegativeInteger, PositiveInteger } from "../shared/schema.ts"
 import type { TaxRateRow } from "../tax-rate/tax-rate.ts"
 import { TaxRatePercentage } from "../tax-rate/tax-rate-types.ts"
@@ -82,7 +81,7 @@ const documentPaymentMethods = {
   onchain: "bitcoin",
 } satisfies Record<AccountTransactionKind, DocumentPaymentMethod>
 
-type SellerIdentity = Pick<
+export type SellerIdentity = Pick<
   LegalEntityRow,
   | "publicName"
   | "legalName"
@@ -98,7 +97,7 @@ type SellerIdentity = Pick<
 
 export type SellerEstablishment = Pick<
   EstablishmentRow,
-  "addressLine" | "city" | "postalCode"
+  "addressLine" | "city" | "postalCode" | "printOnDocuments"
 >
 
 const sellerOf = (
@@ -126,16 +125,12 @@ const sellerOf = (
     return err({ reason: "identity", missing })
   }
   const address = { addressLine, city, postalCode }
-  const premises = establishmentAddressOf(establishment)
   return ok({
     publicName: identity.publicName === legalName ? null : identity.publicName,
     legalName,
     legalNameAddition: identity.legalNameAddition,
     address,
-    establishmentAddress:
-      premises === null || isSamePostalAddress(premises, address)
-        ? null
-        : premises,
+    establishmentAddress: printedEstablishmentAddress(establishment, identity),
     registrationNumber,
     vatNumber: isVatPayer(identity) ? identity.vatNumber : null,
     registerEntry,
@@ -346,13 +341,22 @@ export const draftDocument = ({
   })
 }
 
+/** What a document takes at the moment of its issue, of every kind. */
+export interface DocumentIssue {
+  readonly number: string
+  readonly issuedAt: Date
+  /** The account's footer at issue (tax-document/0025). */
+  readonly footer: string | null
+}
+
+export const footerAtIssue = (
+  issue: Pick<DocumentIssue, "footer">
+): Pick<SaleDocumentContent, "footer"> =>
+  issue.footer === null ? {} : { footer: issue.footer }
+
 export const issueDraft = (
   draft: SaleDocumentDraft,
-  issue: {
-    readonly number: string
-    readonly issuedAt: Date
-    readonly paymentCreatedAt: Date
-  }
+  issue: DocumentIssue & { readonly paymentCreatedAt: Date }
 ): SaleDocumentContent => {
   const issuedOn = pragueDay(issue.issuedAt)
   const suppliedOn = pragueDay(issue.paymentCreatedAt)
@@ -362,5 +366,6 @@ export const issueDraft = (
     issuedOn,
     issuedAtTime: pragueClockTime(issue.issuedAt),
     suppliedOn: suppliedOn === issuedOn ? null : suppliedOn,
+    ...footerAtIssue(issue),
   }
 }

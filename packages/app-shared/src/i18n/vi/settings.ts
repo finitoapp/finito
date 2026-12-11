@@ -1162,6 +1162,46 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.documents.aresTake": "Dùng",
   "settings.documents.aresTakeAll": "Dùng tất cả từ ARES",
   "settings.documents.aresReadAgain": "Đọc lại từ ARES",
+  "settings.business.aresVatPayer": "người nộp VAT",
+  "settings.business.aresNotVatPayer": "không phải người nộp VAT",
+  "settings.business.aresSearchNameTooShort":
+    "Hãy nhập ít nhất 3 ký tự của tên.",
+  "settings.business.aresSearchTooBroad":
+    "ARES tìm thấy quá nhiều doanh nghiệp. Hãy nhập thêm phần tên.",
+  "settings.business.aresSearchNone":
+    "ARES không có doanh nghiệp nào với tên này.",
+  "settings.business.title": "Doanh nghiệp",
+  "settings.business.company": "Công ty",
+  "settings.business.countryAndCurrency": "Quốc gia và tiền tệ",
+  "settings.business.countryAndCurrencyDescription":
+    "Doanh nghiệp ở đâu và bán bằng loại tiền nào. Thông tin này không được công khai.",
+  "settings.business.lookupLabel": "IČO hoặc tên công ty",
+  "settings.business.lookupDescription":
+    "Tên, trụ sở, DIČ, tình trạng nộp VAT và thông tin đăng ký được điền từ sổ đăng ký ARES.",
+  "settings.business.search": "Tìm trong ARES",
+  "settings.business.searching": "Đang tìm trong ARES…",
+  "settings.business.fillByHand": "Tự điền",
+  "settings.business.lookupPrivacy":
+    "Chỉ những gì bạn nhập mới được gửi tới ARES, trực tiếp từ thiết bị này. Sau đó bạn có thể sửa thông tin.",
+  "settings.business.registrationNumberShort": "IČO {registrationNumber}",
+  "settings.business.registeredOffice": "Trụ sở",
+  "settings.business.valueMissing": "Còn thiếu",
+  "settings.business.yes": "Có",
+  "settings.business.no": "Không",
+  "settings.business.edit": "Chỉnh sửa",
+  "settings.business.loaded":
+    "Đã tải từ ARES. Hãy kiểm tra đây đúng là công ty của bạn.",
+  "settings.business.loadedConfirm": "Đúng rồi",
+  "settings.business.notMine": "Không phải công ty của tôi",
+  "settings.business.aresDiffers": "ARES có thông tin khác: {values}.",
+  "settings.business.editTitle": "Thông tin công ty",
+  "settings.business.identification": "Định danh",
+  "settings.business.name": "Tên",
+  "settings.business.changeRegistrationNumber": "Đổi IČO",
+  "settings.business.changeRegistrationNumberDescription":
+    "IČO khác sẽ xóa thông tin của công ty này và tải thông tin mới từ ARES. Nếu đang xuất chứng từ, hãy tắt trước.",
+  "settings.business.soleTrader": "Tôi là hộ kinh doanh cá thể – chèn câu",
+  "settings.business.save": "Lưu",
   "settings.documents.image": "Hình ảnh trên chứng từ",
   "settings.documents.imageDescription":
     "Ảnh PNG hoặc JPEG, chẳng hạn logo của bạn. Ảnh được in đen trắng ở đầu mỗi chứng từ, tối đa 48 × 30 mm.",
@@ -1176,6 +1216,65 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.establishment.addressLine": "Đường và số nhà",
   "settings.establishment.city": "Thành phố",
   "settings.establishment.postalCode": "Mã bưu chính",
+  "settings.receipts.title": "Biên lai",
+  "settings.receipts.nav.on": "Bật",
+  "settings.receipts.nav.off": "Tắt",
+  "settings.receipts.notOffered":
+    "Chỉ doanh nghiệp Séc bán hàng bằng CZK mới xuất chứng từ thuế. Hãy đặt quốc gia và tiền tệ trong mục Doanh nghiệp.",
+  "settings.receipts.switchFootnote":
+    "Khi đã bật, mọi khoản thanh toán từ thời điểm đó đều nhận được chứng từ.",
+  "settings.receipts.identityMissing":
+    "Chứng từ phải ghi rõ ai là người bán. Chỉ cần IČO, phần còn lại được đọc từ ARES.",
+  "settings.receipts.fillIn": "Điền theo IČO",
+  "settings.receipts.openBusiness": "Thông tin công ty trong mục Doanh nghiệp",
+  "settings.receipts.preview.title": "Biên lai của bạn",
+  "settings.receipts.preview.description":
+    "Được tạo từ thông tin của bạn với một khoản thanh toán mẫu.",
+  "settings.receipts.preview.label": "Xem trước biên lai",
+  "settings.receipts.preview.unavailable":
+    "Bản xem trước biên lai sẽ hiện khi thông tin công ty đã đầy đủ.",
+  "settings.receipts.appearance": "Giao diện biên lai",
+  "settings.receipts.footer.label": "Chân trang",
+  "settings.receipts.footer.placeholder": "Cảm ơn quý khách!",
+  "settings.receipts.footer.description":
+    "Tối đa {max} dòng. In ở cuối mọi chứng từ, và chứng từ vẫn giữ nguyên dù sau này bạn thay đổi.",
+  "settings.receipts.footer.invalid": "Nhập tối đa {max} dòng và 255 ký tự.",
+  "settings.receipts.footer.save": "Lưu chân trang",
+  "settings.receipts.premises.footnote": "Địa chỉ vẫn được lưu khi tắt in.",
+  "settings.receipts.premises.print": "In trên biên lai",
+  "settings.receipts.premises.printed": "Được in dưới trụ sở.",
+  "settings.receipts.premises.off": "Không in.",
+  "settings.receipts.premises.incomplete":
+    "Không in cho đến khi điền đủ địa chỉ.",
+  "settings.receipts.premises.sameAsSeat": "Không in vì trùng với trụ sở.",
+  "settings.receipts.premises.fromAres": "Chọn từ ARES",
+  "settings.receipts.premises.aresReading":
+    "Đang đọc cơ sở kinh doanh từ ARES…",
+  "settings.receipts.premises.aresNone":
+    "ARES không ghi cơ sở kinh doanh nào của doanh nghiệp này.",
+  "settings.receipts.premises.aresHint": "Cơ sở kinh doanh theo ARES",
+  "settings.receipts.numbering": "Đánh số",
+  "settings.receipts.setup.title": "Bật chứng từ",
+  "settings.receipts.setup.progress": "Bước {step}/{count}",
+  "settings.receipts.setup.icoTitle": "IČO của công ty bạn là gì?",
+  "settings.receipts.setup.icoDescription":
+    "Tên, trụ sở, DIČ, tình trạng VAT và đăng ký kinh doanh sau đó được đọc từ ARES. Bạn không cần chép lại.",
+  "settings.receipts.setup.checkTitle": "Đây có phải công ty của bạn?",
+  "settings.receipts.setup.checkDescription":
+    "Mọi chứng từ sẽ ghi như thế này.",
+  "settings.receipts.setup.notMine":
+    "Không phải công ty của tôi – nhập IČO khác",
+  "settings.receipts.setup.premisesTitle": "Khách hàng mua hàng ở đâu?",
+  "settings.receipts.setup.premisesSeat": "Tại trụ sở – không in",
+  "settings.receipts.setup.premisesOther": "Địa chỉ khác",
+  "settings.receipts.setup.premisesFootnote":
+    "Cơ sở kinh doanh được chọn sẽ in trên biên lai. Có thể tắt in trong mục Biên lai.",
+  "settings.receipts.setup.premisesIncomplete":
+    "Điền tên đường và số nhà, thành phố và mã bưu chính.",
+  "settings.receipts.setup.switchOn": "Bật chứng từ từ bây giờ",
+  "settings.receipts.setup.switchOnDescription":
+    "Mọi khoản thanh toán từ bây giờ sẽ nhận chứng từ. Các khoản trước đó thì không.",
+  "access.action.switchDocuments": "Bật hoặc tắt chứng từ thuế",
   "settings.paymentAccounts.default": "Mặc định",
   "settings.paymentAccounts.experimental": "Thử nghiệm",
   "settings.paymentAccounts.method.cashRegister": "Tiền mặt",

@@ -103,6 +103,13 @@ const DocumentRecapRowSchema = z.object({
 })
 export type DocumentRecapRow = z.output<typeof DocumentRecapRowSchema>
 
+/**
+ * The merchant's text at the end of the document, as the account held it at
+ * issue (tax-document/0025). Absent when there was none, as on every
+ * document issued before it existed.
+ */
+const DocumentFooterTextSchema = z.string().optional()
+
 const DaySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u)
 const ClockTimeSchema = z.string().regex(/^\d{2}:\d{2}$/u)
 
@@ -129,6 +136,7 @@ const SaleDocumentContentSchema = z.object({
     accountTransactionId: z.string(),
     coveredTransactionIds: z.array(z.string()),
   }),
+  footer: DocumentFooterTextSchema,
 })
 export type SaleDocumentContent = z.output<typeof SaleDocumentContentSchema>
 
@@ -154,6 +162,7 @@ const CorrectiveDocumentContentSchema = z.object({
   recap: z.array(DocumentRecapRowSchema),
   total: MinorUnitsSchema.negative(),
   refundMethod: DocumentRefundMethodSchema.nullable(),
+  footer: DocumentFooterTextSchema,
 })
 export type CorrectiveDocumentContent = z.output<
   typeof CorrectiveDocumentContentSchema
@@ -167,12 +176,12 @@ export type TaxDocumentContent = z.output<typeof TaxDocumentContentSchema>
 
 export type SaleDocumentDraft = Omit<
   SaleDocumentContent,
-  "number" | "issuedOn" | "issuedAtTime" | "suppliedOn"
+  "number" | "issuedOn" | "issuedAtTime" | "suppliedOn" | "footer"
 >
 
 export type CorrectiveDocumentDraft = Omit<
   CorrectiveDocumentContent,
-  "number" | "issuedOn" | "issuedAtTime"
+  "number" | "issuedOn" | "issuedAtTime" | "footer"
 >
 
 const GivenLineRateSchema = z.object({

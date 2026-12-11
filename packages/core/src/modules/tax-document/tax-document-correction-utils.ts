@@ -7,6 +7,8 @@ import type { RefundId, RefundMethod } from "../refund/refund-types.ts"
 import { NonNegativeInteger, type TimestampMs } from "../shared/schema.ts"
 import { TaxRatePercentage } from "../tax-rate/tax-rate-types.ts"
 import {
+  type DocumentIssue,
+  footerAtIssue,
   pragueClockTime,
   pragueDay,
   recapOf,
@@ -445,12 +447,13 @@ export const draftRefundCorrection = ({
 
 export const issueCorrection = (
   draft: CorrectiveDocumentDraft,
-  issue: { readonly number: string; readonly issuedAt: Date }
+  issue: DocumentIssue
 ): CorrectiveDocumentContent => ({
   ...draft,
   number: issue.number,
   issuedOn: pragueDay(issue.issuedAt),
   issuedAtTime: pragueClockTime(issue.issuedAt),
+  ...footerAtIssue(issue),
 })
 
 export const draftDuplicateCancel = ({

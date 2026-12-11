@@ -8,6 +8,8 @@ import {
 } from "@payky/core/modules/account/account-queries"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
 import { eetSettingsQuery } from "@payky/core/modules/eet/eet-queries"
+import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
+import { documentsAreOn } from "@payky/core/modules/legal-entity/legal-entity-utils"
 import type { Href } from "expo-router"
 import { type ReactNode, Suspense } from "react"
 import { StyleSheet, View } from "react-native"
@@ -147,6 +149,25 @@ function EetValue() {
   )
 }
 
+/**
+ * Whether documents are issued; the number series is reached from Receipts
+ * (settings/0010).
+ */
+function ReceiptsValue() {
+  const { t } = useTranslation()
+  const [legalEntity] = useEvoluQuery(legalEntityQuery).data
+  const [settings] = useEvoluQuery(settingsQuery).data
+  return (
+    <SettingValue>
+      {t(
+        documentsAreOn(legalEntity, settings)
+          ? "settings.receipts.nav.on"
+          : "settings.receipts.nav.off"
+      )}
+    </SettingValue>
+  )
+}
+
 /** The modes home offers, in their order (navigation/0004). */
 function HomeModesValue() {
   const { t } = useTranslation()
@@ -250,6 +271,7 @@ const settingsPageQueries = [
   ...bitcoinWalletQueries,
   cardSwitchioAccountQuery,
   eetSettingsQuery,
+  legalEntityQuery,
 ]
 const settingsPageDeviceQueries = [privacyQuery, receiptPrinterQuery]
 
@@ -263,14 +285,19 @@ export function SettingsPage() {
   const taxItems = createSettingsNavItems(
     [
       {
+        icon: "receipt-text",
+        title: "settings.receipts.title",
+        value: (
+          <DeferredValue>
+            <ReceiptsValue />
+          </DeferredValue>
+        ),
+        href: "/settings/receipts",
+      },
+      {
         icon: "percent",
         title: "settings.taxRates.title",
         href: "/settings/tax-rates",
-      },
-      {
-        icon: "receipt-text",
-        title: "settings.paymentNumberSeries.title",
-        href: "/settings/payment-number-series",
       },
       {
         icon: "stamp",

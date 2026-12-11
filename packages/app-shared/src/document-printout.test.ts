@@ -85,6 +85,20 @@ describe("documentPrintout", () => {
     expect(drawnText(rows)).toContain("Polévka dne s domácím chlebem")
   })
 
+  test("ends with the document's footer as the printer prints it", () => {
+    const rows = documentPrintRows(
+      testDocumentContent({ footer: "Děkujeme za návštěvu!\nWi-Fi: lipa" }),
+      "b3a09b52-7c87-4014-a496-4c7a53cf9125-03",
+      null
+    )
+
+    expect(drawnText(rows)).toEqual(printedOnPaper(rows))
+    expect(drawnText(rows).slice(-2)).toEqual([
+      "Děkujeme za návštěvu!",
+      "Wi-Fi: lipa",
+    ])
+  })
+
   test("draws a part of a line as the printer prints it, beside its rate or with the rate on the next row", () => {
     const [line] = testDocumentContent().lines
     if (line === undefined) throw new Error("no line")
