@@ -330,27 +330,31 @@ export const paymentOfDocumentFactsQuery = cacheQuery(
     )
 )
 
+const documentsIssuedFromOf = (
+  expression: ExpressionBuilder<AppDb, "payment">
+) =>
+  expression
+    .selectFrom("legalEntityCz")
+    .select("legalEntityCz.documentsIssuedFrom")
+    .where("legalEntityCz.id", "=", legalEntityId)
+    .where("legalEntityCz.isDeleted", "is not", sqliteTrue)
+
+const hasStandingDocument = (expression: ExpressionBuilder<AppDb, "payment">) =>
+  expression.exists(
+    expression
+      .selectFrom("taxDocument")
+      .select("taxDocument.id")
+      .whereRef("taxDocument.paymentId", "=", "payment.id")
+      .where("taxDocument.isDeleted", "is not", sqliteTrue)
+      .where(isStandingDocument)
+  )
+
 const undocumentedPaymentsFacts = (db: AppDatabase) =>
   paymentsWithDocumentFacts(db)
     .where("payment.currency", "=", "CZK")
-    .where((expression) =>
-      expression.not(
-        expression.exists(
-          expression
-            .selectFrom("taxDocument")
-            .select("taxDocument.id")
-            .whereRef("taxDocument.paymentId", "=", "payment.id")
-            .where("taxDocument.isDeleted", "is not", sqliteTrue)
-            .where(isStandingDocument)
-        )
-      )
-    )
+    .where((expression) => expression.not(hasStandingDocument(expression)))
     .where((expression) => {
-      const documentsIssuedFrom = expression
-        .selectFrom("legalEntityCz")
-        .select("legalEntityCz.documentsIssuedFrom")
-        .where("legalEntityCz.id", "=", legalEntityId)
-        .where("legalEntityCz.isDeleted", "is not", sqliteTrue)
+      const documentsIssuedFrom = documentsIssuedFromOf(expression)
       return expression.or([
         expression("payment.confirmedPaidAt", ">=", documentsIssuedFrom),
         // Per payment, so one payment's read seeks its own claims.
@@ -365,16 +369,109 @@ const undocumentedPaymentsFacts = (db: AppDatabase) =>
       ])
     })
 
-export const undocumentedPaymentsFactsQuery = createQuery(
-  undocumentedPaymentsFacts
+/**
+ * The payments that may wait for a document, by the hints
+ * (tax-document/0024): a superset the documents narrow. A claim or a
+ * confirmation from the documents moment on that names no document, and a
+ * claim or payment whose hint names a document that no longer stands
+ * (cancelled or replaced, which are few). Each is an index seek.
+ */
+const documentCandidateIds = (
+  expression: ExpressionBuilder<AppDb, "payment">
+) => {
+  const documentsIssuedFrom = documentsIssuedFromOf(expression)
+  const unstoodDocumentIds = expression
+    .selectFrom("taxDocument as cancel")
+    .select("cancel.originalDocumentId as documentId")
+    .where("cancel.refundId", "is", null)
+    .where("cancel.originalDocumentId", "is not", null)
+    .where("cancel.isDeleted", "is not", sqliteTrue)
+    .unionAll(
+      expression
+        .selectFrom("taxDocument as replacement")
+        .select("replacement.replacedDocumentId as documentId")
+        .where("replacement.replacedDocumentId", "is not", null)
+        .where("replacement.isDeleted", "is not", sqliteTrue)
+    )
+  return expression
+    .selectFrom("reconciliationClaim as unhintedClaim")
+    .select("unhintedClaim.paymentId as id")
+    .where("unhintedClaim.taxDocumentId", "is", null)
+    .where("unhintedClaim.claimedAt", ">=", documentsIssuedFrom)
+    .where("unhintedClaim.isDeleted", "is not", sqliteTrue)
+    .unionAll(
+      expression
+        .selectFrom("payment as unhintedPayment")
+        .select("unhintedPayment.id")
+        .where("unhintedPayment.taxDocumentId", "is", null)
+        .where("unhintedPayment.confirmedPaidAt", ">=", documentsIssuedFrom)
+        .where("unhintedPayment.isDeleted", "is not", sqliteTrue)
+    )
+    .unionAll(
+      expression
+        .selectFrom("reconciliationClaim as staleClaim")
+        .select("staleClaim.paymentId as id")
+        .where("staleClaim.taxDocumentId", "in", unstoodDocumentIds)
+        .where("staleClaim.isDeleted", "is not", sqliteTrue)
+    )
+    .unionAll(
+      expression
+        .selectFrom("payment as stalePayment")
+        .select("stalePayment.id")
+        .where("stalePayment.taxDocumentId", "in", unstoodDocumentIds)
+        .where("stalePayment.isDeleted", "is not", sqliteTrue)
+    )
+}
+
+export const undocumentedPaymentsFactsQuery = createQuery((db) =>
+  undocumentedPaymentsFacts(db).where("payment.id", "in", documentCandidateIds)
 )
 
-/** `undocumentedPaymentsFactsQuery` of one payment: issuing it seeks, never walks the history. */
+/** `undocumentedPaymentsFactsQuery` of one payment, read by the documents alone: issuing it seeks, never walks the history. */
 export const undocumentedPaymentFactsQuery = cacheQuery(
   (paymentId: PaymentId) =>
     createQuery((db) =>
       undocumentedPaymentsFacts(db).where("payment.id", "=", paymentId)
     )
+)
+
+/**
+ * The candidates of `undocumentedPaymentsFactsQuery` that hold a standing
+ * document after all: a claim that came after its document, a document
+ * that came before the hints, a hint naming a document that no longer
+ * stands. The device that issued the document names it on them
+ * (tax-document/0024), and they stop being candidates.
+ */
+export const documentHintsToWriteQuery = createQuery((db) =>
+  db
+    .selectFrom("payment")
+    .select(["payment.id", "payment.taxDocumentId"])
+    .select((expression) => {
+      const standing = expression
+        .selectFrom("taxDocument")
+        .whereRef("taxDocument.paymentId", "=", "payment.id")
+        .where("taxDocument.isDeleted", "is not", sqliteTrue)
+        .where(isStandingDocument)
+        .orderBy("taxDocument.id")
+        .limit(1)
+      return [
+        standing.select("taxDocument.id").as("documentId"),
+        standing.select("taxDocument.deviceId").as("documentDeviceId"),
+        evoluJsonArrayFrom(
+          expression
+            .selectFrom("reconciliationClaim")
+            .select([
+              "reconciliationClaim.id",
+              "reconciliationClaim.taxDocumentId",
+            ])
+            .whereRef("reconciliationClaim.paymentId", "=", "payment.id")
+            .where("reconciliationClaim.isDeleted", "is not", sqliteTrue)
+        ).as("claims"),
+      ]
+    })
+    .where("payment.id", "in", documentCandidateIds)
+    .where("payment.isDeleted", "is not", sqliteTrue)
+    .where(hasStandingDocument)
 )
 
 export const twiceDocumentedPaymentsQuery = createQuery((db) =>

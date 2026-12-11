@@ -36,13 +36,19 @@ export const taxDocumentIndexes = ((create) => [
   create("taxDocument_year_serial")
     .on("taxDocument")
     .columns(["year", "serial"]),
-  create("taxDocument_refundId").on("taxDocument").column("refundId"),
+  // `originalDocumentId` too, so the cancelling documents (no refund, an
+  // original) are a seek, not a walk of every original (tax-document/0024).
+  create("taxDocument_refundId_originalDocumentId")
+    .on("taxDocument")
+    .columns(["refundId", "originalDocumentId"]),
   create("taxDocument_originalDocumentId")
     .on("taxDocument")
     .column("originalDocumentId"),
-  create("taxDocument_replacedDocumentId")
+  // `isDeleted` too, so the replaced documents are read from the index alone
+  // (tax-document/0024); without it SQLite walks the table instead.
+  create("taxDocument_replacedDocumentId_isDeleted")
     .on("taxDocument")
-    .column("replacedDocumentId"),
+    .columns(["replacedDocumentId", "isDeleted"]),
   create("taxDocumentInput_paymentId")
     .on("taxDocumentInput")
     .column("paymentId"),

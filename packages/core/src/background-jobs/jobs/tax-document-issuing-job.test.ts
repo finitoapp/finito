@@ -2,6 +2,7 @@ import { err, type Task, testCreateRun } from "@evolu/common"
 import { describe, expect, test } from "vitest"
 import { z } from "zod"
 import { deriveDeviceAccountId } from "../../evolu/device-account.ts"
+import { createQuery } from "../../evolu/schema.ts"
 import {
   createAresApiDep,
   lookUpAresIdentity,
@@ -62,6 +63,7 @@ import {
 } from "../../modules/payment/payment-qerko-payment-actions.ts"
 import type { PaymentId } from "../../modules/payment/payment-types.ts"
 import { saveQerkoPlugin } from "../../modules/qerko-plugin/qerko-plugin-actions.ts"
+import { activeReconciliationClaimsByPaymentIdQuery } from "../../modules/reconciliation-claim/reconciliation-claim-queries.ts"
 import { refundPayment } from "../../modules/refund/refund-actions.ts"
 import { refundablePaymentLinesQuery } from "../../modules/refund/refund-queries.ts"
 import type { RefundId } from "../../modules/refund/refund-types.ts"
@@ -98,10 +100,12 @@ import { holdingsOf } from "../../modules/tax-document/tax-document-holding-util
 import type { ChosenGeneralItem } from "../../modules/tax-document/tax-document-line-utils.ts"
 import { createTaxDocumentId } from "../../modules/tax-document/tax-document-number-utils.ts"
 import {
+  documentHintsToWriteQuery,
   paymentDocumentFactsQuery,
   taxDocumentsByPaymentIdQuery,
   taxDocumentTriggerQuery,
   twiceCorrectedDocumentsQuery,
+  undocumentedPaymentsFactsQuery,
 } from "../../modules/tax-document/tax-document-queries.ts"
 import {
   createSeenDueDocumentsDep,
@@ -4387,4 +4391,162 @@ describe("tax document issuing job: a tax document after a receipt without a buy
     })
     expect(await rowsOf(context, paymentId)).toEqual([receipt])
   }, 20_000)
+})
+
+describe("tax document issuing job: what waits is read by hints", () => {
+  const hintsOf = async (context: EetTestContext, paymentId: PaymentId) => {
+    const { evolu } = context.deps
+    const [payment] = await evolu.loadQuery(
+      createQuery((db) =>
+        db
+          .selectFrom("payment")
+          .select("taxDocumentId")
+          .where("id", "=", paymentId)
+      )
+    )
+    const claims = await evolu.loadQuery(
+      activeReconciliationClaimsByPaymentIdQuery(paymentId)
+    )
+    return {
+      payment: payment?.taxDocumentId ?? null,
+      claims: claims.map((claim) => claim.taxDocumentId),
+    }
+  }
+
+  const waiting = async (context: EetTestContext) =>
+    (await context.deps.evolu.loadQuery(undocumentedPaymentsFactsQuery)).map(
+      (payment) => payment.id
+    )
+
+  const tabletsSale = (number: string) =>
+    z.encode(TaxDocumentContentJson, {
+      ...testNonPayerDocumentContent({
+        number,
+        lines: [
+          {
+            itemId: null,
+            catalogItemId: null,
+            name: "Zboží a služby",
+            quantity: 1,
+            unitAmount: 6_500,
+            amount: 6_500,
+            discount: 0,
+            ratePercentage: null,
+            rateName: null,
+          },
+        ],
+        goodsTotal: 6_500,
+        paid: 6_500,
+      }),
+    })
+
+  test("a standing document is named on its payment and its claims, and a corrective document names nothing", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    const paymentId = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, paymentId)
+    expect(await hintsOf(context, paymentId)).toEqual({
+      payment: null,
+      claims: [null],
+    })
+    expect(await waiting(context)).toEqual([paymentId])
+
+    const documentId = await runOn(
+      context,
+      context.deviceId,
+      issueTaxDocument(paymentId)
+    )
+    expect(await hintsOf(context, paymentId)).toEqual({
+      payment: documentId,
+      claims: [documentId],
+    })
+    expect(await waiting(context)).toEqual([])
+
+    await using run = testCreateRun(context.deps)
+    const refundId = await run.orThrow(
+      refundPayment({
+        paymentId,
+        method: "outside",
+        deviceId: context.deviceId,
+        amount: NonNegativeInteger(1_000),
+      })
+    )
+    expect(
+      await runOn(context, context.deviceId, issueCorrectiveDocument(refundId))
+    ).not.toBeNull()
+    expect(await hintsOf(context, paymentId)).toEqual({
+      payment: documentId,
+      claims: [documentId],
+    })
+  }, 15_000)
+
+  test("a payment whose hint names a document since cancelled waits again, and the pass issues it a new one", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    const paymentId = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, paymentId)
+    await runOn(context, context.deviceId, issueTaxDocument(paymentId))
+    const tills = await issuedRowOf(context, paymentId)
+    await rowArrivesBySync(context, {
+      paymentId,
+      deviceId: tablet,
+      year: tills.year,
+      serial: PositiveInteger(1),
+      originalDocumentId: tills.id,
+      contentJson: z.encode(
+        TaxDocumentContentJson,
+        testCorrectiveDocumentContent({
+          reason: "duplicate",
+          refundMethod: null,
+        })
+      ),
+    })
+    expect(await waiting(context)).toEqual([paymentId])
+
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+
+    const standing = (await documentsOf(context, paymentId)).filter(
+      (document) =>
+        document.content !== null && !isCorrectiveDocument(document.content)
+    )
+    expect(standing).toHaveLength(2)
+    const hints = await hintsOf(context, paymentId)
+    expect(hints.payment).not.toBe(tills.id)
+    expect(hints.claims).toEqual([hints.payment])
+    expect(await waiting(context)).toEqual([])
+  }, 15_000)
+
+  test("a document that came without its hints is named by the device that issued it, and another device writes nothing", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    const paymentId = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, paymentId)
+    const tablets = await rowArrivesBySync(context, {
+      paymentId,
+      deviceId: tablet,
+      year: PositiveInteger(2026),
+      serial: PositiveInteger(1),
+      contentJson: tabletsSale("2026-000001"),
+    })
+    const toWrite = async () =>
+      (await context.deps.evolu.loadQuery(documentHintsToWriteQuery)).map(
+        ({ id, documentId }) => ({ id, documentId })
+      )
+    expect(await toWrite()).toEqual([{ id: paymentId, documentId: tablets }])
+
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    expect(await hintsOf(context, paymentId)).toEqual({
+      payment: null,
+      claims: [null],
+    })
+    expect(await documentsOf(context, paymentId)).toHaveLength(1)
+
+    await runOn(context, tablet, issueDueTaxDocuments())
+    expect(await hintsOf(context, paymentId)).toEqual({
+      payment: tablets,
+      claims: [tablets],
+    })
+    expect(await toWrite()).toEqual([])
+    expect(await waiting(context)).toEqual([])
+  }, 15_000)
 })

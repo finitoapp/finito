@@ -22,6 +22,7 @@ import {
   VariableSymbolSchema,
 } from "../shared/schema.ts"
 import { TableId } from "../table/table-types.ts"
+import { TaxDocumentId } from "../tax-document/tax-document-types.ts"
 import { PaymentId, QerkoPaymentAttemptId } from "./payment-types.ts"
 
 export const payment = {
@@ -53,6 +54,12 @@ export const payment = {
    * still to close is an index seek. The closing's entries stay the truth.
    */
   closingId: ClosingId.nullable(),
+  /**
+   * A standing document of the payment (tax-document/0024): a hint written
+   * with the document (`markPaymentDocumented`), so finding what still
+   * waits for a document is an index seek. The documents stay the truth.
+   */
+  taxDocumentId: TaxDocumentId.nullable(),
 } as const
 
 export const paymentCashRegister = {
@@ -308,6 +315,11 @@ export const paymentIndexes = ((create) => [
   create("payment_closingId_confirmedPaidAt")
     .on("payment")
     .columns(["closingId", "confirmedPaidAt", "isDeleted"]),
+  // What still waits for a document, from the documents moment on
+  // (tax-document/0024).
+  create("payment_taxDocumentId_confirmedPaidAt")
+    .on("payment")
+    .columns(["taxDocumentId", "confirmedPaidAt", "isDeleted"]),
   create("paymentCashRegister_accountId")
     .on("paymentCashRegister")
     .column("accountId"),
