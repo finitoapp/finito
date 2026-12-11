@@ -395,7 +395,8 @@ describe("the seller's establishment on a document", () => {
     addressLine: NonEmptyString255("Náměstí 3"),
     city: NonEmptyString255("Brno"),
     postalCode: NonEmptyString255("602 00"),
-  }
+    printOnDocuments: sqliteTrue,
+  } as const
   const establishmentOf = (establishment: SellerEstablishment) => {
     const document = draft({ amount: 15_500, establishment })
     return document.ok ? document.value.seller.establishmentAddress : undefined
@@ -415,9 +416,14 @@ describe("the seller's establishment on a document", () => {
         addressLine: payer.addressLine,
         city: payer.city,
         postalCode: payer.postalCode,
+        printOnDocuments: sqliteTrue,
       })
     ).toBeNull()
     expect(establishmentOf({ ...premises, city: null })).toBeNull()
+  })
+
+  test("names none while printing the premises is switched off", () => {
+    expect(establishmentOf({ ...premises, printOnDocuments: null })).toBeNull()
   })
 })
 
@@ -697,12 +703,25 @@ describe("issueDraft", () => {
     vi.unstubAllEnvs()
   })
 
-  const issue = (issuedAt: string, paymentCreatedAt: string) =>
+  const issue = (
+    issuedAt: string,
+    paymentCreatedAt: string,
+    footer: string | null = null
+  ) =>
     issueDraft(drafted({ amount: 15_500 }), {
       number: "K7QM-2027-000042",
       issuedAt: new Date(issuedAt),
       paymentCreatedAt: new Date(paymentCreatedAt),
+      footer,
     })
+
+  test("freezes the account's footer at issue, and holds none when the account has none", () => {
+    const at = "2027-03-15T08:10:00+01:00"
+    expect(issue(at, at, "Děkujeme za návštěvu!\nWi-Fi: lipa")).toMatchObject({
+      footer: "Děkujeme za návštěvu!\nWi-Fi: lipa",
+    })
+    expect(issue(at, at)).not.toHaveProperty("footer")
+  })
 
   test("holds the day of the supply only when it differs from the day of issue", () => {
     expect(

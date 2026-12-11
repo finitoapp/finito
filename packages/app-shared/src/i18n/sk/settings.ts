@@ -1114,6 +1114,45 @@ export const skSettings = {
   "settings.documents.aresTake": "Použiť",
   "settings.documents.aresTakeAll": "Použiť všetko z ARES",
   "settings.documents.aresReadAgain": "Načítať z ARES znova",
+  "settings.business.aresVatPayer": "platiteľ DPH",
+  "settings.business.aresNotVatPayer": "neplatiteľ DPH",
+  "settings.business.aresSearchNameTooShort": "Napíšte aspoň 3 znaky názvu.",
+  "settings.business.aresSearchTooBroad":
+    "ARES našiel príliš veľa podnikov. Napíšte viac z názvu.",
+  "settings.business.aresSearchNone":
+    "ARES nepozná žiadny podnik s týmto názvom.",
+  "settings.business.title": "Podnik",
+  "settings.business.company": "Firma",
+  "settings.business.countryAndCurrency": "Krajina a mena",
+  "settings.business.countryAndCurrencyDescription":
+    "Kde podnik je a v akej mene predáva. Nezverejňujú sa.",
+  "settings.business.lookupLabel": "IČO alebo názov firmy",
+  "settings.business.lookupDescription":
+    "Názov, sídlo, DIČ, platiteľstvo DPH a zápis v registri doplníme z registra ARES.",
+  "settings.business.search": "Hľadať v ARES",
+  "settings.business.searching": "Hľadám v ARES…",
+  "settings.business.fillByHand": "Vyplniť ručne",
+  "settings.business.lookupPrivacy":
+    "Do ARES odchádza len to, čo napíšete, priamo z tohto zariadenia. Údaje potom môžete upraviť.",
+  "settings.business.registrationNumberShort": "IČO {registrationNumber}",
+  "settings.business.registeredOffice": "Sídlo",
+  "settings.business.valueMissing": "Chýba",
+  "settings.business.yes": "Áno",
+  "settings.business.no": "Nie",
+  "settings.business.edit": "Upraviť",
+  "settings.business.loaded":
+    "Načítané z ARES. Skontrolujte, že je to vaša firma.",
+  "settings.business.loadedConfirm": "V poriadku",
+  "settings.business.notMine": "Nie je to moja firma",
+  "settings.business.aresDiffers": "ARES má iné údaje: {values}.",
+  "settings.business.editTitle": "Údaje firmy",
+  "settings.business.identification": "Identifikácia",
+  "settings.business.name": "Meno",
+  "settings.business.changeRegistrationNumber": "Zmeniť IČO",
+  "settings.business.changeRegistrationNumberDescription":
+    "Iné IČO vymaže údaje tejto firmy a načíta nové z ARES. Keď sa vystavujú doklady, najprv ich vypnite.",
+  "settings.business.soleTrader": "Som živnostník – vložiť vetu",
+  "settings.business.save": "Uložiť",
   "settings.documents.image": "Obrázok na dokladoch",
   "settings.documents.imageDescription":
     "PNG alebo JPEG, napríklad vaše logo. Tlačí sa čiernobielo na začiatku každého dokladu, najviac 48 × 30 mm.",
@@ -1128,6 +1167,64 @@ export const skSettings = {
   "settings.establishment.addressLine": "Ulica a číslo",
   "settings.establishment.city": "Obec",
   "settings.establishment.postalCode": "PSČ",
+  "settings.receipts.title": "Účtenky",
+  "settings.receipts.nav.on": "Zapnuté",
+  "settings.receipts.nav.off": "Vypnuté",
+  "settings.receipts.notOffered":
+    "Daňové doklady vystavuje len český podnik, ktorý predáva v korunách. Krajinu a menu nastavíte v Podniku.",
+  "settings.receipts.switchFootnote":
+    "Zapnuté doklady dostane každá platba zaplatená od tejto chvíle.",
+  "settings.receipts.identityMissing":
+    "Doklad musí uviesť, kto predáva. Stačí IČO, zvyšok načítame z ARES.",
+  "settings.receipts.fillIn": "Doplniť podľa IČO",
+  "settings.receipts.openBusiness": "Údaje firmy v Podniku",
+  "settings.receipts.preview.title": "Takto vyzerá účtenka",
+  "settings.receipts.preview.description":
+    "Náhľad je z vašich údajov a vzorovej platby.",
+  "settings.receipts.preview.label": "Náhľad účtenky",
+  "settings.receipts.preview.unavailable":
+    "Náhľad účtenky sa ukáže, keď budú údaje o firme úplné.",
+  "settings.receipts.appearance": "Vzhľad účtenky",
+  "settings.receipts.footer.label": "Text v päte",
+  "settings.receipts.footer.placeholder": "Ďakujeme za návštevu!",
+  "settings.receipts.footer.description":
+    "Najviac {max} riadky. Tlačí sa na koniec každého dokladu a zostane v ňom aj po neskoršej zmene.",
+  "settings.receipts.footer.invalid":
+    "Zadajte najviac {max} riadky a 255 znakov.",
+  "settings.receipts.footer.save": "Uložiť pätu",
+  "settings.receipts.premises.footnote":
+    "Adresa zostane uložená, aj keď tlač vypnete.",
+  "settings.receipts.premises.print": "Tlačiť na účtenke",
+  "settings.receipts.premises.printed": "Tlačí sa pod sídlom.",
+  "settings.receipts.premises.off": "Netlačí sa.",
+  "settings.receipts.premises.incomplete":
+    "Netlačí sa, kým nevyplníte celú adresu.",
+  "settings.receipts.premises.sameAsSeat": "Netlačí sa, je rovnaká ako sídlo.",
+  "settings.receipts.premises.fromAres": "Vybrať z ARES",
+  "settings.receipts.premises.aresReading": "Načítavam prevádzky z ARES…",
+  "settings.receipts.premises.aresNone":
+    "ARES pri tejto firme neuvádza žiadnu prevádzku.",
+  "settings.receipts.premises.aresHint": "Prevádzka podľa ARES",
+  "settings.receipts.numbering": "Číslovanie",
+  "settings.receipts.setup.title": "Zapnúť doklady",
+  "settings.receipts.setup.progress": "Krok {step} z {count}",
+  "settings.receipts.setup.icoTitle": "Aké je IČO vašej firmy?",
+  "settings.receipts.setup.icoDescription":
+    "Názov, sídlo, DIČ, platiteľstvo DPH a zápis v registri potom načítame z ARES. Nič z toho nemusíte odpisovať.",
+  "settings.receipts.setup.checkTitle": "Je to vaša firma?",
+  "settings.receipts.setup.checkDescription": "Takto ju uvedie každý doklad.",
+  "settings.receipts.setup.notMine": "Nie je to moja firma – zadať iné IČO",
+  "settings.receipts.setup.premisesTitle": "Kde zákazníci nakupujú?",
+  "settings.receipts.setup.premisesSeat": "Rovnaká ako sídlo – netlačiť",
+  "settings.receipts.setup.premisesOther": "Zadať inú",
+  "settings.receipts.setup.premisesFootnote":
+    "Vybraná prevádzka sa bude tlačiť na účtenke. Tlač sa dá vypnúť v Účtenkách.",
+  "settings.receipts.setup.premisesIncomplete":
+    "Vyplňte ulicu a číslo, obec a PSČ.",
+  "settings.receipts.setup.switchOn": "Zapnúť doklady odteraz",
+  "settings.receipts.setup.switchOnDescription":
+    "Doklad dostane každá platba zaplatená od tejto chvíle. Staršie platby nie.",
+  "access.action.switchDocuments": "Zapnúť alebo vypnúť daňové doklady",
   "settings.paymentAccounts.default": "Predvolená",
   "settings.paymentAccounts.experimental": "Experimentálne",
   "settings.paymentAccounts.method.cashRegister": "Hotovosť",

@@ -401,8 +401,23 @@ const partOfTheBanquetCorrected = testCorrectiveDocumentContent({
   refundMethod: "other",
 })
 
+const thanksAndWiFi =
+  "Děkujeme za návštěvu a těšíme se na vás zase brzy!\nWi-Fi: KavarnaULipy, heslo: espresso2027"
+
+const paidInCashWithAFooter = testDocumentContent({
+  ...paidInCash,
+  footer: thanksAndWiFi,
+})
+
+const croissantRefundedWithAFooter = testCorrectiveDocumentContent({
+  ...croissantRefunded,
+  footer: thanksAndWiFi,
+})
+
 const samples = [
   paidByTransferTheNextDay,
+  paidInCashWithAFooter,
+  croissantRefundedWithAFooter,
   paidInCash,
   nonPayersReceipt,
   dinnerWithItsBuyer,
@@ -1120,6 +1135,26 @@ Vráceno: jinak`)
       "b3a09b52-7c87-4014-a496-",
       "4c7a53cf9125-03",
     ])
+  })
+
+  test("the footer ends a sale and a corrective document after the EET code, centered under a separator and wrapped at a space", () => {
+    const eetCode = "b3a09b52-7c87-4014-a496-4c7a53cf9125-03"
+    for (const [without, withFooter] of [
+      [paidInCash, paidInCashWithAFooter],
+      [croissantRefunded, croissantRefundedWithAFooter],
+    ] as const) {
+      const rows = documentPrintRows(without, eetCode, null)
+      const withFooterRows = documentPrintRows(withFooter, eetCode, null)
+
+      expect(withFooterRows.slice(0, rows.length)).toEqual(rows)
+      expect(withFooterRows.slice(rows.length).map(asPrinted)).toEqual([
+        "--------------------------------",
+        "Děkujeme za návštěvu a těšíme se",
+        "       na vás zase brzy!",
+        "  Wi-Fi: KavarnaULipy, heslo:",
+        "          espresso2027",
+      ])
+    }
   })
 
   test("a refund of one croissant by items prints an Opravný daňový doklad with the original's number and each figure negative", () => {

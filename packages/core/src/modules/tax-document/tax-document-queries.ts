@@ -565,6 +565,7 @@ export const taxDocumentTriggerQuery = createQuery((db) =>
       "establishment.addressLine as establishmentAddressLine",
       "establishment.city as establishmentCity",
       "establishment.postalCode as establishmentPostalCode",
+      "establishment.printOnDocuments as establishmentPrintOnDocuments",
       kyselySql<
         string | null
       >`(select "fiatCurrency" from "appSettings" where "id" = ${settingsId})`.as(

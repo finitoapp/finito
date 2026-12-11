@@ -1,4 +1,4 @@
-import { testCreateRun } from "@evolu/common"
+import { sqliteFalse, sqliteTrue, testCreateRun } from "@evolu/common"
 import { describe, expect, test } from "vitest"
 import { z } from "zod"
 
@@ -38,7 +38,7 @@ import {
   switchDocumentsOn,
 } from "./legal-entity-actions.ts"
 import { documentImageQuery, legalEntityQuery } from "./legal-entity-queries.ts"
-import { Ico } from "./legal-entity-types.ts"
+import { Ico, VatNumber } from "./legal-entity-types.ts"
 import {
   documentImageId,
   documentImageOf,
@@ -249,8 +249,9 @@ const createAresTest = async ({
     ...evoluTestDeps(testEvolu.evolu),
     ...createTestDateDep(switchedOnAt),
     ...createAresApiDep(),
-    fetch: async (input: RequestInfo | URL) =>
-      (await ares.fetch(input)) ?? new Response("offline", { status: 503 }),
+    fetch: async (input: RequestInfo | URL, init?: RequestInit) =>
+      (await ares.fetch(input, init)) ??
+      new Response("offline", { status: 503 }),
   })
   return {
     evolu: testEvolu.evolu,
@@ -309,7 +310,14 @@ describe("filling the identity from ARES", () => {
     const answer = await run.orThrow(fillIdentityFromAres(lipaGastro))
 
     expect(answer).toEqual({
-      filled: ["legalName", "city", "postalCode", "vatNumber", "registerEntry"],
+      filled: [
+        "legalName",
+        "city",
+        "postalCode",
+        "vatNumber",
+        "vatPayer",
+        "registerEntry",
+      ],
       offered: { addressLine: "Dlouhá 12" },
     })
     await expect
@@ -382,6 +390,9 @@ describe("filling the identity from ARES", () => {
     await expect
       .poll(() => businessValuesOf(evolu))
       .toEqual({ registrationNumber: soleTrader, ...noBusinessValues })
+    await expect(evolu.loadQuery(legalEntityQuery)).resolves.toMatchObject([
+      { vatPayer: null },
+    ])
   }, 15_000)
 
   test("clears the business's values with the IČO", async () => {
@@ -449,6 +460,94 @@ describe("filling the identity from ARES", () => {
       registrationNumber: identity.registrationNumber,
       legalName: identity.legalName,
     })
+  }, 15_000)
+})
+
+const lipaGastroDic = VatNumber("CZ25596641")
+const javorCatering = Ico("59952890")
+
+const vatPayerOf = async (evolu: Evolu) =>
+  (await evolu.loadQuery(legalEntityQuery))[0]?.vatPayer
+
+describe("the VAT status from ARES", () => {
+  test("is written with the DIČ into an identity that had no DIČ, over the status it held", async () => {
+    await using test = await createAresTest()
+    const { evolu, run } = test
+    await run.ok(setLegalEntity({ country: "CZ", vatPayer: false }))
+    await run.orThrow(enterRegistrationNumber(lipaGastro))
+
+    const answer = await run.orThrow(fillIdentityFromAres(lipaGastro))
+
+    expect(answer.filled).toEqual(
+      expect.arrayContaining(["vatNumber", "vatPayer"])
+    )
+    expect(answer.offered).toEqual({})
+    await expect.poll(() => vatPayerOf(evolu)).toBe(sqliteTrue)
+    await expect(businessValuesOf(evolu)).resolves.toMatchObject({
+      vatNumber: lipaGastroDic,
+    })
+  }, 15_000)
+
+  test("is offered beside an identity that holds a DIČ, and taken through the identity save", async () => {
+    await using test = await createAresTest()
+    const { evolu, run } = test
+    await run.ok(setLegalEntity({ country: "CZ", vatPayer: false }))
+    await run.orThrow(
+      saveBusinessIdentity({
+        registrationNumber: lipaGastro,
+        vatNumber: lipaGastroDic,
+      })
+    )
+
+    const { filled, offered } = await run.orThrow(
+      fillIdentityFromAres(lipaGastro)
+    )
+
+    expect(filled).not.toContain("vatPayer")
+    expect(offered).toEqual({ vatPayer: sqliteTrue })
+    expect(await vatPayerOf(evolu)).toBe(sqliteFalse)
+
+    await run.orThrow(saveBusinessIdentity(offered))
+    await expect.poll(() => vatPayerOf(evolu)).toBe(sqliteTrue)
+  }, 15_000)
+
+  test("is neither filled nor offered where it matches the status held, one never set reading as not a payer", async () => {
+    await using test = await createAresTest()
+    const { evolu, run } = test
+    await run.orThrow(enterRegistrationNumber(soleTrader))
+
+    const soleTraderAnswer = await run.orThrow(fillIdentityFromAres(soleTrader))
+
+    expect(soleTraderAnswer.filled).not.toContain("vatPayer")
+    expect(await vatPayerOf(evolu)).toBeNull()
+
+    await run.orThrow(enterRegistrationNumber(javorCatering))
+    await run.orThrow(
+      saveBusinessIdentity({ vatNumber: VatNumber("CZ59952890") })
+    )
+    const javorAnswer = await run.orThrow(fillIdentityFromAres(javorCatering))
+
+    expect(javorAnswer.filled).not.toContain("vatPayer")
+    expect(javorAnswer.offered).not.toHaveProperty("vatPayer")
+  }, 15_000)
+
+  test("taken while documents are on, makes a VAT payer only with a DIČ", async () => {
+    await using test = await createAresTest()
+    const { evolu, run } = test
+    await issueDocuments(run, { vatPayer: false })
+
+    await expect(
+      run(saveBusinessIdentity({ vatPayer: sqliteTrue }))
+    ).resolves.toMatchObject({
+      ok: false,
+      error: { type: "VatPayerWithoutDic" },
+    })
+    expect(await vatPayerOf(evolu)).toBe(sqliteFalse)
+
+    await run.orThrow(
+      saveBusinessIdentity({ vatPayer: sqliteTrue, vatNumber: testVatNumber })
+    )
+    await expect.poll(() => vatPayerOf(evolu)).toBe(sqliteTrue)
   }, 15_000)
 })
 

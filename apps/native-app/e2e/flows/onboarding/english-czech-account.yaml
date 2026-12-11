@@ -5,12 +5,17 @@ tags: [onboarding]
 ---
 - runFlow: ../../subflows/start.yaml
 - runFlow: ../../subflows/complete-onboarding.yaml
-# The business is in the Czech Republic and uses CZK (the profile screen).
+# The business is in the Czech Republic and uses CZK (Business, below its
+# company).
 - runFlow:
     file: ../../subflows/goto.yaml
     env:
       ROUTE: settings/profile
       TEXT: ${output.t["settings.profile.npub.label"]}
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["settings.legalEntity.currency.label"]}
 - assertVisible: ${output.re(output.t["country.cz"])}
 - assertVisible: ${output.re(output.t["settings.fiat.czk.symbol"])}
 # The Czech preset tax rates were seeded.

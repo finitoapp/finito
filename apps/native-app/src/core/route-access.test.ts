@@ -59,6 +59,15 @@ describe("native route access", () => {
     expect(requiredPermission("/settings/eet/log/abc123")).toBe("admin")
   })
 
+  it("lets the settings permission open Receipts, while its documents wizard stays owner-only", () => {
+    expect(requiredPermission("/settings/receipts")).toBe("settings")
+    expect(requiredPermission("/settings/receipts/setup")).toBe("admin")
+    expect(requiredPermission("/settings/profile")).toBe("admin")
+    expect(requiredPermission("/settings/payment-number-series")).toBe(
+      "settings"
+    )
+  })
+
   it("keeps the EET advanced settings owner-only, as the EET settings", () => {
     expect(requiredPermission("/settings/eet/advanced")).toBe("admin")
   })
@@ -109,6 +118,7 @@ describe("native route access", () => {
     expect(requiredPermission("/notifications")).toBeNull()
     expect(requiredPermission("/settings/home-screen")).toBe("settings")
     expect(requiredPermission("/settings/profile")).toBe("admin")
+    expect(requiredPermission("/settings/profile/identity")).toBe("admin")
     expect(requiredPermission("/settings/security")).toBe("admin")
     expect(requiredPermission("/settings/backends")).toBe("admin")
     expect(requiredPermission("/settings/evolu-export")).toBe("admin")

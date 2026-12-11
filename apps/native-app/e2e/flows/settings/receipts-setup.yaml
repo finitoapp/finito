@@ -1,0 +1,60 @@
+# Finito's Receipts (settings/0010): turning documents on over an empty
+# identity opens the wizard; the IČO fills the company from ARES
+# (mocks/ares.ts), one of the two premises ARES lists is picked, and
+# documents go on from now with the premises printed (business-identity/0007).
+appId: ${APP_ID}
+tags: [settings]
+---
+- runFlow:
+    file: ../../subflows/seed-onboarding.yaml
+    env:
+      QUERY: fiatCurrency=CZK
+- runFlow:
+    file: ../../subflows/e2e-action.yaml
+    env:
+      ACTION: setUpDocuments
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: settings/receipts
+      TEXT: ${output.t["settings.documents.switch"]}
+- assertVisible: ${output.re(output.t["settings.receipts.identityMissing"])}
+- runFlow:
+    file: ../../subflows/tap-id.yaml
+    env:
+      LABEL: ${output.t["settings.documents.switch"]}
+- extendedWaitUntil:
+    visible: ${output.re(output.t["settings.receipts.setup.icoTitle"])}
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/fill-input.yaml
+    env:
+      LABEL: ${output.t["settings.business.lookupLabel"]}
+      VALUE: "25596641"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.business.search"]}
+- extendedWaitUntil:
+    visible: ${output.re(output.t["settings.receipts.setup.checkTitle"])}
+    timeout: 15000
+- extendedWaitUntil:
+    visible: Lípa Gastro s.r.o.
+    timeout: 15000
+- scrollUntilVisible:
+    element: Vinohradská 34, 120 00 Praha 2
+- tapOn: Vinohradská 34, 120 00 Praha 2
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.receipts.setup.switchOn"]}
+- extendedWaitUntil:
+    visible: '${output.tv("settings.documents.issuedFrom", { moment: ".*" })}'
+    timeout: 15000
+- scrollUntilVisible:
+    element: ${output.re(output.t["settings.receipts.premises.printed"])}

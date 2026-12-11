@@ -66,6 +66,7 @@ describe("documentText", () => {
       belowTotal: [{ label: "Zaplaceno", value: "155,00 Kč" }],
       method: { label: "Platba", value: "kartou" },
       eetCode: null,
+      footer: [],
     })
   })
 
@@ -248,6 +249,16 @@ describe("documentText", () => {
       eetCode: { label: "EET POK", value: "abc-123" },
     })
   })
+  test("ends a sale and a corrective document with the footer each was issued with, a line each", () => {
+    const footer = "Děkujeme za návštěvu!\n\n Wi-Fi: lipa-host "
+    const lines = ["Děkujeme za návštěvu!", "", "Wi-Fi: lipa-host"]
+
+    expect(text({ ...espressoAndCroissants, footer }).footer).toEqual(lines)
+    expect(
+      text(testCorrectiveDocumentContent({ footer }), "abc-123").footer
+    ).toEqual(lines)
+  })
+
   test("a corrective tax document names the original, the day of the correction and the reason, and its total is the difference", () => {
     const corrective = text(
       testCorrectiveDocumentContent(),

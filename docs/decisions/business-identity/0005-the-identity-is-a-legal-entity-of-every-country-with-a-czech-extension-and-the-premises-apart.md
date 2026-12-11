@@ -1,6 +1,6 @@
 # 0005 The identity is a legal entity of every country with a Czech extension, and the premises apart
 
-Status: accepted
+Status: superseded by business-identity/0007
 Date: 2026-12-10
 
 ## Context

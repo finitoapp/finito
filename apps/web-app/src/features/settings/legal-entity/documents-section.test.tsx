@@ -117,8 +117,9 @@ describe("DocumentsSection and ARES", () => {
       ...evoluTestDeps(evolu),
       ...createDateDep(),
       ...createAresApiDep(),
-      fetch: async (input: RequestInfo | URL) =>
-        (await ares.fetch(input)) ?? new Response("offline", { status: 503 }),
+      fetch: async (input: RequestInfo | URL, init?: RequestInit) =>
+        (await ares.fetch(input, init)) ??
+        new Response("offline", { status: 503 }),
     }
     runs.started = 0
     runs.finished = 0
@@ -267,7 +268,7 @@ describe("DocumentsSection and ARES", () => {
 
     await vi.waitFor(() =>
       expect(container.textContent).toContain(
-        "settings.documents.aresFilled settings.documents.legalName, settings.documents.addressLine, settings.documents.city, settings.documents.postalCode, settings.documents.vatNumber, settings.documents.registerEntry"
+        "settings.documents.aresFilled settings.documents.legalName, settings.documents.addressLine, settings.documents.city, settings.documents.postalCode, settings.documents.vatNumber, settings.profile.vatPayer, settings.documents.registerEntry"
       )
     )
     await vi.waitFor(() =>
@@ -423,6 +424,39 @@ describe("DocumentsSection and ARES", () => {
       expect(field("settings.documents.addressLine").value).toBe("Dlouhá 12")
     )
     expect(container.textContent).not.toContain("settings.documents.aresOffer")
+  })
+
+  test("offers the VAT status ARES holds beside an identity with a DIČ and takes it", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    const ares = createFakeAres()
+    await using run = testCreateRun(runsAgainst(evolu, ares))
+    await run.ok(setLegalEntity({ country: "CZ", vatPayer: false }))
+    await run.orThrow(
+      saveBusinessIdentity({
+        registrationNumber: lipaGastro,
+        vatNumber: VatNumber("CZ25596641"),
+      })
+    )
+    await openSection(evolu)
+
+    await press("settings.documents.aresReadAgain")
+    await vi.waitFor(() =>
+      expect(container.textContent).toContain(
+        "settings.documents.aresOffer settings.business.aresVatPayer"
+      )
+    )
+
+    await takeOffer("settings.business.aresVatPayer")
+
+    await expect
+      .poll(() => evolu.loadQuery(legalEntityQuery))
+      .toMatchObject([{ vatPayer: 1 }])
+    await vi.waitFor(() =>
+      expect(container.textContent).not.toContain(
+        "settings.business.aresVatPayer"
+      )
+    )
   })
 
   test("refuses another IČO while documents are on and says to switch them off first, without asking", async () => {

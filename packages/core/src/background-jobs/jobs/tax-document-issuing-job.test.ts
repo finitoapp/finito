@@ -19,7 +19,11 @@ import {
   setCardSwitchioManualConfirm,
 } from "../../modules/account/account-actions.ts"
 import { createQerkoPaymentAccountId } from "../../modules/account/account-utils.ts"
-import { updateSettings } from "../../modules/app-settings/app-settings-actions.ts"
+import {
+  setDocumentFooter,
+  updateSettings,
+} from "../../modules/app-settings/app-settings-actions.ts"
+import { DocumentFooter } from "../../modules/app-settings/app-settings-types.ts"
 import {
   addCatalogItemToBill,
   addManualAmountToBill,
@@ -3041,6 +3045,25 @@ describe("tax document issuing job: a payment's standing documents", () => {
 
 describe("tax document issuing job: corrective documents", () => {
   const minutes = (count: number) => count * 60 * 1000
+
+  test("a document keeps the footer of its issue, and its corrective document takes the footer of its own", async () => {
+    await using context = await createEetTestContext()
+    const paymentId = await cafeBill(context)
+    await using run = testCreateRun(context.deps)
+    await run.ok(setDocumentFooter(DocumentFooter("Děkujeme za návštěvu!")))
+    await runOn(context, context.deviceId, issueTaxDocument(paymentId))
+
+    await run.ok(setDocumentFooter(DocumentFooter("Wi-Fi: lipa")))
+    await refundOneCroissant(context, paymentId, context.deviceId)
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+
+    expect(
+      readDocumentContent((await issuedRowOf(context, paymentId)).contentJson)
+    ).toMatchObject({ footer: "Děkujeme za návštěvu!" })
+    expect(await correctionsOf(context, paymentId)).toMatchObject([
+      { content: { kind: "correctiveTaxDocument", footer: "Wi-Fi: lipa" } },
+    ])
+  }, 15_000)
 
   const cafeBill = async (
     context: EetTestContext,

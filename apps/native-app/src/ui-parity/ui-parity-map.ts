@@ -2539,41 +2539,121 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
-    native: "src/features/settings/profile/documents-section.tsx",
+    native: "src/features/settings/profile/ares-company-lookup.tsx",
+    web: [],
+    note: "Finito only: Business finds the company in ARES by its IČO or its name (business-identity/0006); web enters the IČO in its documents section.",
+    status: "matched",
+    allowedDifferences: {
+      Card: "the field and its buttons in a card of their own",
+      CardContent: "the field and its buttons in a card of their own",
+      Field: "the one field taking an IČO or a company name",
+      FieldLabel: "the one field taking an IČO or a company name",
+      Input: "the one field taking an IČO or a company name",
+      FieldDescription:
+        "what ARES fills in, the search's state and what leaves the device",
+      FieldError: "an IČO failing its check or a name too short to search",
+      FieldGroup: "the field, its buttons and its lines",
+      Button: "Search ARES and Fill in by hand",
+      VerticalNav: "the businesses the search found, each picked by a press",
+    },
+  },
+  {
+    native: "src/features/settings/profile/company-summary.tsx",
+    web: [],
+    note: "Finito only: Business shows a Czech company read only once it holds an IČO (business-identity/0006); web edits each value in place.",
+    status: "matched",
+    allowedDifferences: {
+      DetailRow: "each value of the company under its label",
+    },
+  },
+  {
+    native: "src/features/settings/profile/company-identity-page.tsx",
     web: [
       "apps/web-app/src/features/settings/legal-entity/documents-section.tsx",
     ],
     status: "matched",
+    note: "The identity values of web's documents section, as one form with one Save behind Business's Edit (business-identity/0006).",
     allowedDifferences: {
+      FadeHeader: "a screen of its own behind Business's Edit",
       CardDescription:
-        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+        "Finito heads each block with a Section above its card (design/0005)",
       CardHeader:
-        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+        "Finito heads each block with a Section above its card (design/0005)",
       CardTitle:
-        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+        "Finito heads each block with a Section above its card (design/0005)",
+      Field: "plain fields under one Save, where web saves each inline",
+      FieldLabel: "plain fields under one Save, where web saves each inline",
+      Input: "plain fields under one Save, where web saves each inline",
+      FieldError: "plain fields under one Save, where web saves each inline",
     },
   },
   {
-    native: "src/features/settings/profile/establishment-section.tsx",
-    web: [
-      "apps/web-app/src/features/settings/legal-entity/establishment-section.tsx",
-    ],
-    status: "matched",
-    allowedDifferences: {
-      CardDescription:
-        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
-      CardHeader:
-        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
-      CardTitle:
-        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
-    },
-  },
-  {
-    native: "src/features/settings/profile/document-image-field.tsx",
+    native: "src/features/settings/receipts/document-image-field.tsx",
     web: [
       "apps/web-app/src/features/settings/legal-entity/document-image-field.tsx",
     ],
     status: "matched",
+  },
+  {
+    native: "src/features/settings/receipts/receipts-settings-page.tsx",
+    web: [
+      "apps/web-app/src/features/settings/legal-entity/documents-section.tsx",
+      "apps/web-app/src/features/settings/legal-entity/establishment-section.tsx",
+    ],
+    status: "matched",
+    note: "Finito's Receipts (settings/0010): web's documents switch, image and establishment, without the identity Business holds, with a preview, the footer and the way to the number series.",
+    allowedDifferences: {
+      CardDescription:
+        "Finito heads each block with a Section above its card (design/0005)",
+      CardHeader:
+        "Finito heads each block with a Section above its card (design/0005)",
+      CardTitle:
+        "Finito heads each block with a Section above its card (design/0005)",
+      FadeHeader:
+        "a screen of its own, where web's sections sit on the legal-entity screen",
+      Alert:
+        "the note where documents are not offered, and the way to the wizard while the identity is incomplete",
+      AlertAction:
+        "the way to the wizard while the identity is incomplete (settings/0010)",
+      AlertDescription:
+        "the note where documents are not offered, and the way to the wizard while the identity is incomplete",
+      Field: "the footer typed over several lines (tax-document/0025)",
+      FieldLabel: "the footer typed over several lines (tax-document/0025)",
+      FieldError: "the footer typed over several lines (tax-document/0025)",
+      Textarea: "the footer typed over several lines (tax-document/0025)",
+      VerticalNav:
+        "the premises ARES lists to pick from, and the number series reached from here (settings/0010)",
+    },
+  },
+  {
+    native: "src/features/settings/receipts/receipt-preview.tsx",
+    web: [],
+    note: "Finito only: Receipts previews the next document as it prints (tax-document/0025); web has no preview.",
+    status: "matched",
+  },
+  {
+    native: "src/features/settings/receipts/receipts-setup-page.tsx",
+    web: [],
+    note: "Finito only: the wizard switching documents on while the identity is incomplete (settings/0010); web's switch waits for the identity typed in its documents section.",
+    status: "matched",
+    allowedDifferences: {
+      FadeHeader: "the wizard is a screen of its own",
+      Card: "the company read only, and the premises to pick",
+      CardContent: "the company read only, and the premises to pick",
+      CardFooter: "Edit and Not my company under the company",
+      Button: "Edit, Not my company, and switching documents on in the footer",
+      Field: "each premises to pick, and another address typed in",
+      FieldLabel: "each premises to pick, and another address typed in",
+      FieldContent: "each premises to pick",
+      FieldTitle: "each premises to pick",
+      FieldDescription:
+        "what ARES did, what is missing, each premises' note, and what switching on does",
+      FieldError: "another address with a part missing",
+      FieldGroup: "the company's lines, and the premises with their fields",
+      Input: "another address typed in",
+      RadioGroup: "the premises to print, one of them",
+      RadioGroupItem: "the premises to print, one of them",
+    },
   },
   {
     native: "src/features/settings/profile/profile-settings-page.tsx",
@@ -2594,6 +2674,10 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
         "the business's country and currency sit on the profile screen, in a card of their own, where web has a legal-entity screen",
       Switch:
         "the VAT-payer row is a switch on the profile screen, where web's legal-entity screen has a checkbox",
+      FieldDescription:
+        "Finito's company section: what ARES did, where the IČO came from and what is still missing, under the company read only (business-identity/0006)",
+      CardFooter:
+        "Finito's company section: Edit and Read ARES again under the company read only (business-identity/0006)",
       Alert:
         "a profile that fails to load is a destructive Alert with its retry, where web shows destructive text over a button",
       AlertDescription:

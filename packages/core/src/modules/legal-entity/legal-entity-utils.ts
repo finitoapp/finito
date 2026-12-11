@@ -1,4 +1,4 @@
-import { createIdFromString, sqliteTrue } from "@evolu/common"
+import { createIdFromString, sqliteFalse, sqliteTrue } from "@evolu/common"
 import { z } from "zod"
 
 import { RECEIPT_WIDTH_DOTS } from "../../integrations/escpos/escpos-encoder.ts"
@@ -66,12 +66,23 @@ export const registeredValues = [
   "city",
   "postalCode",
   "vatNumber",
+  "vatPayer",
   "registerEntry",
 ] as const
 
 export type RegisteredValue = (typeof registeredValues)[number]
 
 export type RegisteredIdentity = Pick<LegalEntityRow, RegisteredValue>
+
+/**
+ * The identity's value as the register would answer it, for telling whether
+ * the register's differs: a VAT status never set reads as not a payer.
+ */
+export const registeredValueOf = (
+  entity: RegisteredIdentity,
+  value: RegisteredValue
+): RegisteredIdentity[RegisteredValue] =>
+  value === "vatPayer" && entity.vatPayer === null ? sqliteFalse : entity[value]
 
 const valuesEveryIdentityNeeds = [
   "legalName",

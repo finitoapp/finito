@@ -1,6 +1,6 @@
 # 0003 A valid IČO fills the identity from ARES, and another IČO starts it anew
 
-Status: accepted
+Status: superseded by business-identity/0006
 Date: 2026-12-04
 
 ## Context

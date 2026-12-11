@@ -11,6 +11,7 @@ import { TaxRateId } from "../tax-rate/tax-rate-types.ts"
 import {
   AppSettingsId,
   DefaultPaymentMethodSchema,
+  DocumentFooterSchema,
   TipEntrySchema,
 } from "./app-settings-types.ts"
 
@@ -91,6 +92,12 @@ export const appSettings = {
    */
   reservationEnabled: standardSchemaToZod(SqliteBoolean).nullable(),
   taxDocumentsEnabled: standardSchemaToZod(SqliteBoolean).nullable(),
+  /**
+   * The text printed at the end of every document (tax-document/0025);
+   * `null` means none. Nullable and left out of `settingsQuery`'s filter
+   * like `enabledHomeModesJson`.
+   */
+  documentFooter: DocumentFooterSchema.nullable(),
 } as const
 
 export type AppSettingsRow = InferTable<typeof appSettings>

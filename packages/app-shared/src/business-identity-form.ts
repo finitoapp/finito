@@ -1,5 +1,9 @@
+import { sqliteTrue } from "@evolu/common"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
-import type { AresLookupError } from "@payky/core/integrations/ares/ares-client"
+import type {
+  AresLookupError,
+  AresSearchError,
+} from "@payky/core/integrations/ares/ares-client"
 import type {
   DocumentsAreOnError,
   HeldRegistrationNumberKeptError,
@@ -13,7 +17,11 @@ import {
   IcoSchema,
   VatNumberSchema,
 } from "@payky/core/modules/legal-entity/legal-entity-types"
-import type { RequiredIdentityValue } from "@payky/core/modules/legal-entity/legal-entity-utils"
+import type {
+  RegisteredIdentity,
+  RegisteredValue,
+  RequiredIdentityValue,
+} from "@payky/core/modules/legal-entity/legal-entity-utils"
 import { z } from "zod"
 import type { createTranslate } from "./i18n/translate.ts"
 
@@ -46,7 +54,21 @@ export const identityValueLabelKeys = {
   registrationNumber: "settings.documents.registrationNumber",
   vatNumber: "settings.documents.vatNumber",
   registerEntry: "settings.documents.registerEntry",
-} satisfies Record<RequiredIdentityValue, TranslationKey>
+  vatPayer: "settings.profile.vatPayer",
+} satisfies Record<RequiredIdentityValue | RegisteredValue, TranslationKey>
+
+/** What ARES holds for a value, as an offer beside its field shows it. */
+export const aresOfferText = (
+  offered: NonNullable<RegisteredIdentity[RegisteredValue]>,
+  t: Translate
+): string => {
+  if (typeof offered === "string") return offered
+  return t(
+    offered === sqliteTrue
+      ? "settings.business.aresVatPayer"
+      : "settings.business.aresNotVatPayer"
+  )
+}
 
 export const documentsRefusalKeys = {
   DocumentsAreOn: "settings.documents.switchOffToChange",
@@ -74,6 +96,14 @@ export const aresFailureKeys = {
   AresApiError: "settings.documents.aresUnreachable",
   FetchError: "settings.documents.aresUnreachable",
 } satisfies Record<AresLookupError["type"], TranslationKey>
+
+export const aresSearchFailureKeys = {
+  AresSearchNameTooShort: "settings.business.aresSearchNameTooShort",
+  AresSearchTooBroad: "settings.business.aresSearchTooBroad",
+  AresHttpError: "settings.documents.aresUnreachable",
+  AresApiError: "settings.documents.aresUnreachable",
+  FetchError: "settings.documents.aresUnreachable",
+} satisfies Record<AresSearchError["type"], TranslationKey>
 
 export const replaceRegistrationNumberQuestion = (
   t: Translate,
