@@ -330,7 +330,7 @@ export const paymentOfDocumentFactsQuery = cacheQuery(
     )
 )
 
-export const undocumentedPaymentsFactsQuery = createQuery((db) =>
+const undocumentedPaymentsFacts = (db: AppDatabase) =>
   paymentsWithDocumentFacts(db)
     .where("payment.currency", "=", "CZK")
     .where((expression) =>
@@ -353,17 +353,28 @@ export const undocumentedPaymentsFactsQuery = createQuery((db) =>
         .where("legalEntityCz.isDeleted", "is not", sqliteTrue)
       return expression.or([
         expression("payment.confirmedPaidAt", ">=", documentsIssuedFrom),
-        expression(
-          "payment.id",
-          "in",
+        // Per payment, so one payment's read seeks its own claims.
+        expression.exists(
           expression
             .selectFrom("reconciliationClaim")
-            .select("reconciliationClaim.paymentId")
+            .select("reconciliationClaim.id")
+            .whereRef("reconciliationClaim.paymentId", "=", "payment.id")
             .where("reconciliationClaim.isDeleted", "is not", sqliteTrue)
             .where("reconciliationClaim.claimedAt", ">=", documentsIssuedFrom)
         ),
       ])
     })
+
+export const undocumentedPaymentsFactsQuery = createQuery(
+  undocumentedPaymentsFacts
+)
+
+/** `undocumentedPaymentsFactsQuery` of one payment: issuing it seeks, never walks the history. */
+export const undocumentedPaymentFactsQuery = cacheQuery(
+  (paymentId: PaymentId) =>
+    createQuery((db) =>
+      undocumentedPaymentsFacts(db).where("payment.id", "=", paymentId)
+    )
 )
 
 export const twiceDocumentedPaymentsQuery = createQuery((db) =>
@@ -371,7 +382,23 @@ export const twiceDocumentedPaymentsQuery = createQuery((db) =>
     .selectFrom("taxDocument")
     .select("paymentId")
     .where("isDeleted", "is not", sqliteTrue)
-    .where("paymentId", "is not", null)
+    // Only the payments with two original documents are checked for
+    // standing ones. They are counted from the index alone: a filter on
+    // `originalDocumentId IS NULL` would walk every original document.
+    .where("paymentId", "in", (expression) =>
+      expression
+        .selectFrom("taxDocument as original")
+        .select("original.paymentId")
+        .where("original.paymentId", "is not", null)
+        .groupBy("original.paymentId")
+        .having((having) =>
+          having(
+            having.fn.countAll(),
+            ">",
+            having(having.fn.count("original.originalDocumentId"), "+", 1)
+          )
+        )
+    )
     .where(isStandingDocument)
     .groupBy("paymentId")
     .having((expression) => expression.fn.countAll(), ">", 1)

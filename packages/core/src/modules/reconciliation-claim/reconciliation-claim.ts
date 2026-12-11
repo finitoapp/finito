@@ -48,6 +48,10 @@ export const reconciliationClaimIndexes = ((create) => [
   create("reconciliationClaim_closingId_claimedAt")
     .on("reconciliationClaim")
     .columns(["closingId", "claimedAt", "isDeleted"]),
+  // The issuing job's trigger reads the latest change (tax-document/0008).
+  create("reconciliationClaim_updatedAt")
+    .on("reconciliationClaim")
+    .column("updatedAt"),
 ]) satisfies IndexesConfig
 
 export type ReconciliationClaimRow = InferTable<typeof reconciliationClaim>
