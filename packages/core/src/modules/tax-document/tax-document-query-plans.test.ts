@@ -8,6 +8,7 @@ import type { PaymentId } from "../payment/payment-types.ts"
 import type { RefundId } from "../refund/refund-types.ts"
 import { PositiveInteger } from "../shared/schema.ts"
 import {
+  documentHintsToWriteQuery,
   documentIdsOfRefundQuery,
   documentsBesideDocumentQuery,
   largestSerialQuery,
@@ -20,6 +21,7 @@ import {
   taxDocumentTriggerQuery,
   twiceDocumentedPaymentsQuery,
   undocumentedPaymentFactsQuery,
+  undocumentedPaymentsFactsQuery,
 } from "./tax-document-queries.ts"
 import type { TaxDocumentId } from "./tax-document-types.ts"
 
@@ -28,11 +30,12 @@ const refundId = "refund-a" as RefundId
 const documentId = "document-a" as TaxDocumentId
 
 /**
- * What a screen opens for one payment, document or refund, and what issuing
- * one document reads, seeks the history — `payment`, `reconciliationClaim`,
+ * What a screen opens for one payment, document or refund, what issuing one
+ * document reads, and what the issuing job's pass reads by the hints
+ * (tax-document/0024) seeks the history — `payment`, `reconciliationClaim`,
  * `refund`, `taxDocument` — and never walks it, however long it grows.
  */
-test("the reads of one payment, document or refund and the issuing job's trigger seek the history, never walk it", async () => {
+test("the reads of one payment, document or refund, the issuing job's trigger and what waits for a document seek the history, never walk it", async () => {
   await using setup = await setupRunWithEvoluDeps("memory")
   await using evolu = await setup.run.ok(createTestAppEvolu())
   await evolu.loadQuery(taxDocumentTriggerQuery) // creates the schema
@@ -56,7 +59,10 @@ test("the reads of one payment, document or refund and the issuing job's trigger
             "SEARCH taxDocument USING INDEX taxDocument_originalDocumentId"
           ) ||
           /USING PRIMARY KEY$/.test(detail) ||
-          /^SEARCH .*\((?![^)]*=\?)[^)]*\)$/.test(detail) ||
+          // The replaced documents, read from the index alone: few.
+          (/^SEARCH .*\((?![^)]*=\?)[^)]*\)$/.test(detail) &&
+            detail !==
+              "SEARCH replacement USING COVERING INDEX taxDocument_replacedDocumentId_isDeleted (replacedDocumentId>?)") ||
           (detail.startsWith("SCAN") &&
             !/^SCAN (json_each VIRTUAL TABLE|agg|CONSTANT ROW)\b/.test(detail))
       )
@@ -74,6 +80,8 @@ test("the reads of one payment, document or refund and the issuing job's trigger
     largestSerialQuery: largestSerialQuery(PositiveInteger(2026)),
     undocumentedPaymentFactsQuery: undocumentedPaymentFactsQuery(paymentId),
     refundsToCorrectAmongQuery: refundsToCorrectAmongQuery([refundId]),
+    undocumentedPaymentsFactsQuery,
+    documentHintsToWriteQuery,
   } as never
   const names = Object.keys(seeks)
   expect(

@@ -19,7 +19,10 @@ import { settingsQuery } from "../app-settings/app-settings-queries.ts"
 import { establishmentQuery } from "../establishment/establishment-queries.ts"
 import { legalEntityQuery } from "../legal-entity/legal-entity-queries.ts"
 import { issuesDocuments } from "../legal-entity/legal-entity-utils.ts"
+import { markPaymentDocumented } from "../payment/payment-actions.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
+import { markClaimsDocumented } from "../reconciliation-claim/reconciliation-claim-actions.ts"
+import { activeReconciliationClaimsByPaymentIdQuery } from "../reconciliation-claim/reconciliation-claim-queries.ts"
 import type { RefundId } from "../refund/refund-types.ts"
 import type { DeviceAccountDep, EvoluDep } from "../shared/evolu-deps.ts"
 import {
@@ -48,6 +51,7 @@ import {
   nextSerial,
 } from "./tax-document-number-utils.ts"
 import {
+  documentHintsToWriteQuery,
   documentIdsOfRefundQuery,
   documentsBesideDocumentQuery,
   largestSerialQuery,
@@ -216,6 +220,40 @@ const upsertDocument = (
   )
 }
 
+/**
+ * Writes the document in one batch with what `alongside` writes. A standing
+ * document is named on its payment and the payment's claims
+ * (tax-document/0024), so the payment stops being read as one that waits.
+ */
+const writeDocument = async (
+  run: Run<TaxDocumentIssuingDeps>,
+  issuable: Issuable,
+  document: NumberedDocument,
+  alongside: (options: MutationOptions) => void = () => undefined
+): Promise<void> => {
+  const { evolu, evoluOwner } = run.deps
+  const isStanding =
+    issuable.refundId === null && issuable.originalDocumentId === null
+  const claims = isStanding
+    ? await evolu.loadQuery(
+        activeReconciliationClaimsByPaymentIdQuery(issuable.paymentId)
+      )
+    : []
+  await runMutationWithCompletion((options) => {
+    alongside(options)
+    upsertDocument(run.deps, issuable, document, options)
+    if (!isStanding) return
+    const owned = { ...options, owner: evoluOwner }
+    markPaymentDocumented(evolu, document.id, issuable.paymentId, owned)
+    markClaimsDocumented(
+      evolu,
+      document.id,
+      claims.map((claim) => claim.id),
+      owned
+    )
+  })
+}
+
 const issueWhen = async (
   run: Run<TaxDocumentIssuingDeps>,
   findIssuable: () => Promise<Issuable | null>
@@ -224,9 +262,7 @@ const issueWhen = async (
     const issuable = await findIssuable()
     if (issuable === null) return null
     const document = await run.ok(takeDocumentNumber(issuable.contentAt))
-    await runMutationWithCompletion((options) => {
-      upsertDocument(run.deps, issuable, document, options)
-    })
+    await writeDocument(run, issuable, document)
     return document.id
   })
 
@@ -459,18 +495,16 @@ const giveDocumentInput =
         state.type === "due" && state.owner === deviceId
           ? paymentDocument(paymentId, facts, state.draft)
           : null
-      const document =
-        issuable === null
-          ? null
-          : await run.ok(takeDocumentNumber(issuable.contentAt))
-
-      await runMutationWithCompletion((options) => {
+      const writeInput = (options: MutationOptions) => {
         upsertDocumentInput(run.deps, paymentId, input, options)
-        if (issuable !== null && document !== null) {
-          upsertDocument(run.deps, issuable, document, options)
-        }
-      })
-      return ok(document?.id ?? null)
+      }
+      if (issuable === null) {
+        await runMutationWithCompletion(writeInput)
+        return ok(null)
+      }
+      const document = await run.ok(takeDocumentNumber(issuable.contentAt))
+      await writeDocument(run, issuable, document, writeInput)
+      return ok(document.id)
     })
 
 export const giveLineRates = ({
@@ -575,9 +609,8 @@ export const replaceReceiptWithTaxDocument =
         replacedDocumentId: receiptId,
       }
       const document = await run.ok(takeDocumentNumber(issuable.contentAt))
-      await runMutationWithCompletion((options) => {
+      await writeDocument(run, issuable, document, (options) => {
         upsertDocumentInput(run.deps, payment.id, input, options)
-        upsertDocument(run.deps, issuable, document, options)
       })
       return ok(document.id)
     })
@@ -687,6 +720,47 @@ export const issueDueTaxDocuments =
     for (const { refundId, owner } of dueCorrections) {
       if (owner === deviceId) await run.ok(issueCorrectiveDocument(refundId))
     }
+    await run.ok(writeLateDocumentHints())
+    return ok()
+  }
+
+/**
+ * Names this device's standing documents on the candidates that hold one
+ * after all (`documentHintsToWriteQuery`, tax-document/0024), so they stop
+ * being read as payments that wait. The device that issued the document
+ * writes it, so devices do not all write the same hint.
+ */
+const writeLateDocumentHints =
+  (): Task<void, never, TaxDocumentIssuingDeps> => async (run) => {
+    const { evolu, evoluOwner, deviceId } = run.deps
+    const hints = (await evolu.loadQuery(documentHintsToWriteQuery)).flatMap(
+      ({ id, taxDocumentId, documentId, documentDeviceId, claims }) =>
+        documentId === null || documentDeviceId !== deviceId
+          ? []
+          : [
+              {
+                paymentId: id,
+                documentId,
+                paymentIsHinted: taxDocumentId === documentId,
+                claimIds: claims
+                  .filter((claim) => claim.taxDocumentId !== documentId)
+                  .map((claim) => claim.id),
+              },
+            ]
+    )
+    if (hints.length === 0) return ok()
+    // ponytail: one batch, so a device's first pass names all its documents
+    // from before the hints at once (7.5 s at 50,000 on a desktop,
+    // tax-document/0024); chunk it if an account ever holds years of them.
+    await runMutationWithCompletion((options) => {
+      const owned = { ...options, owner: evoluOwner }
+      for (const hint of hints) {
+        if (!hint.paymentIsHinted) {
+          markPaymentDocumented(evolu, hint.documentId, hint.paymentId, owned)
+        }
+        markClaimsDocumented(evolu, hint.documentId, hint.claimIds, owned)
+      }
+    })
     return ok()
   }
 

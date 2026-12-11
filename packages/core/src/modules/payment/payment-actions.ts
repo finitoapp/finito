@@ -89,6 +89,7 @@ import {
   type WithSparkDetails,
 } from "../shared/spark-details.ts"
 import type { ChosenGeneralItem } from "../tax-document/tax-document-line-utils.ts"
+import type { TaxDocumentId } from "../tax-document/tax-document-types.ts"
 import type {
   PaymentRow,
   payment,
@@ -1759,4 +1760,18 @@ export const markSalesClosed = (
   for (const id of paymentIds) {
     evolu.update("payment", { id, closingId }, options)
   }
+}
+
+/**
+ * Names a standing document of the payment (tax-document/0024), in the
+ * batch that issues it or finds it: a hint that keeps what still waits for a
+ * document an index seek. Only the issuing calls it.
+ */
+export const markPaymentDocumented = (
+  evolu: EvoluDep["evolu"],
+  taxDocumentId: TaxDocumentId,
+  paymentId: PaymentId,
+  options: MutationOptions
+): void => {
+  evolu.update("payment", { id: paymentId, taxDocumentId }, options)
 }

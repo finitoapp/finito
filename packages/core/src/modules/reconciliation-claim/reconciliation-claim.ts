@@ -9,6 +9,7 @@ import {
   SyncSourceSchema,
   TimestampMsSchema,
 } from "../shared/schema.ts"
+import { TaxDocumentId } from "../tax-document/tax-document-types.ts"
 import { ReconciliationClaimId } from "./reconciliation-claim-types.ts"
 
 export const reconciliationClaim = {
@@ -24,6 +25,12 @@ export const reconciliationClaim = {
    * entries (`markClaimsClosed`); the entries stay the truth.
    */
   closingId: ClosingId.nullable(),
+  /**
+   * A standing document of the claimed payment (tax-document/0024): a hint
+   * written with the document (`markClaimsDocumented`); the documents stay
+   * the truth.
+   */
+  taxDocumentId: TaxDocumentId.nullable(),
 } as const
 
 export const reconciliationClaimIndexes = ((create) => [
@@ -48,6 +55,11 @@ export const reconciliationClaimIndexes = ((create) => [
   create("reconciliationClaim_closingId_claimedAt")
     .on("reconciliationClaim")
     .columns(["closingId", "claimedAt", "isDeleted"]),
+  // What still waits for a document, from the documents moment on
+  // (tax-document/0024).
+  create("reconciliationClaim_taxDocumentId_claimedAt")
+    .on("reconciliationClaim")
+    .columns(["taxDocumentId", "claimedAt", "isDeleted"]),
   // The issuing job's trigger reads the latest change (tax-document/0008).
   create("reconciliationClaim_updatedAt")
     .on("reconciliationClaim")

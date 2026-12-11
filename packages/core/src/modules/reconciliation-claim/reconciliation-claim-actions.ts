@@ -25,6 +25,7 @@ import {
   type TimestampMs,
   TimestampMsSchema,
 } from "../shared/schema.ts"
+import type { TaxDocumentId } from "../tax-document/tax-document-types.ts"
 import {
   activeReconciliationClaimByAccountTransactionIdQuery,
   cashRegisterReconciliationCandidateByAccountTransactionIdQuery,
@@ -358,5 +359,20 @@ export const markClaimsClosed = (
 ): void => {
   for (const id of claimIds) {
     evolu.update("reconciliationClaim", { id, closingId }, options)
+  }
+}
+
+/**
+ * Names a standing document of the claimed payment (tax-document/0024), in
+ * the batch that issues it or finds it. Only the issuing calls it.
+ */
+export const markClaimsDocumented = (
+  evolu: EvoluDep["evolu"],
+  taxDocumentId: TaxDocumentId,
+  claimIds: ReadonlyArray<ReconciliationClaimId>,
+  options: MutationOptions
+): void => {
+  for (const id of claimIds) {
+    evolu.update("reconciliationClaim", { id, taxDocumentId }, options)
   }
 }
