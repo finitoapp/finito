@@ -28,7 +28,11 @@ export const taxDocumentInput = {
 } as const
 
 export const taxDocumentIndexes = ((create) => [
-  create("taxDocument_paymentId").on("taxDocument").column("paymentId"),
+  // `originalDocumentId` too, so a payment's original documents are found
+  // in the index alone (`twiceDocumentedPaymentsQuery`).
+  create("taxDocument_paymentId_originalDocumentId")
+    .on("taxDocument")
+    .columns(["paymentId", "originalDocumentId"]),
   create("taxDocument_year_serial")
     .on("taxDocument")
     .columns(["year", "serial"]),
@@ -42,4 +46,8 @@ export const taxDocumentIndexes = ((create) => [
   create("taxDocumentInput_paymentId")
     .on("taxDocumentInput")
     .column("paymentId"),
+  // The issuing job's trigger reads the latest change (tax-document/0008).
+  create("taxDocumentInput_updatedAt")
+    .on("taxDocumentInput")
+    .column("updatedAt"),
 ]) satisfies IndexesConfig

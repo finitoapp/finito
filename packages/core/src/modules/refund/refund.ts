@@ -192,6 +192,8 @@ export const refundIndexes = ((create) => [
   create("refund_closingId_refundedAt")
     .on("refund")
     .columns(["closingId", "refundedAt", "isDeleted"]),
+  // The issuing job's trigger reads the latest change (tax-document/0008).
+  create("refund_updatedAt").on("refund").column("updatedAt"),
   create("refundLine_paymentId").on("refundLine").column("paymentId"),
   create("refundLine_refundId").on("refundLine").column("refundId"),
   create("qerkoTerminalRefundAttempt_paymentId")

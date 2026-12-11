@@ -52,10 +52,12 @@ import {
   documentsBesideDocumentQuery,
   largestSerialQuery,
   paymentOfDocumentFactsQuery,
+  refundsToCorrectAmongQuery,
   refundsToCorrectQuery,
   standingDocumentIdsOfPaymentQuery,
   twiceCorrectedDocumentsQuery,
   twiceDocumentedPaymentsQuery,
+  undocumentedPaymentFactsQuery,
   undocumentedPaymentsFactsQuery,
 } from "./tax-document-queries.ts"
 import type {
@@ -125,12 +127,11 @@ const loadUndocumentedPayment =
   (paymentId: PaymentId): Task<PaymentDocumentFacts | null, never, EvoluDep> =>
   async (run) => {
     const { evolu } = run.deps
-    const [documents, undocumented, account] = await Promise.all([
+    const [documents, [payment], account] = await Promise.all([
       evolu.loadQuery(standingDocumentIdsOfPaymentQuery(paymentId)),
-      evolu.loadQuery(undocumentedPaymentsFactsQuery),
+      evolu.loadQuery(undocumentedPaymentFactsQuery(paymentId)),
       run.ok(loadAccountDocumentFacts()),
     ])
-    const payment = undocumented.find((candidate) => candidate.id === paymentId)
     if (documents.length > 0 || payment === undefined) return ok(null)
     return ok(toPaymentDocumentFacts(payment, account))
   }
@@ -293,11 +294,10 @@ const loadUncorrectedRefund =
   (refundId: RefundId): Task<RefundCorrectionFacts | null, never, EvoluDep> =>
   async (run) => {
     const { evolu } = run.deps
-    const [corrections, uncorrected] = await Promise.all([
+    const [corrections, [refund]] = await Promise.all([
       evolu.loadQuery(documentIdsOfRefundQuery(refundId)),
-      evolu.loadQuery(refundsToCorrectQuery),
+      evolu.loadQuery(refundsToCorrectAmongQuery([refundId])),
     ])
-    const refund = uncorrected.find((candidate) => candidate.id === refundId)
     if (corrections.length > 0 || refund === undefined) return ok(null)
     return ok(toRefundCorrectionFacts(refund))
   }

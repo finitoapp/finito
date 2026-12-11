@@ -78,3 +78,4 @@ a trigger that watches only the latest `updatedAt` misses it.
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: its trigger > has a row only while the documents switch is on or the account holds a document`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: its trigger > moves with an identity edit synced with a timestamp older than the latest change`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: where documents are issued > waits while another device's edit left the IČO empty, and issues once it is back`
+- `packages/core/src/modules/tax-document/tax-document-query-plans.test.ts > the reads of one payment, document or refund and the issuing job's trigger seek the history, never walk it`
