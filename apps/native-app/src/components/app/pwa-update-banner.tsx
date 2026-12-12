@@ -5,6 +5,7 @@ import { useEffect } from "react"
 import { XStack } from "tamagui"
 import { menuPositionOf } from "../../core/menu-routes.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
+import { otaUpdatesEnabled, useOtaUpdate } from "../../platform/ota-updates"
 import { registerServiceWorker } from "../../platform/service-worker"
 import { SafeAreaView } from "../safe-area-view.tsx"
 import { screenPaddingX } from "../screen.tsx"
@@ -12,19 +13,32 @@ import { Alert, AlertTitle } from "../ui/alert.tsx"
 import { Button } from "../ui/button.tsx"
 import { Icon } from "../ui/icon.tsx"
 
-/** Takes the waiting worker over and reloads; set while a new deployment's worker waits. */
+/**
+ * Starts the app over on the new version: takes the waiting worker over on
+ * the PWA, the downloaded over-the-air update in the APK (ota/0001). Set
+ * while one waits.
+ */
 const applyUpdateAtom = atom<(() => void) | null>(null)
 
 /**
- * Registers the PWA's service worker once, at the root, so onboarding and
- * a locked app look for new deployments too. The APK has no worker, so on
- * native this does nothing.
+ * Looks for a new version once, at the root, so onboarding and a locked app
+ * look too: the PWA registers its service worker, an APK that takes
+ * over-the-air updates watches for a downloaded one.
  */
 export function PwaUpdateCheck() {
   const setApply = useSetAtom(applyUpdateAtom)
   useEffect(() => {
     registerServiceWorker((apply) => setApply(() => apply))
   }, [setApply])
+  return otaUpdatesEnabled() ? <OtaUpdateCheck /> : null
+}
+
+function OtaUpdateCheck() {
+  const setApply = useSetAtom(applyUpdateAtom)
+  const apply = useOtaUpdate()
+  useEffect(() => {
+    setApply(() => apply)
+  }, [apply, setApply])
   return null
 }
 
@@ -34,7 +48,8 @@ export function PwaUpdateCheck() {
  * Only on a tab's root screen: one that pushed the bill, the tip or the
  * payment down mid-payment could take a tap meant for them. No dismiss: a
  * waiting worker takes over by itself once every window of the app is
- * closed, so the panel only offers it sooner.
+ * closed, and a downloaded update starts on the next launch, so the panel
+ * only offers it sooner.
  */
 export function PwaUpdateBanner() {
   const apply = useAtomValue(applyUpdateAtom)

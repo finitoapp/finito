@@ -1297,6 +1297,23 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
+    native: "src/features/settings/ota-updates/ota-updates-page.tsx",
+    web: [],
+    note: "Finito only: the APK takes over-the-air updates (ota/0001), while the PWA and web update through their service worker.",
+    status: "matched",
+    allowedDifferences: {
+      FadeHeader: "the screen's title with Back",
+      Alert:
+        "that this build takes no updates, or that the last one failed to start",
+      AlertTitle: "that alert's text",
+      Card: "the status, the channel and the log",
+      CardContent: "their content",
+      DetailRow: "what runs, its runtime and the last check",
+      Button: "check now, install now and copy the report",
+      OptionToggleGroup: "the channel the device follows",
+    },
+  },
+  {
     native: "src/features/settings/demo-data/demo-data-page.tsx",
     web: ["apps/web-app/src/features/settings/demo-data/demo-data-page.tsx"],
     status: "matched",
