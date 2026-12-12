@@ -32,6 +32,7 @@ export type NativeRoutePath =
   | "/cashu-withdraw/:withdrawalId"
   | "/settings"
   | "/settings/debug-console"
+  | "/settings/ota-updates"
   | "/settings/support"
   | "/settings/assistant"
   | "/settings/demo-data"
@@ -169,6 +170,8 @@ export const routeAccess = {
   "/settings/support": "settings",
   // Like web's `_terminal/settings/debug-console`: logs can name owners and relays, owner-only.
   "/settings/debug-console": "admin",
+  // Finito only (ota/0001): switches the channel the device takes updates from, owner-only.
+  "/settings/ota-updates": "admin",
   // Like web's `_terminal/settings/demo-data`: creates an account, owner-only.
   "/settings/demo-data": "admin",
   // Like web's `_terminal/settings/donations*`: donating spends no shop money, free.

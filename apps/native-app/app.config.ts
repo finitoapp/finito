@@ -9,6 +9,8 @@ const buildEnv = createEnv({
     // (`getAppVersion`, set by scripts/build-web.ts); the APK keeps the
     // release version, from which its versionCode is derived.
     PAYKY_APP_VERSION: z.string().default(version),
+    // The e2e builds (e2e/scripts/run.ts) run against the mock server.
+    EXPO_PUBLIC_PAYKY_E2E: z.stringbool().default(false),
   },
   runtimeEnv: process.env,
   emptyStringAsUndefined: true,
@@ -67,8 +69,32 @@ export default {
     ],
     versionCode: year * 1_000_000 + month * 10_000 + micro,
   },
+  // Over-the-air JS updates from our xprem server (ota/0001). The runtime is
+  // the fingerprint of the native side (fingerprint.config.cjs), so an
+  // update reaches every APK whose native code it was built for, whatever
+  // its version. The server holds no key: `bun run ota` signs each update on
+  // the publisher's machine with the private key of certs/certificate.pem,
+  // and the app takes nothing that does not verify against the certificate.
+  runtimeVersion: { policy: "fingerprint" },
+  updates: {
+    // The e2e builds must run the bundle they were built with.
+    enabled: !buildEnv.EXPO_PUBLIC_PAYKY_E2E,
+    url: "https://ota.finito.fit/manifest",
+    codeSigningCertificate: "./certs/certificate.pem",
+    codeSigningMetadata: { keyid: "main", alg: "rsa-v1_5-sha256" },
+    // expo-updates sends only the headers a build declares. Every build asks
+    // for production; Settings > About > Over-the-air updates switches a
+    // device to edge (src/platform/ota-updates.ts). A per-build channel would
+    // change the fingerprint and so split the runtime.
+    requestHeaders: {
+      "expo-app-id": "87451634-f18c-4439-bc47-005fb102ee73",
+      "expo-channel-name": "production",
+      "xprem-branch": "",
+    },
+  },
   plugins: [
     "expo-router",
+    "expo-updates",
     [
       "expo-font",
       {

@@ -1,6 +1,7 @@
 import Constants from "expo-constants"
 import { useAtomValue } from "jotai"
 import Bug from "lucide-react-native/icons/bug"
+import CloudDownload from "lucide-react-native/icons/cloud-download"
 import DatabaseBackup from "lucide-react-native/icons/database-backup"
 import DatabaseZap from "lucide-react-native/icons/database-zap"
 import FlaskConical from "lucide-react-native/icons/flask-conical"
@@ -16,6 +17,7 @@ import { Screen } from "../../../components/screen.tsx"
 import { Icon } from "../../../components/ui/icon.tsx"
 import { VerticalNav } from "../../../components/vertical-nav.tsx"
 import { useTranslation } from "../../../hooks/use-translation.ts"
+import { otaUpdatesEnabled } from "../../../platform/ota-updates"
 import { fontSize, fontWeight } from "../../../theme/tokens.ts"
 
 export function AboutPage() {
@@ -140,6 +142,20 @@ export function AboutPage() {
             ),
             icon: <Icon icon={Bug} color="muted-foreground" />,
           },
+          // A build that takes over-the-air updates (ota/0001).
+          ...(otaUpdatesEnabled()
+            ? [
+                {
+                  kind: "link",
+                  href: "/settings/ota-updates",
+                  label: label(
+                    t("settings.otaUpdates.title"),
+                    t("settings.otaUpdates.description")
+                  ),
+                  icon: <Icon icon={CloudDownload} color="muted-foreground" />,
+                } as const,
+              ]
+            : []),
           // Features not ready for everyone are switched on here, per account
           // (settings/0009).
           ...(isDemo
