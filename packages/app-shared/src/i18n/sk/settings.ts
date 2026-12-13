@@ -2524,12 +2524,17 @@ export const skSettings = {
   "settings.receiptPrinter.printer.title": "Tlačiareň účteniek",
   "settings.receiptPrinter.printer.description":
     "Bluetooth tlačiareň spárovaná s týmto telefónom. Voľba platí len pre toto zariadenie.",
+  "settings.receiptPrinter.printer.descriptionBuiltIn":
+    "Terminál tlačí na svojej vlastnej tlačiarni alebo na Bluetooth tlačiarni s ním spárovanej. Voľba platí len pre toto zariadenie.",
   "settings.receiptPrinter.empty":
     "S týmto telefónom nie je spárovaná žiadna tlačiareň. Spárujte ju v nastaveniach Bluetooth v Androide s PINom z jej návodu, často 0000.",
   "settings.receiptPrinter.openBluetoothSettings":
     "Otvoriť nastavenia Bluetooth",
   "settings.receiptPrinter.showAll": "Zobraziť všetky spárované zariadenia",
   "settings.receiptPrinter.notPrinter": "Nie je tlačiareň",
+  "settings.receiptPrinter.builtIn": "Tlačiareň terminálu",
+  "settings.receiptPrinter.builtIn.description": "Vstavaná v tomto termináli",
+  "settings.receiptPrinter.otherPrinter": "Iná tlačiareň",
   "settings.receiptPrinter.remove": "Odobrať tlačiareň",
   "settings.receiptPrinter.choosePrinter": "Vybrať tlačiareň",
   "settings.receiptPrinter.browserPrinter": "Tlačiareň vybraná v prehliadači",
@@ -2589,6 +2594,12 @@ export const skSettings = {
     "Tlačiareň neodpovedala. Skontrolujte, či je zapnutý Bluetooth a tlačiareň je zapnutá a nablízku.",
   "settings.receiptPrinter.failure.accessWithdrawn":
     "Prehliadač už k tlačiarni nemá prístup. Vyberte ju znova.",
+  "settings.receiptPrinter.failure.outOfPaper":
+    "V tlačiarni došiel papier. Vložte novú rolku a skúste to znova.",
+  "settings.receiptPrinter.failure.overheated":
+    "Tlačiareň je prehriata. Nechajte ju vychladnúť a skúste to znova.",
+  "settings.receiptPrinter.failure.busy":
+    "Tlačiareň je zaneprázdnená. Chvíľu počkajte a skúste to znova.",
   "settings.receiptPrinter.tryAgain": "Skúsiť znova",
   "settings.receiptPrinter.openAppSettings": "Otvoriť nastavenia aplikácie",
   "settings.accountTransactions.title": "Pohyby na účte",

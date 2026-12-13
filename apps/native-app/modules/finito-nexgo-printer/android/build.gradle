@@ -1,0 +1,100 @@
+import java.security.MessageDigest
+import java.util.zip.ZipFile
+
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+// The NEXGO SmartPOS SDK is proprietary and stays out of the repository: the
+// build downloads Comgate's copy, checks both hashes and keeps it per machine.
+// A new SDK version changes all three (docs/finito-deployment.md).
+def nexgoSdkZipUrl = 'https://apidoc.comgate.cz/assets/files/Nexgo_Android_SDK_v3.08.014-aa297776bdbf707bae5072e60586f82a.zip'
+def nexgoSdkZipSha256 = 'cb45a22c23c214fa29853995c6f3d9fccc96e986203c2c69b6ec934f0cf33297'
+def nexgoSdkAarSha256 = '2e9e0a0f776ccd78ffe057819cb5b83d189919851c1a20b10e7212a4d8ccea06'
+
+group = 'fit.finito.nexgoprinter'
+version = '1.0.0'
+
+def sha256 = { File file ->
+  def digest = MessageDigest.getInstance('SHA-256')
+  file.withInputStream { input ->
+    def buffer = new byte[1 << 16]
+    int read
+    while ((read = input.read(buffer)) != -1) digest.update(buffer, 0, read)
+  }
+  digest.digest().encodeHex().toString()
+}
+
+def requireSha256 = { File file, String expected, String what ->
+  def actual = sha256(file)
+  if (actual != expected) {
+    file.delete()
+    throw new GradleException("The NEXGO SDK ${what} has sha256 ${actual}, expected ${expected}. Check the SDK constants in ${buildFile}.")
+  }
+}
+
+// The AAR unpacked into its jars and its native libraries: a library module
+// may not depend on a local .aar. The native libraries are all needed, even
+// just to print: DeviceEngineImpl's static initializer loads
+// libnexgo_sdkemvjni.so and libnexgo_cardsjni.so, which link nearly every
+// other library in the AAR (checked on an N92, 2026-12-13).
+def nexgoSdkDir = {
+  def cacheDir = new File(gradle.gradleUserHomeDir, "caches/finito-nexgo-sdk/${nexgoSdkZipSha256}")
+  def unpackedDir = new File(cacheDir, 'unpacked')
+  if (unpackedDir.isDirectory()) return unpackedDir
+
+  cacheDir.mkdirs()
+  def zip = new File(cacheDir, 'sdk.zip.part')
+  logger.lifecycle("Downloading the NEXGO SDK from ${nexgoSdkZipUrl}")
+  try {
+    def connection = URI.create(nexgoSdkZipUrl).toURL().openConnection()
+    connection.connectTimeout = 30_000
+    connection.readTimeout = 60_000
+    connection.inputStream.withStream { input -> zip.withOutputStream { output -> output << input } }
+  } catch (IOException exception) {
+    zip.delete()
+    throw new GradleException("Could not download the NEXGO SDK from ${nexgoSdkZipUrl}", exception)
+  }
+  requireSha256(zip, nexgoSdkZipSha256, 'download')
+
+  def aar = new File(cacheDir, 'nexgo-smartpos-sdk.aar')
+  new ZipFile(zip).withCloseable { sdk ->
+    def entry = sdk.entries().find { it.name.endsWith('.aar') }
+    if (entry == null) throw new GradleException("The NEXGO SDK download holds no .aar")
+    sdk.getInputStream(entry).withStream { input -> aar.withOutputStream { output -> output << input } }
+  }
+  zip.delete()
+  requireSha256(aar, nexgoSdkAarSha256, 'AAR')
+
+  def unpackedPart = new File(cacheDir, 'unpacked.part')
+  unpackedPart.deleteDir()
+  new ZipFile(aar).withCloseable { library ->
+    library.entries().findAll {
+      !it.directory && (it.name == 'classes.jar' || (it.name.startsWith('libs/') && it.name.endsWith('.jar')) || (it.name.startsWith('jni/') && it.name.endsWith('.so')))
+    }.each { entry ->
+      def file = new File(unpackedPart, entry.name)
+      file.parentFile.mkdirs()
+      library.getInputStream(entry).withStream { input -> file.withOutputStream { output -> output << input } }
+    }
+  }
+  aar.delete()
+  if (!unpackedPart.renameTo(unpackedDir)) throw new GradleException("Could not move the unpacked NEXGO SDK into ${unpackedDir}")
+  unpackedDir
+}()
+
+android {
+  namespace "fit.finito.nexgoprinter"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+    consumerProguardFiles 'consumer-rules.pro'
+  }
+  sourceSets {
+    main.jniLibs.srcDirs += new File(nexgoSdkDir, 'jni')
+  }
+}
+
+dependencies {
+  implementation fileTree(dir: nexgoSdkDir, include: '**/*.jar')
+}

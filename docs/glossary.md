@@ -476,9 +476,11 @@ Table bookings the staff take (`packages/core/src/modules/reservation`,
 ## Printing
 
 - **Receipt printer** (`ReceiptPrinter`, `docs/decisions/receipt-printer/`)
-  — a 58 mm Bluetooth ESC/POS printer paired with the phone and chosen on
-  Finito's Settings → Printer, per device (`deviceSettings.receiptPrinter*`,
-  never synced). Not the NEXGO N92's built-in printer, and not a card
+  — the printer a device prints documents on, chosen on Finito's Settings →
+  Printer, per device (`deviceSettings.receiptPrinter*`, never synced): a
+  58 mm Bluetooth ESC/POS printer paired with the phone, or, on a NEXGO N92
+  with none chosen, the terminal's own built-in printer ("Terminal printer",
+  address `nexgo:built-in`, never stored, `receipt-printer/0007`). Not a card
   terminal.
 - **Printer characters** (`ReceiptPrinterCharset`) — how a receipt printer
   gets its letters: `windows-1250` (the default, the DIR-E58V), `cp852`

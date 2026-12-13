@@ -2,6 +2,7 @@ import { describe, expect, it, test } from "vitest"
 import { receiptPrinterCharsets, toPrinterText } from "./escpos-charsets.ts"
 import { encodePrint, goojprtLatin2Switch } from "./escpos-encoder.ts"
 import {
+  builtInPrinterTestPage,
   CHARSET_SAMPLE,
   CZECH_AND_SLOVAK_CAPITALS,
   CZECH_AND_SLOVAK_SMALL_LETTERS,
@@ -60,6 +61,16 @@ describe("receiptPrinterTestPage", () => {
       }))
     )
     expect(samples.at(-1)?.rows[0]).toMatchObject({ text: "Cestina bez hacku" })
+  })
+
+  it("prints one sample with diacritics on a built-in printer, no characters to choose from", () => {
+    const [chosen] = testPage("windows-1250")
+    expect(
+      builtInPrinterTestPage({
+        appName: "Finito",
+        printedAt: new Date("2026-11-26T16:05:00Z"),
+      })
+    ).toEqual([{ charset: "windows-1250", rows: chosen?.rows }])
   })
 
   it("is exactly the Goojprt Latin 2 switch captured in #278", () => {

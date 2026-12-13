@@ -417,3 +417,26 @@ makes one APK per ABI. The release publishes all four: the `arm64-v8a` one as
 `finito-release-signed.apk`, the name Finito's landing links, and the others as
 `finito-release-signed-<abi>.apk` (`armeabi-v7a`, `x86_64`, `x86`). The AAB is
 uploaded to Google Play's internal track.
+
+## The NEXGO N92's built-in printer
+
+`apps/native-app/modules/finito-nexgo-printer` prints on the N92's own
+printer through the NEXGO SmartPOS SDK, which is proprietary and not in the
+repository. The module's `android/build.gradle` downloads Comgate's SDK zip
+when Gradle configures it, checks the zip's sha256 and that of the AAR inside,
+and unpacks the AAR's jars and native libraries into
+`~/.gradle/caches/finito-nexgo-sdk/<zip sha256>/unpacked/` (`$GRADLE_USER_HOME`),
+so a machine downloads it once. A failed download or a hash that does not match
+fails the build; there is no build without the SDK. The native libraries (EMV
+kernels, about 5.5 MB per ABI) ship too: the SDK's `DeviceEngineImpl` loads
+`libnexgo_sdkemvjni.so` and `libnexgo_cardsjni.so` before anything prints, and
+those link nearly every other library in the AAR. The printer itself is
+reached through `libxgd_ddi_jni.so`, a system library of the terminal's
+firmware. The release job caches that directory,
+keyed on that `build.gradle`. A new SDK version changes the three constants at
+the top of that `build.gradle`: the zip's URL, its sha256 and the AAR's.
+
+Every APK and AAB carries the module; anywhere but a NEXGO `isAvailable()`
+answers `false`. The N92 takes Finito from the Switchio Store, where Comgate
+tests and signs the build; a development N92 in debug mode installs it over
+USB.

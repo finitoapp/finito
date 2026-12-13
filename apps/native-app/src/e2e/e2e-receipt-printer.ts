@@ -9,7 +9,10 @@ import { z } from "zod"
 import { nativeEnv } from "../core/native-env.ts"
 import { queryClient } from "../core/query-client.ts"
 import { kvStore } from "../platform/kv-store.ts"
-import type { FinitoReceiptPrinterNativeModule } from "../platform/receipt-printer.ts"
+import type {
+  FinitoNexgoPrinterNativeModule,
+  FinitoReceiptPrinterNativeModule,
+} from "../platform/receipt-printer.ts"
 import type {
   WebBluetooth,
   WebBluetoothCharacteristic,
@@ -74,25 +77,44 @@ const testLetterBytes = (["windows-1250", "cp852"] as const).map((charset) =>
   toPrinterBytes(toPrinterText(CZECH_AND_SLOVAK_CAPITALS, charset), charset)
 )
 
-const record = (bytes: Uint8Array) => {
+const recordPrint = (
+  print: string,
+  { isSwitch, hasTestLetters }: { isSwitch: boolean; hasTestLetters: boolean }
+) => {
   const log = readE2eReceiptPrinterLog()
-  const isSwitch =
-    bytes.length === goojprtLatin2Switch.length &&
-    holds(bytes, Array.from(goojprtLatin2Switch))
   kvStore.setItemSync(
     RELOAD_PROOF_PRINT_LOG_KEY,
     z.encode(PrintLogJson, {
       prints: log.prints + 1,
       switches: log.switches + (isSwitch ? 1 : 0),
-      testLetters:
-        log.testLetters +
-        (testLetterBytes.some((letters) => holds(bytes, letters)) ? 1 : 0),
-      lastTwoPrints: [
-        ...log.lastTwoPrints,
-        Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""),
-      ].slice(-2),
+      testLetters: log.testLetters + (hasTestLetters ? 1 : 0),
+      lastTwoPrints: [...log.lastTwoPrints, print].slice(-2),
     })
   )
+}
+
+const record = (bytes: Uint8Array) =>
+  recordPrint(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""), {
+    isSwitch:
+      bytes.length === goojprtLatin2Switch.length &&
+      holds(bytes, Array.from(goojprtLatin2Switch)),
+    hasTestLetters: testLetterBytes.some((letters) => holds(bytes, letters)),
+  })
+
+const PrintedRowsSchema = z.object({
+  rows: z.array(z.object({ text: z.string().optional() })),
+})
+
+/** The rows' text, one line each; an image or a separator prints none. */
+const recordBuiltInPrint = (rowsJson: string) => {
+  const text = z
+    .decode(jsonCodec(PrintedRowsSchema), rowsJson)
+    .rows.flatMap((row) => (row.text === undefined ? [] : [row.text]))
+    .join("\n")
+  recordPrint(text, {
+    isSwitch: false,
+    hasTestLetters: text.includes(CZECH_AND_SLOVAK_CAPITALS),
+  })
 }
 
 const PRINT_RASTER = "\x1dv0"
@@ -251,6 +273,37 @@ export const setE2eWebBluetooth = (mode: E2eWebBluetoothMode | "off"): void => {
     value: mode === "off" ? undefined : createE2eWebBluetooth(mode),
   })
   kvStore.removeItemSync(RELOAD_PROOF_PRINT_LOG_KEY)
+}
+
+const createE2eBuiltInPrinterModule = (): FinitoNexgoPrinterNativeModule => ({
+  isAvailable: () => true,
+  print: (rowsJson) => {
+    recordBuiltInPrint(rowsJson)
+    return Promise.resolve(null)
+  },
+})
+
+let builtInPrinter: FinitoNexgoPrinterNativeModule | null = null
+const builtInPrinterListeners = new Set<
+  (module: FinitoNexgoPrinterNativeModule | null) => void
+>()
+
+/**
+ * `fake?builtInPrinter=on` makes this device a NEXGO terminal with a printer
+ * of its own (receipt-printer/0007); `off` takes it away again.
+ */
+export const setE2eBuiltInPrinter = (on: boolean): void => {
+  if (!nativeEnv.EXPO_PUBLIC_PAYKY_E2E) return
+  builtInPrinter = on ? createE2eBuiltInPrinterModule() : null
+  kvStore.removeItemSync(RELOAD_PROOF_PRINT_LOG_KEY)
+  for (const listener of builtInPrinterListeners) listener(builtInPrinter)
+}
+
+export const onE2eBuiltInPrinterChange = (
+  listener: (module: FinitoNexgoPrinterNativeModule | null) => void
+): void => {
+  builtInPrinterListeners.add(listener)
+  listener(builtInPrinter)
 }
 
 let activeScenario: E2eReceiptPrinterScenario = "paired"

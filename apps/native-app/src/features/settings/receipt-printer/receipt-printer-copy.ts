@@ -15,6 +15,9 @@ export const receiptPrinterFailureKeys = {
   noAnswerOrBluetoothOff:
     "settings.receiptPrinter.failure.noAnswerOrBluetoothOff",
   accessWithdrawn: "settings.receiptPrinter.failure.accessWithdrawn",
+  outOfPaper: "settings.receiptPrinter.failure.outOfPaper",
+  overheated: "settings.receiptPrinter.failure.overheated",
+  busy: "settings.receiptPrinter.failure.busy",
 } satisfies Record<ReceiptPrinterFailure, TranslationKey>
 
 export const receiptPrinterCharsetTitleKeys = {

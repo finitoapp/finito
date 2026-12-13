@@ -35,6 +35,9 @@ so and opens Android's Bluetooth settings. Two phones of one café each choose
 their own printer. A printer unpaired in Android stays chosen until staff
 chooses another; the page says it is no longer paired.
 
+A NEXGO terminal is not limited to its paired devices: while none is chosen,
+it prints on its own printer (`receipt-printer/0007`).
+
 ## Enforced by
 
 - `packages/core/src/evolu/device-account.test.ts > selectReceiptPrinter > keeps the chosen printer and its characters on this device's settings row`

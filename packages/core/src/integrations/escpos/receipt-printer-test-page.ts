@@ -1,4 +1,5 @@
 import {
+  defaultReceiptPrinterCharset,
   type ReceiptPrinterCharset,
   receiptPrinterCharsets,
   toPrinterText,
@@ -19,33 +20,40 @@ const pragueDateTime = new Intl.DateTimeFormat("cs-CZ", {
   minute: "2-digit",
 })
 
-export const receiptPrinterTestPage = ({
-  appName,
-  printedAt,
-  charset,
-  charsetNames,
-}: {
+interface TestPageHeading {
   readonly appName: string
   readonly printedAt: Date
+}
+
+const lettersSection = (
+  { appName, printedAt }: TestPageHeading,
+  charset: ReceiptPrinterCharset
+): PrintSection => ({
+  charset,
+  rows: [
+    { type: "text", text: appName, align: "center", emphasis: true },
+    {
+      type: "text",
+      text: pragueDateTime.format(printedAt),
+      align: "center",
+    },
+    { type: "separator" },
+    { type: "text", text: CZECH_AND_SLOVAK_CAPITALS, align: "left" },
+    { type: "text", text: CZECH_AND_SLOVAK_SMALL_LETTERS, align: "left" },
+    { type: "text", text: CZECH_PANGRAM, align: "left" },
+    { type: "separator" },
+  ],
+})
+
+export const receiptPrinterTestPage = ({
+  charset,
+  charsetNames,
+  ...heading
+}: TestPageHeading & {
   readonly charset: ReceiptPrinterCharset
   readonly charsetNames: Readonly<Record<ReceiptPrinterCharset, string>>
 }): ReadonlyArray<PrintSection> => [
-  {
-    charset,
-    rows: [
-      { type: "text", text: appName, align: "center", emphasis: true },
-      {
-        type: "text",
-        text: pragueDateTime.format(printedAt),
-        align: "center",
-      },
-      { type: "separator" },
-      { type: "text", text: CZECH_AND_SLOVAK_CAPITALS, align: "left" },
-      { type: "text", text: CZECH_AND_SLOVAK_SMALL_LETTERS, align: "left" },
-      { type: "text", text: CZECH_PANGRAM, align: "left" },
-      { type: "separator" },
-    ],
-  },
+  lettersSection(heading, charset),
   ...receiptPrinterCharsets.map(
     (sampleCharset): PrintSection => ({
       charset: sampleCharset,
@@ -60,4 +68,14 @@ export const receiptPrinterTestPage = ({
       ],
     })
   ),
+]
+
+/**
+ * A printer that draws its own letters (the NEXGO N92's, receipt-printer/0007)
+ * has no characters to choose, so its test page is the letters alone.
+ */
+export const builtInPrinterTestPage = (
+  heading: TestPageHeading
+): ReadonlyArray<PrintSection> => [
+  lettersSection(heading, defaultReceiptPrinterCharset),
 ]

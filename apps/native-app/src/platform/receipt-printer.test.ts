@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs"
+import { NonEmptyString255 } from "@payky/core/modules/shared/schema"
 import { afterEach, describe, expect, test, vi } from "vitest"
 
 const nativeModule = vi.hoisted(() => ({
@@ -12,18 +13,52 @@ const nativeModule = vi.hoisted(() => ({
     remove: vi.fn(),
   })),
 }))
+const builtIn = vi.hoisted(() => ({
+  module: {
+    isAvailable: vi.fn(() => true),
+    print: vi.fn((_rowsJson: string) => Promise.resolve<unknown>(null)),
+  },
+  swap: (_module: unknown) => {},
+}))
+const encoder = vi.hoisted(() => ({ calls: 0 }))
 vi.mock("react-native", () => ({ Linking: { openSettings: vi.fn() } }))
-vi.mock("expo", () => ({ requireOptionalNativeModule: () => nativeModule }))
+vi.mock("expo", () => ({
+  requireOptionalNativeModule: (name: string) =>
+    name === "FinitoNexgoPrinter" ? builtIn.module : nativeModule,
+}))
 vi.mock("../e2e/e2e-receipt-printer.ts", () => ({
   onE2eReceiptPrinterChange: () => {},
+  onE2eBuiltInPrinterChange: (swap: (module: unknown) => void) => {
+    builtIn.swap = swap
+  },
 }))
+vi.mock(
+  "@payky/core/integrations/escpos/escpos-encoder",
+  async (importOriginal) => {
+    const actual =
+      await importOriginal<
+        typeof import("@payky/core/integrations/escpos/escpos-encoder")
+      >()
+    return {
+      ...actual,
+      encodePrint: (sections: Parameters<typeof actual.encodePrint>[0]) => {
+        encoder.calls += 1
+        return actual.encodePrint(sections)
+      },
+    }
+  }
+)
 
 const {
   listPairedDevices,
   onPairedDevicesChange,
   printOnReceiptPrinter,
   receiptPrinterFailureOf,
+  withBuiltInPrinter,
 } = await import("./receipt-printer.ts")
+const { encodePrint } = await import(
+  "@payky/core/integrations/escpos/escpos-encoder"
+)
 
 const read = (file: string) =>
   readFileSync(new URL(file, import.meta.url), "utf8")
@@ -87,10 +122,26 @@ describe("the receipt printer's Android module", () => {
   })
 })
 
+const builtInPrinterCodes = {
+  UNSUPPORTED: "unsupported",
+  OUT_OF_PAPER: "outOfPaper",
+  OVERHEATED: "overheated",
+  BUSY: "busy",
+  NO_ANSWER: "noAnswer",
+  WRITE_FAILED: "writeFailed",
+} as const
+
 describe("receiptPrinterFailureOf", () => {
   test.each(Object.entries(nativeCodes))("reads %s as %s", (code, failure) => {
     expect(receiptPrinterFailureOf(rejection(code))).toBe(failure)
   })
+
+  test.each(Object.entries(builtInPrinterCodes))(
+    "reads the built-in printer's %s as %s",
+    (code, failure) => {
+      expect(receiptPrinterFailureOf(rejection(code))).toBe(failure)
+    }
+  )
 
   test("reads anything else as a failed write", () => {
     expect(receiptPrinterFailureOf(rejection("SOMETHING_NEW"))).toBe(
@@ -140,25 +191,115 @@ describe("listPairedDevices", () => {
   })
 })
 
+const textSection = (text: string) =>
+  [
+    { charset: "windows-1250", rows: [{ type: "text", text, align: "left" }] },
+  ] as const
+
+const terminalPrinter = NonEmptyString255("Terminal printer")
+
+describe("withBuiltInPrinter", () => {
+  afterEach(() => builtIn.swap(null))
+
+  test("reads no printer chosen as the built-in printer on a device that has one", () => {
+    expect(withBuiltInPrinter(null, terminalPrinter)).toEqual({
+      address: "nexgo:built-in",
+      name: "Terminal printer",
+      charset: "windows-1250",
+    })
+  })
+
+  test("leaves no printer chosen on a device without a printer of its own", () => {
+    builtIn.swap({ isAvailable: () => false, print: builtIn.module.print })
+    expect(withBuiltInPrinter(null, terminalPrinter)).toBeNull()
+  })
+
+  test("keeps a chosen Bluetooth printer over the built-in one", () => {
+    const chosen = {
+      address: NonEmptyString255("00:11:22:33:44:55"),
+      name: NonEmptyString255("MPT-II"),
+      charset: "cp852",
+    } as const
+    expect(withBuiltInPrinter(chosen, terminalPrinter)).toBe(chosen)
+  })
+
+  test("asks the module whether it has a printer only once", () => {
+    const isAvailable = vi.fn(() => true)
+    builtIn.swap({ isAvailable, print: builtIn.module.print })
+    withBuiltInPrinter(null, terminalPrinter)
+    withBuiltInPrinter(null, terminalPrinter)
+    expect(isAvailable).toHaveBeenCalledOnce()
+  })
+})
+
 describe("printOnReceiptPrinter", () => {
-  test("hands the module the bytes as base64", async () => {
-    expect(
-      await printOnReceiptPrinter(
-        "00:11:22:33:44:55",
-        Uint8Array.of(0x1b, 0x40, 0xe8)
-      )
-    ).toEqual({ ok: true, value: "printed" })
+  test("hands the module the encoded print as base64", async () => {
+    const sections = textSection("Čaj")
+    expect(await printOnReceiptPrinter("00:11:22:33:44:55", sections)).toEqual({
+      ok: true,
+      value: "printed",
+    })
     expect(nativeModule.print).toHaveBeenLastCalledWith(
       "00:11:22:33:44:55",
-      "G0Do"
+      btoa(String.fromCharCode(...encodePrint(sections)))
     )
   })
 
   test("says the printer did not answer", async () => {
     nativeModule.print.mockRejectedValueOnce(rejection("NO_ANSWER"))
     expect(
-      await printOnReceiptPrinter("00:11:22:33:44:55", Uint8Array.of(0x0a))
+      await printOnReceiptPrinter("00:11:22:33:44:55", textSection("x"))
     ).toEqual({ ok: false, error: "noAnswer" })
+  })
+
+  test("sends the built-in printer every section's rows, an image as base64 dots, and no ESC/POS over Bluetooth", async () => {
+    encoder.calls = 0
+    nativeModule.print.mockClear()
+    nativeModule.requestPermission.mockClear()
+    const longLine = "Espresso doppio s mlékem a skořicí navíc"
+    expect(
+      await printOnReceiptPrinter("nexgo:built-in", [
+        {
+          charset: "cp852",
+          rows: [
+            {
+              type: "image",
+              raster: { width: 8, height: 2, dots: Uint8Array.of(0xff, 0x81) },
+            },
+            { type: "text", text: "Kavárna", align: "center", emphasis: true },
+            { type: "separator" },
+          ],
+        },
+        {
+          charset: "plain",
+          rows: [
+            { type: "text", text: "Celkem", align: "right", size: "large" },
+            { type: "text", text: longLine, align: "left" },
+          ],
+        },
+      ])
+    ).toEqual({ ok: true, value: "printed" })
+    const [rowsJson] = builtIn.module.print.mock.lastCall ?? []
+    expect(JSON.parse(rowsJson ?? "")).toEqual({
+      rows: [
+        { type: "image", width: 8, height: 2, dots: "/4E=" },
+        { type: "text", text: "Kavárna", align: "center", emphasis: true },
+        { type: "separator" },
+        { type: "text", text: "Celkem", align: "right", size: "large" },
+        { type: "text", text: "Espresso doppio s mlékem a", align: "left" },
+        { type: "text", text: "skořicí navíc", align: "left" },
+      ],
+    })
+    expect(encoder.calls).toBe(0)
+    expect(nativeModule.print).not.toHaveBeenCalled()
+    expect(nativeModule.requestPermission).not.toHaveBeenCalled()
+  })
+
+  test("says the built-in printer is out of paper", async () => {
+    builtIn.module.print.mockRejectedValueOnce(rejection("OUT_OF_PAPER"))
+    expect(
+      await printOnReceiptPrinter("nexgo:built-in", textSection("x"))
+    ).toEqual({ ok: false, error: "outOfPaper" })
   })
 })
 
@@ -272,12 +413,12 @@ describe("in a browser", () => {
     const { bluetooth, characteristic } = bluetoothWith("printer-1")
     const { printOnReceiptPrinter } = await inBrowser({ serial, bluetooth })
     expect(
-      await printOnReceiptPrinter("web-bluetooth:printer-1", Uint8Array.of(1))
+      await printOnReceiptPrinter("web-bluetooth:printer-1", textSection("x"))
     ).toEqual({ ok: true, value: "printed" })
     expect(characteristic.writeValueWithResponse).toHaveBeenCalledOnce()
     expect(port.open).not.toHaveBeenCalled()
     vi.useFakeTimers()
-    const printing = printOnReceiptPrinter("web-serial", Uint8Array.of(1))
+    const printing = printOnReceiptPrinter("web-serial", textSection("x"))
     await vi.runAllTimersAsync()
     expect(await printing).toEqual({ ok: true, value: "printed" })
     vi.useRealTimers()

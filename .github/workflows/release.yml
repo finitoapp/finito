@@ -113,6 +113,15 @@ jobs:
           fi
           printf '%s' "${FINITO_ANDROID_KEYSTORE_BASE64}" | base64 --decode > "${RUNNER_TEMP}/finito-release.keystore"
 
+      # The NEXGO SDK the built-in printer module downloads and verifies,
+      # keyed on the build.gradle that names its URL and sha256s, so a new
+      # SDK version is fetched once and not on every release.
+      - name: Cache the NEXGO SDK
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/finito-nexgo-sdk
+          key: finito-nexgo-sdk-${{ hashFiles('apps/native-app/modules/finito-nexgo-printer/android/build.gradle') }}
+
       - name: Build release Android app
         working-directory: apps/native-app
         env:

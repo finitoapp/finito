@@ -1,3 +1,4 @@
+import type { Result } from "@evolu/common"
 import {
   type PairedPrinter,
   type ReceiptPrinter,
@@ -6,10 +7,13 @@ import {
 } from "@payky/core/evolu/device-account"
 import { receiptPrinterCharsets } from "@payky/core/integrations/escpos/escpos-charsets"
 import {
-  encodePrint,
   goojprtLatin2Switch,
+  type PrintSection,
 } from "@payky/core/integrations/escpos/escpos-encoder"
-import { receiptPrinterTestPage } from "@payky/core/integrations/escpos/receipt-printer-test-page"
+import {
+  builtInPrinterTestPage,
+  receiptPrinterTestPage,
+} from "@payky/core/integrations/escpos/receipt-printer-test-page"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useAtomValue } from "jotai"
 import Bluetooth from "lucide-react-native/icons/bluetooth"
@@ -49,17 +53,22 @@ import { useToast } from "../../../hooks/use-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
 import {
   type BrowserPrinterWay,
+  BUILT_IN_PRINTER_ADDRESS,
   browserForgetsBluetoothLePrinters,
   browserPrinterWayOf,
   browserPrinterWays,
   choosePrinterInBrowser,
+  isBuiltInPrinterAddress,
+  isBuiltInPrinterAvailable,
   listPairedDevices,
   onPairedDevicesChange,
   openAppSettings,
   openBluetoothSettings,
   printOnReceiptPrinter,
   type ReceiptPrinterFailure,
+  type ReceiptPrintOutcome,
   receiptPrinterChoice,
+  sendBytesToReceiptPrinter,
 } from "../../../platform/receipt-printer.ts"
 import { control } from "../../../theme/tokens.ts"
 import {
@@ -124,10 +133,16 @@ function ReceiptPrinterSettings() {
   const { t } = useTranslation()
   const deviceEvolu = useAtomValue(deviceEvoluAtom)
   const choice = receiptPrinterChoice()
+  const hasBuiltIn = isBuiltInPrinterAvailable()
   const printer = useReceiptPrinter()
+  const onBuiltIn = printer !== null && isBuiltInPrinterAddress(printer.address)
+  const otherPrinter = onBuiltIn ? null : printer
+  const [otherOpened, setOtherOpened] = useState(false)
+  const showsOther =
+    choice !== null && (!hasBuiltIn || otherPrinter !== null || otherOpened)
   const [failure, setFailure] = useState<RetryableFailure | null>(null)
 
-  const choose = (chosen: PairedPrinter) => {
+  const choose = (chosen: PairedPrinter | null) => {
     setFailure(null)
     selectReceiptPrinter(deviceEvolu, chosen)
   }
@@ -136,33 +151,75 @@ function ReceiptPrinterSettings() {
     <>
       <Section
         title={t("settings.receiptPrinter.printer.title")}
-        footnote={t("settings.receiptPrinter.printer.description")}
+        footnote={t(
+          hasBuiltIn
+            ? "settings.receiptPrinter.printer.descriptionBuiltIn"
+            : "settings.receiptPrinter.printer.description"
+        )}
       >
         <Card>
           <CardContent gap={12}>
-            {choice === "browserPicker" ? (
-              <BrowserPrinterChoice printer={printer} onChoose={choose} />
-            ) : (
-              <PairedDeviceList printer={printer} onChoose={choose} />
+            {hasBuiltIn ? (
+              <OptionToggleGroup
+                value={printer?.address ?? null}
+                options={[
+                  {
+                    value: BUILT_IN_PRINTER_ADDRESS,
+                    icon: Printer,
+                    title: t("settings.receiptPrinter.builtIn"),
+                    description: t(
+                      "settings.receiptPrinter.builtIn.description"
+                    ),
+                  },
+                ]}
+                onChange={() => {
+                  if (!onBuiltIn) choose(null)
+                }}
+              />
+            ) : null}
+            {showsOther ? (
+              choice === "browserPicker" ? (
+                <BrowserPrinterChoice
+                  printer={otherPrinter}
+                  onChoose={choose}
+                />
+              ) : (
+                <PairedDeviceList printer={otherPrinter} onChoose={choose} />
+              )
+            ) : null}
+            {showsOther || choice === null ? null : (
+              <XStack justify="flex-start">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  iconStart={Bluetooth}
+                  label={t("settings.receiptPrinter.otherPrinter")}
+                  onPress={() => setOtherOpened(true)}
+                />
+              </XStack>
             )}
+            {onBuiltIn && failure !== null ? (
+              <FailureAlert {...failure} />
+            ) : null}
           </CardContent>
           {printer === null ? null : (
             <CardFooter justify="flex-end">
-              <Button
-                variant="ghost"
-                label={t("settings.receiptPrinter.remove")}
-                onPress={() => {
-                  setFailure(null)
-                  selectReceiptPrinter(deviceEvolu, null)
-                }}
-              />
+              {onBuiltIn ? (
+                <TestPageButton printer={printer} onFailure={setFailure} />
+              ) : (
+                <Button
+                  variant="ghost"
+                  label={t("settings.receiptPrinter.remove")}
+                  onPress={() => choose(null)}
+                />
+              )}
             </CardFooter>
           )}
         </Card>
       </Section>
-      {printer === null ? null : (
+      {otherPrinter === null ? null : (
         <PrinterCharacters
-          printer={printer}
+          printer={otherPrinter}
           failure={failure}
           onFailure={setFailure}
         />
@@ -370,36 +427,7 @@ function PrinterCharacters({
   const { t } = useTranslation()
   const deviceEvolu = useAtomValue(deviceEvoluAtom)
   const confirm = useConfirm()
-  const toast = useToast()
-  const [pending, setPending] = useState(false)
-
-  const send = async (bytes: Uint8Array, retry: () => void) => {
-    onFailure(null)
-    setPending(true)
-    const result = await printOnReceiptPrinter(printer.address, bytes)
-    setPending(false)
-    if (!result.ok) onFailure({ failure: result.error, retry })
-    return result.ok && result.value === "printed"
-  }
-
-  const printTestPage = async () => {
-    const bytes = encodePrint(
-      receiptPrinterTestPage({
-        appName: appBrand.names.en.nominative,
-        printedAt: new Date(),
-        charset: printer.charset,
-        charsetNames: {
-          "windows-1250": t(receiptPrinterCharsetTitleKeys["windows-1250"]),
-          cp852: t(receiptPrinterCharsetTitleKeys.cp852),
-          plain: t(receiptPrinterCharsetTitleKeys.plain),
-        },
-      })
-    )
-    if (await send(bytes, () => void printTestPage()))
-      toast.success(
-        t("settings.receiptPrinter.testPage.sent", { name: printer.name })
-      )
-  }
+  const { pending, send, printTestPage } = useTestPage(printer, onFailure)
 
   const switchGoojprt = async () => {
     const confirmed = await confirm({
@@ -410,7 +438,13 @@ function PrinterCharacters({
       variant: "destructive",
     })
     if (!confirmed) return
-    if (!(await send(goojprtLatin2Switch, () => void switchGoojprt()))) return
+    if (
+      !(await send(
+        () => sendBytesToReceiptPrinter(printer.address, goojprtLatin2Switch),
+        () => void switchGoojprt()
+      ))
+    )
+      return
     const printNow = await confirm({
       title: t("settings.receiptPrinter.goojprt.switched.title"),
       description: t("settings.receiptPrinter.goojprt.switched.description"),
@@ -470,6 +504,79 @@ function PrinterCharacters({
         </Card>
       ) : null}
     </>
+  )
+}
+
+function useTestPage(
+  printer: ReceiptPrinter,
+  onFailure: (failure: RetryableFailure | null) => void
+) {
+  const { t } = useTranslation()
+  const toast = useToast()
+  const [pending, setPending] = useState(false)
+
+  const send = async (
+    print: () => Promise<Result<ReceiptPrintOutcome, ReceiptPrinterFailure>>,
+    retry: () => void
+  ) => {
+    onFailure(null)
+    setPending(true)
+    const result = await print()
+    setPending(false)
+    if (!result.ok) onFailure({ failure: result.error, retry })
+    return result.ok && result.value === "printed"
+  }
+
+  const testPage = (): ReadonlyArray<PrintSection> => {
+    const heading = {
+      appName: appBrand.names.en.nominative,
+      printedAt: new Date(),
+    }
+    return isBuiltInPrinterAddress(printer.address)
+      ? builtInPrinterTestPage(heading)
+      : receiptPrinterTestPage({
+          ...heading,
+          charset: printer.charset,
+          charsetNames: {
+            "windows-1250": t(receiptPrinterCharsetTitleKeys["windows-1250"]),
+            cp852: t(receiptPrinterCharsetTitleKeys.cp852),
+            plain: t(receiptPrinterCharsetTitleKeys.plain),
+          },
+        })
+  }
+
+  const printTestPage = async () => {
+    const sections = testPage()
+    if (
+      await send(
+        () => printOnReceiptPrinter(printer.address, sections),
+        () => void printTestPage()
+      )
+    )
+      toast.success(
+        t("settings.receiptPrinter.testPage.sent", { name: printer.name })
+      )
+  }
+
+  return { pending, send, printTestPage }
+}
+
+function TestPageButton({
+  printer,
+  onFailure,
+}: {
+  readonly printer: ReceiptPrinter
+  readonly onFailure: (failure: RetryableFailure | null) => void
+}) {
+  const { t } = useTranslation()
+  const { pending, printTestPage } = useTestPage(printer, onFailure)
+  return (
+    <Button
+      iconStart={Printer}
+      label={t("settings.receiptPrinter.testPage")}
+      pending={pending}
+      onPress={() => void printTestPage()}
+    />
   )
 }
 

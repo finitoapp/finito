@@ -28,6 +28,8 @@ whether a guest got a paper receipt.
 
 ## Enforced by
 
-Untestable: the print path takes a printer address and the bytes to send,
-and holds no Evolu client or run to write with (`printOnReceiptPrinter` in
-`apps/native-app/src/platform/receipt-printer.ts`). Review keeps it so.
+Untestable: the print path takes a printer address and the print rows to
+print, and holds no Evolu client or run to write with
+(`printOnReceiptPrinter` in `apps/native-app/src/platform/receipt-printer.ts`,
+for a Bluetooth printer and the NEXGO terminal's own alike). Review keeps it
+so.

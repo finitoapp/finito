@@ -2537,11 +2537,16 @@ export const enSettings = {
   "settings.receiptPrinter.printer.title": "Receipt printer",
   "settings.receiptPrinter.printer.description":
     "A Bluetooth printer paired with this phone. The choice stays on this device.",
+  "settings.receiptPrinter.printer.descriptionBuiltIn":
+    "This terminal prints on its own printer, or on a Bluetooth printer paired with it. The choice stays on this device.",
   "settings.receiptPrinter.empty":
     "No printer is paired with this phone. Pair it in Android's Bluetooth settings with the PIN from its manual, often 0000.",
   "settings.receiptPrinter.openBluetoothSettings": "Open Bluetooth settings",
   "settings.receiptPrinter.showAll": "Show all paired devices",
   "settings.receiptPrinter.notPrinter": "Not a printer",
+  "settings.receiptPrinter.builtIn": "Terminal printer",
+  "settings.receiptPrinter.builtIn.description": "Built into this terminal",
+  "settings.receiptPrinter.otherPrinter": "Other printer",
   "settings.receiptPrinter.remove": "Remove printer",
   "settings.receiptPrinter.choosePrinter": "Choose printer",
   "settings.receiptPrinter.browserPrinter": "Printer chosen in the browser",
@@ -2601,6 +2606,12 @@ export const enSettings = {
     "The printer did not answer. Check that Bluetooth is on and the printer is on and nearby.",
   "settings.receiptPrinter.failure.accessWithdrawn":
     "The browser no longer has access to the printer. Choose it again.",
+  "settings.receiptPrinter.failure.outOfPaper":
+    "The printer is out of paper. Put in a new roll and try again.",
+  "settings.receiptPrinter.failure.overheated":
+    "The printer is too hot. Let it cool down and try again.",
+  "settings.receiptPrinter.failure.busy":
+    "The printer is busy. Wait a moment and try again.",
   "settings.receiptPrinter.tryAgain": "Try again",
   "settings.receiptPrinter.openAppSettings": "Open app settings",
   "settings.accountTransactions.title": "Account transactions",
