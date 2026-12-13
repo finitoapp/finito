@@ -56,6 +56,10 @@ typeface; it reports when it is out of paper, too hot or busy.
 - The receipt SwitchioPay prints for a card payment is Switchio's to turn
   off, outside Finito.
 - The PAX A920Pro's printer is not covered.
+- Only the N92's own APK, `finito-nexgo-n92.apk` for the Switchio Store,
+  carries the proprietary NEXGO SDK. Finito from Google Play has no built-in
+  printer on any device and prints on an N92 only over Bluetooth
+  (`docs/finito-deployment.md`).
 
 ## Enforced by
 

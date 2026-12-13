@@ -113,15 +113,6 @@ jobs:
           fi
           printf '%s' "${FINITO_ANDROID_KEYSTORE_BASE64}" | base64 --decode > "${RUNNER_TEMP}/finito-release.keystore"
 
-      # The NEXGO SDK the built-in printer module downloads and verifies,
-      # keyed on the build.gradle that names its URL and sha256s, so a new
-      # SDK version is fetched once and not on every release.
-      - name: Cache the NEXGO SDK
-        uses: actions/cache@v4
-        with:
-          path: ~/.gradle/caches/finito-nexgo-sdk
-          key: finito-nexgo-sdk-${{ hashFiles('apps/native-app/modules/finito-nexgo-printer/android/build.gradle') }}
-
       - name: Build release Android app
         working-directory: apps/native-app
         env:
@@ -146,6 +137,7 @@ jobs:
       # links (apps/landing/src/core/landing-sites.ts); the others carry their
       # ABI in theirs.
       - name: Build an APK per ABI from the AAB and check their signers
+        id: apks
         working-directory: apps/native-app/android/app/build/outputs
         env:
           BUNDLETOOL_VERSION: 1.18.3
@@ -219,6 +211,67 @@ jobs:
           tracks: internal
           status: completed
 
+      # The NEXGO N92's APK, the only build with the NEXGO SDK in it, for the
+      # Switchio Store (docs/finito-deployment.md). Last, since it overwrites
+      # the AAB Google Play got, and run even when that upload failed. The
+      # same Gradle run again with -PfinitoNexgoSdk=true redoes little more
+      # than the module, R8 and packaging. The SDK is cached keyed on the
+      # build.gradle naming its URL and sha256s, so a new version is fetched
+      # once.
+      - name: Cache the NEXGO SDK
+        if: ${{ !cancelled() && steps.apks.outcome == 'success' }}
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/finito-nexgo-sdk
+          key: finito-nexgo-sdk-${{ hashFiles('apps/native-app/modules/finito-nexgo-printer/android/build.gradle') }}
+
+      - name: Build the NEXGO N92's APK
+        id: nexgo
+        if: ${{ !cancelled() && steps.apks.outcome == 'success' }}
+        working-directory: apps/native-app/android
+        env:
+          ORG_GRADLE_PROJECT_finitoReleaseStorePassword: ${{ secrets.FINITO_ANDROID_KEYSTORE_PASSWORD }}
+          ORG_GRADLE_PROJECT_finitoReleaseKeyAlias: ${{ secrets.FINITO_ANDROID_KEY_ALIAS }}
+          ORG_GRADLE_PROJECT_finitoReleaseKeyPassword: ${{ secrets.FINITO_ANDROID_KEY_PASSWORD }}
+          SENTRY_DISABLE_AUTO_UPLOAD: "true"
+          KS_PASS: ${{ secrets.FINITO_ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.FINITO_ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.FINITO_ANDROID_KEY_PASSWORD }}
+        run: |
+          export ORG_GRADLE_PROJECT_finitoReleaseStoreFile="${RUNNER_TEMP}/finito-release.keystore"
+          ./gradlew bundleRelease -PfinitoNexgoSdk=true
+          java -jar "${RUNNER_TEMP}/bundletool.jar" build-apks \
+            --bundle=app/build/outputs/bundle/release/app-release.aab \
+            --output="${RUNNER_TEMP}/finito-nexgo.apks" \
+            --mode=system \
+            --device-spec="${RUNNER_TEMP}/device-spec-arm64-v8a.json" \
+            --system-apk-options=UNCOMPRESSED_NATIVE_LIBRARIES \
+            --ks="${RUNNER_TEMP}/finito-release.keystore" \
+            --ks-pass="pass:${KS_PASS}" \
+            --ks-key-alias="${KEY_ALIAS}" \
+            --key-pass="pass:${KEY_PASS}"
+          mkdir -p "${RUNNER_TEMP}/finito-nexgo-apk"
+          apk="${RUNNER_TEMP}/finito-nexgo-apk/finito-nexgo-n92.apk"
+          unzip -p "${RUNNER_TEMP}/finito-nexgo.apks" system/system.apk > "${apk}"
+          certs="$(apksigner verify --print-certs "${apk}")"
+          if grep -q "CN=Android Debug" <<< "${certs}"; then
+            echo "::error::The NEXGO N92's APK is signed with the debug key."
+            exit 1
+          fi
+          if ! unzip -l "${apk}" | grep -q "lib/arm64-v8a/libnexgo_sdkemvjni.so"; then
+            echo "::error::The NEXGO N92's APK carries no NEXGO SDK."
+            exit 1
+          fi
+          ls -l "${apk}"
+
+      - name: Keep the NEXGO N92's APK for the GitHub release
+        if: ${{ !cancelled() && steps.nexgo.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: finito-nexgo-apk
+          path: ${{ runner.temp }}/finito-nexgo-apk
+          if-no-files-found: error
+
   github-release:
     name: Publish the GitHub release
     needs: finito-android
@@ -251,3 +304,16 @@ jobs:
             apks/finito-release-signed-x86_64.apk
             apks/finito-release-signed-x86.apk
           fail_on_unmatched_files: true
+
+      # Apart from the APKs above, so a failed N92 build still leaves the
+      # release the landing links; the N92's APK goes to the Switchio Store
+      # by hand, and the landing never links it.
+      - name: Add the NEXGO N92's APK to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ -f apks/finito-nexgo-n92.apk ]]; then
+            gh release upload "${GITHUB_REF_NAME}" apks/finito-nexgo-n92.apk --repo "${GITHUB_REPOSITORY}"
+          else
+            echo "::warning::No NEXGO N92 APK was built for this release."
+          fi
