@@ -10,7 +10,8 @@ export type OtaChannel = "production" | "edge"
 // The selected channel may already have changed since this bundle launched.
 const branch = z.object({ branch: z.enum(["production", "edge"]) })
 export function runningOtaChannel(): OtaChannel | undefined {
-  if (Updates.isEmbeddedLaunch) return "production"
+  // An emergency launch runs the embedded bundle without reporting it as one.
+  if (Updates.isEmbeddedLaunch || Updates.isEmergencyLaunch) return "production"
   const manifest = Updates.manifest
   if (!manifest) return undefined
   const metadata = "metadata" in manifest ? manifest.metadata : undefined

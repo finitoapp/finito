@@ -82,6 +82,9 @@ test("the running version follows the bundle even after switching channels", () 
   expect(ota.runningOtaChannel()).toBe("production")
   expect(ota.runningCommit).toBe("a1234567")
   updates.isEmbeddedLaunch = false
+  updates.isEmergencyLaunch = true
+  expect(ota.runningOtaChannel()).toBe("production")
+  updates.isEmergencyLaunch = false
   ota.setOtaChannel("production")
   updates.manifest = { metadata: { branch: "edge" } }
   expect(ota.runningOtaChannel()).toBe("edge")
