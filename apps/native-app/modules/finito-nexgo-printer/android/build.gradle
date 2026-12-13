@@ -6,9 +6,13 @@ plugins {
   id 'expo-module-gradle-plugin'
 }
 
-// The NEXGO SmartPOS SDK is proprietary and stays out of the repository: the
-// build downloads Comgate's copy, checks both hashes and keeps it per machine.
-// A new SDK version changes all three (docs/finito-deployment.md).
+// The NEXGO SmartPOS SDK is proprietary and stays out of the repository. A
+// build carries it only when asked (-PfinitoNexgoSdk=true, the NEXGO N92's APK):
+// then it downloads Comgate's copy, checks both hashes, keeps it per machine
+// and compiles src/nexgo. Any other build compiles src/stub and downloads
+// nothing. A new SDK version changes all three constants
+// (docs/finito-deployment.md).
+def withNexgoSdk = findProperty('finitoNexgoSdk') == 'true'
 def nexgoSdkZipUrl = 'https://apidoc.comgate.cz/assets/files/Nexgo_Android_SDK_v3.08.014-aa297776bdbf707bae5072e60586f82a.zip'
 def nexgoSdkZipSha256 = 'cb45a22c23c214fa29853995c6f3d9fccc96e986203c2c69b6ec934f0cf33297'
 def nexgoSdkAarSha256 = '2e9e0a0f776ccd78ffe057819cb5b83d189919851c1a20b10e7212a4d8ccea06'
@@ -39,7 +43,7 @@ def requireSha256 = { File file, String expected, String what ->
 // just to print: DeviceEngineImpl's static initializer loads
 // libnexgo_sdkemvjni.so and libnexgo_cardsjni.so, which link nearly every
 // other library in the AAR (checked on an N92, 2026-12-13).
-def nexgoSdkDir = {
+def downloadNexgoSdk = {
   def cacheDir = new File(gradle.gradleUserHomeDir, "caches/finito-nexgo-sdk/${nexgoSdkZipSha256}")
   def unpackedDir = new File(cacheDir, 'unpacked')
   if (unpackedDir.isDirectory()) return unpackedDir
@@ -81,7 +85,8 @@ def nexgoSdkDir = {
   aar.delete()
   if (!unpackedPart.renameTo(unpackedDir)) throw new GradleException("Could not move the unpacked NEXGO SDK into ${unpackedDir}")
   unpackedDir
-}()
+}
+def nexgoSdkDir = withNexgoSdk ? downloadNexgoSdk() : null
 
 android {
   namespace "fit.finito.nexgoprinter"
@@ -91,10 +96,11 @@ android {
     consumerProguardFiles 'consumer-rules.pro'
   }
   sourceSets {
-    main.jniLibs.srcDirs += new File(nexgoSdkDir, 'jni')
+    main.java.srcDirs += withNexgoSdk ? 'src/nexgo/java' : 'src/stub/java'
+    if (withNexgoSdk) main.jniLibs.srcDirs += new File(nexgoSdkDir, 'jni')
   }
 }
 
 dependencies {
-  implementation fileTree(dir: nexgoSdkDir, include: '**/*.jar')
+  if (withNexgoSdk) implementation fileTree(dir: nexgoSdkDir, include: '**/*.jar')
 }

@@ -78,13 +78,18 @@ nepatří). API:
     ověří sha256, vybalí `01-SDK Library/nexgo-smartpos-sdk-v3.08.014_20260522.aar`
     (sha256 `2e9e0a0f776ccd78ffe057819cb5b83d189919851c1a20b10e7212a4d8ccea06`) a drží ho
     v `~/.gradle/caches/finito-nexgo-sdk/<sha>/`, takže se stahuje jednou na stroj.
-    Nesouhlasí-li sha256 nebo stažení selže, build selže — žádná náhradní varianta bez SDK.
-  - CI (`release.yml`) cachuje ten adresář přes `actions/cache` podle sha256.
+    Nesouhlasí-li sha256 nebo stažení selže, build selže.
+  - **Jen na vyžádání:** SDK stahuje a kompiluje (`src/nexgo`) jen build s
+    `-PfinitoNexgoSdk=true`. Bez něj se kompiluje `src/stub` (`isAvailable() = false`) a nic
+    se nestahuje. Stejný název modulu i funkce → stejný fingerprint, stejné OTA.
+  - CI (`release.yml`, job `finito-android`) po nahrání do Google Play pustí stejný Gradle znovu
+    s vlastností, z AAB udělá bundletoolem arm64 APK `finito-nexgo-n92.apk` a `github-release`
+    ho přidá do release samostatným krokem. SDK cachuje přes `actions/cache` podle `build.gradle`.
   - Pokud AGP odmítne lokální AAR v knihovním modulu, AAR se dá do malého lokálního maven
     repa ve stejném cache adresáři.
   - `.so` z AAR jdou do APK taky (+ ~5,5 MB na ABI): `DeviceEngineImpl` je načítá při startu
-    (ověřeno na N92 2026-12-13, původní předpoklad „stačí třídy“ neplatil). Týž AAB jde
-    i na Google Play; na telefonu modul hlásí `isAvailable() = false`.
+    (ověřeno na N92 2026-12-13, původní předpoklad „stačí třídy“ neplatil). Jen v APK pro N92;
+    AAB pro Google Play SDK nenese.
 
 ### Kontrakt JS ↔ nativní modul `FinitoNexgoPrinter`
 
@@ -129,7 +134,7 @@ nepatří). API:
   0007 a v 0001 jen odkaz, ne přepis.
 - `0003` (tisk nic nezapisuje) platí dál; upravit jen větu „Enforced by“ (cesta teď bere řádky).
 - Glosář: heslo Receipt printer doplnit o vestavěnou tiskárnu NEXGO.
-- `docs/finito-deployment.md`: vlastnost `finitoNexgoSdkAar`, odkud CI bere AAR, že produkční
+- `docs/finito-deployment.md`: vlastnost `finitoNexgoSdk`, jak CI staví APK pro N92, že produkční
   APK pro N92 jde přes Switchio Store, odkud build bere SDK a jak ho povýšit na novou verzi.
 
 ### 6. Testy
