@@ -26,6 +26,8 @@ export const csCommon = {
   "appUpdate.action": "Aktualizovat",
   "appUpdate.available": "Je dostupná nová verze",
   "appUpdate.description": "Aktualizujte {appName} na nejnovější verzi.",
+  "appUpdate.restartToInstall":
+    "Aktualizace se nainstaluje, až {appName} zavřete a znovu otevřete.",
   "country.at": "Rakousko",
   "country.cz": "Česká republika",
   "country.de": "Německo",

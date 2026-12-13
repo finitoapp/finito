@@ -334,6 +334,23 @@ export const skSettings = {
     "Nič sa neodosiela do banky, platobného terminálu ani do siete Lightning: všetky vonkajšie služby sú simulované. EET zostáva vypnuté.",
   "settings.demoData.warning.title": "Prečítajte si pred generovaním",
   "settings.developers": "Pre vývojárov",
+  "settings.otaUpdates.title": "Aktualizácie OTA",
+  "settings.otaUpdates.running": "Spustená verzia: {version}",
+  "settings.otaUpdates.unknown": "Neznámy kanál",
+  "settings.otaUpdates.edgeConfirm.title": "Prepnúť na Edge?",
+  "settings.otaUpdates.edgeConfirm.description":
+    "Edge obsahuje experimentálne aktualizácie. Môžu narušiť prevádzku pokladnice. Používajte ho iba na testovacom zariadení.",
+  "settings.otaUpdates.edgeConfirm.confirm": "Prepnúť na Edge",
+  "settings.otaUpdates.edgeConfirm.cancel": "Zrušiť",
+  "settings.otaUpdates.state.pending": "Stiahnuté, spustí sa pri ďalšom štarte",
+  "settings.otaUpdates.state.upToDate": "Aktuálne",
+  "settings.otaUpdates.channel.production.title": "Produkcia",
+  "settings.otaUpdates.channel.edge.title": "Edge",
+  "settings.otaUpdates.channel.failed":
+    "Aktualizácie sa nepodarilo skontrolovať.",
+  "settings.otaUpdates.checkNow": "Skontrolovať aktualizáciu",
+  "settings.otaUpdates.channel.edge.description":
+    "Najnovšia verzia, na vyskúšanie skôr než ostatní",
   "settings.donations.amount.invalid": "Zadajte kladný celý počet sats.",
   "settings.donations.amount.range": "Suma je mimo povolený rozsah daru.",
   "settings.donations.amount.required": "Zadajte sumu daru.",

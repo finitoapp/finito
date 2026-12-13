@@ -26,6 +26,8 @@ export const viCommon = {
   "appUpdate.action": "Cập nhật",
   "appUpdate.available": "Đã có phiên bản mới",
   "appUpdate.description": "Cập nhật {appName} để dùng phiên bản mới nhất.",
+  "appUpdate.restartToInstall":
+    "Bản cập nhật sẽ được cài khi bạn đóng và mở lại {appName}.",
   "country.at": "Áo",
   "country.cz": "Cộng hòa Séc",
   "country.de": "Đức",

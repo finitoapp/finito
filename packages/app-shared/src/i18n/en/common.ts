@@ -24,6 +24,8 @@ export const enCommon = {
   "appUpdate.action": "Update",
   "appUpdate.available": "A new version is available",
   "appUpdate.description": "Update {appName} to use the latest version.",
+  "appUpdate.restartToInstall":
+    "The update installs once you close and reopen {appName}.",
   "country.at": "Austria",
   "country.cz": "Czech Republic",
   "country.de": "Germany",
