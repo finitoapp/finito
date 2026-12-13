@@ -37,7 +37,10 @@ key=${FINITO_OTA_PRIVATE_KEY:-$HOME/.config/finito-ota/private-key.pem}
 [[ -r $key ]] || { echo "no private key at $key (FINITO_OTA_PRIVATE_KEY)" >&2; exit 1; }
 
 # Each channel serves the branch of its name (the dashboard's Channels page).
-flags=(--branch "$channel" --platform android --private-key-path "$key")
+# The server is Linky's ota.linky.fit, of which ota.finito.fit is a CNAME, and
+# hands out upload URLs on its own host: eoas sends its token only to URLs on
+# the server it was given, so an upload through ota.finito.fit is refused.
+flags=(--branch "$channel" --platform android --private-key-path "$key" --serverUrl https://ota.linky.fit)
 # Not eoas' default `dist`, which holds the PWA's export.
 if [[ $command == publish ]]; then flags+=(--outputDir .expo/ota-dist); fi
 exec eoas "$command" "${flags[@]}" "$@"
