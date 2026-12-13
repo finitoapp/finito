@@ -1,0 +1,23 @@
+appId: ${APP_ID}
+tags: [receipt-printer]
+---
+- runFlow: ../../subflows/seed-onboarding.yaml
+- openLink: "${BASE_URL}e2e/fake?builtInPrinter=on&next=/settings/printer"
+- extendedWaitUntil:
+    visible: ${output.t["settings.receiptPrinter.builtIn"]}
+    timeout: 30000
+- assertVisible: ${output.t["settings.receiptPrinter.builtIn.description"]}
+- assertNotVisible: ${output.t["settings.receiptPrinter.charset.title"]}
+- assertNotVisible: ${output.t["settings.receiptPrinter.remove"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.receiptPrinter.testPage"]}
+- extendedWaitUntil:
+    visible: '${output.tv("settings.receiptPrinter.testPage.sent", { name: output.t["settings.receiptPrinter.builtIn"] })}'
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/e2e-action.yaml
+    env:
+      ACTION: receiptPrinterLog
+- assertVisible: E2E OK receiptPrinterLog prints:1 switches:0 testLetters:1

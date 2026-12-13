@@ -100,6 +100,7 @@ import {
   e2eWebBluetoothModes,
   imageOfPrint,
   readE2eReceiptPrinterLog,
+  setE2eBuiltInPrinter,
   setE2eReceiptPrinterScenario,
   setE2eWebBluetooth,
   setE2eWebSerial,
@@ -193,6 +194,7 @@ const FakeParams = z.object({
   receiptPrinter: z.enum([...e2eReceiptPrinterScenarios, "off"]).optional(),
   webSerial: z.enum(["on", "off"]).optional(),
   webBluetooth: z.enum([...e2eWebBluetoothModes, "off"]).optional(),
+  builtInPrinter: z.enum(["on", "off"]).optional(),
   productLibrary: z.enum(["fixture", "off"]).optional(),
   printLog: z.enum(["clear", "keep"]).default("clear"),
 })
@@ -270,6 +272,8 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
    * wallet starts (enable Cashu afterwards). `switchio=<scenario>` puts a
    * fake SwitchioPay in place of the native module, so the card screens
    * show on web too (`e2e-switchio-presets.ts`); `switchio=off` drops it.
+   * `builtInPrinter=on` makes the device a NEXGO terminal with its own
+   * printer (receipt-printer/0007), which prints into the same log.
    * `productLibrary=fixture` loads the mock server's small product library
    * (`e2e-fetch.ts`), which an e2e build otherwise goes without.
    * It lasts until the app restarts, so on web pass `next=` to move on
@@ -283,6 +287,7 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
       receiptPrinter,
       webSerial,
       webBluetooth,
+      builtInPrinter,
       productLibrary,
       printLog,
     } = FakeParams.parse(params)
@@ -297,6 +302,8 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
       )
     if (webSerial !== undefined) setE2eWebSerial(webSerial === "on")
     if (webBluetooth !== undefined) setE2eWebBluetooth(webBluetooth)
+    if (builtInPrinter !== undefined)
+      setE2eBuiltInPrinter(builtInPrinter === "on")
     if (productLibrary !== undefined)
       setE2eProductLibrary(productLibrary === "fixture")
     return undefined
@@ -382,7 +389,7 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
 
   /**
    * What the fake printer took since `fake` last set `receiptPrinter=`,
-   * `webSerial=` or `webBluetooth=` (e2e-receipt-printer.ts): every print, the Goojprt Latin 2
+   * `webSerial=`, `webBluetooth=` or `builtInPrinter=` (e2e-receipt-printer.ts): every print, the Goojprt Latin 2
    * switches among them, and the prints holding the test page's Czech and
    * Slovak capitals.
    */

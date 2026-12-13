@@ -1,4 +1,5 @@
 import { createIdFromString, ok } from "@evolu/common"
+import type { PrintSection } from "@payky/core/integrations/escpos/escpos-encoder"
 import type { IssuedDocument } from "@payky/core/modules/tax-document/tax-document-utils"
 import {
   testCorrectiveDocumentContent,
@@ -60,9 +61,18 @@ vi.mock("../../hooks/use-translation.ts", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }))
 vi.mock("../../platform/receipt-printer.ts", () => ({
-  printOnReceiptPrinter: async (address: string, bytes: Uint8Array) => {
+  withBuiltInPrinter: (stored: unknown) => stored,
+  printOnReceiptPrinter: async (
+    address: string,
+    sections: ReadonlyArray<PrintSection>
+  ) => {
     fake.printedTo.push(address)
-    fake.printedRows.push(String.fromCharCode(...bytes))
+    fake.printedRows.push(
+      sections
+        .flatMap((section) => section.rows)
+        .map((row) => (row.type === "text" ? row.text : ""))
+        .join("\n")
+    )
     return ok("printed")
   },
 }))

@@ -1,5 +1,15 @@
 import { err, ok, type Result } from "@evolu/common"
-import type { PairedPrinter } from "@payky/core/evolu/device-account"
+import type {
+  PairedPrinter,
+  ReceiptPrinter,
+} from "@payky/core/evolu/device-account"
+import { defaultReceiptPrinterCharset } from "@payky/core/integrations/escpos/escpos-charsets"
+import {
+  encodePrint,
+  type PrintSection,
+  wrapPrintLine,
+} from "@payky/core/integrations/escpos/escpos-encoder"
+import type { PrintRow } from "@payky/core/modules/shared/print-rows"
 import {
   NonEmptyString255,
   NonEmptyString255Schema,
@@ -7,7 +17,10 @@ import {
 import { requireOptionalNativeModule } from "expo"
 import { Linking } from "react-native"
 import { z } from "zod"
-import { onE2eReceiptPrinterChange } from "../e2e/e2e-receipt-printer.ts"
+import {
+  onE2eBuiltInPrinterChange,
+  onE2eReceiptPrinterChange,
+} from "../e2e/e2e-receipt-printer.ts"
 import {
   browserWebBluetooth,
   chooseWebBluetoothPrinter,
@@ -35,6 +48,16 @@ export interface FinitoReceiptPrinterNativeModule {
   ): { remove(): void }
 }
 
+/**
+ * The NEXGO N92's own printer (`modules/finito-nexgo-printer`,
+ * receipt-printer/0007). It renders the text itself, so it takes print rows
+ * rather than ESC/POS bytes.
+ */
+export interface FinitoNexgoPrinterNativeModule {
+  isAvailable(): boolean
+  print(rowsJson: string): Promise<unknown>
+}
+
 export const receiptPrinterFailures = [
   "unsupported",
   "bluetoothOff",
@@ -44,6 +67,9 @@ export const receiptPrinterFailures = [
   "writeFailed",
   "noAnswerOrBluetoothOff",
   "accessWithdrawn",
+  "outOfPaper",
+  "overheated",
+  "busy",
 ] as const
 
 export type ReceiptPrinterFailure = (typeof receiptPrinterFailures)[number]
@@ -60,6 +86,10 @@ const failuresByNativeCode: Readonly<Record<string, ReceiptPrinterFailure>> = {
   NOT_PAIRED: "notPaired",
   NO_ANSWER: "noAnswer",
   WRITE_FAILED: "writeFailed",
+  UNSUPPORTED: "unsupported",
+  OUT_OF_PAPER: "outOfPaper",
+  OVERHEATED: "overheated",
+  BUSY: "busy",
 }
 
 export const receiptPrinterFailureOf = (
@@ -99,6 +129,46 @@ onE2eReceiptPrinterChange((fake) => {
   receiptPrinter = fake ?? nativeReceiptPrinter
 })
 
+const nativeNexgoPrinter =
+  requireOptionalNativeModule<FinitoNexgoPrinterNativeModule>(
+    "FinitoNexgoPrinter"
+  )
+
+let nexgoPrinter = nativeNexgoPrinter
+let builtInPrinterAvailable: boolean | null = null
+onE2eBuiltInPrinterChange((fake) => {
+  nexgoPrinter = fake ?? nativeNexgoPrinter
+  builtInPrinterAvailable = null
+})
+
+/** Asks the module once; the answer holds for the app's lifetime. */
+export const isBuiltInPrinterAvailable = (): boolean => {
+  builtInPrinterAvailable ??= nexgoPrinter?.isAvailable() ?? false
+  return builtInPrinterAvailable
+}
+
+export const BUILT_IN_PRINTER_ADDRESS = NonEmptyString255("nexgo:built-in")
+
+export const isBuiltInPrinterAddress = (address: string): boolean =>
+  address === BUILT_IN_PRINTER_ADDRESS
+
+/**
+ * The printer this device prints on: the one staff chose, or, on a device
+ * with a printer of its own, that one while nothing is chosen. Nothing is
+ * written for it (receipt-printer/0007).
+ */
+export const withBuiltInPrinter = (
+  stored: ReceiptPrinter | null,
+  builtInName: NonEmptyString255
+): ReceiptPrinter | null =>
+  stored === null && isBuiltInPrinterAvailable()
+    ? {
+        address: BUILT_IN_PRINTER_ADDRESS,
+        name: builtInName,
+        charset: defaultReceiptPrinterCharset,
+      }
+    : stored
+
 export type ReceiptPrinterChoice = "pairedDevices" | "browserPicker"
 
 export type BrowserPrinterWay = "serialPort" | "bluetoothLe"
@@ -134,7 +204,7 @@ export const receiptPrinterChoice = (): ReceiptPrinterChoice | null => {
 }
 
 export const isReceiptPrinterSupported = (): boolean =>
-  receiptPrinterChoice() !== null
+  isBuiltInPrinterAvailable() || receiptPrinterChoice() !== null
 
 const mayUseBluetooth = async (
   module: FinitoReceiptPrinterNativeModule
@@ -203,6 +273,45 @@ export const choosePrinterInBrowser = (
 ): Promise<Result<PairedPrinter | null, ReceiptPrinterFailure>> =>
   chooseOverWay[way]()
 
+const toBase64 = (bytes: Uint8Array): string =>
+  btoa(String.fromCharCode(...bytes))
+
+const builtInPrinterRows = (row: PrintRow): ReadonlyArray<unknown> => {
+  if (row.type === "separator") return [row]
+  if (row.type === "image") {
+    const { width, height, dots } = row.raster
+    return [{ type: "image", width, height, dots: toBase64(dots) }]
+  }
+  return wrapPrintLine(row.text).map((text) => ({ ...row, text }))
+}
+
+/**
+ * The rows the built-in printer takes, every section's in turn: it draws
+ * Unicode itself, so the characters chosen for a section do not apply. Text
+ * is wrapped at 32 columns, as `encodePrint` wraps it for a Bluetooth printer.
+ */
+export const builtInPrinterRowsJson = (
+  sections: ReadonlyArray<PrintSection>
+): string =>
+  JSON.stringify({
+    rows: sections.flatMap((section) =>
+      section.rows.flatMap(builtInPrinterRows)
+    ),
+  })
+
+const printOnBuiltInPrinter = async (
+  sections: ReadonlyArray<PrintSection>
+): Promise<Result<ReceiptPrintOutcome, ReceiptPrinterFailure>> => {
+  const module = nexgoPrinter
+  if (module === null || !isBuiltInPrinterAvailable()) return err("unsupported")
+  try {
+    await module.print(builtInPrinterRowsJson(sections))
+    return ok("printed")
+  } catch (error) {
+    return err(receiptPrinterFailureOf(error))
+  }
+}
+
 const printOverNativeModule = async (
   module: FinitoReceiptPrinterNativeModule,
   address: string,
@@ -210,7 +319,7 @@ const printOverNativeModule = async (
 ): Promise<Result<void, ReceiptPrinterFailure>> => {
   if (!(await mayUseBluetooth(module))) return err("permissionDenied")
   try {
-    await module.print(address, btoa(String.fromCharCode(...bytes)))
+    await module.print(address, toBase64(bytes))
     return ok()
   } catch (error) {
     return err(receiptPrinterFailureOf(error))
@@ -222,10 +331,15 @@ const printed = (
 ): Result<ReceiptPrintOutcome, ReceiptPrinterFailure> =>
   result.ok ? ok("printed") : result
 
-export const printOnReceiptPrinter = async (
+/**
+ * Sends ESC/POS bytes as they are, for a command no print row spells (the
+ * Goojprt switch). A built-in printer takes no bytes.
+ */
+export const sendBytesToReceiptPrinter = async (
   address: string,
   bytes: Uint8Array
 ): Promise<Result<ReceiptPrintOutcome, ReceiptPrinterFailure>> => {
+  if (isBuiltInPrinterAddress(address)) return err("unsupported")
   const module = receiptPrinter
   if (module !== null)
     return printed(await printOverNativeModule(module, address, bytes))
@@ -240,6 +354,14 @@ export const printOnReceiptPrinter = async (
     ? err("unsupported")
     : printed(await printOverWebSerial(serial, bytes))
 }
+
+export const printOnReceiptPrinter = (
+  address: string,
+  sections: ReadonlyArray<PrintSection>
+): Promise<Result<ReceiptPrintOutcome, ReceiptPrinterFailure>> =>
+  isBuiltInPrinterAddress(address)
+    ? printOnBuiltInPrinter(sections)
+    : sendBytesToReceiptPrinter(address, encodePrint(sections))
 
 export const openBluetoothSettings = (): void =>
   receiptPrinter?.openBluetoothSettings()

@@ -2575,11 +2575,16 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.receiptPrinter.printer.title": "Máy in hóa đơn",
   "settings.receiptPrinter.printer.description":
     "Máy in Bluetooth đã ghép nối với điện thoại này. Lựa chọn chỉ áp dụng cho thiết bị này.",
+  "settings.receiptPrinter.printer.descriptionBuiltIn":
+    "Máy POS này in bằng máy in của chính nó, hoặc bằng máy in Bluetooth đã ghép nối với nó. Lựa chọn chỉ áp dụng cho thiết bị này.",
   "settings.receiptPrinter.empty":
     "Chưa có máy in nào ghép nối với điện thoại này. Hãy ghép nối trong cài đặt Bluetooth của Android bằng mã PIN trong hướng dẫn của máy in, thường là 0000.",
   "settings.receiptPrinter.openBluetoothSettings": "Mở cài đặt Bluetooth",
   "settings.receiptPrinter.showAll": "Hiện mọi thiết bị đã ghép nối",
   "settings.receiptPrinter.notPrinter": "Không phải máy in",
+  "settings.receiptPrinter.builtIn": "Máy in của máy POS",
+  "settings.receiptPrinter.builtIn.description": "Tích hợp trong máy POS này",
+  "settings.receiptPrinter.otherPrinter": "Máy in khác",
   "settings.receiptPrinter.remove": "Gỡ máy in",
   "settings.receiptPrinter.choosePrinter": "Chọn máy in",
   "settings.receiptPrinter.browserPrinter": "Máy in đã chọn trong trình duyệt",
@@ -2638,6 +2643,12 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
     "Máy in không phản hồi. Hãy kiểm tra Bluetooth đã bật, máy in đã bật và ở gần.",
   "settings.receiptPrinter.failure.accessWithdrawn":
     "Trình duyệt không còn quyền truy cập máy in. Hãy chọn lại.",
+  "settings.receiptPrinter.failure.outOfPaper":
+    "Máy in đã hết giấy. Hãy lắp cuộn giấy mới rồi thử lại.",
+  "settings.receiptPrinter.failure.overheated":
+    "Máy in quá nóng. Hãy để máy nguội rồi thử lại.",
+  "settings.receiptPrinter.failure.busy":
+    "Máy in đang bận. Hãy đợi một chút rồi thử lại.",
   "settings.receiptPrinter.tryAgain": "Thử lại",
   "settings.receiptPrinter.openAppSettings": "Mở cài đặt ứng dụng",
   "settings.accountTransactions.title": "Giao dịch tài khoản",

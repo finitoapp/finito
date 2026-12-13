@@ -2518,12 +2518,17 @@ export const csSettings = {
   "settings.receiptPrinter.printer.title": "Tiskárna účtenek",
   "settings.receiptPrinter.printer.description":
     "Bluetooth tiskárna spárovaná s tímto telefonem. Volba platí jen pro toto zařízení.",
+  "settings.receiptPrinter.printer.descriptionBuiltIn":
+    "Terminál tiskne na své vlastní tiskárně, nebo na Bluetooth tiskárně s ním spárované. Volba platí jen pro toto zařízení.",
   "settings.receiptPrinter.empty":
     "S tímto telefonem není spárovaná žádná tiskárna. Spárujte ji v nastavení Bluetooth v Androidu s PINem z jejího návodu, často 0000.",
   "settings.receiptPrinter.openBluetoothSettings":
     "Otevřít nastavení Bluetooth",
   "settings.receiptPrinter.showAll": "Zobrazit všechna spárovaná zařízení",
   "settings.receiptPrinter.notPrinter": "Není tiskárna",
+  "settings.receiptPrinter.builtIn": "Tiskárna terminálu",
+  "settings.receiptPrinter.builtIn.description": "Vestavěná v tomto terminálu",
+  "settings.receiptPrinter.otherPrinter": "Jiná tiskárna",
   "settings.receiptPrinter.remove": "Odebrat tiskárnu",
   "settings.receiptPrinter.choosePrinter": "Vybrat tiskárnu",
   "settings.receiptPrinter.browserPrinter": "Tiskárna vybraná v prohlížeči",
@@ -2584,6 +2589,12 @@ export const csSettings = {
     "Tiskárna neodpověděla. Zkontrolujte, že je zapnutý Bluetooth a tiskárna je zapnutá a nablízku.",
   "settings.receiptPrinter.failure.accessWithdrawn":
     "Prohlížeč už k tiskárně nemá přístup. Vyberte ji znovu.",
+  "settings.receiptPrinter.failure.outOfPaper":
+    "V tiskárně došel papír. Vložte novou roli a zkuste to znovu.",
+  "settings.receiptPrinter.failure.overheated":
+    "Tiskárna je přehřátá. Nechte ji vychladnout a zkuste to znovu.",
+  "settings.receiptPrinter.failure.busy":
+    "Tiskárna je zaneprázdněná. Chvíli počkejte a zkuste to znovu.",
   "settings.receiptPrinter.tryAgain": "Zkusit znovu",
   "settings.receiptPrinter.openAppSettings": "Otevřít nastavení aplikace",
   "settings.accountTransactions.title": "Pohyby na účtu",
