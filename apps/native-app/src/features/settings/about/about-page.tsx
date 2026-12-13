@@ -17,6 +17,7 @@ import { Icon } from "../../../components/ui/icon.tsx"
 import { VerticalNav } from "../../../components/vertical-nav.tsx"
 import { useTranslation } from "../../../hooks/use-translation.ts"
 import { fontSize, fontWeight } from "../../../theme/tokens.ts"
+import { OtaSettings } from "./ota-settings"
 
 export function AboutPage() {
   const { t } = useTranslation()
@@ -78,6 +79,7 @@ export function AboutPage() {
           </Text>
         ) : null}
       </YStack>
+      <OtaSettings />
       <VerticalNav
         title={t("settings.about.app.title")}
         items={[

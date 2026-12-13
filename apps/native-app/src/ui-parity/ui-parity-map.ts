@@ -900,6 +900,22 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
+    native: "src/features/settings/about/ota-settings.tsx",
+    web: [],
+    status: "matched",
+    note: "Only the APK takes signed OTA updates (ota/0002).",
+    allowedDifferences: {
+      OptionToggleGroup: "Select production or edge.",
+      Button: "Check for updates manually.",
+    },
+  },
+  {
+    native: "src/features/settings/about/ota-settings.web.tsx",
+    web: [],
+    status: "matched",
+    note: "The PWA updates through its service worker.",
+  },
+  {
     native: "src/features/settings/about/terms-page.tsx",
     web: ["apps/web-app/src/features/settings/about/terms-page.tsx"],
     status: "matched",

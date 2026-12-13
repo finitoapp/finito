@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | `edge.app.finito.fit` (PWA) | every push to `main` | `<last release>-edge.<sha>` |
 | `app.finito.fit` (PWA), Finito's Android app on Google Play (internal track) and GitHub Releases | a `v<version>` tag | `<version>` |
+| Finito's Android app over the air | a manual run of [`bun run ota`](#over-the-air-updates) | the published commit's `version` |
 
 A tag ships Finito, the native app (`fit.finito.app`, `docs/finito-deployment.md`). Payky (`docs/decisions/brand/`), the web app and its Capacitor shell (`me.payky`), is no longer built in CI since 2026-12-09: v26.12.0 was its last Android release, and its iOS build (Codemagic), the Capacitor debug build and the web app's Playwright workflow are gone too.
 
@@ -28,6 +29,22 @@ A failed job is re-run from the Actions page. A tag is never moved: a fix ships 
 1. `git switch -c hotfix/<name> v<version>`, commit the fix and push the branch.
 2. Run `bun run release` on that branch; the release commit and tag land on it.
 3. Cherry-pick the fix to `main`, or the next release drops it. `package.json` on `main` keeps the older version until then, which only affects edge's label.
+
+## Over-the-air updates
+
+Finito's release APK fetches JavaScript updates from `ota.finito.fit`, an xprem server built from github.com/kaladivo/xprem (the same one as Linky's `ota.linky.fit`), on the `production` channel; Settings > About > Over-the-air updates switches one device to `edge` (`docs/decisions/ota/0002`). An update reaches every APK whose native code it was built for, whatever its release: the runtime version is the fingerprint of the native side without the version (`apps/native-app/fingerprint.config.cjs`). A change to native code, a config plugin, a native dependency or `certs/certificate.pem` is a new runtime and ships as a release first.
+
+The server holds no key. `apps/native-app/scripts/ota.sh` signs every update and rollback on your machine with `~/.config/finito-ota/private-key.pem` (or `FINITO_OTA_PRIVATE_KEY`), the pair of `apps/native-app/certs/certificate.pem`; keep it backed up, since without it no APK out there takes another update until a release ships a new certificate. It needs `eoas` built from that fork (the npm one cannot sign) and an API token of the Finito app from the dashboard (`https://ota.finito.fit/dashboard`), which the dashboard's Channels page maps `production` and `edge` to the branches of their names.
+
+From `apps/native-app`, on a clean tree at the commit to ship, try it on `edge` first:
+
+```bash
+EOO_TOKEN=<token> bun run ota publish edge -m "<what changed>"
+EOO_TOKEN=<token> bun run ota publish production -m "<what changed>"
+EOO_TOKEN=<token> bun run ota rollback production   # back to the bundle built into the APK; edge rolls back by publishing an older commit
+```
+
+`bun x expo-updates runtimeversion:resolve --platform android` prints the runtime an update is published for. A publish or rollback reaches only that runtime: to roll back APKs with other native code, run the rollback from a checkout of their release. The script installs from the lockfile first, so the runtime is the lockfile's, and refuses a shell with any `EXPO_PUBLIC_*` set, since the export would ship it. Select edge after publishing a compatible update. The choice survives a failed check, but an emergency launch without a runnable edge update restores production. A patch to a package's native code (`bun patch`) goes into `extraSources` in `fingerprint.config.cjs`. A phone downloads an update when the app starts or returns to the foreground (at most every 15 minutes) and starts it on its next launch, or at once from the update panel on a tab's root screen. The dashboard cannot roll back, republish or roll out gradually, since it cannot sign.
 
 ## Rollback
 

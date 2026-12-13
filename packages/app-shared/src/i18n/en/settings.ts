@@ -333,6 +333,22 @@ export const enSettings = {
     "Nothing is sent to the bank, the card terminal or the Lightning network: every outside service is simulated. EET stays off.",
   "settings.demoData.warning.title": "Read before you generate",
   "settings.developers": "Developers",
+  "settings.otaUpdates.title": "Over-the-air updates",
+  "settings.otaUpdates.running": "Running version: {version}",
+  "settings.otaUpdates.unknown": "Unknown channel",
+  "settings.otaUpdates.edgeConfirm.title": "Switch to Edge?",
+  "settings.otaUpdates.edgeConfirm.description":
+    "Edge includes experimental updates that may disrupt sales. Use it only on a test device.",
+  "settings.otaUpdates.edgeConfirm.confirm": "Switch to Edge",
+  "settings.otaUpdates.edgeConfirm.cancel": "Cancel",
+  "settings.otaUpdates.state.pending": "Downloaded, starts on the next launch",
+  "settings.otaUpdates.state.upToDate": "Up to date",
+  "settings.otaUpdates.channel.production.title": "Production",
+  "settings.otaUpdates.channel.edge.title": "Edge",
+  "settings.otaUpdates.channel.failed": "Could not check for updates.",
+  "settings.otaUpdates.checkNow": "Check for update",
+  "settings.otaUpdates.channel.edge.description":
+    "The newest version, for trying it out before everyone",
   "settings.donations.amount.invalid": "Enter a positive whole number of sats.",
   "settings.donations.amount.range":
     "The amount is outside the allowed donation range.",

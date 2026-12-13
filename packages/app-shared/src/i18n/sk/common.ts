@@ -26,6 +26,8 @@ export const skCommon = {
   "appUpdate.action": "Aktualizovať",
   "appUpdate.available": "Je dostupná nová verzia",
   "appUpdate.description": "Aktualizujte {appName} na najnovšiu verziu.",
+  "appUpdate.restartToInstall":
+    "Aktualizácia sa nainštaluje, keď {appName} zatvoríte a znova otvoríte.",
   "country.at": "Rakúsko",
   "country.cz": "Česká republika",
   "country.de": "Nemecko",
