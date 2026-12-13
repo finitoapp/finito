@@ -10,7 +10,7 @@ Edge. Cancelling leaves the selection unchanged and starts no check.
 
 The selection in About targets future checks (ota/0002). Show the running
 channel separately, with the short Git commit when available. The embedded
-bundle is production. For an OTA update read the branch from the signed
+bundle is production, also when Expo starts it in emergency mode. For an OTA update read the branch from the signed
 manifest and show an unknown channel if it cannot be identified.
 
 ## Enforced by
