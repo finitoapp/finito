@@ -14,7 +14,7 @@ tags: [payment-lightning-address]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: activity/${output.paymentId}
-      TEXT: ${output.t["paymentDetail.title"]}
+      TEXT: '${output.tv("paymentDetail.number", { number: "\\d+" })}'
 - extendedWaitUntil:
     visible: ${output.t["payment.status.paid"]}
     timeout: 45000

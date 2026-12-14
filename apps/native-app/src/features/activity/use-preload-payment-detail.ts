@@ -7,6 +7,7 @@ import { eetSalesByPaymentIdQuery } from "@payky/core/modules/eet/eet-queries"
 import {
   paymentCardSwitchioDetailQuery,
   paymentDetailQuery,
+  paymentQerkoTerminalByIdQuery,
   paymentReconciliationsQuery,
   qerkoPaymentAttemptsByPaymentIdQuery,
 } from "@payky/core/modules/payment/payment-queries"
@@ -25,7 +26,8 @@ import { paymentRefundsQueries } from "./use-payment-refund-state.ts"
 
 /**
  * What a payment's detail and the cards under it read that needs only the
- * payment's id (and the EET log owner's, which the account fixes); the bill's card, once the bill is known, reads
+ * payment's id (and the EET log owner's, which the account fixes); the
+ * blocks about its bill, once the bill is known, read
  * `paymentBillCardQueries`. Both are the screen's `usePreloadEvoluQueries`.
  */
 export const paymentDetailQueries = (
@@ -39,12 +41,16 @@ export const paymentDetailQueries = (
   paymentEetAttemptsQuery(eetLogOwnerId, paymentId),
   qerkoPaymentAttemptsByPaymentIdQuery(paymentId),
   paymentCardSwitchioDetailQuery(paymentId),
+  paymentQerkoTerminalByIdQuery(paymentId),
   ...paymentRefundsQueries(paymentId),
   ...paymentDocumentsQueries(paymentId),
   closingEntriesOfPaymentQuery(paymentId),
 ]
 
-/** What the payment's bill card reads. */
+/**
+ * What the blocks about the payment's bill read: its progress, the lines the
+ * payment paid and the facts' bill row.
+ */
 export const paymentBillCardQueries = (
   billId: BillId,
   paymentId: PaymentId
@@ -58,8 +64,8 @@ export const paymentBillCardQueries = (
 
 /**
  * Starts loading a payment's detail as the row that opens it is pressed,
- * its bill's card too when the row knows the bill: otherwise the screen
- * commits its skeleton, and the bill's card suspends a second time once
+ * its bill's blocks too when the row knows the bill: otherwise the screen
+ * commits its skeleton, and the bill's blocks suspend a second time once
  * the payment names its bill, which React may hold back up to 300 ms.
  */
 export function usePreloadPaymentDetail(): (

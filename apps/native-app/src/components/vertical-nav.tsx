@@ -91,6 +91,12 @@ export type VerticalNavItem = NavItemTarget & {
   readonly id?: string
   /** Already translated; a string is drawn as the row's text. */
   readonly label: ReactNode
+  /**
+   * Already translated: a fact the row states, right-aligned before its
+   * action (a link's chevron). A string is drawn muted on one line,
+   * shortened to fit; a node as is.
+   */
+  readonly value?: ReactNode
   readonly action?: ReactNode
   readonly icon?: ReactNode
   readonly disableAction?: boolean
@@ -110,6 +116,8 @@ export type VerticalNavItem = NavItemTarget & {
    * issue with `shadow-[inset_3px_0_0_…]` (web passes it as `className`).
    */
   readonly stripeColor?: ThemeColor
+  /** Web's `data-testid` on the row, for e2e flows. */
+  readonly testID?: string
 }
 
 export function VerticalNav({
@@ -288,9 +296,15 @@ export function VerticalNavRow({
         (typeof item.label === "string" ? item.label : undefined)
       }
       aria-disabled={disabled || undefined}
+      testID={item.testID}
     >
       {item.icon}
-      <View flex={1} minW={0}>
+      {/* Beside a value the label keeps its width and the value shortens. */}
+      <View
+        flex={item.value === undefined ? 1 : undefined}
+        shrink={item.value === undefined ? undefined : 0}
+        minW={0}
+      >
         {typeof item.label === "string" ? (
           <Text
             fontSize={fontSize.sm}
@@ -303,6 +317,23 @@ export function VerticalNavRow({
           item.label
         )}
       </View>
+      {item.value === undefined ? null : (
+        <View flex={1} minW={0} items="flex-end">
+          {typeof item.value === "string" ? (
+            <Text
+              numberOfLines={1}
+              fontSize={fontSize.sm}
+              lineHeight={fontSize.sm}
+              color="muted-foreground"
+              text="right"
+            >
+              {item.value}
+            </Text>
+          ) : (
+            item.value
+          )}
+        </View>
+      )}
       {item.disableAction === true ? null : (
         <View shrink={0} pl={8}>
           {item.action ?? (

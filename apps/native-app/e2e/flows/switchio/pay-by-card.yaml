@@ -18,6 +18,6 @@ tags: [switchio]
 - assertVisible: ${output.t["paymentWait.paid"]}
 - tapOn: ${output.t["paymentWait.detail"]}
 - extendedWaitUntil:
-    visible: ${output.t["paymentDetail.title"]}
+    visible: '${output.tv("paymentDetail.number", { number: "\\d+" })}'
     timeout: 15000
 - assertVisible: ${output.t["payment.status.paid"]}

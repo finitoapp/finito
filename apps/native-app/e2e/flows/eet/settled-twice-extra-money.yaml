@@ -37,15 +37,14 @@ tags: [eet]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: activity/${output.paymentId}
-      TEXT: ${output.t["paymentDetail.title"]}
+      TEXT: '${output.tv("paymentDetail.number", { number: "\\d+" })}'
+# Confirmed sales draw no card of their own, only the timeline's events; the
+# mock above already counted both sales.
 - scrollUntilVisible:
-    element: ${output.re(output.t["paymentDetail.eet.extra.description"])}
-    # The extra sale's row can take longer than the default 20 s to show
-    # under parallel runs.
+    element: ${output.t["paymentDetail.history.eetConfirmed"]}
+    # The extra sale can take longer than the default 20 s to confirm under
+    # parallel runs.
     timeout: 45000
-- extendedWaitUntil:
-    visible: ${output.t["eet.status.confirmed"]}
-    timeout: 20000
 - assertNotVisible: ${output.t["eet.status.pending"]}
 # The refund offers the extra money and reverses only it.
 - runFlow:

@@ -480,18 +480,145 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     native: "src/features/activity/payment-delete-button.tsx",
     web: ["apps/web-app/src/features/activity/payment-delete-button.tsx"],
     status: "matched",
+    allowedDifferences: {
+      Button:
+        "Finito deletes from the payment detail's ⋯ menu, so the file exports the hook behind it (design/0009)",
+    },
   },
   {
     native: "src/features/activity/payment-detail-page.tsx",
     web: ["apps/web-app/src/features/activity/payment-detail.tsx"],
     status: "matched",
     allowedDifferences: {
+      Card: "drawn by the hero and the blocks Finito splits the payment detail into: payment-detail-facts, -bill, -eet and -history (design/0009)",
+      CardHeader:
+        "drawn by the hero and the blocks Finito splits the payment detail into: payment-detail-facts, -bill, -eet and -history (design/0009)",
+      CardTitle:
+        "drawn by the hero and the blocks Finito splits the payment detail into: payment-detail-facts, -bill, -eet and -history (design/0009)",
+      CardDescription:
+        "drawn by the hero and the blocks Finito splits the payment detail into: payment-detail-facts, -bill, -eet and -history (design/0009)",
+      CardAction:
+        "drawn by the hero and the blocks Finito splits the payment detail into: payment-detail-facts, -bill, -eet and -history (design/0009)",
+      Badge:
+        "drawn by the hero and the blocks Finito splits the payment detail into: payment-detail-facts, -bill, -eet and -history (design/0009)",
+      CardContent:
+        "drawn by the hero and the blocks Finito splits the payment detail into: payment-detail-facts, -bill, -eet and -history (design/0009)",
+      Timeline:
+        "drawn by the hero and the blocks Finito splits the payment detail into: payment-detail-facts, -bill, -eet and -history (design/0009)",
+      TimelineItem:
+        "drawn by the hero and the blocks Finito splits the payment detail into: payment-detail-facts, -bill, -eet and -history (design/0009)",
+      TimelineHeader:
+        "drawn by the hero and the blocks Finito splits the payment detail into: payment-detail-facts, -bill, -eet and -history (design/0009)",
+      TimelineDate:
+        "drawn by the hero and the blocks Finito splits the payment detail into: payment-detail-facts, -bill, -eet and -history (design/0009)",
+      TimelineTitle:
+        "drawn by the hero and the blocks Finito splits the payment detail into: payment-detail-facts, -bill, -eet and -history (design/0009)",
+      TimelineIndicator:
+        "drawn by the hero and the blocks Finito splits the payment detail into: payment-detail-facts, -bill, -eet and -history (design/0009)",
+      TimelineSeparator:
+        "drawn by the hero and the blocks Finito splits the payment detail into: payment-detail-facts, -bill, -eet and -history (design/0009)",
+      TimelineContent:
+        "drawn by the hero and the blocks Finito splits the payment detail into: payment-detail-facts, -bill, -eet and -history (design/0009)",
+      DetailRow:
+        "drawn by the hero and the blocks Finito splits the payment detail into: payment-detail-facts, -bill, -eet and -history (design/0009)",
+      Separator:
+        "drawn by the hero and the blocks Finito splits the payment detail into: payment-detail-facts, -bill, -eet and -history (design/0009)",
+      DropdownMenu:
+        "the header's ⋯ menu with Copy ID and Delete, where web has a delete button (design/0009)",
+      DropdownMenuTrigger:
+        "the header's ⋯ menu with Copy ID and Delete, where web has a delete button (design/0009)",
+      DropdownMenuContent:
+        "the header's ⋯ menu with Copy ID and Delete, where web has a delete button (design/0009)",
+      DropdownMenuItem:
+        "the header's ⋯ menu with Copy ID and Delete, where web has a delete button (design/0009)",
+      DropdownMenuSeparator:
+        "the header's ⋯ menu with Copy ID and Delete, where web has a delete button (design/0009)",
       Collapsible:
         "drawn by Technical in detail-parts.tsx, which both detail screens share; web keeps PaymentDetailTechnical in payment-detail.tsx",
       CollapsibleContent:
         "drawn by Technical in detail-parts.tsx, which both detail screens share; web keeps PaymentDetailTechnical in payment-detail.tsx",
       CollapsibleTrigger:
         "drawn by Technical in detail-parts.tsx, which both detail screens share; web keeps PaymentDetailTechnical in payment-detail.tsx",
+    },
+  },
+  {
+    native: "src/features/activity/payment-detail-facts.tsx",
+    web: [],
+    note: "the payment's facts list (method, cash, tip, bill, EET, device), which Finito draws where web's summary and card cards are (design/0009)",
+    status: "matched",
+    allowedDifferences: {
+      VerticalNav: "the facts list (design/0009)",
+    },
+  },
+  {
+    native: "src/features/activity/payment-detail-bill.tsx",
+    web: [],
+    note: "the partly paid bill's progress and what this payment paid, from its frozen lines, which Finito draws where web's bill card is (design/0009)",
+    status: "matched",
+    allowedDifferences: {
+      Card: "the partly paid bill's block and what this payment paid (design/0009)",
+      CardContent:
+        "the partly paid bill's block and what this payment paid (design/0009)",
+      Button:
+        "the partly paid bill's block and what this payment paid (design/0009)",
+      DetailRow:
+        "the partly paid bill's block and what this payment paid (design/0009)",
+      CollisionAlert:
+        "the partly paid bill's block and what this payment paid (design/0009)",
+      Separator:
+        "the partly paid bill's block and what this payment paid (design/0009)",
+    },
+  },
+  {
+    native: "src/features/activity/payment-detail-eet.tsx",
+    web: [],
+    note: "the EET sale card, which Finito shows only while the sale needs attention (design/0009); web keeps PaymentDetailEetSaleCard in payment-detail.tsx",
+    status: "matched",
+    allowedDifferences: {
+      Card: "web's PaymentDetailEetSaleCard, shown only while the sale needs attention (design/0009)",
+      CardHeader:
+        "web's PaymentDetailEetSaleCard, shown only while the sale needs attention (design/0009)",
+      CardTitle:
+        "web's PaymentDetailEetSaleCard, shown only while the sale needs attention (design/0009)",
+      CardAction:
+        "web's PaymentDetailEetSaleCard, shown only while the sale needs attention (design/0009)",
+      CardContent:
+        "web's PaymentDetailEetSaleCard, shown only while the sale needs attention (design/0009)",
+      DetailRow:
+        "web's PaymentDetailEetSaleCard, shown only while the sale needs attention (design/0009)",
+      Button:
+        "web's PaymentDetailEetSaleCard, shown only while the sale needs attention (design/0009)",
+    },
+  },
+  {
+    native: "src/features/activity/payment-detail-history.tsx",
+    web: [],
+    note: "the payment's timeline and its one technical block, which Finito draws where web's reconciliations are (design/0009)",
+    status: "matched",
+    allowedDifferences: {
+      Badge:
+        "the timeline and technical block that replace web's reconciliations (design/0009)",
+      Card: "the timeline and technical block that replace web's reconciliations (design/0009)",
+      CardContent:
+        "the timeline and technical block that replace web's reconciliations (design/0009)",
+      Timeline:
+        "the timeline and technical block that replace web's reconciliations (design/0009)",
+      TimelineItem:
+        "the timeline and technical block that replace web's reconciliations (design/0009)",
+      TimelineHeader:
+        "the timeline and technical block that replace web's reconciliations (design/0009)",
+      TimelineDate:
+        "the timeline and technical block that replace web's reconciliations (design/0009)",
+      TimelineTitle:
+        "the timeline and technical block that replace web's reconciliations (design/0009)",
+      TimelineIndicator:
+        "the timeline and technical block that replace web's reconciliations (design/0009)",
+      TimelineSeparator:
+        "the timeline and technical block that replace web's reconciliations (design/0009)",
+      TimelineContent:
+        "the timeline and technical block that replace web's reconciliations (design/0009)",
+      DetailRow:
+        "the timeline and technical block that replace web's reconciliations (design/0009)",
     },
   },
   {

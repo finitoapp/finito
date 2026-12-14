@@ -75,7 +75,7 @@ tags: [tax-document]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: activity/${output.paymentId}
-      TEXT: ${output.t["paymentDetail.title"]}
+      TEXT: '${output.tv("paymentDetail.number", { number: "\\d+" })}'
 - scrollUntilVisible:
     element: ${output.re(output.t["paymentDetail.taxDocument.broughtLess"])}
 - runFlow:

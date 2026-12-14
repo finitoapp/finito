@@ -75,10 +75,12 @@ tags: [eet]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: activity/${output.paymentId}
-      TEXT: ${output.t["paymentDetail.title"]}
-- assertVisible: '${output.tv("paymentDetail.cashReceived", { amount: "CZK.80" })}'
+      TEXT: '${output.tv("paymentDetail.number", { number: "\\d+" })}'
+- assertVisible: '${output.tv("paymentDetail.facts.cashReceived", { amount: "CZK.80" })}.*'
 - scrollUntilVisible:
-    element: ${output.t["paymentDetail.eet.amount"]}
+    element: ${output.t["paymentDetail.history.eetConfirmed"]}
+    timeout: 20000
+# The timeline's EET event carries the amount reported.
 - assertVisible:
     text: CZK.80
-    rightOf: ${output.t["paymentDetail.eet.amount"]}
+    below: ${output.t["paymentDetail.history.eetConfirmed"]}
