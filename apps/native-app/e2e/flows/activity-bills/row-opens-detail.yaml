@@ -12,6 +12,6 @@ tags: [activity-bills]
       TEXT: ${output.t["activity.title"]}
 - tapOn: ${output.t["bill.status.closed"]}
 - extendedWaitUntil:
-    visible: ${output.t["billDetail.title"]}
+    visible: '${output.tv("bill.list.label", { number: "\\d+" })}'
     timeout: 15000
 - assertVisible: ${output.t["bill.status.closed"]}

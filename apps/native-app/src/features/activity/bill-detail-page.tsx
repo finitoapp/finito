@@ -1,88 +1,56 @@
 import type { InferRow } from "@evolu/common"
-import {
-  billStatusLabelKey,
-  paymentStatusLabelKey,
-} from "@payky/app-shared/activity-labels"
-import { formatDateTime } from "@payky/app-shared/format-date"
+import { billStatusLabelKey } from "@payky/app-shared/activity-labels"
+import { formatTime } from "@payky/app-shared/format-date"
 import { useNow } from "@payky/app-shared/use-now"
 import { billByIdQuery } from "@payky/core/modules/bill/bill-queries"
-import { BillId } from "@payky/core/modules/bill/bill-types"
-import { allocateDiscount } from "@payky/core/modules/bill-line/bill-line-discount-utils"
 import {
-  calculateTaxRecap,
-  hasTaxableLines,
-} from "@payky/core/modules/bill-line/bill-line-tax-utils"
-import { deriveBillSummaryTotal } from "@payky/core/modules/bill-line/bill-line-utils"
+  type BillCoverage,
+  BillId,
+  type BillStatus,
+} from "@payky/core/modules/bill/bill-types"
 import { eetSalesByBillIdQuery } from "@payky/core/modules/eet/eet-queries"
 import { paymentsWithClaimsByBillIdQuery } from "@payky/core/modules/payment/payment-queries"
-import {
-  derivePaymentHasCancellationCollision,
-  derivePaymentStatus,
-} from "@payky/core/modules/payment/payment-status-utils"
+import { derivePaymentStatus } from "@payky/core/modules/payment/payment-status-utils"
 import { refundSummariesByBillIdQuery } from "@payky/core/modules/refund/refund-queries"
-import {
-  type PaymentRefundSummary,
-  summarizeRefundsByPayment,
-} from "@payky/core/modules/refund/refund-utils"
+import { Integer } from "@payky/core/modules/shared/schema"
 import { tablesQuery } from "@payky/core/modules/table/table-queries"
 import { taxRatesQuery } from "@payky/core/modules/tax-rate/tax-rate-queries"
+import { isSameDay } from "date-fns"
 import { router, useLocalSearchParams } from "expo-router"
 import { Suspense, useMemo } from "react"
-import { Pressable } from "react-native"
 import { Text, XStack, YStack } from "tamagui"
 import { AmountFigure } from "../../components/amount-figure.tsx"
 import { CollisionAlert } from "../../components/collision-alert.tsx"
-import { DetailRow } from "../../components/detail-row.tsx"
 import { NotFoundCard } from "../../components/not-found-card.tsx"
-import { Section } from "../../components/section.tsx"
+import { Badge } from "../../components/ui/badge.tsx"
 import { Button } from "../../components/ui/button.tsx"
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../../components/ui/card.tsx"
-import { Separator } from "../../components/ui/separator.tsx"
+import { Card, CardContent } from "../../components/ui/card.tsx"
 import {
   useEvoluQuery,
   usePreloadEvoluQueries,
 } from "../../hooks/use-evolu-query.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney, formatMoneyParts } from "../../lib/format-money.ts"
-import { fontSize, fontWeight } from "../../theme/tokens.ts"
+import type { ThemeColor } from "../../theme/themes.ts"
+import { fontSize } from "../../theme/tokens.ts"
 import { BillCancellationCollisionActions } from "../shared/bill-cancellation-collision-actions.tsx"
-import { EetSaleStatusLabel } from "../shared/eet-sale-status.tsx"
-import { RefundBadge } from "../shared/refund-badge.tsx"
-import { TaxRecap } from "../shared/tax-recap.tsx"
-import {
-  billStateQueries,
-  useBillLineSummaries,
-  useBillStatus,
-} from "../shared/use-bill-state.ts"
+import { billStateQueries, useBillStatus } from "../shared/use-bill-state.ts"
 import { usePreloadBill } from "../shared/use-preload-bill.ts"
-import { PaymentMethodIcons } from "./activity-parts.tsx"
-import { BillStatusBadge } from "./bill-status-display.tsx"
+import { BillFacts } from "./bill-detail-facts.tsx"
+import { BillHistory, BillTechnical } from "./bill-detail-history.tsx"
+import { BillItems, BillPayments } from "./bill-detail-payments.tsx"
 import {
   BillCoverageWarning,
-  BillLines,
+  DetailFooter,
+  DetailMenu,
   DetailScreen,
-  OptionalRow,
-  Technical,
+  formatDetailWhen,
+  PaidProgress,
 } from "./detail-parts.tsx"
 import { PaymentDetailSkeleton } from "./payment-detail-page.tsx"
-import {
-  PaymentStatusBadge,
-  PaymentStatusIcon,
-} from "./payment-status-display.tsx"
 import { useBillCoverage } from "./use-bill-detail-data.ts"
 
-type BillEetSale = InferRow<ReturnType<typeof eetSalesByBillIdQuery>>
-
-type BillPaymentRow = InferRow<
-  ReturnType<typeof paymentsWithClaimsByBillIdQuery>
->
+type BillRow = InferRow<ReturnType<typeof billByIdQuery>>
 
 /** `/activity/bills/[billId]`: one bill, read-only. */
 export function BillDetailPage() {
@@ -90,16 +58,23 @@ export function BillDetailPage() {
   const { billId } = useLocalSearchParams<{ billId: string }>()
   const parsed = BillId.safeParse(billId)
 
-  return (
-    <DetailScreen title={t("billDetail.title")}>
-      {parsed.success ? (
-        <Suspense fallback={<PaymentDetailSkeleton />}>
-          <BillDetail billId={parsed.data} />
-        </Suspense>
-      ) : (
+  if (!parsed.success)
+    return (
+      <DetailScreen title={t("billDetail.title")}>
         <NotFoundCard messageKey="billDetail.invalidId" />
-      )}
-    </DetailScreen>
+      </DetailScreen>
+    )
+
+  return (
+    <Suspense
+      fallback={
+        <DetailScreen title={t("billDetail.title")}>
+          <PaymentDetailSkeleton />
+        </DetailScreen>
+      }
+    >
+      <BillDetail billId={parsed.data} />
+    </Suspense>
   )
 }
 
@@ -118,263 +93,221 @@ function BillDetail({ billId }: { readonly billId: BillId }) {
     )
   )
   const { t } = useTranslation()
-  const locale = useLocale()
   const [bill] = useEvoluQuery(billByIdQuery(billId)).data
-  const tables = useEvoluQuery(tablesQuery).data
-  const taxRates = useEvoluQuery(taxRatesQuery).data
-  const summaries = useBillLineSummaries(billId)
   const billStatus = useBillStatus(billId)
   const preloadBill = usePreloadBill()
-  const { claimedSum, coverage } = useBillCoverage(billId)
-  const payments = useEvoluQuery(paymentsWithClaimsByBillIdQuery(billId)).data
-  const refunds = useEvoluQuery(refundSummariesByBillIdQuery(billId)).data
-  const refundsByPayment = summarizeRefundsByPayment(refunds)
-  const eetSales = useEvoluQuery(eetSalesByBillIdQuery(billId)).data
+  const { billTotal, claimedSum, coverage } = useBillCoverage(billId)
 
   // A deleted or never-synced id: the same page, not an error.
   if (bill === undefined || billStatus === undefined)
-    return <NotFoundCard messageKey="billDetail.notFound" />
+    return (
+      <DetailScreen title={t("billDetail.title")}>
+        <NotFoundCard messageKey="billDetail.notFound" />
+      </DetailScreen>
+    )
 
-  const table = tables.find((candidate) => candidate.id === bill.tableId)
-  const totalAmount = deriveBillSummaryTotal(summaries)
-  const headline = formatMoneyParts(
-    { value: totalAmount, currency: bill.currency },
-    locale
-  )
-  // VAT of the net lines, the bill's discount spread over its goods
-  // (catalog/0003).
-  const taxRecapRows = calculateTaxRecap(allocateDiscount(summaries), taxRates)
-  const closedOrCanceled =
-    billStatus.status === "closed" && bill.closedAt !== null
-      ? t("billDetail.closedAtValue", {
-          date: formatDateTime(new Date(bill.closedAt), locale),
-        })
-      : billStatus.status === "canceled" && bill.canceledAt !== null
-        ? t("billDetail.canceledAtValue", {
-            date: formatDateTime(new Date(bill.canceledAt), locale),
-          })
-        : null
+  const isOpen = billStatus.status === "open"
+  // A bill paid in parts is progress; an overpaid one keeps the warning.
+  const showProgress =
+    coverage === "underpaid" ||
+    (isOpen && coverage !== "overpaid" && billTotal > 0)
 
   return (
-    <YStack gap={16}>
-      {billStatus.status === "open" ? (
-        <Button
-          size="lg"
-          label={t("billDetail.backToBill")}
-          onPress={() => {
-            preloadBill(billId)
-            router.push({ pathname: "/bill", params: { billId } })
-          }}
+    <DetailScreen
+      title={bill.label ?? t("bill.list.label", { number: bill.displayNumber })}
+      endAddon={<DetailMenu id={billId} />}
+      footer={
+        isOpen ? (
+          <DetailFooter>
+            <Button
+              size="lg"
+              w="100%"
+              label={t("billDetail.backToBill")}
+              onPress={() => {
+                preloadBill(billId)
+                router.push({ pathname: "/bill", params: { billId } })
+              }}
+            />
+          </DetailFooter>
+        ) : undefined
+      }
+    >
+      <YStack gap={16}>
+        <BillHero
+          billId={billId}
+          bill={bill}
+          total={billTotal}
+          coverage={coverage}
+          hasCancellationCollision={billStatus.hasCancellationCollision}
+          status={billStatus.status}
         />
-      ) : null}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            {bill.label ?? t("bill.list.label", { number: bill.displayNumber })}
-          </CardTitle>
-          <CardDescription>
-            {formatDateTime(new Date(bill.createdAt), locale)}
-          </CardDescription>
-          <CardAction>
-            <BillStatusBadge
-              status={billStatus.status}
-              label={t(billStatusLabelKey[billStatus.status])}
-            />
-          </CardAction>
-        </CardHeader>
-        <CardContent gap={12}>
-          <YStack gap={4}>
-            <AmountFigure
-              align="start"
-              number={headline.number}
-              unit={headline.unit}
-              unitFirst={headline.unitFirst}
-              label={headline.text}
-            />
-            {closedOrCanceled === null ? null : (
-              <Text
-                fontSize={fontSize.sm}
-                lineHeight={fontSize.sm}
-                color="muted-foreground"
-              >
-                {closedOrCanceled}
-              </Text>
-            )}
-          </YStack>
+        {billStatus.hasCancellationCollision ? (
+          <CollisionAlert
+            title={t("bill.collision.title")}
+            description={t("bill.collision.description")}
+          >
+            <BillCancellationCollisionActions billId={billId} />
+          </CollisionAlert>
+        ) : null}
 
-          {/* Spelled out rather than "—": a counter sale with no table is a fact; "—" is a table row that is gone. */}
-          <DetailRow label={t("billDetail.table")}>
-            <Text
-              fontSize={fontSize.sm}
-              lineHeight={fontSize.sm}
-              fontWeight={fontWeight.medium}
-              color={bill.tableId === null ? "muted-foreground" : "color"}
-            >
-              {bill.tableId === null
-                ? t("billDetail.noTable")
-                : (table?.name ?? t("billDetail.emptyValue"))}
-            </Text>
-          </DetailRow>
-
-          {billStatus.hasCancellationCollision ? (
-            <CollisionAlert
-              title={t("bill.collision.title")}
-              description={t("bill.collision.description")}
-            >
-              <BillCancellationCollisionActions billId={billId} />
-            </CollisionAlert>
-          ) : null}
-
-          <Separator />
-
-          <BillLines
-            summaries={summaries}
-            emptyMessage={t("billDetail.items.empty")}
-          />
-          {hasTaxableLines(taxRecapRows) ? (
-            <>
-              <Separator />
-              <TaxRecap rows={taxRecapRows} currency={bill.currency} />
-            </>
-          ) : null}
-          {coverage === "paid" ? null : (
-            <>
-              <Separator />
-              <BillCoverageWarning
-                coverage={coverage}
-                expectedAmount={totalAmount}
-                claimedSum={claimedSum}
+        {showProgress ? (
+          <Card>
+            <CardContent>
+              <PaidProgress
+                paid={claimedSum}
+                total={billTotal}
                 currency={bill.currency}
               />
-            </>
-          )}
-        </CardContent>
-      </Card>
-
-      <Section title={t("billDetail.payments")}>
-        <Card>
-          <CardContent gap={12}>
-            {payments.length === 0 ? (
-              <Text
-                fontSize={fontSize.sm}
-                lineHeight={fontSize.sm}
-                color="muted-foreground"
-              >
-                {t("billDetail.payments.empty")}
-              </Text>
-            ) : (
-              <YStack>
-                {payments.map((payment) => (
-                  <BillPaymentRowView
-                    key={payment.id}
-                    payment={payment}
-                    eetSale={eetSales.find(
-                      (sale) => sale.paymentId === payment.id
-                    )}
-                    refundSummary={refundsByPayment.get(payment.id)}
-                  />
-                ))}
-              </YStack>
-            )}
-          </CardContent>
-        </Card>
-      </Section>
-
-      <Technical>
-        <OptionalRow mono label={t("billDetail.id")} value={bill.id} />
-        <OptionalRow
-          mono
-          label={t("paymentDetail.deviceId")}
-          value={bill.deviceId}
-        />
-        {bill.updatedAt === null ? null : (
-          <DetailRow
-            label={t("paymentDetail.updatedAt")}
-            value={formatDateTime(new Date(bill.updatedAt), locale)}
+            </CardContent>
+          </Card>
+        ) : null}
+        {coverage === "overpaid" ? (
+          <BillCoverageWarning
+            coverage="overpaid"
+            expectedAmount={billTotal}
+            claimedSum={claimedSum}
+            currency={bill.currency}
           />
-        )}
-      </Technical>
-    </YStack>
+        ) : null}
+
+        {/* Each block that reads queries of its own waits alone, not with the screen. */}
+        <Suspense fallback={null}>
+          <BillFacts billId={billId} bill={bill} billStatus={billStatus} />
+        </Suspense>
+        <Suspense fallback={null}>
+          <BillPayments
+            billId={billId}
+            billStatus={billStatus.status}
+            currency={bill.currency}
+            claimedSum={claimedSum}
+          />
+        </Suspense>
+        <Suspense fallback={null}>
+          <BillItems billId={billId} currency={bill.currency} />
+        </Suspense>
+        <Suspense fallback={null}>
+          <BillHistory billId={billId} bill={bill} />
+        </Suspense>
+        <BillTechnical bill={bill} />
+      </YStack>
+    </DetailScreen>
   )
 }
 
-function BillPaymentRowView({
-  payment,
-  eetSale,
-  refundSummary,
+/**
+ * The bill at a glance, centered and on no card: its status as a pill, its
+ * total, and one muted line of its table, when it was open and its payments.
+ */
+function BillHero({
+  billId,
+  bill,
+  total,
+  coverage,
+  hasCancellationCollision,
+  status,
 }: {
-  readonly payment: BillPaymentRow
-  readonly eetSale: BillEetSale | undefined
-  readonly refundSummary: PaymentRefundSummary | undefined
+  readonly billId: BillId
+  readonly bill: BillRow
+  readonly total: Integer
+  readonly coverage: BillCoverage
+  readonly hasCancellationCollision: boolean
+  readonly status: BillStatus
 }) {
   const { t } = useTranslation()
   const locale = useLocale()
-  const hasActiveClaim = payment.claimedTransactions.length > 0
-  const now = useNow([payment.expiresAt])
-  const status = derivePaymentStatus({
-    canceledAt: payment.canceledAt,
-    confirmedPaidAt: payment.confirmedPaidAt,
-    expiresAt: payment.expiresAt,
-    hasActiveClaim,
-    now,
-  })
-  const hasCancellationCollision = derivePaymentHasCancellationCollision({
-    canceledAt: payment.canceledAt,
-    confirmedPaidAt: payment.confirmedPaidAt,
-    hasActiveClaim,
-  })
-  const amount = formatMoney(
-    { value: payment.amount, currency: payment.currency },
+  const now = useNow([])
+  const tables = useEvoluQuery(tablesQuery).data
+  const payments = useEvoluQuery(paymentsWithClaimsByBillIdQuery(billId)).data
+  const headline = formatMoneyParts(
+    { value: total, currency: bill.currency },
     locale
   )
+  const when = (value: string | number) =>
+    formatDetailWhen(new Date(value), now, t, locale)
+
+  // A paid payment's status does not depend on the clock.
+  const tip = payments
+    .filter(
+      (payment) =>
+        derivePaymentStatus({
+          canceledAt: payment.canceledAt,
+          confirmedPaidAt: payment.confirmedPaidAt,
+          expiresAt: payment.expiresAt,
+          hasActiveClaim: payment.claimedTransactions.length > 0,
+          now,
+        }) === "paid"
+    )
+    .reduce((sum, payment) => sum + payment.tipAmount, 0)
+  const createdAt = new Date(bill.createdAt)
+  const span =
+    status === "open"
+      ? t("billDetail.hero.opened", { time: when(bill.createdAt) })
+      : status === "canceled" && bill.canceledAt !== null
+        ? t("billDetail.hero.canceled", { time: when(bill.canceledAt) })
+        : status === "closed" && bill.closedAt !== null
+          ? t("billDetail.hero.range", {
+              from: when(bill.createdAt),
+              to: isSameDay(createdAt, new Date(bill.closedAt))
+                ? formatTime(new Date(bill.closedAt), locale)
+                : when(bill.closedAt),
+            })
+          : when(bill.createdAt)
+  const subline = [
+    bill.tableId === null
+      ? t("billDetail.noTable")
+      : (tables.find((candidate) => candidate.id === bill.tableId)?.name ??
+        t("billDetail.emptyValue")),
+    span,
+    tip > 0
+      ? t("billDetail.hero.tip", {
+          amount: formatMoney(
+            { value: Integer(tip), currency: bill.currency },
+            locale
+          ),
+        })
+      : null,
+  ]
+    .filter((part) => part !== null)
+    .join(" · ")
+  const tone: { readonly bg: ThemeColor; readonly color: ThemeColor } =
+    hasCancellationCollision
+      ? { bg: "warning-10", color: "warning" }
+      : status === "closed" && coverage === "paid"
+        ? { bg: "success-10", color: "success" }
+        : { bg: "neutral-soft", color: "muted-foreground" }
 
   return (
-    <Pressable
-      role="button"
-      aria-label={`${amount}, ${t(paymentStatusLabelKey[status])}`}
-      onPress={() =>
-        router.push({
-          pathname: "/activity/[paymentId]",
-          params: { paymentId: payment.id },
-        })
-      }
-    >
-      <XStack gap={12} py={8} items="center">
-        <PaymentStatusIcon
-          status={status}
-          hasCancellationCollision={hasCancellationCollision}
+    <YStack items="center" gap={12} py={8}>
+      {/* A row centers the badge, which aligns itself to the start. */}
+      <XStack justify="center">
+        <Badge
+          variant="secondary"
+          bg={tone.bg}
+          labelColor={tone.color}
+          label={
+            hasCancellationCollision
+              ? t("billDetail.hero.needsDecision")
+              : t(billStatusLabelKey[status])
+          }
         />
-        <YStack flex={1} gap={2}>
-          <Text
-            fontSize={fontSize.sm}
-            lineHeight={fontSize.sm}
-            fontWeight={fontWeight.medium}
-          >
-            {amount}
-          </Text>
-          <XStack items="center" gap={8}>
-            <Text
-              fontSize={fontSize.xs}
-              lineHeight={fontSize.xs}
-              color="muted-foreground"
-            >
-              {formatDateTime(new Date(payment.createdAt), locale)}
-            </Text>
-            <PaymentMethodIcons
-              kinds={payment.claimedTransactions.map(({ kind }) => kind)}
-            />
-          </XStack>
-        </YStack>
-        <YStack items="flex-end" gap={4}>
-          <PaymentStatusBadge
-            status={status}
-            label={t(paymentStatusLabelKey[status])}
-          />
-          <RefundBadge summary={refundSummary} />
-          {eetSale === undefined ? null : <EetSaleStatusLabel sale={eetSale} />}
-        </YStack>
       </XStack>
-    </Pressable>
+      <AmountFigure
+        size="xl"
+        align="center"
+        number={headline.number}
+        unit={headline.unit}
+        unitFirst={headline.unitFirst}
+        label={headline.text}
+      />
+      <Text
+        fontSize={fontSize.sm}
+        lineHeight={fontSize.sm}
+        color="muted-foreground"
+        text="center"
+      >
+        {subline}
+      </Text>
+    </YStack>
   )
 }

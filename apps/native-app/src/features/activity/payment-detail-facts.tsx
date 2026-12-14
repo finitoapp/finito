@@ -9,8 +9,6 @@ import {
 } from "@payky/app-shared/activity-labels"
 import { billByIdQuery } from "@payky/core/modules/bill/bill-queries"
 import type { BillId } from "@payky/core/modules/bill/bill-types"
-import { deviceByIdQuery } from "@payky/core/modules/device/device-queries"
-import type { DeviceId } from "@payky/core/modules/device/device-types"
 import { eetSalesByPaymentIdQuery } from "@payky/core/modules/eet/eet-queries"
 import {
   paymentCardSwitchioDetailQuery,
@@ -19,15 +17,13 @@ import {
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import { Integer } from "@payky/core/modules/shared/schema"
 import { tablesQuery } from "@payky/core/modules/table/table-queries"
-import type { LucideIcon } from "lucide-react-native"
 import CreditCard from "lucide-react-native/icons/credit-card"
 import FileCheck from "lucide-react-native/icons/file-check"
 import HandCoins from "lucide-react-native/icons/hand-coins"
 import Receipt from "lucide-react-native/icons/receipt"
 import Smartphone from "lucide-react-native/icons/smartphone"
 import { Suspense } from "react"
-import { Text, View, XStack } from "tamagui"
-import { Icon } from "../../components/ui/icon.tsx"
+import { Text, XStack } from "tamagui"
 import {
   VerticalNav,
   type VerticalNavItem,
@@ -35,11 +31,12 @@ import {
 import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
-import { fontSize, shape } from "../../theme/tokens.ts"
+import { fontSize } from "../../theme/tokens.ts"
 import { EetSaleStatusLabel } from "../shared/eet-sale-status.tsx"
 import { paymentMethodIcon } from "../shared/payment-method-display.ts"
 import { useBillStatus } from "../shared/use-bill-state.ts"
 import { BillStatusBadge } from "./bill-status-display.tsx"
+import { DeviceFactValue, FactTile } from "./detail-parts.tsx"
 
 /**
  * The account a reconciliation's money came to, by name, or nothing for the
@@ -240,23 +237,6 @@ export function PaymentFacts({
   return <VerticalNav items={shown} />
 }
 
-/** A fact row's icon on a 32 tile in the neutral fill. */
-function FactTile({ icon }: { readonly icon: LucideIcon }) {
-  return (
-    <View
-      w={32}
-      h={32}
-      shrink={0}
-      rounded={shape.control}
-      bg="neutral-soft"
-      items="center"
-      justify="center"
-    >
-      <Icon icon={icon} size={16} />
-    </View>
-  )
-}
-
 /** The bill row's value: its table, its name and its status. */
 function BillFactValue({ billId }: { readonly billId: BillId }) {
   const { t } = useTranslation()
@@ -293,21 +273,5 @@ function BillFactValue({ billId }: { readonly billId: BillId }) {
         />
       )}
     </XStack>
-  )
-}
-
-/** The device row's value: the name the device synced, or a dash until it has. */
-function DeviceFactValue({ deviceId }: { readonly deviceId: DeviceId }) {
-  const { t } = useTranslation()
-  const [device] = useEvoluQuery(deviceByIdQuery(deviceId)).data
-  return (
-    <Text
-      numberOfLines={1}
-      fontSize={fontSize.sm}
-      lineHeight={fontSize.sm}
-      color="muted-foreground"
-    >
-      {device?.name ?? t("paymentDetail.emptyValue")}
-    </Text>
   )
 }

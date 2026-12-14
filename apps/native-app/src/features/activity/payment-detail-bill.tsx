@@ -19,15 +19,15 @@ import {
   deriveBillSummaryTotal,
 } from "@payky/core/modules/bill-line/bill-line-utils"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
-import {
+import type {
   Integer,
-  type NonNegativeInteger,
+  NonNegativeInteger,
 } from "@payky/core/modules/shared/schema"
 import { taxRatesQuery } from "@payky/core/modules/tax-rate/tax-rate-queries"
 import { router } from "expo-router"
 import ChevronRight from "lucide-react-native/icons/chevron-right"
 import { Suspense, useMemo } from "react"
-import { Text, View, XStack, YStack } from "tamagui"
+import { Text, XStack, YStack } from "tamagui"
 import { CollisionAlert } from "../../components/collision-alert.tsx"
 import { DetailRow } from "../../components/detail-row.tsx"
 import { Section } from "../../components/section.tsx"
@@ -40,7 +40,7 @@ import {
 } from "../../hooks/use-evolu-query.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
-import { fontSize, fontWeight, shape } from "../../theme/tokens.ts"
+import { fontSize, fontWeight } from "../../theme/tokens.ts"
 import { BillCancellationCollisionActions } from "../shared/bill-cancellation-collision-actions.tsx"
 import { TaxRecap } from "../shared/tax-recap.tsx"
 import {
@@ -49,7 +49,11 @@ import {
   useBillStatus,
 } from "../shared/use-bill-state.ts"
 import { BillStatusBadge } from "./bill-status-display.tsx"
-import { BillCoverageWarning, BillLines } from "./detail-parts.tsx"
+import {
+  BillCoverageWarning,
+  BillLines,
+  PaidProgress,
+} from "./detail-parts.tsx"
 import {
   billLineSummaryDiffQueries,
   useBillCoverage,
@@ -129,9 +133,6 @@ function BillProgress({
   const warning = partlyPaid ? null : notice.warning
   if (!partlyPaid && warning === null && !billStatus.hasCancellationCollision)
     return null
-  const money = (value: number) =>
-    formatMoney({ value: Integer(value), currency: bill.currency }, locale)
-
   return (
     <YStack gap={16}>
       {partlyPaid ? (
@@ -154,36 +155,18 @@ function BillProgress({
                 label={t(billStatusLabelKey[billStatus.status])}
               />
             </XStack>
-            <View
-              h={6}
-              rounded={shape.pill}
-              bg="neutral-soft"
-              overflow="hidden"
+            <PaidProgress
+              paid={claimedSum}
+              total={totalAmount}
+              currency={bill.currency}
             >
-              <View
-                h="100%"
-                w={`${Math.min(100, Math.round((claimedSum / totalAmount) * 100))}%`}
-                rounded={shape.pill}
-                bg="primary"
+              <Button
+                variant="outline"
+                iconEnd={ChevronRight}
+                label={t("paymentDetail.bill.open")}
+                onPress={() => openBill(billId)}
               />
-            </View>
-            <Text
-              fontSize={fontSize.sm}
-              lineHeight={fontSize.sm}
-              color="muted-foreground"
-            >
-              {t("paymentDetail.billProgress.summary", {
-                paid: money(claimedSum),
-                total: money(totalAmount),
-                remaining: money(totalAmount - claimedSum),
-              })}
-            </Text>
-            <Button
-              variant="outline"
-              iconEnd={ChevronRight}
-              label={t("paymentDetail.bill.open")}
-              onPress={() => openBill(billId)}
-            />
+            </PaidProgress>
           </CardContent>
         </Card>
       ) : null}

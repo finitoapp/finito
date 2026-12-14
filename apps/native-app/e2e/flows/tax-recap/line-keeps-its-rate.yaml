@@ -36,7 +36,7 @@ tags: [tax-recap]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: activity/bills/${output.billId}
-      TEXT: ${output.t["billDetail.title"]}
+      TEXT: '${output.tv("bill.list.label", { number: "\\d+" })}'
 - scrollUntilVisible:
     element: Standard rate \(21%\)
 - assertVisible: Base. \$100 · VAT. \$21
@@ -63,7 +63,7 @@ tags: [tax-recap]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: activity/bills/${output.billId}
-      TEXT: ${output.t["billDetail.title"]}
+      TEXT: '${output.tv("bill.list.label", { number: "\\d+" })}'
 - scrollUntilVisible:
     element: Standard rate \(21%\)
 - assertVisible: Base. \$100 · VAT. \$21
@@ -85,7 +85,7 @@ tags: [tax-recap]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: activity/bills/${output.billId}
-      TEXT: ${output.t["billDetail.title"]}
+      TEXT: '${output.tv("bill.list.label", { number: "\\d+" })}'
 - scrollUntilVisible:
     element: Reduced rate \(12%\)
 - assertVisible: Standard rate \(21%\)
