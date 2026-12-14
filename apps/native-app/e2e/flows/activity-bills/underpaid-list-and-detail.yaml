@@ -22,5 +22,6 @@ tags: [activity-bills]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: activity/bills/${output.billId}
-      TEXT: ${output.t["billDetail.title"]}
-- assertVisible: ${output.t["paymentDetail.bill.coverage.underpaid.title"]}
+      TEXT: '${output.tv("bill.list.label", { number: "\\d+" })}'
+# An underpaid bill shows how much is paid and what is left, not a warning.
+- assertVisible: '${output.tv("paymentDetail.billProgress.summary", { paid: ".+", total: ".+", remaining: ".+" })}'

@@ -51,9 +51,10 @@ tags: [activity-bills]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: activity/bills/${output.billId}
-      TEXT: ${output.t["billDetail.title"]}
+      TEXT: '${output.tv("bill.list.label", { number: "\\d+" })}'
 - assertVisible: ${output.t["bill.status.closed"]}
 - assertVisible: \$5
 - assertVisible: Coffee
 - assertVisible: Patio 1
-- assertVisible: ${output.t["payment.status.paid"]}
+# A paid payment's row carries no status badge; the payments block sums it.
+- assertVisible: ${output.t["billDetail.payments.paidTotal"]}

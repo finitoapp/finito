@@ -108,6 +108,12 @@ export const paymentsWithClaimsByBillIdQuery = cacheQuery((billId: BillId) =>
         "payment.expiresAt",
         "payment.createdAt",
       ])
+      .leftJoin("paymentNumber", (join) =>
+        join
+          .onRef("paymentNumber.id", "=", "payment.id")
+          .on("paymentNumber.isDeleted", "is not", sqliteTrue)
+      )
+      .select("paymentNumber.serialNumber")
       .select((eb) =>
         evoluJsonArrayFrom(
           eb
@@ -117,7 +123,10 @@ export const paymentsWithClaimsByBillIdQuery = cacheQuery((billId: BillId) =>
               "accountTransaction.id",
               "reconciliationClaim.accountTransactionId"
             )
-            .select("accountTransaction.kind")
+            .select([
+              "accountTransaction.kind",
+              "reconciliationClaim.claimedAt",
+            ])
             .whereRef("reconciliationClaim.paymentId", "=", "payment.id")
             .where("reconciliationClaim.isDeleted", "is not", sqliteTrue)
             .where("accountTransaction.isDeleted", "is not", sqliteTrue)

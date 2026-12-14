@@ -25,5 +25,5 @@ tags: [tax-recap]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: activity/bills/${output.billId}
-      TEXT: ${output.t["billDetail.title"]}
+      TEXT: '${output.tv("bill.list.label", { number: "\\d+" })}'
 - assertNotVisible: ${output.t["taxRecap.title"]}

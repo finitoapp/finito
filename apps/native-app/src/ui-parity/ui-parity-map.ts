@@ -322,6 +322,18 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     web: ["apps/web-app/src/features/activity/bill-detail.tsx"],
     status: "matched",
     allowedDifferences: {
+      CardHeader:
+        "drawn by the hero and the blocks Finito splits the bill detail into: bill-detail-facts, -payments and -history (design/0010)",
+      CardTitle:
+        "drawn by the hero and the blocks Finito splits the bill detail into: bill-detail-facts, -payments and -history (design/0010)",
+      CardDescription:
+        "drawn by the hero and the blocks Finito splits the bill detail into: bill-detail-facts, -payments and -history (design/0010)",
+      CardAction:
+        "drawn by the hero and the blocks Finito splits the bill detail into: bill-detail-facts, -payments and -history (design/0010)",
+      DetailRow:
+        "drawn by the hero and the blocks Finito splits the bill detail into: bill-detail-facts, -payments and -history (design/0010)",
+      Separator:
+        "drawn by the hero and the blocks Finito splits the bill detail into: bill-detail-facts, -payments and -history (design/0010)",
       Badge:
         "drawn by BillStatusBadge, PaymentStatusBadge and EetSaleStatusLabel, which wrap web's Badge + class maps",
       CollisionAlert:
@@ -349,6 +361,16 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     ],
     status: "matched",
     allowedDifferences: {
+      DropdownMenu:
+        "DetailMenu, the ⋯ menu with Copy ID both detail screens draw in their header (design/0009, design/0010)",
+      DropdownMenuTrigger:
+        "DetailMenu, the ⋯ menu with Copy ID both detail screens draw in their header (design/0009, design/0010)",
+      Button:
+        "DetailMenu, the ⋯ menu with Copy ID both detail screens draw in their header (design/0009, design/0010)",
+      DropdownMenuContent:
+        "DetailMenu, the ⋯ menu with Copy ID both detail screens draw in their header (design/0009, design/0010)",
+      DropdownMenuItem:
+        "DetailMenu, the ⋯ menu with Copy ID both detail screens draw in their header (design/0009, design/0010)",
       Collapsible: "Technical, web's PaymentDetailTechnical",
       CollapsibleContent: "Technical, web's PaymentDetailTechnical",
       CollapsibleTrigger: "Technical, web's PaymentDetailTechnical",
@@ -619,6 +641,47 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
         "the timeline and technical block that replace web's reconciliations (design/0009)",
       DetailRow:
         "the timeline and technical block that replace web's reconciliations (design/0009)",
+    },
+  },
+  {
+    native: "src/features/activity/bill-detail-facts.tsx",
+    web: [],
+    note: "the bill's facts list (table, opened, closed, device, EET, refunded), which Finito draws where web's summary card is (design/0010)",
+    status: "matched",
+    allowedDifferences: {
+      VerticalNav: "the facts list (design/0010)",
+    },
+  },
+  {
+    native: "src/features/activity/bill-detail-payments.tsx",
+    web: [],
+    note: "the bill's payments and items, which Finito draws as blocks of their own where web lists them in its cards (design/0010)",
+    status: "matched",
+    allowedDifferences: {
+      Card: "the payments and items blocks (design/0010)",
+      CardContent: "the payments and items blocks (design/0010)",
+      Separator: "the payments and items blocks (design/0010)",
+      DetailRow: "the payments and items blocks (design/0010)",
+      VerticalNavRow: "the payments and items blocks (design/0010)",
+    },
+  },
+  {
+    native: "src/features/activity/bill-detail-history.tsx",
+    web: [],
+    note: "the bill's timeline and its technical block, which web does not draw (design/0010)",
+    status: "matched",
+    allowedDifferences: {
+      Card: "the timeline and technical block (design/0010)",
+      CardContent: "the timeline and technical block (design/0010)",
+      Timeline: "the timeline and technical block (design/0010)",
+      TimelineItem: "the timeline and technical block (design/0010)",
+      TimelineHeader: "the timeline and technical block (design/0010)",
+      TimelineDate: "the timeline and technical block (design/0010)",
+      TimelineTitle: "the timeline and technical block (design/0010)",
+      TimelineIndicator: "the timeline and technical block (design/0010)",
+      TimelineSeparator: "the timeline and technical block (design/0010)",
+      TimelineContent: "the timeline and technical block (design/0010)",
+      DetailRow: "the timeline and technical block (design/0010)",
     },
   },
   {

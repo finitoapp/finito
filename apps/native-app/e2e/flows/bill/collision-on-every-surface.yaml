@@ -17,7 +17,7 @@ tags: [bill]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: activity/bills/${output.billId}
-      TEXT: ${output.t["billDetail.title"]}
+      TEXT: '${output.tv("bill.list.label", { number: "\\d+" })}'
 - assertVisible: ${output.t["bill.collision.title"]}
 - assertVisible: ${output.t["bill.collision.description"]}
 # The bill screen shows it with the total and links to the funding payment's
@@ -50,5 +50,5 @@ tags: [bill]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: bill?billId=${output.billId}
-      TEXT: ${output.t["billDetail.title"]}
+      TEXT: '${output.tv("bill.list.label", { number: "\\d+" })}'
 - assertNotVisible: ${output.t["bill.collision.title"]}

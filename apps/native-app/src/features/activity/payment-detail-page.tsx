@@ -7,7 +7,7 @@ import {
   paymentMethodLabelKey,
   paymentStatusLabelKey,
 } from "@payky/app-shared/activity-labels"
-import { formatDateTime, formatTime } from "@payky/app-shared/format-date"
+import { formatTime } from "@payky/app-shared/format-date"
 import { useNow } from "@payky/app-shared/use-now"
 import {
   paymentDetailQuery,
@@ -19,28 +19,20 @@ import {
   type NonNegativeInteger,
   TimestampMs,
 } from "@payky/core/modules/shared/schema"
-import { isSameDay } from "date-fns"
 import { router, useLocalSearchParams } from "expo-router"
-import Copy from "lucide-react-native/icons/copy"
-import Ellipsis from "lucide-react-native/icons/ellipsis"
 import Trash2 from "lucide-react-native/icons/trash-2"
 import Undo2 from "lucide-react-native/icons/undo-2"
-import { type ReactNode, Suspense, useMemo } from "react"
+import { Suspense, useMemo } from "react"
 import { Text, XStack, YStack } from "tamagui"
 import { AmountFigure } from "../../components/amount-figure.tsx"
 import { CollisionAlert } from "../../components/collision-alert.tsx"
 import { NotFoundCard } from "../../components/not-found-card.tsx"
-import { screenPaddingX } from "../../components/screen.tsx"
 import { Button } from "../../components/ui/button.tsx"
 import {
-  DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
 } from "../../components/ui/dropdown-menu.tsx"
 import { Skeleton } from "../../components/ui/skeleton.tsx"
-import { useCopyToClipboard } from "../../hooks/use-copy-to-clipboard.ts"
 import { useEetLogOwnerId } from "../../hooks/use-eet-log-owner-id.ts"
 import {
   useEvoluQuery,
@@ -50,7 +42,12 @@ import { usePreloadPaymentWait } from "../../hooks/use-preload-payment-wait.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney, formatMoneyParts } from "../../lib/format-money.ts"
 import { fontSize, radius } from "../../theme/tokens.ts"
-import { DetailScreen } from "./detail-parts.tsx"
+import {
+  DetailFooter,
+  DetailMenu,
+  DetailScreen,
+  formatDetailWhen,
+} from "./detail-parts.tsx"
 import { PaymentClosing } from "./payment-closing.tsx"
 import { usePaymentDelete } from "./payment-delete-button.tsx"
 import {
@@ -166,7 +163,7 @@ function PaymentDetail({ paymentId }: { readonly paymentId: PaymentId }) {
 
   const footer =
     status === "pending" ? (
-      <PaymentFooter>
+      <DetailFooter>
         <Button
           size="lg"
           w="100%"
@@ -179,7 +176,7 @@ function PaymentDetail({ paymentId }: { readonly paymentId: PaymentId }) {
             })
           }}
         />
-      </PaymentFooter>
+      </DetailFooter>
     ) : status === "paid" &&
       !hasCancellationCollision &&
       !hasExcessSettlementCollision ? (
@@ -333,10 +330,7 @@ function PaymentHero({
     { value: payment.amount, currency: payment.currency },
     locale
   )
-  const when = (value: Date) =>
-    isSameDay(value, now)
-      ? t("paymentDetail.hero.today", { time: formatTime(value, locale) })
-      : formatDateTime(value, locale)
+  const when = (value: Date) => formatDetailWhen(value, now, t, locale)
   const money = (value: NonNegativeInteger) =>
     formatMoney({ value, currency: payment.currency }, locale)
 
@@ -402,53 +396,20 @@ function PaymentHero({
 /** The header's ⋯ menu: copying the payment's id, and deleting the payment while it may be. */
 function PaymentMenu({ paymentId }: { readonly paymentId: PaymentId }) {
   const { t } = useTranslation()
-  const copy = useCopyToClipboard()
   const { canDelete, remove } = usePaymentDelete(paymentId)
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="icon"
-            iconStart={Ellipsis}
-            aria-label={t("paymentDetail.menu.more")}
-          />
-        }
-      />
-      <DropdownMenuContent align="end">
+    <DetailMenu id={paymentId}>
+      {canDelete ? <DropdownMenuSeparator /> : null}
+      {canDelete ? (
         <DropdownMenuItem
-          icon={Copy}
-          onPress={() =>
-            void copy(paymentId, {
-              copied: t("paymentDetail.copied"),
-              failed: t("paymentDetail.copyError"),
-            })
-          }
+          variant="destructive"
+          icon={Trash2}
+          onPress={() => void remove()}
         >
-          {t("paymentDetail.menu.copyId")}
+          {t("paymentDetail.delete")}
         </DropdownMenuItem>
-        {canDelete ? <DropdownMenuSeparator /> : null}
-        {canDelete ? (
-          <DropdownMenuItem
-            variant="destructive"
-            icon={Trash2}
-            onPress={() => void remove()}
-          >
-            {t("paymentDetail.delete")}
-          </DropdownMenuItem>
-        ) : null}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
-}
-
-/** The bar pinned under the detail, holding its one main action. */
-function PaymentFooter({ children }: { readonly children: ReactNode }) {
-  return (
-    <YStack px={screenPaddingX} pt={12} pb={16}>
-      {children}
-    </YStack>
+      ) : null}
+    </DetailMenu>
   )
 }
 
@@ -470,7 +431,7 @@ function PaymentRefundFooter({
   })
   if (!canStartRefund) return null
   return (
-    <PaymentFooter>
+    <DetailFooter>
       <Button
         size="lg"
         w="100%"
@@ -484,6 +445,6 @@ function PaymentRefundFooter({
           })
         }
       />
-    </PaymentFooter>
+    </DetailFooter>
   )
 }

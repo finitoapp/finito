@@ -8,7 +8,7 @@ tags: [activity-bills]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: activity/bills/${output.billId}
-      TEXT: ${output.t["billDetail.title"]}
+      TEXT: '${output.tv("bill.list.label", { number: "\\d+" })}'
 - assertVisible: ${output.t["bill.collision.title"]}
 - runFlow:
     file: ../../subflows/tap-label.yaml

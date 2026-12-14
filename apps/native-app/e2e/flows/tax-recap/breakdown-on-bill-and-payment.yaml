@@ -49,7 +49,7 @@ tags: [tax-recap]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: activity/bills/${output.billId}
-      TEXT: ${output.t["billDetail.title"]}
+      TEXT: '${output.tv("bill.list.label", { number: "\\d+" })}'
 - scrollUntilVisible:
     element: ${output.t["taxRecap.title"]}
 - assertVisible: Standard rate \(21%\)

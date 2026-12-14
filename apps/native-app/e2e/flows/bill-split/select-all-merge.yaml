@@ -36,5 +36,5 @@ tags: [bill-split]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: bill?billId=${output.billId}
-      TEXT: ${output.t["billDetail.title"]}
+      TEXT: '${output.tv("bill.list.label", { number: "\\d+" })}'
 - assertVisible: ${output.t["bill.status.canceled"]}

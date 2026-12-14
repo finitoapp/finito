@@ -133,7 +133,10 @@ const selectRefundSummaries = (
         .on("paymentLightningAddress.isDeleted", "is not", sqliteTrue)
     )
     .select((eb) => [
+      "refund.id",
       "refund.paymentId",
+      "refund.method",
+      "refund.refundedAt",
       "refund.amount",
       "refund.currency",
       "refund.isTip",

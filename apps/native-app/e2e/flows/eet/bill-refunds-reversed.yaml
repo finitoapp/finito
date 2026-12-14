@@ -143,6 +143,6 @@ tags: [eet]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: activity/bills/${output.billId}
-      TEXT: ${output.t["billDetail.title"]}
+      TEXT: '${output.tv("bill.list.label", { number: "\\d+" })}'
 - assertVisible: ${output.t["bill.status.closed"]}
 - assertVisible: '${output.tv("refund.state.full", { amount: "CZK.250" })}'
