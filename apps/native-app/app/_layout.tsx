@@ -31,6 +31,7 @@ import {
 import { AppErrorScreen } from "../src/components/app/app-error-screen.tsx"
 import { AppLoader } from "../src/components/app/app-loader.tsx"
 import { AppMigrations } from "../src/components/app/app-migrations.tsx"
+import { BannerSlot } from "../src/components/app/banner-slot.tsx"
 import { ConfirmHost } from "../src/components/app/confirm-host.tsx"
 import { DemoDataSeed } from "../src/components/app/demo-data-seed.tsx"
 import { DetailFrame } from "../src/components/app/detail-frame.tsx"
@@ -458,52 +459,55 @@ function ThemedStack({
               }
             >
               <View flex={1}>
-                {banner}
-                <XStack
-                  flex={1}
-                  gap={
-                    panes &&
-                    dialogWidth === undefined &&
-                    masterWidth === undefined
-                      ? paneGap
-                      : 0
-                  }
-                >
-                  {MasterPage === undefined ? null : (
-                    <View
-                      flex={
-                        masterWidth !== undefined
-                          ? undefined
-                          : dialogWidth === undefined
-                            ? 0.88
-                            : 1
-                      }
-                      w={masterWidth}
-                      shrink={masterWidth === undefined ? undefined : 0}
-                      // The two screens' side paddings would add up to twice
-                      // the gap the offer leaves to its catalog panel; the
-                      // list's own overlaps the offer's, so one is left.
-                      mr={
-                        masterWidth === undefined ? undefined : -screenPaddingX
-                      }
-                      minW={0}
-                    >
-                      <MasterPaneContext value={masterPath ?? null}>
-                        {/* Its own boundary: the root's queries must not blank the detail. */}
-                        <Suspense fallback={null}>
-                          <MasterPage />
-                        </Suspense>
-                      </MasterPaneContext>
-                    </View>
-                  )}
-                  <DetailFrame
-                    panes={panes}
-                    dialogWidth={dialogWidth}
-                    root={masterPath}
+                <BannerSlot banner={banner}>
+                  <XStack
+                    flex={1}
+                    gap={
+                      panes &&
+                      dialogWidth === undefined &&
+                      masterWidth === undefined
+                        ? paneGap
+                        : 0
+                    }
                   >
-                    {stack}
-                  </DetailFrame>
-                </XStack>
+                    {MasterPage === undefined ? null : (
+                      <View
+                        flex={
+                          masterWidth !== undefined
+                            ? undefined
+                            : dialogWidth === undefined
+                              ? 0.88
+                              : 1
+                        }
+                        w={masterWidth}
+                        shrink={masterWidth === undefined ? undefined : 0}
+                        // The two screens' side paddings would add up to twice
+                        // the gap the offer leaves to its catalog panel; the
+                        // list's own overlaps the offer's, so one is left.
+                        mr={
+                          masterWidth === undefined
+                            ? undefined
+                            : -screenPaddingX
+                        }
+                        minW={0}
+                      >
+                        <MasterPaneContext value={masterPath ?? null}>
+                          {/* Its own boundary: the root's queries must not blank the detail. */}
+                          <Suspense fallback={null}>
+                            <MasterPage />
+                          </Suspense>
+                        </MasterPaneContext>
+                      </View>
+                    )}
+                    <DetailFrame
+                      panes={panes}
+                      dialogWidth={dialogWidth}
+                      root={masterPath}
+                    >
+                      {stack}
+                    </DetailFrame>
+                  </XStack>
+                </BannerSlot>
               </View>
             </WebColumn>
           </View>

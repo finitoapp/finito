@@ -71,7 +71,7 @@ function UpdateBanner({ apply }: { readonly apply: () => void }) {
   const { t } = useTranslation()
   return (
     <SafeAreaView
-      edges={["top", "left", "right"]}
+      edges={["left", "right"]}
       style={{ paddingHorizontal: screenPaddingX, paddingTop: 8 }}
     >
       <Alert>

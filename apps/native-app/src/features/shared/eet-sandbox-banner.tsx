@@ -12,7 +12,7 @@ import { useEetSettings } from "./use-eet-settings.ts"
  * Web's `EetSandboxBanner`, mounted above every terminal screen while EET
  * reports to the playground, so nobody takes test receipts for reported
  * sales. Web overlays it and pads the viewport by its height; native lays it
- * out above the navigator, whose screens' safe areas then start below it.
+ * out above the navigator, in `BannerSlot`, which takes the top inset for it.
  */
 export function EetSandboxBanner() {
   const pathname = usePathname()
@@ -26,7 +26,7 @@ function SandboxBanner() {
   const theme = useTheme()
   return (
     <SafeAreaView
-      edges={["top", "left", "right"]}
+      edges={["left", "right"]}
       style={{ backgroundColor: theme.background.val, paddingHorizontal: 12 }}
     >
       <XStack
