@@ -2,11 +2,13 @@ import { type ReactNode, useEffect, useState } from "react"
 import { Animated, Easing, StyleSheet } from "react-native"
 import { useTheme, View } from "tamagui"
 import { isReduceMotionEnabled } from "../platform/reduce-motion.ts"
+import { cssLoops } from "../theme/css-loops.ts"
 import type { ThemeColor } from "../theme/themes.ts"
 
 /**
  * Web's looping status animations, on RN `Animated` with the native driver
- * like the effects in `components/motion.ts`, stopped on unmount and never
+ * like the effects in `components/motion.ts` (on the PWA as CSS,
+ * `theme/css-loops.ts`, which says why), stopped on unmount and never
  * started under reduced motion, as web's `motion-reduce:animate-none`:
  *
  * - `ping`, Tailwind's `animate-ping`: a ring behind the dot scales to 2×
@@ -56,18 +58,22 @@ const startLoop = (loop: StatusLoop, value: Animated.Value) => {
 
 /**
  * Runs `loop` on a value that rests at `rest` (0 for ping's progress, 1 for
- * pulse's opacity); `undefined` holds it at rest.
+ * pulse's opacity); `undefined` holds it at rest. On the PWA the value stays
+ * at rest and `css` is the loop's style instead.
  */
 function useStatusLoop(loop: StatusLoop | undefined) {
   const rest = loop === "pulse" ? 1 : 0
   const [value] = useState(() => new Animated.Value(rest))
   useEffect(() => {
     value.setValue(rest)
-    if (loop === undefined || isReduceMotionEnabled()) return
+    if (loop === undefined || cssLoops !== null || isReduceMotionEnabled())
+      return
     const animation = startLoop(loop, value)
     return () => animation.stop()
   }, [loop, rest, value])
-  return value
+  const css =
+    loop === undefined || isReduceMotionEnabled() ? null : cssLoops?.[loop]
+  return { value, css }
 }
 
 /**
@@ -83,7 +89,7 @@ export function PulseDot({
   readonly loop?: StatusLoop
 }) {
   const theme = useTheme()
-  const value = useStatusLoop(loop)
+  const { value, css } = useStatusLoop(loop)
   const backgroundColor = theme[color]?.val
   return (
     <View w={8} h={8} shrink={0}>
@@ -107,6 +113,7 @@ export function PulseDot({
                 },
               ],
             },
+            css,
           ]}
         />
       ) : null}
@@ -118,6 +125,7 @@ export function PulseDot({
             backgroundColor,
             opacity: loop === "pulse" ? value : 1,
           },
+          loop === "pulse" ? css : null,
         ]}
       />
     </View>
@@ -129,6 +137,6 @@ export function PulseDot({
  * NFC icon while the reader waits for a tap.
  */
 export function Pulsing({ children }: { readonly children: ReactNode }) {
-  const opacity = useStatusLoop("pulse")
-  return <Animated.View style={{ opacity }}>{children}</Animated.View>
+  const { value: opacity, css } = useStatusLoop("pulse")
+  return <Animated.View style={[{ opacity }, css]}>{children}</Animated.View>
 }
