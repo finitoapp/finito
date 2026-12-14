@@ -30,19 +30,24 @@ import { fontSize, fontWeight } from "../../theme/tokens.ts"
 
 /** The building blocks of the payment and bill detail screens. */
 
-/** Header and a scrolling column; `title` is already translated. */
+/**
+ * Header and a scrolling column; `title` is already translated. `footer`
+ * stays pinned under the column (`Screen`'s), for the screen's main action.
+ */
 export function DetailScreen({
   title,
   endAddon,
+  footer,
   children,
 }: {
   readonly title: string
   /** The header's trailing control. */
   readonly endAddon?: ReactNode
+  readonly footer?: ReactNode
   readonly children: ReactNode
 }) {
   return (
-    <Screen>
+    <Screen footer={footer}>
       <FadeHeader title={title} endAddon={endAddon} />
       {children}
     </Screen>

@@ -8,7 +8,7 @@ tags: [activity]
 - runFlow: ../../subflows/mark-cash-paid.yaml
 - tapOn: ${output.t["paymentWait.detail"]}
 - extendedWaitUntil:
-    visible: ${output.t["paymentDetail.title"]}
+    visible: '${output.tv("paymentDetail.number", { number: "\\d+" })}'
     timeout: 15000
 - assertVisible: ${output.t["payment.status.paid"]}
 - runFlow:
@@ -18,6 +18,6 @@ tags: [activity]
       TEXT: ${output.t["activity.title"]}
 - tapOn: ${output.t["payment.status.paid"]}
 - extendedWaitUntil:
-    visible: ${output.t["paymentDetail.title"]}
+    visible: '${output.tv("paymentDetail.number", { number: "\\d+" })}'
     timeout: 15000
 - assertVisible: ${output.t["payment.status.paid"]}

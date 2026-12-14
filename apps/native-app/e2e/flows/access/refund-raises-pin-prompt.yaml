@@ -22,7 +22,7 @@ tags: [access]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: activity/${output.paymentId}
-      TEXT: ${output.t["paymentDetail.title"]}
+      TEXT: '${output.tv("paymentDetail.number", { number: "\\d+" })}'
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:

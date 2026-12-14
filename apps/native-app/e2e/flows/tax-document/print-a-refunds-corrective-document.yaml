@@ -59,7 +59,7 @@ tags: [tax-document, receipt-printer]
 - runFlow: ../../subflows/read-ids.yaml
 - openLink: "${BASE_URL}e2e/fake?receiptPrinter=paired&printLog=keep&next=/activity/${output.paymentId}"
 - extendedWaitUntil:
-    visible: ${output.t["paymentDetail.title"]}
+    visible: '${output.tv("paymentDetail.number", { number: "\\d+" })}'
     timeout: 30000
 - runFlow:
     file: ../../subflows/scroll-to-label.yaml

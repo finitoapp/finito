@@ -761,7 +761,12 @@ async function waitForPaymentDetail(
   language: DocumentationLanguage
 ): Promise<void> {
   await page
-    .getByRole("heading", { name: translate(language, "paymentDetail.title") })
+    .getByRole("heading", {
+      name: new RegExp(
+        `^${escapeRegExp(translate(language, "paymentDetail.number")).replace(escapeRegExp("{number}"), "\\d+")}$`,
+        "u"
+      ),
+    })
     .first()
     .waitFor()
   await page.getByTestId("payment-detail-card").waitFor()

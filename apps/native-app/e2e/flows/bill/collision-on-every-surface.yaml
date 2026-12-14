@@ -33,7 +33,7 @@ tags: [bill]
     env:
       LABEL: ${output.t["bill.collision.viewPayment"]}
 - extendedWaitUntil:
-    visible: ${output.t["paymentDetail.title"]}
+    visible: '${output.tv("paymentDetail.number", { number: "\\d+" })}'
     timeout: 15000
 - assertVisible: ${output.t["bill.collision.title"]}
 # Resolving it from the payment detail closes the bill.

@@ -30,7 +30,6 @@ import { useQuery } from "@tanstack/react-query"
 import { router } from "expo-router"
 import { useAtomValue } from "jotai"
 import RotateCw from "lucide-react-native/icons/rotate-cw"
-import Undo2 from "lucide-react-native/icons/undo-2"
 import { useState } from "react"
 import { ActivityIndicator } from "react-native"
 import { Text, XStack, YStack } from "tamagui"
@@ -63,11 +62,10 @@ import {
 
 /**
  * Native counterpart of web's `PaymentDetailRefunds`: the refunds already
- * recorded (refund/0001), each a link to its detail, the refunds to the card
- * a terminal has not settled, and one button that opens the refund screen
- * (`RefundPage`) whenever anything is left to refund and no refund to the
- * card is running. What is left comes from `usePaymentRefundState`
- * (refund/0014, 0004, 0005).
+ * recorded (refund/0001), each a link to its detail, and the refunds to the
+ * card a terminal has not settled. What is left to refund comes from
+ * `usePaymentRefundState` (refund/0014, 0004, 0005); the button that opens
+ * the refund screen sits in the detail's footer (`usePaymentCanStartRefund`).
  */
 export function PaymentRefunds({
   payment,
@@ -83,32 +81,14 @@ export function PaymentRefunds({
 }) {
   const { t } = useTranslation()
   const locale = useLocale()
-  const {
-    refunds,
-    availability,
-    qerkoAttempts,
-    switchioAttempts,
-    options,
-    cardAttemptRunning,
-  } = usePaymentRefundState({ payment, excess, isPaid, paymentMethodKinds })
+  const { refunds, availability, qerkoAttempts, switchioAttempts } =
+    usePaymentRefundState({ payment, excess, isPaid, paymentMethodKinds })
   const reversals = useEvoluQuery(eetReversalsByPaymentIdQuery(payment.id)).data
   const money = (value: NonNegativeInteger) =>
     formatMoney({ value, currency: payment.currency }, locale)
-  const canStartRefund = options.choices.length > 0 && !cardAttemptRunning
 
-  if (
-    refunds.length === 0 &&
-    qerkoAttempts.length === 0 &&
-    switchioAttempts.length === 0 &&
-    !canStartRefund
-  ) {
-    return null
-  }
-
-  const refundActions =
-    qerkoAttempts.length > 0 ||
-    switchioAttempts.length > 0 ||
-    canStartRefund ? (
+  const refundAttempts =
+    qerkoAttempts.length > 0 || switchioAttempts.length > 0 ? (
       <YStack gap={8}>
         {qerkoAttempts.map((attempt) => (
           <QerkoRefundAttempt
@@ -124,24 +104,10 @@ export function PaymentRefunds({
             formatMinor={money}
           />
         ))}
-        {canStartRefund ? (
-          <Button
-            variant="outline"
-            h={48}
-            iconStart={Undo2}
-            label={t("paymentDetail.refunds.action")}
-            onPress={() =>
-              router.push({
-                pathname: "/activity/[paymentId]/refund",
-                params: { paymentId: payment.id },
-              })
-            }
-          />
-        ) : null}
       </YStack>
     ) : null
 
-  if (refunds.length === 0) return refundActions
+  if (refunds.length === 0) return refundAttempts
 
   return (
     <Card testID="payment-detail-refunds">
@@ -170,10 +136,33 @@ export function PaymentRefunds({
             />
           ))}
         </YStack>
-        {refundActions}
+        {refundAttempts}
       </CardContent>
     </Card>
   )
+}
+
+/**
+ * Whether the refund screen has anything to start for a paid payment:
+ * something is left to refund and no refund to the card is running. The
+ * payment detail's footer offers "Refund money" by it.
+ */
+export function usePaymentCanStartRefund({
+  payment,
+  excess,
+  paymentMethodKinds,
+}: {
+  readonly payment: RefundablePayment
+  readonly excess: NonNegativeInteger
+  readonly paymentMethodKinds: ReadonlyArray<string>
+}): boolean {
+  const { options, cardAttemptRunning } = usePaymentRefundState({
+    payment,
+    excess,
+    isPaid: true,
+    paymentMethodKinds,
+  })
+  return options.choices.length > 0 && !cardAttemptRunning
 }
 
 type PaymentRefundRow = InferRow<ReturnType<typeof refundsByPaymentIdQuery>>

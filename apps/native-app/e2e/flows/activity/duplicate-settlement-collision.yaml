@@ -16,7 +16,7 @@ tags: [activity]
 - runFlow:
     file: ../../subflows/reopen-payment.yaml
     env:
-      TEXT: ${output.t["paymentDetail.title"]}
+      TEXT: '${output.tv("paymentDetail.number", { number: "\\d+" })}'
 # A paid payment's own page hands it to its activity detail.
 - assertVisible: ${output.t["paymentDetail.excessCollision.title"]}
 - runFlow:
