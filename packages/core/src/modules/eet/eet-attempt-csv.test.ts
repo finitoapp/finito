@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest"
 
-import { TimestampMs } from "../shared/schema.ts"
+import { NumberingCodeIndex } from "../shared/numbering.ts"
+import { DateStringSchema, TimestampMs } from "../shared/schema.ts"
 import {
   type EetAttemptCsvRow,
   eetAttemptsCsvFileName,
@@ -14,6 +15,8 @@ const reversal: EetAttemptCsvRow = {
   startedAt: Date.UTC(2026, 11, 1, 8, 0, 0),
   finishedAt: Date.UTC(2026, 11, 1, 8, 0, 1, 250),
   paymentSerialNumber: 42,
+  paymentCodeIndex: NumberingCodeIndex(2),
+  paymentNumberDate: DateStringSchema.decode("2026-12-01"),
   paymentId: "payment-1",
   refundId: "refund-1",
   deviceId: "device-1",
@@ -46,6 +49,8 @@ const unfinished: EetAttemptCsvRow = {
   unanswered: null,
   finishedAt: null,
   deviceName: null,
+  paymentCodeIndex: null,
+  paymentNumberDate: null,
   refundId: null,
   errorType: null,
   errorCode: null,
@@ -61,7 +66,7 @@ describe("formatEetAttemptsCsv", () => {
     expect(csv.startsWith("﻿")).toBe(true)
     expect(csv.slice(1).split("\r\n")).toEqual([
       "sent_at;finished_at;duration_ms;kind;outcome;unanswered;payment_number;payment_id;refund_id;device;environment;prvni_zaslani;celk_trzba;currency;dat_trzby;eic_popl;id_jednotky;id_pokl;porad_cis;uuid_zpravy;pok;dat_prij;test;error_type;error_code;error_message;warnings",
-      '2026-12-01T08:00:00.000Z;2026-12-01T08:00:01.250Z;1250;reversal;rejected;false;42;payment-1;refund-1;"Bar; terasa";production;true;-250.00;CZK;2026-12-01T09:00:00+01:00;CZ1234567890;24;device-1;refund-1;a5f1e3b0-0000-4000-8000-000000000001;;;;EetErrorCode;6;"Chybný ""id_provoz""\nřádek 2";',
+      '2026-12-01T08:00:00.000Z;2026-12-01T08:00:01.250Z;1250;reversal;rejected;false;261201-B-42;payment-1;refund-1;"Bar; terasa";production;true;-250.00;CZK;2026-12-01T09:00:00+01:00;CZ1234567890;24;device-1;refund-1;a5f1e3b0-0000-4000-8000-000000000001;;;;EetErrorCode;6;"Chybný ""id_provoz""\nřádek 2";',
       "2026-12-01T08:00:00.000Z;;;sale;;;42;payment-1;;device-1;production;true;-250.00;CZK;2026-12-01T09:00:00+01:00;CZ1234567890;24;device-1;refund-1;a5f1e3b0-0000-4000-8000-000000000001;;;;;;;",
       "",
     ])

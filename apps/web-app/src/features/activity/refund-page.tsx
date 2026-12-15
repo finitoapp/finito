@@ -27,6 +27,7 @@ import {
 } from "@payky/core/modules/payment/payment-queries"
 import { PaymentId } from "@payky/core/modules/payment/payment-types"
 import { paymentNumberByPaymentIdQuery } from "@payky/core/modules/payment-number/payment-number-queries"
+import { formatPaymentNumber } from "@payky/core/modules/payment-number/payment-number-utils"
 import {
   type RefundLineInput,
   refundPayment,
@@ -173,7 +174,9 @@ function RefundScreen({
   return (
     <RefundForm
       payment={payment}
-      paymentNumber={paymentNumber?.serialNumber ?? null}
+      paymentNumber={
+        paymentNumber === undefined ? null : formatPaymentNumber(paymentNumber)
+      }
       excess={excess}
       isPaid={status === "paid"}
       paymentMethodKinds={paymentMethodKinds}
@@ -229,7 +232,8 @@ function RefundForm({
   initialChoice,
 }: {
   readonly payment: RefundablePayment
-  readonly paymentNumber: number | null
+  /** As staff reads it, `261215-A-17` (payment/0039). */
+  readonly paymentNumber: string | null
   readonly excess: NonNegativeInteger
   readonly isPaid: boolean
   readonly paymentMethodKinds: ReadonlyArray<string>

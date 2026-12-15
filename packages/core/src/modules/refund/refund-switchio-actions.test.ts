@@ -109,6 +109,7 @@ const setup = async ({
   const clock = createTestDateDep()
   const deps = {
     ...evoluTestDeps(evolu),
+    ...testEvolu.deviceAccount,
     ...clock,
     uuid: {
       create: () =>

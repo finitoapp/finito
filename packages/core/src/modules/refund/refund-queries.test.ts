@@ -34,7 +34,11 @@ import {
 const setup = async () => {
   const testEvolu = await createEvoluTest()
   const { evolu } = testEvolu
-  const deps = { ...evoluTestDeps(evolu), ...createTestDateDep() }
+  const deps = {
+    ...evoluTestDeps(evolu),
+    ...testEvolu.deviceAccount,
+    ...createTestDateDep(),
+  }
   const run = testCreateRun(deps)
   const { cashRegisterAccountId } = await createPaymentAccounts(deps)
   const deviceId = createRowId<"Device">()

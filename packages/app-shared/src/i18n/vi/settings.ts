@@ -1346,57 +1346,47 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.paymentAccounts.status.missingIban":
     "Thêm tài khoản ngân hàng để bật",
   "settings.paymentAccounts.title": "Phương thức thanh toán",
-  "settings.paymentNumberSeries.day.default.description":
-    "Đưa ngày hai chữ số vào số thanh toán",
-  "settings.paymentNumberSeries.day.default.title": "Hiện ngày",
-  "settings.paymentNumberSeries.day.hidden.description":
-    "Không đưa ngày vào số thanh toán",
-  "settings.paymentNumberSeries.day.hidden.title": "Ẩn ngày",
-  "settings.paymentNumberSeries.day.label": "Định dạng ngày",
-  "settings.paymentNumberSeries.description":
-    "Thiết lập cách tạo số thanh toán",
-  "settings.paymentNumberSeries.form.description":
-    "Các giá trị này xác định dãy số thanh toán cố định mà máy thu tiền dùng.",
-  "settings.paymentNumberSeries.form.title": "Định dạng dãy số",
-  "settings.paymentNumberSeries.lastNumber.date.description":
-    "Ngày mốc quyết định khoản thanh toán tiếp theo tiếp tục hay bắt đầu lại dãy số. Để trống để bắt đầu lại ở khoản tiếp theo.",
-  "settings.paymentNumberSeries.lastNumber.date.invalid": "Nhập ngày hợp lệ.",
-  "settings.paymentNumberSeries.lastNumber.date.label": "Ngày mốc",
-  "settings.paymentNumberSeries.lastNumber.description":
-    "Ghi đè số thứ tự đã dùng gần nhất. Số thanh toán tiếp theo sẽ tiếp tục từ giá trị này.",
-  "settings.paymentNumberSeries.lastNumber.serialNumber.description":
-    "Số thứ tự đã dùng gần nhất. Ví dụ, nhập 499 nếu khoản tiếp theo cần dùng 500.",
-  "settings.paymentNumberSeries.lastNumber.serialNumber.invalid":
-    "Nhập 0 hoặc số nguyên dương.",
-  "settings.paymentNumberSeries.lastNumber.serialNumber.label":
-    "Số thứ tự gần nhất",
-  "settings.paymentNumberSeries.lastNumber.title": "Số đã dùng gần nhất",
-  "settings.paymentNumberSeries.month.default.description":
-    "Đưa tháng hai chữ số vào số thanh toán",
-  "settings.paymentNumberSeries.month.default.title": "Hiện tháng",
-  "settings.paymentNumberSeries.month.hidden.description":
-    "Không đưa tháng vào số thanh toán",
-  "settings.paymentNumberSeries.month.hidden.title": "Ẩn tháng",
-  "settings.paymentNumberSeries.month.label": "Định dạng tháng",
-  "settings.paymentNumberSeries.prefix.description":
-    "Tiền tố tùy chọn thêm trước số thanh toán.",
-  "settings.paymentNumberSeries.prefix.invalid":
-    "Nhập tiền tố tối đa 255 ký tự.",
-  "settings.paymentNumberSeries.prefix.label": "Tiền tố",
-  "settings.paymentNumberSeries.serialNumberDigits.description":
-    "Số chữ số tối thiểu của phần số thứ tự tăng dần.",
-  "settings.paymentNumberSeries.serialNumberDigits.invalid":
-    "Nhập số nguyên lớn hơn 0.",
-  "settings.paymentNumberSeries.serialNumberDigits.label":
-    "Số chữ số của số thứ tự",
-  "settings.paymentNumberSeries.title": "Dãy số thanh toán",
-  "settings.paymentNumberSeries.year.default.description":
-    "Đưa năm bốn chữ số vào số thanh toán",
-  "settings.paymentNumberSeries.year.default.title": "Năm đầy đủ",
-  "settings.paymentNumberSeries.year.label": "Định dạng năm",
-  "settings.paymentNumberSeries.year.short.description":
-    "Đưa năm hai chữ số vào số thanh toán",
-  "settings.paymentNumberSeries.year.short.title": "Năm rút gọn",
+  "settings.documentNumbering.codes.thisDevice": "{device} (thiết bị này)",
+  "settings.documentNumbering.codes.title": "Mã của các thiết bị",
+  "settings.documentNumbering.codes.unnamed": "Thiết bị chưa đặt tên",
+  "settings.documentNumbering.collision.description":
+    "{devices} đánh số dưới cùng một mã, nên có thể cấp một số hai lần. Hãy cấp mã mới cho thiết bị này.",
+  "settings.documentNumbering.collision.takeNew": "Nhận mã mới",
+  "settings.documentNumbering.collision.title": "Nhiều thiết bị dùng mã {code}",
+  "settings.documentNumbering.description":
+    "Mã của thiết bị này và định dạng số chứng từ",
+  "settings.documentNumbering.digits.description":
+    "Số chữ số của số thứ tự ở cuối, từ 1 đến 12.",
+  "settings.documentNumbering.digits.invalid":
+    "Nhập một số nguyên từ 1 đến 12.",
+  "settings.documentNumbering.digits.label": "Số chữ số thứ tự",
+  "settings.documentNumbering.format.footnote":
+    "Hãy đổi định dạng vào ngày 1 tháng 1: kế toán xem mỗi định dạng là một dãy số mới.",
+  "settings.documentNumbering.format.sample": "Ví dụ về số chứng từ: {number}",
+  "settings.documentNumbering.format.title": "Định dạng số chứng từ",
+  "settings.documentNumbering.reset.label": "Bắt đầu lại dãy số",
+  "settings.documentNumbering.reset.yearly": "Hằng năm",
+  "settings.documentNumbering.reset.monthly": "Hằng tháng",
+  "settings.documentNumbering.reset.daily": "Hằng ngày",
+  "settings.documentNumbering.reset.yearlyDescription": "Số chứng từ gồm năm",
+  "settings.documentNumbering.reset.monthlyDescription":
+    "Số chứng từ gồm năm và tháng",
+  "settings.documentNumbering.reset.dailyDescription":
+    "Số chứng từ gồm năm, tháng và ngày",
+  "settings.documentNumbering.thisDevice.code": "Mã",
+  "settings.documentNumbering.thisDevice.footnote":
+    "Mỗi thiết bị có dãy số riêng. Trước khi bán hàng ngoại tuyến, hãy kiểm tra xem các thiết bị có mã khác nhau không.",
+  "settings.documentNumbering.thisDevice.none":
+    "Được cấp khi tạo thanh toán hoặc phát hành chứng từ đầu tiên",
+  "settings.documentNumbering.thisDevice.title": "Thiết bị này",
+  "settings.documentNumbering.title": "Đánh số chứng từ",
+  "settings.documentNumbering.year.default.description":
+    "Thêm năm đủ bốn chữ số vào số chứng từ",
+  "settings.documentNumbering.year.default.title": "Năm đầy đủ",
+  "settings.documentNumbering.year.label": "Năm",
+  "settings.documentNumbering.year.short.description":
+    "Thêm năm rút gọn hai chữ số vào số chứng từ",
+  "settings.documentNumbering.year.short.title": "Năm rút gọn",
   "settings.payments": "Thanh toán",
   "settings.privacy.errorReporting.description":
     "Gửi báo cáo sự cố và chi tiết lỗi để giúp sửa lỗi. Mặc định tắt — không có gì được gửi trừ khi bạn bật.",
@@ -1924,6 +1914,7 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "access.action.revealRecoveryPhrase": "Hiện cụm từ khôi phục",
   "access.action.deletePayment": "Xóa khoản thanh toán",
   "access.action.sendLogToSupport": "Gửi nhật ký cho bộ phận hỗ trợ",
+  "access.action.takeNumberingCode": "Cấp mã đánh số mới cho thiết bị này",
   "access.action.discardBill": "Hủy đơn",
   "access.action.enable": "Bật kiểm soát truy cập bằng mã PIN hiện tại",
   "access.action.finishBill": "Hoàn tất đơn không cần thanh toán",

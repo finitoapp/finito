@@ -15,6 +15,7 @@ import {
 } from "@payky/core/modules/payment/payment-queries"
 import { PaymentId } from "@payky/core/modules/payment/payment-types"
 import { paymentNumberByPaymentIdQuery } from "@payky/core/modules/payment-number/payment-number-queries"
+import { formatPaymentNumber } from "@payky/core/modules/payment-number/payment-number-utils"
 import {
   type NonNegativeInteger,
   TimestampMs,
@@ -141,7 +142,9 @@ function PaymentDetail({ paymentId }: { readonly paymentId: PaymentId }) {
   const title =
     paymentNumber === undefined
       ? t("paymentDetail.title")
-      : t("paymentDetail.number", { number: paymentNumber.serialNumber })
+      : t("paymentDetail.number", {
+          number: formatPaymentNumber(paymentNumber),
+        })
 
   // A deleted or never-synced id: the same page, not an error.
   if (payment === undefined)

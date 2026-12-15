@@ -24,7 +24,6 @@ import {
   LifeBuoy,
   MonitorSmartphone,
   Percent,
-  ReceiptText,
   Server,
   ShieldCheck,
   Sparkles,
@@ -177,12 +176,6 @@ export function SettingsPage() {
         title: "settings.taxRates.title",
         description: "settings.taxRates.nav.description",
         to: "/settings/tax-rates",
-      },
-      {
-        icon: ReceiptText,
-        title: "settings.paymentNumberSeries.title",
-        description: "settings.paymentNumberSeries.description",
-        to: "/settings/payment-number-series",
       },
       {
         icon: Stamp,

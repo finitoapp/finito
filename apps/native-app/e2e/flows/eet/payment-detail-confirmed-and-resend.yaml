@@ -18,7 +18,7 @@ tags: [eet]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: activity/${output.paymentId}
-      TEXT: '${output.tv("paymentDetail.number", { number: "\\d+" })}'
+      TEXT: '${output.tv("paymentDetail.number", { number: "(\\d{6}-)?([A-Z]+-)?\\d+" })}'
 # A confirmed sale has no card of its own: the timeline shows it.
 - scrollUntilVisible:
     element: ${output.t["paymentDetail.history.eetConfirmed"]}
@@ -33,7 +33,7 @@ tags: [eet]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: activity/${output.paymentId}
-      TEXT: '${output.tv("paymentDetail.number", { number: "\\d+" })}'
+      TEXT: '${output.tv("paymentDetail.number", { number: "(\\d{6}-)?([A-Z]+-)?\\d+" })}'
 - scrollUntilVisible:
     element: ${output.t["paymentDetail.eet.amount"]}
 - extendedWaitUntil:

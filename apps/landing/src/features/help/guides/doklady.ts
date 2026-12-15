@@ -10,8 +10,9 @@ const enText = appTexts("en")
 /** Tax documents: receipts, invoices and corrective documents. */
 export const doklady: HelpGuide = {
   category: "eet",
-  updated: "2026-12-10",
+  updated: "2026-12-15",
   related: [
+    "cislovani-dokladu",
     "vraceni-penez",
     "tiskarna-uctenek",
     "polozky-a-dph",
@@ -118,7 +119,7 @@ export const doklady: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `Doklady mají jednu číselnou řadu pro celý podnik, ve tvaru rok a pořadí, třeba 2027-000042. Každý rok začíná od 1. Číslo dokladu je jiné než číslo platby, to popisuje návod [Číslování plateb](cislovani-plateb).`,
+              text: `Každé zařízení vystavuje doklady ve vlastní číselné řadě pod svým kódem. Číslo je rok, kód zařízení a pořadí, třeba 2027-A-000042, a každý rok začíná od 1. Formát čísla, kódy zařízení a čísla plateb popisuje návod [Číslování dokladů](cislovani-dokladu).`,
             },
           ],
         },
@@ -416,7 +417,7 @@ export const doklady: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: "Doklady majú jeden číselný rad pre celý podnik, v tvare rok a poradie, napríklad 2027-000042. Každý rok začína od 1. Číslo dokladu je iné ako číslo platby, to opisuje návod [Číslovanie platieb](cislovani-plateb).",
+              text: "Každé zariadenie vystavuje doklady vo vlastnom číselnom rade pod svojím kódom. Číslo je rok, kód zariadenia a poradie, napríklad 2027-A-000042, a každý rok začína od 1. Formát čísla, kódy zariadení a čísla platieb opisuje návod [Číslovanie dokladov](cislovani-dokladu).",
             },
           ],
         },
@@ -714,7 +715,7 @@ export const doklady: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: "Documents have one number series for the whole business: the year and a serial, such as 2027-000042. Every year starts at 1. The document number is not the payment number; see [Payment numbering](cislovani-plateb) for that.",
+              text: "Each device issues documents in a number series of its own, under its code. A number is the year, the device's code and a serial, such as 2027-A-000042, and every year starts at 1. See [Document numbering](cislovani-dokladu) for the number's format, the devices' codes and payment numbers.",
             },
           ],
         },

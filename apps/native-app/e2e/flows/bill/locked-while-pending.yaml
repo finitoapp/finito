@@ -62,14 +62,14 @@ tags: [bill]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: payment/${output.paymentId}
-      TEXT: '${output.tv("paymentDetail.number", { number: "\\d+" })}'
+      TEXT: '${output.tv("paymentDetail.number", { number: "(\\d{6}-)?([A-Z]+-)?\\d+" })}'
 - assertVisible: ${output.t["payment.status.canceled"]}
 - assertNotVisible:
     id: payment-paid-panel
 # The redirect replaced the payment screen in history.
 - back
 - extendedWaitUntil:
-    notVisible: '${output.tv("paymentDetail.number", { number: "\\d+" })}'
+    notVisible: '${output.tv("paymentDetail.number", { number: "(\\d{6}-)?([A-Z]+-)?\\d+" })}'
     timeout: 10000
 - assertNotVisible: ${output.t["paymentWait.canceled"]}
 - runFlow:

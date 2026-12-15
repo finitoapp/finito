@@ -124,6 +124,7 @@ const setUp = async (fetch: typeof globalThis.fetch) => {
   const { evolu } = testEvolu
   const deps = {
     ...evoluTestDeps(evolu),
+    ...testEvolu.deviceAccount,
     ...createTestDateDep(new Date("2026-05-26T10:00:00.000Z")),
     console: testCreateConsole(),
     fetch,

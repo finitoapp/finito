@@ -63,9 +63,7 @@ describe("native route access", () => {
     expect(requiredPermission("/settings/receipts")).toBe("settings")
     expect(requiredPermission("/settings/receipts/setup")).toBe("admin")
     expect(requiredPermission("/settings/profile")).toBe("admin")
-    expect(requiredPermission("/settings/payment-number-series")).toBe(
-      "settings"
-    )
+    expect(requiredPermission("/settings/document-numbering")).toBe("settings")
   })
 
   it("keeps the EET advanced settings owner-only, as the EET settings", () => {
@@ -124,9 +122,7 @@ describe("native route access", () => {
     expect(requiredPermission("/settings/evolu-export")).toBe("admin")
     expect(requiredPermission("/settings/tax-rates")).toBe("settings")
     expect(requiredPermission("/settings/tips")).toBe("settings")
-    expect(requiredPermission("/settings/payment-number-series")).toBe(
-      "settings"
-    )
+    expect(requiredPermission("/settings/document-numbering")).toBe("settings")
     expect(requiredPermission("/settings/items")).toBe("catalog")
     expect(requiredPermission("/settings/items/new")).toBe("catalog")
     expect(requiredPermission("/settings/items/abc123")).toBe("catalog")

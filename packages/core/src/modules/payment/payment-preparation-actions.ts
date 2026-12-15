@@ -42,6 +42,7 @@ import {
 import { activeSparkAccountByIdQuery } from "../account/account-spark-queries.ts"
 import type { AccountId } from "../account/account-types.ts"
 import { CashuAmount } from "../cashu/cashu-types.ts"
+import type { PaymentNumberDeps } from "../payment-number/payment-number-actions.ts"
 import { paymentNumberByPaymentIdQuery } from "../payment-number/payment-number-queries.ts"
 import type { EvoluDep } from "../shared/evolu-deps.ts"
 import {
@@ -50,7 +51,6 @@ import {
 } from "../shared/evolu-utils.ts"
 import type { SparkSecret } from "../shared/key-derivation.ts"
 import { fiatMinorUnitsToSats } from "../shared/money.ts"
-import { getFirstOr } from "../shared/result.ts"
 import {
   type FiatCurrency,
   type NonEmptyString,
@@ -117,7 +117,7 @@ import {
   DEFAULT_LIGHTNING_INVOICE_EXPIRY_SECONDS,
 } from "./payment-status-utils.ts"
 import {
-  createSpecificSymbolFromDate,
+  createSpecificSymbol,
   createVariableSymbolFromSerialNumber,
 } from "./payment-symbol-utils.ts"
 import type { PaymentId } from "./payment-types.ts"
@@ -307,7 +307,7 @@ export const createPreparedPayment =
   }): Task<
     PaymentId,
     CreatePreparedPaymentError,
-    EvoluDep & EvoluOwnerDep & DateDep & SparkWalletDep & FetchDep & YadioApiDep
+    PaymentNumberDeps & DateDep & SparkWalletDep & FetchDep & YadioApiDep
   > =>
   async (run) => {
     if (!spark) {
@@ -507,13 +507,11 @@ const prepareIbanMethod =
     })
     if (!accountResult.ok) return accountResult
 
-    const paymentNumberResult = getFirstOr(
-      await run.deps.evolu.loadQuery(paymentNumberByPaymentIdQuery(paymentId)),
-      createPaymentNumberNotFoundError({ paymentId })
+    const [paymentNumber] = await run.deps.evolu.loadQuery(
+      paymentNumberByPaymentIdQuery(paymentId)
     )
-    if (!paymentNumberResult.ok) return paymentNumberResult
-
-    const paymentNumber = paymentNumberResult.value
+    if (paymentNumber === undefined || paymentNumber.date === null)
+      return err(createPaymentNumberNotFoundError({ paymentId }))
 
     return ok(
       removeUndefinedValues({
@@ -522,7 +520,10 @@ const prepareIbanMethod =
         variableSymbol: createVariableSymbolFromSerialNumber(
           paymentNumber.serialNumber
         ),
-        specificSymbol: createSpecificSymbolFromDate(paymentNumber.date),
+        specificSymbol: createSpecificSymbol(
+          paymentNumber.date,
+          paymentNumber.codeIndex
+        ),
       })
     )
   }

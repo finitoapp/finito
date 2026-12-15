@@ -70,6 +70,7 @@ export const createCashuTest = async ({
     evolu: appEvolu.evolu,
     evoluOwner: appEvolu.evolu.appOwner,
     deviceEvolu: device.deviceEvolu,
+    deviceAccountId,
     cashuShardStore,
     lockManager: testCreateLockManager(),
     fetch,

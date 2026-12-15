@@ -1,8 +1,10 @@
 import type { SqliteBoolean } from "@evolu/common"
 import { format } from "date-fns"
 
+import { formatPaymentNumber } from "../payment-number/payment-number-utils.ts"
 import { type CsvColumns, formatCsv } from "../shared/csv-utils.ts"
-import type { TimestampMs } from "../shared/schema.ts"
+import type { NumberingCodeIndex } from "../shared/numbering.ts"
+import type { DateString, TimestampMs } from "../shared/schema.ts"
 
 /**
  * One row of the EET log as `eetAttemptsExportQuery` reads it, for
@@ -15,6 +17,8 @@ export interface EetAttemptCsvRow {
   readonly startedAt: number
   readonly finishedAt: number | null
   readonly paymentSerialNumber: number | null
+  readonly paymentCodeIndex: NumberingCodeIndex | null
+  readonly paymentNumberDate: DateString | null
   readonly paymentId: string | null
   readonly refundId: string | null
   readonly deviceId: string
@@ -61,7 +65,15 @@ const columns: CsvColumns<EetAttemptCsvRow> = [
   ["kind", (row) => row.kind],
   ["outcome", (row) => row.outcome],
   ["unanswered", (row) => toBoolean(row.unanswered)],
-  ["payment_number", (row) => row.paymentSerialNumber],
+  [
+    "payment_number",
+    (row) =>
+      formatPaymentNumber({
+        date: row.paymentNumberDate,
+        codeIndex: row.paymentCodeIndex,
+        serialNumber: row.paymentSerialNumber,
+      }),
+  ],
   ["payment_id", (row) => row.paymentId],
   ["refund_id", (row) => row.refundId],
   ["device", (row) => row.deviceName ?? row.deviceId],

@@ -1,6 +1,5 @@
 import { sqliteTrue } from "@evolu/common"
 import { z } from "zod"
-
 import { jsonCodec } from "../../zod-utils.ts"
 import { calculateTaxRecap } from "../bill-line/bill-line-tax-utils.ts"
 import type { DeviceId } from "../device/device-types.ts"
@@ -11,6 +10,7 @@ import {
 } from "../payment/payment-cash-utils.ts"
 import { calculatePaymentBaseAmount } from "../payment/payment-tip-utils.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
+import { formatPaymentNumber } from "../payment-number/payment-number-utils.ts"
 import type { ReconciliationClaimId } from "../reconciliation-claim/reconciliation-claim-types.ts"
 import type { RefundId } from "../refund/refund-types.ts"
 import {
@@ -18,8 +18,11 @@ import {
   expectedCash,
   orderCurrencies,
 } from "../sales-stats/sales-stats-utils.ts"
+import type { NumberingCodeIndex } from "../shared/numbering.ts"
+import { nextSerial } from "../shared/numbering.ts"
 import {
   type Currency,
+  type DateString,
   type FiatCurrency,
   Integer,
   type PositiveInteger,
@@ -29,7 +32,6 @@ import {
   pragueDay,
   pragueYear,
 } from "../tax-document/tax-document-content-utils.ts"
-import { nextSerial } from "../tax-document/tax-document-number-utils.ts"
 import { derivePaymentSettlement } from "../tax-document/tax-document-settlement-utils.ts"
 import type { TaxDocumentContent } from "../tax-document/tax-document-types.ts"
 import {
@@ -78,6 +80,18 @@ import {
 
 export const ClosingContentJson = jsonCodec(ClosingContentSchema)
 export const ClosingEntryContentJson = jsonCodec(ClosingEntryContentSchema)
+
+/** A movement's payment number as an entry freezes it (payment/0039). */
+export const formattedPaymentNumberOf = (row: {
+  readonly paymentNumber: number | null
+  readonly paymentCodeIndex: NumberingCodeIndex | null
+  readonly paymentNumberDate: DateString | null
+}): string | null =>
+  formatPaymentNumber({
+    date: row.paymentNumberDate,
+    codeIndex: row.paymentCodeIndex,
+    serialNumber: row.paymentNumber,
+  })
 
 export const readClosingContent = (
   contentJson: string | null
@@ -409,6 +423,7 @@ const extraMoneyOf = (
       vat: [],
       documents: [],
       paymentNumber: payment.paymentNumber,
+      formattedPaymentNumber: formattedPaymentNumberOf(payment),
       deviceId,
       deviceName: deviceNameOf(deviceId, context),
       originalDocumentNumber: null,
@@ -475,6 +490,7 @@ const unresolvedMovements = (
         vat: [],
         documents: [],
         paymentNumber: payment.paymentNumber,
+        formattedPaymentNumber: formattedPaymentNumberOf(payment),
         deviceId,
         deviceName: deviceNameOf(deviceId, context),
         originalDocumentNumber: null,
@@ -584,6 +600,7 @@ export const paymentMovements = (
             ? []
             : [{ id: standingRow.id, number: document.number }],
         paymentNumber: payment.paymentNumber,
+        formattedPaymentNumber: formattedPaymentNumberOf(payment),
         deviceId,
         deviceName: deviceNameOf(deviceId, context),
         originalDocumentNumber: null,
@@ -701,6 +718,7 @@ export const refundMovement = (
         number: content.number,
       })),
       paymentNumber: refund.paymentNumber,
+      formattedPaymentNumber: formattedPaymentNumberOf(refund),
       deviceId: refund.deviceId,
       deviceName: deviceNameOf(refund.deviceId, context),
       originalDocumentNumber: document?.content.originalNumber ?? null,

@@ -17,6 +17,7 @@ import {
   derivePaymentStatus,
 } from "@payky/core/modules/payment/payment-status-utils"
 import type { PaymentStatus } from "@payky/core/modules/payment/payment-types"
+import { formatPaymentNumber } from "@payky/core/modules/payment-number/payment-number-utils"
 import {
   deriveRefundState,
   type PaymentRefundSummary,
@@ -203,13 +204,17 @@ export const paymentHistoryIssueLabels = (
 
 /**
  * The row's title: the bill it paid (its label, else its number), else the
- * payment's own sequential number, so rows can be told apart without
- * opening each one.
+ * payment's own number (`261215-A-17`, payment/0039), so rows can be told apart
+ * without opening each one.
  */
 export const resolvePaymentTitle = (
   item: Pick<
     PaymentHistoryRow,
-    "billLabel" | "billDisplayNumber" | "paymentSerialNumber"
+    | "billLabel"
+    | "billDisplayNumber"
+    | "paymentSerialNumber"
+    | "paymentCodeIndex"
+    | "paymentNumberDate"
   >,
   t: Translate
 ): string => {
@@ -218,7 +223,11 @@ export const resolvePaymentTitle = (
     return t("bill.list.label", { number: item.billDisplayNumber })
   if (item.paymentSerialNumber !== null)
     return t("paymentHistory.paymentNumber", {
-      number: item.paymentSerialNumber,
+      number: formatPaymentNumber({
+        date: item.paymentNumberDate,
+        codeIndex: item.paymentCodeIndex,
+        serialNumber: item.paymentSerialNumber,
+      }),
     })
   return t("paymentHistory.payment")
 }

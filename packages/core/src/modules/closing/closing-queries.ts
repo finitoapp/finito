@@ -389,6 +389,8 @@ const paymentMovementFacts = (db: AppDatabase, readFor: ClosingReadFor) =>
       "paymentQerkoTerminal.authorizationCode as qerkoAuthCode",
       "paymentQerkoTerminal.sequenceNumber as qerkoSequenceNumber",
       "paymentNumber.serialNumber as paymentNumber",
+      "paymentNumber.codeIndex as paymentCodeIndex",
+      "paymentNumber.date as paymentNumberDate",
       readForSql(readFor),
     ])
     .select((expression) => [
@@ -539,6 +541,8 @@ const refundMovementsOf = (readFor: ClosingReadFor) =>
           "refundCardSwitchio.authCode",
           "refundCardSwitchio.sequenceNumber",
           "paymentNumber.serialNumber as paymentNumber",
+          "paymentNumber.codeIndex as paymentCodeIndex",
+          "paymentNumber.date as paymentNumberDate",
           readForSql(readFor),
         ])
         .select((expression) => [

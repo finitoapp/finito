@@ -17,8 +17,8 @@ const issuedOnSql = kyselySql`json_extract("taxDocument"."contentJson", '$.issue
 /**
  * The documents issued from `fromDay` to `lastDay` (Prague days, both
  * included), with their payment's number and the closings whose entries
- * name them (closing/0007). The year narrows the scan through the series
- * index: a document's year is the Prague year of its issue.
+ * name them (closing/0007). The year narrows the scan through its own
+ * index (`taxDocument_year_serial`): a document's year is the Prague year of its issue.
  */
 export const exportDocumentsQuery = cacheQuery(
   (fromDay: string, lastDay: string) =>
@@ -35,6 +35,8 @@ export const exportDocumentsQuery = cacheQuery(
           "taxDocument.deviceId",
           "taxDocument.contentJson",
           "paymentNumber.serialNumber as paymentNumber",
+          "paymentNumber.codeIndex as paymentCodeIndex",
+          "paymentNumber.date as paymentNumberDate",
         ])
         .select((expression) => [
           evoluJsonArrayFrom(
@@ -152,6 +154,8 @@ export const bitcoinMovementsQuery = cacheQuery(
                 "payment.amount as paymentAmount",
                 "payment.currency as paymentCurrency",
                 "paymentNumber.serialNumber as paymentNumber",
+                "paymentNumber.codeIndex as paymentCodeIndex",
+                "paymentNumber.date as paymentNumberDate",
                 quotedAmountSatsSql({
                   kind: "accountTransaction.kind",
                   btc: "paymentBtc.amountSats",

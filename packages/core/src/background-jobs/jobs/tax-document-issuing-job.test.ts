@@ -77,6 +77,10 @@ import {
 } from "../../modules/shared/evolu-utils.ts"
 import { MasterKey } from "../../modules/shared/key-derivation.ts"
 import {
+  NumberingCodeIndex,
+  NumberingPeriod,
+} from "../../modules/shared/numbering.ts"
+import {
   NonEmptyString255,
   NonEmptyStringSchema,
   NonNegativeInteger,
@@ -98,14 +102,19 @@ import {
   loadDocumentsOverview,
   nameItems,
   replaceReceiptWithTaxDocument,
+  updateTaxDocumentNumberSeries,
 } from "../../modules/tax-document/tax-document-actions.ts"
 import { pragueDay } from "../../modules/tax-document/tax-document-content-utils.ts"
 import { holdingsOf } from "../../modules/tax-document/tax-document-holding-utils.ts"
 import type { ChosenGeneralItem } from "../../modules/tax-document/tax-document-line-utils.ts"
-import { createTaxDocumentId } from "../../modules/tax-document/tax-document-number-utils.ts"
+import {
+  createTaxDocumentId,
+  type TaxDocumentNumberFormat,
+} from "../../modules/tax-document/tax-document-number-utils.ts"
 import {
   documentHintsToWriteQuery,
   paymentDocumentFactsQuery,
+  taxDocumentNumberSeriesQuery,
   taxDocumentsByPaymentIdQuery,
   taxDocumentTriggerQuery,
   twiceCorrectedDocumentsQuery,
@@ -184,10 +193,11 @@ const jobDepsOf = (
     readonly seenDue?: SeenDueDocumentsStore | undefined
   }
 ): AppBackgroundJobContext => ({
-  ...deviceAccount,
   ...testJobStoreDeps(),
   ...createSeenDueDocumentsDep(seenDue),
   ...context.deps,
+  // After the context's deps, which carry a device database of their own.
+  ...deviceAccount,
   ...createQerkoApiDep({ posId: "test" }),
   ...createQerkoSocketDep(),
   ...createQerkoConnectionStatusDep(),
@@ -337,7 +347,7 @@ describe("tax document issuing job: who issues", () => {
           serial: 1,
           content: {
             kind: "receipt",
-            number: "2026-000001",
+            number: "2026-A-000001",
             goodsTotal: 6_500,
             paymentMethod: "cash",
           },
@@ -694,29 +704,160 @@ describe("tax document issuing job: where documents are issued", () => {
 })
 
 describe("tax document issuing job: numbers", () => {
-  test("two devices number from one series", async () => {
+  test("two devices number in a series each", async () => {
     await using context = await createEetTestContext()
     await switchDocumentsOn(context)
     await using _till = await startJob(context)
     await using _tablet = await startJob(context, { deviceId: tablet })
 
     const onTill = await createTestPayment(context, { amount: 6_500 })
+    const alsoOnTill = await createTestPayment(context, { amount: 7_500 })
     const onTablet = await createTestPayment(context, {
       deviceId: tablet,
       amount: 6_500,
     })
     await settleInCash(context, onTill)
     await expect.poll(() => documentsOf(context, onTill)).toHaveLength(1)
+    await settleInCash(context, alsoOnTill)
+    await expect.poll(() => documentsOf(context, alsoOnTill)).toHaveLength(1)
     await settleInCash(context, onTablet, { deviceId: tablet })
-
     await expect.poll(() => documentsOf(context, onTablet)).toHaveLength(1)
-    const [[tillDocument], [tabletDocument]] = await Promise.all([
-      documentsOf(context, onTill),
-      documentsOf(context, onTablet),
-    ])
-    expect(tillDocument?.content?.number).toBe("2026-000001")
-    expect(tabletDocument?.content?.number).toBe("2026-000002")
+
+    const numbers = await Promise.all(
+      [onTill, alsoOnTill, onTablet].map(
+        async (paymentId) =>
+          (await documentsOf(context, paymentId))[0]?.content?.number
+      )
+    )
+    // The tablet's serial does not depend on the till's documents, so the
+    // two number offline without a repeat.
+    expect(numbers).toEqual(["2026-A-000001", "2026-A-000002", "2026-B-000001"])
   }, 15_000)
+
+  test("a replacement installation starts its own series", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    await using _till = await startJob(context)
+    await using _tablet = await startJob(context, { deviceId: tablet })
+    const numberOf = async (paymentId: PaymentId) => {
+      await expect.poll(() => documentsOf(context, paymentId)).toHaveLength(1)
+      return (await documentsOf(context, paymentId))[0]?.content?.number
+    }
+    await createTestPayment(context, { amount: 6_500 })
+    const onTablet = await createTestPayment(context, {
+      deviceId: tablet,
+      amount: 6_500,
+    })
+    await settleInCash(context, onTablet, { deviceId: tablet })
+    expect(await numberOf(onTablet)).toBe("2026-B-000001")
+
+    const restored = createRowId<"Device">()
+    await using _restored = await startJob(context, { deviceId: restored })
+    const onRestored = await createTestPayment(context, {
+      deviceId: restored,
+      amount: 6_500,
+    })
+    await settleInCash(context, onRestored, { deviceId: restored })
+
+    expect(await numberOf(onRestored)).toBe("2026-C-000001")
+  }, 20_000)
+
+  test("concurrent first edits preserve both format fields and default the others", async () => {
+    await using context = await createEetTestContext()
+    await using run = testCreateRun(context.deps)
+    await Promise.all([
+      run.ok(updateTaxDocumentNumberSeries({ yearFormat: "short" })),
+      run.ok(updateTaxDocumentNumberSeries({ reset: "monthly" })),
+    ])
+    expect(
+      await context.deps.evolu.loadQuery(taxDocumentNumberSeriesQuery)
+    ).toEqual([
+      {
+        yearFormat: "short",
+        reset: "monthly",
+        serialNumberDigits: 6,
+      },
+    ])
+  })
+
+  test("a monthly series restarts each month, and each document keeps its own row", async () => {
+    await using context = await createEetTestContext({
+      now: new Date("2026-12-31T22:30:00+01:00"),
+    })
+    await switchDocumentsOn(context)
+    {
+      await using run = testCreateRun(context.deps)
+      await run.ok(
+        updateTaxDocumentNumberSeries({
+          serialNumberDigits: PositiveInteger(6),
+          yearFormat: "default",
+          reset: "monthly",
+        })
+      )
+    }
+    await using _till = await startJob(context)
+    const issuedFor = async () => {
+      const paymentId = await createTestPayment(context, { amount: 6_500 })
+      await settleInCash(context, paymentId)
+      await expect.poll(() => documentsOf(context, paymentId)).toHaveLength(1)
+      const [document] = await documentsOf(context, paymentId)
+      return { serial: document?.serial, number: document?.content?.number }
+    }
+
+    expect(await issuedFor()).toEqual({
+      serial: 1,
+      number: "202612-A-000001",
+    })
+    context.clock.advance(2 * 60 * 60 * 1000)
+    expect(await issuedFor()).toEqual({
+      serial: 1,
+      number: "202701-A-000001",
+    })
+    expect(await issuedFor()).toEqual({
+      serial: 2,
+      number: "202701-A-000002",
+    })
+  }, 20_000)
+
+  test("a format change in the middle of a year repeats no number", async () => {
+    await using context = await createEetTestContext({
+      now: new Date("2026-06-05T12:00:00+02:00"),
+    })
+    await switchDocumentsOn(context)
+    await using _till = await startJob(context)
+    const setFormat = async (format: TaxDocumentNumberFormat) => {
+      await using run = testCreateRun(context.deps)
+      await run.ok(updateTaxDocumentNumberSeries(format))
+    }
+    const numberOfNext = async () => {
+      const paymentId = await createTestPayment(context, { amount: 6_500 })
+      await settleInCash(context, paymentId)
+      await expect.poll(() => documentsOf(context, paymentId)).toHaveLength(1)
+      return (await documentsOf(context, paymentId))[0]?.content?.number
+    }
+    const yearly = {
+      serialNumberDigits: PositiveInteger(6),
+      yearFormat: "default",
+      reset: "yearly",
+    } as const
+
+    const numbers = [await numberOfNext(), await numberOfNext()]
+    await setFormat({ ...yearly, reset: "daily" })
+    numbers.push(await numberOfNext())
+    await setFormat({
+      ...yearly,
+      yearFormat: "short",
+      serialNumberDigits: PositiveInteger(4),
+    })
+    numbers.push(await numberOfNext())
+
+    expect(numbers).toEqual([
+      "2026-A-000001",
+      "2026-A-000002",
+      "20260605-A-000001",
+      "26-A-0003",
+    ])
+  }, 20_000)
 
   test("a device numbers in the order it issues and restarts at 1 in a new Prague year", async () => {
     await using context = await createEetTestContext({
@@ -745,23 +886,34 @@ describe("tax document issuing job: numbers", () => {
   }, 20_000)
 
   test("a device whose app database was emptied never reuses a serial", async () => {
-    await using sharedDevice = await createTestDeviceAccountDep()
+    // The till numbers as A, the tablet as B, with a device database of its
+    // own that outlives its app database.
+    await using tabletDevice = await createTestDeviceAccountDep()
+    const onTablet = (context: EetTestContext): EetTestContext => ({
+      ...context,
+      deviceId: tablet,
+      deps: { ...context.deps, ...tabletDevice.deviceAccount },
+    })
     const issueOneIn = async (context: EetTestContext) => {
       await switchDocumentsOn(context)
-      await using _till = await startJob(context, { sharedDevice })
+      await using _tablet = await startJob(context, {
+        sharedDevice: tabletDevice,
+      })
       const paymentId = await createTestPayment(context, { amount: 6_500 })
       await settleInCash(context, paymentId)
       await expect.poll(() => documentsOf(context, paymentId)).toHaveLength(1)
       const [document] = await documentsOf(context, paymentId)
-      return document?.serial
+      return document?.content?.number
     }
     await using before = await createEetTestContext()
-    const till = before.deviceId
+    await createTestPayment(before)
 
-    expect(await issueOneIn(before)).toBe(1)
+    expect(await issueOneIn(onTablet(before))).toBe("2026-B-000001")
 
+    // The tablet's account is removed and added again: its app database
+    // starts empty, its device database stays.
     await using emptied = await createEetTestContext()
-    expect(await issueOneIn({ ...emptied, deviceId: till })).toBe(2)
+    expect(await issueOneIn(onTablet(emptied))).toBe("2026-B-000002")
   }, 20_000)
 
   test("two accounts on one device number apart", async () => {
@@ -840,13 +992,16 @@ describe("tax document issuing job: an issued document never changes", () => {
       {
         id: createTaxDocumentId({
           deviceId: tablet,
-          year: issued.year,
+          codeIndex: NumberingCodeIndex(2),
+          period: NumberingPeriod(String(issued.year)),
           serial: issued.serial,
         }),
         paymentId,
         deviceId: tablet,
         year: issued.year,
         serial: issued.serial,
+        codeIndex: NumberingCodeIndex(2),
+        period: NumberingPeriod(String(issued.year)),
         contentJson: issued.contentJson,
       },
       { owner: evoluOwner }
@@ -1444,7 +1599,7 @@ describe("tax document issuing job: the buyer above 10 000 Kč", () => {
         deviceId: phone,
         content: {
           kind: "fullTaxDocument",
-          number: "2026-000001",
+          number: "2026-B-000001",
           buyer: firma,
           lines: [{ unitAmountWithoutVat: 1_024_793, ratePercentage: 2100 }],
         },
@@ -2431,7 +2586,7 @@ describe("tax document issuing job: another device issues at staff's press", () 
     expect(await documentsOf(context, paymentId)).toMatchObject([
       {
         deviceId: phone,
-        content: { number: "2026-000001" },
+        content: { number: "2026-B-000001" },
       },
     ])
   }, 15_000)
@@ -2734,13 +2889,16 @@ describe("the documents overview", () => {
       {
         id: createTaxDocumentId({
           deviceId: tablet,
-          year: issued.year,
+          codeIndex: NumberingCodeIndex(2),
+          period: NumberingPeriod(String(issued.year)),
           serial: issued.serial,
         }),
         paymentId: due,
         deviceId: tablet,
         year: issued.year,
         serial: issued.serial,
+        codeIndex: NumberingCodeIndex(2),
+        period: NumberingPeriod(String(issued.year)),
         contentJson: issued.contentJson,
       },
       { owner: evoluOwner }
@@ -2890,11 +3048,17 @@ const rowArrivesBySync = async (
   }
 ): Promise<TaxDocumentId> => {
   const { evolu, evoluOwner } = context.deps
-  const id = createTaxDocumentId(row)
+  // In the series of the till, the account's first device (code A), for the
+  // year: as if the till itself had issued it elsewhere.
+  const series = {
+    codeIndex: NumberingCodeIndex(1),
+    period: NumberingPeriod(String(row.year)),
+  }
+  const id = createTaxDocumentId({ ...row, ...series })
   await runMutationWithCompletion((options) => {
     evolu.upsert(
       "taxDocument",
-      { id, ...row },
+      { id, ...row, ...series },
       { ...options, owner: evoluOwner }
     )
   })
@@ -3227,7 +3391,7 @@ describe("tax document issuing job: corrective documents", () => {
         originalDocumentId: original.id,
         content: {
           kind: "correctiveTaxDocument",
-          number: "2026-000002",
+          number: "2026-B-000001",
           originalNumber: readDocumentContent(original.contentJson)?.number,
           reason: "refund",
           refundMethod: "cash",
@@ -3289,7 +3453,7 @@ describe("tax document issuing job: corrective documents", () => {
       {
         deviceId: phone,
         refundId,
-        content: { number: "2026-000002" },
+        content: { number: "2026-B-000001" },
       },
     ])
   }, 15_000)
@@ -3686,7 +3850,7 @@ describe("tax document issuing job: cancelling a surplus document", () => {
         originalDocumentId: tablets,
         content: {
           kind: "refundReceipt",
-          number: "2026-000008",
+          number: "2026-B-000001",
           originalNumber: "2026-000007",
           reason: "duplicate",
           issuedOn: "2026-06-06",
@@ -4170,7 +4334,7 @@ describe("tax document issuing job: a tax document after a receipt without a buy
     const payment = await factsRowOf(context, paymentId)
     expect(readDocumentContent(taxDocument?.contentJson ?? "")).toMatchObject({
       kind: "fullTaxDocument",
-      number: "2026-000002",
+      number: "2026-C-000001",
       replacedNumber: readSaleDocumentContent(receipt.contentJson)?.number,
       issuedOn: "2026-06-11",
       suppliedOn: pragueDay(new Date(payment.createdAt)),
@@ -4367,7 +4531,7 @@ describe("tax document issuing job: a tax document after a receipt without a buy
         originalDocumentId: taxDocumentId,
         content: {
           kind: "correctiveTaxDocument",
-          originalNumber: "2026-000002",
+          originalNumber: "2026-C-000001",
           buyer: firma,
           lines: [{ name: "Svatební menu", quantity: -1, amount: -125_000 }],
           recap: [{ base: -103_306, tax: -21_694, total: -125_000 }],

@@ -233,7 +233,7 @@ export const planCatalogItemsAtEnd =
 
 /**
  * Writes items a `planCatalogItemsAtEnd` judged into the caller's batch: the
- * plain upsert half, as `upsertPaymentNumberRows` is `loadNextPaymentNumber`'s.
+ * plain upsert half, as `upsertPaymentNumberRows` is `withNextPaymentNumber`'s.
  */
 export const upsertNewCatalogItems = (
   evolu: EvoluDep["evolu"],

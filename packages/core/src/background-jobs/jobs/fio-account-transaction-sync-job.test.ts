@@ -132,6 +132,7 @@ describe("fio account transaction sync job", () => {
     const { evolu } = testEvolu
     await using run = testCreateRun({
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     })
     const errors: unknown[] = []
@@ -181,6 +182,7 @@ describe("fio account transaction sync job", () => {
     await using jobRun = testCreateRun({
       console: testCreateConsole(),
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       lockManager: createInProcessLockManager(),
       ...testJobStoreDeps(),
       onError: (error: unknown) => {
@@ -246,6 +248,7 @@ describe("fio account transaction sync job", () => {
     const { evolu } = testEvolu
     await using run = testCreateRun({
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     })
     const accountId = await run.ok(
@@ -292,6 +295,7 @@ describe("fio account transaction sync job", () => {
     await using jobRun = testCreateRun({
       console: testCreateConsole(),
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       lockManager: createInProcessLockManager(),
       ...testJobStoreDeps(),
       onError: () => undefined,
@@ -321,6 +325,7 @@ describe("fio account transaction sync job", () => {
     const { evolu } = testEvolu
     await using run = testCreateRun({
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     })
     const errors: unknown[] = []
@@ -392,6 +397,7 @@ describe("fio account transaction sync job", () => {
     await using jobRun = testCreateRun({
       console: testCreateConsole(),
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       lockManager: createInProcessLockManager(),
       ...testJobStoreDeps(),
       onError: (error: unknown) => {
@@ -473,6 +479,7 @@ describe("fio account transaction sync job", () => {
     await using jobRun = testCreateRun({
       console: testCreateConsole(),
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       lockManager: createInProcessLockManager(),
       ...testJobStoreDeps(),
       onError: (error: unknown) => {
@@ -551,6 +558,7 @@ describe("fio account transaction sync job", () => {
     await using jobRun = testCreateRun({
       console,
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       lockManager: createInProcessLockManager(),
       ...testJobStoreDeps(),
       onError: (error: unknown) => {
@@ -632,6 +640,7 @@ describe("fio account transaction sync job", () => {
       await using jobRun = testCreateRun({
         console,
         ...evoluTestDeps(evolu),
+        ...testEvolu.deviceAccount,
         lockManager,
         ...testJobStoreDeps(),
         onError: (error: unknown) => {
@@ -695,6 +704,7 @@ describe("fio account transaction sync job", () => {
     await using jobRun = testCreateRun({
       console,
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       lockManager: createInProcessLockManager(),
       ...testJobStoreDeps(),
       onError: (error: unknown) => {
@@ -763,6 +773,7 @@ describe("fio account transaction sync job", () => {
     await using jobRun = testCreateRun({
       console: testCreateConsole(),
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       lockManager: createInProcessLockManager(),
       ...testJobStoreDeps(),
       onError: (error: unknown) => {
@@ -821,6 +832,7 @@ describe("fio account transaction sync job", () => {
     await using jobRun = testCreateRun({
       console: testCreateConsole(),
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       lockManager: createInProcessLockManager(),
       ...testJobStoreDeps(),
       onError: (error: unknown) => {
@@ -904,6 +916,7 @@ describe("fio account transaction sync job", () => {
     await using jobRun = testCreateRun({
       console: testCreateConsole(),
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       lockManager: createInProcessLockManager(),
       ...testJobStoreDeps(),
       onError: (error: unknown) => {

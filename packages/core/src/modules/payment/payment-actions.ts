@@ -51,8 +51,9 @@ import {
   snapshotBillLinesForPayment,
 } from "../payment-line/payment-line-actions.ts"
 import {
-  loadNextPaymentNumber,
+  type PaymentNumberDeps,
   upsertPaymentNumberRows,
+  withNextPaymentNumber,
 } from "../payment-number/payment-number-actions.ts"
 import { paymentNumberByPaymentIdQuery } from "../payment-number/payment-number-queries.ts"
 import { qerkoPluginQuery } from "../qerko-plugin/qerko-plugin-queries.ts"
@@ -333,7 +334,7 @@ export const createPayment =
      */
     readonly cardTerminalLinked?: boolean
     readonly generalItem?: ChosenGeneralItem | null
-  }): Task<PaymentId, CreatePaymentError, EvoluDep & EvoluOwnerDep & DateDep> =>
+  }): Task<PaymentId, CreatePaymentError, PaymentNumberDeps & DateDep> =>
   async (run) => {
     assertHasSparkIdentifier(
       spark,
@@ -413,84 +414,95 @@ export const createPayment =
 
     const id = createRowId<"Payment">()
     const { evoluOwner } = run.deps
-    const paymentNumber = await run.ok(
-      loadNextPaymentNumber({
-        id,
-        date: dateToDateString(run.deps.date.now()),
-      })
-    )
 
-    await runMutationWithCompletion((options) => {
-      upsertPaymentNumberRows(run.deps.evolu, paymentNumber, {
-        ...options,
-        owner: evoluOwner,
-      })
+    // The number is taken and the payment written under one lock
+    // (payment/0039).
+    await run.ok(
+      withNextPaymentNumber(
+        {
+          id,
+          date: dateToDateString(run.deps.date.now()),
+          deviceId: input.deviceId ?? null,
+        },
+        (paymentNumber) =>
+          runMutationWithCompletion((options) => {
+            upsertPaymentNumberRows(run.deps.evolu, paymentNumber, {
+              ...options,
+              owner: evoluOwner,
+            })
 
-      if (cashRegister) {
-        run.deps.evolu.upsert(
-          "paymentCashRegister",
-          removeUndefinedValues({
-            ...cashRegister,
-            id,
-          }),
-          { ...options, owner: evoluOwner }
-        )
-      }
+            if (cashRegister) {
+              run.deps.evolu.upsert(
+                "paymentCashRegister",
+                removeUndefinedValues({
+                  ...cashRegister,
+                  id,
+                }),
+                { ...options, owner: evoluOwner }
+              )
+            }
 
-      if (spark) {
-        upsertPaymentSparkDetails(run.deps.evolu, id, spark, {
-          ...options,
-          owner: evoluOwner,
-        })
-      }
+            if (spark) {
+              upsertPaymentSparkDetails(run.deps.evolu, id, spark, {
+                ...options,
+                owner: evoluOwner,
+              })
+            }
 
-      if (iban) {
-        run.deps.evolu.upsert(
-          "paymentIban",
-          removeUndefinedValues({
-            ...iban,
-            id,
-          }),
-          { ...options, owner: evoluOwner }
-        )
-      }
+            if (iban) {
+              run.deps.evolu.upsert(
+                "paymentIban",
+                removeUndefinedValues({
+                  ...iban,
+                  id,
+                }),
+                { ...options, owner: evoluOwner }
+              )
+            }
 
-      if (billLineSnapshot !== null) {
-        snapshotBillLinesForPayment(run.deps.evolu, id, billLineSnapshot, {
-          ...options,
-          owner: evoluOwner,
-        })
-      }
+            if (billLineSnapshot !== null) {
+              snapshotBillLinesForPayment(
+                run.deps.evolu,
+                id,
+                billLineSnapshot,
+                {
+                  ...options,
+                  owner: evoluOwner,
+                }
+              )
+            }
 
-      if (itemOfKeypadSale !== null) {
-        upsertItemSnapshot(run.deps.evolu, itemOfKeypadSale, {
-          ...options,
-          owner: evoluOwner,
-        })
-        insertPaymentLineRows(
-          run.deps.evolu,
-          [
-            {
-              paymentId: id,
-              billId: null,
-              catalogItemId: null,
-              itemId: itemOfKeypadSale.id,
-              type: "manualAmount",
-              quantity: PositiveNumber(1),
-              totalAmount: paymentGoodsTotal,
-              discountShare: null,
-            },
-          ],
-          { ...options, owner: evoluOwner }
-        )
-      }
+            if (itemOfKeypadSale !== null) {
+              upsertItemSnapshot(run.deps.evolu, itemOfKeypadSale, {
+                ...options,
+                owner: evoluOwner,
+              })
+              insertPaymentLineRows(
+                run.deps.evolu,
+                [
+                  {
+                    paymentId: id,
+                    billId: null,
+                    catalogItemId: null,
+                    itemId: itemOfKeypadSale.id,
+                    type: "manualAmount",
+                    quantity: PositiveNumber(1),
+                    totalAmount: paymentGoodsTotal,
+                    discountShare: null,
+                  },
+                ],
+                { ...options, owner: evoluOwner }
+              )
+            }
 
-      return run.deps.evolu.upsert(
-        "payment",
-        removeUndefinedValues({ ...input, id }),
-        { ...options, owner: evoluOwner }
+            return run.deps.evolu.upsert(
+              "payment",
+              removeUndefinedValues({ ...input, id }),
+              { ...options, owner: evoluOwner }
+            )
+          })
       )
-    })
+    )
 
     return ok(id)
   }

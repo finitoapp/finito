@@ -568,7 +568,12 @@ const movementColumns = (
     ["Spropitné", (row) => amount(row, "tip")],
     ["Zaokrouhlení", (row) => amount(row, "rounding")],
     ["Přeplatek", (row) => amount(row, "overpayment")],
-    ["Číslo platby", (row) => row.entry.content.paymentNumber],
+    [
+      "Číslo platby",
+      (row) =>
+        row.entry.content.formattedPaymentNumber ??
+        row.entry.content.paymentNumber,
+    ],
     [
       "Doklady",
       (row) =>
@@ -648,7 +653,8 @@ export const formatMovementsCsv = (
 export interface ExportedDocument {
   readonly id: string
   readonly content: TaxDocumentContent
-  readonly paymentNumber: number | null
+  /** As `formatPaymentNumber` writes it (payment/0039). */
+  readonly paymentNumber: string | null
   readonly deviceId: string
   readonly deviceName: string | null
   /** The closings whose entries name it; none for a surplus document and its cancel. */
@@ -819,7 +825,8 @@ export interface BitcoinStatementMovement {
   /** The payment it was received for, its money in the payment's currency. */
   readonly payment: {
     readonly id: string
-    readonly number: number | null
+    /** As `formatPaymentNumber` writes it (payment/0039). */
+    readonly number: string | null
     readonly currency: FiatCurrency
     readonly amount: number
     readonly exchangeRate: number | null

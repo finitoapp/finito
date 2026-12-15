@@ -20,7 +20,7 @@ tags: [activity]
 - assertVisible: ${output.t["paymentDetail.collision.title"]}
 - tapOn: ${output.t["paymentDetail.collision.title"]}
 - extendedWaitUntil:
-    visible: '${output.tv("paymentDetail.number", { number: "\\d+" })}'
+    visible: '${output.tv("paymentDetail.number", { number: "(\\d{6}-)?([A-Z]+-)?\\d+" })}'
     timeout: 15000
 - assertVisible: ${output.t["paymentDetail.collision.title"]}
 - runFlow:

@@ -435,6 +435,25 @@ describe("splitByWeights", () => {
 })
 
 describe("formatMovementsCsv", () => {
+  test("prints a payment's number as its entry froze it, with its device's code, and an older entry's bare serial", () => {
+    const closed = (content: Partial<ClosingEntryContent>, key: string) => ({
+      entry: entry("sale", key, content),
+      closing: { id: closing.id, number: closing.number },
+      reason: null,
+    })
+    const rows = table(
+      formatMovementsCsv(
+        [
+          closed({ paymentNumber: 17, formattedPaymentNumber: "B-17" }, "b"),
+          closed({ paymentNumber: 17 }, "before-codes"),
+        ],
+        new Map()
+      )
+    )
+
+    expect(rows.map((row) => row["Číslo platby"])).toEqual(["B-17", "17"])
+  })
+
   test("lists closed movements as frozen and unclosed ones with why, with refund, card and bitcoin details", () => {
     const correction = entry(
       "correction",
@@ -596,7 +615,7 @@ const exported = (
 ): ExportedDocument => ({
   id,
   content,
-  paymentNumber: 12,
+  paymentNumber: "A-12",
   deviceId: "device-till",
   deviceName: "Pokladna",
   closingNumbers,
@@ -646,7 +665,7 @@ describe("formatDocumentsCsv", () => {
         Spropitné: "50,00",
         "Celkem dokladu": "13270,00",
         "Způsob platby": "převodem",
-        "Číslo platby": "12",
+        "Číslo platby": "A-12",
         Uzávěrka: "Z-2026-0002",
         Zařízení: "Pokladna",
       }),
@@ -690,7 +709,7 @@ describe("formatBitcoinCsv", () => {
   test("states a Spark wallet's balances and movements, and coins held outside Finito as receipts only", () => {
     const receipt = {
       id: "payment-bitcoin",
-      number: 9,
+      number: "A-9",
       currency: "CZK" as const,
       amount: 25_000,
       exchangeRate: 1_550_000,
@@ -778,7 +797,7 @@ describe("formatBitcoinCsv", () => {
         "příjem za platbu",
         "2026-06-10 10:00:00",
         "16000",
-        "9",
+        "A-9",
         "250,00",
         "1550000",
       ],

@@ -1296,58 +1296,47 @@ export const skSettings = {
   "settings.paymentAccounts.status.missingIban":
     "Na zapnutie doplňte bankový účet",
   "settings.paymentAccounts.title": "Platobné metódy",
-  "settings.paymentNumberSeries.day.default.description":
-    "Pridať do generovaných čísel platieb dvojciferný deň",
-  "settings.paymentNumberSeries.day.default.title": "Zobraziť deň",
-  "settings.paymentNumberSeries.day.hidden.description":
-    "Nepridávať deň do generovaných čísel platieb",
-  "settings.paymentNumberSeries.day.hidden.title": "Skryť deň",
-  "settings.paymentNumberSeries.day.label": "Formát dňa",
-  "settings.paymentNumberSeries.description":
-    "Nastavenie generovania čísel platieb",
-  "settings.paymentNumberSeries.form.description":
-    "Tieto hodnoty určujú deterministický číselný rad používaný terminálom.",
-  "settings.paymentNumberSeries.form.title": "Formát číselného radu",
-  "settings.paymentNumberSeries.lastNumber.date.description":
-    "Kotviaci dátum na rozhodnutie, či ďalšia platba pokračuje v rade, alebo ho resetuje. Prázdna hodnota resetuje rad pri ďalšej platbe.",
-  "settings.paymentNumberSeries.lastNumber.date.invalid":
-    "Zadajte platný dátum.",
-  "settings.paymentNumberSeries.lastNumber.date.label": "Kotviaci dátum",
-  "settings.paymentNumberSeries.lastNumber.description":
-    "Prestavenie posledného použitého poradového čísla. Ďalšie vygenerované číslo platby bude pokračovať od tejto hodnoty.",
-  "settings.paymentNumberSeries.lastNumber.serialNumber.description":
-    "Posledné použité poradové číslo. Napríklad zadajte 499, ak ďalšia platba má použiť 500.",
-  "settings.paymentNumberSeries.lastNumber.serialNumber.invalid":
-    "Zadajte nulu alebo kladné celé číslo.",
-  "settings.paymentNumberSeries.lastNumber.serialNumber.label":
-    "Posledné poradové číslo",
-  "settings.paymentNumberSeries.lastNumber.title": "Posledné použité číslo",
-  "settings.paymentNumberSeries.month.default.description":
-    "Pridať do generovaných čísel platieb dvojciferný mesiac",
-  "settings.paymentNumberSeries.month.default.title": "Zobraziť mesiac",
-  "settings.paymentNumberSeries.month.hidden.description":
-    "Nepridávať mesiac do generovaných čísel platieb",
-  "settings.paymentNumberSeries.month.hidden.title": "Skryť mesiac",
-  "settings.paymentNumberSeries.month.label": "Formát mesiaca",
-  "settings.paymentNumberSeries.prefix.description":
-    "Voliteľná predpona pridaná pred generované čísla platieb.",
-  "settings.paymentNumberSeries.prefix.invalid":
-    "Zadajte predponu dlhú maximálne 255 znakov.",
-  "settings.paymentNumberSeries.prefix.label": "Predpona",
-  "settings.paymentNumberSeries.serialNumberDigits.description":
-    "Minimálny počet číslic pre rastúcu poradovú časť.",
-  "settings.paymentNumberSeries.serialNumberDigits.invalid":
-    "Zadajte celé číslo väčšie ako nula.",
-  "settings.paymentNumberSeries.serialNumberDigits.label":
-    "Počet číslic poradia",
-  "settings.paymentNumberSeries.title": "Číselný rad platieb",
-  "settings.paymentNumberSeries.year.default.description":
-    "Pridať do generovaných čísel platieb celý štvorciferný rok",
-  "settings.paymentNumberSeries.year.default.title": "Celý rok",
-  "settings.paymentNumberSeries.year.label": "Formát roka",
-  "settings.paymentNumberSeries.year.short.description":
-    "Pridať do generovaných čísel platieb krátky dvojciferný rok",
-  "settings.paymentNumberSeries.year.short.title": "Krátky rok",
+  "settings.documentNumbering.codes.thisDevice": "{device} (toto zariadenie)",
+  "settings.documentNumbering.codes.title": "Kódy zariadení",
+  "settings.documentNumbering.codes.unnamed": "Zariadenie bez názvu",
+  "settings.documentNumbering.collision.description":
+    "{devices} číslujú pod jedným kódom, takže môžu dať jedno číslo dvakrát. Dajte tomuto zariadeniu nový kód.",
+  "settings.documentNumbering.collision.takeNew": "Vziať nový kód",
+  "settings.documentNumbering.collision.title":
+    "Kód {code} používa viac zariadení",
+  "settings.documentNumbering.description":
+    "Kód tohto zariadenia a formát čísel dokladov",
+  "settings.documentNumbering.digits.description":
+    "Počet číslic poradia na konci čísla, od 1 do 12.",
+  "settings.documentNumbering.digits.invalid": "Zadajte celé číslo od 1 do 12.",
+  "settings.documentNumbering.digits.label": "Počet číslic poradia",
+  "settings.documentNumbering.format.footnote":
+    "Formát meňte k 1. januáru: účtovník číta každý formát ako novú radu.",
+  "settings.documentNumbering.format.sample": "Ukážka čísla dokladu: {number}",
+  "settings.documentNumbering.format.title": "Formát čísla dokladu",
+  "settings.documentNumbering.reset.label": "Obnovovanie číselného radu",
+  "settings.documentNumbering.reset.yearly": "Každý rok",
+  "settings.documentNumbering.reset.monthly": "Každý mesiac",
+  "settings.documentNumbering.reset.daily": "Každý deň",
+  "settings.documentNumbering.reset.yearlyDescription": "Číslo obsahuje rok",
+  "settings.documentNumbering.reset.monthlyDescription":
+    "Číslo obsahuje rok a mesiac",
+  "settings.documentNumbering.reset.dailyDescription":
+    "Číslo obsahuje rok, mesiac a deň",
+  "settings.documentNumbering.thisDevice.code": "Kód",
+  "settings.documentNumbering.thisDevice.footnote":
+    "Každé zariadenie má vlastný rad. Pred predajom offline overte, že zariadenia majú rôzne kódy.",
+  "settings.documentNumbering.thisDevice.none":
+    "Pridelí sa pri prvej platbe alebo vystavení dokladu",
+  "settings.documentNumbering.thisDevice.title": "Toto zariadenie",
+  "settings.documentNumbering.title": "Číslovanie dokladov",
+  "settings.documentNumbering.year.default.description":
+    "Pridať do čísel dokladov celý štvorciferný rok",
+  "settings.documentNumbering.year.default.title": "Celý rok",
+  "settings.documentNumbering.year.label": "Rok",
+  "settings.documentNumbering.year.short.description":
+    "Pridať do čísel dokladov krátky dvojciferný rok",
+  "settings.documentNumbering.year.short.title": "Krátky rok",
   "settings.payments": "Platby",
   "settings.privacy.errorReporting.description":
     "Odosielať hlásenia pádov a chýb, aby sa dali ľahšie opraviť. Vo východiskovom stave vypnuté — nič sa neodosiela, kým to nezapnete.",
@@ -1877,6 +1866,7 @@ export const skSettings = {
   "access.action.exportDatabase": "Exportovať databázu aplikácie",
   "access.action.revealRecoveryPhrase": "Zobraziť obnovovaciu frázu",
   "access.action.sendLogToSupport": "Poslať výpis podpore",
+  "access.action.takeNumberingCode": "Dať zariadeniu nový kód číslovania",
   "access.action.discardBill": "Zahodiť účet",
   "access.action.enable": "Zapnúť riadenie prístupu so súčasným PINom",
   "access.action.finishBill": "Dokončiť účet bez platby",

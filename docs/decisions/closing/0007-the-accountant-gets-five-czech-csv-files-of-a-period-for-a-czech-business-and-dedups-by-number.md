@@ -70,7 +70,7 @@ bitcoin, and Finito keeps no rate of its own besides each payment's quote.
 ## Alternatives considered
 
 - **A per-document export** (each document a prodejka): safe only once
-  document numbers are unique (tax-document/0004); summaries per closing
+  document numbers are unique (tax-document/0026); summaries per closing
   do not depend on it.
 - **Marking what was exported**: one more synced value two devices can
   disagree on; the numbers already make a repeated export harmless.

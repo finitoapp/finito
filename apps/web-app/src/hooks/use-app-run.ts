@@ -24,7 +24,8 @@ import { createSwitchioTerminalDep } from "@/platform/switchio.ts"
  * Composition root for running Task actions from React.
  *
  * Returns a stable factory that creates a disposable Run wired with the full
- * superset of app dependencies (console, evolu, deviceEvolu, evoluOwner,
+ * superset of app dependencies (console, evolu, deviceEvolu, deviceAccountId,
+ * evoluOwner,
  * date, fetch, sparkWallet, yadioApi, qerkoApi, switchioTerminal, eetApi, nostr,
  * lockManager); the Cashu wallet comes from `useCashuAppRun`. Task
  * dependency typing is structural, so Tasks that need only a subset are
@@ -64,6 +65,9 @@ const useAppRunDeps = () => {
       console,
       evolu,
       deviceEvolu,
+      // The active account's row in the device database, where this device
+      // keeps its numbering code (device/0001).
+      deviceAccountId: account.id,
       evoluOwner: evolu.appOwner,
       masterKey: account.masterKey,
       lockManager: navigator.locks,
@@ -82,6 +86,7 @@ const useAppRunDeps = () => {
       ...createNostrDep(appEnv.VITE_PAYKY_NOSTR_RELAYS),
     }
   }, [
+    account.id,
     account.masterKey,
     console,
     demo,

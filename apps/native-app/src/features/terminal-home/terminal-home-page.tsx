@@ -52,6 +52,7 @@ import { useTerminalHomeMode } from "../../hooks/use-terminal-home-mode.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
 import { control, maxWidth } from "../../theme/tokens.ts"
 import { AmountKeypad } from "../shared/amount-keypad.tsx"
+import { HomeNumberingCollisionAlert } from "../shared/numbering-collision-alert.tsx"
 import { usePreloadBill } from "../shared/use-preload-bill.ts"
 import { PosOverviewPage } from "./pos-overview-page.tsx"
 
@@ -159,6 +160,11 @@ export function TerminalHomePage() {
           )}
         </XStack>
       )}
+      {/* Two devices numbering under one code (device/0001): the warning
+          and a new code for this device, without holding home up. */}
+      <Suspense fallback={null}>
+        <HomeNumberingCollisionAlert />
+      </Suspense>
       {mode === "numpad" ? (
         <YStack flex={1} px={16}>
           <TerminalPaymentKeypadLoader

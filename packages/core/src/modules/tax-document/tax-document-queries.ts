@@ -15,7 +15,14 @@ import type { PaymentId } from "../payment/payment-types.ts"
 import type { RefundId } from "../refund/refund-types.ts"
 import { quotedAmountSatsSql } from "../shared/claimed-amount.ts"
 import { cacheQuery, sqlIdsIn } from "../shared/evolu-utils.ts"
-import type { PositiveInteger } from "../shared/schema.ts"
+import type {
+  NumberingCodeIndex,
+  NumberingPeriod,
+} from "../shared/numbering.ts"
+import {
+  defaultTaxDocumentNumberFormat,
+  taxDocumentNumberSeriesId,
+} from "./tax-document-number-utils.ts"
 import type { TaxDocumentId } from "./tax-document-types.ts"
 
 type AppDatabase = Parameters<Parameters<typeof createQuery>[0]>[0]
@@ -95,15 +102,45 @@ export const standingDocumentIdsOfPaymentQuery = cacheQuery(
     )
 )
 
-export const largestSerialQuery = cacheQuery((year: PositiveInteger) =>
-  createQuery((db) =>
-    db
-      .selectFrom("taxDocument")
-      .select((expression) =>
-        expression.fn.max("taxDocument.serial").as("largestSerial")
-      )
-      .where("year", "=", year)
-  )
+/**
+ * The largest serial of one series, deleted rows included
+ * (tax-document/0026). Read inside the issuing lock only and by no screen
+ * (tax-document/0004).
+ */
+export const largestSerialQuery = cacheQuery(
+  (codeIndex: NumberingCodeIndex, period: NumberingPeriod) =>
+    createQuery((db) =>
+      db
+        .selectFrom("taxDocument")
+        .select((expression) =>
+          expression.fn.max("taxDocument.serial").as("largestSerial")
+        )
+        .where("codeIndex", "=", codeIndex)
+        .where("period", "=", period)
+    )
+)
+
+/** The document number format, when the merchant set one. */
+export const taxDocumentNumberSeriesQuery = createQuery((db) =>
+  db
+    .selectFrom("taxDocumentNumberSeries")
+    // Each control writes only its column, including on the first edit.
+    .select(({ fn, val }) => [
+      fn
+        .coalesce(
+          "serialNumberDigits",
+          val(defaultTaxDocumentNumberFormat.serialNumberDigits)
+        )
+        .as("serialNumberDigits"),
+      fn
+        .coalesce("yearFormat", val(defaultTaxDocumentNumberFormat.yearFormat))
+        .as("yearFormat"),
+      fn
+        .coalesce("reset", val(defaultTaxDocumentNumberFormat.reset))
+        .as("reset"),
+    ])
+    .where("id", "=", taxDocumentNumberSeriesId)
+    .where("isDeleted", "is not", sqliteTrue)
 )
 
 const claimsOfPayment = (expression: ExpressionBuilder<AppDb, "payment">) =>

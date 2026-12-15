@@ -11,7 +11,7 @@ tags: [activity]
 - runFlow: ../../subflows/mark-cash-paid.yaml
 - tapOn: ${output.t["paymentWait.detail"]}
 - extendedWaitUntil:
-    visible: '${output.tv("paymentDetail.number", { number: "\\d+" })}'
+    visible: '${output.tv("paymentDetail.number", { number: "(\\d{6}-)?([A-Z]+-)?\\d+" })}'
     timeout: 15000
 - runFlow:
     file: ../../subflows/scroll-to-label.yaml

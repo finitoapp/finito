@@ -6,7 +6,7 @@ import { createQuery } from "../../evolu/schema.ts"
 import { setupRunWithEvoluDeps } from "../../runtime/node-evolu.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import type { RefundId } from "../refund/refund-types.ts"
-import { PositiveInteger } from "../shared/schema.ts"
+import { NumberingCodeIndex, NumberingPeriod } from "../shared/numbering.ts"
 import {
   documentHintsToWriteQuery,
   documentIdsOfRefundQuery,
@@ -77,7 +77,10 @@ test("the reads of one payment, document or refund, the issuing job's trigger an
     standingDocumentIdsOfPaymentQuery:
       standingDocumentIdsOfPaymentQuery(paymentId),
     documentIdsOfRefundQuery: documentIdsOfRefundQuery(refundId),
-    largestSerialQuery: largestSerialQuery(PositiveInteger(2026)),
+    largestSerialQuery: largestSerialQuery(
+      NumberingCodeIndex(1),
+      NumberingPeriod("2026")
+    ),
     undocumentedPaymentFactsQuery: undocumentedPaymentFactsQuery(paymentId),
     refundsToCorrectAmongQuery: refundsToCorrectAmongQuery([refundId]),
     undocumentedPaymentsFactsQuery,

@@ -54,7 +54,7 @@ tags: [tax-document, receipt-printer]
       QUERY: pattern=checkerboard
 - openLink: "${BASE_URL}e2e/fake?receiptPrinter=paired&printLog=keep&next=/activity/${output.paymentId}"
 - extendedWaitUntil:
-    visible: '${output.tv("paymentDetail.number", { number: "\\d+" })}'
+    visible: '${output.tv("paymentDetail.number", { number: "(\\d{6}-)?([A-Z]+-)?\\d+" })}'
     timeout: 30000
 - runFlow:
     file: ../../subflows/scroll-to-label.yaml

@@ -186,9 +186,13 @@ where it is specified; the specification wins over this page.
 - **Withdrawal** (`withdraw`) — money sent out of a Spark wallet. Its record is
   written before money leaves and its state is derived
   (`docs/decisions/withdraw/`).
-- **Payment number** (`payment-number`) — a payment's serial number and date.
-  **Payment number series** (`payment-number-series`) is the format it is
-  printed in (prefix, digits, which date parts show).
+- **Payment number** (`payment-number`, `docs/decisions/payment/0039`) — a
+  payment's serial from 1 each day under its device's **numbering code**,
+  shown with its day and code as `261215-A-17` (`formatPaymentNumber`). Its serial is the
+  variable symbol, its date and code the specific symbol. It has no format
+  setting; the **document number** has the account's one format
+  (`taxDocumentNumberSeries`, tax-document/0026), set on Finito's Document
+  numbering.
 - **Settled** / **settlement** (`derivePaymentSettlement`,
   `docs/decisions/tax-document/0001`) — a payment is settled when it reads
   Paid and its claims bring at least its goods. Its settlement is the claim
@@ -221,9 +225,11 @@ where it is specified; the specification wins over this page.
   or the form fills from ARES by the buyer's IČO. The IČO only finds it and
   is never kept. Not the **guest**, who pays and may be no business at all.
 - **Document number** ("Číslo" on the document) — a document's evidenční
-  číslo, as in `2027-000042`: the year of issue and a serial of the account
-  that starts at 1 each year (`docs/decisions/tax-document/0004`). Not the
-  **payment number**, which the payment number series formats.
+  číslo, as in `2027-A-000042`: the period of its series, the issuing
+  device's **numbering code** and a serial of that series, in the one format
+  the merchant sets (`docs/decisions/tax-document/0026`). Documents from
+  before codes read `2026-000042`. Not the **payment number**, a serial of
+  the day (`docs/decisions/payment/0039`).
 - **A payment's goods** vs **a document's goods total** — a payment's goods
   are its `amount` less its `tipAmount`, and they include the bill's tip
   lines, which are lines of the bill like any other
@@ -291,6 +297,12 @@ The word "account" means two unrelated things here.
   where the section shows and the switch is on (`documentsAreOn`), and an
   account **issues documents** while they are on and its identity is complete
   (`issuesDocuments`, `business-identity/0004`).
+- **Numbering code** (`numberingCode`, `docs/decisions/device/0001`) — the
+  letters a device's payment and document numbers carry (`A`, `B`, … `AA`),
+  given once per account at the device's first number and never given
+  again. A new installation starts its own series. Two devices under one
+  code are a **collision**. Not the
+  device id, which is random per install.
 - **Owner** — in access control, the person holding the account's one owner
   PIN (`docs/decisions/access/0001`) and the `owner` preset. Unrelated to an
   Evolu owner (`evoluOwner`), which is the dataset's sync identity.

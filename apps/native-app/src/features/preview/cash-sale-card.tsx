@@ -17,12 +17,14 @@ import { useAtomValue, useStore } from "jotai"
 import { useState } from "react"
 import { Text, View } from "tamagui"
 import { accountAtom } from "../../atoms/account.ts"
+import { deviceEvoluAtom } from "../../atoms/device-evolu.ts"
 import { evoluAtom } from "../../atoms/evolu.ts"
 import { evoluCounterAtom } from "../../atoms/evolu-counter.ts"
 import { Button } from "../../components/ui/button.tsx"
 import { nativeRun } from "../../core/native-runtime.ts"
 import { useRequirePermission } from "../../core/use-access.ts"
 import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
+import { lockManager } from "../../platform/evolu-runtime"
 
 const money = (minor: number, currency: string) =>
   `${(minor / 100).toFixed(2)} ${currency}`
@@ -58,6 +60,7 @@ const useLatest = () => useEvoluQuery(latestQuery).data
 export function CashSaleCard() {
   const account = useAtomValue(accountAtom)
   const evolu = useAtomValue(evoluAtom)
+  const deviceEvolu = useAtomValue(deviceEvoluAtom)
   const { require } = useRequirePermission()
   const store = useStore()
   const accountVersion = useAtomValue(evoluCounterAtom)
@@ -97,6 +100,9 @@ export function CashSaleCard() {
       await using run = nativeRun.create({
         evolu,
         evoluOwner: evolu.appOwner,
+        deviceEvolu,
+        deviceAccountId: account.id,
+        lockManager,
         ...createDateDep(),
       })
       const accountId = await run(
@@ -130,6 +136,7 @@ export function CashSaleCard() {
       await using run = nativeRun.create({
         evolu,
         evoluOwner: evolu.appOwner,
+        lockManager,
         ...createDateDep(),
       })
       const result = await run(

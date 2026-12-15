@@ -26,7 +26,7 @@ the merchant may have corrected its document outside the app.
 ## Decision
 
 - A corrective document is a row of `taxDocument` like any other: its own
-  number from the issuing device's series (`tax-document/0004`) and frozen
+  number from the issuing device's series (`tax-document/0026`) and frozen
   content. The row names the refund and the document it corrects in two
   nullable columns, `refundId` and `originalDocumentId`, so queries find
   them without reading JSON.

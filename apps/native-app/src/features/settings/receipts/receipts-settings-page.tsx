@@ -36,8 +36,11 @@ import {
   issuesDocuments,
   missingIdentityValues,
 } from "@payky/core/modules/legal-entity/legal-entity-utils"
+import { numberingCodesQuery } from "@payky/core/modules/numbering-code/numbering-code-queries"
 import { formatPostalAddress } from "@payky/core/modules/shared/postal-address"
+import { defaultTaxDocumentNumberFormat } from "@payky/core/modules/tax-document/tax-document-number-utils"
 import { documentPrintRows } from "@payky/core/modules/tax-document/tax-document-print-rows"
+import { taxDocumentNumberSeriesQuery } from "@payky/core/modules/tax-document/tax-document-queries"
 import { sampleDocument } from "@payky/core/modules/tax-document/tax-document-sample"
 import { router } from "expo-router"
 import Info from "lucide-react-native/icons/info"
@@ -75,6 +78,7 @@ import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useLocale, useTranslation } from "../../../hooks/use-translation.ts"
 import { useDocumentsOverview } from "../../shared/use-documents-overview.ts"
+import { useNumberingCode } from "../../shared/use-numbering-code.ts"
 import { DocumentImageField } from "./document-image-field.tsx"
 import { ReceiptPreview } from "./receipt-preview.tsx"
 import { documentsSwitchStep } from "./receipts-utils.ts"
@@ -85,6 +89,8 @@ const receiptsPageQueries = [
   settingsQuery,
   establishmentQuery,
   documentImageQuery,
+  numberingCodesQuery,
+  taxDocumentNumberSeriesQuery,
 ]
 
 const setupHref = "/settings/receipts/setup"
@@ -94,8 +100,8 @@ const setupHref = "/settings/receipts/setup"
  * holds who the business is. The documents switch, whose turning on opens
  * the setup wizard while the identity is incomplete; the next receipt as it
  * prints; the image and the footer; the premises with their own print
- * switch (business-identity/0007); and the way to the number series. Where
- * documents are not offered, only a note and the number series.
+ * switch (business-identity/0007); and the way to the document numbering.
+ * Where documents are not offered, only a note and the numbering.
  */
 export function ReceiptsSettingsPage() {
   usePreloadEvoluQueries(receiptsPageQueries)
@@ -135,8 +141,8 @@ export function ReceiptsSettingsPage() {
         items={[
           {
             kind: "link",
-            href: "/settings/payment-number-series",
-            label: t("settings.paymentNumberSeries.title"),
+            href: "/settings/document-numbering",
+            label: t("settings.documentNumbering.title"),
           },
         ]}
       />
@@ -263,8 +269,9 @@ function DocumentsStillWaiting() {
 
 /**
  * The merchant's next document as it prints (`sampleDocument`,
- * tax-document/0025), dated when the screen opened; none while the
- * identity is incomplete.
+ * tax-document/0025), dated when the screen opened and numbered in this
+ * device's series in the account's format (tax-document/0026); none while
+ * the identity is incomplete.
  */
 function PreviewSection({
   legalEntity,
@@ -275,19 +282,33 @@ function PreviewSection({
   const [settings] = useEvoluQuery(settingsQuery).data
   const [establishment] = useEvoluQuery(establishmentQuery).data
   const [storedImage] = useEvoluQuery(documentImageQuery).data
+  const codes = useEvoluQuery(numberingCodesQuery).data
+  const [storedFormat] = useEvoluQuery(taxDocumentNumberSeriesQuery).data
   const [issuedAt] = useState(() => new Date())
   const footer = settings?.documentFooter ?? null
+  const codeIndex = useNumberingCode(codes)
+  const format = storedFormat ?? defaultTaxDocumentNumberFormat
   const rows = useMemo(() => {
     const sample = sampleDocument({
       identity: legalEntity,
       establishment,
       footer,
       issuedAt,
+      codeIndex,
+      format,
     })
     return sample === null
       ? null
       : documentPrintRows(sample, null, documentImageOf(storedImage))
-  }, [legalEntity, establishment, footer, issuedAt, storedImage])
+  }, [
+    legalEntity,
+    establishment,
+    footer,
+    issuedAt,
+    storedImage,
+    codeIndex,
+    format,
+  ])
 
   return (
     <Section

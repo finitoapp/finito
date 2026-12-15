@@ -1524,6 +1524,24 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     note: "Creating the demo account deletes nothing, so its confirm and button are plain where web's are destructive.",
   },
   {
+    native:
+      "src/features/settings/document-numbering/document-numbering-page.tsx",
+    web: [],
+    note: "Finito only: this device's numbering code, the codes of the account's devices, and the document number format (device/0001, tax-document/0026); the web app numbers under a code too, with no screen for it.",
+    status: "matched",
+    allowedDifferences: {
+      FadeHeader: "a screen of its own, reached from Receipts",
+      VerticalNav: "this device's code, and the codes of the account's devices",
+      Card: "the document number format",
+      CardContent: "the document number format",
+      FieldGroup: "the document number format",
+      FieldDescription: "the number the next document would read",
+      Field: "the year, month and day of the format",
+      FieldLabel: "the year, month and day of the format",
+      OptionToggleGroup: "the year, month and day of the format",
+    },
+  },
+  {
     native: "src/features/settings/donations/donation-history.tsx",
     web: ["apps/web-app/src/features/settings/donations/donation-history.tsx"],
     status: "matched",
@@ -2690,27 +2708,6 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
-    native:
-      "src/features/settings/payment-number-series/payment-number-series-settings-page.tsx",
-    web: [
-      "apps/web-app/src/features/settings/payment-number-series/payment-number-series-settings-page.tsx",
-      "apps/web-app/src/features/shared/forms/inline-edit-toggle-group.tsx",
-    ],
-    status: "matched",
-    allowedDifferences: {
-      CardHeader:
-        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
-      CardTitle:
-        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
-      CardDescription:
-        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
-      DateInput:
-        "native edits the existing yyyy-MM-dd value with a keyboard field; web uses the browser date input",
-      FieldDescription:
-        "web's InlineEditToggleGroup draws a description only when given one, and the number-series formats pass none",
-    },
-  },
-  {
     native: "src/features/settings/privacy/ai-assistant-card.tsx",
     web: ["apps/web-app/src/features/settings/privacy/ai-assistant-card.tsx"],
     status: "matched",
@@ -2822,7 +2819,7 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       "apps/web-app/src/features/settings/legal-entity/establishment-section.tsx",
     ],
     status: "matched",
-    note: "Finito's Receipts (settings/0010): web's documents switch, image and establishment, without the identity Business holds, with a preview, the footer and the way to the number series.",
+    note: "Finito's Receipts (settings/0010): web's documents switch, image and establishment, without the identity Business holds, with a preview numbered in this device's series, the footer and the way to the document numbering.",
     allowedDifferences: {
       CardDescription:
         "Finito heads each block with a Section above its card (design/0005)",
@@ -2843,7 +2840,7 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       FieldError: "the footer typed over several lines (tax-document/0025)",
       Textarea: "the footer typed over several lines (tax-document/0025)",
       VerticalNav:
-        "the premises ARES lists to pick from, and the number series reached from here (settings/0010)",
+        "the premises ARES lists to pick from, and the document numbering reached from here (settings/0010)",
     },
   },
   {
@@ -3714,6 +3711,19 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       Separator: "between the staff's two settings in their card",
       ToggleGroup: "the confirm share: 20, 30, 50 % or never, joined",
       ToggleGroupItem: "one share",
+    },
+  },
+  {
+    native: "src/features/shared/numbering-collision-alert.tsx",
+    web: [],
+    note: "Finito only: the warning on home and on Document numbering while two devices number under one code (device/0001), with a new code for this one.",
+    status: "matched",
+    allowedDifferences: {
+      Alert: "the warning that two devices number under one code",
+      AlertTitle: "the code both devices number under",
+      AlertDescription: "the devices that share it",
+      AlertAction: "Take a new code",
+      Button: "Take a new code",
     },
   },
   {

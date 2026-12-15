@@ -3,7 +3,7 @@ import type { StaticImageData } from "next/image"
 import { guidePathsUnder } from "@/core/landing-documents.ts"
 import { landingHelpPaths } from "@/core/landing-site.ts"
 import { aiAsistent } from "@/features/help/guides/ai-asistent.ts"
-import { cislovaniPlateb } from "@/features/help/guides/cislovani-plateb.ts"
+import { cislovaniDokladu } from "@/features/help/guides/cislovani-dokladu.ts"
 import { doklady } from "@/features/help/guides/doklady.ts"
 import { fioBanka } from "@/features/help/guides/fio-banka.ts"
 import { instalace } from "@/features/help/guides/instalace.ts"
@@ -45,12 +45,12 @@ export const helpGuides: Readonly<Record<HelpSlug, HelpGuide>> = {
   "vraceni-penez": vraceniPenez,
   "vice-zarizeni": viceZarizeni,
   statistiky,
-  "cislovani-plateb": cislovaniPlateb,
   "nastaveni-eet": nastaveniEet,
   "platba-v-hotovosti": platbaVHotovosti,
   "platby-kartou": platbyKartou,
   "tiskarna-uctenek": tiskarnaUctenek,
   doklady,
+  "cislovani-dokladu": cislovaniDokladu,
 }
 
 /** The help center's index in every language; only Finito's landing has one. */

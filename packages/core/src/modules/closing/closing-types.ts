@@ -126,6 +126,13 @@ export const ClosingEntryContentSchema = z.object({
   documents: z.array(z.object({ id: z.string(), number: z.string() })),
   /** The payment's number; for a refund, the refunded payment's. */
   paymentNumber: z.number().int().nullable(),
+  /**
+   * The same number as staff reads it, the day and device code before the serial
+   * (`261215-A-17`, payment/0039), so two devices' payment 17 of one day stay
+   * apart. Absent on entries frozen before codes, which read as
+   * `paymentNumber`.
+   */
+  formattedPaymentNumber: z.string().nullable().optional(),
   /** The device that recorded the movement, and its name at the press. */
   deviceId: z.string().nullable(),
   deviceName: z.string().nullable(),

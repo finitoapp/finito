@@ -67,7 +67,11 @@ const setUp = async ({
 } = {}) => {
   const testEvolu = await createEvoluTest()
   const { evolu } = testEvolu
-  const run = testCreateRun({ ...evoluTestDeps(evolu), ...createTestDateDep() })
+  const run = testCreateRun({
+    ...evoluTestDeps(evolu),
+    ...testEvolu.deviceAccount,
+    ...createTestDateDep(),
+  })
   const transactionRequests: Array<{
     readonly url: URL
     readonly token: string | null
@@ -92,7 +96,11 @@ const setUp = async ({
     saveFiatBankAccount({ enabled: true, iban, currency: "CZK" })
   )
   if (accountId === null) throw new Error("No fiat bank account was saved.")
-  const connectRun = testCreateRun({ ...evoluTestDeps(evolu), fetch })
+  const connectRun = testCreateRun({
+    ...evoluTestDeps(evolu),
+    ...testEvolu.deviceAccount,
+    fetch,
+  })
   await connectRun.orThrow(
     connectMonetaPlugin({
       accountId,
@@ -109,6 +117,7 @@ const setUp = async ({
   const jobRun = testCreateRun({
     console,
     ...evoluTestDeps(evolu),
+    ...testEvolu.deviceAccount,
     lockManager: createInProcessLockManager(),
     ...testJobStoreDeps(),
     onError: (error: unknown) => {

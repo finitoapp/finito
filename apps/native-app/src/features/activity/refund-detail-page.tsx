@@ -9,6 +9,7 @@ import { eetReversalByRefundIdQuery } from "@payky/core/modules/eet/eet-queries"
 import { paymentDetailQuery } from "@payky/core/modules/payment/payment-queries"
 import { PaymentId } from "@payky/core/modules/payment/payment-types"
 import { paymentNumberByPaymentIdQuery } from "@payky/core/modules/payment-number/payment-number-queries"
+import { formatPaymentNumber } from "@payky/core/modules/payment-number/payment-number-utils"
 import {
   refundByIdQuery,
   refundLinesByRefundIdQuery,
@@ -167,7 +168,7 @@ function RefundDetail({
                   paymentNumber === undefined
                     ? money(payment.amount)
                     : `${t("paymentDetail.number", {
-                        number: paymentNumber.serialNumber,
+                        number: formatPaymentNumber(paymentNumber),
                       })} · ${money(payment.amount)}`
                 }
                 // The payment detail is right under this screen; Back to it

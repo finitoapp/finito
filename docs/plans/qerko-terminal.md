@@ -115,7 +115,7 @@ Moduly a soubory kopírují strukturu `fio-plugin`.
   2. Odmítne nový pokus, dokud na platbě nějaký běží.
   3. Uloží pokus.
   4. Zavolá `create-terminal-refund` s `refundId` z `paymentQerkoTerminal.qerkoRefundId`.
-- **`syncQerkoTerminalRefund`** při `approved` zavolá `refundPayment` / `refundPaymentTip`, které nově přijímají volitelné `id`, a pokus soft-deletne, obojí v jedné dávce. Bude-li to potřeba, `refundPayment` se rozdělí na load/compute a upsert, podle vzoru `loadNextPaymentNumber` / `upsertPaymentNumberRows` z AGENTS.md.
+- **`syncQerkoTerminalRefund`** při `approved` zavolá `refundPayment` / `refundPaymentTip`, které nově přijímají volitelné `id`, a pokus soft-deletne, obojí v jedné dávce. Bude-li to potřeba, `refundPayment` se rozdělí na load/compute a upsert, podle vzoru `withNextPaymentNumber` / `upsertPaymentNumberRows` z AGENTS.md.
 - Refund metodou `qerkoTerminal` jde jen u platby zaplacené přes Qerko s uloženým `qerkoRefundId`. Jinak se nabízí jen `cashRegister` / `outside`.
 
 ### 7. Background job: `packages/core/src/background-jobs/jobs/qerko-terminal-sync-job.ts`

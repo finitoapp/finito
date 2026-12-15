@@ -19,8 +19,9 @@ then sees a settled payment without a document.
 ## Decision
 
 - An issued document is one row of the synced `taxDocument` table. Its id is
-  derived from the issuing device's id, the year and the serial
-  (`createTaxDocumentId`), so no two devices ever write the same row and
+  derived from the issuing device's id, its numbering code, the period of
+  its series and the serial (`createTaxDocumentId`, tax-document/0026), so
+  no two devices ever write the same row and
   last write wins has nothing to decide.
 - The row holds the payment, the issuing device, the year and the serial as
   indexed columns, and the whole content as one JSON column
@@ -65,7 +66,7 @@ then sees a settled payment without a document.
 
 ## Enforced by
 
-- `packages/core/src/modules/tax-document/tax-document-number-utils.test.ts > createTaxDocumentId > is one id per device, year and serial`
+- `packages/core/src/modules/tax-document/tax-document-number-utils.test.ts > createTaxDocumentId > is one id per device, code, period and serial`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: who issues > a device that sees a document issues none`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: who issues > two tabs of one device running the job for one payment leave one document`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: an issued document never changes > two documents two devices issued for one payment are two rows`

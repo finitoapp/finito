@@ -85,6 +85,11 @@ import {
   monetaPluginSyncPointer,
 } from "../modules/moneta-plugin/moneta-plugin.ts"
 import {
+  numberingCode,
+  numberingCodeIndexes,
+  usedNumberingCode,
+} from "../modules/numbering-code/numbering-code.ts"
+import {
   offer,
   offerIndexes,
   offerLine,
@@ -115,10 +120,9 @@ import {
   paymentLineIndexes,
 } from "../modules/payment-line/payment-line.ts"
 import {
-  paymentLastNumber,
   paymentNumber,
+  paymentNumberIndexes,
 } from "../modules/payment-number/payment-number.ts"
-import { paymentNumberSeries } from "../modules/payment-number-series/payment-number-series.ts"
 import { qerkoPlugin } from "../modules/qerko-plugin/qerko-plugin.ts"
 import {
   reconciliationClaim,
@@ -143,6 +147,7 @@ import {
   taxDocument,
   taxDocumentIndexes,
   taxDocumentInput,
+  taxDocumentNumberSeries,
 } from "../modules/tax-document/tax-document.ts"
 import { taxRate, taxRateIndexes } from "../modules/tax-rate/tax-rate.ts"
 import {
@@ -203,15 +208,16 @@ export const AppSchema = {
   paymentLightningAddress,
   paymentLine,
   paymentNumber,
-  paymentLastNumber,
+  numberingCode,
+  usedNumberingCode,
   reconciliationClaim,
   taxDocument,
   taxDocumentInput,
+  taxDocumentNumberSeries,
   closing,
   closingEntry,
   closingSettings,
   appSettings,
-  paymentNumberSeries,
   fioPlugin,
   fioPluginSyncPointer,
   fioPluginToken,
@@ -272,12 +278,14 @@ export const createAppIndexes: IndexesConfig = (create) => [
   ...billIndexes(create),
   ...billLineIndexes(create),
   ...paymentIndexes(create),
+  ...paymentNumberIndexes(create),
   ...cardSwitchioClosureIndexes(create),
   ...paymentLineIndexes(create),
   ...reconciliationClaimIndexes(create),
   ...taxDocumentIndexes(create),
   ...closingIndexes(create),
   ...deviceIndexes(create),
+  ...numberingCodeIndexes(create),
   ...fioPluginIndexes(create),
   ...monetaPluginIndexes(create),
   ...eetIndexes(create),

@@ -98,6 +98,7 @@ const setup = async ({
   let paymentId = ""
   const deps = {
     ...evoluTestDeps(evolu),
+    ...testEvolu.deviceAccount,
     ...createTestDateDep(),
     ...createQerkoApiDep({ posId: "pos" }),
     sparkWallet: { create: async () => createFakeSparkWallet({}) },

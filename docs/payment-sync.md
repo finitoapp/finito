@@ -141,6 +141,14 @@ most one winner) and claim the first match, ties broken by `payment.id`:
 | `cashu` | account + mint + the payment's quote id, or the receive id it holds; never the amount | yes — the Cashu job |
 | `lightningAddress` | not matched: the verify poll knows its payment and claims it directly | yes — the LNURL verify job, below |
 
+The symbols come from the payment's number (`payment/0039`): the variable
+symbol is its serial of the day, the specific symbol its date as `YYMMDD`
+followed by its device's numbering code index on four digits (`2612150002` for
+code B on 2026-12-15), or the
+date alone for a payment numbered under no code (the CLI, and every payment
+from before codes). Matching compares them as they were written, so an old
+six-digit specific symbol still matches.
+
 No match = transaction stays unclaimed; not an error. A paid payment is no
 candidate, except for an `iban` transfer that matches no unpaid one: that
 claims it anyway and overpays it (`payment/0007`). A claim also refreshes

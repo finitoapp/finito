@@ -1,0 +1,63 @@
+# Finito's document numbering (device/0001, tax-document/0026), reached from
+# Receipts: a device that has numbered nothing yet has no code, and the
+# format's digits and short year show in the example number (code
+# A before the device has one) and survive a restart. The format toggle's
+# selected state is checked on Android only.
+appId: ${APP_ID}
+tags: [settings]
+---
+- runFlow: ../../subflows/seed-onboarding.yaml
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: settings/document-numbering
+      TEXT: ${output.t["settings.documentNumbering.title"]}
+- assertVisible: ${output.re(output.t["settings.documentNumbering.thisDevice.none"])}
+- scrollUntilVisible:
+    element:
+      id: ${output.re(output.t["settings.documentNumbering.digits.label"])}
+    centerElement: true
+- runFlow:
+    file: ../../subflows/fill-inline.yaml
+    env:
+      LABEL: ${output.t["settings.documentNumbering.digits.label"]}
+      VALUE: "4"
+# A format toggle saves as soon as it is picked.
+- scrollUntilVisible:
+    element: ${output.t["settings.documentNumbering.year.short.title"]}
+    centerElement: true
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.documentNumbering.year.short.title"]}
+- runFlow:
+    file: ../../subflows/assert-checked.yaml
+    env:
+      LABEL: ${output.t["settings.documentNumbering.year.short.title"]}
+      BY_TEXT: "true"
+- scrollUntilVisible:
+    element: '${output.tv("settings.documentNumbering.format.sample", { number: "[0-9][0-9]-A-0001" })}'
+    direction: UP
+    centerElement: true
+# The reset changes both the date prefix and the period of the series.
+- scrollUntilVisible:
+    element: ${output.t["settings.documentNumbering.reset.daily"]}
+    centerElement: true
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.documentNumbering.reset.daily"]}
+# All three choices survive a restart.
+- runFlow:
+    file: ../../subflows/reopen.yaml
+    env:
+      ROUTE: settings/document-numbering
+      TEXT: ${output.t["settings.documentNumbering.title"]}
+- scrollUntilVisible:
+    element:
+      id: ${output.re(output.t["settings.documentNumbering.digits.label"])}
+    centerElement: true
+- assertVisible:
+    id: ${output.re(output.t["settings.documentNumbering.digits.label"])}
+    text: "4"
+- assertVisible: '${output.tv("settings.documentNumbering.format.sample", { number: "[0-9]{6}-A-0001" })}'

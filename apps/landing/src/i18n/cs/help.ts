@@ -28,11 +28,10 @@ export const csHelp = {
   "landing.help.devices.lead":
     "Další telefony a tablety v podniku, PIN majitele, co smí obsluha a tiskárna účtenek.",
   "landing.help.reports": "Přehledy",
-  "landing.help.reports.lead":
-    "Statistiky, hotovost na konci dne a číslování plateb.",
+  "landing.help.reports.lead": "Statistiky a hotovost na konci dne.",
   "landing.help.eet": "EET a doklady",
   "landing.help.eet.lead":
-    "Evidence tržeb přímo z aplikace, pokladní certifikát a doklady pro zákazníky.",
+    "Evidence tržeb přímo z aplikace, pokladní certifikát, doklady pro zákazníky a jejich číslování.",
   "landing.help.advanced": "Pokročilé funkce",
   "landing.help.advanced.lead":
     "Více podniků v jedné aplikaci, demo účet na vyzkoušení a AI asistent.",

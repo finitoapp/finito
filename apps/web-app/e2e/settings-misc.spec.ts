@@ -1,10 +1,6 @@
 import { expect, test } from "./support/fixtures.ts"
 import { translate, translateValue } from "./support/i18n.ts"
-import {
-  fillInlineField,
-  pickInlineOption,
-  pickInlineToggle,
-} from "./support/inline-edit.ts"
+import { pickInlineOption } from "./support/inline-edit.ts"
 import { gotoPage, reloadPage } from "./support/navigation.ts"
 
 test("configure tip presets", async ({ seededPage: page }) => {
@@ -86,62 +82,5 @@ test("switch the default fiat currency", async ({ seededPage: page }) => {
   await test.step("verify the selection persists after reload", async () => {
     await reloadPage(page, "en", "settings.legalEntity.title")
     await expect(currencySelect).toContainText(czk)
-  })
-})
-
-test("edit the payment number series", async ({ seededPage: page }) => {
-  await test.step("open payment number series settings", () =>
-    gotoPage(
-      page,
-      "/settings/payment-number-series",
-      "en",
-      "settings.paymentNumberSeries.title"
-    ))
-
-  await test.step("set a prefix in the series format", async () => {
-    await fillInlineField(
-      page,
-      page.getByRole("textbox", {
-        name: translate("en", "settings.paymentNumberSeries.prefix.label"),
-      }),
-      "INV-"
-    )
-  })
-
-  await test.step("update the last used number", async () => {
-    await fillInlineField(
-      page,
-      page.getByRole("textbox", {
-        name: translate(
-          "en",
-          "settings.paymentNumberSeries.lastNumber.serialNumber.label"
-        ),
-      }),
-      "42"
-    )
-  })
-
-  await test.step("a format toggle saves as soon as it is picked", async () => {
-    await pickInlineToggle(
-      page,
-      translate("en", "settings.paymentNumberSeries.year.short.title")
-    )
-  })
-
-  await test.step("verify both changes persist after reload", async () => {
-    await reloadPage(page, "en", "settings.paymentNumberSeries.title")
-    await expect(
-      page.getByRole("textbox", {
-        name: translate("en", "settings.paymentNumberSeries.prefix.label"),
-      })
-    ).toHaveValue("INV-")
-    await expect(
-      page.getByRole("textbox", {
-        name: translate(
-          "en",
-          "settings.paymentNumberSeries.lastNumber.serialNumber.label"
-        ),
-      })
-    ).toHaveValue("42")
   })
 })

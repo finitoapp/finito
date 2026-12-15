@@ -1,3 +1,5 @@
+import { shortDate } from "../payment-number/payment-number-utils.ts"
+import type { NumberingCodeIndex } from "../shared/numbering.ts"
 import {
   type DateString,
   SpecificSymbol,
@@ -6,20 +8,24 @@ import {
 
 /**
  * The two symbols a payer quotes on a bank transfer, derived from the
- * payment's own number: the variable symbol is its serial, the specific symbol
- * its date as `YYMMDD`.
+ * payment's own number (payment/0039): the variable symbol is its serial of
+ * the day, the specific symbol its date as `YYMMDD` followed by the numbering
+ * code's four-digit index, for example `2612150002` for B on 2026-12-15.
+ * A codeless payment keeps the date alone.
  *
  * One call site each, and named anyway — these are the format
  * `ibanReconciliationCandidateByAccountTransactionIdQuery` matches an incoming
  * transaction against, so they are a contract with the bank rather than
- * expression noise. Inline, the second is three `slice` calls that read as
- * nothing in particular.
+ * expression noise.
  */
 export const createVariableSymbolFromSerialNumber = (
   serialNumber: number
 ): VariableSymbol => VariableSymbol(String(serialNumber))
 
-export const createSpecificSymbolFromDate = (
-  date: DateString
+export const createSpecificSymbol = (
+  date: DateString,
+  codeIndex: NumberingCodeIndex | null
 ): SpecificSymbol =>
-  SpecificSymbol(`${date.slice(2, 4)}${date.slice(5, 7)}${date.slice(8, 10)}`)
+  SpecificSymbol(
+    `${shortDate(date)}${codeIndex === null ? "" : String(codeIndex).padStart(4, "0")}`
+  )
