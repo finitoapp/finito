@@ -1,6 +1,6 @@
 # 0010 Business holds who the business is, and Receipts how its documents look
 
-Status: accepted
+Status: superseded by settings/0011
 Date: 2026-12-11
 
 ## Context

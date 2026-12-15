@@ -59,8 +59,11 @@ describe("native route access", () => {
     expect(requiredPermission("/settings/eet/log/abc123")).toBe("admin")
   })
 
-  it("lets the settings permission open Receipts, while its documents wizard stays owner-only", () => {
+  it("lets the settings permission open Receipts and the screens of its parts, while its documents wizard stays owner-only", () => {
     expect(requiredPermission("/settings/receipts")).toBe("settings")
+    expect(requiredPermission("/settings/receipts/footer")).toBe("settings")
+    expect(requiredPermission("/settings/receipts/image")).toBe("settings")
+    expect(requiredPermission("/settings/receipts/premises")).toBe("settings")
     expect(requiredPermission("/settings/receipts/setup")).toBe("admin")
     expect(requiredPermission("/settings/profile")).toBe("admin")
     expect(requiredPermission("/settings/document-numbering")).toBe("settings")

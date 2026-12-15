@@ -30,18 +30,13 @@ import { Button } from "../../../components/ui/button.tsx"
 import { Card, CardContent, CardFooter } from "../../../components/ui/card.tsx"
 import {
   Field,
-  FieldContent,
   FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
-  FieldTitle,
 } from "../../../components/ui/field.tsx"
 import { Input } from "../../../components/ui/input.tsx"
-import {
-  RadioGroup,
-  RadioGroupItem,
-} from "../../../components/ui/radio-group.tsx"
+import { RadioGroup } from "../../../components/ui/radio-group.tsx"
 import { useAppRun } from "../../../hooks/use-app-run.ts"
 import { useConfirm } from "../../../hooks/use-confirm.ts"
 import {
@@ -53,6 +48,7 @@ import { useTranslation } from "../../../hooks/use-translation.ts"
 import { fontSize, fontWeight } from "../../../theme/tokens.ts"
 import { AresCompanyLookup } from "../profile/ares-company-lookup.tsx"
 import { CompanySummary } from "../profile/company-summary.tsx"
+import { PremisesOption } from "./premises-option.tsx"
 import {
   initialPremisesChoice,
   type PremisesChoice,
@@ -66,7 +62,7 @@ const stepCount = 2
 const editIdentity = () => router.push("/settings/profile/identity")
 
 /**
- * Switching documents on while the identity is incomplete (settings/0010),
+ * Switching documents on while the identity is incomplete (settings/0011),
  * in two steps read from the identity itself: without an IČO, the business
  * is found in ARES by its IČO or its name (business-identity/0006); with
  * one, the company as documents will name it, the premises to print picked
@@ -314,29 +310,5 @@ function ReceiptsSetup({
         </>
       )}
     </Screen>
-  )
-}
-
-function PremisesOption({
-  value,
-  title,
-  description,
-}: {
-  readonly value: PremisesChoice
-  readonly title: string
-  readonly description: string | null
-}) {
-  return (
-    <FieldLabel>
-      <Field orientation="horizontal" gap={12}>
-        <RadioGroupItem value={value} />
-        <FieldContent>
-          <FieldTitle>{title}</FieldTitle>
-          {description === null ? null : (
-            <FieldDescription>{description}</FieldDescription>
-          )}
-        </FieldContent>
-      </Field>
-    </FieldLabel>
   )
 }

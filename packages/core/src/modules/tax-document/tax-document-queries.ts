@@ -120,6 +120,31 @@ export const largestSerialQuery = cacheQuery(
     )
 )
 
+/**
+ * The last serial each live numbering code took in one period, null for a
+ * code that took none, for the numbering screen. Apart from
+ * `largestSerialQuery`, which no screen reads (tax-document/0004); each
+ * code seeks its series by the index alone.
+ */
+export const lastSerialsInPeriodQuery = cacheQuery((period: NumberingPeriod) =>
+  createQuery((db) =>
+    db
+      .selectFrom("numberingCode")
+      .select((eb) => [
+        "numberingCode.codeIndex",
+        eb
+          .selectFrom("taxDocument")
+          .select((expression) => expression.fn.max("serial").as("serial"))
+          .whereRef("taxDocument.codeIndex", "=", "numberingCode.codeIndex")
+          .where("taxDocument.period", "=", period)
+          .as("lastSerial"),
+      ])
+      .where("numberingCode.isDeleted", "is not", sqliteTrue)
+      .where("numberingCode.codeIndex", "is not", null)
+      .$narrowType<{ codeIndex: KyselyNotNull }>()
+  )
+)
+
 /** The document number format, when the merchant set one. */
 export const taxDocumentNumberSeriesQuery = createQuery((db) =>
   db

@@ -1,60 +1,111 @@
-import {
-  documentNumberDigitsCodec,
-  resetOptions,
-  type ToggleOption,
-  yearFormatOptions,
-} from "@payky/app-shared/document-number-format-options"
+import { yearFormatOptions } from "@payky/app-shared/document-number-format-options"
 import {
   type NumberingCodeListRow,
   numberingCodesQuery,
 } from "@payky/core/modules/numbering-code/numbering-code-queries"
 import { sharedCodes } from "@payky/core/modules/numbering-code/numbering-code-utils"
-import { codeLetter } from "@payky/core/modules/shared/numbering"
+import {
+  codeLetter,
+  NumberingCodeIndex,
+  type NumberingPeriod,
+} from "@payky/core/modules/shared/numbering"
+import { PositiveInteger } from "@payky/core/modules/shared/schema"
 import { updateTaxDocumentNumberSeries } from "@payky/core/modules/tax-document/tax-document-actions"
 import {
   type DocumentReset,
   defaultTaxDocumentNumberFormat,
+  documentPeriod,
+  formatDocumentNumber,
   type TaxDocumentNumberFormat,
 } from "@payky/core/modules/tax-document/tax-document-number-utils"
-import { taxDocumentNumberSeriesQuery } from "@payky/core/modules/tax-document/tax-document-queries"
-import { sampleDocumentNumber } from "@payky/core/modules/tax-document/tax-document-sample"
+import {
+  lastSerialsInPeriodQuery,
+  taxDocumentNumberSeriesQuery,
+} from "@payky/core/modules/tax-document/tax-document-queries"
 import { useAtomValue } from "jotai"
-import { useState } from "react"
+import Minus from "lucide-react-native/icons/minus"
+import Plus from "lucide-react-native/icons/plus"
+import { type ReactNode, useState } from "react"
+import { Text, View, XStack, YStack } from "tamagui"
 import { accountAtom } from "../../../atoms/account.ts"
+import { evoluAtom } from "../../../atoms/evolu.ts"
 import { FadeHeader } from "../../../components/fade-header.tsx"
-import { InlineEditField } from "../../../components/inline-edit-field.tsx"
-import { OptionToggleGroup } from "../../../components/option-toggle-group.tsx"
 import { Screen } from "../../../components/screen.tsx"
 import { Section } from "../../../components/section.tsx"
+import { Button } from "../../../components/ui/button.tsx"
 import { Card, CardContent } from "../../../components/ui/card.tsx"
 import {
   Field,
   FieldDescription,
   FieldGroup,
   FieldLabel,
+  FieldTitle,
 } from "../../../components/ui/field.tsx"
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "../../../components/ui/toggle-group.tsx"
 import { VerticalNav } from "../../../components/vertical-nav.tsx"
+import { useConfirm } from "../../../hooks/use-confirm.ts"
 import {
   useEvoluQuery,
   usePreloadEvoluQueries,
 } from "../../../hooks/use-evolu-query.ts"
-import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
-import { useTranslation } from "../../../hooks/use-translation.ts"
+import { useLocale, useTranslation } from "../../../hooks/use-translation.ts"
+import type { ThemeColor } from "../../../theme/themes.ts"
+import { fontSize, fontWeight, radius } from "../../../theme/tokens.ts"
 import { NumberingCollisionAlert } from "../../shared/numbering-collision-alert.tsx"
 import { useNumberingCode } from "../../shared/use-numbering-code.ts"
+import { formatChangeStartsNewSeries } from "../receipts/receipts-utils.ts"
+
+const mono = { fontFamily: "monospace" } as const
 
 const documentNumberingQueries = [
   numberingCodesQuery,
   taxDocumentNumberSeriesQuery,
 ]
 
+/** The colors the next number's parts and their legend share. */
+const partColors = {
+  period: "accent-text",
+  code: "info",
+  serial: "color",
+} as const satisfies Record<string, ThemeColor>
+
+const resetOptions = [
+  ["yearly", "settings.documentNumbering.reset.yearly"],
+  ["monthly", "settings.documentNumbering.reset.monthly"],
+  ["daily", "settings.documentNumbering.reset.daily"],
+] as const
+
+const capacityKeys = {
+  yearly: "settings.documentNumbering.digits.capacityYearly",
+  monthly: "settings.documentNumbering.digits.capacityMonthly",
+  daily: "settings.documentNumbering.digits.capacityDaily",
+} as const satisfies Record<DocumentReset, string>
+
+/**
+ * Finito's document numbering (device/0001, tax-document/0026,
+ * settings/0011): the number the next document from this device takes,
+ * split into its period, code and serial; the account's one format, whose
+ * change asks first once a document took a number in the current period;
+ * the devices of the account with the last number each took; and how
+ * payments number.
+ */
 export function DocumentNumberingPage() {
   usePreloadEvoluQueries(documentNumberingQueries)
+  const [issuedAt] = useState(() => new Date())
+  const [stored] = useEvoluQuery(taxDocumentNumberSeriesQuery).data
+  const format = stored ?? defaultTaxDocumentNumberFormat
+  const period = documentPeriod(issuedAt, format)
   const { t } = useTranslation()
   const codes = useEvoluQuery(numberingCodesQuery).data
+  const lastSerials = useEvoluQuery(lastSerialsInPeriodQuery(period)).data
   const ownCode = useNumberingCode(codes)
   const shared = sharedCodes(codes)
+  const lastSerialOf = (code: NumberingCodeIndex) =>
+    lastSerials.find((row) => row.codeIndex === code)?.lastSerial ?? null
 
   return (
     <Screen>
@@ -62,101 +113,228 @@ export function DocumentNumberingPage() {
       {ownCode !== null && shared.has(ownCode) ? (
         <NumberingCollisionAlert codes={codes} code={ownCode} />
       ) : null}
-      <Section
-        title={t("settings.documentNumbering.thisDevice.title")}
-        footnote={t("settings.documentNumbering.thisDevice.footnote")}
-      >
-        <VerticalNav
-          items={[
-            {
-              kind: "static",
-              label: t("settings.documentNumbering.thisDevice.code"),
-              value:
-                ownCode === null
-                  ? t("settings.documentNumbering.thisDevice.none")
-                  : codeLetter(ownCode),
-            },
-          ]}
+      <NextNumberCard
+        format={format}
+        period={period}
+        ownCode={ownCode}
+        nextSerial={(ownCode === null ? 0 : (lastSerialOf(ownCode) ?? 0)) + 1}
+      />
+      <FormatSection
+        format={format}
+        issuedAt={issuedAt}
+        ownCode={ownCode}
+        startsNewSeries={formatChangeStartsNewSeries(lastSerials)}
+        lastOwnSerial={ownCode === null ? null : lastSerialOf(ownCode)}
+      />
+      {codes.length === 0 ? null : (
+        <CodesSection
+          codes={codes}
+          numberOf={(code) => {
+            const serial = lastSerialOf(code)
+            return serial === null
+              ? null
+              : formatDocumentNumber(
+                  { period, codeIndex: code, serial },
+                  format
+                )
+          }}
         />
-      </Section>
-      {codes.length === 0 ? null : <CodesSection codes={codes} />}
-      <FormatSection ownCode={ownCode} />
+      )}
+      <VerticalNav
+        title={t("settings.documentNumbering.payments.title")}
+        items={[
+          {
+            kind: "static",
+            label: (
+              <TwoLines
+                title={t("settings.documentNumbering.payments.row")}
+                detail={t("settings.documentNumbering.payments.description")}
+              />
+            ),
+          },
+        ]}
+      />
     </Screen>
   )
 }
 
-function CodesSection({
-  codes,
+/** The period of a number as the merchant reads it: the year, the month or the day. */
+const periodLabel = (period: NumberingPeriod, locale: string): string => {
+  const [year = "", month, day] = period.split("-")
+  if (month === undefined) return year
+  const date = new Date(Number(year), Number(month) - 1, Number(day ?? 1))
+  return day === undefined
+    ? date.toLocaleDateString(locale, { month: "long", year: "numeric" })
+    : date.toLocaleDateString(locale)
+}
+
+function NextNumberCard({
+  format,
+  period,
+  ownCode,
+  nextSerial,
 }: {
-  readonly codes: ReadonlyArray<NumberingCodeListRow>
+  readonly format: TaxDocumentNumberFormat
+  readonly period: NumberingPeriod
+  readonly ownCode: NumberingCodeIndex | null
+  readonly nextSerial: number
 }) {
   const { t } = useTranslation()
-  const deviceId = useAtomValue(accountAtom).device.id
-  const deviceName = (row: NumberingCodeListRow) =>
-    row.deviceName ?? t("settings.documentNumbering.codes.unnamed")
+  const locale = useLocale()
+  // A device takes its code at its first number; until then it reads as A.
+  const code = ownCode ?? NumberingCodeIndex(1)
+  const number = formatDocumentNumber(
+    { period, codeIndex: code, serial: nextSerial },
+    format
+  )
+  const [date = "", letter = "", serial = ""] = number.split("-")
+  const part = (color: ThemeColor, label: string, value: string): ReactNode => (
+    <YStack flex={1} gap={2} pt={6} borderTopWidth={3} borderColor={color}>
+      <Text
+        fontSize={fontSize.xs}
+        lineHeight={fontSize.xs}
+        color="muted-foreground"
+      >
+        {label}
+      </Text>
+      <Text
+        fontSize={fontSize.sm}
+        lineHeight={fontSize.sm}
+        fontWeight={fontWeight.semibold}
+      >
+        {value}
+      </Text>
+    </YStack>
+  )
 
   return (
-    <Section title={t("settings.documentNumbering.codes.title")}>
-      <VerticalNav
-        items={codes.map((row) => {
-          const own = row.deviceId === deviceId
-          return {
-            kind: "static",
-            id: row.id,
-            label: own
-              ? t("settings.documentNumbering.codes.thisDevice", {
-                  device: deviceName(row),
-                })
-              : deviceName(row),
-            value: codeLetter(row.codeIndex),
-          }
-        })}
-      />
-    </Section>
+    <Card>
+      <CardContent>
+        <YStack gap={12}>
+          <Text
+            fontSize={fontSize.xs}
+            lineHeight={fontSize.xs}
+            color="muted-foreground"
+          >
+            {t("settings.documentNumbering.next.label")}
+          </Text>
+          <Text
+            fontSize={number.length > 16 ? fontSize.xl : fontSize["2xl"]}
+            lineHeight={number.length > 16 ? fontSize.xl : fontSize["2xl"]}
+            fontWeight={fontWeight.bold}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            style={mono}
+            aria-label={number}
+          >
+            <Text color={partColors.period}>{date}</Text>
+            <Text color="muted-foreground">-</Text>
+            <Text color={partColors.code}>{letter}</Text>
+            <Text color="muted-foreground">-</Text>
+            <Text color={partColors.serial}>{serial}</Text>
+          </Text>
+          <XStack gap={8}>
+            {part(
+              partColors.period,
+              t("settings.documentNumbering.part.period"),
+              periodLabel(period, locale)
+            )}
+            {part(
+              partColors.code,
+              t("settings.documentNumbering.part.code"),
+              ownCode === null
+                ? t("settings.documentNumbering.part.codePending")
+                : t("settings.documentNumbering.part.codeOwn", {
+                    code: codeLetter(ownCode),
+                  })
+            )}
+            {part(
+              partColors.serial,
+              t("settings.documentNumbering.part.serial"),
+              t("settings.documentNumbering.part.serialValue", {
+                serial: String(nextSerial),
+              })
+            )}
+          </XStack>
+        </YStack>
+      </CardContent>
+    </Card>
   )
 }
 
+/**
+ * The account's one format (tax-document/0026). A change applies to the
+ * next document; once a code took a number in the current period it starts
+ * a series the accountant sees as new, so the first change of a visit asks.
+ */
 function FormatSection({
+  format,
+  issuedAt,
   ownCode,
+  startsNewSeries,
+  lastOwnSerial,
 }: {
-  readonly ownCode: ReturnType<typeof useNumberingCode>
+  readonly format: TaxDocumentNumberFormat
+  readonly issuedAt: Date
+  readonly ownCode: NumberingCodeIndex | null
+  readonly startsNewSeries: boolean
+  readonly lastOwnSerial: number | null
 }) {
-  const runToast = useRunToast()
   const { t } = useTranslation()
-  const [stored] = useEvoluQuery(taxDocumentNumberSeriesQuery).data
-  const format = stored ?? defaultTaxDocumentNumberFormat
-  const [issuedAt] = useState(() => new Date())
+  const runToast = useRunToast()
+  const confirm = useConfirm()
+  const evolu = useAtomValue(evoluAtom)
+  const [confirmed, setConfirmed] = useState(false)
+  const [pending, setPending] = useState(false)
+  const code = ownCode ?? NumberingCodeIndex(1)
 
-  const save = (changed: Partial<TaxDocumentNumberFormat>) =>
-    runToast(async (run) => {
+  const change = async (changed: Partial<TaxDocumentNumberFormat>) => {
+    if (startsNewSeries && !confirmed) {
+      const next = { ...format, ...changed }
+      const nextPeriod = documentPeriod(issuedAt, next)
+      const nextLast = (
+        await evolu.loadQuery(lastSerialsInPeriodQuery(nextPeriod))
+      ).find((row) => row.codeIndex === code)?.lastSerial
+      const period = documentPeriod(issuedAt, format)
+      const ok = await confirm({
+        title: t("settings.documentNumbering.change.title"),
+        description: (
+          <ChangeDescription
+            last={
+              lastOwnSerial === null
+                ? null
+                : formatDocumentNumber(
+                    { period, codeIndex: code, serial: lastOwnSerial },
+                    format
+                  )
+            }
+            next={formatDocumentNumber(
+              {
+                period: nextPeriod,
+                codeIndex: code,
+                serial: (nextLast ?? 0) + 1,
+              },
+              next
+            )}
+          />
+        ),
+        confirmLabel: t("settings.documentNumbering.change.confirm"),
+        cancelLabel: t("settings.documentNumbering.change.cancel"),
+      })
+      if (!ok) return
+      setConfirmed(true)
+    }
+    setPending(true)
+    await runToast(async (run) => {
       await run.ok(updateTaxDocumentNumberSeries(changed))
     })
+    setPending(false)
+  }
 
-  const year = useInlineChoice(format.yearFormat, (yearFormat) =>
-    save({ yearFormat })
-  )
-  const reset = useInlineChoice<DocumentReset>(format.reset, (value) =>
-    save({ reset: value })
-  )
-  const sample = sampleDocumentNumber({
-    issuedAt,
-    codeIndex: ownCode,
-    format: {
-      ...format,
-      yearFormat: year.value,
-      reset: reset.value,
-    },
-  })
-
-  // No icon: one and the same on every option would tell them nothing apart.
-  const options = <Value extends string>(
-    list: ReadonlyArray<ToggleOption<Value>>
-  ) =>
-    list.map((option) => ({
-      value: option.value,
-      title: t(option.label),
-      description: t(option.description),
-    }))
+  const locale = useLocale()
+  const year = documentPeriod(issuedAt, format).slice(0, 4)
+  const digits = format.serialNumberDigits
+  const capacity = Number("9".repeat(digits))
 
   return (
     <Section
@@ -166,43 +344,260 @@ function FormatSection({
       <Card>
         <CardContent>
           <FieldGroup>
-            <FieldDescription>
-              {t("settings.documentNumbering.format.sample", {
-                number: sample,
-              })}
-            </FieldDescription>
-            <InlineEditField
-              label={t("settings.documentNumbering.digits.label")}
-              description={t("settings.documentNumbering.digits.description")}
-              keyboardType="number-pad"
-              defaultValue={format.serialNumberDigits}
-              codec={documentNumberDigitsCodec}
-              errorKey="settings.documentNumbering.digits.invalid"
-              onSave={(serialNumberDigits) => save({ serialNumberDigits })}
-            />
-            <Field>
-              <FieldLabel>
-                {t("settings.documentNumbering.year.label")}
-              </FieldLabel>
-              <OptionToggleGroup
-                value={year.value}
-                options={options(yearFormatOptions)}
-                onChange={(value) => void year.choose(value)}
-              />
-            </Field>
             <Field>
               <FieldLabel>
                 {t("settings.documentNumbering.reset.label")}
               </FieldLabel>
-              <OptionToggleGroup
-                value={reset.value}
-                options={options(resetOptions)}
-                onChange={(value) => void reset.choose(value)}
-              />
+              <ToggleGroup<DocumentReset>
+                value={format.reset}
+                onValueChange={(reset) => void change({ reset })}
+                aria-label={t("settings.documentNumbering.reset.label")}
+                variant="outline"
+                spacing={0}
+                disabled={pending}
+              >
+                {resetOptions.map(([value, label]) => (
+                  <ToggleGroupItem
+                    key={value}
+                    value={value}
+                    flex={1}
+                    aria-label={t(label)}
+                  >
+                    {t(label)}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
             </Field>
+            <Field>
+              <FieldLabel>
+                {t("settings.documentNumbering.year.label")}
+              </FieldLabel>
+              <ToggleGroup<TaxDocumentNumberFormat["yearFormat"]>
+                value={format.yearFormat}
+                onValueChange={(yearFormat) => void change({ yearFormat })}
+                aria-label={t("settings.documentNumbering.year.label")}
+                variant="outline"
+                spacing={0}
+                disabled={pending}
+              >
+                {yearFormatOptions.map((option) => (
+                  <ToggleGroupItem
+                    key={option.value}
+                    value={option.value}
+                    flex={1}
+                    aria-label={t(option.label)}
+                  >
+                    {option.value === "short" ? year.slice(2) : year}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+            </Field>
+            <XStack items="center" gap={8}>
+              <YStack flex={1} gap={4}>
+                <FieldTitle>
+                  {t("settings.documentNumbering.digits.label")}
+                </FieldTitle>
+                <FieldDescription>
+                  {t(capacityKeys[format.reset], {
+                    count: capacity.toLocaleString(locale),
+                  })}
+                </FieldDescription>
+              </YStack>
+              <Button
+                variant="secondary"
+                size="icon"
+                iconStart={Minus}
+                aria-label={t("settings.documentNumbering.digits.less")}
+                disabled={pending || digits <= 1}
+                onPress={() =>
+                  void change({
+                    serialNumberDigits: PositiveInteger(digits - 1),
+                  })
+                }
+              />
+              <Text
+                minW={28}
+                text="center"
+                fontSize={fontSize.base}
+                lineHeight={fontSize.base}
+                fontWeight={fontWeight.bold}
+                style={mono}
+              >
+                {digits}
+              </Text>
+              <Button
+                variant="secondary"
+                size="icon"
+                iconStart={Plus}
+                aria-label={t("settings.documentNumbering.digits.more")}
+                disabled={pending || digits >= 12}
+                onPress={() =>
+                  void change({
+                    serialNumberDigits: PositiveInteger(digits + 1),
+                  })
+                }
+              />
+            </XStack>
           </FieldGroup>
         </CardContent>
       </Card>
     </Section>
+  )
+}
+
+function ChangeDescription({
+  last,
+  next,
+}: {
+  readonly last: string | null
+  readonly next: string
+}) {
+  const { t } = useTranslation()
+  const line = (label: string, number: string, strong: boolean) => (
+    <XStack justify="space-between" items="center" gap={12}>
+      <Text
+        fontSize={fontSize.xs}
+        lineHeight={fontSize.xs}
+        color="muted-foreground"
+      >
+        {label}
+      </Text>
+      <Text
+        fontSize={fontSize.sm}
+        lineHeight={fontSize.sm}
+        fontWeight={strong ? fontWeight.bold : fontWeight.normal}
+        color={strong ? "color" : "muted-foreground"}
+        style={mono}
+      >
+        {number}
+      </Text>
+    </XStack>
+  )
+  return (
+    <YStack gap={12}>
+      <Text
+        fontSize={fontSize.sm}
+        lineHeight={fontSize.sm}
+        color="muted-foreground"
+      >
+        {t("settings.documentNumbering.change.description")}
+      </Text>
+      <YStack gap={8} p={12} rounded={radius.md} bg="neutral-soft">
+        {last === null
+          ? null
+          : line(t("settings.documentNumbering.change.last"), last, false)}
+        {line(t("settings.documentNumbering.change.next"), next, true)}
+      </YStack>
+    </YStack>
+  )
+}
+
+function CodesSection({
+  codes,
+  numberOf,
+}: {
+  readonly codes: ReadonlyArray<NumberingCodeListRow>
+  readonly numberOf: (code: NumberingCodeIndex) => string | null
+}) {
+  const { t } = useTranslation()
+  const deviceId = useAtomValue(accountAtom).device.id
+  const shared = sharedCodes(codes)
+  const deviceName = (row: NumberingCodeListRow) =>
+    row.deviceName ?? t("settings.documentNumbering.codes.unnamed")
+
+  return (
+    <Section
+      title={t("settings.documentNumbering.codes.title")}
+      footnote={t("settings.documentNumbering.codes.footnote")}
+    >
+      <VerticalNav
+        items={codes.map((row) => {
+          const number = numberOf(row.codeIndex)
+          return {
+            kind: "static",
+            id: row.id,
+            icon: (
+              <CodeChip
+                code={codeLetter(row.codeIndex)}
+                collision={shared.has(row.codeIndex)}
+              />
+            ),
+            label: (
+              <TwoLines
+                title={
+                  row.deviceId === deviceId
+                    ? t("settings.documentNumbering.codes.thisDevice", {
+                        device: deviceName(row),
+                      })
+                    : deviceName(row)
+                }
+                detail={
+                  number === null
+                    ? t("settings.documentNumbering.codes.noneYet")
+                    : t("settings.documentNumbering.codes.last", { number })
+                }
+              />
+            ),
+          }
+        })}
+      />
+    </Section>
+  )
+}
+
+function CodeChip({
+  code,
+  collision,
+}: {
+  readonly code: string
+  readonly collision: boolean
+}) {
+  return (
+    <View
+      minW={28}
+      h={28}
+      px={6}
+      rounded={radius.sm}
+      items="center"
+      justify="center"
+      bg={collision ? "destructive-tint" : "neutral-soft"}
+    >
+      <Text
+        fontSize={fontSize.sm}
+        lineHeight={fontSize.sm}
+        fontWeight={fontWeight.bold}
+        color={collision ? "destructive" : partColors.code}
+        style={mono}
+      >
+        {code}
+      </Text>
+    </View>
+  )
+}
+
+function TwoLines({
+  title,
+  detail,
+}: {
+  readonly title: string
+  readonly detail: string
+}) {
+  return (
+    <YStack gap={3} shrink={1}>
+      <Text
+        fontSize={fontSize.sm}
+        lineHeight={fontSize.sm}
+        fontWeight={fontWeight.semibold}
+      >
+        {title}
+      </Text>
+      <Text
+        fontSize={fontSize.xs}
+        lineHeight={fontSize.xs}
+        color="muted-foreground"
+      >
+        {detail}
+      </Text>
+    </YStack>
   )
 }

@@ -1,7 +1,7 @@
-# Finito's Receipts (settings/0010): turning documents on over an empty
-# identity opens the wizard; the IČO fills the company from ARES
-# (mocks/ares.ts), one of the two premises ARES lists is picked, and
-# documents go on from now with the premises printed (business-identity/0007).
+# Finito's Receipts (settings/0011): its button over an empty identity
+# opens the wizard; the IČO fills the company from ARES (mocks/ares.ts), one
+# of the two premises ARES lists is picked, and documents go on from now
+# with the premises printed (business-identity/0007), named on Receipts.
 appId: ${APP_ID}
 tags: [settings]
 ---
@@ -17,12 +17,12 @@ tags: [settings]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: settings/receipts
-      TEXT: ${output.t["settings.documents.switch"]}
-- assertVisible: ${output.re(output.t["settings.receipts.identityMissing"])}
+      TEXT: ${output.t["settings.receipts.off.switchOn"]}
+- assertVisible: ${output.re(output.t["settings.receipts.off.wizardHint"])}
 - runFlow:
-    file: ../../subflows/tap-id.yaml
+    file: ../../subflows/tap-label.yaml
     env:
-      LABEL: ${output.t["settings.documents.switch"]}
+      LABEL: ${output.t["settings.receipts.off.switchOn"]}
 - extendedWaitUntil:
     visible: ${output.re(output.t["settings.receipts.setup.icoTitle"])}
     timeout: 15000
@@ -54,7 +54,8 @@ tags: [settings]
     env:
       LABEL: ${output.t["settings.receipts.setup.switchOn"]}
 - extendedWaitUntil:
-    visible: '${output.tv("settings.documents.issuedFrom", { moment: ".*" })}'
+    visible: '${output.tv("settings.receipts.status.onSince", { moment: ".*" })}'
     timeout: 15000
 - scrollUntilVisible:
-    element: ${output.re(output.t["settings.receipts.premises.printed"])}
+    element: Vinohradská 34, 120 00 Praha 2
+    centerElement: true

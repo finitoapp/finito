@@ -1527,18 +1527,22 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     native:
       "src/features/settings/document-numbering/document-numbering-page.tsx",
     web: [],
-    note: "Finito only: this device's numbering code, the codes of the account's devices, and the document number format (device/0001, tax-document/0026); the web app numbers under a code too, with no screen for it.",
+    note: "Finito only: the next number this device gives, its parts, the account's one format, the series of the account's devices and the payment numbers (device/0001, tax-document/0026, settings/0011); the web app numbers under a code too, with no screen for it.",
     status: "matched",
     allowedDifferences: {
       FadeHeader: "a screen of its own, reached from Receipts",
-      VerticalNav: "this device's code, and the codes of the account's devices",
-      Card: "the document number format",
-      CardContent: "the document number format",
+      VerticalNav:
+        "the series of the account's devices, and the payment numbers",
+      Card: "the next number, and the document number format",
+      CardContent: "the next number, and the document number format",
       FieldGroup: "the document number format",
-      FieldDescription: "the number the next document would read",
-      Field: "the year, month and day of the format",
-      FieldLabel: "the year, month and day of the format",
-      OptionToggleGroup: "the year, month and day of the format",
+      FieldDescription: "how many documents the digits allow",
+      Field: "when a new series starts, and the year in the number",
+      FieldLabel: "when a new series starts, and the year in the number",
+      FieldTitle: "the digits of the serial",
+      ToggleGroup: "when a new series starts, and the year in the number",
+      ToggleGroupItem: "when a new series starts, and the year in the number",
+      Button: "the digits' stepper",
     },
   },
   {
@@ -2819,7 +2823,7 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       "apps/web-app/src/features/settings/legal-entity/establishment-section.tsx",
     ],
     status: "matched",
-    note: "Finito's Receipts (settings/0010): web's documents switch, image and establishment, without the identity Business holds, with a preview numbered in this device's series, the footer and the way to the document numbering.",
+    note: "Finito's Receipts (settings/0011): a summary of web's documents switch, image and establishment, without the identity Business holds: whether documents are on, the next receipt's preview, a row per part of it on a screen of its own, and switching off at the bottom.",
     allowedDifferences: {
       CardDescription:
         "Finito heads each block with a Section above its card (design/0005)",
@@ -2832,15 +2836,86 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       Alert:
         "the note where documents are not offered, and the way to the wizard while the identity is incomplete",
       AlertAction:
-        "the way to the wizard while the identity is incomplete (settings/0010)",
+        "the way to the wizard while the identity is incomplete (settings/0011)",
       AlertDescription:
         "the note where documents are not offered, and the way to the wizard while the identity is incomplete",
-      Field: "the footer typed over several lines (tax-document/0025)",
-      FieldLabel: "the footer typed over several lines (tax-document/0025)",
-      FieldError: "the footer typed over several lines (tax-document/0025)",
-      Textarea: "the footer typed over several lines (tax-document/0025)",
+      Field:
+        "web's fields sit on the screens of the parts here (settings/0011)",
+      FieldLabel:
+        "web's fields sit on the screens of the parts here (settings/0011)",
+      FieldError:
+        "web's fields sit on the screens of the parts here (settings/0011)",
+      FieldGroup:
+        "web's fields sit on the screens of the parts here (settings/0011)",
+      FieldDescription:
+        "web's fields sit on the screens of the parts here (settings/0011)",
+      Input:
+        "web's fields sit on the screens of the parts here (settings/0011)",
+      Switch:
+        "documents go on with a button and off at the bottom, confirmed (settings/0011)",
       VerticalNav:
-        "the premises ARES lists to pick from, and the document numbering reached from here (settings/0010)",
+        "the business, a row per part of the receipt, and the printer (settings/0011)",
+    },
+  },
+  {
+    native: "src/features/settings/receipts/receipt-footer-page.tsx",
+    web: [],
+    note: "Finito only: the footer on a screen of its own (settings/0011), with its counters, lines to start from, and the end of the next receipt as it would print the draft (tax-document/0025); web has no footer.",
+    status: "matched",
+    allowedDifferences: {
+      FadeHeader: "a screen of its own, reached from Receipts",
+      Card: "the footer typed over several lines",
+      CardContent: "the footer typed over several lines",
+      Field: "the footer typed over several lines",
+      FieldLabel: "the footer typed over several lines",
+      FieldDescription: "the counters of lines and characters",
+      FieldError: "a footer over the limits",
+      Textarea: "the footer typed over several lines",
+      Button: "the lines to start from, Cancel and Save",
+    },
+  },
+  {
+    native: "src/features/settings/receipts/receipt-image-page.tsx",
+    web: [],
+    note: "Finito only: the receipt's logo on a screen of its own (settings/0011); web edits the image in its documents section.",
+    status: "matched",
+    allowedDifferences: {
+      FadeHeader: "a screen of its own, reached from Receipts",
+      Card: "the image field",
+      CardContent: "the image field",
+    },
+  },
+  {
+    native: "src/features/settings/receipts/receipt-premises-page.tsx",
+    web: [],
+    note: "Finito only: the premises printed under the registered office, picked on a screen of their own and saved at once (settings/0011, business-identity/0007); web types them in its establishment section.",
+    status: "matched",
+    allowedDifferences: {
+      FadeHeader: "a screen of its own, reached from Receipts",
+      Card: "the premises to pick, and the seller as it prints",
+      CardContent: "the premises to pick, and the seller as it prints",
+      RadioGroup: "the premises to print, one of them",
+      FieldGroup: "another address typed in",
+      Field: "another address typed in",
+      FieldLabel: "another address typed in",
+      FieldDescription: "what a pick does",
+      FieldError: "another address with a part missing",
+      Input: "another address typed in",
+      Button: "saving another address",
+    },
+  },
+  {
+    native: "src/features/settings/receipts/premises-option.tsx",
+    web: [],
+    note: "Finito only: one premises to pick, shared by the wizard and the premises screen.",
+    status: "matched",
+    allowedDifferences: {
+      Field: "one premises to pick",
+      FieldLabel: "one premises to pick",
+      FieldContent: "one premises to pick",
+      FieldTitle: "one premises to pick",
+      FieldDescription: "the premises' note",
+      RadioGroupItem: "one premises to pick",
     },
   },
   {
@@ -2852,7 +2927,7 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
   {
     native: "src/features/settings/receipts/receipts-setup-page.tsx",
     web: [],
-    note: "Finito only: the wizard switching documents on while the identity is incomplete (settings/0010); web's switch waits for the identity typed in its documents section.",
+    note: "Finito only: the wizard switching documents on while the identity is incomplete (settings/0011); web's switch waits for the identity typed in its documents section.",
     status: "matched",
     allowedDifferences: {
       FadeHeader: "the wizard is a screen of its own",
