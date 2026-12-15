@@ -1542,7 +1542,9 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       FieldTitle: "the digits of the serial",
       ToggleGroup: "when a new series starts, and the year in the number",
       ToggleGroupItem: "when a new series starts, and the year in the number",
-      Button: "the digits' stepper",
+      Button:
+        "the digits' stepper, and saving or discarding the drafted format",
+      Badge: "the next number of a drafted format not saved yet",
     },
   },
   {
