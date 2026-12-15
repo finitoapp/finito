@@ -1,9 +1,11 @@
 # Finito's document numbering (device/0001, tax-document/0026), reached from
 # Receipts (settings/0011): a device that has numbered nothing yet has no
-# code, and the format's digits (the stepper), short year and daily reset
-# show in the next number at the top (code A before the device has one) and
-# survive a restart. With no document issued yet a change asks nothing. The
-# toggle's selected state is checked on Android only.
+# code; the format's digits (the stepper), short year and daily reset are a
+# draft the next number at the top previews (code A before the device has
+# one), saved together from the bar at the bottom, which asks nothing while
+# no document is issued, and they survive a restart. Discarding a draft
+# brings the saved format back. The toggle's selected state is checked on
+# Android only.
 appId: ${APP_ID}
 tags: [settings]
 ---
@@ -26,7 +28,6 @@ tags: [settings]
     file: ../../subflows/tap-label.yaml
     env:
       LABEL: ${output.t["settings.documentNumbering.digits.less"]}
-# A format toggle saves as soon as it is picked.
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:
@@ -61,12 +62,43 @@ tags: [settings]
     file: ../../subflows/tap-label.yaml
     env:
       LABEL: ${output.t["settings.documentNumbering.reset.daily"]}
+- assertVisible: ${output.t["settings.documentNumbering.next.unsaved"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.documentNumbering.save"]}
+- extendedWaitUntil:
+    notVisible: ${output.t["settings.documentNumbering.next.unsaved"]}
+    timeout: 15000
 # All three choices survive a restart.
 - runFlow:
     file: ../../subflows/reopen.yaml
     env:
       ROUTE: settings/document-numbering
       TEXT: ${output.t["settings.documentNumbering.title"]}
+- runFlow:
+    when:
+      platform: Web
+    commands:
+      - assertVisible:
+          id: "[0-9]{6}-A-0001"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible: "[0-9]{6}-A-0001"
+# A discarded draft leaves the saved format as it was.
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.documentNumbering.digits.more"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.documentNumbering.discard"]}
+- extendedWaitUntil:
+    notVisible: ${output.t["settings.documentNumbering.next.unsaved"]}
+    timeout: 15000
 - runFlow:
     when:
       platform: Web

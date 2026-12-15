@@ -28,10 +28,10 @@ import Plus from "lucide-react-native/icons/plus"
 import { type ReactNode, useState } from "react"
 import { Text, View, XStack, YStack } from "tamagui"
 import { accountAtom } from "../../../atoms/account.ts"
-import { evoluAtom } from "../../../atoms/evolu.ts"
 import { FadeHeader } from "../../../components/fade-header.tsx"
-import { Screen } from "../../../components/screen.tsx"
+import { Screen, screenPaddingX } from "../../../components/screen.tsx"
 import { Section } from "../../../components/section.tsx"
+import { Badge } from "../../../components/ui/badge.tsx"
 import { Button } from "../../../components/ui/button.tsx"
 import { Card, CardContent } from "../../../components/ui/card.tsx"
 import {
@@ -85,58 +85,155 @@ const capacityKeys = {
   daily: "settings.documentNumbering.digits.capacityDaily",
 } as const satisfies Record<DocumentReset, string>
 
+/** What `draft` changes of `stored`, empty when it changes nothing. */
+const formatChanges = (
+  stored: TaxDocumentNumberFormat,
+  draft: TaxDocumentNumberFormat
+): Partial<TaxDocumentNumberFormat> => ({
+  ...(draft.reset === stored.reset ? {} : { reset: draft.reset }),
+  ...(draft.yearFormat === stored.yearFormat
+    ? {}
+    : { yearFormat: draft.yearFormat }),
+  ...(draft.serialNumberDigits === stored.serialNumberDigits
+    ? {}
+    : { serialNumberDigits: draft.serialNumberDigits }),
+})
+
 /**
  * Finito's document numbering (device/0001, tax-document/0026,
  * settings/0011): the number the next document from this device takes,
- * split into its period, code and serial; the account's one format, whose
- * change asks first once a document took a number in the current period;
- * the devices of the account with the last number each took; and how
- * payments number.
+ * split into its period, code and serial; the account's one format, changed
+ * as a draft the number above previews and saved at once from the bar at
+ * the bottom, which asks first once a document took a number in the current
+ * period; the devices of the account with the last number each took; and
+ * how payments number.
  */
 export function DocumentNumberingPage() {
-  usePreloadEvoluQueries(documentNumberingQueries)
   const [issuedAt] = useState(() => new Date())
+  // The draft can move the period to any of the three, so each is read
+  // ahead and a toggle never waits for one.
+  usePreloadEvoluQueries([
+    ...documentNumberingQueries,
+    ...resetOptions.map(([reset]) =>
+      lastSerialsInPeriodQuery(
+        documentPeriod(issuedAt, { ...defaultTaxDocumentNumberFormat, reset })
+      )
+    ),
+  ])
+  const { t } = useTranslation()
+  const runToast = useRunToast()
+  const confirm = useConfirm()
   const [stored] = useEvoluQuery(taxDocumentNumberSeriesQuery).data
   const format = stored ?? defaultTaxDocumentNumberFormat
+  const [draft, setDraft] = useState<TaxDocumentNumberFormat | null>(null)
+  const [saving, setSaving] = useState(false)
+  const shown = draft ?? format
+  const changes = formatChanges(format, shown)
+  const dirty = Object.keys(changes).length > 0
   const period = documentPeriod(issuedAt, format)
-  const { t } = useTranslation()
+  const shownPeriod = documentPeriod(issuedAt, shown)
   const codes = useEvoluQuery(numberingCodesQuery).data
   const lastSerials = useEvoluQuery(lastSerialsInPeriodQuery(period)).data
+  const shownLastSerials = useEvoluQuery(
+    lastSerialsInPeriodQuery(shownPeriod)
+  ).data
   const ownCode = useNumberingCode(codes)
   const shared = sharedCodes(codes)
-  const lastSerialOf = (code: NumberingCodeIndex) =>
-    lastSerials.find((row) => row.codeIndex === code)?.lastSerial ?? null
+  // A device takes its code at its first number; until then it reads as A.
+  const code = ownCode ?? NumberingCodeIndex(1)
+  const lastSerialOf = (
+    rows: typeof lastSerials,
+    codeIndex: NumberingCodeIndex
+  ) => rows.find((row) => row.codeIndex === codeIndex)?.lastSerial ?? null
+  const nextSerial =
+    (ownCode === null ? 0 : (lastSerialOf(shownLastSerials, ownCode) ?? 0)) + 1
+
+  const change = (changed: Partial<TaxDocumentNumberFormat>) =>
+    setDraft({ ...shown, ...changed })
+
+  const save = async () => {
+    if (formatChangeStartsNewSeries(lastSerials)) {
+      const lastOwnSerial = lastSerialOf(lastSerials, code)
+      const ok = await confirm({
+        title: t("settings.documentNumbering.change.title"),
+        description: (
+          <ChangeDescription
+            last={
+              lastOwnSerial === null
+                ? null
+                : formatDocumentNumber(
+                    { period, codeIndex: code, serial: lastOwnSerial },
+                    format
+                  )
+            }
+            next={formatDocumentNumber(
+              { period: shownPeriod, codeIndex: code, serial: nextSerial },
+              shown
+            )}
+          />
+        ),
+        confirmLabel: t("settings.documentNumbering.change.confirm"),
+        cancelLabel: t("settings.documentNumbering.change.cancel"),
+      })
+      if (!ok) return
+    }
+    setSaving(true)
+    const saved = await runToast(async (run) => {
+      await run.ok(updateTaxDocumentNumberSeries(changes))
+    })
+    setSaving(false)
+    if (saved) setDraft(null)
+  }
 
   return (
-    <Screen>
+    <Screen
+      footer={
+        dirty ? (
+          <XStack px={screenPaddingX} pt={12} pb={16} gap={8}>
+            <Button
+              flex={1}
+              size="lg"
+              variant="secondary"
+              label={t("settings.documentNumbering.discard")}
+              disabled={saving}
+              onPress={() => setDraft(null)}
+            />
+            <Button
+              flex={2}
+              size="lg"
+              label={t("settings.documentNumbering.save")}
+              pending={saving}
+              onPress={() => void save()}
+            />
+          </XStack>
+        ) : undefined
+      }
+    >
       <FadeHeader title={t("settings.documentNumbering.title")} />
       {ownCode !== null && shared.has(ownCode) ? (
         <NumberingCollisionAlert codes={codes} code={ownCode} />
       ) : null}
       <NextNumberCard
-        format={format}
-        period={period}
+        format={shown}
+        period={shownPeriod}
         ownCode={ownCode}
-        nextSerial={(ownCode === null ? 0 : (lastSerialOf(ownCode) ?? 0)) + 1}
+        nextSerial={nextSerial}
+        unsaved={dirty}
       />
       <FormatSection
-        format={format}
+        format={shown}
         issuedAt={issuedAt}
-        ownCode={ownCode}
-        startsNewSeries={formatChangeStartsNewSeries(lastSerials)}
-        lastOwnSerial={ownCode === null ? null : lastSerialOf(ownCode)}
+        disabled={saving}
+        onChange={change}
       />
       {codes.length === 0 ? null : (
         <CodesSection
           codes={codes}
-          numberOf={(code) => {
-            const serial = lastSerialOf(code)
+          numberOf={(codeIndex) => {
+            const serial = lastSerialOf(lastSerials, codeIndex)
             return serial === null
               ? null
-              : formatDocumentNumber(
-                  { period, codeIndex: code, serial },
-                  format
-                )
+              : formatDocumentNumber({ period, codeIndex, serial }, format)
           }}
         />
       )}
@@ -173,11 +270,14 @@ function NextNumberCard({
   period,
   ownCode,
   nextSerial,
+  unsaved,
 }: {
   readonly format: TaxDocumentNumberFormat
   readonly period: NumberingPeriod
   readonly ownCode: NumberingCodeIndex | null
   readonly nextSerial: number
+  /** The format is a draft not saved yet. */
+  readonly unsaved: boolean
 }) {
   const { t } = useTranslation()
   const locale = useLocale()
@@ -211,13 +311,18 @@ function NextNumberCard({
     <Card>
       <CardContent>
         <YStack gap={12}>
-          <Text
-            fontSize={fontSize.xs}
-            lineHeight={fontSize.xs}
-            color="muted-foreground"
-          >
-            {t("settings.documentNumbering.next.label")}
-          </Text>
+          <XStack items="center" justify="space-between" gap={8}>
+            <Text
+              fontSize={fontSize.xs}
+              lineHeight={fontSize.xs}
+              color="muted-foreground"
+            >
+              {t("settings.documentNumbering.next.label")}
+            </Text>
+            {unsaved ? (
+              <Badge label={t("settings.documentNumbering.next.unsaved")} />
+            ) : null}
+          </XStack>
           <Text
             fontSize={number.length > 16 ? fontSize.xl : fontSize["2xl"]}
             lineHeight={number.length > 16 ? fontSize.xl : fontSize["2xl"]}
@@ -263,74 +368,21 @@ function NextNumberCard({
 }
 
 /**
- * The account's one format (tax-document/0026). A change applies to the
- * next document; once a code took a number in the current period it starts
- * a series the accountant sees as new, so the first change of a visit asks.
+ * The account's one format (tax-document/0026), as the draft the page
+ * saves; a change applies to the next document once saved.
  */
 function FormatSection({
   format,
   issuedAt,
-  ownCode,
-  startsNewSeries,
-  lastOwnSerial,
+  disabled,
+  onChange,
 }: {
   readonly format: TaxDocumentNumberFormat
   readonly issuedAt: Date
-  readonly ownCode: NumberingCodeIndex | null
-  readonly startsNewSeries: boolean
-  readonly lastOwnSerial: number | null
+  readonly disabled: boolean
+  readonly onChange: (changed: Partial<TaxDocumentNumberFormat>) => void
 }) {
   const { t } = useTranslation()
-  const runToast = useRunToast()
-  const confirm = useConfirm()
-  const evolu = useAtomValue(evoluAtom)
-  const [confirmed, setConfirmed] = useState(false)
-  const [pending, setPending] = useState(false)
-  const code = ownCode ?? NumberingCodeIndex(1)
-
-  const change = async (changed: Partial<TaxDocumentNumberFormat>) => {
-    if (startsNewSeries && !confirmed) {
-      const next = { ...format, ...changed }
-      const nextPeriod = documentPeriod(issuedAt, next)
-      const nextLast = (
-        await evolu.loadQuery(lastSerialsInPeriodQuery(nextPeriod))
-      ).find((row) => row.codeIndex === code)?.lastSerial
-      const period = documentPeriod(issuedAt, format)
-      const ok = await confirm({
-        title: t("settings.documentNumbering.change.title"),
-        description: (
-          <ChangeDescription
-            last={
-              lastOwnSerial === null
-                ? null
-                : formatDocumentNumber(
-                    { period, codeIndex: code, serial: lastOwnSerial },
-                    format
-                  )
-            }
-            next={formatDocumentNumber(
-              {
-                period: nextPeriod,
-                codeIndex: code,
-                serial: (nextLast ?? 0) + 1,
-              },
-              next
-            )}
-          />
-        ),
-        confirmLabel: t("settings.documentNumbering.change.confirm"),
-        cancelLabel: t("settings.documentNumbering.change.cancel"),
-      })
-      if (!ok) return
-      setConfirmed(true)
-    }
-    setPending(true)
-    await runToast(async (run) => {
-      await run.ok(updateTaxDocumentNumberSeries(changed))
-    })
-    setPending(false)
-  }
-
   const locale = useLocale()
   const year = documentPeriod(issuedAt, format).slice(0, 4)
   const digits = format.serialNumberDigits
@@ -350,11 +402,11 @@ function FormatSection({
               </FieldLabel>
               <ToggleGroup<DocumentReset>
                 value={format.reset}
-                onValueChange={(reset) => void change({ reset })}
+                onValueChange={(reset) => onChange({ reset })}
                 aria-label={t("settings.documentNumbering.reset.label")}
                 variant="outline"
                 spacing={0}
-                disabled={pending}
+                disabled={disabled}
               >
                 {resetOptions.map(([value, label]) => (
                   <ToggleGroupItem
@@ -374,11 +426,11 @@ function FormatSection({
               </FieldLabel>
               <ToggleGroup<TaxDocumentNumberFormat["yearFormat"]>
                 value={format.yearFormat}
-                onValueChange={(yearFormat) => void change({ yearFormat })}
+                onValueChange={(yearFormat) => onChange({ yearFormat })}
                 aria-label={t("settings.documentNumbering.year.label")}
                 variant="outline"
                 spacing={0}
-                disabled={pending}
+                disabled={disabled}
               >
                 {yearFormatOptions.map((option) => (
                   <ToggleGroupItem
@@ -408,11 +460,9 @@ function FormatSection({
                 size="icon"
                 iconStart={Minus}
                 aria-label={t("settings.documentNumbering.digits.less")}
-                disabled={pending || digits <= 1}
+                disabled={disabled || digits <= 1}
                 onPress={() =>
-                  void change({
-                    serialNumberDigits: PositiveInteger(digits - 1),
-                  })
+                  onChange({ serialNumberDigits: PositiveInteger(digits - 1) })
                 }
               />
               <Text
@@ -430,11 +480,9 @@ function FormatSection({
                 size="icon"
                 iconStart={Plus}
                 aria-label={t("settings.documentNumbering.digits.more")}
-                disabled={pending || digits >= 12}
+                disabled={disabled || digits >= 12}
                 onPress={() =>
-                  void change({
-                    serialNumberDigits: PositiveInteger(digits + 1),
-                  })
+                  onChange({ serialNumberDigits: PositiveInteger(digits + 1) })
                 }
               />
             </XStack>

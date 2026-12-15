@@ -45,14 +45,17 @@ the format change planned for a later day.
 - Where documents are not offered, Receipts says why and still leads to
   Document numbering.
 - Document numbering opens on the next number this device gives, its period,
-  code and serial told apart; the format below it is picked with toggles
-  and a stepper for the digits, with how many documents they allow. Once a
-  code has numbered in the current period (`formatChangeStartsNewSeries`),
-  the first change of a visit asks first, showing the last number and the
-  next one; it applies from the next document. The devices' series show
-  each code with its last number in the period, read by
-  `lastSerialsInPeriodQuery`, not by the issuer's `largestSerialQuery`
-  (`tax-document/0004`).
+  code and serial told apart. The format below it is a draft, picked with
+  toggles and a stepper for the digits, with how many documents they allow:
+  the number above previews it, marked unsaved, and a bar at the bottom
+  saves the whole draft in one write or discards it. Leaving the screen
+  discards it too. Once a code has numbered in the current period
+  (`formatChangeStartsNewSeries`), saving asks first, showing this device's
+  last number and the next one in the drafted format; without such a
+  number it saves at once. A saved format applies from the next document.
+  The devices' series show each code with its last number in the period,
+  read by `lastSerialsInPeriodQuery`, not by the issuer's
+  `largestSerialQuery` (`tax-document/0004`).
 
 ## Alternatives considered
 
@@ -60,6 +63,10 @@ the format change planned for a later day.
   made the screen long and its saving uneven.
 - **A switch for documents.** A switch that opens a wizard when it is
   turned does something other than switch; a button says what will happen.
+- **Saving each toggle as it is picked,** asking at the first change of a
+  visit. Several changes became several writes, so another device could
+  number under a format half changed, and the question showed the next
+  number of the first change, not of the format saved.
 - **Scheduling a format change for 1 January.** Left for later: a change
   applies from the next document, and the confirm says it starts a series.
 
