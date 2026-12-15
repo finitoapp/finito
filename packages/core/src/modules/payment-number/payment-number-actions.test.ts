@@ -1,328 +1,211 @@
-import { createIdFromString, testCreateRun } from "@evolu/common"
+import { type Task, testCreateRun } from "@evolu/common"
 import { describe, expect, test } from "vitest"
+import { createTestDeviceAccountDep } from "../../testing/background-jobs.ts"
 import { createEvoluTest } from "../../testing/evolu.ts"
 import { evoluTestDeps } from "../../testing/evolu-deps.ts"
-import { updatePaymentNumberSeries } from "../payment-number-series/payment-number-series-actions.ts"
 import {
-  DateStringSchema,
-  NonNegativeInteger,
-  PositiveInteger,
-} from "../shared/schema.ts"
+  createRowId,
+  runMutationWithCompletion,
+} from "../shared/evolu-utils.ts"
+import { NumberingCodeIndex } from "../shared/numbering.ts"
+import { DateStringSchema, NonNegativeInteger } from "../shared/schema.ts"
+import type { PaymentNumberRow } from "./payment-number.ts"
 import {
-  createNextPaymentNumber,
-  updatePaymentLastNumber,
+  type PaymentNumberDeps,
+  upsertPaymentNumberRows,
+  withNextPaymentNumber,
 } from "./payment-number-actions.ts"
-import {
-  paymentLastNumberQuery,
-  paymentNumbersByNewestQuery,
-} from "./payment-number-queries.ts"
-import { paymentLastNumberId } from "./payment-number-utils.ts"
+import { paymentNumberByPaymentIdQuery } from "./payment-number-queries.ts"
+import { formatPaymentNumber } from "./payment-number-utils.ts"
+
+const createNextPaymentNumber =
+  (
+    input: Parameters<typeof withNextPaymentNumber>[0]
+  ): Task<PaymentNumberRow, never, PaymentNumberDeps> =>
+  (run) =>
+    run(
+      withNextPaymentNumber(input, async (paymentNumber) => {
+        const { evoluOwner } = run.deps
+        await runMutationWithCompletion((options) =>
+          upsertPaymentNumberRows(run.deps.evolu, paymentNumber, {
+            ...options,
+            owner: evoluOwner,
+          })
+        )
+        return paymentNumber
+      })
+    )
 
 const dateString = DateStringSchema.decode
-const paymentId = (value: string) => createIdFromString<"Payment">(value)
+const till = createRowId<"Device">()
+const tablet = createRowId<"Device">()
 
-describe("payment number actions", () => {
-  test("starts with serial number 1 when no previous number exists", async () => {
-    await using testEvolu = await createEvoluTest()
-    const { evolu } = testEvolu
-    const deps = evoluTestDeps(evolu)
-    await using run = testCreateRun(deps)
-
+const setUp = async () => {
+  const testEvolu = await createEvoluTest()
+  const deps = {
+    ...evoluTestDeps(testEvolu.evolu),
+    ...testEvolu.deviceAccount,
+  }
+  const run = testCreateRun(deps)
+  const numberOn = async (
+    deviceId: typeof till | null,
+    date: string
+  ): Promise<string> => {
     const row = await run.ok(
       createNextPaymentNumber({
-        id: paymentId("payment-1"),
-        date: dateString("2026-06-05"),
+        id: createRowId<"Payment">(),
+        date: dateString(date),
+        deviceId,
       })
     )
+    return formatPaymentNumber(row)
+  }
+  return {
+    ...testEvolu,
+    deps,
+    run,
+    numberOn,
+    [Symbol.asyncDispose]: async () => {
+      await run[Symbol.asyncDispose]()
+      await testEvolu[Symbol.asyncDispose]()
+    },
+  }
+}
 
-    expect(row).toMatchObject({
-      id: paymentId("payment-1"),
-      serialNumber: 1,
-      date: "2026-06-05",
-    })
-
-    await expect
-      .poll(() => evolu.loadQuery(paymentNumbersByNewestQuery))
-      .toMatchObject([row])
-
-    await expect
-      .poll(() => evolu.loadQuery(paymentLastNumberQuery))
-      .toMatchObject([
+describe("payment numbers", () => {
+  test("a legacy payment without a date keeps its serial in detail", async () => {
+    await using context = await setUp()
+    const id = createRowId<"Payment">()
+    await runMutationWithCompletion((options) =>
+      upsertPaymentNumberRows(
+        context.evolu,
         {
-          id: paymentLastNumberId,
-          serialNumber: 1,
-          date: "2026-06-05",
+          id,
+          serialNumber: NonNegativeInteger(42),
+          date: null,
+          codeIndex: null,
         },
-      ])
-  }, 15_000)
-
-  test("increments serial number within the same day", async () => {
-    await using testEvolu = await createEvoluTest()
-    const { evolu } = testEvolu
-    const deps = evoluTestDeps(evolu)
-    await using run = testCreateRun(deps)
-
-    await run.ok(
-      createNextPaymentNumber({
-        id: paymentId("payment-1"),
-        date: dateString("2026-06-05"),
-      })
+        { ...options, owner: context.deps.evoluOwner }
+      )
     )
-    const row = await run.ok(
-      createNextPaymentNumber({
-        id: paymentId("payment-2"),
-        date: dateString("2026-06-05"),
-      })
+    const [row] = await context.evolu.loadQuery(
+      paymentNumberByPaymentIdQuery(id)
     )
+    expect(row && formatPaymentNumber(row)).toBe("42")
+  })
 
-    expect(row).toMatchObject({
-      serialNumber: 2,
-      date: "2026-06-05",
-    })
-  }, 15_000)
+  test("a serial runs from 1 each day under the device's code", async () => {
+    await using context = await setUp()
+    const { numberOn } = context
 
-  test("resets serial number on a new day when day format is visible", async () => {
-    await using testEvolu = await createEvoluTest()
-    const { evolu } = testEvolu
-    const deps = evoluTestDeps(evolu)
-    await using run = testCreateRun(deps)
+    expect(await numberOn(till, "2026-06-05")).toBe("260605-A-1")
+    expect(await numberOn(till, "2026-06-05")).toBe("260605-A-2")
+    expect(await numberOn(tablet, "2026-06-05")).toBe("260605-B-1")
+    expect(await numberOn(till, "2026-06-06")).toBe("260606-A-1")
+    expect(await numberOn(tablet, "2026-06-05")).toBe("260605-B-2")
+  })
 
-    await run.ok(
-      updatePaymentNumberSeries({
-        serialNumberDigits: PositiveInteger(6),
-        yearFormat: "default",
-        monthFormat: "hidden",
-        dayFormat: "default",
-        prefix: null,
+  test("a payment without a device numbers in a series of its own", async () => {
+    await using context = await setUp()
+    const { numberOn } = context
+
+    expect(await numberOn(till, "2026-06-05")).toBe("260605-A-1")
+    expect(await numberOn(null, "2026-06-05")).toBe("260605-1")
+    expect(await numberOn(null, "2026-06-05")).toBe("260605-2")
+  })
+
+  test("a device whose app database was emptied continues its daily serial", async () => {
+    await using tabletDevice = await createTestDeviceAccountDep()
+    const numberOnTablet = async (
+      context: Awaited<ReturnType<typeof setUp>>
+    ) => {
+      await using onTablet = testCreateRun({
+        ...context.deps,
+        ...tabletDevice.deviceAccount,
       })
-    )
-    await run.ok(
-      createNextPaymentNumber({
-        id: paymentId("payment-1"),
-        date: dateString("2026-06-05"),
-      })
-    )
-    const row = await run.ok(
-      createNextPaymentNumber({
-        id: paymentId("payment-2"),
-        date: dateString("2026-06-06"),
-      })
-    )
+      const row = await onTablet.ok(
+        createNextPaymentNumber({
+          id: createRowId<"Payment">(),
+          date: dateString("2026-06-05"),
+          deviceId: tablet,
+        })
+      )
+      return formatPaymentNumber(row)
+    }
+    {
+      await using before = await setUp()
+      expect(await before.numberOn(till, "2026-06-05")).toBe("260605-A-1")
+      expect(await numberOnTablet(before)).toBe("260605-B-1")
+    }
 
-    expect(row).toMatchObject({
-      serialNumber: 1,
-      date: "2026-06-06",
-    })
-  }, 15_000)
+    // The tablet's account is removed and added again: its app database
+    // starts empty, but the code and daily serial survive on the device.
+    await using emptied = await setUp()
+    expect(await numberOnTablet(emptied)).toBe("260605-B-2")
+  })
 
-  test("increments across days within the same month when day format is hidden and month format is visible", async () => {
-    await using testEvolu = await createEvoluTest()
-    const { evolu } = testEvolu
-    const deps = evoluTestDeps(evolu)
-    await using run = testCreateRun(deps)
-
-    await run.ok(
-      updatePaymentNumberSeries({
-        serialNumberDigits: PositiveInteger(6),
-        yearFormat: "default",
-        monthFormat: "default",
-        dayFormat: "hidden",
-        prefix: null,
-      })
-    )
-    await run.ok(
-      createNextPaymentNumber({
-        id: paymentId("payment-1"),
-        date: dateString("2026-06-05"),
-      })
-    )
-    const row = await run.ok(
-      createNextPaymentNumber({
-        id: paymentId("payment-2"),
-        date: dateString("2026-06-06"),
-      })
-    )
-
-    expect(row).toMatchObject({
-      serialNumber: 2,
-      date: "2026-06-06",
-    })
-  }, 15_000)
-
-  test("resets serial number on a new month when month format is visible", async () => {
-    await using testEvolu = await createEvoluTest()
-    const { evolu } = testEvolu
-    const deps = evoluTestDeps(evolu)
-    await using run = testCreateRun(deps)
-
-    await run.ok(
-      updatePaymentNumberSeries({
-        serialNumberDigits: PositiveInteger(6),
-        yearFormat: "default",
-        monthFormat: "default",
-        dayFormat: "hidden",
-        prefix: null,
-      })
-    )
-    await run.ok(
-      createNextPaymentNumber({
-        id: paymentId("payment-1"),
-        date: dateString("2026-06-30"),
-      })
-    )
-    const row = await run.ok(
-      createNextPaymentNumber({
-        id: paymentId("payment-2"),
-        date: dateString("2026-07-01"),
-      })
-    )
-
-    expect(row).toMatchObject({
-      serialNumber: 1,
-      date: "2026-07-01",
-    })
-  }, 15_000)
-
-  test("increments across months within the same year when day and month formats are hidden", async () => {
-    await using testEvolu = await createEvoluTest()
-    const { evolu } = testEvolu
-    const deps = evoluTestDeps(evolu)
-    await using run = testCreateRun(deps)
-
-    await run.ok(
-      updatePaymentNumberSeries({
-        serialNumberDigits: PositiveInteger(6),
-        yearFormat: "default",
-        monthFormat: "hidden",
-        dayFormat: "hidden",
-        prefix: null,
-      })
-    )
-    await run.ok(
-      createNextPaymentNumber({
-        id: paymentId("payment-1"),
-        date: dateString("2026-06-30"),
-      })
-    )
-    const row = await run.ok(
-      createNextPaymentNumber({
-        id: paymentId("payment-2"),
-        date: dateString("2026-07-01"),
-      })
-    )
-
-    expect(row).toMatchObject({
-      serialNumber: 2,
-      date: "2026-07-01",
-    })
-  }, 15_000)
-
-  test("resets serial number on a new year when day and month formats are hidden", async () => {
-    await using testEvolu = await createEvoluTest()
-    const { evolu } = testEvolu
-    const deps = evoluTestDeps(evolu)
-    await using run = testCreateRun(deps)
-
-    await run.ok(
-      updatePaymentNumberSeries({
-        serialNumberDigits: PositiveInteger(6),
-        yearFormat: "short",
-        monthFormat: "hidden",
-        dayFormat: "hidden",
-        prefix: null,
-      })
-    )
-    await run.ok(
-      createNextPaymentNumber({
-        id: paymentId("payment-1"),
-        date: dateString("2026-12-31"),
-      })
-    )
-    const row = await run.ok(
-      createNextPaymentNumber({
-        id: paymentId("payment-2"),
-        date: dateString("2027-01-01"),
-      })
-    )
-
-    expect(row).toMatchObject({
-      serialNumber: 1,
-      date: "2027-01-01",
-    })
-  }, 15_000)
-
-  test("uses last generated state instead of newest historical payment number", async () => {
-    await using testEvolu = await createEvoluTest()
-    const { evolu } = testEvolu
-    const deps = evoluTestDeps(evolu)
-    await using run = testCreateRun(deps)
-
-    await run.ok(
-      updatePaymentNumberSeries({
-        serialNumberDigits: PositiveInteger(6),
-        yearFormat: "default",
-        monthFormat: "default",
-        dayFormat: "hidden",
-        prefix: null,
-      })
-    )
-    await run.ok(
-      createNextPaymentNumber({
-        id: paymentId("payment-1"),
-        date: dateString("2026-07-01"),
-      })
-    )
-    await run.ok(
-      createNextPaymentNumber({
-        id: paymentId("payment-2"),
-        date: dateString("2026-06-30"),
-      })
-    )
-    const row = await run.ok(
-      createNextPaymentNumber({
-        id: paymentId("payment-3"),
-        date: dateString("2026-07-02"),
-      })
-    )
-
-    expect(row).toMatchObject({
-      serialNumber: 1,
-      date: "2026-07-02",
-    })
-  }, 15_000)
-
-  test("uses manually adjusted last number as the next serial source", async () => {
-    await using testEvolu = await createEvoluTest()
-    const { evolu } = testEvolu
-    const deps = evoluTestDeps(evolu)
-    await using run = testCreateRun(deps)
-
-    await run.ok(
-      updatePaymentLastNumber({
-        serialNumber: NonNegativeInteger(41),
-        date: dateString("2026-06-05"),
-      })
-    )
-    const row = await run.ok(
-      createNextPaymentNumber({
-        id: paymentId("payment-1"),
-        date: dateString("2026-06-05"),
-      })
-    )
-
-    expect(row).toMatchObject({
-      serialNumber: 42,
-      date: "2026-06-05",
-    })
-
-    await expect
-      .poll(() => evolu.loadQuery(paymentLastNumberQuery))
-      .toMatchObject([
+  test("a higher synced serial advances the device's daily counter", async () => {
+    await using context = await setUp()
+    expect(await context.numberOn(till, "2026-06-05")).toBe("260605-A-1")
+    await runMutationWithCompletion((options) =>
+      upsertPaymentNumberRows(
+        context.evolu,
         {
-          id: paymentLastNumberId,
-          serialNumber: 42,
-          date: "2026-06-05",
+          id: createRowId<"Payment">(),
+          serialNumber: NonNegativeInteger(42),
+          date: dateString("2026-06-05"),
+          codeIndex: NumberingCodeIndex(1),
         },
-      ])
-  }, 15_000)
+        { ...options, owner: context.deps.evoluOwner }
+      )
+    )
+    expect(await context.numberOn(till, "2026-06-05")).toBe("260605-A-43")
+  })
+
+  test("two takers at once on one device take two serials", async () => {
+    await using context = await setUp()
+    await using firstTab = testCreateRun(context.deps)
+    await using secondTab = testCreateRun(context.deps)
+    const take = (run: typeof secondTab) =>
+      run.ok(
+        createNextPaymentNumber({
+          id: createRowId<"Payment">(),
+          date: dateString("2026-06-05"),
+          deviceId: till,
+        })
+      )
+
+    const rows = await Promise.all([take(firstTab), take(secondTab)])
+
+    expect(rows.map((row) => row.serialNumber).sort()).toEqual([1, 2])
+  })
+})
+
+describe("formatPaymentNumber", () => {
+  test("reads as the day, the code and the serial, each part only when there is one", () => {
+    const date = dateString("2026-12-15")
+    expect(
+      formatPaymentNumber({ date, codeIndex: null, serialNumber: null })
+    ).toBeNull()
+    expect(
+      formatPaymentNumber({
+        date,
+        codeIndex: NumberingCodeIndex(1),
+        serialNumber: 17,
+      })
+    ).toBe("261215-A-17")
+    expect(
+      formatPaymentNumber({
+        date,
+        codeIndex: NumberingCodeIndex(28),
+        serialNumber: 3,
+      })
+    ).toBe("261215-AB-3")
+    expect(
+      formatPaymentNumber({ date, codeIndex: null, serialNumber: 17 })
+    ).toBe("261215-17")
+    expect(
+      formatPaymentNumber({ date: null, codeIndex: null, serialNumber: 17 })
+    ).toBe("17")
+  })
 })

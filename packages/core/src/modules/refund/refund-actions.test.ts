@@ -86,6 +86,7 @@ const createRefundContext = async () => {
   const clock = createTestDateDep()
   const deps = {
     ...evoluTestDeps(evolu),
+    ...testEvolu.deviceAccount,
     ...clock,
   } satisfies EvoluDep & EvoluOwnerDep & DateDep
   const accounts = await createPaymentAccounts(deps)

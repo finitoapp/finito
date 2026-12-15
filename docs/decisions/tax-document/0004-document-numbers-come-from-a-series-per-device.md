@@ -1,6 +1,6 @@
 # 0004 Document numbers come from one series of the account
 
-Status: accepted
+Status: superseded by tax-document/0026
 Date: 2026-12-03
 
 ## Context

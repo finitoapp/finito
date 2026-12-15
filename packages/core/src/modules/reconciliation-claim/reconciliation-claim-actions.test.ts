@@ -1,4 +1,8 @@
-import type { DisposableRun, TestRunDefaultDeps } from "@evolu/common"
+import type {
+  DisposableRun,
+  LockManagerDep,
+  TestRunDefaultDeps,
+} from "@evolu/common"
 import { sqliteTrue, testCreateRun } from "@evolu/common"
 import { describe, expect, test } from "vitest"
 
@@ -28,7 +32,7 @@ import {
 import { loadPaymentHasActiveClaim } from "../payment/payment-guards.ts"
 import { derivePaymentHasCancellationCollision } from "../payment/payment-status-utils.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
-import type { EvoluDep } from "../shared/evolu-deps.ts"
+import type { DeviceAccountDep, EvoluDep } from "../shared/evolu-deps.ts"
 import { SparkSecret } from "../shared/key-derivation.ts"
 import type { FiatCurrency } from "../shared/schema.ts"
 import {
@@ -52,7 +56,12 @@ import {
 // `createTestDateDep()`: without it a helper here can only compose the
 // actions that happen not to read the clock.
 type TestRun = DisposableRun<
-  TestRunDefaultDeps & EvoluDep & EvoluOwnerDep & DateDep
+  TestRunDefaultDeps &
+    EvoluDep &
+    EvoluOwnerDep &
+    DateDep &
+    LockManagerDep &
+    DeviceAccountDep
 >
 
 const reconciliationClaimsQuery = createQuery((db) =>
@@ -157,6 +166,7 @@ describe("reconciliation claim actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -214,6 +224,7 @@ describe("reconciliation claim actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -280,11 +291,67 @@ describe("reconciliation claim actions", () => {
       ])
   })
 
+  test("a transfer pays the payment of the device whose code its specific symbol carries", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    const deps = {
+      ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
+      ...createTestDateDep(),
+    } satisfies EvoluDep & EvoluOwnerDep & DateDep
+    await using run = testCreateRun(deps)
+    const accountId = await createIbanAccount(run)
+    // Two devices' first payments of one day: one variable symbol, the
+    // code's index after the date in the specific symbol (payment/0039).
+    const paymentWith = (specificSymbol: string) =>
+      run.orThrow(
+        createPayment({
+          deviceId: null,
+          billId: null,
+          tableId: null,
+          amount: NonNegativeInteger(19_950),
+          currency: "CZK",
+          tipAmount: NonNegativeInteger(0),
+          canceledAt: null,
+          expiresAt: null,
+          iban: {
+            accountId,
+            variableSymbol: VariableSymbol("1"),
+            specificSymbol: SpecificSymbol(specificSymbol),
+          },
+        })
+      )
+    await paymentWith("2606050001")
+    const onTablet = await paymentWith("2606050002")
+    const accountTransactionId = await run.ok(
+      createAccountTransaction({
+        accountId,
+        amount: Integer(19_950),
+        currency: "CZK",
+        occurredAt: Date.parse("2026-06-05T12:00:00.000Z"),
+        note: null,
+        internalTransferGroupId: null,
+        source: { deviceId: null, source: "auto" },
+        iban: {
+          variableSymbol: VariableSymbol("1"),
+          constantSymbol: null,
+          specificSymbol: SpecificSymbol("2606050002"),
+          bankReference: NonEmptyString255("123456789"),
+        },
+      })
+    )
+
+    await expect(
+      run(reconcileAccountTransaction(accountTransactionId))
+    ).resolves.toEqual({ ok: true, value: onTablet })
+  })
+
   test("does not reconcile an IBAN account transaction with a different specific symbol", async () => {
     await using testEvolu = await createEvoluTest()
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -344,6 +411,7 @@ describe("reconciliation claim actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -403,6 +471,7 @@ describe("reconciliation claim actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -457,6 +526,7 @@ describe("reconciliation claim actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -485,6 +555,7 @@ describe("reconciliation claim actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -511,6 +582,7 @@ describe("reconciliation claim actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -591,6 +663,7 @@ describe("reconciliation claim actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -666,6 +739,7 @@ describe("reconciliation claim actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -736,6 +810,7 @@ describe("reconciliation claim actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -824,6 +899,7 @@ describe("reconciliation claim actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -890,6 +966,7 @@ describe("reconciliation claim actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -984,6 +1061,7 @@ describe("reconciliation claim actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -1107,6 +1185,7 @@ describe("reconciliation candidates", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -1135,6 +1214,7 @@ describe("reconciliation candidates", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -1156,6 +1236,7 @@ describe("reconciliation candidates", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -1179,6 +1260,7 @@ describe("reconciliation candidates", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)

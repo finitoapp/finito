@@ -28,11 +28,10 @@ export const skHelp = {
   "landing.help.devices.lead":
     "Ďalšie telefóny a tablety v podniku, PIN majiteľa, čo smie obsluha a tlačiareň účteniek.",
   "landing.help.reports": "Prehľady",
-  "landing.help.reports.lead":
-    "Štatistiky, hotovosť na konci dňa a číslovanie platieb.",
+  "landing.help.reports.lead": "Štatistiky a hotovosť na konci dňa.",
   "landing.help.eet": "EET a doklady",
   "landing.help.eet.lead":
-    "Evidencia tržieb priamo z aplikácie, pokladničný certifikát a doklady pre zákazníkov.",
+    "Evidencia tržieb priamo z aplikácie, pokladničný certifikát, doklady pre zákazníkov a ich číslovanie.",
   "landing.help.advanced": "Pokročilé funkcie",
   "landing.help.advanced.lead":
     "Viac podnikov v jednej aplikácii, demo účet na vyskúšanie a AI asistent.",

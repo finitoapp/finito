@@ -65,7 +65,7 @@ export type NativeRoutePath =
   | "/reservations"
   | "/reservations/new"
   | "/reservations/:reservationId"
-  | "/settings/payment-number-series"
+  | "/settings/document-numbering"
   | "/settings/items"
   | "/settings/items/new"
   | "/settings/items/:catalogItemId"
@@ -199,7 +199,7 @@ export const routeAccess = {
   // Finito only: the company's form under Business (business-identity/0006), owner-only as Business.
   "/settings/profile/identity": "admin",
   // Finito only: how the documents look (settings/0010), a setting like the
-  // number series it leads to; switching documents on or off there asks for
+  // document numbering it leads to; switching documents on or off there asks for
   // the owner's permission on its own.
   "/settings/receipts": "settings",
   // Finito only: the wizard switching documents on (settings/0010), owner-only as the switch.
@@ -227,8 +227,8 @@ export const routeAccess = {
   "/reservations": "sell",
   "/reservations/new": "sell",
   "/reservations/:reservationId": "sell",
-  // Like web's `_terminal/settings/payment-number-series` (access/0002: `settings`).
-  "/settings/payment-number-series": "settings",
+  // Finito only, no web route: this device's numbering code and the document number format (device/0001, tax-document/0026), reached from Receipts, a setting like the tips.
+  "/settings/document-numbering": "settings",
   // Web's `_terminal/catalog/items`, under Settings on native (navigation/0004; access/0012: `catalog`).
   "/settings/items": "catalog",
   "/settings/items/new": "catalog",

@@ -46,7 +46,6 @@ import { Route as TerminalSettingsHomeScreenRouteImport } from './routes/_termin
 import { Route as TerminalSettingsLanguageRouteImport } from './routes/_terminal.settings.language'
 import { Route as TerminalSettingsLegalEntityRouteImport } from './routes/_terminal.settings.legal-entity'
 import { Route as TerminalSettingsPaymentAccountsRouteImport } from './routes/_terminal.settings.payment-accounts'
-import { Route as TerminalSettingsPaymentNumberSeriesRouteImport } from './routes/_terminal.settings.payment-number-series'
 import { Route as TerminalSettingsProfileRouteImport } from './routes/_terminal.settings.profile'
 import { Route as TerminalSettingsSecurityRouteImport } from './routes/_terminal.settings.security'
 import { Route as TerminalSettingsSupportRouteImport } from './routes/_terminal.settings.support'
@@ -298,12 +297,6 @@ const TerminalSettingsPaymentAccountsRoute =
   TerminalSettingsPaymentAccountsRouteImport.update({
     id: '/payment-accounts',
     path: '/payment-accounts',
-    getParentRoute: () => TerminalSettingsRoute,
-  } as any)
-const TerminalSettingsPaymentNumberSeriesRoute =
-  TerminalSettingsPaymentNumberSeriesRouteImport.update({
-    id: '/payment-number-series',
-    path: '/payment-number-series',
     getParentRoute: () => TerminalSettingsRoute,
   } as any)
 const TerminalSettingsProfileRoute = TerminalSettingsProfileRouteImport.update({
@@ -654,7 +647,6 @@ export interface FileRoutesByFullPath {
   '/settings/language': typeof TerminalSettingsLanguageRoute
   '/settings/legal-entity': typeof TerminalSettingsLegalEntityRoute
   '/settings/payment-accounts': typeof TerminalSettingsPaymentAccountsRouteWithChildren
-  '/settings/payment-number-series': typeof TerminalSettingsPaymentNumberSeriesRoute
   '/settings/profile': typeof TerminalSettingsProfileRoute
   '/settings/security': typeof TerminalSettingsSecurityRoute
   '/settings/support': typeof TerminalSettingsSupportRoute
@@ -736,7 +728,6 @@ export interface FileRoutesByTo {
   '/settings/home-screen': typeof TerminalSettingsHomeScreenRoute
   '/settings/language': typeof TerminalSettingsLanguageRoute
   '/settings/legal-entity': typeof TerminalSettingsLegalEntityRoute
-  '/settings/payment-number-series': typeof TerminalSettingsPaymentNumberSeriesRoute
   '/settings/profile': typeof TerminalSettingsProfileRoute
   '/settings/security': typeof TerminalSettingsSecurityRoute
   '/settings/support': typeof TerminalSettingsSupportRoute
@@ -823,7 +814,6 @@ export interface FileRoutesById {
   '/_terminal/settings/language': typeof TerminalSettingsLanguageRoute
   '/_terminal/settings/legal-entity': typeof TerminalSettingsLegalEntityRoute
   '/_terminal/settings/payment-accounts': typeof TerminalSettingsPaymentAccountsRouteWithChildren
-  '/_terminal/settings/payment-number-series': typeof TerminalSettingsPaymentNumberSeriesRoute
   '/_terminal/settings/profile': typeof TerminalSettingsProfileRoute
   '/_terminal/settings/security': typeof TerminalSettingsSecurityRoute
   '/_terminal/settings/support': typeof TerminalSettingsSupportRoute
@@ -916,7 +906,6 @@ export interface FileRouteTypes {
     | '/settings/language'
     | '/settings/legal-entity'
     | '/settings/payment-accounts'
-    | '/settings/payment-number-series'
     | '/settings/profile'
     | '/settings/security'
     | '/settings/support'
@@ -998,7 +987,6 @@ export interface FileRouteTypes {
     | '/settings/home-screen'
     | '/settings/language'
     | '/settings/legal-entity'
-    | '/settings/payment-number-series'
     | '/settings/profile'
     | '/settings/security'
     | '/settings/support'
@@ -1084,7 +1072,6 @@ export interface FileRouteTypes {
     | '/_terminal/settings/language'
     | '/_terminal/settings/legal-entity'
     | '/_terminal/settings/payment-accounts'
-    | '/_terminal/settings/payment-number-series'
     | '/_terminal/settings/profile'
     | '/_terminal/settings/security'
     | '/_terminal/settings/support'
@@ -1408,13 +1395,6 @@ declare module '@tanstack/react-router' {
       path: '/payment-accounts'
       fullPath: '/settings/payment-accounts'
       preLoaderRoute: typeof TerminalSettingsPaymentAccountsRouteImport
-      parentRoute: typeof TerminalSettingsRoute
-    }
-    '/_terminal/settings/payment-number-series': {
-      id: '/_terminal/settings/payment-number-series'
-      path: '/payment-number-series'
-      fullPath: '/settings/payment-number-series'
-      preLoaderRoute: typeof TerminalSettingsPaymentNumberSeriesRouteImport
       parentRoute: typeof TerminalSettingsRoute
     }
     '/_terminal/settings/profile': {
@@ -2078,7 +2058,6 @@ interface TerminalSettingsRouteChildren {
   TerminalSettingsLanguageRoute: typeof TerminalSettingsLanguageRoute
   TerminalSettingsLegalEntityRoute: typeof TerminalSettingsLegalEntityRoute
   TerminalSettingsPaymentAccountsRoute: typeof TerminalSettingsPaymentAccountsRouteWithChildren
-  TerminalSettingsPaymentNumberSeriesRoute: typeof TerminalSettingsPaymentNumberSeriesRoute
   TerminalSettingsProfileRoute: typeof TerminalSettingsProfileRoute
   TerminalSettingsSecurityRoute: typeof TerminalSettingsSecurityRoute
   TerminalSettingsSupportRoute: typeof TerminalSettingsSupportRoute
@@ -2109,8 +2088,6 @@ const TerminalSettingsRouteChildren: TerminalSettingsRouteChildren = {
   TerminalSettingsLegalEntityRoute: TerminalSettingsLegalEntityRoute,
   TerminalSettingsPaymentAccountsRoute:
     TerminalSettingsPaymentAccountsRouteWithChildren,
-  TerminalSettingsPaymentNumberSeriesRoute:
-    TerminalSettingsPaymentNumberSeriesRoute,
   TerminalSettingsProfileRoute: TerminalSettingsProfileRoute,
   TerminalSettingsSecurityRoute: TerminalSettingsSecurityRoute,
   TerminalSettingsSupportRoute: TerminalSettingsSupportRoute,

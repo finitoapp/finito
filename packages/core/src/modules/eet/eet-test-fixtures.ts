@@ -34,7 +34,7 @@ import {
 } from "../payment/payment-actions.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import { claimManualReconciliation } from "../reconciliation-claim/reconciliation-claim-actions.ts"
-import type { EvoluDep } from "../shared/evolu-deps.ts"
+import type { DeviceAccountDep, EvoluDep } from "../shared/evolu-deps.ts"
 import { createRowId } from "../shared/evolu-utils.ts"
 import { SparkSecret } from "../shared/key-derivation.ts"
 import {
@@ -97,6 +97,7 @@ export const getEetTestCertificateFile = async (
 }
 
 export type EetTestDeps = EvoluDep &
+  DeviceAccountDep &
   EvoluOwnerDep &
   DateDep &
   FetchDep &
@@ -128,6 +129,7 @@ export const createEetTestContext = async ({
   const responder = await createFakeEetResponder({ now: clock.date.now })
   const baseDeps = {
     ...evoluTestDeps(evolu),
+    ...testEvolu.deviceAccount,
     date: clock.date,
     fetch: responder.fetch,
     lockManager: createInProcessLockManager(),

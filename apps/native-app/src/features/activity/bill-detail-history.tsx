@@ -6,6 +6,7 @@ import type { billByIdQuery } from "@payky/core/modules/bill/bill-queries"
 import type { BillId } from "@payky/core/modules/bill/bill-types"
 import { paymentsWithClaimsByBillIdQuery } from "@payky/core/modules/payment/payment-queries"
 import { derivePaymentStatus } from "@payky/core/modules/payment/payment-status-utils"
+import { formatPaymentNumber } from "@payky/core/modules/payment-number/payment-number-utils"
 import { refundSummariesByBillIdQuery } from "@payky/core/modules/refund/refund-queries"
 import { tablesQuery } from "@payky/core/modules/table/table-queries"
 import { Text } from "tamagui"
@@ -69,7 +70,7 @@ export function BillHistory({
           : (table?.name ?? t("billDetail.emptyValue")),
     },
     ...payments.map((payment): HistoryEvent => {
-      const number = payment.serialNumber ?? t("billDetail.emptyValue")
+      const number = formatPaymentNumber(payment) ?? t("billDetail.emptyValue")
       // Expired reads as created here, so the status needs no clock.
       const paymentStatus = derivePaymentStatus({
         canceledAt: payment.canceledAt,

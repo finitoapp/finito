@@ -1,4 +1,9 @@
-import { evoluJsonObjectFrom, ok, type Task } from "@evolu/common"
+import {
+  evoluJsonObjectFrom,
+  type LockManagerDep,
+  ok,
+  type Task,
+} from "@evolu/common"
 import type { DateDep, EvoluOwnerDep, FetchDep } from "@payky/core/deps"
 import { createQuery } from "@payky/core/evolu/schema"
 import type { YadioApiDep } from "@payky/core/integrations/yadio/yadio-client"
@@ -12,6 +17,7 @@ import {
 } from "@payky/core/modules/payment/payment-actions"
 import { createPreparedPayment } from "@payky/core/modules/payment/payment-preparation-actions"
 import { PaymentId } from "@payky/core/modules/payment/payment-types"
+import type { CodelessPaymentNumberingDep } from "@payky/core/modules/payment-number/payment-number-actions"
 import type { EvoluDep } from "@payky/core/modules/shared/evolu-deps"
 import { cacheQuery } from "@payky/core/modules/shared/evolu-utils"
 import {
@@ -214,7 +220,14 @@ export const registerPaymentsCommand =
   ): Task<
     void,
     never,
-    EvoluDep & EvoluOwnerDep & DateDep & FetchDep & SparkWalletDep & YadioApiDep
+    EvoluDep &
+      EvoluOwnerDep &
+      DateDep &
+      FetchDep &
+      SparkWalletDep &
+      YadioApiDep &
+      LockManagerDep &
+      CodelessPaymentNumberingDep
   > =>
   (run) => {
     const { evolu } = run.deps

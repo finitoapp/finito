@@ -29,11 +29,10 @@ export const enHelp = {
   "landing.help.devices.lead":
     "More phones and tablets in your business, the owner's PIN, what staff may do and the receipt printer.",
   "landing.help.reports": "Reports",
-  "landing.help.reports.lead":
-    "Statistics, cash at the end of the day and payment numbering.",
+  "landing.help.reports.lead": "Statistics and cash at the end of the day.",
   "landing.help.eet": "EET and receipts",
   "landing.help.eet.lead":
-    "Reporting sales to EET from the app, the cash register certificate and the documents customers get.",
+    "Reporting sales to EET from the app, the cash register certificate, the documents customers get and their numbering.",
   "landing.help.advanced": "Advanced",
   "landing.help.advanced.lead":
     "Several businesses in one app, a demo account to try it out and the AI assistant.",

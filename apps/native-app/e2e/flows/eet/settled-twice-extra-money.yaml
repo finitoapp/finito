@@ -37,7 +37,7 @@ tags: [eet]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: activity/${output.paymentId}
-      TEXT: '${output.tv("paymentDetail.number", { number: "\\d+" })}'
+      TEXT: '${output.tv("paymentDetail.number", { number: "(\\d{6}-)?([A-Z]+-)?\\d+" })}'
 # Confirmed sales draw no card of their own, only the timeline's events; the
 # mock above already counted both sales.
 - scrollUntilVisible:

@@ -11,6 +11,7 @@ import {
   paymentsDocumentFactsQuery,
   refundsToCorrectAmongQuery,
 } from "../tax-document/tax-document-queries.ts"
+import { exportDocumentsQuery } from "./closing-export-queries.ts"
 import {
   type ClosingReadFor,
   type ClosingReads,
@@ -142,4 +143,27 @@ test("a screen, the preview's check of what it may mark verified and the press n
     expect(query).not.toBe(verify[index])
     expect(verify[index]).not.toBe(screen[index])
   }
+})
+
+/**
+ * The accountant's export reads a period's documents by their year through
+ * `taxDocument_year_serial` (tax-document/0026), not by walking every
+ * document and decoding its content.
+ */
+test("the accountant export seeks a period's documents by year, never walks them all", async () => {
+  await using setup = await setupRunWithEvoluDeps("memory")
+  await using evolu = await setup.run.ok(createTestAppEvolu())
+  await evolu.loadQuery(closingSettingsQuery) // creates the schema
+
+  const parsed = sqliteQueryStringToSqliteQuery(
+    exportDocumentsQuery("2026-06-01", "2026-06-30") as never
+  )
+  const taxDocumentReads = setup.sqlite
+    .exec({ ...parsed, sql: `explain query plan ${parsed.sql}` as never })
+    .rows.map((row) => String(row.detail))
+    .filter((detail) => / taxDocument\b/.test(detail))
+
+  expect(taxDocumentReads).toEqual([
+    "SEARCH taxDocument USING INDEX taxDocument_year_serial (year>? AND year<?)",
+  ])
 })

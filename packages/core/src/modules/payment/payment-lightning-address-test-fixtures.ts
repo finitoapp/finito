@@ -54,6 +54,7 @@ export const setupLightningAddressPayment = async ({
   }
   const deps = {
     ...evoluTestDeps(testEvolu.evolu),
+    ...testEvolu.deviceAccount,
     ...createYadioApiDep(),
     sparkWallet: { create: async () => createFakeSparkWallet({}) },
     date: { now: () => clock.now },

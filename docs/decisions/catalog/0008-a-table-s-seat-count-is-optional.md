@@ -24,8 +24,7 @@ tables list, in the table picker of a bill and on the floor view's tile.
 - Clearing the inline seat count of an existing table saves null, on web
   and in Finito (`optionalPositiveIntegerCodec`). The CLI's `tables create`
   takes no `--seat-count` for a table without seats, and `tables update
-  --seat-count null` clears it, as `payment-number-series update --prefix
-  null` does.
+  --seat-count null` clears it.
 - A table without seats shows no count anywhere: no trailing text on the
   tables list, no subtitle in the table picker and no seat badge (nor its
   accessible label) on the floor view's free tile, in both apps.

@@ -1302,57 +1302,49 @@ export const enSettings = {
   "settings.paymentAccounts.status.missingIban":
     "Add a bank account to turn this on",
   "settings.paymentAccounts.title": "Payment methods",
-  "settings.paymentNumberSeries.day.default.description":
-    "Include the two-digit day in generated payment numbers",
-  "settings.paymentNumberSeries.day.default.title": "Show day",
-  "settings.paymentNumberSeries.day.hidden.description":
-    "Do not include the day in generated payment numbers",
-  "settings.paymentNumberSeries.day.hidden.title": "Hide day",
-  "settings.paymentNumberSeries.day.label": "Day format",
-  "settings.paymentNumberSeries.description":
-    "Configure how payment numbers are generated",
-  "settings.paymentNumberSeries.form.description":
-    "These values define the deterministic payment number series used by the terminal.",
-  "settings.paymentNumberSeries.form.title": "Number series format",
-  "settings.paymentNumberSeries.lastNumber.date.description":
-    "Anchor date used to decide whether the next payment continues or resets the series. Leave empty to reset on the next payment.",
-  "settings.paymentNumberSeries.lastNumber.date.invalid": "Enter a valid date.",
-  "settings.paymentNumberSeries.lastNumber.date.label": "Anchor date",
-  "settings.paymentNumberSeries.lastNumber.description":
-    "Override the last used serial number. The next generated payment number will continue from this value.",
-  "settings.paymentNumberSeries.lastNumber.serialNumber.description":
-    "Last used serial number. For example, enter 499 if the next payment should use 500.",
-  "settings.paymentNumberSeries.lastNumber.serialNumber.invalid":
-    "Enter zero or a positive whole number.",
-  "settings.paymentNumberSeries.lastNumber.serialNumber.label":
-    "Last serial number",
-  "settings.paymentNumberSeries.lastNumber.title": "Last used number",
-  "settings.paymentNumberSeries.month.default.description":
-    "Include the two-digit month in generated payment numbers",
-  "settings.paymentNumberSeries.month.default.title": "Show month",
-  "settings.paymentNumberSeries.month.hidden.description":
-    "Do not include the month in generated payment numbers",
-  "settings.paymentNumberSeries.month.hidden.title": "Hide month",
-  "settings.paymentNumberSeries.month.label": "Month format",
-  "settings.paymentNumberSeries.prefix.description":
-    "Optional prefix added before generated payment numbers.",
-  "settings.paymentNumberSeries.prefix.invalid":
-    "Enter a prefix up to 255 characters.",
-  "settings.paymentNumberSeries.prefix.label": "Prefix",
-  "settings.paymentNumberSeries.serialNumberDigits.description":
-    "Minimum number of digits for the increasing serial part.",
-  "settings.paymentNumberSeries.serialNumberDigits.invalid":
-    "Enter a whole number greater than zero.",
-  "settings.paymentNumberSeries.serialNumberDigits.label":
-    "Serial number digits",
-  "settings.paymentNumberSeries.title": "Payment Number Series",
-  "settings.paymentNumberSeries.year.default.description":
-    "Include the full four-digit year in generated payment numbers",
-  "settings.paymentNumberSeries.year.default.title": "Full year",
-  "settings.paymentNumberSeries.year.label": "Year format",
-  "settings.paymentNumberSeries.year.short.description":
-    "Include the short two-digit year in generated payment numbers",
-  "settings.paymentNumberSeries.year.short.title": "Short year",
+  "settings.documentNumbering.codes.thisDevice": "{device} (this device)",
+  "settings.documentNumbering.codes.title": "Codes of the devices",
+  "settings.documentNumbering.codes.unnamed": "Unnamed device",
+  "settings.documentNumbering.collision.description":
+    "{devices} number under one code, so they can give one number twice. Give this device a new code.",
+  "settings.documentNumbering.collision.takeNew": "Take a new code",
+  "settings.documentNumbering.collision.title":
+    "Multiple devices use code {code}",
+  "settings.documentNumbering.description":
+    "This device's code and the format of document numbers",
+  "settings.documentNumbering.digits.description":
+    "Digits of the serial at the end of the number, from 1 to 12.",
+  "settings.documentNumbering.digits.invalid":
+    "Enter a whole number from 1 to 12.",
+  "settings.documentNumbering.digits.label": "Serial number digits",
+  "settings.documentNumbering.format.footnote":
+    "Change the format on 1 January: your accountant reads each format as a new series.",
+  "settings.documentNumbering.format.sample":
+    "Example document number: {number}",
+  "settings.documentNumbering.format.title": "Document number format",
+  "settings.documentNumbering.reset.label": "Restart numbering",
+  "settings.documentNumbering.reset.yearly": "Every year",
+  "settings.documentNumbering.reset.monthly": "Every month",
+  "settings.documentNumbering.reset.daily": "Every day",
+  "settings.documentNumbering.reset.yearlyDescription": "Include the year",
+  "settings.documentNumbering.reset.monthlyDescription":
+    "Include the year and month",
+  "settings.documentNumbering.reset.dailyDescription":
+    "Include the year, month and day",
+  "settings.documentNumbering.thisDevice.code": "Code",
+  "settings.documentNumbering.thisDevice.footnote":
+    "Each device has its own series. Before selling offline, check that devices have different codes.",
+  "settings.documentNumbering.thisDevice.none":
+    "Assigned at the first payment or document",
+  "settings.documentNumbering.thisDevice.title": "This device",
+  "settings.documentNumbering.title": "Document numbering",
+  "settings.documentNumbering.year.default.description":
+    "Include the full four-digit year in document numbers",
+  "settings.documentNumbering.year.default.title": "Full year",
+  "settings.documentNumbering.year.label": "Year",
+  "settings.documentNumbering.year.short.description":
+    "Include the short two-digit year in document numbers",
+  "settings.documentNumbering.year.short.title": "Short year",
   "settings.payments": "Payments",
   "settings.privacy.errorReporting.description":
     "Send crash reports and error details to help fix bugs. Off by default — nothing is sent unless you turn this on.",
@@ -1882,6 +1874,7 @@ export const enSettings = {
   "access.action.exportDatabase": "Export the app database",
   "access.action.revealRecoveryPhrase": "Reveal the recovery phrase",
   "access.action.sendLogToSupport": "Send the log to support",
+  "access.action.takeNumberingCode": "Give this device a new numbering code",
   "access.action.discardBill": "Discard the bill",
   "access.action.enable": "Turn access control on with the current PIN",
   "access.action.finishBill": "Finish the bill without a payment",

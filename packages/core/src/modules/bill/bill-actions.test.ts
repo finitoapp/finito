@@ -1,3 +1,4 @@
+import type { LockManagerDep } from "@evolu/common"
 import { testCreateRun } from "@evolu/common"
 import { describe, expect, test } from "vitest"
 import type { DateDep, EvoluOwnerDep } from "../../deps.ts"
@@ -21,7 +22,7 @@ import {
   createPayment,
   markPaymentPaidCash,
 } from "../payment/payment-actions.ts"
-import type { EvoluDep } from "../shared/evolu-deps.ts"
+import type { DeviceAccountDep, EvoluDep } from "../shared/evolu-deps.ts"
 import {
   createRowId,
   runMutationWithCompletion,
@@ -144,7 +145,7 @@ const createDiscountItem = async (
  * missing/stale" repair case — see `bill-actions.ts`'s doc comment.
  */
 const closeBillWithCashPayment = async (
-  deps: EvoluDep & EvoluOwnerDep & DateDep,
+  deps: EvoluDep & EvoluOwnerDep & DateDep & LockManagerDep & DeviceAccountDep,
   billId: BillId,
   amount: number
 ): Promise<void> => {
@@ -187,6 +188,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -250,6 +252,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -289,6 +292,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -323,6 +327,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -383,6 +388,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -493,6 +499,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -515,6 +522,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -556,6 +564,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -599,6 +608,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -676,6 +686,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -776,6 +787,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -804,6 +816,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -860,6 +873,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -917,6 +931,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -954,6 +969,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -1021,6 +1037,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -1067,6 +1084,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -1104,6 +1122,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -1155,6 +1174,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -1181,6 +1201,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -1239,6 +1260,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -1287,6 +1309,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -1340,6 +1363,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -1399,6 +1423,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -1439,6 +1464,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -1519,6 +1545,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -1567,6 +1594,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -1593,6 +1621,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -1637,6 +1666,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -1682,6 +1712,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -1714,6 +1745,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -1745,6 +1777,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -1776,6 +1809,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -1831,6 +1865,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -1896,6 +1931,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -1957,6 +1993,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -2012,6 +2049,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -2062,6 +2100,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -2082,6 +2121,7 @@ describe("bill actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -2152,6 +2192,7 @@ describe("closeZeroBill", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -2215,6 +2256,7 @@ describe("closeZeroBill", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -2332,6 +2374,7 @@ describe("closeZeroBill", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -2385,7 +2428,11 @@ describe("cart writes on a partly paid bill", () => {
    * back the dessert's line, the one the tests take off.
    */
   const createPartlyPaidBill = async (
-    deps: EvoluDep & EvoluOwnerDep & DateDep,
+    deps: EvoluDep &
+      EvoluOwnerDep &
+      DateDep &
+      LockManagerDep &
+      DeviceAccountDep,
     paid: number
   ) => {
     await using run = testCreateRun(deps)
@@ -2431,6 +2478,7 @@ describe("cart writes on a partly paid bill", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -2456,6 +2504,7 @@ describe("cart writes on a partly paid bill", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -2485,6 +2534,7 @@ describe("cart writes on a partly paid bill", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -2518,6 +2568,7 @@ describe("cart writes on a partly paid bill", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -2580,6 +2631,7 @@ describe("cart writes on a partly paid bill", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -2650,6 +2702,7 @@ describe("cart writes on a partly paid bill", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -2710,6 +2763,7 @@ describe("cart writes on a partly paid bill", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -2817,6 +2871,7 @@ describe("bills with a discount", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -2883,6 +2938,7 @@ describe("bills with a discount", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -2941,6 +2997,7 @@ describe("bills with a discount", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -3055,6 +3112,7 @@ describe("bills with a discount", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -3083,6 +3141,7 @@ describe("bills with a discount", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -3143,6 +3202,7 @@ describe("renameBill", () => {
     await using testEvolu = await createEvoluTest()
     const deps = {
       ...evoluTestDeps(testEvolu.evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)
@@ -3165,6 +3225,7 @@ describe("renameBill", () => {
     await using testEvolu = await createEvoluTest()
     const deps = {
       ...evoluTestDeps(testEvolu.evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     } satisfies EvoluDep & EvoluOwnerDep & DateDep
     await using run = testCreateRun(deps)

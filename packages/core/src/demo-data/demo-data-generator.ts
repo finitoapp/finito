@@ -74,7 +74,10 @@ import type { PaymentId } from "../modules/payment/payment-types.ts"
 import { saveQerkoPlugin } from "../modules/qerko-plugin/qerko-plugin-actions.ts"
 import { reconcileAccountTransaction } from "../modules/reconciliation-claim/reconciliation-claim-actions.ts"
 import { refundPayment } from "../modules/refund/refund-actions.ts"
-import type { DeviceEvoluDep, EvoluDep } from "../modules/shared/evolu-deps.ts"
+import type {
+  DeviceAccountDep,
+  EvoluDep,
+} from "../modules/shared/evolu-deps.ts"
 import { createRowId } from "../modules/shared/evolu-utils.ts"
 import {
   BankAccountInputIbanSchema,
@@ -227,7 +230,7 @@ export type DemoDataDeps = EvoluDep &
   EvoluOwnerDep &
   MasterKeyDep &
   ConsoleDep &
-  DeviceEvoluDep &
+  DeviceAccountDep &
   LockManagerDep &
   CashuShardStoreDep &
   CashuWalletDep

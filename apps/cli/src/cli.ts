@@ -2,6 +2,7 @@ import {
   type ConsoleDep,
   createConsole,
   createRun,
+  type LockManagerDep,
   type Task,
 } from "@evolu/common"
 import { installPolyfills } from "@evolu/common/polyfills"
@@ -17,6 +18,10 @@ import {
   createYadioApiDep,
   type YadioApiDep,
 } from "@payky/core/integrations/yadio/yadio-client"
+import {
+  type CodelessPaymentNumberingDep,
+  codelessPaymentNumbering,
+} from "@payky/core/modules/payment-number/payment-number-actions"
 import type { EvoluDep } from "@payky/core/modules/shared/evolu-deps"
 import { createInProcessLockManager } from "@payky/core/runtime/in-process-lock-manager"
 import {
@@ -34,7 +39,6 @@ import { cliEnv } from "./cli-env.ts"
 import { createCliEvolu } from "./cli-evolu.ts"
 import { registerFioPluginsCommand } from "./cli-fio-plugins.ts"
 import { registerMonetaPluginsCommand } from "./cli-moneta-plugins.ts"
-import { registerPaymentNumberSeriesCommand } from "./cli-payment-number-series.ts"
 import { registerPaymentsCommand } from "./cli-payments.ts"
 import { registerTablesCommand } from "./cli-tables.ts"
 import { createFetchDep } from "./fetch.ts"
@@ -55,14 +59,15 @@ const commands: ((
     AiModelDep &
     FetchDep &
     SparkWalletDep &
-    YadioApiDep
+    YadioApiDep &
+    LockManagerDep &
+    CodelessPaymentNumberingDep
 >)[] = [
   registerCatalogItemsCommand,
   registerBillsCommand,
   registerAccountsCommand,
   registerAccountTransfersCommand,
   registerPaymentsCommand,
-  registerPaymentNumberSeriesCommand,
   registerTablesCommand,
   registerFioPluginsCommand,
   registerMonetaPluginsCommand,
@@ -82,6 +87,7 @@ const main = async () => {
     locks?: LockManager
   }
   navigatorWithLocks.locks ??= createInProcessLockManager()
+  const lockManager = navigatorWithLocks.locks
 
   await using evoluCli = await createCliEvolu()
   const { evolu } = evoluCli
@@ -94,6 +100,10 @@ const main = async () => {
     evolu,
     evoluOwner,
     console,
+    lockManager,
+    // The CLI's replica and lock coordinate with no real device, so its
+    // payments number under no device's code (payment/0039).
+    ...codelessPaymentNumbering,
     ...createDateDep(),
     ...createFetchDep(),
     ...createSparkWalletDep(),

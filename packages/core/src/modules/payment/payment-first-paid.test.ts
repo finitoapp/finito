@@ -31,7 +31,11 @@ describe("firstPaidPaymentQuery", () => {
   test("finds nothing for a payment that was only created", async () => {
     await using testEvolu = await createEvoluTest()
     const { evolu } = testEvolu
-    const deps = { ...evoluTestDeps(evolu), ...createTestDateDep() }
+    const deps = {
+      ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
+      ...createTestDateDep(),
+    }
     await using run = testCreateRun(deps)
     const { cashRegisterAccountId } = await createPaymentAccounts(deps)
 
@@ -43,7 +47,11 @@ describe("firstPaidPaymentQuery", () => {
   test("finds a payment once money is claimed against it", async () => {
     await using testEvolu = await createEvoluTest()
     const { evolu } = testEvolu
-    const deps = { ...evoluTestDeps(evolu), ...createTestDateDep() }
+    const deps = {
+      ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
+      ...createTestDateDep(),
+    }
     await using run = testCreateRun(deps)
     const { cashRegisterAccountId } = await createPaymentAccounts(deps)
 
@@ -62,7 +70,11 @@ describe("firstPaidPaymentQuery", () => {
   test("ignores a canceled payment", async () => {
     await using testEvolu = await createEvoluTest()
     const { evolu } = testEvolu
-    const deps = { ...evoluTestDeps(evolu), ...createTestDateDep() }
+    const deps = {
+      ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
+      ...createTestDateDep(),
+    }
     await using run = testCreateRun(deps)
     const { cashRegisterAccountId } = await createPaymentAccounts(deps)
 

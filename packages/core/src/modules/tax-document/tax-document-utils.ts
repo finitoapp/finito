@@ -596,8 +596,8 @@ export const byCodeUnits = (earlier: string, later: string): number =>
   earlier < later ? -1 : earlier > later ? 1 : 0
 
 const inOrderOfIssue = (
-  earlier: CorrectionOfDocument,
-  later: CorrectionOfDocument
+  earlier: Pick<IssuedDocument, "id" | "content">,
+  later: Pick<IssuedDocument, "id" | "content">
 ): number =>
   byCodeUnits(earlier.content.issuedOn, later.content.issuedOn) ||
   byCodeUnits(earlier.content.issuedAtTime, later.content.issuedAtTime) ||
@@ -730,7 +730,8 @@ export const derivePaymentDocumentsView = ({
               ...original,
               corrections: corrections
                 .filter((entry) => entry.originalDocumentId === document.id)
-                .map((entry) => entry.correction),
+                .map((entry) => entry.correction)
+                .sort(inOrderOfIssue),
               isCancellable: cancellableIds.has(document.id),
               replacedByNumber: numberOfReplacement(document.id),
             },

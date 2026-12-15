@@ -36,6 +36,7 @@ import {
 import {
   closingNumberOf,
   deriveDoubleTakes,
+  formattedPaymentNumberOf,
   isClosingWhole,
   readClosingContent,
   readClosingEntryContent,
@@ -76,7 +77,7 @@ const toStatementMovement = (
         ? null
         : {
             id: payment.paymentId,
-            number: payment.paymentNumber,
+            number: formattedPaymentNumberOf(payment),
             currency: payment.paymentCurrency,
             amount: toPaymentCurrencyAmount({
               accountTransactionId: row.id,
@@ -208,7 +209,7 @@ export const loadAccountantExport =
               {
                 id: row.id,
                 content,
-                paymentNumber: row.paymentNumber,
+                paymentNumber: formattedPaymentNumberOf(row),
                 deviceId: row.deviceId,
                 deviceName: deviceNames.get(row.deviceId) ?? null,
                 closingNumbers: row.closings.flatMap((closing) => {

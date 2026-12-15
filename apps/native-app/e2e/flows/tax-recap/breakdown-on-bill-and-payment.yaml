@@ -76,7 +76,7 @@ tags: [tax-recap]
 # The payment detail shows the same breakdown.
 - tapOn: ${output.t["paymentWait.detail"]}
 - extendedWaitUntil:
-    visible: '${output.tv("paymentDetail.number", { number: "\\d+" })}'
+    visible: '${output.tv("paymentDetail.number", { number: "(\\d{6}-)?([A-Z]+-)?\\d+" })}'
     timeout: 10000
 - scrollUntilVisible:
     element: ${output.t["taxRecap.title"]}

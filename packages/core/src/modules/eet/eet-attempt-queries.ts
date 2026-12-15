@@ -76,6 +76,8 @@ const eetAttemptContextColumns = [
   "bill.label as billLabel",
   "bill.displayNumber as billDisplayNumber",
   "paymentNumber.serialNumber as paymentSerialNumber",
+  "paymentNumber.codeIndex as paymentCodeIndex",
+  "paymentNumber.date as paymentNumberDate",
   "device.name as deviceName",
   "eetSale.extraFrom as saleExtraFrom",
 ] as const
@@ -271,6 +273,8 @@ export const eetAttemptsExportQuery = cacheQuery(
           "eetAttempt.errorMessage",
           "eetAttempt.warningsJson",
           "paymentNumber.serialNumber as paymentSerialNumber",
+          "paymentNumber.codeIndex as paymentCodeIndex",
+          "paymentNumber.date as paymentNumberDate",
           "device.name as deviceName",
         ])
         .select((eb) =>

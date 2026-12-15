@@ -109,6 +109,7 @@ const setup = async ({
   let uuid = 0
   const deps = {
     ...evoluTestDeps(evolu),
+    ...testEvolu.deviceAccount,
     ...clock,
     ...createQerkoApiDep({ posId: "pos" }),
     sparkWallet: { create: async () => createFakeSparkWallet({}) },
@@ -506,6 +507,7 @@ describe("refund to the card through Qerko", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
       ...createQerkoApiDep({ posId: "pos" }),
       uuid: { create: () => "00000000-0000-4000-8000-000000000001" },

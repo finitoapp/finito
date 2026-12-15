@@ -55,6 +55,7 @@ const setup = async () => {
   let paymentId = ""
   const deps = {
     ...evoluTestDeps(evolu),
+    ...testEvolu.deviceAccount,
     ...clock,
     ...createQerkoApiDep({ posId: "pos" }),
     sparkWallet: { create: async () => createFakeSparkWallet({}) },
@@ -126,8 +127,8 @@ const setup = async () => {
   const startJob = async (graceMs: number) => {
     const device = await createTestDeviceAccountDep()
     const jobDeps: AppBackgroundJobContext = {
-      ...device.deviceAccount,
       ...deps,
+      ...device.deviceAccount,
       ...createEetApiDep({ ...deps, ...clock }),
       ...connectivity,
       ...createQerkoSocketDep(),

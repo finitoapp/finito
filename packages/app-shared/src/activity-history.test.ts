@@ -1,4 +1,6 @@
 import type { Money } from "@payky/core/modules/shared/money"
+import { NumberingCodeIndex } from "@payky/core/modules/shared/numbering"
+import { DateStringSchema } from "@payky/core/modules/shared/schema"
 import { describe, expect, test } from "vitest"
 import {
   type BillHistoryRow,
@@ -119,6 +121,8 @@ describe("resolvePaymentTitle", () => {
     billLabel: null,
     billDisplayNumber: null,
     paymentSerialNumber: null,
+    paymentCodeIndex: null,
+    paymentNumberDate: null,
   }
 
   test("prefers the bill label, then number, then payment number", () => {
@@ -139,6 +143,20 @@ describe("resolvePaymentTitle", () => {
       resolvePaymentTitle({ ...none, paymentSerialNumber: 3 as never }, t)
     ).toBe(t("paymentHistory.paymentNumber", { number: 3 }))
     expect(resolvePaymentTitle(none, t)).toBe(t("paymentHistory.payment"))
+  })
+
+  test("names a payment by its device's code and its serial (payment/0039)", () => {
+    expect(
+      resolvePaymentTitle(
+        {
+          ...none,
+          paymentSerialNumber: 3 as never,
+          paymentCodeIndex: NumberingCodeIndex(2),
+          paymentNumberDate: DateStringSchema.decode("2026-12-15"),
+        },
+        t
+      )
+    ).toBe(t("paymentHistory.paymentNumber", { number: "261215-B-3" }))
   })
 })
 

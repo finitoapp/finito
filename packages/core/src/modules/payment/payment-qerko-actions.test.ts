@@ -75,6 +75,7 @@ const setup = async (handlers: Record<string, Handler>) => {
   let uuidCounter = 0
   const deps = {
     ...evoluTestDeps(testEvolu.evolu),
+    ...testEvolu.deviceAccount,
     ...createTestDateDep(),
     ...createQerkoApiDep({ posId: "pos" }),
     // `preparePaymentMethod` declares the Spark and rate deps of its other

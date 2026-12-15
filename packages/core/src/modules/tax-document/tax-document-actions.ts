@@ -8,7 +8,6 @@ import {
   type Task,
 } from "@evolu/common"
 import { z } from "zod"
-
 import type { DateDep, DeviceIdDep, EvoluOwnerDep } from "../../deps.ts"
 import { defineError } from "../../error.ts"
 import {
@@ -19,6 +18,7 @@ import { settingsQuery } from "../app-settings/app-settings-queries.ts"
 import { establishmentQuery } from "../establishment/establishment-queries.ts"
 import { legalEntityQuery } from "../legal-entity/legal-entity-queries.ts"
 import { issuesDocuments } from "../legal-entity/legal-entity-utils.ts"
+import { loadOrTakeNumberingCode } from "../numbering-code/numbering-code-actions.ts"
 import { markPaymentDocumented } from "../payment/payment-actions.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import { markClaimsDocumented } from "../reconciliation-claim/reconciliation-claim-actions.ts"
@@ -29,6 +29,11 @@ import {
   removeUndefinedValues,
   runMutationWithCompletion,
 } from "../shared/evolu-utils.ts"
+import type {
+  NumberingCodeIndex,
+  NumberingPeriod,
+} from "../shared/numbering.ts"
+import { nextSerial } from "../shared/numbering.ts"
 import type { PositiveInteger, TimestampMs } from "../shared/schema.ts"
 import { taxRatesQuery } from "../tax-rate/tax-rate-queries.ts"
 import {
@@ -51,8 +56,11 @@ import {
 } from "./tax-document-line-utils.ts"
 import {
   createTaxDocumentId,
+  defaultTaxDocumentNumberFormat,
+  documentPeriod,
   formatDocumentNumber,
-  nextSerial,
+  type TaxDocumentNumberFormat,
+  taxDocumentNumberSeriesId,
 } from "./tax-document-number-utils.ts"
 import {
   documentHintsToWriteQuery,
@@ -63,6 +71,7 @@ import {
   refundsToCorrectAmongQuery,
   refundsToCorrectQuery,
   standingDocumentIdsOfPaymentQuery,
+  taxDocumentNumberSeriesQuery,
   twiceCorrectedDocumentsQuery,
   twiceDocumentedPaymentsQuery,
   undocumentedPaymentFactsQuery,
@@ -155,10 +164,38 @@ interface Issuable {
 interface NumberedDocument {
   readonly id: TaxDocumentId
   readonly year: PositiveInteger
+  readonly codeIndex: NumberingCodeIndex
+  readonly period: NumberingPeriod
   readonly serial: PositiveInteger
   readonly content: TaxDocumentContent
 }
 
+/**
+ * Sets the document number format. It applies to the next document: its
+ * number holds every part of its series' period, so no number repeats.
+ */
+export const updateTaxDocumentNumberSeries =
+  (
+    format: Partial<TaxDocumentNumberFormat>
+  ): Task<void, never, EvoluDep & EvoluOwnerDep> =>
+  async (run) => {
+    const { evolu, evoluOwner } = run.deps
+    await runMutationWithCompletion((options) =>
+      evolu.upsert(
+        "taxDocumentNumberSeries",
+        removeUndefinedValues({ id: taxDocumentNumberSeriesId, ...format }),
+        { ...options, owner: evoluOwner }
+      )
+    )
+    return ok()
+  }
+
+/**
+ * The next number of this device's series (tax-document/0026): its code,
+ * taken at its first number, and the period the format restarts in; the
+ * serial one above the larger of the series' largest synced serial and the
+ * one this device kept, which is kept before the row is written.
+ */
 const takeDocumentNumber =
   (
     contentAt: Issuable["contentAt"]
@@ -166,11 +203,18 @@ const takeDocumentNumber =
   async (run) => {
     const { evolu, deviceEvolu, deviceId, deviceAccountId, date } = run.deps
     const issuedAt = date.now()
-    const year = pragueYear(issuedAt)
-    const [[synced], [kept], [settings]] = await Promise.all([
-      evolu.loadQuery(largestSerialQuery(year)),
-      deviceEvolu.loadQuery(lastTaxDocumentSerialQuery(deviceAccountId, year)),
+    const [[storedFormat], codeIndex, [settings]] = await Promise.all([
+      evolu.loadQuery(taxDocumentNumberSeriesQuery),
+      run.ok(loadOrTakeNumberingCode({ deviceId })),
       evolu.loadQuery(settingsQuery),
+    ])
+    const format = storedFormat ?? defaultTaxDocumentNumberFormat
+    const period = documentPeriod(issuedAt, format)
+    const [[synced], [kept]] = await Promise.all([
+      evolu.loadQuery(largestSerialQuery(codeIndex, period)),
+      deviceEvolu.loadQuery(
+        lastTaxDocumentSerialQuery(deviceAccountId, codeIndex, period)
+      ),
     ])
     const serial = nextSerial(
       synced?.largestSerial ?? null,
@@ -178,15 +222,18 @@ const takeDocumentNumber =
     )
     keepLastTaxDocumentSerial(deviceEvolu, {
       accountId: deviceAccountId,
-      year,
+      codeIndex,
+      period,
       lastSerial: serial,
     })
     return ok({
-      id: createTaxDocumentId({ deviceId, year, serial }),
-      year,
+      id: createTaxDocumentId({ deviceId, codeIndex, period, serial }),
+      year: pragueYear(issuedAt),
+      codeIndex,
+      period,
       serial,
       content: contentAt({
-        number: formatDocumentNumber({ year, serial }),
+        number: formatDocumentNumber({ period, codeIndex, serial }, format),
         issuedAt,
         footer: settings?.documentFooter ?? null,
       }),
@@ -212,6 +259,8 @@ const upsertDocument = (
       deviceId,
       year: document.year,
       serial: document.serial,
+      codeIndex: document.codeIndex,
+      period: document.period,
       contentJson: z.encode(TaxDocumentContentJson, document.content),
       refundId: refundId ?? undefined,
       originalDocumentId: originalDocumentId ?? undefined,

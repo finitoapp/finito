@@ -73,6 +73,9 @@ Documents are offered only to a Czech business in CZK
   asked for the owner's PIN to turn it.
 - The wizard writes the premises and switches documents on in two writes,
   so a refused switch leaves the premises saved.
+- Since device/0001 and tax-document/0026 the number series Receipts leads
+  to is Document numbering (`/settings/document-numbering`, `settings`):
+  the payment number series and its screen are gone (payment/0039).
 
 ## Enforced by
 

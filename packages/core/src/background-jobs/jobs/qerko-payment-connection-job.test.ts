@@ -66,6 +66,7 @@ const setup = async () => {
   const clock = createTestDateDep()
   const deps = {
     ...evoluTestDeps(evolu),
+    ...testEvolu.deviceAccount,
     ...clock,
     ...createQerkoApiDep({ posId: "pos" }),
     sparkWallet: { create: async () => createFakeSparkWallet({}) },
@@ -124,8 +125,8 @@ const setup = async () => {
   const device = await createTestDeviceAccountDep()
   const lockManager = createInProcessLockManager()
   const jobDeps: AppBackgroundJobContext = {
-    ...device.deviceAccount,
     ...deps,
+    ...device.deviceAccount,
     ...createEetApiDep({ ...deps, ...clock }),
     ...connectivity,
     deviceId,

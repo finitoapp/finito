@@ -1,4 +1,4 @@
-import { testCreateRun } from "@evolu/common"
+import { type LockManagerDep, testCreateRun } from "@evolu/common"
 import { describe, expect, test } from "vitest"
 import type { DateDep, EvoluOwnerDep, FetchDep } from "../../deps.ts"
 import { createQuery } from "../../evolu/schema.ts"
@@ -6,11 +6,14 @@ import {
   createYadioApiDep,
   type YadioApiDep,
 } from "../../integrations/yadio/yadio-client.ts"
+import { createInProcessLockManager } from "../../runtime/in-process-lock-manager.ts"
 import type { SparkWalletDep } from "../../spark/spark-wallet.ts"
 import { createFakeSparkWallet } from "../../spark/spark-wallet-test-fixtures.ts"
 import { createTestDateDep, testFixedDate } from "../../testing/date-dep.ts"
 import { createEvoluTest } from "../../testing/evolu.ts"
 import { evoluTestDeps } from "../../testing/evolu-deps.ts"
+import { numberingCodesQuery } from "../numbering-code/numbering-code-queries.ts"
+import { codelessPaymentNumbering } from "../payment-number/payment-number-actions.ts"
 import type { EvoluDep } from "../shared/evolu-deps.ts"
 import {
   createRowId,
@@ -58,10 +61,13 @@ describe("payment preparation actions", () => {
           }),
       },
       evoluOwner: evolu.appOwner,
+      ...testEvolu.deviceAccount,
+      lockManager: createInProcessLockManager(),
       ...createTestDateDep(),
       ...createYadioApiDep(),
     } satisfies EvoluDep &
       EvoluOwnerDep &
+      LockManagerDep &
       DateDep &
       FetchDep &
       SparkWalletDep &
@@ -162,10 +168,13 @@ describe("payment preparation actions", () => {
           }),
       },
       evoluOwner: evolu.appOwner,
+      ...testEvolu.deviceAccount,
+      lockManager: createInProcessLockManager(),
       ...createTestDateDep(),
       ...createYadioApiDep(),
     } satisfies EvoluDep &
       EvoluOwnerDep &
+      LockManagerDep &
       DateDep &
       FetchDep &
       SparkWalletDep &
@@ -269,10 +278,13 @@ describe("payment preparation actions", () => {
           }),
       },
       evoluOwner: evolu.appOwner,
+      ...testEvolu.deviceAccount,
+      lockManager: createInProcessLockManager(),
       ...createTestDateDep(),
       ...createYadioApiDep(),
     } satisfies EvoluDep &
       EvoluOwnerDep &
+      LockManagerDep &
       DateDep &
       FetchDep &
       SparkWalletDep &
@@ -354,10 +366,13 @@ describe("payment preparation actions", () => {
           }),
       },
       evoluOwner: evolu.appOwner,
+      ...testEvolu.deviceAccount,
+      lockManager: createInProcessLockManager(),
       ...createTestDateDep(),
       ...createYadioApiDep(),
     } satisfies EvoluDep &
       EvoluOwnerDep &
+      LockManagerDep &
       DateDep &
       FetchDep &
       SparkWalletDep &
@@ -463,10 +478,13 @@ describe("payment preparation actions", () => {
           }),
       },
       evoluOwner: evolu.appOwner,
+      ...testEvolu.deviceAccount,
+      lockManager: createInProcessLockManager(),
       ...createTestDateDep(),
       ...createYadioApiDep(),
     } satisfies EvoluDep &
       EvoluOwnerDep &
+      LockManagerDep &
       DateDep &
       FetchDep &
       SparkWalletDep &
@@ -551,10 +569,13 @@ describe("payment preparation actions", () => {
           }),
       },
       evoluOwner: evolu.appOwner,
+      ...testEvolu.deviceAccount,
+      lockManager: createInProcessLockManager(),
       ...createTestDateDep(),
       ...createYadioApiDep(),
     } satisfies EvoluDep &
       EvoluOwnerDep &
+      LockManagerDep &
       DateDep &
       FetchDep &
       SparkWalletDep &
@@ -640,10 +661,13 @@ describe("payment preparation actions", () => {
           }),
       },
       evoluOwner: evolu.appOwner,
+      ...testEvolu.deviceAccount,
+      lockManager: createInProcessLockManager(),
       ...createTestDateDep(),
       ...createYadioApiDep(),
     } satisfies EvoluDep &
       EvoluOwnerDep &
+      LockManagerDep &
       DateDep &
       FetchDep &
       SparkWalletDep &
@@ -715,10 +739,13 @@ describe("payment preparation actions", () => {
         },
       },
       evoluOwner: evolu.appOwner,
+      ...testEvolu.deviceAccount,
+      lockManager: createInProcessLockManager(),
       ...createTestDateDep(),
       ...createYadioApiDep(),
     } satisfies EvoluDep &
       EvoluOwnerDep &
+      LockManagerDep &
       DateDep &
       FetchDep &
       SparkWalletDep &
@@ -758,6 +785,7 @@ describe("payment preparation actions", () => {
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       // Spark and Yadio are wired up but never reached: every case below
       // fails its account check first.
       fetch: async () =>
@@ -769,6 +797,7 @@ describe("payment preparation actions", () => {
       ...createYadioApiDep(),
     } satisfies EvoluDep &
       EvoluOwnerDep &
+      LockManagerDep &
       DateDep &
       SparkWalletDep &
       FetchDep &
@@ -882,11 +911,12 @@ describe("payment preparation actions", () => {
     ).resolves.toEqual([])
   }, 15_000)
 
-  test("preparePaymentMethod refuses a bank method for a payment whose number hasn't synced", async () => {
+  test("two devices on one day give the bank the same serial and their own specific symbols", async () => {
     await using testEvolu = await createEvoluTest()
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       // `preparePaymentMethod` declares these even for a bank-only call.
       fetch: async () => new Response("{}"),
       sparkWallet: { create: async () => createFakeSparkWallet({}) },
@@ -894,6 +924,111 @@ describe("payment preparation actions", () => {
       ...createYadioApiDep(),
     } satisfies EvoluDep &
       EvoluOwnerDep &
+      LockManagerDep &
+      DateDep &
+      SparkWalletDep &
+      FetchDep &
+      YadioApiDep
+    await using run = testCreateRun(deps)
+    const { ibanAccountId } = await createPaymentAccounts(deps)
+    const symbolsOn = async (
+      deviceId: ReturnType<typeof createRowId<"Device">>
+    ) => {
+      const id = await run.orThrow(
+        createPayment({
+          deviceId,
+          billId: null,
+          tableId: null,
+          amount: NonNegativeInteger(12_900),
+          currency: "CZK",
+          tipAmount: NonNegativeInteger(0),
+          canceledAt: null,
+          expiresAt: null,
+        })
+      )
+      await run.orThrow(
+        preparePaymentMethod({
+          paymentId: id,
+          bank: { accountId: ibanAccountId },
+        })
+      )
+      const [payment] = await evolu.loadQuery(paymentWithDetailsByIdQuery(id))
+      return {
+        variableSymbol: payment?.iban?.variableSymbol,
+        specificSymbol: payment?.iban?.specificSymbol,
+      }
+    }
+
+    const onTill = await symbolsOn(createRowId<"Device">())
+    const onTablet = await symbolsOn(createRowId<"Device">())
+
+    expect([onTill, onTablet]).toEqual([
+      { variableSymbol: "1", specificSymbol: "2606050001" },
+      { variableSymbol: "1", specificSymbol: "2606050002" },
+    ])
+  }, 15_000)
+
+  test("a run that numbers under no code records the payment's device and gives it no code", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    const deps = {
+      ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
+      ...codelessPaymentNumbering,
+      fetch: async () => new Response("{}"),
+      sparkWallet: { create: async () => createFakeSparkWallet({}) },
+      ...createTestDateDep(),
+      ...createYadioApiDep(),
+    }
+    await using run = testCreateRun(deps)
+    const { ibanAccountId } = await createPaymentAccounts(deps)
+    const till = createRowId<"Device">()
+
+    const id = await run.orThrow(
+      createPreparedPayment({
+        deviceId: till,
+        billId: null,
+        tableId: null,
+        amount: NonNegativeInteger(12_900),
+        currency: "CZK",
+        tipAmount: NonNegativeInteger(0),
+        canceledAt: null,
+      })
+    )
+    await run.orThrow(
+      preparePaymentMethod({
+        paymentId: id,
+        bank: { accountId: ibanAccountId },
+      })
+    )
+
+    const [payment] = await evolu.loadQuery(paymentWithDetailsByIdQuery(id))
+    expect({
+      deviceId: payment?.deviceId,
+      variableSymbol: payment?.iban?.variableSymbol,
+      specificSymbol: payment?.iban?.specificSymbol,
+    }).toEqual({
+      deviceId: till,
+      variableSymbol: "1",
+      specificSymbol: "260605",
+    })
+    expect(await evolu.loadQuery(numberingCodesQuery)).toEqual([])
+  }, 15_000)
+
+  test("preparePaymentMethod refuses a bank method for a payment whose number hasn't synced", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    const deps = {
+      ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
+      // `preparePaymentMethod` declares these even for a bank-only call.
+      fetch: async () => new Response("{}"),
+      sparkWallet: { create: async () => createFakeSparkWallet({}) },
+      ...createTestDateDep(),
+      ...createYadioApiDep(),
+    } satisfies EvoluDep &
+      EvoluOwnerDep &
+      LockManagerDep &
       DateDep &
       SparkWalletDep &
       FetchDep &
@@ -926,17 +1061,33 @@ describe("payment preparation actions", () => {
       )
     )
 
-    await expect(
+    const prepareBank = () =>
       run(
         preparePaymentMethod({
           paymentId: orphanPaymentId,
           bank: { accountId: ibanAccountId },
         })
       )
-    ).resolves.toMatchObject({
+    const missingNumber = {
       ok: false,
       error: { type: "PaymentNumberNotFound", paymentId: orphanPaymentId },
-    })
+    }
+    await expect(prepareBank()).resolves.toMatchObject(missingNumber)
+
+    // A legacy serial can be displayed but cannot supply a specific symbol.
+    await runMutationWithCompletion((options) =>
+      evolu.upsert(
+        "paymentNumber",
+        {
+          id: orphanPaymentId,
+          serialNumber: NonNegativeInteger(42),
+          date: null,
+          codeIndex: null,
+        },
+        { ...options, owner: evolu.appOwner }
+      )
+    )
+    await expect(prepareBank()).resolves.toMatchObject(missingNumber)
   }, 15_000)
 
   test("createPreparedPayment leaves expiresAt null when no spark method is involved", async () => {
@@ -960,10 +1111,13 @@ describe("payment preparation actions", () => {
           }),
       },
       evoluOwner: evolu.appOwner,
+      ...testEvolu.deviceAccount,
+      lockManager: createInProcessLockManager(),
       ...createTestDateDep(),
       ...createYadioApiDep(),
     } satisfies EvoluDep &
       EvoluOwnerDep &
+      LockManagerDep &
       DateDep &
       FetchDep &
       SparkWalletDep &

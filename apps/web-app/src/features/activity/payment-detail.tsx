@@ -47,6 +47,7 @@ import {
 } from "@payky/core/modules/payment/payment-queries"
 import { PaymentId } from "@payky/core/modules/payment/payment-types"
 import { paymentNumberByPaymentIdQuery } from "@payky/core/modules/payment-number/payment-number-queries"
+import { formatPaymentNumber } from "@payky/core/modules/payment-number/payment-number-utils"
 import {
   Integer,
   type NonNegativeInteger,
@@ -271,7 +272,7 @@ function PaymentDetailContent({
           {paymentNumber ? (
             <CardTitle>
               {t("paymentDetail.number", {
-                number: paymentNumber.serialNumber,
+                number: formatPaymentNumber(paymentNumber),
               })}
             </CardTitle>
           ) : null}

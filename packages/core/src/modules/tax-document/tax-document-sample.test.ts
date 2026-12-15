@@ -2,9 +2,11 @@ import { sqliteFalse, sqliteTrue } from "@evolu/common"
 import { describe, expect, test } from "vitest"
 
 import { Ico, VatNumber } from "../legal-entity/legal-entity-types.ts"
-import { NonEmptyString255 } from "../shared/schema.ts"
+import { NumberingCodeIndex } from "../shared/numbering.ts"
+import { NonEmptyString255, PositiveInteger } from "../shared/schema.ts"
+import { defaultTaxDocumentNumberFormat } from "./tax-document-number-utils.ts"
 import { documentPrintRows } from "./tax-document-print-rows.ts"
-import { sampleDocument } from "./tax-document-sample.ts"
+import { sampleDocument, sampleDocumentNumber } from "./tax-document-sample.ts"
 
 const payer = {
   publicName: NonEmptyString255("Kavárna U Lípy"),
@@ -39,7 +41,7 @@ describe("sampleDocument", () => {
 
     expect(sample).toMatchObject({
       kind: "simplifiedTaxDocument",
-      number: "2027-000001",
+      number: "2027-A-000001",
       issuedOn: "2027-03-15",
       issuedAtTime: "09:05",
       suppliedOn: null,
@@ -111,5 +113,28 @@ describe("sampleDocument", () => {
         issuedAt,
       })
     ).toBeNull()
+  })
+})
+
+describe("sampleDocumentNumber", () => {
+  test("reads as this device's first number in the format set, under A before the device has a code", () => {
+    expect(
+      sampleDocumentNumber({
+        issuedAt,
+        codeIndex: null,
+        format: defaultTaxDocumentNumberFormat,
+      })
+    ).toBe("2027-A-000001")
+    expect(
+      sampleDocumentNumber({
+        issuedAt,
+        codeIndex: NumberingCodeIndex(3),
+        format: {
+          serialNumberDigits: PositiveInteger(4),
+          yearFormat: "short",
+          reset: "monthly",
+        },
+      })
+    ).toBe("2703-C-0001")
   })
 })

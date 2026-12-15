@@ -29,7 +29,7 @@ import {
 /**
  * Native composition root for Task actions, the counterpart of web's
  * `useAppRun`: the same dependency set (console, evolu, deviceEvolu,
- * evoluOwner, masterKey, lockManager, date, fetch, sparkWallet, yadioApi,
+ * deviceAccountId, evoluOwner, masterKey, lockManager, date, fetch, sparkWallet, yadioApi,
  * qerkoApi, switchioTerminal, switchioPaymentLookup, switchioClosure,
  * switchioRefund, eetApi, nostr), built fresh for each run. Use as `await using run = appRun()`. The Cashu wallet comes from `useCashuAppRun`.
  */
@@ -54,6 +54,9 @@ function useAppRunDeps() {
       console: nativeConsole,
       evolu,
       deviceEvolu,
+      // The active account's row in the device database, where this device
+      // keeps its numbering code (device/0001).
+      deviceAccountId: account.id,
       evoluOwner: evolu.appOwner,
       masterKey: account.masterKey,
       lockManager,

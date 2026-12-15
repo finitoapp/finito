@@ -129,9 +129,9 @@ const startJob = async (
   const errors: unknown[] = []
   const device = await createTestDeviceAccountDep()
   const jobDeps: AppBackgroundJobContext = {
-    ...device.deviceAccount,
     ...testJobStoreDeps(),
     ...context.deps,
+    ...device.deviceAccount,
     ...createQerkoApiDep({ posId: "test" }),
     ...createQerkoSocketDep(),
     ...createQerkoConnectionStatusDep(),

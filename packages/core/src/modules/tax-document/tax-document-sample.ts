@@ -1,5 +1,6 @@
 import { createIdFromString } from "@evolu/common"
 
+import { NumberingCodeIndex } from "../shared/numbering.ts"
 import {
   NonEmptyString255,
   NonNegativeInteger,
@@ -9,12 +10,16 @@ import { TaxRatePercentage } from "../tax-rate/tax-rate-types.ts"
 import {
   draftDocument,
   issueDraft,
-  pragueYear,
   type SellerEstablishment,
   type SellerIdentity,
 } from "./tax-document-content-utils.ts"
 import type { PaidGoodsLine } from "./tax-document-line-utils.ts"
-import { formatDocumentNumber } from "./tax-document-number-utils.ts"
+import {
+  defaultTaxDocumentNumberFormat,
+  documentPeriod,
+  formatDocumentNumber,
+  type TaxDocumentNumberFormat,
+} from "./tax-document-number-utils.ts"
 import type { SaleDocumentContent } from "./tax-document-types.ts"
 
 const reducedRate = {
@@ -48,6 +53,29 @@ const sampleTransactionId = createIdFromString<"AccountTransaction">(
 )
 
 /**
+ * The number a first document issued at `issuedAt` would read, through the
+ * same formatter as a real one: the serial 1 of this device's series, under
+ * code A before the device has a code.
+ */
+export const sampleDocumentNumber = ({
+  issuedAt,
+  codeIndex,
+  format,
+}: {
+  readonly issuedAt: Date
+  readonly codeIndex: NumberingCodeIndex | null
+  readonly format: TaxDocumentNumberFormat
+}): string =>
+  formatDocumentNumber(
+    {
+      period: documentPeriod(issuedAt, format),
+      codeIndex: codeIndex ?? NumberingCodeIndex(1),
+      serial: 1,
+    },
+    format
+  )
+
+/**
  * The document the merchant's next sale would print, for the receipts
  * preview: the identity, the premises and the footer as they are now, over
  * two invented lines at the 12 % rate paid by card. A non-payer's reads as
@@ -59,11 +87,17 @@ export const sampleDocument = ({
   establishment,
   footer,
   issuedAt,
+  codeIndex = null,
+  format = defaultTaxDocumentNumberFormat,
 }: {
   readonly identity: SellerIdentity | undefined
   readonly establishment: SellerEstablishment | undefined
   readonly footer: string | null
   readonly issuedAt: Date
+  /** This device's numbering code; A before it has one (device/0001). */
+  readonly codeIndex?: NumberingCodeIndex | null
+  /** The document number format (tax-document/0026). */
+  readonly format?: TaxDocumentNumberFormat
 }): SaleDocumentContent | null => {
   if (identity === undefined) return null
   const draft = draftDocument({
@@ -92,10 +126,7 @@ export const sampleDocument = ({
   })
   return draft.ok
     ? issueDraft(draft.value, {
-        number: formatDocumentNumber({
-          year: pragueYear(issuedAt),
-          serial: 1,
-        }),
+        number: sampleDocumentNumber({ issuedAt, codeIndex, format }),
         issuedAt,
         paymentCreatedAt: issuedAt,
         footer,

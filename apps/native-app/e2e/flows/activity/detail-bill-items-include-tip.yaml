@@ -30,7 +30,7 @@ tags: [activity]
 - runFlow: ../../subflows/mark-cash-paid.yaml
 - tapOn: ${output.t["paymentWait.detail"]}
 - extendedWaitUntil:
-    visible: '${output.tv("paymentDetail.number", { number: "\\d+" })}'
+    visible: '${output.tv("paymentDetail.number", { number: "(\\d{6}-)?([A-Z]+-)?\\d+" })}'
     timeout: 15000
 # Coffee $5.00 + a 10% tip ($0.50) = $5.50, in what this payment paid for.
 - scrollUntilVisible:

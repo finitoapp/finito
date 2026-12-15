@@ -76,6 +76,7 @@ const setup = async ({
   const requests: string[] = []
   const deps = {
     ...evoluTestDeps(testEvolu.evolu),
+    ...testEvolu.deviceAccount,
     ...createTestDateDep(),
     ...createQerkoApiDep({ posId: "pos" }),
     // `preparePaymentMethod` declares the Spark and rate deps of its other

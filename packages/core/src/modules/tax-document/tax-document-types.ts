@@ -11,6 +11,13 @@ export const TaxDocumentIdRaw = id("TaxDocument")
 export const TaxDocumentId = standardSchemaToZod(TaxDocumentIdRaw)
 export type TaxDocumentId = typeof TaxDocumentIdRaw.Output
 
+export const TaxDocumentNumberSeriesIdRaw = id("TaxDocumentNumberSeries")
+export const TaxDocumentNumberSeriesId = standardSchemaToZod(
+  TaxDocumentNumberSeriesIdRaw
+)
+export type TaxDocumentNumberSeriesId =
+  typeof TaxDocumentNumberSeriesIdRaw.Output
+
 export const TaxDocumentInputIdRaw = id("TaxDocumentInput")
 export const TaxDocumentInputId = standardSchemaToZod(TaxDocumentInputIdRaw)
 export type TaxDocumentInputId = typeof TaxDocumentInputIdRaw.Output

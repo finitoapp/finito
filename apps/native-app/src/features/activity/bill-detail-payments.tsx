@@ -23,6 +23,7 @@ import {
   derivePaymentStatus,
 } from "@payky/core/modules/payment/payment-status-utils"
 import type { PaymentStatus } from "@payky/core/modules/payment/payment-types"
+import { formatPaymentNumber } from "@payky/core/modules/payment-number/payment-number-utils"
 import { refundSummariesByBillIdQuery } from "@payky/core/modules/refund/refund-queries"
 import {
   type PaymentRefundSummary,
@@ -220,10 +221,9 @@ function PaymentRow({
         ? t("billDetail.payments.card", { card: cardText })
         : t(paymentMethodLabelKey[kind])
   const createdAt = new Date(payment.createdAt)
+  const number = formatPaymentNumber(payment)
   const sub = [
-    payment.serialNumber === null
-      ? null
-      : t("paymentDetail.number", { number: payment.serialNumber }),
+    number === null ? null : t("paymentDetail.number", { number }),
     isSameDay(createdAt, now)
       ? formatTime(createdAt, locale)
       : formatDateTime(createdAt, locale),

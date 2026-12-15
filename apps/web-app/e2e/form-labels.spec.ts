@@ -16,7 +16,6 @@ const formPaths = [
   "/settings/tax-rates",
   "/settings/payment-accounts/iban",
   "/settings/payment-accounts/iban/fio-plugin",
-  "/settings/payment-number-series",
   "/settings/legal-entity",
   "/settings/tips",
 ]

@@ -298,6 +298,7 @@ describe("spark account transaction sync job", () => {
     const { evolu } = testEvolu
     await using run = testCreateRun({
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     })
     const errors: unknown[] = []
@@ -346,6 +347,7 @@ describe("spark account transaction sync job", () => {
     await using jobRun = testCreateRun({
       console: testCreateConsole(),
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
       fetch: unimplementedFetch,
       lockManager: createInProcessLockManager(),
@@ -416,6 +418,7 @@ describe("spark account transaction sync job", () => {
     await using jobRun = testCreateRun({
       console: testCreateConsole(),
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...clock,
       fetch: unimplementedFetch,
       lockManager: createInProcessLockManager(),
@@ -478,6 +481,7 @@ describe("spark account transaction sync job", () => {
     await using jobRun = testCreateRun({
       console: testCreateConsole(),
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(testFixedDate),
       fetch: unimplementedFetch,
       lockManager: createInProcessLockManager(),
@@ -525,6 +529,7 @@ describe("spark account transaction sync job", () => {
     await using jobRun = testCreateRun({
       console: testCreateConsole(),
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(testFixedDate),
       fetch: unimplementedFetch,
       lockManager: createInProcessLockManager(),
@@ -568,6 +573,7 @@ describe("spark account transaction sync job", () => {
     await using jobRun = testCreateRun({
       console: testCreateConsole(),
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(testFixedDate),
       fetch: unimplementedFetch,
       lockManager: createInProcessLockManager(),
@@ -628,6 +634,7 @@ describe("spark account transaction sync job", () => {
     await using jobRun = testCreateRun({
       console,
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(testFixedDate),
       fetch: unimplementedFetch,
       lockManager: createInProcessLockManager(),
@@ -697,6 +704,7 @@ describe("spark account transaction sync job", () => {
     await using jobRun = testCreateRun({
       console,
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(testFixedDate),
       fetch: unimplementedFetch,
       lockManager: {
@@ -781,6 +789,7 @@ describe("spark account transaction sync job", () => {
       await using jobRun = testCreateRun({
         console,
         ...evoluTestDeps(evolu),
+        ...testEvolu.deviceAccount,
         ...createTestDateDep(testFixedDate),
         fetch: unimplementedFetch,
         lockManager: createInProcessLockManager(),
@@ -824,6 +833,7 @@ describe("spark account transaction sync job", () => {
     const { evolu } = testEvolu
     await using run = testCreateRun({
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     })
     const errors: unknown[] = []
@@ -897,6 +907,7 @@ describe("spark account transaction sync job", () => {
     await using jobRun = testCreateRun({
       console: testCreateConsole(),
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
       fetch: unimplementedFetch,
       lockManager: createInProcessLockManager(),
@@ -954,6 +965,7 @@ describe("spark account transaction sync job", () => {
       await using jobRun = testCreateRun({
         console: testCreateConsole(),
         ...evoluTestDeps(evolu),
+        ...testEvolu.deviceAccount,
         ...createTestDateDep(),
         fetch: unimplementedFetch,
         lockManager: createInProcessLockManager(),
@@ -1021,6 +1033,7 @@ describe("spark account transaction sync job", () => {
     await using jobRun = testCreateRun({
       console: testCreateConsole(),
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
       fetch: unimplementedFetch,
       lockManager: createInProcessLockManager(),
@@ -1081,6 +1094,7 @@ describe("spark account transaction sync job", () => {
     await using jobRun = testCreateRun({
       console: testCreateConsole(),
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
       fetch: unimplementedFetch,
       lockManager: createInProcessLockManager(),
@@ -1131,6 +1145,7 @@ describe("spark account transaction sync job", () => {
     await using jobRun = testCreateRun({
       console: testCreateConsole(),
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
       fetch: unimplementedFetch,
       lockManager: createInProcessLockManager(),
@@ -1177,6 +1192,7 @@ describe("spark account transaction sync job", () => {
     await using jobRun = testCreateRun({
       console: testCreateConsole(),
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
       fetch: unimplementedFetch,
       lockManager: createInProcessLockManager(),
@@ -1227,6 +1243,7 @@ describe("spark account transaction sync job", () => {
     await using jobRun = testCreateRun({
       console: testCreateConsole(),
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
       fetch: unimplementedFetch,
       lockManager: createInProcessLockManager(),
@@ -1288,6 +1305,7 @@ describe("spark account transaction sync job", () => {
     await using jobRun = testCreateRun({
       console: testCreateConsole(),
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
       fetch: unimplementedFetch,
       lockManager: createInProcessLockManager(),
@@ -1315,6 +1333,7 @@ describe("spark account transaction sync job", () => {
     const { evolu } = testEvolu
     await using run = testCreateRun({
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     })
     const secret = createUniqueSecret()
@@ -1335,6 +1354,7 @@ describe("spark account transaction sync job", () => {
     await using jobRun = testCreateRun({
       console: testCreateConsole(),
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
       fetch: unimplementedFetch,
       lockManager: createInProcessLockManager(),
@@ -1362,6 +1382,7 @@ describe("spark account transaction sync job", () => {
     const { evolu } = testEvolu
     await using run = testCreateRun({
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     })
     const errors: unknown[] = []
@@ -1384,6 +1405,7 @@ describe("spark account transaction sync job", () => {
     await using jobRun = testCreateRun({
       console: testCreateConsole(),
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
       fetch: unimplementedFetch,
       lockManager: createInProcessLockManager(),
@@ -1454,6 +1476,7 @@ describe("spark account transaction sync job", () => {
     await using jobRun = testCreateRun({
       console: testCreateConsole(),
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
       fetch: unimplementedFetch,
       lockManager: createInProcessLockManager(),
@@ -1506,6 +1529,7 @@ describe("spark account transaction sync job", () => {
     await using jobRun = testCreateRun({
       console,
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(testFixedDate),
       fetch: unimplementedFetch,
       lockManager: createInProcessLockManager(),
@@ -1565,6 +1589,7 @@ describe("spark account transaction sync job", () => {
     const { evolu } = testEvolu
     await using run = testCreateRun({
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     })
     const errors: unknown[] = []
@@ -1603,6 +1628,7 @@ describe("spark account transaction sync job", () => {
     await using jobRun = testCreateRun({
       console: testCreateConsole(),
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
       fetch: unimplementedFetch,
       lockManager: createInProcessLockManager(),
@@ -1644,6 +1670,7 @@ describe("spark account transaction sync job, awaited payments", () => {
     const { evolu } = testEvolu
     const run = testCreateRun({
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
     })
     const secret = createUniqueSecret()
@@ -1662,6 +1689,7 @@ describe("spark account transaction sync job, awaited payments", () => {
     const jobRun = testCreateRun({
       console: testCreateConsole(),
       ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
       ...createTestDateDep(),
       fetch: unimplementedFetch,
       lockManager: createInProcessLockManager(),
@@ -1894,6 +1922,7 @@ describe("spark account transaction sync job, withdrawals", () => {
       const jobRun = testCreateRun({
         console: testCreateConsole(),
         ...evoluTestDeps(evolu),
+        ...testEvolu.deviceAccount,
         ...createTestDateDep(),
         fetch: unimplementedFetch,
         lockManager: createInProcessLockManager(),

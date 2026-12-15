@@ -246,8 +246,8 @@ describe("loadAccountantExport", () => {
         Vráceno: "-50,00",
         "Pohyb hotovosti": "200,00",
         "Bitcoin patří": "podniku",
-        "Doklady od": "2026-000001",
-        "Doklady do": "2026-000003",
+        "Doklady od": "2026-A-000001",
+        "Doklady do": "2026-A-000003",
       }),
     ])
     // A sale's day of supply is its payment's Evolu `createdAt`, which the
@@ -276,15 +276,31 @@ describe("loadAccountantExport", () => {
         row.Sats,
       ])
     ).toEqual([
-      ["v uzávěrce", "", "Z-2026-0001", "prodej", "250,00", "2026-000001", ""],
-      ["v uzávěrce", "", "Z-2026-0001", "vrácení", "-50,00", "2026-000002", ""],
       [
         "v uzávěrce",
         "",
         "Z-2026-0001",
         "prodej",
         "250,00",
-        "2026-000003",
+        "2026-A-000001",
+        "",
+      ],
+      [
+        "v uzávěrce",
+        "",
+        "Z-2026-0001",
+        "vrácení",
+        "-50,00",
+        "2026-A-000002",
+        "",
+      ],
+      [
+        "v uzávěrce",
+        "",
+        "Z-2026-0001",
+        "prodej",
+        "250,00",
+        "2026-A-000003",
         "16000",
       ],
       ["neuzavřeno", "čeká na doklad", "", "prodej", "65,00", "", ""],
@@ -298,16 +314,22 @@ describe("loadAccountantExport", () => {
         row.Uzávěrka,
       ])
     ).toEqual([
-      ["2026-000001", "doklad o zaplacení", "250,00", "hotově", "Z-2026-0001"],
       [
-        "2026-000002",
+        "2026-A-000001",
+        "doklad o zaplacení",
+        "250,00",
+        "hotově",
+        "Z-2026-0001",
+      ],
+      [
+        "2026-A-000002",
         "doklad o vrácení platby",
         "-50,00",
         "hotově",
         "Z-2026-0001",
       ],
       [
-        "2026-000003",
+        "2026-A-000003",
         "doklad o zaplacení",
         "250,00",
         "bitcoinem",
@@ -323,7 +345,7 @@ describe("loadAccountantExport", () => {
       ])
     ).toEqual([
       ["počáteční stav", "40000", "", ""],
-      ["příjem za platbu", "16000", "2", "250,00"],
+      ["příjem za platbu", "16000", "260605-A-2", "250,00"],
       ["výběr", "-5000", "", ""],
       ["poplatek za výběr", "-250", "", ""],
       ["konečný stav", "50750", "", ""],

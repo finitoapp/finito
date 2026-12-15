@@ -1,57 +1,38 @@
-import { createIdFromString } from "@evolu/common"
+import { codeLetter, type NumberingCodeIndex } from "../shared/numbering.ts"
+import type { DateString } from "../shared/schema.ts"
 
-import type { PaymentId } from "../payment/payment-types.ts"
-import type { PaymentNumberSeriesRow } from "../payment-number-series/payment-number-series.ts"
-import {
-  type DateString,
-  NonNegativeInteger,
-  type NonNegativeInteger as NonNegativeIntegerType,
-} from "../shared/schema.ts"
-import type { PaymentNumberRow } from "./payment-number.ts"
+/** `2026-12-15` as `261215`, how a payment number and its specific symbol write the day. */
+export const shortDate = (date: DateString): string =>
+  `${date.slice(2, 4)}${date.slice(5, 7)}${date.slice(8, 10)}`
 
-export const paymentLastNumberId = createIdFromString<"PaymentLastNumber">(
-  "payky-payment-last-number"
-)
-
-export interface PreviousPaymentNumber {
+interface PaymentNumberFields {
   readonly date: DateString | null
-  readonly serialNumber: NonNegativeIntegerType
+  readonly codeIndex: NumberingCodeIndex | null
+  readonly serialNumber: number | null
 }
 
-const getNumberingPeriod = (
-  date: DateString,
-  series: PaymentNumberSeriesRow
-): string => {
-  if (series.dayFormat !== "hidden") return date
-  if (series.monthFormat !== "hidden") return date.slice(0, 7)
-  return date.slice(0, 4)
-}
-
-export const createNextPaymentNumberValues = ({
-  id,
+/**
+ * A payment's number as staff reads it: the day it was numbered (`YYMMDD`),
+ * the device's code and the day's serial, `261215-A-17` (payment/0039).
+ * The serial restarts each day per code, so the date is what tells two
+ * `A-17` apart. A payment numbered under no code drops the code, and a row
+ * from before numbers carried a date shows its serial alone.
+ */
+export function formatPaymentNumber(
+  row: PaymentNumberFields & { readonly serialNumber: number }
+): string
+export function formatPaymentNumber(row: PaymentNumberFields): string | null
+export function formatPaymentNumber({
   date,
-  series,
-  previous,
-}: {
-  readonly id: PaymentId
-  readonly date: DateString
-  readonly series: PaymentNumberSeriesRow
-  readonly previous?: PreviousPaymentNumber
-}): PaymentNumberRow => {
-  const currentPeriod = getNumberingPeriod(date, series)
-  const previousPeriod =
-    previous?.date === null || previous?.date === undefined
-      ? null
-      : getNumberingPeriod(previous.date, series)
-  const serialNumber = NonNegativeInteger(
-    previous !== undefined && previousPeriod === currentPeriod
-      ? previous.serialNumber + 1
-      : 1
-  )
-
-  return {
-    id,
-    serialNumber,
-    date,
-  }
+  codeIndex,
+  serialNumber,
+}: PaymentNumberFields): string | null {
+  if (serialNumber === null) return null
+  return [
+    date === null ? null : shortDate(date),
+    codeIndex === null ? null : codeLetter(codeIndex),
+    String(serialNumber),
+  ]
+    .filter((part) => part !== null)
+    .join("-")
 }

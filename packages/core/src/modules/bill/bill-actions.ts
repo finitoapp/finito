@@ -170,7 +170,7 @@ export const createBill =
  * computes the next one, without writing it. Exported so callers that need
  * to fold the bill upsert into a larger mutation batch (e.g.
  * `splitBillIntoNewBill`) can reuse this instead of duplicating it — mirrors
- * `payment-number-actions.ts`'s `loadNextPaymentNumber`.
+ * `payment-number-actions.ts`'s `withNextPaymentNumber`.
  */
 const loadNextBillDisplayNumber =
   (): Task<PositiveInteger, never, EvoluDep> => async (run) => {

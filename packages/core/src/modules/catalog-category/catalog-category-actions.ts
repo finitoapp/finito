@@ -210,7 +210,7 @@ export const planCatalogCategoriesByName =
 /**
  * Writes the categories a `CatalogCategoryPlan` creates into the caller's
  * batch: the plain upsert half of `planCatalogCategoriesByName`, as
- * `upsertPaymentNumberRows` is `loadNextPaymentNumber`'s.
+ * `upsertPaymentNumberRows` is `withNextPaymentNumber`'s.
  */
 export const upsertNewCatalogCategories = (
   evolu: EvoluDep["evolu"],

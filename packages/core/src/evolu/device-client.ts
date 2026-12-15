@@ -18,6 +18,11 @@ import { receiptPrinterCharsets } from "../integrations/escpos/escpos-charsets.t
 import { DeviceId } from "../modules/device/device-types.ts"
 import { MasterKeySchema } from "../modules/shared/key-derivation.ts"
 import {
+  NumberingCodeIndexSchema,
+  NumberingPeriodSchema,
+} from "../modules/shared/numbering.ts"
+import {
+  DateStringSchema,
   type InferTable,
   NonEmptyString255Schema,
   NonNegativeIntegerSchema,
@@ -67,6 +72,16 @@ export type CashuKnownMintId = typeof CashuKnownMintIdRaw.Output
 export const TaxDocumentSerialIdRaw = id("TaxDocumentSerial")
 export const TaxDocumentSerialId = standardSchemaToZod(TaxDocumentSerialIdRaw)
 export type TaxDocumentSerialId = typeof TaxDocumentSerialIdRaw.Output
+
+export const PaymentSerialIdRaw = id("PaymentSerial")
+export const PaymentSerialId = standardSchemaToZod(PaymentSerialIdRaw)
+export type PaymentSerialId = typeof PaymentSerialIdRaw.Output
+
+export const DeviceNumberingCodeIdRaw = id("DeviceNumberingCode")
+export const DeviceNumberingCodeId = standardSchemaToZod(
+  DeviceNumberingCodeIdRaw
+)
+export type DeviceNumberingCodeId = typeof DeviceNumberingCodeIdRaw.Output
 
 export const ClosingDeviceStateIdRaw = id("ClosingDeviceState")
 export const ClosingDeviceStateId = standardSchemaToZod(ClosingDeviceStateIdRaw)
@@ -251,11 +266,39 @@ const deviceEvoluSchema = {
     terminalTid: NonEmptyString255Schema,
     locationName: NonEmptyString255Schema,
   },
+  /**
+   * The last document serial this device took, per account and series
+   * (tax-document/0026): what a device whose app database was emptied goes
+   * on from. Rows from before codes are keyed by the year alone.
+   */
   taxDocumentSerial: {
     id: TaxDocumentSerialId,
     accountId: DeviceAccountId,
-    year: PositiveIntegerSchema,
+    /** Keyed rows from before codes only; series rows leave it unset. */
+    year: PositiveIntegerSchema.nullable(),
+    codeIndex: NumberingCodeIndexSchema.nullable(),
+    period: NumberingPeriodSchema.nullable(),
     lastSerial: PositiveIntegerSchema,
+  },
+  /** Last payment serial per account, code and day, even after re-adding the account. */
+  paymentSerial: {
+    id: PaymentSerialId,
+    accountId: DeviceAccountId,
+    codeIndex: NumberingCodeIndexSchema,
+    date: DateStringSchema,
+    lastSerial: PositiveIntegerSchema,
+  },
+  /**
+   * The numbering code this device numbers under, per account and device id
+   * (device/0001): what a device whose app database was emptied, its account
+   * removed and added again, goes on with, instead of taking a code another
+   * device numbers under.
+   */
+  deviceNumberingCode: {
+    id: DeviceNumberingCodeId,
+    accountId: DeviceAccountId,
+    deviceId: DeviceId,
+    codeIndex: NumberingCodeIndexSchema,
   },
   /**
    * The last closing this device made, per account (closing/0001): the

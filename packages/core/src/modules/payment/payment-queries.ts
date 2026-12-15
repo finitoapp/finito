@@ -113,7 +113,11 @@ export const paymentsWithClaimsByBillIdQuery = cacheQuery((billId: BillId) =>
           .onRef("paymentNumber.id", "=", "payment.id")
           .on("paymentNumber.isDeleted", "is not", sqliteTrue)
       )
-      .select("paymentNumber.serialNumber")
+      .select([
+        "paymentNumber.serialNumber",
+        "paymentNumber.codeIndex",
+        "paymentNumber.date",
+      ])
       .select((eb) =>
         evoluJsonArrayFrom(
           eb
@@ -816,6 +820,8 @@ export const latestPaymentsQuery = cacheQuery((limit: number) =>
         "bill.displayNumber as billDisplayNumber",
         "table.name as tableName",
         "paymentNumber.serialNumber as paymentSerialNumber",
+        "paymentNumber.codeIndex as paymentCodeIndex",
+        "paymentNumber.date as paymentNumberDate",
         "payment.amount",
         "payment.currency",
         "payment.tipAmount",

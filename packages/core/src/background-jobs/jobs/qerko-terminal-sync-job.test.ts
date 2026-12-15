@@ -113,6 +113,7 @@ const setup = async ({
   let uuid = 0
   const deps = {
     ...evoluTestDeps(evolu),
+    ...testEvolu.deviceAccount,
     ...clock,
     ...createQerkoApiDep({ posId: "pos" }),
     ...createQerkoSocketDep(),
@@ -207,8 +208,8 @@ const setup = async ({
   const startJob = async (retryBaseDelayMs: number) => {
     const device = await createTestDeviceAccountDep()
     const jobDeps: AppBackgroundJobContext = {
-      ...device.deviceAccount,
       ...deps,
+      ...device.deviceAccount,
       ...createEetApiDep({ ...deps, ...clock }),
       ...connectivity,
       deviceId: createRowId<"Device">(),

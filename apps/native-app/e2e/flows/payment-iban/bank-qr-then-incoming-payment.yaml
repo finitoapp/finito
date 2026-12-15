@@ -27,5 +27,5 @@ tags: [payment-iban]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: payment/${output.paymentId}
-      TEXT: '${output.tv("paymentDetail.number", { number: "\\d+" })}'
+      TEXT: '${output.tv("paymentDetail.number", { number: "(\\d{6}-)?([A-Z]+-)?\\d+" })}'
 - assertVisible: ${output.t["payment.status.paid"]}

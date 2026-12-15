@@ -132,6 +132,7 @@ const createStatsContext = async () => {
   let now = Date.parse("2025-01-01T06:00:00.000Z")
   const deps = {
     ...evoluTestDeps(evolu),
+    ...testEvolu.deviceAccount,
     date: { now: () => new Date(now) },
   }
   const at = (iso: string) => {

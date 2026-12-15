@@ -10,8 +10,8 @@ const enText = appTexts("en")
 /** Activity's statistics, the expected cash at the end of the day and the lists. */
 export const statistiky: HelpGuide = {
   category: "reports",
-  updated: "2026-12-09",
-  related: ["cislovani-plateb", "spropitne"],
+  updated: "2026-12-15",
+  related: ["cislovani-dokladu", "spropitne"],
   content: {
     cs: {
       title: "Statistiky a konec dne",

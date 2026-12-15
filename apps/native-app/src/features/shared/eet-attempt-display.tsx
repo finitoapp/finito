@@ -96,11 +96,15 @@ export const eetAttemptStateLabel = (
   return reason === null ? label : `${label} · ${reason}`
 }
 
-/** "Tržba · Platba č. 12", "Storno · vratka k Platba č. 12", "Ověřovací zpráva". */
+/** "Tržba · Platba č. 261215-A-12", "Storno · vratka k Platba č. 261215-A-12", "Ověřovací zpráva". */
 export const eetAttemptTitle = (
   row: Pick<
     PaymentHistoryRow,
-    "billLabel" | "billDisplayNumber" | "paymentSerialNumber"
+    | "billLabel"
+    | "billDisplayNumber"
+    | "paymentSerialNumber"
+    | "paymentCodeIndex"
+    | "paymentNumberDate"
   > & {
     readonly kind: EetAttemptKind
     /** Set on an extra money sale's attempt. */

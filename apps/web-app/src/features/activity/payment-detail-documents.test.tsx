@@ -10,6 +10,10 @@ import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import type { RefundId } from "@payky/core/modules/refund/refund-types"
 import { runMutationWithCompletion } from "@payky/core/modules/shared/evolu-utils"
 import {
+  NumberingCodeIndex,
+  NumberingPeriod,
+} from "@payky/core/modules/shared/numbering"
+import {
   NonNegativeInteger,
   TimestampMs,
 } from "@payky/core/modules/shared/schema"
@@ -745,15 +749,20 @@ describe("PaymentDocumentMark", () => {
       taxDocumentsByPaymentIdQuery(paymentId)
     )
     if (tills === undefined) throw new Error("No document was issued.")
+    // The phone's own series, as if it issued the payment's document too.
+    const phoneSeries = {
+      codeIndex: NumberingCodeIndex(2),
+      period: NumberingPeriod(String(tills.year)),
+    }
     const duplicate = createTaxDocumentId({
       deviceId: testPhone,
-      year: tills.year,
+      ...phoneSeries,
       serial: tills.serial,
     })
     await runMutationWithCompletion((options) => {
       context.deps.evolu.upsert(
         "taxDocument",
-        { ...tills, id: duplicate, deviceId: testPhone },
+        { ...tills, ...phoneSeries, id: duplicate, deviceId: testPhone },
         { ...options, owner: context.deps.evoluOwner }
       )
     })

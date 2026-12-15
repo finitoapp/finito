@@ -841,6 +841,23 @@ describe("derivePaymentDocumentsView", () => {
     ).toMatchObject({ type: "issued", moneyWithoutDocument: 12_000 })
   })
 
+  test("lists corrections by issue time across a monthly serial reset", () => {
+    const correction = (number: string, issuedOn: string) =>
+      testIssuedDocumentRow(
+        testCorrectiveDocumentContent({ number, issuedOn }),
+        testPhone,
+        {
+          refundId: createIdFromString<"Refund">(number) as RefundId,
+          originalDocumentId: payersDocument.id,
+        }
+      )
+    const june = correction("202706-A-000040", "2027-06-30")
+    const july = correction("202707-A-000001", "2027-07-01")
+    expect(view({ documents: [payersDocument, july, june] })).toMatchObject({
+      documents: [{ corrections: [{ id: june.id }, { id: july.id }] }],
+    })
+  })
+
   test("lists each corrective document under the document it corrects, with its refund's reversal code and never the sale's", () => {
     const croissantRefund = createIdFromString<"Refund">(
       "croissant-refund"
