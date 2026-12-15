@@ -6,6 +6,8 @@ settings.about.terms.description: "Přečtěte si podmínky platné pro použív
 settings.about.terms.heading: "Podmínky používání Finita"
 settings.accounts.restore.mnemonic.foreign: "Tohle vypadá jako seed z jiné peněženky. Finito obnovuje jen své 20slovné fráze."
 settings.accounts.restore.mnemonic.invalid: "Zadejte 20 slov obnovovací fráze Finita."
+settings.otaUpdates.emergency.description: "Finito běží z verze vestavěné v aplikaci."
+settings.otaUpdates.channel.hint: "Po změně kanálu Finito hned hledá aktualizaci. Stažená verze se spustí po restartu."
 settings.donations.description: "Podpořte vývoj Finita"
 settings.eet.certificate.description: "Certifikát, který vydala CA EET pro podepisování tržeb. Určuje evidující EIČ a Finito si jeho heslo neukládá."
 settings.eet.environment.description: "Kam Finito tržby odesílá."

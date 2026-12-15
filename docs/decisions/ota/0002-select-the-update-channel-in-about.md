@@ -1,6 +1,6 @@
 # 0002 Select the update channel in About
 
-Status: accepted
+Status: superseded by ota/0004
 Date: 2026-12-13
 
 ## Decision

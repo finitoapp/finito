@@ -40,6 +40,7 @@ export type NativeRoutePath =
   | "/settings/about"
   | "/settings/about/terms"
   | "/settings/about/privacy"
+  | "/settings/about/updates"
   | "/settings/language"
   | "/settings/theme"
   | "/settings/printer"
@@ -180,6 +181,9 @@ export const routeAccess = {
   "/settings/about/terms": "free",
   // Like web's `_terminal/settings/about/privacy`: a device consent, free (access/0002).
   "/settings/about/privacy": "free",
+  // Finito only: anyone checks for and installs an update; the channel
+  // switch asks for the owner itself (ota/0004).
+  "/settings/about/updates": "free",
   // Like web's `_terminal/settings/language`.
   "/settings/language": "free",
   // Like web's `_terminal/settings/theme`.
