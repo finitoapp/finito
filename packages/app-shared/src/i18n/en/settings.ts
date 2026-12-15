@@ -1297,10 +1297,6 @@ export const enSettings = {
   "settings.documentNumbering.codes.noneYet": "No document in this period yet",
   "settings.documentNumbering.codes.footnote":
     "Each device numbers in a series of its own, offline too. It gets its code at its first payment and never hands it on – a restored device starts with a new one.",
-  "settings.documentNumbering.payments.title": "Payments",
-  "settings.documentNumbering.payments.row": "Payment number",
-  "settings.documentNumbering.payments.description":
-    "From 1 every day, with the device's code. Nothing to set.",
   "settings.receipts.title": "Receipts",
   "settings.receipts.nav.on": "On",
   "settings.receipts.nav.off": "Off",

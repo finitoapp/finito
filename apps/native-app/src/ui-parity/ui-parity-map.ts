@@ -1527,12 +1527,11 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     native:
       "src/features/settings/document-numbering/document-numbering-page.tsx",
     web: [],
-    note: "Finito only: the next number this device gives, its parts, the account's one format, the series of the account's devices and the payment numbers (device/0001, tax-document/0026, settings/0011); the web app numbers under a code too, with no screen for it.",
+    note: "Finito only: the next number this device gives, its parts, the account's one format and the series of the account's devices (device/0001, tax-document/0026, settings/0011); the web app numbers under a code too, with no screen for it.",
     status: "matched",
     allowedDifferences: {
       FadeHeader: "a screen of its own, reached from Receipts",
-      VerticalNav:
-        "the series of the account's devices, and the payment numbers",
+      VerticalNav: "the series of the account's devices",
       Card: "the next number, and the document number format",
       CardContent: "the next number, and the document number format",
       FieldGroup: "the document number format",

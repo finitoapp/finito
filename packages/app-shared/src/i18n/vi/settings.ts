@@ -1342,10 +1342,6 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.documentNumbering.codes.noneYet": "Chưa có chứng từ trong kỳ này",
   "settings.documentNumbering.codes.footnote":
     "Mỗi thiết bị đánh số theo dãy riêng, kể cả khi không có mạng. Thiết bị nhận mã ở lần thanh toán đầu và không bao giờ chuyển giao – thiết bị khôi phục bắt đầu với mã mới.",
-  "settings.documentNumbering.payments.title": "Thanh toán",
-  "settings.documentNumbering.payments.row": "Số thanh toán",
-  "settings.documentNumbering.payments.description":
-    "Mỗi ngày bắt đầu từ 1, kèm mã thiết bị. Không cần cài đặt.",
   "settings.receipts.title": "Biên lai",
   "settings.receipts.nav.on": "Bật",
   "settings.receipts.nav.off": "Tắt",

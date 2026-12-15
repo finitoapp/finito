@@ -1295,10 +1295,6 @@ export const skSettings = {
     "V tomto období zatiaľ žiadny doklad",
   "settings.documentNumbering.codes.footnote":
     "Každé zariadenie čísluje svojím radom, aj bez internetu. Kód dostane pri prvej platbe a nikdy ho neodovzdá – obnovené zariadenie začne s novým.",
-  "settings.documentNumbering.payments.title": "Platby",
-  "settings.documentNumbering.payments.row": "Číslo platby",
-  "settings.documentNumbering.payments.description":
-    "Každý deň od 1, s kódom zariadenia. Nenastavuje sa.",
   "settings.receipts.title": "Účtenky",
   "settings.receipts.nav.on": "Zapnuté",
   "settings.receipts.nav.off": "Vypnuté",

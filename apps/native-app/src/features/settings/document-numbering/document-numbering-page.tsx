@@ -105,8 +105,7 @@ const formatChanges = (
  * split into its period, code and serial; the account's one format, changed
  * as a draft the number above previews and saved at once from the bar at
  * the bottom, which asks first once a document took a number in the current
- * period; the devices of the account with the last number each took; and
- * how payments number.
+ * period; and the devices of the account with the last number each took.
  */
 export function DocumentNumberingPage() {
   const [issuedAt] = useState(() => new Date())
@@ -237,20 +236,6 @@ export function DocumentNumberingPage() {
           }}
         />
       )}
-      <VerticalNav
-        title={t("settings.documentNumbering.payments.title")}
-        items={[
-          {
-            kind: "static",
-            label: (
-              <TwoLines
-                title={t("settings.documentNumbering.payments.row")}
-                detail={t("settings.documentNumbering.payments.description")}
-              />
-            ),
-          },
-        ]}
-      />
     </Screen>
   )
 }
