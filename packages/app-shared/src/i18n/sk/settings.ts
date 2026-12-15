@@ -335,22 +335,55 @@ export const skSettings = {
   "settings.demoData.warning.title": "Prečítajte si pred generovaním",
   "settings.developers": "Pre vývojárov",
   "settings.otaUpdates.title": "Aktualizácie OTA",
-  "settings.otaUpdates.running": "Spustená verzia: {version}",
   "settings.otaUpdates.unknown": "Neznámy kanál",
   "settings.otaUpdates.edgeConfirm.title": "Prepnúť na Edge?",
   "settings.otaUpdates.edgeConfirm.description":
     "Edge obsahuje experimentálne aktualizácie. Môžu narušiť prevádzku pokladnice. Používajte ho iba na testovacom zariadení.",
   "settings.otaUpdates.edgeConfirm.confirm": "Prepnúť na Edge",
   "settings.otaUpdates.edgeConfirm.cancel": "Zrušiť",
-  "settings.otaUpdates.state.pending": "Stiahnuté, spustí sa pri ďalšom štarte",
-  "settings.otaUpdates.state.upToDate": "Aktuálne",
   "settings.otaUpdates.channel.production.title": "Produkcia",
   "settings.otaUpdates.channel.edge.title": "Edge",
-  "settings.otaUpdates.channel.failed":
-    "Aktualizácie sa nepodarilo skontrolovať.",
   "settings.otaUpdates.checkNow": "Skontrolovať aktualizáciu",
   "settings.otaUpdates.channel.edge.description":
     "Najnovšia verzia, na vyskúšanie skôr než ostatní",
+  "settings.otaUpdates.description": "Kanál, stav a inštalácia aktualizácií",
+  "settings.otaUpdates.descriptionPending":
+    "Nová verzia je pripravená na inštaláciu",
+  "settings.otaUpdates.off.title":
+    "Aktualizácie OTA sú v tejto zostave vypnuté",
+  "settings.otaUpdates.off.native":
+    "Vývojové a testovacie zostavy spúšťajú kód, s ktorým boli zostavené.",
+  "settings.otaUpdates.emergency.title": "Posledná aktualizácia sa nespustila",
+  "settings.otaUpdates.emergency.description":
+    "{appName} beží z verzie vstavanej v aplikácii.",
+  "settings.otaUpdates.state.checking": "Hľadám aktualizáciu…",
+  "settings.otaUpdates.state.downloading": "Sťahujem aktualizáciu…",
+  "settings.otaUpdates.state.failed": "Kontrola zlyhala",
+  "settings.otaUpdates.state.pending": "Nová verzia je pripravená",
+  "settings.otaUpdates.state.upToDate": "Máte najnovšiu verziu",
+  "settings.otaUpdates.state.unchecked": "Od spustenia neskontrolované",
+  "settings.otaUpdates.state.lastCheck": "Skontrolované {time}",
+  "settings.otaUpdates.state.pendingUpdate": "Aktualizácia {id}",
+  "settings.otaUpdates.install": "Nainštalovať a reštartovať",
+  "settings.otaUpdates.installHint":
+    "Reštart trvá pár sekúnd. Otvorené účty zostanú.",
+  "settings.otaUpdates.channel.title": "Kanál aktualizácií",
+  "settings.otaUpdates.channel.hint":
+    "Po zmene kanála {appName} hneď hľadá aktualizáciu. Stiahnutá verzia sa spustí po reštarte.",
+  "settings.otaUpdates.channel.production.description":
+    "Stabilná verzia na každodennú prevádzku",
+  "settings.otaUpdates.running.title": "Spustená verzia",
+  "settings.otaUpdates.running.versionCode": "Kód verzie {code}",
+  "settings.otaUpdates.running.update": "Aktualizácia",
+  "settings.otaUpdates.running.embedded": "Vstavaná v aplikácii",
+  "settings.otaUpdates.running.createdAt": "Vydaná",
+  "settings.otaUpdates.running.commit": "Commit",
+  "settings.otaUpdates.running.runtime": "Runtime",
+  "settings.otaUpdates.running.server": "Server",
+  "settings.otaUpdates.report.title": "Zdieľať prehľad aktualizácií",
+  "settings.otaUpdates.report.description":
+    "Stav a záznamy za posledných 24 hodín ako súbor JSON",
+  "settings.otaUpdates.report.failed": "Prehľad sa nepodarilo zdieľať.",
   "settings.donations.amount.invalid": "Zadajte kladný celý počet sats.",
   "settings.donations.amount.range": "Suma je mimo povolený rozsah daru.",
   "settings.donations.amount.required": "Zadajte sumu daru.",

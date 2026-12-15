@@ -6,6 +6,8 @@ settings.about.terms.description: "Đọc các điều khoản áp dụng khi d�
 settings.about.terms.heading: "Điều khoản dịch vụ của Finito"
 settings.accounts.restore.mnemonic.foreign: "Đây có vẻ là seed của ví khác. Finito chỉ khôi phục cụm từ 20 từ của chính nó."
 settings.accounts.restore.mnemonic.invalid: "Nhập 20 từ của cụm từ khôi phục Finito."
+settings.otaUpdates.emergency.description: "Finito đang chạy phiên bản tích hợp sẵn trong ứng dụng."
+settings.otaUpdates.channel.hint: "Sau khi đổi kênh, Finito tìm bản cập nhật ngay. Phiên bản đã tải sẽ chạy sau khi khởi động lại."
 settings.donations.description: "Ủng hộ phát triển Finito"
 settings.eet.certificate.description: "Chứng thư do CA EET cấp để ký doanh thu. EIČ báo cáo lấy từ chứng thư này, và Finito không lưu mật khẩu của nó."
 settings.eet.environment.description: "Nơi Finito gửi doanh thu."

@@ -19,7 +19,7 @@ import { Icon } from "../ui/icon.tsx"
  * the PWA, the downloaded over-the-air update in the APK (ota/0002). Set
  * while one waits.
  */
-const applyUpdateAtom = atom<(() => void) | null>(null)
+export const applyUpdateAtom = atom<(() => void) | null>(null)
 
 /**
  * Looks for a new version once, at the root, so onboarding and a locked app

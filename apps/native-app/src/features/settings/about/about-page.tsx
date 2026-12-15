@@ -5,19 +5,21 @@ import DatabaseBackup from "lucide-react-native/icons/database-backup"
 import DatabaseZap from "lucide-react-native/icons/database-zap"
 import FlaskConical from "lucide-react-native/icons/flask-conical"
 import GitFork from "lucide-react-native/icons/git-fork"
+import RefreshCw from "lucide-react-native/icons/refresh-cw"
 import ScrollText from "lucide-react-native/icons/scroll-text"
 import ShieldCheck from "lucide-react-native/icons/shield-check"
 import { Image, Platform } from "react-native"
 import { Text, YStack } from "tamagui"
 import appIcon from "../../../../assets/app-icon.png"
 import { accountAtom } from "../../../atoms/account.ts"
+import { applyUpdateAtom } from "../../../components/app/pwa-update-banner.tsx"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { Screen } from "../../../components/screen.tsx"
 import { Icon } from "../../../components/ui/icon.tsx"
 import { VerticalNav } from "../../../components/vertical-nav.tsx"
 import { useTranslation } from "../../../hooks/use-translation.ts"
+import { otaUpdatesEnabled } from "../../../platform/ota-updates"
 import { fontSize, fontWeight } from "../../../theme/tokens.ts"
-import { OtaSettings } from "./ota-settings"
 
 export function AboutPage() {
   const { t } = useTranslation()
@@ -26,6 +28,10 @@ export function AboutPage() {
   // A demo account never syncs, so it has none of the switchable features
   // (demo-data/0001, navigation/0007).
   const isDemo = useAtomValue(accountAtom).demo !== null
+  // The PWA sets it too, for a waiting service worker, which is not an
+  // over-the-air update.
+  const updatePending =
+    useAtomValue(applyUpdateAtom) !== null && otaUpdatesEnabled()
 
   const label = (title: string, description: string) => (
     <YStack gap={4}>
@@ -79,10 +85,22 @@ export function AboutPage() {
           </Text>
         ) : null}
       </YStack>
-      <OtaSettings />
       <VerticalNav
         title={t("settings.about.app.title")}
         items={[
+          {
+            kind: "link",
+            href: "/settings/about/updates",
+            label: label(
+              t("settings.otaUpdates.title"),
+              t(
+                updatePending
+                  ? "settings.otaUpdates.descriptionPending"
+                  : "settings.otaUpdates.description"
+              )
+            ),
+            icon: <Icon icon={RefreshCw} color="muted-foreground" />,
+          },
           {
             kind: "link",
             href: "/settings/about/privacy",

@@ -15,5 +15,5 @@ manifest and show an unknown channel if it cannot be identified.
 
 ## Enforced by
 
-- `apps/native-app/src/features/settings/about/ota-settings.test.ts > the owner confirms edge before changing the channel or checking`
+- `apps/native-app/src/features/settings/about/ota-updates-page.test.ts > the owner confirms edge before changing the channel or checking`
 - `apps/native-app/src/platform/ota-updates.test.ts > the running version follows the bundle even after switching channels`
