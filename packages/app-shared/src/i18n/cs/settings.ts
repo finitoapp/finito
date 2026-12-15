@@ -1290,10 +1290,6 @@ export const csSettings = {
     "V tomto období zatím žádný doklad",
   "settings.documentNumbering.codes.footnote":
     "Každé zařízení čísluje svou řadou, i bez internetu. Kód dostane při první platbě a nikdy ho nepředá – obnovené zařízení začne s novým.",
-  "settings.documentNumbering.payments.title": "Platby",
-  "settings.documentNumbering.payments.row": "Číslo platby",
-  "settings.documentNumbering.payments.description":
-    "Každý den od 1, s kódem zařízení. Nenastavuje se.",
   "settings.receipts.title": "Účtenky",
   "settings.receipts.nav.on": "Zapnuto",
   "settings.receipts.nav.off": "Vypnuto",
