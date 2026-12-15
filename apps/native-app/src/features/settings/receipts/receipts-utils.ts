@@ -18,7 +18,7 @@ import type { PrintRow } from "@payky/core/modules/shared/print-rows"
 import { NonEmptyString255Schema } from "@payky/core/modules/shared/schema"
 
 /**
- * What turning the documents switch on Receipts does (settings/0010): off
+ * What turning the documents switch on Receipts does (settings/0011): off
  * switches them off, on switches them on while the identity is complete
  * and opens the setup wizard while it is not.
  */
@@ -38,7 +38,7 @@ type AddressParts = Pick<
 >
 
 /**
- * The wizard's premises (settings/0010): at the sídlo and not printed, one
+ * The wizard's premises (settings/0011): at the sídlo and not printed, one
  * of ARES's premises by its place in `premisesOffered`, or another address
  * typed in.
  */
@@ -150,3 +150,30 @@ export const paperLines = (
       large,
     }))
   })
+
+/** The lines and characters a footer draft holds, for its counter. */
+export const footerCounts = (
+  text: string
+): { readonly lines: number; readonly characters: number } => ({
+  lines: text === "" ? 0 : text.split("\n").length,
+  characters: text.length,
+})
+
+/** Appends a line to a footer draft, after a line break when it holds text. */
+export const appendFooterLine = (text: string, line: string): string =>
+  text.trim() === "" ? line : `${text.replace(/\n+$/u, "")}\n${line}`
+
+/** The footer's first line with text, for its row on Receipts. */
+export const footerSummary = (footer: string | null): string | null =>
+  footer
+    ?.split("\n")
+    .map((line) => line.trim())
+    .find((line) => line !== "") ?? null
+
+/**
+ * Whether a format change starts a series the accountant sees as new: once
+ * a code has taken a number in the current period (tax-document/0026).
+ */
+export const formatChangeStartsNewSeries = (
+  lastSerials: ReadonlyArray<{ readonly lastSerial: number | null }>
+): boolean => lastSerials.some((row) => row.lastSerial !== null)

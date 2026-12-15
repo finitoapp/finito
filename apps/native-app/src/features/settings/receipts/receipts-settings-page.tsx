@@ -1,26 +1,9 @@
-import { sqliteTrue } from "@evolu/common"
 import { documentsRefusalKeys } from "@payky/app-shared/business-identity-form"
 import { formatDateTime } from "@payky/app-shared/format-date"
-import type { TranslationKey } from "@payky/app-shared/i18n/resources"
-import { optionalTextCodec } from "@payky/app-shared/inline-edit-codecs"
-import type { AresPremisesAddress } from "@payky/core/integrations/ares/ares-client"
-import { setDocumentFooter } from "@payky/core/modules/app-settings/app-settings-actions"
+import { receiptPrinterQuery } from "@payky/core/evolu/device-account"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
-import {
-  DocumentFooterSchema,
-  documentFooterMaxLines,
-} from "@payky/core/modules/app-settings/app-settings-types"
-import type { EstablishmentRow } from "@payky/core/modules/establishment/establishment"
-import {
-  printEstablishmentAddress,
-  saveEstablishmentAddress,
-  setEstablishmentPrinting,
-} from "@payky/core/modules/establishment/establishment-actions"
 import { establishmentQuery } from "@payky/core/modules/establishment/establishment-queries"
-import {
-  type EstablishmentPrintState,
-  establishmentPrintState,
-} from "@payky/core/modules/establishment/establishment-utils"
+import { printedEstablishmentAddress } from "@payky/core/modules/establishment/establishment-utils"
 import type { LegalEntityRow } from "@payky/core/modules/legal-entity/legal-entity"
 import {
   switchDocumentsOff,
@@ -39,20 +22,22 @@ import {
 import { numberingCodesQuery } from "@payky/core/modules/numbering-code/numbering-code-queries"
 import { formatPostalAddress } from "@payky/core/modules/shared/postal-address"
 import { defaultTaxDocumentNumberFormat } from "@payky/core/modules/tax-document/tax-document-number-utils"
-import { documentPrintRows } from "@payky/core/modules/tax-document/tax-document-print-rows"
 import { taxDocumentNumberSeriesQuery } from "@payky/core/modules/tax-document/tax-document-queries"
-import { sampleDocument } from "@payky/core/modules/tax-document/tax-document-sample"
+import { sampleDocumentNumber } from "@payky/core/modules/tax-document/tax-document-sample"
 import { router } from "expo-router"
+import Building2 from "lucide-react-native/icons/building-2"
+import Hash from "lucide-react-native/icons/hash"
+import ImageIcon from "lucide-react-native/icons/image"
 import Info from "lucide-react-native/icons/info"
 import MapPin from "lucide-react-native/icons/map-pin"
-import { Suspense, useMemo, useState } from "react"
-import { XStack } from "tamagui"
-import { z } from "zod"
+import Printer from "lucide-react-native/icons/printer"
+import TextIcon from "lucide-react-native/icons/text"
+import { type ReactNode, Suspense, useMemo, useState } from "react"
+import { Image, PixelRatio } from "react-native"
+import { Text, XStack, YStack } from "tamagui"
 import { FadeHeader } from "../../../components/fade-header.tsx"
-import { InlineEditField } from "../../../components/inline-edit-field.tsx"
 import { Screen } from "../../../components/screen.tsx"
 import { Section } from "../../../components/section.tsx"
-import { SwitchRow } from "../../../components/switch-row.tsx"
 import {
   Alert,
   AlertAction,
@@ -60,51 +45,53 @@ import {
 } from "../../../components/ui/alert.tsx"
 import { Button } from "../../../components/ui/button.tsx"
 import { Card, CardContent } from "../../../components/ui/card.tsx"
+import { Icon } from "../../../components/ui/icon.tsx"
 import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "../../../components/ui/field.tsx"
-import { Textarea } from "../../../components/ui/textarea.tsx"
-import { VerticalNav } from "../../../components/vertical-nav.tsx"
+  VerticalNav,
+  type VerticalNavItem,
+} from "../../../components/vertical-nav.tsx"
 import { useRequirePermission } from "../../../core/use-access.ts"
+import { useConfirm } from "../../../hooks/use-confirm.ts"
 import {
   useEvoluQuery,
+  usePreloadDeviceEvoluQueries,
   usePreloadEvoluQueries,
 } from "../../../hooks/use-evolu-query.ts"
-import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useLocale, useTranslation } from "../../../hooks/use-translation.ts"
+import { isReceiptPrinterSupported } from "../../../platform/receipt-printer.ts"
+import { edge, fontSize, fontWeight } from "../../../theme/tokens.ts"
 import { useDocumentsOverview } from "../../shared/use-documents-overview.ts"
 import { useNumberingCode } from "../../shared/use-numbering-code.ts"
-import { DocumentImageField } from "./document-image-field.tsx"
+import { useReceiptPrinter } from "../receipt-printer/use-receipt-printer.ts"
+import { documentImagePreview } from "./document-image-preview.ts"
 import { ReceiptPreview } from "./receipt-preview.tsx"
-import { documentsSwitchStep } from "./receipts-utils.ts"
-import { useAresPremises } from "./use-ares-premises.ts"
-
-const receiptsPageQueries = [
-  legalEntityQuery,
-  settingsQuery,
-  establishmentQuery,
-  documentImageQuery,
-  numberingCodesQuery,
-  taxDocumentNumberSeriesQuery,
-]
+import {
+  documentsSwitchStep,
+  footerSummary,
+  paperLines,
+} from "./receipts-utils.ts"
+import { sampleReceiptQueries, useSampleReceipt } from "./use-sample-receipt.ts"
 
 const setupHref = "/settings/receipts/setup"
+const receiptsDeviceQueries = [receiptPrinterQuery]
+
+/** The paper lines the collapsed preview draws: the seller and the number. */
+const collapsedLines = 18
 
 /**
- * Finito's Receipts (settings/0010): how the documents look, where Business
- * holds who the business is. The documents switch, whose turning on opens
- * the setup wizard while the identity is incomplete; the next receipt as it
- * prints; the image and the footer; the premises with their own print
- * switch (business-identity/0007); and the way to the document numbering.
- * Where documents are not offered, only a note and the numbering.
+ * Finito's Receipts (settings/0011): a summary of what the documents print.
+ * The state of the documents, with a button that switches them on (the
+ * setup wizard while the identity is incomplete); the next receipt as it
+ * prints, collapsed; a row for each part of the paper (the logo, the
+ * premises, the footer and the number), each opening its own screen; this
+ * device's printer; and, while documents are on, switching them off after
+ * a confirmation. Where documents are not offered, a note and the way to
+ * the document numbering.
  */
 export function ReceiptsSettingsPage() {
-  usePreloadEvoluQueries(receiptsPageQueries)
+  usePreloadEvoluQueries(sampleReceiptQueries)
+  usePreloadDeviceEvoluQueries(receiptsDeviceQueries)
   const { t } = useTranslation()
   const [legalEntity] = useEvoluQuery(legalEntityQuery).data
   const [settings] = useEvoluQuery(settingsQuery).data
@@ -114,201 +101,271 @@ export function ReceiptsSettingsPage() {
       <FadeHeader title={t("settings.receipts.title")} />
       {legalEntity !== undefined &&
       documentsAreOffered(legalEntity, settings) ? (
-        <>
-          <DocumentsSection legalEntity={legalEntity} />
-          <PreviewSection legalEntity={legalEntity} />
-          <Section title={t("settings.receipts.appearance")}>
-            <Card>
-              <CardContent>
-                <FieldGroup>
-                  <DocumentImageField />
-                  <FooterField />
-                </FieldGroup>
-              </CardContent>
-            </Card>
-          </Section>
-          <PremisesSection legalEntity={legalEntity} />
-        </>
+        <Receipts legalEntity={legalEntity} />
       ) : (
-        <Alert variant="info" icon={Info}>
-          <AlertDescription>
-            {t("settings.receipts.notOffered")}
-          </AlertDescription>
-        </Alert>
+        <>
+          <Alert variant="info" icon={Info}>
+            <AlertDescription>
+              {t("settings.receipts.notOffered")}
+            </AlertDescription>
+          </Alert>
+          <VerticalNav
+            items={[
+              {
+                kind: "link",
+                href: "/settings/document-numbering",
+                icon: <Icon icon={Hash} color="muted-foreground" />,
+                label: t("settings.documentNumbering.title"),
+              },
+            ]}
+          />
+        </>
       )}
-      <VerticalNav
-        title={t("settings.receipts.numbering")}
-        items={[
-          {
-            kind: "link",
-            href: "/settings/document-numbering",
-            label: t("settings.documentNumbering.title"),
-          },
-        ]}
-      />
     </Screen>
   )
 }
 
+function Receipts({ legalEntity }: { readonly legalEntity: LegalEntityRow }) {
+  const { t } = useTranslation()
+  const on = legalEntity.documentsIssuedFrom !== null
+  return (
+    <>
+      {on ? (
+        <DocumentsOnSection legalEntity={legalEntity} />
+      ) : (
+        <DocumentsOffSection legalEntity={legalEntity} />
+      )}
+      {on ? <PreviewSection /> : null}
+      <OnReceiptSection on={on} legalEntity={legalEntity} />
+      {isReceiptPrinterSupported() ? (
+        <VerticalNav
+          title={t("settings.receipts.printing")}
+          items={[
+            {
+              kind: "link",
+              href: "/settings/printer",
+              icon: <Icon icon={Printer} color="muted-foreground" />,
+              label: t("settings.receiptPrinter.title"),
+              value: <PrinterValue />,
+            },
+          ]}
+        />
+      ) : null}
+      {on ? <SwitchOffButton /> : null}
+    </>
+  )
+}
+
 /**
- * The documents switch. Switching documents on or off is the owner's
- * (settings/0010); turning it on while the identity misses a value opens
- * the wizard instead, which is the owner's by its route.
+ * Documents are on: since when, whether a payment still waits for its
+ * document, and the company they name, opening Business. While the
+ * identity misses a value, documents wait, and the wizard fills it.
  */
-function DocumentsSection({
+function DocumentsOnSection({
   legalEntity,
 }: {
   readonly legalEntity: LegalEntityRow
 }) {
   const { t } = useTranslation()
   const locale = useLocale()
-  const runToast = useRunToast()
-  const { require } = useRequirePermission()
   const [settings] = useEvoluQuery(settingsQuery).data
   const missing = missingIdentityValues(legalEntity)
-  const issuedFrom = legalEntity.documentsIssuedFrom
-
-  const documents = useInlineChoice(issuedFrom !== null, (on) =>
-    runToast(async (run) => {
-      if (!on) {
-        await run.ok(switchDocumentsOff())
-        return undefined
-      }
-      const switchedOn = await run(switchDocumentsOn())
-      return switchedOn.ok
-        ? undefined
-        : documentsRefusalKeys[switchedOn.error.type]
-    })
-  )
-
-  const turn = async (on: boolean) => {
-    if (documentsSwitchStep(legalEntity, on) === "wizard") {
-      router.push(setupHref)
-      return
-    }
-    if (!(await require("admin", "access.action.switchDocuments"))) return
-    await documents.choose(on)
-  }
+  const issuedFrom = legalEntity.documentsIssuedFrom ?? 0
+  const issuing = issuesDocuments(legalEntity, settings)
 
   return (
-    <Section footnote={t("settings.receipts.switchFootnote")}>
+    <YStack gap={8}>
       <Card>
         <CardContent>
-          <FieldGroup>
-            <SwitchRow
-              label={t("settings.documents.switch")}
-              description={
-                issuedFrom === null
-                  ? t("settings.documents.notIssued")
-                  : issuesDocuments(legalEntity, settings)
-                    ? t("settings.documents.issuedFrom", {
-                        moment: formatDateTime(new Date(issuedFrom), locale),
-                      })
-                    : t("settings.documents.waitsForIdentity")
-              }
-              checked={documents.value}
-              disabled={documents.saving}
-              onCheckedChange={(on) => void turn(on)}
+          <XStack gap={10} items="flex-start">
+            <YStack
+              mt={4}
+              w={10}
+              h={10}
+              rounded={999}
+              bg={issuing ? "success-fill" : "warning-fill"}
+              aria-hidden
             />
-            {issuedFrom === null ? null : (
+            <YStack flex={1} gap={4}>
+              <Text
+                fontSize={fontSize.base}
+                lineHeight={fontSize.base}
+                fontWeight={fontWeight.bold}
+              >
+                {t("settings.receipts.status.on")}
+              </Text>
+              <Text
+                fontSize={fontSize.xs}
+                lineHeight={fontSize.xs}
+                color="muted-foreground"
+              >
+                {issuing
+                  ? t("settings.receipts.status.onSince", {
+                      moment: formatDateTime(new Date(issuedFrom), locale),
+                    })
+                  : t("settings.documents.waitsForIdentity")}
+              </Text>
               <Suspense fallback={null}>
                 <DocumentsStillWaiting />
               </Suspense>
-            )}
-            {missing.length > 0 ? null : (
-              <XStack flexWrap="wrap" items="center" gap={8}>
-                <FieldDescription>
-                  {[
-                    legalEntity.legalName,
-                    t("settings.business.registrationNumberShort", {
-                      registrationNumber: legalEntity.registrationNumber ?? "",
-                    }),
-                  ].join(" · ")}
-                </FieldDescription>
-                <Button
-                  variant="link"
-                  size="sm"
-                  label={t("settings.receipts.openBusiness")}
-                  onPress={() => router.push("/settings/profile")}
-                />
-              </XStack>
-            )}
-          </FieldGroup>
+            </YStack>
+          </XStack>
         </CardContent>
       </Card>
-      {missing.length === 0 ? null : (
-        <Alert variant="warning" icon={Info}>
-          <AlertDescription>
-            {t("settings.receipts.identityMissing")}
-          </AlertDescription>
-          <AlertAction>
-            <Button
-              size="sm"
-              label={t("settings.receipts.fillIn")}
-              onPress={() => router.push(setupHref)}
-            />
-          </AlertAction>
-        </Alert>
+      {missing.length > 0 ? (
+        <IdentityMissingAlert />
+      ) : (
+        <VerticalNav
+          items={[
+            {
+              kind: "link",
+              href: "/settings/profile",
+              icon: <Icon icon={Building2} color="muted-foreground" />,
+              label: (
+                <YStack gap={2} shrink={1}>
+                  <Text
+                    fontSize={fontSize.sm}
+                    lineHeight={fontSize.sm}
+                    fontWeight={fontWeight.semibold}
+                  >
+                    {legalEntity.legalName}
+                  </Text>
+                  <Text
+                    fontSize={fontSize.xs}
+                    lineHeight={fontSize.xs}
+                    color="muted-foreground"
+                  >
+                    {t("settings.receipts.status.business", {
+                      registrationNumber: legalEntity.registrationNumber ?? "",
+                    })}
+                  </Text>
+                </YStack>
+              ),
+              accessibilityLabel: t("settings.receipts.openBusiness"),
+            },
+          ]}
+        />
       )}
-    </Section>
+    </YStack>
+  )
+}
+
+function IdentityMissingAlert() {
+  const { t } = useTranslation()
+  return (
+    <Alert variant="warning" icon={Info}>
+      <AlertDescription>
+        {t("settings.receipts.identityMissing")}
+      </AlertDescription>
+      <AlertAction>
+        <Button
+          size="sm"
+          label={t("settings.receipts.fillIn")}
+          onPress={() => router.push(setupHref)}
+        />
+      </AlertAction>
+    </Alert>
   )
 }
 
 function DocumentsStillWaiting() {
   const { t } = useTranslation()
   const { stillWaiting } = useDocumentsOverview()
-
   if (stillWaiting === 0) return null
-
   return (
-    <FieldDescription>
+    <Text fontSize={fontSize.xs} lineHeight={fontSize.xs} color="warning">
       {t("settings.documents.stillWaiting", { count: stillWaiting })}
-    </FieldDescription>
+    </Text>
   )
 }
 
 /**
- * The merchant's next document as it prints (`sampleDocument`,
- * tax-document/0025), dated when the screen opened and numbered in this
- * device's series in the account's format (tax-document/0026); none while
- * the identity is incomplete.
+ * Documents are off: one button switches them on, as the owner
+ * (settings/0011), at once over a complete identity and through the
+ * wizard, the owner's by its route, while it misses a value.
  */
-function PreviewSection({
+function DocumentsOffSection({
   legalEntity,
 }: {
   readonly legalEntity: LegalEntityRow
 }) {
   const { t } = useTranslation()
-  const [settings] = useEvoluQuery(settingsQuery).data
-  const [establishment] = useEvoluQuery(establishmentQuery).data
-  const [storedImage] = useEvoluQuery(documentImageQuery).data
-  const codes = useEvoluQuery(numberingCodesQuery).data
-  const [storedFormat] = useEvoluQuery(taxDocumentNumberSeriesQuery).data
-  const [issuedAt] = useState(() => new Date())
-  const footer = settings?.documentFooter ?? null
-  const codeIndex = useNumberingCode(codes)
-  const format = storedFormat ?? defaultTaxDocumentNumberFormat
-  const rows = useMemo(() => {
-    const sample = sampleDocument({
-      identity: legalEntity,
-      establishment,
-      footer,
-      issuedAt,
-      codeIndex,
-      format,
+  const runToast = useRunToast()
+  const { require } = useRequirePermission()
+  const [pending, setPending] = useState(false)
+  const wizard = documentsSwitchStep(legalEntity, true) === "wizard"
+
+  const switchOn = async () => {
+    if (wizard) {
+      router.push(setupHref)
+      return
+    }
+    if (!(await require("admin", "access.action.switchDocuments"))) return
+    setPending(true)
+    await runToast(async (run) => {
+      const switched = await run(switchDocumentsOn())
+      return switched.ok ? undefined : documentsRefusalKeys[switched.error.type]
     })
-    return sample === null
-      ? null
-      : documentPrintRows(sample, null, documentImageOf(storedImage))
-  }, [
-    legalEntity,
-    establishment,
-    footer,
-    issuedAt,
-    storedImage,
-    codeIndex,
-    format,
-  ])
+    setPending(false)
+  }
+
+  return (
+    <Card>
+      <CardContent>
+        <YStack items="center" gap={8} py={8}>
+          <Text
+            fontSize={fontSize.lg}
+            lineHeight={fontSize.lg}
+            fontWeight={fontWeight.bold}
+            text="center"
+          >
+            {t("settings.receipts.off.title")}
+          </Text>
+          <Text
+            fontSize={fontSize.sm}
+            lineHeight={fontSize.sm}
+            color="muted-foreground"
+            text="center"
+          >
+            {t("settings.receipts.off.description")}
+          </Text>
+          <Button
+            mt={8}
+            size="lg"
+            w="100%"
+            label={t("settings.receipts.off.switchOn")}
+            pending={pending}
+            onPress={() => void switchOn()}
+          />
+          {wizard ? (
+            <Text
+              fontSize={fontSize.xs}
+              lineHeight={fontSize.xs}
+              color="muted-foreground"
+              text="center"
+            >
+              {t("settings.receipts.off.wizardHint")}
+            </Text>
+          ) : null}
+        </YStack>
+      </CardContent>
+    </Card>
+  )
+}
+
+/**
+ * The next receipt as it prints, collapsed to the seller and the number
+ * until the merchant opens it whole.
+ */
+function PreviewSection() {
+  const { t } = useTranslation()
+  const rows = useSampleReceipt()
+  const [open, setOpen] = useState(false)
+  const lineCount = useMemo(
+    () => (rows === null ? 0 : paperLines(rows).length),
+    [rows]
+  )
+  const collapsible = lineCount > collapsedLines
 
   return (
     <Section
@@ -319,188 +376,201 @@ function PreviewSection({
           : t("settings.receipts.preview.description")
       }
     >
-      {rows === null ? null : <ReceiptPreview rows={rows} />}
+      {rows === null ? null : (
+        <YStack gap={8}>
+          <ReceiptPreview
+            rows={rows}
+            to={open || !collapsible ? undefined : collapsedLines}
+          />
+          {collapsible ? (
+            <Button
+              variant="secondary"
+              label={t(
+                open
+                  ? "settings.receipts.preview.collapse"
+                  : "settings.receipts.preview.expand"
+              )}
+              onPress={() => setOpen(!open)}
+            />
+          ) : null}
+        </YStack>
+      )}
     </Section>
   )
 }
 
-/** Blank clears the footer; otherwise at most 4 lines and 255 characters. */
-const footerCodec = z.codec(z.string(), DocumentFooterSchema.nullable(), {
-  decode: (text) => (text.trim() === "" ? null : text),
-  encode: (footer) => footer ?? "",
-})
-
-/**
- * The text every document ends with from its next issue on
- * (tax-document/0025), typed over several lines and saved with its button.
- */
-function FooterField() {
-  const { t } = useTranslation()
-  const runToast = useRunToast()
-  const [settings] = useEvoluQuery(settingsQuery).data
-  const stored = z.encode(footerCodec, settings?.documentFooter ?? null)
-  const [draft, setDraft] = useState<string | null>(null)
-  const [saving, setSaving] = useState(false)
-  const text = draft ?? stored
-  const decoded = z.safeDecode(footerCodec, text)
-  const max = { max: String(documentFooterMaxLines) }
-
-  const save = async () => {
-    if (!decoded.success) return
-    setSaving(true)
-    const saved = await runToast(async (run) => {
-      await run.ok(setDocumentFooter(decoded.data))
-    })
-    setSaving(false)
-    if (saved) setDraft(null)
-  }
-
-  return (
-    <Field>
-      <FieldLabel>{t("settings.receipts.footer.label")}</FieldLabel>
-      <Textarea
-        value={text}
-        placeholder={t("settings.receipts.footer.placeholder")}
-        invalid={!decoded.success}
-        disabled={saving}
-        onChangeText={setDraft}
-      />
-      <FieldDescription>
-        {t("settings.receipts.footer.description", max)}
-      </FieldDescription>
-      <FieldError>
-        {decoded.success
-          ? undefined
-          : t("settings.receipts.footer.invalid", max)}
-      </FieldError>
-      {draft === null || draft === stored ? null : (
-        <XStack>
-          <Button
-            size="sm"
-            label={t("settings.receipts.footer.save")}
-            pending={saving}
-            disabled={!decoded.success}
-            onPress={() => void save()}
-          />
-        </XStack>
-      )}
-    </Field>
-  )
-}
-
-const premisesStateKeys = {
-  printed: "settings.receipts.premises.printed",
-  off: "settings.receipts.premises.off",
-  incomplete: "settings.receipts.premises.incomplete",
-  sameAsSeat: "settings.receipts.premises.sameAsSeat",
-} satisfies Record<EstablishmentPrintState, TranslationKey>
-
-/**
- * The premises (business-identity/0007): the switch printing them, saying
- * whether a document names them now, their address part by part, and the
- * premises ARES lists for the IČO to pick one, saved with printing on.
- */
-function PremisesSection({
+/** The parts of the paper, each with what it prints now and a screen of its own. */
+function OnReceiptSection({
+  on,
   legalEntity,
 }: {
+  readonly on: boolean
   readonly legalEntity: LegalEntityRow
 }) {
   const { t } = useTranslation()
-  const runToast = useRunToast()
+  const [settings] = useEvoluQuery(settingsQuery).data
   const [establishment] = useEvoluQuery(establishmentQuery).data
-  const [picking, setPicking] = useState(false)
-  const ares = useAresPremises(picking ? legalEntity.registrationNumber : null)
-
-  const printing = useInlineChoice(
-    establishment?.printOnDocuments === sqliteTrue,
-    (print) =>
-      runToast(async (run) => {
-        await run.ok(setEstablishmentPrinting(print))
-      })
-  )
-  const save = (
-    values: Partial<
-      Pick<EstablishmentRow, "addressLine" | "city" | "postalCode">
+  const premises = printedEstablishmentAddress(establishment, legalEntity)
+  const footer = footerSummary(settings?.documentFooter ?? null)
+  const items: ReadonlyArray<VerticalNavItem> = [
+    {
+      kind: "link",
+      href: "/settings/receipts/image",
+      icon: <Icon icon={ImageIcon} color="muted-foreground" />,
+      label: t("settings.receipts.logo.title"),
+      value: <LogoValue />,
+    },
+    {
+      kind: "link",
+      href: "/settings/receipts/premises",
+      icon: <Icon icon={MapPin} color="muted-foreground" />,
+      label: t("settings.establishment.title"),
+      value:
+        premises === null
+          ? t("settings.receipts.premises.none")
+          : formatPostalAddress(premises),
+    },
+    {
+      kind: "link",
+      href: "/settings/receipts/footer",
+      icon: <Icon icon={TextIcon} color="muted-foreground" />,
+      label: t("settings.receipts.footer.label"),
+      value: footer ?? t("settings.receipts.footer.none"),
+    },
+    {
+      kind: "link",
+      href: "/settings/document-numbering",
+      icon: <Icon icon={Hash} color="muted-foreground" />,
+      label: t("settings.receipts.number.title"),
+      value: <NextNumberValue />,
+    },
+  ]
+  return (
+    <Section
+      title={t(
+        on ? "settings.receipts.onReceipt" : "settings.receipts.onReceiptAhead"
+      )}
+      footnote={t("settings.receipts.onReceiptFootnote")}
     >
-  ) =>
-    runToast(async (run) => {
-      await run.ok(saveEstablishmentAddress(values))
+      <VerticalNav items={items} />
+    </Section>
+  )
+}
+
+const logoHeight = 22
+
+/** The account's image, small, or "None". */
+function LogoValue() {
+  const { t } = useTranslation()
+  const [stored] = useEvoluQuery(documentImageQuery).data
+  const image = useMemo(() => documentImageOf(stored), [stored])
+  const preview = useMemo(
+    () =>
+      image === null
+        ? null
+        : documentImagePreview(
+            image,
+            (logoHeight * image.width) / image.height,
+            PixelRatio.get()
+          ),
+    [image]
+  )
+  if (preview === null)
+    return <MutedValue>{t("settings.receipts.logo.none")}</MutedValue>
+  return (
+    <YStack ml="auto" {...edge("block")} style={{ backgroundColor: "#fff" }}>
+      <Image
+        source={{ uri: preview.uri }}
+        style={{ width: preview.width, height: preview.height }}
+        aria-label={t("settings.documents.imagePreview")}
+        accessibilityIgnoresInvertColors
+      />
+    </YStack>
+  )
+}
+
+/** The number the next document from this device takes, in the account's format. */
+function NextNumberValue() {
+  const codes = useEvoluQuery(numberingCodesQuery).data
+  const [stored] = useEvoluQuery(taxDocumentNumberSeriesQuery).data
+  const codeIndex = useNumberingCode(codes)
+  const [issuedAt] = useState(() => new Date())
+  return (
+    <MutedValue mono>
+      {sampleDocumentNumber({
+        issuedAt,
+        codeIndex,
+        format: stored ?? defaultTaxDocumentNumberFormat,
+      })}
+    </MutedValue>
+  )
+}
+
+function PrinterValue() {
+  const { t } = useTranslation()
+  const printer = useReceiptPrinter()
+  return (
+    <MutedValue>
+      {printer?.name ?? t("settings.receiptPrinter.nav.none")}
+    </MutedValue>
+  )
+}
+
+function MutedValue({
+  children,
+  mono = false,
+}: {
+  readonly children: ReactNode
+  readonly mono?: boolean
+}) {
+  return (
+    <Text
+      ml="auto"
+      shrink={1}
+      numberOfLines={1}
+      fontSize={fontSize.sm}
+      lineHeight={fontSize.sm}
+      color="muted-foreground"
+      style={mono ? { fontFamily: "monospace" } : undefined}
+    >
+      {children}
+    </Text>
+  )
+}
+
+/**
+ * Switching documents off is the owner's (settings/0011) and asks first,
+ * since it changes what every payment of the account hands out.
+ */
+function SwitchOffButton() {
+  const { t } = useTranslation()
+  const runToast = useRunToast()
+  const confirm = useConfirm()
+  const { require } = useRequirePermission()
+
+  const switchOff = async () => {
+    const confirmed = await confirm({
+      title: t("settings.receipts.switchOff.confirm.title"),
+      description: t("settings.receipts.switchOff.confirm.description"),
+      confirmLabel: t("settings.receipts.switchOff.confirm.confirm"),
+      cancelLabel: t("settings.receipts.switchOff.confirm.cancel"),
+      variant: "destructive",
     })
-  const pick = async (address: AresPremisesAddress) => {
-    const saved = await runToast(async (run) => {
-      await run.ok(printEstablishmentAddress(address))
+    if (!confirmed) return
+    if (!(await require("admin", "access.action.switchDocuments"))) return
+    await runToast(async (run) => {
+      await run.ok(switchDocumentsOff())
     })
-    if (saved) setPicking(false)
   }
 
   return (
-    <Section
-      title={t("settings.establishment.title")}
-      footnote={t("settings.receipts.premises.footnote")}
-    >
-      <Card>
-        <CardContent>
-          <FieldGroup>
-            <SwitchRow
-              label={t("settings.receipts.premises.print")}
-              description={t(
-                premisesStateKeys[
-                  establishmentPrintState(establishment, legalEntity)
-                ]
-              )}
-              checked={printing.value}
-              disabled={printing.saving}
-              onCheckedChange={(print) => void printing.choose(print)}
-            />
-            <InlineEditField
-              label={t("settings.establishment.addressLine")}
-              defaultValue={establishment?.addressLine ?? null}
-              codec={optionalTextCodec}
-              errorKey="settings.documents.textInvalid"
-              onSave={(addressLine) => save({ addressLine })}
-            />
-            <InlineEditField
-              label={t("settings.establishment.city")}
-              defaultValue={establishment?.city ?? null}
-              codec={optionalTextCodec}
-              errorKey="settings.documents.textInvalid"
-              onSave={(city) => save({ city })}
-            />
-            <InlineEditField
-              label={t("settings.establishment.postalCode")}
-              defaultValue={establishment?.postalCode ?? null}
-              codec={optionalTextCodec}
-              errorKey="settings.documents.textInvalid"
-              onSave={(postalCode) => save({ postalCode })}
-            />
-            {legalEntity.registrationNumber === null ? null : (
-              <XStack>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  iconStart={MapPin}
-                  label={t("settings.receipts.premises.fromAres")}
-                  pending={ares.isFetching}
-                  onPress={() => setPicking(!picking)}
-                />
-              </XStack>
-            )}
-            {picking && ares.line !== null ? (
-              <FieldDescription>{ares.line}</FieldDescription>
-            ) : null}
-          </FieldGroup>
-        </CardContent>
-      </Card>
-      {picking && ares.premises.length > 0 ? (
-        <VerticalNav
-          items={ares.premises.map((address) => ({
-            kind: "button",
-            id: formatPostalAddress(address),
-            label: formatPostalAddress(address),
-            onPress: () => void pick(address),
-          }))}
-        />
-      ) : null}
-    </Section>
+    <XStack justify="center">
+      <Button
+        variant="ghost"
+        labelColor="destructive"
+        label={t("settings.receipts.switchOff.label")}
+        onPress={() => void switchOff()}
+      />
+    </XStack>
   )
 }

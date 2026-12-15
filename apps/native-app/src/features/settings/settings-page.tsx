@@ -151,7 +151,7 @@ function EetValue() {
 
 /**
  * Whether documents are issued; the number series is reached from Receipts
- * (settings/0010).
+ * (settings/0011).
  */
 function ReceiptsValue() {
   const { t } = useTranslation()

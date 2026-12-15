@@ -1266,13 +1266,88 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.establishment.addressLine": "Đường và số nhà",
   "settings.establishment.city": "Thành phố",
   "settings.establishment.postalCode": "Mã bưu chính",
+  "settings.receipts.status.on": "Đang xuất chứng từ thuế",
+  "settings.receipts.status.onSince":
+    "Từ {moment}, mỗi khoản thanh toán đã trả đều nhận chứng từ.",
+  "settings.receipts.status.business":
+    "IČO {registrationNumber} · sửa trong Doanh nghiệp",
+  "settings.receipts.off.title": "Chứng từ thuế đang tắt",
+  "settings.receipts.off.description":
+    "Khi bật, mỗi khoản thanh toán từ lúc đó sẽ nhận chứng từ. Chỉ cần IČO, phần còn lại được đọc từ ARES.",
+  "settings.receipts.off.switchOn": "Bật chứng từ",
+  "settings.receipts.off.wizardHint":
+    "Thiếu thông tin công ty – một hướng dẫn ngắn sẽ mở ra.",
+  "settings.receipts.preview.expand": "Hiện toàn bộ biên lai",
+  "settings.receipts.preview.collapse": "Thu gọn bản xem trước",
+  "settings.receipts.onReceipt": "Trên biên lai",
+  "settings.receipts.onReceiptAhead": "Chuẩn bị biên lai trước",
+  "settings.receipts.onReceiptFootnote":
+    "Thay đổi áp dụng cho chứng từ xuất sau đó. Chứng từ đã xuất giữ nguyên.",
+  "settings.receipts.logo.title": "Logo",
+  "settings.receipts.logo.none": "Không có",
+  "settings.receipts.premises.none": "Không in",
+  "settings.receipts.premises.description":
+    "Trụ sở luôn có trên biên lai; cơ sở kinh doanh chỉ in bên dưới khi bạn chọn.",
+  "settings.receipts.premises.dontPrint": "Không in",
+  "settings.receipts.premises.dontPrintDescription": "Biên lai chỉ ghi trụ sở",
+  "settings.receipts.premises.saveOther": "Lưu và in",
+  "settings.receipts.premises.choiceFootnote":
+    "Lựa chọn được lưu ngay. Địa chỉ đã lưu vẫn giữ khi bạn chọn “Không in”.",
+  "settings.receipts.footer.none": "Không có",
+  "settings.receipts.footer.lines": "Dòng: {count} / {max}",
+  "settings.receipts.footer.characters": "Ký tự: {count} / 255",
+  "settings.receipts.footer.insertThanks": "+ Lời cảm ơn",
+  "settings.receipts.footer.insertWifi": "+ Wi-Fi",
+  "settings.receipts.footer.insertWeb": "+ Web",
+  "settings.receipts.footer.wifiText": "Wi-Fi: ",
+  "settings.receipts.footer.webText": "www.",
+  "settings.receipts.footer.previewTitle": "Khi in ra",
+  "settings.receipts.footer.previewFootnote":
+    "Thay đổi khi bạn gõ: 32 ký tự mỗi dòng, ngắt ở khoảng trắng. Chứng từ đã xuất giữ nguyên nội dung.",
+  "settings.receipts.footer.cancel": "Hủy",
+  "settings.receipts.number.title": "Số chứng từ",
+  "settings.receipts.printing": "In trên thiết bị này",
+  "settings.receipts.switchOff.label": "Tắt chứng từ thuế…",
+  "settings.receipts.switchOff.confirm.title": "Tắt chứng từ thuế?",
+  "settings.receipts.switchOff.confirm.description":
+    "Các khoản thanh toán từ bây giờ sẽ không có chứng từ. Chứng từ đã xuất vẫn giữ.",
+  "settings.receipts.switchOff.confirm.confirm": "Tắt",
+  "settings.receipts.switchOff.confirm.cancel": "Giữ bật",
+  "settings.documentNumbering.next.label": "Chứng từ tiếp theo từ thiết bị này",
+  "settings.documentNumbering.part.period": "Kỳ",
+  "settings.documentNumbering.part.code": "Mã thiết bị",
+  "settings.documentNumbering.part.serial": "Số thứ tự",
+  "settings.documentNumbering.part.codeOwn": "{code} · thiết bị này",
+  "settings.documentNumbering.part.codePending": "Cấp ở lần thanh toán đầu",
+  "settings.documentNumbering.part.serialValue": "Thứ {serial} trong kỳ",
+  "settings.documentNumbering.digits.capacityYearly":
+    "Tối đa {count} chứng từ mỗi năm",
+  "settings.documentNumbering.digits.capacityMonthly":
+    "Tối đa {count} chứng từ mỗi tháng",
+  "settings.documentNumbering.digits.capacityDaily":
+    "Tối đa {count} chứng từ mỗi ngày",
+  "settings.documentNumbering.digits.less": "Ít chữ số hơn",
+  "settings.documentNumbering.digits.more": "Nhiều chữ số hơn",
+  "settings.documentNumbering.change.title": "Bắt đầu dãy số mới?",
+  "settings.documentNumbering.change.description":
+    "Trong kỳ này đã có chứng từ. Chứng từ tiếp theo bắt đầu dãy số mới, kế toán sẽ xem đó là dãy riêng.",
+  "settings.documentNumbering.change.last": "Cuối cùng",
+  "settings.documentNumbering.change.next": "Tiếp theo",
+  "settings.documentNumbering.change.confirm": "Đổi từ chứng từ tiếp theo",
+  "settings.documentNumbering.change.cancel": "Giữ nguyên",
+  "settings.documentNumbering.codes.last": "cuối cùng {number}",
+  "settings.documentNumbering.codes.noneYet": "Chưa có chứng từ trong kỳ này",
+  "settings.documentNumbering.codes.footnote":
+    "Mỗi thiết bị đánh số theo dãy riêng, kể cả khi không có mạng. Thiết bị nhận mã ở lần thanh toán đầu và không bao giờ chuyển giao – thiết bị khôi phục bắt đầu với mã mới.",
+  "settings.documentNumbering.payments.title": "Thanh toán",
+  "settings.documentNumbering.payments.row": "Số thanh toán",
+  "settings.documentNumbering.payments.description":
+    "Mỗi ngày bắt đầu từ 1, kèm mã thiết bị. Không cần cài đặt.",
   "settings.receipts.title": "Biên lai",
   "settings.receipts.nav.on": "Bật",
   "settings.receipts.nav.off": "Tắt",
   "settings.receipts.notOffered":
     "Chỉ doanh nghiệp Séc bán hàng bằng CZK mới xuất chứng từ thuế. Hãy đặt quốc gia và tiền tệ trong mục Doanh nghiệp.",
-  "settings.receipts.switchFootnote":
-    "Khi đã bật, mọi khoản thanh toán từ thời điểm đó đều nhận được chứng từ.",
   "settings.receipts.identityMissing":
     "Chứng từ phải ghi rõ ai là người bán. Chỉ cần IČO, phần còn lại được đọc từ ARES.",
   "settings.receipts.fillIn": "Điền theo IČO",
@@ -1283,27 +1358,15 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.receipts.preview.label": "Xem trước biên lai",
   "settings.receipts.preview.unavailable":
     "Bản xem trước biên lai sẽ hiện khi thông tin công ty đã đầy đủ.",
-  "settings.receipts.appearance": "Giao diện biên lai",
   "settings.receipts.footer.label": "Chân trang",
   "settings.receipts.footer.placeholder": "Cảm ơn quý khách!",
-  "settings.receipts.footer.description":
-    "Tối đa {max} dòng. In ở cuối mọi chứng từ, và chứng từ vẫn giữ nguyên dù sau này bạn thay đổi.",
   "settings.receipts.footer.invalid": "Nhập tối đa {max} dòng và 255 ký tự.",
   "settings.receipts.footer.save": "Lưu chân trang",
-  "settings.receipts.premises.footnote": "Địa chỉ vẫn được lưu khi tắt in.",
-  "settings.receipts.premises.print": "In trên biên lai",
-  "settings.receipts.premises.printed": "Được in dưới trụ sở.",
-  "settings.receipts.premises.off": "Không in.",
-  "settings.receipts.premises.incomplete":
-    "Không in cho đến khi điền đủ địa chỉ.",
-  "settings.receipts.premises.sameAsSeat": "Không in vì trùng với trụ sở.",
-  "settings.receipts.premises.fromAres": "Chọn từ ARES",
   "settings.receipts.premises.aresReading":
     "Đang đọc cơ sở kinh doanh từ ARES…",
   "settings.receipts.premises.aresNone":
     "ARES không ghi cơ sở kinh doanh nào của doanh nghiệp này.",
   "settings.receipts.premises.aresHint": "Cơ sở kinh doanh theo ARES",
-  "settings.receipts.numbering": "Đánh số",
   "settings.receipts.setup.title": "Bật chứng từ",
   "settings.receipts.setup.progress": "Bước {step}/{count}",
   "settings.receipts.setup.icoTitle": "IČO của công ty bạn là gì?",
@@ -1347,7 +1410,7 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
     "Thêm tài khoản ngân hàng để bật",
   "settings.paymentAccounts.title": "Phương thức thanh toán",
   "settings.documentNumbering.codes.thisDevice": "{device} (thiết bị này)",
-  "settings.documentNumbering.codes.title": "Mã của các thiết bị",
+  "settings.documentNumbering.codes.title": "Thiết bị và dãy số của chúng",
   "settings.documentNumbering.codes.unnamed": "Thiết bị chưa đặt tên",
   "settings.documentNumbering.collision.description":
     "{devices} đánh số dưới cùng một mã, nên có thể cấp một số hai lần. Hãy cấp mã mới cho thiết bị này.",
@@ -1355,16 +1418,11 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.documentNumbering.collision.title": "Nhiều thiết bị dùng mã {code}",
   "settings.documentNumbering.description":
     "Mã của thiết bị này và định dạng số chứng từ",
-  "settings.documentNumbering.digits.description":
-    "Số chữ số của số thứ tự ở cuối, từ 1 đến 12.",
-  "settings.documentNumbering.digits.invalid":
-    "Nhập một số nguyên từ 1 đến 12.",
   "settings.documentNumbering.digits.label": "Số chữ số thứ tự",
   "settings.documentNumbering.format.footnote":
-    "Hãy đổi định dạng vào ngày 1 tháng 1: kế toán xem mỗi định dạng là một dãy số mới.",
-  "settings.documentNumbering.format.sample": "Ví dụ về số chứng từ: {number}",
-  "settings.documentNumbering.format.title": "Định dạng số chứng từ",
-  "settings.documentNumbering.reset.label": "Bắt đầu lại dãy số",
+    "Áp dụng từ chứng từ tiếp theo. Kế toán xem mỗi định dạng là một dãy mới, nên tốt nhất hãy đổi vào ngày 1 tháng 1.",
+  "settings.documentNumbering.format.title": "Định dạng cho mọi thiết bị",
+  "settings.documentNumbering.reset.label": "Dãy mới bắt đầu",
   "settings.documentNumbering.reset.yearly": "Hằng năm",
   "settings.documentNumbering.reset.monthly": "Hằng tháng",
   "settings.documentNumbering.reset.daily": "Hằng ngày",
@@ -1373,17 +1431,11 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
     "Số chứng từ gồm năm và tháng",
   "settings.documentNumbering.reset.dailyDescription":
     "Số chứng từ gồm năm, tháng và ngày",
-  "settings.documentNumbering.thisDevice.code": "Mã",
-  "settings.documentNumbering.thisDevice.footnote":
-    "Mỗi thiết bị có dãy số riêng. Trước khi bán hàng ngoại tuyến, hãy kiểm tra xem các thiết bị có mã khác nhau không.",
-  "settings.documentNumbering.thisDevice.none":
-    "Được cấp khi tạo thanh toán hoặc phát hành chứng từ đầu tiên",
-  "settings.documentNumbering.thisDevice.title": "Thiết bị này",
   "settings.documentNumbering.title": "Đánh số chứng từ",
   "settings.documentNumbering.year.default.description":
     "Thêm năm đủ bốn chữ số vào số chứng từ",
   "settings.documentNumbering.year.default.title": "Năm đầy đủ",
-  "settings.documentNumbering.year.label": "Năm",
+  "settings.documentNumbering.year.label": "Năm trong số",
   "settings.documentNumbering.year.short.description":
     "Thêm năm rút gọn hai chữ số vào số chứng từ",
   "settings.documentNumbering.year.short.title": "Năm rút gọn",

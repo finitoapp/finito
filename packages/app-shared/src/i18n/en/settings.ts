@@ -1220,13 +1220,89 @@ export const enSettings = {
   "settings.establishment.addressLine": "Street and number",
   "settings.establishment.city": "Town",
   "settings.establishment.postalCode": "Postal code",
+  "settings.receipts.status.on": "Issuing tax documents",
+  "settings.receipts.status.onSince":
+    "From {moment}, a document is issued for every paid payment.",
+  "settings.receipts.status.business":
+    "IČO {registrationNumber} · edit in Business",
+  "settings.receipts.off.title": "Tax documents are off",
+  "settings.receipts.off.description":
+    "Once on, a document is issued for every payment paid from that moment. The IČO is enough, the rest is read from ARES.",
+  "settings.receipts.off.switchOn": "Switch documents on",
+  "settings.receipts.off.wizardHint":
+    "Company details are missing – a short guide opens.",
+  "settings.receipts.preview.expand": "Show the whole receipt",
+  "settings.receipts.preview.collapse": "Collapse the preview",
+  "settings.receipts.onReceipt": "On the receipt",
+  "settings.receipts.onReceiptAhead": "Prepare the receipt ahead",
+  "settings.receipts.onReceiptFootnote":
+    "A change applies to documents issued after it. Issued documents stay as they were.",
+  "settings.receipts.logo.title": "Logo",
+  "settings.receipts.logo.none": "None",
+  "settings.receipts.premises.none": "Not printed",
+  "settings.receipts.premises.description":
+    "The registered office is always on the receipt; the premises print under it only when you pick them.",
+  "settings.receipts.premises.dontPrint": "Don't print",
+  "settings.receipts.premises.dontPrintDescription":
+    "The receipt names the registered office only",
+  "settings.receipts.premises.saveOther": "Save and print",
+  "settings.receipts.premises.choiceFootnote":
+    "A pick is saved at once. The saved address stays when you pick “Don't print”.",
+  "settings.receipts.footer.none": "None",
+  "settings.receipts.footer.lines": "Lines: {count} / {max}",
+  "settings.receipts.footer.characters": "Characters: {count} / 255",
+  "settings.receipts.footer.insertThanks": "+ Thanks",
+  "settings.receipts.footer.insertWifi": "+ Wi-Fi",
+  "settings.receipts.footer.insertWeb": "+ Web",
+  "settings.receipts.footer.wifiText": "Wi-Fi: ",
+  "settings.receipts.footer.webText": "www.",
+  "settings.receipts.footer.previewTitle": "As it prints",
+  "settings.receipts.footer.previewFootnote":
+    "Changes as you type: 32 characters a line, wrapped at a space. Documents issued before keep their text.",
+  "settings.receipts.footer.cancel": "Cancel",
+  "settings.receipts.number.title": "Document number",
+  "settings.receipts.printing": "Printing on this device",
+  "settings.receipts.switchOff.label": "Switch tax documents off…",
+  "settings.receipts.switchOff.confirm.title": "Switch tax documents off?",
+  "settings.receipts.switchOff.confirm.description":
+    "Payments paid from now on get no document, and the documents already issued stay.",
+  "settings.receipts.switchOff.confirm.confirm": "Switch off",
+  "settings.receipts.switchOff.confirm.cancel": "Keep on",
+  "settings.documentNumbering.next.label": "Next document from this device",
+  "settings.documentNumbering.part.period": "Period",
+  "settings.documentNumbering.part.code": "Device code",
+  "settings.documentNumbering.part.serial": "Serial",
+  "settings.documentNumbering.part.codeOwn": "{code} · this device",
+  "settings.documentNumbering.part.codePending": "Given at the first payment",
+  "settings.documentNumbering.part.serialValue": "No. {serial} in the period",
+  "settings.documentNumbering.digits.capacityYearly":
+    "Up to {count} documents a year",
+  "settings.documentNumbering.digits.capacityMonthly":
+    "Up to {count} documents a month",
+  "settings.documentNumbering.digits.capacityDaily":
+    "Up to {count} documents a day",
+  "settings.documentNumbering.digits.less": "Fewer digits",
+  "settings.documentNumbering.digits.more": "More digits",
+  "settings.documentNumbering.change.title": "Start a new series?",
+  "settings.documentNumbering.change.description":
+    "Documents were already issued in this period. The next one starts a new series, which your accountant sees as a separate one.",
+  "settings.documentNumbering.change.last": "Last",
+  "settings.documentNumbering.change.next": "Next",
+  "settings.documentNumbering.change.confirm": "Change from the next document",
+  "settings.documentNumbering.change.cancel": "Keep",
+  "settings.documentNumbering.codes.last": "last {number}",
+  "settings.documentNumbering.codes.noneYet": "No document in this period yet",
+  "settings.documentNumbering.codes.footnote":
+    "Each device numbers in a series of its own, offline too. It gets its code at its first payment and never hands it on – a restored device starts with a new one.",
+  "settings.documentNumbering.payments.title": "Payments",
+  "settings.documentNumbering.payments.row": "Payment number",
+  "settings.documentNumbering.payments.description":
+    "From 1 every day, with the device's code. Nothing to set.",
   "settings.receipts.title": "Receipts",
   "settings.receipts.nav.on": "On",
   "settings.receipts.nav.off": "Off",
   "settings.receipts.notOffered":
     "Tax documents are issued only by a Czech business that sells in CZK. Set the country and the currency in Business.",
-  "settings.receipts.switchFootnote":
-    "Once documents are on, every payment paid from that moment gets one.",
   "settings.receipts.identityMissing":
     "A document must name who sells. The IČO is enough: the rest is read from ARES.",
   "settings.receipts.fillIn": "Fill in by IČO",
@@ -1237,29 +1313,15 @@ export const enSettings = {
   "settings.receipts.preview.label": "Receipt preview",
   "settings.receipts.preview.unavailable":
     "The receipt's preview shows once the company's details are complete.",
-  "settings.receipts.appearance": "Receipt look",
   "settings.receipts.footer.label": "Footer text",
   "settings.receipts.footer.placeholder": "Thank you for your visit!",
-  "settings.receipts.footer.description":
-    "At most {max} lines. Printed at the end of every document, which keeps it even when you change it later.",
   "settings.receipts.footer.invalid":
     "Enter at most {max} lines and 255 characters.",
   "settings.receipts.footer.save": "Save the footer",
-  "settings.receipts.premises.footnote":
-    "The address stays saved when printing is off.",
-  "settings.receipts.premises.print": "Print on receipts",
-  "settings.receipts.premises.printed": "Printed under the registered office.",
-  "settings.receipts.premises.off": "Not printed.",
-  "settings.receipts.premises.incomplete":
-    "Not printed until the whole address is filled in.",
-  "settings.receipts.premises.sameAsSeat":
-    "Not printed: it is the registered office.",
-  "settings.receipts.premises.fromAres": "Pick from ARES",
   "settings.receipts.premises.aresReading": "Reading the premises from ARES…",
   "settings.receipts.premises.aresNone":
     "ARES lists no premises of this business.",
   "settings.receipts.premises.aresHint": "Premises according to ARES",
-  "settings.receipts.numbering": "Numbering",
   "settings.receipts.setup.title": "Switch documents on",
   "settings.receipts.setup.progress": "Step {step} of {count}",
   "settings.receipts.setup.icoTitle": "What is your company's IČO?",
@@ -1303,7 +1365,7 @@ export const enSettings = {
     "Add a bank account to turn this on",
   "settings.paymentAccounts.title": "Payment methods",
   "settings.documentNumbering.codes.thisDevice": "{device} (this device)",
-  "settings.documentNumbering.codes.title": "Codes of the devices",
+  "settings.documentNumbering.codes.title": "Devices and their series",
   "settings.documentNumbering.codes.unnamed": "Unnamed device",
   "settings.documentNumbering.collision.description":
     "{devices} number under one code, so they can give one number twice. Give this device a new code.",
@@ -1312,17 +1374,11 @@ export const enSettings = {
     "Multiple devices use code {code}",
   "settings.documentNumbering.description":
     "This device's code and the format of document numbers",
-  "settings.documentNumbering.digits.description":
-    "Digits of the serial at the end of the number, from 1 to 12.",
-  "settings.documentNumbering.digits.invalid":
-    "Enter a whole number from 1 to 12.",
   "settings.documentNumbering.digits.label": "Serial number digits",
   "settings.documentNumbering.format.footnote":
-    "Change the format on 1 January: your accountant reads each format as a new series.",
-  "settings.documentNumbering.format.sample":
-    "Example document number: {number}",
-  "settings.documentNumbering.format.title": "Document number format",
-  "settings.documentNumbering.reset.label": "Restart numbering",
+    "A change applies from the next document; your accountant reads each format as a new series, so change it best on 1 January.",
+  "settings.documentNumbering.format.title": "Format for every device",
+  "settings.documentNumbering.reset.label": "A new series starts",
   "settings.documentNumbering.reset.yearly": "Every year",
   "settings.documentNumbering.reset.monthly": "Every month",
   "settings.documentNumbering.reset.daily": "Every day",
@@ -1331,17 +1387,11 @@ export const enSettings = {
     "Include the year and month",
   "settings.documentNumbering.reset.dailyDescription":
     "Include the year, month and day",
-  "settings.documentNumbering.thisDevice.code": "Code",
-  "settings.documentNumbering.thisDevice.footnote":
-    "Each device has its own series. Before selling offline, check that devices have different codes.",
-  "settings.documentNumbering.thisDevice.none":
-    "Assigned at the first payment or document",
-  "settings.documentNumbering.thisDevice.title": "This device",
   "settings.documentNumbering.title": "Document numbering",
   "settings.documentNumbering.year.default.description":
     "Include the full four-digit year in document numbers",
   "settings.documentNumbering.year.default.title": "Full year",
-  "settings.documentNumbering.year.label": "Year",
+  "settings.documentNumbering.year.label": "Year in the number",
   "settings.documentNumbering.year.short.description":
     "Include the short two-digit year in document numbers",
   "settings.documentNumbering.year.short.title": "Short year",

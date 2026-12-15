@@ -12,6 +12,7 @@ import {
   documentIdsOfRefundQuery,
   documentsBesideDocumentQuery,
   largestSerialQuery,
+  lastSerialsInPeriodQuery,
   paymentDocumentFactsQuery,
   paymentOfDocumentFactsQuery,
   refundCorrectionFactsQuery,
@@ -92,6 +93,14 @@ test("the reads of one payment, document or refund, the issuing job's trigger an
       Object.entries(seeks).map(([name, query]) => [name, offendingOf(query)])
     )
   ).toEqual(Object.fromEntries(names.map((name) => [name, []])))
+
+  // The numbering screen walks the few live codes and seeks each one's
+  // series from the index alone.
+  expect(
+    offendingOf(
+      lastSerialsInPeriodQuery(NumberingPeriod("2026")) as never
+    ).filter((detail) => detail !== "SCAN numberingCode")
+  ).toEqual([])
 
   // Subscribed, so it runs after every write to a table it reads
   // (tax-document/0008). Its counts and its `exists` read an index alone and

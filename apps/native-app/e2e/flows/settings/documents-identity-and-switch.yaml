@@ -1,8 +1,8 @@
 # Finito's Business screen (business-identity/0006): a Czech business enters
 # its IČO in the one "IČO or company name" field; ARES does not know it
 # (mocks/ares.ts), so the IČO is kept and the company is typed by hand on
-# its edit screen, saved at once, until nothing is missing. Then Receipts
-# switches documents on (settings/0010), and while they are on neither the
+# its edit screen, saved at once, until nothing is missing. Then Receipts'
+# button switches documents on (settings/0011), and while they are on neither the
 # VAT status without a DIČ nor the currency can change; they survive a
 # restart.
 appId: ${APP_ID}
@@ -129,20 +129,20 @@ tags: [settings]
 - scrollUntilVisible:
     element: Lípa Gastro s.r.o.
     direction: UP
-# The documents switch lives on Receipts (settings/0010): over the complete
-# identity it turns documents on at once.
+# Documents go on from Receipts (settings/0011): over the complete identity
+# its button turns them on at once, without the wizard.
 - runFlow:
     file: ../../subflows/goto.yaml
     env:
       ROUTE: settings/receipts
-      TEXT: ${output.t["settings.documents.switch"]}
-- assertVisible: ${output.t["settings.documents.notIssued"]}
+      TEXT: ${output.t["settings.receipts.off.switchOn"]}
+- assertVisible: ${output.t["settings.receipts.off.title"]}
 - runFlow:
-    file: ../../subflows/tap-id.yaml
+    file: ../../subflows/tap-label.yaml
     env:
-      LABEL: ${output.t["settings.documents.switch"]}
+      LABEL: ${output.t["settings.receipts.off.switchOn"]}
 - extendedWaitUntil:
-    visible: '${output.tv("settings.documents.issuedFrom", { moment: ".*" })}'
+    visible: '${output.tv("settings.receipts.status.onSince", { moment: ".*" })}'
     timeout: 15000
 # While documents are on, the company cannot become a VAT payer without a DIČ.
 - runFlow:
@@ -191,7 +191,7 @@ tags: [settings]
     file: ../../subflows/reopen.yaml
     env:
       ROUTE: settings/receipts
-      TEXT: ${output.t["settings.documents.switch"]}
+      TEXT: ${output.t["settings.receipts.status.on"]}
 - extendedWaitUntil:
-    visible: '${output.tv("settings.documents.issuedFrom", { moment: ".*" })}'
+    visible: '${output.tv("settings.receipts.status.onSince", { moment: ".*" })}'
     timeout: 15000

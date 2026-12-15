@@ -23,6 +23,8 @@ const styles = StyleSheet.create({
   bold: { fontWeight: "700" },
   large: { height: 2 * rowHeight, justifyContent: "center" },
   doubleHeight: { transform: [{ scaleY: 2 }] },
+  // An amber tint behind what the screen edits, on the paper's own white.
+  highlight: { backgroundColor: "#fde68a" },
 })
 
 /**
@@ -33,11 +35,23 @@ const styles = StyleSheet.create({
  */
 export function ReceiptPreview({
   rows,
+  from = 0,
+  to,
+  highlightFrom,
 }: {
   readonly rows: ReadonlyArray<PrintRow>
+  /** The paper lines drawn, from `from` up to `to` (all when absent). */
+  readonly from?: number
+  readonly to?: number
+  /** Tints the lines from this one on: the part a screen edits. */
+  readonly highlightFrom?: number
 }) {
   const { t } = useTranslation()
   const lines = useMemo(() => paperLines(rows), [rows])
+  const highlighted = (index: number) =>
+    highlightFrom !== undefined && index >= highlightFrom
+      ? styles.highlight
+      : null
   const [paperWidth, setPaperWidth] = useState<number | null>(null)
 
   return (
@@ -52,20 +66,19 @@ export function ReceiptPreview({
       <YStack
         onLayout={(event) => setPaperWidth(event.nativeEvent.layout.width)}
       >
-        {lines.map((line, index) =>
-          line.type === "image" ? (
+        {lines.slice(from, to).map((line, shownIndex) => {
+          const index = from + shownIndex
+          return line.type === "image" ? (
             // The image keeps its share of the 384 dots a row prints.
             paperWidth === null ? null : (
               <PaperImage
-                // biome-ignore lint/suspicious/noArrayIndexKey: the rows never reorder
                 key={index}
                 raster={line.raster}
                 width={(paperWidth * line.raster.width) / RECEIPT_WIDTH_DOTS}
               />
             )
           ) : line.large ? (
-            // biome-ignore lint/suspicious/noArrayIndexKey: the rows never reorder
-            <YStack key={index} style={styles.large}>
+            <YStack key={index} style={[styles.large, highlighted(index)]}>
               <NativeText
                 numberOfLines={1}
                 style={[styles.line, styles.bold, styles.doubleHeight]}
@@ -75,15 +88,18 @@ export function ReceiptPreview({
             </YStack>
           ) : (
             <NativeText
-              // biome-ignore lint/suspicious/noArrayIndexKey: the rows never reorder
               key={index}
               numberOfLines={1}
-              style={[styles.line, line.bold ? styles.bold : null]}
+              style={[
+                styles.line,
+                line.bold ? styles.bold : null,
+                highlighted(index),
+              ]}
             >
               {line.text}
             </NativeText>
           )
-        )}
+        })}
       </YStack>
     </YStack>
   )

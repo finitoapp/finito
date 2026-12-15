@@ -50,6 +50,9 @@ export type NativeRoutePath =
   | "/settings/profile/identity"
   | "/settings/receipts"
   | "/settings/receipts/setup"
+  | "/settings/receipts/footer"
+  | "/settings/receipts/image"
+  | "/settings/receipts/premises"
   | "/settings/tax-rates"
   | "/settings/tips"
   | "/settings/features"
@@ -198,12 +201,16 @@ export const routeAccess = {
   "/settings/profile": "admin",
   // Finito only: the company's form under Business (business-identity/0006), owner-only as Business.
   "/settings/profile/identity": "admin",
-  // Finito only: how the documents look (settings/0010), a setting like the
+  // Finito only: what the documents print (settings/0011), a setting like the
   // document numbering it leads to; switching documents on or off there asks for
   // the owner's permission on its own.
   "/settings/receipts": "settings",
-  // Finito only: the wizard switching documents on (settings/0010), owner-only as the switch.
+  // Finito only: the wizard switching documents on (settings/0011), owner-only as the switch.
   "/settings/receipts/setup": "admin",
+  // Finito only: the parts of the paper, each on a screen of its own reached from Receipts, the same gate (settings/0011).
+  "/settings/receipts/footer": "settings",
+  "/settings/receipts/image": "settings",
+  "/settings/receipts/premises": "settings",
   // Like web's `_terminal/settings/tax-rates` (access/0002: `settings`).
   "/settings/tax-rates": "settings",
   // Like web's `_terminal/settings/tips` (access/0002: `settings`).

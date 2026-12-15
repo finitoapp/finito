@@ -1212,13 +1212,90 @@ export const csSettings = {
   "settings.establishment.addressLine": "Ulice a číslo",
   "settings.establishment.city": "Obec",
   "settings.establishment.postalCode": "PSČ",
+  "settings.receipts.status.on": "Vystavujeme daňové doklady",
+  "settings.receipts.status.onSince":
+    "Od {moment} dostane doklad každá zaplacená platba.",
+  "settings.receipts.status.business":
+    "IČO {registrationNumber} · upravit v Podniku",
+  "settings.receipts.off.title": "Daňové doklady jsou vypnuté",
+  "settings.receipts.off.description":
+    "Zapnuté doklady dostane každá platba zaplacená od té chvíle. Stačí IČO, zbytek načteme z ARES.",
+  "settings.receipts.off.switchOn": "Zapnout doklady",
+  "settings.receipts.off.wizardHint":
+    "Chybí údaje o firmě – otevře se krátký průvodce.",
+  "settings.receipts.preview.expand": "Zobrazit celou účtenku",
+  "settings.receipts.preview.collapse": "Sbalit náhled",
+  "settings.receipts.onReceipt": "Na účtence",
+  "settings.receipts.onReceiptAhead": "Připravte si účtenku předem",
+  "settings.receipts.onReceiptFootnote":
+    "Změna platí pro doklady vystavené potom. Vystavené doklady zůstanou, jak byly.",
+  "settings.receipts.logo.title": "Logo",
+  "settings.receipts.logo.none": "Žádné",
+  "settings.receipts.premises.none": "Netiskne se",
+  "settings.receipts.premises.description":
+    "Sídlo je na účtence vždy, provozovna pod ním jen když ji vyberete.",
+  "settings.receipts.premises.dontPrint": "Netisknout",
+  "settings.receipts.premises.dontPrintDescription":
+    "Na účtence bude jen sídlo",
+  "settings.receipts.premises.saveOther": "Uložit a tisknout",
+  "settings.receipts.premises.choiceFootnote":
+    "Volba se uloží hned. Uložená adresa zůstane, i když vyberete „Netisknout“.",
+  "settings.receipts.footer.none": "Žádný",
+  "settings.receipts.footer.lines": "Řádky: {count} / {max}",
+  "settings.receipts.footer.characters": "Znaky: {count} / 255",
+  "settings.receipts.footer.insertThanks": "+ Poděkování",
+  "settings.receipts.footer.insertWifi": "+ Wi-Fi",
+  "settings.receipts.footer.insertWeb": "+ Web",
+  "settings.receipts.footer.wifiText": "Wi-Fi: ",
+  "settings.receipts.footer.webText": "www.",
+  "settings.receipts.footer.previewTitle": "Takhle se vytiskne",
+  "settings.receipts.footer.previewFootnote":
+    "Mění se, jak píšete: 32 znaků na řádek, zalomí se u mezery. Vystavené doklady si nechají původní text.",
+  "settings.receipts.footer.cancel": "Zrušit",
+  "settings.receipts.number.title": "Číslo dokladu",
+  "settings.receipts.printing": "Tisk na tomto zařízení",
+  "settings.receipts.switchOff.label": "Vypnout daňové doklady…",
+  "settings.receipts.switchOff.confirm.title": "Vypnout daňové doklady?",
+  "settings.receipts.switchOff.confirm.description":
+    "Platby zaplacené od teď doklad nedostanou. Vystavené doklady zůstanou.",
+  "settings.receipts.switchOff.confirm.confirm": "Vypnout",
+  "settings.receipts.switchOff.confirm.cancel": "Nechat zapnuté",
+  "settings.documentNumbering.next.label": "Další doklad z tohoto zařízení",
+  "settings.documentNumbering.part.period": "Období",
+  "settings.documentNumbering.part.code": "Kód zařízení",
+  "settings.documentNumbering.part.serial": "Pořadí",
+  "settings.documentNumbering.part.codeOwn": "{code} · toto zařízení",
+  "settings.documentNumbering.part.codePending": "Přidělí se při první platbě",
+  "settings.documentNumbering.part.serialValue": "{serial}. v období",
+  "settings.documentNumbering.digits.capacityYearly":
+    "Až {count} dokladů za rok",
+  "settings.documentNumbering.digits.capacityMonthly":
+    "Až {count} dokladů za měsíc",
+  "settings.documentNumbering.digits.capacityDaily":
+    "Až {count} dokladů za den",
+  "settings.documentNumbering.digits.less": "Méně číslic",
+  "settings.documentNumbering.digits.more": "Více číslic",
+  "settings.documentNumbering.change.title": "Začít novou řadu?",
+  "settings.documentNumbering.change.description":
+    "V tomto období už doklady vyšly. Další doklad začne novou řadu a účetní ji uvidí jako samostatnou.",
+  "settings.documentNumbering.change.last": "Poslední",
+  "settings.documentNumbering.change.next": "Další",
+  "settings.documentNumbering.change.confirm": "Změnit od dalšího dokladu",
+  "settings.documentNumbering.change.cancel": "Ponechat",
+  "settings.documentNumbering.codes.last": "poslední {number}",
+  "settings.documentNumbering.codes.noneYet":
+    "V tomto období zatím žádný doklad",
+  "settings.documentNumbering.codes.footnote":
+    "Každé zařízení čísluje svou řadou, i bez internetu. Kód dostane při první platbě a nikdy ho nepředá – obnovené zařízení začne s novým.",
+  "settings.documentNumbering.payments.title": "Platby",
+  "settings.documentNumbering.payments.row": "Číslo platby",
+  "settings.documentNumbering.payments.description":
+    "Každý den od 1, s kódem zařízení. Nenastavuje se.",
   "settings.receipts.title": "Účtenky",
   "settings.receipts.nav.on": "Zapnuto",
   "settings.receipts.nav.off": "Vypnuto",
   "settings.receipts.notOffered":
     "Daňové doklady vystavuje jen český podnik, který prodává v korunách. Zemi a měnu nastavíte v Podniku.",
-  "settings.receipts.switchFootnote":
-    "Zapnuté doklady dostane každá platba zaplacená od této chvíle.",
   "settings.receipts.identityMissing":
     "Doklad musí uvést, kdo prodává. Stačí IČO, zbytek načteme z ARES.",
   "settings.receipts.fillIn": "Doplnit podle IČO",
@@ -1229,27 +1306,14 @@ export const csSettings = {
   "settings.receipts.preview.label": "Náhled účtenky",
   "settings.receipts.preview.unavailable":
     "Náhled účtenky se ukáže, až budou údaje o firmě úplné.",
-  "settings.receipts.appearance": "Vzhled účtenky",
   "settings.receipts.footer.label": "Text v patičce",
   "settings.receipts.footer.placeholder": "Děkujeme za návštěvu!",
-  "settings.receipts.footer.description":
-    "Nejvýš {max} řádky. Tiskne se na konec každého dokladu a zůstane v něm i po pozdější změně.",
   "settings.receipts.footer.invalid": "Zadejte nejvýš {max} řádky a 255 znaků.",
   "settings.receipts.footer.save": "Uložit patičku",
-  "settings.receipts.premises.footnote":
-    "Adresa zůstane uložená, i když tisk vypnete.",
-  "settings.receipts.premises.print": "Tisknout na účtence",
-  "settings.receipts.premises.printed": "Tiskne se pod sídlem.",
-  "settings.receipts.premises.off": "Netiskne se.",
-  "settings.receipts.premises.incomplete":
-    "Netiskne se, dokud nevyplníte celou adresu.",
-  "settings.receipts.premises.sameAsSeat": "Netiskne se, je stejná jako sídlo.",
-  "settings.receipts.premises.fromAres": "Vybrat z ARES",
   "settings.receipts.premises.aresReading": "Načítám provozovny z ARES…",
   "settings.receipts.premises.aresNone":
     "ARES u této firmy neuvádí žádnou provozovnu.",
   "settings.receipts.premises.aresHint": "Provozovna podle ARES",
-  "settings.receipts.numbering": "Číslování",
   "settings.receipts.setup.title": "Zapnout doklady",
   "settings.receipts.setup.progress": "Krok {step} z {count}",
   "settings.receipts.setup.icoTitle": "Jaké je IČO vaší firmy?",
@@ -1291,7 +1355,7 @@ export const csSettings = {
     "Pro zapnutí doplňte bankovní účet",
   "settings.paymentAccounts.title": "Platební metody",
   "settings.documentNumbering.codes.thisDevice": "{device} (toto zařízení)",
-  "settings.documentNumbering.codes.title": "Kódy zařízení",
+  "settings.documentNumbering.codes.title": "Zařízení a jejich řady",
   "settings.documentNumbering.codes.unnamed": "Zařízení bez názvu",
   "settings.documentNumbering.collision.description":
     "{devices} číslují pod jedním kódem, takže můžou dát jedno číslo dvakrát. Dejte tomuto zařízení nový kód.",
@@ -1300,15 +1364,11 @@ export const csSettings = {
     "Kód {code} používá více zařízení",
   "settings.documentNumbering.description":
     "Kód tohoto zařízení a formát čísel dokladů",
-  "settings.documentNumbering.digits.description":
-    "Počet číslic pořadí na konci čísla, od 1 do 12.",
-  "settings.documentNumbering.digits.invalid": "Zadejte celé číslo od 1 do 12.",
   "settings.documentNumbering.digits.label": "Počet číslic pořadí",
   "settings.documentNumbering.format.footnote":
-    "Formát měňte k 1. lednu: účetní čte každý formát jako novou řadu.",
-  "settings.documentNumbering.format.sample": "Ukázka čísla dokladu: {number}",
-  "settings.documentNumbering.format.title": "Formát čísla dokladu",
-  "settings.documentNumbering.reset.label": "Obnovování číselné řady",
+    "Platí od dalšího dokladu. Účetní čte každý formát jako novou řadu, proto ho nejlépe měňte k 1. lednu.",
+  "settings.documentNumbering.format.title": "Formát pro všechna zařízení",
+  "settings.documentNumbering.reset.label": "Nová řada začíná",
   "settings.documentNumbering.reset.yearly": "Každý rok",
   "settings.documentNumbering.reset.monthly": "Každý měsíc",
   "settings.documentNumbering.reset.daily": "Každý den",
@@ -1317,17 +1377,11 @@ export const csSettings = {
     "Číslo obsahuje rok a měsíc",
   "settings.documentNumbering.reset.dailyDescription":
     "Číslo obsahuje rok, měsíc a den",
-  "settings.documentNumbering.thisDevice.code": "Kód",
-  "settings.documentNumbering.thisDevice.footnote":
-    "Každé zařízení má vlastní řadu. Před prodejem offline ověřte, že zařízení mají různé kódy.",
-  "settings.documentNumbering.thisDevice.none":
-    "Přidělí se při první platbě nebo vystavení dokladu",
-  "settings.documentNumbering.thisDevice.title": "Toto zařízení",
   "settings.documentNumbering.title": "Číslování dokladů",
   "settings.documentNumbering.year.default.description":
     "Přidat do čísel dokladů celý čtyřciferný rok",
   "settings.documentNumbering.year.default.title": "Celý rok",
-  "settings.documentNumbering.year.label": "Rok",
+  "settings.documentNumbering.year.label": "Rok v čísle",
   "settings.documentNumbering.year.short.description":
     "Přidat do čísel dokladů krátký dvouciferný rok",
   "settings.documentNumbering.year.short.title": "Krátký rok",

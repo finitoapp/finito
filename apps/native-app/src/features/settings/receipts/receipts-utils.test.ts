@@ -3,7 +3,11 @@ import { Ico } from "@payky/core/modules/legal-entity/legal-entity-types"
 import { NonEmptyString255 } from "@payky/core/modules/shared/schema"
 import { describe, expect, test } from "vitest"
 import {
+  appendFooterLine,
   documentsSwitchStep,
+  footerCounts,
+  footerSummary,
+  formatChangeStartsNewSeries,
   initialPremisesChoice,
   paperLines,
   premisesOffered,
@@ -134,5 +138,35 @@ describe("paperLines", () => {
         large: false,
       },
     ])
+  })
+})
+
+describe("the footer's screen", () => {
+  test("counts a draft's lines and characters, none for an empty one", () => {
+    expect(footerCounts("")).toEqual({ lines: 0, characters: 0 })
+    expect(footerCounts("Děkujeme!\nWi-Fi: lipa")).toEqual({
+      lines: 2,
+      characters: 21,
+    })
+  })
+
+  test("appends a line under the text, or as the text when there is none", () => {
+    expect(appendFooterLine("  ", "Wi-Fi: ")).toBe("Wi-Fi: ")
+    expect(appendFooterLine("Děkujeme!\n\n", "www.")).toBe("Děkujeme!\nwww.")
+  })
+
+  test("sums a footer up by its first line with text", () => {
+    expect(footerSummary(null)).toBeNull()
+    expect(footerSummary("\n  Děkujeme!  \nWi-Fi")).toBe("Děkujeme!")
+  })
+})
+
+describe("formatChangeStartsNewSeries", () => {
+  test("asks once a code has numbered in the current period", () => {
+    expect(formatChangeStartsNewSeries([])).toBe(false)
+    expect(formatChangeStartsNewSeries([{ lastSerial: null }])).toBe(false)
+    expect(
+      formatChangeStartsNewSeries([{ lastSerial: null }, { lastSerial: 3 }])
+    ).toBe(true)
   })
 })
