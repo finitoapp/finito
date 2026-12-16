@@ -29,6 +29,7 @@ import { createEvoluTest } from "../../testing/evolu.ts"
 import { evoluTestDeps } from "../../testing/evolu-deps.ts"
 import { saveCardSwitchioAccount } from "../account/account-actions.ts"
 import { createCardSwitchioAccountId } from "../account/account-utils.ts"
+import { accountTransactionsByAccountQuery } from "../account-transaction/account-transaction-queries.ts"
 import { closeCardSwitchioBatch } from "../card-switchio-closure/card-switchio-closure-actions.ts"
 import {
   createPayment,
@@ -272,6 +273,25 @@ describe("refund to the card through SwitchioPay", () => {
     await expect(
       t.run.deps.evolu.loadQuery(refundCorrectionFactsQuery(refund.id))
     ).resolves.toMatchObject([{ issuesCorrection: sqliteTrue }])
+  }, 15_000)
+
+  test("a refund to the card names the money the terminal took back (refund/0016)", async () => {
+    await using t = await setup({ answers: [approvedRefund] })
+    await t.run.orThrow(
+      startCardSwitchioRefund({
+        paymentId: t.paymentId,
+        deviceId: t.deviceId,
+        amount: NonNegativeInteger(10_000),
+      })
+    )
+    const [refund] = await t.refunds()
+
+    const movements = await t.run.deps.evolu.loadQuery(
+      accountTransactionsByAccountQuery(accountId, 10)
+    )
+    expect(movements.filter((row) => row.amount < 0)).toMatchObject([
+      { amount: -10_000, refundId: refund?.id },
+    ])
   }, 15_000)
 
   test("refunds the tip on its own, under the tip's one id", async () => {

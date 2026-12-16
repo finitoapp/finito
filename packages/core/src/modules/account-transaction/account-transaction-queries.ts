@@ -197,10 +197,25 @@ export const accountTransactionsQuery = cacheQuery(
             .onRef("accountTransactionPurpose.id", "=", "accountTransaction.id")
             .on("accountTransactionPurpose.isDeleted", "is not", sqliteTrue)
         )
+        // The refund that took the money out (refund/0016): one at most.
+        .leftJoin("refund", (join) =>
+          join
+            .onRef("refund.accountTransactionId", "=", "accountTransaction.id")
+            .on("refund.isDeleted", "is not", sqliteTrue)
+        )
+        .leftJoin("paymentNumber as refundPaymentNumber", (join) =>
+          join
+            .onRef("refundPaymentNumber.id", "=", "refund.paymentId")
+            .on("refundPaymentNumber.isDeleted", "is not", sqliteTrue)
+        )
         .select([
           "accountTransaction.id",
           "accountTransaction.accountId",
           "account.name as accountName",
+          "refund.id as refundId",
+          "refundPaymentNumber.serialNumber as refundPaymentSerialNumber",
+          "refundPaymentNumber.codeIndex as refundPaymentCodeIndex",
+          "refundPaymentNumber.date as refundPaymentNumberDate",
           "accountTransaction.kind",
           "accountTransaction.amount",
           "accountTransaction.currency",
@@ -462,6 +477,48 @@ export const accountTransactionDetailQuery = cacheQuery(
                 currency: KyselyNotNull
               }>()
           ).as("payments"),
+          // The refund that took the money out (refund/0016).
+          evoluJsonArrayFrom(
+            eb
+              .selectFrom("refund")
+              .innerJoin("payment", "payment.id", "refund.paymentId")
+              .leftJoin("bill", (join) =>
+                join
+                  .onRef("bill.id", "=", "payment.billId")
+                  .on("bill.isDeleted", "is not", sqliteTrue)
+              )
+              .leftJoin("paymentNumber", (join) =>
+                join
+                  .onRef("paymentNumber.id", "=", "payment.id")
+                  .on("paymentNumber.isDeleted", "is not", sqliteTrue)
+              )
+              .select([
+                "refund.id as refundId",
+                "refund.paymentId",
+                "refund.amount",
+                "refund.currency",
+                "refund.isTip",
+                "bill.label as billLabel",
+                "bill.displayNumber as billDisplayNumber",
+                "paymentNumber.serialNumber as paymentSerialNumber",
+                "paymentNumber.codeIndex as paymentCodeIndex",
+                "paymentNumber.date as paymentNumberDate",
+              ])
+              .whereRef(
+                "refund.accountTransactionId",
+                "=",
+                "accountTransaction.id"
+              )
+              .where("refund.isDeleted", "is not", sqliteTrue)
+              .where("refund.paymentId", "is not", null)
+              .where("refund.amount", "is not", null)
+              .where("refund.currency", "is not", null)
+              .$narrowType<{
+                paymentId: KyselyNotNull
+                amount: KyselyNotNull
+                currency: KyselyNotNull
+              }>()
+          ).as("refunds"),
           evoluJsonArrayFrom(
             eb
               .selectFrom("accountTransactionSource as source")

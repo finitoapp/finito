@@ -93,6 +93,7 @@ export const skCommon = {
   "activity.transactions.pairing.manual": "Platba {payment} · ručne",
   "activity.transactions.pairing.notSale": "Nie je predaj · {purpose}",
   "activity.transactions.pairing.pairWith": "Spárovať s {payment}",
+  "activity.transactions.pairing.refund": "Vratka · {payment}",
   "activity.transactions.pairing.sameAmount": "rovnaká suma",
   "activity.transactions.pairing.title": "Ktorá platba to je?",
   "activity.transactions.pairing.transfer": "Prevod medzi účtami",

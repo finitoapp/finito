@@ -16,6 +16,7 @@ import type { Href } from "expo-router"
 import { useLocalSearchParams } from "expo-router"
 import ArrowUpRight from "lucide-react-native/icons/arrow-up-right"
 import Receipt from "lucide-react-native/icons/receipt"
+import Undo2 from "lucide-react-native/icons/undo-2"
 import { Suspense } from "react"
 import { Text, XStack } from "tamagui"
 import { DetailRow } from "../../components/detail-row.tsx"
@@ -72,8 +73,9 @@ const withdrawalHref = (
  * `/activity/transactions/[transactionId]`: one movement on an account
  * (navigation/0020), with what its kind records (IBAN symbols, the
  * on-chain exit, the Lightning invoice, the Cashu mint), the payments it
- * pays and the withdrawal it made, each opening its own screen, and the
- * identifiers under Technical details, as the payment detail keeps them.
+ * pays, the refund that took it out (refund/0016) and the withdrawal it
+ * made, each opening its own screen, and the identifiers under Technical
+ * details, as the payment detail keeps them.
  */
 export function TransactionDetailPage() {
   const { t } = useTranslation()
@@ -292,7 +294,9 @@ function AccountTransactionDetail({
         />
       ) : null}
 
-      {row.payments.length === 0 && withdrawal === null ? null : (
+      {row.payments.length === 0 &&
+      row.refunds.length === 0 &&
+      withdrawal === null ? null : (
         <VerticalNav
           title={t("settings.accountTransactions.detail.linked")}
           items={[
@@ -309,6 +313,30 @@ function AccountTransactionDetail({
                 accessibilityLabel: `${title}, ${amount}`,
                 icon: <Icon icon={Receipt} color="muted-foreground" />,
                 label: title,
+                action: <LinkedAmount amount={amount} />,
+              }
+            }),
+            ...row.refunds.map((refund) => {
+              const label = t("activity.transactions.pairing.refund", {
+                payment: resolvePaymentTitle(refund, t),
+              })
+              const amount = formatMoney(
+                { value: refund.amount, currency: refund.currency },
+                locale
+              )
+              return {
+                id: refund.refundId,
+                kind: "link" as const,
+                href: {
+                  pathname: "/activity/[paymentId]/refunds/[refundId]",
+                  params: {
+                    paymentId: refund.paymentId,
+                    refundId: refund.refundId,
+                  },
+                } satisfies Href,
+                accessibilityLabel: `${label}, ${amount}`,
+                icon: <Icon icon={Undo2} color="muted-foreground" />,
+                label,
                 action: <LinkedAmount amount={amount} />,
               }
             }),

@@ -276,6 +276,7 @@ const upsertRecordedRefundRows = (
       method: refund.method,
       refundedAt: refund.refundedAt,
       ...(refund.isTip ? { isTip: sqliteTrue } : {}),
+      accountTransactionId: refund.cash?.transaction.id ?? null,
       issuesCorrection: sqliteTrue,
       isDeleted: sqliteFalse,
     },

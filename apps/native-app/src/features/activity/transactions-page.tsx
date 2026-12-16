@@ -69,13 +69,22 @@ type TransactionRow = InferRow<ReturnType<typeof accountTransactionsQuery>>
 
 /**
  * What a movement is paired with (navigation/0020): its payment and whether
- * staff or a job paired it, a withdrawal, a transfer, money marked as no
+ * staff or a job paired it, the refund that took it out (refund/0016), a
+ * withdrawal, a transfer, money marked as no
  * sale, or nothing yet: incoming money no payment claims.
  */
 export const pairingOf = (
   row: Pick<
     TransactionRow,
-    "amount" | "claims" | "purpose" | "isWithdrawal" | "internalTransferGroupId"
+    | "amount"
+    | "claims"
+    | "purpose"
+    | "isWithdrawal"
+    | "internalTransferGroupId"
+    | "refundId"
+    | "refundPaymentSerialNumber"
+    | "refundPaymentCodeIndex"
+    | "refundPaymentNumberDate"
   >,
   t: Translate
 ): { readonly label: string; readonly unpaired: boolean } => {
@@ -97,6 +106,20 @@ export const pairingOf = (
                 }),
         }
       ),
+      unpaired: false,
+    }
+  if (row.refundId !== null)
+    return {
+      label: t("activity.transactions.pairing.refund", {
+        payment:
+          row.refundPaymentSerialNumber === null
+            ? t("paymentHistory.payment")
+            : formatPaymentNumber({
+                date: row.refundPaymentNumberDate,
+                codeIndex: row.refundPaymentCodeIndex,
+                serialNumber: row.refundPaymentSerialNumber,
+              }),
+      }),
       unpaired: false,
     }
   if (row.purpose !== null)

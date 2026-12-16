@@ -93,6 +93,7 @@ export const csCommon = {
   "activity.transactions.pairing.manual": "Platba {payment} · ručně",
   "activity.transactions.pairing.notSale": "Není prodej · {purpose}",
   "activity.transactions.pairing.pairWith": "Spárovat s {payment}",
+  "activity.transactions.pairing.refund": "Vratka · {payment}",
   "activity.transactions.pairing.sameAmount": "stejná částka",
   "activity.transactions.pairing.title": "Která platba to je?",
   "activity.transactions.pairing.transfer": "Převod mezi účty",

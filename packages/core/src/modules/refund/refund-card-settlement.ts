@@ -174,6 +174,7 @@ export const upsertCardRefundRows = (
       method: refund.terminal.method,
       refundedAt,
       ...(refund.isTip === sqliteTrue ? { isTip: sqliteTrue } : {}),
+      accountTransactionId: refund.accountTransactionId,
       issuesCorrection: sqliteTrue,
       isDeleted: sqliteFalse,
     },

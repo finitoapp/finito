@@ -2,6 +2,7 @@ import type { IndexesConfig } from "@evolu/common/local-first"
 
 import { z } from "zod"
 import { AccountId } from "../account/account-types.ts"
+import { AccountTransactionId } from "../account-transaction/account-transaction-types.ts"
 import { ClosingId } from "../closing/closing-types.ts"
 import { DeviceId } from "../device/device-types.ts"
 import { PaymentId } from "../payment/payment-types.ts"
@@ -39,6 +40,13 @@ export const refund = {
    * truth.
    */
   closingId: ClosingId.nullable(),
+  /**
+   * The money movement the refund took out of an account (refund/0016): the
+   * cash out of the drawer, or what the card terminal or Qerko took back.
+   * `null` for a refund given back outside the app, and for one written
+   * before the column existed.
+   */
+  accountTransactionId: AccountTransactionId.nullable(),
 } as const
 
 /**
@@ -186,6 +194,10 @@ export const cardSwitchioRefundAttempt = {
 export const refundIndexes = ((create) => [
   create("refund_paymentId").on("refund").column("paymentId"),
   create("refund_deviceId").on("refund").column("deviceId"),
+  // A movement's screen finds its refund (refund/0016).
+  create("refund_accountTransactionId")
+    .on("refund")
+    .column("accountTransactionId"),
   // The sales statistics count a refund on the day it was paid out.
   create("refund_refundedAt").on("refund").column("refundedAt"),
   // What no closing took yet, from the opening on (closing/0009).

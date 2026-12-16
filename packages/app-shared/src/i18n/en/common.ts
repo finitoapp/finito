@@ -92,6 +92,7 @@ export const enCommon = {
   "activity.transactions.pairing.manual": "Payment {payment} · by hand",
   "activity.transactions.pairing.notSale": "Not a sale · {purpose}",
   "activity.transactions.pairing.pairWith": "Pair with {payment}",
+  "activity.transactions.pairing.refund": "Refund · {payment}",
   "activity.transactions.pairing.sameAmount": "same amount",
   "activity.transactions.pairing.title": "Which payment is it?",
   "activity.transactions.pairing.transfer": "Transfer between accounts",
