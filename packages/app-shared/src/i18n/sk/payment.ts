@@ -137,6 +137,7 @@ export const skPayment = {
   "paymentDetail.taxDocument.outsideApp":
     "Aplikácia tento doklad vystaviť nevie. Vystavte ho mimo aplikácie.",
   "paymentDetail.taxDocument.print": "Vytlačiť",
+  "paymentDetail.taxDocument.printReceipt": "Tlač účtenky",
   "paymentDetail.taxDocument.printFailed":
     "Doklad sa nevytlačil. Skontrolujte tlačiareň v Nastaveniach.",
   "paymentDetail.taxDocument.printInBrowser": "Vytlačiť alebo uložiť PDF",

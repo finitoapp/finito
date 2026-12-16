@@ -86,6 +86,8 @@ export const taxDocumentIndexes = ((create) => [
   create("taxDocument_replacedDocumentId_isDeleted")
     .on("taxDocument")
     .columns(["replacedDocumentId", "isDeleted"]),
+  // Activity's Documents tab lists them newest first (navigation/0020).
+  create("taxDocument_createdAt").on("taxDocument").column("createdAt"),
   create("taxDocumentInput_paymentId")
     .on("taxDocumentInput")
     .column("paymentId"),

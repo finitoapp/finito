@@ -22,6 +22,7 @@ import type { ItemId } from "../item/item-types.ts"
 import { VatNumber } from "../legal-entity/legal-entity-types.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import type { RefundId } from "../refund/refund-types.ts"
+import { NumberingCodeIndex } from "../shared/numbering.ts"
 import {
   NonEmptyString255,
   NonNegativeInteger,
@@ -33,6 +34,7 @@ import type {
   CorrectiveDocumentContent,
   GivenBuyer,
   NamedItem,
+  TaxDocumentContent,
   TaxDocumentId,
   TaxDocumentInput,
 } from "./tax-document-types.ts"
@@ -44,7 +46,10 @@ import {
   derivePaymentDocumentsView,
   documentEetCode,
   documentMarksAt,
+  documentSeriesRanges,
+  documentTotal,
   draftTaxDocumentReplacing,
+  issuedDocumentOf,
   issueHereFrom,
   itemsToName,
   offersIssueHere,
@@ -54,9 +59,11 @@ import {
   registeredBuyer,
   soleStandingReceiptWithoutBuyer,
   standingDocumentRows,
+  summarizeDocumentsVat,
   surplusCorrectionIds,
   TaxDocumentContentJson,
   TaxDocumentInputJson,
+  type TaxDocumentOfPayment,
   toPaymentDocumentFacts,
 } from "./tax-document-utils.ts"
 
@@ -1126,10 +1133,15 @@ describe("derivePaymentDocumentsView", () => {
     ).toMatchObject({
       type: "issued",
       documents: [
-        { content: { number: "K7QM-2027-000042" }, isCancellable: false },
+        {
+          content: { number: "K7QM-2027-000042" },
+          isCancellable: false,
+          isStanding: true,
+        },
         {
           content: { number: "B2XR-2027-000007" },
           isCancellable: false,
+          isStanding: false,
           corrections: [
             {
               content: { number: "B2XR-2027-000008", reason: "duplicate" },
@@ -1569,11 +1581,13 @@ describe("derivePaymentDocumentsView: a tax document after a receipt without a b
           content: { number: "K7QM-2027-000041" },
           replacedByNumber: "K7QM-2027-000047",
           isCancellable: false,
+          isStanding: false,
         },
         {
           content: { number: "K7QM-2027-000047" },
           replacedByNumber: null,
           isCancellable: false,
+          isStanding: true,
         },
       ],
       standingDocuments: 1,
@@ -1764,6 +1778,159 @@ describe("documentEetCode", () => {
         sale(null, "pok-unnamed"),
       ])
     ).toBeNull()
+  })
+})
+
+describe("issuedDocumentOf", () => {
+  const refundId = createIdFromString<"Refund">("refund") as RefundId
+  const sales = [
+    {
+      accountTransactionId: testTransactionId("card"),
+      extraFrom: null,
+      pok: "pok-sale",
+    },
+  ]
+  const reversals = [{ refundId, pok: "pok-reversal" }]
+
+  test("reads a sale under its sale's code and a correction under its refund's reversal", () => {
+    expect(issuedDocumentOf(payersDocument, sales, reversals)).toMatchObject({
+      id: payersDocument.id,
+      eetCode: "pok-sale",
+    })
+    expect(
+      issuedDocumentOf(
+        testIssuedDocumentRow(testCorrectiveDocumentContent(), testPhone, {
+          refundId,
+        }),
+        sales,
+        reversals
+      )
+    ).toMatchObject({ eetCode: "pok-reversal" })
+  })
+
+  test("is null for a content this version cannot read", () => {
+    expect(
+      issuedDocumentOf(
+        { ...payersDocument, contentJson: "{" },
+        sales,
+        reversals
+      )
+    ).toBeNull()
+  })
+})
+
+describe("documentTotal", () => {
+  test("is a sale's goods and a correction's negative difference", () => {
+    const sale = testDocumentContent()
+    const correction = testCorrectiveDocumentContent()
+    expect(documentTotal(sale)).toBe(sale.goodsTotal)
+    expect(documentTotal(correction)).toBe(correction.total)
+    expect(correction.total).toBeLessThan(0)
+  })
+})
+
+describe("summarizeDocumentsVat", () => {
+  const listed = (
+    content: TaxDocumentContent,
+    rest: Partial<
+      Pick<
+        TaxDocumentOfPayment,
+        "originalDocumentId" | "replacedDocumentId" | "refundId"
+      >
+    > = {}
+  ) => ({
+    id: testDocumentId(content.number),
+    refundId: null,
+    originalDocumentId: null,
+    replacedDocumentId: null,
+    ...rest,
+    content,
+  })
+
+  test("sums each rate over the sales and their corrections, highest rate first, and the tips and rounding outside them", () => {
+    const sale = testDocumentContent({ tip: 1_000, rounding: 50 })
+    const correction = testCorrectiveDocumentContent()
+    const summary = summarizeDocumentsVat([
+      listed(sale),
+      listed({ ...sale, number: "K7QM-2027-000043" }),
+      listed(correction, {
+        refundId: createIdFromString<"Refund">("refund") as RefundId,
+      }),
+    ])
+    const rateOf = (percentage: number) =>
+      sale.recap.find((row) => row.ratePercentage === percentage)
+    expect(summary.rates.map((rate) => rate.ratePercentage)).toEqual([
+      2100, 1200,
+    ])
+    expect(summary.rates[1]).toEqual({
+      ratePercentage: 1200,
+      base: 2 * (rateOf(1200)?.base ?? 0) - 4_018,
+      tax: 2 * (rateOf(1200)?.tax ?? 0) - 482,
+    })
+    expect(summary.outside).toBe(2_100)
+  })
+
+  test("leaves out the tip and rounding of a sale another listed document cancelled or replaced", () => {
+    const sale = testDocumentContent({ tip: 1_000, rounding: 50 })
+    const duplicate = testDocumentContent({
+      number: "K7QM-2027-000043",
+      tip: 1_000,
+      rounding: 50,
+    })
+    const replacement = testDocumentContent({
+      number: "K7QM-2027-000044",
+      tip: 1_000,
+      rounding: 50,
+    })
+    const cancel = testCorrectiveDocumentContent({
+      number: "K7QM-2027-000045",
+      originalNumber: duplicate.number,
+      reason: "duplicate",
+      refundMethod: null,
+    })
+    expect(
+      summarizeDocumentsVat([
+        listed(sale),
+        listed(duplicate),
+        listed(cancel, {
+          originalDocumentId: testDocumentId(duplicate.number),
+        }),
+        listed(replacement, {
+          replacedDocumentId: testDocumentId(sale.number),
+        }),
+      ]).outside
+    ).toBe(1_050)
+  })
+})
+
+describe("documentSeriesRanges", () => {
+  const document = (serial: number, codeIndex: number | null = 1) => ({
+    deviceId: "till",
+    year: 2027,
+    codeIndex: codeIndex === null ? null : NumberingCodeIndex(codeIndex),
+    period: codeIndex === null ? null : "2027",
+    serial,
+  })
+
+  test("names each series by its code and counts the serials none of its documents holds", () => {
+    expect(
+      documentSeriesRanges([
+        document(301),
+        document(302),
+        document(305),
+        document(61, 2),
+        document(62, 2),
+      ])
+    ).toEqual([
+      { label: "A", first: 301, last: 305, missing: 2 },
+      { label: "B", first: 61, last: 62, missing: 0 },
+    ])
+  })
+
+  test("names a series numbered before codes by its year", () => {
+    expect(documentSeriesRanges([document(7, null)])).toEqual([
+      { label: "2027", first: 7, last: 7, missing: 0 },
+    ])
   })
 })
 

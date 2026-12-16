@@ -7,39 +7,44 @@ import type { AccountKind } from "@payky/core/modules/account/account-types"
 import { accountTransactionDetailQuery } from "@payky/core/modules/account-transaction/account-transaction-queries"
 import { AccountTransactionId } from "@payky/core/modules/account-transaction/account-transaction-types"
 import { deriveAccountTransactionFee } from "@payky/core/modules/account-transaction/account-transaction-utils"
-import { Integer, type SyncSource } from "@payky/core/modules/shared/schema"
+import {
+  FiatCurrencySchema,
+  Integer,
+  type SyncSource,
+} from "@payky/core/modules/shared/schema"
 import type { Href } from "expo-router"
 import { useLocalSearchParams } from "expo-router"
 import ArrowUpRight from "lucide-react-native/icons/arrow-up-right"
 import Receipt from "lucide-react-native/icons/receipt"
 import { Suspense } from "react"
 import { Text, XStack } from "tamagui"
-import { DetailRow } from "../../../components/detail-row.tsx"
-import { FadeHeader } from "../../../components/fade-header.tsx"
-import { LoadingView } from "../../../components/loading-view.tsx"
-import { NotFoundCard } from "../../../components/not-found-card.tsx"
-import { Screen } from "../../../components/screen.tsx"
+import { DetailRow } from "../../components/detail-row.tsx"
+import { FadeHeader } from "../../components/fade-header.tsx"
+import { LoadingView } from "../../components/loading-view.tsx"
+import { NotFoundCard } from "../../components/not-found-card.tsx"
+import { Screen } from "../../components/screen.tsx"
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "../../../components/ui/card.tsx"
+} from "../../components/ui/card.tsx"
 import {
   Collapsible,
   CollapsibleChevron,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "../../../components/ui/collapsible.tsx"
-import { Icon } from "../../../components/ui/icon.tsx"
-import { Separator } from "../../../components/ui/separator.tsx"
-import { VerticalNav } from "../../../components/vertical-nav.tsx"
-import { useEvoluQuery } from "../../../hooks/use-evolu-query.ts"
-import { useLocale, useTranslation } from "../../../hooks/use-translation.ts"
-import { formatMoney } from "../../../lib/format-money.ts"
-import { fontSize, fontWeight } from "../../../theme/tokens.ts"
-import { formatSignedMoney } from "./account-transactions-page.tsx"
+} from "../../components/ui/collapsible.tsx"
+import { Icon } from "../../components/ui/icon.tsx"
+import { Separator } from "../../components/ui/separator.tsx"
+import { VerticalNav } from "../../components/vertical-nav.tsx"
+import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
+import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
+import { formatMoney } from "../../lib/format-money.ts"
+import { fontSize, fontWeight } from "../../theme/tokens.ts"
+import { TransactionPairing } from "./transaction-pairing.tsx"
+import { formatSignedMoney } from "./transactions-page.tsx"
 
 const sourceLabelKeys = {
   auto: "paymentDetail.reconciliation.source.auto",
@@ -64,13 +69,13 @@ const withdrawalHref = (
       : null
 
 /**
- * `/settings/payment-accounts/[accountId]/transactions/[transactionId]`: one
- * movement on an account, with what its kind records (IBAN symbols, the
+ * `/activity/transactions/[transactionId]`: one movement on an account
+ * (navigation/0020), with what its kind records (IBAN symbols, the
  * on-chain exit, the Lightning invoice, the Cashu mint), the payments it
  * pays and the withdrawal it made, each opening its own screen, and the
  * identifiers under Technical details, as the payment detail keeps them.
  */
-export function AccountTransactionDetailPage() {
+export function TransactionDetailPage() {
   const { t } = useTranslation()
   const { transactionId } = useLocalSearchParams<{ transactionId: string }>()
   const parsed = AccountTransactionId.safeParse(transactionId)
@@ -128,6 +133,14 @@ function AccountTransactionDetail({
     withdrawalAmountSats: row.withdrawalAmountSats,
     lnInvoice: row.lnInvoice,
   })
+  // Incoming money nothing claims: staff mark it as no sale, or pair it by
+  // hand when it is fiat (account/0014), as `isUnpaired` counts it.
+  const unpaired =
+    incoming &&
+    row.payments.length === 0 &&
+    row.withdrawalId === null &&
+    row.internalTransferGroupId === null
+  const pairableCurrency = FiatCurrencySchema.safeParse(row.currency)
   const withdrawal =
     row.withdrawalId === null
       ? null
@@ -268,6 +281,16 @@ function AccountTransactionDetail({
           )}
         </CardContent>
       </Card>
+
+      {unpaired ? (
+        <TransactionPairing
+          transactionId={row.id}
+          amount={row.amount}
+          currency={pairableCurrency.success ? pairableCurrency.data : null}
+          occurredAt={row.occurredAt}
+          purpose={row.purpose}
+        />
+      ) : null}
 
       {row.payments.length === 0 && withdrawal === null ? null : (
         <VerticalNav

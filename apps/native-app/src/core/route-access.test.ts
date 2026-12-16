@@ -89,6 +89,13 @@ describe("native route access", () => {
     expect(requiredPermission("/activity/closings/refund")).toBe("activity")
   })
 
+  it("opens the documents with activity and keeps the account transactions owner-only (navigation/0020)", () => {
+    expect(requiredPermission("/activity/documents")).toBe("activity")
+    expect(requiredPermission("/activity/documents/abc")).toBe("activity")
+    expect(requiredPermission("/activity/transactions")).toBe("admin")
+    expect(requiredPermission("/activity/transactions/abc")).toBe("admin")
+  })
+
   it("matches a dynamic segment and prefers the static sibling", () => {
     expect(requiredPermission("/payment/tip")).toBe("sell")
     expect(requiredPermission("/payment/custom-tip")).toBe("sell")
@@ -156,12 +163,6 @@ describe("native route access", () => {
       requiredPermission("/settings/payment-accounts/iban/moneta-plugin")
     ).toBe("admin")
     expect(requiredPermission("/settings/payment-accounts/spark")).toBe("admin")
-    expect(
-      requiredPermission("/settings/payment-accounts/abc/transactions")
-    ).toBe("admin")
-    expect(
-      requiredPermission("/settings/payment-accounts/abc/transactions/def")
-    ).toBe("admin")
     expect(requiredPermission("/settings/payment-accounts/card-switchio")).toBe(
       "admin"
     )

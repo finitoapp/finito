@@ -138,6 +138,7 @@ export const enPayment = {
   "paymentDetail.taxDocument.outsideApp":
     "This document cannot be issued in the app. Issue it outside the app.",
   "paymentDetail.taxDocument.print": "Print",
+  "paymentDetail.taxDocument.printReceipt": "Print receipt",
   "paymentDetail.taxDocument.printFailed":
     "The document did not print. Check the printer in Settings.",
   "paymentDetail.taxDocument.printInBrowser": "Print or save as PDF",

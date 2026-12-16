@@ -16,7 +16,7 @@ import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
 import { pickDocumentImage } from "../../../platform/pick-document-image"
 import { edge, edgeWidth } from "../../../theme/tokens.ts"
-import { documentImagePreview } from "./document-image-preview.ts"
+import { documentImagePreview } from "../../shared/document-image-preview.ts"
 
 export function DocumentImageField() {
   const { t } = useTranslation()

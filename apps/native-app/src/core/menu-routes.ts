@@ -94,6 +94,8 @@ export const menuRootPaths: ReadonlySet<string> = new Set([
   "/",
   "/activity",
   "/activity/bills",
+  "/activity/documents",
+  "/activity/transactions",
   "/activity/stats",
   "/activity/closings",
   "/reservations",

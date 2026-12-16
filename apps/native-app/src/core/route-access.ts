@@ -17,6 +17,10 @@ export type NativeRoutePath =
   | "/activity"
   | "/activity/bills"
   | "/activity/stats"
+  | "/activity/documents"
+  | "/activity/documents/:documentId"
+  | "/activity/transactions"
+  | "/activity/transactions/:transactionId"
   | "/activity/closings"
   | "/activity/closings/new"
   | "/activity/closings/:closingId"
@@ -103,8 +107,6 @@ export type NativeRoutePath =
   | "/settings/payment-accounts/cashu/mints/new"
   | "/settings/payment-accounts/cashu/mints/:mint"
   | "/settings/payment-accounts/spark"
-  | "/settings/payment-accounts/:accountId/transactions"
-  | "/settings/payment-accounts/:accountId/transactions/:transactionId"
   | "/settings/payment-accounts/card-switchio"
   | "/settings/card-closure"
   | "/settings/card-closure/:closureId"
@@ -144,6 +146,14 @@ export const routeAccess = {
   // preview is a shift lead's, as the card batch closure (access/0011). The
   // takeover asks for `admin` at the press. These static segments stay above
   // `/activity/:paymentId/refund`, as the bill's do.
+  // Finito only, no web route: Activity's Documents tab and a document's
+  // detail, history as the payments; the Transactions tab and one
+  // transaction, owner-only as the payment methods they were once reached
+  // from (navigation/0020). Static segments, above `/activity/:paymentId`.
+  "/activity/documents": "activity",
+  "/activity/documents/:documentId": "activity",
+  "/activity/transactions": "admin",
+  "/activity/transactions/:transactionId": "admin",
   "/activity/closings": "activity",
   "/activity/closings/new": "confirm",
   "/activity/closings/:closingId": "activity",
@@ -297,10 +307,6 @@ export const routeAccess = {
   "/settings/payment-accounts/cashu/mints/:mint": "admin",
   // Like web's `_terminal/settings/payment-accounts/spark` (owner-only).
   "/settings/payment-accounts/spark": "admin",
-  // Finito only: any account's transactions and one of them, owner-only as
-  // the payment methods they are reached from (web has only Spark's list).
-  "/settings/payment-accounts/:accountId/transactions": "admin",
-  "/settings/payment-accounts/:accountId/transactions/:transactionId": "admin",
   // Like web's `_terminal/settings/payment-accounts/card-switchio` (owner-only).
   "/settings/payment-accounts/card-switchio": "admin",
   // Finito only, no web route: closing the terminal's batch is a shift lead's task (access/0011), so it is not under the owner-only payment methods.

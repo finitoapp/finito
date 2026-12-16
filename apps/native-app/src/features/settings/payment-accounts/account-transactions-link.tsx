@@ -1,4 +1,5 @@
 import type { AccountId } from "@payky/core/modules/account/account-types"
+import { router } from "expo-router"
 import ReceiptText from "lucide-react-native/icons/receipt-text"
 import { Icon } from "../../../components/ui/icon.tsx"
 import {
@@ -7,14 +8,23 @@ import {
 } from "../../../components/vertical-nav.tsx"
 import { useTranslation } from "../../../hooks/use-translation.ts"
 
-/** The row a payment account's screen opens the account's transactions with. */
+/**
+ * The row a payment account's screen opens the account's transactions with:
+ * Activity's Transactions tab narrowed to the account (navigation/0020).
+ */
 export const accountTransactionsNavItem = (
   accountId: AccountId,
   label: string
 ) =>
   ({
-    kind: "link",
-    href: `/settings/payment-accounts/${accountId}/transactions`,
+    // A tab's screen, reached from a screen above Settings' root by
+    // dismissing to it, never by a push that would build the tabs again.
+    kind: "button",
+    onPress: () =>
+      router.dismissTo({
+        pathname: "/activity/transactions",
+        params: { account: accountId },
+      }),
     icon: <Icon icon={ReceiptText} color="muted-foreground" />,
     label,
   }) satisfies VerticalNavItem

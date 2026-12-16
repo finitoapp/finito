@@ -14,7 +14,9 @@ export function DocumentPrintoutButton({
 
   return (
     <Button
-      variant="outline"
+      flex={1}
+      size="lg"
+      variant="secondary"
       label={t(
         Platform.OS === "web"
           ? "paymentDetail.taxDocument.printInBrowser"

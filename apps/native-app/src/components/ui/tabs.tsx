@@ -1,7 +1,13 @@
 import { createContext, type ReactNode, useContext, useState } from "react"
 import type { LayoutRectangle } from "react-native"
 import { type GetProps, styled, Text, View } from "tamagui"
-import { edge, fontSize, fontWeight, shape } from "../../theme/tokens.ts"
+import {
+  edge,
+  edgeWidth,
+  fontSize,
+  fontWeight,
+  shape,
+} from "../../theme/tokens.ts"
 import {
   type PressFillColors,
   pressFillClause,
@@ -10,9 +16,12 @@ import {
 } from "./press-fill.tsx"
 
 /**
- * Web `apps/web-app/src/components/ui/tabs.tsx`, horizontal and
- * `variant="default"`, the only form web pages use (`line` and vertical tabs
- * have no user and are not ported).
+ * Web `apps/web-app/src/components/ui/tabs.tsx`, horizontal, in its
+ * `default` and `line` variants (vertical tabs have no user and are not
+ * ported). `line` is a row of text tabs over a rule, the selected one's
+ * label in the ink and underlined, as Activity's (navigation/0020): web's
+ * `data-[variant=line]` classes, the underline in the gold rather than
+ * web's `bg-foreground`, sliding as the pill does.
  *
  * Tailwind mirrored: `Tabs` `flex-col gap-2`; `TabsList` `h-8 rounded-lg
  * p-[3px] bg-muted`; `TabsTrigger` `flex-1 rounded-md border
@@ -108,7 +117,28 @@ const ListFrame = styled(View, {
   p: 3,
   rounded: shape.pill,
   bg: "neutral-soft",
+
+  variants: {
+    variant: {
+      default: {},
+      line: {
+        justify: "flex-start",
+        h: 40,
+        p: 0,
+        gap: 4,
+        rounded: 0,
+        bg: "transparent",
+        borderBottomWidth: edgeWidth,
+        borderBottomColor: "border-subtle",
+      },
+    },
+  } as const,
 })
+
+type TabsVariant = "default" | "line"
+
+/** The list's variant, which its triggers draw by. */
+const VariantContext = createContext<TabsVariant>("default")
 
 /**
  * The track's edge, drawn over it rather than as its border: the pill is
@@ -181,9 +211,23 @@ export function SlidingPill({
   )
 }
 
-export type TabsListProps = GetProps<typeof ListFrame>
+export interface TabsListProps
+  extends Omit<GetProps<typeof ListFrame>, "variant"> {
+  readonly variant?: TabsVariant
+}
 
-export function TabsList({ children, ...frameProps }: TabsListProps) {
+/** The line variant's underline: the bottom 2 dp of the selected trigger. */
+const underlineOf = (layout: LayoutRectangle): LayoutRectangle => ({
+  ...layout,
+  y: layout.y + layout.height - 2,
+  height: 2,
+})
+
+export function TabsList({
+  children,
+  variant = "default",
+  ...frameProps
+}: TabsListProps) {
   const tabs = useTabs()
   // Every trigger's last layout, so a switch places the pill at once.
   const [layouts, setLayouts] = useState<ReadonlyMap<string, LayoutRectangle>>(
@@ -197,12 +241,16 @@ export function TabsList({ children, ...frameProps }: TabsListProps) {
     )
   const target = layouts.get(tabs.value)
   return (
-    <ListFrame role="tablist" {...frameProps}>
-      {target === undefined ? null : (
+    <ListFrame role="tablist" variant={variant} {...frameProps}>
+      {target === undefined ? null : variant === "line" ? (
+        <SlidingPill layout={underlineOf(target)} rounded={1} />
+      ) : (
         <SlidingPill layout={target} rounded={shape.pill} />
       )}
-      <TriggerLayoutContext value={report}>{children}</TriggerLayoutContext>
-      <ListEdge aria-hidden />
+      <VariantContext value={variant}>
+        <TriggerLayoutContext value={report}>{children}</TriggerLayoutContext>
+      </VariantContext>
+      {variant === "line" ? null : <ListEdge aria-hidden />}
     </ListFrame>
   )
 }
@@ -242,7 +290,11 @@ const triggerFill = {
   pressed: "button-outline-pressed",
 } as const satisfies PressFillColors
 
-const TriggerText = styled(Text, {
+/**
+ * A trigger's label; exported for a trigger drawing more than its text (a
+ * count beside it), which passes `active` and `line` itself.
+ */
+export const TabsTriggerText = styled(Text, {
   name: "TabsTriggerText",
   fontSize: fontSize.sm,
   lineHeight: fontSize.sm,
@@ -251,6 +303,9 @@ const TriggerText = styled(Text, {
 
   variants: {
     active: { true: { color: "primary-foreground" } },
+    // After `active`, so a selected line tab takes the ink, not the gold's.
+    line: { true: { fontWeight: fontWeight.semibold } },
+    lineActive: { true: { color: "color", fontWeight: fontWeight.bold } },
   } as const,
 })
 
@@ -275,12 +330,13 @@ export function TabsTrigger({
 }: TabsTriggerProps) {
   const tabs = useTabs()
   const report = useContext(TriggerLayoutContext)
+  const line = useContext(VariantContext) === "line"
   const active = tabs.value === value
   const transition = useFastTransition()
   return (
     <TriggerFrame
       disabled={disabled}
-      rounded={shape.pill}
+      rounded={line ? 8 : shape.pill}
       bg={active ? "transparent" : pressFillClause(triggerFill)}
       transition={transition}
       onLayout={(event) => report?.(value, event.nativeEvent.layout)}
@@ -296,12 +352,19 @@ export function TabsTrigger({
       role="tab"
       aria-selected={active}
       aria-disabled={disabled || undefined}
+      // A line tab is as wide as its label, the row starting at the left.
+      {...(line ? { grow: 0, flexBasis: "auto", shrink: 0, px: 14 } : {})}
       {...frameProps}
     >
       {typeof children === "string" ? (
-        <TriggerText active={active} numberOfLines={1}>
+        <TabsTriggerText
+          active={active && !line}
+          line={line}
+          lineActive={active && line}
+          numberOfLines={1}
+        >
           {children}
-        </TriggerText>
+        </TabsTriggerText>
       ) : (
         children
       )}
@@ -320,7 +383,10 @@ export function TabsContent({
   const tabs = useTabs()
   if (tabs.value !== value) return null
   return (
-    <View role="tabpanel" flex={1}>
+    // web's `flex-1`, but grown from its content: React Native's `flex: 1`
+    // starts from nothing and shrank the panel to nothing in a column of no
+    // set height (the statistics' columns on a desk).
+    <View role="tabpanel" grow={1}>
       {children}
     </View>
   )

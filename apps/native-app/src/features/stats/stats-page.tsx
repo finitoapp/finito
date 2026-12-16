@@ -16,6 +16,7 @@ import { PulseDot } from "../../components/pulse-dot.tsx"
 import { Screen } from "../../components/screen.tsx"
 import { Icon } from "../../components/ui/icon.tsx"
 import { Skeleton } from "../../components/ui/skeleton.tsx"
+import { useWideWindow } from "../../components/web-column.tsx"
 import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { edge } from "../../theme/tokens.ts"
@@ -50,20 +51,36 @@ export function StatsPage() {
   const search = StatsSearchSchema.parse(params)
   const now = useStatsNow()
   const period = statsPeriodFromSearch(search, now)
+  const wide = useWideWindow()
+  const selector = (
+    <PeriodSelector
+      period={period}
+      onChange={(next: StatsSearch) => {
+        router.setParams({
+          period: next.period,
+          from: next.from,
+          to: next.to,
+        })
+      }}
+    />
+  )
 
   return (
     <Screen>
-      <PeriodSelector
-        period={period}
-        onChange={(next: StatsSearch) => {
-          router.setParams({
-            period: next.period,
-            from: next.from,
-            to: next.to,
-          })
-        }}
-      />
-      <PeriodSummary period={period} now={now} />
+      {wide ? (
+        // A desk's toolbar: the period beside what it covers.
+        <XStack gap="4" items="flex-start">
+          <YStack w={560}>{selector}</YStack>
+          <YStack flex={1} minW={0} pt="1.5">
+            <PeriodSummary period={period} now={now} />
+          </YStack>
+        </XStack>
+      ) : (
+        <>
+          {selector}
+          <PeriodSummary period={period} now={now} />
+        </>
+      )}
       <Suspense fallback={<StatsSkeleton />}>
         <PeriodStats period={period} now={now} />
       </Suspense>
@@ -131,6 +148,7 @@ function PeriodStats({
   const [settings] = useEvoluQuery(settingsQuery).data
   const { t } = useTranslation()
   const stats = useSalesStats(period, now)
+  const wide = useWideWindow()
 
   // Not tied to the period, so it shows on an empty one too.
   const openBills = (
@@ -154,29 +172,67 @@ function PeriodStats({
   }
 
   const [primary] = stats.kpis
+  const kpis = (
+    <KpiTiles kpis={stats.kpis} comparisonKpis={stats.comparisonKpis} />
+  )
+  const cash = <ExpectedCashSummary cash={stats.cash} />
+  const chart =
+    primary === undefined ? null : (
+      <RevenueChart
+        hourRows={stats.hourRows}
+        comparisonHourRows={stats.comparisonWholeHourRows}
+        ranges={stats.ranges}
+        currency={primary.currency}
+        now={now}
+      />
+    )
+  const methods = <MethodBreakdown methods={stats.methods} kpis={stats.kpis} />
+  const topSales = <TopSales stats={stats} />
+  const devices = <DeviceBreakdown stats={stats} />
+  const heatmap =
+    primary === undefined ? null : (
+      <SalesHeatmap stats={stats} currency={primary.currency} />
+    )
+  const signals = <Signals stats={stats} />
+  const vat = <VatRecap stats={stats} />
+
+  if (wide) {
+    // A desk (navigation/0020): the figures in one row, then the time and
+    // the goods on the left and the money's breakdowns in a column beside.
+    return (
+      <>
+        {kpis}
+        <XStack gap="4" items="flex-start">
+          <YStack flex={2} minW={0} gap="4">
+            {chart}
+            {heatmap}
+            {topSales}
+          </YStack>
+          <YStack flex={1} minW={0} gap="4">
+            {openBills}
+            {cash}
+            {methods}
+            {devices}
+            {signals}
+            {vat}
+          </YStack>
+        </XStack>
+      </>
+    )
+  }
 
   return (
     <>
-      <KpiTiles kpis={stats.kpis} comparisonKpis={stats.comparisonKpis} />
+      {kpis}
       {openBills}
-      <ExpectedCashSummary cash={stats.cash} />
-      {primary === undefined ? null : (
-        <RevenueChart
-          hourRows={stats.hourRows}
-          comparisonHourRows={stats.comparisonWholeHourRows}
-          ranges={stats.ranges}
-          currency={primary.currency}
-          now={now}
-        />
-      )}
-      <MethodBreakdown methods={stats.methods} kpis={stats.kpis} />
-      <TopSales stats={stats} />
-      <DeviceBreakdown stats={stats} />
-      {primary === undefined ? null : (
-        <SalesHeatmap stats={stats} currency={primary.currency} />
-      )}
-      <Signals stats={stats} />
-      <VatRecap stats={stats} />
+      {cash}
+      {chart}
+      {methods}
+      {topSales}
+      {devices}
+      {heatmap}
+      {signals}
+      {vat}
     </>
   )
 }

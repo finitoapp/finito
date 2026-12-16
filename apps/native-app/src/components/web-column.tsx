@@ -42,6 +42,13 @@ const fullWidthPaths: ReadonlySet<string> = new Set([
   "/",
   "/bill",
   "/reservations",
+  // Activity's lists, tables on a wide window (navigation/0020).
+  "/activity",
+  "/activity/bills",
+  "/activity/documents",
+  "/activity/transactions",
+  "/activity/closings",
+  "/activity/stats",
 ])
 
 /**

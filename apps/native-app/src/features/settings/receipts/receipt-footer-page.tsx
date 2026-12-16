@@ -26,8 +26,9 @@ import {
 } from "../../../hooks/use-evolu-query.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
-import { ReceiptPreview } from "./receipt-preview.tsx"
-import { appendFooterLine, footerCounts, paperLines } from "./receipts-utils.ts"
+import { paperLines } from "../../shared/paper-lines.ts"
+import { ReceiptPreview } from "../../shared/receipt-preview.tsx"
+import { appendFooterLine, footerCounts } from "./receipts-utils.ts"
 import { sampleReceiptQueries, useSampleReceipt } from "./use-sample-receipt.ts"
 
 /** Blank clears the footer; otherwise at most 4 lines and 255 characters. */

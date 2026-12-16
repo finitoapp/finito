@@ -186,6 +186,25 @@ describe("the terminal, home's modes, notifications and nesting (navigation/0004
   })
 })
 
+describe("Activity's documents and transactions (navigation/0020)", () => {
+  it("makes both Activity tabs whose detail opens beside their list", () => {
+    expect(menuPositionOf("/activity/documents")).toEqual({
+      tab: "activity",
+      root: true,
+    })
+    expect(menuPositionOf("/activity/transactions")).toEqual({
+      tab: "activity",
+      root: true,
+    })
+    expect(menuDetailRootOf("/activity/documents/abc")).toBe(
+      "/activity/documents"
+    )
+    expect(menuDetailRootOf("/activity/transactions/abc")).toBe(
+      "/activity/transactions"
+    )
+  })
+})
+
 describe("the website's tab (navigation/0007)", () => {
   it("draws Website between Activity and Notifications only while it is switched on", () => {
     expect(visibleMenuTabs({ websiteEnabled: true })).toEqual([

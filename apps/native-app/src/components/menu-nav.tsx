@@ -1,10 +1,10 @@
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { router } from "expo-router"
 import type { LucideIcon } from "lucide-react-native"
+import ActivityIcon from "lucide-react-native/icons/activity"
 import Bell from "lucide-react-native/icons/bell"
 import Calculator from "lucide-react-native/icons/calculator"
 import CalendarClock from "lucide-react-native/icons/calendar-clock"
-import Clock3 from "lucide-react-native/icons/clock-3"
 import Globe from "lucide-react-native/icons/globe"
 import Settings from "lucide-react-native/icons/settings"
 import Utensils from "lucide-react-native/icons/utensils"
@@ -58,7 +58,7 @@ export const menuSidebarMinWidth = 961
 
 const menuTabFaces = {
   terminal: { icon: Calculator, labelKey: "nav.home" },
-  activity: { icon: Clock3, labelKey: "nav.activity" },
+  activity: { icon: ActivityIcon, labelKey: "nav.activity" },
   reservations: { icon: CalendarClock, labelKey: "nav.reservations" },
   website: { icon: Globe, labelKey: "nav.website" },
   offers: { icon: Utensils, labelKey: "nav.offers" },

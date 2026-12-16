@@ -18,10 +18,11 @@ import { View } from "tamagui"
 import {
   type DetailDialog,
   DetailDialogContext,
+  DetailPanelContext,
 } from "../../core/master-pane.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
 import { isReduceMotionEnabled } from "../../platform/reduce-motion.ts"
-import { shape } from "../../theme/tokens.ts"
+import { edge, shape } from "../../theme/tokens.ts"
 import { CardContext } from "../ui/card.tsx"
 
 /** The scrim under a dialog, as the kit's sheet draws it (`ui/dialog.tsx`). */
@@ -29,6 +30,12 @@ const scrim = "rgba(0,0,0,0.5)"
 
 /** The space a dialog leaves to the edges of the window, at least. */
 const dialogMargin = 24
+
+/**
+ * The space a panel beside a table leaves to the window's edges, and to the
+ * table's card (navigation/0020).
+ */
+export const panelMargin = 16
 
 /** How long a dialog fades and grows in, the kit's `fast` transition. */
 const enterMs = 150
@@ -46,7 +53,9 @@ const heightFallbackMs = 150
  * `root`, and the screens inside read it (`useDetailDialog`): their header
  * closes it, their cards are drawn flat on its fill. It draws the same
  * views around the stack in every case, so the navigator inside stays
- * mounted as the route or the window changes.
+ * mounted as the route or the window changes. A fixed pane beside a table
+ * (`paneWidth`, navigation/0020) is a panel: a card the screen draws on
+ * (`useDetailPanel`), as the mockups' detail beside Activity's tables.
  *
  * It also frames one screen in place of the stack, a detail presented as a
  * transparent modal over the full-window screen it was opened from
@@ -56,12 +65,15 @@ const heightFallbackMs = 150
 export function DetailFrame({
   panes,
   dialogWidth,
+  paneWidth,
   root,
   close: closeTo,
   children,
 }: {
   readonly panes: boolean
   readonly dialogWidth: number | undefined
+  /** The detail pane's fixed width beside its root (`detailPaneWidths`). */
+  readonly paneWidth?: number
   /** The root a dialog closes to. */
   readonly root: string | undefined
   /** How the dialog closes, when not by popping down to `root`; stable. */
@@ -70,6 +82,8 @@ export function DetailFrame({
 }) {
   const { t } = useTranslation()
   const dialog = dialogWidth !== undefined && root !== undefined
+  // A fixed pane beside a table: the detail on a card of its own.
+  const panel = !dialog && panes && paneWidth !== undefined
   const windowHeight = useWindowDimensions().height
   // The focused screen's height; null until it reports it.
   const [height, setHeight] = useState<number | null>(null)
@@ -144,11 +158,22 @@ export function DetailFrame({
         r={dialog ? 0 : undefined}
         b={dialog ? 0 : undefined}
         l={dialog ? 0 : undefined}
-        flex={dialog ? undefined : panes ? 1.12 : 1}
+        flex={
+          dialog || (panes && paneWidth !== undefined)
+            ? undefined
+            : panes
+              ? 1.12
+              : 1
+        }
+        w={dialog || !panes ? undefined : paneWidth}
+        shrink={panes && paneWidth !== undefined ? 0 : undefined}
         minW={0}
         items={dialog ? "center" : undefined}
         justify={dialog ? "center" : undefined}
         p={dialog ? dialogMargin : 0}
+        pt={panel ? panelMargin : undefined}
+        pr={panel ? panelMargin : undefined}
+        pb={panel ? panelMargin : undefined}
       >
         {dialog ? (
           <Animated.View
@@ -189,15 +214,18 @@ export function DetailFrame({
         >
           <View
             flex={1}
-            rounded={dialog ? shape.sheet : 0}
-            overflow={dialog ? "hidden" : undefined}
-            bg={dialog ? "popover" : undefined}
+            rounded={dialog ? shape.sheet : panel ? shape.card : 0}
+            overflow={dialog || panel ? "hidden" : undefined}
+            bg={dialog ? "popover" : panel ? "card" : undefined}
+            {...(panel ? edge("block") : {})}
             role={dialog ? "dialog" : undefined}
             aria-modal={dialog ? true : undefined}
           >
-            <CardContext.Provider flat={dialog}>
-              {children}
-            </CardContext.Provider>
+            <DetailPanelContext value={panel}>
+              <CardContext.Provider flat={dialog}>
+                {children}
+              </CardContext.Provider>
+            </DetailPanelContext>
           </View>
         </Animated.View>
       </View>

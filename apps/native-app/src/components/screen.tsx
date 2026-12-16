@@ -18,7 +18,11 @@ import {
   type ScrollView,
 } from "react-native"
 import { useTheme, View, XStack } from "tamagui"
-import { type DetailDialog, useDetailDialog } from "../core/master-pane.ts"
+import {
+  type DetailDialog,
+  useDetailDialog,
+  useDetailPanel,
+} from "../core/master-pane.ts"
 import { useTranslation } from "../hooks/use-translation.ts"
 import { radius } from "../theme/tokens.ts"
 import { SafeAreaView } from "./safe-area-view.tsx"
@@ -219,6 +223,7 @@ export function Screen({
   const [awayFromBottom, setAwayFromBottom] = useState(false)
   const [keyboardBar, setKeyboardBar] = useState<ReactNode>(null)
   const detailDialog = useDetailDialog()
+  const detailPanel = useDetailPanel()
   const [contentHeight, setContentHeight] = useState<number | null>(null)
   const [dialogHeader, setDialogHeader] = useState<ReactNode>(null)
   const [dialogFooter, setDialogFooter] = useState<ReactNode>(null)
@@ -239,7 +244,11 @@ export function Screen({
       style={{
         flex: 1,
         backgroundColor:
-          detailDialog === null ? theme.background.val : theme.popover.val,
+          detailDialog !== null
+            ? theme.popover.val
+            : detailPanel
+              ? theme.card.val
+              : theme.background.val,
       }}
     >
       {header === undefined ? null : (

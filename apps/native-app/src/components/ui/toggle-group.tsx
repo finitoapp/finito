@@ -111,8 +111,9 @@ const itemFills = {
     pressed: "button-outline-pressed",
   },
   "outline-selected": { rest: "accent", pressed: "accent" },
+  attention: { rest: "warning-10", pressed: "warning-30" },
 } as const satisfies Record<
-  ToggleVariant | "selected" | "outline-selected",
+  ToggleVariant | "selected" | "outline-selected" | "attention",
   PressFillColors
 >
 
@@ -181,6 +182,11 @@ export interface ToggleGroupItemProps
   readonly "aria-label"?: string
   /** Disables this item alone, as web's item `disabled`. */
   readonly disabled?: boolean
+  /**
+   * A filter for what waits on someone (a payment missing its document),
+   * drawn in the amber of what waits while it is not selected. Native only.
+   */
+  readonly attention?: boolean
 }
 
 export function ToggleGroupItem({
@@ -188,6 +194,7 @@ export function ToggleGroupItem({
   children,
   "aria-label": ariaLabel,
   disabled = false,
+  attention = false,
   ...frameProps
 }: ToggleGroupItemProps) {
   const group = useContext(GroupContext)
@@ -200,7 +207,13 @@ export function ToggleGroupItem({
   const outline = group.variant === "outline"
   const fill =
     itemFills[
-      selected ? (outline ? "outline-selected" : "selected") : group.variant
+      selected
+        ? outline
+          ? "outline-selected"
+          : "selected"
+        : attention
+          ? "attention"
+          : group.variant
     ]
   return (
     <ItemFrame
@@ -230,7 +243,11 @@ export function ToggleGroupItem({
         <ItemText
           size={group.size}
           numberOfLines={1}
-          {...(selected && outline ? { color: "accent-text" } : {})}
+          {...(selected && outline
+            ? { color: "accent-text" }
+            : attention && !selected
+              ? { color: "warning" }
+              : {})}
         >
           {children}
         </ItemText>
