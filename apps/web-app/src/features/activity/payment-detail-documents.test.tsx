@@ -69,6 +69,7 @@ const [
   settingsQuery,
   taxRatesQuery,
   devicesQuery,
+  documentPoliciesQuery,
 ] = paymentDocumentsQueries(payment.id)
 
 const state = vi.hoisted(() => ({
@@ -151,6 +152,7 @@ const show = ({
     [settingsQuery, [account.settings]],
     [taxRatesQuery, account.taxRates],
     [devicesQuery, [{ id: testPhone, name: "Owner's phone" }]],
+    [documentPoliciesQuery, account.documentPolicies],
   ])
   return renderToStaticMarkup(
     <PaymentDetailDocuments paymentId={payment.id as PaymentId} />

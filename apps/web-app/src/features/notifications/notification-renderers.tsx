@@ -4,7 +4,12 @@ import type { JobNotificationType } from "@payky/core/background-jobs/notificati
 import { snoozeBackupReminder } from "@payky/core/evolu/device-account"
 import { useNavigate } from "@tanstack/react-router"
 import { useAtomValue } from "jotai"
-import { type LucideIcon, ShieldCheckIcon, StampIcon } from "lucide-react"
+import {
+  type LucideIcon,
+  ReceiptIcon,
+  ShieldCheckIcon,
+  StampIcon,
+} from "lucide-react"
 import { accountAtom } from "@/atoms/account.ts"
 import { deviceEvoluAtom } from "@/atoms/device-evolu.ts"
 
@@ -86,5 +91,12 @@ export const notificationRenderers = {
         },
       ]
     },
+  },
+  // Text only: Payky's Activity has no filter for them (Finito's does).
+  documentsUndecided: {
+    icon: ReceiptIcon,
+    title: "notifications.documentsUndecided.title",
+    description: "notifications.documentsUndecided.description",
+    useActions: () => [],
   },
 } satisfies Record<JobNotificationType, NotificationRenderer>

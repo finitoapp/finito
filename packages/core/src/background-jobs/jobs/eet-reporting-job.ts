@@ -1,12 +1,18 @@
-import { type LockManagerDep, ok, type Run, type Task } from "@evolu/common"
+import {
+  type LockManagerDep,
+  ok,
+  type Run,
+  sqliteTrue,
+  type Task,
+} from "@evolu/common"
 import type { DateDep, EvoluOwnerDep } from "../../deps.ts"
 import type {
   EetApiDep,
   EetDeliveryOutcome,
 } from "../../integrations/eet/eet-client.ts"
+import { settingsQuery } from "../../modules/app-settings/app-settings-queries.ts"
 import type { DeviceId } from "../../modules/device/device-types.ts"
 import {
-  createEetExtraSale,
   createEetReversal,
   createEetSale,
   type DeliverEetReversalError,
@@ -15,7 +21,6 @@ import {
 } from "../../modules/eet/eet-actions.ts"
 import {
   eetCreationTriggerQuery,
-  eetExtraClaimsQuery,
   eetPaymentsToReportQuery,
   eetRefundsToReverseQuery,
   eetReversalsToDeliverQuery,
@@ -24,14 +29,20 @@ import {
 import type { EetReversalId, EetSaleId } from "../../modules/eet/eet-types.ts"
 import {
   calculateEetSettlementValue,
-  deriveDueEetExtraSale,
   EET_PRIORITY_PERIOD_MS,
+  eetReportsPayment,
   getEetReversalStartsAt,
+  getEetSaleStartsAt,
   parseEetDateTime,
 } from "../../modules/eet/eet-utils.ts"
-import type { PaymentId } from "../../modules/payment/payment-types.ts"
+import { legalEntityQuery } from "../../modules/legal-entity/legal-entity-queries.ts"
+import { methodPolicyChangesQuery } from "../../modules/method-policy/method-policy-queries.ts"
 import type { EvoluDep } from "../../modules/shared/evolu-deps.ts"
-import { NonNegativeInteger } from "../../modules/shared/schema.ts"
+import {
+  paymentDocumentDecision,
+  readDocumentInput,
+  settlementClaimsOf,
+} from "../../modules/tax-document/tax-document-utils.ts"
 import type {
   AppBackgroundJob,
   AppBackgroundJobContext,
@@ -192,16 +203,48 @@ class EetReporting {
 
   private async createSales(): Promise<void> {
     const { evolu } = this.run.deps
-    const payments = await evolu.loadQuery(eetPaymentsToReportQuery)
+    const [payments, [legalEntity], [settings], documentPolicies, eetPolicies] =
+      await Promise.all([
+        evolu.loadQuery(eetPaymentsToReportQuery),
+        evolu.loadQuery(legalEntityQuery),
+        evolu.loadQuery(settingsQuery),
+        evolu.loadQuery(methodPolicyChangesQuery("document")),
+        evolu.loadQuery(methodPolicyChangesQuery("eet")),
+      ])
 
     for (const payment of payments) {
       if (this.queue.isDisposed) return
       const recordingDeviceId =
         payment.firstClaimDeviceId ?? payment.paymentDeviceId
       if (recordingDeviceId === null) continue
+      // EET reports a payment that gets a document and that its group's EET
+      // policy at its settlement reports, without waiting for the document
+      // itself (eet/0019). An undecided one stays a candidate until the
+      // answer arrives.
+      // ponytail: a declined payment stays a candidate for good and is
+      // decided again on every pass; mark it in SQL if that ever shows.
+      const input = readDocumentInput(payment.inputJson)
+      const document = paymentDocumentDecision({
+        payment: { ...payment, deviceId: payment.paymentDeviceId },
+        claims: settlementClaimsOf(payment, payment.claims),
+        legalEntity,
+        documentPolicies,
+        settings,
+        input,
+      })
+      if (
+        !eetReportsPayment({
+          document,
+          hasDocument: payment.hasDocument === sqliteTrue,
+          eetPolicies,
+          input,
+        })
+      ) {
+        continue
+      }
       const takeoverAt = this.getTakeoverAt(
         recordingDeviceId,
-        payment.firstClaimedAt
+        getEetSaleStartsAt({ settledAt: payment.firstClaimedAt, input })
       )
       if (takeoverAt !== null) {
         this.wakeUpAt(takeoverAt)
@@ -235,12 +278,8 @@ class EetReporting {
     }
 
     const refunds = await evolu.loadQuery(eetRefundsToReverseQuery)
-    const paymentsWithUnreportedExtra = await this.createExtraSales()
-    if (paymentsWithUnreportedExtra === null) return
-
     for (const refund of refunds) {
       if (this.queue.isDisposed) return
-      if (paymentsWithUnreportedExtra.has(refund.paymentId)) continue
       if (refund.deviceId !== this.run.deps.deviceId) {
         if (refund.saleConfirmedAt === null) continue
         const takeoverAt = this.getTakeoverAt(
@@ -265,63 +304,6 @@ class EetReporting {
         })
       }
     }
-  }
-
-  private async createExtraSales(): Promise<ReadonlySet<PaymentId> | null> {
-    const claims = await this.run.deps.evolu.loadQuery(eetExtraClaimsQuery)
-    const unreported = new Set<PaymentId>()
-
-    for (const paymentClaims of Map.groupBy(
-      claims,
-      ({ paymentId }) => paymentId
-    ).values()) {
-      if (this.queue.isDisposed) return null
-      const [payment] = paymentClaims
-      if (payment === undefined) continue
-      const due = deriveDueEetExtraSale({
-        claims: paymentClaims,
-        amount: payment.paymentAmount,
-        tipAmount: NonNegativeInteger(payment.paymentTipAmount ?? 0),
-        tipOwner: payment.tipOwner,
-        saleSettlementIds: payment.sales.map(
-          ({ accountTransactionId }) => accountTransactionId
-        ),
-        enabledAt: payment.enabledAt,
-        reportedExtra: NonNegativeInteger(payment.reportedExtra ?? 0),
-      })
-      if (due === null) continue
-
-      unreported.add(payment.paymentId)
-      const recordingDeviceId = due.claim.deviceId ?? payment.paymentDeviceId
-      if (recordingDeviceId === null) continue
-      const takeoverAt = this.getTakeoverAt(
-        recordingDeviceId,
-        due.claim.claimedAt
-      )
-      if (takeoverAt !== null) {
-        this.wakeUpAt(takeoverAt)
-        continue
-      }
-      const saleId = await this.run.ok(
-        createEetExtraSale({
-          payment: {
-            id: payment.paymentId,
-            billId: payment.billId,
-            currency: payment.paymentCurrency,
-          },
-          due,
-          deviceId: recordingDeviceId,
-        })
-      )
-      if (saleId === null) continue
-      unreported.delete(payment.paymentId)
-      this.run.deps.console.info("Created EET extra sale.", {
-        paymentId: payment.paymentId,
-        saleId,
-      })
-    }
-
-    return unreported
   }
 
   private async deliverSales(): Promise<void> {

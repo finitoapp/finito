@@ -55,6 +55,7 @@ import {
 } from "../../modules/legal-entity/legal-entity-actions.ts"
 import { Ico } from "../../modules/legal-entity/legal-entity-types.ts"
 import { legalEntityId } from "../../modules/legal-entity/legal-entity-utils.ts"
+import { saveMethodPolicy } from "../../modules/method-policy/method-policy-actions.ts"
 import {
   cancelPayment,
   confirmPaymentPaidDespiteCancellation,
@@ -89,6 +90,7 @@ import {
   TimestampMs,
 } from "../../modules/shared/schema.ts"
 import {
+  answerDocumentQuestion,
   cancelSurplusDocument,
   giveBuyer,
   giveLineRates,
@@ -144,6 +146,7 @@ import {
   TaxDocumentContentJson,
   TaxDocumentInputJson,
   toPaymentDocumentFacts,
+  undecidedPaymentIds,
 } from "../../modules/tax-document/tax-document-utils.ts"
 import {
   createTaxRate,
@@ -170,6 +173,7 @@ import {
 } from "../../testing/tax-documents.ts"
 import type { AppBackgroundJobContext } from "../background-job-types.ts"
 import { cliBackgroundJobs } from "../background-jobs.ts"
+import { createNotificationStore } from "../notifications.ts"
 import {
   createTaxDocumentIssuingJob,
   startTaxDocumentIssuingJob,
@@ -230,19 +234,22 @@ const startJob = async (
     sharedDevice === undefined ? await createTestDeviceAccountDep() : null
   const device = sharedDevice ?? ownDevice
   if (device === null) throw new Error("No device database.")
-  const run = testCreateRun(
-    jobDepsOf(context, {
+  const notifications = createNotificationStore()
+  const run = testCreateRun({
+    ...jobDepsOf(context, {
       deviceId,
       deviceAccount: device.deviceAccount,
       evolu,
       errors,
       seenDue,
-    })
-  )
+    }),
+    notifications: notifications.notifications,
+  })
   const job = await run.ok(createTaxDocumentIssuingJob({ recheckMs }))
 
   return {
     errors,
+    notifications,
     [Symbol.asyncDispose]: async () => {
       await job[Symbol.asyncDispose]()
       await run[Symbol.asyncDispose]()
@@ -263,7 +270,7 @@ const documentsOf = async (context: EetTestContext, paymentId: PaymentId) =>
 
 const switchDocumentsOn = async (
   context: EetTestContext,
-  account: { readonly vatPayer: boolean } = { vatPayer: false }
+  account: Parameters<typeof issueDocuments>[1] = { vatPayer: false }
 ) => {
   await using run = testCreateRun(context.deps)
   await issueDocuments(run, account)
@@ -2853,7 +2860,291 @@ describe("tax document issuing job: another device issues at staff's press", () 
   }, 15_000)
 })
 
+describe("tax document issuing job: staff answers whether a payment gets one", () => {
+  const settledWithoutPolicy = async (context: EetTestContext) => {
+    await switchDocumentsOn(context, { vatPayer: false, documentPolicy: null })
+    const paymentId = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, paymentId)
+    return paymentId
+  }
+
+  const inputOf = async (context: EetTestContext, paymentId: PaymentId) => {
+    const [payment] = await context.deps.evolu.loadQuery(
+      paymentDocumentFactsQuery(paymentId)
+    )
+    return readDocumentInput(payment?.inputJson ?? null)
+  }
+
+  test("a payment of an unset group gets none by itself, and the device that answers yes writes its document at once with the answer", async () => {
+    await using context = await createEetTestContext()
+    const paymentId = await settledWithoutPolicy(context)
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    expect(await documentsOf(context, paymentId)).toEqual([])
+
+    const issued = await runOn(
+      context,
+      phone,
+      answerDocumentQuestion({ paymentId, issue: "yes", eet: "no" })
+    )
+
+    expect(issued).not.toBeNull()
+    expect(await documentsOf(context, paymentId)).toMatchObject([
+      { deviceId: phone, content: { goodsTotal: 6_500 } },
+    ])
+    expect(await inputOf(context, paymentId)).toEqual({
+      deviceId: phone,
+      givenAt: context.clock.date.now().getTime(),
+      lineRates: [],
+      issue: "yes",
+      eet: "no",
+    })
+  }, 15_000)
+
+  test("a no issues nothing and keeps what else the input held, a later yes issues, and an answer after the document writes nothing", async () => {
+    await using context = await createEetTestContext()
+    const paymentId = await settledWithoutPolicy(context)
+    await inputArrivesBySync(
+      context,
+      paymentId,
+      JSON.stringify({
+        deviceId: tablet,
+        lineRates: [],
+        buyerReference: "PO-2027-118",
+      })
+    )
+
+    expect(
+      await runOn(
+        context,
+        phone,
+        answerDocumentQuestion({ paymentId, issue: "no" })
+      )
+    ).toBeNull()
+    await runOn(context, phone, issueDueTaxDocuments())
+    expect(await documentsOf(context, paymentId)).toEqual([])
+    expect(await inputOf(context, paymentId)).toMatchObject({
+      deviceId: phone,
+      issue: "no",
+      buyerReference: "PO-2027-118",
+    })
+
+    await runOn(
+      context,
+      tablet,
+      answerDocumentQuestion({ paymentId, issue: "yes" })
+    )
+    expect(await documentsOf(context, paymentId)).toMatchObject([
+      { deviceId: tablet },
+    ])
+
+    expect(
+      await runOn(
+        context,
+        phone,
+        answerDocumentQuestion({ paymentId, issue: "no" })
+      )
+    ).toBeNull()
+    expect(await inputOf(context, paymentId)).toMatchObject({
+      deviceId: tablet,
+      issue: "yes",
+    })
+  }, 15_000)
+
+  test("an EET answer after the document writes its eet key with its own time and the yes it implies, and leaves the document as it was", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context, { vatPayer: false })
+    const paymentId = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, paymentId)
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    const issued = await documentsOf(context, paymentId)
+    expect(issued).toMatchObject([{ deviceId: context.deviceId }])
+
+    context.clock.advance(5 * 60 * 1000)
+    expect(
+      await runOn(
+        context,
+        phone,
+        answerDocumentQuestion({ paymentId, issue: "yes", eet: "no" })
+      )
+    ).toBeNull()
+
+    expect(await documentsOf(context, paymentId)).toEqual(issued)
+    expect(await inputOf(context, paymentId)).toEqual({
+      deviceId: phone,
+      lineRates: [],
+      issue: "yes",
+      eet: "no",
+      eetGivenAt: context.clock.date.now().getTime(),
+    })
+  }, 15_000)
+
+  test("an EET answer for a payment that gets its document anyway moves no ownership and issues nothing there", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context, { vatPayer: false })
+    const paymentId = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, paymentId)
+
+    // The till owns the document by the group's "always"; the phone answers
+    // EET before the till's document reaches it.
+    context.clock.advance(60 * 1000)
+    expect(
+      await runOn(
+        context,
+        phone,
+        answerDocumentQuestion({ paymentId, issue: "yes", eet: "yes" })
+      )
+    ).toBeNull()
+    await runOn(context, phone, issueDueTaxDocuments())
+
+    expect(await documentsOf(context, paymentId)).toEqual([])
+    expect(await inputOf(context, paymentId)).toEqual({
+      deviceId: context.deviceId,
+      lineRates: [],
+      eet: "yes",
+      eetGivenAt: context.clock.date.now().getTime(),
+    })
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    expect(await documentsOf(context, paymentId)).toMatchObject([
+      { deviceId: context.deviceId },
+    ])
+  }, 15_000)
+
+  test("an EET answer after another device's yes keeps that device the owner and its answer's time", async () => {
+    await using context = await createEetTestContext()
+    const paymentId = await settledWithoutPolicy(context)
+    const tabletAnswer = {
+      deviceId: tablet,
+      givenAt: TimestampMs(context.clock.date.now().getTime()),
+      lineRates: [],
+      issue: "yes" as const,
+    }
+    // The tablet's answer syncs, its document not yet.
+    await inputArrivesBySync(
+      context,
+      paymentId,
+      z.encode(TaxDocumentInputJson, tabletAnswer)
+    )
+
+    context.clock.advance(60 * 1000)
+    expect(
+      await runOn(
+        context,
+        phone,
+        answerDocumentQuestion({ paymentId, issue: "yes", eet: "no" })
+      )
+    ).toBeNull()
+    await runOn(context, phone, issueDueTaxDocuments())
+
+    expect(await documentsOf(context, paymentId)).toEqual([])
+    expect(await inputOf(context, paymentId)).toEqual({
+      ...tabletAnswer,
+      eet: "no",
+      eetGivenAt: context.clock.date.now().getTime(),
+    })
+  }, 15_000)
+
+  test("an answer over an input this app cannot read leaves it as it was and issues nothing", async () => {
+    await using context = await createEetTestContext()
+    const paymentId = await settledWithoutPolicy(context)
+    const unreadable = JSON.stringify({ deviceId: tablet, lineRates: "?" })
+    await inputArrivesBySync(context, paymentId, unreadable)
+
+    const answered = await resultOn(
+      context,
+      phone,
+      answerDocumentQuestion({ paymentId, issue: "yes" })
+    )
+
+    expect(answered).toMatchObject({
+      ok: false,
+      error: { type: "UnreadableDocumentInput", paymentId },
+    })
+    expect(await documentsOf(context, paymentId)).toEqual([])
+    const [payment] = await context.deps.evolu.loadQuery(
+      paymentDocumentFactsQuery(paymentId)
+    )
+    expect(payment?.inputJson).toBe(unreadable)
+  }, 15_000)
+
+  test("the job raises the count of undecided payments as a notification and clears it once each is answered, which a policy saved after their settlement does not do", async () => {
+    await using context = await createEetTestContext()
+    const answered = await settledWithoutPolicy(context)
+    const declinedByPolicy = await createTestPayment(context, { amount: 4_200 })
+    await settleInCash(context, declinedByPolicy)
+    await using till = await startJob(context)
+
+    await expect
+      .poll(() => till.notifications.getSnapshot())
+      .toEqual([{ type: "documentsUndecided", count: 2 }])
+
+    await runOn(
+      context,
+      phone,
+      answerDocumentQuestion({ paymentId: answered, issue: "no" })
+    )
+    await expect
+      .poll(() => till.notifications.getSnapshot())
+      .toEqual([{ type: "documentsUndecided", count: 1 }])
+
+    await using run = testCreateRun(context.deps)
+    context.clock.advance(1_000)
+    await run.ok(
+      saveMethodPolicy({ subject: "document", group: "cash", policy: "never" })
+    )
+    // The trigger moves with the policy; give the job its pass.
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    expect(till.notifications.getSnapshot()).toEqual([
+      { type: "documentsUndecided", count: 1 },
+    ])
+
+    await runOn(
+      context,
+      phone,
+      answerDocumentQuestion({ paymentId: declinedByPolicy, issue: "no" })
+    )
+    await expect.poll(() => till.notifications.getSnapshot()).toEqual([])
+    expect(till.errors).toEqual([])
+  }, 20_000)
+
+  test("a group set to always issues its next payment by itself, and none for a payment settled before it", async () => {
+    await using context = await createEetTestContext()
+    const first = await settledWithoutPolicy(context)
+    await using run = testCreateRun(context.deps)
+
+    context.clock.advance(60 * 1000)
+    await run.ok(
+      saveMethodPolicy({ subject: "document", group: "cash", policy: "always" })
+    )
+    const next = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, next)
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+
+    expect(await documentsOf(context, next)).toHaveLength(1)
+    expect(await documentsOf(context, first)).toEqual([])
+  }, 15_000)
+})
+
 describe("the documents overview", () => {
+  test("marks a payment whose document waits on staff's answer as undecided until it is answered", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context, { vatPayer: false, documentPolicy: null })
+    const paymentId = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, paymentId)
+    await using run = testCreateRun(context.deps)
+
+    const before = await run.ok(loadDocumentsOverview(new Map()))
+    expect(before.standingMarks).toEqual(new Map([[paymentId, "undecided"]]))
+    expect(undecidedPaymentIds(before.standingMarks)).toEqual([paymentId])
+
+    await runOn(
+      context,
+      phone,
+      answerDocumentQuestion({ paymentId, issue: "no" })
+    )
+    const after = await run.ok(loadDocumentsOverview(new Map()))
+    expect(undecidedPaymentIds(after.standingMarks)).toEqual([])
+  }, 15_000)
+
   test("counts what still waits and marks a waiting payment and one with two documents", async () => {
     await using context = await createEetTestContext()
     await switchDocumentsOn(context, { vatPayer: true })
@@ -3027,6 +3318,22 @@ describe("tax document issuing job: its trigger", () => {
       .poll(() => evolu.loadQuery(taxDocumentTriggerQuery))
       .toMatchObject([{ inputCount: 1 }])
     expect(before).toMatchObject({ inputCount: 0 })
+  }, 15_000)
+
+  test("moves when the document policy changes", async () => {
+    await using context = await createEetTestContext()
+    await using run = testCreateRun(context.deps)
+    await switchDocumentsOn(context, { vatPayer: false, documentPolicy: null })
+    const [before] = await context.deps.evolu.loadQuery(taxDocumentTriggerQuery)
+
+    await run.ok(
+      saveMethodPolicy({ subject: "document", group: "card", policy: "never" })
+    )
+
+    await expect
+      .poll(() => context.deps.evolu.loadQuery(taxDocumentTriggerQuery))
+      .toMatchObject([{ policyChangeCount: 1 }])
+    expect(before).toMatchObject({ policyChangeCount: 0 })
   }, 15_000)
 
   test("is the job the app runs, and the CLI does not", () => {

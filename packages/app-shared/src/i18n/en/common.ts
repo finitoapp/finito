@@ -133,6 +133,11 @@ export const enCommon = {
   "notifications.eetCertificate.description":
     "Without a valid cash register certificate, sales are not reported. Create a new one in MOJE daně and upload it to {appName}.",
   "notifications.eetCertificate.title": "The EET certificate is expiring",
+  "notifications.documentsUndecided.action": "Show payments",
+  "notifications.documentsUndecided.description":
+    "Decide whether each gets a tax document; closings leave them out until then.",
+  "notifications.documentsUndecided.title":
+    "Payments awaiting a document decision: {count}",
   "notifications.recoveryBackup.action": "Back up",
   "notifications.recoveryBackup.description":
     "If you lose this phone, you won't be able to get back into your account without a backup. It takes about a minute.",

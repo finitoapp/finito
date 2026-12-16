@@ -50,4 +50,4 @@ the rest is reported only if it ever arrives.
 - `packages/core/src/modules/eet/eet-utils.test.ts > deriveDueEetExtraSale > breaks a tie on the settlement time by claim id`
 - `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: extra money > reports each increase of the extra money once`
 - `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: extra money > never reports extra money brought while EET was disabled`
-- `apps/web-app/e2e/eet.spec.ts > a payment settled twice reports the extra money, and refunding it reverses only that`
+- `apps/web-app/e2e/eet.spec.ts > a payment settled twice reports only its sale, and a refund of the extra money reverses it from that sale`

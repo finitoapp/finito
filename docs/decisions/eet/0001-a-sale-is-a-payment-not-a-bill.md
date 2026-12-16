@@ -1,6 +1,6 @@
 # 0001 A sale is a payment, not a bill
 
-Status: accepted
+Status: superseded by eet/0019
 Date: 2026-09-27
 
 ## Context

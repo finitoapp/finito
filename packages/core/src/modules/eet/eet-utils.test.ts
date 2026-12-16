@@ -4,33 +4,29 @@ import { describe, expect, test } from "vitest"
 import type { AccountTransactionId } from "../account-transaction/account-transaction-types.ts"
 import type { DeviceId } from "../device/device-types.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
-import type { ReconciliationClaimId } from "../reconciliation-claim/reconciliation-claim-types.ts"
 import {
   DateStringSchema,
   NonNegativeInteger,
   TimestampMs,
 } from "../shared/schema.ts"
-import {
-  type EetDateTime,
-  EetEstablishmentIdSchema,
-  type EetTipOwner,
-} from "./eet-types.ts"
+import type { TaxDocumentInput } from "../tax-document/tax-document-types.ts"
+import { type EetDateTime, EetEstablishmentIdSchema } from "./eet-types.ts"
 import {
   bytesToEetBase64,
-  createEetExtraSaleId,
   createEetSaleId,
-  deriveDueEetExtraSale,
   deriveEetAttemptState,
   deriveEetCertificateExpiry,
   deriveEetSaleStatus,
   deriveEetSetupStep,
-  type EetExtraClaim,
   eetBase64ToBytes,
+  eetCoversPayment,
+  eetPolicyWarnings,
   extractEetMessageUuid,
   formatEetDateTime,
   getEetProductionStartsAt,
   getEetRecordingDeviceWaitEndsAt,
   getEetReversalStartsAt,
+  getEetSaleStartsAt,
   getEetUnsupportedReason,
   hasLostEetAnswer,
   isEetFirstSending,
@@ -531,284 +527,115 @@ describe("parseEetWarnings", () => {
   })
 })
 
-describe("createEetExtraSaleId", () => {
-  const paymentId = "payment-1" as PaymentId
+describe("getEetSaleStartsAt", () => {
+  const settledAt = TimestampMs(1_000_000)
+  const given = (fields: Partial<TaxDocumentInput>): TaxDocumentInput => ({
+    deviceId: "device-1" as DeviceId,
+    lineRates: [],
+    givenAt: TimestampMs(1_600_000),
+    ...fields,
+  })
 
-  test("differs from the payment's sale and between levels", () => {
-    const first = createEetExtraSaleId({
-      paymentId,
-      extraFrom: NonNegativeInteger(0),
-    })
-    const second = createEetExtraSaleId({
-      paymentId,
-      extraFrom: NonNegativeInteger(25_000),
-    })
-
-    expect(first).not.toBe(
-      createEetSaleId({
-        paymentId,
-        accountTransactionId: "tx-a" as AccountTransactionId,
-      })
-    )
-    expect(first).not.toBe(second)
+  test("starts at staff's answer when it came after the settlement", () => {
     expect(
-      createEetExtraSaleId({ paymentId, extraFrom: NonNegativeInteger(0) })
-    ).toBe(first)
+      getEetSaleStartsAt({ settledAt, input: given({ issue: "yes" }) })
+    ).toBe(1_600_000)
+    expect(
+      getEetSaleStartsAt({
+        settledAt,
+        input: given({ eet: "yes", eetGivenAt: TimestampMs(1_800_000) }),
+      })
+    ).toBe(1_800_000)
+    expect(
+      getEetSaleStartsAt({
+        settledAt,
+        input: given({
+          issue: "yes",
+          eet: "yes",
+          eetGivenAt: TimestampMs(1_200_000),
+        }),
+      })
+    ).toBe(1_600_000)
+  })
+
+  test("starts at the settlement without an answer or before it", () => {
+    expect(getEetSaleStartsAt({ settledAt, input: null })).toBe(settledAt)
+    expect(getEetSaleStartsAt({ settledAt, input: given({}) })).toBe(settledAt)
+    // `givenAt` without an issue answer is the time of other input, such as
+    // a buyer, and an EET answer given by itself does not use it.
+    expect(
+      getEetSaleStartsAt({ settledAt, input: given({ eet: "yes" }) })
+    ).toBe(settledAt)
+    expect(
+      getEetSaleStartsAt({
+        settledAt,
+        input: given({ issue: "yes", givenAt: TimestampMs(500_000) }),
+      })
+    ).toBe(settledAt)
   })
 })
 
-describe("deriveDueEetExtraSale", () => {
-  const enabledAt = TimestampMs(1_000_000)
-  const claim = (fields: {
-    readonly claimId: string
-    readonly amount: number
-    readonly claimedAt: number
-  }): EetExtraClaim => ({
-    claimId: fields.claimId as ReconciliationClaimId,
-    accountTransactionId: `tx-${fields.claimId}` as AccountTransactionId,
-    amount: fields.amount,
-    currency: "CZK",
-    paymentAmount: NonNegativeInteger(25_000),
-    paymentCurrency: "CZK",
-    paymentAmountSats: null,
-    claimedAt: TimestampMs(fields.claimedAt),
-    deviceId: null,
-    method: "iban",
-  })
-  const card = claim({ claimId: "a", amount: 25_000, claimedAt: 2_000_000 })
-  const bank = claim({ claimId: "b", amount: 25_000, claimedAt: 3_000_000 })
-
-  test("reports a second settlement from the settlement that brought it", () => {
+describe("eetCoversPayment", () => {
+  test("covers a payment whose first claim came while EET was on", () => {
+    const enabledAt = TimestampMs(1_000)
     expect(
-      deriveDueEetExtraSale({
-        claims: [bank, card],
-        amount: NonNegativeInteger(25_000),
-        tipAmount: NonNegativeInteger(0),
-        tipOwner: null,
-        saleSettlementIds: [],
-        enabledAt,
-        reportedExtra: NonNegativeInteger(0),
-      })
-    ).toEqual({ extraFrom: 0, amount: 25_000, claim: bank })
-  })
-
-  test("reports only the increase over what is already reported", () => {
-    const more = claim({ claimId: "c", amount: 10_000, claimedAt: 4_000_000 })
-
+      eetCoversPayment({ enabledAt, firstClaimedAt: TimestampMs(1_000) })
+    ).toBe(true)
     expect(
-      deriveDueEetExtraSale({
-        claims: [card, bank, more],
-        amount: NonNegativeInteger(25_000),
-        tipAmount: NonNegativeInteger(0),
-        tipOwner: null,
-        saleSettlementIds: [],
-        enabledAt,
-        reportedExtra: NonNegativeInteger(25_000),
-      })
-    ).toEqual({ extraFrom: 25_000, amount: 10_000, claim: more })
-  })
-
-  test("has nothing due once the extra money is reported", () => {
+      eetCoversPayment({ enabledAt, firstClaimedAt: TimestampMs(999) })
+    ).toBe(false)
+    expect(eetCoversPayment({ enabledAt, firstClaimedAt: null })).toBe(false)
     expect(
-      deriveDueEetExtraSale({
-        claims: [card, bank],
-        amount: NonNegativeInteger(25_000),
-        tipAmount: NonNegativeInteger(0),
-        tipOwner: null,
-        saleSettlementIds: [],
-        enabledAt,
-        reportedExtra: NonNegativeInteger(25_000),
-      })
-    ).toBeNull()
+      eetCoversPayment({ enabledAt: null, firstClaimedAt: TimestampMs(2_000) })
+    ).toBe(false)
   })
+})
 
-  test("reports the rest of a split from the settlement that brought it", () => {
-    const rest = claim({ claimId: "b", amount: 10_000, claimedAt: 3_000_000 })
-
+describe("eetPolicyWarnings", () => {
+  test("warns that EET reports nothing while documents are off", () => {
     expect(
-      deriveDueEetExtraSale({
-        claims: [
-          rest,
-          claim({ claimId: "a", amount: 15_000, claimedAt: 2_000_000 }),
-        ],
-        amount: NonNegativeInteger(25_000),
-        tipAmount: NonNegativeInteger(0),
-        tipOwner: null,
-        saleSettlementIds: [],
-        enabledAt,
-        reportedExtra: NonNegativeInteger(0),
+      eetPolicyWarnings({
+        eetEnabled: true,
+        documentsOn: false,
+        documentPolicies: {},
+        eetPolicies: {},
       })
-    ).toEqual({ extraFrom: 0, amount: 10_000, claim: rest })
-  })
-
-  test("has nothing due while the rest of a short settlement has not arrived", () => {
+    ).toEqual([{ type: "documentsOff" }])
     expect(
-      deriveDueEetExtraSale({
-        claims: [claim({ claimId: "a", amount: 15_000, claimedAt: 2_000_000 })],
-        amount: NonNegativeInteger(25_000),
-        tipAmount: NonNegativeInteger(0),
-        tipOwner: null,
-        saleSettlementIds: [],
-        enabledAt,
-        reportedExtra: NonNegativeInteger(0),
+      eetPolicyWarnings({
+        eetEnabled: false,
+        documentsOn: false,
+        documentPolicies: {},
+        eetPolicies: {},
       })
-    ).toBeNull()
+    ).toEqual([])
   })
 
-  test("reports the part of one transfer above the payment", () => {
-    const transfer = claim({
-      claimId: "a",
-      amount: 100_000,
-      claimedAt: 2_000_000,
-    })
-
+  test("warns of a group without documents whose EET policy would report it", () => {
     expect(
-      deriveDueEetExtraSale({
-        claims: [transfer],
-        amount: NonNegativeInteger(25_000),
-        tipAmount: NonNegativeInteger(0),
-        tipOwner: null,
-        saleSettlementIds: [],
-        enabledAt,
-        reportedExtra: NonNegativeInteger(0),
+      eetPolicyWarnings({
+        eetEnabled: true,
+        documentsOn: true,
+        documentPolicies: {
+          cash: "never",
+          card: "never",
+          transfer: "ask",
+          bitcoin: "always",
+        },
+        eetPolicies: { cash: "always", card: "never" },
       })
-    ).toEqual({ extraFrom: 0, amount: 75_000, claim: transfer })
+    ).toEqual([{ type: "documentNever", group: "cash" }])
   })
 
-  test("never reports extra money brought before EET was enabled", () => {
+  test("raises nothing for documents asked with EET on", () => {
     expect(
-      deriveDueEetExtraSale({
-        claims: [card, bank],
-        amount: NonNegativeInteger(25_000),
-        tipAmount: NonNegativeInteger(0),
-        tipOwner: null,
-        saleSettlementIds: [],
-        enabledAt: TimestampMs(3_500_000),
-        reportedExtra: NonNegativeInteger(0),
+      eetPolicyWarnings({
+        eetEnabled: true,
+        documentsOn: true,
+        documentPolicies: { cash: "ask", card: "ask" },
+        eetPolicies: { cash: "always", card: "ask" },
       })
-    ).toBeNull()
-  })
-
-  test("reports extra money brought after EET was enabled again", () => {
-    const more = claim({ claimId: "c", amount: 10_000, claimedAt: 5_000_000 })
-
-    expect(
-      deriveDueEetExtraSale({
-        claims: [card, bank, more],
-        amount: NonNegativeInteger(25_000),
-        tipAmount: NonNegativeInteger(0),
-        tipOwner: null,
-        saleSettlementIds: [],
-        enabledAt: TimestampMs(4_500_000),
-        reportedExtra: NonNegativeInteger(25_000),
-      })
-    ).toEqual({ extraFrom: 25_000, amount: 10_000, claim: more })
-  })
-
-  test("counts every settlement a sale of the payment reports", () => {
-    expect(
-      deriveDueEetExtraSale({
-        claims: [card, bank],
-        amount: NonNegativeInteger(25_000),
-        tipAmount: NonNegativeInteger(0),
-        tipOwner: null,
-        saleSettlementIds: [
-          card.accountTransactionId,
-          bank.accountTransactionId,
-        ],
-        enabledAt,
-        reportedExtra: NonNegativeInteger(0),
-      })
-    ).toBeNull()
-  })
-
-  test("reports the first settlement when only a later one has a sale", () => {
-    expect(
-      deriveDueEetExtraSale({
-        claims: [card, bank],
-        amount: NonNegativeInteger(25_000),
-        tipAmount: NonNegativeInteger(0),
-        tipOwner: null,
-        saleSettlementIds: [bank.accountTransactionId],
-        enabledAt,
-        reportedExtra: NonNegativeInteger(0),
-      })
-    ).toEqual({ extraFrom: 0, amount: 25_000, claim: bank })
-  })
-
-  test("lets a sale of a removed claim stand for the earliest settlement without a sale", () => {
-    expect(
-      deriveDueEetExtraSale({
-        claims: [card, bank],
-        amount: NonNegativeInteger(25_000),
-        tipAmount: NonNegativeInteger(0),
-        tipOwner: null,
-        saleSettlementIds: [
-          "tx-removed" as AccountTransactionId,
-          bank.accountTransactionId,
-        ],
-        enabledAt,
-        reportedExtra: NonNegativeInteger(0),
-      })
-    ).toBeNull()
-  })
-
-  test("lets a sale that recorded no settlement stand for the first one", () => {
-    expect(
-      deriveDueEetExtraSale({
-        claims: [card, bank],
-        amount: NonNegativeInteger(25_000),
-        tipAmount: NonNegativeInteger(0),
-        tipOwner: null,
-        saleSettlementIds: [null],
-        enabledAt,
-        reportedExtra: NonNegativeInteger(0),
-      })
-    ).toEqual({ extraFrom: 0, amount: 25_000, claim: bank })
-  })
-
-  test("leaves out the part of an employees' tip the first settlement could not cover", () => {
-    const rest = claim({ claimId: "b", amount: 20_000, claimedAt: 3_000_000 })
-    const due = (tipOwner: EetTipOwner) =>
-      deriveDueEetExtraSale({
-        claims: [
-          claim({ claimId: "a", amount: 5_000, claimedAt: 2_000_000 }),
-          rest,
-        ],
-        amount: NonNegativeInteger(25_000),
-        tipAmount: NonNegativeInteger(10_000),
-        tipOwner,
-        saleSettlementIds: [],
-        enabledAt,
-        reportedExtra: NonNegativeInteger(0),
-      })
-
-    expect(due("employees")).toEqual({
-      extraFrom: 0,
-      amount: 15_000,
-      claim: rest,
-    })
-    expect(due("business")).toEqual({
-      extraFrom: 0,
-      amount: 20_000,
-      claim: rest,
-    })
-  })
-
-  test("breaks a tie on the settlement time by claim id", () => {
-    const tied = claim({ claimId: "c", amount: 25_000, claimedAt: 3_000_000 })
-
-    expect(
-      deriveDueEetExtraSale({
-        claims: [tied, card, bank],
-        amount: NonNegativeInteger(25_000),
-        tipAmount: NonNegativeInteger(0),
-        tipOwner: null,
-        saleSettlementIds: [],
-        enabledAt,
-        reportedExtra: NonNegativeInteger(0),
-      })?.claim
-    ).toBe(tied)
+    ).toEqual([])
   })
 })
 

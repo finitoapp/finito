@@ -13,6 +13,10 @@ import {
 import { createInProcessLockManager } from "../../runtime/in-process-lock-manager.ts"
 import { createTestDateDep, type TestDateDep } from "../../testing/date-dep.ts"
 import {
+  issueDocuments,
+  setPolicyFromTheStart,
+} from "../../testing/documents.ts"
+import {
   createFakeEetResponder,
   type FakeEetResponder,
 } from "../../testing/eet-fake-responder.ts"
@@ -28,6 +32,7 @@ import { createAccountTransaction } from "../account-transaction/account-transac
 import type { AccountTransactionId } from "../account-transaction/account-transaction-types.ts"
 import type { BillId } from "../bill/bill-types.ts"
 import type { DeviceId } from "../device/device-types.ts"
+import type { MethodPolicy } from "../method-policy/method-policy-types.ts"
 import {
   createPayment,
   markPaymentPaidCash,
@@ -48,6 +53,7 @@ import {
   NonNegativeInteger,
   TimestampMs,
 } from "../shared/schema.ts"
+import { answerDocumentQuestion } from "../tax-document/tax-document-actions.ts"
 import type { ChosenGeneralItem } from "../tax-document/tax-document-line-utils.ts"
 import {
   enableEet,
@@ -119,9 +125,19 @@ export interface EetTestContext extends AsyncDisposable {
 export const createEetTestContext = async ({
   now = eetTestNow,
   productionUrl,
+  documents,
 }: {
   readonly now?: Date
   readonly productionUrl?: string
+  /**
+   * Issues documents from the start, every group by `policy` ("always" by
+   * default): EET reports only payments that get one (eet/0019). Left out,
+   * the account issues none.
+   */
+  readonly documents?: {
+    readonly policy?: MethodPolicy | null
+    readonly vatPayer?: boolean
+  }
 } = {}): Promise<EetTestContext> => {
   const testEvolu = await createEvoluTest()
   const { evolu } = testEvolu
@@ -152,6 +168,12 @@ export const createEetTestContext = async ({
       cashRegister: { currency: "CZK" },
     })
   )
+  if (documents !== undefined) {
+    await issueDocuments(run, {
+      vatPayer: documents.vatPayer ?? false,
+      documentPolicy: documents.policy,
+    })
+  }
 
   return {
     deps,
@@ -174,8 +196,11 @@ export const configureEet = async (
     eic = eetTestEic,
     // Production stands open in these tests unless one says otherwise.
     productionFrom = DateStringSchema.decode("2020-01-01"),
+    eetPolicy = "always",
   }: {
     readonly productionFrom?: DateString | null
+    /** Every group's EET policy from the start; `null` leaves it unset, which asks. */
+    readonly eetPolicy?: MethodPolicy | null
     readonly enabled?: boolean
     readonly environment?: EetEnvironment
     readonly isTestCertificate?: boolean
@@ -195,6 +220,9 @@ export const configureEet = async (
   )
   await run.orThrow(selectEetEnvironment(environment))
   await run.ok(saveEetProductionFrom(productionFrom))
+  if (eetPolicy !== null) {
+    await setPolicyFromTheStart(run, "eet", eetPolicy)
+  }
   if (enabled) await run.orThrow(enableEet())
 }
 
@@ -336,4 +364,15 @@ export const settleByTransfer = async (
     claimManualReconciliation({ paymentId, accountTransactionId, deviceId })
   )
   return accountTransactionId
+}
+
+/** Staff's answer for the payment's document and EET (tax-document/0028). */
+export const answerDocument = async (
+  context: EetTestContext,
+  paymentId: PaymentId,
+  answer: { readonly issue: "yes" | "no"; readonly eet?: "yes" | "no" },
+  deviceId: DeviceId = context.deviceId
+): Promise<void> => {
+  await using run = testCreateRun({ ...context.deps, deviceId })
+  await run.orThrow(answerDocumentQuestion({ paymentId, ...answer }))
 }

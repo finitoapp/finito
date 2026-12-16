@@ -1222,12 +1222,12 @@ export const enSettings = {
   "settings.establishment.postalCode": "Postal code",
   "settings.receipts.status.on": "Issuing tax documents",
   "settings.receipts.status.onSince":
-    "From {moment}, a document is issued for every paid payment.",
+    "Documents are issued from {moment}. Which payments get one is set below.",
   "settings.receipts.status.business":
     "IČO {registrationNumber} · edit in Business",
   "settings.receipts.off.title": "Tax documents are off",
   "settings.receipts.off.description":
-    "Once on, a document is issued for every payment paid from that moment. The IČO is enough, the rest is read from ARES.",
+    "Once on, documents are issued from that moment, to the payments set below. The IČO is enough, the rest is read from ARES.",
   "settings.receipts.off.switchOn": "Switch documents on",
   "settings.receipts.off.wizardHint":
     "Company details are missing – a short guide opens.",
@@ -1268,6 +1268,43 @@ export const enSettings = {
     "Payments paid from now on get no document, and the documents already issued stay.",
   "settings.receipts.switchOff.confirm.confirm": "Switch off",
   "settings.receipts.switchOff.confirm.cancel": "Keep on",
+  "settings.methodPolicy.always": "Always",
+  "settings.methodPolicy.ask": "Ask",
+  "settings.methodPolicy.never": "Never",
+  "settings.methodPolicy.allMethods": "All methods",
+  "settings.methodPolicy.mixed": "Varies by method",
+  "settings.methodPolicy.unset": "Ask (not chosen yet)",
+  "settings.methodPolicy.perMethod": "Set per payment method",
+  "settings.documentPolicy.title": "Issue a document",
+  "settings.documentPolicy.footnote":
+    "Ask: after a payment, staff is asked whether it gets a document; never: the payment gets no document by itself; one can be issued by hand in the payment's detail. Always applies to payments paid from when it is saved; earlier payments get no document by themselves.",
+  "settings.documentPolicy.nextTime":
+    "For a method not chosen yet, the first answer also asks what to do next time.",
+  "settings.eetPolicy.title": "Report to EET",
+  "settings.eetPolicy.footnote":
+    "EET reports only payments that get a tax document; with Ask, staff is asked after a payment together with the document question.",
+  "settings.eetPolicy.documentNever":
+    "These payments get no document by themselves, so EET reports only those issued by hand.",
+  "settings.eetPolicy.changeInReceipts": "Change in Receipts",
+  "settings.eetPolicy.documentsOff.title":
+    "EET is on, but documents are off – nothing is reported",
+  "settings.eetPolicy.documentsOff.description":
+    "EET reports only payments that get a tax document, so while documents are off, no sale is sent.",
+  "settings.eet.setup.policy.title": "Which payments to report?",
+  "settings.eet.setup.policy.description":
+    "EET reports only payments that get a tax document: choose whether to report them always, never, or ask after the payment.",
+  "settings.eet.setup.policy.always":
+    "Every payment with a document is reported.",
+  "settings.eet.setup.policy.ask":
+    "After the payment, staff is asked together with the document question.",
+  "settings.eet.setup.policy.never": "Documents are issued without EET.",
+  "settings.eet.setup.policy.later":
+    "You can set cash, card and the other methods apart later in Settings → EET.",
+  "settings.eet.setup.policy.keepsGroups":
+    "Each method keeps its own setting unless you choose one for all here.",
+  "settings.eet.setup.policy.documentsOff.title": "Switch documents on first",
+  "settings.eet.setup.policy.documentsOff.description":
+    "Documents are off, so nothing would be reported.",
   "settings.documentNumbering.next.unsaved": "Not saved",
   "settings.documentNumbering.save": "Save the format",
   "settings.documentNumbering.discard": "Discard",
@@ -1340,7 +1377,7 @@ export const enSettings = {
     "Fill in the street and number, the town and the postal code.",
   "settings.receipts.setup.switchOn": "Issue documents from now on",
   "settings.receipts.setup.switchOnDescription":
-    "Every payment paid from now on gets a document; earlier payments do not.",
+    "Payments paid from now on get a document as set in Receipts; earlier payments do not.",
   "access.action.switchDocuments": "Switch tax documents on or off",
   "settings.paymentAccounts.default": "Default",
   "settings.paymentAccounts.experimental": "Experimental",

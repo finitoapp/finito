@@ -1219,12 +1219,12 @@ export const skSettings = {
   "settings.establishment.postalCode": "PSČ",
   "settings.receipts.status.on": "Vystavujeme daňové doklady",
   "settings.receipts.status.onSince":
-    "Od {moment} dostane doklad každá zaplatená platba.",
+    "Doklady sa vystavujú od {moment}. Ktorým platbám, nastavíte nižšie.",
   "settings.receipts.status.business":
     "IČO {registrationNumber} · upraviť v Podniku",
   "settings.receipts.off.title": "Daňové doklady sú vypnuté",
   "settings.receipts.off.description":
-    "Zapnuté doklady dostane každá platba zaplatená od tej chvíle. Stačí IČO, zvyšok načítame z ARES.",
+    "Zapnuté doklady sa vystavujú od tej chvíle, a to platbám nastaveným nižšie. Stačí IČO, zvyšok načítame z ARES.",
   "settings.receipts.off.switchOn": "Zapnúť doklady",
   "settings.receipts.off.wizardHint":
     "Chýbajú údaje o firme – otvorí sa krátky sprievodca.",
@@ -1265,6 +1265,42 @@ export const skSettings = {
     "Platby zaplatené odteraz doklad nedostanú. Vystavené doklady zostanú.",
   "settings.receipts.switchOff.confirm.confirm": "Vypnúť",
   "settings.receipts.switchOff.confirm.cancel": "Nechať zapnuté",
+  "settings.methodPolicy.always": "Vždy",
+  "settings.methodPolicy.ask": "Opýtať sa",
+  "settings.methodPolicy.never": "Nikdy",
+  "settings.methodPolicy.allMethods": "Všetky metódy",
+  "settings.methodPolicy.mixed": "Rôzne podľa metódy",
+  "settings.methodPolicy.unset": "Opýtať sa (zatiaľ nezvolené)",
+  "settings.methodPolicy.perMethod": "Nastaviť zvlášť pre každú metódu",
+  "settings.documentPolicy.title": "Vystaviť doklad",
+  "settings.documentPolicy.footnote":
+    "Opýtať sa: po zaplatení sa obsluha opýta, či platba dostane doklad. Nikdy: platba doklad sama nedostane, vystaviť ho možno ručne v detaile platby. Vždy platí pre platby zaplatené od uloženia, staršie platby sa samy nevystavia.",
+  "settings.documentPolicy.nextTime":
+    "Pri nezvolenej metóde sa po prvej odpovedi opýtame, čo robiť nabudúce.",
+  "settings.eetPolicy.title": "Evidovať v EET",
+  "settings.eetPolicy.footnote":
+    "EET eviduje len platby, ktoré dostanú daňový doklad. Opýtať sa: po zaplatení sa obsluha opýta spolu s dokladom.",
+  "settings.eetPolicy.documentNever":
+    "Tieto platby nedostávajú doklad samy, EET eviduje len ručne vystavené.",
+  "settings.eetPolicy.changeInReceipts": "Zmeniť v Účtenkách",
+  "settings.eetPolicy.documentsOff.title":
+    "EET je zapnuté, ale doklady sú vypnuté – nič sa neeviduje",
+  "settings.eetPolicy.documentsOff.description":
+    "EET eviduje len platby, ktoré dostanú daňový doklad. Kým sú doklady vypnuté, žiadna tržba sa neodošle.",
+  "settings.eet.setup.policy.title": "Ktoré platby evidovať?",
+  "settings.eet.setup.policy.description":
+    "EET eviduje len platby, ktoré dostanú daňový doklad. Vyberte, či ich evidovať vždy, nikdy, alebo sa po zaplatení opýtať.",
+  "settings.eet.setup.policy.always": "Každá platba s dokladom sa eviduje.",
+  "settings.eet.setup.policy.ask":
+    "Po zaplatení sa obsluha opýta spolu s dokladom.",
+  "settings.eet.setup.policy.never": "Doklady sa vystavujú bez EET.",
+  "settings.eet.setup.policy.later":
+    "Zvlášť pre hotovosť, kartu a ďalšie metódy to nastavíte neskôr v Nastaveniach → EET.",
+  "settings.eet.setup.policy.keepsGroups":
+    "Každá metóda si ponechá svoje nastavenie, ak tu nevyberiete jedno pre všetky.",
+  "settings.eet.setup.policy.documentsOff.title": "Najprv zapnite doklady",
+  "settings.eet.setup.policy.documentsOff.description":
+    "Doklady sú vypnuté, takže by sa nič neevidovalo.",
   "settings.documentNumbering.next.unsaved": "Neuložené",
   "settings.documentNumbering.save": "Uložiť formát",
   "settings.documentNumbering.discard": "Zrušiť",
@@ -1336,7 +1372,7 @@ export const skSettings = {
     "Vyplňte ulicu a číslo, obec a PSČ.",
   "settings.receipts.setup.switchOn": "Zapnúť doklady odteraz",
   "settings.receipts.setup.switchOnDescription":
-    "Doklad dostane každá platba zaplatená od tejto chvíle. Staršie platby nie.",
+    "Doklad dostanú platby zaplatené od tejto chvíle podľa nastavenia v Účtenkách. Staršie platby nie.",
   "access.action.switchDocuments": "Zapnúť alebo vypnúť daňové doklady",
   "settings.paymentAccounts.default": "Predvolená",
   "settings.paymentAccounts.experimental": "Experimentálne",

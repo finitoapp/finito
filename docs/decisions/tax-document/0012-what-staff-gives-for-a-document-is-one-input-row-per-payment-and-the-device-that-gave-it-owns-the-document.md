@@ -100,6 +100,9 @@ gives the rate on whichever device is at hand.
   payment of part of a bill or for short money, under `namedItems`,
   optional on read like `buyer`, and a save of the items replaces them
   whole.
+- Since `tax-document/0028` the row also holds staff's answers whether the
+  payment gets a document and whether it is reported to EET, under `issue`
+  and `eet`, optional on read like `buyer`.
 
 ## Enforced by
 

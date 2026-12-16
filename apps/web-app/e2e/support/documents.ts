@@ -1,3 +1,4 @@
+import type { MethodPolicy } from "@payky/core/modules/method-policy/method-policy-types"
 import type { Page } from "@playwright/test"
 
 export async function readKeypadRateNames(
@@ -17,7 +18,15 @@ export async function readKeypadRateNames(
 
 export async function setUpDocuments(
   page: Page,
-  options: { readonly vatPayer: boolean; readonly switchOn: boolean }
+  options: {
+    readonly vatPayer: boolean
+    readonly switchOn: boolean
+    /**
+     * Every group's EET policy (eet/0019), with production open since 2020
+     * (eet/0018); unset asks, and Payky shows no question.
+     */
+    readonly eetPolicy?: MethodPolicy
+  }
 ): Promise<void> {
   await page.waitForFunction(
     () => typeof window.__e2eSetUpDocuments === "function"

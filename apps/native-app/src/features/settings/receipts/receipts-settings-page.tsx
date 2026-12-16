@@ -32,6 +32,7 @@ import Info from "lucide-react-native/icons/info"
 import MapPin from "lucide-react-native/icons/map-pin"
 import Printer from "lucide-react-native/icons/printer"
 import TextIcon from "lucide-react-native/icons/text"
+import TriangleAlert from "lucide-react-native/icons/triangle-alert"
 import { type ReactNode, Suspense, useMemo, useState } from "react"
 import { Image, PixelRatio } from "react-native"
 import { Text, XStack, YStack } from "tamagui"
@@ -42,6 +43,7 @@ import {
   Alert,
   AlertAction,
   AlertDescription,
+  AlertTitle,
 } from "../../../components/ui/alert.tsx"
 import { Button } from "../../../components/ui/button.tsx"
 import { Card, CardContent } from "../../../components/ui/card.tsx"
@@ -61,7 +63,9 @@ import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useLocale, useTranslation } from "../../../hooks/use-translation.ts"
 import { isReceiptPrinterSupported } from "../../../platform/receipt-printer.ts"
 import { edge, fontSize, fontWeight } from "../../../theme/tokens.ts"
+import { MethodPolicySection } from "../../shared/method-policy-section.tsx"
 import { useDocumentsOverview } from "../../shared/use-documents-overview.ts"
+import { useEetSettings } from "../../shared/use-eet-settings.ts"
 import { useNumberingCode } from "../../shared/use-numbering-code.ts"
 import { useReceiptPrinter } from "../receipt-printer/use-receipt-printer.ts"
 import { documentImagePreview } from "./document-image-preview.ts"
@@ -82,7 +86,9 @@ const collapsedLines = 18
 /**
  * Finito's Receipts (settings/0011): a summary of what the documents print.
  * The state of the documents, with a button that switches them on (the
- * setup wizard while the identity is incomplete); the next receipt as it
+ * setup wizard while the identity is incomplete), and EET's warning while
+ * it reports with documents off (eet/0021); which payments get a document,
+ * per payment-method group (settings/0012); the next receipt as it
  * prints, collapsed; a row for each part of the paper (the logo, the
  * premises, the footer and the number), each opening its own screen; this
  * device's printer; and, while documents are on, switching them off after
@@ -135,6 +141,14 @@ function Receipts({ legalEntity }: { readonly legalEntity: LegalEntityRow }) {
       ) : (
         <DocumentsOffSection legalEntity={legalEntity} />
       )}
+      <MethodPolicySection
+        title={t("settings.documentPolicy.title")}
+        footnote={[
+          t("settings.documentPolicy.footnote"),
+          t("settings.documentPolicy.nextTime"),
+        ]}
+        subject="document"
+      />
       {on ? <PreviewSection /> : null}
       <OnReceiptSection on={on} legalEntity={legalEntity} />
       {isReceiptPrinterSupported() ? (
@@ -294,6 +308,7 @@ function DocumentsOffSection({
   const { require } = useRequirePermission()
   const [pending, setPending] = useState(false)
   const wizard = documentsSwitchStep(legalEntity, true) === "wizard"
+  const eet = useEetSettings()
 
   const switchOn = async () => {
     if (wizard) {
@@ -310,46 +325,56 @@ function DocumentsOffSection({
   }
 
   return (
-    <Card>
-      <CardContent>
-        <YStack items="center" gap={8} py={8}>
-          <Text
-            fontSize={fontSize.lg}
-            lineHeight={fontSize.lg}
-            fontWeight={fontWeight.bold}
-            text="center"
-          >
-            {t("settings.receipts.off.title")}
-          </Text>
-          <Text
-            fontSize={fontSize.sm}
-            lineHeight={fontSize.sm}
-            color="muted-foreground"
-            text="center"
-          >
-            {t("settings.receipts.off.description")}
-          </Text>
-          <Button
-            mt={8}
-            size="lg"
-            w="100%"
-            label={t("settings.receipts.off.switchOn")}
-            pending={pending}
-            onPress={() => void switchOn()}
-          />
-          {wizard ? (
+    <YStack gap={8}>
+      {eet.isEnabled ? (
+        <Alert variant="warning" icon={TriangleAlert}>
+          <AlertTitle>{t("settings.eetPolicy.documentsOff.title")}</AlertTitle>
+          <AlertDescription>
+            {t("settings.eetPolicy.documentsOff.description")}
+          </AlertDescription>
+        </Alert>
+      ) : null}
+      <Card>
+        <CardContent>
+          <YStack items="center" gap={8} py={8}>
             <Text
-              fontSize={fontSize.xs}
-              lineHeight={fontSize.xs}
+              fontSize={fontSize.lg}
+              lineHeight={fontSize.lg}
+              fontWeight={fontWeight.bold}
+              text="center"
+            >
+              {t("settings.receipts.off.title")}
+            </Text>
+            <Text
+              fontSize={fontSize.sm}
+              lineHeight={fontSize.sm}
               color="muted-foreground"
               text="center"
             >
-              {t("settings.receipts.off.wizardHint")}
+              {t("settings.receipts.off.description")}
             </Text>
-          ) : null}
-        </YStack>
-      </CardContent>
-    </Card>
+            <Button
+              mt={8}
+              size="lg"
+              w="100%"
+              label={t("settings.receipts.off.switchOn")}
+              pending={pending}
+              onPress={() => void switchOn()}
+            />
+            {wizard ? (
+              <Text
+                fontSize={fontSize.xs}
+                lineHeight={fontSize.xs}
+                color="muted-foreground"
+                text="center"
+              >
+                {t("settings.receipts.off.wizardHint")}
+              </Text>
+            ) : null}
+          </YStack>
+        </CardContent>
+      </Card>
+    </YStack>
   )
 }
 

@@ -7,6 +7,7 @@ import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-que
 import { eetSettingsQuery } from "@payky/core/modules/eet/eet-queries"
 import { activeFioPluginsQuery } from "@payky/core/modules/fio-plugin/fio-plugin-queries"
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
+import { methodPolicyChangesQuery } from "@payky/core/modules/method-policy/method-policy-queries"
 import { activeMonetaPluginsQuery } from "@payky/core/modules/moneta-plugin/moneta-plugin-queries"
 import {
   paymentClaimsQuery,
@@ -34,6 +35,7 @@ export const paymentWaitQueries = (paymentId: PaymentId) =>
     cashuAccountQuery,
     settingsQuery,
     eetSettingsQuery,
+    methodPolicyChangesQuery("eet"),
     qerkoPluginQuery("standard"),
     activeFioPluginsQuery,
     activeMonetaPluginsQuery,

@@ -80,4 +80,4 @@ outside Payky is offered exactly.
 - `packages/core/src/modules/eet/eet-actions.test.ts > createEetReversal > reverses the amount of a cash refund recorded without the cash handed out`
 - `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: reversals > reverses the whole crowns a cash refund of a transfer handed out`
 - `packages/app-shared/src/refund-form.test.ts > describeRefundOutcome > cash names the $handed handed out for $choice of $amount $currency (refund/0012)`
-- `apps/web-app/e2e/eet.spec.ts > a payment settled twice reports the extra money, and refunding it reverses only that`
+- `apps/web-app/e2e/eet.spec.ts > a payment settled twice reports only its sale, and a refund of the extra money reverses it from that sale`

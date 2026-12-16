@@ -21,9 +21,15 @@ import {
   switchDocumentsOn,
 } from "../modules/legal-entity/legal-entity-actions.ts"
 import { Ico, VatNumber } from "../modules/legal-entity/legal-entity-types.ts"
+import { insertMethodPolicyChanges } from "../modules/method-policy/method-policy-actions.ts"
+import type {
+  MethodPolicy,
+  MethodPolicySubject,
+} from "../modules/method-policy/method-policy-types.ts"
 import type { PaymentId } from "../modules/payment/payment-types.ts"
 import { claimManualReconciliation } from "../modules/reconciliation-claim/reconciliation-claim-actions.ts"
 import type { EvoluDep } from "../modules/shared/evolu-deps.ts"
+import { runMutationWithCompletion } from "../modules/shared/evolu-utils.ts"
 import {
   IbanSchema,
   Integer,
@@ -48,6 +54,8 @@ export const testVatNumber = VatNumber("CZ25596641")
 
 interface TestAccount {
   readonly vatPayer: boolean
+  /** Every group's document policy; `null` leaves them unset. "always" by default. */
+  readonly documentPolicy?: MethodPolicy | null
 }
 
 export const offerDocuments = async (
@@ -64,6 +72,24 @@ export const offerDocuments = async (
   await run.ok(setLegalEntity({ country: "CZ", vatPayer: account.vatPayer }))
 }
 
+/**
+ * Every group's `subject` policy in force from the beginning, so each of a
+ * test's payments settles under it (tax-document/0027).
+ */
+export const setPolicyFromTheStart = async (
+  run: Run<EvoluDep & EvoluOwnerDep>,
+  subject: MethodPolicySubject,
+  policy: MethodPolicy
+): Promise<void> => {
+  await runMutationWithCompletion((options) => {
+    insertMethodPolicyChanges(
+      run.deps,
+      { subject, group: "all", policy, effectiveFrom: TimestampMs(0) },
+      options
+    )
+  })
+}
+
 export const completeIdentityAndSwitchDocumentsOn = async (
   run: Run<EvoluDep & EvoluOwnerDep & DateDep>,
   account: TestAccount
@@ -74,6 +100,10 @@ export const completeIdentityAndSwitchDocumentsOn = async (
       vatNumber: account.vatPayer ? testVatNumber : null,
     })
   )
+  const { documentPolicy = "always" } = account
+  if (documentPolicy !== null) {
+    await setPolicyFromTheStart(run, "document", documentPolicy)
+  }
   await run.orThrow(switchDocumentsOn())
 }
 

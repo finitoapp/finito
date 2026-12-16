@@ -1,5 +1,6 @@
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { useNow } from "@payky/app-shared/use-now"
+import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
 import {
   disableEet,
   enableEet,
@@ -13,9 +14,13 @@ import {
 import {
   deriveEetCertificateExpiry,
   deriveEetSetupStep,
+  eetPolicyWarnings,
   findEetConfigurationGaps,
 } from "@payky/core/modules/eet/eet-utils"
-import { useLocalSearchParams } from "expo-router"
+import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
+import { documentsAreOn } from "@payky/core/modules/legal-entity/legal-entity-utils"
+import type { MethodGroup } from "@payky/core/modules/method-policy/method-policy-types"
+import { router, useLocalSearchParams } from "expo-router"
 import CircleCheck from "lucide-react-native/icons/circle-check"
 import FlaskConical from "lucide-react-native/icons/flask-conical"
 import RefreshCw from "lucide-react-native/icons/refresh-cw"
@@ -38,12 +43,19 @@ import { Badge } from "../../../components/ui/badge.tsx"
 import { Button } from "../../../components/ui/button.tsx"
 import { Card, CardContent } from "../../../components/ui/card.tsx"
 import { FieldGroup } from "../../../components/ui/field.tsx"
+import { Icon } from "../../../components/ui/icon.tsx"
 import { Separator } from "../../../components/ui/separator.tsx"
 import { VerticalNav } from "../../../components/vertical-nav.tsx"
+import { useEvoluQuery } from "../../../hooks/use-evolu-query.ts"
 import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useLocale, useTranslation } from "../../../hooks/use-translation.ts"
 import { fontSize, fontWeight } from "../../../theme/tokens.ts"
+import {
+  MethodPolicySection,
+  useCurrentMethodPolicies,
+} from "../../shared/method-policy-section.tsx"
+import { eetWarningView } from "../../shared/method-policy-view.ts"
 import { useEetSettings } from "../../shared/use-eet-settings.ts"
 import { EetLogSection } from "./eet-log-section.tsx"
 import {
@@ -149,9 +161,26 @@ function EetOverview({
       ? null
       : new Intl.DateTimeFormat(locale).format(new Date(validTo))
 
+  const warnings = useEetWarnings()
+
   return (
     <Screen>
       <FadeHeader title={t("settings.eet.title")} />
+      {warnings.documentsOff ? (
+        <Alert variant="warning" icon={TriangleAlert}>
+          <AlertTitle>{t("settings.eetPolicy.documentsOff.title")}</AlertTitle>
+          <AlertDescription>
+            {t("settings.eetPolicy.documentsOff.description")}
+          </AlertDescription>
+          <AlertAction>
+            <Button
+              size="sm"
+              label={t("settings.receipts.off.switchOn")}
+              onPress={() => router.push("/settings/receipts")}
+            />
+          </AlertAction>
+        </Alert>
+      ) : null}
       {justEnabled && formattedValidTo !== null ? (
         <Alert variant="success" icon={CircleCheck}>
           <AlertTitle>{t("settings.eet.overview.done.title")}</AlertTitle>
@@ -214,6 +243,7 @@ function EetOverview({
         formattedValidTo={formattedValidTo}
         onReplaceCertificate={onReplaceCertificate}
       />
+      <EetPolicy documentNever={warnings.documentNever} />
       <Section
         title={t("settings.eet.tip.title")}
         footnote={t("settings.eet.tip.description")}
@@ -332,6 +362,67 @@ function ReportingCard({
         </CardContent>
       </Card>
     </Section>
+  )
+}
+
+/**
+ * What the combination with documents leaves idle, warned of rather than
+ * refused (eet/0021): reporting while documents are off, and the groups
+ * whose payments get no document by themselves.
+ */
+function useEetWarnings() {
+  const eet = useEetSettings()
+  const [legalEntity] = useEvoluQuery(legalEntityQuery).data
+  const [settings] = useEvoluQuery(settingsQuery).data
+  const documentPolicies = useCurrentMethodPolicies("document")
+  const eetPolicies = useCurrentMethodPolicies("eet")
+  return eetWarningView(
+    eetPolicyWarnings({
+      eetEnabled: eet.isEnabled,
+      documentsOn: documentsAreOn(legalEntity, settings),
+      documentPolicies,
+      eetPolicies,
+    })
+  )
+}
+
+/**
+ * Which payments are reported, per payment-method group (settings/0012); a
+ * group whose payments get no document by themselves is disabled, with the
+ * way to its document policy.
+ */
+function EetPolicy({
+  documentNever,
+}: {
+  readonly documentNever: ReadonlySet<MethodGroup>
+}) {
+  const { t } = useTranslation()
+  const documentNeverHint = (
+    <XStack gap={8} items="flex-start">
+      <Icon icon={TriangleAlert} size={16} color="warning" />
+      <YStack flex={1} gap={4} items="flex-start">
+        <Text fontSize={fontSize.xs} lineHeight={fontSize.xs}>
+          {t("settings.eetPolicy.documentNever")}
+        </Text>
+        <Button
+          variant="link"
+          size="sm"
+          label={t("settings.eetPolicy.changeInReceipts")}
+          onPress={() => router.push("/settings/receipts")}
+        />
+      </YStack>
+    </XStack>
+  )
+
+  return (
+    <MethodPolicySection
+      title={t("settings.eetPolicy.title")}
+      footnote={[t("settings.eetPolicy.footnote")]}
+      subject="eet"
+      blocked={Object.fromEntries(
+        [...documentNever].map((group) => [group, documentNeverHint])
+      )}
+    />
   )
 }
 

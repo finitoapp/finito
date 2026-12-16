@@ -44,6 +44,9 @@ under no rate.
 - Which sales wait is read from the documents' own queries, which a screen
   may keep loaded; a stale answer holds a sale back one press longer or lets
   it in with its lines' VAT.
+- Since `closing/0011` a sale whose document waits for staff's answer is
+  held back too, reason `documentUndecided`, and a declined one is closed
+  from its lines.
 
 ## Enforced by
 

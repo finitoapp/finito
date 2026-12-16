@@ -6,6 +6,13 @@ import type { DeviceId } from "../modules/device/device-types.ts"
 import type { ItemId } from "../modules/item/item-types.ts"
 import { Ico, VatNumber } from "../modules/legal-entity/legal-entity-types.ts"
 import { legalEntityId } from "../modules/legal-entity/legal-entity-utils.ts"
+import {
+  type MethodGroup,
+  type MethodPolicy,
+  type MethodPolicyChangeId,
+  methodGroups,
+} from "../modules/method-policy/method-policy-types.ts"
+import type { MethodPolicyChange } from "../modules/method-policy/method-policy-utils.ts"
 import type { PaymentId } from "../modules/payment/payment-types.ts"
 import type { RefundId } from "../modules/refund/refund-types.ts"
 import {
@@ -47,14 +54,43 @@ export const testTransactionId = (name: string) =>
 
 export const testDocumentsOnAt = TimestampMs(1_000)
 
+/**
+ * Policy changes as `methodPolicyChangesQuery` reads them, each in force
+ * from `from` (0 by default); "all" stands for one change per group.
+ */
+export const testPolicyChanges = (
+  changes: ReadonlyArray<{
+    readonly group: MethodGroup | "all"
+    readonly policy: MethodPolicy
+    readonly from?: number
+  }>
+): ReadonlyArray<MethodPolicyChange> =>
+  changes.flatMap(({ group, policy, from = 0 }, index) =>
+    (group === "all" ? methodGroups : [group]).map((methodGroup) => ({
+      id: createIdFromString<"MethodPolicyChange">(
+        `${index}:${methodGroup}`
+      ) as MethodPolicyChangeId,
+      methodGroup,
+      policy,
+      effectiveFrom: TimestampMs(from),
+    }))
+  )
+
+/** Every group issues by itself, from the beginning (tax-document/0027). */
+export const testAlwaysDocumentPolicies = testPolicyChanges([
+  { group: "all", policy: "always" },
+])
+
 export const testAccountDocumentFacts = ({
   vatPayer = false,
   registrationNumber = Ico("25596641"),
   documentsIssuedFrom = testDocumentsOnAt,
+  documentPolicies = testAlwaysDocumentPolicies,
 }: {
   readonly vatPayer?: boolean
   readonly registrationNumber?: Ico | null
   readonly documentsIssuedFrom?: TimestampMs | null
+  readonly documentPolicies?: ReadonlyArray<MethodPolicyChange>
 } = {}): AccountDocumentFacts => ({
   legalEntity: {
     id: legalEntityId,
@@ -72,6 +108,7 @@ export const testAccountDocumentFacts = ({
     registrationNumberEntered: null,
     documentsIssuedFrom,
   },
+  documentPolicies,
   establishment: undefined,
   settings: { fiatCurrency: "CZK" },
   taxRates: [

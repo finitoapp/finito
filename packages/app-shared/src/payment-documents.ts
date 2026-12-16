@@ -10,6 +10,7 @@ import {
 } from "@payky/core/modules/eet/eet-queries"
 import { establishmentQuery } from "@payky/core/modules/establishment/establishment-queries"
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
+import { methodPolicyChangesQuery } from "@payky/core/modules/method-policy/method-policy-queries"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import type { RefundId } from "@payky/core/modules/refund/refund-types"
 import type { Money } from "@payky/core/modules/shared/money"
@@ -70,6 +71,7 @@ export const paymentDocumentsQueries = (paymentId: PaymentId) =>
     settingsQuery,
     taxRatesQuery,
     devicesQuery,
+    methodPolicyChangesQuery("document"),
   ] as const
 
 export const paymentDocumentsViewOf = ({
@@ -240,6 +242,10 @@ export const paymentDocumentNotices = ({
       ]
     case "broughtNoGoods":
       return [t("paymentDetail.taxDocument.broughtLess")]
+    // Staff's answer has no screen yet, so neither says anything.
+    case "undecided":
+    case "declined":
+      return []
   }
 }
 
@@ -440,6 +446,7 @@ export const namedItemsRefusal = (
 
 export const documentMarkLabelKeys = {
   waits: "paymentHistory.documentWaits",
+  undecided: "paymentHistory.documentUndecided",
   two: "paymentHistory.twoDocuments",
   notIssued: "paymentHistory.documentNotIssued",
   surplusCorrection: "paymentHistory.surplusCorrection",

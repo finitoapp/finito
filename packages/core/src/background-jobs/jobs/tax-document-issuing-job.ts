@@ -18,12 +18,21 @@ export const createTaxDocumentIssuingJob =
       ...run.deps,
       console: run.deps.console.child("tax-document-issuing-job"),
     })
+    // Raised while a payment's document waits on staff's answer, which has
+    // no deadline (tax-document/0027): each pass counts them anew.
+    const scope = jobRun.deps.notifications.open("tax-document-issuing")
     const queue = createKeyedTaskQueue<"issue">({
       onError: (error) => jobRun.deps.onError(error),
     })
     const queueIssuing = () => {
       queue.enqueue("issue", async () => {
-        await jobRun.ok(issueDueTaxDocuments())
+        const { undecided } = await jobRun.ok(issueDueTaxDocuments())
+        if (queue.isDisposed) return
+        scope.set(
+          undecided === 0
+            ? []
+            : [{ type: "documentsUndecided", count: undecided }]
+        )
       })
     }
 
@@ -36,6 +45,7 @@ export const createTaxDocumentIssuingJob =
 
     const disposer = new AsyncDisposableStack()
     disposer.use(jobRun)
+    disposer.use(scope)
     disposer.defer(async () => {
       unsubscribe()
       clearInterval(recheck)

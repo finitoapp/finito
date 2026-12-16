@@ -19,6 +19,7 @@ export const notificationPermissions = {
   recoveryPhraseBackup: "admin",
   // Like the EET settings it leads to: fiscal reporting is owner-only.
   eetCertificateExpiring: "admin",
+  documentsUndecided: "activity",
 } as const satisfies Record<JobNotificationType, Permission>
 
 /**

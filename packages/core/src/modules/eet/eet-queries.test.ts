@@ -1,6 +1,8 @@
 import { testCreateRun } from "@evolu/common"
 import { describe, expect, test } from "vitest"
 
+import { switchDocumentsOff } from "../legal-entity/legal-entity-actions.ts"
+import { saveMethodPolicy } from "../method-policy/method-policy-actions.ts"
 import { createRowId } from "../shared/evolu-utils.ts"
 import { NonNegativeInteger, TimestampMs } from "../shared/schema.ts"
 import {
@@ -12,7 +14,6 @@ import {
 } from "./eet-actions.ts"
 import {
   eetCreationTriggerQuery,
-  eetExtraClaimsQuery,
   eetPaymentsToReportQuery,
   eetReversalByRefundIdQuery,
   eetReversalsByPaymentIdQuery,
@@ -22,6 +23,7 @@ import {
   unconfirmedEetSalesQuery,
 } from "./eet-queries.ts"
 import {
+  answerDocument,
   configureEet,
   createEetTestContext,
   createTestPayment,
@@ -64,7 +66,7 @@ const createSale = async (
 
 describe("eetPaymentsToReportQuery", () => {
   test("lists settled payments of every device since EET was enabled", async () => {
-    await using context = await createEetTestContext()
+    await using context = await createEetTestContext({ documents: {} })
     const before = await createTestPayment(context)
     await settleInCash(context, before)
     context.clock.advance(1_000)
@@ -90,6 +92,11 @@ describe("eetPaymentsToReportQuery", () => {
           amount: 25_000,
           tipAmount: 2_000,
           currency: "CZK",
+          canceledAt: null,
+          confirmedPaidAt: null,
+          claims: [expect.objectContaining({ kind: "cashRegister" })],
+          inputJson: null,
+          hasDocument: 0,
           paymentDeviceId: context.deviceId,
           cashReceivedAmount: 26_000,
           enabledAt: context.clock.date.now().getTime() - 1_000,
@@ -112,7 +119,7 @@ describe("eetPaymentsToReportQuery", () => {
   })
 
   test("drops a payment once its sale record exists", async () => {
-    await using context = await createEetTestContext()
+    await using context = await createEetTestContext({ documents: {} })
     await configureEet(context)
     const paymentId = await createTestPayment(context)
     await settleInCash(context, paymentId)
@@ -135,7 +142,7 @@ describe("eetPaymentsToReportQuery", () => {
 
 describe("eetSalesToDeliverQuery and unconfirmedEetSalesQuery", () => {
   test("separate what may still be sent from what staff must see", async () => {
-    await using context = await createEetTestContext()
+    await using context = await createEetTestContext({ documents: {} })
     await configureEet(context)
     const pending = await createSale(context)
     const confirmed = await createSale(context)
@@ -173,7 +180,7 @@ describe("eetSalesToDeliverQuery and unconfirmedEetSalesQuery", () => {
 
 describe("unconfirmedEetReversalsQuery", () => {
   test("lists a reversal until it is confirmed, also one never sent", async () => {
-    await using context = await createEetTestContext()
+    await using context = await createEetTestContext({ documents: {} })
     await configureEet(context)
     const saleId = await createSale(context)
     await using run = testCreateRun(context.deps)
@@ -220,7 +227,7 @@ describe("unconfirmedEetReversalsQuery", () => {
 
 describe("eetReversalByRefundIdQuery", () => {
   test("finds the reversal of one refund, the row the payment's list holds", async () => {
-    await using context = await createEetTestContext()
+    await using context = await createEetTestContext({ documents: {} })
     await configureEet(context)
     const saleId = await createSale(context)
     await using run = testCreateRun(context.deps)
@@ -278,77 +285,9 @@ describe("eetReversalByRefundIdQuery", () => {
   })
 })
 
-describe("eetExtraClaimsQuery", () => {
-  test("lists every claim of a payment that may have received more than its amount", async () => {
-    await using context = await createEetTestContext()
-    await configureEet(context)
-    const settledTwice = await createTestPayment(context)
-    await settleInCash(context, settledTwice)
-    await settleByTransfer(context, settledTwice)
-    const overpaid = await createTestPayment(context)
-    await settleByTransfer(context, overpaid, { amount: 30_000 })
-    const settledOnce = await createTestPayment(context)
-    await settleInCash(context, settledOnce)
-
-    const claims = await context.deps.evolu.loadQuery(eetExtraClaimsQuery)
-    const byPaymentThenAmount = (
-      left: { readonly paymentId: string; readonly amount: number },
-      right: { readonly paymentId: string; readonly amount: number }
-    ) =>
-      left.paymentId.localeCompare(right.paymentId) ||
-      left.amount - right.amount
-
-    expect(
-      claims
-        .map(({ paymentId, amount }) => ({ paymentId, amount }))
-        .toSorted(byPaymentThenAmount)
-    ).toEqual(
-      [
-        { paymentId: settledTwice, amount: 25_000 },
-        { paymentId: settledTwice, amount: 25_000 },
-        { paymentId: overpaid, amount: 30_000 },
-      ].toSorted(byPaymentThenAmount)
-    )
-    expect(claims.every(({ reportedExtra }) => reportedExtra === null)).toBe(
-      true
-    )
-  })
-
-  test("lists nothing while EET is disabled", async () => {
-    await using context = await createEetTestContext()
-    await configureEet(context, { enabled: false })
-    const paymentId = await createTestPayment(context)
-    await settleInCash(context, paymentId)
-    await settleByTransfer(context, paymentId)
-
-    await expect(
-      context.deps.evolu.loadQuery(eetExtraClaimsQuery)
-    ).resolves.toEqual([])
-  })
-
-  test("leaves out a payment claimed only before EET was enabled, which owes no extra sale", async () => {
-    await using context = await createEetTestContext()
-    const settledBefore = await createTestPayment(context)
-    await settleInCash(context, settledBefore)
-    await settleByTransfer(context, settledBefore)
-    context.clock.advance(60_000)
-    await configureEet(context)
-    context.clock.advance(60_000)
-    const settledAfter = await createTestPayment(context)
-    await settleInCash(context, settledAfter)
-    await settleByTransfer(context, settledAfter)
-
-    const claims = await context.deps.evolu.loadQuery(eetExtraClaimsQuery)
-
-    expect(new Set(claims.map(({ paymentId }) => paymentId))).toEqual(
-      new Set([settledAfter])
-    )
-  })
-})
-
 describe("eetCreationTriggerQuery", () => {
   test("moves with every claim, sale and refund written, and has no row while EET is off", async () => {
-    await using context = await createEetTestContext()
+    await using context = await createEetTestContext({ documents: {} })
     await configureEet(context, { enabled: false })
     const paymentId = await createTestPayment(context)
     await settleInCash(context, paymentId)
@@ -370,5 +309,38 @@ describe("eetCreationTriggerQuery", () => {
     expect(enabled).toMatchObject({ claimCount: 1, saleCount: 0 })
     expect(claimed).toMatchObject({ claimCount: 2, saleCount: 0 })
     expect(sold).toMatchObject({ claimCount: 2, saleCount: 1 })
+  })
+
+  test("moves with a document answer and with both policies and the documents switch", async () => {
+    await using context = await createEetTestContext({
+      documents: { policy: null },
+    })
+    await configureEet(context, { eetPolicy: null })
+    const paymentId = await createTestPayment(context)
+    await settleInCash(context, paymentId)
+    const trigger = async () =>
+      (await context.deps.evolu.loadQuery(eetCreationTriggerQuery))[0]
+    const before = await trigger()
+
+    await answerDocument(context, paymentId, { issue: "yes", eet: "yes" })
+    const answered = await trigger()
+    await using run = testCreateRun(context.deps)
+    await run.ok(
+      saveMethodPolicy({ subject: "document", group: "cash", policy: "always" })
+    )
+    const documentPolicySaved = await trigger()
+    await run.ok(
+      saveMethodPolicy({ subject: "eet", group: "cash", policy: "always" })
+    )
+    const eetPolicySaved = await trigger()
+    await run.ok(switchDocumentsOff())
+    const documentsOff = await trigger()
+
+    expect(before).toMatchObject({ inputCount: 0, policyChangeCount: 0 })
+    expect(answered).toMatchObject({ inputCount: 1 })
+    expect(documentPolicySaved).toMatchObject({ policyChangeCount: 1 })
+    expect(eetPolicySaved).toMatchObject({ policyChangeCount: 2 })
+    expect(documentsOff).toMatchObject({ documentsIssuedFrom: null })
+    expect(eetPolicySaved?.documentsIssuedFrom).not.toBeNull()
   })
 })

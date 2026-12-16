@@ -1,6 +1,6 @@
 # 0001 A settled payment gets a document, and settled means paid and covered
 
-Status: accepted
+Status: superseded by tax-document/0027
 Date: 2026-12-03
 
 ## Context

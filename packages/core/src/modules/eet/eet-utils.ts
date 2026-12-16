@@ -14,15 +14,20 @@ import {
 } from "date-fns"
 import { z } from "zod"
 import { jsonCodec } from "../../zod-utils.ts"
-import type { AccountKind } from "../account/account-types.ts"
 import type { AccountTransactionId } from "../account-transaction/account-transaction-types.ts"
 import type { DeviceId } from "../device/device-types.ts"
+import {
+  type MethodGroup,
+  methodGroups,
+} from "../method-policy/method-policy-types.ts"
+import type {
+  CurrentMethodPolicies,
+  MethodPolicyChange,
+} from "../method-policy/method-policy-utils.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
-import type { ReconciliationClaimId } from "../reconciliation-claim/reconciliation-claim-types.ts"
 import type { RefundId } from "../refund/refund-types.ts"
 import {
   type ClaimedAmount,
-  sumDistinctClaimedAmounts,
   toPaymentCurrencyAmount,
 } from "../shared/claimed-amount.ts"
 import {
@@ -34,6 +39,9 @@ import {
   NonNegativeInteger,
   TimestampMs,
 } from "../shared/schema.ts"
+import { eetDecision } from "../tax-document/tax-document-decision-utils.ts"
+import type { TaxDocumentInput } from "../tax-document/tax-document-types.ts"
+import type { PaymentDocumentDecision } from "../tax-document/tax-document-utils.ts"
 import {
   type EetAttemptOutcome,
   type EetAttemptResult,
@@ -54,7 +62,6 @@ import {
   type EetSaleStatus,
   type EetSettingsId,
   type EetSetupStep,
-  type EetTipOwner,
   type EetUnsupportedReason,
   type EetWarning,
   EetWarningSchema,
@@ -71,15 +78,6 @@ export const createEetSaleId = ({
   readonly accountTransactionId: AccountTransactionId
 }): EetSaleId =>
   createIdFromString<"EetSale">(`eetSale:${paymentId}:${accountTransactionId}`)
-
-export const createEetExtraSaleId = ({
-  paymentId,
-  extraFrom,
-}: {
-  readonly paymentId: PaymentId
-  readonly extraFrom: NonNegativeInteger
-}): EetSaleId =>
-  createIdFromString<"EetSale">(`eetSale:${paymentId}:extra:${extraFrom}`)
 
 /**
  * What a refund's storno may reverse before the cap of what the payment's
@@ -164,19 +162,6 @@ export const getEetReversalStartsAt = ({
 }): TimestampMs =>
   TimestampMs(Math.max(refundedAt, parseEetDateTime(saleConfirmedAt)))
 
-export interface EetExtraClaim extends ClaimedAmount {
-  readonly claimId: ReconciliationClaimId
-  readonly claimedAt: TimestampMs
-  readonly deviceId: DeviceId | null
-  readonly method: AccountKind
-}
-
-export interface EetExtraSaleDue {
-  readonly extraFrom: NonNegativeInteger
-  readonly amount: NonNegativeInteger
-  readonly claim: EetExtraClaim
-}
-
 export const calculateEetSettlementValue = ({
   settlement,
   amount,
@@ -186,79 +171,102 @@ export const calculateEetSettlementValue = ({
 }): NonNegativeInteger =>
   NonNegativeInteger(Math.min(amount, toPaymentCurrencyAmount(settlement)))
 
-export const deriveDueEetExtraSale = ({
-  claims,
-  amount,
-  tipAmount,
-  tipOwner,
-  saleSettlementIds,
+/**
+ * Whether EET counts a payment at all (eet/0001, eet/0019): its first claim
+ * came while EET was on, as `eetPaymentsToReportQuery` reads it. The app
+ * asks no EET question for a payment this leaves out.
+ */
+export const eetCoversPayment = ({
   enabledAt,
-  reportedExtra,
+  firstClaimedAt,
 }: {
-  readonly claims: ReadonlyArray<EetExtraClaim>
-  readonly amount: NonNegativeInteger
-  readonly tipAmount: NonNegativeInteger
-  readonly tipOwner: EetTipOwner | null
-  readonly saleSettlementIds: ReadonlyArray<AccountTransactionId | null>
-  readonly enabledAt: TimestampMs
-  readonly reportedExtra: NonNegativeInteger
-}): EetExtraSaleDue | null => {
-  const ordered = claims.toSorted(
-    (left, right) =>
-      left.claimedAt - right.claimedAt ||
-      left.claimId.localeCompare(right.claimId)
-  )
-  const firstClaim = ordered.at(0)
-  const latestClaim = ordered.at(-1)
-  if (firstClaim === undefined || latestClaim === undefined) return null
+  readonly enabledAt: TimestampMs | null
+  readonly firstClaimedAt: TimestampMs | null
+}): boolean =>
+  enabledAt !== null && firstClaimedAt !== null && firstClaimedAt >= enabledAt
 
-  const settlements = [
-    ...new Map(
-      ordered.map((claim) => [claim.accountTransactionId, claim])
-    ).values(),
-  ]
-  const reportedIds =
-    saleSettlementIds.length === 0
-      ? [firstClaim.accountTransactionId]
-      : saleSettlementIds
-  const hasOwnSale = ({ accountTransactionId }: EetExtraClaim) =>
-    reportedIds.includes(accountTransactionId)
-  const salesWithoutClaim = reportedIds.filter(
-    (id) =>
-      !settlements.some(
-        ({ accountTransactionId }) => accountTransactionId === id
+/**
+ * Whether a payment's sale may be created (eet/0019): the payment gets a
+ * document, issued yet or not, and its group's EET policy at its
+ * settlement or staff's answer reports it. A payment that holds a standing
+ * document gets one whatever its policy says. `document` is `null` while
+ * it gets none, as while documents are off, so nothing is reported then.
+ */
+export const eetReportsPayment = ({
+  document,
+  hasDocument,
+  eetPolicies,
+  input,
+}: {
+  readonly document: PaymentDocumentDecision | null
+  readonly hasDocument: boolean
+  /** The EET policy's changes, `methodPolicyChangesQuery("eet")`. */
+  readonly eetPolicies: ReadonlyArray<MethodPolicyChange>
+  readonly input: TaxDocumentInput | null
+}): boolean =>
+  document !== null &&
+  (hasDocument || document.decision === "issue") &&
+  eetDecision({
+    changes: eetPolicies,
+    group: document.group,
+    settledAt: document.paidAt,
+    eet: input?.eet,
+  }) === "report"
+
+/**
+ * When the recording device's priority over a payment's sale starts
+ * (eet/0009, eet/0019): the latest of the settlement, staff's answer
+ * whether it gets a document (`givenAt` while `issue` is answered) and an
+ * EET answer given by itself (`eetGivenAt`).
+ */
+export const getEetSaleStartsAt = ({
+  settledAt,
+  input,
+}: {
+  readonly settledAt: TimestampMs
+  readonly input: TaxDocumentInput | null
+}): TimestampMs =>
+  TimestampMs(
+    Math.max(
+      settledAt,
+      (input?.issue === undefined ? undefined : input.givenAt) ?? settledAt,
+      input?.eetGivenAt ?? settledAt
+    )
+  )
+
+/**
+ * What the EET settings warn of, without refusing it (eet/0021): reporting
+ * on while documents are off, which reports nothing, and a group whose
+ * payments get no document by themselves but whose EET policy would report
+ * them, so only those documented by hand are reported.
+ */
+export type EetPolicyWarning =
+  | { readonly type: "documentsOff" }
+  | { readonly type: "documentNever"; readonly group: MethodGroup }
+
+export const eetPolicyWarnings = ({
+  eetEnabled,
+  documentsOn,
+  documentPolicies,
+  eetPolicies,
+}: {
+  readonly eetEnabled: boolean
+  readonly documentsOn: boolean
+  /** Each group's current policy (`currentMethodPolicies`). */
+  readonly documentPolicies: CurrentMethodPolicies
+  readonly eetPolicies: CurrentMethodPolicies
+}): ReadonlyArray<EetPolicyWarning> => {
+  const documentsOff: ReadonlyArray<EetPolicyWarning> =
+    eetEnabled && !documentsOn ? [{ type: "documentsOff" }] : []
+  return [
+    ...documentsOff,
+    ...methodGroups
+      .filter(
+        (group) =>
+          documentPolicies[group] === "never" && eetPolicies[group] !== "never"
       )
-  ).length
-  const saleValue = [
-    ...settlements.filter(hasOwnSale),
-    ...settlements
-      .filter((settlement) => !hasOwnSale(settlement))
-      .slice(0, salesWithoutClaim),
-  ].reduce(
-    (sum, settlement) =>
-      sum + calculateEetSettlementValue({ settlement, amount }),
-    0
-  )
-  const employeesTip = tipOwner === "employees" ? tipAmount : 0
-  const extraOf = (counted: ReadonlyArray<EetExtraClaim>) =>
-    Math.max(
-      0,
-      sumDistinctClaimedAmounts(counted) - Math.max(saleValue, employeesTip)
-    )
-  const extraFrom = NonNegativeInteger(
-    Math.max(
-      reportedExtra,
-      extraOf(ordered.filter(({ claimedAt }) => claimedAt < enabledAt))
-    )
-  )
-  const extra = extraOf(ordered)
-  if (extra <= extraFrom) return null
-
-  return {
-    extraFrom,
-    amount: NonNegativeInteger(extra - extraFrom),
-    claim: latestClaim,
-  }
+      .map((group) => ({ type: "documentNever" as const, group })),
+  ]
 }
 
 interface EetAttempts {

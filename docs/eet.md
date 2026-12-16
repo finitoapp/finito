@@ -14,7 +14,7 @@ and refund ones in [`decisions/payment/`](decisions/payment/) and
 |---|---|---|
 | `eetSettings` (one row, fixed id) | `modules/eet/eet.ts` | `enabledAt`, `environment`, `establishmentId`, `certificateId`, `tipOwner` |
 | `eetCertificate` | same | EIC, validity, DER cert + **PKCS#8 private key** (base64), `isTestCertificate` |
-| `eetSale` (id = `eetSale:<paymentId>:<accountTransactionId>`, `eetSale:<paymentId>` on a sale created before sales recorded their settlement, or `eetSale:<paymentId>:extra:<extraFrom>` for extra money) | same | Frozen snapshot of what is reported + last attempt bookkeeping. `extraFrom` is `null` on a payment's sale |
+| `eetSale` (id = `eetSale:<paymentId>:<accountTransactionId>`, `eetSale:<paymentId>` on a sale created before sales recorded their settlement, or `eetSale:<paymentId>:extra:<extraFrom>` for extra money an earlier version reported) | same | Frozen snapshot of what is reported + last attempt bookkeeping. `extraFrom` is `null` on a payment's sale |
 | `eetSaleConfirmation` (same id as sale) | same | FIK/`pok`, `receivedAt`, `isTest`, warnings. Its existence = confirmed |
 | `eetReversal` (id = `eetReversal:<refundId>`) | same | Frozen snapshot of the negative sale one refund reports + last attempt bookkeeping |
 | `eetReversalConfirmation` (same id as reversal) | same | Same as `eetSaleConfirmation`, for a reversal |
@@ -104,17 +104,41 @@ next step (docs/plans/eet-onboarding-wizard.md).
 
 ## Which payments get reported
 
-`eetPaymentsToReportQuery` selects a payment of any device when **all** hold:
+EET reports documents (eet/0019). `eetPaymentsToReportQuery` selects the
+candidates, a payment of any device when **all** hold:
 
 - EET is enabled (`enabledAt !== null`),
 - it has an active reconciliation claim, and the **first** claim's
   `claimedAt >= enabledAt`,
 - no `eetSale` exists for it yet.
 
-Payment status is ignored: a canceled payment that still got a claim is
-reported (money arrived). The payment method does not matter either — cash,
-card, Lightning and IBAN are all reported; the method of the first claim is
-stored in `eetSale.method` but not sent.
+The job then creates a sale only for a candidate that `eetReportsPayment`
+accepts, both of:
+
+- **it gets a document** (`paymentDocumentDecision`, tax-document/0027):
+  documents are on and the payment counts as paid since their moment, in
+  CZK, and it holds a standing document already, or its group's document
+  policy in force at its settlement is "always", or staff answered
+  `issue: "yes"`;
+- **EET reports it** (`eetDecision`): its group's EET policy in force at
+  its settlement is "always" (none = ask), or staff answered `eet: "yes"`.
+
+Both policies are append-only `methodPolicyChange` rows (`subject`
+"document" or "eet"); the one in force is the group's change with the
+latest `effectiveFrom` at or before the settlement, so a policy saved later
+never changes a payment's decision.
+
+The group is that of the claim that settled the payment (`methodGroupOfKind`).
+EET waits for the decision, not for the issued document: a document still
+waiting for a buyer or a rate does not hold the sale back. An undecided
+payment stays a candidate and is reported when the answer arrives, with its
+settlement's date; a declined one, one whose group EET skips, and every
+payment while documents are off get no sale. Switching EET on with
+documents off is allowed and only warns (`eetPolicyWarnings`, eet/0021).
+
+Payment status is otherwise ignored: a canceled payment that still got a
+claim staff confirmed is reported (money arrived). The method of the first
+claim is stored in `eetSale.method` but not sent.
 
 ## Recording device and takeover
 
@@ -124,11 +148,13 @@ Every sale and reversal has a **recording device**, stored as its `deviceId`:
 |---|---|
 | Sale | the first claim's `deviceId`: the device where staff confirmed cash or matched a transfer by hand, or whose card terminal approved the card |
 | Sale whose claim names no device (FIO, Spark matched it) | `payment.deviceId`, the device that showed the QR code or invoice |
-| Extra money sale | the same rule, applied to the payment's latest claim |
+| Extra money sale (recorded by an earlier version) | the same rule, applied to the payment's latest claim |
 | Reversal | `refund.deviceId` |
 
 A payment or refund without any device is never reported. The record's
-**start time** is its `saleAt`, and for a reversal the later of the refund
+**start time** is its `saleAt`; for creating a sale that waited for staff's
+answer, the later of the settlement and the answer's `givenAt`
+(`getEetSaleStartsAt`, eet/0019); and for a reversal the later of the refund
 and the latest confirmation of the payment's supported sales
 (`getEetReversalStartsAt`), since a reversal cannot be sent earlier.
 
@@ -176,9 +202,10 @@ sales created afterwards — with one exception in "Manual retry" below.
 ## Delivery
 
 The job subscribes to `eetCreationTriggerQuery`, which moves with every
-claim, sale, sale confirmation and refund written and with the settings, and
-then loads what is due to be created: payments, extra claims (see "Extra
-money") and refunds (see "Refunds and storno"). It also looks every 5
+claim, sale, sale confirmation, refund and document answer
+(`taxDocumentInput`) written, with the settings and the EET policy, and with
+the documents switch and the document policy, and then loads what is due to
+be created: payments and refunds (see "Refunds and storno"). It also looks every 5
 minutes, for an update synced with an older timestamp than the trigger
 sees (eet/0013). It keeps the two delivery queries, for sales and for
 reversals, subscribed. Its passes run through a keyed queue: one pass at a
@@ -255,46 +282,23 @@ anyway, so a retry from elsewhere cannot make a first-sending mark wrong.
 ## Extra money
 
 A payment's sale reports what its first claim brought, as the device
-creating the sale sees the claims. Its **extra money** is everything its
-claims bring beyond what its sales report: the rest of a payment the first
-claim paid only in part, and any money above `payment.amount`. It is the
-distinct claimed transactions in the payment's currency (the valuation bill
-coverage uses) less the value, each capped at `payment.amount`, of the
-settlements the payment's sales report. A sale reports the transaction its
-`accountTransactionId` names. Each sale that names none, or names one no
-active claim has, stands for the earliest settlement no sale names, and
-before the payment has a sale its first claim counts. While tips belong to
-employees and those settlements bring less than `payment.tipAmount`, the
-extra money starts above the tip instead. A split between cash and a
-transfer, a transfer larger than the payment, or a second transfer attached
-by hand all bring some. Two devices that settle one payment while cut off
-from sync each create a sale for their own settlement, so neither
-settlement is extra money.
+creating the sale sees the claims, capped at `payment.amount`. Its **extra
+money** is everything its claims bring beyond that: the rest of a payment
+the first claim paid only in part, and any money above `payment.amount`.
+Extra money is not reported (eet/0020): it gets no document, so it gets no
+sale. Two devices that settle one payment while cut off from sync still
+each create a sale for their own settlement.
 
-Money kept is a sale at the moment it arrives, and money returned is
-reversed, so extra money is reported when it arrives rather than held back
-until staff decides. `eetExtraClaimsQuery` lists the claims of payments that
-may have extra money, and `deriveDueEetExtraSale` turns them into the next
-**extra money sale**:
-
-| Field | Value |
-|---|---|
-| `extraFrom` | the extra money already reported: the sum of the payment's extra money sales, or the extra money brought before `enabledAt` when that is larger |
-| `amount` | the current extra money minus `extraFrom` |
-| `method`, `saleAt` | the latest claim's, ordered by `claimedAt`, then claim id |
-| `sequenceNumber` | the extra money sale's own id |
-
-Each later increase becomes one more extra money sale at the next
-`extraFrom`. Keying by the level lets a device that missed a claim report
-the rest once the claim syncs. Extra money that shrinks because a claim was
-removed keeps its sale. Everything else follows the sale's rules. The code
-keeps "excess" for money above `payment.amount` only
+Earlier versions reported extra money as **extra money sales**
+(`extraFrom` set, superseded eet/0012). Those stay: they are delivered until
+confirmed, shown as before, and count towards what a refund may reverse.
+The code keeps "excess" for money above `payment.amount` only
 (`calculatePaymentExcess`), which the refund limit uses.
 
 ## The code a tax document shows
 
-A payment can have several sales: one per settlement and one per increase
-of its extra money. Its tax document
+A payment can have several sales: one per settlement two devices each
+reported, and the extra money sales of earlier versions. Its tax document
 ([`decisions/tax-document/`](decisions/tax-document/)) is issued for one
 settlement and names that settlement's transaction in its frozen content.
 The document shows one POK, below its last row: the code of the sale with
@@ -309,7 +313,7 @@ once EET confirmed it (`documentEetCode`).
 - A sale that names no transaction shows no code on a document.
 - A payment its first claim paid only in part shows no code at all: the
   sale reports the first claim, the document is issued for the claim that
-  covered the goods, and that claim is reported as extra money. The code is
+  covered the goods, which no sale reports. The code is
   voluntary on a document, so the document is whole without it.
 - The sale's pořadové číslo stays the payment's id, not the document's
   number: the sale is often created before the document, and exists where
@@ -320,7 +324,7 @@ from the amount of its sale, since the document keeps the change a guest
 left and a transfer's surplus outside every base
 ([`tax-document/0007`](decisions/tax-document/)) while EET is sent the money
 received ([`payment/0003`](decisions/payment/0003-a-cash-tip-is-what-the-goods-leave.md),
-[`eet/0012`](decisions/eet/0012-extra-money-is-what-no-sale-reports.md)).
+[`eet/0020`](decisions/eet/0020-extra-money-is-not-reported.md)).
 
 ## Refunds and storno
 
@@ -332,8 +336,7 @@ storno message: a reversal is a new sale with a negative amount and no link
 to the original.
 
 `eetRefundsToReverseQuery` selects a refund of any device when its payment
-has a supported sale and no reversal exists for it yet. The job skips it
-while the payment has extra money no extra money sale reports yet. The
+has a supported sale and no reversal exists for it yet. The
 refund's device creates the reversal at once; other devices only after its
 10 minutes, counted from the latest confirmation of the payment's supported
 sales when that came after the refund. `createEetReversal` freezes:
@@ -456,13 +459,14 @@ stops at once; what already synced stays on the relay and the other devices.
 | Sale or extra money sale pending or rejected | The payment's reversals wait, for good if it is never confirmed |
 | EET disabled, or environment or EIC changed, when the reversal is created | Reversal `unsupported`, never sent |
 | Claim removed before creation | Not reported (query needs an active claim) |
-| Overpaid / multiple claims | One sale for the first claim, capped at `payment.amount`, and an extra money sale for the rest; a refund of the extra money reverses only that |
-| Two devices settle one payment while cut off from sync | One sale per settlement, each from its own device and cash register, and no extra money sale for either. A device that receives the other's settlement before that device's sale over-reports (see "Known gaps") |
-| Refund before the extra money sale exists | The reversal waits for it, then covers the refund in full |
+| Overpaid / multiple claims | One sale for the first claim, capped at `payment.amount`; the rest is not reported (eet/0020), and a refund of it reverses only what the sales reported |
+| Two devices settle one payment while cut off from sync | One sale per settlement, each from its own device and cash register |
+| Document undecided, declined, or EET asked and unanswered | No sale; an answer of yes reports it then, with the settlement's date |
+| Documents switched off | No new sale; sales already created are still delivered |
 | Cash rounded or change left | The sale reports the cash received (78.90 charged, 79 or 80 received); the payment, its claim and the cash register keep 78.90 |
 | Cash payment settled before the received amount was recorded | Reports `payment.amount` |
-| First claim short of the amount | The sale reports what the claim brought; the rest becomes an extra money sale when it arrives, and is never reported if it never does |
-| Non-CZK payment | `unsupported`, never sent |
+| First claim short of the amount | The sale reports what the claim brought; the rest is not reported |
+| Non-CZK payment | No document, so no sale |
 | Recording device offline or lost | After 10 minutes another device of the account creates and delivers its records, marked as repeated |
 | Recording device alive while EET is down | After 10 minutes other devices retry too; every later message is a repeat with the same body, so EET sees one sale |
 | App closed while an attempt waits for its answer | The next attempt is a repeat and the record counts as possibly recorded by EET |
@@ -484,8 +488,9 @@ stops at once; what already synced stays on the relay and the other devices.
 2. **Silent loss on re-enable.** The `claimedAt >= enabledAt` rule drops
    payments whose sale creation had not run before a disable/enable cycle.
    A persisted "disabled since/until" window would fix it.
-3. **All payment methods are reported.** `method` is stored but unused; if
-   some methods (e.g. bank transfer) should not be EET sales, nothing filters them.
+3. **A declined payment stays a candidate.** The job decides it again on
+   every pass, so its work grows with the payments declined since EET was
+   enabled.
 4. **Expired certificate is not a gate.** Only the settings card warns
    (21 days ahead); nothing warns on the terminal, and sales keep failing.
 5. **No bulk retry** of rejected sales after a configuration fix.
@@ -497,8 +502,7 @@ stops at once; what already synced stays on the relay and the other devices.
    a compromised device leaks the signing key).
 9. **Sale time = claim time**, not when the customer paid; for an IBAN
     transfer matched later by bank sync, `dat_trzby` is the match time.
-10. **A settlement that syncs before its sale is reported twice.** When two
-    devices settle one payment while cut off from sync, a device that
-    receives the other device's settlement before that device's sale
-    reports the settlement as extra money, and the other device's sale
-    reports it too.
+10. **A late answer may be sent as a repeat at once.** A sale created when
+    staff answered long after the settlement keeps the settlement's
+    `saleAt`, which is what the delivery's priority counts from, so another
+    device may send it as soon as it syncs.

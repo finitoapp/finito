@@ -1,6 +1,6 @@
 # 0012 Extra money is what the payment's sales do not report, less a tip that belongs to employees
 
-Status: accepted
+Status: superseded by eet/0020
 Date: 2026-10-02
 
 ## Context
@@ -78,4 +78,4 @@ as a known gap.
 - `packages/core/src/modules/eet/eet-utils.test.ts > deriveDueEetExtraSale > lets a sale of a removed claim stand for the earliest settlement without a sale`
 - `packages/core/src/modules/eet/eet-utils.test.ts > deriveDueEetExtraSale > lets a sale that recorded no settlement stand for the first one`
 - `packages/core/src/modules/eet/eet-utils.test.ts > deriveDueEetExtraSale > leaves out the part of an employees' tip the first settlement could not cover`
-- `apps/web-app/e2e/eet.spec.ts > a payment settled twice reports the extra money, and refunding it reverses only that`
+- `apps/web-app/e2e/eet.spec.ts > a payment settled twice reports only its sale, and a refund of the extra money reverses it from that sale`

@@ -307,7 +307,7 @@ describe("refundMovement", () => {
     vatPayer: true,
     taxRates: [],
     deviceNames: new Map<string, string>(),
-    documentWaits: new Set<never>(),
+    documentHolds: new Map<never, never>(),
     correctionWaits: new Set<never>(),
     correctsNothing: new Set<never>(),
     unresolved: new Map<never, never>(),

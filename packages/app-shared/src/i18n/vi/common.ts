@@ -134,6 +134,11 @@ export const viCommon = {
   "notifications.eetCertificate.description":
     "Không có chứng chỉ máy tính tiền hợp lệ thì doanh thu không được báo cáo. Hãy tạo chứng chỉ mới trong MOJE daně và tải lên {appName}.",
   "notifications.eetCertificate.title": "Chứng chỉ EET sắp hết hạn",
+  "notifications.documentsUndecided.action": "Xem thanh toán",
+  "notifications.documentsUndecided.description":
+    "Hãy quyết định xem chúng có được xuất chứng từ thuế không. Cho đến lúc đó, chốt ca sẽ không tính chúng.",
+  "notifications.documentsUndecided.title":
+    "Thanh toán chờ quyết định về chứng từ: {count}",
   "notifications.recoveryBackup.action": "Sao lưu",
   "notifications.recoveryBackup.description":
     "Nếu mất điện thoại này mà không có bản sao lưu, bạn sẽ không thể vào lại tài khoản. Việc này chỉ mất khoảng một phút.",

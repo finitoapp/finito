@@ -85,7 +85,9 @@ function NotificationCard({
             lineHeight={fontSize.sm}
             fontWeight={fontWeight.semibold}
           >
-            {t(renderer.title)}
+            {t(renderer.title, {
+              count: "count" in notification ? notification.count : 0,
+            })}
           </Text>
           <Text fontSize={fontSize.sm} color="muted-foreground">
             {t(renderer.description)}

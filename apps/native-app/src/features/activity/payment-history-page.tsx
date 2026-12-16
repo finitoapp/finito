@@ -10,10 +10,20 @@ import { formatTime } from "@payky/app-shared/format-date"
 import { groupByDay } from "@payky/app-shared/group-by-day"
 import { documentMarkLabelKeys } from "@payky/app-shared/payment-documents"
 import { useNow } from "@payky/app-shared/use-now"
-import { latestPaymentsQuery } from "@payky/core/modules/payment/payment-queries"
+import {
+  latestPaymentsAmongQuery,
+  latestPaymentsQuery,
+} from "@payky/core/modules/payment/payment-queries"
 import { refundSummariesQuery } from "@payky/core/modules/refund/refund-queries"
 import { summarizeRefundsByPayment } from "@payky/core/modules/refund/refund-utils"
+import { undecidedPaymentIds } from "@payky/core/modules/tax-document/tax-document-utils"
+import { router, useLocalSearchParams } from "expo-router"
 import { Suspense } from "react"
+import { ScrollView } from "react-native"
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "../../components/ui/toggle-group.tsx"
 import {
   useEvoluQuery,
   usePreloadEvoluQueries,
@@ -22,6 +32,7 @@ import { useInfiniteEvoluQuery } from "../../hooks/use-infinite-evolu-query.ts"
 import { paymentHistoryQueries } from "../../hooks/use-preload-activity.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
+import { control } from "../../theme/tokens.ts"
 import { RefundBadge } from "../shared/refund-badge.tsx"
 import { useDocumentsOverview } from "../shared/use-documents-overview.ts"
 import { ActivityFallback } from "./activity-layout.tsx"
@@ -51,13 +62,26 @@ function PaymentHistory() {
   const locale = useLocale()
   const preloadPaymentDetail = usePreloadPaymentDetail()
   usePreloadEvoluQueries(paymentHistoryQueries())
+  const { marks: documentMarks } = useDocumentsOverview()
+  // The undecided filter (tax-document/0027), which the notification opens
+  // too: the overview already holds their ids, so the list seeks them by id.
+  // It lapses once none is left.
+  const undecided = undecidedPaymentIds(documentMarks)
+  const filter =
+    useLocalSearchParams<{ filter?: string }>().filter === "undecided" &&
+    undecided.length > 0
+      ? "undecided"
+      : "all"
+  const undecidedKey = filter === "undecided" ? undecided.join() : null
   const { rows, hasMore, isPending, loadMore } = useInfiniteEvoluQuery(
-    [],
-    latestPaymentsQuery
+    [undecidedKey],
+    (limit) =>
+      filter === "undecided"
+        ? latestPaymentsAmongQuery(undecided, limit)
+        : latestPaymentsQuery(limit)
   )
   const refunds = useEvoluQuery(refundSummariesQuery).data
   const refundsByPayment = summarizeRefundsByPayment(refunds)
-  const { marks: documentMarks } = useDocumentsOverview()
   // Nothing writes a row when a payment expires, so the clock has to tick on
   // its own or a listed pending payment never becomes Expired.
   const now = useNow(rows.map((row) => row.expiresAt))
@@ -137,6 +161,34 @@ function PaymentHistory() {
   return (
     <ActivityList
       groups={groups}
+      header={
+        undecided.length === 0 ? undefined : (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={{ flexGrow: 0 }}
+          >
+            <ToggleGroup
+              value={filter}
+              onValueChange={(next) => {
+                router.setParams({
+                  filter: next === "undecided" ? next : undefined,
+                })
+              }}
+              variant="outline"
+            >
+              <ToggleGroupItem value="all" minH={control.md} px={16}>
+                {t("paymentHistory.filter.all")}
+              </ToggleGroupItem>
+              <ToggleGroupItem value="undecided" minH={control.md} px={16}>
+                {t("paymentHistory.filter.undecided", {
+                  count: undecided.length,
+                })}
+              </ToggleGroupItem>
+            </ToggleGroup>
+          </ScrollView>
+        )
+      }
       emptyListTitle={t("paymentHistory.title")}
       emptyTitle={t("paymentHistory.empty.title")}
       emptyDescription={t("paymentHistory.empty.description")}

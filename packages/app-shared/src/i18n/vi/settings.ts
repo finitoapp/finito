@@ -1268,12 +1268,12 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.establishment.postalCode": "Mã bưu chính",
   "settings.receipts.status.on": "Đang xuất chứng từ thuế",
   "settings.receipts.status.onSince":
-    "Từ {moment}, mỗi khoản thanh toán đã trả đều nhận chứng từ.",
+    "Chứng từ được xuất từ {moment}. Khoản thanh toán nào nhận chứng từ được đặt bên dưới.",
   "settings.receipts.status.business":
     "IČO {registrationNumber} · sửa trong Doanh nghiệp",
   "settings.receipts.off.title": "Chứng từ thuế đang tắt",
   "settings.receipts.off.description":
-    "Khi bật, mỗi khoản thanh toán từ lúc đó sẽ nhận chứng từ. Chỉ cần IČO, phần còn lại được đọc từ ARES.",
+    "Khi bật, chứng từ được xuất từ lúc đó cho các khoản thanh toán được đặt bên dưới. Chỉ cần IČO, phần còn lại được đọc từ ARES.",
   "settings.receipts.off.switchOn": "Bật chứng từ",
   "settings.receipts.off.wizardHint":
     "Thiếu thông tin công ty – một hướng dẫn ngắn sẽ mở ra.",
@@ -1313,6 +1313,44 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
     "Các khoản thanh toán từ bây giờ sẽ không có chứng từ. Chứng từ đã xuất vẫn giữ.",
   "settings.receipts.switchOff.confirm.confirm": "Tắt",
   "settings.receipts.switchOff.confirm.cancel": "Giữ bật",
+  "settings.methodPolicy.always": "Luôn luôn",
+  "settings.methodPolicy.ask": "Hỏi",
+  "settings.methodPolicy.never": "Không bao giờ",
+  "settings.methodPolicy.allMethods": "Tất cả phương thức",
+  "settings.methodPolicy.mixed": "Khác nhau theo phương thức",
+  "settings.methodPolicy.unset": "Hỏi (chưa chọn)",
+  "settings.methodPolicy.perMethod": "Đặt riêng cho từng phương thức",
+  "settings.documentPolicy.title": "Xuất chứng từ",
+  "settings.documentPolicy.footnote":
+    "Hỏi: sau khi thanh toán, nhân viên được hỏi khoản thanh toán có nhận chứng từ không. Không bao giờ: khoản thanh toán không tự nhận chứng từ; có thể xuất thủ công trong chi tiết thanh toán. Luôn luôn áp dụng cho các khoản thanh toán từ lúc lưu; các khoản trước đó không tự nhận chứng từ.",
+  "settings.documentPolicy.nextTime":
+    "Với phương thức chưa chọn, sau câu trả lời đầu tiên ứng dụng sẽ hỏi lần sau làm gì.",
+  "settings.eetPolicy.title": "Khai báo EET",
+  "settings.eetPolicy.footnote":
+    "EET chỉ khai báo các khoản thanh toán nhận chứng từ thuế. Hỏi: sau khi thanh toán, nhân viên được hỏi cùng với chứng từ.",
+  "settings.eetPolicy.documentNever":
+    "Các khoản thanh toán này không tự nhận chứng từ, nên EET chỉ khai báo những chứng từ được xuất thủ công.",
+  "settings.eetPolicy.changeInReceipts": "Đổi trong Biên lai",
+  "settings.eetPolicy.documentsOff.title":
+    "EET đang bật nhưng chứng từ đang tắt – không có gì được khai báo",
+  "settings.eetPolicy.documentsOff.description":
+    "EET chỉ khai báo các khoản thanh toán nhận chứng từ thuế. Khi chứng từ tắt, không có doanh thu nào được gửi.",
+  "settings.eet.setup.policy.title": "Khai báo những khoản thanh toán nào?",
+  "settings.eet.setup.policy.description":
+    "EET chỉ khai báo các khoản thanh toán nhận chứng từ thuế. Chọn luôn khai báo, không bao giờ, hay hỏi sau khi thanh toán.",
+  "settings.eet.setup.policy.always":
+    "Mọi khoản thanh toán có chứng từ đều được khai báo.",
+  "settings.eet.setup.policy.ask":
+    "Sau khi thanh toán, nhân viên được hỏi cùng với chứng từ.",
+  "settings.eet.setup.policy.never":
+    "Chứng từ được xuất mà không khai báo EET.",
+  "settings.eet.setup.policy.later":
+    "Bạn có thể đặt riêng cho tiền mặt, thẻ và các phương thức khác sau trong Cài đặt → EET.",
+  "settings.eet.setup.policy.keepsGroups":
+    "Mỗi phương thức giữ cài đặt riêng trừ khi bạn chọn một cài đặt chung tại đây.",
+  "settings.eet.setup.policy.documentsOff.title": "Hãy bật chứng từ trước",
+  "settings.eet.setup.policy.documentsOff.description":
+    "Chứng từ đang tắt nên sẽ không có gì được khai báo.",
   "settings.documentNumbering.next.unsaved": "Chưa lưu",
   "settings.documentNumbering.save": "Lưu định dạng",
   "settings.documentNumbering.discard": "Hủy",
@@ -1385,7 +1423,7 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
     "Điền tên đường và số nhà, thành phố và mã bưu chính.",
   "settings.receipts.setup.switchOn": "Bật chứng từ từ bây giờ",
   "settings.receipts.setup.switchOnDescription":
-    "Mọi khoản thanh toán từ bây giờ sẽ nhận chứng từ. Các khoản trước đó thì không.",
+    "Các khoản thanh toán từ bây giờ nhận chứng từ theo cài đặt trong Biên lai. Các khoản trước đó thì không.",
   "access.action.switchDocuments": "Bật hoặc tắt chứng từ thuế",
   "settings.paymentAccounts.default": "Mặc định",
   "settings.paymentAccounts.experimental": "Thử nghiệm",

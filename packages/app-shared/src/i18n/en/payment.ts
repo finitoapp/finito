@@ -6,6 +6,40 @@ export const enPayment = {
   "payment.status.expired": "Expired",
   "payment.status.paid": "Paid",
   "payment.status.pending": "Pending",
+  "documentQuestion.issue.title": "Issue a tax document?",
+  "documentQuestion.eet.title": "Report to EET?",
+  "documentQuestion.closeNote":
+    "You can close this question; the payment is taken. The document can also be decided later in the payment detail.",
+  "documentQuestion.answer.withoutDocument": "Without document",
+  "documentQuestion.answer.document": "Document",
+  "documentQuestion.answer.documentPlusEet": "Document + EET",
+  "documentQuestion.answer.documentAndEet": "Document and EET",
+  "documentQuestion.answer.withoutEet": "Without EET",
+  "documentQuestion.answer.reportEet": "Report to EET",
+  "documentQuestion.answer.issue": "Issue a document",
+  "documentQuestion.answer.issueAndReport":
+    "Issue a document and report to EET",
+  "documentQuestion.later.notice":
+    "This payment waits for a decision on its tax document",
+  "documentQuestion.later.open": "Decide on the document",
+  "documentQuestion.detail.document":
+    "This payment waits for a decision whether it gets a tax document; closings count it once that is decided.",
+  "documentQuestion.detail.eet":
+    "This payment waits for a decision whether it is reported to EET.",
+  "documentQuestion.detail.declined":
+    "This payment gets no tax document, but you can still issue one.",
+  "documentQuestion.nextTime.title.cash": "Next time for cash payments:",
+  "documentQuestion.nextTime.title.card": "Next time for card payments:",
+  "documentQuestion.nextTime.title.transfer": "Next time for bank transfers:",
+  "documentQuestion.nextTime.title.bitcoin": "Next time for bitcoin payments:",
+  "documentQuestion.nextTime.title.qerkoPayment":
+    "Next time for Qerko payments:",
+  "documentQuestion.nextTime.description":
+    "Saved to Settings → Receipts. Close this and the next payment asks again.",
+  "documentQuestion.nextTime.ask": "Ask again",
+  "documentQuestion.nextTime.always": "Always",
+  "documentQuestion.nextTime.never": "Never",
+  "documentQuestion.accessAction": "Decide on a payment's document",
   "paymentDetail.card.title": "Card payment",
   "paymentDetail.card.brand": "Card",
   "paymentDetail.card.maskedPan": "Card number",
@@ -308,6 +342,9 @@ export const enPayment = {
   "paymentHistory.billUnderpaid": "Bill underpaid",
   "paymentHistory.documentNotIssued": "Document not issued",
   "paymentHistory.documentWaits": "Document waits",
+  "paymentHistory.documentUndecided": "Document awaits a decision",
+  "paymentHistory.filter.all": "All",
+  "paymentHistory.filter.undecided": "Awaiting a document · {count}",
   "paymentHistory.surplusCorrection": "Surplus correction",
   "paymentHistory.twoDocuments": "Two documents",
   "paymentHistory.empty.description":
@@ -755,6 +792,7 @@ export const enPayment = {
   "closing.unclosed.more": "And {count} more",
   "closing.reason.nextPress": "After the last closing",
   "closing.reason.documentWaits": "Waits for its document",
+  "closing.reason.documentUndecided": "Waits for a decision on its document",
   "closing.reason.twoDocuments": "Has two documents",
   "closing.reason.correctionWaits": "Waits for its corrective document",
   "closing.reason.underpaid": "Underpaid",

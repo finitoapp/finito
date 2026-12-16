@@ -5,6 +5,8 @@ import { createQuery } from "../../evolu/schema.ts"
 import { createTestCertificate } from "../../testing/eet-test-certificates.ts"
 import { createBill } from "../bill/bill-actions.ts"
 import type { DeviceId } from "../device/device-types.ts"
+import { switchDocumentsOff } from "../legal-entity/legal-entity-actions.ts"
+import { legalEntityQuery } from "../legal-entity/legal-entity-queries.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import type { RefundId } from "../refund/refund-types.ts"
 import {
@@ -106,6 +108,17 @@ describe("enableEet", () => {
       ok: false,
       error: { missing: ["establishment"] },
     })
+  })
+
+  test("turns reporting on while documents are off, which only warns", async () => {
+    await using context = await createEetTestContext({ documents: {} })
+    await configureEet(context, { enabled: false })
+    await using run = testCreateRun(context.deps)
+    await run.ok(switchDocumentsOff())
+
+    await expect(run(enableEet())).resolves.toMatchObject({ ok: true })
+    const [legalEntity] = await context.deps.evolu.loadQuery(legalEntityQuery)
+    expect(legalEntity?.documentsIssuedFrom ?? null).toBeNull()
   })
 
   test("refuses an expired certificate", async () => {

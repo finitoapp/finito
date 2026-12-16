@@ -86,6 +86,7 @@ const methodLabels = {
 
 const reasonLabels = {
   documentWaits: "čeká na doklad",
+  documentUndecided: "čeká na rozhodnutí o dokladu",
   twoDocuments: "dva doklady",
   correctionWaits: "čeká na opravný doklad",
   underpaid: "nedoplaceno",

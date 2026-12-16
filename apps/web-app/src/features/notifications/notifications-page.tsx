@@ -25,7 +25,11 @@ function NotificationCard({
           <Icon aria-hidden="true" className="size-6" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-semibold">{t(renderer.title)}</p>
+          <p className="font-semibold">
+            {t(renderer.title, {
+              count: "count" in notification ? notification.count : 0,
+            })}
+          </p>
           <p className="text-sm text-muted-foreground">
             {t(renderer.description)}
           </p>

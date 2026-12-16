@@ -168,7 +168,10 @@ export const taxDocumentNumberSeriesQuery = createQuery((db) =>
     .where("isDeleted", "is not", sqliteTrue)
 )
 
-const claimsOfPayment = (expression: ExpressionBuilder<AppDb, "payment">) =>
+/** A payment's active claims, for `settlementClaimsOf`; EET reads them too (eet/0019). */
+export const claimsOfPayment = (
+  expression: ExpressionBuilder<AppDb, "payment">
+) =>
   evoluJsonArrayFrom(
     expression
       .selectFrom("reconciliationClaim")
@@ -401,7 +404,10 @@ const documentsIssuedFromOf = (
     .where("legalEntityCz.id", "=", legalEntityId)
     .where("legalEntityCz.isDeleted", "is not", sqliteTrue)
 
-const hasStandingDocument = (expression: ExpressionBuilder<AppDb, "payment">) =>
+/** Whether the payment holds a standing document: an index seek per payment. */
+export const hasStandingDocument = (
+  expression: ExpressionBuilder<AppDb, "payment">
+) =>
   expression.exists(
     expression
       .selectFrom("taxDocument")
@@ -646,6 +652,14 @@ export const taxDocumentTriggerQuery = createQuery((db) =>
       ),
       kyselySql<number>`(select count(*) from "taxDocumentInput")`.as(
         "inputCount"
+      ),
+      kyselySql<number>`(select count(*) from "methodPolicyChange")`.as(
+        "policyChangeCount"
+      ),
+      kyselySql<
+        string | null
+      >`(select max("updatedAt") from "methodPolicyChange")`.as(
+        "policyChangeUpdatedAt"
       ),
       kyselySql<number>`(select count(*) from "refund")`.as("refundCount"),
       kyselySql<string | null>`(select max("updatedAt") from "refund")`.as(

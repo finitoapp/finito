@@ -31,7 +31,10 @@ import {
   PositiveNumber,
   TimestampMs,
 } from "../shared/schema.ts"
-import { issueTaxDocument } from "../tax-document/tax-document-actions.ts"
+import {
+  answerDocumentQuestion,
+  issueTaxDocument,
+} from "../tax-document/tax-document-actions.ts"
 import {
   type ClosingDeps,
   closeNow,
@@ -629,6 +632,42 @@ describe("closeNow", () => {
           amount: 6_500,
           late: true,
           documents: [{ id: documentId, number: expect.any(String) }],
+        }),
+      }),
+    ])
+  })
+
+  test("a sale whose document staff has not decided on is held back, and enters from its lines once staff declines it", async () => {
+    await using context = await createEetTestContext()
+    await using device = await createTestDeviceAccountDep()
+    const deps = on(context, device, context.deviceId)
+    await using run = testCreateRun(deps)
+    await issueDocuments(run, { vatPayer: false, documentPolicy: null })
+    const paymentId = await paidInCash(context, 6_500)
+
+    const first = await pressOk(deps)
+    expect(await entriesOf(context.deps.evolu, first)).toEqual([])
+    const [firstClosing] = await closingsOf(context.deps.evolu)
+    expect(firstClosing?.content?.heldBack).toEqual([
+      expect.objectContaining({
+        movementKey: `sale:${paymentId}`,
+        reason: "documentUndecided",
+        amount: 6_500,
+      }),
+    ])
+
+    await run.orThrow(answerDocumentQuestion({ paymentId, issue: "no" }))
+    context.clock.advance(minute)
+    const second = await pressOk(deps)
+
+    expect(await entriesOf(context.deps.evolu, second)).toEqual([
+      expect.objectContaining({
+        movementKey: `sale:${paymentId}`,
+        content: expect.objectContaining({
+          amount: 6_500,
+          goods: 6_500,
+          late: true,
+          documents: [],
         }),
       }),
     ])

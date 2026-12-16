@@ -1,3 +1,4 @@
+import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import {
   cancelRefusal,
   chooseLineRates,
@@ -22,6 +23,7 @@ import {
   type IssuedDocument,
   itemsToName,
   owedDocument,
+  type PaymentDocumentsView,
 } from "@payky/core/modules/tax-document/tax-document-utils"
 import { useAtomValue, useSetAtom } from "jotai"
 import { Fragment, useRef, useState } from "react"
@@ -37,6 +39,11 @@ import { useConfirm } from "../../hooks/use-confirm.ts"
 import { useRunToast } from "../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
 import { fontSize, fontWeight } from "../../theme/tokens.ts"
+import type { DocumentQuestion } from "../shared/document-question.ts"
+import {
+  useAnswerDocumentQuestion,
+  useDocumentQuestion,
+} from "../shared/use-document-question.ts"
 import { usePaymentDocuments } from "../shared/use-payment-documents.ts"
 import {
   type DocumentPrint,
@@ -82,6 +89,7 @@ export function PaymentDetailDocuments({
               {notice}
             </Text>
           ))}
+          <DocumentQuestionButtons paymentId={paymentId} view={view} />
           {naming === null ? null : (
             <PaymentDetailItems paymentId={paymentId} naming={naming} />
           )}
@@ -138,6 +146,58 @@ export function PaymentDetailDocuments({
         </CardContent>
       </Card>
     </Section>
+  )
+}
+
+const questionNoticeKeys = {
+  document: "documentQuestion.detail.document",
+  eet: "documentQuestion.detail.eet",
+  declined: "documentQuestion.detail.declined",
+} satisfies Record<DocumentQuestion["type"], TranslationKey>
+
+/**
+ * The paid screen's question while the payment is undecided, or "Issue a
+ * document" on a declined one (tax-document/0027), behind `confirm`.
+ */
+function DocumentQuestionButtons({
+  paymentId,
+  view,
+}: {
+  readonly paymentId: PaymentId
+  readonly view: PaymentDocumentsView
+}) {
+  const { t } = useTranslation()
+  const question = useDocumentQuestion(paymentId, view)
+  const { require } = useRequirePermission()
+  const { answer } = useAnswerDocumentQuestion()
+  if (question === null) return null
+
+  return (
+    <YStack gap={8} testID="payment-detail-document-question">
+      <Text
+        fontSize={fontSize.sm}
+        lineHeight={fontSize.sm}
+        color="muted-foreground"
+      >
+        {t(questionNoticeKeys[question.type])}
+      </Text>
+      {question.buttons.map((button) => (
+        <Button
+          key={button.label}
+          variant="outline"
+          self="flex-start"
+          label={t(button.label)}
+          onPress={() =>
+            void pressBehindPermission({
+              permission: "confirm",
+              require,
+              action: "documentQuestion.accessAction",
+              act: () => answer(paymentId, button.answer),
+            })
+          }
+        />
+      ))}
+    </YStack>
   )
 }
 
