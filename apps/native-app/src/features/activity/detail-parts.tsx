@@ -275,11 +275,17 @@ function TechnicalTriggerLabel({ label }: { readonly label: string }) {
   )
 }
 
+/** What `BillLines` draws of a line: a bill's, or a keypad sale's. */
+export type BillLinesRow = Pick<
+  BillLineSummary,
+  "name" | "currency" | "quantity" | "totalAmount"
+> & { readonly id: string }
+
 export function BillLines({
   summaries,
   emptyMessage,
 }: {
-  readonly summaries: ReadonlyArray<BillLineSummary>
+  readonly summaries: ReadonlyArray<BillLinesRow>
   readonly emptyMessage: string
 }) {
   const locale = useLocale()

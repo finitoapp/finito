@@ -55,6 +55,14 @@ export interface KeypadSubmit {
 }
 
 /**
+ * What submitting `amountInput` would charge, and how the button says it:
+ * the Charge button and a physical keyboard's Enter both go by it.
+ */
+export type DescribeKeypadInput = (
+  amountInput: string
+) => KeypadSubmit & { readonly amount: NonNegativeInteger | null }
+
+/**
  * Resolves once a frame has passed since the call, so a state set before it
  * is on screen. A Charge that navigates (home with tips on pushes the tip
  * step) renders the next screen synchronously in the press handler, and
@@ -120,6 +128,8 @@ export function AmountKeypad({
   emptyAmount,
   describeSubmit,
   belowAmount,
+  aboveSubmit,
+  keyboardPaused = false,
 }: {
   readonly amountInputAtom: AmountInputAtom
   readonly currency: FiatCurrency
@@ -134,6 +144,13 @@ export function AmountKeypad({
   readonly describeSubmit?: (amount: NonNegativeInteger) => KeypadSubmit
   /** Drawn under the amount. */
   readonly belowAmount?: ReactNode
+  /** Drawn between the keys and the submit button. */
+  readonly aboveSubmit?: ReactNode
+  /**
+   * While true a physical keyboard neither types nor charges: a sheet of the
+   * screen's own is over the keypad.
+   */
+  readonly keyboardPaused?: boolean
 }) {
   const [pending, setPending] = useState(false)
   // The ref closes the window before `pending` re-renders: a double tap
@@ -162,11 +179,22 @@ export function AmountKeypad({
   }
   const handleCharge = (minor: number) => void charge(minor)
 
+  const describe: DescribeKeypadInput = (amountInput) => {
+    const amount = readKeypadAmount({ amountInput, currency, emptyAmount })
+    const submit =
+      amount === null || describeSubmit === undefined
+        ? { label: submitLabel, disabled: amount === null }
+        : describeSubmit(amount)
+    return { amount, ...submit }
+  }
+
   useKeypadKeyboard({
     amountInputAtom,
     currency,
     pending,
+    describe,
     onCharge: handleCharge,
+    paused: keyboardPaused,
   })
 
   return (
@@ -181,14 +209,12 @@ export function AmountKeypad({
         {belowAmount}
       </YStack>
       <Keys amountInputAtom={amountInputAtom} currency={currency} />
+      {aboveSubmit}
       <ChargeButton
         amountInputAtom={amountInputAtom}
-        currency={currency}
-        label={submitLabel}
         pending={pending}
         onCharge={handleCharge}
-        emptyAmount={emptyAmount}
-        describeSubmit={describeSubmit}
+        describe={describe}
       />
     </YStack>
   )
@@ -373,31 +399,15 @@ function KeypadKey({
 
 function ChargeButton({
   amountInputAtom,
-  currency,
-  label: submitLabel,
   pending,
   onCharge,
-  emptyAmount,
-  describeSubmit,
+  describe,
 }: {
   readonly amountInputAtom: AmountInputAtom
-  readonly currency: FiatCurrency
-  readonly label: string
   readonly pending: boolean
   readonly onCharge: (minor: number) => void
-  readonly emptyAmount: NonNegativeInteger | undefined
-  readonly describeSubmit:
-    | ((amount: NonNegativeInteger) => KeypadSubmit)
-    | undefined
+  readonly describe: DescribeKeypadInput
 }) {
-  const describe = (amountInput: string) => {
-    const amount = readKeypadAmount({ amountInput, currency, emptyAmount })
-    const submit =
-      amount === null || describeSubmit === undefined
-        ? { label: submitLabel, disabled: amount === null }
-        : describeSubmit(amount)
-    return { amount, ...submit }
-  }
   const { label, disabled } = describe(useAtomValue(amountInputAtom))
   // The press reads the amount when it lands, so the button's element only
   // changes with its label or state: a typed digit no longer renders the

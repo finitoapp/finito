@@ -706,6 +706,7 @@ export const skPayment = {
   "paymentDetail.facts.cashChange": "vrátené {amount}",
   "paymentDetail.facts.variableSymbol": "VS {symbol}",
   "paymentDetail.paidLines.billTitle": "Účet v čase platby",
+  "paymentDetail.paidLines.soldTitle": "Predané",
   "paymentDetail.paidLines.thisPayment": "Zaplatené touto platbou",
   "paymentDetail.paidLines.title": "Čo táto platba zaplatila",
   "paymentDetail.paidLines.liveNote":

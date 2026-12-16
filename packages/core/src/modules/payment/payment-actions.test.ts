@@ -195,7 +195,13 @@ describe("keypad payment's VAT rate", () => {
     const id = await run.orThrow(
       createPayment({
         ...keypadPayment,
-        generalItem: { name: "Jídlo", taxRateId: reduced },
+        keypadLines: [
+          {
+            name: "Jídlo",
+            taxRateId: reduced,
+            amount: PositiveInteger(12_000),
+          },
+        ],
         cashRegister: { accountId: cashRegisterAccountId },
       })
     )
@@ -253,7 +259,13 @@ describe("keypad payment's VAT rate", () => {
     const id = await run.orThrow(
       createPayment({
         ...keypadPayment,
-        generalItem: { name: "Jídlo", taxRateId: standard },
+        keypadLines: [
+          {
+            name: "Jídlo",
+            taxRateId: standard,
+            amount: PositiveInteger(12_000),
+          },
+        ],
         cashRegister: { accountId: cashRegisterAccountId },
       })
     )
@@ -289,7 +301,13 @@ describe("keypad payment's VAT rate", () => {
       createPayment({
         ...keypadPayment,
         billId,
-        generalItem: { name: "Jídlo", taxRateId: standard },
+        keypadLines: [
+          {
+            name: "Jídlo",
+            taxRateId: standard,
+            amount: PositiveInteger(12_000),
+          },
+        ],
         cashRegister: { accountId: cashRegisterAccountId },
       })
     )
@@ -297,6 +315,144 @@ describe("keypad payment's VAT rate", () => {
     await expect(
       evolu.loadQuery(itemsByPaymentIdQuery(id))
     ).resolves.toMatchObject([{ name: "Dinner", taxRateId: null }])
+  }, 15_000)
+
+  test("keeps one item and line per keypad line", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    const deps = {
+      ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
+      ...createTestDateDep(),
+    } satisfies EvoluDep & EvoluOwnerDep & DateDep
+    await using run = testCreateRun(deps)
+    const { cashRegisterAccountId } = await createPaymentAccounts(deps)
+    await issueDocuments(run, { vatPayer: true })
+    const { standard, reduced } = await createRates(run)
+
+    const id = await run.orThrow(
+      createPayment({
+        ...keypadPayment,
+        amount: NonNegativeInteger(65_500),
+        keypadLines: [
+          {
+            name: "Jídlo",
+            taxRateId: reduced,
+            amount: PositiveInteger(45_000),
+          },
+          {
+            name: "Nealkoholické nápoje",
+            taxRateId: reduced,
+            amount: PositiveInteger(8_500),
+          },
+          {
+            name: "Alkoholické nápoje",
+            taxRateId: standard,
+            amount: PositiveInteger(12_000),
+          },
+        ],
+        cashRegister: { accountId: cashRegisterAccountId },
+      })
+    )
+
+    const items = await evolu.loadQuery(itemsByPaymentIdQuery(id))
+    expect(
+      items
+        .map(({ name, taxRateId, unitAmount }) => ({
+          name,
+          taxRateId,
+          unitAmount,
+        }))
+        .toSorted((one, other) => other.unitAmount - one.unitAmount)
+    ).toEqual([
+      { name: "Jídlo", taxRateId: reduced, unitAmount: 45_000 },
+      { name: "Alkoholické nápoje", taxRateId: standard, unitAmount: 12_000 },
+      { name: "Nealkoholické nápoje", taxRateId: reduced, unitAmount: 8_500 },
+    ])
+    const lines = await evolu.loadQuery(linesOfPaymentQuery(id))
+    expect(
+      lines
+        .map((line) => ({
+          itemName: items.find((item) => item.id === line.itemId)?.name,
+          billId: line.billId,
+          type: line.type,
+          quantity: line.quantity,
+          totalAmount: line.totalAmount,
+          discountShare: line.discountShare,
+        }))
+        .toSorted(
+          (one, other) => (other.totalAmount ?? 0) - (one.totalAmount ?? 0)
+        )
+    ).toEqual([
+      {
+        itemName: "Jídlo",
+        billId: null,
+        type: "manualAmount",
+        quantity: 1,
+        totalAmount: 45_000,
+        discountShare: null,
+      },
+      {
+        itemName: "Alkoholické nápoje",
+        billId: null,
+        type: "manualAmount",
+        quantity: 1,
+        totalAmount: 12_000,
+        discountShare: null,
+      },
+      {
+        itemName: "Nealkoholické nápoje",
+        billId: null,
+        type: "manualAmount",
+        quantity: 1,
+        totalAmount: 8_500,
+        discountShare: null,
+      },
+    ])
+  }, 15_000)
+
+  test("throws on keypad lines that do not add up to the goods", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    const deps = {
+      ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
+      ...createTestDateDep(),
+    } satisfies EvoluDep & EvoluOwnerDep & DateDep
+    await using run = testCreateRun(deps)
+    const { cashRegisterAccountId } = await createPaymentAccounts(deps)
+    await issueDocuments(run, { vatPayer: true })
+    const { reduced } = await createRates(run)
+
+    await expect(
+      run(
+        createPayment({
+          ...keypadPayment,
+          amount: NonNegativeInteger(12_500),
+          tipAmount: NonNegativeInteger(500),
+          keypadLines: [
+            {
+              name: "Jídlo",
+              taxRateId: reduced,
+              amount: PositiveInteger(12_500),
+            },
+          ],
+          cashRegister: { accountId: cashRegisterAccountId },
+        })
+      )
+    ).rejects.toMatchObject({
+      type: "AbortError",
+      reason: {
+        defect: {
+          message: expect.stringContaining("adding up to the payment's goods"),
+        },
+      },
+    })
+    await expect(
+      evolu.loadQuery(
+        createQuery((db) => db.selectFrom("payment").select("id"))
+      )
+    ).resolves.toEqual([])
   }, 15_000)
 })
 

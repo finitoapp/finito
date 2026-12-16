@@ -89,7 +89,7 @@ import {
   assertHasSparkIdentifier,
   type WithSparkDetails,
 } from "../shared/spark-details.ts"
-import type { ChosenGeneralItem } from "../tax-document/tax-document-line-utils.ts"
+import type { KeypadLine } from "../tax-document/tax-document-line-utils.ts"
 import type { TaxDocumentId } from "../tax-document/tax-document-types.ts"
 import type {
   PaymentRow,
@@ -285,32 +285,32 @@ const loadPaymentMethodsOffered =
     )
   }
 
-const loadItemOfKeypadSale =
+const loadItemsOfKeypadSale =
   ({
-    goods,
     currency,
-    generalItem,
+    keypadLines,
   }: {
-    readonly goods: Integer
     readonly currency: FiatCurrency
-    readonly generalItem: ChosenGeneralItem | null
-  }): Task<ItemRow | null, never, EvoluDep> =>
+    readonly keypadLines: ReadonlyArray<KeypadLine>
+  }): Task<ReadonlyArray<ItemRow>, never, EvoluDep> =>
   async (run) => {
-    if (generalItem === null) return ok(null)
+    if (keypadLines.length === 0) return ok([])
     const [[legalEntity], [settings]] = await Promise.all([
       run.deps.evolu.loadQuery(legalEntityQuery),
       run.deps.evolu.loadQuery(settingsQuery),
     ])
-    if (!asksForVatRates(legalEntity, settings)) return ok(null)
+    if (!asksForVatRates(legalEntity, settings)) return ok([])
     return ok(
-      createStandaloneItemSnapshot({
-        catalogItemId: null,
-        name: NonEmptyString255(generalItem.name),
-        description: null,
-        currency,
-        unitAmount: goods,
-        taxRateId: generalItem.taxRateId,
-      })
+      keypadLines.map((line) =>
+        createStandaloneItemSnapshot({
+          catalogItemId: null,
+          name: NonEmptyString255(line.name),
+          description: null,
+          currency,
+          unitAmount: line.amount,
+          taxRateId: line.taxRateId,
+        })
+      )
     )
   }
 
@@ -320,7 +320,7 @@ export const createPayment =
     spark,
     iban,
     cardTerminalLinked = false,
-    generalItem = null,
+    keypadLines = [],
     ...input
   }: Omit<InsertValues<typeof payment>, "closingId"> & {
     readonly cashRegister?: Omit<InsertValues<typeof paymentCashRegister>, "id">
@@ -333,7 +333,11 @@ export const createPayment =
      * browser, the PWA and the CLI.
      */
     readonly cardTerminalLinked?: boolean
-    readonly generalItem?: ChosenGeneralItem | null
+    /**
+     * What a keypad sale sold, one line per general item (payment/0040). The
+     * lines add up to the payment's goods; a payment of a bill takes none.
+     */
+    readonly keypadLines?: ReadonlyArray<KeypadLine>
   }): Task<PaymentId, CreatePaymentError, PaymentNumberDeps & DateDep> =>
   async (run) => {
     assertHasSparkIdentifier(
@@ -355,7 +359,21 @@ export const createPayment =
     // freezes the same read the guard just accepted.
     const billId = input.billId ?? null
     const paymentGoodsTotal = Integer(calculatePaymentBaseAmount(input))
-    const [openResult, methodsResult, itemOfKeypadSale] = await Promise.all([
+    // A caller's bug, not a domain failure. One line per general item: two
+    // of the same one and amount would share an item and a payment line,
+    // losing an amount.
+    if (
+      keypadLines.length > 0 &&
+      (keypadLines.reduce((sum, line) => sum + line.amount, 0) !==
+        paymentGoodsTotal ||
+        new Set(keypadLines.map((line) => `${line.taxRateId} ${line.name}`))
+          .size !== keypadLines.length)
+    ) {
+      throw new Error(
+        "Keypad lines must be distinct general items adding up to the payment's goods."
+      )
+    }
+    const [openResult, methodsResult, itemsOfKeypadSale] = await Promise.all([
       billId === null ? null : run(requireBillAcceptingPayment(billId)),
       run(
         loadPaymentMethodsOffered({
@@ -368,13 +386,9 @@ export const createPayment =
       ),
       billId === null
         ? run.ok(
-            loadItemOfKeypadSale({
-              goods: paymentGoodsTotal,
-              currency: input.currency,
-              generalItem,
-            })
+            loadItemsOfKeypadSale({ currency: input.currency, keypadLines })
           )
-        : null,
+        : [],
     ])
     if (openResult !== null && !openResult.ok) return openResult
     if (!methodsResult.ok) return methodsResult
@@ -472,25 +486,25 @@ export const createPayment =
               )
             }
 
-            if (itemOfKeypadSale !== null) {
-              upsertItemSnapshot(run.deps.evolu, itemOfKeypadSale, {
-                ...options,
-                owner: evoluOwner,
-              })
+            if (itemsOfKeypadSale.length > 0) {
+              for (const item of itemsOfKeypadSale) {
+                upsertItemSnapshot(run.deps.evolu, item, {
+                  ...options,
+                  owner: evoluOwner,
+                })
+              }
               insertPaymentLineRows(
                 run.deps.evolu,
-                [
-                  {
-                    paymentId: id,
-                    billId: null,
-                    catalogItemId: null,
-                    itemId: itemOfKeypadSale.id,
-                    type: "manualAmount",
-                    quantity: PositiveNumber(1),
-                    totalAmount: paymentGoodsTotal,
-                    discountShare: null,
-                  },
-                ],
+                itemsOfKeypadSale.map((item) => ({
+                  paymentId: id,
+                  billId: null,
+                  catalogItemId: null,
+                  itemId: item.id,
+                  type: "manualAmount",
+                  quantity: PositiveNumber(1),
+                  totalAmount: item.unitAmount,
+                  discountShare: null,
+                })),
                 { ...options, owner: evoluOwner }
               )
             }

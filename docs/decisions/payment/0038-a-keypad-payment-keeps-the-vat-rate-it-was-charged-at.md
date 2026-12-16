@@ -1,6 +1,6 @@
 # 0038 A keypad payment keeps the VAT rate it was charged at
 
-Status: accepted
+Status: superseded by payment/0040
 Date: 2026-12-03
 
 ## Context

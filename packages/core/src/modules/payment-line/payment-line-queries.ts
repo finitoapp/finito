@@ -33,3 +33,40 @@ export const paymentLinesByPaymentIdQuery = cacheQuery((paymentId: PaymentId) =>
       }>()
   )
 )
+
+/**
+ * What a keypad sale sold (payment/0040): its payment lines without a bill,
+ * each with its item's name, currency and VAT rate. Empty for a payment of a
+ * bill, and for a keypad sale that kept no lines.
+ */
+export const keypadSaleLinesByPaymentIdQuery = cacheQuery(
+  (paymentId: PaymentId) =>
+    createQuery((db) =>
+      db
+        .selectFrom("paymentLine")
+        .innerJoin("item", "item.id", "paymentLine.itemId")
+        .select([
+          "paymentLine.id as id",
+          "item.name as name",
+          "item.currency as currency",
+          "item.taxRateId as taxRateId",
+          "paymentLine.quantity as quantity",
+          "paymentLine.totalAmount as totalAmount",
+          "paymentLine.discountShare as discountShare",
+        ])
+        .where("paymentLine.paymentId", "=", paymentId)
+        .where("paymentLine.isDeleted", "is not", sqliteTrue)
+        .where("paymentLine.billId", "is", null)
+        .where("paymentLine.quantity", "is not", null)
+        .where("paymentLine.totalAmount", "is not", null)
+        .where("item.name", "is not", null)
+        .where("item.currency", "is not", null)
+        .orderBy("item.name")
+        .$narrowType<{
+          name: KyselyNotNull
+          currency: KyselyNotNull
+          quantity: KyselyNotNull
+          totalAmount: KyselyNotNull
+        }>()
+    )
+)

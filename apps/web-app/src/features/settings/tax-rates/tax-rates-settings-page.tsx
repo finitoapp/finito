@@ -381,7 +381,7 @@ function GeneralItemsCard({
               onSave={async (names) => {
                 await using run = appRun()
                 await run.ok(
-                  setGeneralItemNames({ id: taxRate.id, names: names ?? "" })
+                  setGeneralItemNames([{ id: taxRate.id, names: names ?? "" }])
                 )
               }}
             />

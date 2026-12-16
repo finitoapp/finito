@@ -8,7 +8,6 @@ import { claimedPaymentsByBillIdQuery } from "@payky/core/modules/bill/bill-cove
 import { billByIdQuery } from "@payky/core/modules/bill/bill-queries"
 import type { BillId } from "@payky/core/modules/bill/bill-types"
 import { allocateDiscount } from "@payky/core/modules/bill-line/bill-line-discount-utils"
-import type { BillLineSummary } from "@payky/core/modules/bill-line/bill-line-summary"
 import {
   calculateTaxRecap,
   hasTaxableLines,
@@ -19,6 +18,7 @@ import {
   deriveBillSummaryTotal,
 } from "@payky/core/modules/bill-line/bill-line-utils"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
+import { keypadSaleLinesByPaymentIdQuery } from "@payky/core/modules/payment-line/payment-line-queries"
 import type {
   Integer,
   NonNegativeInteger,
@@ -52,6 +52,7 @@ import { BillStatusBadge } from "./bill-status-display.tsx"
 import {
   BillCoverageWarning,
   BillLines,
+  type BillLinesRow,
   PaidProgress,
 } from "./detail-parts.tsx"
 import {
@@ -277,8 +278,8 @@ interface PaidLinesProps {
  * to the amount (a part of the bill) the block is the bill at the payment,
  * its total, then the tip and what this payment paid. A payment from before
  * the snapshot shows its bill's current lines the same way, saying so; one
- * with neither shows nothing. It suspends on its own, with nothing in its
- * place.
+ * with neither shows nothing. A keypad sale's lines (payment/0040) are
+ * what it sold. It suspends on its own, with nothing in its place.
  */
 export function PaymentPaidLines(props: PaidLinesProps) {
   return (
@@ -295,7 +296,9 @@ function PaidLines(props: PaidLinesProps) {
       () => [
         ...billLineSummaryDiffQueries(paymentId),
         taxRatesQuery,
-        ...(billId === null ? [] : billStateQueries(billId)),
+        ...(billId === null
+          ? [keypadSaleLinesByPaymentIdQuery(paymentId)]
+          : billStateQueries(billId)),
       ],
       [paymentId, billId]
     )
@@ -313,8 +316,25 @@ function PaidLines(props: PaidLinesProps) {
         live={false}
       />
     )
-  if (billId === null) return null
+  if (billId === null) return <KeypadSalePaidLines {...props} />
   return <LiveBillPaidLines {...props} billId={billId} />
+}
+
+/** A keypad sale's lines (payment/0040); nothing for one that kept none. */
+function KeypadSalePaidLines(props: PaidLinesProps) {
+  const lines = useEvoluQuery(
+    keypadSaleLinesByPaymentIdQuery(props.paymentId)
+  ).data
+  const taxRates = useEvoluQuery(taxRatesQuery).data
+  if (lines.length === 0) return null
+  return (
+    <PaidLinesCard
+      {...props}
+      summaries={lines}
+      taxRecapRows={calculateTaxRecap(lines, taxRates)}
+      live={false}
+    />
+  )
 }
 
 /** A payment from before the snapshot: its bill's live lines stand in. */
@@ -337,11 +357,12 @@ function PaidLinesCard({
   summaries,
   taxRecapRows,
   live,
+  billId,
   tipAmount,
   amount,
   currency,
 }: PaidLinesProps & {
-  readonly summaries: ReadonlyArray<BillLineSummary>
+  readonly summaries: ReadonlyArray<BillLinesRow>
   readonly taxRecapRows: ReadonlyArray<TaxRecapRow>
   /** The bill's current lines, not the payment's own. */
   readonly live: boolean
@@ -361,9 +382,11 @@ function PaidLinesCard({
   return (
     <Section
       title={t(
-        paidWhole
-          ? "paymentDetail.paidLines.title"
-          : "paymentDetail.paidLines.billTitle"
+        billId === null
+          ? "paymentDetail.paidLines.soldTitle"
+          : paidWhole
+            ? "paymentDetail.paidLines.title"
+            : "paymentDetail.paidLines.billTitle"
       )}
     >
       <Card>

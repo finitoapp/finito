@@ -141,7 +141,7 @@ export const deriveBillSummaryStats = (
  * finished (`deriveZeroBillRefusal`).
  */
 export const deriveBillSummaryTotal = (
-  summaries: ReadonlyArray<BillLineSummary>
+  summaries: ReadonlyArray<Pick<BillLineSummary, "totalAmount">>
 ): Integer =>
   Integer(summaries.reduce((sum, summary) => sum + summary.totalAmount, 0))
 

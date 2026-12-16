@@ -1046,6 +1046,32 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
     "{appName} ngừng dùng token trên mọi thiết bị và ngừng xác nhận chuyển khoản. Các khoản đã xác nhận giữ nguyên. Token vẫn còn trong lịch sử đồng bộ được mã hóa, nên hãy thu hồi cả trong MONETA Internet Banka.",
   "settings.monetaPlugin.disconnect.confirm.confirm": "Ngắt kết nối",
   "settings.monetaPlugin.disconnect.confirm.cancel": "Hủy",
+  "settings.generalItems.add": "Thêm loại hàng {rate}",
+  "settings.generalItems.cancel": "Hủy",
+  "settings.generalItems.delete": "Xóa",
+  "settings.generalItems.description":
+    "Mỗi loại hàng là một nút dưới bàn phím số. Tên của nó được in thành một dòng trên chứng từ, và mức thuế của nó áp cho dòng đó.",
+  "settings.generalItems.edit.title": "Sửa loại hàng",
+  "settings.generalItems.error.comma":
+    "Chỉ dùng dấu phẩy trong số, ví dụ 0,5 l.",
+  "settings.generalItems.error.duplicate":
+    "Mức thuế này đã có loại hàng cùng tên.",
+  "settings.generalItems.error.empty": "Hãy nhập tên.",
+  "settings.generalItems.error.tooLong":
+    "Tên các loại hàng của mức thuế này cộng lại quá dài.",
+  "settings.generalItems.keypad": "Trên bàn phím số",
+  "settings.generalItems.moveDown.aria": "Chuyển {name} xuống",
+  "settings.generalItems.moveUp.aria": "Chuyển {name} lên",
+  "settings.generalItems.name.description":
+    "In thành một dòng trên chứng từ. Chỉ dùng dấu phẩy trong số, ví dụ 0,5 l.",
+  "settings.generalItems.name.label": "Tên",
+  "settings.generalItems.new.title": "Loại hàng mới",
+  "settings.generalItems.rate.description":
+    "Áp dụng cho các lần bán sau. Các dòng đã bán giữ mức thuế lúc bán.",
+  "settings.generalItems.rate.label": "Mức VAT",
+  "settings.generalItems.reorder.aria": "Kéo {name} để sắp xếp lại",
+  "settings.generalItems.save": "Lưu",
+  "settings.generalItems.title": "Loại hàng",
   "settings.homeScreen.atLeastOneMode":
     "Hãy giữ ít nhất một chế độ bật — trang chủ cần có gì đó để hiển thị.",
   "settings.homeScreen.modes.description":

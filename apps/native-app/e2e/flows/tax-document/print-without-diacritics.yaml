@@ -36,9 +36,9 @@ tags: [tax-document, receipt-printer]
     file: ../../subflows/enter-amount.yaml
     env:
       AMOUNT: "5.9"
-- tapOn: ${output.t["home.pay"]}
+- tapOn: '${output.re(output.t["home.pay"])} .*'
 - extendedWaitUntil:
-    visible: ${output.t["taxRatePrompt.keypad.title"]}
+    visible: ${output.t["taxRatePrompt.keypad.description"]}
     timeout: 15000
 - runFlow:
     file: ../../subflows/tap-label.yaml

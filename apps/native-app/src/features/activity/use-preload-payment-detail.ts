@@ -9,6 +9,7 @@ import {
   paymentReconciliationsQuery,
 } from "@payky/core/modules/payment/payment-queries"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
+import { keypadSaleLinesByPaymentIdQuery } from "@payky/core/modules/payment-line/payment-line-queries"
 import { paymentNumberByPaymentIdQuery } from "@payky/core/modules/payment-number/payment-number-queries"
 import { tablesQuery } from "@payky/core/modules/table/table-queries"
 import { taxRatesQuery } from "@payky/core/modules/tax-rate/tax-rate-queries"
@@ -42,6 +43,11 @@ export const paymentDetailQueries = (
     ...paymentDocumentQuestionQueries(paymentId),
   ]),
   closingEntriesOfPaymentQuery(paymentId),
+  // What it paid for, which the paid lines' card reads for any payment,
+  // and a keypad sale's lines.
+  ...billLineSummaryDiffQueries(paymentId),
+  keypadSaleLinesByPaymentIdQuery(paymentId),
+  taxRatesQuery,
 ]
 
 /**

@@ -58,6 +58,7 @@ export type NativeRoutePath =
   | "/settings/receipts/image"
   | "/settings/receipts/premises"
   | "/settings/tax-rates"
+  | "/settings/general-items"
   | "/settings/tips"
   | "/settings/features"
   | "/website"
@@ -223,6 +224,8 @@ export const routeAccess = {
   "/settings/receipts/premises": "settings",
   // Like web's `_terminal/settings/tax-rates` (access/0002: `settings`).
   "/settings/tax-rates": "settings",
+  // Finito only, no web route: a VAT payer's general items, reached from the tax rates (payment/0040), the same gate.
+  "/settings/general-items": "settings",
   // Like web's `_terminal/settings/tips` (access/0002: `settings`).
   "/settings/tips": "settings",
   // Finito only, no web route: the account's feature switches (settings/0009), settings like the tips.

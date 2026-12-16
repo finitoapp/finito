@@ -719,6 +719,7 @@ export const enPayment = {
   "paymentDetail.facts.cashChange": "change {amount}",
   "paymentDetail.facts.variableSymbol": "VS {symbol}",
   "paymentDetail.paidLines.billTitle": "The bill at this payment",
+  "paymentDetail.paidLines.soldTitle": "Sold",
   "paymentDetail.paidLines.thisPayment": "Paid by this payment",
   "paymentDetail.paidLines.title": "What this payment paid for",
   "paymentDetail.paidLines.liveNote":

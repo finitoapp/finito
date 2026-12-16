@@ -714,6 +714,7 @@ export const viPayment = {
   "paymentDetail.facts.cashChange": "tiền thối {amount}",
   "paymentDetail.facts.variableSymbol": "VS {symbol}",
   "paymentDetail.paidLines.billTitle": "Hóa đơn tại thời điểm thanh toán",
+  "paymentDetail.paidLines.soldTitle": "Đã bán",
   "paymentDetail.paidLines.thisPayment": "Đã trả bằng khoản thanh toán này",
   "paymentDetail.paidLines.title": "Khoản thanh toán này đã trả cho",
   "paymentDetail.paidLines.liveNote":

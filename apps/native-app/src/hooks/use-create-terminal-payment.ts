@@ -1,6 +1,7 @@
 import { createPaymentErrorKeys } from "@payky/app-shared/bill-checkout"
 import type { BillId } from "@payky/core/modules/bill/bill-types"
 import { createPreparedPayment } from "@payky/core/modules/payment/payment-preparation-actions"
+import { calculatePaymentBaseAmount } from "@payky/core/modules/payment/payment-tip-utils"
 import type {
   FiatCurrency,
   NonNegativeInteger,
@@ -10,7 +11,7 @@ import { useAtomValue, useStore } from "jotai"
 import { useCallback } from "react"
 import { accountAtom } from "../atoms/account.ts"
 import {
-  generalItemOfKeypadSaleAtom,
+  keypadSaleLinesAtom,
   terminalAmountInputAtom,
 } from "../atoms/terminal-amount.ts"
 import { nativeConsole } from "../core/native-runtime.ts"
@@ -49,6 +50,14 @@ export function useCreateTerminalPayment() {
     }): Promise<boolean> =>
       // `true` once it left for the payment's screen.
       await runToast(async (run) => {
+        // The keypad's lines, while they are what this payment sells: a
+        // tip screen reloaded after they were lost charges without them,
+        // and its document waits for a rate (tax-document/0012).
+        const lines = jotaiStore.get(keypadSaleLinesAtom)
+        const linesSellGoods =
+          billId === null &&
+          lines.reduce((sum, line) => sum + line.amount, 0) ===
+            calculatePaymentBaseAmount({ amount, tipAmount })
         const result = await run(
           createPreparedPayment({
             deviceId: device.id,
@@ -58,7 +67,7 @@ export function useCreateTerminalPayment() {
             currency,
             tipAmount,
             canceledAt: null,
-            generalItem: jotaiStore.get(generalItemOfKeypadSaleAtom),
+            keypadLines: linesSellGoods ? lines : [],
             cardTerminalLinked: isSwitchioSupported(),
           })
         )
@@ -71,7 +80,7 @@ export function useCreateTerminalPayment() {
         preloadPaymentWait(result.value)
         if (billId === null) {
           jotaiStore.set(terminalAmountInputAtom, "")
-          jotaiStore.set(generalItemOfKeypadSaleAtom, null)
+          jotaiStore.set(keypadSaleLinesAtom, [])
         }
         const leave = fromTipScreen ? router.replace : router.push
         leave({
