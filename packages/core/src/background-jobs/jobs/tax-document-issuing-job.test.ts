@@ -1135,6 +1135,29 @@ describe("tax document issuing job: what the document lists", () => {
       },
     ])
   }, 15_000)
+
+  test("a keypad sale of three lines gets a document line each and a recap per rate", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context, { vatPayer: true })
+    const paymentId = await threeLineKeypadSale(context)
+
+    const [issued] = await documentsOf(context, paymentId)
+    expect(issued?.content).toMatchObject({
+      kind: "simplifiedTaxDocument",
+      recap: [
+        { ratePercentage: 2100, base: 9_917, tax: 2_083, total: 12_000 },
+        { ratePercentage: 1200, base: 47_768, tax: 5_732, total: 53_500 },
+      ],
+    })
+    // Lines written in one batch come in the order of their ids.
+    expect(
+      issued?.content?.lines.toSorted((one, other) => other.amount - one.amount)
+    ).toMatchObject([
+      { name: "Jídlo", ratePercentage: 1200, amount: 45_000 },
+      { name: "Alkoholické nápoje", ratePercentage: 2100, amount: 12_000 },
+      { name: "Nealkoholické nápoje", ratePercentage: 1200, amount: 8_500 },
+    ])
+  }, 15_000)
 })
 
 const billWithLinesWithoutRate = async (
@@ -1182,6 +1205,30 @@ const createRates = async (context: EetTestContext) => {
     })
   )
   return { standard, reduced }
+}
+
+/** Jídlo 450 and Nealkoholické nápoje 85 at 12 %, Alkoholické nápoje 120 at 21 %, settled and issued. */
+const threeLineKeypadSale = async (context: EetTestContext) => {
+  const { standard, reduced } = await createRates(context)
+  const paymentId = await createTestPayment(context, {
+    amount: 65_500,
+    keypadLines: [
+      { name: "Jídlo", taxRateId: reduced, amount: PositiveInteger(45_000) },
+      {
+        name: "Nealkoholické nápoje",
+        taxRateId: reduced,
+        amount: PositiveInteger(8_500),
+      },
+      {
+        name: "Alkoholické nápoje",
+        taxRateId: standard,
+        amount: PositiveInteger(12_000),
+      },
+    ],
+  })
+  await settleInCash(context, paymentId)
+  await runOn(context, context.deviceId, issueTaxDocument(paymentId))
+  return paymentId
 }
 
 const settledOnTheTill = async (
@@ -4253,6 +4300,41 @@ describe("tax document issuing job: corrective documents", () => {
           ],
           recap: [{ ratePercentage: 2100, total: -12_100 }],
           total: -12_100,
+        },
+      },
+    ])
+  }, 15_000)
+
+  test("refunds one line of a keypad sale on its corrective document", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context, { vatPayer: true })
+    await using run = testCreateRun(context.deps)
+    const paymentId = await threeLineKeypadSale(context)
+    const lines = await context.deps.evolu.loadQuery(
+      refundablePaymentLinesQuery(paymentId)
+    )
+    const drinks = lines.find((line) => line.name === "Nealkoholické nápoje")
+    if (drinks === undefined) throw new Error("No line of the soft drinks.")
+
+    await run.orThrow(
+      refundPayment({
+        paymentId,
+        method: "outside",
+        deviceId: context.deviceId,
+        lines: [{ paymentLineId: drinks.id, quantity: PositiveNumber(1) }],
+      })
+    )
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+
+    expect(await correctionsOf(context, paymentId)).toMatchObject([
+      {
+        content: {
+          corrects: "lines",
+          lines: [
+            { name: "Nealkoholické nápoje", quantity: -1, amount: -8_500 },
+          ],
+          recap: [{ ratePercentage: 1200, total: -8_500 }],
+          total: -8_500,
         },
       },
     ])

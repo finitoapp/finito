@@ -91,22 +91,32 @@ export const renameTaxRate =
     return ok(input.id)
   }
 
+/**
+ * Writes the general item names of several rates in one batch, since moving
+ * a general item to another rate changes two rates.
+ */
 export const setGeneralItemNames =
-  (input: {
-    readonly id: TaxRateId
-    readonly names: NonEmptyString255 | ""
-  }): Task<TaxRateId, never, EvoluDep & EvoluOwnerDep> =>
+  (
+    rates: ReadonlyArray<{
+      readonly id: TaxRateId
+      readonly names: NonEmptyString255 | ""
+    }>
+  ): Task<void, never, EvoluDep & EvoluOwnerDep> =>
   async (run) => {
     const { evoluOwner } = run.deps
+    // An empty batch would never complete.
+    if (rates.length === 0) return ok()
 
-    await runMutationWithCompletion((options) =>
-      run.deps.evolu.update(
-        "taxRate",
-        { id: input.id, generalItemNames: input.names },
-        { ...options, owner: evoluOwner }
-      )
-    )
-    return ok(input.id)
+    await runMutationWithCompletion((options) => {
+      for (const rate of rates) {
+        run.deps.evolu.update(
+          "taxRate",
+          { id: rate.id, generalItemNames: rate.names },
+          { ...options, owner: evoluOwner }
+        )
+      }
+    })
+    return ok()
   }
 
 /**

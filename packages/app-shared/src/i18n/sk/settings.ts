@@ -995,6 +995,32 @@ export const skSettings = {
     "{appName} prestane token používať na všetkých zariadeniach a prestane potvrdzovať prevody. Už potvrdené platby zostanú, ako sú. Token zostane v šifrovanej histórii synchronizácie, preto ho zrušte aj v MONETA Internet Banke.",
   "settings.monetaPlugin.disconnect.confirm.confirm": "Odpojiť",
   "settings.monetaPlugin.disconnect.confirm.cancel": "Zrušiť",
+  "settings.generalItems.add": "Pridať druh {rate}",
+  "settings.generalItems.cancel": "Zrušiť",
+  "settings.generalItems.delete": "Zmazať",
+  "settings.generalItems.description":
+    "Druh je tlačidlo pod klávesnicou. Jeho názov sa tlačí ako riadok dokladu, jeho sadzbou sa riadok daní.",
+  "settings.generalItems.edit.title": "Upraviť druh tovaru",
+  "settings.generalItems.error.comma":
+    "Čiarka môže byť len v čísle, napríklad 0,5 l.",
+  "settings.generalItems.error.duplicate":
+    "Druh s týmto názvom už v tejto sadzbe je.",
+  "settings.generalItems.error.empty": "Zadajte názov.",
+  "settings.generalItems.error.tooLong":
+    "Názvy druhov tejto sadzby sú dohromady príliš dlhé.",
+  "settings.generalItems.keypad": "Na klávesnici",
+  "settings.generalItems.moveDown.aria": "Posunúť {name} nadol",
+  "settings.generalItems.moveUp.aria": "Posunúť {name} nahor",
+  "settings.generalItems.name.description":
+    "Tlačí sa ako riadok dokladu. Čiarka len v čísle, napríklad 0,5 l.",
+  "settings.generalItems.name.label": "Názov",
+  "settings.generalItems.new.title": "Nový druh tovaru",
+  "settings.generalItems.rate.description":
+    "Platí pre ďalšie predaje. Predané riadky si sadzbu nesú z času predaja.",
+  "settings.generalItems.rate.label": "Sadzba DPH",
+  "settings.generalItems.reorder.aria": "Presunúť {name} potiahnutím",
+  "settings.generalItems.save": "Uložiť",
+  "settings.generalItems.title": "Druhy tovaru",
   "settings.homeScreen.atLeastOneMode":
     "Nechajte zapnutý aspoň jeden režim — hlavná obrazovka musí mať čo zobraziť.",
   "settings.homeScreen.modes.description":

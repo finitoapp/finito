@@ -999,6 +999,32 @@ export const enSettings = {
     "{appName} stops using the token on every device and stops confirming transfers. Payments already confirmed stay as they are. The token stays in the encrypted sync history, so revoke it in MONETA Internet Banka as well.",
   "settings.monetaPlugin.disconnect.confirm.confirm": "Disconnect",
   "settings.monetaPlugin.disconnect.confirm.cancel": "Cancel",
+  "settings.generalItems.add": "Add item type {rate}",
+  "settings.generalItems.cancel": "Cancel",
+  "settings.generalItems.delete": "Delete",
+  "settings.generalItems.description":
+    "An item type is a button under the keypad. Its name is printed as a line of the document, and its VAT rate taxes the line.",
+  "settings.generalItems.edit.title": "Edit item type",
+  "settings.generalItems.error.comma":
+    "A comma only inside a number, such as 0,5 l.",
+  "settings.generalItems.error.duplicate":
+    "This VAT rate already has an item type of that name.",
+  "settings.generalItems.error.empty": "Enter a name.",
+  "settings.generalItems.error.tooLong":
+    "The item type names of this VAT rate are too long together.",
+  "settings.generalItems.keypad": "On the keypad",
+  "settings.generalItems.moveDown.aria": "Move {name} down",
+  "settings.generalItems.moveUp.aria": "Move {name} up",
+  "settings.generalItems.name.description":
+    "Printed as a document line. A comma only inside a number, such as 0,5 l.",
+  "settings.generalItems.name.label": "Name",
+  "settings.generalItems.new.title": "New item type",
+  "settings.generalItems.rate.description":
+    "Applies to the sales that follow. Lines already sold keep the rate they were sold at.",
+  "settings.generalItems.rate.label": "VAT rate",
+  "settings.generalItems.reorder.aria": "Drag {name} to reorder",
+  "settings.generalItems.save": "Save",
+  "settings.generalItems.title": "Item types",
   "settings.homeScreen.atLeastOneMode":
     "Keep at least one mode on — the home screen needs something to show.",
   "settings.homeScreen.modes.description":

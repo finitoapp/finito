@@ -3426,6 +3426,32 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
         "every native card is headed by CardTitle and CardDescription; web renders the list's and the keypad rate's copy as paragraphs",
       CardTitle:
         "every native card is headed by a CardTitle (the active and archived lists, the keypad rate, the add form); web renders those headings as paragraphs or field labels",
+      VerticalNav:
+        "Finito sells a VAT payer's general items from a row opening their own screen (general-items-settings-page.tsx); web keeps a comma-separated field per rate here, by product decision (payment/0040)",
+    },
+  },
+  {
+    native: "src/features/settings/tax-rates/general-items-settings-page.tsx",
+    web: [],
+    note: "Finito only: a VAT payer's general items, a section per rate with rows to drag and a sheet to edit one (payment/0040); web keeps them as a comma-separated field per rate on its tax rates page, by product decision.",
+    status: "matched",
+    allowedDifferences: {
+      FadeHeader: "a screen of its own, reached from Tax rates",
+      VerticalNavShell: "each rate's general items, rows with a grip",
+      Button: "each rate's Add, and the sheet's Delete, Cancel and Save",
+      Dialog: "the sheet editing or adding one general item",
+      DialogContent: "the sheet editing or adding one general item",
+      DialogHeader: "the sheet's title",
+      DialogTitle: "the sheet's title",
+      DialogFooter: "the sheet's Delete or Cancel and Save",
+      FieldGroup: "the sheet's name and rate",
+      Field: "the sheet's name and rate",
+      FieldLabel: "the sheet's name and rate",
+      FieldDescription: "what the name and the rate apply to",
+      FieldError: "a name the rate cannot keep",
+      Input: "the general item's name",
+      ToggleGroup: "the active rates to sell the general item at",
+      ToggleGroupItem: "one active rate",
     },
   },
   {
@@ -4098,6 +4124,30 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     native: "src/features/stats/vat-recap.tsx",
     web: ["apps/web-app/src/features/stats/vat-recap.tsx"],
     status: "matched",
+  },
+  {
+    native: "src/features/terminal-home/general-item-keys.tsx",
+    web: [],
+    note: "Finito only (payment/0040): a VAT payer's keypad sells lines of general items from keys under it; the web app keeps its one question at Charge.",
+    status: "matched",
+    allowedDifferences: {
+      Button: "a key per general item, and the link to set them up",
+    },
+  },
+  {
+    native: "src/features/terminal-home/keypad-sale-lines-sheet.tsx",
+    web: [],
+    note: "Finito only (payment/0040): the keypad sale's lines, their totals per VAT rate and deleting them; the web app's keypad has no lines.",
+    status: "matched",
+    allowedDifferences: {
+      Dialog: "the lines' sheet",
+      DialogContent: "the lines' sheet",
+      DialogHeader: "the sheet's title",
+      DialogTitle: "the sheet's title",
+      DialogFooter: "Done and Delete all",
+      Button: "delete a line, Done and Delete all",
+      Separator: "between the lines and their totals",
+    },
   },
   {
     native: "src/features/terminal-home/open-bill-list.tsx",

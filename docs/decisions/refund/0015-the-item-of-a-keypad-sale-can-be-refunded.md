@@ -29,12 +29,13 @@ line.
 
 ## Consequences
 
-A keypad sale has one line of quantity one, so its item comes back whole. A
-part of it is refunded by amount, and that corrective document names the item
-as a part (tax-document/0017).
+Each line of a keypad sale (payment/0040) has quantity one, so its item
+comes back whole. A part of it is refunded by amount, and that corrective
+document names the item as a part (tax-document/0017).
 
 ## Enforced by
 
 - `packages/app-shared/src/refund-form.test.ts > refund availability (refund/0014, 0005) > offers the items of a payment unless another payment of its bill has a claim`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: corrective documents > a keypad sale's item is refunded as an item and listed on its corrective document`
+- `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: corrective documents > refunds one line of a keypad sale on its corrective document`
 - `apps/web-app/e2e/vat-rate-at-sale.spec.ts > a VAT payer that issues documents is asked for the rate of an item without one and of a keypad sale`

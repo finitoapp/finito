@@ -81,9 +81,9 @@ tags: [vat-rate]
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:
-      LABEL: ${output.t["home.pay"]}
+      PATTERN: ${output.re(output.t["home.pay"])} .*
 - extendedWaitUntil:
-    visible: ${output.t["taxRatePrompt.keypad.title"]}
+    visible: ${output.t["taxRatePrompt.keypad.description"]}
     timeout: 15000
 - runFlow:
     file: ../../subflows/tap-label.yaml
@@ -93,9 +93,9 @@ tags: [vat-rate]
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:
-      LABEL: ${output.t["home.pay"]}
+      PATTERN: ${output.re(output.t["home.pay"])} .*
 - extendedWaitUntil:
-    visible: ${output.t["taxRatePrompt.keypad.title"]}
+    visible: ${output.t["taxRatePrompt.keypad.description"]}
     timeout: 15000
 - runFlow:
     file: ../../subflows/tap-label.yaml
@@ -107,13 +107,18 @@ tags: [vat-rate]
 - runFlow:
     file: ../../subflows/goto.yaml
     env:
-      ROUTE: settings/tax-rates
-      TEXT: ${output.t["settings.taxRates.generalItems.title"]}
+      ROUTE: settings/general-items
+      TEXT: ${output.t["settings.generalItems.description"]}
 - runFlow:
-    file: ../../subflows/fill-inline.yaml
+    file: ../../subflows/add-general-item.yaml
     env:
-      LABEL: Reduced rate (12%)
-      VALUE: Káva, Dort
+      RATE: "12"
+      NAME: Káva
+- runFlow:
+    file: ../../subflows/add-general-item.yaml
+    env:
+      RATE: "12"
+      NAME: Dort
 - runFlow:
     file: ../../subflows/goto.yaml
     env:
@@ -127,7 +132,7 @@ tags: [vat-rate]
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:
-      LABEL: ${output.t["home.pay"]}
+      PATTERN: ${output.re(output.t["home.pay"])} .*
 - extendedWaitUntil:
     visible: Káva \(12%\)
     timeout: 15000

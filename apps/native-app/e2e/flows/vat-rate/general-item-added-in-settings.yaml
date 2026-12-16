@@ -1,0 +1,41 @@
+# payment/0040: a general item added on its own screen is a key on the keypad.
+appId: ${APP_ID}
+tags: [vat-rate]
+---
+- runFlow:
+    file: ../../subflows/seed-onboarding.yaml
+    env:
+      QUERY: fiatCurrency=CZK
+- runFlow:
+    file: ../../subflows/add-tax-rate.yaml
+    env:
+      NAME: Standard rate
+      RATE: "21"
+- runFlow:
+    file: ../../subflows/e2e-action.yaml
+    env:
+      ACTION: setUpDocuments
+      QUERY: vatPayer=true&switchOn=true
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: settings/tax-rates
+      TEXT: ${output.t["settings.generalItems.title"]}
+- tapOn: ${output.t["settings.generalItems.title"]}
+- extendedWaitUntil:
+    visible: ${output.t["settings.generalItems.description"]}
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/add-general-item.yaml
+    env:
+      RATE: "21"
+      NAME: Káva s sebou
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: ""
+      TEXT: ${output.t["home.saleLines.hint.typeAmount"]}
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: 'Káva s sebou, ${output.tv("home.saleLines.rate", { rate: "21" })}'

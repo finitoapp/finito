@@ -1,4 +1,4 @@
-import { createIdFromString } from "@evolu/common"
+import { createIdFromString, err, ok } from "@evolu/common"
 import { describe, expect, test } from "vitest"
 
 import type { ItemId } from "../item/item-types.ts"
@@ -9,8 +9,10 @@ import {
 } from "../tax-rate/tax-rate-types.ts"
 import {
   choicesAreWellFormed,
+  editableGeneralItems,
   type FrozenLine,
   itemNaming,
+  joinGeneralItemNames,
   lineKeypadPaymentPaid,
   linesBillPaymentPaid,
   nameChoice,
@@ -444,5 +446,75 @@ describe("offeredGeneralItems", () => {
         { ...rate(reduced, 1200, "Káva"), deactivatedAt: TimestampMs(1) },
       ])
     ).toEqual([])
+  })
+})
+
+describe("editableGeneralItems", () => {
+  const rate = (
+    id: TaxRateId,
+    percentage: number,
+    names: string | null,
+    active = true
+  ) => ({
+    id,
+    rate: TaxRatePercentage(percentage),
+    deactivatedAt: active ? null : TimestampMs(1),
+    generalItemNames: names,
+  })
+
+  test("resolves the defaults of a rate never set and keeps typed names in order", () => {
+    expect(
+      editableGeneralItems([
+        rate(standard, 2100, "Pivo, Víno, Limonáda 0,5 l"),
+        rate(reduced, 1200, null),
+      ])
+    ).toEqual([
+      {
+        taxRateId: reduced,
+        rate: 1200,
+        names: ["Jídlo", "Nealkoholické nápoje"],
+        isDefault: true,
+      },
+      {
+        taxRateId: standard,
+        rate: 2100,
+        names: ["Pivo", "Víno", "Limonáda 0,5 l"],
+        isDefault: false,
+      },
+    ])
+  })
+
+  test("skips archived rates", () => {
+    expect(
+      editableGeneralItems([
+        rate(reduced, 1200, "Káva", false),
+        rate(standard, 2100, ""),
+      ])
+    ).toEqual([
+      { taxRateId: standard, rate: 2100, names: [], isDefault: false },
+    ])
+  })
+})
+
+describe("joinGeneralItemNames", () => {
+  test("joins the names as the rate keeps them, a comma before a digit kept in its name", () => {
+    expect(joinGeneralItemNames([" Káva ", "Limonáda 0,5 l"])).toEqual(
+      ok("Káva, Limonáda 0,5 l")
+    )
+    expect(joinGeneralItemNames([])).toEqual(ok(""))
+  })
+
+  test("refuses a name that would not read back as typed", () => {
+    expect(joinGeneralItemNames(["Pivo, víno"])).toEqual(err({ type: "comma" }))
+    expect(joinGeneralItemNames(["Káva", " "])).toEqual(err({ type: "empty" }))
+    expect(joinGeneralItemNames(["Káva", " káva"])).toEqual(
+      err({ type: "duplicate" })
+    )
+    expect(joinGeneralItemNames(["a".repeat(200), "b".repeat(54)])).toEqual(
+      err({ type: "tooLong" })
+    )
+    expect(joinGeneralItemNames(["a".repeat(200), "b".repeat(53)])).toEqual(
+      ok(`${"a".repeat(200)}, ${"b".repeat(53)}`)
+    )
   })
 })

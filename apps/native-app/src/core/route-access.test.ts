@@ -131,6 +131,7 @@ describe("native route access", () => {
     expect(requiredPermission("/settings/backends")).toBe("admin")
     expect(requiredPermission("/settings/evolu-export")).toBe("admin")
     expect(requiredPermission("/settings/tax-rates")).toBe("settings")
+    expect(requiredPermission("/settings/general-items")).toBe("settings")
     expect(requiredPermission("/settings/tips")).toBe("settings")
     expect(requiredPermission("/settings/document-numbering")).toBe("settings")
     expect(requiredPermission("/settings/items")).toBe("catalog")

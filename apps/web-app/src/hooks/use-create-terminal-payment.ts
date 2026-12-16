@@ -1,9 +1,11 @@
 import { createPaymentErrorKeys } from "@payky/app-shared/bill-checkout"
 import type { BillId } from "@payky/core/modules/bill/bill-types"
 import { createPreparedPayment } from "@payky/core/modules/payment/payment-preparation-actions"
-import type {
-  FiatCurrency,
-  NonNegativeInteger,
+import { calculatePaymentBaseAmount } from "@payky/core/modules/payment/payment-tip-utils"
+import {
+  type FiatCurrency,
+  type NonNegativeInteger,
+  PositiveInteger,
 } from "@payky/core/modules/shared/schema"
 import { useNavigate } from "@tanstack/react-router"
 import { useStore } from "jotai"
@@ -55,6 +57,9 @@ export function useCreateTerminalPayment() {
       const { device } = await jotaiStore.get(accountAtom)
 
       await runToast(async (run) => {
+        // The one general item asked for at the keypad sold all the goods.
+        const generalItem = jotaiStore.get(generalItemOfKeypadSaleAtom)
+        const goods = calculatePaymentBaseAmount({ amount, tipAmount })
         const result = await run(
           createPreparedPayment({
             deviceId: device.id,
@@ -64,7 +69,10 @@ export function useCreateTerminalPayment() {
             currency,
             tipAmount,
             canceledAt: null,
-            generalItem: jotaiStore.get(generalItemOfKeypadSaleAtom),
+            keypadLines:
+              billId === null && generalItem !== null && goods > 0
+                ? [{ ...generalItem, amount: PositiveInteger(goods) }]
+                : [],
             cardTerminalLinked: isCardTerminalLinked(),
           })
         )

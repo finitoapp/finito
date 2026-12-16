@@ -700,6 +700,7 @@ export const csPayment = {
   "paymentDetail.facts.cashChange": "vráceno {amount}",
   "paymentDetail.facts.variableSymbol": "VS {symbol}",
   "paymentDetail.paidLines.billTitle": "Účet v době platby",
+  "paymentDetail.paidLines.soldTitle": "Prodáno",
   "paymentDetail.paidLines.thisPayment": "Zaplaceno touto platbou",
   "paymentDetail.paidLines.title": "Co tato platba zaplatila",
   "paymentDetail.paidLines.liveNote":

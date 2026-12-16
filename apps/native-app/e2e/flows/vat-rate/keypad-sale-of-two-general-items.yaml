@@ -1,0 +1,65 @@
+# payment/0040: a VAT payer's keypad sells in lines, one per general item.
+appId: ${APP_ID}
+tags: [vat-rate]
+---
+- runFlow:
+    file: ../../subflows/seed-onboarding.yaml
+    env:
+      QUERY: fiatCurrency=CZK
+- runFlow:
+    file: ../../subflows/add-tax-rate.yaml
+    env:
+      NAME: Reduced rate
+      RATE: "12"
+- runFlow:
+    file: ../../subflows/add-tax-rate.yaml
+    env:
+      NAME: Standard rate
+      RATE: "21"
+- runFlow:
+    file: ../../subflows/e2e-action.yaml
+    env:
+      ACTION: setUpDocuments
+      QUERY: vatPayer=true&switchOn=true
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: ""
+      TEXT: ${output.t["home.saleLines.hint.typeAmount"]}
+- runFlow:
+    file: ../../subflows/enter-amount.yaml
+    env:
+      AMOUNT: "450"
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: '${output.t["taxRatePrompt.generalItem.food"]}, ${output.tv("home.saleLines.rate", { rate: "12" })}'
+- extendedWaitUntil:
+    visible: '${output.re(output.tv("home.saleLines.pill", { count: 1, total: "" }))}.*450.*'
+    timeout: 15000
+- assertVisible: ${output.t["home.saleLines.hint.typeMore"]}
+- runFlow:
+    file: ../../subflows/enter-amount.yaml
+    env:
+      AMOUNT: "120"
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: '${output.t["taxRatePrompt.generalItem.alcoholicDrinks"]}, ${output.tv("home.saleLines.rate", { rate: "21" })}'
+- extendedWaitUntil:
+    visible: '${output.re(output.tv("home.saleLines.pill", { count: 2, total: "" }))}.*570.*'
+    timeout: 15000
+- tapOn: '${output.re(output.tv("home.saleLines.pay", { amount: "" }))}.*570.*'
+- extendedWaitUntil:
+    visible: ${output.t["paymentTip.title"]}
+    timeout: 15000
+- tapOn: ${output.re(output.t["paymentTip.none"])}
+- runFlow: ../../subflows/mark-cash-paid.yaml
+- runFlow: ../../subflows/open-paid-detail.yaml
+- scrollUntilVisible:
+    element: ${output.t["paymentDetail.paidLines.soldTitle"]}
+    timeout: 20000
+- scrollUntilVisible:
+    element: .*${output.cs["taxRatePrompt.generalItem.food"]}.*
+- scrollUntilVisible:
+    element: .*${output.cs["taxRatePrompt.generalItem.alcoholicDrinks"]}.*

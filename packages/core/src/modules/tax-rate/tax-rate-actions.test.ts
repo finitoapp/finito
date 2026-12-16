@@ -118,18 +118,56 @@ describe("tax rate actions", () => {
     )
 
     await run.ok(
-      setGeneralItemNames({ id, names: NonEmptyString255("Káva, Dort") })
+      setGeneralItemNames([{ id, names: NonEmptyString255("Káva, Dort") }])
     )
 
     await expect
       .poll(() => evolu.loadQuery(taxRatesQuery))
       .toMatchObject([{ id, generalItemNames: "Káva, Dort" }])
 
-    await run.ok(setGeneralItemNames({ id, names: "" }))
+    await run.ok(setGeneralItemNames([{ id, names: "" }]))
 
     await expect
       .poll(() => evolu.loadQuery(taxRatesQuery))
       .toMatchObject([{ id, generalItemNames: "" }])
+  }, 15_000)
+
+  test("writes the general item names of several rates in one batch", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    await using run = testCreateRun(evoluTestDeps(evolu))
+    const reducedId = await run.ok(
+      createTaxRate({
+        name: NonEmptyString255("Snížená sazba"),
+        rate: TaxRatePercentage(1200),
+        isDefault: false,
+      })
+    )
+    const standardId = await run.ok(
+      createTaxRate({
+        name: NonEmptyString255("Základní sazba"),
+        rate: TaxRatePercentage(2100),
+        isDefault: false,
+      })
+    )
+
+    await run.ok(
+      setGeneralItemNames([
+        { id: reducedId, names: NonEmptyString255("Jídlo") },
+        {
+          id: standardId,
+          names: NonEmptyString255("Alkoholické nápoje, Nealkoholické nápoje"),
+        },
+      ])
+    )
+
+    expect(await evolu.loadQuery(taxRatesQuery)).toMatchObject([
+      { id: reducedId, generalItemNames: "Jídlo" },
+      {
+        id: standardId,
+        generalItemNames: "Alkoholické nápoje, Nealkoholické nápoje",
+      },
+    ])
   }, 15_000)
 
   test("setDefaultTaxRate keeps exactly one default", async () => {

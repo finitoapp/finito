@@ -34,22 +34,18 @@ import Banknote from "lucide-react-native/icons/banknote"
 import Bitcoin from "lucide-react-native/icons/bitcoin"
 import ChevronRight from "lucide-react-native/icons/chevron-right"
 import CreditCard from "lucide-react-native/icons/credit-card"
-import GripVertical from "lucide-react-native/icons/grip-vertical"
 import Landmark from "lucide-react-native/icons/landmark"
 import Nfc from "lucide-react-native/icons/nfc"
-import { useEffect, useRef, useState } from "react"
-import {
-  type AccessibilityActionEvent,
-  Animated,
-  Easing,
-  type LayoutChangeEvent,
-  PanResponder,
-  Pressable,
-  type ViewStyle,
-} from "react-native"
+import { useState } from "react"
+import { Pressable } from "react-native"
 import { Text, XStack } from "tamagui"
+import {
+  DragHandle,
+  DragRow,
+  type RowDrag,
+  useDragReorder,
+} from "../../../components/drag-reorder.tsx"
 import { FadeHeader } from "../../../components/fade-header.tsx"
-import { animateTo } from "../../../components/motion.ts"
 import { QerkoIcon } from "../../../components/qerko-icon.tsx"
 import { Screen } from "../../../components/screen.tsx"
 import { Badge } from "../../../components/ui/badge.tsx"
@@ -64,14 +60,8 @@ import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
 import { useIsSwitchioInstalled } from "../../../hooks/use-is-switchio-installed.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
-import { hapticButtonPress } from "../../../platform/haptics.ts"
 import { isSwitchioSupported } from "../../../platform/switchio.ts"
-import {
-  control,
-  fontSize,
-  fontWeight,
-  rowRule,
-} from "../../../theme/tokens.ts"
+import { fontSize, fontWeight, rowRule } from "../../../theme/tokens.ts"
 import {
   bitcoinWalletQueries,
   useBitcoinWallet,
@@ -106,31 +96,6 @@ const paymentAccountsPageQueries = [
   qerkoPluginQuery("standard"),
   ...bitcoinWalletQueries,
 ]
-
-/** How long the other rows take to make room for the dragged one. */
-const shiftTiming = { duration: 150, easing: Easing.out(Easing.quad) }
-
-/**
- * In the PWA a touch that starts on the grip must drag, not scroll the
- * screen: a native scroll under the responder would end it (RNW's responder
- * system). React Native Web draws any CSS property it is given; React
- * Native's types know no `touchAction`.
- */
-const gripTouch = { touchAction: "none" } as unknown as ViewStyle
-
-/**
- * The rows' part of a drag: each row's measured height and its vertical
- * offset, an `Animated.Value` on the native driver. The dragged row follows
- * the finger; the rows it passes shift by its height to make room.
- */
-interface RowDrag {
-  readonly offset: Animated.Value
-  readonly isDragging: boolean
-  readonly onLayout: (event: LayoutChangeEvent) => void
-  readonly onStart: () => void
-  readonly onMove: (dy: number) => void
-  readonly onEnd: () => void
-}
 
 /**
  * The payment methods in the order customers see them, as web's
@@ -346,90 +311,11 @@ export function PaymentAccountsSettingsPage() {
     if (moved !== undefined) void storeExpanded(moved)
   }
 
-  const [rowHeights] = useState(() => new Map<PaymentMethodGroup, number>())
-  const [rowOffsets] = useState(
-    () => new Map<PaymentMethodGroup, Animated.Value>()
-  )
-  const offsetOf = (method: PaymentMethodGroup) => {
-    const known = rowOffsets.get(method)
-    if (known !== undefined) return known
-    const offset = new Animated.Value(0)
-    rowOffsets.set(method, offset)
-    return offset
-  }
-  const [dragging, setDragging] = useState<PaymentMethodGroup | null>(null)
-  // The drag in flight: where its row started and where it would land now.
-  const drag = useRef<{
-    readonly method: PaymentMethodGroup
-    readonly from: number
-    to: number
-  } | null>(null)
-
-  const shiftTo = (offset: Animated.Value, value: number) =>
-    animateTo(offset, value, shiftTiming)
-
-  /** The index the dragged row lands on after moving `dy`: a neighbour is passed once the finger crosses half of it. */
-  const landingIndex = (from: number, dy: number) => {
-    const step = dy < 0 ? -1 : 1
-    let index = from
-    let remaining = Math.abs(dy)
-    let neighbour = shownOrder[index + step]
-    while (neighbour !== undefined) {
-      const height = rowHeights.get(neighbour) ?? 0
-      if (remaining < height / 2) break
-      remaining -= height
-      index += step
-      neighbour = shownOrder[index + step]
-    }
-    return index
-  }
-
-  const rowDrag = (method: PaymentMethodGroup): RowDrag => ({
-    offset: offsetOf(method),
-    isDragging: dragging === method,
-    onLayout: (event) => {
-      rowHeights.set(method, event.nativeEvent.layout.height)
-    },
-    onStart: () => {
-      const from = shownOrder.indexOf(method)
-      drag.current = { method, from, to: from }
-      setDragging(method)
-      hapticButtonPress()
-    },
-    onMove: (dy) => {
-      const current = drag.current
-      if (current === null || current.method !== method) return
-      offsetOf(method).setValue(dy)
-      const to = landingIndex(current.from, dy)
-      if (to === current.to) return
-      current.to = to
-      const height = rowHeights.get(method) ?? 0
-      shownOrder.forEach((other, index) => {
-        if (other === method) return
-        const passed =
-          to < current.from
-            ? index >= to && index < current.from
-            : index > current.from && index <= to
-        shiftTo(
-          offsetOf(other),
-          passed ? (to < current.from ? height : -height) : 0
-        )
-      })
-    },
-    onEnd: () => {
-      const current = drag.current
-      if (current === null || current.method !== method) return
-      drag.current = null
-      setDragging(null)
-      for (const offset of rowOffsets.values()) offset.setValue(0)
-      if (current.to === current.from) return
-      const next = shownOrder.filter((other) => other !== method)
-      next.splice(current.to, 0, method)
-      setDraft({ key: orderKey, order: next })
-      void store(next).then((stored) => {
-        if (!stored) setDraft(null)
-      })
-    },
+  const rowDrag = useDragReorder(shownOrder, (next) => {
+    setDraft({ key: orderKey, order: next })
+    void store(next).then((stored) => {
+      if (!stored) setDraft(null)
+    })
   })
 
   return (
@@ -483,13 +369,7 @@ function PaymentMethodRow({
   const { href } = row
 
   return (
-    <Animated.View
-      onLayout={drag.onLayout}
-      style={{
-        transform: [{ translateY: drag.offset }],
-        zIndex: drag.isDragging ? 1 : 0,
-      }}
-    >
+    <DragRow drag={drag}>
       <XStack
         items="center"
         gap={8}
@@ -567,75 +447,6 @@ function PaymentMethodRow({
           />
         )}
       </XStack>
-    </Animated.View>
-  )
-}
-
-/**
- * The grip that drags its row, web's ghost icon Button with the grip icon:
- * a pan responder that takes the touch at once (so the screen's ScrollView
- * does not scroll instead) and keeps it. Its TalkBack actions move the row
- * one place, since a drag cannot be done by screen reader.
- */
-function DragHandle({
-  label,
-  moveUpLabel,
-  moveDownLabel,
-  drag,
-  onMove,
-}: {
-  readonly label: string
-  readonly moveUpLabel: string
-  readonly moveDownLabel: string
-  readonly drag: RowDrag
-  readonly onMove: (offset: -1 | 1) => void
-}) {
-  // The responder is created once, so its gesture state survives the
-  // re-render a drag's start causes; it reads the latest callbacks here.
-  const latest = useRef(drag)
-  useEffect(() => {
-    latest.current = drag
-  })
-  const [responder] = useState(() =>
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
-      onMoveShouldSetPanResponder: () => true,
-      onPanResponderTerminationRequest: () => false,
-      onPanResponderGrant: () => latest.current.onStart(),
-      onPanResponderMove: (_event, gesture) =>
-        latest.current.onMove(gesture.dy),
-      onPanResponderRelease: () => latest.current.onEnd(),
-      onPanResponderTerminate: () => latest.current.onEnd(),
-    })
-  )
-  const onAccessibilityAction = (event: AccessibilityActionEvent) => {
-    if (event.nativeEvent.actionName === "increment") onMove(-1)
-    if (event.nativeEvent.actionName === "decrement") onMove(1)
-  }
-
-  return (
-    <Animated.View
-      {...responder.panHandlers}
-      accessible
-      role="button"
-      aria-label={label}
-      accessibilityActions={[
-        { name: "increment", label: moveUpLabel },
-        { name: "decrement", label: moveDownLabel },
-      ]}
-      onAccessibilityAction={onAccessibilityAction}
-      style={[
-        {
-          width: control.lg,
-          height: control.lg,
-          alignItems: "center",
-          justifyContent: "center",
-          cursor: "pointer",
-        },
-        gripTouch,
-      ]}
-    >
-      <Icon icon={GripVertical} color="muted-foreground" />
-    </Animated.View>
+    </DragRow>
   )
 }

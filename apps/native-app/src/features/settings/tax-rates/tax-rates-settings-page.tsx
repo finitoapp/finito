@@ -2,7 +2,6 @@ import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import {
   NO_OPTION,
   optionalIdCodec,
-  optionalTextCodec,
   requiredTextCodec,
 } from "@payky/app-shared/inline-edit-codecs"
 import { parseTaxRateForm } from "@payky/app-shared/tax-rate-form"
@@ -18,7 +17,6 @@ import {
   createTaxRate,
   renameTaxRate,
   setDefaultTaxRate,
-  setGeneralItemNames,
 } from "@payky/core/modules/tax-rate/tax-rate-actions"
 import { taxRatesQuery } from "@payky/core/modules/tax-rate/tax-rate-queries"
 import type { TaxRateId } from "@payky/core/modules/tax-rate/tax-rate-types"
@@ -34,6 +32,7 @@ import Percent from "lucide-react-native/icons/percent"
 import Plus from "lucide-react-native/icons/plus"
 import Star from "lucide-react-native/icons/star"
 import { type ComponentProps, useState } from "react"
+import { Text, YStack } from "tamagui"
 import { z } from "zod"
 import { EmptyState } from "../../../components/empty-state.tsx"
 import { FadeHeader } from "../../../components/fade-header.tsx"
@@ -62,6 +61,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../../components/ui/select.tsx"
+import { VerticalNav } from "../../../components/vertical-nav.tsx"
 import { useConfirm } from "../../../hooks/use-confirm.ts"
 import {
   useEvoluQuery,
@@ -70,6 +70,7 @@ import {
 import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
+import { fontSize, fontWeight } from "../../../theme/tokens.ts"
 
 const keypadTaxRateCodec = optionalIdCodec<TaxRateId>()
 
@@ -123,7 +124,7 @@ export function TaxRatesSettingsPage() {
       {isVatPayer(legalEntity) && <KeypadTaxRateCard taxRates={taxRates} />}
 
       {isVatPayer(legalEntity) && (
-        <GeneralItemsCard taxRates={activeTaxRates} />
+        <GeneralItemsLink taxRates={activeTaxRates} />
       )}
 
       <NewTaxRateForm />
@@ -363,55 +364,57 @@ function KeypadTaxRateCard({
   )
 }
 
-function GeneralItemsCard({
+/**
+ * Finito only: a VAT payer's general items (payment/0040) as one row, their
+ * count and names as the keypad shows them, opening their own screen. Web
+ * edits them here, as comma-separated names per rate.
+ */
+function GeneralItemsLink({
   taxRates,
 }: {
   readonly taxRates: ReadonlyArray<TaxRateRow>
 }) {
-  const runToast = useRunToast()
   const { t } = useTranslation()
-  const offered = offeredGeneralItems(taxRates)
-  const namesSoldAt = (taxRate: TaxRateRow) =>
-    taxRate.generalItemNames ??
-    offered
-      .filter((item) => item.taxRateId === taxRate.id)
-      .map((item) => item.name)
-      .join(", ")
+  const names = offeredGeneralItems(taxRates).map((item) =>
+    item.key === undefined
+      ? item.name
+      : t(`taxRatePrompt.generalItem.${item.key}`)
+  )
+  const title = t("settings.generalItems.title")
 
   return (
-    <Section
+    <VerticalNav
       title={t("settings.taxRates.generalItems.title")}
-      footnote={t("settings.taxRates.generalItems.description")}
-    >
-      <Card>
-        <CardContent>
-          <FieldGroup>
-            {taxRates.map((taxRate) => (
-              <InlineEditField
-                key={taxRate.id}
-                label={formatTaxRateLabel(taxRate)}
-                defaultValue={
-                  z.safeDecode(optionalTextCodec, namesSoldAt(taxRate)).data ??
-                  null
-                }
-                codec={optionalTextCodec}
-                errorKey="settings.documents.textInvalid"
-                onSave={(names) =>
-                  runToast(async (run) => {
-                    await run.ok(
-                      setGeneralItemNames({
-                        id: taxRate.id,
-                        names: names ?? "",
-                      })
-                    )
-                  })
-                }
-              />
-            ))}
-          </FieldGroup>
-        </CardContent>
-      </Card>
-    </Section>
+      items={[
+        {
+          kind: "link",
+          href: "/settings/general-items",
+          accessibilityLabel: title,
+          label: (
+            <YStack gap={4}>
+              <Text
+                fontSize={fontSize.sm}
+                lineHeight={fontSize.sm}
+                fontWeight={fontWeight.medium}
+              >
+                {title}
+              </Text>
+              {names.length === 0 ? null : (
+                <Text
+                  fontSize={fontSize.xs}
+                  lineHeight={fontSize.xs}
+                  color="muted-foreground"
+                  numberOfLines={2}
+                >
+                  {names.join(", ")}
+                </Text>
+              )}
+            </YStack>
+          ),
+          value: String(names.length),
+        },
+      ]}
+    />
   )
 }
 

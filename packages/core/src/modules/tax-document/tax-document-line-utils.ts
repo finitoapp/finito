@@ -1,9 +1,12 @@
+import { err, ok, type Result } from "@evolu/common"
 import type { CatalogItemId } from "../catalog-item/catalog-item-types.ts"
 import type { ItemId, ItemLineType } from "../item/item-types.ts"
 import { calculateRefundLineAmount } from "../refund/refund-utils.ts"
 import {
   Integer,
+  NonEmptyString255,
   NonNegativeInteger,
+  type PositiveInteger,
   PositiveNumber,
 } from "../shared/schema.ts"
 import type { TaxRateRow } from "../tax-rate/tax-rate.ts"
@@ -41,32 +44,96 @@ export interface ChosenGeneralItem {
   readonly taxRateId: TaxRateId
 }
 
-export const offeredGeneralItems = (
-  taxRates: ReadonlyArray<
-    Pick<TaxRateRow, "id" | "rate" | "deactivatedAt" | "generalItemNames">
-  >
+/** One line of a keypad sale: a general item and what it sold for. */
+export interface KeypadLine extends ChosenGeneralItem {
+  readonly amount: PositiveInteger
+}
+
+type GeneralItemsRate = Pick<
+  TaxRateRow,
+  "id" | "rate" | "deactivatedAt" | "generalItemNames"
+>
+
+/** A comma before a digit belongs to the name, as in "Limonáda 0,5 l". */
+const generalItemNameSeparator = /,(?!\d)/
+
+/** The active rates, lowest first, each with what it sells (payment/0040). */
+const activeRatesWithGeneralItems = (
+  taxRates: ReadonlyArray<GeneralItemsRate>
 ) =>
   taxRates
+    .filter((taxRate) => taxRate.deactivatedAt === null)
     .toSorted((one, other) => one.rate - other.rate)
-    .flatMap((taxRate) => {
-      if (taxRate.deactivatedAt !== null) return []
-      const typed = taxRate.generalItemNames
-        ?.split(/,(?!\d)/)
-        .map((name) => ({ key: undefined, name: name.trim() }))
-        .filter((item) => item.name !== "")
-      const items =
-        typed ??
-        generalItems.filter(
-          (item) =>
-            findActiveTaxRateByPercentage(taxRates, item.rate) === taxRate.id
-        )
-      return items.map(({ key, name }) => ({
-        key,
-        name,
-        rate: taxRate.rate,
-        taxRateId: taxRate.id,
-      }))
-    })
+    .map((taxRate) => ({
+      taxRate,
+      items:
+        taxRate.generalItemNames === null
+          ? generalItems.filter(
+              (item) =>
+                findActiveTaxRateByPercentage(taxRates, item.rate) ===
+                taxRate.id
+            )
+          : taxRate.generalItemNames
+              .split(generalItemNameSeparator)
+              .map((name) => ({ key: undefined, name: name.trim() }))
+              .filter((item) => item.name !== ""),
+    }))
+
+export const offeredGeneralItems = (
+  taxRates: ReadonlyArray<GeneralItemsRate>
+) =>
+  activeRatesWithGeneralItems(taxRates).flatMap(({ taxRate, items }) =>
+    items.map(({ key, name }) => ({
+      key,
+      name,
+      rate: taxRate.rate,
+      taxRateId: taxRate.id,
+    }))
+  )
+
+export interface EditableGeneralItems {
+  readonly taxRateId: TaxRateId
+  readonly rate: TaxRatePercentage
+  readonly names: ReadonlyArray<string>
+  /** The rate was never set, so it sells its defaults, in Czech. */
+  readonly isDefault: boolean
+}
+
+/** What each active rate sells, lowest rate first, for its settings. */
+export const editableGeneralItems = (
+  taxRates: ReadonlyArray<GeneralItemsRate>
+): ReadonlyArray<EditableGeneralItems> =>
+  activeRatesWithGeneralItems(taxRates).map(({ taxRate, items }) => ({
+    taxRateId: taxRate.id,
+    rate: taxRate.rate,
+    names: items.map((item) => item.name),
+    isDefault: taxRate.generalItemNames === null,
+  }))
+
+export interface GeneralItemNamesError {
+  readonly type: "comma" | "empty" | "duplicate" | "tooLong"
+}
+
+/**
+ * Joins a rate's general item names into the text the rate keeps, refusing
+ * names that would not read back as typed.
+ */
+export const joinGeneralItemNames = (
+  names: ReadonlyArray<string>
+): Result<NonEmptyString255 | "", GeneralItemNamesError> => {
+  const trimmed = names.map((name) => name.trim())
+  if (trimmed.some((name) => name === "")) return err({ type: "empty" })
+  if (trimmed.some((name) => generalItemNameSeparator.test(name)))
+    return err({ type: "comma" })
+  if (
+    new Set(trimmed.map((name) => name.toLocaleLowerCase())).size !==
+    trimmed.length
+  )
+    return err({ type: "duplicate" })
+  const joined = trimmed.join(", ")
+  if (joined.length > 255) return err({ type: "tooLong" })
+  return ok(joined === "" ? "" : NonEmptyString255(joined))
+}
 
 export interface FrozenLine {
   readonly itemId: ItemId

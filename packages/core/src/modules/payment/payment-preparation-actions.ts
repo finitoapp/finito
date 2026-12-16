@@ -62,7 +62,7 @@ import {
   type TimestampMs,
   TimestampMsSchema,
 } from "../shared/schema.ts"
-import type { ChosenGeneralItem } from "../tax-document/tax-document-line-utils.ts"
+import type { KeypadLine } from "../tax-document/tax-document-line-utils.ts"
 import type {
   payment,
   paymentBtc,
@@ -303,7 +303,7 @@ export const createPreparedPayment =
     readonly iban?: Omit<InsertValues<typeof paymentIban>, "id">
     /** As `createPayment`'s (payment/0017). */
     readonly cardTerminalLinked?: boolean
-    readonly generalItem?: ChosenGeneralItem | null
+    readonly keypadLines?: ReadonlyArray<KeypadLine>
   }): Task<
     PaymentId,
     CreatePreparedPaymentError,
