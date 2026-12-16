@@ -39,6 +39,7 @@ import { toEetCashRegisterId } from "@payky/core/modules/eet/eet-utils"
 import { upsertItemSnapshot } from "@payky/core/modules/item/item-actions"
 import { itemsByPaymentIdQuery } from "@payky/core/modules/item/item-queries"
 import { createStandaloneItemSnapshot } from "@payky/core/modules/item/item-utils"
+import type { MethodPolicy } from "@payky/core/modules/method-policy/method-policy-types"
 import {
   createPayment,
   markPaymentPaidCash,
@@ -93,6 +94,7 @@ declare global {
     __e2eSetUpDocuments?: (options: {
       readonly vatPayer: boolean
       readonly switchOn: boolean
+      readonly eetPolicy?: MethodPolicy
     }) => Promise<void>
     __e2eReadKeypadRateNames?: (paymentId: string) => Promise<{
       readonly payment: string | null

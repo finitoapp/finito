@@ -227,9 +227,20 @@ export type ItemChoice =
   | Pick<z.output<typeof NamedPiecesSchema>, "by" | "itemId" | "quantity">
   | Pick<z.output<typeof NamedAmountSchema>, "by" | "itemId" | "amount">
 
+const AnswerSchema = z.enum(["yes", "no"])
+
 export const TaxDocumentInputSchema = z.looseObject({
   deviceId: z.custom<DeviceId>((value) => DeviceIdRaw.is(value)),
   givenAt: TimestampMsSchema.optional(),
+  /** Staff's answer whether the payment gets a document (tax-document/0028). */
+  issue: AnswerSchema.optional(),
+  /** Staff's answer whether its document is reported to EET. */
+  eet: AnswerSchema.optional(),
+  /**
+   * When `eet` was answered by itself, for a payment that got a document
+   * anyway: such an answer keeps `deviceId` and `givenAt` (tax-document/0028).
+   */
+  eetGivenAt: TimestampMsSchema.optional(),
   lineRates: z.array(GivenLineRateSchema),
   buyer: GivenBuyerSchema.optional(),
   namedItems: z.array(NamedItemSchema).optional(),

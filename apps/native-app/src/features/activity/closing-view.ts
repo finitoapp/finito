@@ -90,6 +90,7 @@ export const sumByCurrency = (
 export const unclosedReasonLabelKey = {
   nextPress: "closing.reason.nextPress",
   documentWaits: "closing.reason.documentWaits",
+  documentUndecided: "closing.reason.documentUndecided",
   twoDocuments: "closing.reason.twoDocuments",
   correctionWaits: "closing.reason.correctionWaits",
   underpaid: "closing.reason.underpaid",

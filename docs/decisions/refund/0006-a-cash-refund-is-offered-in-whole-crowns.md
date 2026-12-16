@@ -36,4 +36,4 @@ the exact tip, also from the cash register.
 ## Enforced by
 
 - `packages/core/src/modules/refund/refund-utils.test.ts > deriveRefundPrefillAmount > prefills $prefill of $remaining $currency left for a refund $method`
-- `apps/web-app/e2e/eet.spec.ts > a payment settled twice reports the extra money, and refunding it reverses only that`
+- `apps/web-app/e2e/eet.spec.ts > a payment settled twice reports only its sale, and a refund of the extra money reverses it from that sale`

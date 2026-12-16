@@ -8,6 +8,40 @@ export const viPayment = {
   "payment.status.expired": "Đã hết hạn",
   "payment.status.paid": "Đã thanh toán",
   "payment.status.pending": "Đang chờ",
+  "documentQuestion.issue.title": "Phát hành chứng từ thuế?",
+  "documentQuestion.eet.title": "Báo cáo lên EET?",
+  "documentQuestion.closeNote":
+    "Bạn có thể đóng câu hỏi này, thanh toán đã được nhận. Có thể quyết định về chứng từ sau trong chi tiết thanh toán.",
+  "documentQuestion.answer.withoutDocument": "Không chứng từ",
+  "documentQuestion.answer.document": "Chứng từ",
+  "documentQuestion.answer.documentPlusEet": "Chứng từ + EET",
+  "documentQuestion.answer.documentAndEet": "Chứng từ và EET",
+  "documentQuestion.answer.withoutEet": "Không EET",
+  "documentQuestion.answer.reportEet": "Báo cáo lên EET",
+  "documentQuestion.answer.issue": "Phát hành chứng từ",
+  "documentQuestion.answer.issueAndReport":
+    "Phát hành chứng từ và báo cáo lên EET",
+  "documentQuestion.later.notice":
+    "Thanh toán này đang chờ quyết định về chứng từ.",
+  "documentQuestion.later.open": "Quyết định về chứng từ",
+  "documentQuestion.detail.document":
+    "Thanh toán này đang chờ quyết định có nhận chứng từ thuế hay không. Kết sổ sẽ tính nó khi đã quyết định.",
+  "documentQuestion.detail.eet":
+    "Thanh toán này đang chờ quyết định có báo cáo lên EET hay không.",
+  "documentQuestion.detail.declined":
+    "Thanh toán này không nhận chứng từ thuế. Bạn vẫn có thể phát hành.",
+  "documentQuestion.nextTime.title.cash": "Lần sau với thanh toán tiền mặt:",
+  "documentQuestion.nextTime.title.card": "Lần sau với thanh toán thẻ:",
+  "documentQuestion.nextTime.title.transfer": "Lần sau với chuyển khoản:",
+  "documentQuestion.nextTime.title.bitcoin": "Lần sau với thanh toán bitcoin:",
+  "documentQuestion.nextTime.title.qerkoPayment":
+    "Lần sau với thanh toán Qerko:",
+  "documentQuestion.nextTime.description":
+    "Được lưu vào Cài đặt → Hóa đơn. Nếu đóng, lần thanh toán sau sẽ hỏi lại.",
+  "documentQuestion.nextTime.ask": "Hỏi lại",
+  "documentQuestion.nextTime.always": "Luôn luôn",
+  "documentQuestion.nextTime.never": "Không bao giờ",
+  "documentQuestion.accessAction": "Quyết định về chứng từ của thanh toán",
   "paymentDetail.card.title": "Thanh toán thẻ",
   "paymentDetail.card.brand": "Thẻ",
   "paymentDetail.card.maskedPan": "Số thẻ",
@@ -315,6 +349,9 @@ export const viPayment = {
   "paymentHistory.billUnderpaid": "Đơn trả thiếu",
   "paymentHistory.documentNotIssued": "Chưa phát hành chứng từ",
   "paymentHistory.documentWaits": "Chứng từ đang chờ",
+  "paymentHistory.documentUndecided": "Chờ quyết định về chứng từ",
+  "paymentHistory.filter.all": "Tất cả",
+  "paymentHistory.filter.undecided": "Chờ chứng từ · {count}",
   "paymentHistory.surplusCorrection": "Điều chỉnh thừa",
   "paymentHistory.twoDocuments": "Hai chứng từ",
   "paymentHistory.empty.description":
@@ -750,6 +787,7 @@ export const viPayment = {
   "closing.unclosed.more": "Và {count} mục khác",
   "closing.reason.nextPress": "Sau lần chốt gần nhất",
   "closing.reason.documentWaits": "Đang chờ chứng từ",
+  "closing.reason.documentUndecided": "Đang chờ quyết định về chứng từ",
   "closing.reason.twoDocuments": "Có hai chứng từ",
   "closing.reason.correctionWaits": "Đang chờ chứng từ điều chỉnh",
   "closing.reason.underpaid": "Thanh toán thiếu",

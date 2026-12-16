@@ -12,6 +12,7 @@ import { EetCertificateFromComputer } from "./eet-certificate-from-computer.tsx"
 import { EetCertificateFromPhone } from "./eet-certificate-from-phone.tsx"
 import { EetSetupCertificateStep } from "./eet-setup-certificate-step.tsx"
 import { EetSetupEnableStep } from "./eet-setup-enable-step.tsx"
+import { EetSetupPolicyStep } from "./eet-setup-policy-step.tsx"
 import {
   EetSetupActivateStep,
   EetSetupIntroStep,
@@ -22,7 +23,8 @@ import {
 /**
  * The wizard's screens: the opening question, the three portal steps that
  * store nothing but the establishment number at their end, the certificate
- * (and where it comes from), and the check that turns reporting on.
+ * (and where it comes from), which payments to report (settings/0012), and
+ * the check that turns reporting on.
  */
 export type EetWizardStep =
   | "intro"
@@ -32,9 +34,10 @@ export type EetWizardStep =
   | "certificate"
   | "certificatePhone"
   | "certificateComputer"
+  | "policy"
   | "enable"
 
-/** The step counted in "Step n of 5"; the opening question has none. */
+/** The step counted in "Step n of 6"; the opening question has none. */
 const progressOf = {
   intro: null,
   login: 1,
@@ -43,10 +46,11 @@ const progressOf = {
   certificate: 4,
   certificatePhone: 4,
   certificateComputer: 4,
-  enable: 5,
+  policy: 5,
+  enable: 6,
 } satisfies Record<EetWizardStep, number | null>
 
-const STEP_COUNT = 5
+const STEP_COUNT = 6
 
 const previousOf = {
   intro: null,
@@ -56,14 +60,19 @@ const previousOf = {
   certificate: "unit",
   certificatePhone: "certificate",
   certificateComputer: "certificate",
-  enable: "certificate",
+  policy: "certificate",
+  enable: "policy",
 } satisfies Record<EetWizardStep, EetWizardStep | null>
 
-/** Where the wizard opens for what is stored (eet/0014). */
+/**
+ * Where the wizard opens for what is stored (eet/0014). Its last stop opens
+ * at the policy step, which nothing stored marks as done and which shows
+ * the policy already chosen.
+ */
 export const wizardStepOf = {
   start: "intro",
   certificate: "certificate",
-  enable: "enable",
+  enable: "policy",
 } as const satisfies Record<EetSetupStep, EetWizardStep>
 
 /**
@@ -142,7 +151,7 @@ export function EetSetupWizard({
       return (
         <EetSetupUnitStep
           nav={nav}
-          onNext={() => setStep(hasOwnCertificate ? "enable" : "certificate")}
+          onNext={() => setStep(hasOwnCertificate ? "policy" : "certificate")}
         />
       )
     case "certificate":
@@ -155,15 +164,17 @@ export function EetSetupWizard({
       )
     case "certificatePhone":
       return (
-        <EetCertificateFromPhone nav={nav} onStored={() => setStep("enable")} />
+        <EetCertificateFromPhone nav={nav} onStored={() => setStep("policy")} />
       )
     case "certificateComputer":
       return (
         <EetCertificateFromComputer
           nav={nav}
-          onStored={() => setStep("enable")}
+          onStored={() => setStep("policy")}
         />
       )
+    case "policy":
+      return <EetSetupPolicyStep nav={nav} onNext={() => setStep("enable")} />
     case "enable":
       return (
         <EetSetupEnableStep
@@ -184,7 +195,7 @@ export interface WizardNav {
 
 /**
  * A step's screen: the header whose back button walks the steps, the
- * progress through the five steps, the content, and its actions pinned
+ * progress through the six steps, the content, and its actions pinned
  * under the scrolling content.
  */
 export function WizardScreen({

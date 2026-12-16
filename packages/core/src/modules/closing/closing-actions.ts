@@ -69,6 +69,8 @@ import {
   type ClosingPlan,
   closingContentOf,
   closingReadsOf,
+  type DocumentHold,
+  documentHolds,
   effectiveOpening,
   planClosing,
 } from "./closing-utils.ts"
@@ -120,17 +122,21 @@ export const refundCorrectionsOf = (
   }
 }
 
-/** The payments whose sale waits for its document (closing/0004). */
-const documentWaitsOf = (
+/**
+ * The payments whose sale waits for its document (closing/0004), or for
+ * staff's answer whether it gets one (closing/0011).
+ */
+const documentHoldsOf = (
   payments: ReadonlyArray<PaymentDocumentFactsRow>,
   account: AccountDocumentFacts
-): ReadonlySet<PaymentId> =>
-  new Set<PaymentId>(
+): ReadonlyMap<PaymentId, DocumentHold> =>
+  new Map(
     payments.flatMap((payment) => {
       const { type } = derivePaymentDocumentState(
         toPaymentDocumentFacts(payment, account)
       )
-      return type === "waits" || type === "due" ? [payment.id] : []
+      const hold = documentHolds[type]
+      return hold === null ? [] : [[payment.id, hold] as const]
     })
   )
 
@@ -233,7 +239,7 @@ const loadClosingFacts =
       payments,
       refunds,
       doubleTakeEntries,
-      documentWaits: documentWaitsOf(undocumented, account),
+      documentHolds: documentHoldsOf(undocumented, account),
       ...refundCorrectionsOf(uncorrected),
       vatPayer: isVatPayer(account.legalEntity),
       taxRates: account.taxRates,
@@ -320,7 +326,7 @@ export const previewPaymentClosing =
         payments,
         refunds: [],
         doubleTakeEntries: [],
-        documentWaits: documentWaitsOf(undocumented, account),
+        documentHolds: documentHoldsOf(undocumented, account),
         correctionWaits: new Set(),
         correctsNothing: new Set(),
         vatPayer: isVatPayer(account.legalEntity),

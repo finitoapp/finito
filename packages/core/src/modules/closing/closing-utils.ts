@@ -36,6 +36,7 @@ import { derivePaymentSettlement } from "../tax-document/tax-document-settlement
 import type { TaxDocumentContent } from "../tax-document/tax-document-types.ts"
 import {
   isCorrectiveDocument,
+  type PaymentDocumentState,
   readDocumentContent,
   readSaleDocumentContent,
   settlementClaimsOf,
@@ -135,6 +136,27 @@ export interface PlannedEntry {
   readonly claimIds: ReadonlyArray<ReconciliationClaimId>
 }
 
+/** Why a payment's sale waits on its document, if it does. */
+export type DocumentHold = Extract<
+  HeldBackReason,
+  "documentWaits" | "documentUndecided"
+>
+
+/**
+ * What holds a sale back by its payment's document state: one that waits
+ * (closing/0004) or awaits staff's answer (closing/0011). A declined one is
+ * closed from its lines, as on an account without documents.
+ */
+export const documentHolds = {
+  none: null,
+  undecided: "documentUndecided",
+  declined: null,
+  broughtLess: null,
+  broughtNoGoods: null,
+  waits: "documentWaits",
+  due: "documentWaits",
+} satisfies Record<PaymentDocumentState["type"], DocumentHold | null>
+
 /** A movement no entry holds yet. */
 export interface Movement extends PlannedEntry {
   readonly heldBack: HeldBackReason | null
@@ -158,7 +180,7 @@ interface MovementContext {
   readonly vatPayer: boolean
   readonly taxRates: TaxRates
   readonly deviceNames: ReadonlyMap<string, string>
-  readonly documentWaits: ReadonlySet<PaymentId>
+  readonly documentHolds: ReadonlyMap<PaymentId, DocumentHold>
   readonly correctionWaits: ReadonlySet<RefundId>
   /** Refunds of money above the goods only, which no corrective document corrects. */
   readonly correctsNothing: ReadonlySet<RefundId>
@@ -528,8 +550,8 @@ export const paymentMovements = (
   const saleHeldBack: HeldBackReason | null =
     standing.length > 1
       ? "twoDocuments"
-      : standing.length === 0 && context.documentWaits.has(payment.id)
-        ? "documentWaits"
+      : standing.length === 0
+        ? (context.documentHolds.get(payment.id) ?? null)
         : null
 
   const movements: Movement[] = []
@@ -1031,7 +1053,7 @@ export interface ClosingFacts {
   readonly payments: ReadonlyArray<PaymentMovementRow>
   readonly refunds: ReadonlyArray<RefundMovementRow>
   readonly doubleTakeEntries: ReadonlyArray<DoubleTakeEntryRow>
-  readonly documentWaits: ReadonlySet<PaymentId>
+  readonly documentHolds: ReadonlyMap<PaymentId, DocumentHold>
   readonly correctionWaits: ReadonlySet<RefundId>
   readonly correctsNothing: ReadonlySet<RefundId>
   readonly vatPayer: boolean
@@ -1367,7 +1389,7 @@ export const planClosing = (facts: ClosingFacts): ClosingPlan => {
     vatPayer: facts.vatPayer,
     taxRates: facts.taxRates,
     deviceNames: facts.deviceNames,
-    documentWaits: facts.documentWaits,
+    documentHolds: facts.documentHolds,
     correctionWaits: facts.correctionWaits,
     correctsNothing: facts.correctsNothing,
     unresolved: new Map(

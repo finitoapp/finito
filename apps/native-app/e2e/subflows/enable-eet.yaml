@@ -1,8 +1,8 @@
 # web's enableEetWithGeneratedCertificate through Finito's EET setup wizard
 # (eet/0014): establishment 24, the generated certificate (the e2e picker
-# hands over CZ1234567890.p12), the check that goes to production, and
-# reporting on; then waits for the settings list to say it is on. From any
-# screen of a seeded app.
+# hands over CZ1234567890.p12), every payment reported (settings/0012), the
+# check that goes to production, and reporting on; then waits for the
+# settings list to say it is on. From any screen of a seeded app.
 appId: ${APP_ID}
 ---
 - runFlow: eet-wizard-to-phone.yaml
@@ -19,6 +19,17 @@ appId: ${APP_ID}
     file: tap-label.yaml
     env:
       LABEL: ${output.t["settings.eet.setup.result.continue"]}
+- extendedWaitUntil:
+    visible: ${output.t["settings.eet.setup.policy.title"]}
+    timeout: 15000
+- runFlow:
+    file: tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.methodPolicy.always"]}
+- runFlow:
+    file: tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.eet.setup.done"]}
 - extendedWaitUntil:
     visible: ${output.re(output.t["settings.eet.setup.enable.verify.ok"])}
     timeout: 20000

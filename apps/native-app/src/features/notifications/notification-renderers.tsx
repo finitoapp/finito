@@ -5,6 +5,7 @@ import { snoozeBackupReminder } from "@payky/core/evolu/device-account"
 import { router } from "expo-router"
 import { useAtomValue } from "jotai"
 import type { LucideIcon } from "lucide-react-native"
+import Receipt from "lucide-react-native/icons/receipt"
 import ShieldCheck from "lucide-react-native/icons/shield-check"
 import Stamp from "lucide-react-native/icons/stamp"
 import { accountAtom } from "../../atoms/account.ts"
@@ -86,6 +87,24 @@ export const notificationRenderers = {
           router.push({
             pathname: "/settings/eet",
             params: { step: "certificate" },
+          })
+        },
+      },
+    ],
+  },
+  documentsUndecided: {
+    icon: Receipt,
+    title: "notifications.documentsUndecided.title",
+    description: "notifications.documentsUndecided.description",
+    useActions: () => [
+      {
+        label: "notifications.documentsUndecided.action",
+        variant: "default",
+        run: () => {
+          // Activity's payments, filtered to the undecided ones.
+          router.navigate({
+            pathname: "/activity",
+            params: { filter: "undecided" },
           })
         },
       },

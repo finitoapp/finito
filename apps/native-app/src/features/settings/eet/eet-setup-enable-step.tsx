@@ -54,7 +54,7 @@ const EIC_MISMATCH_WARNING = 1
 const ESTABLISHMENT_FORMAT_WARNING = 6
 
 /**
- * Step 5: what is stored, the verification message EET answers without
+ * Step 6: what is stored, the verification message EET answers without
  * recording anything, whose the tips are, and the switch to live reporting.
  * The check goes to production even while the sandbox is selected, since
  * that is where turning on sends the sales; a failed check only informs, as

@@ -135,6 +135,11 @@ export const skCommon = {
   "notifications.eetCertificate.description":
     "Bez platného pokladničného certifikátu sa tržby neevidujú. Vytvorte nový v MOJE daně a nahrajte ho do {appNameGen}.",
   "notifications.eetCertificate.title": "Certifikát EET končí",
+  "notifications.documentsUndecided.action": "Zobraziť platby",
+  "notifications.documentsUndecided.description":
+    "Rozhodnite, či dostanú daňový doklad. Dovtedy ich uzávierka nezapočíta.",
+  "notifications.documentsUndecided.title":
+    "Platby čakajúce na rozhodnutie o doklade: {count}",
   "notifications.recoveryBackup.action": "Zálohovať",
   "notifications.recoveryBackup.description":
     "Keď prídete o telefón, bez zálohy sa do svojho účtu nedostanete. Zaberie to asi minútu.",

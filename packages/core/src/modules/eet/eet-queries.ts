@@ -1,16 +1,21 @@
 import {
-  evoluJsonArrayFrom,
   type KyselyNotNull,
   kyselySql,
+  type SqliteBoolean,
   sqliteTrue,
 } from "@evolu/common"
 
 import { createQuery } from "../../evolu/schema.ts"
 import type { BillId } from "../bill/bill-types.ts"
+import { legalEntityId } from "../legal-entity/legal-entity-utils.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import type { RefundId } from "../refund/refund-types.ts"
 import { quotedAmountSatsSql } from "../shared/claimed-amount.ts"
 import { cacheQuery } from "../shared/evolu-utils.ts"
+import {
+  claimsOfPayment,
+  hasStandingDocument,
+} from "../tax-document/tax-document-queries.ts"
 import type { EetDateTime, EetReversalId, EetSaleId } from "./eet-types.ts"
 import { eetSettingsId } from "./eet-utils.ts"
 
@@ -79,13 +84,13 @@ export const eetSigningCertificateQuery = createQuery((db) =>
 )
 
 /**
- * Changes whenever an EET sale, extra sale or reversal may have become due:
- * a claim, sale, sale confirmation or refund was written, or the EET
- * settings changed. No row while EET is off.
+ * Changes whenever an EET sale or reversal may have become due: a claim,
+ * sale, sale confirmation, refund, document answer or policy change was
+ * written, or the EET settings or the documents switch changed (eet/0019).
+ * No row while EET is off.
  *
  * The reporting job subscribes to this instead of the queries that find
- * what is due (`eetPaymentsToReportQuery`, `eetExtraClaimsQuery`,
- * `eetRefundsToReverseQuery`). Those read every claim made since EET was
+ * what is due (`eetPaymentsToReportQuery`, `eetRefundsToReverseQuery`). Those read every claim made since EET was
  * enabled, and Evolu re-runs every subscribed query after every write, on
  * the payment terminal on its UI thread. A count, deleted rows included,
  * changes with every row written; the latest `updatedAt` with every later
@@ -98,6 +103,25 @@ export const eetCreationTriggerQuery = createQuery((db) =>
     .select([
       "eetSettings.enabledAt",
       "eetSettings.tipOwner",
+      kyselySql<
+        number | null
+      >`(select "documentsIssuedFrom" from "legalEntityCz" where "id" = ${legalEntityId})`.as(
+        "documentsIssuedFrom"
+      ),
+      kyselySql<number>`(select count(*) from "methodPolicyChange")`.as(
+        "policyChangeCount"
+      ),
+      kyselySql<
+        string | null
+      >`(select max("updatedAt") from "methodPolicyChange")`.as(
+        "policyChangeUpdatedAt"
+      ),
+      kyselySql<number>`(select count(*) from "taxDocumentInput")`.as(
+        "inputCount"
+      ),
+      kyselySql<
+        string | null
+      >`(select max("updatedAt") from "taxDocumentInput")`.as("inputUpdatedAt"),
       kyselySql<number>`(select count(*) from "reconciliationClaim")`.as(
         "claimCount"
       ),
@@ -124,8 +148,9 @@ export const eetCreationTriggerQuery = createQuery((db) =>
 )
 
 /**
- * Payments EET reports a sale for: settled first at or after EET was
- * enabled, with no sale record yet.
+ * The payments EET may report a sale for: settled first at or after EET was
+ * enabled, with no sale record yet. The job reports those that get a
+ * document and that EET's policy reports (eet/0019, `eetReportsPayment`).
  *
  * Driven from the claims made since EET was enabled
  * (`reconciliationClaim_claimedAt`), so a payment settled before then, or
@@ -226,12 +251,26 @@ export const eetPaymentsToReportQuery = createQuery((db) =>
         .onRef("paymentLightningAddress.id", "=", "payment.id")
         .on("paymentLightningAddress.isDeleted", "is not", sqliteTrue)
     )
+    .leftJoin("taxDocumentInput", (join) =>
+      join
+        .onRef("taxDocumentInput.paymentId", "=", "payment.id")
+        .on("taxDocumentInput.isDeleted", "is not", sqliteTrue)
+    )
+    .select((eb) => [
+      // What decides whether the payment gets a document, which EET waits
+      // for (eet/0019): its claims, staff's answers and a document it holds.
+      claimsOfPayment(eb).as("claims"),
+      "taxDocumentInput.contentJson as inputJson",
+      hasStandingDocument(eb).$castTo<SqliteBoolean>().as("hasDocument"),
+    ])
     .select([
       "payment.id",
       "payment.billId",
       "payment.amount",
       "payment.tipAmount",
       "payment.currency",
+      "payment.canceledAt",
+      "payment.confirmedPaidAt",
       "payment.deviceId as paymentDeviceId",
       "paymentCashRegister.receivedAmount as cashReceivedAmount",
       // The first claim's own method sets the rate (`quotedAmountSats`).
@@ -264,200 +303,6 @@ export const eetPaymentsToReportQuery = createQuery((db) =>
       firstClaimTransactionId: KyselyNotNull
       firstClaimAmount: KyselyNotNull
       firstClaimCurrency: KyselyNotNull
-    }>()
-)
-
-/**
- * Every claim of a payment that may have received more than its amount, for
- * `deriveDueEetExtraSale`. Only payments claimed at or after EET was enabled
- * can owe an extra sale (its `extraFrom` counts the earlier claims), so they
- * drive the query (`reconciliationClaim_claimedAt`), and its cost follows
- * the claims made since then, not the whole history.
- */
-export const eetExtraClaimsQuery = createQuery((db) =>
-  db
-    .selectFrom("reconciliationClaim")
-    .innerJoin(
-      "accountTransaction",
-      "accountTransaction.id",
-      "reconciliationClaim.accountTransactionId"
-    )
-    .innerJoin("account", "account.id", "accountTransaction.accountId")
-    .innerJoin("payment", "payment.id", "reconciliationClaim.paymentId")
-    .innerJoin("eetSettings", (join) =>
-      join
-        .on("eetSettings.id", "=", eetSettingsId)
-        .on("eetSettings.isDeleted", "is not", sqliteTrue)
-    )
-    .leftJoin("paymentBtc", (join) =>
-      join
-        .onRef("paymentBtc.id", "=", "payment.id")
-        .on("paymentBtc.isDeleted", "is not", sqliteTrue)
-    )
-    .leftJoin("paymentCashu", (join) =>
-      join
-        .onRef("paymentCashu.id", "=", "payment.id")
-        .on("paymentCashu.isDeleted", "is not", sqliteTrue)
-    )
-    .leftJoin("paymentLightningAddress", (join) =>
-      join
-        .onRef("paymentLightningAddress.id", "=", "payment.id")
-        .on("paymentLightningAddress.isDeleted", "is not", sqliteTrue)
-    )
-    .select((eb) => [
-      "reconciliationClaim.id as claimId",
-      "reconciliationClaim.claimedAt",
-      "reconciliationClaim.deviceId",
-      "reconciliationClaim.accountTransactionId",
-      "account.kind as method",
-      "accountTransaction.amount",
-      "accountTransaction.currency",
-      "payment.id as paymentId",
-      "payment.billId",
-      "payment.deviceId as paymentDeviceId",
-      "payment.amount as paymentAmount",
-      "payment.tipAmount as paymentTipAmount",
-      "payment.currency as paymentCurrency",
-      quotedAmountSatsSql({
-        kind: "accountTransaction.kind",
-        btc: "paymentBtc.amountSats",
-        cashu: "paymentCashu.amountSats",
-        lightningAddress: "paymentLightningAddress.amountSats",
-      }).as("paymentAmountSats"),
-      "eetSettings.enabledAt",
-      "eetSettings.tipOwner",
-      evoluJsonArrayFrom(
-        eb
-          .selectFrom("eetSale")
-          .select("eetSale.accountTransactionId")
-          .whereRef("eetSale.paymentId", "=", "payment.id")
-          .where("eetSale.isDeleted", "is not", sqliteTrue)
-          .where("eetSale.extraFrom", "is", null)
-      ).as("sales"),
-      eb
-        .selectFrom("eetSale")
-        .select((eb) => eb.fn.sum<number>("eetSale.amount").as("amount"))
-        .whereRef("eetSale.paymentId", "=", "payment.id")
-        .where("eetSale.isDeleted", "is not", sqliteTrue)
-        .where("eetSale.extraFrom", "is not", null)
-        .as("reportedExtra"),
-    ])
-    // The payments worth the full check below: claimed since EET was
-    // enabled, and either settled by more than one transaction, or by one
-    // larger than the payment in its currency, or by one in another
-    // currency, which only the full check can compare.
-    .where("reconciliationClaim.paymentId", "in", (eb) =>
-      eb
-        .selectFrom("eetSettings")
-        .innerJoin("reconciliationClaim as sinceEnabled", (join) =>
-          join.onRef("sinceEnabled.claimedAt", ">=", "eetSettings.enabledAt")
-        )
-        .innerJoin(
-          "accountTransaction as sinceEnabledTransaction",
-          "sinceEnabledTransaction.id",
-          "sinceEnabled.accountTransactionId"
-        )
-        .innerJoin(
-          "payment as sinceEnabledPayment",
-          "sinceEnabledPayment.id",
-          "sinceEnabled.paymentId"
-        )
-        .select("sinceEnabled.paymentId")
-        .where("eetSettings.id", "=", eetSettingsId)
-        .where("eetSettings.isDeleted", "is not", sqliteTrue)
-        .where("sinceEnabled.isDeleted", "is not", sqliteTrue)
-        .where((eb) =>
-          eb.or([
-            eb(
-              "sinceEnabledTransaction.currency",
-              "!=",
-              eb.ref("sinceEnabledPayment.currency")
-            ),
-            eb(
-              "sinceEnabledTransaction.amount",
-              ">",
-              eb.ref("sinceEnabledPayment.amount")
-            ),
-            eb.exists(
-              eb
-                .selectFrom("reconciliationClaim as secondClaim")
-                .select("secondClaim.id")
-                .whereRef(
-                  "secondClaim.paymentId",
-                  "=",
-                  "sinceEnabled.paymentId"
-                )
-                .whereRef(
-                  "secondClaim.accountTransactionId",
-                  "!=",
-                  "sinceEnabled.accountTransactionId"
-                )
-                .where("secondClaim.isDeleted", "is not", sqliteTrue)
-            ),
-          ])
-        )
-    )
-    .where("reconciliationClaim.isDeleted", "is not", sqliteTrue)
-    .where("reconciliationClaim.claimedAt", "is not", null)
-    .where("accountTransaction.isDeleted", "is not", sqliteTrue)
-    .where("accountTransaction.amount", "is not", null)
-    .where("accountTransaction.currency", "is not", null)
-    .where("account.kind", "is not", null)
-    .where("payment.isDeleted", "is not", sqliteTrue)
-    .where("payment.amount", "is not", null)
-    .where("payment.currency", "is not", null)
-    .where("eetSettings.enabledAt", "is not", null)
-    .where((eb) =>
-      eb.or([
-        eb.and([
-          eb("accountTransaction.currency", "=", eb.ref("payment.currency")),
-          eb("accountTransaction.amount", ">", eb.ref("payment.amount")),
-        ]),
-        eb.and([
-          eb("accountTransaction.currency", "!=", eb.ref("payment.currency")),
-          eb(
-            "accountTransaction.amount",
-            ">",
-            quotedAmountSatsSql({
-              kind: "accountTransaction.kind",
-              btc: "paymentBtc.amountSats",
-              cashu: "paymentCashu.amountSats",
-              lightningAddress: "paymentLightningAddress.amountSats",
-            })
-          ),
-        ]),
-        // Settled by more than one transaction: this claim's own is one of
-        // them, so another one is enough.
-        eb.exists(
-          eb
-            .selectFrom("reconciliationClaim as otherClaim")
-            .innerJoin(
-              "accountTransaction as otherTransaction",
-              "otherTransaction.id",
-              "otherClaim.accountTransactionId"
-            )
-            .select("otherClaim.id")
-            .whereRef("otherClaim.paymentId", "=", "payment.id")
-            .whereRef(
-              "otherClaim.accountTransactionId",
-              "!=",
-              "reconciliationClaim.accountTransactionId"
-            )
-            .where("otherClaim.isDeleted", "is not", sqliteTrue)
-            .where("otherClaim.claimedAt", "is not", null)
-            .where("otherTransaction.isDeleted", "is not", sqliteTrue)
-        ),
-      ])
-    )
-    .$narrowType<{
-      claimedAt: KyselyNotNull
-      accountTransactionId: KyselyNotNull
-      method: KyselyNotNull
-      amount: KyselyNotNull
-      currency: KyselyNotNull
-      paymentAmount: KyselyNotNull
-      paymentCurrency: KyselyNotNull
-      enabledAt: KyselyNotNull
     }>()
 )
 

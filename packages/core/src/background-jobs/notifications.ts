@@ -7,6 +7,8 @@
 export type JobNotification =
   | { readonly type: "recoveryPhraseBackup" }
   | { readonly type: "eetCertificateExpiring" }
+  /** Payments whose document waits on staff's answer (tax-document/0027). */
+  | { readonly type: "documentsUndecided"; readonly count: number }
 
 export type JobNotificationType = JobNotification["type"]
 

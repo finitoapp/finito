@@ -11,6 +11,7 @@ import {
   testIssuedDocumentRow,
   testPaymentDocumentFactsRow,
   testPhone,
+  testPolicyChanges,
   testReceiptWithoutBuyerContent,
   testStandardRate,
   testTaxDocumentReplacingReceiptContent,
@@ -33,6 +34,7 @@ import type {
   GivenBuyer,
   NamedItem,
   TaxDocumentId,
+  TaxDocumentInput,
 } from "./tax-document-types.ts"
 import {
   countDocumentsStillWaiting,
@@ -230,6 +232,140 @@ describe("derivePaymentDocumentState", () => {
     expect(derivePaymentDocumentState(givenAt(2_500))).toMatchObject({
       ownerCouldIssueAt: 2_500,
     })
+  })
+})
+
+const answered = (answer: Pick<TaxDocumentInput, "issue" | "eet">) =>
+  z.encode(TaxDocumentInputJson, {
+    deviceId: testPhone,
+    givenAt: TimestampMs(2_500),
+    lineRates: [],
+    ...answer,
+  })
+
+describe("derivePaymentDocumentState: the group's policy", () => {
+  test("a payment of an unset group is undecided and asks next time, and an explicit ask asks without it", () => {
+    expect(
+      derivePaymentDocumentState(keypadSale({}, { documentPolicies: [] }))
+    ).toEqual({ type: "undecided", group: "card", asksNextTime: true })
+    expect(
+      derivePaymentDocumentState(
+        keypadSale(
+          {},
+          {
+            documentPolicies: testPolicyChanges([
+              { group: "cash", policy: "always" },
+            ]),
+          }
+        )
+      )
+    ).toEqual({ type: "undecided", group: "card", asksNextTime: true })
+    expect(
+      derivePaymentDocumentState(
+        keypadSale(
+          {},
+          {
+            documentPolicies: testPolicyChanges([
+              { group: "card", policy: "ask" },
+            ]),
+          }
+        )
+      )
+    ).toEqual({ type: "undecided", group: "card", asksNextTime: false })
+  })
+
+  test("never declines and staff's yes issues anyway, owned by the device that answered; staff's no declines under always", () => {
+    const never = {
+      documentPolicies: testPolicyChanges([{ group: "all", policy: "never" }]),
+    }
+
+    expect(derivePaymentDocumentState(keypadSale({}, never))).toEqual({
+      type: "declined",
+      group: "card",
+    })
+    expect(
+      derivePaymentDocumentState(
+        keypadSale({ inputJson: answered({ issue: "yes" }) }, never)
+      )
+    ).toMatchObject({ type: "due", owner: testPhone, ownerCouldIssueAt: 2_500 })
+    expect(
+      derivePaymentDocumentState(
+        keypadSale({ inputJson: answered({ issue: "no" }) })
+      )
+    ).toEqual({ type: "declined", group: "card" })
+    expect(
+      derivePaymentDocumentState(
+        keypadSale(
+          { inputJson: answered({ issue: "yes" }) },
+          { documentPolicies: [] }
+        )
+      )
+    ).toMatchObject({ type: "due", owner: testPhone })
+  })
+
+  test("the policy in force at the settlement decides: one set after it takes no payment settled before it, and a later change does not reach back", () => {
+    const alwaysFrom = (from: number) => ({
+      documentPolicies: testPolicyChanges([
+        { group: "card", policy: "always", from },
+      ]),
+    })
+
+    expect(
+      derivePaymentDocumentState(keypadSale({}, alwaysFrom(2_000)))
+    ).toMatchObject({
+      type: "due",
+    })
+    expect(
+      derivePaymentDocumentState(keypadSale({}, alwaysFrom(2_001)))
+    ).toEqual({
+      type: "undecided",
+      group: "card",
+      asksNextTime: false,
+    })
+    for (const later of ["always", "ask", "never"] as const) {
+      expect(
+        derivePaymentDocumentState(
+          keypadSale(
+            {},
+            {
+              documentPolicies: testPolicyChanges([
+                { group: "all", policy: "always" },
+                { group: "all", policy: later, from: 3_000 },
+              ]),
+            }
+          )
+        )
+      ).toMatchObject({ type: "due" })
+    }
+    expect(
+      derivePaymentDocumentState(
+        keypadSale({ inputJson: answered({ issue: "yes" }) }, alwaysFrom(2_001))
+      )
+    ).toMatchObject({ type: "due" })
+  })
+
+  test("the claim that settles the payment decides its group", () => {
+    const cashThenCard = {
+      claims: [
+        testFactsRowClaim("cash", {
+          amount: 4_000,
+          claimedAt: 1_500,
+          kind: "cashRegister",
+        }),
+        testFactsRowClaim("card", { amount: 8_000 }),
+      ],
+    }
+
+    expect(
+      derivePaymentDocumentState(
+        keypadSale(cashThenCard, {
+          documentPolicies: testPolicyChanges([
+            { group: "cash", policy: "always" },
+            { group: "card", policy: "never" },
+          ]),
+        })
+      )
+    ).toEqual({ type: "declined", group: "card" })
   })
 })
 

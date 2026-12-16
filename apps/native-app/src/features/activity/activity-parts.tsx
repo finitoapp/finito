@@ -3,7 +3,7 @@ import type { AccountTransactionKind } from "@payky/core/modules/account-transac
 import type { Href } from "expo-router"
 import Receipt from "lucide-react-native/icons/receipt"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
-import type { ReactNode } from "react"
+import type { ReactElement, ReactNode } from "react"
 import { Animated } from "react-native"
 import { Text, View, XStack, YStack } from "tamagui"
 import { ListSkeleton } from "../../components/list-skeleton.tsx"
@@ -192,6 +192,7 @@ function ActivityDay({ group }: { readonly group: ActivityGroup }) {
  */
 export function ActivityList({
   groups,
+  header,
   emptyListTitle,
   emptyTitle,
   emptyDescription,
@@ -200,6 +201,8 @@ export function ActivityList({
   loadMore,
 }: {
   readonly groups: ReadonlyArray<ActivityGroup>
+  /** Above the days, scrolling with them: the payments' filter chips. */
+  readonly header?: ReactElement
   /** The card title of the empty list, e.g. "Payments". */
   readonly emptyListTitle: string
   readonly emptyTitle: string
@@ -233,6 +236,7 @@ export function ActivityList({
       }
       data={groups}
       keyExtractor={(group) => group.key}
+      ListHeaderComponent={header}
       onEndReachedThreshold={0.5}
       onEndReached={() => {
         if (hasMore && !isPending) loadMore()

@@ -51,11 +51,12 @@ export type ClosingMethod = z.output<typeof ClosingMethodSchema>
 
 /**
  * Why an unclosed movement stays out of the press: its document waits
- * (closing/0004), or money came for a payment that made no sale, which staff
+ * (closing/0004) or staff's answer whether it gets one (closing/0011), or money came for a payment that made no sale, which staff
  * resolve on the payment (closing/0010).
  */
 export const HeldBackReasonSchema = z.enum([
   "documentWaits",
+  "documentUndecided",
   "twoDocuments",
   "correctionWaits",
   "underpaid",

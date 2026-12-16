@@ -11,6 +11,11 @@ import {
   documentsAreOn,
   type RegisteredIdentity,
 } from "../legal-entity/legal-entity-utils.ts"
+import {
+  type MethodGroup,
+  methodGroupOfKind,
+} from "../method-policy/method-policy-types.ts"
+import type { MethodPolicyChange } from "../method-policy/method-policy-utils.ts"
 import type { PaymentRow } from "../payment/payment.ts"
 import { calculatePaymentBaseAmount } from "../payment/payment-tip-utils.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
@@ -23,6 +28,11 @@ import {
   type DocumentWait,
   draftDocument,
 } from "./tax-document-content-utils.ts"
+import {
+  asksNextTime,
+  type DocumentDecision,
+  documentDecision,
+} from "./tax-document-decision-utils.ts"
 import { holdingsOf } from "./tax-document-holding-utils.ts"
 import {
   type FrozenLine,
@@ -118,6 +128,8 @@ export const registeredBuyer = (
 
 export interface AccountDocumentFacts {
   readonly legalEntity: LegalEntityRow | undefined
+  /** The document policy's changes (tax-document/0027). */
+  readonly documentPolicies: ReadonlyArray<MethodPolicyChange>
   readonly establishment: EstablishmentRow | undefined
   readonly settings: Partial<Pick<AppSettingsRow, "fiatCurrency">> | undefined
   readonly taxRates: ReadonlyArray<Pick<TaxRateRow, "id" | "name" | "rate">>
@@ -191,8 +203,22 @@ export const toPaymentDocumentFacts = (
   }
 }
 
+/**
+ * A payment whose group's policy leaves its document to staff and that has
+ * no answer yet, or that gets none (tax-document/0027). `asksNextTime`: the
+ * group's policy is unset, so the answer is followed by "and next time?".
+ */
+export type DocumentDecisionState =
+  | {
+      readonly type: "undecided"
+      readonly group: MethodGroup
+      readonly asksNextTime: boolean
+    }
+  | { readonly type: "declined"; readonly group: MethodGroup }
+
 export type PaymentDocumentState =
   | { readonly type: "none" }
+  | DocumentDecisionState
   | { readonly type: "broughtLess"; readonly naming: ItemNaming | null }
   | { readonly type: "broughtNoGoods" }
   | { readonly type: "waits"; readonly wait: DocumentWait }
@@ -205,12 +231,28 @@ export type PaymentDocumentState =
 
 type PaidPayment = Exclude<PaymentSettlement, { readonly type: "notPaid" }>
 
+/** What decides whether a payment gets a document, before its lines. */
+type DocumentDecisionFacts = Pick<
+  PaymentDocumentFacts,
+  "legalEntity" | "documentPolicies" | "settings" | "claims" | "input"
+> & {
+  readonly payment: Pick<
+    PaymentDocumentFacts["payment"],
+    | "deviceId"
+    | "amount"
+    | "tipAmount"
+    | "currency"
+    | "canceledAt"
+    | "confirmedPaidAt"
+  >
+}
+
 const paymentPaidSinceDocumentsAreOn = ({
   payment,
   legalEntity,
   settings,
   claims,
-}: PaymentDocumentFacts): {
+}: DocumentDecisionFacts): {
   readonly settlement: PaidPayment
   readonly identity: LegalEntityRow
 } | null => {
@@ -284,6 +326,56 @@ const linesPaymentPaid = (
     : null
 }
 
+export interface PaymentDocumentDecision {
+  readonly decision: DocumentDecision
+  /** The group of the claim that settled it. */
+  readonly group: MethodGroup
+  /** The group has no document policy yet, so "next time?" follows an answer. */
+  readonly asksNextTime: boolean
+  /** The device whose document it is, unless an answer moves it. */
+  readonly owner: DeviceId | null
+  /** When it counts as paid: settled, or first paid when it brought less. */
+  readonly paidAt: TimestampMs
+}
+
+const decideDocument = (
+  {
+    settlement,
+  }: NonNullable<ReturnType<typeof paymentPaidSinceDocumentsAreOn>>,
+  { payment, documentPolicies, input }: DocumentDecisionFacts
+): PaymentDocumentDecision => {
+  const paidAt =
+    settlement.type === "settled"
+      ? settlement.settledAt
+      : settlement.firstPaidAt
+  const group = methodGroupOfKind[settlement.claim.kind]
+  return {
+    decision: documentDecision({
+      changes: documentPolicies,
+      group,
+      settledAt: paidAt,
+      issue: input?.issue,
+    }),
+    group,
+    asksNextTime: asksNextTime(documentPolicies, group),
+    owner: documentOwner(payment, settlement, input),
+    paidAt,
+  }
+}
+
+/**
+ * Whether a payment gets a document (tax-document/0027), as
+ * `derivePaymentDocumentState` decides it, without its lines: what EET
+ * waits for (eet/0019). `null` while it does not count as paid since
+ * documents are on, so it gets none.
+ */
+export const paymentDocumentDecision = (
+  facts: DocumentDecisionFacts
+): PaymentDocumentDecision | null => {
+  const paid = paymentPaidSinceDocumentsAreOn(facts)
+  return paid === null ? null : decideDocument(paid, facts)
+}
+
 export const derivePaymentDocumentState = (
   facts: PaymentDocumentFacts
 ): PaymentDocumentState => {
@@ -291,6 +383,12 @@ export const derivePaymentDocumentState = (
   const paid = paymentPaidSinceDocumentsAreOn(facts)
   if (paid === null) return { type: "none" }
   const { settlement, identity } = paid
+  const decided = decideDocument(paid, facts)
+  const { group, paidAt } = decided
+  if (decided.decision === "undecided") {
+    return { type: "undecided", group, asksNextTime: decided.asksNextTime }
+  }
+  if (decided.decision === "declined") return { type: "declined", group }
 
   const goods = goodsPaid(payment, settlement)
   if (settlement.type === "broughtLess" && goods <= 0) {
@@ -321,10 +419,6 @@ export const derivePaymentDocumentState = (
     taxRates: facts.taxRates,
     buyer: input?.buyer,
   })
-  const paidAt =
-    settlement.type === "settled"
-      ? settlement.settledAt
-      : settlement.firstPaidAt
   return draft.ok
     ? {
         type: "due",
@@ -418,6 +512,7 @@ export interface TaxDocumentOfPayment {
 
 export type UnissuedDocumentView =
   | { readonly type: "none" }
+  | DocumentDecisionState
   | { readonly type: "broughtLess"; readonly naming: ItemNaming | null }
   | { readonly type: "broughtNoGoods" }
   | { readonly type: "waits"; readonly wait: DocumentWait }
@@ -772,7 +867,17 @@ export const derivePaymentDocumentsView = ({
   }
 }
 
-export type DocumentMark = "waits" | "two" | "notIssued" | "surplusCorrection"
+/** `undecided`: its document waits on staff's answer (tax-document/0027). */
+export type DocumentMark =
+  | "waits"
+  | "undecided"
+  | "two"
+  | "notIssued"
+  | "surplusCorrection"
+
+const standingMarkOfState: Partial<
+  Record<PaymentDocumentState["type"], DocumentMark>
+> = { waits: "waits", undecided: "undecided" }
 
 export const derivePaymentDocumentMarks = ({
   undocumented,
@@ -788,13 +893,14 @@ export const derivePaymentDocumentMarks = ({
   readonly account: AccountDocumentFacts
 }): ReadonlyMap<PaymentId, DocumentMark> =>
   new Map<PaymentId, DocumentMark>([
-    ...undocumented
-      .filter(
-        (payment) =>
+    ...undocumented.flatMap((payment) => {
+      const mark =
+        standingMarkOfState[
           derivePaymentDocumentState(toPaymentDocumentFacts(payment, account))
-            .type === "waits"
-      )
-      .map((payment) => [payment.id, "waits"] as const),
+            .type
+        ]
+      return mark === undefined ? [] : [[payment.id, mark] as const]
+    }),
     ...twiceDocumented.map(({ paymentId }) => [paymentId, "two"] as const),
     ...[...Map.groupBy(twiceCorrected, (document) => document.paymentId)]
       .filter(([, documents]) => surplusCorrectionIds(documents).size > 0)
@@ -835,6 +941,14 @@ export const deriveIssueHereFromByPayment = ({
           : null
       return from === null ? [] : [[payment.id, from] as const]
     })
+  )
+
+/** The payments `marks` holds as undecided, for Activity's filter. */
+export const undecidedPaymentIds = (
+  marks: ReadonlyMap<PaymentId, DocumentMark>
+): ReadonlyArray<PaymentId> =>
+  [...marks].flatMap(([paymentId, mark]) =>
+    mark === "undecided" ? [paymentId] : []
   )
 
 export const documentMarksAt = (

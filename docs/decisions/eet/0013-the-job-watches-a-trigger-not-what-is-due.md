@@ -51,10 +51,13 @@ loaded the query again.
   up to 5 minutes late. Every new claim, sale, confirmation and refund still
   wakes the job at once.
 - A new input that can make a record due has to be added to the trigger.
+  `eet/0019` added the document answers, both policies and the documents
+  switch; `eet/0020` removed the extra claims query with the extra money
+  sales.
 
 ## Enforced by
 
 - `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: what wakes it > subscribes to the creation trigger and the deliveries, never to the queries that read every claim`
 - `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: what wakes it > finds a sale due at its periodic check when no subscription tells it`
 - `packages/core/src/modules/eet/eet-queries.test.ts > eetCreationTriggerQuery > moves with every claim, sale and refund written, and has no row while EET is off`
-- `packages/core/src/modules/eet/eet-queries.test.ts > eetExtraClaimsQuery > leaves out a payment claimed only before EET was enabled, which owes no extra sale`
+- `packages/core/src/modules/eet/eet-queries.test.ts > eetCreationTriggerQuery > moves with a document answer and with both policies and the documents switch`

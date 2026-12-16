@@ -80,6 +80,10 @@ import {
   legalEntityCz,
 } from "../modules/legal-entity/legal-entity.ts"
 import {
+  methodPolicyChange,
+  methodPolicyChangeIndexes,
+} from "../modules/method-policy/method-policy.ts"
+import {
   monetaPlugin,
   monetaPluginIndexes,
   monetaPluginSyncPointer,
@@ -187,6 +191,7 @@ export const AppSchema = {
   legalEntityCz,
   establishment,
   documentImage,
+  methodPolicyChange,
   taxRate,
   table,
   area,
@@ -283,6 +288,7 @@ export const createAppIndexes: IndexesConfig = (create) => [
   ...paymentLineIndexes(create),
   ...reconciliationClaimIndexes(create),
   ...taxDocumentIndexes(create),
+  ...methodPolicyChangeIndexes(create),
   ...closingIndexes(create),
   ...deviceIndexes(create),
   ...numberingCodeIndexes(create),

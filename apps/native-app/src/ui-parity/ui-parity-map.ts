@@ -708,11 +708,21 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
   {
     native: "src/features/payment-wait/paid-document.tsx",
     web: [],
-    note: "the Paid screen's Print of the payment's document on the receipt printer, which only Finito has (receipt-printer/0001)",
+    note: "the Paid screen's Print of the payment's document on the receipt printer, which only Finito has (receipt-printer/0001), and its document question, which only Finito asks (tax-document/0027)",
     status: "matched",
     allowedDifferences: {
       Button:
-        "Print on the receipt printer, which only Finito has (receipt-printer/0001)",
+        "Print on the receipt printer, which only Finito has (receipt-printer/0001), and the document question's answers, which only Finito asks (tax-document/0027)",
+      Dialog:
+        "the paid payment's document question and its next-time step, which only Finito asks (tax-document/0027)",
+      DialogContent:
+        "the paid payment's document question and its next-time step, which only Finito asks (tax-document/0027)",
+      DialogDescription:
+        "the paid payment's document question and its next-time step, which only Finito asks (tax-document/0027)",
+      DialogHeader:
+        "the paid payment's document question and its next-time step, which only Finito asks (tax-document/0027)",
+      DialogTitle:
+        "the paid payment's document question and its next-time step, which only Finito asks (tax-document/0027)",
     },
   },
   {
@@ -721,6 +731,9 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     status: "matched",
     allowedDifferences: {
       VerticalNav: "drawn by the shared ActivityList in activity-parts.tsx",
+      ToggleGroup:
+        "Finito's filter for payments whose document waits on staff's decision (tax-document/0027), which its notification opens; the web history has none",
+      ToggleGroupItem: "inside the undecided filter's ToggleGroup",
     },
   },
   {
@@ -1778,6 +1791,42 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
         "Finito's EET setup wizard has no web screen to mirror (see note).",
       VerticalNav:
         "Finito's EET setup wizard has no web screen to mirror (see note).",
+    },
+    status: "matched",
+  },
+  {
+    native: "src/features/settings/eet/eet-setup-policy-step.tsx",
+    web: [],
+    note: "Finito only: the EET setup wizard's step choosing which payments EET reports (settings/0012); the document and EET policies are Finito's alone.",
+    allowedDifferences: {
+      Alert:
+        "Finito's EET setup wizard has no web screen to mirror (see note).",
+      AlertAction:
+        "Finito's EET setup wizard has no web screen to mirror (see note).",
+      AlertDescription:
+        "Finito's EET setup wizard has no web screen to mirror (see note).",
+      AlertTitle:
+        "Finito's EET setup wizard has no web screen to mirror (see note).",
+      Button:
+        "Finito's EET setup wizard has no web screen to mirror (see note).",
+      OptionToggleGroup:
+        "Finito's EET setup wizard has no web screen to mirror (see note).",
+    },
+    status: "matched",
+  },
+  {
+    native: "src/features/shared/method-policy-section.tsx",
+    web: [],
+    note: "Finito only: the document and EET policies per payment-method group that Receipts and EET show (settings/0012); web has neither policy.",
+    allowedDifferences: {
+      Card: "Finito only, no web counterpart (see note).",
+      CardContent: "Finito only, no web counterpart (see note).",
+      Collapsible: "Finito only, no web counterpart (see note).",
+      CollapsibleContent: "Finito only, no web counterpart (see note).",
+      CollapsibleTrigger: "Finito only, no web counterpart (see note).",
+      Separator: "Finito only, no web counterpart (see note).",
+      ToggleGroup: "Finito only, no web counterpart (see note).",
+      ToggleGroupItem: "Finito only, no web counterpart (see note).",
     },
     status: "matched",
   },
@@ -2840,6 +2889,8 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
         "the way to the wizard while the identity is incomplete (settings/0011)",
       AlertDescription:
         "the note where documents are not offered, and the way to the wizard while the identity is incomplete",
+      AlertTitle:
+        "the warning that EET reports nothing while documents are off (eet/0021), Finito only",
       Field:
         "web's fields sit on the screens of the parts here (settings/0011)",
       FieldLabel:

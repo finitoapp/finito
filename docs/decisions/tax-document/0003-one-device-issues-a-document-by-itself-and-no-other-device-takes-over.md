@@ -63,6 +63,9 @@ waits while the identity misses a value.
 - Since `tax-document/0017` the device that recorded a refund owns its
   corrective document, and a refund without a device waits for the press of
   `tax-document/0013`.
+- Since `tax-document/0027` a payment gets a document by itself only when
+  its group's policy says always, and since `tax-document/0028` the device
+  where staff answers that it gets one owns it.
 
 ## Enforced by
 

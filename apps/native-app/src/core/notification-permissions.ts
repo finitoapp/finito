@@ -17,6 +17,8 @@ export const notificationPermissions = {
   recoveryPhraseBackup: "admin",
   // Like the EET settings it leads to: fiscal reporting is owner-only.
   eetCertificateExpiring: "admin",
+  // Like the payment history it leads to, where staff answers.
+  documentsUndecided: "activity",
 } as const satisfies Record<JobNotificationType, Permission>
 
 /** The notifications a device holding `effective` may see, in store order. */

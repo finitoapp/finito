@@ -5,6 +5,7 @@ import {
   createAndPaySecondPayment,
   simulateDuplicateSettlement,
 } from "./support/collisions.ts"
+import { setUpDocuments } from "./support/documents.ts"
 import {
   createEetCertificateFile,
   enableEetWithGeneratedCertificate,
@@ -69,6 +70,13 @@ let fakeEet: FakeEet
 test.beforeEach(async ({ page }) => {
   fakeEet = await routeFakeEet(page)
   await seedOnboarding(page, "en", { fiatCurrency: "CZK" })
+  // EET reports only payments that get a document, by its own policy
+  // (eet/0019), and Payky asks no question: documents on, both "always".
+  await setUpDocuments(page, {
+    vatPayer: false,
+    switchOn: true,
+    eetPolicy: "always",
+  })
 })
 
 test("EET starts off and turns on after a certificate and an establishment number", async ({
@@ -812,7 +820,7 @@ test("refunds of a paid bill reach EET as negative sales", async ({ page }) => {
   })
 })
 
-test("a payment settled twice reports the extra money, and refunding it reverses only that", async ({
+test("a payment settled twice reports only its sale, and a refund of the extra money reverses it from that sale", async ({
   page,
 }) => {
   test.slow()
@@ -832,26 +840,21 @@ test("a payment settled twice reports the extra money, and refunding it reverses
       await simulateDuplicateSettlement(page)
       await expect
         .poll(() => fakeEet.production.requests.length, eetDeliveryTimeout)
-        .toBe(2)
+        .toBe(1)
       return paymentId
     })
 
-  await test.step("the payment detail shows the sale and the extra money sale", async () => {
+  // Extra money gets no document and no sale of its own (eet/0020).
+  await test.step("the payment detail shows its one sale and no extra money sale", async () => {
     await openPaymentDetail(page, paymentId)
-    await expect(page.getByTestId("payment-detail-eet-extra")).toContainText(
-      translate("en", "paymentDetail.eet.extra.description")
-    )
     await expect(eetStatusOf(page)).toHaveText(
-      [
-        translate("en", "eet.status.confirmed"),
-        translate("en", "eet.status.confirmed"),
-      ],
+      [translate("en", "eet.status.confirmed")],
       eetDeliveryTimeout
     )
+    await expect(page.getByTestId("payment-detail-eet-extra")).toHaveCount(0)
   })
 
-  await test.step("the refund offers the extra money and reverses only it", async () => {
-    const extraSale = fakeEet.production.requests.at(1)
+  await test.step("the refund offers the extra money and reverses it from the payment's sale", async () => {
     // The collision's refund opens the screen on a part of the payment,
     // prefilled with the extra money.
     await page
@@ -876,9 +879,8 @@ test("a payment settled twice reports the extra money, and refunding it reverses
         name: translate("en", "paymentDetail.title"),
       })
     ).toBeVisible()
-    await expect
-      .poll(lastReportedAmount, eetDeliveryTimeout)
-      .toBe(`-${extraSale?.data.celk_trzba}`)
+    await expect.poll(lastReportedAmount, eetDeliveryTimeout).toBe("-5.90")
+    expect(fakeEet.production.requests).toHaveLength(2)
     await expect(refundAction(page, "en")).toBeVisible()
   })
 

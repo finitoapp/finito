@@ -67,11 +67,9 @@ import {
 import {
   bytesToEetBase64,
   createEetCertificateId,
-  createEetExtraSaleId,
   createEetReversalId,
   createEetSaleId,
   deriveEetReversibleRefundAmount,
-  type EetExtraSaleDue,
   EetWarningsJson,
   eetBase64ToBytes,
   eetSettingsId,
@@ -352,7 +350,6 @@ export const disableEet =
 const createEetSaleRecord =
   ({
     id,
-    extraFrom,
     accountTransactionId,
     payment,
     method,
@@ -363,8 +360,7 @@ const createEetSaleRecord =
     tipAmount,
   }: {
     readonly id: EetSaleId
-    readonly extraFrom: NonNegativeInteger | null
-    readonly accountTransactionId: AccountTransactionId | null
+    readonly accountTransactionId: AccountTransactionId
     readonly payment: {
       readonly id: PaymentId
       readonly billId: BillId | null
@@ -434,7 +430,8 @@ const createEetSaleRecord =
           lastErrorCode: null,
           lastErrorMessage: null,
           lastGlobalTransactionId: null,
-          extraFrom,
+          // Extra money is no longer reported (eet/0020).
+          extraFrom: null,
           isDeleted: sqliteFalse,
         },
         { ...options, owner: evoluOwner }
@@ -467,7 +464,6 @@ export const createEetSale = ({
       paymentId: payment.id,
       accountTransactionId: payment.firstClaimTransactionId,
     }),
-    extraFrom: null,
     accountTransactionId: payment.firstClaimTransactionId,
     payment,
     method: payment.method,
@@ -482,38 +478,6 @@ export const createEetSale = ({
       payment.method === "cashRegister"
         ? deriveReceivedTipAmount(payment)
         : payment.tipAmount,
-  })
-}
-
-export const createEetExtraSale = ({
-  payment,
-  due,
-  deviceId,
-}: {
-  readonly payment: {
-    readonly id: PaymentId
-    readonly billId: BillId | null
-    readonly currency: FiatCurrency
-  }
-  readonly due: EetExtraSaleDue
-  readonly deviceId: DeviceId
-}): Task<EetSaleId | null, never, EvoluDep & EvoluOwnerDep & EetApiDep> => {
-  const id = createEetExtraSaleId({
-    paymentId: payment.id,
-    extraFrom: due.extraFrom,
-  })
-
-  return createEetSaleRecord({
-    id,
-    extraFrom: due.extraFrom,
-    accountTransactionId: null,
-    payment,
-    method: due.claim.method,
-    settledAt: due.claim.claimedAt,
-    deviceId,
-    sequenceNumber: id,
-    receivedAmount: due.amount,
-    tipAmount: NonNegativeInteger(0),
   })
 }
 

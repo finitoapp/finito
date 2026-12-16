@@ -41,7 +41,9 @@ reporting more than was sold. A reversal waits for good if a sale of its
 payment is never confirmed. A reversal created while EET is off, or in
 another environment or for another taxpayer than its sale, is never sent and
 is listed among the unconfirmed sales in the EET settings. A tip refund
-reverses no more than it returned (see payment/0003).
+reverses no more than it returned (see payment/0003). Since `eet/0020`
+extra money gets no sale, so a refund of it reverses only what the
+payment's sales reported.
 
 ## Enforced by
 
@@ -62,5 +64,5 @@ reverses no more than it returned (see payment/0003).
 - `packages/core/src/modules/eet/eet-actions.test.ts > createEetReversal > reverses no tip refund of a tip that belonged to employees`
 - `packages/core/src/modules/eet/eet-actions.test.ts > createEetReversal > reverses the tip refund of a tip that belonged to the business`
 - `packages/core/src/modules/eet/eet-actions.test.ts > createEetReversal > reverses no tip refund of a sale that recorded no reported tip`
-- `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: extra money > reports no tip on an extra sale`
+- `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: reversals of extra money > reverses a refund of unreported extra money only up to what was reported`
 - `apps/web-app/e2e/eet.spec.ts > a refunded tip reaches EET only while tips belong to the business`

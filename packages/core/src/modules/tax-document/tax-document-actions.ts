@@ -18,6 +18,7 @@ import { settingsQuery } from "../app-settings/app-settings-queries.ts"
 import { establishmentQuery } from "../establishment/establishment-queries.ts"
 import { legalEntityQuery } from "../legal-entity/legal-entity-queries.ts"
 import { issuesDocuments } from "../legal-entity/legal-entity-utils.ts"
+import { methodPolicyChangesQuery } from "../method-policy/method-policy-queries.ts"
 import { loadOrTakeNumberingCode } from "../numbering-code/numbering-code-actions.ts"
 import { markPaymentDocumented } from "../payment/payment-actions.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
@@ -67,6 +68,7 @@ import {
   documentIdsOfRefundQuery,
   documentsBesideDocumentQuery,
   largestSerialQuery,
+  paymentDocumentFactsQuery,
   paymentOfDocumentFactsQuery,
   refundsToCorrectAmongQuery,
   refundsToCorrectQuery,
@@ -104,6 +106,8 @@ import {
   itemsToName,
   offersIssueHere,
   type PaymentDocumentFacts,
+  paymentDocumentDecision,
+  readDocumentInput,
   readSaleDocumentContent,
   soleStandingReceiptWithoutBuyer,
   TaxDocumentContentJson,
@@ -121,14 +125,26 @@ export type TaxDocumentIssuingDeps = EvoluDep &
 export const loadAccountDocumentFacts =
   (): Task<AccountDocumentFacts, never, EvoluDep> => async (run) => {
     const { evolu } = run.deps
-    const [[legalEntity], [establishment], [settings], taxRates] =
-      await Promise.all([
-        evolu.loadQuery(legalEntityQuery),
-        evolu.loadQuery(establishmentQuery),
-        evolu.loadQuery(settingsQuery),
-        evolu.loadQuery(taxRatesQuery),
-      ])
-    return ok({ legalEntity, establishment, settings, taxRates })
+    const [
+      [legalEntity],
+      documentPolicies,
+      [establishment],
+      [settings],
+      taxRates,
+    ] = await Promise.all([
+      evolu.loadQuery(legalEntityQuery),
+      evolu.loadQuery(methodPolicyChangesQuery("document")),
+      evolu.loadQuery(establishmentQuery),
+      evolu.loadQuery(settingsQuery),
+      evolu.loadQuery(taxRatesQuery),
+    ])
+    return ok({
+      legalEntity,
+      documentPolicies,
+      establishment,
+      settings,
+      taxRates,
+    })
   }
 
 const underIssuingLock = <T>(
@@ -510,14 +526,17 @@ const upsertDocumentInput = (
 }
 
 type GivenInput = Partial<
-  Pick<TaxDocumentInput, "lineRates" | "buyer" | "namedItems">
+  Pick<TaxDocumentInput, "lineRates" | "buyer" | "namedItems" | "issue" | "eet">
 >
 
 const giveDocumentInput =
   <E = never>(
     paymentId: PaymentId,
     give: (facts: PaymentDocumentFacts) => Result<GivenInput, E>,
-    whenNoDocumentIsOwed: Result<null, E> = ok(null)
+    whenNoDocumentIsOwed: (
+      run: Run<TaxDocumentIssuingDeps>
+    ) => Promise<Result<null, UnreadableDocumentInputError | E>> = async () =>
+      ok(null)
   ): Task<
     TaxDocumentId | null,
     UnreadableDocumentInputError | E,
@@ -527,18 +546,37 @@ const giveDocumentInput =
     await underIssuingLock(run, async () => {
       const { deviceId, date } = run.deps
       const facts = await run.ok(loadUndocumentedPayment(paymentId))
-      if (facts === null) return whenNoDocumentIsOwed
+      if (facts === null) return await whenNoDocumentIsOwed(run)
       if (facts.unreadableInput) {
         return err(createUnreadableDocumentInputError({ paymentId }))
       }
       const given = give(facts)
       if (!given.ok) return given
+      const now = date.now().getTime()
+      const decided = paymentDocumentDecision(facts)
+      if (given.value.issue === "yes" && decided?.decision === "issue") {
+        // A yes to a document already decided on moves no ownership and
+        // issues nothing (tax-document/0028): only its EET answer is kept.
+        const { eet } = given.value
+        if (eet === undefined) return ok(null)
+        const answered: TaxDocumentInput = {
+          lineRates: [],
+          deviceId: decided.owner ?? deviceId,
+          ...facts.input,
+          eet,
+          eetGivenAt: now,
+        }
+        await runMutationWithCompletion((options) => {
+          upsertDocumentInput(run.deps, paymentId, answered, options)
+        })
+        return ok(null)
+      }
       const input: TaxDocumentInput = {
         lineRates: [],
         ...facts.input,
         ...given.value,
         deviceId,
-        givenAt: date.now().getTime(),
+        givenAt: now,
       }
       const state = derivePaymentDocumentState({ ...facts, input })
       const issuable =
@@ -588,6 +626,70 @@ export const giveBuyer = ({
         vatNumber: buyer.vatNumber,
       },
     })
+  )
+
+/**
+ * The EET answer for a payment that holds a document already
+ * (tax-document/0028): the `eet` key with its own `eetGivenAt`, so the EET
+ * job counts its takeover from the answer (eet/0019), and `issue: "yes"`
+ * where no issue answer was given. The document, `deviceId` and `givenAt`
+ * stay as they are.
+ */
+const answerEetOfDocumentedPayment = async (
+  run: Run<TaxDocumentIssuingDeps>,
+  paymentId: PaymentId,
+  eet: "yes" | "no"
+): Promise<Result<null, UnreadableDocumentInputError>> => {
+  const { evolu, deviceId, date } = run.deps
+  const [documents, [payment]] = await Promise.all([
+    evolu.loadQuery(standingDocumentIdsOfPaymentQuery(paymentId)),
+    evolu.loadQuery(paymentDocumentFactsQuery(paymentId)),
+  ])
+  if (documents.length === 0 || payment === undefined) return ok(null)
+  const given = readDocumentInput(payment.inputJson)
+  if (payment.inputJson !== null && given === null) {
+    return err(createUnreadableDocumentInputError({ paymentId }))
+  }
+  const input: TaxDocumentInput = {
+    lineRates: [],
+    deviceId,
+    ...given,
+    issue: given?.issue ?? "yes",
+    eet,
+    eetGivenAt: date.now().getTime(),
+  }
+  await runMutationWithCompletion((options) => {
+    upsertDocumentInput(run.deps, paymentId, input, options)
+  })
+  return ok(null)
+}
+
+/**
+ * Staff's answer whether the payment gets a document and, when EET asks,
+ * whether it is reported (tax-document/0028). The answering device owns
+ * the document, written in the same batch when nothing else holds it. A
+ * payment that holds a document already, or that gets one anyway, takes
+ * only the EET answer and keeps its owner.
+ */
+export const answerDocumentQuestion = ({
+  paymentId,
+  issue,
+  eet,
+}: {
+  readonly paymentId: PaymentId
+  readonly issue: "yes" | "no"
+  readonly eet?: "yes" | "no"
+}): Task<
+  TaxDocumentId | null,
+  UnreadableDocumentInputError,
+  TaxDocumentIssuingDeps
+> =>
+  giveDocumentInput(
+    paymentId,
+    () => ok(eet === undefined ? { issue } : { issue, eet }),
+    eet === undefined
+      ? undefined
+      : (run) => answerEetOfDocumentedPayment(run, paymentId, eet)
   )
 
 export const issueWithoutBuyer = (
@@ -727,11 +829,20 @@ export const nameItems = ({
         ? ok({ namedItems })
         : err(createNamedItemsDoNotAddUpError({ paymentId, stillToName }))
     },
-    err(createNoItemsToNameError({ paymentId }))
+    async () => err(createNoItemsToNameError({ paymentId }))
   )
 
+/**
+ * Issues what is due and this device's to issue, and answers how many
+ * payments wait on staff's decision whether they get a document
+ * (tax-document/0027), which the job raises as a notification.
+ */
 export const issueDueTaxDocuments =
-  (): Task<void, never, TaxDocumentIssuingDeps & SeenDueDocumentsDep> =>
+  (): Task<
+    { readonly undecided: number },
+    never,
+    TaxDocumentIssuingDeps & SeenDueDocumentsDep
+  > =>
   async (run) => {
     const { evolu, deviceId, date, seenDueDocuments } = run.deps
     const account = await run.ok(loadAccountDocumentFacts())
@@ -743,14 +854,15 @@ export const issueDueTaxDocuments =
       evolu.loadQuery(refundsToCorrectQuery),
     ])
 
-    const duePayments = undocumented.flatMap((payment) => {
-      const state = derivePaymentDocumentState(
+    const states = undocumented.map((payment) => ({
+      paymentId: payment.id,
+      state: derivePaymentDocumentState(
         toPaymentDocumentFacts(payment, account)
-      )
-      return state.type === "due"
-        ? [{ paymentId: payment.id, owner: state.owner }]
-        : []
-    })
+      ),
+    }))
+    const duePayments = states.flatMap(({ paymentId, state }) =>
+      state.type === "due" ? [{ paymentId, owner: state.owner }] : []
+    )
     const dueCorrections = uncorrected.flatMap((refund) => {
       const state = deriveRefundCorrectionState(toRefundCorrectionFacts(refund))
       return state.type === "due"
@@ -771,7 +883,10 @@ export const issueDueTaxDocuments =
       if (owner === deviceId) await run.ok(issueCorrectiveDocument(refundId))
     }
     await run.ok(writeLateDocumentHints())
-    return ok()
+    return ok({
+      undecided: states.filter(({ state }) => state.type === "undecided")
+        .length,
+    })
   }
 
 /**
