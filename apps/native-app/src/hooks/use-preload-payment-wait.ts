@@ -1,13 +1,9 @@
-import { paymentDocumentsQueries } from "@payky/app-shared/payment-documents"
+import { paymentDocumentQuestionQueries } from "@payky/app-shared/payment-documents"
 import {
   cashuAccountQuery,
   enabledPaymentMethodAccountsQuery,
 } from "@payky/core/modules/account/account-queries"
-import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
-import { eetSettingsQuery } from "@payky/core/modules/eet/eet-queries"
 import { activeFioPluginsQuery } from "@payky/core/modules/fio-plugin/fio-plugin-queries"
-import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
-import { methodPolicyChangesQuery } from "@payky/core/modules/method-policy/method-policy-queries"
 import { activeMonetaPluginsQuery } from "@payky/core/modules/moneta-plugin/moneta-plugin-queries"
 import {
   paymentClaimsQuery,
@@ -33,15 +29,12 @@ export const paymentWaitQueries = (paymentId: PaymentId) =>
     paymentClaimsQuery(paymentId),
     enabledPaymentMethodAccountsQuery,
     cashuAccountQuery,
-    settingsQuery,
-    eetSettingsQuery,
-    methodPolicyChangesQuery("eet"),
     qerkoPluginQuery("standard"),
     activeFioPluginsQuery,
     activeMonetaPluginsQuery,
-    legalEntityQuery,
     qerkoPaymentAttemptsByPaymentIdQuery(paymentId),
-    ...paymentDocumentsQueries(paymentId),
+    // The settings, legal entity and EET settings and policies among them.
+    ...paymentDocumentQuestionQueries(paymentId),
   ] as const
 
 /**

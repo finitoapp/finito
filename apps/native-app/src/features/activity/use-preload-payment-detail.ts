@@ -1,15 +1,12 @@
 import type { OwnerId } from "@evolu/common"
-import { paymentDocumentsQueries } from "@payky/app-shared/payment-documents"
+import { paymentDocumentQuestionQueries } from "@payky/app-shared/payment-documents"
 import { claimedPaymentsByBillIdQuery } from "@payky/core/modules/bill/bill-coverage-queries"
 import type { BillId } from "@payky/core/modules/bill/bill-types"
 import { closingEntriesOfPaymentQuery } from "@payky/core/modules/closing/closing-queries"
-import { eetSalesByPaymentIdQuery } from "@payky/core/modules/eet/eet-queries"
 import {
   paymentCardSwitchioDetailQuery,
   paymentDetailQuery,
-  paymentQerkoTerminalByIdQuery,
   paymentReconciliationsQuery,
-  qerkoPaymentAttemptsByPaymentIdQuery,
 } from "@payky/core/modules/payment/payment-queries"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import { paymentNumberByPaymentIdQuery } from "@payky/core/modules/payment-number/payment-number-queries"
@@ -37,13 +34,13 @@ export const paymentDetailQueries = (
   paymentDetailQuery(paymentId),
   paymentReconciliationsQuery(paymentId),
   paymentNumberByPaymentIdQuery(paymentId),
-  eetSalesByPaymentIdQuery(paymentId),
   paymentEetAttemptsQuery(eetLogOwnerId, paymentId),
-  qerkoPaymentAttemptsByPaymentIdQuery(paymentId),
   paymentCardSwitchioDetailQuery(paymentId),
-  paymentQerkoTerminalByIdQuery(paymentId),
-  ...paymentRefundsQueries(paymentId),
-  ...paymentDocumentsQueries(paymentId),
+  // Refunds and documents both read the payment's EET reversals.
+  ...new Set([
+    ...paymentRefundsQueries(paymentId),
+    ...paymentDocumentQuestionQueries(paymentId),
+  ]),
   closingEntriesOfPaymentQuery(paymentId),
 ]
 

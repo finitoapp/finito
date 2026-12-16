@@ -7,6 +7,7 @@ import {
   eetReversalByRefundIdQuery,
   eetReversalsByPaymentIdQuery,
   eetSalesByPaymentIdQuery,
+  eetSettingsQuery,
 } from "@payky/core/modules/eet/eet-queries"
 import { establishmentQuery } from "@payky/core/modules/establishment/establishment-queries"
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
@@ -72,6 +73,17 @@ export const paymentDocumentsQueries = (paymentId: PaymentId) =>
     taxRatesQuery,
     devicesQuery,
     methodPolicyChangesQuery("document"),
+  ] as const
+
+/**
+ * `paymentDocumentsQueries` and what Finito's question on a paid payment
+ * reads besides (`documentQuestionOf`): the EET policies and settings.
+ */
+export const paymentDocumentQuestionQueries = (paymentId: PaymentId) =>
+  [
+    ...paymentDocumentsQueries(paymentId),
+    methodPolicyChangesQuery("eet"),
+    eetSettingsQuery,
   ] as const
 
 export const paymentDocumentsViewOf = ({

@@ -4,7 +4,6 @@ import type {
   MethodPolicy,
 } from "@payky/core/modules/method-policy/method-policy-types"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
-import type { PaymentDocumentsView } from "@payky/core/modules/tax-document/tax-document-utils"
 import { useState } from "react"
 import { Text, YStack } from "tamagui"
 import { Button } from "../../components/ui/button.tsx"
@@ -18,22 +17,22 @@ import {
 import { useAccess } from "../../core/use-access.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
 import { fontSize } from "../../theme/tokens.ts"
-import type { DocumentQuestionButton } from "../shared/document-question.ts"
-import {
-  useAnswerDocumentQuestion,
-  useDocumentQuestion,
-} from "../shared/use-document-question.ts"
+import type {
+  DocumentQuestion,
+  DocumentQuestionButton,
+} from "../shared/document-question.ts"
+import { useAnswerDocumentQuestion } from "../shared/use-document-question.ts"
 import { usePaymentDocuments } from "../shared/use-payment-documents.ts"
 import { usePrintDocument } from "../shared/use-print-document.ts"
 
 export function PaidDocument({ paymentId }: { readonly paymentId: PaymentId }) {
   const { t } = useTranslation()
-  const { view, notices } = usePaymentDocuments(paymentId)
+  const { view, notices, question } = usePaymentDocuments(paymentId)
   const documentPrint = usePrintDocument()
 
   return (
     <>
-      <PaidDocumentQuestion paymentId={paymentId} view={view} />
+      <PaidDocumentQuestion paymentId={paymentId} question={question} />
       {view.type === "waits" ? (
         <YStack gap={4} w="100%" testID="paid-document-waits">
           {notices.map((notice) => (
@@ -99,13 +98,12 @@ type Step =
  */
 function PaidDocumentQuestion({
   paymentId,
-  view,
+  question,
 }: {
   readonly paymentId: PaymentId
-  readonly view: PaymentDocumentsView
+  readonly question: DocumentQuestion | null
 }) {
   const { t } = useTranslation()
-  const question = useDocumentQuestion(paymentId, view)
   const { effective } = useAccess()
   const { answer, saveNextTime } = useAnswerDocumentQuestion()
   const [step, setStep] = useState<Step>({ type: "question" })
