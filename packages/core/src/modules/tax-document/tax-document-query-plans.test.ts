@@ -15,7 +15,9 @@ import {
   lastSerialsInPeriodQuery,
   paymentDocumentFactsQuery,
   paymentOfDocumentFactsQuery,
+  paymentReservationsQuery,
   refundCorrectionFactsQuery,
+  refundReservationsQuery,
   refundsToCorrectAmongQuery,
   standingDocumentIdsOfPaymentQuery,
   taxDocumentsByPaymentIdQuery,
@@ -83,6 +85,8 @@ test("the reads of one payment, document or refund, the issuing job's trigger an
       NumberingPeriod("2026")
     ),
     undocumentedPaymentFactsQuery: undocumentedPaymentFactsQuery(paymentId),
+    paymentReservationsQuery: paymentReservationsQuery(paymentId),
+    refundReservationsQuery: refundReservationsQuery(refundId),
     refundsToCorrectAmongQuery: refundsToCorrectAmongQuery([refundId]),
     undocumentedPaymentsFactsQuery,
     documentHintsToWriteQuery,

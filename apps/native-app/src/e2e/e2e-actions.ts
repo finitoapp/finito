@@ -820,6 +820,8 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
           firstSettlementValue: payment.amount,
         },
         deviceId: otherDeviceId,
+        // The other device's document, under a code no device here takes.
+        documentNumber: "2026-ZZ-000001",
       })
     )
     if (saleId === null)

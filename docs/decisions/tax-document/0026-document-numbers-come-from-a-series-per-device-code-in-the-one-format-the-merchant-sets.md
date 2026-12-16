@@ -59,6 +59,8 @@ ever rendering it.
   the device that issues it. A number is frozen in the document's content
   and never changes.
 - EET keeps receiving the payment's id as its pořadové číslo (docs/eet.md).
+  Since tax-document/0031 and eet/0022 it receives the document's reserved
+  number instead.
 
 ## Alternatives considered
 

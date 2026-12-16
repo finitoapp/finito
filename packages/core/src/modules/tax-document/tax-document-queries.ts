@@ -178,18 +178,93 @@ export const standingDocumentIdsOfPaymentQuery = cacheQuery(
  * (tax-document/0026). Read inside the issuing lock only and by no screen
  * (tax-document/0004).
  */
+/**
+ * The largest serial a series took, `0` when none: of its documents and of
+ * its reservations (tax-document/0031), so a reserved serial is never given
+ * again before its document is issued.
+ */
 export const largestSerialQuery = cacheQuery(
   (codeIndex: NumberingCodeIndex, period: NumberingPeriod) =>
     createQuery((db) =>
       db
         .selectFrom("taxDocument")
-        .select((expression) =>
-          expression.fn.max("taxDocument.serial").as("largestSerial")
+        .select(
+          kyselySql<number>`max(coalesce(max("taxDocument"."serial"), 0), coalesce((select max("serial") from "taxDocumentReservation" where "codeIndex" = ${codeIndex} and "period" = ${period}), 0))`.as(
+            "largestSerial"
+          )
         )
         .where("codeIndex", "=", codeIndex)
         .where("period", "=", period)
     )
 )
+
+const reservationsOf = (db: AppDatabase) =>
+  db
+    .selectFrom("taxDocumentReservation")
+    .leftJoin("taxDocument", "taxDocument.id", "taxDocumentReservation.id")
+    .select([
+      "taxDocumentReservation.id",
+      "taxDocumentReservation.deviceId",
+      "taxDocumentReservation.codeIndex",
+      "taxDocumentReservation.period",
+      "taxDocumentReservation.serial",
+      "taxDocumentReservation.number",
+      "taxDocumentReservation.reservedAt",
+      "taxDocument.id as documentId",
+    ])
+    .where("taxDocumentReservation.isDeleted", "is not", sqliteTrue)
+    .where("taxDocumentReservation.deviceId", "is not", null)
+    .where("taxDocumentReservation.codeIndex", "is not", null)
+    .where("taxDocumentReservation.period", "is not", null)
+    .where("taxDocumentReservation.serial", "is not", null)
+    .where("taxDocumentReservation.number", "is not", null)
+    .where("taxDocumentReservation.reservedAt", "is not", null)
+    .orderBy("taxDocumentReservation.reservedAt")
+    .orderBy("taxDocumentReservation.id")
+    .$narrowType<{
+      deviceId: KyselyNotNull
+      codeIndex: KyselyNotNull
+      period: KyselyNotNull
+      serial: KyselyNotNull
+      number: KyselyNotNull
+      reservedAt: KyselyNotNull
+    }>()
+
+/**
+ * The numbers reserved for a payment's sale document, earliest first, each
+ * with the document issued under it (tax-document/0031). Read inside the
+ * issuing lock, so no screen reads it (tax-document/0026).
+ */
+export const paymentReservationsQuery = cacheQuery((paymentId: PaymentId) =>
+  createQuery((db) =>
+    reservationsOf(db)
+      .where("taxDocumentReservation.paymentId", "=", paymentId)
+      .where("taxDocumentReservation.refundId", "is", null)
+  )
+)
+
+/** The numbers reserved for a refund's corrective document, as above. */
+export const refundReservationsQuery = cacheQuery((refundId: RefundId) =>
+  createQuery((db) =>
+    reservationsOf(db).where("taxDocumentReservation.refundId", "=", refundId)
+  )
+)
+
+/**
+ * The number reserved first for a payment's sale document: the pořadové
+ * číslo EET reports its sale under (eet/0022), `null` while none is.
+ */
+export const reservedSaleNumberSql = (
+  paymentId: "payment.id" | "refund.paymentId"
+) =>
+  kyselySql<
+    string | null
+  >`(select "number" from "taxDocumentReservation" where "paymentId" = ${kyselySql.ref(paymentId)} and "refundId" is null and "isDeleted" is not ${sqliteTrue} and "number" is not null order by "reservedAt", "id" limit 1)`
+
+/** The number reserved first for a refund's corrective document, as above. */
+export const reservedCorrectionNumberSql = kyselySql<
+  string | null
+>`(select "number" from "taxDocumentReservation" where "refundId" = "refund"."id" and "isDeleted" is not ${sqliteTrue} and "number" is not null order by "reservedAt", "id" limit 1)`
 
 /**
  * The last serial each live numbering code took in one period, null for a

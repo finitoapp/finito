@@ -36,7 +36,11 @@ import type {
   NumberingPeriod,
 } from "../shared/numbering.ts"
 import { nextSerial } from "../shared/numbering.ts"
-import type { PositiveInteger, TimestampMs } from "../shared/schema.ts"
+import {
+  NonEmptyString255,
+  type PositiveInteger,
+  TimestampMs,
+} from "../shared/schema.ts"
 import { taxRatesQuery } from "../tax-rate/tax-rate-queries.ts"
 import {
   type DocumentIssue,
@@ -75,6 +79,8 @@ import {
   largestSerialQuery,
   paymentDocumentFactsQuery,
   paymentOfDocumentFactsQuery,
+  paymentReservationsQuery,
+  refundReservationsQuery,
   refundsToCorrectAmongQuery,
   refundsToCorrectQuery,
   standingDocumentIdsOfPaymentQuery,
@@ -111,9 +117,11 @@ import {
   itemsToName,
   offersIssueHere,
   type PaymentDocumentFacts,
+  type PaymentDocumentState,
   paymentDocumentDecision,
   readDocumentInput,
   readSaleDocumentContent,
+  reservesDocumentNumber,
   soleStandingReceiptWithoutBuyer,
   TaxDocumentContentJson,
   TaxDocumentInputJson,
@@ -182,12 +190,19 @@ interface Issuable {
   readonly contentAt: (issue: DocumentIssue) => TaxDocumentContent
 }
 
-interface NumberedDocument {
+/** A number of this device's series, taken before the document's content. */
+interface ReservedNumber {
   readonly id: TaxDocumentId
-  readonly year: PositiveInteger
+  readonly deviceId: DeviceId
   readonly codeIndex: NumberingCodeIndex
   readonly period: NumberingPeriod
   readonly serial: PositiveInteger
+  readonly number: NonEmptyString255
+  readonly reservedAt: TimestampMs
+}
+
+interface NumberedDocument extends ReservedNumber {
+  readonly year: PositiveInteger
   readonly content: TaxDocumentContent
 }
 
@@ -214,23 +229,20 @@ export const updateTaxDocumentNumberSeries =
 /**
  * The next number of this device's series (tax-document/0026): its code,
  * taken at its first number, and the period the format restarts in; the
- * serial one above the larger of the series' largest synced serial and the
- * one this device kept, which is kept before the row is written.
+ * serial one above the larger of the series' largest synced serial, its
+ * reservations included (tax-document/0031), and the one this device kept,
+ * which is kept before the row is written.
  */
-const takeDocumentNumber =
-  (
-    contentAt: Issuable["contentAt"]
-  ): Task<NumberedDocument, never, TaxDocumentIssuingDeps> =>
-  async (run) => {
+const reserveDocumentNumber =
+  (): Task<ReservedNumber, never, TaxDocumentIssuingDeps> => async (run) => {
     const { evolu, deviceEvolu, deviceId, deviceAccountId, date } = run.deps
-    const issuedAt = date.now()
-    const [[storedFormat], codeIndex, [settings]] = await Promise.all([
+    const reservedAt = date.now()
+    const [[storedFormat], codeIndex] = await Promise.all([
       evolu.loadQuery(taxDocumentNumberSeriesQuery),
       run.ok(loadOrTakeNumberingCode({ deviceId })),
-      evolu.loadQuery(settingsQuery),
     ])
     const format = storedFormat ?? defaultTaxDocumentNumberFormat
-    const period = documentPeriod(issuedAt, format)
+    const period = documentPeriod(reservedAt, format)
     const [[synced], [kept]] = await Promise.all([
       evolu.loadQuery(largestSerialQuery(codeIndex, period)),
       deviceEvolu.loadQuery(
@@ -249,18 +261,130 @@ const takeDocumentNumber =
     })
     return ok({
       id: createTaxDocumentId({ deviceId, codeIndex, period, serial }),
-      year: pragueYear(issuedAt),
+      deviceId,
       codeIndex,
       period,
       serial,
+      number: NonEmptyString255(
+        formatDocumentNumber({ period, codeIndex, serial }, format)
+      ),
+      reservedAt: TimestampMs(reservedAt.getTime()),
+    })
+  }
+
+/**
+ * The document's content under a reserved number: `issuedAt` is now, the
+ * number and its series the reservation's (tax-document/0031).
+ */
+const numberDocument =
+  (
+    reserved: ReservedNumber,
+    contentAt: Issuable["contentAt"]
+  ): Task<NumberedDocument, never, EvoluDep & DateDep> =>
+  async (run) => {
+    const issuedAt = run.deps.date.now()
+    const [settings] = await run.deps.evolu.loadQuery(settingsQuery)
+    return ok({
+      ...reserved,
+      year: pragueYear(issuedAt),
       content: contentAt({
-        number: formatDocumentNumber({ period, codeIndex, serial }, format),
+        number: reserved.number,
         issuedAt,
         footer: settings?.documentFooter ?? null,
       }),
     })
   }
 
+/** Whose reservation a document is issued under: a sale's or a correction's. */
+interface ReservationOwner {
+  readonly paymentId: PaymentId
+  readonly refundId: RefundId | null
+}
+
+/**
+ * A sale's document and a refund's corrective document take their number
+ * at the decision (tax-document/0031); a cancel and a replacement take it
+ * as they are issued.
+ */
+const reservationOwnerOf = (issuable: Issuable): ReservationOwner | null =>
+  issuable.replacedDocumentId === null &&
+  (issuable.refundId !== null || issuable.originalDocumentId === null)
+    ? { paymentId: issuable.paymentId, refundId: issuable.refundId }
+    : null
+
+/**
+ * The reservation no document was issued under yet, the earliest first
+ * (tax-document/0031), from whichever device took it.
+ */
+const loadUnusedReservation = async (
+  { evolu }: EvoluDep,
+  { paymentId, refundId }: ReservationOwner
+): Promise<ReservedNumber | null> => {
+  const reservations = await evolu.loadQuery(
+    refundId === null
+      ? paymentReservationsQuery(paymentId)
+      : refundReservationsQuery(refundId)
+  )
+  return (
+    reservations.find((reservation) => reservation.documentId === null) ?? null
+  )
+}
+
+const upsertReservation = (
+  { evolu, evoluOwner }: TaxDocumentIssuingDeps,
+  { paymentId, refundId }: ReservationOwner,
+  reserved: ReservedNumber,
+  options: MutationOptions
+): void => {
+  evolu.upsert(
+    "taxDocumentReservation",
+    removeUndefinedValues({
+      id: reserved.id,
+      paymentId,
+      refundId: refundId ?? undefined,
+      deviceId: reserved.deviceId,
+      codeIndex: reserved.codeIndex,
+      period: reserved.period,
+      serial: reserved.serial,
+      number: reserved.number,
+      reservedAt: reserved.reservedAt,
+    }),
+    { ...options, owner: evoluOwner }
+  )
+}
+
+/**
+ * The number a document is issued under: its reservation, or one reserved
+ * now and written by `alongside` in the document's batch (the press on a
+ * device the owner's reservation never reached, tax-document/0013).
+ */
+const takeDocumentNumber = async (
+  run: Run<TaxDocumentIssuingDeps>,
+  issuable: Issuable
+): Promise<{
+  readonly document: NumberedDocument
+  readonly alongside: (options: MutationOptions) => void
+}> => {
+  const owner = reservationOwnerOf(issuable)
+  const reserved =
+    owner === null ? null : await loadUnusedReservation(run.deps, owner)
+  const number = reserved ?? (await run.ok(reserveDocumentNumber()))
+  const document = await run.ok(numberDocument(number, issuable.contentAt))
+  return {
+    document,
+    alongside: (options) => {
+      if (owner !== null && reserved === null) {
+        upsertReservation(run.deps, owner, number, options)
+      }
+    },
+  }
+}
+
+/**
+ * The document row, under its reservation's id and number. Its `deviceId`
+ * is the device that issues it, which may not be the one whose series the
+ * number is in (tax-document/0031).
+ */
 const upsertDocument = (
   { evolu, evoluOwner, deviceId }: TaxDocumentIssuingDeps,
   {
@@ -292,26 +416,31 @@ const upsertDocument = (
 }
 
 /**
- * Writes the document in one batch with what `alongside` writes. A standing
- * document is named on its payment and the payment's claims
- * (tax-document/0024), so the payment stops being read as one that waits.
+ * Numbers the document and writes it in one batch with its reservation,
+ * when it takes one now, and what `alongside` writes. A standing document
+ * is named on its payment and the payment's claims (tax-document/0024), so
+ * the payment stops being read as one that waits.
  */
 const writeDocument = async (
   run: Run<TaxDocumentIssuingDeps>,
   issuable: Issuable,
-  document: NumberedDocument,
   alongside: (options: MutationOptions) => void = () => undefined
-): Promise<void> => {
+): Promise<TaxDocumentId> => {
   const { evolu, evoluOwner } = run.deps
   const isStanding =
     issuable.refundId === null && issuable.originalDocumentId === null
-  const claims = isStanding
-    ? await evolu.loadQuery(
-        activeReconciliationClaimsByPaymentIdQuery(issuable.paymentId)
-      )
-    : []
+  const [claims, numbered] = await Promise.all([
+    isStanding
+      ? evolu.loadQuery(
+          activeReconciliationClaimsByPaymentIdQuery(issuable.paymentId)
+        )
+      : [],
+    takeDocumentNumber(run, issuable),
+  ])
+  const { document } = numbered
   await runMutationWithCompletion((options) => {
     alongside(options)
+    numbered.alongside(options)
     upsertDocument(run.deps, issuable, document, options)
     if (!isStanding) return
     const owned = { ...options, owner: evoluOwner }
@@ -323,6 +452,7 @@ const writeDocument = async (
       owned
     )
   })
+  return document.id
 }
 
 const issueWhen = async (
@@ -331,11 +461,59 @@ const issueWhen = async (
 ): Promise<TaxDocumentId | null> =>
   await underIssuingLock(run, async () => {
     const issuable = await findIssuable()
-    if (issuable === null) return null
-    const document = await run.ok(takeDocumentNumber(issuable.contentAt))
-    await writeDocument(run, issuable, document)
-    return document.id
+    return issuable === null ? null : await writeDocument(run, issuable)
   })
+
+/**
+ * The reservation a payment's document or a refund's correction takes now
+ * (tax-document/0031), `null` when one no document was issued under yet
+ * stands already.
+ */
+const reservationToWrite = async (
+  run: Run<TaxDocumentIssuingDeps>,
+  owner: ReservationOwner
+): Promise<((options: MutationOptions) => void) | null> => {
+  if ((await loadUnusedReservation(run.deps, owner)) !== null) return null
+  const reserved = await run.ok(reserveDocumentNumber())
+  return (options) => {
+    upsertReservation(run.deps, owner, reserved, options)
+  }
+}
+
+/**
+ * Whether this device reserves the payment's document number now
+ * (tax-document/0031): it owns the document, which is decided and counts
+ * as paid, with goods.
+ */
+const ownsDocumentNumber = (
+  facts: PaymentDocumentFacts,
+  state: PaymentDocumentState,
+  deviceId: DeviceId
+): boolean =>
+  reservesDocumentNumber(state) &&
+  paymentDocumentDecision(facts)?.owner === deviceId
+
+/**
+ * Reserves the number of a payment's document that waits, when this device
+ * owns it (tax-document/0031); `issueTaxDocument` reserves a due one as it
+ * issues it.
+ */
+const reserveTaxDocumentNumber =
+  (paymentId: PaymentId): Task<void, never, TaxDocumentIssuingDeps> =>
+  async (run) => {
+    await underIssuingLock(run, async () => {
+      const facts = await run.ok(loadUndocumentedPayment(paymentId))
+      if (facts === null) return
+      const state = derivePaymentDocumentState(facts)
+      if (!ownsDocumentNumber(facts, state, run.deps.deviceId)) return
+      const reserve = await reservationToWrite(run, {
+        paymentId,
+        refundId: null,
+      })
+      if (reserve !== null) await runMutationWithCompletion(reserve)
+    })
+    return ok()
+  }
 
 const paymentDocument = (
   paymentId: PaymentId,
@@ -569,18 +747,27 @@ const giveDocumentInput =
         await runMutationWithCompletion(writeInput)
         return ok(null)
       }
-      const state = derivePaymentDocumentState({ ...facts, input })
-      const issuable =
-        state.type === "due" && state.owner === deviceId
-          ? paymentDocument(paymentId, facts, state.draft)
-          : null
-      if (issuable === null) {
-        await runMutationWithCompletion(writeInput)
-        return ok(null)
+      const answered = { ...facts, input }
+      const state = derivePaymentDocumentState(answered)
+      if (state.type === "due" && state.owner === deviceId) {
+        return ok(
+          await writeDocument(
+            run,
+            paymentDocument(paymentId, facts, state.draft),
+            writeInput
+          )
+        )
       }
-      const document = await run.ok(takeDocumentNumber(issuable.contentAt))
-      await writeDocument(run, issuable, document, writeInput)
-      return ok(document.id)
+      // A document that still waits takes its number with the answer, so EET
+      // reports the sale without waiting for the job (tax-document/0031).
+      const reserve = ownsDocumentNumber(answered, state, deviceId)
+        ? await reservationToWrite(run, { paymentId, refundId: null })
+        : null
+      await runMutationWithCompletion((options) => {
+        writeInput(options)
+        reserve?.(options)
+      })
+      return ok(null)
     })
 
 export const giveLineRates = ({
@@ -752,11 +939,11 @@ export const replaceReceiptWithTaxDocument =
         ...paymentDocument(payment.id, facts, replacement.draft),
         replacedDocumentId: receiptId,
       }
-      const document = await run.ok(takeDocumentNumber(issuable.contentAt))
-      await writeDocument(run, issuable, document, (options) => {
-        upsertDocumentInput(run.deps, payment.id, input, options)
-      })
-      return ok(document.id)
+      return ok(
+        await writeDocument(run, issuable, (options) => {
+          upsertDocumentInput(run.deps, payment.id, input, options)
+        })
+      )
     })
 
 const createMalformedItemChoiceError = defineError("MalformedItemChoice")<{
@@ -848,14 +1035,17 @@ export const issueDueTaxDocuments =
 
     const duePayments: Array<{ paymentId: PaymentId; owner: DeviceId | null }> =
       []
+    const waitingHere: PaymentId[] = []
     let undecided = 0
     for (const payment of undocumented) {
-      const state = derivePaymentDocumentState(
-        toPaymentDocumentFacts(payment, account)
-      )
+      const facts = toPaymentDocumentFacts(payment, account)
+      const state = derivePaymentDocumentState(facts)
       if (state.type === "due") {
         duePayments.push({ paymentId: payment.id, owner: state.owner })
       } else if (state.type === "undecided") undecided += 1
+      else if (ownsDocumentNumber(facts, state, deviceId)) {
+        waitingHere.push(payment.id)
+      }
     }
     const dueCorrections = uncorrected.flatMap((refund) => {
       const state = deriveRefundCorrectionState(toRefundCorrectionFacts(refund))
@@ -870,6 +1060,12 @@ export const issueDueTaxDocuments =
       ],
       date.now().getTime()
     )
+    // ponytail: every pass looks again for the reservation of each document
+    // that waits here, a few index seeks each; mark it in the facts query if
+    // waiting documents ever pile up.
+    for (const paymentId of waitingHere) {
+      await run.ok(reserveTaxDocumentNumber(paymentId))
+    }
     for (const { paymentId, owner } of duePayments) {
       if (owner === deviceId) await run.ok(issueTaxDocument(paymentId))
     }

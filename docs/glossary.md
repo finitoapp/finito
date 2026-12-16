@@ -303,6 +303,11 @@ The word "account" means two unrelated things here.
   again. A new installation starts its own series. Two devices under one
   code are a **collision**. Not the
   device id, which is random per install.
+- **Number reservation** (`taxDocumentReservation`,
+  `docs/decisions/tax-document/0031`) — a tax document's number taken at the
+  decision to issue it, before the document exists; the document is issued
+  under it later, and EET reports it as the pořadové číslo. Not a table
+  **reservation** (below).
 - **Owner** — in access control, the person holding the account's one owner
   PIN (`docs/decisions/access/0001`) and the `owner` preset. Unrelated to an
   Evolu owner (`evoluOwner`), which is the dataset's sync identity.

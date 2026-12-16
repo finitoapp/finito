@@ -57,6 +57,7 @@ import {
   readDocumentContent,
   readSaleDocumentContent,
   registeredBuyer,
+  reservesDocumentNumber,
   soleStandingReceiptWithoutBuyer,
   standingDocumentRows,
   summarizeDocumentsVat,
@@ -831,6 +832,29 @@ describe("itemsToName", () => {
     ).toBeNull()
     expect(itemsToName({ type: "waits", wait: { reason: "buyer" } })).toBeNull()
     expect(itemsToName({ type: "none" })).toBeNull()
+  })
+})
+
+describe("reservesDocumentNumber", () => {
+  test("reserves the number of a decided document that counts as paid, with goods, whether it is due or still waits, and of no other", () => {
+    const naming = { goods: 30_000, whole: [], left: [] }
+
+    expect(
+      [
+        { type: "due", owner: null, ownerCouldIssueAt: 0, draft: {} },
+        { type: "waits", wait: { reason: "buyer" } },
+        { type: "waits", wait: { reason: "items", naming } },
+        { type: "broughtLess", naming },
+      ].map((state) => reservesDocumentNumber(state as never))
+    ).toEqual([true, true, true, true])
+    expect(
+      [
+        { type: "none" },
+        { type: "undecided", group: "cash", asksNextTime: false },
+        { type: "declined", group: "cash" },
+        { type: "broughtNoGoods" },
+      ].map((state) => reservesDocumentNumber(state as never))
+    ).toEqual([false, false, false, false])
   })
 })
 

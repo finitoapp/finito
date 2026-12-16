@@ -58,6 +58,7 @@ const createSale = async (
         firstSettlementValue: NonNegativeInteger(25_000),
       },
       deviceId,
+      documentNumber: "2026-A-000001",
     })
   )
   if (saleId === null) throw new Error("Expected a created sale.")
@@ -97,6 +98,7 @@ describe("eetPaymentsToReportQuery", () => {
           claims: [expect.objectContaining({ kind: "cashRegister" })],
           inputJson: null,
           hasDocument: 0,
+          documentNumber: null,
           paymentDeviceId: context.deviceId,
           cashReceivedAmount: 26_000,
           enabledAt: context.clock.date.now().getTime() - 1_000,
@@ -131,6 +133,7 @@ describe("eetPaymentsToReportQuery", () => {
       createEetSale({
         payment: { ...row, firstSettlementValue: row.amount },
         deviceId: context.deviceId,
+        documentNumber: "2026-A-000001",
       })
     )
 
@@ -202,6 +205,7 @@ describe("unconfirmedEetReversalsQuery", () => {
             saleId,
           },
           deviceId: context.deviceId,
+          sequenceNumber: "2026-A-000002",
         })
       )
       if (reversalId === null) throw new Error("Expected a reversal.")
@@ -250,6 +254,7 @@ describe("eetReversalByRefundIdQuery", () => {
             saleId,
           },
           deviceId: context.deviceId,
+          sequenceNumber: "2026-A-000002",
         })
       )
       if (reversalId === null) throw new Error("Expected a reversal.")
@@ -342,5 +347,29 @@ describe("eetCreationTriggerQuery", () => {
     expect(eetPolicySaved).toMatchObject({ policyChangeCount: 2 })
     expect(documentsOff).toMatchObject({ documentsIssuedFrom: null })
     expect(eetPolicySaved?.documentsIssuedFrom).not.toBeNull()
+  })
+
+  test("moves when a document's number is reserved, and the candidate carries that number", async () => {
+    await using context = await createEetTestContext({
+      documents: { policy: null },
+    })
+    await configureEet(context)
+    const paymentId = await createTestPayment(context)
+    await settleInCash(context, paymentId)
+    const trigger = async () =>
+      (await context.deps.evolu.loadQuery(eetCreationTriggerQuery))[0]
+    const before = await trigger()
+    const [waiting] = await context.deps.evolu.loadQuery(
+      eetPaymentsToReportQuery
+    )
+
+    await answerDocument(context, paymentId, { issue: "yes" })
+
+    expect(before).toMatchObject({ reservationCount: 0 })
+    expect(await trigger()).toMatchObject({ reservationCount: 1 })
+    expect(waiting).toMatchObject({ id: paymentId, documentNumber: null })
+    expect(
+      await context.deps.evolu.loadQuery(eetPaymentsToReportQuery)
+    ).toMatchObject([{ id: paymentId, documentNumber: "2026-A-000001" }])
   })
 })

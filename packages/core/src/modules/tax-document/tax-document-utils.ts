@@ -448,6 +448,15 @@ export const derivePaymentDocumentState = (
     : { type: "waits", wait: draft.error }
 }
 
+/**
+ * Whether the payment's document number is reserved (tax-document/0031):
+ * it is decided to get a document and counts as paid, with goods, whether
+ * its content is complete (`due`) or still waits for a buyer, a rate or its
+ * items.
+ */
+export const reservesDocumentNumber = (state: PaymentDocumentState): boolean =>
+  state.type === "due" || state.type === "waits" || state.type === "broughtLess"
+
 export const itemsToName = (
   state: PaymentDocumentState | UnissuedDocumentView
 ): ItemNaming | null => {

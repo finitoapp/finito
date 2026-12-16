@@ -1,6 +1,7 @@
 import { createIdFromString } from "@evolu/common"
 import { describe, expect, test } from "vitest"
 import type { DeviceId } from "../device/device-types.ts"
+import { EetSequenceNumberSchema } from "../eet/eet-types.ts"
 import {
   NumberingCodeIndex,
   NumberingPeriod,
@@ -87,6 +88,24 @@ describe("formatDocumentNumber", () => {
     expect(
       formatDocumentNumber(number("2027", NumberingCodeIndex(27), 7), digits(2))
     ).toBe("2027-AA-07")
+  })
+})
+
+describe("formatDocumentNumber as EET's pořadové číslo", () => {
+  test("the longest number the format allows fits EET's 25 characters", () => {
+    // A daily series in the full year, the widest serial and the largest
+    // code a device takes (device/0001): EET is sent it as is (eet/0022).
+    const longest = formatDocumentNumber(
+      {
+        period: NumberingPeriod("2027-12-15"),
+        codeIndex: NumberingCodeIndex(9999),
+        serial: 999_999_999_999,
+      },
+      { serialNumberDigits: PositiveInteger(12), yearFormat: "default" }
+    )
+
+    expect(longest).toBe("20271215-NTO-999999999999")
+    expect(EetSequenceNumberSchema.safeParse(longest).success).toBe(true)
   })
 })
 

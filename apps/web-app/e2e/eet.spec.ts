@@ -435,6 +435,7 @@ test("another device's sale waits for that device, then is sent from here as a r
   })
   let recentPaymentId = ""
   let olderPaymentId = ""
+  let recentCashRegisterId = ""
 
   await test.step("take two cash payments before EET is on", async () => {
     recentPaymentId = await takeCashPayment(page)
@@ -444,7 +445,11 @@ test("another device's sale waits for that device, then is sent from here as a r
   await enableEetWithGeneratedCertificate(page, "en")
 
   await test.step("a sale another device took 3 minutes ago waits for it", async () => {
-    await seedEetSaleFromAnotherDevice(page, recentPaymentId, 3)
+    recentCashRegisterId = await seedEetSaleFromAnotherDevice(
+      page,
+      recentPaymentId,
+      3
+    )
     await openPaymentDetail(page, recentPaymentId)
     await expect(page.getByTestId("payment-detail-eet")).toContainText(
       waitingText
@@ -465,14 +470,14 @@ test("another device's sale waits for that device, then is sent from here as a r
     )
     expect(
       fakeEet.production.requests.filter(
-        ({ data }) => data.porad_cis === olderPaymentId
+        ({ data }) => data.id_pokl === cashRegisterId
       )
     ).toMatchObject([
       { header: { prvni_zaslani: "false" }, data: { id_pokl: cashRegisterId } },
     ])
     expect(
       fakeEet.production.requests.filter(
-        ({ data }) => data.porad_cis === recentPaymentId
+        ({ data }) => data.id_pokl === recentCashRegisterId
       )
     ).toEqual([])
   })

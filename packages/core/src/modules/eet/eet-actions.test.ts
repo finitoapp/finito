@@ -78,6 +78,7 @@ const createSaleForNewPayment = async (
         firstSettlementValue: overrides.amount ?? NonNegativeInteger(25_000),
         ...overrides,
       },
+      documentNumber: "2026-A-000001",
       deviceId: context.deviceId,
     })
   )
@@ -317,7 +318,8 @@ describe("createEetSale", () => {
           eic: eetTestEic,
           establishmentId: "24",
           cashRegisterId: context.deviceId.slice(0, 20),
-          sequenceNumber: paymentId,
+          // The number reserved for the payment's document (eet/0022).
+          sequenceNumber: "2026-A-000001",
           saleAt: "2027-01-09T16:45:36+01:00",
           unsupportedReason: null,
           pok: null,
@@ -845,6 +847,7 @@ describe("retryEetSale", () => {
           firstSettlementValue: NonNegativeInteger(25_000),
         },
         deviceId: createRowId<"Device">(),
+        documentNumber: "2026-B-000001",
       })
     )
     if (saleId === null) throw new Error("Expected a created sale.")
@@ -1015,6 +1018,7 @@ const reverseRefund = async (
         saleId,
       },
       deviceId,
+      sequenceNumber: "2026-A-000002",
     })
   )
 }

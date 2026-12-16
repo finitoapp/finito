@@ -49,6 +49,7 @@ const createSale = async (context: EetTestContext) => {
         firstSettlementValue: NonNegativeInteger(25_000),
       },
       deviceId: context.deviceId,
+      documentNumber: "2026-A-000001",
     })
   )
   if (saleId === null) throw new Error("Expected a created sale.")
@@ -102,7 +103,7 @@ describe("the EET log", () => {
         eic: eetTestEic,
         establishmentId: "24",
         cashRegisterId: sale?.cashRegisterId,
-        sequenceNumber: paymentId,
+        sequenceNumber: "2026-A-000001",
         saleAt: sale?.saleAt,
         messageUuid: request?.header.uuid_zpravy,
         startedAt: sentAt,
@@ -142,6 +143,7 @@ describe("the EET log", () => {
           saleId,
         },
         deviceId: context.deviceId,
+        sequenceNumber: "2026-A-000002",
       })
     )
     if (reversalId === null) throw new Error("Expected a reversal.")
@@ -161,7 +163,7 @@ describe("the EET log", () => {
         refundId,
         amount: -5_000,
         totalAmount: "-50.00",
-        sequenceNumber: refundId,
+        sequenceNumber: "2026-A-000002",
         outcome: "accepted",
       },
     ])
