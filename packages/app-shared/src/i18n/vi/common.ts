@@ -93,6 +93,7 @@ export const viCommon = {
   "activity.transactions.pairing.manual": "Thanh toán {payment} · thủ công",
   "activity.transactions.pairing.notSale": "Không phải bán hàng · {purpose}",
   "activity.transactions.pairing.pairWith": "Ghép với {payment}",
+  "activity.transactions.pairing.refund": "Hoàn tiền · {payment}",
   "activity.transactions.pairing.sameAmount": "cùng số tiền",
   "activity.transactions.pairing.title": "Đây là thanh toán nào?",
   "activity.transactions.pairing.transfer": "Chuyển khoản nội bộ",

@@ -208,6 +208,9 @@ export const refundQerkoPayment =
             method: "qerkoPayment",
             refundedAt,
             ...(part.isTip ? { isTip: sqliteTrue } : {}),
+            accountTransactionId: deriveQerkoPaymentRefundAccountTransactionId(
+              part.id
+            ),
             issuesCorrection: sqliteTrue,
             isDeleted: sqliteFalse,
           },

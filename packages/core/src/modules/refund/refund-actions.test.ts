@@ -9,6 +9,10 @@ import { evoluTestDeps } from "../../testing/evolu-deps.ts"
 import { createAccount } from "../account/account-actions.ts"
 import type { AccountId } from "../account/account-types.ts"
 import {
+  accountTransactionDetailQuery,
+  accountTransactionsByAccountQuery,
+} from "../account-transaction/account-transaction-queries.ts"
+import {
   addCatalogItemToBill,
   addManualAmountToBill,
   createBill,
@@ -301,6 +305,41 @@ describe("refundPayment", () => {
       ok: false,
       error: { type: "RefundAmountInvalid", amount: 100, remainingAmount: 0 },
     })
+  })
+
+  test("names the cash it handed out, so the movement reads back as the refund's (refund/0016)", async () => {
+    await using context = await createRefundContext()
+    const paymentId = await context.createTestPayment({ amount: 7_900 })
+    await context.settleInCash(paymentId, 7_900)
+    context.clock.advance(60_000)
+
+    await expect(
+      refundOf(context, {
+        paymentId,
+        method: "cashRegister",
+        deviceId: null,
+        amount: NonNegativeInteger(7_900),
+      })
+    ).resolves.toMatchObject({ ok: true })
+
+    const [refund] = await context.evolu.loadQuery(
+      refundsByPaymentIdQuery(paymentId)
+    )
+    const [handedOut] = await context.evolu.loadQuery(
+      accountTransactionsByAccountQuery(context.cashRegisterAccountId, 10)
+    )
+    expect(handedOut).toMatchObject({ amount: -7_900, refundId: refund?.id })
+    if (handedOut === undefined) throw new Error("No movement was recorded.")
+    await expect(
+      context.evolu.loadQuery(accountTransactionDetailQuery(handedOut.id))
+    ).resolves.toMatchObject([
+      {
+        payments: [],
+        refunds: [
+          { refundId: refund?.id, paymentId, amount: 7_900, currency: "CZK" },
+        ],
+      },
+    ])
   })
 
   test.each([
