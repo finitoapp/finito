@@ -1063,9 +1063,8 @@ const paymentHistoryQuery = cacheQuery(
     )
 )
 
-export const latestPaymentsQuery = cacheQuery((limit: number) =>
+export const latestPaymentsQuery = (limit: number) =>
   paymentHistoryQuery(limit, null)
-)
 
 /**
  * `latestPaymentsQuery` of the given payments only: the Activity list
@@ -1073,10 +1072,10 @@ export const latestPaymentsQuery = cacheQuery((limit: number) =>
  * ids the documents overview already holds (tax-document/0027), so the
  * filter seeks them by id instead of reading the whole history.
  */
-export const latestPaymentsAmongQuery = cacheQuery(
-  (among: ReadonlyArray<PaymentId>, limit: number) =>
-    paymentHistoryQuery(limit, among)
-)
+export const latestPaymentsAmongQuery = (
+  among: ReadonlyArray<PaymentId>,
+  limit: number
+) => paymentHistoryQuery(limit, among)
 
 export const paymentRequestQuery = cacheQuery((paymentId: PaymentId) =>
   createQuery((db) =>

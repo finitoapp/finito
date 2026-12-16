@@ -23,7 +23,6 @@ import {
   type IssuedDocument,
   itemsToName,
   owedDocument,
-  type PaymentDocumentsView,
 } from "@payky/core/modules/tax-document/tax-document-utils"
 import { useAtomValue, useSetAtom } from "jotai"
 import { Fragment, useRef, useState } from "react"
@@ -40,10 +39,7 @@ import { useRunToast } from "../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
 import { fontSize, fontWeight } from "../../theme/tokens.ts"
 import type { DocumentQuestion } from "../shared/document-question.ts"
-import {
-  useAnswerDocumentQuestion,
-  useDocumentQuestion,
-} from "../shared/use-document-question.ts"
+import { useAnswerDocumentQuestion } from "../shared/use-document-question.ts"
 import { usePaymentDocuments } from "../shared/use-payment-documents.ts"
 import {
   type DocumentPrint,
@@ -68,7 +64,8 @@ export function PaymentDetailDocuments({
   readonly paymentId: PaymentId
 }) {
   const { t } = useTranslation()
-  const { view, notices, offersIssueHere } = usePaymentDocuments(paymentId)
+  const { view, notices, offersIssueHere, question } =
+    usePaymentDocuments(paymentId)
   const documentPrint = usePrintDocument()
 
   if (view.type === "none") return null
@@ -89,7 +86,7 @@ export function PaymentDetailDocuments({
               {notice}
             </Text>
           ))}
-          <DocumentQuestionButtons paymentId={paymentId} view={view} />
+          <DocumentQuestionButtons paymentId={paymentId} question={question} />
           {naming === null ? null : (
             <PaymentDetailItems paymentId={paymentId} naming={naming} />
           )}
@@ -161,13 +158,12 @@ const questionNoticeKeys = {
  */
 function DocumentQuestionButtons({
   paymentId,
-  view,
+  question,
 }: {
   readonly paymentId: PaymentId
-  readonly view: PaymentDocumentsView
+  readonly question: DocumentQuestion | null
 }) {
   const { t } = useTranslation()
-  const question = useDocumentQuestion(paymentId, view)
   const { require } = useRequirePermission()
   const { answer } = useAnswerDocumentQuestion()
   if (question === null) return null
