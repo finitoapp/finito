@@ -466,6 +466,16 @@ export const itemsToName = (
     : null
 }
 
+/**
+ * Whether the app still issues a payment's document that is not issued: it
+ * is due, or waits for what staff can give it in the app (tax-document/0020).
+ * Items the app cannot name leave it to be issued outside the app.
+ */
+export const issuesDocumentInApp = (state: PaymentDocumentState): boolean =>
+  state.type === "due" ||
+  (state.type === "waits" && state.wait.reason !== "items") ||
+  itemsToName(state) !== null
+
 const ownerWaitMs = 10 * 60 * 1000
 const seenWaitMs = 60 * 1000
 

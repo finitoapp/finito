@@ -29,11 +29,20 @@ it, before the document is complete.
   that waits.
 - A reversal's `sequenceNumber` is the number reserved for its refund's
   corrective document (tax-document/0017), and the reversal waits for it
-  while that document is due and not issued.
-- A refund with no corrective document due keeps the refund's id: one that
-  corrects nothing (only money above the goods), one an older app recorded,
-  which only staff's press corrects, and one of a payment whose document is
-  not issued yet. So does a refund of a sale created before reservations.
+  while that document is due and not issued. It also waits while its
+  payment's document is reserved but not issued, the app will still issue
+  it (it is due or waits for what staff can give it in the app,
+  tax-document/0020), and the refund issues corrections: only the issued
+  document says whether the refund corrects anything.
+- A refund no corrective document follows keeps the refund's id: one that
+  corrects nothing (only money above the goods), one an older app
+  recorded, which only staff's press corrects, and one of a payment whose
+  document waits for items the app cannot name, so it is issued outside the
+  app. So does a refund of a sale with neither a reservation nor a
+  document.
+- A document issued before reservations has none. EET then takes the
+  number of the issued document instead: the payment's first sale
+  document for a sale, the refund's corrective document for a reversal.
 - The 10-minute takeover (eet/0009) reserves nothing: it sends the number
   the owner reserved, which syncs with the reservation, so every device
   sends the same body. An owner that never reserves leaves the sale waiting
@@ -60,11 +69,13 @@ it, before the document is complete.
 
 - An owner device that is gone delays the sale until staff presses "issue
   here", up to the 48 hours of eet/0003 and past them.
-- A refund recorded before its payment's document was issued is reversed
-  under its id, and the corrective document issued later carries its own
-  number.
+- A refund recorded before its payment's document was issued waits for
+  that document, and then for its corrective document when one is due. A
+  document staff never completes keeps the refund's reversal waiting with
+  it.
 - A payment documented before reservations, whose sale was not created
-  yet, waits; only playground sales were reported then (eet/0018).
+  yet, is reported under its document's number, and so is the reversal of
+  a refund corrected before reservations.
 - A sale's cash register (`id_pokl`) is still the recording device's,
   while its number can be from another device's series (the answering
   device's).
@@ -77,6 +88,10 @@ it, before the document is complete.
 - `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: the document's number > reports no sale for a payment whose short first settlement covered only its tip, which gets no document`
 - `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: the document's number > reverses a refund under its corrective document's number`
 - `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: the document's number > reverses a refund of money above the goods, which no corrective document corrects, under the refund's id`
+- `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: the document's number > reports a payment documented before reservations under its issued document's number`
+- `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: the document's number > reverses a refund corrected before reservations under its issued corrective document's number`
+- `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: the document's number > a refund of a payment whose reserved document is not issued yet waits for that document and then for its corrective document`
+- `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: reversals of extra money > refunding the second payment of an overpaid bill reverses only its sale`
 - `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: takeover > creates a sale its recording device never created`
 - `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: takeover > takes over a reversal only after its sale's confirmation and the priority`
 - `packages/core/src/modules/eet/eet-queries.test.ts > eetCreationTriggerQuery > moves when a document's number is reserved, and the candidate carries that number`

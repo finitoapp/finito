@@ -39,6 +39,7 @@ import { legalEntityQuery } from "../../modules/legal-entity/legal-entity-querie
 import { methodPolicyChangesQuery } from "../../modules/method-policy/method-policy-queries.ts"
 import type { RefundId } from "../../modules/refund/refund-types.ts"
 import type { EvoluDep } from "../../modules/shared/evolu-deps.ts"
+import { paymentDocumentFollowsInApp } from "../../modules/tax-document/tax-document-actions.ts"
 import {
   deriveRefundCorrectionState,
   toRefundCorrectionFacts,
@@ -322,9 +323,12 @@ class EetReporting {
   }
 
   /**
-   * A reversal's pořadové číslo (eet/0022): the number reserved for the
-   * refund's corrective document, `null` while that document is due and not
-   * issued yet. A refund with no corrective document due, and one of a sale
+   * A reversal's pořadové číslo (eet/0022): the number of the refund's
+   * corrective document, `null` while one will follow and is not reserved
+   * yet: while the correction is due, or while the payment's document, whose
+   * number is reserved, is not issued yet but the app will issue it, and the
+   * refund issues corrections.
+   * A refund that no corrective document will follow, and one of a sale
    * numbered before documents numbered EET, keep the refund's id.
    */
   private async reversalSequenceNumber({
@@ -338,17 +342,26 @@ class EetReporting {
   }): Promise<string | null> {
     if (documentNumber !== null) return documentNumber
     if (saleDocumentNumber === null) return id
-    const [facts] = await this.run.deps.evolu.loadQuery(
+    const [row] = await this.run.deps.evolu.loadQuery(
       refundCorrectionFactsQuery(id)
     )
-    // ponytail: a refund with no corrective document due (one that
-    // corrects nothing, one an older app recorded that only staff's press
-    // corrects, one of a payment whose document was not issued yet) is
-    // reversed under the refund's id, and a corrective document issued
-    // later carries a number of its own. Reserve a number for such refunds
-    // too if the tax office asks for the reversal to name a document.
-    return facts !== undefined &&
-      deriveRefundCorrectionState(toRefundCorrectionFacts(facts)).type === "due"
+    if (row === undefined) return id
+    const facts = toRefundCorrectionFacts(row)
+    // The payment's document decides whether the refund corrects anything
+    // only once it is issued, so its reversal waits for it.
+    const awaitsSaleDocument =
+      facts.refund.issuesCorrection &&
+      (await this.run.ok(paymentDocumentFollowsInApp(facts.refund.paymentId)))
+    // ponytail: a refund no corrective document of the app follows (one
+    // that corrects nothing, one an older app recorded that only staff's
+    // press corrects, one of a payment whose document is issued outside the
+    // app) is reversed under the refund's id, and a corrective document
+    // issued later by that press carries a number of its own. A payment
+    // document that waits on staff for good keeps its refunds' reversals
+    // waiting too. Reserve a number for such refunds if the tax office asks
+    // for every reversal to name a document.
+    return awaitsSaleDocument ||
+      deriveRefundCorrectionState(facts).type === "due"
       ? null
       : id
   }

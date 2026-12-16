@@ -88,18 +88,25 @@ import {
   PositiveInteger,
   TimestampMs,
 } from "../../modules/shared/schema.ts"
-import { issueDueTaxDocuments } from "../../modules/tax-document/tax-document-actions.ts"
+import {
+  giveBuyer,
+  issueDueTaxDocuments,
+} from "../../modules/tax-document/tax-document-actions.ts"
 import {
   paymentDocumentFactsQuery,
   paymentReservationsQuery,
+  refundReservationsQuery,
   taxDocumentsByPaymentIdQuery,
   taxDocumentTriggerQuery,
 } from "../../modules/tax-document/tax-document-queries.ts"
 import { createSeenDueDocumentsDep } from "../../modules/tax-document/tax-document-seen-due.ts"
+import type { TaxDocumentId } from "../../modules/tax-document/tax-document-types.ts"
 import {
   createTaxDocumentInputId,
   TaxDocumentInputJson,
 } from "../../modules/tax-document/tax-document-utils.ts"
+import { createTaxRate } from "../../modules/tax-rate/tax-rate-actions.ts"
+import { TaxRatePercentage } from "../../modules/tax-rate/tax-rate-types.ts"
 import { createFakeSparkWallet } from "../../spark/spark-wallet-test-fixtures.ts"
 import {
   createTestDeviceAccountDep,
@@ -2144,6 +2151,137 @@ describe("eet reporting job: the document's number", () => {
     })
     expect(job.errors).toEqual([])
   })
+
+  /** Removes the reservations, as for documents issued before them. */
+  const issuedBeforeReservations = async (
+    context: EetTestContext,
+    reservations: ReadonlyArray<{ readonly id: TaxDocumentId }>
+  ) => {
+    const { evolu, evoluOwner } = context.deps
+    await runMutationWithCompletion((options) => {
+      for (const { id } of reservations) {
+        evolu.update(
+          "taxDocumentReservation",
+          { id, isDeleted: sqliteTrue },
+          { ...options, owner: evoluOwner }
+        )
+      }
+    })
+  }
+
+  test("reports a payment documented before reservations under its issued document's number", async () => {
+    await using context = await createEetTestContext({ documents: {} })
+    await configureEet(context)
+    const paymentId = await createTestPayment(context)
+    await settleInCash(context, paymentId)
+    await issueOnce(context)
+    await issuedBeforeReservations(
+      context,
+      await context.deps.evolu.loadQuery(paymentReservationsQuery(paymentId))
+    )
+    await expect(
+      context.deps.evolu.loadQuery(paymentReservationsQuery(paymentId))
+    ).resolves.toEqual([])
+
+    await using job = await startJob(context)
+
+    await expect
+      .poll(() => saleOf(context, paymentId))
+      .toMatchObject([
+        { sequenceNumber: "2026-A-000001", pok: expect.any(String) },
+      ])
+    expect(job.errors).toEqual([])
+  })
+
+  test("reverses a refund corrected before reservations under its issued corrective document's number", async () => {
+    await using context = await createEetTestContext({ documents: {} })
+    await configureEet(context)
+    const paymentId = await createTestPayment(context)
+    await settleInCash(context, paymentId)
+    await issueOnce(context)
+    const refundId = await refundInCash(context, { paymentId, amount: 5_000 })
+    await issueOnce(context)
+    await issuedBeforeReservations(context, [
+      ...(await context.deps.evolu.loadQuery(
+        paymentReservationsQuery(paymentId)
+      )),
+      ...(await context.deps.evolu.loadQuery(
+        refundReservationsQuery(refundId)
+      )),
+    ])
+
+    await using job = await startJob(context)
+
+    await expect
+      .poll(() => reversalsOf(context, paymentId))
+      .toMatchObject([
+        { sequenceNumber: "2026-A-000002", pok: expect.any(String) },
+      ])
+    expect(job.errors).toEqual([])
+  })
+
+  test("a refund of a payment whose reserved document is not issued yet waits for that document and then for its corrective document", async () => {
+    await using context = await createEetTestContext({
+      documents: { vatPayer: true },
+    })
+    await configureEet(context)
+    await using taxRateRun = testCreateRun(context.deps)
+    const standard = await taxRateRun.ok(
+      createTaxRate({
+        name: NonEmptyString255("Základní"),
+        rate: TaxRatePercentage(2100),
+        isDefault: true,
+      })
+    )
+    await using job = await startJob(context)
+    const paymentId = await createTestPayment(context, {
+      amount: 1_240_000,
+      generalItem: { name: "Alkoholické nápoje", taxRateId: standard },
+    })
+    await settleInCash(context, paymentId)
+    await expect
+      .poll(() => saleOf(context, paymentId))
+      .toMatchObject([
+        { sequenceNumber: "2026-A-000001", pok: expect.any(String) },
+      ])
+    await expect(documentsOf(context, paymentId)).resolves.toEqual([])
+
+    const refundId = await refundInCash(context, { paymentId, amount: 5_000 })
+    await settleLater(300)
+    await expect(reversalsOf(context, paymentId)).resolves.toEqual([])
+
+    await using device = await createTestDeviceAccountDep()
+    await using buyerRun = testCreateRun({
+      ...testJobStoreDeps(),
+      ...context.deps,
+      ...device.deviceAccount,
+      deviceId: context.deviceId,
+    })
+    await buyerRun.orThrow(
+      giveBuyer({
+        paymentId,
+        buyer: {
+          name: "Firma a.s.",
+          address: "Dlouhá 1, 110 00 Praha 1",
+          vatNumber: "CZ12345678",
+        },
+      })
+    )
+
+    await expect
+      .poll(() => reversalsOf(context, paymentId))
+      .toMatchObject([
+        { sequenceNumber: "2026-A-000002", pok: expect.any(String) },
+      ])
+    const [correction] = await context.deps.evolu.loadQuery(
+      refundReservationsQuery(refundId)
+    )
+    expect(correction).toMatchObject({
+      number: "2026-A-000002",
+      documentId: correction?.id,
+    })
+    expect(job.errors).toEqual([])
+  }, 15_000)
 
   test("reverses a refund of money above the goods, which no corrective document corrects, under the refund's id", async () => {
     await using context = await createEetTestContext({ documents: {} })

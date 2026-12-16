@@ -48,6 +48,8 @@ A number comes from the series of the device that takes it
 - A series' largest serial counts its reservations too
   (`largestSerialQuery`), and the serial kept in the device database covers
   a reservation not synced yet, so a reserved serial is never given again.
+  The numbering screen's last serial of a code counts them as well
+  (`lastSerialsInPeriodQuery`).
 - The number is frozen in the reservation: a format change after it does
   not renumber the document.
 - A payment whose money covered no goods (`broughtNoGoods`) gets no
@@ -91,6 +93,7 @@ A number comes from the series of the device that takes it
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: numbers reserved at the decision > no number is reserved for a payment whose document is undecided or declined`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: numbers reserved at the decision > no number is reserved for a payment whose short first settlement covered only its tip`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: numbers reserved at the decision > a staff yes to a document that waits reserves its number in the answer's batch, from the answering device's series`
+- `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: numbers reserved at the decision > the numbering screen shows a reserved serial as its code's last, before its document is issued`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: numbers reserved at the decision > a reserved serial is never given again: a document issued after it takes the next one, and the reserved document keeps its own`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: numbers reserved at the decision > a press on another device issues under the number the owner reserved, and one with no reservation reserves from the pressing device's series`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: numbers reserved at the decision > a refund's corrective document takes its number in the batch that issues it, keyed by the refund`

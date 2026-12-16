@@ -114,6 +114,7 @@ import {
   derivePaymentDocumentState,
   draftTaxDocumentReplacing,
   issueHereFrom,
+  issuesDocumentInApp,
   itemsToName,
   offersIssueHere,
   type PaymentDocumentFacts,
@@ -492,6 +493,21 @@ const ownsDocumentNumber = (
 ): boolean =>
   reservesDocumentNumber(state) &&
   paymentDocumentDecision(facts)?.owner === deviceId
+
+/**
+ * Whether the app will still issue a payment's document that is not issued
+ * yet (`issuesDocumentInApp`); `false` once one stands. A refund's reversal
+ * waits for it (eet/0022): only the issued document says whether the refund
+ * corrects anything.
+ */
+export const paymentDocumentFollowsInApp =
+  (paymentId: PaymentId): Task<boolean, never, EvoluDep> =>
+  async (run) => {
+    const facts = await run.ok(loadUndocumentedPayment(paymentId))
+    return ok(
+      facts !== null && issuesDocumentInApp(derivePaymentDocumentState(facts))
+    )
+  }
 
 /**
  * Reserves the number of a payment's document that waits, when this device

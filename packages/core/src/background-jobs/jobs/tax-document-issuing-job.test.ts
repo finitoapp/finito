@@ -115,6 +115,7 @@ import {
 } from "../../modules/tax-document/tax-document-number-utils.ts"
 import {
   documentHintsToWriteQuery,
+  lastSerialsInPeriodQuery,
   paymentDocumentFactsQuery,
   paymentReservationsQuery,
   refundReservationsQuery,
@@ -5332,6 +5333,22 @@ describe("tax document issuing job: numbers reserved at the decision", () => {
     await settleInCash(context, paymentId)
     return { paymentId, standard }
   }
+
+  test("the numbering screen shows a reserved serial as its code's last, before its document is issued", async () => {
+    await using context = await createEetTestContext()
+    const { paymentId } = await waitingForItsBuyer(context)
+    const period = NumberingPeriod("2026")
+    await expect(
+      context.deps.evolu.loadQuery(lastSerialsInPeriodQuery(period))
+    ).resolves.toMatchObject([{ codeIndex: 1, lastSerial: null }])
+
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+
+    expect(await documentIdsOf(context, paymentId)).toEqual([])
+    await expect(
+      context.deps.evolu.loadQuery(lastSerialsInPeriodQuery(period))
+    ).resolves.toMatchObject([{ codeIndex: 1, lastSerial: 1 }])
+  })
 
   test("a document that waits for its buyer has its number reserved by its owner, and is issued later under that id and number, at the moment of its issue", async () => {
     await using context = await createEetTestContext()

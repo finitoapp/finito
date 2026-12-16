@@ -174,14 +174,11 @@ export const standingDocumentIdsOfPaymentQuery = cacheQuery(
 )
 
 /**
- * The largest serial of one series, deleted rows included
- * (tax-document/0026). Read inside the issuing lock only and by no screen
+ * The largest serial a series took, `0` when none, deleted rows included
+ * (tax-document/0026): of its documents and of its reservations
+ * (tax-document/0031), so a reserved serial is never given again before its
+ * document is issued. Read inside the issuing lock only and by no screen
  * (tax-document/0004).
- */
-/**
- * The largest serial a series took, `0` when none: of its documents and of
- * its reservations (tax-document/0031), so a reserved serial is never given
- * again before its document is issued.
  */
 export const largestSerialQuery = cacheQuery(
   (codeIndex: NumberingCodeIndex, period: NumberingPeriod) =>
@@ -251,24 +248,27 @@ export const refundReservationsQuery = cacheQuery((refundId: RefundId) =>
 )
 
 /**
- * The number reserved first for a payment's sale document: the pořadové
- * číslo EET reports its sale under (eet/0022), `null` while none is.
+ * The number of a payment's sale document: the pořadové číslo EET reports
+ * its sale under (eet/0022), `null` while none is. The number reserved
+ * first (tax-document/0031), or for a document issued before reservations,
+ * the number of the first sale document issued for the payment.
  */
 export const reservedSaleNumberSql = (
   paymentId: "payment.id" | "refund.paymentId"
 ) =>
   kyselySql<
     string | null
-  >`(select "number" from "taxDocumentReservation" where "paymentId" = ${kyselySql.ref(paymentId)} and "refundId" is null and "isDeleted" is not ${sqliteTrue} and "number" is not null order by "reservedAt", "id" limit 1)`
+  >`coalesce((select "number" from "taxDocumentReservation" where "paymentId" = ${kyselySql.ref(paymentId)} and "refundId" is null and "isDeleted" is not ${sqliteTrue} and "number" is not null order by "reservedAt", "id" limit 1), (select json_extract("contentJson", '$.number') from "taxDocument" where "paymentId" = ${kyselySql.ref(paymentId)} and "refundId" is null and "originalDocumentId" is null and "replacedDocumentId" is null and "isDeleted" is not ${sqliteTrue} order by "createdAt", "id" limit 1))`
 
-/** The number reserved first for a refund's corrective document, as above. */
+/** The number of a refund's corrective document, as above. */
 export const reservedCorrectionNumberSql = kyselySql<
   string | null
->`(select "number" from "taxDocumentReservation" where "refundId" = "refund"."id" and "isDeleted" is not ${sqliteTrue} and "number" is not null order by "reservedAt", "id" limit 1)`
+>`coalesce((select "number" from "taxDocumentReservation" where "refundId" = "refund"."id" and "isDeleted" is not ${sqliteTrue} and "number" is not null order by "reservedAt", "id" limit 1), (select json_extract("contentJson", '$.number') from "taxDocument" where "refundId" = "refund"."id" and "isDeleted" is not ${sqliteTrue} order by "createdAt", "id" limit 1))`
 
 /**
  * The last serial each live numbering code took in one period, null for a
- * code that took none, for the numbering screen. Apart from
+ * code that took none, for the numbering screen: of its documents and of
+ * its reservations (tax-document/0031). Apart from
  * `largestSerialQuery`, which no screen reads (tax-document/0004); each
  * code seeks its series by the index alone.
  */
@@ -276,14 +276,15 @@ export const lastSerialsInPeriodQuery = cacheQuery((period: NumberingPeriod) =>
   createQuery((db) =>
     db
       .selectFrom("numberingCode")
-      .select((eb) => [
+      .select([
         "numberingCode.codeIndex",
-        eb
-          .selectFrom("taxDocument")
-          .select((expression) => expression.fn.max("serial").as("serial"))
-          .whereRef("taxDocument.codeIndex", "=", "numberingCode.codeIndex")
-          .where("taxDocument.period", "=", period)
-          .as("lastSerial"),
+        // A reserved serial is taken (tax-document/0031), so the screen
+        // shows it as the last one before its document is issued.
+        kyselySql<
+          number | null
+        >`nullif(max(coalesce((select max("serial") from "taxDocument" where "codeIndex" = "numberingCode"."codeIndex" and "period" = ${period}), 0), coalesce((select max("serial") from "taxDocumentReservation" where "codeIndex" = "numberingCode"."codeIndex" and "period" = ${period}), 0)), 0)`.as(
+          "lastSerial"
+        ),
       ])
       .where("numberingCode.isDeleted", "is not", sqliteTrue)
       .where("numberingCode.codeIndex", "is not", null)
