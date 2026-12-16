@@ -146,6 +146,7 @@ export const csPayment = {
   "paymentDetail.taxDocument.replacedBy": "Nahrazen daňovým dokladem {number}.",
   "paymentDetail.taxDocument.shareFailed": "Doklad se nepodařilo sdílet.",
   "paymentDetail.taxDocument.sharePdf": "Sdílet jako PDF",
+  "paymentDetail.taxDocument.sendingToEet": "Odesílám do EET…",
   "paymentDetail.taxDocument.title": "Doklad",
   "paymentDetail.taxDocument.two":
     "Tato platba má dva doklady. Oba platí tak, jak byly vystaveny. Nadbytečný zrušte.",

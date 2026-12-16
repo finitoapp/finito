@@ -1,5 +1,5 @@
 import type { OwnerId } from "@evolu/common"
-import { paymentDocumentQuestionQueries } from "@payky/app-shared/payment-documents"
+import { paymentDocumentsQueries } from "@payky/app-shared/payment-documents"
 import { claimedPaymentsByBillIdQuery } from "@payky/core/modules/bill/bill-coverage-queries"
 import type { BillId } from "@payky/core/modules/bill/bill-types"
 import { closingEntriesOfPaymentQuery } from "@payky/core/modules/closing/closing-queries"
@@ -40,7 +40,7 @@ export const paymentDetailQueries = (
   // Refunds and documents both read the payment's EET reversals.
   ...new Set([
     ...paymentRefundsQueries(paymentId),
-    ...paymentDocumentQuestionQueries(paymentId),
+    ...paymentDocumentsQueries(paymentId),
   ]),
   closingEntriesOfPaymentQuery(paymentId),
   // What it paid for, which the paid lines' card reads for any payment,

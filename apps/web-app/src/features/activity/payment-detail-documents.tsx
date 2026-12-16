@@ -13,6 +13,7 @@ import { devicesQuery } from "@payky/core/modules/device/device-queries"
 import {
   eetReversalsByPaymentIdQuery,
   eetSalesByPaymentIdQuery,
+  eetSettingsQuery,
 } from "@payky/core/modules/eet/eet-queries"
 import { establishmentQuery } from "@payky/core/modules/establishment/establishment-queries"
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
@@ -90,6 +91,8 @@ export function PaymentDetailDocuments({
   const [settings] = useEvoluQuery(settingsQuery).data
   const taxRates = useEvoluQuery(taxRatesQuery).data
   const devices = useEvoluQuery(devicesQuery).data
+  const eetPolicies = useEvoluQuery(methodPolicyChangesQuery("eet")).data
+  const [eet] = useEvoluQuery(eetSettingsQuery).data
   const seenDue = useSeenDueDocuments()
 
   const view = paymentDocumentsViewOf({
@@ -104,6 +107,10 @@ export function PaymentDetailDocuments({
       settings,
       taxRates,
     },
+    eet:
+      eet === undefined
+        ? undefined
+        : { enabledAt: eet.enabledAt, policies: eetPolicies },
     seenDueAt: seenDue.get(paymentId),
   })
   const owed = owedDocument(view)
@@ -331,7 +338,7 @@ export function IssuedDocumentText({
 }: {
   readonly issued: IssuedDocument
 }) {
-  const text = documentText(issued.content, issued.eetCode)
+  const text = documentText(issued.content, issued.eet)
 
   return (
     <>
@@ -441,7 +448,7 @@ export function IssuedDocumentText({
             text.total,
             ...text.belowTotal,
             ...(text.method === null ? [] : [text.method]),
-            ...(text.eetCode === null ? [] : [text.eetCode]),
+            ...(text.eet === null ? [] : [text.eet]),
           ].map((row) => (
             <DetailRow key={row.label} label={row.label} value={row.value} />
           ))}

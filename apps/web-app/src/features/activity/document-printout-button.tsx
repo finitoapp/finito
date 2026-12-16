@@ -5,6 +5,7 @@ import {
   documentPrintoutInTheApp,
   documentPrintoutInTheAppId,
 } from "@payky/app-shared/document-printout"
+import { useEetSending } from "@payky/app-shared/use-eet-sending"
 import { documentImageQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
 import { documentImageOf } from "@payky/core/modules/legal-entity/legal-entity-utils"
 import { documentPrintRows } from "@payky/core/modules/tax-document/tax-document-print-rows"
@@ -30,25 +31,31 @@ export function DocumentPrintoutButton({
 }) {
   const { t } = useTranslation()
   const [accountImage] = useEvoluQuery(documentImageQuery).data
+  const sending = useEetSending(issued.eet)
 
   if (Capacitor.isNativePlatform()) return null
 
   return (
     <Button
       variant="outline"
+      disabled={sending}
       onClick={() =>
         printInTheBrowser(
           documentPrintout(
             documentPrintRows(
               issued.content,
-              issued.eetCode,
+              issued.eet,
               documentImageOf(accountImage)
             )
           )
         )
       }
     >
-      {t("paymentDetail.taxDocument.printInBrowser")}
+      {t(
+        sending
+          ? "paymentDetail.taxDocument.sendingToEet"
+          : "paymentDetail.taxDocument.printInBrowser"
+      )}
     </Button>
   )
 }

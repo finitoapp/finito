@@ -83,7 +83,7 @@ const logo: PrintRaster = {
 
 const handOut = (content: TaxDocumentContent, image: PrintRaster | null) =>
   handOutDocumentPrintout(
-    documentPrintout(documentPrintRows(content, null, image)),
+    documentPrintout(documentPrintRows(content, { type: "none" }, image)),
     content.number
   )
 
@@ -153,7 +153,9 @@ describe("handOutDocumentPrintout on Android", () => {
         line(`Položka ${index + 1}`)
       ),
     })
-    const printout = documentPrintout(documentPrintRows(content, null, logo))
+    const printout = documentPrintout(
+      documentPrintRows(content, { type: "none" }, logo)
+    )
 
     await handOutDocumentPrintout(printout, content.number)
 
@@ -170,7 +172,7 @@ describe("handOutDocumentPrintout on Android", () => {
     await handOut(content, logo)
 
     expect(drawnRows(fake.printed[0]?.html)).toEqual(
-      documentPrintRows(content, null, logo).map((row) => {
+      documentPrintRows(content, { type: "none" }, logo).map((row) => {
         if (row.type === "image") return "[image]"
         return row.type === "separator" ? separatorLine.text : row.text
       })

@@ -53,6 +53,10 @@ rule read for this work asks a reprint to say that it is a copy.
   document holds (`tax-document/0015`).
 - The browser's print and the Android PDF are offered whatever this
   record's printer gate says (`tax-document/0021`).
+- A document EET reports offers Print only once EET confirmed it or is
+  out, at most 10 s after its issue, and then prints "EET: čeká na
+  potvrzení" in place of the code (`eet/0023`). The press still prints
+  nothing by itself.
 
 ## Enforced by
 

@@ -7,7 +7,11 @@ import {
 import { useNow } from "@payky/app-shared/use-now"
 import type { Permission } from "@payky/core/modules/access/access-types"
 import { devicesQuery } from "@payky/core/modules/device/device-queries"
-import { eetReversalByRefundIdQuery } from "@payky/core/modules/eet/eet-queries"
+import {
+  eetReversalByRefundIdQuery,
+  eetSalesByPaymentIdQuery,
+} from "@payky/core/modules/eet/eet-queries"
+import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import type { RefundId } from "@payky/core/modules/refund/refund-types"
 import { issueCorrectiveDocumentHere } from "@payky/core/modules/tax-document/tax-document-actions"
 import { refundCorrectionFactsQuery } from "@payky/core/modules/tax-document/tax-document-queries"
@@ -30,20 +34,24 @@ import { usePrintDocument } from "../shared/use-print-document.ts"
 import { IssuedDocumentText } from "./payment-detail-documents.tsx"
 
 export function RefundDetailDocuments({
+  paymentId,
   refundId,
 }: {
+  readonly paymentId: PaymentId
   readonly refundId: RefundId
 }) {
   const { t } = useTranslation()
   const account = useAtomValue(accountAtom)
   const [refund] = useEvoluQuery(refundCorrectionFactsQuery(refundId)).data
   const [reversal] = useEvoluQuery(eetReversalByRefundIdQuery(refundId)).data
+  const salesOfPayment = useEvoluQuery(eetSalesByPaymentIdQuery(paymentId)).data
   const devices = useEvoluQuery(devicesQuery).data
   const seenDue = useSeenDueDocuments()
   const documentPrint = usePrintDocument()
 
   const view = refundDocumentsViewOf({
     refund,
+    salesOfPayment,
     reversal,
     seenDueAt: seenDue.get(refundId),
   })

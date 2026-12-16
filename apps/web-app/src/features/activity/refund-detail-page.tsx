@@ -109,7 +109,7 @@ function RefundDetail({
     eetReversalByRefundIdQuery(refundId),
     paymentDetailQuery(paymentId),
     paymentNumberByPaymentIdQuery(paymentId),
-    ...refundDocumentsQueries(refundId),
+    ...refundDocumentsQueries(refundId, paymentId),
   ])
   const { t } = useTranslation()
   const locale = useLocale()
@@ -237,7 +237,7 @@ function RefundDetail({
         </Card>
       )}
 
-      <RefundDetailDocuments refundId={refundId} />
+      <RefundDetailDocuments paymentId={paymentId} refundId={refundId} />
 
       {reversal === undefined ? null : (
         <Card data-testid="refund-detail-eet">

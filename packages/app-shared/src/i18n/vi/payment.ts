@@ -154,6 +154,7 @@ export const viPayment = {
     "Đã được thay thế bằng chứng từ thuế {number}.",
   "paymentDetail.taxDocument.shareFailed": "Không thể chia sẻ chứng từ.",
   "paymentDetail.taxDocument.sharePdf": "Chia sẻ dạng PDF",
+  "paymentDetail.taxDocument.sendingToEet": "Đang gửi tới EET…",
   "paymentDetail.taxDocument.title": "Chứng từ",
   "paymentDetail.taxDocument.two":
     "Khoản thanh toán này có hai chứng từ. Cả hai đều có hiệu lực như đã phát hành. Hãy hủy chứng từ thừa.",

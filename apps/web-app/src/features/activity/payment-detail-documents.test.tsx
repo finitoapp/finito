@@ -35,6 +35,7 @@ import {
   testAccountDocumentFacts,
   testCorrectiveDocumentContent,
   testDocumentContent,
+  testEetReport,
   testFactsRowClaim,
   testIssuedDocumentRow,
   testNonPayerDocumentContent,
@@ -208,12 +209,12 @@ describe("PaymentDetailDocuments", () => {
         {
           accountTransactionId: testTransactionId("card"),
           extraFrom: null,
-          pok: "pok-of-the-settlement",
+          ...testEetReport({ pok: "pok-of-the-settlement" }),
         },
         {
           accountTransactionId: testTransactionId("transfer"),
           extraFrom: 0,
-          pok: "pok-of-extra-money",
+          ...testEetReport({ pok: "pok-of-extra-money" }),
         },
       ],
     })
@@ -371,10 +372,12 @@ describe("PaymentDetailDocuments", () => {
         {
           accountTransactionId: testTransactionId("card"),
           extraFrom: null,
-          pok: "pok-of-the-sale",
+          ...testEetReport({ pok: "pok-of-the-sale" }),
         },
       ],
-      reversals: [{ refundId, pok: "pok-of-the-reversal" }],
+      reversals: [
+        { ...testEetReport({ pok: "pok-of-the-reversal" }), refundId },
+      ],
     })
 
     expect(card.indexOf("Opravný daňový doklad")).toBeGreaterThan(
@@ -751,6 +754,8 @@ describe("PaymentDocumentMark", () => {
       taxDocumentsByPaymentIdQuery(paymentId)
     )
     if (tills === undefined) throw new Error("No document was issued.")
+    // Evolu writes `createdAt` by itself.
+    const { createdAt: _issuedAt, ...tillsColumns } = tills
     // The phone's own series, as if it issued the payment's document too.
     const phoneSeries = {
       codeIndex: NumberingCodeIndex(2),
@@ -764,7 +769,7 @@ describe("PaymentDocumentMark", () => {
     await runMutationWithCompletion((options) => {
       context.deps.evolu.upsert(
         "taxDocument",
-        { ...tills, ...phoneSeries, id: duplicate, deviceId: testPhone },
+        { ...tillsColumns, ...phoneSeries, id: duplicate, deviceId: testPhone },
         { ...options, owner: context.deps.evoluOwner }
       )
     })

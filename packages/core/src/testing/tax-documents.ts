@@ -1,4 +1,9 @@
-import { createIdFromString, sqliteFalse, sqliteTrue } from "@evolu/common"
+import {
+  createIdFromString,
+  DateIso,
+  sqliteFalse,
+  sqliteTrue,
+} from "@evolu/common"
 import { z } from "zod"
 
 import type { AccountTransactionId } from "../modules/account-transaction/account-transaction-types.ts"
@@ -36,6 +41,7 @@ import type {
 } from "../modules/tax-document/tax-document-types.ts"
 import {
   type AccountDocumentFacts,
+  type EetReportOfDocument,
   TaxDocumentContentJson,
 } from "../modules/tax-document/tax-document-utils.ts"
 import {
@@ -393,6 +399,23 @@ export const testCorrectiveDocumentContent = (
 export const testDocumentId = (number: string) =>
   createIdFromString<"TaxDocument">(number) as TaxDocumentId
 
+/**
+ * What a sale or a reversal says of its document: nothing sent yet unless
+ * `report` says otherwise.
+ */
+export const testEetReport = (
+  report: Partial<EetReportOfDocument> = {}
+): EetReportOfDocument => ({
+  pok: null,
+  unsupportedReason: null,
+  lastAttemptResult: null,
+  hadUnansweredAttempt: null,
+  ...report,
+})
+
+/** When `testIssuedDocumentRow` was issued: 09:05 in Prague. */
+export const testDocumentIssuedAt = DateIso.orThrow("2027-03-15T08:05:00.000Z")
+
 export const testIssuedDocumentRow = (
   content: TaxDocumentContent,
   deviceId: DeviceId = testTill,
@@ -400,10 +423,12 @@ export const testIssuedDocumentRow = (
     refundId = null,
     originalDocumentId = null,
     replacedDocumentId = null,
+    createdAt = testDocumentIssuedAt,
   }: {
     readonly refundId?: RefundId | null
     readonly originalDocumentId?: TaxDocumentId | null
     readonly replacedDocumentId?: TaxDocumentId | null
+    readonly createdAt?: DateIso
   } = {}
 ) => ({
   id: testDocumentId(content.number),
@@ -415,6 +440,7 @@ export const testIssuedDocumentRow = (
   refundId,
   originalDocumentId,
   replacedDocumentId,
+  createdAt,
 })
 
 export const testRefundCorrectionFactsRow = ({

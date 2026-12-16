@@ -1,9 +1,11 @@
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
+import { useEetSending } from "@payky/app-shared/use-eet-sending"
 import type {
   MethodGroup,
   MethodPolicy,
 } from "@payky/core/modules/method-policy/method-policy-types"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
+import type { IssuedDocument } from "@payky/core/modules/tax-document/tax-document-utils"
 import { useState } from "react"
 import { Text, YStack } from "tamagui"
 import { Button } from "../../components/ui/button.tsx"
@@ -23,10 +25,12 @@ import type {
 } from "../shared/document-question.ts"
 import { useAnswerDocumentQuestion } from "../shared/use-document-question.ts"
 import { usePaymentDocuments } from "../shared/use-payment-documents.ts"
-import { usePrintDocument } from "../shared/use-print-document.ts"
+import {
+  type DocumentPrint,
+  usePrintDocument,
+} from "../shared/use-print-document.ts"
 
 export function PaidDocument({ paymentId }: { readonly paymentId: PaymentId }) {
-  const { t } = useTranslation()
   const { view, notices, question } = usePaymentDocuments(paymentId)
   const documentPrint = usePrintDocument()
 
@@ -50,19 +54,42 @@ export function PaidDocument({ paymentId }: { readonly paymentId: PaymentId }) {
       ) : null}
       {view.type === "issued" && documentPrint !== null
         ? view.documents.map((issued) => (
-            <Button
+            <PaidDocumentPrint
               key={issued.id}
-              size="lg"
-              variant="outline"
-              h={48}
-              w="100%"
-              label={t("paymentDetail.taxDocument.print")}
-              pending={documentPrint.isPrinting}
-              onPress={() => void documentPrint.print(issued)}
+              issued={issued}
+              documentPrint={documentPrint}
             />
           ))
         : null}
     </>
+  )
+}
+
+/** Print of the paid document, held while it waits for EET (eet/0023). */
+function PaidDocumentPrint({
+  issued,
+  documentPrint,
+}: {
+  readonly issued: IssuedDocument
+  readonly documentPrint: DocumentPrint
+}) {
+  const { t } = useTranslation()
+  const sending = useEetSending(issued.eet)
+  return (
+    <Button
+      size="lg"
+      variant="outline"
+      h={48}
+      w="100%"
+      label={t(
+        sending
+          ? "paymentDetail.taxDocument.sendingToEet"
+          : "paymentDetail.taxDocument.print"
+      )}
+      disabled={sending}
+      pending={documentPrint.isPrinting}
+      onPress={() => void documentPrint.print(issued)}
+    />
   )
 }
 

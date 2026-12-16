@@ -72,6 +72,7 @@ export const taxDocumentsByPaymentIdQuery = cacheQuery((paymentId: PaymentId) =>
         "refundId",
         "originalDocumentId",
         "replacedDocumentId",
+        "createdAt",
       ])
       .where("paymentId", "=", paymentId)
       .where("isDeleted", "is not", sqliteTrue)
@@ -740,6 +741,7 @@ export const twiceCorrectedDocumentsQuery = createQuery((db) =>
       "refundId",
       "originalDocumentId",
       "replacedDocumentId",
+      "createdAt",
     ])
     .where("isDeleted", "is not", sqliteTrue)
     .where("paymentId", "is not", null)
@@ -863,6 +865,7 @@ export const documentsBesideDocumentQuery = cacheQuery(
           "refundId",
           "originalDocumentId",
           "replacedDocumentId",
+          "createdAt",
         ])
         .where(
           "paymentId",
@@ -946,6 +949,7 @@ const refundsWithCorrectionFacts = (db: AppDatabase) =>
             "taxDocument.refundId",
             "taxDocument.originalDocumentId",
             "taxDocument.replacedDocumentId",
+            "taxDocument.createdAt",
           ])
           .whereRef("taxDocument.paymentId", "=", "refund.paymentId")
           .where("taxDocument.isDeleted", "is not", sqliteTrue)

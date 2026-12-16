@@ -313,10 +313,24 @@ reported, and the extra money sales of earlier versions. Its tax document
 settlement and names that settlement's transaction in its frozen content.
 The document shows one POK, below its last row: the code of the sale with
 no `extraFrom` whose `accountTransactionId` is the document's settlement,
-once EET confirmed it (`documentEetCode`).
+once EET confirmed it (`saleDocumentEet`); a corrective document shows its
+refund's reversal's (`correctionEet`).
 
-- A document never waits for the code. It is issued without one and shows
-  the code as soon as the sale is confirmed, with nothing else changed.
+- A document is never issued later for the code. It is issued without one
+  and shows the code as soon as the sale is confirmed, with nothing else
+  changed.
+- Its print and its PDF wait for the code (eet/0023, `documentEet`): the
+  presses say "Sending to EET…" until the POK comes or EET is out — the
+  last attempt failed or was rejected, an attempt went unanswered, or
+  10 s (`EET_PRINT_WAIT_MS`) passed since the document's `createdAt` —
+  and enable themselves then. A document printed while EET is out prints
+  "EET: čeká na potvrzení" where "EET POK" goes; a later copy prints the
+  code. A rejected sale does not hold the print.
+- While the payment has no sale yet, the document waits only when EET is to
+  report the payment (`paymentEetDue`, as the EET job decides it); a
+  corrective document waits while its payment has a sale EET is sent. A
+  sale never sent (`unsupportedReason`) and a cancellation print at once,
+  with no EET row.
 - An extra money sale's code is never shown, and neither is the code of a
   sale that reports another transaction, also when an earlier claim of the
   payment syncs after the document was issued.

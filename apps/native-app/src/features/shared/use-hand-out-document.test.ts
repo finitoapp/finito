@@ -60,7 +60,7 @@ const issued: IssuedDocument = {
   id: createIdFromString<"TaxDocument">("document"),
   deviceId: createIdFromString<"Device">("till"),
   content: testDocumentContent(),
-  eetCode: null,
+  eet: { type: "none" },
 }
 
 beforeEach(() => {

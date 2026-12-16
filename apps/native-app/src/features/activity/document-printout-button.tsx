@@ -1,3 +1,4 @@
+import { useEetSending } from "@payky/app-shared/use-eet-sending"
 import type { IssuedDocument } from "@payky/core/modules/tax-document/tax-document-utils"
 import { Platform } from "react-native"
 import { Button } from "../../components/ui/button.tsx"
@@ -11,6 +12,7 @@ export function DocumentPrintoutButton({
 }) {
   const { t } = useTranslation()
   const documentHandOut = useHandOutDocument()
+  const sending = useEetSending(issued.eet)
 
   return (
     <Button
@@ -18,10 +20,13 @@ export function DocumentPrintoutButton({
       size="lg"
       variant="secondary"
       label={t(
-        Platform.OS === "web"
-          ? "paymentDetail.taxDocument.printInBrowser"
-          : "paymentDetail.taxDocument.sharePdf"
+        sending
+          ? "paymentDetail.taxDocument.sendingToEet"
+          : Platform.OS === "web"
+            ? "paymentDetail.taxDocument.printInBrowser"
+            : "paymentDetail.taxDocument.sharePdf"
       )}
+      disabled={sending}
       pending={documentHandOut.isHandingOut}
       onPress={() => void documentHandOut.handOut(issued)}
     />

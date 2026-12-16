@@ -169,7 +169,7 @@ function Documents() {
 
   const toRow = ({ row, content, indent }: ListedDocument): ActivityRowData => {
     const corrective = isCorrectiveDocument(content)
-    const text = documentText(content, null)
+    const text = documentText(content, { type: "none" })
     const kind = corrective
       ? t("activity.documents.corrects", { number: content.originalNumber })
       : text.heading

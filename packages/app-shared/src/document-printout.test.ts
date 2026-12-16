@@ -77,7 +77,7 @@ describe("documentPrintout", () => {
       testDocumentContent({
         lines: [{ ...line, name: "Polévka\tdne\ns domácím chlebem" }],
       }),
-      "b3a09b52-7c87-4014-a496-4c7a53cf9125-03",
+      { type: "confirmed", pok: "b3a09b52-7c87-4014-a496-4c7a53cf9125-03" },
       null
     )
 
@@ -88,7 +88,7 @@ describe("documentPrintout", () => {
   test("ends with the document's footer as the printer prints it", () => {
     const rows = documentPrintRows(
       testDocumentContent({ footer: "Děkujeme za návštěvu!\nWi-Fi: lipa" }),
-      "b3a09b52-7c87-4014-a496-4c7a53cf9125-03",
+      { type: "confirmed", pok: "b3a09b52-7c87-4014-a496-4c7a53cf9125-03" },
       null
     )
 
@@ -114,7 +114,7 @@ describe("documentPrintout", () => {
           },
         ],
       }),
-      null,
+      { type: "none" },
       null
     )
 
@@ -131,7 +131,7 @@ describe("documentPrintout", () => {
   test("draws an image first and the rows after it", () => {
     const rows = documentPrintRows(
       testDocumentContent(),
-      null,
+      { type: "none" },
       imageOfHeight(240)
     )
 

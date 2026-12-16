@@ -1,3 +1,4 @@
+import { useEetSending } from "@payky/app-shared/use-eet-sending"
 import {
   eetReversalsByPaymentIdQuery,
   eetSalesByPaymentIdQuery,
@@ -35,6 +36,7 @@ import { useTranslation } from "../../hooks/use-translation.ts"
 import type { ThemeColor } from "../../theme/themes.ts"
 import { fontSize, fontWeight, shape } from "../../theme/tokens.ts"
 import { ReceiptPreview } from "../shared/receipt-preview.tsx"
+import { usePaymentDocuments } from "../shared/use-payment-documents.ts"
 import { usePrintDocument } from "../shared/use-print-document.ts"
 import { DetailFooter } from "./detail-parts.tsx"
 import { DocumentPrintoutButton } from "./document-printout-button.tsx"
@@ -135,7 +137,14 @@ function IssuedDocumentDetail({
     paymentNumberByPaymentIdQuery(paymentId)
   ).data
   const documentPrint = usePrintDocument()
-  const issued = issuedDocumentOf(document, sales, reversals)
+  const { eetDue } = usePaymentDocuments(paymentId)
+  const issued = issuedDocumentOf({
+    document,
+    salesOfPayment: sales,
+    reversalsOfPayment: reversals,
+    eetDue,
+  })
+  const sending = useEetSending(issued?.eet ?? { type: "none" })
 
   if (issued === null) return <NotFound />
 
@@ -220,7 +229,7 @@ function IssuedDocumentDetail({
         )
       ),
   ]
-  const text = documentText(issued.content, null)
+  const text = documentText(issued.content, issued.eet)
 
   return (
     <Screen
@@ -231,7 +240,12 @@ function IssuedDocumentDetail({
               flex={1}
               size="lg"
               variant="secondary"
-              label={t("paymentDetail.taxDocument.print")}
+              label={t(
+                sending
+                  ? "paymentDetail.taxDocument.sendingToEet"
+                  : "paymentDetail.taxDocument.print"
+              )}
+              disabled={sending}
               pending={documentPrint.isPrinting}
               onPress={() => void documentPrint.print(issued)}
             />
@@ -267,7 +281,7 @@ function IssuedDocumentDetail({
         <ReceiptPreview
           rows={documentPrintRows(
             issued.content,
-            issued.eetCode,
+            issued.eet,
             documentImageOf(image)
           )}
         />

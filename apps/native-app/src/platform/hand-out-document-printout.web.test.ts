@@ -20,7 +20,7 @@ const logo: PrintRaster = {
 }
 
 const content = testDocumentContent()
-const rows = documentPrintRows(content, null, logo)
+const rows = documentPrintRows(content, { type: "none" }, logo)
 
 describe("handOutDocumentPrintout in the browser", () => {
   let printed: Array<Printed> = []

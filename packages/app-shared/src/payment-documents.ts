@@ -9,9 +9,14 @@ import {
   eetSalesByPaymentIdQuery,
   eetSettingsQuery,
 } from "@payky/core/modules/eet/eet-queries"
+import {
+  eetCoversPayment,
+  eetReportsPayment,
+} from "@payky/core/modules/eet/eet-utils"
 import { establishmentQuery } from "@payky/core/modules/establishment/establishment-queries"
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
 import { methodPolicyChangesQuery } from "@payky/core/modules/method-policy/method-policy-queries"
+import type { MethodPolicyChange } from "@payky/core/modules/method-policy/method-policy-utils"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import type { RefundId } from "@payky/core/modules/refund/refund-types"
 import type { Money } from "@payky/core/modules/shared/money"
@@ -47,7 +52,9 @@ import {
   type EetReversalOfPayment,
   type EetSaleOfPayment,
   offersIssueHere,
+  type PaymentDocumentFacts,
   type PaymentDocumentsView,
+  paymentDocumentDecision,
   type ReceiptReplacement,
   type TaxDocumentOfPayment,
   toPaymentDocumentFacts,
@@ -73,18 +80,39 @@ export const paymentDocumentsQueries = (paymentId: PaymentId) =>
     taxRatesQuery,
     devicesQuery,
     methodPolicyChangesQuery("document"),
-  ] as const
-
-/**
- * `paymentDocumentsQueries` and what Finito's question on a paid payment
- * reads besides (`documentQuestionOf`): the EET policies and settings.
- */
-export const paymentDocumentQuestionQueries = (paymentId: PaymentId) =>
-  [
-    ...paymentDocumentsQueries(paymentId),
+    // Whether EET is to report the payment (`paymentEetDue`), which Finito's
+    // question on a paid payment reads too (`documentQuestionOf`).
     methodPolicyChangesQuery("eet"),
     eetSettingsQuery,
   ] as const
+
+/** EET's settings and policy, as `paymentEetDue` reads them. */
+export interface PaymentEetFacts {
+  readonly enabledAt: TimestampMs | null
+  /** The EET policy's changes, `methodPolicyChangesQuery("eet")`. */
+  readonly policies: ReadonlyArray<MethodPolicyChange>
+}
+
+/**
+ * Whether EET is to report a payment whose document is issued, as the EET
+ * job decides it (`eetPaymentsToReportQuery`, `eetReportsPayment`): its
+ * document then waits for the sale's POK (eet/0023).
+ */
+export const paymentEetDue = (
+  facts: PaymentDocumentFacts,
+  eet: PaymentEetFacts | undefined
+): boolean =>
+  eet !== undefined &&
+  eetCoversPayment({
+    enabledAt: eet.enabledAt,
+    firstClaimedAt: facts.claims[0]?.claimedAt ?? null,
+  }) &&
+  eetReportsPayment({
+    document: paymentDocumentDecision(facts),
+    hasDocument: true,
+    eetPolicies: eet.policies,
+    input: facts.input,
+  })
 
 export const paymentDocumentsViewOf = ({
   documents,
@@ -92,6 +120,7 @@ export const paymentDocumentsViewOf = ({
   salesOfPayment,
   reversalsOfPayment,
   account,
+  eet,
   seenDueAt,
 }: {
   readonly documents: ReadonlyArray<TaxDocumentOfPayment>
@@ -99,17 +128,20 @@ export const paymentDocumentsViewOf = ({
   readonly salesOfPayment: ReadonlyArray<EetSaleOfPayment>
   readonly reversalsOfPayment: ReadonlyArray<EetReversalOfPayment>
   readonly account: AccountDocumentFacts
+  readonly eet: PaymentEetFacts | undefined
   readonly seenDueAt: TimestampMs | undefined
-}): PaymentDocumentsView =>
-  payment === undefined
-    ? { type: "none" }
-    : derivePaymentDocumentsView({
-        documents,
-        facts: toPaymentDocumentFacts(payment, account),
-        salesOfPayment,
-        reversalsOfPayment,
-        seenDueAt,
-      })
+}): PaymentDocumentsView => {
+  if (payment === undefined) return { type: "none" }
+  const facts = toPaymentDocumentFacts(payment, account)
+  return derivePaymentDocumentsView({
+    documents,
+    facts,
+    salesOfPayment,
+    reversalsOfPayment,
+    eetDue: paymentEetDue(facts, eet),
+    seenDueAt,
+  })
+}
 
 const namedHereOrOutsideTheApp = (
   notice: string,
@@ -282,19 +314,26 @@ const notIssuedYetNotice = ({
   return device === undefined ? t(keys.otherDevice) : t(keys.device, { device })
 }
 
-export const refundDocumentsQueries = (refundId: RefundId) =>
+export const refundDocumentsQueries = (
+  refundId: RefundId,
+  paymentId: PaymentId
+) =>
   [
     refundCorrectionFactsQuery(refundId),
     eetReversalByRefundIdQuery(refundId),
     devicesQuery,
+    // Whether the refund's reversal is due (`correctionEet`).
+    eetSalesByPaymentIdQuery(paymentId),
   ] as const
 
 export const refundDocumentsViewOf = ({
   refund,
+  salesOfPayment,
   reversal,
   seenDueAt,
 }: {
   readonly refund: RefundCorrectionFactsRow | undefined
+  readonly salesOfPayment: ReadonlyArray<EetSaleOfPayment>
   readonly reversal: EetReversalOfPayment | undefined
   readonly seenDueAt: TimestampMs | undefined
 }): RefundDocumentsView =>
@@ -302,6 +341,7 @@ export const refundDocumentsViewOf = ({
     ? { type: "none" }
     : deriveRefundDocumentsView({
         facts: toRefundCorrectionFacts(refund),
+        salesOfPayment,
         reversalsOfPayment: reversal === undefined ? [] : [reversal],
         seenDueAt,
       })

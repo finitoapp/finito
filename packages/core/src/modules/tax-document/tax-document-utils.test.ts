@@ -7,6 +7,8 @@ import {
   testCorrectiveDocumentContent,
   testDocumentContent,
   testDocumentId,
+  testDocumentIssuedAt,
+  testEetReport,
   testFactsRowClaim,
   testIssuedDocumentRow,
   testPaymentDocumentFactsRow,
@@ -39,16 +41,19 @@ import type {
   TaxDocumentInput,
 } from "./tax-document-types.ts"
 import {
+  correctionEet,
   countDocumentsStillWaiting,
   deriveIssueHereFromByPayment,
   derivePaymentDocumentMarks,
   derivePaymentDocumentState,
   derivePaymentDocumentsView,
-  documentEetCode,
+  documentEet,
+  documentEetAt,
   documentMarksAt,
   documentSeriesRanges,
   documentTotal,
   draftTaxDocumentReplacing,
+  EET_PRINT_WAIT_MS,
   issuedDocumentOf,
   issueHereFrom,
   itemsToName,
@@ -58,6 +63,7 @@ import {
   readSaleDocumentContent,
   registeredBuyer,
   reservesDocumentNumber,
+  saleDocumentEet,
   soleStandingReceiptWithoutBuyer,
   standingDocumentRows,
   summarizeDocumentsVat,
@@ -916,6 +922,7 @@ const view = (
     facts: keypadSale(),
     salesOfPayment: [],
     reversalsOfPayment: [],
+    eetDue: false,
     seenDueAt: undefined,
     ...input,
   })
@@ -935,7 +942,7 @@ describe("derivePaymentDocumentsView", () => {
         {
           deviceId: testTill,
           content: { number: "K7QM-2027-000042" },
-          eetCode: null,
+          eet: { type: "none" },
         },
       ],
       moneyWithoutDocument: 0,
@@ -1091,9 +1098,9 @@ describe("derivePaymentDocumentsView", () => {
     )
     const sales = [
       {
+        ...testEetReport({ pok: "pok-of-the-sale" }),
         accountTransactionId: testTransactionId("card"),
         extraFrom: null,
-        pok: "pok-of-the-sale",
       },
     ]
 
@@ -1104,7 +1111,7 @@ describe("derivePaymentDocumentsView", () => {
       documents: [
         {
           content: { number: "K7QM-2027-000042" },
-          eetCode: "pok-of-the-sale",
+          eet: { type: "confirmed", pok: "pok-of-the-sale" },
           corrections: [
             {
               deviceId: testPhone,
@@ -1112,7 +1119,7 @@ describe("derivePaymentDocumentsView", () => {
                 kind: "correctiveTaxDocument",
                 number: "K7QM-2027-000045",
               },
-              eetCode: null,
+              eet: { type: "sending" },
             },
           ],
         },
@@ -1125,11 +1132,20 @@ describe("derivePaymentDocumentsView", () => {
         documents: [payersDocument, correction],
         salesOfPayment: sales,
         reversalsOfPayment: [
-          { refundId: croissantRefund, pok: "pok-of-the-reversal" },
+          {
+            ...testEetReport({ pok: "pok-of-the-reversal" }),
+            refundId: croissantRefund,
+          },
         ],
       })
     ).toMatchObject({
-      documents: [{ corrections: [{ eetCode: "pok-of-the-reversal" }] }],
+      documents: [
+        {
+          corrections: [
+            { eet: { type: "confirmed", pok: "pok-of-the-reversal" } },
+          ],
+        },
+      ],
     })
   })
 
@@ -1169,7 +1185,7 @@ describe("derivePaymentDocumentsView", () => {
           corrections: [
             {
               content: { number: "B2XR-2027-000008", reason: "duplicate" },
-              eetCode: null,
+              eet: { type: "none" },
             },
           ],
         },
@@ -1437,7 +1453,9 @@ describe("standingDocumentRows", () => {
     expect(
       content === null
         ? []
-        : documentText(content, null).facts.map((fact) => fact.label)
+        : documentText(content, { type: "none" }).facts.map(
+            (fact) => fact.label
+          )
     ).toEqual(["Číslo", "Vystaveno"])
   })
 })
@@ -1776,32 +1794,148 @@ describe("surplusCorrectionIds", () => {
   })
 })
 
-describe("documentEetCode", () => {
+describe("documentEet", () => {
+  const issuedAt = TimestampMs(Date.parse(testDocumentIssuedAt))
+  const sending = {
+    type: "sending",
+    printableAt: TimestampMs(issuedAt + EET_PRINT_WAIT_MS),
+  } as const
+
+  test("is the POK once EET confirmed the sale or the reversal", () => {
+    expect(
+      documentEet({
+        issuedAt,
+        report: testEetReport({ pok: "pok-1" }),
+        reported: true,
+      })
+    ).toEqual({ type: "confirmed", pok: "pok-1" })
+  })
+
+  test("is sending until 10 s after the document was issued, while nothing says EET is out", () => {
+    expect(
+      documentEet({ issuedAt, report: testEetReport(), reported: true })
+    ).toEqual(sending)
+    expect(
+      documentEet({ issuedAt, report: undefined, reported: true })
+    ).toEqual(sending)
+    expect(
+      documentEetAt(sending, new Date(issuedAt + EET_PRINT_WAIT_MS - 1))
+    ).toEqual(sending)
+    expect(
+      documentEetAt(sending, new Date(issuedAt + EET_PRINT_WAIT_MS))
+    ).toEqual({ type: "waiting" })
+  })
+
+  test.each([
+    {
+      name: "a failed attempt to retry",
+      report: { lastAttemptResult: "retry" },
+    },
+    {
+      name: "a sale EET rejected",
+      report: { lastAttemptResult: "rejected" },
+    },
+    {
+      name: "an unanswered attempt",
+      report: { hadUnansweredAttempt: sqliteTrue },
+    },
+  ] as const)("is waiting at once after $name", ({ report }) => {
+    expect(
+      documentEet({ issuedAt, report: testEetReport(report), reported: true })
+    ).toEqual({ type: "waiting" })
+  })
+
+  test("is none for a document EET does not report, and for a sale EET never sends", () => {
+    expect(
+      documentEet({ issuedAt, report: undefined, reported: false })
+    ).toEqual({ type: "none" })
+    expect(
+      documentEet({
+        issuedAt,
+        report: testEetReport({ unsupportedReason: "beforeProductionStart" }),
+        reported: true,
+      })
+    ).toEqual({ type: "none" })
+  })
+})
+
+describe("saleDocumentEet", () => {
+  const row = testIssuedDocumentRow(testDocumentContent())
   const document = testDocumentContent()
   const sale = (
     settledBy: string | null,
     pok: string | null,
     extraFrom: number | null = null
   ) => ({
+    ...testEetReport({ pok }),
     accountTransactionId:
       settledBy === null ? null : testTransactionId(settledBy),
     extraFrom,
-    pok,
   })
 
   test("is the code of the sale that reports the document's settlement, once EET confirmed it", () => {
-    expect(documentEetCode(document, [sale("card", null)])).toBeNull()
-    expect(documentEetCode(document, [sale("card", "pok-1")])).toBe("pok-1")
+    expect(
+      saleDocumentEet(row, document, [sale("card", null)], true)
+    ).toMatchObject({ type: "sending" })
+    expect(
+      saleDocumentEet(row, document, [sale("card", "pok-1")], true)
+    ).toEqual({ type: "confirmed", pok: "pok-1" })
   })
 
   test("is never the code of an extra money sale or of another settlement's sale", () => {
     expect(
-      documentEetCode(document, [
-        sale("card", "pok-extra", 0),
-        sale("earlier-claim", "pok-earlier"),
-        sale(null, "pok-unnamed"),
+      saleDocumentEet(
+        row,
+        document,
+        [
+          sale("card", "pok-extra", 0),
+          sale("earlier-claim", "pok-earlier"),
+          sale(null, "pok-unnamed"),
+        ],
+        true
+      )
+    ).toEqual({ type: "none" })
+  })
+
+  test("waits for a sale not created yet only while EET is to report the payment", () => {
+    expect(saleDocumentEet(row, document, [], true)).toMatchObject({
+      type: "sending",
+    })
+    expect(saleDocumentEet(row, document, [], false)).toEqual({ type: "none" })
+  })
+})
+
+describe("correctionEet", () => {
+  const refundId = createIdFromString<"Refund">("refund") as RefundId
+  const correction = testIssuedDocumentRow(
+    testCorrectiveDocumentContent(),
+    testPhone,
+    { refundId }
+  )
+  const sales = [
+    {
+      ...testEetReport({ pok: "pok-sale" }),
+      accountTransactionId: testTransactionId("card"),
+      extraFrom: null,
+    },
+  ]
+
+  test("is its refund's reversal, due while the payment has a sale EET is sent", () => {
+    expect(correctionEet(correction, sales, [])).toMatchObject({
+      type: "sending",
+    })
+    expect(
+      correctionEet(correction, sales, [
+        { ...testEetReport({ pok: "pok-reversal" }), refundId },
       ])
-    ).toBeNull()
+    ).toEqual({ type: "confirmed", pok: "pok-reversal" })
+    expect(correctionEet(correction, [], [])).toEqual({ type: "none" })
+  })
+
+  test("is none for a cancellation, which has no refund to reverse", () => {
+    expect(correctionEet({ ...correction, refundId: null }, sales, [])).toEqual(
+      { type: "none" }
+    )
   })
 })
 
@@ -1809,37 +1943,36 @@ describe("issuedDocumentOf", () => {
   const refundId = createIdFromString<"Refund">("refund") as RefundId
   const sales = [
     {
+      ...testEetReport({ pok: "pok-sale" }),
       accountTransactionId: testTransactionId("card"),
       extraFrom: null,
-      pok: "pok-sale",
     },
   ]
-  const reversals = [{ refundId, pok: "pok-reversal" }]
+  const reversals = [{ ...testEetReport({ pok: "pok-reversal" }), refundId }]
+  const of = (document: Parameters<typeof issuedDocumentOf>[0]["document"]) =>
+    issuedDocumentOf({
+      document,
+      salesOfPayment: sales,
+      reversalsOfPayment: reversals,
+      eetDue: true,
+    })
 
   test("reads a sale under its sale's code and a correction under its refund's reversal", () => {
-    expect(issuedDocumentOf(payersDocument, sales, reversals)).toMatchObject({
+    expect(of(payersDocument)).toMatchObject({
       id: payersDocument.id,
-      eetCode: "pok-sale",
+      eet: { type: "confirmed", pok: "pok-sale" },
     })
     expect(
-      issuedDocumentOf(
+      of(
         testIssuedDocumentRow(testCorrectiveDocumentContent(), testPhone, {
           refundId,
-        }),
-        sales,
-        reversals
+        })
       )
-    ).toMatchObject({ eetCode: "pok-reversal" })
+    ).toMatchObject({ eet: { type: "confirmed", pok: "pok-reversal" } })
   })
 
   test("is null for a content this version cannot read", () => {
-    expect(
-      issuedDocumentOf(
-        { ...payersDocument, contentJson: "{" },
-        sales,
-        reversals
-      )
-    ).toBeNull()
+    expect(of({ ...payersDocument, contentJson: "{" })).toBeNull()
   })
 })
 
@@ -2067,8 +2200,8 @@ describe("readDocumentContent", () => {
     expect(readDocumentContent(JSON.stringify(sale))).toEqual(sale)
     expect(readDocumentContent(JSON.stringify(correction))).toEqual(correction)
     expect(
-      documentText(sale, null).footer.length +
-        documentText(correction, null).footer.length
+      documentText(sale, { type: "none" }).footer.length +
+        documentText(correction, { type: "none" }).footer.length
     ).toBe(0)
   })
 

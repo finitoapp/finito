@@ -1,6 +1,6 @@
 # EET sends the document number
 
-Status: Phases 1–2 (and their part of Phase 4) implemented on feat/eet-document-number; Phase 3 not yet. Base: `origin/main` (ac794493), which carries
+Status: Phases 1–3 (and Phase 4: tax-document/0031, eet/0022, eet/0023, `docs/eet.md`) implemented on feat/eet-document-number. Still to do: the device measurement in Phase 3 (settlement → reservation → sale created → first attempt). Base: `origin/main` (ac794493), which carries
 the document issuing policy (tax-document/0027–0030, eet/0019–0021).
 
 ## Goal

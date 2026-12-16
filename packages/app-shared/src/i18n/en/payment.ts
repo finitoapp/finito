@@ -148,6 +148,7 @@ export const enPayment = {
   "paymentDetail.taxDocument.replacedBy": "Replaced by tax document {number}.",
   "paymentDetail.taxDocument.shareFailed": "The document could not be shared.",
   "paymentDetail.taxDocument.sharePdf": "Share as PDF",
+  "paymentDetail.taxDocument.sendingToEet": "Sending to EET…",
   "paymentDetail.taxDocument.title": "Document",
   "paymentDetail.taxDocument.two":
     "This payment has two documents. Both stand as issued. Cancel the surplus one.",

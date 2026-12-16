@@ -148,6 +148,7 @@ export const skPayment = {
     "Nahradený daňovým dokladom {number}.",
   "paymentDetail.taxDocument.shareFailed": "Doklad sa nepodarilo zdieľať.",
   "paymentDetail.taxDocument.sharePdf": "Zdieľať ako PDF",
+  "paymentDetail.taxDocument.sendingToEet": "Odosielam do EET…",
   "paymentDetail.taxDocument.title": "Doklad",
   "paymentDetail.taxDocument.two":
     "Táto platba má dva doklady. Oba platia tak, ako boli vystavené. Nadbytočný zrušte.",

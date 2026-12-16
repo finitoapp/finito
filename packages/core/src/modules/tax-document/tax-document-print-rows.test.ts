@@ -14,6 +14,7 @@ import type { PrintRaster } from "../shared/print-raster.ts"
 import type { PrintRow } from "../shared/print-rows.ts"
 import { documentPrintRows } from "./tax-document-print-rows.ts"
 import type { DocumentLine, TaxDocumentContent } from "./tax-document-types.ts"
+import type { DocumentEet } from "./tax-document-utils.ts"
 
 const asPrinted = (row: PrintRow): string => {
   if (row.type === "image") {
@@ -26,12 +27,14 @@ const asPrinted = (row: PrintRow): string => {
     : row.text
 }
 
+const noEet: DocumentEet = { type: "none" }
+const confirmed = (pok: string): DocumentEet => ({ type: "confirmed", pok })
+
 const printed = (
   document: TaxDocumentContent,
-  eetCode: string | null = null,
+  eet: DocumentEet = noEet,
   accountImage: PrintRaster | null = null
-) =>
-  documentPrintRows(document, eetCode, accountImage).map(asPrinted).join("\n")
+) => documentPrintRows(document, eet, accountImage).map(asPrinted).join("\n")
 
 const weightOf = (row: PrintRow): "plain" | "strong" | "large" => {
   if (row.type !== "text") {
@@ -45,9 +48,9 @@ const weightOf = (row: PrintRow): "plain" | "strong" | "large" => {
 
 const rowsThatStandOut = (
   document: TaxDocumentContent,
-  eetCode: string | null = null
+  eet: DocumentEet = noEet
 ) =>
-  documentPrintRows(document, eetCode, null)
+  documentPrintRows(document, eet, null)
     .filter((row) => weightOf(row) !== "plain")
     .map((row) => ({ weight: weightOf(row), row: asPrinted(row) }))
 
@@ -450,7 +453,7 @@ describe("documentPrintRows", () => {
     expect(
       printed(
         paidByTransferTheNextDay,
-        "b3a09b52-7c87-4014-a496-4c7a53cf9125-03"
+        confirmed("b3a09b52-7c87-4014-a496-4c7a53cf9125-03")
       )
     ).toBe(`         Kavárna U Lípy
        Lípa Gastro s.r.o.
@@ -741,7 +744,7 @@ Platba: kartou`)
     expect(
       rowsThatStandOut(
         paidByTransferTheNextDay,
-        "b3a09b52-7c87-4014-a496-4c7a53cf9125-03"
+        confirmed("b3a09b52-7c87-4014-a496-4c7a53cf9125-03")
       )
     ).toEqual([
       { weight: "large", row: "         Kavárna U Lípy" },
@@ -1087,7 +1090,7 @@ Vráceno: jinak`)
     for (const sample of samples) {
       for (const row of documentPrintRows(
         sample,
-        "b3a09b52-7c87-4014-a496-4c7a53cf9125-03",
+        confirmed("b3a09b52-7c87-4014-a496-4c7a53cf9125-03"),
         null
       )) {
         expect(asPrinted(row).length).toBeLessThanOrEqual(RECEIPT_LINE_WIDTH)
@@ -1100,7 +1103,7 @@ Vráceno: jinak`)
       for (const sample of samples) {
         for (const row of documentPrintRows(
           sample,
-          "b3a09b52-7c87-4014-a496-4c7a53cf9125-03",
+          confirmed("b3a09b52-7c87-4014-a496-4c7a53cf9125-03"),
           null
         )) {
           expect(toPrinterText(asPrinted(row), charset)).not.toContain("?")
@@ -1110,7 +1113,7 @@ Vráceno: jinak`)
   })
 
   test("without diacritics the letters fold and every number prints as issued", () => {
-    const rows = documentPrintRows(paidByTransferTheNextDay, null, null).map(
+    const rows = documentPrintRows(paidByTransferTheNextDay, noEet, null).map(
       (row) => toPrinterText(asPrinted(row), "plain")
     )
 
@@ -1121,15 +1124,37 @@ Vráceno: jinak`)
   })
 
   test("the EET code adds its separator, its label and its two rows, and changes nothing else", () => {
-    const without = documentPrintRows(paidInCash, null, null)
+    const without = documentPrintRows(paidInCash, noEet, null)
     const withCode = documentPrintRows(
       paidInCash,
-      "b3a09b52-7c87-4014-a496-4c7a53cf9125-03",
+      confirmed("b3a09b52-7c87-4014-a496-4c7a53cf9125-03"),
       null
     )
 
     expect(withCode.slice(0, without.length)).toEqual(without)
     expect(withCode.slice(without.length).map(asPrinted)).toEqual([
+      "--------------------------------",
+      "EET POK:",
+      "b3a09b52-7c87-4014-a496-",
+      "4c7a53cf9125-03",
+    ])
+  })
+
+  test("a document EET has not confirmed prints EET: čeká na potvrzení where the code goes, on one row, and a later copy prints the code", () => {
+    const without = documentPrintRows(paidInCash, noEet, null)
+    const waiting = documentPrintRows(paidInCash, { type: "waiting" }, null)
+    const later = documentPrintRows(
+      paidInCash,
+      confirmed("b3a09b52-7c87-4014-a496-4c7a53cf9125-03"),
+      null
+    )
+
+    expect(waiting.slice(0, without.length)).toEqual(without)
+    expect(waiting.slice(without.length).map(asPrinted)).toEqual([
+      "--------------------------------",
+      "EET: čeká na potvrzení",
+    ])
+    expect(later.slice(without.length).map(asPrinted)).toEqual([
       "--------------------------------",
       "EET POK:",
       "b3a09b52-7c87-4014-a496-",
@@ -1143,8 +1168,12 @@ Vráceno: jinak`)
       [paidInCash, paidInCashWithAFooter],
       [croissantRefunded, croissantRefundedWithAFooter],
     ] as const) {
-      const rows = documentPrintRows(without, eetCode, null)
-      const withFooterRows = documentPrintRows(withFooter, eetCode, null)
+      const rows = documentPrintRows(without, confirmed(eetCode), null)
+      const withFooterRows = documentPrintRows(
+        withFooter,
+        confirmed(eetCode),
+        null
+      )
 
       expect(withFooterRows.slice(0, rows.length)).toEqual(rows)
       expect(withFooterRows.slice(rows.length).map(asPrinted)).toEqual([
@@ -1289,8 +1318,8 @@ Croissant
 
   test("a difference of 45 Kč back prints as -45,00 in every printer characters option", () => {
     for (const charset of receiptPrinterCharsets) {
-      const rows = documentPrintRows(croissantRefunded, null, null).map((row) =>
-        toPrinterText(asPrinted(row), charset)
+      const rows = documentPrintRows(croissantRefunded, noEet, null).map(
+        (row) => toPrinterText(asPrinted(row), charset)
       )
 
       expect(rows).toContain("  -1 x 45,00  DPH 12 %    -45,00")
@@ -1299,12 +1328,12 @@ Croissant
   })
 
   test("an account's image heads the print, and the whole seller follows it as text", () => {
-    expect(documentPrintRows(paidByTransferTheNextDay, null, logo)).toEqual([
+    expect(documentPrintRows(paidByTransferTheNextDay, noEet, logo)).toEqual([
       { type: "image", raster: logo },
-      ...documentPrintRows(paidByTransferTheNextDay, null, null),
+      ...documentPrintRows(paidByTransferTheNextDay, noEet, null),
     ])
     expect(
-      printed(paidByTransferTheNextDay, null, logo).split("\n").slice(0, 5)
+      printed(paidByTransferTheNextDay, noEet, logo).split("\n").slice(0, 5)
     ).toEqual([
       "[image 200 x 100]",
       "         Kavárna U Lípy",
@@ -1316,10 +1345,10 @@ Croissant
 
   test("a document printed again after the image was replaced starts with the new image, and every row stays as issued", () => {
     const eetCode = "b3a09b52-7c87-4014-a496-4c7a53cf9125-03"
-    const firstPrint = documentPrintRows(paidInCash, eetCode, logo)
+    const firstPrint = documentPrintRows(paidInCash, confirmed(eetCode), logo)
     const printAfterTheReplacement = documentPrintRows(
       paidInCash,
-      eetCode,
+      confirmed(eetCode),
       replacedLogo
     )
 

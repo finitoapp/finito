@@ -76,6 +76,8 @@ iframe is printed. The web view of a Capacitor shell has no print.
   new record changes how its size is set.
 - A document issued on Payky's Android shell has no way out of the app
   until one is built for it.
+- The way out waits, as Print does, until EET confirmed a document it
+  reports or is out (`eet/0023`).
 
 ## Enforced by
 

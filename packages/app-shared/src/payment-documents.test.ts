@@ -6,8 +6,16 @@ import { TimestampMs } from "@payky/core/modules/shared/schema"
 import type { RefundDocumentsView } from "@payky/core/modules/tax-document/tax-document-correction-utils"
 import type { ItemNaming } from "@payky/core/modules/tax-document/tax-document-line-utils"
 import type { TaxDocumentId } from "@payky/core/modules/tax-document/tax-document-types"
-import type { PaymentDocumentsView } from "@payky/core/modules/tax-document/tax-document-utils"
+import {
+  type PaymentDocumentsView,
+  toPaymentDocumentFacts,
+} from "@payky/core/modules/tax-document/tax-document-utils"
 import type { TaxRateId } from "@payky/core/modules/tax-rate/tax-rate-types"
+import {
+  testAccountDocumentFacts,
+  testPaymentDocumentFactsRow,
+  testPolicyChanges,
+} from "@payky/core/testing/tax-documents"
 import { describe, expect, test } from "vitest"
 import { paykyBrand } from "./brand.ts"
 import { formatMoney } from "./format-money.ts"
@@ -18,6 +26,7 @@ import {
   documentInputRefusal,
   namedItemsRefusal,
   paymentDocumentNotices,
+  paymentEetDue,
   pressBehindPermission,
   refundDocumentNotices,
   replaceReceiptRefusal,
@@ -530,5 +539,31 @@ describe("refundDocumentNotices", () => {
       })
     ).toEqual([])
     expect(refundNotices({ type: "none" })).toEqual([])
+  })
+})
+
+describe("paymentEetDue", () => {
+  const facts = toPaymentDocumentFacts(
+    testPaymentDocumentFactsRow(),
+    testAccountDocumentFacts()
+  )
+  const eet = (policy: "always" | "never", enabledAt = TimestampMs(0)) => ({
+    enabledAt,
+    policies: testPolicyChanges([{ group: "all", policy }]),
+  })
+
+  test("is due for a payment EET covers and its group's policy reports, as the EET job decides it", () => {
+    expect(paymentEetDue(facts, eet("always"))).toBe(true)
+  })
+
+  test("is not due while EET is off, for a payment before EET was switched on, or a group EET never reports", () => {
+    expect(paymentEetDue(facts, undefined)).toBe(false)
+    expect(paymentEetDue(facts, { ...eet("always"), enabledAt: null })).toBe(
+      false
+    )
+    expect(
+      paymentEetDue(facts, eet("always", TimestampMs(Number.MAX_SAFE_INTEGER)))
+    ).toBe(false)
+    expect(paymentEetDue(facts, eet("never"))).toBe(false)
   })
 })

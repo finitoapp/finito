@@ -1977,6 +1977,7 @@ const documentsViewOf = async (
     ),
     salesOfPayment: [],
     reversalsOfPayment: [],
+    eetDue: false,
     seenDueAt: undefined,
   })
 }

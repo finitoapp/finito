@@ -49,7 +49,7 @@ export function usePrintDocument(): DocumentPrint | null {
             charset: printer.charset,
             rows: documentPrintRows(
               issued.content,
-              issued.eetCode,
+              issued.eet,
               documentImageOf(accountImage)
             ),
           },
