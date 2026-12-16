@@ -3,6 +3,7 @@ import {
   type InferRow,
   type KyselyNotNull,
   kyselySql,
+  type SqliteBoolean,
   sqliteTrue,
 } from "@evolu/common"
 import type { ExpressionBuilder, Kysely, SqlBool } from "kysely"
@@ -260,6 +261,18 @@ const paymentsWithDocumentFacts = (db: AppDatabase) =>
     ])
     .select((expression) => [
       claimsOfPayment(expression).as("claims"),
+      // A sale EET reported for it, which commits it to a document
+      // (`paymentDocumentDecision`, tax-document/0029): an index seek per payment.
+      expression
+        .exists(
+          expression
+            .selectFrom("eetSale")
+            .select("eetSale.id")
+            .whereRef("eetSale.paymentId", "=", "payment.id")
+            .where("eetSale.extraFrom", "is", null)
+        )
+        .$castTo<SqliteBoolean>()
+        .as("eetReported"),
       evoluJsonArrayFrom(
         expression
           .selectFrom("paymentLine")
@@ -647,6 +660,8 @@ export const taxDocumentTriggerQuery = createQuery((db) =>
       >`(select max("updatedAt") from "reconciliationClaim")`.as(
         "claimUpdatedAt"
       ),
+      // A synced sale can change the decision without a new claim or answer.
+      kyselySql<number>`(select count(*) from "eetSale")`.as("eetSaleCount"),
       kyselySql<number>`(select count(*) from "taxDocument")`.as(
         "documentCount"
       ),

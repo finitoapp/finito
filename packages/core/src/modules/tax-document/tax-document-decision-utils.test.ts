@@ -1,12 +1,21 @@
 import { describe, expect, test } from "vitest"
-import { testPolicyChanges } from "../../testing/tax-documents.ts"
+import {
+  testPhone,
+  testPolicyChanges,
+  testStandardRate,
+  testTill,
+} from "../../testing/tax-documents.ts"
 import type { MethodPolicy } from "../method-policy/method-policy-types.ts"
 import { TimestampMs } from "../shared/schema.ts"
 import {
   asksNextTime,
+  type DocumentDecision,
   documentDecision,
+  documentInputToWrite,
   eetDecision,
+  type GivenInput,
 } from "./tax-document-decision-utils.ts"
+import type { TaxDocumentInput } from "./tax-document-types.ts"
 
 const settledAt = TimestampMs(2_000)
 const card = (policy: MethodPolicy, from = 0) =>
@@ -82,5 +91,104 @@ describe("eetDecision", () => {
     expect(decide(card("never"))).toBe("skip")
     expect(decide(card("never"), "yes")).toBe("report")
     expect(decide([], "no")).toBe("skip")
+  })
+})
+
+describe("documentInputToWrite", () => {
+  const now = TimestampMs(9_000)
+  const write = (
+    given: GivenInput,
+    decision: DocumentDecision | null,
+    input: TaxDocumentInput | null = null,
+    owner = testPhone
+  ) =>
+    documentInputToWrite({
+      given,
+      input,
+      decided: decision === null ? null : { decision, owner },
+      deviceId: testTill,
+      now,
+    })
+  const earlier: TaxDocumentInput = {
+    deviceId: testPhone,
+    givenAt: TimestampMs(1_000),
+    lineRates: [{ itemId: null, taxRateId: testStandardRate }],
+    buyer: "none",
+  }
+
+  test("a no answers only an undecided payment (tax-document/0030)", () => {
+    for (const decision of [null, "issue", "declined"] as const) {
+      expect(write({ issue: "no" }, decision)).toEqual({ type: "none" })
+      expect(write({ issue: "no", eet: "no" }, decision, earlier)).toEqual({
+        type: "none",
+      })
+    }
+    expect(write({ issue: "no" }, "undecided", earlier)).toEqual({
+      type: "input",
+      input: { ...earlier, issue: "no", deviceId: testTill, givenAt: now },
+    })
+  })
+
+  test("a yes to a payment that gets a document anyway keeps only a first EET answer and its owner (tax-document/0028, 0030)", () => {
+    expect(write({ issue: "yes" }, "issue", earlier)).toEqual({ type: "none" })
+    expect(write({ issue: "yes", eet: "yes" }, "issue", earlier)).toEqual({
+      type: "eetAnswer",
+      input: { ...earlier, eet: "yes", eetGivenAt: now },
+    })
+    // Without a row the decided owner, or else this device, holds it.
+    expect(write({ issue: "yes", eet: "no" }, "issue")).toEqual({
+      type: "eetAnswer",
+      input: { lineRates: [], deviceId: testPhone, eet: "no", eetGivenAt: now },
+    })
+    expect(
+      documentInputToWrite({
+        given: { issue: "yes", eet: "no" },
+        input: null,
+        decided: { decision: "issue", owner: null },
+        deviceId: testTill,
+        now,
+      })
+    ).toMatchObject({ type: "eetAnswer", input: { deviceId: testTill } })
+    expect(
+      write({ issue: "yes", eet: "yes" }, "issue", { ...earlier, eet: "no" })
+    ).toEqual({ type: "none" })
+  })
+
+  test("any other answer or input moves the row to this device, an EET answer given already staying", () => {
+    for (const decision of [null, "undecided", "declined"] as const) {
+      expect(write({ issue: "yes", eet: "yes" }, decision, earlier)).toEqual({
+        type: "input",
+        input: {
+          ...earlier,
+          issue: "yes",
+          eet: "yes",
+          deviceId: testTill,
+          givenAt: now,
+        },
+      })
+    }
+    expect(
+      write({ issue: "yes", eet: "yes" }, "undecided", {
+        ...earlier,
+        eet: "no",
+        eetGivenAt: TimestampMs(2_000),
+      })
+    ).toMatchObject({ type: "input", input: { eet: "no", eetGivenAt: 2_000 } })
+    // Lines, a buyer or named items move it even when a document is decided.
+    const buyer = { name: "Kavárna", address: "Praha", vatNumber: null }
+    expect(write({ buyer, lineRates: [] }, "issue", earlier)).toEqual({
+      type: "input",
+      input: {
+        ...earlier,
+        buyer,
+        lineRates: [],
+        deviceId: testTill,
+        givenAt: now,
+      },
+    })
+    expect(write({ buyer: "none" }, null)).toEqual({
+      type: "input",
+      input: { lineRates: [], buyer: "none", deviceId: testTill, givenAt: now },
+    })
   })
 })

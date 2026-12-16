@@ -1,3 +1,4 @@
+import type { DeviceId } from "../device/device-types.ts"
 import type { MethodGroup } from "../method-policy/method-policy-types.ts"
 import {
   currentMethodPolicies,
@@ -65,3 +66,74 @@ export const asksNextTime = (
   changes: ReadonlyArray<MethodPolicyChange>,
   group: MethodGroup
 ): boolean => currentMethodPolicies(changes)[group] === undefined
+
+/** What staff give for a payment's document, merged into its input row. */
+export type GivenInput = Partial<
+  Pick<TaxDocumentInput, "lineRates" | "buyer" | "namedItems" | "issue" | "eet">
+>
+
+/**
+ * What giving `given` writes over a payment's input row as it is now:
+ * - `none`: nothing. A no answers only an undecided payment, and a yes to a
+ *   payment that gets a document anyway brings no EET answer to keep
+ *   (tax-document/0030).
+ * - `eetAnswer`: only the EET answer of a payment that gets a document
+ *   anyway, under its own `eetGivenAt`, keeping its owner and `givenAt`;
+ *   it issues nothing (tax-document/0028).
+ * - `input`: the row the answering device owns, its document issued in the
+ *   same batch when it is due here.
+ *
+ * An EET answer given already stays either way (tax-document/0030).
+ */
+export type DocumentInputWrite =
+  | { readonly type: "none" }
+  | { readonly type: "eetAnswer" | "input"; readonly input: TaxDocumentInput }
+
+export const documentInputToWrite = ({
+  given,
+  input,
+  decided,
+  deviceId,
+  now,
+}: {
+  readonly given: GivenInput
+  readonly input: TaxDocumentInput | null
+  /** `paymentDocumentDecision` of the payment as it is now. */
+  readonly decided: {
+    readonly decision: DocumentDecision
+    readonly owner: DeviceId | null
+  } | null
+  readonly deviceId: DeviceId
+  readonly now: TimestampMs
+}): DocumentInputWrite => {
+  if (given.issue === "no" && decided?.decision !== "undecided") {
+    return { type: "none" }
+  }
+  const { eet: givenEet, ...answer } = given
+  const eet = input?.eet === undefined ? givenEet : undefined
+  if (answer.issue === "yes" && decided?.decision === "issue") {
+    return eet === undefined
+      ? { type: "none" }
+      : {
+          type: "eetAnswer",
+          input: {
+            lineRates: [],
+            deviceId: decided.owner ?? deviceId,
+            ...input,
+            eet,
+            eetGivenAt: now,
+          },
+        }
+  }
+  return {
+    type: "input",
+    input: {
+      lineRates: [],
+      ...input,
+      ...answer,
+      ...(eet === undefined ? {} : { eet }),
+      deviceId,
+      givenAt: now,
+    },
+  }
+}

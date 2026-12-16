@@ -231,6 +231,8 @@ class EetReporting {
         documentPolicies,
         settings,
         input,
+        // A candidate has no sale yet (`eetPaymentsToReportQuery`).
+        eetReported: false,
       })
       if (
         !eetReportsPayment({
