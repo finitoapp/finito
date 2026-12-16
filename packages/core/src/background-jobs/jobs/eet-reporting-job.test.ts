@@ -86,7 +86,11 @@ import {
   TimestampMs,
 } from "../../modules/shared/schema.ts"
 import { issueDueTaxDocuments } from "../../modules/tax-document/tax-document-actions.ts"
-import { taxDocumentsByPaymentIdQuery } from "../../modules/tax-document/tax-document-queries.ts"
+import {
+  paymentDocumentFactsQuery,
+  taxDocumentsByPaymentIdQuery,
+  taxDocumentTriggerQuery,
+} from "../../modules/tax-document/tax-document-queries.ts"
 import { createSeenDueDocumentsDep } from "../../modules/tax-document/tax-document-seen-due.ts"
 import {
   createTaxDocumentInputId,
@@ -1821,6 +1825,67 @@ describe("eet reporting job: documents", () => {
     await expect
       .poll(() => saleOf(context, paymentId))
       .toMatchObject([{ pok: expect.any(String) }])
+    expect(job.errors).toEqual([])
+  })
+
+  test("keeps a payment whose short first settlement EET reported to its document when the rest arrives, by any method, after documents turned to never", async () => {
+    await using context = await createEetTestContext({ documents: {} })
+    await configureEet(context)
+    const { evolu } = context.deps
+    const restByTransfer = await createTestPayment(context)
+    const restInCash = await createTestPayment(context)
+    for (const paymentId of [restByTransfer, restInCash]) {
+      await settleByTransfer(context, paymentId, {
+        amount: 15_000,
+        deviceId: context.deviceId,
+      })
+    }
+    const before = await evolu.loadQuery(taxDocumentTriggerQuery)
+    await using job = await startJob(context)
+    for (const paymentId of [restByTransfer, restInCash]) {
+      await expect
+        .poll(() => salesOf(context, paymentId))
+        .toMatchObject([
+          { extraFrom: null, amount: 15_000, pok: expect.any(String) },
+        ])
+    }
+    expect(await evolu.loadQuery(taxDocumentTriggerQuery)).not.toEqual(before)
+    context.clock.advance(1_000)
+    {
+      await using run = testCreateRun(context.deps)
+      await run.ok(
+        saveMethodPolicy({ subject: "document", group: "all", policy: "never" })
+      )
+    }
+    context.clock.advance(1_000)
+
+    await settleByTransfer(context, restByTransfer, {
+      amount: 10_000,
+      deviceId: context.deviceId,
+    })
+    await settleInCash(context, restInCash)
+    {
+      await using run = testCreateRun({
+        ...context.deps,
+        ...createSeenDueDocumentsDep(),
+        deviceId: context.deviceId,
+      })
+      await run.ok(issueDueTaxDocuments())
+    }
+
+    for (const paymentId of [restByTransfer, restInCash]) {
+      const [payment] = await evolu.loadQuery(
+        paymentDocumentFactsQuery(paymentId)
+      )
+      expect(payment?.claims.map((claim) => claim.kind)).toEqual([
+        "iban",
+        paymentId === restByTransfer ? "iban" : "cashRegister",
+      ])
+      await expect(documentsOf(context, paymentId)).resolves.toHaveLength(1)
+      await expect(salesOf(context, paymentId)).resolves.toMatchObject([
+        { extraFrom: null, amount: 15_000 },
+      ])
+    }
     expect(job.errors).toEqual([])
   })
 

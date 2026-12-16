@@ -49,6 +49,9 @@ a document already does in the `taxDocumentInput` row
   and issues nothing.
 - The EET job counts its takeover from `givenAt` only while `issue` was
   answered, and from `eetGivenAt` (`eet/0019`).
+- An answer counts against the row as it is when written, so a "no" over
+  another device's yes, or an `eet` over one given already, writes nothing
+  (`tax-document/0030`).
 
 ## Enforced by
 

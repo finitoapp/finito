@@ -194,6 +194,7 @@ export const testPaymentDocumentFactsRow = ({
   documentsOfBill: [],
   inputsOfBill: [],
   inputJson: null,
+  eetReported: sqliteFalse,
   ...row,
 })
 

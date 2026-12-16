@@ -1,4 +1,4 @@
-import { createIdFromString } from "@evolu/common"
+import { createIdFromString, sqliteTrue } from "@evolu/common"
 import { z } from "zod"
 
 import { jsonCodec } from "../../zod-utils.ts"
@@ -157,6 +157,8 @@ export interface PaymentDocumentFacts extends AccountDocumentFacts {
   readonly otherNamedItemsOfBill: ReadonlyArray<ReadonlyArray<NamedItem> | null>
   readonly input: TaxDocumentInput | null
   readonly unreadableInput: boolean
+  /** EET holds a sale of it, not one of extra money (tax-document/0029). */
+  readonly eetReported: boolean
 }
 
 export const settlementClaimsOf = (
@@ -199,6 +201,7 @@ export const toPaymentDocumentFacts = (
       }),
     input,
     unreadableInput: payment.inputJson !== null && input === null,
+    eetReported: payment.eetReported === sqliteTrue,
     ...account,
   }
 }
@@ -234,7 +237,12 @@ type PaidPayment = Exclude<PaymentSettlement, { readonly type: "notPaid" }>
 /** What decides whether a payment gets a document, before its lines. */
 type DocumentDecisionFacts = Pick<
   PaymentDocumentFacts,
-  "legalEntity" | "documentPolicies" | "settings" | "claims" | "input"
+  | "legalEntity"
+  | "documentPolicies"
+  | "settings"
+  | "claims"
+  | "input"
+  | "eetReported"
 > & {
   readonly payment: Pick<
     PaymentDocumentFacts["payment"],
@@ -342,7 +350,7 @@ const decideDocument = (
   {
     settlement,
   }: NonNullable<ReturnType<typeof paymentPaidSinceDocumentsAreOn>>,
-  { payment, documentPolicies, input }: DocumentDecisionFacts
+  { payment, documentPolicies, input, eetReported }: DocumentDecisionFacts
 ): PaymentDocumentDecision => {
   const paidAt =
     settlement.type === "settled"
@@ -350,12 +358,17 @@ const decideDocument = (
       : settlement.firstPaidAt
   const group = methodGroupOfKind[settlement.claim.kind]
   return {
-    decision: documentDecision({
-      changes: documentPolicies,
-      group,
-      settledAt: paidAt,
-      issue: input?.issue,
-    }),
+    // A sale EET holds was reported on a decision to issue, which neither a
+    // later claim (another group, a later settlement) nor an answer undoes
+    // (tax-document/0029).
+    decision: eetReported
+      ? "issue"
+      : documentDecision({
+          changes: documentPolicies,
+          group,
+          settledAt: paidAt,
+          issue: input?.issue,
+        }),
     group,
     asksNextTime: asksNextTime(documentPolicies, group),
     owner: documentOwner(payment, settlement, input),
@@ -367,7 +380,10 @@ const decideDocument = (
  * Whether a payment gets a document (tax-document/0027), as
  * `derivePaymentDocumentState` decides it, without its lines: what EET
  * waits for (eet/0019). `null` while it does not count as paid since
- * documents are on, so it gets none.
+ * documents are on, so it gets none. Once EET holds a sale of it
+ * (`eetReported`) the decision is `issue` for good, whatever its policy,
+ * its settling claim or staff's answer says (tax-document/0029): an answer
+ * may no longer decline it.
  */
 export const paymentDocumentDecision = (
   facts: DocumentDecisionFacts

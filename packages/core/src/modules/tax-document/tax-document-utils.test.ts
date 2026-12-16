@@ -1,4 +1,4 @@
-import { createIdFromString } from "@evolu/common"
+import { createIdFromString, sqliteFalse, sqliteTrue } from "@evolu/common"
 import { describe, expect, test } from "vitest"
 import { z } from "zod"
 
@@ -48,6 +48,7 @@ import {
   issueHereFrom,
   itemsToName,
   offersIssueHere,
+  paymentDocumentDecision,
   readDocumentContent,
   readSaleDocumentContent,
   registeredBuyer,
@@ -366,6 +367,57 @@ describe("derivePaymentDocumentState: the group's policy", () => {
         })
       )
     ).toEqual({ type: "declined", group: "card" })
+  })
+
+  test("a sale EET reported keeps the payment's document, whatever its settling claim, its group's later policy or staff's no says, but not with documents off", () => {
+    // 40 came by card while card was always, and EET reported it; the rest
+    // came in cash once both groups were never.
+    const reportedThenSettledInCash = {
+      eetReported: sqliteTrue,
+      claims: [
+        testFactsRowClaim("card", { amount: 4_000, claimedAt: 1_500 }),
+        testFactsRowClaim("cash", { amount: 8_000, kind: "cashRegister" }),
+      ],
+    } as const
+    const neverLater = {
+      documentPolicies: testPolicyChanges([
+        { group: "all", policy: "always" },
+        { group: "all", policy: "never", from: 1_800 },
+      ]),
+    }
+
+    expect(
+      derivePaymentDocumentState(
+        keypadSale(
+          { ...reportedThenSettledInCash, eetReported: sqliteFalse },
+          neverLater
+        )
+      )
+    ).toEqual({ type: "declined", group: "cash" })
+    expect(
+      derivePaymentDocumentState(
+        keypadSale(reportedThenSettledInCash, neverLater)
+      )
+    ).toMatchObject({ type: "due", draft: { goodsTotal: 12_000 } })
+    expect(
+      paymentDocumentDecision(keypadSale(reportedThenSettledInCash, neverLater))
+    ).toMatchObject({ decision: "issue", group: "cash" })
+    expect(
+      derivePaymentDocumentState(
+        keypadSale({
+          eetReported: sqliteTrue,
+          inputJson: answered({ issue: "no" }),
+        })
+      )
+    ).toMatchObject({ type: "due" })
+    expect(
+      derivePaymentDocumentState(
+        keypadSale(reportedThenSettledInCash, {
+          ...neverLater,
+          documentsIssuedFrom: null,
+        })
+      )
+    ).toEqual({ type: "none" })
   })
 })
 

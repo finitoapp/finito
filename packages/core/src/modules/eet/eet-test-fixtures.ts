@@ -352,6 +352,7 @@ export const settleByTransfer = async (
   const accountTransactionId = await run.ok(
     createAccountTransaction({
       accountId: bankAccountId,
+      kind: "iban",
       amount: Integer(amount),
       currency: "CZK",
       occurredAt: TimestampMs(context.clock.date.now().getTime()),
