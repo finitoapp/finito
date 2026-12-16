@@ -200,9 +200,10 @@ function WithdrawHistory({
                   role="link"
                   cursor="web:pointer"
                   onPress={() =>
-                    router.push(
-                      `/settings/payment-accounts/${accountId}/transactions`
-                    )
+                    router.dismissTo({
+                      pathname: "/activity/transactions",
+                      params: { account: accountId },
+                    })
                   }
                 >
                   {t("withdraw.history.transactionsLink")}

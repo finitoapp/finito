@@ -7,6 +7,7 @@ import { describe, expect, test } from "vitest"
 import {
   exportPresetDays,
   exportRange,
+  monthExportDays,
   sumByCurrency,
   unclosedMovements,
 } from "./closing-view.ts"
@@ -127,5 +128,19 @@ describe("the export's period (closing/0008)", () => {
     expect(accountantExportFileName(range)).toBe(
       "ucetni-2026-11-01_2026-11-30.zip"
     )
+  })
+})
+
+describe("the export from Documents (navigation/0020)", () => {
+  test("covers the month on screen, up to today while it runs", () => {
+    const now = new Date("2026-12-16T10:00:00Z")
+    expect(monthExportDays(new Date(2026, 10, 1), now)).toEqual({
+      from: "2026-11-01",
+      to: "2026-11-30",
+    })
+    expect(monthExportDays(new Date(2026, 11, 1), now)).toEqual({
+      from: "2026-12-01",
+      to: "2026-12-16",
+    })
   })
 })

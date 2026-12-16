@@ -19,6 +19,7 @@ import {
   documentText,
 } from "@payky/core/modules/tax-document/tax-document-text"
 import type { TaxDocumentId } from "@payky/core/modules/tax-document/tax-document-types"
+import type { PaymentDocumentsView } from "@payky/core/modules/tax-document/tax-document-utils"
 import {
   type IssuedDocument,
   itemsToName,
@@ -58,10 +59,23 @@ const smallText = {
   color: "muted-foreground",
 } as const
 
+/**
+ * The payment's document in force, neither replaced nor cancelled: the one
+ * its detail's footer prints, at hand without scrolling to it. A cancelled
+ * one prints from its own block only.
+ */
+export const currentDocument = (view: PaymentDocumentsView) =>
+  view.type === "issued"
+    ? view.documents.find((document) => document.isStanding)
+    : undefined
+
 export function PaymentDetailDocuments({
   paymentId,
+  footerPrints,
 }: {
   readonly paymentId: PaymentId
+  /** The screen's footer has "Print receipt" (`PaymentFooter`), not "Back to payment". */
+  readonly footerPrints: boolean
 }) {
   const { t } = useTranslation()
   const { view, notices, offersIssueHere, question } =
@@ -69,6 +83,7 @@ export function PaymentDetailDocuments({
   const documentPrint = usePrintDocument()
 
   if (view.type === "none") return null
+  const inFooter = footerPrints ? currentDocument(view) : undefined
   const owed = owedDocument(view)
   const naming = itemsToName(owed)
 
@@ -112,6 +127,13 @@ export function PaymentDetailDocuments({
                   <IssuedDocumentText
                     issued={issued}
                     documentPrint={documentPrint}
+                    footerAction={
+                      issued !== inFooter
+                        ? undefined
+                        : documentPrint === null
+                          ? "handOut"
+                          : "print"
+                    }
                   />
                   {issued.replacedByNumber === null ? null : (
                     <Text
@@ -342,9 +364,16 @@ function CancelDocumentButton({
 export function IssuedDocumentText({
   issued,
   documentPrint,
+  footerAction,
 }: {
   readonly issued: IssuedDocument
   readonly documentPrint: DocumentPrint | null
+  /**
+   * What the screen's "Print receipt" does with it (`ReceiptPrintButton`):
+   * print it on the receipt printer, or print or share it as a PDF; the
+   * block leaves that button out and keeps the other.
+   */
+  readonly footerAction?: "print" | "handOut"
 }) {
   const { t } = useTranslation()
   const text = documentText(issued.content, issued.eetCode)
@@ -480,7 +509,7 @@ export function IssuedDocumentText({
       {text.footer.length === 0 ? null : (
         <Text {...smallText}>{text.footer.join("\n")}</Text>
       )}
-      {documentPrint === null ? null : (
+      {documentPrint === null || footerAction === "print" ? null : (
         <Button
           variant="outline"
           label={t("paymentDetail.taxDocument.print")}
@@ -488,7 +517,9 @@ export function IssuedDocumentText({
           onPress={() => void documentPrint.print(issued)}
         />
       )}
-      <DocumentPrintoutButton issued={issued} />
+      {footerAction === "handOut" ? null : (
+        <DocumentPrintoutButton issued={issued} />
+      )}
     </YStack>
   )
 }

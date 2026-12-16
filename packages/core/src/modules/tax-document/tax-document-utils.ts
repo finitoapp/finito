@@ -21,6 +21,7 @@ import { calculatePaymentBaseAmount } from "../payment/payment-tip-utils.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import type { RefundId } from "../refund/refund-types.ts"
 import { toPaymentCurrencyAmount } from "../shared/claimed-amount.ts"
+import { codeLetter, type NumberingCodeIndex } from "../shared/numbering.ts"
 import { formatPostalAddress } from "../shared/postal-address.ts"
 import { type NonNegativeInteger, TimestampMs } from "../shared/schema.ts"
 import type { TaxRateRow } from "../tax-rate/tax-rate.ts"
@@ -493,7 +494,7 @@ export interface EetReversalOfPayment {
   readonly pok: string | null
 }
 
-const correctionEetCode = (
+export const correctionEetCode = (
   refundId: RefundId | null,
   reversalsOfPayment: ReadonlyArray<EetReversalOfPayment>
 ): string | null =>
@@ -511,10 +512,44 @@ export interface IssuedDocument<
   readonly eetCode: string | null
 }
 
+/**
+ * One issued document as its own screen shows it (navigation/0020): its
+ * content read back and the EET code its sale or its refund's reversal
+ * was registered under, or `null` for a content this version cannot read.
+ */
+export const issuedDocumentOf = (
+  document: Pick<
+    TaxDocumentOfPayment,
+    "id" | "deviceId" | "contentJson" | "refundId"
+  >,
+  salesOfPayment: ReadonlyArray<EetSaleOfPayment>,
+  reversalsOfPayment: ReadonlyArray<EetReversalOfPayment>
+): IssuedDocument | null => {
+  const content = readDocumentContent(document.contentJson)
+  if (content === null) return null
+  return {
+    id: document.id,
+    deviceId: document.deviceId,
+    content,
+    eetCode: isCorrectiveDocument(content)
+      ? correctionEetCode(document.refundId, reversalsOfPayment)
+      : documentEetCode(content, salesOfPayment),
+  }
+}
+
+/**
+ * What a document comes to, as its "Celkem" row prints it: a sale's goods,
+ * a corrective document's negative difference.
+ */
+export const documentTotal = (content: TaxDocumentContent): number =>
+  isCorrectiveDocument(content) ? content.total : content.goodsTotal
+
 export interface DocumentOfPayment extends IssuedDocument<SaleDocumentContent> {
   readonly corrections: ReadonlyArray<IssuedDocument<CorrectiveDocumentContent>>
   readonly isCancellable: boolean
   readonly replacedByNumber: string | null
+  /** Neither replaced nor cancelled: the document in force. */
+  readonly isStanding: boolean
 }
 
 export interface TaxDocumentOfPayment {
@@ -845,6 +880,7 @@ export const derivePaymentDocumentsView = ({
                 .sort(inOrderOfIssue),
               isCancellable: cancellableIds.has(document.id),
               replacedByNumber: numberOfReplacement(document.id),
+              isStanding: standingIds.has(document.id),
             },
           ]
     }
@@ -980,3 +1016,103 @@ export const documentMarksAt = (
       .filter(([, from]) => offersIssueHere(from, now))
       .map(([paymentId]) => [paymentId, "notIssued"] as const),
   ])
+
+export interface DocumentVatSummary {
+  /** Per VAT rate, the base and the tax of the documents, highest rate first. */
+  readonly rates: ReadonlyArray<{
+    readonly ratePercentage: number
+    readonly base: number
+    readonly tax: number
+  }>
+  /** What the documents took outside any rate: tips and rounding. */
+  readonly outside: number
+}
+
+/**
+ * The VAT of a period's documents, as Activity's Documents tab heads its
+ * list (navigation/0020): each rate's base and tax summed over the sales and
+ * their corrections, which count negative, and the tips and rounding a sale
+ * took outside them, but for a sale another listed document cancelled or
+ * replaced (tax-document/0022): its cancel takes back its rates only, and a
+ * replacement carries the same tip and rounding again.
+ */
+export const summarizeDocumentsVat = (
+  documents: ReadonlyArray<
+    Pick<
+      TaxDocumentOfPayment,
+      "id" | "refundId" | "originalDocumentId" | "replacedDocumentId"
+    > & { readonly content: TaxDocumentContent }
+  >
+): DocumentVatSummary => {
+  const recapRows = documents.flatMap(({ content }) => content.recap)
+  const byRate = Map.groupBy(recapRows, (row) => row.ratePercentage)
+  const cancelled = cancelledDocumentIds(documents)
+  const replaced = replacedDocumentIds(documents)
+  return {
+    rates: [...byRate]
+      .map(([ratePercentage, rows]) => ({
+        ratePercentage,
+        base: rows.reduce((sum, row) => sum + row.base, 0),
+        tax: rows.reduce((sum, row) => sum + row.tax, 0),
+      }))
+      .sort((a, b) => b.ratePercentage - a.ratePercentage),
+    outside: documents.reduce(
+      (sum, { id, content }) =>
+        isCorrectiveDocument(content) || cancelled.has(id) || replaced.has(id)
+          ? sum
+          : sum + content.tip + content.rounding,
+      0
+    ),
+  }
+}
+
+export interface DocumentSeriesRange {
+  /** The series' code letter, or its year for documents numbered before codes. */
+  readonly label: string
+  readonly first: number
+  readonly last: number
+  /** Serials between the first and the last that no listed document holds. */
+  readonly missing: number
+}
+
+/**
+ * Each series a period's documents were numbered in, with its first and last
+ * serial and how many serials between them none of the documents holds
+ * (navigation/0020): a series of one device's code and period, or before
+ * codes (tax-document/0026) of one device's year.
+ */
+export const documentSeriesRanges = (
+  documents: ReadonlyArray<{
+    readonly deviceId: string
+    readonly year: number | null
+    readonly codeIndex: NumberingCodeIndex | null
+    readonly period: string | null
+    readonly serial: number | null
+  }>
+): ReadonlyArray<DocumentSeriesRange> => {
+  const series = Map.groupBy(
+    documents.filter((document) => document.serial !== null),
+    (document) =>
+      document.codeIndex === null
+        ? `${document.deviceId}:${document.year}`
+        : `${document.codeIndex}:${document.period}`
+  )
+  return [...series.values()].flatMap((members) => {
+    const [first] = members
+    if (first === undefined) return []
+    const serials = new Set(members.map((member) => member.serial ?? 0))
+    const low = Math.min(...serials)
+    const high = Math.max(...serials)
+    return [
+      {
+        label:
+          first.codeIndex === null
+            ? String(first.year ?? "")
+            : codeLetter(first.codeIndex),
+        first: low,
+        last: high,
+        missing: high - low + 1 - serials.size,
+      },
+    ]
+  })
+}

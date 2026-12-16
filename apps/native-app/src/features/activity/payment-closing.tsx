@@ -5,13 +5,11 @@ import {
   derivePaymentClosingState,
 } from "@payky/core/modules/closing/closing-utils"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
-import {
-  VerticalNav,
-  type VerticalNavItem,
-} from "../../components/vertical-nav.tsx"
+import Archive from "lucide-react-native/icons/archive"
 import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
 import { closingHref, unclosedReasonLabelKey } from "./closing-view.ts"
+import { LinkCard } from "./link-card.tsx"
 import { usePaymentClosingPreview } from "./use-closing-preview.ts"
 
 /** What `derivePaymentClosingState` reads of a plan while none is loaded: a closing holding the sale needs none. */
@@ -30,13 +28,14 @@ const takenTwiceLabelKey = {
 >
 
 /**
- * The closing of a payment money came to (closing/0008): the closing that
- * holds its sale, opening it, or why none does: before closings started,
- * or not yet and why, an underpaid or canceled payment's money included
- * (closing/0010). Only when no closing holds the sale does it read the
- * payment's part of the preview.
+ * The closing of a payment money came to (closing/0008), among the
+ * payment's links (navigation/0020): the closing that holds its sale,
+ * opening it, or why none does: before closings started, or not yet and
+ * why — a dashed amber box, as what is still missing —, an underpaid or
+ * canceled payment's money included (closing/0010). Only when no closing
+ * holds the sale does it read the payment's part of the preview.
  */
-export function PaymentClosing({
+export function PaymentClosingLink({
   paymentId,
   withMoney,
 }: {
@@ -58,37 +57,50 @@ export function PaymentClosing({
     entries,
     plan: plan ?? noPlan,
   })
-  const items: ReadonlyArray<VerticalNavItem> =
-    state.type === "closed"
-      ? state.closings.map(({ closingId, number, takenTwice }) => ({
-          id: closingId,
-          kind: "link",
-          href: closingHref(closingId),
-          label: t(takenTwiceLabelKey[takenTwice ?? "none"], {
-            number: number ?? "",
-          }),
-        }))
-      : state.type === "returned"
-        ? state.closings.map(({ closingId, number }) => ({
-            id: closingId,
-            kind: "link",
-            href: closingHref(closingId),
-            label: t("closing.payment.inReturned", { number: number ?? "" }),
-          }))
-        : [
-            {
-              kind: "static",
-              disableAction: true,
-              label:
-                state.type === "unclosed"
-                  ? t("closing.payment.unclosed", {
-                      reason: t(unclosedReasonLabelKey[state.reason]),
-                    })
-                  : state.type === "beforeClosings"
-                    ? t("closing.opening.title")
-                    : t("closing.payment.noClosings"),
-            },
-          ]
-
-  return <VerticalNav title={t("closing.payment.title")} items={items} />
+  if (state.type === "closed" || state.type === "returned")
+    return (
+      <>
+        {state.closings.map((closing) => (
+          <LinkCard
+            key={closing.closingId}
+            icon={Archive}
+            tone="neutral"
+            href={closingHref(closing.closingId)}
+            title={t("closing.payment.title")}
+            subtitle={
+              state.type === "returned"
+                ? t("closing.payment.inReturned", {
+                    number: closing.number ?? "",
+                  })
+                : t(
+                    takenTwiceLabelKey[
+                      ("takenTwice" in closing ? closing.takenTwice : null) ??
+                        "none"
+                    ],
+                    { number: closing.number ?? "" }
+                  )
+            }
+          />
+        ))}
+      </>
+    )
+  return (
+    <LinkCard
+      icon={Archive}
+      tone="neutral"
+      missing={state.type === "unclosed"}
+      title={
+        state.type === "unclosed"
+          ? t("activity.links.unclosedRow")
+          : t("closing.payment.title")
+      }
+      subtitle={
+        state.type === "unclosed"
+          ? t(unclosedReasonLabelKey[state.reason])
+          : state.type === "beforeClosings"
+            ? t("closing.opening.title")
+            : t("closing.payment.noClosings")
+      }
+    />
+  )
 }

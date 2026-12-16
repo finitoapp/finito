@@ -30,12 +30,12 @@ import {
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
 import { fontSize, fontWeight } from "../../../theme/tokens.ts"
+import { paperLines } from "../../shared/paper-lines.ts"
+import { ReceiptPreview } from "../../shared/receipt-preview.tsx"
 import { PremisesOption } from "./premises-option.tsx"
-import { ReceiptPreview } from "./receipt-preview.tsx"
 import {
   initialPremisesChoice,
   type PremisesChoice,
-  paperLines,
   premisesOffered,
   premisesToSave,
 } from "./receipts-utils.ts"

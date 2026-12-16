@@ -136,6 +136,7 @@ export const csPayment = {
   "paymentDetail.taxDocument.outsideApp":
     "Aplikace tento doklad vystavit neumí. Vystavte ho mimo aplikaci.",
   "paymentDetail.taxDocument.print": "Vytisknout",
+  "paymentDetail.taxDocument.printReceipt": "Tisk účtenky",
   "paymentDetail.taxDocument.printFailed":
     "Doklad se nevytiskl. Zkontrolujte tiskárnu v Nastavení.",
   "paymentDetail.taxDocument.printInBrowser": "Vytisknout nebo uložit PDF",

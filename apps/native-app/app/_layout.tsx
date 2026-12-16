@@ -34,7 +34,10 @@ import { AppMigrations } from "../src/components/app/app-migrations.tsx"
 import { BannerSlot } from "../src/components/app/banner-slot.tsx"
 import { ConfirmHost } from "../src/components/app/confirm-host.tsx"
 import { DemoDataSeed } from "../src/components/app/demo-data-seed.tsx"
-import { DetailFrame } from "../src/components/app/detail-frame.tsx"
+import {
+  DetailFrame,
+  panelMargin,
+} from "../src/components/app/detail-frame.tsx"
 import { DeviceRegistration } from "../src/components/app/device-registration.tsx"
 import { EvoluStartupError } from "../src/components/app/evolu-startup-error.tsx"
 import { NotOnboardedRedirect } from "../src/components/app/not-onboarded-redirect.tsx"
@@ -67,6 +70,7 @@ import {
   useIdleAfterFirstScreen,
 } from "../src/core/first-screen.ts"
 import {
+  detailPaneWidthOf,
   dialogDetailWidthOf,
   fullWindowDialogOf,
   isFullWindowDetail,
@@ -87,7 +91,9 @@ import {
 import { resolveTheme } from "../src/core/theme-preference.ts"
 import { ActivityLayout } from "../src/features/activity/activity-layout.tsx"
 import { BillHistoryPage } from "../src/features/activity/bill-history-page.tsx"
+import { DocumentsPage } from "../src/features/activity/documents-page.tsx"
 import { PaymentHistoryPage } from "../src/features/activity/payment-history-page.tsx"
+import { TransactionsPage } from "../src/features/activity/transactions-page.tsx"
 import { OffersPage } from "../src/features/offers/offers-page.tsx"
 import { ReservationsPage } from "../src/features/reservations/reservations-page.tsx"
 import { SettingsPage } from "../src/features/settings/settings-page.tsx"
@@ -300,6 +306,16 @@ const masterPages: Readonly<Record<string, ComponentType>> = {
       <BillHistoryPage />
     </ActivityLayout>
   ),
+  "/activity/documents": () => (
+    <ActivityLayout>
+      <DocumentsPage />
+    </ActivityLayout>
+  ),
+  "/activity/transactions": () => (
+    <ActivityLayout>
+      <TransactionsPage />
+    </ActivityLayout>
+  ),
   "/settings": SettingsPage,
   "/website": WebsitePage,
   "/offers": OffersPage,
@@ -443,6 +459,9 @@ function ThemedStack({
   // A root at a fixed width (navigation/0013): the detail takes the rest of
   // the window, past web's column.
   const masterWidth = panes ? masterPaneWidthOf(masterPath) : undefined
+  // A detail at a fixed width (navigation/0020): the root takes the rest of
+  // the window, past web's column.
+  const detailWidth = panes ? detailPaneWidthOf(masterPath) : undefined
   return (
     <ThemeProvider value={navigationTheme}>
       <View flex={1} bg="background">
@@ -455,7 +474,8 @@ function ThemedStack({
               fullWidth={
                 fullWindow ||
                 dialogWidth !== undefined ||
-                masterWidth !== undefined
+                masterWidth !== undefined ||
+                detailWidth !== undefined
               }
             >
               <View flex={1}>
@@ -463,11 +483,15 @@ function ThemedStack({
                   <XStack
                     flex={1}
                     gap={
-                      panes &&
-                      dialogWidth === undefined &&
-                      masterWidth === undefined
-                        ? paneGap
-                        : 0
+                      !panes ||
+                      dialogWidth !== undefined ||
+                      masterWidth !== undefined
+                        ? 0
+                        : detailWidth !== undefined
+                          ? // A panel beside a table: its margin from the
+                            // table's card, past the table screen's padding.
+                            panelMargin - screenPaddingX
+                          : paneGap
                     }
                   >
                     {MasterPage === undefined ? null : (
@@ -475,7 +499,8 @@ function ThemedStack({
                         flex={
                           masterWidth !== undefined
                             ? undefined
-                            : dialogWidth === undefined
+                            : dialogWidth === undefined &&
+                                detailWidth === undefined
                               ? 0.88
                               : 1
                         }
@@ -502,6 +527,7 @@ function ThemedStack({
                     <DetailFrame
                       panes={panes}
                       dialogWidth={dialogWidth}
+                      paneWidth={detailWidth}
                       root={masterPath}
                     >
                       {stack}

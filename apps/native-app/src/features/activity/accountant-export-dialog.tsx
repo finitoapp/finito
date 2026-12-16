@@ -54,14 +54,18 @@ const periodLabelKeys = {
  * The export for the accountant (closing/0007, closing/0008): a period of
  * whole Prague days, last month by default, what `loadAccountantExport`
  * finds in it and the closings still syncing, then the five CSV files
- * zipped to the share sheet (a download on the PWA). Opened behind `admin`.
+ * zipped to the share sheet (a download on the PWA). Opened behind `admin`,
+ * from Documents on the month it shows (navigation/0020).
  */
 export function AccountantExportDialog({
   open,
   onClose,
+  days: initialDays,
 }: {
   readonly open: boolean
   readonly onClose: () => void
+  /** The period it opens on, as chosen days; the last month without it. */
+  readonly days?: ExportDays
 }) {
   const { t } = useTranslation()
   const locale = useLocale()
@@ -70,9 +74,11 @@ export function AccountantExportDialog({
   const account = useAtomValue(accountAtom)
   // Ticks at midnight: the Closings tab stays mounted, so the presets move on.
   const now = useNow([TimestampMs(startOfTomorrow().getTime())])
-  const [kind, setKind] = useState<PeriodKind>("lastMonth")
-  const [custom, setCustom] = useState<ExportDays>(() =>
-    exportPresetDays("lastMonth", now)
+  const [kind, setKind] = useState<PeriodKind>(
+    initialDays === undefined ? "lastMonth" : "custom"
+  )
+  const [custom, setCustom] = useState<ExportDays>(
+    () => initialDays ?? exportPresetDays("lastMonth", now)
   )
   const [pending, setPending] = useState(false)
   const days = kind === "custom" ? custom : exportPresetDays(kind, now)

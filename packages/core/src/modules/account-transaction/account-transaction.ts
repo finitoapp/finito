@@ -92,6 +92,23 @@ export const accountTransactionCashu = {
   mintUrl: MintUrlSchema,
 } as const
 
+/**
+ * What incoming or outgoing money that is not a sale is (account/0014): an
+ * owner's deposit, a deposit returned, or something else. Marked by hand on
+ * Activity's Transactions, it keeps the movement out of the unpaired ones.
+ * `null` takes the mark back.
+ */
+export const AccountTransactionPurposeSchema = z.enum([
+  "deposit",
+  "depositReturn",
+  "other",
+])
+
+export const accountTransactionPurpose = {
+  id: AccountTransactionId,
+  purpose: AccountTransactionPurposeSchema.nullable(),
+} as const
+
 export const accountTransactionSource = {
   id: AccountTransactionSourceId,
   deviceId: DeviceId.nullable(),
@@ -107,6 +124,11 @@ export const accountTransactionIndexes = ((create) => [
   create("accountTransaction_accountId_occurredAt")
     .on("accountTransaction")
     .columns(["accountId", "occurredAt"]),
+  // Activity's Transactions tab lists every account's newest first
+  // (navigation/0020).
+  create("accountTransaction_occurredAt")
+    .on("accountTransaction")
+    .column("occurredAt"),
   create("accountTransaction_internalTransferGroupId")
     .on("accountTransaction")
     .column("internalTransferGroupId"),
@@ -157,6 +179,9 @@ export type AccountTransactionOnchainExitSpeed = z.output<
 >
 export type AccountTransactionCashuRow = InferTable<
   typeof accountTransactionCashu
+>
+export type AccountTransactionPurpose = z.output<
+  typeof AccountTransactionPurposeSchema
 >
 export type AccountTransactionSourceRow = InferTable<
   typeof accountTransactionSource

@@ -143,6 +143,7 @@ export const viPayment = {
   "paymentDetail.taxDocument.outsideApp":
     "Ứng dụng không thể phát hành chứng từ này. Hãy phát hành bên ngoài ứng dụng.",
   "paymentDetail.taxDocument.print": "In",
+  "paymentDetail.taxDocument.printReceipt": "In hóa đơn",
   "paymentDetail.taxDocument.printFailed":
     "Chứng từ chưa được in. Hãy kiểm tra máy in trong Cài đặt.",
   "paymentDetail.taxDocument.printInBrowser": "In hoặc lưu PDF",

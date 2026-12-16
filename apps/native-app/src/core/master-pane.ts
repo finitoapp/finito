@@ -30,6 +30,16 @@ export interface DetailDialog {
 
 export const DetailDialogContext = createContext<DetailDialog | null>(null)
 
+/**
+ * Whether this screen is drawn in a panel beside its root's table, a card
+ * with the detail on its fill (`detailPaneWidths`, navigation/0020): the
+ * screen then draws on the card's fill and its footer under a rule.
+ */
+export const DetailPanelContext = createContext(false)
+
+/** Whether this screen is drawn in a panel beside its root's table. */
+export const useDetailPanel = (): boolean => useContext(DetailPanelContext)
+
 /** The dialog around this screen, or `null` outside one. */
 export const useDetailDialog = (): DetailDialog | null =>
   useContext(DetailDialogContext)
@@ -104,6 +114,30 @@ export const masterPaneWidthOf = (
   root: string | undefined
 ): number | undefined =>
   root === undefined ? undefined : masterPaneWidthByRoot[root]
+
+/**
+ * The roots whose detail keeps a fixed width on a wide window, the root
+ * taking the rest of the window beside it, past web's two-pane column
+ * (navigation/0020): Activity's lists are tables whose columns need the
+ * room, and a payment's, a document's or a movement's detail reads as a
+ * panel beside them.
+ */
+export const detailPaneWidths = {
+  "/activity": 460,
+  "/activity/bills": 460,
+  "/activity/documents": 440,
+  "/activity/transactions": 420,
+  "/activity/closings": 460,
+} as const
+
+const detailPaneWidthByRoot: Readonly<Record<string, number | undefined>> =
+  detailPaneWidths
+
+/** The fixed width of the detail beside `root`, or `undefined` for a halved column. */
+export const detailPaneWidthOf = (
+  root: string | undefined
+): number | undefined =>
+  root === undefined ? undefined : detailPaneWidthByRoot[root]
 
 /**
  * The details a wide window draws over the whole window beside the rail,

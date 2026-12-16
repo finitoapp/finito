@@ -39,11 +39,12 @@ import {
   DropdownMenuTrigger,
 } from "../../components/ui/dropdown-menu.tsx"
 import { Icon } from "../../components/ui/icon.tsx"
+import { useDetailPanel } from "../../core/master-pane.ts"
 import { useCopyToClipboard } from "../../hooks/use-copy-to-clipboard.ts"
 import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
-import { fontSize, fontWeight, shape } from "../../theme/tokens.ts"
+import { fontSize, fontWeight, rowRule, shape } from "../../theme/tokens.ts"
 
 /** The building blocks of the payment and bill detail screens. */
 
@@ -71,12 +72,22 @@ export function DetailScreen({
   )
 }
 
-/** The bar pinned under the detail, holding its one main action. */
+/**
+ * The bar pinned under the detail, holding its main actions side by side;
+ * in a panel beside a table, under a rule, as the mockups' (navigation/0020).
+ */
 export function DetailFooter({ children }: { readonly children: ReactNode }) {
+  const panel = useDetailPanel()
   return (
-    <YStack px={screenPaddingX} pt={12} pb={16}>
+    <XStack
+      gap={8}
+      px={screenPaddingX}
+      pt={12}
+      pb={16}
+      {...(panel ? rowRule(false) : {})}
+    >
       {children}
-    </YStack>
+    </XStack>
   )
 }
 

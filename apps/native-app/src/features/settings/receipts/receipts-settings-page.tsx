@@ -63,18 +63,15 @@ import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useLocale, useTranslation } from "../../../hooks/use-translation.ts"
 import { isReceiptPrinterSupported } from "../../../platform/receipt-printer.ts"
 import { edge, fontSize, fontWeight } from "../../../theme/tokens.ts"
+import { documentImagePreview } from "../../shared/document-image-preview.ts"
 import { MethodPolicySection } from "../../shared/method-policy-section.tsx"
+import { paperLines } from "../../shared/paper-lines.ts"
+import { ReceiptPreview } from "../../shared/receipt-preview.tsx"
 import { useDocumentsOverview } from "../../shared/use-documents-overview.ts"
 import { useEetSettings } from "../../shared/use-eet-settings.ts"
 import { useNumberingCode } from "../../shared/use-numbering-code.ts"
 import { useReceiptPrinter } from "../receipt-printer/use-receipt-printer.ts"
-import { documentImagePreview } from "./document-image-preview.ts"
-import { ReceiptPreview } from "./receipt-preview.tsx"
-import {
-  documentsSwitchStep,
-  footerSummary,
-  paperLines,
-} from "./receipts-utils.ts"
+import { documentsSwitchStep, footerSummary } from "./receipts-utils.ts"
 import { sampleReceiptQueries, useSampleReceipt } from "./use-sample-receipt.ts"
 
 const setupHref = "/settings/receipts/setup"

@@ -4,10 +4,10 @@ import type { PrintRow } from "@payky/core/modules/shared/print-rows"
 import { useMemo, useState } from "react"
 import { Image, Text as NativeText, PixelRatio, StyleSheet } from "react-native"
 import { YStack } from "tamagui"
-import { useTranslation } from "../../../hooks/use-translation.ts"
-import { edge } from "../../../theme/tokens.ts"
+import { useTranslation } from "../../hooks/use-translation.ts"
+import { edge } from "../../theme/tokens.ts"
 import { documentImagePreview } from "./document-image-preview.ts"
-import { paperLines } from "./receipts-utils.ts"
+import { paperLines } from "./paper-lines.ts"
 
 const rowHeight = 16
 

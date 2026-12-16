@@ -20,7 +20,9 @@ import {
   type NonNegativeInteger,
   TimestampMs,
 } from "@payky/core/modules/shared/schema"
+import type { IssuedDocument } from "@payky/core/modules/tax-document/tax-document-utils"
 import { router, useLocalSearchParams } from "expo-router"
+import Printer from "lucide-react-native/icons/printer"
 import Trash2 from "lucide-react-native/icons/trash-2"
 import Undo2 from "lucide-react-native/icons/undo-2"
 import { Suspense, useMemo } from "react"
@@ -43,23 +45,29 @@ import { usePreloadPaymentWait } from "../../hooks/use-preload-payment-wait.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney, formatMoneyParts } from "../../lib/format-money.ts"
 import { fontSize, radius } from "../../theme/tokens.ts"
+import { useHandOutDocument } from "../shared/use-hand-out-document.ts"
+import { usePaymentDocuments } from "../shared/use-payment-documents.ts"
+import { usePrintDocument } from "../shared/use-print-document.ts"
 import {
   DetailFooter,
   DetailMenu,
   DetailScreen,
   formatDetailWhen,
 } from "./detail-parts.tsx"
-import { PaymentClosing } from "./payment-closing.tsx"
 import { usePaymentDelete } from "./payment-delete-button.tsx"
 import {
   PaymentBillProgress,
   PaymentPaidLines,
 } from "./payment-detail-bill.tsx"
-import { PaymentDetailDocuments } from "./payment-detail-documents.tsx"
+import {
+  currentDocument,
+  PaymentDetailDocuments,
+} from "./payment-detail-documents.tsx"
 import { PaymentEetCards } from "./payment-detail-eet.tsx"
 import { PaymentFacts } from "./payment-detail-facts.tsx"
 import { PaymentHistory, PaymentTechnical } from "./payment-detail-history.tsx"
 import { PaymentEetAttempts } from "./payment-eet-attempts.tsx"
+import { PaymentLinks } from "./payment-links.tsx"
 import { PaymentRefunds, usePaymentCanStartRefund } from "./payment-refunds.tsx"
 import { PaymentStatusBadge } from "./payment-status-display.tsx"
 import { usePaymentCollisionActions } from "./use-payment-collision-actions.ts"
@@ -180,17 +188,20 @@ function PaymentDetail({ paymentId }: { readonly paymentId: PaymentId }) {
           }}
         />
       </DetailFooter>
-    ) : status === "paid" &&
-      !hasCancellationCollision &&
-      !hasExcessSettlementCollision ? (
+    ) : (
       <Suspense fallback={null}>
-        <PaymentRefundFooter
+        <PaymentFooter
           payment={payment}
           excess={excess}
           paymentMethodKinds={paymentMethodKinds}
+          refundable={
+            status === "paid" &&
+            !hasCancellationCollision &&
+            !hasExcessSettlementCollision
+          }
         />
       </Suspense>
-    ) : undefined
+    )
 
   return (
     <DetailScreen
@@ -200,6 +211,14 @@ function PaymentDetail({ paymentId }: { readonly paymentId: PaymentId }) {
     >
       <YStack gap={16}>
         <PaymentHero payment={payment} state={state} />
+        <Suspense fallback={null}>
+          <PaymentLinks
+            paymentId={paymentId}
+            billId={payment.billId}
+            status={status}
+            reconciliations={reconciliations}
+          />
+        </Suspense>
 
         {hasCancellationCollision ? (
           <CollisionAlert
@@ -273,7 +292,10 @@ function PaymentDetail({ paymentId }: { readonly paymentId: PaymentId }) {
           isPaid={status === "paid"}
           paymentMethodKinds={paymentMethodKinds}
         />
-        <PaymentDetailDocuments paymentId={paymentId} />
+        <PaymentDetailDocuments
+          paymentId={paymentId}
+          footerPrints={status !== "pending"}
+        />
         <Suspense fallback={null}>
           <PaymentEetCards paymentId={paymentId} />
         </Suspense>
@@ -284,10 +306,6 @@ function PaymentDetail({ paymentId }: { readonly paymentId: PaymentId }) {
             reconciliations={reconciliations}
           />
         </Suspense>
-        <PaymentClosing
-          paymentId={paymentId}
-          withMoney={status === "paid" || reconciliations.length > 0}
-        />
         <PaymentEetAttempts paymentId={paymentId} />
         <Suspense fallback={null}>
           <PaymentTechnical
@@ -416,38 +434,81 @@ function PaymentMenu({ paymentId }: { readonly paymentId: PaymentId }) {
   )
 }
 
-/** "Refund money" in the footer, while the refund screen has anything to start. */
-function PaymentRefundFooter({
+/**
+ * "Print receipt": the payment's document on the receipt printer when one is
+ * set up, or else printed or saved as a PDF from the browser (shared as a PDF
+ * on a phone). The document's block keeps the other way.
+ */
+function ReceiptPrintButton({ issued }: { readonly issued: IssuedDocument }) {
+  const { t } = useTranslation()
+  const documentPrint = usePrintDocument()
+  const documentHandOut = useHandOutDocument()
+  return (
+    <Button
+      flex={1}
+      size="lg"
+      variant="secondary"
+      iconStart={Printer}
+      label={t("paymentDetail.taxDocument.printReceipt")}
+      pending={
+        documentPrint === null
+          ? documentHandOut.isHandingOut
+          : documentPrint.isPrinting
+      }
+      onPress={() =>
+        void (documentPrint === null
+          ? documentHandOut.handOut(issued)
+          : documentPrint.print(issued))
+      }
+    />
+  )
+}
+
+/**
+ * The footer of a payment that waits for nothing: "Print receipt" for its
+ * document, at hand without scrolling to it, and "Refund money" while the
+ * refund screen has anything to start.
+ */
+function PaymentFooter({
   payment,
   excess,
   paymentMethodKinds,
+  refundable,
 }: {
   readonly payment: PaymentDetailRow
   readonly excess: NonNegativeInteger
   readonly paymentMethodKinds: ReadonlyArray<string>
+  /** Paid, with no collision to settle first. */
+  readonly refundable: boolean
 }) {
   const { t } = useTranslation()
+  const { view } = usePaymentDocuments(payment.id)
+  const document = currentDocument(view)
   const canStartRefund = usePaymentCanStartRefund({
     payment,
     excess,
     paymentMethodKinds,
   })
-  if (!canStartRefund) return null
+  const refund = refundable && canStartRefund
+  if (!refund && document === undefined) return null
   return (
     <DetailFooter>
-      <Button
-        size="lg"
-        w="100%"
-        variant="outline"
-        iconStart={Undo2}
-        label={t("paymentDetail.refunds.action")}
-        onPress={() =>
-          router.push({
-            pathname: "/activity/[paymentId]/refund",
-            params: { paymentId: payment.id },
-          })
-        }
-      />
+      {document === undefined ? null : <ReceiptPrintButton issued={document} />}
+      {refund ? (
+        <Button
+          flex={1}
+          size="lg"
+          variant="secondary"
+          iconStart={Undo2}
+          label={t("paymentDetail.refunds.action")}
+          onPress={() =>
+            router.push({
+              pathname: "/activity/[paymentId]/refund",
+              params: { paymentId: payment.id },
+            })
+          }
+        />
+      ) : null}
     </DetailFooter>
   )
 }

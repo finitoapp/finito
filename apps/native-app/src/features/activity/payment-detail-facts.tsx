@@ -37,6 +37,7 @@ import { paymentMethodIcon } from "../shared/payment-method-display.ts"
 import { useBillStatus } from "../shared/use-bill-state.ts"
 import { BillStatusBadge } from "./bill-status-display.tsx"
 import { DeviceFactValue, FactTile } from "./detail-parts.tsx"
+import { transactionHref } from "./transactions-page.tsx"
 
 /**
  * The account a reconciliation's money came to, by name, or nothing for the
@@ -55,7 +56,7 @@ export function shownAccountName(reconciliation: {
 
 /**
  * The payment's facts as one list card: the card it charged, each method
- * that settled it and the account the money came to, the cash taken and
+ * that settled it and the account the money came to (opening the movement), the cash taken and
  * given back, the tip, its bill, its EET sales and the device that took it.
  * A row shows only when its fact exists, and the card not at all without one.
  */
@@ -111,11 +112,14 @@ export function PaymentFacts({
     ]
       .filter((part) => part !== null)
       .join(" · ")
+    // The money that settled it opens its movement (navigation/0020).
+    const transactionId = reconciliation?.accountTransactionId ?? null
     return [
       {
         id: `method-${kind}`,
-        kind: "static",
-        disableAction: true,
+        ...(transactionId === null
+          ? { kind: "static" as const, disableAction: true }
+          : { kind: "link" as const, href: transactionHref(transactionId) }),
         icon: <FactTile icon={paymentMethodIcon[kind]} />,
         label:
           kind === "qerkoTerminal" && qerkoTerminalTid !== null

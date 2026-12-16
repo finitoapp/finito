@@ -1,11 +1,16 @@
 import type { KyselyNotNull, NonEmptyReadonlyArray } from "@evolu/common"
 import { evoluJsonArrayFrom, sqliteTrue } from "@evolu/common"
+import type { ExpressionBuilder, Kysely } from "kysely"
 
 import { createQuery } from "../../evolu/schema.ts"
 import type { AccountId } from "../account/account-types.ts"
 import type { CashuOperationId } from "../cashu/cashu-types.ts"
 import { cacheQuery } from "../shared/evolu-utils.ts"
-import type { NonEmptyString, NonEmptyString255 } from "../shared/schema.ts"
+import {
+  Integer,
+  type NonEmptyString,
+  type NonEmptyString255,
+} from "../shared/schema.ts"
 import type { AccountTransactionId } from "./account-transaction-types.ts"
 
 export const accountTransactionSparkByTransferIdQuery = cacheQuery(
@@ -92,40 +97,122 @@ export const accountTransactionAmountByIdQuery = cacheQuery(
 )
 
 /**
- * One account's transactions, newest first, a page of `limit` at a time:
- * Finito's transaction history of any account, and web's read-only Spark
- * list. `isClaimed` and `isWithdrawal` say what the row was for, a payment
- * it paid or a withdrawal it made, so the list can say so without opening it.
+ * Which transactions a list shows: one account's or every account's, and
+ * all of them or only the incoming money no payment claims (`unclaimed`,
+ * navigation/0020), what Activity's Transactions tab pairs by hand.
  */
-export const accountTransactionsByAccountQuery = cacheQuery(
-  (accountId: AccountId, limit: number) =>
-    createQuery((db) =>
-      db
+/**
+ * What Activity's Transactions tab narrows its list to (navigation/0020):
+ * every movement, the unpaired ones (`isUnpaired`), or the money in or out.
+ */
+export type AccountTransactionsFilter =
+  | "all"
+  | "unpaired"
+  | "incoming"
+  | "outgoing"
+
+type AppDb =
+  Parameters<Parameters<typeof createQuery>[0]>[0] extends Pick<
+    Kysely<infer Db>,
+    "selectFrom"
+  >
+    ? Db
+    : never
+
+const claimOf = (eb: ExpressionBuilder<AppDb, "accountTransaction">) =>
+  eb
+    .selectFrom("reconciliationClaim")
+    .select("reconciliationClaim.id")
+    .whereRef(
+      "reconciliationClaim.accountTransactionId",
+      "=",
+      "accountTransaction.id"
+    )
+    .where("reconciliationClaim.isDeleted", "is not", sqliteTrue)
+    .where("reconciliationClaim.paymentId", "is not", null)
+
+/**
+ * Incoming money that pays nothing and is not marked as something else than
+ * a sale: what staff pair by hand (navigation/0020, account/0014). A transfer
+ * between the account's own wallets pays nothing and is no sale either.
+ */
+const isUnpaired = (eb: ExpressionBuilder<AppDb, "accountTransaction">) =>
+  eb.and([
+    eb("accountTransaction.amount", ">", Integer(0)),
+    eb("accountTransaction.internalTransferGroupId", "is", null),
+    eb.not(eb.exists(claimOf(eb))),
+    eb.not(
+      eb.exists(
+        eb
+          .selectFrom("accountTransactionPurpose")
+          .select("accountTransactionPurpose.id")
+          .whereRef(
+            "accountTransactionPurpose.id",
+            "=",
+            "accountTransaction.id"
+          )
+          .where("accountTransactionPurpose.isDeleted", "is not", sqliteTrue)
+          .where("accountTransactionPurpose.purpose", "is not", null)
+      )
+    ),
+    eb.not(
+      eb.exists(
+        eb
+          .selectFrom("withdrawal")
+          .select("withdrawal.id")
+          .whereRef(
+            "withdrawal.accountTransactionId",
+            "=",
+            "accountTransaction.id"
+          )
+          .where("withdrawal.isDeleted", "is not", sqliteTrue)
+      )
+    ),
+  ])
+
+/**
+ * Account transactions newest first, a page of `limit` at a time: Activity's
+ * Transactions tab in Finito (navigation/0020), and web's read-only Spark
+ * list. Each row says what it was for: the payments it pays (`claims`, with
+ * their numbers and whether a person paired them), the withdrawal it made,
+ * or what it is when it is no sale (`purpose`); and its IBAN symbols.
+ */
+export const accountTransactionsQuery = cacheQuery(
+  (
+    accountId: AccountId | null,
+    filter: AccountTransactionsFilter,
+    limit: number
+  ) =>
+    createQuery((db) => {
+      const listed = db
         .selectFrom("accountTransaction")
+        .innerJoin("account", "account.id", "accountTransaction.accountId")
+        .leftJoin("accountTransactionIban", (join) =>
+          join
+            .onRef("accountTransactionIban.id", "=", "accountTransaction.id")
+            .on("accountTransactionIban.isDeleted", "is not", sqliteTrue)
+        )
+        .leftJoin("accountTransactionPurpose", (join) =>
+          join
+            .onRef("accountTransactionPurpose.id", "=", "accountTransaction.id")
+            .on("accountTransactionPurpose.isDeleted", "is not", sqliteTrue)
+        )
         .select([
           "accountTransaction.id",
+          "accountTransaction.accountId",
+          "account.name as accountName",
           "accountTransaction.kind",
           "accountTransaction.amount",
           "accountTransaction.currency",
           "accountTransaction.occurredAt",
           "accountTransaction.note",
+          "accountTransaction.internalTransferGroupId",
+          "accountTransactionIban.variableSymbol",
+          "accountTransactionIban.specificSymbol",
+          "accountTransactionPurpose.purpose",
         ])
         .select((eb) => [
-          eb
-            .exists(
-              eb
-                .selectFrom("reconciliationClaim")
-                .select("reconciliationClaim.id")
-                .whereRef(
-                  "reconciliationClaim.accountTransactionId",
-                  "=",
-                  "accountTransaction.id"
-                )
-                .where("reconciliationClaim.isDeleted", "is not", sqliteTrue)
-                .where("reconciliationClaim.paymentId", "is not", null)
-            )
-            .$castTo<0 | 1>()
-            .as("isClaimed"),
+          eb.exists(claimOf(eb)).$castTo<0 | 1>().as("isClaimed"),
           eb
             .exists(
               eb
@@ -140,13 +227,54 @@ export const accountTransactionsByAccountQuery = cacheQuery(
             )
             .$castTo<0 | 1>()
             .as("isWithdrawal"),
+          evoluJsonArrayFrom(
+            eb
+              .selectFrom("reconciliationClaim")
+              .innerJoin(
+                "payment",
+                "payment.id",
+                "reconciliationClaim.paymentId"
+              )
+              .leftJoin("paymentNumber", (join) =>
+                join
+                  .onRef("paymentNumber.id", "=", "payment.id")
+                  .on("paymentNumber.isDeleted", "is not", sqliteTrue)
+              )
+              .select([
+                "reconciliationClaim.paymentId",
+                "reconciliationClaim.source",
+                "paymentNumber.serialNumber as paymentSerialNumber",
+                "paymentNumber.codeIndex as paymentCodeIndex",
+                "paymentNumber.date as paymentNumberDate",
+              ])
+              .whereRef(
+                "reconciliationClaim.accountTransactionId",
+                "=",
+                "accountTransaction.id"
+              )
+              .where("reconciliationClaim.isDeleted", "is not", sqliteTrue)
+              .where("payment.isDeleted", "is not", sqliteTrue)
+              .$narrowType<{ paymentId: KyselyNotNull }>()
+          ).as("claims"),
         ])
-        .where("accountTransaction.accountId", "=", accountId)
         .where("accountTransaction.isDeleted", "is not", sqliteTrue)
         .where("accountTransaction.amount", "is not", null)
         .where("accountTransaction.currency", "is not", null)
         .where("accountTransaction.occurredAt", "is not", null)
         .where("accountTransaction.kind", "is not", null)
+      const ofAccount =
+        accountId === null
+          ? listed
+          : listed.where("accountTransaction.accountId", "=", accountId)
+      const shown =
+        filter === "unpaired"
+          ? ofAccount.where(isUnpaired)
+          : filter === "incoming"
+            ? ofAccount.where("accountTransaction.amount", ">", Integer(0))
+            : filter === "outgoing"
+              ? ofAccount.where("accountTransaction.amount", "<", Integer(0))
+              : ofAccount
+      return shown
         .orderBy("accountTransaction.occurredAt", "desc")
         .orderBy("accountTransaction.id", "desc")
         .limit(limit)
@@ -156,7 +284,46 @@ export const accountTransactionsByAccountQuery = cacheQuery(
           currency: KyselyNotNull
           occurredAt: KyselyNotNull
         }>()
+    })
+)
+
+/** One account's transactions, newest first: `accountTransactionsQuery` of it. */
+export const accountTransactionsByAccountQuery = (
+  accountId: AccountId,
+  limit: number
+) => accountTransactionsQuery(accountId, "all", limit)
+
+/**
+ * The accounts with at least one transaction, by name, each with how many of
+ * its movements are unpaired: the accounts Activity's Transactions tab
+ * narrows its list by (navigation/0020).
+ */
+export const transactionAccountsQuery = createQuery((db) =>
+  db
+    .selectFrom("account")
+    .select(["account.id", "account.name", "account.kind"])
+    .select((eb) =>
+      eb
+        .selectFrom("accountTransaction")
+        .select((count) => count.fn.countAll<number>().as("count"))
+        .whereRef("accountTransaction.accountId", "=", "account.id")
+        .where("accountTransaction.isDeleted", "is not", sqliteTrue)
+        .where(isUnpaired)
+        .as("unpairedCount")
     )
+    .where("account.isDeleted", "is not", sqliteTrue)
+    .where("account.kind", "is not", null)
+    .where(({ exists, selectFrom }) =>
+      exists(
+        selectFrom("accountTransaction")
+          .select("accountTransaction.id")
+          .whereRef("accountTransaction.accountId", "=", "account.id")
+          .where("accountTransaction.isDeleted", "is not", sqliteTrue)
+      )
+    )
+    .orderBy("account.name")
+    .orderBy("account.id")
+    .$narrowType<{ kind: KyselyNotNull; unpairedCount: KyselyNotNull }>()
 )
 
 /**
@@ -203,6 +370,11 @@ export const accountTransactionDetailQuery = cacheQuery(
             .onRef("cashu.id", "=", "accountTransaction.id")
             .on("cashu.isDeleted", "is not", sqliteTrue)
         )
+        .leftJoin("accountTransactionPurpose as purpose", (join) =>
+          join
+            .onRef("purpose.id", "=", "accountTransaction.id")
+            .on("purpose.isDeleted", "is not", sqliteTrue)
+        )
         .leftJoin("withdrawal", (join) =>
           join
             .onRef(
@@ -242,6 +414,7 @@ export const accountTransactionDetailQuery = cacheQuery(
           "cashu.mintUrl as cashuMintUrl",
           "withdrawal.id as withdrawalId",
           "withdrawal.amountSats as withdrawalAmountSats",
+          "purpose.purpose",
         ])
         .select((eb) => [
           evoluJsonArrayFrom(

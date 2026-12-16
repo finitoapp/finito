@@ -148,6 +148,19 @@ export const exportPresetDays = (
   }
 }
 
+/**
+ * The export's period for the month Documents shows (navigation/0020): the
+ * whole month, or up to today, by the Prague day of `now`, while it runs.
+ */
+export const monthExportDays = (month: Date, now: Date): ExportDays => {
+  const today = parseISO(csvDay(now))
+  const last = endOfMonth(month)
+  return {
+    from: toDateString(startOfMonth(month)),
+    to: toDateString(last < today ? last : today),
+  }
+}
+
 const pragueMidnight = (day: string): TimestampMs => {
   const at = startDayCutoff(day)
   if (at === null) throw new Error(`Not a day: ${day}`)

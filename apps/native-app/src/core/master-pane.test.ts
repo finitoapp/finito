@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import {
+  detailPaneWidthOf,
   dialogDetailWidthOf,
   fullWindowDialogOf,
   hrefPath,
@@ -105,5 +106,16 @@ describe("a detail in a dialog over a full-window one (navigation/0014)", () => 
     expect(fullWindowDialogOf("/settings/tables/abc")).toBeUndefined()
     expect(fullWindowDialogOf("/settings/items/abc/more")).toBeUndefined()
     expect(fullWindowDialogOf("/reservations/abc")).toBeUndefined()
+  })
+})
+
+describe("Activity's tables beside a fixed-width detail (navigation/0020)", () => {
+  it("keeps the detail of each Activity list a fixed panel and halves the rest", () => {
+    expect(detailPaneWidthOf("/activity")).toBe(460)
+    expect(detailPaneWidthOf("/activity/documents")).toBe(440)
+    expect(detailPaneWidthOf("/activity/transactions")).toBe(420)
+    expect(detailPaneWidthOf("/activity/closings")).toBe(460)
+    expect(detailPaneWidthOf("/settings")).toBeUndefined()
+    expect(detailPaneWidthOf(undefined)).toBeUndefined()
   })
 })

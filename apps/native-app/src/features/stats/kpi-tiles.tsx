@@ -15,6 +15,7 @@ import {
   CollapsibleTrigger,
 } from "../../components/ui/collapsible.tsx"
 import { Icon } from "../../components/ui/icon.tsx"
+import { useWideWindow } from "../../components/web-column.tsx"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
 import { edge } from "../../theme/tokens.ts"
@@ -73,6 +74,8 @@ function CurrencyKpis({
 }) {
   const { t } = useTranslation()
   const locale = useLocale()
+  // A desk draws the five figures in one row (navigation/0020).
+  const wide = useWideWindow()
   const [calculationOpen, setCalculationOpen] = useState(false)
   const money = (value: number, currency: Currency = current.currency) =>
     formatMoney({ value: Integer(value), currency }, locale)
@@ -141,41 +144,57 @@ function CurrencyKpis({
           {current.currency}
         </Text>
       ) : null}
-      <YStack {...tileProps}>
-        <Text fontSize="xs" lineHeight="xs" color="muted-foreground">
-          {netRevenue.label}
-        </Text>
-        <Text fontSize="3xl" lineHeight="3xl" fontWeight="600">
-          {netRevenue.value}
-        </Text>
-        <DeltaLabel tile={netRevenue} />
-        <Collapsible open={calculationOpen} onOpenChange={setCalculationOpen}>
-          <CalculationTrigger label={t("stats.kpi.howCalculated")} />
-          <CollapsibleContent gap="1" pt="2" mt="2">
-            <BreakdownLine label={t("stats.kpi.breakdown.sales")}>
-              {money(current.gross)}
-            </BreakdownLine>
-            <BreakdownLine label={`− ${t("stats.kpi.breakdown.refunds")}`}>
-              {money(current.saleRefundAmount)}
-            </BreakdownLine>
-            <BreakdownLine label={`= ${netRevenue.label}`} total>
-              {netRevenue.value}
-            </BreakdownLine>
-          </CollapsibleContent>
-        </Collapsible>
-      </YStack>
-      <XStack flexWrap="wrap" gap="2">
-        {tiles.map((tile) => (
-          <YStack key={tile.label} {...tileProps} flexBasis="47%" grow={1}>
-            <Text fontSize="xs" lineHeight="xs" color="muted-foreground">
-              {tile.label}
-            </Text>
-            <Text fontSize="xl" lineHeight="xl" fontWeight="600">
-              {tile.value}
-            </Text>
-            <DeltaLabel tile={tile} />
-          </YStack>
-        ))}
+      <XStack gap="2" flexWrap="wrap">
+        <YStack
+          {...tileProps}
+          flexBasis={wide ? 0 : "100%"}
+          grow={wide ? 1.6 : 1}
+        >
+          <Text fontSize="xs" lineHeight="xs" color="muted-foreground">
+            {netRevenue.label}
+          </Text>
+          <Text fontSize="3xl" lineHeight="3xl" fontWeight="600">
+            {netRevenue.value}
+          </Text>
+          <DeltaLabel tile={netRevenue} />
+          <Collapsible open={calculationOpen} onOpenChange={setCalculationOpen}>
+            <CalculationTrigger label={t("stats.kpi.howCalculated")} />
+            <CollapsibleContent gap="1" pt="2" mt="2">
+              <BreakdownLine label={t("stats.kpi.breakdown.sales")}>
+                {money(current.gross)}
+              </BreakdownLine>
+              <BreakdownLine label={`− ${t("stats.kpi.breakdown.refunds")}`}>
+                {money(current.saleRefundAmount)}
+              </BreakdownLine>
+              <BreakdownLine label={`= ${netRevenue.label}`} total>
+                {netRevenue.value}
+              </BreakdownLine>
+            </CollapsibleContent>
+          </Collapsible>
+        </YStack>
+        <XStack
+          flexWrap="wrap"
+          gap="2"
+          flexBasis={wide ? 0 : "100%"}
+          grow={wide ? 4 : 1}
+        >
+          {tiles.map((tile) => (
+            <YStack
+              key={tile.label}
+              {...tileProps}
+              flexBasis={wide ? 0 : "47%"}
+              grow={1}
+            >
+              <Text fontSize="xs" lineHeight="xs" color="muted-foreground">
+                {tile.label}
+              </Text>
+              <Text fontSize="xl" lineHeight="xl" fontWeight="600">
+                {tile.value}
+              </Text>
+              <DeltaLabel tile={tile} />
+            </YStack>
+          ))}
+        </XStack>
       </XStack>
     </YStack>
   )

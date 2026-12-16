@@ -23,6 +23,7 @@ import {
 } from "../shared/schema.ts"
 import type { WithSparkDetails } from "../shared/spark-details.ts"
 import type {
+  AccountTransactionPurpose,
   AccountTransactionRow,
   accountTransaction,
   accountTransactionCashu,
@@ -492,4 +493,28 @@ export const deleteAccountTransaction =
     )
 
     return ok(idValue)
+  }
+
+/**
+ * Marks money that is not a sale with what it is, or takes the mark back
+ * with `null` (account/0014). The row shares the transaction's id, so a
+ * second mark overwrites the first.
+ */
+export const setAccountTransactionPurpose =
+  ({
+    accountTransactionId,
+    purpose,
+  }: {
+    readonly accountTransactionId: AccountTransactionId
+    readonly purpose: AccountTransactionPurpose | null
+  }): Task<AccountTransactionId, never, EvoluDep & EvoluOwnerDep> =>
+  async (run) => {
+    await runMutationWithCompletion((options) =>
+      run.deps.evolu.upsert(
+        "accountTransactionPurpose",
+        { id: accountTransactionId, purpose },
+        { ...options, owner: run.deps.evoluOwner }
+      )
+    )
+    return ok(accountTransactionId)
   }

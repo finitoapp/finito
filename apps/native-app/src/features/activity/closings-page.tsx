@@ -10,12 +10,10 @@ import {
   isClosingWhole,
   readClosingContent,
 } from "@payky/core/modules/closing/closing-utils"
-import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
 import type { Href } from "expo-router"
 import CalendarCheck from "lucide-react-native/icons/calendar-check"
-import Download from "lucide-react-native/icons/download"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
-import { Suspense, useState } from "react"
+import { Suspense } from "react"
 import { Text, XStack } from "tamagui"
 import { ListSkeleton } from "../../components/list-skeleton.tsx"
 import { Screen } from "../../components/screen.tsx"
@@ -30,7 +28,6 @@ import {
   VerticalNav,
   type VerticalNavItem,
 } from "../../components/vertical-nav.tsx"
-import { useRequirePermission } from "../../core/use-access.ts"
 import {
   useEvoluQuery,
   usePreloadEvoluQueries,
@@ -38,7 +35,6 @@ import {
 import { useOpenDetail } from "../../hooks/use-open-detail.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { fontSize } from "../../theme/tokens.ts"
-import { AccountantExportDialog } from "./accountant-export-dialog.tsx"
 import { ActivityFallback } from "./activity-layout.tsx"
 import {
   RowAmount,
@@ -77,7 +73,7 @@ export function ClosingsPage() {
 }
 
 function Closings() {
-  usePreloadEvoluQueries([closingsQuery, legalEntityQuery])
+  usePreloadEvoluQueries([closingsQuery])
   const closings = useEvoluQuery(closingsQuery).data
   const { data: plan } = useLiveClosingPreview()
 
@@ -97,22 +93,10 @@ function Closings() {
   )
 }
 
-/**
- * The tab's actions: the press (cs *Uzávěrka*), which opens its preview,
- * and for a Czech business the export for the accountant (closing/0007),
- * behind `admin`.
- */
+/** The tab's action: the press (cs *Uzávěrka*), which opens its preview. */
 function ClosingsActions() {
   const { t } = useTranslation()
   const openDetail = useOpenDetail()
-  const { require } = useRequirePermission()
-  const [legalEntity] = useEvoluQuery(legalEntityQuery).data
-  const [exporting, setExporting] = useState(false)
-  const openExport = async () => {
-    if (await require("admin", "access.action.exportForAccountant")) {
-      setExporting(true)
-    }
-  }
   return (
     <XStack gap={8} flexWrap="wrap">
       <Button
@@ -120,20 +104,6 @@ function ClosingsActions() {
         label={t("closing.close")}
         onPress={() => openDetail(closingPressHref)}
       />
-      {legalEntity?.country === "CZ" ? (
-        <>
-          <Button
-            variant="secondary"
-            iconStart={Download}
-            label={t("closing.export.title")}
-            onPress={() => void openExport()}
-          />
-          <AccountantExportDialog
-            open={exporting}
-            onClose={() => setExporting(false)}
-          />
-        </>
-      ) : null}
     </XStack>
   )
 }

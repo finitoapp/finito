@@ -1,6 +1,5 @@
-import type { KyselyNotNull } from "@evolu/common"
-import { sqliteTrue } from "@evolu/common"
-import type { ExpressionBuilder, Kysely } from "kysely"
+import { DateIso, type KyselyNotNull, sqliteTrue } from "@evolu/common"
+import { type ExpressionBuilder, type Kysely, sql } from "kysely"
 
 import { createQuery } from "../../evolu/schema.ts"
 import type {
@@ -14,8 +13,10 @@ import { quotedAmountSatsSql } from "../shared/claimed-amount.ts"
 import { cacheQuery } from "../shared/evolu-utils.ts"
 import type {
   FiatCurrency,
+  Integer,
   NonEmptyString,
   NonNegativeInteger,
+  TimestampMs,
 } from "../shared/schema.ts"
 
 /**
@@ -548,3 +549,85 @@ export const cashuReconciliationCandidateByAccountTransactionIdQuery =
         .$narrowType<{ paymentId: KyselyNotNull }>()
     )
   )
+
+/** How far before the money a payment it may pay was made (navigation/0020). */
+const manualPairingLookback = 30 * 24 * 60 * 60 * 1000
+/** How far after it, for a clock between the bank and the device. */
+const manualPairingLookahead = 24 * 60 * 60 * 1000
+
+/**
+ * The payments an incoming transaction no claim takes may be paired with by
+ * hand (navigation/0020): of its currency, made in the 30 days before the
+ * money came (or the day after), neither canceled nor claimed by any money
+ * yet, the nearest amount first and then the latest. What the list titles a
+ * payment with comes along, as in the activity list.
+ */
+export const manualPairingCandidatesQuery = cacheQuery(
+  (
+    currency: FiatCurrency,
+    amount: Integer,
+    occurredAt: TimestampMs,
+    limit: number
+  ) =>
+    createQuery((db) =>
+      db
+        .selectFrom("payment")
+        .leftJoin("bill", (join) =>
+          join
+            .onRef("bill.id", "=", "payment.billId")
+            .on("bill.isDeleted", "is not", sqliteTrue)
+        )
+        .leftJoin("paymentNumber", (join) =>
+          join
+            .onRef("paymentNumber.id", "=", "payment.id")
+            .on("paymentNumber.isDeleted", "is not", sqliteTrue)
+        )
+        .select([
+          "payment.id",
+          "payment.amount",
+          "payment.currency",
+          "payment.createdAt",
+          "bill.label as billLabel",
+          "bill.displayNumber as billDisplayNumber",
+          "paymentNumber.serialNumber as paymentSerialNumber",
+          "paymentNumber.codeIndex as paymentCodeIndex",
+          "paymentNumber.date as paymentNumberDate",
+        ])
+        .where("payment.isDeleted", "is not", sqliteTrue)
+        .where("payment.canceledAt", "is", null)
+        .where("payment.amount", "is not", null)
+        .where("payment.currency", "=", currency)
+        .where(
+          "payment.createdAt",
+          ">=",
+          DateIso.orThrow(
+            new Date(occurredAt - manualPairingLookback).toISOString()
+          )
+        )
+        .where(
+          "payment.createdAt",
+          "<=",
+          DateIso.orThrow(
+            new Date(occurredAt + manualPairingLookahead).toISOString()
+          )
+        )
+        .where(({ not, exists, selectFrom }) =>
+          not(
+            exists(
+              selectFrom("reconciliationClaim")
+                .select("reconciliationClaim.id")
+                .whereRef("reconciliationClaim.paymentId", "=", "payment.id")
+                .where("reconciliationClaim.isDeleted", "is not", sqliteTrue)
+            )
+          )
+        )
+        .orderBy(sql`abs(${sql.ref("payment.amount")} - ${amount})`)
+        .orderBy("payment.createdAt", "desc")
+        .limit(limit)
+        .$narrowType<{
+          amount: KyselyNotNull
+          currency: KyselyNotNull
+          createdAt: KyselyNotNull
+        }>()
+    )
+)

@@ -3,7 +3,7 @@ import type {
   LockManagerDep,
   TestRunDefaultDeps,
 } from "@evolu/common"
-import { sqliteTrue, testCreateRun } from "@evolu/common"
+import { DateIso, sqliteTrue, testCreateRun } from "@evolu/common"
 import { describe, expect, test } from "vitest"
 
 import type { DateDep, EvoluOwnerDep } from "../../deps.ts"
@@ -16,7 +16,12 @@ import type { AccountId } from "../account/account-types.ts"
 import {
   createAccountTransaction,
   deleteAccountTransaction,
+  setAccountTransactionPurpose,
 } from "../account-transaction/account-transaction-actions.ts"
+import {
+  accountTransactionsQuery,
+  transactionAccountsQuery,
+} from "../account-transaction/account-transaction-queries.ts"
 import type { AccountTransactionId } from "../account-transaction/account-transaction-types.ts"
 import { addManualAmountToBill, createBill } from "../bill/bill-actions.ts"
 import {
@@ -30,6 +35,10 @@ import {
   loadPayment,
 } from "../payment/payment-actions.ts"
 import { loadPaymentHasActiveClaim } from "../payment/payment-guards.ts"
+import {
+  paymentIdsAwaitingMoneyQuery,
+  paymentLinksQuery,
+} from "../payment/payment-links-queries.ts"
 import { derivePaymentHasCancellationCollision } from "../payment/payment-status-utils.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import type { DeviceAccountDep, EvoluDep } from "../shared/evolu-deps.ts"
@@ -47,10 +56,12 @@ import {
   TimestampMs,
   VariableSymbol,
 } from "../shared/schema.ts"
+import { taxDocumentsInPeriodQuery } from "../tax-document/tax-document-queries.ts"
 import {
   claimManualReconciliation,
   reconcileAccountTransaction,
 } from "./reconciliation-claim-actions.ts"
+import { manualPairingCandidatesQuery } from "./reconciliation-claim-queries.ts"
 
 // `DateDep` included because every test below builds its run with
 // `createTestDateDep()`: without it a helper here can only compose the
@@ -1281,5 +1292,152 @@ describe("reconciliation candidates", () => {
         hasActiveClaim: await run.ok(loadPaymentHasActiveClaim(paymentId)),
       })
     ).toBe(true)
+  })
+})
+
+/**
+ * Incoming money nothing claims, paired by hand from Activity's Transactions
+ * (navigation/0020): it is listed as unpaired, offers the open payments in
+ * its currency nearest its amount first, and drops out of both once paired.
+ */
+describe("manual pairing", () => {
+  test("lists unpaired money and its candidate payments until it is paired", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    await using run = testCreateRun({
+      ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
+      ...createTestDateDep(),
+    })
+    const accountId = await createCashRegisterAccount(run)
+    const createCashPayment = (amount: number) =>
+      run.orThrow(
+        createPayment({
+          deviceId: null,
+          billId: null,
+          tableId: null,
+          amount: NonNegativeInteger(amount),
+          currency: "CZK",
+          tipAmount: NonNegativeInteger(0),
+          canceledAt: null,
+          expiresAt: null,
+          cashRegister: { accountId },
+        })
+      )
+    const farPaymentId = await createCashPayment(10_000)
+    const exactPaymentId = await createCashPayment(19_950)
+    const canceledPaymentId = await createCashPayment(19_950)
+    await run.orThrow(cancelPayment(canceledPaymentId))
+    // Evolu stamps `payment.createdAt` from the real clock, not the DateDep.
+    const occurredAt = TimestampMs(Date.now())
+    const accountTransactionId = await run.ok(
+      createAccountTransaction({
+        accountId,
+        amount: Integer(19_950),
+        currency: "CZK",
+        occurredAt,
+        note: null,
+        internalTransferGroupId: null,
+        source: { deviceId: null, source: "manual" },
+      })
+    )
+    const candidates = () =>
+      evolu.loadQuery(
+        manualPairingCandidatesQuery("CZK", Integer(19_950), occurredAt, 10)
+      )
+    const unpaired = () =>
+      evolu.loadQuery(accountTransactionsQuery(accountId, "unpaired", 10))
+
+    await expect
+      .poll(async () => (await candidates()).map((row) => row.id))
+      .toEqual([exactPaymentId, farPaymentId])
+    await expect
+      .poll(async () => (await unpaired()).map((row) => row.id))
+      .toEqual([accountTransactionId])
+    await expect(evolu.loadQuery(transactionAccountsQuery)).resolves.toEqual([
+      {
+        id: accountId,
+        name: "Cash register",
+        kind: "cashRegister",
+        unpairedCount: 1,
+      },
+    ])
+    const awaiting = () =>
+      evolu
+        .loadQuery(paymentIdsAwaitingMoneyQuery(TimestampMs(Date.now())))
+        .then((rows) => rows.map((row) => row.id).sort())
+    await expect(awaiting()).resolves.toEqual(
+      [farPaymentId, exactPaymentId].sort()
+    )
+    await expect(
+      evolu.loadQuery(paymentLinksQuery([exactPaymentId]))
+    ).resolves.toEqual([{ id: exactPaymentId, documents: [], closings: [] }])
+
+    await run.ok(
+      claimManualReconciliation({
+        paymentId: exactPaymentId,
+        accountTransactionId,
+        deviceId: null,
+      })
+    )
+
+    await expect
+      .poll(async () => (await candidates()).map((row) => row.id))
+      .toEqual([farPaymentId])
+    await expect.poll(unpaired).toEqual([])
+    await expect(awaiting()).resolves.toEqual([farPaymentId])
+  })
+
+  test("takes money marked as no sale off the unpaired money until the mark is taken back (account/0014)", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    await using run = testCreateRun({
+      ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
+      ...createTestDateDep(),
+    })
+    const accountId = await createCashRegisterAccount(run)
+    const accountTransactionId = await run.ok(
+      createAccountTransaction({
+        accountId,
+        amount: Integer(300_000),
+        currency: "CZK",
+        occurredAt: TimestampMs(Date.now()),
+        note: null,
+        internalTransferGroupId: null,
+        source: { deviceId: null, source: "manual" },
+      })
+    )
+    const unpaired = async () =>
+      (
+        await evolu.loadQuery(
+          accountTransactionsQuery(accountId, "unpaired", 10)
+        )
+      ).map((row) => row.id)
+    await expect.poll(unpaired).toEqual([accountTransactionId])
+    await expect(
+      evolu.loadQuery(
+        taxDocumentsInPeriodQuery(
+          DateIso.orThrow("2026-12-01T00:00:00.000Z"),
+          DateIso.orThrow("2027-01-01T00:00:00.000Z")
+        )
+      )
+    ).resolves.toEqual([])
+
+    await run.ok(
+      setAccountTransactionPurpose({ accountTransactionId, purpose: "deposit" })
+    )
+    await expect.poll(unpaired).toEqual([])
+    await expect(
+      evolu.loadQuery(accountTransactionsQuery(accountId, "incoming", 10))
+    ).resolves.toMatchObject([{ id: accountTransactionId, purpose: "deposit" }])
+    await expect(
+      evolu.loadQuery(transactionAccountsQuery)
+    ).resolves.toMatchObject([{ id: accountId, unpairedCount: 0 }])
+
+    await run.ok(
+      setAccountTransactionPurpose({ accountTransactionId, purpose: null })
+    )
+    await expect.poll(unpaired).toEqual([accountTransactionId])
   })
 })

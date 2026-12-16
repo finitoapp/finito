@@ -28,7 +28,8 @@ not go missing silently.
   closings over, and so does a press while the last closing has not synced
   whole, which the screen explains and offers as "Close anyway"
   (closing/0001). The export for the accountant asks for `admin` too.
-- **The export.** Beside the press, for a Czech business only (closing/0007):
+- **The export.** (Its place is superseded by navigation/0020: Documents'
+  toolbar, no longer Closings.) Beside the press, for a Czech business only (closing/0007):
   a period of whole Prague days, the last calendar month by default, this
   month up to today or two chosen days; it names the closings still syncing
   before the ZIP goes to the share sheet.

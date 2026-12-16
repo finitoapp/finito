@@ -1,4 +1,5 @@
 import {
+  type DateIso,
   evoluJsonArrayFrom,
   type InferRow,
   type KyselyNotNull,
@@ -90,6 +91,75 @@ export const taxDocumentsByPaymentIdQuery = cacheQuery((paymentId: PaymentId) =>
       }>()
   )
 )
+
+/**
+ * Every document issued from `from` up to before `to`, newest first:
+ * Activity's Documents tab, a month at a time (navigation/0020), which sums
+ * the month's VAT from their content and checks each series for gaps by
+ * `codeIndex`, `period` and `serial`. The payment's number comes along,
+ * which the row names its payment by, and the closings that took its sale.
+ */
+export const taxDocumentsInPeriodQuery = cacheQuery(
+  (from: DateIso, to: DateIso) =>
+    createQuery((db) =>
+      db
+        .selectFrom("taxDocument")
+        .leftJoin("paymentNumber", (join) =>
+          join
+            .onRef("paymentNumber.id", "=", "taxDocument.paymentId")
+            .on("paymentNumber.isDeleted", "is not", sqliteTrue)
+        )
+        .select([
+          "taxDocument.id",
+          "taxDocument.paymentId",
+          "taxDocument.deviceId",
+          "taxDocument.contentJson",
+          "taxDocument.refundId",
+          "taxDocument.originalDocumentId",
+          "taxDocument.replacedDocumentId",
+          "taxDocument.createdAt",
+          "taxDocument.year",
+          "taxDocument.codeIndex",
+          "taxDocument.period",
+          "taxDocument.serial",
+          "paymentNumber.serialNumber as paymentSerialNumber",
+          "paymentNumber.codeIndex as paymentCodeIndex",
+          "paymentNumber.date as paymentNumberDate",
+        ])
+        .select((eb) =>
+          evoluJsonArrayFrom(
+            eb
+              .selectFrom("closingEntry")
+              .innerJoin("closing", "closing.id", "closingEntry.closingId")
+              .select(["closing.id", "closing.year", "closing.serial"])
+              .whereRef("closingEntry.paymentId", "=", "taxDocument.paymentId")
+              .where("closingEntry.isDeleted", "is not", sqliteTrue)
+              .where("closingEntry.kind", "=", "sale")
+              .where("closing.isDeleted", "is not", sqliteTrue)
+              .where("closing.year", "is not", null)
+              .where("closing.serial", "is not", null)
+              .$narrowType<{ year: KyselyNotNull; serial: KyselyNotNull }>()
+          ).as("closings")
+        )
+        .where("taxDocument.isDeleted", "is not", sqliteTrue)
+        .where("taxDocument.createdAt", ">=", from)
+        .where("taxDocument.createdAt", "<", to)
+        .where("taxDocument.paymentId", "is not", null)
+        .where("taxDocument.deviceId", "is not", null)
+        .where("taxDocument.contentJson", "is not", null)
+        .orderBy("taxDocument.createdAt", "desc")
+        .orderBy("taxDocument.id", "desc")
+        .$narrowType<{
+          paymentId: KyselyNotNull
+          deviceId: KyselyNotNull
+          contentJson: KyselyNotNull
+          createdAt: KyselyNotNull
+        }>()
+    )
+)
+export type TaxDocumentInPeriodRow = InferRow<
+  ReturnType<typeof taxDocumentsInPeriodQuery>
+>
 
 export const standingDocumentIdsOfPaymentQuery = cacheQuery(
   (paymentId: PaymentId) =>

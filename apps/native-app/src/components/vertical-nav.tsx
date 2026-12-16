@@ -116,6 +116,11 @@ export type VerticalNavItem = NavItemTarget & {
    * issue with `shadow-[inset_3px_0_0_…]` (web passes it as `className`).
    */
   readonly stripeColor?: ThemeColor
+  /**
+   * The stripe the row takes while it is selected (its detail open beside
+   * it), in place of `stripeColor`: an activity table's selected row.
+   */
+  readonly activeStripeColor?: ThemeColor
   /** Web's `data-testid` on the row, for e2e flows. */
   readonly testID?: string
 }
@@ -259,6 +264,9 @@ export function VerticalNavRow({
   const onPress = disabled ? undefined : press(item, openDetail)
   const interactive = item.kind !== "static"
   const active = item.active ?? detailOpen
+  const stripeColor = active
+    ? (item.activeStripeColor ?? item.stripeColor)
+    : item.stripeColor
   // The active row is tinted instead, and a static or disabled one is inert.
   const pressable = interactive && !disabled && !active && onPress !== undefined
   return (
@@ -275,8 +283,8 @@ export function VerticalNavRow({
       // A rule runs straight across: a row under another squares its top
       // corners, and the shell's clipping rounds the block's own.
       {...(first ? {} : { borderTopLeftRadius: 0, borderTopRightRadius: 0 })}
-      borderLeftWidth={item.stripeColor === undefined ? 0 : 3}
-      borderLeftColor={item.stripeColor ?? "transparent"}
+      borderLeftWidth={stripeColor === undefined ? 0 : 3}
+      borderLeftColor={stripeColor ?? "transparent"}
       bg={
         active ? "accent" : pressable ? pressFillClause(rowFill) : "transparent"
       }

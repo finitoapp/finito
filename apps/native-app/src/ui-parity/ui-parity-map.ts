@@ -301,6 +301,8 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     allowedDifferences: {
       VerticalNav:
         "native draws each history's day cards here, in the ActivityList both histories share; web draws them in payment-history.tsx and bill-history.tsx",
+      VerticalNavRow:
+        "a wide window's table is one card, each day a band in it, so its rows are VerticalNav's rows without a card per day (navigation/0020); web has no Activity tables",
       ListSkeleton:
         "web's pagination placeholder is ActivityHistorySkeleton, a VerticalNav-shaped skeleton; native uses the kit's ListSkeleton",
       Skeleton: "inside ListSkeleton",
@@ -486,12 +488,14 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
   {
     native: "src/features/activity/payment-closing.tsx",
     web: [],
-    note: "Finito only: the closing that holds a payment, or why none does (closing/0008).",
+    note: "Finito only: the closing that holds a payment, or why none does (closing/0008), as one of its link cards (navigation/0020).",
     status: "matched",
-    allowedDifferences: {
-      VerticalNav:
-        "the closing holding the payment, opening it, or why none does, headed by a Section above the card (design/0005)",
-    },
+  },
+  {
+    native: "src/features/activity/link-card.tsx",
+    web: [],
+    note: "Finito only: one of a payment's links in its detail, an icon tile over a title and a line (navigation/0020).",
+    status: "matched",
   },
   {
     native: "src/features/activity/payment-qerko-attempts.tsx",
@@ -2714,25 +2718,22 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
-    native:
-      "src/features/settings/payment-accounts/account-transactions-page.tsx",
+    native: "src/features/activity/transactions-page.tsx",
     web: [],
-    note: "Finito only: any account's transactions, a day to a card, each opening its detail; web keeps its read-only list of the Spark account's (spark-transactions-page.tsx).",
+    note: "Finito only: Activity's Transactions tab (navigation/0020), every account's movements a day to a card, filtered to one account or to the unpaired incoming money; web keeps its read-only list of the Spark account's (spark-transactions-page.tsx).",
     status: "matched",
     allowedDifferences: {
-      FadeHeader:
-        "the screen's title, Account transactions, over the account's name",
-      NotFoundCard: "an id that matches no account",
+      ToggleGroup:
+        "the two filters in the header: all or the unpaired money, and all accounts or one",
+      ToggleGroupItem: "each filter's option",
       VerticalNav:
-        "one card a day of the account's transactions, or the empty state",
-      ListSkeleton: "the next page while it loads",
+        "the accounts' rail beside a wide table (navigation/0020), the chips' choice where the window holds both",
     },
   },
   {
-    native:
-      "src/features/settings/payment-accounts/account-transaction-detail-page.tsx",
+    native: "src/features/activity/transaction-detail-page.tsx",
     web: [],
-    note: "Finito only: one account transaction, its kind's details, the payment or withdrawal it belongs to and its identifiers; web's Spark list opens no detail.",
+    note: "Finito only: one account transaction (navigation/0020), its kind's details, the payment or withdrawal it belongs to and its identifiers; web's Spark list opens no detail.",
     status: "matched",
     allowedDifferences: {
       FadeHeader: "the screen's title, Transaction, over the account's name",
@@ -2749,6 +2750,50 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       CollapsibleTrigger: "the Technical details trigger",
       CollapsibleContent: "the identifiers and who recorded the transaction",
       Separator: "between the records of who recorded it",
+    },
+  },
+  {
+    native: "src/features/activity/transaction-pairing.tsx",
+    web: [],
+    note: "Finito only: the payments unpaired incoming money may pay, paired by hand (navigation/0020).",
+    status: "matched",
+    allowedDifferences: {
+      VerticalNav:
+        "the candidate payments, each pairing on a confirm, or the empty state",
+      Button:
+        "pairing with the payment of the same amount at once, and marking the money as no sale or taking the mark back (account/0014)",
+    },
+  },
+  {
+    native: "src/features/activity/documents-page.tsx",
+    web: [],
+    note: "Finito only: Activity's Documents tab (navigation/0020), a month's documents with their VAT and series, each opening its own screen.",
+    status: "matched",
+    allowedDifferences: {
+      Button:
+        "the month's arrows, the payments still waiting for a document, opening the payments filtered to them, and the export for the accountant (navigation/0020)",
+      ToggleGroup: "all documents or only the corrective ones",
+      ToggleGroupItem: "all documents or only the corrective ones",
+    },
+  },
+  {
+    native: "src/features/activity/payment-links.tsx",
+    web: [],
+    note: "Finito only: what a payment is tied to, at the top of its detail (navigation/0020): the bill's card over an indented group of link cards.",
+    status: "matched",
+  },
+  {
+    native: "src/features/activity/document-detail-page.tsx",
+    web: [],
+    note: "Finito only: one issued document (navigation/0020) as the printer prints it, and the payment, refund and documents it is tied to.",
+    status: "matched",
+    allowedDifferences: {
+      FadeHeader: "the screen's title, Document, over its number",
+      NotFoundCard: "an id that matches no readable document",
+      Button:
+        "Print on the receipt printer, and the PDF share or browser print",
+      VerticalNav:
+        "the payment, the refund and the documents it corrects or replaces, or that correct or replace it",
     },
   },
   {
@@ -2971,7 +3016,7 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
-    native: "src/features/settings/receipts/receipt-preview.tsx",
+    native: "src/features/shared/receipt-preview.tsx",
     web: [],
     note: "Finito only: Receipts previews the next document as it prints (tax-document/0025); web has no preview.",
     status: "matched",
@@ -4373,5 +4418,9 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     native: "src/features/shared/activity-tabs.tsx",
     web: ["apps/web-app/src/features/shared/activity-tabs.tsx"],
     status: "matched",
+    allowedDifferences: {
+      TabsTriggerText:
+        "Finito's Transactions tab draws its name beside the amber count of unpaired money (navigation/0020)",
+    },
   },
 ]
