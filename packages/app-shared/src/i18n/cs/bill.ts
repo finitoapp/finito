@@ -160,6 +160,7 @@ export const csBill = {
   "billDetail.facts.refunded": "Vráceno",
   "billHistory.empty.description": "Vytvořené účty se zobrazí zde.",
   "billHistory.empty.title": "Zatím žádné účty",
+  "billHistory.attention.open": "Otevřený",
   "billHistory.overpaid": "Přeplaceno",
   "billHistory.tip": "+ {amount} spropitné",
   "billHistory.title": "Historie účtů",

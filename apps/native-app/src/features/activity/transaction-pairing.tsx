@@ -22,7 +22,7 @@ import { useRunToast } from "../../hooks/use-run-toast.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
 import { fontSize, fontWeight } from "../../theme/tokens.ts"
-import { purposeLabelKeys } from "./transactions-page.tsx"
+import { purposeLabelKeys } from "./transaction-row.ts"
 
 /** How many payments the pairing offers. */
 const candidateLimit = 8

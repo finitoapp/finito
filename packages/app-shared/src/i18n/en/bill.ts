@@ -161,6 +161,7 @@ export const enBill = {
   "billDetail.facts.refunded": "Refunded",
   "billHistory.empty.description": "Bills you create will show up here.",
   "billHistory.empty.title": "No bills yet",
+  "billHistory.attention.open": "Open",
   "billHistory.overpaid": "Overpaid",
   "billHistory.tip": "+ {amount} tip",
   "billHistory.title": "Bill history",

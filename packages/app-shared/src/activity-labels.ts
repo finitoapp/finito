@@ -35,6 +35,22 @@ export const paymentMethodLabelKey = {
   lightningAddress: "paymentDetail.paymentMethod.lightningAddress",
 } satisfies Record<AccountTransactionKind, TranslationKey>
 
+/**
+ * The settling method in a word, where its full label does not fit: an
+ * Activity table's Method column and a payment row (navigation/0021).
+ */
+export const paymentMethodShortLabelKey = {
+  cashRegister: "activity.method.cashRegister",
+  iban: "activity.method.iban",
+  onchain: "activity.method.onchain",
+  cardSwitchio: "activity.method.cardSwitchio",
+  qerkoTerminal: "activity.method.qerkoTerminal",
+  qerkoPayment: "activity.method.qerkoPayment",
+  spark: "activity.method.spark",
+  cashu: "activity.method.cashu",
+  lightningAddress: "activity.method.lightningAddress",
+} satisfies Record<AccountTransactionKind, TranslationKey>
+
 export const refundStateLabelKey = {
   partial: "refund.state.partial",
   full: "refund.state.full",

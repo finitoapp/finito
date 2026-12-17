@@ -162,6 +162,7 @@ export const skBill = {
   "billDetail.facts.refunded": "Vrátené",
   "billHistory.empty.description": "Vytvorené účty sa zobrazia tu.",
   "billHistory.empty.title": "Zatiaľ žiadne účty",
+  "billHistory.attention.open": "Otvorený",
   "billHistory.overpaid": "Preplatené",
   "billHistory.tip": "+ {amount} prepitné",
   "billHistory.title": "História účtov",

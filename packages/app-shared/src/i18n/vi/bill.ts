@@ -159,6 +159,7 @@ export const viBill = {
   "billDetail.facts.refunded": "Đã hoàn tiền",
   "billHistory.empty.description": "Các đơn bạn tạo sẽ hiện ở đây.",
   "billHistory.empty.title": "Chưa có đơn nào",
+  "billHistory.attention.open": "Đang mở",
   "billHistory.overpaid": "Trả thừa",
   "billHistory.tip": "+ {amount} tiền tip",
   "billHistory.title": "Lịch sử đơn",
