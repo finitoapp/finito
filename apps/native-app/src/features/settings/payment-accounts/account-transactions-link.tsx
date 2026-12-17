@@ -10,7 +10,7 @@ import { useTranslation } from "../../../hooks/use-translation.ts"
 
 /**
  * The row a payment account's screen opens the account's transactions with:
- * Activity's Transactions tab narrowed to the account (navigation/0020).
+ * Accounting's Transactions tab narrowed to the account (navigation/0020).
  */
 export const accountTransactionsNavItem = (
   accountId: AccountId,
@@ -22,7 +22,7 @@ export const accountTransactionsNavItem = (
     kind: "button",
     onPress: () =>
       router.dismissTo({
-        pathname: "/activity/transactions",
+        pathname: "/accounting/transactions",
         params: { account: accountId },
       }),
     icon: <Icon icon={ReceiptText} color="muted-foreground" />,

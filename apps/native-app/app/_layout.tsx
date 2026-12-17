@@ -89,10 +89,12 @@ import {
   tabSwitchTimer,
 } from "../src/core/tab-switch-timing.ts"
 import { resolveTheme } from "../src/core/theme-preference.ts"
-import { ActivityLayout } from "../src/features/activity/activity-layout.tsx"
-import { BillHistoryPage } from "../src/features/activity/bill-history-page.tsx"
+import {
+  AccountingLayout,
+  ActivityLayout,
+} from "../src/features/activity/activity-layout.tsx"
 import { DocumentsPage } from "../src/features/activity/documents-page.tsx"
-import { PaymentHistoryPage } from "../src/features/activity/payment-history-page.tsx"
+import { SalesPage } from "../src/features/activity/sales-page.tsx"
 import { TransactionsPage } from "../src/features/activity/transactions-page.tsx"
 import { OffersPage } from "../src/features/offers/offers-page.tsx"
 import { ReservationsPage } from "../src/features/reservations/reservations-page.tsx"
@@ -295,26 +297,22 @@ function ThemedApp() {
  * components the routes render, mounted a second time left of the stack.
  */
 const masterPages: Readonly<Record<string, ComponentType>> = {
-  // Under the header and tabs `app/activity/(tabs)` draws around them.
+  // Under the header and tabs `app/(menu)/activity/(tabs)` and
+  // `app/(menu)/accounting/(tabs)` draw around them.
   "/activity": () => (
     <ActivityLayout>
-      <PaymentHistoryPage />
+      <SalesPage />
     </ActivityLayout>
   ),
-  "/activity/bills": () => (
-    <ActivityLayout>
-      <BillHistoryPage />
-    </ActivityLayout>
-  ),
-  "/activity/documents": () => (
-    <ActivityLayout>
+  "/accounting": () => (
+    <AccountingLayout>
       <DocumentsPage />
-    </ActivityLayout>
+    </AccountingLayout>
   ),
-  "/activity/transactions": () => (
-    <ActivityLayout>
+  "/accounting/transactions": () => (
+    <AccountingLayout>
       <TransactionsPage />
-    </ActivityLayout>
+    </AccountingLayout>
   ),
   "/settings": SettingsPage,
   "/website": WebsitePage,

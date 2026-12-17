@@ -1359,7 +1359,6 @@ describe("manual pairing", () => {
         id: accountId,
         name: "Cash register",
         kind: "cashRegister",
-        unpairedCount: 1,
       },
     ])
     const awaiting = () =>
@@ -1431,9 +1430,6 @@ describe("manual pairing", () => {
     await expect(
       evolu.loadQuery(accountTransactionsQuery(accountId, "incoming", 10))
     ).resolves.toMatchObject([{ id: accountTransactionId, purpose: "deposit" }])
-    await expect(
-      evolu.loadQuery(transactionAccountsQuery)
-    ).resolves.toMatchObject([{ id: accountId, unpairedCount: 0 }])
 
     await run.ok(
       setAccountTransactionPurpose({ accountTransactionId, purpose: null })

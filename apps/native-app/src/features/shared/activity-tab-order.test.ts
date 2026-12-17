@@ -1,10 +1,19 @@
 import { describe, expect, it } from "vitest"
 import { menuTabTargets } from "../../core/menu-routes.ts"
-import { activityTabOrder } from "./activity-tab-order.ts"
+import { accountingTabOrder, activityTabOrder } from "./activity-tab-order.ts"
 
-describe("Activity opens on Payments, Documents beside them (navigation/0020)", () => {
-  it("draws Payments first, Documents second, and opens Activity on Payments", () => {
-    expect(activityTabOrder.slice(0, 2)).toEqual(["payments", "documents"])
+describe("Activity for the day, Accounting for the month", () => {
+  it("draws Sales and Statistics in Activity, opening on Sales", () => {
+    expect(activityTabOrder).toEqual(["sales", "stats"])
     expect(menuTabTargets.activity.href).toBe("/activity")
+  })
+
+  it("draws Documents, Transactions and Closings in Accounting, opening on Documents", () => {
+    expect(accountingTabOrder).toEqual([
+      "documents",
+      "transactions",
+      "closings",
+    ])
+    expect(menuTabTargets.accounting.href).toBe("/accounting")
   })
 })

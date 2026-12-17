@@ -17,4 +17,5 @@ tags: [activity]
       ROUTE: activity
       TEXT: ${output.t["activity.title"]}
 - assertVisible: ${output.t["paymentDetail.excessCollision.title"]}
-- assertNotVisible: ${output.t["paymentHistory.billOverpaid"]}
+# The bill's own overpayment is the duplicate settlement, said once.
+- assertNotVisible: ${output.t["billHistory.overpaid"]}

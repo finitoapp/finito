@@ -31,7 +31,7 @@ tags: [menu]
     env:
       LABEL: ${output.t["nav.activity"]}
 - extendedWaitUntil:
-    visible: ${output.t["activity.tabs.payments"]}
+    visible: ${output.t["activity.tabs.sales"]}
     timeout: 15000
 # A root screen has no Back, and Home returns home, the tab switches not
 # rewound.

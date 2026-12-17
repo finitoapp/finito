@@ -181,7 +181,7 @@ export const exportRange = ({
 
 /** A closing's detail, an opening's too, which shows the effective one. */
 export const closingHref = (closingId: string): Href => ({
-  pathname: "/activity/closings/[closingId]",
+  pathname: "/accounting/closings/[closingId]",
   params: { closingId },
 })
 

@@ -3,17 +3,19 @@ import type { FeatureToggle } from "@payky/core/modules/app-settings/app-setting
 
 /**
  * A tab of the rail and the bar (navigation/0001, navigation/0004): the
- * terminal, then the menu section's Activity, Reservations, Website, Offers,
- * Notifications and Settings. The terminal is the rail's first entry on a
+ * terminal, then the menu section's Activity, Accounting, Reservations,
+ * Website, Offers, Notifications and Settings. The terminal is the rail's first entry on a
  * wide window and the bar's Home on a phone, where its root screen keeps the
  * hamburger instead of the bar. The tables grid is a mode of home, not a
  * tab. Reservations, Website and Offers show only while the account's
- * switch for each is on (navigation/0007, navigation/0009,
- * `visibleMenuTabs`).
+ * switch for each is on (navigation/0007, navigation/0009), Accounting only
+ * to the owner of a business with something to account for
+ * (`showsAccounting`, `visibleMenuTabs`).
  */
 export type MenuTab =
   | "terminal"
   | "activity"
+  | "accounting"
   | "reservations"
   | "website"
   | "offers"
@@ -27,13 +29,16 @@ export type MenuTab =
  * a path belongs to comes from `menuTabPrefixes`. Notifications protect
  * nothing yet (access/0012); items and tables are set up under Settings
  * (navigation/0004); Reservations need `sell`, as the tables they seat
- * guests at (reservation/0003); Website needs the settings permission its
+ * guests at (reservation/0003); Accounting, the documents, the account
+ * transactions and the closings, is the owner's (`admin`); Website needs the
+ * settings permission its
  * screen had under Settings (business-site/0009), and Offers the catalog
  * one, as the items they are copied from (access/0012).
  */
 export const menuTabTargets = {
   terminal: { href: "/", permission: "sell" },
   activity: { href: "/activity", permission: "activity" },
+  accounting: { href: "/accounting", permission: "admin" },
   reservations: { href: "/reservations", permission: "sell" },
   website: { href: "/website", permission: "settings" },
   offers: { href: "/offers", permission: "catalog" },
@@ -56,14 +61,39 @@ const menuTabFeatures: Partial<Record<MenuTab, FeatureToggle>> = {
 }
 
 /**
+ * Whether the menu shows Accounting: only to a device whose access allows
+ * `admin`, a staff device never seeing the entry, and only for a business
+ * with something to account for, one that issues documents, has an account
+ * with transactions, has made a closing or has issued a document before,
+ * even with documents switched off since.
+ */
+export const showsAccounting = ({
+  admin,
+  issuesDocuments,
+  hasTransactions,
+  hasClosings,
+  hasDocuments,
+}: {
+  readonly admin: boolean
+  readonly issuesDocuments: boolean
+  readonly hasTransactions: boolean
+  readonly hasClosings: boolean
+  readonly hasDocuments: boolean
+}): boolean =>
+  admin && (issuesDocuments || hasTransactions || hasClosings || hasDocuments)
+
+/**
  * The tabs the bar and the rail draw: every tab but the switched ones,
  * Reservations, Website and Offers, each of which joins them while the
- * account's switch for it is on (navigation/0007).
+ * account's switch for it is on (navigation/0007), and Accounting, which
+ * joins them while `accounting` is (`showsAccounting`).
  */
 export const visibleMenuTabs = (
-  enabled: Readonly<Partial<Record<FeatureToggle, boolean>>>
+  enabled: Readonly<Partial<Record<FeatureToggle, boolean>>>,
+  accounting = false
 ): ReadonlyArray<MenuTab> =>
   menuTabOrder.filter((tab) => {
+    if (tab === "accounting") return accounting
     const feature = menuTabFeatures[tab]
     return feature === undefined || enabled[feature] === true
   })
@@ -78,6 +108,7 @@ export const visibleMenuTabs = (
 const menuTabPrefixes = {
   terminal: ["/", "/payment", "/bill"],
   activity: ["/activity"],
+  accounting: ["/accounting"],
   reservations: ["/reservations"],
   website: ["/website"],
   offers: ["/offers"],
@@ -93,11 +124,10 @@ const menuTabPrefixes = {
 export const menuRootPaths: ReadonlySet<string> = new Set([
   "/",
   "/activity",
-  "/activity/bills",
-  "/activity/documents",
-  "/activity/transactions",
   "/activity/stats",
-  "/activity/closings",
+  "/accounting",
+  "/accounting/transactions",
+  "/accounting/closings",
   "/reservations",
   "/website",
   "/offers",
@@ -129,9 +159,10 @@ export const menuPositionOf = (pathname: string): MenuPosition | undefined => {
 
 /**
  * The root screen a detail screen nests under on a wide window
- * (navigation/0002): the longest root of its tab above it (`/activity/bills`
- * for a bill's detail), or the tab's own root when none is (`/settings` for
- * an item's form or a withdrawal). `undefined` for a root screen itself,
+ * (navigation/0002): the longest root of its tab above it
+ * (`/accounting/closings` for a closing), or the tab's own root when none is
+ * (`/activity` for a bill's detail, `/settings` for an item's form or a
+ * withdrawal). `undefined` for a root screen itself,
  * for the terminal's payment steps and for the bill, which take the whole
  * width.
  */

@@ -1,3 +1,3 @@
-import { PaymentHistoryPage } from "../../../../src/features/activity/payment-history-page.tsx"
+import { SalesPage } from "../../../../src/features/activity/sales-page.tsx"
 
-export default PaymentHistoryPage
+export default SalesPage

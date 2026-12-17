@@ -8,8 +8,10 @@ tags: [activity-bills]
 - runFlow:
     file: ../../subflows/goto.yaml
     env:
-      ROUTE: activity/bills
+      ROUTE: activity
       TEXT: ${output.t["activity.title"]}
-- assertVisible: ${output.t["bill.status.closed"]}
+# The sales list's row names the bill and says nothing of a closed bill its
+# payment covers (navigation/0021).
+- assertVisible: '${output.tv("bill.list.label", { number: "\\d+" })}'
 - assertNotVisible: ${output.t["billHistory.underpaid"]}
 - assertNotVisible: ${output.t["billHistory.overpaid"]}

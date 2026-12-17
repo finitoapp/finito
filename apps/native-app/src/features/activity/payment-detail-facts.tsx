@@ -28,6 +28,7 @@ import {
   VerticalNav,
   type VerticalNavItem,
 } from "../../components/vertical-nav.tsx"
+import { useAccess } from "../../core/use-access.ts"
 import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
@@ -81,6 +82,8 @@ export function PaymentFacts({
     useEvoluQuery(paymentQerkoTerminalByIdQuery(paymentId)).data[0]
       ?.terminalTid ?? null
   const eetSales = useEvoluQuery(eetSalesByPaymentIdQuery(paymentId)).data
+  // A movement opens in Accounting, the owner's (navigation/0023).
+  const admin = useAccess().effective.has("admin")
   const money = (value: number) =>
     formatMoney({ value: Integer(value), currency: payment.currency }, locale)
 
@@ -112,8 +115,11 @@ export function PaymentFacts({
     ]
       .filter((part) => part !== null)
       .join(" · ")
-    // The money that settled it opens its movement (navigation/0020).
-    const transactionId = reconciliation?.accountTransactionId ?? null
+    // The money that settled it opens its movement (navigation/0020) on a
+    // device that may open Accounting.
+    const transactionId = admin
+      ? (reconciliation?.accountTransactionId ?? null)
+      : null
     return [
       {
         id: `method-${kind}`,

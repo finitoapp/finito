@@ -34,6 +34,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "../../components/ui/toggle-group.tsx"
+import { showMenuRoot } from "../../core/menu-navigation.ts"
 import { useRequirePermission } from "../../core/use-access.ts"
 import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
@@ -50,22 +51,22 @@ import {
 } from "./activity-parts.tsx"
 import { monthExportDays } from "./closing-view.ts"
 
-/** Where a document's detail opens: under Activity's Documents tab. */
+/** Where a document's detail opens: under Accounting's Documents tab. */
 export const documentHref = (documentId: string) =>
   ({
-    pathname: "/activity/documents/[documentId]",
+    pathname: "/accounting/documents/[documentId]",
     params: { documentId },
   }) as const
 
 /**
- * Activity's Documents tab (navigation/0020), under `ActivityLayout`'s header
- * and tabs: one month's documents (`?month=yyyy-MM`, this month by default),
+ * Accounting's Documents tab (navigation/0020), under `AccountingLayout`'s
+ * header and tabs: one month's documents (`?month=yyyy-MM`, this month by default),
  * as the accountant reads them. Above the list, the month's VAT per rate, what
  * it took outside the rates, and whether each series runs without a gap; the
  * list is a day to a card, newest first, each correction drawn under the
  * document it corrects; `?kind=corrective` leaves only the corrections.
- * While payments wait for their document, a button opens them in the
- * payments.
+ * While payments wait for their document, a button opens them in
+ * Activity's sales.
  */
 export function DocumentsPage() {
   return (
@@ -308,7 +309,7 @@ function Documents() {
                   variant="outline"
                   label={t("activity.documents.undecided", { count: waiting })}
                   onPress={() =>
-                    router.navigate({
+                    showMenuRoot({
                       pathname: "/activity",
                       params: { filter: "missingDocument" },
                     })
@@ -359,7 +360,7 @@ function Documents() {
           )}
         </YStack>
       }
-      emptyListTitle={t("activity.tabs.documents")}
+      emptyListTitle={t("accounting.tabs.documents")}
       emptyTitle={t("activity.documents.empty.title")}
       emptyDescription={t("activity.documents.empty.description")}
       hasMore={false}

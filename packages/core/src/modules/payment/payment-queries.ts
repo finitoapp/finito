@@ -795,7 +795,13 @@ export const paymentReconciliationsQuery = cacheQuery((paymentId: PaymentId) =>
  * payments remain without a separate count query.
  */
 const paymentHistoryQuery = cacheQuery(
-  (limit: number, among: ReadonlyArray<PaymentId> | null) =>
+  (
+    limit: number | null,
+    among: {
+      readonly payments: ReadonlyArray<PaymentId>
+      readonly bills: ReadonlyArray<BillId>
+    } | null
+  ) =>
     createQuery((db) =>
       db
         .selectFrom("payment")
@@ -1042,9 +1048,21 @@ const paymentHistoryQuery = cacheQuery(
               }>()
           ).as("billClaimedTransactions"),
         ])
-        .$if(among !== null, (query) =>
+        .$if(among !== null && among.bills.length === 0, (query) =>
           query.where(
-            kyselySql<SqlBool>`"payment"."id" in ${sqlIdsIn(among ?? [])}`
+            kyselySql<SqlBool>`"payment"."id" in ${sqlIdsIn(among?.payments ?? [])}`
+          )
+        )
+        .$if(among !== null && among.bills.length > 0, (query) =>
+          query.where(
+            // One list of ids, the bills' payments read by
+            // `payment_billId_createdAt`: an `or` of the two reads every
+            // payment.
+            kyselySql<SqlBool>`"payment"."id" in (select "value" from json_each(${JSON.stringify(
+              among?.payments ?? []
+            )}) union all select "billPayment"."id" from "payment" as "billPayment" where "billPayment"."billId" in ${sqlIdsIn(
+              among?.bills ?? []
+            )})`
           )
         )
         .where("payment.isDeleted", "is not", sqliteTrue)
@@ -1052,8 +1070,11 @@ const paymentHistoryQuery = cacheQuery(
         .where("payment.currency", "is not", null)
         .where("payment.tipAmount", "is not", null)
         .where("payment.createdAt", "is not", null)
-        .orderBy("payment.createdAt", "desc")
-        .limit(limit)
+        // Ordered for a page only: a list of ids the caller orders itself
+        // stays a seek of them rather than a walk of `payment_createdAt`.
+        .$if(limit !== null, (query) =>
+          query.orderBy("payment.createdAt", "desc").limit(limit ?? 0)
+        )
         .$narrowType<{
           amount: KyselyNotNull
           currency: KyselyNotNull
@@ -1075,7 +1096,17 @@ export const latestPaymentsQuery = (limit: number) =>
 export const latestPaymentsAmongQuery = (
   among: ReadonlyArray<PaymentId>,
   limit: number
-) => paymentHistoryQuery(limit, among)
+) => paymentHistoryQuery(limit, { payments: among, bills: [] })
+
+/**
+ * `latestPaymentsQuery` of the sales on a page of Finito's sales list
+ * (`saleListPageQuery`): its payments without a bill and every payment of
+ * its bills, each a seek of its id or of `payment_billId_createdAt`.
+ */
+export const paymentsOfSalesQuery = (
+  payments: ReadonlyArray<PaymentId>,
+  bills: ReadonlyArray<BillId>
+) => paymentHistoryQuery(null, { payments, bills })
 
 export const paymentRequestQuery = cacheQuery((paymentId: PaymentId) =>
   createQuery((db) =>

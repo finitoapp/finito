@@ -17,5 +17,7 @@ tags: [activity]
     env:
       ROUTE: activity
       TEXT: ${output.t["activity.title"]}
-- assertVisible: ${output.t["paymentHistory.billOverpaid"]}
+# The sales list shows the bill with its payments: the bill says it is
+# overpaid, its payments do not repeat it.
+- assertVisible: ${output.t["billHistory.overpaid"]}
 - assertNotVisible: ${output.t["paymentDetail.excessCollision.title"]}

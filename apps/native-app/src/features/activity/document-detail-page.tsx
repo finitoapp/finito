@@ -73,7 +73,7 @@ const chipFills = {
 >
 
 /**
- * `/activity/documents/[documentId]`: one issued document (navigation/0020),
+ * `/accounting/documents/[documentId]`: one issued document (navigation/0020),
  * as the mockups draw it: its kind over its number, what it is tied to as
  * pills under them, each opening its own screen (the payment it was issued
  * for, the refund it corrects, the document it corrects or replaces and

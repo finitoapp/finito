@@ -14,9 +14,9 @@ tags: [activity-bills]
 - runFlow:
     file: ../../subflows/goto.yaml
     env:
-      ROUTE: activity/bills
+      ROUTE: activity
       TEXT: ${output.t["activity.title"]}
-- assertVisible: ${output.t["bill.status.open"]}
+- assertVisible: ${output.t["billHistory.attention.open"]}
 - assertVisible: ${output.t["billHistory.underpaid"]}
 - runFlow:
     file: ../../subflows/goto.yaml

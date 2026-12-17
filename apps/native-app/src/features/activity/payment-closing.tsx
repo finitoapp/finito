@@ -38,10 +38,13 @@ const takenTwiceLabelKey = {
 export function PaymentClosingLink({
   paymentId,
   withMoney,
+  admin,
 }: {
   readonly paymentId: PaymentId
   /** Paid, or money came to it: underpaid or canceled after it came. */
   readonly withMoney: boolean
+  /** Whether the device may open the closing, an Accounting screen. */
+  readonly admin: boolean
 }) {
   const { t } = useTranslation()
   const entries = useEvoluQuery(closingEntriesOfPaymentQuery(paymentId)).data
@@ -65,7 +68,7 @@ export function PaymentClosingLink({
             key={closing.closingId}
             icon={Archive}
             tone="neutral"
-            href={closingHref(closing.closingId)}
+            href={admin ? closingHref(closing.closingId) : undefined}
             title={t("closing.payment.title")}
             subtitle={
               state.type === "returned"

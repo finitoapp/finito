@@ -15,19 +15,18 @@ export type NativeRoutePath =
   | "/payment/custom-tip"
   | "/payment/:paymentId"
   | "/activity"
-  | "/activity/bills"
   | "/activity/stats"
-  | "/activity/documents"
-  | "/activity/documents/:documentId"
-  | "/activity/transactions"
-  | "/activity/transactions/:transactionId"
-  | "/activity/closings"
-  | "/activity/closings/new"
-  | "/activity/closings/:closingId"
   | "/activity/bills/:billId"
   | "/activity/:paymentId"
   | "/activity/:paymentId/refund"
   | "/activity/:paymentId/refunds/:refundId"
+  | "/accounting"
+  | "/accounting/transactions"
+  | "/accounting/closings"
+  | "/accounting/documents/:documentId"
+  | "/accounting/transactions/:transactionId"
+  | "/accounting/closings/new"
+  | "/accounting/closings/:closingId"
   | "/withdraw"
   | "/withdraw/new"
   | "/withdraw/:withdrawalId"
@@ -140,24 +139,8 @@ export const routeAccess = {
   "/payment/:paymentId": "sell",
   // Like web's `_terminal/activity` routes (access/0002: history is `activity`).
   "/activity": "activity",
-  "/activity/bills": "activity",
+  // The bill's static segment stays above `/activity/:paymentId`.
   "/activity/bills/:billId": "activity",
-  // Finito only, no web route: Activity's Closings tab and a closing's
-  // detail, history as the payments (closing/0008); the press with its
-  // preview is a shift lead's, as the card batch closure (access/0011). The
-  // takeover asks for `admin` at the press. These static segments stay above
-  // `/activity/:paymentId/refund`, as the bill's do.
-  // Finito only, no web route: Activity's Documents tab and a document's
-  // detail, history as the payments; the Transactions tab and one
-  // transaction, owner-only as the payment methods they were once reached
-  // from (navigation/0020). Static segments, above `/activity/:paymentId`.
-  "/activity/documents": "activity",
-  "/activity/documents/:documentId": "activity",
-  "/activity/transactions": "admin",
-  "/activity/transactions/:transactionId": "admin",
-  "/activity/closings": "activity",
-  "/activity/closings/new": "confirm",
-  "/activity/closings/:closingId": "activity",
   "/activity/:paymentId": "activity",
   // Like web's `_terminal/activity_/$paymentId_/refund`: every refund starts
   // on this screen, so its route asks for `refund` (access/0002, 0003).
@@ -166,8 +149,18 @@ export const routeAccess = {
   // A recorded refund's detail is history, as its payment's (refund-detail);
   // its EET resend is gated as on the payment detail.
   "/activity/:paymentId/refunds/:refundId": "activity",
-  // Like web's `_terminal/activity_/stats` (access/0012), Activity's third tab.
+  // Like web's `_terminal/activity_/stats` (access/0012), Activity's second tab.
   "/activity/stats": "stats",
+  // Finito only, no web route: Accounting, the owner's tab, everything under
+  // it owner-only: the documents and a document, the account transactions
+  // and one of them, the closings, a closing and the press with its preview.
+  "/accounting": "admin",
+  "/accounting/transactions": "admin",
+  "/accounting/closings": "admin",
+  "/accounting/documents/:documentId": "admin",
+  "/accounting/transactions/:transactionId": "admin",
+  "/accounting/closings/new": "admin",
+  "/accounting/closings/:closingId": "admin",
   // Like web's Spark `withdrawals` routes (access/0002: owner-only).
   "/withdraw": "admin",
   "/withdraw/new": "admin",
@@ -347,7 +340,7 @@ const matchesPattern = (pattern: string, pathname: string): boolean => {
 /**
  * Fail closed: a path missing from the table needs the owner permission. An
  * exact entry wins over a `:param` pattern, as Expo Router ranks a static
- * route above a dynamic one (`/payment/tip` over `/payment/:paymentId`, `/activity/bills` over `/activity/:paymentId`).
+ * route above a dynamic one (`/payment/tip` over `/payment/:paymentId`, `/accounting/closings/new` over `/accounting/closings/:closingId`).
  */
 export const resolveRouteAccess = (pathname: string): RouteAccess =>
   table[pathname] ??

@@ -49,12 +49,12 @@ describe("tab switch timing (navigation/0006)", () => {
     advance(50)
     timer.arrive("/settings", report)
     timer.arrive("/activity/123", report)
-    timer.arrive("/activity/bills", report)
+    timer.arrive("/activity/stats", report)
     flushFrame(10)
     expect(reports).toEqual([
       {
         tab: "activity",
-        pathname: "/activity/bills",
+        pathname: "/activity/stats",
         commitMs: 50,
         frameMs: 60,
       },

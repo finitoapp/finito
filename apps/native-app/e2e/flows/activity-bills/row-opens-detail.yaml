@@ -8,10 +8,10 @@ tags: [activity-bills]
 - runFlow:
     file: ../../subflows/goto.yaml
     env:
-      ROUTE: activity/bills
+      ROUTE: activity
       TEXT: ${output.t["activity.title"]}
-- tapOn: ${output.t["bill.status.closed"]}
+# The sales list's row of the bill, named by it.
+- tapOn: '.*${output.tv("bill.list.label", { number: "\\d+" })}.*'
 - extendedWaitUntil:
-    visible: '${output.tv("bill.list.label", { number: "\\d+" })}'
+    visible: ${output.t["bill.status.closed"]}
     timeout: 15000
-- assertVisible: ${output.t["bill.status.closed"]}

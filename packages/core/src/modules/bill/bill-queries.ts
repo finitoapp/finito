@@ -2,12 +2,14 @@ import {
   evoluJsonArrayFrom,
   type InferRow,
   type KyselyNotNull,
+  kyselySql,
   sqliteTrue,
 } from "@evolu/common"
+import type { SqlBool } from "kysely"
 
 import { createQuery } from "../../evolu/schema.ts"
 import { quotedAmountSatsSql } from "../shared/claimed-amount.ts"
-import { cacheQuery } from "../shared/evolu-utils.ts"
+import { cacheQuery, sqlIdsIn } from "../shared/evolu-utils.ts"
 import type { TableId } from "../table/table-types.ts"
 import type { BillId } from "./bill-types.ts"
 
@@ -197,164 +199,179 @@ export const openBillsByTableIdQuery = cacheQuery((tableId: TableId) =>
  * `bill-utils.ts` then re-derives status/coverage from `lines`/
  * `claimedTransactions` with the same pure logic the detail page uses.
  */
-export const latestBillsQuery = cacheQuery((limit: number) =>
-  createQuery((db) =>
-    db
-      .selectFrom("bill")
-      .selectAll()
-      .select((eb) => [
-        // A scalar subquery rather than a join, which would make the
-        // unqualified `bill` columns below ambiguous.
-        eb
-          .selectFrom("table")
-          .select("table.name")
-          .whereRef("table.id", "=", "bill.tableId")
-          .where("table.isDeleted", "is not", sqliteTrue)
-          .as("tableName"),
-        evoluJsonArrayFrom(
+const billHistoryQuery = cacheQuery(
+  (limit: number | null, among: ReadonlyArray<BillId> | null) =>
+    createQuery((db) =>
+      db
+        .selectFrom("bill")
+        .selectAll()
+        .select((eb) => [
+          // A scalar subquery rather than a join, which would make the
+          // unqualified `bill` columns below ambiguous.
           eb
-            .selectFrom("billLine")
-            .select([
-              "billLine.id",
-              "billLine.billId",
-              "billLine.deviceId",
-              "billLine.catalogItemId",
-              "billLine.itemId",
-              "billLine.type",
-              "billLine.kind",
-              "billLine.quantity",
-              "billLine.totalAmount",
-              "billLine.createdAt",
-              "billLine.updatedAt",
-              "billLine.isDeleted",
-              "billLine.ownerId",
-            ])
-            .whereRef("billLine.billId", "=", "bill.id")
-            .where("billLine.billId", "is not", null)
-            .where("billLine.itemId", "is not", null)
-            .where("billLine.type", "is not", null)
-            .where("billLine.kind", "is not", null)
-            .where("billLine.quantity", "is not", null)
-            .where("billLine.totalAmount", "is not", null)
-            // See `billLinesByBillIdQuery` for why the tie-break matters
-            // and why it is free in this exact shape.
-            .orderBy("billLine.createdAt", "asc")
-            .orderBy("billLine.ownerId", "asc")
-            .orderBy("billLine.id", "asc")
-            .$narrowType<{
-              billId: KyselyNotNull
-              itemId: KyselyNotNull
-              type: KyselyNotNull
-              kind: KyselyNotNull
-              quantity: KyselyNotNull
-              totalAmount: KyselyNotNull
-            }>()
-        ).as("lines"),
-        evoluJsonArrayFrom(
-          eb
-            .selectFrom("item")
-            .innerJoin("billLine as itemLine", "itemLine.itemId", "item.id")
-            .select([
-              "item.id",
-              "item.catalogItemId",
-              "item.name",
-              "item.description",
-              "item.currency",
-              "item.unitAmount",
-              "item.taxRateId",
-              "item.createdAt",
-              "item.updatedAt",
-              "item.isDeleted",
-              "item.ownerId",
-            ])
-            .distinct()
-            .whereRef("itemLine.billId", "=", "bill.id")
-            .where("item.name", "is not", null)
-            .where("item.currency", "is not", null)
-            .where("item.unitAmount", "is not", null)
-            .$narrowType<{
-              name: KyselyNotNull
-              currency: KyselyNotNull
-              unitAmount: KyselyNotNull
-            }>()
-        ).as("items"),
-        evoluJsonArrayFrom(
-          eb
-            .selectFrom("payment")
-            .innerJoin("reconciliationClaim", (join) =>
-              join
-                .onRef("reconciliationClaim.paymentId", "=", "payment.id")
-                .on("reconciliationClaim.isDeleted", "is not", sqliteTrue)
-            )
-            .innerJoin(
-              "accountTransaction",
-              "accountTransaction.id",
-              "reconciliationClaim.accountTransactionId"
-            )
-            .leftJoin("paymentBtc", (join) =>
-              join
-                .onRef("paymentBtc.id", "=", "payment.id")
-                .on("paymentBtc.isDeleted", "is not", sqliteTrue)
-            )
-            .leftJoin("paymentCashu", (join) =>
-              join
-                .onRef("paymentCashu.id", "=", "payment.id")
-                .on("paymentCashu.isDeleted", "is not", sqliteTrue)
-            )
-            .leftJoin("paymentLightningAddress", (join) =>
-              join
-                .onRef("paymentLightningAddress.id", "=", "payment.id")
-                .on("paymentLightningAddress.isDeleted", "is not", sqliteTrue)
-            )
-            .select([
-              "payment.id as paymentId",
-              "payment.tipAmount",
-              "payment.amount as paymentAmount",
-              "payment.currency as paymentCurrency",
-              quotedAmountSatsSql({
-                kind: "accountTransaction.kind",
-                btc: "paymentBtc.amountSats",
-                cashu: "paymentCashu.amountSats",
-                lightningAddress: "paymentLightningAddress.amountSats",
-              }).as("paymentAmountSats"),
-              "reconciliationClaim.accountTransactionId",
-              "accountTransaction.kind as transactionKind",
-              "accountTransaction.amount",
-              "accountTransaction.currency",
-            ])
-            .whereRef("payment.billId", "=", "bill.id")
-            .where("payment.isDeleted", "is not", sqliteTrue)
-            .where("payment.tipAmount", "is not", null)
-            .where("payment.amount", "is not", null)
-            .where("payment.currency", "is not", null)
-            .where("reconciliationClaim.accountTransactionId", "is not", null)
-            .where("accountTransaction.isDeleted", "is not", sqliteTrue)
-            .where("accountTransaction.amount", "is not", null)
-            .where("accountTransaction.currency", "is not", null)
-            .where("accountTransaction.kind", "is not", null)
-            .$narrowType<{
-              transactionKind: KyselyNotNull
-              tipAmount: KyselyNotNull
-              paymentAmount: KyselyNotNull
-              paymentCurrency: KyselyNotNull
-              accountTransactionId: KyselyNotNull
-              amount: KyselyNotNull
-              currency: KyselyNotNull
-            }>()
-        ).as("claimedTransactions"),
-      ])
-      .where("displayNumber", "is not", null)
-      .where("currency", "is not", null)
-      .where("createdAt", "is not", null)
-      .$narrowType<{
-        displayNumber: KyselyNotNull
-        currency: KyselyNotNull
-        createdAt: KyselyNotNull
-      }>()
-      .orderBy("createdAt", "desc")
-      .limit(limit)
-  )
+            .selectFrom("table")
+            .select("table.name")
+            .whereRef("table.id", "=", "bill.tableId")
+            .where("table.isDeleted", "is not", sqliteTrue)
+            .as("tableName"),
+          evoluJsonArrayFrom(
+            eb
+              .selectFrom("billLine")
+              .select([
+                "billLine.id",
+                "billLine.billId",
+                "billLine.deviceId",
+                "billLine.catalogItemId",
+                "billLine.itemId",
+                "billLine.type",
+                "billLine.kind",
+                "billLine.quantity",
+                "billLine.totalAmount",
+                "billLine.createdAt",
+                "billLine.updatedAt",
+                "billLine.isDeleted",
+                "billLine.ownerId",
+              ])
+              .whereRef("billLine.billId", "=", "bill.id")
+              .where("billLine.billId", "is not", null)
+              .where("billLine.itemId", "is not", null)
+              .where("billLine.type", "is not", null)
+              .where("billLine.kind", "is not", null)
+              .where("billLine.quantity", "is not", null)
+              .where("billLine.totalAmount", "is not", null)
+              // See `billLinesByBillIdQuery` for why the tie-break matters
+              // and why it is free in this exact shape.
+              .orderBy("billLine.createdAt", "asc")
+              .orderBy("billLine.ownerId", "asc")
+              .orderBy("billLine.id", "asc")
+              .$narrowType<{
+                billId: KyselyNotNull
+                itemId: KyselyNotNull
+                type: KyselyNotNull
+                kind: KyselyNotNull
+                quantity: KyselyNotNull
+                totalAmount: KyselyNotNull
+              }>()
+          ).as("lines"),
+          evoluJsonArrayFrom(
+            eb
+              .selectFrom("item")
+              .innerJoin("billLine as itemLine", "itemLine.itemId", "item.id")
+              .select([
+                "item.id",
+                "item.catalogItemId",
+                "item.name",
+                "item.description",
+                "item.currency",
+                "item.unitAmount",
+                "item.taxRateId",
+                "item.createdAt",
+                "item.updatedAt",
+                "item.isDeleted",
+                "item.ownerId",
+              ])
+              .distinct()
+              .whereRef("itemLine.billId", "=", "bill.id")
+              .where("item.name", "is not", null)
+              .where("item.currency", "is not", null)
+              .where("item.unitAmount", "is not", null)
+              .$narrowType<{
+                name: KyselyNotNull
+                currency: KyselyNotNull
+                unitAmount: KyselyNotNull
+              }>()
+          ).as("items"),
+          evoluJsonArrayFrom(
+            eb
+              .selectFrom("payment")
+              .innerJoin("reconciliationClaim", (join) =>
+                join
+                  .onRef("reconciliationClaim.paymentId", "=", "payment.id")
+                  .on("reconciliationClaim.isDeleted", "is not", sqliteTrue)
+              )
+              .innerJoin(
+                "accountTransaction",
+                "accountTransaction.id",
+                "reconciliationClaim.accountTransactionId"
+              )
+              .leftJoin("paymentBtc", (join) =>
+                join
+                  .onRef("paymentBtc.id", "=", "payment.id")
+                  .on("paymentBtc.isDeleted", "is not", sqliteTrue)
+              )
+              .leftJoin("paymentCashu", (join) =>
+                join
+                  .onRef("paymentCashu.id", "=", "payment.id")
+                  .on("paymentCashu.isDeleted", "is not", sqliteTrue)
+              )
+              .leftJoin("paymentLightningAddress", (join) =>
+                join
+                  .onRef("paymentLightningAddress.id", "=", "payment.id")
+                  .on("paymentLightningAddress.isDeleted", "is not", sqliteTrue)
+              )
+              .select([
+                "payment.id as paymentId",
+                "payment.tipAmount",
+                "payment.amount as paymentAmount",
+                "payment.currency as paymentCurrency",
+                quotedAmountSatsSql({
+                  kind: "accountTransaction.kind",
+                  btc: "paymentBtc.amountSats",
+                  cashu: "paymentCashu.amountSats",
+                  lightningAddress: "paymentLightningAddress.amountSats",
+                }).as("paymentAmountSats"),
+                "reconciliationClaim.accountTransactionId",
+                "accountTransaction.kind as transactionKind",
+                "accountTransaction.amount",
+                "accountTransaction.currency",
+              ])
+              .whereRef("payment.billId", "=", "bill.id")
+              .where("payment.isDeleted", "is not", sqliteTrue)
+              .where("payment.tipAmount", "is not", null)
+              .where("payment.amount", "is not", null)
+              .where("payment.currency", "is not", null)
+              .where("reconciliationClaim.accountTransactionId", "is not", null)
+              .where("accountTransaction.isDeleted", "is not", sqliteTrue)
+              .where("accountTransaction.amount", "is not", null)
+              .where("accountTransaction.currency", "is not", null)
+              .where("accountTransaction.kind", "is not", null)
+              .$narrowType<{
+                transactionKind: KyselyNotNull
+                tipAmount: KyselyNotNull
+                paymentAmount: KyselyNotNull
+                paymentCurrency: KyselyNotNull
+                accountTransactionId: KyselyNotNull
+                amount: KyselyNotNull
+                currency: KyselyNotNull
+              }>()
+          ).as("claimedTransactions"),
+        ])
+        .where("displayNumber", "is not", null)
+        .where("currency", "is not", null)
+        .where("createdAt", "is not", null)
+        .$narrowType<{
+          displayNumber: KyselyNotNull
+          currency: KyselyNotNull
+          createdAt: KyselyNotNull
+        }>()
+        .$if(among !== null, (query) =>
+          query.where(
+            kyselySql<SqlBool>`"bill"."id" in ${sqlIdsIn(among ?? [])}`
+          )
+        )
+        .orderBy("createdAt", "desc")
+        .$if(limit !== null, (query) => query.limit(limit ?? 0))
+    )
 )
+
+export const latestBillsQuery = (limit: number) => billHistoryQuery(limit, null)
+
+/**
+ * `latestBillsQuery` of the given bills only: the bills on a page of
+ * Finito's sales list (`saleListPageQuery`), each a seek of its id.
+ */
+export const billsAmongQuery = (among: ReadonlyArray<BillId>) =>
+  billHistoryQuery(null, among)
 
 /**
  * Every bill's `displayNumber`, oldest first, regardless of status — the

@@ -1,4 +1,3 @@
-import { transactionAccountsQuery } from "@payky/core/modules/account-transaction/account-transaction-queries"
 import { type ReactNode, Suspense, useState } from "react"
 import { View, YStack } from "tamagui"
 import { FadeHeader } from "../../components/fade-header.tsx"
@@ -10,25 +9,26 @@ import {
 } from "../../components/screen.tsx"
 import { ScrollAwayHeader } from "../../components/scroll-away-header.tsx"
 import { usePathnameSelect } from "../../core/current-pathname.ts"
-import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
-import type { ActivityTab } from "../shared/activity-tab-order.ts"
-import { ActivityTabs } from "../shared/activity-tabs.tsx"
+import type {
+  AccountingTab,
+  ActivityTab,
+} from "../shared/activity-tab-order.ts"
+import { AccountingTabs, ActivityTabs } from "../shared/activity-tabs.tsx"
 
 /**
- * The tab a path under `/activity` belongs to: the screen itself, or the
- * root a detail beside it opened from (the master pane, navigation/0002).
+ * The tab a path belongs to: the screen itself, or the root a detail beside
+ * it opened from (the master pane, navigation/0002).
  */
 const activityTabOf = (pathname: string): ActivityTab =>
-  (
-    [
-      ["/activity/bills", "bills"],
-      ["/activity/documents", "documents"],
-      ["/activity/transactions", "transactions"],
-      ["/activity/stats", "stats"],
-      ["/activity/closings", "closings"],
-    ] as const
-  ).find(([prefix]) => pathname.startsWith(prefix))?.[1] ?? "payments"
+  pathname.startsWith("/activity/stats") ? "stats" : "sales"
+
+const accountingTabOf = (pathname: string): AccountingTab =>
+  pathname.startsWith("/accounting/transactions")
+    ? "transactions"
+    : pathname.startsWith("/accounting/closings")
+      ? "closings"
+      : "documents"
 
 /**
  * The lists' placeholder, below the header as the list will be. Each list
@@ -47,29 +47,80 @@ export function ActivityFallback() {
 
 /**
  * Web `apps/web-app/src/features/activity/activity-layout.tsx`: the header
- * and tabs over Activity's root screens, payments, bills, statistics and
- * Finito's documents, transactions (navigation/0020) and closings
- * (navigation/0001, closing/0008), mounted once by `app/(menu)/activity/(tabs)` so
- * switching tabs swaps only the screen under them: the tabs keep one
- * height on every one and their pill slides to the new tab. The header's
- * start stays empty, as on every root screen of the menu section, whose
- * Home entry leads out. As on web, header and tabs scroll away with the
- * screen under them (`ScrollAwayHeader`).
+ * and tabs over Activity's root screens, the sales and the statistics,
+ * mounted once by `app/(menu)/activity/(tabs)` so switching tabs swaps only
+ * the screen under them.
+ */
+export function ActivityLayout({ children }: { readonly children: ReactNode }) {
+  const { t } = useTranslation()
+  return (
+    <SectionLayout
+      title={t("activity.title")}
+      tabOf={activityTabOf}
+      tabs={(props) => <ActivityTabs {...props} />}
+    >
+      {children}
+    </SectionLayout>
+  )
+}
+
+/**
+ * Finito only: the header and tabs over Accounting's root screens, the
+ * documents, the account transactions and the closings, mounted once by
+ * `app/(menu)/accounting/(tabs)` as Activity's.
+ */
+export function AccountingLayout({
+  children,
+}: {
+  readonly children: ReactNode
+}) {
+  const { t } = useTranslation()
+  return (
+    <SectionLayout
+      title={t("accounting.title")}
+      tabOf={accountingTabOf}
+      tabs={(props) => <AccountingTabs {...props} />}
+    >
+      {children}
+    </SectionLayout>
+  )
+}
+
+interface TabsProps<Tab extends string> {
+  readonly active: Tab
+  readonly onSelect: (tab: Tab) => void
+}
+
+/**
+ * A menu tab's header and line tabs over its root screens: the tabs keep one
+ * height on every one and their underline slides to the new tab. The
+ * header's start stays empty, as on every root screen of the menu section,
+ * whose Home entry leads out. As on web, header and tabs scroll away with
+ * the screen under them (`ScrollAwayHeader`).
  *
- * A pressed tab answers at once: its pill slides and the placeholder
+ * A pressed tab answers at once: its underline slides and the placeholder
  * replaces the screen in the same frame, while the route takes a few more
  * (Expo Router queues the replace, then the root layout re-renders) and the
  * new screen then loads behind the same placeholder. The screens stay
  * mounted, only hidden, meanwhile: they hold the tabs' navigator, and
- * without it mounted Expo Router would replace the whole Activity tab in
- * the menu's tabs navigator, building the entire screen again. Any route change,
- * Back included, brings the selection in line with the route again.
+ * without it mounted Expo Router would replace the whole tab in the menu's
+ * tabs navigator, building the entire screen again. Any route change, Back
+ * included, brings the selection in line with the route again.
  */
-export function ActivityLayout({ children }: { readonly children: ReactNode }) {
-  const { t } = useTranslation()
-  // Only the tab is read from the route: opening a payment over the list
+function SectionLayout<Tab extends string>({
+  title,
+  tabOf,
+  tabs,
+  children,
+}: {
+  readonly title: string
+  readonly tabOf: (pathname: string) => Tab
+  readonly tabs: (props: TabsProps<Tab>) => ReactNode
+  readonly children: ReactNode
+}) {
+  // Only the tab is read from the route: opening a detail over the list
   // leaves the header and tabs alone.
-  const routed = usePathnameSelect(activityTabOf)
+  const routed = usePathnameSelect(tabOf)
   const [selected, setSelected] = useState(routed)
   const [lastRouted, setLastRouted] = useState(routed)
   if (routed !== lastRouted) {
@@ -84,12 +135,8 @@ export function ActivityLayout({ children }: { readonly children: ReactNode }) {
       footer={<MenuBarSpacer />}
       header={
         <>
-          <FadeHeader title={t("activity.title")} startAddon={null} />
-          <Suspense
-            fallback={<ActivityTabs active={selected} onSelect={setSelected} />}
-          >
-            <ActivityTabsWithCounts active={selected} onSelect={setSelected} />
-          </Suspense>
+          <FadeHeader title={title} startAddon={null} />
+          {tabs({ active: selected, onSelect: setSelected })}
         </>
       }
     >
@@ -98,31 +145,5 @@ export function ActivityLayout({ children }: { readonly children: ReactNode }) {
         <Suspense fallback={<ActivityFallback />}>{children}</Suspense>
       </View>
     </ScrollAwayHeader>
-  )
-}
-
-/**
- * The tabs with the incoming money no payment claims yet counted on
- * Transactions (navigation/0020).
- */
-function ActivityTabsWithCounts({
-  active,
-  onSelect,
-}: {
-  readonly active: ActivityTab
-  readonly onSelect: (tab: ActivityTab) => void
-}) {
-  const accounts = useEvoluQuery(transactionAccountsQuery).data
-  return (
-    <ActivityTabs
-      active={active}
-      onSelect={onSelect}
-      counts={{
-        transactions: accounts.reduce(
-          (sum, account) => sum + account.unpairedCount,
-          0
-        ),
-      }}
-    />
   )
 }
