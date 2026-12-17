@@ -82,18 +82,14 @@ describe("native route access", () => {
     )
   })
 
-  it("lets the closings be read with activity and pressed by a shift lead (closing/0008)", () => {
-    expect(requiredPermission("/activity/closings")).toBe("activity")
-    expect(requiredPermission("/activity/closings/abc123")).toBe("activity")
-    expect(requiredPermission("/activity/closings/new")).toBe("confirm")
-    expect(requiredPermission("/activity/closings/refund")).toBe("activity")
-  })
-
-  it("opens the documents with activity and keeps the account transactions owner-only (navigation/0020)", () => {
-    expect(requiredPermission("/activity/documents")).toBe("activity")
-    expect(requiredPermission("/activity/documents/abc")).toBe("activity")
-    expect(requiredPermission("/activity/transactions")).toBe("admin")
-    expect(requiredPermission("/activity/transactions/abc")).toBe("admin")
+  it("keeps everything under Accounting owner-only: the documents, the transactions, the closings and the press", () => {
+    expect(requiredPermission("/accounting")).toBe("admin")
+    expect(requiredPermission("/accounting/documents/abc")).toBe("admin")
+    expect(requiredPermission("/accounting/transactions")).toBe("admin")
+    expect(requiredPermission("/accounting/transactions/abc")).toBe("admin")
+    expect(requiredPermission("/accounting/closings")).toBe("admin")
+    expect(requiredPermission("/accounting/closings/abc123")).toBe("admin")
+    expect(requiredPermission("/accounting/closings/new")).toBe("admin")
   })
 
   it("matches a dynamic segment and prefers the static sibling", () => {

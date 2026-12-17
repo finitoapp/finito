@@ -1,5 +1,5 @@
 import type { KyselyNotNull, NonEmptyReadonlyArray } from "@evolu/common"
-import { evoluJsonArrayFrom, sqliteTrue } from "@evolu/common"
+import { evoluJsonArrayFrom, kyselySql, sqliteTrue } from "@evolu/common"
 import type { ExpressionBuilder, Kysely } from "kysely"
 
 import { createQuery } from "../../evolu/schema.ts"
@@ -139,7 +139,9 @@ const claimOf = (eb: ExpressionBuilder<AppDb, "accountTransaction">) =>
 const isUnpaired = (eb: ExpressionBuilder<AppDb, "accountTransaction">) =>
   eb.and([
     eb("accountTransaction.amount", ">", Integer(0)),
-    eb("accountTransaction.internalTransferGroupId", "is", null),
+    // Unary `+` keeps SQLite off `accountTransaction_internalTransferGroupId`,
+    // which nearly every movement matches, so a window seeks its time.
+    eb(kyselySql`+"accountTransaction"."internalTransferGroupId"`, "is", null),
     eb.not(eb.exists(claimOf(eb))),
     eb.not(
       eb.exists(
@@ -309,23 +311,14 @@ export const accountTransactionsByAccountQuery = (
 ) => accountTransactionsQuery(accountId, "all", limit)
 
 /**
- * The accounts with at least one transaction, by name, each with how many of
- * its movements are unpaired: the accounts Activity's Transactions tab
- * narrows its list by (navigation/0020).
+ * The accounts with at least one transaction, by name: the accounts
+ * Accounting's Transactions tab narrows its list by (navigation/0020),
+ * counting nothing (navigation/0023).
  */
 export const transactionAccountsQuery = createQuery((db) =>
   db
     .selectFrom("account")
     .select(["account.id", "account.name", "account.kind"])
-    .select((eb) =>
-      eb
-        .selectFrom("accountTransaction")
-        .select((count) => count.fn.countAll<number>().as("count"))
-        .whereRef("accountTransaction.accountId", "=", "account.id")
-        .where("accountTransaction.isDeleted", "is not", sqliteTrue)
-        .where(isUnpaired)
-        .as("unpairedCount")
-    )
     .where("account.isDeleted", "is not", sqliteTrue)
     .where("account.kind", "is not", null)
     .where(({ exists, selectFrom }) =>
@@ -338,7 +331,20 @@ export const transactionAccountsQuery = createQuery((db) =>
     )
     .orderBy("account.name")
     .orderBy("account.id")
-    .$narrowType<{ kind: KyselyNotNull; unpairedCount: KyselyNotNull }>()
+    .$narrowType<{ kind: KyselyNotNull }>()
+)
+
+/**
+ * One account transaction, if any: whether the business has money moving
+ * through its accounts, so Accounting's menu entry shows (navigation/0023),
+ * without reading the accounts as `transactionAccountsQuery` does.
+ */
+export const anyAccountTransactionQuery = createQuery((db) =>
+  db
+    .selectFrom("accountTransaction")
+    .select("id")
+    .where("isDeleted", "is not", sqliteTrue)
+    .limit(1)
 )
 
 /**

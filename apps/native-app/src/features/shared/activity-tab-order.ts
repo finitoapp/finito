@@ -1,22 +1,15 @@
-/** Activity's tabs, each its own route under `/activity` (navigation/0020). */
-export type ActivityTab =
-  | "payments"
-  | "bills"
-  | "documents"
-  | "transactions"
-  | "closings"
-  | "stats"
+/** Activity's tabs, each its own route under `/activity`: the day's view for staff. */
+export type ActivityTab = "sales" | "stats"
 
-/**
- * The order the tabs are drawn in: Payments first, the screen Activity
- * opens on and the record that links the others, then Documents
- * (navigation/0020).
- */
-export const activityTabOrder: ReadonlyArray<ActivityTab> = [
-  "payments",
+/** Sales first, the screen Activity opens on, then the statistics. */
+export const activityTabOrder: ReadonlyArray<ActivityTab> = ["sales", "stats"]
+
+/** Accounting's tabs, each its own route under `/accounting`: the owner's monthly view. */
+export type AccountingTab = "documents" | "transactions" | "closings"
+
+/** Documents first, the screen Accounting opens on. */
+export const accountingTabOrder: ReadonlyArray<AccountingTab> = [
   "documents",
-  "bills",
   "transactions",
   "closings",
-  "stats",
 ]

@@ -22,4 +22,5 @@ tags: [activity]
       ROUTE: activity
       TEXT: ${output.t["activity.title"]}
 - assertVisible: ${output.t["paymentDetail.collision.title"]}
-- assertVisible: ${output.t["paymentHistory.billOverpaid"]}
+# The sales list's bill row: its payment's collision and its own overpayment.
+- assertVisible: ${output.t["billHistory.overpaid"]}

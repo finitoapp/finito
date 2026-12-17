@@ -60,7 +60,7 @@ import { DetailScreen } from "./detail-parts.tsx"
 import { useLiveClosingPreview } from "./use-closing-preview.ts"
 
 /**
- * `/activity/closings/new`: the press with its preview (closing/0001,
+ * `/accounting/closings/new`: the press with its preview (closing/0001,
  * closing/0008), behind `confirm`. The preview is the plan the press
  * writes, kept current while the screen is open: its totals, VAT, held back
  * and corrections; on the first press the start day (closing/0003); on a

@@ -118,16 +118,15 @@ export const masterPaneWidthOf = (
 /**
  * The roots whose detail keeps a fixed width on a wide window, the root
  * taking the rest of the window beside it, past web's two-pane column
- * (navigation/0020): Activity's lists are tables whose columns need the
- * room, and a payment's, a document's or a movement's detail reads as a
- * panel beside them.
+ * (navigation/0020): Activity's and Accounting's lists are tables whose
+ * columns need the room, and a payment's, a bill's, a document's or a
+ * movement's detail reads as a panel beside them.
  */
 export const detailPaneWidths = {
   "/activity": 460,
-  "/activity/bills": 460,
-  "/activity/documents": 440,
-  "/activity/transactions": 420,
-  "/activity/closings": 460,
+  "/accounting": 440,
+  "/accounting/transactions": 420,
+  "/accounting/closings": 460,
 } as const
 
 const detailPaneWidthByRoot: Readonly<Record<string, number | undefined>> =

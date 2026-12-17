@@ -7,6 +7,7 @@ import {
   menuRootPaths,
   menuTabOrder,
   menuTabTargets,
+  showsAccounting,
   visibleMenuTabs,
 } from "./menu-routes.ts"
 import { resolveRouteAccess } from "./route-access.ts"
@@ -163,12 +164,12 @@ describe("the terminal, home's modes, notifications and nesting (navigation/0004
     expect(menuDetailRootOf("/activity/abc/refund")).toBe("/activity")
     // So does a refund's detail (refund-detail), the list staying beside it.
     expect(menuDetailRootOf("/activity/abc/refunds/def")).toBe("/activity")
-    expect(menuDetailRootOf("/activity/bills/abc")).toBe("/activity/bills")
-    expect(menuDetailRootOf("/activity/closings/abc")).toBe(
-      "/activity/closings"
+    expect(menuDetailRootOf("/activity/bills/abc")).toBe("/activity")
+    expect(menuDetailRootOf("/accounting/closings/abc")).toBe(
+      "/accounting/closings"
     )
-    expect(menuDetailRootOf("/activity/closings/new")).toBe(
-      "/activity/closings"
+    expect(menuDetailRootOf("/accounting/closings/new")).toBe(
+      "/accounting/closings"
     )
     expect(menuDetailRootOf("/settings/items/new")).toBe("/settings")
     expect(menuDetailRootOf("/settings/tables/abc/")).toBe("/settings")
@@ -186,22 +187,74 @@ describe("the terminal, home's modes, notifications and nesting (navigation/0004
   })
 })
 
-describe("Activity's documents and transactions (navigation/0020)", () => {
-  it("makes both Activity tabs whose detail opens beside their list", () => {
-    expect(menuPositionOf("/activity/documents")).toEqual({
+describe("Activity for the day, Accounting for the month", () => {
+  it("keeps Sales and Statistics in Activity, a bill's detail beside Sales", () => {
+    expect(menuPositionOf("/activity")).toEqual({ tab: "activity", root: true })
+    expect(menuPositionOf("/activity/stats")).toEqual({
       tab: "activity",
       root: true,
     })
-    expect(menuPositionOf("/activity/transactions")).toEqual({
-      tab: "activity",
-      root: true,
+    expect(placed["/activity/bills/:billId"]).toBe("activity")
+    expect(menuDetailRootOf("/activity/bills/abc")).toBe("/activity")
+    expect(routePaths).not.toContain("/activity/bills")
+  })
+
+  it("makes Accounting an owner's tab after Activity, its documents, transactions and closings its roots", () => {
+    expect(menuTabTargets.accounting).toEqual({
+      href: "/accounting",
+      permission: "admin",
     })
-    expect(menuDetailRootOf("/activity/documents/abc")).toBe(
-      "/activity/documents"
+    expect(menuTabOrder.indexOf("accounting")).toBe(
+      menuTabOrder.indexOf("activity") + 1
     )
-    expect(menuDetailRootOf("/activity/transactions/abc")).toBe(
-      "/activity/transactions"
+    for (const root of [
+      "/accounting",
+      "/accounting/transactions",
+      "/accounting/closings",
+    ])
+      expect(menuPositionOf(root)).toEqual({ tab: "accounting", root: true })
+    expect(menuDetailRootOf("/accounting/documents/abc")).toBe("/accounting")
+    expect(menuDetailRootOf("/accounting/transactions/abc")).toBe(
+      "/accounting/transactions"
     )
+    expect(
+      routePaths.filter((path) =>
+        /^\/activity\/(documents|transactions|closings)/u.test(path)
+      )
+    ).toEqual([])
+  })
+
+  it("shows Accounting only to the owner of a business with something to account for", () => {
+    const nothing = {
+      admin: true,
+      issuesDocuments: false,
+      hasTransactions: false,
+      hasClosings: false,
+      hasDocuments: false,
+    }
+    expect(showsAccounting(nothing)).toBe(false)
+    expect(showsAccounting({ ...nothing, issuesDocuments: true })).toBe(true)
+    expect(showsAccounting({ ...nothing, hasTransactions: true })).toBe(true)
+    expect(showsAccounting({ ...nothing, hasClosings: true })).toBe(true)
+    // Documents issued before they were switched off still need accounting.
+    expect(showsAccounting({ ...nothing, hasDocuments: true })).toBe(true)
+    expect(
+      showsAccounting({
+        admin: false,
+        issuesDocuments: true,
+        hasTransactions: true,
+        hasClosings: true,
+        hasDocuments: true,
+      })
+    ).toBe(false)
+    expect(visibleMenuTabs({}, true)).toEqual([
+      "terminal",
+      "activity",
+      "accounting",
+      "notifications",
+      "settings",
+    ])
+    expect(visibleMenuTabs({})).not.toContain("accounting")
   })
 })
 

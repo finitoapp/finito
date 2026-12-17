@@ -73,6 +73,18 @@ const isStandingDocument = (
     ),
   ])
 
+/**
+ * One tax document, if any: whether the business has ever issued one, even
+ * with documents switched off since, without reading them all.
+ */
+export const anyTaxDocumentQuery = createQuery((db) =>
+  db
+    .selectFrom("taxDocument")
+    .select("id")
+    .where("isDeleted", "is not", sqliteTrue)
+    .limit(1)
+)
+
 export const taxDocumentsByPaymentIdQuery = cacheQuery((paymentId: PaymentId) =>
   createQuery((db) =>
     db

@@ -1,4 +1,5 @@
 # web activity-bills.spec.ts: "the bills list shows an ordinary canceled bill, discarded before any payment".
+# The bills list is now Activity's sales list.
 appId: ${APP_ID}
 tags: [activity-bills]
 ---
@@ -20,7 +21,7 @@ tags: [activity-bills]
 - runFlow:
     file: ../../subflows/goto.yaml
     env:
-      ROUTE: activity/bills
+      ROUTE: activity
       TEXT: ${output.t["activity.title"]}
 - assertVisible: ${output.t["bill.status.canceled"]}
 - assertNotVisible: ${output.t["bill.collision.title"]}

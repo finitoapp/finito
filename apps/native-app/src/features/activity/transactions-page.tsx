@@ -45,10 +45,10 @@ export const formatSignedMoney = (
     locale
   )}`
 
-/** Where a movement's detail opens: under Activity's Transactions tab. */
+/** Where a movement's detail opens: under Accounting's Transactions tab. */
 export const transactionHref = (transactionId: string) =>
   ({
-    pathname: "/activity/transactions/[transactionId]",
+    pathname: "/accounting/transactions/[transactionId]",
     params: { transactionId },
   }) as const
 
@@ -67,11 +67,11 @@ const transactionFilterLabelKeys = {
 } as const satisfies Record<AccountTransactionsFilter, TranslationKey>
 
 /**
- * Activity's Transactions tab (navigation/0020), under `ActivityLayout`'s
- * header and tabs: the money that moved on the account's payment methods,
+ * Accounting's Transactions tab (navigation/0020), under
+ * `AccountingLayout`'s header and tabs: the money that moved on the account's payment methods,
  * every account's or one's (`?account=`, chosen in a rail beside a wide
- * table, as chips above a narrow list), each account with how much of its
- * incoming money no payment claims yet; all of it, only that unpaired money
+ * table, as chips above a narrow list, counting nothing, navigation/0023);
+ * all of it, only the incoming money no payment claims yet
  * (`?filter=unpaired`), or only what came in or went out, newest first and
  * a day to a card (navigation/0021) or, on a wide list, a table with what
  * each movement is paired with; a row opens the movement, where such money
@@ -102,9 +102,6 @@ function Transactions() {
       (value) =>
         value === (params.filter === "unclaimed" ? "unpaired" : params.filter)
     ) ?? "all"
-  const unpairedCount = accounts
-    .filter((account) => accountId === null || account.id === accountId)
-    .reduce((sum, account) => sum + account.unpairedCount, 0)
   const { rows, hasMore, isPending, loadMore } = useInfiniteEvoluQuery(
     [accountId, filter],
     (limit) => accountTransactionsQuery(accountId, filter, limit)
@@ -272,19 +269,7 @@ function Transactions() {
                 accessibilityLabel: account.name ?? "",
                 active: account.id === accountId,
                 onPress: () => chooseAccount(account.id),
-                action:
-                  account.unpairedCount === 0 ? undefined : (
-                    <ActivityPills
-                      pills={[
-                        {
-                          id: "unpaired",
-                          label: String(account.unpairedCount),
-                          tone: "attention",
-                        },
-                      ]}
-                    />
-                  ),
-                disableAction: account.unpairedCount === 0,
+                disableAction: true,
               })),
             ]}
           />
@@ -307,12 +292,7 @@ function Transactions() {
               </ToggleGroupItem>
               {accounts.map((account) => (
                 <ToggleGroupItem key={account.id} value={account.id} px={12}>
-                  {account.unpairedCount === 0
-                    ? (account.name ?? "")
-                    : t("activity.transactions.accountUnpaired", {
-                        name: account.name ?? "",
-                        count: account.unpairedCount,
-                      })}
+                  {account.name ?? ""}
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
@@ -335,21 +315,14 @@ function Transactions() {
             variant="outline"
           >
             {transactionFilters.map((value) => (
-              <ToggleGroupItem
-                key={value}
-                value={value}
-                attention={value === "unpaired" && unpairedCount > 0}
-                px={12}
-              >
-                {t(transactionFilterLabelKeys[value], {
-                  count: unpairedCount,
-                })}
+              <ToggleGroupItem key={value} value={value} px={12}>
+                {t(transactionFilterLabelKeys[value])}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
         </ScrollView>
       }
-      emptyListTitle={t("activity.tabs.transactions")}
+      emptyListTitle={t("accounting.tabs.transactions")}
       emptyTitle={
         filter === "unpaired"
           ? t("activity.transactions.unclaimedEmpty.title")

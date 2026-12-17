@@ -343,14 +343,6 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
-    native: "src/features/activity/bill-history-page.tsx",
-    web: ["apps/web-app/src/features/activity/bill-history.tsx"],
-    status: "matched",
-    allowedDifferences: {
-      VerticalNav: "drawn by the shared ActivityList in activity-parts.tsx",
-    },
-  },
-  {
     native: "src/features/activity/document-printout-button.tsx",
     web: ["apps/web-app/src/features/activity/document-printout-button.tsx"],
     status: "matched",
@@ -730,8 +722,11 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
-    native: "src/features/activity/payment-history-page.tsx",
-    web: ["apps/web-app/src/features/activity/payment-history.tsx"],
+    native: "src/features/activity/sales-page.tsx",
+    web: [
+      "apps/web-app/src/features/activity/payment-history.tsx",
+      "apps/web-app/src/features/activity/bill-history.tsx",
+    ],
     status: "matched",
     allowedDifferences: {
       VerticalNav: "drawn by the shared ActivityList in activity-parts.tsx",

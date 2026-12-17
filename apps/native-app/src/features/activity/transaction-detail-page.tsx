@@ -70,7 +70,7 @@ const withdrawalHref = (
       : null
 
 /**
- * `/activity/transactions/[transactionId]`: one movement on an account
+ * `/accounting/transactions/[transactionId]`: one movement on an account
  * (navigation/0020), with what its kind records (IBAN symbols, the
  * on-chain exit, the Lightning invoice, the Cashu mint), the payments it
  * pays, the refund that took it out (refund/0016) and the withdrawal it

@@ -138,13 +138,10 @@ look, on a phone and on a wide window, and asked for it to be built.
 
 ## Enforced by
 
-- `apps/native-app/src/features/shared/activity-tab-order.test.ts > Activity opens on Payments, Documents beside them (navigation/0020) > draws Payments first, Documents second, and opens Activity on Payments`
 - `apps/native-app/src/features/activity/closing-view.test.ts > the export from Documents (navigation/0020) > covers the month on screen, up to today while it runs`
 
-- `apps/native-app/src/core/menu-routes.test.ts > Activity's documents and transactions (navigation/0020) > makes both Activity tabs whose detail opens beside their list`
-- `apps/native-app/src/core/route-access.test.ts > native route access > opens the documents with activity and keeps the account transactions owner-only (navigation/0020)`
 - `packages/core/src/modules/reconciliation-claim/reconciliation-claim-actions.test.ts > manual pairing > lists unpaired money and its candidate payments until it is paired`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > issuedDocumentOf > reads a sale under its sale's code and a correction under its refund's reversal`
 - `packages/core/src/modules/reconciliation-claim/reconciliation-claim-actions.test.ts > manual pairing > takes money marked as no sale off the unpaired money until the mark is taken back (account/0014)`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > summarizeDocumentsVat > sums each rate over the sales and their corrections, highest rate first, and the tips and rounding outside them`
-- `apps/native-app/src/core/master-pane.test.ts > Activity's tables beside a fixed-width detail (navigation/0020) > keeps the detail of each Activity list a fixed panel and halves the rest`
+- `apps/native-app/src/core/master-pane.test.ts > Activity's and Accounting's tables beside a fixed-width detail (navigation/0020) > keeps the detail of each list a fixed panel and halves the rest`

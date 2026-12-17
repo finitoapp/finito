@@ -204,6 +204,11 @@ export interface ActivityRowData {
   readonly cells?: Readonly<Record<string, ReactNode>>
   /** Drawn under the row before it, as a corrective document under its original. */
   readonly indent?: boolean
+  /**
+   * Drawn in a table only: a split bill's payments, which the bill's row on
+   * a phone sums up.
+   */
+  readonly tableOnly?: boolean
 }
 
 /** Whether a row asks staff to act, and so takes the amber stripe. */
@@ -500,7 +505,8 @@ function ActivityTableRows({
  * right.
  */
 function ActivityListRows({ group }: { readonly group: ActivityGroup }) {
-  return group.rows.map((row, index) => (
+  const rows = group.rows.filter((row) => row.tableOnly !== true)
+  return rows.map((row, index) => (
     <VerticalNavRow
       key={row.id}
       first={index === 0}

@@ -68,7 +68,6 @@ not go missing silently.
 
 ## Enforced by
 
-- `apps/native-app/src/core/route-access.test.ts > native route access > lets the closings be read with activity and pressed by a shift lead (closing/0008)`
 - `apps/native-app/src/features/activity/closing-view.test.ts > the Closings tab's unclosed movements (closing/0008) > lists the held back with their reason first, then the next press's, each newest first, without corrections`
 - `apps/native-app/src/features/activity/closing-view.test.ts > the Closings tab's unclosed movements (closing/0008) > sums the money per currency`
 - `apps/native-app/src/features/activity/closing-view.test.ts > the export's period (closing/0008) > defaults to the last calendar month by the Prague day, or this month up to today`

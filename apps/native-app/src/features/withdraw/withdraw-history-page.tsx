@@ -201,7 +201,7 @@ function WithdrawHistory({
                   cursor="web:pointer"
                   onPress={() =>
                     router.dismissTo({
-                      pathname: "/activity/transactions",
+                      pathname: "/accounting/transactions",
                       params: { account: accountId },
                     })
                   }

@@ -12,9 +12,9 @@ tags: [activity-bills]
 - runFlow:
     file: ../../subflows/goto.yaml
     env:
-      ROUTE: activity/bills
+      ROUTE: activity
       TEXT: ${output.t["activity.title"]}
-- assertVisible: ${output.t["bill.status.open"]}
+- assertVisible: ${output.t["billHistory.attention.open"]}
 - assertNotVisible: ${output.t["billHistory.underpaid"]}
 - assertNotVisible: ${output.t["billHistory.overpaid"]}
 - assertNotVisible: ${output.t["bill.collision.title"]}

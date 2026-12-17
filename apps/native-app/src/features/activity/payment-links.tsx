@@ -21,6 +21,7 @@ import Receipt from "lucide-react-native/icons/receipt"
 import Undo2 from "lucide-react-native/icons/undo-2"
 import { YStack } from "tamagui"
 import { Section } from "../../components/section.tsx"
+import { useAccess } from "../../core/use-access.ts"
 import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
@@ -41,7 +42,9 @@ import { formatSignedMoney, transactionHref } from "./transactions-page.tsx"
  * refunds and the closing that took it (`PaymentClosingLink`). What should be
  * there and is not yet — the money of a payment still waiting, the document
  * of a payment waiting for one — is a dashed amber box. Each card opens what
- * it names, on a phone and a wide window alike.
+ * it names, on a phone and a wide window alike, but that the money, the
+ * documents and the closing open in Accounting, only on a device allowed
+ * `admin`.
  */
 export function PaymentLinks({
   paymentId,
@@ -58,6 +61,10 @@ export function PaymentLinks({
 }) {
   const { t } = useTranslation()
   const locale = useLocale()
+  // The money's, the documents' and the closing's screens are Accounting's,
+  // the owner's (navigation/0023): a staff device sees the cards unpressable
+  // rather than being sent to the PIN.
+  const admin = useAccess().effective.has("admin")
   const [links] = useEvoluQuery(paymentLinksQuery([paymentId])).data
   const refunds = useEvoluQuery(refundsByPaymentIdQuery(paymentId)).data
   const { marks } = useDocumentsOverview()
@@ -71,7 +78,7 @@ export function PaymentLinks({
             key={reconciliation.id}
             icon={ArrowDownLeft}
             tone="success"
-            href={transactionHref(accountTransactionId)}
+            href={admin ? transactionHref(accountTransactionId) : undefined}
             title={t("activity.links.transactionRow", {
               method: t(paymentMethodLabelKey[reconciliation.transactionKind]),
             })}
@@ -112,7 +119,7 @@ export function PaymentLinks({
           key={document.id}
           icon={FileText}
           tone="warning"
-          href={documentHref(document.id)}
+          href={admin ? documentHref(document.id) : undefined}
           title={t(
             document.originalDocumentId === null
               ? "activity.links.documentRow"
@@ -158,6 +165,7 @@ export function PaymentLinks({
       ))}
       <PaymentClosingLink
         paymentId={paymentId}
+        admin={admin}
         withMoney={status === "paid" || reconciliations.length > 0}
       />
     </>

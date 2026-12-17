@@ -51,7 +51,7 @@ import {
 import { DetailScreen } from "./detail-parts.tsx"
 
 /**
- * `/activity/closings/[closingId]`: one closing as it froze at its press
+ * `/accounting/closings/[closingId]`: one closing as it froze at its press
  * (closing/0005), or the opening, which holds everything before the start
  * day by rule (closing/0003): any device's opening shows the effective one,
  * which an earlier opening syncing in replaces. Its entries open their

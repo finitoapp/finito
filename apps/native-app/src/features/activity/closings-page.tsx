@@ -50,7 +50,7 @@ import {
 import { useLiveClosingPreview } from "./use-closing-preview.ts"
 
 /** The press with its preview, behind `confirm` (closing/0008). */
-const closingPressHref: Href = "/activity/closings/new"
+const closingPressHref: Href = "/accounting/closings/new"
 
 /**
  * ponytail: the first rows of the unclosed movements, the held back first;
@@ -59,8 +59,8 @@ const closingPressHref: Href = "/activity/closings/new"
 const unclosedRowLimit = 30
 
 /**
- * Activity's Closings tab (closing/0008), under `ActivityLayout`'s header
- * and tabs: on top what no closing holds yet and why, then the press, then
+ * Accounting's Closings tab (closing/0008), under `AccountingLayout`'s
+ * header and tabs: on top what no closing holds yet and why, then the press, then
  * every closing newest first, ending with the effective opening
  * (closing/0003). Finito only.
  */

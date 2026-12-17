@@ -305,7 +305,11 @@ export const qerkoPaymentAttempt = {
 } as const
 
 export const paymentIndexes = ((create) => [
-  create("payment_billId").on("payment").column("billId"),
+  // Leads with `billId`, so the payments of a bill are a seek and Finito's
+  // sales list walks the payments without a bill newest first.
+  create("payment_billId_createdAt")
+    .on("payment")
+    .columns(["billId", "createdAt"]),
   create("payment_tableId").on("payment").column("tableId"),
   create("payment_createdAt").on("payment").column("createdAt"),
   // The sales statistics' cancelled-payments signal ranges over it.

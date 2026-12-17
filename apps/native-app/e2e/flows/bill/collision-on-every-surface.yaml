@@ -4,11 +4,11 @@ tags: [bill]
 ---
 - runFlow: ../../subflows/seed-onboarding.yaml
 - runFlow: ../../subflows/collision-bill.yaml
-# The bills list flags the collision (one bill, so its row is the only one).
+# Activity's sales flag the collision (one bill, so its row is the only one).
 - runFlow:
     file: ../../subflows/goto.yaml
     env:
-      ROUTE: activity/bills
+      ROUTE: activity
       TEXT: ${output.t["activity.title"]}
 - assertVisible: ${output.t["bill.status.canceled"]}
 - assertVisible: ${output.t["bill.collision.title"]}

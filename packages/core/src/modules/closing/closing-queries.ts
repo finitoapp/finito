@@ -84,6 +84,18 @@ const closingsOf = cacheQuery((readFor: ClosingReadFor) =>
 
 /** Every closing and the opening, newest first, with how many entries synced. */
 export const closingsQuery = closingsOf("screen")
+
+/**
+ * One closing or opening, if any: whether the business has closed anything
+ * yet, without reading every closing as `closingsQuery` does.
+ */
+export const anyClosingQuery = createQuery((db) =>
+  db
+    .selectFrom("closing")
+    .select("id")
+    .where("isDeleted", "is not", sqliteTrue)
+    .limit(1)
+)
 export const closingsForPressQuery = closingsOf("press")
 export type ClosingListRow = InferRow<typeof closingsQuery>
 

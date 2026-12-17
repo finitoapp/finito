@@ -1,8 +1,15 @@
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
+import { anyAccountTransactionQuery } from "@payky/core/modules/account-transaction/account-transaction-queries"
+import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
+import { anyClosingQuery } from "@payky/core/modules/closing/closing-queries"
+import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
+import { documentsAreOn } from "@payky/core/modules/legal-entity/legal-entity-utils"
+import { anyTaxDocumentQuery } from "@payky/core/modules/tax-document/tax-document-queries"
 import { router } from "expo-router"
 import type { LucideIcon } from "lucide-react-native"
 import ActivityIcon from "lucide-react-native/icons/activity"
 import Bell from "lucide-react-native/icons/bell"
+import BookText from "lucide-react-native/icons/book-text"
 import Calculator from "lucide-react-native/icons/calculator"
 import CalendarClock from "lucide-react-native/icons/calendar-clock"
 import Globe from "lucide-react-native/icons/globe"
@@ -24,10 +31,16 @@ import { showMenuRoot } from "../core/menu-navigation.ts"
 import {
   type MenuTab,
   menuTabTargets,
+  showsAccounting,
   visibleMenuTabs,
 } from "../core/menu-routes.ts"
 import { tabSwitchTimer } from "../core/tab-switch-timing.ts"
+import { useAccess } from "../core/use-access.ts"
 import { useActiveNotifications } from "../hooks/use-active-notifications.ts"
+import {
+  useEvoluQuery,
+  usePreloadEvoluQueries,
+} from "../hooks/use-evolu-query.ts"
 import { useFeatureEnabled } from "../hooks/use-feature-enabled.ts"
 import {
   useNostrIdentity,
@@ -59,6 +72,7 @@ export const menuSidebarMinWidth = 961
 const menuTabFaces = {
   terminal: { icon: Calculator, labelKey: "nav.home" },
   activity: { icon: ActivityIcon, labelKey: "nav.activity" },
+  accounting: { icon: BookText, labelKey: "nav.accounting" },
   reservations: { icon: CalendarClock, labelKey: "nav.reservations" },
   website: { icon: Globe, labelKey: "nav.website" },
   offers: { icon: Utensils, labelKey: "nav.offers" },
@@ -192,12 +206,50 @@ interface MenuNavProps {
   readonly onSelect?: (tab: MenuTab) => void
 }
 
-/** The tabs the account shows (`visibleMenuTabs`): Reservations, Website and Offers only while each is switched on. */
-export function useMenuTabs(): ReadonlyArray<MenuTab> {
+/**
+ * The tabs the account shows (`visibleMenuTabs`): Reservations, Website and
+ * Offers only while each is switched on, Accounting while `accounting`
+ * (`useAccountingEntry`).
+ */
+export function useMenuTabs(accounting = false): ReadonlyArray<MenuTab> {
   const reservationEnabled = useFeatureEnabled("reservationEnabled")
   const websiteEnabled = useFeatureEnabled("websiteEnabled")
   const offerEnabled = useFeatureEnabled("offerEnabled")
-  return visibleMenuTabs({ reservationEnabled, websiteEnabled, offerEnabled })
+  return visibleMenuTabs(
+    { reservationEnabled, websiteEnabled, offerEnabled },
+    accounting
+  )
+}
+
+const accountingQueries = [
+  legalEntityQuery,
+  settingsQuery,
+  anyAccountTransactionQuery,
+  anyClosingQuery,
+  anyTaxDocumentQuery,
+]
+
+/**
+ * Accounting's entry (navigation/0023), read only on a device allowed
+ * `admin`, the one that may see it: whether the menu shows it, in a
+ * business that issues documents, has an account transaction, has made a
+ * closing or has issued a document before (`showsAccounting`), each asked
+ * of one row. It carries no dot: one would be a query on every write.
+ */
+function useAccountingEntry() {
+  usePreloadEvoluQueries(accountingQueries)
+  const [legalEntity] = useEvoluQuery(legalEntityQuery).data
+  const [settings] = useEvoluQuery(settingsQuery).data
+  const transactions = useEvoluQuery(anyAccountTransactionQuery).data
+  const closings = useEvoluQuery(anyClosingQuery).data
+  const documents = useEvoluQuery(anyTaxDocumentQuery).data
+  return showsAccounting({
+    admin: true,
+    issuesDocuments: documentsAreOn(legalEntity, settings),
+    hasTransactions: transactions.length > 0,
+    hasClosings: closings.length > 0,
+    hasDocuments: documents.length > 0,
+  })
 }
 
 /**
@@ -217,15 +269,29 @@ export function MenuNav(props: MenuNavProps) {
   )
 }
 
+/**
+ * The account's tabs; Accounting's entry is read only on a device allowed
+ * `admin`, so a staff device runs none of its queries.
+ */
 function AccountMenuNav(props: MenuNavProps) {
-  return (
-    <MenuNavTabs
-      {...props}
-      tabs={useMenuTabs()}
-      unread={useActiveNotifications().length > 0}
-      preloadActivity={usePreloadActivity()}
-    />
+  const account = {
+    ...props,
+    unread: useActiveNotifications().length > 0,
+    preloadActivity: usePreloadActivity(),
+  }
+  const others = <MenuNavTabs {...account} tabs={useMenuTabs()} />
+  return useAccess().effective.has("admin") ? (
+    // While the entry loads, the tabs without it.
+    <Suspense fallback={others}>
+      <AccountingMenuNav {...account} />
+    </Suspense>
+  ) : (
+    others
   )
+}
+
+function AccountingMenuNav(props: MenuNavProps & MenuNavAccountProps) {
+  return <MenuNavTabs {...props} tabs={useMenuTabs(useAccountingEntry())} />
 }
 
 interface MenuNavAccountProps {
