@@ -25,8 +25,10 @@ import {
 import { sumDistinctClaimedAmounts } from "@payky/core/modules/shared/claimed-amount"
 import type { Money } from "@payky/core/modules/shared/money"
 import { Integer } from "@payky/core/modules/shared/schema"
+import { differenceInCalendarDays } from "date-fns"
 import { refundStateLabelKey } from "./activity-labels.ts"
 import { formatRelativeDate } from "./format-date.ts"
+import type { TranslationKey } from "./i18n/resources.ts"
 import type { createTranslate } from "./i18n/translate.ts"
 
 /**
@@ -54,19 +56,29 @@ const formatCurrencyTotals = (
 }
 
 /**
- * "Today · $12.00". `isComplete` is false for the last group while more
- * pages are still to load — that day may continue on the next page, so its
- * total would undercount and is left off until it's whole. The totals go
- * through the app's own `formatMoney`, as Finito writes a whole amount
- * without its minor units and Payky with them.
+ * A day's total, "$12.00". `isComplete` is false for the last group while
+ * more pages are still to load — that day may continue on the next page, so
+ * its total would undercount and is left off (`null`) until it's whole, as
+ * is the total of a day with no amounts. The totals go through the app's
+ * own `formatMoney`, as Finito writes a whole amount without its minor
+ * units and Payky with them.
  */
+export const formatActivityDayTotal = ({
+  amounts,
+  isComplete,
+  format,
+}: {
+  readonly amounts: ReadonlyArray<Money>
+  readonly isComplete: boolean
+  readonly format: (money: Money) => string
+}): string | null => (isComplete ? formatCurrencyTotals(amounts, format) : null)
+
+/** "Today · $12.00": the day and its `formatActivityDayTotal`, in one line. */
 export const formatActivityDayTitle = ({
   date,
   now,
   locale,
-  amounts,
-  isComplete,
-  format,
+  ...total
 }: {
   readonly date: Date
   readonly now: Date
@@ -76,8 +88,50 @@ export const formatActivityDayTitle = ({
   readonly format: (money: Money) => string
 }): string => {
   const dayLabel = formatRelativeDate(date, now, locale)
-  const totals = isComplete ? formatCurrencyTotals(amounts, format) : null
+  const totals = formatActivityDayTotal(total)
   return totals === null ? dayLabel : `${dayLabel} · ${totals}`
+}
+
+/**
+ * A day's tab over its card (navigation/0021): its name, "Today" or
+ * "Yesterday" in the locale's words, else its weekday, and beside it the
+ * date, with the weekday too after a relative name ("Today", "Wednesday
+ * 12/17") and the year when it is not this one's. `weekday` is how long the
+ * weekday beside a relative name is: a phone writes it short.
+ */
+export const activityDayHeading = ({
+  date,
+  now,
+  locale,
+  weekday,
+}: {
+  readonly date: Date
+  readonly now: Date
+  readonly locale: string
+  readonly weekday: "long" | "short"
+}): { readonly title: string; readonly subtitle: string } => {
+  const dayMonth = new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "numeric",
+    ...(date.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }),
+  }).format(date)
+  const weekdayOf = (style: "long" | "short") =>
+    new Intl.DateTimeFormat(locale, { weekday: style }).format(date)
+  const days = differenceInCalendarDays(date, now)
+  // Hermes may ship without `Intl.RelativeTimeFormat`: the weekday then
+  // names today and yesterday too.
+  const relative =
+    (days === 0 || days === -1) && typeof Intl.RelativeTimeFormat === "function"
+  if (relative)
+    return {
+      title: formatRelativeDate(date, now, locale),
+      subtitle: `${weekdayOf(weekday)} ${dayMonth}`,
+    }
+  const name = weekdayOf("long")
+  return {
+    title: name.charAt(0).toLocaleUpperCase(locale) + name.slice(1),
+    subtitle: dayMonth,
+  }
 }
 
 export type PaymentHistoryRow = InferRow<ReturnType<typeof latestPaymentsQuery>>
@@ -191,16 +245,24 @@ export const hasAnyIssue = (flags: PaymentHistoryIssueFlags): boolean =>
  * One specific label per distinct error. The two collisions reuse the titles
  * the payment detail shows for the identical collision.
  */
+export const paymentHistoryIssueLabelKeys = {
+  hasCancellationCollision: "paymentDetail.collision.title",
+  hasExcessSettlement: "paymentDetail.excessCollision.title",
+  billUnderpaid: "paymentHistory.billUnderpaid",
+  billOverpaid: "paymentHistory.billOverpaid",
+} as const satisfies Record<keyof PaymentHistoryIssueFlags, TranslationKey>
+
 export const paymentHistoryIssueLabels = (
   flags: PaymentHistoryIssueFlags,
   t: Translate
 ): ReadonlyArray<string> =>
-  [
-    flags.hasCancellationCollision ? t("paymentDetail.collision.title") : null,
-    flags.hasExcessSettlement ? t("paymentDetail.excessCollision.title") : null,
-    flags.billUnderpaid ? t("paymentHistory.billUnderpaid") : null,
-    flags.billOverpaid ? t("paymentHistory.billOverpaid") : null,
-  ].filter((issue): issue is string => issue !== null)
+  (
+    Object.keys(paymentHistoryIssueLabelKeys) as ReadonlyArray<
+      keyof PaymentHistoryIssueFlags
+    >
+  )
+    .filter((flag) => flags[flag])
+    .map((flag) => t(paymentHistoryIssueLabelKeys[flag]))
 
 /**
  * The row's title: the bill it paid (its label, else its number), else the

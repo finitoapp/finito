@@ -1,4 +1,5 @@
 import {
+  DateIso,
   evoluJsonArrayFrom,
   type KyselyNotNull,
   kyselySql,
@@ -60,19 +61,35 @@ export const paymentLinksQuery = cacheQuery(
     )
 )
 
+/** How far back Activity looks for money still missing (navigation/0021). */
+export const awaitingMoneyWindowDays = 40
+
 /**
- * The payments still waiting for their money at `now`: not canceled, not
- * confirmed, no claim, not expired. Activity's "money missing" filter
- * (navigation/0020) lists them by id.
+ * The payments of the last `awaitingMoneyWindowDays` still waiting for
+ * their money at `now`: not canceled, not confirmed, no claim, not expired.
+ * Activity's "money missing" filter (navigation/0020) lists them by id. The
+ * window keeps it a seek of `payment_createdAt`: nothing on a payment says
+ * it was paid (its claims do), so without it every payment ever taken is
+ * checked, on every write while Activity is open (navigation/0021).
  */
 export const paymentIdsAwaitingMoneyQuery = cacheQuery((now: TimestampMs) =>
   createQuery((db) =>
     db
       .selectFrom("payment")
       .select("payment.id")
+      .where(
+        "payment.createdAt",
+        ">=",
+        DateIso.orThrow(
+          new Date(now - awaitingMoneyWindowDays * 86_400_000).toISOString()
+        )
+      )
       .where("payment.isDeleted", "is not", sqliteTrue)
-      .where("payment.canceledAt", "is", null)
-      .where("payment.confirmedPaidAt", "is", null)
+      // Unary `+` keeps SQLite off `payment_canceledAt` and
+      // `payment_confirmedPaidAt`, which nearly every payment matches, so it
+      // seeks the window instead.
+      .where(kyselySql`+"payment"."canceledAt"`, "is", null)
+      .where(kyselySql`+"payment"."confirmedPaidAt"`, "is", null)
       .where("payment.amount", "is not", null)
       .where((eb) =>
         eb.or([

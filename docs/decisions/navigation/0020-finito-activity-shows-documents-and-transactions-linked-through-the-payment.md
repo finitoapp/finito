@@ -56,6 +56,8 @@ look, on a phone and on a wide window, and asked for it to be built.
   filters are Missing document, Missing money and With a refund, each with
   its count, the first two in amber; the notification's
   `?filter=undecided` opens Missing document.
+  Narrowed by navigation/0021: the pills on Payments' rows are gone, a row
+  shows only what needs attention, and the links stay on the detail.
 - **Documents** shows one month at a time (`?month=yyyy-MM`) and can be
   narrowed to corrective documents. Above the list are the month's VAT
   base and tax per rate, what it took outside the rates (tips, rounding),
@@ -97,7 +99,10 @@ look, on a phone and on a wide window, and asked for it to be built.
   card: its columns named once at the top in small capitals, each day a
   shaded band with its heading, each row without a chevron and the
   number set semibold; the row whose detail is open beside it takes the
-  gold stripe. Filter chips are the kit's 28 high. The detail beside a
+  gold stripe. Narrowed by navigation/0021: each day is a card of its own
+  under a tab naming it, its columns named at its top, and Payments'
+  columns are time, bill, method, amount and needs attention.
+  Filter chips are the kit's 28 high. The detail beside a
   table is a panel, a card of its own the screen draws on, its footer's
   buttons under a rule; the bill heading a payment's links sits on the
   neutral fill, with its status and total. The detail opens beside the list in a fixed panel

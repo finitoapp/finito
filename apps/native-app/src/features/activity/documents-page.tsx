@@ -152,7 +152,12 @@ function Documents() {
     formatMoney({ value: Integer(value), currency: "CZK" }, locale)
 
   const columns: ReadonlyArray<ActivityColumn> = [
-    { key: "number", label: t("activity.columns.number"), flex: 1.7 },
+    {
+      key: "number",
+      label: t("activity.columns.number"),
+      flex: 1.7,
+      emphasis: "strong",
+    },
     { key: "time", label: t("activity.columns.issued"), flex: 0.7 },
     { key: "kind", label: t("activity.columns.kind"), flex: 2 },
     { key: "base", label: t("activity.columns.base"), flex: 1, align: "end" },
@@ -195,7 +200,6 @@ function Documents() {
         closing === undefined ? null : formatClosingNumber(closing),
       ].filter((part) => part !== null),
       methodKinds: [],
-      issues: [],
       statusIcon: (
         <Icon
           icon={corrective ? FileMinus : FileText}
@@ -237,11 +241,7 @@ function Documents() {
     (document) => new Date(document.anchorAt)
   ).map((group) => ({
     key: group.date.toDateString(),
-    title: new Intl.DateTimeFormat(locale, {
-      weekday: "long",
-      day: "numeric",
-      month: "numeric",
-    }).format(group.date),
+    date: group.date,
     rows: group.items.map(toRow),
   }))
 

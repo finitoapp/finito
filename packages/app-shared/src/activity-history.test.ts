@@ -3,10 +3,12 @@ import { NumberingCodeIndex } from "@payky/core/modules/shared/numbering"
 import { DateStringSchema } from "@payky/core/modules/shared/schema"
 import { describe, expect, test } from "vitest"
 import {
+  activityDayHeading,
   type BillHistoryRow,
   billHistoryIssueLabels,
   derivePaymentHistoryRowState,
   formatActivityDayTitle,
+  formatActivityDayTotal,
   hasAnyIssue,
   type PaymentHistoryRow,
   refundBadgeLabel,
@@ -212,6 +214,61 @@ describe("formatActivityDayTitle", () => {
         format: money,
       })
     ).not.toContain("·")
+  })
+})
+
+describe("formatActivityDayTotal", () => {
+  const amounts = [
+    { value: 1000, currency: "CZK" },
+    { value: 500, currency: "CZK" },
+  ] as never
+
+  test("is the day's total once the group is complete, none before", () => {
+    expect(
+      formatActivityDayTotal({ amounts, isComplete: true, format: money })
+    ).toBe(money({ value: 1500, currency: "CZK" } as never))
+    expect(
+      formatActivityDayTotal({ amounts, isComplete: false, format: money })
+    ).toBeNull()
+    expect(
+      formatActivityDayTotal({ amounts: [], isComplete: true, format: money })
+    ).toBeNull()
+  })
+})
+
+describe("activityDayHeading (navigation/0021)", () => {
+  test("names today and yesterday, with the weekday and date beside them", () => {
+    // 2026-10-17 is a Saturday.
+    expect(
+      activityDayHeading({ date: now, now, locale: "en-US", weekday: "long" })
+    ).toEqual({ title: "Today", subtitle: "Saturday 10/17" })
+    expect(
+      activityDayHeading({
+        date: new Date(2026, 9, 16, 20),
+        now,
+        locale: "en-US",
+        weekday: "short",
+      })
+    ).toEqual({ title: "Yesterday", subtitle: "Fri 10/16" })
+  })
+
+  test("names an older day by its weekday, and by its year outside this one", () => {
+    expect(
+      activityDayHeading({
+        date: new Date(2026, 9, 14),
+        now,
+        locale: "cs-CZ",
+        weekday: "short",
+      })
+    ).toEqual({ title: "Středa", subtitle: "14. 10." })
+    expect(
+      activityDayHeading({
+        date: new Date(2025, 11, 31),
+        now,
+        locale: "en-US",
+        weekday: "long",
+      })
+    ).toEqual({ title: "Wednesday", subtitle: "12/31/2025" })
   })
 })
 

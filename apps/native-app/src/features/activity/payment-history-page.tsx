@@ -1,40 +1,37 @@
 import {
   derivePaymentHistoryRowState,
-  formatActivityDayTitle,
+  formatActivityDayTotal,
   type PaymentHistoryRow,
-  paymentHistoryIssueLabels,
-  resolvePaymentTitle,
+  paymentHistoryIssueLabelKeys,
+  refundBadgeLabel,
 } from "@payky/app-shared/activity-history"
 import {
-  paymentMethodLabelKey,
+  paymentMethodShortLabelKey,
   paymentStatusLabelKey,
 } from "@payky/app-shared/activity-labels"
 import { formatTime } from "@payky/app-shared/format-date"
+import { formatElapsed } from "@payky/app-shared/format-elapsed"
 import { groupByDay } from "@payky/app-shared/group-by-day"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { documentMarkLabelKeys } from "@payky/app-shared/payment-documents"
 import { useNow } from "@payky/app-shared/use-now"
-import { formatClosingNumber } from "@payky/core/modules/closing/closing-number-utils"
 import {
+  awaitingMoneyWindowDays,
   paymentIdsAwaitingMoneyQuery,
-  paymentLinksQuery,
 } from "@payky/core/modules/payment/payment-links-queries"
 import {
   latestPaymentsAmongQuery,
   latestPaymentsQuery,
 } from "@payky/core/modules/payment/payment-queries"
-import type {
-  PaymentId,
-  PaymentStatus,
-} from "@payky/core/modules/payment/payment-types"
-import { formatPaymentNumber } from "@payky/core/modules/payment-number/payment-number-utils"
+import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import { refundSummariesQuery } from "@payky/core/modules/refund/refund-queries"
 import { summarizeRefundsByPayment } from "@payky/core/modules/refund/refund-utils"
-import { TimestampMs } from "@payky/core/modules/shared/schema"
+import { Integer, TimestampMs } from "@payky/core/modules/shared/schema"
 import { router, useLocalSearchParams } from "expo-router"
 import { Suspense, useDeferredValue } from "react"
 import { ScrollView } from "react-native"
-import { Text, XStack } from "tamagui"
+import { Text, XStack, YStack } from "tamagui"
+import { Icon } from "../../components/ui/icon.tsx"
 import {
   ToggleGroup,
   ToggleGroupItem,
@@ -47,20 +44,24 @@ import { useInfiniteEvoluQuery } from "../../hooks/use-infinite-evolu-query.ts"
 import { paymentHistoryQueries } from "../../hooks/use-preload-activity.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
-import type { ThemeColor } from "../../theme/themes.ts"
 import { fontSize, fontWeight } from "../../theme/tokens.ts"
-import { RefundBadge } from "../shared/refund-badge.tsx"
+import { paymentMethodIcon } from "../shared/payment-method-display.ts"
 import { useDocumentsOverview } from "../shared/use-documents-overview.ts"
 import { ActivityFallback } from "./activity-layout.tsx"
 import {
   type ActivityColumn,
   type ActivityGroup,
   ActivityList,
+  type ActivityPill,
+  ActivityPills,
   type ActivityRowData,
-  LinkPills,
-  type LinkPillTone,
 } from "./activity-parts.tsx"
-import { PaymentStatusIcon } from "./payment-status-display.tsx"
+import {
+  asksToAct,
+  type PaymentAttention,
+  paidByMethod,
+  paymentAttention,
+} from "./payment-attention.ts"
 import { usePreloadPaymentDetail } from "./use-preload-payment-detail.ts"
 
 /**
@@ -91,14 +92,6 @@ const paymentFilters = [
   "refunded",
 ] as const
 type PaymentFilter = (typeof paymentFilters)[number]
-
-/** A status as its colored dot and label in the table's Status column. */
-const statusColors = {
-  paid: "success",
-  pending: "warning",
-  canceled: "muted-foreground",
-  expired: "muted-foreground",
-} as const satisfies Record<PaymentStatus, ThemeColor>
 
 /** The minute `now` falls in, so the awaited-money query is cached a minute. */
 const minuteOf = (now: Date) =>
@@ -145,204 +138,214 @@ function PaymentHistory() {
         ? latestPaymentsQuery(limit)
         : latestPaymentsAmongQuery(among, limit)
   )
-  const links = new Map(
-    useEvoluQuery(
-      useDeferredValue(paymentLinksQuery(rows.map((row) => row.id)))
-    ).data.map((row) => [row.id, row] as const)
-  )
   // Nothing writes a row when a payment expires, so the clock has to tick on
-  // its own or a listed pending payment never becomes Expired.
-  const now = useNow(rows.map((row) => row.expiresAt))
+  // its own or a listed pending payment never becomes Expired; it also ticks
+  // each minute while money is awaited, so the wait's length keeps up.
+  const now = useNow([
+    ...rows.map((row) => row.expiresAt),
+    awaitingMoney.length === 0
+      ? null
+      : TimestampMs(minuteOf(new Date()) + 60_000),
+  ])
+  const money = (value: number, currency: PaymentHistoryRow["currency"]) =>
+    formatMoney({ value: Integer(value), currency }, locale)
 
   const columns: ReadonlyArray<ActivityColumn> = [
-    { key: "number", label: t("activity.columns.number"), flex: 1.5 },
-    { key: "time", label: t("activity.columns.time"), flex: 0.7 },
-    { key: "bill", label: t("activity.columns.bill"), flex: 1.7 },
-    { key: "method", label: t("activity.columns.method"), flex: 1.1 },
+    {
+      key: "time",
+      label: t("activity.columns.time"),
+      flex: 0.8,
+      emphasis: "muted",
+    },
+    { key: "bill", label: t("activity.columns.bill"), flex: 2.4 },
+    { key: "method", label: t("activity.columns.method"), flex: 1.5 },
     {
       key: "amount",
       label: t("activity.columns.amount"),
-      flex: 1.1,
+      flex: 1.3,
       align: "end",
     },
-    { key: "status", label: t("activity.columns.status"), flex: 1.3 },
-    { key: "links", label: t("activity.columns.links"), flex: 2.8 },
+    // No payment number: it only serves pairing, and the detail shows it.
+    { key: "attention", label: t("activity.columns.attention"), flex: 2.6 },
   ]
 
-  /** The row's links: its document, its money, a refund, its closing. */
-  const pillsOf = (
+  /** What a payment's row says needs attention, as its pills. */
+  const pillOf = (
     item: PaymentHistoryRow,
-    status: PaymentStatus,
-    isVoid: boolean
-  ): ReadonlyArray<{
-    readonly id: string
-    readonly label: string
-    readonly tone: LinkPillTone
-  }> => {
-    if (isVoid) return []
-    const link = links.get(item.id)
-    const mark = documentMarks.get(item.id)
-    const sale = link?.documents.find(
-      (document) =>
-        document.refundId === null && document.originalDocumentId === null
-    )
-    const document =
-      sale !== undefined
-        ? {
-            id: "document",
-            label: t(
-              sale.kind === "fullTaxDocument"
-                ? "activity.links.taxDocument"
-                : "activity.links.document"
-            ),
-            tone: "done" as const,
-          }
-        : mark === "waits" || mark === "undecided"
-          ? {
-              id: "document",
-              label: t("activity.links.missingDocument"),
-              tone: "missing" as const,
-            }
-          : status === "pending"
-            ? {
-                id: "document",
-                label: t("activity.links.document"),
-                tone: "pending" as const,
-              }
-            : null
-    const money =
-      status === "paid"
-        ? {
-            id: "money",
-            label: t("activity.links.money"),
-            tone: "done" as const,
-          }
-        : status === "pending"
-          ? {
-              id: "money",
-              label: t("activity.links.missingMoney"),
-              tone: "missing" as const,
-            }
-          : null
-    const refund = refundsByPayment.has(item.id)
-      ? {
-          id: "refund",
-          label: t("activity.links.refund"),
-          tone: "neutral" as const,
+    attention: PaymentAttention
+  ): ActivityPill => {
+    switch (attention.type) {
+      case "awaitingMoney":
+        return {
+          id: attention.type,
+          label: t("activity.attention.awaitingMoney", {
+            elapsed: formatElapsed(attention.elapsedMs, locale),
+          }),
+          // Past the Missing money filter's window it is no longer a task.
+          tone: attention.stale ? "muted" : "attention",
         }
-      : null
-    const closings = (link?.closings ?? []).map((closing) => ({
-      id: closing.id,
-      label: formatClosingNumber(closing),
-      tone: "neutral" as const,
-    }))
-    return [document, money, refund, ...closings].filter(
-      (pill) => pill !== null
-    )
+      case "missingDocument":
+        return {
+          id: attention.type,
+          label: t("activity.attention.missingDocument"),
+          tone: "attention",
+        }
+      case "documentMark":
+        return {
+          id: attention.type,
+          label: t(documentMarkLabelKeys[attention.mark]),
+          tone: "attention",
+        }
+      case "issue":
+        return {
+          id: attention.issue,
+          label: t(paymentHistoryIssueLabelKeys[attention.issue]),
+          tone: "attention",
+        }
+      case "refunded":
+        return {
+          id: attention.type,
+          label:
+            refundBadgeLabel(refundsByPayment.get(item.id), t, (value) =>
+              formatMoney(value, locale)
+            ) ?? "",
+          tone: "neutral",
+        }
+      case "ended":
+        return {
+          id: attention.type,
+          label: t(paymentStatusLabelKey[attention.status]),
+          tone: "muted",
+        }
+    }
   }
 
-  const toRow = (item: PaymentHistoryRow): ActivityRowData => {
+  const entries = rows.map((item) => {
     const state = derivePaymentHistoryRowState(item, now)
-    const documentMark = documentMarks.get(item.id)
-    const pills = pillsOf(item, state.status, state.isVoid)
-    const statusLabel = t(paymentStatusLabelKey[state.status])
-    const amount = formatMoney(
-      { value: item.amount, currency: item.currency },
-      locale
-    )
-    const details = [
-      formatTime(new Date(item.createdAt), locale),
-      item.tableName,
+    const attention = paymentAttention({
+      state,
+      documentMark: documentMarks.get(item.id),
+      // A refund of the tip alone leaves the payment's own amount whole,
+      // so it has no badge to show.
+      refunded:
+        refundBadgeLabel(refundsByPayment.get(item.id), t, (value) =>
+          formatMoney(value, locale)
+        ) !== null,
+      createdAt: item.createdAt,
+      now,
+    })
+    return { item, state, attention }
+  })
+
+  const toRow = ({
+    item,
+    state,
+    attention,
+  }: (typeof entries)[number]): ActivityRowData => {
+    const amount = money(item.amount, item.currency)
+    const time = formatTime(new Date(item.createdAt), locale)
+    const kinds = [
+      ...new Set(
+        item.ownClaimedTransactions.map(
+          (transaction) => transaction.transactionKind
+        )
+      ),
+    ]
+    const tip =
       item.tipAmount > 0
         ? t("paymentHistory.tip", {
-            amount: formatMoney(
-              { value: item.tipAmount, currency: item.currency },
-              locale
-            ),
+            amount: money(item.tipAmount, item.currency),
           })
-        : null,
-    ].filter((part): part is string => part !== null)
+        : null
+    const bill =
+      item.billLabel ??
+      (item.billDisplayNumber === null
+        ? t("activity.links.noBill")
+        : t("bill.list.label", { number: item.billDisplayNumber }))
+    const pills = attention.map((entry) => pillOf(item, entry))
 
     return {
       id: item.id,
-      title: resolvePaymentTitle(item, t),
-      details,
-      methodKinds: item.ownClaimedTransactions.map(
-        (transaction) => transaction.transactionKind
-      ),
-      issues: [
-        ...paymentHistoryIssueLabels(state.issueFlags, t),
-        ...(documentMark === undefined
-          ? []
-          : [t(documentMarkLabelKeys[documentMark])]),
-      ],
-      extra: (
-        <>
-          <RefundBadge summary={refundsByPayment.get(item.id)} />
-          {pills.length === 0 ? null : <LinkPills pills={pills} />}
-        </>
-      ),
-      statusIcon: (
-        <PaymentStatusIcon
-          status={state.status}
-          hasCancellationCollision={state.hasCancellationCollision}
-        />
-      ),
+      title: [bill, item.tableName].filter((part) => part !== null).join(" · "),
+      time,
+      details: [
+        kinds.map((kind) => t(paymentMethodShortLabelKey[kind])).join(", "),
+        tip,
+      ].filter((part): part is string => part !== null && part !== ""),
+      methodKinds: kinds,
+      pills,
       amount,
       isVoid: state.isVoid,
-      statusLabel,
       cells: {
-        number:
-          item.paymentSerialNumber === null
-            ? "—"
-            : formatPaymentNumber({
-                date: item.paymentNumberDate,
-                codeIndex: item.paymentCodeIndex,
-                serialNumber: item.paymentSerialNumber,
-              }),
-        time: formatTime(new Date(item.createdAt), locale),
-        bill:
-          item.billLabel ??
-          (item.billDisplayNumber === null
-            ? null
-            : t("bill.list.label", { number: item.billDisplayNumber })) ??
-          item.tableName ??
-          t("activity.links.noBill"),
-        method:
-          [
-            ...new Set(
-              item.ownClaimedTransactions.map((transaction) =>
-                t(paymentMethodLabelKey[transaction.transactionKind])
-              )
-            ),
-          ].join(", ") || "—",
-        amount: (
-          <Text
-            fontSize={fontSize.sm}
-            lineHeight={fontSize.sm}
-            fontWeight={fontWeight.semibold}
-            fontVariant={["tabular-nums"]}
-            color={state.isVoid ? "muted-foreground" : "color"}
-            textDecorationLine={state.isVoid ? "line-through" : "none"}
-          >
-            {amount}
-          </Text>
-        ),
-        status: (
+        time,
+        bill: (
           <Text
             numberOfLines={1}
             fontSize={fontSize.sm}
             lineHeight={fontSize.sm}
-            color={
-              state.issueFlags.hasCancellationCollision
-                ? "warning"
-                : statusColors[state.status]
-            }
+            color={state.isVoid ? "muted-foreground" : "color"}
           >
-            {`${state.isVoid ? "○" : "●"} ${statusLabel}`}
+            <Text
+              fontWeight={
+                state.isVoid ? fontWeight.normal : fontWeight.semibold
+              }
+            >
+              {bill}
+            </Text>
+            {item.tableName === null ? null : (
+              <Text color="muted-foreground">{` · ${item.tableName}`}</Text>
+            )}
           </Text>
         ),
-        links: <LinkPills pills={pills} />,
+        method:
+          kinds.length === 0 ? (
+            "—"
+          ) : (
+            <XStack items="center" gap={8} minW={0}>
+              {kinds.map((kind) => (
+                <XStack key={kind} items="center" gap={6} shrink={1}>
+                  <Icon
+                    icon={paymentMethodIcon[kind]}
+                    size={16}
+                    color="muted-foreground"
+                  />
+                  <Text
+                    numberOfLines={1}
+                    fontSize={fontSize.sm}
+                    lineHeight={fontSize.sm}
+                    color={state.isVoid ? "muted-foreground" : "color"}
+                  >
+                    {t(paymentMethodShortLabelKey[kind])}
+                  </Text>
+                </XStack>
+              ))}
+            </XStack>
+          ),
+        amount: (
+          <YStack items="flex-end" gap={2}>
+            <Text
+              fontSize={fontSize.sm}
+              lineHeight={fontSize.sm}
+              fontWeight={state.isVoid ? fontWeight.normal : fontWeight.bold}
+              fontVariant={["tabular-nums"]}
+              color={state.isVoid ? "muted-foreground" : "color"}
+              textDecorationLine={state.isVoid ? "line-through" : "none"}
+            >
+              {amount}
+            </Text>
+            {tip === null ? null : (
+              <Text
+                numberOfLines={1}
+                fontSize={fontSize.xs}
+                lineHeight={fontSize.xs}
+                color="muted-foreground"
+              >
+                {tip}
+              </Text>
+            )}
+          </YStack>
+        ),
+        attention: <ActivityPills pills={pills} />,
       },
       href: {
         pathname: "/activity/[paymentId]",
@@ -352,26 +355,118 @@ function PaymentHistory() {
     }
   }
 
-  const dayGroups = groupByDay(rows, (item) => new Date(item.createdAt))
+  const dayGroups = groupByDay(entries, ({ item }) => new Date(item.createdAt))
   const groups: ReadonlyArray<ActivityGroup> = dayGroups.map(
-    (group, groupIndex) => ({
-      key: group.date.toDateString(),
-      // Only paid payments count: a pending, expired or canceled one is money
-      // that never arrived. The last group may continue on the next page.
-      title: formatActivityDayTitle({
+    (group, groupIndex) => {
+      // Only paid payments count: a pending, expired or canceled one is
+      // money that never arrived. The last group may continue on the next
+      // page, so it says nothing it cannot say whole; nor does a filtered
+      // list, which holds only some of the day.
+      const paid = group.items.filter(({ state }) => state.status === "paid")
+      const isComplete =
+        filter === "all" && (!hasMore || groupIndex < dayGroups.length - 1)
+      const total =
+        formatActivityDayTotal({
+          amounts: paid.map(({ item }) => ({
+            value: item.amount,
+            currency: item.currency,
+          })),
+          isComplete,
+          format: (value) => formatMoney(value, locale),
+        }) ?? undefined
+      const byMethod = paidByMethod(paid.map(({ item }) => item))
+      const toResolve = group.items.filter(({ attention }) =>
+        attention.some(asksToAct)
+      ).length
+      return {
+        key: group.date.toDateString(),
         date: group.date,
-        now,
-        locale,
-        format: (money) => formatMoney(money, locale),
-        amounts: group.items
-          .filter(
-            (item) => derivePaymentHistoryRowState(item, now).status === "paid"
-          )
-          .map((item) => ({ value: item.amount, currency: item.currency })),
-        isComplete: !hasMore || groupIndex < dayGroups.length - 1,
-      }),
-      rows: group.items.map(toRow),
-    })
+        summary: isComplete
+          ? {
+              label: t("activity.day.paid", { count: paid.length }),
+              total,
+            }
+          : undefined,
+        totals: isComplete
+          ? {
+              bill: (
+                <YStack gap={6}>
+                  <Text
+                    numberOfLines={1}
+                    fontSize={fontSize.sm}
+                    lineHeight={fontSize.sm}
+                    fontWeight={fontWeight.semibold}
+                  >
+                    {t("activity.day.total")}
+                  </Text>
+                  <Text
+                    numberOfLines={1}
+                    fontSize={fontSize.xs}
+                    lineHeight={fontSize.xs}
+                    color="muted-foreground"
+                  >
+                    {t("activity.day.payments", { count: paid.length })}
+                  </Text>
+                </YStack>
+              ),
+              // What came in by method, under the column of methods.
+              method:
+                byMethod.length === 0 ? (
+                  ""
+                ) : (
+                  <YStack w="100%" gap={6}>
+                    {byMethod.map((row) => (
+                      <XStack key={`${row.currency}:${row.method}`} gap={8}>
+                        <Text
+                          flex={1}
+                          numberOfLines={1}
+                          fontSize={fontSize.sm}
+                          lineHeight={fontSize.sm}
+                          color="muted-foreground"
+                        >
+                          {t(
+                            row.method === "unknown"
+                              ? "stats.methods.unknown"
+                              : paymentMethodShortLabelKey[row.method]
+                          )}
+                        </Text>
+                        <Text
+                          numberOfLines={1}
+                          fontSize={fontSize.sm}
+                          lineHeight={fontSize.sm}
+                          fontVariant={["tabular-nums"]}
+                        >
+                          {formatMoney(
+                            {
+                              value: Integer(row.amount),
+                              currency: row.currency,
+                            },
+                            locale
+                          )}
+                        </Text>
+                      </XStack>
+                    ))}
+                  </YStack>
+                ),
+              amount: total ?? "",
+              attention:
+                toResolve === 0 ? (
+                  ""
+                ) : (
+                  <Text
+                    numberOfLines={1}
+                    fontSize={fontSize.sm}
+                    lineHeight={fontSize.sm}
+                    color="muted-foreground"
+                  >
+                    {t("activity.day.toResolve", { count: toResolve })}
+                  </Text>
+                ),
+            }
+          : undefined,
+        rows: group.items.map(toRow),
+      }
+    }
   )
 
   return (
@@ -379,45 +474,58 @@ function PaymentHistory() {
       groups={groups}
       columns={columns}
       header={
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={{ flexGrow: 0 }}
-        >
-          <XStack>
-            <ToggleGroup
-              value={filter}
-              onValueChange={(next) => {
-                router.setParams({
-                  filter: next === "all" ? undefined : next,
-                })
-              }}
-              variant="outline"
+        <YStack gap={8}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={{ flexGrow: 0 }}
+          >
+            <XStack>
+              <ToggleGroup
+                value={filter}
+                onValueChange={(next) => {
+                  router.setParams({
+                    filter: next === "all" ? undefined : next,
+                  })
+                }}
+                variant="outline"
+              >
+                {paymentFilters
+                  .filter(
+                    (value) =>
+                      value === "all" ||
+                      value === filter ||
+                      filterIds[value].length > 0
+                  )
+                  .map((value) => (
+                    <ToggleGroupItem
+                      key={value}
+                      value={value}
+                      attention={
+                        value === "missingDocument" || value === "missingMoney"
+                      }
+                      px={12}
+                    >
+                      {t(paymentFilterLabelKeys[value], {
+                        count: filterIds[value].length,
+                      })}
+                    </ToggleGroupItem>
+                  ))}
+              </ToggleGroup>
+            </XStack>
+          </ScrollView>
+          {filter === "missingMoney" ? (
+            <Text
+              fontSize={fontSize.xs}
+              lineHeight={fontSize.xs}
+              color="muted-foreground"
             >
-              {paymentFilters
-                .filter(
-                  (value) =>
-                    value === "all" ||
-                    value === filter ||
-                    filterIds[value].length > 0
-                )
-                .map((value) => (
-                  <ToggleGroupItem
-                    key={value}
-                    value={value}
-                    attention={
-                      value === "missingDocument" || value === "missingMoney"
-                    }
-                    px={12}
-                  >
-                    {t(paymentFilterLabelKeys[value], {
-                      count: filterIds[value].length,
-                    })}
-                  </ToggleGroupItem>
-                ))}
-            </ToggleGroup>
-          </XStack>
-        </ScrollView>
+              {t("activity.filter.missingMoneyWindow", {
+                days: awaitingMoneyWindowDays,
+              })}
+            </Text>
+          ) : null}
+        </YStack>
       }
       emptyListTitle={t("paymentHistory.title")}
       emptyTitle={t("paymentHistory.empty.title")}
