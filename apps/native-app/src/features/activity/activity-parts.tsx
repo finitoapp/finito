@@ -5,7 +5,7 @@ import type { Href } from "expo-router"
 import Receipt from "lucide-react-native/icons/receipt"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
 import { type ReactElement, type ReactNode, useState } from "react"
-import { Animated, View as RNView } from "react-native"
+import { Animated, Platform, View as RNView } from "react-native"
 import { Text, View, XStack, YStack } from "tamagui"
 import { ListSkeleton } from "../../components/list-skeleton.tsx"
 import {
@@ -17,7 +17,10 @@ import {
 import { Badge } from "../../components/ui/badge.tsx"
 import { Icon } from "../../components/ui/icon.tsx"
 import { VerticalNav, VerticalNavRow } from "../../components/vertical-nav.tsx"
-import { useColumnScroll } from "../../components/web-column.tsx"
+import {
+  scrollbarWidth,
+  useColumnScroll,
+} from "../../components/web-column.tsx"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import type { ThemeColor } from "../../theme/themes.ts"
 import {
@@ -662,6 +665,11 @@ export function ActivityList({
   const column = useColumnScroll()
   const [width, setWidth] = useState(0)
   const sidePadding = screenPaddingX + column.padding
+  // On web the list keeps its scrollbar's room on both edges, so its days
+  // stand that much further in than `sidePadding`: the rail takes the same
+  // room on its left, to line up with the header's tabs, and the list gives
+  // it back on its left, so the rail and the table stand `railGap` apart.
+  const scrollbarRoom = Platform.OS === "web" ? scrollbarWidth : 0
   const inner = width - 2 * sidePadding
   const table =
     columns !== undefined && inner >= tableMinWidth ? columns : undefined
@@ -682,7 +690,7 @@ export function ActivityList({
         padding: screenPadding,
         paddingTop: headerInset ?? screenPadding,
         paddingHorizontal: sidePadding,
-        ...(showRail ? { paddingLeft: railGap } : {}),
+        ...(showRail ? { paddingLeft: railGap - scrollbarRoom } : {}),
       }}
       scrollEventThrottle={16}
       onScroll={
@@ -751,8 +759,8 @@ export function ActivityList({
     >
       {showRail ? (
         <YStack
-          w={railWidth + sidePadding}
-          pl={sidePadding}
+          w={railWidth + sidePadding + scrollbarRoom}
+          pl={sidePadding + scrollbarRoom}
           pt={headerInset ?? screenPadding}
         >
           {rail}
