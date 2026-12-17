@@ -103,7 +103,7 @@ export function WebColumn({
  * The width the scrollbar takes, `::-webkit-scrollbar` in
  * `platform/web-styles.web.ts` (Firefox's `thin` is a few pixels wider).
  */
-const scrollbarWidth = 5
+export const scrollbarWidth = 5
 
 /**
  * On web, room kept for the scrollbar while there is nothing to scroll, so
