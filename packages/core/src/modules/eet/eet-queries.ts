@@ -629,6 +629,32 @@ export const eetReversalsByPaymentIdQuery = cacheQuery((paymentId: PaymentId) =>
   )
 )
 
+/**
+ * A payment's refunds with what each handed back (refund/0012), for the
+ * part of a refund that returns money no sale reported (eet/0024).
+ */
+export const eetRefundsOfPaymentQuery = cacheQuery((paymentId: PaymentId) =>
+  createQuery((db) =>
+    db
+      .selectFrom("refund")
+      .leftJoin("refundCashRegister", (join) =>
+        join
+          .onRef("refundCashRegister.id", "=", "refund.id")
+          .on("refundCashRegister.isDeleted", "is not", sqliteTrue)
+      )
+      .select([
+        "refund.id",
+        "refund.amount",
+        "refundCashRegister.handedAmount as cashHandedAmount",
+        "refund.isTip",
+      ])
+      .where("refund.paymentId", "=", paymentId)
+      .where("refund.isDeleted", "is not", sqliteTrue)
+      .where("refund.amount", "is not", null)
+      .$narrowType<{ amount: KyselyNotNull }>()
+  )
+)
+
 /** The storno of one refund, for the refund's detail screen. */
 export const eetReversalByRefundIdQuery = cacheQuery((refundId: RefundId) =>
   createQuery((db) =>

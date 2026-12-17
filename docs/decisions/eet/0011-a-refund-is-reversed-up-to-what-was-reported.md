@@ -1,6 +1,6 @@
 # 0011 A refund is reversed in EET as a negative sale of what was reported
 
-Status: accepted
+Status: superseded by eet/0024
 Date: 2026-10-01
 
 ## Context

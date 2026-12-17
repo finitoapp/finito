@@ -107,6 +107,49 @@ export const deriveEetReversibleRefundAmount = ({
   )
 }
 
+/**
+ * What one refund's reversal sends (eet/0024): what the refund may
+ * reverse, never more than the payment's sales report less their earlier
+ * reversals. A refund of goods first returns the goods money no sale
+ * reported (extra money, eet/0020, or a settlement two devices each took),
+ * so only what the payment's refunds of goods return beyond it is reversed.
+ * Counted over all the payment's refunds of goods, so the order in which
+ * their reversals are created does not change the total.
+ */
+export const deriveEetReversalAmount = ({
+  reversibleAmount,
+  isTip,
+  reportedAmount,
+  reversedAmount,
+  goodsReceivedAmount,
+  goodsReportedAmount,
+  goodsRefundedAmount,
+  goodsReversedAmount,
+}: {
+  /** `deriveEetReversibleRefundAmount` of this refund. */
+  readonly reversibleAmount: number
+  readonly isTip: boolean
+  /** What the payment's supported sales report together. */
+  readonly reportedAmount: number
+  /** What the payment's supported reversals reverse together. */
+  readonly reversedAmount: number
+  /** The goods money the payment's settlements brought: everything but the tip. */
+  readonly goodsReceivedAmount: number
+  /** What the payment's supported sales report less their reported tips. */
+  readonly goodsReportedAmount: number
+  /** What the payment's refunds of goods hand back, this one included. */
+  readonly goodsRefundedAmount: number
+  /** What the reversals of the payment's other refunds of goods reverse. */
+  readonly goodsReversedAmount: number
+}): number => {
+  const unreversed = reportedAmount - reversedAmount
+  if (isTip) return Math.max(0, Math.min(reversibleAmount, unreversed))
+  const unreported = Math.max(0, goodsReceivedAmount - goodsReportedAmount)
+  const goodsReversible =
+    Math.max(0, goodsRefundedAmount - unreported) - goodsReversedAmount
+  return Math.max(0, Math.min(reversibleAmount, unreversed, goodsReversible))
+}
+
 export const createEetReversalId = (refundId: RefundId): EetReversalId =>
   createIdFromString<"EetReversal">(`eetReversal:${refundId}`)
 
