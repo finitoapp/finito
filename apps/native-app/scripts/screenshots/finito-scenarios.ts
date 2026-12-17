@@ -450,46 +450,44 @@ export const scenarios: ReadonlyArray<ScreenshotScenario> = [
     // generated certificate, which a document chooser cannot be driven to.
     switchio: true,
     async capture(page, language, shoot) {
-      const heading = (key: TranslationKey) =>
-        page.getByRole("heading", { name: translate(language, key) })
       const button = (key: TranslationKey) =>
         page.getByRole("button", { name: translate(language, key) })
+      const label = (key: TranslationKey) =>
+        page.getByLabel(translate(language, key), { exact: true })
+      const reporting = page.getByRole("switch", {
+        name: translate(language, "settings.eet.enabled.label"),
+      })
       await completeOnboarding(page, language)
       await page.goto("/settings/eet")
-      await heading("settings.eet.setup.intro.title").waitFor()
+      await reporting.waitFor()
       await shoot("eet-intro")
 
-      await button("settings.eet.setup.intro.start").click()
-      await heading("settings.eet.setup.login.title").waitFor()
-      await button("settings.eet.setup.done").click()
-      await heading("settings.eet.setup.activate.title").waitFor()
-      await button("settings.eet.setup.done").click()
-      await heading("settings.eet.setup.unit.title").waitFor()
+      await label("settings.eet.establishment.label").fill("24")
+      await button("inlineEdit.save").click()
+      await waitForToastGone(page, translate(language, "inlineEdit.saved"))
       await page
-        .getByRole("textbox", {
-          name: translate(language, "settings.eet.establishment.label"),
-        })
-        .fill("24")
-      await button("settings.eet.setup.unit.save").click()
-      await heading("settings.eet.setup.certificate.title").waitFor()
+        .getByText(
+          translate(language, "settings.eet.certificateScreen.title"),
+          {
+            exact: true,
+          }
+        )
+        .click()
+      await button("settings.eet.certificateScreen.thisDevice").waitFor()
       await shoot("eet-certificate")
 
-      await button(
-        "settings.eet.setup.certificate.where.thisDevice.title"
-      ).click()
-      await button("settings.eet.setup.phone.pick").click()
+      await button("settings.eet.certificateScreen.thisDevice").click()
       await page.getByText("CZ1234567890.p12").waitFor()
       await page
         .getByLabel(
           translate(language, "settings.eet.certificate.password.label")
         )
         .fill("generated-e2e-password")
-      await button("settings.eet.setup.phone.upload").click()
-      await button("settings.eet.setup.result.continue").click()
-      await page
-        .getByText(translate(language, "settings.eet.setup.enable.verify.ok"))
-        .waitFor()
-      // Continue sat where the enable button now is: move off its hover fill.
+      await button("settings.eet.certificateScreen.load").click()
+      await button("settings.eet.certificateScreen.save").click()
+      await reporting.click()
+      await expect(reporting).toBeChecked()
+      // The switch's row lit under the pointer: move off its hover fill.
       await page.mouse.move(0, 0)
       await page.waitForTimeout(300)
       await shoot("eet-enable")

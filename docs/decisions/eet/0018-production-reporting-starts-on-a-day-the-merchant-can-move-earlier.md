@@ -1,6 +1,6 @@
 # 0018 Production reporting starts on a day the merchant can move earlier
 
-Status: accepted
+Status: superseded by eet/0027
 Date: 2026-12-10
 
 ## Context

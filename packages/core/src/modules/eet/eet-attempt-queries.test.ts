@@ -9,7 +9,11 @@ import {
   NonNegativeInteger,
   TimestampMs,
 } from "../shared/schema.ts"
-import { createEetSale, deliverEetSale } from "./eet-actions.ts"
+import {
+  createEetSale,
+  deliverEetSale,
+  sendEetTestMessage,
+} from "./eet-actions.ts"
 import { formatEetAttemptsCsv } from "./eet-attempt-csv.ts"
 import {
   eetAttemptByIdQuery,
@@ -18,6 +22,7 @@ import {
   eetAttemptsExportQuery,
   eetAttemptsQuery,
   eetRecordAttemptsQuery,
+  latestEetVerificationQuery,
 } from "./eet-attempt-queries.ts"
 import { deriveEetLogOwner } from "./eet-log-owner.ts"
 import {
@@ -25,6 +30,7 @@ import {
   createEetTestContext,
   createTestPayment,
   type EetTestContext,
+  eetTestEic,
 } from "./eet-test-fixtures.ts"
 import { deriveEetAttemptState } from "./eet-utils.ts"
 
@@ -249,5 +255,43 @@ describe("EET log queries", () => {
     await expect(
       evolu.loadQuery(eetAttemptsByPaymentIdQuery(owner, unsent.paymentId, 10))
     ).resolves.toMatchObject([{ hasRequest: 0 }])
+  })
+
+  test("read the latest verification message that ended, past the sales sent after it", async () => {
+    await using context = await createEetTestContext()
+    await configureEet(context)
+    const { evolu } = context.deps
+    const owner = deriveEetLogOwner(evolu.appOwner).id
+    await using run = testCreateRun(context.deps)
+    const verify = () =>
+      run.orThrow(
+        sendEetTestMessage({ kind: "verification", deviceId: context.deviceId })
+      )
+    context.responder.answerNext({ type: "error", code: 4, message: "Refused" })
+    await verify()
+    context.clock.advance(1_000)
+    context.responder.answerNext({
+      type: "confirm",
+      warnings: [{ code: 6, message: "Neobvykle cislo provozovny" }],
+    })
+    await verify()
+    context.clock.advance(1_000)
+    await deliverSale(context)
+
+    await expect(
+      evolu.loadQuery(latestEetVerificationQuery(owner))
+    ).resolves.toMatchObject([
+      {
+        outcome: "verified",
+        environment: "playground",
+        eic: eetTestEic,
+        establishmentId: "24",
+        errorCode: null,
+        warningsJson: expect.stringContaining('"code":6'),
+      },
+    ])
+    await expect(
+      evolu.loadQuery(latestEetVerificationQuery(evolu.appOwner.id))
+    ).resolves.toEqual([])
   })
 })

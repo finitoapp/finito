@@ -1,0 +1,67 @@
+# Finito only (eet/0025): a trial in the sandbox goes live when the
+# merchant's own certificate is saved from the sandbox block's way out; the
+# EET page then asks once to check the trial's establishment number,
+# and the settings list says production.
+appId: ${APP_ID}
+tags: [eet]
+---
+- runFlow:
+    file: ../../subflows/seed-onboarding.yaml
+    env:
+      QUERY: fiatCurrency=CZK
+- runFlow:
+    file: ../../subflows/eet-mock.yaml
+    env:
+      PATH: /__mock/eet/reset
+- runFlow: ../../subflows/open-eet-certificate.yaml
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.eet.certificateScreen.trial"]}
+- extendedWaitUntil:
+    visible: ${output.re(output.t["settings.eet.overview.sandbox.title"])}
+    timeout: 20000
+# The block's way out opens the certificate's screen.
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.eet.overview.sandbox.goLive"]}
+- extendedWaitUntil:
+    visible: ${output.re(output.t["settings.eet.certificateScreen.lead"])}
+    timeout: 10000
+- runFlow:
+    file: ../../subflows/import-eet-certificate.yaml
+    env:
+      PASSWORD: generated-e2e-password
+- extendedWaitUntil:
+    visible:
+      id: eet-certificate-eic
+      text: CZ1234567890
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.eet.certificateScreen.save"]}
+# Back on the page, live, with the trial's number to check.
+- extendedWaitUntil:
+    visible: ${output.re(output.t["settings.eet.status.checkUnit"])}
+    timeout: 15000
+- assertNotVisible: ${output.re(output.t["settings.eet.overview.sandbox.title"])}
+- runFlow:
+    file: ../../subflows/fill-inline.yaml
+    env:
+      LABEL: ${output.t["settings.eet.establishment.label"]}
+      VALUE: "24"
+- extendedWaitUntil:
+    notVisible: ${output.re(output.t["settings.eet.status.checkUnit"])}
+    timeout: 10000
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: settings
+      TEXT: ${output.t["settings.title"]}
+- scrollUntilVisible:
+    element: ${output.t["settings.eet.title"]}
+- extendedWaitUntil:
+    visible: ${output.t["settings.eet.nav.production"]}
+    timeout: 15000

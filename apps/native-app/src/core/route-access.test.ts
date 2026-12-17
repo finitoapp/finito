@@ -71,6 +71,12 @@ describe("native route access", () => {
 
   it("keeps the EET advanced settings owner-only, as the EET settings", () => {
     expect(requiredPermission("/settings/eet/advanced")).toBe("admin")
+    expect(requiredPermission("/settings/eet/certificate")).toBe("admin")
+    expect(requiredPermission("/settings/eet/certificate/other-device")).toBe(
+      "admin"
+    )
+    expect(requiredPermission("/settings/eet/help")).toBe("admin")
+    expect(requiredPermission("/settings/eet/help/certificate")).toBe("admin")
   })
 
   it("lets a shift lead close the card terminal's batch, while its settings stay owner-only", () => {

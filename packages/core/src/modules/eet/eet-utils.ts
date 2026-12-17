@@ -61,7 +61,6 @@ import {
   type EetSaleId,
   type EetSaleStatus,
   type EetSettingsId,
-  type EetSetupStep,
   type EetUnsupportedReason,
   type EetWarning,
   EetWarningSchema,
@@ -503,6 +502,7 @@ export const findEetConfigurationGaps = ({
   readonly now: Date
 }): ReadonlyArray<EetConfigurationGap> => {
   const gaps: EetConfigurationGap[] = []
+  if (establishmentId === null) gaps.push("establishment")
   if (validTo === null) {
     gaps.push("certificate")
   } else if (
@@ -511,41 +511,7 @@ export const findEetConfigurationGaps = ({
   ) {
     gaps.push("certificateExpired")
   }
-  if (establishmentId === null) gaps.push("establishment")
   return gaps
-}
-
-/**
- * The setup step the stored settings leave the merchant at (eet/0014). The
- * wizard keeps no state of its own: the establishment number and the
- * certificate are what it saves, so it resumes from them after the days DIS+
- * may take to activate, and on any device of the account. A test
- * certificate is no step done: going live needs the merchant's own.
- */
-export const deriveEetSetupStep = ({
-  establishmentId,
-  certificate,
-  now,
-}: {
-  readonly establishmentId: EetEstablishmentId | null
-  readonly certificate: {
-    readonly validTo: TimestampMs
-    readonly isTestCertificate: boolean
-  } | null
-  readonly now: Date
-}): EetSetupStep => {
-  if (establishmentId === null) return "start"
-  if (
-    certificate === null ||
-    certificate.isTestCertificate ||
-    deriveEetCertificateExpiry({
-      validTo: new Date(certificate.validTo),
-      now,
-    }) === "expired"
-  ) {
-    return "certificate"
-  }
-  return "enable"
 }
 
 /**

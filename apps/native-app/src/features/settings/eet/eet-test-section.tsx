@@ -103,12 +103,16 @@ export function EetTestSection({
                 />
               ) : null}
             </XStack>
-            {submission === null ? null : isBeforeProductionStart &&
-              !isSuccessful(submission.outcome) ? (
-              <EetProductionPendingAlert startsAt={productionStartsAt} />
-            ) : (
+            {/* A press always shows what came back, a reset connection
+                included (eet/0027). Before production opens its connection
+                test cannot pass: said up front, and under a failure. */}
+            {submission === null ? null : (
               <EetTestResult submission={submission} />
             )}
+            {isBeforeProductionStart &&
+            (submission === null || !isSuccessful(submission.outcome)) ? (
+              <EetProductionPendingAlert startsAt={productionStartsAt} />
+            ) : null}
           </YStack>
         </CardContent>
       </Card>

@@ -12,15 +12,13 @@ import {
   getEetProductionStartsAt,
 } from "@payky/core/modules/eet/eet-utils"
 import type { DateString } from "@payky/core/modules/shared/schema"
-import FlaskConical from "lucide-react-native/icons/flask-conical"
-import Landmark from "lucide-react-native/icons/landmark"
 import { DateField } from "../../../components/date-time-field"
 import { FadeHeader } from "../../../components/fade-header.tsx"
-import { OptionToggleGroup } from "../../../components/option-toggle-group.tsx"
 import { Screen } from "../../../components/screen.tsx"
 import { Section } from "../../../components/section.tsx"
 import { Card, CardContent } from "../../../components/ui/card.tsx"
 import { Field } from "../../../components/ui/field.tsx"
+import { Tabs, TabsList, TabsTrigger } from "../../../components/ui/tabs.tsx"
 import { useConfirm } from "../../../hooks/use-confirm.ts"
 import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
@@ -29,7 +27,8 @@ import { useEetSettings } from "../../shared/use-eet-settings.ts"
 import { EetOfficialTestCertificates } from "./eet-official-test-certificates.tsx"
 import { EetTestSection } from "./eet-test-section.tsx"
 
-const environmentErrorKeys = {
+/** Why the environment was not switched; the certificate screen's go-live shares it. */
+export const environmentErrorKeys = {
   EetProductionUnavailableError:
     "settings.eet.environment.productionUnavailable",
   EetTestCertificateBlocksProductionError:
@@ -44,9 +43,9 @@ const environmentErrorKeys = {
 
 /**
  * `/settings/eet/advanced`: what a merchant rarely needs once reporting
- * runs, a screen of its own behind a row of the EET overview: the
- * environment, the day reporting to production starts (eet/0018), the test
- * messages and, in the sandbox, the official test certificates.
+ * runs, a screen of its own behind a row of the EET page: the environment,
+ * in the sandbox the official test certificates, the day reporting to
+ * production starts (eet/0018), and the test messages.
  */
 export function EetAdvancedPage() {
   const { t } = useTranslation()
@@ -55,29 +54,25 @@ export function EetAdvancedPage() {
   return (
     <Screen>
       <FadeHeader title={t("settings.eet.overview.advanced.title")} />
-      <Section
-        title={t("settings.eet.environment.title")}
-        footnote={t("settings.eet.environment.description")}
-      >
-        <Card>
-          <CardContent>
-            <EnvironmentChoice
-              environment={eet.environment}
-              isProductionAvailable={eet.isProductionAvailable}
-              isTestCertificate={eet.isTestCertificate}
-            />
-          </CardContent>
-        </Card>
-      </Section>
-      <ProductionFromSection productionFrom={eet.productionFrom} />
+      <EnvironmentChoice
+        environment={eet.environment}
+        isProductionAvailable={eet.isProductionAvailable}
+        isTestCertificate={eet.isTestCertificate}
+      />
       {eet.environment === "playground" ? (
         <EetOfficialTestCertificates />
       ) : null}
+      <ProductionFromSection productionFrom={eet.productionFrom} />
       <EetTestSection environment={eet.environment} gaps={[]} />
     </Screen>
   )
 }
 
+/**
+ * Production or the sandbox as a segmented control on the page, what the
+ * chosen one means under it. Switching to the sandbox asks first
+ * (eet/0004); a refusal says why.
+ */
 function EnvironmentChoice({
   environment,
   isProductionAvailable,
@@ -107,35 +102,33 @@ function EnvironmentChoice({
     })
   })
 
-  const productionDescription = !isProductionAvailable
-    ? t("settings.eet.environment.productionUnavailable")
-    : isTestCertificate
-      ? t("settings.eet.environment.testCertificateBlocksProduction")
-      : t("settings.eet.environment.production.description")
+  const description =
+    choice.value === "playground"
+      ? t("settings.eet.environment.playground.description")
+      : !isProductionAvailable
+        ? t("settings.eet.environment.productionUnavailable")
+        : isTestCertificate
+          ? t("settings.eet.environment.testCertificateBlocksProduction")
+          : t("settings.eet.environment.production.description")
 
   return (
-    <Field>
-      <OptionToggleGroup<EetEnvironment>
+    <Section title={t("settings.eet.environment.title")} footnote={description}>
+      <Tabs<EetEnvironment>
         value={choice.value}
-        options={[
-          {
-            value: "production",
-            icon: Landmark,
-            title: t("settings.eet.environment.production.title"),
-            description: productionDescription,
-          },
-          {
-            value: "playground",
-            icon: FlaskConical,
-            title: t("settings.eet.environment.playground.title"),
-            description: t("settings.eet.environment.playground.description"),
-          },
-        ]}
-        onChange={(next) => {
+        onValueChange={(next) => {
           void choice.choose(next)
         }}
-      />
-    </Field>
+      >
+        <TabsList>
+          <TabsTrigger value="production" disabled={choice.saving}>
+            {t("settings.eet.environment.production.title")}
+          </TabsTrigger>
+          <TabsTrigger value="playground" disabled={choice.saving}>
+            {t("settings.eet.advanced.playground")}
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+    </Section>
   )
 }
 

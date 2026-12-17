@@ -68,13 +68,15 @@ tags: [eet]
       ROUTE: settings/eet
       TEXT: ${output.t["settings.eet.title"]}
 - scrollUntilVisible:
-    element: ${output.re(output.t["settings.eet.tip.employees.title"])}
-- tapOn: ${output.re(output.t["settings.eet.tip.employees.title"])}
+    element: ${output.re(output.t["settings.eet.tip.employees.short"])}
+- tapOn: ${output.re(output.t["settings.eet.tip.employees.short"])}
 - runFlow:
-    file: ../../subflows/assert-checked.yaml
-    env:
-      LABEL: ${output.t["settings.eet.tip.employees.title"]}
-      BY_TEXT: "true"
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          text: ${output.re(output.t["settings.eet.tip.employees.short"])}
+          selected: true
 - runFlow: ../../subflows/eet-pay-with-tip.yaml
 - runFlow:
     file: ../../subflows/eet-mock.yaml

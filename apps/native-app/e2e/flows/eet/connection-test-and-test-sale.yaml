@@ -78,11 +78,11 @@ tags: [eet]
     env:
       ROUTE: settings/eet
       TEXT: ${output.t["settings.eet.title"]}
-- scrollUntilVisible:
-    element: ${output.re(output.t["settings.eet.unconfirmed.empty"])}
+- assertVisible: ${output.re(output.t["settings.eet.enabled.label"])}
+- assertNotVisible: '${output.tv("settings.eet.status.unconfirmed.title", { count: "\\d+" })}'
 - runFlow:
     file: ../../subflows/goto.yaml
     env:
       ROUTE: activity
       TEXT: ${output.t["activity.title"]}
-- assertVisible: ${output.re(output.t["paymentHistory.empty.title"])}
+- assertVisible: ${output.re(output.t["activity.sales.empty.title"])}

@@ -1,21 +1,24 @@
+import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { saveEetTipOwner } from "@payky/core/modules/eet/eet-actions"
 import type { EetTipOwner } from "@payky/core/modules/eet/eet-types"
-import Store from "lucide-react-native/icons/store"
-import Users from "lucide-react-native/icons/users"
-import { OptionToggleGroup } from "../../../components/option-toggle-group.tsx"
-import {
-  Field,
-  FieldDescription,
-  FieldLabel,
-} from "../../../components/ui/field.tsx"
+import Info from "lucide-react-native/icons/info"
+import { useState } from "react"
+import { Section } from "../../../components/section.tsx"
+import { Button } from "../../../components/ui/button.tsx"
+import { Tabs, TabsList, TabsTrigger } from "../../../components/ui/tabs.tsx"
 import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
 
+const ownerDescriptionKeys = {
+  business: "settings.eet.tip.business.description",
+  employees: "settings.eet.tip.employees.description",
+} satisfies Record<EetTipOwner, TranslationKey>
+
 /**
- * Whose the tips are (eet/0005), which decides what a sale reports: asked in
- * the setup's last step and kept in the overview. Saved the moment it is
- * picked.
+ * Whose the tips are (eet/0005), which decides what a sale reports: a
+ * segmented control on the EET page, saved the moment it is picked. The (i)
+ * beside the heading shows what the choice means under it.
  */
 export function EetTipOwnerChoice({
   tipOwner,
@@ -24,6 +27,7 @@ export function EetTipOwnerChoice({
 }) {
   const { t } = useTranslation()
   const runToast = useRunToast()
+  const [explained, setExplained] = useState(false)
   const choice = useInlineChoice(tipOwner, (next) =>
     runToast(async (run) => {
       await run.ok(saveEetTipOwner(next))
@@ -31,29 +35,42 @@ export function EetTipOwnerChoice({
   )
 
   return (
-    <Field>
-      <FieldLabel>{t("settings.eet.tip.label")}</FieldLabel>
-      <OptionToggleGroup<EetTipOwner>
+    <Section
+      title={t("settings.eet.tip.label")}
+      action={
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          iconStart={Info}
+          aria-label={t("settings.eet.tip.explain")}
+          onPress={() => setExplained((shown) => !shown)}
+        />
+      }
+      footnote={
+        explained
+          ? [
+              t(ownerDescriptionKeys[choice.value]),
+              t("settings.eet.tip.description"),
+              t("settings.eet.tip.note"),
+            ]
+          : undefined
+      }
+    >
+      <Tabs<EetTipOwner>
         value={choice.value}
-        options={[
-          {
-            value: "business",
-            icon: Store,
-            title: t("settings.eet.tip.business.title"),
-            description: t("settings.eet.tip.business.description"),
-          },
-          {
-            value: "employees",
-            icon: Users,
-            title: t("settings.eet.tip.employees.title"),
-            description: t("settings.eet.tip.employees.description"),
-          },
-        ]}
-        onChange={(next) => {
+        onValueChange={(next) => {
           void choice.choose(next)
         }}
-      />
-      <FieldDescription>{t("settings.eet.tip.note")}</FieldDescription>
-    </Field>
+      >
+        <TabsList>
+          <TabsTrigger value="business" disabled={choice.saving}>
+            {t("settings.eet.tip.business.short")}
+          </TabsTrigger>
+          <TabsTrigger value="employees" disabled={choice.saving}>
+            {t("settings.eet.tip.employees.short")}
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+    </Section>
   )
 }

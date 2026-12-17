@@ -18,23 +18,33 @@ tags: [eet]
     env:
       ROUTE: settings/eet
       TEXT: ${output.t["settings.eet.title"]}
-# The description is the footnote under the tips block (design/0005).
+- scrollUntilVisible:
+    element: ${output.re(output.t["settings.eet.tip.business.short"])}
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          text: ${output.re(output.t["settings.eet.tip.business.short"])}
+          selected: true
+# The merchant says tips belong to employees.
+- tapOn: ${output.re(output.t["settings.eet.tip.employees.short"])}
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          text: ${output.re(output.t["settings.eet.tip.employees.short"])}
+          selected: true
+# What the choice means shows under its (i) (design/0005).
+- assertNotVisible: ${output.re(output.t["settings.eet.tip.description"])}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.eet.tip.explain"]}
 - scrollUntilVisible:
     element: ${output.re(output.t["settings.eet.tip.note"])}
-- scrollUntilVisible:
-    element: ${output.re(output.t["settings.eet.tip.description"])}
-- runFlow:
-    file: ../../subflows/assert-checked.yaml
-    env:
-      LABEL: ${output.t["settings.eet.tip.business.title"]}
-      BY_TEXT: "true"
-# The merchant says tips belong to employees.
-- tapOn: ${output.re(output.t["settings.eet.tip.employees.title"])}
-- runFlow:
-    file: ../../subflows/assert-checked.yaml
-    env:
-      LABEL: ${output.t["settings.eet.tip.employees.title"]}
-      BY_TEXT: "true"
+- assertVisible: ${output.re(output.t["settings.eet.tip.description"])}
 # A cash payment with a 10% tip is reported as its goods in whole crowns.
 - runFlow:
     file: ../../subflows/goto.yaml

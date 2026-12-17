@@ -15,6 +15,7 @@ import {
   shape,
 } from "../theme/tokens.ts"
 import { ListGroupLabel, RowIcon, type RowTileTone } from "./section.tsx"
+import { pressFillClause, useFastTransition } from "./ui/press-fill.tsx"
 import { VerticalNavShell } from "./vertical-nav.tsx"
 
 export interface SettingsTileProps {
@@ -30,6 +31,11 @@ export interface SettingsTileProps {
   readonly trailing?: ReactNode
   /** A body under the title and description, e.g. a row of actions or an editor. */
   readonly children?: ReactNode
+  /**
+   * A press anywhere on the row, as a `SwitchRow` flips its switch: focuses
+   * the field the row edits. The row fills while pressed.
+   */
+  readonly onPress?: () => void
   readonly testID?: string
 }
 
@@ -56,9 +62,12 @@ export function SettingsTile({
   description,
   trailing,
   children,
+  onPress,
   testID,
 }: SettingsTileProps) {
   const grouped = useContext(GroupedContext)
+  const transition = useFastTransition()
+  const rest = grouped ? "transparent" : "neutral-soft"
   return (
     <XStack
       items="center"
@@ -67,8 +76,18 @@ export function SettingsTile({
       px={12}
       py={6}
       rounded={grouped ? 0 : shape.control}
-      bg={grouped ? "transparent" : "neutral-soft"}
       testID={testID}
+      {...(onPress === undefined
+        ? { bg: rest }
+        : {
+            bg: pressFillClause({
+              rest,
+              pressed: grouped ? "neutral-soft" : "surface-raised",
+            }),
+            transition,
+            cursor: "web:pointer",
+            onPress,
+          })}
     >
       <RowIcon icon={icon} tile={iconTile} />
       <YStack flex={1} minW={0} gap={4}>

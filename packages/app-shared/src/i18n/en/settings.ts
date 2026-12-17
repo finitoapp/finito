@@ -493,6 +493,43 @@ export const enSettings = {
     "EET cannot be turned on until the certificate and the establishment number are set.",
   "settings.eet.enabled.label": "Report sales to EET",
   "settings.eet.enabled.missing": "To turn on EET, add {missing}.",
+  "settings.eet.advanced.playground": "Test",
+  "settings.eet.certificateScreen.another": "Choose a different file",
+  "settings.eet.certificateScreen.current": "Current certificate",
+  "settings.eet.certificateScreen.eicCheck": "Is this your tax ID?",
+  "settings.eet.certificateScreen.lead":
+    "The cash register certificate from MOJE daně (a .p12 file) and its password.",
+  "settings.eet.certificateScreen.load": "Load",
+  "settings.eet.certificateScreen.new": "New certificate",
+  "settings.eet.certificateScreen.noCertificate": "Create a certificate first",
+  "settings.eet.certificateScreen.otherDevice": "From another device",
+  "settings.eet.certificateScreen.save": "Save",
+  "settings.eet.certificateScreen.thisDevice": "From this device",
+  "settings.eet.certificateScreen.title": "Certificate",
+  "settings.eet.certificateScreen.trial": "Just try it out",
+  "settings.eet.certificateScreen.validUntil": "until {date}",
+  "settings.eet.help.certificate.missingTab":
+    "Can't see the tab? On the home page, tap {button}.",
+  "settings.eet.help.certificate.title": "Cash register certificate",
+  "settings.eet.help.certificate.continue": "I have it, continue",
+  "settings.eet.help.login.title": "Logging in to MOJE daně",
+  "settings.eet.help.more": "More",
+  "settings.eet.help.otherDevice.title": "Certificate from another device",
+  "settings.eet.help.start": "Getting started",
+  "settings.eet.help.title": "Help",
+  "settings.eet.help.trial.description":
+    "{appName} uses one of the tax administration's official test certificates and sends sales to its test environment, where nothing counts as reported. You go live later with your own certificate.",
+  "settings.eet.help.trial.title": "Trying it out",
+  "settings.eet.help.unit.title": "Establishment",
+  "settings.eet.transfer.code": "Type the code on the other device",
+  "settings.eet.transfer.connecting": "Connecting to the other device…",
+  "settings.eet.transfer.description":
+    "On a computer or another phone, open {address} and put the certificate there with its password. The page shows a QR code: scan it with this phone.",
+  "settings.eet.transfer.restart": "Start over",
+  "settings.eet.transfer.scan": "Scan QR code",
+  "settings.eet.transfer.scanInstructions":
+    "Point the camera at the QR code on the other device's screen.",
+  "settings.eet.transfer.waiting": "Waiting for the certificate",
   "settings.eet.environment.description": "Where {appName} sends sales.",
   "settings.eet.environment.playground.description":
     "For trying EET out. Sales go to the EET test environment and are not reported.",
@@ -516,6 +553,7 @@ export const enSettings = {
   "settings.eet.establishment.invalid":
     "Enter a whole number without leading zeros.",
   "settings.eet.establishment.label": "Establishment number",
+  "settings.eet.establishment.where": "Where do I find it?",
   "settings.eet.gap.certificate": "a cash-register certificate",
   "settings.eet.gap.certificateExpired": "a certificate that has not expired",
   "settings.eet.gap.establishment": "the establishment number",
@@ -546,7 +584,6 @@ export const enSettings = {
   "settings.eet.log.kind.sale": "Sale · {title}",
   "settings.eet.log.kind.testSale": "Test sale",
   "settings.eet.log.kind.verification": "Verification message",
-  "settings.eet.log.nav.count": "{count} in 7 days",
   "settings.eet.log.state.accepted": "Accepted",
   "settings.eet.log.state.rejected": "Rejected",
   "settings.eet.log.state.retry": "Try again",
@@ -558,15 +595,12 @@ export const enSettings = {
   "settings.eet.log.submission.repeat": "repeat",
   "settings.eet.log.summary":
     "Requests: {total} · accepted: {confirmed} · unconfirmed: {unconfirmed}",
-  "settings.eet.log.sync.label": "Sync between devices",
+  "settings.eet.log.sync.label": "Sync the log between devices",
   "settings.eet.log.sync.off":
-    "Each device keeps only its own requests; what already synced stays where it went. Once on, what the device has already recorded is sent too.",
+    "Only this technical record of what went to EET and back. Sales, their FIK and the state of their reporting sync always. Usually not needed: each device keeps its own log. Turn it on only to look into an EET problem from another device.",
   "settings.eet.log.sync.on":
-    "The log goes to the account's backends and every device sees all requests. It takes about 9 kB per request, hundreds of MB a year for a busy business.",
-  "settings.eet.log.syncOff":
-    "Only requests from this device. Syncing the log is off.",
-  "settings.eet.log.syncOff.action": "EET settings",
-  "settings.eet.log.title": "EET requests",
+    "Every device sees every device's EET requests. The log goes to the account's backends, about 9 kB per request, hundreds of MB a year for a busy business. Usually not needed: sales and their FIK sync without it.",
+  "settings.eet.log.title": "EET request log",
   "settings.eet.nav.off": "Off",
   "settings.eet.nav.production": "On",
   "settings.eet.nav.sandbox": "Sandbox",
@@ -606,13 +640,7 @@ export const enSettings = {
     "EET opens its production on {date}. The connection will be verified once it runs.",
   "settings.eet.test.unavailable":
     "Set up the certificate and the establishment number first.",
-  "settings.eet.overview.advanced.description":
-    "Environment, test messages and official test certificates",
   "settings.eet.overview.advanced.title": "Advanced",
-  "settings.eet.overview.certificateValidTo": "Certificate valid until",
-  "settings.eet.overview.done.description":
-    "The certificate is valid until {date}. You will be reminded to renew it three weeks before.",
-  "settings.eet.overview.done.title": "Sales reporting is on",
   "settings.eet.overview.replaceCertificate": "Replace certificate",
   "settings.eet.overview.sandbox.description":
     "Sales go to the tax administration's test environment and nothing is reported. Set up live reporting once you are ready.",
@@ -664,14 +692,7 @@ export const enSettings = {
     "Tap {create}, wait about 30 seconds, then tap {download}.",
   "settings.eet.setup.certificate.step5":
     "The file downloads by itself. Copy the password with the icon next to it, tick the confirmation and tap {finish}.",
-  "settings.eet.setup.certificate.title": "Create a cash register certificate",
-  "settings.eet.setup.certificate.where":
-    "Where is the downloaded certificate?",
-  "settings.eet.setup.certificate.where.otherDevice.description":
-    "A computer, say. Send it here with a QR code",
   "settings.eet.setup.certificate.where.otherDevice.title": "On another device",
-  "settings.eet.setup.certificate.where.thisDevice.description":
-    "Pick the file and paste the password",
   "settings.eet.setup.certificate.where.thisDevice.title": "On this device",
   "settings.eet.setup.computer.code.description":
     "That confirms you are sending the certificate from your own computer.",
@@ -711,20 +732,11 @@ export const enSettings = {
   "settings.eet.setup.copyFailed": "Could not copy.",
   "settings.eet.setup.done": "Done, continue",
   "settings.eet.setup.enable.action": "Turn on sales reporting",
-  "settings.eet.setup.enable.done": "Done",
-  "settings.eet.setup.enable.description":
-    "A check message went to the tax administration. It does not count as a sale.",
-  "settings.eet.setup.enable.note":
-    "From then on, {appName} sends every sale to the tax administration.",
-  "settings.eet.setup.enable.title": "Check and turn on",
   "settings.eet.setup.enable.verify.failed":
     "The check did not get through: {message}",
   "settings.eet.setup.enable.verify.fixUnit": "Fix the establishment number",
   "settings.eet.setup.enable.verify.ok":
     "The check passed. The certificate and the establishment number are in order.",
-  "settings.eet.setup.enable.verify.pending":
-    "Checking with the tax administration…",
-  "settings.eet.setup.enable.verify.retry": "Try again",
   "settings.eet.setup.enable.verify.warning.clock":
     "The phone's clock is off. Turn on automatic date and time in the phone's settings.",
   "settings.eet.setup.enable.verify.warning.eic":
@@ -761,7 +773,6 @@ export const enSettings = {
     "On the portal, choose how to log in: bank identity, eObčanka, Mobilní klíč or a data box.",
   "settings.eet.setup.login.step2":
     "Do you see {button}? Your tax box is not active yet. Tap it.",
-  "settings.eet.setup.login.title": "Log in to MOJE daně",
   "settings.eet.setup.login.wait":
     "Activation takes up to 48 hours. Once it is done, come back here: {appName} remembers where you left off.",
   "settings.eet.setup.phone.change": "Change",
@@ -778,8 +789,6 @@ export const enSettings = {
   "settings.eet.setup.portal.host": "mojedane.gov.cz",
   "settings.eet.setup.portal.name": "MOJE daně",
   "settings.eet.setup.portal.open": "Open",
-  "settings.eet.setup.progress": "Step {step} of {count}",
-  "settings.eet.setup.result.another": "Upload a different one",
   "settings.eet.setup.result.check":
     "Is this your tax ID? If not, you downloaded another taxpayer's certificate.",
   "settings.eet.setup.result.continue": "Continue",
@@ -804,7 +813,6 @@ export const enSettings = {
     "To the question “{question}”, answer {answer}.",
   "settings.eet.setup.unit.step6":
     "Find the address with {search} and {select}. Finish with {finish}.",
-  "settings.eet.setup.unit.title": "Create an establishment",
   "settings.eet.setup.unit.warning":
     "A number from MOJE daně has at least two digits and ends in 1 to 4. Check it; you can still save it.",
   "settings.eet.tip.business.description":
@@ -819,6 +827,34 @@ export const enSettings = {
   "settings.eet.tip.note":
     "A compulsory cover charge or service charge is not a tip. Charge it as an ordinary item on the bill, and it is always part of the sale.",
   "settings.eet.tip.title": "Tips",
+  "settings.eet.certificate.expiredOn": "expired {date}",
+  "settings.eet.certificate.notUploaded": "Not uploaded",
+  "settings.eet.enabled.startsOn": "Sales will be sent from {date}.",
+  "settings.eet.establishment.empty": "Not filled in",
+  "settings.eet.help.howToStart": "How to get the number and the certificate",
+  "settings.eet.status.checkUnit":
+    "Check the establishment number from MOJE daně.",
+  "settings.eet.status.verifyAgain": "Check again",
+  "settings.eet.status.expired.description":
+    "The certificate expired on {date}.",
+  "settings.eet.status.expired.title": "Sales are not reported",
+  "settings.eet.status.reporting.title": "All set",
+  "settings.eet.status.reporting.description": "Sales are reported to EET.",
+  "settings.eet.status.reporting.startsOn":
+    "Sales will be reported to EET from {date}.",
+  "settings.eet.status.ready.title": "Ready to switch on",
+  "settings.eet.status.ready.description":
+    "The certificate and the establishment number are in place. Switch reporting on below.",
+  "settings.eet.status.newCertificate": "Upload a new certificate",
+  "settings.eet.status.otherCertificate": "Upload a different certificate",
+  "settings.eet.status.unconfirmed.description":
+    "The payments are paid and are sent again by themselves.",
+  "settings.eet.status.unconfirmed.title": "Sales waiting for EET: {count}",
+  "settings.eet.status.verification.title":
+    "The test message did not get through",
+  "settings.eet.tip.business.short": "Business",
+  "settings.eet.tip.employees.short": "Employees",
+  "settings.eet.tip.explain": "What this means",
   "settings.eet.title": "EET",
   "settings.eet.unconfirmed.description": "Sales EET has not confirmed yet.",
   "settings.eet.unconfirmed.empty": "EET has confirmed every sale.",
@@ -1316,21 +1352,6 @@ export const enSettings = {
     "EET is on, but documents are off – nothing is reported",
   "settings.eetPolicy.documentsOff.description":
     "EET reports only payments that get a tax document, so while documents are off, no sale is sent.",
-  "settings.eet.setup.policy.title": "Which payments to report?",
-  "settings.eet.setup.policy.description":
-    "EET reports only payments that get a tax document: choose whether to report them always, never, or ask after the payment.",
-  "settings.eet.setup.policy.always":
-    "Every payment with a document is reported.",
-  "settings.eet.setup.policy.ask":
-    "After the payment, staff is asked together with the document question.",
-  "settings.eet.setup.policy.never": "Documents are issued without EET.",
-  "settings.eet.setup.policy.later":
-    "You can set cash, card and the other methods apart later in Settings → EET.",
-  "settings.eet.setup.policy.keepsGroups":
-    "Each method keeps its own setting unless you choose one for all here.",
-  "settings.eet.setup.policy.documentsOff.title": "Switch documents on first",
-  "settings.eet.setup.policy.documentsOff.description":
-    "Documents are off, so nothing would be reported.",
   "settings.documentNumbering.next.unsaved": "Not saved",
   "settings.documentNumbering.save": "Save the format",
   "settings.documentNumbering.discard": "Discard",

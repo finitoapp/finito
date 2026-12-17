@@ -319,6 +319,41 @@ export const storeEetCertificate =
     return ok(id)
   }
 
+/**
+ * Stores the merchant's own certificate, the certificate screen's Save
+ * (eet/0025). Saved while sales go to the sandbox, a test certificate's or
+ * the chosen playground's, it also goes live in a build that reports to
+ * production: replacing a trial's certificate is how the merchant leaves the
+ * sandbox. `wentLive` says so, for the screen to ask for the establishment
+ * number from MOJE daně in place of the trial's.
+ */
+export const storeOwnEetCertificate =
+  ({
+    certificate,
+  }: {
+    readonly certificate: EetCertificateFile
+  }): Task<
+    { readonly wentLive: boolean },
+    EetProductionUnavailableError | EetTestCertificateBlocksProductionError,
+    EvoluDep & EvoluOwnerDep & EetApiDep
+  > =>
+  async (run) => {
+    const settings = await loadEetSettings(run.deps.evolu)
+    const inSandbox =
+      settings?.environment === "playground" ||
+      settings?.isTestCertificate === sqliteTrue
+    const stored = await run(
+      storeEetCertificate({ certificate, isTestCertificate: false })
+    )
+    if (!stored.ok) return stored
+    if (!inSandbox || !run.deps.eetApi.isProductionAvailable) {
+      return ok({ wentLive: false })
+    }
+    const selected = await run(selectEetEnvironment("production"))
+    if (!selected.ok) return selected
+    return ok({ wentLive: true })
+  }
+
 export const enableEet =
   (): Task<
     TimestampMs,

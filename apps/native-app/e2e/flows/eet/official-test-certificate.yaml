@@ -1,9 +1,10 @@
 # web eet.spec.ts: "the official test certificate is picked in one step in
-# the sandbox", as Finito's setup offers it: one tap on its opening question
-# stores the first official test certificate, an establishment number, the
-# sandbox and reporting on (eet/0004). The mock serves CZ9876543210 as the
-# official list. That the sandbox stays selected is checked on Android only
-# (web cannot read it).
+# the sandbox", as Finito's certificate screen offers it: one tap on its
+# "Just try it out" stores the first official test certificate, an
+# establishment number, the sandbox and reporting on (eet/0004), and the EET
+# page says so (eet/0026). The mock serves CZ9876543210 as the official
+# list. That the sandbox stays selected is checked on Android only (web
+# cannot read it).
 appId: ${APP_ID}
 tags: [eet]
 ---
@@ -15,23 +16,20 @@ tags: [eet]
     file: ../../subflows/eet-mock.yaml
     env:
       PATH: /__mock/eet/reset
-- runFlow:
-    file: ../../subflows/goto.yaml
-    env:
-      ROUTE: settings/eet
-      TEXT: ${output.t["settings.eet.setup.intro.title"]}
+- runFlow: ../../subflows/open-eet-certificate.yaml
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:
-      LABEL: ${output.t["settings.eet.setup.intro.trial"]}
-# The overview opens in the sandbox with the test certificate.
+      LABEL: ${output.t["settings.eet.certificateScreen.trial"]}
+# The EET page opens in the sandbox with the test certificate.
 - extendedWaitUntil:
     visible: ${output.re(output.t["settings.eet.overview.sandbox.title"])}
     timeout: 20000
-- assertVisible:
-    id: eet-certificate-eic
-    text: CZ9876543210
 - assertVisible: ${output.t["settings.eet.certificate.testBadge"]}
+- runFlow:
+    file: ../../subflows/assert-checked.yaml
+    env:
+      LABEL: ${output.t["settings.eet.enabled.label"]}
 # Production cannot be selected with a test certificate.
 - runFlow: ../../subflows/open-eet-advanced.yaml
 - scrollUntilVisible:
@@ -41,7 +39,9 @@ tags: [eet]
     visible: ${output.re(output.t["settings.eet.environment.testCertificateBlocksProduction"])}
     timeout: 10000
 - runFlow:
-    file: ../../subflows/assert-checked.yaml
-    env:
-      LABEL: ${output.t["settings.eet.environment.playground.title"]}
-      BY_TEXT: "true"
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          text: ${output.re(output.t["settings.eet.advanced.playground"])}
+          selected: true

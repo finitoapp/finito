@@ -83,11 +83,8 @@ export const notificationRenderers = {
         label: "notifications.eetCertificate.action",
         variant: "default",
         run: () => {
-          // Straight to the wizard's certificate step.
-          router.push({
-            pathname: "/settings/eet",
-            params: { step: "certificate" },
-          })
+          // Straight to the certificate's screen.
+          router.push("/settings/eet/certificate")
         },
       },
     ],

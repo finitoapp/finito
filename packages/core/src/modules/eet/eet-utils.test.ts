@@ -18,7 +18,6 @@ import {
   deriveEetCertificateExpiry,
   deriveEetReversalAmount,
   deriveEetSaleStatus,
-  deriveEetSetupStep,
   eetBase64ToBytes,
   eetCoversPayment,
   eetPolicyWarnings,
@@ -637,56 +636,6 @@ describe("eetPolicyWarnings", () => {
         eetPolicies: { cash: "always", card: "ask" },
       })
     ).toEqual([])
-  })
-})
-
-describe("deriveEetSetupStep", () => {
-  const now = new Date("2027-01-05T10:00:00Z")
-  const unit = EetEstablishmentIdSchema.decode("1052")
-  const valid = {
-    validTo: TimestampMs(new Date("2027-12-02T00:00:00Z").getTime()),
-    isTestCertificate: false,
-  }
-
-  test("starts at the beginning until the establishment number is saved", () => {
-    expect(
-      deriveEetSetupStep({ establishmentId: null, certificate: null, now })
-    ).toBe("start")
-    expect(
-      deriveEetSetupStep({ establishmentId: null, certificate: valid, now })
-    ).toBe("start")
-  })
-
-  test("resumes at the certificate once the establishment number is saved", () => {
-    expect(
-      deriveEetSetupStep({ establishmentId: unit, certificate: null, now })
-    ).toBe("certificate")
-  })
-
-  test("asks for the merchant's own certificate over a test one or an expired one", () => {
-    expect(
-      deriveEetSetupStep({
-        establishmentId: unit,
-        certificate: { ...valid, isTestCertificate: true },
-        now,
-      })
-    ).toBe("certificate")
-    expect(
-      deriveEetSetupStep({
-        establishmentId: unit,
-        certificate: {
-          ...valid,
-          validTo: TimestampMs(new Date("2027-01-01T00:00:00Z").getTime()),
-        },
-        now,
-      })
-    ).toBe("certificate")
-  })
-
-  test("resumes at the check once both are stored", () => {
-    expect(
-      deriveEetSetupStep({ establishmentId: unit, certificate: valid, now })
-    ).toBe("enable")
   })
 })
 

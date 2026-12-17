@@ -1,11 +1,12 @@
 # web's selectEetSandbox: on the EET Advanced screen
-# (open-eet-advanced.yaml), picks the sandbox and answers its confirmation
+# (open-eet-advanced.yaml), picks Test on the environment's segmented
+# control and answers its confirmation
 # (CONFIRM: "true", or "false" to cancel).
 appId: ${APP_ID}
 ---
 - scrollUntilVisible:
-    element: ${output.re(output.t["settings.eet.environment.playground.title"])}
-- tapOn: ${output.re(output.t["settings.eet.environment.playground.title"])}
+    element: ${output.re(output.t["settings.eet.advanced.playground"])}
+- tapOn: ${output.re(output.t["settings.eet.advanced.playground"])}
 - extendedWaitUntil:
     visible: ${output.t["settings.eet.environment.sandboxConfirm.title"]}
     timeout: 10000
