@@ -1,12 +1,13 @@
 # web's importEetCertificate, without its EIC check: "chooses" the certificate
-# file (the e2e picker), types PASSWORD and taps Upload. On the EET setup's
-# upload from this phone (eet-wizard-to-phone.yaml).
+# file from this device (the e2e picker), types PASSWORD and taps Load. On
+# the certificate's screen (open-eet-certificate.yaml); a certificate read
+# then waits for Save.
 appId: ${APP_ID}
 ---
 - runFlow:
     file: tap-label.yaml
     env:
-      LABEL: ${output.t["settings.eet.setup.phone.pick"]}
+      LABEL: ${output.t["settings.eet.certificateScreen.thisDevice"]}
 - extendedWaitUntil:
     visible: CZ1234567890.p12
     timeout: 15000
@@ -23,4 +24,4 @@ appId: ${APP_ID}
 - runFlow:
     file: tap-label.yaml
     env:
-      LABEL: ${output.t["settings.eet.setup.phone.upload"]}
+      LABEL: ${output.t["settings.eet.certificateScreen.load"]}

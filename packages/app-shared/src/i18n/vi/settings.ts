@@ -550,6 +550,43 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
     "Không thể bật EET cho đến khi có chứng thư và số cơ sở kinh doanh.",
   "settings.eet.enabled.label": "Báo doanh thu cho EET",
   "settings.eet.enabled.missing": "Để bật EET, hãy thêm {missing}.",
+  "settings.eet.advanced.playground": "Thử nghiệm",
+  "settings.eet.certificateScreen.another": "Chọn tệp khác",
+  "settings.eet.certificateScreen.current": "Chứng thư hiện tại",
+  "settings.eet.certificateScreen.eicCheck": "Đây có phải mã số thuế của bạn?",
+  "settings.eet.certificateScreen.lead":
+    "Chứng thư máy tính tiền từ MOJE daně (tệp .p12) và mật khẩu của nó.",
+  "settings.eet.certificateScreen.load": "Tải",
+  "settings.eet.certificateScreen.new": "Chứng thư mới",
+  "settings.eet.certificateScreen.noCertificate": "Tạo chứng thư trước",
+  "settings.eet.certificateScreen.otherDevice": "Từ thiết bị khác",
+  "settings.eet.certificateScreen.save": "Lưu",
+  "settings.eet.certificateScreen.thisDevice": "Từ thiết bị này",
+  "settings.eet.certificateScreen.title": "Chứng thư",
+  "settings.eet.certificateScreen.trial": "Chỉ dùng thử",
+  "settings.eet.certificateScreen.validUntil": "đến {date}",
+  "settings.eet.help.certificate.missingTab":
+    "Không thấy thẻ? Trên trang chủ, nhấn {button}.",
+  "settings.eet.help.certificate.title": "Chứng thư máy tính tiền",
+  "settings.eet.help.certificate.continue": "Tôi đã có, tiếp tục",
+  "settings.eet.help.login.title": "Đăng nhập MOJE daně",
+  "settings.eet.help.more": "Thêm",
+  "settings.eet.help.otherDevice.title": "Chứng thư từ thiết bị khác",
+  "settings.eet.help.start": "Bắt đầu",
+  "settings.eet.help.title": "Trợ giúp",
+  "settings.eet.help.trial.description":
+    "{appName} dùng một trong các chứng thư thử nghiệm chính thức của cơ quan thuế và gửi doanh thu tới môi trường thử nghiệm, nơi không có gì được ghi nhận thật. Sau này bạn chuyển sang chạy thật bằng chứng thư của mình.",
+  "settings.eet.help.trial.title": "Dùng thử",
+  "settings.eet.help.unit.title": "Cơ sở kinh doanh",
+  "settings.eet.transfer.code": "Nhập mã trên thiết bị kia",
+  "settings.eet.transfer.connecting": "Đang kết nối với thiết bị kia…",
+  "settings.eet.transfer.description":
+    "Trên máy tính hoặc điện thoại khác, mở {address} và đưa chứng thư cùng mật khẩu vào đó. Trang sẽ hiện mã QR: hãy quét bằng điện thoại này.",
+  "settings.eet.transfer.restart": "Bắt đầu lại",
+  "settings.eet.transfer.scan": "Quét mã QR",
+  "settings.eet.transfer.scanInstructions":
+    "Hướng camera vào mã QR trên màn hình thiết bị kia.",
+  "settings.eet.transfer.waiting": "Đang chờ chứng thư",
   "settings.eet.environment.description": "Nơi {appName} gửi doanh thu.",
   "settings.eet.environment.playground.description":
     "Để thử EET. Doanh thu đi đến môi trường thử nghiệm EET và không được báo.",
@@ -573,6 +610,7 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
     "Số cơ sở kinh doanh được cấp trong MOJE daně.",
   "settings.eet.establishment.invalid": "Nhập số nguyên không có số 0 ở đầu.",
   "settings.eet.establishment.label": "Số cơ sở kinh doanh",
+  "settings.eet.establishment.where": "Tìm ở đâu?",
   "settings.eet.gap.certificate": "chứng thư máy tính tiền",
   "settings.eet.gap.certificateExpired": "chứng thư còn hiệu lực",
   "settings.eet.gap.establishment": "số cơ sở kinh doanh",
@@ -604,7 +642,6 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.eet.log.kind.sale": "Doanh thu · {title}",
   "settings.eet.log.kind.testSale": "Doanh thu thử",
   "settings.eet.log.kind.verification": "Tin nhắn kiểm tra",
-  "settings.eet.log.nav.count": "{count} trong 7 ngày",
   "settings.eet.log.state.accepted": "Đã chấp nhận",
   "settings.eet.log.state.rejected": "Bị từ chối",
   "settings.eet.log.state.retry": "Thử lại",
@@ -616,15 +653,12 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.eet.log.submission.repeat": "gửi lại",
   "settings.eet.log.summary":
     "Yêu cầu: {total} · đã chấp nhận: {confirmed} · chưa xác nhận: {unconfirmed}",
-  "settings.eet.log.sync.label": "Đồng bộ giữa các thiết bị",
+  "settings.eet.log.sync.label": "Đồng bộ nhật ký giữa các thiết bị",
   "settings.eet.log.sync.off":
-    "Mỗi thiết bị chỉ giữ các yêu cầu của riêng mình; những gì đã đồng bộ vẫn ở lại nơi đã đến. Khi bật, những gì thiết bị đã ghi lại cũng sẽ được gửi đi.",
+    "Chỉ là bản ghi kỹ thuật về những gì đã gửi đến EET và nhận về. Doanh thu, mã FIK và trạng thái ghi nhận luôn được đồng bộ. Thường không cần: mỗi thiết bị giữ nhật ký của riêng mình. Chỉ bật khi muốn xử lý sự cố EET từ thiết bị khác.",
   "settings.eet.log.sync.on":
-    "Nhật ký được gửi lên các máy chủ của tài khoản và mọi thiết bị đều thấy yêu cầu của tất cả. Mỗi yêu cầu chiếm khoảng 9 kB, với cơ sở đông khách là hàng trăm MB mỗi năm.",
-  "settings.eet.log.syncOff":
-    "Chỉ các yêu cầu từ thiết bị này. Đồng bộ nhật ký đang tắt.",
-  "settings.eet.log.syncOff.action": "Cài đặt EET",
-  "settings.eet.log.title": "Giao tiếp với EET",
+    "Mọi thiết bị đều thấy các yêu cầu gửi EET của tất cả thiết bị. Nhật ký được gửi lên các máy chủ của tài khoản, khoảng 9 kB mỗi yêu cầu, với cơ sở đông khách là hàng trăm MB mỗi năm. Thường không cần: doanh thu và mã FIK vẫn được đồng bộ khi tắt.",
+  "settings.eet.log.title": "Nhật ký giao tiếp với EET",
   "settings.eet.nav.off": "Tắt",
   "settings.eet.nav.production": "Bật",
   "settings.eet.nav.sandbox": "Môi trường thử",
@@ -663,13 +697,7 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
     "Môi trường chính thức của EET mở vào {date}. Kết nối sẽ được kiểm tra khi nó hoạt động.",
   "settings.eet.test.unavailable":
     "Trước tiên hãy thiết lập chứng thư và số cơ sở kinh doanh.",
-  "settings.eet.overview.advanced.description":
-    "Môi trường, tin nhắn thử và chứng chỉ thử chính thức",
   "settings.eet.overview.advanced.title": "Nâng cao",
-  "settings.eet.overview.certificateValidTo": "Chứng chỉ có hiệu lực đến",
-  "settings.eet.overview.done.description":
-    "Chứng chỉ có hiệu lực đến {date}. Bạn sẽ được nhắc gia hạn trước ba tuần.",
-  "settings.eet.overview.done.title": "Đã bật báo cáo doanh thu",
   "settings.eet.overview.replaceCertificate": "Thay chứng chỉ",
   "settings.eet.overview.sandbox.description":
     "Doanh thu được gửi đến môi trường thử của cơ quan thuế và không có gì được báo cáo. Khi sẵn sàng, hãy thiết lập báo cáo thật.",
@@ -721,14 +749,8 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
     "Chạm vào {create}, đợi khoảng 30 giây, rồi chạm vào {download}.",
   "settings.eet.setup.certificate.step5":
     "Tệp tự tải xuống. Sao chép mật khẩu bằng biểu tượng bên cạnh, đánh dấu xác nhận và chạm vào {finish}.",
-  "settings.eet.setup.certificate.title": "Tạo chứng chỉ máy tính tiền",
-  "settings.eet.setup.certificate.where": "Chứng chỉ đã tải về ở đâu?",
-  "settings.eet.setup.certificate.where.otherDevice.description":
-    "Ví dụ trên máy tính. Gửi nó đến đây bằng mã QR",
   "settings.eet.setup.certificate.where.otherDevice.title":
     "Trên thiết bị khác",
-  "settings.eet.setup.certificate.where.thisDevice.description":
-    "Chọn tệp và dán mật khẩu",
   "settings.eet.setup.certificate.where.thisDevice.title": "Trên thiết bị này",
   "settings.eet.setup.computer.code.description":
     "Điều đó xác nhận bạn đang gửi chứng chỉ từ máy tính của chính mình.",
@@ -766,19 +788,11 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.eet.setup.copyFailed": "Không thể sao chép.",
   "settings.eet.setup.done": "Xong, tiếp tục",
   "settings.eet.setup.enable.action": "Bật báo cáo doanh thu",
-  "settings.eet.setup.enable.done": "Xong",
-  "settings.eet.setup.enable.description":
-    "Một tin nhắn kiểm tra đã được gửi đến cơ quan thuế. Nó không được tính là doanh thu.",
-  "settings.eet.setup.enable.note":
-    "Từ lúc đó, {appName} gửi mọi giao dịch đến cơ quan thuế.",
-  "settings.eet.setup.enable.title": "Kiểm tra và bật",
   "settings.eet.setup.enable.verify.failed":
     "Tin nhắn kiểm tra không thành công: {message}",
   "settings.eet.setup.enable.verify.fixUnit": "Sửa số đơn vị",
   "settings.eet.setup.enable.verify.ok":
     "Kiểm tra thành công. Chứng chỉ và số đơn vị đều hợp lệ.",
-  "settings.eet.setup.enable.verify.pending": "Đang kiểm tra với cơ quan thuế…",
-  "settings.eet.setup.enable.verify.retry": "Thử lại",
   "settings.eet.setup.enable.verify.warning.clock":
     "Đồng hồ của điện thoại bị sai. Hãy bật ngày giờ tự động trong cài đặt điện thoại.",
   "settings.eet.setup.enable.verify.warning.eic":
@@ -815,7 +829,6 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
     "Trên cổng thông tin, chọn cách đăng nhập: danh tính ngân hàng, eObčanka, Mobilní klíč hoặc hộp dữ liệu.",
   "settings.eet.setup.login.step2":
     "Bạn thấy {button}? Hộp thuế của bạn chưa được kích hoạt. Hãy chạm vào nó.",
-  "settings.eet.setup.login.title": "Đăng nhập vào MOJE daně",
   "settings.eet.setup.login.wait":
     "Kích hoạt mất đến 48 giờ. Khi xong, hãy quay lại đây: {appName} nhớ bạn đã dừng ở đâu.",
   "settings.eet.setup.phone.change": "Thay đổi",
@@ -832,8 +845,6 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.eet.setup.portal.host": "mojedane.gov.cz",
   "settings.eet.setup.portal.name": "MOJE daně",
   "settings.eet.setup.portal.open": "Mở",
-  "settings.eet.setup.progress": "Bước {step}/{count}",
-  "settings.eet.setup.result.another": "Tải lên chứng chỉ khác",
   "settings.eet.setup.result.check":
     "Đây có phải mã số thuế của bạn không? Nếu không, bạn đã tải chứng chỉ của người nộp thuế khác.",
   "settings.eet.setup.result.continue": "Tiếp tục",
@@ -856,7 +867,6 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.eet.setup.unit.step5": "Với câu hỏi “{question}”, chọn {answer}.",
   "settings.eet.setup.unit.step6":
     "Tìm địa chỉ bằng {search} và {select}. Kết thúc bằng {finish}.",
-  "settings.eet.setup.unit.title": "Tạo đơn vị đăng ký",
   "settings.eet.setup.unit.warning":
     "Số từ MOJE daně có ít nhất hai chữ số và kết thúc bằng 1 đến 4. Hãy kiểm tra lại; bạn vẫn có thể lưu.",
   "settings.eet.tip.business.description":
@@ -871,6 +881,34 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.eet.tip.note":
     "Phí phục vụ hoặc phí chỗ ngồi bắt buộc không phải là tiền tip. Hãy tính như mặt hàng bình thường trong đơn, và nó luôn nằm trong doanh thu.",
   "settings.eet.tip.title": "Tiền tip",
+  "settings.eet.certificate.expiredOn": "hết hạn {date}",
+  "settings.eet.certificate.notUploaded": "Chưa tải lên",
+  "settings.eet.enabled.startsOn": "Doanh thu sẽ bắt đầu được gửi từ {date}.",
+  "settings.eet.establishment.empty": "Chưa điền",
+  "settings.eet.help.howToStart": "Cách lấy số và chứng chỉ",
+  "settings.eet.status.checkUnit":
+    "Hãy kiểm tra số cơ sở kinh doanh từ MOJE daně.",
+  "settings.eet.status.verifyAgain": "Kiểm tra lại",
+  "settings.eet.status.expired.description": "Chứng chỉ đã hết hạn vào {date}.",
+  "settings.eet.status.expired.title": "Doanh thu không được báo cáo",
+  "settings.eet.status.reporting.title": "Mọi thứ đã sẵn sàng",
+  "settings.eet.status.reporting.description":
+    "Doanh thu được ghi nhận vào EET.",
+  "settings.eet.status.reporting.startsOn":
+    "Doanh thu sẽ được ghi nhận vào EET từ {date}.",
+  "settings.eet.status.ready.title": "Sẵn sàng để bật",
+  "settings.eet.status.ready.description":
+    "Chứng thư và số cơ sở đã được điền. Hãy bật ghi nhận bằng công tắc bên dưới.",
+  "settings.eet.status.newCertificate": "Tải lên chứng chỉ mới",
+  "settings.eet.status.otherCertificate": "Tải lên chứng chỉ khác",
+  "settings.eet.status.unconfirmed.description":
+    "Các khoản thanh toán đã được thanh toán và sẽ tự động được gửi lại.",
+  "settings.eet.status.unconfirmed.title": "Doanh thu đang chờ EET: {count}",
+  "settings.eet.status.verification.title":
+    "Tin nhắn kiểm tra không thành công",
+  "settings.eet.tip.business.short": "Doanh nghiệp",
+  "settings.eet.tip.employees.short": "Nhân viên",
+  "settings.eet.tip.explain": "Điều này có nghĩa là gì",
   "settings.eet.title": "EET",
   "settings.eet.unconfirmed.description": "Doanh thu EET chưa xác nhận.",
   "settings.eet.unconfirmed.empty": "EET đã xác nhận mọi lượt bán.",
@@ -1361,22 +1399,6 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
     "EET đang bật nhưng chứng từ đang tắt – không có gì được khai báo",
   "settings.eetPolicy.documentsOff.description":
     "EET chỉ khai báo các khoản thanh toán nhận chứng từ thuế. Khi chứng từ tắt, không có doanh thu nào được gửi.",
-  "settings.eet.setup.policy.title": "Khai báo những khoản thanh toán nào?",
-  "settings.eet.setup.policy.description":
-    "EET chỉ khai báo các khoản thanh toán nhận chứng từ thuế. Chọn luôn khai báo, không bao giờ, hay hỏi sau khi thanh toán.",
-  "settings.eet.setup.policy.always":
-    "Mọi khoản thanh toán có chứng từ đều được khai báo.",
-  "settings.eet.setup.policy.ask":
-    "Sau khi thanh toán, nhân viên được hỏi cùng với chứng từ.",
-  "settings.eet.setup.policy.never":
-    "Chứng từ được xuất mà không khai báo EET.",
-  "settings.eet.setup.policy.later":
-    "Bạn có thể đặt riêng cho tiền mặt, thẻ và các phương thức khác sau trong Cài đặt → EET.",
-  "settings.eet.setup.policy.keepsGroups":
-    "Mỗi phương thức giữ cài đặt riêng trừ khi bạn chọn một cài đặt chung tại đây.",
-  "settings.eet.setup.policy.documentsOff.title": "Hãy bật chứng từ trước",
-  "settings.eet.setup.policy.documentsOff.description":
-    "Chứng từ đang tắt nên sẽ không có gì được khai báo.",
   "settings.documentNumbering.next.unsaved": "Chưa lưu",
   "settings.documentNumbering.save": "Lưu định dạng",
   "settings.documentNumbering.discard": "Hủy",

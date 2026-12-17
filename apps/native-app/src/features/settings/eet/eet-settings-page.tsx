@@ -1,3 +1,4 @@
+import { formatDate } from "@payky/app-shared/format-date"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { useNow } from "@payky/app-shared/use-now"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
@@ -6,32 +7,53 @@ import {
   enableEet,
   saveEetEstablishmentId,
 } from "@payky/core/modules/eet/eet-actions"
+import { latestEetVerificationQuery } from "@payky/core/modules/eet/eet-attempt-queries"
+import {
+  deriveEetOverviewStatus,
+  deriveEetVerificationFailure,
+} from "@payky/core/modules/eet/eet-overview-utils"
+import {
+  eetSettingsQuery,
+  unconfirmedEetReversalsQuery,
+  unconfirmedEetSalesQuery,
+} from "@payky/core/modules/eet/eet-queries"
 import {
   type EetConfigurationGap,
-  type EetEstablishmentId,
   EetEstablishmentIdSchema,
+  type EetOverviewStatus,
+  type EetVerificationFix,
 } from "@payky/core/modules/eet/eet-types"
 import {
   deriveEetCertificateExpiry,
-  deriveEetSetupStep,
   eetPolicyWarnings,
   findEetConfigurationGaps,
+  looksLikeDisEstablishmentId,
 } from "@payky/core/modules/eet/eet-utils"
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
 import { documentsAreOn } from "@payky/core/modules/legal-entity/legal-entity-utils"
-import type { MethodGroup } from "@payky/core/modules/method-policy/method-policy-types"
-import { router, useLocalSearchParams } from "expo-router"
+import { methodPolicyChangesQuery } from "@payky/core/modules/method-policy/method-policy-queries"
+import type { TimestampMs } from "@payky/core/modules/shared/schema"
+import { Redirect, router, useLocalSearchParams } from "expo-router"
+import type { LucideIcon } from "lucide-react-native"
 import CircleCheck from "lucide-react-native/icons/circle-check"
+import CircleQuestionMark from "lucide-react-native/icons/circle-question-mark"
+import CircleX from "lucide-react-native/icons/circle-x"
+import Clock from "lucide-react-native/icons/clock"
 import FlaskConical from "lucide-react-native/icons/flask-conical"
-import RefreshCw from "lucide-react-native/icons/refresh-cw"
+import Pencil from "lucide-react-native/icons/pencil"
+import ScrollText from "lucide-react-native/icons/scroll-text"
+import SlidersHorizontal from "lucide-react-native/icons/sliders-horizontal"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
-import { type ReactNode, useState } from "react"
-import { Text, XStack, YStack } from "tamagui"
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react"
+import { Text, View, XStack, YStack } from "tamagui"
 import { z } from "zod"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { InlineEditField } from "../../../components/inline-edit-field.tsx"
 import { Screen } from "../../../components/screen.tsx"
-import { Section } from "../../../components/section.tsx"
+import {
+  SettingsTile,
+  SettingsTileList,
+} from "../../../components/settings-tile.tsx"
 import { SwitchRow } from "../../../components/switch-row.tsx"
 import {
   Alert,
@@ -41,30 +63,33 @@ import {
 } from "../../../components/ui/alert.tsx"
 import { Badge } from "../../../components/ui/badge.tsx"
 import { Button } from "../../../components/ui/button.tsx"
-import { Card, CardContent } from "../../../components/ui/card.tsx"
-import { FieldGroup } from "../../../components/ui/field.tsx"
 import { Icon } from "../../../components/ui/icon.tsx"
-import { Separator } from "../../../components/ui/separator.tsx"
-import { VerticalNav } from "../../../components/vertical-nav.tsx"
-import { useEvoluQuery } from "../../../hooks/use-evolu-query.ts"
+import {
+  VerticalNav,
+  VerticalNavRow,
+} from "../../../components/vertical-nav.tsx"
+import { useEetLogOwnerId } from "../../../hooks/use-eet-log-owner-id.ts"
+import {
+  useEvoluQuery,
+  usePreloadEvoluQueries,
+} from "../../../hooks/use-evolu-query.ts"
 import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
+import { useToast } from "../../../hooks/use-toast.ts"
 import { useLocale, useTranslation } from "../../../hooks/use-translation.ts"
-import { fontSize, fontWeight } from "../../../theme/tokens.ts"
+import { fontSize } from "../../../theme/tokens.ts"
 import {
   MethodPolicySection,
   useCurrentMethodPolicies,
 } from "../../shared/method-policy-section.tsx"
 import { eetWarningView } from "../../shared/method-policy-view.ts"
 import { useEetSettings } from "../../shared/use-eet-settings.ts"
-import { EetLogSection } from "./eet-log-section.tsx"
-import {
-  EetSetupWizard,
-  type EetWizardStep,
-  wizardStepOf,
-} from "./eet-setup-wizard.tsx"
+import { eetHelpHref } from "./eet-help-page.tsx"
 import { EetTipOwnerChoice } from "./eet-tip-owner-choice.tsx"
 import { EetUnconfirmedSales } from "./eet-unconfirmed-sales.tsx"
+import { useSendEetVerification } from "./use-eet-verification.ts"
+
+type Focusable = { readonly focus: () => void } | null
 
 const establishmentIdCodec = z.codec(
   z.string(),
@@ -81,206 +106,273 @@ const configurationGapKeys = {
   establishment: "settings.eet.gap.establishment",
 } satisfies Record<EetConfigurationGap, TranslationKey>
 
+/** What a failed verification says, for the fixes EET names a reason for. */
+const verificationFixKeys = {
+  certificate: "settings.eet.setup.enable.verify.warning.eic",
+  unit: "settings.eet.setup.enable.verify.warning.unit",
+  clock: "settings.eet.setup.enable.verify.warning.clock",
+} satisfies Record<Exclude<EetVerificationFix, "other">, TranslationKey>
+
+const certificateHref = "/settings/eet/certificate"
+
 /**
- * Settings → EET: the setup wizard until reporting is on, its overview from
- * then on. The wizard opens where the stored settings leave the merchant
- * (eet/0014); the overview opens it again to replace the certificate or to
- * go live from the sandbox, and `?step=certificate` (the expiry
- * notification's link) opens it at the certificate. Once this visit has
- * shown the overview, switching reporting off keeps it on screen.
+ * Settings → EET: one page that is the setup and the overview at once,
+ * drawn from what is stored (eet/0025). Above the settings at most one
+ * status block, what needs the merchant or else that all is ready
+ * (eet/0026); the switch, refusing while the number or the certificate is
+ * missing; the
+ * establishment number edited in its row; the certificate's row opening its
+ * screen; once both are stored, whose the tips are and the EET policy; the
+ * log and Advanced. `?step=certificate`, the expiry notification's old link,
+ * opens the certificate's screen; `?check=unit`, which going live from the
+ * sandbox returns with (eet/0025), opens the number for the merchant to
+ * check, once.
  */
 export function EetSettingsPage() {
-  const eet = useEetSettings()
-  const { step } = useLocalSearchParams<{ step?: string }>()
-  const validTo = eet.settings?.validTo ?? null
-  const now = useNow([validTo])
-  const [opened, setOpened] = useState<EetWizardStep | null>(
-    step === "certificate" ? "certificate" : null
-  )
-  const [justEnabled, setJustEnabled] = useState(false)
-  const [overviewShown, setOverviewShown] = useState(false)
-  const showOverview = eet.isEnabled || overviewShown
-  if (eet.isEnabled && !overviewShown) setOverviewShown(true)
-
-  const setupStep = deriveEetSetupStep({
-    establishmentId: eet.settings?.establishmentId ?? null,
-    certificate:
-      validTo === null
-        ? null
-        : { validTo, isTestCertificate: eet.isTestCertificate },
-    now,
-  })
-
-  if (!showOverview || opened !== null) {
-    return (
-      <EetSetupWizard
-        key={opened ?? "setup"}
-        initialStep={opened ?? wizardStepOf[setupStep]}
-        onExit={opened === null ? undefined : () => setOpened(null)}
-        onEnabled={() => {
-          setOpened(null)
-          setJustEnabled(true)
-        }}
-      />
-    )
-  }
-
-  return (
-    <EetOverview
-      justEnabled={justEnabled}
-      onReplaceCertificate={() => setOpened("certificate")}
-      // A trial's establishment number is the sandbox's, so going live
-      // from it starts at the portal; the merchant's own settings resume.
-      onGoLive={() =>
-        setOpened(eet.isTestCertificate ? "login" : wizardStepOf[setupStep])
-      }
-    />
-  )
+  const { step, check } = useLocalSearchParams<{
+    step?: string
+    check?: string
+  }>()
+  if (step === "certificate") return <Redirect href={certificateHref} />
+  return <EetSettings checkUnit={check === "unit"} />
 }
 
-function EetOverview({
-  justEnabled,
-  onReplaceCertificate,
-  onGoLive,
-}: {
-  readonly justEnabled: boolean
-  readonly onReplaceCertificate: () => void
-  readonly onGoLive: () => void
-}) {
+function EetSettings({ checkUnit }: { readonly checkUnit: boolean }) {
   const { t } = useTranslation()
-  const locale = useLocale()
-  const eet = useEetSettings()
-  const validTo = eet.settings?.validTo ?? null
-  const now = useNow([validTo])
-  const expiry =
-    validTo === null
-      ? null
-      : deriveEetCertificateExpiry({ validTo: new Date(validTo), now })
-  const formattedValidTo =
-    validTo === null
-      ? null
-      : new Intl.DateTimeFormat(locale).format(new Date(validTo))
+  const runToast = useRunToast()
+  const verify = useSendEetVerification()
+  const logOwnerId = useEetLogOwnerId()
+  usePreloadEvoluQueries(
+    useMemo(
+      () => [
+        eetSettingsQuery,
+        unconfirmedEetSalesQuery,
+        unconfirmedEetReversalsQuery,
+        latestEetVerificationQuery(logOwnerId),
+        methodPolicyChangesQuery("eet"),
+        methodPolicyChangesQuery("document"),
+        legalEntityQuery,
+        settingsQuery,
+      ],
+      [logOwnerId]
+    )
+  )
 
-  const warnings = useEetWarnings()
+  const eet = useEetSettings()
+  const settings = eet.settings
+  const establishmentId = settings?.establishmentId ?? null
+  const validTo = settings?.validTo ?? null
+  const now = useNow([validTo])
+  const [verification] = useEvoluQuery(
+    latestEetVerificationQuery(logOwnerId)
+  ).data
+  const { data: sales } = useEvoluQuery(unconfirmedEetSalesQuery)
+  const { data: reversals } = useEvoluQuery(unconfirmedEetReversalsQuery)
+  const unitInput = useRef<Focusable>(null)
+  // After going live the number is the trial's, maybe: focused to check it.
+  useEffect(() => {
+    if (checkUnit) unitInput.current?.focus()
+  }, [checkUnit])
+
+  const gaps = findEetConfigurationGaps({ validTo, establishmentId, now })
+  const status = deriveEetOverviewStatus({
+    enabledAt: settings?.enabledAt ?? null,
+    environment: eet.environment,
+    certificate: validTo === null ? null : { validTo },
+    unconfirmed: [...sales, ...reversals],
+    verificationFailure: deriveEetVerificationFailure({
+      verification: verification ?? null,
+      eic: settings?.eic ?? null,
+      establishmentId,
+      productionFrom: eet.productionFrom,
+    }),
+    configured: gaps.length === 0,
+    now,
+  })
+  const configured = establishmentId !== null && validTo !== null
 
   return (
     <Screen>
-      <FadeHeader title={t("settings.eet.title")} />
-      {warnings.documentsOff ? (
-        <Alert variant="warning" icon={TriangleAlert}>
-          <AlertTitle>{t("settings.eetPolicy.documentsOff.title")}</AlertTitle>
-          <AlertDescription>
-            {t("settings.eetPolicy.documentsOff.description")}
-          </AlertDescription>
-          <AlertAction>
-            <Button
-              size="sm"
-              label={t("settings.receipts.off.switchOn")}
-              onPress={() => router.push("/settings/receipts")}
-            />
-          </AlertAction>
-        </Alert>
-      ) : null}
-      {justEnabled && formattedValidTo !== null ? (
-        <Alert variant="success" icon={CircleCheck}>
-          <AlertTitle>{t("settings.eet.overview.done.title")}</AlertTitle>
-          <AlertDescription>
-            {t("settings.eet.overview.done.description", {
-              date: formattedValidTo,
-            })}
-          </AlertDescription>
-        </Alert>
-      ) : null}
-      {eet.isSandboxActive ? (
-        <Alert variant="info" icon={FlaskConical}>
-          <AlertTitle>{t("settings.eet.overview.sandbox.title")}</AlertTitle>
-          <AlertDescription>
-            {t("settings.eet.overview.sandbox.description")}
-          </AlertDescription>
-          {/* After a trial the wizard is still ahead, whatever this build
-              reports to; with the merchant's own certificate in a build
-              without production there is nothing left to set up. */}
-          {eet.isProductionAvailable || eet.isTestCertificate ? (
-            <AlertAction>
-              <Button
-                size="sm"
-                label={t("settings.eet.overview.sandbox.goLive")}
-                onPress={onGoLive}
-              />
-            </AlertAction>
-          ) : null}
-        </Alert>
-      ) : null}
-      {expiry === null || expiry === "valid" || eet.isTestCertificate ? null : (
-        <Alert
-          variant={expiry === "expired" ? "destructive" : "warning"}
-          icon={TriangleAlert}
-        >
-          <AlertTitle>
-            {t(
-              expiry === "expired"
-                ? "settings.eet.certificate.expired.title"
-                : "settings.eet.certificate.expiresSoon.title"
-            )}
-          </AlertTitle>
-          <AlertDescription>
-            {t(
-              expiry === "expired"
-                ? "settings.eet.certificate.expired.description"
-                : "settings.eet.certificate.expiresSoon.description"
-            )}
-          </AlertDescription>
-          <AlertAction>
-            <Button
-              size="sm"
-              label={t("settings.eet.overview.replaceCertificate")}
-              onPress={onReplaceCertificate}
-            />
-          </AlertAction>
-        </Alert>
-      )}
-      <ReportingCard
-        formattedValidTo={formattedValidTo}
-        onReplaceCertificate={onReplaceCertificate}
+      <FadeHeader
+        title={t("settings.eet.title")}
+        endAddon={
+          <Button
+            variant="ghost"
+            size="icon"
+            iconStart={CircleQuestionMark}
+            aria-label={t("settings.eet.help.title")}
+            onPress={() => router.push("/settings/eet/help")}
+          />
+        }
       />
-      <EetPolicy documentNever={warnings.documentNever} />
-      <Section
-        title={t("settings.eet.tip.title")}
-        footnote={t("settings.eet.tip.description")}
-      >
-        <Card>
-          <CardContent>
-            <EetTipOwnerChoice tipOwner={eet.tipOwner} />
-          </CardContent>
-        </Card>
-      </Section>
+      <EetStatusBlock
+        status={status}
+        startsAt={eet.isBeforeProductionStart ? eet.productionStartsAt : null}
+        onFixUnit={() => unitInput.current?.focus()}
+        onVerifyAgain={verify}
+        onGoLive={
+          eet.isTestCertificate
+            ? () => router.push(certificateHref)
+            : eet.isProductionAvailable
+              ? // The merchant's own certificate in the sandbox they chose:
+                // going live is choosing production again.
+                () => router.push("/settings/eet/advanced")
+              : null
+        }
+      />
       <EetUnconfirmedSales />
-      <EetLogSection />
-      <AdvancedRow />
+      <YStack gap={8}>
+        {checkUnit ? (
+          <Alert variant="warning" icon={TriangleAlert}>
+            <AlertDescription>
+              {t("settings.eet.status.checkUnit")}
+            </AlertDescription>
+          </Alert>
+        ) : null}
+        <SettingsTileList>
+          <ReportingSwitch
+            gaps={gaps}
+            onEnabled={verify}
+            // The status above says the day reporting starts.
+            showStart={status.type !== "reporting"}
+          />
+          <SettingsTile
+            title={t("settings.eet.overview.unit")}
+            onPress={() => unitInput.current?.focus()}
+            description={
+              <Button
+                variant="link"
+                size="xs"
+                px={0}
+                minH={0}
+                self="flex-start"
+                label={t("settings.eet.establishment.where")}
+                onPress={() => router.push(eetHelpHref("unit"))}
+              />
+            }
+            trailing={
+              <View w={160}>
+                <InlineEditField
+                  onEditFinished={() => {
+                    if (checkUnit) router.setParams({ check: undefined })
+                  }}
+                  look="quiet"
+                  label={t("settings.eet.establishment.label")}
+                  placeholder={t("settings.eet.establishment.empty")}
+                  keyboardType="number-pad"
+                  defaultValue={establishmentId}
+                  codec={establishmentIdCodec}
+                  errorKey="settings.eet.establishment.invalid"
+                  // A quiet field reads as text: the pencil says it edits.
+                  trailing={
+                    <Icon icon={Pencil} size={16} color="muted-foreground" />
+                  }
+                  inputRef={(element) => {
+                    unitInput.current = element
+                  }}
+                  onSave={(next) =>
+                    runToast(async (run) => {
+                      if (next === null) {
+                        return "settings.eet.establishment.invalid"
+                      }
+                      await run.ok(saveEetEstablishmentId(next))
+                      if (eet.isEnabled) verify()
+                    })
+                  }
+                />
+              </View>
+            }
+          />
+          <VerticalNavRow
+            item={{
+              kind: "link",
+              href: certificateHref,
+              label: t("settings.eet.certificateScreen.title"),
+              value: <CertificateValue />,
+            }}
+          />
+        </SettingsTileList>
+        {establishmentId !== null &&
+        !looksLikeDisEstablishmentId(establishmentId) ? (
+          <Alert variant="warning" icon={TriangleAlert}>
+            <AlertDescription>
+              {t("settings.eet.setup.unit.warning")}
+            </AlertDescription>
+          </Alert>
+        ) : null}
+      </YStack>
+      {configured ? (
+        <>
+          <EetTipOwnerChoice tipOwner={eet.tipOwner} />
+          <EetPolicy />
+        </>
+      ) : null}
+      <VerticalNav
+        items={[
+          // Always there: the log's screen holds its sync switch
+          // (eet/0017). No count beside it, which would read the log here.
+          {
+            kind: "link",
+            id: "log",
+            href: "/settings/eet/log",
+            label: t("settings.eet.log.title"),
+            icon: <Icon icon={ScrollText} color="muted-foreground" />,
+          },
+          {
+            kind: "link",
+            id: "advanced",
+            href: "/settings/eet/advanced",
+            label: t("settings.eet.overview.advanced.title"),
+            icon: <Icon icon={SlidersHorizontal} color="muted-foreground" />,
+          },
+        ]}
+      />
+      {configured ? null : (
+        <XStack justify="center">
+          <Button
+            variant="link"
+            size="sm"
+            label={t("settings.eet.help.howToStart")}
+            onPress={() => router.push("/settings/eet/help")}
+          />
+        </XStack>
+      )}
     </Screen>
   )
 }
 
-/** Reporting on or off, and what it reports with. */
-function ReportingCard({
-  formattedValidTo,
-  onReplaceCertificate,
+/** How long a refused switch shows itself on before it flips back. */
+const REFUSED_SWITCH_MS = 400
+
+/**
+ * Reporting on or off. While the stored settings leave a gap the switch
+ * still takes the press: it shows itself on for a moment, flips back and
+ * a toast names what is missing (eet/0025). On at once otherwise, the
+ * verification message sent after it without being waited for (eet/0026).
+ * Before production opens it says from when sales go out (eet/0018).
+ */
+function ReportingSwitch({
+  gaps,
+  onEnabled,
+  showStart,
 }: {
-  readonly formattedValidTo: string | null
-  readonly onReplaceCertificate: () => void
+  readonly gaps: ReadonlyArray<EetConfigurationGap>
+  readonly onEnabled: () => void
+  /** Whether its description says the day reporting starts. */
+  readonly showStart: boolean
 }) {
   const { t } = useTranslation()
+  const locale = useLocale()
   const runToast = useRunToast()
+  const toast = useToast()
   const eet = useEetSettings()
-  const establishmentId: EetEstablishmentId | null =
-    eet.settings?.establishmentId ?? null
-  const now = useNow([eet.settings?.validTo ?? null])
-  const gaps = findEetConfigurationGaps({
-    validTo: eet.settings?.validTo ?? null,
-    establishmentId,
-    now,
-  })
   const cannotEnable = !eet.isEnabled && gaps.length > 0
+  const [refused, setRefused] = useState(false)
+  useEffect(() => {
+    if (!refused) return
+    const timeout = setTimeout(() => setRefused(false), REFUSED_SWITCH_MS)
+    return () => clearTimeout(timeout)
+  }, [refused])
   const enabled = useInlineChoice(eet.isEnabled, (checked) =>
     runToast(async (run) => {
       if (!checked) {
@@ -288,95 +380,290 @@ function ReportingCard({
         return undefined
       }
       const result = await run(enableEet())
-      return result.ok ? undefined : "settings.eet.enabled.incomplete"
+      if (!result.ok) return "settings.eet.enabled.incomplete"
+      onEnabled()
+      return undefined
     })
   )
 
+  const description =
+    showStart && !cannotEnable && eet.isBeforeProductionStart
+      ? t("settings.eet.enabled.startsOn", {
+          date: formatDate(new Date(eet.productionStartsAt), locale),
+        })
+      : undefined
+
   return (
-    <Section
-      title={t("settings.eet.reporting.title")}
-      footnote={t("settings.eet.reporting.description")}
+    <SwitchRow
+      label={t("settings.eet.enabled.label")}
+      {...(description === undefined ? {} : { description })}
+      checked={refused || enabled.value}
+      disabled={refused || enabled.saving}
+      onCheckedChange={(checked) => {
+        if (checked && cannotEnable) {
+          setRefused(true)
+          toast.error(
+            t("settings.eet.enabled.missing", {
+              missing: gaps
+                .map((gap) => t(configurationGapKeys[gap]))
+                .join(", "),
+            })
+          )
+          return
+        }
+        void enabled.choose(checked)
+      }}
+    />
+  )
+}
+
+/** The certificate row's value: none, until when, a test one, or expired. */
+function CertificateValue() {
+  const { t } = useTranslation()
+  const locale = useLocale()
+  const eet = useEetSettings()
+  const validTo = eet.settings?.validTo ?? null
+  const now = useNow([validTo])
+
+  if (validTo === null) {
+    return <ValueText>{t("settings.eet.certificate.notUploaded")}</ValueText>
+  }
+  if (eet.isTestCertificate) {
+    return (
+      <Badge
+        variant="secondary"
+        label={t("settings.eet.certificate.testBadge")}
+        bg="info-10"
+        labelColor="info"
+      />
+    )
+  }
+  const date = formatDate(new Date(validTo), locale)
+  return deriveEetCertificateExpiry({ validTo: new Date(validTo), now }) ===
+    "expired" ? (
+    <ValueText color="destructive">
+      {t("settings.eet.certificate.expiredOn", { date })}
+    </ValueText>
+  ) : (
+    <ValueText>
+      {t("settings.eet.certificateScreen.validUntil", { date })}
+    </ValueText>
+  )
+}
+
+function ValueText({
+  children,
+  color = "muted-foreground",
+}: {
+  readonly children: string
+  readonly color?: "muted-foreground" | "destructive"
+}) {
+  return (
+    <Text
+      fontSize={fontSize.sm}
+      lineHeight={fontSize.sm}
+      color={color}
+      numberOfLines={1}
     >
-      <Card>
-        <CardContent>
-          <FieldGroup>
-            <SwitchRow
-              label={t("settings.eet.enabled.label")}
-              description={
-                cannotEnable
-                  ? t("settings.eet.enabled.missing", {
-                      missing: gaps
-                        .map((gap) => t(configurationGapKeys[gap]))
-                        .join(", "),
-                    })
-                  : t("settings.eet.enabled.description")
-              }
-              checked={enabled.value}
-              disabled={cannotEnable || enabled.saving}
-              onCheckedChange={(checked) => {
-                void enabled.choose(checked)
-              }}
-            />
-            <Separator />
-            <YStack gap={12}>
-              <OverviewRow
-                label={t("settings.eet.setup.result.eic")}
-                value={eet.settings?.eic ?? null}
-                testID="eet-certificate-eic"
-              >
-                {eet.isTestCertificate ? (
-                  <Badge
-                    variant="secondary"
-                    label={t("settings.eet.certificate.testBadge")}
-                    bg="info-10"
-                    labelColor="info"
-                  />
-                ) : null}
-              </OverviewRow>
-              <OverviewRow
-                label={t("settings.eet.overview.certificateValidTo")}
-                value={formattedValidTo}
-              />
-            </YStack>
-            <InlineEditField
-              label={t("settings.eet.establishment.label")}
-              description={t("settings.eet.establishment.description")}
-              keyboardType="number-pad"
-              defaultValue={establishmentId}
-              codec={establishmentIdCodec}
-              errorKey="settings.eet.establishment.invalid"
-              onSave={(next) =>
-                runToast(async (run) => {
-                  if (next === null) return undefined
-                  await run.ok(saveEetEstablishmentId(next))
-                })
-              }
-            />
-            <Button
-              variant="outline"
-              iconStart={RefreshCw}
-              label={t("settings.eet.overview.replaceCertificate")}
-              onPress={onReplaceCertificate}
-            />
-          </FieldGroup>
-        </CardContent>
-      </Card>
-    </Section>
+      {children}
+    </Text>
   )
 }
 
 /**
- * What the combination with documents leaves idle, warned of rather than
- * refused (eet/0021): reporting while documents are off, and the groups
- * whose payments get no document by themselves.
+ * The one status block (eet/0026), with its one action at most: a new
+ * certificate, the number to fix (focused in its row), the verification
+ * sent again where nothing in the app fixes it, or the way out of the
+ * sandbox (`onGoLive`, none in a build without production). A calm state
+ * says that all is ready, with no action.
  */
-function useEetWarnings() {
+function EetStatusBlock({
+  status,
+  startsAt,
+  onFixUnit,
+  onVerifyAgain,
+  onGoLive,
+}: {
+  readonly status: EetOverviewStatus
+  /** When production opens, while reporting there waits for it (eet/0018). */
+  readonly startsAt: TimestampMs | null
+  readonly onFixUnit: () => void
+  readonly onVerifyAgain: () => void
+  readonly onGoLive: (() => void) | null
+}): ReactNode {
+  const { t } = useTranslation()
+  const locale = useLocale()
+  const toCertificate = () => router.push(certificateHref)
+  const verifyAgain = {
+    label: t("settings.eet.status.verifyAgain"),
+    onPress: onVerifyAgain,
+  }
+  const verificationActions = {
+    certificate: {
+      label: t("settings.eet.status.otherCertificate"),
+      onPress: toCertificate,
+    },
+    unit: {
+      label: t("settings.eet.setup.enable.verify.fixUnit"),
+      onPress: onFixUnit,
+    },
+    clock: verifyAgain,
+    other: verifyAgain,
+  } satisfies Record<EetVerificationFix, StatusAction>
+
+  switch (status.type) {
+    case "none":
+      return null
+    case "expired":
+      return (
+        <StatusAlert
+          variant="destructive"
+          icon={CircleX}
+          title={t("settings.eet.status.expired.title")}
+          description={t("settings.eet.status.expired.description", {
+            date: formatDate(new Date(status.validTo), locale),
+          })}
+          action={{
+            label: t("settings.eet.status.newCertificate"),
+            onPress: toCertificate,
+          }}
+        />
+      )
+    case "unconfirmed":
+      return (
+        <StatusAlert
+          variant="warning"
+          icon={Clock}
+          title={t("settings.eet.status.unconfirmed.title", {
+            count: status.count,
+          })}
+          description={t("settings.eet.status.unconfirmed.description")}
+        />
+      )
+    case "verificationFailed":
+      return (
+        <StatusAlert
+          variant="warning"
+          icon={TriangleAlert}
+          title={t("settings.eet.status.verification.title")}
+          description={
+            status.fix !== "other"
+              ? t(verificationFixKeys[status.fix])
+              : status.code === null
+                ? t("settings.eet.setup.enable.verify.failed", {
+                    message: status.message ?? "",
+                  })
+                : t("settings.eet.setup.enable.verify.warning.other", {
+                    message: status.message ?? "",
+                    code: String(status.code),
+                  })
+          }
+          action={verificationActions[status.fix]}
+        />
+      )
+    case "sandbox":
+      return (
+        <StatusAlert
+          variant="info"
+          icon={FlaskConical}
+          title={t("settings.eet.overview.sandbox.title")}
+          description={t("settings.eet.overview.sandbox.description")}
+          {...(onGoLive === null
+            ? {}
+            : {
+                action: {
+                  label: t("settings.eet.overview.sandbox.goLive"),
+                  onPress: onGoLive,
+                },
+              })}
+        />
+      )
+    case "reporting":
+      return (
+        <StatusAlert
+          variant="success"
+          icon={CircleCheck}
+          title={t("settings.eet.status.reporting.title")}
+          description={
+            startsAt === null
+              ? t("settings.eet.status.reporting.description")
+              : t("settings.eet.status.reporting.startsOn", {
+                  date: formatDate(new Date(startsAt), locale),
+                })
+          }
+        />
+      )
+    case "ready":
+      return (
+        <StatusAlert
+          variant="info"
+          icon={CircleCheck}
+          title={t("settings.eet.status.ready.title")}
+          description={t("settings.eet.status.ready.description")}
+        />
+      )
+    case "expiresSoon":
+      return (
+        <StatusAlert
+          variant="warning"
+          icon={TriangleAlert}
+          title={t("settings.eet.certificate.expiresSoon.title")}
+          description={t("settings.eet.certificate.expiresSoon.description")}
+          action={{
+            label: t("settings.eet.overview.replaceCertificate"),
+            onPress: toCertificate,
+          }}
+        />
+      )
+  }
+}
+
+interface StatusAction {
+  readonly label: string
+  readonly onPress: () => void
+}
+
+function StatusAlert({
+  variant,
+  icon,
+  title,
+  description,
+  action,
+}: {
+  readonly variant: "destructive" | "warning" | "info" | "success"
+  readonly icon: LucideIcon
+  readonly title: string
+  readonly description: string
+  readonly action?: StatusAction
+}) {
+  return (
+    <Alert variant={variant} icon={icon}>
+      <AlertTitle>{title}</AlertTitle>
+      <AlertDescription>{description}</AlertDescription>
+      {action === undefined ? null : (
+        <AlertAction>
+          <Button size="sm" label={action.label} onPress={action.onPress} />
+        </AlertAction>
+      )}
+    </Alert>
+  )
+}
+
+/**
+ * Which payments are reported, per payment-method group (settings/0012),
+ * and what the combination with documents leaves idle, warned of rather
+ * than refused (eet/0021): reporting while documents are off, and the
+ * groups whose payments get no document by themselves, disabled with the
+ * way to their document policy.
+ */
+function EetPolicy() {
+  const { t } = useTranslation()
   const eet = useEetSettings()
   const [legalEntity] = useEvoluQuery(legalEntityQuery).data
   const [settings] = useEvoluQuery(settingsQuery).data
   const documentPolicies = useCurrentMethodPolicies("document")
   const eetPolicies = useCurrentMethodPolicies("eet")
-  return eetWarningView(
+  const warnings = eetWarningView(
     eetPolicyWarnings({
       eetEnabled: eet.isEnabled,
       documentsOn: documentsAreOn(legalEntity, settings),
@@ -384,19 +671,6 @@ function useEetWarnings() {
       eetPolicies,
     })
   )
-}
-
-/**
- * Which payments are reported, per payment-method group (settings/0012); a
- * group whose payments get no document by themselves is disabled, with the
- * way to its document policy.
- */
-function EetPolicy({
-  documentNever,
-}: {
-  readonly documentNever: ReadonlySet<MethodGroup>
-}) {
-  const { t } = useTranslation()
   const documentNeverHint = (
     <XStack gap={8} items="flex-start">
       <Icon icon={TriangleAlert} size={16} color="warning" />
@@ -415,88 +689,30 @@ function EetPolicy({
   )
 
   return (
-    <MethodPolicySection
-      title={t("settings.eetPolicy.title")}
-      footnote={[t("settings.eetPolicy.footnote")]}
-      subject="eet"
-      blocked={Object.fromEntries(
-        [...documentNever].map((group) => [group, documentNeverHint])
-      )}
-    />
-  )
-}
-
-function OverviewRow({
-  label,
-  value,
-  testID,
-  children,
-}: {
-  readonly label: string
-  readonly value: string | null
-  readonly testID?: string
-  readonly children?: ReactNode
-}) {
-  return (
-    <XStack items="center" gap={12}>
-      <Text
-        fontSize={fontSize.sm}
-        lineHeight={fontSize.sm}
-        flex={1}
-        color="muted-foreground"
-      >
-        {label}
-      </Text>
-      {children}
-      <Text
-        fontSize={fontSize.sm}
-        lineHeight={fontSize.sm}
-        fontWeight={fontWeight.semibold}
-        testID={testID}
-      >
-        {value ?? "–"}
-      </Text>
-    </XStack>
-  )
-}
-
-/**
- * The way to what a merchant rarely needs once reporting runs: the
- * environment, the test messages and, in the sandbox, the official test
- * certificates (`EetAdvancedPage`).
- */
-function AdvancedRow() {
-  const { t } = useTranslation()
-  const title = t("settings.eet.overview.advanced.title")
-  const description = t("settings.eet.overview.advanced.description")
-
-  return (
-    <VerticalNav
-      items={[
-        {
-          kind: "link",
-          href: "/settings/eet/advanced",
-          accessibilityLabel: `${title}, ${description}`,
-          label: (
-            <YStack gap={4}>
-              <Text
-                fontSize={fontSize.sm}
-                lineHeight={fontSize.sm}
-                fontWeight={fontWeight.medium}
-              >
-                {title}
-              </Text>
-              <Text
-                fontSize={fontSize.xs}
-                lineHeight={fontSize.xs}
-                color="muted-foreground"
-              >
-                {description}
-              </Text>
-            </YStack>
-          ),
-        },
-      ]}
-    />
+    <YStack gap={8}>
+      {warnings.documentsOff ? (
+        <Alert variant="warning" icon={TriangleAlert}>
+          <AlertTitle>{t("settings.eetPolicy.documentsOff.title")}</AlertTitle>
+          <AlertDescription>
+            {t("settings.eetPolicy.documentsOff.description")}
+          </AlertDescription>
+          <AlertAction>
+            <Button
+              size="sm"
+              label={t("settings.receipts.off.switchOn")}
+              onPress={() => router.push("/settings/receipts")}
+            />
+          </AlertAction>
+        </Alert>
+      ) : null}
+      <MethodPolicySection
+        title={t("settings.eetPolicy.title")}
+        footnote={[t("settings.eetPolicy.footnote")]}
+        subject="eet"
+        blocked={Object.fromEntries(
+          [...warnings.documentNever].map((group) => [group, documentNeverHint])
+        )}
+      />
+    </YStack>
   )
 }

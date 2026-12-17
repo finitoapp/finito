@@ -32,6 +32,7 @@ import {
   selectEetEnvironment,
   sendEetTestMessage,
   storeEetCertificate,
+  storeOwnEetCertificate,
 } from "./eet-actions.ts"
 import {
   eetReversalByIdQuery,
@@ -95,7 +96,7 @@ describe("enableEet", () => {
       ok: false,
       error: {
         type: "EetConfigurationIncompleteError",
-        missing: ["certificate", "establishment"],
+        missing: ["establishment", "certificate"],
       },
     })
 
@@ -120,6 +121,16 @@ describe("enableEet", () => {
     await expect(run(enableEet())).resolves.toMatchObject({ ok: true })
     const [legalEntity] = await context.deps.evolu.loadQuery(legalEntityQuery)
     expect(legalEntity?.documentsIssuedFrom ?? null).toBeNull()
+  })
+
+  test("turns reporting on without asking EET", async () => {
+    await using context = await createEetTestContext()
+    await configureEet(context, { enabled: false })
+    context.responder.answerNext({ type: "networkFailure" })
+    await using run = testCreateRun(context.deps)
+
+    await expect(run(enableEet())).resolves.toMatchObject({ ok: true })
+    expect(context.responder.requests).toEqual([])
   })
 
   test("refuses an expired certificate", async () => {
@@ -274,6 +285,60 @@ describe("storeEetCertificate", () => {
         { eic: eetTestEic, isDeleted: sqliteTrue },
         { eic: "CZ9876543210", isDeleted: 0 },
       ])
+  })
+})
+
+describe("storeOwnEetCertificate", () => {
+  test("goes live from the sandbox when the merchant's own certificate replaces a trial's", async () => {
+    await using context = await createEetTestContext({
+      productionUrl: "https://eet.invalid/production",
+    })
+    await configureEet(context, { isTestCertificate: true })
+    await using run = testCreateRun(context.deps)
+
+    await expect(
+      run(
+        storeOwnEetCertificate({
+          certificate: await getEetTestCertificateFile(),
+        })
+      )
+    ).resolves.toEqual({ ok: true, value: { wentLive: true } })
+    await expect
+      .poll(() => context.deps.evolu.loadQuery(eetSettingsQuery))
+      .toMatchObject([{ environment: "production", isTestCertificate: 0 }])
+  })
+
+  test("stays in the sandbox in a build without production", async () => {
+    await using context = await createEetTestContext()
+    await configureEet(context, { isTestCertificate: true })
+    await using run = testCreateRun(context.deps)
+
+    await expect(
+      run(
+        storeOwnEetCertificate({
+          certificate: await getEetTestCertificateFile(),
+        })
+      )
+    ).resolves.toEqual({ ok: true, value: { wentLive: false } })
+    await expect
+      .poll(() => context.deps.evolu.loadQuery(eetSettingsQuery))
+      .toMatchObject([{ environment: "playground" }])
+  })
+
+  test("replaces a certificate in production without going anywhere", async () => {
+    await using context = await createEetTestContext({
+      productionUrl: "https://eet.invalid/production",
+    })
+    await configureEet(context, { environment: "production" })
+    await using run = testCreateRun(context.deps)
+
+    await expect(
+      run(
+        storeOwnEetCertificate({
+          certificate: await getEetTestCertificateFile(),
+        })
+      )
+    ).resolves.toEqual({ ok: true, value: { wentLive: false } })
   })
 })
 

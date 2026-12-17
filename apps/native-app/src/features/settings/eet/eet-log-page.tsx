@@ -7,6 +7,7 @@ import {
 } from "@payky/app-shared/stats-search"
 import { firstInfinitePageQuery } from "@payky/app-shared/use-infinite-evolu-query"
 import { useNow } from "@payky/app-shared/use-now"
+import { saveEetLogSyncEnabled } from "@payky/core/modules/eet/eet-actions"
 import {
   eetAttemptSummaryQuery,
   eetAttemptsByPaymentIdQuery,
@@ -20,7 +21,6 @@ import { TimestampMs } from "@payky/core/modules/shared/schema"
 import { startOfTomorrow } from "date-fns"
 import { router, useLocalSearchParams } from "expo-router"
 import Download from "lucide-react-native/icons/download"
-import Info from "lucide-react-native/icons/info"
 import ReceiptText from "lucide-react-native/icons/receipt-text"
 import X from "lucide-react-native/icons/x"
 import { Suspense, useState } from "react"
@@ -32,11 +32,8 @@ import { ListSkeleton } from "../../../components/list-skeleton.tsx"
 import { LoadingView } from "../../../components/loading-view.tsx"
 import { SafeAreaView } from "../../../components/safe-area-view.tsx"
 import { screenPaddingX } from "../../../components/screen.tsx"
-import {
-  Alert,
-  AlertAction,
-  AlertDescription,
-} from "../../../components/ui/alert.tsx"
+import { SettingsTileList } from "../../../components/settings-tile.tsx"
+import { SwitchRow } from "../../../components/switch-row.tsx"
 import { Button } from "../../../components/ui/button.tsx"
 import { VerticalNav } from "../../../components/vertical-nav.tsx"
 import { useEetLogOwnerId } from "../../../hooks/use-eet-log-owner-id.ts"
@@ -46,6 +43,8 @@ import {
   usePreloadEvoluQueries,
 } from "../../../hooks/use-evolu-query.ts"
 import { useInfiniteEvoluQuery } from "../../../hooks/use-infinite-evolu-query.ts"
+import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
+import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useLocale, useTranslation } from "../../../hooks/use-translation.ts"
 import { fontSize, fontWeight } from "../../../theme/tokens.ts"
 import {
@@ -64,7 +63,9 @@ import { EetLogExportDialog } from "./eet-log-export-dialog.tsx"
  * to a card; a row opens the request. A period of the statistics' selector,
  * 7 days unless the route names another, its summary and the CSV export;
  * `?paymentId=` lists that payment's requests instead, with no period and
- * no export. Owner-only, as the EET settings it is reached from.
+ * no export. The account's switch that syncs the log between its devices
+ * heads it, off until set. Owner-only, as the EET settings it is reached
+ * from.
  */
 export function EetLogPage() {
   const theme = useTheme()
@@ -167,6 +168,7 @@ function EetLog() {
         }}
         ListHeaderComponent={
           <YStack gap={12}>
+            <EetLogSyncSwitch enabled={isEetLogSyncEnabled(settings)} />
             {paymentId === null ? (
               <>
                 <PeriodSelector
@@ -214,21 +216,6 @@ function EetLog() {
                 })}
                 onPress={() => router.setParams({ paymentId: undefined })}
               />
-            )}
-            {isEetLogSyncEnabled(settings) ? null : (
-              <Alert variant="info" icon={Info}>
-                <AlertDescription>
-                  {t("settings.eet.log.syncOff")}
-                </AlertDescription>
-                <AlertAction>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    label={t("settings.eet.log.syncOff.action")}
-                    onPress={() => router.dismissTo("/settings/eet")}
-                  />
-                </AlertAction>
-              </Alert>
             )}
           </YStack>
         }
@@ -278,5 +265,35 @@ function EetLog() {
         />
       ) : null}
     </>
+  )
+}
+
+/**
+ * Whether the log syncs between the account's devices (eet/0017): while
+ * off, each keeps only its own requests, which its description says.
+ */
+function EetLogSyncSwitch({ enabled }: { readonly enabled: boolean }) {
+  const { t } = useTranslation()
+  const runToast = useRunToast()
+  const sync = useInlineChoice(enabled, (checked) =>
+    runToast(async (run) => {
+      await run.ok(saveEetLogSyncEnabled(checked))
+    })
+  )
+
+  return (
+    <SettingsTileList>
+      <SwitchRow
+        label={t("settings.eet.log.sync.label")}
+        description={t(
+          sync.value ? "settings.eet.log.sync.on" : "settings.eet.log.sync.off"
+        )}
+        checked={sync.value}
+        disabled={sync.saving}
+        onCheckedChange={(checked) => {
+          void sync.choose(checked)
+        }}
+      />
+    </SettingsTileList>
   )
 }

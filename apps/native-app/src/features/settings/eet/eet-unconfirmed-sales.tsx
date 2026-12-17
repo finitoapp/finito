@@ -6,11 +6,7 @@ import {
 import { Integer } from "@payky/core/modules/shared/schema"
 import { parseISO } from "date-fns"
 import { router } from "expo-router"
-import CircleCheck from "lucide-react-native/icons/circle-check"
 import { Text, YStack } from "tamagui"
-import { EmptyState } from "../../../components/empty-state.tsx"
-import { Section } from "../../../components/section.tsx"
-import { Card, CardContent } from "../../../components/ui/card.tsx"
 import { VerticalNav } from "../../../components/vertical-nav.tsx"
 import { useEvoluQuery } from "../../../hooks/use-evolu-query.ts"
 import { useLocale, useTranslation } from "../../../hooks/use-translation.ts"
@@ -19,8 +15,8 @@ import { fontSize, fontWeight } from "../../../theme/tokens.ts"
 import { EetSaleStatusLabel } from "../../shared/eet-sale-status.tsx"
 
 /**
- * Sales and reversals EET has not confirmed, a section of its own on the EET
- * screen; each row opens its payment, and with none left the card says so.
+ * Sales and reversals EET has not confirmed, listed under the EET page's
+ * status block that counts them (eet/0026); each row opens its payment.
  */
 export function EetUnconfirmedSales() {
   const { t } = useTranslation()
@@ -51,49 +47,34 @@ export function EetUnconfirmedSales() {
     })),
   ]
 
+  if (rows.length === 0) return null
   return (
-    <Section
-      title={t("settings.eet.unconfirmed.title")}
-      footnote={t("settings.eet.unconfirmed.description")}
-    >
-      {rows.length === 0 ? (
-        <Card>
-          <CardContent>
-            <EmptyState
-              icon={CircleCheck}
-              description={t("settings.eet.unconfirmed.empty")}
-            />
-          </CardContent>
-        </Card>
-      ) : (
-        <VerticalNav
-          items={rows.map(({ key, testID, sale, title }) => ({
-            id: key,
-            kind: "button",
-            accessibilityLabel: title,
-            onPress: () => router.push(`/activity/${sale.paymentId}`),
-            label: (
-              <YStack gap={4} testID={testID}>
-                <Text
-                  fontSize={fontSize.sm}
-                  lineHeight={fontSize.sm}
-                  fontWeight={fontWeight.semibold}
-                >
-                  {title}
-                </Text>
-                <Text
-                  fontSize={fontSize.xs}
-                  lineHeight={fontSize.xs}
-                  color="muted-foreground"
-                >
-                  {formatDateTime(parseISO(sale.saleAt), locale)}
-                </Text>
-              </YStack>
-            ),
-            action: <EetSaleStatusLabel sale={sale} />,
-          }))}
-        />
-      )}
-    </Section>
+    <VerticalNav
+      items={rows.map(({ key, testID, sale, title }) => ({
+        id: key,
+        kind: "button",
+        accessibilityLabel: title,
+        onPress: () => router.push(`/activity/${sale.paymentId}`),
+        label: (
+          <YStack gap={4} testID={testID}>
+            <Text
+              fontSize={fontSize.sm}
+              lineHeight={fontSize.sm}
+              fontWeight={fontWeight.semibold}
+            >
+              {title}
+            </Text>
+            <Text
+              fontSize={fontSize.xs}
+              lineHeight={fontSize.xs}
+              color="muted-foreground"
+            >
+              {formatDateTime(parseISO(sale.saleAt), locale)}
+            </Text>
+          </YStack>
+        ),
+        action: <EetSaleStatusLabel sale={sale} />,
+      }))}
+    />
   )
 }

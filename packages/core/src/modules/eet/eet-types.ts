@@ -1,6 +1,7 @@
 import { id } from "@evolu/common"
 import { z } from "zod"
 import { standardSchemaToZod } from "../../zod-utils.ts"
+import type { TimestampMs } from "../shared/schema.ts"
 
 export const EetSettingsIdRaw = id("EetSettings")
 export const EetSettingsId = standardSchemaToZod(EetSettingsIdRaw)
@@ -145,8 +146,33 @@ export type EetConfigurationGap =
   | "establishment"
 
 /**
- * Where EET setup resumes (eet/0014): at the start (the merchant has not yet
- * typed the establishment number), at the certificate, or at the check that
- * turns reporting on.
+ * What the latest verification message asks the merchant to fix (eet/0026):
+ * the establishment number, the certificate (its DIČ is not the business's),
+ * the device's clock, or something only EET's own words describe.
  */
-export type EetSetupStep = "start" | "certificate" | "enable"
+export type EetVerificationFix = "unit" | "certificate" | "clock" | "other"
+
+export interface EetVerificationFailure {
+  readonly fix: EetVerificationFix
+  /** EET's code and words for it, which an `other` fix shows. */
+  readonly code: number | null
+  readonly message: string | null
+}
+
+/**
+ * The one status block the EET settings show (eet/0026), most urgent first:
+ * an expired certificate, sales EET has yet to confirm, a failed
+ * verification, the sandbox, a certificate about to expire; `none` when
+ * nothing needs the merchant.
+ */
+export type EetOverviewStatus =
+  | { readonly type: "none" }
+  | { readonly type: "expired"; readonly validTo: TimestampMs }
+  | { readonly type: "unconfirmed"; readonly count: number }
+  | ({ readonly type: "verificationFailed" } & EetVerificationFailure)
+  | { readonly type: "sandbox" }
+  | { readonly type: "expiresSoon"; readonly validTo: TimestampMs }
+  /** Reporting is on and nothing needs the merchant. */
+  | { readonly type: "reporting" }
+  /** Set up but off: the switch is all that is left. */
+  | { readonly type: "ready" }

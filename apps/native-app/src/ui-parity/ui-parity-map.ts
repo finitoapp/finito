@@ -1613,48 +1613,64 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
-    native: "src/features/settings/eet/eet-certificate-from-computer.tsx",
+    native: "src/features/settings/eet/eet-certificate-transfer-page.tsx",
     web: [],
-    note: "Finito only: EET setup is a wizard through the tax administration's portal (eet/0014, docs/plans/eet-onboarding-wizard.md); web keeps its settings page, which sets the same rows.",
+    note: "Finito only: EET is set up on one page from what is stored, with the certificate, its transfer from another device and the guidance through the tax administration's portal on screens of their own; web keeps its settings page, which sets the same rows.",
     allowedDifferences: {
-      Alert:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      AlertDescription:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      AlertTitle:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      Button:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      Card: "Finito's EET setup wizard has no web screen to mirror (see note).",
-      CardContent:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      ScanCodeScanner:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
+      FadeHeader: "the transfer's screen, titled From another device",
+      Alert: "the one block a stopped transfer shows, with its reason",
+      AlertTitle: "that block's title, Sending stopped",
+      AlertDescription: "the reason the transfer stopped",
+      AlertAction: "Start over",
+      Button: "Scan QR code, Cancel and Start over",
+      ScanCodeScanner: "the camera reading the other device's QR",
     },
     status: "matched",
   },
   {
-    native: "src/features/settings/eet/eet-certificate-from-phone.tsx",
+    native: "src/features/settings/eet/eet-help-guides.tsx",
     web: [],
-    note: "Finito only: EET setup is a wizard through the tax administration's portal (eet/0014, docs/plans/eet-onboarding-wizard.md); web keeps its settings page, which sets the same rows.",
+    note: "Finito only: EET is set up on one page from what is stored, with the certificate, its transfer from another device and the guidance through the tax administration's portal on screens of their own; web keeps its settings page, which sets the same rows.",
     allowedDifferences: {
-      Button:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      Card: "Finito's EET setup wizard has no web screen to mirror (see note).",
+      Alert:
+        "the portal's notes: the wait for activation, a missing button, the e-mail that cannot be added later, the download for later, that only the phone gets the certificate",
+      AlertDescription: "those notes' text",
+      AlertTitle: "the missing button's note",
+      Button: "Open the portal, Copy a value, the details on eet.gov.cz",
+      Card: "the portal's row, a click path's steps and what the setup takes",
       CardContent:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      Field:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      FieldDescription:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      FieldError:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      FieldGroup:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      FieldLabel:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      Input:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
+        "the portal's row, a click path's steps and what the setup takes",
+    },
+    status: "matched",
+  },
+  {
+    native: "src/features/settings/eet/eet-help-page.tsx",
+    web: [],
+    note: "Finito only: EET is set up on one page from what is stored, with the certificate, its transfer from another device and the guidance through the tax administration's portal on screens of their own; web keeps its settings page, which sets the same rows.",
+    allowedDifferences: {
+      FadeHeader: "the help's and each article's title",
+      VerticalNav: "the help's topics, the steps to start with numbered",
+      Button:
+        "the way to the transfer and the trial, at the end of their articles",
+    },
+    status: "matched",
+  },
+  {
+    native: "src/features/settings/eet/eet-certificate-page.tsx",
+    web: [],
+    note: "Finito only: EET is set up on one page from what is stored, with the certificate, its transfer from another device and the guidance through the tax administration's portal on screens of their own; web keeps its settings page, which sets the same rows.",
+    allowedDifferences: {
+      FadeHeader: "the certificate's screen, titled Certificate",
+      Button:
+        "this device or another, the quiet help and trial links, Change and Paste, Load, Save and Choose a different file",
+      Field: "the picked file and its password",
+      FieldGroup: "the picked file and its password",
+      FieldLabel: "the picked file and its password",
+      FieldError: "a failure at the file or at the password it is about",
+      FieldDescription: "that a pasted password is cleared once stored",
+      Input: "the certificate's password",
+      VerticalNav:
+        "what the certificate read says about itself, under the one it replaces",
     },
     status: "matched",
   },
@@ -1711,6 +1727,11 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
         "Web's environment label is visually hidden; the native environment choices already announce each option and do not repeat the section title.",
       FieldDescription:
         "the environment's description is the section's footnote",
+      OptionToggleGroup:
+        "Finito chooses the environment on a segmented control, what the chosen one means in the section's footnote",
+      Tabs: "the environment's segmented control, Production or Test",
+      TabsList: "the environment's segmented control, Production or Test",
+      TabsTrigger: "the environment's segmented control, Production or Test",
     },
   },
   {
@@ -1758,60 +1779,11 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     status: "matched",
     allowedDifferences: {
       FadeHeader: "the log's title with Back and the CSV export",
-      Button:
-        "the CSV export, the payment filter's chip, and the way to the EET settings",
-      Alert:
-        "the note that the log is this device's alone while its sync is off",
-      AlertDescription: "that note's text",
-      AlertAction: "the way to the EET settings",
+      Button: "the CSV export and the payment filter's chip",
       VerticalNav:
         "a day's requests, headed by the day above the card (design/0005), or the empty period",
       ListSkeleton: "the next page while it loads",
     },
-  },
-  {
-    native: "src/features/settings/eet/eet-log-section.tsx",
-    web: [],
-    note: "Finito only: the EET request log (eet/0017) has its screens in this app alone; the web app writes the log but has no screen for it.",
-    status: "matched",
-    allowedDifferences: {
-      VerticalNavRow:
-        "the row opening the log with the last 7 days' count, in one list with the log's sync switch",
-    },
-  },
-  {
-    native: "src/features/settings/eet/eet-setup-certificate-step.tsx",
-    web: [],
-    note: "Finito only: EET setup is a wizard through the tax administration's portal (eet/0014, docs/plans/eet-onboarding-wizard.md); web keeps its settings page, which sets the same rows.",
-    allowedDifferences: {
-      Alert:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      AlertDescription:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      VerticalNav:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-    },
-    status: "matched",
-  },
-  {
-    native: "src/features/settings/eet/eet-setup-policy-step.tsx",
-    web: [],
-    note: "Finito only: the EET setup wizard's step choosing which payments EET reports (settings/0012); the document and EET policies are Finito's alone.",
-    allowedDifferences: {
-      Alert:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      AlertAction:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      AlertDescription:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      AlertTitle:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      Button:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      OptionToggleGroup:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-    },
-    status: "matched",
   },
   {
     native: "src/features/shared/method-policy-section.tsx",
@@ -1830,81 +1802,6 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     status: "matched",
   },
   {
-    native: "src/features/settings/eet/eet-setup-enable-step.tsx",
-    web: [],
-    note: "Finito only: EET setup is a wizard through the tax administration's portal (eet/0014, docs/plans/eet-onboarding-wizard.md); web keeps its settings page, which sets the same rows.",
-    allowedDifferences: {
-      Alert:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      AlertAction:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      AlertDescription:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      Button:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      Card: "Finito's EET setup wizard has no web screen to mirror (see note).",
-      CardContent:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      Separator:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-    },
-    status: "matched",
-  },
-  {
-    native: "src/features/settings/eet/eet-setup-parts.tsx",
-    web: [],
-    note: "Finito only: EET setup is a wizard through the tax administration's portal (eet/0014, docs/plans/eet-onboarding-wizard.md); web keeps its settings page, which sets the same rows.",
-    allowedDifferences: {
-      Button:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      Card: "Finito's EET setup wizard has no web screen to mirror (see note).",
-      CardContent:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-    },
-    status: "matched",
-  },
-  {
-    native: "src/features/settings/eet/eet-setup-portal-steps.tsx",
-    web: [],
-    note: "Finito only: EET setup is a wizard through the tax administration's portal (eet/0014, docs/plans/eet-onboarding-wizard.md); web keeps its settings page, which sets the same rows.",
-    allowedDifferences: {
-      Alert:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      AlertDescription:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      AlertTitle:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      Button:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      Card: "Finito's EET setup wizard has no web screen to mirror (see note).",
-      CardContent:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      CardHeader:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      CardTitle:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      Field:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      FieldError:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      FieldLabel:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-      Input:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-    },
-    status: "matched",
-  },
-  {
-    native: "src/features/settings/eet/eet-setup-wizard.tsx",
-    web: [],
-    note: "Finito only: EET setup is a wizard through the tax administration's portal (eet/0014, docs/plans/eet-onboarding-wizard.md); web keeps its settings page, which sets the same rows.",
-    allowedDifferences: {
-      FadeHeader:
-        "Finito's EET setup wizard has no web screen to mirror (see note).",
-    },
-    status: "matched",
-  },
-  {
     native: "src/features/settings/eet/eet-settings-page.tsx",
     web: [
       "apps/web-app/src/features/settings/eet/eet-settings-page.tsx",
@@ -1912,16 +1809,24 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       "apps/web-app/src/features/shared/forms/inline-edit-switch.tsx",
       "apps/web-app/src/features/shared/forms/inline-edit-toggle-group.tsx",
     ],
+    note: "Finito's EET settings are one page that is the setup and the overview at once (eet/0025), with one status block (eet/0026); web keeps its cards.",
     status: "matched",
     allowedDifferences: {
       Button:
-        "Finito's overview replaces the certificate and goes live through its setup wizard (eet/0014); web's certificate card imports in place.",
+        "Finito's header opens the EET help, the status block carries its one action, and a not-set-up page links the help; web's certificate card imports in place.",
       AlertAction:
-        "Finito's overview alerts carry what they ask for: going live from the sandbox, replacing an expiring certificate.",
+        "Finito's status block carries the one action it asks for: a new certificate, the number to fix, the merchant's own certificate after a trial (eet/0026).",
+      Card: "Finito draws the settings as one list of rows (SettingsTileList), headed by no card (design/0005).",
+      CardContent:
+        "Finito draws the settings as one list of rows (SettingsTileList), headed by no card (design/0005).",
+      FieldGroup:
+        "Finito's switch, number and certificate are rows of one SettingsTileList rather than a field group.",
       Separator:
-        "Finito's reporting card separates the switch from the certificate and number it reports with.",
+        "Finito's rows are split by the list's own rules (SettingsTileList).",
       VerticalNav:
-        "Finito moves the environment, the test messages and the official test certificates to an Advanced screen of their own (eet-advanced-page.tsx), which a merchant rarely needs once reporting runs.",
+        "Finito moves the environment, the test messages and the official test certificates to an Advanced screen of their own (eet-advanced-page.tsx), and the log to its screen, behind rows of one list.",
+      VerticalNavRow:
+        "Finito's certificate row opens the certificate's screen (eet-certificate-page.tsx); web's certificate card imports in place.",
       CardHeader:
         "Finito heads each block with a Section above its card, the description its footnote (design/0005)",
       CardTitle:
@@ -1933,7 +1838,7 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       OptionToggleGroup:
         "Finito chooses the environment on its Advanced screen (eet-advanced-page.tsx), off the overview.",
       FieldDescription:
-        "The tip note is drawn by EetTipOwnerChoice, which the setup wizard's last step shares.",
+        "The tip choice's explanation is drawn by EetTipOwnerChoice under its (i).",
       FieldLabel:
         "The native InlineEditField child renders its label internally; the environment's hidden label went with the environment to eet-advanced-page.tsx.",
       Switch:
@@ -1969,6 +1874,22 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       "apps/web-app/src/features/shared/forms/inline-edit-toggle-group.tsx",
     ],
     status: "matched",
+    allowedDifferences: {
+      Field:
+        "Finito heads the choice with a Section, the explanation its footnote (design/0005)",
+      FieldLabel:
+        "Finito heads the choice with a Section, the explanation its footnote (design/0005)",
+      FieldDescription:
+        "Finito shows the explanation as the Section's footnote, under the (i)",
+      OptionToggleGroup:
+        "Finito picks whose the tips are on a segmented control (eet/0025), the meaning of each under the (i)",
+      Tabs: "the tip owner's segmented control, the business or the employees",
+      TabsList:
+        "the tip owner's segmented control, the business or the employees",
+      TabsTrigger:
+        "the tip owner's segmented control, the business or the employees",
+      Button: "the (i) beside the heading that shows what the choice means",
+    },
   },
   {
     native: "src/features/settings/eet/eet-unconfirmed-sales.tsx",
@@ -1983,10 +1904,13 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
         "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
       CardDescription:
         "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+      Card: "the unconfirmed sales list under the EET page's status block that counts them (eet/0026), with no card or heading of their own",
+      CardContent:
+        "the unconfirmed sales list under the EET page's status block that counts them (eet/0026), with no card or heading of their own",
       VerticalNav:
-        "the unconfirmed sales are a VerticalNav, a card of its own under the Section heading (design/0005); web lists them inside a titled card",
+        "the unconfirmed sales are a VerticalNav under the status block (eet/0026); web lists them inside a titled card",
       VerticalNavRow:
-        "each sale opens its payment, so it is the navigable row every native settings list draws; web links plain list items. An empty list is native's EmptyState, which is not a kit component.",
+        "each sale opens its payment, so it is the navigable row every native settings list draws; web links plain list items. With none left Finito shows nothing, the status block gone too.",
     },
   },
   {

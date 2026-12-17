@@ -86,6 +86,10 @@ export type NativeRoutePath =
   | "/settings/accounts/open"
   | "/settings/eet"
   | "/settings/eet/advanced"
+  | "/settings/eet/certificate"
+  | "/settings/eet/certificate/other-device"
+  | "/settings/eet/help"
+  | "/settings/eet/help/:article"
   | "/settings/eet/log"
   | "/settings/eet/log/:attemptId"
   | "/settings/access"
@@ -263,6 +267,12 @@ export const routeAccess = {
   "/settings/eet": "admin",
   // Finito only, no web route: the environment and the test messages web shows on its EET settings page, owner-only as that page.
   "/settings/eet/advanced": "admin",
+  // Finito only, no web route: the certificate, picked here or sent from another device (eet/0016), owner-only as the EET settings it is stored into.
+  "/settings/eet/certificate": "admin",
+  "/settings/eet/certificate/other-device": "admin",
+  // Finito only, no web route: the guidance through the tax administration's portal, reached from the EET settings and owner-only as they are.
+  "/settings/eet/help": "admin",
+  "/settings/eet/help/:article": "admin",
   // Finito only, no web route: every request sent to EET and one of them (eet/0017), owner-only as the EET settings they are reached from.
   "/settings/eet/log": "admin",
   "/settings/eet/log/:attemptId": "admin",

@@ -1,6 +1,6 @@
 # 0014 EET setup resumes from what is stored, not from a wizard state
 
-Status: accepted
+Status: superseded by eet/0025
 Date: 2026-12-02
 
 ## Context

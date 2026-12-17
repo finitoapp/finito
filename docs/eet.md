@@ -62,45 +62,55 @@ The settings page also has a test card: a verification message (`overovaci`
 mode, anywhere) or a real 1.00 CZK test sale (playground only). Neither writes
 an `eetSale`; both are kept in the request log.
 
-### Finito's setup wizard
+### Finito's EET page
 
 Payky's settings page sets the rows above directly. Finito's Settings → EET
-(`apps/native-app/src/features/settings/eet/`) is a wizard through the tax
-administration's portal until reporting is on, and an overview from then on.
-The wizard stores nothing of its own (eet/0014): `deriveEetSetupStep` opens it
-at the start without an establishment number, at the certificate without the
-merchant's own valid certificate, and at the final check with both.
+(`apps/native-app/src/features/settings/eet/`) is one page, the setup and the
+overview at once, drawn from what is stored (eet/0025):
 
-1. **"Do I have to report?"** links to eet.gov.cz and gives no advice. Its
-   secondary action is a one-tap trial in the sandbox: the first official test
-   certificate, establishment `11`, the playground, and reporting on.
-2. **The portal steps** (log in to MOJE daně, activate EET, create the
-   establishment) name the portal's buttons verbatim, open the portal in the
-   default browser, and offer the business's name to paste as the
-   establishment's name. The last of them stores the establishment number. A
-   number unlike DIS+'s (at least two digits, the last 1–4) only warns
-   (eet/0015).
-3. **The certificate** walks through generating it in DIS+, with the e-mail
-   warning and a label to paste (`suggestEetCertificateLabel`), then takes it
-   from this phone (the downloaded file, a paste button for the password,
-   which is cleared from the clipboard once stored) or from a computer: the
-   landing page finito.fit/eet reads the file in the browser and sends it to
-   the phone over the account transfer's ephemeral session under the
-   `eet-cert` purpose (eet/0016, `eet-certificate-transfer.ts`).
-4. **The check** sends a verification message to production
-   (`sendEetTestMessage({ environment: "production" })`) even while the
-   sandbox is selected, turns warnings 1, 4–6 into advice, asks whose the tips
-   are, and turns reporting on in production.
+- **One status block** at most, the most urgent first (eet/0026,
+  `deriveEetOverviewStatus`): an expired certificate, sales EET has not
+  confirmed (listed under it), a failed verification with its one fix
+  (`deriveEetVerificationFailure`, read from the EET log by
+  `latestEetVerificationQuery`), the sandbox, a certificate expiring within
+  21 days; otherwise that all is ready, reporting (from which day, before
+  production opens, eet/0018) or set up to be switched on. Nothing before
+  setup.
+- **The switch**, which takes a press while `findEetConfigurationGaps` names
+  a gap, flips back and names it in a toast; before production opens, under
+  another status, it says from when sales go out (eet/0018). Switching on never waits: the verification message goes to
+  production right after it (`sendEetTestMessage({ environment:
+  "production" })`), and again after the certificate or the number changes
+  while reporting is on.
+- **The establishment number** edited in its row; one unlike DIS+'s (at least
+  two digits, the last 1–4) only warns (eet/0015).
+- **The certificate's row** opens `/settings/eet/certificate`: from this
+  phone (the downloaded file, a paste button for the password, cleared from
+  the clipboard once stored) or from another device over the account
+  transfer's ephemeral session under the `eet-cert` purpose
+  (`/settings/eet/certificate/other-device`, eet/0016,
+  `eet-certificate-transfer.ts`). What was read is shown before it is
+  stored. A one-tap trial stores the first official test certificate,
+  establishment `11`, the playground, and reporting on; it is not offered
+  over the merchant's own valid certificate. Saving the merchant's own
+  certificate in the sandbox goes live (`storeOwnEetCertificate`), and the
+  page then asks once for the number from MOJE daně (`?check=unit`).
+- Once the number and the certificate are stored, **whose the tips are**
+  and **the EET policy** per payment-method group.
+- Rows to the request log (while it holds anything) and to "Advanced"
+  (`/settings/eet/advanced`: the environment, the test card and the official
+  test certificates). A page not yet set up links the help
+  (`/settings/eet/help`), which carries the portal guidance: logging in to
+  MOJE daně, the establishment, generating the certificate with the e-mail
+  warning and a label to paste (`suggestEetCertificateLabel`), the transfer,
+  the trial, and whether one has to report.
 
-The overview keeps the switch, the certificate, the number, the tips and the
-unconfirmed sales in view, and moves the environment, the test card and the
-official test certificates to an "Advanced" screen behind a row of its own
-(`/settings/eet/advanced`). `eet-certificate-expiry-job.ts`
-raises the `eetCertificateExpiring` notification while reporting is on and
-the merchant's certificate is within the 21-day warning or expired, so the
-warning reaches a merchant who never opens these settings; its link opens the
-wizard at the certificate. Automatic renewal through the CA EET API is the
-next step (docs/plans/eet-onboarding-wizard.md).
+`eet-certificate-expiry-job.ts` raises the `eetCertificateExpiring`
+notification while reporting is on and the merchant's certificate is within
+the 21-day warning or expired, so the warning reaches a merchant who never
+opens these settings; its link opens the certificate's screen. Automatic
+renewal through the CA EET API is the next step
+(docs/plans/eet-onboarding-wizard.md).
 
 ## Which payments get reported
 
@@ -451,10 +461,12 @@ deletes a row yet.
 Only Finito shows the log (`apps/native-app/src/features/settings/eet/`),
 owner-only like the rest of EET:
 
-- **Settings → EET** has a section "EET requests" in its overview (once
-  reporting has been on): a row opening the log with the last 7 days' count,
-  and the account's switch "Sync between devices" (`EetLogSection`), saved
-  through `saveEetLogSyncEnabled`.
+- **Settings → EET** always has a row "EET request log" opening the log,
+  with no count beside it, so the page does not read the log.
+- **The log's screen** holds the account's switch "Sync the log between
+  devices" (`EetLogSyncSwitch`), saved through `saveEetLogSyncEnabled`. Its
+  copy says it syncs only this technical record, that sales and their FIK
+  sync either way, and that it is usually not needed.
 - **The log**, `/settings/eet/log` (`EetLogPage`): the statistics' period
   selector, 7 days by default, the period's summary, and the requests a day
   to a card, newest first; a header button exports the period as CSV with

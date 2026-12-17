@@ -1,4 +1,4 @@
-# Opens the EET overview's Advanced screen (the environment, the test
+# Opens the EET page's Advanced screen (the environment, the test
 # messages and the official test certificates) from its row.
 appId: ${APP_ID}
 ---
@@ -6,4 +6,4 @@ appId: ${APP_ID}
     element: ${output.re(output.t["settings.eet.overview.advanced.title"])}
 - tapOn: ${output.re(output.t["settings.eet.overview.advanced.title"])}
 - scrollUntilVisible:
-    element: ${output.re(output.t["settings.eet.environment.playground.title"])}
+    element: ${output.re(output.t["settings.eet.advanced.playground"])}

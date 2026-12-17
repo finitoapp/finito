@@ -36,10 +36,12 @@ tags: [eet]
 - assertNotVisible:
     id: eet-sandbox-banner
 - runFlow:
-    file: ../../subflows/assert-checked.yaml
-    env:
-      LABEL: ${output.t["settings.eet.environment.production.title"]}
-      BY_TEXT: "true"
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          text: ${output.re(output.t["settings.eet.environment.production.title"])}
+          selected: true
 # Confirming turns the sandbox on.
 - runFlow:
     file: ../../subflows/select-eet-sandbox.yaml

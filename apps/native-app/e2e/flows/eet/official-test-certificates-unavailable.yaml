@@ -1,6 +1,6 @@
 # web eet.spec.ts: "the official test certificates fall back to the file
-# import when unavailable": in Finito the trial says so and the setup stays
-# where it was, its own way through the portal still open.
+# import when unavailable": in Finito the trial says so and the certificate's
+# screen stays, its own file still to be chosen.
 appId: ${APP_ID}
 tags: [eet]
 ---
@@ -16,20 +16,16 @@ tags: [eet]
     file: ../../subflows/eet-mock.yaml
     env:
       PATH: /__mock/eet/official?available=false
-- runFlow:
-    file: ../../subflows/goto.yaml
-    env:
-      ROUTE: settings/eet
-      TEXT: ${output.t["settings.eet.setup.intro.title"]}
+- runFlow: ../../subflows/open-eet-certificate.yaml
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:
-      LABEL: ${output.t["settings.eet.setup.intro.trial"]}
+      LABEL: ${output.t["settings.eet.certificateScreen.trial"]}
 - extendedWaitUntil:
     visible: ${output.re(output.t["settings.eet.setup.intro.trialFailed"])}
     timeout: 20000
-- assertVisible: ${output.re(output.t["settings.eet.setup.intro.title"])}
+- assertVisible: ${output.re(output.t["settings.eet.certificateScreen.lead"])}
 - runFlow:
     file: ../../subflows/assert-label.yaml
     env:
-      LABEL: ${output.t["settings.eet.setup.intro.start"]}
+      LABEL: ${output.t["settings.eet.certificateScreen.thisDevice"]}

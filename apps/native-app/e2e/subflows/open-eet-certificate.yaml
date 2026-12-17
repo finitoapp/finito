@@ -1,0 +1,13 @@
+# Opens the certificate's screen from the EET page's Certificate row
+# (eet/0025). From any screen of a seeded app.
+appId: ${APP_ID}
+---
+- runFlow:
+    file: goto.yaml
+    env:
+      ROUTE: settings/eet
+      TEXT: ${output.re(output.t["settings.eet.enabled.label"])}
+- tapOn: ${output.re(output.t["settings.eet.certificateScreen.title"])}
+- extendedWaitUntil:
+    visible: ${output.re(output.t["settings.eet.certificateScreen.lead"])}
+    timeout: 10000

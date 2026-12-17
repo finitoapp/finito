@@ -1,11 +1,31 @@
-# web's enableEetWithGeneratedCertificate through Finito's EET setup wizard
-# (eet/0014): establishment 24, the generated certificate (the e2e picker
-# hands over CZ1234567890.p12), every payment reported (settings/0012), the
-# check that goes to production, and reporting on; then waits for the
+# web's enableEetWithGeneratedCertificate on Finito's EET page (eet/0025):
+# establishment 24 typed in its row, the generated certificate (the e2e
+# picker hands over CZ1234567890.p12), every payment reported
+# (settings/0012), and the switch, which turns reporting on at once and then
+# sends the verification to production (eet/0026); then waits for the
 # settings list to say it is on. From any screen of a seeded app.
 appId: ${APP_ID}
 ---
-- runFlow: eet-wizard-to-phone.yaml
+- runFlow:
+    file: goto.yaml
+    env:
+      ROUTE: settings/eet
+      TEXT: ${output.re(output.t["settings.eet.enabled.label"])}
+- runFlow:
+    file: fill-inline.yaml
+    env:
+      LABEL: ${output.t["settings.eet.establishment.label"]}
+      VALUE: "24"
+      PLACEHOLDER: ${output.t["settings.eet.establishment.empty"]}
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- tapOn: ${output.re(output.t["settings.eet.certificateScreen.title"])}
+- extendedWaitUntil:
+    visible: ${output.re(output.t["settings.eet.certificateScreen.lead"])}
+    timeout: 10000
 - runFlow:
     file: import-eet-certificate.yaml
     env:
@@ -18,28 +38,21 @@ appId: ${APP_ID}
 - runFlow:
     file: tap-label.yaml
     env:
-      LABEL: ${output.t["settings.eet.setup.result.continue"]}
-- extendedWaitUntil:
-    visible: ${output.t["settings.eet.setup.policy.title"]}
+      LABEL: ${output.t["settings.eet.certificateScreen.save"]}
+# Back on the EET page, the policy shows once the number and the
+# certificate are stored.
+- scrollUntilVisible:
+    element: ${output.re(output.t["settings.methodPolicy.always"])}
     timeout: 15000
+- tapOn: ${output.re(output.t["settings.methodPolicy.always"])}
 - runFlow:
-    file: tap-label.yaml
+    file: tap-id.yaml
     env:
-      LABEL: ${output.t["settings.methodPolicy.always"]}
+      LABEL: ${output.t["settings.eet.enabled.label"]}
 - runFlow:
-    file: tap-label.yaml
+    file: assert-checked.yaml
     env:
-      LABEL: ${output.t["settings.eet.setup.done"]}
-- extendedWaitUntil:
-    visible: ${output.re(output.t["settings.eet.setup.enable.verify.ok"])}
-    timeout: 20000
-- runFlow:
-    file: tap-label.yaml
-    env:
-      LABEL: ${output.t["settings.eet.setup.enable.action"]}
-- extendedWaitUntil:
-    visible: ${output.re(output.t["settings.eet.overview.done.title"])}
-    timeout: 15000
+      LABEL: ${output.t["settings.eet.enabled.label"]}
 - runFlow:
     file: goto.yaml
     env:

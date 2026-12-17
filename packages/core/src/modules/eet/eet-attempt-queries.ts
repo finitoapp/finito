@@ -295,3 +295,46 @@ export const eetAttemptsExportQuery = cacheQuery(
         .$narrowType<EetAttemptRequiredColumns>()
     )
 )
+
+/**
+ * The latest verification message that ended, at most one row, for
+ * `deriveEetVerificationFailure` (eet/0026). Only the device that sent it
+ * has it unless the log syncs (eet/0017).
+ */
+// ponytail: walks `eetAttempt_startedAt` back past every sale to the last
+// verification; a `kind` index if a long log makes the EET screen slow.
+export const latestEetVerificationQuery = cacheQuery((ownerId: OwnerId) =>
+  createQuery((db) =>
+    db
+      .selectFrom("eetAttempt")
+      .select([
+        "eetAttempt.id",
+        "eetAttempt.outcome",
+        "eetAttempt.environment",
+        "eetAttempt.startedAt",
+        "eetAttempt.eic",
+        "eetAttempt.establishmentId",
+        "eetAttempt.errorCode",
+        "eetAttempt.errorMessage",
+        "eetAttempt.warningsJson",
+      ])
+      .where("eetAttempt.ownerId", "=", ownerId)
+      .where("eetAttempt.isDeleted", "is not", sqliteTrue)
+      .where("eetAttempt.kind", "=", "verification")
+      .where("eetAttempt.outcome", "is not", null)
+      .where("eetAttempt.environment", "is not", null)
+      .where("eetAttempt.startedAt", "is not", null)
+      .where("eetAttempt.eic", "is not", null)
+      .where("eetAttempt.establishmentId", "is not", null)
+      .orderBy("eetAttempt.startedAt", "desc")
+      .orderBy("eetAttempt.id", "desc")
+      .limit(1)
+      .$narrowType<{
+        outcome: KyselyNotNull
+        environment: KyselyNotNull
+        startedAt: KyselyNotNull
+        eic: KyselyNotNull
+        establishmentId: KyselyNotNull
+      }>()
+  )
+)
