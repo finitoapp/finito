@@ -2,18 +2,12 @@ import { router } from "expo-router"
 import ArrowLeft from "lucide-react-native/icons/arrow-left"
 import Pencil from "lucide-react-native/icons/pencil"
 import X from "lucide-react-native/icons/x"
-import { type ReactNode, useContext } from "react"
-import { Animated } from "react-native"
+import type { ReactNode } from "react"
 import { Text, View, XStack } from "tamagui"
 import { useDetailDialog } from "../core/master-pane.ts"
 import { useTranslation } from "../hooks/use-translation.ts"
 import { control, fontSize, fontWeight, radius } from "../theme/tokens.ts"
-import {
-  ScreenDialogHeader,
-  ScreenGapContext,
-  screenPadding,
-  useScreenScroll,
-} from "./screen.tsx"
+import { ScreenBar, ScreenDialogHeader } from "./screen.tsx"
 import { Button } from "./ui/button.tsx"
 import { Icon } from "./ui/icon.tsx"
 import {
@@ -34,14 +28,12 @@ export const goBack = () =>
  * two slots, the start one holding a ghost back button, drawn as fazole.fit's
  * `TopBar` (Linky's `packages/ui/src/navigation.tsx`): a bar `control.md`
  * high, `gap-2`, slots as wide, a round ghost icon button with `ArrowLeft`, and a
- * bold 14 title in the muted text color, with a 12 muted subtitle under it.
+ * bold 15 title in the text color, with a 12 muted subtitle under it.
  *
- * Inside a `Screen` it fades out over the first 75 px of scroll and drifts
- * up at 1/2.5 of the scroll speed, as web's fixed bar does: it stays the
- * first child of the scroll content and is shifted down by the rest of the
- * offset. Once faded it moves far off the screen, so a tap on the content
- * under it never goes back: all on the native driver, as a JS listener on
- * the offset would cross to JS on every scrolled frame.
+ * Inside a `Screen` it stands still above the scrolling content
+ * (`ScreenBar`), which scrolls under it, with a line under it once it has
+ * (design/0011); it neither fades nor drifts, though it keeps the name of
+ * web's bar, which still does.
  *
  * In a dialog over a root (`useDetailDialog`, navigation/0011) it is a
  * dialog's header instead, still above the scrolling content and never
@@ -49,22 +41,9 @@ export const goBack = () =>
  * at the end in place of the back button.
  *
  * Native differences: `px-4` comes from `Screen`'s padding; the title is
- * one line. Web's bar is fixed at the top edge, so inside a `Screen` it
- * cancels the screen's top padding to sit at the same height as on the
- * screens that pad only the sides (activity).
+ * one line, in the text color and a step larger than web's muted one, and
+ * the bar never fades (design/0011).
  */
-
-const fadeDistance = 75
-const driftRatio = 1 / 2.5
-/** Where a faded bar goes, well above any screen. */
-const hiddenOffset = -10_000
-/**
- * Web's content starts 16 px below its fixed header (`py-6`, an `h-6`
- * spacer and `gap-6` under the bar); this bar sits in the flow, so inside a
- * `Screen`, whose gap between its other children is wider, it takes back
- * the difference.
- */
-const headerGap = 16
 
 /** A title that can be renamed: pressing it calls `onPress`. */
 export interface TitleEdit {
@@ -134,8 +113,6 @@ export function FadeHeader({
   readonly customStartAddonOnClick?: () => void
 }) {
   const { t } = useTranslation()
-  const scrollY = useScreenScroll()
-  const screenGap = useContext(ScreenGapContext)
   const dialog = useDetailDialog()
 
   if (dialog !== null)
@@ -202,10 +179,9 @@ export function FadeHeader({
         <EditableTitle edit={titleEdit}>
           <Text
             text="center"
-            fontSize={fontSize.sm}
-            lineHeight={fontSize.sm}
+            fontSize={fontSize.base}
+            lineHeight={fontSize.base}
             fontWeight={fontWeight.bold}
-            color="muted-foreground"
             numberOfLines={1}
             role="heading"
             aria-level={2}
@@ -229,38 +205,5 @@ export function FadeHeader({
       </View>
     </XStack>
   )
-  if (scrollY === null) return bar
-  return (
-    <Animated.View
-      style={{
-        marginTop: -screenPadding,
-        marginBottom: headerGap - (screenGap ?? headerGap),
-        zIndex: 10,
-        opacity: scrollY.interpolate({
-          inputRange: [0, fadeDistance],
-          outputRange: [1, 0],
-          extrapolate: "clamp",
-        }),
-        transform: [
-          {
-            translateY: Animated.add(
-              scrollY.interpolate({
-                inputRange: [0, 1],
-                outputRange: [0, 1 - driftRatio],
-                extrapolateLeft: "clamp",
-              }),
-              // Out of the way of touches once (all but) invisible.
-              scrollY.interpolate({
-                inputRange: [fadeDistance - 1, fadeDistance],
-                outputRange: [0, hiddenOffset],
-                extrapolate: "clamp",
-              })
-            ),
-          },
-        ],
-      }}
-    >
-      {bar}
-    </Animated.View>
-  )
+  return <ScreenBar>{bar}</ScreenBar>
 }

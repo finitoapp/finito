@@ -1,13 +1,13 @@
 import { type ReactNode, Suspense, useState } from "react"
 import { View, YStack } from "tamagui"
 import { FadeHeader } from "../../components/fade-header.tsx"
+import { FixedHeader } from "../../components/fixed-header.tsx"
 import { ListSkeleton } from "../../components/list-skeleton.tsx"
 import { MenuBarSpacer } from "../../components/menu-nav.tsx"
 import {
   screenPaddingX,
-  useScrollAwayHeaderInset,
+  useFixedHeaderInset,
 } from "../../components/screen.tsx"
-import { ScrollAwayHeader } from "../../components/scroll-away-header.tsx"
 import { usePathnameSelect } from "../../core/current-pathname.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
 import type {
@@ -37,7 +37,7 @@ const accountingTabOf = (pathname: string): AccountingTab =>
  * one's fallback is empty.
  */
 export function ActivityFallback() {
-  const headerInset = useScrollAwayHeaderInset()
+  const headerInset = useFixedHeaderInset()
   return (
     <YStack pt={headerInset ?? 0} px={screenPaddingX}>
       <ListSkeleton rows={5} />
@@ -95,8 +95,8 @@ interface TabsProps<Tab extends string> {
  * A menu tab's header and line tabs over its root screens: the tabs keep one
  * height on every one and their underline slides to the new tab. The
  * header's start stays empty, as on every root screen of the menu section,
- * whose Home entry leads out. As on web, header and tabs scroll away with
- * the screen under them (`ScrollAwayHeader`).
+ * whose Home entry leads out. Header and tabs stand still above the screen
+ * under them (`FixedHeader`, design/0011), where web's scroll away.
  *
  * A pressed tab answers at once: its underline slides and the placeholder
  * replaces the screen in the same frame, while the route takes a few more
@@ -130,7 +130,7 @@ function SectionLayout<Tab extends string>({
   const switching = selected !== routed
 
   return (
-    <ScrollAwayHeader
+    <FixedHeader
       resetKey={selected}
       footer={<MenuBarSpacer />}
       header={
@@ -144,6 +144,6 @@ function SectionLayout<Tab extends string>({
       <View flex={1} display={switching ? "none" : "flex"}>
         <Suspense fallback={<ActivityFallback />}>{children}</Suspense>
       </View>
-    </ScrollAwayHeader>
+    </FixedHeader>
   )
 }
