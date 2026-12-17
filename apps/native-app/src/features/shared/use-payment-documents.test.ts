@@ -1,5 +1,5 @@
 import { createIdFromString } from "@evolu/common"
-import { paymentDocumentQuestionQueries } from "@payky/app-shared/payment-documents"
+import { paymentDocumentsQueries } from "@payky/app-shared/payment-documents"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import { expect, test, vi } from "vitest"
 
@@ -34,9 +34,8 @@ test("the documents and their question read each query once, all from the shared
     notices: [],
     offersIssueHere: false,
     question: null,
+    eetDue: false,
   })
   expect(new Set(read).size).toBe(read.length)
-  expect(new Set(read)).toEqual(
-    new Set(paymentDocumentQuestionQueries(paymentId))
-  )
+  expect(new Set(read)).toEqual(new Set(paymentDocumentsQueries(paymentId)))
 })

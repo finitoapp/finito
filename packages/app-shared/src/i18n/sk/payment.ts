@@ -136,6 +136,10 @@ export const skPayment = {
     "Toto zariadenie doklad nevystavilo.",
   "paymentDetail.taxDocument.outsideApp":
     "Aplikácia tento doklad vystaviť nevie. Vystavte ho mimo aplikácie.",
+  "paymentDetail.taxDocument.outsideAppUnder":
+    "Aplikácia tento doklad vystaviť nevie. Vystavte ho mimo aplikácie pod číslom {number}, ktoré hlási EET.",
+  "paymentDetail.taxDocument.eetNumberMismatch":
+    "EET má tržbu tejto platby pod číslom {saleNumber}, ale jej doklad má číslo {number}, preto doklad neuvádza POK tejto tržby. Vyriešte to mimo aplikácie.",
   "paymentDetail.taxDocument.print": "Vytlačiť",
   "paymentDetail.taxDocument.printReceipt": "Tlač účtenky",
   "paymentDetail.taxDocument.printFailed":
@@ -148,6 +152,7 @@ export const skPayment = {
     "Nahradený daňovým dokladom {number}.",
   "paymentDetail.taxDocument.shareFailed": "Doklad sa nepodarilo zdieľať.",
   "paymentDetail.taxDocument.sharePdf": "Zdieľať ako PDF",
+  "paymentDetail.taxDocument.sendingToEet": "Odosielam do EET…",
   "paymentDetail.taxDocument.title": "Doklad",
   "paymentDetail.taxDocument.two":
     "Táto platba má dva doklady. Oba platia tak, ako boli vystavené. Nadbytočný zrušte.",

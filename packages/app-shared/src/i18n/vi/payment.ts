@@ -142,6 +142,10 @@ export const viPayment = {
     "Thiết bị này chưa phát hành chứng từ.",
   "paymentDetail.taxDocument.outsideApp":
     "Ứng dụng không thể phát hành chứng từ này. Hãy phát hành bên ngoài ứng dụng.",
+  "paymentDetail.taxDocument.outsideAppUnder":
+    "Ứng dụng không thể phát hành chứng từ này. Hãy phát hành bên ngoài ứng dụng với số {number}, số mà EET báo cáo.",
+  "paymentDetail.taxDocument.eetNumberMismatch":
+    "EET đã ghi nhận doanh thu của khoản thanh toán này với số {saleNumber}, nhưng chứng từ của nó có số {number}, nên chứng từ không hiển thị mã POK của doanh thu đó. Hãy xử lý bên ngoài ứng dụng.",
   "paymentDetail.taxDocument.print": "In",
   "paymentDetail.taxDocument.printReceipt": "In hóa đơn",
   "paymentDetail.taxDocument.printFailed":
@@ -154,6 +158,7 @@ export const viPayment = {
     "Đã được thay thế bằng chứng từ thuế {number}.",
   "paymentDetail.taxDocument.shareFailed": "Không thể chia sẻ chứng từ.",
   "paymentDetail.taxDocument.sharePdf": "Chia sẻ dạng PDF",
+  "paymentDetail.taxDocument.sendingToEet": "Đang gửi tới EET…",
   "paymentDetail.taxDocument.title": "Chứng từ",
   "paymentDetail.taxDocument.two":
     "Khoản thanh toán này có hai chứng từ. Cả hai đều có hiệu lực như đã phát hành. Hãy hủy chứng từ thừa.",

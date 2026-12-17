@@ -35,6 +35,7 @@ import {
   testAccountDocumentFacts,
   testCorrectiveDocumentContent,
   testDocumentContent,
+  testEetReport,
   testFactsRowClaim,
   testIssuedDocumentRow,
   testNonPayerDocumentContent,
@@ -70,6 +71,9 @@ const [
   taxRatesQuery,
   devicesQuery,
   documentPoliciesQuery,
+  ,
+  ,
+  reservedNumberQuery,
 ] = paymentDocumentsQueries(payment.id)
 
 const state = vi.hoisted(() => ({
@@ -132,12 +136,14 @@ const show = ({
   sales = [],
   reversals = [],
   account = testAccountDocumentFacts(),
+  reservedNumber,
 }: {
   readonly documents?: ReadonlyArray<unknown>
   readonly facts?: typeof payment
   readonly sales?: ReadonlyArray<unknown>
   readonly reversals?: ReadonlyArray<unknown>
   readonly account?: ReturnType<typeof testAccountDocumentFacts>
+  readonly reservedNumber?: string
 } = {}): string => {
   state.rows = new Map<unknown, ReadonlyArray<unknown>>([
     [documentsQuery, documents],
@@ -153,6 +159,10 @@ const show = ({
     [taxRatesQuery, account.taxRates],
     [devicesQuery, [{ id: testPhone, name: "Owner's phone" }]],
     [documentPoliciesQuery, account.documentPolicies],
+    [
+      reservedNumberQuery,
+      reservedNumber === undefined ? [] : [{ number: reservedNumber }],
+    ],
   ])
   return renderToStaticMarkup(
     <PaymentDetailDocuments paymentId={payment.id as PaymentId} />
@@ -208,12 +218,12 @@ describe("PaymentDetailDocuments", () => {
         {
           accountTransactionId: testTransactionId("card"),
           extraFrom: null,
-          pok: "pok-of-the-settlement",
+          ...testEetReport({ pok: "pok-of-the-settlement" }),
         },
         {
           accountTransactionId: testTransactionId("transfer"),
           extraFrom: 0,
-          pok: "pok-of-extra-money",
+          ...testEetReport({ pok: "pok-of-extra-money" }),
         },
       ],
     })
@@ -371,10 +381,12 @@ describe("PaymentDetailDocuments", () => {
         {
           accountTransactionId: testTransactionId("card"),
           extraFrom: null,
-          pok: "pok-of-the-sale",
+          ...testEetReport({ pok: "pok-of-the-sale" }),
         },
       ],
-      reversals: [{ refundId, pok: "pok-of-the-reversal" }],
+      reversals: [
+        { ...testEetReport({ pok: "pok-of-the-reversal" }), refundId },
+      ],
     })
 
     expect(card.indexOf("Opravný daňový doklad")).toBeGreaterThan(
@@ -520,6 +532,19 @@ describe("PaymentDetailDocuments", () => {
 
     expect(card).toContain("paymentDetail.taxDocument.wait.items")
     expect(card).toContain(outsideApp)
+  })
+
+  it("names the number reserved for a document issued outside the app, so staff put it on the paper", () => {
+    const card = show({
+      facts: testPaymentDocumentFactsRow({
+        billId: "bill" as NonNullable<(typeof payment)["billId"]>,
+      }),
+      reservedNumber: "2026-A-000007",
+    })
+
+    expect(card).toContain(
+      "paymentDetail.taxDocument.outsideAppUnder 2026-A-000007"
+    )
   })
 
   it("offers to name what a payment that brought less paid, never outside the app, and no longer once its document is issued", () => {
@@ -751,6 +776,8 @@ describe("PaymentDocumentMark", () => {
       taxDocumentsByPaymentIdQuery(paymentId)
     )
     if (tills === undefined) throw new Error("No document was issued.")
+    // Evolu writes `createdAt` by itself.
+    const { createdAt: _issuedAt, ...tillsColumns } = tills
     // The phone's own series, as if it issued the payment's document too.
     const phoneSeries = {
       codeIndex: NumberingCodeIndex(2),
@@ -764,7 +791,7 @@ describe("PaymentDocumentMark", () => {
     await runMutationWithCompletion((options) => {
       context.deps.evolu.upsert(
         "taxDocument",
-        { ...tills, ...phoneSeries, id: duplicate, deviceId: testPhone },
+        { ...tillsColumns, ...phoneSeries, id: duplicate, deviceId: testPhone },
         { ...options, owner: context.deps.evoluOwner }
       )
     })

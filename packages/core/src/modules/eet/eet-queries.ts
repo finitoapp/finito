@@ -15,6 +15,8 @@ import { cacheQuery } from "../shared/evolu-utils.ts"
 import {
   claimsOfPayment,
   hasStandingDocument,
+  reservedCorrectionNumberSql,
+  reservedSaleNumberSql,
 } from "../tax-document/tax-document-queries.ts"
 import type { EetDateTime, EetReversalId, EetSaleId } from "./eet-types.ts"
 import { eetSettingsId } from "./eet-utils.ts"
@@ -85,8 +87,9 @@ export const eetSigningCertificateQuery = createQuery((db) =>
 
 /**
  * Changes whenever an EET sale or reversal may have become due: a claim,
- * sale, sale confirmation, refund, document answer or policy change was
- * written, or the EET settings or the documents switch changed (eet/0019).
+ * sale, sale confirmation, refund, document answer, document number
+ * reservation (eet/0022) or policy change was written, or the EET settings
+ * or the documents switch changed (eet/0019).
  * No row while EET is off.
  *
  * The reporting job subscribes to this instead of the queries that find
@@ -130,6 +133,14 @@ export const eetCreationTriggerQuery = createQuery((db) =>
       >`(select max("updatedAt") from "reconciliationClaim")`.as(
         "claimUpdatedAt"
       ),
+      // A reservation is written once, so its latest `createdAt` moves with
+      // every one written here; one synced with an older timestamp waits for
+      // the periodic check (eet/0013).
+      kyselySql<
+        string | null
+      >`(select max("createdAt") from "taxDocumentReservation")`.as(
+        "reservationCreatedAt"
+      ),
       kyselySql<number>`(select count(*) from "eetSale")`.as("saleCount"),
       kyselySql<string | null>`(select max("updatedAt") from "eetSale")`.as(
         "saleUpdatedAt"
@@ -150,7 +161,9 @@ export const eetCreationTriggerQuery = createQuery((db) =>
 /**
  * The payments EET may report a sale for: settled first at or after EET was
  * enabled, with no sale record yet. The job reports those that get a
- * document and that EET's policy reports (eet/0019, `eetReportsPayment`).
+ * document and that EET's policy reports (eet/0019, `eetReportsPayment`),
+ * under the number reserved for the document (`documentNumber`, eet/0022)
+ * once one is.
  *
  * Driven from the claims made since EET was enabled
  * (`reconciliationClaim_claimedAt`), so a payment settled before then, or
@@ -262,6 +275,7 @@ export const eetPaymentsToReportQuery = createQuery((db) =>
       claimsOfPayment(eb).as("claims"),
       "taxDocumentInput.contentJson as inputJson",
       hasStandingDocument(eb).$castTo<SqliteBoolean>().as("hasDocument"),
+      reservedSaleNumberSql("payment.id").as("documentNumber"),
     ])
     .select([
       "payment.id",
@@ -469,6 +483,11 @@ export const eetRefundsToReverseQuery = createQuery((db) =>
       "refund.refundedAt",
       "eetSale.id as saleId",
       saleConfirmedAtSql("refund.paymentId").as("saleConfirmedAt"),
+      // The pořadové číslo of the reversal: its corrective document's
+      // reserved number, and whether the sale was numbered by a document
+      // at all (eet/0022).
+      reservedCorrectionNumberSql.as("documentNumber"),
+      reservedSaleNumberSql("refund.paymentId").as("saleDocumentNumber"),
     ])
     .where("refund.deviceId", "is not", null)
     .where("refund.isDeleted", "is not", sqliteTrue)

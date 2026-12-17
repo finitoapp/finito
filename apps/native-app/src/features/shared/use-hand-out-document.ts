@@ -32,7 +32,7 @@ export function useHandOutDocument(): DocumentHandOut {
           documentPrintout(
             documentPrintRows(
               issued.content,
-              issued.eetCode,
+              issued.eet,
               documentImageOf(accountImage)
             )
           ),

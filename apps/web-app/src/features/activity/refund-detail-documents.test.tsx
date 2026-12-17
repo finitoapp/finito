@@ -4,6 +4,7 @@ import { refundDocumentsQueries } from "@payky/app-shared/payment-documents"
 import {
   testCorrectiveDocumentContent,
   testDocumentContent,
+  testEetReport,
   testIssuedDocumentRow,
   testPhone,
   testRefundCorrectionFactsRow,
@@ -17,7 +18,8 @@ import { RefundDetailDocuments } from "./refund-detail-documents.tsx"
 
 const croissantRefund = testRefundCorrectionFactsRow()
 const [factsQuery, reversalQuery, devicesQuery] = refundDocumentsQueries(
-  croissantRefund.id
+  croissantRefund.id,
+  croissantRefund.paymentId
 )
 
 const state = vi.hoisted(() => ({
@@ -78,11 +80,17 @@ const show = ({
 } = {}): string => {
   state.rows = new Map<unknown, ReadonlyArray<unknown>>([
     [factsQuery, [refund]],
-    [reversalQuery, reversal === undefined ? [] : [reversal]],
+    [
+      reversalQuery,
+      reversal === undefined ? [] : [{ ...testEetReport(), ...reversal }],
+    ],
     [devicesQuery, [{ id: testPhone, name: "Bar tablet" }]],
   ])
   return renderToStaticMarkup(
-    <RefundDetailDocuments refundId={croissantRefund.id} />
+    <RefundDetailDocuments
+      paymentId={croissantRefund.paymentId}
+      refundId={croissantRefund.id}
+    />
   ).replace(/[  ]/gu, " ")
 }
 
@@ -113,7 +121,12 @@ describe("RefundDetailDocuments", () => {
     const container = document.body.appendChild(document.createElement("div"))
     const root = createRoot(container)
     await act(async () => {
-      root.render(<RefundDetailDocuments refundId={croissantRefund.id} />)
+      root.render(
+        <RefundDetailDocuments
+          paymentId={croissantRefund.paymentId}
+          refundId={croissantRefund.id}
+        />
+      )
     })
     const button = [...container.querySelectorAll("button")].find(
       (element) => element.textContent === label

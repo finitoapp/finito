@@ -72,7 +72,9 @@ describe("sampleDocument", () => {
       footer: "Děkujeme za návštěvu!",
     })
     expect(
-      sample === null ? [] : documentPrintRows(sample, null, null).slice(-2)
+      sample === null
+        ? []
+        : documentPrintRows(sample, { type: "none" }, null).slice(-2)
     ).toEqual([
       { type: "separator" },
       { type: "text", text: "Děkujeme za návštěvu!", align: "center" },

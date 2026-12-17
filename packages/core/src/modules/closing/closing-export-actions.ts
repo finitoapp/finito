@@ -5,7 +5,7 @@ import { defineError } from "../../error.ts"
 import { toPaymentCurrencyAmount } from "../shared/claimed-amount.ts"
 import { csvDay } from "../shared/csv-utils.ts"
 import type { TimestampMs } from "../shared/schema.ts"
-import { loadAccountDocumentFacts } from "../tax-document/tax-document-actions.ts"
+import { loadAccountDocumentFacts } from "../tax-document/tax-document-queries.ts"
 import { readDocumentContent } from "../tax-document/tax-document-utils.ts"
 import { type ClosingReadDeps, previewClosing } from "./closing-actions.ts"
 import {

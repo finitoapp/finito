@@ -163,7 +163,10 @@ for (const { name, content, image } of [
         documentPrintout(
           documentPrintRows(
             content,
-            "b3a09b52-7c87-4014-a496-4c7a53cf9125-03",
+            {
+              type: "confirmed",
+              pok: "b3a09b52-7c87-4014-a496-4c7a53cf9125-03",
+            },
             image
           )
         )

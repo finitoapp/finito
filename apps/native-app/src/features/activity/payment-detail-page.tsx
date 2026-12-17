@@ -8,6 +8,7 @@ import {
   paymentStatusLabelKey,
 } from "@payky/app-shared/activity-labels"
 import { formatTime } from "@payky/app-shared/format-date"
+import { useEetSending } from "@payky/app-shared/use-eet-sending"
 import { useNow } from "@payky/app-shared/use-now"
 import {
   paymentDetailQuery,
@@ -443,13 +444,19 @@ function ReceiptPrintButton({ issued }: { readonly issued: IssuedDocument }) {
   const { t } = useTranslation()
   const documentPrint = usePrintDocument()
   const documentHandOut = useHandOutDocument()
+  const sending = useEetSending(issued)
   return (
     <Button
       flex={1}
       size="lg"
       variant="secondary"
       iconStart={Printer}
-      label={t("paymentDetail.taxDocument.printReceipt")}
+      label={t(
+        sending
+          ? "paymentDetail.taxDocument.sendingToEet"
+          : "paymentDetail.taxDocument.printReceipt"
+      )}
+      disabled={sending}
       pending={
         documentPrint === null
           ? documentHandOut.isHandingOut

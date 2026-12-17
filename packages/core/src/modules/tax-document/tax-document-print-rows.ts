@@ -12,6 +12,7 @@ import {
   documentText,
 } from "./tax-document-text.ts"
 import type { TaxDocumentContent } from "./tax-document-types.ts"
+import type { DocumentEet } from "./tax-document-utils.ts"
 
 type TextRow = Extract<PrintRow, { type: "text" }>
 
@@ -142,10 +143,10 @@ const eetCodeRows = (code: string): ReadonlyArray<PrintRow> => {
 
 export const documentPrintRows = (
   document: TaxDocumentContent,
-  eetCode: string | null,
+  eet: DocumentEet,
   accountImage: PrintRaster | null
 ): ReadonlyArray<PrintRow> => {
-  const text = documentText(document, eetCode)
+  const text = documentText(document, eet)
   return [
     ...(accountImage === null
       ? []
@@ -170,13 +171,11 @@ export const documentPrintRows = (
     ...large(amountOnTheRight(text.total.label, text.total.value)),
     ...text.belowTotal.flatMap((row) => amountOnTheRight(row.label, row.value)),
     ...(text.method === null ? [] : [labeledRow(text.method)]),
-    ...(text.eetCode === null
+    ...(text.eet === null
       ? []
-      : [
-          separator,
-          left(`${text.eetCode.label}:`),
-          ...eetCodeRows(text.eetCode.value),
-        ]),
+      : eet.type === "confirmed"
+        ? [separator, left(`${text.eet.label}:`), ...eetCodeRows(eet.pok)]
+        : [separator, left(`${text.eet.label}: ${text.eet.value}`)]),
     ...(text.footer.length === 0
       ? []
       : [separator, ...text.footer.flatMap(centered)]),

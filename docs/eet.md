@@ -130,7 +130,17 @@ never changes a payment's decision.
 
 The group is that of the claim that settled the payment (`methodGroupOfKind`).
 EET waits for the decision, not for the issued document: a document still
-waiting for a buyer or a rate does not hold the sale back. An undecided
+waiting for a buyer or a rate does not hold the sale back. It waits for the
+document's **number** (eet/0022): the device that owns the document
+reserves it once the decision is known and the payment counts as paid
+(`taxDocumentReservation`, tax-document/0031), and a candidate without a
+reservation is skipped until one syncs. The reservation is written with
+staff's yes, by the issuing job, or with the document itself; a payment
+whose money covered no goods (`broughtNoGoods`) gets no document, so no
+sale. An owner device that never reserves leaves the sale waiting until
+staff issues the document on another device (tax-document/0013), which
+reserves from its own series; the 10-minute takeover reserves nothing.
+An undecided
 payment stays a candidate and is reported when the answer arrives, with its
 settlement's date; a declined one, one whose group EET skips, and every
 payment while documents are off get no sale. Switching EET on with
@@ -190,7 +200,7 @@ when a device clock is more than 5 minutes ahead of the recording device's.
 | `amount` | what the first claim brought, capped at `payment.amount` (`calculateEetSettlementValue`), or the cash received when the first claim is the cash register, minus the tip when `tipOwner = employees`. In cash with a tip, the tip is what the cash received brought above the goods rounded to whole crowns |
 | `saleAt` (`dat_trzby`) | first claim's `claimedAt` |
 | `accountTransactionId` | the first claim's transaction, the settlement the sale reports. `null` on an extra money sale and on a sale created before it existed |
-| `sequenceNumber` (`porad_cis`) | the payment id |
+| `sequenceNumber` (`porad_cis`) | the number reserved for the payment's document, the earliest when two devices each reserved one (eet/0022), or for a document issued before reservations, that document's number; a sale created before reservations keeps the payment id it was created with. Never changed once the row exists: a resend is the same message, and the document adopts this number (tax-document/0032) |
 | `cashRegisterId` (`id_pokl`) | first 20 chars of the recording device's id, so one register per device |
 | `eic`, `establishmentId`, `environment` | current settings at creation time |
 | `unsupportedReason` | `currency` if not CZK, `amount` if > 99 999 999.99 |
@@ -303,10 +313,26 @@ reported, and the extra money sales of earlier versions. Its tax document
 settlement and names that settlement's transaction in its frozen content.
 The document shows one POK, below its last row: the code of the sale with
 no `extraFrom` whose `accountTransactionId` is the document's settlement,
-once EET confirmed it (`documentEetCode`).
+once EET confirmed it (`saleDocumentEet`); a corrective document shows its
+refund's reversal's (`correctionEet`).
 
-- A document never waits for the code. It is issued without one and shows
-  the code as soon as the sale is confirmed, with nothing else changed.
+- A document is never issued later for the code. It is issued without one
+  and shows the code as soon as the sale is confirmed, with nothing else
+  changed.
+- Its print and its PDF wait for the code (eet/0023, `documentEet`): the
+  presses say "Sending to EET…" until the POK comes or EET is out — the
+  last attempt failed or was rejected, an attempt went unanswered, or
+  10 s (`EET_PRINT_WAIT_MS`) passed since the document's `createdAt` or
+  since this device first showed it, whichever was earlier
+  (`documentEetSeenAt`), so a clock another device pushed ahead never holds
+  a press longer — and enable themselves then. A document printed while EET is out prints
+  "EET: čeká na potvrzení" where "EET POK" goes; a later copy prints the
+  code. A rejected sale does not hold the print.
+- While the payment has no sale yet, the document waits only when EET is to
+  report the payment (`paymentEetDue`, as the EET job decides it); a
+  corrective document waits while its payment has a sale EET is sent. A
+  sale never sent (`unsupportedReason`) and a cancellation print at once,
+  with no EET row.
 - An extra money sale's code is never shown, and neither is the code of a
   sale that reports another transaction, also when an earlier claim of the
   payment syncs after the document was issued.
@@ -315,9 +341,22 @@ once EET confirmed it (`documentEetCode`).
   sale reports the first claim, the document is issued for the claim that
   covered the goods, which no sale reports. The code is
   voluntary on a document, so the document is whole without it.
-- The sale's pořadové číslo stays the payment's id, not the document's
-  number: the sale is often created before the document, and exists where
-  documents are off.
+- The sale's pořadové číslo is the document's number, reserved before the
+  document is issued (eet/0022, tax-document/0031), so the sale goes out
+  while the document still waits for its buyer, a rate or its items. A
+  replacement for a buyer (tax-document/0022) keeps the receipt's sale and
+  number.
+- A document is issued under the reservation whose number its sale went out
+  under, when the sale is visible, else under the earliest unused one
+  (tax-document/0032). A document whose number still differs from its
+  sale's — a device issued it before the reservation the sale was sent under
+  reached it — shows no POK, and the payment detail names both numbers for
+  the merchant to settle outside the app; nothing fixes it by itself.
+- Two devices that issue one payment's document under one reservation, cut
+  off from each other, leave two rows with the same number and the sale's
+  one POK. Cancelling the later one (tax-document/0018, 0032) sends EET
+  nothing: a cancellation has no refund, so no reversal, and EET still holds
+  the one sale both papers name.
 
 Nothing here changes what EET is sent. A document's goods total can differ
 from the amount of its sale, since the document keeps the change a guest
@@ -345,7 +384,7 @@ sales when that came after the refund. `createEetReversal` freezes:
 |---|---|
 | `amount` | the money the refund handed back: for a refund from the cash register the cash handed out (`refundCashRegister.handedAmount`, rounded to whole crowns, refund/0012), else, or for a cash refund an older version wrote without it, the refund amount (`deriveEetReversibleRefundAmount`). For a refund of goods all of it; for a tip refund (`refund.isTip`) all of it when the `reportedTipAmount` of the payment's sale (of one of them when two devices each created one) covers the tip refunded, else at most that reported tip. Both capped at what the payment's supported sales and extra money sales report together minus the payment's earlier supported reversals. A tip refund of a sale that reports no tip gets no reversal. Stored positive, sent negated (`-250.00`) |
 | `saleAt` (`dat_trzby`) | the refund's `refundedAt` |
-| `sequenceNumber` (`porad_cis`) | the refund id |
+| `sequenceNumber` (`porad_cis`) | the number reserved for the refund's corrective document (tax-document/0017); the reversal waits for it while that document is due and not issued, and while the payment's reserved document is not issued yet but the app will issue it and the refund issues corrections. A corrective document issued before reservations gives its own number. The refund id for a refund no corrective document follows (one that corrects nothing, one an older app recorded, one of a payment whose document waits for items the app cannot name) and for a refund of a sale with neither a reservation nor a document (eet/0022) |
 | `cashRegisterId` (`id_pokl`) | the device that recorded the refund |
 | `eic`, `establishmentId`, `environment` | current settings at creation time |
 | `unsupportedReason` | `disabled` if EET is off or not set up, `environment` if the current environment is not the sale's, `taxpayer` if the current EIC is not the sale's |

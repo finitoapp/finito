@@ -153,6 +153,7 @@ import {
   taxDocumentIndexes,
   taxDocumentInput,
   taxDocumentNumberSeries,
+  taxDocumentReservation,
 } from "../modules/tax-document/tax-document.ts"
 import { taxRate, taxRateIndexes } from "../modules/tax-rate/tax-rate.ts"
 import {
@@ -221,6 +222,7 @@ export const AppSchema = {
   taxDocument,
   taxDocumentInput,
   taxDocumentNumberSeries,
+  taxDocumentReservation,
   closing,
   closingEntry,
   closingSettings,

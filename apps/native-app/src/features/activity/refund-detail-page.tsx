@@ -105,7 +105,7 @@ function RefundDetail({
         eetReversalByRefundIdQuery(refundId),
         paymentDetailQuery(paymentId),
         paymentNumberByPaymentIdQuery(paymentId),
-        ...refundDocumentsQueries(refundId),
+        ...refundDocumentsQueries(refundId, paymentId),
       ],
       [paymentId, refundId]
     )
@@ -238,7 +238,7 @@ function RefundDetail({
         </Section>
       )}
 
-      <RefundDetailDocuments refundId={refundId} />
+      <RefundDetailDocuments paymentId={paymentId} refundId={refundId} />
 
       {reversal === undefined ? null : (
         <Section title={t("paymentDetail.eet.title")}>

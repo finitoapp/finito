@@ -41,7 +41,8 @@ minutes unless the record already has an attempt.
 Since `eet/0019` a sale that waited for staff's answer counts its 10
 minutes from the later of the settlement and the answer. Since `eet/0020`
 no extra money sale is created; one recorded earlier is still delivered
-from its recording device.
+from its recording device. Since `eet/0022` a device that takes over
+creates the sale under the number the owner reserved and reserves none.
 
 ## Enforced by
 

@@ -72,6 +72,8 @@ outside the app (`tax-document/0009`). Corrective documents exist since
   devices that each correct a refund against a different one do, neither
   can be cancelled, and the notice of two documents sends the surplus one
   outside the app.
+- Two documents under one number (`tax-document/0032`) offer only the later
+  one for cancelling, and the cancel sends EET nothing.
 - Two offline devices that each cancel the same document cancel it twice.
   The later cancel is a surplus corrective document
   (`tax-document/0017`), named on the payment detail and marked in the

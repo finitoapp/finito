@@ -8,7 +8,12 @@ import {
   NumberingCodeIndexSchema,
   NumberingPeriodSchema,
 } from "../shared/numbering.ts"
-import { type InferTable, PositiveIntegerSchema } from "../shared/schema.ts"
+import {
+  type InferTable,
+  NonEmptyString255Schema,
+  PositiveIntegerSchema,
+  TimestampMsSchema,
+} from "../shared/schema.ts"
 import {
   TaxDocumentId,
   TaxDocumentInputId,
@@ -51,6 +56,32 @@ export type TaxDocumentNumberSeriesRow = InferTable<
   typeof taxDocumentNumberSeries
 >
 
+/**
+ * A document's number, taken when the decision to issue it is known and its
+ * payment counts as paid (tax-document/0031), before its content is
+ * complete. The document is issued later under the same id and number; EET
+ * reports the number as the sale's or the reversal's pořadové číslo
+ * (eet/0022). `refundId` is null for a sale's document. Written only by
+ * `tax-document-actions.ts`.
+ */
+export const taxDocumentReservation = {
+  id: TaxDocumentId,
+  paymentId: PaymentId,
+  refundId: RefundId.nullable(),
+  /** The device whose series the number is in. */
+  deviceId: DeviceId,
+  codeIndex: NumberingCodeIndexSchema,
+  period: NumberingPeriodSchema,
+  serial: PositiveIntegerSchema,
+  /** Formatted at the reservation, so a later format change keeps it. */
+  number: NonEmptyString255Schema,
+  reservedAt: TimestampMsSchema,
+} as const
+
+export type TaxDocumentReservationRow = InferTable<
+  typeof taxDocumentReservation
+>
+
 export const taxDocumentInput = {
   id: TaxDocumentInputId,
   paymentId: PaymentId,
@@ -88,6 +119,21 @@ export const taxDocumentIndexes = ((create) => [
     .columns(["replacedDocumentId", "isDeleted"]),
   // Activity's Documents tab lists them newest first (navigation/0020).
   create("taxDocument_createdAt").on("taxDocument").column("createdAt"),
+  create("taxDocumentReservation_paymentId_refundId")
+    .on("taxDocumentReservation")
+    .columns(["paymentId", "refundId"]),
+  create("taxDocumentReservation_refundId")
+    .on("taxDocumentReservation")
+    .column("refundId"),
+  // A series' largest serial counts its reservations too (tax-document/0031).
+  create("taxDocumentReservation_codeIndex_period_serial")
+    .on("taxDocumentReservation")
+    .columns(["codeIndex", "period", "serial"]),
+  // EET's creation trigger reads the latest reservation (eet/0022), a seek
+  // that does not grow with the history as a count would.
+  create("taxDocumentReservation_createdAt")
+    .on("taxDocumentReservation")
+    .column("createdAt"),
   create("taxDocumentInput_paymentId")
     .on("taxDocumentInput")
     .column("paymentId"),

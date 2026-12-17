@@ -441,9 +441,14 @@ const createEetSaleRecord =
     return ok(id)
   }
 
+/**
+ * The sale of a payment's first settlement, under the number reserved for
+ * the payment's document as its pořadové číslo (eet/0022).
+ */
 export const createEetSale = ({
   payment,
   deviceId,
+  documentNumber,
 }: {
   readonly payment: {
     readonly id: PaymentId
@@ -458,6 +463,7 @@ export const createEetSale = ({
     readonly firstSettlementValue: NonNegativeInteger
   }
   readonly deviceId: DeviceId
+  readonly documentNumber: string
 }): Task<EetSaleId | null, never, EvoluDep & EvoluOwnerDep & EetApiDep> => {
   return createEetSaleRecord({
     id: createEetSaleId({
@@ -469,7 +475,7 @@ export const createEetSale = ({
     method: payment.method,
     settledAt: payment.firstClaimedAt,
     deviceId,
-    sequenceNumber: payment.id,
+    sequenceNumber: documentNumber,
     receivedAmount:
       payment.method === "cashRegister"
         ? (payment.cashReceivedAmount ?? payment.amount)
@@ -742,6 +748,7 @@ export const createEetReversal =
   ({
     refund,
     deviceId,
+    sequenceNumber,
   }: {
     readonly refund: {
       readonly id: RefundId
@@ -754,6 +761,11 @@ export const createEetReversal =
       readonly saleId: EetSaleId
     }
     readonly deviceId: DeviceId
+    /**
+     * The number reserved for the refund's corrective document (eet/0022),
+     * or the refund's id for a refund that gets none in the app.
+     */
+    readonly sequenceNumber: string
   }): Task<EetReversalId | null, never, EvoluDep & EvoluOwnerDep & EetApiDep> =>
   async (run) => {
     const { evolu, evoluOwner } = run.deps
@@ -821,7 +833,7 @@ export const createEetReversal =
           eic: eic ?? sale.eic,
           establishmentId: establishmentId ?? sale.establishmentId,
           cashRegisterId: toEetCashRegisterId(deviceId),
-          sequenceNumber: EetSequenceNumberSchema.decode(refund.id),
+          sequenceNumber: EetSequenceNumberSchema.decode(sequenceNumber),
           saleAt: formatEetDateTime(new Date(refund.refundedAt)),
           unsupportedReason,
           hadUnansweredAttempt: sqliteFalse,

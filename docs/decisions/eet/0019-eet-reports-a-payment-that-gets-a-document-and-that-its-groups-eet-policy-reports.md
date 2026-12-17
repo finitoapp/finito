@@ -75,6 +75,8 @@ A sale must still be recorded at the latest when its money is received
   reports nothing until a Finito device answers or the policies are set.
 - The sale's delivery still counts its priority from the sale's `saleAt`,
   so another device may send a late sale as a repeat as soon as it syncs.
+- Since `eet/0022` the sale also waits for its document's reserved number,
+  which is its pořadové číslo.
 
 ## Enforced by
 

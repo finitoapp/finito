@@ -65,7 +65,9 @@ before its documents synced.
   belong to a device.
 - EET keeps receiving the payment's id as its pořadové číslo, not the
   document's number: the sale is often created before the document and
-  exists where documents are off.
+  exists where documents are off. Replaced by tax-document/0031 and
+  eet/0022: the number is reserved before the document is issued and EET
+  receives it.
 - Since `tax-document/0017` a corrective document takes its number from the
   same series, and inside the lock its refund's correction is looked for
   through `documentIdsOfRefundQuery`. Since `tax-document/0018` a cancel

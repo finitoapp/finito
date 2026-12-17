@@ -36,11 +36,15 @@ import type { MethodPolicy } from "../method-policy/method-policy-types.ts"
 import {
   createPayment,
   markPaymentPaidCash,
+  upsertPaymentSparkDetails,
 } from "../payment/payment-actions.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import { claimManualReconciliation } from "../reconciliation-claim/reconciliation-claim-actions.ts"
 import type { DeviceAccountDep, EvoluDep } from "../shared/evolu-deps.ts"
-import { createRowId } from "../shared/evolu-utils.ts"
+import {
+  createRowId,
+  runMutationWithCompletion,
+} from "../shared/evolu-utils.ts"
 import { SparkSecret } from "../shared/key-derivation.ts"
 import {
   type DateString,
@@ -52,6 +56,7 @@ import {
   NonEmptyStringSchema,
   NonNegativeInteger,
   PositiveInteger,
+  PositiveNumber,
   TimestampMs,
 } from "../shared/schema.ts"
 import { answerDocumentQuestion } from "../tax-document/tax-document-actions.ts"
@@ -326,6 +331,22 @@ export const settleWithLightning = async (
         },
       },
     })
+  )
+  // The payment quoted in the sats the transfer brought, so it is paid in
+  // full.
+  await runMutationWithCompletion((options) =>
+    upsertPaymentSparkDetails(
+      context.deps.evolu,
+      paymentId,
+      {
+        accountId: sparkAccountId,
+        amountSats: NonNegativeInteger(1_234),
+        exchangeRate: PositiveNumber(1),
+        exchangeRateSource: "yadio",
+        exchangeRateFetchedAt: TimestampMs(context.clock.date.now().getTime()),
+      },
+      { ...options, owner: context.deps.evoluOwner }
+    )
   )
   await run.ok(
     claimManualReconciliation({

@@ -95,6 +95,9 @@ now. The owner's job moves at once with every such fact
   (`tax-document/0009`).
 - Since `tax-document/0017` a refund's corrective document is offered here
   on its refund detail after the same two waits, counted per refund.
+- Since `tax-document/0031` the press issues under the number the owner
+  reserved when there is one, and reserves from this device's series only
+  when there is none.
 
 ## Enforced by
 

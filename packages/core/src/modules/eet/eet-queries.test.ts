@@ -1,6 +1,8 @@
-import { testCreateRun } from "@evolu/common"
+import { sqliteQueryStringToSqliteQuery, testCreateRun } from "@evolu/common"
 import { describe, expect, test } from "vitest"
 
+import { createTestAppEvolu } from "../../evolu/client.ts"
+import { setupRunWithEvoluDeps } from "../../runtime/node-evolu.ts"
 import { switchDocumentsOff } from "../legal-entity/legal-entity-actions.ts"
 import { saveMethodPolicy } from "../method-policy/method-policy-actions.ts"
 import { createRowId } from "../shared/evolu-utils.ts"
@@ -58,6 +60,7 @@ const createSale = async (
         firstSettlementValue: NonNegativeInteger(25_000),
       },
       deviceId,
+      documentNumber: "2026-A-000001",
     })
   )
   if (saleId === null) throw new Error("Expected a created sale.")
@@ -97,6 +100,7 @@ describe("eetPaymentsToReportQuery", () => {
           claims: [expect.objectContaining({ kind: "cashRegister" })],
           inputJson: null,
           hasDocument: 0,
+          documentNumber: null,
           paymentDeviceId: context.deviceId,
           cashReceivedAmount: 26_000,
           enabledAt: context.clock.date.now().getTime() - 1_000,
@@ -131,6 +135,7 @@ describe("eetPaymentsToReportQuery", () => {
       createEetSale({
         payment: { ...row, firstSettlementValue: row.amount },
         deviceId: context.deviceId,
+        documentNumber: "2026-A-000001",
       })
     )
 
@@ -202,6 +207,7 @@ describe("unconfirmedEetReversalsQuery", () => {
             saleId,
           },
           deviceId: context.deviceId,
+          sequenceNumber: "2026-A-000002",
         })
       )
       if (reversalId === null) throw new Error("Expected a reversal.")
@@ -250,6 +256,7 @@ describe("eetReversalByRefundIdQuery", () => {
             saleId,
           },
           deviceId: context.deviceId,
+          sequenceNumber: "2026-A-000002",
         })
       )
       if (reversalId === null) throw new Error("Expected a reversal.")
@@ -342,5 +349,48 @@ describe("eetCreationTriggerQuery", () => {
     expect(eetPolicySaved).toMatchObject({ policyChangeCount: 2 })
     expect(documentsOff).toMatchObject({ documentsIssuedFrom: null })
     expect(eetPolicySaved?.documentsIssuedFrom).not.toBeNull()
+  })
+
+  test("reads the latest reservation by its index, never walking the reservations", async () => {
+    await using setup = await setupRunWithEvoluDeps("memory")
+    await using evolu = await setup.run.ok(createTestAppEvolu())
+    await evolu.loadQuery(eetCreationTriggerQuery) // creates the schema
+    const parsed = sqliteQueryStringToSqliteQuery(
+      eetCreationTriggerQuery as never
+    )
+
+    const plan = setup.sqlite
+      .exec({ ...parsed, sql: `explain query plan ${parsed.sql}` as never })
+      .rows.map((row) => String(row.detail))
+
+    expect(
+      plan.filter((detail) => detail.includes("taxDocumentReservation"))
+    ).toEqual([
+      "SEARCH taxDocumentReservation USING COVERING INDEX taxDocumentReservation_createdAt",
+    ])
+  })
+
+  test("moves when a document's number is reserved, and the candidate carries that number", async () => {
+    await using context = await createEetTestContext({
+      documents: { policy: null },
+    })
+    await configureEet(context)
+    const paymentId = await createTestPayment(context)
+    await settleInCash(context, paymentId)
+    const trigger = async () =>
+      (await context.deps.evolu.loadQuery(eetCreationTriggerQuery))[0]
+    const before = await trigger()
+    const [waiting] = await context.deps.evolu.loadQuery(
+      eetPaymentsToReportQuery
+    )
+
+    await answerDocument(context, paymentId, { issue: "yes" })
+
+    expect(before).toMatchObject({ reservationCreatedAt: null })
+    expect((await trigger())?.reservationCreatedAt).not.toBeNull()
+    expect(waiting).toMatchObject({ id: paymentId, documentNumber: null })
+    expect(
+      await context.deps.evolu.loadQuery(eetPaymentsToReportQuery)
+    ).toMatchObject([{ id: paymentId, documentNumber: "2026-A-000001" }])
   })
 })

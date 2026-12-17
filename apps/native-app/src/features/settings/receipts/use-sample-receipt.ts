@@ -62,7 +62,11 @@ export function useSampleReceipt(options?: {
     })
     return sample === null
       ? null
-      : documentPrintRows(sample, null, documentImageOf(storedImage))
+      : documentPrintRows(
+          sample,
+          { type: "none" },
+          documentImageOf(storedImage)
+        )
   }, [
     legalEntity,
     establishment,

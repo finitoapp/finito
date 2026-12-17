@@ -1,6 +1,7 @@
 import { createIdFromString } from "@evolu/common"
 import { describe, expect, test } from "vitest"
 import type { DeviceId } from "../device/device-types.ts"
+import { EetSequenceNumberSchema } from "../eet/eet-types.ts"
 import {
   NumberingCodeIndex,
   NumberingPeriod,
@@ -12,6 +13,7 @@ import {
   defaultTaxDocumentNumberFormat,
   documentPeriod,
   formatDocumentNumber,
+  issuedDocumentId,
   type TaxDocumentNumberFormat,
 } from "./tax-document-number-utils.ts"
 
@@ -90,6 +92,24 @@ describe("formatDocumentNumber", () => {
   })
 })
 
+describe("formatDocumentNumber as EET's pořadové číslo", () => {
+  test("the longest number the format allows fits EET's 25 characters", () => {
+    // A daily series in the full year, the widest serial and the largest
+    // code a device takes (device/0001): EET is sent it as is (eet/0022).
+    const longest = formatDocumentNumber(
+      {
+        period: NumberingPeriod("2027-12-15"),
+        codeIndex: NumberingCodeIndex(9999),
+        serial: 999_999_999_999,
+      },
+      { serialNumberDigits: PositiveInteger(12), yearFormat: "default" }
+    )
+
+    expect(longest).toBe("20271215-NTO-999999999999")
+    expect(EetSequenceNumberSchema.safeParse(longest).success).toBe(true)
+  })
+})
+
 describe("createTaxDocumentId", () => {
   test("is one id per device, code, period and serial", () => {
     const id = (
@@ -117,5 +137,38 @@ describe("createTaxDocumentId", () => {
         id(till, codeA, "2027-01", 2),
       ]).size
     ).toBe(6)
+  })
+})
+
+describe("issuedDocumentId", () => {
+  test("is one id per issuing device and reservation, so two devices issuing under one reservation write two rows", () => {
+    const reservation = createTaxDocumentId({
+      deviceId: till,
+      codeIndex: codeA,
+      period: NumberingPeriod("2027"),
+      serial: 1,
+    })
+    const other = createTaxDocumentId({
+      deviceId: till,
+      codeIndex: codeA,
+      period: NumberingPeriod("2027"),
+      serial: 2,
+    })
+    const tills = issuedDocumentId({
+      deviceId: till,
+      reservationId: reservation,
+    })
+
+    expect(
+      issuedDocumentId({ deviceId: till, reservationId: reservation })
+    ).toBe(tills)
+    expect(
+      new Set([
+        tills,
+        reservation,
+        issuedDocumentId({ deviceId: phone, reservationId: reservation }),
+        issuedDocumentId({ deviceId: till, reservationId: other }),
+      ]).size
+    ).toBe(4)
   })
 })

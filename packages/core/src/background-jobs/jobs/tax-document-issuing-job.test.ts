@@ -100,7 +100,6 @@ import {
   issueTaxDocument,
   issueTaxDocumentHere,
   issueWithoutBuyer,
-  loadAccountDocumentFacts,
   loadDocumentsOverview,
   nameItems,
   replaceReceiptWithTaxDocument,
@@ -111,11 +110,16 @@ import { holdingsOf } from "../../modules/tax-document/tax-document-holding-util
 import type { ChosenGeneralItem } from "../../modules/tax-document/tax-document-line-utils.ts"
 import {
   createTaxDocumentId,
+  issuedDocumentId,
   type TaxDocumentNumberFormat,
 } from "../../modules/tax-document/tax-document-number-utils.ts"
 import {
   documentHintsToWriteQuery,
+  lastSerialsInPeriodQuery,
+  loadAccountDocumentFacts,
   paymentDocumentFactsQuery,
+  paymentReservationsQuery,
+  refundReservationsQuery,
   taxDocumentNumberSeriesQuery,
   taxDocumentsByPaymentIdQuery,
   taxDocumentTriggerQuery,
@@ -1635,7 +1639,7 @@ describe("tax document issuing job: the buyer above 10 000 Kč", () => {
     ).input
   }
 
-  test("the device where staff saves the buyer issues the document at once, with its own series number, and the till issues none", async () => {
+  test("the device where staff saves the buyer issues the document at once, under the number the till reserved, and the till issues none", async () => {
     await using context = await createEetTestContext()
     const { paymentId } = await settledAboveTheLimit(context)
     await runOn(context, context.deviceId, issueDueTaxDocuments())
@@ -1654,7 +1658,7 @@ describe("tax document issuing job: the buyer above 10 000 Kč", () => {
         deviceId: phone,
         content: {
           kind: "fullTaxDocument",
-          number: "2026-B-000001",
+          number: "2026-A-000001",
           buyer: firma,
           lines: [{ unitAmountWithoutVat: 1_024_793, ratePercentage: 2100 }],
         },
@@ -1974,6 +1978,7 @@ const documentsViewOf = async (
     ),
     salesOfPayment: [],
     reversalsOfPayment: [],
+    eetDue: false,
     seenDueAt: undefined,
   })
 }
@@ -5035,14 +5040,24 @@ describe("tax document issuing job: a tax document after a receipt without a buy
     const tabletsRow = (await rowsOf(context, paymentId)).find(
       (row) => row.id === tablets
     )
-    if (tabletsRow === undefined) throw new Error("No tax document.")
+    const tabletsContent =
+      tabletsRow === undefined
+        ? null
+        : readSaleDocumentContent(tabletsRow.contentJson)
+    if (tabletsRow === undefined || tabletsContent === null) {
+      throw new Error("No tax document.")
+    }
+    // Each replacement takes its own number as it is issued.
     const tills = await rowArrivesBySync(context, {
       paymentId,
       deviceId: context.deviceId,
       year: tabletsRow.year,
       serial: PositiveInteger(7),
       replacedDocumentId: receipt.id,
-      contentJson: tabletsRow.contentJson,
+      contentJson: z.encode(TaxDocumentContentJson, {
+        ...tabletsContent,
+        number: "2026-A-000007",
+      }),
     })
 
     expect(await marksOf(context)).toEqual(new Map([[paymentId, "two"]]))
@@ -5298,5 +5313,370 @@ describe("tax document issuing job: what waits is read by hints", () => {
     })
     expect(await toWrite()).toEqual([])
     expect(await waiting(context)).toEqual([])
+  }, 15_000)
+})
+
+describe("tax document issuing job: numbers reserved at the decision", () => {
+  const minutes = (count: number) => count * 60 * 1000
+  const firma = {
+    name: "Firma a.s.",
+    address: "Dlouhá 1, 110 00 Praha 1",
+    vatNumber: "CZ12345678",
+  }
+
+  const reservationsOf = (context: EetTestContext, paymentId: PaymentId) =>
+    context.deps.evolu.loadQuery(paymentReservationsQuery(paymentId))
+
+  const documentIdsOf = async (context: EetTestContext, paymentId: PaymentId) =>
+    (
+      await context.deps.evolu.loadQuery(
+        taxDocumentsByPaymentIdQuery(paymentId)
+      )
+    ).map(({ id }) => id)
+
+  /** 12 400 Kč a VAT payer took on the till, which waits for its buyer. */
+  const waitingForItsBuyer = async (context: EetTestContext) => {
+    await switchDocumentsOn(context, { vatPayer: true })
+    const { standard } = await createRates(context)
+    const paymentId = await createTestPayment(context, {
+      amount: 1_240_000,
+      generalItem: { name: "Alkoholické nápoje", taxRateId: standard },
+    })
+    await settleInCash(context, paymentId)
+    return { paymentId, standard }
+  }
+
+  test("the numbering screen shows a reserved serial as its code's last, before its document is issued", async () => {
+    await using context = await createEetTestContext()
+    const { paymentId } = await waitingForItsBuyer(context)
+    const period = NumberingPeriod("2026")
+    await expect(
+      context.deps.evolu.loadQuery(lastSerialsInPeriodQuery(period))
+    ).resolves.toMatchObject([{ codeIndex: 1, lastSerial: null }])
+
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+
+    expect(await documentIdsOf(context, paymentId)).toEqual([])
+    await expect(
+      context.deps.evolu.loadQuery(lastSerialsInPeriodQuery(period))
+    ).resolves.toMatchObject([{ codeIndex: 1, lastSerial: 1 }])
+  })
+
+  test("a document that waits for its buyer has its number reserved by its owner, and is issued later under that id and number, at the moment of its issue", async () => {
+    await using context = await createEetTestContext()
+    const { paymentId } = await waitingForItsBuyer(context)
+    const settledAt = context.clock.date.now().getTime()
+
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    const [reserved] = await reservationsOf(context, paymentId)
+    expect(await reservationsOf(context, paymentId)).toEqual([
+      {
+        id: expect.any(String),
+        deviceId: context.deviceId,
+        codeIndex: 1,
+        period: "2026",
+        serial: 1,
+        number: "2026-A-000001",
+        reservedAt: settledAt,
+        documentId: null,
+      },
+    ])
+    expect(await documentsOf(context, paymentId)).toEqual([])
+
+    context.clock.advance(minutes(90))
+    const issued = await runOn(
+      context,
+      context.deviceId,
+      giveBuyer({ paymentId, buyer: firma })
+    )
+
+    // The document's id is the issuing device's under the reservation
+    // (tax-document/0032).
+    const documentId =
+      reserved === undefined
+        ? null
+        : issuedDocumentId({
+            deviceId: context.deviceId,
+            reservationId: reserved.id,
+          })
+    expect(issued).toBe(documentId)
+    expect(await documentIdsOf(context, paymentId)).toEqual([documentId])
+    expect(await documentsOf(context, paymentId)).toMatchObject([
+      {
+        deviceId: context.deviceId,
+        serial: 1,
+        content: { number: "2026-A-000001", issuedAtTime: "15:30" },
+      },
+    ])
+    expect(await reservationsOf(context, paymentId)).toMatchObject([
+      { id: reserved?.id, documentId },
+    ])
+  }, 15_000)
+
+  test("a due document takes its number in the batch that issues it", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    const paymentId = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, paymentId)
+
+    const issued = await runOn(
+      context,
+      context.deviceId,
+      issueTaxDocument(paymentId)
+    )
+
+    expect(await reservationsOf(context, paymentId)).toMatchObject([
+      { number: "2026-A-000001", documentId: issued },
+    ])
+  }, 15_000)
+
+  test("no number is reserved for a payment whose document is undecided or declined", async () => {
+    await using context = await createEetTestContext({
+      documents: { policy: null },
+    })
+    const undecided = await createTestPayment(context, { amount: 6_500 })
+    const declined = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, undecided)
+    await settleInCash(context, declined)
+    await runOn(
+      context,
+      context.deviceId,
+      answerDocumentQuestion({ paymentId: declined, issue: "no" })
+    )
+
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+
+    expect(await reservationsOf(context, undecided)).toEqual([])
+    expect(await reservationsOf(context, declined)).toEqual([])
+  }, 15_000)
+
+  test("no number is reserved for a payment whose short first settlement covered only its tip", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    const paymentId = await createTestPayment(context, {
+      amount: 25_000,
+      tipAmount: 5_000,
+    })
+    await settleByTransfer(context, paymentId, {
+      amount: 3_000,
+      deviceId: context.deviceId,
+    })
+
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+
+    expect(await reservationsOf(context, paymentId)).toEqual([])
+    expect(await documentsOf(context, paymentId)).toEqual([])
+  }, 15_000)
+
+  test("a staff yes to a document that waits reserves its number in the answer's batch, from the answering device's series", async () => {
+    await using context = await createEetTestContext({
+      documents: { policy: null, vatPayer: true },
+    })
+    const { standard } = await createRates(context)
+    const paymentId = await createTestPayment(context, {
+      amount: 1_240_000,
+      generalItem: { name: "Alkoholické nápoje", taxRateId: standard },
+    })
+    await settleInCash(context, paymentId)
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    expect(await reservationsOf(context, paymentId)).toEqual([])
+
+    const issued = await runOn(
+      context,
+      phone,
+      answerDocumentQuestion({ paymentId, issue: "yes" })
+    )
+
+    expect(issued).toBeNull()
+    expect(await reservationsOf(context, paymentId)).toMatchObject([
+      { deviceId: phone, number: "2026-B-000001", documentId: null },
+    ])
+    expect(await documentsOf(context, paymentId)).toEqual([])
+  }, 15_000)
+
+  test("a reserved serial is never given again: a document issued after it takes the next one, and the reserved document keeps its own", async () => {
+    await using context = await createEetTestContext()
+    const { paymentId: waiting, standard } = await waitingForItsBuyer(context)
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    const small = await createTestPayment(context, {
+      amount: 6_500,
+      generalItem: { name: "Alkoholické nápoje", taxRateId: standard },
+    })
+    await settleInCash(context, small)
+
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    await runOn(
+      context,
+      context.deviceId,
+      giveBuyer({ paymentId: waiting, buyer: firma })
+    )
+
+    expect(await documentsOf(context, small)).toMatchObject([
+      { serial: 2, content: { number: "2026-A-000002" } },
+    ])
+    expect(await documentsOf(context, waiting)).toMatchObject([
+      { serial: 1, content: { number: "2026-A-000001" } },
+    ])
+  }, 15_000)
+
+  test("a press on another device issues under the number the owner reserved, and one with no reservation reserves from the pressing device's series", async () => {
+    await using context = await createEetTestContext()
+    const billId = await billWithLinesWithoutRate(context, [
+      { name: "Dovoz", amount: 5_000 },
+    ])
+    await switchDocumentsOn(context, { vatPayer: true })
+    const { standard } = await createRates(context)
+    const reserved = await settledOnTheTill(context, billId, 5_000)
+    // The till reserves the number of the document that waits for a rate;
+    // the rate then arrives naming a tablet that never issues it.
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    await inputArrivesBySync(
+      context,
+      reserved,
+      z.encode(TaxDocumentInputJson, {
+        deviceId: tablet,
+        givenAt: context.clock.date.now().getTime(),
+        lineRates: await ratesFor(context, reserved, () => standard),
+      })
+    )
+    // A payment no device ever reserved: the CLI created it.
+    const unreserved = await createTestPayment(context, {
+      deviceId: null,
+      amount: 6_500,
+      generalItem: { name: "Alkoholické nápoje", taxRateId: standard },
+    })
+    await settleByTransfer(context, unreserved, {
+      amount: 6_500,
+      deviceId: null,
+    })
+    const phoneSaw = createSeenDueDocumentsStore()
+    await runOn(context, phone, issueDueTaxDocuments(), phoneSaw)
+    context.clock.advance(minutes(11))
+
+    await runOn(context, phone, issueTaxDocumentHere(reserved), phoneSaw)
+    await runOn(context, phone, issueTaxDocumentHere(unreserved), phoneSaw)
+
+    expect(await documentsOf(context, reserved)).toMatchObject([
+      { deviceId: phone, content: { number: "2026-A-000001" } },
+    ])
+    expect(await documentsOf(context, unreserved)).toMatchObject([
+      { deviceId: phone, content: { number: "2026-B-000001" } },
+    ])
+    expect(await reservationsOf(context, unreserved)).toMatchObject([
+      { deviceId: phone, number: "2026-B-000001" },
+    ])
+  }, 15_000)
+
+  test("a refund's corrective document takes its number in the batch that issues it, keyed by the refund", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    const paymentId = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, paymentId)
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    await using run = testCreateRun(context.deps)
+    const refundId = await run.orThrow(
+      refundPayment({
+        paymentId,
+        method: "cashRegister",
+        deviceId: context.deviceId,
+        amount: NonNegativeInteger(1_000),
+      })
+    )
+
+    const corrected = await runOn(
+      context,
+      context.deviceId,
+      issueCorrectiveDocument(refundId)
+    )
+
+    expect(
+      await context.deps.evolu.loadQuery(refundReservationsQuery(refundId))
+    ).toMatchObject([{ number: "2026-A-000002", documentId: corrected }])
+    expect(await reservationsOf(context, paymentId)).toHaveLength(1)
+  }, 15_000)
+})
+
+describe("tax document issuing job: one number issued twice", () => {
+  test("a press on another device issues under the owner's reservation a row of its own, so a document another device issued under that number, cut off from it, stays beside it, and only the later is offered for cancelling", async () => {
+    await using context = await createEetTestContext()
+    const billId = await billWithLinesWithoutRate(context, [
+      { name: "Dovoz", amount: 5_000 },
+    ])
+    await switchDocumentsOn(context, { vatPayer: true })
+    const { standard } = await createRates(context)
+    const paymentId = await settledOnTheTill(context, billId, 5_000)
+    // The till reserves the number of the document that waits for a rate;
+    // the rate then arrives naming the tablet as the document's owner.
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    const [reservation] = await context.deps.evolu.loadQuery(
+      paymentReservationsQuery(paymentId)
+    )
+    if (reservation === undefined) throw new Error("No reservation.")
+    await inputArrivesBySync(
+      context,
+      paymentId,
+      z.encode(TaxDocumentInputJson, {
+        deviceId: tablet,
+        givenAt: context.clock.date.now().getTime(),
+        lineRates: await ratesFor(context, paymentId, () => standard),
+      })
+    )
+    const phoneSaw = createSeenDueDocumentsStore()
+    await runOn(context, phone, issueDueTaxDocuments(), phoneSaw)
+    context.clock.advance(11 * 60 * 1000)
+
+    const phones = await runOn(
+      context,
+      phone,
+      issueTaxDocumentHere(paymentId),
+      phoneSaw
+    )
+    const phonesRow = await issuedRowOf(context, paymentId)
+    // The tablet issued it too, under the same reservation, before the
+    // phone's document reached it.
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    const tablets = issuedDocumentId({
+      deviceId: tablet,
+      reservationId: reservation.id,
+    })
+    await runMutationWithCompletion((options) => {
+      context.deps.evolu.upsert(
+        "taxDocument",
+        {
+          id: tablets,
+          paymentId,
+          deviceId: tablet,
+          year: phonesRow.year,
+          serial: phonesRow.serial,
+          codeIndex: reservation.codeIndex,
+          period: reservation.period,
+          contentJson: phonesRow.contentJson,
+        },
+        { ...options, owner: context.deps.evoluOwner }
+      )
+    })
+
+    expect(phones).toBe(
+      issuedDocumentId({ deviceId: phone, reservationId: reservation.id })
+    )
+    expect(await documentsOf(context, paymentId)).toMatchObject([
+      { deviceId: phone, content: { number: "2026-A-000001" } },
+      { deviceId: tablet, content: { number: "2026-A-000001" } },
+    ])
+    const both = await documentsViewOf(context, paymentId)
+    expect(both).toMatchObject({ standingDocuments: 2 })
+    expect(
+      both.type === "issued"
+        ? both.documents
+            .filter((document) => document.isCancellable)
+            .map((document) => document.id)
+        : []
+    ).toEqual([tablets])
+
+    await runOn(context, context.deviceId, cancelSurplusDocument(tablets))
+
+    expect(await documentsViewOf(context, paymentId)).toMatchObject({
+      standingDocuments: 1,
+    })
   }, 15_000)
 })

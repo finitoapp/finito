@@ -6,6 +6,7 @@ import {
   pressBehindPermission,
 } from "@payky/app-shared/payment-documents"
 import { askTaxRateAtom } from "@payky/app-shared/tax-rate-prompt"
+import { useEetSending } from "@payky/app-shared/use-eet-sending"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import {
   cancelSurplusDocument,
@@ -376,7 +377,8 @@ export function IssuedDocumentText({
   readonly footerAction?: "print" | "handOut"
 }) {
   const { t } = useTranslation()
-  const text = documentText(issued.content, issued.eetCode)
+  const text = documentText(issued.content, issued.eet)
+  const sending = useEetSending(issued)
 
   return (
     <YStack gap={12} testID={`document-${issued.content.number}`}>
@@ -499,7 +501,7 @@ export function IssuedDocumentText({
           text.total,
           ...text.belowTotal,
           ...(text.method === null ? [] : [text.method]),
-          ...(text.eetCode === null ? [] : [text.eetCode]),
+          ...(text.eet === null ? [] : [text.eet]),
         ].map((row) => (
           <DetailRow key={row.label} label={row.label} value={row.value} />
         ))}
@@ -512,7 +514,12 @@ export function IssuedDocumentText({
       {documentPrint === null || footerAction === "print" ? null : (
         <Button
           variant="outline"
-          label={t("paymentDetail.taxDocument.print")}
+          label={t(
+            sending
+              ? "paymentDetail.taxDocument.sendingToEet"
+              : "paymentDetail.taxDocument.print"
+          )}
+          disabled={sending}
           pending={documentPrint.isPrinting}
           onPress={() => void documentPrint.print(issued)}
         />

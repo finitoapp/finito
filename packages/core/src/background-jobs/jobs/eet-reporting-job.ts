@@ -37,7 +37,16 @@ import {
 } from "../../modules/eet/eet-utils.ts"
 import { legalEntityQuery } from "../../modules/legal-entity/legal-entity-queries.ts"
 import { methodPolicyChangesQuery } from "../../modules/method-policy/method-policy-queries.ts"
+import type { RefundId } from "../../modules/refund/refund-types.ts"
 import type { EvoluDep } from "../../modules/shared/evolu-deps.ts"
+import {
+  deriveRefundCorrectionState,
+  toRefundCorrectionFacts,
+} from "../../modules/tax-document/tax-document-correction-utils.ts"
+import {
+  paymentDocumentFollowsInApp,
+  refundCorrectionFactsQuery,
+} from "../../modules/tax-document/tax-document-queries.ts"
 import {
   paymentDocumentDecision,
   readDocumentInput,
@@ -234,7 +243,11 @@ class EetReporting {
         // A candidate has no sale yet (`eetPaymentsToReportQuery`).
         eetReported: false,
       })
+      // The sale's pořadové číslo is its document's number, reserved once
+      // the decision is known and the payment counts as paid; until then it
+      // waits (eet/0022).
       if (
+        payment.documentNumber === null ||
         !eetReportsPayment({
           document,
           hasDocument: payment.hasDocument === sqliteTrue,
@@ -269,6 +282,7 @@ class EetReporting {
             }),
           },
           deviceId: recordingDeviceId,
+          documentNumber: payment.documentNumber,
         })
       )
       if (saleId !== null) {
@@ -296,8 +310,10 @@ class EetReporting {
           continue
         }
       }
+      const sequenceNumber = await this.reversalSequenceNumber(refund)
+      if (sequenceNumber === null) continue
       const reversalId = await this.run.ok(
-        createEetReversal({ refund, deviceId: refund.deviceId })
+        createEetReversal({ refund, deviceId: refund.deviceId, sequenceNumber })
       )
       if (reversalId !== null) {
         this.run.deps.console.info("Created EET reversal.", {
@@ -306,6 +322,50 @@ class EetReporting {
         })
       }
     }
+  }
+
+  /**
+   * A reversal's pořadové číslo (eet/0022): the number of the refund's
+   * corrective document, `null` while one will follow and is not reserved
+   * yet: while the correction is due, or while the payment's document, whose
+   * number is reserved, is not issued yet but the app will issue it, and the
+   * refund issues corrections.
+   * A refund that no corrective document will follow, and one of a sale
+   * numbered before documents numbered EET, keep the refund's id.
+   */
+  private async reversalSequenceNumber({
+    id,
+    documentNumber,
+    saleDocumentNumber,
+  }: {
+    readonly id: RefundId
+    readonly documentNumber: string | null
+    readonly saleDocumentNumber: string | null
+  }): Promise<string | null> {
+    if (documentNumber !== null) return documentNumber
+    if (saleDocumentNumber === null) return id
+    const [row] = await this.run.deps.evolu.loadQuery(
+      refundCorrectionFactsQuery(id)
+    )
+    if (row === undefined) return id
+    const facts = toRefundCorrectionFacts(row)
+    // The payment's document decides whether the refund corrects anything
+    // only once it is issued, so its reversal waits for it.
+    const awaitsSaleDocument =
+      facts.refund.issuesCorrection &&
+      (await this.run.ok(paymentDocumentFollowsInApp(facts.refund.paymentId)))
+    // ponytail: a refund no corrective document of the app follows (one
+    // that corrects nothing, one an older app recorded that only staff's
+    // press corrects, one of a payment whose document is issued outside the
+    // app) is reversed under the refund's id, and a corrective document
+    // issued later by that press carries a number of its own. A payment
+    // document that waits on staff for good keeps its refunds' reversals
+    // waiting too. Reserve a number for such refunds if the tax office asks
+    // for every reversal to name a document.
+    return awaitsSaleDocument ||
+      deriveRefundCorrectionState(facts).type === "due"
+      ? null
+      : id
   }
 
   private async deliverSales(): Promise<void> {

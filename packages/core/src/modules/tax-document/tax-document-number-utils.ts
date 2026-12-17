@@ -78,3 +78,18 @@ export const createTaxDocumentId = (document: {
   createIdFromString<"TaxDocument">(
     `taxDocument:${document.deviceId}:${document.codeIndex}:${document.period}:${document.serial}`
   )
+
+/**
+ * A document's id (tax-document/0032): the device that issues it and the
+ * reservation it is issued under, so two devices that each issue one
+ * payment's document under one reservation, cut off from each other, write
+ * two rows with one number, and last write wins erases neither.
+ */
+export const issuedDocumentId = ({
+  deviceId,
+  reservationId,
+}: {
+  readonly deviceId: DeviceId
+  readonly reservationId: TaxDocumentId
+}): TaxDocumentId =>
+  createIdFromString<"TaxDocument">(`taxDocument:${deviceId}:${reservationId}`)

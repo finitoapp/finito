@@ -1,4 +1,7 @@
-import { paymentDocumentNotices } from "@payky/app-shared/payment-documents"
+import {
+  paymentDocumentNotices,
+  paymentEetDue,
+} from "@payky/app-shared/payment-documents"
 import { useNow } from "@payky/app-shared/use-now"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
 import { devicesQuery } from "@payky/core/modules/device/device-queries"
@@ -13,6 +16,7 @@ import { methodPolicyChangesQuery } from "@payky/core/modules/method-policy/meth
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import {
   paymentDocumentFactsQuery,
+  paymentReservedNumberQuery,
   taxDocumentsByPaymentIdQuery,
 } from "@payky/core/modules/tax-document/tax-document-queries"
 import {
@@ -39,7 +43,7 @@ const noDocuments: PaymentDocumentsView = { type: "none" }
 
 /**
  * A payment's documents, their notices and the question it leaves open
- * (`documentQuestionOf`), from one read of `paymentDocumentQuestionQueries`
+ * (`documentQuestionOf`), from one read of `paymentDocumentsQueries`
  * and one set of document facts, so a screen showing both reads them once.
  */
 export function usePaymentDocuments(paymentId: PaymentId): {
@@ -47,12 +51,15 @@ export function usePaymentDocuments(paymentId: PaymentId): {
   readonly notices: ReadonlyArray<string>
   readonly offersIssueHere: boolean
   readonly question: DocumentQuestion | null
+  /** Whether EET is to report the payment (`paymentEetDue`). */
+  readonly eetDue: boolean
 } {
   const { t } = useTranslation()
   const locale = useLocale()
   const account = useAtomValue(accountAtom)
   const documents = useEvoluQuery(taxDocumentsByPaymentIdQuery(paymentId)).data
   const [payment] = useEvoluQuery(paymentDocumentFactsQuery(paymentId)).data
+  const [reserved] = useEvoluQuery(paymentReservedNumberQuery(paymentId)).data
   const salesOfPayment = useEvoluQuery(eetSalesByPaymentIdQuery(paymentId)).data
   const reversalsOfPayment = useEvoluQuery(
     eetReversalsByPaymentIdQuery(paymentId)
@@ -79,6 +86,11 @@ export function usePaymentDocuments(paymentId: PaymentId): {
           settings,
           taxRates,
         })
+  const eetFacts =
+    eet === undefined
+      ? undefined
+      : { enabledAt: eet.enabledAt, policies: eetPolicies }
+  const eetDue = facts !== null && paymentEetDue(facts, eetFacts)
   const view =
     facts === null
       ? noDocuments
@@ -87,6 +99,7 @@ export function usePaymentDocuments(paymentId: PaymentId): {
           facts,
           salesOfPayment,
           reversalsOfPayment,
+          eetDue,
           seenDueAt: seenDue.get(paymentId),
         })
   const owed = owedDocument(view)
@@ -95,6 +108,7 @@ export function usePaymentDocuments(paymentId: PaymentId): {
     view,
     notices: paymentDocumentNotices({
       view,
+      reservedNumber: reserved?.number ?? null,
       now,
       thisDevice: account.device.id,
       deviceNames: new Map(devices.map((device) => [device.id, device.name])),
@@ -111,12 +125,10 @@ export function usePaymentDocuments(paymentId: PaymentId): {
             document: paymentDocumentDecision(facts),
             hasDocument: view.type === "issued",
             firstClaimedAt: facts.claims[0]?.claimedAt ?? null,
-            eet:
-              eet === undefined
-                ? undefined
-                : { enabledAt: eet.enabledAt, policies: eetPolicies },
+            eet: eetFacts,
             eetAnswer: facts.input?.eet,
             hasEetSale: salesOfPayment.some((sale) => sale.extraFrom === null),
           }),
+    eetDue,
   }
 }

@@ -52,6 +52,7 @@ const deliverSale = async (
         firstSettlementValue: NonNegativeInteger(25_000),
       },
       deviceId: context.deviceId,
+      documentNumber: "2026-A-000001",
     })
   )
   if (saleId === null) throw new Error("Expected a created sale.")

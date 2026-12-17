@@ -20,7 +20,7 @@ import type {
   TaxDocumentContent,
   TaxDocumentKind,
 } from "./tax-document-types.ts"
-import { isCorrectiveDocument } from "./tax-document-utils.ts"
+import { type DocumentEet, isCorrectiveDocument } from "./tax-document-utils.ts"
 
 const saleHeading = "Doklad o zaplacení"
 
@@ -153,7 +153,12 @@ export interface DocumentText {
   readonly total: DocumentTextRow
   readonly belowTotal: ReadonlyArray<DocumentTextRow>
   readonly method: DocumentTextRow | null
-  readonly eetCode: DocumentTextRow | null
+  /**
+   * "EET POK" with the code once EET confirmed the document, "EET" with
+   * "čeká na potvrzení" until then (eet/0023), `null` when EET does not
+   * report it.
+   */
+  readonly eet: DocumentTextRow | null
   /** The merchant's own lines that end the document (tax-document/0025). */
   readonly footer: ReadonlyArray<string>
 }
@@ -305,9 +310,21 @@ const correctionText = (document: CorrectiveDocumentContent): KindText => {
   }
 }
 
+const eetRow = (eet: DocumentEet): DocumentTextRow | null => {
+  switch (eet.type) {
+    case "none":
+      return null
+    case "confirmed":
+      return { label: "EET POK", value: eet.pok }
+    case "sending":
+    case "waiting":
+      return { label: "EET", value: "čeká na potvrzení" }
+  }
+}
+
 export const documentText = (
   document: TaxDocumentContent,
-  eetCode: string | null
+  eet: DocumentEet
 ): DocumentText => ({
   taxStatus:
     document.seller.vatNumber === null ? null : taxStatuses[document.kind],
@@ -318,7 +335,7 @@ export const documentText = (
   ...(isCorrectiveDocument(document)
     ? correctionText(document)
     : saleText(document)),
-  eetCode: eetCode === null ? null : { label: "EET POK", value: eetCode },
+  eet: eetRow(eet),
   footer:
     document.footer === undefined
       ? []

@@ -5,13 +5,17 @@ import {
   testDocumentContent,
   testNonPayerDocumentContent,
 } from "../../testing/tax-documents.ts"
+import { TimestampMs } from "../shared/schema.ts"
 import { documentText } from "./tax-document-text.ts"
 import type { TaxDocumentContent } from "./tax-document-types.ts"
 
 const espressoAndCroissants = testDocumentContent()
 
 const text = (document: TaxDocumentContent, eetCode: string | null = null) =>
-  documentText(document, eetCode)
+  documentText(
+    document,
+    eetCode === null ? { type: "none" } : { type: "confirmed", pok: eetCode }
+  )
 
 describe("documentText", () => {
   test("reads a VAT payer's document in Czech, every amount in crowns with haléře", () => {
@@ -65,7 +69,7 @@ describe("documentText", () => {
       total: { label: "Celkem", value: "155,00 Kč" },
       belowTotal: [{ label: "Zaplaceno", value: "155,00 Kč" }],
       method: { label: "Platba", value: "kartou" },
-      eetCode: null,
+      eet: null,
       footer: [],
     })
   })
@@ -246,9 +250,21 @@ describe("documentText", () => {
       text({ ...espressoAndCroissants, paymentMethod: "bitcoin" }, "abc-123")
     ).toMatchObject({
       method: { label: "Platba", value: "bitcoinem" },
-      eetCode: { label: "EET POK", value: "abc-123" },
+      eet: { label: "EET POK", value: "abc-123" },
     })
   })
+  test("says EET is waiting for its confirmation while the document is sent or EET is out", () => {
+    for (const eet of [
+      { type: "sending", printableAt: TimestampMs(10_000) },
+      { type: "waiting" },
+    ] as const) {
+      expect(documentText(espressoAndCroissants, eet).eet).toEqual({
+        label: "EET",
+        value: "čeká na potvrzení",
+      })
+    }
+  })
+
   test("ends a sale and a corrective document with the footer each was issued with, a line each", () => {
     const footer = "Děkujeme za návštěvu!\n\n Wi-Fi: lipa-host "
     const lines = ["Děkujeme za návštěvu!", "", "Wi-Fi: lipa-host"]
@@ -289,7 +305,7 @@ describe("documentText", () => {
       total: { label: "Rozdíl celkem", value: "-45,00 Kč" },
       belowTotal: [],
       method: { label: "Vráceno", value: "hotově" },
-      eetCode: { label: "EET POK", value: "pok-of-the-reversal" },
+      eet: { label: "EET POK", value: "pok-of-the-reversal" },
     })
   })
 

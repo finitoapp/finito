@@ -12,9 +12,13 @@ import { separatorLine } from "@payky/core/integrations/escpos/escpos-encoder"
 import { saveDocumentImage } from "@payky/core/modules/legal-entity/legal-entity-actions"
 import type { EvoluDep } from "@payky/core/modules/shared/evolu-deps"
 import type { PrintRaster } from "@payky/core/modules/shared/print-raster"
+import { TimestampMs } from "@payky/core/modules/shared/schema"
 import { documentPrintRows } from "@payky/core/modules/tax-document/tax-document-print-rows"
 import type { TaxDocumentContent } from "@payky/core/modules/tax-document/tax-document-types"
-import type { IssuedDocument } from "@payky/core/modules/tax-document/tax-document-utils"
+import type {
+  DocumentEet,
+  IssuedDocument,
+} from "@payky/core/modules/tax-document/tax-document-utils"
 import { createInProcessLockManager } from "@payky/core/runtime/in-process-lock-manager"
 import { createEvoluTest } from "@payky/core/testing/evolu"
 import { evoluTestDeps } from "@payky/core/testing/evolu-deps"
@@ -49,7 +53,10 @@ vi.mock("@/hooks/use-translation.ts", () => ({
 
 const printLabel = "paymentDetail.taxDocument.printInBrowser"
 const shownLabel = "the rest of the document"
-const eetCode = "b3a09b52-7c87-4014-a496-4c7a53cf9125-03"
+const confirmed: DocumentEet = {
+  type: "confirmed",
+  pok: "b3a09b52-7c87-4014-a496-4c7a53cf9125-03",
+}
 
 const logo: PrintRaster = {
   width: 96,
@@ -61,7 +68,7 @@ const issued = (content: TaxDocumentContent): IssuedDocument => ({
   id: createIdFromString<"TaxDocument">("document"),
   deviceId: createIdFromString<"Device">("till"),
   content,
-  eetCode,
+  eet: confirmed,
 })
 
 interface Printed {
@@ -82,7 +89,7 @@ const printerRows = (
   content: TaxDocumentContent,
   image: PrintRaster | null
 ): ReadonlyArray<string> =>
-  documentPrintRows(content, eetCode, image).map((row) => {
+  documentPrintRows(content, confirmed, image).map((row) => {
     if (row.type === "image") return "[image]"
     return row.type === "separator" ? separatorLine.text : row.text
   })
@@ -243,5 +250,29 @@ describe("DocumentPrintoutButton", () => {
 
     expect(printButton()).toBeUndefined()
     expect(container.querySelector("button")).toBeNull()
+  })
+
+  test("holds the print while the document is sent to EET, and offers it by itself at the deadline, printing EET: čeká na potvrzení", async () => {
+    await using testEvolu = await createEvoluTest()
+    const content = testDocumentContent()
+    await show(testEvolu.evolu, {
+      ...issued(content),
+      eet: { type: "sending", printableAt: TimestampMs(Date.now() + 2_000) },
+    })
+
+    const held = container.querySelector("button")
+    expect(held?.textContent).toBe("paymentDetail.taxDocument.sendingToEet")
+    expect(held?.disabled).toBe(true)
+    expect(printButton()).toBeUndefined()
+
+    await vi.waitFor(() => expect(printButton()?.disabled).toBe(false), {
+      timeout: 5_000,
+    })
+    const print = await pressPrint()
+
+    expect(print.rows.map(asPrinted).slice(-2)).toEqual([
+      separatorLine.text,
+      "EET: čeká na potvrzení",
+    ])
   })
 })
