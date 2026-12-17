@@ -16,6 +16,7 @@ import {
   createEetSaleId,
   deriveEetAttemptState,
   deriveEetCertificateExpiry,
+  deriveEetReversalAmount,
   deriveEetSaleStatus,
   deriveEetSetupStep,
   eetBase64ToBytes,
@@ -811,5 +812,81 @@ describe("deriveEetAttemptState", () => {
     },
   ] as const)("reads $name as $expected", ({ row, expected }) => {
     expect(deriveEetAttemptState(row)).toBe(expected)
+  })
+})
+
+describe("deriveEetReversalAmount", () => {
+  /** A 250.00 payment settled twice: reported once, the second unreported. */
+  const settledTwice = {
+    isTip: false,
+    reportedAmount: 25_000,
+    reversedAmount: 0,
+    goodsReceivedAmount: 50_000,
+    goodsReportedAmount: 25_000,
+    goodsReversedAmount: 0,
+  }
+
+  test("reverses nothing for a refund of the money no sale reported", () => {
+    expect(
+      deriveEetReversalAmount({
+        ...settledTwice,
+        reversibleAmount: 25_000,
+        goodsRefundedAmount: 25_000,
+      })
+    ).toBe(0)
+  })
+
+  test("reverses what a refund returns beyond the unreported money", () => {
+    expect(
+      deriveEetReversalAmount({
+        ...settledTwice,
+        reversibleAmount: 50_000,
+        goodsRefundedAmount: 50_000,
+      })
+    ).toBe(25_000)
+  })
+
+  test("reverses a second refund once the first used up the unreported money", () => {
+    expect(
+      deriveEetReversalAmount({
+        ...settledTwice,
+        reversibleAmount: 10_000,
+        goodsRefundedAmount: 35_000,
+      })
+    ).toBe(10_000)
+  })
+
+  test("leaves to a later refund what an earlier one's reversal took", () => {
+    expect(
+      deriveEetReversalAmount({
+        ...settledTwice,
+        reversedAmount: 10_000,
+        goodsReversedAmount: 10_000,
+        reversibleAmount: 25_000,
+        goodsRefundedAmount: 50_000,
+      })
+    ).toBe(15_000)
+  })
+
+  test("reverses a refund of a payment reported in full as before", () => {
+    expect(
+      deriveEetReversalAmount({
+        ...settledTwice,
+        goodsReceivedAmount: 25_000,
+        reversibleAmount: 5_000,
+        goodsRefundedAmount: 5_000,
+      })
+    ).toBe(5_000)
+  })
+
+  test("leaves a tip refund to the reported tip alone", () => {
+    expect(
+      deriveEetReversalAmount({
+        ...settledTwice,
+        isTip: true,
+        reversibleAmount: 2_000,
+        goodsRefundedAmount: 0,
+      })
+    ).toBe(2_000)
   })
 })

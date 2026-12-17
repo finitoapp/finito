@@ -22,8 +22,9 @@ decided on 2026-12-16 that extra money gets no document and no EET report.
 - Extra money sales already recorded stay: they are delivered until
   confirmed, shown and counted as before.
 - A refund is still reversed up to what the payment's sales reported,
-  extra money sales included (`eet/0011`), so a refund of money no sale
-  reported reverses only what was reported.
+  extra money sales included (`eet/0011`). A refund of goods first returns
+  the money no sale reported, so returning it reverses nothing
+  (`eet/0024`).
 
 ## Alternatives considered
 

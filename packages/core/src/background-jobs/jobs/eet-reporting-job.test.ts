@@ -1683,6 +1683,31 @@ describe("eet reporting job: reversals of extra money", () => {
     expect(job.errors).toEqual([])
   })
 
+  test("returning the second payment of a payment settled twice reverses nothing, and returning the rest reverses the sale", async () => {
+    await using context = await createEetTestContext({ documents: {} })
+    await configureEet(context)
+    await using job = await startJob(context)
+    const paymentId = await createTestPayment(context)
+    await settleTwice(context, paymentId)
+    await expect
+      .poll(() => salesOf(context, paymentId))
+      .toMatchObject([{ amount: 25_000, pok: expect.any(String) }])
+
+    await refundInCash(context, { paymentId, amount: 25_000 })
+    await settleLater(100)
+    await expect(reversalsOf(context, paymentId)).resolves.toEqual([])
+
+    context.clock.advance(1_000)
+    await refundInCash(context, { paymentId, amount: 25_000 })
+    await expect
+      .poll(() => reversalsOf(context, paymentId))
+      .toMatchObject([{ amount: 25_000, pok: expect.any(String) }])
+    expect(
+      context.responder.requests.map(({ data }) => data.celk_trzba)
+    ).toEqual(["250.00", "-250.00"])
+    expect(job.errors).toEqual([])
+  })
+
   test("sends the reversal only once the extra sale is confirmed", async () => {
     await using context = await createEetTestContext({ documents: {} })
     await configureEet(context)
@@ -2310,6 +2335,12 @@ describe("eet reporting job: the document's number", () => {
     await expect
       .poll(() => saleOf(context, paymentId))
       .toMatchObject([{ pok: expect.any(String) }])
+    // Only money above the goods that a sale reported is reversed
+    // (eet/0024): here an earlier version's extra money sale.
+    await recordEarlierExtraSale(context, paymentId, { amount: 5_000 })
+    await expect
+      .poll(() => salesOf(context, paymentId))
+      .toMatchObject([{ pok: expect.any(String) }, { pok: expect.any(String) }])
 
     const refundId = await refundInCash(context, { paymentId, amount: 5_000 })
 

@@ -25,10 +25,13 @@ import type { AccountTransactionId } from "../account-transaction/account-transa
 import type { BillId } from "../bill/bill-types.ts"
 import type { DeviceId } from "../device/device-types.ts"
 import { deriveReceivedTipAmount } from "../payment/payment-cash-utils.ts"
+import { paymentDetailQuery } from "../payment/payment-queries.ts"
 import { calculatePaymentBaseAmount } from "../payment/payment-tip-utils.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
+import { activeClaimedTransactionsByPaymentIdQuery } from "../reconciliation-claim/reconciliation-claim-queries.ts"
 import type { RefundId } from "../refund/refund-types.ts"
-import { isTipRefund } from "../refund/refund-utils.ts"
+import { deriveRefundableAmount, isTipRefund } from "../refund/refund-utils.ts"
+import { calculatePaymentExcess } from "../shared/claimed-amount.ts"
 import type { EvoluDep } from "../shared/evolu-deps.ts"
 import {
   removeUndefinedValues,
@@ -46,6 +49,7 @@ import {
 } from "../shared/schema.ts"
 import { submitEetAttempt } from "./eet-attempt-actions.ts"
 import {
+  eetRefundsOfPaymentQuery,
   eetReversalByIdQuery,
   eetReversalsByPaymentIdQuery,
   eetSaleByIdQuery,
@@ -69,6 +73,7 @@ import {
   createEetCertificateId,
   createEetReversalId,
   createEetSaleId,
+  deriveEetReversalAmount,
   deriveEetReversibleRefundAmount,
   EetWarningsJson,
   eetBase64ToBytes,
@@ -784,16 +789,65 @@ export const createEetReversal =
     const sales = await evolu.loadQuery(
       eetSalesByPaymentIdQuery(refund.paymentId)
     )
-    const reportedAmount = sales
-      .filter(({ unsupportedReason }) => unsupportedReason === null)
-      .reduce((sum, paymentSale) => sum + paymentSale.amount, 0)
+    const supportedSales = sales.filter(
+      ({ unsupportedReason }) => unsupportedReason === null
+    )
+    const reportedAmount = supportedSales.reduce(
+      (sum, paymentSale) => sum + paymentSale.amount,
+      0
+    )
+    const reportedTipAmount = supportedSales.reduce(
+      (sum, paymentSale) => sum + (paymentSale.reportedTipAmount ?? 0),
+      0
+    )
     const reversibleAmount = deriveEetReversibleRefundAmount({
       amount: refund.amount,
       cashHandedAmount: refund.cashHandedAmount,
       isTip: isTipRefund(refund),
       reportedTipAmount: sale.reportedTipAmount,
     })
-    const amount = Math.min(reversibleAmount, reportedAmount - reversedAmount)
+    const [[payment], claims, refunds] = await Promise.all([
+      evolu.loadQuery(paymentDetailQuery(refund.paymentId)),
+      evolu.loadQuery(
+        activeClaimedTransactionsByPaymentIdQuery(refund.paymentId)
+      ),
+      evolu.loadQuery(eetRefundsOfPaymentQuery(refund.paymentId)),
+    ])
+    const goodsReportedAmount = reportedAmount - reportedTipAmount
+    const otherGoodsRefunds = refunds.filter(
+      (other) => other.id !== refund.id && !isTipRefund(other)
+    )
+    const otherGoodsRefundIds = new Set(otherGoodsRefunds.map(({ id }) => id))
+    const amount = deriveEetReversalAmount({
+      reversibleAmount,
+      isTip: isTipRefund(refund),
+      reportedAmount,
+      reversedAmount,
+      // A payment this device cannot read yet counts as reported in full.
+      goodsReceivedAmount:
+        payment === undefined
+          ? goodsReportedAmount
+          : deriveRefundableAmount({
+              ...payment,
+              excess: calculatePaymentExcess({
+                claims,
+                amount: payment.amount,
+              }),
+            }),
+      goodsReportedAmount,
+      goodsRefundedAmount: otherGoodsRefunds.reduce<number>(
+        (sum, other) => sum + (other.cashHandedAmount ?? other.amount),
+        reversibleAmount
+      ),
+      goodsReversedAmount: reversals
+        .filter(
+          (reversal) =>
+            reversal.unsupportedReason === null &&
+            reversal.refundId !== null &&
+            otherGoodsRefundIds.has(reversal.refundId)
+        )
+        .reduce((sum, reversal) => sum + reversal.amount, 0),
+    })
     if (amount <= 0) return ok(null)
 
     const settings = await loadEetSettings(evolu)
