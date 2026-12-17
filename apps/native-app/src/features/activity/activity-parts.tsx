@@ -11,8 +11,8 @@ import { ListSkeleton } from "../../components/list-skeleton.tsx"
 import {
   screenPadding,
   screenPaddingX,
+  useFixedHeaderInset,
   useScreenScroll,
-  useScrollAwayHeaderInset,
 } from "../../components/screen.tsx"
 import { Badge } from "../../components/ui/badge.tsx"
 import { Icon } from "../../components/ui/icon.tsx"
@@ -620,9 +620,9 @@ interface DayItem {
  * day's tab and card with stable keys, so live updates move rows instead of
  * remounting the list; a day's tab sticks at the top while its day scrolls
  * under it (`stickyHeaderIndices`). An empty history is the titled card
- * with web's empty state. It starts below `ActivityLayout`'s header and
- * tabs and scrolls them away with it (`ScrollAwayHeader`), so a tab sticks
- * only once they are gone.
+ * with web's empty state. It scrolls under `ActivityLayout`'s header and
+ * tabs, which stand still above it (`FixedHeader`), so a tab sticks right
+ * under them.
  */
 export function ActivityList({
   groups,
@@ -660,7 +660,7 @@ export function ActivityList({
   readonly isPending: boolean
   readonly loadMore: () => void
 }) {
-  const headerInset = useScrollAwayHeaderInset()
+  const headerInset = useFixedHeaderInset()
   const scrollY = useScreenScroll()
   const column = useColumnScroll()
   const [width, setWidth] = useState(0)

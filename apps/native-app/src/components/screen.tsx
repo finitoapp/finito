@@ -24,7 +24,7 @@ import {
   useDetailPanel,
 } from "../core/master-pane.ts"
 import { useTranslation } from "../hooks/use-translation.ts"
-import { radius } from "../theme/tokens.ts"
+import { edgeWidth, radius } from "../theme/tokens.ts"
 import { SafeAreaView } from "./safe-area-view.tsx"
 import { Button } from "./ui/button.tsx"
 import { useColumnScroll } from "./web-column.tsx"
@@ -41,29 +41,51 @@ const dialogPaddingX = 24
 /** The space between a `Screen`'s children, web's PhoneViewport `gap-6`. */
 const screenGap = 16
 
-/** `Screen`'s gap, for `FadeHeader`; `null` outside a `Screen`. */
-export const ScreenGapContext = createContext<number | null>(null)
-
 /**
- * The scroll offset `FadeHeader` follows. `Screen` provides it; a screen that
+ * The scroll offset under a pinned header, which shows `ScrollEdge` once
+ * anything has scrolled under it. `Screen` provides it; a screen that
  * scrolls a list of its own (activity) provides its list's instead.
  */
 export const ScreenScrollContext = createContext<Animated.Value | null>(null)
 
-/** The screen's vertical scroll offset, for `FadeHeader`; `null` outside a `Screen`. */
+/** The screen's vertical scroll offset; `null` outside a `Screen`. */
 export const useScreenScroll = () => useContext(ScreenScrollContext)
 
 /**
- * The height `ScrollAwayHeader` draws over the top of the scroll below it,
- * which that scroll leaves free in place of its top padding; `null` outside
- * one. Inside one, the scroll reports its offset to the header's
- * `ScreenScrollContext` and sits in the header's safe area.
+ * The top padding of the scroll under a `FixedHeader`, in place of its own;
+ * `null` outside one. Inside one, the scroll reports its offset to the
+ * header's `ScreenScrollContext` and sits in the header's safe area.
  */
-export const ScrollAwayHeaderInsetContext = createContext<number | null>(null)
+export const FixedHeaderInsetContext = createContext<number | null>(null)
 
-/** `ScrollAwayHeaderInsetContext`'s height, or `null` outside a `ScrollAwayHeader`. */
-export const useScrollAwayHeaderInset = () =>
-  useContext(ScrollAwayHeaderInsetContext)
+/** `FixedHeaderInsetContext`'s padding, or `null` outside a `FixedHeader`. */
+export const useFixedHeaderInset = () => useContext(FixedHeaderInsetContext)
+
+/**
+ * The line under a pinned header (a `Screen`'s, a `FixedHeader`), in the
+ * kit's block edge tone, shown once the content has scrolled under it and
+ * hidden again at the top: no fade, on the native driver, so a scroll never
+ * crosses to JS for it (design/0011).
+ */
+export function ScrollEdge({ scrollY }: { readonly scrollY: Animated.Value }) {
+  const theme = useTheme()
+  return (
+    <Animated.View
+      style={{
+        height: edgeWidth,
+        backgroundColor: theme["border-subtle"]?.val,
+        opacity: scrollY.interpolate({
+          inputRange: [0, 1],
+          outputRange: [0, 1],
+          extrapolate: "clamp",
+        }),
+      }}
+    />
+  )
+}
+
+/** Pins a screen's top bar above its scrolling content; `null` outside a `Screen` or in a dialog. */
+const BarSlotContext = createContext<((bar: ReactNode) => void) | null>(null)
 
 /**
  * In a dialog over a root (navigation/0011), puts a screen's header or its
@@ -102,6 +124,17 @@ export function ScreenDialogHeader({
   readonly children: ReactNode
 }) {
   const slot = useContext(DialogHeaderSlotContext)
+  useLiftInto(slot, children)
+  return slot === null ? children : null
+}
+
+/**
+ * A screen's top bar, pinned above its scrolling content, which scrolls
+ * under it (design/0011). `FadeHeader` draws its bar here outside a dialog;
+ * outside a `Screen` it draws its children in place.
+ */
+export function ScreenBar({ children }: { readonly children: ReactNode }) {
+  const slot = useContext(BarSlotContext)
   useLiftInto(slot, children)
   return slot === null ? children : null
 }
@@ -175,7 +208,11 @@ const STICK_TO_BOTTOM_PX = 80
  * back to the latest, and jumps down whenever a non-null key changes, as for
  * the reader's own new message.
  *
- * Under a `ScrollAwayHeader` it starts below the header and drives it with
+ * Its top bar (`ScreenBar`, which `FadeHeader` draws into) stands above the
+ * scrolling content, which scrolls under it, with `ScrollEdge` under it
+ * once it has (design/0011).
+ *
+ * Under a `FixedHeader` it starts below the header and drives its edge with
  * its scroll, inside the header's safe area rather than one of its own.
  *
  * `header` is a screen's own top bar pinned above the scrolling content,
@@ -210,7 +247,7 @@ export function Screen({
   const theme = useTheme()
   const { t } = useTranslation()
   const column = useColumnScroll()
-  const headerInset = useScrollAwayHeaderInset()
+  const headerInset = useFixedHeaderInset()
   const headerScroll = useScreenScroll()
   const [ownScrollY] = useState(() => new Animated.Value(0))
   const scrollY =
@@ -226,6 +263,7 @@ export function Screen({
   const detailPanel = useDetailPanel()
   const [contentHeight, setContentHeight] = useState<number | null>(null)
   const [dialogHeader, setDialogHeader] = useState<ReactNode>(null)
+  const [bar, setBar] = useState<ReactNode>(null)
   const [dialogFooter, setDialogFooter] = useState<ReactNode>(null)
   const [headerHeight, setHeaderHeight] = useState(0)
   const [pinnedHeight, setPinnedHeight] = useState(0)
@@ -263,6 +301,14 @@ export function Screen({
           {header}
         </View>
       )}
+      {bar === null ? null : (
+        <View pl={paddingX} pr={paddingEnd ?? paddingX} pt={6} pb={4}>
+          {bar}
+        </View>
+      )}
+      {detailDialog === null && (header !== undefined || bar !== null) ? (
+        <ScrollEdge scrollY={scrollY} />
+      ) : null}
       {dialogHeader === null ? null : (
         <View
           onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}
@@ -285,7 +331,14 @@ export function Screen({
                 flexGrow: detailDialog === null ? 1 : 0,
                 padding: screenPadding,
                 paddingTop:
-                  headerInset ?? (dialogHeader === null ? screenPadding : 4),
+                  headerInset ??
+                  (dialogHeader !== null
+                    ? 4
+                    : // The bar's content stood a gap below it while it
+                      // scrolled with the content, and still does.
+                      bar !== null
+                      ? screenGap
+                      : screenPadding),
                 paddingLeft: paddingX + column.padding,
                 paddingRight: (paddingEnd ?? paddingX) + column.padding,
                 gap: screenGap,
@@ -313,7 +366,7 @@ export function Screen({
               }}
               onLayout={follow}
             >
-              <ScreenGapContext value={screenGap}>
+              <BarSlotContext value={detailDialog === null ? setBar : null}>
                 <ScreenKeyboardBarContext value={setKeyboardBar}>
                   <DialogHeaderSlotContext
                     value={detailDialog === null ? null : setDialogHeader}
@@ -325,7 +378,7 @@ export function Screen({
                     </DialogFooterSlotContext>
                   </DialogHeaderSlotContext>
                 </ScreenKeyboardBarContext>
-              </ScreenGapContext>
+              </BarSlotContext>
             </Animated.ScrollView>
             {chat && awayFromBottom ? (
               <View position="absolute" b={12} l={0} r={0} items="center">
