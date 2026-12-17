@@ -32,7 +32,6 @@ import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
 import { fontSize, fontWeight } from "../../theme/tokens.ts"
 import { OptionalRow, Technical } from "./detail-parts.tsx"
-import { shownAccountName } from "./payment-detail-facts.tsx"
 import { PaymentQerkoAttempts } from "./payment-qerko-attempts.tsx"
 
 type PaymentRow = InferRow<ReturnType<typeof paymentDetailQuery>>
@@ -99,7 +98,6 @@ export function PaymentHistory({
             },
             locale
           ),
-          shownAccountName(reconciliation),
           reconciliation.variableSymbol === null
             ? null
             : t("paymentDetail.facts.variableSymbol", {

@@ -18,6 +18,7 @@ import {
   readDocumentContent,
   summarizeDocumentsVat,
 } from "@payky/core/modules/tax-document/tax-document-utils"
+import { taxRatePercentageToDecimalString } from "@payky/core/modules/tax-rate/tax-rate-utils"
 import { addMonths, format, isValid, parse, startOfMonth } from "date-fns"
 import { router, useLocalSearchParams } from "expo-router"
 import ChevronLeft from "lucide-react-native/icons/chevron-left"
@@ -26,7 +27,6 @@ import Download from "lucide-react-native/icons/download"
 import FileMinus from "lucide-react-native/icons/file-minus"
 import FileText from "lucide-react-native/icons/file-text"
 import { Suspense, useDeferredValue, useState } from "react"
-import { ScrollView } from "react-native"
 import { Text, View, XStack, YStack } from "tamagui"
 import { Button } from "../../components/ui/button.tsx"
 import { Icon } from "../../components/ui/icon.tsx"
@@ -255,13 +255,10 @@ function Documents() {
       columns={columns}
       header={
         <YStack gap={12}>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={{ flexGrow: 0 }}
-            contentContainerStyle={{ flexGrow: 1 }}
-          >
-            <XStack flex={1} items="center" gap={8}>
+          {/* Wraps on a phone, the month and its arrows kept together, so
+              the export stays on screen rather than past a sideways scroll. */}
+          <XStack flexWrap="wrap" items="center" gap={8}>
+            <XStack items="center" gap={8}>
               <Button
                 variant="outline"
                 size="icon"
@@ -288,45 +285,45 @@ function Documents() {
                 aria-label={t("activity.documents.nextMonth")}
                 onPress={() => moveMonth(1)}
               />
-              <ToggleGroup
-                value={correctiveOnly ? "corrective" : "all"}
-                onValueChange={(next) =>
-                  router.setParams({
-                    kind: next === "corrective" ? next : undefined,
+            </XStack>
+            <ToggleGroup
+              value={correctiveOnly ? "corrective" : "all"}
+              onValueChange={(next) =>
+                router.setParams({
+                  kind: next === "corrective" ? next : undefined,
+                })
+              }
+              variant="outline"
+            >
+              <ToggleGroupItem value="all" px={12}>
+                {t("activity.documents.filter.all")}
+              </ToggleGroupItem>
+              <ToggleGroupItem value="corrective" px={12}>
+                {t("activity.documents.filter.corrective")}
+              </ToggleGroupItem>
+            </ToggleGroup>
+            {waiting === 0 ? null : (
+              <Button
+                variant="outline"
+                label={t("activity.documents.undecided", { count: waiting })}
+                onPress={() =>
+                  showMenuRoot({
+                    pathname: "/activity",
+                    params: { filter: "missingDocument" },
                   })
                 }
-                variant="outline"
-              >
-                <ToggleGroupItem value="all" px={12}>
-                  {t("activity.documents.filter.all")}
-                </ToggleGroupItem>
-                <ToggleGroupItem value="corrective" px={12}>
-                  {t("activity.documents.filter.corrective")}
-                </ToggleGroupItem>
-              </ToggleGroup>
-              {waiting === 0 ? null : (
-                <Button
-                  variant="outline"
-                  label={t("activity.documents.undecided", { count: waiting })}
-                  onPress={() =>
-                    showMenuRoot({
-                      pathname: "/activity",
-                      params: { filter: "missingDocument" },
-                    })
-                  }
-                />
-              )}
-              <View flex={1} />
-              <MonthExport month={month} />
-            </XStack>
-          </ScrollView>
+              />
+            )}
+            <View flex={1} />
+            <MonthExport month={month} />
+          </XStack>
           {all.length === 0 ? null : (
             <XStack flexWrap="wrap" gap={8}>
               {vat.rates.map((rate) => (
                 <SummaryCard
                   key={rate.ratePercentage}
                   label={t("activity.documents.vat.base", {
-                    rate: rate.ratePercentage,
+                    rate: taxRatePercentageToDecimalString(rate.ratePercentage),
                   })}
                   value={money(rate.base)}
                   note={t("activity.documents.vat.tax", {

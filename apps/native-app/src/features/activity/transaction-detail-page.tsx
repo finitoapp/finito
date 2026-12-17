@@ -150,10 +150,7 @@ function AccountTransactionDetail({
 
   return (
     <>
-      <FadeHeader
-        title={t("settings.accountTransactions.detail.title")}
-        subtitle={row.accountName ?? undefined}
-      />
+      <FadeHeader title={t("settings.accountTransactions.detail.title")} />
       <Card>
         <CardHeader>
           <CardTitle
@@ -196,12 +193,6 @@ function AccountTransactionDetail({
             label={t("settings.accountTransactions.detail.kind")}
             value={t(paymentMethodLabelKey[row.kind])}
           />
-          {row.accountName === null ? null : (
-            <DetailRow
-              label={t("paymentDetail.transaction.account")}
-              value={row.accountName}
-            />
-          )}
           {row.note === null ? null : (
             <DetailRow
               label={t("paymentDetail.transaction.note")}

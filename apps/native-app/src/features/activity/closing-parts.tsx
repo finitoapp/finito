@@ -11,6 +11,7 @@ import {
   closingNumberOf,
 } from "@payky/core/modules/closing/closing-utils"
 import { type Currency, Integer } from "@payky/core/modules/shared/schema"
+import { taxRatePercentageToDecimalString } from "@payky/core/modules/tax-rate/tax-rate-utils"
 import { parseISO } from "date-fns"
 import type { ReactNode } from "react"
 import { Text, XStack, YStack } from "tamagui"
@@ -312,7 +313,9 @@ export function ClosingSummary({
                     row.ratePercentage === null
                       ? t("closing.vat.noRate")
                       : t("closing.vat.rate", {
-                          rate: String(row.ratePercentage),
+                          rate: taxRatePercentageToDecimalString(
+                            row.ratePercentage
+                          ),
                         }),
                     formatDate(parseISO(row.suppliedOn), locale),
                   ].join(" · ")}

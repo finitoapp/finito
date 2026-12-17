@@ -20,6 +20,7 @@ import {
   addDays,
   endOfMonth,
   format,
+  min,
   parseISO,
   startOfMonth,
   subMonths,
@@ -157,7 +158,7 @@ export const monthExportDays = (month: Date, now: Date): ExportDays => {
   const last = endOfMonth(month)
   return {
     from: toDateString(startOfMonth(month)),
-    to: toDateString(last < today ? last : today),
+    to: toDateString(min([last, today])),
   }
 }
 
