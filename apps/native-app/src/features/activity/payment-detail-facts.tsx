@@ -41,21 +41,6 @@ import { DeviceFactValue, FactTile } from "./detail-parts.tsx"
 import { transactionHref } from "./transactions-page.tsx"
 
 /**
- * The account a reconciliation's money came to, by name, or nothing for the
- * cash register and the card terminal: one account each, created under a
- * fixed name (`account-actions.ts`) that tells staff nothing.
- */
-export function shownAccountName(reconciliation: {
-  readonly transactionKind: string
-  readonly accountName: string | null
-}): string | null {
-  return reconciliation.transactionKind === "cashRegister" ||
-    reconciliation.transactionKind === "cardSwitchio"
-    ? null
-    : reconciliation.accountName
-}
-
-/**
  * The payment's facts as one list card: the card it charged, each method
  * that settled it and the account the money came to (opening the movement), the cash taken and
  * given back, the tip, its bill, its EET sales and the device that took it.
@@ -105,16 +90,14 @@ export function PaymentFacts({
     const reconciliation = reconciliations.find(
       (candidate) => candidate.transactionKind === kind
     )
-    const value = [
-      reconciliation === undefined ? null : shownAccountName(reconciliation),
+    // Not the account's name: the app names every account itself, in
+    // English (`account-actions.ts`), and the row already names the method.
+    const value =
       reconciliation === undefined || reconciliation.variableSymbol === null
-        ? null
+        ? ""
         : t("paymentDetail.facts.variableSymbol", {
             symbol: reconciliation.variableSymbol,
-          }),
-    ]
-      .filter((part) => part !== null)
-      .join(" · ")
+          })
     // The money that settled it opens its movement (navigation/0020) on a
     // device that may open Accounting.
     const transactionId = admin

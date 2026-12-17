@@ -73,7 +73,6 @@ describe("pairingOf", () => {
 const lines = (overrides: object = {}): LinesRow =>
   ({
     kind: "iban",
-    accountName: "Fio",
     note: null,
     variableSymbol: null,
     specificSymbol: null,
@@ -81,9 +80,9 @@ const lines = (overrides: object = {}): LinesRow =>
   }) as unknown as LinesRow
 
 describe("transactionLines", () => {
-  test("a movement without a note is titled by its account, nothing under it", () => {
+  test("a movement without a note is titled by its method in the user's language, nothing under it", () => {
     expect(transactionLines(lines(), true, t)).toEqual({
-      title: "Fio",
+      title: "IBAN",
       details: [],
     })
   })
@@ -101,7 +100,7 @@ describe("transactionLines", () => {
       )
     ).toEqual({
       title: "Jan Novák",
-      details: ["Fio", "VS 2612170011", "SS 11"],
+      details: ["IBAN", "VS 2612170011", "SS 11"],
     })
   })
 

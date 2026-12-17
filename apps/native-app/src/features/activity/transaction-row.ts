@@ -21,25 +21,27 @@ type TransactionRow = InferRow<ReturnType<typeof accountTransactionsQuery>>
 
 /**
  * A movement's title and the muted line under it (navigation/0021): what
- * the bank says of it (its counterparty and message), else the account it
- * moved on; under it the account, when every account's are listed and the
+ * the bank says of it (its counterparty and message), else the method it
+ * moved by; under it that method, when every account's are listed and the
  * title does not already name it, and the IBAN symbols it has. Neither says
- * which way the money went: the signed amount does.
+ * which way the money went: the signed amount does. An account's own name is
+ * never shown: the app names every account itself, in English
+ * (`account-actions.ts`), so the method in the user's language says more.
  */
 export const transactionLines = (
   row: Pick<
     TransactionRow,
-    "kind" | "accountName" | "note" | "variableSymbol" | "specificSymbol"
+    "kind" | "note" | "variableSymbol" | "specificSymbol"
   >,
   showAccount: boolean,
   t: Translate
 ): { readonly title: string; readonly details: ReadonlyArray<string> } => {
-  const title =
-    row.note ?? row.accountName ?? t(paymentMethodLabelKey[row.kind])
+  const method = t(paymentMethodLabelKey[row.kind])
+  const title = row.note ?? method
   return {
     title,
     details: [
-      showAccount && row.accountName !== title ? row.accountName : null,
+      showAccount && method !== title ? method : null,
       row.variableSymbol === null
         ? null
         : t("activity.transactions.variableSymbol", {

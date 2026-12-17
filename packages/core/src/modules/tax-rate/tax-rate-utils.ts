@@ -10,12 +10,11 @@ import {
 } from "./tax-rate-types.ts"
 
 /**
- * Renders a `TaxRatePercentage` (hundredths of a percent) as the decimal
+ * Renders a `TaxRatePercentage` (hundredths of a percent), or a document's
+ * or a closing's frozen copy of one, as the decimal
  * string a user would type, e.g. `2100` -> `"21"`, `1250` -> `"12.5"`.
  */
-export const taxRatePercentageToDecimalString = (
-  rate: TaxRatePercentageType
-): string => {
+export const taxRatePercentageToDecimalString = (rate: number): string => {
   const whole = Math.floor(rate / 100)
   const hundredths = rate % 100
 

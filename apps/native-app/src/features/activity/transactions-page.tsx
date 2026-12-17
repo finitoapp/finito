@@ -246,27 +246,7 @@ function Transactions() {
               ...accounts.map((account) => ({
                 id: account.id,
                 kind: "button" as const,
-                label: (
-                  <YStack gap={2}>
-                    <Text
-                      numberOfLines={1}
-                      fontSize={fontSize.sm}
-                      lineHeight={fontSize.sm}
-                      fontWeight={fontWeight.semibold}
-                    >
-                      {account.name ?? ""}
-                    </Text>
-                    <Text
-                      numberOfLines={1}
-                      fontSize={fontSize.xs}
-                      lineHeight={fontSize.xs}
-                      color="muted-foreground"
-                    >
-                      {t(paymentMethodLabelKey[account.kind])}
-                    </Text>
-                  </YStack>
-                ),
-                accessibilityLabel: account.name ?? "",
+                label: t(paymentMethodLabelKey[account.kind]),
                 active: account.id === accountId,
                 onPress: () => chooseAccount(account.id),
                 disableAction: true,
@@ -292,7 +272,7 @@ function Transactions() {
               </ToggleGroupItem>
               {accounts.map((account) => (
                 <ToggleGroupItem key={account.id} value={account.id} px={12}>
-                  {account.name ?? ""}
+                  {t(paymentMethodLabelKey[account.kind])}
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
