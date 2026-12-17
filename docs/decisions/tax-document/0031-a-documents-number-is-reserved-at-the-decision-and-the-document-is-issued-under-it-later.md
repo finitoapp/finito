@@ -37,7 +37,9 @@ A number comes from the series of the device that takes it
   (or refund) that no document was issued under yet, whichever device took
   it: its id, code, period, serial and number are the reservation's, its
   `issuedAt` the moment of issue, and its `deviceId` the device that issues
-  it. Without one it reserves and issues in one batch: the press on another
+  it. (Since tax-document/0032 its id is the issuing device's under the
+  reservation, and a payment's document prefers the reservation its EET
+  sale was sent under.) Without one it reserves and issues in one batch: the press on another
   device when the owner never reserved (tax-document/0013) reserves from
   the pressing device's series.
 - A refund's corrective document (tax-document/0017) is reserved the same
@@ -80,7 +82,9 @@ A number comes from the series of the device that takes it
 - Two devices that reserve for one payment while cut off from each other
   leave two reservations; the earliest numbers the first document and EET,
   and a serial no document is issued under stays a gap
-  (tax-document/0026).
+  (tax-document/0026). Tax-document/0032 says what follows when a document
+  and its sale still end up under different numbers, and when two devices
+  issue under one reservation.
 - A payment documented before reservations has none, so a sale still due
   for it waits; only playground sales were reported then (eet/0018).
 - An owner that waits keeps looking up its reservation on every pass of the

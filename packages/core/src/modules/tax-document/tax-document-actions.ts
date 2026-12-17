@@ -16,10 +16,7 @@ import {
 } from "../../evolu/device-tax-document.ts"
 import { settingsQuery } from "../app-settings/app-settings-queries.ts"
 import type { DeviceId } from "../device/device-types.ts"
-import { establishmentQuery } from "../establishment/establishment-queries.ts"
-import { legalEntityQuery } from "../legal-entity/legal-entity-queries.ts"
 import { issuesDocuments } from "../legal-entity/legal-entity-utils.ts"
-import { methodPolicyChangesQuery } from "../method-policy/method-policy-queries.ts"
 import { loadOrTakeNumberingCode } from "../numbering-code/numbering-code-actions.ts"
 import { markPaymentDocumented } from "../payment/payment-actions.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
@@ -41,7 +38,6 @@ import {
   type PositiveInteger,
   TimestampMs,
 } from "../shared/schema.ts"
-import { taxRatesQuery } from "../tax-rate/tax-rate-queries.ts"
 import {
   type DocumentIssue,
   issueDraft,
@@ -69,6 +65,7 @@ import {
   defaultTaxDocumentNumberFormat,
   documentPeriod,
   formatDocumentNumber,
+  issuedDocumentId,
   type TaxDocumentNumberFormat,
   taxDocumentNumberSeriesId,
 } from "./tax-document-number-utils.ts"
@@ -77,6 +74,8 @@ import {
   documentIdsOfRefundQuery,
   documentsBesideDocumentQuery,
   largestSerialQuery,
+  loadAccountDocumentFacts,
+  loadUndocumentedPayment,
   paymentDocumentFactsQuery,
   paymentOfDocumentFactsQuery,
   paymentReservationsQuery,
@@ -87,7 +86,6 @@ import {
   taxDocumentNumberSeriesQuery,
   twiceCorrectedDocumentsQuery,
   twiceDocumentedPaymentsQuery,
-  undocumentedPaymentFactsQuery,
   undocumentedPaymentsFactsQuery,
 } from "./tax-document-queries.ts"
 import type {
@@ -104,7 +102,6 @@ import type {
   TaxDocumentInput,
 } from "./tax-document-types.ts"
 import {
-  type AccountDocumentFacts,
   cancellableDocumentIds,
   countDocumentsStillWaiting,
   createTaxDocumentInputId,
@@ -114,7 +111,6 @@ import {
   derivePaymentDocumentState,
   draftTaxDocumentReplacing,
   issueHereFrom,
-  issuesDocumentInApp,
   itemsToName,
   offersIssueHere,
   type PaymentDocumentFacts,
@@ -136,31 +132,6 @@ export type TaxDocumentIssuingDeps = EvoluDep &
   DeviceIdDep &
   DeviceAccountDep
 
-export const loadAccountDocumentFacts =
-  (): Task<AccountDocumentFacts, never, EvoluDep> => async (run) => {
-    const { evolu } = run.deps
-    const [
-      [legalEntity],
-      documentPolicies,
-      [establishment],
-      [settings],
-      taxRates,
-    ] = await Promise.all([
-      evolu.loadQuery(legalEntityQuery),
-      evolu.loadQuery(methodPolicyChangesQuery("document")),
-      evolu.loadQuery(establishmentQuery),
-      evolu.loadQuery(settingsQuery),
-      evolu.loadQuery(taxRatesQuery),
-    ])
-    return ok({
-      legalEntity,
-      documentPolicies,
-      establishment,
-      settings,
-      taxRates,
-    })
-  }
-
 const underIssuingLock = <T>(
   run: Run<TaxDocumentIssuingDeps>,
   issue: () => Promise<T>
@@ -169,19 +140,6 @@ const underIssuingLock = <T>(
     `payky-tax-document-${run.deps.deviceAccountId}`,
     issue
   )
-
-const loadUndocumentedPayment =
-  (paymentId: PaymentId): Task<PaymentDocumentFacts | null, never, EvoluDep> =>
-  async (run) => {
-    const { evolu } = run.deps
-    const [documents, [payment], account] = await Promise.all([
-      evolu.loadQuery(standingDocumentIdsOfPaymentQuery(paymentId)),
-      evolu.loadQuery(undocumentedPaymentFactsQuery(paymentId)),
-      run.ok(loadAccountDocumentFacts()),
-    ])
-    if (documents.length > 0 || payment === undefined) return ok(null)
-    return ok(toPaymentDocumentFacts(payment, account))
-  }
 
 interface Issuable {
   readonly paymentId: PaymentId
@@ -275,18 +233,23 @@ const reserveDocumentNumber =
 
 /**
  * The document's content under a reserved number: `issuedAt` is now, the
- * number and its series the reservation's (tax-document/0031).
+ * number and its series the reservation's (tax-document/0031), its id this
+ * device's under that reservation (tax-document/0032).
  */
 const numberDocument =
   (
     reserved: ReservedNumber,
     contentAt: Issuable["contentAt"]
-  ): Task<NumberedDocument, never, EvoluDep & DateDep> =>
+  ): Task<NumberedDocument, never, EvoluDep & DateDep & DeviceIdDep> =>
   async (run) => {
     const issuedAt = run.deps.date.now()
     const [settings] = await run.deps.evolu.loadQuery(settingsQuery)
     return ok({
       ...reserved,
+      id: issuedDocumentId({
+        deviceId: run.deps.deviceId,
+        reservationId: reserved.id,
+      }),
       year: pragueYear(issuedAt),
       content: contentAt({
         number: reserved.number,
@@ -382,9 +345,9 @@ const takeDocumentNumber = async (
 }
 
 /**
- * The document row, under its reservation's id and number. Its `deviceId`
- * is the device that issues it, which may not be the one whose series the
- * number is in (tax-document/0031).
+ * The document row, under its reservation's number. Its `deviceId` is the
+ * device that issues it, which may not be the one whose series the number
+ * is in (tax-document/0031), and its id is that device's (tax-document/0032).
  */
 const upsertDocument = (
   { evolu, evoluOwner, deviceId }: TaxDocumentIssuingDeps,
@@ -493,21 +456,6 @@ const ownsDocumentNumber = (
 ): boolean =>
   reservesDocumentNumber(state) &&
   paymentDocumentDecision(facts)?.owner === deviceId
-
-/**
- * Whether the app will still issue a payment's document that is not issued
- * yet (`issuesDocumentInApp`); `false` once one stands. A refund's reversal
- * waits for it (eet/0022): only the issued document says whether the refund
- * corrects anything.
- */
-export const paymentDocumentFollowsInApp =
-  (paymentId: PaymentId): Task<boolean, never, EvoluDep> =>
-  async (run) => {
-    const facts = await run.ok(loadUndocumentedPayment(paymentId))
-    return ok(
-      facts !== null && issuesDocumentInApp(derivePaymentDocumentState(facts))
-    )
-  }
 
 /**
  * Reserves the number of a payment's document that waits, when this device

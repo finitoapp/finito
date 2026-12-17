@@ -137,6 +137,10 @@ export const enPayment = {
     "The document was not issued by this device.",
   "paymentDetail.taxDocument.outsideApp":
     "This document cannot be issued in the app. Issue it outside the app.",
+  "paymentDetail.taxDocument.outsideAppUnder":
+    "This document cannot be issued in the app. Issue it outside the app under number {number}, which EET reports.",
+  "paymentDetail.taxDocument.eetNumberMismatch":
+    "EET reported this payment's sale under number {saleNumber}, but its document has number {number}, so the document does not show the sale's POK. Sort it out outside the app.",
   "paymentDetail.taxDocument.print": "Print",
   "paymentDetail.taxDocument.printReceipt": "Print receipt",
   "paymentDetail.taxDocument.printFailed":

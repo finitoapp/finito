@@ -28,7 +28,6 @@ import {
   runMutationWithCompletion,
 } from "../shared/evolu-utils.ts"
 import { NonEmptyString255, TimestampMs } from "../shared/schema.ts"
-import { loadAccountDocumentFacts } from "../tax-document/tax-document-actions.ts"
 import { pragueDay } from "../tax-document/tax-document-content-utils.ts"
 import {
   deriveRefundCorrectionState,
@@ -36,6 +35,7 @@ import {
   toRefundCorrectionFacts,
 } from "../tax-document/tax-document-correction-utils.ts"
 import {
+  loadAccountDocumentFacts,
   type PaymentDocumentFactsRow,
   paymentsDocumentFactsQuery,
   type RefundCorrectionFactsRow,

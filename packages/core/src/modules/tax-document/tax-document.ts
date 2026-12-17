@@ -129,6 +129,11 @@ export const taxDocumentIndexes = ((create) => [
   create("taxDocumentReservation_codeIndex_period_serial")
     .on("taxDocumentReservation")
     .columns(["codeIndex", "period", "serial"]),
+  // EET's creation trigger reads the latest reservation (eet/0022), a seek
+  // that does not grow with the history as a count would.
+  create("taxDocumentReservation_createdAt")
+    .on("taxDocumentReservation")
+    .column("createdAt"),
   create("taxDocumentInput_paymentId")
     .on("taxDocumentInput")
     .column("paymentId"),

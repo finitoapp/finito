@@ -1,4 +1,9 @@
-import { createIdFromString, sqliteFalse, sqliteTrue } from "@evolu/common"
+import {
+  createIdFromString,
+  DateIso,
+  sqliteFalse,
+  sqliteTrue,
+} from "@evolu/common"
 import { describe, expect, test } from "vitest"
 import { z } from "zod"
 
@@ -9,6 +14,7 @@ import {
   testDocumentId,
   testDocumentIssuedAt,
   testEetReport,
+  testEetSale,
   testFactsRowClaim,
   testIssuedDocumentRow,
   testPaymentDocumentFactsRow,
@@ -49,6 +55,7 @@ import {
   derivePaymentDocumentsView,
   documentEet,
   documentEetAt,
+  documentEetSeenAt,
   documentMarksAt,
   documentSeriesRanges,
   documentTotal,
@@ -1098,7 +1105,7 @@ describe("derivePaymentDocumentsView", () => {
     )
     const sales = [
       {
-        ...testEetReport({ pok: "pok-of-the-sale" }),
+        ...testEetSale({ pok: "pok-of-the-sale" }),
         accountTransactionId: testTransactionId("card"),
         extraFrom: null,
       },
@@ -1234,6 +1241,66 @@ describe("derivePaymentDocumentsView", () => {
       false,
       false,
     ])
+  })
+
+  test("offers to cancel only the later of two documents issued under one number, and the earlier once a refund corrected the later", () => {
+    const copy = {
+      ...testIssuedDocumentRow(testDocumentContent(), testPhone, {
+        createdAt: DateIso.orThrow("2027-03-15T08:06:00.000Z"),
+      }),
+      id: testDocumentId("copy-of-K7QM-2027-000042"),
+    }
+    const copysCorrection = testIssuedDocumentRow(
+      testCorrectiveDocumentContent(),
+      testTill,
+      {
+        refundId: createIdFromString<"Refund">("refund") as RefundId,
+        originalDocumentId: copy.id,
+      }
+    )
+    const cancellable = (
+      documents: ReadonlyArray<ReturnType<typeof testIssuedDocumentRow>>
+    ) => {
+      const shown = view({ documents })
+      return shown.type === "issued"
+        ? shown.documents.map((document) => document.isCancellable)
+        : []
+    }
+
+    expect(cancellable([copy, payersDocument])).toEqual([true, false])
+    expect(cancellable([payersDocument, copy, copysCorrection])).toEqual([
+      true,
+      false,
+    ])
+  })
+
+  test("names a standing document whose sale EET has under another number, and no cancelled one", () => {
+    const sale = {
+      ...testEetSale({ pok: "pok-of-the-sale" }),
+      accountTransactionId: testTransactionId("card"),
+      sequenceNumber: "K7QM-2027-000041",
+    }
+    const cancel = testIssuedDocumentRow(
+      testCorrectiveDocumentContent({
+        number: "K7QM-2027-000043",
+        reason: "duplicate",
+        refundMethod: null,
+      }),
+      testTill,
+      { originalDocumentId: payersDocument.id }
+    )
+
+    expect(
+      view({ documents: [payersDocument], salesOfPayment: [sale] })
+    ).toMatchObject({
+      eetNumberMismatches: [
+        { number: "K7QM-2027-000042", saleNumber: "K7QM-2027-000041" },
+      ],
+      documents: [{ eet: { type: "none" } }],
+    })
+    expect(
+      view({ documents: [payersDocument, cancel], salesOfPayment: [sale] })
+    ).toMatchObject({ eetNumberMismatches: [] })
   })
 
   test("once no document stands, says what the payment is owed as for a payment without one", () => {
@@ -1811,6 +1878,26 @@ describe("documentEet", () => {
     ).toEqual({ type: "confirmed", pok: "pok-1" })
   })
 
+  test("counts its 10 s from when this device first saw it when that was earlier, as when another device's clock pushed the document's createdAt ahead", () => {
+    const aheadBy = 60_000
+    const pushedAhead = documentEet({
+      issuedAt: TimestampMs(issuedAt + aheadBy),
+      report: undefined,
+      reported: true,
+    })
+    const seenHere = documentEetSeenAt(pushedAhead, issuedAt)
+
+    expect(seenHere).toEqual(sending)
+    expect(
+      documentEetAt(seenHere, new Date(issuedAt + EET_PRINT_WAIT_MS))
+    ).toEqual({ type: "waiting" })
+    // Seen only after it was issued: the 10 s still count from its issue.
+    expect(documentEetSeenAt(sending, issuedAt + 5_000)).toEqual(sending)
+    expect(
+      documentEetSeenAt({ type: "confirmed", pok: "pok-1" }, issuedAt)
+    ).toEqual({ type: "confirmed", pok: "pok-1" })
+  })
+
   test("is sending until 10 s after the document was issued, while nothing says EET is out", () => {
     expect(
       documentEet({ issuedAt, report: testEetReport(), reported: true })
@@ -1867,7 +1954,7 @@ describe("saleDocumentEet", () => {
     pok: string | null,
     extraFrom: number | null = null
   ) => ({
-    ...testEetReport({ pok }),
+    ...testEetSale({ pok }),
     accountTransactionId:
       settledBy === null ? null : testTransactionId(settledBy),
     extraFrom,
@@ -1897,6 +1984,21 @@ describe("saleDocumentEet", () => {
     ).toEqual({ type: "none" })
   })
 
+  test("is none for a sale EET has under another number than the document's, and the code of one sent under its payment's id before documents numbered EET", () => {
+    const sentUnder = (sequenceNumber: string) => ({
+      ...sale("card", "pok-1"),
+      sequenceNumber,
+    })
+    const paymentId = createIdFromString<"Payment">("payment")
+
+    expect(
+      saleDocumentEet(row, document, [sentUnder("K7QM-2027-000041")], true)
+    ).toEqual({ type: "none" })
+    expect(
+      saleDocumentEet(row, document, [sentUnder(paymentId)], true)
+    ).toEqual({ type: "confirmed", pok: "pok-1" })
+  })
+
   test("waits for a sale not created yet only while EET is to report the payment", () => {
     expect(saleDocumentEet(row, document, [], true)).toMatchObject({
       type: "sending",
@@ -1914,7 +2016,7 @@ describe("correctionEet", () => {
   )
   const sales = [
     {
-      ...testEetReport({ pok: "pok-sale" }),
+      ...testEetSale({ pok: "pok-sale" }),
       accountTransactionId: testTransactionId("card"),
       extraFrom: null,
     },
@@ -1943,7 +2045,7 @@ describe("issuedDocumentOf", () => {
   const refundId = createIdFromString<"Refund">("refund") as RefundId
   const sales = [
     {
-      ...testEetReport({ pok: "pok-sale" }),
+      ...testEetSale({ pok: "pok-sale" }),
       accountTransactionId: testTransactionId("card"),
       extraFrom: null,
     },

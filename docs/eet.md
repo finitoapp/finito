@@ -200,7 +200,7 @@ when a device clock is more than 5 minutes ahead of the recording device's.
 | `amount` | what the first claim brought, capped at `payment.amount` (`calculateEetSettlementValue`), or the cash received when the first claim is the cash register, minus the tip when `tipOwner = employees`. In cash with a tip, the tip is what the cash received brought above the goods rounded to whole crowns |
 | `saleAt` (`dat_trzby`) | first claim's `claimedAt` |
 | `accountTransactionId` | the first claim's transaction, the settlement the sale reports. `null` on an extra money sale and on a sale created before it existed |
-| `sequenceNumber` (`porad_cis`) | the number reserved for the payment's document, the earliest when two devices each reserved one (eet/0022), or for a document issued before reservations, that document's number; a sale created before reservations keeps the payment id it was created with |
+| `sequenceNumber` (`porad_cis`) | the number reserved for the payment's document, the earliest when two devices each reserved one (eet/0022), or for a document issued before reservations, that document's number; a sale created before reservations keeps the payment id it was created with. Never changed once the row exists: a resend is the same message, and the document adopts this number (tax-document/0032) |
 | `cashRegisterId` (`id_pokl`) | first 20 chars of the recording device's id, so one register per device |
 | `eic`, `establishmentId`, `environment` | current settings at creation time |
 | `unsupportedReason` | `currency` if not CZK, `amount` if > 99 999 999.99 |
@@ -322,8 +322,10 @@ refund's reversal's (`correctionEet`).
 - Its print and its PDF wait for the code (eet/0023, `documentEet`): the
   presses say "Sending to EET…" until the POK comes or EET is out — the
   last attempt failed or was rejected, an attempt went unanswered, or
-  10 s (`EET_PRINT_WAIT_MS`) passed since the document's `createdAt` —
-  and enable themselves then. A document printed while EET is out prints
+  10 s (`EET_PRINT_WAIT_MS`) passed since the document's `createdAt` or
+  since this device first showed it, whichever was earlier
+  (`documentEetSeenAt`), so a clock another device pushed ahead never holds
+  a press longer — and enable themselves then. A document printed while EET is out prints
   "EET: čeká na potvrzení" where "EET POK" goes; a later copy prints the
   code. A rejected sale does not hold the print.
 - While the payment has no sale yet, the document waits only when EET is to
@@ -344,6 +346,17 @@ refund's reversal's (`correctionEet`).
   while the document still waits for its buyer, a rate or its items. A
   replacement for a buyer (tax-document/0022) keeps the receipt's sale and
   number.
+- A document is issued under the reservation whose number its sale went out
+  under, when the sale is visible, else under the earliest unused one
+  (tax-document/0032). A document whose number still differs from its
+  sale's — a device issued it before the reservation the sale was sent under
+  reached it — shows no POK, and the payment detail names both numbers for
+  the merchant to settle outside the app; nothing fixes it by itself.
+- Two devices that issue one payment's document under one reservation, cut
+  off from each other, leave two rows with the same number and the sale's
+  one POK. Cancelling the later one (tax-document/0018, 0032) sends EET
+  nothing: a cancellation has no refund, so no reversal, and EET still holds
+  the one sale both papers name.
 
 Nothing here changes what EET is sent. A document's goods total can differ
 from the amount of its sale, since the document keeps the change a guest

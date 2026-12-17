@@ -16,6 +16,7 @@ import { methodPolicyChangesQuery } from "@payky/core/modules/method-policy/meth
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import {
   paymentDocumentFactsQuery,
+  paymentReservedNumberQuery,
   taxDocumentsByPaymentIdQuery,
 } from "@payky/core/modules/tax-document/tax-document-queries"
 import {
@@ -58,6 +59,7 @@ export function usePaymentDocuments(paymentId: PaymentId): {
   const account = useAtomValue(accountAtom)
   const documents = useEvoluQuery(taxDocumentsByPaymentIdQuery(paymentId)).data
   const [payment] = useEvoluQuery(paymentDocumentFactsQuery(paymentId)).data
+  const [reserved] = useEvoluQuery(paymentReservedNumberQuery(paymentId)).data
   const salesOfPayment = useEvoluQuery(eetSalesByPaymentIdQuery(paymentId)).data
   const reversalsOfPayment = useEvoluQuery(
     eetReversalsByPaymentIdQuery(paymentId)
@@ -106,6 +108,7 @@ export function usePaymentDocuments(paymentId: PaymentId): {
     view,
     notices: paymentDocumentNotices({
       view,
+      reservedNumber: reserved?.number ?? null,
       now,
       thisDevice: account.device.id,
       deviceNames: new Map(devices.map((device) => [device.id, device.name])),

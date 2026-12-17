@@ -7,11 +7,9 @@ import {
 } from "@payky/core/modules/eet/eet-test-fixtures"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import { NonEmptyString255 } from "@payky/core/modules/shared/schema"
+import { nameItems } from "@payky/core/modules/tax-document/tax-document-actions"
 import {
   loadAccountDocumentFacts,
-  nameItems,
-} from "@payky/core/modules/tax-document/tax-document-actions"
-import {
   paymentDocumentFactsQuery,
   taxDocumentsByPaymentIdQuery,
 } from "@payky/core/modules/tax-document/tax-document-queries"

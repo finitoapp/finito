@@ -1,6 +1,8 @@
-import { testCreateRun } from "@evolu/common"
+import { sqliteQueryStringToSqliteQuery, testCreateRun } from "@evolu/common"
 import { describe, expect, test } from "vitest"
 
+import { createTestAppEvolu } from "../../evolu/client.ts"
+import { setupRunWithEvoluDeps } from "../../runtime/node-evolu.ts"
 import { switchDocumentsOff } from "../legal-entity/legal-entity-actions.ts"
 import { saveMethodPolicy } from "../method-policy/method-policy-actions.ts"
 import { createRowId } from "../shared/evolu-utils.ts"
@@ -349,6 +351,25 @@ describe("eetCreationTriggerQuery", () => {
     expect(eetPolicySaved?.documentsIssuedFrom).not.toBeNull()
   })
 
+  test("reads the latest reservation by its index, never walking the reservations", async () => {
+    await using setup = await setupRunWithEvoluDeps("memory")
+    await using evolu = await setup.run.ok(createTestAppEvolu())
+    await evolu.loadQuery(eetCreationTriggerQuery) // creates the schema
+    const parsed = sqliteQueryStringToSqliteQuery(
+      eetCreationTriggerQuery as never
+    )
+
+    const plan = setup.sqlite
+      .exec({ ...parsed, sql: `explain query plan ${parsed.sql}` as never })
+      .rows.map((row) => String(row.detail))
+
+    expect(
+      plan.filter((detail) => detail.includes("taxDocumentReservation"))
+    ).toEqual([
+      "SEARCH taxDocumentReservation USING COVERING INDEX taxDocumentReservation_createdAt",
+    ])
+  })
+
   test("moves when a document's number is reserved, and the candidate carries that number", async () => {
     await using context = await createEetTestContext({
       documents: { policy: null },
@@ -365,8 +386,8 @@ describe("eetCreationTriggerQuery", () => {
 
     await answerDocument(context, paymentId, { issue: "yes" })
 
-    expect(before).toMatchObject({ reservationCount: 0 })
-    expect(await trigger()).toMatchObject({ reservationCount: 1 })
+    expect(before).toMatchObject({ reservationCreatedAt: null })
+    expect((await trigger())?.reservationCreatedAt).not.toBeNull()
     expect(waiting).toMatchObject({ id: paymentId, documentNumber: null })
     expect(
       await context.deps.evolu.loadQuery(eetPaymentsToReportQuery)

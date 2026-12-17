@@ -100,7 +100,6 @@ import {
   issueTaxDocument,
   issueTaxDocumentHere,
   issueWithoutBuyer,
-  loadAccountDocumentFacts,
   loadDocumentsOverview,
   nameItems,
   replaceReceiptWithTaxDocument,
@@ -111,11 +110,13 @@ import { holdingsOf } from "../../modules/tax-document/tax-document-holding-util
 import type { ChosenGeneralItem } from "../../modules/tax-document/tax-document-line-utils.ts"
 import {
   createTaxDocumentId,
+  issuedDocumentId,
   type TaxDocumentNumberFormat,
 } from "../../modules/tax-document/tax-document-number-utils.ts"
 import {
   documentHintsToWriteQuery,
   lastSerialsInPeriodQuery,
+  loadAccountDocumentFacts,
   paymentDocumentFactsQuery,
   paymentReservationsQuery,
   refundReservationsQuery,
@@ -5039,14 +5040,24 @@ describe("tax document issuing job: a tax document after a receipt without a buy
     const tabletsRow = (await rowsOf(context, paymentId)).find(
       (row) => row.id === tablets
     )
-    if (tabletsRow === undefined) throw new Error("No tax document.")
+    const tabletsContent =
+      tabletsRow === undefined
+        ? null
+        : readSaleDocumentContent(tabletsRow.contentJson)
+    if (tabletsRow === undefined || tabletsContent === null) {
+      throw new Error("No tax document.")
+    }
+    // Each replacement takes its own number as it is issued.
     const tills = await rowArrivesBySync(context, {
       paymentId,
       deviceId: context.deviceId,
       year: tabletsRow.year,
       serial: PositiveInteger(7),
       replacedDocumentId: receipt.id,
-      contentJson: tabletsRow.contentJson,
+      contentJson: z.encode(TaxDocumentContentJson, {
+        ...tabletsContent,
+        number: "2026-A-000007",
+      }),
     })
 
     expect(await marksOf(context)).toEqual(new Map([[paymentId, "two"]]))
@@ -5379,8 +5390,17 @@ describe("tax document issuing job: numbers reserved at the decision", () => {
       giveBuyer({ paymentId, buyer: firma })
     )
 
-    expect(issued).toBe(reserved?.id)
-    expect(await documentIdsOf(context, paymentId)).toEqual([reserved?.id])
+    // The document's id is the issuing device's under the reservation
+    // (tax-document/0032).
+    const documentId =
+      reserved === undefined
+        ? null
+        : issuedDocumentId({
+            deviceId: context.deviceId,
+            reservationId: reserved.id,
+          })
+    expect(issued).toBe(documentId)
+    expect(await documentIdsOf(context, paymentId)).toEqual([documentId])
     expect(await documentsOf(context, paymentId)).toMatchObject([
       {
         deviceId: context.deviceId,
@@ -5389,7 +5409,7 @@ describe("tax document issuing job: numbers reserved at the decision", () => {
       },
     ])
     expect(await reservationsOf(context, paymentId)).toMatchObject([
-      { id: reserved?.id, documentId: reserved?.id },
+      { id: reserved?.id, documentId },
     ])
   }, 15_000)
 
@@ -5406,7 +5426,7 @@ describe("tax document issuing job: numbers reserved at the decision", () => {
     )
 
     expect(await reservationsOf(context, paymentId)).toMatchObject([
-      { id: issued, number: "2026-A-000001", documentId: issued },
+      { number: "2026-A-000001", documentId: issued },
     ])
   }, 15_000)
 
@@ -5571,9 +5591,92 @@ describe("tax document issuing job: numbers reserved at the decision", () => {
 
     expect(
       await context.deps.evolu.loadQuery(refundReservationsQuery(refundId))
-    ).toMatchObject([
-      { id: corrected, number: "2026-A-000002", documentId: corrected },
-    ])
+    ).toMatchObject([{ number: "2026-A-000002", documentId: corrected }])
     expect(await reservationsOf(context, paymentId)).toHaveLength(1)
+  }, 15_000)
+})
+
+describe("tax document issuing job: one number issued twice", () => {
+  test("a press on another device issues under the owner's reservation a row of its own, so a document another device issued under that number, cut off from it, stays beside it, and only the later is offered for cancelling", async () => {
+    await using context = await createEetTestContext()
+    const billId = await billWithLinesWithoutRate(context, [
+      { name: "Dovoz", amount: 5_000 },
+    ])
+    await switchDocumentsOn(context, { vatPayer: true })
+    const { standard } = await createRates(context)
+    const paymentId = await settledOnTheTill(context, billId, 5_000)
+    // The till reserves the number of the document that waits for a rate;
+    // the rate then arrives naming the tablet as the document's owner.
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+    const [reservation] = await context.deps.evolu.loadQuery(
+      paymentReservationsQuery(paymentId)
+    )
+    if (reservation === undefined) throw new Error("No reservation.")
+    await inputArrivesBySync(
+      context,
+      paymentId,
+      z.encode(TaxDocumentInputJson, {
+        deviceId: tablet,
+        givenAt: context.clock.date.now().getTime(),
+        lineRates: await ratesFor(context, paymentId, () => standard),
+      })
+    )
+    const phoneSaw = createSeenDueDocumentsStore()
+    await runOn(context, phone, issueDueTaxDocuments(), phoneSaw)
+    context.clock.advance(11 * 60 * 1000)
+
+    const phones = await runOn(
+      context,
+      phone,
+      issueTaxDocumentHere(paymentId),
+      phoneSaw
+    )
+    const phonesRow = await issuedRowOf(context, paymentId)
+    // The tablet issued it too, under the same reservation, before the
+    // phone's document reached it.
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    const tablets = issuedDocumentId({
+      deviceId: tablet,
+      reservationId: reservation.id,
+    })
+    await runMutationWithCompletion((options) => {
+      context.deps.evolu.upsert(
+        "taxDocument",
+        {
+          id: tablets,
+          paymentId,
+          deviceId: tablet,
+          year: phonesRow.year,
+          serial: phonesRow.serial,
+          codeIndex: reservation.codeIndex,
+          period: reservation.period,
+          contentJson: phonesRow.contentJson,
+        },
+        { ...options, owner: context.deps.evoluOwner }
+      )
+    })
+
+    expect(phones).toBe(
+      issuedDocumentId({ deviceId: phone, reservationId: reservation.id })
+    )
+    expect(await documentsOf(context, paymentId)).toMatchObject([
+      { deviceId: phone, content: { number: "2026-A-000001" } },
+      { deviceId: tablet, content: { number: "2026-A-000001" } },
+    ])
+    const both = await documentsViewOf(context, paymentId)
+    expect(both).toMatchObject({ standingDocuments: 2 })
+    expect(
+      both.type === "issued"
+        ? both.documents
+            .filter((document) => document.isCancellable)
+            .map((document) => document.id)
+        : []
+    ).toEqual([tablets])
+
+    await runOn(context, context.deviceId, cancelSurplusDocument(tablets))
+
+    expect(await documentsViewOf(context, paymentId)).toMatchObject({
+      standingDocuments: 1,
+    })
   }, 15_000)
 })

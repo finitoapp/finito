@@ -378,7 +378,7 @@ export function IssuedDocumentText({
 }) {
   const { t } = useTranslation()
   const text = documentText(issued.content, issued.eet)
-  const sending = useEetSending(issued.eet)
+  const sending = useEetSending(issued)
 
   return (
     <YStack gap={12} testID={`document-${issued.content.number}`}>

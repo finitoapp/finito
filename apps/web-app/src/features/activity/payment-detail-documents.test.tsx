@@ -71,6 +71,9 @@ const [
   taxRatesQuery,
   devicesQuery,
   documentPoliciesQuery,
+  ,
+  ,
+  reservedNumberQuery,
 ] = paymentDocumentsQueries(payment.id)
 
 const state = vi.hoisted(() => ({
@@ -133,12 +136,14 @@ const show = ({
   sales = [],
   reversals = [],
   account = testAccountDocumentFacts(),
+  reservedNumber,
 }: {
   readonly documents?: ReadonlyArray<unknown>
   readonly facts?: typeof payment
   readonly sales?: ReadonlyArray<unknown>
   readonly reversals?: ReadonlyArray<unknown>
   readonly account?: ReturnType<typeof testAccountDocumentFacts>
+  readonly reservedNumber?: string
 } = {}): string => {
   state.rows = new Map<unknown, ReadonlyArray<unknown>>([
     [documentsQuery, documents],
@@ -154,6 +159,10 @@ const show = ({
     [taxRatesQuery, account.taxRates],
     [devicesQuery, [{ id: testPhone, name: "Owner's phone" }]],
     [documentPoliciesQuery, account.documentPolicies],
+    [
+      reservedNumberQuery,
+      reservedNumber === undefined ? [] : [{ number: reservedNumber }],
+    ],
   ])
   return renderToStaticMarkup(
     <PaymentDetailDocuments paymentId={payment.id as PaymentId} />
@@ -523,6 +532,19 @@ describe("PaymentDetailDocuments", () => {
 
     expect(card).toContain("paymentDetail.taxDocument.wait.items")
     expect(card).toContain(outsideApp)
+  })
+
+  it("names the number reserved for a document issued outside the app, so staff put it on the paper", () => {
+    const card = show({
+      facts: testPaymentDocumentFactsRow({
+        billId: "bill" as NonNullable<(typeof payment)["billId"]>,
+      }),
+      reservedNumber: "2026-A-000007",
+    })
+
+    expect(card).toContain(
+      "paymentDetail.taxDocument.outsideAppUnder 2026-A-000007"
+    )
   })
 
   it("offers to name what a payment that brought less paid, never outside the app, and no longer once its document is issued", () => {

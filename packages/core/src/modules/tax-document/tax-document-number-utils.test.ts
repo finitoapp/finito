@@ -13,6 +13,7 @@ import {
   defaultTaxDocumentNumberFormat,
   documentPeriod,
   formatDocumentNumber,
+  issuedDocumentId,
   type TaxDocumentNumberFormat,
 } from "./tax-document-number-utils.ts"
 
@@ -136,5 +137,38 @@ describe("createTaxDocumentId", () => {
         id(till, codeA, "2027-01", 2),
       ]).size
     ).toBe(6)
+  })
+})
+
+describe("issuedDocumentId", () => {
+  test("is one id per issuing device and reservation, so two devices issuing under one reservation write two rows", () => {
+    const reservation = createTaxDocumentId({
+      deviceId: till,
+      codeIndex: codeA,
+      period: NumberingPeriod("2027"),
+      serial: 1,
+    })
+    const other = createTaxDocumentId({
+      deviceId: till,
+      codeIndex: codeA,
+      period: NumberingPeriod("2027"),
+      serial: 2,
+    })
+    const tills = issuedDocumentId({
+      deviceId: till,
+      reservationId: reservation,
+    })
+
+    expect(
+      issuedDocumentId({ deviceId: till, reservationId: reservation })
+    ).toBe(tills)
+    expect(
+      new Set([
+        tills,
+        reservation,
+        issuedDocumentId({ deviceId: phone, reservationId: reservation }),
+        issuedDocumentId({ deviceId: till, reservationId: other }),
+      ]).size
+    ).toBe(4)
   })
 })

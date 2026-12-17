@@ -31,7 +31,7 @@ export function DocumentPrintoutButton({
 }) {
   const { t } = useTranslation()
   const [accountImage] = useEvoluQuery(documentImageQuery).data
-  const sending = useEetSending(issued.eet)
+  const sending = useEetSending(issued)
 
   if (Capacitor.isNativePlatform()) return null
 

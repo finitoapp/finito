@@ -4,28 +4,43 @@ import {
   type InferRow,
   type KyselyNotNull,
   kyselySql,
+  ok,
   type SqliteBoolean,
   sqliteTrue,
+  type Task,
 } from "@evolu/common"
 import type { ExpressionBuilder, Kysely, SqlBool } from "kysely"
 
 import { createQuery } from "../../evolu/schema.ts"
+import { settingsQuery } from "../app-settings/app-settings-queries.ts"
 import { settingsId } from "../app-settings/app-settings-utils.ts"
+import { establishmentQuery } from "../establishment/establishment-queries.ts"
 import { establishmentId } from "../establishment/establishment-utils.ts"
+import { legalEntityQuery } from "../legal-entity/legal-entity-queries.ts"
 import { legalEntityId } from "../legal-entity/legal-entity-utils.ts"
+import { methodPolicyChangesQuery } from "../method-policy/method-policy-queries.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import type { RefundId } from "../refund/refund-types.ts"
 import { quotedAmountSatsSql } from "../shared/claimed-amount.ts"
+import type { EvoluDep } from "../shared/evolu-deps.ts"
 import { cacheQuery, sqlIdsIn } from "../shared/evolu-utils.ts"
 import type {
   NumberingCodeIndex,
   NumberingPeriod,
 } from "../shared/numbering.ts"
+import { taxRatesQuery } from "../tax-rate/tax-rate-queries.ts"
 import {
   defaultTaxDocumentNumberFormat,
   taxDocumentNumberSeriesId,
 } from "./tax-document-number-utils.ts"
 import type { TaxDocumentId } from "./tax-document-types.ts"
+import {
+  type AccountDocumentFacts,
+  derivePaymentDocumentState,
+  issuesDocumentInApp,
+  type PaymentDocumentFacts,
+  toPaymentDocumentFacts,
+} from "./tax-document-utils.ts"
 
 type AppDatabase = Parameters<Parameters<typeof createQuery>[0]>[0]
 
@@ -196,10 +211,22 @@ export const largestSerialQuery = cacheQuery(
     )
 )
 
+/**
+ * The first document issued under a reservation, by its number: a
+ * document's id is its issuing device's (tax-document/0032), so two devices
+ * can each issue one under it.
+ */
+const documentIssuedUnderSql = kyselySql<TaxDocumentId | null>`(select "id" from "taxDocument" where "codeIndex" = "taxDocumentReservation"."codeIndex" and "period" = "taxDocumentReservation"."period" and "serial" = "taxDocumentReservation"."serial" and "paymentId" = "taxDocumentReservation"."paymentId" and "isDeleted" is not ${sqliteTrue} order by "createdAt", "id" limit 1)`
+
+/**
+ * Whether the payment's sale went to EET under the reservation's number:
+ * a document is issued under that one first (tax-document/0032).
+ */
+const saleCarriesNumberSql = kyselySql<SqliteBoolean>`exists (select 1 from "eetSale" where "eetSale"."paymentId" = "taxDocumentReservation"."paymentId" and "eetSale"."sequenceNumber" = "taxDocumentReservation"."number" and "eetSale"."isDeleted" is not ${sqliteTrue})`
+
 const reservationsOf = (db: AppDatabase) =>
   db
     .selectFrom("taxDocumentReservation")
-    .leftJoin("taxDocument", "taxDocument.id", "taxDocumentReservation.id")
     .select([
       "taxDocumentReservation.id",
       "taxDocumentReservation.deviceId",
@@ -208,7 +235,7 @@ const reservationsOf = (db: AppDatabase) =>
       "taxDocumentReservation.serial",
       "taxDocumentReservation.number",
       "taxDocumentReservation.reservedAt",
-      "taxDocument.id as documentId",
+      documentIssuedUnderSql.as("documentId"),
     ])
     .where("taxDocumentReservation.isDeleted", "is not", sqliteTrue)
     .where("taxDocumentReservation.deviceId", "is not", null)
@@ -217,8 +244,6 @@ const reservationsOf = (db: AppDatabase) =>
     .where("taxDocumentReservation.serial", "is not", null)
     .where("taxDocumentReservation.number", "is not", null)
     .where("taxDocumentReservation.reservedAt", "is not", null)
-    .orderBy("taxDocumentReservation.reservedAt")
-    .orderBy("taxDocumentReservation.id")
     .$narrowType<{
       deviceId: KyselyNotNull
       codeIndex: KyselyNotNull
@@ -229,22 +254,52 @@ const reservationsOf = (db: AppDatabase) =>
     }>()
 
 /**
- * The numbers reserved for a payment's sale document, earliest first, each
- * with the document issued under it (tax-document/0031). Read inside the
- * issuing lock, so no screen reads it (tax-document/0026).
+ * The numbers reserved for a payment's sale document, each with the first
+ * document issued under it (tax-document/0031): the one its EET sale
+ * carries first, then the earliest (tax-document/0032), so a document
+ * takes the number EET already reported. Read inside the issuing lock, so
+ * no screen reads it (tax-document/0026).
  */
 export const paymentReservationsQuery = cacheQuery((paymentId: PaymentId) =>
   createQuery((db) =>
     reservationsOf(db)
       .where("taxDocumentReservation.paymentId", "=", paymentId)
       .where("taxDocumentReservation.refundId", "is", null)
+      .orderBy(saleCarriesNumberSql, "desc")
+      .orderBy("taxDocumentReservation.reservedAt")
+      .orderBy("taxDocumentReservation.id")
   )
 )
 
 /** The numbers reserved for a refund's corrective document, as above. */
 export const refundReservationsQuery = cacheQuery((refundId: RefundId) =>
   createQuery((db) =>
-    reservationsOf(db).where("taxDocumentReservation.refundId", "=", refundId)
+    reservationsOf(db)
+      .where("taxDocumentReservation.refundId", "=", refundId)
+      .orderBy("taxDocumentReservation.reservedAt")
+      .orderBy("taxDocumentReservation.id")
+  )
+)
+
+/**
+ * The number a payment's sale document is to carry, for its payment detail:
+ * one the app does not issue is issued outside it under this number, which
+ * EET reports (tax-document/0032). As `paymentReservationsQuery` orders them.
+ */
+export const paymentReservedNumberQuery = cacheQuery((paymentId: PaymentId) =>
+  createQuery((db) =>
+    db
+      .selectFrom("taxDocumentReservation")
+      .select("taxDocumentReservation.number")
+      .where("taxDocumentReservation.paymentId", "=", paymentId)
+      .where("taxDocumentReservation.refundId", "is", null)
+      .where("taxDocumentReservation.isDeleted", "is not", sqliteTrue)
+      .where("taxDocumentReservation.number", "is not", null)
+      .orderBy(saleCarriesNumberSql, "desc")
+      .orderBy("taxDocumentReservation.reservedAt")
+      .orderBy("taxDocumentReservation.id")
+      .limit(1)
+      .$narrowType<{ number: KyselyNotNull }>()
   )
 )
 
@@ -1067,3 +1122,58 @@ export const refundCorrectionFactsQuery = cacheQuery((refundId: RefundId) =>
 export type RefundCorrectionFactsRow = InferRow<
   ReturnType<typeof refundCorrectionFactsQuery>
 >
+
+/** What a payment's document reads of the account (`toPaymentDocumentFacts`). */
+export const loadAccountDocumentFacts =
+  (): Task<AccountDocumentFacts, never, EvoluDep> => async (run) => {
+    const { evolu } = run.deps
+    const [
+      [legalEntity],
+      documentPolicies,
+      [establishment],
+      [settings],
+      taxRates,
+    ] = await Promise.all([
+      evolu.loadQuery(legalEntityQuery),
+      evolu.loadQuery(methodPolicyChangesQuery("document")),
+      evolu.loadQuery(establishmentQuery),
+      evolu.loadQuery(settingsQuery),
+      evolu.loadQuery(taxRatesQuery),
+    ])
+    return ok({
+      legalEntity,
+      documentPolicies,
+      establishment,
+      settings,
+      taxRates,
+    })
+  }
+
+/** A payment's document facts, `null` once a document of it stands. */
+export const loadUndocumentedPayment =
+  (paymentId: PaymentId): Task<PaymentDocumentFacts | null, never, EvoluDep> =>
+  async (run) => {
+    const { evolu } = run.deps
+    const [documents, [payment], account] = await Promise.all([
+      evolu.loadQuery(standingDocumentIdsOfPaymentQuery(paymentId)),
+      evolu.loadQuery(undocumentedPaymentFactsQuery(paymentId)),
+      run.ok(loadAccountDocumentFacts()),
+    ])
+    if (documents.length > 0 || payment === undefined) return ok(null)
+    return ok(toPaymentDocumentFacts(payment, account))
+  }
+
+/**
+ * Whether the app will still issue a payment's document that is not issued
+ * yet (`issuesDocumentInApp`); `false` once one stands. A refund's reversal
+ * waits for it (eet/0022): only the issued document says whether the refund
+ * corrects anything.
+ */
+export const paymentDocumentFollowsInApp =
+  (paymentId: PaymentId): Task<boolean, never, EvoluDep> =>
+  async (run) => {
+    const facts = await run.ok(loadUndocumentedPayment(paymentId))
+    return ok(
+      facts !== null && issuesDocumentInApp(derivePaymentDocumentState(facts))
+    )
+  }

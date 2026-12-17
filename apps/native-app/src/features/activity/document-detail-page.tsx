@@ -1,3 +1,4 @@
+import { paymentDocumentsQueries } from "@payky/app-shared/payment-documents"
 import { useEetSending } from "@payky/app-shared/use-eet-sending"
 import {
   eetReversalsByPaymentIdQuery,
@@ -30,7 +31,10 @@ import {
   pressFillClause,
   useFastTransition,
 } from "../../components/ui/press-fill.tsx"
-import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
+import {
+  useEvoluQuery,
+  usePreloadEvoluQueries,
+} from "../../hooks/use-evolu-query.ts"
 import { useOpenDetail } from "../../hooks/use-open-detail.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
 import type { ThemeColor } from "../../theme/themes.ts"
@@ -130,6 +134,13 @@ function IssuedDocumentDetail({
 }) {
   const { t } = useTranslation()
   const { paymentId } = document
+  // `usePaymentDocuments` reads the payment's documents queries, the sales
+  // and reversals among them.
+  usePreloadEvoluQueries([
+    ...paymentDocumentsQueries(paymentId),
+    documentImageQuery,
+    paymentNumberByPaymentIdQuery(paymentId),
+  ])
   const sales = useEvoluQuery(eetSalesByPaymentIdQuery(paymentId)).data
   const reversals = useEvoluQuery(eetReversalsByPaymentIdQuery(paymentId)).data
   const [image] = useEvoluQuery(documentImageQuery).data
@@ -144,7 +155,7 @@ function IssuedDocumentDetail({
     reversalsOfPayment: reversals,
     eetDue,
   })
-  const sending = useEetSending(issued?.eet ?? { type: "none" })
+  const sending = useEetSending(issued ?? undefined)
 
   if (issued === null) return <NotFound />
 

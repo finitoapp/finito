@@ -133,8 +133,13 @@ export const eetCreationTriggerQuery = createQuery((db) =>
       >`(select max("updatedAt") from "reconciliationClaim")`.as(
         "claimUpdatedAt"
       ),
-      kyselySql<number>`(select count(*) from "taxDocumentReservation")`.as(
-        "reservationCount"
+      // A reservation is written once, so its latest `createdAt` moves with
+      // every one written here; one synced with an older timestamp waits for
+      // the periodic check (eet/0013).
+      kyselySql<
+        string | null
+      >`(select max("createdAt") from "taxDocumentReservation")`.as(
+        "reservationCreatedAt"
       ),
       kyselySql<number>`(select count(*) from "eetSale")`.as("saleCount"),
       kyselySql<string | null>`(select max("updatedAt") from "eetSale")`.as(

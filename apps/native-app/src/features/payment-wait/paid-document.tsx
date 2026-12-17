@@ -74,7 +74,7 @@ function PaidDocumentPrint({
   readonly documentPrint: DocumentPrint
 }) {
   const { t } = useTranslation()
-  const sending = useEetSending(issued.eet)
+  const sending = useEetSending(issued)
   return (
     <Button
       size="lg"

@@ -12,7 +12,7 @@ export function DocumentPrintoutButton({
 }) {
   const { t } = useTranslation()
   const documentHandOut = useHandOutDocument()
-  const sending = useEetSending(issued.eet)
+  const sending = useEetSending(issued)
 
   return (
     <Button

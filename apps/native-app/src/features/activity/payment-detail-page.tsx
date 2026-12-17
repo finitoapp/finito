@@ -444,7 +444,7 @@ function ReceiptPrintButton({ issued }: { readonly issued: IssuedDocument }) {
   const { t } = useTranslation()
   const documentPrint = usePrintDocument()
   const documentHandOut = useHandOutDocument()
-  const sending = useEetSending(issued.eet)
+  const sending = useEetSending(issued)
   return (
     <Button
       flex={1}

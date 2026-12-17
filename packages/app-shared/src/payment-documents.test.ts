@@ -41,9 +41,14 @@ const issueHereFrom = TimestampMs(602_000)
 const beforeIssueHere = new Date(issueHereFrom - 1)
 const atIssueHere = new Date(issueHereFrom)
 
-const notices = (view: PaymentDocumentsView, now = beforeIssueHere) =>
+const notices = (
+  view: PaymentDocumentsView,
+  now = beforeIssueHere,
+  reservedNumber: string | null = null
+) =>
   paymentDocumentNotices({
     view,
+    reservedNumber,
     now,
     thisDevice: till,
     deviceNames: new Map([[phone, "Owner's phone"]]),
@@ -60,6 +65,7 @@ const issued = (
   unreadableDocuments: 0,
   moneyWithoutDocument: 0,
   surplusCorrections: [],
+  eetNumberMismatches: [],
   owed: { type: "none" },
   receiptReplacement: { type: "none" },
   ...view,
@@ -297,6 +303,55 @@ describe("paymentDocumentNotices", () => {
     expect(notices({ type: "broughtLess", naming: null })).toEqual([
       "The payment brought less than it asked, so no document was issued.",
       "This document cannot be issued in the app. Issue it outside the app.",
+    ])
+  })
+
+  test("names the number reserved for a document issued outside the app, which EET reports, so staff put it on the paper", () => {
+    const outsideApp =
+      "This document cannot be issued in the app. Issue it outside the app under number 2026-A-000007, which EET reports."
+
+    expect(
+      notices(
+        { type: "waits", wait: { reason: "items", naming: null } },
+        beforeIssueHere,
+        "2026-A-000007"
+      )
+    ).toEqual([
+      "The document waits: the items this payment paid must be named.",
+      outsideApp,
+    ])
+    expect(
+      notices(
+        { type: "broughtLess", naming: null },
+        beforeIssueHere,
+        "2026-A-000007"
+      )
+    ).toEqual([
+      "The payment brought less than it asked, so no document was issued.",
+      outsideApp,
+    ])
+    expect(
+      notices(
+        { type: "broughtLess", naming: fiftyOfTheTiramisu },
+        beforeIssueHere,
+        "2026-A-000007"
+      )
+    ).toEqual([
+      "The payment brought less than it asked, so no document was issued.",
+    ])
+  })
+
+  test("says a document whose sale EET has under another number does not show that sale's POK, to be settled outside the app", () => {
+    expect(
+      notices(
+        issued({
+          eetNumberMismatches: [
+            { number: "2026-B-000001", saleNumber: "2026-A-000001" },
+          ],
+        })
+      )
+    ).toEqual([
+      "EET reported this payment's sale under number 2026-A-000001, but its document has number 2026-B-000001, so the document does not show the sale's POK. Sort it out outside the app.",
     ])
   })
 })

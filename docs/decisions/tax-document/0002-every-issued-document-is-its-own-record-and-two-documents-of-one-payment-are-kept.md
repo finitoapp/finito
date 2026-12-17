@@ -63,6 +63,10 @@ then sees a settled payment without a document.
   `tax-document/0018` staff cancels the surplus one of two documents with a
   corrective document for all of it, and both issued rows stay as they
   were.
+- Since `tax-document/0031` a document's number is reserved before it is
+  issued, and since `tax-document/0032` its id is derived from the issuing
+  device and that reservation, so two devices that issue under one
+  reservation still write two rows, with one number.
 
 ## Enforced by
 

@@ -52,6 +52,9 @@ it, before the document is complete.
   document, so no sale; before this it was reported on the decision alone.
 - Sales and reversals created before this keep their stored
   `sequenceNumber`, so a resend is the same message. Nothing is migrated.
+  A sale's `sequenceNumber` never changes once its row exists, and its
+  payment's document is issued under that number when the device sees the
+  sale (tax-document/0032).
 - The longest number a format allows (a daily series, the full year, a
   three-letter code and a twelve-digit serial) is 25 characters, what
   `porad_cis` takes.
@@ -76,6 +79,9 @@ it, before the document is complete.
 - A payment documented before reservations, whose sale was not created
   yet, is reported under its document's number, and so is the reversal of
   a refund corrected before reservations.
+- A document issued before the reservation its sale went out under
+  reached its device carries another number; it shows no POK and the
+  payment detail names both (tax-document/0032).
 - A sale's cash register (`id_pokl`) is still the recording device's,
   while its number can be from another device's series (the answering
   device's).
@@ -95,5 +101,7 @@ it, before the document is complete.
 - `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: takeover > creates a sale its recording device never created`
 - `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: takeover > takes over a reversal only after its sale's confirmation and the priority`
 - `packages/core/src/modules/eet/eet-queries.test.ts > eetCreationTriggerQuery > moves when a document's number is reserved, and the candidate carries that number`
+- `packages/core/src/modules/eet/eet-queries.test.ts > eetCreationTriggerQuery > reads the latest reservation by its index, never walking the reservations`
+- `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: one number for the sale and its documents > a sale keeps the number it went out under when an earlier reservation arrives, and the document that waited for its buyer is issued under that number`
 - `packages/core/src/modules/eet/eet-actions.test.ts > createEetSale > freezes the sale data of a payment`
 - `packages/core/src/modules/tax-document/tax-document-number-utils.test.ts > formatDocumentNumber as EET's pořadové číslo > the longest number the format allows fits EET's 25 characters`

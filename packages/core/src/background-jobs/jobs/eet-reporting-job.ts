@@ -39,12 +39,14 @@ import { legalEntityQuery } from "../../modules/legal-entity/legal-entity-querie
 import { methodPolicyChangesQuery } from "../../modules/method-policy/method-policy-queries.ts"
 import type { RefundId } from "../../modules/refund/refund-types.ts"
 import type { EvoluDep } from "../../modules/shared/evolu-deps.ts"
-import { paymentDocumentFollowsInApp } from "../../modules/tax-document/tax-document-actions.ts"
 import {
   deriveRefundCorrectionState,
   toRefundCorrectionFacts,
 } from "../../modules/tax-document/tax-document-correction-utils.ts"
-import { refundCorrectionFactsQuery } from "../../modules/tax-document/tax-document-queries.ts"
+import {
+  paymentDocumentFollowsInApp,
+  refundCorrectionFactsQuery,
+} from "../../modules/tax-document/tax-document-queries.ts"
 import {
   paymentDocumentDecision,
   readDocumentInput,

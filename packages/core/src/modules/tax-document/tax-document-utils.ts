@@ -512,8 +512,11 @@ export interface EetReportOfDocument {
 }
 
 export interface EetSaleOfPayment extends EetReportOfDocument {
+  readonly paymentId: PaymentId
   readonly accountTransactionId: AccountTransactionId | null
   readonly extraFrom: number | null
+  /** The pořadové číslo it was sent under (eet/0022), never changed. */
+  readonly sequenceNumber: string
 }
 
 export interface EetReversalOfPayment extends EetReportOfDocument {
@@ -572,6 +575,25 @@ export const documentEet = ({
       }
 }
 
+/**
+ * A document's EET row on the device that first saw it at `seenAt`: its 10 s
+ * count from the earlier of its `createdAt` and that moment, so a hybrid
+ * clock another device pushed ahead never holds a press here longer than
+ * 10 s (eet/0023).
+ */
+export const documentEetSeenAt = (
+  eet: DocumentEet,
+  seenAt: number
+): DocumentEet =>
+  eet.type === "sending"
+    ? {
+        type: "sending",
+        printableAt: TimestampMs(
+          Math.min(eet.printableAt, seenAt + EET_PRINT_WAIT_MS)
+        ),
+      }
+    : eet
+
 /** A document's EET row at `now`: `sending` turns `waiting` at its deadline. */
 export const documentEetAt = (eet: DocumentEet, now: Date): DocumentEet =>
   eet.type === "sending" && now.getTime() >= eet.printableAt
@@ -589,20 +611,47 @@ const issuedAtOf = (document: Pick<TaxDocumentOfPayment, "createdAt">) =>
  */
 export const saleDocumentEet = (
   document: Pick<TaxDocumentOfPayment, "createdAt">,
-  content: Pick<SaleDocumentContent, "settlement">,
+  content: Pick<SaleDocumentContent, "settlement" | "number">,
   salesOfPayment: ReadonlyArray<EetSaleOfPayment>,
   eetDue: boolean
 ): DocumentEet => {
   const sales = salesOfPayment.filter((sale) => sale.extraFrom === null)
+  const sale = saleOfDocument(content, sales)
+  // The sale went out under another number, so its POK is not this
+  // document's (tax-document/0032).
+  if (sale !== undefined && saleNumberOf(sale, content) !== null) return noEet
   return documentEet({
     issuedAt: issuedAtOf(document),
-    report: sales.find(
-      (sale) =>
-        sale.accountTransactionId === content.settlement.accountTransactionId
-    ),
+    report: sale,
     reported: sales.length === 0 && eetDue,
   })
 }
+
+const saleOfDocument = (
+  content: Pick<SaleDocumentContent, "settlement">,
+  salesOfPayment: ReadonlyArray<EetSaleOfPayment>
+): EetSaleOfPayment | undefined =>
+  salesOfPayment.find(
+    (sale) =>
+      sale.extraFrom === null &&
+      sale.accountTransactionId === content.settlement.accountTransactionId
+  )
+
+/**
+ * The number EET has the document's sale under when it is not the
+ * document's own (tax-document/0032): a device that did not yet see the
+ * reservation the sale was sent under issued the document under another.
+ * `null` when they agree, and for a sale sent before documents numbered EET,
+ * under its payment's id (eet/0022).
+ */
+const saleNumberOf = (
+  sale: EetSaleOfPayment,
+  content: Pick<SaleDocumentContent, "number">
+): string | null =>
+  sale.sequenceNumber === content.number ||
+  sale.sequenceNumber === sale.paymentId
+    ? null
+    : sale.sequenceNumber
 
 /**
  * A corrective document's EET row: its refund's reversal, which is due
@@ -719,9 +768,16 @@ export type PaymentDocumentsView =
       readonly unreadableDocuments: number
       readonly moneyWithoutDocument: number
       readonly surplusCorrections: ReadonlyArray<string>
+      /** Standing documents whose sale EET has under another number. */
+      readonly eetNumberMismatches: ReadonlyArray<EetNumberMismatch>
       readonly owed: UnissuedDocumentView
       readonly receiptReplacement: ReceiptReplacement
     }
+
+export interface EetNumberMismatch {
+  readonly number: string
+  readonly saleNumber: string
+}
 
 export const owedDocument = (
   view: PaymentDocumentsView
@@ -788,6 +844,11 @@ export const readCorrectionsOf = (
   return corrections.length === rows.length ? corrections : null
 }
 
+/**
+ * The standing documents staff may cancel (tax-document/0018): each one no
+ * refund corrected, of a payment with two. Of documents issued under one
+ * number (tax-document/0032) the first stays: the later ones are the copies.
+ */
 export const cancellableDocumentIds = (
   documents: ReadonlyArray<TaxDocumentOfPayment>
 ): ReadonlySet<TaxDocumentId> => {
@@ -796,14 +857,30 @@ export const cancellableDocumentIds = (
   const corrected = new Set(
     documents.map((document) => document.originalDocumentId)
   )
+  const candidates = standing.flatMap((document) => {
+    const content = readSaleDocumentContent(document.contentJson)
+    return content === null || corrected.has(document.id)
+      ? []
+      : [{ document, number: content.number }]
+  })
+  const firstOfNumber = new Set(
+    [...Map.groupBy(candidates, ({ number }) => number).values()].flatMap(
+      (sameNumber) => {
+        const [first, ...later] = sameNumber
+          .map(({ document }) => document)
+          .sort(
+            (earlier, next) =>
+              byCodeUnits(earlier.createdAt, next.createdAt) ||
+              byCodeUnits(earlier.id, next.id)
+          )
+        return first === undefined || later.length === 0 ? [] : [first.id]
+      }
+    )
+  )
   return new Set(
-    standing
-      .filter(
-        (document) =>
-          !corrected.has(document.id) &&
-          readSaleDocumentContent(document.contentJson) !== null
-      )
-      .map((document) => document.id)
+    candidates
+      .map(({ document }) => document.id)
+      .filter((id) => !firstOfNumber.has(id))
   )
 }
 
@@ -1049,6 +1126,11 @@ export const derivePaymentDocumentsView = ({
               (document) => document.content.settlement.coveredTransactionIds
             )
           ),
+    eetNumberMismatches: readableStanding.flatMap(({ content }) => {
+      const sale = saleOfDocument(content, salesOfPayment)
+      const saleNumber = sale === undefined ? null : saleNumberOf(sale, content)
+      return saleNumber === null ? [] : [{ number: content.number, saleNumber }]
+    }),
     surplusCorrections: issued.flatMap((document) =>
       document.corrections
         .filter((correction) => surplus.has(correction.id))

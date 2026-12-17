@@ -135,6 +135,10 @@ export const csPayment = {
     "Toto zařízení doklad nevystavilo.",
   "paymentDetail.taxDocument.outsideApp":
     "Aplikace tento doklad vystavit neumí. Vystavte ho mimo aplikaci.",
+  "paymentDetail.taxDocument.outsideAppUnder":
+    "Aplikace tento doklad vystavit neumí. Vystavte ho mimo aplikaci pod číslem {number}, které hlásí EET.",
+  "paymentDetail.taxDocument.eetNumberMismatch":
+    "EET má tržbu této platby pod číslem {saleNumber}, ale její doklad má číslo {number}, proto doklad neuvádí POK této tržby. Vyřešte to mimo aplikaci.",
   "paymentDetail.taxDocument.print": "Vytisknout",
   "paymentDetail.taxDocument.printReceipt": "Tisk účtenky",
   "paymentDetail.taxDocument.printFailed":

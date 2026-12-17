@@ -130,6 +130,24 @@ The EET sale is created from the reservation, not from the document.
   document shows", the reversal table. `docs/glossary.md` if "reservation"
   needs a word.
 
+## Review follow-up (tax-document/0032)
+
+- A document's id is `issuedDocumentId(issuing device, reservation)`, so two
+  devices issuing under one reservation write two rows with one number;
+  0018's cancel offers the later one and sends EET nothing.
+- A payment's document takes the reservation its sale went out under
+  (`paymentReservationsQuery` orders it first); a sale's `sequenceNumber`
+  never changes. A standing document whose number differs from its sale's
+  shows no POK and the payment detail names both
+  (`paymentDetail.taxDocument.eetNumberMismatch`).
+- The "issue outside the app" notice names the reserved number
+  (`paymentReservedNumberQuery`, `paymentDetail.taxDocument.outsideAppUnder`).
+- The print wait counts from `min(createdAt, first seen here)`
+  (`documentEetSeenAt`, `useEetSending`).
+- `paymentDocumentFollowsInApp` and its loaders live in
+  `tax-document-queries.ts`; EET's trigger reads `max(createdAt)` of
+  reservations over `taxDocumentReservation_createdAt`.
+
 ## Open questions
 
 1. A refund gets its corrective document from the same per-device series

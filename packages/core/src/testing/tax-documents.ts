@@ -42,6 +42,7 @@ import type {
 import {
   type AccountDocumentFacts,
   type EetReportOfDocument,
+  type EetSaleOfPayment,
   TaxDocumentContentJson,
 } from "../modules/tax-document/tax-document-utils.ts"
 import {
@@ -411,6 +412,21 @@ export const testEetReport = (
   lastAttemptResult: null,
   hadUnansweredAttempt: null,
   ...report,
+})
+
+/**
+ * A sale of the payment's first settlement, sent under the number of
+ * `testDocumentContent` (eet/0022).
+ */
+export const testEetSale = (
+  sale: Partial<EetSaleOfPayment> = {}
+): EetSaleOfPayment => ({
+  ...testEetReport(),
+  paymentId: createIdFromString<"Payment">("payment") as PaymentId,
+  accountTransactionId: null,
+  extraFrom: null,
+  sequenceNumber: "K7QM-2027-000042",
+  ...sale,
 })
 
 /** When `testIssuedDocumentRow` was issued: 09:05 in Prague. */

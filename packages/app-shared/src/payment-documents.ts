@@ -40,6 +40,7 @@ import type { ItemNaming } from "@payky/core/modules/tax-document/tax-document-l
 import {
   type PaymentDocumentFactsRow,
   paymentDocumentFactsQuery,
+  paymentReservedNumberQuery,
   type RefundCorrectionFactsRow,
   refundCorrectionFactsQuery,
   taxDocumentsByPaymentIdQuery,
@@ -84,6 +85,8 @@ export const paymentDocumentsQueries = (paymentId: PaymentId) =>
     // question on a paid payment reads too (`documentQuestionOf`).
     methodPolicyChangesQuery("eet"),
     eetSettingsQuery,
+    // The number a document issued outside the app is to carry.
+    paymentReservedNumberQuery(paymentId),
   ] as const
 
 /** EET's settings and policy, as `paymentEetDue` reads them. */
@@ -143,17 +146,30 @@ export const paymentDocumentsViewOf = ({
   })
 }
 
+/**
+ * A document the app cannot issue is issued outside it, under the number
+ * reserved for it, which EET reports (tax-document/0032).
+ */
 const namedHereOrOutsideTheApp = (
   notice: string,
   naming: ItemNaming | null,
+  reservedNumber: string | null,
   t: Translate
 ): ReadonlyArray<string> =>
-  naming === null
-    ? [notice, t("paymentDetail.taxDocument.outsideApp")]
-    : [notice]
+  naming !== null
+    ? [notice]
+    : [
+        notice,
+        reservedNumber === null
+          ? t("paymentDetail.taxDocument.outsideApp")
+          : t("paymentDetail.taxDocument.outsideAppUnder", {
+              number: reservedNumber,
+            }),
+      ]
 
 const waitNotices = (
   wait: DocumentWait,
+  reservedNumber: string | null,
   t: Translate
 ): ReadonlyArray<string> => {
   switch (wait.reason) {
@@ -169,6 +185,7 @@ const waitNotices = (
       return namedHereOrOutsideTheApp(
         t("paymentDetail.taxDocument.wait.items"),
         wait.naming,
+        reservedNumber,
         t
       )
     case "lineWithoutRate":
@@ -213,6 +230,7 @@ const notIssuedByKeys = {
 
 export const paymentDocumentNotices = ({
   view,
+  reservedNumber,
   now,
   thisDevice,
   deviceNames,
@@ -220,6 +238,8 @@ export const paymentDocumentNotices = ({
   formatMoney,
 }: {
   readonly view: PaymentDocumentsView
+  /** `paymentReservedNumberQuery`: the number its document is to carry. */
+  readonly reservedNumber: string | null
   readonly now: Date
   readonly thisDevice: DeviceId
   readonly deviceNames: ReadonlyMap<DeviceId, string>
@@ -241,6 +261,12 @@ export const paymentDocumentNotices = ({
         ...view.surplusCorrections.map((number) =>
           t("paymentDetail.taxDocument.surplusCorrection", { number })
         ),
+        ...view.eetNumberMismatches.map(({ number, saleNumber }) =>
+          t("paymentDetail.taxDocument.eetNumberMismatch", {
+            number,
+            saleNumber,
+          })
+        ),
         view.unreadableDocuments > 0
           ? t("paymentDetail.taxDocument.unreadable")
           : null,
@@ -257,6 +283,7 @@ export const paymentDocumentNotices = ({
         ),
         ...paymentDocumentNotices({
           view: view.owed,
+          reservedNumber,
           now,
           thisDevice,
           deviceNames,
@@ -268,10 +295,11 @@ export const paymentDocumentNotices = ({
       return namedHereOrOutsideTheApp(
         t("paymentDetail.taxDocument.broughtLess"),
         view.naming,
+        reservedNumber,
         t
       )
     case "waits":
-      return waitNotices(view.wait, t)
+      return waitNotices(view.wait, reservedNumber, t)
     case "notIssuedYet":
       return [
         notIssuedYetNotice({

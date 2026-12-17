@@ -20,8 +20,9 @@ but not for long, and not through an outage.
   answered its sale (or, for a corrective document, its refund's reversal)
   with a POK, or once EET is out for it: its last attempt failed
   (`lastAttemptResult` `retry` or `rejected`), an attempt went unanswered
-  (`hadUnansweredAttempt`), or 10 s (`EET_PRINT_WAIT_MS`) passed since the
-  document was issued without a POK.
+  (`hadUnansweredAttempt`), or 10 s (`EET_PRINT_WAIT_MS`) passed without a
+  POK since the document was issued or since this device first showed it,
+  whichever was earlier (`documentEetSeenAt`).
 - Until then the print and the hand-out press are disabled and say
   "Sending to EET…" (`paymentDetail.taxDocument.sendingToEet`). They enable
   themselves at the deadline, without a press; nothing prints by itself
@@ -50,10 +51,15 @@ but not for long, and not through an outage.
 
 ## Consequences
 
-- The 10 s count from the document's `createdAt`, on the issuing device's
-  clock. A slow chain from settlement to the sale's first attempt eats into
-  them, and a document then prints "čeká na potvrzení" though EET would
-  have answered; to be measured on a device.
+- The 10 s count from the document's `createdAt`, Evolu's hybrid clock,
+  which another device can push ahead, or from the moment this device first
+  showed the document when that was earlier, so a press is never held
+  longer than 10 s here; a restart of the app forgets that moment, which
+  restarts a wait of at most 10 s. A slow chain from settlement to the
+  sale's first attempt eats into them, and a document then prints "čeká na
+  potvrzení" though EET would have answered; to be measured on a device.
+- A document whose sale went out under another number shows none of its
+  POK and prints at once (tax-document/0032).
 - Before the sale exists, whether EET is to report a payment is read as
   the EET job reads it (`paymentEetDue`): its document decision, EET's
   policy and when EET was switched on.
@@ -62,6 +68,7 @@ but not for long, and not through an outage.
 
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > documentEet > is the POK once EET confirmed the sale or the reversal`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > documentEet > is sending until 10 s after the document was issued, while nothing says EET is out`
+- `packages/core/src/modules/tax-document/tax-document-utils.test.ts > documentEet > counts its 10 s from when this device first saw it when that was earlier, as when another device's clock pushed the document's createdAt ahead`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > documentEet > is waiting at once after $name`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > documentEet > is none for a document EET does not report, and for a sale EET never sends`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > saleDocumentEet > is never the code of an extra money sale or of another settlement's sale`
