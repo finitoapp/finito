@@ -36,7 +36,7 @@ const accessOptions = [
   readonly description: TranslationKey
 }>
 
-/** What the AI assistant may send off this device (ai/0004); no assistant screen yet. */
+/** What the AI assistant may send off this device (ai/0004). */
 export function AiAssistantCard() {
   const { t } = useTranslation()
   const { aiAssistantAccess, setAiAssistantAccess } = usePrivacySettings()
