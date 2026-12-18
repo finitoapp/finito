@@ -121,6 +121,7 @@ export const tableByIdQuery = cacheQuery((idValue: TableId) =>
       .where("name", "is not", null)
       .where("code", "is not", null)
       .where("sortOrder", "is not", null)
+      .where("isDeleted", "is", null)
       .$narrowType<{
         name: KyselyNotNull
         code: KyselyNotNull
