@@ -301,27 +301,6 @@ const sparkTransfer = async (
   mapTransfer(transfer, await wallet.getIdentityPublicKey())
 
 /**
- * Instances are keyed by mnemonic + network and shared across every consumer
- * (domain actions, direct UI reads, and the Spark account sync job — all of
- * which use the default `MAINNET` network). Sharing is ref-counted through
- * {@link createRefCountedResourcePool}: each `acquire()` call returns its own
- * disposable lease, and the underlying instance is only torn down once every
- * acquirer has disposed its lease (e.g. a short-lived action's `finally`
- * cleanup, or the sync job disposing its long-held lease when an account
- * becomes inactive). This keeps the instance alive across a burst of calls
- * for the same account without ever outliving its last consumer.
- *
- * Deliberately uses {@link SparkWallet.initialize}, not
- * `SparkWallet.getOrCreateWallet` — the latter dedupes concurrent
- * initialization through the SDK's own identity-keyed singleton registry,
- * which is redundant here (this pool already dedupes concurrent `acquire()`
- * calls for the same mnemonic) and can race with the pool's own teardown:
- * `getOrCreateWallet` can hand a new acquirer the very instance this pool is
- * concurrently disposing, since the two lifecycle mechanisms aren't
- * synchronized. `initialize` always constructs a fresh instance that this
- * pool exclusively owns, which avoids that race entirely.
- */
-/**
  * `Wallet` that claims a transfer once, and whose failed initialization
  * tears down what it started. The SDK
  * opens its connections, its background stream and, on React Native, a
@@ -447,6 +426,27 @@ interface SparkWalletPoolKey {
 
 type PooledSparkWallet = InstanceType<ReturnType<typeof pooledWallet>>
 
+/**
+ * Instances are keyed by mnemonic + network and shared across every consumer
+ * (domain actions, direct UI reads, and the Spark account sync job — all of
+ * which use the default `MAINNET` network). Sharing is ref-counted through
+ * {@link createRefCountedResourcePool}: each `acquire()` call returns its own
+ * disposable lease, and the underlying instance is only torn down once every
+ * acquirer has disposed its lease (e.g. a short-lived action's `finally`
+ * cleanup, or the sync job disposing its long-held lease when an account
+ * becomes inactive). This keeps the instance alive across a burst of calls
+ * for the same account without ever outliving its last consumer.
+ *
+ * Deliberately uses {@link SparkWallet.initialize}, not
+ * `SparkWallet.getOrCreateWallet` — the latter dedupes concurrent
+ * initialization through the SDK's own identity-keyed singleton registry,
+ * which is redundant here (this pool already dedupes concurrent `acquire()`
+ * calls for the same mnemonic) and can race with the pool's own teardown:
+ * `getOrCreateWallet` can hand a new acquirer the very instance this pool is
+ * concurrently disposing, since the two lifecycle mechanisms aren't
+ * synchronized. `initialize` always constructs a fresh instance that this
+ * pool exclusively owns, which avoids that race entirely.
+ */
 const sparkWalletPool = createRefCountedResourcePool<
   PooledSparkWallet,
   SparkWalletPoolKey
