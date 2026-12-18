@@ -52,13 +52,6 @@ const underNumberingCodeLock = <T>(
     take
   )
 
-const loadLargestCodeIndex = async (
-  run: Run<NumberingCodeDeps>
-): Promise<number> => {
-  const maxima = await run.deps.evolu.loadQuery(largestNumberingCodeIndexQuery)
-  return Math.max(...maxima.map((row) => row.largestCodeIndex ?? 0))
-}
-
 const loadKeptCode = async (
   run: Run<NumberingCodeDeps>,
   deviceId: DeviceId
@@ -107,7 +100,8 @@ const giveNextCode = async (
   deviceId: DeviceId,
   kept: NumberingCodeIndex | null
 ): Promise<NumberingCodeIndex> => {
-  const largest = await loadLargestCodeIndex(run)
+  const maxima = await run.deps.evolu.loadQuery(largestNumberingCodeIndexQuery)
+  const largest = Math.max(...maxima.map((row) => row.largestCodeIndex ?? 0))
   const next = Math.max(largest, kept ?? 0) + 1
   const codeIndex = NumberingCodeIndexSchema.safeDecode(next)
   // 9999 codes fit the specific symbol (payment/0039); every new device id
