@@ -36,6 +36,17 @@ export const EnabledHomeModesJson = jsonCodec(
   TerminalHomeModeSchema.array().readonly()
 )
 
+/** The fiat currency an account works in before its settings row exists. */
+export const defaultFiatCurrency = FiatCurrency.CZK
+
+/**
+ * The account's fiat currency, or the default while its settings row has not
+ * loaded or synced yet.
+ */
+export const getFiatCurrency = (
+  settings: { readonly fiatCurrency: FiatCurrency | null } | undefined
+): FiatCurrency => settings?.fiatCurrency ?? defaultFiatCurrency
+
 /**
  * `enabledHomeModesJson` is left out: `null` already means every mode, which
  * also offers a mode added later to anyone who never narrowed the set.
@@ -50,17 +61,6 @@ export const EnabledHomeModesJson = jsonCodec(
  * `null` means their defaults (`readTipEntrySettings`).
  * `documentFooter` is left out: `null` means documents end without one.
  */
-/** The fiat currency an account works in before its settings row exists. */
-export const defaultFiatCurrency = FiatCurrency.CZK
-
-/**
- * The account's fiat currency, or the default while its settings row has not
- * loaded or synced yet.
- */
-export const getFiatCurrency = (
-  settings: { readonly fiatCurrency: FiatCurrency | null } | undefined
-): FiatCurrency => settings?.fiatCurrency ?? defaultFiatCurrency
-
 export const createDefaultSettings = (): Omit<
   AppSettingsRow,
   | "enabledHomeModesJson"
