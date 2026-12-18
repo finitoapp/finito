@@ -48,14 +48,10 @@ const cs = {
   "loading.title": "Načítám účtenku…",
   "loading.lead":
     "Hledám ji na serverech, kam ji obchodník odeslal. Chvíli to může trvat.",
-  "receipt.total": "Celkem",
-  "receipt.number": "Doklad {number}",
-  "receipt.issued": "Vydáno {date}",
   "receipt.downloadPdf": "Stáhnout PDF",
   "receipt.share": "Sdílet",
   "receipt.copied": "Zkopírováno",
-  "receipt.limitedNote":
-    "Digitální účtenka je dostupná jen omezenou dobu, potom odkaz přestane fungovat. Stáhněte si ji jako PDF, ať vám zůstane.",
+  "receipt.keepNote": "Odkaz časem přestane fungovat. Uložte si PDF.",
   "receipt.footnote":
     "Digitální účtenka slouží pro informaci. Platným dokladem je kopie, kterou má obchodník.",
   "receipt.issuedBy": "Vydáno pokladnou {appName} · finito.fit",
@@ -129,14 +125,10 @@ const en = {
   "loading.title": "Loading the receipt…",
   "loading.lead":
     "Looking for it on the servers the business sent it to. This may take a moment.",
-  "receipt.total": "Total",
-  "receipt.number": "Document {number}",
-  "receipt.issued": "Issued {date}",
   "receipt.downloadPdf": "Download PDF",
   "receipt.share": "Share",
   "receipt.copied": "Copied",
-  "receipt.limitedNote":
-    "A digital receipt is available for a limited time only, then the link stops working. Download it as a PDF to keep it.",
+  "receipt.keepNote": "The link stops working after a while. Save the PDF.",
   "receipt.footnote":
     "The digital receipt is for your information. The valid document is the copy the business keeps.",
   "receipt.issuedBy": "Issued by the {appName} till · finito.fit",
@@ -208,14 +200,10 @@ const sk = {
   "loading.title": "Načítavam doklad…",
   "loading.lead":
     "Hľadám ho na serveroch, kam ho prevádzka odoslala. Chvíľu to môže trvať.",
-  "receipt.total": "Spolu",
-  "receipt.number": "Doklad {number}",
-  "receipt.issued": "Vydané {date}",
   "receipt.downloadPdf": "Stiahnuť PDF",
   "receipt.share": "Zdieľať",
   "receipt.copied": "Skopírované",
-  "receipt.limitedNote":
-    "Digitálny doklad je dostupný len obmedzený čas, potom odkaz prestane fungovať. Stiahnite si ho ako PDF, nech vám zostane.",
+  "receipt.keepNote": "Odkaz časom prestane fungovať. Uložte si PDF.",
   "receipt.footnote":
     "Digitálny doklad slúži na informáciu. Platným dokladom je kópia, ktorú má prevádzka.",
   "receipt.issuedBy": "Vydané pokladňou {appName} · finito.fit",
@@ -288,14 +276,11 @@ const vi = {
   "loading.title": "Đang tải hóa đơn…",
   "loading.lead":
     "Đang tìm hóa đơn trên các máy chủ mà cửa hàng đã gửi đến. Có thể mất một lúc.",
-  "receipt.total": "Tổng cộng",
-  "receipt.number": "Chứng từ {number}",
-  "receipt.issued": "Phát hành {date}",
   "receipt.downloadPdf": "Tải PDF",
   "receipt.share": "Chia sẻ",
   "receipt.copied": "Đã sao chép",
-  "receipt.limitedNote":
-    "Hóa đơn điện tử chỉ có trong thời gian giới hạn, sau đó liên kết sẽ hết hiệu lực. Hãy tải về dạng PDF để giữ lại.",
+  "receipt.keepNote":
+    "Liên kết sẽ hết hiệu lực sau một thời gian. Hãy lưu PDF.",
   "receipt.footnote":
     "Hóa đơn điện tử chỉ để tham khảo. Chứng từ có giá trị là bản lưu của cửa hàng.",
   "receipt.issuedBy": "Phát hành bởi máy tính tiền {appName} · finito.fit",
