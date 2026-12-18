@@ -22,11 +22,7 @@ const tipSearchSchema = z.object({
 
 /** `null` when there is no amount or currency to tip on. */
 export const parseTipSearch = (params: Readonly<Record<string, unknown>>) => {
-  const { amount, currency, billId } = tipSearchSchema.parse({
-    amount: params.amount,
-    currency: params.currency,
-    billId: params.billId,
-  })
+  const { amount, currency, billId } = tipSearchSchema.parse(params)
   return amount === undefined || currency === undefined
     ? null
     : {
