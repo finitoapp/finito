@@ -1,9 +1,9 @@
 import { installPolyfills } from "@evolu/common/polyfills"
 import { createRun } from "@evolu/web"
+import type { FetchDep } from "@payky/core/deps"
 import type { ContactMessage } from "@payky/core/modules/contact/contact-message"
 import { z } from "zod"
 import { sendContactMessage } from "@/core/integrations/contact/contact-client.ts"
-import { createFetchDep } from "@/platform/platform-deps.ts"
 
 /*
  * What the contact form needs only once it is sent, loaded then: Zod, Evolu's
@@ -26,7 +26,10 @@ export async function sendContact(
   apiBaseUrl: string | null,
   message: ContactMessage
 ): Promise<boolean> {
-  await using run = createRun(createFetchDep())
+  await using run = createRun<FetchDep>({
+    // Called through the global, as a method of the deps it would throw.
+    fetch: (...args) => globalThis.fetch(...args),
+  })
   const result = await run(sendContactMessage(apiBaseUrl, message))
   return result.ok
 }
