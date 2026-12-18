@@ -82,6 +82,12 @@ export const lightningMaxFeeSats = (estimateSats: number): number =>
  */
 export const WITHDRAWAL_QUOTE_EXPIRY_MARGIN_MS = 60_000
 
+/** Whether a fee quote or an invoice expiring at `expiresAt` is already refused. */
+export const isWithdrawalQuoteExpired = (
+  expiresAt: number,
+  now: Date
+): boolean => expiresAt - WITHDRAWAL_QUOTE_EXPIRY_MARGIN_MS <= now.getTime()
+
 /**
  * How long a Lightning withdrawal stays under the sync job's check. Derived
  * from the SDK's `LIGHTNING_SEND_EXPIRY_MS` (384 h, 16 days; the SSP requires
