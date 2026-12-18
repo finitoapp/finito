@@ -344,6 +344,7 @@ export function DialogContent({
         <ScrollView
           style={{ maxHeight }}
           contentContainerStyle={{ padding: 16, gap: 16 }}
+          keyboardShouldPersistTaps="handled"
         >
           {children}
         </ScrollView>
@@ -351,6 +352,7 @@ export function DialogContent({
         <Sheet.ScrollView
           maxH={maxHeight}
           contentContainerStyle={{ padding: 16 }}
+          keyboardShouldPersistTaps="handled"
         >
           {/* The sheet wraps its content in a view of its own to measure
               it, so the gap goes on this one. */}
