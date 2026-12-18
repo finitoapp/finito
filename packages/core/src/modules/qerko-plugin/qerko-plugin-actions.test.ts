@@ -118,13 +118,13 @@ describe("completeQerkoPairing", () => {
       ])
   })
 
-  test("saves a key Qerko named with an empty or over-long name", async () => {
+  test("saves a key Qerko named with a blank name", async () => {
     await using testEvolu = await createEvoluTest()
     const { evolu } = testEvolu
     const deps = {
       ...evoluTestDeps(evolu),
       ...createQerkoApiDep({ posId: "pos" }),
-      fetch: fakeFetch({ type: "ok", apiKey: { token: "secret", name: "" } }),
+      fetch: fakeFetch({ type: "ok", apiKey: { token: "secret", name: "  " } }),
     } satisfies EvoluDep & EvoluOwnerDep & QerkoApiDep & FetchDep
     await using run = testCreateRun(deps)
 

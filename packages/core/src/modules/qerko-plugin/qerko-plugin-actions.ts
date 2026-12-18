@@ -29,11 +29,11 @@ import { qerkoPluginIdByRole } from "./qerko-plugin-utils.ts"
 
 /**
  * A name Qerko sends, as the plugin row stores it: Qerko's schema checks
- * only that it is a string, and an empty or over-long one must not fail a
+ * only that it is a string, and a blank or over-long one must not fail a
  * pairing whose code is already used up.
  */
 const qerkoName = (name: string): NonEmptyString255 =>
-  NonEmptyString255(name.slice(0, 255) || "—")
+  NonEmptyString255(name.trim().slice(0, 255) || "—")
 
 export const createQerkoPairingInvalidCodeError = defineError(
   "QerkoPairingInvalidCode"
