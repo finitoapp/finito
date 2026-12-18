@@ -11,6 +11,7 @@ import { createQuery } from "../../evolu/schema.ts"
 import { quotedAmountSatsSql } from "../shared/claimed-amount.ts"
 import { cacheQuery } from "../shared/evolu-utils.ts"
 import type { TimestampMs } from "../shared/schema.ts"
+import { quotedRateSql } from "./closing-queries.ts"
 
 const issuedOnSql = kyselySql`json_extract("taxDocument"."contentJson", '$.issuedOn')`
 
@@ -148,12 +149,6 @@ export type ExportDocumentActivitiesRow = InferRow<
 /** The wallets whose bitcoin `bitcoin.csv` lists (closing/0007). */
 const bitcoinAccountKinds = ["spark", "cashu", "lightningAddress"] as const
 export type BitcoinWallet = (typeof bitcoinAccountKinds)[number]
-
-/** The quote a transaction of its kind is measured against, as `quotedAmountSatsSql`. */
-const quotedRateSql = (column: "exchangeRate" | "exchangeRateFetchedAt") =>
-  kyselySql<
-    number | null
-  >`case "accountTransaction"."kind" when 'cashu' then ${kyselySql.ref(`paymentCashu.${column}`)} when 'lightningAddress' then ${kyselySql.ref(`paymentLightningAddress.${column}`)} else ${kyselySql.ref(`paymentBtc.${column}`)} end`
 
 /**
  * The movements of the bitcoin wallets in `[from, to)`: what each one
