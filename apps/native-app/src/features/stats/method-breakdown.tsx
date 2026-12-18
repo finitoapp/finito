@@ -25,10 +25,6 @@ import {
   useStatsMoney,
 } from "./stats-section.tsx"
 
-/**
- * One shade of the gold per method, the same in every period so a method
- * is recognisable at a glance.
- */
 const methodLabelKey = (method: MethodShare["method"]): TranslationKey =>
   method === "unknown" ? "stats.methods.unknown" : paymentMethodLabelKey[method]
 
@@ -49,6 +45,8 @@ export function MethodBreakdown({
   const { t } = useTranslation()
   const money = useStatsMoney()
   const theme = useTheme()
+  // One colour per method, the same in every period so a method is
+  // recognisable at a glance.
   const methodColors = {
     cashRegister: theme["chart-1"]?.val ?? "#e36b2c",
     cardSwitchio: theme["chart-2"]?.val ?? "#27ae60",
