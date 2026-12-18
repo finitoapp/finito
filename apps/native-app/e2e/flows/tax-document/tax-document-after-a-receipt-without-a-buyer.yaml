@@ -112,29 +112,9 @@ tags: [tax-document, receipt-printer]
     element: ${output.re("bez DPH 20 661,16 za kus")}
 - assertNotVisible: ${output.t["paymentDetail.taxDocument.two"]}
 - runFlow:
-    when:
-      platform: Web
-    commands:
-      - scrollUntilVisible:
-          element:
-            id: ${output.re(output.t["paymentDetail.taxDocument.print"])}
-            childOf:
-              id: document-.*-000002
-      - tapOn:
-          id: ${output.re(output.t["paymentDetail.taxDocument.print"])}
-          childOf:
-            id: document-.*-000002
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - scrollUntilVisible:
-          element:
-            text: ${output.re(output.t["paymentDetail.taxDocument.print"])}
-            below: .*-000002
-      - tapOn:
-          text: ${output.re(output.t["paymentDetail.taxDocument.print"])}
-          below: .*-000002
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["paymentDetail.taxDocument.printReceipt"]}
 - extendedWaitUntil:
     visible: ${output.t["paymentDetail.taxDocument.printSent"]}
     timeout: 15000

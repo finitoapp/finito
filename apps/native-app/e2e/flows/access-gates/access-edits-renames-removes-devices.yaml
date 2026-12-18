@@ -42,11 +42,23 @@ tags: [access-gates]
       LABEL: ${output.t["access.permission.admin"]}
 - scrollUntilVisible:
     element: ${output.t["access.device.adminWarning"]}
-# A role is a template: choosing it again puts its permissions back.
+# A role is a template: choosing it again puts its permissions back, which
+# here takes Administration away, and the screen asks for the PIN at once.
 - scrollUntilVisible:
     element: ${output.re(output.t["access.role.counter"])}
     direction: UP
 - tapOn: ${output.re(output.t["access.role.counter"])}
+- extendedWaitUntil:
+    visible: ${output.t["access.detail.loseAdmin.confirm"]}
+    timeout: 10000
+- tapOn: ${output.t["access.detail.loseAdmin.confirm"]}
+- extendedWaitUntil:
+    visible: '${output.tv("access.pin.why.route", { permission: output.t["access.permission.admin"] })}'
+    timeout: 10000
+- runFlow:
+    file: ../../subflows/type-pin.yaml
+    env:
+      PIN: "4821"
 - runFlow:
     file: ../../subflows/scroll-to-label.yaml
     env:
@@ -57,6 +69,10 @@ tags: [access-gates]
       LABEL: ${output.t["access.permission.admin"]}
       CHECKED: "false"
 # Renaming a device shows its new name.
+- runFlow:
+    file: ../../subflows/scroll-up-to-label.yaml
+    env:
+      LABEL: ${output.t["access.device.rename"]}
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:

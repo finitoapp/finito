@@ -38,4 +38,6 @@ tags: [activity]
 - assertVisible: Coffee
 - assertVisible: ${output.t["paymentDetail.tipAmount"]}
 - assertVisible: \$0\.50
-- assertVisible: \$5\.50
+- scrollUntilVisible:
+    element: \$5\.50
+    centerElement: true

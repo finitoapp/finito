@@ -7,14 +7,9 @@ tags: [stats]
     file: ../../subflows/turn-on-access.yaml
     env:
       ROLE: ${output.t["access.role.owner"]}
-# The statistics open from Activity's tabs (the app restarted, so the PIN
-# session is gone).
-- runFlow:
-    file: ../../subflows/goto.yaml
-    env:
-      ROUTE: activity
-      TEXT: ${output.t["activity.title"]}
-- tapOn: ${output.re(output.t["activity.tabs.stats"])}
+# The statistics open by their address (the app restarts, so the PIN session
+# is gone).
+- openLink: ${BASE_URL}activity/stats
 # "Live" marks the statistics page itself.
 - extendedWaitUntil:
     visible: ${output.t["stats.live"]}

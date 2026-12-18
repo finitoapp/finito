@@ -15,4 +15,4 @@ tags: [activity-bills]
     env:
       ROUTE: activity/bills/${output.billId}
       TEXT: '${output.tv("bill.list.label", { number: "\\d+" })}'
-- assertVisible: ${output.t["payment.status.canceled"]}
+- assertVisible: ${output.re(output.t["paymentDetail.collision.title"])}

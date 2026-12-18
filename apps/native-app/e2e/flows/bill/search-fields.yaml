@@ -24,6 +24,10 @@ tags: [bill]
 - runFlow: ../../subflows/start-new-bill.yaml
 # By internal name, SKU, scan code, and still by the public name. Staff see
 # the internal name, so the brick carries it.
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["bill.search.open.aria"]}
 - evalScript: '${output.queries = ["Espresso", "COF-001", "8594001234567", "Coffee"]; output.queryIndex = 0}'
 - repeat:
     times: 4

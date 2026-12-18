@@ -17,10 +17,10 @@ appId: ${APP_ID}
 # The list keeps its scroll position: back to its top first.
 - runFlow:
     when:
-      notVisible: ${output.t["settings.title"]}
+      notVisible: ${output.t["settings.paymentAccounts.title"]}
     commands:
       - scrollUntilVisible:
-          element: ${output.t["settings.title"]}
+          element: ${output.t["settings.paymentAccounts.title"]}
           direction: UP
 - scrollUntilVisible:
     element: ${output.re(TITLE)}

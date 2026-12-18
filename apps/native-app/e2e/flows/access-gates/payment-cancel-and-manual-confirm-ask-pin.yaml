@@ -35,19 +35,11 @@ tags: [access-gates]
     commands:
       - assertNotVisible:
           id: payment-paid-panel
-# Cancelling the payment takes the PIN.
+# A waiter's phone cancels a payment without the PIN (access/0015).
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:
       LABEL: ${output.t["paymentWait.cancel"]}
-- runFlow:
-    file: ../../subflows/assert-prompt.yaml
-    env:
-      ACTION: ${output.t["access.action.cancelPayment"]}
-- runFlow:
-    file: ../../subflows/type-pin.yaml
-    env:
-      PIN: "4821"
 - extendedWaitUntil:
     visible: ${output.t["home.pay"]}
     timeout: 15000

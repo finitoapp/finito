@@ -56,6 +56,11 @@ tags: [onboarding]
     env:
       LABEL: ${output.t["onboarding.setup.account.label"]}
       VALUE: "19-2000145399/0800"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 - runFlow: ../../subflows/sell-and-finish.yaml
 - extendedWaitUntil:
     visible: ${output.t["home.pay"]}

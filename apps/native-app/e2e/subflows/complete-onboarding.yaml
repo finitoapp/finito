@@ -9,6 +9,11 @@ appId: ${APP_ID}
     env:
       LABEL: ${output.t["onboarding.setup.account.label"]}
       VALUE: CZ6508000000192000145399
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 - runFlow: sell-and-finish.yaml
 - extendedWaitUntil:
     visible: ${output.t["home.pay"]}

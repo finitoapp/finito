@@ -27,6 +27,8 @@ tags: [switchio]
 - extendedWaitUntil:
     visible: ${output.t["paymentWait.cardPaid.retryUnresolved.title"]}
     timeout: 15000
-- tapOn: ${output.t["paymentWait.cardPaid.retryUnresolved.cancel"]}
+- tapOn:
+    text: ${output.t["paymentWait.cardPaid.retryUnresolved.cancel"]}
+    below: ${output.re(output.t["paymentWait.cardPaid.retryUnresolved.title"])}
 - assertNotVisible: ${output.t["paymentWait.cardPaid.retryUnresolved.title"]}
 - assertVisible: '${output.re(output.t["paymentWait.cardPaid.unresolved"].split("{transactionId}")[0])}.*'

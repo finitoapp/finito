@@ -30,11 +30,6 @@ tags: [catalog]
     visible: Coffee
     timeout: 10000
 - runFlow:
-    when:
-      platform: Android
-    commands:
-      - hideKeyboard
-- runFlow:
     file: ../../subflows/tap-input.yaml
     env:
       LABEL: ${output.t["catalog.editor.newCategory"]}
@@ -44,11 +39,6 @@ tags: [catalog]
     visible:
       id: '${output.re(output.tv("catalog.editor.section.name", { name: "Snacks" }))}'
     timeout: 10000
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - hideKeyboard
 - assertVisible:
     id: '${output.re(output.tv("catalog.editor.section.name", { name: "Snacks" }))}'
     below: Coffee

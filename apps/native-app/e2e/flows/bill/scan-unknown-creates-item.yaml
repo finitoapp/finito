@@ -51,11 +51,6 @@ tags: [bill]
     file: ../../subflows/assert-label.yaml
     env:
       LABEL: '${output.tv("bill.brick.remove.aria", { name: "Muffin" })}'
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - hideKeyboard
 - extendedWaitUntil:
     visible: '${output.tv("bill.itemsCount", { value: 1 })}'
     timeout: 15000
