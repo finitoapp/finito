@@ -11,8 +11,10 @@ import { numberFormat } from "./number-format.ts"
 type Translate = ReturnType<typeof createTranslate>
 
 const unitLabelKeys = {
+  GRM: "unit.GRM",
   KGM: "unit.KGM",
   TNE: "unit.TNE",
+  MLT: "unit.MLT",
   LTR: "unit.LTR",
   MTR: "unit.MTR",
   MTK: "unit.MTK",

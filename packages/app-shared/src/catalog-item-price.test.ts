@@ -20,8 +20,8 @@ describe("catalogItemPrice", () => {
   })
 
   test("shows a unit of a newer version by its code", () => {
-    expect(price({ ...gravel, unit: NonEmptyString255("GRM") })).toBe(
-      "520 Kč / GRM"
+    expect(price({ ...gravel, unit: NonEmptyString255("KMT") })).toBe(
+      "520 Kč / KMT"
     )
   })
 

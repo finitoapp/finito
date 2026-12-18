@@ -13,7 +13,7 @@ its UN/ECE Rec 20 code, such as `KGM`.
 ## Decision
 
 - `catalogItem.unit` is `null` for a piece, or a Rec 20 code. The form offers
-  ks, kg, t, l, m, m², m³ and hod, and starts on ks. A code this version does
+  ks, g, kg, t, ml, l, m, m², m³ and hod, and starts on ks. A code this version does
   not know, set by a newer one, is shown as it is and kept on a save.
 - `unitAmount` is always the price of one unit. `unitQuantity` is what one
   tap, one scan, plus and minus move a line by, and 1 when it is empty: a

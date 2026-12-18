@@ -31,9 +31,20 @@ test("a quantity reads with its unit in the app's language", () => {
 test("the unit select starts on pieces and keeps a unit it does not know", () => {
   const labels = (unit: string | null) =>
     unitOptions(unit, t).map(({ label }) => label)
-  expect(labels(null)).toEqual(["ks", "kg", "t", "l", "m", "m²", "m³", "hod"])
+  expect(labels(null)).toEqual([
+    "ks",
+    "g",
+    "kg",
+    "t",
+    "ml",
+    "l",
+    "m",
+    "m²",
+    "m³",
+    "hod",
+  ])
   expect(labels("KGM")).toEqual(labels(null))
-  expect(labels("GRM")).toEqual([...labels(null), "GRM"])
+  expect(labels("KWH")).toEqual([...labels(null), "KWH"])
 })
 
 test("a line names its unit, pieces keep the bare count", () => {

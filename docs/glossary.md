@@ -54,7 +54,7 @@ where it is specified; the specification wins over this page.
   scan code, category, sort order. Editable; editing it never changes past
   sales.
 - **Unit** (`unit`) — what an item is sold in: a piece when empty, otherwise
-  kg, t, l, m, m², m³ or hod, kept as a UN/ECE Rec 20 code such as `KGM`
+  g, kg, t, ml, l, m, m², m³ or hod, kept as a UN/ECE Rec 20 code such as `KGM`
   (`docs/decisions/catalog/0018`). The price (`unitAmount`) is always for one
   unit.
 - **Quantity** — how much of an item a line holds, in its unit. On a catalog
