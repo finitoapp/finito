@@ -109,7 +109,7 @@ export const csCommon = {
   "activity.transactions.pairing.confirm.cancel": "Zrušit",
   "activity.transactions.pairing.confirm.confirm": "Spárovat",
   "activity.transactions.pairing.confirm.description":
-    "Příchozí {money} zaplatí {payment} ({amount}). Pokryté útraty se uzavřou.",
+    "Příchozí {money} zaplatí {payment} ({amount}). Pokryté účty se uzavřou.",
   "activity.transactions.pairing.confirm.title": "Spárovat s touto platbou?",
   "activity.transactions.pairing.difference": "rozdíl {amount}",
   "activity.transactions.pairing.empty":
