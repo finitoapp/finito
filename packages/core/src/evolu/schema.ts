@@ -58,6 +58,7 @@ import {
   closingSettings,
 } from "../modules/closing/closing.ts"
 import { device, deviceIndexes } from "../modules/device/device.ts"
+import { documentLink } from "../modules/document-link/document-link.ts"
 import {
   eetAttempt,
   eetCertificate,
@@ -276,6 +277,9 @@ export const AppSchema = {
   reservation,
   // Under the account's EET log owner only (modules/eet/eet.ts).
   eetAttempt,
+  // Under a document's link owner only, and only while it is published
+  // (modules/document-link/document-link.ts).
+  documentLink,
 } as const
 
 export const createQuery = createQueryBuilder(AppSchema)

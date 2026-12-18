@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // The stored theme (use-theme.ts), applied before the first paint.
+      (()=>{var t=null;try{t=localStorage.getItem("documentLink.theme")}catch{}if(t==='"dark"'||(t!=='"light"'&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")})()
+    </script>
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f2ee" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0b0d" />
+    <link rel="icon" type="image/png" href="/src/assets/app-icon.png" />
+    <title>Finito</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

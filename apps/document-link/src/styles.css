@@ -1,0 +1,606 @@
+/* Finito's look (apps/native-app/src/theme): gold primary, 12-round
+   controls, 16-round cards, a 1px edge on blocks. */
+@import "@fontsource/manrope/400.css";
+@import "@fontsource/manrope/600.css";
+@import "@fontsource/manrope/700.css";
+
+:root {
+  color-scheme: light;
+  --bg: #f3f2ee;
+  --fg: #1c232c;
+  --card: #ffffff;
+  --muted: #5f666f;
+  --primary: #f2c02a;
+  --on-primary: #201a10;
+  --raised: #11161f13;
+  --soft: #11161f0f;
+  --edge: #11161f1f;
+  --edge-control: #11161f14;
+  --paper: #fffefa;
+  --popover: #ffffff;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --fg: #eff0f1;
+  --card: #eceff216;
+  --muted: #bdc3c7;
+  --raised: #eceff221;
+  --soft: #eceff21b;
+  --edge: #eceff214;
+  --edge-control: #eceff20f;
+  --paper: #efede6;
+  --popover: #1a1c20;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: Manrope, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+h1,
+h2,
+p,
+ol {
+  margin: 0;
+}
+
+.page {
+  min-height: 100dvh;
+  padding: 20px 16px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.column {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.brand-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.brand-bar .muted {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 24px;
+}
+
+.heading.compact {
+  gap: 2px;
+  padding-top: 8px;
+}
+
+.title-lg {
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 700;
+}
+
+.title-md {
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 700;
+}
+
+.title-state {
+  margin-top: 8px;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 700;
+}
+
+.text {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.small {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.tiny {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.button {
+  height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    filter 0.15s;
+}
+
+.button.primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.button.primary:hover {
+  filter: brightness(0.95);
+}
+
+.button.secondary {
+  border: 1px solid var(--edge-control);
+  background: var(--raised);
+}
+
+.button.secondary:hover {
+  background: var(--edge);
+}
+
+.button.small {
+  height: 40px;
+  font-size: 14px;
+}
+
+.button.link {
+  height: auto;
+  min-height: 44px;
+  padding: 0 12px;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  align-self: center;
+}
+
+.button.wide {
+  width: 100%;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.card h2 {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.round-icon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--raised);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.round-icon.large {
+  width: 64px;
+  height: 64px;
+}
+
+.step-text {
+  padding-top: 8px;
+}
+
+.note {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.footer-link {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding-top: 72px;
+  text-align: center;
+}
+
+.state.near {
+  padding-top: 40px;
+}
+
+.state > .lead {
+  max-width: 320px;
+}
+
+.code-box {
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--soft);
+  border: 1px solid var(--edge-control);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.code-box code {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 18px;
+  word-break: break-all;
+}
+
+.state .card {
+  width: 100%;
+  margin-top: 12px;
+  text-align: left;
+  gap: 4px;
+}
+
+.steps-list {
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* The scanner: the camera under a dimmed surround and a framed square. */
+.viewfinder {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  align-self: center;
+  aspect-ratio: 3 / 4;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #1d1510;
+}
+
+.viewfinder video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.viewfinder-frame {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  width: 220px;
+  height: 220px;
+  border-radius: 22px;
+  box-shadow: 0 0 0 999px rgba(10, 11, 13, 0.45);
+}
+
+.viewfinder-frame span {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  border: 0 solid #fff;
+}
+
+.viewfinder-frame span:nth-child(1) {
+  top: -2px;
+  left: -2px;
+  border-top-width: 4px;
+  border-left-width: 4px;
+  border-top-left-radius: 22px;
+}
+
+.viewfinder-frame span:nth-child(2) {
+  top: -2px;
+  right: -2px;
+  border-top-width: 4px;
+  border-right-width: 4px;
+  border-top-right-radius: 22px;
+}
+
+.viewfinder-frame span:nth-child(3) {
+  bottom: -2px;
+  left: -2px;
+  border-bottom-width: 4px;
+  border-left-width: 4px;
+  border-bottom-left-radius: 22px;
+}
+
+.viewfinder-frame span:nth-child(4) {
+  bottom: -2px;
+  right: -2px;
+  border-bottom-width: 4px;
+  border-right-width: 4px;
+  border-bottom-right-radius: 22px;
+}
+
+.viewfinder-button {
+  position: absolute;
+  top: 12px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 9999px;
+  background: rgba(10, 11, 13, 0.55);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.viewfinder-button.torch {
+  left: 12px;
+}
+
+.viewfinder-button.torch[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.viewfinder-button.close {
+  right: 12px;
+}
+
+.viewfinder-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 8px 14px;
+  border-radius: 9999px;
+  background: rgba(10, 11, 13, 0.6);
+  color: #fff;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.spinner {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 3s;
+  }
+}
+
+/* The receipt. */
+.summary {
+  padding: 20px;
+  gap: 6px;
+}
+
+.summary-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.total {
+  font-size: 40px;
+  line-height: 48px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.rule {
+  height: 1px;
+  background: var(--edge);
+  margin: 10px 0 6px;
+}
+
+.issued {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.actions .primary {
+  flex: 1;
+}
+
+/* The printout as printed (`documentPrintout`), enlarged for the screen, on
+   paper with a torn edge. */
+.paper {
+  align-self: center;
+  max-width: 100%;
+  overflow-x: auto;
+  background: var(--paper);
+  padding: 8px 20px 36px;
+  -webkit-mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg)
+    50% / 14px 100%;
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg)
+    50% / 14px 100%;
+}
+
+.paper #document-printout {
+  zoom: 1.4;
+  background: transparent;
+}
+
+.center {
+  text-align: center;
+}
+
+.made-by {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* The language menu and the theme toggle in the brand bar. */
+.icon-button {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.icon-button:hover,
+.icon-button:focus-within {
+  background: var(--soft);
+  color: var(--fg);
+}
+
+.language-menu {
+  margin-left: auto;
+}
+
+/* The language menu's popup, as the landing's dropdown draws it. */
+.menu-positioner {
+  z-index: 50;
+  outline: none;
+}
+
+.menu-popup {
+  min-width: 160px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--popover);
+  color: var(--fg);
+  box-shadow:
+    0 0 0 1px var(--edge),
+    0 4px 12px rgb(0 0 0 / 0.12);
+  outline: none;
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity 100ms ease-out,
+    transform 100ms ease-out;
+}
+
+.menu-popup[data-starting-style],
+.menu-popup[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+.menu-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 8px 32px 8px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: default;
+  outline: none;
+  user-select: none;
+}
+
+.menu-item[data-highlighted] {
+  background: var(--soft);
+}
+
+.menu-item-check {
+  position: absolute;
+  right: 8px;
+  display: flex;
+}
+
+/*
+ * The theme switch: the new look grows as a circle out of the toggle
+ * (`--theme-x/y/r`, set before the transition), as on the landing.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: theme-reveal 550ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--theme-x) var(--theme-y));
+  }
+  to {
+    clip-path: circle(var(--theme-r) at var(--theme-x) var(--theme-y));
+  }
+}

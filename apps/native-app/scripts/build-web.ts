@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
+import { documentLinkOrigins } from "@payky/core/modules/document-link/document-link-utils"
 import { createEnv } from "@t3-oss/env-core"
 import { $ } from "bun"
 import { generateSW } from "workbox-build"
@@ -25,6 +26,7 @@ const buildEnv = createEnv({
     // Set per Vercel project and environment. Unset, a build is `dev`, so
     // plain "Finito" is only ever shipped on purpose.
     PAYKY_APP_CHANNEL: z.enum(appChannels).default("dev"),
+    EXPO_PUBLIC_FINITO_DOCUMENT_LINK_URL: z.url().optional(),
   },
   runtimeEnv: process.env,
   emptyStringAsUndefined: true,
@@ -41,7 +43,17 @@ const rewrite = (file: string, change: (text: string) => string): void => {
 // `--clear`: Metro caches the inlined app config, version included.
 await $`bun x expo export --platform web --clear --output-dir ${outDir}`
   .cwd(appDir)
-  .env({ ...process.env, PAYKY_APP_VERSION: getAppVersion() })
+  .env({
+    ...process.env,
+    PAYKY_APP_VERSION: getAppVersion(),
+    // A production build's receipt links open production's viewer, every
+    // other channel's edge's (document-link/0001), unless the project names one.
+    EXPO_PUBLIC_FINITO_DOCUMENT_LINK_URL:
+      buildEnv.EXPO_PUBLIC_FINITO_DOCUMENT_LINK_URL ??
+      (buildEnv.PAYKY_APP_CHANNEL === "production"
+        ? documentLinkOrigins.production
+        : documentLinkOrigins.edge),
+  })
 const title = appTitle(appConfig.name, buildEnv.PAYKY_APP_CHANNEL)
 rewrite("index.html", (html) => retitleIndexHtml(html, title))
 rewrite("manifest.webmanifest", (text) => retitleWebManifest(text, title))

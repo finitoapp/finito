@@ -84,6 +84,17 @@ export const skPayment = {
   "paymentDetail.taxDocument.cancelConfirm.confirm": "Zrušiť doklad",
   "paymentDetail.taxDocument.cancelConfirm.cancel": "Ponechať",
   "paymentDetail.taxDocument.chooseRates": "Vybrať sadzbu DPH",
+  "paymentDetail.taxDocument.digitalReceipt": "Digitálna účtenka",
+  "paymentDetail.taxDocument.digitalReceipt.sending": "Odosielam…",
+  "paymentDetail.taxDocument.digitalReceipt.scan":
+    "Naskenujte fotoaparátom telefónu",
+  "paymentDetail.taxDocument.digitalReceipt.notPublished":
+    "Účtenku sa nepodarilo odoslať. Skúste to znova alebo ju vytlačte.",
+  "paymentDetail.taxDocument.digitalReceipt.retry": "Skúsiť znova",
+  "paymentDetail.taxDocument.digitalReceipt.copyLink": "Kopírovať odkaz",
+  "paymentDetail.taxDocument.digitalReceipt.linkCopied": "Odkaz skopírovaný.",
+  "paymentDetail.taxDocument.digitalReceipt.linkCopyFailed":
+    "Odkaz sa nepodarilo skopírovať.",
   "paymentDetail.taxDocument.dueWithin15Days":
     "Daňový doklad treba vystaviť do 15 dní od platby.",
   "paymentDetail.taxDocument.inputFromNewerApp":

@@ -220,6 +220,13 @@ where it is specified; the specification wins over this page.
   language of the app (`documentText`). Not the **receipt** Qerko draws for
   its customer (`qerko/0016`), not an EET sale, and not a print, which only
   shows it.
+- **Document link** (`documentLink`, `docs/decisions/document-link/`) — a
+  document shown to its customer on their phone, the "digitální účtenka" of
+  `uctenka.finito.fit`: a link carrying a shared owner derived from the
+  document, under which Finito publishes the document's printed rows to the
+  relays and keeps no copy. Finito only. Not the **document**, whose
+  merchant's copy alone is authoritative (anyone holding the link can
+  rewrite it), not the **receipt** Qerko draws, and not a print.
 - **Corrective document** (`taxDocument` with an `originalDocumentId`,
   `docs/decisions/tax-document/0017`): a document that corrects another
   one: an "Opravný daňový doklad" of a tax document or a "Doklad o vrácení

@@ -13,6 +13,7 @@ export default defineConfig({
         "apps/web-app/api/**/*.ts",
         "apps/cli/src/**/*.ts",
         "apps/business-site/src/**/*.{ts,tsx}",
+        "apps/document-link/src/**/*.{ts,tsx}",
         "packages/core/src/**/*.ts",
       ],
       exclude: [
@@ -38,6 +39,7 @@ export default defineConfig({
       "packages/core/vitest.config.ts",
       "apps/cli/vitest.config.ts",
       "apps/business-site/vitest.config.ts",
+      "apps/document-link/vite.config.ts",
       {
         test: {
           name: "app-shared",

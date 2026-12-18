@@ -1,6 +1,10 @@
+import { documentLinkOrigins } from "@payky/core/modules/document-link/document-link-utils"
 import { createEnv } from "@t3-oss/env-core"
 import { z } from "zod"
 import { appBrand } from "./app-brand.ts"
+
+/** Expo's dev server and the debug APK; undefined in Vitest. */
+const isDevBuild = typeof __DEV__ !== "undefined" && __DEV__
 
 // Mirrors the web app's VITE_* client variables (apps/web-app/src/core/app-env.ts)
 // that native needs. Expo inlines only static `process.env.EXPO_PUBLIC_X`
@@ -62,6 +66,15 @@ export const nativeEnv = createEnv({
     // The business site's API (apps/business-site), which checks and
     // registers a site's address, and serves each site at `<this>/<slug>`.
     EXPO_PUBLIC_FINITO_SITES_URL: z.url().default("https://sites.finito.fit"),
+    // The digital receipt viewer the app's links open (document-link/0001):
+    // edge's for a dev build, production's otherwise. The web export sets it
+    // per channel (scripts/build-web.ts), so finito-edge links to edge.
+    EXPO_PUBLIC_FINITO_DOCUMENT_LINK_URL: z
+      .url()
+      .transform((url) => new URL(url).origin)
+      .default(
+        isDevBuild ? documentLinkOrigins.edge : documentLinkOrigins.production
+      ),
     // Set only by the e2e builds (e2e/scripts); turns on the e2e bridge route.
     EXPO_PUBLIC_PAYKY_E2E: z.stringbool().default(false),
   },
@@ -85,6 +98,8 @@ export const nativeEnv = createEnv({
     EXPO_PUBLIC_PRODUCT_LIBRARY_BASE_URL:
       process.env.EXPO_PUBLIC_PRODUCT_LIBRARY_BASE_URL,
     EXPO_PUBLIC_FINITO_SITES_URL: process.env.EXPO_PUBLIC_FINITO_SITES_URL,
+    EXPO_PUBLIC_FINITO_DOCUMENT_LINK_URL:
+      process.env.EXPO_PUBLIC_FINITO_DOCUMENT_LINK_URL,
     EXPO_PUBLIC_PAYKY_E2E: process.env.EXPO_PUBLIC_PAYKY_E2E,
   },
   emptyStringAsUndefined: true,

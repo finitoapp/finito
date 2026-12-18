@@ -85,6 +85,17 @@ export const enPayment = {
   "paymentDetail.taxDocument.cancelConfirm.confirm": "Cancel the document",
   "paymentDetail.taxDocument.cancelConfirm.cancel": "Keep it",
   "paymentDetail.taxDocument.chooseRates": "Choose the VAT rate",
+  "paymentDetail.taxDocument.digitalReceipt": "Digital receipt",
+  "paymentDetail.taxDocument.digitalReceipt.sending": "Sending…",
+  "paymentDetail.taxDocument.digitalReceipt.scan":
+    "Scan with your phone's camera",
+  "paymentDetail.taxDocument.digitalReceipt.notPublished":
+    "The receipt could not be sent. Try again, or print it instead.",
+  "paymentDetail.taxDocument.digitalReceipt.retry": "Try again",
+  "paymentDetail.taxDocument.digitalReceipt.copyLink": "Copy link",
+  "paymentDetail.taxDocument.digitalReceipt.linkCopied": "Link copied.",
+  "paymentDetail.taxDocument.digitalReceipt.linkCopyFailed":
+    "Could not copy the link.",
   "paymentDetail.taxDocument.dueWithin15Days":
     "A tax document is due within 15 days of the payment.",
   "paymentDetail.taxDocument.inputFromNewerApp":

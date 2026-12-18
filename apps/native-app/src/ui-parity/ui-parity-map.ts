@@ -484,6 +484,24 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     status: "matched",
   },
   {
+    native: "src/features/activity/document-link-button.tsx",
+    web: [],
+    note: "Finito only (document-link): a document's digital receipt, published and shown as a QR (document-link/0001).",
+    status: "matched",
+    allowedDifferences: {
+      Button:
+        "Finito only (document-link): Digital receipt, Close and Try again",
+      Dialog: "Finito only (document-link): the digital receipt's sheet",
+      DialogContent:
+        "Finito only (document-link): sending, the QR or the failure",
+      DialogHeader: "Finito only (document-link): the sheet's title",
+      DialogTitle: "Finito only (document-link): Digital receipt",
+      DialogDescription:
+        "Finito only (document-link): the scan hint or the failure",
+      DialogFooter: "Finito only (document-link): Close and Try again",
+    },
+  },
+  {
     native: "src/features/activity/link-card.tsx",
     web: [],
     note: "Finito only: one of a payment's links in its detail, an icon tile over a title and a line (navigation/0020).",

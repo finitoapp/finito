@@ -47,6 +47,7 @@ import {
   type DocumentPrint,
   usePrintDocument,
 } from "../shared/use-print-document.ts"
+import { DocumentLinkButton } from "./document-link-button.tsx"
 import { DocumentPrintoutButton } from "./document-printout-button.tsx"
 import {
   PaymentDetailBuyer,
@@ -527,6 +528,9 @@ export function IssuedDocumentText({
       {footerAction === "handOut" ? null : (
         <DocumentPrintoutButton issued={issued} />
       )}
+      {/* Unlike the printout, also when the footer hands the document
+          out: the footer has no digital receipt. */}
+      <DocumentLinkButton issued={issued} />
     </YStack>
   )
 }

@@ -364,6 +364,52 @@ kv '["SCAN","0","MATCH","site:*","COUNT","100"]'   # then owner:*, blocked:*, lo
 kv '["DEL","site:demo","owner:_OglW2srecmvfGkFJe2G8Q"]'
 ```
 
+## The digital receipt viewer
+
+`apps/document-link` is the page a customer opens from a digital receipt's
+QR code (`docs/decisions/document-link/`): a static Vite build that reads the
+receipt from the relays in the browser, with no API of its own.
+`apps/document-link/vercel.json` installs from the repository root, builds
+`bun run build:document-link` into `dist` and rewrites every path to
+`index.html`. It needs no environment variables: the relays are
+`documentLinkRelayUrls` unless a build sets `VITE_DOCUMENT_LINK_RELAY_URLS`.
+
+Which viewer Finito's links open is `EXPO_PUBLIC_FINITO_DOCUMENT_LINK_URL`
+(`native-env.ts`), its origin only. Unset, a dev build (Expo's dev server, the
+debug APK) links to edge's and any other to production's; the PWA export
+(`scripts/build-web.ts`) sets it per channel, production's for `production`
+and edge's for every other, so `finito-edge` links to edge with no project
+variable. A release APK and both OTA channels link to production; a release
+build that should link elsewhere sets the variable at build time.
+
+Two projects in the same team, created 2026-12-18, set up as the landing
+pair is: Root Directory `apps/document-link`, files outside it included as
+build inputs, Node 24, framework Vite, skipping deployments without changes
+to the root directory or its dependencies.
+
+| Project | Id | Production Branch | Ignored Build Step | Domain |
+| --- | --- | --- | --- | --- |
+| `finito-document-link-edge` | `prj_w4A2sjYBeVpdKQPr0xtMGGwRs5Qm` | `main` | `[ "$VERCEL_GIT_COMMIT_REF" != "main" ]` | `edge.uctenka.finito.fit` |
+| `finito-document-link` | `prj_ykPyvSGkYNXe3VlW6BK9K5hLJgID` | `production` | `[ "$VERCEL_GIT_COMMIT_REF" != "production" ]` | `uctenka.finito.fit` |
+
+`finito-document-link` has preview deployments off and Vercel
+Authentication on previews only, as `finito-landing` has; the edge project
+has neither. Both domains resolve to Vercel already (`finito.fit`'s DNS in
+Cloudflare); each is verified (2026-12-18) by a `vc-domain-verify` TXT
+record on `_vercel.finito.fit`, next to the existing ones:
+
+| Name | Type | Value |
+| --- | --- | --- |
+| `_vercel` | TXT | `vc-domain-verify=uctenka.finito.fit,3b316ba7f97705cca024` |
+| `_vercel` | TXT | `vc-domain-verify=edge.uctenka.finito.fit,9d1c4328461dfe8951eb` |
+
+Neither project is connected to `finitoapp/finito` yet. Connect each one
+(Settings → Git, Production Branch as in the table) once `apps/document-link`
+is on that branch: the edge project after the merge to `main`, the
+production one after the release that carries it. Before then every push
+would start a build of a Root Directory that does not exist and fail, as
+with the business site.
+
 ## The card terminal screenshots
 
 The terminal page shows the app's own screens, captured from Finito's web
