@@ -11,7 +11,6 @@ import {
   deviceSettingsId,
 } from "@payky/core/evolu/device-client"
 import { useAtomValue } from "jotai"
-import { useCallback } from "react"
 import { deviceEvoluAtom } from "../../../atoms/device-evolu.ts"
 import { useDeviceEvoluQuery } from "../../../hooks/use-evolu-query.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
@@ -51,28 +50,17 @@ export function usePrivacySettings() {
     aiAssistantAccess: row?.aiAssistantAccess ?? defaults.aiAssistantAccess,
     serviceProxyEnabled: isServiceProxyEnabled(row),
     // The write is synchronous and local; the controllers react to the row.
-    setErrorReportingEnabled: useCallback(
-      (enabled: boolean) =>
-        updateDeviceSettings(deviceEvolu, {
-          errorReportingEnabled: enabled ? sqliteTrue : sqliteFalse,
-        }),
-      [deviceEvolu]
-    ),
-    setProductLookupEnabled: useCallback(
-      (enabled: boolean) =>
-        updateDeviceSettings(deviceEvolu, {
-          productLookupEnabled: enabled ? sqliteTrue : sqliteFalse,
-        }),
-      [deviceEvolu]
-    ),
-    setServiceProxyEnabled: useCallback(
-      (enabled: boolean) => setServiceProxyEnabled(deviceEvolu, enabled),
-      [deviceEvolu]
-    ),
-    setAiAssistantAccess: useCallback(
-      (aiAssistantAccess: AiAssistantAccess) =>
-        updateDeviceSettings(deviceEvolu, { aiAssistantAccess }),
-      [deviceEvolu]
-    ),
+    setErrorReportingEnabled: (enabled: boolean) =>
+      updateDeviceSettings(deviceEvolu, {
+        errorReportingEnabled: enabled ? sqliteTrue : sqliteFalse,
+      }),
+    setProductLookupEnabled: (enabled: boolean) =>
+      updateDeviceSettings(deviceEvolu, {
+        productLookupEnabled: enabled ? sqliteTrue : sqliteFalse,
+      }),
+    setServiceProxyEnabled: (enabled: boolean) =>
+      setServiceProxyEnabled(deviceEvolu, enabled),
+    setAiAssistantAccess: (aiAssistantAccess: AiAssistantAccess) =>
+      updateDeviceSettings(deviceEvolu, { aiAssistantAccess }),
   }
 }
