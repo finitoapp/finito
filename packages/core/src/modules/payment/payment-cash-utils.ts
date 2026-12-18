@@ -58,7 +58,7 @@ export const deriveReceivedTipAmount = ({
   if (cashReceivedAmount === null || tipAmount === 0) return tipAmount
 
   const goodsAmount = roundCashAmount({
-    amount: NonNegativeInteger(Math.max(0, amount - tipAmount)),
+    amount: calculatePaymentBaseAmount({ amount, tipAmount }),
     currency,
   })
   return NonNegativeInteger(Math.max(0, cashReceivedAmount - goodsAmount))
