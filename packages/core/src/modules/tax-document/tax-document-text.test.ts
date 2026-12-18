@@ -203,6 +203,22 @@ describe("documentText", () => {
     })
   })
 
+  test("prints a rounding down, below zero, as well as one up", () => {
+    expect(
+      text({
+        ...espressoAndCroissants,
+        rounding: -40,
+        tip: 0,
+        overpayment: 0,
+        paid: 7_850,
+        paymentMethod: "cash",
+      }).belowTotal
+    ).toEqual([
+      { label: "Zaokrouhlení", value: "-0,40 Kč" },
+      { label: "Zaplaceno", value: "78,50 Kč" },
+    ])
+  })
+
   test("holds the day of the supply, the dodatek, the establishment and money above the goods when the document has them", () => {
     const transfer = text({
       ...espressoAndCroissants,
