@@ -51,60 +51,24 @@ export const createLandingSitePaths = (
     readonly help?: boolean
     readonly start?: boolean
   } = {}
-): LandingSitePaths => ({
-  home: { cs: base === "" ? "/" : base, en: `${base}/en`, sk: `${base}/sk` },
-  eet: {
-    cs: `${base}/eet-2-0`,
-    en: `${base}/en/eet-2-0`,
-    sk: `${base}/sk/eet-2-0`,
-  },
-  tech: {
-    cs: `${base}/jak-to-funguje`,
-    en: `${base}/en/jak-to-funguje`,
-    sk: `${base}/sk/jak-to-funguje`,
-  },
-  privacy: {
-    cs: `${base}/privacy`,
-    en: `${base}/en/privacy`,
-    sk: `${base}/sk/privacy`,
-  },
-  ...(terminal
-    ? {
-        terminal: {
-          cs: `${base}/terminal`,
-          en: `${base}/en/terminal`,
-          sk: `${base}/sk/terminal`,
-        },
-      }
-    : {}),
-  ...(certificate
-    ? {
-        certificate: {
-          cs: `${base}/eet`,
-          en: `${base}/en/eet`,
-          sk: `${base}/sk/eet`,
-        },
-      }
-    : {}),
-  ...(help
-    ? {
-        help: {
-          cs: `${base}/napoveda`,
-          en: `${base}/en/napoveda`,
-          sk: `${base}/sk/napoveda`,
-        },
-      }
-    : {}),
-  ...(start
-    ? {
-        start: {
-          cs: `${base}/zaciname`,
-          en: `${base}/en/zaciname`,
-          sk: `${base}/sk/zaciname`,
-        },
-      }
-    : {}),
-})
+): LandingSitePaths => {
+  /** A document's address in each language, Czech at the bare path. */
+  const paths = (document: string): Readonly<Record<Language, string>> => ({
+    cs: `${base}/${document}`,
+    en: `${base}/en/${document}`,
+    sk: `${base}/sk/${document}`,
+  })
+  return {
+    home: { cs: base === "" ? "/" : base, en: `${base}/en`, sk: `${base}/sk` },
+    eet: paths("eet-2-0"),
+    tech: paths("jak-to-funguje"),
+    privacy: paths("privacy"),
+    ...(terminal ? { terminal: paths("terminal") } : {}),
+    ...(certificate ? { certificate: paths("eet") } : {}),
+    ...(help ? { help: paths("napoveda") } : {}),
+    ...(start ? { start: paths("zaciname") } : {}),
+  }
+}
 
 /** Payky's landing, where the web app sends a visitor (landing/0001). */
 export const landingPaths = createLandingSitePaths("/landing").home
