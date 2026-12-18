@@ -4,19 +4,14 @@ import {
   documentPrintoutInTheApp,
   documentPrintoutInTheAppId,
 } from "@payky/app-shared/document-printout"
-import { formatMoney } from "@payky/app-shared/format-money"
 import type { DocumentLinkContent } from "@payky/core/modules/document-link/document-link-types"
-import {
-  CurrencySchema,
-  IntegerSchema,
-} from "@payky/core/modules/shared/schema"
 import {
   QueryClient,
   QueryClientProvider,
   useQuery,
 } from "@tanstack/react-query"
-import { isValid, parseISO } from "date-fns"
 import {
+  Check,
   Clock,
   Download,
   FileClock,
@@ -27,10 +22,9 @@ import {
   WifiOff,
 } from "lucide-react"
 import { useState } from "react"
-import { z } from "zod"
 import appIcon from "./assets/app-icon.png"
 import { documentLinkFromHash } from "./document-link-hash.ts"
-import { currentLanguage, t } from "./i18n.ts"
+import { t } from "./i18n.ts"
 import { LoadingState } from "./loading-state.tsx"
 import { BackHomeButton, CodeBox, goHome, StateMessage } from "./page.tsx"
 import { readReceipt } from "./read-receipt.ts"
@@ -144,26 +138,6 @@ function ReloadButton() {
   )
 }
 
-const MoneySchema = z.object({ value: IntegerSchema, currency: CurrencySchema })
-
-const formatTotal = ({ total, currency }: DocumentLinkContent): string => {
-  const money = MoneySchema.safeParse({ value: total, currency })
-  return money.success
-    ? formatMoney(money.data, currentLanguage())
-    : `${total} ${currency}`
-}
-
-/** `issuedAt` is the till's local time; read and shown as local, it stays so. */
-const formatIssuedAt = (issuedAt: string): string => {
-  const date = parseISO(issuedAt)
-  return isValid(date)
-    ? new Intl.DateTimeFormat(currentLanguage(), {
-        dateStyle: "medium",
-        timeStyle: "short",
-      }).format(date)
-    : issuedAt
-}
-
 /** The browser's print dialog, on the printout alone: "Save as PDF" keeps it. */
 const printReceipt = (content: DocumentLinkContent) => {
   document.getElementById(documentPrintoutInTheAppId)?.remove()
@@ -204,48 +178,45 @@ function Receipt({ content }: { readonly content: DocumentLinkContent }) {
 
   return (
     <>
-      <div className="heading compact">
-        <h1 className="title-lg">{content.sellerName}</h1>
-      </div>
-      <section className="card summary">
-        <div className="summary-top small muted">
-          <span>{t("receipt.total")}</span>
-          <span>{t("receipt.number", { number: content.number })}</span>
+      <h1 className="visually-hidden">{content.sellerName}</h1>
+      <div className="paper-shadow">
+        <div className="paper">
+          <style>{printout.style}</style>
+          <div
+            // biome-ignore lint/security/noDangerouslySetInnerHtml: documentPrintout's markup, its text escaped
+            dangerouslySetInnerHTML={{ __html: printout.body }}
+          />
         </div>
-        <div className="total">{formatTotal(content)}</div>
-        <div className="rule" />
-        <div className="issued small">
-          <Clock size={16} aria-hidden />
-          <span>
-            {t("receipt.issued", { date: formatIssuedAt(content.issuedAt) })}
-          </span>
-        </div>
-      </section>
-      <div className="actions">
-        <button
-          type="button"
-          className="button primary"
-          onClick={() => printReceipt(content)}
-        >
-          <Download size={20} aria-hidden />
-          {t("receipt.downloadPdf")}
-        </button>
-        <button
-          type="button"
-          className="button secondary"
-          onClick={() => void share()}
-        >
-          <Share2 size={20} aria-hidden />
-          {t(copied ? "receipt.copied" : "receipt.share")}
-        </button>
       </div>
-      <p className="note">{t("receipt.limitedNote")}</p>
-      <div className="paper">
-        <style>{printout.style}</style>
-        <div
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: documentPrintout's markup, its text escaped
-          dangerouslySetInnerHTML={{ __html: printout.body }}
-        />
+      {/* The receipt first; what to do with it stays at hand below it. */}
+      <div className="receipt-bar">
+        <div className="actions">
+          <button
+            type="button"
+            className="button primary"
+            onClick={() => printReceipt(content)}
+          >
+            <Download size={20} aria-hidden />
+            {t("receipt.downloadPdf")}
+          </button>
+          <button
+            type="button"
+            className="button secondary square"
+            aria-label={t(copied ? "receipt.copied" : "receipt.share")}
+            title={t(copied ? "receipt.copied" : "receipt.share")}
+            onClick={() => void share()}
+          >
+            {copied ? (
+              <Check size={20} aria-hidden />
+            ) : (
+              <Share2 size={20} aria-hidden />
+            )}
+          </button>
+        </div>
+        <p className="receipt-bar-note tiny muted">
+          <Clock size={14} aria-hidden />
+          {t("receipt.keepNote")}
+        </p>
       </div>
       <p className="tiny muted center">{t("receipt.footnote")}</p>
       <div className="made-by tiny muted">
