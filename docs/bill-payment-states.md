@@ -5,8 +5,9 @@ This document specifies the intended lifecycle of a `bill` and of a
 states are shaped this way, not just what the code currently does — read it
 before changing the bill's derived status, the editing lock,
 `payment.canceledAt`/`confirmedPaidAt`/`expiresAt`, `bill.canceledAt`/
-`confirmedClosedAt`/`closedAt`, or any of the guards in `bill-actions.ts` /
-`payment-actions.ts` / `reconciliation-claim-actions.ts`.
+`confirmedClosedAt`/`closedAt`, or any of the guards in `bill-guards.ts` /
+`payment-guards.ts` / `payment-actions.ts` /
+`reconciliation-claim-actions.ts`.
 
 ## Two independent verticals
 
@@ -459,7 +460,7 @@ What it does check, besides the bill being `open`, is that there is
 something to charge — see ["Creating a payment"](#creating-a-payment).
 Like every guard in this document, this is best-effort for the common
 single-device path, not a proof — see `requireBillAcceptingPayment` vs.
-`requireEditableBill` in `bill-actions.ts`, and [Bill payment
+`requireEditableBill` in `bill-guards.ts`, and [Bill payment
 coverage](#bill-payment-coverage) for what a multi-device race past it
 produces and why it can't simply be prevented outright.
 
