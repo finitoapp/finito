@@ -26,33 +26,15 @@ import {
   NonNegativeIntegerFromStringSchema,
   PositiveNumberFromStringSchema,
   SpecificSymbolSchema,
-  TimestampMsSchema,
   VariableSymbolSchema,
 } from "@payky/core/modules/shared/schema"
 import { TableId } from "@payky/core/modules/table/table-types"
 import type { SparkWalletDep } from "@payky/core/spark/spark-wallet"
 import { type Command, createCommand } from "commander"
-import { z } from "zod"
+import type { z } from "zod"
 import { zodCommand } from "zod-commander/zod4"
 import { printCliError } from "./cli-errors.ts"
-
-const TimestampMsFromStringSchema = z.string().transform((value, ctx) => {
-  const trimmed = value.trim()
-  const timestamp = /^\d+$/u.test(trimmed)
-    ? Number(trimmed)
-    : Date.parse(trimmed)
-  const parsed = TimestampMsSchema.safeParse(timestamp)
-
-  if (!parsed.success) {
-    ctx.addIssue({
-      code: "custom",
-      message: "Expected a timestamp in milliseconds or a valid date string.",
-    })
-    return z.NEVER
-  }
-
-  return parsed.data
-})
+import { TimestampMsFromStringSchema } from "./cli-options.ts"
 
 const paymentsWithDetailsQuery = createQuery((db) =>
   db
