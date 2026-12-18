@@ -62,12 +62,13 @@ describe("handleSupportTeamRequest", () => {
     expect(body.relays).toEqual(["wss://a.test", "wss://b.test"])
   })
 
-  test("answers a misconfigured team as an error, with CORS", () => {
+  test("answers a misconfigured team as an uncached error, with CORS", () => {
     vi.stubEnv("PAYKY_SUPPORT_RELAYS", "https://not-a-relay.test")
 
     const response = handleSupportTeamRequest(request("GET"))
 
     expect(response.status).toBe(500)
     expect(response.headers.get("access-control-allow-origin")).toBe("*")
+    expect(response.headers.get("cache-control")).toBe("no-store")
   })
 })
