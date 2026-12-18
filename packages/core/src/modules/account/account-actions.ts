@@ -234,7 +234,6 @@ export const updateAccount =
           removeUndefinedValues({
             ...iban,
             id: input.id,
-            defaultQrFormat: iban.defaultQrFormat ?? "spayd",
           }),
           { ...options, owner: evoluOwner }
         )
