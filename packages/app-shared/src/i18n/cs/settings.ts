@@ -1136,7 +1136,7 @@ export const csSettings = {
   "catalog.items.form.sku.label": "SKU",
   "catalog.items.form.sku.placeholder": "Nepovinné",
   "catalog.items.form.taxRate.description":
-    "Uplatní se na účtech a platbách po použití této položky. Sazby správte v Nastavení › Daňové sazby.",
+    "Uplatní se na účtech a platbách po použití této položky. Sazby spravujte v Nastavení › Daňové sazby.",
   "catalog.items.form.taxRate.label": "Daňová sazba",
   "catalog.items.form.taxRate.none": "Bez daňové sazby",
   "catalog.items.form.title.create": "Přidat položku",
