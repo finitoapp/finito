@@ -13,22 +13,6 @@ import {
   type NonNegativeInteger as NonNegativeIntegerType,
 } from "./schema.ts"
 
-interface MutationCompletion {
-  readonly options: MutationOptions
-  readonly promise: Promise<void>
-}
-
-const createMutationCompletion = (): MutationCompletion => {
-  const completed = Promise.withResolvers<void>()
-
-  return {
-    options: {
-      onComplete: completed.resolve,
-    },
-    promise: completed.promise,
-  }
-}
-
 /**
  * Runs `mutate` as one Evolu mutation batch and resolves once that batch has
  * actually been applied, so follow-up work can read the written rows back.
@@ -42,8 +26,8 @@ const createMutationCompletion = (): MutationCompletion => {
 export const runMutationWithCompletion = async <TResult>(
   mutate: (options: MutationOptions) => TResult
 ): Promise<TResult> => {
-  const completed = createMutationCompletion()
-  const result = mutate(completed.options)
+  const completed = Promise.withResolvers<void>()
+  const result = mutate({ onComplete: completed.resolve })
 
   await completed.promise
 
