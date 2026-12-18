@@ -136,6 +136,10 @@ class QerkoPaymentSync {
     polls: number,
     delayMs: number
   ): void {
+    // A poll `pollAllNow` queued behind one in flight schedules again: the
+    // first one's timer goes, or two timers would keep polling the attempt.
+    const previous = this.tracked.get(id)?.timer
+    if (previous !== null && previous !== undefined) clearTimeout(previous)
     const timer = setTimeout(() => {
       this.queue.enqueue(id, () => this.poll(id))
     }, delayMs)
