@@ -2220,6 +2220,34 @@ export const skSettings = {
   "catalog.items.form.category.add": "Pridať „{name}“",
   "catalog.items.form.category.edit.aria": "Upraviť kategóriu {name}",
   "catalog.items.form.category.edit.name": "Názov kategórie",
+  "catalog.items.form.businessActivity.label": "Činnosť",
+  "catalog.items.form.businessActivity.help":
+    "Podľa činnosti sa rozdelí export dokladov pre účtovníka. Zmena platí pre ďalšie predaje.",
+  "catalog.items.form.businessActivity.default": "predvolená",
+  "catalog.items.form.businessActivity.defaultName": "Hlavná činnosť",
+  "catalog.items.form.businessActivity.search": "Hľadať alebo pridať činnosť",
+  "catalog.items.form.businessActivity.add": "Pridať „{name}“",
+  "catalog.items.form.businessActivity.edit.aria": "Upraviť činnosť {name}",
+  "catalog.businessActivity.form.title.edit": "Upraviť činnosť",
+  "catalog.businessActivity.form.title.editDefault":
+    "Upraviť predvolenú činnosť",
+  "catalog.businessActivity.form.name.label": "Názov činnosti",
+  "catalog.businessActivity.form.name.placeholder": "napr. Obchod",
+  "catalog.businessActivity.form.name.invalid": "Zadajte názov.",
+  "catalog.businessActivity.form.name.taken":
+    "Činnosť s týmto názvom už existuje.",
+  "catalog.businessActivity.form.notFound":
+    "Táto činnosť bola medzitým zmazaná.",
+  "catalog.businessActivity.form.defaultNotDeletable":
+    "Predvolenú činnosť nejde vymazať. Patria pod ňu položky bez inej činnosti, voľné sumy z klávesnice a sprepitné.",
+  "catalog.businessActivity.form.save": "Uložiť",
+  "catalog.businessActivity.form.cancel": "Zrušiť",
+  "catalog.businessActivity.delete": "Vymazať činnosť",
+  "catalog.businessActivity.delete.confirm.title": "Vymazať činnosť {name}?",
+  "catalog.businessActivity.delete.confirm.description":
+    "Položky s činnosťou {name} budú po vymazaní patriť pod predvolenú činnosť {defaultName}. Skoršie predaje si v exporte ponechajú svoju činnosť.",
+  "catalog.businessActivity.delete.confirm.confirm": "Vymazať",
+  "catalog.businessActivity.delete.confirm.cancel": "Zrušiť",
   "catalog.categories.form.name.taken": "Kategória s týmto názvom už existuje.",
   "catalog.categories.form.save.edit": "Uložiť",
   "catalog.categories.form.cancel": "Zrušiť",
@@ -2500,6 +2528,9 @@ export const skSettings = {
   "settings.features.reservations": "Rezervácie",
   "settings.features.reservationsDescription":
     "Evidujte rezervácie stolov, ktoré obsluha prijme telefonicky alebo osobne, na všetkých zariadeniach účtu. Pridá do menu záložku Rezervácie.",
+  "settings.features.businessActivities": "Činnosti",
+  "settings.features.businessActivitiesDescription":
+    "Položkám možno priradiť činnosť a export dokladov pre účtovníka ich podľa nej rozdelí.",
   "settings.website.title": "Webová stránka",
   "settings.website.empty.title": "Nie je pripojený žiadny web",
   "settings.website.empty.description":

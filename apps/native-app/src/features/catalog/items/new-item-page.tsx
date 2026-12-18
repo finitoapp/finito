@@ -1,3 +1,7 @@
+import {
+  type BusinessActivityChoice,
+  resolveBusinessActivityChoice,
+} from "@payky/app-shared/business-activity-choice"
 import { resolveCategoryChoice } from "@payky/app-shared/catalog-category-choice"
 import {
   type CatalogItemFormErrors,
@@ -9,6 +13,7 @@ import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { NO_OPTION } from "@payky/app-shared/inline-edit-codecs"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
 import { getFiatCurrency } from "@payky/core/modules/app-settings/app-settings-utils"
+import { businessActivitiesQuery } from "@payky/core/modules/business-activity/business-activity-queries"
 import { catalogCategoriesQuery } from "@payky/core/modules/catalog-category/catalog-category-queries"
 import { createCatalogItemAtEnd } from "@payky/core/modules/catalog-item/catalog-item-actions"
 import { catalogItemsQuery } from "@payky/core/modules/catalog-item/catalog-item-queries"
@@ -57,6 +62,7 @@ import { ItemLibraryPicture } from "../../shared/item-library-picture.tsx"
 import { LibraryNameField } from "../../shared/library-name-field.tsx"
 import { useCatalogItemOptions } from "../../shared/use-catalog-item-options.ts"
 import { useLibraryItemFields } from "../../shared/use-library-product-prefill.ts"
+import { BusinessActivityField } from "./business-activity-field.tsx"
 import {
   CURRENCY_SELECT_WIDTH,
   ItemFormRow,
@@ -67,13 +73,15 @@ import { ScanCodeButton } from "./scan-code-button.tsx"
 
 /**
  * What the screen reads, its options' VAT rates and the account's VAT payer
- * flag (catalog/0001) included, started together.
+ * flag (catalog/0001) and the business activities (catalog/0017) included,
+ * started together.
  */
 const newItemPageQueries = [
   settingsQuery,
   legalEntityQuery,
   catalogItemsQuery,
   catalogCategoriesQuery,
+  businessActivitiesQuery,
   taxRatesQuery,
 ]
 
@@ -121,6 +129,10 @@ export function NewCatalogItemPage() {
     getFiatCurrency(settings)
   )
   const [price, setPrice] = useState("")
+  // The default until chosen; a typed name becomes a business activity when
+  // the item is saved (catalog/0017).
+  const [businessActivity, setBusinessActivity] =
+    useState<BusinessActivityChoice>({ kind: "default" })
   const params = useLocalSearchParams<{
     scan?: string
     /** `items` when the catalog editor opened the form (`newItemReturn`). */
@@ -207,10 +219,14 @@ export function NewCatalogItemPage() {
     let createdId: string | undefined
     const saved = await runToast(async (run) => {
       const categoryId = await run.ok(resolveCategoryChoice(category))
+      const businessActivityId = await run.ok(
+        resolveBusinessActivityChoice(businessActivity)
+      )
       const result = await run(
         createCatalogItemAtEnd({
           deviceId: null,
           categoryId,
+          businessActivityId,
           name: values.name,
           description: values.description,
           internalName: values.internalName,
@@ -375,6 +391,11 @@ export function NewCatalogItemPage() {
             disabled={pending}
           />
         </Field>
+        <BusinessActivityField
+          value={businessActivity}
+          onValueChange={setBusinessActivity}
+          disabled={pending}
+        />
       </ItemFormSection>
       <ItemFormSection>
         <Field>

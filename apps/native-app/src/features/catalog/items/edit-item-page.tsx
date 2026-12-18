@@ -1,4 +1,9 @@
 import {
+  type BusinessActivityChoice,
+  businessActivityChoiceOf,
+  resolveBusinessActivityChoice,
+} from "@payky/app-shared/business-activity-choice"
+import {
   type CategoryChoice,
   categoryChoiceOf,
   resolveCategoryChoice,
@@ -14,6 +19,8 @@ import {
   optionalTextCodec,
   requiredTextCodec,
 } from "@payky/app-shared/inline-edit-codecs"
+import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
+import { businessActivitiesQuery } from "@payky/core/modules/business-activity/business-activity-queries"
 import { catalogCategoriesQuery } from "@payky/core/modules/catalog-category/catalog-category-queries"
 import type { CatalogCategoryId } from "@payky/core/modules/catalog-category/catalog-category-types"
 import type { CatalogItemRow } from "@payky/core/modules/catalog-item/catalog-item"
@@ -72,6 +79,7 @@ import { CategoryCombobox } from "../../shared/category-combobox.tsx"
 import { ItemLibraryPicture } from "../../shared/item-library-picture.tsx"
 import { useCatalogItemOptions } from "../../shared/use-catalog-item-options.ts"
 import { CatalogFormEmptyState } from "../catalog-form-empty-state.tsx"
+import { BusinessActivityField } from "./business-activity-field.tsx"
 import { CategoryEditDialog } from "./category-edit-dialog.tsx"
 import {
   CURRENCY_SELECT_WIDTH,
@@ -92,7 +100,8 @@ const taxRateCodec = optionalIdCodec<TaxRateId>()
  * renaming the item keeps it.
  *
  * Laid out as the create form is (`ItemFormSection`): the name; the price
- * with its currency beside the VAT rate, then the category; the
+ * with its currency beside the VAT rate, then the category and, while
+ * switched on, the business activity (catalog/0017); the
  * description; what only the staff see; the codes. In the dialog over the
  * catalog editor its footer holds Delete and Done, which closes it; on a
  * phone Delete ends the screen.
@@ -127,11 +136,14 @@ function EditCatalogItemLoader({ id }: { readonly id: CatalogItemId }) {
 
 /**
  * What the form reads besides the item, its options' categories
- * (catalog/0004) and VAT rates included, started together.
+ * (catalog/0004), business activities and the switch showing them
+ * (catalog/0017) and VAT rates included, started together.
  */
 const editItemFormQueries = [
   catalogItemsQuery,
   catalogCategoriesQuery,
+  settingsQuery,
+  businessActivitiesQuery,
   taxRatesQuery,
 ]
 
@@ -181,6 +193,21 @@ function EditCatalogItemForm({ item }: { readonly item: CatalogItemRow }) {
       runToast(async (run) => {
         const categoryId = await run.ok(resolveCategoryChoice(next))
         const result = await run(updateCatalogItem({ id: item.id, categoryId }))
+        if (!result.ok) return updateCatalogItemErrorKeys[result.error.type]
+      })
+  )
+  // Saved as soon as it is chosen, the default as `null`; a typed name
+  // becomes its business activity first (catalog/0017).
+  const businessActivity = useInlineChoice<BusinessActivityChoice>(
+    businessActivityChoiceOf(item.businessActivityId),
+    (next) =>
+      runToast(async (run) => {
+        const businessActivityId = await run.ok(
+          resolveBusinessActivityChoice(next)
+        )
+        const result = await run(
+          updateCatalogItem({ id: item.id, businessActivityId })
+        )
         if (!result.ok) return updateCatalogItemErrorKeys[result.error.type]
       })
   )
@@ -364,6 +391,11 @@ function EditCatalogItemForm({ item }: { readonly item: CatalogItemRow }) {
             disabled={category.saving}
           />
         </Field>
+        <BusinessActivityField
+          value={businessActivity.value}
+          onValueChange={(next) => void businessActivity.choose(next)}
+          disabled={businessActivity.saving}
+        />
       </ItemFormSection>
       <ItemFormSection>
         <InlineEditField

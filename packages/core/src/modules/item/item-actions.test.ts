@@ -88,6 +88,7 @@ describe("item actions", () => {
       unitAmount: 4200,
       sortOrder: 0,
       taxRateId: null,
+      businessActivityId: null,
     } as CatalogItemRow
 
     const snapshot = createCatalogItemSnapshot(catalogItem)

@@ -13,10 +13,15 @@ import {
   loadCalculatedBillLineSummaries,
 } from "../bill-line/bill-line-actions.ts"
 import type { BillLineSummary } from "../bill-line/bill-line-summary.ts"
+import {
+  deleteBusinessActivity,
+  findOrCreateBusinessActivity,
+} from "../business-activity/business-activity-actions.ts"
 import { createCatalogItem } from "../catalog-item/catalog-item-actions.ts"
 import { catalogItemByIdQuery } from "../catalog-item/catalog-item-queries.ts"
 import type { CatalogItemId } from "../catalog-item/catalog-item-types.ts"
 import { createOrReuseItemSnapshot } from "../item/item-actions.ts"
+import { itemsByBillIdQuery } from "../item/item-queries.ts"
 import { createStandaloneItemSnapshot } from "../item/item-utils.ts"
 import {
   createPayment,
@@ -3271,5 +3276,54 @@ describe("renameBill", () => {
     await expect
       .poll(() => testEvolu.evolu.loadQuery(billByIdQuery(closedId)))
       .toMatchObject([{ id: closedId, label: null }])
+  }, 15_000)
+})
+
+describe("a sale freezes the business activity (catalog/0017)", () => {
+  test("sells an item of a deleted activity as the default's", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    const deps = {
+      ...evoluTestDeps(evolu),
+      ...createTestDateDep(),
+    } satisfies EvoluDep & EvoluOwnerDep & DateDep
+    await using run = testCreateRun(deps)
+    const billId = await createOpenBill(deps)
+    const shop = await run.ok(
+      findOrCreateBusinessActivity(NonEmptyString255("Shop"))
+    )
+    const mug = await run.orThrow(
+      createCatalogItem({
+        deviceId: null,
+        categoryId: null,
+        name: NonEmptyString255("Mug"),
+        currency: "CZK",
+        unitAmount: NonNegativeInteger(25_000),
+        sortOrder: NonNegativeInteger(0),
+        businessActivityId: shop,
+      })
+    )
+    const sell = () =>
+      run.orThrow(
+        addCatalogItemToBill({
+          billId,
+          deviceId: null,
+          catalogItemId: mug,
+          quantity: PositiveNumber(1),
+          expectedDiscount: null,
+        })
+      )
+
+    const before = await sell()
+    await run.ok(deleteBusinessActivity(shop))
+    const after = await sell()
+
+    const items = await evolu.loadQuery(itemsByBillIdQuery(billId))
+    expect(items.find((item) => item.id === before.line.itemId)).toMatchObject({
+      businessActivityId: shop,
+    })
+    expect(items.find((item) => item.id === after.line.itemId)).toMatchObject({
+      businessActivityId: null,
+    })
   }, 15_000)
 })

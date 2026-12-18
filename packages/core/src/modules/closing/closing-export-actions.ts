@@ -2,6 +2,12 @@ import { err, ok, type Task } from "@evolu/common"
 
 import type { EvoluOwnerDep } from "../../deps.ts"
 import { defineError } from "../../error.ts"
+import { isFeatureEnabled } from "../app-settings/app-settings-utils.ts"
+import { businessActivityNamesQuery } from "../business-activity/business-activity-queries.ts"
+import {
+  defaultBusinessActivityFallbackName,
+  defaultBusinessActivityId,
+} from "../business-activity/business-activity-utils.ts"
 import { toPaymentCurrencyAmount } from "../shared/claimed-amount.ts"
 import { csvDay } from "../shared/csv-utils.ts"
 import type { TimestampMs } from "../shared/schema.ts"
@@ -11,6 +17,7 @@ import { type ClosingReadDeps, previewClosing } from "./closing-actions.ts"
 import {
   type BitcoinStatementAccount,
   type BitcoinStatementMovement,
+  type DocumentBusinessActivities,
   type ExportedClosing,
   type ExportedDocument,
   type ExportedMovement,
@@ -23,6 +30,8 @@ import {
 import {
   type BitcoinMovementRow,
   bitcoinMovementsQuery,
+  type ExportDocumentActivitiesRow,
+  exportDocumentActivitiesQuery,
   exportDocumentsQuery,
   sparkBalancesQuery,
 } from "./closing-export-queries.ts"
@@ -94,6 +103,46 @@ const toStatementMovement = (
 }
 
 /**
+ * The names `doklady.csv` gives each item's business activity (closing/0012),
+ * resolved now, so a rename renames past exports too: an item's own, deleted
+ * ones included, or else the default's, which is "Hlavní činnost" until
+ * someone names it.
+ */
+const toDocumentBusinessActivities = (
+  names: ReadonlyArray<{ readonly id: string; readonly name: string }>,
+  rows: ReadonlyArray<ExportDocumentActivitiesRow>
+): DocumentBusinessActivities => {
+  const nameOf = new Map(names.map(({ id, name }) => [id, name]))
+  const defaultName =
+    nameOf.get(defaultBusinessActivityId) ?? defaultBusinessActivityFallbackName
+  return {
+    defaultName,
+    nameOfItem: new Map(
+      rows.flatMap((row) =>
+        row.itemActivities.map(({ id, businessActivityId }) => [
+          id,
+          nameOf.get(businessActivityId) ?? defaultName,
+        ])
+      )
+    ),
+    heldLines: new Map(
+      rows.flatMap((row) => {
+        const original =
+          row.originalContentJson === null
+            ? null
+            : readDocumentContent(row.originalContentJson)
+        if (original === null) return []
+        const earlier = row.earlierCorrections.flatMap(({ contentJson }) => {
+          const content = readDocumentContent(contentJson)
+          return content === null ? [] : content.lines
+        })
+        return [[row.id, [...original.lines, ...earlier]]]
+      })
+    ),
+  }
+}
+
+/**
  * Everything the accountant gets for `[from, to)` as five CSV files
  * (closing/0007): the closings pressed in it with their entries, the
  * movements no closing holds yet, the documents issued in it and the
@@ -117,6 +166,13 @@ export const loadAccountantExport =
     const country = account.legalEntity?.country ?? null
     if (country !== "CZ") return err(createNotCzechBusinessError({ country }))
 
+    const [fromDay, lastDay] = [csvDay(from), csvDay(to - 1)]
+    // Off, `doklady.csv` is the file it always was, and nothing more is read
+    // (closing/0012).
+    const businessActivitiesOn = isFeatureEnabled(
+      account.settings,
+      "businessActivitiesEnabled"
+    )
     const [
       plan,
       closingRows,
@@ -125,14 +181,20 @@ export const loadAccountantExport =
       documentRows,
       bitcoinRows,
       balances,
+      businessActivityNames,
+      documentActivities,
     ] = await Promise.all([
       run.ok(previewClosing()),
       evolu.loadQuery(closingsQuery),
       evolu.loadQuery(closingDeviceNamesQuery),
       evolu.loadQuery(closingSettingsQuery),
-      evolu.loadQuery(exportDocumentsQuery(csvDay(from), csvDay(to - 1))),
+      evolu.loadQuery(exportDocumentsQuery(fromDay, lastDay)),
       evolu.loadQuery(bitcoinMovementsQuery(from, to)),
       evolu.loadQuery(sparkBalancesQuery(from)),
+      businessActivitiesOn ? evolu.loadQuery(businessActivityNamesQuery) : [],
+      businessActivitiesOn
+        ? evolu.loadQuery(exportDocumentActivitiesQuery(fromDay, lastDay))
+        : [],
     ])
     const deviceNames = new Map<string, string>(
       deviceNameRows.map(({ id, name }) => [id, name])
@@ -275,7 +337,18 @@ export const loadAccountantExport =
             closingNumbers
           ),
         },
-        { name: "doklady.csv", content: formatDocumentsCsv(documents) },
+        {
+          name: "doklady.csv",
+          content: formatDocumentsCsv(
+            documents,
+            businessActivitiesOn
+              ? toDocumentBusinessActivities(
+                  businessActivityNames,
+                  documentActivities
+                )
+              : null
+          ),
+        },
         {
           name: "bitcoin.csv",
           content: formatBitcoinCsv({

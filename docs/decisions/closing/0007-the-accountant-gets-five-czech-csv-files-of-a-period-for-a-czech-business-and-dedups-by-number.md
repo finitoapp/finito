@@ -83,6 +83,9 @@ bitcoin, and Finito keeps no rate of its own besides each payment's quote.
   mapping comes with the XML formats.
 - A month with no bitcoin payment has no informative rate on the
   statement.
+- With business activities on, `doklady.csv` splits each document's rows
+  by business activity in a last column, and a renamed business activity
+  renames past exports too (closing/0012).
 
 ## Enforced by
 

@@ -59,6 +59,17 @@ where it is specified; the specification wins over this page.
   rate are typed and saved by themselves (`docs/decisions/catalog/0010`).
   Not the item's form, which edits every field of one item, nor Payky's
   list of items.
+- **Business activity** (`businessActivity`, cs *činnost*,
+  `docs/decisions/catalog/0017`) — a line of business one legal entity runs,
+  such as a café and a shop, that the accountant's export splits documented
+  takings by. A catalog item names one (`businessActivityId`) and its sale
+  freezes it in the item. Never called a bare "activity": that is the
+  Activity tab, the `activity` permission and the `activity.*` keys.
+- **Default business activity** (`defaultBusinessActivityId`) — the
+  business activity with a fixed id that `null` means on a catalog item and
+  an item, so keypad lines, manual amounts and tips belong to it. Renamed,
+  never deleted; until named it is "Hlavní činnost". An item whose activity
+  is deleted is read as the default's.
 - **Item** (`item`) — an immutable snapshot of what was sold (name, price,
   tax rate) that bill lines point at. Its `catalogItemId` is null for a
   manual amount or a tip.

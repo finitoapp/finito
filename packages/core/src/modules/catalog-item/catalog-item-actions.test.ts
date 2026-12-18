@@ -10,6 +10,10 @@ import {
 } from "../../testing/documents.ts"
 import { createEvoluTest } from "../../testing/evolu.ts"
 import { evoluTestDeps } from "../../testing/evolu-deps.ts"
+import {
+  deleteBusinessActivity,
+  findOrCreateBusinessActivity,
+} from "../business-activity/business-activity-actions.ts"
 import { createCatalogCategoryAtEnd } from "../catalog-category/catalog-category-actions.ts"
 import { catalogCategoriesQuery } from "../catalog-category/catalog-category-queries.ts"
 import {
@@ -381,6 +385,44 @@ describe("catalog item library product", () => {
     await expect
       .poll(() => testEvolu.evolu.loadQuery(catalogItemByIdQuery(id)))
       .toMatchObject([{ id, libraryProductId: null }])
+  }, 15_000)
+})
+
+describe("catalog item business activity (catalog/0017)", () => {
+  test("create and update write the activity; a deleted one reads as the default", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    await using run = testCreateRun(evoluTestDeps(evolu))
+    const cafe = await run.ok(
+      findOrCreateBusinessActivity(NonEmptyString255("Café"))
+    )
+    const shop = await run.ok(
+      findOrCreateBusinessActivity(NonEmptyString255("Shop"))
+    )
+
+    const id = await run.orThrow(
+      createCatalogItemAtEnd({
+        deviceId: null,
+        categoryId: null,
+        name: NonEmptyString255("Mug"),
+        currency: "CZK",
+        unitAmount: NonNegativeInteger(25_000),
+        businessActivityId: cafe,
+      })
+    )
+    await expect
+      .poll(() => evolu.loadQuery(catalogItemByIdQuery(id)))
+      .toMatchObject([{ id, businessActivityId: cafe }])
+
+    await run.orThrow(updateCatalogItem({ id, businessActivityId: shop }))
+    await expect
+      .poll(() => evolu.loadQuery(catalogItemByIdQuery(id)))
+      .toMatchObject([{ id, businessActivityId: shop }])
+
+    await run.ok(deleteBusinessActivity(shop))
+    await expect
+      .poll(() => evolu.loadQuery(catalogItemByIdQuery(id)))
+      .toMatchObject([{ id, name: "Mug", businessActivityId: null }])
   }, 15_000)
 })
 

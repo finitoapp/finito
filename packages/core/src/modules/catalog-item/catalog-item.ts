@@ -1,5 +1,6 @@
 import type { IndexesConfig } from "@evolu/common/local-first"
 
+import { BusinessActivityId } from "../business-activity/business-activity-types.ts"
 import { CatalogCategoryId } from "../catalog-category/catalog-category-types.ts"
 import { DeviceId } from "../device/device-types.ts"
 import {
@@ -34,6 +35,12 @@ export const catalogItem = {
    * part of what was sold.
    */
   libraryProductId: NonEmptyString255Schema.nullable(),
+  /**
+   * The business activity the item is sold under (catalog/0017); `null` is
+   * the default one, never written as `defaultBusinessActivityId`, so one
+   * meaning has one value. Copied into the `item` snapshot at sale.
+   */
+  businessActivityId: BusinessActivityId.nullable(),
 } as const
 
 /**

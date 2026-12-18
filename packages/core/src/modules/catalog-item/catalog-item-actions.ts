@@ -68,6 +68,7 @@ const catalogItemInsertValues = (input: InsertValues<CatalogItem>) =>
     scanCode: input.scanCode,
     taxRateId: input.taxRateId,
     libraryProductId: input.libraryProductId,
+    businessActivityId: input.businessActivityId,
   })
 
 const loadAccountPricingRules =

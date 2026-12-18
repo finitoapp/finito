@@ -17,6 +17,11 @@ export const createItemIdFromSnapshot = (
       currency: snapshot.currency,
       unitAmount: snapshot.unitAmount,
       taxRateId: snapshot.taxRateId,
+      // Only when set, so a default-activity snapshot keeps the id it had
+      // before the column existed and splits no open bill's line.
+      ...(snapshot.businessActivityId === null
+        ? {}
+        : { businessActivityId: snapshot.businessActivityId }),
     })
   )
 
@@ -30,6 +35,7 @@ export const createCatalogItemSnapshot = (
     currency: catalogItem.currency,
     unitAmount: catalogItem.unitAmount,
     taxRateId: catalogItem.taxRateId,
+    businessActivityId: catalogItem.businessActivityId,
   }
 
   return {
@@ -46,9 +52,13 @@ export const rateCatalogItemSellsAtOnBill = (
     (item) => item.catalogItemId === catalogItemId && item.taxRateId !== null
   )?.taxRateId ?? null
 
+/**
+ * A snapshot with no catalog item behind it (a manual amount, a tip, a
+ * keypad line): always the default business activity (catalog/0017).
+ */
 export const createStandaloneItemSnapshot = (
-  snapshot: Omit<ItemRow, "id">
-): ItemRow => ({
-  ...snapshot,
-  id: createItemIdFromSnapshot(snapshot),
-})
+  input: Omit<ItemRow, "id" | "businessActivityId">
+): ItemRow => {
+  const snapshot: Omit<ItemRow, "id"> = { ...input, businessActivityId: null }
+  return { ...snapshot, id: createItemIdFromSnapshot(snapshot) }
+}

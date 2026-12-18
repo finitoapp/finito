@@ -91,6 +91,12 @@ export const appSettings = {
    * (settings/0009); `null` means off, like `websiteEnabled`.
    */
   reservationEnabled: standardSchemaToZod(SqliteBoolean).nullable(),
+  /**
+   * Whether catalog items carry a business activity and the accountant's
+   * export splits documents by it (catalog/0017, settings/0009); `null`
+   * means off, like `websiteEnabled`.
+   */
+  businessActivitiesEnabled: standardSchemaToZod(SqliteBoolean).nullable(),
   taxDocumentsEnabled: standardSchemaToZod(SqliteBoolean).nullable(),
   /**
    * The text printed at the end of every document (tax-document/0025);

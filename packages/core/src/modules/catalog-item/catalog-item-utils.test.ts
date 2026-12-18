@@ -31,6 +31,7 @@ const makeItem = (
   scanCode: null,
   taxRateId: null,
   libraryProductId: null,
+  businessActivityId: null,
   ...overrides,
 })
 
