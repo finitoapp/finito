@@ -88,16 +88,17 @@ export const skBill = {
   "bill.split.clearSelection": "Zrušiť výber",
   "bill.split.confirm": "Rozdeliť",
   "bill.split.decrease.aria": "Odobrať jeden kus {name} z rozdelenia",
-  "bill.split.description": "Vyber, koľko kusov každej položky presunúť a kam.",
+  "bill.split.description":
+    "Vyberte, koľko kusov každej položky presunúť a kam.",
   "bill.split.destination.existing": "Existujúci účet",
   "bill.split.destination.existing.empty": "Žiadne iné otvorené účty.",
   "bill.split.destination.new": "Nový účet",
-  "bill.split.error": "Rozdelenie účtu sa nepodarilo. Skús to prosím znova.",
+  "bill.split.error": "Rozdelenie účtu sa nepodarilo. Skúste to prosím znova.",
   "bill.split.increase.aria": "Pridať jeden kus {name} do rozdelenia",
   "bill.split.selectAll": "Vybrať všetko",
   "bill.split.selectedCount": "Vybrané:",
   "bill.split.staleSelection":
-    "Účet sa počas výberu zmenil. Skontroluj výber a rozdeľ ho znova.",
+    "Účet sa počas výberu zmenil. Skontrolujte výber a rozdeľte ho znova.",
   "bill.split.title": "Rozdeliť účet",
   "bill.split.totalNegative":
     "Po rozdelení by účet vyšiel pod nulu. Presuňte zľavu spolu s položkami, ku ktorým patrí.",

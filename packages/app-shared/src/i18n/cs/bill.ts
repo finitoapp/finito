@@ -86,16 +86,17 @@ export const csBill = {
   "bill.split.clearSelection": "Zrušit výběr",
   "bill.split.confirm": "Rozdělit",
   "bill.split.decrease.aria": "Odebrat jeden kus {name} z rozdělení",
-  "bill.split.description": "Vyber, kolik kusů každé položky přesunout a kam.",
+  "bill.split.description":
+    "Vyberte, kolik kusů každé položky přesunout a kam.",
   "bill.split.destination.existing": "Existující účet",
   "bill.split.destination.existing.empty": "Žádné jiné otevřené účty.",
   "bill.split.destination.new": "Nový účet",
-  "bill.split.error": "Rozdělení účtu se nezdařilo. Zkus to prosím znovu.",
+  "bill.split.error": "Rozdělení účtu se nezdařilo. Zkuste to prosím znovu.",
   "bill.split.increase.aria": "Přidat jeden kus {name} do rozdělení",
   "bill.split.selectAll": "Vybrat vše",
   "bill.split.selectedCount": "Vybráno:",
   "bill.split.staleSelection":
-    "Účet se během výběru změnil. Zkontroluj výběr a rozděl ho znovu.",
+    "Účet se během výběru změnil. Zkontrolujte výběr a rozdělte ho znovu.",
   "bill.split.title": "Rozdělit účet",
   "bill.split.totalNegative":
     "Po rozdělení by účet vyšel pod nulu. Přesuňte slevu spolu s položkami, ke kterým patří.",
