@@ -48,11 +48,6 @@ const MONETA_PAGE_SIZE = 100
  */
 export const MONETA_MAX_PAGES = 20
 
-export interface MonetaApiOptions {
-  readonly token: string
-  readonly baseUrl?: string
-}
-
 /**
  * MONETA's VIP API with one merchant token. Unlike Fio there is no token
  * rotation: the bank limits calls per day, not the gap between them, so a
@@ -68,7 +63,10 @@ export interface MonetaApiDep {
 export const createMonetaApiDep = ({
   token,
   baseUrl = MONETA_BASE_URL,
-}: MonetaApiOptions): MonetaApiDep => ({ monetaApi: { baseUrl, token } })
+}: {
+  readonly token: string
+  readonly baseUrl?: string
+}): MonetaApiDep => ({ monetaApi: { baseUrl, token } })
 
 const createMonetaApiError = defineError("MonetaApiError")<{
   readonly message: string

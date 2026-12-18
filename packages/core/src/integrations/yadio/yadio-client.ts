@@ -23,10 +23,6 @@ const YADIO_BASE_URL = "https://api.yadio.io"
  */
 export const YADIO_FETCH_TIMEOUT_MS = 10_000
 
-export interface YadioApiOptions {
-  readonly baseUrl?: string
-}
-
 export interface YadioApiDep {
   readonly yadioApi: {
     readonly baseUrl: string
@@ -35,7 +31,9 @@ export interface YadioApiDep {
 
 export const createYadioApiDep = ({
   baseUrl = YADIO_BASE_URL,
-}: YadioApiOptions = {}): YadioApiDep => ({
+}: {
+  readonly baseUrl?: string
+} = {}): YadioApiDep => ({
   yadioApi: {
     baseUrl,
   },

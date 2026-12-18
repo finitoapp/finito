@@ -25,11 +25,6 @@ import { proxiedServices } from "../service-proxy/service-proxy-services.ts"
 
 const FIO_BASE_URL = proxiedServices.fio.origin
 
-export interface FioApiOptions {
-  readonly tokens: readonly [string, ...string[]]
-  readonly baseUrl?: string
-}
-
 export interface FioApiDep {
   readonly fioApi: {
     readonly baseUrl: string
@@ -40,7 +35,10 @@ export interface FioApiDep {
 export const createFioApiDep = ({
   tokens,
   baseUrl = FIO_BASE_URL,
-}: FioApiOptions): FioApiDep => {
+}: {
+  readonly tokens: readonly [string, ...string[]]
+  readonly baseUrl?: string
+}): FioApiDep => {
   let tokenIndex = 0
 
   return {
