@@ -336,10 +336,16 @@ export const createPreparedPayment =
     )
     if (!sparkPaymentResult.ok) return sparkPaymentResult
 
+    // As in `preparePaymentMethod`: a cash drawer or a bank transfer offered
+    // beside the invoice never expires, so neither does the payment.
+    const hasNonExpiringMethod =
+      input.cashRegister !== undefined || input.iban !== undefined
     return run(
       createPayment({
         ...input,
-        expiresAt: computePaymentExpiresAt(run.deps.date.now(), expirySeconds),
+        expiresAt: hasNonExpiringMethod
+          ? null
+          : computePaymentExpiresAt(run.deps.date.now(), expirySeconds),
         spark: sparkPaymentResult.value,
       })
     )
