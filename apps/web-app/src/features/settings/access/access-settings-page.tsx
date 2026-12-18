@@ -420,7 +420,15 @@ function TurnOnWizard({
         )}
       </CardContent>
       <CardFooter className="flex justify-end gap-2">
-        <Button variant="ghost" onClick={() => setStep("pin")}>
+        <Button
+          variant="ghost"
+          onClick={() => {
+            // The PIN step's fields mount empty again, so the PIN typed
+            // before must not stay chosen behind them.
+            setPinChoice({ keep: false, pin: null })
+            setStep("pin")
+          }}
+        >
           {t("access.wizard.back")}
         </Button>
         <Button onClick={() => void finish()}>{t("access.turnOn")}</Button>
