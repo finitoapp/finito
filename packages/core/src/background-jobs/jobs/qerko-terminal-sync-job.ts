@@ -172,15 +172,17 @@ class QerkoTerminalSync {
       const attempt = this.tracked.get(subjectKey(subject))
       if (attempt?.attemptId === attemptId) continue
       // A new attempt on a subject already watched starts over.
-      if (attempt !== undefined && attempt.timer !== null) {
-        clearTimeout(attempt.timer)
-      }
       this.track(subject, attemptId, 0)
     }
   }
 
   private track(subject: Subject, attemptId: string, polls: number): void {
     const key = subjectKey(subject)
+    // The subject's earlier timer goes: a new attempt starts over, and a poll
+    // `pollAllNow` queued behind one in flight would otherwise leave two
+    // timers polling the same subject.
+    const previous = this.tracked.get(key)?.timer
+    if (previous !== null && previous !== undefined) clearTimeout(previous)
     const timer = setTimeout(
       () => {
         this.queue.enqueue(key, () => this.poll(key))
