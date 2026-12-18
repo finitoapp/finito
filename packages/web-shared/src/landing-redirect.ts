@@ -128,59 +128,52 @@ export function markAppEntered(): void {
   }
 }
 
+/** A language kept under `key`, if one is and storage can be read. */
+function readStoredLanguage(key: string): Language | undefined {
+  try {
+    const stored = localStorage.getItem(key)
+    if (stored === null) return undefined
+    const parsed = z.safeDecode(LandingLanguageJson, stored)
+    return parsed.success ? parsed.data : undefined
+  } catch {
+    // Storage blocked: nothing kept.
+    return undefined
+  }
+}
+
+function storeLanguage(key: string, language: Language): void {
+  try {
+    localStorage.setItem(key, z.encode(LandingLanguageJson, language))
+  } catch {
+    // Storage blocked: the language is not kept.
+  }
+}
+
 /**
  * The language picked on the landing page before, else Czech, whatever the
  * browser's language is (landing/0004).
  */
 export function preferredLandingLanguage(): Language {
-  try {
-    const stored = localStorage.getItem(landingLanguageStorageKey)
-    if (stored !== null) {
-      const parsed = z.safeDecode(LandingLanguageJson, stored)
-      if (parsed.success) return parsed.data
-    }
-  } catch {
-    // Storage blocked: the default it is.
-  }
-  return "cs"
+  return readStoredLanguage(landingLanguageStorageKey) ?? "cs"
 }
 
+/** Storage blocked, the next redirect uses the default. */
 export function rememberLandingLanguage(language: Language): void {
-  try {
-    localStorage.setItem(
-      landingLanguageStorageKey,
-      z.encode(LandingLanguageJson, language)
-    )
-  } catch {
-    // Storage blocked: the next redirect uses the default.
-  }
+  storeLanguage(landingLanguageStorageKey, language)
 }
 
 /**
  * Kept when the app is installed from the landing page, whose start URL
- * cannot carry the page's language (landing/0016).
+ * cannot carry the page's language (landing/0016). Storage blocked, the
+ * installed app starts in the browser's language.
  */
 export function rememberInstallLanguage(language: Language): void {
-  try {
-    localStorage.setItem(
-      installLanguageStorageKey,
-      z.encode(LandingLanguageJson, language)
-    )
-  } catch {
-    // Storage blocked: the installed app starts in the browser's language.
-  }
+  storeLanguage(installLanguageStorageKey, language)
 }
 
 /** The language the app was installed in, until onboarding has opened. */
 export function readInstallLanguage(): Language | undefined {
-  try {
-    const stored = localStorage.getItem(installLanguageStorageKey)
-    if (stored === null) return undefined
-    const parsed = z.safeDecode(LandingLanguageJson, stored)
-    return parsed.success ? parsed.data : undefined
-  } catch {
-    return undefined
-  }
+  return readStoredLanguage(installLanguageStorageKey)
 }
 
 /** Where the landing page's ways into the web app lead (landing/0003). */
