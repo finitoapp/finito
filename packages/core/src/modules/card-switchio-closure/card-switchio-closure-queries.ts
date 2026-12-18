@@ -136,7 +136,7 @@ export type LastCardSwitchioClosureRow = InferRow<
   typeof lastCardSwitchioClosurePerDeviceQuery
 >
 
-/** One closure, by its derived id. */
+/** One closure, by its id. */
 export const cardSwitchioClosureByIdQuery = cacheQuery(
   (id: CardSwitchioClosureId) =>
     createQuery((db) =>
