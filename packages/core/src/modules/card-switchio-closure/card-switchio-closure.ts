@@ -14,9 +14,12 @@ import { CardSwitchioClosureId } from "./card-switchio-closure-types.ts"
 /**
  * A batch of the SwitchioPay terminal closed from this app
  * (payment/0008). Only successful closures are kept. The terminal is the
- * device whose phone runs SwitchioPay — the result names no terminal — and
- * the id derives from the device and the result, so the same result taken
- * twice (its promise, then the restored copy) writes one row.
+ * device whose phone runs SwitchioPay — the result names no terminal. The
+ * id is minted before the terminal is launched and comes back with the
+ * result, so the same result taken twice (its promise, then the restored
+ * copy) writes one row; only a result restored from a build that minted
+ * none derives it from the device and the result
+ * (`createCardSwitchioClosureId`).
  */
 export const cardSwitchioClosure = {
   id: CardSwitchioClosureId,
