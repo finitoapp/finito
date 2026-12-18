@@ -101,9 +101,7 @@ export const parsePaymentMethodOrder = (
   const parsed = z.safeDecode(PaymentMethodOrderJson, value)
   if (!parsed.success) return defaultPaymentMethodOrder
 
-  const uniqueMethods = parsed.data.filter(
-    (method, index, methods) => methods.indexOf(method) === index
-  )
+  const uniqueMethods = [...new Set(parsed.data)]
   const missingMethods = defaultPaymentMethodOrder.filter(
     (method) => !uniqueMethods.includes(method)
   )
