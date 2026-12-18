@@ -160,7 +160,7 @@ export const viOnboarding = {
     "Không đọc được bộ nhớ tạm. Hãy dán vào ô đầu tiên.",
   "onboarding.restore.showWords": "Hiện các từ",
   "onboarding.restore.subtitle":
-    "Cụm từ trong Cài đặt → Bảo mật. Seed của ví khác (Spark, Trezor, 12 hoặc 24 từ) không dùng được ở đây.",
+    "Cụm từ trong Cài đặt → Sao lưu. Seed của ví khác (Spark, Trezor, 12 hoặc 24 từ) không dùng được ở đây.",
   "onboarding.restore.suggestions": "Gợi ý từ",
   "onboarding.restore.unknownWords": "Từ không xác định: {words}",
   "onboarding.restore.wordLabel": "Từ {index}",
