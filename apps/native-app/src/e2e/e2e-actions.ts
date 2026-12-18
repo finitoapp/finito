@@ -45,6 +45,7 @@ import { upsertItemSnapshot } from "@payky/core/modules/item/item-actions"
 import { createStandaloneItemSnapshot } from "@payky/core/modules/item/item-utils"
 import { saveDocumentImage } from "@payky/core/modules/legal-entity/legal-entity-actions"
 import { documentImageBounds } from "@payky/core/modules/legal-entity/legal-entity-utils"
+import { MethodPolicySchema } from "@payky/core/modules/method-policy/method-policy-types"
 import {
   createPayment,
   markPaymentPaidCash,
@@ -138,6 +139,7 @@ const SeedOnboardingParams = z.object({
 const SetUpDocumentsParams = z.object({
   vatPayer: z.stringbool().default(false),
   switchOn: z.stringbool().default(false),
+  eetPolicy: MethodPolicySchema.optional(),
 })
 
 const ReceiptPrinterPrintedParams = z.object({

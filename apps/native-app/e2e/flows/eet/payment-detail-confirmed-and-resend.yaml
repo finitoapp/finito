@@ -40,7 +40,7 @@ tags: [eet]
     visible: ${output.t["eet.status.pending"]}
     timeout: 20000
 - runFlow:
-    file: ../../subflows/scroll-to-label.yaml
+    file: ../../subflows/center-label.yaml
     env:
       LABEL: ${output.t["paymentDetail.eet.retry"]}
 # Staff resends it and EET confirms it.

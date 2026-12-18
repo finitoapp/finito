@@ -37,6 +37,7 @@ tags: [eet]
       TEXT: '${output.tv("bill.list.label", { number: "\\d+" })}'
 - scrollUntilVisible:
     element: ${output.t["eet.status.rejected"]}
-- extendedWaitUntil:
-    visible: ${output.t["eet.status.confirmed"]}
+- scrollUntilVisible:
+    element: ${output.t["eet.status.confirmed"]}
     timeout: 20000
+    centerElement: true
