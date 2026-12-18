@@ -1,11 +1,7 @@
 import { type ComponentProps, useContext, useEffect, useRef } from "react"
 import { Platform } from "react-native"
-import {
-  type GetProps,
-  styled,
-  Input as TamaguiInput,
-  useComposedRefs,
-} from "tamagui"
+import { type GetProps, isWeb, styled, useComposedRefs } from "tamagui"
+import { Input as TamaguiInput } from "tamagui/unstyled"
 import { control, edge, fontSize, shape } from "../../theme/tokens.ts"
 import { useFieldLabelId, useFieldLabelText } from "./field.tsx"
 import { SheetSettledContext } from "./sheet-settled.ts"
@@ -39,6 +35,7 @@ const InputFrame = styled(TamaguiInput, {
   pr: 12,
   py: 0,
   color: "color",
+  ...(isWeb ? { fontFamily: "body" } : {}),
   fontSize: fontSize.base,
   placeholderTextColor: "foreground-40",
   caretColor: "primary",

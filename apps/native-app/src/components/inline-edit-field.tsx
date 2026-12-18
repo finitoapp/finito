@@ -214,7 +214,8 @@ export function InlineEditField<T extends string | number | null>({
                     : { bg: "transparent hover:input-bg focus:neutral-soft" }),
                 }
               : {
-                  ...headingLooks[look],
+                  fontSize: headingLooks[look].fontSize,
+                  fontWeight: headingLooks[look].fontWeight,
                   borderWidth: 0,
                   ...(fit ? {} : { ml: -headingInset }),
                   ...(invalid
