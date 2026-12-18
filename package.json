@@ -53,6 +53,8 @@
     "preview:landing": "bun run --cwd apps/landing preview",
     "dev:business-site": "bun run --cwd apps/business-site dev",
     "build:business-site": "bun run build:core && bun run --cwd apps/business-site build",
+    "dev:document-link": "bun run --cwd apps/document-link dev",
+    "build:document-link": "bun run build:core && bun run --cwd apps/document-link build",
     "dev:native": "bun run build:core && bun run --cwd apps/native-app dev",
     "native:android": "bun run build:core && bun run --cwd apps/native-app android",
     "native:ios": "bun run build:core && bun run --cwd apps/native-app ios",

@@ -23,6 +23,9 @@
       "path": "./apps/business-site"
     },
     {
+      "path": "./apps/document-link"
+    },
+    {
       "path": "./packages/app-shared"
     },
     {

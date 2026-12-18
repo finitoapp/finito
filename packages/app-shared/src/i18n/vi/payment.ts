@@ -88,6 +88,18 @@ export const viPayment = {
   "paymentDetail.taxDocument.cancelConfirm.confirm": "Hủy chứng từ",
   "paymentDetail.taxDocument.cancelConfirm.cancel": "Giữ lại",
   "paymentDetail.taxDocument.chooseRates": "Chọn mức VAT",
+  "paymentDetail.taxDocument.digitalReceipt": "Biên lai điện tử",
+  "paymentDetail.taxDocument.digitalReceipt.sending": "Đang gửi…",
+  "paymentDetail.taxDocument.digitalReceipt.scan":
+    "Quét bằng camera điện thoại",
+  "paymentDetail.taxDocument.digitalReceipt.notPublished":
+    "Không gửi được biên lai. Hãy thử lại hoặc in biên lai.",
+  "paymentDetail.taxDocument.digitalReceipt.retry": "Thử lại",
+  "paymentDetail.taxDocument.digitalReceipt.copyLink": "Sao chép liên kết",
+  "paymentDetail.taxDocument.digitalReceipt.linkCopied":
+    "Đã sao chép liên kết.",
+  "paymentDetail.taxDocument.digitalReceipt.linkCopyFailed":
+    "Không thể sao chép liên kết.",
   "paymentDetail.taxDocument.dueWithin15Days":
     "Chứng từ thuế phải được phát hành trong vòng 15 ngày kể từ khi thanh toán.",
   "paymentDetail.taxDocument.inputFromNewerApp":
