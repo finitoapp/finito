@@ -25,10 +25,11 @@ import {
 /**
  * Linky's four tables (`packages/linksync/src/model/schema.ts`), copied
  * column for column. They hold Linky's rows, synced under Linky's owners,
- * never Payky's own (cashu.md §2): only `src/core/cashu/cashu-shard-store.ts`
- * writes them and only `cashu-queries.ts` reads them, which
- * `cashu-table-isolation.test.ts` holds. Optional columns are nullable, and
- * a write leaves them out rather than writing `null`, as Linky does.
+ * never Payky's own (cashu.md §2): only
+ * `packages/core/src/cashu/cashu-shard-store.ts` writes them and only
+ * `cashu-queries.ts` reads them, which `cashu-table-isolation.test.ts` holds.
+ * Optional columns are nullable, and a write leaves them out rather than
+ * writing `null`, as Linky does.
  */
 
 /** Meta scope (Linky's app owner): which shard index a scope writes to. */
