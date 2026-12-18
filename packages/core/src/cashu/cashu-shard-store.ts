@@ -904,8 +904,9 @@ export const startCashuShardStore = ({
   readonly evolu: Evolu
   readonly account: { readonly masterKey: MasterKey; readonly demo: unknown }
   readonly ownerSync: LinkyOwnerSync
-  /** Linky's recommended relays, or null when they could not be fetched. */
+  /** The relays used until Linky's recommended ones arrive, or instead of them. */
   readonly fallbackRelays?: NonEmptyReadonlyArray<string>
+  /** Linky's recommended relays, or null when they could not be fetched. */
   readonly fetchRelays: () => Promise<NonEmptyReadonlyArray<string> | null>
   readonly registerOwner?: RegisterLinkyOwner
   readonly signal: AbortSignal
