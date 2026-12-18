@@ -213,7 +213,6 @@ function WithdrawFlow({
       onOpenHistory={() =>
         void navigate({ to: "/settings/payment-accounts/spark/withdrawals" })
       }
-      locale={locale}
     />
   )
 }
