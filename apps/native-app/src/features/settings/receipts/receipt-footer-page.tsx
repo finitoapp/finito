@@ -172,18 +172,14 @@ function FooterPreview({ footer }: { readonly footer: DocumentFooter | null }) {
   const { t } = useTranslation()
   const rows = useSampleReceipt({ footer })
   const without = useSampleReceipt({ footer: null })
-  const from = useMemo(
-    () =>
-      without === null
-        ? 0
-        : Math.max(0, paperLines(without).length - linesAboveFooter),
+  const lineCount = useMemo(
+    () => (without === null ? null : paperLines(without).length),
     [without]
   )
+  const from =
+    lineCount === null ? 0 : Math.max(0, lineCount - linesAboveFooter)
   // The footer's own lines, below the separator that opens it.
-  const footerFrom = useMemo(
-    () => (without === null ? 0 : paperLines(without).length + 1),
-    [without]
-  )
+  const footerFrom = lineCount === null ? 0 : lineCount + 1
 
   return (
     <Section
