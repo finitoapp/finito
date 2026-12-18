@@ -9,8 +9,10 @@ export const CatalogItemId = standardSchemaToZod(CatalogItemIdRaw)
 export type CatalogItemId = typeof CatalogItemIdRaw.Output
 
 export const unitCodes = [
+  "GRM",
   "KGM",
   "TNE",
+  "MLT",
   "LTR",
   "MTR",
   "MTK",

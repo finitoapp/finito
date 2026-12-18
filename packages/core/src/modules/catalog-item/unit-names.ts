@@ -1,8 +1,10 @@
 import { type UnitCode, unitCodes } from "./catalog-item-types.ts"
 
 const czechUnitNames = {
+  GRM: "g",
   KGM: "kg",
   TNE: "t",
+  MLT: "ml",
   LTR: "l",
   MTR: "m",
   MTK: "m²",

@@ -118,7 +118,7 @@ describe("documentText", () => {
     ["TNE", "2,35 t", "bez DPH 429,75 za t"],
     ["MTQ", "2,35 m³", "bez DPH 429,75 za m³"],
     ["HUR", "2,35 hod", "bez DPH 429,75 za hod"],
-    ["GRM", "2,35 GRM", "bez DPH 429,75 za GRM"],
+    ["KMT", "2,35 KMT", "bez DPH 429,75 za KMT"],
   ])(
     "a line sold in %s reads %s and names the unit of its price",
     (unit, quantity, unitPriceWithoutVat) => {
