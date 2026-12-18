@@ -1912,8 +1912,8 @@ export const skSettings = {
   "settings.theme.system.title": "Auto",
   "settings.theme.title": "Motív",
   "settings.tips.enabled.description":
-    "Zákazníci môžu pri platení pridať tringelt.",
-  "settings.tips.enabled.label": "Povoliť tringelty",
+    "Zákazníci môžu pri platení pridať prepitné.",
+  "settings.tips.enabled.label": "Povoliť prepitné",
   "settings.tips.fixedAmounts.add": "Pridať pevnú sumu",
   "settings.tips.fixedAmounts.description":
     "Zákazníci môžu pri platení vybrať tieto sumy v {currency}.",
@@ -1925,8 +1925,8 @@ export const skSettings = {
     "Môžete pridať najviac štyri predvolené pevné sumy.",
   "settings.tips.fixedAmounts.placeholder": "napr. 20,00",
   "settings.tips.form.description":
-    "Nastavte rýchle voľby tringeltu zobrazované pri platení.",
-  "settings.tips.form.title": "Možnosti tringeltu",
+    "Nastavte rýchle voľby prepitného zobrazované pri platení.",
+  "settings.tips.form.title": "Možnosti prepitného",
   "settings.tips.percentages.add": "Pridať percento",
   "settings.tips.percentages.description":
     "Zákazníci môžu pri platení vybrať tieto percentá.",
@@ -1944,15 +1944,15 @@ export const skSettings = {
     "Zákazníkom sa už pri platení neponúkne.",
   "settings.tips.removeConfirm.confirm": "Odstrániť",
   "settings.tips.removeConfirm.cancel": "Zrušiť",
-  "settings.tips.resetConfirm.title": "Obnoviť predvolené tringelty?",
+  "settings.tips.resetConfirm.title": "Obnoviť predvolené prepitné?",
   "settings.tips.resetConfirm.description":
     "Vaše vlastné percentá a pevné sumy sa nahradia predvolenými.",
   "settings.tips.resetConfirm.confirm": "Obnoviť",
   "settings.tips.resetConfirm.cancel": "Zrušiť",
   "settings.tips.reset": "Obnoviť predvolené hodnoty",
-  "settings.tips.save": "Uložiť tringelty",
-  "settings.tips.saved": "Nastavenie tringeltu uložené.",
-  "settings.tips.title": "Tringelty",
+  "settings.tips.save": "Uložiť prepitné",
+  "settings.tips.saved": "Nastavenie prepitného uložené.",
+  "settings.tips.title": "Prepitné",
   "settings.tips.entry.customer.description":
     "Vyberie si ho sám na displeji, ktorý mu otočíte.",
   "settings.tips.entry.staff.description":
@@ -1962,19 +1962,19 @@ export const skSettings = {
   "settings.tips.staff.howItWorks": "Ako to funguje",
   "settings.tips.staff.example.order": "Účet",
   "settings.tips.staff.example.said": "„Tak za {amount}“",
-  "settings.tips.staff.example.tip": "Tringelt",
+  "settings.tips.staff.example.tip": "Prepitné",
   "settings.tips.staff.explanation":
-    "Po účte sa otvorí klávesnica so sumou účtu. Zadáte, čo zákazník povedal, a rozdiel je tringelt.",
+    "Po účte sa otvorí klávesnica so sumou účtu. Zadáte, čo zákazník povedal, a rozdiel je prepitné.",
   "settings.tips.staff.section": "Pri zadávaní",
   "settings.tips.preview.title": "Takto to uvidí zákazník",
   "settings.tips.preset.add": "Pridať",
-  "settings.tips.entry.label": "Kto zadáva tringelt",
+  "settings.tips.entry.label": "Kto zadáva prepitné",
   "settings.tips.entry.customer.label": "Zákazník",
   "settings.tips.entry.staff.label": "Obsluha",
   "settings.tips.staff.roundUp.label": "Ponúkať zaokrúhlenie",
-  "settings.tips.staff.confirm.label": "Overiť vysoký tringelt",
+  "settings.tips.staff.confirm.label": "Overiť vysoké prepitné",
   "settings.tips.staff.confirm.description":
-    "Opýta sa, keď tringelt prekročí túto časť účtu. Zachytí preklep ako 2 000 namiesto 200.",
+    "Opýta sa, keď prepitné prekročí túto časť účtu. Zachytí preklep ako 2 000 namiesto 200.",
   "settings.tips.staff.confirm.never": "Nikdy",
   "settings.title": "Nastavenia",
   "settings.withdrawals.description":
@@ -2104,10 +2104,10 @@ export const skSettings = {
   "access.permission.refund.description": "Vratky a potvrdenie preplatku",
   "access.permission.sell": "Predaj",
   "access.permission.sell.description":
-    "Domovská obrazovka, účty, rozdelenie účtu, platby a sprepitné",
+    "Domovská obrazovka, účty, rozdelenie účtu, platby a prepitné",
   "access.permission.settings": "Nastavenia",
   "access.permission.settings.description":
-    "Údaje o firme, dane, číselné rady, sprepitné, domovská obrazovka, podpora",
+    "Údaje o firme, dane, číselné rady, prepitné, domovská obrazovka, podpora",
   "access.permission.stats": "Štatistiky",
   "access.permission.stats.description":
     "Štatistiky predaja: tržby, spôsoby platby, najpredávanejšie položky, očakávaná hotovosť",
@@ -2239,7 +2239,7 @@ export const skSettings = {
   "catalog.businessActivity.form.notFound":
     "Táto činnosť bola medzitým zmazaná.",
   "catalog.businessActivity.form.defaultNotDeletable":
-    "Predvolenú činnosť nejde vymazať. Patria pod ňu položky bez inej činnosti, voľné sumy z klávesnice a sprepitné.",
+    "Predvolenú činnosť nejde vymazať. Patria pod ňu položky bez inej činnosti, voľné sumy z klávesnice a prepitné.",
   "catalog.businessActivity.form.save": "Uložiť",
   "catalog.businessActivity.form.cancel": "Zrušiť",
   "catalog.businessActivity.delete": "Vymazať činnosť",
