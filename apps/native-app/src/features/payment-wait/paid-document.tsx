@@ -1,14 +1,24 @@
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
-import { useEetSending } from "@payky/app-shared/use-eet-sending"
+import { useDocumentEet } from "@payky/app-shared/use-eet-sending"
 import type {
   MethodGroup,
   MethodPolicy,
 } from "@payky/core/modules/method-policy/method-policy-types"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
-import type { IssuedDocument } from "@payky/core/modules/tax-document/tax-document-utils"
+import type {
+  DocumentEet,
+  IssuedDocument,
+} from "@payky/core/modules/tax-document/tax-document-utils"
+import Check from "lucide-react-native/icons/check"
+import ChevronRight from "lucide-react-native/icons/chevron-right"
+import CircleHelp from "lucide-react-native/icons/circle-help"
+import Clock from "lucide-react-native/icons/clock"
 import Printer from "lucide-react-native/icons/printer"
+import Smartphone from "lucide-react-native/icons/smartphone"
+import TriangleAlert from "lucide-react-native/icons/triangle-alert"
 import { useState } from "react"
-import { Text, YStack } from "tamagui"
+import { ActivityIndicator } from "react-native"
+import { Text, useTheme, XStack, YStack } from "tamagui"
 import { Button } from "../../components/ui/button.tsx"
 import {
   Dialog,
@@ -17,9 +27,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../../components/ui/dialog.tsx"
+import { Icon } from "../../components/ui/icon.tsx"
 import { useAccess } from "../../core/use-access.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
-import { fontSize } from "../../theme/tokens.ts"
+import {
+  control,
+  edge,
+  fontSize,
+  fontWeight,
+  shape,
+} from "../../theme/tokens.ts"
 import { DocumentLinkButton } from "../shared/document-link-button.tsx"
 import type {
   DocumentQuestion,
@@ -31,28 +48,54 @@ import {
   type DocumentPrint,
   usePrintDocument,
 } from "../shared/use-print-document.ts"
+import { answerHintKey } from "./paid-summary.ts"
 
 export function PaidDocument({ paymentId }: { readonly paymentId: PaymentId }) {
+  const { t } = useTranslation()
   const { view, notices, question } = usePaymentDocuments(paymentId)
   const documentPrint = usePrintDocument()
 
   return (
     <>
       <PaidDocumentQuestion paymentId={paymentId} question={question} />
-      {view.type === "waits" ? (
-        <YStack gap={4} w="100%" testID="paid-document-waits">
-          {notices.map((notice) => (
-            <Text
-              key={notice}
-              fontSize={fontSize.sm}
-              lineHeight={fontSize.sm}
-              color="muted-foreground"
-              text="center"
-            >
-              {notice}
-            </Text>
-          ))}
-        </YStack>
+      {question?.type === "declined" ? (
+        <Text
+          fontSize={fontSize.sm}
+          lineHeight={fontSize.sm}
+          color="muted-foreground"
+          text="center"
+        >
+          {t("documentQuestion.answer.withoutDocument")}
+        </Text>
+      ) : null}
+      {view.type !== "issued" && view.type !== "none" && notices.length > 0 ? (
+        <XStack
+          gap={12}
+          px={16}
+          py={14}
+          rounded={shape.card}
+          bg={view.type === "notIssuedYet" ? "card" : "warning-fill"}
+          {...edge("block")}
+          testID={`paid-document-${view.type}`}
+        >
+          <Icon
+            icon={view.type === "notIssuedYet" ? Smartphone : TriangleAlert}
+            color={
+              view.type === "notIssuedYet" ? "muted-foreground" : "warning"
+            }
+          />
+          <YStack flex={1} gap={4}>
+            {notices.map((notice) => (
+              <Text
+                key={notice}
+                fontSize={fontSize.sm}
+                lineHeight={fontSize.sm}
+              >
+                {notice}
+              </Text>
+            ))}
+          </YStack>
+        </XStack>
       ) : null}
       {view.type === "issued"
         ? view.documents.map((issued) => (
@@ -68,9 +111,10 @@ export function PaidDocument({ paymentId }: { readonly paymentId: PaymentId }) {
 }
 
 /**
- * One issued document's way out: its printout, where a receipt printer is
- * set up, beside its digital receipt (document-link/0007). Both wait for the
- * EET answer (eet/0023), as one line instead of two disabled buttons.
+ * One issued document's way out (document-link/0008): its number and EET
+ * status as a header, then its printout, where a receipt printer is set up,
+ * and its digital receipt as two tiles side by side. Both wait for the EET
+ * answer (eet/0023).
  */
 function PaidDocumentActions({
   issued,
@@ -80,46 +124,79 @@ function PaidDocumentActions({
   readonly documentPrint: DocumentPrint | null
 }) {
   const { t } = useTranslation()
-  const sending = useEetSending(issued)
+  const theme = useTheme()
+  const eet = useDocumentEet(issued)
+  const sending = eet.type === "sending"
   return (
     <YStack gap={8} w="100%" testID={`paid-document-${issued.content.number}`}>
-      <Text
-        fontSize={fontSize.sm}
-        lineHeight={fontSize.sm}
-        color="muted-foreground"
-        text="center"
-      >
-        {t("activity.links.documentRow", { number: issued.content.number })}
-      </Text>
-      {sending ? (
+      <XStack justify="space-between" items="center" gap={12}>
         <Text
           fontSize={fontSize.sm}
           lineHeight={fontSize.sm}
+          fontWeight={fontWeight.bold}
           color="muted-foreground"
-          text="center"
         >
-          {t("paymentDetail.taxDocument.sendingToEet")}
+          {t("activity.links.documentRow", { number: issued.content.number })}
         </Text>
-      ) : (
-        <YStack gap={8} w="100%">
-          {documentPrint === null ? null : (
-            <Button
-              size="lg"
-              variant="outline"
-              h={48}
-              w="100%"
-              iconStart={Printer}
-              label={t("paymentDetail.taxDocument.print")}
-              pending={documentPrint.isPrinting}
-              onPress={() => void documentPrint.print(issued)}
-            />
-          )}
-          <DocumentLinkButton issued={issued} />
-        </YStack>
-      )}
+        {eet.type === "none" ? null : (
+          <XStack gap={6} items="center" aria-live="polite">
+            {eet.type === "sending" ? (
+              <ActivityIndicator
+                size="small"
+                color={theme["muted-foreground"].val}
+              />
+            ) : (
+              <Icon
+                icon={eet.type === "confirmed" ? Check : Clock}
+                size={16}
+                color={eet.type === "confirmed" ? "success" : "warning"}
+              />
+            )}
+            <Text
+              fontSize={fontSize.sm}
+              lineHeight={fontSize.sm}
+              color="muted-foreground"
+            >
+              {t(eetStatusKeys[eet.type])}
+            </Text>
+          </XStack>
+        )}
+      </XStack>
+      <XStack gap={8}>
+        {documentPrint === null ? null : (
+          <Button
+            size="lg"
+            variant="secondary"
+            flex={1}
+            h={80}
+            flexDirection="column"
+            iconStart={Printer}
+            label={t("paymentDetail.taxDocument.print")}
+            pending={documentPrint.isPrinting}
+            disabled={sending}
+            onPress={() => void documentPrint.print(issued)}
+          />
+        )}
+        <DocumentLinkButton issued={issued} tile />
+      </XStack>
+      {eet.type === "waiting" ? (
+        <Text
+          fontSize={fontSize.xs}
+          lineHeight={fontSize.xs}
+          color="muted-foreground"
+        >
+          {t("paymentWait.eetWaitingNote")}
+        </Text>
+      ) : null}
     </YStack>
   )
 }
+
+const eetStatusKeys = {
+  sending: "paymentDetail.taxDocument.sendingToEet",
+  confirmed: "paymentWait.eetConfirmed",
+  waiting: "paymentWait.eetWaiting",
+} satisfies Record<Exclude<DocumentEet["type"], "none">, TranslationKey>
 
 const nextTimeTitleKeys = {
   cash: "documentQuestion.nextTime.title.cash",
@@ -132,10 +209,23 @@ const nextTimeTitleKeys = {
 const nextTimeChoices: ReadonlyArray<{
   readonly policy: MethodPolicy
   readonly label: TranslationKey
+  readonly hint: TranslationKey
 }> = [
-  { policy: "ask", label: "documentQuestion.nextTime.ask" },
-  { policy: "always", label: "documentQuestion.nextTime.always" },
-  { policy: "never", label: "documentQuestion.nextTime.never" },
+  {
+    policy: "ask",
+    label: "documentQuestion.nextTime.ask",
+    hint: "documentQuestion.nextTime.hint.ask",
+  },
+  {
+    policy: "always",
+    label: "documentQuestion.nextTime.always",
+    hint: "documentQuestion.nextTime.hint.always",
+  },
+  {
+    policy: "never",
+    label: "documentQuestion.nextTime.never",
+    hint: "documentQuestion.nextTime.hint.never",
+  },
 ]
 
 type Step =
@@ -185,22 +275,27 @@ function PaidDocumentQuestion({
   return (
     <>
       {step.type === "closed" && asked !== null ? (
-        <YStack gap={8} w="100%" items="center" testID="paid-document-later">
-          <Text
-            fontSize={fontSize.sm}
-            lineHeight={fontSize.sm}
-            color="muted-foreground"
-            text="center"
-          >
+        <XStack
+          gap={12}
+          px={16}
+          py={14}
+          items="center"
+          rounded={shape.card}
+          bg="card"
+          {...edge("block")}
+          testID="paid-document-later"
+        >
+          <Icon icon={CircleHelp} color="warning" />
+          <Text flex={1} fontSize={fontSize.sm} lineHeight={fontSize.sm}>
             {t("documentQuestion.later.notice")}
           </Text>
           <Button
             variant="outline"
-            w="100%"
+            size="sm"
             label={t("documentQuestion.later.open")}
             onPress={() => setStep({ type: "question" })}
           />
-        </YStack>
+        </XStack>
       ) : null}
       <Dialog
         open={
@@ -222,12 +317,10 @@ function PaidDocumentQuestion({
               </DialogHeader>
               <YStack gap={8} testID="paid-document-next-time">
                 {nextTimeChoices.map((choice) => (
-                  <Button
+                  <ChoiceButton
                     key={choice.policy}
-                    size="lg"
-                    variant="outline"
-                    w="100%"
                     label={t(choice.label)}
+                    hint={t(choice.hint)}
                     onPress={() =>
                       void chooseNextTime(step.group, choice.policy)
                     }
@@ -250,13 +343,12 @@ function PaidDocumentQuestion({
                 </DialogDescription>
               </DialogHeader>
               <YStack gap={8} testID="paid-document-question">
-                {asked.buttons.map((button) => (
-                  <Button
+                {asked.buttons.map((button, index) => (
+                  <ChoiceButton
                     key={button.label}
-                    size="lg"
-                    variant="outline"
-                    w="100%"
                     label={t(button.label)}
+                    hint={t(answerHintKey(button))}
+                    highlighted={index === asked.buttons.length - 1}
                     onPress={() => void answerWith(button)}
                   />
                 ))}
@@ -266,5 +358,56 @@ function PaidDocumentQuestion({
         </DialogContent>
       </Dialog>
     </>
+  )
+}
+
+/**
+ * One answer in the sheet: its label over what it does, so the cashier
+ * knows before pressing; the question's last answer, the full one, stands
+ * out on the accent's tint.
+ */
+function ChoiceButton({
+  label,
+  hint,
+  highlighted = false,
+  onPress,
+}: {
+  readonly label: string
+  readonly hint: string
+  readonly highlighted?: boolean
+  readonly onPress: () => void
+}) {
+  return (
+    <Button
+      size="lg"
+      variant="outline"
+      w="100%"
+      h="auto"
+      minH={control.lg}
+      justify="flex-start"
+      aria-label={label}
+      iconEnd={ChevronRight}
+      {...(highlighted
+        ? { fillColors: { rest: "accent-soft", pressed: "tile-primary-15" } }
+        : {})}
+      onPress={onPress}
+    >
+      <YStack flex={1} gap={2}>
+        <Text
+          fontSize={fontSize.base}
+          lineHeight={fontSize.base}
+          fontWeight={fontWeight.bold}
+        >
+          {label}
+        </Text>
+        <Text
+          fontSize={fontSize.xs}
+          lineHeight={fontSize.xs}
+          color="muted-foreground"
+        >
+          {hint}
+        </Text>
+      </YStack>
+    </Button>
   )
 }
