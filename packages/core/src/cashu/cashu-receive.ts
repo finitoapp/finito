@@ -287,28 +287,6 @@ export const receiveCashuToken =
     if (fresh?.status === "pending" && ownCounter === null && existing === null)
       return ok({ type: "claimedElsewhere" })
 
-    // 8. The pending receive, before the swap.
-    if (fresh === null || fresh.status === "failed")
-      await store.insertOperation({
-        kind: "receive",
-        status: "pending",
-        mint: loaded.mint,
-        unit: "sat",
-        keysetId: null,
-        amount: CashuAmount(token.amount),
-        feeReserve: null,
-        inputsTotal: null,
-        quoteId: null,
-        invoice: null,
-        sourceMint: null,
-        counter: null,
-        locked: null,
-        expiresAtSec: null,
-        createdAtSec: Math.floor(run.deps.date.now().getTime() / 1000),
-        tokenText: token.tokenText,
-        error: null,
-      })
-
     // 9. Swap with deterministic outputs.
     const scope = counterScopeOf(loaded, loaded.keysetId)
     const privkey = token.lockedToUs ? nostrKeyHex(run.deps) : undefined
@@ -317,6 +295,30 @@ export const receiveCashuToken =
       loaded,
       scope,
       async (held) => {
+        // 8. The pending receive, before the swap: only once the counter is
+        // held, as taking it may ask the mint first (the keyset restore), and a
+        // pending receive without an attempt reads as claimed elsewhere.
+        if (fresh === null || fresh.status === "failed")
+          await store.insertOperation({
+            kind: "receive",
+            status: "pending",
+            mint: loaded.mint,
+            unit: "sat",
+            keysetId: null,
+            amount: CashuAmount(token.amount),
+            feeReserve: null,
+            inputsTotal: null,
+            quoteId: null,
+            invoice: null,
+            sourceMint: null,
+            counter: null,
+            locked: null,
+            expiresAtSec: null,
+            createdAtSec: Math.floor(run.deps.date.now().getTime() / 1000),
+            tokenText: token.tokenText,
+            error: null,
+          })
+
         let lastCollision: unknown = null
         let nextCounter = resumeCounter
         for (let attempt = 0; attempt < MAX_COUNTER_ATTEMPTS; attempt += 1) {

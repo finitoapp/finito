@@ -150,6 +150,20 @@ describe("receiveCashuToken", () => {
     expect(await deps.cashuShardStore.loadOperations()).toEqual([])
   })
 
+  test("a mint that fails the first keyset restore writes nothing", async () => {
+    const { t, deps, customer } = await setup()
+    await using _ = t
+    const token = await customerToken(t, customer, 8)
+    t.mint.failNext("restore", { type: "unreachable" })
+
+    const result = await receive(deps, token.text)
+
+    expect(!result.ok && result.error.type).toBe("MintUnreachable")
+    expect(await deps.cashuShardStore.loadOperations()).toEqual([])
+    const retried = await receive(deps, token.text)
+    expect(retried.ok && retried.value).toMatchObject({ type: "received" })
+  })
+
   test("a token locked to another key is refused before any mint is asked", async () => {
     const { t, customer } = await setup()
     await using _ = t
