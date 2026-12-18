@@ -29,8 +29,9 @@ export function formatBytes(bytes: number): string {
   return `${value.toFixed(1)} TiB`
 }
 
-export function formatExportCreatedAt(date: Date): string {
-  return new Intl.DateTimeFormat(undefined, {
+/** When the export was made, in the app's locale, down to the second. */
+export function formatExportCreatedAt(date: Date, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeStyle: "medium",
   }).format(date)
