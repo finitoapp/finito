@@ -45,12 +45,7 @@ export const paymentLinesToBillLineSummaries = (
 
     return [
       {
-        id: createBillLineSummaryId({
-          billId: line.billId,
-          catalogItemId: line.catalogItemId,
-          itemId: line.itemId,
-          type: line.type,
-        }),
+        id: createBillLineSummaryId(line),
         billId: line.billId,
         catalogItemId: line.catalogItemId,
         itemId: line.itemId,
