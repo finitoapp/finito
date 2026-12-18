@@ -390,7 +390,7 @@ to the root directory or its dependencies.
 | Project | Id | Production Branch | Ignored Build Step | Domain |
 | --- | --- | --- | --- | --- |
 | `finito-document-link-edge` | `prj_w4A2sjYBeVpdKQPr0xtMGGwRs5Qm` | `main` | `[ "$VERCEL_GIT_COMMIT_REF" != "main" ]` | `edge.uctenka.finito.fit` |
-| `finito-document-link` | `prj_ykPyvSGkYNXe3VlW6BK9K5hLJgID` | `production` | `[ "$VERCEL_GIT_COMMIT_REF" != "production" ]` | `uctenka.finito.fit` |
+| `finito-document-link` | `prj_ykPyvSGkYNXe3VlW6BK9K5hLJgID` | `document-link-production` | `[ "$VERCEL_GIT_COMMIT_REF" != "document-link-production" ]` | `uctenka.finito.fit` |
 
 `finito-document-link` has preview deployments off and Vercel
 Authentication on previews only, as `finito-landing` has; the edge project
@@ -403,12 +403,15 @@ record on `_vercel.finito.fit`, next to the existing ones:
 | `_vercel` | TXT | `vc-domain-verify=uctenka.finito.fit,3b316ba7f97705cca024` |
 | `_vercel` | TXT | `vc-domain-verify=edge.uctenka.finito.fit,9d1c4328461dfe8951eb` |
 
-Neither project is connected to `finitoapp/finito` yet. Connect each one
-(Settings → Git, Production Branch as in the table) once `apps/document-link`
-is on that branch: the edge project after the merge to `main`, the
-production one after the release that carries it. Before then every push
-would start a build of a Root Directory that does not exist and fail, as
-with the business site.
+Both projects are connected to `finitoapp/finito` (2026-12-18). The viewer
+ships apart from the app's release, as the landing does: a push to `main`
+deploys edge's, and production's is promoted by moving
+`document-link-production` to a commit verified on edge,
+`git push origin <sha>:document-link-production`, with no CalVer bump or app
+release. Instant Rollback in the project reverts it. A viewer must read
+every receipt any earlier Finito published, since the links live on paper;
+a change to the `documentLink` row moves the branch only after the release
+of the app that writes it.
 
 ## The card terminal screenshots
 
