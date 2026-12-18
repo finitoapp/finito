@@ -42,6 +42,13 @@ type SettledPayment = Pick<
   "amount" | "tipAmount" | "canceledAt" | "confirmedPaidAt"
 >
 
+/**
+ * Strings by their UTF-16 code units: the same order on every device, which
+ * a comparison by the device's language is not.
+ */
+export const byCodeUnits = (earlier: string, later: string): number =>
+  earlier < later ? -1 : earlier > later ? 1 : 0
+
 const claimsInOrder = (
   claims: ReadonlyArray<SettlementClaim>
 ): ReadonlyArray<SettlementClaim> =>
@@ -51,14 +58,14 @@ const claimsInOrder = (
         .sort(
           (earlier, later) =>
             later.claimedAt - earlier.claimedAt ||
-            (later.deviceId ?? "").localeCompare(earlier.deviceId ?? "")
+            byCodeUnits(later.deviceId ?? "", earlier.deviceId ?? "")
         )
         .map((claim) => [claim.accountTransactionId, claim])
     ).values(),
   ].sort(
     (earlier, later) =>
       earlier.claimedAt - later.claimedAt ||
-      earlier.accountTransactionId.localeCompare(later.accountTransactionId)
+      byCodeUnits(earlier.accountTransactionId, later.accountTransactionId)
   )
 
 export const derivePaymentSettlement = (

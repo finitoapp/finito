@@ -16,6 +16,7 @@ import {
 import { type Holding, holdingsOf } from "./tax-document-holding-utils.ts"
 import type { RefundCorrectionFactsRow } from "./tax-document-queries.ts"
 import {
+  byCodeUnits,
   moneyOutsideDocuments,
   type SettlementClaim,
 } from "./tax-document-settlement-utils.ts"
@@ -31,7 +32,6 @@ import type {
   TaxDocumentId,
 } from "./tax-document-types.ts"
 import {
-  byCodeUnits,
   type EetReversalOfPayment,
   type EetSaleOfPayment,
   type IssuedDocument,

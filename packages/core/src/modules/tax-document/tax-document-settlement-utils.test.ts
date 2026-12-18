@@ -38,6 +38,21 @@ const payment = {
 }
 
 describe("derivePaymentSettlement", () => {
+  test("claims made at the same moment settle in the order of their ids on every device", () => {
+    // By code units "B" sorts before "a"; by any language it sorts after.
+    const lower = claim("lower", 120_000, 900, {
+      accountTransactionId: "a-transfer" as AccountTransactionId,
+    })
+    const upper = claim("upper", 120_000, 900, {
+      accountTransactionId: "B-transfer" as AccountTransactionId,
+    })
+
+    expect(derivePaymentSettlement(payment, [lower, upper])).toMatchObject({
+      type: "settled",
+      claim: upper,
+    })
+  })
+
   test("a payment without money is not paid", () => {
     expect(derivePaymentSettlement(payment, [])).toEqual({ type: "notPaid" })
   })
