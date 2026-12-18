@@ -1,17 +1,13 @@
 import { currencyFractionDigits } from "../shared/money.ts"
-import {
-  type FiatCurrency,
-  NonNegativeInteger,
-  type NonNegativeInteger as NonNegativeIntegerValue,
-} from "../shared/schema.ts"
+import { type FiatCurrency, NonNegativeInteger } from "../shared/schema.ts"
 
 export const calculatePercentageTipAmount = ({
   amount,
   percentage,
 }: {
-  readonly amount: NonNegativeIntegerValue
+  readonly amount: NonNegativeInteger
   readonly percentage: number
-}): NonNegativeIntegerValue =>
+}): NonNegativeInteger =>
   NonNegativeInteger(Math.round((amount * percentage) / 100))
 
 /**
@@ -22,19 +18,19 @@ export const calculateTipPercentage = ({
   amount,
   tipAmount,
 }: {
-  readonly amount: NonNegativeIntegerValue
-  readonly tipAmount: NonNegativeIntegerValue
+  readonly amount: NonNegativeInteger
+  readonly tipAmount: NonNegativeInteger
 }): number | null => (amount === 0 ? null : (tipAmount / amount) * 100)
 
 export const calculatePaymentAmounts = ({
   amount,
   tipAmount,
 }: {
-  readonly amount: NonNegativeIntegerValue
-  readonly tipAmount: NonNegativeIntegerValue
+  readonly amount: NonNegativeInteger
+  readonly tipAmount: NonNegativeInteger
 }): {
-  readonly amount: NonNegativeIntegerValue
-  readonly tipAmount: NonNegativeIntegerValue
+  readonly amount: NonNegativeInteger
+  readonly tipAmount: NonNegativeInteger
 } => ({
   amount: NonNegativeInteger(amount + tipAmount),
   tipAmount,
@@ -54,10 +50,9 @@ export const calculatePaymentBaseAmount = ({
   amount,
   tipAmount,
 }: {
-  readonly amount: NonNegativeIntegerValue
-  readonly tipAmount: NonNegativeIntegerValue
-}): NonNegativeIntegerValue =>
-  NonNegativeInteger(Math.max(0, amount - tipAmount))
+  readonly amount: NonNegativeInteger
+  readonly tipAmount: NonNegativeInteger
+}): NonNegativeInteger => NonNegativeInteger(Math.max(0, amount - tipAmount))
 
 /** The step after `step` on the 1, 5, 10, 50, ... ladder. */
 const coarserStep = (step: number, unit: number): number =>
@@ -77,15 +72,15 @@ export const suggestRoundedTotals = ({
   amount,
   currency,
 }: {
-  readonly amount: NonNegativeIntegerValue
+  readonly amount: NonNegativeInteger
   readonly currency: FiatCurrency
-}): ReadonlyArray<NonNegativeIntegerValue> => {
+}): ReadonlyArray<NonNegativeInteger> => {
   const unit = 10 ** currencyFractionDigits[currency]
   let step = unit
   while (coarserStep(step, unit) <= amount / 10) step = coarserStep(step, unit)
   let coarser = coarserStep(step, unit)
 
-  const totals: NonNegativeIntegerValue[] = []
+  const totals: NonNegativeInteger[] = []
   let total: number = amount
   while (amount > 0 && totals.length < maxRoundedTotals) {
     total = (Math.floor(total / step) + 1) * step
@@ -109,7 +104,7 @@ export const isTipAboveConfirmLimit = ({
   tipAmount,
   percent,
 }: {
-  readonly amount: NonNegativeIntegerValue
-  readonly tipAmount: NonNegativeIntegerValue
+  readonly amount: NonNegativeInteger
+  readonly tipAmount: NonNegativeInteger
   readonly percent: number
 }): boolean => percent > 0 && tipAmount * 100 > amount * percent
