@@ -5659,10 +5659,20 @@ describe("tax document issuing job: one number issued twice", () => {
     expect(phones).toBe(
       issuedDocumentId({ deviceId: phone, reservationId: reservation.id })
     )
-    expect(await documentsOf(context, paymentId)).toMatchObject([
-      { deviceId: phone, content: { number: "2026-A-000001" } },
-      { deviceId: tablet, content: { number: "2026-A-000001" } },
-    ])
+    // Both share a year and a serial, so the query orders them by id, which
+    // the random device ids leave either way round.
+    const documents = await documentsOf(context, paymentId)
+    expect(documents).toHaveLength(2)
+    expect(documents).toEqual(
+      expect.arrayContaining(
+        [phone, tablet].map((deviceId) =>
+          expect.objectContaining({
+            deviceId,
+            content: expect.objectContaining({ number: "2026-A-000001" }),
+          })
+        )
+      )
+    )
     const both = await documentsViewOf(context, paymentId)
     expect(both).toMatchObject({ standingDocuments: 2 })
     expect(
