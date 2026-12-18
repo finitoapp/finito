@@ -68,8 +68,7 @@ export const removeUndefinedValues = <const TData extends object>(
  *
  * Takes the highest existing row, or `undefined` for an empty table — callers
  * ask for exactly that row (`last*SortOrderQuery`) rather than reading every
- * row to keep the last. `createTaxRate` is the exception: it needs the full
- * list anyway to unset the previous default, so it passes `existing.at(-1)`.
+ * row to keep the last.
  */
 export const getNextSortOrder = (
   last: { readonly sortOrder: NonNegativeIntegerType } | undefined
