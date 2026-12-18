@@ -9,12 +9,14 @@ import {
 } from "../shared/csv-utils.ts"
 import { roundMinorUnits, sum } from "../shared/money.ts"
 import type { Currency, FiatCurrency } from "../shared/schema.ts"
+import {
+  paymentMethodNames,
+  refundMethodNames,
+} from "../tax-document/tax-document-text.ts"
 import type {
   CorrectionReason,
   CorrectiveDocumentContent,
   DocumentLine,
-  DocumentPaymentMethod,
-  DocumentRefundMethod,
   SaleDocumentContent,
   TaxDocumentContent,
 } from "../tax-document/tax-document-types.ts"
@@ -712,21 +714,6 @@ const correctionReasonLabels = {
   duplicate: "duplicitní doklad",
 } satisfies Record<CorrectionReason, string>
 
-const documentPaymentMethodLabels = {
-  cash: "hotově",
-  card: "kartou",
-  transfer: "převodem",
-  qerko: "Qerko",
-  bitcoin: "bitcoinem",
-} satisfies Record<DocumentPaymentMethod, string>
-
-const refundMethodLabels = {
-  cash: "hotově",
-  card: "kartou",
-  qerko: "Qerko",
-  other: "jinak",
-} satisfies Record<DocumentRefundMethod, string>
-
 const documentKindLabel = ({ sale, correction }: DocumentRow): string =>
   sale !== null
     ? saleKindLabels[sale.kind]
@@ -944,10 +931,10 @@ const documentColumns: CsvColumns<DocumentRow> = [
     "Způsob platby",
     ({ sale, correction }) =>
       sale !== null
-        ? documentPaymentMethodLabels[sale.paymentMethod]
+        ? paymentMethodNames[sale.paymentMethod]
         : correction === null || correction.refundMethod === null
           ? null
-          : refundMethodLabels[correction.refundMethod],
+          : refundMethodNames[correction.refundMethod],
   ],
   ["Číslo platby", (row) => row.document.paymentNumber],
   ["Uzávěrka", (row) => row.document.closingNumbers.join(", ") || null],

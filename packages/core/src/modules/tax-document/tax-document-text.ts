@@ -39,7 +39,8 @@ const taxStatuses = {
   refundReceipt: "Není daňovým dokladem",
 } satisfies Record<TaxDocumentKind, string | null>
 
-const paymentMethodNames = {
+/** How a document names the way it was paid, as the accountant CSV does too. */
+export const paymentMethodNames = {
   cash: "hotově",
   card: "kartou",
   transfer: "převodem",
@@ -47,7 +48,8 @@ const paymentMethodNames = {
   bitcoin: "bitcoinem",
 } satisfies Record<DocumentPaymentMethod, string>
 
-const refundMethodNames = {
+/** How a document names the way money went back, as the accountant CSV does too. */
+export const refundMethodNames = {
   cash: "hotově",
   card: "kartou",
   qerko: "Qerko",
