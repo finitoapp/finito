@@ -35,7 +35,7 @@ export const skPayment = {
   "documentQuestion.nextTime.title.qerkoPayment":
     "Nabudúce pri platbách cez Qerko:",
   "documentQuestion.nextTime.description":
-    "Uloží sa do Nastavenia → Účtenky. Po zatvorení sa ďalšia platba opýta znova.",
+    "Uloží sa do Nastavení → Účtenky. Po zatvorení sa ďalšia platba opýta znova.",
   "documentQuestion.nextTime.ask": "Opýtať sa znova",
   "documentQuestion.nextTime.always": "Vždy",
   "documentQuestion.nextTime.never": "Nikdy",
