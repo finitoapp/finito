@@ -6,7 +6,6 @@ import {
 } from "../../modules/eet/eet-utils.ts"
 import type { BackgroundJobContext } from "../background-job-types.ts"
 import { createKeyedTaskQueue } from "../keyed-task-queue.ts"
-import type { JobNotification } from "../notifications.ts"
 
 /** `setTimeout` overflows past this; a longer wait is simply re-armed. */
 const MAX_TIMER_DELAY_MS = 2_147_483_647
@@ -56,9 +55,7 @@ export const startEetCertificateExpiryJob: Task<
       validTo: new Date(validTo),
       now,
     })
-    const list: ReadonlyArray<JobNotification> =
-      expiry === "valid" ? [] : [{ type: "eetCertificateExpiring" }]
-    scope.set(list)
+    scope.set(expiry === "valid" ? [] : [{ type: "eetCertificateExpiring" }])
 
     const changeAt = getEetCertificateExpiryChangeAt({
       validTo: new Date(validTo),
