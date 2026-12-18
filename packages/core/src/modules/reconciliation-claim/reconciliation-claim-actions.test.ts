@@ -1385,6 +1385,13 @@ describe("manual pairing", () => {
       .toEqual([farPaymentId])
     await expect.poll(unpaired).toEqual([])
     await expect(awaiting()).resolves.toEqual([farPaymentId])
+
+    // Money deleted after the pairing no longer pays the payment, so it is
+    // a candidate again.
+    await run.ok(deleteAccountTransaction(accountTransactionId))
+    await expect
+      .poll(async () => (await candidates()).map((row) => row.id))
+      .toEqual([exactPaymentId, farPaymentId])
   })
 
   test("takes money marked as no sale off the unpaired money until the mark is taken back (account/0014)", async () => {
