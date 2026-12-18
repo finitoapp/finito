@@ -231,9 +231,7 @@ it("names the module and its functions the same in JS and Kotlin", () => {
   const kotlin = read(
     "../../modules/finito-crypto/android/src/main/java/fit/finito/crypto/FinitoCryptoModule.kt"
   )
-  expect(js).toContain(
-    'requireNativeModule<FinitoCryptoNativeModule>("FinitoCrypto")'
-  )
+  expect(js).toContain('requireNativeModule<FinitoCrypto>("FinitoCrypto")')
   expect(kotlin).toContain('Name("FinitoCrypto")')
   for (const name of [
     "digest",
