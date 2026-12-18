@@ -68,13 +68,11 @@ const appScreenshotHeight = Math.round(
 )
 const outputHeight = contentTopInset + appScreenshotHeight + contentBottomInset
 
-function createFrameScreenMask(): Buffer {
-  return Buffer.from(`
-    <svg xmlns="http://www.w3.org/2000/svg" width="${frameScreenWidth}" height="${frameScreenHeight}" viewBox="0 0 ${frameScreenWidth} ${frameScreenHeight}">
-      <rect width="${frameScreenWidth}" height="${frameScreenHeight}" rx="${frameScreenCornerRadius}" fill="#ffffff"/>
-    </svg>
-  `)
-}
+const frameScreenMask = Buffer.from(`
+  <svg xmlns="http://www.w3.org/2000/svg" width="${frameScreenWidth}" height="${frameScreenHeight}" viewBox="0 0 ${frameScreenWidth} ${frameScreenHeight}">
+    <rect width="${frameScreenWidth}" height="${frameScreenHeight}" rx="${frameScreenCornerRadius}" fill="#ffffff"/>
+  </svg>
+`)
 
 /**
  * Turns one raw capture, taken at the capture viewport and
@@ -137,7 +135,7 @@ export async function composeMockup({
 
   const clippedFrameScreenshot = await sharp(frameScreenshot)
     .ensureAlpha()
-    .composite([{ input: createFrameScreenMask(), blend: "dest-in" }])
+    .composite([{ input: frameScreenMask, blend: "dest-in" }])
     .png()
     .toBuffer()
 
