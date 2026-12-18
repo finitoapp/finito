@@ -121,6 +121,7 @@ describe("table actions", () => {
           isDeleted: sqliteTrue,
         },
       ])
+    expect(await evolu.loadQuery(tableByIdQuery(id))).toEqual([])
   }, 15_000)
 
   test("refuses to delete a table while an open bill sits on it", async () => {
