@@ -5,25 +5,21 @@ import type {
   NonNegativeInteger,
 } from "../modules/shared/schema.ts"
 
-/**
- * A payment the payment wait screen is waiting for, with what the Spark sync
- * job matches an arriving transfer against. In memory only: nothing is
- * stored or synced.
- */
-export interface AwaitedPayment {
-  readonly paymentId: PaymentId
-  readonly accountId: AccountId
-  readonly amountSats: NonNegativeInteger
-  readonly lnInvoice: NonEmptyString | null
-  readonly sparkInvoice: NonEmptyString | null
-}
-
 /** What an arriving transfer is matched by. */
 export interface AwaitedPaymentValues {
   readonly accountId: AccountId
   readonly amountSats: NonNegativeInteger
   readonly lnInvoice: NonEmptyString | null
   readonly sparkInvoice: NonEmptyString | null
+}
+
+/**
+ * A payment the payment wait screen is waiting for, with what the Spark sync
+ * job matches an arriving transfer against. In memory only: nothing is
+ * stored or synced.
+ */
+export interface AwaitedPayment extends AwaitedPaymentValues {
+  readonly paymentId: PaymentId
 }
 
 export interface AwaitedPaymentsDep {
