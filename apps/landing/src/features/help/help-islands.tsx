@@ -10,7 +10,7 @@
 import { useEventListener } from "@dedalik/use-react"
 import { ChevronDownIcon, SearchIcon } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { type MouseEvent, type ReactNode, useMemo, useState } from "react"
+import { type MouseEvent, type ReactNode, useState } from "react"
 import {
   type HelpSearchIndex,
   searchHelp,
@@ -169,7 +169,7 @@ const passedTop = 128
 function useActiveSection(
   sections: ReadonlyArray<HelpSectionLink>
 ): string | undefined {
-  const ids = useMemo(() => sections.map((section) => section.id), [sections])
+  const ids = sections.map((section) => section.id)
   const [active, setActive] = useState(ids[0])
   useEventListener("scroll", () => {
     const passed = ids.filter((id) => {
