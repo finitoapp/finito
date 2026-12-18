@@ -883,7 +883,7 @@ export const csSettings = {
   "settings.evoluExport.title": "Evolu Export",
   "settings.evoluExport.warning.businessData": "obchodní data",
   "settings.evoluExport.warning.description":
-    "Full export databází může obsahovat data, která umožňují přístup k prostředkům, integracím nebo soukromé obchodní historii. Exportované soubory ukládejte bezpečně a sdílejte je jen s důvěryhodnými příjemci.",
+    "Úplný export databází může obsahovat data, která umožňují přístup k prostředkům, integracím nebo soukromé obchodní historii. Exportované soubory ukládejte bezpečně a sdílejte je jen s důvěryhodnými příjemci.",
   "settings.evoluExport.warning.localConfiguration":
     "lokální konfigurace aplikace a nastavení synchronizace",
   "settings.evoluExport.warning.payments": "účty, platby a transakce",
