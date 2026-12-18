@@ -346,6 +346,25 @@ export const createPreparedPayment =
   }
 
 /**
+ * Whether a payment already carries a method that never expires, from its
+ * `paymentNonExpiringMethodsByIdQuery` row. The one reading both
+ * `preparePaymentMethod` and `prepareCashuPaymentMethod` share, so a method
+ * added to the query cannot be left out of one of them.
+ */
+const isNonExpiringMethodRow = (row: {
+  readonly cashRegisterAccountId: AccountId | null
+  readonly cardAccountId: AccountId | null
+  readonly qerkoAccountId: AccountId | null
+  readonly qerkoPaymentAccountId: AccountId | null
+  readonly ibanAccountId: AccountId | null
+}): boolean =>
+  row.cashRegisterAccountId !== null ||
+  row.cardAccountId !== null ||
+  row.qerkoAccountId !== null ||
+  row.qerkoPaymentAccountId !== null ||
+  row.ibanAccountId !== null
+
+/**
  * Resolves one requested payment method into the row it should write, or the
  * reason it cannot. Each is its own Task so `preparePaymentMethod` composes
  * them with the ordinary `await run(...)` shape instead of inline async IIFEs
@@ -868,14 +887,7 @@ export const preparePaymentMethod =
       qerkoValues !== null ||
       qerkoPaymentValues !== null ||
       ibanValues !== null ||
-      nonExpiringMethods.some(
-        (row) =>
-          row.cashRegisterAccountId !== null ||
-          row.cardAccountId !== null ||
-          row.qerkoAccountId !== null ||
-          row.qerkoPaymentAccountId !== null ||
-          row.ibanAccountId !== null
-      )
+      nonExpiringMethods.some(isNonExpiringMethodRow)
 
     await runMutationWithCompletion((options) => {
       if (cashRegisterValues !== null) {
@@ -1046,13 +1058,7 @@ export const prepareCashuPaymentMethod =
     )
     if (!quote.ok) return quote
 
-    const hasNonExpiringMethod = nonExpiringMethods.some(
-      (row) =>
-        row.cashRegisterAccountId !== null ||
-        row.cardAccountId !== null ||
-        row.qerkoAccountId !== null ||
-        row.ibanAccountId !== null
-    )
+    const hasNonExpiringMethod = nonExpiringMethods.some(isNonExpiringMethodRow)
     const quoteExpiresAt =
       quote.value.expiresAtSec === null
         ? null

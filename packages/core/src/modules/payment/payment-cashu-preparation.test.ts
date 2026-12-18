@@ -10,7 +10,11 @@ import {
   testCashuMasterKey,
   testMintUrl,
 } from "../../testing/cashu.ts"
-import { saveCashuAccount } from "../account/account-actions.ts"
+import {
+  saveCashuAccount,
+  saveQerkoPaymentAccount,
+} from "../account/account-actions.ts"
+import { createQerkoPaymentAccountId } from "../account/account-utils.ts"
 import { MintUrl } from "../cashu/cashu-types.ts"
 import { NonNegativeInteger } from "../shared/schema.ts"
 import { createPayment, updatePayment } from "./payment-actions.ts"
@@ -151,6 +155,27 @@ describe("prepareCashuPaymentMethod", () => {
     expect(after?.sparkSats).toBe(before?.sparkSats)
     expect(after?.sparkAccountId).toBe(sparkAccountId)
     expect(after?.cashuSats).toBe(8_600)
+  })
+
+  test("leaves a payment that a Qerko QR also offers without an expiry", async () => {
+    const { t, deps, cashuAccountId, paymentId } = await setup()
+    await using _ = t
+    await using run = testCreateRun(deps)
+    await run.ok(saveQerkoPaymentAccount({ enabled: true, currency: "CZK" }))
+    await run.orThrow(
+      preparePaymentMethod({
+        paymentId,
+        qerkoPayment: { accountId: createQerkoPaymentAccountId("CZK") },
+      })
+    )
+
+    await run.orThrow(
+      prepareCashuPaymentMethod({ paymentId, accountId: cashuAccountId })
+    )
+
+    const [row] = await deps.evolu.loadQuery(paymentRowsQuery(paymentId))
+    expect(row?.quoteExpiresAt).not.toBeNull()
+    expect(row?.expiresAt).toBeNull()
   })
 
   test("refuses a payment of nothing", async () => {
