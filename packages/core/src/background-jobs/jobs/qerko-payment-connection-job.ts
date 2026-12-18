@@ -128,6 +128,8 @@ class QerkoPaymentConnection {
   private granted = false
   private disposed = false
   private wakeUp: (() => void) | null = null
+  /** Drops in a row since the last connection Qerko authorized. */
+  private failures = 0
 
   constructor(
     run: Run<AppBackgroundJobContext>,
@@ -237,7 +239,6 @@ class QerkoPaymentConnection {
       qerkoPaymentConnectionLockName,
       async () => {
         this.granted = true
-        let failures = 0
         while (!this.disposed && this.config !== null) {
           const config = this.config
           if (this.stoppedAt === config.key) {
@@ -256,8 +257,8 @@ class QerkoPaymentConnection {
 
           const delayMs =
             ended.delayMs ??
-            getQerkoReconnectDelayMs(failures, this.baseDelayMs)
-          failures = ended.delayMs === null ? failures + 1 : 0
+            getQerkoReconnectDelayMs(this.failures, this.baseDelayMs)
+          this.failures = ended.delayMs === null ? this.failures + 1 : 0
           this.setStatus({
             type: "reconnecting",
             retryAt: this.run.deps.date.now().getTime() + delayMs,
@@ -285,6 +286,8 @@ class QerkoPaymentConnection {
       let session: QerkoRpcSession | null = null
       const onState = (state: QerkoSessionState) => {
         if (state.type === "connecting" || state.type === "connected") {
+          // A line that came up starts the backoff over at its next drop.
+          if (state.type === "connected") this.failures = 0
           this.setStatus({ type: state.type })
           return
         }

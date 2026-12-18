@@ -33,7 +33,7 @@ import {
   createTestDeviceAccountDep,
   testJobStoreDeps,
 } from "../../testing/background-jobs.ts"
-import { createTestDateDep } from "../../testing/date-dep.ts"
+import { createTestDateDep, testFixedDate } from "../../testing/date-dep.ts"
 import { createEvoluTest } from "../../testing/evolu.ts"
 import { evoluTestDeps } from "../../testing/evolu-deps.ts"
 import type { AppBackgroundJobContext } from "../background-job-types.ts"
@@ -329,6 +329,26 @@ describe("qerko payment connection job", () => {
 
     await until(() => test.connections.length === 2, "a second connection")
     await test.authorize()
+  })
+
+  test("a line that came up retries its next drop after the base delay", async () => {
+    await using test = await setup()
+    const retryDelays: number[] = []
+    test.status.subscribe(() => {
+      const status = test.status.get()
+      if (status.type === "reconnecting") {
+        retryDelays.push(status.retryAt - testFixedDate.getTime())
+      }
+    })
+    await test.choose(test.deviceId)
+
+    for (let drop = 1; drop <= 3; drop++) {
+      const connection = await test.authorize()
+      connection.handlers.onClose(1006, "")
+      await until(() => test.connections.length === drop + 1, "a reconnection")
+    }
+
+    expect(retryDelays).toEqual([5, 5, 5])
   })
 
   test("a connection taken over stays down until this device is chosen again", async () => {
