@@ -66,7 +66,7 @@ const cs = {
   "unavailable.askTitle": "Požádejte obchodníka o nové odeslání.",
   "unavailable.askText":
     "Pošle vám ji znovu ze své pokladny, stačí naskenovat nový QR kód.",
-  "unavailable.retry": "Zkusit znovu",
+  "common.retry": "Zkusit znovu",
   "invalid.title": "Neplatný odkaz",
   "invalid.lead":
     "Odkaz na účtenku je neúplný nebo poškozený. Naskenujte QR kód znovu, nebo požádejte obchodníka o nové odeslání.",
@@ -77,6 +77,9 @@ const cs = {
   "failed.title": "Účtenku se nepodařilo načíst",
   "failed.lead":
     "Zavřete ostatní karty s účtenkou, aktualizujte stránku a zkuste to znovu.",
+  "unreachable.title": "Nepodařilo se spojit se servery",
+  "unreachable.lead":
+    "Účtenka tam nejspíš je, jen se k ní teď nedá dostat. Zkontrolujte připojení k internetu a zkuste to znovu, případně přes mobilní data.",
   "common.reload": "Aktualizovat stránku",
 } as const
 
@@ -144,7 +147,7 @@ const en = {
   "unavailable.askTitle": "Ask the business to send it again.",
   "unavailable.askText":
     "They will send it again from their till; just scan the new QR code.",
-  "unavailable.retry": "Try again",
+  "common.retry": "Try again",
   "invalid.title": "Invalid link",
   "invalid.lead":
     "The receipt link is incomplete or damaged. Scan the QR code again, or ask the business to send it again.",
@@ -155,6 +158,9 @@ const en = {
   "failed.title": "The receipt could not be loaded",
   "failed.lead":
     "Close other tabs with a receipt, reload the page and try again.",
+  "unreachable.title": "Could not reach the servers",
+  "unreachable.lead":
+    "The receipt is probably there, it just cannot be reached right now. Check your internet connection and try again, or switch to mobile data.",
   "common.reload": "Reload the page",
 } satisfies Record<TranslationKey, string>
 
@@ -220,7 +226,7 @@ const sk = {
   "unavailable.askTitle": "Požiadajte prevádzku o nové odoslanie.",
   "unavailable.askText":
     "Pošle vám ho znova zo svojej pokladne, stačí naskenovať nový QR kód.",
-  "unavailable.retry": "Skúsiť znova",
+  "common.retry": "Skúsiť znova",
   "invalid.title": "Neplatný odkaz",
   "invalid.lead":
     "Odkaz na doklad je neúplný alebo poškodený. Naskenujte QR kód znova alebo požiadajte prevádzku o nové odoslanie.",
@@ -231,6 +237,9 @@ const sk = {
   "failed.title": "Doklad sa nepodarilo načítať",
   "failed.lead":
     "Zatvorte ostatné karty s dokladom, obnovte stránku a skúste to znova.",
+  "unreachable.title": "Nepodarilo sa spojiť so servermi",
+  "unreachable.lead":
+    "Doklad tam pravdepodobne je, len sa k nemu teraz nedá dostať. Skontrolujte pripojenie na internet a skúste to znova, prípadne cez mobilné dáta.",
   "common.reload": "Obnoviť stránku",
 } satisfies Record<TranslationKey, string>
 
@@ -297,7 +306,7 @@ const vi = {
   "unavailable.askTitle": "Hãy nhờ cửa hàng gửi lại.",
   "unavailable.askText":
     "Cửa hàng sẽ gửi lại từ máy tính tiền, bạn chỉ cần quét mã QR mới.",
-  "unavailable.retry": "Thử lại",
+  "common.retry": "Thử lại",
   "invalid.title": "Liên kết không hợp lệ",
   "invalid.lead":
     "Liên kết hóa đơn bị thiếu hoặc bị hỏng. Hãy quét lại mã QR hoặc nhờ cửa hàng gửi lại.",
@@ -306,6 +315,9 @@ const vi = {
   "unreadable.lead": "Hóa đơn mới hơn trang này. Hãy tải lại trang và thử lại.",
   "failed.title": "Không tải được hóa đơn",
   "failed.lead": "Hãy đóng các thẻ hóa đơn khác, tải lại trang và thử lại.",
+  "unreachable.title": "Không kết nối được với máy chủ",
+  "unreachable.lead":
+    "Hóa đơn có lẽ vẫn còn, chỉ là hiện không truy cập được. Hãy kiểm tra kết nối internet và thử lại, hoặc chuyển sang dữ liệu di động.",
   "common.reload": "Tải lại trang",
 } satisfies Record<TranslationKey, string>
 

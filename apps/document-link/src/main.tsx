@@ -1,5 +1,5 @@
 /**
- * The digital receipt viewer, https://uctenka.finito.fit (document-link/0004):
+ * The digital receipt viewer, https://uctenka.finito.fit (document-link/0006):
  * a static page that opens the receipt a link's fragment names. The fragment
  * carries the receipt's owner secret and never reaches a server; the page
  * reads the receipt from the relays itself, in an in-memory Evolu.

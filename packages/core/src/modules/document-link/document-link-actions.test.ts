@@ -1,3 +1,4 @@
+import { createServer, type Socket } from "node:net"
 import {
   type CreateSqliteDriver,
   createRandom,
@@ -58,6 +59,28 @@ const startRelay = async () => {
   return {
     url: RelayUrl.orThrow(`ws://127.0.0.1:${relay.port}/`),
     [Symbol.asyncDispose]: () => disposables.disposeAsync(),
+  }
+}
+
+/**
+ * A relay that accepts connections and never answers, as one behind a
+ * network that drops its packets.
+ */
+const startSilentRelay = async () => {
+  const sockets = new Set<Socket>()
+  const server = createServer((socket) => {
+    sockets.add(socket)
+  })
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve))
+  const address = server.address()
+  if (address === null || typeof address === "string")
+    throw new Error("silent relay has no port")
+  return {
+    url: RelayUrl.orThrow(`ws://127.0.0.1:${address.port}/`),
+    [Symbol.asyncDispose]: async () => {
+      for (const socket of sockets) socket.destroy()
+      await new Promise((resolve) => server.close(resolve))
+    },
   }
 }
 
@@ -132,7 +155,11 @@ const openViewer = async () => {
   )
   const disposables = stack.move()
   return {
-    read: async (owner: SharedOwner, relayUrls: ReadonlyArray<RelayUrl>) => {
+    read: async (
+      owner: SharedOwner,
+      relayUrls: ReadonlyArray<RelayUrl>,
+      timeoutMs?: number
+    ) => {
       await using documentLinkEvolu = await env.run.ok(
         createDocumentLinkViewerEvolu()
       )
@@ -140,7 +167,7 @@ const openViewer = async () => {
         documentLinkEvolu,
         syncState: env.run.deps.syncState,
       })
-      return await run(readDocumentLink({ owner, relayUrls }))
+      return await run(readDocumentLink({ owner, relayUrls, timeoutMs }))
     },
     [Symbol.asyncDispose]: () => disposables.disposeAsync(),
   }
@@ -148,6 +175,7 @@ const openViewer = async () => {
 
 const published = { ok: true, value: documentLinkContent(document) }
 const notFound = { ok: false, error: { type: "DocumentLinkNotFound" } }
+const unreachable = { ok: false, error: { type: "DocumentLinkUnreachable" } }
 const nothingLocal = { rows: [], history: [] }
 
 describe("publishDocumentLink", () => {
@@ -218,7 +246,7 @@ describe("publishDocumentLink", () => {
 })
 
 describe("readDocumentLink", () => {
-  test("finds the receipt on the second relay when the first lacks it, and uploads nothing to the first", async () => {
+  test("finds the receipt through the one relay that holds it", async () => {
     await using empty = await startRelay()
     await using holding = await startRelay()
     await using register = await openRegister()
@@ -228,14 +256,41 @@ describe("readDocumentLink", () => {
     expect(await viewer.read(register.owner, [empty.url, holding.url])).toEqual(
       published
     )
-
-    expect(await viewer.read(register.owner, [empty.url])).toEqual(notFound)
   }, 30_000)
 
-  test("answers DocumentLinkNotFound when no relay can be reached", async () => {
+  test("finds the receipt without waiting for a relay that stays silent", async () => {
+    await using silent = await startSilentRelay()
+    await using holding = await startRelay()
+    await using register = await openRegister()
+    await using viewer = await openViewer()
+    expect((await register.publish([holding.url])).ok).toBe(true)
+
+    expect(
+      await viewer.read(register.owner, [silent.url, holding.url], 60_000)
+    ).toEqual(published)
+  }, 30_000)
+
+  test("answers DocumentLinkNotFound only when every relay answered without it", async () => {
+    await using first = await startRelay()
+    await using second = await startRelay()
     await using viewer = await openViewer()
     const owner = deriveDocumentLinkOwner(testAppOwner, document.id)
 
-    expect(await viewer.read(owner, [downRelay])).toEqual(notFound)
+    expect(await viewer.read(owner, [first.url, second.url])).toEqual(notFound)
+  }, 30_000)
+
+  test("answers DocumentLinkUnreachable when no relay had it and some relay could not be reached", async () => {
+    await using empty = await startRelay()
+    await using silent = await startSilentRelay()
+    await using viewer = await openViewer()
+    const owner = deriveDocumentLinkOwner(testAppOwner, document.id)
+
+    expect(await viewer.read(owner, [downRelay])).toEqual(unreachable)
+    expect(await viewer.read(owner, [empty.url, downRelay])).toEqual(
+      unreachable
+    )
+    expect(await viewer.read(owner, [empty.url, silent.url], 1_000)).toEqual(
+      unreachable
+    )
   }, 30_000)
 })

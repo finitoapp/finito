@@ -1,6 +1,6 @@
 # 0004 The viewer reads a document link in memory, from one relay at a time
 
-Status: accepted
+Status: superseded by document-link/0006
 Date: 2026-12-18
 
 ## Context

@@ -32,7 +32,7 @@ const relayUrls = appEnv.VITE_DOCUMENT_LINK_RELAY_URLS?.map((url) =>
 
 /**
  * Reads the receipt `owner` names, in a fresh in-memory Evolu that is gone
- * once the read answers (document-link/0004).
+ * once the read answers (document-link/0006).
  */
 export const readReceipt = async (owner: SharedOwner) => {
   run ??= createWebRun()
