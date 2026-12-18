@@ -37,6 +37,18 @@ export async function startNewBill(
     .waitFor()
 }
 
+export async function waitForNumberedBill(
+  page: Page,
+  language: Language
+): Promise<void> {
+  await page
+    .getByRole("heading")
+    .filter({
+      hasText: translate(language, "bill.list.label").replace("{number}", ""),
+    })
+    .waitFor()
+}
+
 /**
  * The viewport center of a catalog brick's "+" button, for specs that drive
  * `page.mouse` directly instead of using `locator.click()`.

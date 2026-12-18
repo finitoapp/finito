@@ -3,6 +3,7 @@ import {
   addTable,
   startBillWithCoffee,
   startNewBill,
+  waitForNumberedBill,
 } from "./support/bill.ts"
 import {
   simulateBillModifiedDuringPayment,
@@ -266,7 +267,7 @@ test("Charge on a partly paid bill asks only for what is still due", async ({
     await page.goto(`/bill?billId=${billId}`, {
       waitUntil: "domcontentloaded",
     })
-    await page.getByRole("heading", { name: /^Bill #/ }).waitFor()
+    await waitForNumberedBill(page, "en")
     const due = page.getByTestId("bill-amount-due")
     await expect(due).toContainText("5.00")
     await expect(due).toContainText("3.00")

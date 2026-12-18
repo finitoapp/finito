@@ -1,4 +1,8 @@
-import { addCatalogItem, addTable } from "./support/bill.ts"
+import {
+  addCatalogItem,
+  addTable,
+  waitForNumberedBill,
+} from "./support/bill.ts"
 import { expect, test } from "./support/fixtures.ts"
 import { nameParam, translate } from "./support/i18n.ts"
 import {
@@ -66,7 +70,7 @@ test("shows a free table, starts a cart from it, then shows it occupied", async 
 
   await test.step("tapping the tile's bill resumes its cart", async () => {
     await billRows.click()
-    await page.getByRole("heading", { name: /^Bill #/ }).waitFor()
+    await waitForNumberedBill(page, "en")
     await expect
       .poll(() => new URL(page.url()).searchParams.get("billId"))
       .toBe(billId)
@@ -130,7 +134,7 @@ test("lists a bill without a table inside the 'no table' tile, alongside table t
 
   await test.step("tapping the unassigned bill's row resumes it", async () => {
     await unassignedBillRow.click()
-    await page.getByRole("heading", { name: /^Bill #/ }).waitFor()
+    await waitForNumberedBill(page, "en")
     await expect
       .poll(() => new URL(page.url()).searchParams.get("billId"))
       .toBe(billId)
@@ -222,7 +226,7 @@ test("a table with multiple open bills lists each one, and each links straight t
 
   await test.step("tapping one of Table B's bills opens that exact bill", async () => {
     await tableBBillRows.first().click()
-    await page.getByRole("heading", { name: /^Bill #/ }).waitFor()
+    await waitForNumberedBill(page, "en")
     expect(tableBBillIds).toContain(
       new URL(page.url()).searchParams.get("billId")
     )

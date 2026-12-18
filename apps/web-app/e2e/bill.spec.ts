@@ -5,6 +5,7 @@ import {
   addTable,
   startNewBill,
   tapAddBrick,
+  waitForNumberedBill,
 } from "./support/bill.ts"
 import { startCollisionBill } from "./support/collisions.ts"
 import { expect, screenshotDir, test } from "./support/fixtures.ts"
@@ -125,7 +126,7 @@ test("build a cart, save it, resume it, and discard it", async ({
     await expect(unassignedBillRow).toHaveCount(1)
 
     await unassignedBillRow.click()
-    await page.getByRole("heading", { name: /^Bill #/ }).waitFor()
+    await waitForNumberedBill(page, "en")
     await expect(summaryTrigger).toContainText(
       translateValue("en", "bill.itemsCount", 1)
     )
@@ -274,7 +275,7 @@ test("discards a resumed cart from the bill page", async ({
       .getByTestId("no-table-tile")
       .getByRole("link", { name: /^Bill #/ })
       .click()
-    await page.getByRole("heading", { name: /^Bill #/ }).waitFor()
+    await waitForNumberedBill(page, "en")
   })
 
   await test.step("discard it via the discard button", async () => {
@@ -592,7 +593,7 @@ test("locks a bill while its payment is pending, and unlocks it once that paymen
     await page.goto(`/bill?billId=${billId}`, {
       waitUntil: "domcontentloaded",
     })
-    await page.getByRole("heading", { name: /^Bill #/ }).waitFor()
+    await waitForNumberedBill(page, "en")
     await expect(page.getByText(translate("en", "bill.locked"))).toBeVisible()
 
     const viewPaymentButton = page.getByRole("button", {
@@ -618,7 +619,7 @@ test("locks a bill while its payment is pending, and unlocks it once that paymen
 
     // The cancel handler navigates back to the bill itself since this
     // payment has a billId.
-    await page.getByRole("heading", { name: /^Bill #/ }).waitFor()
+    await waitForNumberedBill(page, "en")
     await expect(
       page.getByText(translate("en", "bill.locked"))
     ).not.toBeVisible()
@@ -916,7 +917,7 @@ test("assigns and clears a table on a cart from the bill header", async ({
 
   await test.step("clear the table assignment", async () => {
     await page.goBack()
-    await page.getByRole("heading", { name: /^Bill #/ }).waitFor()
+    await waitForNumberedBill(page, "en")
     await tableButton.click()
     const dialog = page.getByRole("dialog", {
       name: translate("en", "bill.table.dialog.title"),
