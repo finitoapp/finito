@@ -1,9 +1,8 @@
 import {
+  booleanToSqliteBoolean,
   type ConsoleDep,
   type MutationOptions,
-  type SqliteBoolean,
   sqliteFalse,
-  sqliteTrue,
 } from "@evolu/common"
 import { z } from "zod"
 
@@ -72,9 +71,6 @@ const toEetXml = (value: string | null): EetXml | null => {
   return parsed.success ? parsed.data : null
 }
 
-const toSqliteBoolean = (value: boolean): SqliteBoolean =>
-  value ? sqliteTrue : sqliteFalse
-
 const toEetAttemptOutcomeValues = (
   outcome: EetDeliveryOutcome
 ): Partial<EetAttemptRow> => {
@@ -86,7 +82,7 @@ const toEetAttemptOutcomeValues = (
         unanswered: sqliteFalse,
         pok: NonEmptyString255(outcome.pok),
         receivedAt: formatEetDateTime(new Date(outcome.receivedAt)),
-        isTest: toSqliteBoolean(outcome.isTest),
+        isTest: booleanToSqliteBoolean(outcome.isTest),
         warningsJson: z.encode(EetWarningsJson, outcome.warnings),
         messageUuid: NonEmptyString255(outcome.messageUuid),
         globalTransactionId,
@@ -95,7 +91,7 @@ const toEetAttemptOutcomeValues = (
       return {
         outcome: outcome.type,
         unanswered: sqliteFalse,
-        isTest: toSqliteBoolean(outcome.isTest),
+        isTest: booleanToSqliteBoolean(outcome.isTest),
         warningsJson: z.encode(EetWarningsJson, outcome.warnings),
         globalTransactionId,
       }
@@ -103,7 +99,7 @@ const toEetAttemptOutcomeValues = (
     case "rejected":
       return {
         outcome: outcome.type,
-        unanswered: toSqliteBoolean(outcome.unanswered),
+        unanswered: booleanToSqliteBoolean(outcome.unanswered),
         errorType: toEetNonEmpty255(outcome.errorType),
         errorCode: outcome.code === null ? null : Integer(outcome.code),
         errorMessage: toEetNonEmpty(outcome.message),
@@ -172,7 +168,7 @@ export const submitEetAttempt = async (
     refundId,
     deviceId,
     environment: request.environment,
-    firstSubmission: toSqliteBoolean(request.firstSubmission),
+    firstSubmission: booleanToSqliteBoolean(request.firstSubmission),
     amount,
     currency,
     totalAmount: NonEmptyString255(receipt.totalAmount),
