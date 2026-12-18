@@ -85,6 +85,7 @@ export const skPayment = {
   "paymentDetail.taxDocument.cancelConfirm.cancel": "Ponechať",
   "paymentDetail.taxDocument.chooseRates": "Vybrať sadzbu DPH",
   "paymentDetail.taxDocument.digitalReceipt": "Digitálna účtenka",
+  "paymentDetail.taxDocument.digitalReceipt.toPhone": "Účtenka do mobilu",
   "paymentDetail.taxDocument.digitalReceipt.sending": "Odosielam…",
   "paymentDetail.taxDocument.digitalReceipt.scan":
     "Naskenujte fotoaparátom telefónu",

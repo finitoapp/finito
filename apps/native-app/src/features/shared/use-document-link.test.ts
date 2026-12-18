@@ -28,7 +28,6 @@ vi.mock("react", () => {
         },
       ]
     },
-    useRef: <T>(current: T) => slot(() => ({ current })),
   }
 })
 vi.mock("../../core/native-runtime.ts", () => ({
@@ -92,6 +91,30 @@ test("publishes one receipt of a document pressed twice while it is being publis
     type: "published",
     url: "https://uctenka.finito.fit/#1link",
   })
+})
+
+test("publishes one receipt of a document pressed on two screens at once, and both show its link", async () => {
+  const { promise: confirmed, resolve: confirm } =
+    Promise.withResolvers<Result<string, { readonly type: string }>>()
+  fake.publish = () => confirmed
+  const paidScreen: Array<unknown> = []
+  const detail: Array<unknown> = []
+
+  fake.slots = paidScreen
+  const first = render().publish(issued)
+  fake.slots = detail
+  const second = render().publish(issued)
+  confirm(ok("https://uctenka.finito.fit/#1link"))
+  await Promise.all([first, second])
+
+  expect(fake.published).toEqual(["K7QM-2027-000042"])
+  const published = {
+    type: "published",
+    url: "https://uctenka.finito.fit/#1link",
+  }
+  expect(render().state).toEqual(published)
+  fake.slots = paidScreen
+  expect(render().state).toEqual(published)
 })
 
 test("says the receipt was not sent when no relay confirmed it, and publishes again on the next press", async () => {
