@@ -34,7 +34,7 @@ import {
  *
  * The identical vector tables live in both repos:
  *   linky: apps/web-app/src/paykyCashuCrossApp.test.ts
- *   payky: src/core/modules/cashu/cashu-cross-app.test.ts
+ *   payky: packages/core/src/modules/cashu/cashu-cross-app.test.ts
  *
  * Both apps write one wallet (cashu.md, decision 1): its rows are keyed by
  * these ids and mint URLs, so a mismatch forks the wallet or makes Linky skip
