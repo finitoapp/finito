@@ -50,14 +50,12 @@ export const createTableAtEnd =
   async (run) => {
     const [last] = await run.deps.evolu.loadQuery(lastTableSortOrderQuery)
 
-    return ok(
-      await run.ok(
-        createTable({
-          ...input,
-          sortOrder: getNextSortOrder(last),
-          code: generateTableCode(),
-        })
-      )
+    return await run(
+      createTable({
+        ...input,
+        sortOrder: getNextSortOrder(last),
+        code: generateTableCode(),
+      })
     )
   }
 
