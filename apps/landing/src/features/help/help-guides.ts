@@ -1,7 +1,6 @@
 import type { ShotName } from "@payky/doc-mockups/compose-mockup"
 import type { StaticImageData } from "next/image"
-import { guidePathsUnder } from "@/core/landing-documents.ts"
-import { landingHelpPaths } from "@/core/landing-site.ts"
+import { documentPaths } from "@/core/landing-documents.ts"
 import { aiAsistent } from "@/features/help/guides/ai-asistent.ts"
 import { cislovaniDokladu } from "@/features/help/guides/cislovani-dokladu.ts"
 import { doklady } from "@/features/help/guides/doklady.ts"
@@ -54,17 +53,13 @@ export const helpGuides: Readonly<Record<HelpSlug, HelpGuide>> = {
 }
 
 /** The help center's index in every language; only Finito's landing has one. */
-export function helpIndexPaths(): Readonly<Record<Language, string>> {
-  if (landingHelpPaths === undefined) {
-    throw new Error("This landing has no help center.")
-  }
-  return landingHelpPaths
-}
+export const helpIndexPaths = (): Readonly<Record<Language, string>> =>
+  documentPaths("help")
 
 /** A guide's address on this landing in every language. */
 export const helpGuidePaths = (
   slug: HelpSlug
-): Readonly<Record<Language, string>> => guidePathsUnder(helpIndexPaths(), slug)
+): Readonly<Record<Language, string>> => documentPaths(`help/${slug}`)
 
 /** Every screen the guides show, which `help-shots.test.ts` holds. */
 export const helpGuideShots: ReadonlyArray<ShotName> = Object.values(
