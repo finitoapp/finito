@@ -244,7 +244,10 @@ export const closingDeviceNamesQuery = createQuery((db) =>
     .$narrowType<{ name: KyselyNotNull }>()
 )
 
-const quotedRateSql = (column: "exchangeRate" | "exchangeRateFetchedAt") =>
+/** The quote a transaction of its kind is measured against, as `quotedAmountSatsSql`. */
+export const quotedRateSql = (
+  column: "exchangeRate" | "exchangeRateFetchedAt"
+) =>
   kyselySql<
     number | null
   >`case "accountTransaction"."kind" when 'cashu' then ${kyselySql.ref(`paymentCashu.${column}`)} when 'lightningAddress' then ${kyselySql.ref(`paymentLightningAddress.${column}`)} else ${kyselySql.ref(`paymentBtc.${column}`)} end`
