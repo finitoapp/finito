@@ -484,7 +484,7 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     status: "matched",
   },
   {
-    native: "src/features/activity/document-link-button.tsx",
+    native: "src/features/shared/document-link-button.tsx",
     web: [],
     note: "Finito only (document-link): a document's digital receipt, published and shown as a QR (document-link/0001).",
     status: "matched",
@@ -722,11 +722,11 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
   {
     native: "src/features/payment-wait/paid-document.tsx",
     web: [],
-    note: "the Paid screen's Print of the payment's document on the receipt printer, which only Finito has (receipt-printer/0001), and its document question, which only Finito asks (tax-document/0027)",
+    note: "the Paid screen's Print of the payment's document on the receipt printer, which only Finito has (receipt-printer/0001), beside its digital receipt, which only Finito offers (document-link/0007), and its document question, which only Finito asks (tax-document/0027)",
     status: "matched",
     allowedDifferences: {
       Button:
-        "Print on the receipt printer, which only Finito has (receipt-printer/0001), and the document question's answers, which only Finito asks (tax-document/0027)",
+        "Print on the receipt printer, which only Finito has (receipt-printer/0001), beside the digital receipt, which only Finito offers (document-link/0007), and the document question's answers, which only Finito asks (tax-document/0027)",
       Dialog:
         "the paid payment's document question and its next-time step, which only Finito asks (tax-document/0027)",
       DialogContent:

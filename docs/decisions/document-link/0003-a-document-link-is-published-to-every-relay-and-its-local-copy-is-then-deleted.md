@@ -60,5 +60,5 @@ dropped.
 - `packages/core/src/modules/document-link/document-link-isolation.test.ts > the documentLink table is isolated > only document-link-actions.ts writes it`
 - `packages/core/src/modules/document-link/document-link-isolation.test.ts > the documentLink table is isolated > only document-link-actions.ts reads it, tests aside`
 - `packages/core/src/modules/document-link/document-link-isolation.test.ts > the documentLink table is isolated > every write names an owner`
-- `apps/native-app/src/features/activity/use-document-link.test.ts > publishes one receipt of a document pressed twice while it is being published, and shows its link`
-- `apps/native-app/src/features/activity/use-document-link.test.ts > says the receipt was not sent when no relay confirmed it, and publishes again on the next press`
+- `apps/native-app/src/features/shared/use-document-link.test.ts > publishes one receipt of a document pressed twice while it is being published, and shows its link`
+- `apps/native-app/src/features/shared/use-document-link.test.ts > says the receipt was not sent when no relay confirmed it, and publishes again on the next press`

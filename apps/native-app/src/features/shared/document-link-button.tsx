@@ -1,5 +1,6 @@
 import { useEetSending } from "@payky/app-shared/use-eet-sending"
 import type { IssuedDocument } from "@payky/core/modules/tax-document/tax-document-utils"
+import QrCodeIcon from "lucide-react-native/icons/qr-code"
 import { useState } from "react"
 import { ActivityIndicator, Linking, Text as RNText } from "react-native"
 import { Text, useTheme, View, XStack } from "tamagui"
@@ -43,13 +44,14 @@ export function DocumentLinkButton({
   return (
     <>
       <Button
-        flex={1}
+        w="100%"
         size="lg"
         variant="secondary"
+        iconStart={QrCodeIcon}
         label={t(
           sending
             ? "paymentDetail.taxDocument.sendingToEet"
-            : "paymentDetail.taxDocument.digitalReceipt"
+            : "paymentDetail.taxDocument.digitalReceipt.toPhone"
         )}
         disabled={sending}
         onPress={publish}

@@ -36,7 +36,7 @@ Finito shows a document to its customer as a **document link**, the
   (tax-document/0006) is authoritative, and the receipt is a convenience
   for the customer, like a photo of the print.
 - **Finito only.** The button sits beside the printout in Finito's payment
-  detail; Payky gets none.
+  detail, and on its Paid screen (document-link/0007); Payky gets none.
 
 ## Alternatives considered
 

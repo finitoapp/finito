@@ -40,6 +40,7 @@ import { useConfirm } from "../../hooks/use-confirm.ts"
 import { useRunToast } from "../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
 import { fontSize, fontWeight } from "../../theme/tokens.ts"
+import { DocumentLinkButton } from "../shared/document-link-button.tsx"
 import type { DocumentQuestion } from "../shared/document-question.ts"
 import { useAnswerDocumentQuestion } from "../shared/use-document-question.ts"
 import { usePaymentDocuments } from "../shared/use-payment-documents.ts"
@@ -47,7 +48,6 @@ import {
   type DocumentPrint,
   usePrintDocument,
 } from "../shared/use-print-document.ts"
-import { DocumentLinkButton } from "./document-link-button.tsx"
 import { DocumentPrintoutButton } from "./document-printout-button.tsx"
 import {
   PaymentDetailBuyer,

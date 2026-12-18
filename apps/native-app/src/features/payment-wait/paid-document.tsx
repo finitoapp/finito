@@ -6,6 +6,7 @@ import type {
 } from "@payky/core/modules/method-policy/method-policy-types"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import type { IssuedDocument } from "@payky/core/modules/tax-document/tax-document-utils"
+import Printer from "lucide-react-native/icons/printer"
 import { useState } from "react"
 import { Text, YStack } from "tamagui"
 import { Button } from "../../components/ui/button.tsx"
@@ -19,6 +20,7 @@ import {
 import { useAccess } from "../../core/use-access.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
 import { fontSize } from "../../theme/tokens.ts"
+import { DocumentLinkButton } from "../shared/document-link-button.tsx"
 import type {
   DocumentQuestion,
   DocumentQuestionButton,
@@ -52,9 +54,9 @@ export function PaidDocument({ paymentId }: { readonly paymentId: PaymentId }) {
           ))}
         </YStack>
       ) : null}
-      {view.type === "issued" && documentPrint !== null
+      {view.type === "issued"
         ? view.documents.map((issued) => (
-            <PaidDocumentPrint
+            <PaidDocumentActions
               key={issued.id}
               issued={issued}
               documentPrint={documentPrint}
@@ -65,31 +67,57 @@ export function PaidDocument({ paymentId }: { readonly paymentId: PaymentId }) {
   )
 }
 
-/** Print of the paid document, held while it waits for EET (eet/0023). */
-function PaidDocumentPrint({
+/**
+ * One issued document's way out: its printout, where a receipt printer is
+ * set up, beside its digital receipt (document-link/0007). Both wait for the
+ * EET answer (eet/0023), as one line instead of two disabled buttons.
+ */
+function PaidDocumentActions({
   issued,
   documentPrint,
 }: {
   readonly issued: IssuedDocument
-  readonly documentPrint: DocumentPrint
+  readonly documentPrint: DocumentPrint | null
 }) {
   const { t } = useTranslation()
   const sending = useEetSending(issued)
   return (
-    <Button
-      size="lg"
-      variant="outline"
-      h={48}
-      w="100%"
-      label={t(
-        sending
-          ? "paymentDetail.taxDocument.sendingToEet"
-          : "paymentDetail.taxDocument.print"
+    <YStack gap={8} w="100%" testID={`paid-document-${issued.content.number}`}>
+      <Text
+        fontSize={fontSize.sm}
+        lineHeight={fontSize.sm}
+        color="muted-foreground"
+        text="center"
+      >
+        {t("activity.links.documentRow", { number: issued.content.number })}
+      </Text>
+      {sending ? (
+        <Text
+          fontSize={fontSize.sm}
+          lineHeight={fontSize.sm}
+          color="muted-foreground"
+          text="center"
+        >
+          {t("paymentDetail.taxDocument.sendingToEet")}
+        </Text>
+      ) : (
+        <YStack gap={8} w="100%">
+          {documentPrint === null ? null : (
+            <Button
+              size="lg"
+              variant="outline"
+              h={48}
+              w="100%"
+              iconStart={Printer}
+              label={t("paymentDetail.taxDocument.print")}
+              pending={documentPrint.isPrinting}
+              onPress={() => void documentPrint.print(issued)}
+            />
+          )}
+          <DocumentLinkButton issued={issued} />
+        </YStack>
       )}
-      disabled={sending}
-      pending={documentPrint.isPrinting}
-      onPress={() => void documentPrint.print(issued)}
-    />
+    </YStack>
   )
 }
 

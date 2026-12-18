@@ -89,6 +89,7 @@ export const viPayment = {
   "paymentDetail.taxDocument.cancelConfirm.cancel": "Giữ lại",
   "paymentDetail.taxDocument.chooseRates": "Chọn mức VAT",
   "paymentDetail.taxDocument.digitalReceipt": "Biên lai điện tử",
+  "paymentDetail.taxDocument.digitalReceipt.toPhone": "Biên lai qua điện thoại",
   "paymentDetail.taxDocument.digitalReceipt.sending": "Đang gửi…",
   "paymentDetail.taxDocument.digitalReceipt.scan":
     "Quét bằng camera điện thoại",

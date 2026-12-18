@@ -86,6 +86,7 @@ export const enPayment = {
   "paymentDetail.taxDocument.cancelConfirm.cancel": "Keep it",
   "paymentDetail.taxDocument.chooseRates": "Choose the VAT rate",
   "paymentDetail.taxDocument.digitalReceipt": "Digital receipt",
+  "paymentDetail.taxDocument.digitalReceipt.toPhone": "Receipt to phone",
   "paymentDetail.taxDocument.digitalReceipt.sending": "Sending…",
   "paymentDetail.taxDocument.digitalReceipt.scan":
     "Scan with your phone's camera",
