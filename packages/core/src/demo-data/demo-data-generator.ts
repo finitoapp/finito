@@ -178,15 +178,7 @@ const closingMinute = 21 * 60 + 30
 const dayPartOf = (minuteOfDay: number) =>
   minuteOfDay < 11 * 60 ? "morning" : minuteOfDay < 15 * 60 ? "noon" : "evening"
 
-type PaymentMethod =
-  | "cash"
-  | "card"
-  | "qerko"
-  | "iban"
-  | "spark"
-  | "cashu"
-  | "lightningAddress"
-
+/** How often a guest pays by each method; its keys are the methods. */
 const paymentMethodWeights = {
   cash: 0.43,
   card: 0.2,
@@ -195,7 +187,9 @@ const paymentMethodWeights = {
   spark: 0.06,
   cashu: 0.04,
   lightningAddress: 0.02,
-} satisfies Record<PaymentMethod, number>
+}
+
+type PaymentMethod = keyof typeof paymentMethodWeights
 
 /** The café's own wallet: `wallet.example` is a reserved, unreachable domain. */
 const demoLightningAddress = NonEmptyString255("cafe@wallet.example")
