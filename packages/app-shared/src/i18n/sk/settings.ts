@@ -1142,7 +1142,7 @@ export const skSettings = {
   "catalog.items.form.sku.label": "SKU",
   "catalog.items.form.sku.placeholder": "Nepovinné",
   "catalog.items.form.taxRate.description":
-    "Uplatní sa na účtoch a platbách po použití tejto položky. Sadzby správte v Nastaveniach › Daňové sadzby.",
+    "Uplatní sa na účtoch a platbách po použití tejto položky. Sadzby spravujte v Nastaveniach › Daňové sadzby.",
   "catalog.items.form.taxRate.label": "Daňová sadzba",
   "catalog.items.form.taxRate.none": "Bez daňovej sadzby",
   "catalog.items.form.title.create": "Pridať položku",
