@@ -335,8 +335,8 @@ const hasDiscountLine = (billIdSql: ReturnType<typeof kyselySql.ref>) =>
  * `closed` bills are `closedAt` in the range and either not canceled or
  * confirmed closed despite the cancellation (`deriveBillStatus`; the
  * confirmation writes `closedAt` too). `canceled` bills are `canceledAt` in
- * the range and not confirmed closed. Tip lines are left out of `closed`:
- * a tip is not an item sold, and tips have their own KPI.
+ * the range and not confirmed closed. Tip lines are left out of both: a
+ * tip is not an item sold or discarded, and tips have their own KPI.
  */
 const billLinesOf = (
   db: Db,
@@ -359,6 +359,7 @@ const billLinesOf = (
     .where("billLine.kind", "is not", null)
     .where("billLine.quantity", "is not", null)
     .where("billLine.totalAmount", "is not", null)
+    .where("billLine.type", "!=", "tip")
 
   return bills === "closed"
     ? base
@@ -370,7 +371,6 @@ const billLinesOf = (
             eb("bill.confirmedClosedAt", "is not", null),
           ])
         )
-        .where("billLine.type", "!=", "tip")
     : base
         .where("bill.canceledAt", ">=", fromMs)
         .where("bill.canceledAt", "<", toMs)

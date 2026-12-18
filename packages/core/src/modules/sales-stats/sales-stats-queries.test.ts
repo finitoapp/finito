@@ -1408,6 +1408,16 @@ describe("the canceled-bill signal", () => {
     const billId = await context.createTestBill()
     await context.add(billId, coffee, 2)
     await context.add(billId, discount, 2)
+    // A tip is no goods either.
+    await r.orThrow(
+      addTipToBill({
+        billId,
+        deviceId: null,
+        totalAmount: NonNegativeInteger(500),
+        name: NonEmptyString255("Tip"),
+        currency: "CZK",
+      })
+    )
     await r.orThrow(cancelBill(billId))
     // Nothing but a discount on it: no goods were discarded.
     const discountOnly = await context.createTestBill()
