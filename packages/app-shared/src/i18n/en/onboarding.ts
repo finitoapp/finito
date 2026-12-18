@@ -158,7 +158,7 @@ export const enOnboarding = {
     "Could not read the clipboard. Paste into the first field instead.",
   "onboarding.restore.showWords": "Show words",
   "onboarding.restore.subtitle":
-    "The phrase from Settings → Security. A seed from another wallet (Spark, Trezor, 12 or 24 words) does not work here.",
+    "The phrase from Settings → Backup. A seed from another wallet (Spark, Trezor, 12 or 24 words) does not work here.",
   "onboarding.restore.suggestions": "Word suggestions",
   "onboarding.restore.unknownWords": "Unknown word: {words}",
   "onboarding.restore.wordLabel": "Word {index}",

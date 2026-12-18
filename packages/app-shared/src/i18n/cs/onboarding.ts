@@ -159,7 +159,7 @@ export const csOnboarding = {
     "Schránku se nepodařilo přečíst. Vložte frázi přímo do prvního políčka.",
   "onboarding.restore.showWords": "Zobrazit slova",
   "onboarding.restore.subtitle":
-    "Fráze ze Settings → Security. Seed z jiné peněženky (Spark, Trezor, 12 nebo 24 slov) tady nefunguje.",
+    "Fráze z Nastavení → Záloha. Seed z jiné peněženky (Spark, Trezor, 12 nebo 24 slov) tady nefunguje.",
   "onboarding.restore.suggestions": "Návrhy slov",
   "onboarding.restore.unknownWords": "Neznámé slovo: {words}",
   "onboarding.restore.wordLabel": "Slovo {index}",

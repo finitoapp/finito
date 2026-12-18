@@ -160,7 +160,7 @@ export const skOnboarding = {
     "Schránku sa nepodarilo prečítať. Vložte frázu priamo do prvého políčka.",
   "onboarding.restore.showWords": "Zobraziť slová",
   "onboarding.restore.subtitle":
-    "Fráza zo Settings → Security. Seed z inej peňaženky (Spark, Trezor, 12 alebo 24 slov) tu nefunguje.",
+    "Fráza z Nastavení → Záloha. Seed z inej peňaženky (Spark, Trezor, 12 alebo 24 slov) tu nefunguje.",
   "onboarding.restore.suggestions": "Návrhy slov",
   "onboarding.restore.unknownWords": "Neznáme slovo: {words}",
   "onboarding.restore.wordLabel": "Slovo {index}",
