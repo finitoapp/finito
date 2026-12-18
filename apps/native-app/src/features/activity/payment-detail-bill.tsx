@@ -4,6 +4,7 @@ import type {
 } from "@payky/app-shared/activity-detail"
 import { derivePaymentBillCoverageNotice } from "@payky/app-shared/activity-detail"
 import { billStatusLabelKey } from "@payky/app-shared/activity-labels"
+import { nameWithQuantity } from "@payky/app-shared/unit-labels"
 import { claimedPaymentsByBillIdQuery } from "@payky/core/modules/bill/bill-coverage-queries"
 import { billByIdQuery } from "@payky/core/modules/bill/bill-queries"
 import type { BillId } from "@payky/core/modules/bill/bill-types"
@@ -210,7 +211,7 @@ function BillProgress({
               {lineDiff.removed.map((summary) => (
                 <DetailRow
                   key={summary.id}
-                  label={`− ${summary.quantity} × ${summary.name}`}
+                  label={`− ${nameWithQuantity(summary, t, locale)}`}
                   value={formatMoney(
                     {
                       value: summary.totalAmount,
@@ -223,7 +224,7 @@ function BillProgress({
               {lineDiff.added.map((summary) => (
                 <DetailRow
                   key={summary.id}
-                  label={`+ ${summary.quantity} × ${summary.name}`}
+                  label={`+ ${nameWithQuantity(summary, t, locale)}`}
                   value={formatMoney(
                     {
                       value: summary.totalAmount,

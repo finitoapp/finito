@@ -1,4 +1,6 @@
 import type { categoryGroups } from "@payky/app-shared/stats-sections"
+import { quantitiesWithUnits } from "@payky/app-shared/unit-labels"
+import { useLocale } from "@/hooks/use-locale.ts"
 import { useTranslation } from "@/hooks/use-translation.ts"
 import { CurrencyGroup, StatsBarRow, useStatsMoney } from "./stats-section.tsx"
 
@@ -12,6 +14,7 @@ export function TopCategories({
   readonly groups: ReturnType<typeof categoryGroups>
 }) {
   const { t } = useTranslation()
+  const locale = useLocale()
   const money = useStatsMoney()
 
   return (
@@ -30,6 +33,7 @@ export function TopCategories({
                   ? t("stats.categories.keypad")
                   : (row.name ?? t("stats.categories.uncategorized"))
               }
+              detail={quantitiesWithUnits(row.quantities, t, locale)}
               value={money(row.amount, group.currency)}
               share={row.share}
             />

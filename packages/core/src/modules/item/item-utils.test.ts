@@ -10,42 +10,43 @@ import {
 } from "./item-utils.ts"
 
 describe("Evolu item identity helpers", () => {
-  test("creates stable item ids from canonical snapshot values", () => {
-    const snapshot = {
-      catalogItemId: createIdFromString<"CatalogItem">("catalog-1"),
-      name: NonEmptyString255("Coffee"),
-      description: null,
-      currency: "CZK" as const,
-      unitAmount: NonNegativeInteger(5900),
-      taxRateId: null,
-      businessActivityId: null,
-    }
+  const coffee = {
+    catalogItemId: createIdFromString<"CatalogItem">("catalog-1"),
+    name: NonEmptyString255("Coffee"),
+    description: null,
+    currency: "CZK" as const,
+    unitAmount: NonNegativeInteger(5900),
+    unit: null,
+    taxRateId: null,
+    businessActivityId: null,
+  }
 
-    expect(createItemIdFromSnapshot(snapshot)).toBe(
-      createItemIdFromSnapshot({ ...snapshot })
+  test("creates stable item ids from canonical snapshot values", () => {
+    expect(createItemIdFromSnapshot(coffee)).toBe(
+      createItemIdFromSnapshot({ ...coffee })
     )
     expect(
       createItemIdFromSnapshot({
-        ...snapshot,
+        ...coffee,
         unitAmount: NonNegativeInteger(6900),
       })
-    ).not.toBe(createItemIdFromSnapshot(snapshot))
+    ).not.toBe(createItemIdFromSnapshot(coffee))
+  })
+
+  test("an item without a unit keeps the id it had before units existed", () => {
+    expect(createItemIdFromSnapshot(coffee)).toBe("Ont7LgXD5oCg7axRgGU8AQ")
+    expect(
+      createItemIdFromSnapshot({ ...coffee, unit: NonEmptyString255("KGM") })
+    ).not.toBe(createItemIdFromSnapshot(coffee))
   })
 
   test("changing the tax rate produces a different item id", () => {
-    const snapshot = {
-      catalogItemId: createIdFromString<"CatalogItem">("catalog-1"),
-      name: NonEmptyString255("Coffee"),
-      description: null,
-      currency: "CZK" as const,
-      unitAmount: NonNegativeInteger(5900),
-      taxRateId: createIdFromString<"TaxRate">("tax-rate-1") as TaxRateId,
-      businessActivityId: null,
-    }
-
-    expect(createItemIdFromSnapshot({ ...snapshot, taxRateId: null })).not.toBe(
-      createItemIdFromSnapshot(snapshot)
-    )
+    expect(
+      createItemIdFromSnapshot({
+        ...coffee,
+        taxRateId: createIdFromString<"TaxRate">("tax-rate-1") as TaxRateId,
+      })
+    ).not.toBe(createItemIdFromSnapshot(coffee))
   })
 })
 
@@ -56,6 +57,7 @@ describe("a sale freezes the business activity (catalog/0017)", () => {
     description: null,
     currency: "CZK" as const,
     unitAmount: NonNegativeInteger(5900),
+    unit: null,
     taxRateId: null,
     businessActivityId: null,
   }
@@ -85,6 +87,10 @@ describe("a sale freezes the business activity (catalog/0017)", () => {
       sku: null,
       currency: "CZK",
       unitAmount: coffee.unitAmount,
+      unit: null,
+      unitQuantity: null,
+      customPrice: null,
+      customUnitQuantity: null,
       sortOrder: NonNegativeInteger(0),
       scanCode: null,
       taxRateId: null,

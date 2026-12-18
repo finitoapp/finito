@@ -1,7 +1,6 @@
 import type { BillId } from "@payky/core/modules/bill/bill-types"
 import type { BillLineSummary } from "@payky/core/modules/bill-line/bill-line-summary"
-import { getBillLineSummaryUnitAmount } from "@payky/core/modules/bill-line/bill-line-utils"
-import { roundMinorUnits } from "@payky/core/modules/shared/money"
+import { priceOfQuantity } from "@payky/core/modules/shared/quantity"
 import { PositiveNumber } from "@payky/core/modules/shared/schema"
 import { linesNeedDiscard } from "./cart-lines.ts"
 
@@ -38,9 +37,8 @@ export const selectAllForSplit = (
 
 /**
  * The picked lines with `quantity`/`totalAmount` reduced to the moved portion,
- * which is what `splitBill`/`splitBillIntoNewBill` take. A whole line moves
- * with its own total, so rounding a unit amount can never make the selection
- * ask for more than the line holds; a part moves at the line's unit amount,
+ * as the split dialog shows them. A whole line moves
+ * with its own total; a part moves at the line's unit amount,
  * a discount's below zero (catalog/0002).
  */
 export const deriveSplitItems = (
@@ -58,7 +56,7 @@ export const deriveSplitItems = (
         totalAmount:
           quantity >= summary.quantity
             ? summary.totalAmount
-            : roundMinorUnits(getBillLineSummaryUnitAmount(summary) * quantity),
+            : priceOfQuantity(summary.unitAmount, quantity),
       },
     ]
   })

@@ -161,6 +161,7 @@ test("tapping a discount on the bill asks a Basic device for the PIN", async ({
   await test.step("a discount lowers the total, so it asks; cancelling adds nothing", async () => {
     await addLoyalty.click()
     await expect(addDiscountPrompt).toBeVisible()
+    await expect(page.getByTestId("pin-prompt-detail")).toHaveText("-$1.00")
     await cancelPrompt(addDiscountPrompt)
     await expect(addDiscountPrompt).toBeHidden()
     await expect(summaryTrigger).toContainText(
@@ -173,6 +174,17 @@ test("tapping a discount on the bill asks a Basic device for the PIN", async ({
     await expect(addDiscountPrompt).toBeVisible()
     await typePin(page, "en", ownerPin)
     await expect(summaryTrigger).toContainText("$4.00")
+  })
+
+  await test.step("plus on its line asks again, with the amount", async () => {
+    await summaryTrigger.click()
+    await page
+      .getByRole("button", {
+        name: nameParam("bill.summary.increment.aria", "Loyalty"),
+      })
+      .click()
+    await expect(addDiscountPrompt).toBeVisible()
+    await expect(page.getByTestId("pin-prompt-detail")).toHaveText("-$1.00")
   })
 })
 

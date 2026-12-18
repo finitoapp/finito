@@ -33,10 +33,7 @@ import {
 import { allocateDiscount } from "../bill-line/bill-line-discount-utils.ts"
 import type { BillLineSummary } from "../bill-line/bill-line-summary.ts"
 import { calculateTaxRecap } from "../bill-line/bill-line-tax-utils.ts"
-import {
-  deriveBillSummaryTotal,
-  getBillLineSummaryUnitAmount,
-} from "../bill-line/bill-line-utils.ts"
+import { deriveBillSummaryTotal } from "../bill-line/bill-line-utils.ts"
 import { createCatalogCategory } from "../catalog-category/catalog-category-actions.ts"
 import type { CatalogCategoryId } from "../catalog-category/catalog-category-types.ts"
 import {
@@ -286,9 +283,11 @@ const createStatsContext = async () => {
     unitAmount,
     categoryId = null,
     taxRateId = null,
+    unit = null,
   }: {
     readonly name: string
     readonly unitAmount: number
+    readonly unit?: string | null
     readonly categoryId?: CatalogCategoryId | null
     readonly taxRateId?: TaxRateId | null
   }): Promise<CatalogItemId> => {
@@ -304,6 +303,7 @@ const createStatsContext = async () => {
         sortOrder: NonNegativeInteger(0),
         scanCode: null,
         taxRateId,
+        unit: unit === null ? null : NonEmptyString255(unit),
       })
     )
   }
@@ -347,7 +347,6 @@ const createStatsContext = async () => {
         billId,
         deviceId: null,
         quantity: PositiveNumber(1),
-        totalAmount: getBillLineSummaryUnitAmount(summary),
         lineSummary: summary,
       })
     )
@@ -820,10 +819,16 @@ describe("items and categories", () => {
     const billId = await context.createTestBill()
 
     /** Adds the first line of a group through the cart, as staff would. */
-    const startGroup = async (name: string, unitAmount: number, n: number) => {
+    const startGroup = async (
+      name: string,
+      unitAmount: number,
+      n: number,
+      unit: string | null = null
+    ) => {
       const catalogItemId = await context.createCatalogEntry({
         name,
         unitAmount,
+        unit,
       })
       await context.add(billId, catalogItemId, n)
       const summary = (await context.summariesOf(billId)).find(
@@ -853,7 +858,7 @@ describe("items and categories", () => {
             type: group.type,
             kind,
             quantity: PositiveNumber(n),
-            totalAmount: Integer(n * getBillLineSummaryUnitAmount(group)),
+            totalAmount: Integer(n * group.unitAmount),
           },
         ])
       )
@@ -883,6 +888,11 @@ describe("items and categories", () => {
     // Never emptied: the plain sum.
     const water = await startGroup("Water", 100, 3)
     await merge(water, "remove", 1)
+    const trim = await startGroup("Trim", 1_000, 1, "MTR")
+    await merge(trim, "remove", 0.7)
+    const wire = await startGroup("Wire", 1_000, 0.1, "MTR")
+    await merge(wire, "add", 0.2)
+    await merge(wire, "remove", 0.3)
 
     const summaries = await context.summariesOf(billId)
     expect(
@@ -898,8 +908,10 @@ describe("items and categories", () => {
         { name: "Juice", quantity: 1, totalAmount: 500 },
         { name: "Discount", quantity: 1, totalAmount: -300 },
         { name: "Water", quantity: 2, totalAmount: 200 },
+        { name: "Trim", quantity: 0.3, totalAmount: 300 },
       ])
     )
+    expect(summaries).toHaveLength(6)
     context.at("2026-06-05T11:00:00.000Z")
     await context.payBill(billId)
 
@@ -1046,6 +1058,7 @@ describe("items and categories", () => {
         categoryId: drinks,
         categoryName: "Drinks",
         currency: "CZK",
+        unit: null,
         quantity: 2,
         amount: 2_000,
       },
@@ -1053,12 +1066,46 @@ describe("items and categories", () => {
         categoryId: null,
         categoryName: null,
         currency: "CZK",
+        unit: null,
         quantity: 2,
         amount: 1_000,
       },
     ])
     await expect(context.load(keypadSalesQuery(june5))).resolves.toEqual([
       { currency: "CZK", count: 1, gross: 2_000 },
+    ])
+  })
+
+  test("keep pieces and tonnes of one category, and of one item, apart", async () => {
+    await using context = await createStatsContext()
+    context.at("2026-06-05T10:00:00.000Z")
+    const gloves = await context.createCatalogEntry({
+      name: "Rukavice",
+      unitAmount: 8_900,
+    })
+    const gravel = await context.createCatalogEntry({
+      name: "Kamenivo 4/8",
+      unitAmount: 52_000,
+      unit: "TNE",
+    })
+    const billId = await context.createTestBill()
+    await context.add(billId, gloves, 10)
+    await context.add(billId, gravel, 2.35)
+    await using r = context.run()
+    await r.orThrow(updateCatalogItem({ id: gravel, unit: null }))
+    await context.add(billId, gravel, 1)
+    await context.payBill(billId)
+
+    await expect(
+      context.load(categorySalesQuery(june5))
+    ).resolves.toMatchObject([
+      { unit: null, quantity: 11, amount: 141_000 },
+      { unit: "TNE", quantity: 2.35, amount: 122_200 },
+    ])
+    await expect(context.load(itemSalesQuery(june5))).resolves.toMatchObject([
+      { name: "Kamenivo 4/8", unit: "TNE", quantity: 2.35 },
+      { name: "Rukavice", unit: null, quantity: 10 },
+      { name: "Kamenivo 4/8", unit: null, quantity: 1 },
     ])
   })
 
@@ -1280,6 +1327,7 @@ describe("items and categories", () => {
         categoryId: drinks,
         categoryName: "Drinks",
         currency: "CZK",
+        unit: null,
         quantity: 2,
         amount: 2_000,
       },

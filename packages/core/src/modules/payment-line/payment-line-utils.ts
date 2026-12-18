@@ -10,8 +10,8 @@ import type { PaymentLineId } from "./payment-line-types.ts"
 
 /**
  * Turns a payment's frozen `paymentLine` rows into `BillLineSummary`-shaped
- * values by joining in the (immutable) `item` snapshot each references for
- * its name/description/currency — the same shape `calculateBillLineSummaries`
+ * values by joining in the (immutable) `item` snapshot each references
+ * — the same shape `calculateBillLineSummaries`
  * produces for the bill's *current* lines, so both sides of a comparison
  * line up. Unlike `calculateBillLineSummaries`, there is no add/remove to
  * net here: each `paymentLine` row already *is* one net line, frozen at
@@ -58,6 +58,8 @@ export const paymentLinesToBillLineSummaries = (
         name: item.name,
         description: item.description,
         currency: item.currency,
+        unit: item.unit,
+        unitAmount: item.unitAmount,
         quantity: line.quantity,
         totalAmount: line.totalAmount,
         discountShare: line.discountShare,

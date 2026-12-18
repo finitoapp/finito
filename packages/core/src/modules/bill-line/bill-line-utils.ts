@@ -4,7 +4,7 @@ import type { BillId } from "../bill/bill-types.ts"
 import type { CatalogItemId } from "../catalog-item/catalog-item-types.ts"
 import type { ItemRow } from "../item/item.ts"
 import type { ItemLineType } from "../item/item-types.ts"
-import { roundMinorUnits } from "../shared/money.ts"
+import { priceOfQuantity, roundQuantity } from "../shared/quantity.ts"
 import { Integer, PositiveNumber } from "../shared/schema.ts"
 import type { BillLineRow } from "./bill-line.ts"
 import type { BillLineSummary } from "./bill-line-summary.ts"
@@ -67,7 +67,16 @@ export const calculateBillLineSummaries = (
     >
   >,
   itemRows: ReadonlyArray<
-    Pick<ItemRow, "id" | "name" | "description" | "currency" | "taxRateId">
+    Pick<
+      ItemRow,
+      | "id"
+      | "name"
+      | "description"
+      | "currency"
+      | "unit"
+      | "unitAmount"
+      | "taxRateId"
+    >
   >
 ): ReadonlyArray<BillLineSummary> => {
   const itemsById = new Map(itemRows.map((item) => [item.id, item]))
@@ -87,7 +96,9 @@ export const calculateBillLineSummaries = (
     })
     const existing = projected.get(idValue)
     const direction = line.kind === "add" ? 1 : -1
-    const nextQuantity = (existing?.quantity ?? 0) + direction * line.quantity
+    const nextQuantity = roundQuantity(
+      (existing?.quantity ?? 0) + direction * line.quantity
+    )
     const nextTotalAmount =
       (existing?.totalAmount ?? 0) + direction * line.totalAmount
 
@@ -105,6 +116,8 @@ export const calculateBillLineSummaries = (
       name: item.name,
       description: item.description,
       currency: item.currency,
+      unit: item.unit,
+      unitAmount: item.unitAmount,
       quantity: PositiveNumber(nextQuantity),
       totalAmount: Integer(nextTotalAmount),
       taxRateId: item.taxRateId,
@@ -112,6 +125,26 @@ export const calculateBillLineSummaries = (
   }
 
   return [...projected.values()]
+}
+
+export const priceBillLine = (
+  heldLines: ReadonlyArray<BillLineSummary>,
+  line: Omit<BillLineRow, "id" | "totalAmount">,
+  unitAmount: Integer
+): Omit<BillLineRow, "id"> => {
+  const id = createBillLineSummaryId(line)
+  const held = heldLines.find((heldLine) => heldLine.id === id)
+  const heldQuantity = held?.quantity ?? 0
+  const heldAmount = held?.totalAmount ?? 0
+
+  return {
+    ...line,
+    totalAmount: Integer(
+      line.kind === "add"
+        ? priceOfQuantity(unitAmount, heldQuantity + line.quantity) - heldAmount
+        : heldAmount - priceOfQuantity(unitAmount, heldQuantity - line.quantity)
+    ),
+  }
 }
 
 /**
@@ -126,7 +159,10 @@ export const deriveBillSummaryStats = (
   readonly itemCount: number
   readonly totalAmount: Integer
 } => ({
-  itemCount: summaries.reduce((sum, summary) => sum + summary.quantity, 0),
+  itemCount: summaries.reduce(
+    (sum, summary) => sum + (summary.unit === null ? summary.quantity : 1),
+    0
+  ),
   totalAmount: deriveBillSummaryTotal(summaries),
 })
 
@@ -281,24 +317,3 @@ export const getLatestCatalogItemSummary = (
   catalogItemId: CatalogItemId
 ): BillLineSummary | undefined =>
   summaries.findLast((summary) => summary.catalogItemId === catalogItemId)
-
-/**
- * What one unit of a cart line costs, used to build a "remove one" line and to
- * price a partial split selection.
- *
- * Rounded, because the division does not reliably land on an integer even when
- * the line is perfectly ordinary. `quantity` is a `PositiveNumber`, not an
- * integer — `addCatalogItemToBill` and `apps/cli/src/cli-bills.ts add-item` both accept
- * a fractional one — and 0.7 of a 2000 item stores a clean total of 1400 whose
- * `1400 / 0.7` is `2000.0000000000002` in IEEE 754. Decoding that straight
- * through `NonNegativeInteger` threw, while the operator was doing nothing
- * more exotic than tapping "remove" on that line.
- *
- * For a total that genuinely does not divide, the nearest minor unit is the
- * only answer available — money has no fractional one. A discount line's unit
- * amount is negative and rounds away from zero like its positive twin
- * (`roundMinorUnits`), the same rounding `addCatalogItemToBill` priced it with.
- */
-export const getBillLineSummaryUnitAmount = (
-  summary: Pick<BillLineSummary, "quantity" | "totalAmount">
-): Integer => roundMinorUnits(summary.totalAmount / summary.quantity)

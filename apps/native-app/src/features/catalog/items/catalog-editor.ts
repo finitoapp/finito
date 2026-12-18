@@ -151,7 +151,7 @@ export type NewItemSubmit =
       readonly kind: "save"
       readonly values: {
         readonly name: NonEmptyString255
-        readonly unitAmount: Integer
+        readonly unitAmount: Integer | null
         readonly taxRateId: TaxRateId | null
       }
     }

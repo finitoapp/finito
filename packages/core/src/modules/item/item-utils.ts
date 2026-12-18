@@ -2,6 +2,7 @@ import { createIdFromString } from "@evolu/common"
 
 import type { CatalogItemRow } from "../catalog-item/catalog-item.ts"
 import type { CatalogItemId } from "../catalog-item/catalog-item-types.ts"
+import type { Integer } from "../shared/schema.ts"
 import type { TaxRateId } from "../tax-rate/tax-rate-types.ts"
 import type { ItemRow } from "./item.ts"
 import type { ItemId } from "./item-types.ts"
@@ -22,11 +23,12 @@ export const createItemIdFromSnapshot = (
       ...(snapshot.businessActivityId === null
         ? {}
         : { businessActivityId: snapshot.businessActivityId }),
+      ...(snapshot.unit === null ? {} : { unit: snapshot.unit }),
     })
   )
 
 export const createCatalogItemSnapshot = (
-  catalogItem: CatalogItemRow
+  catalogItem: CatalogItemRow & { readonly unitAmount: Integer }
 ): ItemRow => {
   const snapshot: Omit<ItemRow, "id"> = {
     catalogItemId: catalogItem.id,
@@ -34,6 +36,7 @@ export const createCatalogItemSnapshot = (
     description: catalogItem.description,
     currency: catalogItem.currency,
     unitAmount: catalogItem.unitAmount,
+    unit: catalogItem.unit,
     taxRateId: catalogItem.taxRateId,
     businessActivityId: catalogItem.businessActivityId,
   }
@@ -57,8 +60,12 @@ export const rateCatalogItemSellsAtOnBill = (
  * keypad line): always the default business activity (catalog/0017).
  */
 export const createStandaloneItemSnapshot = (
-  input: Omit<ItemRow, "id" | "businessActivityId">
+  input: Omit<ItemRow, "id" | "businessActivityId" | "unit">
 ): ItemRow => {
-  const snapshot: Omit<ItemRow, "id"> = { ...input, businessActivityId: null }
+  const snapshot: Omit<ItemRow, "id"> = {
+    ...input,
+    businessActivityId: null,
+    unit: null,
+  }
   return { ...snapshot, id: createItemIdFromSnapshot(snapshot) }
 }

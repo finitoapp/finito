@@ -1,6 +1,9 @@
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
-import { asksForVatRates } from "@payky/core/modules/legal-entity/legal-entity-utils"
+import {
+  asksForVatRates,
+  isVatPayer,
+} from "@payky/core/modules/legal-entity/legal-entity-utils"
 import { useAtomValue } from "jotai"
 import { useCallback } from "react"
 import { evoluAtom } from "../atoms/evolu.ts"
@@ -22,6 +25,9 @@ export function useLoadRatesAskedAtTheTill() {
       evolu.loadQuery(legalEntityQuery),
       evolu.loadQuery(settingsQuery),
     ])
-    return { ofItems: asksForVatRates(legalEntity, settings) }
+    return {
+      ofItems: asksForVatRates(legalEntity, settings),
+      ofItemsAtTypedZero: isVatPayer(legalEntity),
+    }
   }, [evolu])
 }

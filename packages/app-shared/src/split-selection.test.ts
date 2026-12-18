@@ -11,6 +11,7 @@ import {
 
 const beer = {
   id: "line-1",
+  unitAmount: 50,
   quantity: 3,
   totalAmount: 150,
 } as unknown as BillLineSummary
@@ -43,9 +44,23 @@ describe("split selection", () => {
     })
   })
 
+  test("prices part of a weight by the price of its unit, not by the rounded line", () => {
+    const nails = {
+      id: "line-5",
+      unitAmount: 990,
+      quantity: 0.25,
+      totalAmount: 248,
+    } as unknown as BillLineSummary
+
+    expect(deriveSplitItems([nails], { "line-5": 0.16 })).toMatchObject([
+      { quantity: 0.16, totalAmount: 158 },
+    ])
+  })
+
   test("moves part of a discount line at its negative unit amount, and a whole line at its own total", () => {
     const discount = {
       id: "line-3",
+      unitAmount: -500,
       quantity: 2,
       totalAmount: -1_000,
     } as unknown as BillLineSummary
@@ -67,6 +82,7 @@ describe("split selection", () => {
   test("a selection with a discount line in it needs discard, goods alone do not (access/0012)", () => {
     const discount = {
       id: "line-3",
+      unitAmount: -500,
       quantity: 2,
       totalAmount: -1_000,
     } as unknown as BillLineSummary

@@ -7,6 +7,10 @@ import {
   type TopItemsMetric,
 } from "@payky/app-shared/stats-sections"
 import {
+  quantitiesWithUnits,
+  quantityWithUnit,
+} from "@payky/app-shared/unit-labels"
+import {
   categorySalesQuery,
   type ItemSalesRow,
   itemSalesQuery,
@@ -202,13 +206,9 @@ function ItemList({
     <>
       {rows.map((row) => (
         <StatsBarRow
-          key={row.catalogItemId ?? row.itemId}
+          key={`${row.catalogItemId ?? row.itemId}:${row.unit}`}
           label={row.name}
-          detail={t("stats.items.quantity", {
-            quantity: row.quantity.toLocaleString(locale, {
-              maximumFractionDigits: 3,
-            }),
-          })}
+          detail={quantityWithUnit(row, t, locale)}
           value={money(row.amount, currency)}
           share={max === 0 ? 0 : row[metric] / max}
         />
@@ -232,11 +232,7 @@ function DiscountsRow({
   return (
     <StatsBarRow
       label={t("stats.items.discounts")}
-      detail={t("stats.items.quantity", {
-        quantity: discounts.quantity.toLocaleString(locale, {
-          maximumFractionDigits: 3,
-        }),
-      })}
+      detail={quantitiesWithUnits(discounts.quantities, t, locale)}
       value={money(discounts.amount, currency)}
       share={0}
     />
@@ -253,6 +249,7 @@ function TopCategories({
   readonly groups: ReturnType<typeof categoryGroups>
 }) {
   const { t } = useTranslation()
+  const locale = useLocale()
   const money = useStatsMoney()
 
   return (
@@ -271,6 +268,7 @@ function TopCategories({
                   ? t("stats.categories.keypad")
                   : (row.name ?? t("stats.categories.uncategorized"))
               }
+              detail={quantitiesWithUnits(row.quantities, t, locale)}
               value={money(row.amount, group.currency)}
               share={row.share}
             />

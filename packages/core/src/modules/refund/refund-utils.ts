@@ -14,6 +14,7 @@ import type { PaymentId } from "../payment/payment-types.ts"
 import type { PaymentLineId } from "../payment-line/payment-line-types.ts"
 import { calculatePaymentExcess } from "../shared/claimed-amount.ts"
 import { currencyFractionDigits } from "../shared/money.ts"
+import { roundQuantity } from "../shared/quantity.ts"
 import {
   type Currency,
   type FiatCurrency,
@@ -217,8 +218,6 @@ export const summarizeRefundsByPayment = (
   }
   return summaries
 }
-
-const roundQuantity = (quantity: number) => Math.round(quantity * 1e6) / 1e6
 
 export interface RefundableLine<TLine> {
   readonly line: TLine

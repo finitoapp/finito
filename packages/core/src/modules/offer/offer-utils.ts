@@ -7,8 +7,13 @@ import {
   startOfMinute,
 } from "date-fns"
 
+import type { CatalogItemRow } from "../catalog-item/catalog-item.ts"
 import type { CatalogItemId } from "../catalog-item/catalog-item-types.ts"
-import { TimestampMs } from "../shared/schema.ts"
+import {
+  asksForPrice,
+  isDiscountPrice,
+} from "../catalog-item/catalog-item-utils.ts"
+import { type Integer, TimestampMs } from "../shared/schema.ts"
 import type { OfferLineRow, OfferRow } from "./offer.ts"
 
 /** Published, and `now` (epoch ms) within its validity, both bounds included. */
@@ -19,6 +24,13 @@ export const isOfferLive = (
   offer.status === "published" &&
   (offer.validFrom === null || offer.validFrom <= now) &&
   (offer.validTo === null || now <= offer.validTo)
+
+export const isOfferable = <
+  Item extends Pick<CatalogItemRow, "unitAmount" | "unit" | "customPrice">,
+>(
+  item: Item
+): item is Item & { readonly unitAmount: Integer } =>
+  item.unit === null && !asksForPrice(item) && !isDiscountPrice(item.unitAmount)
 
 /** Shown on a business site's menu: every line but a `hidden` one. */
 export const isOfferLineShown = (

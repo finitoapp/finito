@@ -582,6 +582,7 @@ describe("bill actions", () => {
         description: null,
         currency: "CZK",
         unitAmount: NonNegativeInteger(1_999),
+        unit: NonEmptyString255("KGM"),
         sortOrder: NonNegativeInteger(10),
         scanCode: null,
       })
@@ -836,13 +837,12 @@ describe("bill actions", () => {
       })
     )
 
-    const afterPartialRemove = await run.orThrow(
+    const { summary: afterPartialRemove } = await run.orThrow(
       appendRemoveBillLine({
         billId,
         deviceId: null,
         lineSummary,
         quantity: PositiveNumber(0.25),
-        totalAmount: NonNegativeInteger(1_250),
       })
     )
 
@@ -854,13 +854,12 @@ describe("bill actions", () => {
     expect(afterPartialRemove).not.toBeNull()
     if (afterPartialRemove === null) return
 
-    const afterFullRemove = await run.orThrow(
+    const { summary: afterFullRemove } = await run.orThrow(
       appendRemoveBillLine({
         billId,
         deviceId: null,
         lineSummary: afterPartialRemove,
         quantity: PositiveNumber(0.75),
-        totalAmount: NonNegativeInteger(3_750),
       })
     )
 
@@ -873,7 +872,7 @@ describe("bill actions", () => {
       .toHaveLength(3)
   }, 15_000)
 
-  test("refuses a removal of another sign, or of more than the line holds, writing nothing", async () => {
+  test("refuses a removal of more than the line holds, writing nothing", async () => {
     await using testEvolu = await createEvoluTest()
     const { evolu } = testEvolu
     const deps = {
@@ -892,40 +891,27 @@ describe("bill actions", () => {
         totalAmount: NonNegativeInteger(5_000),
       })
     )
-    const remove = (quantity: number, totalAmount: number) =>
+    const remove = (quantity: number) =>
       run(
         appendRemoveBillLine({
           billId,
           deviceId: null,
           lineSummary,
           quantity: PositiveNumber(quantity),
-          totalAmount: Integer(totalAmount),
         })
       )
 
-    // A negative amount would raise the bill; more than the line would turn
-    // the goods into a discount nobody added.
-    for (const [quantity, totalAmount] of [
-      [1, -500],
-      [1, 6_000],
-      [2, 5_000],
-    ] as const) {
-      await expect(remove(quantity, totalAmount)).resolves.toMatchObject({
-        ok: false,
-        error: {
-          type: "BillLineRemovalOutOfRange",
-          availableQuantity: 1,
-          availableTotalAmount: 5_000,
-        },
-      })
-    }
+    await expect(remove(2)).resolves.toMatchObject({
+      ok: false,
+      error: { type: "BillLineRemovalOutOfRange", availableQuantity: 1 },
+    })
     await expect(
       evolu.loadQuery(billLinesByBillIdQuery(billId))
     ).resolves.toHaveLength(1)
 
     // The whole line comes off, and then there is nothing left to take.
-    await expect(remove(1, 5_000)).resolves.toMatchObject({ ok: true })
-    await expect(remove(1, 5_000)).resolves.toMatchObject({
+    await expect(remove(1)).resolves.toMatchObject({ ok: true })
+    await expect(remove(1)).resolves.toMatchObject({
       ok: false,
       error: { type: "BillLineRemovalOutOfRange", availableQuantity: 0 },
     })
@@ -1150,7 +1136,6 @@ describe("bill actions", () => {
         billId: sourceBillId,
         deviceId: null,
         quantity: movedLine.quantity,
-        totalAmount: movedLine.totalAmount,
         lineSummary: movedLine,
       })
     )
@@ -1404,7 +1389,6 @@ describe("bill actions", () => {
             {
               ...lineSummary,
               quantity: PositiveNumber(3),
-              totalAmount: NonNegativeInteger(3_000),
             },
           ],
         })
@@ -1415,8 +1399,6 @@ describe("bill actions", () => {
         type: "BillSplitSelectionStale",
         selectedQuantity: 3,
         availableQuantity: 1,
-        selectedTotalAmount: 3_000,
-        availableTotalAmount: 1_000,
       },
     })
     await expect(total(sourceBillId)).resolves.toBe(1_000)
@@ -2287,7 +2269,6 @@ describe("closeZeroBill", () => {
         billId: emptied,
         deviceId: null,
         quantity: PositiveNumber(1),
-        totalAmount: NonNegativeInteger(5_900),
         lineSummary: coffeeLine,
       })
     )
@@ -2521,11 +2502,10 @@ describe("cart writes on a partly paid bill", () => {
           billId,
           deviceId: null,
           quantity: dessert.quantity,
-          totalAmount: dessert.totalAmount,
           lineSummary: dessert,
         })
       )
-    ).resolves.toEqual({ ok: true, value: null })
+    ).resolves.toMatchObject({ ok: true, value: { summary: null } })
 
     await expect(run.orThrow(loadBillStatus(billId))).resolves.toBe("closed")
     await expect
@@ -2595,7 +2575,6 @@ describe("cart writes on a partly paid bill", () => {
           billId,
           deviceId: null,
           quantity: dessert.quantity,
-          totalAmount: dessert.totalAmount,
           lineSummary: dessert,
         })
       )
@@ -2790,11 +2769,10 @@ describe("cart writes on a partly paid bill", () => {
           billId,
           deviceId: null,
           quantity: dinner.quantity,
-          totalAmount: dinner.totalAmount,
           lineSummary: dinner,
         })
       )
-    ).resolves.toEqual({ ok: true, value: null })
+    ).resolves.toMatchObject({ ok: true, value: { summary: null } })
 
     await expect(run.orThrow(loadBillStatus(billId))).resolves.toBe("open")
     await expect
@@ -2900,7 +2878,6 @@ describe("bills with a discount", () => {
         billId,
         deviceId: null,
         quantity: discount.quantity,
-        totalAmount: discount.totalAmount,
         lineSummary: discount,
       })
     )

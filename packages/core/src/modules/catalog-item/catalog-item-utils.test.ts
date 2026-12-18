@@ -4,15 +4,20 @@ import {
   Integer,
   NonEmptyString255,
   NonNegativeInteger,
+  PositiveNumber,
 } from "../shared/schema.ts"
 import type { TaxRateId } from "../tax-rate/tax-rate-types.ts"
 import type { CatalogItemRow } from "./catalog-item.ts"
 import type { CatalogItemId } from "./catalog-item-types.ts"
 import {
+  asksForPrice,
+  asksForQuantity,
   findCatalogItemsByScanCode,
   getStaffDisplayDescription,
   getStaffDisplayName,
+  quantityPerTap,
   validateCatalogItemPricing,
+  validateUnitQuantity,
 } from "./catalog-item-utils.ts"
 
 const makeItem = (
@@ -27,6 +32,10 @@ const makeItem = (
   sku: null,
   currency: "CZK",
   unitAmount: NonNegativeInteger(5900),
+  unit: null,
+  unitQuantity: null,
+  customPrice: null,
+  customUnitQuantity: null,
   sortOrder: NonNegativeInteger(0),
   scanCode: null,
   taxRateId: null,
@@ -160,6 +169,104 @@ describe("findCatalogItemsByScanCode", () => {
   })
 })
 
+describe("what the till asks for", () => {
+  test.each([
+    { unitAmount: 100, customPrice: null, customUnitQuantity: null, asks: [] },
+    {
+      unitAmount: 100,
+      customPrice: null,
+      customUnitQuantity: 1,
+      asks: ["quantity"],
+    },
+    {
+      unitAmount: 100,
+      customPrice: 1,
+      customUnitQuantity: null,
+      asks: ["price"],
+    },
+    {
+      unitAmount: 100,
+      customPrice: 1,
+      customUnitQuantity: 1,
+      asks: ["price", "quantity"],
+    },
+    {
+      unitAmount: null,
+      customPrice: null,
+      customUnitQuantity: null,
+      asks: ["price"],
+    },
+    {
+      unitAmount: null,
+      customPrice: null,
+      customUnitQuantity: 1,
+      asks: ["price", "quantity"],
+    },
+    {
+      unitAmount: null,
+      customPrice: 1,
+      customUnitQuantity: null,
+      asks: ["price"],
+    },
+    {
+      unitAmount: null,
+      customPrice: 1,
+      customUnitQuantity: 1,
+      asks: ["price", "quantity"],
+    },
+  ] as const)(
+    "price $unitAmount, customPrice $customPrice, customUnitQuantity $customUnitQuantity asks for $asks",
+    ({ unitAmount, customPrice, customUnitQuantity, asks }) => {
+      const asked = [
+        ...(asksForPrice({
+          unitAmount: unitAmount === null ? null : Integer(unitAmount),
+          customPrice,
+        })
+          ? ["price"]
+          : []),
+        ...(asksForQuantity({ customUnitQuantity }) ? ["quantity"] : []),
+      ]
+
+      expect(asked).toEqual(asks)
+    }
+  )
+})
+
+describe("what one tap adds", () => {
+  const cement = {
+    unit: NonEmptyString255("KGM"),
+    unitQuantity: PositiveNumber(25),
+  }
+
+  test("is the stored quantity, or 1 without one", () => {
+    expect(quantityPerTap(cement)).toBe(25)
+    expect(quantityPerTap({ ...cement, unitQuantity: null })).toBe(1)
+  })
+
+  test("is 1 when two devices merged into a quantity the unit cannot hold", () => {
+    expect(
+      quantityPerTap({ unit: null, unitQuantity: PositiveNumber(2.5) })
+    ).toBe(1)
+  })
+
+  test("is refused when the unit cannot hold it", () => {
+    const onePieceAndAHalf = { unit: null, unitQuantity: PositiveNumber(1.5) }
+
+    expect(validateUnitQuantity(cement).ok).toBe(true)
+    expect(validateUnitQuantity({ ...cement, unitQuantity: null }).ok).toBe(
+      true
+    )
+    expect(validateUnitQuantity(onePieceAndAHalf)).toEqual({
+      ok: false,
+      error: { type: "UnitQuantityInvalid" },
+    })
+    expect(
+      validateUnitQuantity({ ...cement, unitQuantity: PositiveNumber(1.2345) })
+        .ok
+    ).toBe(false)
+  })
+})
+
 describe("validateCatalogItemPricing", () => {
   const taxRateId = createIdFromString<"TaxRate">("standard") as TaxRateId
   const pricing = (
@@ -167,10 +274,11 @@ describe("validateCatalogItemPricing", () => {
   ) =>
     validateCatalogItemPricing({
       unitAmount: Integer(0),
+      customPrice: null,
       taxRateId: null,
       vatPayer: true,
       asksForVatRates: false,
-      originalUnitAmount: null,
+      originalUnitAmount: undefined,
       ...overrides,
     })
 
@@ -264,6 +372,32 @@ describe("validateCatalogItemPricing", () => {
         taxRateId,
         originalUnitAmount: Integer(-500),
       })
+    ).toEqual(signChange)
+  })
+
+  test("takes no price only where the till asks for one", () => {
+    expect(pricing({ unitAmount: null, customPrice: 1 }).ok).toBe(true)
+    expect(pricing({ unitAmount: null })).toEqual({
+      ok: false,
+      error: { type: "ItemWithoutPrice" },
+    })
+  })
+
+  test("keeps a discount's amount and an unpriced item's place above zero", () => {
+    const signChange = {
+      ok: false,
+      error: { type: "CatalogItemPriceSignChange" },
+    }
+
+    expect(
+      pricing({
+        unitAmount: null,
+        customPrice: 1,
+        originalUnitAmount: Integer(-500),
+      })
+    ).toEqual(signChange)
+    expect(
+      pricing({ unitAmount: Integer(-500), originalUnitAmount: null })
     ).toEqual(signChange)
   })
 

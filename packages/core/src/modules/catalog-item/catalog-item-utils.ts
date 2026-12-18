@@ -1,7 +1,8 @@
-import { err, ok, type Result } from "@evolu/common"
+import { err, ok, type Result, sqliteTrue } from "@evolu/common"
 
 import { defineError } from "../../error.ts"
-import type { Integer } from "../shared/schema.ts"
+import { quantityFitsUnit } from "../shared/quantity.ts"
+import { type Integer, PositiveNumber } from "../shared/schema.ts"
 import type { TaxRateId } from "../tax-rate/tax-rate-types.ts"
 import type { CatalogItemRow } from "./catalog-item.ts"
 
@@ -82,18 +83,63 @@ export type ItemWithoutTaxRateError = ReturnType<
   typeof createItemWithoutTaxRateError
 >
 
-/** Every way a catalog item's price and VAT rate can disagree. */
+export const createItemWithoutPriceError = defineError("ItemWithoutPrice")()
+export type ItemWithoutPriceError = ReturnType<
+  typeof createItemWithoutPriceError
+>
+
+export const createUnitQuantityInvalidError = defineError(
+  "UnitQuantityInvalid"
+)()
+export type UnitQuantityInvalidError = ReturnType<
+  typeof createUnitQuantityInvalidError
+>
+
+/** Every way a catalog item's price, VAT rate and quantity can disagree. */
 export type CatalogItemPricingError =
   | ZeroPriceWithoutTaxRateError
   | DiscountWithTaxRateError
   | CatalogItemPriceSignChangeError
   | ItemWithoutTaxRateError
+  | ItemWithoutPriceError
+  | UnitQuantityInvalidError
+
+export const asksForPrice = ({
+  unitAmount,
+  customPrice,
+}: Pick<CatalogItemRow, "unitAmount" | "customPrice">): boolean =>
+  unitAmount === null || customPrice === sqliteTrue
+
+export const asksForQuantity = ({
+  customUnitQuantity,
+}: Pick<CatalogItemRow, "customUnitQuantity">): boolean =>
+  customUnitQuantity === sqliteTrue
+
+export const quantityPerTap = ({
+  unit,
+  unitQuantity,
+}: Pick<CatalogItemRow, "unit" | "unitQuantity">): PositiveNumber =>
+  unitQuantity !== null && quantityFitsUnit(unitQuantity, unit)
+    ? unitQuantity
+    : PositiveNumber(1)
+
+export const validateUnitQuantity = ({
+  unit,
+  unitQuantity,
+}: Pick<CatalogItemRow, "unit" | "unitQuantity">): Result<
+  void,
+  UnitQuantityInvalidError
+> =>
+  unitQuantity === null || quantityFitsUnit(unitQuantity, unit)
+    ? ok()
+    : err(createUnitQuantityInvalidError())
 
 /** Whether a price makes its item a discount (catalog/0002). */
-export const isDiscountPrice = (unitAmount: number): boolean => unitAmount < 0
+export const isDiscountPrice = (unitAmount: number | null): boolean =>
+  unitAmount !== null && unitAmount < 0
 
 export const lacksVatRate = (catalogItem: {
-  readonly unitAmount: number
+  readonly unitAmount: number | null
   readonly taxRateId: TaxRateId | null
 }): boolean =>
   catalogItem.taxRateId === null && !isDiscountPrice(catalogItem.unitAmount)
@@ -109,8 +155,8 @@ export const lacksVatRate = (catalogItem: {
  * edit of their price or rate is what catches them.
  *
  * - `vatPayer` is the account's (`isVatPayer` over `legalEntityQuery`).
- * - `originalUnitAmount` is the item's price before an update, `null` when
- *   the item is being created. An update may not move the price across zero
+ * - `originalUnitAmount` is the item's price before an update, `undefined`
+ *   when the item is being created. An update may not move the price across zero
  *   in either direction (catalog/0002), so a discount cannot be updated to
  *   zero either: zero is not below zero.
  *
@@ -120,22 +166,25 @@ export const lacksVatRate = (catalogItem: {
  */
 export const validateCatalogItemPricing = ({
   unitAmount,
+  customPrice,
   taxRateId,
   vatPayer,
   asksForVatRates,
   originalUnitAmount,
-}: {
-  readonly unitAmount: Integer
+}: Pick<CatalogItemRow, "unitAmount" | "customPrice"> & {
   readonly taxRateId: TaxRateId | null
   readonly vatPayer: boolean
   readonly asksForVatRates: boolean
-  readonly originalUnitAmount: Integer | null
+  readonly originalUnitAmount: Integer | null | undefined
 }): Result<void, CatalogItemPricingError> => {
   if (
-    originalUnitAmount !== null &&
+    originalUnitAmount !== undefined &&
     isDiscountPrice(originalUnitAmount) !== isDiscountPrice(unitAmount)
   ) {
     return err(createCatalogItemPriceSignChangeError())
+  }
+  if (unitAmount === null && customPrice === null) {
+    return err(createItemWithoutPriceError())
   }
   if (isDiscountPrice(unitAmount) && taxRateId !== null) {
     return err(createDiscountWithTaxRateError())

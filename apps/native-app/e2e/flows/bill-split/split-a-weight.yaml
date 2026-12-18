@@ -1,0 +1,113 @@
+# web sale-units.spec.ts: "2.35 t is split, paid and refunded in part".
+appId: ${APP_ID}
+tags: [bill-split]
+---
+- runFlow: ../../subflows/seed-onboarding.yaml
+- runFlow:
+    file: ../../subflows/add-catalog-item.yaml
+    env:
+      NAME: Gravel
+      PRICE: "390"
+      UNIT: t
+      CUSTOM_QUANTITY: "true"
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: ""
+      TEXT: ${output.t["home.pay"]}
+- runFlow: ../../subflows/start-new-bill.yaml
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: '${output.tv("bill.brick.add.aria", { name: "Gravel" })}'
+- extendedWaitUntil:
+    visible: ${output.t["bill.brick.quantity.description"]}
+    timeout: 10000
+- runFlow:
+    file: ../../subflows/type-input.yaml
+    env:
+      LABEL: ${output.t["bill.brick.quantity.input.aria"]}
+      VALUE: "2.35"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["bill.brick.quantity.confirm"]}
+- extendedWaitUntil:
+    visible: 2.35 t
+    timeout: 10000
+- assertVisible: \$916.50
+# Split 1.1 t off to a bill of its own.
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["bill.split.button.aria"]}
+- extendedWaitUntil:
+    visible: ${output.t["bill.split.title"]}
+    timeout: 10000
+- runFlow:
+    file: ../../subflows/type-input.yaml
+    env:
+      LABEL: '${output.tv("quantity.field.aria", { name: "Gravel" })}'
+      VALUE: "1.1"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["bill.split.confirm"]}
+- extendedWaitUntil:
+    visible: 1.1 t
+    timeout: 10000
+- extendedWaitUntil:
+    visible: \$429
+    timeout: 10000
+# Pay it and give 0.35 t back.
+- runFlow: ../../subflows/charge-cash.yaml
+- runFlow: ../../subflows/read-ids.yaml
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: activity/${output.paymentId}
+      TEXT: '${output.tv("paymentDetail.number", { number: "(\\d{6}-)?([A-Z]+-)?\\d+" })}'
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["paymentDetail.refunds.action"]}
+- extendedWaitUntil:
+    visible: ${output.t["refund.page.choice.part"]}
+    timeout: 10000
+- tapOn: ${output.t["refund.page.choice.part"]}
+- tapOn: ${output.t["refund.dialog.mode.items"]}
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: '${output.tv("quantity.field.aria", { name: "Gravel" })}'
+- runFlow:
+    file: ../../subflows/type-input.yaml
+    env:
+      LABEL: '${output.tv("quantity.field.aria", { name: "Gravel" })}'
+      VALUE: "0.35"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      PATTERN: '${output.re(output.tv("refund.dialog.confirm", { amount: "\u0024136.50" }))}'
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      PATTERN: '${output.re(output.tv("refund.dialog.confirm", { amount: "\u0024136.50" }))}'
+- extendedWaitUntil:
+    visible: ${output.t["refund.created"]}
+    timeout: 10000

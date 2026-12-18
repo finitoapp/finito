@@ -1,8 +1,9 @@
+import { catalogItemPrice } from "@payky/app-shared/catalog-item-price"
+import { linesQuantity } from "@payky/app-shared/unit-labels"
 import type { BillLineSummary } from "@payky/core/modules/bill-line/bill-line-summary"
 import { getLatestCatalogItemSummary } from "@payky/core/modules/bill-line/bill-line-utils"
 import type { CatalogItemRow } from "@payky/core/modules/catalog-item/catalog-item"
 import { getStaffDisplayName } from "@payky/core/modules/catalog-item/catalog-item-utils"
-import type { PositiveNumber } from "@payky/core/modules/shared/schema"
 import { useMemo } from "react"
 import { ScanCodeScanner } from "@/components/scan-code-scanner.tsx"
 import { Card } from "@/components/ui/card.tsx"
@@ -26,7 +27,7 @@ export function BillScanView({
   locale,
   onScan,
   onAdd,
-  onAddQuantity,
+  onAskQuantity,
   onRemove,
 }: {
   readonly lastScanned: CatalogItemRow | null
@@ -35,10 +36,7 @@ export function BillScanView({
   readonly locale: string
   readonly onScan: (rawValue: string) => void
   readonly onAdd: (catalogItem: CatalogItemRow) => void
-  readonly onAddQuantity: (
-    catalogItem: CatalogItemRow,
-    quantity: PositiveNumber
-  ) => void
+  readonly onAskQuantity: (catalogItem: CatalogItemRow) => void
   readonly onRemove: (summary: BillLineSummary) => void
 }) {
   const { t } = useTranslation()
@@ -52,14 +50,12 @@ export function BillScanView({
           ),
     [summaries, lastScanned]
   )
-  const quantity = matchingSummaries.reduce(
-    (sum, summary) => sum + summary.quantity,
-    0
-  )
+  const quantity = linesQuantity(matchingSummaries, t, locale)
   const latestSummary =
     lastScanned === null
       ? undefined
       : getLatestCatalogItemSummary(matchingSummaries, lastScanned.id)
+  const inCart = latestSummary !== undefined
 
   return (
     <div className="flex h-full flex-col">
@@ -76,28 +72,23 @@ export function BillScanView({
           <Card
             className={cn(
               "gap-3 p-3",
-              quantity > 0 && "border-l-4 border-l-primary pl-2"
+              inCart && "border-l-4 border-l-primary pl-2"
             )}
           >
             <div className="min-w-0">
               <p className="font-medium">{getStaffDisplayName(lastScanned)}</p>
               <p className="text-sm text-muted-foreground">
-                {formatMoney(
-                  {
-                    value: lastScanned.unitAmount,
-                    currency: lastScanned.currency,
-                  },
-                  locale
+                {catalogItemPrice(lastScanned, t, (money) =>
+                  formatMoney(money, locale)
                 )}
               </p>
             </div>
             <ItemQuantityControls
               name={getStaffDisplayName(lastScanned)}
               quantity={quantity}
+              inCart={inCart}
               onAdd={() => onAdd(lastScanned)}
-              onAddQuantity={(nextQuantity) =>
-                onAddQuantity(lastScanned, nextQuantity)
-              }
+              onAskQuantity={() => onAskQuantity(lastScanned)}
               onRemove={() => {
                 if (latestSummary === undefined) return
                 onRemove(latestSummary)

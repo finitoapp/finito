@@ -8,17 +8,63 @@ import {
   catalogItemByIdQuery,
   catalogItemsQuery,
 } from "@payky/core/modules/catalog-item/catalog-item-queries"
-import { CatalogItemId } from "@payky/core/modules/catalog-item/catalog-item-types"
+import {
+  CatalogItemId,
+  unitCodes,
+} from "@payky/core/modules/catalog-item/catalog-item-types"
 import type { EvoluDep } from "@payky/core/modules/shared/evolu-deps"
 import { removeUndefinedValues } from "@payky/core/modules/shared/evolu-utils"
 import {
   FiatCurrencySchema,
   IntegerFromStringSchema,
+  NonEmptyString255,
   NonEmptyString255Schema,
   NonNegativeIntegerFromStringSchema,
+  PositiveNumberFromStringSchema,
 } from "@payky/core/modules/shared/schema"
 import { type Command, createCommand } from "commander"
+import { z } from "zod"
 import { zodCommand } from "zod-commander/zod4"
+
+const NONE = "none"
+
+const onOff = z.enum(["on", "off"]).optional()
+
+const saleOptions = {
+  unit: z
+    .enum([NONE, ...unitCodes])
+    .transform((unit) => NonEmptyString255(unit))
+    .optional()
+    .describe(
+      `Unit the item is sold in (UN/ECE code): ${unitCodes.join(", ")}; "${NONE}" for pieces`
+    ),
+  unitQuantity: z
+    .union([z.literal(NONE), PositiveNumberFromStringSchema])
+    .optional()
+    .describe(`Quantity one tap adds; "${NONE}" for 1`),
+  customPrice: onOff.describe(
+    "Whether the till asks for the price of one unit at every sale"
+  ),
+  customUnitQuantity: onOff.describe(
+    "Whether the till asks for the quantity at every sale"
+  ),
+}
+
+const noneToNull = <T>(value: T | typeof NONE | undefined) =>
+  value === NONE ? null : value
+
+const switchValues = {
+  on: sqliteTrue,
+  off: null,
+} as const satisfies Record<"on" | "off", typeof sqliteTrue | null>
+
+const saleValues = (options: z.output<z.ZodObject<typeof saleOptions>>) => ({
+  unit: noneToNull(options.unit),
+  unitQuantity: noneToNull(options.unitQuantity),
+  customPrice: options.customPrice && switchValues[options.customPrice],
+  customUnitQuantity:
+    options.customUnitQuantity && switchValues[options.customUnitQuantity],
+})
 
 export const registerCatalogItemsCommand =
   (program: Command): Task<void, never, EvoluDep & EvoluOwnerDep> =>
@@ -53,8 +99,8 @@ export const registerCatalogItemsCommand =
           opts: {
             name: NonEmptyString255Schema.describe("n;Item name"),
             currency: FiatCurrencySchema.describe("c;Item currency"),
-            unitAmount: IntegerFromStringSchema.describe(
-              "a;Unit amount in minor units; negative for a discount"
+            unitAmount: IntegerFromStringSchema.optional().describe(
+              "a;Price of one unit in minor units; negative for a discount, left out only with customPrice"
             ),
             sortOrder: NonNegativeIntegerFromStringSchema.describe(
               "s;Sort order for menu display"
@@ -71,6 +117,7 @@ export const registerCatalogItemsCommand =
             sku: NonEmptyString255Schema.optional().describe(
               "Optional SKU / internal code"
             ),
+            ...saleOptions,
           },
           async action(_, options) {
             const data = {
@@ -86,8 +133,9 @@ export const registerCatalogItemsCommand =
                 : {}),
               ...(options.sku ? { sku: options.sku } : {}),
               currency: options.currency,
-              unitAmount: options.unitAmount,
+              unitAmount: options.unitAmount ?? null,
               sortOrder: options.sortOrder,
+              ...removeUndefinedValues(saleValues(options)),
             }
 
             const id = await run.orThrow(createCatalogItem(data))
@@ -129,7 +177,7 @@ export const registerCatalogItemsCommand =
             name: NonEmptyString255Schema.optional().describe("n;Item name"),
             currency: FiatCurrencySchema.optional().describe("c;Item currency"),
             unitAmount: IntegerFromStringSchema.optional().describe(
-              "a;Unit amount in minor units; negative for a discount"
+              "a;Price of one unit in minor units; negative for a discount"
             ),
             sortOrder: NonNegativeIntegerFromStringSchema.optional().describe(
               "s;Sort order for menu display"
@@ -146,10 +194,15 @@ export const registerCatalogItemsCommand =
             sku: NonEmptyString255Schema.optional().describe(
               "Optional SKU / internal code"
             ),
+            ...saleOptions,
           },
           async action(_, options) {
             run.deps.console.log("Updating catalogItem", options.id)
-            await run.orThrow(updateCatalogItem(removeUndefinedValues(options)))
+            await run.orThrow(
+              updateCatalogItem(
+                removeUndefinedValues({ ...options, ...saleValues(options) })
+              )
+            )
           },
         })
       )

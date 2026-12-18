@@ -1,6 +1,9 @@
 import { createIdFromString, sqliteTrue } from "@evolu/common"
 import { createZeroPriceWithoutTaxRateError } from "@payky/core/modules/catalog-item/catalog-item-utils"
-import { FiatCurrency } from "@payky/core/modules/shared/schema"
+import {
+  FiatCurrency,
+  NonEmptyString255,
+} from "@payky/core/modules/shared/schema"
 import type { TaxRateId } from "@payky/core/modules/tax-rate/tax-rate-types"
 import { describe, expect, test } from "vitest"
 import {
@@ -40,6 +43,54 @@ const parse = (
       ...context,
     }
   )
+
+describe("an item's price, unit and quantity", () => {
+  test("may leave the price out only when the till asks for it", () => {
+    expect(parse({ price: " " }, { customPrice: true })).toMatchObject({
+      ok: true,
+      value: { price: null },
+    })
+    expect(parse({ price: "" }, { customPrice: false })).toMatchObject({
+      ok: false,
+      error: { price: "catalog.items.form.price.missing" },
+    })
+    expect(
+      parse({ price: "" }, { customPrice: true, discount: true })
+    ).toMatchObject({
+      ok: false,
+      error: { price: "catalog.items.form.price.discountInvalid" },
+    })
+  })
+
+  test("keeps a free item free when the till asks for the price", () => {
+    expect(parse({ price: "0" }, { customPrice: true })).toMatchObject({
+      ok: true,
+      value: { price: 0 },
+    })
+  })
+
+  test.each([
+    ["2,35", NonEmptyString255("TNE"), 2.35],
+    ["25", null, 25],
+    ["", NonEmptyString255("TNE"), null],
+  ])("stores the quantity %j of an item in %s", (text, unit, unitQuantity) => {
+    expect(parse({ unitQuantity: text }, { unit })).toMatchObject({
+      ok: true,
+      value: { unitQuantity },
+    })
+  })
+
+  test.each([
+    ["1,5", null],
+    ["1,2345", NonEmptyString255("KGM")],
+    ["0", NonEmptyString255("KGM")],
+  ])("refuses the quantity %j of an item in %s", (text, unit) => {
+    expect(parse({ unitQuantity: text }, { unit })).toMatchObject({
+      ok: false,
+      error: { unitQuantity: "catalog.items.form.unitQuantity.invalid" },
+    })
+  })
+})
 
 describe("parseCatalogItemForm", () => {
   test("trims text and converts the price to minor units", () => {

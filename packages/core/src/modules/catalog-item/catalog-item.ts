@@ -9,6 +9,8 @@ import {
   IntegerSchema,
   NonEmptyString255Schema,
   NonNegativeIntegerSchema,
+  PositiveNumberSchema,
+  SqliteTrueSchema,
 } from "../shared/schema.ts"
 import { TaxRateId } from "../tax-rate/tax-rate-types.ts"
 import { CatalogItemId } from "./catalog-item-types.ts"
@@ -23,7 +25,11 @@ export const catalogItem = {
   internalDescription: NonEmptyString255Schema.nullable(),
   sku: NonEmptyString255Schema.nullable(),
   currency: FiatCurrencySchema,
-  unitAmount: IntegerSchema,
+  unitAmount: IntegerSchema.nullable(),
+  unit: NonEmptyString255Schema.nullable(),
+  unitQuantity: PositiveNumberSchema.nullable(),
+  customPrice: SqliteTrueSchema.nullable(),
+  customUnitQuantity: SqliteTrueSchema.nullable(),
   sortOrder: NonNegativeIntegerSchema,
   scanCode: NonEmptyString255Schema.nullable(),
   /** `null` supports non-VAT-payer tenants and items with no tax assigned yet. */

@@ -46,8 +46,8 @@ which hides an item a customer paid for from the bill they are charged by.
 line changed rather than to protect the data; clear, undo and redo rely on
 this rule instead. The statistics read a group's lines through three window
 passes over the range's bill lines rather than one sum. Fractional
-quantities fold in the same order on both sides, though SQLite and
-JavaScript may round a running sum differently in its last bit.
+quantities fold in the same order on both sides and are compared in
+thousandths (`catalog/0021`), so both drop a line at the same entry.
 
 ## Enforced by
 

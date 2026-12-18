@@ -22,9 +22,9 @@ test("a tap or a scan checks discard on the item's price before the bill row is 
 test("removing, clearing, undo and redo check discard on the lines they write", () => {
   const hook = read("use-cart-bill.ts")
   expectInOrder(
-    hookFunction(hook, "removeFromCart"),
+    hookFunction(hook, "changeLine"),
     /await mayWrite\(/,
-    /appendRemoveBillLine\(/
+    /change\(\{/
   )
   for (const name of ["clear", "undo", "redo"]) {
     expectInOrder(

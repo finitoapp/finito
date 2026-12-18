@@ -1,0 +1,135 @@
+# web sale-units.spec.ts: "a tap adds the item's quantity or asks for one" and
+# "the till asks for the price, alone or with the quantity". The bill is read
+# off the tiles' quantities and its total.
+appId: ${APP_ID}
+tags: [bill]
+---
+- runFlow: ../../subflows/seed-onboarding.yaml
+- runFlow:
+    file: ../../subflows/add-catalog-item.yaml
+    env:
+      NAME: Cement
+      PRICE: "6.40"
+      UNIT: kg
+      UNIT_QUANTITY: "25"
+- runFlow:
+    file: ../../subflows/add-catalog-item.yaml
+    env:
+      NAME: Screws
+      PRICE: "1.20"
+      CUSTOM_QUANTITY: "true"
+- runFlow:
+    file: ../../subflows/add-catalog-item.yaml
+    env:
+      NAME: Delivery
+      PRICE: ""
+      CUSTOM_PRICE: "true"
+- runFlow:
+    file: ../../subflows/add-catalog-item.yaml
+    env:
+      NAME: Soil
+      PRICE: "150"
+      UNIT: t
+      UNIT_QUANTITY: "3"
+      CUSTOM_PRICE: "true"
+      CUSTOM_QUANTITY: "true"
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: ""
+      TEXT: ${output.t["home.pay"]}
+- runFlow: ../../subflows/start-new-bill.yaml
+# A bag of cement goes on at once.
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: '${output.tv("bill.brick.add.aria", { name: "Cement" })}'
+- extendedWaitUntil:
+    visible: 25 kg
+    timeout: 10000
+- assertVisible: \$160
+# Screws ask for a number of pieces.
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: '${output.tv("bill.brick.add.aria", { name: "Screws" })}'
+- extendedWaitUntil:
+    visible: ${output.t["bill.brick.quantity.description"]}
+    timeout: 10000
+- runFlow:
+    file: ../../subflows/type-input.yaml
+    env:
+      LABEL: ${output.t["bill.brick.quantity.input.aria"]}
+      VALUE: "250"
+- assertVisible: \$300
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["bill.brick.quantity.confirm"]}
+- extendedWaitUntil:
+    notVisible: ${output.t["bill.brick.quantity.description"]}
+    timeout: 10000
+- extendedWaitUntil:
+    visible: \$460
+    timeout: 10000
+# A delivery has no price of its own.
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: '${output.tv("bill.brick.add.aria", { name: "Delivery" })}'
+- extendedWaitUntil:
+    visible: ${output.t["bill.sale.price.description"]}
+    timeout: 10000
+- runFlow:
+    file: ../../subflows/type-input.yaml
+    env:
+      LABEL: '${output.tv("bill.sale.price.label", { unit: "pcs" })}'
+      VALUE: "850"
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["bill.brick.quantity.confirm"]}
+- extendedWaitUntil:
+    notVisible: ${output.t["bill.sale.price.description"]}
+    timeout: 10000
+- extendedWaitUntil:
+    visible: \$1,310
+    timeout: 10000
+# Soil asks for both, starting on what it stores.
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: '${output.tv("bill.brick.add.aria", { name: "Soil" })}'
+- extendedWaitUntil:
+    visible: ${output.t["bill.sale.price.description"]}
+    timeout: 10000
+- assertVisible:
+    id: '${output.re(output.tv("bill.sale.price.label", { unit: "t" }))}'
+    text: "150"
+- assertVisible:
+    id: ${output.re(output.t["bill.brick.quantity.input.aria"])}
+    text: "3"
+- runFlow:
+    file: ../../subflows/fill-input.yaml
+    env:
+      LABEL: '${output.tv("bill.sale.price.label", { unit: "t" })}'
+      VALUE: "180"
+- runFlow:
+    file: ../../subflows/fill-input.yaml
+    env:
+      LABEL: ${output.t["bill.brick.quantity.input.aria"]}
+      VALUE: "3.2"
+- assertVisible: \$576
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["bill.brick.quantity.confirm"]}
+- extendedWaitUntil:
+    notVisible: ${output.t["bill.sale.price.description"]}
+    timeout: 10000
+- extendedWaitUntil:
+    visible: 3.2 t
+    timeout: 10000
+- extendedWaitUntil:
+    visible: \$1,886
+    timeout: 10000

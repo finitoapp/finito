@@ -7,6 +7,7 @@ import type {
 } from "@payky/core/modules/sales-stats/sales-stats-queries"
 import { orderCurrencies } from "@payky/core/modules/sales-stats/sales-stats-utils"
 import type { Currency } from "@payky/core/modules/shared/schema"
+import { type QuantityInUnit, quantitiesPerUnit } from "./unit-labels.ts"
 
 /**
  * Rows split per currency, the account currency first, as the KPI tiles do.
@@ -51,7 +52,7 @@ export interface ItemSalesSplit {
   readonly items: ReadonlyArray<ItemSalesRow>
   /** The discounts given, as one figure; `null` when there were none. */
   readonly discounts: {
-    readonly quantity: number
+    readonly quantities: ReadonlyArray<QuantityInUnit>
     /** Below zero. */
     readonly amount: number
   } | null
@@ -72,7 +73,7 @@ export const splitItemSales = (
       discountRows.length === 0
         ? null
         : {
-            quantity: discountRows.reduce((sum, row) => sum + row.quantity, 0),
+            quantities: quantitiesPerUnit(discountRows),
             amount: discountRows.reduce((sum, row) => sum + row.amount, 0),
           },
   }
@@ -96,6 +97,7 @@ export interface CategoryShare {
   /** `null` is "Uncategorized", unless `keypad`: the sales without items. */
   readonly name: string | null
   readonly keypad: boolean
+  readonly quantities: ReadonlyArray<QuantityInUnit>
   readonly amount: number
   /** Of the rows' total, 0..1. */
   readonly share: number
@@ -114,21 +116,25 @@ export const categoryShares = ({
   readonly keypadRows: ReadonlyArray<KeypadSalesRow>
   readonly currency: Currency
 }): ReadonlyArray<CategoryShare> => {
+  const categories = Map.groupBy(
+    categoryRows.filter((row) => row.currency === currency),
+    (row) => row.categoryId
+  )
   const rows = [
-    ...categoryRows
-      .filter((row) => row.currency === currency)
-      .map((row) => ({
-        key: row.categoryId ?? "uncategorized",
-        name: row.categoryName,
-        keypad: false,
-        amount: row.amount,
-      })),
+    ...[...categories].map(([categoryId, sold]) => ({
+      key: categoryId ?? "uncategorized",
+      name: sold[0]?.categoryName ?? null,
+      keypad: false,
+      quantities: quantitiesPerUnit(sold),
+      amount: sold.reduce((sum, row) => sum + row.amount, 0),
+    })),
     ...keypadRows
       .filter((row) => row.currency === currency && row.gross > 0)
       .map((row) => ({
         key: "keypad",
         name: null,
         keypad: true,
+        quantities: [],
         amount: row.gross,
       })),
   ]

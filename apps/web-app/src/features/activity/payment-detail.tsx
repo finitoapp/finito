@@ -10,6 +10,7 @@ import {
 } from "@payky/app-shared/activity-labels"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { paymentDocumentsQueries } from "@payky/app-shared/payment-documents"
+import { lineQuantity, nameWithQuantity } from "@payky/app-shared/unit-labels"
 import { useNow } from "@payky/app-shared/use-now"
 import type { EetDeliveryOutcome } from "@payky/core/integrations/eet/eet-client"
 import { claimedPaymentsByBillIdQuery } from "@payky/core/modules/bill/bill-coverage-queries"
@@ -23,7 +24,6 @@ import {
 import {
   deriveBillLineSummaryDiff,
   deriveBillSummaryTotal,
-  getBillLineSummaryUnitAmount,
 } from "@payky/core/modules/bill-line/bill-line-utils"
 import {
   type DeliverEetSaleError,
@@ -746,10 +746,10 @@ function PaymentDetailBillCard({
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{summary.name}</p>
                   <p className="text-xs text-muted-foreground">
-                    {summary.quantity} ×{" "}
+                    {lineQuantity(summary, t, locale)} ×{" "}
                     {formatMoney(
                       {
-                        value: getBillLineSummaryUnitAmount(summary),
+                        value: summary.unitAmount,
                         currency: summary.currency,
                       },
                       locale
@@ -844,9 +844,7 @@ function PaymentDetailBillCard({
                     key={summary.id}
                     className="flex w-full items-center justify-between gap-4"
                   >
-                    <span>
-                      − {summary.quantity} × {summary.name}
-                    </span>
+                    <span>− {nameWithQuantity(summary, t, locale)}</span>
                     <span>
                       {formatMoney(
                         {
@@ -863,9 +861,7 @@ function PaymentDetailBillCard({
                     key={summary.id}
                     className="flex w-full items-center justify-between gap-4"
                   >
-                    <span>
-                      + {summary.quantity} × {summary.name}
-                    </span>
+                    <span>+ {nameWithQuantity(summary, t, locale)}</span>
                     <span>
                       {formatMoney(
                         {

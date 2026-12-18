@@ -8,6 +8,17 @@ export const CatalogItemIdRaw = id("CatalogItem")
 export const CatalogItemId = standardSchemaToZod(CatalogItemIdRaw)
 export type CatalogItemId = typeof CatalogItemIdRaw.Output
 
+export const unitCodes = [
+  "KGM",
+  "TNE",
+  "LTR",
+  "MTR",
+  "MTK",
+  "MTQ",
+  "HUR",
+] as const
+export type UnitCode = (typeof unitCodes)[number]
+
 export type CategoryFilter = "all" | "uncategorized" | CatalogCategoryId
 
 /**

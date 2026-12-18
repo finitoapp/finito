@@ -66,6 +66,8 @@ This narrows `catalog/0001`, which keeps holding on every other account.
 - An account with no active rate cannot answer the question, which then
   says to add a rate in Settings first. Such an account sells no item
   without a rate until it has one.
+- Since `catalog/0020` a VAT payer is also asked for the rate of a price
+  typed as zero, whether the account issues documents or not.
 
 ## Enforced by
 

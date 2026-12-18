@@ -4,6 +4,7 @@ import { describe, expect, test } from "vitest"
 import {
   type CartLine,
   cartWriteDiscardAction,
+  discountAmount,
   invertLine,
   linesNeedDiscard,
 } from "./cart-lines.ts"
@@ -53,6 +54,12 @@ describe("linesNeedDiscard (access/0012)", () => {
     // Undoing a removed discount puts it back, an add below zero.
     expect(linesNeedDiscard([invertLine(line("remove", -50))])).toBe(true)
   })
+})
+
+test("the discount a batch adds leaves its goods out", () => {
+  expect(
+    discountAmount([line("add", 100), line("add", -50), line("add", -20)])
+  ).toBe(-70)
 })
 
 describe("cartWriteDiscardAction", () => {

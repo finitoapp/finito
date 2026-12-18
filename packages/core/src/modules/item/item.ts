@@ -18,6 +18,7 @@ export const item = {
   description: NonEmptyString255Schema.nullable(),
   currency: FiatCurrencySchema,
   unitAmount: IntegerSchema,
+  unit: NonEmptyString255Schema.nullable(),
   /**
    * Frozen at snapshot time — see `createItemIdFromSnapshot` in
    * `item-utils.ts`, which includes this field in the content hash so a

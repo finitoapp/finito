@@ -1,4 +1,4 @@
-import type { InferRow, SharedOwner } from "@evolu/common"
+import type { SharedOwner } from "@evolu/common"
 import { catalogCategoriesQuery } from "@payky/core/modules/catalog-category/catalog-category-queries"
 import { catalogItemsQuery } from "@payky/core/modules/catalog-item/catalog-item-queries"
 import type { CatalogItemId } from "@payky/core/modules/catalog-item/catalog-item-types"
@@ -46,10 +46,9 @@ import {
   type CatalogSection,
   catalogItemMatches,
   catalogSections,
+  type OfferableItem,
 } from "./catalog-sections.ts"
 import type { OfferDetail } from "./offer-line-dialog.tsx"
-
-type CatalogItemRow = InferRow<typeof catalogItemsQuery>
 
 /**
  * The catalog to build an offer from (offer/0012): searched by name, grouped
@@ -181,9 +180,7 @@ function CatalogGroups({
   if (sections.length === 0)
     return <EmptyState description={t("offers.picker.noItems")} />
 
-  const sectionName = (
-    section: CatalogSection<CatalogItemRow>
-  ): NonEmptyString255 =>
+  const sectionName = (section: CatalogSection): NonEmptyString255 =>
     section.name ?? NonEmptyString255Schema.parse(t("offers.catalog.other"))
 
   /**
@@ -192,7 +189,7 @@ function CatalogGroups({
    */
   const write = (
     name: NonEmptyString255,
-    catalogItems: ReadonlyArray<CatalogItemRow>,
+    catalogItems: ReadonlyArray<OfferableItem>,
     toTarget: boolean
   ) => {
     const ids = new Set(catalogItems.map((item) => item.id))
@@ -235,23 +232,21 @@ function CatalogGroups({
     })
   }
 
-  const addCategory = (section: CatalogSection<CatalogItemRow>) =>
+  const addCategory = (section: CatalogSection) =>
     write(
       sectionName(section),
       section.items.filter((item) => !inOffer.has(item.id)),
       false
     )
 
-  const addItem = (
-    section: CatalogSection<CatalogItemRow>,
-    item: CatalogItemRow
-  ) => write(sectionName(section), [item], true)
+  const addItem = (section: CatalogSection, item: OfferableItem) =>
+    write(sectionName(section), [item], true)
 
   const term = foldDiacritics(search.trim())
-  const matches = (item: CatalogItemRow) =>
-    term === "" || catalogItemMatches(item, term)
   const shown = sections.flatMap((section) => {
-    const sectionItems = section.items.filter(matches)
+    const sectionItems = section.items.filter(
+      (item) => term === "" || catalogItemMatches(item, term)
+    )
     return sectionItems.length === 0 ? [] : [{ section, sectionItems }]
   })
   if (shown.length === 0)

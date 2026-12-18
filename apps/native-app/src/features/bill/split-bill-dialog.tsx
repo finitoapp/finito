@@ -7,6 +7,7 @@ import {
   selectAllForSplit,
   setSplitQuantity,
 } from "@payky/app-shared/split-selection"
+import { lineQuantity } from "@payky/app-shared/unit-labels"
 import {
   type OpenBillRow,
   openBillsQuery,
@@ -48,11 +49,12 @@ import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
 import { hapticButtonPress } from "../../platform/haptics.ts"
 import { fontSize, fontWeight, radius } from "../../theme/tokens.ts"
+import { QuantityField } from "../shared/quantity-field.tsx"
 
 /**
  * Native counterpart of web's `SplitBillDialog`: pick how many units of each
  * line move to a new bill or an open one of the same currency, drawn as web's
- * dialog: the destination as an outline toggle group, the lines with round
+ * dialog: the destination as an outline toggle group, pieces with round
  * ghost −/+ steppers, and the selected count, total and buttons in the
  * footer. The whole card scrolls (web scrolls only the lines). The selection
  * lives in the mounted body, which exists only while open, so every opening
@@ -381,6 +383,7 @@ function SplitBillRow({
   readonly onChange: (quantity: number) => void
 }) {
   const { t } = useTranslation()
+  const locale = useLocale()
   const quantityPulse = useChangePulse(quantity)
   return (
     <XStack py={8} gap={8} items="center" justify="space-between">
@@ -398,57 +401,68 @@ function SplitBillRow({
           lineHeight={fontSize.xs}
           color="muted-foreground"
         >
-          {t("bill.split.availableCount", { value: summary.quantity })}
+          {t("bill.split.availableCount", {
+            value: lineQuantity(summary, t, locale),
+          })}
         </Text>
       </YStack>
-      <XStack
-        items="center"
-        gap={4}
-        rounded={radius.md}
-        bg="surface-raised"
-        p={4}
-      >
-        <Button
-          variant="ghost"
-          size="icon"
-          rounded={radius.full}
-          iconStart={Minus}
-          aria-label={t("bill.split.decrease.aria", {
-            name: summary.name,
-          })}
-          disabled={quantity === 0}
-          onPress={() => {
-            hapticButtonPress()
-            onChange(quantity - 1)
-          }}
+      {summary.unit === null ? (
+        <XStack
+          items="center"
+          gap={4}
+          rounded={radius.md}
+          bg="surface-raised"
+          p={4}
+        >
+          <Button
+            variant="ghost"
+            size="icon"
+            rounded={radius.full}
+            iconStart={Minus}
+            aria-label={t("bill.split.decrease.aria", {
+              name: summary.name,
+            })}
+            disabled={quantity === 0}
+            onPress={() => {
+              hapticButtonPress()
+              onChange(quantity - 1)
+            }}
+          />
+          <Animated.View style={quantityPulse}>
+            <Text
+              minW={24}
+              text="center"
+              fontSize={fontSize.sm}
+              lineHeight={fontSize.sm}
+              fontWeight={fontWeight.semibold}
+              fontVariant={["tabular-nums"]}
+            >
+              {quantity}
+            </Text>
+          </Animated.View>
+          <Button
+            variant="ghost"
+            size="icon"
+            rounded={radius.full}
+            iconStart={Plus}
+            aria-label={t("bill.split.increase.aria", {
+              name: summary.name,
+            })}
+            disabled={quantity >= summary.quantity}
+            onPress={() => {
+              hapticButtonPress()
+              onChange(quantity + 1)
+            }}
+          />
+        </XStack>
+      ) : (
+        <QuantityField
+          label={t("quantity.field.aria", { name: summary.name })}
+          quantity={quantity}
+          unit={summary.unit}
+          onChange={onChange}
         />
-        <Animated.View style={quantityPulse}>
-          <Text
-            minW={24}
-            text="center"
-            fontSize={fontSize.sm}
-            lineHeight={fontSize.sm}
-            fontWeight={fontWeight.semibold}
-            fontVariant={["tabular-nums"]}
-          >
-            {quantity}
-          </Text>
-        </Animated.View>
-        <Button
-          variant="ghost"
-          size="icon"
-          rounded={radius.full}
-          iconStart={Plus}
-          aria-label={t("bill.split.increase.aria", {
-            name: summary.name,
-          })}
-          disabled={quantity >= summary.quantity}
-          onPress={() => {
-            hapticButtonPress()
-            onChange(quantity + 1)
-          }}
-        />
-      </XStack>
+      )}
     </XStack>
   )
 }

@@ -49,6 +49,8 @@ export const keypadSaleLinesByPaymentIdQuery = cacheQuery(
           "paymentLine.id as id",
           "item.name as name",
           "item.currency as currency",
+          "item.unit as unit",
+          "item.unitAmount as unitAmount",
           "item.taxRateId as taxRateId",
           "paymentLine.quantity as quantity",
           "paymentLine.totalAmount as totalAmount",
@@ -61,10 +63,12 @@ export const keypadSaleLinesByPaymentIdQuery = cacheQuery(
         .where("paymentLine.totalAmount", "is not", null)
         .where("item.name", "is not", null)
         .where("item.currency", "is not", null)
+        .where("item.unitAmount", "is not", null)
         .orderBy("item.name")
         .$narrowType<{
           name: KyselyNotNull
           currency: KyselyNotNull
+          unitAmount: KyselyNotNull
           quantity: KyselyNotNull
           totalAmount: KyselyNotNull
         }>()

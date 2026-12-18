@@ -5,6 +5,7 @@ import type {
   FiatCurrency,
   Integer,
   NonEmptyString,
+  NonEmptyString255,
   PositiveNumber,
 } from "../shared/schema.ts"
 import type { TaxRateId } from "../tax-rate/tax-rate-types.ts"
@@ -19,6 +20,8 @@ export interface BillLineSummary {
   readonly name: NonEmptyString
   readonly description: NonEmptyString | null
   readonly currency: FiatCurrency
+  readonly unit: NonEmptyString255 | null
+  readonly unitAmount: Integer
   readonly quantity: PositiveNumber
   readonly totalAmount: Integer
   /** Frozen at the moment the underlying `item` snapshot was created. */

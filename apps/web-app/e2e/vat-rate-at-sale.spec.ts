@@ -19,6 +19,7 @@ import {
 
 const cake = "Domácí koláč"
 const espresso = "Espresso"
+const delivery = "Delivery"
 const reducedRate = "Reduced rate (12%)"
 const food = `${translate("en", "taxRatePrompt.generalItem.food")} (12%)`
 const nonAlcoholicDrinks = `${translate("en", "taxRatePrompt.generalItem.nonAlcoholicDrinks")} (12%)`
@@ -312,6 +313,43 @@ test("a VAT payer with documents off and a non-payer that issues documents are n
   await test.step("a non-payer that issues documents", async () => {
     await setUpDocuments(page, { vatPayer: false, switchOn: true })
     await addCakeUnasked()
+  })
+})
+
+test("a VAT payer with documents off is asked for the rate of a price typed as zero", async ({
+  page,
+}) => {
+  await seedOnboarding(page, "en", { fiatCurrency: "CZK" })
+  await addTaxRate(page, "en", { name: "Reduced rate", rate: "12" })
+  await addCatalogItem(page, "en", {
+    name: delivery,
+    price: "",
+    customPrice: true,
+  })
+  await setUpDocuments(page, { vatPayer: true, switchOn: false })
+  await gotoHome(page)
+  await startNewBill(page, "en")
+
+  const dialog = page.getByRole("dialog", { name: delivery })
+  const sellDeliveryAt = async (price: string) => {
+    await addBrick(page, delivery).click()
+    await dialog.getByRole("textbox").fill(price)
+    await dialog
+      .getByRole("button", {
+        name: translate("en", "bill.brick.quantity.confirm"),
+      })
+      .click()
+  }
+
+  await test.step("a typed 850 goes on the bill without a question", async () => {
+    await sellDeliveryAt("850")
+    await expect(itemsOnBill(page, 1)).toBeVisible()
+  })
+
+  await test.step("a typed 0 asks for the rate first", async () => {
+    await sellDeliveryAt("0")
+    await rateQuestion(page).getByRole("button", { name: reducedRate }).click()
+    await expect(itemsOnBill(page, 2)).toBeVisible()
   })
 })
 

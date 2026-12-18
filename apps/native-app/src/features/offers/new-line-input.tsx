@@ -1,4 +1,4 @@
-import type { InferRow, SharedOwner } from "@evolu/common"
+import type { SharedOwner } from "@evolu/common"
 import {
   createPriceCodec,
   priceErrorKey,
@@ -28,10 +28,8 @@ import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
 import { fontSize, fontWeight } from "../../theme/tokens.ts"
 import type { WriteQueue } from "../shared/use-write-queue.ts"
-import { suggestCatalogItems } from "./catalog-sections.ts"
+import { type OfferableItem, suggestCatalogItems } from "./catalog-sections.ts"
 import { CurrencyCode } from "./offer-line-dialog.tsx"
-
-type CatalogItemRow = InferRow<typeof catalogItemsQuery>
 
 type Focusable = { readonly focus: () => void } | null
 
@@ -106,7 +104,7 @@ export function NewLineInput({
     nameInput.current?.focus()
   }
 
-  const pick = (item: CatalogItemRow) => {
+  const pick = (item: OfferableItem) => {
     clearName()
     append([item])
   }

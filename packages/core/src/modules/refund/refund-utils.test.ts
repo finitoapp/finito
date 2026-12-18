@@ -369,6 +369,26 @@ describe("deriveRefundableLines", () => {
 })
 
 describe("calculateRefundLineAmount", () => {
+  test("gives back part of a weight and leaves the exact rest", () => {
+    const cement = {
+      ...threeCoffees,
+      quantity: PositiveNumber(25),
+      totalAmount: NonNegativeInteger(16_000),
+    }
+    const [whole] = deriveRefundableLines([cement], [])
+    if (whole === undefined) throw new Error("Expected a refundable line.")
+    expect(calculateRefundLineAmount(whole, 24.7)).toBe(15_808)
+
+    const refunded = {
+      paymentLineId: lineId,
+      quantity: PositiveNumber(24.7),
+      amount: NonNegativeInteger(15_808),
+    }
+    expect(deriveRefundableLines([cement], [refunded])).toMatchObject([
+      { remainingQuantity: 0.3, remainingAmount: 192 },
+    ])
+  })
+
   test("returns the rest of the line without a rounding remainder", () => {
     const [first] = deriveRefundableLines([threeCoffees], [])
     if (first === undefined) throw new Error("Expected a refundable line.")

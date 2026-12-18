@@ -3,6 +3,7 @@ import {
   billStatusLabelKey,
   paymentStatusLabelKey,
 } from "@payky/app-shared/activity-labels"
+import { lineQuantity } from "@payky/app-shared/unit-labels"
 import { useNow } from "@payky/app-shared/use-now"
 import { billByIdQuery } from "@payky/core/modules/bill/bill-queries"
 import { BillId } from "@payky/core/modules/bill/bill-types"
@@ -11,10 +12,7 @@ import {
   calculateTaxRecap,
   hasTaxableLines,
 } from "@payky/core/modules/bill-line/bill-line-tax-utils"
-import {
-  deriveBillSummaryTotal,
-  getBillLineSummaryUnitAmount,
-} from "@payky/core/modules/bill-line/bill-line-utils"
+import { deriveBillSummaryTotal } from "@payky/core/modules/bill-line/bill-line-utils"
 import { eetSalesByBillIdQuery } from "@payky/core/modules/eet/eet-queries"
 import { paymentsWithClaimsByBillIdQuery } from "@payky/core/modules/payment/payment-queries"
 import {
@@ -215,10 +213,10 @@ function BillDetailContent({ billId }: { readonly billId: BillId }) {
                       {summary.name}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {summary.quantity} ×{" "}
+                      {lineQuantity(summary, t, locale)} ×{" "}
                       {formatMoney(
                         {
-                          value: getBillLineSummaryUnitAmount(summary),
+                          value: summary.unitAmount,
                           currency: summary.currency,
                         },
                         locale

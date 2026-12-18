@@ -1,8 +1,12 @@
 import type { CatalogCategoryId } from "@payky/core/modules/catalog-category/catalog-category-types"
+import type { CatalogItemRow } from "@payky/core/modules/catalog-item/catalog-item"
 import type { CatalogItemId } from "@payky/core/modules/catalog-item/catalog-item-types"
-import { isDiscountPrice } from "@payky/core/modules/catalog-item/catalog-item-utils"
 import type { OfferLineSource } from "@payky/core/modules/offer/offer-actions"
-import type { NonEmptyString255 } from "@payky/core/modules/shared/schema"
+import { isOfferable } from "@payky/core/modules/offer/offer-utils"
+import type {
+  Integer,
+  NonEmptyString255,
+} from "@payky/core/modules/shared/schema"
 import { foldDiacritics } from "@payky/core/utils/sql-text-search"
 
 /** A catalog item as the offer editor offers it: a line's source, and its category. */
@@ -10,6 +14,12 @@ export interface OfferableItem extends OfferLineSource {
   readonly id: CatalogItemId
   readonly categoryId: CatalogCategoryId | null
 }
+
+export interface CatalogCandidate
+  extends Omit<OfferableItem, "unitAmount">,
+    Pick<CatalogItemRow, "unitAmount" | "unit" | "customPrice"> {}
+
+export type AtFixedPrice<Item> = Item & { readonly unitAmount: Integer }
 
 /** Whether an item's name or internal name holds `term`, already `foldDiacritics`ed. */
 export const catalogItemMatches = (
@@ -21,22 +31,21 @@ export const catalogItemMatches = (
 /**
  * The catalog items a dish typed in the editor may be (offer/0012): up to
  * `limit` whose name or internal name holds what is typed, case and
- * diacritics ignored, those whose name starts with it first, discounts
- * (catalog/0002) left out; none for nothing typed.
+ * diacritics ignored, those whose name starts with it first; none for
+ * nothing typed.
  */
 export const suggestCatalogItems = <
-  Item extends OfferableItem & { readonly internalName: string | null },
+  Item extends CatalogCandidate & { readonly internalName: string | null },
 >(
   items: ReadonlyArray<Item>,
   typed: string,
   limit = 5
-): ReadonlyArray<Item> => {
+): ReadonlyArray<AtFixedPrice<Item>> => {
   const term = foldDiacritics(typed.trim())
   if (term === "") return []
-  const matching = items.filter(
-    (item) =>
-      !isDiscountPrice(item.unitAmount) && catalogItemMatches(item, term)
-  )
+  const matching = items
+    .filter(isOfferable)
+    .filter((item) => catalogItemMatches(item, term))
   const leading = matching.filter((item) =>
     foldDiacritics(item.name).startsWith(term)
   )
@@ -60,16 +69,16 @@ export interface CatalogSection<Item extends OfferableItem = OfferableItem> {
 /**
  * The catalog grouped for a menu: the categories in their own order, each
  * with its items in theirs, the uncategorized (or of a deleted category)
- * last, empty groups and discounts (catalog/0002) left out.
+ * last, empty groups left out.
  */
-export const catalogSections = <Item extends OfferableItem>(
+export const catalogSections = <Item extends CatalogCandidate>(
   items: ReadonlyArray<Item>,
   categories: ReadonlyArray<{
     readonly id: CatalogCategoryId
     readonly name: NonEmptyString255
   }>
-): ReadonlyArray<CatalogSection<Item>> => {
-  const offerable = items.filter((item) => !isDiscountPrice(item.unitAmount))
+): ReadonlyArray<CatalogSection<AtFixedPrice<Item>>> => {
+  const offerable = items.filter(isOfferable)
   const known = new Set<CatalogItemId>()
   const grouped = categories.map((category) => {
     const inCategory = offerable.filter(

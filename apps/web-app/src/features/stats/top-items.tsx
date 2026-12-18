@@ -5,6 +5,10 @@ import {
   rankItems,
   type TopItemsMetric,
 } from "@payky/app-shared/stats-sections"
+import {
+  quantitiesWithUnits,
+  quantityWithUnit,
+} from "@payky/app-shared/unit-labels"
 import type { ItemSalesRow } from "@payky/core/modules/sales-stats/sales-stats-queries"
 import type { Currency } from "@payky/core/modules/shared/schema"
 import { useState } from "react"
@@ -110,13 +114,9 @@ function ItemList({
 
   return rows.map((row) => (
     <StatsBarRow
-      key={row.catalogItemId ?? row.itemId}
+      key={`${row.catalogItemId ?? row.itemId}:${row.unit}`}
       label={row.name}
-      detail={t("stats.items.quantity", {
-        quantity: row.quantity.toLocaleString(locale, {
-          maximumFractionDigits: 3,
-        }),
-      })}
+      detail={quantityWithUnit(row, t, locale)}
       value={money(row.amount, currency)}
       share={max === 0 ? 0 : row[metric] / max}
     />
@@ -138,11 +138,7 @@ function DiscountsRow({
   return (
     <StatsBarRow
       label={t("stats.items.discounts")}
-      detail={t("stats.items.quantity", {
-        quantity: discounts.quantity.toLocaleString(locale, {
-          maximumFractionDigits: 3,
-        }),
-      })}
+      detail={quantitiesWithUnits(discounts.quantities, t, locale)}
       value={money(discounts.amount, currency)}
       share={0}
     />

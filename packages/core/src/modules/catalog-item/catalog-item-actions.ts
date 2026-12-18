@@ -2,6 +2,7 @@ import {
   type InsertValues,
   type MutationOptions,
   ok,
+  type Result,
   sqliteTrue,
   type Task,
   type UpdateValues,
@@ -40,6 +41,7 @@ import type { CatalogItemId, StarterItem } from "./catalog-item-types.ts"
 import {
   type CatalogItemPricingError,
   validateCatalogItemPricing,
+  validateUnitQuantity,
 } from "./catalog-item-utils.ts"
 
 /** A catalog item that is not there, for whoever looked it up. */
@@ -64,6 +66,10 @@ const catalogItemInsertValues = (input: InsertValues<CatalogItem>) =>
     sku: input.sku,
     currency: input.currency,
     unitAmount: input.unitAmount,
+    unit: input.unit,
+    unitQuantity: input.unitQuantity,
+    customPrice: input.customPrice,
+    customUnitQuantity: input.customUnitQuantity,
     sortOrder: input.sortOrder,
     scanCode: input.scanCode,
     taxRateId: input.taxRateId,
@@ -71,13 +77,13 @@ const catalogItemInsertValues = (input: InsertValues<CatalogItem>) =>
     businessActivityId: input.businessActivityId,
   })
 
+interface AccountPricingRules {
+  readonly vatPayer: boolean
+  readonly asksForVatRates: boolean
+}
+
 const loadAccountPricingRules =
-  (): Task<
-    { readonly vatPayer: boolean; readonly asksForVatRates: boolean },
-    never,
-    EvoluDep
-  > =>
-  async (run) => {
+  (): Task<AccountPricingRules, never, EvoluDep> => async (run) => {
     const [[legalEntity], [settings]] = await Promise.all([
       run.deps.evolu.loadQuery(legalEntityQuery),
       run.deps.evolu.loadQuery(settingsQuery),
@@ -87,6 +93,27 @@ const loadAccountPricingRules =
       asksForVatRates: asksForVatRates(legalEntity, settings),
     })
   }
+
+type UnplacedCatalogItem = Omit<InsertValues<CatalogItem>, "sortOrder">
+
+const validateNewCatalogItem = (
+  input: UnplacedCatalogItem,
+  accountRules: AccountPricingRules
+): Result<void, CatalogItemPricingError> => {
+  const quantityResult = validateUnitQuantity({
+    unit: input.unit ?? null,
+    unitQuantity: input.unitQuantity ?? null,
+  })
+  if (!quantityResult.ok) return quantityResult
+
+  return validateCatalogItemPricing({
+    unitAmount: input.unitAmount ?? null,
+    customPrice: input.customPrice ?? null,
+    taxRateId: input.taxRateId ?? null,
+    ...accountRules,
+    originalUnitAmount: undefined,
+  })
+}
 
 /**
  * Refuses a price and VAT rate that break `validateCatalogItemPricing`, so the
@@ -98,13 +125,11 @@ export const createCatalogItem =
     input: InsertValues<CatalogItem>
   ): Task<CatalogItemId, CatalogItemPricingError, EvoluDep & EvoluOwnerDep> =>
   async (run) => {
-    const pricingResult = validateCatalogItemPricing({
-      unitAmount: input.unitAmount,
-      taxRateId: input.taxRateId ?? null,
-      ...(await run.ok(loadAccountPricingRules())),
-      originalUnitAmount: null,
-    })
-    if (!pricingResult.ok) return pricingResult
+    const validated = validateNewCatalogItem(
+      input,
+      await run.ok(loadAccountPricingRules())
+    )
+    if (!validated.ok) return validated
 
     const { evoluOwner } = run.deps
     const { id } = await runMutationWithCompletion((options) =>
@@ -122,9 +147,8 @@ export const createCatalogItem =
  * stored half it does not change included, and its stored price is the
  * `originalUnitAmount` whose sign the new price must keep (catalog/0002). So
  * giving a discount a VAT rate is refused as surely as turning it into an
- * item. One that touches neither is not judged at all: renaming a
- * zero-priced item saved before its account became a VAT payer is not the
- * moment to refuse it (catalog/0001).
+ * item. Renaming a zero-priced item saved before its account became a VAT
+ * payer is not the moment to refuse it (catalog/0001).
  */
 export const updateCatalogItem =
   (
@@ -135,7 +159,13 @@ export const updateCatalogItem =
     EvoluDep & EvoluOwnerDep
   > =>
   async (run) => {
-    if (input.unitAmount !== undefined || input.taxRateId !== undefined) {
+    const changesPricing =
+      input.unitAmount !== undefined ||
+      input.customPrice !== undefined ||
+      input.taxRateId !== undefined
+    const changesQuantity =
+      input.unit !== undefined || input.unitQuantity !== undefined
+    if (changesPricing || changesQuantity) {
       const [catalogItemRows, accountRules] = await Promise.all([
         run.deps.evolu.loadQuery(catalogItemByIdQuery(input.id)),
         run.ok(loadAccountPricingRules()),
@@ -146,15 +176,22 @@ export const updateCatalogItem =
       )
       if (!currentResult.ok) return currentResult
       const current = currentResult.value
+      const changed = { ...current, ...removeUndefinedValues(input) }
 
-      const pricingResult = validateCatalogItemPricing({
-        unitAmount: input.unitAmount ?? current.unitAmount,
-        taxRateId:
-          input.taxRateId === undefined ? current.taxRateId : input.taxRateId,
-        ...accountRules,
-        originalUnitAmount: current.unitAmount,
-      })
-      if (!pricingResult.ok) return pricingResult
+      if (changesQuantity) {
+        const quantityResult = validateUnitQuantity(changed)
+        if (!quantityResult.ok) return quantityResult
+      }
+      if (changesPricing) {
+        const pricingResult = validateCatalogItemPricing({
+          unitAmount: changed.unitAmount,
+          customPrice: changed.customPrice,
+          taxRateId: changed.taxRateId,
+          ...accountRules,
+          originalUnitAmount: current.unitAmount,
+        })
+        if (!pricingResult.ok) return pricingResult
+      }
     }
 
     const { evoluOwner } = run.deps
@@ -176,7 +213,7 @@ export const updateCatalogItem =
  */
 export const createCatalogItemAtEnd =
   (
-    input: Omit<InsertValues<CatalogItem>, "sortOrder">
+    input: UnplacedCatalogItem
   ): Task<CatalogItemId, CatalogItemPricingError, EvoluDep & EvoluOwnerDep> =>
   async (run) => {
     const [last] = await run.deps.evolu.loadQuery(lastCatalogItemSortOrderQuery)
@@ -203,7 +240,7 @@ export interface NewCatalogItem extends InsertValues<CatalogItem> {
  */
 export const planCatalogItemsAtEnd =
   (
-    inputs: ReadonlyArray<Omit<InsertValues<CatalogItem>, "sortOrder">>
+    inputs: ReadonlyArray<UnplacedCatalogItem>
   ): Task<ReadonlyArray<NewCatalogItem>, CatalogItemPricingError, EvoluDep> =>
   async (run) => {
     if (inputs.length === 0) return ok([])
@@ -213,13 +250,8 @@ export const planCatalogItemsAtEnd =
       run.ok(loadAccountPricingRules()),
     ])
     for (const input of inputs) {
-      const pricingResult = validateCatalogItemPricing({
-        unitAmount: input.unitAmount,
-        taxRateId: input.taxRateId ?? null,
-        ...accountRules,
-        originalUnitAmount: null,
-      })
-      if (!pricingResult.ok) return pricingResult
+      const validated = validateNewCatalogItem(input, accountRules)
+      if (!validated.ok) return validated
     }
 
     const firstSortOrder = getNextSortOrder(last)
@@ -258,7 +290,7 @@ export const upsertNewCatalogItems = (
  */
 export const createCatalogItemsAtEnd =
   (
-    inputs: ReadonlyArray<Omit<InsertValues<CatalogItem>, "sortOrder">>
+    inputs: ReadonlyArray<UnplacedCatalogItem>
   ): Task<
     ReadonlyArray<CatalogItemId>,
     CatalogItemPricingError,
