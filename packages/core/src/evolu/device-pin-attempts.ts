@@ -2,6 +2,7 @@ import {
   createIdFromString,
   type InferRow,
   type KyselyNotNull,
+  sqliteFalse,
   sqliteTrue,
 } from "@evolu/common"
 import {
@@ -51,6 +52,7 @@ export const pinAttemptBaseQuery = cacheQuery((accountId: DeviceAccountId) =>
       .selectFrom("pinAttemptBase")
       .select(["unblockToken", "baseCount"])
       .where("id", "=", pinAttemptBaseId(accountId))
+      .where("isDeleted", "is not", sqliteTrue)
   )
 )
 
@@ -122,6 +124,7 @@ export const removePinAttempts = async (
           id: pinAttemptBaseId(accountId),
           accountId,
           baseCount: NonNegativeInteger(0),
+          isDeleted: sqliteFalse,
         },
         options
       )
@@ -147,6 +150,7 @@ export const applyPinUnblockToken = (
         accountId,
         unblockToken: NonEmptyString255(token),
         baseCount: NonNegativeInteger(logLength),
+        isDeleted: sqliteFalse,
       },
       options
     )
