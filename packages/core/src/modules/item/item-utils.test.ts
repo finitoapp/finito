@@ -96,6 +96,7 @@ describe("a sale freezes the business activity (catalog/0017)", () => {
       taxRateId: null,
       libraryProductId: null,
       businessActivityId: shop,
+      keypadSortOrder: null,
     })
 
     expect(snapshot.businessActivityId).toBe(shop)

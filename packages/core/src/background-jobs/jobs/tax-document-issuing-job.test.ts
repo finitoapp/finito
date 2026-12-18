@@ -1250,13 +1250,20 @@ const threeLineKeypadSale = async (context: EetTestContext) => {
   const paymentId = await createTestPayment(context, {
     amount: 65_500,
     keypadLines: [
-      { name: "Jídlo", taxRateId: reduced, amount: PositiveInteger(45_000) },
       {
+        kind: "builtIn",
+        name: "Jídlo",
+        taxRateId: reduced,
+        amount: PositiveInteger(45_000),
+      },
+      {
+        kind: "builtIn",
         name: "Nealkoholické nápoje",
         taxRateId: reduced,
         amount: PositiveInteger(8_500),
       },
       {
+        kind: "builtIn",
         name: "Alkoholické nápoje",
         taxRateId: standard,
         amount: PositiveInteger(12_000),

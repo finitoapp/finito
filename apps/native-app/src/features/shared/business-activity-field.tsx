@@ -11,7 +11,7 @@ import { defaultBusinessActivityId } from "@payky/core/modules/business-activity
 import Pencil from "lucide-react-native/icons/pencil"
 import { useState } from "react"
 import { Text } from "tamagui"
-import { Button } from "../../../components/ui/button.tsx"
+import { Button } from "../../components/ui/button.tsx"
 import {
   Combobox,
   ComboboxContent,
@@ -20,16 +20,16 @@ import {
   ComboboxList,
   ComboboxTrigger,
   ComboboxValue,
-} from "../../../components/ui/combobox.tsx"
+} from "../../components/ui/combobox.tsx"
 import {
   Field,
   FieldDescription,
   FieldLabel,
-} from "../../../components/ui/field.tsx"
-import { useEvoluQuery } from "../../../hooks/use-evolu-query.ts"
-import { useFeatureEnabled } from "../../../hooks/use-feature-enabled.ts"
-import { useTranslation } from "../../../hooks/use-translation.ts"
-import { fontSize } from "../../../theme/tokens.ts"
+} from "../../components/ui/field.tsx"
+import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
+import { useFeatureEnabled } from "../../hooks/use-feature-enabled.ts"
+import { useTranslation } from "../../hooks/use-translation.ts"
+import { fontSize } from "../../theme/tokens.ts"
 import { BusinessActivityEditDialog } from "./business-activity-edit-dialog.tsx"
 
 interface FieldProps {

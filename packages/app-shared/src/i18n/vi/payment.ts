@@ -3,6 +3,8 @@ import type { enPayment } from "../en/payment.ts"
 export const viPayment = {
   "payment.create.billTotalNotPositive":
     "Tổng đơn này bằng 0 hoặc thấp hơn nên không có gì để thu.",
+  "payment.create.keypadTileStale":
+    "Một mục trên bàn phím số đã thay đổi. Hãy kiểm tra bàn phím số rồi thử lại.",
   "payment.create.error": "Không tạo được khoản thanh toán.",
   "payment.status.canceled": "Đã hủy",
   "payment.status.expired": "Đã hết hạn",

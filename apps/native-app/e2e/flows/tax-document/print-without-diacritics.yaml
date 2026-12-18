@@ -36,6 +36,7 @@ tags: [tax-document, receipt-printer]
     file: ../../subflows/enter-amount.yaml
     env:
       AMOUNT: "5.9"
+# A single built-in tile asks which tile it sold (payment/0041).
 - tapOn: '${output.re(output.t["home.pay"])} .*'
 - extendedWaitUntil:
     visible: ${output.t["taxRatePrompt.keypad.description"]}

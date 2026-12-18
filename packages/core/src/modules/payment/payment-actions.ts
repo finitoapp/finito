@@ -39,13 +39,24 @@ import { isPayableThroughAnyMethod } from "../bill/bill-utils.ts"
 import type { BillLineSummary } from "../bill-line/bill-line-summary.ts"
 import { deriveBillGoodsTotal } from "../bill-line/bill-line-utils.ts"
 import type { CashuOperationId } from "../cashu/cashu-types.ts"
+import { catalogItemByIdQuery } from "../catalog-item/catalog-item-queries.ts"
+import {
+  isKeypadTileEligible,
+  keypadTileKey,
+} from "../catalog-item/keypad-tile-utils.ts"
 import type { ClosingId } from "../closing/closing-types.ts"
 import type { DeviceId } from "../device/device-types.ts"
 import type { ItemRow } from "../item/item.ts"
 import { upsertItemSnapshot } from "../item/item-actions.ts"
-import { createStandaloneItemSnapshot } from "../item/item-utils.ts"
+import {
+  createCatalogItemSnapshot,
+  createStandaloneItemSnapshot,
+} from "../item/item-utils.ts"
 import { legalEntityQuery } from "../legal-entity/legal-entity-queries.ts"
-import { asksForVatRates } from "../legal-entity/legal-entity-utils.ts"
+import {
+  asksForVatRates,
+  isVatPayer,
+} from "../legal-entity/legal-entity-utils.ts"
 import {
   insertPaymentLineRows,
   snapshotBillLinesForPayment,
@@ -110,6 +121,7 @@ import {
   createCashReceivedBelowChargeError,
   createCashRegisterAccountNotFoundError,
   createIbanAccountNotFoundError,
+  createKeypadTileStaleError,
   createNoPayableMethodError,
   createPaymentAlreadyPaidError,
   createPaymentAttemptOpenError,
@@ -124,6 +136,7 @@ import {
   createSwitchioAttemptOtherDeviceError,
   createSwitchioAttemptUnresolvedError,
   createSwitchioRestoredResultUnmatchedError,
+  type KeypadTileStaleError,
   type MarkPaymentPaidCardError,
   type MarkPaymentPaidCashError,
   type MarkPaymentPaidIbanError,
@@ -285,6 +298,18 @@ const loadPaymentMethodsOffered =
     )
   }
 
+interface KeypadSaleLine {
+  readonly item: ItemRow
+  readonly type: "catalogItem" | "manualAmount"
+}
+
+/**
+ * What a keypad sale's lines sell (payment/0041). A built-in line is a
+ * general item of a VAT payer; a non-payer's built-in sale keeps no line. A
+ * catalog item's line sells it at the amount typed, so it freezes the
+ * item's rate and business activity, and is refused when the item is gone
+ * or can no longer be a tile.
+ */
 const loadItemsOfKeypadSale =
   ({
     currency,
@@ -292,26 +317,71 @@ const loadItemsOfKeypadSale =
   }: {
     readonly currency: FiatCurrency
     readonly keypadLines: ReadonlyArray<KeypadLine>
-  }): Task<ReadonlyArray<ItemRow>, never, EvoluDep> =>
+  }): Task<ReadonlyArray<KeypadSaleLine>, KeypadTileStaleError, EvoluDep> =>
   async (run) => {
     if (keypadLines.length === 0) return ok([])
-    const [[legalEntity], [settings]] = await Promise.all([
+    const [[legalEntity], [settings], catalogItemRows] = await Promise.all([
       run.deps.evolu.loadQuery(legalEntityQuery),
       run.deps.evolu.loadQuery(settingsQuery),
+      Promise.all(
+        keypadLines.flatMap((line) =>
+          line.kind === "catalogItem"
+            ? [
+                run.deps.evolu.loadQuery(
+                  catalogItemByIdQuery(line.catalogItemId)
+                ),
+              ]
+            : []
+        )
+      ),
     ])
-    if (!asksForVatRates(legalEntity, settings)) return ok([])
-    return ok(
-      keypadLines.map((line) =>
-        createStandaloneItemSnapshot({
-          catalogItemId: null,
-          name: NonEmptyString255(line.name),
-          description: null,
-          currency,
-          unitAmount: line.amount,
-          taxRateId: line.taxRateId,
+    const catalogItems = catalogItemRows.flat()
+    if (
+      !isVatPayer(legalEntity) &&
+      keypadLines.some((line) => line.kind === "builtIn")
+    ) {
+      return ok([])
+    }
+    const asksForRates = asksForVatRates(legalEntity, settings)
+    const lines: KeypadSaleLine[] = []
+    for (const line of keypadLines) {
+      if (line.kind === "builtIn") {
+        lines.push({
+          type: "manualAmount",
+          item: createStandaloneItemSnapshot({
+            catalogItemId: null,
+            name: NonEmptyString255(line.name),
+            description: null,
+            currency,
+            unitAmount: line.amount,
+            taxRateId: line.taxRateId,
+          }),
         })
+        continue
+      }
+      const catalogItem = catalogItems.find(
+        (item) => item.id === line.catalogItemId
       )
-    )
+      if (
+        catalogItem === undefined ||
+        !isKeypadTileEligible(catalogItem, {
+          asksForVatRates: asksForRates,
+          currency,
+        })
+      ) {
+        return err(
+          createKeypadTileStaleError({ catalogItemId: line.catalogItemId })
+        )
+      }
+      lines.push({
+        type: "catalogItem",
+        item: createCatalogItemSnapshot({
+          ...catalogItem,
+          unitAmount: line.amount,
+        }),
+      })
+    }
+    return ok(lines)
   }
 
 export const createPayment =
@@ -334,8 +404,8 @@ export const createPayment =
      */
     readonly cardTerminalLinked?: boolean
     /**
-     * What a keypad sale sold, one line per general item (payment/0040). The
-     * lines add up to the payment's goods; a payment of a bill takes none.
+     * What a keypad sale sold, one line per tile (payment/0041). The lines
+     * add up to the payment's goods; a payment of a bill takes none.
      */
     readonly keypadLines?: ReadonlyArray<KeypadLine>
   }): Task<PaymentId, CreatePaymentError, PaymentNumberDeps & DateDep> =>
@@ -359,21 +429,20 @@ export const createPayment =
     // freezes the same read the guard just accepted.
     const billId = input.billId ?? null
     const paymentGoodsTotal = Integer(calculatePaymentBaseAmount(input))
-    // A caller's bug, not a domain failure. One line per general item: two
-    // of the same one and amount would share an item and a payment line,
-    // losing an amount.
+    // A caller's bug, not a domain failure. One line per tile: two of the
+    // same one and amount would share an item and a payment line, losing an
+    // amount.
     if (
       keypadLines.length > 0 &&
       (keypadLines.reduce((sum, line) => sum + line.amount, 0) !==
         paymentGoodsTotal ||
-        new Set(keypadLines.map((line) => `${line.taxRateId} ${line.name}`))
-          .size !== keypadLines.length)
+        new Set(keypadLines.map(keypadTileKey)).size !== keypadLines.length)
     ) {
       throw new Error(
-        "Keypad lines must be distinct general items adding up to the payment's goods."
+        "Keypad lines must be distinct tiles adding up to the payment's goods."
       )
     }
-    const [openResult, methodsResult, itemsOfKeypadSale] = await Promise.all([
+    const [openResult, methodsResult, keypadSaleResult] = await Promise.all([
       billId === null ? null : run(requireBillAcceptingPayment(billId)),
       run(
         loadPaymentMethodsOffered({
@@ -385,13 +454,13 @@ export const createPayment =
         })
       ),
       billId === null
-        ? run.ok(
-            loadItemsOfKeypadSale({ currency: input.currency, keypadLines })
-          )
-        : [],
+        ? run(loadItemsOfKeypadSale({ currency: input.currency, keypadLines }))
+        : ok([]),
     ])
     if (openResult !== null && !openResult.ok) return openResult
     if (!methodsResult.ok) return methodsResult
+    if (!keypadSaleResult.ok) return keypadSaleResult
+    const keypadSaleLines = keypadSaleResult.value
     const billLineSnapshot: ReadonlyArray<BillLineSummary> | null =
       openResult === null ? null : openResult.value.items
 
@@ -486,8 +555,8 @@ export const createPayment =
               )
             }
 
-            if (itemsOfKeypadSale.length > 0) {
-              for (const item of itemsOfKeypadSale) {
+            if (keypadSaleLines.length > 0) {
+              for (const { item } of keypadSaleLines) {
                 upsertItemSnapshot(run.deps.evolu, item, {
                   ...options,
                   owner: evoluOwner,
@@ -495,12 +564,12 @@ export const createPayment =
               }
               insertPaymentLineRows(
                 run.deps.evolu,
-                itemsOfKeypadSale.map((item) => ({
+                keypadSaleLines.map(({ item, type }) => ({
                   paymentId: id,
                   billId: null,
-                  catalogItemId: null,
+                  catalogItemId: item.catalogItemId,
                   itemId: item.id,
-                  type: "manualAmount",
+                  type,
                   quantity: PositiveNumber(1),
                   totalAmount: item.unitAmount,
                   discountShare: null,

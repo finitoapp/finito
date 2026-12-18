@@ -1,9 +1,9 @@
-import { type KyselyNotNull, sqliteTrue } from "@evolu/common"
-import type { ExpressionBuilder, Kysely } from "kysely"
+import { type KyselyNotNull, kyselySql, sqliteTrue } from "@evolu/common"
+import type { ExpressionBuilder, Kysely, SqlBool } from "kysely"
 
 import { createQuery } from "../../evolu/schema.ts"
 import { buildDiacriticInsensitiveSearchCondition } from "../../utils/sql-text-search.ts"
-import { cacheQuery } from "../shared/evolu-utils.ts"
+import { cacheQuery, sqlIdsIn } from "../shared/evolu-utils.ts"
 import type { FiatCurrency } from "../shared/schema.ts"
 import type { CatalogItemId, CategoryFilter } from "./catalog-item-types.ts"
 
@@ -47,6 +47,7 @@ export const catalogItemByIdQuery = cacheQuery((idValue: CatalogItemId) =>
         "catalogItem.scanCode",
         "catalogItem.taxRateId",
         "catalogItem.libraryProductId",
+        "catalogItem.keypadSortOrder",
         eb
           .case()
           .when("businessActivity.id", "is", null)
@@ -82,6 +83,44 @@ export const catalogItemsQuery = createQuery((db) =>
       sortOrder: KyselyNotNull
     }>()
     .orderBy("sortOrder", "asc")
+)
+
+/**
+ * The catalog items on the keypad (payment/0041) in the keypad's order,
+ * eligible or not: `keypadTiles` judges them. Served by the
+ * `catalogItem_keypadSortOrder` index.
+ */
+export const keypadTileItemsQuery = createQuery((db) =>
+  db
+    .selectFrom("catalogItem")
+    .selectAll()
+    .where("keypadSortOrder", "is not", null)
+    .where("name", "is not", null)
+    .where("currency", "is not", null)
+    .where("sortOrder", "is not", null)
+    .where("isDeleted", "is", null)
+    .$narrowType<{
+      keypadSortOrder: KyselyNotNull
+      name: KyselyNotNull
+      currency: KyselyNotNull
+      sortOrder: KyselyNotNull
+    }>()
+    .orderBy("keypadSortOrder", "asc")
+    .orderBy("sortOrder", "asc")
+)
+
+/**
+ * Which of these ids have a row, a deleted one included: the deterministic
+ * ids of keypad tiles (`keypadTileCatalogItemId`) are written once.
+ */
+export const catalogItemRowIdsQuery = cacheQuery(
+  (ids: ReadonlyArray<CatalogItemId>) =>
+    createQuery((db) =>
+      db
+        .selectFrom("catalogItem")
+        .select(["id", "isDeleted"])
+        .where(kyselySql<SqlBool>`"id" in ${sqlIdsIn(ids)}`)
+    )
 )
 
 /**

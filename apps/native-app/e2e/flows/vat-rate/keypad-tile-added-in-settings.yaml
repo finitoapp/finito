@@ -1,0 +1,79 @@
+# payment/0041: Settings › Home screen › Keypad tiles lists the built-in
+# tiles as rows, the first tile added copies them into items, an added tile
+# is a key on the keypad, and a tile's sheet deletes it.
+appId: ${APP_ID}
+tags: [vat-rate]
+---
+- runFlow:
+    file: ../../subflows/seed-onboarding.yaml
+    env:
+      QUERY: fiatCurrency=CZK
+- runFlow:
+    file: ../../subflows/add-tax-rate.yaml
+    env:
+      NAME: Standard rate
+      RATE: "21"
+- runFlow:
+    file: ../../subflows/e2e-action.yaml
+    env:
+      ACTION: setUpDocuments
+      QUERY: vatPayer=true&switchOn=true
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: settings/home-screen
+      TEXT: ${output.t["settings.keypadTiles.title"]}
+- tapOn: ${output.t["settings.keypadTiles.title"]}
+- extendedWaitUntil:
+    visible: ${output.t["taxRatePrompt.generalItem.alcoholicDrinks"]}
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/add-keypad-tile.yaml
+    env:
+      NAME: Káva s sebou
+      TAX_RATE: '${output.tv("home.saleLines.rate", { rate: "21" })}'
+# The built-in tile is a catalog item now, under the name its documents
+# print.
+- extendedWaitUntil:
+    visible: Alkoholické nápoje
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: ""
+      TEXT: ${output.t["home.saleLines.hint.typeAmount"]}
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: 'Káva s sebou, ${output.tv("home.saleLines.rate", { rate: "21" })}'
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: settings/home-screen
+      TEXT: ${output.t["settings.keypadTiles.title"]}
+- tapOn: ${output.t["settings.keypadTiles.title"]}
+- extendedWaitUntil:
+    visible: ${output.t["settings.keypadTiles.description"]}
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: Káva s sebou
+- extendedWaitUntil:
+    visible: ${output.t["settings.keypadTiles.edit.title"]}
+    timeout: 10000
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.keypadTiles.delete"]}
+- extendedWaitUntil:
+    visible: ${output.t["settings.keypadTiles.delete.confirm.description"]}
+    timeout: 10000
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.keypadTiles.delete.confirm.confirm"]}
+- extendedWaitUntil:
+    notVisible: Káva s sebou
+    timeout: 10000
+- assertVisible: Alkoholické nápoje

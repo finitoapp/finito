@@ -103,6 +103,8 @@ carries must mean something sensible when nobody wrote it.
   rename or delete and an offline add of the same name at once.
 - The accountant's export resolves the names when it is made; closing/0012
   says how it splits the documents.
+- Since payment/0041 a keypad tile that is a catalog item sells under that
+  item's business activity; a built-in tile's line is still the default's.
 
 ## Enforced by
 

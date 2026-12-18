@@ -83,8 +83,9 @@ assertions.
   in cash and returns home; `read-ids` is web's `new URL(page.url())` for
   ids: the newest bill's and payment's ids as `output.billId` and
   `output.paymentId` (it leaves the app on the bridge page, so `goto` next);
-  `add-tax-rate` is `addTaxRate`; `add-general-item` (`RATE`, `NAME`) adds a
-  general item on its screen (payment/0040); `park-cart` is tables-overview's
+  `add-tax-rate` is `addTaxRate`; `add-keypad-tile` (`NAME`, `TAX_RATE`, the rate
+  option's label, "21%") adds a tile through the tiles screen's sheet
+  (payment/0041); `park-cart` is tables-overview's
   `parkCart`; `merge-scenario` is bill-split's `setupMergeScenario`;
   `to-tip-step` enters 5.9 and opens the tip step; `mark-cash-paid` is
   `markCashPaid`; `collision-bill` is `startCollisionBill` (a $5 bill

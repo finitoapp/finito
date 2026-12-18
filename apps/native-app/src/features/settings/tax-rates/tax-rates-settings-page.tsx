@@ -9,7 +9,6 @@ import { setKeypadTaxRate } from "@payky/core/modules/app-settings/app-settings-
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
 import { isVatPayer } from "@payky/core/modules/legal-entity/legal-entity-utils"
-import { offeredGeneralItems } from "@payky/core/modules/tax-document/tax-document-line-utils"
 import type { TaxRateRow } from "@payky/core/modules/tax-rate/tax-rate"
 import {
   activateTaxRate,
@@ -32,7 +31,6 @@ import Percent from "lucide-react-native/icons/percent"
 import Plus from "lucide-react-native/icons/plus"
 import Star from "lucide-react-native/icons/star"
 import { type ComponentProps, useState } from "react"
-import { Text, YStack } from "tamagui"
 import { z } from "zod"
 import { EmptyState } from "../../../components/empty-state.tsx"
 import { FadeHeader } from "../../../components/fade-header.tsx"
@@ -61,7 +59,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../../components/ui/select.tsx"
-import { VerticalNav } from "../../../components/vertical-nav.tsx"
 import { useConfirm } from "../../../hooks/use-confirm.ts"
 import {
   useEvoluQuery,
@@ -70,7 +67,6 @@ import {
 import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
-import { fontSize, fontWeight } from "../../../theme/tokens.ts"
 
 const keypadTaxRateCodec = optionalIdCodec<TaxRateId>()
 
@@ -122,10 +118,6 @@ export function TaxRatesSettingsPage() {
       </Section>
 
       {isVatPayer(legalEntity) && <KeypadTaxRateCard taxRates={taxRates} />}
-
-      {isVatPayer(legalEntity) && (
-        <GeneralItemsLink taxRates={activeTaxRates} />
-      )}
 
       <NewTaxRateForm />
 
@@ -361,60 +353,6 @@ function KeypadTaxRateCard({
         </CardContent>
       </Card>
     </Section>
-  )
-}
-
-/**
- * Finito only: a VAT payer's general items (payment/0040) as one row, their
- * count and names as the keypad shows them, opening their own screen. Web
- * edits them here, as comma-separated names per rate.
- */
-function GeneralItemsLink({
-  taxRates,
-}: {
-  readonly taxRates: ReadonlyArray<TaxRateRow>
-}) {
-  const { t } = useTranslation()
-  const names = offeredGeneralItems(taxRates).map((item) =>
-    item.key === undefined
-      ? item.name
-      : t(`taxRatePrompt.generalItem.${item.key}`)
-  )
-  const title = t("settings.generalItems.title")
-
-  return (
-    <VerticalNav
-      title={t("settings.taxRates.generalItems.title")}
-      items={[
-        {
-          kind: "link",
-          href: "/settings/general-items",
-          accessibilityLabel: title,
-          label: (
-            <YStack gap={4}>
-              <Text
-                fontSize={fontSize.sm}
-                lineHeight={fontSize.sm}
-                fontWeight={fontWeight.medium}
-              >
-                {title}
-              </Text>
-              {names.length === 0 ? null : (
-                <Text
-                  fontSize={fontSize.xs}
-                  lineHeight={fontSize.xs}
-                  color="muted-foreground"
-                  numberOfLines={2}
-                >
-                  {names.join(", ")}
-                </Text>
-              )}
-            </YStack>
-          ),
-          value: String(names.length),
-        },
-      ]}
-    />
   )
 }
 

@@ -22,6 +22,7 @@ import type {
   BillStatusNotAllowedError,
   BillTotalNotPositiveError,
 } from "../bill/bill-guards.ts"
+import type { CatalogItemId } from "../catalog-item/catalog-item-types.ts"
 import type { QerkoPluginNotPairedError } from "../qerko-plugin/qerko-plugin-actions.ts"
 import type {
   FiatCurrency,
@@ -51,11 +52,22 @@ export const createNoPayableMethodError = defineError("NoPayableMethod")<{
 }>()
 export type NoPayableMethodError = ReturnType<typeof createNoPayableMethodError>
 
+/**
+ * A keypad sale's line of a catalog item that is gone or can no longer be a
+ * tile (`isKeypadTileEligible`, payment/0041): another device deleted it or
+ * gave it a price, a quantity or a unit since the keypad read it.
+ */
+export const createKeypadTileStaleError = defineError("KeypadTileStale")<{
+  readonly catalogItemId: CatalogItemId
+}>()
+export type KeypadTileStaleError = ReturnType<typeof createKeypadTileStaleError>
+
 export type CreatePaymentError =
   | BillNotFoundError
   | BillStatusNotAllowedError
   | BillTotalNotPositiveError
   | NoPayableMethodError
+  | KeypadTileStaleError
 
 export const createPaymentNotFoundError = defineError("PaymentNotFound")<{
   readonly id: PaymentId

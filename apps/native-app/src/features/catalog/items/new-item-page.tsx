@@ -58,13 +58,13 @@ import { useHardwareScanner } from "../../../hooks/use-hardware-scanner.ts"
 import { useIsConfirmOpen } from "../../../hooks/use-is-confirm-open.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
+import { BusinessActivityField } from "../../shared/business-activity-field.tsx"
 import { CategoryCombobox } from "../../shared/category-combobox.tsx"
 import { DiscountSwitchField } from "../../shared/discount-switch-field.tsx"
 import { ItemLibraryPicture } from "../../shared/item-library-picture.tsx"
 import { LibraryNameField } from "../../shared/library-name-field.tsx"
 import { useCatalogItemOptions } from "../../shared/use-catalog-item-options.ts"
 import { useLibraryItemFields } from "../../shared/use-library-product-prefill.ts"
-import { BusinessActivityField } from "./business-activity-field.tsx"
 import {
   CURRENCY_SELECT_WIDTH,
   ItemFormRow,

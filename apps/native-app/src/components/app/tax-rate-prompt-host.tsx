@@ -4,7 +4,6 @@ import {
   type TaxRatePrompt,
   taxRatePromptQueueAtom,
 } from "@payky/app-shared/tax-rate-prompt"
-import { offeredGeneralItems } from "@payky/core/modules/tax-document/tax-document-line-utils"
 import { activeTaxRatesQuery } from "@payky/core/modules/tax-rate/tax-rate-queries"
 import { formatTaxRateLabel } from "@payky/core/modules/tax-rate/tax-rate-utils"
 import { usePathname } from "expo-router"
@@ -13,6 +12,7 @@ import { Suspense, useEffect } from "react"
 import { YStack } from "tamagui"
 import { evoluCounterAtom } from "../../atoms/evolu-counter.ts"
 import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
+import { useKeypadTileLabel } from "../../hooks/use-keypad-tiles.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
 import {
   AlertDialog,
@@ -53,7 +53,7 @@ export function TaxRatePromptHost() {
           </AlertDialogHeader>
           <Suspense fallback={null}>
             <TaxRateChoices
-              asksGeneralItem={asked.asksGeneralItem}
+              keypadTiles={asked.keypadTiles}
               onChoose={answerAsked}
             />
           </Suspense>
@@ -63,31 +63,37 @@ export function TaxRatePromptHost() {
   )
 }
 
+/**
+ * The rates to choose from, or the keypad's tiles the caller passed
+ * (payment/0041): a tile by its name, with its rate where it has one.
+ */
 function TaxRateChoices({
-  asksGeneralItem,
+  keypadTiles,
   onChoose,
-}: Pick<TaxRatePrompt, "asksGeneralItem"> & {
+}: Pick<TaxRatePrompt, "keypadTiles"> & {
   readonly onChoose: TaxRatePrompt["resolve"]
 }) {
   const { t } = useTranslation()
   const { data: taxRates } = useEvoluQuery(activeTaxRatesQuery)
-  const choices = asksGeneralItem
-    ? offeredGeneralItems(taxRates).map((item, index) => ({
-        key: index,
-        label: formatTaxRateLabel({
-          name:
-            item.key === undefined
-              ? item.name
-              : t(`taxRatePrompt.generalItem.${item.key}`),
-          rate: item.rate,
-        }),
-        choose: () => onChoose(null, item),
-      }))
-    : taxRates.map((taxRate) => ({
-        key: taxRate.id,
-        label: formatTaxRateLabel(taxRate),
-        choose: () => onChoose(taxRate.id),
-      }))
+  const tileLabel = useKeypadTileLabel()
+  const choices =
+    keypadTiles !== undefined
+      ? keypadTiles.map((tile, index) => {
+          const { name, percentage } = tileLabel(tile)
+          return {
+            key: index,
+            label:
+              percentage === null
+                ? name
+                : formatTaxRateLabel({ name, rate: percentage }),
+            choose: () => onChoose(null, tile),
+          }
+        })
+      : taxRates.map((taxRate) => ({
+          key: taxRate.id,
+          label: formatTaxRateLabel(taxRate),
+          choose: () => onChoose(taxRate.id),
+        }))
 
   return (
     <YStack gap={8}>

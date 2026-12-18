@@ -221,7 +221,7 @@ export const routeAccess = {
   "/settings/receipts/premises": "settings",
   // Like web's `_terminal/settings/tax-rates` (access/0002: `settings`).
   "/settings/tax-rates": "settings",
-  // Finito only, no web route: a VAT payer's general items, reached from the tax rates (payment/0040), the same gate.
+  // Finito only, no web route: the keypad tiles, reached from Settings › Sales (payment/0041), the same gate.
   "/settings/general-items": "settings",
   // Like web's `_terminal/settings/tips` (access/0002: `settings`).
   "/settings/tips": "settings",

@@ -71,7 +71,13 @@ export function useCreateTerminalPayment() {
             canceledAt: null,
             keypadLines:
               billId === null && generalItem !== null && goods > 0
-                ? [{ ...generalItem, amount: PositiveInteger(goods) }]
+                ? [
+                    {
+                      kind: "builtIn",
+                      ...generalItem,
+                      amount: PositiveInteger(goods),
+                    },
+                  ]
                 : [],
             cardTerminalLinked: isCardTerminalLinked(),
           })

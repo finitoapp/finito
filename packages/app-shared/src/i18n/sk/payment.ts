@@ -3,6 +3,8 @@ import type { enPayment } from "../en/payment.ts"
 export const skPayment = {
   "payment.create.billTotalNotPositive":
     "Účet vychádza na nulu alebo pod ňu, nie je čo zaplatiť.",
+  "payment.create.keypadTileStale":
+    "Položka na numpade sa medzitým zmenila. Skontrolujte numpad a skúste to znova.",
   "payment.create.error": "Platbu sa nepodarilo vytvoriť.",
   "payment.status.canceled": "Zrušené",
   "payment.status.expired": "Vypršalo",

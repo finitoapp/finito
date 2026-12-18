@@ -47,6 +47,11 @@ export const catalogItem = {
    * meaning has one value. Copied into the `item` snapshot at sale.
    */
   businessActivityId: BusinessActivityId.nullable(),
+  /**
+   * The item's place among the keypad's tiles (payment/0041); `null` keeps it
+   * off the keypad. Any live tile hides the built-in ones.
+   */
+  keypadSortOrder: NonNegativeIntegerSchema.nullable(),
 } as const
 
 /**
@@ -58,6 +63,10 @@ export const catalogItem = {
  */
 export const catalogItemIndexes = ((create) => [
   create("catalogItem_sortOrder").on("catalogItem").column("sortOrder"),
+  // The keypad reads its few tiles out of the whole catalog at every start.
+  create("catalogItem_keypadSortOrder")
+    .on("catalogItem")
+    .column("keypadSortOrder"),
 ]) satisfies IndexesConfig
 
 export type CatalogItem = typeof catalogItem
