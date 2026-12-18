@@ -97,11 +97,6 @@ export const accountTransactionAmountByIdQuery = cacheQuery(
 )
 
 /**
- * Which transactions a list shows: one account's or every account's, and
- * all of them or only the incoming money no payment claims (`unclaimed`,
- * navigation/0020), what Activity's Transactions tab pairs by hand.
- */
-/**
  * What Activity's Transactions tab narrows its list to (navigation/0020):
  * every movement, the unpaired ones (`isUnpaired`), or the money in or out.
  */
