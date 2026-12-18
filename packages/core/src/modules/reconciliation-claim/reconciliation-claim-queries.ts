@@ -221,10 +221,11 @@ export const ibanReconciliationCandidateByAccountTransactionIdQuery =
   )
 
 /**
- * Which of `accountTransactionIds` some unclaimed payment matches — one query
- * for a whole sync window's unclaimed transfers, so a sync asks
- * `reconcileAccountTransaction` (and its five reads) only about the few that
- * can actually be claimed, instead of about every one of them.
+ * Which of `accountTransactionIds` some payment matches, paid or not
+ * (payment/0007) — one query for a whole sync window's unclaimed transfers,
+ * so a sync asks `reconcileAccountTransaction` (and its five reads) only
+ * about the few that can actually be claimed, instead of about every one of
+ * them.
  */
 export const ibanTransactionsWithReconciliationCandidateQuery = cacheQuery(
   (accountTransactionIds: ReadonlyArray<AccountTransactionId>) =>
