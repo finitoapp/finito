@@ -1,5 +1,5 @@
 diff --git a/dist/cjs/createAnimations.native.cjs b/dist/cjs/createAnimations.native.cjs
-index 71d8c696e1f08bf781e68eb5f9639a2f51379176..13408549397e9a30cd9de03e2eb61878d0ab9382 100644
+index 71d8c696e1f08bf781e68eb5f9639a2f51379176..56f2fac9ef76832798c277e8797c02fd366c63ef 100644
 --- a/dist/cjs/createAnimations.native.cjs
 +++ b/dist/cjs/createAnimations.native.cjs
 @@ -65,14 +65,12 @@ var colorStyleKey = {
@@ -23,8 +23,20 @@ index 71d8c696e1f08bf781e68eb5f9639a2f51379176..13408549397e9a30cd9de03e2eb61878
  var textMetricStyleKey = {
  	fontSize: true,
  	lineHeight: true
+@@ -107,11 +105,6 @@ var costlyToAnimateStyleKey = {
+ 	borderTopRightRadius: true,
+ 	borderBottomLeftRadius: true,
+ 	borderBottomRightRadius: true,
+-	borderWidth: true,
+-	borderLeftWidth: true,
+-	borderRightWidth: true,
+-	borderTopWidth: true,
+-	borderBottomWidth: true,
+ 	...colorStyleKey
+ };
+ var AnimatedView = import_react_native.Animated.View;
 diff --git a/dist/cjs/createAnimations.native.js b/dist/cjs/createAnimations.native.js
-index 3827a02fd2784d7c6aadb9442645bc0d7eb69439..c3e60d3ff1f9a61e3462303b0faff9b6e10b567f 100644
+index 3827a02fd2784d7c6aadb9442645bc0d7eb69439..0053a9a604b726790f8c84b7f2376546393373f3 100644
 --- a/dist/cjs/createAnimations.native.js
 +++ b/dist/cjs/createAnimations.native.js
 @@ -65,14 +65,12 @@ var colorStyleKey = {
@@ -48,8 +60,20 @@ index 3827a02fd2784d7c6aadb9442645bc0d7eb69439..c3e60d3ff1f9a61e3462303b0faff9b6
  var textMetricStyleKey = {
  	fontSize: true,
  	lineHeight: true
+@@ -107,11 +105,6 @@ var costlyToAnimateStyleKey = {
+ 	borderTopRightRadius: true,
+ 	borderBottomLeftRadius: true,
+ 	borderBottomRightRadius: true,
+-	borderWidth: true,
+-	borderLeftWidth: true,
+-	borderRightWidth: true,
+-	borderTopWidth: true,
+-	borderBottomWidth: true,
+ 	...colorStyleKey
+ };
+ var AnimatedView = import_react_native.Animated.View;
 diff --git a/dist/esm/createAnimations.native.js b/dist/esm/createAnimations.native.js
-index bddab59aee0edddd5b0ed1c0dc822fd633a6ce3d..8d833e74ba6bc353cb870b7310b00f50b89f932f 100644
+index bddab59aee0edddd5b0ed1c0dc822fd633a6ce3d..484964c325aeef29128198ab20c889cac94ff7ff 100644
 --- a/dist/esm/createAnimations.native.js
 +++ b/dist/esm/createAnimations.native.js
 @@ -27,14 +27,12 @@ var colorStyleKey = {
@@ -73,8 +97,20 @@ index bddab59aee0edddd5b0ed1c0dc822fd633a6ce3d..8d833e74ba6bc353cb870b7310b00f50
  var textMetricStyleKey = {
  	fontSize: true,
  	lineHeight: true
+@@ -69,11 +67,6 @@ var costlyToAnimateStyleKey = {
+ 	borderTopRightRadius: true,
+ 	borderBottomLeftRadius: true,
+ 	borderBottomRightRadius: true,
+-	borderWidth: true,
+-	borderLeftWidth: true,
+-	borderRightWidth: true,
+-	borderTopWidth: true,
+-	borderBottomWidth: true,
+ 	...colorStyleKey
+ };
+ var AnimatedView = Animated.View;
 diff --git a/src/createAnimations.native.tsx b/src/createAnimations.native.tsx
-index 2c917c1078d4d078b275a71111ba1f8bd911cc0c..d4c80c192d665686bb2d430fe31bf54325ff7c30 100644
+index 2c917c1078d4d078b275a71111ba1f8bd911cc0c..2e24a05cce4f2e8d311e84929a753969b877581c 100644
 --- a/src/createAnimations.native.tsx
 +++ b/src/createAnimations.native.tsx
 @@ -69,14 +69,12 @@ const colorStyleKey = {
@@ -98,3 +134,15 @@ index 2c917c1078d4d078b275a71111ba1f8bd911cc0c..d4c80c192d665686bb2d430fe31bf543
  
  // text metrics have no whitelist entry either, but unlike a height they sit on
  // nearly every Text, so being covered by a broad `transition="medium"` must not
+@@ -154,11 +152,6 @@ const costlyToAnimateStyleKey = {
+   borderTopRightRadius: true,
+   borderBottomLeftRadius: true,
+   borderBottomRightRadius: true,
+-  borderWidth: true,
+-  borderLeftWidth: true,
+-  borderRightWidth: true,
+-  borderTopWidth: true,
+-  borderBottomWidth: true,
+   ...colorStyleKey,
+ }
+ 
