@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/card.tsx"
 import { FieldError, FieldGroup } from "@/components/ui/field.tsx"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group.tsx"
+import { useLocale } from "@/hooks/use-locale.ts"
 import { useTranslation } from "@/hooks/use-translation.ts"
 import {
   formatAddressGroups,
@@ -73,16 +74,15 @@ function OnchainReview({
   exitSpeed,
   confirming,
   onExitSpeedChange,
-  locale,
 }: {
   readonly quote: OnchainWithdrawalQuote
   readonly exitSpeed: SparkExitSpeed
   /** The fee shown must not change while a send is being confirmed. */
   readonly confirming: boolean
   readonly onExitSpeedChange: (exitSpeed: SparkExitSpeed) => void
-  readonly locale: string
 }) {
   const { t } = useTranslation()
+  const locale = useLocale()
   const fiat = useBtcFiat()
   const feeSats = quote.feeQuote[exitSpeed].totalFeeSats
   const amountSats = withdrawalRecipientSats(quote, exitSpeed)
@@ -159,13 +159,12 @@ function OnchainReview({
 function LightningReview({
   quote,
   msLeft,
-  locale,
 }: {
   readonly quote: LightningWithdrawalQuote
   readonly msLeft: number
-  readonly locale: string
 }) {
   const { t } = useTranslation()
+  const locale = useLocale()
   const maxFee = formatSatsAmount(quote.maxFeeSats, locale)
   const invoiceDescription =
     quote.lightningAddress === null ? quote.invoice.description : null
@@ -367,7 +366,6 @@ export function WithdrawReviewStep({
   onConfirm,
   onNewQuote,
   onOpenHistory,
-  locale,
 }: {
   readonly quote: WithdrawalQuote
   /** The merchant's own note, saved with the withdrawal. */
@@ -382,7 +380,6 @@ export function WithdrawReviewStep({
   readonly onConfirm: () => void
   readonly onNewQuote: () => void
   readonly onOpenHistory: () => void
-  readonly locale: string
 }) {
   const { t } = useTranslation()
   const { msLeft, expired, nearlyExpired } = useQuoteCountdown(
@@ -421,10 +418,9 @@ export function WithdrawReviewStep({
           exitSpeed={exitSpeed}
           confirming={confirming}
           onExitSpeedChange={onExitSpeedChange}
-          locale={locale}
         />
       ) : (
-        <LightningReview quote={quote} msLeft={msLeft} locale={locale} />
+        <LightningReview quote={quote} msLeft={msLeft} />
       )}
     </WithdrawReviewCard>
   )
