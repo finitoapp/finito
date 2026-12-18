@@ -86,9 +86,11 @@ export type ExportDocumentRow = InferRow<
 /**
  * What splits the documents of `exportDocumentsQuery` by business activity
  * (closing/0012): the business activity of each item their lines name, and
- * for a correction of part of a payment, which lists no lines, its original's
- * content, whose lines weigh it and whose items are the ones listed. An item
- * of the default (`null`) is left out.
+ * for a correction of part of a payment (`partOfPayment`, or
+ * `linesAndPartOfPayment` beside its own lines), whose part beyond the lines
+ * names no item, its original's content, whose lines weigh that part and
+ * whose items are the ones listed. An item of the default (`null`) is left
+ * out.
  */
 export const exportDocumentActivitiesQuery = cacheQuery(
   (fromDay: string, lastDay: string) =>
