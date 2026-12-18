@@ -143,13 +143,13 @@ function OnchainReview({
           </span>
         </DetailRow>
         <DetailRow label={t("withdraw.review.amount")}>
-          <SatsWithFiat sats={amountSats} locale={locale} />
+          <SatsWithFiat sats={amountSats} />
         </DetailRow>
         <DetailRow label={t("withdraw.review.fee")}>
-          <SatsWithFiat sats={feeSats} locale={locale} />
+          <SatsWithFiat sats={feeSats} />
         </DetailRow>
         <DetailRow label={t("withdraw.review.total")} emphasize>
-          <SatsWithFiat sats={totalSats} locale={locale} />
+          <SatsWithFiat sats={totalSats} />
         </DetailRow>
       </div>
     </>
@@ -192,7 +192,7 @@ function LightningReview({
         </DetailRow>
       ) : null}
       <DetailRow label={t("withdraw.review.amount")}>
-        <SatsWithFiat sats={quote.amountSats} locale={locale} />
+        <SatsWithFiat sats={quote.amountSats} />
       </DetailRow>
       <DetailRow label={t("withdraw.review.lightningFee")}>
         {quote.invoice.sparkFallbackIdentity !== null
@@ -203,10 +203,7 @@ function LightningReview({
             })}
       </DetailRow>
       <DetailRow label={t("withdraw.review.maxTotal")} emphasize>
-        <SatsWithFiat
-          sats={quote.amountSats + quote.maxFeeSats}
-          locale={locale}
-        />
+        <SatsWithFiat sats={quote.amountSats + quote.maxFeeSats} />
       </DetailRow>
       <ExpiryRow msLeft={msLeft} />
       <p className="text-sm text-muted-foreground">
