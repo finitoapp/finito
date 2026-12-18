@@ -815,8 +815,8 @@ zero, as above.
 
 **`canceled` + `paid`/`overpaid` is reachable through ordinary, single-device
 use, not only a multi-device race.** `cancelBill` only checks the bill's
-derived status (via `requireCancelableBill`) — unlike `createPayment`, it
-does **not** consult the editing lock. So `open` with a pending payment →
+derived status (via `requireCancelableBill`) — like `createPayment`, and
+unlike the cart-editing actions, it does **not** consult the editing lock. So `open` with a pending payment →
 `canceled` is an allowed transition: staff can discard a cart while a
 payment is still in flight (the bill page's own UI makes this hard to
 trigger by hiding the cart behind the "locked" message once a payment is
