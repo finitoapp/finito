@@ -43,6 +43,7 @@ import {
   accountByIdQuery,
   cashRegisterAccountQuery,
   fiatBankAccountQuery,
+  ibanAccountByIdQuery,
   lightningAddressAccountQuery,
   sparkAccountQuery,
 } from "./account-queries.ts"
@@ -246,6 +247,7 @@ describe("account actions", () => {
         iban: {
           iban: IbanSchema.decode("CZ6508000000192000145399"),
           currency: "CZK",
+          defaultQrFormat: "payBySquare1_2_0",
         },
       })
     )
@@ -281,6 +283,10 @@ describe("account actions", () => {
           },
         },
       ])
+    // So does the QR format the update left out.
+    await expect
+      .poll(() => evolu.loadQuery(ibanAccountByIdQuery(id)))
+      .toMatchObject([{ defaultQrFormat: "payBySquare1_2_0" }])
   }, 15_000)
 
   test("soft deletes only the account root row", async () => {
