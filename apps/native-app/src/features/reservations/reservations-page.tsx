@@ -9,6 +9,7 @@ import {
 import type {
   Reservation,
   ReservationBooking,
+  ReservationId,
 } from "@payky/core/modules/reservation/reservation-types"
 import {
   decodeReservations,
@@ -426,32 +427,9 @@ function IssueList({
 }) {
   const { t } = useTranslation()
   const names = new Map(reservations.map((r) => [r.id, r.name]))
-  const issueText = useIssueText(names, tableNames)
-  return (
-    <VerticalNav
-      title={t("reservations.issues.title")}
-      items={issues.map((issue, index) => {
-        const { reservationId, text } = issueText(issue)
-        return {
-          kind: "link",
-          id: `${issue.type}-${index}`,
-          href: `/reservations/${reservationId}`,
-          icon: <Icon icon={TriangleAlert} size={20} color="warning" />,
-          label: text,
-        }
-      })}
-    />
-  )
-}
-
-const useIssueText = (
-  names: ReadonlyMap<string, string>,
-  tableNames: ReadonlyMap<TableId, string>
-) => {
-  const { t } = useTranslation()
-  const name = (id: string) => names.get(id) ?? ""
+  const name = (id: ReservationId) => names.get(id) ?? ""
   const table = (id: TableId) => tableNames.get(id) ?? ""
-  return (
+  const issueText = (
     issue: ReservationIssue
   ): { readonly reservationId: string; readonly text: string } => {
     switch (issue.type) {
@@ -490,6 +468,21 @@ const useIssueText = (
         }
     }
   }
+  return (
+    <VerticalNav
+      title={t("reservations.issues.title")}
+      items={issues.map((issue, index) => {
+        const { reservationId, text } = issueText(issue)
+        return {
+          kind: "link",
+          id: `${issue.type}-${index}`,
+          href: `/reservations/${reservationId}`,
+          icon: <Icon icon={TriangleAlert} size={20} color="warning" />,
+          label: text,
+        }
+      })}
+    />
+  )
 }
 
 /**
