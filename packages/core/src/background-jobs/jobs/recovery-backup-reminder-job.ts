@@ -6,7 +6,6 @@ import { firstPaidPaymentQuery } from "../../modules/payment/payment-queries.ts"
 import type { DeviceAccountDep } from "../../modules/shared/evolu-deps.ts"
 import type { BackgroundJobContext } from "../background-job-types.ts"
 import { createKeyedTaskQueue } from "../keyed-task-queue.ts"
-import type { JobNotification } from "../notifications.ts"
 
 /** `setTimeout` overflows past this; a longer snooze is simply re-armed. */
 const MAX_TIMER_DELAY_MS = 2_147_483_647
@@ -56,10 +55,7 @@ export const startRecoveryBackupReminderJob: Task<
       snoozedUntil,
       now,
     })
-    const list: ReadonlyArray<JobNotification> = due
-      ? [{ type: "recoveryPhraseBackup" }]
-      : []
-    scope.set(list)
+    scope.set(due ? [{ type: "recoveryPhraseBackup" }] : [])
 
     clearTimer()
     if (snoozedUntil !== null && snoozedUntil > now) {
