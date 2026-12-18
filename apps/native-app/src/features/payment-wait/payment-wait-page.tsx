@@ -75,7 +75,6 @@ import { FadeHeader } from "../../components/fade-header.tsx"
 import { QerkoIcon } from "../../components/qerko-icon.tsx"
 import { RouteMessage } from "../../components/route-message.tsx"
 import { Screen } from "../../components/screen.tsx"
-import { SuccessPanel } from "../../components/success-panel.tsx"
 import { Button } from "../../components/ui/button.tsx"
 import {
   Field,
@@ -109,9 +108,8 @@ import { formatMoney, formatMoneyParts } from "../../lib/format-money.ts"
 import { isSwitchioSupported } from "../../platform/switchio.ts"
 import { control, fontSize, fontWeight } from "../../theme/tokens.ts"
 import { satsAmountParts, useBitcoinUnit } from "../shared/bitcoin-amount.tsx"
-import { useEetSettings } from "../shared/use-eet-settings.ts"
 import { readCashReceived } from "./cash-received.ts"
-import { PaidDocument } from "./paid-document.tsx"
+import { Paid } from "./paid-screen.tsx"
 import { BoltCardReader } from "./payment-wait-bolt-card.tsx"
 import { CardAutoLaunch, CardPaymentTab } from "./payment-wait-card-tab.tsx"
 import { CashuPaymentTab } from "./payment-wait-cashu-tab.tsx"
@@ -1348,59 +1346,6 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
             </YStack>
           </YStack>
         )}
-      </YStack>
-    </Screen>
-  )
-}
-
-/**
- * Shown from the derived status, so a reopened paid payment shows it too, or
- * from the Spark sync job's signal before the status turns paid.
- */
-function Paid({ paymentId }: { readonly paymentId: PaymentId }) {
-  const { t } = useTranslation()
-  const { isSandboxActive: isEetSandboxActive } = useEetSettings()
-  return (
-    <Screen>
-      <YStack
-        flex={1}
-        items="center"
-        justify="center"
-        testID="payment-paid-panel"
-      >
-        <SuccessPanel
-          title={t("paymentWait.paid")}
-          description={
-            isEetSandboxActive ? t("paymentWait.eetSandbox") : undefined
-          }
-          actions={
-            <YStack items="center" gap={32} pt={64} w={320} maxW="100%">
-              <Button
-                size="lg"
-                h={64}
-                w="100%"
-                label={t("paymentWait.back")}
-                onPress={goHome}
-              />
-              <Button
-                size="lg"
-                variant="outline"
-                h={48}
-                w="100%"
-                label={t("paymentWait.detail")}
-                onPress={() =>
-                  router.push({
-                    pathname: "/activity/[paymentId]",
-                    params: { paymentId },
-                  })
-                }
-              />
-              <Suspense fallback={null}>
-                <PaidDocument paymentId={paymentId} />
-              </Suspense>
-            </YStack>
-          }
-        />
       </YStack>
     </Screen>
   )

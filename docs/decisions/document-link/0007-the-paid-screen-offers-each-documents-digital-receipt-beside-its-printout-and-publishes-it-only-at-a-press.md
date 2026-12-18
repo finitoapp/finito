@@ -1,6 +1,6 @@
 # 0007 The Paid screen offers each document's digital receipt beside its printout, and publishes it only at a press
 
-Status: accepted
+Status: superseded by document-link/0008
 Date: 2026-12-18
 
 ## Context

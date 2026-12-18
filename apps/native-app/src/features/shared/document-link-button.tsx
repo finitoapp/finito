@@ -27,8 +27,11 @@ import { useDocumentLink } from "./use-document-link.ts"
  */
 export function DocumentLinkButton({
   issued,
+  tile = false,
 }: {
   readonly issued: IssuedDocument
+  /** A tile beside the printout's on the Paid screen (document-link/0008). */
+  readonly tile?: boolean
 }) {
   const { t } = useTranslation()
   const sending = useEetSending(issued)
@@ -44,12 +47,14 @@ export function DocumentLinkButton({
   return (
     <>
       <Button
-        w="100%"
+        {...(tile
+          ? { flex: 1, h: 80, flexDirection: "column" }
+          : { w: "100%" })}
         size="lg"
         variant="secondary"
         iconStart={QrCodeIcon}
         label={t(
-          sending
+          sending && !tile
             ? "paymentDetail.taxDocument.sendingToEet"
             : "paymentDetail.taxDocument.digitalReceipt.toPhone"
         )}
