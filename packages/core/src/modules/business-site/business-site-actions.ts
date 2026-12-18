@@ -1,4 +1,11 @@
-import { err, ok, sqliteFalse, sqliteTrue, type Task } from "@evolu/common"
+import {
+  booleanToSqliteBoolean,
+  err,
+  ok,
+  sqliteFalse,
+  sqliteTrue,
+  type Task,
+} from "@evolu/common"
 import { z } from "zod"
 import type { EvoluOwnerDep, FetchDep } from "../../deps.ts"
 import { defineError } from "../../error.ts"
@@ -172,7 +179,7 @@ export const saveBusinessSiteForm =
         {
           id,
           valuesJson: z.encode(BusinessSiteValuesJson, values),
-          published: published ? sqliteTrue : sqliteFalse,
+          published: booleanToSqliteBoolean(published),
         },
         { ...options, owner: run.deps.evoluOwner }
       )

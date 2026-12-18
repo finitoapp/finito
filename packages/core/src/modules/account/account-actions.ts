@@ -1,4 +1,5 @@
 import {
+  booleanToSqliteBoolean,
   type InsertValues,
   type MutationOptions,
   ok,
@@ -979,7 +980,7 @@ export const setCardSwitchioManualConfirm =
         "accountCardSwitchio",
         {
           id: accountId,
-          manualConfirm: enabled ? sqliteTrue : sqliteFalse,
+          manualConfirm: booleanToSqliteBoolean(enabled),
         },
         { ...options, owner: evoluOwner }
       )

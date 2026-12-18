@@ -1,8 +1,8 @@
 import {
+  booleanToSqliteBoolean,
   err,
   type MutationOptions,
   ok,
-  sqliteFalse,
   sqliteTrue,
   type Task,
   type UpdateValues,
@@ -120,7 +120,7 @@ const upsertOnboardingSettings = (
           }),
       ...(tipsEnabled === undefined
         ? {}
-        : { tipsEnabled: tipsEnabled ? sqliteTrue : sqliteFalse }),
+        : { tipsEnabled: booleanToSqliteBoolean(tipsEnabled) }),
       onboardingCompleted: sqliteTrue,
     },
     options
@@ -189,7 +189,7 @@ export const updateTipSettings =
   async (run) =>
     await run(
       updateSettings({
-        tipsEnabled: input.enabled ? sqliteTrue : sqliteFalse,
+        tipsEnabled: booleanToSqliteBoolean(input.enabled),
         presetTipPercentagesJson: stringifyTipPercentages(input.percentages),
         presetTipFixedAmountsJson: stringifyTipFixedAmounts(input.fixedAmounts),
       })
@@ -213,9 +213,7 @@ export const updateTipEntrySettings =
         tipRoundUpEnabled:
           input.roundUpEnabled === undefined
             ? undefined
-            : input.roundUpEnabled
-              ? sqliteTrue
-              : sqliteFalse,
+            : booleanToSqliteBoolean(input.roundUpEnabled),
         tipConfirmAbovePercent: input.confirmAbovePercent,
       })
     )
@@ -273,7 +271,7 @@ export const setFeatureEnabled =
     enabled: boolean
   ): Task<AppSettingsId, never, EvoluDep & EvoluOwnerDep> =>
   async (run) =>
-    await run(updateSettings({ [feature]: enabled ? sqliteTrue : sqliteFalse }))
+    await run(updateSettings({ [feature]: booleanToSqliteBoolean(enabled) }))
 
 const createNoHomeModeEnabledError = defineError("NoHomeModeEnabled")()
 export type NoHomeModeEnabledError = ReturnType<
