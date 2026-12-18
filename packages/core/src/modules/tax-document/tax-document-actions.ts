@@ -955,11 +955,11 @@ export const nameItems = ({
   giveDocumentInput<NamingRefusal>(
     paymentId,
     (facts) => {
-      if (!choicesAreWellFormed(choices)) {
-        return err(createMalformedItemChoiceError({ paymentId }))
-      }
       const naming = itemsToName(derivePaymentDocumentState(facts))
       if (naming === null) return err(createNoItemsToNameError({ paymentId }))
+      if (!choicesAreWellFormed(naming, choices)) {
+        return err(createMalformedItemChoiceError({ paymentId }))
+      }
       const namedItems = choices.flatMap((choice) => {
         const named = nameChoice(naming, choice)
         return named === null ? [] : [named]

@@ -129,8 +129,8 @@ export const enPayment = {
   "paymentDetail.taxDocument.items.paidByAnotherPayment":
     "Another payment of the bill has paid some of these items meanwhile. Choose them again.",
   "paymentDetail.taxDocument.items.notAChoice":
-    "{name}: enter whole pieces or an amount",
-  "paymentDetail.taxDocument.items.pieces": "Pieces of {name}",
+    "{name}: enter a quantity or an amount",
+  "paymentDetail.taxDocument.items.pieces": "Quantity of {name}",
   "paymentDetail.taxDocument.items.save": "Save the items",
   "paymentDetail.taxDocument.items.stillToName": "Still to name: {amount}",
   "paymentDetail.taxDocument.items.title": "Name what {amount} paid",

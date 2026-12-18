@@ -2,7 +2,7 @@ import { err, ok, type Result } from "@evolu/common"
 import type { CatalogItemId } from "../catalog-item/catalog-item-types.ts"
 import type { ItemId, ItemLineType } from "../item/item-types.ts"
 import { calculateRefundLineAmount } from "../refund/refund-utils.ts"
-import { roundQuantity } from "../shared/quantity.ts"
+import { quantityFitsUnit, roundQuantity } from "../shared/quantity.ts"
 import {
   Integer,
   NonEmptyString255,
@@ -141,6 +141,7 @@ export interface FrozenLine {
   readonly catalogItemId: CatalogItemId | null
   readonly type: ItemLineType
   readonly name: string
+  readonly unit: string | null
   readonly unitAmount: number
   readonly quantity: number
   readonly totalAmount: number
@@ -215,6 +216,7 @@ export const linesBillPaymentPaid = (
         itemId: line.itemId,
         catalogItemId: line.catalogItemId,
         name: line.name,
+        ...(line.unit === null ? {} : { unit: line.unit }),
         unitAmount: line.unitAmount,
         taxRateId: line.taxRateId,
       }
@@ -370,12 +372,19 @@ const takesNoMoreThanLeft = (left: PaidGoodsLine, item: NamedItem): boolean =>
     (left.partOf === undefined && item.quantity <= left.quantity))
 
 export const choicesAreWellFormed = (
+  { whole }: ItemNaming,
   choices: ReadonlyArray<ItemChoice>
 ): boolean =>
   new Set(choices.map((choice) => choice.itemId)).size === choices.length &&
   choices.every((choice) => {
-    const taken = choice.by === "pieces" ? choice.quantity : choice.amount
-    return Number.isInteger(taken) && taken > 0
+    if (choice.by === "amount") {
+      return Number.isInteger(choice.amount) && choice.amount > 0
+    }
+    const line = whole.find((sold) => sold.itemId === choice.itemId)
+    return (
+      choice.quantity > 0 &&
+      quantityFitsUnit(choice.quantity, line?.unit ?? null)
+    )
   })
 
 export const nameChoice = (

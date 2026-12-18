@@ -39,6 +39,7 @@ const frozen = (
   catalogItemId: null,
   type: "catalogItem",
   name,
+  unit: null,
   unitAmount: Math.round(totalAmount / quantity),
   quantity,
   totalAmount,
@@ -296,6 +297,7 @@ describe("named items", () => {
   })
 
   test("takes whole positive pieces or a positive amount, and each line once", () => {
+    const naming = namingFor(30_000, bill, [])
     const pizza = (quantity: number): ItemChoice => ({
       by: "pieces",
       itemId: pizzas.itemId,
@@ -307,12 +309,32 @@ describe("named items", () => {
       amount,
     })
 
-    expect(choicesAreWellFormed([pizza(1), ofTheTiramisu(5_000)])).toBe(true)
-    expect(choicesAreWellFormed([pizza(0.5)])).toBe(false)
-    expect(choicesAreWellFormed([pizza(0)])).toBe(false)
-    expect(choicesAreWellFormed([ofTheTiramisu(-20_000)])).toBe(false)
-    expect(choicesAreWellFormed([ofTheTiramisu(0.5)])).toBe(false)
-    expect(choicesAreWellFormed([pizza(1), pizza(1)])).toBe(false)
+    expect(choicesAreWellFormed(naming, [pizza(1), ofTheTiramisu(5_000)])).toBe(
+      true
+    )
+    for (const choices of [
+      [pizza(0.5)],
+      [pizza(0)],
+      [ofTheTiramisu(-20_000)],
+      [ofTheTiramisu(0.5)],
+      [pizza(1), pizza(1)],
+    ]) {
+      expect(choicesAreWellFormed(naming, choices)).toBe(false)
+    }
+  })
+
+  test("takes a part of a weighed line to the thousandth, valued at the line's price", () => {
+    const gravel = frozen("Kamenivo", 2.35, 122_200, { unit: "TNE" })
+    const naming = namingFor(18_200, [gravel], [])
+    const taken = (quantity: number): ItemChoice => ({
+      by: "pieces",
+      itemId: gravel.itemId,
+      quantity,
+    })
+
+    expect(choicesAreWellFormed(naming, [taken(0.35)])).toBe(true)
+    expect(choicesAreWellFormed(naming, [taken(0.3501)])).toBe(false)
+    expect(nameChoice(naming, taken(0.35))).toMatchObject({ amount: 18_200 })
   })
 
   test("fit only what is left of a line: never an item another payment paid, more pieces or more money than is left, pieces of a line paid by amount, or a line named twice", () => {

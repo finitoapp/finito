@@ -2,6 +2,7 @@ import {
   namedItemsRefusal,
   pressBehindPermission,
 } from "@payky/app-shared/payment-documents"
+import { quantityWithUnit } from "@payky/app-shared/unit-labels"
 import { lineKey, useItemChoices } from "@payky/app-shared/use-item-choices"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import { Integer } from "@payky/core/modules/shared/schema"
@@ -110,7 +111,11 @@ export function PaymentDetailItems({
               {line.partOf === undefined
                 ? t("paymentDetail.taxDocument.items.leftPieces", {
                     name: line.name,
-                    quantity: line.quantity,
+                    quantity: quantityWithUnit(
+                      { quantity: line.quantity, unit: line.unit ?? null },
+                      t,
+                      locale
+                    ),
                     amount: crowns(line.amount + line.discount),
                   })
                 : t("paymentDetail.taxDocument.items.leftAmount", {
@@ -128,7 +133,7 @@ export function PaymentDetailItems({
                 </FieldLabel>
                 <Input
                   id={`document-items-${index}-pieces`}
-                  inputMode="numeric"
+                  inputMode={line.unit === undefined ? "numeric" : "decimal"}
                   value={form.piecesOf(line)}
                   onChange={(event) =>
                     form.changePieces(line, event.target.value)

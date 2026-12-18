@@ -122,6 +122,7 @@ export const billOfCatalogItems = async (
     readonly name: string
     readonly unitAmount: number
     readonly quantity: number
+    readonly unit?: string
     readonly taxRateId: TaxRateId | null
     readonly businessActivityId?: BusinessActivityId | null
   }>
@@ -144,6 +145,8 @@ export const billOfCatalogItems = async (
         description: null,
         currency: "CZK",
         unitAmount: Integer(line.unitAmount),
+        unit:
+          line.unit === undefined ? undefined : NonEmptyString255(line.unit),
         sortOrder: NonNegativeInteger(index),
         scanCode: null,
         taxRateId: line.taxRateId,

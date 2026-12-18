@@ -53,6 +53,13 @@ describe("printer characters", () => {
     )
   })
 
+  it.each(receiptPrinterCharsets)(
+    "prints m² and m³ as m2 and m3 on %s",
+    (charset) => {
+      expect(toPrinterText("m² m³", charset)).toBe("m2 m3")
+    }
+  )
+
   it("prints a letter the characters lack without its diacritics", () => {
     expect(toPrinterText("Łódź Ősz", "plain")).toBe("?odz Osz")
     expect(toPrinterText(`q${COMBINING_CARON}`, "windows-1250")).toBe("q")

@@ -439,9 +439,7 @@ export function IssuedDocumentText({
                 lineHeight={fontSize.sm}
                 color="foreground"
               >
-                {line.part === null
-                  ? `${line.quantity}× ${line.name}`
-                  : line.name}
+                {line.part === null ? line.nameWithQuantity : line.name}
               </Text>
               <Text
                 fontSize={fontSize.sm}

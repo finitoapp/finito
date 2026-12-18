@@ -8,6 +8,7 @@ import {
 import type { ItemChoice } from "@payky/core/modules/tax-document/tax-document-types"
 import { useState } from "react"
 import type { TranslationKey } from "./i18n/resources.ts"
+import { readQuantity } from "./quantity-entry.ts"
 
 type LineToName = PaidLines["goods"][number]
 
@@ -20,16 +21,9 @@ const noEntry: LineEntry = { pieces: "", amount: "" }
 
 export const lineKey = (line: LineToName): string => line.itemId ?? line.name
 
-const wholePieces = (text: string): number | null => {
-  const digits = text.trim()
-  return /^\d+$/u.test(digits) && Number(digits) > 0 ? Number(digits) : null
-}
-
 const choiceOf = (line: LineToName, entry: LineEntry): ItemChoice | null => {
-  const pieces = wholePieces(entry.pieces)
-  if (pieces !== null) {
-    return { by: "pieces", itemId: line.itemId, quantity: pieces }
-  }
+  const { quantity } = readQuantity(entry.pieces, line.unit ?? null)
+  if (quantity !== null) return { by: "pieces", itemId: line.itemId, quantity }
   const amount = decimalAmountToMinorUnits({
     currency: "CZK",
     value: entry.amount,
@@ -64,7 +58,10 @@ export const useItemChoices = (naming: ItemNaming) => {
   const stillToName = naming.goods - netOfNamedItems(named)
   const lineError = (line: LineToName): TranslationKey | null => {
     if (unreadable.includes(line)) {
-      return "paymentDetail.taxDocument.items.notAChoice"
+      return (
+        readQuantity(entryOf(line).pieces, line.unit ?? null).error ??
+        "paymentDetail.taxDocument.items.notAChoice"
+      )
     }
     return chosen.some(
       (entry) => entry.key === lineKey(line) && entry.named === null
