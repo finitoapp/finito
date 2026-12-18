@@ -113,7 +113,8 @@ describe("payment preparation actions", () => {
           amount: 12_900,
           currency: "CZK",
           tipAmount: 1_000,
-          expiresAt: testFixedDate.getTime() + 900_000,
+          // Cash and IBAN beside the invoice never expire.
+          expiresAt: null,
           cashRegister: {
             id,
             accountId: cashRegisterAccountId,
@@ -378,7 +379,8 @@ describe("payment preparation actions", () => {
       SparkWalletDep &
       YadioApiDep
     await using run = testCreateRun(deps)
-    const { sparkAccountId } = await createPaymentAccounts(deps)
+    const { sparkAccountId, cashRegisterAccountId } =
+      await createPaymentAccounts(deps)
 
     const expiresAtOf = async (paymentId: PaymentId) =>
       (await evolu.loadQuery(paymentByIdQuery(paymentId)))[0]?.expiresAt
@@ -449,6 +451,23 @@ describe("payment preparation actions", () => {
         testFixedDate.getTime() +
           DEFAULT_LIGHTNING_INVOICE_EXPIRY_SECONDS * 1_000
       )
+
+    // Created with cash beside the invoice, as the CLI can, the payment
+    // never expires: the cash drawer stays open after the invoice lapses.
+    const withCashId = await run.orThrow(
+      createPreparedPayment({
+        deviceId: null,
+        billId: null,
+        tableId: null,
+        amount: NonNegativeInteger(12_900),
+        currency: "CZK",
+        tipAmount: NonNegativeInteger(0),
+        canceledAt: null,
+        cashRegister: { accountId: cashRegisterAccountId },
+        spark: { accountId: sparkAccountId },
+      })
+    )
+    await expect.poll(() => expiresAtOf(withCashId)).toBeNull()
   }, 15_000)
 
   test("preparing cash after Lightning clears the payment's expiry", async () => {
