@@ -23,12 +23,7 @@ export const insertPaymentLineRows = (
       "paymentLine",
       removeUndefinedValues({
         ...line,
-        id: createPaymentLineId({
-          paymentId: line.paymentId,
-          catalogItemId: line.catalogItemId,
-          itemId: line.itemId,
-          type: line.type,
-        }),
+        id: createPaymentLineId(line),
       }),
       options
     )

@@ -88,12 +88,7 @@ export const calculateBillLineSummaries = (
       continue
     }
 
-    const idValue = createBillLineSummaryId({
-      billId: line.billId,
-      catalogItemId: line.catalogItemId,
-      itemId: line.itemId,
-      type: line.type,
-    })
+    const idValue = createBillLineSummaryId(line)
     const existing = projected.get(idValue)
     const direction = line.kind === "add" ? 1 : -1
     const nextQuantity = roundQuantity(
