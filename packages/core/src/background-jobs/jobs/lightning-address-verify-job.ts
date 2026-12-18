@@ -156,6 +156,10 @@ class LightningAddressVerify {
     invoiceExpiresAt: number,
     polls: number
   ): void {
+    // A poll `pollAllNow` queued behind one in flight tracks again: the
+    // first one's timer goes, or two timers would keep polling the invoice.
+    const previous = this.tracked.get(paymentId)?.timer
+    if (previous !== null && previous !== undefined) clearTimeout(previous)
     const timer = setTimeout(
       () => {
         this.queue.enqueue(paymentId, () => this.poll(paymentId))
