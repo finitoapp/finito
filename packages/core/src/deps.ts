@@ -96,6 +96,26 @@ const parseJsonBody = (text: string): Result<JsonValue, FetchJsonError> => {
       )
 }
 
+/** An {@link appFetchAsJson} response: the HTTP status, raw text and parsed body. */
+export type JsonResponse = Pick<Response, "ok" | "status"> & {
+  readonly text: string
+  readonly json: Result<JsonValue, FetchJsonError>
+}
+
+/** How a client turns a failed {@link validateJsonResponse} check into its own errors. */
+interface JsonResponseValidation<TSchema extends z.ZodType, EHttp, EResponse> {
+  readonly schema: TSchema
+  readonly onHttpError: (info: {
+    readonly status: number
+    readonly responseBody: string
+  }) => EHttp
+  readonly onResponseError: (info: {
+    readonly status: number
+    readonly responseBody: string
+    readonly cause: unknown
+  }) => EResponse
+}
+
 /**
  * Fetches through {@link appFetchAsText} and additionally parses the body as
  * JSON.
@@ -113,14 +133,7 @@ export const appFetchAsJson =
     init?: RequestInit,
     /** {@link APP_FETCH_TIMEOUT_MS} unless the caller needs an answer sooner. */
     timeoutMs?: number
-  ): Task<
-    Pick<Response, "ok" | "status"> & {
-      readonly text: string
-      readonly json: Result<JsonValue, FetchJsonError>
-    },
-    FetchError,
-    FetchDep
-  > =>
+  ): Task<JsonResponse, FetchError, FetchDep> =>
   async (run) => {
     const response = await run(appFetchAsText(url, init, timeoutMs))
     if (!response.ok) return response
@@ -141,26 +154,12 @@ export const validateJsonResponse = <
   EHttp,
   EResponse,
 >(
-  response: Pick<Response, "ok" | "status"> & {
-    readonly text: string
-    readonly json: Result<JsonValue, FetchJsonError>
-  },
+  response: JsonResponse,
   {
     schema,
     onHttpError,
     onResponseError,
-  }: {
-    readonly schema: TSchema
-    readonly onHttpError: (info: {
-      readonly status: number
-      readonly responseBody: string
-    }) => EHttp
-    readonly onResponseError: (info: {
-      readonly status: number
-      readonly responseBody: string
-      readonly cause: unknown
-    }) => EResponse
-  }
+  }: JsonResponseValidation<TSchema, EHttp, EResponse>
 ): Result<z.output<TSchema>, EHttp | EResponse> => {
   if (!response.ok) {
     return err(
@@ -204,20 +203,10 @@ export const fetchAndValidateJson =
     schema,
     onHttpError,
     onResponseError,
-  }: {
+  }: JsonResponseValidation<TSchema, EHttp, EResponse> & {
     readonly url: string | URL
     readonly init?: RequestInit
     readonly timeoutMs?: number
-    readonly schema: TSchema
-    readonly onHttpError: (info: {
-      readonly status: number
-      readonly responseBody: string
-    }) => EHttp
-    readonly onResponseError: (info: {
-      readonly status: number
-      readonly responseBody: string
-      readonly cause: unknown
-    }) => EResponse
   }): Task<z.output<TSchema>, EHttp | EResponse | FetchError, FetchDep> =>
   async (run) => {
     const responseResult = await run(appFetchAsJson(url, init, timeoutMs))

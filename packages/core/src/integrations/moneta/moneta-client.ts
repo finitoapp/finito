@@ -1,12 +1,11 @@
-import { ok, type Result, type Task } from "@evolu/common"
-import type { JsonValue } from "type-fest"
+import { ok, type Task } from "@evolu/common"
 import { z } from "zod"
 
 import {
   appFetchAsJson,
   type FetchDep,
   type FetchError,
-  type FetchJsonError,
+  type JsonResponse,
   validateJsonResponse,
 } from "../../deps.ts"
 import { defineError } from "../../error.ts"
@@ -514,16 +513,7 @@ const getMoneta =
   }
 
 const fetchMonetaApi =
-  (
-    path: string
-  ): Task<
-    Pick<Response, "ok" | "status"> & {
-      readonly text: string
-      readonly json: Result<JsonValue, FetchJsonError>
-    },
-    FetchError,
-    MonetaApiDep & FetchDep
-  > =>
+  (path: string): Task<JsonResponse, FetchError, MonetaApiDep & FetchDep> =>
   (run) =>
     run(
       appFetchAsJson(new URL(path, run.deps.monetaApi.baseUrl), {
