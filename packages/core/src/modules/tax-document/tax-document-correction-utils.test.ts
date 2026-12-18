@@ -413,6 +413,55 @@ describe("draftRefundCorrection", () => {
     })
   })
 
+  test("0,2 t refunded after 0,1 t of 0,3 t corrects exactly 0,2 t", () => {
+    const original = testDocumentContent({
+      lines: [
+        {
+          itemId: "gravel",
+          catalogItemId: null,
+          name: "Kamenivo 4/8",
+          quantity: 0.3,
+          unit: "TNE",
+          unitAmount: 52_000,
+          amount: 15_600,
+          discount: 0,
+          ratePercentage: 2100,
+          rateName: "Základní",
+        },
+      ],
+      recap: [
+        {
+          ratePercentage: 2100,
+          rateName: "Základní",
+          base: 12_893,
+          tax: 2_707,
+          total: 15_600,
+        },
+      ],
+      goodsTotal: 15_600,
+      paid: 15_600,
+    })
+    const gravelBack = (quantity: number, amount: number) =>
+      refundOf(`gravel-${quantity}`, {
+        amount,
+        lines: [{ itemId: "gravel", quantity, amount }],
+      })
+    const earlier = draft(gravelBack(0.1, 5_200), { original })
+    if (earlier === null) throw new Error("No correction.")
+
+    expect(
+      draftRefundCorrection({
+        original,
+        earlierCorrections: [earlier],
+        aboveGoodsLeft: 0,
+        returnsEverything: false,
+        refund: gravelBack(0.2, 10_400),
+      })
+    ).toMatchObject({
+      lines: [{ quantity: -0.2, unit: "TNE", amount: -10_400 }],
+    })
+  })
+
   test("the Tiramisu line refunded for 200 Kč from a document that lists 50,00 of it corrects -50,00 of the Tiramisu, and the other 150,00 as a refund by amount at the Pizza's rate", () => {
     expect(
       draft(

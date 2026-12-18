@@ -71,11 +71,13 @@ const line = (
   totalAmount: number,
   {
     quantity = 1,
+    unit = null,
     taxRateId = null,
     type = "catalogItem",
     discountShare = null,
   }: {
     readonly quantity?: number
+    readonly unit?: string | null
     readonly taxRateId?: TaxRateId | null
     readonly type?: ItemLineType
     readonly discountShare?: number | null
@@ -86,6 +88,7 @@ const line = (
   type,
   name: NonEmptyStringSchema.decode(name),
   quantity: PositiveNumber(quantity),
+  unit: unit === null ? null : NonEmptyString255(unit),
   taxRateId,
   totalAmount: Integer(totalAmount),
   discountShare: discountShare === null ? null : Integer(discountShare),
@@ -270,6 +273,20 @@ describe("createQerkoBill", () => {
       { name: "Beer", price: "121", quantity: "2" },
       { name: "Soup", price: "56", quantity: "1" },
       { name: "Discount", price: "-17.7", quantity: "1" },
+    ])
+  })
+
+  test("a line in another unit than pieces goes as one, its quantity whole or not", () => {
+    const lines = [
+      line("Cement", 16_000, { quantity: 25, unit: "KGM" }),
+      line("Sýr", 700, { quantity: 0.35, unit: "KGM" }),
+      line("Servis", 50_000, { unit: "HUR" }),
+    ]
+
+    expect(bill(content(66_700, lines)).items).toMatchObject([
+      { name: "Cement (25 kg)", price: "160", quantity: "1" },
+      { name: "Sýr (0,35 kg)", price: "7", quantity: "1" },
+      { name: "Servis (1 hod)", price: "500", quantity: "1" },
     ])
   })
 

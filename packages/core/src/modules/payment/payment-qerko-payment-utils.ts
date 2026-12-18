@@ -19,6 +19,7 @@ import {
   prorateTaxRecap,
   type TaxRecapRow,
 } from "../bill-line/bill-line-tax-utils.ts"
+import { czechUnitName } from "../catalog-item/unit-names.ts"
 import { createPaymentLineId } from "../payment-line/payment-line-utils.ts"
 import {
   minorUnitsToDecimalString,
@@ -148,7 +149,13 @@ export const qerkoPaymentItemName = (serialNumber: number | null): string =>
  */
 export type QerkoLine = Pick<
   BillLineSummary,
-  "catalogItemId" | "itemId" | "type" | "name" | "quantity" | "taxRateId"
+  | "catalogItemId"
+  | "itemId"
+  | "type"
+  | "name"
+  | "quantity"
+  | "unit"
+  | "taxRateId"
 > &
   DiscountShareLine
 
@@ -257,17 +264,19 @@ interface QerkoLineLabel {
 
 /**
  * How a line is named and counted in Qerko, which prices every item at its
- * line's total, on the bill as on the receipt: a whole quantity as it is,
- * any other as one with the quantity in the name (`Sýr (0,35)`), since Qerko
- * draws a quantity without decimals.
+ * line's total, on the bill as on the receipt: a whole number of pieces as it
+ * is, any other as one with the quantity in the name (`Sýr (0,35 kg)`), since
+ * Qerko draws a quantity without decimals.
  */
-const labelQerkoLine = (line: QerkoLine): QerkoLineLabel =>
-  Number.isInteger(line.quantity)
-    ? { name: line.name, quantity: String(line.quantity) }
-    : {
-        name: `${line.name} (${formatQerkoQuantity(line.quantity)})`,
-        quantity: "1",
-      }
+const labelQerkoLine = (line: QerkoLine): QerkoLineLabel => {
+  if (line.unit === null && Number.isInteger(line.quantity)) {
+    return { name: line.name, quantity: String(line.quantity) }
+  }
+  const quantity = formatQerkoQuantity(line.quantity)
+  const quantityInName =
+    line.unit === null ? quantity : `${quantity} ${czechUnitName(line.unit)}`
+  return { name: `${line.name} (${quantityInName})`, quantity: "1" }
+}
 
 /**
  * The bill Qerko shows for a payment (qerko/0014, qerko/0015): the lines of a

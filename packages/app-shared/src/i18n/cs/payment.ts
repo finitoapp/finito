@@ -118,7 +118,7 @@ export const csPayment = {
   "paymentDetail.taxDocument.items.leftAmount":
     "{name}: zbývá {amount} z {whole}",
   "paymentDetail.taxDocument.items.leftPieces":
-    "{name}: zbývá {quantity} ks, {amount}",
+    "{name}: zbývá {quantity}, {amount}",
   "paymentDetail.taxDocument.items.moreThanLeft": "{name}: víc, než zbývá",
   "paymentDetail.taxDocument.items.namedTooMuch":
     "Určeno o {amount} víc, než platba zaplatila",
@@ -127,8 +127,8 @@ export const csPayment = {
   "paymentDetail.taxDocument.items.paidByAnotherPayment":
     "Část těchto položek mezitím zaplatila jiná platba účtu. Vyberte je znovu.",
   "paymentDetail.taxDocument.items.notAChoice":
-    "{name}: zadejte celé kusy nebo částku",
-  "paymentDetail.taxDocument.items.pieces": "Kusy položky {name}",
+    "{name}: zadejte množství nebo částku",
+  "paymentDetail.taxDocument.items.pieces": "Množství položky {name}",
   "paymentDetail.taxDocument.items.save": "Uložit položky",
   "paymentDetail.taxDocument.items.stillToName": "Zbývá určit: {amount}",
   "paymentDetail.taxDocument.items.title": "Určete, co zaplatilo {amount}",

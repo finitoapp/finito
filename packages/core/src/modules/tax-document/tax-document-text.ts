@@ -1,5 +1,6 @@
 import { format, parseISO } from "date-fns"
 
+import { czechUnitName } from "../catalog-item/unit-names.ts"
 import {
   currencyFractionDigits,
   minorUnitsToDecimalString,
@@ -119,6 +120,7 @@ export interface DocumentTextPart {
 export interface DocumentTextLine {
   readonly id: string
   readonly name: string
+  readonly nameWithQuantity: string
   readonly quantity: string
   readonly unitPrice: string
   readonly part: DocumentTextPart | null
@@ -197,10 +199,14 @@ const buyerText = (buyer: DocumentBuyer): DocumentTextBuyer => ({
 
 const lineText = (line: DocumentLine): DocumentTextLine => {
   const isExempt = line.ratePercentage === 0
+  const unit = line.unit === undefined ? null : czechUnitName(line.unit)
+  const quantity =
+    unit === null ? number(line.quantity) : `${number(line.quantity)} ${unit}`
   return {
     id: line.itemId ?? line.name,
     name: line.name,
-    quantity: number(line.quantity),
+    nameWithQuantity: `${quantity}${unit === null ? "×" : ""} ${line.name}`,
+    quantity,
     unitPrice: amount(line.unitAmount),
     part:
       line.partOf === undefined
@@ -212,7 +218,7 @@ const lineText = (line: DocumentLine): DocumentTextLine => {
     unitPriceWithoutVat:
       line.unitAmountWithoutVat === undefined
         ? null
-        : `bez DPH ${amount(line.unitAmountWithoutVat)} za kus`,
+        : `bez DPH ${amount(line.unitAmountWithoutVat)} za ${unit ?? "kus"}`,
     amount: amount(line.amount),
     rate:
       line.ratePercentage === null || isExempt

@@ -176,6 +176,8 @@ net amount (refund/0014), and the corrective document follows it
 - Staff may never name the items, and the document then misses the 15
   days. The payment detail says what the document waits for. A
   notification is left for a follow-up.
+- A line in another unit than pieces is named by a quantity of up to three
+  decimals instead of whole pieces (`catalog/0018`).
 
 ## Enforced by
 

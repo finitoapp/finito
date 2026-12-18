@@ -283,7 +283,7 @@ describe("PaymentDetailItems", () => {
 
     expect(shown()).toContain("paymentDetail.taxDocument.items.title 300,00 Kč")
     expect(shown()).toContain(
-      "paymentDetail.taxDocument.items.leftPieces Pizza 2 500,00 Kč"
+      "paymentDetail.taxDocument.items.leftPieces Pizza 2 unit.piece 500,00 Kč"
     )
     expect(shown()).toContain(
       "paymentDetail.taxDocument.items.stillToName 300,00 Kč"
@@ -399,9 +399,7 @@ describe("PaymentDetailItems", () => {
     await type("paymentDetail.taxDocument.items.pieces Pizza", "0,5")
     await type("paymentDetail.taxDocument.items.amount Pivo", "abc")
 
-    expect(shown()).toContain(
-      "paymentDetail.taxDocument.items.notAChoice Pizza"
-    )
+    expect(shown()).toContain("quantity.error.whole Pizza")
     expect(shown()).toContain("paymentDetail.taxDocument.items.notAChoice Pivo")
     expect(shown()).toContain(
       "paymentDetail.taxDocument.items.stillToName 0,00 Kč"

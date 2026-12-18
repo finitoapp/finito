@@ -499,6 +499,7 @@ const paymentsWithDocumentFacts = (db: AppDatabase) =>
             "paymentLine.totalAmount",
             "paymentLine.discountShare",
             "item.name",
+            "item.unit",
             "item.unitAmount",
             "item.taxRateId",
           ])

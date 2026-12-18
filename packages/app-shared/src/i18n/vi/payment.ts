@@ -134,7 +134,7 @@ export const viPayment = {
   "paymentDetail.taxDocument.items.paidByAnotherPayment":
     "Trong lúc đó, một khoản thanh toán khác của hóa đơn đã trả một phần các mặt hàng này. Hãy chọn lại.",
   "paymentDetail.taxDocument.items.notAChoice":
-    "{name}: nhập số lượng nguyên hoặc số tiền",
+    "{name}: nhập số lượng hoặc số tiền",
   "paymentDetail.taxDocument.items.pieces": "Số lượng {name}",
   "paymentDetail.taxDocument.items.save": "Lưu các mặt hàng",
   "paymentDetail.taxDocument.items.stillToName": "Còn cần chọn: {amount}",

@@ -840,6 +840,26 @@ knedlíčky a nudlem
   0,333 x 299,90  DPH 21 % 99,87`)
   })
 
+  test("prints a quantity with the unit it was sold in, and pieces without one", () => {
+    const rows = printed(
+      testDocumentContent({
+        lines: [
+          {
+            ...line("Kamenivo 4/8", 2.35, 122_200, 2100, 0, 52_000),
+            unit: "TNE",
+          },
+          line("Pytel", 3, 3_000, 2100),
+        ],
+      })
+    )
+
+    expect(rows).toContain(`Kamenivo 4/8
+  2,35 t x 520,00  DPH 21 %
+                        1 222,00
+Pytel
+  3 x 10,00  DPH 21 %      30,00`)
+  })
+
   test("prints no table head above a recap that holds exempt lines alone", () => {
     const rows = printed(
       testDocumentContent({

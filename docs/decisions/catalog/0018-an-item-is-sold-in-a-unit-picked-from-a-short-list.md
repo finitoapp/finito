@@ -62,6 +62,8 @@ A device on an older version sells a tap of cement as 1 and shows no unit.
 - `packages/core/src/modules/bill/bill-unit-sale.test.ts > plus and minus on a line > both move by 1 once the item sells in another unit`
 - `packages/core/src/modules/catalog-item/catalog-item-actions.test.ts > catalog item sold by a unit > keeps its unit, quantity and switches, and refuses a quantity its unit cannot hold`
 - `packages/core/src/modules/item/item-utils.test.ts > Evolu item identity helpers > an item without a unit keeps the id it had before units existed`
+- `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: what the document lists > a document keeps the unit its goods were sold in when the merchant changes the item's`
+- `packages/core/src/modules/tax-document/tax-document-line-utils.test.ts > named items > takes a part of a weighed line to the thousandth, valued at the line's price`
 - `packages/core/src/modules/bill-line/bill-line-utils.test.ts > an item count adds up pieces and counts a line in another unit as one`
 - `packages/core/src/modules/sales-stats/sales-stats-queries.test.ts > items and categories > keep pieces and tonnes of one category, and of one item, apart`
 - `apps/web-app/e2e/sale-units.spec.ts > 2.35 t is split, paid and refunded in part`

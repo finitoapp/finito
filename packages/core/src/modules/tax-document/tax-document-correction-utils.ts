@@ -4,6 +4,7 @@ import { prorateTaxRecap } from "../bill-line/bill-line-tax-utils.ts"
 import type { DeviceId } from "../device/device-types.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import type { RefundId, RefundMethod } from "../refund/refund-types.ts"
+import { roundQuantity } from "../shared/quantity.ts"
 import { NonNegativeInteger, type TimestampMs } from "../shared/schema.ts"
 import { TaxRatePercentage } from "../tax-rate/tax-rate-types.ts"
 import {
@@ -128,7 +129,9 @@ const listedOfLine = (
     .filter(ofItem)
   const piecesBack = corrected.filter((line) => line.partOf === undefined)
   return {
-    quantity: sum([...listed, ...piecesBack].map((line) => line.quantity)),
+    quantity: roundQuantity(
+      sum([...listed, ...piecesBack].map((line) => line.quantity))
+    ),
     net: sum(
       [...listed, ...corrected].map((line) => line.amount + line.discount)
     ),

@@ -36,7 +36,8 @@ an image.
 
 A printer that honors none of the options still prints readable text
 without diacritics. Box-drawing characters, which Latin 2 has and
-Windows-1250 lacks, are not used.
+Windows-1250 lacks, are not used. A character with a plain form no longer
+prints as `?` (receipt-printer/0008).
 
 ## Enforced by
 

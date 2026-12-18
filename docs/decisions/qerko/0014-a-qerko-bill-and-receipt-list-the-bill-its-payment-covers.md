@@ -126,6 +126,7 @@ receipt's items add up to the goods, that its
 VAT rows add up to the goods when there are any, and that no row is below
 zero. A VAT payer who never sets a keypad rate gets keypad receipts without
 a VAT table. The rate is set on the tax rates screen.
+A line in another unit than pieces is named by `qerko/0017`.
 
 ## Enforced by
 

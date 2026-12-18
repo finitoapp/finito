@@ -39,6 +39,7 @@ describe("documentText", () => {
         {
           id: "espresso",
           name: "Espresso",
+          nameWithQuantity: "1× Espresso",
           quantity: "1",
           unitPrice: "65,00",
           part: null,
@@ -51,6 +52,7 @@ describe("documentText", () => {
         {
           id: "croissant",
           name: "Croissant",
+          nameWithQuantity: "2× Croissant",
           quantity: "2",
           unitPrice: "45,00",
           part: null,
@@ -111,6 +113,44 @@ describe("documentText", () => {
       "bez DPH 40,18 za kus",
     ])
   })
+
+  test.each([
+    ["TNE", "2,35 t", "bez DPH 429,75 za t"],
+    ["MTQ", "2,35 m³", "bez DPH 429,75 za m³"],
+    ["HUR", "2,35 hod", "bez DPH 429,75 za hod"],
+    ["GRM", "2,35 GRM", "bez DPH 429,75 za GRM"],
+  ])(
+    "a line sold in %s reads %s and names the unit of its price",
+    (unit, quantity, unitPriceWithoutVat) => {
+      const [gravel] = text(
+        testDocumentContent({
+          lines: [
+            {
+              itemId: "gravel",
+              catalogItemId: null,
+              name: "Kamenivo 4/8",
+              quantity: 2.35,
+              unit,
+              unitAmount: 52_000,
+              unitAmountWithoutVat: 42_975,
+              amount: 122_200,
+              discount: 0,
+              ratePercentage: 2100,
+              rateName: "Základní",
+            },
+          ],
+        })
+      ).lines
+
+      expect(gravel).toMatchObject({
+        quantity,
+        nameWithQuantity: `${quantity} Kamenivo 4/8`,
+        unitPrice: "520,00",
+        unitPriceWithoutVat,
+        amount: "1 222,00",
+      })
+    }
+  )
 
   test("a VAT payer's receipt without a buyer says it is not a tax document, keeps the seller's DIČ and states no rate", () => {
     const receipt = text({

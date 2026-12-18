@@ -1162,6 +1162,39 @@ describe("tax document issuing job: what the document lists", () => {
       { name: "Nealkoholické nápoje", ratePercentage: 1200, amount: 8_500 },
     ])
   }, 15_000)
+
+  test("a document keeps the unit its goods were sold in when the merchant changes the item's", async () => {
+    await using context = await createEetTestContext()
+    await switchDocumentsOn(context)
+    const billId = await billOf(context, [
+      {
+        name: "Písek 0-4",
+        unitAmount: 78_000,
+        quantity: 1.5,
+        unit: "MTQ",
+        taxRateId: null,
+      },
+    ])
+    const paymentId = await createTestPayment(context, {
+      billId,
+      amount: 117_000,
+    })
+    const [payment] = await context.deps.evolu.loadQuery(
+      paymentDocumentFactsQuery(paymentId)
+    )
+    const sand = payment?.frozenLines[0]?.catalogItemId
+    if (sand === undefined || sand === null) throw new Error("No line.")
+    await using run = testCreateRun(context.deps)
+    await run.orThrow(
+      updateCatalogItem({ id: sand, unit: NonEmptyString255("TNE") })
+    )
+    await settleInCash(context, paymentId)
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+
+    expect(await documentsOf(context, paymentId)).toMatchObject([
+      { content: { lines: [{ quantity: 1.5, unit: "MTQ" }] } },
+    ])
+  }, 15_000)
 })
 
 const billWithLinesWithoutRate = async (

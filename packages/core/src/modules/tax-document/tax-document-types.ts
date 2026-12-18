@@ -84,6 +84,7 @@ const DocumentLineSchema = z.object({
   catalogItemId: z.string().nullable(),
   name: z.string(),
   quantity: z.number().positive(),
+  unit: z.string().optional(),
   unitAmount: MinorUnitsSchema,
   unitAmountWithoutVat: MinorUnitsSchema.optional(),
   amount: MinorUnitsSchema,

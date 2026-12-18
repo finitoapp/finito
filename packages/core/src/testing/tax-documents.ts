@@ -164,6 +164,7 @@ const frozenLineOfKeypadSale = (
   totalAmount: Integer(goods),
   discountShare: null,
   name: NonEmptyString255(keypadSaleLineName),
+  unit: null,
   unitAmount: Integer(goods),
   taxRateId,
 })

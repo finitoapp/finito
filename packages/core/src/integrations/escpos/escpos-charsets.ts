@@ -55,15 +55,15 @@ const byteTables = {
   plain: byteTable(""),
 } satisfies Record<ReceiptPrinterCharset, ReadonlyMap<string, number>>
 
-const withoutDiacritics = (char: string): string =>
-  char.normalize("NFD").replace(/\p{M}/gu, "")
+const plainForm = (char: string): string =>
+  char.normalize("NFKD").replace(/\p{M}/gu, "")
 
 const printableAs = (
   char: string,
   table: ReadonlyMap<string, number>
 ): string => {
   if (table.has(char)) return char
-  const base = withoutDiacritics(char)
+  const base = plainForm(char)
   if (base !== char && Array.from(base).every((letter) => table.has(letter)))
     return base
   if (char === "€") return "EUR"
