@@ -611,16 +611,7 @@ export const manualPairingCandidatesQuery = cacheQuery(
             new Date(occurredAt + manualPairingLookahead).toISOString()
           )
         )
-        .where(({ not, exists, selectFrom }) =>
-          not(
-            exists(
-              selectFrom("reconciliationClaim")
-                .select("reconciliationClaim.id")
-                .whereRef("reconciliationClaim.paymentId", "=", "payment.id")
-                .where("reconciliationClaim.isDeleted", "is not", sqliteTrue)
-            )
-          )
-        )
+        .where(hasNoActiveClaim)
         .orderBy(sql`abs(${sql.ref("payment.amount")} - ${amount})`)
         .orderBy("payment.createdAt", "desc")
         .limit(limit)
