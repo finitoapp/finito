@@ -82,14 +82,16 @@ export function CurrencyUnit({
 
 /**
  * An item on a phone or a narrow window (catalog/0010): its picture, its
- * name over its VAT rate, its price, and the chevron to its form; "Added"
- * marks it for a moment after its create row saved it.
+ * name over its VAT rate, its price, and the chevron to its form; "On the
+ * keypad" marks a keypad tile (payment/0041), "Added" an item for a moment
+ * after its create row saved it.
  */
 export function CatalogItemPhoneRow({
   item,
   picture,
   vatLabel,
   added,
+  onKeypad,
 }: {
   readonly item: EditorItem
   /** `undefined` while the library is not loaded (catalog/0009). */
@@ -97,6 +99,8 @@ export function CatalogItemPhoneRow({
   /** Already translated. */
   readonly vatLabel: string | undefined
   readonly added: boolean
+  /** Sold as a keypad tile now: on the keypad and eligible (payment/0041). */
+  readonly onKeypad: boolean
 }) {
   const { t } = useTranslation()
   const locale = useLocale()
@@ -119,7 +123,7 @@ export function CatalogItemPhoneRow({
               >
                 {getStaffDisplayName(item)}
               </Text>
-              {vatLabel === undefined && !added ? null : (
+              {vatLabel === undefined && !added && !onKeypad ? null : (
                 <XStack items="center" gap={6}>
                   {vatLabel === undefined ? null : (
                     <Text
@@ -131,6 +135,12 @@ export function CatalogItemPhoneRow({
                       {vatLabel}
                     </Text>
                   )}
+                  {onKeypad ? (
+                    <Badge
+                      variant="secondary"
+                      label={t("catalog.items.onKeypad")}
+                    />
+                  ) : null}
                   {added ? <Badge label={t("catalog.editor.added")} /> : null}
                 </XStack>
               )}
@@ -262,10 +272,13 @@ export function CatalogItemTableRow({
   item,
   picture,
   added,
+  onKeypad,
 }: {
   readonly item: EditorItem
   readonly picture: ReactNode
   readonly added: boolean
+  /** Sold as a keypad tile now: on the keypad and eligible (payment/0041). */
+  readonly onKeypad: boolean
 }) {
   const { t } = useTranslation()
   const locale = useLocale()
@@ -311,6 +324,11 @@ export function CatalogItemTableRow({
             onSave={(next) => save({ name: next })}
           />
         </View>
+        {onKeypad ? (
+          <View h={control.md} justify="center">
+            <Badge variant="secondary" label={t("catalog.items.onKeypad")} />
+          </View>
+        ) : null}
         {added ? (
           <View h={control.md} justify="center">
             <Badge label={t("catalog.editor.added")} />

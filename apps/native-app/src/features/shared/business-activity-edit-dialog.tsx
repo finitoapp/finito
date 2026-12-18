@@ -8,7 +8,7 @@ import { defaultBusinessActivityId } from "@payky/core/modules/business-activity
 import { NonEmptyString255Schema } from "@payky/core/modules/shared/schema"
 import Trash from "lucide-react-native/icons/trash"
 import { useState } from "react"
-import { Button } from "../../../components/ui/button.tsx"
+import { Button } from "../../components/ui/button.tsx"
 import {
   Dialog,
   DialogContent,
@@ -16,12 +16,12 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "../../../components/ui/dialog.tsx"
-import { Field, FieldError, FieldLabel } from "../../../components/ui/field.tsx"
-import { Input } from "../../../components/ui/input.tsx"
-import { useConfirmedRun } from "../../../hooks/use-confirmed-run.ts"
-import { useRunToast } from "../../../hooks/use-run-toast.ts"
-import { useTranslation } from "../../../hooks/use-translation.ts"
+} from "../../components/ui/dialog.tsx"
+import { Field, FieldError, FieldLabel } from "../../components/ui/field.tsx"
+import { Input } from "../../components/ui/input.tsx"
+import { useConfirmedRun } from "../../hooks/use-confirmed-run.ts"
+import { useRunToast } from "../../hooks/use-run-toast.ts"
+import { useTranslation } from "../../hooks/use-translation.ts"
 
 interface EditedBusinessActivity {
   readonly id: BusinessActivityId

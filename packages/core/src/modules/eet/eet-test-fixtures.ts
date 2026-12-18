@@ -246,7 +246,13 @@ export const createTestPayment = async (
     generalItem = null,
     keypadLines = generalItem === null
       ? []
-      : [{ ...generalItem, amount: PositiveInteger(amount - tipAmount) }],
+      : [
+          {
+            kind: "builtIn",
+            ...generalItem,
+            amount: PositiveInteger(amount - tipAmount),
+          },
+        ],
   }: {
     readonly deviceId?: DeviceId | null
     readonly amount?: number

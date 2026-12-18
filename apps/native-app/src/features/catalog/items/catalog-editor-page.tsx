@@ -26,6 +26,7 @@ import {
   findCatalogItemsByScanCode,
   lacksVatRate,
 } from "@payky/core/modules/catalog-item/catalog-item-utils"
+import { isKeypadTileEligible } from "@payky/core/modules/catalog-item/keypad-tile-utils"
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
 import { taxRatesQuery } from "@payky/core/modules/tax-rate/tax-rate-queries"
 import { taxRatePercentageToDecimalString } from "@payky/core/modules/tax-rate/tax-rate-utils"
@@ -607,6 +608,11 @@ function CatalogEditor({
       ),
     [taxRates, t]
   )
+  // A marked item the keypad does not offer (an edit made it ineligible)
+  // gets no badge (payment/0041).
+  const onKeypad = (item: EditorItem) =>
+    item.keypadSortOrder !== null &&
+    isKeypadTileEligible(item, { asksForVatRates, currency })
   const vatLabelOf = (item: EditorItem) => {
     if (item.taxRateId !== null) return vatLabels.get(item.taxRateId)
     return asksForVatRates && lacksVatRate(item)
@@ -953,6 +959,7 @@ function CatalogEditor({
                       item={item}
                       picture={picture(item.libraryProductId)}
                       added={item.id === addedId}
+                      onKeypad={onKeypad(item)}
                     />
                   ) : (
                     <CatalogItemPhoneRow
@@ -960,6 +967,7 @@ function CatalogEditor({
                       picture={picture(item.libraryProductId)}
                       vatLabel={vatLabelOf(item)}
                       added={item.id === addedId}
+                      onKeypad={onKeypad(item)}
                     />
                   )
                 }

@@ -41,6 +41,7 @@ const makeItem = (
   taxRateId: null,
   libraryProductId: null,
   businessActivityId: null,
+  keypadSortOrder: null,
   ...overrides,
 })
 

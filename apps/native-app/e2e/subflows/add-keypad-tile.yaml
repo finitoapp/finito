@@ -1,0 +1,37 @@
+# On the keypad tiles screen (payment/0041): adds the tile NAME at the VAT
+# rate TAX_RATE (its option's label, "21%") through Add tile's sheet, and
+# waits for it in the list. A first tile added to the built-in set copies
+# the set first.
+appId: ${APP_ID}
+---
+- runFlow:
+    file: tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.keypadTiles.add"]}
+- extendedWaitUntil:
+    visible: ${output.t["settings.keypadTiles.new.title"]}
+    timeout: 10000
+- runFlow:
+    file: type-input.yaml
+    env:
+      LABEL: ${output.t["settings.keypadTiles.name.label"]}
+      VALUE: ${NAME}
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    file: tap-label.yaml
+    env:
+      LABEL: ${TAX_RATE}
+- runFlow:
+    file: tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.keypadTiles.save"]}
+- extendedWaitUntil:
+    notVisible: ${output.t["settings.keypadTiles.new.title"]}
+    timeout: 10000
+- extendedWaitUntil:
+    visible: ${NAME}
+    timeout: 10000

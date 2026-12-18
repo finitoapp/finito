@@ -26,7 +26,7 @@ import {
   type SwitchioTerminalDep,
 } from "../../switchio.ts"
 import { createTestDateDep, testFixedDate } from "../../testing/date-dep.ts"
-import { issueDocuments } from "../../testing/documents.ts"
+import { issueDocuments, offerDocuments } from "../../testing/documents.ts"
 import { createEvoluTest } from "../../testing/evolu.ts"
 import { evoluTestDeps } from "../../testing/evolu-deps.ts"
 import {
@@ -62,7 +62,13 @@ import {
 } from "../bill-line/bill-line-actions.ts"
 import { calculateTaxRecap } from "../bill-line/bill-line-tax-utils.ts"
 import { deriveBillLineSummaryDiff } from "../bill-line/bill-line-utils.ts"
-import { createCatalogItem } from "../catalog-item/catalog-item-actions.ts"
+import { findOrCreateBusinessActivity } from "../business-activity/business-activity-actions.ts"
+import type { BusinessActivityId } from "../business-activity/business-activity-types.ts"
+import {
+  createCatalogItem,
+  deleteCatalogItem,
+  updateCatalogItem,
+} from "../catalog-item/catalog-item-actions.ts"
 import type { CatalogItemId } from "../catalog-item/catalog-item-types.ts"
 import { upsertItemSnapshot } from "../item/item-actions.ts"
 import { itemsByPaymentIdQuery } from "../item/item-queries.ts"
@@ -78,6 +84,7 @@ import {
   runMutationWithCompletion,
 } from "../shared/evolu-utils.ts"
 import {
+  type FiatCurrency,
   Integer,
   NonEmptyString255,
   NonEmptyStringSchema,
@@ -90,7 +97,10 @@ import {
   VariableSymbol,
 } from "../shared/schema.ts"
 import { createTaxRate } from "../tax-rate/tax-rate-actions.ts"
-import { TaxRatePercentage } from "../tax-rate/tax-rate-types.ts"
+import {
+  type TaxRateId,
+  TaxRatePercentage,
+} from "../tax-rate/tax-rate-types.ts"
 import {
   acknowledgePaymentExcessSettlement,
   cancelPayment,
@@ -109,7 +119,10 @@ import {
   settleRestoredSwitchioCardPayment,
   updatePayment,
 } from "./payment-actions.ts"
-import { createCashRegisterAccountNotFoundError } from "./payment-errors.ts"
+import {
+  createCashRegisterAccountNotFoundError,
+  createKeypadTileStaleError,
+} from "./payment-errors.ts"
 import { preparePaymentMethod } from "./payment-preparation-actions.ts"
 import {
   paymentByIdQuery,
@@ -197,6 +210,7 @@ describe("keypad payment's VAT rate", () => {
         ...keypadPayment,
         keypadLines: [
           {
+            kind: "builtIn",
             name: "Jídlo",
             taxRateId: reduced,
             amount: PositiveInteger(12_000),
@@ -242,7 +256,7 @@ describe("keypad payment's VAT rate", () => {
     await expect(evolu.loadQuery(linesOfPaymentQuery(id))).resolves.toEqual([])
   }, 15_000)
 
-  test("keeps no item for a keypad payment of an account that does not ask for VAT rates", async () => {
+  test("keeps no item for a non-payer's keypad sale of a built-in tile", async () => {
     await using testEvolu = await createEvoluTest()
     const { evolu } = testEvolu
     const deps = {
@@ -261,6 +275,7 @@ describe("keypad payment's VAT rate", () => {
         ...keypadPayment,
         keypadLines: [
           {
+            kind: "builtIn",
             name: "Jídlo",
             taxRateId: standard,
             amount: PositiveInteger(12_000),
@@ -303,6 +318,7 @@ describe("keypad payment's VAT rate", () => {
         billId,
         keypadLines: [
           {
+            kind: "builtIn",
             name: "Jídlo",
             taxRateId: standard,
             amount: PositiveInteger(12_000),
@@ -336,16 +352,19 @@ describe("keypad payment's VAT rate", () => {
         amount: NonNegativeInteger(65_500),
         keypadLines: [
           {
+            kind: "builtIn",
             name: "Jídlo",
             taxRateId: reduced,
             amount: PositiveInteger(45_000),
           },
           {
+            kind: "builtIn",
             name: "Nealkoholické nápoje",
             taxRateId: reduced,
             amount: PositiveInteger(8_500),
           },
           {
+            kind: "builtIn",
             name: "Alkoholické nápoje",
             taxRateId: standard,
             amount: PositiveInteger(12_000),
@@ -432,6 +451,7 @@ describe("keypad payment's VAT rate", () => {
           tipAmount: NonNegativeInteger(500),
           keypadLines: [
             {
+              kind: "builtIn",
               name: "Jídlo",
               taxRateId: reduced,
               amount: PositiveInteger(12_500),
@@ -453,6 +473,278 @@ describe("keypad payment's VAT rate", () => {
         createQuery((db) => db.selectFrom("payment").select("id"))
       )
     ).resolves.toEqual([])
+  }, 15_000)
+})
+
+describe("keypad tiles (payment/0041)", () => {
+  const keypadPayment = {
+    deviceId: null,
+    billId: null,
+    tableId: null,
+    currency: "CZK",
+    tipAmount: NonNegativeInteger(0),
+    canceledAt: null,
+    expiresAt: null,
+  } as const
+
+  const setUp = async (
+    run: Run<EvoluDep & EvoluOwnerDep & DateDep>,
+    account: "documents" | "payerWithoutDocuments" | "nonPayer"
+  ) => {
+    if (account === "documents") await issueDocuments(run, { vatPayer: true })
+    else await offerDocuments(run, { vatPayer: account !== "nonPayer" })
+    return {
+      reduced: await run.ok(
+        createTaxRate({
+          name: NonEmptyString255("Reduced"),
+          rate: TaxRatePercentage(1200),
+          isDefault: true,
+        })
+      ),
+    }
+  }
+
+  const createTileItem = (
+    run: Run<EvoluDep & EvoluOwnerDep>,
+    {
+      name,
+      taxRateId,
+      businessActivityId = null,
+      currency = "CZK",
+    }: {
+      readonly name: string
+      readonly taxRateId: TaxRateId | null
+      readonly businessActivityId?: BusinessActivityId | null
+      readonly currency?: FiatCurrency
+    }
+  ) =>
+    run.orThrow(
+      createCatalogItem({
+        deviceId: null,
+        categoryId: null,
+        name: NonEmptyString255(name),
+        description: null,
+        currency,
+        unitAmount: Integer(9_000),
+        customPrice: sqliteTrue,
+        sortOrder: NonNegativeInteger(0),
+        scanCode: null,
+        taxRateId,
+        businessActivityId,
+        keypadSortOrder: NonNegativeInteger(0),
+      })
+    )
+
+  test("sells a catalog item's tile at the amount typed, freezing its rate and business activity", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    const deps = {
+      ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
+      ...createTestDateDep(),
+    } satisfies EvoluDep & EvoluOwnerDep & DateDep
+    await using run = testCreateRun(deps)
+    const { cashRegisterAccountId } = await createPaymentAccounts(deps)
+    const { reduced } = await setUp(run, "documents")
+    const shop = await run.ok(
+      findOrCreateBusinessActivity(NonEmptyString255("Shop"))
+    )
+    const cake = await createTileItem(run, {
+      name: "Dort",
+      taxRateId: reduced,
+      businessActivityId: shop,
+    })
+
+    const id = await run.orThrow(
+      createPayment({
+        ...keypadPayment,
+        amount: NonNegativeInteger(15_000),
+        keypadLines: [
+          {
+            kind: "catalogItem",
+            catalogItemId: cake,
+            amount: PositiveInteger(12_000),
+          },
+          {
+            kind: "builtIn",
+            name: "Jídlo",
+            taxRateId: reduced,
+            amount: PositiveInteger(3_000),
+          },
+        ],
+        cashRegister: { accountId: cashRegisterAccountId },
+      })
+    )
+
+    const items = await evolu.loadQuery(itemsByPaymentIdQuery(id))
+    const cakeItem = items.find((item) => item.catalogItemId === cake)
+    expect(cakeItem).toMatchObject({
+      name: "Dort",
+      unitAmount: 12_000,
+      taxRateId: reduced,
+      businessActivityId: shop,
+    })
+    const lines = await evolu.loadQuery(
+      createQuery((db) =>
+        db
+          .selectFrom("paymentLine")
+          .select([
+            "itemId",
+            "catalogItemId",
+            "type",
+            "quantity",
+            "totalAmount",
+          ])
+          .where("paymentId", "=", id)
+          .orderBy("totalAmount", "desc")
+      )
+    )
+    expect(lines).toEqual([
+      {
+        itemId: cakeItem?.id,
+        catalogItemId: cake,
+        type: "catalogItem",
+        quantity: 1,
+        totalAmount: 12_000,
+      },
+      {
+        itemId: items.find((item) => item.catalogItemId === null)?.id,
+        catalogItemId: null,
+        type: "manualAmount",
+        quantity: 1,
+        totalAmount: 3_000,
+      },
+    ])
+  }, 15_000)
+
+  test("refuses a tile whose item is gone, in another currency or can no longer be a tile, and writes no payment", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    const deps = {
+      ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
+      ...createTestDateDep(),
+    } satisfies EvoluDep & EvoluOwnerDep & DateDep
+    await using run = testCreateRun(deps)
+    const { cashRegisterAccountId } = await createPaymentAccounts(deps)
+    const { reduced } = await setUp(run, "documents")
+    const deleted = await createTileItem(run, {
+      name: "Gone",
+      taxRateId: reduced,
+    })
+    await run.ok(deleteCatalogItem(deleted))
+    const priced = await createTileItem(run, {
+      name: "Priced",
+      taxRateId: reduced,
+    })
+    await run.orThrow(updateCatalogItem({ id: priced, customPrice: null }))
+    const euro = await createTileItem(run, {
+      name: "Euro",
+      taxRateId: reduced,
+      currency: "EUR",
+    })
+
+    for (const catalogItemId of [deleted, priced, euro]) {
+      await expect(
+        run(
+          createPayment({
+            ...keypadPayment,
+            amount: NonNegativeInteger(12_000),
+            keypadLines: [
+              {
+                kind: "catalogItem",
+                catalogItemId,
+                amount: PositiveInteger(12_000),
+              },
+            ],
+            cashRegister: { accountId: cashRegisterAccountId },
+          })
+        )
+      ).resolves.toEqual(err(createKeypadTileStaleError({ catalogItemId })))
+    }
+    await expect(
+      evolu.loadQuery(
+        createQuery((db) => db.selectFrom("payment").select("id"))
+      )
+    ).resolves.toEqual([])
+  }, 15_000)
+
+  test("sells a non-payer's custom tile as its item", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    const deps = {
+      ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
+      ...createTestDateDep(),
+    } satisfies EvoluDep & EvoluOwnerDep & DateDep
+    await using run = testCreateRun(deps)
+    const { cashRegisterAccountId } = await createPaymentAccounts(deps)
+    await setUp(run, "nonPayer")
+    const goods = await createTileItem(run, {
+      name: "Zboží",
+      taxRateId: null,
+    })
+
+    const id = await run.orThrow(
+      createPayment({
+        ...keypadPayment,
+        amount: NonNegativeInteger(12_000),
+        keypadLines: [
+          {
+            kind: "catalogItem",
+            catalogItemId: goods,
+            amount: PositiveInteger(12_000),
+          },
+        ],
+        cashRegister: { accountId: cashRegisterAccountId },
+      })
+    )
+
+    await expect(
+      evolu.loadQuery(itemsByPaymentIdQuery(id))
+    ).resolves.toMatchObject([
+      {
+        catalogItemId: goods,
+        name: "Zboží",
+        unitAmount: 12_000,
+        taxRateId: null,
+      },
+    ])
+  }, 15_000)
+
+  test("keeps a built-in tile's item for a VAT payer that issues no documents", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    const deps = {
+      ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
+      ...createTestDateDep(),
+    } satisfies EvoluDep & EvoluOwnerDep & DateDep
+    await using run = testCreateRun(deps)
+    const { cashRegisterAccountId } = await createPaymentAccounts(deps)
+    const { reduced } = await setUp(run, "payerWithoutDocuments")
+
+    const id = await run.orThrow(
+      createPayment({
+        ...keypadPayment,
+        amount: NonNegativeInteger(12_000),
+        keypadLines: [
+          {
+            kind: "builtIn",
+            name: "Jídlo",
+            taxRateId: reduced,
+            amount: PositiveInteger(12_000),
+          },
+        ],
+        cashRegister: { accountId: cashRegisterAccountId },
+      })
+    )
+
+    await expect(
+      evolu.loadQuery(itemsByPaymentIdQuery(id))
+    ).resolves.toMatchObject([
+      { name: "Jídlo", unitAmount: 12_000, taxRateId: reduced },
+    ])
   }, 15_000)
 })
 

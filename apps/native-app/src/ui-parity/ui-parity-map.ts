@@ -2122,7 +2122,8 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     status: "matched",
     allowedDifferences: {
       VerticalNavRow: "an item on a phone, opening its form",
-      Badge: "Added, on an item its create row just saved",
+      Badge:
+        "On the keypad, on a keypad tile (payment/0041), and Added, on an item its create row just saved",
       Button:
         "a table row's expand button (maximize-2) opening the item's form over the table",
       Select: "a table cell's and a create row's VAT rate",
@@ -3385,32 +3386,21 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
         "every native card is headed by CardTitle and CardDescription; web renders the list's and the keypad rate's copy as paragraphs",
       CardTitle:
         "every native card is headed by a CardTitle (the active and archived lists, the keypad rate, the add form); web renders those headings as paragraphs or field labels",
-      VerticalNav:
-        "Finito sells a VAT payer's general items from a row opening their own screen (general-items-settings-page.tsx); web keeps a comma-separated field per rate here, by product decision (payment/0040)",
     },
   },
   {
-    native: "src/features/settings/tax-rates/general-items-settings-page.tsx",
+    native: "src/features/settings/keypad-tiles/keypad-tiles-settings-page.tsx",
     web: [],
-    note: "Finito only: a VAT payer's general items, a section per rate with rows to drag and a sheet to edit one (payment/0040); web keeps them as a comma-separated field per rate on its tax rates page, by product decision.",
+    note: "Finito only: the keypad's tiles (payment/0041), one list of rows to drag, the built-in set until the first edit copies it, each opening the shared tile sheet; web keeps its general items as a comma-separated field per rate on its tax rates page, by product decision.",
     status: "matched",
     allowedDifferences: {
-      FadeHeader: "a screen of its own, reached from Tax rates",
-      VerticalNavShell: "each rate's general items, rows with a grip",
-      Button: "each rate's Add, and the sheet's Delete, Cancel and Save",
-      Dialog: "the sheet editing or adding one general item",
-      DialogContent: "the sheet editing or adding one general item",
-      DialogHeader: "the sheet's title",
-      DialogTitle: "the sheet's title",
-      DialogFooter: "the sheet's Delete or Cancel and Save",
-      FieldGroup: "the sheet's name and rate",
-      Field: "the sheet's name and rate",
-      FieldLabel: "the sheet's name and rate",
-      FieldDescription: "what the name and the rate apply to",
-      FieldError: "a name the rate cannot keep",
-      Input: "the general item's name",
-      ToggleGroup: "the active rates to sell the general item at",
-      ToggleGroupItem: "one active rate",
+      FadeHeader: "a screen of its own, reached from Settings › Sales",
+      VerticalNavShell: "the tiles, rows with a grip",
+      Button: "Add tile, and the header's more button",
+      DropdownMenu: "the header's menu, Restore default tiles",
+      DropdownMenuTrigger: "the header's menu, Restore default tiles",
+      DropdownMenuContent: "the header's menu, Restore default tiles",
+      DropdownMenuItem: "Restore default tiles",
     },
   },
   {
@@ -4085,18 +4075,15 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     status: "matched",
   },
   {
-    native: "src/features/terminal-home/general-item-keys.tsx",
+    native: "src/features/terminal-home/keypad-tile-keys.tsx",
     web: [],
-    note: "Finito only (payment/0040): a VAT payer's keypad sells lines of general items from keys under it; the web app keeps its one question at Charge.",
+    note: "Finito only (payment/0041): a keypad of two or more tiles sells lines of them from keys under it; the web app keeps its one question at Charge.",
     status: "matched",
-    allowedDifferences: {
-      Button: "a key per general item, and the link to set them up",
-    },
   },
   {
     native: "src/features/terminal-home/keypad-sale-lines-sheet.tsx",
     web: [],
-    note: "Finito only (payment/0040): the keypad sale's lines, their totals per VAT rate and deleting them; the web app's keypad has no lines.",
+    note: "Finito only (payment/0041): the keypad sale's lines, their totals per VAT rate and deleting them; the web app's keypad has no lines.",
     status: "matched",
     allowedDifferences: {
       Dialog: "the lines' sheet",
@@ -4351,7 +4338,28 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
-    native: "src/features/catalog/items/business-activity-field.tsx",
+    native: "src/features/shared/keypad-tile-sheet.tsx",
+    web: [],
+    note: "Finito only (payment/0041): one keypad tile's sheet, its name, VAT rate and business activity, from the tiles' settings and a long press on home's key; web has no keypad tiles.",
+    status: "matched",
+    allowedDifferences: {
+      Dialog: "the tile's sheet",
+      DialogContent: "the tile's sheet",
+      DialogHeader: "the sheet's title",
+      DialogTitle: "New tile or Edit tile",
+      DialogFooter: "Save and Delete tile",
+      FieldGroup: "the tile's fields",
+      Field: "the name and the VAT rate",
+      FieldLabel: "the name and the VAT rate",
+      FieldError: "a missing name or rate",
+      Input: "the tile's name",
+      ToggleGroup: "the VAT rates",
+      ToggleGroupItem: "a VAT rate",
+      Button: "Save and Delete tile",
+    },
+  },
+  {
+    native: "src/features/shared/business-activity-field.tsx",
     web: [],
     status: "matched",
     note: "Finito only: an item's business activity (catalog/0017), behind the account's switch; web has no business activities.",
@@ -4381,7 +4389,7 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
-    native: "src/features/catalog/items/business-activity-edit-dialog.tsx",
+    native: "src/features/shared/business-activity-edit-dialog.tsx",
     web: [],
     status: "matched",
     note: "Finito only: renames or deletes a business activity from the item it is chosen on (catalog/0017); web has no business activities.",
@@ -4447,6 +4455,8 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     ],
     status: "matched",
     allowedDifferences: {
+      VerticalNav:
+        "Finito links the keypad's tiles under the modes, greyed out while the Amount mode is off; web's keypad has no tiles (payment/0041)",
       FieldGroup:
         "each mode is the pictured HomeModeCard onboarding offers, side by side, rather than a group of switch rows",
       InlineEditSwitch:

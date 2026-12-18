@@ -38,6 +38,8 @@ import {
   getStaffDisplayName,
   isDiscountPrice,
 } from "@payky/core/modules/catalog-item/catalog-item-utils"
+import { isKeypadTileEligible } from "@payky/core/modules/catalog-item/keypad-tile-utils"
+import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
 import { taxRatesQuery } from "@payky/core/modules/tax-rate/tax-rate-queries"
 import type { TaxRateId } from "@payky/core/modules/tax-rate/tax-rate-types"
 import { router, useLocalSearchParams } from "expo-router"
@@ -72,21 +74,22 @@ import {
 import { useHardwareScanner } from "../../../hooks/use-hardware-scanner.ts"
 import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
 import { useIsConfirmOpen } from "../../../hooks/use-is-confirm-open.ts"
+import { useKeypadTileEligibility } from "../../../hooks/use-keypad-tiles.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useLocale, useTranslation } from "../../../hooks/use-translation.ts"
 import { formatAmountParts } from "../../../lib/format-money.ts"
+import { BusinessActivityField } from "../../shared/business-activity-field.tsx"
 import { CategoryCombobox } from "../../shared/category-combobox.tsx"
 import { ItemLibraryPicture } from "../../shared/item-library-picture.tsx"
 import { useCatalogItemOptions } from "../../shared/use-catalog-item-options.ts"
 import { CatalogFormEmptyState } from "../catalog-form-empty-state.tsx"
-import { BusinessActivityField } from "./business-activity-field.tsx"
 import { CategoryEditDialog } from "./category-edit-dialog.tsx"
 import {
   CURRENCY_SELECT_WIDTH,
   ItemFormRow,
   ItemFormSection,
 } from "./item-form-layout.tsx"
-import { EditItemSaleFields } from "./item-sale-fields.tsx"
+import { EditItemSaleFields, KeypadTileNote } from "./item-sale-fields.tsx"
 import { ScanCodeButton } from "./scan-code-button.tsx"
 
 const taxRateCodec = optionalIdCodec<TaxRateId>()
@@ -138,12 +141,14 @@ function EditCatalogItemLoader({ id }: { readonly id: CatalogItemId }) {
 /**
  * What the form reads besides the item, its options' categories
  * (catalog/0004), business activities and the switch showing them
- * (catalog/0017) and VAT rates included, started together.
+ * (catalog/0017), VAT rates and whether the account asks for them (the
+ * keypad tile's note, payment/0041) included, started together.
  */
 const editItemFormQueries = [
   catalogItemsQuery,
   catalogCategoriesQuery,
   settingsQuery,
+  legalEntityQuery,
   businessActivitiesQuery,
   taxRatesQuery,
 ]
@@ -215,6 +220,7 @@ function EditCatalogItemForm({ item }: { readonly item: CatalogItemRow }) {
   const taxRate = useInlineChoice(item.taxRateId, (next) =>
     saveItem({ taxRateId: next })
   )
+  const keypadTileEligibility = useKeypadTileEligibility()
 
   // Uniqueness can't be enforced (devices can assign the same code before
   // syncing), so this is a heads-up next to the field, not a validation error.
@@ -385,6 +391,13 @@ function EditCatalogItemForm({ item }: { readonly item: CatalogItemRow }) {
           )}
         </ItemFormRow>
         <EditItemSaleFields item={item} onSave={saveItem} />
+        {/* A keypad tile (payment/0041): tiles are edited from the keypad's
+            settings, this only says what the item's sale does to it. */}
+        {item.keypadSortOrder === null ? null : (
+          <KeypadTileNote
+            eligible={isKeypadTileEligible(item, keypadTileEligibility)}
+          />
+        )}
         <Field>
           <FieldLabel>{t("catalog.items.form.category.label")}</FieldLabel>
           <CategoryCombobox

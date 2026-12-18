@@ -1,6 +1,8 @@
 export const enPayment = {
   "payment.create.billTotalNotPositive":
     "This bill comes to zero or less, so there is nothing to charge.",
+  "payment.create.keypadTileStale":
+    "An item on the keypad has changed. Check the keypad and try again.",
   "payment.create.error": "Could not create the payment.",
   "payment.status.canceled": "Canceled",
   "payment.status.expired": "Expired",

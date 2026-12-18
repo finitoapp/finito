@@ -1,8 +1,8 @@
+import { keypadTileKey } from "@payky/core/modules/catalog-item/keypad-tile-utils"
 import {
   type FiatCurrency,
   NonNegativeInteger,
 } from "@payky/core/modules/shared/schema"
-import { offeredGeneralItems } from "@payky/core/modules/tax-document/tax-document-line-utils"
 import { activeTaxRatesQuery } from "@payky/core/modules/tax-rate/tax-rate-queries"
 import type { TaxRatePercentage } from "@payky/core/modules/tax-rate/tax-rate-types"
 import { taxRatePercentageToDecimalString } from "@payky/core/modules/tax-rate/tax-rate-utils"
@@ -20,6 +20,7 @@ import {
 } from "../../components/ui/dialog.tsx"
 import { Separator } from "../../components/ui/separator.tsx"
 import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
+import { useKeypadTileLabel } from "../../hooks/use-keypad-tiles.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
 import { fontSize, fontWeight } from "../../theme/tokens.ts"
@@ -52,17 +53,8 @@ export function KeypadSaleLinesSheet({
     t("home.saleLines.rate", {
       rate: taxRatePercentageToDecimalString(rate),
     })
-  // A default general item is shown in the app's language, as its key is.
-  const nameOf = (line: (typeof lines)[number]) => {
-    const offered = offeredGeneralItems(taxRates).find(
-      (item) => item.name === line.name && item.taxRateId === line.taxRateId
-    )
-    return offered?.key === undefined
-      ? line.name
-      : t(`taxRatePrompt.generalItem.${offered.key}`)
-  }
-  const percentageOf = (line: (typeof lines)[number]) =>
-    taxRates.find((taxRate) => taxRate.id === line.taxRateId)?.rate
+  // A line is named as its key was, a built-in tile in the app's language.
+  const tileLabel = useKeypadTileLabel()
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -72,10 +64,10 @@ export function KeypadSaleLinesSheet({
         </DialogHeader>
         <YStack>
           {lines.map((line) => {
-            const percentage = percentageOf(line)
+            const { name, percentage } = tileLabel(line.tile)
             return (
               <XStack
-                key={`${line.taxRateId} ${line.name}`}
+                key={keypadTileKey(line.tile)}
                 items="center"
                 gap={8}
                 py={8}
@@ -87,9 +79,9 @@ export function KeypadSaleLinesSheet({
                     lineHeight={fontSize.sm}
                     fontWeight={fontWeight.medium}
                   >
-                    {nameOf(line)}
+                    {name}
                   </Text>
-                  {percentage === undefined ? null : (
+                  {percentage === null ? null : (
                     <Text
                       fontSize={fontSize.xs}
                       lineHeight={fontSize.xs}
@@ -112,11 +104,9 @@ export function KeypadSaleLinesSheet({
                   variant="ghost"
                   size="icon-sm"
                   iconStart={Trash2}
-                  aria-label={t("home.saleLines.remove", {
-                    name: nameOf(line),
-                  })}
+                  aria-label={t("home.saleLines.remove", { name })}
                   onPress={() => {
-                    const left = removeKeypadSaleLine(lines, line)
+                    const left = removeKeypadSaleLine(lines, line.tile)
                     setLines(left)
                     if (left.length === 0) onOpenChange(false)
                   }}

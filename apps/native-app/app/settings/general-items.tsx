@@ -1,3 +1,3 @@
-import { GeneralItemsSettingsPage } from "../../src/features/settings/tax-rates/general-items-settings-page.tsx"
+import { KeypadTilesSettingsPage } from "../../src/features/settings/keypad-tiles/keypad-tiles-settings-page.tsx"
 
-export default GeneralItemsSettingsPage
+export default KeypadTilesSettingsPage

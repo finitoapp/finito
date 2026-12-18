@@ -108,17 +108,17 @@ tags: [vat-rate]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: settings/general-items
-      TEXT: ${output.t["settings.generalItems.description"]}
+      TEXT: ${output.t["settings.keypadTiles.description"]}
 - runFlow:
-    file: ../../subflows/add-general-item.yaml
+    file: ../../subflows/add-keypad-tile.yaml
     env:
-      RATE: "12"
       NAME: Káva
+      TAX_RATE: '${output.tv("home.saleLines.rate", { rate: "12" })}'
 - runFlow:
-    file: ../../subflows/add-general-item.yaml
+    file: ../../subflows/add-keypad-tile.yaml
     env:
-      RATE: "12"
       NAME: Dort
+      TAX_RATE: '${output.tv("home.saleLines.rate", { rate: "12" })}'
 - runFlow:
     file: ../../subflows/goto.yaml
     env:

@@ -40,15 +40,30 @@ const generalItems = [
   },
 ] as const
 
+export type GeneralItemKey = (typeof generalItems)[number]["key"]
+
 export interface ChosenGeneralItem {
   readonly name: string
   readonly taxRateId: TaxRateId
 }
 
-/** One line of a keypad sale: a general item and what it sold for. */
-export interface KeypadLine extends ChosenGeneralItem {
+/** A keypad sale's line of a built-in tile or general item, and its amount. */
+export interface BuiltInKeypadLine extends ChosenGeneralItem {
+  readonly kind: "builtIn"
   readonly amount: PositiveInteger
 }
+
+/**
+ * One line of a keypad sale (payment/0041): a built-in tile or a catalog
+ * item on the keypad, and what it sold for.
+ */
+export type KeypadLine =
+  | BuiltInKeypadLine
+  | {
+      readonly kind: "catalogItem"
+      readonly catalogItemId: CatalogItemId
+      readonly amount: PositiveInteger
+    }
 
 type GeneralItemsRate = Pick<
   TaxRateRow,

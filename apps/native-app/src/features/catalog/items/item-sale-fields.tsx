@@ -10,6 +10,7 @@ import { unitOptions } from "@payky/app-shared/unit-labels"
 import type { CatalogItemRow } from "@payky/core/modules/catalog-item/catalog-item"
 import type { NonEmptyString255 } from "@payky/core/modules/shared/schema"
 import { useMemo } from "react"
+import { Text } from "tamagui"
 import { z } from "zod"
 import { InlineEditField } from "../../../components/inline-edit-field.tsx"
 import {
@@ -31,6 +32,7 @@ import {
 import { Switch } from "../../../components/ui/switch.tsx"
 import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
 import { useLocale, useTranslation } from "../../../hooks/use-translation.ts"
+import { fontSize } from "../../../theme/tokens.ts"
 import { ItemFormRow } from "./item-form-layout.tsx"
 
 const unitCodec = optionalIdCodec<NonEmptyString255>()
@@ -119,6 +121,29 @@ function SaleSwitchField({
         <FieldDescription>{t(description)}</FieldDescription>
       </FieldContent>
     </Field>
+  )
+}
+
+/**
+ * On a keypad tile's form (payment/0041), Finito only: that the item is a
+ * tile, or, once its sale no longer fits one (a fixed price, Custom
+ * quantity, a unit, another currency), that it leaves the keypad. It
+ * stays marked, so undoing the change puts it back in its place.
+ */
+export function KeypadTileNote({ eligible }: { readonly eligible: boolean }) {
+  const { t } = useTranslation()
+  return (
+    <Text
+      fontSize={fontSize.xs}
+      lineHeight={fontSize.xs}
+      color={eligible ? "muted-foreground" : "destructive"}
+    >
+      {t(
+        eligible
+          ? "catalog.items.form.keypadTile.note"
+          : "catalog.items.form.keypadTile.leaves"
+      )}
+    </Text>
   )
 }
 

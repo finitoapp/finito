@@ -1,6 +1,6 @@
 # 0040 A VAT payer's keypad sale keeps one line per general item
 
-Status: accepted
+Status: superseded by payment/0041
 Date: 2026-12-16
 
 ## Context

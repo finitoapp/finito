@@ -1,5 +1,5 @@
 import { sqliteTrue } from "@evolu/common"
-import { askGeneralItemAtom } from "@payky/app-shared/tax-rate-prompt"
+import { askKeypadTileAtom } from "@payky/app-shared/tax-rate-prompt"
 import {
   findOwnerRelays,
   initialSyncIdleLimitMs,
@@ -12,13 +12,15 @@ import {
   terminalHomeModes,
 } from "@payky/core/modules/app-settings/app-settings-utils"
 import { createRandomBillId } from "@payky/core/modules/bill/bill-types"
-import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
+import {
+  type KeypadTileRef,
+  soleCustomKeypadTile,
+} from "@payky/core/modules/catalog-item/keypad-tile-utils"
 import {
   type FiatCurrency,
   NonNegativeInteger,
   PositiveInteger,
 } from "@payky/core/modules/shared/schema"
-import { activeTaxRatesQuery } from "@payky/core/modules/tax-rate/tax-rate-queries"
 import { Redirect, router } from "expo-router"
 import { useAtomValue, useSetAtom, useStore } from "jotai"
 import ChevronRight from "lucide-react-native/icons/chevron-right"
@@ -44,12 +46,10 @@ import { NotificationDot } from "../../components/ui/notification-dot.tsx"
 import { Tabs, TabsList, TabsTrigger } from "../../components/ui/tabs.tsx"
 import { homeModeLabelKeys } from "../../core/home-mode-labels.ts"
 import { nativeRun } from "../../core/native-runtime.ts"
+import { routeAccess } from "../../core/route-access.ts"
 import { tabSwitchTimer } from "../../core/tab-switch-timing.ts"
+import { useRequirePermission } from "../../core/use-access.ts"
 import { useActiveNotifications } from "../../hooks/use-active-notifications.ts"
-import {
-  useAsksForVatRates,
-  useLoadRatesAskedAtTheTill,
-} from "../../hooks/use-asks-for-vat-rates.ts"
 import { useCreateTerminalPayment } from "../../hooks/use-create-terminal-payment.ts"
 import {
   useEvoluQuery,
@@ -57,6 +57,11 @@ import {
 } from "../../hooks/use-evolu-query.ts"
 import { useHardwareScanner } from "../../hooks/use-hardware-scanner.ts"
 import { useIsConfirmOpen } from "../../hooks/use-is-confirm-open.ts"
+import {
+  keypadTilesQueries,
+  useKeypadTiles,
+  useLoadKeypadTiles,
+} from "../../hooks/use-keypad-tiles.ts"
 import { usePreloadActivity } from "../../hooks/use-preload-activity.ts"
 import { useScreenWakeLock } from "../../hooks/use-screen-wake-lock.ts"
 import { useTerminalHomeMode } from "../../hooks/use-terminal-home-mode.ts"
@@ -64,11 +69,15 @@ import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
 import { control, fontSize, maxWidth } from "../../theme/tokens.ts"
 import { AmountKeypad } from "../shared/amount-keypad.tsx"
+import {
+  type EditedKeypadTile,
+  KeypadTileSheet,
+} from "../shared/keypad-tile-sheet.tsx"
 import { HomeNumberingCollisionAlert } from "../shared/numbering-collision-alert.tsx"
 import { usePreloadBill } from "../shared/use-preload-bill.ts"
-import { GeneralItemKeys } from "./general-item-keys.tsx"
 import { addKeypadSaleLine, keypadSaleLinesTotal } from "./keypad-sale-lines.ts"
 import { KeypadSaleLinesSheet } from "./keypad-sale-lines-sheet.tsx"
+import { KeypadTileKeys } from "./keypad-tile-keys.tsx"
 import { PosOverviewPage } from "./pos-overview-page.tsx"
 
 /**
@@ -83,9 +92,6 @@ const keypadColumn = {
 
 const edgesAboveFoot: ReadonlyArray<SafeAreaEdge> = ["top", "left", "right"]
 
-/** What home and its keypad read: the keypad asks for VAT rates by them. */
-const homeQueries = [settingsQuery, legalEntityQuery, activeTaxRatesQuery]
-
 /**
  * The root screen, like web's `_terminal/` index: the keypad or the tables
  * grid, by the modes the account enables and the one this device last
@@ -97,7 +103,8 @@ const homeQueries = [settingsQuery, legalEntityQuery, activeTaxRatesQuery]
 export function TerminalHomePage() {
   const theme = useTheme()
   const { t } = useTranslation()
-  usePreloadEvoluQueries(homeQueries)
+  // What home and its keypad read: the keypad's tiles are made of them.
+  usePreloadEvoluQueries(keypadTilesQueries)
   const [settings] = useEvoluQuery(settingsQuery).data
   const { mode, enabledModes, setMode } = useTerminalHomeMode()
   const showSwitch = enabledModes.length > 1
@@ -202,10 +209,13 @@ export function TerminalHomePage() {
 
 /**
  * Web's `TerminalPaymentKeypadLoader`: home's keypad charges the typed
- * amount, through the tip step while tips are on. An account that asks for
- * VAT rates sells it as lines of general items (payment/0040): a key under
- * the keypad makes the typed amount a line, Charge pays the lines and asks
- * what a typed amount left over sold.
+ * amount, through the tip step while tips are on. It sells by the account's
+ * keypad tiles (payment/0041): with none it charges a plain amount; with one
+ * custom tile it charges the amount as that tile's line without a question,
+ * the amount staying typed until the payment is made
+ * (`useCreateTerminalPayment` makes the line); otherwise, a single built-in
+ * tile included, a key under the keypad makes the typed amount a line,
+ * Charge pays the lines and asks which tile a typed amount left over sold.
  */
 function TerminalPaymentKeypadLoader({
   currency,
@@ -216,13 +226,28 @@ function TerminalPaymentKeypadLoader({
 }) {
   const { t } = useTranslation()
   const locale = useLocale()
-  const asksForVatRates = useAsksForVatRates()
+  const keypad = useKeypadTiles()
+  const { tiles } = keypad
+  // A key row unless there is no tile or one custom tile.
+  const showsKeys =
+    tiles.length > 0 && soleCustomKeypadTile(keypad) === undefined
   const createTerminalPayment = useCreateTerminalPayment()
-  const loadRatesAsked = useLoadRatesAskedAtTheTill()
-  const askGeneralItem = useSetAtom(askGeneralItemAtom)
+  const loadKeypadTiles = useLoadKeypadTiles()
+  const askKeypadTile = useSetAtom(askKeypadTileAtom)
   const store = useStore()
   const lines = useAtomValue(keypadSaleLinesAtom)
   const [linesOpen, setLinesOpen] = useState(false)
+  const [editedTile, setEditedTile] = useState<EditedKeypadTile>(null)
+  const { require } = useRequirePermission()
+  // A long press edits a tile under the gate of the tiles' settings screen.
+  const editTile = async (tile: KeypadTileRef) => {
+    if (
+      await require(routeAccess[
+        "/settings/general-items"
+      ], "access.action.editKeypadTile")
+    )
+      setEditedTile(tile)
+  }
   // A sheet whose lines are gone (paid, deleted) is closed, so it does not
   // open again by itself with the next line.
   if (linesOpen && lines.length === 0) setLinesOpen(false)
@@ -245,34 +270,47 @@ function TerminalPaymentKeypadLoader({
     })
   }
 
-  // Settings may change between render and press, so it asks again here.
+  // The tiles may change between render and press, so they are read again.
   const charge = async (typed: NonNegativeInteger): Promise<boolean> => {
-    if (!(await loadRatesAsked()).ofItems) {
-      // The account stopped asking since this keypad was drawn (another
-      // device turned documents off): its lines go, and only a typed amount
-      // is charged, never the zero the empty keypad stands at.
+    const keypadNow = await loadKeypadTiles()
+    const { tiles: tilesNow } = keypadNow
+    const soleTile = soleCustomKeypadTile(keypadNow)
+    if (tilesNow.length === 0) {
+      // No tile to sell by (a non-payer's keypad, or one whose tiles went
+      // since it was drawn): its lines go, and only a typed amount is
+      // charged, never the zero the empty keypad stands at.
       store.set(keypadSaleLinesAtom, [])
+      if (typed === 0) return false
+      return await pay(typed)
+    }
+    // One custom tile and no lines: the amount stays typed, so a payment
+    // backed out of or failed leaves it there to charge again rather than
+    // to type a second time; the payment makes it the tile's line.
+    if (soleTile !== undefined && store.get(keypadSaleLinesAtom).length === 0) {
       if (typed === 0) return false
       return await pay(typed)
     }
     if (typed > 0) {
       const before = store.get(keypadSaleLinesAtom)
-      const generalItem = await askGeneralItem({
-        title: t("taxRatePrompt.keypad.title"),
-        description:
-          before.length === 0
-            ? t("taxRatePrompt.keypad.description")
-            : t("home.saleLines.askDescription", {
-                amount: money(typed),
-                total: money(keypadSaleLinesTotal(before) + typed),
-              }),
-      })
-      if (generalItem === null) return false
+      const tile =
+        soleTile ??
+        (await askKeypadTile({
+          title: t("taxRatePrompt.keypad.title"),
+          description:
+            before.length === 0
+              ? t("taxRatePrompt.keypad.description")
+              : t("home.saleLines.askDescription", {
+                  amount: money(typed),
+                  total: money(keypadSaleLinesTotal(before) + typed),
+                }),
+          keypadTiles: tilesNow,
+        }))
+      if (tile === null) return false
       store.set(
         keypadSaleLinesAtom,
         addKeypadSaleLine(
           store.get(keypadSaleLinesAtom),
-          generalItem,
+          tile,
           PositiveInteger(typed)
         )
       )
@@ -283,7 +321,9 @@ function TerminalPaymentKeypadLoader({
     return await pay(NonNegativeInteger(total))
   }
 
-  if (!asksForVatRates)
+  // No key row without a tile or with one custom tile, unless lines are
+  // left from when there were more.
+  if (!showsKeys && lines.length === 0)
     return (
       <AmountKeypad
         amountInputAtom={terminalAmountInputAtom}
@@ -326,22 +366,35 @@ function TerminalPaymentKeypadLoader({
             />
           )
         }
-        belowAmount={<KeypadSaleHint hasLines={lines.length > 0} />}
-        aboveSubmit={<GeneralItemKeys currency={currency} />}
-        keyboardPaused={linesOpen}
+        belowAmount={
+          !showsKeys ? undefined : (
+            <KeypadSaleHint hasLines={lines.length > 0} />
+          )
+        }
+        aboveSubmit={
+          !showsKeys ? undefined : (
+            <KeypadTileKeys
+              currency={currency}
+              tiles={tiles}
+              onEdit={(tile) => void editTile(tile)}
+            />
+          )
+        }
+        keyboardPaused={linesOpen || editedTile !== null}
       />
       <KeypadSaleLinesSheet
         open={linesOpen}
         onOpenChange={setLinesOpen}
         currency={currency}
       />
+      <KeypadTileSheet tile={editedTile} onClose={() => setEditedTile(null)} />
     </>
   )
 }
 
 /**
- * What to do next on a VAT payer's keypad: type an amount, choose its
- * general item, or with lines already made, type more or pay. It reads only
+ * What to do next on a keypad with tiles: type an amount, choose its tile,
+ * or with lines already made, type more or pay. It reads only
  * whether an amount is typed, so a digit re-renders it only when the first
  * one lands or the last one goes.
  */

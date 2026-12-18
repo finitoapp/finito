@@ -1035,34 +1035,41 @@ export const enSettings = {
     "{appName} stops using the token on every device and stops confirming transfers. Payments already confirmed stay as they are. The token stays in the encrypted sync history, so revoke it in MONETA Internet Banka as well.",
   "settings.monetaPlugin.disconnect.confirm.confirm": "Disconnect",
   "settings.monetaPlugin.disconnect.confirm.cancel": "Cancel",
-  "settings.generalItems.add": "Add item type {rate}",
-  "settings.generalItems.cancel": "Cancel",
-  "settings.generalItems.delete": "Delete",
-  "settings.generalItems.description":
-    "An item type is a button under the keypad. Its name is printed as a line of the document, and its VAT rate taxes the line.",
-  "settings.generalItems.edit.title": "Edit item type",
-  "settings.generalItems.error.comma":
-    "A comma only inside a number, such as 0,5 l.",
-  "settings.generalItems.error.duplicate":
-    "This VAT rate already has an item type of that name.",
-  "settings.generalItems.error.empty": "Enter a name.",
-  "settings.generalItems.error.tooLong":
-    "The item type names of this VAT rate are too long together.",
-  "settings.generalItems.keypad": "On the keypad",
-  "settings.generalItems.moveDown.aria": "Move {name} down",
-  "settings.generalItems.moveUp.aria": "Move {name} up",
-  "settings.generalItems.name.description":
-    "Printed as a document line. A comma only inside a number, such as 0,5 l.",
-  "settings.generalItems.name.label": "Name",
-  "settings.generalItems.new.title": "New item type",
-  "settings.generalItems.rate.description":
-    "Applies to the sales that follow. Lines already sold keep the rate they were sold at.",
-  "settings.generalItems.rate.label": "VAT rate",
-  "settings.generalItems.reorder.aria": "Drag {name} to reorder",
-  "settings.generalItems.save": "Save",
+  "settings.keypadTiles.title": "Keypad tiles",
+  "settings.keypadTiles.description":
+    "Tiles under the keypad sell the amount typed as their item, under its name, VAT rate and business activity.",
+  "settings.keypadTiles.value.builtIn": "Default",
+  "settings.keypadTiles.add": "Add tile",
+  "settings.keypadTiles.reorder.aria": "Drag {name} to reorder",
+  "settings.keypadTiles.moveUp.aria": "Move {name} up",
+  "settings.keypadTiles.moveDown.aria": "Move {name} down",
+  "settings.keypadTiles.reset": "Restore default tiles",
+  "settings.keypadTiles.reset.confirm.title": "Restore default tiles?",
+  "settings.keypadTiles.reset.confirm.description":
+    "The items leave the keypad and stay in the catalog.",
+  "settings.keypadTiles.reset.confirm.confirm": "Restore",
+  "settings.keypadTiles.reset.confirm.cancel": "Cancel",
+  "settings.keypadTiles.more": "More options",
+  "settings.keypadTiles.new.title": "New tile",
+  "settings.keypadTiles.edit.title": "Edit tile",
+  "settings.keypadTiles.name.label": "Name",
+  "settings.keypadTiles.name.invalid": "Enter a name.",
+  "settings.keypadTiles.rate.label": "VAT rate",
+  "settings.keypadTiles.rate.required": "Choose a VAT rate.",
+  "settings.keypadTiles.save": "Save",
+  "settings.keypadTiles.delete": "Delete tile",
+  "settings.keypadTiles.delete.confirm.title": "Delete the tile {name}?",
+  "settings.keypadTiles.delete.confirm.description":
+    "The tile leaves the keypad and its item the catalog.",
+  "settings.keypadTiles.delete.confirm.lastDescription":
+    "The tile leaves the keypad and its item the catalog. With no tile of your own left, the keypad offers the default tiles again.",
+  "settings.keypadTiles.delete.confirm.confirm": "Delete",
+  "settings.keypadTiles.delete.confirm.cancel": "Cancel",
   "settings.generalItems.title": "Item types",
   "settings.homeScreen.atLeastOneMode":
     "Keep at least one mode on — the home screen needs something to show.",
+  "settings.homeScreen.keypadTiles.numpadOff":
+    "Tiles show only in the {mode} mode. Turn it on above.",
   "settings.homeScreen.modes.description":
     "Choose which views the home screen lets you switch between. With just one on, the switch disappears.",
   "settings.homeScreen.modes.title": "Modes",
@@ -1099,6 +1106,8 @@ export const enSettings = {
   "catalog.items.form.customUnitQuantity.description":
     "The till asks for the quantity at every sale.",
   "catalog.items.form.customUnitQuantity.label": "Custom quantity",
+  "catalog.items.form.keypadTile.note": "This item is a keypad tile.",
+  "catalog.items.form.keypadTile.leaves": "The item leaves the keypad.",
   "catalog.items.form.description.invalid":
     "Description is too long (255 characters max).",
   "catalog.items.form.description.label": "Description",
@@ -1163,6 +1172,7 @@ export const enSettings = {
   "catalog.items.form.unitQuantity.invalid":
     "Enter whole pieces, or up to three decimal places in any other unit.",
   "catalog.items.priceAtSale": "Price at sale",
+  "catalog.items.onKeypad": "On the keypad",
   "catalog.items.search": "Search items...",
   "catalog.items.search.clear.aria": "Clear search",
   "catalog.items.title": "Items",
@@ -2023,6 +2033,7 @@ export const enSettings = {
   "access.action.revealRecoveryPhrase": "Reveal the recovery phrase",
   "access.action.sendLogToSupport": "Send the log to support",
   "access.action.takeNumberingCode": "Give this device a new numbering code",
+  "access.action.editKeypadTile": "Edit a keypad tile",
   "access.action.discardBill": "Discard the bill",
   "access.action.enable": "Turn access control on with the current PIN",
   "access.action.finishBill": "Finish the bill without a payment",

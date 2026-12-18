@@ -1034,34 +1034,41 @@ export const skSettings = {
     "{appName} prestane token používať na všetkých zariadeniach a prestane potvrdzovať prevody. Už potvrdené platby zostanú, ako sú. Token zostane v šifrovanej histórii synchronizácie, preto ho zrušte aj v MONETA Internet Banke.",
   "settings.monetaPlugin.disconnect.confirm.confirm": "Odpojiť",
   "settings.monetaPlugin.disconnect.confirm.cancel": "Zrušiť",
-  "settings.generalItems.add": "Pridať druh {rate}",
-  "settings.generalItems.cancel": "Zrušiť",
-  "settings.generalItems.delete": "Zmazať",
-  "settings.generalItems.description":
-    "Druh je tlačidlo pod klávesnicou. Jeho názov sa tlačí ako riadok dokladu, jeho sadzbou sa riadok daní.",
-  "settings.generalItems.edit.title": "Upraviť druh tovaru",
-  "settings.generalItems.error.comma":
-    "Čiarka môže byť len v čísle, napríklad 0,5 l.",
-  "settings.generalItems.error.duplicate":
-    "Druh s týmto názvom už v tejto sadzbe je.",
-  "settings.generalItems.error.empty": "Zadajte názov.",
-  "settings.generalItems.error.tooLong":
-    "Názvy druhov tejto sadzby sú dohromady príliš dlhé.",
-  "settings.generalItems.keypad": "Na klávesnici",
-  "settings.generalItems.moveDown.aria": "Posunúť {name} nadol",
-  "settings.generalItems.moveUp.aria": "Posunúť {name} nahor",
-  "settings.generalItems.name.description":
-    "Tlačí sa ako riadok dokladu. Čiarka len v čísle, napríklad 0,5 l.",
-  "settings.generalItems.name.label": "Názov",
-  "settings.generalItems.new.title": "Nový druh tovaru",
-  "settings.generalItems.rate.description":
-    "Platí pre ďalšie predaje. Predané riadky si sadzbu nesú z času predaja.",
-  "settings.generalItems.rate.label": "Sadzba DPH",
-  "settings.generalItems.reorder.aria": "Presunúť {name} potiahnutím",
-  "settings.generalItems.save": "Uložiť",
+  "settings.keypadTiles.title": "Dlaždice numpadu",
+  "settings.keypadTiles.description":
+    "Dlaždice pod numpadom predajú zadanú sumu ako svoju položku: na doklad ide jej názov, sadzba DPH a činnosť.",
+  "settings.keypadTiles.value.builtIn": "Predvolené",
+  "settings.keypadTiles.add": "Pridať dlaždicu",
+  "settings.keypadTiles.reorder.aria": "Presunúť {name} potiahnutím",
+  "settings.keypadTiles.moveUp.aria": "Posunúť {name} nahor",
+  "settings.keypadTiles.moveDown.aria": "Posunúť {name} nadol",
+  "settings.keypadTiles.reset": "Obnoviť predvolené dlaždice",
+  "settings.keypadTiles.reset.confirm.title": "Obnoviť predvolené dlaždice?",
+  "settings.keypadTiles.reset.confirm.description":
+    "Položky zmiznú z numpadu a zostanú v katalógu.",
+  "settings.keypadTiles.reset.confirm.confirm": "Obnoviť",
+  "settings.keypadTiles.reset.confirm.cancel": "Zrušiť",
+  "settings.keypadTiles.more": "Ďalšie možnosti",
+  "settings.keypadTiles.new.title": "Nová dlaždica",
+  "settings.keypadTiles.edit.title": "Upraviť dlaždicu",
+  "settings.keypadTiles.name.label": "Názov",
+  "settings.keypadTiles.name.invalid": "Zadajte názov.",
+  "settings.keypadTiles.rate.label": "Sadzba DPH",
+  "settings.keypadTiles.rate.required": "Zvoľte sadzbu DPH.",
+  "settings.keypadTiles.save": "Uložiť",
+  "settings.keypadTiles.delete": "Zmazať dlaždicu",
+  "settings.keypadTiles.delete.confirm.title": "Zmazať dlaždicu {name}?",
+  "settings.keypadTiles.delete.confirm.description":
+    "Dlaždica zmizne z numpadu a jej položka z katalógu.",
+  "settings.keypadTiles.delete.confirm.lastDescription":
+    "Dlaždica zmizne z numpadu a jej položka z katalógu. Bez vlastných dlaždíc ponúkne numpad opäť predvolené dlaždice.",
+  "settings.keypadTiles.delete.confirm.confirm": "Zmazať",
+  "settings.keypadTiles.delete.confirm.cancel": "Zrušiť",
   "settings.generalItems.title": "Druhy tovaru",
   "settings.homeScreen.atLeastOneMode":
     "Nechajte zapnutý aspoň jeden režim — hlavná obrazovka musí mať čo zobraziť.",
+  "settings.homeScreen.keypadTiles.numpadOff":
+    "Dlaždice sú len v režime {mode}. Zapnite ho vyššie.",
   "settings.homeScreen.modes.description":
     "Vyberte, medzi ktorými zobrazeniami sa dá na hlavnej obrazovke prepínať. Keď necháte zapnuté len jedno, prepínač zmizne.",
   "settings.homeScreen.modes.title": "Režimy",
@@ -1098,6 +1105,8 @@ export const skSettings = {
   "catalog.items.form.customUnitQuantity.description":
     "Pokladňa sa pri každom predaji opýta na množstvo.",
   "catalog.items.form.customUnitQuantity.label": "Vlastné množstvo",
+  "catalog.items.form.keypadTile.note": "Položka je dlaždicou numpadu.",
+  "catalog.items.form.keypadTile.leaves": "Položka zmizne z numpadu.",
   "catalog.items.form.description.invalid":
     "Popis je príliš dlhý (max. 255 znakov).",
   "catalog.items.form.description.label": "Popis",
@@ -1163,6 +1172,7 @@ export const skSettings = {
   "catalog.items.form.unitQuantity.invalid":
     "Zadajte celé kusy, pri inej jednotke najviac tri desatinné miesta.",
   "catalog.items.priceAtSale": "Cena pri predaji",
+  "catalog.items.onKeypad": "Na numpade",
   "catalog.items.search": "Hľadať položky...",
   "catalog.items.search.clear.aria": "Vymazať hľadanie",
   "catalog.items.title": "Položky",
@@ -2023,6 +2033,7 @@ export const skSettings = {
   "access.action.revealRecoveryPhrase": "Zobraziť obnovovaciu frázu",
   "access.action.sendLogToSupport": "Poslať výpis podpore",
   "access.action.takeNumberingCode": "Dať zariadeniu nový kód číslovania",
+  "access.action.editKeypadTile": "Upraviť dlaždicu numpadu",
   "access.action.discardBill": "Zahodiť účet",
   "access.action.enable": "Zapnúť riadenie prístupu so súčasným PINom",
   "access.action.finishBill": "Dokončiť účet bez platby",

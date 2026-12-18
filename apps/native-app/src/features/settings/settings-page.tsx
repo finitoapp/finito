@@ -392,7 +392,8 @@ function SalesNavWithOpeningHours() {
 
 /**
  * Items, tables and the modes home offers are set up here; the tables grid
- * itself is a mode of home (navigation/0004).
+ * itself is a mode of home (navigation/0004), and the keypad's tiles are set
+ * up beside the modes, under Home screen (payment/0041).
  */
 function SalesNav({ openingHours }: { readonly openingHours: boolean }) {
   const { t } = useTranslation()

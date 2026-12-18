@@ -1,4 +1,4 @@
-# payment/0040: a VAT payer's keypad sells in lines, one per general item.
+# payment/0041: a VAT payer's keypad sells in lines, one per built-in tile.
 appId: ${APP_ID}
 tags: [vat-rate]
 ---

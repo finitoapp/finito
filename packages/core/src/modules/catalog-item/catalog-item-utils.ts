@@ -13,8 +13,9 @@ import type { CatalogItemRow } from "./catalog-item.ts"
  * reading `name` directly, since the `item` snapshot taken when an item is
  * added to a bill only ever copies `name`/`description`.
  */
-export const getStaffDisplayName = (item: CatalogItemRow): string =>
-  item.internalName ?? item.name
+export const getStaffDisplayName = (
+  item: Pick<CatalogItemRow, "name" | "internalName">
+): string => item.internalName ?? item.name
 
 /**
  * The description to show staff in the app. Prefers `internalDescription`

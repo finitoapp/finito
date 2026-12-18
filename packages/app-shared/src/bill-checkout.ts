@@ -118,6 +118,7 @@ export const createPaymentErrorKeys = {
   BillTotalNotPositive: "payment.create.billTotalNotPositive",
   // The same rule the hint under Charge states (`billCheckoutHintKeys`).
   NoPayableMethod: "bill.noPayableMethod",
+  KeypadTileStale: "payment.create.keypadTileStale",
 } satisfies Record<CreatePreparedPaymentError["type"], TranslationKey>
 
 /**
