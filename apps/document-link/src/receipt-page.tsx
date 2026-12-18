@@ -24,6 +24,7 @@ import {
   Link2Off,
   Share2,
   TriangleAlert,
+  WifiOff,
 } from "lucide-react"
 import { useState } from "react"
 import { z } from "zod"
@@ -85,6 +86,25 @@ function ReceiptRead({ owner }: { readonly owner: SharedOwner }) {
         <ReloadButton />
       </StateMessage>
     )
+  const retry = (
+    <button
+      type="button"
+      className="button secondary small"
+      onClick={() => void read.refetch()}
+    >
+      {t("common.retry")}
+    </button>
+  )
+  if (read.data.error.type === "DocumentLinkUnreachable")
+    return (
+      <StateMessage
+        icon={WifiOff}
+        title={t("unreachable.title")}
+        lead={t("unreachable.lead")}
+      >
+        {retry}
+      </StateMessage>
+    )
   return (
     <StateMessage
       icon={FileClock}
@@ -95,13 +115,7 @@ function ReceiptRead({ owner }: { readonly owner: SharedOwner }) {
         <strong className="text">{t("unavailable.askTitle")}</strong>
         <span className="small muted">{t("unavailable.askText")}</span>
       </div>
-      <button
-        type="button"
-        className="button secondary small"
-        onClick={() => void read.refetch()}
-      >
-        {t("unavailable.retry")}
-      </button>
+      {retry}
     </StateMessage>
   )
 }

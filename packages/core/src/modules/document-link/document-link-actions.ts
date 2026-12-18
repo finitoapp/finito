@@ -41,8 +41,11 @@ import {
 /** How long a publish waits for a relay to confirm the receipt (document-link/0003). */
 export const documentLinkPublishTimeoutMs = 15_000
 
-/** How long the viewer waits for one relay's sync round before it tries the next. */
-export const documentLinkReadTimeoutMs = 10_000
+/**
+ * How long the viewer waits for the relays to answer before it tells the
+ * customer it could not reach them (document-link/0006).
+ */
+export const documentLinkReadTimeoutMs = 20_000
 
 /**
  * Resolves true once `isDone` holds for the latest sync state, or false at
@@ -81,11 +84,20 @@ const waitForSyncState = (
 const isCompleteSince = (relay: RelaySyncState, since: Millis): boolean =>
   relay.route.type === "Complete" && relay.route.completeAt >= since
 
-/** The relay cannot be synced with now: its connection or its round failed. */
-const hasFailed = ({ transport, route }: RelaySyncState): boolean =>
-  (route.type === "Pending" && route.failure !== null) ||
+/**
+ * The relay's connection or round failed after `since`. A connection keeps
+ * its last error while it is down, which can be an earlier read's.
+ */
+const hasFailedSince = (
+  { transport, route }: RelaySyncState,
+  since: Millis
+): boolean =>
+  (route.type === "Pending" &&
+    route.failure !== null &&
+    route.failure.at >= since) ||
   (transport.connection.type === "Disconnected" &&
-    transport.connection.error !== null)
+    transport.connection.error !== null &&
+    transport.connection.error.at >= since)
 
 const ownerRelays = (
   state: SyncState | null,
@@ -198,6 +210,17 @@ export type DocumentLinkNotFoundError = ReturnType<
 const createDocumentLinkUnreadableError = defineError(
   "DocumentLinkUnreadable"
 )()
+const createDocumentLinkUnreachableError = defineError(
+  "DocumentLinkUnreachable"
+)()
+/**
+ * No relay had the receipt, but some relay did not answer: its connection
+ * failed or it stayed silent until the timeout, so the receipt may be there.
+ */
+export type DocumentLinkUnreachableError = ReturnType<
+  typeof createDocumentLinkUnreachableError
+>
+
 /** A receipt is there but this viewer cannot read its content. */
 export type DocumentLinkUnreadableError = ReturnType<
   typeof createDocumentLinkUnreadableError
@@ -209,11 +232,12 @@ export interface DocumentLinkEvoluDep {
 }
 
 /**
- * Reads a digital receipt as the viewer does (document-link/0004): from one
- * relay at a time, in `relayUrls` order, each until its sync round completes
- * or fails, the timeout at most, then from the next while none has it. Never
- * two at once: the receipt read from one would be uploaded to the other,
- * which may have purged it on purpose.
+ * Reads a digital receipt as the viewer does (document-link/0006): through
+ * every relay of `relayUrls` at once, answering the receipt as soon as one
+ * relay's round brings it. Without it, `DocumentLinkNotFound` once every
+ * relay's round completed, `DocumentLinkUnreachable` once every relay
+ * completed or failed and some failed, or at the timeout. A receipt read
+ * from one relay may be uploaded to another before the read ends.
  */
 export const readDocumentLink =
   ({
@@ -227,37 +251,72 @@ export const readDocumentLink =
     readonly timeoutMs?: number
   }): Task<
     DocumentLinkContent,
-    DocumentLinkNotFoundError | DocumentLinkUnreadableError,
+    | DocumentLinkNotFoundError
+    | DocumentLinkUnreachableError
+    | DocumentLinkUnreadableError,
     DocumentLinkEvoluDep & SyncStateDep
   > =>
   async (run) => {
     const { documentLinkEvolu: evolu } = run.deps
-    for (const url of relayUrls) {
-      const startedAt = run.deps.time.now()
-      const unuse = evolu.useOwner(owner, [
-        createOwnerWebSocketTransport({ url, ownerId: owner.id }),
-      ])
-      try {
-        await waitForSyncState(
+    const startedAt = run.deps.time.now()
+    const relaysOf = (state: SyncState | null) =>
+      ownerRelays(state, evolu.name, owner.id).filter((relay) =>
+        relayUrls.some((url) => url === relay.transport.label)
+      )
+    const isComplete = (relay: RelaySyncState) =>
+      isCompleteSince(relay, startedAt)
+    // Relays whose round completed after the start, each checked for the
+    // receipt once: a relay whose round brought nothing new adds nothing.
+    const answered = new Set<string>()
+    const hasNewAnswer = (state: SyncState | null) =>
+      relaysOf(state).some(
+        (relay) => isComplete(relay) && !answered.has(relay.transport.label)
+      )
+    const isSettled = (state: SyncState | null) => {
+      const relays = relaysOf(state)
+      return (
+        relays.length === relayUrls.length &&
+        relays.every(
+          (relay) => isComplete(relay) || hasFailedSince(relay, startedAt)
+        )
+      )
+    }
+
+    const [first, ...rest] = relayUrls.map((url) =>
+      createOwnerWebSocketTransport({ url, ownerId: owner.id })
+    )
+    if (first === undefined) return err(createDocumentLinkNotFoundError())
+    const unuse = evolu.useOwner(owner, [first, ...rest])
+    try {
+      for (;;) {
+        const changed = await waitForSyncState(
           run.deps,
-          (state) =>
-            ownerRelays(state, evolu.name, owner.id).some(
-              (relay) =>
-                relay.transport.label === url &&
-                (isCompleteSince(relay, startedAt) || hasFailed(relay))
-            ),
-          timeoutMs,
+          (state) => hasNewAnswer(state) || isSettled(state),
+          startedAt + timeoutMs - run.deps.time.now(),
           run.signal
         )
-      } finally {
-        unuse()
+        const state = run.deps.syncState.get()
+        if (hasNewAnswer(state)) {
+          for (const relay of relaysOf(state))
+            if (isComplete(relay)) answered.add(relay.transport.label)
+          const [row] = await evolu.loadQuery(
+            documentLinkContentQuery(owner.id)
+          )
+          if (row?.content !== null && row?.content !== undefined) {
+            const content = z.safeDecode(DocumentLinkContentJson, row.content)
+            return content.success
+              ? ok(content.data)
+              : err(createDocumentLinkUnreadableError())
+          }
+        }
+        if (!changed || isSettled(state)) break
       }
-      const [row] = await evolu.loadQuery(documentLinkContentQuery(owner.id))
-      if (row?.content === null || row?.content === undefined) continue
-      const content = z.safeDecode(DocumentLinkContentJson, row.content)
-      return content.success
-        ? ok(content.data)
-        : err(createDocumentLinkUnreadableError())
+    } finally {
+      unuse()
     }
-    return err(createDocumentLinkNotFoundError())
+    return err(
+      answered.size === relayUrls.length
+        ? createDocumentLinkNotFoundError()
+        : createDocumentLinkUnreachableError()
+    )
   }

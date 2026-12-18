@@ -101,12 +101,15 @@ tlačítku stačí guard „in flight“, jako má `useHandOutDocument`.
   ownera, aby návštěvník nezakládal ownery na relayi.
 - Čtení:
   1. Rozparsovat fragment přes zod.
-  2. Pro relaye postupně: `useOwner(owner, [jeden transport])`, počkat na sync
-     round a přečíst řádek.
-  3. Řádek našel: vykreslit. Nenašel: zkusit další relay.
-  4. Nikde: „Účtenka už není dostupná, požádejte o nové odeslání.“
-- Proč vždy jen jeden transport: se dvěma by viewer přenesl účtenku z jednoho
-  relaye do druhého, který byl mezitím promazán.
+  2. `useOwner(owner, [všechny transporty])` najednou; jakmile sync round
+     kteréhokoli relaye skončí, přečíst řádek (document-link/0006).
+  3. Řádek našel: vykreslit. Nenašel: čekat na další relaye.
+  4. Všechny odpověděly a nikde není: „Účtenka už není dostupná, požádejte
+     o nové odeslání.“ Některý selhal nebo do 20 s neodpověděl: „Nepodařilo
+     se spojit“ se „Zkusit znovu“.
+- Původně jen jeden transport naráz (document-link/0004), aby viewer
+  nepřenesl účtenku do relaye, který ji promazal. Linky to nevadí a pomalý
+  relay pak zákazníkovi ukazoval „není dostupná“, proto 0006.
 - Zobrazení:
   - Řádky přes `documentPrintout` z `@payky/app-shared`, stejně jako tisk.
   - Tlačítko PDF a upozornění, že odkaz časem přestane fungovat.
