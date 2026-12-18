@@ -745,12 +745,16 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
         cardUnresolvedTransactionId !== undefined,
     })
   const canCancelPayment = payment.canceledAt === null && !isPaid
+  // Only a bitcoin tab has sats to show; cash, card, a bank transfer and
+  // Qerko take the fiat amount alone, whatever Spark was quoted earlier.
   const activeAmountSats =
-    activePaymentMethod?.id === "cashu"
-      ? (payment.cashuAmountSats ?? null)
-      : activePaymentMethod?.id === "lightningAddress"
-        ? (payment.lightningAddressAmountSats ?? null)
-        : payment.amountSats
+    activePaymentMethod?.id === "spark"
+      ? payment.amountSats
+      : activePaymentMethod?.id === "cashu"
+        ? (payment.cashuAmountSats ?? null)
+        : activePaymentMethod?.id === "lightningAddress"
+          ? (payment.lightningAddressAmountSats ?? null)
+          : null
   // A Bolt Card pays a Lightning invoice, not a Spark one, and only Android
   // has an NFC reader that can wait under the QR for a tap.
   const boltCardPaymentId =
