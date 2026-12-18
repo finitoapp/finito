@@ -273,7 +273,7 @@ export const skSettings = {
     "Zobraziť zachytený konzolový výstup aplikácie",
   "settings.debugConsole.empty":
     "Zatiaľ nie sú zachytené žiadne záznamy konzoly.",
-  "settings.debugConsole.history.title": "Historie výstupu konzole",
+  "settings.debugConsole.history.title": "História výstupu konzoly",
   "settings.debugConsole.pause": "Pozastaviť",
   "settings.debugConsole.resume": "Pokračovať",
   "settings.debugConsole.title": "Debug Console",
@@ -899,7 +899,7 @@ export const skSettings = {
     "metadata súvisiace s peňaženkou",
   "settings.fiat.czk.title": "Česká koruna",
   "settings.fiat.eur.title": "Euro",
-  "settings.fiat.usd.title": "Americký dolar",
+  "settings.fiat.usd.title": "Americký dolár",
   "settings.fiatBankAccount.advanced": "Pokročilé možnosti",
   "settings.fiatBankAccount.currency.description":
     "Platby v tejto mene môžu použiť tento bankový účet.",
@@ -1686,7 +1686,7 @@ export const skSettings = {
     "Nastavenie privacy mode v Sparku sa nepodarilo načítať.",
   "settings.sparkAccount.privacyMode.loading": "Načítavam privacy mode...",
   "settings.sparkAccount.syncPointer.description":
-    "Lokálny ukazovateľ synchronizácie pre periodické preskenovanie historie. Ak ukazovateľ ešte neexistuje, použije sa dnešný dátum; preskenovanie sa z neho pozerá len 72 hodín dozadu.",
+    "Lokálny ukazovateľ synchronizácie pre periodické preskenovanie histórie. Ak ukazovateľ ešte neexistuje, použije sa dnešný dátum; preskenovanie sa z neho pozerá len 72 hodín dozadu.",
   "settings.sparkAccount.syncPointer.invalid": "Zadajte platný dátum.",
   "settings.sparkAccount.syncPointer.label": "Posledný synchronizovaný dátum",
   "settings.sparkAccount.wallet.cancel": "Zrušiť",
