@@ -40,7 +40,7 @@ export function LanguageSelect({ disabled }: { readonly disabled?: boolean }) {
         onPress={() => setOpen(true)}
       />
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent closeLabel={t("accountTransfer.close")}>
+        <DialogContent closeLabel={t("dialog.close")}>
           <DialogHeader>
             <DialogTitle>{t("onboarding.language.title")}</DialogTitle>
           </DialogHeader>
