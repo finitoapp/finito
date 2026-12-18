@@ -245,8 +245,12 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
   // a row when that moment arrives — so without a ticking clock the expired
   // QR stayed on screen, `wakeLockEnabled` stayed true and Cancel kept
   // treating the payment as live until some unrelated query update forced a
-  // re-render.
-  const now = useNow([payment?.expiresAt ?? null])
+  // re-render. A Cashu mint quote lapses on its own clock, apart from the
+  // payment's when cash or a bank transfer keeps the payment unexpiring.
+  const now = useNow([
+    payment?.expiresAt ?? null,
+    payment?.cashuQuoteExpiresAt ?? null,
+  ])
   const paymentStatus =
     payment === undefined
       ? null
