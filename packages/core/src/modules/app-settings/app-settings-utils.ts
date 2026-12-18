@@ -41,8 +41,9 @@ export const EnabledHomeModesJson = jsonCodec(
  * also offers a mode added later to anyone who never narrowed the set.
  * `recoveryPhraseVerifiedAt` is left out: `null` means not verified yet.
  * `keypadTaxRateId` is left out: `null` means no rate is set.
- * `websiteEnabled`, `openingHoursEnabled`, `offerEnabled` and
- * `reservationEnabled` are left out: `null` means the feature is off.
+ * `websiteEnabled`, `openingHoursEnabled`, `offerEnabled`,
+ * `reservationEnabled` and `businessActivitiesEnabled` are left out: `null`
+ * means the feature is off.
  * `receiptPrinterEnabled` and `taxDocumentsEnabled` are left out: nothing
  * reads them (receipt-printer/0006, business-identity/0004).
  * `tipEntry`, `tipRoundUpEnabled` and `tipConfirmAbovePercent` are left out:
@@ -70,6 +71,7 @@ export const createDefaultSettings = (): Omit<
   | "offerEnabled"
   | "receiptPrinterEnabled"
   | "reservationEnabled"
+  | "businessActivitiesEnabled"
   | "taxDocumentsEnabled"
   | "tipEntry"
   | "tipRoundUpEnabled"

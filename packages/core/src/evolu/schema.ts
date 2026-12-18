@@ -31,6 +31,7 @@ import { appSettings } from "../modules/app-settings/app-settings.ts"
 import { area, areaElement } from "../modules/area/area.ts"
 import { bill, billIndexes } from "../modules/bill/bill.ts"
 import { billLine, billLineIndexes } from "../modules/bill-line/bill-line.ts"
+import { businessActivity } from "../modules/business-activity/business-activity.ts"
 import { businessSiteConnection } from "../modules/business-site/business-site.ts"
 import {
   cardSwitchioClosure,
@@ -189,6 +190,7 @@ export const AppSchema = {
   accountTransactionSource,
   catalogCategory,
   catalogItem,
+  businessActivity,
   item,
   legalEntity,
   legalEntityCz,

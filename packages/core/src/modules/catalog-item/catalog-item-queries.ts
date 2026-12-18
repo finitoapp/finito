@@ -1,4 +1,4 @@
-import type { KyselyNotNull } from "@evolu/common"
+import { type KyselyNotNull, sqliteTrue } from "@evolu/common"
 import type { ExpressionBuilder, Kysely } from "kysely"
 
 import { createQuery } from "../../evolu/schema.ts"
@@ -7,17 +7,56 @@ import { cacheQuery } from "../shared/evolu-utils.ts"
 import type { FiatCurrency } from "../shared/schema.ts"
 import type { CatalogItemId, CategoryFilter } from "./catalog-item-types.ts"
 
+/**
+ * One live catalog item. Its `businessActivityId` reads `null`, the default,
+ * while the activity it names is deleted (catalog/0017), so a sale
+ * (`addCatalogItemToBill`) and the item's form take it for the default's
+ * without a second query. Only a tombstone clears it: an activity whose row
+ * has not synced yet keeps its id. Columns are listed rather than
+ * `selectAll`, which would return a second `businessActivityId`.
+ */
 export const catalogItemByIdQuery = cacheQuery((idValue: CatalogItemId) =>
   createQuery((db) =>
     db
       .selectFrom("catalogItem")
-      .selectAll()
-      .where("id", "=", idValue)
-      .where("name", "is not", null)
-      .where("currency", "is not", null)
-      .where("unitAmount", "is not", null)
-      .where("sortOrder", "is not", null)
-      .where("isDeleted", "is", null)
+      .leftJoin("businessActivity", (join) =>
+        join
+          .onRef("businessActivity.id", "=", "catalogItem.businessActivityId")
+          .on("businessActivity.isDeleted", "=", sqliteTrue)
+      )
+      .select((eb) => [
+        "catalogItem.id",
+        "catalogItem.createdAt",
+        "catalogItem.updatedAt",
+        "catalogItem.isDeleted",
+        "catalogItem.ownerId",
+        "catalogItem.deviceId",
+        "catalogItem.categoryId",
+        "catalogItem.name",
+        "catalogItem.description",
+        "catalogItem.internalName",
+        "catalogItem.internalDescription",
+        "catalogItem.sku",
+        "catalogItem.currency",
+        "catalogItem.unitAmount",
+        "catalogItem.sortOrder",
+        "catalogItem.scanCode",
+        "catalogItem.taxRateId",
+        "catalogItem.libraryProductId",
+        eb
+          .case()
+          .when("businessActivity.id", "is", null)
+          .then(eb.ref("catalogItem.businessActivityId"))
+          .else(null)
+          .end()
+          .as("businessActivityId"),
+      ])
+      .where("catalogItem.id", "=", idValue)
+      .where("catalogItem.name", "is not", null)
+      .where("catalogItem.currency", "is not", null)
+      .where("catalogItem.unitAmount", "is not", null)
+      .where("catalogItem.sortOrder", "is not", null)
+      .where("catalogItem.isDeleted", "is", null)
       .$narrowType<{
         name: KyselyNotNull
         currency: KyselyNotNull

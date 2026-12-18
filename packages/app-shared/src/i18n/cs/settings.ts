@@ -2213,6 +2213,33 @@ export const csSettings = {
   "catalog.items.form.category.add": "Přidat „{name}“",
   "catalog.items.form.category.edit.aria": "Upravit kategorii {name}",
   "catalog.items.form.category.edit.name": "Název kategorie",
+  "catalog.items.form.businessActivity.label": "Činnost",
+  "catalog.items.form.businessActivity.help":
+    "Podle činnosti se rozdělí export dokladů pro účetní. Změna platí pro další prodeje.",
+  "catalog.items.form.businessActivity.default": "výchozí",
+  "catalog.items.form.businessActivity.defaultName": "Hlavní činnost",
+  "catalog.items.form.businessActivity.search": "Hledat nebo přidat činnost",
+  "catalog.items.form.businessActivity.add": "Přidat „{name}“",
+  "catalog.items.form.businessActivity.edit.aria": "Upravit činnost {name}",
+  "catalog.businessActivity.form.title.edit": "Upravit činnost",
+  "catalog.businessActivity.form.title.editDefault": "Upravit výchozí činnost",
+  "catalog.businessActivity.form.name.label": "Název činnosti",
+  "catalog.businessActivity.form.name.placeholder": "např. Obchod",
+  "catalog.businessActivity.form.name.invalid": "Zadejte název.",
+  "catalog.businessActivity.form.name.taken":
+    "Činnost s tímto názvem už existuje.",
+  "catalog.businessActivity.form.notFound":
+    "Tato činnost byla mezitím smazána.",
+  "catalog.businessActivity.form.defaultNotDeletable":
+    "Výchozí činnost nejde smazat. Patří pod ni položky bez jiné činnosti, volné částky z klávesnice a spropitné.",
+  "catalog.businessActivity.form.save": "Uložit",
+  "catalog.businessActivity.form.cancel": "Zrušit",
+  "catalog.businessActivity.delete": "Smazat činnost",
+  "catalog.businessActivity.delete.confirm.title": "Smazat činnost {name}?",
+  "catalog.businessActivity.delete.confirm.description":
+    "Položky s činností {name} budou po smazání patřit pod výchozí činnost {defaultName}. Dřívější prodeje si v exportu ponechají svou činnost.",
+  "catalog.businessActivity.delete.confirm.confirm": "Smazat",
+  "catalog.businessActivity.delete.confirm.cancel": "Zrušit",
   "catalog.categories.form.name.taken": "Kategorie s tímto názvem už existuje.",
   "catalog.categories.form.save.edit": "Uložit",
   "catalog.categories.form.cancel": "Zrušit",
@@ -2494,6 +2521,9 @@ export const csSettings = {
   "settings.features.reservations": "Rezervace",
   "settings.features.reservationsDescription":
     "Evidujte rezervace stolů, které obsluha přijme po telefonu nebo osobně, na všech zařízeních účtu. Přidá do menu záložku Rezervace.",
+  "settings.features.businessActivities": "Činnosti",
+  "settings.features.businessActivitiesDescription":
+    "Položkám jde přiřadit činnost a export dokladů pro účetní je rozdělí podle ní.",
   "settings.website.title": "Webová stránka",
   "settings.website.empty.title": "Žádný web není připojený",
   "settings.website.empty.description":

@@ -2270,6 +2270,35 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "catalog.items.form.category.add": "Thêm “{name}”",
   "catalog.items.form.category.edit.aria": "Sửa danh mục {name}",
   "catalog.items.form.category.edit.name": "Tên danh mục",
+  "catalog.items.form.businessActivity.label": "Mảng kinh doanh",
+  "catalog.items.form.businessActivity.help":
+    "Bản xuất chứng từ cho kế toán được chia theo mảng kinh doanh. Thay đổi áp dụng cho các lần bán sau.",
+  "catalog.items.form.businessActivity.default": "mặc định",
+  "catalog.items.form.businessActivity.defaultName": "Mảng kinh doanh chính",
+  "catalog.items.form.businessActivity.search": "Tìm hoặc thêm mảng kinh doanh",
+  "catalog.items.form.businessActivity.add": "Thêm “{name}”",
+  "catalog.items.form.businessActivity.edit.aria": "Sửa mảng kinh doanh {name}",
+  "catalog.businessActivity.form.title.edit": "Sửa mảng kinh doanh",
+  "catalog.businessActivity.form.title.editDefault":
+    "Sửa mảng kinh doanh mặc định",
+  "catalog.businessActivity.form.name.label": "Tên mảng kinh doanh",
+  "catalog.businessActivity.form.name.placeholder": "vd. Cửa hàng",
+  "catalog.businessActivity.form.name.invalid": "Nhập tên.",
+  "catalog.businessActivity.form.name.taken":
+    "Mảng kinh doanh khác đã có tên này.",
+  "catalog.businessActivity.form.notFound":
+    "Mảng kinh doanh này đã bị xóa trong lúc đó.",
+  "catalog.businessActivity.form.defaultNotDeletable":
+    "Không thể xóa mảng kinh doanh mặc định. Các mặt hàng không thuộc mảng khác, số tiền nhập tự do từ bàn phím và tiền tip đều thuộc về nó.",
+  "catalog.businessActivity.form.save": "Lưu",
+  "catalog.businessActivity.form.cancel": "Hủy",
+  "catalog.businessActivity.delete": "Xóa mảng kinh doanh",
+  "catalog.businessActivity.delete.confirm.title":
+    "Xóa mảng kinh doanh {name}?",
+  "catalog.businessActivity.delete.confirm.description":
+    "Sau khi xóa, các mặt hàng thuộc {name} sẽ chuyển sang mảng kinh doanh mặc định {defaultName}. Các lần bán trước vẫn giữ mảng kinh doanh của chúng trong bản xuất.",
+  "catalog.businessActivity.delete.confirm.confirm": "Xóa",
+  "catalog.businessActivity.delete.confirm.cancel": "Hủy",
   "catalog.categories.form.name.taken": "Danh mục khác đã có tên này.",
   "catalog.categories.form.save.edit": "Lưu",
   "catalog.categories.form.cancel": "Hủy",
@@ -2551,6 +2580,9 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.features.reservations": "Đặt bàn",
   "settings.features.reservationsDescription":
     "Lưu các lượt đặt bàn nhân viên nhận qua điện thoại hoặc trực tiếp, trên mọi thiết bị của tài khoản. Thêm thẻ Đặt bàn vào menu.",
+  "settings.features.businessActivities": "Mảng kinh doanh",
+  "settings.features.businessActivitiesDescription":
+    "Có thể gán mảng kinh doanh cho mặt hàng, và bản xuất chứng từ cho kế toán sẽ được chia theo đó.",
   "settings.website.title": "Trang web",
   "settings.website.empty.title": "Chưa kết nối trang web nào",
   "settings.website.empty.description":

@@ -28,6 +28,7 @@ export type FeatureToggle =
   | "openingHoursEnabled"
   | "offerEnabled"
   | "reservationEnabled"
+  | "businessActivitiesEnabled"
 
 /**
  * Who types the tip (payment/0036): the customer picks one on the tip step

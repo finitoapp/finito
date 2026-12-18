@@ -3,7 +3,9 @@ import { describe, expect, test } from "vitest"
 import { NonEmptyString255, NonNegativeInteger } from "../shared/schema.ts"
 import type { TaxRateId } from "../tax-rate/tax-rate-types.ts"
 import {
+  createCatalogItemSnapshot,
   createItemIdFromSnapshot,
+  createStandaloneItemSnapshot,
   rateCatalogItemSellsAtOnBill,
 } from "./item-utils.ts"
 
@@ -16,6 +18,7 @@ describe("Evolu item identity helpers", () => {
       currency: "CZK" as const,
       unitAmount: NonNegativeInteger(5900),
       taxRateId: null,
+      businessActivityId: null,
     }
 
     expect(createItemIdFromSnapshot(snapshot)).toBe(
@@ -37,11 +40,72 @@ describe("Evolu item identity helpers", () => {
       currency: "CZK" as const,
       unitAmount: NonNegativeInteger(5900),
       taxRateId: createIdFromString<"TaxRate">("tax-rate-1") as TaxRateId,
+      businessActivityId: null,
     }
 
     expect(createItemIdFromSnapshot({ ...snapshot, taxRateId: null })).not.toBe(
       createItemIdFromSnapshot(snapshot)
     )
+  })
+})
+
+describe("a sale freezes the business activity (catalog/0017)", () => {
+  const coffee = {
+    catalogItemId: createIdFromString<"CatalogItem">("catalog-1"),
+    name: NonEmptyString255("Coffee"),
+    description: null,
+    currency: "CZK" as const,
+    unitAmount: NonNegativeInteger(5900),
+    taxRateId: null,
+    businessActivityId: null,
+  }
+  const shop = createIdFromString<"BusinessActivity">("shop")
+
+  test("keeps the id every snapshot of the default activity had before", () => {
+    // Pinned from the code before the column existed: an open bill's line
+    // must not split in two when the app updates.
+    expect(createItemIdFromSnapshot(coffee)).toBe("Ont7LgXD5oCg7axRgGU8AQ")
+  })
+
+  test("another activity gives another id", () => {
+    expect(
+      createItemIdFromSnapshot({ ...coffee, businessActivityId: shop })
+    ).not.toBe(createItemIdFromSnapshot(coffee))
+  })
+
+  test("copies the catalog item's activity into the snapshot", () => {
+    const snapshot = createCatalogItemSnapshot({
+      id: coffee.catalogItemId,
+      deviceId: null,
+      categoryId: null,
+      name: coffee.name,
+      description: null,
+      internalName: null,
+      internalDescription: null,
+      sku: null,
+      currency: "CZK",
+      unitAmount: coffee.unitAmount,
+      sortOrder: NonNegativeInteger(0),
+      scanCode: null,
+      taxRateId: null,
+      libraryProductId: null,
+      businessActivityId: shop,
+    })
+
+    expect(snapshot.businessActivityId).toBe(shop)
+    expect(snapshot.id).toBe(
+      createItemIdFromSnapshot({ ...coffee, businessActivityId: shop })
+    )
+  })
+
+  test("a snapshot with no catalog item is the default's", () => {
+    const { businessActivityId: _, ...tip } = coffee
+    const snapshot = createStandaloneItemSnapshot({
+      ...tip,
+      catalogItemId: null,
+    })
+
+    expect(snapshot.businessActivityId).toBeNull()
   })
 })
 

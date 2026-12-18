@@ -1,5 +1,6 @@
 import type { IndexesConfig } from "@evolu/common/local-first"
 
+import { BusinessActivityId } from "../business-activity/business-activity-types.ts"
 import { CatalogItemId } from "../catalog-item/catalog-item-types.ts"
 import {
   FiatCurrencySchema,
@@ -24,6 +25,15 @@ export const item = {
    * `item` row instead of mutating this one in place.
    */
   taxRateId: TaxRateId.nullable(),
+  /**
+   * The catalog item's business activity, frozen at snapshot time like
+   * `taxRateId` (catalog/0017): moving the catalog item to another activity
+   * changes only later sales. `null` is the default activity, and is what
+   * every snapshot without a catalog item carries. `createItemIdFromSnapshot`
+   * hashes it only when it is not `null`, so every id made before it
+   * existed stays the same.
+   */
+  businessActivityId: BusinessActivityId.nullable(),
 } as const
 
 export const itemIndexes = ((create) => [

@@ -29,6 +29,10 @@ const featureToggleFaces = {
     titleKey: "settings.features.reservations",
     descriptionKey: "settings.features.reservationsDescription",
   },
+  businessActivitiesEnabled: {
+    titleKey: "settings.features.businessActivities",
+    descriptionKey: "settings.features.businessActivitiesDescription",
+  },
 } as const satisfies Record<
   FeatureToggle,
   {

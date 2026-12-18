@@ -2,10 +2,15 @@ import { testCreateRun } from "@evolu/common"
 import { describe, expect, test } from "vitest"
 
 import { createTestDeviceAccountDep } from "../../testing/background-jobs.ts"
-import { issueDocuments } from "../../testing/documents.ts"
+import { billOfCatalogItems, issueDocuments } from "../../testing/documents.ts"
 import { createAccount } from "../account/account-actions.ts"
 import type { AccountId } from "../account/account-types.ts"
 import { createAccountTransaction } from "../account-transaction/account-transaction-actions.ts"
+import { setFeatureEnabled } from "../app-settings/app-settings-actions.ts"
+import {
+  deleteBusinessActivity,
+  findOrCreateBusinessActivity,
+} from "../business-activity/business-activity-actions.ts"
 import {
   createEetTestContext,
   createTestPayment,
@@ -16,6 +21,7 @@ import { createPayment } from "../payment/payment-actions.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import { claimManualReconciliation } from "../reconciliation-claim/reconciliation-claim-actions.ts"
 import { refundPayment } from "../refund/refund-actions.ts"
+import { refundablePaymentLinesQuery } from "../refund/refund-queries.ts"
 import {
   createRowId,
   runMutationWithCompletion,
@@ -351,6 +357,175 @@ describe("loadAccountantExport", () => {
       ["konečný stav", "50750", "", ""],
     ])
   })
+
+  test("splits doklady.csv by business activity only while the switch is on, under the names it has now", async () => {
+    await using context = await createEetTestContext()
+    await using device = await createTestDeviceAccountDep()
+    const deps: ClosingDeps = {
+      ...context.deps,
+      ...device.deviceAccount,
+      deviceId: context.deviceId,
+      evoluOwner: context.deps.evolu.appOwner,
+    }
+    await using run = testCreateRun(deps)
+    await issueDocuments(run, { vatPayer: false })
+    const shop = await run.ok(
+      findOrCreateBusinessActivity(NonEmptyString255("Obchod"))
+    )
+    const bar = await run.ok(
+      findOrCreateBusinessActivity(NonEmptyString255("Bar"))
+    )
+    const billId = await billOfCatalogItems(run, [
+      { name: "Espresso", unitAmount: 5_000, quantity: 2, taxRateId: null },
+      {
+        name: "Hrnek",
+        unitAmount: 20_000,
+        quantity: 1,
+        taxRateId: null,
+        businessActivityId: shop,
+      },
+      {
+        name: "Pivo",
+        unitAmount: 6_000,
+        quantity: 1,
+        taxRateId: null,
+        businessActivityId: bar,
+      },
+    ])
+    const sale = await createTestPayment(context, { billId, amount: 36_000 })
+    await settleInCash(context, sale)
+    await run.ok(issueTaxDocument(sale))
+    context.clock.advance(minute)
+    // Money back with no goods: a correction of part of the payment.
+    const refundId = await run.orThrow(
+      refundPayment({
+        paymentId: sale,
+        method: "cashRegister",
+        deviceId: context.deviceId,
+        amount: NonNegativeInteger(6_000),
+      })
+    )
+    await run.ok(issueCorrectiveDocument(refundId))
+    await run.ok(deleteBusinessActivity(bar))
+
+    const documentsFile = async () => {
+      const result = await run(loadAccountantExport(june))
+      if (!result.ok) throw new Error(result.error.type)
+      return (
+        result.value.files.find(({ name }) => name === "doklady.csv")
+          ?.content ?? ""
+      )
+    }
+    const rows = (csv: string) =>
+      table(csv).map((row) => [
+        row["Číslo dokladu"],
+        row["Celkem za sazbu"],
+        row.Činnost,
+      ])
+
+    const off = await documentsFile()
+    expect(off).not.toContain("Činnost")
+    expect(rows(off)).toEqual([
+      ["2026-A-000001", "360,00", undefined],
+      ["2026-A-000002", "-60,00", undefined],
+    ])
+
+    await run.ok(setFeatureEnabled("businessActivitiesEnabled", true))
+    const on = await documentsFile()
+    // The default was never named; Bar was deleted after it sold.
+    expect(rows(on)).toEqual([
+      ["2026-A-000001", "100,00", "Hlavní činnost"],
+      ["2026-A-000001", "60,00", "Bar"],
+      ["2026-A-000001", "200,00", "Obchod"],
+      ["2026-A-000002", "-16,67", "Hlavní činnost"],
+      ["2026-A-000002", "-10,00", "Bar"],
+      ["2026-A-000002", "-33,33", "Obchod"],
+    ])
+    expect(await documentsFile()).toBe(on)
+  }, 15_000)
+
+  test("weighs a correction of part of a payment by what its document still held after earlier corrections", async () => {
+    await using context = await createEetTestContext()
+    await using device = await createTestDeviceAccountDep()
+    const deps: ClosingDeps = {
+      ...context.deps,
+      ...device.deviceAccount,
+      deviceId: context.deviceId,
+      evoluOwner: context.deps.evolu.appOwner,
+    }
+    await using run = testCreateRun(deps)
+    await issueDocuments(run, { vatPayer: false })
+    await run.ok(setFeatureEnabled("businessActivitiesEnabled", true))
+    const shop = await run.ok(
+      findOrCreateBusinessActivity(NonEmptyString255("Obchod"))
+    )
+    const bar = await run.ok(
+      findOrCreateBusinessActivity(NonEmptyString255("Bar"))
+    )
+    const billId = await billOfCatalogItems(run, [
+      {
+        name: "Hrnek",
+        unitAmount: 10_000,
+        quantity: 1,
+        taxRateId: null,
+        businessActivityId: shop,
+      },
+      {
+        name: "Pivo",
+        unitAmount: 10_000,
+        quantity: 1,
+        taxRateId: null,
+        businessActivityId: bar,
+      },
+    ])
+    const sale = await createTestPayment(context, { billId, amount: 20_000 })
+    await settleInCash(context, sale)
+    await run.ok(issueTaxDocument(sale))
+    const mug = (
+      await context.deps.evolu.loadQuery(refundablePaymentLinesQuery(sale))
+    ).find(({ name }) => name === "Hrnek")
+    if (mug === undefined) throw new Error("Expected the mug's line.")
+    // The mug comes back first, then the rest of the money with no goods,
+    // which can only be the beer's.
+    context.clock.advance(minute)
+    const mugBack = await run.orThrow(
+      refundPayment({
+        paymentId: sale,
+        method: "cashRegister",
+        deviceId: context.deviceId,
+        lines: [{ paymentLineId: mug.id, quantity: PositiveNumber(1) }],
+      })
+    )
+    await run.ok(issueCorrectiveDocument(mugBack))
+    context.clock.advance(minute)
+    const restBack = await run.orThrow(
+      refundPayment({
+        paymentId: sale,
+        method: "cashRegister",
+        deviceId: context.deviceId,
+        amount: NonNegativeInteger(10_000),
+      })
+    )
+    await run.ok(issueCorrectiveDocument(restBack))
+
+    const result = await run(loadAccountantExport(june))
+    if (!result.ok) throw new Error(result.error.type)
+    const csv =
+      result.value.files.find(({ name }) => name === "doklady.csv")?.content ??
+      ""
+    expect(
+      table(csv).map((row) => [
+        row["Číslo dokladu"],
+        row["Celkem za sazbu"],
+        row.Činnost,
+      ])
+    ).toEqual([
+      ["2026-A-000001", "100,00", "Bar"],
+      ["2026-A-000001", "100,00", "Obchod"],
+      ["2026-A-000002", "-100,00", "Obchod"],
+      ["2026-A-000003", "-100,00", "Bar"],
+    ])
+  }, 15_000)
 
   test("refuses a business that is not Czech", async () => {
     await using context = await createEetTestContext()

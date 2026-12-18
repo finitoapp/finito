@@ -2225,6 +2225,37 @@ export const enSettings = {
   "catalog.items.form.category.add": "Add “{name}”",
   "catalog.items.form.category.edit.aria": "Edit category {name}",
   "catalog.items.form.category.edit.name": "Category name",
+  "catalog.items.form.businessActivity.label": "Business activity",
+  "catalog.items.form.businessActivity.help":
+    "The accountant's export of documents is split by business activity. A change applies to later sales.",
+  "catalog.items.form.businessActivity.default": "default",
+  "catalog.items.form.businessActivity.defaultName": "Main business activity",
+  "catalog.items.form.businessActivity.search":
+    "Search or add a business activity",
+  "catalog.items.form.businessActivity.add": "Add “{name}”",
+  "catalog.items.form.businessActivity.edit.aria":
+    "Edit business activity {name}",
+  "catalog.businessActivity.form.title.edit": "Edit business activity",
+  "catalog.businessActivity.form.title.editDefault":
+    "Edit default business activity",
+  "catalog.businessActivity.form.name.label": "Business activity name",
+  "catalog.businessActivity.form.name.placeholder": "e.g. Shop",
+  "catalog.businessActivity.form.name.invalid": "Enter a name.",
+  "catalog.businessActivity.form.name.taken":
+    "Another business activity already has this name.",
+  "catalog.businessActivity.form.notFound":
+    "This business activity was deleted in the meantime.",
+  "catalog.businessActivity.form.defaultNotDeletable":
+    "The default business activity cannot be deleted. Items without another business activity, free amounts from the keypad and tips belong to it.",
+  "catalog.businessActivity.form.save": "Save",
+  "catalog.businessActivity.form.cancel": "Cancel",
+  "catalog.businessActivity.delete": "Delete business activity",
+  "catalog.businessActivity.delete.confirm.title":
+    "Delete business activity {name}?",
+  "catalog.businessActivity.delete.confirm.description":
+    "Items of {name} will belong to the default business activity {defaultName} once it is deleted. Earlier sales keep their business activity in the export.",
+  "catalog.businessActivity.delete.confirm.confirm": "Delete",
+  "catalog.businessActivity.delete.confirm.cancel": "Cancel",
   "catalog.categories.form.name.taken":
     "Another category already has this name.",
   "catalog.categories.form.save.edit": "Save",
@@ -2510,6 +2541,9 @@ export const enSettings = {
   "settings.features.reservations": "Reservations",
   "settings.features.reservationsDescription":
     "Keep table bookings your staff take by phone or in person, on every device of the account. Adds the Reservations tab.",
+  "settings.features.businessActivities": "Business activities",
+  "settings.features.businessActivitiesDescription":
+    "Items can be given a business activity, and the accountant's export of documents is split by it.",
   "settings.website.title": "Website",
   "settings.website.empty.title": "No site connected",
   "settings.website.empty.description":

@@ -13,6 +13,7 @@ import {
   createBill,
 } from "../modules/bill/bill-actions.ts"
 import type { BillId } from "../modules/bill/bill-types.ts"
+import type { BusinessActivityId } from "../modules/business-activity/business-activity-types.ts"
 import { createCatalogItem } from "../modules/catalog-item/catalog-item-actions.ts"
 import type { DeviceId } from "../modules/device/device-types.ts"
 import {
@@ -122,6 +123,7 @@ export const billOfCatalogItems = async (
     readonly unitAmount: number
     readonly quantity: number
     readonly taxRateId: TaxRateId | null
+    readonly businessActivityId?: BusinessActivityId | null
   }>
 ): Promise<BillId> => {
   const billId = await run.ok(
@@ -145,6 +147,7 @@ export const billOfCatalogItems = async (
         sortOrder: NonNegativeInteger(index),
         scanCode: null,
         taxRateId: line.taxRateId,
+        businessActivityId: line.businessActivityId ?? null,
       })
     )
     await run.orThrow(

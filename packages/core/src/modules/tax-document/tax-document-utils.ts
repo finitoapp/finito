@@ -140,7 +140,11 @@ export interface AccountDocumentFacts {
   /** The document policy's changes (tax-document/0027). */
   readonly documentPolicies: ReadonlyArray<MethodPolicyChange>
   readonly establishment: EstablishmentRow | undefined
-  readonly settings: Partial<Pick<AppSettingsRow, "fiatCurrency">> | undefined
+  readonly settings:
+    | Partial<
+        Pick<AppSettingsRow, "fiatCurrency" | "businessActivitiesEnabled">
+      >
+    | undefined
   readonly taxRates: ReadonlyArray<Pick<TaxRateRow, "id" | "name" | "rate">>
 }
 

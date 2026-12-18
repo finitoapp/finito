@@ -15,10 +15,17 @@ import type { TimestampMs } from "../shared/schema.ts"
 const issuedOnSql = kyselySql`json_extract("taxDocument"."contentJson", '$.issuedOn')`
 
 /**
- * The documents issued from `fromDay` to `lastDay` (Prague days, both
- * included), with their payment's number and the closings whose entries
- * name them (closing/0007). The year narrows the scan through its own
- * index (`taxDocument_year_serial`): a document's year is the Prague year of its issue.
+ * Issued from `fromDay` to `lastDay` (Prague days, both included). The year
+ * narrows the scan through its own index (`taxDocument_year_serial`): a
+ * document's year is the Prague year of its issue.
+ */
+const issuedBetweenSql = (fromDay: string, lastDay: string) =>
+  kyselySql<SqlBool>`"taxDocument"."year" between ${Number(fromDay.slice(0, 4))} and ${Number(lastDay.slice(0, 4))} and ${issuedOnSql} between ${fromDay} and ${lastDay}`
+
+/**
+ * The documents issued from `fromDay` to `lastDay` (`issuedBetweenSql`),
+ * with their payment's number and the closings whose entries name them
+ * (closing/0007).
  */
 export const exportDocumentsQuery = cacheQuery(
   (fromDay: string, lastDay: string) =>
@@ -57,12 +64,7 @@ export const exportDocumentsQuery = cacheQuery(
         .where("taxDocument.isDeleted", "is not", sqliteTrue)
         .where("taxDocument.deviceId", "is not", null)
         .where("taxDocument.contentJson", "is not", null)
-        .where(
-          kyselySql<SqlBool>`"taxDocument"."year" between ${Number(fromDay.slice(0, 4))} and ${Number(lastDay.slice(0, 4))}`
-        )
-        .where(
-          kyselySql<SqlBool>`${issuedOnSql} between ${fromDay} and ${lastDay}`
-        )
+        .where(issuedBetweenSql(fromDay, lastDay))
         .orderBy(issuedOnSql)
         .orderBy(
           kyselySql`json_extract("taxDocument"."contentJson", '$.issuedAtTime')`
@@ -79,6 +81,66 @@ export const exportDocumentsQuery = cacheQuery(
 )
 export type ExportDocumentRow = InferRow<
   ReturnType<typeof exportDocumentsQuery>
+>
+
+/**
+ * What splits the documents of `exportDocumentsQuery` by business activity
+ * (closing/0012): the business activity of each item their lines name, and
+ * for a correction of part of a payment, which lists no lines, its original's
+ * content, whose lines weigh it and whose items are the ones listed. An item
+ * of the default (`null`) is left out.
+ */
+export const exportDocumentActivitiesQuery = cacheQuery(
+  (fromDay: string, lastDay: string) =>
+    createQuery((db) =>
+      db
+        .selectFrom("taxDocument")
+        .leftJoin("taxDocument as original", (join) =>
+          join
+            .onRef("original.id", "=", "taxDocument.originalDocumentId")
+            .on("original.isDeleted", "is not", sqliteTrue)
+            .on(
+              kyselySql<SqlBool>`json_extract("taxDocument"."contentJson", '$.corrects') in ('partOfPayment', 'linesAndPartOfPayment')`
+            )
+        )
+        .select([
+          "taxDocument.id",
+          "original.contentJson as originalContentJson",
+        ])
+        .select((expression) => [
+          // The original's corrections issued before this one, as
+          // `issuedFirst` orders documents.
+          evoluJsonArrayFrom(
+            expression
+              .selectFrom("taxDocument as sibling")
+              .select("sibling.contentJson")
+              .whereRef("sibling.originalDocumentId", "=", "original.id")
+              .whereRef("sibling.id", "!=", "taxDocument.id")
+              .where("sibling.isDeleted", "is not", sqliteTrue)
+              .where("sibling.contentJson", "is not", null)
+              .where(
+                kyselySql<SqlBool>`(json_extract("sibling"."contentJson", '$.issuedOn'), json_extract("sibling"."contentJson", '$.issuedAtTime'), json_extract("sibling"."contentJson", '$.number')) < (json_extract("taxDocument"."contentJson", '$.issuedOn'), json_extract("taxDocument"."contentJson", '$.issuedAtTime'), json_extract("taxDocument"."contentJson", '$.number'))`
+              )
+              .$narrowType<{ contentJson: KyselyNotNull }>()
+          ).as("earlierCorrections"),
+          evoluJsonArrayFrom(
+            expression
+              .selectFrom("item")
+              .select(["item.id", "item.businessActivityId"])
+              .where(
+                kyselySql<SqlBool>`"item"."id" in (select json_extract("line"."value", '$.itemId') from json_each(coalesce("original"."contentJson", "taxDocument"."contentJson"), '$.lines') as "line")`
+              )
+              .where("item.businessActivityId", "is not", null)
+              .$narrowType<{ businessActivityId: KyselyNotNull }>()
+          ).as("itemActivities"),
+        ])
+        .where("taxDocument.isDeleted", "is not", sqliteTrue)
+        .where("taxDocument.contentJson", "is not", null)
+        .where(issuedBetweenSql(fromDay, lastDay))
+    )
+)
+export type ExportDocumentActivitiesRow = InferRow<
+  ReturnType<typeof exportDocumentActivitiesQuery>
 >
 
 /** The wallets whose bitcoin `bitcoin.csv` lists (closing/0007). */

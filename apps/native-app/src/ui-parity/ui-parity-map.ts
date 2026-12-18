@@ -4311,6 +4311,66 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
+    native: "src/features/catalog/items/business-activity-field.tsx",
+    web: [],
+    status: "matched",
+    note: "Finito only: an item's business activity (catalog/0017), behind the account's switch; web has no business activities.",
+    allowedDifferences: {
+      Field:
+        "Finito only: web has no business activity field to mirror (catalog/0017)",
+      FieldLabel:
+        "Finito only: web has no business activity field to mirror (catalog/0017)",
+      Combobox:
+        "Finito only: web has no business activity field to mirror (catalog/0017)",
+      ComboboxTrigger:
+        "Finito only: web has no business activity field to mirror (catalog/0017)",
+      ComboboxValue:
+        "Finito only: web has no business activity field to mirror (catalog/0017)",
+      ComboboxContent:
+        "Finito only: web has no business activity field to mirror (catalog/0017)",
+      ComboboxInput:
+        "Finito only: web has no business activity field to mirror (catalog/0017)",
+      ComboboxList:
+        "Finito only: web has no business activity field to mirror (catalog/0017)",
+      ComboboxItem:
+        "Finito only: web has no business activity field to mirror (catalog/0017)",
+      Button:
+        "Finito only: web has no business activity field to mirror (catalog/0017)",
+      FieldDescription:
+        "Finito only: web has no business activity field to mirror (catalog/0017)",
+    },
+  },
+  {
+    native: "src/features/catalog/items/business-activity-edit-dialog.tsx",
+    web: [],
+    status: "matched",
+    note: "Finito only: renames or deletes a business activity from the item it is chosen on (catalog/0017); web has no business activities.",
+    allowedDifferences: {
+      Dialog:
+        "Finito only: web has no business activities to rename or delete (catalog/0017)",
+      DialogContent:
+        "Finito only: web has no business activities to rename or delete (catalog/0017)",
+      DialogHeader:
+        "Finito only: web has no business activities to rename or delete (catalog/0017)",
+      DialogTitle:
+        "Finito only: web has no business activities to rename or delete (catalog/0017)",
+      DialogDescription:
+        "Finito only: web has no business activities to rename or delete (catalog/0017)",
+      Field:
+        "Finito only: web has no business activities to rename or delete (catalog/0017)",
+      FieldLabel:
+        "Finito only: web has no business activities to rename or delete (catalog/0017)",
+      Input:
+        "Finito only: web has no business activities to rename or delete (catalog/0017)",
+      FieldError:
+        "Finito only: web has no business activities to rename or delete (catalog/0017)",
+      DialogFooter:
+        "Finito only: web has no business activities to rename or delete (catalog/0017)",
+      Button:
+        "Finito only: web has no business activities to rename or delete (catalog/0017)",
+    },
+  },
+  {
     native: "src/features/settings/payment-accounts/bitcoin-settings-page.tsx",
     web: [],
     status: "matched",

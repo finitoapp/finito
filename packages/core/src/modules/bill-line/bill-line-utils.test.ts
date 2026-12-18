@@ -50,6 +50,7 @@ describe("bill line summaries", () => {
       currency: "CZK",
       unitAmount: NonNegativeInteger(5900),
       taxRateId: null,
+      businessActivityId: null,
     }
     const lines: ReadonlyArray<BillLineRow> = [
       {
@@ -98,6 +99,7 @@ describe("bill line summaries", () => {
       currency: "CZK",
       unitAmount: Integer(1_000),
       taxRateId: null,
+      businessActivityId: null,
     }
     const discount: ItemRow = {
       id: "item-discount" as ItemId,
@@ -107,6 +109,7 @@ describe("bill line summaries", () => {
       currency: "CZK",
       unitAmount: Integer(-1_500),
       taxRateId: null,
+      businessActivityId: null,
     }
     const line = (
       item: ItemRow,
