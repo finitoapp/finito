@@ -20,16 +20,16 @@ export type AddTipPresetResult =
 const addPreset = (
   presets: ReadonlyArray<number>,
   value: number | null,
-  keys: {
-    readonly invalid: TipPresetError
-    readonly duplicate: TipPresetError
-    readonly maximum: TipPresetError
-  }
+  group: "fixedAmounts" | "percentages"
 ): AddTipPresetResult => {
-  if (value === null) return { ok: false, errorKey: keys.invalid }
-  if (presets.includes(value)) return { ok: false, errorKey: keys.duplicate }
+  if (value === null) {
+    return { ok: false, errorKey: `settings.tips.${group}.invalid` }
+  }
+  if (presets.includes(value)) {
+    return { ok: false, errorKey: `settings.tips.${group}.duplicate` }
+  }
   if (presets.length === maxTipPresetCount) {
-    return { ok: false, errorKey: keys.maximum }
+    return { ok: false, errorKey: `settings.tips.${group}.maximum` }
   }
   return { ok: true, presets: [...presets, value] }
 }
@@ -43,11 +43,7 @@ export const addTipPercentage = (
   return addPreset(
     percentages,
     parsed.success && parsed.data <= 100 ? parsed.data : null,
-    {
-      invalid: "settings.tips.percentages.invalid",
-      duplicate: "settings.tips.percentages.duplicate",
-      maximum: "settings.tips.percentages.maximum",
-    }
+    "percentages"
   )
 }
 
@@ -60,9 +56,5 @@ export const addTipFixedAmount = (
   addPreset(
     fixedAmounts,
     decimalAmountToMinorUnits({ currency, value: input }),
-    {
-      invalid: "settings.tips.fixedAmounts.invalid",
-      duplicate: "settings.tips.fixedAmounts.duplicate",
-      maximum: "settings.tips.fixedAmounts.maximum",
-    }
+    "fixedAmounts"
   )
