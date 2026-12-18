@@ -888,7 +888,7 @@ export const skSettings = {
   "settings.evoluExport.title": "Evolu Export",
   "settings.evoluExport.warning.businessData": "business dáta",
   "settings.evoluExport.warning.description":
-    "Full export databáz môže obsahovať dáta, ktoré umožňujú prístup k prostriedkom, integráciám alebo súkromnej obchodnej histórii. Exportované súbory ukladajte bezpečne a zdieľajte ich len s dôveryhodnými príjemcami.",
+    "Úplný export databáz môže obsahovať dáta, ktoré umožňujú prístup k prostriedkom, integráciám alebo súkromnej obchodnej histórii. Exportované súbory ukladajte bezpečne a zdieľajte ich len s dôveryhodnými príjemcami.",
   "settings.evoluExport.warning.localConfiguration":
     "lokálna konfigurácia aplikácie a nastavenia synchronizácie",
   "settings.evoluExport.warning.payments": "účtenky, platby a transakcie",
