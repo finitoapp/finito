@@ -83,7 +83,7 @@ export const loadSiteDeps = (): SiteDeps => {
       return await run(loadProductLibrary())
     },
     productLibraryBaseUrl: env.PRODUCT_LIBRARY_BASE_URL,
-    revalidatePath: (path) => revalidatePath(path),
+    revalidatePath,
     corsOrigins: env.BUSINESS_SITE_CORS_ORIGINS,
   }
 }
