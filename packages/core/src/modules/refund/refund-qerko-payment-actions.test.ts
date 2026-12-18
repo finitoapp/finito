@@ -35,7 +35,7 @@ import {
   NonNegativeInteger,
 } from "../shared/schema.ts"
 import { refundCorrectionFactsQuery } from "../tax-document/tax-document-queries.ts"
-import { refundPayment } from "./refund-actions.ts"
+import { refundPayment, tipRefundId } from "./refund-actions.ts"
 import { refundQerkoPayment } from "./refund-qerko-payment-actions.ts"
 import { refundsByPaymentIdQuery } from "./refund-queries.ts"
 
@@ -189,6 +189,8 @@ describe("refundQerkoPayment", () => {
           isTip: null,
         }),
         expect.objectContaining({
+          // Under the tip's one id, as every tip refund (refund/0011).
+          id: tipRefundId(test.paymentId),
           amount: 1_000,
           method: "qerkoPayment",
           isTip: 1,

@@ -42,6 +42,7 @@ import {
   type RefundLineUnavailableError,
   type RefundPaymentNotPaidError,
   type RefundTipUnavailableError,
+  tipRefundId,
 } from "./refund-actions.ts"
 import { refundsByPaymentIdQuery } from "./refund-queries.ts"
 import type { RefundId } from "./refund-types.ts"
@@ -82,17 +83,20 @@ export type RefundQerkoPaymentError =
   | QerkoClientError
 
 /**
- * The refunds a Qerko payment's cancellation records: its goods and, apart
- * as every tip refund is, its tip. Derived from Qerko's payment id, so two
- * devices refunding it at once record it once.
+ * The refunds a Qerko payment's cancellation records: its goods, derived
+ * from Qerko's payment id, so two devices refunding it at once record it
+ * once, and, apart as every tip refund is, its tip under the tip's one id
+ * per payment (refund/0011).
  */
-export const createQerkoPaymentRefundIds = (
-  qerkoPaymentId: string
-): { readonly goods: RefundId; readonly tip: RefundId } => ({
+export const createQerkoPaymentRefundIds = ({
+  qerkoPaymentId,
+  paymentId,
+}: {
+  readonly qerkoPaymentId: string
+  readonly paymentId: PaymentId
+}): { readonly goods: RefundId; readonly tip: RefundId } => ({
   goods: createIdFromString<"Refund">(`qerko-payment-refund:${qerkoPaymentId}`),
-  tip: createIdFromString<"Refund">(
-    `qerko-payment-refund:${qerkoPaymentId}:tip`
-  ),
+  tip: tipRefundId(paymentId),
 })
 
 /**
@@ -128,7 +132,10 @@ export const refundQerkoPayment =
     const paid = attempts.find((attempt) => attempt.outcome === "paid")
     if (paid === undefined || method === undefined) return notAvailable
 
-    const ids = createQerkoPaymentRefundIds(paid.qerkoPaymentId)
+    const ids = createQerkoPaymentRefundIds({
+      qerkoPaymentId: paid.qerkoPaymentId,
+      paymentId,
+    })
     // Another device refunded it already: the rows are these.
     if (refunds.some((refund) => refund.id === ids.goods)) return ok(ids.goods)
     if (refunds.length > 0) return notAvailable
