@@ -34,6 +34,7 @@ import {
   saveEvoluExportFile,
 } from "@/features/settings/evolu-export/evolu-export-utils.ts"
 import { useEvolu } from "@/hooks/use-evolu.ts"
+import { useLocale } from "@/hooks/use-locale.ts"
 import { useTranslation } from "@/hooks/use-translation.ts"
 
 interface ExportState {
@@ -62,6 +63,7 @@ export function EvoluExportPage() {
 
 function EvoluExportPanel() {
   const { t } = useTranslation()
+  const locale = useLocale()
   const appEvolu = useEvolu()
   const [acceptedWarning, setAcceptedWarning] = useState(false)
   const [status, setStatus] = useState<ExportStatus>({ kind: "idle" })
@@ -190,7 +192,10 @@ function EvoluExportPanel() {
                 ? t("settings.evoluExport.status.error")
                 : lastExport
                   ? t("settings.evoluExport.status.createdAt", {
-                      createdAt: formatExportCreatedAt(lastExport.createdAt),
+                      createdAt: formatExportCreatedAt(
+                        lastExport.createdAt,
+                        locale
+                      ),
                     })
                   : null}
             </CardDescription>

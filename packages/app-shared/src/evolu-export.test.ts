@@ -50,22 +50,26 @@ describe("createEvoluExportFilename", () => {
 })
 
 describe("formatExportCreatedAt", () => {
-  // The layout comes from the runtime locale, which the suite does not pin, so
-  // a literal expectation would be environment-dependent. Assert what the
-  // format options actually promise instead.
-  test("shows the calendar date", () => {
-    const formatted = formatExportCreatedAt(new Date(2026, 0, 5, 9, 3, 7))
+  test("formats in the locale it is given, not the runtime's", () => {
+    const at = new Date(2026, 0, 5, 9, 3, 7)
 
-    expect(formatted).toContain("2026")
-    expect(formatted).toContain("5")
+    expect(formatExportCreatedAt(at, "cs-CZ")).toBe(
+      new Intl.DateTimeFormat("cs-CZ", {
+        dateStyle: "medium",
+        timeStyle: "medium",
+      }).format(at)
+    )
+    expect(formatExportCreatedAt(at, "cs-CZ")).not.toBe(
+      formatExportCreatedAt(at, "en-US")
+    )
   })
 
   test("resolves down to the second, as `timeStyle: medium` promises", () => {
     const at = new Date(2026, 0, 5, 9, 3, 7)
     const aSecondLater = new Date(2026, 0, 5, 9, 3, 8)
 
-    expect(formatExportCreatedAt(at)).not.toBe(
-      formatExportCreatedAt(aSecondLater)
+    expect(formatExportCreatedAt(at, "en-US")).not.toBe(
+      formatExportCreatedAt(aSecondLater, "en-US")
     )
   })
 })
