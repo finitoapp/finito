@@ -23,11 +23,11 @@ export const skPayment = {
   "documentQuestion.later.notice": "Platba čaká na rozhodnutie o doklade.",
   "documentQuestion.later.open": "Rozhodnúť o doklade",
   "documentQuestion.detail.document":
-    "Platba čaká na rozhodnutie, či dostane daňový doklad. Do uzávierky sa započíta, až o doklade rozhodnete.",
+    "Platba čaká na rozhodnutie, či dostane daňový doklad. Do uzávierky sa započíta, keď o doklade rozhodnete.",
   "documentQuestion.detail.eet":
     "Platba čaká na rozhodnutie, či sa zaeviduje v EET.",
   "documentQuestion.detail.declined":
-    "Platba daňový doklad nedostane. Vystaviť ho sa dá aj dodatočne.",
+    "Platba daňový doklad nedostane. Dá sa vystaviť aj dodatočne.",
   "documentQuestion.nextTime.title.cash": "Nabudúce pri platbách v hotovosti:",
   "documentQuestion.nextTime.title.card": "Nabudúce pri platbách kartou:",
   "documentQuestion.nextTime.title.transfer": "Nabudúce pri platbách prevodom:",
