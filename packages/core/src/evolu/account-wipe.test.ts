@@ -37,6 +37,10 @@ import {
   createDeviceQuery,
   type DeviceEvolu,
 } from "./device-client.ts"
+import {
+  applyPinUnblockToken,
+  loadPinAttemptLog,
+} from "./device-pin-attempts.ts"
 
 const defaultTransports = createDefaultEvoluTransportUrls("relay.example")
 const deviceId: DeviceId = createIdFromString("wiped-device")
@@ -152,6 +156,8 @@ describe("removeAccountFromDevice", () => {
         options
       )
     })
+    // An unblock leaves a base; added again, the account counts from zero.
+    await applyPinUnblockToken(device.deviceEvolu, accountId, "token", 5)
     const leaveAccount = vi.fn()
     const closeApp = vi.fn()
 
@@ -191,6 +197,11 @@ describe("removeAccountFromDevice", () => {
       sqliteTrue,
     ])
     expect(await deletedFlags("cashuCounter")).toEqual([null])
+    expect(await loadPinAttemptLog(device.deviceEvolu, accountId)).toEqual({
+      attempts: [],
+      unblockToken: null,
+      failedInARow: 0,
+    })
   })
 
   test("deletes the device database too when no account is left", async () => {
