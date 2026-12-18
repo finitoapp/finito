@@ -110,11 +110,14 @@ export const loadSupportTeam = (): SupportTeamResponse | null => {
       }
 }
 
-// A deploy reaches every app within five minutes.
+// A deploy reaches every app within five minutes. Errors stay `no-store`, so
+// a misconfigured deploy's answer is not kept after the fix.
+const SUCCESS_CACHE_CONTROL = "public, max-age=300"
+
 const { jsonResponse, preflightResponse } = jsonApi<
   SupportTeamResponse | SupportTeamError
 >({
-  cacheControl: "public, max-age=300",
+  cacheControl: "no-store",
   methods: "GET",
 })
 
@@ -138,7 +141,9 @@ export const handleSupportTeamRequest = (
     )
   }
 
-  return jsonResponse(team)
+  return jsonResponse(team, {
+    headers: { "cache-control": SUCCESS_CACHE_CONTROL },
+  })
 }
 
 const handleRequest = (request: Request): Response =>
