@@ -77,13 +77,8 @@ export const createCatalogCategoryAtEnd =
       lastCatalogCategorySortOrderQuery
     )
 
-    return ok(
-      await run.ok(
-        createCatalogCategory({
-          ...input,
-          sortOrder: getNextSortOrder(last),
-        })
-      )
+    return await run(
+      createCatalogCategory({ ...input, sortOrder: getNextSortOrder(last) })
     )
   }
 
@@ -287,5 +282,5 @@ export const renameCatalogCategory =
     if (taken !== undefined)
       return err(createCatalogCategoryNameTakenError({ id: taken.id }))
 
-    return ok(await run.ok(updateCatalogCategory({ id, name })))
+    return await run(updateCatalogCategory({ id, name }))
   }
