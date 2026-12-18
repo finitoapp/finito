@@ -55,10 +55,10 @@ import type { WithdrawDestination } from "./withdraw-destination-utils.ts"
 import { withdrawalForResolutionQuery } from "./withdraw-queries.ts"
 import type { WithdrawalFailureReason, WithdrawalId } from "./withdraw-types.ts"
 import {
+  isWithdrawalQuoteExpired,
   lightningMaxFeeSats,
   ONCHAIN_WITHDRAWAL_MIN_SATS,
   onchainWithdrawAllAmountSats,
-  WITHDRAWAL_QUOTE_EXPIRY_MARGIN_MS,
   withdrawalRecipientSats,
 } from "./withdraw-utils.ts"
 
@@ -229,9 +229,6 @@ const loadSparkAccount =
       await run.deps.evolu.loadQuery(activeSparkAccountByIdQuery(accountId)),
       createWithdrawalAccountNotFoundError({ accountId })
     )
-
-const isExpired = (expiresAt: number, now: Date): boolean =>
-  expiresAt - WITHDRAWAL_QUOTE_EXPIRY_MARGIN_MS <= now.getTime()
 
 const errorMessage = (error: unknown, fallback: string): string =>
   error instanceof Error ? error.message : fallback
@@ -583,7 +580,7 @@ export const quoteWithdrawal =
       lightningAddress = destination.address
     }
 
-    if (isExpired(invoice.expiresAt, run.deps.date.now())) {
+    if (isWithdrawalQuoteExpired(invoice.expiresAt, run.deps.date.now())) {
       return err(createLightningInvoiceExpiredError())
     }
 
@@ -704,10 +701,12 @@ export const executeWithdrawal =
 
     const now = run.deps.date.now()
     if (quote.kind === "lightning") {
-      if (isExpired(quote.invoice.expiresAt, now)) {
+      if (isWithdrawalQuoteExpired(quote.invoice.expiresAt, now)) {
         return err(createLightningInvoiceExpiredError())
       }
-    } else if (isExpired(Date.parse(quote.feeQuote.expiresAt), now)) {
+    } else if (
+      isWithdrawalQuoteExpired(Date.parse(quote.feeQuote.expiresAt), now)
+    ) {
       return err(createWithdrawalQuoteExpiredError())
     }
 

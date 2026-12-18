@@ -60,7 +60,10 @@ import {
 import type { WithdrawDestination } from "./withdraw-destination-utils.ts"
 import { withdrawalByCashuMeltQuery } from "./withdraw-queries.ts"
 import type { WithdrawalId } from "./withdraw-types.ts"
-import { WITHDRAWAL_QUOTE_EXPIRY_MARGIN_MS } from "./withdraw-utils.ts"
+import {
+  isWithdrawalQuoteExpired,
+  WITHDRAWAL_QUOTE_EXPIRY_MARGIN_MS,
+} from "./withdraw-utils.ts"
 
 /**
  * Withdrawing from the wallet shared with Linky (cashu.md §6, withdraw/0011–
@@ -125,9 +128,6 @@ export type QuoteCashuWithdrawalError =
   | CashuWithdrawalDestinationError
   | InsufficientWithdrawalBalanceError
   | WithdrawalAmountOutOfRangeError
-
-const isExpired = (invoice: LightningInvoice, now: Date): boolean =>
-  invoice.expiresAt - WITHDRAWAL_QUOTE_EXPIRY_MARGIN_MS <= now.getTime()
 
 /** The mint's available balance, as `costOfMelt` counts it. */
 const loadMintBalance = async (
@@ -269,7 +269,7 @@ export const quoteCashuWithdrawal =
     } else {
       return err(createCashuWithdrawalDestinationError())
     }
-    if (isExpired(invoice, run.deps.date.now()))
+    if (isWithdrawalQuoteExpired(invoice.expiresAt, run.deps.date.now()))
       return err(createCashuWithdrawalInvoiceExpiredError())
     // withdraw/0006: never one of our own payment invoices.
     const own = await run.deps.evolu.loadQuery(
