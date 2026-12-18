@@ -254,7 +254,7 @@ export const vraceniPenez: HelpGuide = {
     sk: {
       title: "Vrátenie peňazí a zrušenie platby",
       description:
-        "Ako zákazníkovi vrátiť celú platbu, jej časť alebo len sprepitné, ako zrušiť platbu, na ktorú peniaze ešte neprišli, a ako zahodiť účet. A čo sa pritom stane s EET.",
+        "Ako zákazníkovi vrátiť celú platbu, jej časť alebo len prepitné, ako zrušiť platbu, na ktorú peniaze ešte neprišli, a ako zahodiť účet. A čo sa pritom stane s EET.",
       sections: [
         {
           id: "v-kostce",
@@ -264,7 +264,7 @@ export const vraceniPenez: HelpGuide = {
               kind: "list",
               items: [
                 `Peniaze vrátite v ${sk("nav.activity")} › ${sk("activity.tabs.payments")}: otvorte platbu a ťuknite na ${sk("paymentDetail.refunds.action")}.`,
-                "Vrátiť sa dá celá platba, jej časť, alebo len sprepitné. Lehotu na to aplikácia nemá.",
+                "Vrátiť sa dá celá platba, jej časť, alebo len prepitné. Lehotu na to aplikácia nemá.",
                 "Hotovosť vydáte z pokladne a platbu kartou vráti terminál SwitchioPay. Prevod a bitcoin vrátite sami mimo aplikácie, tá vrátenie len zapíše.",
                 `Platbu, na ktorú ešte neprišli peniaze, zrušíte tlačidlom ${sk("paymentWait.cancel")}. Účet, ktorý nikto nezaplatí, zahodíte ikonou koša.`,
               ],
@@ -285,7 +285,7 @@ export const vraceniPenez: HelpGuide = {
                   text: `Ťuknite na ${sk("paymentDetail.refunds.action")}. Tlačidlo má len zaplatená platba, z ktorej ešte zostáva čo vracať.`,
                 },
                 {
-                  text: `Vyberte, čo vraciate. ${sk("refund.page.choice.whole")} vráti tovar aj sprepitné, ${sk("refund.page.choice.part")} len tovar a ${sk("refund.page.choice.tip")} celé sprepitné. Pri časti zadáte sumu, alebo prepnete na ${sk("refund.dialog.mode.items")} a vyberiete kusy.`,
+                  text: `Vyberte, čo vraciate. ${sk("refund.page.choice.whole")} vráti tovar aj prepitné, ${sk("refund.page.choice.part")} len tovar a ${sk("refund.page.choice.tip")} celé prepitné. Pri časti zadáte sumu, alebo prepnete na ${sk("refund.dialog.mode.items")} a vyberiete kusy.`,
                   shot: {
                     name: "refund",
                     alt: "Vrátenie časti platby v hotovosti",
@@ -349,7 +349,7 @@ export const vraceniPenez: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: "Keď platbu evidovala EET, pošle aplikácia k vráteniu zápornú tržbu, storno. Pri hotovosti je to suma, ktorú ste vydali, zaokrúhlená na koruny. Vrátené sprepitné sa stornuje len vtedy, keď sprepitné patrí podniku.",
+              text: "Keď platbu evidovala EET, pošle aplikácia k vráteniu zápornú tržbu, storno. Pri hotovosti je to suma, ktorú ste vydali, zaokrúhlená na koruny. Vrátené prepitné sa stornuje len vtedy, keď prepitné patrí podniku.",
             },
             {
               kind: "paragraph",
@@ -443,7 +443,7 @@ export const vraceniPenez: HelpGuide = {
                 },
                 {
                   question: `„${skText("refund.error.amount")}“`,
-                  answer: `Vraciate viac, než z platby zostáva. Sprepitné sa do časti nepočíta, vrátite ho zvlášť voľbou ${sk("refund.page.choice.tip")}.`,
+                  answer: `Vraciate viac, než z platby zostáva. Prepitné sa do časti nepočíta, vrátite ho zvlášť voľbou ${sk("refund.page.choice.tip")}.`,
                 },
                 {
                   question: `„${skText("refund.switchio.reversalDeclined.title")}“`,

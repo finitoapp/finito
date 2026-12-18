@@ -219,7 +219,7 @@ export const skLanding = {
     "Len začíname a učíme sa za pochodu. Časom zavedieme poplatky za prémiové funkcie — a chceme zvýhodniť tých, ktorí s nami pôjdu od začiatku a pomôžu nám aplikáciu vyladiť pre potreby obchodníkov.\n\nPlatenie kartou je voliteľné a z poplatku zaň si berieme malý podiel.",
   "landing.faq.catch.question": "Naozaj je to zadarmo? Z čoho sa budete živiť?",
   "landing.faq.eet.answer":
-    "Áno. V nastaveniach zapnete EET, nahráte certifikát a každá prijatá platba sa odošle ako tržba — vrátane hotovosti a sprepitného. Keď práve nie je signál, aplikácia to sama skúsi znova.",
+    "Áno. V nastaveniach zapnete EET, nahráte certifikát a každá prijatá platba sa odošle ako tržba — vrátane hotovosti a prepitného. Keď práve nie je signál, aplikácia to sama skúsi znova.",
   "landing.faq.eet.question": "Podporuje {appName} české EET 2.0?",
   "landing.faq.money.answer":
     "Platba cez QR kód ide priamo na váš bankový účet, Lightning platba okamžite do vašej bitcoinovej peňaženky. Žiadny sprostredkovateľ, žiadne čakanie na výplatu.",
