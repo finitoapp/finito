@@ -12,11 +12,6 @@ export type WithSparkDetails<TBase, TLightning, TSparkInvoice> = TBase & {
   readonly sparkInvoice?: TSparkInvoice
 }
 
-const hasSparkIdentifier = (
-  detail: WithSparkDetails<unknown, object, object>
-): boolean =>
-  detail.lightning !== undefined || detail.sparkInvoice !== undefined
-
 /**
  * Throws `message` unless `detail` is absent or has a Spark identifier.
  * Shared by insert actions that accept optional Spark details.
@@ -25,7 +20,11 @@ export const assertHasSparkIdentifier = (
   detail: WithSparkDetails<unknown, object, object> | undefined,
   message: string
 ): void => {
-  if (detail && !hasSparkIdentifier(detail)) {
+  if (
+    detail !== undefined &&
+    detail.lightning === undefined &&
+    detail.sparkInvoice === undefined
+  ) {
     throw new Error(message)
   }
 }
