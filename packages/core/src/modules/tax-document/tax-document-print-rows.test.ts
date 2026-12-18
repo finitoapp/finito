@@ -782,6 +782,19 @@ Platba: kartou`)
     ])
   })
 
+  test("keeps two one-letter words in a row with the word after them", () => {
+    const publicName = "Kavárna a cukrárna U Lípy a v Dlouhé"
+
+    expect(
+      rowsThatStandOut(
+        testDocumentContent({ seller: { ...seller, publicName } })
+      ).slice(0, 2)
+    ).toEqual([
+      { weight: "large", row: "   Kavárna a cukrárna U Lípy" },
+      { weight: "large", row: "           a v Dlouhé" },
+    ])
+  })
+
   test("a business without a public name prints its legal name large", () => {
     expect(
       rowsThatStandOut(

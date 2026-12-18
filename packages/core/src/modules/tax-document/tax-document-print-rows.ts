@@ -35,7 +35,9 @@ const labeledRow = (row: DocumentTextRow): TextRow =>
   left(`${row.label}: ${row.value}`)
 
 const keptWithTheNextWord = (text: string): string =>
-  text.replace(/(^|\s)(\p{L})\s/gu, "$1$2\u00a0")
+  // A lookbehind, so the space after one one-letter word still lets the
+  // next one match, as in "a v Praze".
+  text.replace(/(?<=(?:^|\s)\p{L})\s/gu, "\u00a0")
 
 const centered = (text: string): ReadonlyArray<TextRow> =>
   wrapPrintLine(keptWithTheNextWord(text)).map((line) => ({
