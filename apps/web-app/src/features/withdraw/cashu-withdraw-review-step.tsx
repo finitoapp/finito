@@ -1,7 +1,6 @@
 import { formatMintLabel } from "@payky/app-shared/cashu-withdraw-flow"
 import type { CashuWithdrawalQuote } from "@payky/core/modules/withdraw/withdraw-cashu-actions"
 import { DetailRow } from "@/components/detail-row.tsx"
-import { useLocale } from "@/hooks/use-locale.ts"
 import { useTranslation } from "@/hooks/use-translation.ts"
 import { WithdrawCollapsible } from "./withdraw-collapsible.tsx"
 import { LightningAddress } from "./withdraw-lightning-address.tsx"
@@ -41,7 +40,6 @@ export function CashuWithdrawReviewStep({
   readonly onOpenHistory: () => void
 }) {
   const { t } = useTranslation()
-  const locale = useLocale()
   const { msLeft, expired, nearlyExpired } = useQuoteCountdown(quote.expiresAt)
   const error =
     confirmError ??
@@ -80,18 +78,18 @@ export function CashuWithdrawReviewStep({
           </DetailRow>
         ) : null}
         <DetailRow label={t("withdraw.review.amount")}>
-          <SatsWithFiat sats={quote.amountSats} locale={locale} />
+          <SatsWithFiat sats={quote.amountSats} />
         </DetailRow>
         <DetailRow label={t("withdraw.cashu.review.feeReserve")}>
-          <SatsWithFiat sats={quote.cost.feeReserve} locale={locale} />
+          <SatsWithFiat sats={quote.cost.feeReserve} />
         </DetailRow>
         {quote.cost.inputFee > 0 ? (
           <DetailRow label={t("withdraw.cashu.review.inputFee")}>
-            <SatsWithFiat sats={quote.cost.inputFee} locale={locale} />
+            <SatsWithFiat sats={quote.cost.inputFee} />
           </DetailRow>
         ) : null}
         <DetailRow label={t("withdraw.review.maxTotal")} emphasize>
-          <SatsWithFiat sats={quote.cost.maxTotal} locale={locale} />
+          <SatsWithFiat sats={quote.cost.maxTotal} />
         </DetailRow>
         <ExpiryRow msLeft={msLeft} />
         <p className="text-sm text-muted-foreground">

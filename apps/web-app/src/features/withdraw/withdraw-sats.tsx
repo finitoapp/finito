@@ -1,3 +1,4 @@
+import { useLocale } from "@/hooks/use-locale.ts"
 import { useTranslation } from "@/hooks/use-translation.ts"
 import { formatSatsAmount } from "@/lib/format-utils.ts"
 import { cn } from "@/lib/utils.ts"
@@ -6,15 +7,14 @@ import { useBtcFiat } from "./use-btc-fiat.ts"
 /** The amount, with its fiat equivalent when a rate is known. */
 export function SatsWithFiat({
   sats,
-  locale,
   align = "end",
 }: {
   readonly sats: number
-  readonly locale: string
   /** `end` for a value in a detail row, `start` for a heading. */
   readonly align?: "start" | "end"
 }) {
   const { t } = useTranslation()
+  const locale = useLocale()
   const fiat = useBtcFiat()
   const approx = fiat.approx(sats)
   return (

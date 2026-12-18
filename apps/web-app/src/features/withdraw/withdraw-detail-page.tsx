@@ -261,7 +261,6 @@ function OnchainResolutionButtons({
 
 function WithdrawalStatusCard({ view }: { readonly view: WithdrawalView }) {
   const { t } = useTranslation()
-  const locale = useLocale()
   const { state, target } = view
   let body: ReactNode
 
@@ -321,11 +320,7 @@ function WithdrawalStatusCard({ view }: { readonly view: WithdrawalView }) {
       <CardContent className="flex flex-col gap-3">
         <div className="flex items-start justify-between gap-2">
           <span className="text-xl font-semibold">
-            <SatsWithFiat
-              sats={view.amountSats}
-              locale={locale}
-              align="start"
-            />
+            <SatsWithFiat sats={view.amountSats} align="start" />
           </span>
           <WithdrawalStatusBadge view={view} />
         </div>
@@ -452,7 +447,7 @@ function WithdrawalDetailsCard({ view }: { readonly view: WithdrawalView }) {
           </DetailRow>
         ) : null}
         <DetailRow label={t("withdraw.detail.amount")}>
-          <SatsWithFiat sats={view.amountSats} locale={locale} />
+          <SatsWithFiat sats={view.amountSats} />
         </DetailRow>
         {feeSats !== null ? (
           <>
@@ -461,7 +456,7 @@ function WithdrawalDetailsCard({ view }: { readonly view: WithdrawalView }) {
                 isMaxFee ? "withdraw.detail.maxFee" : "withdraw.detail.fee"
               )}
             >
-              <SatsWithFiat sats={feeSats} locale={locale} />
+              <SatsWithFiat sats={feeSats} />
             </DetailRow>
             <DetailRow label={t("withdraw.detail.total")} emphasize>
               <SatsWithFiat
@@ -470,7 +465,6 @@ function WithdrawalDetailsCard({ view }: { readonly view: WithdrawalView }) {
                     ? state.debitedSats
                     : view.amountSats + feeSats
                 }
-                locale={locale}
               />
             </DetailRow>
           </>
