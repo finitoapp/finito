@@ -1,3 +1,4 @@
+import { sum } from "../shared/money.ts"
 import type {
   CorrectiveDocumentContent,
   SaleDocumentContent,
@@ -10,9 +11,6 @@ export interface Holding {
   readonly tax: number
   readonly total: number
 }
-
-const sum = (amounts: ReadonlyArray<number>): number =>
-  amounts.reduce((total, amount) => total + amount, 0)
 
 export const holdingsOf = (
   original: SaleDocumentContent,

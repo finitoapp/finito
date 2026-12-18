@@ -18,6 +18,7 @@ import {
   expectedCash,
   orderCurrencies,
 } from "../sales-stats/sales-stats-utils.ts"
+import { sum } from "../shared/money.ts"
 import type { NumberingCodeIndex } from "../shared/numbering.ts"
 import { nextSerial } from "../shared/numbering.ts"
 import {
@@ -119,9 +120,6 @@ const bitcoinMethods: ReadonlySet<ClosingMethod> = new Set([
 
 export const isBitcoinMethod = (method: ClosingMethod): boolean =>
   bitcoinMethods.has(method)
-
-const sum = (amounts: ReadonlyArray<number>): number =>
-  amounts.reduce((total, amount) => total + amount, 0)
 
 /** An entry a press writes: a movement no closing holds, or a correction. */
 export interface PlannedEntry {

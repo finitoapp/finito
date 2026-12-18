@@ -1,9 +1,9 @@
 import { sqliteTrue } from "@evolu/common"
-
 import { prorateTaxRecap } from "../bill-line/bill-line-tax-utils.ts"
 import type { DeviceId } from "../device/device-types.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import type { RefundId, RefundMethod } from "../refund/refund-types.ts"
+import { sum } from "../shared/money.ts"
 import { roundQuantity } from "../shared/quantity.ts"
 import { NonNegativeInteger, type TimestampMs } from "../shared/schema.ts"
 import { TaxRatePercentage } from "../tax-rate/tax-rate-types.ts"
@@ -90,9 +90,6 @@ export interface OriginalDocument {
   readonly id: TaxDocumentId
   readonly content: SaleDocumentContent
 }
-
-const sum = (amounts: ReadonlyArray<number>): number =>
-  amounts.reduce((total, amount) => total + amount, 0)
 
 const negated = (value: number): number => 0 - value
 

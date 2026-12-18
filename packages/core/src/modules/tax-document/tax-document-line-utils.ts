@@ -2,6 +2,7 @@ import { err, ok, type Result } from "@evolu/common"
 import type { CatalogItemId } from "../catalog-item/catalog-item-types.ts"
 import type { ItemId, ItemLineType } from "../item/item-types.ts"
 import { calculateRefundLineAmount } from "../refund/refund-utils.ts"
+import { sum } from "../shared/money.ts"
 import { quantityFitsUnit, roundQuantity } from "../shared/quantity.ts"
 import {
   Integer,
@@ -174,9 +175,6 @@ const byItem = <Line extends { readonly itemId: string | null }>(
     (line) => line.itemId ?? ""
   )
 
-const total = (amounts: ReadonlyArray<number>): number =>
-  amounts.reduce((sum, amount) => sum + amount, 0)
-
 export const linesBillPaymentPaid = (
   frozenLines: ReadonlyArray<FrozenLine>,
   paidByOtherPayments: ReadonlyArray<LinesAnotherPaymentPaid>
@@ -195,10 +193,9 @@ export const linesBillPaymentPaid = (
       return {
         itemId: line.itemId,
         quantity: roundQuantity(
-          line.quantity - total(paidElsewhere.map((tip) => tip.quantity))
+          line.quantity - sum(paidElsewhere.map((tip) => tip.quantity))
         ),
-        amount:
-          line.totalAmount - total(paidElsewhere.map((tip) => tip.amount)),
+        amount: line.totalAmount - sum(paidElsewhere.map((tip) => tip.amount)),
       }
     })
     .filter((tip) => tip.quantity > 0)
@@ -208,10 +205,10 @@ export const linesBillPaymentPaid = (
     .map((line): PaidGoodsLine => {
       const paidElsewhere = goodsPaidElsewhere.get(line.itemId) ?? []
       const amount =
-        line.totalAmount - total(paidElsewhere.map((row) => row.amount))
+        line.totalAmount - sum(paidElsewhere.map((row) => row.amount))
       const discount =
         (line.discountShare ?? 0) -
-        total(paidElsewhere.map((row) => row.discount))
+        sum(paidElsewhere.map((row) => row.discount))
       const paidLine = {
         itemId: line.itemId,
         catalogItemId: line.catalogItemId,
@@ -231,7 +228,7 @@ export const linesBillPaymentPaid = (
         : {
             ...paidLine,
             quantity: roundQuantity(
-              line.quantity - total(paidElsewhere.map((row) => row.quantity))
+              line.quantity - sum(paidElsewhere.map((row) => row.quantity))
             ),
             amount,
             discount,
@@ -277,10 +274,10 @@ export const withGivenRates = (
 }
 
 export const netOfGoods = (lines: PaidLines["goods"]): number =>
-  total(lines.map((line) => line.amount + line.discount))
+  sum(lines.map((line) => line.amount + line.discount))
 
 export const totalOfTipLines = (tips: PaidLines["tips"]): number =>
-  total(tips.map((tip) => tip.amount))
+  sum(tips.map((tip) => tip.amount))
 
 export const paidLinesAddUpTo = (
   lines: PaidLines,
@@ -308,7 +305,7 @@ export const itemNaming = (
 ): ItemNaming | null => {
   if (lines === null || goods <= 0) return null
   const left = lines.left.goods.filter((line) => netOf(line) > 0)
-  return total(left.map(netOf)) < goods
+  return sum(left.map(netOf)) < goods
     ? null
     : { goods, whole: lines.whole.goods, left }
 }
@@ -360,7 +357,7 @@ const piecesOf = (
 }
 
 export const netOfNamedItems = (named: ReadonlyArray<NamedItem>): number =>
-  total(
+  sum(
     named.map((item) =>
       item.by === "pieces" ? item.amount + item.discount : item.amount
     )

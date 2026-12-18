@@ -7,7 +7,7 @@ import {
   csvTime,
   formatCsv,
 } from "../shared/csv-utils.ts"
-import { roundMinorUnits } from "../shared/money.ts"
+import { roundMinorUnits, sum } from "../shared/money.ts"
 import type { Currency, FiatCurrency } from "../shared/schema.ts"
 import type {
   CorrectionReason,
@@ -106,9 +106,6 @@ const bitcoinOwnerLabels = {
 } satisfies Record<BitcoinOwner, string>
 
 const yesNo = (value: boolean): string => (value ? "ano" : "ne")
-
-const sum = (amounts: ReadonlyArray<number>): number =>
-  amounts.reduce((total, amount) => total + amount, 0)
 
 const ofCurrency = <Item extends { readonly currency: Currency }>(
   items: ReadonlyArray<Item>,
