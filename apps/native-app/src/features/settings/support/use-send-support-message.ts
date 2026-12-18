@@ -11,7 +11,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query"
 import Constants from "expo-constants"
 import * as Crypto from "expo-crypto"
-import { useCallback, useState } from "react"
+import { useState } from "react"
 import { Platform } from "react-native"
 import { appBrand } from "../../../core/app-brand.ts"
 import type { NativeAppRun } from "../../../hooks/use-app-run.ts"
@@ -99,41 +99,38 @@ export function useDeliverSupportMessage() {
   const profile = useNostrMemberProfile(identity.pubkey)
   const name = profile.data?.name ?? shortenNpub(identity.npub)
 
-  return useCallback(
-    async (
-      run: NativeAppRun,
-      {
+  return async (
+    run: NativeAppRun,
+    {
+      text,
+      team,
+      inbox,
+    }: {
+      readonly text: string
+      readonly team: SupportTeam
+      readonly inbox: DmInbox | undefined
+    }
+  ) => {
+    const result = await run(
+      sendSupportMessage({
         text,
+        subject: `${brandName(appBrand)} · ${name}`,
+        client: {
+          version: Constants.expoConfig?.version ?? "unknown",
+          platform: Platform.OS,
+        },
         team,
-        inbox,
-      }: {
-        readonly text: string
-        readonly team: SupportTeam
-        readonly inbox: DmInbox | undefined
-      }
-    ) => {
-      const result = await run(
-        sendSupportMessage({
-          text,
-          subject: `${brandName(appBrand)} · ${name}`,
-          client: {
-            version: Constants.expoConfig?.version ?? "unknown",
-            platform: Platform.OS,
-          },
-          team,
-          // Not loaded yet: the own copy goes to the team's relays only.
-          inbox: inbox ?? { relays: [], state: "unverified" },
-        })
+        // Not loaded yet: the own copy goes to the team's relays only.
+        inbox: inbox ?? { relays: [], state: "unverified" },
+      })
+    )
+    if (result.ok) {
+      queryClient.setQueryData(
+        supportMessagesQueryKey(identity.pubkey),
+        (current: ReadonlyArray<SupportMessage> | undefined) =>
+          mergeSupportMessages(current, [result.value])
       )
-      if (result.ok) {
-        queryClient.setQueryData(
-          supportMessagesQueryKey(identity.pubkey),
-          (current: ReadonlyArray<SupportMessage> | undefined) =>
-            mergeSupportMessages(current, [result.value])
-        )
-      }
-      return result
-    },
-    [identity.pubkey, name, queryClient]
-  )
+    }
+    return result
+  }
 }
