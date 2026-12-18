@@ -59,11 +59,11 @@ tags: [tax-document, receipt-printer]
 - runFlow:
     file: ../../subflows/scroll-to-label.yaml
     env:
-      LABEL: ${output.t["paymentDetail.taxDocument.print"]}
+      LABEL: ${output.t["paymentDetail.taxDocument.printReceipt"]}
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:
-      LABEL: ${output.t["paymentDetail.taxDocument.print"]}
+      LABEL: ${output.t["paymentDetail.taxDocument.printReceipt"]}
 - extendedWaitUntil:
     visible: ${output.t["paymentDetail.taxDocument.printSent"]}
     timeout: 15000

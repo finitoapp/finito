@@ -17,11 +17,21 @@ appId: ${APP_ID}
     env:
       LABEL: ${output.t["catalog.items.form.category.search"]}
       VALUE: ${CATEGORY}
+- runFlow:
+    when:
+      visible: '${output.tv("catalog.items.form.category.add", { name: CATEGORY })}'
+    commands:
+      - tapOn: '${output.tv("catalog.items.form.category.add", { name: CATEGORY })}'
 # Below the search, which holds the same text on Android.
-- tapOn:
-    text: '${"(" + output.re(CATEGORY) + "|" + output.re(output.tv("catalog.items.form.category.add", { name: CATEGORY })) + ")"}'
-    below:
-      id: ${output.re(output.t["catalog.items.form.category.search"])}
+- runFlow:
+    when:
+      visible:
+        id: ${output.re(output.t["catalog.items.form.category.search"])}
+    commands:
+      - tapOn:
+          text: '${"(" + output.re(CATEGORY) + "|" + output.re(output.tv("catalog.items.form.category.add", { name: CATEGORY })) + ")"}'
+          below:
+            id: ${output.re(output.t["catalog.items.form.category.search"])}
 - extendedWaitUntil:
     notVisible:
       id: ${output.re(output.t["catalog.items.form.category.search"])}

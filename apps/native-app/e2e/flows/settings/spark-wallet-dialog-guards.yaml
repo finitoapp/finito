@@ -66,6 +66,9 @@ tags: [settings]
       MNEMONIC: legal winner thank year wave sausage worth useful legal winner thank yellow
 - tapOn: ${output.t["settings.sparkAccount.wallet.switch"]}
 - extendedWaitUntil:
+    notVisible: ${output.t["settings.sparkAccount.wallet.changeDialog.title"]}
+    timeout: 20000
+- extendedWaitUntil:
     visible: ${output.t["settings.sparkAccount.wallet.custom.title"]}
     timeout: 15000
 - runFlow: ../../subflows/open-spark-wallet-dialog.yaml

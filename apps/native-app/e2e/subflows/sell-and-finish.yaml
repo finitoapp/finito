@@ -4,11 +4,6 @@
 appId: ${APP_ID}
 ---
 - runFlow:
-    when:
-      platform: Android
-    commands:
-      - hideKeyboard
-- runFlow:
     file: tap-label.yaml
     env:
       LABEL: ${output.t["onboarding.continue"]}

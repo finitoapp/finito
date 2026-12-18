@@ -89,9 +89,10 @@ tags: [tax-document, receipt-printer]
 - extendedWaitUntil:
     visible: ${output.t["refund.created"]}
     timeout: 15000
-- extendedWaitUntil:
-    visible: ${output.t["paymentDetail.refunds.title"]}
-    timeout: 15000
+- scrollUntilVisible:
+    element: '${output.re(output.t["paymentDetail.refunds.method.cashRegister"])} · .*'
+    timeout: 20000
+    centerElement: true
 - tapOn: '${output.re(output.t["paymentDetail.refunds.method.cashRegister"])} · .*'
 - extendedWaitUntil:
     visible: ${output.t["refundDetail.title"]}

@@ -79,7 +79,7 @@ tags: [tax-document]
 - scrollUntilVisible:
     element: ${output.re(output.t["paymentDetail.taxDocument.broughtLess"])}
 - runFlow:
-    file: ../../subflows/scroll-to-label.yaml
+    file: ../../subflows/center-label.yaml
     env:
       LABEL: '${output.tv("paymentDetail.taxDocument.items.pieces", { name: "Pizza" })}'
 - runFlow:
@@ -88,7 +88,7 @@ tags: [tax-document]
       LABEL: '${output.tv("paymentDetail.taxDocument.items.pieces", { name: "Pizza" })}'
       VALUE: "1"
 - runFlow:
-    file: ../../subflows/scroll-to-label.yaml
+    file: ../../subflows/center-label.yaml
     env:
       LABEL: '${output.tv("paymentDetail.taxDocument.items.amount", { name: "Tiramisu" })}'
 - runFlow:
@@ -97,7 +97,7 @@ tags: [tax-document]
       LABEL: '${output.tv("paymentDetail.taxDocument.items.amount", { name: "Tiramisu" })}'
       VALUE: "50"
 - runFlow:
-    file: ../../subflows/scroll-to-label.yaml
+    file: ../../subflows/center-label.yaml
     env:
       LABEL: ${output.t["paymentDetail.taxDocument.items.save"]}
 - runFlow:

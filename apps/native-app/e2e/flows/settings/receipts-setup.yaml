@@ -48,6 +48,7 @@ tags: [settings]
     timeout: 15000
 - scrollUntilVisible:
     element: Vinohradská 34, 120 00 Praha 2
+    centerElement: true
 - tapOn: Vinohradská 34, 120 00 Praha 2
 - runFlow:
     file: ../../subflows/tap-label.yaml

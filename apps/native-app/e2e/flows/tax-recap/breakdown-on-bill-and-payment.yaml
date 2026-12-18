@@ -53,7 +53,9 @@ tags: [tax-recap]
 - scrollUntilVisible:
     element: ${output.t["taxRecap.title"]}
 - assertVisible: Standard rate \(21%\)
-- assertVisible: Reduced rate \(12%\)
+- scrollUntilVisible:
+    element: Reduced rate \(12%\)
+    centerElement: true
 - assertVisible: Base. \$100 · VAT. \$21
 - assertVisible: Base. \$100 · VAT. \$12
 # Pay the bill.
@@ -81,6 +83,8 @@ tags: [tax-recap]
 - scrollUntilVisible:
     element: ${output.t["taxRecap.title"]}
 - assertVisible: Standard rate \(21%\)
-- assertVisible: Reduced rate \(12%\)
+- scrollUntilVisible:
+    element: Reduced rate \(12%\)
+    centerElement: true
 - assertVisible: Base. \$100 · VAT. \$21
 - assertVisible: Base. \$100 · VAT. \$12

@@ -23,18 +23,26 @@ tags: [tax-document]
     element: Doklad o zaplacení
     timeout: 20000
 - runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: ${output.t["paymentDetail.taxDocument.printReceipt"]}
+# The document's own page says which of the two it is.
+- scrollUntilVisible:
+    element: '${output.tv("activity.links.documentRow", { number: ".*000001" })}'
+    direction: UP
+- tapOn: '${output.tv("activity.links.documentRow", { number: ".*000001" })}'
+- extendedWaitUntil:
+    visible: ${output.t["activity.documents.detail.title"]}
+    timeout: 15000
+- runFlow:
     when:
       platform: Web
-    commands:
-      - runFlow:
-          file: ../../subflows/scroll-to-label.yaml
-          env:
-            LABEL: ${output.t["paymentDetail.taxDocument.printInBrowser"]}
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: ${output.t["paymentDetail.taxDocument.printInBrowser"]}
 - runFlow:
     when:
       platform: Android
-    commands:
-      - runFlow:
-          file: ../../subflows/scroll-to-label.yaml
-          env:
-            LABEL: ${output.t["paymentDetail.taxDocument.sharePdf"]}
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: ${output.t["paymentDetail.taxDocument.sharePdf"]}

@@ -53,7 +53,9 @@ tags: [tax-document, receipt-printer]
     visible: ${output.t["paymentDetail.taxDocument.wait.buyer"]}
     timeout: 20000
 - runFlow: ../../subflows/open-paid-detail.yaml
-- assertVisible: ${output.t["paymentDetail.taxDocument.dueWithin15Days"]}
+- scrollUntilVisible:
+    element: ${output.re(output.t["paymentDetail.taxDocument.dueWithin15Days"])}
+    centerElement: true
 - runFlow:
     file: ../../subflows/scroll-to-label.yaml
     env:
@@ -73,6 +75,10 @@ tags: [tax-document, receipt-printer]
       id: ${output.re(output.t["paymentDetail.taxDocument.buyer.name"])}
       text: ${output.re("Firma a.s.")}
     timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: ${output.re(output.t["paymentDetail.taxDocument.buyer.address"])}
+    centerElement: true
 - assertVisible:
     id: ${output.re(output.t["paymentDetail.taxDocument.buyer.address"])}
     text: ${output.re("Dlouhá 1, 110 00 Praha 1")}
@@ -94,11 +100,11 @@ tags: [tax-document, receipt-printer]
 - runFlow:
     file: ../../subflows/scroll-to-label.yaml
     env:
-      LABEL: ${output.t["paymentDetail.taxDocument.print"]}
+      LABEL: ${output.t["paymentDetail.taxDocument.printReceipt"]}
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:
-      LABEL: ${output.t["paymentDetail.taxDocument.print"]}
+      LABEL: ${output.t["paymentDetail.taxDocument.printReceipt"]}
 - extendedWaitUntil:
     visible: ${output.t["paymentDetail.taxDocument.printSent"]}
     timeout: 15000

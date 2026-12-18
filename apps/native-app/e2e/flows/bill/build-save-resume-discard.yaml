@@ -16,6 +16,10 @@ tags: [bill]
 - runFlow: ../../subflows/start-new-bill.yaml
 # Search filters the item grid.
 - runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["bill.search.open.aria"]}
+- runFlow:
     file: ../../subflows/fill-input.yaml
     env:
       LABEL: ${output.t["bill.search"]}
@@ -30,6 +34,13 @@ tags: [bill]
       platform: Android
     commands:
       - hideKeyboard
+# The open search covers the bill's Back on a phone.
+- runFlow:
+    when:
+      visible: ${output.t["bill.search.close.aria"]}
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["bill.search.close.aria"]}
 - runFlow:
     file: ../../subflows/assert-label.yaml
     env:
