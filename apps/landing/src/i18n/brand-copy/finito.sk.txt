@@ -257,7 +257,7 @@ Aplikácia môže komunikovať s:
 Tieto služby môžu mať vlastné zásady ochrany súkromia, logy a pravidlá uchovávania dát.
 
 4. ANALYTIKA A HLÁSENIE CHÝB
-Finito nepoužíva analytické ani sledovacie služby. K dispozícii je voliteľné hlásenie chýb cez Sentry, ktoré pomáha diagnostikovať pády a chyby aplikácie. Je vo východiskovom stave vypnuté a aktivuje sa len vtedy, keď ho zapnete v Nastavenia > O aplikácii > Dáta a súkromie. Po zapnutí môžu hlásenia chýb obsahovať informácie o zariadení a aplikácii a chybové správy a stack trace; obnovovacie frázy a čísla bankových účtov sú pred odoslaním automaticky redigované.
+Finito nepoužíva analytické ani sledovacie služby. K dispozícii je voliteľné hlásenie chýb cez Sentry, ktoré pomáha diagnostikovať pády a chyby aplikácie. Je vo východiskovom stave vypnuté a aktivuje sa len vtedy, keď ho zapnete v Nastaveniach > O aplikácii > Dáta a súkromie. Po zapnutí môžu hlásenia chýb obsahovať informácie o zariadení a aplikácii a chybové správy a stack trace; obnovovacie frázy a čísla bankových účtov sú pred odoslaním automaticky redigované.
 
 5. SIEŤ SPARK
 Platby cez Spark peňaženku spracúvajú Spark operátori a poskytovatelia služieb Spark, ktorí môžu vidieť sumy transakcií, časovanie, identifikátory peňaženky a súvisiace metadáta.
@@ -267,7 +267,7 @@ Ak sú zapnuté synchronizačné alebo zálohovacie funkcie, aplikačné dáta m
 
 7. VYMAZANIE DÁT
 Finito nemá serverový používateľský účet, v ktorom by prevádzkovateľ mohol vaše dáta vidieť alebo ich za vás vymazať. Dáta patria účtu, ktorý žije vo vašich zariadeniach a je zviazaný s jeho obnovovacou frázou.
-- Dáta v zariadení vymažete odobratím účtu v Nastavenia > Účet aplikácie, alebo vymazaním dát aplikácie a jej odinštalovaním (v prehliadači vymazaním dát webu). Urobte to na každom zariadení, ktoré účet má.
+- Dáta v zariadení vymažete odobratím účtu v Nastaveniach > Účet aplikácie, alebo vymazaním dát aplikácie a jej odinštalovaním (v prehliadači vymazaním dát webu). Urobte to na každom zariadení, ktoré účet má.
 - Synchronizované dáta sú uložené zašifrovane na synchronizačných relayoch Evolu, ktoré ich nemôžu prečítať. Môžu tam zostať aj po vymazaní účtu, ale bez obnovovacej frázy ich nikto nerozšifruje: keď účet vymažete zo všetkých zariadení a frázu zničíte, neprečíta ich už nikto.
 - Hlásenia chýb, ktoré ste sa rozhodli odoslať, uchováva Sentry počas svojej doby uchovávania a potom ich vymaže.
 - Platby už vykonané v sieťach Bitcoin, Lightning alebo Spark a dáta už odoslané ďalším službám tretích strán uvedeným vyššie nemôže Finito ani jeho prevádzkovateľ vymazať.
