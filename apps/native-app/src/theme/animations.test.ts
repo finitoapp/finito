@@ -20,4 +20,5 @@ test("Tamagui's React Native driver animates no layout dimension", () => {
     "utf8"
   )
   expect(driver).toContain("var layoutStyleKey = {};")
+  expect(driver).not.toMatch(/var costlyToAnimateStyleKey = \{[^}]*Width/)
 })
