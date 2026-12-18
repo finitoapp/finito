@@ -59,6 +59,7 @@ import {
 import type { PaymentDocumentFactsRow } from "./tax-document-queries.ts"
 import type { DueDocumentKey } from "./tax-document-seen-due.ts"
 import {
+  byCodeUnits,
   derivePaymentSettlement,
   documentOwner,
   moneyOutsideDocuments,
@@ -949,9 +950,6 @@ const deriveReceiptReplacement = (
     ? { type: "offered", receiptId: receipt.id }
     : { type: "issueOutsideApp" }
 }
-
-export const byCodeUnits = (earlier: string, later: string): number =>
-  earlier < later ? -1 : earlier > later ? 1 : 0
 
 const inOrderOfIssue = (
   earlier: Pick<IssuedDocument, "id" | "content">,
