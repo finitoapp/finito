@@ -5,7 +5,7 @@ settings.about.terms.body: "Finito - PODMIENKY POUŽÍVANIA\n\n1. PRIJATIE\nPou�
 settings.about.terms.description: "Prečítajte si podmienky platné pri používaní Finita."
 settings.about.terms.heading: "Podmienky používania Finita"
 settings.accounts.restore.mnemonic.foreign: "Toto vyzerá ako seed z inej peňaženky. Finito obnovuje len svoje 20-slovné frázy."
-settings.accounts.restore.mnemonic.invalid: "Zadajte 20 slov z recovery phrase Finita."
+settings.accounts.restore.mnemonic.invalid: "Zadajte 20 slov obnovovacej frázy Finita."
 settings.otaUpdates.emergency.description: "Finito beží z verzie vstavanej v aplikácii."
 settings.otaUpdates.channel.hint: "Po zmene kanála Finito hneď hľadá aktualizáciu. Stiahnutá verzia sa spustí po reštarte."
 settings.donations.description: "Podporte vývoj Finita"

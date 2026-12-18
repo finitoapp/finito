@@ -32,7 +32,7 @@ export const skSettings = {
   "settings.accounts.remove.confirm.cancel": "Ponechať účet",
   "settings.accounts.remove.confirm.confirm": "Odobrať účet",
   "settings.accounts.remove.confirm.description":
-    "Zariadenie tento účet zabudne a zmaže jeho údaje. Zmeny, ktoré z neho ešte neodišli, sa už neodošlú. Vrátiť ho späť ide len pomocou jeho recovery phrase — bez nej je všetko v účte nadobro stratené.",
+    "Zariadenie tento účet zabudne a zmaže jeho údaje. Zmeny, ktoré z neho ešte neodišli, sa už neodošlú. Vrátiť ho späť ide len pomocou jeho obnovovacej frázy — bez nej je všetko v účte nadobro stratené.",
   "settings.accounts.remove.confirm.title": "Odobrať účet {name}?",
   "settings.accounts.restore.failed":
     "Účet sa nepodarilo obnoviť. Skúste to prosím znova.",
@@ -41,10 +41,12 @@ export const skSettings = {
   "settings.accounts.restore.mnemonic.foreign":
     "Toto vyzerá ako seed z inej peňaženky. {appName} obnovuje len svoje 20-slovné frázy.",
   "settings.accounts.restore.mnemonic.invalid":
-    "Zadajte 20 slov z recovery phrase {appNameGen}.",
-  "settings.accounts.restore.mnemonic.label": "Recovery phrase",
-  "settings.accounts.restore.mnemonic.required": "Recovery phrase je povinná.",
-  "settings.accounts.restore.mnemonic.wordCount": "Recovery phrase má 20 slov.",
+    "Zadajte 20 slov obnovovacej frázy {appNameGen}.",
+  "settings.accounts.restore.mnemonic.label": "Obnovovacia fráza",
+  "settings.accounts.restore.mnemonic.required":
+    "Obnovovacia fráza je povinná.",
+  "settings.accounts.restore.mnemonic.wordCount":
+    "Obnovovacia fráza má 20 slov.",
   "settings.accounts.title": "Účty",
   "settings.appVersion": "Verzia aplikácie:",
   "settings.appVersionCode": "Kód verzie:",
@@ -891,7 +893,7 @@ export const skSettings = {
     "lokálna konfigurácia aplikácie a nastavenia synchronizácie",
   "settings.evoluExport.warning.payments": "účtenky, platby a transakcie",
   "settings.evoluExport.warning.secrets":
-    "mnemoniky peňaženiek, recovery phrase a API tokeny",
+    "mnemoniky peňaženiek, obnovovacie frázy a API tokeny",
   "settings.evoluExport.warning.title": "Citlivý export",
   "settings.evoluExport.warning.walletMetadata":
     "metadata súvisiace s peňaženkou",
@@ -1589,15 +1591,15 @@ export const skSettings = {
   "settings.qerkoTerminal.unpaired.description":
     "Prepojte účet svojej firmy v Qerku a prijímajte platby kartou na jeho platobných termináloch. Qerko pošle potvrdzovací kód na e-mail firmy.",
   "settings.qerkoTerminal.unpaired.title": "Spárovať s Qerkom",
-  "settings.security.mnemonic.copied": "Recovery phrase skopírovaná.",
+  "settings.security.mnemonic.copied": "Obnovovacia fráza skopírovaná.",
   "settings.security.mnemonic.copy": "Kopírovať",
   "settings.security.mnemonic.copyError":
-    "Recovery phrase sa nepodarilo skopírovať.",
+    "Obnovovaciu frázu sa nepodarilo skopírovať.",
   "settings.security.mnemonic.description":
-    "Zobrazenie recovery phrase pre aktívny lokálny účet.",
+    "Zobrazenie obnovovacej frázy pre aktívny lokálny účet.",
   "settings.security.mnemonic.help":
     "Udržiavajte túto frázu v súkromí. Kto ju pozná, môže účet obnoviť.",
-  "settings.security.mnemonic.label": "Recovery phrase",
+  "settings.security.mnemonic.label": "Obnovovacia fráza",
   "settings.security.mnemonic.title": "Obnova účtu",
   "settings.security.mnemonic.warning":
     "Ak túto frázu stratíte, tento účet a jeho dáta už nikdy nepôjde obnoviť – nepodarí sa to ani nám.",
@@ -1607,7 +1609,7 @@ export const skSettings = {
     "Opíšte slová na papier v uvedenom poradí, obrazovku nefoťte. Potom zálohu overte.",
   "settings.security.mnemonic.savePasswords": "Uložiť do hesiel",
   "settings.security.mnemonic.savePasswords.saved":
-    "Recovery phrase uložená do správcu hesiel.",
+    "Obnovovacia fráza uložená do správcu hesiel.",
   "settings.security.mnemonic.savePasswords.unsupported":
     "Tento prehliadač nevie ukladať do správcu hesiel. Skopírujte frázu alebo ju opíšte.",
   "settings.security.mnemonic.savePasswords.failed":
@@ -1620,15 +1622,15 @@ export const skSettings = {
   "settings.security.verify.submit": "Skontrolovať",
   "settings.security.verify.cancel": "Zrušiť",
   "settings.security.verify.wrong":
-    "Slová nesedia s vašou recovery phrase. Skontrolujte svoj zápis a skúste to znova.",
+    "Slová nesedia s vašou obnovovacou frázou. Skontrolujte svoj zápis a skúste to znova.",
   "settings.security.verify.success": "Záloha overená.",
   "settings.security.verify.status.verified": "Overené {date}",
   "settings.security.verify.status.unverified": "Neoverené",
   "settings.security.backup.description":
-    "Či je recovery phrase zálohovaná a overená.",
+    "Či je obnovovacia fráza zálohovaná a overená.",
   "settings.security.backup.open": "Zálohovať",
   "settings.security.backup.view": "Zobraziť zálohu",
-  "settings.security.backup.start": "Zobraziť recovery phrase",
+  "settings.security.backup.start": "Zobraziť obnovovaciu frázu",
   "settings.security.backup.continue": "Mám zapísané — overiť",
   "settings.security.verify.skip": "Preskočiť overenie",
   "settings.security.transports.add": "Pridať transport",
@@ -2113,15 +2115,15 @@ export const skSettings = {
     "Štatistiky predaja: tržby, spôsoby platby, najpredávanejšie položky, očakávaná hotovosť",
   "access.phrase.back": "Späť na PIN",
   "access.phrase.description":
-    "Fráza na obnovenie účtu odomkne na tomto zariadení všetko a zruší blokáciu PINu.",
-  "access.phrase.label": "Fráza na obnovenie",
+    "Obnovovacia fráza účtu odomkne na tomto zariadení všetko a zruší blokáciu PINu.",
+  "access.phrase.label": "Obnovovacia fráza",
   "access.phrase.setNewPin": "Nastaviť nový PIN",
   "access.phrase.submit": "Odomknúť",
   "access.phrase.warning":
-    "Písanie frázy na obnovenie pri pokladni ju môže prezradiť kamerám a ľuďom okolo. Otvára celý účet. Lepšie je odblokovať zariadenie z iného zariadenia v Nastavenia → Zariadenia.",
-  "access.phrase.wrong": "Toto nie je fráza na obnovenie tohto účtu.",
+    "Písanie obnovovacej frázy pri pokladni ju môže prezradiť kamerám a ľuďom okolo. Otvára celý účet. Lepšie je odblokovať zariadenie z iného zariadenia v Nastavenia → Zariadenia.",
+  "access.phrase.wrong": "Toto nie je obnovovacia fráza tohto účtu.",
   "access.pin.blocked.description":
-    "Príliš veľa nesprávnych PINov. Majiteľ môže toto zariadenie odblokovať z iného zariadenia v Nastavenia → Zariadenia, alebo tu frázou na obnovenie. Zariadenie si medzitým drží svoje oprávnenia.",
+    "Príliš veľa nesprávnych PINov. Majiteľ môže toto zariadenie odblokovať z iného zariadenia v Nastavenia → Zariadenia, alebo tu obnovovacou frázou. Zariadenie si medzitým drží svoje oprávnenia.",
   "access.pin.blocked.title":
     "Zadávanie PINu je na tomto zariadení zablokované",
   "access.pin.cancel": "Zrušiť",
@@ -2436,7 +2438,7 @@ export const skSettings = {
     "Toto zariadenie bolo odobraté z účtu {name}. Údaje účtu sa z neho mažú.",
   "access.action.removeDevice": "Odobrať zariadenie",
   "settings.backup.title": "Záloha",
-  "settings.backup.description": "Recovery phrase tohto účtu",
+  "settings.backup.description": "Obnovovacia fráza tohto účtu",
   "settings.backends.title": "Backendy",
   "settings.backends.description": "Servery, cez ktoré sa účet synchronizuje",
   "settings.accounts.add.description":
@@ -2444,9 +2446,9 @@ export const skSettings = {
   "settings.accounts.remove.confirm.otherDevices":
     "Toto zariadenie účet zabudne a zmaže jeho údaje. Zmeny, ktoré z neho ešte neodišli, sa už neodošlú. Na ostatných zariadeniach účtu zostane.",
   "settings.accounts.remove.backupFirst.title":
-    "Najprv zálohujte recovery phrase",
+    "Najprv zálohujte obnovovaciu frázu",
   "settings.accounts.remove.backupFirst.description":
-    "Účet {name} nie je na žiadnom inom zariadení a jeho recovery phrase nie je zálohovaná. Keby ste ho teraz odobrali, bol by nadobro stratený.",
+    "Účet {name} nie je na žiadnom inom zariadení a jeho obnovovacia fráza nie je zálohovaná. Keby ste ho teraz odobrali, bol by nadobro stratený.",
   "settings.accounts.remove.backupFirst.confirm": "Zálohovať",
   "settings.features.title": "Experimentálne funkcie",
   "settings.features.description":
