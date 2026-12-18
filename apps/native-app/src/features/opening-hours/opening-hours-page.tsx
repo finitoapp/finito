@@ -13,8 +13,8 @@ import {
   decodeOpeningHours,
   openingHoursOn,
 } from "@payky/core/modules/opening-hours/opening-hours-utils"
-import { DateStringSchema } from "@payky/core/modules/shared/schema"
-import { addDays, format, parseISO } from "date-fns"
+import { dateToDateString } from "@payky/core/modules/shared/date-string-utils"
+import { addDays, parseISO } from "date-fns"
 import { Redirect } from "expo-router"
 import { useAtomValue } from "jotai"
 import Plus from "lucide-react-native/icons/plus"
@@ -380,10 +380,7 @@ function NextDaysCard({ data }: { readonly data: OpeningHoursData }) {
   const first = parseISO(today())
   const days = Array.from({ length: 14 }, (_, index) => {
     const date = addDays(first, index)
-    const day = openingHoursOn(
-      DateStringSchema.parse(format(date, "yyyy-MM-dd")),
-      data
-    )
+    const day = openingHoursOn(dateToDateString(date), data)
     return { key: index, label: dayFormat.format(date), day }
   })
   return (

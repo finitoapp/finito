@@ -10,13 +10,13 @@ import {
   OpeningWeekSchema,
   openingWeekdays,
 } from "@payky/core/modules/opening-hours/opening-hours-types"
+import { dateToDateString } from "@payky/core/modules/shared/date-string-utils"
 import {
   type DateString,
-  DateStringSchema,
   type TimeOfDay,
   TimeOfDaySchema,
 } from "@payky/core/modules/shared/schema"
-import { format, parseISO } from "date-fns"
+import { parseISO } from "date-fns"
 
 /** An interval as the editor holds it: a time not picked yet is `null`. */
 export interface DraftInterval {
@@ -89,8 +89,7 @@ export const formatDateRange = (
     : `${formatDate(parseISO(from), locale)} – ${formatDate(parseISO(to), locale)}`
 
 /** Today on the device's calendar. */
-export const today = (): DateString =>
-  DateStringSchema.parse(format(new Date(), "yyyy-MM-dd"))
+export const today = (): DateString => dateToDateString(new Date())
 
 /** Both ends picked, the first no later than the last; else `null`. */
 export const parseRange = (

@@ -1,6 +1,6 @@
+import { dateToDateString } from "@payky/core/modules/shared/date-string-utils"
 import {
   type DateString,
-  DateStringSchema,
   type TimeOfDay,
   TimeOfDaySchema,
   type TimestampMs,
@@ -47,7 +47,7 @@ export const fromValidityMs = (ms: TimestampMs | null): ValidityDraft =>
   ms === null
     ? { date: null, time: null }
     : {
-        date: DateStringSchema.parse(format(ms, "yyyy-MM-dd")),
+        date: dateToDateString(new Date(ms)),
         time: TimeOfDaySchema.parse(format(ms, "HH:mm")),
       }
 
