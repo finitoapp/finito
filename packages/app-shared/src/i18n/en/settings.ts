@@ -1093,6 +1093,12 @@ export const enSettings = {
   "catalog.items.form.category.none": "No category",
   "catalog.items.form.currency.label": "Currency",
   "catalog.items.form.done": "Done",
+  "catalog.items.form.customPrice.description":
+    "The till asks for the price of one unit at every sale.",
+  "catalog.items.form.customPrice.label": "Custom price",
+  "catalog.items.form.customUnitQuantity.description":
+    "The till asks for the quantity at every sale.",
+  "catalog.items.form.customUnitQuantity.label": "Custom quantity",
   "catalog.items.form.description.invalid":
     "Description is too long (255 characters max).",
   "catalog.items.form.description.label": "Description",
@@ -1124,6 +1130,7 @@ export const enSettings = {
     "Enter the amount the discount takes off.",
   "catalog.items.form.price.invalid": "Enter a valid price.",
   "catalog.items.form.price.label": "Price",
+  "catalog.items.form.price.missing": "Enter a price, or turn on Custom price.",
   "catalog.items.form.price.signChange":
     "A discount stays a discount and an item stays an item. Add a new item instead.",
   "catalog.items.form.price.withoutTaxRate":
@@ -1148,6 +1155,14 @@ export const enSettings = {
   "catalog.items.form.taxRate.none": "No tax rate",
   "catalog.items.form.title.create": "Add item",
   "catalog.items.form.title.edit": "Edit item",
+  "catalog.items.form.unit.description": "The price is for one unit.",
+  "catalog.items.form.unit.label": "Unit",
+  "catalog.items.form.unitQuantity.description":
+    "How much one tap adds. Leave empty to add 1.",
+  "catalog.items.form.unitQuantity.label": "Quantity",
+  "catalog.items.form.unitQuantity.invalid":
+    "Enter whole pieces, or up to three decimal places in any other unit.",
+  "catalog.items.priceAtSale": "Price at sale",
   "catalog.items.search": "Search items...",
   "catalog.items.search.clear.aria": "Clear search",
   "catalog.items.title": "Items",

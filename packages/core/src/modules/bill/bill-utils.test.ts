@@ -708,6 +708,8 @@ describe("deriveZeroBillRefusal", () => {
     name: NonEmptyString255(itemId),
     description: null,
     currency: "CZK",
+    unit: null,
+    unitAmount: Integer(totalAmount),
     quantity: PositiveNumber(1),
     totalAmount: Integer(totalAmount),
     taxRateId: null,

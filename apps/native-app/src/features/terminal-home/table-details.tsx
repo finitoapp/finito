@@ -1,7 +1,7 @@
 import { formatTime } from "@payky/app-shared/format-date"
 import { formatElapsed } from "@payky/app-shared/format-elapsed"
-import { numberFormat } from "@payky/app-shared/number-format"
 import { type BillWithStats, sumBillRows } from "@payky/app-shared/pos-overview"
+import { lineQuantity } from "@payky/app-shared/unit-labels"
 import { calculateBillLineSummaries } from "@payky/core/modules/bill-line/bill-line-utils"
 import type { ReservationBooking } from "@payky/core/modules/reservation/reservation-types"
 import CalendarClock from "lucide-react-native/icons/calendar-clock"
@@ -281,13 +281,13 @@ function BillPreview({
               {...rowRule(index === 0)}
             >
               <Text
-                w={36}
+                minW={36}
                 fontSize={fontSize.sm}
                 lineHeight={fontSize.sm}
                 color="muted-foreground"
                 fontVariant={["tabular-nums"]}
               >
-                {`${numberFormat(locale).format(line.quantity)}×`}
+                {`${lineQuantity(line, t, locale)}${line.unit === null ? "×" : ""}`}
               </Text>
               <Text
                 flex={1}

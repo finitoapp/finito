@@ -1,3 +1,4 @@
+import { catalogItemPrice } from "@payky/app-shared/catalog-item-price"
 import type { CatalogItemRow } from "@payky/core/modules/catalog-item/catalog-item"
 import { getStaffDisplayName } from "@payky/core/modules/catalog-item/catalog-item-utils"
 import { Pressable } from "react-native"
@@ -69,12 +70,8 @@ export function ScanCodeCollisionDialog({
                   lineHeight={fontSize.sm}
                   color="muted-foreground"
                 >
-                  {formatMoney(
-                    {
-                      value: candidate.unitAmount,
-                      currency: candidate.currency,
-                    },
-                    locale
+                  {catalogItemPrice(candidate, t, (money) =>
+                    formatMoney(money, locale)
                   )}
                 </Text>
               </Card>

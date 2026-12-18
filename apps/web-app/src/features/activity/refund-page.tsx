@@ -16,10 +16,11 @@ import {
   refundErrorKeys,
   refundOptionMethodLabelKey,
   selectRefundMethod,
-  stepRefundQuantity,
+  setRefundQuantity,
   tipRefundErrorKeys,
   wholeRefundErrorKeys,
 } from "@payky/app-shared/refund-form"
+import { lineQuantity } from "@payky/app-shared/unit-labels"
 import { useNow } from "@payky/app-shared/use-now"
 import {
   paymentDetailQuery,
@@ -88,6 +89,7 @@ import {
   type RefundablePayment,
   usePaymentRefundState,
 } from "@/features/activity/use-payment-refund-state.ts"
+import { QuantityField } from "@/features/shared/quantity-field.tsx"
 import {
   useEvoluQuery,
   usePreloadEvoluQueries,
@@ -593,9 +595,9 @@ function RefundForm({
                     refundable={refundable}
                     quantity={quantities[refundable.line.id] ?? 0}
                     disabled={busy}
-                    onStep={(direction) =>
+                    onChange={(quantity) =>
                       setQuantities(
-                        stepRefundQuantity(quantities, refundable, direction)
+                        setRefundQuantity(quantities, refundable, quantity)
                       )
                     }
                   />
@@ -782,15 +784,16 @@ function RefundItemRow({
   refundable,
   quantity,
   disabled,
-  onStep,
+  onChange,
 }: {
   readonly refundable: RefundableLine<RefundablePaymentLine>
   readonly quantity: number
   readonly disabled: boolean
-  readonly onStep: (step: 1 | -1) => void
+  readonly onChange: (quantity: number) => void
 }) {
   const { t } = useTranslation()
-  const { name } = refundable.line
+  const locale = useLocale()
+  const { name, unit } = refundable.line
 
   return (
     <div className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2">
@@ -798,35 +801,49 @@ function RefundItemRow({
         <p className="truncate text-sm font-medium">{name}</p>
         <p className="text-xs text-muted-foreground">
           {t("refund.dialog.items.available", {
-            quantity: String(refundable.remainingQuantity),
+            quantity: lineQuantity(
+              { quantity: refundable.remainingQuantity, unit },
+              t,
+              locale
+            ),
           })}
         </p>
       </div>
-      <div className="flex items-center gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          size="icon-lg"
-          disabled={disabled || quantity === 0}
-          aria-label={t("refund.dialog.items.decrease", { name })}
-          onClick={() => onStep(-1)}
-        >
-          <MinusIcon />
-        </Button>
-        <span className="w-8 text-center text-sm font-semibold tabular-nums">
-          {quantity}
-        </span>
-        <Button
-          type="button"
-          variant="outline"
-          size="icon-lg"
-          disabled={disabled || quantity >= refundable.remainingQuantity}
-          aria-label={t("refund.dialog.items.increase", { name })}
-          onClick={() => onStep(1)}
-        >
-          <PlusIcon />
-        </Button>
-      </div>
+      {unit === null ? (
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-lg"
+            disabled={disabled || quantity === 0}
+            aria-label={t("refund.dialog.items.decrease", { name })}
+            onClick={() => onChange(quantity - 1)}
+          >
+            <MinusIcon />
+          </Button>
+          <span className="w-8 text-center text-sm font-semibold tabular-nums">
+            {quantity}
+          </span>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-lg"
+            disabled={disabled || quantity >= refundable.remainingQuantity}
+            aria-label={t("refund.dialog.items.increase", { name })}
+            onClick={() => onChange(quantity + 1)}
+          >
+            <PlusIcon />
+          </Button>
+        </div>
+      ) : (
+        <QuantityField
+          label={t("quantity.field.aria", { name })}
+          quantity={quantity}
+          unit={unit}
+          disabled={disabled}
+          onChange={onChange}
+        />
+      )}
     </div>
   )
 }

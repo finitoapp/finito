@@ -70,6 +70,8 @@ test("keypadSaleLinesByPaymentIdQuery reads a keypad sale's lines, not a bill's"
     expect.objectContaining({
       name: "Jídlo",
       currency: "CZK",
+      unit: null,
+      unitAmount: 45_000,
       taxRateId: "reduced",
       quantity: 1,
       totalAmount: 45_000,

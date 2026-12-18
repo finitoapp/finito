@@ -5,10 +5,18 @@ import {
   deriveBillCheckout,
   splitBillErrorKeys,
 } from "@payky/app-shared/bill-checkout"
+import { catalogItemPrice } from "@payky/app-shared/catalog-item-price"
+import { longestLength } from "@payky/app-shared/longest-length"
+import {
+  quantityQuestion,
+  type SaleQuestion,
+  saleQuestion,
+} from "@payky/app-shared/sale-question"
 import {
   type SplitBillConfirmInput,
   splitNeedsDiscard,
 } from "@payky/app-shared/split-selection"
+import { lineQuantity, linesQuantity } from "@payky/app-shared/unit-labels"
 import { useRedirectIfClosedOnOpen } from "@payky/app-shared/use-redirect-if-closed-on-open"
 import { enabledPaymentMethodAccountsQuery } from "@payky/core/modules/account/account-queries"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
@@ -36,7 +44,6 @@ import type { BillLineSummary } from "@payky/core/modules/bill-line/bill-line-su
 import {
   deriveBillSummaryStats,
   deriveBillSummaryTotal,
-  getBillLineSummaryUnitAmount,
   getLatestCatalogItemSummary,
 } from "@payky/core/modules/bill-line/bill-line-utils"
 import { catalogCategoriesQuery } from "@payky/core/modules/catalog-category/catalog-category-queries"
@@ -53,7 +60,6 @@ import { qerkoPluginQuery } from "@payky/core/modules/qerko-plugin/qerko-plugin-
 import {
   type FiatCurrency as FiatCurrencyType,
   NonNegativeInteger,
-  type PositiveNumber,
 } from "@payky/core/modules/shared/schema"
 import { tablesQuery } from "@payky/core/modules/table/table-queries"
 import type { TableId } from "@payky/core/modules/table/table-types"
@@ -113,7 +119,7 @@ import {
   ItemBrickGridSkeleton,
   itemBrickGridClassName,
 } from "@/features/bill/item-brick-grid-skeleton.tsx"
-import { ItemQuantityDialog } from "@/features/bill/item-quantity-controls.tsx"
+import { SaleDialog } from "@/features/bill/sale-dialog.tsx"
 import { SplitBillDialog } from "@/features/bill/split-bill-dialog.tsx"
 import { useBillInsertMode } from "@/features/bill/use-bill-insert-mode.ts"
 import { useBillScanHandler } from "@/features/bill/use-bill-scan-handler.tsx"
@@ -620,6 +626,8 @@ function BillCartView({
   const chargePendingRef = useRef(false)
   const [chargePending, setChargePending] = useState(false)
   const [tablePickerOpen, setTablePickerOpen] = useState(false)
+  const [saleAsked, setSaleAsked] = useState<SaleQuestion | null>(null)
+  const [saleDialogOpen, setSaleDialogOpen] = useState(false)
   const [splitDialogOpen, setSplitDialogOpen] = useState(false)
   const splitPendingRef = useRef(false)
   const [splitPending, setSplitPending] = useState(false)
@@ -733,8 +741,18 @@ function BillCartView({
     groupByCategory &&
     new Set(currencyItems.map((item) => categoryGroupOf(item))).size > 1
 
+  const ask = (question: SaleQuestion) => {
+    setSaleAsked(question)
+    setSaleDialogOpen(true)
+  }
+  const addOrAsk = async (catalogItem: CatalogItemRow): Promise<boolean> => {
+    const question = saleQuestion(catalogItem)
+    if (question === null) return await cart.addTapQuantity(catalogItem)
+    ask(question)
+    return false
+  }
   const addScannedItem = async (catalogItem: CatalogItemRow) => {
-    const added = await cart.addOne(catalogItem)
+    const added = await addOrAsk(catalogItem)
     // Scan mode shows the scanned item in its own panel; the grid may have
     // it scrolled out of view, so say what was added.
     if (added && !scanMode) {
@@ -752,6 +770,7 @@ function BillCartView({
   useHardwareScanner({
     enabled: !billScan.dialogsOpen && !splitDialogOpen && !tablePickerOpen,
     onScan: (code) => {
+      if (saleDialogOpen) return
       // A focused search field received the code's characters too.
       if (search.endsWith(code)) {
         onSearchChange(search.slice(0, -code.length))
@@ -777,6 +796,19 @@ function BillCartView({
     handleInitialScan(initialScanCode)
   }, [initialScanCode])
 
+  const columnWidths = useMemo(
+    () => ({
+      quantity: columnWidth(
+        "1.5rem",
+        summaries.map((line) => lineQuantity(line, t, locale))
+      ),
+      amount: columnWidth(
+        "5rem",
+        summaries.map((line) => lineAmount(line, locale))
+      ),
+    }),
+    [summaries, t, locale]
+  )
   const { totalAmount, itemCount } = useMemo(
     () => deriveBillSummaryStats(summaries),
     [summaries]
@@ -956,6 +988,14 @@ function BillCartView({
   return (
     <>
       {billScan.dialogs}
+      <SaleDialog
+        question={saleAsked}
+        open={saleDialogOpen}
+        onOpenChange={setSaleDialogOpen}
+        onSell={({ catalogItem }, { quantity, typedUnitAmount }) =>
+          void cart.addQuantity(catalogItem, quantity, typedUnitAmount)
+        }
+      />
       <SplitBillDialog
         open={splitDialogOpen}
         onOpenChange={setSplitDialogOpen}
@@ -1035,15 +1075,15 @@ function BillCartView({
             {scanMode ? (
               <BillScanView
                 lastScanned={billScan.lastScanned}
-                paused={billScan.dialogsOpen}
+                paused={billScan.dialogsOpen || saleDialogOpen}
                 onScan={billScan.handleScan}
                 summaries={summaries}
                 locale={locale}
-                onAdd={(catalogItem) => void cart.addOne(catalogItem)}
-                onAddQuantity={(catalogItem, quantity) =>
-                  void cart.addQuantity(catalogItem, quantity)
+                onAdd={(catalogItem) => void addOrAsk(catalogItem)}
+                onAskQuantity={(catalogItem) =>
+                  ask(quantityQuestion(catalogItem))
                 }
-                onRemove={(summary) => void cart.removeOne(summary)}
+                onRemove={(summary) => void cart.removeTapQuantity(summary)}
               />
             ) : currencyItems.length === 0 ? (
               <BillEmptyCatalog />
@@ -1078,11 +1118,13 @@ function BillCartView({
                           catalogItem={catalogItem}
                           summaries={summaries}
                           locale={locale}
-                          onAdd={() => void cart.addOne(catalogItem)}
-                          onAddQuantity={(quantity) =>
-                            void cart.addQuantity(catalogItem, quantity)
+                          onAdd={() => void addOrAsk(catalogItem)}
+                          onAskQuantity={() =>
+                            ask(quantityQuestion(catalogItem))
                           }
-                          onRemove={(summary) => void cart.removeOne(summary)}
+                          onRemove={(summary) =>
+                            void cart.removeTapQuantity(summary)
+                          }
                         />
                       </Fragment>
                     )
@@ -1198,17 +1240,17 @@ function BillCartView({
                         <SummaryRow
                           key={summary.id}
                           summary={summary}
+                          columnWidths={columnWidths}
                           locale={locale}
                           disabled={cart.pending}
-                          catalogItem={
-                            summary.catalogItemId === null
-                              ? undefined
-                              : catalogItemsById.get(summary.catalogItemId)
+                          canIncrement={
+                            summary.catalogItemId !== null &&
+                            catalogItemsById.has(summary.catalogItemId)
                           }
-                          onAddOne={(catalogItem) =>
-                            void cart.addOne(catalogItem)
+                          onIncrement={() => void cart.repeatLine(summary)}
+                          onDecrement={() =>
+                            void cart.removeTapQuantity(summary)
                           }
-                          onRemoveOne={() => void cart.removeOne(summary)}
                           onRemove={async (removedSummary) => {
                             const removed =
                               await cart.removeLine(removedSummary)
@@ -1395,22 +1437,32 @@ function BillEmptyCatalog() {
   )
 }
 
+const columnWidth = (minimum: string, texts: ReadonlyArray<string>): string =>
+  `max(${minimum}, ${longestLength(texts)}ch)`
+
+const lineAmount = (line: BillLineSummary, locale: string): string =>
+  formatMoney({ value: line.totalAmount, currency: line.currency }, locale)
+
 function SummaryRow({
   summary,
+  columnWidths,
   locale,
   disabled,
-  catalogItem,
-  onAddOne,
-  onRemoveOne,
+  canIncrement,
+  onIncrement,
+  onDecrement,
   onRemove,
 }: {
   readonly summary: BillLineSummary
+  readonly columnWidths: {
+    readonly quantity: string
+    readonly amount: string
+  }
   readonly locale: string
   readonly disabled: boolean
-  /** The line's catalog item, when it still exists to add another of. */
-  readonly catalogItem: CatalogItemRow | undefined
-  readonly onAddOne: (catalogItem: CatalogItemRow) => void
-  readonly onRemoveOne: () => void
+  readonly canIncrement: boolean
+  readonly onIncrement: () => void
+  readonly onDecrement: () => void
   readonly onRemove: (summary: BillLineSummary) => void
 }) {
   const { t } = useTranslation()
@@ -1423,10 +1475,10 @@ function SummaryRow({
         {/* A single piece costs what the line total already says. */}
         {summary.quantity === 1 ? null : (
           <p className="text-xs text-muted-foreground tabular-nums">
-            {summary.quantity} ×{" "}
+            {lineQuantity(summary, t, locale)} ×{" "}
             {formatMoney(
               {
-                value: getBillLineSummaryUnitAmount(summary),
+                value: summary.unitAmount,
                 currency: summary.currency,
               },
               locale
@@ -1445,38 +1497,35 @@ function SummaryRow({
           size="icon-sm"
           className="rounded-full lg:size-9"
           aria-label={t("bill.summary.decrement.aria", { name: summary.name })}
-          onClick={onRemoveOne}
+          onClick={onDecrement}
         >
           <Minus />
         </Button>
         <motion.span
-          className="min-w-6 text-center text-sm font-semibold tabular-nums"
+          className="text-center text-sm font-semibold tabular-nums"
+          style={{ minWidth: columnWidths.quantity }}
           animate={pulseControls}
         >
-          {summary.quantity}
+          {lineQuantity(summary, t, locale)}
         </motion.span>
         <Button
           variant="ghost"
           size="icon-sm"
           className="rounded-full lg:size-9"
           aria-label={t("bill.summary.increment.aria", { name: summary.name })}
-          disabled={catalogItem === undefined}
-          onClick={() => {
-            if (catalogItem !== undefined) onAddOne(catalogItem)
-          }}
+          disabled={!canIncrement}
+          onClick={onIncrement}
         >
           <Plus />
         </Button>
       </div>
       {/* A fixed column, so the "−"/"+" clusters line up row to row. */}
       <motion.p
-        className="min-w-20 text-right text-sm font-semibold tabular-nums"
+        className="text-right text-sm font-semibold tabular-nums"
+        style={{ minWidth: columnWidths.amount }}
         animate={pulseControls}
       >
-        {formatMoney(
-          { value: summary.totalAmount, currency: summary.currency },
-          locale
-        )}
+        {lineAmount(summary, locale)}
       </motion.p>
       {/*
        * A mouse finds it on hover, which keeps a long bill calm to read; a
@@ -1504,14 +1553,14 @@ function ItemBrick({
   summaries,
   locale,
   onAdd,
-  onAddQuantity,
+  onAskQuantity,
   onRemove,
 }: {
   readonly catalogItem: CatalogItemRow
   readonly summaries: ReadonlyArray<BillLineSummary>
   readonly locale: string
   readonly onAdd: () => void
-  readonly onAddQuantity: (quantity: PositiveNumber) => void
+  readonly onAskQuantity: () => void
   readonly onRemove: (summary: BillLineSummary) => void
 }) {
   const { t } = useTranslation()
@@ -1521,18 +1570,17 @@ function ItemBrick({
     [summaries, catalogItem.id]
   )
   const quantity = useMemo(
-    () => matchingSummaries.reduce((sum, summary) => sum + summary.quantity, 0),
-    [matchingSummaries]
+    () => linesQuantity(matchingSummaries, t, locale),
+    [matchingSummaries, t, locale]
   )
   const latestSummary = useMemo(
     () => getLatestCatalogItemSummary(matchingSummaries, catalogItem.id),
     [catalogItem.id, matchingSummaries]
   )
 
-  const [quantityDialogOpen, setQuantityDialogOpen] = useState(false)
   const quantityPulseControls = useChangePulse(quantity)
 
-  const inCart = quantity > 0
+  const inCart = latestSummary !== undefined
   const name = getStaffDisplayName(catalogItem)
 
   return (
@@ -1544,7 +1592,7 @@ function ItemBrick({
       )}
     >
       {/*
-       * A tap anywhere on the tile adds one, as on a till; the two corner
+       * A tap anywhere on the tile adds the item, as on a till; the two corner
        * controls above it stay clear of the middle, where a tap lands.
        */}
       <button
@@ -1573,16 +1621,15 @@ function ItemBrick({
             !inCart && "invisible"
           )}
           aria-label={t("bill.brick.quantity.trigger.aria", { name })}
-          onClick={() => setQuantityDialogOpen(true)}
+          onClick={onAskQuantity}
         >
           <motion.span animate={quantityPulseControls}>{quantity}</motion.span>
         </Button>
       </div>
       <div className="flex items-end justify-between gap-2">
         <p className="pb-1 font-semibold text-foreground/70 tabular-nums">
-          {formatMoney(
-            { value: catalogItem.unitAmount, currency: catalogItem.currency },
-            locale
+          {catalogItemPrice(catalogItem, t, (money) =>
+            formatMoney(money, locale)
           )}
         </p>
         <Button
@@ -1603,12 +1650,6 @@ function ItemBrick({
           <Minus />
         </Button>
       </div>
-      <ItemQuantityDialog
-        name={name}
-        open={quantityDialogOpen}
-        onOpenChange={setQuantityDialogOpen}
-        onAddQuantity={onAddQuantity}
-      />
     </Card>
   )
 }

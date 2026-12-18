@@ -421,6 +421,8 @@ const discountedBillTaxLines = (
           name: line.name,
           description: line.description,
           currency: line.itemCurrency,
+          unit: line.unit,
+          unitAmount: line.unitAmount,
           taxRateId: line.taxRateId,
         }))
       )

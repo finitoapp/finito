@@ -20,6 +20,7 @@ import type { BillLineSummary } from "../bill-line/bill-line-summary.ts"
 import {
   calculateBillLineSummaries,
   createBillLineSummaryId,
+  priceBillLine,
 } from "../bill-line/bill-line-utils.ts"
 import {
   type CatalogItemNotFoundError,
@@ -27,7 +28,13 @@ import {
 } from "../catalog-item/catalog-item-actions.ts"
 import { catalogItemByIdQuery } from "../catalog-item/catalog-item-queries.ts"
 import type { CatalogItemId } from "../catalog-item/catalog-item-types.ts"
-import { isDiscountPrice } from "../catalog-item/catalog-item-utils.ts"
+import {
+  asksForPrice,
+  isDiscountPrice,
+  quantityPerTap,
+  type UnitQuantityInvalidError,
+  validateUnitQuantity,
+} from "../catalog-item/catalog-item-utils.ts"
 import type { ItemRow, item } from "../item/item.ts"
 import { upsertItemSnapshot } from "../item/item-actions.ts"
 import type { ItemLineType } from "../item/item-types.ts"
@@ -40,7 +47,6 @@ import {
   removeUndefinedValues,
   runMutationWithCompletion,
 } from "../shared/evolu-utils.ts"
-import { roundMinorUnits } from "../shared/money.ts"
 import { getFirstOr } from "../shared/result.ts"
 import {
   type Integer,
@@ -76,7 +82,7 @@ import {
   requireRemovalWithinLine,
   requireSelectionOnSourceBill,
   requireSplitTotalNotNegative,
-  type SelectedLineTotals,
+  type SplitItem,
 } from "./bill-guards.ts"
 import { lastBillDisplayNumberQuery, openBillsQuery } from "./bill-queries.ts"
 import type { BillId } from "./bill-types.ts"
@@ -120,6 +126,12 @@ const createCatalogItemPriceSignStaleError = defineError(
 export type CatalogItemPriceSignStaleError = ReturnType<
   typeof createCatalogItemPriceSignStaleError
 >
+const createCatalogItemPriceQuestionStaleError = defineError(
+  "CatalogItemPriceQuestionStale"
+)<{ readonly id: CatalogItemId }>()
+export type CatalogItemPriceQuestionStaleError = ReturnType<
+  typeof createCatalogItemPriceQuestionStaleError
+>
 /** `appendRemoveBillLine`'s refusals. */
 export type RemoveBillLineError =
   | CartWriteError
@@ -128,6 +140,8 @@ export type RemoveBillLineError =
 export type AddBillLineError =
   | CatalogItemNotFoundError
   | CatalogItemPriceSignStaleError
+  | CatalogItemPriceQuestionStaleError
+  | UnitQuantityInvalidError
   | BillLineSummaryMissingError
   | RemoveBillLineError
 const createBillSplitSameBillError = defineError("BillSplitSameBill")<{
@@ -358,14 +372,10 @@ const appendCartLines =
  * (`requireCartWriteNotBelowPaid`); the line goes on that bill.
  */
 const addBillLine =
-  <TType extends ItemLineType>(
+  (
     bill: BillStatusSnapshot,
-    type: TType,
     snapshot: ItemRow,
-    line: Pick<
-      BillLineRow,
-      "deviceId" | "catalogItemId" | "quantity" | "totalAmount"
-    >
+    line: Omit<BillLineRow, "id">
   ): Task<
     BillLineSummary,
     BillLineSummaryMissingError | BillTotalBelowPaidError,
@@ -375,7 +385,7 @@ const addBillLine =
     const { evoluOwner } = run.deps
     const billId = bill.bill.id
     const write: CartWrite = {
-      lines: [{ ...line, billId, itemId: snapshot.id, type, kind: "add" }],
+      lines: [line],
       itemRows: [snapshot],
     }
     const closedAtResult = requireCartWriteNotBelowPaid(
@@ -405,7 +415,7 @@ const addBillLine =
 
     // Matched on the summary's full identity, not on `itemId` alone: `item`
     // ids are content-addressed over name/description/currency/unitAmount/
-    // taxRateId and deliberately exclude the line's `type` (see
+    // unit/taxRateId and deliberately exclude the line's `type` (see
     // `createItemIdFromSnapshot`), so a tip and a manual amount with the same
     // name and amount share one `item` row while staying two separate
     // summaries. Finding by `itemId` returned whichever of them the fold
@@ -413,12 +423,7 @@ const addBillLine =
     // manual-amount line. `createBillLineSummaryId` is the same identity the
     // fold keys those summaries by, and what `appendRemoveBillLine` already
     // matches on.
-    const summaryId = createBillLineSummaryId({
-      billId,
-      catalogItemId: line.catalogItemId,
-      itemId: snapshot.id,
-      type,
-    })
+    const summaryId = createBillLineSummaryId(line)
     const projected = await run.ok(loadCalculatedBillLineSummaries(billId))
     const lineSummary = projected.find((row) => row.id === summaryId)
 
@@ -426,8 +431,8 @@ const addBillLine =
       ? err(
           createBillLineSummaryMissingError({
             billId,
-            itemId: snapshot.id,
-            lineType: type,
+            itemId: line.itemId,
+            lineType: line.type,
           })
         )
       : ok(lineSummary)
@@ -439,7 +444,7 @@ const addBillLine =
  * The line is handed back so a caller that can undo the add (`use-cart-bill.ts`)
  * records the very amount that was written rather than recomputing it from
  * the catalog row it rendered: the core reloads that row, which may carry a
- * new price by then, and rounds a fractional quantity (`roundMinorUnits`).
+ * new price by then, and rounds the merged line as a whole (`priceBillLine`).
  */
 export interface AddedCatalogItem {
   readonly line: Omit<BillLineRow, "id">
@@ -464,6 +469,7 @@ export const addCatalogItemToBill =
        */
       readonly expectedDiscount: boolean | null
       readonly fallbackTaxRateId?: TaxRateId | null
+      readonly typedUnitAmount?: Integer
     }
   ): Task<
     AddedCatalogItem,
@@ -487,46 +493,63 @@ export const addCatalogItemToBill =
       createCatalogItemNotFoundError({ id: input.catalogItemId })
     )
     if (!catalogItemResult.ok) return catalogItemResult
-    const isDiscount = isDiscountPrice(catalogItemResult.value.unitAmount)
+    const catalogItem = catalogItemResult.value
+
+    const quantityResult = validateUnitQuantity({
+      unit: catalogItem.unit,
+      unitQuantity: input.quantity,
+    })
+    if (!quantityResult.ok) return quantityResult
+
+    const { typedUnitAmount } = input
+    const unitAmount = typedUnitAmount ?? catalogItem.unitAmount
     if (
-      input.expectedDiscount !== null &&
-      isDiscount !== input.expectedDiscount
+      unitAmount === null ||
+      (typedUnitAmount !== undefined && !asksForPrice(catalogItem))
+    ) {
+      return err(
+        createCatalogItemPriceQuestionStaleError({ id: input.catalogItemId })
+      )
+    }
+
+    const isDiscount = isDiscountPrice(catalogItem.unitAmount)
+    if (
+      isDiscount !== isDiscountPrice(unitAmount) ||
+      (input.expectedDiscount !== null && isDiscount !== input.expectedDiscount)
     ) {
       return err(
         createCatalogItemPriceSignStaleError({
           id: input.catalogItemId,
-          expectedDiscount: input.expectedDiscount,
+          expectedDiscount: !isDiscount,
         })
       )
     }
 
     const snapshot = createCatalogItemSnapshot({
-      ...catalogItemResult.value,
+      ...catalogItem,
+      unitAmount,
       taxRateId:
-        catalogItemResult.value.taxRateId ??
+        catalogItem.taxRateId ??
         (isDiscount ? null : (input.fallbackTaxRateId ?? null)),
     })
-    const line = {
-      billId: input.billId,
-      deviceId: input.deviceId ?? null,
-      catalogItemId: catalogItemResult.value.id,
-      quantity: input.quantity,
-      // `quantity` may be fractional; money has no fractional minor unit. A
-      // discount's negative price rounds away from zero like a positive one.
-      totalAmount: roundMinorUnits(
-        catalogItemResult.value.unitAmount * input.quantity
-      ),
-    }
-
-    const summary = await run(
-      addBillLine(billResult.value, "catalogItem", snapshot, line)
+    const line = priceBillLine(
+      billResult.value.items,
+      {
+        billId: input.billId,
+        deviceId: input.deviceId ?? null,
+        catalogItemId: catalogItem.id,
+        itemId: snapshot.id,
+        type: "catalogItem",
+        kind: "add",
+        quantity: input.quantity,
+      },
+      unitAmount
     )
+
+    const summary = await run(addBillLine(billResult.value, snapshot, line))
     if (!summary.ok) return summary
 
-    return ok({
-      line: { ...line, itemId: snapshot.id, type: "catalogItem", kind: "add" },
-      summary: summary.value,
-    })
+    return ok({ line, summary: summary.value })
   }
 /**
  * A typed amount added as a line of its own, with no catalog item behind it:
@@ -562,9 +585,13 @@ const addStandaloneAmountToBill =
     })
 
     return run(
-      addBillLine(billResult.value, type, snapshot, {
+      addBillLine(billResult.value, snapshot, {
+        billId: input.billId,
         deviceId: input.deviceId ?? null,
         catalogItemId: null,
+        itemId: snapshot.id,
+        type,
+        kind: "add",
         quantity: PositiveNumber(1),
         totalAmount: input.totalAmount,
       })
@@ -572,55 +599,82 @@ const addStandaloneAmountToBill =
   }
 export const addManualAmountToBill = addStandaloneAmountToBill("manualAmount")
 export const addTipToBill = addStandaloneAmountToBill("tip")
-export const appendRemoveBillLine =
+export interface ChangedBillLine {
+  readonly line: Omit<BillLineRow, "id">
+  readonly summary: BillLineSummary | null
+}
+
+export const loadTapQuantity =
   (
-    input: Pick<
-      InsertValues<typeof billLine>,
-      "billId" | "deviceId" | "quantity" | "totalAmount"
-    > & {
+    line: BillLineSummary,
+    kind: BillLineRow["kind"]
+  ): Task<PositiveNumber, never, EvoluDep> =>
+  async (run) => {
+    const [catalogItem] =
+      line.catalogItemId === null
+        ? []
+        : await run.deps.evolu.loadQuery(
+            catalogItemByIdQuery(line.catalogItemId)
+          )
+    const perTap =
+      catalogItem?.unit === line.unit
+        ? quantityPerTap(catalogItem)
+        : PositiveNumber(1)
+
+    return ok(
+      kind === "add" ? perTap : PositiveNumber(Math.min(perTap, line.quantity))
+    )
+  }
+
+const changeBillLine =
+  (kind: BillLineRow["kind"]) =>
+  (
+    input: Pick<InsertValues<typeof billLine>, "billId" | "deviceId"> & {
       readonly lineSummary: BillLineSummary
+      readonly quantity?: PositiveNumber
     }
   ): Task<
-    BillLineSummary | null,
+    ChangedBillLine,
     RemoveBillLineError,
     EvoluDep & EvoluOwnerDep & DateDep
   > =>
   async (run) => {
     const billResult = await run(requireEditableBill(input.billId))
     if (!billResult.ok) return billResult
+    const { items } = billResult.value
 
     // Judged against the line as the bill holds it now, not the summary the
-    // caller read: the CLI takes any amount, and a screen may be stale.
-    const removalResult = requireRemovalWithinLine(
-      input.billId,
-      billResult.value.items,
-      {
-        summaryId: input.lineSummary.id,
-        quantity: input.quantity,
-        totalAmount: input.totalAmount,
-      }
-    )
-    if (!removalResult.ok) return removalResult
+    // caller read: a screen may be stale.
+    const heldResult = requireRemovalWithinLine(input.billId, items, {
+      summaryId: input.lineSummary.id,
+      quantity: kind === "remove" ? (input.quantity ?? 0) : 0,
+    })
+    if (!heldResult.ok) return heldResult
+    const held = heldResult.value
 
-    const projected = await run(
-      appendCartLines(billResult.value, [
-        {
-          billId: input.billId,
-          deviceId: input.deviceId ?? null,
-          catalogItemId: input.lineSummary.catalogItemId,
-          itemId: input.lineSummary.itemId,
-          type: input.lineSummary.type,
-          kind: "remove",
-          quantity: input.quantity,
-          totalAmount: input.totalAmount,
-        },
-      ])
+    const line = priceBillLine(
+      items,
+      {
+        billId: input.billId,
+        deviceId: input.deviceId ?? null,
+        catalogItemId: held.catalogItemId,
+        itemId: held.itemId,
+        type: held.type,
+        kind,
+        quantity: input.quantity ?? (await run.ok(loadTapQuantity(held, kind))),
+      },
+      held.unitAmount
     )
+    const projected = await run(appendCartLines(billResult.value, [line]))
     if (!projected.ok) return projected
-    return ok(
-      projected.value.find((row) => row.id === input.lineSummary.id) ?? null
-    )
+
+    return ok({
+      line,
+      summary: projected.value.find((row) => row.id === held.id) ?? null,
+    })
   }
+export const repeatBillLine = changeBillLine("add")
+export const appendRemoveBillLine = changeBillLine("remove")
 /**
  * Every open bill with its calculated line items, in one query — `lines` and
  * `items` ride along on `openBillsQuery` (see its doc comment), so this no
@@ -641,39 +695,49 @@ export const listOpenBills =
       )
     )
   }
+interface SplitSide {
+  readonly billId: BillId
+  readonly items: ReadonlyArray<BillLineSummary>
+}
+
 interface SplitLines {
   readonly source: ReadonlyArray<Omit<BillLineRow, "id">>
   readonly target: ReadonlyArray<Omit<BillLineRow, "id">>
 }
 
 /**
- * The move itself: a "remove" row on `sourceBillId` and an "add" row on
- * `targetBillId` for each item, shared by `splitBill` and
+ * The move itself: a "remove" row on `source` and an "add" row on
+ * `target` for each item, shared by `splitBill` and
  * `splitBillIntoNewBill`, which differ only in how they guard/write it.
  */
 const buildSplitLines = (
-  sourceBillId: BillId,
-  targetBillId: BillId,
-  items: ReadonlyArray<BillLineSummary>
+  source: SplitSide,
+  target: SplitSide,
+  selectedById: ReadonlyMap<BillLineSummary["id"], PositiveNumber>
 ): SplitLines => {
-  const lineOn = (
-    billId: BillId,
-    kind: BillLineRow["kind"],
-    item: BillLineSummary
-  ): Omit<BillLineRow, "id"> => ({
-    billId,
-    deviceId: null,
-    catalogItemId: item.catalogItemId,
-    itemId: item.itemId,
-    type: item.type,
-    kind,
-    quantity: item.quantity,
-    totalAmount: item.totalAmount,
-  })
-  return {
-    source: items.map((item) => lineOn(sourceBillId, "remove", item)),
-    target: items.map((item) => lineOn(targetBillId, "add", item)),
-  }
+  const linesOn = (side: SplitSide, kind: BillLineRow["kind"]) =>
+    source.items.flatMap((line) => {
+      const quantity = selectedById.get(line.id)
+      if (quantity === undefined) return []
+
+      return [
+        priceBillLine(
+          side.items,
+          {
+            billId: side.billId,
+            deviceId: null,
+            catalogItemId: line.catalogItemId,
+            itemId: line.itemId,
+            type: line.type,
+            kind,
+            quantity,
+          },
+          line.unitAmount
+        ),
+      ]
+    })
+
+  return { source: linesOn(source, "remove"), target: linesOn(target, "add") }
 }
 /**
  * Checks whether moving the selection off `currentSummaries` would leave the
@@ -692,7 +756,7 @@ const cancelSourceBillIfEmptied = (
   evolu: EvoluDep["evolu"],
   sourceBillId: BillId,
   currentSummaries: ReadonlyArray<BillLineSummary>,
-  selectedById: ReadonlyMap<BillLineSummary["id"], SelectedLineTotals>,
+  selectedById: ReadonlyMap<BillLineSummary["id"], PositiveNumber>,
   now: TimestampMs,
   options: MutationOptions
 ): boolean => {
@@ -706,8 +770,7 @@ const cancelSourceBillIfEmptied = (
   const sourceCanceled =
     currentSummaries.length > 0 &&
     currentSummaries.every(
-      (summary) =>
-        (selectedById.get(summary.id)?.quantity ?? 0) >= summary.quantity
+      (summary) => (selectedById.get(summary.id) ?? 0) >= summary.quantity
     )
   if (sourceCanceled) {
     evolu.update("bill", { id: sourceBillId, canceledAt: now }, options)
@@ -784,7 +847,7 @@ export const splitBill =
   (input: {
     readonly sourceBillId: BillId
     readonly targetBillId: BillId
-    readonly items: ReadonlyArray<BillLineSummary>
+    readonly items: ReadonlyArray<SplitItem>
   }): Task<
     BillWithItems & { readonly sourceCanceled: boolean },
     SplitBillError,
@@ -823,7 +886,11 @@ export const splitBill =
     const writesResult = judgeSplitWrites(
       sourceBillResult.value,
       targetBillResult.value,
-      buildSplitLines(input.sourceBillId, input.targetBillId, input.items),
+      buildSplitLines(
+        { billId: input.sourceBillId, items: currentSourceSummaries },
+        { billId: input.targetBillId, items: targetBillResult.value.items },
+        selectionResult.value
+      ),
       now
     )
     if (!writesResult.ok) return writesResult
@@ -890,7 +957,7 @@ export const splitBillIntoNewBill =
     > & {
       readonly sourceBillId: BillId
       readonly targetBillId: BillId
-      readonly items: ReadonlyArray<BillLineSummary>
+      readonly items: ReadonlyArray<SplitItem>
     }
   ): Task<BillId, SplitBillError, EvoluDep & EvoluOwnerDep & DateDep> =>
   async (run) => {
@@ -915,7 +982,11 @@ export const splitBillIntoNewBill =
     const writesResult = judgeSplitWrites(
       sourceBillResult.value,
       newSplitBill(input.targetBillId),
-      buildSplitLines(input.sourceBillId, input.targetBillId, input.items),
+      buildSplitLines(
+        { billId: input.sourceBillId, items: currentSourceSummaries },
+        { billId: input.targetBillId, items: [] },
+        selectionResult.value
+      ),
       now
     )
     if (!writesResult.ok) return writesResult

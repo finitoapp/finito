@@ -53,6 +53,19 @@ where it is specified; the specification wins over this page.
 - **Catalog item** (`catalog-item`) — a product in the catalog: price, SKU,
   scan code, category, sort order. Editable; editing it never changes past
   sales.
+- **Unit** (`unit`) — what an item is sold in: a piece when empty, otherwise
+  kg, t, l, m, m², m³ or hod, kept as a UN/ECE Rec 20 code such as `KGM`
+  (`docs/decisions/catalog/0018`). The price (`unitAmount`) is always for one
+  unit.
+- **Quantity** — how much of an item a line holds, in its unit. On a catalog
+  item (`unitQuantity`) it is what one tap adds, 1 when empty: 25 for a bag
+  of cement priced per kilogram. Not the stock, which the app does not keep.
+- **Custom price** (`customPrice`, Vlastní cena) / **Custom quantity**
+  (`customUnitQuantity`, Vlastní množství) — the switches that make the till
+  ask for the price of one unit or for the quantity before it adds the item
+  (`docs/decisions/catalog/0019`). An item without a price is always asked
+  for one (`docs/decisions/catalog/0020`). Not a **manual amount**, which has
+  no catalog item.
 - **Catalog editor** — Finito's Settings › Items (`/settings/items`): the
   catalog as one card of sections, a **category** each, its items as rows
   and a **create row** at its end where the next item's name, price and VAT
@@ -71,7 +84,7 @@ where it is specified; the specification wins over this page.
   never deleted; until named it is "Hlavní činnost". An item whose activity
   is deleted is read as the default's.
 - **Item** (`item`) — an immutable snapshot of what was sold (name, price,
-  tax rate) that bill lines point at. Its `catalogItemId` is null for a
+  unit, tax rate) that bill lines point at. Its `catalogItemId` is null for a
   manual amount or a tip.
 - **General item** — what a line of a keypad sale is sold as on an account
   that asks for VAT rates: a name the merchant sets for a VAT rate, by

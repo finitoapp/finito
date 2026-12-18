@@ -3,6 +3,7 @@ import { formatDateTime } from "@payky/app-shared/format-date"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { refundDocumentsQueries } from "@payky/app-shared/payment-documents"
 import { refundMethodLabelKey } from "@payky/app-shared/refund-form"
+import { nameWithQuantity } from "@payky/app-shared/unit-labels"
 import { billByIdQuery } from "@payky/core/modules/bill/bill-queries"
 import type { BillId } from "@payky/core/modules/bill/bill-types"
 import { eetReversalByRefundIdQuery } from "@payky/core/modules/eet/eet-queries"
@@ -229,7 +230,7 @@ function RefundDetail({
               {lines.map((line) => (
                 <DetailRow
                   key={line.id}
-                  label={`${line.quantity} × ${line.name}`}
+                  label={nameWithQuantity(line, t, locale)}
                   value={money(line.amount)}
                 />
               ))}

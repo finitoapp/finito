@@ -1,3 +1,4 @@
+import { catalogItemPrice } from "@payky/app-shared/catalog-item-price"
 import type { CatalogItemRow } from "@payky/core/modules/catalog-item/catalog-item"
 import { getStaffDisplayName } from "@payky/core/modules/catalog-item/catalog-item-utils"
 import { Card } from "@/components/ui/card.tsx"
@@ -52,12 +53,8 @@ export function ScanCodeCollisionDialog({
               <Card className="flex-row items-center justify-between gap-2 px-4 py-3">
                 <p className="font-medium">{getStaffDisplayName(candidate)}</p>
                 <p className="text-sm text-muted-foreground">
-                  {formatMoney(
-                    {
-                      value: candidate.unitAmount,
-                      currency: candidate.currency,
-                    },
-                    locale
+                  {catalogItemPrice(candidate, t, (money) =>
+                    formatMoney(money, locale)
                   )}
                 </p>
               </Card>

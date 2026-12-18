@@ -383,6 +383,8 @@ export const finishOnboardingErrorKeys = {
   DiscountWithTaxRate: "catalog.starterPack.pricingFailed",
   CatalogItemPriceSignChange: "catalog.starterPack.pricingFailed",
   ItemWithoutTaxRate: "catalog.starterPack.withoutTaxRate",
+  UnitQuantityInvalid: "catalog.starterPack.pricingFailed",
+  ItemWithoutPrice: "catalog.starterPack.pricingFailed",
 } satisfies Record<
   AlreadyOnboardedError["type"] | CatalogItemPricingError["type"],
   TranslationKey

@@ -4,7 +4,8 @@
 # the category combobox, or added there when no category has it,
 # catalog/0004: pick-category),
 # TAX_RATE (option text, a regex), DISCOUNT ("true": the menu's "Add a
-# discount", its switch on). Ends on the catalog editor. The form starts
+# discount", its switch on), UNIT (option text), UNIT_QUANTITY, CUSTOM_PRICE
+# and CUSTOM_QUANTITY ("true" turns the switch on); PRICE "" types none. Ends on the catalog editor. The form starts
 # empty, so it types without clearing (clear-input would read a placeholder
 # as text).
 appId: ${APP_ID}
@@ -24,6 +25,8 @@ appId: ${APP_ID}
       LABEL: ${output.t["catalog.items.form.name.label"]}
       VALUE: ${NAME}
 - runFlow:
+    when:
+      true: ${PRICE !== ""}
     file: type-input.yaml
     env:
       LABEL: ${output.t["catalog.items.form.price.label"]}
@@ -34,6 +37,60 @@ appId: ${APP_ID}
     commands:
       - hideKeyboard
 # In the form's order, top to bottom, as each step only scrolls down.
+- runFlow:
+    when:
+      true: ${typeof UNIT !== "undefined"}
+    commands:
+      - runFlow:
+          file: scroll-to-label.yaml
+          env:
+            LABEL: ${output.t["catalog.items.form.unit.label"]}
+      - runFlow:
+          file: tap-id.yaml
+          env:
+            LABEL: ${output.t["catalog.items.form.unit.label"]}
+      - tapOn: '${typeof UNIT === "undefined" ? "" : UNIT}'
+- runFlow:
+    when:
+      true: ${typeof UNIT_QUANTITY !== "undefined"}
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: ${output.re(output.t["catalog.items.form.unitQuantity.label"])}
+      - runFlow:
+          file: type-input.yaml
+          env:
+            LABEL: ${output.t["catalog.items.form.unitQuantity.label"]}
+            VALUE: '${typeof UNIT_QUANTITY === "undefined" ? "" : UNIT_QUANTITY}'
+      - runFlow:
+          when:
+            platform: Android
+          commands:
+            - hideKeyboard
+- runFlow:
+    when:
+      true: ${typeof CUSTOM_PRICE !== "undefined"}
+    commands:
+      - runFlow:
+          file: scroll-to-label.yaml
+          env:
+            LABEL: ${output.t["catalog.items.form.customPrice.label"]}
+      - runFlow:
+          file: tap-id.yaml
+          env:
+            LABEL: ${output.t["catalog.items.form.customPrice.label"]}
+- runFlow:
+    when:
+      true: ${typeof CUSTOM_QUANTITY !== "undefined"}
+    commands:
+      - runFlow:
+          file: scroll-to-label.yaml
+          env:
+            LABEL: ${output.t["catalog.items.form.customUnitQuantity.label"]}
+      - runFlow:
+          file: tap-id.yaml
+          env:
+            LABEL: ${output.t["catalog.items.form.customUnitQuantity.label"]}
 - runFlow:
     when:
       true: ${typeof TAX_RATE !== "undefined"}
@@ -109,6 +166,7 @@ appId: ${APP_ID}
     element:
       id: ${output.re(output.t["catalog.items.form.scanCode.label"])}
     centerElement: true
+    timeout: 40000
 - tapOn:
     text: ${output.re(output.t["catalog.items.form.save.create"])}
     below:

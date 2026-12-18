@@ -1,9 +1,10 @@
 import type { InferRow } from "@evolu/common"
 import {
-  createPriceCodec,
+  createOptionalPriceCodec,
   priceErrorKey,
   updateCatalogItemErrorKeys,
 } from "@payky/app-shared/catalog-item-form-schema"
+import { catalogItemPrice } from "@payky/app-shared/catalog-item-price"
 import {
   NO_OPTION,
   requiredTextCodec,
@@ -140,10 +141,7 @@ export function CatalogItemPhoneRow({
               color="muted-foreground"
               numberOfLines={1}
             >
-              {formatMoney(
-                { value: item.unitAmount, currency: item.currency },
-                locale
-              )}
+              {catalogItemPrice(item, t, (money) => formatMoney(money, locale))}
             </Text>
           </XStack>
         ),
@@ -275,7 +273,7 @@ export function CatalogItemTableRow({
   const openDetail = useOpenDetail()
   const discount = isDiscountPrice(item.unitAmount)
   const priceCodec = useMemo(
-    () => createPriceCodec({ currency: item.currency, discount }),
+    () => createOptionalPriceCodec({ currency: item.currency, discount }),
     [item.currency, discount]
   )
   const name = getStaffDisplayName(item)
@@ -325,9 +323,8 @@ export function CatalogItemTableRow({
           label={t("catalog.editor.row.price", { name })}
           keyboardType="decimal-pad"
           defaultValue={item.unitAmount}
-          display={formatMoney(
-            { value: item.unitAmount, currency: item.currency },
-            locale
+          display={catalogItemPrice(item, t, (money) =>
+            formatMoney(money, locale)
           )}
           codec={priceCodec}
           errorKey={priceErrorKey(discount)}

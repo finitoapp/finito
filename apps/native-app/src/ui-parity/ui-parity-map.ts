@@ -854,8 +854,8 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     status: "matched",
   },
   {
-    native: "src/features/bill/item-quantity-controls.tsx",
-    web: ["apps/web-app/src/features/bill/item-quantity-controls.tsx"],
+    native: "src/features/bill/sale-dialog.tsx",
+    web: ["apps/web-app/src/features/bill/sale-dialog.tsx"],
     status: "matched",
     allowedDifferences: {
       DialogClose:
@@ -2211,6 +2211,11 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
+    native: "src/features/catalog/items/item-sale-fields.tsx",
+    web: ["apps/web-app/src/features/catalog/items/item-sale-fields.tsx"],
+    status: "matched",
+  },
+  {
     native: "src/features/catalog/items/new-item-page.tsx",
     web: ["apps/web-app/src/features/catalog/items/item-form-page.tsx"],
     status: "matched",
@@ -3097,6 +3102,11 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       CardFooter:
         "the transports list is a card of its own under a Section, so the footer note joins the description in the Section's footnote (design/0005)",
     },
+  },
+  {
+    native: "src/features/shared/quantity-field.tsx",
+    web: ["apps/web-app/src/features/shared/quantity-field.tsx"],
+    status: "matched",
   },
   {
     native: "src/features/shared/amount-keypad.tsx",

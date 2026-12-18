@@ -2,6 +2,7 @@ import { err, ok, type Result } from "@evolu/common"
 import type { CatalogItemId } from "../catalog-item/catalog-item-types.ts"
 import type { ItemId, ItemLineType } from "../item/item-types.ts"
 import { calculateRefundLineAmount } from "../refund/refund-utils.ts"
+import { roundQuantity } from "../shared/quantity.ts"
 import {
   Integer,
   NonEmptyString255,
@@ -192,8 +193,9 @@ export const linesBillPaymentPaid = (
       const paidElsewhere = tipsPaidElsewhere.get(line.itemId) ?? []
       return {
         itemId: line.itemId,
-        quantity:
-          line.quantity - total(paidElsewhere.map((tip) => tip.quantity)),
+        quantity: roundQuantity(
+          line.quantity - total(paidElsewhere.map((tip) => tip.quantity))
+        ),
         amount:
           line.totalAmount - total(paidElsewhere.map((tip) => tip.amount)),
       }
@@ -226,8 +228,9 @@ export const linesBillPaymentPaid = (
           }
         : {
             ...paidLine,
-            quantity:
-              line.quantity - total(paidElsewhere.map((row) => row.quantity)),
+            quantity: roundQuantity(
+              line.quantity - total(paidElsewhere.map((row) => row.quantity))
+            ),
             amount,
             discount,
           }

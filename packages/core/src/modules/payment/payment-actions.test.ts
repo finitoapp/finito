@@ -2911,7 +2911,6 @@ describe("payment actions", () => {
           deviceId: null,
           lineSummary: existingLine,
           quantity: PositiveNumber(1),
-          totalAmount: NonNegativeInteger(500),
         })
       )
     ).resolves.toMatchObject({ ok: false, error: { type: "BillLocked" } })

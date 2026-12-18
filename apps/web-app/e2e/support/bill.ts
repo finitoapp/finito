@@ -1,3 +1,4 @@
+import type { UnitCode } from "@payky/core/modules/catalog-item/catalog-item-types"
 import type { Language } from "@payky/web-shared/landing-redirect"
 import { expect, type Page } from "@playwright/test"
 import { nameParam, translate } from "./i18n.ts"
@@ -174,6 +175,10 @@ export async function addCatalogItem(
     readonly taxRateName?: string
     /** Turns the Discount switch on: `price` is then taken off a bill. */
     readonly discount?: boolean
+    readonly unit?: UnitCode
+    readonly unitQuantity?: string
+    readonly customPrice?: boolean
+    readonly customUnitQuantity?: boolean
   }
 ): Promise<void> {
   await gotoPage(page, "/catalog/items", language, "catalog.items.title")
@@ -200,6 +205,34 @@ export async function addCatalogItem(
     await page
       .getByRole("switch", {
         name: translate(language, "catalog.items.form.discount.label"),
+      })
+      .click()
+  }
+  if (input.unit !== undefined) {
+    await page
+      .getByRole("combobox", {
+        name: translate(language, "catalog.items.form.unit.label"),
+      })
+      .click()
+    await page
+      .getByRole("option", {
+        name: translate(language, `unit.${input.unit}`),
+        exact: true,
+      })
+      .click()
+  }
+  if (input.unitQuantity !== undefined) {
+    await page
+      .getByRole("textbox", {
+        name: translate(language, "catalog.items.form.unitQuantity.label"),
+      })
+      .fill(input.unitQuantity)
+  }
+  for (const field of ["customPrice", "customUnitQuantity"] as const) {
+    if (input[field] !== true) continue
+    await page
+      .getByRole("switch", {
+        name: translate(language, `catalog.items.form.${field}.label`),
       })
       .click()
   }

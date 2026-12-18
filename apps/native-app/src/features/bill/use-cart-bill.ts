@@ -3,6 +3,7 @@ import {
   type CartLine,
   cartWriteDiscardAction,
   type DiscardCheckedLine,
+  discountAmount,
   invertLine,
 } from "@payky/app-shared/cart-lines"
 import { askTaxRateAtom } from "@payky/app-shared/tax-rate-prompt"
@@ -13,24 +14,27 @@ import {
   appendRemoveBillLine,
   assignBillToTable,
   createBillAtEnd,
+  loadTapQuantity,
   removeTableFromBill,
+  repeatBillLine,
 } from "@payky/core/modules/bill/bill-actions"
 import { billByIdQuery } from "@payky/core/modules/bill/bill-queries"
 import type { BillId } from "@payky/core/modules/bill/bill-types"
 import type { BillLineSummary } from "@payky/core/modules/bill-line/bill-line-summary"
-import { getBillLineSummaryUnitAmount } from "@payky/core/modules/bill-line/bill-line-utils"
 import type { CatalogItemRow } from "@payky/core/modules/catalog-item/catalog-item"
 import {
   getStaffDisplayName,
   isDiscountPrice,
   lacksVatRate,
+  quantityPerTap,
 } from "@payky/core/modules/catalog-item/catalog-item-utils"
 import { itemsByBillIdQuery } from "@payky/core/modules/item/item-queries"
 import { rateCatalogItemSellsAtOnBill } from "@payky/core/modules/item/item-utils"
+import { priceOfQuantity } from "@payky/core/modules/shared/quantity"
 import {
   type FiatCurrency,
-  type Integer,
-  PositiveNumber,
+  Integer,
+  type PositiveNumber,
 } from "@payky/core/modules/shared/schema"
 import type { TableId } from "@payky/core/modules/table/table-types"
 import { atom, useAtomValue, useSetAtom } from "jotai"
@@ -42,7 +46,8 @@ import { useRequirePermission } from "../../core/use-access.ts"
 import { useAppRun } from "../../hooks/use-app-run.ts"
 import { useLoadRatesAskedAtTheTill } from "../../hooks/use-asks-for-vat-rates.ts"
 import { useToast } from "../../hooks/use-toast.ts"
-import { useTranslation } from "../../hooks/use-translation.ts"
+import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
+import { formatMoney } from "../../lib/format-money.ts"
 
 type CartHistoryEntry = ReadonlyArray<CartLine>
 
@@ -82,6 +87,7 @@ export function useCartBill({
   const { device } = useAtomValue(accountAtom)
   const toast = useToast()
   const { t } = useTranslation()
+  const locale = useLocale()
   const { require } = useRequirePermission()
   const loadRatesAsked = useLoadRatesAskedAtTheTill()
   const askTaxRate = useSetAtom(askTaxRateAtom)
@@ -102,9 +108,17 @@ export function useCartBill({
    * The one place the cart checks `discard`, on the lines about to be written
    * (access/0012): a `remove` line or a discount.
    */
-  const mayWrite = async (lines: ReadonlyArray<DiscardCheckedLine>) => {
+  const mayWrite = async (
+    lines: ReadonlyArray<DiscardCheckedLine>,
+    discount = discountAmount(lines)
+  ) => {
     const action = cartWriteDiscardAction(lines)
-    return action === null || (await require("discard", action))
+    if (action === null) return true
+    const detail =
+      action === "access.action.addDiscount"
+        ? formatMoney({ value: discount, currency }, locale)
+        : undefined
+    return await require("discard", action, detail)
   }
   // Refs, as web: an undo toast's action runs long after the render that
   // raised it, and a state snapshot there would pop the wrong entry. Every
@@ -195,18 +209,26 @@ export function useCartBill({
    * row is created, and the core refuses the add when the reloaded row's sign
    * no longer matches this one (`expectedDiscount`).
    */
-  const addQuantity = (catalogItem: CatalogItemRow, quantity: PositiveNumber) =>
+  const addQuantity = (
+    catalogItem: CatalogItemRow,
+    quantity: PositiveNumber,
+    typedUnitAmount?: Integer
+  ) =>
     runQueued(async () => {
+      const unitAmount = typedUnitAmount ?? catalogItem.unitAmount ?? Integer(0)
       // The unit price carries the line's sign; `quantity` is positive.
       if (
-        !(await mayWrite([
-          { kind: "add", totalAmount: catalogItem.unitAmount },
-        ]))
+        !(await mayWrite(
+          [{ kind: "add", totalAmount: unitAmount }],
+          priceOfQuantity(unitAmount, quantity)
+        ))
       ) {
         return false
       }
+      const asked = lacksVatRate(catalogItem) ? await loadRatesAsked() : null
       const needsRate =
-        lacksVatRate(catalogItem) && (await loadRatesAsked()).ofItems
+        asked !== null &&
+        (asked.ofItems || (typedUnitAmount === 0 && asked.ofItemsAtTypedZero))
       const fallbackTaxRateId = needsRate
         ? await findOrAskLineRate(catalogItem)
         : null
@@ -221,6 +243,7 @@ export function useCartBill({
           quantity,
           expectedDiscount: isDiscountPrice(catalogItem.unitAmount),
           fallbackTaxRateId,
+          typedUnitAmount,
         })
       )
       if (!result.ok) {
@@ -234,60 +257,55 @@ export function useCartBill({
       return true
     })
 
-  const addOne = (catalogItem: CatalogItemRow) =>
-    addQuantity(catalogItem, PositiveNumber(1))
+  const addTapQuantity = (catalogItem: CatalogItemRow) =>
+    addQuantity(catalogItem, quantityPerTap(catalogItem))
 
   /**
-   * Appends a remove line covering part or all of `summary` (the ledger has no
-   * notion of "one" versus "all"). It takes `discard` (access/0012), checked
+   * Appends a line that repeats `summary` or takes part or all of it off (the
+   * ledger has no notion of "one" versus "all"). `discard` (access/0012) is checked
    * on the lines about to be written, at action time: the prompt may be
    * dismissed, and the queue keeps later taps waiting behind it.
    */
-  const removeFromCart = (
+  const changeLine = (
+    kind: "add" | "remove",
     summary: BillLineSummary,
-    quantity: PositiveNumber,
-    totalAmount: Integer
+    quantity?: PositiveNumber
   ) =>
     runQueued(async () => {
-      if (!(await mayWrite([{ kind: "remove", totalAmount }]))) return false
       await using run = appRun()
+      const perTap = await run.ok(loadTapQuantity(summary, kind))
+      if (
+        !(await mayWrite(
+          [{ kind, totalAmount: summary.unitAmount }],
+          priceOfQuantity(summary.unitAmount, quantity ?? perTap)
+        ))
+      ) {
+        return false
+      }
+      const change = kind === "add" ? repeatBillLine : appendRemoveBillLine
       const result = await run(
-        appendRemoveBillLine({
+        change({
           billId,
           deviceId: device.id,
-          quantity,
-          totalAmount,
           lineSummary: summary,
+          quantity,
         })
       )
       if (!result.ok) {
-        reportFailure("Failed to remove from cart", result.error)
+        reportFailure("Failed to change a cart line", result.error)
         return false
       }
-      record([
-        {
-          billId,
-          deviceId: device.id,
-          catalogItemId: summary.catalogItemId,
-          itemId: summary.itemId,
-          type: summary.type,
-          kind: "remove",
-          quantity,
-          totalAmount,
-        },
-      ])
+      record([result.value.line])
       return true
     })
 
-  const removeOne = (summary: BillLineSummary) =>
-    removeFromCart(
-      summary,
-      PositiveNumber(1),
-      getBillLineSummaryUnitAmount(summary)
-    )
+  const repeatLine = (summary: BillLineSummary) => changeLine("add", summary)
+
+  const removeTapQuantity = (summary: BillLineSummary) =>
+    changeLine("remove", summary)
 
   const removeLine = (summary: BillLineSummary) =>
-    removeFromCart(summary, summary.quantity, summary.totalAmount)
+    changeLine("remove", summary, summary.quantity)
 
   const clear = (summaries: ReadonlyArray<BillLineSummary>) => {
     if (summaries.length === 0) return Promise.resolve(false)
@@ -381,9 +399,10 @@ export function useCartBill({
     canUndo,
     canRedo,
     assignTable,
-    addOne,
+    addTapQuantity,
     addQuantity,
-    removeOne,
+    repeatLine,
+    removeTapQuantity,
     removeLine,
     clear,
     undo,

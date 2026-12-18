@@ -116,4 +116,4 @@ a discount.
 - `apps/cli/src/cli-catalog-items.test.ts > catalog-items update > keeps the sign of a discount's amount, as the core does`
 - `packages/app-shared/src/format-money.test.ts > formatMoney > writes a discount below zero with its sign`
 - `apps/web-app/e2e/catalog-items.spec.ts > a discount created with the Discount switch has no VAT rate and takes its amount off a bill`
-- `packages/core/src/modules/bill/bill-actions.test.ts > bill actions > refuses a removal of another sign, or of more than the line holds, writing nothing`
+- `packages/core/src/modules/bill/bill-actions.test.ts > bill actions > refuses a removal of more than the line holds, writing nothing`

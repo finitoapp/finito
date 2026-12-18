@@ -11,7 +11,7 @@ import {
   type RefundablePaymentLine,
   type RefundChoice,
   selectRefundMethod,
-  stepRefundQuantity,
+  setRefundQuantity,
 } from "./refund-form.ts"
 
 const n = NonNegativeInteger
@@ -23,6 +23,7 @@ const beer = {
   totalAmount: 9001,
   discountShare: null,
   name: "Beer",
+  unit: null,
 } as unknown as RefundablePaymentLine
 const refundable = {
   line: beer,
@@ -140,11 +141,10 @@ describe("refund form", () => {
     ).toBe(8000)
   })
 
-  test("steps a quantity within what is left", () => {
-    const up = stepRefundQuantity({ [lineId]: 2 }, refundable, 1)
-    expect(up[lineId]).toBe(2)
-    expect(stepRefundQuantity({}, refundable, -1)[lineId]).toBe(0)
-    expect(stepRefundQuantity({}, refundable, 1)[lineId]).toBe(1)
+  test("keeps a quantity between zero and what is left", () => {
+    expect(setRefundQuantity({}, refundable, 3)[lineId]).toBe(2)
+    expect(setRefundQuantity({ [lineId]: 2 }, refundable, -1)[lineId]).toBe(0)
+    expect(setRefundQuantity({}, refundable, 0.85)[lineId]).toBe(0.85)
   })
 
   test("prefills whole crowns from the cash register, the exact amount outside (refund/0012)", () => {

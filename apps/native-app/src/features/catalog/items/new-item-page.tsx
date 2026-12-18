@@ -1,3 +1,4 @@
+import { sqliteTrue } from "@evolu/common"
 import {
   type BusinessActivityChoice,
   resolveBusinessActivityChoice,
@@ -6,6 +7,7 @@ import { resolveCategoryChoice } from "@payky/app-shared/catalog-category-choice
 import {
   type CatalogItemFormErrors,
   catalogItemPricingErrorKeys,
+  newItemSale,
   parseCatalogItemForm,
 } from "@payky/app-shared/catalog-item-form-schema"
 import { fiatCurrencyOptions } from "@payky/app-shared/fiat-currency-options"
@@ -68,6 +70,7 @@ import {
   ItemFormRow,
   ItemFormSection,
 } from "./item-form-layout.tsx"
+import { NewItemSaleFields } from "./item-sale-fields.tsx"
 import { newItemReturn } from "./new-item-return.ts"
 import { ScanCodeButton } from "./scan-code-button.tsx"
 
@@ -143,6 +146,7 @@ export function NewCatalogItemPage() {
   // The Discount switch carries the price's sign, which Android's decimal
   // keyboard cannot type; it is set here, on create, only (catalog/0002).
   const [discount, setDiscount] = useState(params.discount === "1")
+  const [sale, setSale] = useState(newItemSale)
   // A code scanned in the item list, which opened this form to carry it.
   const { scan } = params
   const [scanCode, setScanCode] = useState(scan ?? "")
@@ -196,6 +200,7 @@ export function NewCatalogItemPage() {
       {
         name,
         price,
+        unitQuantity: sale.unitQuantity,
         description,
         internalName,
         internalDescription,
@@ -208,6 +213,8 @@ export function NewCatalogItemPage() {
         legalEntity,
         asksForVatRates,
         discount,
+        unit: sale.unit,
+        customPrice: sale.customPrice,
       }
     )
     if (!parsed.ok) {
@@ -234,6 +241,10 @@ export function NewCatalogItemPage() {
           sku: values.sku,
           currency,
           unitAmount: values.price,
+          unit: sale.unit,
+          unitQuantity: values.unitQuantity,
+          customPrice: sale.customPrice ? sqliteTrue : null,
+          customUnitQuantity: sale.customUnitQuantity ? sqliteTrue : null,
           scanCode: values.scanCode,
           taxRateId: values.taxRateId,
           libraryProductId,
@@ -380,6 +391,16 @@ export function NewCatalogItemPage() {
           onCheckedChange={(next) => {
             setDiscount(next)
             clearError("price")
+          }}
+        />
+        <NewItemSaleFields
+          sale={sale}
+          quantityError={error("unitQuantity")}
+          disabled={pending}
+          onChange={(next) => {
+            setSale(next)
+            clearError("price")
+            clearError("unitQuantity")
           }}
         />
         <Field>

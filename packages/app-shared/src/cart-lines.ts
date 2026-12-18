@@ -1,6 +1,7 @@
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import type { BillLineRow } from "@payky/core/modules/bill-line/bill-line"
 import { isDiscountLine } from "@payky/core/modules/bill-line/bill-line-discount-utils"
+import { Integer } from "@payky/core/modules/shared/schema"
 
 export type CartLine = Omit<BillLineRow, "id">
 
@@ -45,3 +46,12 @@ export const cartWriteDiscardAction = (
     ? "access.action.removeLines"
     : "access.action.addDiscount"
 }
+
+export const discountAmount = (
+  lines: ReadonlyArray<DiscardCheckedLine>
+): Integer =>
+  Integer(
+    lines
+      .filter(isDiscountLine)
+      .reduce((sum, line) => sum + line.totalAmount, 0)
+  )

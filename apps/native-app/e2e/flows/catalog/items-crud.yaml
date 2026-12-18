@@ -41,6 +41,7 @@ tags: [catalog]
     element:
       id: ${output.re(output.t["catalog.items.form.sku.label"])}
     centerElement: true
+    timeout: 40000
 - runFlow:
     file: ../../subflows/fill-inline.yaml
     env:
@@ -69,6 +70,7 @@ tags: [catalog]
     element: USD
     direction: UP
     centerElement: true
+    timeout: 40000
 - tapOn: USD
 - tapOn: EUR
 - extendedWaitUntil:

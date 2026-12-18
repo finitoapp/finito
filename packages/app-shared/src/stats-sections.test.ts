@@ -41,6 +41,7 @@ const item = (name: string, quantity: number, amount: number) =>
     itemId: name,
     name,
     currency: "CZK",
+    unit: null,
     quantity,
     amount,
     isDiscount: 0,
@@ -77,7 +78,10 @@ test("splitItemSales sums the discounts apart instead of ranking them", () => {
       beer,
       discount("Staff", 1, -50),
     ])
-  ).toEqual({ items: [tea, beer], discounts: { quantity: 4, amount: -350 } })
+  ).toEqual({
+    items: [tea, beer],
+    discounts: { quantities: [{ unit: null, quantity: 4 }], amount: -350 },
+  })
   expect(splitItemSales([tea])).toEqual({ items: [tea], discounts: null })
 })
 
@@ -91,7 +95,11 @@ test("itemSalesByCurrency splits per currency, then the discounts apart", () => 
 
   expect(itemSalesByCurrency([eurDiscount, tea], "CZK")).toEqual([
     { currency: "CZK", items: [tea], discounts: null },
-    { currency: "EUR", items: [], discounts: { quantity: 1, amount: -100 } },
+    {
+      currency: "EUR",
+      items: [],
+      discounts: { quantities: [{ unit: null, quantity: 1 }], amount: -100 },
+    },
   ])
 })
 
@@ -101,13 +109,23 @@ test("categoryShares adds the keypad row, keeps Uncategorized, sorts by amount",
       categoryId: "drinks",
       categoryName: "Drinks",
       currency: "CZK",
+      unit: null,
       quantity: 5,
-      amount: 300,
+      amount: 200,
+    },
+    {
+      categoryId: "drinks",
+      categoryName: "Drinks",
+      currency: "CZK",
+      unit: "LTR",
+      quantity: 2.35,
+      amount: 100,
     },
     {
       categoryId: null,
       categoryName: null,
       currency: "CZK",
+      unit: null,
       quantity: 1,
       amount: 100,
     },
@@ -126,12 +144,30 @@ test("categoryShares adds the keypad row, keeps Uncategorized, sorts by amount",
 
   expect(categoryShares({ categoryRows, keypadRows, currency: "CZK" })).toEqual(
     [
-      { key: "keypad", name: null, keypad: true, amount: 600, share: 0.6 },
-      { key: "drinks", name: "Drinks", keypad: false, amount: 300, share: 0.3 },
+      {
+        key: "keypad",
+        name: null,
+        keypad: true,
+        quantities: [],
+        amount: 600,
+        share: 0.6,
+      },
+      {
+        key: "drinks",
+        name: "Drinks",
+        keypad: false,
+        quantities: [
+          { unit: null, quantity: 5 },
+          { unit: "LTR", quantity: 2.35 },
+        ],
+        amount: 300,
+        share: 0.3,
+      },
       {
         key: "uncategorized",
         name: null,
         keypad: false,
+        quantities: [{ unit: null, quantity: 1 }],
         amount: 100,
         share: 0.1,
       },

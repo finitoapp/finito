@@ -7,6 +7,7 @@ import { createEvoluTest } from "../../testing/evolu.ts"
 import { evoluTestDeps } from "../../testing/evolu-deps.ts"
 import type { CatalogItemRow } from "../catalog-item/catalog-item.ts"
 import type { EvoluDep } from "../shared/evolu-deps.ts"
+import type { Integer } from "../shared/schema.ts"
 import type { ItemRow } from "./item.ts"
 import { createOrReuseItemSnapshot } from "./item-actions.ts"
 import {
@@ -86,10 +87,11 @@ describe("item actions", () => {
       description: "Green",
       currency: "CZK",
       unitAmount: 4200,
+      unit: null,
       sortOrder: 0,
       taxRateId: null,
       businessActivityId: null,
-    } as CatalogItemRow
+    } as CatalogItemRow & { unitAmount: Integer }
 
     const snapshot = createCatalogItemSnapshot(catalogItem)
     const returned = await run.ok(createOrReuseItemSnapshot(snapshot))

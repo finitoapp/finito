@@ -217,6 +217,7 @@ const selectRefundLines = (
       "refundLine.quantity",
       "refundLine.amount",
       "item.name",
+      "item.unit",
     ])
     .where("refundLine.isDeleted", "is not", sqliteTrue)
     .where("refundLine.refundId", "is not", null)
@@ -260,6 +261,7 @@ export const refundablePaymentLinesQuery = cacheQuery((paymentId: PaymentId) =>
         "paymentLine.totalAmount",
         "paymentLine.discountShare",
         "item.name",
+        "item.unit",
       ])
       .where("paymentLine.paymentId", "=", paymentId)
       .where("paymentLine.isDeleted", "is not", sqliteTrue)

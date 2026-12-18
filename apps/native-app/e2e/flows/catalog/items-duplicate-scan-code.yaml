@@ -31,6 +31,7 @@ tags: [catalog]
     element:
       id: ${output.re(output.t["catalog.items.form.scanCode.label"])}
     centerElement: true
+    timeout: 40000
 - tapOn:
     id: ${output.re(output.t["catalog.items.form.scanCode.label"])}
 - inputText: "8594001234567"

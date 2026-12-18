@@ -3,7 +3,15 @@ import {
   billCheckoutHintKeys,
   deriveBillCheckout,
 } from "@payky/app-shared/bill-checkout"
+import { catalogItemPrice } from "@payky/app-shared/catalog-item-price"
 import { formatDateTime, formatTime } from "@payky/app-shared/format-date"
+import { longestLength } from "@payky/app-shared/longest-length"
+import {
+  quantityQuestion,
+  type SaleQuestion,
+  saleQuestion,
+} from "@payky/app-shared/sale-question"
+import { lineQuantity, linesQuantity } from "@payky/app-shared/unit-labels"
 import { useRedirectIfClosedOnOpen } from "@payky/app-shared/use-redirect-if-closed-on-open"
 import { enabledPaymentMethodAccountsQuery } from "@payky/core/modules/account/account-queries"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
@@ -23,7 +31,6 @@ import type { BillLineSummary } from "@payky/core/modules/bill-line/bill-line-su
 import {
   deriveBillSummaryStats,
   deriveBillSummaryTotal,
-  getBillLineSummaryUnitAmount,
   getLatestCatalogItemSummary,
 } from "@payky/core/modules/bill-line/bill-line-utils"
 import { catalogCategoriesQuery } from "@payky/core/modules/catalog-category/catalog-category-queries"
@@ -170,7 +177,7 @@ import {
   phoneItemGrid,
   wideBrickAspectRatio,
 } from "./item-grid-rows.ts"
-import { ItemQuantityDialog } from "./item-quantity-controls.tsx"
+import { SaleDialog } from "./sale-dialog.tsx"
 import { ScanCodeCollisionDialog } from "./scan-code-collision-dialog.tsx"
 import { SplitBillDialog } from "./split-bill-dialog.tsx"
 import { useCartBill } from "./use-cart-bill.ts"
@@ -549,15 +556,17 @@ function BillCart({
   useLayoutEffect(() => {
     cartRef.current = cart
   })
+  const [saleAsked, setSaleAsked] = useState<SaleQuestion | null>(null)
   const [brickActions] = useState(
     (): BrickActions => ({
-      add: (item) => void cartRef.current.addOne(item),
-      remove: (summary) => void cartRef.current.removeOne(summary),
+      add: (item) => {
+        const question = saleQuestion(item)
+        if (question === null) void cartRef.current.addTapQuantity(item)
+        else setSaleAsked(question)
+      },
+      askQuantity: (item) => setSaleAsked(quantityQuestion(item)),
+      remove: (summary) => void cartRef.current.removeTapQuantity(summary),
     })
-  )
-  // One quantity dialog for the whole grid, for the brick that opened it.
-  const [quantityTarget, setQuantityTarget] = useState<CatalogItemRow | null>(
-    null
   )
   const toast = useToast()
   const runToast = useRunToast()
@@ -652,7 +661,12 @@ function BillCart({
 
   const addScanned = async (item: CatalogItemRow) => {
     setLastScanned(item)
-    const added = await cart.addOne(item)
+    const question = saleQuestion(item)
+    if (question !== null) {
+      setSaleAsked(question)
+      return
+    }
+    const added = await cart.addTapQuantity(item)
     // Scan mode shows the scanned item in its own panel; the grid may have
     // it scrolled out of view, so say what was added (as web).
     if (added && !scanMode) {
@@ -665,7 +679,8 @@ function BillCart({
     createCode !== null ||
     confirmOpen ||
     tablePickerOpen ||
-    splitOpen
+    splitOpen ||
+    saleAsked !== null
   // A code matching one item adds it, several ask which one, an unknown one
   // offers to create the item (prefilled from the product lookup) and add it.
   const handleScan = async (rawValue: string) => {
@@ -721,23 +736,34 @@ function BillCart({
   // Each item's quantity and latest line, read by the bricks: one pass over
   // the bill, rather than each brick scanning it.
   const brickStates = useMemo(() => {
-    const quantities = new Map<CatalogItemId, number>()
-    for (const summary of summaries) {
-      if (summary.catalogItemId === null) continue
-      quantities.set(
-        summary.catalogItemId,
-        (quantities.get(summary.catalogItemId) ?? 0) + summary.quantity
-      )
+    const states = new Map<CatalogItemId, BrickState>()
+    for (const [id, lines] of Map.groupBy(
+      summaries,
+      (summary) => summary.catalogItemId
+    )) {
+      if (id === null) continue
+      states.set(id, {
+        quantity: linesQuantity(lines, t, locale),
+        latestSummary: getLatestCatalogItemSummary(lines, id),
+      })
     }
-    return new Map(
-      [...quantities].map(([id, quantity]) => [
-        id,
-        { quantity, latestSummary: getLatestCatalogItemSummary(summaries, id) },
-      ])
-    )
-  }, [summaries])
+    return states
+  }, [summaries, t, locale])
   const brickStateOf = (id: CatalogItemId) =>
     brickStates.get(id) ?? emptyBrickState
+  const columnWidths = useMemo(
+    () => ({
+      quantity: columnWidth(
+        24,
+        summaries.map((line) => lineQuantity(line, t, locale))
+      ),
+      amount: columnWidth(
+        80,
+        summaries.map((line) => lineAmount(line, locale))
+      ),
+    }),
+    [summaries, t, locale]
+  )
   // Kept while its items stay the same, so a tap that only changes a
   // quantity neither rebuilds the grid's query nor defers a render for it.
   const nextInBillItemIds = useMemo(
@@ -1003,7 +1029,6 @@ function BillCart({
                           {...brickStateOf(lastScanned.id)}
                           locale={locale}
                           actions={brickActions}
-                          onOpenQuantity={setQuantityTarget}
                           aspectRatio={brickAspectRatio}
                         />
                       </View>
@@ -1072,7 +1097,6 @@ function BillCart({
                             {...brickStateOf(item.id)}
                             locale={locale}
                             actions={brickActions}
-                            onOpenQuantity={setQuantityTarget}
                             aspectRatio={brickAspectRatio}
                           />
                         </View>
@@ -1250,16 +1274,14 @@ function BillCart({
                       <SummaryRow
                         key={summary.id}
                         summary={summary}
+                        columnWidths={columnWidths}
                         locale={locale}
-                        catalogItem={
-                          summary.catalogItemId === null
-                            ? undefined
-                            : catalogItemsById.get(summary.catalogItemId)
+                        canIncrement={
+                          summary.catalogItemId !== null &&
+                          catalogItemsById.has(summary.catalogItemId)
                         }
-                        onAddOne={(catalogItem) =>
-                          void cart.addOne(catalogItem)
-                        }
-                        onRemoveOne={() => void cart.removeOne(summary)}
+                        onIncrement={() => void cart.repeatLine(summary)}
+                        onDecrement={() => void cart.removeTapQuantity(summary)}
                         onRemove={async () => {
                           // Ignored while a cart write is in flight, as
                           // Clear: this render's line is about to change.
@@ -1494,18 +1516,12 @@ function BillCart({
           void addScanned(item)
         }}
       />
-      <ItemQuantityDialog
-        name={
-          quantityTarget === null ? "" : getStaffDisplayName(quantityTarget)
+      <SaleDialog
+        question={saleAsked}
+        onClose={() => setSaleAsked(null)}
+        onSell={({ catalogItem }, { quantity, typedUnitAmount }) =>
+          void cart.addQuantity(catalogItem, quantity, typedUnitAmount)
         }
-        open={quantityTarget !== null}
-        onOpenChange={(open) => {
-          if (!open) setQuantityTarget(null)
-        }}
-        onAddQuantity={(quantity) => {
-          if (quantityTarget !== null)
-            void cart.addQuantity(quantityTarget, quantity)
-        }}
       />
       <AssignTableDialog
         open={tablePickerOpen}
@@ -1550,6 +1566,16 @@ const bottomEdge: ReadonlyArray<SafeAreaEdge> = ["bottom"]
 const noEdges: ReadonlyArray<SafeAreaEdge> = []
 const fillStyle = { flex: 1 } as const
 const phoneSummaryListStyle = { maxHeight: 192 } as const
+const digitWidth = 8.125
+
+const columnWidth = (minimum: number, texts: ReadonlyArray<string>): number =>
+  Math.max(minimum, longestLength(texts) * digitWidth)
+
+const lineAmount = (line: BillLineSummary, locale: string): string =>
+  formatMoney(
+    { value: Integer(line.totalAmount), currency: line.currency },
+    locale
+  )
 
 /** `[0, 1, …, columns - 1]`, the grid's column indexes. */
 const gridColumnIndexes = (columns: number): ReadonlyArray<number> =>
@@ -1557,18 +1583,22 @@ const gridColumnIndexes = (columns: number): ReadonlyArray<number> =>
 
 function SummaryRow({
   summary,
+  columnWidths,
   locale,
-  catalogItem,
-  onAddOne,
-  onRemoveOne,
+  canIncrement,
+  onIncrement,
+  onDecrement,
   onRemove,
 }: {
   readonly summary: BillLineSummary
+  readonly columnWidths: {
+    readonly quantity: number
+    readonly amount: number
+  }
   readonly locale: string
-  /** The line's catalog item, when it still exists to add another of. */
-  readonly catalogItem: CatalogItemRow | undefined
-  readonly onAddOne: (catalogItem: CatalogItemRow) => void
-  readonly onRemoveOne: () => void
+  readonly canIncrement: boolean
+  readonly onIncrement: () => void
+  readonly onDecrement: () => void
   readonly onRemove: () => void
 }) {
   const { t } = useTranslation()
@@ -1596,7 +1626,7 @@ function SummaryRow({
             color="muted-foreground"
             fontVariant={["tabular-nums"]}
           >
-            {summary.quantity} × {money(getBillLineSummaryUnitAmount(summary))}
+            {lineQuantity(summary, t, locale)} × {money(summary.unitAmount)}
           </Text>
         )}
       </YStack>
@@ -1617,18 +1647,18 @@ function SummaryRow({
           aria-label={t("bill.summary.decrement.aria", {
             name: summary.name,
           })}
-          onPress={onRemoveOne}
+          onPress={onDecrement}
         />
         <Animated.View style={pulse}>
           <Text
-            minW={24}
+            minW={columnWidths.quantity}
             text="center"
             fontSize={fontSize.sm}
             lineHeight={fontSize.sm}
             fontWeight={fontWeight.semibold}
             fontVariant={["tabular-nums"]}
           >
-            {summary.quantity}
+            {lineQuantity(summary, t, locale)}
           </Text>
         </Animated.View>
         <Button
@@ -1639,22 +1669,20 @@ function SummaryRow({
           aria-label={t("bill.summary.increment.aria", {
             name: summary.name,
           })}
-          disabled={catalogItem === undefined}
-          onPress={() => {
-            if (catalogItem !== undefined) onAddOne(catalogItem)
-          }}
+          disabled={!canIncrement}
+          onPress={onIncrement}
         />
       </XStack>
       <Animated.View style={pulse}>
         <Text
-          minW={80}
+          minW={columnWidths.amount}
           text="right"
           fontSize={fontSize.sm}
           lineHeight={fontSize.sm}
           fontWeight={fontWeight.semibold}
           fontVariant={["tabular-nums"]}
         >
-          {money(summary.totalAmount)}
+          {lineAmount(summary, locale)}
         </Text>
       </Animated.View>
       <Button
@@ -1760,17 +1788,18 @@ function BillMainAction({
 
 /** What a brick does, made once per cart so its props stay equal (`BillCart`). */
 interface BrickActions {
+  readonly askQuantity: (item: CatalogItemRow) => void
   readonly add: (item: CatalogItemRow) => void
   readonly remove: (summary: BillLineSummary) => void
 }
 
-/** A brick's item on the bill: how many, and the line "−" takes one off. */
+/** A brick's item on the bill: how much, and the line "−" takes off. */
 interface BrickState {
-  readonly quantity: number
+  readonly quantity: string
   readonly latestSummary: BillLineSummary | undefined
 }
 
-const emptyBrickState: BrickState = { quantity: 0, latestSummary: undefined }
+const emptyBrickState: BrickState = { quantity: "", latestSummary: undefined }
 
 const noItemIds: ReadonlyArray<CatalogItemId> = []
 
@@ -1786,10 +1815,10 @@ const sameIds = (
  * it, its name and price over a dark scrim at the bottom; an item without
  * one is the card with its name and price at the bottom too, so the names
  * of a row line up. On the bill it is ringed in the gold, a gold pill in
- * its top corner taking one off and showing how many, which opens the
+ * its top corner taking it off and showing how much, which opens the
  * quantity dialog.
  *
- * A tap anywhere on the tile adds one, as on a till. The brick has no
+ * A tap anywhere on the tile adds the item, as on a till. The brick has no
  * `disabled`: the cart queues taps, and a button disabled mid-tap drops one.
  *
  * Its props are primitives, rows and handlers made once, so a tap renders
@@ -1802,7 +1831,6 @@ function ItemBrick({
   latestSummary,
   locale,
   actions,
-  onOpenQuantity,
   aspectRatio,
 }: BrickState & {
   readonly catalogItem: CatalogItemRow
@@ -1812,20 +1840,17 @@ function ItemBrick({
   readonly pictureUrl: string | undefined
   readonly locale: string
   readonly actions: BrickActions
-  /** Opens the grid's one quantity dialog for this item. */
-  readonly onOpenQuantity: (item: CatalogItemRow) => void
 }) {
   const { t } = useTranslation()
   const name = getStaffDisplayName(catalogItem)
   const quantityPulse = useChangePulse(quantity)
   const transition = useFastTransition()
 
-  const inCart = quantity > 0
+  const inCart = latestSummary !== undefined
   const pictured = pictureUrl !== undefined
   const fill = pictured ? brickFills.pictured : brickFills.plain
-  const price = formatMoney(
-    { value: catalogItem.unitAmount, currency: catalogItem.currency },
-    locale
+  const price = catalogItemPrice(catalogItem, t, (money) =>
+    formatMoney(money, locale)
   )
 
   return (
@@ -1852,7 +1877,7 @@ function ItemBrick({
         </>
       ) : null}
       {/*
-       * A tap anywhere on the tile adds one, as on a till; the corner
+       * A tap anywhere on the tile adds the item, as on a till; the corner
        * controls above it are kept in place but invisible until the item is
        * on the bill, so nothing moves under the finger.
        */}
@@ -1994,7 +2019,7 @@ function ItemBrick({
           rounded={radius.full}
           disabled={!inCart}
           aria-label={t("bill.brick.quantity.trigger.aria", { name })}
-          onPress={() => onOpenQuantity(catalogItem)}
+          onPress={() => actions.askQuantity(catalogItem)}
         >
           <Animated.View style={quantityPulse}>
             <Text

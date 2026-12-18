@@ -1,3 +1,4 @@
+import { catalogItemPrice } from "@payky/app-shared/catalog-item-price"
 import type { CatalogCategoryId } from "@payky/core/modules/catalog-category/catalog-category-types"
 import { catalogItemsPageQuery } from "@payky/core/modules/catalog-item/catalog-item-queries"
 import type { CategoryFilter } from "@payky/core/modules/catalog-item/catalog-item-types"
@@ -5,7 +6,6 @@ import {
   getStaffDisplayName,
   lacksVatRate,
 } from "@payky/core/modules/catalog-item/catalog-item-utils"
-import { Integer } from "@payky/core/modules/shared/schema"
 import { ChevronRight, TagIcon } from "lucide-react"
 import { useCallback, useMemo } from "react"
 import { CatalogEntityList } from "@/features/catalog/catalog-entity-list.tsx"
@@ -74,10 +74,7 @@ export function ItemsList({
         action: (
           <span className="flex items-center gap-1 shrink-0">
             <span className="text-sm font-medium text-muted-foreground whitespace-nowrap">
-              {formatMoney(
-                { value: Integer(item.unitAmount), currency: item.currency },
-                locale
-              )}
+              {catalogItemPrice(item, t, (money) => formatMoney(money, locale))}
             </span>
             <ChevronRight className="size-4 text-muted-foreground" />
           </span>

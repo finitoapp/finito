@@ -44,6 +44,7 @@ export interface RefundablePaymentLine {
   /** The line's frozen share of the bill's discount; its refund is net of it (refund/0014). */
   readonly discountShare: Integer | null
   readonly name: string
+  readonly unit: string | null
 }
 
 export type RefundQuantities = Readonly<Partial<Record<PaymentLineId, number>>>
@@ -289,22 +290,21 @@ export const deriveRefundForm = ({
   return { typedAmount, chosenLines, refundAmount }
 }
 
-/** One step of an item's quantity, kept between 0 and what is left to refund. */
-export const stepRefundQuantity = (
+/** An item's quantity, kept between 0 and what is left to refund. */
+export const setRefundQuantity = (
   quantities: RefundQuantities,
   refundable: Pick<
     RefundableLine<{ readonly id: PaymentLineId }>,
     "line" | "remainingQuantity"
   >,
-  step: 1 | -1
-): RefundQuantities => {
-  const current = quantities[refundable.line.id] ?? 0
-  const next =
-    step === 1
-      ? Math.min(refundable.remainingQuantity, current + 1)
-      : Math.max(0, current - 1)
-  return { ...quantities, [refundable.line.id]: next }
-}
+  quantity: number
+): RefundQuantities => ({
+  ...quantities,
+  [refundable.line.id]: Math.min(
+    Math.max(quantity, 0),
+    refundable.remainingQuantity
+  ),
+})
 
 /**
  * What the refund screen gives back: everything left, goods and tip (`whole`);

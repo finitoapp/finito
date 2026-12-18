@@ -39,6 +39,10 @@ export const catalogItemByIdQuery = cacheQuery((idValue: CatalogItemId) =>
         "catalogItem.sku",
         "catalogItem.currency",
         "catalogItem.unitAmount",
+        "catalogItem.unit",
+        "catalogItem.unitQuantity",
+        "catalogItem.customPrice",
+        "catalogItem.customUnitQuantity",
         "catalogItem.sortOrder",
         "catalogItem.scanCode",
         "catalogItem.taxRateId",
@@ -54,13 +58,11 @@ export const catalogItemByIdQuery = cacheQuery((idValue: CatalogItemId) =>
       .where("catalogItem.id", "=", idValue)
       .where("catalogItem.name", "is not", null)
       .where("catalogItem.currency", "is not", null)
-      .where("catalogItem.unitAmount", "is not", null)
       .where("catalogItem.sortOrder", "is not", null)
       .where("catalogItem.isDeleted", "is", null)
       .$narrowType<{
         name: KyselyNotNull
         currency: KyselyNotNull
-        unitAmount: KyselyNotNull
         sortOrder: KyselyNotNull
       }>()
   )
@@ -72,13 +74,11 @@ export const catalogItemsQuery = createQuery((db) =>
     .selectAll()
     .where("name", "is not", null)
     .where("currency", "is not", null)
-    .where("unitAmount", "is not", null)
     .where("sortOrder", "is not", null)
     .where("isDeleted", "is", null)
     .$narrowType<{
       name: KyselyNotNull
       currency: KyselyNotNull
-      unitAmount: KyselyNotNull
       sortOrder: KyselyNotNull
     }>()
     .orderBy("sortOrder", "asc")
@@ -96,7 +96,6 @@ export const lastCatalogItemSortOrderQuery = createQuery((db) =>
     .select("sortOrder")
     .where("name", "is not", null)
     .where("currency", "is not", null)
-    .where("unitAmount", "is not", null)
     .where("sortOrder", "is not", null)
     .where("isDeleted", "is", null)
     .$narrowType<{
@@ -119,7 +118,6 @@ export const catalogItemUsedCategoryIdsQuery = createQuery((db) =>
     .distinct()
     .where("name", "is not", null)
     .where("currency", "is not", null)
-    .where("unitAmount", "is not", null)
     .where("sortOrder", "is not", null)
     .where("isDeleted", "is", null)
 )
@@ -179,13 +177,11 @@ export const catalogItemsPageQuery = cacheQuery(
         .selectAll()
         .where("name", "is not", null)
         .where("currency", "is not", null)
-        .where("unitAmount", "is not", null)
         .where("sortOrder", "is not", null)
         .where("isDeleted", "is", null)
         .$narrowType<{
           name: KyselyNotNull
           currency: KyselyNotNull
-          unitAmount: KyselyNotNull
           sortOrder: KyselyNotNull
         }>()
 

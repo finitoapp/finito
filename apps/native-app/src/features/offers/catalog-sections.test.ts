@@ -7,8 +7,8 @@ import {
 } from "@payky/core/modules/shared/schema"
 import { describe, expect, test } from "vitest"
 import {
+  type CatalogCandidate,
   catalogSections,
-  type OfferableItem,
   suggestCatalogItems,
 } from "./catalog-sections.ts"
 
@@ -19,12 +19,14 @@ const item = (
   id: string,
   categoryId: CatalogCategoryId | null,
   unitAmount = 100
-): OfferableItem => ({
+): CatalogCandidate => ({
   id: CatalogItemId.parse(`${id}AAAAAAAAAAAAAAAAAAAAA`.slice(0, 22)),
   name: name(id),
   description: null,
   currency: FiatCurrencySchema.parse("CZK"),
   unitAmount: IntegerSchema.parse(unitAmount),
+  unit: null,
+  customPrice: null,
   libraryProductId: null,
   categoryId,
 })
@@ -58,6 +60,32 @@ describe("catalogSections", () => {
       ["Mains", ["goulash"]],
       [null, ["bread", "orphan"]],
     ])
+  })
+})
+
+describe("items an offer leaves out", () => {
+  const gloves = { ...item("gloves", mains), internalName: null }
+  const mixed = [
+    gloves,
+    { ...gloves, name: name("gravel"), unit: name("TNE") },
+    { ...gloves, name: name("soil"), customPrice: 1 as const },
+    { ...gloves, name: name("delivery"), unitAmount: null },
+  ]
+
+  test("a whole category adds only pieces at a fixed price", () => {
+    const [section] = catalogSections(mixed, [
+      { id: mains, name: name("Building") },
+    ])
+
+    expect(section?.items.map((i) => i.name)).toEqual(["gloves"])
+  })
+
+  test("typing their name suggests none of them", () => {
+    const suggested = mixed.flatMap((typed) =>
+      suggestCatalogItems(mixed, typed.name)
+    )
+
+    expect(suggested.map((i) => i.name)).toEqual(["gloves"])
   })
 })
 

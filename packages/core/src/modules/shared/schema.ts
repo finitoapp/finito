@@ -113,7 +113,8 @@ export const NonNegativeNumberFromStringSchema = z
   .transform((value) => Number(value) as NonNegativeNumber)
 export const PositiveNumberFromStringSchema = z
   .string()
-  .regex(/^(?:[1-9]\d*)(?:\.\d+)?$/)
+  .regex(/^(?:0|[1-9]\d*)(?:\.\d+)?$/)
+  .refine((value) => Number(value) > 0)
   .transform((value) => Number(value) as PositiveNumber)
 
 export const IntegerFromStringSchema = z

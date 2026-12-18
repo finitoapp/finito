@@ -158,6 +158,8 @@ export const closeZeroBillErrorKeys = {
 export const cartWriteErrorKeys = {
   CatalogItemNotFound: "app.saveFailed",
   CatalogItemPriceSignStale: "bill.itemPriceChanged",
+  CatalogItemPriceQuestionStale: "bill.itemPriceChanged",
+  UnitQuantityInvalid: "app.saveFailed",
   BillLineSummaryMissing: "app.saveFailed",
   BillNotFound: "app.saveFailed",
   BillStatusNotAllowed: "app.saveFailed",

@@ -1,3 +1,4 @@
+import { sqliteTrue } from "@evolu/common"
 import {
   type CategoryChoice,
   categoryChoiceKey,
@@ -7,7 +8,8 @@ import {
 import {
   type CatalogItemFormErrors,
   catalogItemPricingErrorKeys,
-  createPriceCodec,
+  createOptionalPriceCodec,
+  newItemSale,
   parseCatalogItemForm,
   priceErrorKey,
   updateCatalogItemErrorKeys,
@@ -84,6 +86,10 @@ import {
   SelectValue,
 } from "@/components/ui/select.tsx"
 import { CatalogFormEmptyState } from "@/features/catalog/catalog-form-empty-state.tsx"
+import {
+  EditItemSaleFields,
+  NewItemSaleFields,
+} from "@/features/catalog/items/item-sale-fields.tsx"
 import { CategoryCombobox } from "@/features/shared/category-combobox.tsx"
 import { DiscountSwitchField } from "@/features/shared/forms/discount-switch-field.tsx"
 import { FormCard } from "@/features/shared/forms/form-card.tsx"
@@ -259,6 +265,7 @@ function CreateCatalogItemForm({
   // The Discount switch carries the price's sign, which Android's decimal
   // keyboard cannot type; it is set here, on create, only (catalog/0002).
   const [discount, setDiscount] = useState(false)
+  const [sale, setSale] = useState(newItemSale)
   const [scanCode, setScanCode] = useState(initialScanCode)
   const [scannerDialogOpen, setScannerDialogOpen] = useState(false)
   const [errors, setErrors] = useState<CatalogItemFormErrors>({})
@@ -307,6 +314,7 @@ function CreateCatalogItemForm({
             {
               name,
               price,
+              unitQuantity: sale.unitQuantity,
               description,
               internalName,
               internalDescription,
@@ -319,6 +327,8 @@ function CreateCatalogItemForm({
               legalEntity,
               asksForVatRates,
               discount,
+              unit: sale.unit,
+              customPrice: sale.customPrice,
             }
           )
           if (!parsed.ok) {
@@ -341,6 +351,12 @@ function CreateCatalogItemForm({
                   sku: values.sku,
                   currency,
                   unitAmount: values.price,
+                  unit: sale.unit,
+                  unitQuantity: values.unitQuantity,
+                  customPrice: sale.customPrice ? sqliteTrue : null,
+                  customUnitQuantity: sale.customUnitQuantity
+                    ? sqliteTrue
+                    : null,
                   scanCode: values.scanCode,
                   taxRateId: values.taxRateId,
                 })
@@ -455,6 +471,18 @@ function CreateCatalogItemForm({
             onCheckedChange={(checked) => {
               setDiscount(checked)
               clearError("price")
+              resetSaved()
+            }}
+          />
+
+          <NewItemSaleFields
+            sale={sale}
+            quantityError={errors.unitQuantity}
+            disabled={pending}
+            onChange={(next) => {
+              setSale(next)
+              clearError("price")
+              clearError("unitQuantity")
               resetSaved()
             }}
           />
@@ -658,7 +686,7 @@ function EditCatalogItemForm({ item }: { readonly item: CatalogItemRow }) {
   // How many minor units the price means depends on the currency next to it,
   // so the codec is rebuilt whenever that changes.
   const priceCodec = useMemo(
-    () => createPriceCodec({ currency: item.currency, discount }),
+    () => createOptionalPriceCodec({ currency: item.currency, discount }),
     [item.currency, discount]
   )
 
@@ -735,6 +763,11 @@ function EditCatalogItemForm({ item }: { readonly item: CatalogItemRow }) {
                 discount ? t("catalog.items.form.discount.existing") : undefined
               }
               inputMode="decimal"
+              placeholder={
+                item.unitAmount === null
+                  ? t("catalog.items.priceAtSale")
+                  : undefined
+              }
               defaultValue={item.unitAmount}
               codec={priceCodec}
               errorKey={priceErrorKey(discount)}
@@ -751,6 +784,8 @@ function EditCatalogItemForm({ item }: { readonly item: CatalogItemRow }) {
               }))}
               onSave={(currency) => saveItem({ currency })}
             />
+
+            <EditItemSaleFields item={item} onSave={saveItem} />
 
             <InlineEditField
               label={t("catalog.items.form.description.label")}

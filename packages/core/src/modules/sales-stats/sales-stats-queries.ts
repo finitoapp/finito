@@ -438,16 +438,17 @@ const nettedBillLines = (
       kyselySql<ItemLineType>`"billLine"."type"`.as("type"),
       kyselySql<string>`"item"."name"`.as("name"),
       kyselySql<string>`"item"."createdAt"`.as("itemCreatedAt"),
+      "item.unit",
       "item.taxRateId",
       // One `item` per group, so its price is every line's.
       kyselySql<0 | 1>`"item"."unitAmount" < 0`.as("isDiscount"),
       signedLine("quantity").as("quantity"),
       signedLine("totalAmount").as("totalAmount"),
       kyselySql<number>`row_number() over (${ledgerWindow})`.as("position"),
-      kyselySql<number>`sum(${signedLine("quantity")}) over (
+      kyselySql<number>`round(sum(${signedLine("quantity")}) over (
         ${ledgerWindow}
         rows between unbounded preceding and current row
-      )`.as("runningQuantity"),
+      ), 3)`.as("runningQuantity"),
     ])
     .as("ledgerLine")
 
@@ -483,9 +484,10 @@ const nettedBillLines = (
         "keptLine.itemId",
         "keptLine.name",
         "keptLine.itemCreatedAt",
+        "keptLine.unit",
         "keptLine.taxRateId",
         "keptLine.isDiscount",
-        kyselySql<number>`sum("keptLine"."quantity")`.as("quantity"),
+        kyselySql<number>`round(sum("keptLine"."quantity"), 3)`.as("quantity"),
         kyselySql<number>`sum("keptLine"."totalAmount")`.as("totalAmount"),
       ])
       .groupBy([
@@ -494,13 +496,13 @@ const nettedBillLines = (
         "keptLine.itemId",
         "keptLine.type",
       ])
-      .having(kyselySql<SqlBool>`sum("keptLine"."quantity") > 0`)
+      .having(kyselySql<SqlBool>`round(sum("keptLine"."quantity"), 3) > 0`)
       .as("line")
   )
 }
 
 /**
- * What closed bills sold, by `closedAt`, per product: grouped by
+ * What closed bills sold, by `closedAt`, per product and unit: grouped by
  * `catalogItemId` when the line has one (one product across price changes),
  * else by its frozen `itemId`. `name`/`itemId` are the newest `item`
  * snapshot's. Does not add up to net revenue (keypad sales, tips, partial
@@ -523,14 +525,16 @@ export const itemSalesQuery = cacheQuery((range: StatsRange) =>
         "line.itemId",
         "line.name",
         "line.currency",
+        "line.unit",
         // Not `max()`: a second one would unpin the bare columns above.
         kyselySql<0 | 1>`sum("line"."isDiscount") > 0`.as("isDiscount"),
-        kyselySql<number>`sum("line"."quantity")`.as("quantity"),
+        kyselySql<number>`round(sum("line"."quantity"), 3)`.as("quantity"),
         kyselySql<number>`sum("line"."totalAmount")`.as("amount"),
       ])
       .groupBy([
         kyselySql`coalesce("line"."catalogItemId", "line"."itemId")`,
         "line.currency",
+        "line.unit",
       ])
       .orderBy("amount", "desc")
   )
@@ -568,10 +572,11 @@ export const categorySalesQuery = cacheQuery((range: StatsRange) =>
         ),
         kyselySql<string | null>`"catalogCategory"."name"`.as("categoryName"),
         "line.currency",
-        kyselySql<number>`sum("line"."quantity")`.as("quantity"),
+        "line.unit",
+        kyselySql<number>`round(sum("line"."quantity"), 3)`.as("quantity"),
         kyselySql<number>`sum("line"."totalAmount")`.as("amount"),
       ])
-      .groupBy(["catalogCategory.id", "line.currency"])
+      .groupBy(["catalogCategory.id", "line.currency", "line.unit"])
       .orderBy("amount", "desc")
   )
 )
@@ -628,6 +633,8 @@ export const discountedBillLinesQuery = cacheQuery((range: StatsRange) =>
         kyselySql<NonEmptyString255>`"item"."name"`.as("name"),
         "item.description",
         kyselySql<FiatCurrency>`"item"."currency"`.as("itemCurrency"),
+        "item.unit",
+        kyselySql<Integer>`"item"."unitAmount"`.as("unitAmount"),
         "item.taxRateId",
       ])
       .orderBy("billLine.createdAt", "asc")

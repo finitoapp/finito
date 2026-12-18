@@ -24,7 +24,6 @@ import { DeviceId } from "@payky/core/modules/device/device-types"
 import type { EvoluDep } from "@payky/core/modules/shared/evolu-deps"
 import {
   FiatCurrencySchema,
-  IntegerFromStringSchema,
   NonEmptyString255Schema,
   NonNegativeIntegerFromStringSchema,
   PositiveIntegerFromStringSchema,
@@ -284,9 +283,6 @@ export const registerBillsCommand =
             quantity: PositiveNumberFromStringSchema.describe(
               "q;Quantity to remove"
             ),
-            // The line's own sign: a discount line is removed at a negative
-            // amount.
-            totalAmount: IntegerFromStringSchema.describe("a;Amount to remove"),
             deviceId: DeviceId.optional().describe(
               "Device id that removed the item"
             ),
@@ -304,13 +300,12 @@ export const registerBillsCommand =
               return
             }
 
-            const updatedLineSummary = await run.orThrow(
+            const { summary: updatedLineSummary } = await run.orThrow(
               appendRemoveBillLine({
                 billId: options.billId,
                 deviceId: options.deviceId ?? null,
                 lineSummary,
                 quantity: options.quantity,
-                totalAmount: options.totalAmount,
               })
             )
 

@@ -1,7 +1,10 @@
 import { Integer } from "@payky/core/modules/shared/schema"
 import { describe, expect, it } from "vitest"
 import { z } from "zod"
-import { createPriceCodec } from "./catalog-item-form-schema.ts"
+import {
+  createOptionalPriceCodec,
+  createPriceCodec,
+} from "./catalog-item-form-schema.ts"
 
 describe("createPriceCodec", () => {
   const codec = createPriceCodec({ currency: "CZK", discount: false })
@@ -29,6 +32,22 @@ describe("createPriceCodec", () => {
     expect(z.encode(codec, Integer(5))).toBe("0.05")
     expect(z.encode(codec, Integer(100))).toBe("1")
     expect(z.encode(codec, Integer(0))).toBe("0")
+  })
+})
+
+describe("createOptionalPriceCodec", () => {
+  it("reads a blank field as no price, but not for a discount", () => {
+    const item = createOptionalPriceCodec({ currency: "CZK", discount: false })
+    const discount = createOptionalPriceCodec({
+      currency: "CZK",
+      discount: true,
+    })
+
+    expect(z.safeDecode(item, " ").data).toBeNull()
+    expect(z.encode(item, null)).toBe("")
+    expect(z.safeDecode(item, "12,50").data).toBe(1250)
+    expect(z.safeDecode(item, "abc").success).toBe(false)
+    expect(z.safeDecode(discount, "").success).toBe(false)
   })
 })
 

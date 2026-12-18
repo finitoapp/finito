@@ -3,6 +3,7 @@ import {
   type CartLine,
   cartWriteDiscardAction,
   type DiscardCheckedLine,
+  discountAmount,
   invertLine,
 } from "@payky/app-shared/cart-lines"
 import { askTaxRateAtom } from "@payky/app-shared/tax-rate-prompt"
@@ -13,7 +14,9 @@ import {
   appendRemoveBillLine,
   assignBillToTable,
   createBillAtEnd,
+  loadTapQuantity,
   removeTableFromBill,
+  repeatBillLine,
 } from "@payky/core/modules/bill/bill-actions"
 import {
   claimedPaymentsByBillIdQuery,
@@ -24,17 +27,18 @@ import { billByIdQuery } from "@payky/core/modules/bill/bill-queries"
 import type { BillId } from "@payky/core/modules/bill/bill-types"
 import { billLinesByBillIdQuery } from "@payky/core/modules/bill-line/bill-line-queries"
 import type { BillLineSummary } from "@payky/core/modules/bill-line/bill-line-summary"
-import { getBillLineSummaryUnitAmount } from "@payky/core/modules/bill-line/bill-line-utils"
 import type { CatalogItemRow } from "@payky/core/modules/catalog-item/catalog-item"
 import {
   getStaffDisplayName,
   isDiscountPrice,
   lacksVatRate,
+  quantityPerTap,
 } from "@payky/core/modules/catalog-item/catalog-item-utils"
 import { itemsByBillIdQuery } from "@payky/core/modules/item/item-queries"
 import { rateCatalogItemSellsAtOnBill } from "@payky/core/modules/item/item-utils"
+import { priceOfQuantity } from "@payky/core/modules/shared/quantity"
 import type { FiatCurrency } from "@payky/core/modules/shared/schema"
-import { type Integer, PositiveNumber } from "@payky/core/modules/shared/schema"
+import { Integer, type PositiveNumber } from "@payky/core/modules/shared/schema"
 import type { TableId } from "@payky/core/modules/table/table-types"
 import { useSetAtom, useStore } from "jotai"
 import { useRef, useState } from "react"
@@ -45,7 +49,9 @@ import { useAppRun } from "@/hooks/use-app-run.ts"
 import { useLoadRatesAskedAtTheTill } from "@/hooks/use-asks-for-vat-rates.ts"
 import { useConsole } from "@/hooks/use-console.ts"
 import { useEvolu } from "@/hooks/use-evolu.ts"
+import { useLocale } from "@/hooks/use-locale.ts"
 import { useTranslation } from "@/hooks/use-translation.ts"
+import { formatMoney } from "@/lib/format-utils.ts"
 
 /**
  * Shows a toast for a failed cart mutation, through `cartWriteErrorKeys`:
@@ -104,6 +110,7 @@ export function useCartBill({
   const evolu = useEvolu()
   const jotaiStore = useStore()
   const { t } = useTranslation()
+  const locale = useLocale()
   const { require } = useRequirePermission()
   const loadRatesAsked = useLoadRatesAskedAtTheTill()
   const askTaxRate = useSetAtom(askTaxRateAtom)
@@ -122,9 +129,17 @@ export function useCartBill({
    * The one place the cart checks `discard`, on the lines about to be written
    * (access/0012): a `remove` line or a discount.
    */
-  const mayWrite = async (lines: ReadonlyArray<DiscardCheckedLine>) => {
+  const mayWrite = async (
+    lines: ReadonlyArray<DiscardCheckedLine>,
+    discount = discountAmount(lines)
+  ) => {
     const action = cartWriteDiscardAction(lines)
-    return action === null || (await require("discard", action))
+    if (action === null) return true
+    const detail =
+      action === "access.action.addDiscount"
+        ? formatMoney({ value: discount, currency }, locale)
+        : undefined
+    return await require("discard", action, detail)
   }
   // The stacks live in refs, with only the two derived booleans in state to
   // drive re-renders. They're read from callbacks that outlive the render
@@ -177,7 +192,7 @@ export function useCartBill({
     // — realistically only `ensureBillExists` below, which rethrows when
     // the bill row can't be created. Report it the way every Result
     // failure in this hook is reported instead of letting it escape:
-    // most call sites are `void cart.addOne(...)`, so a rejection produced
+    // most call sites are `void cart.addTapQuantity(...)`, so a rejection produced
     // no log, no toast and a tap that silently did nothing.
     const guarded = async (): Promise<boolean> => {
       try {
@@ -270,18 +285,26 @@ export function useCartBill({
    * the add when the reloaded row's sign no longer matches this one
    * (`expectedDiscount`), so a stale row cannot skip the check.
    */
-  const addQuantity = (catalogItem: CatalogItemRow, quantity: PositiveNumber) =>
+  const addQuantity = (
+    catalogItem: CatalogItemRow,
+    quantity: PositiveNumber,
+    typedUnitAmount?: Integer
+  ) =>
     runQueued(async () => {
+      const unitAmount = typedUnitAmount ?? catalogItem.unitAmount ?? Integer(0)
       // The unit price carries the line's sign; `quantity` is positive.
       if (
-        !(await mayWrite([
-          { kind: "add", totalAmount: catalogItem.unitAmount },
-        ]))
+        !(await mayWrite(
+          [{ kind: "add", totalAmount: unitAmount }],
+          priceOfQuantity(unitAmount, quantity)
+        ))
       ) {
         return false
       }
+      const asked = lacksVatRate(catalogItem) ? await loadRatesAsked() : null
       const needsRate =
-        lacksVatRate(catalogItem) && (await loadRatesAsked()).ofItems
+        asked !== null &&
+        (asked.ofItems || (typedUnitAmount === 0 && asked.ofItemsAtTypedZero))
       const fallbackTaxRateId = needsRate
         ? await findOrAskLineRate(catalogItem)
         : null
@@ -298,6 +321,7 @@ export function useCartBill({
           quantity,
           expectedDiscount: isDiscountPrice(catalogItem.unitAmount),
           fallbackTaxRateId,
+          typedUnitAmount,
         })
       )
       if (!result.ok) {
@@ -315,65 +339,60 @@ export function useCartBill({
       return true
     })
 
-  const addOne = (catalogItem: CatalogItemRow) =>
-    addQuantity(catalogItem, PositiveNumber(1))
+  const addTapQuantity = (catalogItem: CatalogItemRow) =>
+    addQuantity(catalogItem, quantityPerTap(catalogItem))
 
   /**
-   * Appends a remove line covering part or all of `summary`: `removeOne`
-   * takes a single unit off (a "−" tap on an item brick), `removeLine` takes
-   * the whole line (the X on a summary row). Both are the same append with
-   * different amounts — the ledger has no notion of "one" versus "all".
+   * Appends a line that repeats `summary` or takes part or all of it off:
+   * `removeTapQuantity` takes off what one tap adds (a "−" tap on an item brick),
+   * `removeLine` the whole line (the X on a summary row). Both are the same
+   * append — the ledger has no notion of "one" versus "all".
    */
-  const removeFromCart = (
+  const changeLine = (
+    kind: "add" | "remove",
     summary: BillLineSummary,
-    quantity: PositiveNumber,
-    totalAmount: Integer
+    quantity?: PositiveNumber
   ) =>
     runQueued(async () => {
-      if (!(await mayWrite([{ kind: "remove", totalAmount }]))) return false
-      const { device } = await jotaiStore.get(accountAtom)
       await using run = appRun()
+      const perTap = await run.ok(loadTapQuantity(summary, kind))
+      if (
+        !(await mayWrite(
+          [{ kind, totalAmount: summary.unitAmount }],
+          priceOfQuantity(summary.unitAmount, quantity ?? perTap)
+        ))
+      ) {
+        return false
+      }
+      const { device } = await jotaiStore.get(accountAtom)
+      const change = kind === "add" ? repeatBillLine : appendRemoveBillLine
       const result = await run(
-        appendRemoveBillLine({
+        change({
           billId,
           deviceId: device.id,
-          quantity,
-          totalAmount,
           lineSummary: summary,
+          quantity,
         })
       )
       if (!result.ok) {
-        console.error("Failed to remove from cart", result.error)
+        console.error("Failed to change a cart line", result.error)
         showCartMutationErrorToast(t, result.error)
 
         return false
       }
 
-      record([
-        {
-          billId,
-          deviceId: device.id,
-          catalogItemId: summary.catalogItemId,
-          itemId: summary.itemId,
-          type: summary.type,
-          kind: "remove",
-          quantity,
-          totalAmount,
-        },
-      ])
+      record([result.value.line])
 
       return true
     })
 
-  const removeOne = (summary: BillLineSummary) =>
-    removeFromCart(
-      summary,
-      PositiveNumber(1),
-      getBillLineSummaryUnitAmount(summary)
-    )
+  const repeatLine = (summary: BillLineSummary) => changeLine("add", summary)
+
+  const removeTapQuantity = (summary: BillLineSummary) =>
+    changeLine("remove", summary)
 
   const removeLine = (summary: BillLineSummary) =>
-    removeFromCart(summary, summary.quantity, summary.totalAmount)
+    changeLine("remove", summary, summary.quantity)
 
   const clear = (summaries: ReadonlyArray<BillLineSummary>) => {
     if (summaries.length === 0) return Promise.resolve(false)
@@ -489,9 +508,10 @@ export function useCartBill({
     pending,
     canUndo,
     canRedo,
-    addOne,
+    addTapQuantity,
     addQuantity,
-    removeOne,
+    repeatLine,
+    removeTapQuantity,
     removeLine,
     clear,
     assignTable,

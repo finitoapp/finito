@@ -1,8 +1,8 @@
 import type { BillCoverageMismatchReason } from "@payky/app-shared/activity-detail"
 import { formatDateTime, formatTime } from "@payky/app-shared/format-date"
+import { lineQuantity } from "@payky/app-shared/unit-labels"
 import { deriveBillCoverageDelta } from "@payky/core/modules/bill/bill-utils"
 import type { BillLineSummary } from "@payky/core/modules/bill-line/bill-line-summary"
-import { getBillLineSummaryUnitAmount } from "@payky/core/modules/bill-line/bill-line-utils"
 import { deviceByIdQuery } from "@payky/core/modules/device/device-queries"
 import type { DeviceId } from "@payky/core/modules/device/device-types"
 import {
@@ -278,7 +278,7 @@ function TechnicalTriggerLabel({ label }: { readonly label: string }) {
 /** What `BillLines` draws of a line: a bill's, or a keypad sale's. */
 export type BillLinesRow = Pick<
   BillLineSummary,
-  "name" | "currency" | "quantity" | "totalAmount"
+  "name" | "currency" | "unit" | "unitAmount" | "quantity" | "totalAmount"
 > & { readonly id: string }
 
 export function BillLines({
@@ -288,6 +288,7 @@ export function BillLines({
   readonly summaries: ReadonlyArray<BillLinesRow>
   readonly emptyMessage: string
 }) {
+  const { t } = useTranslation()
   const locale = useLocale()
 
   if (summaries.length === 0)
@@ -325,9 +326,9 @@ export function BillLines({
               lineHeight={fontSize.xs}
               color="muted-foreground"
             >
-              {`${summary.quantity} × ${formatMoney(
+              {`${lineQuantity(summary, t, locale)} × ${formatMoney(
                 {
-                  value: getBillLineSummaryUnitAmount(summary),
+                  value: summary.unitAmount,
                   currency: summary.currency,
                 },
                 locale

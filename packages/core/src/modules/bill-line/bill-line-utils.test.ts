@@ -18,8 +18,8 @@ import {
   createBillLineSummaryId,
   deriveBillGoodsTotal,
   deriveBillLineSummaryDiff,
+  deriveBillSummaryStats,
   deriveBillSummaryTotal,
-  getBillLineSummaryUnitAmount,
   getLatestCatalogItemSummary,
 } from "./bill-line-utils.ts"
 
@@ -34,6 +34,8 @@ const makeSummary = (
   type: "catalogItem",
   description: null,
   currency: "CZK",
+  unit: null,
+  unitAmount: Integer(500),
   quantity: PositiveNumber(1),
   totalAmount: NonNegativeInteger(500),
   taxRateId: null,
@@ -49,6 +51,7 @@ describe("bill line summaries", () => {
       description: null,
       currency: "CZK",
       unitAmount: NonNegativeInteger(5900),
+      unit: null,
       taxRateId: null,
       businessActivityId: null,
     }
@@ -90,6 +93,39 @@ describe("bill line summaries", () => {
     ])
   })
 
+  test("keeps quantities exact and drops a line that comes to zero", () => {
+    const trim: ItemRow = {
+      id: "item-trim" as ItemId,
+      catalogItemId: null,
+      name: NonEmptyString255("Trim"),
+      description: null,
+      currency: "CZK",
+      unitAmount: Integer(1_000),
+      unit: NonEmptyString255("MTR"),
+      taxRateId: null,
+      businessActivityId: null,
+    }
+    const quantityAfter = (...changes: ReadonlyArray<number>) =>
+      calculateBillLineSummaries(
+        changes.map((change) => ({
+          billId,
+          catalogItemId: null,
+          itemId: trim.id,
+          type: "catalogItem",
+          kind: change > 0 ? "add" : "remove",
+          quantity: PositiveNumber(Math.abs(change)),
+          totalAmount: Integer(0),
+        })),
+        [trim]
+      )
+
+    expect(quantityAfter(1, -0.7)).toMatchObject([
+      { quantity: 0.3, unit: "MTR", unitAmount: 1_000 },
+    ])
+    expect(quantityAfter(0.1, 0.2)).toMatchObject([{ quantity: 0.3 }])
+    expect(quantityAfter(0.1, 0.2, -0.3)).toEqual([])
+  })
+
   test("nets a discount below zero, taken off and added again, without clamping it", () => {
     const coffee: ItemRow = {
       id: "item-coffee" as ItemId,
@@ -98,6 +134,7 @@ describe("bill line summaries", () => {
       description: null,
       currency: "CZK",
       unitAmount: Integer(1_000),
+      unit: null,
       taxRateId: null,
       businessActivityId: null,
     }
@@ -108,6 +145,7 @@ describe("bill line summaries", () => {
       description: null,
       currency: "CZK",
       unitAmount: Integer(-1_500),
+      unit: null,
       taxRateId: null,
       businessActivityId: null,
     }
@@ -397,77 +435,19 @@ describe("deriveBillGoodsTotal", () => {
   })
 })
 
-describe("getBillLineSummaryUnitAmount", () => {
-  test("gives a discount line a negative unit amount, rounded away from zero", () => {
-    const discount = (quantity: number, totalAmount: number) =>
-      makeSummary({
-        itemId: "item-discount" as ItemId,
-        name: NonEmptyString255("Discount"),
-        quantity: PositiveNumber(quantity),
-        totalAmount: Integer(totalAmount),
-      })
+test("an item count adds up pieces and counts a line in another unit as one", () => {
+  const line = (itemId: string, quantity: number, unit: string | null) =>
+    makeSummary({
+      itemId: itemId as ItemId,
+      name: NonEmptyString255(itemId),
+      quantity: PositiveNumber(quantity),
+      unit: unit === null ? null : NonEmptyString255(unit),
+    })
 
-    expect(getBillLineSummaryUnitAmount(discount(2, -1_000))).toBe(-500)
-    // −5 / 2 is −2.5: the mirror of 5 / 2, which rounds to 3, not to −2.
-    expect(getBillLineSummaryUnitAmount(discount(2, -5))).toBe(-3)
-    expect(
-      getBillLineSummaryUnitAmount(
-        makeSummary({
-          itemId: "item-coffee" as ItemId,
-          name: NonEmptyString255("Coffee"),
-          quantity: PositiveNumber(2),
-          totalAmount: Integer(5),
-        })
-      )
-    ).toBe(3)
-  })
-
-  test("divides the line total by its quantity", () => {
-    expect(
-      getBillLineSummaryUnitAmount(
-        makeSummary({
-          itemId: "item-1" as ItemId,
-          name: NonEmptyString255("Coffee"),
-          quantity: PositiveNumber(2),
-          totalAmount: NonNegativeInteger(1_200),
-        })
-      )
-    ).toBe(600)
-  })
-
-  test("survives a fractional quantity whose division does not land on an integer", () => {
-    // `apps/cli/src/cli-bills.ts add-item --quantity 0.7` is accepted
-    // (`PositiveNumberFromStringSchema`), and `addCatalogItemToBill` takes a
-    // `PositiveNumber` too, so a line of 0.7 x 2000 is a real row: its total
-    // of 1400 is a clean integer. Dividing back is not — `1400 / 0.7` is
-    // `2000.0000000000002` in IEEE 754 — and this used to decode that
-    // straight through `NonNegativeInteger`, throwing while the operator
-    // simply tapped "remove" on that line in the cart.
-    expect(
-      getBillLineSummaryUnitAmount(
-        makeSummary({
-          itemId: "item-fractional" as ItemId,
-          name: NonEmptyString255("Coffee"),
-          quantity: PositiveNumber(0.7),
-          totalAmount: NonNegativeInteger(1_400),
-        })
-      )
-    ).toBe(2_000)
-  })
-
-  test("rounds to the nearest minor unit when a total genuinely does not divide", () => {
-    // Not reachable from any current writer — every line's total is
-    // `unitAmount x quantity` — but money has no fractional minor unit, so
-    // the nearest one is the only answer available.
-    expect(
-      getBillLineSummaryUnitAmount(
-        makeSummary({
-          itemId: "item-indivisible" as ItemId,
-          name: NonEmptyString255("Coffee"),
-          quantity: PositiveNumber(3),
-          totalAmount: NonNegativeInteger(100),
-        })
-      )
-    ).toBe(33)
-  })
+  expect(
+    deriveBillSummaryStats([
+      line("gloves", 3, null),
+      line("gravel", 2.35, "TNE"),
+    ]).itemCount
+  ).toBe(4)
 })

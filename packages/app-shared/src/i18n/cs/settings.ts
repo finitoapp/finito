@@ -1086,6 +1086,12 @@ export const csSettings = {
   "catalog.items.form.category.none": "Bez kategorie",
   "catalog.items.form.currency.label": "Měna",
   "catalog.items.form.done": "Hotovo",
+  "catalog.items.form.customPrice.description":
+    "Pokladna se při každém prodeji zeptá na cenu za jednotku.",
+  "catalog.items.form.customPrice.label": "Vlastní cena",
+  "catalog.items.form.customUnitQuantity.description":
+    "Pokladna se při každém prodeji zeptá na množství.",
+  "catalog.items.form.customUnitQuantity.label": "Vlastní množství",
   "catalog.items.form.description.invalid":
     "Popis je příliš dlouhý (max. 255 znaků).",
   "catalog.items.form.description.label": "Popis",
@@ -1117,6 +1123,8 @@ export const csSettings = {
     "Zadejte částku, kterou sleva odečte.",
   "catalog.items.form.price.invalid": "Zadejte platnou cenu.",
   "catalog.items.form.price.label": "Cena",
+  "catalog.items.form.price.missing":
+    "Zadejte cenu, nebo zapněte Vlastní cenu.",
   "catalog.items.form.price.signChange":
     "Ze slevy nejde udělat položku ani z položky slevu. Přidejte novou položku.",
   "catalog.items.form.price.withoutTaxRate":
@@ -1141,6 +1149,14 @@ export const csSettings = {
   "catalog.items.form.taxRate.none": "Bez daňové sazby",
   "catalog.items.form.title.create": "Přidat položku",
   "catalog.items.form.title.edit": "Upravit položku",
+  "catalog.items.form.unit.description": "Cena platí za jednu jednotku.",
+  "catalog.items.form.unit.label": "Jednotka",
+  "catalog.items.form.unitQuantity.description":
+    "Kolik přidá jedno klepnutí. Prázdné pole přidá 1.",
+  "catalog.items.form.unitQuantity.label": "Množství",
+  "catalog.items.form.unitQuantity.invalid":
+    "Zadejte celé kusy, u jiné jednotky nejvýš tři desetinná místa.",
+  "catalog.items.priceAtSale": "Cena při prodeji",
   "catalog.items.search": "Hledat položky...",
   "catalog.items.search.clear.aria": "Vymazat hledání",
   "catalog.items.title": "Položky",

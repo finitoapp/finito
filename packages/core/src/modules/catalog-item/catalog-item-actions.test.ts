@@ -25,6 +25,7 @@ import {
   Integer,
   NonEmptyString255,
   NonNegativeInteger,
+  PositiveNumber,
 } from "../shared/schema.ts"
 import {
   createTaxRate,
@@ -775,6 +776,46 @@ describe("catalog item pricing", () => {
 
     await expect(
       run(updateCatalogItem({ id, name: NonEmptyString255("Still water") }))
+    ).resolves.toEqual({ ok: true, value: id })
+  }, 15_000)
+})
+
+describe("catalog item sold by a unit", () => {
+  test("keeps its unit, quantity and switches, and refuses a quantity its unit cannot hold", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    await using run = testCreateRun(evoluTestDeps(evolu))
+    const cement = {
+      name: NonEmptyString255("Cement"),
+      currency: "CZK",
+      unitAmount: Integer(640),
+      unit: NonEmptyString255("KGM"),
+      unitQuantity: PositiveNumber(12.5),
+      customPrice: 1,
+      customUnitQuantity: 1,
+    } as const
+    const refused = { ok: false, error: { type: "UnitQuantityInvalid" } }
+
+    const id = await run.orThrow(createCatalogItemAtEnd(cement))
+
+    await expect
+      .poll(() => evolu.loadQuery(catalogItemByIdQuery(id)))
+      .toMatchObject([{ id, ...cement }])
+    await expect(
+      run(createCatalogItemAtEnd({ ...cement, unit: null }))
+    ).resolves.toEqual(refused)
+    await expect(run(updateCatalogItem({ id, unit: null }))).resolves.toEqual(
+      refused
+    )
+    await expect(
+      run(
+        updateCatalogItem({
+          id,
+          unit: null,
+          unitQuantity: PositiveNumber(12),
+          customUnitQuantity: null,
+        })
+      )
     ).resolves.toEqual({ ok: true, value: id })
   }, 15_000)
 })

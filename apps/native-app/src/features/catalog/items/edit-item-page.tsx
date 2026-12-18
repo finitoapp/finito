@@ -9,7 +9,7 @@ import {
   resolveCategoryChoice,
 } from "@payky/app-shared/catalog-category-choice"
 import {
-  createPriceCodec,
+  createOptionalPriceCodec,
   priceErrorKey,
   updateCatalogItemErrorKeys,
 } from "@payky/app-shared/catalog-item-form-schema"
@@ -86,6 +86,7 @@ import {
   ItemFormRow,
   ItemFormSection,
 } from "./item-form-layout.tsx"
+import { EditItemSaleFields } from "./item-sale-fields.tsx"
 import { ScanCodeButton } from "./scan-code-button.tsx"
 
 const taxRateCodec = optionalIdCodec<TaxRateId>()
@@ -167,7 +168,7 @@ function EditCatalogItemForm({ item }: { readonly item: CatalogItemRow }) {
   const discount = isDiscountPrice(item.unitAmount)
   // How many minor units the price means depends on the currency next to it.
   const priceCodec = useMemo(
-    () => createPriceCodec({ currency: item.currency, discount }),
+    () => createOptionalPriceCodec({ currency: item.currency, discount }),
     [item.currency, discount]
   )
 
@@ -304,11 +305,13 @@ function EditCatalogItemForm({ item }: { readonly item: CatalogItemRow }) {
                   // At rest as the locale writes it ("49,50"), its currency
                   // in the select beside it.
                   display={
-                    formatAmountParts(
-                      Number(z.encode(priceCodec, item.unitAmount)),
-                      item.currency,
-                      locale
-                    ).number
+                    item.unitAmount === null
+                      ? t("catalog.items.priceAtSale")
+                      : formatAmountParts(
+                          Number(z.encode(priceCodec, item.unitAmount)),
+                          item.currency,
+                          locale
+                        ).number
                   }
                   codec={priceCodec}
                   errorKey={priceErrorKey(discount)}
@@ -381,6 +384,7 @@ function EditCatalogItemForm({ item }: { readonly item: CatalogItemRow }) {
             </Field>
           )}
         </ItemFormRow>
+        <EditItemSaleFields item={item} onSave={saveItem} />
         <Field>
           <FieldLabel>{t("catalog.items.form.category.label")}</FieldLabel>
           <CategoryCombobox

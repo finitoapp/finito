@@ -7,6 +7,7 @@ import {
   selectAllForSplit,
   setSplitQuantity,
 } from "@payky/app-shared/split-selection"
+import { lineQuantity } from "@payky/app-shared/unit-labels"
 import {
   type OpenBillRow,
   openBillsQuery,
@@ -34,6 +35,7 @@ import {
 } from "@/components/ui/dialog.tsx"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group.tsx"
 import { useChangePulse } from "@/features/bill/use-change-pulse.ts"
+import { QuantityField } from "@/features/shared/quantity-field.tsx"
 import { useEvoluQuery } from "@/hooks/use-evolu-query.ts"
 import { useLocale } from "@/hooks/use-locale.ts"
 import { useTranslation } from "@/hooks/use-translation.ts"
@@ -316,6 +318,7 @@ function SplitBillRow({
   readonly onChange: (quantity: number) => void
 }) {
   const { t } = useTranslation()
+  const locale = useLocale()
   const quantityPulseControls = useChangePulse(quantity)
 
   return (
@@ -323,45 +326,56 @@ function SplitBillRow({
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">{summary.name}</p>
         <p className="text-xs text-muted-foreground">
-          {t("bill.split.availableCount", { value: summary.quantity })}
+          {t("bill.split.availableCount", {
+            value: lineQuantity(summary, t, locale),
+          })}
         </p>
       </div>
-      <div className="flex items-center gap-1 rounded-md bg-muted p-1">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="rounded-full"
-          disabled={quantity === 0}
-          aria-label={t("bill.split.decrease.aria", { name: summary.name })}
-          onClick={() => {
-            vibrateOnButtonPress()
-            onChange(quantity - 1)
-          }}
-        >
-          <MinusIcon />
-        </Button>
-        <motion.span
-          className="min-w-6 text-center text-sm font-semibold tabular-nums"
-          animate={quantityPulseControls}
-        >
-          {quantity}
-        </motion.span>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="rounded-full"
-          disabled={quantity >= summary.quantity}
-          aria-label={t("bill.split.increase.aria", { name: summary.name })}
-          onClick={() => {
-            vibrateOnButtonPress()
-            onChange(quantity + 1)
-          }}
-        >
-          <PlusIcon />
-        </Button>
-      </div>
+      {summary.unit === null ? (
+        <div className="flex items-center gap-1 rounded-md bg-muted p-1">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="rounded-full"
+            disabled={quantity === 0}
+            aria-label={t("bill.split.decrease.aria", { name: summary.name })}
+            onClick={() => {
+              vibrateOnButtonPress()
+              onChange(quantity - 1)
+            }}
+          >
+            <MinusIcon />
+          </Button>
+          <motion.span
+            className="min-w-6 text-center text-sm font-semibold tabular-nums"
+            animate={quantityPulseControls}
+          >
+            {quantity}
+          </motion.span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="rounded-full"
+            disabled={quantity >= summary.quantity}
+            aria-label={t("bill.split.increase.aria", { name: summary.name })}
+            onClick={() => {
+              vibrateOnButtonPress()
+              onChange(quantity + 1)
+            }}
+          >
+            <PlusIcon />
+          </Button>
+        </div>
+      ) : (
+        <QuantityField
+          label={t("quantity.field.aria", { name: summary.name })}
+          quantity={quantity}
+          unit={summary.unit}
+          onChange={onChange}
+        />
+      )}
     </div>
   )
 }

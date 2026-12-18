@@ -959,6 +959,7 @@ const paymentHistoryQuery = cacheQuery(
                 "item.description",
                 "item.currency",
                 "item.unitAmount",
+                "item.unit",
                 "item.taxRateId",
                 "item.createdAt",
                 "item.updatedAt",

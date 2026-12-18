@@ -36,12 +36,14 @@ import type { ItemRow } from "../item/item.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import { quotedAmountSats } from "../shared/claimed-amount.ts"
 import type { EvoluDep } from "../shared/evolu-deps.ts"
+import { roundQuantity } from "../shared/quantity.ts"
 import { getFirstOr } from "../shared/result.ts"
 import {
   type Currency,
   type FiatCurrency,
   type Integer,
   type NonNegativeInteger,
+  PositiveNumber,
   type TimestampMs,
   TimestampMsSchema,
 } from "../shared/schema.ts"
@@ -160,8 +162,6 @@ const createBillSplitSelectionStaleError = defineError(
   readonly summaryId: BillLineSummary["id"]
   readonly selectedQuantity: number
   readonly availableQuantity: number
-  readonly selectedTotalAmount: number
-  readonly availableTotalAmount: number
 }>()
 export type BillSplitSelectionStaleError = ReturnType<
   typeof createBillSplitSelectionStaleError
@@ -673,41 +673,17 @@ export const loadBillClosedAtIfCovered =
         TimestampMsSchema.decode(run.deps.date.now().getTime()),
     })
   }
-export interface SelectedLineTotals {
-  readonly quantity: number
-  readonly totalAmount: number
-}
-
-/**
- * Whether `selected` is part of `line`: no more of its quantity, and an
- * amount of the same sign, or zero, no larger in size — for a discount line
- * as much as for goods. A removal and a split's selection are judged alike.
- */
-const isWithinLine = (
-  selected: SelectedLineTotals,
-  line: SelectedLineTotals
-): boolean =>
-  selected.quantity <= line.quantity &&
-  (line.totalAmount < 0
-    ? selected.totalAmount <= 0 && selected.totalAmount >= line.totalAmount
-    : selected.totalAmount >= 0 && selected.totalAmount <= line.totalAmount)
-
 const createBillLineRemovalOutOfRangeError = defineError(
   "BillLineRemovalOutOfRange"
 )<{
   readonly billId: BillId
   readonly summaryId: BillLineSummary["id"]
   readonly quantity: number
-  readonly totalAmount: number
   readonly availableQuantity: number
-  readonly availableTotalAmount: number
 }>()
 /**
  * A removal that is not part of the line it takes from: the line is gone, or
- * the removal takes more of it than the bill holds, or carries the other
- * sign. A removal at a negative amount would raise the bill, and one larger
- * than a goods line would leave the line below zero, read as a discount
- * (catalog/0002) nobody added.
+ * the removal takes more of it than the bill holds.
  */
 export type BillLineRemovalOutOfRangeError = ReturnType<
   typeof createBillLineRemovalOutOfRangeError
@@ -716,9 +692,7 @@ export type BillLineRemovalOutOfRangeError = ReturnType<
 /**
  * Checks a removal from one line against the line as the bill holds it now
  * (`items` of the editing guard's snapshot): no more of its quantity than it
- * has, an amount of the same sign, or zero, and no larger in size
- * (`isWithinLine`, as a split's selection is judged). Reads only; the cart
- * write itself is `appendRemoveBillLine`'s.
+ * has. Reads only; the cart write itself is `appendRemoveBillLine`'s.
  */
 export const requireRemovalWithinLine = (
   billId: BillId,
@@ -726,24 +700,23 @@ export const requireRemovalWithinLine = (
   removal: {
     readonly summaryId: BillLineSummary["id"]
     readonly quantity: number
-    readonly totalAmount: number
   }
 ): Result<BillLineSummary, BillLineRemovalOutOfRangeError> => {
   const line = items.find((item) => item.id === removal.summaryId)
-  if (line === undefined || !isWithinLine(removal, line)) {
+  if (line === undefined || removal.quantity > line.quantity) {
     return err(
       createBillLineRemovalOutOfRangeError({
         billId,
         summaryId: removal.summaryId,
         quantity: removal.quantity,
-        totalAmount: removal.totalAmount,
         availableQuantity: line?.quantity ?? 0,
-        availableTotalAmount: line?.totalAmount ?? 0,
       })
     )
   }
   return ok(line)
 }
+
+export type SplitItem = Pick<BillLineSummary, "id" | "quantity">
 
 /**
  * Sums a split selection per line, keyed by `BillLineSummary["id"]` (stable
@@ -761,20 +734,12 @@ export const requireRemovalWithinLine = (
  * a line the source had once over meant 1000 on one bill before the split and
  * 3000 across two bills after it, reported as success.
  *
- * The amount is compared by size, its sign held to the line's: a discount
- * line's total is negative (catalog/0002), so moving one unit of a −200
- * discount selects −100, which is less than the line holds although it is the
- * larger number.
- *
  * Summing per id matters as much as the comparison: a caller may legitimately
  * pass the same line twice (two partial quantities of one line), and taking
  * only the last entry would both wave through an over-selection and misjudge
  * the emptiness check in `cancelSourceBillIfEmptied`.
  *
- * Deliberately an error rather than a clamp. Each selected line carries its
- * own `totalAmount`, and trimming a quantity gives no sound way to recompute
- * it — a net summary does not expose a unit price for manual amounts — so
- * "move as much as is there" cannot be answered exactly. Refusing leaves the
+ * Deliberately an error rather than a clamp. Refusing leaves the
  * money untouched and sends the operator back to a selection that reflects
  * the bill. Best-effort against concurrent writes, like every other guard
  * here; see docs/bill-payment-states.md.
@@ -782,37 +747,34 @@ export const requireRemovalWithinLine = (
 export const requireSelectionOnSourceBill = (
   sourceBillId: BillId,
   currentSummaries: ReadonlyArray<BillLineSummary>,
-  items: ReadonlyArray<BillLineSummary>
+  items: ReadonlyArray<SplitItem>
 ): Result<
-  ReadonlyMap<BillLineSummary["id"], SelectedLineTotals>,
+  ReadonlyMap<BillLineSummary["id"], PositiveNumber>,
   BillSplitSelectionStaleError
 > => {
-  const selectedById = new Map<BillLineSummary["id"], SelectedLineTotals>()
-  for (const item of items) {
-    const selected = selectedById.get(item.id)
-    selectedById.set(item.id, {
-      quantity: (selected?.quantity ?? 0) + item.quantity,
-      totalAmount: (selected?.totalAmount ?? 0) + item.totalAmount,
-    })
+  const selectedById = new Map<BillLineSummary["id"], PositiveNumber>()
+  for (const { id, quantity } of items) {
+    selectedById.set(
+      id,
+      PositiveNumber(roundQuantity((selectedById.get(id) ?? 0) + quantity))
+    )
   }
 
   const availableById = new Map(
     currentSummaries.map((summary) => [summary.id, summary])
   )
-  for (const [summaryId, selected] of selectedById) {
+  for (const [summaryId, selectedQuantity] of selectedById) {
     // A missing id covers more than "the line is gone": the id is derived
     // from the bill too, so a selection belonging to another bill, or to a
     // since-repriced item snapshot, lands here as well.
     const available = availableById.get(summaryId)
-    if (available === undefined || !isWithinLine(selected, available)) {
+    if (available === undefined || selectedQuantity > available.quantity) {
       return err(
         createBillSplitSelectionStaleError({
           billId: sourceBillId,
           summaryId,
-          selectedQuantity: selected.quantity,
+          selectedQuantity,
           availableQuantity: available?.quantity ?? 0,
-          selectedTotalAmount: selected.totalAmount,
-          availableTotalAmount: available?.totalAmount ?? 0,
         })
       )
     }

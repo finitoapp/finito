@@ -1,4 +1,4 @@
-import { err, ok, type Result } from "@evolu/common"
+import { err, ok, type Result, sqliteTrue } from "@evolu/common"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { NO_OPTION } from "@payky/app-shared/inline-edit-codecs"
 import type { CatalogItemNotFoundError } from "@payky/core/modules/catalog-item/catalog-item-actions"
@@ -16,10 +16,13 @@ import {
   type FiatCurrency,
   Integer,
   IntegerSchema,
+  type NonEmptyString255,
   NonEmptyString255Schema,
+  PositiveNumberSchema,
 } from "@payky/core/modules/shared/schema"
 import type { TaxRateId } from "@payky/core/modules/tax-rate/tax-rate-types"
 import { z } from "zod"
+import { readQuantity } from "./quantity-entry.ts"
 
 /**
  * A required catalog-item text field as the form holds it: whitespace
@@ -46,6 +49,8 @@ export const catalogItemPricingErrorKeys = {
   DiscountWithTaxRate: "catalog.items.form.price.discountWithTaxRate",
   CatalogItemPriceSignChange: "catalog.items.form.price.signChange",
   ItemWithoutTaxRate: "catalog.items.form.price.withoutTaxRate",
+  UnitQuantityInvalid: "catalog.items.form.unitQuantity.invalid",
+  ItemWithoutPrice: "catalog.items.form.price.missing",
 } satisfies Record<CatalogItemPricingError["type"], TranslationKey>
 
 /**
@@ -104,6 +109,22 @@ export interface CatalogItemFormContext {
   readonly legalEntity: Pick<LegalEntityRow, "vatPayer"> | undefined
   readonly asksForVatRates: boolean
   readonly discount: boolean
+  readonly unit?: NonEmptyString255 | null
+  readonly customPrice?: boolean
+}
+
+export interface ItemSaleInput {
+  readonly unit: NonEmptyString255 | null
+  readonly unitQuantity: string
+  readonly customPrice: boolean
+  readonly customUnitQuantity: boolean
+}
+
+export const newItemSale: ItemSaleInput = {
+  unit: null,
+  unitQuantity: "",
+  customPrice: false,
+  customUnitQuantity: false,
 }
 
 /**
@@ -152,8 +173,13 @@ const priceIssue = (input: string, refusal: PriceRefusal) => ({
  * one.
  */
 const createPriceSchema = (context: CatalogItemFormContext) =>
-  z.string().transform((value, ctx) => {
-    const price = readTypedPrice(context, value)
+  z.string().transform((value, ctx): Integer | null => {
+    const hasPriceSwitch =
+      context.customPrice !== undefined && !context.discount
+    const price =
+      hasPriceSwitch && value.trim() === ""
+        ? ok(null)
+        : readTypedPrice(context, value)
     if (!price.ok) {
       ctx.issues.push(priceIssue(value, price.error))
       return z.NEVER
@@ -161,10 +187,11 @@ const createPriceSchema = (context: CatalogItemFormContext) =>
 
     const pricing = validateCatalogItemPricing({
       unitAmount: price.value,
+      customPrice: context.customPrice === true ? sqliteTrue : null,
       taxRateId: formTaxRateId(context),
       vatPayer: isVatPayer(context.legalEntity),
       asksForVatRates: context.asksForVatRates,
-      originalUnitAmount: null,
+      originalUnitAmount: undefined,
     })
     if (!pricing.ok) {
       ctx.issues.push(priceIssue(value, pricing.error.type))
@@ -212,6 +239,19 @@ export const createPriceCodec = ({
       }).replace(/\.0+$/, ""),
   })
 
+export const createOptionalPriceCodec = (
+  context: Pick<CatalogItemFormContext, "currency" | "discount">
+) =>
+  z.codec(z.string(), IntegerSchema.nullable(), {
+    decode: (value) => {
+      if (value.trim() === "" && !context.discount) return null
+      const price = readTypedPrice(context, value)
+      return price.ok ? price.value : Number.NaN
+    },
+    encode: (value) =>
+      value === null ? "" : z.encode(createPriceCodec(context), Integer(value)),
+  })
+
 /**
  * The message an inline price field shows for text `createPriceCodec`
  * refuses, as the create form does (`readTypedPrice`): a discount's own
@@ -220,10 +260,23 @@ export const createPriceCodec = ({
 export const priceErrorKey = (discount: boolean): TranslationKey =>
   priceRefusalKeys[discount ? "DiscountAmount" : "Malformed"]
 
+export const createUnitQuantityCodec = (unit: NonEmptyString255 | null) =>
+  z.codec(z.string(), PositiveNumberSchema.nullable(), {
+    decode: (value) =>
+      value.trim() === ""
+        ? null
+        : (readQuantity(value, unit).quantity ?? Number.NaN),
+    encode: (value) => (value === null ? "" : String(value)),
+  })
+
 const createCatalogItemFormSchema = (context: CatalogItemFormContext) =>
   z.object({
     name: RequiredTextSchema,
     price: createPriceSchema(context),
+    unitQuantity: z
+      .string()
+      .default("")
+      .pipe(createUnitQuantityCodec(context.unit ?? null)),
     description: OptionalTextSchema,
     internalName: OptionalTextSchema,
     internalDescription: OptionalTextSchema,
@@ -254,6 +307,7 @@ type CatalogItemFormField = keyof CatalogItemFormFieldValues
 const catalogItemFieldErrorKeys = {
   name: "catalog.items.form.name.invalid",
   price: "catalog.items.form.price.invalid",
+  unitQuantity: "catalog.items.form.unitQuantity.invalid",
   description: "catalog.items.form.description.invalid",
   internalName: "catalog.items.form.internalName.invalid",
   internalDescription: "catalog.items.form.internalDescription.invalid",

@@ -16,10 +16,11 @@ import {
   refundErrorKeys,
   refundOptionMethodLabelKey,
   selectRefundMethod,
-  stepRefundQuantity,
+  setRefundQuantity,
   tipRefundErrorKeys,
   wholeRefundErrorKeys,
 } from "@payky/app-shared/refund-form"
+import { lineQuantity } from "@payky/app-shared/unit-labels"
 import { useNow } from "@payky/app-shared/use-now"
 import { cardSwitchioClosuresOfDeviceSinceQuery } from "@payky/core/modules/card-switchio-closure/card-switchio-closure-queries"
 import type { DeviceId } from "@payky/core/modules/device/device-types"
@@ -105,6 +106,7 @@ import { useToast } from "../../hooks/use-toast.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
 import { edge, fontSize, fontWeight } from "../../theme/tokens.ts"
+import { QuantityField } from "../shared/quantity-field.tsx"
 import { DetailScreen } from "./detail-parts.tsx"
 import { PaymentDetailSkeleton } from "./payment-detail-page.tsx"
 import { QerkoKeyRejected, useQerkoRefundPoll } from "./payment-refunds.tsx"
@@ -661,9 +663,9 @@ function RefundForm({
                     refundable={refundable}
                     quantity={quantities[refundable.line.id] ?? 0}
                     disabled={busy}
-                    onStep={(direction) =>
+                    onChange={(quantity) =>
                       setQuantities(
-                        stepRefundQuantity(quantities, refundable, direction)
+                        setRefundQuantity(quantities, refundable, quantity)
                       )
                     }
                   />
@@ -928,15 +930,16 @@ function RefundItemRow({
   refundable,
   quantity,
   disabled,
-  onStep,
+  onChange,
 }: {
   readonly refundable: RefundableLine<RefundablePaymentLine>
   readonly quantity: number
   readonly disabled: boolean
-  readonly onStep: (step: 1 | -1) => void
+  readonly onChange: (quantity: number) => void
 }) {
   const { t } = useTranslation()
-  const { name } = refundable.line
+  const locale = useLocale()
+  const { name, unit } = refundable.line
 
   return (
     <XStack
@@ -963,38 +966,52 @@ function RefundItemRow({
           color="muted-foreground"
         >
           {t("refund.dialog.items.available", {
-            quantity: String(refundable.remainingQuantity),
+            quantity: lineQuantity(
+              { quantity: refundable.remainingQuantity, unit },
+              t,
+              locale
+            ),
           })}
         </Text>
       </YStack>
-      <XStack items="center" gap={8}>
-        <Button
-          variant="outline"
-          size="icon-lg"
-          iconStart={Minus}
-          aria-label={t("refund.dialog.items.decrease", { name })}
-          disabled={disabled || quantity === 0}
-          onPress={() => onStep(-1)}
+      {unit === null ? (
+        <XStack items="center" gap={8}>
+          <Button
+            variant="outline"
+            size="icon-lg"
+            iconStart={Minus}
+            aria-label={t("refund.dialog.items.decrease", { name })}
+            disabled={disabled || quantity === 0}
+            onPress={() => onChange(quantity - 1)}
+          />
+          <Text
+            w={32}
+            text="center"
+            fontSize={fontSize.sm}
+            lineHeight={fontSize.sm}
+            fontWeight={fontWeight.semibold}
+            fontVariant={["tabular-nums"]}
+          >
+            {quantity}
+          </Text>
+          <Button
+            variant="outline"
+            size="icon-lg"
+            iconStart={Plus}
+            aria-label={t("refund.dialog.items.increase", { name })}
+            disabled={disabled || quantity >= refundable.remainingQuantity}
+            onPress={() => onChange(quantity + 1)}
+          />
+        </XStack>
+      ) : (
+        <QuantityField
+          label={t("quantity.field.aria", { name })}
+          quantity={quantity}
+          unit={unit}
+          disabled={disabled}
+          onChange={onChange}
         />
-        <Text
-          w={32}
-          text="center"
-          fontSize={fontSize.sm}
-          lineHeight={fontSize.sm}
-          fontWeight={fontWeight.semibold}
-          fontVariant={["tabular-nums"]}
-        >
-          {quantity}
-        </Text>
-        <Button
-          variant="outline"
-          size="icon-lg"
-          iconStart={Plus}
-          aria-label={t("refund.dialog.items.increase", { name })}
-          disabled={disabled || quantity >= refundable.remainingQuantity}
-          onPress={() => onStep(1)}
-        />
-      </XStack>
+      )}
     </XStack>
   )
 }

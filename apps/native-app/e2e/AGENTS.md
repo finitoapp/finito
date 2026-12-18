@@ -70,7 +70,8 @@ assertions.
   (`add-table` with `AREA` adds it from that area's "Add table to" row);
   (`add-catalog-item` goes through the full form, which `open-item-form`
   opens from the catalog editor's header menu, `DISCOUNT: "true"` with its
-  switch on; there is no `add-category`: a category is typed in the
+  switch on, `UNIT`, `UNIT_QUANTITY`, `CUSTOM_PRICE` and `CUSTOM_QUANTITY` as
+  web's; there is no `add-category`: a category is typed in the
   editor's "New category" or on the item, catalog/0010, catalog/0004);
   `pick-category` (`CATEGORY`) is web's `pickCategory`,
   picking or adding a category in an item form's combobox (catalog/0004);
