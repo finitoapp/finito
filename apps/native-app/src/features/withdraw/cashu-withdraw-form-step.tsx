@@ -89,7 +89,7 @@ export function CashuWithdrawFormStep({
         return null
       }}
       beforeDestination={
-        funded.length <= 1 ? null : (
+        funded.length === 1 ? null : (
           <Field>
             <FieldLabel>{t("withdraw.cashu.mint")}</FieldLabel>
             {funded.length === 0 ? (
