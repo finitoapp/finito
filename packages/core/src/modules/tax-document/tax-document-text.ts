@@ -236,7 +236,8 @@ const recapRowText = (row: DocumentRecapRow): DocumentTextRecapRow => {
   }
 }
 
-const amountsAboveZero = (
+/** The rows whose amount is not zero: a rounding down is below it. */
+const nonZeroAmounts = (
   rows: ReadonlyArray<{ readonly label: string; readonly amount: number }>
 ): ReadonlyArray<DocumentTextRow> =>
   rows
@@ -273,7 +274,7 @@ const saleText = (document: SaleDocumentContent): KindText => ({
   partOfPayment: null,
   total: { label: "Celkem", value: crowns(document.goodsTotal) },
   belowTotal: [
-    ...amountsAboveZero([
+    ...nonZeroAmounts([
       { label: "Zaokrouhlení", amount: document.rounding },
       { label: "Spropitné", amount: document.tip },
       { label: "Přeplatek", amount: document.overpayment },
