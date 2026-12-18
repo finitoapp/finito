@@ -1,4 +1,5 @@
 import {
+  booleanToSqliteBoolean,
   createIdFromString,
   type DeleteDatabaseError,
   evoluJsonArrayFrom,
@@ -613,7 +614,7 @@ export function setServiceProxyEnabled(
     "deviceSettings",
     {
       id: deviceSettingsId,
-      serviceProxyEnabled: enabled ? sqliteTrue : sqliteFalse,
+      serviceProxyEnabled: booleanToSqliteBoolean(enabled),
     },
     options
   )
