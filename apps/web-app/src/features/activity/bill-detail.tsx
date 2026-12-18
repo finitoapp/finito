@@ -250,7 +250,14 @@ function BillDetailContent({ billId }: { readonly billId: BillId }) {
             </>
           ) : null}
 
-          {coverage === "paid" ? null : (
+          {/* An open bill nothing was paid on yet, or a discarded cart, is
+              "underpaid" by `deriveBillCoverage`'s definition without
+              anything being wrong: it is warned of once money came in, or
+              when the bill was closed anyway, as the bill history flags it. */}
+          {coverage === "paid" ||
+          (coverage === "underpaid" &&
+            claimedSum === 0 &&
+            billStatus.status !== "closed") ? null : (
             <>
               <Separator />
               <BillCoverageWarning
