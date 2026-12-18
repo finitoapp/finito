@@ -314,6 +314,13 @@ function TipPresetField({
         onChange={(event) => {
           onInputChange(event.currentTarget.value)
         }}
+        onKeyDown={(event) => {
+          // Enter adds the preset, as on Finito, instead of submitting the
+          // form without it.
+          if (event.key !== "Enter") return
+          event.preventDefault()
+          onAdd()
+        }}
       />
       <Button
         type="button"
