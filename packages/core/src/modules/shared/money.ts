@@ -170,6 +170,10 @@ export const signedDecimalAmountToMinorUnits = ({
   return Integer(isNegative && amount !== 0 ? -amount : amount)
 }
 
+/** The total of `amounts`, such as minor units or quantities; 0 for none. */
+export const sum = (amounts: ReadonlyArray<number>): number =>
+  amounts.reduce((total, amount) => total + amount, 0)
+
 /**
  * A computed amount, such as a price times a fractional quantity or a line's
  * total over its quantity, to the nearest minor unit, a half rounded away from
