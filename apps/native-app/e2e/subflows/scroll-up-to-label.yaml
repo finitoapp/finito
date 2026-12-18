@@ -1,0 +1,21 @@
+# scroll-to-label, upwards: for a control above what the flow read last, the
+# header that scrolls away included.
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      platform: Web
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: ${output.re(LABEL)}
+          direction: UP
+          centerElement: true
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - scrollUntilVisible:
+          element: ${output.re(LABEL)}
+          direction: UP
+          centerElement: true

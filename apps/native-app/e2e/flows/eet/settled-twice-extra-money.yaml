@@ -31,30 +31,29 @@ tags: [eet]
 - runFlow:
     file: ../../subflows/eet-mock.yaml
     env:
-      PATH: /__mock/eet/expect?count=2
-# The payment detail shows the sale and the extra money sale, both confirmed.
+      PATH: /__mock/eet/expect?count=1
+# Extra money gets no sale of its own (eet/0020): the payment detail shows
+# the one sale, confirmed.
 - runFlow:
     file: ../../subflows/goto.yaml
     env:
       ROUTE: activity/${output.paymentId}
       TEXT: '${output.tv("paymentDetail.number", { number: "(\\d{6}-)?([A-Z]+-)?\\d+" })}'
-# Confirmed sales draw no card of their own, only the timeline's events; the
-# mock above already counted both sales.
+# A confirmed sale draws no card of its own, only the timeline's event.
 - scrollUntilVisible:
     element: ${output.t["paymentDetail.history.eetConfirmed"]}
-    # The extra sale can take longer than the default 20 s to confirm under
-    # parallel runs.
+    # It can take longer than the default 20 s to confirm under parallel runs.
     timeout: 45000
 - assertNotVisible: ${output.t["eet.status.pending"]}
 # The refund offers the extra money and reverses only it.
 - runFlow:
-    file: ../../subflows/scroll-to-label.yaml
+    file: ../../subflows/scroll-up-to-label.yaml
     env:
-      LABEL: ${output.t["paymentDetail.refunds.action"]}
+      LABEL: ${output.t["paymentDetail.collision.refund"]}
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:
-      LABEL: ${output.t["paymentDetail.refunds.action"]}
+      LABEL: ${output.t["paymentDetail.collision.refund"]}
 - extendedWaitUntil:
     visible: ${output.t["refund.page.choice.part"]}
     timeout: 10000
@@ -80,11 +79,11 @@ tags: [eet]
 - runFlow:
     file: ../../subflows/eet-mock.yaml
     env:
-      PATH: /__mock/eet/expect?count=3&lastNegates=1
+      PATH: /__mock/eet/expect?amounts=6.00,-5.90
 - runFlow:
     file: ../../subflows/assert-label.yaml
     env:
-      LABEL: ${output.t["paymentDetail.refunds.action"]}
+      LABEL: ${output.t["paymentDetail.collision.refund"]}
 # The history shows the payment partly refunded.
 - runFlow:
     file: ../../subflows/goto.yaml

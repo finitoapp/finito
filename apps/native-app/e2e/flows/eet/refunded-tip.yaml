@@ -43,11 +43,16 @@ tags: [eet]
 - extendedWaitUntil:
     visible: ${output.t["refund.tipCreated"]}
     timeout: 15000
+- extendedWaitUntil:
+    notVisible: ${output.t["refund.tipCreated"]}
+    timeout: 20000
 - runFlow:
     file: ../../subflows/eet-mock.yaml
     env:
       PATH: /__mock/eet/expect?amounts=7.00,-1.00
-- assertVisible: '${output.re(output.t["paymentDetail.refunds.tip"])} · .*'
+- scrollUntilVisible:
+    element: '${output.re(output.t["activity.links.refundRow"]).replace("\\{amount\\}", "CZK.1")}'
+    centerElement: true
 # The tip is refunded once: the screen no longer offers it.
 - runFlow:
     file: ../../subflows/tap-label.yaml
@@ -102,6 +107,9 @@ tags: [eet]
 - extendedWaitUntil:
     visible: ${output.t["refund.tipCreated"]}
     timeout: 15000
+- extendedWaitUntil:
+    notVisible: ${output.t["refund.tipCreated"]}
+    timeout: 20000
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:

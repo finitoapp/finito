@@ -53,7 +53,9 @@ assertions.
 - Subflows (env in brackets) replace web's `support/` helpers:
   `goto` (`ROUTE`, `TEXT`) is `gotoPage`; `e2e-action` (`ACTION`, `QUERY`)
   runs a bridge action and waits for `E2E OK`; `complete-onboarding` is
-  `completeOnboarding` through the real UI; `scroll-to-label` (`LABEL`/`PATTERN`) scrolls to what `tap-label` taps; `tap-label` (`LABEL`) taps a
+  `completeOnboarding` through the real UI; `scroll-to-label` (`LABEL`/`PATTERN`) scrolls to what `tap-label` taps,
+  `center-label` (`LABEL`) to the middle, clear of a fixed footer, and
+  `scroll-up-to-label` (`LABEL`) upwards; `tap-label` (`LABEL`) taps a
   kit Button or icon button by its label (or a regex `PATTERN`, "Bill #\\d+");
   `tap-input`, `clear-input`,
   `fill-input` (`LABEL`, `VALUE`) work an input by its field label
@@ -130,7 +132,8 @@ assertions.
   production before every flow's sales); `enable-eet` is
   `enableEetWithGeneratedCertificate` on Finito's EET page (eet/0025): the
   number 24 typed in its row, the certificate from this phone, every payment
-  reported, and the switch; `open-eet-certificate` opens the certificate's
+  reported, production open since 2020 (eet/0018, `setUpDocuments`
+  `eetPolicy`), and the switch; `open-eet-certificate` opens the certificate's
   screen from the page's Certificate row, `import-eet-certificate`
   (`PASSWORD`) is `importEetCertificate` there; `open-eet-advanced` opens the
   EET page's Advanced screen, and `select-eet-sandbox`

@@ -7,6 +7,11 @@
 appId: ${APP_ID}
 ---
 - runFlow:
+    file: e2e-action.yaml
+    env:
+      ACTION: setUpDocuments
+      QUERY: vatPayer=false&switchOn=true&eetPolicy=always
+- runFlow:
     file: goto.yaml
     env:
       ROUTE: settings/eet

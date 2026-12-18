@@ -1,0 +1,19 @@
+# scroll-to-label, but to the middle of the screen: for a control to tap on a
+# page whose fixed footer covers the last one in view.
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      platform: Web
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: ${output.re(LABEL)}
+          centerElement: true
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - scrollUntilVisible:
+          element: ${output.re(LABEL)}
+          centerElement: true
