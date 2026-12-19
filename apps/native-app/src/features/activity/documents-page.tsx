@@ -26,7 +26,7 @@ import ChevronRight from "lucide-react-native/icons/chevron-right"
 import Download from "lucide-react-native/icons/download"
 import FileMinus from "lucide-react-native/icons/file-minus"
 import FileText from "lucide-react-native/icons/file-text"
-import { Suspense, useDeferredValue, useState } from "react"
+import { type ReactElement, Suspense, useDeferredValue, useState } from "react"
 import { Text, View, XStack, YStack } from "tamagui"
 import { Button } from "../../components/ui/button.tsx"
 import { Icon } from "../../components/ui/icon.tsx"
@@ -49,6 +49,11 @@ import {
   type ActivityRowData,
 } from "./activity-parts.tsx"
 import { monthExportDays } from "./closing-view.ts"
+import {
+  useDaySummaryGroups,
+  useDaySummaryTableColumns,
+  useDocumentsDaySummary,
+} from "./documents-day-summary.tsx"
 import { AccountantExportDialog } from "./export-dialog.tsx"
 
 /** Where a document's detail opens: under Accounting's Documents tab. */
@@ -126,6 +131,7 @@ function Documents() {
   const params = useLocalSearchParams<{ month?: string; kind?: string }>()
   const month = monthOf(params.month)
   const correctiveOnly = params.kind === "corrective"
+  const summaryShown = params.kind === "summary"
   const { marks } = useDocumentsOverview()
   const waiting = [...marks.values()].filter(
     (mark) => mark === "waits" || mark === "undecided"
@@ -249,114 +255,161 @@ function Documents() {
   const moveMonth = (by: number) =>
     router.setParams({ month: format(addMonths(month, by), "yyyy-MM") })
 
-  return (
+  const header = (
+    <YStack gap={12}>
+      {/* Wraps on a phone, the month and its arrows kept together, so
+              the export stays on screen rather than past a sideways scroll. */}
+      <XStack flexWrap="wrap" items="center" gap={8}>
+        <XStack items="center" gap={8}>
+          <Button
+            variant="outline"
+            size="icon"
+            iconStart={ChevronLeft}
+            aria-label={t("activity.documents.previousMonth")}
+            onPress={() => moveMonth(-1)}
+          />
+          <Text
+            fontSize={fontSize.sm}
+            lineHeight={fontSize.sm}
+            fontWeight={fontWeight.semibold}
+            minW={120}
+            text="center"
+          >
+            {new Intl.DateTimeFormat(locale, {
+              month: "long",
+              year: "numeric",
+            }).format(month)}
+          </Text>
+          <Button
+            variant="outline"
+            size="icon"
+            iconStart={ChevronRight}
+            aria-label={t("activity.documents.nextMonth")}
+            onPress={() => moveMonth(1)}
+          />
+        </XStack>
+        <ToggleGroup
+          value={
+            summaryShown ? "summary" : correctiveOnly ? "corrective" : "all"
+          }
+          onValueChange={(next) =>
+            router.setParams({
+              kind:
+                next === "corrective" || next === "summary" ? next : undefined,
+            })
+          }
+          variant="outline"
+        >
+          <ToggleGroupItem value="all" px={12}>
+            {t("activity.documents.filter.all")}
+          </ToggleGroupItem>
+          <ToggleGroupItem value="corrective" px={12}>
+            {t("activity.documents.filter.corrective")}
+          </ToggleGroupItem>
+          <ToggleGroupItem value="summary" px={12}>
+            {t("activity.documents.filter.summary")}
+          </ToggleGroupItem>
+        </ToggleGroup>
+        {waiting === 0 ? null : (
+          <Button
+            variant="outline"
+            label={t("activity.documents.undecided", { count: waiting })}
+            onPress={() =>
+              showMenuRoot({
+                pathname: "/activity",
+                params: { filter: "missingDocument" },
+              })
+            }
+          />
+        )}
+        <View flex={1} />
+        <MonthExport month={month} />
+      </XStack>
+      {all.length === 0 ? null : (
+        <XStack flexWrap="wrap" gap={8}>
+          {vat.rates.map((rate) => (
+            <SummaryCard
+              key={rate.ratePercentage}
+              label={t("activity.documents.vat.base", {
+                rate: taxRatePercentageToDecimalString(rate.ratePercentage),
+              })}
+              value={money(rate.base)}
+              note={t("activity.documents.vat.tax", {
+                amount: money(rate.tax),
+              })}
+            />
+          ))}
+          {vat.outside === 0 ? null : (
+            <SummaryCard
+              label={t("activity.documents.vat.outside")}
+              value={money(vat.outside)}
+              note={t("activity.documents.vat.outsideNote")}
+            />
+          )}
+          <SummaryCard
+            label={t("activity.documents.series.title")}
+            value={series
+              .map(
+                (range) =>
+                  `${range.label}: ${sixDigits(range.first)}–${sixDigits(range.last)}`
+              )
+              .join("\n")}
+            note={
+              gaps === 0
+                ? t("activity.documents.series.continuous")
+                : t("activity.documents.series.gaps", { count: gaps })
+            }
+            warning={gaps > 0}
+          />
+        </XStack>
+      )}
+      {summaryShown ? (
+        <Text
+          fontSize={fontSize.xs}
+          lineHeight={fontSize.sm}
+          color="muted-foreground"
+        >
+          {t("activity.documents.summary.note")}
+        </Text>
+      ) : null}
+    </YStack>
+  )
+
+  return summaryShown ? (
+    <DaySummaryList month={month} header={header} />
+  ) : (
     <ActivityList
       groups={groups}
       columns={columns}
-      header={
-        <YStack gap={12}>
-          {/* Wraps on a phone, the month and its arrows kept together, so
-              the export stays on screen rather than past a sideways scroll. */}
-          <XStack flexWrap="wrap" items="center" gap={8}>
-            <XStack items="center" gap={8}>
-              <Button
-                variant="outline"
-                size="icon"
-                iconStart={ChevronLeft}
-                aria-label={t("activity.documents.previousMonth")}
-                onPress={() => moveMonth(-1)}
-              />
-              <Text
-                fontSize={fontSize.sm}
-                lineHeight={fontSize.sm}
-                fontWeight={fontWeight.semibold}
-                minW={120}
-                text="center"
-              >
-                {new Intl.DateTimeFormat(locale, {
-                  month: "long",
-                  year: "numeric",
-                }).format(month)}
-              </Text>
-              <Button
-                variant="outline"
-                size="icon"
-                iconStart={ChevronRight}
-                aria-label={t("activity.documents.nextMonth")}
-                onPress={() => moveMonth(1)}
-              />
-            </XStack>
-            <ToggleGroup
-              value={correctiveOnly ? "corrective" : "all"}
-              onValueChange={(next) =>
-                router.setParams({
-                  kind: next === "corrective" ? next : undefined,
-                })
-              }
-              variant="outline"
-            >
-              <ToggleGroupItem value="all" px={12}>
-                {t("activity.documents.filter.all")}
-              </ToggleGroupItem>
-              <ToggleGroupItem value="corrective" px={12}>
-                {t("activity.documents.filter.corrective")}
-              </ToggleGroupItem>
-            </ToggleGroup>
-            {waiting === 0 ? null : (
-              <Button
-                variant="outline"
-                label={t("activity.documents.undecided", { count: waiting })}
-                onPress={() =>
-                  showMenuRoot({
-                    pathname: "/activity",
-                    params: { filter: "missingDocument" },
-                  })
-                }
-              />
-            )}
-            <View flex={1} />
-            <MonthExport month={month} />
-          </XStack>
-          {all.length === 0 ? null : (
-            <XStack flexWrap="wrap" gap={8}>
-              {vat.rates.map((rate) => (
-                <SummaryCard
-                  key={rate.ratePercentage}
-                  label={t("activity.documents.vat.base", {
-                    rate: taxRatePercentageToDecimalString(rate.ratePercentage),
-                  })}
-                  value={money(rate.base)}
-                  note={t("activity.documents.vat.tax", {
-                    amount: money(rate.tax),
-                  })}
-                />
-              ))}
-              {vat.outside === 0 ? null : (
-                <SummaryCard
-                  label={t("activity.documents.vat.outside")}
-                  value={money(vat.outside)}
-                  note={t("activity.documents.vat.outsideNote")}
-                />
-              )}
-              <SummaryCard
-                label={t("activity.documents.series.title")}
-                value={series
-                  .map(
-                    (range) =>
-                      `${range.label}: ${sixDigits(range.first)}–${sixDigits(range.last)}`
-                  )
-                  .join("\n")}
-                note={
-                  gaps === 0
-                    ? t("activity.documents.series.continuous")
-                    : t("activity.documents.series.gaps", { count: gaps })
-                }
-                warning={gaps > 0}
-              />
-            </XStack>
-          )}
-        </YStack>
-      }
+      header={header}
+      emptyListTitle={t("accounting.tabs.documents")}
+      emptyTitle={t("activity.documents.empty.title")}
+      emptyDescription={t("activity.documents.empty.description")}
+      hasMore={false}
+      isPending={false}
+      loadMore={() => {}}
+    />
+  )
+}
+
+/**
+ * The month's documents summed by day (closing/0020), under the same
+ * header as the list: the days `doklady-souhrn-….csv` writes for the month.
+ */
+function DaySummaryList({
+  month,
+  header,
+}: {
+  readonly month: Date
+  readonly header: ReactElement
+}) {
+  const { t } = useTranslation()
+  const { days, columns } = useDocumentsDaySummary(month)
+  return (
+    <ActivityList
+      groups={useDaySummaryGroups(days, columns)}
+      columns={useDaySummaryTableColumns(columns)}
+      header={header}
       emptyListTitle={t("accounting.tabs.documents")}
       emptyTitle={t("activity.documents.empty.title")}
       emptyDescription={t("activity.documents.empty.description")}

@@ -8,10 +8,13 @@ import type {
 } from "../tax-document/tax-document-types.ts"
 import {
   type DocumentBusinessActivities,
+  describeSummaryRow,
   type ExportedDocument,
   formatDocumentsCsv,
   splitByWeights,
+  summarizeDocuments,
 } from "./closing-csv.ts"
+import { daySummaryColumns, summarizeByDay } from "./closing-day-summary.ts"
 
 /** The rows of a CSV whose fields hold no `;`, by header. */
 const table = (csv: string): ReadonlyArray<Record<string, string>> => {
@@ -1002,5 +1005,227 @@ describe("formatDocumentsCsv summed for booking (closing/0019)", () => {
         )[0] ?? {}
       ).filter((name) => /^(Základ|DPH |Osvobozeno)/.test(name))
     ).toEqual([])
+  })
+})
+
+describe("summarizeByDay (closing/0020)", () => {
+  const replacedReceipt = exported("document-50", {
+    ...simplified({
+      number: "2026-A-000051",
+      issuedOn: "2026-06-04",
+      paymentMethod: "card",
+      recap: [rate21(20_000, 16_529)],
+    }),
+    kind: "receiptWithoutBuyer",
+    suppliedOn: "2026-05-31",
+  })
+  const documents: ReadonlyArray<ExportedDocument> = [
+    exported(
+      "document-51",
+      simplified({
+        number: "2026-A-000052",
+        recap: [rate21(10_000, 8_264), rate12(5_000, 4_464)],
+        tip: 1_000,
+      })
+    ),
+    exported(
+      "document-52",
+      simplified({
+        number: "2026-A-000053",
+        paymentMethod: "card",
+        recap: [
+          rate21(10_000, 8_264),
+          // An exempt supply (closing/0019).
+          {
+            ratePercentage: 0,
+            rateName: "Osvobozeno",
+            base: 2_000,
+            tax: 0,
+            total: 2_000,
+          },
+        ],
+      })
+    ),
+    exported("document-53", receiptOf([line("item-espresso", null, 4_000)])),
+    // The same day in another currency: a document is in CZK only today,
+    // but the summary must never sum two currencies (closing/0020).
+    exported("document-58", {
+      ...simplified({
+        number: "2026-A-000054",
+        paymentMethod: "card",
+        recap: [rate21(1_000, 826)],
+      }),
+      currency: "EUR" as SaleDocumentContent["currency"],
+    }),
+    // An invoice, issued a day after its supply.
+    exported("document-54", { ...saleDocument, suppliedOn: "2026-06-04" }),
+    exported("document-55", correctiveDocument),
+    exported("document-56", {
+      ...correctiveDocument,
+      number: "2026-000057",
+      buyer: saleDocument.buyer,
+    }),
+    // A receipt of the month before, replaced by a tax document now.
+    {
+      ...exported("document-57", {
+        ...saleDocument,
+        buyer: saleDocument.buyer,
+        number: "2026-000058",
+        issuedOn: "2026-06-05",
+        suppliedOn: "2026-05-31",
+        replacedNumber: "2026-A-000051",
+        recap: [rate21(20_000, 16_529)],
+        goodsTotal: 20_000,
+        tip: 0,
+        paid: 20_000,
+        paymentMethod: "card",
+      }),
+      replaced: replacedReceipt,
+    },
+  ]
+  const accountRates = [2100, 1500, 1200, 0]
+  const minor = (value: string) =>
+    value === "" ? 0 : Math.round(Number(value.replace(",", ".")) * 100)
+
+  test.each([
+    ["without business activities", null],
+    ["by business activity", businessActivities()],
+  ])(
+    "adds up, day by day, to the export's summary %s, which is written from the same rows",
+    (_, activities) => {
+      const csv = table(
+        formatDocumentsCsv(documents, activities, "summary", accountRates)
+      )
+      const days = summarizeByDay(
+        summarizeDocuments(documents, activities).map(describeSummaryRow),
+        "2026-06-01"
+      )
+      const columns = daySummaryColumns(days, accountRates)
+
+      expect(columns.rates).toEqual([2100, 1500, 1200])
+      expect(columns.exempt).toBe(true)
+      const percent = (rate: number) => `${rate / 100} %`
+
+      expect(
+        days.map(({ day, currency }) => `${day} ${currency}`).toSorted()
+      ).toEqual(
+        [
+          ...new Set(csv.map((row) => `${row["Den plnění"]} ${row.Měna}`)),
+        ].toSorted()
+      )
+      for (const day of days) {
+        const rows = csv.filter(
+          (row) => row["Den plnění"] === day.day && row.Měna === day.currency
+        )
+        const csvSum = (column: string) =>
+          rows.reduce((total, row) => total + minor(row[column] ?? ""), 0)
+        const facts = [...day.takings, ...day.invoices]
+        const factSum = (amount: (fact: (typeof facts)[number]) => number) =>
+          facts.reduce((total, fact) => total + amount(fact), 0)
+
+        expect(facts).toHaveLength(rows.length)
+        expect(day.takingsCount + day.invoiceCount).toBe(
+          csvSum("Počet dokladů") / 100
+        )
+        for (const rate of columns.rates) {
+          expect(factSum((fact) => fact.rates.get(rate)?.base ?? 0)).toBe(
+            csvSum(`Základ ${percent(rate)}`)
+          )
+          expect(factSum((fact) => fact.rates.get(rate)?.tax ?? 0)).toBe(
+            csvSum(`DPH ${percent(rate)}`)
+          )
+        }
+        expect(factSum((fact) => fact.rates.get(0)?.total ?? 0)).toBe(
+          csvSum("Osvobozeno")
+        )
+        expect(factSum((fact) => fact.rates.get(null)?.total ?? 0)).toBe(
+          csvSum("Bez DPH")
+        )
+        expect(factSum(({ tip }) => tip)).toBe(csvSum("Spropitné"))
+        expect(factSum(({ rounding }) => rounding)).toBe(csvSum("Zaokrouhlení"))
+        expect(factSum(({ overpayment }) => overpayment)).toBe(
+          csvSum("Přeplatek")
+        )
+        expect(factSum(({ total }) => total)).toBe(csvSum("Celkem"))
+        expect(
+          day.byMethod.reduce(
+            (total, { total: methodTotal }) => total + methodTotal,
+            0
+          )
+        ).toBe(csvSum("Celkem"))
+      }
+    }
+  )
+
+  test("splits a day into its takings and the documents naming a buyer, each currency apart, the newest day first, a supply before the period earlier", () => {
+    const days = summarizeByDay(
+      summarizeDocuments(documents, null).map(describeSummaryRow),
+      "2026-06-01"
+    )
+
+    expect(
+      days.map((day) => [
+        day.day,
+        day.currency,
+        day.earlier,
+        day.takings.map(({ kind, numbers }) => `${kind} ${numbers}`),
+        day.invoices.map(({ kind, numbers }) => `${kind} ${numbers}`),
+        day.takingsSums.total,
+        day.byMethod,
+      ])
+    ).toEqual([
+      [
+        "2026-06-06",
+        "CZK",
+        false,
+        ["correctiveTaxDocument 2026-000011"],
+        ["correctiveTaxDocument 2026-000057"],
+        -12_100,
+        [{ method: "cash", total: -24_200 }],
+      ],
+      [
+        "2026-06-05",
+        "CZK",
+        false,
+        [
+          "receipt 2026-000010",
+          "simplifiedTaxDocument 2026-A-000052",
+          "simplifiedTaxDocument 2026-A-000053",
+        ],
+        [],
+        32_000,
+        [
+          { method: "cash", total: 20_000 },
+          { method: "card", total: 12_000 },
+        ],
+      ],
+      [
+        "2026-06-05",
+        "EUR",
+        false,
+        ["simplifiedTaxDocument 2026-A-000054"],
+        [],
+        1_000,
+        [{ method: "card", total: 1_000 }],
+      ],
+      [
+        "2026-06-04",
+        "CZK",
+        false,
+        [],
+        ["fullTaxDocument 2026-000010"],
+        0,
+        [{ method: "transfer", total: 1_327_000 }],
+      ],
+      [
+        "2026-05-31",
+        "CZK",
+        true,
+        ["takenBack 2026-A-000051 nahrazen 2026-000058"],
+        ["fullTaxDocument 2026-000058"],
+        -20_000,
+        [{ method: "card", total: 0 }],
+      ],
+    ])
   })
 })

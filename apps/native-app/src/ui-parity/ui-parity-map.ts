@@ -2724,8 +2724,21 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     allowedDifferences: {
       Button:
         "the month's arrows, the payments still waiting for a document, opening the payments filtered to them, and the export for the accountant (navigation/0020)",
-      ToggleGroup: "all documents or only the corrective ones",
-      ToggleGroupItem: "all documents or only the corrective ones",
+      ToggleGroup:
+        "all documents, only the corrective ones, or the export's summary by day (closing/0020)",
+      ToggleGroupItem:
+        "all documents, only the corrective ones, or the export's summary by day (closing/0020)",
+    },
+  },
+  {
+    native: "src/features/activity/documents-day-summary.tsx",
+    web: [],
+    note: "Finito only: Documents' summary by day (closing/0020), the accountant export's summary of the month split by day of supply.",
+    status: "matched",
+    allowedDifferences: {
+      Collapsible: "a phone's summary row opens its amounts by rate",
+      CollapsibleTrigger: "a phone's summary row opens its amounts by rate",
+      CollapsibleContent: "a phone's summary row opens its amounts by rate",
     },
   },
   {

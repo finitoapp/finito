@@ -31,6 +31,7 @@ import {
 } from "./closing-csv.ts"
 import {
   type ExportDocumentActivitiesRow,
+  type ExportDocumentRow,
   exportDocumentActivitiesQuery,
   exportDocumentsQuery,
   exportTableNamesQuery,
@@ -101,6 +102,101 @@ const toDocumentBusinessActivities = (
   }
 }
 
+/** The first and the last Prague day of `[from, to)`, as the documents' queries take them. */
+export const exportDays = ({
+  from,
+  to,
+}: {
+  readonly from: TimestampMs
+  readonly to: TimestampMs
+}): { readonly fromDay: string; readonly lastDay: string } => ({
+  fromDay: csvDay(from),
+  lastDay: csvDay(to - 1),
+})
+
+/**
+ * The documents of `exportDocumentsQuery` as the export reads them, with
+ * what splits them by business activity while that is on. The one way from
+ * the queries' rows to `doklady.csv` and to the app's summary by day
+ * (closing/0020), whichever loaded them.
+ */
+export const composeExportedDocuments = ({
+  deviceNameRows,
+  documentRows,
+  businessActivities,
+}: {
+  readonly deviceNameRows: ReadonlyArray<{
+    readonly id: string
+    readonly name: string
+  }>
+  readonly documentRows: ReadonlyArray<ExportDocumentRow>
+  /** Read while business activities are on, `null` while off (closing/0012). */
+  readonly businessActivities: {
+    readonly names: ReadonlyArray<{
+      readonly id: string
+      readonly name: string
+    }>
+    readonly rows: ReadonlyArray<ExportDocumentActivitiesRow>
+  } | null
+}): {
+  readonly documents: ReadonlyArray<ExportedDocument>
+  readonly businessActivities: DocumentBusinessActivities | null
+} => {
+  const deviceNames = new Map<string, string>(
+    deviceNameRows.map(({ id, name }) => [id, name])
+  )
+  const exported = (
+    id: string,
+    deviceId: string,
+    contentJson: string
+  ): ExportedDocument | null => {
+    const content = readDocumentContent(contentJson)
+    return content === null
+      ? null
+      : {
+          id,
+          content,
+          deviceId,
+          deviceName: deviceNames.get(deviceId) ?? null,
+        }
+  }
+  const documents = documentRows.flatMap(
+    (row): ReadonlyArray<ExportedDocument> => {
+      const document = exported(row.id, row.deviceId, row.contentJson)
+      if (document === null) return []
+      const replaced =
+        row.replacedId === null ||
+        row.replacedDeviceId === null ||
+        row.replacedContentJson === null
+          ? null
+          : exported(
+              row.replacedId,
+              row.replacedDeviceId,
+              row.replacedContentJson
+            )
+      return [
+        {
+          ...document,
+          ...(replaced === null ? {} : { replaced }),
+          ...(row.replacedByNumber === null
+            ? {}
+            : { replacedBy: row.replacedByNumber }),
+        },
+      ]
+    }
+  )
+  return {
+    documents,
+    businessActivities:
+      businessActivities === null
+        ? null
+        : toDocumentBusinessActivities(
+            businessActivities.names,
+            businessActivities.rows
+          ),
+  }
+}
+
 /** A period of whole Prague days and how much an export lists of it (closing/0017). */
 export interface ExportRequest {
   readonly from: TimestampMs
@@ -112,7 +208,9 @@ export interface ExportRequest {
  * The rates every summary of a VAT payer's account has columns for, in any
  * period (closing/0019): its active ones. A non-payer's has none.
  */
-const summaryRates = (account: AccountDocumentFacts): ReadonlyArray<number> =>
+export const summaryRates = (
+  account: Pick<AccountDocumentFacts, "legalEntity" | "taxRates">
+): ReadonlyArray<number> =>
   isVatPayer(account.legalEntity)
     ? account.taxRates
         .filter(({ deactivatedAt }) => deactivatedAt === null)
@@ -135,7 +233,7 @@ export const loadAccountantExport =
     const country = account.legalEntity?.country ?? null
     if (country !== "CZ") return err(createNotCzechBusinessError({ country }))
 
-    const [fromDay, lastDay] = [csvDay(from), csvDay(to - 1)]
+    const { fromDay, lastDay } = exportDays({ from, to })
     // Off, `doklady.csv` is the file it always was, and nothing more is read
     // (closing/0012).
     const businessActivitiesOn = isFeatureEnabled(
@@ -155,59 +253,18 @@ export const loadAccountantExport =
         ? evolu.loadQuery(exportDocumentActivitiesQuery(fromDay, lastDay))
         : [],
     ])
-    const deviceNames = new Map<string, string>(
-      deviceNameRows.map(({ id, name }) => [id, name])
-    )
-    const exported = (
-      id: string,
-      deviceId: string,
-      contentJson: string
-    ): ExportedDocument | null => {
-      const content = readDocumentContent(contentJson)
-      return content === null
-        ? null
-        : {
-            id,
-            content,
-            deviceId,
-            deviceName: deviceNames.get(deviceId) ?? null,
-          }
-    }
-    const documents = documentRows.flatMap(
-      (row): ReadonlyArray<ExportedDocument> => {
-        const document = exported(row.id, row.deviceId, row.contentJson)
-        if (document === null) return []
-        const replaced =
-          row.replacedId === null ||
-          row.replacedDeviceId === null ||
-          row.replacedContentJson === null
-            ? null
-            : exported(
-                row.replacedId,
-                row.replacedDeviceId,
-                row.replacedContentJson
-              )
-        return [
-          {
-            ...document,
-            ...(replaced === null ? {} : { replaced }),
-            ...(row.replacedByNumber === null
-              ? {}
-              : { replacedBy: row.replacedByNumber }),
-          },
-        ]
-      }
-    )
+    const { documents, businessActivities } = composeExportedDocuments({
+      deviceNameRows,
+      documentRows,
+      businessActivities: businessActivitiesOn
+        ? { names: businessActivityNames, rows: documentActivities }
+        : null,
+    })
 
     return ok({
       content: formatDocumentsCsv(
         documents,
-        businessActivitiesOn
-          ? toDocumentBusinessActivities(
-              businessActivityNames,
-              documentActivities
-            )
-          : null,
+        businessActivities,
         detail,
         summaryRates(account)
       ),
