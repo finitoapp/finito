@@ -415,10 +415,7 @@ const toMonetaBankTransaction = (
       ? now.getTime()
       : dateStringToDate(transaction.occurredOn).getTime()
   ),
-  note:
-    transaction.note === null
-      ? null
-      : (NonEmptyStringSchema.safeParse(transaction.note).data ?? null),
+  note: NonEmptyStringSchema.safeParse(transaction.note).data ?? null,
   variableSymbol: transaction.variableSymbol,
   constantSymbol: transaction.constantSymbol,
   specificSymbol: transaction.specificSymbol,
