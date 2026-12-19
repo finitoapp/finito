@@ -109,6 +109,22 @@ describe("a detail in a dialog over a full-window one (navigation/0014)", () => 
   })
 })
 
+describe("the sales waiting for EET (eet/0028)", () => {
+  it("draws them over the whole window and a payment in a dialog over them", () => {
+    expect(isFullWindowDetail("/settings/eet/pending")).toBe(true)
+    expect(isFullWindowDetail("/settings/eet")).toBe(false)
+    expect(isFullWindowDetail("/settings/eet/log")).toBe(false)
+    const overPending = { root: "/settings/eet/pending", width: 520 }
+    expect(fullWindowDialogOf("/settings/eet/pending/abc")).toEqual(overPending)
+    expect(fullWindowDialogOf("/settings/eet/pending/[paymentId]")).toEqual(
+      overPending
+    )
+    expect(fullWindowDialogOf("/settings/eet/pending")).toBeUndefined()
+    expect(fullWindowDialogOf("/settings/eet/pending/index")).toBeUndefined()
+    expect(fullWindowDialogOf("/settings/eet/log/abc")).toBeUndefined()
+  })
+})
+
 describe("Activity's and Accounting's tables beside a fixed-width detail (navigation/0020)", () => {
   it("keeps the detail of each list a fixed panel and halves the rest", () => {
     expect(detailPaneWidthOf("/activity")).toBe(460)

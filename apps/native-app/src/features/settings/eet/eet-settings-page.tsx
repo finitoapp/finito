@@ -11,6 +11,7 @@ import { latestEetVerificationQuery } from "@payky/core/modules/eet/eet-attempt-
 import {
   deriveEetOverviewStatus,
   deriveEetVerificationFailure,
+  isWaitingForEet,
 } from "@payky/core/modules/eet/eet-overview-utils"
 import {
   eetSettingsQuery,
@@ -86,7 +87,6 @@ import { eetWarningView } from "../../shared/method-policy-view.ts"
 import { useEetSettings } from "../../shared/use-eet-settings.ts"
 import { eetHelpHref } from "./eet-help-page.tsx"
 import { EetTipOwnerChoice } from "./eet-tip-owner-choice.tsx"
-import { EetUnconfirmedSales } from "./eet-unconfirmed-sales.tsx"
 import { useSendEetVerification } from "./use-eet-verification.ts"
 
 type Focusable = { readonly focus: () => void } | null
@@ -119,7 +119,7 @@ const certificateHref = "/settings/eet/certificate"
  * Settings → EET: one page that is the setup and the overview at once,
  * drawn from what is stored (eet/0025). Above the settings at most one
  * status block, what needs the merchant or else that all is ready
- * (eet/0026); the switch, refusing while the number or the certificate is
+ * (eet/0028); the switch, refusing while the number or the certificate is
  * missing; the
  * establishment number edited in its row; the certificate's row opening its
  * screen; once both are stored, whose the tips are and the EET policy; the
@@ -185,6 +185,7 @@ function EetSettings({ checkUnit }: { readonly checkUnit: boolean }) {
     now,
   })
   const configured = establishmentId !== null && validTo !== null
+  const waiting = [...sales, ...reversals].filter(isWaitingForEet).length
 
   return (
     <Screen>
@@ -215,7 +216,6 @@ function EetSettings({ checkUnit }: { readonly checkUnit: boolean }) {
               : null
         }
       />
-      <EetUnconfirmedSales />
       <YStack gap={8}>
         {checkUnit ? (
           <Alert variant="warning" icon={TriangleAlert}>
@@ -304,6 +304,27 @@ function EetSettings({ checkUnit }: { readonly checkUnit: boolean }) {
       ) : null}
       <VerticalNav
         items={[
+          // Always there with its count, so the merchant sees nothing waits
+          // and the waiting ones stay a press away under a more urgent
+          // status block (eet/0028).
+          {
+            kind: "link",
+            id: "pending",
+            href: "/settings/eet/pending",
+            label: t("settings.eet.pending.title"),
+            icon: <Icon icon={Clock} color="muted-foreground" />,
+            value:
+              waiting === 0 ? (
+                <Badge variant="secondary" label="0" />
+              ) : (
+                <Badge
+                  variant="secondary"
+                  label={String(waiting)}
+                  bg="warning-10"
+                  labelColor="warning"
+                />
+              ),
+          },
           // Always there: the log's screen holds its sync switch
           // (eet/0017). No count beside it, which would read the log here.
           {
@@ -343,7 +364,7 @@ const REFUSED_SWITCH_MS = 400
  * Reporting on or off. While the stored settings leave a gap the switch
  * still takes the press: it shows itself on for a moment, flips back and
  * a toast names what is missing (eet/0025). On at once otherwise, the
- * verification message sent after it without being waited for (eet/0026).
+ * verification message sent after it without being waited for (eet/0028).
  * Before production opens it says from when sales go out (eet/0018).
  */
 function ReportingSwitch({
@@ -466,7 +487,7 @@ function ValueText({
 }
 
 /**
- * The one status block (eet/0026), with its one action at most: a new
+ * The one status block (eet/0028), with its one action at most: a new
  * certificate, the number to fix (focused in its row), the verification
  * sent again where nothing in the app fixes it, or the way out of the
  * sandbox (`onGoLive`, none in a build without production). A calm state
@@ -533,6 +554,10 @@ function EetStatusBlock({
             count: status.count,
           })}
           description={t("settings.eet.status.unconfirmed.description")}
+          action={{
+            label: t("settings.eet.pending.show"),
+            onPress: () => router.push("/settings/eet/pending"),
+          }}
         />
       )
     case "verificationFailed":

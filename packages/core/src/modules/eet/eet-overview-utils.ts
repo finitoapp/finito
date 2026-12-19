@@ -37,7 +37,7 @@ const eetVerificationFixOrder: ReadonlyArray<EetVerificationFix> = [
 
 /**
  * What the latest verification message (`latestEetVerificationQuery`) asks
- * the merchant to fix, `null` when it asks nothing (eet/0026): it passed
+ * the merchant to fix, `null` when it asks nothing (eet/0028): it passed
  * without a warning, it answers a DIČ or an establishment number no longer
  * stored, it got no answer (a network error, a timeout: no verdict on the
  * settings), or it failed at production before production opened (eet/0018).
@@ -98,7 +98,19 @@ export const deriveEetVerificationFailure = ({
 }
 
 /**
- * The one status block the EET settings show (eet/0026): what needs the
+ * Whether an unconfirmed sale or reversal still waits for EET: one EET never
+ * takes (`unsupportedReason`, made before production opened among them,
+ * eet/0018) does not. What the EET page counts and its screen of waiting
+ * sales lists (eet/0028).
+ */
+export const isWaitingForEet = ({
+  unsupportedReason,
+}: {
+  readonly unsupportedReason: EetUnsupportedReason | null
+}): boolean => unsupportedReason === null
+
+/**
+ * The one status block the EET settings show (eet/0028): what needs the
  * merchant, the most urgent first, and otherwise that all is ready, reporting
  * or set up to be switched on. Unconfirmed sales count whether reporting
  * is on or not, since they still go out; the rest only while it is on. A sale
@@ -139,9 +151,7 @@ export const deriveEetOverviewStatus = ({
   if (enabled && certificate !== null && expiry === "expired") {
     return { type: "expired", validTo: certificate.validTo }
   }
-  const waiting = unconfirmed.filter(
-    ({ unsupportedReason }) => unsupportedReason === null
-  ).length
+  const waiting = unconfirmed.filter(isWaitingForEet).length
   if (waiting > 0) return { type: "unconfirmed", count: waiting }
   if (enabled && verificationFailure !== null) {
     return { type: "verificationFailed", ...verificationFailure }
