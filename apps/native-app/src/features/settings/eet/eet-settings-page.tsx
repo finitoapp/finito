@@ -44,7 +44,7 @@ import Pencil from "lucide-react-native/icons/pencil"
 import ScrollText from "lucide-react-native/icons/scroll-text"
 import SlidersHorizontal from "lucide-react-native/icons/sliders-horizontal"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react"
+import { type ReactNode, useEffect, useRef, useState } from "react"
 import { Text, View, XStack, YStack } from "tamagui"
 import { z } from "zod"
 import { FadeHeader } from "../../../components/fade-header.tsx"
@@ -142,21 +142,16 @@ function EetSettings({ checkUnit }: { readonly checkUnit: boolean }) {
   const runToast = useRunToast()
   const verify = useSendEetVerification()
   const logOwnerId = useEetLogOwnerId()
-  usePreloadEvoluQueries(
-    useMemo(
-      () => [
-        eetSettingsQuery,
-        unconfirmedEetSalesQuery,
-        unconfirmedEetReversalsQuery,
-        latestEetVerificationQuery(logOwnerId),
-        methodPolicyChangesQuery("eet"),
-        methodPolicyChangesQuery("document"),
-        legalEntityQuery,
-        settingsQuery,
-      ],
-      [logOwnerId]
-    )
-  )
+  usePreloadEvoluQueries([
+    eetSettingsQuery,
+    unconfirmedEetSalesQuery,
+    unconfirmedEetReversalsQuery,
+    latestEetVerificationQuery(logOwnerId),
+    methodPolicyChangesQuery("eet"),
+    methodPolicyChangesQuery("document"),
+    legalEntityQuery,
+    settingsQuery,
+  ])
 
   const eet = useEetSettings()
   const settings = eet.settings
