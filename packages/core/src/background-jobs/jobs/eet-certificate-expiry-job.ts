@@ -51,16 +51,14 @@ export const startEetCertificateExpiryJob: Task<
     }
 
     const now = date.now()
-    const expiry = deriveEetCertificateExpiry({
-      validTo: new Date(validTo),
-      now,
-    })
-    scope.set(expiry === "valid" ? [] : [{ type: "eetCertificateExpiring" }])
+    const certificate = { validTo: new Date(validTo), now }
+    scope.set(
+      deriveEetCertificateExpiry(certificate) === "valid"
+        ? []
+        : [{ type: "eetCertificateExpiring" }]
+    )
 
-    const changeAt = getEetCertificateExpiryChangeAt({
-      validTo: new Date(validTo),
-      now,
-    })
+    const changeAt = getEetCertificateExpiryChangeAt(certificate)
     if (changeAt !== null) {
       timer = setTimeout(
         queueRecompute,
