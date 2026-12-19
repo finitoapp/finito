@@ -12,7 +12,7 @@ export function createEvoluExportFilename({
   readonly createdAt: Date
   readonly database: EvoluExportDatabase
 }): string {
-  return `${brand.id}-evolu-${database}-export-${formatFilenameTimestamp(createdAt)}.sqlite`
+  return `${brand.id}-evolu-${database}-export-${format(createdAt, "yyyy-MM-dd-HHmmss")}.sqlite`
 }
 
 export function formatBytes(bytes: number): string {
@@ -36,6 +36,3 @@ export function formatExportCreatedAt(date: Date, locale: string): string {
     timeStyle: "medium",
   }).format(date)
 }
-
-const formatFilenameTimestamp = (date: Date) =>
-  format(date, "yyyy-MM-dd-HHmmss")
