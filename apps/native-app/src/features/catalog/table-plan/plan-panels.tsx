@@ -18,7 +18,11 @@ import {
   PositiveInteger,
 } from "@payky/core/modules/shared/schema"
 import type { Table } from "@payky/core/modules/table/table"
-import type { TableId, TableShape } from "@payky/core/modules/table/table-types"
+import {
+  type TableId,
+  type TableShape,
+  TableShapeSchema,
+} from "@payky/core/modules/table/table-types"
 import type { LucideIcon } from "lucide-react-native"
 import AlignHorizontalDistributeCenter from "lucide-react-native/icons/align-horizontal-distribute-center"
 import AlignHorizontalJustifyCenter from "lucide-react-native/icons/align-horizontal-justify-center"
@@ -305,7 +309,7 @@ export function TablePanel({
         size="sm"
         spacing={0}
       >
-        {(["square", "round", "rect"] as const).map((option) => (
+        {TableShapeSchema.options.map((option) => (
           <ToggleGroupItem
             key={option}
             value={option}
