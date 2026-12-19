@@ -11,8 +11,7 @@ import { useEvolu } from "@/hooks/use-evolu.ts"
  */
 export function useInfiniteEvoluQuery<R extends Row>(
   deps: readonly unknown[],
-  createPageQuery: (limit: number) => Query<EvoluSchema, R>,
-  options: { readonly pageSize?: number } = {}
+  createPageQuery: (limit: number) => Query<EvoluSchema, R>
 ): {
   readonly rows: QueryRows<R>
   readonly hasMore: boolean
@@ -22,8 +21,7 @@ export function useInfiniteEvoluQuery<R extends Row>(
   const { loadMore, ...pages } = useInfinitePages(
     useEvolu(),
     deps,
-    createPageQuery,
-    options
+    createPageQuery
   )
 
   const sentinelRef = useIntersectionObserver<HTMLDivElement>(loadMore, {
