@@ -57,7 +57,6 @@ export function OpenAccountFlow({
     <RestoreAccountStep
       error={restore.error}
       pending={restore.pending}
-      submitFullWidth
       onRestore={restore.onRestore}
     />
   )
