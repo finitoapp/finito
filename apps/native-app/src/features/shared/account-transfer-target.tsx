@@ -79,7 +79,7 @@ export function AccountTransferTarget({
   /** A device that already has an account confirms before adding another. */
   readonly confirmBeforeAdding: boolean
   /** Offers the recovery phrase instead, for when no source device is at hand. */
-  readonly onRestoreWithPhrase?: () => void
+  readonly onRestoreWithPhrase: () => void
 }) {
   const { t } = useTranslation()
   const accountVersion = useAtomValue(evoluCounterAtom)
@@ -161,26 +161,24 @@ export function AccountTransferTarget({
               {t("accountTransfer.target.warning.description")}
             </AlertDescription>
           </Alert>
-          {onRestoreWithPhrase === undefined ? null : (
-            <Button
-              variant="ghost"
-              w="100%"
-              h="auto"
-              aria-label={t("accountTransfer.target.fallback")}
-              onPress={onRestoreWithPhrase}
+          <Button
+            variant="ghost"
+            w="100%"
+            h="auto"
+            aria-label={t("accountTransfer.target.fallback")}
+            onPress={onRestoreWithPhrase}
+          >
+            <Text
+              shrink={1}
+              text="center"
+              fontSize="sm"
+              lineHeight="sm"
+              fontWeight="700"
+              color="accent-text"
             >
-              <Text
-                shrink={1}
-                text="center"
-                fontSize="sm"
-                lineHeight="sm"
-                fontWeight="700"
-                color="accent-text"
-              >
-                {t("accountTransfer.target.fallback")}
-              </Text>
-            </Button>
-          )}
+              {t("accountTransfer.target.fallback")}
+            </Text>
+          </Button>
         </>
       ) : null}
 
