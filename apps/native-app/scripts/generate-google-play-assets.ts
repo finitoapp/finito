@@ -38,6 +38,7 @@ import {
   scenarios,
 } from "./screenshots/finito-scenarios.ts"
 import { startScenarioWebs } from "./screenshots/finito-web.ts"
+import { listFromCommas } from "./screenshots/list-from-commas.ts"
 
 /**
  * The listing's screenshot slots. Google Play takes up to eight per device,
@@ -113,13 +114,6 @@ const listingLocaleByLanguage: Record<DocumentationLanguage, string> = {
   cs: "cs-CZ",
   sk: "sk",
 }
-
-const listFromCommas = z.string().transform((value) =>
-  value
-    .split(",")
-    .map((name) => name.trim())
-    .filter((name) => name !== "")
-)
 
 const env = createEnv({
   server: {

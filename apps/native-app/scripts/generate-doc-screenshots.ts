@@ -25,18 +25,11 @@ import {
   scenarios,
 } from "./screenshots/finito-scenarios.ts"
 import { startScenarioWebs } from "./screenshots/finito-web.ts"
+import { listFromCommas } from "./screenshots/list-from-commas.ts"
 
 const env = createEnv({
   server: {
-    PAYKY_SCREENSHOT_SCENARIOS: z
-      .string()
-      .transform((value) =>
-        value
-          .split(",")
-          .map((name) => name.trim())
-          .filter((name) => name !== "")
-      )
-      .optional(),
+    PAYKY_SCREENSHOT_SCENARIOS: listFromCommas.optional(),
     PAYKY_SCREENSHOT_SKIP_BUILD: z.stringbool().default(false),
     // Not the e2e runner's ports, so both can run at once.
     PAYKY_SCREENSHOT_WEB_PORT: z.coerce.number().int().default(8793),
