@@ -9,6 +9,7 @@ import {
 } from "@payky/core/modules/legal-entity/legal-entity-utils"
 import { isSamePostalAddress } from "@payky/core/modules/shared/postal-address"
 import { NonEmptyString255Schema } from "@payky/core/modules/shared/schema"
+import { z } from "zod"
 
 /**
  * What turning the documents switch on Receipts does (settings/0011): off
@@ -68,6 +69,13 @@ export const initialPremisesChoice = (
   return index === -1 ? "other" : `ares:${index}`
 }
 
+/** Another address typed in: printable once every part holds text. */
+const TypedPremisesSchema = z.object({
+  addressLine: NonEmptyString255Schema,
+  city: NonEmptyString255Schema,
+  postalCode: NonEmptyString255Schema,
+})
+
 /**
  * What switching documents on in the wizard saves for the premises: an
  * address printed, printing off for the sídlo, or nothing while another
@@ -87,18 +95,9 @@ export const premisesToSave = (
   | { readonly type: "incomplete" } => {
   if (choice === "seat") return { type: "off" }
   if (choice === "other") {
-    const addressLine = NonEmptyString255Schema.safeParse(typed.addressLine)
-    const city = NonEmptyString255Schema.safeParse(typed.city)
-    const postalCode = NonEmptyString255Schema.safeParse(typed.postalCode)
-    return addressLine.success && city.success && postalCode.success
-      ? {
-          type: "print",
-          address: {
-            addressLine: addressLine.data,
-            city: city.data,
-            postalCode: postalCode.data,
-          },
-        }
+    const address = TypedPremisesSchema.safeParse(typed)
+    return address.success
+      ? { type: "print", address: address.data }
       : { type: "incomplete" }
   }
   const address = offered[Number(choice.slice("ares:".length))]
