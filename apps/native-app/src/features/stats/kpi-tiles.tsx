@@ -3,7 +3,6 @@ import {
   type SalesKpis,
   statsDelta,
 } from "@payky/core/modules/sales-stats/sales-stats-utils"
-import { type Currency, Integer } from "@payky/core/modules/shared/schema"
 import ArrowDown from "lucide-react-native/icons/arrow-down"
 import ArrowUp from "lucide-react-native/icons/arrow-up"
 import { useState } from "react"
@@ -17,8 +16,8 @@ import {
 import { Icon } from "../../components/ui/icon.tsx"
 import { useWideWindow } from "../../components/web-column.tsx"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
-import { formatMoney } from "../../lib/format-money.ts"
 import { edge } from "../../theme/tokens.ts"
+import { useStatsMoney } from "./stats-section.tsx"
 
 interface Tile {
   readonly label: string
@@ -77,8 +76,8 @@ function CurrencyKpis({
   // A desk draws the five figures in one row (navigation/0020).
   const wide = useWideWindow()
   const [calculationOpen, setCalculationOpen] = useState(false)
-  const money = (value: number, currency: Currency = current.currency) =>
-    formatMoney({ value: Integer(value), currency }, locale)
+  const statsMoney = useStatsMoney()
+  const money = (value: number) => statsMoney(value, current.currency)
   const signedMoney = (value: number) =>
     `${value > 0 ? "+" : ""}${money(value)}`
   const signedCount = (value: number) =>

@@ -4,13 +4,12 @@ import {
   deriveBillSummaryTotal,
 } from "@payky/core/modules/bill-line/bill-line-utils"
 import type { FiatCurrency } from "@payky/core/modules/shared/schema"
-import { Integer } from "@payky/core/modules/shared/schema"
 import { useMemo } from "react"
 import { Text, XStack } from "tamagui"
 import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
-import { formatMoney } from "../../lib/format-money.ts"
 import { edge } from "../../theme/tokens.ts"
+import { useStatsMoney } from "./stats-section.tsx"
 
 /**
  * How many bills are open right now and what is on them, whatever the
@@ -26,6 +25,7 @@ export function OpenBillsSummary({
 }) {
   const { t } = useTranslation()
   const locale = useLocale()
+  const money = useStatsMoney()
   const { data: openBills } = useEvoluQuery(openBillsQuery)
 
   const totals = useMemo(() => {
@@ -68,7 +68,7 @@ export function OpenBillsSummary({
           color="muted-foreground"
           aria-label={t("stats.openBills.total")}
         >
-          {`· ${formatMoney({ value: Integer(total), currency }, locale)}`}
+          {`· ${money(total, currency)}`}
         </Text>
       ))}
     </XStack>
