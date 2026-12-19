@@ -20,9 +20,8 @@ import { Icon } from "./ui/icon.tsx"
  * text-base font-semibold`, the subtitle `text-sm text-muted-foreground`,
  * the icon a muted `size-5` `Table2` at the top right.
  *
- * A tile on the page is a block (the `tile*` keys: white on a light page);
- * one in a dialog (`inDialog`) sits in a white sheet, so it takes the neutral
- * fill and the plain tints instead.
+ * Both pickers draw it in a dialog's white sheet, so it takes the neutral
+ * fill and the plain tints rather than a page tile's `tile*` keys.
  */
 export function TableTileShell({
   name,
@@ -30,8 +29,6 @@ export function TableTileShell({
   occupied,
   attention = false,
   selected = false,
-  inDialog = false,
-  icon = <Icon icon={Table2} size={20} color="muted-foreground" />,
   children,
   ...cardProps
 }: Omit<GetProps<typeof Card>, "children"> & {
@@ -41,10 +38,6 @@ export function TableTileShell({
   readonly occupied: boolean
   readonly attention?: boolean
   readonly selected?: boolean
-  /** In a dialog's sheet rather than on the page. */
-  readonly inDialog?: boolean
-  /** Replaces the table icon; `null` hides it. */
-  readonly icon?: ReactNode
   readonly children: ReactNode
 }) {
   return (
@@ -59,20 +52,12 @@ export function TableTileShell({
       // one the neutral fill, each within the card's neutral edge.
       bg={
         selected
-          ? inDialog
-            ? "accent"
-            : "tile-accent"
+          ? "accent"
           : occupied
             ? attention
-              ? inDialog
-                ? "info-10"
-                : "tile-info-10"
-              : inDialog
-                ? "primary-10"
-                : "tile-primary-10"
-            : inDialog
-              ? "neutral-soft"
-              : "tile"
+              ? "info-10"
+              : "primary-10"
+            : "neutral-soft"
       }
       {...cardProps}
     >
@@ -96,7 +81,7 @@ export function TableTileShell({
             </Text>
           )}
         </View>
-        {icon}
+        <Icon icon={Table2} size={20} color="muted-foreground" />
       </XStack>
       {children}
     </Card>

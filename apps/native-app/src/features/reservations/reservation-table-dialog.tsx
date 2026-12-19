@@ -155,7 +155,6 @@ function TableTiles({
           style={{ flex: 1 }}
         >
           <TableTileShell
-            inDialog
             // Grows with a taken line rather than from nothing, which
             // left that line cut off at the tile's least height.
             flexBasis="auto"
