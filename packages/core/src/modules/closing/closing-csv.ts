@@ -9,6 +9,7 @@ import {
 } from "../shared/csv-utils.ts"
 import { roundMinorUnits, sum } from "../shared/money.ts"
 import type { Currency, FiatCurrency } from "../shared/schema.ts"
+import { byCodeUnits } from "../tax-document/tax-document-settlement-utils.ts"
 import {
   paymentMethodNames,
   refundMethodNames,
@@ -461,13 +462,7 @@ const summaryRows = (closing: ExportedClosing): ReadonlyArray<SummaryRow> => {
             },
           ]
     })
-    .sort((earlier, later) =>
-      earlier.suppliedOn < later.suppliedOn
-        ? -1
-        : earlier.suppliedOn > later.suppliedOn
-          ? 1
-          : 0
-    )
+    .sort((earlier, later) => byCodeUnits(earlier.suppliedOn, later.suppliedOn))
 }
 
 const isGoods = (row: SummaryRow): boolean => row.line === "goods"
