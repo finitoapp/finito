@@ -457,20 +457,19 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
-    native: "src/features/activity/accountant-export-dialog.tsx",
+    native: "src/features/activity/export-dialog.tsx",
     web: [],
-    note: "Finito only: the export for the accountant (closing/0013, closing/0008); the web app makes no closings.",
+    note: "Finito only: the export for the accountant (closing/0014) and of sales (closing/0015), over one period sheet (closing/0008); the web app has neither.",
     status: "matched",
     allowedDifferences: {
       Dialog: "the export's sheet",
-      DialogContent:
-        "the period, how many documents it holds and the file name",
+      DialogContent: "the period, what it holds and the file name",
       DialogHeader: "the sheet's title",
-      DialogTitle: "Export for the accountant",
+      DialogTitle: "Export for the accountant, or Export sales",
       FieldGroup: "the export's rows",
-      ToggleGroup: "last month, this month or custom days",
+      ToggleGroup: "last month, this month, one day or custom days",
       ToggleGroupItem: "each period",
-      DetailRow: "the period, the documents and the file name",
+      DetailRow: "the period, what it holds and the file name",
       Alert: "the export refused or failed",
       AlertDescription: "each alert's text",
       DialogFooter: "Cancel and Export",
@@ -751,6 +750,8 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       ToggleGroup:
         "Finito's filter for payments whose document waits on staff's decision (tax-document/0027), which its notification opens; the web history has none",
       ToggleGroupItem: "inside the undecided filter's ToggleGroup",
+      Button:
+        "Finito's export of sales (closing/0015) at the end of the filters",
     },
   },
   {

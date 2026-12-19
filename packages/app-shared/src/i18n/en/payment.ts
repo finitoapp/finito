@@ -924,6 +924,7 @@ export const enPayment = {
   "closing.export.period": "Period",
   "closing.export.period.lastMonth": "Last month",
   "closing.export.period.thisMonth": "This month",
+  "closing.export.period.day": "Day",
   "closing.export.period.custom": "Custom",
   "closing.export.from": "From",
   "closing.export.to": "To",

@@ -176,7 +176,7 @@ interface Unresolved {
 
 type TaxRates = ReadonlyArray<Pick<TaxRateRow, "id" | "name" | "rate">>
 
-interface MovementContext {
+export interface MovementContext {
   readonly periodFrom: number
   readonly vatPayer: boolean
   readonly taxRates: TaxRates

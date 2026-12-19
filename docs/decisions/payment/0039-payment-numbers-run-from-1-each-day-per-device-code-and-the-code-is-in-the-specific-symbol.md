@@ -49,7 +49,7 @@ syncs.
   the serial, `261215-A-17` (`formatPaymentNumber`): the serial restarts
   each day, so `A-17` alone would repeat daily. A payment without a code
   drops the code, a row from before numbers carried a date shows its
-  serial alone. The accountant's export writes it so, and a
+  serial alone. The sales export writes it so (closing/0015), and a
   closing entry freezes it so (`formattedPaymentNumber`, added beside the
   bare serial as closing/0005 lets content grow); an entry frozen before
   codes keeps its bare serial.
@@ -107,7 +107,7 @@ syncs.
 - `packages/core/src/modules/payment/payment-preparation-actions.test.ts > payment preparation actions > a run that numbers under no code records the payment's device and gives it no code`
 - `packages/core/src/modules/reconciliation-claim/reconciliation-claim-actions.test.ts > reconciliation claim actions > a transfer pays the payment of the device whose code its specific symbol carries`
 - `packages/core/src/modules/reconciliation-claim/reconciliation-claim-actions.test.ts > reconciliation claim actions > automatically reconciles an IBAN account transaction by variable symbol and amount`
-- `packages/core/src/modules/closing/closing-export-actions.test.ts > loadAccountantExport > lists every document issued in the period and nothing else`
+- `packages/core/src/modules/closing/closing-export-actions.test.ts > loadSalesExport > lists the paid sales by rate and their refunds below zero, a sale without a document too, and no unpaid payment`
 - `packages/core/src/modules/closing/closing-utils.test.ts > refundMovement > freezes the refunded payment's number as staff reads it, its device's code first`
 - `packages/core/src/modules/payment/payment-actions.test.ts > payment numbers through createPayment > two tabs of one device creating payments at once take two serials (payment/0039)`
 - `packages/core/src/modules/numbering-code/numbering-query-plans.test.ts > the reads that give a code and a payment serial seek an index, never walk the table`

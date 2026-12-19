@@ -922,6 +922,7 @@ export const viPayment = {
   "closing.export.period": "Khoảng thời gian",
   "closing.export.period.lastMonth": "Tháng trước",
   "closing.export.period.thisMonth": "Tháng này",
+  "closing.export.period.day": "Ngày",
   "closing.export.period.custom": "Tùy chọn",
   "closing.export.from": "Từ",
   "closing.export.to": "Đến",

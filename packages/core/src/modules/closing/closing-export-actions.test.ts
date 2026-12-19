@@ -29,6 +29,8 @@ import type { ClosingDeps } from "./closing-actions.ts"
 import {
   accountantExportFileName,
   loadAccountantExport,
+  loadSalesExport,
+  salesExportFileName,
 } from "./closing-export-actions.ts"
 
 const minute = 60 * 1000
@@ -88,19 +90,15 @@ describe("loadAccountantExport", () => {
         row.Druh,
         row["Celkem dokladu"],
         row["Způsob platby"],
-        row["Číslo platby"],
       ])
     ).toEqual([
-      ["2026-A-000001", "doklad o zaplacení", "250,00", "hotově", "260605-A-1"],
-      [
-        "2026-A-000002",
-        "doklad o vrácení platby",
-        "-50,00",
-        "hotově",
-        "260605-A-1",
-      ],
+      ["2026-A-000001", "doklad o zaplacení", "250,00", "hotově"],
+      ["2026-A-000002", "doklad o vrácení platby", "-50,00", "hotově"],
     ])
+    // The accountant learns neither the closing nor the payment (closing/0014).
     expect(result.value.content).not.toContain("Uzávěrka")
+    expect(result.value.content).not.toContain("Číslo platby")
+    expect(result.value.content).not.toContain("260605-A-1")
   })
 
   test("splits doklady.csv by business activity only while the switch is on, under the names it has now", async () => {
@@ -280,6 +278,174 @@ describe("loadAccountantExport", () => {
       ok: false,
       error: { type: "NotCzechBusiness", country: null },
     })
+  })
+})
+
+/**
+ * From the test clock's June, where refunds and payment numbers fall, to
+ * after now, where Evolu dates a payment's `createdAt`.
+ */
+const salesPeriod = () => ({
+  from: june.from,
+  to: TimestampMs(Date.now() + 24 * 60 * minute),
+})
+
+describe("loadSalesExport", () => {
+  test("lists the paid sales by rate and their refunds below zero, a sale without a document too, and no unpaid payment", async () => {
+    await using context = await createEetTestContext()
+    await using device = await createTestDeviceAccountDep()
+    const deps: ClosingDeps = {
+      ...context.deps,
+      ...device.deviceAccount,
+      deviceId: context.deviceId,
+      evoluOwner: context.deps.evolu.appOwner,
+    }
+    await using run = testCreateRun(deps)
+    await issueDocuments(run, { vatPayer: false })
+
+    const sale = await createTestPayment(context, { amount: 25_000 })
+    await settleInCash(context, sale)
+    await run.ok(issueTaxDocument(sale))
+    context.clock.advance(minute)
+    const refundId = await run.orThrow(
+      refundPayment({
+        paymentId: sale,
+        method: "cashRegister",
+        deviceId: context.deviceId,
+        amount: NonNegativeInteger(5_000),
+      })
+    )
+    await run.ok(issueCorrectiveDocument(refundId))
+    context.clock.advance(minute)
+    const undocumented = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, undocumented)
+    context.clock.advance(minute)
+    // Never paid: no sale.
+    await createTestPayment(context, { amount: 9_900 })
+
+    const result = await run(loadSalesExport(salesPeriod()))
+    if (!result.ok) throw new Error("Expected the sales export.")
+    expect(result.value.saleCount).toBe(2)
+    expect(result.value.refundCount).toBe(1)
+    expect(
+      table(result.value.content).map((row) => [
+        row["Číslo platby"],
+        row.Druh,
+        row["Sazba DPH"],
+        row["Celkem za sazbu"],
+        row["Celkem platby"],
+        row["Způsob platby"],
+        row["Číslo dokladu"],
+      ])
+    ).toEqual([
+      [
+        "260605-A-1",
+        "prodej",
+        "bez sazby",
+        "250,00",
+        "250,00",
+        "hotovost",
+        "2026-A-000001",
+      ],
+      [
+        "260605-A-1",
+        "vrácení",
+        "bez sazby",
+        "-50,00",
+        "-50,00",
+        "hotovost",
+        "2026-A-000002",
+      ],
+      ["260605-A-2", "prodej", "bez sazby", "65,00", "65,00", "hotovost", ""],
+    ])
+    expect(result.value.content).not.toContain("Činnost")
+  })
+
+  test("splits each sale and refund by business activity while the switch is on, money back with no goods by what the payment sold", async () => {
+    await using context = await createEetTestContext()
+    await using device = await createTestDeviceAccountDep()
+    const deps: ClosingDeps = {
+      ...context.deps,
+      ...device.deviceAccount,
+      deviceId: context.deviceId,
+      evoluOwner: context.deps.evolu.appOwner,
+    }
+    await using run = testCreateRun(deps)
+    await issueDocuments(run, { vatPayer: false })
+    await run.ok(setFeatureEnabled("businessActivitiesEnabled", true))
+    const shop = await run.ok(
+      findOrCreateBusinessActivity(NonEmptyString255("Obchod"))
+    )
+    const bar = await run.ok(
+      findOrCreateBusinessActivity(NonEmptyString255("Bar"))
+    )
+    const billId = await billOfCatalogItems(run, [
+      { name: "Espresso", unitAmount: 5_000, quantity: 2, taxRateId: null },
+      {
+        name: "Hrnek",
+        unitAmount: 20_000,
+        quantity: 1,
+        taxRateId: null,
+        businessActivityId: shop,
+      },
+      {
+        name: "Pivo",
+        unitAmount: 6_000,
+        quantity: 1,
+        taxRateId: null,
+        businessActivityId: bar,
+      },
+    ])
+    const sale = await createTestPayment(context, { billId, amount: 36_000 })
+    await settleInCash(context, sale)
+    context.clock.advance(minute)
+    await run.orThrow(
+      refundPayment({
+        paymentId: sale,
+        method: "cashRegister",
+        deviceId: context.deviceId,
+        amount: NonNegativeInteger(6_000),
+      })
+    )
+
+    const result = await run(loadSalesExport(salesPeriod()))
+    if (!result.ok) throw new Error("Expected the sales export.")
+    expect(
+      table(result.value.content).map((row) => [
+        row.Druh,
+        row["Celkem za sazbu"],
+        row["Celkem platby"],
+        row.Činnost,
+      ])
+    ).toEqual([
+      ["prodej", "100,00", "360,00", "Hlavní činnost"],
+      ["prodej", "60,00", "", "Bar"],
+      ["prodej", "200,00", "", "Obchod"],
+      ["vrácení", "-16,67", "-60,00", "Hlavní činnost"],
+      ["vrácení", "-10,00", "", "Bar"],
+      ["vrácení", "-33,33", "", "Obchod"],
+    ])
+  }, 15_000)
+
+  test("lists a business of any country", async () => {
+    await using context = await createEetTestContext()
+    await using device = await createTestDeviceAccountDep()
+    await using run = testCreateRun({
+      ...context.deps,
+      ...device.deviceAccount,
+      deviceId: context.deviceId,
+    })
+    const sale = await createTestPayment(context, { amount: 4_200 })
+    await settleInCash(context, sale)
+
+    const result = await run(loadSalesExport(salesPeriod()))
+    expect(result.ok && result.value.saleCount).toBe(1)
+  })
+})
+
+describe("salesExportFileName", () => {
+  test("names the first and the last day of the period", () => {
+    expect(salesExportFileName(june)).toBe("prodeje-2026-06-01_2026-06-30.csv")
   })
 })
 

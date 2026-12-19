@@ -22,25 +22,17 @@ const issuedBetweenSql = (fromDay: string, lastDay: string) =>
 
 /**
  * The documents issued from `fromDay` to `lastDay` (`issuedBetweenSql`),
- * with their payment's number (closing/0013).
+ * naming no payment (closing/0014).
  */
 export const exportDocumentsQuery = cacheQuery(
   (fromDay: string, lastDay: string) =>
     createQuery((db) =>
       db
         .selectFrom("taxDocument")
-        .leftJoin("paymentNumber", (join) =>
-          join
-            .onRef("paymentNumber.id", "=", "taxDocument.paymentId")
-            .on("paymentNumber.isDeleted", "is not", sqliteTrue)
-        )
         .select([
           "taxDocument.id",
           "taxDocument.deviceId",
           "taxDocument.contentJson",
-          "paymentNumber.serialNumber as paymentNumber",
-          "paymentNumber.codeIndex as paymentCodeIndex",
-          "paymentNumber.date as paymentNumberDate",
         ])
         .where("taxDocument.isDeleted", "is not", sqliteTrue)
         .where("taxDocument.deviceId", "is not", null)
@@ -125,3 +117,12 @@ export const exportDocumentActivitiesQuery = cacheQuery(
 export type ExportDocumentActivitiesRow = InferRow<
   ReturnType<typeof exportDocumentActivitiesQuery>
 >
+
+/** Every table's name, a deleted one's too, for the sales export (closing/0015). */
+export const exportTableNamesQuery = createQuery((db) =>
+  db
+    .selectFrom("table")
+    .select(["id", "name"])
+    .where("name", "is not", null)
+    .$narrowType<{ name: KyselyNotNull }>()
+)

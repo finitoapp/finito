@@ -41,7 +41,6 @@ import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
 import { edge, fontSize, fontWeight, shape } from "../../theme/tokens.ts"
 import { useDocumentsOverview } from "../shared/use-documents-overview.ts"
-import { AccountantExportDialog } from "./accountant-export-dialog.tsx"
 import { ActivityFallback } from "./activity-layout.tsx"
 import {
   type ActivityColumn,
@@ -50,6 +49,7 @@ import {
   type ActivityRowData,
 } from "./activity-parts.tsx"
 import { monthExportDays } from "./closing-view.ts"
+import { AccountantExportDialog } from "./export-dialog.tsx"
 
 /** Where a document's detail opens: under Accounting's Documents tab. */
 export const documentHref = (documentId: string) =>

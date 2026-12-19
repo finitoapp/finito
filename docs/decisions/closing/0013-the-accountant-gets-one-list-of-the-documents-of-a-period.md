@@ -1,6 +1,6 @@
 # 0013 The accountant gets one list of the documents of a period
 
-Status: accepted
+Status: superseded by closing/0014
 Date: 2026-12-19
 
 ## Context
