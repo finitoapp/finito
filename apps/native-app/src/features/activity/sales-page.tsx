@@ -82,6 +82,7 @@ import {
   billAttentionLabelKeys,
   billAttentionTones,
 } from "./bill-attention.ts"
+import { paymentHref } from "./closing-view.ts"
 import {
   type PaymentAttention,
   paidByMethod,
@@ -499,11 +500,6 @@ function Sales() {
         })
       : null
 
-  const paymentHref = (payment: PaymentHistoryRow) => ({
-    pathname: "/activity/[paymentId]" as const,
-    params: { paymentId: payment.id },
-  })
-
   /**
    * A payment's time, with its date before it when it was made on another
    * day than its bill was opened, which names the bill's card.
@@ -548,7 +544,7 @@ function Sales() {
         amount: <Amount amount={amount} tip={tip} isVoid={state.isVoid} />,
         attention: <ActivityPills pills={pills} />,
       },
-      href: paymentHref(payment),
+      href: paymentHref(payment.id),
       onOpen: () => preloadPaymentDetail(payment.id, payment.billId),
     }
   }
@@ -597,7 +593,7 @@ function Sales() {
           ),
           attention: <ActivityPills pills={pills} />,
         },
-        href: paymentHref(payment),
+        href: paymentHref(payment.id),
         onOpen: () => preloadPaymentDetail(payment.id, payment.billId),
       } satisfies ActivityRowData
     }
