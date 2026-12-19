@@ -709,6 +709,11 @@ export function ActivityList({
         paddingHorizontal: sidePadding,
         ...(showRail ? { paddingLeft: railGap - scrollbarRoom } : {}),
       }}
+      // Off for good: with sticky tabs, Android's ScrollView turns clipping
+      // off its content and back on whenever the list empties, and turning it
+      // off re-attaches only the rows on screen, so the next day inserted
+      // past them crashes the mount (`addViewAt: failed to insert view`).
+      removeClippedSubviews={false}
       scrollEventThrottle={16}
       onScroll={
         scrollY === null
