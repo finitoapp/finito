@@ -317,6 +317,8 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
         "the lists' Suspense fallback, which native's layout draws under the header; web's pages draw ActivityHistorySkeleton, the same VerticalNav-shaped placeholder",
       MenuBarSpacer:
         "the room under the bottom bar, which native draws over its stack (MenuBar); web's _terminal layout draws the bar beside the page",
+      Button:
+        "Finito's export of sales (closing/0015) at the end of the header (navigation/0024)",
     },
   },
   {
@@ -687,8 +689,6 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       ToggleGroup:
         "Finito's filter for payments whose document waits on staff's decision (tax-document/0027), which its notification opens; the web history has none",
       ToggleGroupItem: "inside the undecided filter's ToggleGroup",
-      Button:
-        "Finito's export of sales (closing/0015) at the end of the filters",
       Separator:
         "the rules that group the filter chips: all, what waits on someone, the rest (design/0014)",
     },

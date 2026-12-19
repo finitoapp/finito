@@ -44,18 +44,15 @@ import {
 } from "@payky/core/modules/shared/schema"
 import { isSameDay, startOfDay } from "date-fns"
 import { router, useLocalSearchParams } from "expo-router"
-import Download from "lucide-react-native/icons/download"
-import { type ReactNode, Suspense, useDeferredValue, useState } from "react"
+import { type ReactNode, Suspense, useDeferredValue } from "react"
 import { ScrollView } from "react-native"
 import { Text, XStack, YStack } from "tamagui"
-import { Button } from "../../components/ui/button.tsx"
 import { Icon } from "../../components/ui/icon.tsx"
 import { Separator } from "../../components/ui/separator.tsx"
 import {
   ToggleGroup,
   ToggleGroupItem,
 } from "../../components/ui/toggle-group.tsx"
-import { useRequirePermission } from "../../core/use-access.ts"
 import {
   useEvoluQuery,
   useOptionalEvoluQuery,
@@ -86,7 +83,6 @@ import {
   billAttentionLabelKeys,
   billAttentionTones,
 } from "./bill-attention.ts"
-import { SalesExportDialog } from "./export-dialog.tsx"
 import { paymentHref } from "./export-view.ts"
 import {
   type PaymentAttention,
@@ -878,7 +874,6 @@ function Sales() {
                 </ToggleGroup>
               </XStack>
             </ScrollView>
-            <SalesExport />
           </XStack>
           {filter === "missingMoney" || filter === "discarded" ? (
             <Text
@@ -903,28 +898,5 @@ function Sales() {
       isPending={isPending}
       loadMore={loadMore}
     />
-  )
-}
-
-/**
- * The export of sales (closing/0015), behind `stats`, at the end of the
- * filters: it opens on the last month.
- */
-function SalesExport() {
-  const { t } = useTranslation()
-  const { require } = useRequirePermission()
-  const [open, setOpen] = useState(false)
-  return (
-    <>
-      <Button
-        variant="outline"
-        iconStart={Download}
-        label={t("activity.salesExport.title")}
-        onPress={async () => {
-          if (await require("stats", "access.action.exportSales")) setOpen(true)
-        }}
-      />
-      <SalesExportDialog open={open} onClose={() => setOpen(false)} />
-    </>
   )
 }
