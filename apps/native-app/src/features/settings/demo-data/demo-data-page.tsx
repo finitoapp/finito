@@ -62,7 +62,6 @@ export function DemoDataPage() {
       )
       reloadAppEvolu()
       showMenuRoot("/")
-      return undefined
     })
     setPending(false)
   }

@@ -248,7 +248,6 @@ function ProfileEditor({
   const saveName = async (name: NonEmptyString255 | null) => {
     const stored = await runToast(async (run) => {
       await run.ok(setLegalEntityPublicName({ publicName: name }))
-      return undefined
     })
     if (stored) await publish({ name: name ?? "", picture: profile.picture })
     return stored
@@ -257,7 +256,6 @@ function ProfileEditor({
   const keepPublishedName = (name: NonEmptyString255) =>
     runToast(async (run) => {
       await run.ok(setLegalEntityPublicName({ publicName: name }))
-      return undefined
     })
 
   const picture = useInlineChoice(profile.picture, (next) =>
