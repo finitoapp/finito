@@ -295,7 +295,7 @@ describe("PaymentDetailBuyer", () => {
     expect(form.ares.lookups).toEqual(["88403173", "59952890"])
   })
 
-  test("fills the name, the sídlo and the DIČ the register holds for an entered IČO, and saving issues the document with them and no IČO", async () => {
+  test("fills the name, the sídlo and the DIČ the register holds for an entered IČO, and saving issues the document with them and the IČO", async () => {
     await using form = await openForm()
 
     await typeIco("88403173")
@@ -310,7 +310,30 @@ describe("PaymentDetailBuyer", () => {
         { kind: "fullTaxDocument", buyer: firma },
       ])
     )
-    expect((await form.documentsOf())[0]?.buyer).toEqual(firma)
+    expect((await form.documentsOf())[0]?.buyer).toEqual({
+      ...firma,
+      registrationNumber: "88403173",
+    })
+  })
+
+  test("an IČO that is no IČO says so and saves nothing until staff clears it", async () => {
+    await using form = await openForm()
+    await typeIco("12345678")
+    await type("paymentDetail.taxDocument.buyer.name", firma.name)
+    await type("paymentDetail.taxDocument.buyer.address", firma.address)
+    await type("paymentDetail.taxDocument.buyer.vatNumber", firma.vatNumber)
+
+    expect(container.textContent).toContain(
+      "paymentDetail.taxDocument.buyer.registrationNumberInvalid"
+    )
+    await press("paymentDetail.taxDocument.buyer.save")
+    expect(state.asked).toEqual([])
+
+    await typeIco("")
+    await press("paymentDetail.taxDocument.buyer.save")
+    await vi.waitFor(async () =>
+      expect((await form.documentsOf())[0]?.buyer).toEqual(firma)
+    )
   })
 
   test("a replaced IČO refills what staff left alone and keeps what staff typed", async () => {
@@ -463,7 +486,7 @@ describe("PaymentDetailBuyer", () => {
           receipt,
           expect.objectContaining({
             kind: "fullTaxDocument",
-            buyer: firma,
+            buyer: { ...firma, registrationNumber: "88403173" },
             replacedNumber: receipt?.number,
           }),
         ])

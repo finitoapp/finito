@@ -209,6 +209,9 @@ const buyerText = (buyer: DocumentBuyer): DocumentTextBuyer => ({
   rows: [
     buyer.name,
     buyer.address,
+    ...(buyer.registrationNumber === undefined
+      ? []
+      : [`IČO: ${buyer.registrationNumber}`]),
     ...(buyer.vatNumber === null ? [] : [`DIČ: ${buyer.vatNumber}`]),
   ],
 })

@@ -121,7 +121,11 @@ export const registeredBuyer = (
     RegisteredIdentity,
     "legalName" | "addressLine" | "city" | "postalCode" | "vatNumber"
   >
-): { readonly [Value in keyof DocumentBuyer]: string | null } => ({
+): {
+  readonly [Value in Exclude<keyof DocumentBuyer, "registrationNumber">]:
+    | string
+    | null
+} => ({
   name: identity.legalName,
   address:
     identity.addressLine === null ||

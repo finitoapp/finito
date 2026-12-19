@@ -763,6 +763,9 @@ export const giveBuyer = ({
         name: buyer.name,
         address: buyer.address,
         vatNumber: buyer.vatNumber,
+        ...(buyer.registrationNumber === undefined
+          ? {}
+          : { registrationNumber: buyer.registrationNumber }),
       },
     })
   )
@@ -891,6 +894,9 @@ export const replaceReceiptWithTaxDocument =
         name: buyer.name,
         address: buyer.address,
         vatNumber: buyer.vatNumber,
+        ...(buyer.registrationNumber === undefined
+          ? {}
+          : { registrationNumber: buyer.registrationNumber }),
       })
       if (replacement === null) return notReplaceable
 

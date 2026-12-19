@@ -23,7 +23,7 @@ type Translate = ReturnType<typeof createTranslate>
 
 export type BuyerLookupRun = DisposableRun<AresApiDep & FetchDep>
 
-type BuyerField = keyof DocumentBuyer
+type BuyerField = Exclude<keyof DocumentBuyer, "registrationNumber">
 
 export type BuyerFormValues = Readonly<Record<BuyerField, string>>
 
@@ -104,12 +104,43 @@ const withRegisterAnswer = (
   }
 }
 
-export const buyerToSave = (values: BuyerFormValues): DocumentBuyer | null => {
+/**
+ * An IČO staff finished typing that is no IČO: eight characters or more, or
+ * not only digits. It blocks the save until staff corrects or clears it,
+ * since the document prints it (tax-document/0035).
+ */
+export const invalidRegistrationNumber = (
+  registrationNumberText: string
+): boolean => {
+  const text = registrationNumberText.trim()
+  return (
+    enteredRegistrationNumber(text) === null &&
+    (text.length >= 8 || /\D/u.test(text))
+  )
+}
+
+/**
+ * The buyer to save: the values as typed, and the IČO when one is entered
+ * (tax-document/0035); `null` while a value is missing or the IČO is not
+ * one.
+ */
+export const buyerToSave = ({
+  values,
+  registrationNumberText,
+}: Pick<
+  BuyerForm,
+  "values" | "registrationNumberText"
+>): DocumentBuyer | null => {
   const vatNumber = values.vatNumber.trim()
+  const registrationNumber = enteredRegistrationNumber(registrationNumberText)
+  if (registrationNumberText.trim() !== "" && registrationNumber === null) {
+    return null
+  }
   const buyer = DocumentBuyerSchema.safeParse({
     name: values.name.trim(),
     address: values.address.trim(),
     vatNumber: vatNumber === "" ? null : vatNumber,
+    ...(registrationNumber === null ? {} : { registrationNumber }),
   })
   return buyer.success ? buyer.data : null
 }
@@ -118,12 +149,13 @@ export const buyerLookupLine = (
   {
     lookup,
     filled,
-  }: {
-    readonly lookup: BuyerLookup | null
-    readonly filled: Partial<BuyerFormValues>
-  },
+    registrationNumberText,
+  }: Pick<BuyerForm, "lookup" | "filled" | "registrationNumberText">,
   t: Translate
 ): string | null => {
+  if (invalidRegistrationNumber(registrationNumberText)) {
+    return t("paymentDetail.taxDocument.buyer.registrationNumberInvalid")
+  }
   if (lookup === null) return null
   if (lookup.type === "reading") {
     return t("paymentDetail.taxDocument.buyer.aresReading")

@@ -78,7 +78,9 @@ export const skPayment = {
   "paymentDetail.taxDocument.buyer.vatNumber": "DIČ (nepovinné)",
   "paymentDetail.taxDocument.buyer.registrationNumber": "IČO (nepovinné)",
   "paymentDetail.taxDocument.buyer.registrationNumberDescription":
-    "Odberateľ sa doplní z ARES. IČO sa netlačí.",
+    "Odberateľ sa doplní z ARES a IČO sa vytlačí na doklad.",
+  "paymentDetail.taxDocument.buyer.registrationNumberInvalid":
+    "Toto nie je platné IČO. Opravte ho alebo ho vymažte.",
   "paymentDetail.taxDocument.buyer.name": "Obchodné meno alebo meno",
   "paymentDetail.taxDocument.buyer.save": "Uložiť odberateľa",
   "paymentDetail.taxDocument.buyer.address": "Sídlo",

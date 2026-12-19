@@ -76,6 +76,12 @@ export const DocumentBuyerSchema = z.object({
   /** The registered office, typed on one row. */
   address: z.string().min(1),
   vatNumber: z.string().min(1).nullable(),
+  /**
+   * The IČO staff entered, which the document prints (tax-document/0035).
+   * Absent when none was entered, and on every buyer given before it was
+   * kept.
+   */
+  registrationNumber: z.string().min(1).optional(),
 })
 export type DocumentBuyer = z.output<typeof DocumentBuyerSchema>
 
