@@ -15,9 +15,7 @@ import {
   documentTotal,
   isCorrectiveDocument,
   readDocumentContent,
-  summarizeDocumentsVat,
 } from "@payky/core/modules/tax-document/tax-document-utils"
-import { taxRatePercentageToDecimalString } from "@payky/core/modules/tax-rate/tax-rate-utils"
 import { addMonths, format, isValid, parse, startOfMonth } from "date-fns"
 import { router, useLocalSearchParams } from "expo-router"
 import ChevronLeft from "lucide-react-native/icons/chevron-left"
@@ -38,7 +36,7 @@ import { useRequirePermission } from "../../core/use-access.ts"
 import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
-import { edge, fontSize, fontWeight, shape } from "../../theme/tokens.ts"
+import { fontSize, fontWeight } from "../../theme/tokens.ts"
 import { useDocumentsOverview } from "../shared/use-documents-overview.ts"
 import { ActivityFallback } from "./activity-layout.tsx"
 import {
@@ -48,6 +46,8 @@ import {
   type ActivityRowData,
 } from "./activity-parts.tsx"
 import {
+  MonthSummaryCards,
+  SummaryCard,
   useDaySummaryGroups,
   useDaySummaryTableColumns,
   useDocumentsDaySummary,
@@ -65,8 +65,9 @@ export const documentHref = (documentId: string) =>
 /**
  * Accounting's Documents tab (navigation/0020), under `AccountingLayout`'s
  * header and tabs: one month's documents (`?month=yyyy-MM`, this month by default),
- * as the accountant reads them. Above the list, the month's VAT per rate, what
- * it took outside the rates, and whether each series runs without a gap; the
+ * as the accountant reads them. Above the list, the month's figures summed
+ * from the export's summary (closing/0022), and whether each series runs
+ * without a gap; the
  * list is a day to a card, newest first, each correction drawn under the
  * document it corrects; `?kind=corrective` leaves only the corrections.
  * While payments wait for their document, a button opens them in
@@ -145,10 +146,13 @@ function Documents() {
     )
   ).data
 
-  const all = orderDocuments(rows)
-  const vat = summarizeDocumentsVat(
-    all.map(({ row, content }) => ({ ...row, content }))
+  // The month's figures are the export's summary (closing/0022), deferred
+  // as the list is.
+  const summary = useDocumentsDaySummary(
+    monthOf(useDeferredValue(params.month))
   )
+
+  const all = orderDocuments(rows)
   const series = documentSeriesRanges(all.map(({ row }) => row))
   const gaps = series.reduce((sum, range) => sum + range.missing, 0)
   const listed = correctiveOnly
@@ -317,27 +321,9 @@ function Documents() {
         <View flex={1} />
         <MonthExport month={month} />
       </XStack>
-      {all.length === 0 ? null : (
+      {all.length === 0 && summary.days.length === 0 ? null : (
         <XStack flexWrap="wrap" gap={8}>
-          {vat.rates.map((rate) => (
-            <SummaryCard
-              key={rate.ratePercentage}
-              label={t("activity.documents.vat.base", {
-                rate: taxRatePercentageToDecimalString(rate.ratePercentage),
-              })}
-              value={money(rate.base)}
-              note={t("activity.documents.vat.tax", {
-                amount: money(rate.tax),
-              })}
-            />
-          ))}
-          {vat.outside === 0 ? null : (
-            <SummaryCard
-              label={t("activity.documents.vat.outside")}
-              value={money(vat.outside)}
-              note={t("activity.documents.vat.outsideNote")}
-            />
-          )}
+          <MonthSummaryCards days={summary.days} columns={summary.columns} />
           <SummaryCard
             label={t("activity.documents.series.title")}
             value={series
@@ -368,7 +354,7 @@ function Documents() {
   )
 
   return summaryShown ? (
-    <DaySummaryList month={month} header={header} />
+    <DaySummaryList {...summary} header={header} />
   ) : (
     <ActivityList
       groups={groups}
@@ -389,14 +375,13 @@ function Documents() {
  * header as the list: the days `doklady-souhrn-….csv` writes for the month.
  */
 function DaySummaryList({
-  month,
+  days,
+  columns,
   header,
-}: {
-  readonly month: Date
+}: ReturnType<typeof useDocumentsDaySummary> & {
   readonly header: ReactElement
 }) {
   const { t } = useTranslation()
-  const { days, columns } = useDocumentsDaySummary(month)
   return (
     <ActivityList
       groups={useDaySummaryGroups(days, columns)}
@@ -442,54 +427,5 @@ function MonthExport({ month }: { readonly month: Date }) {
         days={monthExportDays(month, new Date())}
       />
     </>
-  )
-}
-
-/** One figure of the month above the list: a rate's VAT, the series. */
-function SummaryCard({
-  label,
-  value,
-  note,
-  warning = false,
-}: {
-  readonly label: string
-  readonly value: string
-  readonly note: string
-  readonly warning?: boolean
-}) {
-  return (
-    <View
-      bg="card"
-      {...edge("block")}
-      rounded={shape.card}
-      px={16}
-      py={12}
-      gap={4}
-      minW={160}
-      flex={1}
-    >
-      <Text
-        fontSize={fontSize.xs}
-        lineHeight={fontSize.xs}
-        color="muted-foreground"
-      >
-        {label}
-      </Text>
-      <Text
-        fontSize={fontSize.base}
-        lineHeight={fontSize.base}
-        fontWeight={fontWeight.semibold}
-        fontVariant={["tabular-nums"]}
-      >
-        {value}
-      </Text>
-      <Text
-        fontSize={fontSize.xs}
-        lineHeight={fontSize.xs}
-        color={warning ? "warning" : "muted-foreground"}
-      >
-        {note}
-      </Text>
-    </View>
   )
 }

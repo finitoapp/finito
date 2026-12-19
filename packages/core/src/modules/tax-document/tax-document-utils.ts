@@ -1247,55 +1247,6 @@ export const documentMarksAt = (
       .map(([paymentId]) => [paymentId, "notIssued"] as const),
   ])
 
-export interface DocumentVatSummary {
-  /** Per VAT rate, the base and the tax of the documents, highest rate first. */
-  readonly rates: ReadonlyArray<{
-    readonly ratePercentage: number
-    readonly base: number
-    readonly tax: number
-  }>
-  /** What the documents took outside any rate: tips and rounding. */
-  readonly outside: number
-}
-
-/**
- * The VAT of a period's documents, as Activity's Documents tab heads its
- * list (navigation/0020): each rate's base and tax summed over the sales and
- * their corrections, which count negative, and the tips and rounding a sale
- * took outside them, but for a sale another listed document cancelled or
- * replaced (tax-document/0022): its cancel takes back its rates only, and a
- * replacement carries the same tip and rounding again.
- */
-export const summarizeDocumentsVat = (
-  documents: ReadonlyArray<
-    Pick<
-      TaxDocumentOfPayment,
-      "id" | "refundId" | "originalDocumentId" | "replacedDocumentId"
-    > & { readonly content: TaxDocumentContent }
-  >
-): DocumentVatSummary => {
-  const recapRows = documents.flatMap(({ content }) => content.recap)
-  const byRate = Map.groupBy(recapRows, (row) => row.ratePercentage)
-  const cancelled = cancelledDocumentIds(documents)
-  const replaced = replacedDocumentIds(documents)
-  return {
-    rates: [...byRate]
-      .map(([ratePercentage, rows]) => ({
-        ratePercentage,
-        base: rows.reduce((sum, row) => sum + row.base, 0),
-        tax: rows.reduce((sum, row) => sum + row.tax, 0),
-      }))
-      .sort((a, b) => b.ratePercentage - a.ratePercentage),
-    outside: documents.reduce(
-      (sum, { id, content }) =>
-        isCorrectiveDocument(content) || cancelled.has(id) || replaced.has(id)
-          ? sum
-          : sum + content.tip + content.rounding,
-      0
-    ),
-  }
-}
-
 export interface DocumentSeriesRange {
   /** The series' code letter, or its year for documents numbered before codes. */
   readonly label: string

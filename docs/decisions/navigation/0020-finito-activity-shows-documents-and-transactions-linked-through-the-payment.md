@@ -61,8 +61,10 @@ look, on a phone and on a wide window, and asked for it to be built.
 - **Documents** shows one month at a time (`?month=yyyy-MM`) and can be
   narrowed to corrective documents. Above the list are the month's VAT
   base and tax per rate, what it took outside the rates (tips, rounding),
-  and each number series' first and last number, with any gap counted. A
-  correction is listed indented under the document it corrects. A
+  and each number series' first and last number, with any gap counted.
+  Narrowed by closing/0022: the VAT and the amounts outside the rates are
+  the sum of the export's summary by day of supply, tips and rounding
+  apart. A correction is listed indented under the document it corrects. A
   document's own screen (`/activity/documents/[documentId]`) shows it as
   the mockups draw it: its kind over its number, what it is tied to as
   pills under them (its payment, the refund it corrects, the document it
@@ -143,5 +145,4 @@ look, on a phone and on a wide window, and asked for it to be built.
 - `packages/core/src/modules/reconciliation-claim/reconciliation-claim-actions.test.ts > manual pairing > lists unpaired money and its candidate payments until it is paired`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > issuedDocumentOf > reads a sale under its sale's code and a correction under its refund's reversal`
 - `packages/core/src/modules/reconciliation-claim/reconciliation-claim-actions.test.ts > manual pairing > takes money marked as no sale off the unpaired money until the mark is taken back (account/0014)`
-- `packages/core/src/modules/tax-document/tax-document-utils.test.ts > summarizeDocumentsVat > sums each rate over the sales and their corrections, highest rate first, and the tips and rounding outside them`
 - `apps/native-app/src/core/master-pane.test.ts > Activity's and Accounting's tables beside a fixed-width detail (navigation/0020) > keeps the detail of each list a fixed panel and halves the rest`
