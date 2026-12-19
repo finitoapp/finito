@@ -102,8 +102,7 @@ function SparkAccountSettings({
   readonly activeAccountId: string
 }) {
   const { masterKey } = useAtomValue(accountAtom)
-  const { data } = useEvoluQuery(sparkAccountQuery)
-  const [account] = data
+  const [account] = useEvoluQuery(sparkAccountQuery).data
 
   return (
     <SparkAccountSettingsContent
