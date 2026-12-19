@@ -121,7 +121,7 @@ export const accountantExportErrorKey = {
   NotCzechBusiness: "closing.export.error.notCzechBusiness",
 } as const satisfies Record<NotCzechBusinessError["type"], TranslationKey>
 
-/** The export's period: whole Prague days, both inclusive (closing/0007). */
+/** The export's period: whole Prague days, both inclusive (closing/0013). */
 export interface ExportDays {
   readonly from: DateString
   readonly to: DateString

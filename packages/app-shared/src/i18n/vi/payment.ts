@@ -925,11 +925,8 @@ export const viPayment = {
   "closing.export.period.custom": "Tùy chọn",
   "closing.export.from": "Từ",
   "closing.export.to": "Đến",
-  "closing.export.closings": "Lần chốt",
   "closing.export.documents": "Chứng từ",
   "closing.export.file": "Tệp",
-  "closing.export.incomplete":
-    "Vẫn đang đồng bộ: {numbers}. Bản xuất có thể thiếu một số giao dịch; hãy xuất lại sau.",
   "closing.export.error.notCzechBusiness":
     "Bản xuất cho kế toán chỉ dành cho cửa hàng tại Cộng hòa Séc.",
   "closing.export.failed": "Xuất không thành công.",

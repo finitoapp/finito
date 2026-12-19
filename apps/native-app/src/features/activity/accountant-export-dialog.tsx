@@ -8,7 +8,6 @@ import {
 import { TimestampMs } from "@payky/core/modules/shared/schema"
 import { useQuery } from "@tanstack/react-query"
 import { parseISO, startOfTomorrow } from "date-fns"
-import { strToU8, zipSync } from "fflate"
 import { useAtomValue } from "jotai"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
 import { useState } from "react"
@@ -51,10 +50,10 @@ const periodLabelKeys = {
 } as const satisfies Record<PeriodKind, TranslationKey>
 
 /**
- * The export for the accountant (closing/0007, closing/0008): a period of
- * whole Prague days, last month by default, what `loadAccountantExport`
- * finds in it and the closings still syncing, then the five CSV files
- * zipped to the share sheet (a download on the PWA). Opened behind `admin`,
+ * The export for the accountant (closing/0013, closing/0008): a period of
+ * whole Prague days, last month by default, how many documents
+ * `loadAccountantExport` finds in it, then their list as one CSV file to the
+ * share sheet (a download on the PWA). Opened behind `admin`,
  * from Documents on the month it shows (navigation/0020).
  */
 export function AccountantExportDialog({
@@ -106,18 +105,14 @@ export function AccountantExportDialog({
         ? t("closing.export.failed")
         : null
 
-  const exportZip = async () => {
+  const exportCsv = async () => {
     if (loaded === null) return
     setPending(true)
     try {
       const outcome = await shareFile({
         filename: fileName,
-        mimeType: "application/zip",
-        bytes: zipSync(
-          Object.fromEntries(
-            loaded.files.map(({ name, content }) => [name, strToU8(content)])
-          )
-        ),
+        mimeType: "text/csv",
+        bytes: new TextEncoder().encode(loaded.content),
       })
       if (outcome === "unavailable") {
         toast.error(t("closing.export.failed"))
@@ -197,27 +192,12 @@ export function AccountantExportDialog({
               .join(" – ")}
           />
           {loaded === null ? null : (
-            <>
-              <DetailRow
-                label={t("closing.export.closings")}
-                value={String(loaded.closingCount)}
-              />
-              <DetailRow
-                label={t("closing.export.documents")}
-                value={String(loaded.documentCount)}
-              />
-            </>
+            <DetailRow
+              label={t("closing.export.documents")}
+              value={String(loaded.documentCount)}
+            />
           )}
           <DetailRow label={t("closing.export.file")} value={fileName} />
-          {loaded === null || loaded.incompleteClosings.length === 0 ? null : (
-            <Alert variant="warning" icon={TriangleAlert}>
-              <AlertDescription>
-                {t("closing.export.incomplete", {
-                  numbers: loaded.incompleteClosings.join(", "),
-                })}
-              </AlertDescription>
-            </Alert>
-          )}
           {error === null ? null : (
             <Alert variant="destructive" icon={TriangleAlert}>
               <AlertDescription>{error}</AlertDescription>
@@ -235,7 +215,7 @@ export function AccountantExportDialog({
             label={t("closing.export.submit")}
             pending={pending || query.isFetching}
             disabled={loaded === null}
-            onPress={() => void exportZip()}
+            onPress={() => void exportCsv()}
           />
         </DialogFooter>
       </DialogContent>

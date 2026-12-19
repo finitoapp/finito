@@ -8,10 +8,7 @@ import {
 import type { SqlBool } from "kysely"
 
 import { createQuery } from "../../evolu/schema.ts"
-import { quotedAmountSatsSql } from "../shared/claimed-amount.ts"
 import { cacheQuery } from "../shared/evolu-utils.ts"
-import type { TimestampMs } from "../shared/schema.ts"
-import { quotedRateSql } from "./closing-queries.ts"
 
 const issuedOnSql = kyselySql`json_extract("taxDocument"."contentJson", '$.issuedOn')`
 
@@ -25,8 +22,7 @@ const issuedBetweenSql = (fromDay: string, lastDay: string) =>
 
 /**
  * The documents issued from `fromDay` to `lastDay` (`issuedBetweenSql`),
- * with their payment's number and the closings whose entries name them
- * (closing/0007).
+ * with their payment's number (closing/0013).
  */
 export const exportDocumentsQuery = cacheQuery(
   (fromDay: string, lastDay: string) =>
@@ -45,22 +41,6 @@ export const exportDocumentsQuery = cacheQuery(
           "paymentNumber.serialNumber as paymentNumber",
           "paymentNumber.codeIndex as paymentCodeIndex",
           "paymentNumber.date as paymentNumberDate",
-        ])
-        .select((expression) => [
-          evoluJsonArrayFrom(
-            expression
-              .selectFrom("closingEntry")
-              .innerJoin("closing", "closing.id", "closingEntry.closingId")
-              .select(["closing.year", "closing.serial"])
-              .whereRef("closingEntry.paymentId", "=", "taxDocument.paymentId")
-              .where("closingEntry.isDeleted", "is not", sqliteTrue)
-              .where("closing.isDeleted", "is not", sqliteTrue)
-              .where("closingEntry.kind", "!=", "correction")
-              .where(
-                kyselySql<SqlBool>`exists (select 1 from json_each("closingEntry"."contentJson", '$.documents') as "document" where json_extract("document"."value", '$.id') = "taxDocument"."id")`
-              )
-              .orderBy("closing.cutoffAt")
-          ).as("closings"),
         ])
         .where("taxDocument.isDeleted", "is not", sqliteTrue)
         .where("taxDocument.deviceId", "is not", null)
@@ -145,141 +125,3 @@ export const exportDocumentActivitiesQuery = cacheQuery(
 export type ExportDocumentActivitiesRow = InferRow<
   ReturnType<typeof exportDocumentActivitiesQuery>
 >
-
-/** The wallets whose bitcoin `bitcoin.csv` lists (closing/0007). */
-const bitcoinAccountKinds = ["spark", "cashu", "lightningAddress"] as const
-export type BitcoinWallet = (typeof bitcoinAccountKinds)[number]
-
-/**
- * The movements of the bitcoin wallets in `[from, to)`: what each one
- * received a payment for, with the payment's number, money and quote, and
- * what a withdrawal sent.
- */
-export const bitcoinMovementsQuery = cacheQuery(
-  (from: TimestampMs, to: TimestampMs) =>
-    createQuery((db) =>
-      db
-        .selectFrom("accountTransaction")
-        .innerJoin("account", "account.id", "accountTransaction.accountId")
-        .leftJoin("withdrawal", (join) =>
-          join
-            .onRef(
-              "withdrawal.accountTransactionId",
-              "=",
-              "accountTransaction.id"
-            )
-            .on("withdrawal.isDeleted", "is not", sqliteTrue)
-        )
-        .select([
-          "accountTransaction.id",
-          "accountTransaction.accountId",
-          "accountTransaction.amount",
-          "accountTransaction.occurredAt",
-          "account.name as accountName",
-          "account.kind as accountKind",
-          "withdrawal.amountSats as withdrawnSats",
-        ])
-        .select((expression) => [
-          evoluJsonArrayFrom(
-            expression
-              .selectFrom("reconciliationClaim")
-              .innerJoin(
-                "payment",
-                "payment.id",
-                "reconciliationClaim.paymentId"
-              )
-              .leftJoin("paymentNumber", (join) =>
-                join
-                  .onRef("paymentNumber.id", "=", "payment.id")
-                  .on("paymentNumber.isDeleted", "is not", sqliteTrue)
-              )
-              .leftJoin("paymentBtc", (join) =>
-                join
-                  .onRef("paymentBtc.id", "=", "payment.id")
-                  .on("paymentBtc.isDeleted", "is not", sqliteTrue)
-              )
-              .leftJoin("paymentCashu", (join) =>
-                join
-                  .onRef("paymentCashu.id", "=", "payment.id")
-                  .on("paymentCashu.isDeleted", "is not", sqliteTrue)
-              )
-              .leftJoin("paymentLightningAddress", (join) =>
-                join
-                  .onRef("paymentLightningAddress.id", "=", "payment.id")
-                  .on("paymentLightningAddress.isDeleted", "is not", sqliteTrue)
-              )
-              .select([
-                "payment.id as paymentId",
-                "payment.amount as paymentAmount",
-                "payment.currency as paymentCurrency",
-                "paymentNumber.serialNumber as paymentNumber",
-                "paymentNumber.codeIndex as paymentCodeIndex",
-                "paymentNumber.date as paymentNumberDate",
-                quotedAmountSatsSql({
-                  kind: "accountTransaction.kind",
-                  btc: "paymentBtc.amountSats",
-                  cashu: "paymentCashu.amountSats",
-                  lightningAddress: "paymentLightningAddress.amountSats",
-                }).as("paymentAmountSats"),
-                quotedRateSql("exchangeRate").as("exchangeRate"),
-                quotedRateSql("exchangeRateFetchedAt").as(
-                  "exchangeRateFetchedAt"
-                ),
-              ])
-              .whereRef(
-                "reconciliationClaim.accountTransactionId",
-                "=",
-                "accountTransaction.id"
-              )
-              .where("reconciliationClaim.isDeleted", "is not", sqliteTrue)
-              .where("payment.isDeleted", "is not", sqliteTrue)
-              .where("payment.amount", "is not", null)
-              .where("payment.currency", "is not", null)
-              .orderBy("reconciliationClaim.claimedAt")
-              .orderBy("reconciliationClaim.id")
-              .$narrowType<{
-                paymentAmount: KyselyNotNull
-                paymentCurrency: KyselyNotNull
-              }>()
-          ).as("payments"),
-        ])
-        .where("account.kind", "in", bitcoinAccountKinds)
-        .where("accountTransaction.isDeleted", "is not", sqliteTrue)
-        .where("accountTransaction.currency", "=", "BTC")
-        .where("accountTransaction.amount", "is not", null)
-        .where("accountTransaction.occurredAt", ">=", from)
-        .where("accountTransaction.occurredAt", "<", to)
-        .orderBy("accountTransaction.occurredAt")
-        .orderBy("accountTransaction.id")
-        .$narrowType<{
-          accountId: KyselyNotNull
-          amount: KyselyNotNull
-          occurredAt: KyselyNotNull
-          accountName: KyselyNotNull
-          accountKind: BitcoinWallet
-        }>()
-    )
-)
-export type BitcoinMovementRow = InferRow<
-  ReturnType<typeof bitcoinMovementsQuery>
->
-
-/** Each Spark wallet's balance in sats before `before`: its transactions summed. */
-export const sparkBalancesQuery = cacheQuery((before: TimestampMs) =>
-  createQuery((db) =>
-    db
-      .selectFrom("accountTransaction")
-      .innerJoin("account", "account.id", "accountTransaction.accountId")
-      .select([
-        "accountTransaction.accountId",
-        "account.name as accountName",
-        kyselySql<number>`sum("accountTransaction"."amount")`.as("sats"),
-      ])
-      .where("account.kind", "=", "spark")
-      .where("accountTransaction.isDeleted", "is not", sqliteTrue)
-      .where("accountTransaction.currency", "=", "BTC")
-      .where("accountTransaction.occurredAt", "<", before)
-      .groupBy(["accountTransaction.accountId", "account.name"])
-      .$narrowType<{ accountId: KyselyNotNull; accountName: KyselyNotNull }>()
-  )
-)
