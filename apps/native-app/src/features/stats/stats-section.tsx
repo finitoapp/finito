@@ -161,7 +161,7 @@ export function StatsBarRow({
         <Text fontWeight="600">{value}</Text>
       </XStack>
       {tips === undefined ? null : <TipsLine>{tips}</TipsLine>}
-      <StatsBar share={share} tipsShare={tipsShare ?? 0} />
+      <StatsBar share={share} tipsShare={tipsShare} />
     </YStack>
   )
 }
