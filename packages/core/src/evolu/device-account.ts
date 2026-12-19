@@ -225,19 +225,6 @@ export const createDefaultEvoluTransportUrls = (
   WssUrl(`wss://${liveRelayHost}/${appOwnerIdPlaceholder}`),
 ]
 
-const createAccountEvoluTransportId = ({
-  accountId,
-  type,
-  url,
-}: {
-  readonly accountId: DeviceAccountId
-  readonly type: "WebSocket"
-  readonly url: WssUrl
-}): AccountEvoluTransportId =>
-  createIdFromString<"DeviceAccountEvoluTransportId">(
-    JSON.stringify({ accountId, type, url })
-  )
-
 export const upsertAccountEvoluWebsocketTransport = (
   deviceEvolu: DeviceEvolu,
   {
@@ -251,11 +238,11 @@ export const upsertAccountEvoluWebsocketTransport = (
   },
   options?: MutationOptions
 ): AccountEvoluTransportId => {
-  const id = createAccountEvoluTransportId({
-    accountId,
-    type: "WebSocket",
-    url,
-  })
+  // Derived from the account, type and URL, in this key order, so the same
+  // transport always lands on the same row.
+  const id = createIdFromString<"DeviceAccountEvoluTransportId">(
+    JSON.stringify({ accountId, type: "WebSocket", url })
+  )
 
   deviceEvolu.upsert(
     "accountEvoluTransport",
