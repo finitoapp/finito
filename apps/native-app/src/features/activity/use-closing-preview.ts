@@ -26,17 +26,14 @@ import {
  * (closing/0003); later presses ignore it.
  */
 export function useClosingPreview({
-  startDay = null,
-  enabled = true,
+  startDay,
 }: {
-  readonly startDay?: string | null
-  readonly enabled?: boolean
-} = {}) {
+  readonly startDay: string | null
+}) {
   const appRun = useAppRun()
   const account = useAtomValue(accountAtom)
   return useQuery({
     queryKey: ["closingPreview", account.id, startDay],
-    enabled,
     placeholderData: keepPreviousData,
     queryFn: async () => {
       await using run = appRun()
