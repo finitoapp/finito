@@ -84,9 +84,7 @@ export function TablesViewSwitch({
             <Icon
               icon={view.icon}
               size={16}
-              color={
-                value === view.value ? "primary-foreground" : "tabs-trigger"
-              }
+              color={value === view.value ? "color" : "tabs-trigger"}
             />
           </TabsTrigger>
         ))}

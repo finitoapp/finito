@@ -27,6 +27,7 @@ type Tones = Record<
   | "radio-checked-ring"
   | "radio-dot"
   | "tabs-trigger"
+  | "tabs-thumb"
   | "track"
   | "tile"
   | "tile-primary-10"
@@ -239,8 +240,10 @@ const lightTones = (colors: Palette): Tones => ({
   "radio-checked-fill": withAlpha(white, 0),
   "radio-checked-ring": colors.foreground,
   "radio-dot": colors.foreground,
-  // ui/tabs trigger: `text-foreground/60`; the active one is the accent pill
+  // ui/tabs trigger: `text-foreground/60`; the active one is ink on the
+  // raised thumb, a white block on the track (design/0015)
   "tabs-trigger": colors["foreground-60"],
+  "tabs-thumb": white,
   // The empty part of a chart's bar, a heatmap cell or a stepper's line:
   // web's `bg-muted`, which on a light page is paler than the card it sits on.
   track: lightVeil(0.085),
@@ -328,8 +331,9 @@ const darkTones = (colors: Palette): Tones => ({
   "radio-checked-ring": darkAccent.primary,
   "radio-dot": darkAccent["primary-foreground"],
   // `dark:bg-input/30`
-  // `dark:text-muted-foreground`
+  // `dark:text-muted-foreground`; the thumb a grey a step above the track
   "tabs-trigger": colors["muted-foreground"],
+  "tabs-thumb": colors.muted,
   track: colors.muted,
   tile: darkVeil(0.105),
   "tile-primary-10": darkAccent["primary-10"],

@@ -1200,8 +1200,8 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
               setCardLaunch(id === "card" ? "select" : null)
             }}
           >
-            {/* The method tabs as Activity's: the active one an accent pill
-                with its icon and name, the others their icon alone. A large
+            {/* The method tabs: the active one the raised thumb with its
+                icon and name, the others their icon alone. A large
                 control's height, with large icons: the one choice on the
                 screen, made at arm's length across the counter. With many
                 methods on a narrow phone the active name gives way first. */}
@@ -1223,16 +1223,14 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
                     <Icon
                       icon={methodIcons[id]}
                       size={24}
-                      color={
-                        isActive ? "primary-foreground" : "muted-foreground"
-                      }
+                      color={isActive ? "color" : "muted-foreground"}
                     />
                     {isActive ? (
                       <Text
-                        color="primary-foreground"
+                        color="color"
                         fontSize={fontSize.base}
                         lineHeight={fontSize.base}
-                        fontWeight={fontWeight.medium}
+                        fontWeight={fontWeight.semibold}
                         numberOfLines={1}
                         shrink={1}
                       >
