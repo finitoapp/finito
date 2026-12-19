@@ -30,7 +30,7 @@ interface EetSaleStatusFields {
   readonly isTest: 0 | 1 | null
 }
 
-const eetSaleStatusLabelKey = {
+export const eetSaleStatusLabelKey = {
   pending: "eet.status.pending",
   confirmed: "eet.status.confirmed",
   testConfirmed: "eet.status.testConfirmed",

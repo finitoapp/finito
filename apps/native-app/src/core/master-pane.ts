@@ -131,13 +131,15 @@ export const detailPaneWidthOf = widthOfRoot(detailPaneWidths)
  * with no root beside them (navigation/0014): the catalog editor sets up
  * every category and item in one table, and the settings list beside it
  * would take the room its columns need; an area's plan editor draws the
- * room between its palette and its inspector (navigation/0015). Their own
+ * room between its palette and its inspector (navigation/0015); the sales
+ * waiting for EET are a day table as Activity's (eet/0028). Their own
  * details open in a dialog over them (`fullWindowDialogWidths`). A route's
  * `[param]` segment matches any one segment.
  */
 export const fullWindowDetails: ReadonlySet<string> = new Set([
   "/settings/items",
   "/settings/tables/plan/[areaId]",
+  "/settings/eet/pending",
 ])
 
 const matchesRoute = (route: string, path: string): boolean => {
@@ -161,12 +163,15 @@ export const isFullWindowDetail = (pathname: string): boolean => {
  * The screens one level under a full-window detail that a wide window draws
  * in a dialog of this width over it (navigation/0014), as a reservation over
  * the day (navigation/0011): an item's form and the full create form over
- * the catalog editor. The stack presents them as transparent modals, so the
+ * the catalog editor, a payment over the sales waiting for EET (eet/0028). The stack presents them as transparent modals, so the
  * editor stays mounted and drawn under the scrim, its queued rows and
  * scroll kept, and nothing removes it to ask about them; each is still its
  * own route, a screen of its own on a phone. Keyed by the screen under them.
  */
-export const fullWindowDialogWidths = { "/settings/items": 640 } as const
+export const fullWindowDialogWidths = {
+  "/settings/items": 640,
+  "/settings/eet/pending": 520,
+} as const
 
 const fullWindowDialogWidthOf = widthOfRoot(fullWindowDialogWidths)
 

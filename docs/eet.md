@@ -68,9 +68,10 @@ Payky's settings page sets the rows above directly. Finito's Settings → EET
 (`apps/native-app/src/features/settings/eet/`) is one page, the setup and the
 overview at once, drawn from what is stored (eet/0025):
 
-- **One status block** at most, the most urgent first (eet/0026,
+- **One status block** at most, the most urgent first (eet/0028,
   `deriveEetOverviewStatus`): an expired certificate, sales EET has not
-  confirmed (listed under it), a failed verification with its one fix
+  confirmed (listed on a screen of their own, `/settings/eet/pending`, which
+  the block opens while any waits and a row of the page always), a failed verification with its one fix
   (`deriveEetVerificationFailure`, read from the EET log by
   `latestEetVerificationQuery`), the sandbox, a certificate expiring within
   21 days; otherwise that all is ready, reporting (from which day, before

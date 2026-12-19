@@ -372,7 +372,7 @@ export function EetCertificateReview({
     })
     setPending(false)
     if (!saved) return
-    // Reporting already on checks the new certificate at once (eet/0026).
+    // Reporting already on checks the new certificate at once (eet/0028).
     if (eet.isEnabled) verify()
     await onSaved({ wentLive })
   }

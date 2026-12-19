@@ -1,6 +1,6 @@
 # 0026 The EET page shows one status, the most urgent first, and that all is ready otherwise
 
-Status: accepted
+Status: superseded by eet/0028
 Date: 2026-12-17
 
 ## Context

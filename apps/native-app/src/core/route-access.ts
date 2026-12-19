@@ -92,6 +92,8 @@ export type NativeRoutePath =
   | "/settings/eet/help/:article"
   | "/settings/eet/log"
   | "/settings/eet/log/:attemptId"
+  | "/settings/eet/pending"
+  | "/settings/eet/pending/:paymentId"
   | "/settings/access"
   | "/settings/access/add-device"
   | "/settings/access/turn-on"
@@ -276,6 +278,9 @@ export const routeAccess = {
   // Finito only, no web route: every request sent to EET and one of them (eet/0017), owner-only as the EET settings they are reached from.
   "/settings/eet/log": "admin",
   "/settings/eet/log/:attemptId": "admin",
+  // Finito only, no web route: the sales waiting for EET and one's payment (eet/0028), owner-only as the EET settings they are reached from.
+  "/settings/eet/pending": "admin",
+  "/settings/eet/pending/:paymentId": "admin",
   // Like web's `_terminal/settings/access`: the Devices section is owner-only (access/0002).
   "/settings/access": "admin",
   // Like web's `_terminal/settings/access_/add-device`: sends the account away, owner-only.

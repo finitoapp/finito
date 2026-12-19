@@ -5,7 +5,7 @@ import { useRunToast } from "../../../hooks/use-run-toast.ts"
 
 /**
  * Sends the verification message EET answers without recording a sale, and
- * does not wait for it (eet/0026): it goes out after reporting is switched
+ * does not wait for it (eet/0028): it goes out after reporting is switched
  * on and after the certificate or the number it checks change, and the EET
  * log row it writes is what the EET page's status reads. It asks production,
  * where reporting sends the sales; a test certificate or a build without

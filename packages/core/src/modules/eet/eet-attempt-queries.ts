@@ -298,7 +298,7 @@ export const eetAttemptsExportQuery = cacheQuery(
 
 /**
  * The latest verification message that ended, at most one row, for
- * `deriveEetVerificationFailure` (eet/0026). Only the device that sent it
+ * `deriveEetVerificationFailure` (eet/0028). Only the device that sent it
  * has it unless the log syncs (eet/0017).
  */
 // ponytail: walks `eetAttempt_startedAt` back past every sale to the last

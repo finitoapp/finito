@@ -146,7 +146,7 @@ export type EetConfigurationGap =
   | "establishment"
 
 /**
- * What the latest verification message asks the merchant to fix (eet/0026):
+ * What the latest verification message asks the merchant to fix (eet/0028):
  * the establishment number, the certificate (its DIČ is not the business's),
  * the device's clock, or something only EET's own words describe.
  */
@@ -160,7 +160,7 @@ export interface EetVerificationFailure {
 }
 
 /**
- * The one status block the EET settings show (eet/0026), most urgent first:
+ * The one status block the EET settings show (eet/0028), most urgent first:
  * an expired certificate, sales EET has yet to confirm, a failed
  * verification, the sandbox, a certificate about to expire; `none` when
  * nothing needs the merchant.

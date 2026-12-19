@@ -320,6 +320,19 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
+    native: "src/features/activity/eet-pending-sales-page.tsx",
+    web: [],
+    status: "matched",
+    note: "Finito only: the sales waiting for EET get a screen of their own, a day table as Activity's, opened from the EET page (eet/0028); web lists them in a card on its EET settings page (eet-unconfirmed-sales-card.tsx).",
+    allowedDifferences: {
+      FadeHeader: "the screen's own header with Back to the EET page",
+      ToggleGroup:
+        "the filter chips of the waiting sales, all, overdue and rejected, as Activity's sales filters",
+      ToggleGroupItem:
+        "the filter chips of the waiting sales, all, overdue and rejected, as Activity's sales filters",
+    },
+  },
+  {
     native: "src/features/activity/bill-detail-page.tsx",
     web: ["apps/web-app/src/features/activity/bill-detail.tsx"],
     status: "matched",
@@ -1843,13 +1856,13 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       "apps/web-app/src/features/shared/forms/inline-edit-switch.tsx",
       "apps/web-app/src/features/shared/forms/inline-edit-toggle-group.tsx",
     ],
-    note: "Finito's EET settings are one page that is the setup and the overview at once (eet/0025), with one status block (eet/0026); web keeps its cards.",
+    note: "Finito's EET settings are one page that is the setup and the overview at once (eet/0025), with one status block (eet/0028); web keeps its cards and lists the unconfirmed sales in one of them.",
     status: "matched",
     allowedDifferences: {
       Button:
         "Finito's header opens the EET help, the status block carries its one action, and a not-set-up page links the help; web's certificate card imports in place.",
       AlertAction:
-        "Finito's status block carries the one action it asks for: a new certificate, the number to fix, the merchant's own certificate after a trial (eet/0026).",
+        "Finito's status block carries the one action it asks for: a new certificate, the number to fix, the merchant's own certificate after a trial, the screen of sales waiting for EET (eet/0028).",
       Card: "Finito draws the settings as one list of rows (SettingsTileList), headed by no card (design/0005).",
       CardContent:
         "Finito draws the settings as one list of rows (SettingsTileList), headed by no card (design/0005).",
@@ -1858,7 +1871,7 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       Separator:
         "Finito's rows are split by the list's own rules (SettingsTileList).",
       VerticalNav:
-        "Finito moves the environment, the test messages and the official test certificates to an Advanced screen of their own (eet-advanced-page.tsx), and the log to its screen, behind rows of one list.",
+        "Finito moves the environment, the test messages and the official test certificates to an Advanced screen of their own (eet-advanced-page.tsx), the log to its screen and the sales waiting for EET to theirs (eet/0028), behind rows of one list.",
       VerticalNavRow:
         "Finito's certificate row opens the certificate's screen (eet-certificate-page.tsx); web's certificate card imports in place.",
       CardHeader:
@@ -1923,28 +1936,6 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       TabsTrigger:
         "the tip owner's segmented control, the business or the employees",
       Button: "the (i) beside the heading that shows what the choice means",
-    },
-  },
-  {
-    native: "src/features/settings/eet/eet-unconfirmed-sales.tsx",
-    web: [
-      "apps/web-app/src/features/settings/eet/eet-unconfirmed-sales-card.tsx",
-    ],
-    status: "matched",
-    allowedDifferences: {
-      CardHeader:
-        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
-      CardTitle:
-        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
-      CardDescription:
-        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
-      Card: "the unconfirmed sales list under the EET page's status block that counts them (eet/0026), with no card or heading of their own",
-      CardContent:
-        "the unconfirmed sales list under the EET page's status block that counts them (eet/0026), with no card or heading of their own",
-      VerticalNav:
-        "the unconfirmed sales are a VerticalNav under the status block (eet/0026); web lists them inside a titled card",
-      VerticalNavRow:
-        "each sale opens its payment, so it is the navigable row every native settings list draws; web links plain list items. With none left Finito shows nothing, the status block gone too.",
     },
   },
   {
