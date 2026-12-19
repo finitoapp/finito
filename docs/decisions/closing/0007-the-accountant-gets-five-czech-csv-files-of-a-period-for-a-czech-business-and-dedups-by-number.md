@@ -89,17 +89,17 @@ bitcoin, and Finito keeps no rate of its own besides each payment's quote.
 
 ## Enforced by
 
-- `packages/core/src/modules/closing/closing-export-actions.test.ts > loadAccountantExport > gives the five files of the closings, movements, documents and bitcoin of the period`
-- `packages/core/src/modules/closing/closing-export-actions.test.ts > loadAccountantExport > refuses a business that is not Czech`
-- `packages/core/src/modules/closing/closing-export-actions.test.ts > accountantExportFileName > names the first and the last day of the period, and a summary as such`
-- `packages/core/src/modules/closing/closing-csv.test.ts > formatClosingsCsv > writes a row per closing with its totals, tips, refunds, cash, the owner's deposit and the held back`
-- `packages/core/src/modules/closing/closing-csv.test.ts > formatClosingSummaryCsv > books each closing, day, kind, method and rate signed, with tips, rounding and the owner's deposit outside the base`
-- `packages/core/src/modules/closing/closing-csv.test.ts > formatClosingSummaryCsv > books an unconfirmed deposit as owed by the owner, not as cash`
+- `packages/core/src/modules/accounting-export/accounting-export-actions.test.ts > loadAccountantExport > gives the five files of the closings, movements, documents and bitcoin of the period`
+- `packages/core/src/modules/accounting-export/accounting-export-actions.test.ts > loadAccountantExport > refuses a business that is not Czech`
+- `packages/core/src/modules/accounting-export/accounting-export-actions.test.ts > accountantExportFileName > names the first and the last day of the period, and a summary as such`
+- `packages/core/src/modules/accounting-export/accounting-export-csv.test.ts > formatClosingsCsv > writes a row per closing with its totals, tips, refunds, cash, the owner's deposit and the held back`
+- `packages/core/src/modules/accounting-export/accounting-export-csv.test.ts > formatClosingSummaryCsv > books each closing, day, kind, method and rate signed, with tips, rounding and the owner's deposit outside the base`
+- `packages/core/src/modules/accounting-export/accounting-export-csv.test.ts > formatClosingSummaryCsv > books an unconfirmed deposit as owed by the owner, not as cash`
 - `packages/core/src/modules/closing/closing-utils.test.ts > refundMovement > books money above the goods its corrective document states outside the base, not as goods without a rate`
 - `packages/core/src/modules/closing/closing-actions.test.ts > closeNow > a refund of only the money above the goods, with no corrective document, is booked outside the base`
-- `packages/core/src/modules/closing/closing-csv.test.ts > formatMovementsCsv > lists closed movements as frozen and unclosed ones with why, with refund, card and bitcoin details`
-- `packages/core/src/modules/closing/closing-csv.test.ts > formatDocumentsCsv > writes a row per document and rate, the document's own amounts on its first row only`
-- `packages/core/src/modules/closing/closing-csv.test.ts > formatBitcoinCsv > states a Spark wallet's balances and movements, and coins held outside Finito as receipts only`
+- `packages/core/src/modules/accounting-export/accounting-export-csv.test.ts > formatMovementsCsv > lists closed movements as frozen and unclosed ones with why, with refund, card and bitcoin details`
+- `packages/core/src/modules/accounting-export/accounting-export-csv.test.ts > formatDocumentsCsv > writes a row per document and rate, the document's own amounts on its first row only`
+- `packages/core/src/modules/accounting-export/accounting-export-csv.test.ts > formatBitcoinCsv > states a Spark wallet's balances and movements, and coins held outside Finito as receipts only`
 - `packages/core/src/modules/shared/csv-utils.test.ts > formatCsv > writes a byte order mark, a header, semicolons, CRLF and RFC 4180 quoting`
 - `packages/core/src/modules/shared/csv-utils.test.ts > csvAmount > writes every fraction digit of the currency with a decimal comma and no grouping`
 - `packages/core/src/modules/shared/csv-utils.test.ts > csvTime > writes the moment in Prague, summer and winter time`

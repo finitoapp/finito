@@ -23,10 +23,10 @@ import type {
 } from "../tax-document/tax-document-types.ts"
 import { isCorrectiveDocument } from "../tax-document/tax-document-utils.ts"
 import type {
-  ClosingEntryContent,
-  ClosingMethod,
-  MovementKind,
-} from "./closing-types.ts"
+  Movement,
+  MovementContent,
+  MovementMethod,
+} from "./accounting-export-utils.ts"
 
 /*
  * The accountant's list of documents (closing/0014) and the list of sales
@@ -926,11 +926,8 @@ export const summarizeDocuments = (
 
 // prodeje.csv
 
-/** A sale, its extra money or a refund of the period, as a closing's movement. */
-export interface ExportedSale {
-  readonly kind: Exclude<MovementKind, "correction">
-  readonly paymentId: string
-  readonly content: ClosingEntryContent
+/** A sale, its extra money or a refund of the period. */
+export interface ExportedSale extends Movement {
   readonly tableName: string | null
   /** Its lines under their business activities, and those that weigh the money they leave (closing/0012). */
   readonly own: ReadonlyArray<ActivityLine>
@@ -961,7 +958,7 @@ const methodLabels = {
   lightningAddress: "bitcoin (Lightning adresa)",
   onchain: "bitcoin (on-chain)",
   outside: "mimo aplikaci",
-} satisfies Record<ClosingMethod, string>
+} satisfies Record<MovementMethod, string>
 
 /**
  * A row per VAT rate of the movement's goods, which always add up to them,
@@ -1038,7 +1035,7 @@ type SaleSummaryRow = SummaryRow<ExportedSale>
 /** The sum over a summary row's movements, on its first row only. */
 const ofSales = (
   row: SaleSummaryRow,
-  amountOf: (content: ClosingEntryContent) => number
+  amountOf: (content: MovementContent) => number
 ): string | null =>
   ofGroup(row, row.head.content.currency, (sale) => amountOf(sale.content))
 

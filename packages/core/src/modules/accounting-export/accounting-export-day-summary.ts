@@ -6,7 +6,7 @@ import {
   type RateMap,
   type RateSums,
   summaryRateColumns,
-} from "./closing-csv.ts"
+} from "./accounting-export-csv.ts"
 
 /** What a part of a day adds up to, by `DocumentSummaryFacts`' own amounts. */
 export interface DaySums {

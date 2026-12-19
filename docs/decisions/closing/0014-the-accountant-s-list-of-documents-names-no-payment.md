@@ -45,10 +45,10 @@ business itself.
 
 ## Enforced by
 
-- `packages/core/src/modules/closing/closing-export-actions.test.ts > loadAccountantExport > lists every document issued in the period and nothing else`
-- `packages/core/src/modules/closing/closing-export-actions.test.ts > loadAccountantExport > refuses a business that is not Czech`
-- `packages/core/src/modules/closing/closing-export-actions.test.ts > accountantExportFileName > names the first and the last day of the period, and a summary as such`
-- `packages/core/src/modules/closing/closing-csv.test.ts > formatDocumentsCsv > writes a row per document and rate, the document's own amounts on its first row only`
+- `packages/core/src/modules/accounting-export/accounting-export-actions.test.ts > loadAccountantExport > lists every document issued in the period and nothing else`
+- `packages/core/src/modules/accounting-export/accounting-export-actions.test.ts > loadAccountantExport > refuses a business that is not Czech`
+- `packages/core/src/modules/accounting-export/accounting-export-actions.test.ts > accountantExportFileName > names the first and the last day of the period, and a summary as such`
+- `packages/core/src/modules/accounting-export/accounting-export-csv.test.ts > formatDocumentsCsv > writes a row per document and rate, the document's own amounts on its first row only`
 - `apps/native-app/src/features/activity/closing-view.test.ts > the export's period (closing/0008) > covers whole Prague days, reversed days swapped`
 - `packages/core/src/modules/shared/csv-utils.test.ts > formatCsv > writes a byte order mark, a header, semicolons, CRLF and RFC 4180 quoting`
 - `packages/core/src/modules/shared/csv-utils.test.ts > csvAmount > writes every fraction digit of the currency with a decimal comma and no grouping`

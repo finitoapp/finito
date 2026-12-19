@@ -1,7 +1,9 @@
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
-import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
-import { isFeatureEnabled } from "@payky/core/modules/app-settings/app-settings-utils"
-import { businessActivityNamesQuery } from "@payky/core/modules/business-activity/business-activity-queries"
+import {
+  composeExportedDocuments,
+  exportDays,
+  summaryRates,
+} from "@payky/core/modules/accounting-export/accounting-export-actions"
 import {
   type DocumentKind,
   type DocumentMethod,
@@ -9,23 +11,21 @@ import {
   describeSummaryRow,
   type RateMap,
   summarizeDocuments,
-} from "@payky/core/modules/closing/closing-csv"
+} from "@payky/core/modules/accounting-export/accounting-export-csv"
 import {
   type DaySummaryColumns,
   type DocumentDaySummary,
   daySummaryColumns,
   summarizeByDay,
-} from "@payky/core/modules/closing/closing-day-summary"
+} from "@payky/core/modules/accounting-export/accounting-export-day-summary"
 import {
-  composeExportedDocuments,
-  exportDays,
-  summaryRates,
-} from "@payky/core/modules/closing/closing-export-actions"
-import {
+  exportDeviceNamesQuery,
   exportDocumentActivitiesQuery,
   exportDocumentsQuery,
-} from "@payky/core/modules/closing/closing-export-queries"
-import { closingDeviceNamesQuery } from "@payky/core/modules/closing/closing-queries"
+} from "@payky/core/modules/accounting-export/accounting-export-queries"
+import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
+import { isFeatureEnabled } from "@payky/core/modules/app-settings/app-settings-utils"
+import { businessActivityNamesQuery } from "@payky/core/modules/business-activity/business-activity-queries"
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
 import type { Currency } from "@payky/core/modules/shared/schema"
 import { Integer } from "@payky/core/modules/shared/schema"
@@ -125,14 +125,14 @@ export const useDocumentsDaySummary = (
   usePreloadEvoluQueries([
     legalEntityQuery,
     taxRatesQuery,
-    closingDeviceNamesQuery,
+    exportDeviceNamesQuery,
     exportDocumentsQuery(fromDay, lastDay),
     activityNamesQuery,
     activitiesQuery,
   ])
   const [legalEntity] = useEvoluQuery(legalEntityQuery).data
   const taxRates = useEvoluQuery(taxRatesQuery).data
-  const deviceNameRows = useEvoluQuery(closingDeviceNamesQuery).data
+  const deviceNameRows = useEvoluQuery(exportDeviceNamesQuery).data
   const documentRows = useEvoluQuery(
     exportDocumentsQuery(fromDay, lastDay)
   ).data

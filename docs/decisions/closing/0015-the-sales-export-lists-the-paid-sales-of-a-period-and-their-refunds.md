@@ -72,9 +72,9 @@ from the start.
 
 ## Enforced by
 
-- `packages/core/src/modules/closing/closing-export-actions.test.ts > loadSalesExport > lists the paid sales by rate and their refunds below zero, a sale without a document too, and no unpaid payment`
-- `packages/core/src/modules/closing/closing-export-actions.test.ts > loadSalesExport > splits each sale and refund by business activity while the switch is on, money back with no goods by what the payment sold`
-- `packages/core/src/modules/closing/closing-export-actions.test.ts > loadSalesExport > lists a business of any country`
-- `packages/core/src/modules/closing/closing-export-actions.test.ts > salesExportFileName > names the first and the last day of the period, and a summary as such`
+- `packages/core/src/modules/accounting-export/accounting-export-actions.test.ts > loadSalesExport > lists the paid sales by rate and their refunds below zero, a sale without a document too, and no unpaid payment`
+- `packages/core/src/modules/accounting-export/accounting-export-actions.test.ts > loadSalesExport > splits each sale and refund by business activity while the switch is on, money back with no goods by what the payment sold`
+- `packages/core/src/modules/accounting-export/accounting-export-actions.test.ts > loadSalesExport > lists a business of any country`
+- `packages/core/src/modules/accounting-export/accounting-export-actions.test.ts > salesExportFileName > names the first and the last day of the period, and a summary as such`
 - `packages/core/src/modules/shared/csv-utils.test.ts > formatCsv > writes a byte order mark, a header, semicolons, CRLF and RFC 4180 quoting`
 - `packages/core/src/modules/shared/csv-utils.test.ts > csvAmount > writes every fraction digit of the currency with a decimal comma and no grouping`

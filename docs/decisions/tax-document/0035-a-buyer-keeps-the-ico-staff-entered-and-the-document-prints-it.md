@@ -49,7 +49,7 @@ birth number. The user decided on 2026-12-19 to keep it.
 
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: the buyer above 10 000 Kč > a buyer saved after a lookup by its IČO holds the IČO, in its input and on its document`
 - `packages/core/src/modules/tax-document/tax-document-text.test.ts > documentText > a buyer's IČO prints under its sídlo, above its DIČ, and a buyer given without one prints none`
-- `packages/core/src/modules/closing/closing-csv.test.ts > formatDocumentsCsv > writes a row per document and rate, the document's own amounts on its first row only`
+- `packages/core/src/modules/accounting-export/accounting-export-csv.test.ts > formatDocumentsCsv > writes a row per document and rate, the document's own amounts on its first row only`
 - `apps/web-app/src/features/activity/payment-detail-buyer.test.tsx > PaymentDetailBuyer > fills the name, the sídlo and the DIČ the register holds for an entered IČO, and saving issues the document with them and the IČO`
 - `apps/web-app/src/features/activity/payment-detail-buyer.test.tsx > PaymentDetailBuyer > an IČO that is no IČO says so and saves nothing until staff clears it`
 - `apps/web-app/src/features/activity/payment-detail-buyer.test.tsx > PaymentDetailBuyer > after a receipt without a buyer > the offer opens the buyer form, and a buyer found by its IČO is saved into a Daňový doklad that names the receipt`

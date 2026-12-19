@@ -66,5 +66,5 @@ the rows of an earlier month under a heading of their own.
 
 ## Enforced by
 
-- `packages/core/src/modules/closing/closing-csv.test.ts > summarizeByDay (closing/0020) > adds up, day by day, to the export's summary %s, which is written from the same rows`
-- `packages/core/src/modules/closing/closing-csv.test.ts > summarizeByDay (closing/0020) > splits a day into its takings and the documents naming a buyer, each currency apart, the newest day first, a supply before the period earlier`
+- `packages/core/src/modules/accounting-export/accounting-export-csv.test.ts > summarizeByDay (closing/0020) > adds up, day by day, to the export's summary %s, which is written from the same rows`
+- `packages/core/src/modules/accounting-export/accounting-export-csv.test.ts > summarizeByDay (closing/0020) > splits a day into its takings and the documents naming a buyer, each currency apart, the newest day first, a supply before the period earlier`

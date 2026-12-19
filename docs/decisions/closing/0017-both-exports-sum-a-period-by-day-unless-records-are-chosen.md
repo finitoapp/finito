@@ -117,9 +117,9 @@ from the records.
 
 ## Enforced by
 
-- `packages/core/src/modules/closing/closing-csv.test.ts > formatDocumentsCsv summed by day (closing/0017) > sums the documents of a day of supply by kind and way of payment, their goods by rate across the row, a correction too, and lists a document naming its buyer and its correction on their own`
-- `packages/core/src/modules/closing/closing-csv.test.ts > formatDocumentsCsv summed by day (closing/0017) > writes a row per business activity, the default's first holding the group's own amounts, and the goods no rate covers under Bez DPH`
-- `packages/core/src/modules/closing/closing-csv.test.ts > formatDocumentsCsv > writes a row per document and rate, the document's own amounts on its first row only`
-- `packages/core/src/modules/closing/closing-export-actions.test.ts > loadSalesExport > sums the sales of a day by kind and way of payment, refunds apart, counting the payments (closing/0017)`
-- `packages/core/src/modules/closing/closing-export-actions.test.ts > accountantExportFileName > names the first and the last day of the period, and a summary as such`
-- `packages/core/src/modules/closing/closing-export-actions.test.ts > salesExportFileName > names the first and the last day of the period, and a summary as such`
+- `packages/core/src/modules/accounting-export/accounting-export-csv.test.ts > formatDocumentsCsv summed by day (closing/0017) > sums the documents of a day of supply by kind and way of payment, their goods by rate across the row, a correction too, and lists a document naming its buyer and its correction on their own`
+- `packages/core/src/modules/accounting-export/accounting-export-csv.test.ts > formatDocumentsCsv summed by day (closing/0017) > writes a row per business activity, the default's first holding the group's own amounts, and the goods no rate covers under Bez DPH`
+- `packages/core/src/modules/accounting-export/accounting-export-csv.test.ts > formatDocumentsCsv > writes a row per document and rate, the document's own amounts on its first row only`
+- `packages/core/src/modules/accounting-export/accounting-export-actions.test.ts > loadSalesExport > sums the sales of a day by kind and way of payment, refunds apart, counting the payments (closing/0017)`
+- `packages/core/src/modules/accounting-export/accounting-export-actions.test.ts > accountantExportFileName > names the first and the last day of the period, and a summary as such`
+- `packages/core/src/modules/accounting-export/accounting-export-actions.test.ts > salesExportFileName > names the first and the last day of the period, and a summary as such`

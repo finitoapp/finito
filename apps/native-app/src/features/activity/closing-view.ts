@@ -1,7 +1,7 @@
 import { paymentMethodLabelKey } from "@payky/app-shared/activity-labels"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import type { CloseNowError } from "@payky/core/modules/closing/closing-actions"
-import type { NotCzechBusinessError } from "@payky/core/modules/closing/closing-export-actions"
+import type { NotCzechBusinessError } from "@payky/core/modules/accounting-export/accounting-export-actions"
 import { startDayCutoff } from "@payky/core/modules/closing/closing-number-utils"
 import type {
   ClosingMethod,
