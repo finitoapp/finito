@@ -19,6 +19,7 @@ import {
   type TaxDocumentOfPayment,
 } from "@payky/core/modules/tax-document/tax-document-utils"
 import { type Href, useLocalSearchParams } from "expo-router"
+import Printer from "lucide-react-native/icons/printer"
 import { Suspense } from "react"
 import { Text, View, XStack, YStack } from "tamagui"
 import { FadeHeader } from "../../components/fade-header.tsx"
@@ -39,6 +40,7 @@ import { useOpenDetail } from "../../hooks/use-open-detail.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
 import type { ThemeColor } from "../../theme/themes.ts"
 import { fontSize, fontWeight, shape } from "../../theme/tokens.ts"
+import { DocumentLinkButton } from "../shared/document-link-button.tsx"
 import { ReceiptPreview } from "../shared/receipt-preview.tsx"
 import { usePaymentDocuments } from "../shared/use-payment-documents.ts"
 import { usePrintDocument } from "../shared/use-print-document.ts"
@@ -78,8 +80,8 @@ const chipFills = {
  * pills under them, each opening its own screen (the payment it was issued
  * for, the refund it corrects, the document it corrects or replaces and
  * those that correct or replace it, a correction in red), then the paper as
- * the printer prints it on a tinted ground, and printing again or sharing
- * it in the footer, as on the payment's detail.
+ * the printer prints it on a tinted ground, and printing again, sharing it
+ * or its digital receipt in the footer, as tiles (document-link/0009).
  */
 export function DocumentDetailPage() {
   const { t } = useTranslation()
@@ -245,12 +247,17 @@ function IssuedDocumentDetail({
   return (
     <Screen
       footer={
+        // Tiles, icon over label, as on the Paid screen (document-link/0009):
+        // three buttons side by side fit a phone only so.
         <DetailFooter>
           {documentPrint === null ? null : (
             <Button
               flex={1}
+              h={80}
+              flexDirection="column"
               size="lg"
               variant="secondary"
+              iconStart={Printer}
               label={t(
                 sending
                   ? "paymentDetail.taxDocument.sendingToEet"
@@ -261,7 +268,8 @@ function IssuedDocumentDetail({
               onPress={() => void documentPrint.print(issued)}
             />
           )}
-          <DocumentPrintoutButton issued={issued} />
+          <DocumentPrintoutButton issued={issued} tile />
+          <DocumentLinkButton issued={issued} tile />
         </DetailFooter>
       }
     >
