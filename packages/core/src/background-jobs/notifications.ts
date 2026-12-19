@@ -78,8 +78,6 @@ export const createNotificationStore = (): NotificationStore => {
     entries.set(jobKey, { owner, notifications: emptyNotifications })
     if (previous !== undefined && previous.notifications.length > 0) changed()
 
-    const isOwner = () => entries.get(jobKey)?.owner === owner
-
     return {
       set: (notifications) => {
         const entry = entries.get(jobKey)
@@ -89,11 +87,10 @@ export const createNotificationStore = (): NotificationStore => {
         changed()
       },
       [Symbol.dispose]: () => {
-        if (!isOwner()) return
-        const hadNotifications =
-          (entries.get(jobKey)?.notifications.length ?? 0) > 0
+        const entry = entries.get(jobKey)
+        if (entry?.owner !== owner) return
         entries.delete(jobKey)
-        if (hadNotifications) changed()
+        if (entry.notifications.length > 0) changed()
       },
     }
   }
