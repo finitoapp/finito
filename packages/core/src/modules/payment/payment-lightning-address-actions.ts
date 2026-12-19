@@ -89,6 +89,9 @@ export const syncLightningAddressPayment =
       return ok("unverified")
     }
 
+    const storedPreimage = NonEmptyStringSchema.decode(
+      preimage.trim().toLowerCase()
+    )
     const now = run.deps.date.now()
     const accountTransaction = computeAccountTransactionRows(
       {
@@ -102,7 +105,7 @@ export const syncLightningAddressPayment =
         lightning: {
           lnInvoice: detail.lnInvoice,
           paymentHash: detail.paymentHash,
-          preImage: NonEmptyStringSchema.decode(preimage.trim().toLowerCase()),
+          preImage: storedPreimage,
         },
       },
       now
@@ -127,10 +130,7 @@ export const syncLightningAddressPayment =
       upsertReconciliationClaimRows(evolu, claim, billClosing, mutationOptions)
       evolu.update(
         "paymentLightningAddress",
-        {
-          id: paymentId,
-          preimage: NonEmptyStringSchema.decode(preimage.trim().toLowerCase()),
-        },
+        { id: paymentId, preimage: storedPreimage },
         mutationOptions
       )
     })
