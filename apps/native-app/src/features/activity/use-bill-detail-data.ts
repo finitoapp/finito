@@ -29,11 +29,9 @@ export const billLineSummaryDiffQueries = (paymentId: PaymentId) => [
 /** Live billTotal/claimedSum/coverage (docs/bill-payment-states.md). */
 export function useBillCoverage(billId: BillId): BillCoverageSummary {
   const summaries = useBillLineSummaries(billId)
-  const claimedQuery = useMemo(
-    () => claimedTransactionsByBillIdQuery(billId),
-    [billId]
+  const { data: claimedTransactions } = useEvoluQuery(
+    claimedTransactionsByBillIdQuery(billId)
   )
-  const { data: claimedTransactions } = useEvoluQuery(claimedQuery)
 
   return useMemo(() => {
     const billTotal = deriveBillSummaryTotal(summaries)
@@ -51,16 +49,13 @@ export function useBillCoverage(billId: BillId): BillCoverageSummary {
  * `discountShare`; `null` when the payment predates the snapshot.
  */
 export function usePaymentLineSummaries(paymentId: PaymentId) {
-  const lineQuery = useMemo(
-    () => paymentLinesByPaymentIdQuery(paymentId),
-    [paymentId]
+  const { data: paymentLineRows } = useEvoluQuery(
+    paymentLinesByPaymentIdQuery(paymentId)
   )
-  const { data: paymentLineRows } = useEvoluQuery(lineQuery)
   // Scoped to the payment, not the bill: a frozen `paymentLine` can point at
   // an item the bill no longer carries, which is exactly what comparing it
   // with the bill (`deriveBillLineSummaryDiff`) reports.
-  const itemQuery = useMemo(() => itemsByPaymentIdQuery(paymentId), [paymentId])
-  const { data: itemRows } = useEvoluQuery(itemQuery)
+  const { data: itemRows } = useEvoluQuery(itemsByPaymentIdQuery(paymentId))
 
   return useMemo(
     () =>
