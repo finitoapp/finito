@@ -467,13 +467,15 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       DialogHeader: "the sheet's title",
       DialogTitle: "Export for the accountant, or Export sales",
       FieldGroup: "the export's rows",
-      ToggleGroup: "last month, this month, one day or custom days",
-      ToggleGroupItem: "each period",
+      ToggleGroup:
+        "last month, this month, one day or custom days, and summary by day or each record (closing/0017)",
+      ToggleGroupItem: "each period and each detail",
       DetailRow: "the period, what it holds and the file name",
-      Alert: "the export refused or failed",
+      Alert:
+        "the export refused or failed, and what each detail gives (closing/0017)",
       AlertDescription: "each alert's text",
       DialogFooter: "Cancel and Export",
-      Button: "Cancel and Export",
+      Button: "Cancel and Export, and the detail's question mark",
     },
   },
   {

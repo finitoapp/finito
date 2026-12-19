@@ -920,6 +920,14 @@ export const viPayment = {
   "closing.payment.noClosings": "Chưa chốt: chưa có lần chốt nào",
   "closing.export.title": "Xuất cho kế toán",
   "closing.export.period": "Khoảng thời gian",
+  "closing.export.detail": "Mức chi tiết",
+  "closing.export.detail.summary": "Tổng hợp theo ngày",
+  "closing.export.detail.records": "Từng bản ghi",
+  "closing.export.detail.help": "Mức chi tiết nghĩa là gì",
+  "closing.export.detail.help.summary":
+    "Tổng hợp theo ngày – doanh thu mỗi ngày được cộng theo loại chứng từ, phương thức thanh toán và thuế suất VAT, để hạch toán doanh thu hằng ngày. Hóa đơn cho doanh nghiệp và chứng từ điều chỉnh của chúng nằm trên các dòng riêng để không bị hạch toán hai lần.",
+  "closing.export.detail.help.records":
+    "Từng bản ghi – mỗi chứng từ riêng, kèm người mua, mã số thuế của họ và chứng từ được điều chỉnh. Hãy dùng bản này cho tờ khai kiểm soát VAT.",
   "closing.export.period.lastMonth": "Tháng trước",
   "closing.export.period.thisMonth": "Tháng này",
   "closing.export.period.day": "Ngày",

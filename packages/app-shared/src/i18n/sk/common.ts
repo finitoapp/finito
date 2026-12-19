@@ -101,6 +101,10 @@ export const skCommon = {
   "activity.salesExport.title": "Export predajov",
   "activity.salesExport.sales": "Predaje",
   "activity.salesExport.refunds": "Vrátenia",
+  "activity.salesExport.help.summary":
+    "Súhrn po dňoch – predaje, dodatočné platby a vrátenia každého dňa sčítané podľa spôsobu platby a sadzby DPH. Hodí sa na kontrolu pokladne a párovanie platieb kartou.",
+  "activity.salesExport.help.records":
+    "Jednotlivé záznamy – každá platba a každé vrátenie zvlášť, so stolom, časom a číslom dokladu.",
   "activity.title": "Aktivita",
   "activity.transactions.railTitle": "Kam prichádzajú peniaze",
   "activity.transactions.allAccounts": "Všetky účty",

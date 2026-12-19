@@ -125,7 +125,7 @@ describe("the export's period (closing/0008)", () => {
       from: Date.parse("2026-10-31T23:00:00Z"),
       to: Date.parse("2026-11-30T23:00:00Z"),
     })
-    expect(accountantExportFileName(range)).toBe(
+    expect(accountantExportFileName({ ...range, detail: "records" })).toBe(
       "doklady-2026-11-01_2026-11-30.csv"
     )
   })

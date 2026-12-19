@@ -905,6 +905,14 @@ export const csPayment = {
     "Neuzavřeno, zatím nebyla provedena žádná uzávěrka",
   "closing.export.title": "Export pro účetní",
   "closing.export.period": "Období",
+  "closing.export.detail": "Podrobnost",
+  "closing.export.detail.summary": "Souhrn po dnech",
+  "closing.export.detail.records": "Jednotlivé záznamy",
+  "closing.export.detail.help": "Co znamená podrobnost",
+  "closing.export.detail.help.summary":
+    "Souhrn po dnech – tržby každého dne sečtené podle druhu dokladu, způsobu platby a sazby DPH, k zaúčtování denních tržeb. Faktury na firmy a jejich opravy jsou na samostatných řádcích, aby se nezaúčtovaly dvakrát.",
+  "closing.export.detail.help.records":
+    "Jednotlivé záznamy – každý doklad zvlášť, s odběratelem, DIČ a opravovaným dokladem. Použijte je pro kontrolní hlášení.",
   "closing.export.period.lastMonth": "Minulý měsíc",
   "closing.export.period.thisMonth": "Tento měsíc",
   "closing.export.period.day": "Den",

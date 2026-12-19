@@ -2,8 +2,10 @@ import { err, ok, type Result } from "@evolu/common"
 import { formatDate } from "@payky/app-shared/format-date"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { useNow } from "@payky/app-shared/use-now"
+import type { ExportDetail } from "@payky/core/modules/closing/closing-csv"
 import {
   accountantExportFileName,
+  type ExportRequest,
   loadAccountantExport,
   loadSalesExport,
   salesExportFileName,
@@ -12,6 +14,7 @@ import { TimestampMs } from "@payky/core/modules/shared/schema"
 import { useQuery } from "@tanstack/react-query"
 import { parseISO, startOfTomorrow } from "date-fns"
 import { useAtomValue } from "jotai"
+import CircleQuestionMark from "lucide-react-native/icons/circle-question-mark"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
 import { useState } from "react"
 import { XStack, YStack } from "tamagui"
@@ -53,10 +56,15 @@ const periodLabelKeys = {
   custom: "closing.export.period.custom",
 } as const satisfies Record<PeriodKind, TranslationKey>
 
-interface ExportRange {
-  readonly from: TimestampMs
-  readonly to: TimestampMs
-}
+const exportDetails = [
+  "summary",
+  "records",
+] as const satisfies ReadonlyArray<ExportDetail>
+
+const detailLabelKeys = {
+  summary: "closing.export.detail.summary",
+  records: "closing.export.detail.records",
+} as const satisfies Record<ExportDetail, TranslationKey>
 
 /** A CSV file to share, and what it holds, counted under each label. */
 interface ExportFile {
@@ -73,7 +81,8 @@ interface ExportDialogProps {
 
 /**
  * An export of a period (closing/0008): whole Prague days, last month by
- * default, what `read` finds in it, then its one CSV file to the share sheet
+ * default, summed by day unless records are chosen (closing/0017), what
+ * `read` finds in it, then its one CSV file to the share sheet
  * (a download on the PWA).
  */
 function ExportDialog({
@@ -82,15 +91,18 @@ function ExportDialog({
   days: initialDays,
   title,
   queryKey,
+  detailHelp,
   fileNameOf,
   read,
 }: ExportDialogProps & {
   readonly title: string
   readonly queryKey: string
-  readonly fileNameOf: (range: ExportRange) => string
+  /** What each detail gives, shown under the question mark beside the choice. */
+  readonly detailHelp: Readonly<Record<ExportDetail, TranslationKey>>
+  readonly fileNameOf: (request: ExportRequest) => string
   /** The file of the period, or the key of why there is none. */
   readonly read: (
-    range: ExportRange
+    request: ExportRequest
   ) => Promise<Result<ExportFile, TranslationKey>>
 }) {
   const { t } = useTranslation()
@@ -106,6 +118,8 @@ function ExportDialog({
     () => initialDays ?? exportPresetDays("lastMonth", now)
   )
   const [day, setDay] = useState(() => exportPresetDays("today", now).from)
+  const [detail, setDetail] = useState<ExportDetail>("summary")
+  const [helpOpen, setHelpOpen] = useState(false)
   const [pending, setPending] = useState(false)
   const days =
     kind === "custom"
@@ -113,13 +127,13 @@ function ExportDialog({
       : kind === "day"
         ? { from: day, to: day }
         : exportPresetDays(kind, now)
-  const range = exportRange(days)
-  const fileName = fileNameOf(range)
+  const request: ExportRequest = { ...exportRange(days), detail }
+  const fileName = fileNameOf(request)
 
   const query = useQuery({
-    queryKey: [queryKey, account.id, range.from, range.to],
+    queryKey: [queryKey, account.id, request.from, request.to, detail],
     enabled: open,
-    queryFn: () => read(range),
+    queryFn: () => read(request),
   })
   const loaded = query.data?.ok === true ? query.data.value : null
   const error =
@@ -218,6 +232,43 @@ function ExportDialog({
               </XStack>
             ) : null}
           </YStack>
+          <YStack gap={8}>
+            <XStack gap={8} items="center">
+              <YStack flex={1}>
+                <ToggleGroup
+                  aria-label={t("closing.export.detail")}
+                  value={detail}
+                  variant="outline"
+                  size="sm"
+                  spacing={1}
+                  columns={2}
+                  disabled={pending}
+                  onValueChange={setDetail}
+                >
+                  {exportDetails.map((exportDetail) => (
+                    <ToggleGroupItem key={exportDetail} value={exportDetail}>
+                      {t(detailLabelKeys[exportDetail])}
+                    </ToggleGroupItem>
+                  ))}
+                </ToggleGroup>
+              </YStack>
+              <Button
+                variant="ghost"
+                size="icon"
+                iconStart={CircleQuestionMark}
+                aria-label={t("closing.export.detail.help")}
+                onPress={() => setHelpOpen(!helpOpen)}
+              />
+            </XStack>
+            {helpOpen ? (
+              <Alert icon={CircleQuestionMark}>
+                <AlertDescription>
+                  {t(detailHelp.summary)}
+                  {t(detailHelp.records)}
+                </AlertDescription>
+              </Alert>
+            ) : null}
+          </YStack>
           <DetailRow
             label={t("closing.export.period")}
             value={[days.from, days.to]
@@ -267,10 +318,14 @@ export function AccountantExportDialog(props: ExportDialogProps) {
       {...props}
       title={t("closing.export.title")}
       queryKey="accountantExport"
+      detailHelp={{
+        summary: "closing.export.detail.help.summary",
+        records: "closing.export.detail.help.records",
+      }}
       fileNameOf={accountantExportFileName}
-      read={async (range) => {
+      read={async (request) => {
         await using run = appRun()
-        const result = await run(loadAccountantExport(range))
+        const result = await run(loadAccountantExport(request))
         return result.ok
           ? ok({
               content: result.value.content,
@@ -296,11 +351,15 @@ export function SalesExportDialog(props: ExportDialogProps) {
       {...props}
       title={t("activity.salesExport.title")}
       queryKey="salesExport"
+      detailHelp={{
+        summary: "activity.salesExport.help.summary",
+        records: "activity.salesExport.help.records",
+      }}
       fileNameOf={salesExportFileName}
-      read={async (range) => {
+      read={async (request) => {
         await using run = appRun()
         const { content, saleCount, refundCount } = await run.ok(
-          loadSalesExport(range)
+          loadSalesExport(request)
         )
         return ok({
           content,
