@@ -123,6 +123,7 @@ export const testAccountDocumentFacts = ({
       id: testStandardRate,
       name: NonEmptyString255("Základní"),
       rate: TaxRatePercentage(2100),
+      deactivatedAt: null,
     },
   ],
 })

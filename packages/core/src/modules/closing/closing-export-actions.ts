@@ -15,7 +15,10 @@ import {
   loadAccountDocumentFacts,
   refundsToCorrectAmongQuery,
 } from "../tax-document/tax-document-queries.ts"
-import { readDocumentContent } from "../tax-document/tax-document-utils.ts"
+import {
+  type AccountDocumentFacts,
+  readDocumentContent,
+} from "../tax-document/tax-document-utils.ts"
 import { refundCorrectionsOf } from "./closing-actions.ts"
 import {
   type ActivityLine,
@@ -106,6 +109,17 @@ export interface ExportRequest {
 }
 
 /**
+ * The rates every summary of a VAT payer's account has columns for, in any
+ * period (closing/0019): its active ones. A non-payer's has none.
+ */
+const summaryRates = (account: AccountDocumentFacts): ReadonlyArray<number> =>
+  isVatPayer(account.legalEntity)
+    ? account.taxRates
+        .filter(({ deactivatedAt }) => deactivatedAt === null)
+        .map(({ rate }) => rate)
+    : []
+
+/**
  * The documents issued in `[from, to)` as `doklady.csv` (closing/0014),
  * summed by day or by records (closing/0017), a Czech business's only.
  */
@@ -194,7 +208,8 @@ export const loadAccountantExport =
               documentActivities
             )
           : null,
-        detail
+        detail,
+        summaryRates(account)
       ),
       documentCount: documents.length,
     })
@@ -381,7 +396,7 @@ export const loadSalesExport =
     )
 
     return ok({
-      content: formatSalesCsv(rows, defaultName, detail),
+      content: formatSalesCsv(rows, defaultName, detail, summaryRates(account)),
       saleCount: sales.filter(({ kind }) => kind === "sale").length,
       refundCount: returned.length,
     })

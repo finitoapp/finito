@@ -33,7 +33,9 @@ from the records.
   imports lay them out. A base and a tax column for each rate the file
   holds, the higher first (`Základ 21 %`, `DPH 21 %`, `Základ 12 %`,
   `DPH 12 %`), then `Bez DPH` for the goods no rate covers; every cell is
-  filled, `0,00` where a group has nothing at a rate.
+  filled, `0,00` where a group has nothing at a rate. Since `closing/0019`
+  every active rate of a VAT payer's account has its columns, and the
+  goods at 0 % go under `Osvobozeno`.
 - **The documents summed**: a group per day of supply, kind, way of
   payment and currency. The day of supply is a sale document's (its
   payment's day) or a correction's day of correcting: it, not the day of
@@ -52,7 +54,8 @@ from the records.
   number in `Doklady`.
 - **The control statement comes from the records**, which name the buyer,
   their VAT number and the document corrected for each document; the
-  summary names none of them.
+  summary names none of them. Since `closing/0019` a row of one document
+  naming its buyer names them too.
 - **Columns of the documents summed**: `Den plnění`, `Druh`,
   `Způsob platby`, `Doklady`, `Počet dokladů`, `Měna`, the rate columns,
   `Spropitné`, `Zaokrouhlení`, `Přeplatek`, `Celkem`, then
@@ -94,7 +97,8 @@ from the records.
   payer every refund at the till is a corrective tax document, so the
   summary would list each one.
 - **The buyer's VAT number in the summary**: it is empty on every summed
-  row, and the control statement is made from the records anyway.
+  row, and the control statement is made from the records anyway. Taken
+  up for the rows of one document by `closing/0019`, for booking them.
 - **Summing by the day of issue**: a document issued after its day of
   supply would land in the wrong day, and across a month's end in the
   wrong VAT period.

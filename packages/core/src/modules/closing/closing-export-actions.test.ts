@@ -13,6 +13,7 @@ import {
   createTestPayment,
   settleInCash,
 } from "../eet/eet-test-fixtures.ts"
+import { setLegalEntity } from "../legal-entity/legal-entity-actions.ts"
 import { refundPayment } from "../refund/refund-actions.ts"
 import { refundablePaymentLinesQuery } from "../refund/refund-queries.ts"
 import {
@@ -27,7 +28,7 @@ import {
   issueWithoutBuyer,
   replaceReceiptWithTaxDocument,
 } from "../tax-document/tax-document-actions.ts"
-import { createTaxRate } from "../tax-rate/tax-rate-actions.ts"
+import { archiveTaxRate, createTaxRate } from "../tax-rate/tax-rate-actions.ts"
 import { TaxRatePercentage } from "../tax-rate/tax-rate-types.ts"
 import type { ClosingDeps } from "./closing-actions.ts"
 import {
@@ -496,6 +497,56 @@ describe("loadSalesExport", () => {
         ["vrácení", "hotovost", "1", "-50,00", "-50,00"],
       ])
     )
+  })
+
+  test("gives a VAT payer's summary a column for each active rate of the account, sold at or not, and a non-payer's none (closing/0019)", async () => {
+    await using context = await createEetTestContext()
+    await using device = await createTestDeviceAccountDep()
+    const deps: ClosingDeps = {
+      ...context.deps,
+      ...device.deviceAccount,
+      deviceId: context.deviceId,
+      evoluOwner: context.deps.evolu.appOwner,
+    }
+    await using run = testCreateRun(deps)
+    await issueDocuments(run, { vatPayer: true })
+    const rate = (name: string, percentage: number) =>
+      run.ok(
+        createTaxRate({
+          name: NonEmptyString255(name),
+          rate: TaxRatePercentage(percentage),
+          isDefault: false,
+        })
+      )
+    const reduced = await rate("Snížená", 1200)
+    await rate("Základní", 2100)
+    await run.ok(archiveTaxRate(await rate("Stará", 1500)))
+    const billId = await billOfCatalogItems(run, [
+      { name: "Chléb", unitAmount: 5_600, quantity: 1, taxRateId: reduced },
+    ])
+    await settleInCash(
+      context,
+      await createTestPayment(context, { billId, amount: 5_600 })
+    )
+
+    const header = async () => {
+      const result = await run(
+        loadSalesExport({ ...salesPeriod(), detail: "summary" })
+      )
+      if (!result.ok) throw new Error("Expected the sales export.")
+      return Object.keys(table(result.value.content)[0] ?? {}).filter(
+        (name) => name.startsWith("Základ") || name.startsWith("DPH")
+      )
+    }
+    expect(await header()).toEqual([
+      "Základ 21 %",
+      "DPH 21 %",
+      "Základ 12 %",
+      "DPH 12 %",
+    ])
+
+    await run.ok(setLegalEntity({ country: "CZ", vatPayer: false }))
+    expect(await header()).toEqual([])
   })
 
   test("splits each sale and refund by business activity while the switch is on, money back with no goods by what the payment sold", async () => {

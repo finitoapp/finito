@@ -523,20 +523,30 @@ const csvRate = (ratePercentage: number): string =>
   csvDecimal(ratePercentage / 100)
 
 /**
- * A base and a tax column for each rate the rows hold, the higher first,
- * then `Bez DPH` for the goods no rate covers, every cell filled.
+ * A base and a tax column for each rate of the account (`accountRates`),
+ * the higher first, so every file of an account has the same columns, then
+ * for each other rate the rows hold; `Osvobozeno` for the goods at 0 %,
+ * exempt supplies with no tax, while the account or the rows have such a
+ * rate; then `Bez DPH` for the goods no rate covers. Every cell is filled
+ * (closing/0019).
  */
 const rateColumns = <Item>(
   rows: ReadonlyArray<SummaryRow<Item>>,
-  currencyOf: (item: Item) => Currency
+  currencyOf: (item: Item) => Currency,
+  accountRates: ReadonlyArray<number>
 ): CsvColumns<SummaryRow<Item>> => {
+  const held = rows.flatMap((row) =>
+    [...row.rates.keys()].filter((rate) => rate !== null)
+  )
+  const descending = (rates: ReadonlyArray<number>) =>
+    [...new Set(rates)]
+      .filter((rate) => rate !== 0)
+      .toSorted((one, other) => other - one)
+  const fixed = descending(accountRates)
   const rates = [
-    ...new Set(
-      rows.flatMap((row) =>
-        [...row.rates.keys()].filter((rate) => rate !== null)
-      )
-    ),
-  ].toSorted((one, other) => other - one)
+    ...fixed,
+    ...descending(held).filter((rate) => !fixed.includes(rate)),
+  ]
   const amount =
     (rate: number | null, part: keyof RateSums) =>
     (row: SummaryRow<Item>): string =>
@@ -549,6 +559,9 @@ const rateColumns = <Item>(
           [`DPH ${csvRate(rate)} %`, amount(rate, "tax")],
         ] as const
     ),
+    ...([...accountRates, ...held].includes(0)
+      ? [["Osvobozeno", amount(0, "total")] as const]
+      : []),
     ["Bez DPH", amount(null, "total")],
   ]
 }
@@ -622,8 +635,18 @@ const ofDocuments = (
     return amount === undefined ? undefined : signOf(document) * amount
   })
 
+/** What a row of one document naming its buyer says of it (closing/0019); a day's sums and a taking back say nothing. */
+const ofAlone = <Value>(
+  { head }: DocumentSummaryRow,
+  read: (document: ExportedDocument) => Value | null | undefined
+): Value | null =>
+  head.takenBackBy === undefined && listedAlone(head)
+    ? (read(head) ?? null)
+    : null
+
 const documentSummaryColumns = (
-  rows: ReadonlyArray<DocumentSummaryRow>
+  rows: ReadonlyArray<DocumentSummaryRow>,
+  accountRates: ReadonlyArray<number>
 ): CsvColumns<DocumentSummaryRow> => [
   ["Den plnění", ({ head }) => documentSuppliedOn(head)],
   // A row of one document is booked on the day it was issued, the taking
@@ -654,8 +677,26 @@ const documentSummaryColumns = (
     (row) =>
       row.first && row.head.takenBackBy === undefined ? row.items.length : null,
   ],
+  [
+    "Opravuje doklad",
+    (row) =>
+      ofAlone(row, (head) => documentParts(head).correction?.originalNumber),
+  ],
+  ["Odběratel", (row) => ofAlone(row, (head) => head.content.buyer?.name)],
+  [
+    "Sídlo odběratele",
+    (row) => ofAlone(row, (head) => head.content.buyer?.address),
+  ],
+  [
+    "IČO odběratele",
+    (row) => ofAlone(row, (head) => head.content.buyer?.registrationNumber),
+  ],
+  [
+    "DIČ odběratele",
+    (row) => ofAlone(row, (head) => head.content.buyer?.vatNumber),
+  ],
   ["Měna", ({ head }) => head.content.currency],
-  ...rateColumns(rows, (document) => document.content.currency),
+  ...rateColumns(rows, (document) => document.content.currency, accountRates),
   [
     "Spropitné",
     (row) => ofDocuments(row, (parts) => beyondGoodsOf(parts)?.tip),
@@ -708,14 +749,17 @@ const documentGroup = (document: SummaryDocument): string => {
  * cancel included (tax-document/0018). By records, a row per document and
  * VAT rate (closing/0014); summed, a row per day of supply, kind, way of
  * payment and currency with its goods by rate across it, a document naming
- * its buyer still on its own (closing/0017). With `businessActivities`, each
+ * its buyer still on its own, naming it (closing/0017, closing/0019), and
+ * a rate column for each of `accountRates`, the account's active rates
+ * (closing/0019). With `businessActivities`, each
  * row is split by business activity too, named in a last column
  * (closing/0012).
  */
 export const formatDocumentsCsv = (
   documents: ReadonlyArray<ExportedDocument>,
   businessActivities: DocumentBusinessActivities | null,
-  detail: ExportDetail
+  detail: ExportDetail,
+  accountRates: ReadonlyArray<number>
 ): string => {
   if (detail === "records")
     return formatCsv(
@@ -743,7 +787,7 @@ export const formatDocumentsCsv = (
       })),
     businessActivities?.defaultName ?? null
   )
-  const columns = documentSummaryColumns(rows)
+  const columns = documentSummaryColumns(rows, accountRates)
   return formatCsv(
     businessActivities === null
       ? columns
@@ -871,14 +915,15 @@ const ofSales = (
   ofGroup(row, row.head.content.currency, (sale) => amountOf(sale.content))
 
 const saleSummaryColumns = (
-  rows: ReadonlyArray<SaleSummaryRow>
+  rows: ReadonlyArray<SaleSummaryRow>,
+  accountRates: ReadonlyArray<number>
 ): CsvColumns<SaleSummaryRow> => [
   ["Den plnění", ({ head }) => head.content.suppliedOn],
   ["Druh", ({ head }) => saleMovementLabels[head.kind]],
   ["Způsob platby", ({ head }) => methodLabels[head.content.method]],
   ["Počet plateb", (row) => (row.first ? row.items.length : null)],
   ["Měna", ({ head }) => head.content.currency],
-  ...rateColumns(rows, (sale) => sale.content.currency),
+  ...rateColumns(rows, (sale) => sale.content.currency, accountRates),
   ["Spropitné", (row) => ofSales(row, ({ tip }) => tip)],
   ["Zaokrouhlení", (row) => ofSales(row, ({ rounding }) => rounding)],
   ["Přeplatek", (row) => ofSales(row, ({ overpayment }) => overpayment)],
@@ -896,14 +941,15 @@ const saleKindOrder = {
  * `prodeje.csv` (closing/0015): the paid sales, their extra money, and each
  * refund below zero. By records, a row per movement and VAT rate; summed, a
  * row per day, kind, way of payment and currency with its goods by rate
- * across it (closing/0017). With
- * `defaultName`, the name of the default business activity, each row is
+ * across it (closing/0017), a column for each of `accountRates`
+ * (closing/0019). With `defaultName`, the name of the default business activity, each row is
  * split by business activity too, named in a last column (closing/0012).
  */
 export const formatSalesCsv = (
   sales: ReadonlyArray<ExportedSale>,
   defaultName: string | null,
-  detail: ExportDetail
+  detail: ExportDetail,
+  accountRates: ReadonlyArray<number>
 ): string => {
   if (detail === "records")
     return formatCsv(
@@ -924,7 +970,7 @@ export const formatSalesCsv = (
     (sale) => saleRows(sale, defaultName),
     defaultName
   )
-  const columns = saleSummaryColumns(rows)
+  const columns = saleSummaryColumns(rows, accountRates)
   return formatCsv(
     defaultName === null
       ? columns
