@@ -26,13 +26,6 @@ import {
   createSwitchioTerminalDep,
 } from "../platform/switchio.ts"
 
-/**
- * Native composition root for Task actions, the counterpart of web's
- * `useAppRun`: the same dependency set (console, evolu, deviceEvolu,
- * deviceAccountId, evoluOwner, masterKey, lockManager, date, fetch, sparkWallet, yadioApi,
- * qerkoApi, switchioTerminal, switchioPaymentLookup, switchioClosure,
- * switchioRefund, eetApi, nostr), built fresh for each run. Use as `await using run = appRun()`. The Cashu wallet comes from `useCashuAppRun`.
- */
 /** Every app dependency but the Cashu ones, built fresh for each run. */
 function useAppRunDeps() {
   const evolu = useAtomValue(evoluAtom)
@@ -96,6 +89,15 @@ function useAppRunDeps() {
   }, [account.id, account.masterKey, demo, deviceEvolu, evolu])
 }
 
+/**
+ * Native composition root for Task actions, the counterpart of web's
+ * `useAppRun`: the same dependency set (console, evolu, deviceEvolu,
+ * deviceAccountId, evoluOwner, masterKey, lockManager, date, fetch,
+ * sparkWallet, yadioApi, qerkoApi, switchioTerminal, switchioPaymentLookup,
+ * switchioClosure, switchioRefund, eetApi, nostr), built fresh for each run.
+ * Use as `await using run = appRun()`. The Cashu wallet comes from
+ * `useCashuAppRun`.
+ */
 export function useAppRun() {
   const appRunDeps = useAppRunDeps()
   return useCallback(() => nativeRun.create(appRunDeps()), [appRunDeps])

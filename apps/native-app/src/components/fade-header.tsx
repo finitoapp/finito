@@ -23,28 +23,6 @@ import {
 export const goBack = () =>
   router.canGoBack() ? router.back() : router.replace("/")
 
-/**
- * Web `apps/web-app/src/components/fade-header.tsx`: a centered title between
- * two slots, the start one holding a ghost back button, drawn as fazole.fit's
- * `TopBar` (Linky's `packages/ui/src/navigation.tsx`): a bar `control.md`
- * high, `gap-2`, slots as wide, a round ghost icon button with `ArrowLeft`, and a
- * bold 15 title in the text color, with a 12 muted subtitle under it.
- *
- * Inside a `Screen` it stands still above the scrolling content
- * (`ScreenBar`), which scrolls under it, with a line under it once it has
- * (design/0011); it neither fades nor drifts, though it keeps the name of
- * web's bar, which still does.
- *
- * In a dialog over a root (`useDetailDialog`, navigation/0011) it is a
- * dialog's header instead, still above the scrolling content and never
- * fading: the title at the start, as `ui/alert-dialog`'s, and a close button
- * at the end in place of the back button.
- *
- * Native differences: `px-4` comes from `Screen`'s padding; the title is
- * one line, in the text color and a step larger than web's muted one, and
- * the bar never fades (design/0011).
- */
-
 /** A title that can be renamed: pressing it calls `onPress`. */
 export interface TitleEdit {
   /** Already translated, the button's name. */
@@ -92,6 +70,27 @@ export function EditableTitle({
   )
 }
 
+/**
+ * Web `apps/web-app/src/components/fade-header.tsx`: a centered title between
+ * two slots, the start one holding a ghost back button, drawn as fazole.fit's
+ * `TopBar` (Linky's `packages/ui/src/navigation.tsx`): a bar `control.md`
+ * high, `gap-2`, slots as wide, a round ghost icon button with `ArrowLeft`, and a
+ * bold 15 title in the text color, with a 12 muted subtitle under it.
+ *
+ * Inside a `Screen` it stands still above the scrolling content
+ * (`ScreenBar`), which scrolls under it, with a line under it once it has
+ * (design/0011); it neither fades nor drifts, though it keeps the name of
+ * web's bar, which still does.
+ *
+ * In a dialog over a root (`useDetailDialog`, navigation/0011) it is a
+ * dialog's header instead, still above the scrolling content and never
+ * fading: the title at the start, as `ui/alert-dialog`'s, and a close button
+ * at the end in place of the back button.
+ *
+ * Native differences: `px-4` comes from `Screen`'s padding; the title is
+ * one line, in the text color and a step larger than web's muted one, and
+ * the bar never fades (design/0011).
+ */
 export function FadeHeader({
   title,
   titleEdit,

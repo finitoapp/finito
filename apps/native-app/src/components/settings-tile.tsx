@@ -39,6 +39,12 @@ export interface SettingsTileProps {
   readonly testID?: string
 }
 
+/** True inside a `SettingsTileList`, whose card draws the rows' fill and rules. */
+const GroupedContext = createContext(false)
+
+/** Whether a row sits in a `SettingsTileList`'s card, for `SwitchRow`. */
+export const useInSettingsTileList = () => useContext(GroupedContext)
+
 /**
  * One editable row of a settings list, where a `VerticalNavRow` is for a
  * row that navigates or only reads: a device, a Fio token, a transport, a
@@ -48,13 +54,6 @@ export interface SettingsTileProps {
  * card's fill; alone, a `neutral-soft` fill 12 round (`shape.control`),
  * `px-3`. Native only: web has no counterpart file.
  */
-
-/** True inside a `SettingsTileList`, whose card draws the rows' fill and rules. */
-const GroupedContext = createContext(false)
-
-/** Whether a row sits in a `SettingsTileList`'s card, for `SwitchRow`. */
-export const useInSettingsTileList = () => useContext(GroupedContext)
-
 export function SettingsTile({
   icon,
   iconTile,

@@ -10,12 +10,6 @@ import {
   lockManager,
 } from "../platform/evolu-runtime"
 
-/**
- * The native composition root's app-lifetime run and its one lock authority.
- * Evolu's React Native lock manager is in-memory, which is sound only while
- * the app has a single JS runtime: a headless task or worker would need its
- * own review before it may write.
- */
 /** The last 1000 console entries, in memory only, for the debug console screen. */
 export const nativeConsoleHistory = createConsoleOutputHistory({ limit: 1000 })
 
@@ -31,6 +25,12 @@ export const nativeConsole = createConsole({
 /** Errors nothing caught: the global handler's and the root error screen's. */
 export const unhandledConsole = nativeConsole.child("unhandled")
 
+/**
+ * The native composition root's app-lifetime run and its one lock authority.
+ * Evolu's React Native lock manager is in-memory, which is sound only while
+ * the app has a single JS runtime: a headless task or worker would need its
+ * own review before it may write.
+ */
 export const nativeRun = createRun({
   ...createEvoluDeps({ console: nativeConsole }),
   lockManager,

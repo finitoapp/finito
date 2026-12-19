@@ -11,6 +11,9 @@ import { Icon } from "./ui/icon.tsx"
  * keeps its titles inside its cards.
  */
 
+const isStrings = (value: unknown): value is ReadonlyArray<string> =>
+  Array.isArray(value) && value.every((line) => typeof line === "string")
+
 /**
  * A heading above a block (a `Card`, a `VerticalNav`, a `SettingsTileList`),
  * an optional control at the end of the heading's line, and an optional
@@ -19,9 +22,6 @@ import { Icon } from "./ui/icon.tsx"
  * sections in its own gap (`Screen`'s 24). Without a title or footnote it
  * draws its children alone.
  */
-const isStrings = (value: unknown): value is ReadonlyArray<string> =>
-  Array.isArray(value) && value.every((line) => typeof line === "string")
-
 export function Section({
   title,
   action,
@@ -34,8 +34,10 @@ export function Section({
   readonly title?: string
   /** A small control at the end of the heading's line (a link button). */
   readonly action?: ReactNode
-  /** Already translated; a string is drawn `xs` muted, a node as is. */
-  /** A line or several (each its own paragraph), or a node of its own. */
+  /**
+   * Already translated: a line or several, each its own paragraph drawn `xs`
+   * muted, or a node drawn as is.
+   */
   readonly footnote?: ReactNode | ReadonlyArray<string>
   readonly children: ReactNode
   /** Shrink to the parent, so a block that scrolls inside keeps to the screen. */
