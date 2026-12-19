@@ -59,7 +59,7 @@ import {
   calculateClaimedSum,
   claimedPaymentIdSet,
   deriveBillCoverage,
-  deriveBillStatus,
+  deriveBillHistoryItemSummary,
   deriveCartWriteClosing,
   hasPendingPayment,
 } from "./bill-utils.ts"
@@ -258,9 +258,10 @@ export interface BillStatusSnapshot {
 }
 
 /**
- * Loads a bill together with its live-derived status and coverage — the
- * one place that composes `deriveBillStatus` from the bill row's
- * `canceledAt`/`confirmedClosedAt` and its payments' coverage. Every guard
+ * Loads a bill together with its live-derived status and coverage, composed
+ * by `deriveBillHistoryItemSummary` from the bill row's
+ * `canceledAt`/`confirmedClosedAt` and its payments' coverage, as the
+ * history list and detail screens compose it. Every guard
  * below reads through this instead of any stored field, so a bill's
  * editability/cancelability is always computed fresh. See
  * docs/bill-payment-states.md.
@@ -274,14 +275,11 @@ export const loadBillStatusSnapshot =
     const { ledger, summaries, billTotal, claimedTransactions } = await run.ok(
       loadBillTotalAndClaimedSum(billId)
     )
-    const claimedSum = calculateClaimedSum(claimedTransactions)
-    const coverage = deriveBillCoverage(billTotal, claimedSum)
-    const hasActiveClaim = claimedTransactions.length > 0
-    const status = deriveBillStatus({
+    const { status, coverage, claimedSum } = deriveBillHistoryItemSummary({
       canceledAt: billResult.value.canceledAt,
       confirmedClosedAt: billResult.value.confirmedClosedAt,
-      hasActiveClaim,
-      coverage,
+      billTotal,
+      claimedTransactions,
     })
 
     return ok({
@@ -292,7 +290,7 @@ export const loadBillStatusSnapshot =
       coverage,
       billTotal,
       claimedSum,
-      hasActiveClaim,
+      hasActiveClaim: claimedTransactions.length > 0,
     })
   }
 /**
