@@ -592,7 +592,18 @@ const recordEetDeliveryOutcome = (
   const mutationOptions = { ...options, owner: evoluOwner }
   const { attempt, confirmation } = toEetAttemptValues(outcome, attemptedAt)
 
-  evolu.update("eetSale", { id, ...attempt }, mutationOptions)
+  evolu.update(
+    "eetSale",
+    {
+      id,
+      ...attempt,
+      // The hint what still waits is read by (eet/0029).
+      ...(confirmation === null
+        ? {}
+        : { confirmedAt: confirmation.receivedAt }),
+    },
+    mutationOptions
+  )
   if (confirmation !== null) {
     evolu.upsert(
       "eetSaleConfirmation",
@@ -619,7 +630,18 @@ const recordEetReversalDeliveryOutcome = (
   const mutationOptions = { ...options, owner: evoluOwner }
   const { attempt, confirmation } = toEetAttemptValues(outcome, attemptedAt)
 
-  evolu.update("eetReversal", { id, ...attempt }, mutationOptions)
+  evolu.update(
+    "eetReversal",
+    {
+      id,
+      ...attempt,
+      // The hint what still waits is read by (eet/0029).
+      ...(confirmation === null
+        ? {}
+        : { confirmedAt: confirmation.receivedAt }),
+    },
+    mutationOptions
+  )
   if (confirmation !== null) {
     evolu.upsert(
       "eetReversalConfirmation",

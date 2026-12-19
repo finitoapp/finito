@@ -2,10 +2,14 @@ import { sqliteQueryStringToSqliteQuery, testCreateRun } from "@evolu/common"
 import { describe, expect, test } from "vitest"
 
 import { createTestAppEvolu } from "../../evolu/client.ts"
+import { createQuery } from "../../evolu/schema.ts"
 import { setupRunWithEvoluDeps } from "../../runtime/node-evolu.ts"
 import { switchDocumentsOff } from "../legal-entity/legal-entity-actions.ts"
 import { saveMethodPolicy } from "../method-policy/method-policy-actions.ts"
-import { createRowId } from "../shared/evolu-utils.ts"
+import {
+  createRowId,
+  runMutationWithCompletion,
+} from "../shared/evolu-utils.ts"
 import { NonNegativeInteger, TimestampMs } from "../shared/schema.ts"
 import {
   createEetReversal,
@@ -19,6 +23,7 @@ import {
   eetPaymentsToReportQuery,
   eetReversalByRefundIdQuery,
   eetReversalsByPaymentIdQuery,
+  eetReversalsToDeliverQuery,
   eetSaleByIdQuery,
   eetSalesToDeliverQuery,
   unconfirmedEetReversalsQuery,
@@ -179,6 +184,69 @@ describe("eetSalesToDeliverQuery and unconfirmedEetSalesQuery", () => {
     )
     expect(new Set(unconfirmed.map(({ id }) => id))).toEqual(
       new Set([pending, rejected, unsupported, otherDevice])
+    )
+  })
+})
+
+describe("what still waits for EET (eet/0029)", () => {
+  test("is read from the unconfirmed ones by an index, never walking the confirmed history", async () => {
+    await using setup = await setupRunWithEvoluDeps("memory")
+    await using evolu = await setup.run.ok(createTestAppEvolu())
+    await evolu.loadQuery(unconfirmedEetSalesQuery) // creates the schema
+    const planOf = (query: unknown) => {
+      const parsed = sqliteQueryStringToSqliteQuery(query as never)
+      return setup.sqlite
+        .exec({ ...parsed, sql: `explain query plan ${parsed.sql}` as never })
+        .rows.map((row) => String(row.detail))
+        .filter((detail) => /^(SCAN|SEARCH) eet(Sale|Reversal) /.test(detail))
+    }
+
+    expect(planOf(unconfirmedEetSalesQuery)).toEqual([
+      "SEARCH eetSale USING INDEX eetSale_confirmedAt_saleAt (confirmedAt=? AND saleAt>?)",
+    ])
+    expect(planOf(eetSalesToDeliverQuery)).toEqual([
+      "SEARCH eetSale USING INDEX eetSale_confirmedAt_saleAt (confirmedAt=? AND saleAt>?)",
+    ])
+    expect(planOf(unconfirmedEetReversalsQuery)).toEqual([
+      "SEARCH eetReversal USING INDEX eetReversal_confirmedAt_saleAt (confirmedAt=? AND saleAt>?)",
+      "SEARCH eetSale USING INDEX eetSale_paymentId (paymentId=?)",
+    ])
+    expect(planOf(eetReversalsToDeliverQuery)).toEqual([
+      "SEARCH eetReversal USING INDEX eetReversal_confirmedAt_saleAt (confirmedAt=? AND saleAt>?)",
+      "SEARCH eetSale USING INDEX eetSale_paymentId (paymentId=?)",
+      "SEARCH eetSale USING INDEX eetSale_paymentId (paymentId=?)",
+    ])
+  })
+
+  test("names a confirmed sale on it, and one confirmed without the name stays confirmed", async () => {
+    await using context = await createEetTestContext({ documents: {} })
+    await configureEet(context)
+    const confirmed = await createSale(context)
+    const unnamed = await createSale(context)
+    await using run = testCreateRun(context.deps)
+    for (const id of [confirmed, unnamed]) {
+      await run.orThrow(deliverEetSale({ id, deviceId: context.deviceId }))
+    }
+    // As a sale confirmed before the hints, or by an older version.
+    await runMutationWithCompletion((options) =>
+      context.deps.evolu.update(
+        "eetSale",
+        { id: unnamed, confirmedAt: null },
+        { ...options, owner: context.deps.evoluOwner }
+      )
+    )
+    const hints = createQuery((db) =>
+      db.selectFrom("eetSale").select(["id", "confirmedAt"])
+    )
+
+    const rows = await context.deps.evolu.loadQuery(hints)
+    expect(rows.find(({ id }) => id === confirmed)?.confirmedAt).not.toBeNull()
+    expect(rows.find(({ id }) => id === unnamed)?.confirmedAt).toBeNull()
+    expect(
+      await context.deps.evolu.loadQuery(unconfirmedEetSalesQuery)
+    ).toEqual([])
+    expect(await context.deps.evolu.loadQuery(eetSalesToDeliverQuery)).toEqual(
+      []
     )
   })
 })

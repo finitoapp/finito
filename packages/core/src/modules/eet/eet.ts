@@ -96,6 +96,12 @@ export const eetSale = {
   lastErrorMessage: NonEmptyStringSchema.nullable(),
   lastGlobalTransactionId: NonEmptyString255Schema.nullable(),
   extraFrom: NonNegativeIntegerSchema.nullable(),
+  /**
+   * A hint: the confirmation's `receivedAt`, written in its batch, so what
+   * still waits is read by an index (eet/0029). The confirmation stays the
+   * truth; a sale confirmed without the hint is only read once more.
+   */
+  confirmedAt: EetDateTimeSchema.nullable(),
 } as const
 
 export const eetSaleConfirmation = {
@@ -131,6 +137,12 @@ export const eetReversal = {
   lastErrorCode: IntegerSchema.nullable(),
   lastErrorMessage: NonEmptyStringSchema.nullable(),
   lastGlobalTransactionId: NonEmptyString255Schema.nullable(),
+  /**
+   * A hint: the confirmation's `receivedAt`, written in its batch, so what
+   * still waits is read by an index (eet/0029). The confirmation stays the
+   * truth; a reversal confirmed without the hint is only read once more.
+   */
+  confirmedAt: EetDateTimeSchema.nullable(),
 } as const
 
 export const eetReversalConfirmation = {
@@ -198,10 +210,18 @@ export const eetAttempt = {
 export const eetIndexes = ((create) => [
   create("eetSale_paymentId").on("eetSale").column("paymentId"),
   create("eetSale_deviceId").on("eetSale").column("deviceId"),
+  // What still waits, newest first, without walking the confirmed history
+  // (eet/0029).
+  create("eetSale_confirmedAt_saleAt")
+    .on("eetSale")
+    .columns(["confirmedAt", "saleAt"]),
   create("eetReversal_refundId").on("eetReversal").column("refundId"),
   create("eetReversal_saleId").on("eetReversal").column("saleId"),
   create("eetReversal_paymentId").on("eetReversal").column("paymentId"),
   create("eetReversal_deviceId").on("eetReversal").column("deviceId"),
+  create("eetReversal_confirmedAt_saleAt")
+    .on("eetReversal")
+    .columns(["confirmedAt", "saleAt"]),
   create("eetAttempt_startedAt").on("eetAttempt").column("startedAt"),
   create("eetAttempt_paymentId").on("eetAttempt").column("paymentId"),
   create("eetAttempt_saleId").on("eetAttempt").column("saleId"),
