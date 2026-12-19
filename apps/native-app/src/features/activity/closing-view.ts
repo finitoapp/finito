@@ -132,13 +132,17 @@ const toDateString = (day: Date): DateString =>
 
 /**
  * The export's preset periods by the Prague day of `now` (closing/0008):
- * the last calendar month whole, the default, or this month up to today.
+ * the last calendar month whole, the default, this month up to today, or
+ * today alone, where a day's export starts (closing/0016).
  */
 export const exportPresetDays = (
-  preset: "lastMonth" | "thisMonth",
+  preset: "lastMonth" | "thisMonth" | "today",
   now: Date
 ): ExportDays => {
   const today = parseISO(csvDay(now))
+  if (preset === "today") {
+    return { from: toDateString(today), to: toDateString(today) }
+  }
   if (preset === "thisMonth") {
     return { from: toDateString(startOfMonth(today)), to: toDateString(today) }
   }

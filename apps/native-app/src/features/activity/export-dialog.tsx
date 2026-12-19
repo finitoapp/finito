@@ -1,9 +1,12 @@
+import { err, ok, type Result } from "@evolu/common"
 import { formatDate } from "@payky/app-shared/format-date"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { useNow } from "@payky/app-shared/use-now"
 import {
   accountantExportFileName,
   loadAccountantExport,
+  loadSalesExport,
+  salesExportFileName,
 } from "@payky/core/modules/closing/closing-export-actions"
 import { TimestampMs } from "@payky/core/modules/shared/schema"
 import { useQuery } from "@tanstack/react-query"
@@ -40,38 +43,61 @@ import {
   exportRange,
 } from "./closing-view.ts"
 
-const periodKinds = ["lastMonth", "thisMonth", "custom"] as const
+const periodKinds = ["lastMonth", "thisMonth", "day", "custom"] as const
 type PeriodKind = (typeof periodKinds)[number]
 
 const periodLabelKeys = {
   lastMonth: "closing.export.period.lastMonth",
   thisMonth: "closing.export.period.thisMonth",
+  day: "closing.export.period.day",
   custom: "closing.export.period.custom",
 } as const satisfies Record<PeriodKind, TranslationKey>
 
-/**
- * The export for the accountant (closing/0013, closing/0008): a period of
- * whole Prague days, last month by default, how many documents
- * `loadAccountantExport` finds in it, then their list as one CSV file to the
- * share sheet (a download on the PWA). Opened behind `admin`,
- * from Documents on the month it shows (navigation/0020).
- */
-export function AccountantExportDialog({
-  open,
-  onClose,
-  days: initialDays,
-}: {
+interface ExportRange {
+  readonly from: TimestampMs
+  readonly to: TimestampMs
+}
+
+/** A CSV file to share, and what it holds, counted under each label. */
+interface ExportFile {
+  readonly content: string
+  readonly counts: ReadonlyArray<readonly [TranslationKey, number]>
+}
+
+interface ExportDialogProps {
   readonly open: boolean
   readonly onClose: () => void
   /** The period it opens on, as chosen days; the last month without it. */
   readonly days?: ExportDays
+}
+
+/**
+ * An export of a period (closing/0008): whole Prague days, last month by
+ * default, what `read` finds in it, then its one CSV file to the share sheet
+ * (a download on the PWA).
+ */
+function ExportDialog({
+  open,
+  onClose,
+  days: initialDays,
+  title,
+  queryKey,
+  fileNameOf,
+  read,
+}: ExportDialogProps & {
+  readonly title: string
+  readonly queryKey: string
+  readonly fileNameOf: (range: ExportRange) => string
+  /** The file of the period, or the key of why there is none. */
+  readonly read: (
+    range: ExportRange
+  ) => Promise<Result<ExportFile, TranslationKey>>
 }) {
   const { t } = useTranslation()
   const locale = useLocale()
   const toast = useToast()
-  const appRun = useAppRun()
   const account = useAtomValue(accountAtom)
-  // Ticks at midnight: the Closings tab stays mounted, so the presets move on.
+  // Ticks at midnight: the screen stays mounted, so the presets move on.
   const now = useNow([TimestampMs(startOfTomorrow().getTime())])
   const [kind, setKind] = useState<PeriodKind>(
     initialDays === undefined ? "lastMonth" : "custom"
@@ -79,28 +105,26 @@ export function AccountantExportDialog({
   const [custom, setCustom] = useState<ExportDays>(
     () => initialDays ?? exportPresetDays("lastMonth", now)
   )
+  const [day, setDay] = useState(() => exportPresetDays("today", now).from)
   const [pending, setPending] = useState(false)
-  const days = kind === "custom" ? custom : exportPresetDays(kind, now)
+  const days =
+    kind === "custom"
+      ? custom
+      : kind === "day"
+        ? { from: day, to: day }
+        : exportPresetDays(kind, now)
   const range = exportRange(days)
-  const fileName = accountantExportFileName(range)
+  const fileName = fileNameOf(range)
 
   const query = useQuery({
-    queryKey: ["accountantExport", account.id, range.from, range.to],
+    queryKey: [queryKey, account.id, range.from, range.to],
     enabled: open,
-    queryFn: async () => {
-      await using run = appRun()
-      await using reading = run.create({
-        ...run.deps,
-        deviceId: account.device.id,
-        deviceAccountId: account.id,
-      })
-      return await reading(loadAccountantExport(range))
-    },
+    queryFn: () => read(range),
   })
   const loaded = query.data?.ok === true ? query.data.value : null
   const error =
     query.data?.ok === false
-      ? t(accountantExportErrorKey[query.data.error.type])
+      ? t(query.data.error)
       : query.isError
         ? t("closing.export.failed")
         : null
@@ -136,7 +160,7 @@ export function AccountantExportDialog({
     >
       <DialogContent closeLabel={t("dialog.close")}>
         <DialogHeader>
-          <DialogTitle>{t("closing.export.title")}</DialogTitle>
+          <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
         <FieldGroup>
           <YStack gap={8}>
@@ -146,7 +170,7 @@ export function AccountantExportDialog({
               variant="outline"
               size="sm"
               spacing={1}
-              columns={3}
+              columns={2}
               disabled={pending}
               onValueChange={(next) => {
                 if (next === "custom") setCustom(days)
@@ -159,6 +183,16 @@ export function AccountantExportDialog({
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
+            {kind === "day" ? (
+              <DateField
+                label={t("closing.export.period.day")}
+                value={day}
+                disabled={pending}
+                onChange={(next) => {
+                  if (next !== null) setDay(next)
+                }}
+              />
+            ) : null}
             {kind === "custom" ? (
               <XStack gap={8}>
                 <YStack flex={1}>
@@ -191,12 +225,9 @@ export function AccountantExportDialog({
               .map((day) => formatDate(parseISO(day), locale))
               .join(" – ")}
           />
-          {loaded === null ? null : (
-            <DetailRow
-              label={t("closing.export.documents")}
-              value={String(loaded.documentCount)}
-            />
-          )}
+          {loaded?.counts.map(([label, count]) => (
+            <DetailRow key={label} label={t(label)} value={String(count)} />
+          ))}
           <DetailRow label={t("closing.export.file")} value={fileName} />
           {error === null ? null : (
             <Alert variant="destructive" icon={TriangleAlert}>
@@ -220,5 +251,65 @@ export function AccountantExportDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  )
+}
+
+/**
+ * The export for the accountant (closing/0014): the documents of the
+ * period. Opened behind `admin`, from Documents on the month it shows
+ * (navigation/0020).
+ */
+export function AccountantExportDialog(props: ExportDialogProps) {
+  const { t } = useTranslation()
+  const appRun = useAppRun()
+  return (
+    <ExportDialog
+      {...props}
+      title={t("closing.export.title")}
+      queryKey="accountantExport"
+      fileNameOf={accountantExportFileName}
+      read={async (range) => {
+        await using run = appRun()
+        const result = await run(loadAccountantExport(range))
+        return result.ok
+          ? ok({
+              content: result.value.content,
+              counts: [
+                ["closing.export.documents", result.value.documentCount],
+              ],
+            })
+          : err(accountantExportErrorKey[result.error.type])
+      }}
+    />
+  )
+}
+
+/**
+ * The export of sales (closing/0015): the paid sales of the period and
+ * their refunds. Opened behind `stats`, from Activity's sales.
+ */
+export function SalesExportDialog(props: ExportDialogProps) {
+  const { t } = useTranslation()
+  const appRun = useAppRun()
+  return (
+    <ExportDialog
+      {...props}
+      title={t("activity.salesExport.title")}
+      queryKey="salesExport"
+      fileNameOf={salesExportFileName}
+      read={async (range) => {
+        await using run = appRun()
+        const { content, saleCount, refundCount } = await run.ok(
+          loadSalesExport(range)
+        )
+        return ok({
+          content,
+          counts: [
+            ["activity.salesExport.sales", saleCount],
+            ["activity.salesExport.refunds", refundCount],
+          ],
+        })
+      }}
+    />
   )
 }

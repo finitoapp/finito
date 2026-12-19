@@ -914,6 +914,7 @@ export const skPayment = {
   "closing.export.period": "Obdobie",
   "closing.export.period.lastMonth": "Minulý mesiac",
   "closing.export.period.thisMonth": "Tento mesiac",
+  "closing.export.period.day": "Deň",
   "closing.export.period.custom": "Vlastné",
   "closing.export.from": "Od",
   "closing.export.to": "Do",

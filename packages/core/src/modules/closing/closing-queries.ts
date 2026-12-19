@@ -388,6 +388,7 @@ const paymentMovementFacts = (db: AppDatabase, readFor: ClosingReadFor) =>
     .select([
       "payment.id",
       "payment.deviceId",
+      "payment.tableId",
       "payment.amount",
       "payment.tipAmount",
       "payment.currency",
@@ -434,6 +435,7 @@ const paymentMovementFacts = (db: AppDatabase, readFor: ClosingReadFor) =>
           .innerJoin("item", "item.id", "paymentLine.itemId")
           .select([
             "item.taxRateId",
+            "item.businessActivityId",
             "paymentLine.totalAmount",
             "paymentLine.discountShare",
           ])
@@ -519,72 +521,92 @@ export const paymentMovementsOfPaymentQuery = cacheQuery(
     )
 )
 
+const refundMovementFacts = (db: AppDatabase, readFor: ClosingReadFor) =>
+  db
+    .selectFrom("refund")
+    .leftJoin("refundCashRegister", (join) =>
+      join
+        .onRef("refundCashRegister.id", "=", "refund.id")
+        .on("refundCashRegister.isDeleted", "is not", sqliteTrue)
+    )
+    .leftJoin("refundCardSwitchio", (join) =>
+      join
+        .onRef("refundCardSwitchio.id", "=", "refund.id")
+        .on("refundCardSwitchio.isDeleted", "is not", sqliteTrue)
+    )
+    .leftJoin("paymentNumber", (join) =>
+      join
+        .onRef("paymentNumber.id", "=", "refund.paymentId")
+        .on("paymentNumber.isDeleted", "is not", sqliteTrue)
+    )
+    .select([
+      "refund.id",
+      "refund.paymentId",
+      "refund.deviceId",
+      "refund.amount",
+      "refund.currency",
+      "refund.method",
+      "refund.refundedAt",
+      "refund.isTip",
+      "refund.closingId",
+      "refundCashRegister.handedAmount",
+      "refundCardSwitchio.authCode",
+      "refundCardSwitchio.sequenceNumber",
+      "paymentNumber.serialNumber as paymentNumber",
+      "paymentNumber.codeIndex as paymentCodeIndex",
+      "paymentNumber.date as paymentNumberDate",
+      readForSql(readFor),
+    ])
+    .select((expression) => [
+      evoluJsonArrayFrom(
+        expression
+          .selectFrom("taxDocument")
+          .select(["taxDocument.id", "taxDocument.contentJson"])
+          .whereRef("taxDocument.refundId", "=", "refund.id")
+          .where("taxDocument.isDeleted", "is not", sqliteTrue)
+          .where("taxDocument.contentJson", "is not", null)
+          .orderBy("taxDocument.id")
+          .$narrowType<{ contentJson: KyselyNotNull }>()
+      ).as("documents"),
+      evoluJsonArrayFrom(
+        expression
+          .selectFrom("refundLine")
+          .innerJoin(
+            "paymentLine",
+            "paymentLine.id",
+            "refundLine.paymentLineId"
+          )
+          .innerJoin("item", "item.id", "paymentLine.itemId")
+          .select([
+            "item.taxRateId",
+            "item.businessActivityId",
+            "refundLine.amount",
+          ])
+          .whereRef("refundLine.refundId", "=", "refund.id")
+          .where("refundLine.isDeleted", "is not", sqliteTrue)
+          .where("refundLine.amount", "is not", null)
+          .orderBy("refundLine.id")
+          .$narrowType<{ amount: KyselyNotNull }>()
+      ).as("lines"),
+    ])
+    .where("refund.isDeleted", "is not", sqliteTrue)
+    .where("refund.paymentId", "is not", null)
+    .where("refund.amount", "is not", null)
+    .where("refund.currency", "is not", null)
+    .where("refund.method", "is not", null)
+    .where("refund.refundedAt", "is not", null)
+    .$narrowType<{
+      paymentId: KyselyNotNull
+      amount: KyselyNotNull
+      currency: KyselyNotNull
+      method: KyselyNotNull
+      refundedAt: KyselyNotNull
+    }>()
+
 const refundMovementsOf = (readFor: ClosingReadFor) =>
   cacheQuery(({ since, open }: ClosingReads) =>
     createQuery((db) =>
-      db
-        .selectFrom("refund")
-        .leftJoin("refundCashRegister", (join) =>
-          join
-            .onRef("refundCashRegister.id", "=", "refund.id")
-            .on("refundCashRegister.isDeleted", "is not", sqliteTrue)
-        )
-        .leftJoin("refundCardSwitchio", (join) =>
-          join
-            .onRef("refundCardSwitchio.id", "=", "refund.id")
-            .on("refundCardSwitchio.isDeleted", "is not", sqliteTrue)
-        )
-        .leftJoin("paymentNumber", (join) =>
-          join
-            .onRef("paymentNumber.id", "=", "refund.paymentId")
-            .on("paymentNumber.isDeleted", "is not", sqliteTrue)
-        )
-        .select([
-          "refund.id",
-          "refund.paymentId",
-          "refund.deviceId",
-          "refund.amount",
-          "refund.currency",
-          "refund.method",
-          "refund.refundedAt",
-          "refund.isTip",
-          "refund.closingId",
-          "refundCashRegister.handedAmount",
-          "refundCardSwitchio.authCode",
-          "refundCardSwitchio.sequenceNumber",
-          "paymentNumber.serialNumber as paymentNumber",
-          "paymentNumber.codeIndex as paymentCodeIndex",
-          "paymentNumber.date as paymentNumberDate",
-          readForSql(readFor),
-        ])
-        .select((expression) => [
-          evoluJsonArrayFrom(
-            expression
-              .selectFrom("taxDocument")
-              .select(["taxDocument.id", "taxDocument.contentJson"])
-              .whereRef("taxDocument.refundId", "=", "refund.id")
-              .where("taxDocument.isDeleted", "is not", sqliteTrue)
-              .where("taxDocument.contentJson", "is not", null)
-              .orderBy("taxDocument.id")
-              .$narrowType<{ contentJson: KyselyNotNull }>()
-          ).as("documents"),
-          evoluJsonArrayFrom(
-            expression
-              .selectFrom("refundLine")
-              .innerJoin(
-                "paymentLine",
-                "paymentLine.id",
-                "refundLine.paymentLineId"
-              )
-              .innerJoin("item", "item.id", "paymentLine.itemId")
-              .select(["item.taxRateId", "refundLine.amount"])
-              .whereRef("refundLine.refundId", "=", "refund.id")
-              .where("refundLine.isDeleted", "is not", sqliteTrue)
-              .where("refundLine.amount", "is not", null)
-              .orderBy("refundLine.id")
-              .$narrowType<{ amount: KyselyNotNull }>()
-          ).as("lines"),
-        ])
+      refundMovementFacts(db, readFor)
         .where(
           kyselySql<SqlBool>`"refund"."id" in (
             select "id" from "refund"
@@ -592,12 +614,6 @@ const refundMovementsOf = (readFor: ClosingReadFor) =>
             union all select "id" from "refund"
               where "closingId" in ${sqlIdsIn(open)} and "isDeleted" is not ${sqliteTrue})`
         )
-        .where("refund.isDeleted", "is not", sqliteTrue)
-        .where("refund.paymentId", "is not", null)
-        .where("refund.amount", "is not", null)
-        .where("refund.currency", "is not", null)
-        .where("refund.method", "is not", null)
-        .where("refund.refundedAt", "is not", null)
         .where((expression) =>
           expression.not(
             expression.exists(
@@ -611,13 +627,6 @@ const refundMovementsOf = (readFor: ClosingReadFor) =>
             )
           )
         )
-        .$narrowType<{
-          paymentId: KyselyNotNull
-          amount: KyselyNotNull
-          currency: KyselyNotNull
-          method: KyselyNotNull
-          refundedAt: KyselyNotNull
-        }>()
     )
   )
 
@@ -630,6 +639,36 @@ export const refundMovementsForPressQuery = refundMovementsOf("press")
 export type RefundMovementRow = InferRow<
   ReturnType<typeof refundMovementsQuery>
 >
+
+const isoOf = (at: TimestampMs): string => new Date(at).toISOString()
+
+/**
+ * The payments of the sales export of `[from, to)` (closing/0015): those
+ * created in it, through `payment_createdAt`, and those a refund in it
+ * returns money of, with the facts a closing's movements are made of.
+ */
+export const salesExportPaymentsQuery = cacheQuery(
+  (from: TimestampMs, to: TimestampMs) =>
+    createQuery((db) =>
+      paymentMovementFacts(db, "screen").where(
+        kyselySql<SqlBool>`"payment"."id" in (
+          select "id" from "payment"
+            where "createdAt" >= ${isoOf(from)} and "createdAt" < ${isoOf(to)} and "isDeleted" is not ${sqliteTrue}
+          union all select "paymentId" from "refund"
+            where "refundedAt" >= ${from} and "refundedAt" < ${to} and "isDeleted" is not ${sqliteTrue})`
+      )
+    )
+)
+
+/** The refunds of the sales export of `[from, to)` by `refundedAt` (closing/0015). */
+export const salesExportRefundsQuery = cacheQuery(
+  (from: TimestampMs, to: TimestampMs) =>
+    createQuery((db) =>
+      refundMovementFacts(db, "screen")
+        .where("refund.refundedAt", ">=", from)
+        .where("refund.refundedAt", "<", to)
+    )
+)
 
 const doubleTakeEntriesOf = (readFor: ClosingReadFor) =>
   cacheQuery((closingIds: ReadonlyArray<ClosingId>) =>

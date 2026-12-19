@@ -118,7 +118,6 @@ const exported = (
 ): ExportedDocument => ({
   id,
   content,
-  paymentNumber: "A-12",
   deviceId: "device-till",
   deviceName: "Pokladna",
 })
@@ -170,7 +169,6 @@ describe("formatDocumentsCsv", () => {
         Spropitné: "50,00",
         "Celkem dokladu": "13270,00",
         "Způsob platby": "převodem",
-        "Číslo platby": "A-12",
         Zařízení: "Pokladna",
       }),
       expect.objectContaining({

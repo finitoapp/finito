@@ -2399,6 +2399,7 @@ export const csSettings = {
   "access.action.closeAnyway":
     "Uzavřít, i když se poslední uzávěrka nesynchronizovala",
   "access.action.exportForAccountant": "Exportovat pro účetní",
+  "access.action.exportSales": "Exportovat prodeje",
   "settings.bitcoin.ownerKeeps": "Přijatý bitcoin patří majiteli",
   "settings.bitcoin.ownerKeeps.description":
     "Majitel za něj vloží stejnou částku v hotovosti do pokladny a potvrdí to při uzávěrce.",

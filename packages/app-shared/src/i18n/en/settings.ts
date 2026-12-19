@@ -2415,6 +2415,7 @@ export const enSettings = {
   "access.action.takeOverClosings": "Take closings over to this device",
   "access.action.closeAnyway": "Close although the last closing has not synced",
   "access.action.exportForAccountant": "Export for the accountant",
+  "access.action.exportSales": "Export sales",
   "settings.bitcoin.ownerKeeps": "Bitcoin received belongs to the owner",
   "settings.bitcoin.ownerKeeps.description":
     "The owner pays its value into the till in cash, confirmed at each closing.",

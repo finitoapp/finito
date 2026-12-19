@@ -131,6 +131,17 @@ describe("the export's period (closing/0008)", () => {
   })
 })
 
+describe("the export of one day (closing/0016)", () => {
+  test("starts on today by the Prague day and covers that day whole", () => {
+    const days = exportPresetDays("today", new Date("2026-12-10T23:30:00Z"))
+    expect(days).toEqual({ from: "2026-12-11", to: "2026-12-11" })
+    expect(exportRange(days)).toEqual({
+      from: Date.parse("2026-12-10T23:00:00Z"),
+      to: Date.parse("2026-12-11T23:00:00Z"),
+    })
+  })
+})
+
 describe("the export from Documents (navigation/0020)", () => {
   test("covers the month on screen, up to today while it runs", () => {
     const now = new Date("2026-12-16T10:00:00Z")

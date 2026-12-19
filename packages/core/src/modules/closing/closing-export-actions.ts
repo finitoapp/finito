@@ -7,23 +7,42 @@ import {
   defaultBusinessActivityFallbackName,
   defaultBusinessActivityId,
 } from "../business-activity/business-activity-utils.ts"
+import { isVatPayer } from "../legal-entity/legal-entity-utils.ts"
 import { csvDay } from "../shared/csv-utils.ts"
 import type { EvoluDep } from "../shared/evolu-deps.ts"
 import type { TimestampMs } from "../shared/schema.ts"
-import { loadAccountDocumentFacts } from "../tax-document/tax-document-queries.ts"
-import { readDocumentContent } from "../tax-document/tax-document-utils.ts"
 import {
+  loadAccountDocumentFacts,
+  refundsToCorrectAmongQuery,
+} from "../tax-document/tax-document-queries.ts"
+import { readDocumentContent } from "../tax-document/tax-document-utils.ts"
+import { refundCorrectionsOf } from "./closing-actions.ts"
+import {
+  type ActivityLine,
   type DocumentBusinessActivities,
   type ExportedDocument,
+  type ExportedSale,
   formatDocumentsCsv,
+  formatSalesCsv,
 } from "./closing-csv.ts"
 import {
   type ExportDocumentActivitiesRow,
   exportDocumentActivitiesQuery,
   exportDocumentsQuery,
+  exportTableNamesQuery,
 } from "./closing-export-queries.ts"
-import { closingDeviceNamesQuery } from "./closing-queries.ts"
-import { formattedPaymentNumberOf } from "./closing-utils.ts"
+import {
+  closingDeviceNamesQuery,
+  type PaymentMovementRow,
+  salesExportPaymentsQuery,
+  salesExportRefundsQuery,
+} from "./closing-queries.ts"
+import {
+  type Movement,
+  type MovementContext,
+  paymentMovements,
+  refundMovement,
+} from "./closing-utils.ts"
 
 const createNotCzechBusinessError = defineError("NotCzechBusiness")<{
   readonly country: string | null
@@ -128,7 +147,6 @@ export const loadAccountantExport =
               {
                 id: row.id,
                 content,
-                paymentNumber: formattedPaymentNumberOf(row),
                 deviceId: row.deviceId,
                 deviceName: deviceNames.get(row.deviceId) ?? null,
               },
@@ -158,3 +176,191 @@ export const accountantExportFileName = ({
   readonly from: TimestampMs
   readonly to: TimestampMs
 }): string => `doklady-${csvDay(from)}_${csvDay(to - 1)}.csv`
+
+export interface SalesExport {
+  /** `prodeje.csv`. */
+  readonly content: string
+  readonly saleCount: number
+  readonly refundCount: number
+}
+
+/** A sale's or a refund's line, as `ActivityLine` weighs it. */
+interface WeighedLine {
+  readonly taxRateId: string | null
+  readonly businessActivityId: string | null
+  readonly amount: number
+}
+
+/**
+ * The paid sales of `[from, to)` by the day they were created, their extra
+ * money, and the refunds of paid sales by the day they were paid out, as
+ * `prodeje.csv` (closing/0015). Each is the movement a closing would book
+ * (`paymentMovements`, `refundMovement`), whether a closing took it or not:
+ * its VAT from its document, or from its lines without one. A payment whose
+ * money did not cover it, or that was canceled, is no sale, and neither are
+ * its refunds. Any business's.
+ */
+export const loadSalesExport =
+  ({
+    from,
+    to,
+  }: {
+    readonly from: TimestampMs
+    readonly to: TimestampMs
+  }): Task<SalesExport, never, EvoluDep> =>
+  async (run) => {
+    const { evolu } = run.deps
+    const account = await run.ok(loadAccountDocumentFacts())
+    const businessActivitiesOn = isFeatureEnabled(
+      account.settings,
+      "businessActivitiesEnabled"
+    )
+    const [payments, refunds, deviceNameRows, tableRows, activityNames] =
+      await Promise.all([
+        evolu.loadQuery(salesExportPaymentsQuery(from, to)),
+        evolu.loadQuery(salesExportRefundsQuery(from, to)),
+        evolu.loadQuery(closingDeviceNamesQuery),
+        evolu.loadQuery(exportTableNamesQuery),
+        businessActivitiesOn ? evolu.loadQuery(businessActivityNamesQuery) : [],
+      ])
+    const uncorrected = await evolu.loadQuery(
+      refundsToCorrectAmongQuery(refunds.map((refund) => refund.id))
+    )
+    const vatPayer = isVatPayer(account.legalEntity)
+    const context: MovementContext = {
+      periodFrom: from,
+      vatPayer,
+      taxRates: account.taxRates,
+      deviceNames: new Map(deviceNameRows.map(({ id, name }) => [id, name])),
+      // Nothing is held back here: a sale is listed as it is.
+      documentHolds: new Map(),
+      correctionWaits: new Set(),
+      correctsNothing: refundCorrectionsOf(uncorrected).correctsNothing,
+      unresolved: new Map(),
+    }
+
+    const activityNameOf = new Map<string, string>(
+      activityNames.map(({ id, name }) => [id, name])
+    )
+    const defaultName = businessActivitiesOn
+      ? (activityNameOf.get(defaultBusinessActivityId) ??
+        defaultBusinessActivityFallbackName)
+      : null
+    const rateOf = new Map<string, number>(
+      account.taxRates.map(({ id, rate }) => [id, rate])
+    )
+    const activityLines = (
+      lines: ReadonlyArray<WeighedLine>
+    ): ReadonlyArray<ActivityLine> =>
+      defaultName === null
+        ? []
+        : lines.map((line) => ({
+            businessActivity:
+              (line.businessActivityId === null
+                ? undefined
+                : activityNameOf.get(line.businessActivityId)) ?? defaultName,
+            ratePercentage:
+              vatPayer && line.taxRateId !== null
+                ? (rateOf.get(line.taxRateId) ?? null)
+                : null,
+            amount: line.amount,
+          }))
+    const saleLines = (payment: PaymentMovementRow) =>
+      activityLines(
+        payment.lines.map((line) => ({
+          taxRateId: line.taxRateId,
+          businessActivityId: line.businessActivityId,
+          amount: line.totalAmount + (line.discountShare ?? 0),
+        }))
+      )
+    const tableNameOf = new Map<string, string>(
+      tableRows.map(({ id, name }) => [id, name])
+    )
+
+    // Every movement as if no closing held it yet.
+    const movementsOf = new Map(
+      payments.map((payment) => [
+        payment.id,
+        paymentMovements({ ...payment, entries: [] }, context),
+      ])
+    )
+    const paymentsById = new Map(
+      payments.map((payment) => [payment.id, payment])
+    )
+    const fromIso = new Date(from).toISOString()
+    const toIso = new Date(to).toISOString()
+    const toSale = (
+      movement: Movement,
+      payment: PaymentMovementRow | undefined,
+      own: ReadonlyArray<ActivityLine>,
+      rest: ReadonlyArray<ActivityLine>
+    ): ReadonlyArray<ExportedSale> =>
+      movement.kind === "correction"
+        ? []
+        : [
+            {
+              kind: movement.kind,
+              paymentId: movement.paymentId,
+              content: movement.content,
+              tableName:
+                payment?.tableId === null || payment?.tableId === undefined
+                  ? null
+                  : (tableNameOf.get(payment.tableId) ?? null),
+              own,
+              rest,
+            },
+          ]
+
+    const sales = payments
+      .filter(
+        (payment) => fromIso <= payment.createdAt && payment.createdAt < toIso
+      )
+      .flatMap((payment) => {
+        const lines = saleLines(payment)
+        return (movementsOf.get(payment.id) ?? []).flatMap((movement) =>
+          movement.kind === "sale"
+            ? toSale(movement, payment, lines, lines)
+            : toSale(movement, payment, [], [])
+        )
+      })
+    const returned = refunds
+      .filter((refund) =>
+        (movementsOf.get(refund.paymentId) ?? []).some(
+          (movement) => movement.kind === "sale"
+        )
+      )
+      .flatMap((refund) => {
+        const payment = paymentsById.get(refund.paymentId)
+        const own = activityLines(
+          refund.lines.map((line) => ({
+            taxRateId: line.taxRateId,
+            businessActivityId: line.businessActivityId,
+            amount: -line.amount,
+          }))
+        )
+        // Money back with no goods of its own goes by what the payment sold.
+        const rest =
+          own.length > 0 || payment === undefined ? own : saleLines(payment)
+        return toSale(refundMovement(refund, context), payment, own, rest)
+      })
+    const rows = [...sales, ...returned].toSorted(
+      (earlier, later) =>
+        earlier.content.movedAt - later.content.movedAt ||
+        (earlier.paymentId < later.paymentId ? -1 : 1)
+    )
+
+    return ok({
+      content: formatSalesCsv(rows, defaultName),
+      saleCount: sales.filter(({ kind }) => kind === "sale").length,
+      refundCount: returned.length,
+    })
+  }
+
+/** `prodeje-2026-12-01_2026-12-31.csv`: the first and the last Prague day of `[from, to)`. */
+export const salesExportFileName = ({
+  from,
+  to,
+}: {
+  readonly from: TimestampMs
+  readonly to: TimestampMs
+}): string => `prodeje-${csvDay(from)}_${csvDay(to - 1)}.csv`

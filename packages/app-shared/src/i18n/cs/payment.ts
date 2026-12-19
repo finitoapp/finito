@@ -907,6 +907,7 @@ export const csPayment = {
   "closing.export.period": "Období",
   "closing.export.period.lastMonth": "Minulý měsíc",
   "closing.export.period.thisMonth": "Tento měsíc",
+  "closing.export.period.day": "Den",
   "closing.export.period.custom": "Vlastní",
   "closing.export.from": "Od",
   "closing.export.to": "Do",

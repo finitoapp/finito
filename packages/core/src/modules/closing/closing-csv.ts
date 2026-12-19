@@ -1,4 +1,9 @@
-import { type CsvColumns, csvAmount, formatCsv } from "../shared/csv-utils.ts"
+import {
+  type CsvColumns,
+  csvAmount,
+  csvTime,
+  formatCsv,
+} from "../shared/csv-utils.ts"
 import { roundMinorUnits, sum } from "../shared/money.ts"
 import {
   paymentMethodNames,
@@ -12,9 +17,15 @@ import type {
   TaxDocumentContent,
 } from "../tax-document/tax-document-types.ts"
 import { isCorrectiveDocument } from "../tax-document/tax-document-utils.ts"
+import type {
+  ClosingEntryContent,
+  ClosingMethod,
+  MovementKind,
+} from "./closing-types.ts"
 
 /*
- * The accountant's list of documents (closing/0013). Headers and values are
+ * The accountant's list of documents (closing/0014) and the list of sales
+ * (closing/0015). Headers and values are
  * Czech in every language of the app, as a document's own wording is
  * (tax-document/0006): these are records, not screens, so no translation
  * keys.
@@ -46,8 +57,6 @@ export const splitByWeights = (
 export interface ExportedDocument {
   readonly id: string
   readonly content: TaxDocumentContent
-  /** As `formatPaymentNumber` writes it (payment/0039). */
-  readonly paymentNumber: string | null
   readonly deviceId: string
   readonly deviceName: string | null
 }
@@ -85,12 +94,14 @@ interface DocumentRow {
   readonly businessActivity: string | null
 }
 
-type RateAmounts = Pick<
+export type RateAmounts = Pick<
   DocumentRow,
   "ratePercentage" | "rateName" | "base" | "tax" | "total"
 >
 
-type ActivityAmounts = RateAmounts & { readonly businessActivity: string }
+export type ActivityAmounts = RateAmounts & {
+  readonly businessActivity: string
+}
 
 const saleKindLabels = {
   simplifiedTaxDocument: "zjednodušený daňový doklad",
@@ -117,21 +128,24 @@ const documentKindLabel = ({ sale, correction }: DocumentRow): string =>
 const correctsPartOfPayment = (content: ExportedDocument["content"]): boolean =>
   isCorrectiveDocument(content) && content.corrects !== "lines"
 
+/** A line's money at its rate, under the name of its item's business activity. */
+export interface ActivityLine {
+  readonly businessActivity: string
+  readonly ratePercentage: number | null
+  readonly amount: number
+}
+
 /** Each business activity's money among `lines` at `ratePercentage`. */
 const weighLines = (
-  lines: ReadonlyArray<DocumentLine>,
-  ratePercentage: number | null,
-  { defaultName, nameOfItem }: DocumentBusinessActivities
+  lines: ReadonlyArray<ActivityLine>,
+  ratePercentage: number | null
 ): ReadonlyMap<string, number> => {
   const weights = new Map<string, number>()
   for (const line of lines) {
     if (line.ratePercentage !== ratePercentage) continue
-    const activity =
-      (line.itemId === null ? undefined : nameOfItem.get(line.itemId)) ??
-      defaultName
     weights.set(
-      activity,
-      (weights.get(activity) ?? 0) + line.amount + line.discount
+      line.businessActivity,
+      (weights.get(line.businessActivity) ?? 0) + line.amount
     )
   }
   return weights
@@ -139,34 +153,25 @@ const weighLines = (
 
 /**
  * Each business activity's money in one rate's row (closing/0012), adding
- * up to the row's total: the document's own lines at that rate, and what
- * they leave, a correction's part of a payment, over what the original
- * still held when it was issued (`heldLines`) less what the correction's
- * own lines take back, in proportion, as the issuer reckons it. A sale's or a
- * cancel's lines are all its money, so what they leave goes by them.
+ * up to the row's total: the row's own lines at that rate (`own`), and what
+ * they leave over the lines that weigh it (`rest`), in proportion, as the
+ * issuer reckons it.
  */
 const rateWeights = (
-  document: ExportedDocument,
   rate: RateAmounts,
-  activities: DocumentBusinessActivities
+  own: ReadonlyArray<ActivityLine>,
+  rest: ReadonlyArray<ActivityLine>
 ): ReadonlyArray<readonly [string, number]> => {
-  const { id, content } = document
-  const own = weighLines(content.lines, rate.ratePercentage, activities)
-  const rest = rate.total - sum([...own.values()])
-  const held = [
-    ...weighLines(
-      correctsPartOfPayment(content)
-        ? [...(activities.heldLines.get(id) ?? []), ...content.lines]
-        : content.lines,
-      rate.ratePercentage,
-      activities
-    ),
-  ].filter(([, weight]) => weight > 0)
+  const ownWeights = weighLines(own, rate.ratePercentage)
+  const left = rate.total - sum([...ownWeights.values()])
+  const held = [...weighLines(rest, rate.ratePercentage)].filter(
+    ([, weight]) => weight > 0
+  )
   const restShares = splitByWeights(
-    rest,
+    left,
     held.map(([, weight]) => weight)
   )
-  const weights = new Map(own)
+  const weights = new Map(ownWeights)
   for (const [index, [activity]] of held.entries())
     weights.set(
       activity,
@@ -180,19 +185,26 @@ const rateWeights = (
  * (`rateWeights`), its total and tax each so the shares add up exactly and
  * its base as the rest, so every row's base and tax make its total; the
  * rate-less row likewise. A row no money weighs is the default's. Rows go
- * by business activity, the default first, so the document's own amounts on
- * its first row are the default's: a tip, rounding or money above the goods
- * belongs to no item, and gets an empty row of the default when no goods of
- * it give one.
+ * by business activity, the default first, so the own amounts on the first
+ * row are the default's: a tip, rounding or money above the goods
+ * (`outsideGoods`) belongs to no item, and gets an empty row of the default
+ * when no goods of it give one.
  */
-const splitByBusinessActivity = (
-  document: ExportedDocument,
-  rates: ReadonlyArray<RateAmounts>,
-  activities: DocumentBusinessActivities
-): ReadonlyArray<ActivityAmounts> => {
-  const { defaultName } = activities
+export const splitByBusinessActivity = ({
+  rates,
+  own,
+  rest,
+  outsideGoods,
+  defaultName,
+}: {
+  readonly rates: ReadonlyArray<RateAmounts>
+  readonly own: ReadonlyArray<ActivityLine>
+  readonly rest: ReadonlyArray<ActivityLine>
+  readonly outsideGoods: boolean
+  readonly defaultName: string
+}): ReadonlyArray<ActivityAmounts> => {
   const split = rates.flatMap((rate): ReadonlyArray<ActivityAmounts> => {
-    const shares = rateWeights(document, rate, activities)
+    const shares = rateWeights(rate, own, rest)
     const amounts = shares.map(([, weight]) => weight)
     if (sum(amounts) === 0) return [{ ...rate, businessActivity: defaultName }]
     const taxes = splitByWeights(rate.tax, amounts)
@@ -210,10 +222,6 @@ const splitByBusinessActivity = (
       rank(one) - rank(other) ||
       one.businessActivity.localeCompare(other.businessActivity, "cs")
   )
-  const { content } = document
-  const outsideGoods =
-    !isCorrectiveDocument(content) &&
-    (content.tip !== 0 || content.rounding !== 0 || content.overpayment !== 0)
   return outsideGoods && rows[0]?.businessActivity !== defaultName
     ? [
         {
@@ -228,6 +236,19 @@ const splitByBusinessActivity = (
       ]
     : rows
 }
+
+/** A document's lines under their items' business activities. */
+const activityLinesOf = (
+  lines: ReadonlyArray<DocumentLine>,
+  { defaultName, nameOfItem }: DocumentBusinessActivities
+): ReadonlyArray<ActivityLine> =>
+  lines.map((line) => ({
+    businessActivity:
+      (line.itemId === null ? undefined : nameOfItem.get(line.itemId)) ??
+      defaultName,
+    ratePercentage: line.ratePercentage,
+    amount: line.amount + line.discount,
+  }))
 
 /**
  * A row per VAT rate, and one without a rate for the goods no rate covers;
@@ -261,7 +282,25 @@ const documentRows = (
   > =
     activities === null
       ? rates.map((rate) => ({ ...rate, businessActivity: null }))
-      : splitByBusinessActivity(document, rates, activities)
+      : splitByBusinessActivity({
+          rates,
+          own: activityLinesOf(content.lines, activities),
+          // A correction of part of a payment weighs the money no line of
+          // its own names by what the original still held (`heldLines`).
+          rest: activityLinesOf(
+            correctsPartOfPayment(content)
+              ? [
+                  ...(activities.heldLines.get(document.id) ?? []),
+                  ...content.lines,
+                ]
+              : content.lines,
+            activities
+          ),
+          outsideGoods:
+            sale !== null &&
+            (sale.tip !== 0 || sale.rounding !== 0 || sale.overpayment !== 0),
+          defaultName: activities.defaultName,
+        })
   return rows.map((row, index) => ({
     document,
     sale,
@@ -326,7 +365,6 @@ const documentColumns: CsvColumns<DocumentRow> = [
           ? null
           : refundMethodNames[correction.refundMethod],
   ],
-  ["Číslo platby", (row) => row.document.paymentNumber],
   ["Zařízení", (row) => row.document.deviceName ?? row.document.deviceId],
   ["ID dokladu", (row) => row.document.id],
 ]
@@ -346,4 +384,126 @@ export const formatDocumentsCsv = (
       ? documentColumns
       : [...documentColumns, ["Činnost", (row) => row.businessActivity]],
     documents.flatMap((document) => documentRows(document, businessActivities))
+  )
+
+// prodeje.csv
+
+/** A sale, its extra money or a refund of the period, as a closing's movement. */
+export interface ExportedSale {
+  readonly kind: Exclude<MovementKind, "correction">
+  readonly paymentId: string
+  readonly content: ClosingEntryContent
+  readonly tableName: string | null
+  /** Its lines under their business activities, and those that weigh the money they leave (closing/0012). */
+  readonly own: ReadonlyArray<ActivityLine>
+  readonly rest: ReadonlyArray<ActivityLine>
+}
+
+interface SaleRow extends RateAmounts {
+  readonly sale: ExportedSale
+  /** Amounts of the whole movement stand on its first row only, so a column sums. */
+  readonly first: boolean
+  readonly businessActivity: string | null
+}
+
+const saleMovementLabels = {
+  sale: "prodej",
+  refund: "vrácení",
+  extraMoney: "dodatečná platba",
+} satisfies Record<ExportedSale["kind"], string>
+
+const methodLabels = {
+  cashRegister: "hotovost",
+  cardSwitchio: "karta (SwitchioPay)",
+  qerkoTerminal: "karta (terminál Qerko)",
+  iban: "bankovní převod",
+  qerkoPayment: "Qerko",
+  spark: "bitcoin (Spark)",
+  cashu: "bitcoin (Cashu)",
+  lightningAddress: "bitcoin (Lightning adresa)",
+  onchain: "bitcoin (on-chain)",
+  outside: "mimo aplikaci",
+} satisfies Record<ClosingMethod, string>
+
+/**
+ * A row per VAT rate of the movement's goods, which always add up to them,
+ * or one without a rate for a movement of no goods; with business
+ * activities on (`defaultName`), each split by them (closing/0012).
+ */
+const saleRows = (
+  sale: ExportedSale,
+  defaultName: string | null
+): ReadonlyArray<SaleRow> => {
+  const { content } = sale
+  const rates: ReadonlyArray<RateAmounts> =
+    content.vat.length === 0
+      ? [{ ratePercentage: null, rateName: null, base: 0, tax: 0, total: 0 }]
+      : content.vat
+  const rows: ReadonlyArray<RateAmounts & { businessActivity: string | null }> =
+    defaultName === null
+      ? rates.map((rate) => ({ ...rate, businessActivity: null }))
+      : splitByBusinessActivity({
+          rates,
+          own: sale.own,
+          rest: sale.rest,
+          outsideGoods:
+            content.tip !== 0 ||
+            content.rounding !== 0 ||
+            content.overpayment !== 0,
+          defaultName,
+        })
+  return rows.map((row, index) => ({ sale, first: index === 0, ...row }))
+}
+
+const ofFirstSale = (row: SaleRow, amount: number): string | null =>
+  row.first ? csvAmount(amount, row.sale.content.currency) : null
+
+const saleColumns: CsvColumns<SaleRow> = [
+  [
+    "Číslo platby",
+    ({ sale: { content } }) =>
+      content.formattedPaymentNumber ?? content.paymentNumber,
+  ],
+  ["Druh", ({ sale }) => saleMovementLabels[sale.kind]],
+  ["Den plnění", ({ sale }) => sale.content.suppliedOn],
+  ["Čas platby", ({ sale }) => csvTime(sale.content.movedAt)],
+  ["Stůl", ({ sale }) => sale.tableName],
+  ["Sazba DPH", (row) => row.ratePercentage ?? "bez sazby"],
+  ["Název sazby", (row) => row.rateName],
+  ["Měna", ({ sale }) => sale.content.currency],
+  ["Základ", (row) => csvAmount(row.base, row.sale.content.currency)],
+  ["DPH", (row) => csvAmount(row.tax, row.sale.content.currency)],
+  ["Celkem za sazbu", (row) => csvAmount(row.total, row.sale.content.currency)],
+  ["Spropitné", (row) => ofFirstSale(row, row.sale.content.tip)],
+  ["Zaokrouhlení", (row) => ofFirstSale(row, row.sale.content.rounding)],
+  ["Přeplatek", (row) => ofFirstSale(row, row.sale.content.overpayment)],
+  ["Celkem platby", (row) => ofFirstSale(row, row.sale.content.amount)],
+  ["Způsob platby", ({ sale }) => methodLabels[sale.content.method]],
+  [
+    "Číslo dokladu",
+    ({ sale }) =>
+      sale.content.documents.map(({ number }) => number).join(", ") || null,
+  ],
+  [
+    "Zařízení",
+    ({ sale: { content } }) => content.deviceName ?? content.deviceId,
+  ],
+  ["ID platby", ({ sale }) => sale.paymentId],
+]
+
+/**
+ * `prodeje.csv` (closing/0015): a row per sale and VAT rate, its extra
+ * money, and each refund below zero. With `defaultName`, the name of the
+ * default business activity, a row per business activity too, named in a
+ * last column (closing/0012).
+ */
+export const formatSalesCsv = (
+  sales: ReadonlyArray<ExportedSale>,
+  defaultName: string | null
+): string =>
+  formatCsv(
+    defaultName === null
+      ? saleColumns
+      : [...saleColumns, ["Činnost", (row) => row.businessActivity]],
+    sales.flatMap((sale) => saleRows(sale, defaultName))
   )
