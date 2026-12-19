@@ -128,14 +128,8 @@ const createPayBySquareQrPayload = ({
  * Pay by square fallback.
  */
 const createBankQrPayload = ({
-  publicName,
-  bankAccountName,
   format,
-  iban,
-  amount,
-  currency,
-  specificSymbol,
-  variableSymbol,
+  ...input
 }: {
   readonly publicName: string | null
   readonly bankAccountName: string
@@ -147,22 +141,9 @@ const createBankQrPayload = ({
   readonly variableSymbol: VariableSymbol | null
 }): NonEmptyString =>
   format === "spayd"
-    ? createSpaydQrPayload({
-        publicName,
-        iban,
-        amount,
-        currency,
-        specificSymbol,
-        variableSymbol,
-      })
+    ? createSpaydQrPayload(input)
     : createPayBySquareQrPayload({
-        publicName,
-        bankAccountName,
-        iban,
-        amount,
-        currency,
-        specificSymbol,
-        variableSymbol,
+        ...input,
         version:
           format === "payBySquare1_0_0" ? Version["1.0.0"] : Version["1.2.0"],
       })
