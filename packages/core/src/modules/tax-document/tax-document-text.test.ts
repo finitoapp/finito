@@ -419,7 +419,7 @@ describe("documentText", () => {
     ).toEqual(["hotově", "kartou", "Qerko", "jinak"])
   })
 
-  test("a cancelled duplicate says Duplicitní doklad and has no row saying how money went back", () => {
+  test("a cancelled duplicate says Duplicitní doklad and that no money went back", () => {
     const cancel = text(
       testCorrectiveDocumentContent({ reason: "duplicate", refundMethod: null })
     )
@@ -430,7 +430,35 @@ describe("documentText", () => {
       label: "Důvod",
       value: "Duplicitní doklad",
     })
-    expect(cancel.method).toBeNull()
+    expect(cancel.method).toEqual({ label: "Vráceno", value: "nic" })
+    // A cancel issued before tax-document/0034 states its goods only.
+    expect(cancel.belowTotal).toEqual([])
+  })
+
+  test("a cancelled duplicate takes back its rounding, tip and money above the goods and names its day of supply, with the whole of it below", () => {
+    const cancel = text(
+      testCorrectiveDocumentContent({
+        reason: "duplicate",
+        refundMethod: null,
+        cancelledDocument: {
+          suppliedOn: "2027-03-15",
+          rounding: -40,
+          tip: -5_000,
+          overpayment: 0,
+        },
+      })
+    )
+
+    expect(cancel.facts).toContainEqual({
+      label: "DUZP dokladu",
+      value: "15. 3. 2027",
+    })
+    expect(cancel.total).toEqual({ label: "Rozdíl celkem", value: "-45,00 Kč" })
+    expect(cancel.belowTotal).toEqual([
+      { label: "Zaokrouhlení", value: "-0,40 Kč" },
+      { label: "Spropitné", value: "-50,00 Kč" },
+      { label: "Storno celkem", value: "-95,40 Kč" },
+    ])
   })
 
   test("a VAT payer's refund of a receipt without a buyer says it is not a tax document under its heading", () => {
@@ -465,7 +493,7 @@ describe("documentText", () => {
     expect(refundReceipt.recap).toEqual([])
   })
 
-  test("a cancelled duplicate of a receipt says Den storna and Rozdíl celkem, never that money went back", () => {
+  test("a cancelled duplicate of a receipt says Den storna and Rozdíl celkem, and that no money went back", () => {
     const cancel = text(
       testCorrectiveDocumentContent({
         kind: "refundReceipt",
@@ -483,7 +511,7 @@ describe("documentText", () => {
       value: "16. 3. 2027",
     })
     expect(cancel.total).toEqual({ label: "Rozdíl celkem", value: "-45,00 Kč" })
-    expect(cancel.method).toBeNull()
+    expect(cancel.method).toEqual({ label: "Vráceno", value: "nic" })
   })
 
   test("a reversed discount on a returned line reads as a positive Sleva", () => {

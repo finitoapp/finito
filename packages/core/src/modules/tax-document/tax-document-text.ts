@@ -309,6 +309,36 @@ const saleText = (document: SaleDocumentContent): KindText => ({
   },
 })
 
+/**
+ * What a cancel takes back beyond the goods, and the whole of it when that
+ * differs (tax-document/0034).
+ */
+const cancelledBeyondGoods = (
+  document: CorrectiveDocumentContent
+): ReadonlyArray<DocumentTextRow> => {
+  const { cancelledDocument } = document
+  if (cancelledDocument === undefined) return []
+  const beyondGoods = nonZeroAmounts([
+    { label: "Zaokrouhlení", amount: cancelledDocument.rounding },
+    { label: "Spropitné", amount: cancelledDocument.tip },
+    { label: "Přeplatek", amount: cancelledDocument.overpayment },
+  ])
+  return beyondGoods.length === 0
+    ? []
+    : [
+        ...beyondGoods,
+        {
+          label: "Storno celkem",
+          value: crowns(
+            document.total +
+              cancelledDocument.rounding +
+              cancelledDocument.tip +
+              cancelledDocument.overpayment
+          ),
+        },
+      ]
+}
+
 const correctionText = (document: CorrectiveDocumentContent): KindText => {
   const labels = correctionLabels[document.kind][document.reason]
   return {
@@ -316,20 +346,32 @@ const correctionText = (document: CorrectiveDocumentContent): KindText => {
     facts: [
       { label: "Číslo", value: document.number },
       { label: "K dokladu", value: document.originalNumber },
+      ...(document.cancelledDocument === undefined
+        ? []
+        : [
+            {
+              label: "DUZP dokladu",
+              value: day(document.cancelledDocument.suppliedOn),
+            },
+          ]),
       issuedAt(document),
       { label: labels.day, value: day(document.correctedOn) },
       { label: "Důvod", value: correctionReasons[document.reason] },
     ],
     partOfPayment: document.corrects === "lines" ? null : partOfPaymentLine,
     total: { label: labels.total, value: crowns(document.total) },
-    belowTotal: [],
+    belowTotal: cancelledBeyondGoods(document),
+    // A cancel says that no money went back, so nobody books it as money
+    // paid out (tax-document/0034).
     method:
-      document.refundMethod === null
-        ? null
-        : {
+      document.refundMethod !== null
+        ? {
             label: "Vráceno",
             value: refundMethodNames[document.refundMethod],
-          },
+          }
+        : document.reason === "duplicate"
+          ? { label: "Vráceno", value: "nic" }
+          : null,
   }
 }
 

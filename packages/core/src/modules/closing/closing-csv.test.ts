@@ -783,3 +783,88 @@ describe("formatDocumentsCsv over a receipt a tax document replaced (closing/001
     ])
   })
 })
+
+describe("formatDocumentsCsv over a cancelled duplicate (tax-document/0034)", () => {
+  const sold = (number: string) => ({
+    ...simplified({ number, recap: [rate21(100_000, 82_645)], tip: 5_000 }),
+    rounding: 40,
+    paid: 105_040,
+  })
+  const cancel = exported("document-42", {
+    ...correctiveDocument,
+    number: "2026-A-000043",
+    originalNumber: "2026-A-000042",
+    issuedOn: "2026-07-02",
+    correctedOn: "2026-07-02",
+    reason: "duplicate",
+    corrects: "lines",
+    recap: [rate21(-100_000, -82_645)],
+    total: -100_000,
+    refundMethod: null,
+    cancelledDocument: {
+      suppliedOn: "2026-06-05",
+      rounding: -40,
+      tip: -5_000,
+      overpayment: 0,
+    },
+  })
+
+  test("takes back the duplicate's tip and rounding too, under the duplicate's day of supply", () => {
+    const rows = table(formatDocumentsCsv([cancel], null, "records"))
+
+    expect(
+      rows.map((row) => [
+        row["Vystaveno dne"],
+        row["Den plnění"],
+        row.DPH,
+        row.Spropitné,
+        row.Zaokrouhlení,
+        row["Celkem dokladu"],
+      ])
+    ).toEqual([
+      ["2026-07-02", "2026-06-05", "-173,55", "-50,00", "-0,40", "-1050,40"],
+    ])
+  })
+
+  test("counts the money of one payment once in the summary of its document, its duplicate and the cancel", () => {
+    const rows = table(
+      formatDocumentsCsv(
+        [
+          exported("document-40", sold("2026-A-000041")),
+          exported("document-41", sold("2026-A-000042")),
+          cancel,
+        ],
+        null,
+        "summary"
+      )
+    )
+
+    expect(
+      rows.map((row) => [
+        row["Den plnění"],
+        row.Druh,
+        row["DPH 21 %"],
+        row.Spropitné,
+        row.Zaokrouhlení,
+        row.Celkem,
+      ])
+    ).toEqual([
+      [
+        "2026-06-05",
+        "opravný daňový doklad",
+        "-173,55",
+        "-50,00",
+        "-0,40",
+        "-1050,40",
+      ],
+      [
+        "2026-06-05",
+        "zjednodušený daňový doklad",
+        "347,10",
+        "100,00",
+        "0,80",
+        "2100,80",
+      ],
+    ])
+  })
+})

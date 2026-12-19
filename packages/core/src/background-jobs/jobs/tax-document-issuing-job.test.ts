@@ -4429,6 +4429,13 @@ describe("tax document issuing job: cancelling a surplus document", () => {
     await using context = await createEetTestContext()
     const { paymentId, tills, tablets } = await twoDocuments(context)
     const issued = await rowsOf(context, paymentId)
+    const duplicate = readDocumentContent(
+      issued.find((row) => row.id === tablets)?.contentJson ?? ""
+    )
+    const duplicateSuppliedOn =
+      duplicate === null || isCorrectiveDocument(duplicate)
+        ? null
+        : (duplicate.suppliedOn ?? duplicate.issuedOn)
     context.clock.advance(24 * 60 * 60 * 1000)
 
     const cancel = await resultOn(
@@ -4466,6 +4473,14 @@ describe("tax document issuing job: cancelling a surplus document", () => {
           lines: [{ name: "Zboží a služby", quantity: -1, amount: -6_500 }],
           total: -6_500,
           refundMethod: null,
+          // The whole of the duplicate, dated by its day of supply
+          // (tax-document/0034).
+          cancelledDocument: {
+            suppliedOn: duplicateSuppliedOn,
+            rounding: 0,
+            tip: 0,
+            overpayment: 0,
+          },
         },
       },
     ])

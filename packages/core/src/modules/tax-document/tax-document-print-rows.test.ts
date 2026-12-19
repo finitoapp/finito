@@ -278,6 +278,12 @@ const duplicateCancelled = testCorrectiveDocumentContent({
   ],
   total: -15_500,
   refundMethod: null,
+  cancelledDocument: {
+    suppliedOn: "2027-03-15",
+    rounding: 0,
+    tip: -2_000,
+    overpayment: 0,
+  },
 })
 
 const tiramisuLineRefunded = testCorrectiveDocumentContent({
@@ -1303,13 +1309,14 @@ Vráceno celkem         -65,00 Kč
 Vráceno: hotově`)
   })
 
-  test("a cancelled duplicate prints Důvod: Duplicitní doklad and no row saying how money went back", () => {
+  test("a cancelled duplicate prints Důvod: Duplicitní doklad, the duplicate's day of supply, what it takes back beyond the goods and that no money went back", () => {
     const rows = printed(duplicateCancelled)
 
     expect(rows).toContain(`         Storno dokladu
      Opravný daňový doklad
 Číslo: B2XR-2027-000008
 K dokladu: B2XR-2027-000007
+DUZP dokladu: 15. 3. 2027
 Vystaveno: 16. 3. 2027 12:05
 Den opravy: 16. 3. 2027
 Důvod: Duplicitní doklad
@@ -1318,8 +1325,12 @@ Espresso
   -1 x 65,00  DPH 21 %    -65,00
 Croissant
   -2 x 45,00  DPH 12 %    -90,00`)
-    expect(rows.endsWith("Rozdíl celkem         -155,00 Kč")).toBe(true)
-    expect(rows).not.toContain("Vráceno:")
+    expect(
+      rows.endsWith(`Rozdíl celkem         -155,00 Kč
+Spropitné              -20,00 Kč
+Storno celkem         -175,00 Kč
+Vráceno: nic`)
+    ).toBe(true)
   })
 
   test("the business and the total of each corrective document print large, its heading strong, and every other row plain", () => {

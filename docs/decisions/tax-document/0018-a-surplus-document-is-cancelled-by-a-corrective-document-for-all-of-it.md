@@ -30,6 +30,9 @@ outside the app (`tax-document/0009`). Corrective documents exist since
   (`tax-document/0017`): every line, the recap and the total negated, the
   reason "Duplicitní doklad", the day of the cancel as its day of
   correction, and no row saying how money went back, since none did.
+  Since `tax-document/0034` it also takes back the document's rounding, tip
+  and money above the goods, names the document's day of supply, and says
+  "Vráceno: nic".
 - The corrective document is the cancel. It names the chosen document in
   `originalDocumentId` and no refund, and it is written in one batch with
   the device's series code when that is new. Neither issued document
@@ -93,8 +96,8 @@ outside the app (`tax-document/0009`). Corrective documents exist since
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > surplusCorrectionIds > a document cancelled twice: the later cancel is the surplus`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > surplusCorrectionIds > a cancel beside a refund's correction corrects more than the document listed, and is the surplus`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > derivePaymentDocumentsView > counts the money a cancelled duplicate covered as arriving without a document`
-- `packages/core/src/modules/tax-document/tax-document-text.test.ts > documentText > a cancelled duplicate says Duplicitní doklad and has no row saying how money went back`
-- `packages/core/src/modules/tax-document/tax-document-print-rows.test.ts > documentPrintRows > a cancelled duplicate prints Důvod: Duplicitní doklad and no row saying how money went back`
+- `packages/core/src/modules/tax-document/tax-document-text.test.ts > documentText > a cancelled duplicate says Duplicitní doklad and that no money went back`
+- `packages/core/src/modules/tax-document/tax-document-print-rows.test.ts > documentPrintRows > a cancelled duplicate prints Důvod: Duplicitní doklad, the duplicate's day of supply, what it takes back beyond the goods and that no money went back`
 - `packages/app-shared/src/payment-documents.test.ts > paymentDocumentNotices > says a payment has two documents and the surplus one is cancelled`
 - `packages/app-shared/src/payment-documents.test.ts > paymentDocumentNotices > says nothing of two documents once one of them is cancelled`
 - `packages/app-shared/src/payment-documents.test.ts > paymentDocumentNotices > says the surplus one of two documents is corrected outside the app when neither can be cancelled here`

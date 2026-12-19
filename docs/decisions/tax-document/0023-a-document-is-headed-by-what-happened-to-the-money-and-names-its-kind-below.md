@@ -109,10 +109,10 @@ went back.
 - `packages/core/src/modules/tax-document/tax-document-text.test.ts > documentText > a VAT payer's receipt without a buyer says it is not a tax document, keeps the seller's DIČ and states no rate, though it holds them`
 - `packages/core/src/modules/tax-document/tax-document-text.test.ts > documentText > a corrective tax document names the original, the day of the correction and the reason, and its total is the difference`
 - `packages/core/src/modules/tax-document/tax-document-text.test.ts > documentText > a refund receipt says Den vrácení and Vráceno celkem, and states no rate`
-- `packages/core/src/modules/tax-document/tax-document-text.test.ts > documentText > a cancelled duplicate says Duplicitní doklad and has no row saying how money went back`
+- `packages/core/src/modules/tax-document/tax-document-text.test.ts > documentText > a cancelled duplicate says Duplicitní doklad and that no money went back`
 - `packages/core/src/modules/tax-document/tax-document-text.test.ts > documentText > a VAT payer's refund of a receipt without a buyer says it is not a tax document under its heading`
-- `packages/core/src/modules/tax-document/tax-document-text.test.ts > documentText > a cancelled duplicate of a receipt says Den storna and Rozdíl celkem, never that money went back`
+- `packages/core/src/modules/tax-document/tax-document-text.test.ts > documentText > a cancelled duplicate of a receipt says Den storna and Rozdíl celkem, and that no money went back`
 - `packages/core/src/modules/tax-document/tax-document-print-rows.test.ts > documentPrintRows > the business and the total of each sample print large and its heading strong, and every other row plain`
 - `packages/core/src/modules/tax-document/tax-document-print-rows.test.ts > documentPrintRows > the business and the total of each corrective document print large, its heading strong, and every other row plain`
-- `packages/core/src/modules/tax-document/tax-document-print-rows.test.ts > documentPrintRows > a cancelled duplicate prints Důvod: Duplicitní doklad and no row saying how money went back`
+- `packages/core/src/modules/tax-document/tax-document-print-rows.test.ts > documentPrintRows > a cancelled duplicate prints Důvod: Duplicitní doklad, the duplicate's day of supply, what it takes back beyond the goods and that no money went back`
 - `apps/web-app/e2e/tax-document.spec.ts > refunding one menu after a tax document replaced the receipt issues an Opravný daňový doklad of the tax document, with its buyer`

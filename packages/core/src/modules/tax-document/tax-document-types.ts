@@ -170,6 +170,20 @@ const CorrectiveDocumentContentSchema = z.object({
   recap: z.array(DocumentRecapRowSchema),
   total: MinorUnitsSchema.negative(),
   refundMethod: DocumentRefundMethodSchema.nullable(),
+  /**
+   * A cancel of a surplus document takes back the whole of it
+   * (tax-document/0034): its day of supply, and its rounding, tip and money
+   * above the goods, negated. Absent on a refund's correction and on every
+   * cancel issued before it existed.
+   */
+  cancelledDocument: z
+    .object({
+      suppliedOn: DaySchema,
+      rounding: MinorUnitsSchema,
+      tip: MinorUnitsSchema.nonpositive(),
+      overpayment: MinorUnitsSchema.nonpositive(),
+    })
+    .optional(),
   footer: DocumentFooterTextSchema,
 })
 export type CorrectiveDocumentContent = z.output<
