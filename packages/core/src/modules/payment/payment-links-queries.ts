@@ -1,7 +1,6 @@
 import {
   DateIso,
   evoluJsonArrayFrom,
-  type KyselyNotNull,
   kyselySql,
   sqliteTrue,
 } from "@evolu/common"
@@ -14,8 +13,7 @@ import type { PaymentId } from "./payment-types.ts"
 /**
  * What each payment of a page of Activity's list is tied to beyond its own
  * row (navigation/0020): the documents issued for it, with their numbers and
- * kinds read from their content, and the closings that took its sale. The
- * list draws them as the row's links.
+ * kinds read from their content. The list draws them as the row's links.
  */
 export const paymentLinksQuery = cacheQuery(
   (paymentIds: ReadonlyArray<PaymentId>) =>
@@ -43,19 +41,6 @@ export const paymentLinksQuery = cacheQuery(
               .where("taxDocument.contentJson", "is not", null)
               .orderBy("taxDocument.createdAt")
           ).as("documents"),
-          evoluJsonArrayFrom(
-            eb
-              .selectFrom("closingEntry")
-              .innerJoin("closing", "closing.id", "closingEntry.closingId")
-              .select(["closing.id", "closing.year", "closing.serial"])
-              .whereRef("closingEntry.paymentId", "=", "payment.id")
-              .where("closingEntry.isDeleted", "is not", sqliteTrue)
-              .where("closingEntry.kind", "=", "sale")
-              .where("closing.isDeleted", "is not", sqliteTrue)
-              .where("closing.year", "is not", null)
-              .where("closing.serial", "is not", null)
-              .$narrowType<{ year: KyselyNotNull; serial: KyselyNotNull }>()
-          ).as("closings"),
         ])
         .where(kyselySql<SqlBool>`"payment"."id" in ${sqlIdsIn(paymentIds)}`)
     )

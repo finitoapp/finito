@@ -138,7 +138,7 @@ look, on a phone and on a wide window, and asked for it to be built.
 
 ## Enforced by
 
-- `apps/native-app/src/features/activity/closing-view.test.ts > the export from Documents (navigation/0020) > covers the month on screen, up to today while it runs`
+- `apps/native-app/src/features/activity/export-view.test.ts > the export from Documents (navigation/0020) > covers the month on screen, up to today while it runs`
 
 - `packages/core/src/modules/reconciliation-claim/reconciliation-claim-actions.test.ts > manual pairing > lists unpaired money and its candidate payments until it is paired`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > issuedDocumentOf > reads a sale under its sale's code and a correction under its refund's reversal`

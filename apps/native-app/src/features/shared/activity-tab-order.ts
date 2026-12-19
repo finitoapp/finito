@@ -5,11 +5,10 @@ export type ActivityTab = "sales" | "stats"
 export const activityTabOrder: ReadonlyArray<ActivityTab> = ["sales", "stats"]
 
 /** Accounting's tabs, each its own route under `/accounting`: the owner's monthly view. */
-export type AccountingTab = "documents" | "transactions" | "closings"
+export type AccountingTab = "documents" | "transactions"
 
 /** Documents first, the screen Accounting opens on. */
 export const accountingTabOrder: ReadonlyArray<AccountingTab> = [
   "documents",
   "transactions",
-  "closings",
 ]

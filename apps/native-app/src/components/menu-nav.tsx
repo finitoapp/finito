@@ -1,7 +1,6 @@
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { anyAccountTransactionQuery } from "@payky/core/modules/account-transaction/account-transaction-queries"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
-import { anyClosingQuery } from "@payky/core/modules/closing/closing-queries"
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
 import { documentsAreOn } from "@payky/core/modules/legal-entity/legal-entity-utils"
 import { anyTaxDocumentQuery } from "@payky/core/modules/tax-document/tax-document-queries"
@@ -229,15 +228,14 @@ const accountingQueries = [
   legalEntityQuery,
   settingsQuery,
   anyAccountTransactionQuery,
-  anyClosingQuery,
   anyTaxDocumentQuery,
 ]
 
 /**
  * Accounting's entry (navigation/0023), read only on a device allowed
  * `admin`, the one that may see it: whether the menu shows it, in a
- * business that issues documents, has an account transaction, has made a
- * closing or has issued a document before (`showsAccounting`), each asked
+ * business that issues documents, has an account transaction or has
+ * issued a document before (`showsAccounting`), each asked
  * of one row. It carries no dot: one would be a query on every write.
  */
 function useAccountingEntry() {
@@ -245,13 +243,11 @@ function useAccountingEntry() {
   const [legalEntity] = useEvoluQuery(legalEntityQuery).data
   const [settings] = useEvoluQuery(settingsQuery).data
   const transactions = useEvoluQuery(anyAccountTransactionQuery).data
-  const closings = useEvoluQuery(anyClosingQuery).data
   const documents = useEvoluQuery(anyTaxDocumentQuery).data
   return showsAccounting({
     admin: true,
     issuesDocuments: documentsAreOn(legalEntity, settings),
     hasTransactions: transactions.length > 0,
-    hasClosings: closings.length > 0,
     hasDocuments: documents.length > 0,
   })
 }

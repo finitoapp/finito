@@ -2,7 +2,6 @@ import { err, ok, type Result } from "@evolu/common"
 import { formatDate } from "@payky/app-shared/format-date"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { useNow } from "@payky/app-shared/use-now"
-import type { ExportDetail } from "@payky/core/modules/accounting-export/accounting-export-csv"
 import {
   accountantExportFileName,
   type ExportRequest,
@@ -10,6 +9,7 @@ import {
   loadSalesExport,
   salesExportFileName,
 } from "@payky/core/modules/accounting-export/accounting-export-actions"
+import type { ExportDetail } from "@payky/core/modules/accounting-export/accounting-export-csv"
 import { TimestampMs } from "@payky/core/modules/shared/schema"
 import { useQuery } from "@tanstack/react-query"
 import { parseISO, startOfTomorrow } from "date-fns"
@@ -44,16 +44,16 @@ import {
   type ExportDays,
   exportPresetDays,
   exportRange,
-} from "./closing-view.ts"
+} from "./export-view.ts"
 
 const periodKinds = ["lastMonth", "thisMonth", "day", "custom"] as const
 type PeriodKind = (typeof periodKinds)[number]
 
 const periodLabelKeys = {
-  lastMonth: "closing.export.period.lastMonth",
-  thisMonth: "closing.export.period.thisMonth",
-  day: "closing.export.period.day",
-  custom: "closing.export.period.custom",
+  lastMonth: "accountingExport.period.lastMonth",
+  thisMonth: "accountingExport.period.thisMonth",
+  day: "accountingExport.period.day",
+  custom: "accountingExport.period.custom",
 } as const satisfies Record<PeriodKind, TranslationKey>
 
 const exportDetails = [
@@ -62,8 +62,8 @@ const exportDetails = [
 ] as const satisfies ReadonlyArray<ExportDetail>
 
 const detailLabelKeys = {
-  summary: "closing.export.detail.summary",
-  records: "closing.export.detail.records",
+  summary: "accountingExport.detail.summary",
+  records: "accountingExport.detail.records",
 } as const satisfies Record<ExportDetail, TranslationKey>
 
 /** A CSV file to share, and what it holds, counted under each label. */
@@ -140,7 +140,7 @@ function ExportDialog({
     query.data?.ok === false
       ? t(query.data.error)
       : query.isError
-        ? t("closing.export.failed")
+        ? t("accountingExport.failed")
         : null
 
   const exportCsv = async () => {
@@ -153,13 +153,13 @@ function ExportDialog({
         bytes: new TextEncoder().encode(loaded.content),
       })
       if (outcome === "unavailable") {
-        toast.error(t("closing.export.failed"))
+        toast.error(t("accountingExport.failed"))
         return
       }
-      if (outcome === "saved") toast.success(t("closing.export.saved"))
+      if (outcome === "saved") toast.success(t("accountingExport.saved"))
       onClose()
     } catch {
-      toast.error(t("closing.export.failed"))
+      toast.error(t("accountingExport.failed"))
     } finally {
       setPending(false)
     }
@@ -179,7 +179,7 @@ function ExportDialog({
         <FieldGroup>
           <YStack gap={8}>
             <ToggleGroup
-              aria-label={t("closing.export.period")}
+              aria-label={t("accountingExport.period")}
               value={kind}
               variant="outline"
               size="sm"
@@ -199,7 +199,7 @@ function ExportDialog({
             </ToggleGroup>
             {kind === "day" ? (
               <DateField
-                label={t("closing.export.period.day")}
+                label={t("accountingExport.period.day")}
                 value={day}
                 disabled={pending}
                 onChange={(next) => {
@@ -211,7 +211,7 @@ function ExportDialog({
               <XStack gap={8}>
                 <YStack flex={1}>
                   <DateField
-                    label={t("closing.export.from")}
+                    label={t("accountingExport.from")}
                     value={custom.from}
                     disabled={pending}
                     onChange={(from) => {
@@ -221,7 +221,7 @@ function ExportDialog({
                 </YStack>
                 <YStack flex={1}>
                   <DateField
-                    label={t("closing.export.to")}
+                    label={t("accountingExport.to")}
                     value={custom.to}
                     disabled={pending}
                     onChange={(to) => {
@@ -236,7 +236,7 @@ function ExportDialog({
             <XStack gap={8} items="center">
               <YStack flex={1}>
                 <ToggleGroup
-                  aria-label={t("closing.export.detail")}
+                  aria-label={t("accountingExport.detail")}
                   value={detail}
                   variant="outline"
                   size="sm"
@@ -256,7 +256,7 @@ function ExportDialog({
                 variant="ghost"
                 size="icon"
                 iconStart={CircleQuestionMark}
-                aria-label={t("closing.export.detail.help")}
+                aria-label={t("accountingExport.detail.help")}
                 onPress={() => setHelpOpen(!helpOpen)}
               />
             </XStack>
@@ -270,7 +270,7 @@ function ExportDialog({
             ) : null}
           </YStack>
           <DetailRow
-            label={t("closing.export.period")}
+            label={t("accountingExport.period")}
             value={[days.from, days.to]
               .toSorted()
               .map((day) => formatDate(parseISO(day), locale))
@@ -279,7 +279,7 @@ function ExportDialog({
           {loaded?.counts.map(([label, count]) => (
             <DetailRow key={label} label={t(label)} value={String(count)} />
           ))}
-          <DetailRow label={t("closing.export.file")} value={fileName} />
+          <DetailRow label={t("accountingExport.file")} value={fileName} />
           {error === null ? null : (
             <Alert variant="destructive" icon={TriangleAlert}>
               <AlertDescription>{error}</AlertDescription>
@@ -289,12 +289,12 @@ function ExportDialog({
         <DialogFooter>
           <Button
             variant="ghost"
-            label={t("closing.export.cancel")}
+            label={t("accountingExport.cancel")}
             disabled={pending}
             onPress={onClose}
           />
           <Button
-            label={t("closing.export.submit")}
+            label={t("accountingExport.submit")}
             pending={pending || query.isFetching}
             disabled={loaded === null}
             onPress={() => void exportCsv()}
@@ -316,11 +316,11 @@ export function AccountantExportDialog(props: ExportDialogProps) {
   return (
     <ExportDialog
       {...props}
-      title={t("closing.export.title")}
+      title={t("accountingExport.title")}
       queryKey="accountantExport"
       detailHelp={{
-        summary: "closing.export.detail.help.summary",
-        records: "closing.export.detail.help.records",
+        summary: "accountingExport.detail.help.summary",
+        records: "accountingExport.detail.help.records",
       }}
       fileNameOf={accountantExportFileName}
       read={async (request) => {
@@ -330,7 +330,7 @@ export function AccountantExportDialog(props: ExportDialogProps) {
           ? ok({
               content: result.value.content,
               counts: [
-                ["closing.export.documents", result.value.documentCount],
+                ["accountingExport.documents", result.value.documentCount],
               ],
             })
           : err(accountantExportErrorKey[result.error.type])

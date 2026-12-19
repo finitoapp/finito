@@ -2,7 +2,6 @@ export const enCommon = {
   "activity.columns.amount": "Amount",
   "activity.columns.base": "Base",
   "activity.columns.bill": "Bill",
-  "activity.columns.closing": "Closing",
   "activity.columns.counterparty": "Counterparty · message",
   "activity.columns.issued": "Issued",
   "activity.columns.kind": "Kind",
@@ -33,7 +32,6 @@ export const enCommon = {
   "activity.method.spark": "Lightning",
   "activity.method.cashu": "Cashu",
   "activity.method.lightningAddress": "Lightning address",
-  "activity.documents.closingWaits": "waits",
   "activity.documents.corrects": "Corrects {number}",
   "activity.documents.detail.notFound": "This document does not exist.",
   "activity.documents.detail.payment": "Payment",
@@ -122,8 +120,6 @@ export const enCommon = {
   "activity.links.documentKind": "Receipt",
   "activity.links.title": "Links",
   "activity.links.transactionRow": "Transaction · {method}",
-  "activity.links.unclosedRow": "Closing · not closed yet",
-  "accounting.tabs.closings": "Closings",
   "accounting.tabs.documents": "Documents",
   "accounting.tabs.transactions": "Transactions",
   "accounting.title": "Accounting",
@@ -330,7 +326,7 @@ export const enCommon = {
   "notifications.eetCertificate.title": "The EET certificate is expiring",
   "notifications.documentsUndecided.action": "Show payments",
   "notifications.documentsUndecided.description":
-    "Decide whether each gets a tax document; closings leave them out until then.",
+    "Decide whether a tax document is issued for each.",
   "notifications.documentsUndecided.title":
     "Payments awaiting a document decision: {count}",
   "notifications.recoveryBackup.action": "Back up",

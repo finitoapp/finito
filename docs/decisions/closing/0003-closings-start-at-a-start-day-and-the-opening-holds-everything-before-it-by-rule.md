@@ -1,6 +1,6 @@
 # 0003 Closings start at a start day, and the opening holds everything before it by rule
 
-Status: accepted
+Status: superseded by closing/0021
 Date: 2026-12-10
 
 ## Context

@@ -2,7 +2,6 @@ import type { OwnerId } from "@evolu/common"
 import { paymentDocumentsQueries } from "@payky/app-shared/payment-documents"
 import { claimedPaymentsByBillIdQuery } from "@payky/core/modules/bill/bill-coverage-queries"
 import type { BillId } from "@payky/core/modules/bill/bill-types"
-import { closingEntriesOfPaymentQuery } from "@payky/core/modules/closing/closing-queries"
 import {
   paymentCardSwitchioDetailQuery,
   paymentDetailQuery,
@@ -42,7 +41,6 @@ export const paymentDetailQueries = (
     ...paymentRefundsQueries(paymentId),
     ...paymentDocumentsQueries(paymentId),
   ]),
-  closingEntriesOfPaymentQuery(paymentId),
   // What it paid for, which the paid lines' card reads for any payment,
   // and a keypad sale's lines.
   ...billLineSummaryDiffQueries(paymentId),

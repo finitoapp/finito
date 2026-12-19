@@ -8,12 +8,8 @@ describe("Activity for the day, Accounting for the month", () => {
     expect(menuTabTargets.activity.href).toBe("/activity")
   })
 
-  it("draws Documents, Transactions and Closings in Accounting, opening on Documents", () => {
-    expect(accountingTabOrder).toEqual([
-      "documents",
-      "transactions",
-      "closings",
-    ])
+  it("draws Documents and Transactions in Accounting, opening on Documents", () => {
+    expect(accountingTabOrder).toEqual(["documents", "transactions"])
     expect(menuTabTargets.accounting.href).toBe("/accounting")
   })
 })

@@ -1,7 +1,6 @@
 import { DateIso } from "@evolu/common"
 import { formatTime } from "@payky/app-shared/format-date"
 import { groupByDay } from "@payky/app-shared/group-by-day"
-import { formatClosingNumber } from "@payky/core/modules/closing/closing-number-utils"
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
 import { formatPaymentNumber } from "@payky/core/modules/payment-number/payment-number-utils"
 import { Integer } from "@payky/core/modules/shared/schema"
@@ -48,13 +47,13 @@ import {
   ActivityList,
   type ActivityRowData,
 } from "./activity-parts.tsx"
-import { monthExportDays } from "./closing-view.ts"
 import {
   useDaySummaryGroups,
   useDaySummaryTableColumns,
   useDocumentsDaySummary,
 } from "./documents-day-summary.tsx"
 import { AccountantExportDialog } from "./export-dialog.tsx"
+import { monthExportDays } from "./export-view.ts"
 
 /** Where a document's detail opens: under Accounting's Documents tab. */
 export const documentHref = (documentId: string) =>
@@ -176,7 +175,6 @@ function Documents() {
       align: "end",
     },
     { key: "payment", label: t("activity.columns.payment"), flex: 1.1 },
-    { key: "closing", label: t("activity.columns.closing"), flex: 1.1 },
   ]
 
   const toRow = ({ row, content, indent }: ListedDocument): ActivityRowData => {
@@ -193,7 +191,6 @@ function Documents() {
             codeIndex: row.paymentCodeIndex,
             serialNumber: row.paymentSerialNumber,
           })
-    const [closing] = row.closings
     const total = money(documentTotal(content))
     return {
       id: row.id,
@@ -204,7 +201,6 @@ function Documents() {
         row.paymentSerialNumber === null
           ? null
           : t("paymentHistory.paymentNumber", { number: payment }),
-        closing === undefined ? null : formatClosingNumber(closing),
       ].filter((part) => part !== null),
       methodKinds: [],
       statusIcon: (
@@ -235,10 +231,6 @@ function Documents() {
           </Text>
         ),
         payment,
-        closing:
-          closing === undefined
-            ? t("activity.documents.closingWaits")
-            : formatClosingNumber(closing),
       },
     }
   }
@@ -436,7 +428,7 @@ function MonthExport({ month }: { readonly month: Date }) {
       <Button
         variant="outline"
         iconStart={Download}
-        label={t("closing.export.title")}
+        label={t("accountingExport.title")}
         onPress={async () => {
           if (await require("admin", "access.action.exportForAccountant"))
             setOpen(true)

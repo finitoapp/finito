@@ -1,6 +1,6 @@
 # 0002 Every movement has one key, and a movement two closings took is corrected once
 
-Status: accepted
+Status: superseded by closing/0021
 Date: 2026-12-10
 
 ## Context

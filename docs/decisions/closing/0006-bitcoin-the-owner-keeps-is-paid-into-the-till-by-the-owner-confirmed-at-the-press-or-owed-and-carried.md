@@ -1,6 +1,6 @@
 # 0006 Bitcoin the owner keeps is paid into the till by the owner, confirmed at the press or owed and carried
 
-Status: accepted
+Status: superseded by closing/0021
 Date: 2026-12-10
 
 ## Context

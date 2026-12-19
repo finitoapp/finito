@@ -1,6 +1,6 @@
 # 0010 Money no sale holds is listed held back, and booked only once it is returned
 
-Status: accepted
+Status: superseded by closing/0021
 Date: 2026-12-10
 
 ## Context

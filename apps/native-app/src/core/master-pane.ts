@@ -120,7 +120,6 @@ export const detailPaneWidths = {
   "/activity": 460,
   "/accounting": 440,
   "/accounting/transactions": 420,
-  "/accounting/closings": 460,
 } as const
 
 /** The fixed width of the detail beside `root`, or `undefined` for a halved column. */

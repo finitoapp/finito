@@ -88,14 +88,11 @@ describe("native route access", () => {
     )
   })
 
-  it("keeps everything under Accounting owner-only: the documents, the transactions, the closings and the press", () => {
+  it("keeps everything under Accounting owner-only: the documents and the transactions", () => {
     expect(requiredPermission("/accounting")).toBe("admin")
     expect(requiredPermission("/accounting/documents/abc")).toBe("admin")
     expect(requiredPermission("/accounting/transactions")).toBe("admin")
     expect(requiredPermission("/accounting/transactions/abc")).toBe("admin")
-    expect(requiredPermission("/accounting/closings")).toBe("admin")
-    expect(requiredPermission("/accounting/closings/abc123")).toBe("admin")
-    expect(requiredPermission("/accounting/closings/new")).toBe("admin")
   })
 
   it("matches a dynamic segment and prefers the static sibling", () => {

@@ -95,7 +95,7 @@ bitcoin, and Finito keeps no rate of its own besides each payment's quote.
 - `packages/core/src/modules/accounting-export/accounting-export-csv.test.ts > formatClosingsCsv > writes a row per closing with its totals, tips, refunds, cash, the owner's deposit and the held back`
 - `packages/core/src/modules/accounting-export/accounting-export-csv.test.ts > formatClosingSummaryCsv > books each closing, day, kind, method and rate signed, with tips, rounding and the owner's deposit outside the base`
 - `packages/core/src/modules/accounting-export/accounting-export-csv.test.ts > formatClosingSummaryCsv > books an unconfirmed deposit as owed by the owner, not as cash`
-- `packages/core/src/modules/closing/closing-utils.test.ts > refundMovement > books money above the goods its corrective document states outside the base, not as goods without a rate`
+- `packages/core/src/modules/accounting-export/accounting-export-utils.test.ts > refundMovement > books money above the goods its corrective document states outside the base, not as goods without a rate`
 - `packages/core/src/modules/closing/closing-actions.test.ts > closeNow > a refund of only the money above the goods, with no corrective document, is booked outside the base`
 - `packages/core/src/modules/accounting-export/accounting-export-csv.test.ts > formatMovementsCsv > lists closed movements as frozen and unclosed ones with why, with refund, card and bitcoin details`
 - `packages/core/src/modules/accounting-export/accounting-export-csv.test.ts > formatDocumentsCsv > writes a row per document and rate, the document's own amounts on its first row only`

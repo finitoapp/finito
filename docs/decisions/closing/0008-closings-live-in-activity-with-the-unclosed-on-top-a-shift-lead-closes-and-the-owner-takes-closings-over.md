@@ -1,6 +1,6 @@
 # 0008 Closings live in Activity with the unclosed on top; a shift lead closes, and the owner takes closings over
 
-Status: accepted
+Status: superseded by closing/0021
 Date: 2026-12-10
 
 ## Context
@@ -68,8 +68,8 @@ not go missing silently.
 
 ## Enforced by
 
-- `apps/native-app/src/features/activity/closing-view.test.ts > the Closings tab's unclosed movements (closing/0008) > lists the held back with their reason first, then the next press's, each newest first, without corrections`
-- `apps/native-app/src/features/activity/closing-view.test.ts > the Closings tab's unclosed movements (closing/0008) > sums the money per currency`
-- `apps/native-app/src/features/activity/closing-view.test.ts > the export's period (closing/0008) > defaults to the last calendar month by the Prague day, or this month up to today`
-- `apps/native-app/src/features/activity/closing-view.test.ts > the export's period (closing/0008) > covers whole Prague days, reversed days swapped`
+- `apps/native-app/src/features/activity/export-view.test.ts > the Closings tab's unclosed movements (closing/0008) > lists the held back with their reason first, then the next press's, each newest first, without corrections`
+- `apps/native-app/src/features/activity/export-view.test.ts > the Closings tab's unclosed movements (closing/0008) > sums the money per currency`
+- `apps/native-app/src/features/activity/export-view.test.ts > the export's period (closing/0008) > defaults to the last calendar month by the Prague day, or this month up to today`
+- `apps/native-app/src/features/activity/export-view.test.ts > the export's period (closing/0008) > covers whole Prague days, reversed days swapped`
 - `packages/core/src/modules/closing/closing-actions.test.ts > what is not closed yet (closing/0009) > the preview, a payment's own preview and the press take the same movements`

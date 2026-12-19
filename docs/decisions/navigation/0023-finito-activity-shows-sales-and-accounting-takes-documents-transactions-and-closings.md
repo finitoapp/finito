@@ -119,11 +119,11 @@ longer presses a closing. The rest of them stands.
 ## Enforced by
 
 - `apps/native-app/src/features/shared/activity-tab-order.test.ts > Activity for the day, Accounting for the month > draws Sales and Statistics in Activity, opening on Sales`
-- `apps/native-app/src/features/shared/activity-tab-order.test.ts > Activity for the day, Accounting for the month > draws Documents, Transactions and Closings in Accounting, opening on Documents`
+- `apps/native-app/src/features/shared/activity-tab-order.test.ts > Activity for the day, Accounting for the month > draws Documents and Transactions in Accounting, opening on Documents`
 - `apps/native-app/src/core/menu-routes.test.ts > Activity for the day, Accounting for the month > keeps Sales and Statistics in Activity, a bill's detail beside Sales`
-- `apps/native-app/src/core/menu-routes.test.ts > Activity for the day, Accounting for the month > makes Accounting an owner's tab after Activity, its documents, transactions and closings its roots`
+- `apps/native-app/src/core/menu-routes.test.ts > Activity for the day, Accounting for the month > makes Accounting an owner's tab after Activity, its documents and transactions its roots`
 - `apps/native-app/src/core/menu-routes.test.ts > Activity for the day, Accounting for the month > shows Accounting only to the owner of a business with something to account for`
-- `apps/native-app/src/core/route-access.test.ts > native route access > keeps everything under Accounting owner-only: the documents, the transactions, the closings and the press`
+- `apps/native-app/src/core/route-access.test.ts > native route access > keeps everything under Accounting owner-only: the documents and the transactions`
 - `packages/core/src/modules/bill/sale-list-queries.test.ts > Finito's sales list > pages bills and payments without a bill as one list, newest first, empty bills left out`
 - `packages/core/src/modules/bill/sale-list-queries.test.ts > Finito's sales list > keeps the sales with one of a filter's payments, or only its bills`
 - `packages/core/src/modules/bill/sale-list-queries.test.ts > Finito's sales list > walks each half's index newest first, so a page costs its length, not the history's`

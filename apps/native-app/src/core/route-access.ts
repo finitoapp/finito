@@ -22,11 +22,8 @@ export type NativeRoutePath =
   | "/activity/:paymentId/refunds/:refundId"
   | "/accounting"
   | "/accounting/transactions"
-  | "/accounting/closings"
   | "/accounting/documents/:documentId"
   | "/accounting/transactions/:transactionId"
-  | "/accounting/closings/new"
-  | "/accounting/closings/:closingId"
   | "/withdraw"
   | "/withdraw/new"
   | "/withdraw/:withdrawalId"
@@ -159,14 +156,11 @@ export const routeAccess = {
   "/activity/stats": "stats",
   // Finito only, no web route: Accounting, the owner's tab, everything under
   // it owner-only: the documents and a document, the account transactions
-  // and one of them, the closings, a closing and the press with its preview.
+  // and one of them.
   "/accounting": "admin",
   "/accounting/transactions": "admin",
-  "/accounting/closings": "admin",
   "/accounting/documents/:documentId": "admin",
   "/accounting/transactions/:transactionId": "admin",
-  "/accounting/closings/new": "admin",
-  "/accounting/closings/:closingId": "admin",
   // Like web's Spark `withdrawals` routes (access/0002: owner-only).
   "/withdraw": "admin",
   "/withdraw/new": "admin",
@@ -355,7 +349,7 @@ const matchesPattern = (pattern: string, pathname: string): boolean => {
 /**
  * Fail closed: a path missing from the table needs the owner permission. An
  * exact entry wins over a `:param` pattern, as Expo Router ranks a static
- * route above a dynamic one (`/payment/tip` over `/payment/:paymentId`, `/accounting/closings/new` over `/accounting/closings/:closingId`).
+ * route above a dynamic one (`/payment/tip` over `/payment/:paymentId`).
  */
 export const resolveRouteAccess = (pathname: string): RouteAccess =>
   table[pathname] ??
