@@ -607,6 +607,7 @@ describe("formatDocumentsCsv summed by day (closing/0017)", () => {
 
     expect(header.split(";")).toEqual([
       "Den plnění",
+      "Vystaveno dne",
       "Druh",
       "Způsob platby",
       "Doklady",
@@ -623,12 +624,12 @@ describe("formatDocumentsCsv summed by day (closing/0017)", () => {
       "Celkem",
     ])
     expect(lines).toEqual([
-      "2026-06-04;daňový doklad;převodem;2026-000010;1;CZK;10000,00;2100,00;1000,00;120,00;0,00;50,00;0,00;0,00;13270,00",
-      "2026-06-05;zjednodušený daňový doklad;hotově;2026-A-000001 až 2026-A-000002, 2026-B-000001;3;CZK;123,96;26,04;89,28;10,72;0,00;10,00;0,00;0,00;260,00",
-      "2026-06-05;zjednodušený daňový doklad;kartou;2026-A-000003;1;CZK;82,64;17,36;0,00;0,00;0,00;0,00;0,00;0,00;100,00",
-      "2026-06-06;opravný daňový doklad;hotově;2026-000011;1;CZK;-100,00;-21,00;0,00;0,00;0,00;0,00;0,00;0,00;-121,00",
-      "2026-06-06;zjednodušený daňový doklad;hotově;2026-A-000004;1;CZK;82,64;17,36;0,00;0,00;0,00;0,00;0,00;0,00;100,00",
-      "2026-06-06;opravný daňový doklad;hotově;2026-000012;1;CZK;-100,00;-21,00;0,00;0,00;0,00;0,00;0,00;0,00;-121,00",
+      "2026-06-04;2026-06-05;daňový doklad;převodem;2026-000010;1;CZK;10000,00;2100,00;1000,00;120,00;0,00;50,00;0,00;0,00;13270,00",
+      "2026-06-05;;zjednodušený daňový doklad;hotově;2026-A-000001 až 2026-A-000002, 2026-B-000001;3;CZK;123,96;26,04;89,28;10,72;0,00;10,00;0,00;0,00;260,00",
+      "2026-06-05;;zjednodušený daňový doklad;kartou;2026-A-000003;1;CZK;82,64;17,36;0,00;0,00;0,00;0,00;0,00;0,00;100,00",
+      "2026-06-06;;opravný daňový doklad;hotově;2026-000011;1;CZK;-100,00;-21,00;0,00;0,00;0,00;0,00;0,00;0,00;-121,00",
+      "2026-06-06;;zjednodušený daňový doklad;hotově;2026-A-000004;1;CZK;82,64;17,36;0,00;0,00;0,00;0,00;0,00;0,00;100,00",
+      "2026-06-06;2026-06-06;opravný daňový doklad;hotově;2026-000012;1;CZK;-100,00;-21,00;0,00;0,00;0,00;0,00;0,00;0,00;-121,00",
     ])
   })
 
@@ -665,6 +666,120 @@ describe("formatDocumentsCsv summed by day (closing/0017)", () => {
       ["Hlavní činnost", "2", "0,00", "30,00", "290,00"],
       ["Kavárna", "", "50,00", "", ""],
       ["Obchod", "", "210,00", "", ""],
+    ])
+  })
+})
+
+describe("formatDocumentsCsv over a receipt a tax document replaced (closing/0018)", () => {
+  const receipt = exported("document-30", {
+    ...simplified({
+      number: "2026-A-000041",
+      issuedOn: "2026-12-28",
+      paymentMethod: "card",
+      recap: [rate21(2_500_000, 2_066_116)],
+    }),
+    kind: "receiptWithoutBuyer",
+  })
+  const taxDocument: ExportedDocument = {
+    ...exported("document-31", {
+      ...saleDocument,
+      number: "2027-A-000001",
+      issuedOn: "2027-01-03",
+      suppliedOn: "2026-12-28",
+      replacedNumber: "2026-A-000041",
+      recap: [rate21(2_500_000, 2_066_116)],
+      goodsTotal: 2_500_000,
+      tip: 0,
+      paid: 2_500_000,
+      paymentMethod: "card",
+    }),
+    replaced: receipt,
+  }
+  const summed = (documents: ReadonlyArray<ExportedDocument>) =>
+    table(formatDocumentsCsv(documents, null, "summary")).map((row) => [
+      row["Den plnění"],
+      row["Vystaveno dne"],
+      row.Druh,
+      row.Doklady,
+      row["Počet dokladů"],
+      row["DPH 21 %"],
+      row.Celkem,
+    ])
+
+  test("keeps the receipt in its own day's takings and takes it back, dated by its day of supply, in the export of the tax document, so two periods count the supply once", () => {
+    expect(summed([{ ...receipt, replacedBy: "2027-A-000001" }])).toEqual([
+      [
+        "2026-12-28",
+        "",
+        "doklad o zaplacení (není daňovým dokladem)",
+        "2026-A-000041",
+        "1",
+        "4338,84",
+        "25000,00",
+      ],
+    ])
+    expect(summed([taxDocument])).toEqual([
+      [
+        "2026-12-28",
+        "2027-01-03",
+        "oprava tržby – nahrazeno daňovým dokladem",
+        "2026-A-000041 nahrazen 2027-A-000001",
+        "",
+        "-4338,84",
+        "-25000,00",
+      ],
+      [
+        "2026-12-28",
+        "2027-01-03",
+        "daňový doklad",
+        "2027-A-000001",
+        "1",
+        "4338,84",
+        "25000,00",
+      ],
+    ])
+    expect(formatDocumentsCsv([taxDocument], null, "summary")).not.toContain(
+      "-0,00"
+    )
+  })
+
+  test("counts the supply once when the receipt and its tax document fall in one export", () => {
+    const rows = summed([
+      { ...receipt, replacedBy: "2027-A-000001" },
+      taxDocument,
+    ])
+
+    expect(rows.map((row) => row[2])).toEqual([
+      "doklad o zaplacení (není daňovým dokladem)",
+      "oprava tržby – nahrazeno daňovým dokladem",
+      "daňový doklad",
+    ])
+    expect(rows.map((row) => row[6])).toEqual([
+      "25000,00",
+      "-25000,00",
+      "25000,00",
+    ])
+  })
+
+  test("lists each document once by records, the receipt naming the document that replaced it and the tax document the receipt", () => {
+    const rows = table(
+      formatDocumentsCsv(
+        [{ ...receipt, replacedBy: "2027-A-000001" }, taxDocument],
+        null,
+        "records"
+      )
+    )
+
+    expect(
+      rows.map((row) => [
+        row["Číslo dokladu"],
+        row["Nahrazuje doklad"],
+        row["Nahrazen dokladem"],
+        row["Celkem dokladu"],
+      ])
+    ).toEqual([
+      ["2026-A-000041", "", "2027-A-000001", "25000,00"],
+      ["2027-A-000001", "2026-A-000041", "", "25000,00"],
     ])
   })
 })

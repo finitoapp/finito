@@ -24,7 +24,11 @@ import {
 import {
   issueCorrectiveDocument,
   issueTaxDocument,
+  issueWithoutBuyer,
+  replaceReceiptWithTaxDocument,
 } from "../tax-document/tax-document-actions.ts"
+import { createTaxRate } from "../tax-rate/tax-rate-actions.ts"
+import { TaxRatePercentage } from "../tax-rate/tax-rate-types.ts"
 import type { ClosingDeps } from "./closing-actions.ts"
 import {
   accountantExportFileName,
@@ -270,6 +274,76 @@ describe("loadAccountantExport", () => {
       ["2026-A-000003", "-100,00", "Bar"],
     ])
   }, 15_000)
+
+  test("takes back a receipt in the summary of the export that holds the tax document replacing it, and names the replacement by records (closing/0018)", async () => {
+    await using context = await createEetTestContext()
+    await using device = await createTestDeviceAccountDep()
+    const deps: ClosingDeps = {
+      ...context.deps,
+      ...device.deviceAccount,
+      deviceId: context.deviceId,
+      evoluOwner: context.deps.evolu.appOwner,
+    }
+    await using run = testCreateRun(deps)
+    await issueDocuments(run, { vatPayer: true })
+    const standard = await run.ok(
+      createTaxRate({
+        name: NonEmptyString255("Základní"),
+        rate: TaxRatePercentage(2100),
+        isDefault: true,
+      })
+    )
+    const billId = await billOfCatalogItems(run, [
+      {
+        name: "Svatební menu",
+        unitAmount: 125_000,
+        quantity: 20,
+        taxRateId: standard,
+      },
+    ])
+    const sale = await createTestPayment(context, {
+      billId,
+      amount: 2_500_000,
+    })
+    await settleInCash(context, sale)
+    const receiptId = await run.orThrow(issueWithoutBuyer(sale))
+    if (receiptId === null) throw new Error("No receipt.")
+    context.clock.advance(minute)
+    await run.orThrow(
+      replaceReceiptWithTaxDocument({
+        receiptId,
+        buyer: {
+          name: "Firma a.s.",
+          address: "Dlouhá 1, 110 00 Praha 1",
+          vatNumber: "CZ12345678",
+        },
+      })
+    )
+
+    const summary = await run(
+      loadAccountantExport({ ...june, detail: "summary" })
+    )
+    if (!summary.ok) throw new Error(summary.error.type)
+    expect(
+      table(summary.value.content).map((row) => [
+        row.Druh,
+        row["DPH 21 %"],
+        row.Celkem,
+      ])
+    ).toEqual([
+      ["doklad o zaplacení (není daňovým dokladem)", "4338,84", "25000,00"],
+      ["oprava tržby – nahrazeno daňovým dokladem", "-4338,84", "-25000,00"],
+      ["daňový doklad", "4338,84", "25000,00"],
+    ])
+
+    const records = await run(
+      loadAccountantExport({ ...june, detail: "records" })
+    )
+    if (!records.ok) throw new Error(records.error.type)
+    const [receipt, taxDocument] = table(records.value.content)
+    expect(receipt?.["Nahrazen dokladem"]).toBe(taxDocument?.["Číslo dokladu"])
+    expect(taxDocument?.["Nahrazuje doklad"]).toBe(receipt?.["Číslo dokladu"])
+  })
 
   test("refuses a business that is not Czech", async () => {
     await using context = await createEetTestContext()
