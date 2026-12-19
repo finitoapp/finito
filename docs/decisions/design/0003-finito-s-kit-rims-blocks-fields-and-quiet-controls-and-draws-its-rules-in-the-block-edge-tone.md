@@ -58,7 +58,8 @@ whatever fill it rims:
   rings), `destructive` and `link`; an icon-only button of any variant,
   whose round fill already stands apart; a horizontal row of separate
   `outline` toggles, a filter bar's chips (the category filter, the tables
-  filter), set off by their fill on the page; `Badge` `default`,
+  filter), set off by their fill on the page (design/0014 narrows this: the
+  chips take the control edge); `Badge` `default`,
   `destructive` and `ghost`; an `invert` `Alert`, a solid fill; the switch; a checked checkbox (the primary fill); the radio's
   own circle, whose 2 dp `muted-foreground` ring is the radio glyph; the
   tabs' triggers and sliding pill; the home-mode cards, which are not a `Card`; the landing.
@@ -116,7 +117,7 @@ included, turns quieter, most visibly on the dark page.
 - `apps/native-app/src/components/ui/ui-kit.test.ts > a rule draws the block edge's tone`
 
 - `apps/native-app/src/components/ui/ui-kit.test.ts > a border in components/ is the kit's edge or a listed deliberate one`
-- `apps/native-app/src/components/ui/ui-kit.test.ts > quiet text buttons and badges take the control edge; icon buttons, filter chips, primary, ghost, destructive and link draw none`
+- `apps/native-app/src/components/ui/ui-kit.test.ts > quiet text buttons, badges and outline toggles take the control edge; icon buttons, primary, ghost, destructive and link draw none`
 - `apps/native-app/src/components/ui/ui-kit.test.ts > an alert takes the block edge, but for invert's solid fill`
 - `apps/native-app/src/components/ui/ui-kit.test.ts > the switch and a checked checkbox draw no edge, an unchecked one does`
 - `apps/native-app/src/theme/themes.test.ts > an edge stays mild on the fills it rims, in both themes`

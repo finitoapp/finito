@@ -50,6 +50,7 @@ import { ScrollView } from "react-native"
 import { Text, XStack, YStack } from "tamagui"
 import { Button } from "../../components/ui/button.tsx"
 import { Icon } from "../../components/ui/icon.tsx"
+import { Separator } from "../../components/ui/separator.tsx"
 import {
   ToggleGroup,
   ToggleGroupItem,
@@ -852,7 +853,17 @@ function Sales() {
                   }}
                   variant="outline"
                 >
-                  {saleFilters.map((value) => (
+                  {saleFilters.flatMap((value) => [
+                    // Everything, then what waits on someone, then the rest.
+                    ...(value === "missingDocument" || value === "refunded"
+                      ? [
+                          <Separator
+                            key={`${value}-rule`}
+                            orientation="vertical"
+                            my={8}
+                          />,
+                        ]
+                      : []),
                     <ToggleGroupItem
                       key={value}
                       value={value}
@@ -862,8 +873,8 @@ function Sales() {
                       px={12}
                     >
                       {t(saleFilterLabelKeys[value])}
-                    </ToggleGroupItem>
-                  ))}
+                    </ToggleGroupItem>,
+                  ])}
                 </ToggleGroup>
               </XStack>
             </ScrollView>

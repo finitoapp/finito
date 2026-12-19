@@ -39,7 +39,7 @@ import {
  * card on a dark one; a selected `outline` item, one choice among filled
  * ones whose pressed fill is a step off theirs (too little on the dark
  * page), takes the accent's tint and its label the accent's ink
- * (`accent-text`), as the menu's active tab does. `columns` stands in for
+ * (`accent-text`). `columns` stands in for
  * the `grid grid-cols-N` class web pages put on the group. Items reach 48
  * through `hitSlop`. Base: Tamagui `ToggleGroup` (`type="single"`,
  * `disableDeactivation`), controlled through `value` (`""` for none),
@@ -48,10 +48,12 @@ import {
  * The fill is `itemFills`, a flat clause on the item's frame faded by the
  * kit's `fast` transition (`press-fill.tsx`); a selection change fades it
  * too. Joined segments (`spacing={0}`) round only their outer corners.
- * `outline` items in a vertical list or joined segments take the kit's
- * control edge (`tokens.ts`'s `edge`, design/0003) for web's `border-input`;
- * a horizontal row of separate ones is a row of chips (a filter bar), set
- * off by their fill alone, and default items draw none. Joined, each outline
+ * `outline` items take the kit's control edge (`tokens.ts`'s `edge`,
+ * design/0003) for web's `border-input`, and default items draw none. A
+ * horizontal row of separate `outline` items is a row of chips (a filter
+ * bar, design/0014): each on the card's fill, the selected one in the ink
+ * (`foreground`, its label the page's `background`), so gold stays the
+ * menu's (design/0013). Joined, each outline
  * item but the first leaves its leading side to its neighbour, as web's
  * `border-l-0`, so no seam doubles.
  */
@@ -111,9 +113,16 @@ const itemFills = {
     pressed: "button-outline-pressed",
   },
   "outline-selected": { rest: "accent", pressed: "accent" },
+  chip: { rest: "card", pressed: "button-outline-pressed" },
+  "chip-selected": { rest: "foreground", pressed: "foreground" },
   attention: { rest: "warning-10", pressed: "warning-30" },
 } as const satisfies Record<
-  ToggleVariant | "selected" | "outline-selected" | "attention",
+  | ToggleVariant
+  | "selected"
+  | "outline-selected"
+  | "chip"
+  | "chip-selected"
+  | "attention",
   PressFillColors
 >
 
@@ -205,15 +214,20 @@ export function ToggleGroupItem({
     throw new Error("ToggleGroupItem must be inside a ToggleGroup")
   const selected = group.value === value
   const outline = group.variant === "outline"
+  const chip = outline && !group.vertical && !group.joined
   const fill =
     itemFills[
       selected
-        ? outline
-          ? "outline-selected"
-          : "selected"
+        ? chip
+          ? "chip-selected"
+          : outline
+            ? "outline-selected"
+            : "selected"
         : attention
           ? "attention"
-          : group.variant
+          : chip
+            ? "chip"
+            : group.variant
     ]
   return (
     <ItemFrame
@@ -222,9 +236,7 @@ export function ToggleGroupItem({
       disabled={inactive}
       rounded={radii[group.size]}
       bg={pressFillClause(fill)}
-      {...(group.variant === "outline" && (group.vertical || group.joined)
-        ? edge("control")
-        : {})}
+      {...(outline ? edge("control") : {})}
       transition={transition}
       value={value}
       hitSlop={hitSlops[group.size]}
@@ -243,11 +255,13 @@ export function ToggleGroupItem({
         <ItemText
           size={group.size}
           numberOfLines={1}
-          {...(selected && outline
-            ? { color: "accent-text" }
-            : attention && !selected
-              ? { color: "warning" }
-              : {})}
+          {...(selected && chip
+            ? { color: "background" }
+            : selected && outline
+              ? { color: "accent-text" }
+              : attention && !selected
+                ? { color: "warning" }
+                : {})}
         >
           {children}
         </ItemText>
