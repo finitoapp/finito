@@ -57,11 +57,11 @@ import {
   DialogTitle,
 } from "../../../components/ui/dialog.tsx"
 import {
+  Field,
   FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
-  Field as UiField,
 } from "../../../components/ui/field.tsx"
 import { Icon } from "../../../components/ui/icon.tsx"
 import { useAccess } from "../../../core/use-access.ts"
@@ -156,7 +156,7 @@ function SparkAccountSettingsContent({
               )}
 
               {secret === null ? null : (
-                <UiField>
+                <Field>
                   <FieldLabel>
                     {t("settings.sparkAccount.mnemonic.label")}
                   </FieldLabel>
@@ -170,7 +170,7 @@ function SparkAccountSettingsContent({
                   <FieldDescription>
                     {t("settings.sparkAccount.mnemonic.description")}
                   </FieldDescription>
-                </UiField>
+                </Field>
               )}
 
               <Collapsible>
@@ -259,7 +259,7 @@ function SparkWalletSummary({
   )
 
   return (
-    <UiField>
+    <Field>
       <FieldLabel>{t("settings.sparkAccount.wallet.label")}</FieldLabel>
       <SettingsTile
         icon={WalletIcon}
@@ -281,7 +281,7 @@ function SparkWalletSummary({
         currentSecret={secret}
         isDefaultWallet={isDefaultWallet}
       />
-    </UiField>
+    </Field>
   )
 }
 
@@ -379,7 +379,7 @@ function ChangeSparkWalletModal({
           />
 
           {target === "custom" ? (
-            <UiField>
+            <Field>
               <FieldLabel>
                 {t("settings.sparkAccount.mnemonic.label")}
               </FieldLabel>
@@ -400,7 +400,7 @@ function ChangeSparkWalletModal({
               <FieldError>
                 {mnemonicErrorKey === null ? undefined : t(mnemonicErrorKey)}
               </FieldError>
-            </UiField>
+            </Field>
           ) : null}
 
           <Alert variant="warning" icon={TriangleAlert}>
