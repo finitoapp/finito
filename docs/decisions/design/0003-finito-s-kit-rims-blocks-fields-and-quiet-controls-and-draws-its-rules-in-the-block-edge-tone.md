@@ -112,12 +112,14 @@ Google Play assets) predate the edges until they are regenerated. Every
 rule in Finito, separators in menus and the bill's and payment's details
 included, turns quieter, most visibly on the dark page.
 
+Narrowed by design/0017: an `outline` icon button takes the control edge.
+
 ## Enforced by
 
 - `apps/native-app/src/components/ui/ui-kit.test.ts > a rule draws the block edge's tone`
 
 - `apps/native-app/src/components/ui/ui-kit.test.ts > a border in components/ is the kit's edge or a listed deliberate one`
-- `apps/native-app/src/components/ui/ui-kit.test.ts > quiet text buttons, badges and outline toggles take the control edge; icon buttons, primary, ghost, destructive and link draw none`
+- `apps/native-app/src/components/ui/ui-kit.test.ts > quiet text buttons, outline icon buttons, badges and outline toggles take the control edge; secondary icon buttons, primary, ghost, destructive and link draw none`
 - `apps/native-app/src/components/ui/ui-kit.test.ts > an alert takes the block edge, but for invert's solid fill`
 - `apps/native-app/src/components/ui/ui-kit.test.ts > the switch and a checked checkbox draw no edge, an unchecked one does`
 - `apps/native-app/src/theme/themes.test.ts > an edge stays mild on the fills it rims, in both themes`

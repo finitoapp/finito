@@ -59,4 +59,4 @@ look until they are regenerated.
 ## Enforced by
 
 - `apps/native-app/src/components/ui/ui-kit.test.ts > a filter bar's chips sit on the card's fill and the selected one takes the ink, not the gold (design/0014)`
-- `apps/native-app/src/components/ui/ui-kit.test.ts > quiet text buttons, badges and outline toggles take the control edge; icon buttons, primary, ghost, destructive and link draw none`
+- `apps/native-app/src/components/ui/ui-kit.test.ts > quiet text buttons, outline icon buttons, badges and outline toggles take the control edge; secondary icon buttons, primary, ghost, destructive and link draw none`
