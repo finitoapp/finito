@@ -26,18 +26,12 @@ import { z } from "zod"
 import { resetDocumentScroll } from "./screenshots/finito-scenarios.ts"
 import { switchioOnEveryLoad } from "./screenshots/finito-steps.ts"
 import { startFinitoWeb } from "./screenshots/finito-web.ts"
+import { listFromCommas } from "./screenshots/list-from-commas.ts"
 import {
   prepareCardTerminal,
   type TerminalShoot,
   terminalScenarios,
 } from "./screenshots/terminal-scenarios.ts"
-
-const listFromCommas = z.string().transform((value) =>
-  value
-    .split(",")
-    .map((name) => name.trim())
-    .filter((name) => name !== "")
-)
 
 const languages = documentationLanguages
 
