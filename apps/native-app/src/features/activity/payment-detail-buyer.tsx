@@ -95,7 +95,7 @@ export function PaymentDetailBuyer({
   const { require } = useRequirePermission()
   const runToast = useRunToast()
   const form = useBuyerForm({ appRun: useAppRun() })
-  const buyer = buyerToSave(form.values)
+  const buyer = buyerToSave(form)
 
   const save = () =>
     buyer === null
@@ -191,7 +191,7 @@ function TaxDocumentBuyerForm({
   const { require } = useRequirePermission()
   const runToast = useRunToast()
   const form = useBuyerForm({ appRun: useAppRun() })
-  const buyer = buyerToSave(form.values)
+  const buyer = buyerToSave(form)
   const [isIssuing, setIsIssuing] = useState(false)
   const inFlight = useRef(false)
 

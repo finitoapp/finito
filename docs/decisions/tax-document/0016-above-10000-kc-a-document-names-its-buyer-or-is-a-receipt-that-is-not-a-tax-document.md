@@ -74,7 +74,8 @@ it last owns the document (`tax-document/0012`).
   filled, and nothing of it is stored.
 - The IČO only finds the buyer. The buyer holds the name, the sídlo and the
   DIČ, and neither the input row nor the document holds an IČO. A typed DIČ
-  is kept as typed, since a buyer can be foreign.
+  is kept as typed, since a buyer can be foreign. Since `tax-document/0035`
+  an entered IČO is kept with the buyer and printed.
 - The limit is on the goods: a tip, the rounding and money above the goods
   do not count (`tax-document/0007`). Goods of exactly 10 000,00 Kč still get
   a simplified document. A non-payer's document never waits for a buyer.
@@ -85,7 +86,7 @@ it last owns the document (`tax-document/0012`).
   dinner would get nothing.
 - **A simplified tax document above the limit.** § 30 odst. 1 forbids it.
 - **Printing the buyer's IČO.** The law asks for the name, the sídlo and the
-  DIČ. Left for a follow-up.
+  DIČ. Left for a follow-up, which `tax-document/0035` made.
 - **The buyer in a column or a row of its own.** Two devices could leave one
   device's buyer under another device's id (`tax-document/0012`).
 - **Storing what a lookup filled.** The open form knows it, and a stored
@@ -138,7 +139,7 @@ it last owns the document (`tax-document/0012`).
 - `packages/core/src/modules/tax-document/tax-document-print-rows.test.ts > documentPrintRows > no row of any sample is longer than 32 characters`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: the buyer above 10 000 Kč > the device where staff saves the buyer issues the document at once, under the number the till reserved, and the till issues none`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: the buyer above 10 000 Kč > the device where staff chooses no buyer issues at once a receipt that keeps each line's rate for the records`
-- `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: the buyer above 10 000 Kč > a buyer saved after a lookup by its IČO holds no IČO, in its input or on its document`
+- `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: the buyer above 10 000 Kč > a buyer saved after a lookup by its IČO holds the IČO, in its input and on its document`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: the buyer above 10 000 Kč > of two devices that save a buyer at once, one device's whole input stands and that device issues`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: the buyer above 10 000 Kč > rates given over a buyer a newer app wrote keep what this app does not know of the buyer, and the document holds what it knows`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: the buyer above 10 000 Kč > a saved buyer cannot be changed once a document was issued from it`
@@ -155,7 +156,7 @@ it last owns the document (`tax-document/0012`).
 - `apps/web-app/src/features/activity/payment-detail-documents.test.tsx > PaymentDetailDocuments > shows a full tax document with its buyer and each line's unit price without VAT`
 - `apps/web-app/src/features/activity/payment-detail-documents.test.tsx > PaymentDetailDocuments > shows a receipt without a buyer as not a tax document, without any rate or VAT`
 - `apps/web-app/src/features/activity/payment-detail-buyer.test.tsx > PaymentDetailBuyer > asks the register nothing without an IČO, and once per entered IČO`
-- `apps/web-app/src/features/activity/payment-detail-buyer.test.tsx > PaymentDetailBuyer > fills the name, the sídlo and the DIČ the register holds for an entered IČO, and saving issues the document with them and no IČO`
+- `apps/web-app/src/features/activity/payment-detail-buyer.test.tsx > PaymentDetailBuyer > fills the name, the sídlo and the DIČ the register holds for an entered IČO, and saving issues the document with them and the IČO`
 - `apps/web-app/src/features/activity/payment-detail-buyer.test.tsx > PaymentDetailBuyer > a replaced IČO refills what staff left alone and keeps what staff typed`
 - `apps/web-app/src/features/activity/payment-detail-buyer.test.tsx > PaymentDetailBuyer > an answer for an IČO staff already replaced changes nothing, so clearing the IČO empties what the new one filled`
 - `apps/web-app/src/features/activity/payment-detail-buyer.test.tsx > PaymentDetailBuyer > a replaced IČO the register does not answer leaves empty what the first lookup filled, and says ARES could not be read`

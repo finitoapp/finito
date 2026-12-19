@@ -1726,7 +1726,7 @@ describe("tax document issuing job: the buyer above 10 000 Kč", () => {
     ])
   }, 15_000)
 
-  test("a buyer saved after a lookup by its IČO holds no IČO, in its input or on its document", async () => {
+  test("a buyer saved after a lookup by its IČO holds the IČO, in its input and on its document", async () => {
     await using context = await createEetTestContext()
     const { paymentId } = await settledAboveTheLimit(context)
     const ares = createFakeAres()
@@ -1752,6 +1752,7 @@ describe("tax document issuing job: the buyer above 10 000 Kč", () => {
       name: "Firma a.s.",
       address: "Dlouhá 1, 110 00 Praha 1",
       vatNumber: "CZ88403173",
+      registrationNumber: "88403173",
     }
     expect((await inputOf(context, paymentId))?.buyer).toEqual(saved)
     expect((await documentsOf(context, paymentId))[0]?.content?.buyer).toEqual(

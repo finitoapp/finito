@@ -404,6 +404,10 @@ const documentColumns: CsvColumns<DocumentRow> = [
   ],
   ["Odběratel", (row) => row.document.content.buyer?.name ?? null],
   ["Sídlo odběratele", (row) => row.document.content.buyer?.address ?? null],
+  [
+    "IČO odběratele",
+    (row) => row.document.content.buyer?.registrationNumber ?? null,
+  ],
   ["DIČ odběratele", (row) => row.document.content.buyer?.vatNumber ?? null],
   [
     "Sazba DPH",

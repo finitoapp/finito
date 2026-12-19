@@ -114,6 +114,26 @@ describe("documentText", () => {
     ])
   })
 
+  test("a buyer's IČO prints under its sídlo, above its DIČ, and a buyer given without one prints none", () => {
+    const withIco = text({
+      ...espressoAndCroissants,
+      kind: "fullTaxDocument",
+      buyer: {
+        name: "Firma a.s.",
+        address: "Dlouhá 1, 110 00 Praha 1",
+        vatNumber: "CZ88403173",
+        registrationNumber: "88403173",
+      },
+    })
+
+    expect(withIco.buyer?.rows).toEqual([
+      "Firma a.s.",
+      "Dlouhá 1, 110 00 Praha 1",
+      "IČO: 88403173",
+      "DIČ: CZ88403173",
+    ])
+  })
+
   test.each([
     ["TNE", "2,35 t", "bez DPH 429,75 za t"],
     ["MTQ", "2,35 m³", "bez DPH 429,75 za m³"],

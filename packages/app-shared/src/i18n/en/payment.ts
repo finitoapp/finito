@@ -80,7 +80,9 @@ export const enPayment = {
   "paymentDetail.taxDocument.buyer.registrationNumber":
     "Company ID (IČO, optional)",
   "paymentDetail.taxDocument.buyer.registrationNumberDescription":
-    "The buyer fills in from ARES. The IČO is not printed.",
+    "The buyer fills in from ARES, and the IČO is printed.",
+  "paymentDetail.taxDocument.buyer.registrationNumberInvalid":
+    "This is not a valid IČO. Correct it or clear it.",
   "paymentDetail.taxDocument.buyer.name": "Registered name",
   "paymentDetail.taxDocument.buyer.save": "Save the buyer",
   "paymentDetail.taxDocument.buyer.address": "Registered office",

@@ -83,7 +83,9 @@ export const viPayment = {
   "paymentDetail.taxDocument.buyer.registrationNumber":
     "Mã số doanh nghiệp (IČO, không bắt buộc)",
   "paymentDetail.taxDocument.buyer.registrationNumberDescription":
-    "Người mua được điền từ ARES. IČO không được in.",
+    "Người mua được điền từ ARES và IČO được in trên chứng từ.",
+  "paymentDetail.taxDocument.buyer.registrationNumberInvalid":
+    "Đây không phải là IČO hợp lệ. Hãy sửa hoặc xóa nó.",
   "paymentDetail.taxDocument.buyer.name": "Tên doanh nghiệp hoặc họ tên",
   "paymentDetail.taxDocument.buyer.save": "Lưu người mua",
   "paymentDetail.taxDocument.buyer.address": "Trụ sở",
