@@ -43,11 +43,11 @@ const weekdayName = (index: number, locale: string): string => {
 export function WeekEditor({
   value,
   onChange,
-  disabled = false,
+  disabled,
 }: {
   readonly value: DraftWeek
   readonly onChange: (week: DraftWeek) => void
-  readonly disabled?: boolean
+  readonly disabled: boolean
 }) {
   const { t } = useTranslation()
   const locale = useLocale()
@@ -78,13 +78,13 @@ export function DayEditor({
   label,
   value,
   onChange,
-  disabled = false,
+  disabled,
 }: {
   /** Already translated: the weekday, inside a `Field`. */
   readonly label?: string
   readonly value: DraftDay
   readonly onChange: (day: DraftDay) => void
-  readonly disabled?: boolean
+  readonly disabled: boolean
 }) {
   const { t } = useTranslation()
   const parsed = parseDraftDay(value)
