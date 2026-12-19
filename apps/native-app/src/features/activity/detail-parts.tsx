@@ -238,7 +238,7 @@ export function OptionalRow({
   readonly mono?: boolean
 }) {
   if (value === null) return null
-  return <DetailRow label={label} value={value} mono={mono === true} />
+  return <DetailRow label={label} value={value} mono={mono} />
 }
 
 /**
