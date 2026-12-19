@@ -27,6 +27,7 @@ export function ChatComposer({
 }) {
   const [text, setText] = useState("")
   const trimmed = text.trim()
+  const canSend = !disabled && trimmed.length > 0
 
   return (
     <Card size="sm" borderBottomLeftRadius={0} borderBottomRightRadius={0}>
@@ -50,12 +51,10 @@ export function ChatComposer({
             <Button
               size="icon-lg"
               aria-label={sendLabel}
-              variant={
-                disabled || trimmed.length === 0 ? "secondary" : "default"
-              }
-              disabled={disabled || trimmed.length === 0}
+              variant={canSend ? "default" : "secondary"}
+              disabled={!canSend}
               onPress={() => {
-                if (disabled || trimmed.length === 0) return
+                if (!canSend) return
                 onSend(trimmed)
                 setText("")
               }}
