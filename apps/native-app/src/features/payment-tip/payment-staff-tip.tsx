@@ -245,14 +245,7 @@ function RoundedTotals({ amount, currency, totalInputAtom }: TotalInputProps) {
       }
     >
       {totals.map((rounded) => (
-        <ToggleGroupItem
-          key={rounded}
-          value={String(rounded)}
-          flex={1}
-          // The kit's outline pick is a faint grey; the gold tint marks it,
-          // as `OptionToggleGroup`'s accent does.
-          {...(rounded === total ? { bg: "primary-15" } : {})}
-        >
+        <ToggleGroupItem key={rounded} value={String(rounded)} flex={1}>
           {formatMinor(rounded)}
         </ToggleGroupItem>
       ))}
