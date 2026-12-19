@@ -33,7 +33,10 @@ import {
   pragueDay,
   pragueYear,
 } from "../tax-document/tax-document-content-utils.ts"
-import { derivePaymentSettlement } from "../tax-document/tax-document-settlement-utils.ts"
+import {
+  byCodeUnits,
+  derivePaymentSettlement,
+} from "../tax-document/tax-document-settlement-utils.ts"
 import type { TaxDocumentContent } from "../tax-document/tax-document-types.ts"
 import {
   isCorrectiveDocument,
@@ -293,11 +296,7 @@ interface ByClosing {
 /** The keeper of a movement two closings took first: the earlier cutoff, then the smaller id (closing/0002). */
 const byCutoffThenId = (earlier: ByClosing, later: ByClosing): number =>
   (earlier.closingCutoffAt ?? 0) - (later.closingCutoffAt ?? 0) ||
-  (earlier.closingId < later.closingId
-    ? -1
-    : earlier.closingId > later.closingId
-      ? 1
-      : 0)
+  byCodeUnits(earlier.closingId, later.closingId)
 
 /**
  * The transactions a sale entry froze, or `null` with no sale entry. When
