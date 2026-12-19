@@ -256,8 +256,8 @@ function DeltaLabel({ tile }: { readonly tile: Tile }) {
       </Text>
     )
   }
-  const good = ratio === 0 ? null : ratio > 0 === tile.upIsGood
-  const color = good === true ? "accent-text" : "muted-foreground"
+  const good = ratio !== 0 && ratio > 0 === tile.upIsGood
+  const color = good ? "accent-text" : "muted-foreground"
   const percent = numberFormat(locale, {
     style: "percent",
     maximumFractionDigits: 0,
