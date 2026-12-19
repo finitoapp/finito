@@ -307,7 +307,9 @@ export function Button({
         )}
         {typeof content === "string" ? (
           <ButtonText
-            numberOfLines={1}
+            // A tile (icon over label, `flexDirection="column"`) is narrow
+            // and tall: its label may take a second line before it is cut.
+            numberOfLines={frameProps.flexDirection === "column" ? 2 : 1}
             {...(labelColor === undefined ? {} : { color: labelColor })}
           >
             {content}
