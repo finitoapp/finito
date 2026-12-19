@@ -28,31 +28,26 @@ import { shape } from "../../../theme/tokens.ts"
 import { customRoleIcon, deviceRoleIcons } from "./device-role.tsx"
 
 /**
- * Unblocks another device's PIN entry (access/0006). The current PIN even on
- * a device with `admin` (access/0001), awaited before the Task writes the
- * fresh token. This device never offers it: blocked, it cannot take a PIN.
+ * Another device whose PIN entry is blocked, with its unblock (access/0006).
+ * The unblock asks the current PIN even on a device with `admin`
+ * (access/0001), awaited before the Task writes the fresh token. This device
+ * never shows it: blocked, it cannot take a PIN.
  */
-export function useUnblockDevice() {
-  const runToast = useRunToast()
-  const { requirePin } = useRequirePermission()
-
-  const unblock = async (device: DeviceListRow) => {
-    if (!(await requirePin("access.action.unblock"))) return
-    await runToast(async (run) => {
-      await run.ok(unblockDevice(device.id))
-    })
-  }
-  return unblock
-}
-
-/** Another device whose PIN entry is blocked, with its unblock (access/0006). */
 export function BlockedDeviceAlert({
   device,
 }: {
   readonly device: DeviceListRow
 }) {
   const { t } = useTranslation()
-  const unblock = useUnblockDevice()
+  const runToast = useRunToast()
+  const { requirePin } = useRequirePermission()
+
+  const unblock = async () => {
+    if (!(await requirePin("access.action.unblock"))) return
+    await runToast(async (run) => {
+      await run.ok(unblockDevice(device.id))
+    })
+  }
 
   return (
     <Alert variant="destructive" icon={Ban}>
@@ -69,7 +64,7 @@ export function BlockedDeviceAlert({
           iconStart={LockOpen}
           label={t("access.device.unblock")}
           onPress={() => {
-            void unblock(device)
+            void unblock()
           }}
         />
       </AlertAction>
