@@ -19,6 +19,7 @@ import {
   prorateTaxRecap,
   type TaxRecapRow,
 } from "../bill-line/bill-line-tax-utils.ts"
+import { deriveBillSummaryTotal } from "../bill-line/bill-line-utils.ts"
 import { czechUnitName } from "../catalog-item/unit-names.ts"
 import { createPaymentLineId } from "../payment-line/payment-line-utils.ts"
 import {
@@ -180,9 +181,6 @@ export interface QerkoPaymentContent {
   readonly lines: ReadonlyArray<QerkoLine>
 }
 
-const sumTotalAmounts = (lines: ReadonlyArray<QerkoLine>): number =>
-  lines.reduce((sum, line) => sum + line.totalAmount, 0)
-
 /**
  * What the bill and the receipt of a payment are made of (qerko/0014): both
  * come from this one value, so the receipt lists what Qerko offered. A
@@ -202,7 +200,7 @@ export const deriveQerkoPaymentContent = ({
 }): QerkoPaymentContent => {
   const goodsAmount = calculatePaymentBaseAmount({ amount, tipAmount })
   if (lines.length === 0) return { kind: "keypad", goodsAmount, lines }
-  const linesTotal = sumTotalAmounts(lines)
+  const linesTotal = deriveBillSummaryTotal(lines)
   const kind =
     goodsAmount === linesTotal
       ? "wholeBill"
@@ -464,7 +462,7 @@ const createQerkoTaxInfo = ({
   const recapFor =
     content.kind === "keypad"
       ? content.goodsAmount
-      : sumTotalAmounts(content.lines)
+      : deriveBillSummaryTotal(content.lines)
   if (taxRecap.length === 0 || recapGross !== recapFor) return []
 
   const goodsRows =
