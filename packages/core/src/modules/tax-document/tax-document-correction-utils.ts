@@ -463,8 +463,8 @@ export const draftDuplicateCancel = ({
 }: {
   readonly original: SaleDocumentContent
   readonly cancelledAt: Date
-}): CorrectiveDocumentDraft =>
-  correctiveDraft(original, {
+}): CorrectiveDocumentDraft => ({
+  ...correctiveDraft(original, {
     reason: "duplicate",
     correctedOn: pragueDay(cancelledAt),
     refundMethod: null,
@@ -472,7 +472,15 @@ export const draftDuplicateCancel = ({
     lines: original.lines,
     recap: original.recap,
     total: original.goodsTotal,
-  })
+  }),
+  // The whole of it, not only its goods (tax-document/0034).
+  cancelledDocument: {
+    suppliedOn: original.suppliedOn ?? original.issuedOn,
+    rounding: negated(original.rounding),
+    tip: negated(original.tip),
+    overpayment: negated(original.overpayment),
+  },
+})
 
 const moneyAboveGoods = (
   original: SaleDocumentContent,

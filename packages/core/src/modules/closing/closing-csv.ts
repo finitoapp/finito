@@ -266,6 +266,46 @@ const documentParts = ({
     ? { sale: null, correction: content }
     : { sale: content, correction: null }
 
+type DocumentParts = Pick<DocumentRow, "sale" | "correction">
+
+/**
+ * A document's own money beyond its goods: a sale's, or what a cancel takes
+ * back of its surplus document (tax-document/0034); `undefined` for a
+ * refund's correction, which corrects goods only.
+ */
+const beyondGoodsOf = ({
+  sale,
+  correction,
+}: DocumentParts):
+  | Pick<SaleDocumentContent, "rounding" | "tip" | "overpayment">
+  | undefined => sale ?? correction?.cancelledDocument
+
+/** A document's whole money: what a sale was paid, or what a correction takes back. */
+const documentTotal = (parts: DocumentParts): number | undefined => {
+  const { sale, correction } = parts
+  if (sale !== null) return sale.paid
+  if (correction === null) return undefined
+  const beyond = beyondGoodsOf(parts)
+  return (
+    correction.total +
+    (beyond === undefined
+      ? 0
+      : beyond.rounding + beyond.tip + beyond.overpayment)
+  )
+}
+
+/**
+ * A document's day of supply, which puts its tax in a VAT period: a sale's
+ * (its payment's day), a cancel's surplus document's, whose tax it takes
+ * back (tax-document/0034), or a refund's correction's day of correcting.
+ */
+const suppliedOnOf = ({ sale, correction }: DocumentParts): string | null =>
+  sale === null
+    ? (correction?.cancelledDocument?.suppliedOn ??
+      correction?.correctedOn ??
+      null)
+    : (sale.suppliedOn ?? sale.issuedOn)
+
 /**
  * A row per VAT rate, and one without a rate for the goods no rate covers;
  * with business activities on, each split by them (closing/0012).
@@ -311,9 +351,13 @@ const documentRows = (
               : content.lines,
             activities
           ),
-          outsideGoods:
-            sale !== null &&
-            (sale.tip !== 0 || sale.rounding !== 0 || sale.overpayment !== 0),
+          outsideGoods: [beyondGoodsOf({ sale, correction })].some(
+            (beyond) =>
+              beyond !== undefined &&
+              (beyond.tip !== 0 ||
+                beyond.rounding !== 0 ||
+                beyond.overpayment !== 0)
+          ),
           defaultName: activities.defaultName,
         })
   return rows.map((row, index) => ({
@@ -349,13 +393,7 @@ const documentColumns: CsvColumns<DocumentRow> = [
   ["Druh", documentKindLabel],
   ["Vystaveno dne", (row) => row.document.content.issuedOn],
   ["Vystaveno v", (row) => row.document.content.issuedAtTime],
-  [
-    "Den plnění",
-    ({ sale, correction }) =>
-      sale === null
-        ? (correction?.correctedOn ?? null)
-        : (sale.suppliedOn ?? sale.issuedOn),
-  ],
+  ["Den plnění", suppliedOnOf],
   ["Opravuje doklad", (row) => row.correction?.originalNumber ?? null],
   ["Nahrazuje doklad", (row) => row.sale?.replacedNumber ?? null],
   ["Nahrazen dokladem", (row) => row.document.replacedBy ?? null],
@@ -380,13 +418,10 @@ const documentColumns: CsvColumns<DocumentRow> = [
     "Celkem za sazbu",
     (row) => csvAmount(row.total, row.document.content.currency),
   ],
-  ["Spropitné", (row) => ofFirst(row, row.sale?.tip)],
-  ["Zaokrouhlení", (row) => ofFirst(row, row.sale?.rounding)],
-  ["Přeplatek", (row) => ofFirst(row, row.sale?.overpayment)],
-  [
-    "Celkem dokladu",
-    (row) => ofFirst(row, row.sale?.paid ?? row.correction?.total),
-  ],
+  ["Spropitné", (row) => ofFirst(row, beyondGoodsOf(row)?.tip)],
+  ["Zaokrouhlení", (row) => ofFirst(row, beyondGoodsOf(row)?.rounding)],
+  ["Přeplatek", (row) => ofFirst(row, beyondGoodsOf(row)?.overpayment)],
+  ["Celkem dokladu", (row) => ofFirst(row, documentTotal(row))],
   ["Způsob platby", documentMethodLabel],
   ["Zařízení", (row) => row.document.deviceName ?? row.document.deviceId],
   ["ID dokladu", (row) => row.document.id],
@@ -617,30 +652,24 @@ const documentSummaryColumns = (
   ],
   ["Měna", ({ head }) => head.content.currency],
   ...rateColumns(rows, (document) => document.content.currency),
-  ["Spropitné", (row) => ofDocuments(row, ({ sale }) => sale?.tip)],
-  ["Zaokrouhlení", (row) => ofDocuments(row, ({ sale }) => sale?.rounding)],
-  ["Přeplatek", (row) => ofDocuments(row, ({ sale }) => sale?.overpayment)],
   [
-    "Celkem",
-    (row) =>
-      ofDocuments(
-        row,
-        ({ sale, correction }) => sale?.paid ?? correction?.total
-      ),
+    "Spropitné",
+    (row) => ofDocuments(row, (parts) => beyondGoodsOf(parts)?.tip),
   ],
+  [
+    "Zaokrouhlení",
+    (row) => ofDocuments(row, (parts) => beyondGoodsOf(parts)?.rounding),
+  ],
+  [
+    "Přeplatek",
+    (row) => ofDocuments(row, (parts) => beyondGoodsOf(parts)?.overpayment),
+  ],
+  ["Celkem", (row) => ofDocuments(row, documentTotal)],
 ]
 
-/**
- * A document's day of supply, which puts its tax in a VAT period: a sale's
- * (its payment's day), a correction's day of correcting, or else its day of
- * issue.
- */
-const documentSuppliedOn = (document: ExportedDocument): string => {
-  const { sale, correction } = documentParts(document)
-  return (
-    sale?.suppliedOn ?? correction?.correctedOn ?? document.content.issuedOn
-  )
-}
+/** A document's day of supply (`suppliedOnOf`), or else its day of issue. */
+const documentSuppliedOn = (document: ExportedDocument): string =>
+  suppliedOnOf(documentParts(document)) ?? document.content.issuedOn
 
 /**
  * The summary's group of a document: its day of supply, kind, way of

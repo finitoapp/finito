@@ -39,7 +39,8 @@ from the records.
   payment's day) or a correction's day of correcting: it, not the day of
   issue, puts the tax in a VAT period, and an invoice asked for the next
   day still belongs to the day it was paid. The documents are still the
-  ones issued in the period (closing/0014).
+  ones issued in the period (closing/0014). Since `tax-document/0034` a
+  cancel of a surplus document takes that document's day of supply.
 - **The day's sums hold the till's takings**: simplified tax documents,
   receipts, documents without a buyer above the limit, and their refunds,
   corrections and cancels, a corrective tax document of a simplified one
