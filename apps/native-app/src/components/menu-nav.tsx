@@ -90,8 +90,9 @@ const menuTabFaces = {
  * icon-only tabs on the raised surface, the active one on a solid accent
  * pill that slides from the tab that had it; on a wide window the
  * `NavigationRail`, an 80-wide column of icon-only entries under the
- * business's picture, the active one on the soft accent, with Settings
- * pinned to the bottom. Unlike Linky's rail, which sits on the page, ours
+ * business's picture, with Settings pinned to the bottom. Both mark the
+ * active entry with the same solid gold pill and its dark icon
+ * (design/0013), so a tab looks chosen the same way at any width. Unlike Linky's rail, which sits on the page, ours
  * takes the bar's fill (`nav-bar`), so the menu keeps one color when the
  * window widens; the kit's block edge (design/0003) sets the bar off along
  * its top and the rail along its right side. Both open with the terminal, a calculator: on the
@@ -191,9 +192,10 @@ export function MenuBarSpacer() {
   return wide ? null : <View h={menuBarHeight} shrink={0} />
 }
 
-/** Linky's rail entries: `$row` (64) high, `gap-2` apart, `px-1 py-2`. */
-const railEntryHeight = 64
-const railGap = 4
+/** The rail's entries: a 56 by 44 pill each, 8 apart (design/0013). */
+const railEntryWidth = 56
+const railEntryHeight = 44
+const railGap = 8
 /** Linky's rail header: Fazole's 44 logo tile, `mb-5` above the entries. */
 const railLogoSize = 44
 
@@ -520,9 +522,10 @@ const entryFill = {
  * One entry of the bar or the rail: a tab's link or Home's button, an icon
  * named by its label. In the bar the icon cross-fades from muted to
  * `onAccent` as the pill arrives under it; in the rail the entry itself
- * takes the soft accent and the accent text color. `dot` puts the
- * notification dot on the icon's corner, in the pill's foreground on the
- * active bar entry, where a primary dot would vanish into the pill.
+ * is the pill, the same gold with the same dark icon (design/0013). `dot`
+ * puts the notification dot on the icon's corner: the gold ink on the
+ * menu's white, where the light gold would barely show, and the pill's
+ * foreground on an active entry, where a gold dot would vanish into it.
  */
 function MenuNavEntry({
   icon,
@@ -545,21 +548,21 @@ function MenuNavEntry({
   const fade = useKitTransition("slide")
   const transition = useFastTransition()
   const rail = variant === "rail"
-  const iconSize = rail ? 24 : 20
-  // The active entry takes no press fill: the pill (bar) or the accent
-  // (rail) marks it, and a press on it does nothing.
+  const iconSize = 20
+  // The active entry takes no press fill: the pill marks it, and a press on
+  // it does nothing.
 
   return (
     <View
       flex={rail ? undefined : 1}
-      minH={rail ? railEntryHeight : control.md}
+      w={rail ? railEntryWidth : undefined}
+      h={rail ? railEntryHeight : control.md}
+      self={rail ? "center" : undefined}
       items="center"
       justify="center"
-      py={rail ? 8 : 0}
-      px={rail ? 4 : 0}
-      rounded={shape.control}
+      rounded={rail ? shape.pill : shape.control}
       bg={
-        active ? (rail ? "accent" : "transparent") : pressFillClause(entryFill)
+        active ? (rail ? "primary" : "transparent") : pressFillClause(entryFill)
       }
       transition={transition}
       cursor="web:pointer"
@@ -576,9 +579,13 @@ function MenuNavEntry({
           <Icon
             icon={icon}
             size={iconSize}
-            color={active ? "accent-text" : "muted-foreground"}
+            color={active ? "primary-foreground" : "muted-foreground"}
           />
-          {dot ? <NotificationDot /> : null}
+          {dot ? (
+            <NotificationDot
+              color={active ? "primary-foreground" : "accent-text"}
+            />
+          ) : null}
         </View>
       ) : (
         <View w={iconSize} h={iconSize}>
@@ -590,7 +597,7 @@ function MenuNavEntry({
           </View>
           {dot ? (
             <NotificationDot
-              color={active ? "primary-foreground" : "primary"}
+              color={active ? "primary-foreground" : "accent-text"}
             />
           ) : null}
         </View>
