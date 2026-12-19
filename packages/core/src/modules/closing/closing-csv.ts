@@ -61,6 +61,10 @@ export interface ExportedDocument {
   readonly content: TaxDocumentContent
   readonly deviceId: string
   readonly deviceName: string | null
+  /** The receipt this document replaced (tax-document/0022), which the summary takes back (closing/0018). */
+  readonly replaced?: ExportedDocument
+  /** The number of the document that replaced this receipt, issued by the time of the export (closing/0018). */
+  readonly replacedBy?: string
 }
 
 /**
@@ -354,6 +358,7 @@ const documentColumns: CsvColumns<DocumentRow> = [
   ],
   ["Opravuje doklad", (row) => row.correction?.originalNumber ?? null],
   ["Nahrazuje doklad", (row) => row.sale?.replacedNumber ?? null],
+  ["Nahrazen dokladem", (row) => row.document.replacedBy ?? null],
   [
     "Důvod opravy",
     ({ correction }) =>
@@ -529,6 +534,20 @@ const listedAlone = ({ content }: ExportedDocument): boolean =>
   content.buyer !== undefined
 
 /**
+ * A summed document, or the taking back of a receipt a tax document for a
+ * buyer replaced (`takenBackBy`, closing/0018): the receipt stays in its own
+ * day's takings, the tax document is listed alone in full, and the export
+ * holding the tax document takes the receipt back on a row of its own, so
+ * the supply is counted once whichever periods the two fall in.
+ */
+type SummaryDocument = ExportedDocument & {
+  readonly takenBackBy?: ExportedDocument
+}
+
+const signOf = ({ takenBackBy }: SummaryDocument): number =>
+  takenBackBy === undefined ? 1 : -1
+
+/**
  * The numbers of a group's documents as each device's first and last, in
  * the order they were issued; another kind or method may sit between them.
  */
@@ -546,9 +565,11 @@ const documentNumberRange = (
     .join(", ")
 }
 
-type DocumentSummaryRow = SummaryRow<ExportedDocument>
+type DocumentSummaryRow = SummaryRow<SummaryDocument>
 
 const headParts = ({ head }: DocumentSummaryRow) => documentParts(head)
+
+const takenBackLabel = "oprava tržby – nahrazeno daňovým dokladem"
 
 /** The sum over a summary row's documents, on its first row only. */
 const ofDocuments = (
@@ -557,18 +578,43 @@ const ofDocuments = (
     parts: Pick<DocumentRow, "sale" | "correction">
   ) => number | undefined
 ): string | null =>
-  ofGroup(row, row.head.content.currency, (document) =>
-    amountOf(documentParts(document))
-  )
+  ofGroup(row, row.head.content.currency, (document) => {
+    const amount = amountOf(documentParts(document))
+    return amount === undefined ? undefined : signOf(document) * amount
+  })
 
 const documentSummaryColumns = (
   rows: ReadonlyArray<DocumentSummaryRow>
 ): CsvColumns<DocumentSummaryRow> => [
   ["Den plnění", ({ head }) => documentSuppliedOn(head)],
-  ["Druh", (row) => documentKindLabel(headParts(row))],
+  // A row of one document is booked on the day it was issued, the taking
+  // back of a receipt on the day of the tax document replacing it.
+  [
+    "Vystaveno dne",
+    ({ head }) =>
+      head.takenBackBy?.content.issuedOn ??
+      (listedAlone(head) ? head.content.issuedOn : null),
+  ],
+  [
+    "Druh",
+    (row) =>
+      row.head.takenBackBy === undefined
+        ? documentKindLabel(headParts(row))
+        : takenBackLabel,
+  ],
   ["Způsob platby", (row) => documentMethodLabel(headParts(row))],
-  ["Doklady", (row) => documentNumberRange(row.items)],
-  ["Počet dokladů", (row) => (row.first ? row.items.length : null)],
+  [
+    "Doklady",
+    ({ head, items }) =>
+      head.takenBackBy === undefined
+        ? documentNumberRange(items)
+        : `${head.content.number} nahrazen ${head.takenBackBy.content.number}`,
+  ],
+  [
+    "Počet dokladů",
+    (row) =>
+      row.first && row.head.takenBackBy === undefined ? row.items.length : null,
+  ],
   ["Měna", ({ head }) => head.content.currency],
   ...rateColumns(rows, (document) => document.content.currency),
   ["Spropitné", (row) => ofDocuments(row, ({ sale }) => sale?.tip)],
@@ -601,9 +647,18 @@ const documentSuppliedOn = (document: ExportedDocument): string => {
  * payment and currency, or the document alone (`listedAlone`), after the
  * day's sums.
  */
-const documentGroup = (document: ExportedDocument): string => {
-  const { content } = document
+const documentGroup = (document: SummaryDocument): string => {
+  const { content, takenBackBy } = document
   const day = documentSuppliedOn(document)
+  // Its own group, which sorts right before the tax document's.
+  if (takenBackBy !== undefined)
+    return JSON.stringify([
+      day,
+      1,
+      takenBackBy.content.number,
+      takenBackBy.id,
+      0,
+    ])
   return listedAlone(document)
     ? JSON.stringify([day, 1, content.number, document.id])
     : JSON.stringify([
@@ -639,9 +694,20 @@ export const formatDocumentsCsv = (
       )
     )
   const rows = summarize(
-    documents,
+    documents.flatMap(
+      (document): ReadonlyArray<SummaryDocument> =>
+        document.replaced === undefined
+          ? [document]
+          : [document, { ...document.replaced, takenBackBy: document }]
+    ),
     documentGroup,
-    (document) => documentRows(document, businessActivities),
+    (document) =>
+      documentRows(document, businessActivities).map((row) => ({
+        ...row,
+        base: signOf(document) * row.base,
+        tax: signOf(document) * row.tax,
+        total: signOf(document) * row.total,
+      })),
     businessActivities?.defaultName ?? null
   )
   const columns = documentSummaryColumns(rows)

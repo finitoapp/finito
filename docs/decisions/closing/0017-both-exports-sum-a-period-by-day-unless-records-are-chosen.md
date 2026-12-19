@@ -55,7 +55,9 @@ from the records.
 - **Columns of the documents summed**: `Den plnění`, `Druh`,
   `Způsob platby`, `Doklady`, `Počet dokladů`, `Měna`, the rate columns,
   `Spropitné`, `Zaokrouhlení`, `Přeplatek`, `Celkem`, then
-  `Činnost` while business activities are on.
+  `Činnost` while business activities are on. Since `closing/0018`
+  `Vystaveno dne` follows `Den plnění`, and a receipt a tax document
+  replaced is taken back on a row of its own.
 - **`Doklady`** names each device's first and last document of the group in
   the order they were issued (`2026-A-000001 až 2026-A-000040,
   2026-B-000001`). Documents of another kind or way of payment may sit

@@ -22,18 +22,41 @@ const issuedBetweenSql = (fromDay: string, lastDay: string) =>
 
 /**
  * The documents issued from `fromDay` to `lastDay` (`issuedBetweenSql`),
- * naming no payment (closing/0014).
+ * naming no payment (closing/0014), each with the receipt it replaced and
+ * the number of the document that replaced it, if any (closing/0018).
  */
 export const exportDocumentsQuery = cacheQuery(
   (fromDay: string, lastDay: string) =>
     createQuery((db) =>
       db
         .selectFrom("taxDocument")
+        .leftJoin("taxDocument as replaced", (join) =>
+          join
+            .onRef("replaced.id", "=", "taxDocument.replacedDocumentId")
+            .on("replaced.isDeleted", "is not", sqliteTrue)
+        )
         .select([
           "taxDocument.id",
           "taxDocument.deviceId",
           "taxDocument.contentJson",
+          "replaced.id as replacedId",
+          "replaced.deviceId as replacedDeviceId",
+          "replaced.contentJson as replacedContentJson",
         ])
+        .select((expression) =>
+          expression
+            .selectFrom("taxDocument as replacement")
+            .select(
+              kyselySql<string>`json_extract("replacement"."contentJson", '$.number')`.as(
+                "number"
+              )
+            )
+            .whereRef("replacement.replacedDocumentId", "=", "taxDocument.id")
+            .where("replacement.isDeleted", "is not", sqliteTrue)
+            .where("replacement.contentJson", "is not", null)
+            .limit(1)
+            .as("replacedByNumber")
+        )
         .where("taxDocument.isDeleted", "is not", sqliteTrue)
         .where("taxDocument.deviceId", "is not", null)
         .where("taxDocument.contentJson", "is not", null)

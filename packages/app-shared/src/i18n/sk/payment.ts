@@ -917,7 +917,7 @@ export const skPayment = {
   "closing.export.detail.records": "Jednotlivé záznamy",
   "closing.export.detail.help": "Čo znamená podrobnosť",
   "closing.export.detail.help.summary":
-    "Súhrn po dňoch – tržby každého dňa sčítané podľa druhu dokladu, spôsobu platby a sadzby DPH, na zaúčtovanie denných tržieb. Faktúry firmám a ich opravy sú na samostatných riadkoch, aby sa nezaúčtovali dvakrát.",
+    "Súhrn po dňoch – tržby každého dňa sčítané podľa druhu dokladu, spôsobu platby a sadzby DPH, na zaúčtovanie denných tržieb. Faktúry firmám a ich opravy sú na samostatných riadkoch, aby sa nezaúčtovali dvakrát. Účtenku, ktorú neskôr nahradila faktúra, vracia záporný riadok v exporte s faktúrou, s dňom plnenia účtenky, takže export môže obsahovať riadky z predchádzajúceho mesiaca.",
   "closing.export.detail.help.records":
     "Jednotlivé záznamy – každý doklad zvlášť, s odberateľom, DIČ a opravovaným dokladom. Použite ich na kontrolný výkaz.",
   "closing.export.period.lastMonth": "Minulý mesiac",

@@ -161,9 +161,12 @@ test("the accountant export seeks a period's documents by year, never walks them
   const taxDocumentReads = setup.sqlite
     .exec({ ...parsed, sql: `explain query plan ${parsed.sql}` as never })
     .rows.map((row) => String(row.detail))
-    .filter((detail) => / taxDocument\b/.test(detail))
+    .filter((detail) => / (taxDocument|replaced|replacement)\b/.test(detail))
 
   expect(taxDocumentReads).toEqual([
     "SEARCH taxDocument USING INDEX taxDocument_year_serial (year>? AND year<?)",
+    // The receipt a document replaced, and the document replacing it (closing/0018).
+    "SEARCH replaced USING INDEX evolu_taxDocument_id (id=?) LEFT-JOIN",
+    "SEARCH replacement USING INDEX taxDocument_replacedDocumentId_isDeleted (replacedDocumentId=?)",
   ])
 })

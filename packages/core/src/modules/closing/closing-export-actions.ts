@@ -144,19 +144,44 @@ export const loadAccountantExport =
     const deviceNames = new Map<string, string>(
       deviceNameRows.map(({ id, name }) => [id, name])
     )
+    const exported = (
+      id: string,
+      deviceId: string,
+      contentJson: string
+    ): ExportedDocument | null => {
+      const content = readDocumentContent(contentJson)
+      return content === null
+        ? null
+        : {
+            id,
+            content,
+            deviceId,
+            deviceName: deviceNames.get(deviceId) ?? null,
+          }
+    }
     const documents = documentRows.flatMap(
       (row): ReadonlyArray<ExportedDocument> => {
-        const content = readDocumentContent(row.contentJson)
-        return content === null
-          ? []
-          : [
-              {
-                id: row.id,
-                content,
-                deviceId: row.deviceId,
-                deviceName: deviceNames.get(row.deviceId) ?? null,
-              },
-            ]
+        const document = exported(row.id, row.deviceId, row.contentJson)
+        if (document === null) return []
+        const replaced =
+          row.replacedId === null ||
+          row.replacedDeviceId === null ||
+          row.replacedContentJson === null
+            ? null
+            : exported(
+                row.replacedId,
+                row.replacedDeviceId,
+                row.replacedContentJson
+              )
+        return [
+          {
+            ...document,
+            ...(replaced === null ? {} : { replaced }),
+            ...(row.replacedByNumber === null
+              ? {}
+              : { replacedBy: row.replacedByNumber }),
+          },
+        ]
       }
     )
 

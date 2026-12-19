@@ -910,7 +910,7 @@ export const csPayment = {
   "closing.export.detail.records": "Jednotlivé záznamy",
   "closing.export.detail.help": "Co znamená podrobnost",
   "closing.export.detail.help.summary":
-    "Souhrn po dnech – tržby každého dne sečtené podle druhu dokladu, způsobu platby a sazby DPH, k zaúčtování denních tržeb. Faktury na firmy a jejich opravy jsou na samostatných řádcích, aby se nezaúčtovaly dvakrát.",
+    "Souhrn po dnech – tržby každého dne sečtené podle druhu dokladu, způsobu platby a sazby DPH, k zaúčtování denních tržeb. Faktury na firmy a jejich opravy jsou na samostatných řádcích, aby se nezaúčtovaly dvakrát. Účtenku, kterou později nahradila faktura, vrací záporný řádek v exportu s fakturou, s dnem plnění účtenky, takže export může obsahovat řádky z dřívějšího měsíce.",
   "closing.export.detail.help.records":
     "Jednotlivé záznamy – každý doklad zvlášť, s odběratelem, DIČ a opravovaným dokladem. Použijte je pro kontrolní hlášení.",
   "closing.export.period.lastMonth": "Minulý měsíc",
