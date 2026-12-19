@@ -368,7 +368,7 @@ function Documents() {
 }
 
 /**
- * The export for the accountant (closing/0007) for a Czech business, behind
+ * The export for the accountant (closing/0013) for a Czech business, behind
  * `admin`, at the end of the month's toolbar: it opens on the month shown
  * (navigation/0020).
  */

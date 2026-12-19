@@ -459,19 +459,19 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
   {
     native: "src/features/activity/accountant-export-dialog.tsx",
     web: [],
-    note: "Finito only: the export for the accountant (closing/0007, closing/0008); the web app makes no closings.",
+    note: "Finito only: the export for the accountant (closing/0013, closing/0008); the web app makes no closings.",
     status: "matched",
     allowedDifferences: {
       Dialog: "the export's sheet",
       DialogContent:
-        "the period, what it holds, the closings still syncing and the file name",
+        "the period, how many documents it holds and the file name",
       DialogHeader: "the sheet's title",
       DialogTitle: "Export for the accountant",
       FieldGroup: "the export's rows",
       ToggleGroup: "last month, this month or custom days",
       ToggleGroupItem: "each period",
-      DetailRow: "the period, the closings, the documents and the file name",
-      Alert: "closings still syncing, or the export refused or failed",
+      DetailRow: "the period, the documents and the file name",
+      Alert: "the export refused or failed",
       AlertDescription: "each alert's text",
       DialogFooter: "Cancel and Export",
       Button: "Cancel and Export",

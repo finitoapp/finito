@@ -910,11 +910,8 @@ export const csPayment = {
   "closing.export.period.custom": "Vlastní",
   "closing.export.from": "Od",
   "closing.export.to": "Do",
-  "closing.export.closings": "Uzávěrky",
   "closing.export.documents": "Doklady",
   "closing.export.file": "Soubor",
-  "closing.export.incomplete":
-    "Ještě se synchronizuje: {numbers}. V exportu může chybět část pohybů, exportujte znovu později.",
   "closing.export.error.notCzechBusiness":
     "Export pro účetní je jen pro podnik v Česku.",
   "closing.export.failed": "Export se nezdařil.",

@@ -1,6 +1,6 @@
 # 0007 The accountant gets five Czech CSV files of a period, for a Czech business, and dedups by number
 
-Status: accepted
+Status: superseded by closing/0013
 Date: 2026-12-10
 
 ## Context

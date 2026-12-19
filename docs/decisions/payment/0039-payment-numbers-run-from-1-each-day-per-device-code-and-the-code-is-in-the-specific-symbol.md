@@ -107,8 +107,7 @@ syncs.
 - `packages/core/src/modules/payment/payment-preparation-actions.test.ts > payment preparation actions > a run that numbers under no code records the payment's device and gives it no code`
 - `packages/core/src/modules/reconciliation-claim/reconciliation-claim-actions.test.ts > reconciliation claim actions > a transfer pays the payment of the device whose code its specific symbol carries`
 - `packages/core/src/modules/reconciliation-claim/reconciliation-claim-actions.test.ts > reconciliation claim actions > automatically reconciles an IBAN account transaction by variable symbol and amount`
-- `packages/core/src/modules/closing/closing-export-actions.test.ts > loadAccountantExport > gives the five files of the closings, movements, documents and bitcoin of the period`
+- `packages/core/src/modules/closing/closing-export-actions.test.ts > loadAccountantExport > lists every document issued in the period and nothing else`
 - `packages/core/src/modules/closing/closing-utils.test.ts > refundMovement > freezes the refunded payment's number as staff reads it, its device's code first`
-- `packages/core/src/modules/closing/closing-csv.test.ts > formatMovementsCsv > prints a payment's number as its entry froze it, with its device's code, and an older entry's bare serial`
 - `packages/core/src/modules/payment/payment-actions.test.ts > payment numbers through createPayment > two tabs of one device creating payments at once take two serials (payment/0039)`
 - `packages/core/src/modules/numbering-code/numbering-query-plans.test.ts > the reads that give a code and a payment serial seek an index, never walk the table`

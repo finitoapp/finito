@@ -927,11 +927,8 @@ export const enPayment = {
   "closing.export.period.custom": "Custom",
   "closing.export.from": "From",
   "closing.export.to": "To",
-  "closing.export.closings": "Closings",
   "closing.export.documents": "Documents",
   "closing.export.file": "File",
-  "closing.export.incomplete":
-    "Still syncing: {numbers}. The export may miss some of their movements; export again later.",
   "closing.export.error.notCzechBusiness":
     "The export for the accountant is only for a business in the Czech Republic.",
   "closing.export.failed": "The export failed.",

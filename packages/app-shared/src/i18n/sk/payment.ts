@@ -917,11 +917,8 @@ export const skPayment = {
   "closing.export.period.custom": "Vlastné",
   "closing.export.from": "Od",
   "closing.export.to": "Do",
-  "closing.export.closings": "Uzávierky",
   "closing.export.documents": "Doklady",
   "closing.export.file": "Súbor",
-  "closing.export.incomplete":
-    "Ešte sa synchronizuje: {numbers}. V exporte môže chýbať časť pohybov, exportujte znova neskôr.",
   "closing.export.error.notCzechBusiness":
     "Export pre účtovníka je len pre podnik v Česku.",
   "closing.export.failed": "Export sa nepodaril.",
