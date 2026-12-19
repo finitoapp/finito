@@ -6,16 +6,6 @@ import { router } from "@/router.tsx"
 
 const rootPathnames = new Set(["/", "/onboarding"])
 
-interface HTMLElementWithPopover extends HTMLElement {
-  hidePopover: () => void
-}
-
-function hasHidePopover(
-  element: HTMLElement
-): element is HTMLElementWithPopover {
-  return "hidePopover" in element && typeof element.hidePopover === "function"
-}
-
 function findOpenPopover(): HTMLElement | null {
   try {
     return document.querySelector<HTMLElement>("[popover]:popover-open")
@@ -34,7 +24,8 @@ function closeTopLayerElement() {
 
   const popover = findOpenPopover()
 
-  if (popover && hasHidePopover(popover)) {
+  // An older WebView may lack the Popover API that lib.dom declares.
+  if (popover && typeof popover.hidePopover === "function") {
     popover.hidePopover()
     return true
   }
