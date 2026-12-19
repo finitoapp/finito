@@ -46,7 +46,7 @@ for (const entry of entries) {
   const nativeFile = `apps/native-app/${entry.native}`
   const native = elementsOf(nativeFile)
   const web = entry.web.map((file) => [file, elementsOf(file)] as const)
-  const webNames = new Set(web.flatMap(([, elements]) => [...names(elements)]))
+  const webNames = names(web.flatMap(([, elements]) => elements))
   const nativeNames = names(native)
   console.log(`\n${entry.native} (${entry.status})`)
   if (entry.note !== undefined) console.log(`  note: ${entry.note}`)
