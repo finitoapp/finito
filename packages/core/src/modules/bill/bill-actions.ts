@@ -170,7 +170,7 @@ export const createBill =
   async (run) => {
     const { evoluOwner } = run.deps
     const { id } = await runMutationWithCompletion((options) =>
-      run.deps.evolu.insert("bill", removeUndefinedValues({ ...input }), {
+      run.deps.evolu.insert("bill", removeUndefinedValues(input), {
         ...options,
         owner: evoluOwner,
       })
