@@ -121,7 +121,7 @@ function CopyableValue({ value }: { readonly value: string }) {
 }
 
 /** The pending Lightning text, which changes at two moments (withdraw/0003, withdraw/0007). */
-const usePendingLightningText = (view: WithdrawalView): string => {
+function PendingLightningText({ view }: { readonly view: WithdrawalView }) {
   const { t } = useTranslation()
   const { device } = useAtomValue(accountAtom)
   const ownDevice = view.deviceId !== null && view.deviceId === device.id
@@ -130,17 +130,17 @@ const usePendingLightningText = (view: WithdrawalView): string => {
     TimestampMs(times.timeoutAt),
     TimestampMs(times.windowEndsAt),
   ])
-  return pendingLightningText({
-    times,
-    now: now.getTime(),
-    ownDevice,
-    deviceName: view.deviceName,
-    t,
-  })
-}
-
-function PendingLightningText({ view }: { readonly view: WithdrawalView }) {
-  return <p className="text-sm">{usePendingLightningText(view)}</p>
+  return (
+    <p className="text-sm">
+      {pendingLightningText({
+        times,
+        now: now.getTime(),
+        ownDevice,
+        deviceName: view.deviceName,
+        t,
+      })}
+    </p>
+  )
 }
 
 function NewWithdrawalButton({ view }: { readonly view: WithdrawalView }) {
