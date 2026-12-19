@@ -46,8 +46,7 @@ export const createFioApiDep = ({
       baseUrl,
       getToken: () => {
         const token = tokens[tokenIndex] ?? tokens[0]
-        tokenIndex = tokenIndex + 1 >= tokens.length ? 0 : tokenIndex + 1
-
+        tokenIndex = (tokenIndex + 1) % tokens.length
         return token
       },
     },
