@@ -53,22 +53,6 @@ const loadNamedBusinessActivities =
   }
 
 /**
- * The id a new business activity called `name` gets: made from the name,
- * case, spaces and Unicode form aside, the same on every device, so two devices adding the same one before they
- * sync make one row. A random one when a row ever had that id, renamed or
- * deleted since, so the new one neither renames it back nor revives it.
- */
-const loadNewBusinessActivityId =
-  (name: string): Task<BusinessActivityId, never, EvoluDep> =>
-  async (run) => {
-    const id = createIdFromString<"BusinessActivity">(
-      `business-activity:${name.trim().normalize("NFC").toLowerCase()}`
-    )
-    const everyRow = await run.deps.evolu.loadQuery(businessActivityNamesQuery)
-    return ok(everyRow.some((row) => row.id === id) ? createRowId() : id)
-  }
-
-/**
  * The business activity called `name`, created when there is none yet, as
  * `findOrCreateCatalogCategory` makes a category from the name typed on the
  * item (catalog/0017). A name differing only in case or surrounding spaces is
@@ -85,7 +69,18 @@ export const findOrCreateBusinessActivity =
     )
     if (found !== undefined) return ok(found.id)
 
-    const id = await run.ok(loadNewBusinessActivityId(name))
+    // The new one's id is made from the name, case, spaces and Unicode form
+    // aside, the same on every device, so two devices adding the same one
+    // before they sync make one row. A random one when a row ever had that
+    // id, renamed or deleted since, so the new one neither renames it back
+    // nor revives it.
+    const derivedId = createIdFromString<"BusinessActivity">(
+      `business-activity:${name.trim().normalize("NFC").toLowerCase()}`
+    )
+    const everyRow = await run.deps.evolu.loadQuery(businessActivityNamesQuery)
+    const id = everyRow.some((row) => row.id === derivedId)
+      ? createRowId<"BusinessActivity">()
+      : derivedId
     const { evoluOwner } = run.deps
     await runMutationWithCompletion((options) =>
       run.deps.evolu.upsert(
