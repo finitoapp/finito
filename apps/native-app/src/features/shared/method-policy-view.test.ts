@@ -1,7 +1,11 @@
 import { currentMethodPolicies } from "@payky/core/modules/method-policy/method-policy-utils"
 import { testPolicyChanges } from "@payky/core/testing/tax-documents"
 import { describe, expect, test } from "vitest"
-import { eetWarningView, methodPolicyView } from "./method-policy-view.ts"
+import {
+  eetWarningView,
+  methodPolicyView,
+  policyChoice,
+} from "./method-policy-view.ts"
 
 describe("methodPolicyView", () => {
   test("no policy leaves every group unset, and all methods unset", () => {
@@ -48,6 +52,24 @@ describe("methodPolicyView", () => {
         )
       ).allState
     ).toBe("mixed")
+  })
+})
+
+describe("policyChoice", () => {
+  test("selects the one policy, per method while groups differ or once picked, none while unset", () => {
+    const same = methodPolicyView({
+      cash: "ask",
+      card: "ask",
+      transfer: "ask",
+      bitcoin: "ask",
+      qerkoPayment: "ask",
+    })
+    expect(policyChoice(same, false)).toBe("ask")
+    expect(policyChoice(same, true)).toBe("perMethod")
+    expect(policyChoice(methodPolicyView({ card: "never" }), false)).toBe(
+      "perMethod"
+    )
+    expect(policyChoice(methodPolicyView({}), false)).toBeNull()
   })
 })
 

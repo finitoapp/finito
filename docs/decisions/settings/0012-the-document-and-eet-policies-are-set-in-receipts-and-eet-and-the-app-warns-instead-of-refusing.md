@@ -1,6 +1,6 @@
 # 0012 The document and EET policies are set in Receipts and EET, and the app warns instead of refusing
 
-Status: accepted
+Status: superseded by settings/0013
 Date: 2026-12-16
 
 ## Context

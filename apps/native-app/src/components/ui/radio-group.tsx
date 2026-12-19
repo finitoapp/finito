@@ -47,6 +47,11 @@ export interface RadioGroupProps<Value extends string> {
   /** Translated group name announced by screen readers. */
   readonly "aria-label"?: string
   readonly disabled?: boolean
+  /**
+   * `horizontal` lays the items in a row with no gap, each in the cell its
+   * caller gives it (a row of a policy matrix), and arrows move sideways.
+   */
+  readonly orientation?: "vertical" | "horizontal"
   readonly children: ReactNode
 }
 
@@ -55,6 +60,7 @@ export function RadioGroup<Value extends string>({
   onValueChange,
   "aria-label": ariaLabel,
   disabled = false,
+  orientation = "vertical",
   children,
 }: RadioGroupProps<Value>) {
   return (
@@ -64,7 +70,9 @@ export function RadioGroup<Value extends string>({
       onValueChange={(next) => onValueChange(next as Value)}
       disabled={disabled}
       aria-label={ariaLabel}
-      gap={8}
+      orientation={orientation}
+      flexDirection={orientation === "horizontal" ? "row" : "column"}
+      gap={orientation === "horizontal" ? 0 : 8}
     >
       {children}
     </TamaguiRadioGroup>

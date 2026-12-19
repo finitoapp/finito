@@ -1358,18 +1358,29 @@ export const enSettings = {
   "settings.methodPolicy.always": "Always",
   "settings.methodPolicy.ask": "Ask",
   "settings.methodPolicy.never": "Never",
-  "settings.methodPolicy.allMethods": "All methods",
-  "settings.methodPolicy.mixed": "Varies by method",
   "settings.methodPolicy.unset": "Ask (not chosen yet)",
-  "settings.methodPolicy.perMethod": "Set per payment method",
+  "settings.methodPolicy.perMethod": "By payment method",
+  "settings.methodPolicy.perMethodDescription":
+    "Set each payment method on its own.",
   "settings.documentPolicy.title": "Issue a document",
+  "settings.documentPolicy.alwaysDescription":
+    "The document is issued by itself right after payment.",
+  "settings.documentPolicy.askDescription":
+    "After a payment, staff is asked whether it gets a document or not.",
+  "settings.documentPolicy.neverDescription":
+    "Not issued by itself; issue one by hand in the payment's detail.",
   "settings.documentPolicy.footnote":
-    "Ask: after a payment, staff is asked whether it gets a document; never: the payment gets no document by itself; one can be issued by hand in the payment's detail. Always applies to payments paid from when it is saved; earlier payments get no document by themselves.",
+    "Applies to payments paid from when it is saved; earlier payments get no document by themselves.",
   "settings.documentPolicy.nextTime":
     "For a method not chosen yet, the first answer also asks what to do next time.",
   "settings.eetPolicy.title": "Report to EET",
+  "settings.eetPolicy.alwaysDescription":
+    "A payment with a document is reported by itself.",
+  "settings.eetPolicy.askDescription":
+    "After a payment, staff is asked together with the document question.",
+  "settings.eetPolicy.neverDescription": "The payment is not reported to EET.",
   "settings.eetPolicy.footnote":
-    "EET reports only payments that get a tax document; with Ask, staff is asked after a payment together with the document question.",
+    "Only payments that get a tax document are reported to EET.",
   "settings.eetPolicy.documentNever":
     "These payments get no document by themselves, so EET reports only those issued by hand.",
   "settings.eetPolicy.changeInReceipts": "Change in Receipts",
