@@ -35,17 +35,20 @@ export function DetailRow({
   const theme = useTheme()
   const { t } = useTranslation()
   const weight = emphasize ? fontWeight.semibold : fontWeight.medium
+  const labelText = (
+    <Text
+      fontSize={fontSize.sm}
+      lineHeight={fontSize.sm}
+      color="muted-foreground"
+    >
+      {label}
+    </Text>
+  )
 
   if (mono && value !== undefined) {
     return (
       <XStack justify="space-between" items="center" gap={16}>
-        <Text
-          fontSize={fontSize.sm}
-          lineHeight={fontSize.sm}
-          color="muted-foreground"
-        >
-          {label}
-        </Text>
+        {labelText}
         <RNText
           selectable
           numberOfLines={1}
@@ -92,24 +95,12 @@ export function DetailRow({
     )
   return stacked ? (
     <View gap={4}>
-      <Text
-        fontSize={fontSize.sm}
-        lineHeight={fontSize.sm}
-        color="muted-foreground"
-      >
-        {label}
-      </Text>
+      {labelText}
       {content}
     </View>
   ) : (
     <XStack justify="space-between" items="flex-start" gap={16}>
-      <Text
-        fontSize={fontSize.sm}
-        lineHeight={fontSize.sm}
-        color="muted-foreground"
-      >
-        {label}
-      </Text>
+      {labelText}
       <View maxW={224} shrink={1} items="flex-end">
         {content}
       </View>
