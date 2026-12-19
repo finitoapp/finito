@@ -219,7 +219,7 @@ function EvoluExportPanel() {
 
 function ExportedFileRow({ file }: { readonly file: SavedEvoluExportFile }) {
   const { t } = useTranslation()
-  const Icon = file.destination.type === "capacitor" ? Smartphone : Database
+  const Icon = file.destination === "capacitor" ? Smartphone : Database
 
   return (
     <article className="rounded-md border bg-muted/20 px-3 py-2.5">

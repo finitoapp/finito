@@ -9,7 +9,7 @@ interface EvoluExportFile {
 }
 
 export interface SavedEvoluExportFile extends EvoluExportFile {
-  readonly destination: { readonly type: SavedFileDestination }
+  readonly destination: SavedFileDestination
 }
 
 const evoluExportMimeType = "application/vnd.sqlite3"
@@ -31,7 +31,5 @@ export async function saveEvoluExportFile(
     cacheDirectory: "evolu-export",
   })
 
-  return destination === null
-    ? null
-    : { ...file, destination: { type: destination } }
+  return destination === null ? null : { ...file, destination }
 }
