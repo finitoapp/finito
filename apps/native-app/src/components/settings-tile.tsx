@@ -64,7 +64,7 @@ export function SettingsTile({
   onPress,
   testID,
 }: SettingsTileProps) {
-  const grouped = useContext(GroupedContext)
+  const grouped = useInSettingsTileList()
   const transition = useFastTransition()
   const rest = grouped ? "transparent" : "neutral-soft"
   return (
