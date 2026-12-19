@@ -1,5 +1,5 @@
 import { calculatePaymentAmounts } from "@payky/core/modules/payment/payment-tip-utils"
-import { NonNegativeInteger } from "@payky/core/modules/shared/schema"
+import type { NonNegativeInteger } from "@payky/core/modules/shared/schema"
 import { useLocalSearchParams } from "expo-router"
 import { atom } from "jotai"
 import { useState } from "react"
@@ -62,10 +62,7 @@ export function PaymentCustomTipPage() {
                 color="muted-foreground"
               >
                 {t("paymentTip.custom.orderTotal", {
-                  amount: formatMoney(
-                    { value: NonNegativeInteger(amount), currency },
-                    locale
-                  ),
+                  amount: formatMoney({ value: amount, currency }, locale),
                 })}
               </Text>
             </YStack>
