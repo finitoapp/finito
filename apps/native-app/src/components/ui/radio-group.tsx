@@ -82,6 +82,9 @@ export function RadioGroup<Value extends string>({
 /** Whether the item is drawn by the card around it. */
 const InCardContext = createContext(false)
 
+/** Whether a choice card is the head of a `RadioGroupItemCardPanel`. */
+const InPanelContext = createContext(false)
+
 const RadioGroupItemFrame = styled(TamaguiRadioGroup.Item, {
   name: "RadioGroupItem",
   w: 20,
@@ -229,6 +232,18 @@ export function RadioGroupItemCard({
   const checked = group.value === value
   const inactive = group.disabled === true || disabled
   const transition = useFastTransition()
+  if (useContext(InPanelContext))
+    return (
+      <RadioGroupItemCardFrame
+        value={value}
+        disabled={inactive}
+        inactive={inactive}
+        borderWidth={0}
+        bg="transparent"
+      >
+        <InCardContext value={true}>{children}</InCardContext>
+      </RadioGroupItemCardFrame>
+    )
   return (
     <RadioGroupItemCardFrame
       value={value}
@@ -240,6 +255,42 @@ export function RadioGroupItemCard({
       {checked ? <ChoiceSelectedRim /> : null}
       <InCardContext value={true}>{children}</InCardContext>
     </RadioGroupItemCardFrame>
+  )
+}
+
+/**
+ * A choice card with more under it while selected (a policy's matrix): the
+ * panel draws the card, its fill, edge and rim, around `item`, a `FieldLabel`
+ * choice card that then draws none of its own, and `children` under it. Only
+ * the head is the radio item, so `children` may hold controls of their own,
+ * which a card that is the item cannot (see the doc comment above).
+ */
+export function RadioGroupItemCardPanel({
+  value,
+  item,
+  children,
+}: {
+  readonly value: string
+  readonly item: ReactNode
+  readonly children?: ReactNode
+}) {
+  const group = useContext(RadioGroupContext)
+  const checked = group.value === value
+  return (
+    <View
+      position="relative"
+      rounded={shape.control}
+      {...edge("control")}
+      bg={checked ? "primary-10" : "surface-raised"}
+    >
+      {checked ? <ChoiceSelectedRim /> : null}
+      <InPanelContext value={true}>{item}</InPanelContext>
+      {children === undefined ? null : (
+        <View px={12} pb={10}>
+          {children}
+        </View>
+      )}
+    </View>
   )
 }
 

@@ -1821,8 +1821,6 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     web: [],
     note: "Finito only: the document and EET policies per payment-method group that Receipts and EET show (settings/0013); web has neither policy.",
     allowedDifferences: {
-      Card: "Finito only, no web counterpart (see note).",
-      CardContent: "Finito only, no web counterpart (see note).",
       Field: "Finito only, no web counterpart (see note).",
       FieldContent: "Finito only, no web counterpart (see note).",
       FieldDescription: "Finito only, no web counterpart (see note).",
@@ -1830,6 +1828,8 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       FieldTitle: "Finito only, no web counterpart (see note).",
       RadioGroup: "Finito only, no web counterpart (see note).",
       RadioGroupItem: "Finito only, no web counterpart (see note).",
+      RadioGroupItemCardPanel: "Finito only, no web counterpart (see note).",
+      Separator: "Finito only, no web counterpart (see note).",
     },
     status: "matched",
   },
