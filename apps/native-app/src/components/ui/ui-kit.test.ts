@@ -642,7 +642,7 @@ const edged = (styles: ReadonlyMap<string, string>) =>
         : "none",
   ])
 
-test("quiet text buttons, badges and outline toggles take the control edge; icon buttons, primary, ghost, destructive and link draw none", () => {
+test("quiet text buttons, outline icon buttons, badges and outline toggles take the control edge; secondary icon buttons, primary, ghost, destructive and link draw none", () => {
   // The keypad's keys and every header icon are ghost buttons: an edge
   // would turn the keypad into a grid of rings.
   const button = readFileSync(path.join(uiDir, "button.tsx"), "utf8")
@@ -659,9 +659,10 @@ test("quiet text buttons, badges and outline toggles take the control edge; icon
     ["destructive", "none"],
     ["link", "none"],
   ])
-  // An icon-only button stands apart by its round fill.
+  // A secondary icon button stands apart by its round fill; an outline one
+  // takes the edge, or it reads as no button (design/0017).
   expect(button).toMatch(
-    /edgedVariants\[variant\] && !size\.startsWith\("icon"\)\s*\? edge\("control"\)/u
+    /edgedVariants\[variant\] &&\s*\(variant === "outline" \|\| !size\.startsWith\("icon"\)\)\s*\? edge\("control"\)/u
   )
   expect(
     edged(variantStyles(path.join(uiDir, "button.tsx"), "ButtonFrame"))

@@ -45,10 +45,11 @@ import {
  * raised surface, `outline` and `ghost` the neutral fill (always for
  * `outline`, pressed for `ghost`), `destructive` the danger tint, `link`
  * bare text. `secondary` and `outline` text buttons, the quiet ones, are set
- * off by the kit's control edge (`tokens.ts`'s `edge`, `edgedVariants`); an
- * icon-only button, whose round fill already stands apart, and `default`,
- * `ghost`, `destructive` and `link` draw none (design/0003), so the keypad's
- * ghost keys never turn into a grid of rings. Web's `hover:` fill is both a `hover:` clause, for a pointer,
+ * off by the kit's control edge (`tokens.ts`'s `edge`, `edgedVariants`), and
+ * so is an `outline` icon button, which without it read as no button
+ * (design/0017); a `secondary` icon button, whose round fill already stands
+ * apart, and `default`, `ghost`, `destructive` and `link` draw none
+ * (design/0003), so the keypad's ghost keys never turn into a grid of rings. Web's `hover:` fill is both a `hover:` clause, for a pointer,
  * and a `press:` one, for touch; every size reaches 48 through `hitSlop`;
  * `link` dims instead of underlining.
  *
@@ -325,7 +326,8 @@ export function Button({
       {...frameProps}
       {...buttonProps}
       {...(fill === undefined ? {} : { bg: pressFillClause(fill) })}
-      {...(edgedVariants[variant] && !size.startsWith("icon")
+      {...(edgedVariants[variant] &&
+      (variant === "outline" || !size.startsWith("icon"))
         ? edge("control")
         : {})}
       transition={transition}
