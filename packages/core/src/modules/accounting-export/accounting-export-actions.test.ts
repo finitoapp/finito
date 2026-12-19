@@ -30,13 +30,12 @@ import {
 } from "../tax-document/tax-document-actions.ts"
 import { archiveTaxRate, createTaxRate } from "../tax-rate/tax-rate-actions.ts"
 import { TaxRatePercentage } from "../tax-rate/tax-rate-types.ts"
-import type { ClosingDeps } from "./closing-actions.ts"
 import {
   accountantExportFileName,
   loadAccountantExport,
   loadSalesExport,
   salesExportFileName,
-} from "./closing-export-actions.ts"
+} from "./accounting-export-actions.ts"
 
 const minute = 60 * 1000
 const june = {
@@ -59,7 +58,7 @@ describe("loadAccountantExport", () => {
   test("lists every document issued in the period and nothing else", async () => {
     await using context = await createEetTestContext()
     await using device = await createTestDeviceAccountDep()
-    const deps: ClosingDeps = {
+    const deps = {
       ...context.deps,
       ...device.deviceAccount,
       deviceId: context.deviceId,
@@ -111,7 +110,7 @@ describe("loadAccountantExport", () => {
   test("splits doklady.csv by business activity only while the switch is on, under the names it has now", async () => {
     await using context = await createEetTestContext()
     await using device = await createTestDeviceAccountDep()
-    const deps: ClosingDeps = {
+    const deps = {
       ...context.deps,
       ...device.deviceAccount,
       deviceId: context.deviceId,
@@ -196,7 +195,7 @@ describe("loadAccountantExport", () => {
   test("weighs a correction of part of a payment by what its document still held after earlier corrections", async () => {
     await using context = await createEetTestContext()
     await using device = await createTestDeviceAccountDep()
-    const deps: ClosingDeps = {
+    const deps = {
       ...context.deps,
       ...device.deviceAccount,
       deviceId: context.deviceId,
@@ -279,7 +278,7 @@ describe("loadAccountantExport", () => {
   test("takes back a receipt in the summary of the export that holds the tax document replacing it, and names the replacement by records (closing/0018)", async () => {
     await using context = await createEetTestContext()
     await using device = await createTestDeviceAccountDep()
-    const deps: ClosingDeps = {
+    const deps = {
       ...context.deps,
       ...device.deviceAccount,
       deviceId: context.deviceId,
@@ -379,7 +378,7 @@ describe("loadSalesExport", () => {
   test("lists the paid sales by rate and their refunds below zero, a sale without a document too, and no unpaid payment", async () => {
     await using context = await createEetTestContext()
     await using device = await createTestDeviceAccountDep()
-    const deps: ClosingDeps = {
+    const deps = {
       ...context.deps,
       ...device.deviceAccount,
       deviceId: context.deviceId,
@@ -449,7 +448,7 @@ describe("loadSalesExport", () => {
   test("sums the sales of a day by kind and way of payment, refunds apart, counting the payments (closing/0017)", async () => {
     await using context = await createEetTestContext()
     await using device = await createTestDeviceAccountDep()
-    const deps: ClosingDeps = {
+    const deps = {
       ...context.deps,
       ...device.deviceAccount,
       deviceId: context.deviceId,
@@ -502,7 +501,7 @@ describe("loadSalesExport", () => {
   test("gives a VAT payer's summary a column for each active rate of the account, sold at or not, and a non-payer's none (closing/0019)", async () => {
     await using context = await createEetTestContext()
     await using device = await createTestDeviceAccountDep()
-    const deps: ClosingDeps = {
+    const deps = {
       ...context.deps,
       ...device.deviceAccount,
       deviceId: context.deviceId,
@@ -552,7 +551,7 @@ describe("loadSalesExport", () => {
   test("splits each sale and refund by business activity while the switch is on, money back with no goods by what the payment sold", async () => {
     await using context = await createEetTestContext()
     await using device = await createTestDeviceAccountDep()
-    const deps: ClosingDeps = {
+    const deps = {
       ...context.deps,
       ...device.deviceAccount,
       deviceId: context.deviceId,

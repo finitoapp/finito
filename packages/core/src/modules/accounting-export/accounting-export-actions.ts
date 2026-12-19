@@ -12,6 +12,10 @@ import { csvDay } from "../shared/csv-utils.ts"
 import type { EvoluDep } from "../shared/evolu-deps.ts"
 import type { TimestampMs } from "../shared/schema.ts"
 import {
+  refundCorrectsNothing,
+  toRefundCorrectionFacts,
+} from "../tax-document/tax-document-correction-utils.ts"
+import {
   loadAccountDocumentFacts,
   refundsToCorrectAmongQuery,
 } from "../tax-document/tax-document-queries.ts"
@@ -19,7 +23,6 @@ import {
   type AccountDocumentFacts,
   readDocumentContent,
 } from "../tax-document/tax-document-utils.ts"
-import { refundCorrectionsOf } from "./closing-actions.ts"
 import {
   type ActivityLine,
   type DocumentBusinessActivities,
@@ -28,26 +31,24 @@ import {
   type ExportedSale,
   formatDocumentsCsv,
   formatSalesCsv,
-} from "./closing-csv.ts"
+} from "./accounting-export-csv.ts"
 import {
   type ExportDocumentActivitiesRow,
   type ExportDocumentRow,
+  exportDeviceNamesQuery,
   exportDocumentActivitiesQuery,
   exportDocumentsQuery,
   exportTableNamesQuery,
-} from "./closing-export-queries.ts"
-import {
-  closingDeviceNamesQuery,
-  type PaymentMovementRow,
+  type SalesExportPaymentRow,
   salesExportPaymentsQuery,
   salesExportRefundsQuery,
-} from "./closing-queries.ts"
+} from "./accounting-export-queries.ts"
 import {
   type Movement,
   type MovementContext,
   paymentMovements,
   refundMovement,
-} from "./closing-utils.ts"
+} from "./accounting-export-utils.ts"
 
 const createNotCzechBusinessError = defineError("NotCzechBusiness")<{
   readonly country: string | null
@@ -246,7 +247,7 @@ export const loadAccountantExport =
       businessActivityNames,
       documentActivities,
     ] = await Promise.all([
-      evolu.loadQuery(closingDeviceNamesQuery),
+      evolu.loadQuery(exportDeviceNamesQuery),
       evolu.loadQuery(exportDocumentsQuery(fromDay, lastDay)),
       businessActivitiesOn ? evolu.loadQuery(businessActivityNamesQuery) : [],
       businessActivitiesOn
@@ -303,9 +304,9 @@ interface WeighedLine {
 /**
  * The paid sales of `[from, to)` by the day they were created, their extra
  * money, and the refunds of paid sales by the day they were paid out, as
- * `prodeje.csv` (closing/0015), summed by day or by records (closing/0017). Each is the movement a closing would book
- * (`paymentMovements`, `refundMovement`), whether a closing took it or not:
- * its VAT from its document, or from its lines without one. A payment whose
+ * `prodeje.csv` (closing/0015), summed by day or by records (closing/0017)
+ * (`paymentMovements`, `refundMovement`): each with its VAT from its
+ * document, or from its lines without one. A payment whose
  * money did not cover it, or that was canceled, is no sale, and neither are
  * its refunds. Any business's.
  */
@@ -322,7 +323,7 @@ export const loadSalesExport =
       await Promise.all([
         evolu.loadQuery(salesExportPaymentsQuery(from, to)),
         evolu.loadQuery(salesExportRefundsQuery(from, to)),
-        evolu.loadQuery(closingDeviceNamesQuery),
+        evolu.loadQuery(exportDeviceNamesQuery),
         evolu.loadQuery(exportTableNamesQuery),
         businessActivitiesOn ? evolu.loadQuery(businessActivityNamesQuery) : [],
       ])
@@ -331,15 +332,15 @@ export const loadSalesExport =
     )
     const vatPayer = isVatPayer(account.legalEntity)
     const context: MovementContext = {
-      periodFrom: from,
       vatPayer,
       taxRates: account.taxRates,
       deviceNames: new Map(deviceNameRows.map(({ id, name }) => [id, name])),
-      // Nothing is held back here: a sale is listed as it is.
-      documentHolds: new Map(),
-      correctionWaits: new Set(),
-      correctsNothing: refundCorrectionsOf(uncorrected).correctsNothing,
-      unresolved: new Map(),
+      correctsNothing: new Set(
+        uncorrected
+          .map(toRefundCorrectionFacts)
+          .filter(refundCorrectsNothing)
+          .map(({ refund }) => refund.id)
+      ),
     }
 
     const activityNameOf = new Map<string, string>(
@@ -368,7 +369,7 @@ export const loadSalesExport =
                 : null,
             amount: line.amount,
           }))
-    const saleLines = (payment: PaymentMovementRow) =>
+    const saleLines = (payment: SalesExportPaymentRow) =>
       activityLines(
         payment.lines.map((line) => ({
           taxRateId: line.taxRateId,
@@ -380,11 +381,10 @@ export const loadSalesExport =
       tableRows.map(({ id, name }) => [id, name])
     )
 
-    // Every movement as if no closing held it yet.
     const movementsOf = new Map(
       payments.map((payment) => [
         payment.id,
-        paymentMovements({ ...payment, entries: [] }, context),
+        paymentMovements(payment, context),
       ])
     )
     const paymentsById = new Map(
@@ -394,25 +394,20 @@ export const loadSalesExport =
     const toIso = new Date(to).toISOString()
     const toSale = (
       movement: Movement,
-      payment: PaymentMovementRow | undefined,
+      payment: SalesExportPaymentRow | undefined,
       own: ReadonlyArray<ActivityLine>,
       rest: ReadonlyArray<ActivityLine>
-    ): ReadonlyArray<ExportedSale> =>
-      movement.kind === "correction"
-        ? []
-        : [
-            {
-              kind: movement.kind,
-              paymentId: movement.paymentId,
-              content: movement.content,
-              tableName:
-                payment?.tableId === null || payment?.tableId === undefined
-                  ? null
-                  : (tableNameOf.get(payment.tableId) ?? null),
-              own,
-              rest,
-            },
-          ]
+    ): ExportedSale => ({
+      kind: movement.kind,
+      paymentId: movement.paymentId,
+      content: movement.content,
+      tableName:
+        payment?.tableId === null || payment?.tableId === undefined
+          ? null
+          : (tableNameOf.get(payment.tableId) ?? null),
+      own,
+      rest,
+    })
 
     const sales = payments
       .filter(

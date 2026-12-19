@@ -90,10 +90,10 @@ read columns by position.
 
 ## Enforced by
 
-- `packages/core/src/modules/closing/closing-export-actions.test.ts > loadAccountantExport > splits doklady.csv by business activity only while the switch is on, under the names it has now`
-- `packages/core/src/modules/closing/closing-csv.test.ts > formatDocumentsCsv by business activity (closing/0012) > divides a rate over the business activities of its lines, the shares adding up exactly, named in the last column`
-- `packages/core/src/modules/closing/closing-csv.test.ts > formatDocumentsCsv by business activity (closing/0012) > divides a non-payer's rate-less rest over its lines without a rate`
-- `packages/core/src/modules/closing/closing-export-actions.test.ts > loadAccountantExport > weighs a correction of part of a payment by what its document still held after earlier corrections`
-- `packages/core/src/modules/closing/closing-csv.test.ts > formatDocumentsCsv by business activity (closing/0012) > makes every row's base and tax add up to its total`
-- `packages/core/src/modules/closing/closing-csv.test.ts > formatDocumentsCsv by business activity (closing/0012) > weighs a correction of goods by its own lines, and the money of part of a payment by what its document still held`
-- `packages/core/src/modules/closing/closing-csv.test.ts > formatDocumentsCsv by business activity (closing/0012) > keypad lines and tips are the default's, and a surplus document and its cancel cancel out per business activity`
+- `packages/core/src/modules/accounting-export/accounting-export-actions.test.ts > loadAccountantExport > splits doklady.csv by business activity only while the switch is on, under the names it has now`
+- `packages/core/src/modules/accounting-export/accounting-export-csv.test.ts > formatDocumentsCsv by business activity (closing/0012) > divides a rate over the business activities of its lines, the shares adding up exactly, named in the last column`
+- `packages/core/src/modules/accounting-export/accounting-export-csv.test.ts > formatDocumentsCsv by business activity (closing/0012) > divides a non-payer's rate-less rest over its lines without a rate`
+- `packages/core/src/modules/accounting-export/accounting-export-actions.test.ts > loadAccountantExport > weighs a correction of part of a payment by what its document still held after earlier corrections`
+- `packages/core/src/modules/accounting-export/accounting-export-csv.test.ts > formatDocumentsCsv by business activity (closing/0012) > makes every row's base and tax add up to its total`
+- `packages/core/src/modules/accounting-export/accounting-export-csv.test.ts > formatDocumentsCsv by business activity (closing/0012) > weighs a correction of goods by its own lines, and the money of part of a payment by what its document still held`
+- `packages/core/src/modules/accounting-export/accounting-export-csv.test.ts > formatDocumentsCsv by business activity (closing/0012) > keypad lines and tips are the default's, and a surplus document and its cancel cancel out per business activity`

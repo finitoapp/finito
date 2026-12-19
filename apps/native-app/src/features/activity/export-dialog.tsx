@@ -2,14 +2,14 @@ import { err, ok, type Result } from "@evolu/common"
 import { formatDate } from "@payky/app-shared/format-date"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { useNow } from "@payky/app-shared/use-now"
-import type { ExportDetail } from "@payky/core/modules/closing/closing-csv"
+import type { ExportDetail } from "@payky/core/modules/accounting-export/accounting-export-csv"
 import {
   accountantExportFileName,
   type ExportRequest,
   loadAccountantExport,
   loadSalesExport,
   salesExportFileName,
-} from "@payky/core/modules/closing/closing-export-actions"
+} from "@payky/core/modules/accounting-export/accounting-export-actions"
 import { TimestampMs } from "@payky/core/modules/shared/schema"
 import { useQuery } from "@tanstack/react-query"
 import { parseISO, startOfTomorrow } from "date-fns"

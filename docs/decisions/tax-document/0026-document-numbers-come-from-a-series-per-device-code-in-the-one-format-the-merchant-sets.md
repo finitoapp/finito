@@ -114,4 +114,4 @@ ever rendering it.
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: numbers > two accounts on one device number apart`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: numbers > two issuers running at once on one device take two serials`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: numbers > concurrent first edits preserve both format fields and default the others`
-- `packages/core/src/modules/closing/closing-query-plans.test.ts > the accountant export seeks a period's documents by year, never walks them all`
+- `packages/core/src/modules/accounting-export/accounting-export-queries.test.ts > the accountant export seeks a period's documents by year, never walks them all`

@@ -69,9 +69,9 @@ from that point of view, for the variant below.
 
 ## Enforced by
 
-- `packages/core/src/modules/closing/closing-csv.test.ts > formatDocumentsCsv over a receipt a tax document replaced (closing/0018) > keeps the receipt in its own day's takings and takes it back, dated by its day of supply, in the export of the tax document, so two periods count the supply once`
-- `packages/core/src/modules/closing/closing-csv.test.ts > formatDocumentsCsv over a receipt a tax document replaced (closing/0018) > counts the supply once when the receipt and its tax document fall in one export`
-- `packages/core/src/modules/closing/closing-csv.test.ts > formatDocumentsCsv over a receipt a tax document replaced (closing/0018) > lists each document once by records, the receipt naming the document that replaced it and the tax document the receipt`
-- `packages/core/src/modules/closing/closing-csv.test.ts > formatDocumentsCsv summed by day (closing/0017) > sums the documents of a day of supply by kind and way of payment, their goods by rate across the row, a correction too, and lists a document naming its buyer and its correction on their own`
-- `packages/core/src/modules/closing/closing-export-actions.test.ts > loadAccountantExport > takes back a receipt in the summary of the export that holds the tax document replacing it, and names the replacement by records (closing/0018)`
-- `packages/core/src/modules/closing/closing-query-plans.test.ts > the accountant export seeks a period's documents by year, never walks them all`
+- `packages/core/src/modules/accounting-export/accounting-export-csv.test.ts > formatDocumentsCsv over a receipt a tax document replaced (closing/0018) > keeps the receipt in its own day's takings and takes it back, dated by its day of supply, in the export of the tax document, so two periods count the supply once`
+- `packages/core/src/modules/accounting-export/accounting-export-csv.test.ts > formatDocumentsCsv over a receipt a tax document replaced (closing/0018) > counts the supply once when the receipt and its tax document fall in one export`
+- `packages/core/src/modules/accounting-export/accounting-export-csv.test.ts > formatDocumentsCsv over a receipt a tax document replaced (closing/0018) > lists each document once by records, the receipt naming the document that replaced it and the tax document the receipt`
+- `packages/core/src/modules/accounting-export/accounting-export-csv.test.ts > formatDocumentsCsv summed by day (closing/0017) > sums the documents of a day of supply by kind and way of payment, their goods by rate across the row, a correction too, and lists a document naming its buyer and its correction on their own`
+- `packages/core/src/modules/accounting-export/accounting-export-actions.test.ts > loadAccountantExport > takes back a receipt in the summary of the export that holds the tax document replacing it, and names the replacement by records (closing/0018)`
+- `packages/core/src/modules/accounting-export/accounting-export-queries.test.ts > the accountant export seeks a period's documents by year, never walks them all`

@@ -1,4 +1,4 @@
-import { accountantExportFileName } from "@payky/core/modules/closing/closing-export-actions"
+import { accountantExportFileName } from "@payky/core/modules/accounting-export/accounting-export-actions"
 import type { ClosingEntryContent } from "@payky/core/modules/closing/closing-types"
 import type { PlannedEntry } from "@payky/core/modules/closing/closing-utils"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"

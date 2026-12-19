@@ -66,7 +66,7 @@ point of view, for the variant below.
 
 ## Enforced by
 
-- `packages/core/src/modules/closing/closing-csv.test.ts > formatDocumentsCsv summed for booking (closing/0019) > names the buyer of a document listed alone and the document a correction corrects, and nothing on a day's sums or a taking back`
-- `packages/core/src/modules/closing/closing-csv.test.ts > formatDocumentsCsv summed for booking (closing/0019) > holds a column for each rate of the account, the higher first, then the other rates of the file, the goods at 0 % as Osvobozeno, and the goods no rate covers as Bez DPH`
-- `packages/core/src/modules/closing/closing-csv.test.ts > formatDocumentsCsv summed by day (closing/0017) > sums the documents of a day of supply by kind and way of payment, their goods by rate across the row, a correction too, and lists a document naming its buyer and its correction on their own`
-- `packages/core/src/modules/closing/closing-export-actions.test.ts > loadSalesExport > gives a VAT payer's summary a column for each active rate of the account, sold at or not, and a non-payer's none (closing/0019)`
+- `packages/core/src/modules/accounting-export/accounting-export-csv.test.ts > formatDocumentsCsv summed for booking (closing/0019) > names the buyer of a document listed alone and the document a correction corrects, and nothing on a day's sums or a taking back`
+- `packages/core/src/modules/accounting-export/accounting-export-csv.test.ts > formatDocumentsCsv summed for booking (closing/0019) > holds a column for each rate of the account, the higher first, then the other rates of the file, the goods at 0 % as Osvobozeno, and the goods no rate covers as Bez DPH`
+- `packages/core/src/modules/accounting-export/accounting-export-csv.test.ts > formatDocumentsCsv summed by day (closing/0017) > sums the documents of a day of supply by kind and way of payment, their goods by rate across the row, a correction too, and lists a document naming its buyer and its correction on their own`
+- `packages/core/src/modules/accounting-export/accounting-export-actions.test.ts > loadSalesExport > gives a VAT payer's summary a column for each active rate of the account, sold at or not, and a non-payer's none (closing/0019)`

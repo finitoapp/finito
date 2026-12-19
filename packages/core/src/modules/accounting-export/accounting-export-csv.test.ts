@@ -13,8 +13,11 @@ import {
   formatDocumentsCsv,
   splitByWeights,
   summarizeDocuments,
-} from "./closing-csv.ts"
-import { daySummaryColumns, summarizeByDay } from "./closing-day-summary.ts"
+} from "./accounting-export-csv.ts"
+import {
+  daySummaryColumns,
+  summarizeByDay,
+} from "./accounting-export-day-summary.ts"
 
 /** The rows of a CSV whose fields hold no `;`, by header. */
 const table = (csv: string): ReadonlyArray<Record<string, string>> => {
