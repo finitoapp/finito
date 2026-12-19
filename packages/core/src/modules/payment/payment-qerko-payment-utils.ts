@@ -34,6 +34,7 @@ import type { TaxRateRow } from "../tax-rate/tax-rate.ts"
 import type { TaxRateId } from "../tax-rate/tax-rate-types.ts"
 import { taxRatePercentageToDecimalString } from "../tax-rate/tax-rate-utils.ts"
 import type { QerkoPaymentAttemptRow } from "./payment.ts"
+import { calculatePaymentBaseAmount } from "./payment-tip-utils.ts"
 import type { PaymentId, QerkoPaymentAttemptId } from "./payment-types.ts"
 
 /**
@@ -199,7 +200,7 @@ export const deriveQerkoPaymentContent = ({
   readonly tipAmount: NonNegativeInteger
   readonly lines: ReadonlyArray<QerkoLine>
 }): QerkoPaymentContent => {
-  const goodsAmount = NonNegativeInteger(Math.max(0, amount - tipAmount))
+  const goodsAmount = calculatePaymentBaseAmount({ amount, tipAmount })
   if (lines.length === 0) return { kind: "keypad", goodsAmount, lines }
   const linesTotal = sumTotalAmounts(lines)
   const kind =

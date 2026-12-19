@@ -767,7 +767,7 @@ const writePaymentPaid =
         ? null
         : {
             amount: NonNegativeInteger(
-              Math.max(0, payment.amount - payment.tipAmount) + chargedTipAmount
+              calculatePaymentBaseAmount(payment) + chargedTipAmount
             ),
             tipAmount: chargedTipAmount,
           }
