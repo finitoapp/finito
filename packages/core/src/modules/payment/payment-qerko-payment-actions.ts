@@ -82,6 +82,7 @@ import {
   qerkoPaymentAttemptByIdQuery,
   qerkoPaymentAttemptsByPaymentIdQuery,
 } from "./payment-queries.ts"
+import { calculatePaymentBaseAmount } from "./payment-tip-utils.ts"
 import { PaymentId } from "./payment-types.ts"
 
 /**
@@ -300,9 +301,7 @@ export const startQerkoPayment =
 
     const mismatch = checkQerkoPaymentStart({
       wire,
-      goodsAmount: NonNegativeInteger(
-        Math.max(0, payment.amount - payment.tipAmount)
-      ),
+      goodsAmount: calculatePaymentBaseAmount(payment),
       currency: payment.currency,
     })
     if (mismatch !== null) {
