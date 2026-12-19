@@ -219,14 +219,13 @@ function EditCatalogItemForm({ item }: { readonly item: CatalogItemRow }) {
   // Uniqueness can't be enforced (devices can assign the same code before
   // syncing), so this is a heads-up next to the field, not a validation error.
   const confirmOpen = useIsConfirmOpen()
-  // A scan saves the code like the camera does: the value is already confirmed.
-  useHardwareScanner({
-    enabled: !confirmOpen,
-    onScan: (code) => {
-      const parsed = z.safeDecode(optionalTextCodec, code)
-      if (parsed.success) void saveItem({ scanCode: parsed.data })
-    },
-  })
+  // A scanned code is already confirmed, so it saves at once.
+  const saveScanCode = (code: string) => {
+    const parsed = z.safeDecode(optionalTextCodec, code)
+    if (parsed.success) void saveItem({ scanCode: parsed.data })
+  }
+  // A scan saves the code like the camera does.
+  useHardwareScanner({ enabled: !confirmOpen, onScan: saveScanCode })
   const scanCodeCollisions = useMemo(
     () =>
       findCatalogItemsByScanCode(catalogItems, item.scanCode ?? "").filter(
@@ -464,8 +463,7 @@ function EditCatalogItemForm({ item }: { readonly item: CatalogItemRow }) {
           <ScanCodeScanner
             onScan={(rawValue) => {
               setScannerOpen(false)
-              const parsed = z.safeDecode(optionalTextCodec, rawValue)
-              if (parsed.success) void saveItem({ scanCode: parsed.data })
+              saveScanCode(rawValue)
             }}
           />
         ) : null}
