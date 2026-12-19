@@ -912,6 +912,14 @@ export const skPayment = {
     "Neuzavreté, zatiaľ nebola vykonaná žiadna uzávierka",
   "closing.export.title": "Export pre účtovníka",
   "closing.export.period": "Obdobie",
+  "closing.export.detail": "Podrobnosť",
+  "closing.export.detail.summary": "Súhrn po dňoch",
+  "closing.export.detail.records": "Jednotlivé záznamy",
+  "closing.export.detail.help": "Čo znamená podrobnosť",
+  "closing.export.detail.help.summary":
+    "Súhrn po dňoch – tržby každého dňa sčítané podľa druhu dokladu, spôsobu platby a sadzby DPH, na zaúčtovanie denných tržieb. Faktúry firmám a ich opravy sú na samostatných riadkoch, aby sa nezaúčtovali dvakrát.",
+  "closing.export.detail.help.records":
+    "Jednotlivé záznamy – každý doklad zvlášť, s odberateľom, DIČ a opravovaným dokladom. Použite ich na kontrolný výkaz.",
   "closing.export.period.lastMonth": "Minulý mesiac",
   "closing.export.period.thisMonth": "Tento mesiac",
   "closing.export.period.day": "Deň",

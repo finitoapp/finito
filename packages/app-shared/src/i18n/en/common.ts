@@ -100,6 +100,10 @@ export const enCommon = {
   "activity.salesExport.title": "Export sales",
   "activity.salesExport.sales": "Sales",
   "activity.salesExport.refunds": "Refunds",
+  "activity.salesExport.help.summary":
+    "Summary by day – each day's sales, extra payments and refunds summed by payment method and VAT rate. Handy for checking the till and matching card payouts.",
+  "activity.salesExport.help.records":
+    "Each record – every payment and every refund on its own, with the table, the time and the document number.",
   "activity.title": "Activity",
   "activity.transactions.railTitle": "Where money comes in",
   "activity.transactions.allAccounts": "All accounts",

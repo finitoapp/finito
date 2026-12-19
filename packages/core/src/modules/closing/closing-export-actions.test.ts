@@ -81,7 +81,9 @@ describe("loadAccountantExport", () => {
     const undocumented = await createTestPayment(context, { amount: 6_500 })
     await settleInCash(context, undocumented)
 
-    const result = await run(loadAccountantExport(june))
+    const result = await run(
+      loadAccountantExport({ ...june, detail: "records" })
+    )
     if (!result.ok) throw new Error(result.error.type)
     expect(result.value.documentCount).toBe(2)
     expect(
@@ -152,7 +154,9 @@ describe("loadAccountantExport", () => {
     await run.ok(deleteBusinessActivity(bar))
 
     const documentsFile = async () => {
-      const result = await run(loadAccountantExport(june))
+      const result = await run(
+        loadAccountantExport({ ...june, detail: "records" })
+      )
       if (!result.ok) throw new Error(result.error.type)
       return result.value.content
     }
@@ -248,7 +252,9 @@ describe("loadAccountantExport", () => {
     )
     await run.ok(issueCorrectiveDocument(restBack))
 
-    const result = await run(loadAccountantExport(june))
+    const result = await run(
+      loadAccountantExport({ ...june, detail: "records" })
+    )
     if (!result.ok) throw new Error(result.error.type)
     const csv = result.value.content
     expect(
@@ -274,7 +280,9 @@ describe("loadAccountantExport", () => {
       deviceId: context.deviceId,
     })
 
-    expect(await run(loadAccountantExport(june))).toEqual({
+    expect(
+      await run(loadAccountantExport({ ...june, detail: "records" }))
+    ).toEqual({
       ok: false,
       error: { type: "NotCzechBusiness", country: null },
     })
@@ -285,10 +293,12 @@ describe("loadAccountantExport", () => {
  * From the test clock's June, where refunds and payment numbers fall, to
  * after now, where Evolu dates a payment's `createdAt`.
  */
-const salesPeriod = () => ({
-  from: june.from,
-  to: TimestampMs(Date.now() + 24 * 60 * minute),
-})
+const salesPeriod = () =>
+  ({
+    from: june.from,
+    to: TimestampMs(Date.now() + 24 * 60 * minute),
+    detail: "records",
+  }) as const
 
 describe("loadSalesExport", () => {
   test("lists the paid sales by rate and their refunds below zero, a sale without a document too, and no unpaid payment", async () => {
@@ -331,7 +341,7 @@ describe("loadSalesExport", () => {
       table(result.value.content).map((row) => [
         row["Číslo platby"],
         row.Druh,
-        row["Sazba DPH"],
+        row["Název sazby"],
         row["Celkem za sazbu"],
         row["Celkem platby"],
         row["Způsob platby"],
@@ -359,6 +369,59 @@ describe("loadSalesExport", () => {
       ["260605-A-2", "prodej", "bez sazby", "65,00", "65,00", "hotovost", ""],
     ])
     expect(result.value.content).not.toContain("Činnost")
+  })
+
+  test("sums the sales of a day by kind and way of payment, refunds apart, counting the payments (closing/0017)", async () => {
+    await using context = await createEetTestContext()
+    await using device = await createTestDeviceAccountDep()
+    const deps: ClosingDeps = {
+      ...context.deps,
+      ...device.deviceAccount,
+      deviceId: context.deviceId,
+      evoluOwner: context.deps.evolu.appOwner,
+    }
+    await using run = testCreateRun(deps)
+    await issueDocuments(run, { vatPayer: false })
+
+    const sale = await createTestPayment(context, { amount: 25_000 })
+    await settleInCash(context, sale)
+    context.clock.advance(minute)
+    const refundId = await run.orThrow(
+      refundPayment({
+        paymentId: sale,
+        method: "cashRegister",
+        deviceId: context.deviceId,
+        amount: NonNegativeInteger(5_000),
+      })
+    )
+    expect(refundId).toBeDefined()
+    context.clock.advance(minute)
+    const another = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, another)
+
+    const result = await run(
+      loadSalesExport({ ...salesPeriod(), detail: "summary" })
+    )
+    if (!result.ok) throw new Error("Expected the sales export.")
+    expect(result.value.saleCount).toBe(2)
+    // A sale's day is its row's createdAt, which Evolu stamps by the real
+    // clock, a refund's the test clock's: compare the rows apart from it.
+    const rows = table(result.value.content)
+    expect(rows).toHaveLength(2)
+    expect(
+      rows.map((row) => [
+        row.Druh,
+        row["Způsob platby"],
+        row["Počet plateb"],
+        row["Bez DPH"],
+        row.Celkem,
+      ])
+    ).toEqual(
+      expect.arrayContaining([
+        ["prodej", "hotovost", "2", "315,00", "315,00"],
+        ["vrácení", "hotovost", "1", "-50,00", "-50,00"],
+      ])
+    )
   })
 
   test("splits each sale and refund by business activity while the switch is on, money back with no goods by what the payment sold", async () => {
@@ -444,15 +507,23 @@ describe("loadSalesExport", () => {
 })
 
 describe("salesExportFileName", () => {
-  test("names the first and the last day of the period", () => {
-    expect(salesExportFileName(june)).toBe("prodeje-2026-06-01_2026-06-30.csv")
+  test("names the first and the last day of the period, and a summary as such", () => {
+    expect(salesExportFileName({ ...june, detail: "records" })).toBe(
+      "prodeje-2026-06-01_2026-06-30.csv"
+    )
+    expect(salesExportFileName({ ...june, detail: "summary" })).toBe(
+      "prodeje-souhrn-2026-06-01_2026-06-30.csv"
+    )
   })
 })
 
 describe("accountantExportFileName", () => {
-  test("names the first and the last day of the period", () => {
-    expect(accountantExportFileName(june)).toBe(
+  test("names the first and the last day of the period, and a summary as such", () => {
+    expect(accountantExportFileName({ ...june, detail: "records" })).toBe(
       "doklady-2026-06-01_2026-06-30.csv"
+    )
+    expect(accountantExportFileName({ ...june, detail: "summary" })).toBe(
+      "doklady-souhrn-2026-06-01_2026-06-30.csv"
     )
   })
 })

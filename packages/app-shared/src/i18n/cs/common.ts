@@ -101,6 +101,10 @@ export const csCommon = {
   "activity.salesExport.title": "Export prodejů",
   "activity.salesExport.sales": "Prodeje",
   "activity.salesExport.refunds": "Vrácení",
+  "activity.salesExport.help.summary":
+    "Souhrn po dnech – prodeje, dodatečné platby a vrácení každého dne sečtené podle způsobu platby a sazby DPH. Hodí se na kontrolu pokladny a párování plateb kartou.",
+  "activity.salesExport.help.records":
+    "Jednotlivé záznamy – každá platba a každé vrácení zvlášť, se stolem, časem a číslem dokladu.",
   "activity.title": "Aktivita",
   "activity.transactions.railTitle": "Kam peníze chodí",
   "activity.transactions.allAccounts": "Všechny účty",

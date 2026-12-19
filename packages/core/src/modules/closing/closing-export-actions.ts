@@ -20,6 +20,7 @@ import { refundCorrectionsOf } from "./closing-actions.ts"
 import {
   type ActivityLine,
   type DocumentBusinessActivities,
+  type ExportDetail,
   type ExportedDocument,
   type ExportedSale,
   formatDocumentsCsv,
@@ -97,18 +98,23 @@ const toDocumentBusinessActivities = (
   }
 }
 
+/** A period of whole Prague days and how much an export lists of it (closing/0017). */
+export interface ExportRequest {
+  readonly from: TimestampMs
+  readonly to: TimestampMs
+  readonly detail: ExportDetail
+}
+
 /**
- * The documents issued in `[from, to)` as `doklady.csv` (closing/0013), a
- * Czech business's only.
+ * The documents issued in `[from, to)` as `doklady.csv` (closing/0014),
+ * summed by day or by records (closing/0017), a Czech business's only.
  */
 export const loadAccountantExport =
   ({
     from,
     to,
-  }: {
-    readonly from: TimestampMs
-    readonly to: TimestampMs
-  }): Task<AccountantExport, NotCzechBusinessError, EvoluDep> =>
+    detail,
+  }: ExportRequest): Task<AccountantExport, NotCzechBusinessError, EvoluDep> =>
   async (run) => {
     const { evolu } = run.deps
     const account = await run.ok(loadAccountDocumentFacts())
@@ -162,20 +168,26 @@ export const loadAccountantExport =
               businessActivityNames,
               documentActivities
             )
-          : null
+          : null,
+        detail
       ),
       documentCount: documents.length,
     })
   }
 
-/** `doklady-2026-12-01_2026-12-31.csv`: the first and the last Prague day of `[from, to)`. */
-export const accountantExportFileName = ({
-  from,
-  to,
-}: {
-  readonly from: TimestampMs
-  readonly to: TimestampMs
-}): string => `doklady-${csvDay(from)}_${csvDay(to - 1)}.csv`
+const exportFileName = (
+  name: string,
+  { from, to, detail }: ExportRequest
+): string =>
+  `${name}${detail === "summary" ? "-souhrn" : ""}-${csvDay(from)}_${csvDay(to - 1)}.csv`
+
+/**
+ * `doklady-souhrn-2026-12-01_2026-12-31.csv` summed, `doklady-…` by records
+ * (closing/0017), so the two are never mistaken for each other: the first
+ * and the last Prague day of `[from, to)`.
+ */
+export const accountantExportFileName = (request: ExportRequest): string =>
+  exportFileName("doklady", request)
 
 export interface SalesExport {
   /** `prodeje.csv`. */
@@ -194,20 +206,14 @@ interface WeighedLine {
 /**
  * The paid sales of `[from, to)` by the day they were created, their extra
  * money, and the refunds of paid sales by the day they were paid out, as
- * `prodeje.csv` (closing/0015). Each is the movement a closing would book
+ * `prodeje.csv` (closing/0015), summed by day or by records (closing/0017). Each is the movement a closing would book
  * (`paymentMovements`, `refundMovement`), whether a closing took it or not:
  * its VAT from its document, or from its lines without one. A payment whose
  * money did not cover it, or that was canceled, is no sale, and neither are
  * its refunds. Any business's.
  */
 export const loadSalesExport =
-  ({
-    from,
-    to,
-  }: {
-    readonly from: TimestampMs
-    readonly to: TimestampMs
-  }): Task<SalesExport, never, EvoluDep> =>
+  ({ from, to, detail }: ExportRequest): Task<SalesExport, never, EvoluDep> =>
   async (run) => {
     const { evolu } = run.deps
     const account = await run.ok(loadAccountDocumentFacts())
@@ -350,17 +356,12 @@ export const loadSalesExport =
     )
 
     return ok({
-      content: formatSalesCsv(rows, defaultName),
+      content: formatSalesCsv(rows, defaultName, detail),
       saleCount: sales.filter(({ kind }) => kind === "sale").length,
       refundCount: returned.length,
     })
   }
 
-/** `prodeje-2026-12-01_2026-12-31.csv`: the first and the last Prague day of `[from, to)`. */
-export const salesExportFileName = ({
-  from,
-  to,
-}: {
-  readonly from: TimestampMs
-  readonly to: TimestampMs
-}): string => `prodeje-${csvDay(from)}_${csvDay(to - 1)}.csv`
+/** `prodeje-souhrn-2026-12-01_2026-12-31.csv` summed, `prodeje-…` by records (closing/0017). */
+export const salesExportFileName = (request: ExportRequest): string =>
+  exportFileName("prodeje", request)

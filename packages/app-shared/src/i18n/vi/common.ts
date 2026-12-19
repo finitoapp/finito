@@ -101,6 +101,10 @@ export const viCommon = {
   "activity.salesExport.title": "Xuất đơn bán",
   "activity.salesExport.sales": "Đơn bán",
   "activity.salesExport.refunds": "Hoàn tiền",
+  "activity.salesExport.help.summary":
+    "Tổng hợp theo ngày – doanh số, khoản thanh toán bổ sung và hoàn tiền mỗi ngày được cộng theo phương thức thanh toán và thuế suất VAT. Tiện để kiểm tra két tiền và đối chiếu các khoản thanh toán thẻ.",
+  "activity.salesExport.help.records":
+    "Từng bản ghi – mỗi khoản thanh toán và mỗi lần hoàn tiền riêng, kèm bàn, thời gian và số chứng từ.",
   "activity.title": "Hoạt động",
   "activity.transactions.railTitle": "Tiền về đâu",
   "activity.transactions.allAccounts": "Tất cả tài khoản",

@@ -91,7 +91,7 @@ bitcoin, and Finito keeps no rate of its own besides each payment's quote.
 
 - `packages/core/src/modules/closing/closing-export-actions.test.ts > loadAccountantExport > gives the five files of the closings, movements, documents and bitcoin of the period`
 - `packages/core/src/modules/closing/closing-export-actions.test.ts > loadAccountantExport > refuses a business that is not Czech`
-- `packages/core/src/modules/closing/closing-export-actions.test.ts > accountantExportFileName > names the first and the last day of the period`
+- `packages/core/src/modules/closing/closing-export-actions.test.ts > accountantExportFileName > names the first and the last day of the period, and a summary as such`
 - `packages/core/src/modules/closing/closing-csv.test.ts > formatClosingsCsv > writes a row per closing with its totals, tips, refunds, cash, the owner's deposit and the held back`
 - `packages/core/src/modules/closing/closing-csv.test.ts > formatClosingSummaryCsv > books each closing, day, kind, method and rate signed, with tips, rounding and the owner's deposit outside the base`
 - `packages/core/src/modules/closing/closing-csv.test.ts > formatClosingSummaryCsv > books an unconfirmed deposit as owed by the owner, not as cash`
