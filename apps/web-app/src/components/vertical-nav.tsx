@@ -1,7 +1,6 @@
 import { Link, type LinkProps } from "@tanstack/react-router"
 import { ChevronRight } from "lucide-react"
 import type React from "react"
-import type { ComponentProps } from "react"
 import { cn } from "@/lib/utils.ts"
 
 export type NavLinkTo = LinkProps["to"]
@@ -30,7 +29,7 @@ type NavItemTarget =
   /** A read-only row: no hover, no focus stop, nothing to activate. */
   | { readonly kind: "static" }
 
-type NavItem = NavItemTarget & {
+export type VerticalNavItem = NavItemTarget & {
   /** Stable identity for list reconciliation; falls back to array index when omitted. */
   readonly id?: string
   readonly label: React.ReactNode
@@ -41,15 +40,11 @@ type NavItem = NavItemTarget & {
 }
 
 interface VerticalNavProps {
-  readonly items: ReadonlyArray<NavItem>
+  readonly items: ReadonlyArray<VerticalNavItem>
   readonly empty?: React.ReactNode
   readonly title?: string
   readonly className?: string
 }
-
-export type VerticalNavItem = ComponentProps<
-  typeof VerticalNav
->["items"][number]
 
 export function VerticalNav({
   items,
@@ -80,7 +75,7 @@ export function VerticalNav({
  * (the refunds on the payment detail), where the nav's own shell would be a
  * card in a card.
  */
-export function VerticalNavRow({ item }: { readonly item: NavItem }) {
+export function VerticalNavRow({ item }: { readonly item: VerticalNavItem }) {
   const layoutClassName =
     "text-left flex w-full items-center gap-3 px-3 py-2 text-sm font-medium"
 
@@ -126,7 +121,7 @@ export function VerticalNavRow({ item }: { readonly item: NavItem }) {
   }
 }
 
-function NavItemContent({ item }: { item: NavItem }) {
+function NavItemContent({ item }: { item: VerticalNavItem }) {
   return (
     <div className={"p-1 flex w-full items-center"}>
       {/* The label shrinks (min-w-0) so a long label truncates instead of
