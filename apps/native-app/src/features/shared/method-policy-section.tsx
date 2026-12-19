@@ -15,29 +15,30 @@ import Banknote from "lucide-react-native/icons/banknote"
 import Bitcoin from "lucide-react-native/icons/bitcoin"
 import CreditCard from "lucide-react-native/icons/credit-card"
 import Landmark from "lucide-react-native/icons/landmark"
-import type { ReactNode } from "react"
+import { type ReactNode, useState } from "react"
 import { Text, XStack, YStack } from "tamagui"
 import { QerkoIcon } from "../../components/qerko-icon.tsx"
 import { Section } from "../../components/section.tsx"
 import { Card, CardContent } from "../../components/ui/card.tsx"
 import {
-  Collapsible,
-  CollapsibleChevron,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "../../components/ui/collapsible.tsx"
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldLabel,
+  FieldTitle,
+} from "../../components/ui/field.tsx"
 import { Icon } from "../../components/ui/icon.tsx"
-import { Separator } from "../../components/ui/separator.tsx"
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from "../../components/ui/toggle-group.tsx"
+import { RadioGroup, RadioGroupItem } from "../../components/ui/radio-group.tsx"
 import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useInlineChoice } from "../../hooks/use-inline-choice.ts"
 import { useRunToast } from "../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
-import { fontSize, fontWeight } from "../../theme/tokens.ts"
-import { methodPolicyView } from "./method-policy-view.ts"
+import { control, fontSize, fontWeight } from "../../theme/tokens.ts"
+import {
+  methodPolicyView,
+  type PolicyChoice,
+  policyChoice,
+} from "./method-policy-view.ts"
 
 const groupIcons = {
   cash: Banknote,
@@ -62,7 +63,24 @@ const policyKeys = {
   never: "settings.methodPolicy.never",
 } satisfies Record<MethodPolicy, TranslationKey>
 
+/** What each choice card says it does, for documents and for EET. */
+const descriptionKeys = {
+  document: {
+    always: "settings.documentPolicy.alwaysDescription",
+    ask: "settings.documentPolicy.askDescription",
+    never: "settings.documentPolicy.neverDescription",
+  },
+  eet: {
+    always: "settings.eetPolicy.alwaysDescription",
+    ask: "settings.eetPolicy.askDescription",
+    never: "settings.eetPolicy.neverDescription",
+  },
+} satisfies Record<MethodPolicySubject, Record<MethodPolicy, TranslationKey>>
+
 const policies = ["always", "ask", "never"] as const
+
+/** The width of a matrix column, its radio centered in it. */
+const columnWidth = 56
 
 /** Each group's current document or EET policy (tax-document/0027). */
 export function useCurrentMethodPolicies(
@@ -74,11 +92,14 @@ export function useCurrentMethodPolicies(
 }
 
 /**
- * A policy chosen per payment-method group (settings/0012): one row for
- * every method, which reads "varies" while the groups differ, and behind
- * "Set per payment method" a row per group, an unset one reading "Ask (not
- * chosen yet)". A pick is saved at once. A group in `blocked` is disabled,
- * with the node under its row saying why.
+ * A policy chosen for every payment method at once, or per method
+ * (settings/0013): four choice cards, Always / Ask / Never for all methods
+ * and "By payment method". The fourth is selected while the groups differ
+ * or once picked, and opens a matrix under it, a row per group and a column
+ * per policy. A policy for all is saved at once and closes the matrix;
+ * picking the fourth saves nothing until a row changes. With no policy yet
+ * no card is selected. A group in `blocked` has its row disabled, with the
+ * node under it saying why.
  */
 export function MethodPolicySection({
   title,
@@ -92,90 +113,125 @@ export function MethodPolicySection({
   readonly blocked?: Partial<Record<MethodGroup, ReactNode>>
 }) {
   const { t } = useTranslation()
+  const runToast = useRunToast()
   const view = methodPolicyView(useCurrentMethodPolicies(subject))
+  const [perMethodPicked, setPerMethodPicked] = useState(false)
+  const all = useInlineChoice<MethodPolicy | null>(view.all, (next) =>
+    runToast(async (run) => {
+      if (next === null) return undefined
+      await run.ok(saveMethodPolicy({ subject, group: "all", policy: next }))
+    })
+  )
+  const selected = all.saving ? all.value : policyChoice(view, perMethodPicked)
+
+  const pick = (next: PolicyChoice) => {
+    if (next === "perMethod") {
+      setPerMethodPicked(true)
+      return
+    }
+    setPerMethodPicked(false)
+    void all.choose(next)
+  }
 
   return (
     <Section title={title} footnote={footnote}>
-      <Card>
-        <CardContent>
-          <YStack gap={16}>
-            <PolicyRow
-              label={t("settings.methodPolicy.allMethods")}
-              note={
-                view.allState === "mixed" ? (
-                  <Note>{t("settings.methodPolicy.mixed")}</Note>
-                ) : view.allState === "unset" ? (
-                  <UnsetNote />
-                ) : null
-              }
-              group="all"
-              policy={view.all}
-              subject={subject}
-            />
-            <Separator />
-            <Collapsible defaultOpen={view.allState === "mixed"}>
-              <CollapsibleTrigger>
-                <XStack items="center" gap={8}>
+      {selected === null ? <UnsetNote /> : null}
+      <RadioGroup<PolicyChoice>
+        value={selected}
+        disabled={all.saving}
+        aria-label={title}
+        onValueChange={pick}
+      >
+        {policies.map((policy) => (
+          <ChoiceCard
+            key={policy}
+            value={policy}
+            title={t(policyKeys[policy])}
+            description={t(descriptionKeys[subject][policy])}
+          />
+        ))}
+        <ChoiceCard
+          value="perMethod"
+          title={t("settings.methodPolicy.perMethod")}
+          description={t("settings.methodPolicy.perMethodDescription")}
+        />
+      </RadioGroup>
+      {selected === "perMethod" ? (
+        <Card>
+          <CardContent>
+            <YStack gap={4}>
+              <XStack items="center">
+                <YStack flex={1} />
+                {policies.map((policy) => (
                   <Text
-                    flex={1}
-                    fontSize={fontSize.sm}
-                    lineHeight={fontSize.sm}
+                    key={policy}
+                    w={columnWidth}
+                    text="center"
+                    fontSize={fontSize.xs}
+                    lineHeight={fontSize.xs}
                     fontWeight={fontWeight.semibold}
+                    color="muted-foreground"
                   >
-                    {t("settings.methodPolicy.perMethod")}
+                    {t(policyKeys[policy])}
                   </Text>
-                  <CollapsibleChevron size={18} color="muted-foreground" />
-                </XStack>
-              </CollapsibleTrigger>
-              <CollapsibleContent>
-                <YStack gap={16} pt={16}>
-                  {view.groups.map(({ group, policy }) => (
-                    <YStack key={group} gap={8}>
-                      <PolicyRow
-                        icon={groupIcons[group]}
-                        label={t(groupLabelKeys[group])}
-                        note={
-                          policy === null && blocked[group] === undefined ? (
-                            <UnsetNote />
-                          ) : null
-                        }
-                        group={group}
-                        policy={policy}
-                        subject={subject}
-                        disabled={blocked[group] !== undefined}
-                      />
-                      {blocked[group]}
-                    </YStack>
-                  ))}
+                ))}
+              </XStack>
+              {view.groups.map(({ group, policy }) => (
+                <YStack key={group} gap={4}>
+                  <GroupRow
+                    group={group}
+                    policy={policy}
+                    subject={subject}
+                    disabled={blocked[group] !== undefined}
+                  />
+                  {blocked[group]}
                 </YStack>
-              </CollapsibleContent>
-            </Collapsible>
-          </YStack>
-        </CardContent>
-      </Card>
+              ))}
+            </YStack>
+          </CardContent>
+        </Card>
+      ) : null}
     </Section>
   )
 }
 
-function PolicyRow({
-  icon,
-  label,
-  note,
+function ChoiceCard({
+  value,
+  title,
+  description,
+}: {
+  readonly value: PolicyChoice
+  readonly title: string
+  readonly description: string
+}) {
+  return (
+    <FieldLabel>
+      <Field orientation="horizontal" gap={12}>
+        <RadioGroupItem value={value} />
+        <FieldContent>
+          <FieldTitle>{title}</FieldTitle>
+          <FieldDescription>{description}</FieldDescription>
+        </FieldContent>
+      </Field>
+    </FieldLabel>
+  )
+}
+
+/** One group's row of the matrix: its name and a radio per policy. */
+function GroupRow({
   group,
   policy,
   subject,
-  disabled = false,
+  disabled,
 }: {
-  readonly icon?: LucideIcon
-  readonly label: string
-  readonly note: ReactNode
-  readonly group: MethodGroup | "all"
+  readonly group: MethodGroup
   readonly policy: MethodPolicy | null
   readonly subject: MethodPolicySubject
-  readonly disabled?: boolean
+  readonly disabled: boolean
 }) {
   const { t } = useTranslation()
   const runToast = useRunToast()
+  const label = t(groupLabelKeys[group])
   const choice = useInlineChoice<MethodPolicy | null>(policy, (next) =>
     runToast(async (run) => {
       if (next === null) return undefined
@@ -184,26 +240,21 @@ function PolicyRow({
   )
 
   return (
-    <YStack gap={8}>
-      <XStack items="center" gap={8}>
-        {icon === undefined ? null : (
-          <Icon icon={icon} size={16} color="muted-foreground" />
-        )}
+    <XStack items="center" minH={control.lg} gap={8}>
+      <Icon icon={groupIcons[group]} size={16} color="muted-foreground" />
+      <YStack flex={1} gap={2}>
         <Text
-          flex={1}
           fontSize={fontSize.sm}
           lineHeight={fontSize.sm}
           fontWeight={fontWeight.semibold}
         >
           {label}
         </Text>
-        {note}
-      </XStack>
-      <ToggleGroup<MethodPolicy>
+        {choice.value === null && !disabled ? <UnsetNote /> : null}
+      </YStack>
+      <RadioGroup<MethodPolicy>
         value={choice.value}
-        variant="outline"
-        spacing={0}
-        columns={3}
+        orientation="horizontal"
         disabled={disabled || choice.saving}
         aria-label={label}
         onValueChange={(next) => {
@@ -211,24 +262,15 @@ function PolicyRow({
         }}
       >
         {policies.map((each) => (
-          <ToggleGroupItem key={each} value={each}>
-            {t(policyKeys[each])}
-          </ToggleGroupItem>
+          <XStack key={each} w={columnWidth} justify="center">
+            <RadioGroupItem
+              value={each}
+              aria-label={`${label}: ${t(policyKeys[each])}`}
+            />
+          </XStack>
         ))}
-      </ToggleGroup>
-    </YStack>
-  )
-}
-
-function Note({ children }: { readonly children: string }) {
-  return (
-    <Text
-      fontSize={fontSize.xs}
-      lineHeight={fontSize.xs}
-      color="muted-foreground"
-    >
-      {children}
-    </Text>
+      </RadioGroup>
+    </XStack>
   )
 }
 

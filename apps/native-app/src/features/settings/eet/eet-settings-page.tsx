@@ -645,7 +645,7 @@ function StatusAlert({
 }
 
 /**
- * Which payments are reported, per payment-method group (settings/0012),
+ * Which payments are reported, per payment-method group (settings/0013),
  * and what the combination with documents leaves idle, warned of rather
  * than refused (eet/0021): reporting while documents are off, and the
  * groups whose payments get no document by themselves, disabled with the

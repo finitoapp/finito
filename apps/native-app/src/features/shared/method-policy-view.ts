@@ -11,7 +11,7 @@ export interface MethodPolicyView {
   readonly all: MethodPolicy | null
   /** `unset` while no group has a policy, `mixed` while the groups differ. */
   readonly allState: "same" | "mixed" | "unset"
-  /** Each group's policy, `null` while unset (it asks, settings/0012). */
+  /** Each group's policy, `null` while unset (it asks, settings/0013). */
   readonly groups: ReadonlyArray<{
     readonly group: MethodGroup
     readonly policy: MethodPolicy | null
@@ -36,6 +36,20 @@ export const methodPolicyView = (
     }
   return { all: null, allState: "mixed", groups }
 }
+
+/** What the policy's choice cards select: one policy for all, or per method. */
+export type PolicyChoice = MethodPolicy | "perMethod"
+
+/**
+ * The choice card selected (settings/0013): "per payment method" while the
+ * groups differ or the merchant picked it, else the one policy every group
+ * has, and none while no group has one.
+ */
+export const policyChoice = (
+  view: MethodPolicyView,
+  perMethodPicked: boolean
+): PolicyChoice | null =>
+  perMethodPicked || view.allState === "mixed" ? "perMethod" : view.all
 
 /**
  * The EET screen's warnings (eet/0021): whether documents being off makes

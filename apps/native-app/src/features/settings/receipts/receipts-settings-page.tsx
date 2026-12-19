@@ -85,7 +85,7 @@ const collapsedLines = 18
  * The state of the documents, with a button that switches them on (the
  * setup wizard while the identity is incomplete), and EET's warning while
  * it reports with documents off (eet/0021); which payments get a document,
- * per payment-method group (settings/0012); the next receipt as it
+ * per payment-method group (settings/0013); the next receipt as it
  * prints, collapsed; a row for each part of the paper (the logo, the
  * premises, the footer and the number), each opening its own screen; this
  * device's printer; and, while documents are on, switching them off after

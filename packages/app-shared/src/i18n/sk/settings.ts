@@ -1359,18 +1359,29 @@ export const skSettings = {
   "settings.methodPolicy.always": "Vždy",
   "settings.methodPolicy.ask": "Opýtať sa",
   "settings.methodPolicy.never": "Nikdy",
-  "settings.methodPolicy.allMethods": "Všetky metódy",
-  "settings.methodPolicy.mixed": "Rôzne podľa metódy",
   "settings.methodPolicy.unset": "Opýtať sa (zatiaľ nezvolené)",
-  "settings.methodPolicy.perMethod": "Nastaviť zvlášť pre každú metódu",
+  "settings.methodPolicy.perMethod": "Podľa spôsobu platby",
+  "settings.methodPolicy.perMethodDescription":
+    "Každý spôsob platby nastavíte zvlášť.",
   "settings.documentPolicy.title": "Vystaviť doklad",
+  "settings.documentPolicy.alwaysDescription":
+    "Doklad sa vystaví sám hneď po zaplatení.",
+  "settings.documentPolicy.askDescription":
+    "Po zaplatení sa obsluha opýta, či platba dostane doklad.",
+  "settings.documentPolicy.neverDescription":
+    "Sám sa nevystaví. Ručne ho vystavíte v detaile platby.",
   "settings.documentPolicy.footnote":
-    "Opýtať sa: po zaplatení sa obsluha opýta, či platba dostane doklad. Nikdy: platba doklad sama nedostane, vystaviť ho možno ručne v detaile platby. Vždy platí pre platby zaplatené od uloženia, staršie platby sa samy nevystavia.",
+    "Platí pre platby zaplatené od uloženia, staršie platby sa samy nevystavia.",
   "settings.documentPolicy.nextTime":
     "Pri nezvolenej metóde sa po prvej odpovedi opýtame, čo robiť nabudúce.",
   "settings.eetPolicy.title": "Evidovať v EET",
+  "settings.eetPolicy.alwaysDescription":
+    "Platba s dokladom sa sama zaeviduje.",
+  "settings.eetPolicy.askDescription":
+    "Po zaplatení sa obsluha opýta spolu s dokladom.",
+  "settings.eetPolicy.neverDescription": "Platba sa v EET nezaeviduje.",
   "settings.eetPolicy.footnote":
-    "EET eviduje len platby, ktoré dostanú daňový doklad. Opýtať sa: po zaplatení sa obsluha opýta spolu s dokladom.",
+    "EET eviduje len platby, ktoré dostanú daňový doklad.",
   "settings.eetPolicy.documentNever":
     "Tieto platby nedostávajú doklad samy, EET eviduje len ručne vystavené.",
   "settings.eetPolicy.changeInReceipts": "Zmeniť v Účtenkách",

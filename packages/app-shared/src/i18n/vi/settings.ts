@@ -1406,18 +1406,30 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.methodPolicy.always": "Luôn luôn",
   "settings.methodPolicy.ask": "Hỏi",
   "settings.methodPolicy.never": "Không bao giờ",
-  "settings.methodPolicy.allMethods": "Tất cả phương thức",
-  "settings.methodPolicy.mixed": "Khác nhau theo phương thức",
   "settings.methodPolicy.unset": "Hỏi (chưa chọn)",
-  "settings.methodPolicy.perMethod": "Đặt riêng cho từng phương thức",
+  "settings.methodPolicy.perMethod": "Theo phương thức thanh toán",
+  "settings.methodPolicy.perMethodDescription":
+    "Đặt riêng cho từng phương thức thanh toán.",
   "settings.documentPolicy.title": "Xuất chứng từ",
+  "settings.documentPolicy.alwaysDescription":
+    "Chứng từ tự xuất ngay sau khi thanh toán.",
+  "settings.documentPolicy.askDescription":
+    "Sau khi thanh toán, nhân viên được hỏi khoản thanh toán có nhận chứng từ không.",
+  "settings.documentPolicy.neverDescription":
+    "Không tự xuất; có thể xuất thủ công trong chi tiết thanh toán.",
   "settings.documentPolicy.footnote":
-    "Hỏi: sau khi thanh toán, nhân viên được hỏi khoản thanh toán có nhận chứng từ không. Không bao giờ: khoản thanh toán không tự nhận chứng từ; có thể xuất thủ công trong chi tiết thanh toán. Luôn luôn áp dụng cho các khoản thanh toán từ lúc lưu; các khoản trước đó không tự nhận chứng từ.",
+    "Áp dụng cho các khoản thanh toán từ lúc lưu; các khoản trước đó không tự nhận chứng từ.",
   "settings.documentPolicy.nextTime":
     "Với phương thức chưa chọn, sau câu trả lời đầu tiên ứng dụng sẽ hỏi lần sau làm gì.",
   "settings.eetPolicy.title": "Khai báo EET",
+  "settings.eetPolicy.alwaysDescription":
+    "Khoản thanh toán có chứng từ tự được khai báo.",
+  "settings.eetPolicy.askDescription":
+    "Sau khi thanh toán, nhân viên được hỏi cùng với chứng từ.",
+  "settings.eetPolicy.neverDescription":
+    "Khoản thanh toán không được khai báo EET.",
   "settings.eetPolicy.footnote":
-    "EET chỉ khai báo các khoản thanh toán nhận chứng từ thuế. Hỏi: sau khi thanh toán, nhân viên được hỏi cùng với chứng từ.",
+    "EET chỉ khai báo các khoản thanh toán nhận chứng từ thuế.",
   "settings.eetPolicy.documentNever":
     "Các khoản thanh toán này không tự nhận chứng từ, nên EET chỉ khai báo những chứng từ được xuất thủ công.",
   "settings.eetPolicy.changeInReceipts": "Đổi trong Biên lai",

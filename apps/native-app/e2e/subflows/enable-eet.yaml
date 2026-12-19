@@ -1,7 +1,7 @@
 # web's enableEetWithGeneratedCertificate on Finito's EET page (eet/0025):
 # establishment 24 typed in its row, the generated certificate (the e2e
 # picker hands over CZ1234567890.p12), every payment reported
-# (settings/0012), and the switch, which turns reporting on at once and then
+# (settings/0013), and the switch, which turns reporting on at once and then
 # sends the verification to production (eet/0026); then waits for the
 # settings list to say it is on. From any screen of a seeded app.
 appId: ${APP_ID}
