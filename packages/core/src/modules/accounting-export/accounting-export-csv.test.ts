@@ -17,6 +17,7 @@ import {
 import {
   daySummaryColumns,
   summarizeByDay,
+  summarizeMonth,
 } from "./accounting-export-day-summary.ts"
 
 /** The rows of a CSV whose fields hold no `;`, by header. */
@@ -1230,5 +1231,69 @@ describe("summarizeByDay (closing/0020)", () => {
         [{ method: "card", total: 0 }],
       ],
     ])
+  })
+
+  test("sums the month to the export's summary of its days of supply, each currency apart, the days before it apart (closing/0022)", () => {
+    const csv = table(
+      formatDocumentsCsv(documents, null, "summary", accountRates)
+    )
+    const { month, earlier } = summarizeMonth(
+      summarizeByDay(
+        summarizeDocuments(documents, null).map(describeSummaryRow),
+        "2026-06-01"
+      )
+    )
+    const csvSums = (rows: ReadonlyArray<Record<string, string>>) => {
+      const csvSum = (column: string) =>
+        rows.reduce((total, row) => total + minor(row[column] ?? ""), 0)
+      return {
+        base21: csvSum("Základ 21 %"),
+        tax21: csvSum("DPH 21 %"),
+        base12: csvSum("Základ 12 %"),
+        tax12: csvSum("DPH 12 %"),
+        exempt: csvSum("Osvobozeno"),
+        outside: csvSum("Bez DPH"),
+        tip: csvSum("Spropitné"),
+        rounding: csvSum("Zaokrouhlení"),
+        overpayment: csvSum("Přeplatek"),
+        total: csvSum("Celkem"),
+        count: csvSum("Počet dokladů") / 100,
+      }
+    }
+    const periodOf = ({ sums, documentCount }: (typeof month)[number]) => ({
+      base21: sums.rates.get(2100)?.base ?? 0,
+      tax21: sums.rates.get(2100)?.tax ?? 0,
+      base12: sums.rates.get(1200)?.base ?? 0,
+      tax12: sums.rates.get(1200)?.tax ?? 0,
+      exempt: sums.rates.get(0)?.total ?? 0,
+      outside: sums.rates.get(null)?.total ?? 0,
+      tip: sums.tip,
+      rounding: sums.rounding,
+      overpayment: sums.overpayment,
+      total: sums.total,
+      count: documentCount,
+    })
+
+    expect(month.map(({ currency }) => currency).toSorted()).toEqual([
+      "CZK",
+      "EUR",
+    ])
+    for (const period of month)
+      expect(periodOf(period)).toEqual(
+        csvSums(
+          csv.filter(
+            (row) =>
+              (row["Den plnění"] ?? "") >= "2026-06-01" &&
+              row.Měna === period.currency
+          )
+        )
+      )
+    expect(earlier.map(periodOf)).toEqual([
+      csvSums(csv.filter((row) => (row["Den plnění"] ?? "") < "2026-06-01")),
+    ])
+    for (const { sums, byMethod } of [...month, ...earlier])
+      expect(byMethod.reduce((total, part) => total + part.total, 0)).toBe(
+        sums.total
+      )
   })
 })

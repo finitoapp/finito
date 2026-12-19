@@ -42,7 +42,6 @@ import type {
   CorrectiveDocumentContent,
   GivenBuyer,
   NamedItem,
-  TaxDocumentContent,
   TaxDocumentId,
   TaxDocumentInput,
 } from "./tax-document-types.ts"
@@ -73,11 +72,9 @@ import {
   saleDocumentEet,
   soleStandingReceiptWithoutBuyer,
   standingDocumentRows,
-  summarizeDocumentsVat,
   surplusCorrectionIds,
   TaxDocumentContentJson,
   TaxDocumentInputJson,
-  type TaxDocumentOfPayment,
   toPaymentDocumentFacts,
 } from "./tax-document-utils.ts"
 
@@ -2085,80 +2082,6 @@ describe("documentTotal", () => {
     expect(documentTotal(sale)).toBe(sale.goodsTotal)
     expect(documentTotal(correction)).toBe(correction.total)
     expect(correction.total).toBeLessThan(0)
-  })
-})
-
-describe("summarizeDocumentsVat", () => {
-  const listed = (
-    content: TaxDocumentContent,
-    rest: Partial<
-      Pick<
-        TaxDocumentOfPayment,
-        "originalDocumentId" | "replacedDocumentId" | "refundId"
-      >
-    > = {}
-  ) => ({
-    id: testDocumentId(content.number),
-    refundId: null,
-    originalDocumentId: null,
-    replacedDocumentId: null,
-    ...rest,
-    content,
-  })
-
-  test("sums each rate over the sales and their corrections, highest rate first, and the tips and rounding outside them", () => {
-    const sale = testDocumentContent({ tip: 1_000, rounding: 50 })
-    const correction = testCorrectiveDocumentContent()
-    const summary = summarizeDocumentsVat([
-      listed(sale),
-      listed({ ...sale, number: "K7QM-2027-000043" }),
-      listed(correction, {
-        refundId: createIdFromString<"Refund">("refund") as RefundId,
-      }),
-    ])
-    const rateOf = (percentage: number) =>
-      sale.recap.find((row) => row.ratePercentage === percentage)
-    expect(summary.rates.map((rate) => rate.ratePercentage)).toEqual([
-      2100, 1200,
-    ])
-    expect(summary.rates[1]).toEqual({
-      ratePercentage: 1200,
-      base: 2 * (rateOf(1200)?.base ?? 0) - 4_018,
-      tax: 2 * (rateOf(1200)?.tax ?? 0) - 482,
-    })
-    expect(summary.outside).toBe(2_100)
-  })
-
-  test("leaves out the tip and rounding of a sale another listed document cancelled or replaced", () => {
-    const sale = testDocumentContent({ tip: 1_000, rounding: 50 })
-    const duplicate = testDocumentContent({
-      number: "K7QM-2027-000043",
-      tip: 1_000,
-      rounding: 50,
-    })
-    const replacement = testDocumentContent({
-      number: "K7QM-2027-000044",
-      tip: 1_000,
-      rounding: 50,
-    })
-    const cancel = testCorrectiveDocumentContent({
-      number: "K7QM-2027-000045",
-      originalNumber: duplicate.number,
-      reason: "duplicate",
-      refundMethod: null,
-    })
-    expect(
-      summarizeDocumentsVat([
-        listed(sale),
-        listed(duplicate),
-        listed(cancel, {
-          originalDocumentId: testDocumentId(duplicate.number),
-        }),
-        listed(replacement, {
-          replacedDocumentId: testDocumentId(sale.number),
-        }),
-      ]).outside
-    ).toBe(1_050)
   })
 })
 

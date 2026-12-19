@@ -16,7 +16,9 @@ import {
   type DaySummaryColumns,
   type DocumentDaySummary,
   daySummaryColumns,
+  type PeriodSums,
   summarizeByDay,
+  summarizeMonth,
 } from "@payky/core/modules/accounting-export/accounting-export-day-summary"
 import {
   exportDeviceNamesQuery,
@@ -46,7 +48,13 @@ import {
 } from "../../hooks/use-evolu-query.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
-import { fontSize, fontWeight, rowRule } from "../../theme/tokens.ts"
+import {
+  edge,
+  fontSize,
+  fontWeight,
+  rowRule,
+  shape,
+} from "../../theme/tokens.ts"
 import {
   type ActivityColumn,
   type ActivityGroup,
@@ -714,6 +722,149 @@ function ByMethod({
             </Text>
           </XStack>
         ))
+      )}
+    </View>
+  )
+}
+
+/**
+ * The month's figures above accounting's documents (closing/0022), summed
+ * from the summary's days (`summarizeMonth`): the VAT by rate, the goods
+ * outside the rates, the money by way of payment, and the tips, rounding
+ * and overpayment apart; a day of supply before the month on a card of its
+ * own.
+ */
+export function MonthSummaryCards({
+  days,
+  columns,
+}: {
+  readonly days: ReadonlyArray<DocumentDaySummary>
+  readonly columns: DaySummaryColumns
+}) {
+  const { t, money } = useSummaryFormat()
+  const { month, earlier } = summarizeMonth(days)
+  const percent = taxRatePercentageToDecimalString
+  const monthCards = ({ currency, sums, byMethod }: PeriodSums) => {
+    const amount = (key: string, label: string) => {
+      const value = amountOf(sums, key)
+      return value === null || value === 0 ? null : (
+        <SummaryCard
+          key={`${currency}:${key}`}
+          label={label}
+          value={money(value, currency)}
+        />
+      )
+    }
+    return [
+      ...columns.rates.flatMap((rate) => {
+        const rateSums = sums.rates.get(rate)
+        return rateSums === undefined ||
+          (rateSums.base === 0 && rateSums.tax === 0)
+          ? []
+          : [
+              <SummaryCard
+                key={`${currency}:base:${rate}`}
+                label={t("activity.documents.vat.base", {
+                  rate: percent(rate),
+                })}
+                value={money(rateSums.base, currency)}
+                note={t("activity.documents.vat.tax", {
+                  amount: money(rateSums.tax, currency),
+                })}
+              />,
+            ]
+      }),
+      amount("exempt", t("activity.documents.summary.column.exempt")),
+      amount("outside", t("activity.documents.summary.column.outside")),
+      <SummaryCard
+        key={`${currency}:total`}
+        label={t("activity.documents.month.total")}
+        value={money(sums.total, currency)}
+        note={byMethod
+          .filter(({ total }) => total !== 0)
+          .map(
+            ({ method, total }) =>
+              `${t(methodKey(method))} ${money(total, currency)}`
+          )
+          .join("\n")}
+      />,
+      amount("tip", t("activity.documents.summary.column.tip")),
+      amount("rounding", t("activity.documents.summary.column.rounding")),
+      amount("overpayment", t("activity.documents.summary.column.overpayment")),
+    ]
+  }
+  return (
+    <>
+      {month.flatMap(monthCards)}
+      {earlier.map(({ currency, sums }) => (
+        <SummaryCard
+          key={`${currency}:earlier`}
+          label={t("activity.documents.month.earlier")}
+          value={money(sums.total, currency)}
+          note={columns.rates
+            .flatMap((rate) => {
+              const tax = sums.rates.get(rate)?.tax ?? 0
+              return tax === 0
+                ? []
+                : [
+                    `${t("activity.documents.summary.column.tax", {
+                      rate: percent(rate),
+                    })} ${money(tax, currency)}`,
+                  ]
+            })
+            .join("\n")}
+        />
+      ))}
+    </>
+  )
+}
+
+/** One figure of the month above the list: a rate's VAT, the series. */
+export function SummaryCard({
+  label,
+  value,
+  note,
+  warning = false,
+}: {
+  readonly label: string
+  readonly value: string
+  readonly note?: string
+  readonly warning?: boolean
+}) {
+  return (
+    <View
+      bg="card"
+      {...edge("block")}
+      rounded={shape.card}
+      px={16}
+      py={12}
+      gap={4}
+      minW={160}
+      flex={1}
+    >
+      <Text
+        fontSize={fontSize.xs}
+        lineHeight={fontSize.xs}
+        color="muted-foreground"
+      >
+        {label}
+      </Text>
+      <Text
+        fontSize={fontSize.base}
+        lineHeight={fontSize.base}
+        fontWeight={fontWeight.semibold}
+        fontVariant={["tabular-nums"]}
+      >
+        {value}
+      </Text>
+      {note === undefined || note === "" ? null : (
+        <Text
+          fontSize={fontSize.xs}
+          lineHeight={fontSize.sm}
+          color={warning ? "warning" : "muted-foreground"}
+        >
+          {note}
+        </Text>
       )}
     </View>
   )

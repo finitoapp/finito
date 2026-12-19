@@ -122,6 +122,61 @@ export const summarizeByDay = (
           : -1
     )
 
+/** A part of the month in one currency, summed from its days (closing/0022). */
+export interface PeriodSums {
+  readonly currency: Currency
+  /** Every row of its days, the invoices' too. */
+  readonly sums: DaySums
+  readonly documentCount: number
+  /** All its money by way of payment, adding up to `sums.total`. */
+  readonly byMethod: ReadonlyArray<{
+    readonly method: DocumentMethod | null
+    readonly total: number
+  }>
+}
+
+const periodSums = (
+  days: ReadonlyArray<DocumentDaySummary>
+): ReadonlyArray<PeriodSums> =>
+  [...Map.groupBy(days, ({ currency }) => currency)].map(
+    ([currency, currencyDays]) => {
+      const byMethod = new Map<DocumentMethod | null, number>()
+      for (const day of currencyDays)
+        for (const { method, total } of day.byMethod)
+          byMethod.set(method, (byMethod.get(method) ?? 0) + total)
+      return {
+        currency,
+        sums: daySums(
+          currencyDays.flatMap(({ takings, invoices }) => [
+            ...takings,
+            ...invoices,
+          ])
+        ),
+        documentCount: sum(
+          currencyDays.map(
+            ({ takingsCount, invoiceCount }) => takingsCount + invoiceCount
+          )
+        ),
+        byMethod: [...byMethod].map(([method, total]) => ({ method, total })),
+      }
+    }
+  )
+
+/**
+ * The month's figures above accounting's documents (closing/0022): the sum
+ * of `summarizeByDay`'s days, so of `doklady-souhrn-….csv`'s rows, those of
+ * a day of supply in the month apart from those of an earlier one.
+ */
+export const summarizeMonth = (
+  days: ReadonlyArray<DocumentDaySummary>
+): {
+  readonly month: ReadonlyArray<PeriodSums>
+  readonly earlier: ReadonlyArray<PeriodSums>
+} => ({
+  month: periodSums(days.filter(({ earlier }) => !earlier)),
+  earlier: periodSums(days.filter(({ earlier }) => earlier)),
+})
+
 /**
  * Which amount columns a summary needs: the CSV's rates
  * (`summaryRateColumns`, closing/0019), and what it holds beyond them.
