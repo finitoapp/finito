@@ -81,8 +81,8 @@ Finito alone, the catalog editor alone.
   editor is open; Back returns to Settings.
 - A window resized across 961 px with an item's form open draws it the
   other way, the form kept: every width frames it in the same views.
-- The editor gets the window less the rail (80 px): about 880 px at 961,
-  1360 at 1440, room for the library panel the plan puts beside it.
+- The editor gets the window less the rail (72 px since design/0016, 80
+  before): about 890 px at 961, 1370 at 1440, room for the library panel the plan puts beside it.
 
 ## Enforced by
 

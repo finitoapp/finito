@@ -60,11 +60,14 @@ import {
 } from "./ui/press-fill.tsx"
 import { SlidingPill } from "./ui/tabs.tsx"
 
-/** The phone bar's height above the safe area: Linky's `TabBar`, 44 tabs in a `py-1` row. */
-export const menuBarHeight = control.md + 8
+/** The phone bar's entries: Linky's `TabBar`'s 44 squares, a step above the kit's `control.md` (design/0016). */
+const barEntrySize = 44
 
-/** The wide window's rail, narrower than Linky's `NavigationRail` (`$hero`, 112): its entries are icons alone, and 80 holds them and the 44 logo tile. */
-export const menuSidebarWidth = 80
+/** The phone bar's height above the safe area: Linky's `TabBar`, 44 tabs in a `py-1` row. */
+export const menuBarHeight = barEntrySize + 8
+
+/** The wide window's rail, narrower than Linky's `NavigationRail` (`$hero`, 112): its entries are icons alone, and 72 holds their 48 squares and the logo tile (design/0016). */
+export const menuSidebarWidth = 72
 
 /** Linky's `wide` breakpoint, from which the rail replaces the bottom bar. */
 export const menuSidebarMinWidth = 961
@@ -88,11 +91,11 @@ const menuTabFaces = {
  * navigation (navigation/0001, native's navigation/0002), drawn as Linky's
  * (`packages/ui/src/navigation.tsx`): on a phone the `TabBar`, a row of
  * icon-only tabs on the raised surface, the active one on a solid accent
- * pill that slides from the tab that had it; on a wide window the
- * `NavigationRail`, an 80-wide column of icon-only entries under the
+ * square that slides from the tab that had it; on a wide window the
+ * `NavigationRail`, a 72-wide column of icon-only entries under the
  * business's picture, with Settings pinned to the bottom. Both mark the
- * active entry with the same solid gold pill and its dark icon
- * (design/0013), so a tab looks chosen the same way at any width. Unlike Linky's rail, which sits on the page, ours
+ * active entry with the same solid gold 12-round square and its dark icon
+ * (design/0013, design/0016), so a tab looks chosen the same way at any width. Unlike Linky's rail, which sits on the page, ours
  * takes the bar's fill (`nav-bar`), so the menu keeps one color when the
  * window widens; the kit's block edge (design/0003) sets the bar off along
  * its top and the rail along its right side. Both open with the terminal, a calculator: on the
@@ -192,12 +195,11 @@ export function MenuBarSpacer() {
   return wide ? null : <View h={menuBarHeight} shrink={0} />
 }
 
-/** The rail's entries: a 56 by 44 pill each, 8 apart (design/0013). */
-const railEntryWidth = 56
-const railEntryHeight = 44
+/** The rail's entries: a `control.lg` square each, the logo tile's size, 8 apart (design/0016). */
+const railEntrySize = control.lg
 const railGap = 8
-/** Linky's rail header: Fazole's 44 logo tile, `mb-5` above the entries. */
-const railLogoSize = 44
+/** Linky's rail header: Fazole's logo tile, `mb-5` above the entries, as large as an entry. */
+const railLogoSize = railEntrySize
 
 interface MenuNavProps {
   readonly active: MenuTab
@@ -379,7 +381,7 @@ function MenuNavTabs({
     >
       <XStack
         role="tablist"
-        h={control.md}
+        h={barEntrySize}
         w="100%"
         maxW={maxWidth.xl}
         self="center"
@@ -391,11 +393,12 @@ function MenuNavTabs({
             // its tab rather than sliding from the one it left on; its
             // first render (the first measure) places it at once too.
             key={visible ? "shown" : "hidden"}
+            // A square centred in its tab, as the entry's fill (design/0016).
             layout={{
-              x: index * tabWidth,
+              x: index * tabWidth + (tabWidth - barEntrySize) / 2,
               y: 0,
-              width: tabWidth,
-              height: control.md,
+              width: barEntrySize,
+              height: barEntrySize,
             }}
             rounded={shape.control}
           />
@@ -518,6 +521,9 @@ const entryFill = {
   pressed: "neutral-soft",
 } as const satisfies PressFillColors
 
+/** The same fill on a bar entry's square, pressed through its whole tab. */
+const groupPressFill: `${string} ${string}` = `${entryFill.rest} group-hover:${entryFill.pressed} group-press:${entryFill.pressed}`
+
 /**
  * One entry of the bar or the rail: a tab's link or Home's button, an icon
  * named by its label. In the bar the icon cross-fades from muted to
@@ -548,21 +554,27 @@ function MenuNavEntry({
   const fade = useKitTransition("slide")
   const transition = useFastTransition()
   const rail = variant === "rail"
-  const iconSize = 20
+  // One icon size on the bar and the rail, a step above Linky's default
+  // (design/0016).
+  const iconSize = 22
   // The active entry takes no press fill: the pill marks it, and a press on
   // it does nothing.
 
   return (
     <View
       flex={rail ? undefined : 1}
-      w={rail ? railEntryWidth : undefined}
-      h={rail ? railEntryHeight : control.md}
+      w={rail ? railEntrySize : undefined}
+      h={rail ? railEntrySize : barEntrySize}
       self={rail ? "center" : undefined}
       items="center"
       justify="center"
-      rounded={rail ? shape.pill : shape.control}
+      // A control's corner on a square, on the rail as on the bar
+      // (design/0016). A bar entry presses across its whole tab and fills
+      // only the square under its icon, where the pill arrives.
+      rounded={shape.control}
+      group={!rail}
       bg={
-        active ? (rail ? "primary" : "transparent") : pressFillClause(entryFill)
+        rail ? (active ? "primary" : pressFillClause(entryFill)) : "transparent"
       }
       transition={transition}
       cursor="web:pointer"
@@ -588,18 +600,36 @@ function MenuNavEntry({
           ) : null}
         </View>
       ) : (
-        <View w={iconSize} h={iconSize}>
-          <View position="absolute" opacity={active ? 0 : 1} transition={fade}>
-            <Icon icon={icon} size={iconSize} color="muted-foreground" />
+        <View
+          w={barEntrySize}
+          h={barEntrySize}
+          rounded={shape.control}
+          items="center"
+          justify="center"
+          bg={active ? "transparent" : groupPressFill}
+          transition={transition}
+        >
+          <View w={iconSize} h={iconSize}>
+            <View
+              position="absolute"
+              opacity={active ? 0 : 1}
+              transition={fade}
+            >
+              <Icon icon={icon} size={iconSize} color="muted-foreground" />
+            </View>
+            <View
+              position="absolute"
+              opacity={active ? 1 : 0}
+              transition={fade}
+            >
+              <Icon icon={icon} size={iconSize} color="primary-foreground" />
+            </View>
+            {dot ? (
+              <NotificationDot
+                color={active ? "primary-foreground" : "accent-text"}
+              />
+            ) : null}
           </View>
-          <View position="absolute" opacity={active ? 1 : 0} transition={fade}>
-            <Icon icon={icon} size={iconSize} color="primary-foreground" />
-          </View>
-          {dot ? (
-            <NotificationDot
-              color={active ? "primary-foreground" : "accent-text"}
-            />
-          ) : null}
         </View>
       )}
     </View>
