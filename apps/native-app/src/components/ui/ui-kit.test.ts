@@ -788,3 +788,16 @@ test("a selected choice takes the gold rim", () => {
   expect(rim).toMatch(/borderWidth=\{2\}\s*borderColor="primary"/u)
   expect(rim).not.toMatch(/transition/u)
 })
+
+test("a Tabs choice sits on the raised thumb, not the menu's gold (design/0015)", () => {
+  const tabs = componentSource("ui/tabs.tsx")
+  expect(tabs).toMatch(/tone === "thumb" \? edge\("block"\)/u)
+  expect(tabs).toMatch(
+    /active: \{ true: \{ color: "color", fontWeight: fontWeight\.semibold \} \}/u
+  )
+  expect(tabs).toMatch(
+    /name: "TabsList",[^}]*h: control\.md,\s*p: 3,\s*rounded: shape\.pill,/u
+  )
+  expect(tabs).toMatch(/rounded=\{shape\.pill\} tone="thumb"/u)
+  expect(tabs).not.toMatch(/ListEdge/u)
+})

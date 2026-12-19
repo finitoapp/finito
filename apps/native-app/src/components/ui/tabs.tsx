@@ -2,6 +2,7 @@ import { createContext, type ReactNode, useContext, useState } from "react"
 import type { LayoutRectangle } from "react-native"
 import { type GetProps, styled, Text, View } from "tamagui"
 import {
+  control,
   edge,
   edgeWidth,
   fontSize,
@@ -26,10 +27,15 @@ import {
  * Tailwind mirrored: `Tabs` `flex-col gap-2`; `TabsList` `h-8 rounded-lg
  * p-[3px] bg-muted`; `TabsTrigger` `flex-1 rounded-md border
  * border-transparent px-1.5 py-0.5 text-sm font-medium text-foreground/60`
- * (dark `text-muted-foreground`); `TabsContent` `flex-1`. The active
- * trigger is the accent pill with the accent's text, as the menu bar's
- * (Linky's `TabBar`), where web tints it `bg-background`. The pill is one
- * view under the triggers that slides to the active one (web's
+ * (dark `text-muted-foreground`); `TabsContent` `flex-1`. The list is a
+ * control's height (40, web's `h-8` a step up, as the kit's buttons and
+ * fields), a pill as fazole.fit's segmented control. The active
+ * trigger sits on a raised thumb, web's `bg-background` as a `tabs-thumb`
+ * block (white on the light page, a grey a step above the track on the
+ * dark one) rimmed by the block edge, as a white block on the page is,
+ * under a semibold label in the ink (design/0015); the gold pill is the
+ * menu's alone (design/0013). The thumb
+ * is one view under the triggers that slides to the active one (web's
  * `ActivityTabs` slides Base UI's indicator the same way), on the menu
  * pill's 220 ms ease-out; reduced motion moves it at once. It slides by
  * `translateX` on the native driver, so a screen mounting on the JS thread
@@ -40,9 +46,9 @@ import {
  * that should travel needs its list to stay mounted, as `ActivityLayout`
  * keeps Activity's.
  *
- * The list's track, the `neutral-soft` pill, is set off by the kit's
- * control edge (`tokens.ts`'s `edge`, design/0003); the triggers and the
- * sliding pill draw none.
+ * The list's track, the `neutral-soft` fill, draws no edge: the thumb's
+ * block edge (`tokens.ts`'s `edge`, design/0003) is what sets the choice
+ * off; the triggers draw none.
  *
  * Base: Tamagui `View`s with the tab roles, as the menu bar's entries, not
  * Tamagui's `Tabs`: its roving focus group, slots and providers made a
@@ -113,7 +119,7 @@ const ListFrame = styled(View, {
   flexDirection: "row",
   items: "center",
   justify: "center",
-  h: 36,
+  h: control.md,
   p: 3,
   rounded: shape.pill,
   bg: "neutral-soft",
@@ -140,24 +146,6 @@ type TabsVariant = "default" | "line"
 /** The list's variant, which its triggers draw by. */
 const VariantContext = createContext<TabsVariant>("default")
 
-/**
- * The track's edge, drawn over it rather than as its border: the pill is
- * placed from its trigger's layout, which React Native counts from a bordered
- * view's outer corner and the PWA from inside its border, so a border on the
- * list would put the pill 1 dp off on one of them.
- */
-const ListEdge = styled(View, {
-  name: "TabsListEdge",
-  position: "absolute",
-  t: 0,
-  r: 0,
-  b: 0,
-  l: 0,
-  rounded: shape.pill,
-  pointerEvents: "none",
-  ...edge("control"),
-})
-
 /** Where the selected trigger sits in its list, for the pill. */
 /** A trigger's report of where it laid out, for the pill. */
 const TriggerLayoutContext = createContext<
@@ -172,8 +160,9 @@ const sameLayout = (a: LayoutRectangle, b: LayoutRectangle | undefined) =>
   a.height === b.height
 
 /**
- * The accent pill under the selected trigger, sliding to it on the kit's
- * `slide` transition. Its size sits on a still frame and only the inner
+ * The pill under the selected trigger, sliding to it on the kit's `slide`
+ * transition: the gold `primary` (the menu's, design/0013), or the `thumb`,
+ * Tabs' raised block (design/0015). Its size sits on a still frame and only the inner
  * view moves, by `x` alone: a transition covering a width would take the
  * node off the native driver. A pill mounted anew (its first measure, a
  * list that is its own route) is placed without sliding.
@@ -181,9 +170,11 @@ const sameLayout = (a: LayoutRectangle, b: LayoutRectangle | undefined) =>
 export function SlidingPill({
   layout,
   rounded,
+  tone = "primary",
 }: {
   readonly layout: LayoutRectangle
   readonly rounded: number
+  readonly tone?: "primary" | "thumb"
 }) {
   const transition = useKitTransition("slide")
   return (
@@ -203,10 +194,25 @@ export function SlidingPill({
         b={0}
         l={0}
         rounded={rounded}
-        bg="primary"
         x={layout.x}
+        {...(tone === "thumb" ? edge("block") : { bg: "primary" })}
         transition={transition}
-      />
+      >
+        {tone === "thumb" ? (
+          // The thumb's fill inside its edge, so the edge composites over
+          // the track rather than the thumb's own white, where the block
+          // edge matched the track's grey and vanished.
+          <View
+            position="absolute"
+            t={0}
+            r={0}
+            b={0}
+            l={0}
+            rounded={rounded - edgeWidth}
+            bg="tabs-thumb"
+          />
+        ) : null}
+      </View>
     </View>
   )
 }
@@ -245,12 +251,11 @@ export function TabsList({
       {target === undefined ? null : variant === "line" ? (
         <SlidingPill layout={underlineOf(target)} rounded={1} />
       ) : (
-        <SlidingPill layout={target} rounded={shape.pill} />
+        <SlidingPill layout={target} rounded={shape.pill} tone="thumb" />
       )}
       <VariantContext value={variant}>
         <TriggerLayoutContext value={report}>{children}</TriggerLayoutContext>
       </VariantContext>
-      {variant === "line" ? null : <ListEdge aria-hidden />}
     </ListFrame>
   )
 }
@@ -269,7 +274,7 @@ const TriggerFrame = styled(View, {
   justify: "center",
   gap: 6,
   px: 6,
-  // fazole.fit's segmented control: pills, the active one filled.
+  // fazole.fit's segmented control: pills, the active one raised.
   rounded: shape.pill,
   hitSlop: { top: 8, bottom: 8 },
   cursor: "web:pointer",
@@ -302,8 +307,8 @@ export const TabsTriggerText = styled(Text, {
   color: "tabs-trigger",
 
   variants: {
-    active: { true: { color: "primary-foreground" } },
-    // After `active`, so a selected line tab takes the ink, not the gold's.
+    active: { true: { color: "color", fontWeight: fontWeight.semibold } },
+    // After `active`, so a selected line tab takes the bold.
     line: { true: { fontWeight: fontWeight.semibold } },
     lineActive: { true: { color: "color", fontWeight: fontWeight.bold } },
   } as const,
