@@ -1,5 +1,4 @@
 import { type Run, sqliteTrue } from "@evolu/common"
-import { bytesToHex } from "@noble/hashes/utils.js"
 import type { DateDep, EvoluOwnerDep, MasterKeyDep } from "../deps.ts"
 import {
   type CashuTokenMessage,
@@ -13,14 +12,13 @@ import { cashuTokenCandidatePaymentsQuery } from "../modules/payment/payment-que
 import { derivePaymentStatus } from "../modules/payment/payment-status-utils.ts"
 import type { PaymentId } from "../modules/payment/payment-types.ts"
 import type { EvoluDep } from "../modules/shared/evolu-deps.ts"
-import { deriveNostrSecretKey } from "../modules/shared/key-derivation.ts"
 import { loadCashuDefaultMint } from "./cashu-mints.ts"
 import {
   type CashuReceiveError,
   inspectCashuToken,
   receiveCashuToken,
 } from "./cashu-receive.ts"
-import type { CashuTopupDeps } from "./cashu-topup.ts"
+import { type CashuTopupDeps, lockingPrivateKey } from "./cashu-topup.ts"
 
 /**
  * The token half of the Cashu job (cashu.md §5 "Token", decisions 3b, 3c,
@@ -166,7 +164,7 @@ export const createCashuTokenListener = (run: Run<CashuTokenListenerDeps>) => {
     if ((nextTryAtMs.get(message.rumorId) ?? 0) > nowMs) return
     const inspected = await inspectCashuToken(
       message.tokenText,
-      bytesToHex(deriveNostrSecretKey(run.deps.masterKey))
+      lockingPrivateKey(run.deps)
     )
     if (!inspected.ok) {
       refused.add(message.rumorId)

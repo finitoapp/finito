@@ -74,8 +74,11 @@ export interface CashuTopupQuote {
 const nowSeconds = (deps: DateDep): number =>
   Math.floor(deps.date.now().getTime() / 1000)
 
-/** The NUT-20 key: Payky's nostr key, the same one Linky locks quotes to. */
-const lockingPrivateKey = (deps: MasterKeyDep): string =>
+/**
+ * The NUT-20 key: Payky's nostr key, the same one Linky locks quotes to,
+ * and the key a token sent to Payky (NUT-11) is locked to.
+ */
+export const lockingPrivateKey = (deps: MasterKeyDep): string =>
   bytesToHex(deriveNostrSecretKey(deps.masterKey))
 
 /**

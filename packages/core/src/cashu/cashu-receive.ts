@@ -1,6 +1,6 @@
 import type { Proof } from "@cashu/cashu-ts"
 import { err, ok, type Result, type Task } from "@evolu/common"
-import { bytesToHex, hexToBytes } from "@noble/hashes/utils.js"
+import { hexToBytes } from "@noble/hashes/utils.js"
 import { getPublicKey } from "nostr-tools/pure"
 import { defineError } from "../error.ts"
 import {
@@ -18,7 +18,6 @@ import {
   normalizeMintUrl,
 } from "../modules/cashu/cashu-utils.ts"
 import { runMutationWithCompletion } from "../modules/shared/evolu-utils.ts"
-import { deriveNostrSecretKey } from "../modules/shared/key-derivation.ts"
 import {
   CASHU_OUTPUT_BLOCK,
   counterScopeOf,
@@ -30,7 +29,7 @@ import {
   withCashuCounter,
 } from "./cashu-counters.ts"
 import { keepUnstoredUnspent, toNewCashuProofs } from "./cashu-restore.ts"
-import type { CashuTopupDeps } from "./cashu-topup.ts"
+import { type CashuTopupDeps, lockingPrivateKey } from "./cashu-topup.ts"
 import {
   AmountConsumedByFee,
   type AmountConsumedByFeeError,
@@ -159,9 +158,6 @@ export type CashuReceiveError =
   | ProofsSpentError
   | CounterLockTimeoutError
 
-const nostrKeyHex = (deps: CashuTopupDeps): string =>
-  bytesToHex(deriveNostrSecretKey(deps.masterKey))
-
 const ownAttemptCounter = async (
   deps: CashuTopupDeps,
   operationId: CashuOperationId
@@ -289,7 +285,7 @@ export const receiveCashuToken =
 
     // 9. Swap with deterministic outputs.
     const scope = counterScopeOf(loaded, loaded.keysetId)
-    const privkey = token.lockedToUs ? nostrKeyHex(run.deps) : undefined
+    const privkey = token.lockedToUs ? lockingPrivateKey(run.deps) : undefined
     return await withCashuCounter<CashuReceiveOutcome, CashuReceiveError>(
       run.deps,
       loaded,
