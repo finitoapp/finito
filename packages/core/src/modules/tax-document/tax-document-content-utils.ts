@@ -216,8 +216,11 @@ const linesOfKind = (
       return linesAtTheirRates
     case "fullTaxDocument":
       return linesAtTheirRates.map(withUnitAmountWithoutVat)
-    case "receipt":
+    // Keeps each line's rate for the VAT the merchant owes, which the
+    // document does not state (`statesVat` in tax-document-text.ts, tax-document/0033).
     case "receiptWithoutBuyer":
+      return linesAtTheirRates
+    case "receipt":
       return linesAtTheirRates.map(withoutItsRate)
   }
 }

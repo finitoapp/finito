@@ -231,7 +231,7 @@ describe("derivePaymentDocumentState", () => {
     expect(derivePaymentDocumentState(aboveTheLimit("none"))).toMatchObject({
       type: "due",
       owner: testPhone,
-      draft: { kind: "receiptWithoutBuyer", recap: [] },
+      draft: { kind: "receiptWithoutBuyer" },
     })
   })
 

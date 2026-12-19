@@ -39,6 +39,20 @@ const taxStatuses = {
   refundReceipt: "Není daňovým dokladem",
 } satisfies Record<TaxDocumentKind, string | null>
 
+/**
+ * Whether a document states its rates, bases and VAT. A receipt that is not
+ * a tax document keeps them for the merchant's records and the accountant's
+ * export, but states none (tax-document/0016, tax-document/0033).
+ */
+const statesVat = {
+  simplifiedTaxDocument: true,
+  receipt: false,
+  fullTaxDocument: true,
+  receiptWithoutBuyer: false,
+  correctiveTaxDocument: true,
+  refundReceipt: false,
+} satisfies Record<TaxDocumentKind, boolean>
+
 /** How a document names the way it was paid, as the accountant CSV does too. */
 export const paymentMethodNames = {
   cash: "hotově",
@@ -339,8 +353,14 @@ export const documentText = (
     document.seller.vatNumber === null ? null : taxStatuses[document.kind],
   seller: sellerText(document.seller, document.kind),
   buyer: document.buyer === undefined ? null : buyerText(document.buyer),
-  lines: document.lines.map(lineText),
-  recap: document.recap.map(recapRowText),
+  lines: document.lines.map((line) =>
+    lineText(
+      statesVat[document.kind]
+        ? line
+        : { ...line, ratePercentage: null, rateName: null }
+    )
+  ),
+  recap: statesVat[document.kind] ? document.recap.map(recapRowText) : [],
   ...(isCorrectiveDocument(document)
     ? correctionText(document)
     : saleText(document)),

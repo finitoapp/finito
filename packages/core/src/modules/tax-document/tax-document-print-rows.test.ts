@@ -192,8 +192,9 @@ const partyWithoutABuyer = testDocumentContent({
   number: "K7QM-2027-000041",
   issuedOn: "2027-03-14",
   issuedAtTime: "23:10",
-  lines: [line("Svatební menu", 20, 2_500_000, null)],
-  recap: [],
+  // Keeps the rate and recap for the records, and prints neither (tax-document/0033).
+  lines: [line("Svatební menu", 20, 2_500_000, 2100)],
+  recap: [recapRow(2100, 2_066_116, 433_884, 2_500_000)],
   goodsTotal: 2_500_000,
   paid: 2_500_000,
   paymentMethod: "card",
