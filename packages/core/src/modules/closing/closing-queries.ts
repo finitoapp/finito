@@ -5,9 +5,9 @@ import {
   kyselySql,
   sqliteTrue,
 } from "@evolu/common"
-import type { ExpressionBuilder, Kysely, SqlBool } from "kysely"
+import type { ExpressionBuilder, SqlBool } from "kysely"
 
-import { createQuery } from "../../evolu/schema.ts"
+import { type AppDb, createQuery } from "../../evolu/schema.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import { quotedAmountSatsSql } from "../shared/claimed-amount.ts"
 import { cacheQuery, sqlIdsIn } from "../shared/evolu-utils.ts"
@@ -16,9 +16,6 @@ import { closingSettingsId } from "./closing-number-utils.ts"
 import type { ClosingId } from "./closing-types.ts"
 
 type AppDatabase = Parameters<Parameters<typeof createQuery>[0]>[0]
-
-type AppDb =
-  AppDatabase extends Pick<Kysely<infer Db>, "selectFrom"> ? Db : never
 
 /**
  * Who reads: a screen, the preview checking what it may mark verified, or

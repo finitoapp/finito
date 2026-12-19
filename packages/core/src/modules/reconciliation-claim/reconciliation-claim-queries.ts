@@ -1,7 +1,7 @@
 import { DateIso, type KyselyNotNull, sqliteTrue } from "@evolu/common"
 import { type ExpressionBuilder, type Kysely, sql } from "kysely"
 
-import { createQuery } from "../../evolu/schema.ts"
+import { type AppDb, createQuery } from "../../evolu/schema.ts"
 import type {
   AccountTransactionCashuRow,
   AccountTransactionIbanRow,
@@ -111,14 +111,6 @@ export const activeClaimedTransactionsByPaymentIdQuery = cacheQuery(
         }>()
     )
 )
-
-type AppDb =
-  Parameters<Parameters<typeof createQuery>[0]>[0] extends Pick<
-    Kysely<infer Db>,
-    "selectFrom"
-  >
-    ? Db
-    : never
 
 /**
  * The candidate queries' "this payment has been paid", in the same sense as

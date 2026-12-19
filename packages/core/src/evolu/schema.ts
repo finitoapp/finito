@@ -1,5 +1,6 @@
 import { type Evolu as BaseEvolu, createQueryBuilder } from "@evolu/common"
 import type { IndexesConfig } from "@evolu/common/local-first"
+import type { Kysely } from "kysely"
 
 import { accessControl } from "../modules/access/access.ts"
 import {
@@ -283,6 +284,18 @@ export const AppSchema = {
 } as const
 
 export const createQuery = createQueryBuilder(AppSchema)
+
+/**
+ * The database `createQuery` builds over, for typing a query fragment
+ * (`ExpressionBuilder<AppDb, "payment">`) shared by several queries.
+ */
+export type AppDb =
+  Parameters<Parameters<typeof createQuery>[0]>[0] extends Pick<
+    Kysely<infer Db>,
+    "selectFrom"
+  >
+    ? Db
+    : never
 
 export const createAppIndexes: IndexesConfig = (create) => [
   ...accountIndexes(create),

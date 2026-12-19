@@ -1,8 +1,8 @@
 import type { KyselyNotNull, NonEmptyReadonlyArray } from "@evolu/common"
 import { evoluJsonArrayFrom, kyselySql, sqliteTrue } from "@evolu/common"
-import type { ExpressionBuilder, Kysely } from "kysely"
+import type { ExpressionBuilder } from "kysely"
 
-import { createQuery } from "../../evolu/schema.ts"
+import { type AppDb, createQuery } from "../../evolu/schema.ts"
 import type { AccountId } from "../account/account-types.ts"
 import type { CashuOperationId } from "../cashu/cashu-types.ts"
 import { cacheQuery } from "../shared/evolu-utils.ts"
@@ -105,14 +105,6 @@ export type AccountTransactionsFilter =
   | "unpaired"
   | "incoming"
   | "outgoing"
-
-type AppDb =
-  Parameters<Parameters<typeof createQuery>[0]>[0] extends Pick<
-    Kysely<infer Db>,
-    "selectFrom"
-  >
-    ? Db
-    : never
 
 const claimOf = (eb: ExpressionBuilder<AppDb, "accountTransaction">) =>
   eb
