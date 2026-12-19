@@ -77,6 +77,12 @@ export const isDetailOf = (pathname: string, href: Href): boolean => {
   return pathname === target || pathname.startsWith(`${target}/`)
 }
 
+/** A width table's lookup by root, `undefined` for a root it lacks or none. */
+const widthOfRoot =
+  (widths: Readonly<Record<string, number>>) =>
+  (root: string | undefined): number | undefined =>
+    root === undefined ? undefined : widths[root]
+
 /**
  * The roots whose detail opens on a wide window in a dialog over them
  * (navigation/0011), a card of this width under a scrim, instead of beside
@@ -87,14 +93,8 @@ export const isDetailOf = (pathname: string, href: Href): boolean => {
  */
 export const dialogDetailWidths = { "/reservations": 480 } as const
 
-const dialogDetailWidthByRoot: Readonly<Record<string, number | undefined>> =
-  dialogDetailWidths
-
 /** The dialog a detail of `root` opens in, or `undefined` for a halved column. */
-export const dialogDetailWidthOf = (
-  root: string | undefined
-): number | undefined =>
-  root === undefined ? undefined : dialogDetailWidthByRoot[root]
+export const dialogDetailWidthOf = widthOfRoot(dialogDetailWidths)
 
 /**
  * The roots whose master pane keeps a fixed width on a wide window, with
@@ -106,14 +106,8 @@ export const dialogDetailWidthOf = (
  */
 export const masterPaneWidths = { "/offers": 300 } as const
 
-const masterPaneWidthByRoot: Readonly<Record<string, number | undefined>> =
-  masterPaneWidths
-
 /** The fixed width of `root`'s master pane, or `undefined` for a halved column. */
-export const masterPaneWidthOf = (
-  root: string | undefined
-): number | undefined =>
-  root === undefined ? undefined : masterPaneWidthByRoot[root]
+export const masterPaneWidthOf = widthOfRoot(masterPaneWidths)
 
 /**
  * The roots whose detail keeps a fixed width on a wide window, the root
@@ -129,14 +123,8 @@ export const detailPaneWidths = {
   "/accounting/closings": 460,
 } as const
 
-const detailPaneWidthByRoot: Readonly<Record<string, number | undefined>> =
-  detailPaneWidths
-
 /** The fixed width of the detail beside `root`, or `undefined` for a halved column. */
-export const detailPaneWidthOf = (
-  root: string | undefined
-): number | undefined =>
-  root === undefined ? undefined : detailPaneWidthByRoot[root]
+export const detailPaneWidthOf = widthOfRoot(detailPaneWidths)
 
 /**
  * The details a wide window draws over the whole window beside the rail,
@@ -180,9 +168,7 @@ export const isFullWindowDetail = (pathname: string): boolean => {
  */
 export const fullWindowDialogWidths = { "/settings/items": 640 } as const
 
-const fullWindowDialogWidthByDetail: Readonly<
-  Record<string, number | undefined>
-> = fullWindowDialogWidths
+const fullWindowDialogWidthOf = widthOfRoot(fullWindowDialogWidths)
 
 /**
  * The dialog `pathname` opens in over its full-window parent, `undefined`
@@ -195,6 +181,6 @@ export const fullWindowDialogOf = (
 ): { readonly root: string; readonly width: number } | undefined => {
   const path = pathname.replace(/\/+$/u, "").replace(/\/index$/u, "")
   const root = path.slice(0, path.lastIndexOf("/"))
-  const width = fullWindowDialogWidthByDetail[root]
+  const width = fullWindowDialogWidthOf(root)
   return width === undefined || root === "" ? undefined : { root, width }
 }
