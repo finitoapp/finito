@@ -134,7 +134,6 @@ const env = createEnv({
 const appDir = resolve(import.meta.dirname, "..")
 const outputDirectory = join(appDir, ".tmp/google-play")
 const coinSvgPath = join(appDir, "public/pwa-icon.svg")
-const languages = documentationLanguages
 const background = appThemes.dark.background
 const gold = appThemes.dark.primary
 
@@ -341,7 +340,7 @@ async function run(): Promise<void> {
   const icon = await createIcon()
   const phoneViewport = devices.phone.viewport
 
-  for (const language of languages) {
+  for (const language of documentationLanguages) {
     const directory = imagesDirectory(language)
     await Promise.all(
       Object.values(devices).map((device) =>

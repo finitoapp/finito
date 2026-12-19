@@ -33,13 +33,11 @@ import {
   terminalScenarios,
 } from "./screenshots/terminal-scenarios.ts"
 
-const languages = documentationLanguages
-
 const env = createEnv({
   server: {
     PAYKY_SCREENSHOT_SCENARIOS: listFromCommas.optional(),
     PAYKY_SCREENSHOT_LANGUAGES: listFromCommas
-      .pipe(z.array(z.enum(languages)))
+      .pipe(z.array(z.enum(documentationLanguages)))
       .optional(),
     PAYKY_SCREENSHOT_SKIP_BUILD: z.stringbool().default(false),
     // Neither the e2e runner's ports, nor the documentation's, nor the
@@ -187,7 +185,8 @@ async function run(): Promise<void> {
   })
 
   try {
-    for (const language of env.PAYKY_SCREENSHOT_LANGUAGES ?? languages) {
+    for (const language of env.PAYKY_SCREENSHOT_LANGUAGES ??
+      documentationLanguages) {
       await mkdir(join(rawDirectory, language), { recursive: true })
       await mkdir(join(outputDirectory, language), { recursive: true })
 
