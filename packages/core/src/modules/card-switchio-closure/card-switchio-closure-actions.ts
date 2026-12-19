@@ -216,14 +216,6 @@ export const closeCardSwitchioBatch =
     return await run(recordClosureResult({ id, result, deviceId, account }))
   }
 
-const parseStoredClosureId = (
-  closureId: string | null
-): CardSwitchioClosureId | null => {
-  if (closureId === null) return null
-  const parsed = CardSwitchioClosureId.safeParse(closureId)
-  return parsed.success ? parsed.data : null
-}
-
 /**
  * Records a closure result whose promise was lost when Android killed the
  * app while SwitchioPay was in the foreground, as the row of the closure id
@@ -247,7 +239,8 @@ export const recordRestoredCardSwitchioClosure =
   async (run) =>
     await run(
       recordClosureResult({
-        id: parseStoredClosureId(restored.closureId),
+        // None when the build stored no id, or a malformed one.
+        id: CardSwitchioClosureId.safeParse(restored.closureId).data ?? null,
         result: interpretSwitchioClosureResult(restored),
         deviceId,
         account: await run(loadCardSwitchioAccount()),
