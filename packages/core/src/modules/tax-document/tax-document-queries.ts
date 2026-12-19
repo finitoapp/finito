@@ -9,9 +9,9 @@ import {
   sqliteTrue,
   type Task,
 } from "@evolu/common"
-import type { ExpressionBuilder, Kysely, SqlBool } from "kysely"
+import type { ExpressionBuilder, SqlBool } from "kysely"
 
-import { createQuery } from "../../evolu/schema.ts"
+import { type AppDb, createQuery } from "../../evolu/schema.ts"
 import { settingsQuery } from "../app-settings/app-settings-queries.ts"
 import { settingsId } from "../app-settings/app-settings-utils.ts"
 import { establishmentQuery } from "../establishment/establishment-queries.ts"
@@ -43,9 +43,6 @@ import {
 } from "./tax-document-utils.ts"
 
 type AppDatabase = Parameters<Parameters<typeof createQuery>[0]>[0]
-
-type AppDb =
-  AppDatabase extends Pick<Kysely<infer Db>, "selectFrom"> ? Db : never
 
 const isStandingDocument = (
   expression: ExpressionBuilder<AppDb, "taxDocument">
