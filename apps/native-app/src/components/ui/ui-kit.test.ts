@@ -642,7 +642,7 @@ const edged = (styles: ReadonlyMap<string, string>) =>
         : "none",
   ])
 
-test("quiet text buttons and badges take the control edge; icon buttons, filter chips, primary, ghost, destructive and link draw none", () => {
+test("quiet text buttons, badges and outline toggles take the control edge; icon buttons, primary, ghost, destructive and link draw none", () => {
   // The keypad's keys and every header icon are ghost buttons: an edge
   // would turn the keypad into a grid of rings.
   const button = readFileSync(path.join(uiDir, "button.tsx"), "utf8")
@@ -670,9 +670,9 @@ test("quiet text buttons and badges take the control edge; icon buttons, filter 
       (name) => [name, "none"]
     )
   )
-  // A horizontal row of separate outline toggles is a filter bar's chips.
+  // Every outline toggle, a filter bar's chips too (design/0014).
   expect(readFileSync(path.join(uiDir, "toggle-group.tsx"), "utf8")).toMatch(
-    /group\.variant === "outline" && \(group\.vertical \|\| group\.joined\)\s*\? edge\("control"\)/u
+    /\{\.\.\.\(outline \? edge\("control"\) : \{\}\)\}/u
   )
   expect(
     edged(variantStyles(path.join(uiDir, "badge.tsx"), "BadgeFrame"))
@@ -687,6 +687,20 @@ test("quiet text buttons and badges take the control edge; icon buttons, filter 
   // The frame itself only clears a web `<button>`'s border.
   expect(button.match(/edge\("control"\)/gu)).toHaveLength(1)
   expect(borderValues(button, "Width")).toEqual(["0"])
+})
+
+test("a filter bar's chips sit on the card's fill and the selected one takes the ink, not the gold (design/0014)", () => {
+  const source = readFileSync(path.join(uiDir, "toggle-group.tsx"), "utf8")
+  expect(source).toMatch(
+    /const chip = outline && !group\.vertical && !group\.joined/u
+  )
+  expect(source).toMatch(
+    /chip: \{ rest: "card", pressed: "button-outline-pressed" \}/u
+  )
+  expect(source).toMatch(
+    /"chip-selected": \{ rest: "foreground", pressed: "foreground" \}/u
+  )
+  expect(source).toMatch(/selected && chip\s*\? \{ color: "background" \}/u)
 })
 
 test("an alert takes the block edge, but for invert's solid fill", () => {

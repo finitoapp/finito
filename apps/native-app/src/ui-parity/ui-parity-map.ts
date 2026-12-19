@@ -767,6 +767,8 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       ToggleGroupItem: "inside the undecided filter's ToggleGroup",
       Button:
         "Finito's export of sales (closing/0015) at the end of the filters",
+      Separator:
+        "the rules that group the filter chips: all, what waits on someone, the rest (design/0014)",
     },
   },
   {

@@ -530,7 +530,7 @@ function AreaChips({
                 fontWeight={
                   value === chip.value ? fontWeight.bold : fontWeight.medium
                 }
-                color={value === chip.value ? "accent-text" : "color"}
+                color={value === chip.value ? "background" : "color"}
               >
                 {chip.label}
               </Text>
@@ -540,7 +540,9 @@ function AreaChips({
                   lineHeight={fontSize.xs}
                   fontWeight={fontWeight.medium}
                   fontVariant={["tabular-nums"]}
-                  color="muted-foreground"
+                  color={
+                    value === chip.value ? "background" : "muted-foreground"
+                  }
                 >
                   {chip.count}
                 </Text>
