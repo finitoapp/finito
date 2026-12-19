@@ -41,17 +41,16 @@ export const createTaxRate =
       ])
     )
     const nextSortOrder = getNextSortOrder(last)
-    const mutationOptions = { owner: evoluOwner }
 
     const { id } = await runMutationWithCompletion((options) => {
-      const combinedOptions = { ...options, ...mutationOptions }
+      const mutationOptions = { ...options, owner: evoluOwner }
 
       if (input.isDefault) {
         for (const rate of currentDefaults) {
           run.deps.evolu.update(
             "taxRate",
             { id: rate.id, isDefault: sqliteFalse },
-            combinedOptions
+            mutationOptions
           )
         }
       }
@@ -65,7 +64,7 @@ export const createTaxRate =
           isDefault: input.isDefault ? sqliteTrue : sqliteFalse,
           deactivatedAt: null,
         }),
-        combinedOptions
+        mutationOptions
       )
     })
 
