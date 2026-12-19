@@ -151,7 +151,8 @@ describe("formatDocumentsCsv", () => {
           }),
         ],
         null,
-        "records"
+        "records",
+        []
       )
     )
 
@@ -301,7 +302,8 @@ describe("formatDocumentsCsv by business activity (closing/0012)", () => {
         }),
       ],
       businessActivities(),
-      "records"
+      "records",
+      []
     )
 
     expect(Object.keys(table(csv)[0] ?? {}).at(-1)).toBe("Činnost")
@@ -344,7 +346,8 @@ describe("formatDocumentsCsv by business activity (closing/0012)", () => {
         }),
       ],
       businessActivities(),
-      "records"
+      "records",
+      []
     )
 
     expect(activityRows(csv)).toEqual([
@@ -367,7 +370,8 @@ describe("formatDocumentsCsv by business activity (closing/0012)", () => {
             ),
           ],
           businessActivities(),
-          "records"
+          "records",
+          []
         )
       )
     ).toEqual([
@@ -429,7 +433,8 @@ describe("formatDocumentsCsv by business activity (closing/0012)", () => {
               ["document-14", espressoMugAndKeypad],
             ])
           ),
-          "records"
+          "records",
+          []
         )
       )
     ).toEqual([
@@ -478,7 +483,8 @@ describe("formatDocumentsCsv by business activity (closing/0012)", () => {
           }),
         ],
         businessActivities(),
-        "records"
+        "records",
+        []
       )
     )
 
@@ -603,7 +609,8 @@ describe("formatDocumentsCsv summed by day (closing/0017)", () => {
         }),
       ],
       null,
-      "summary"
+      "summary",
+      []
     )
     const [header = "", ...lines] = csv.slice(1).split("\r\n").slice(0, -1)
 
@@ -614,6 +621,11 @@ describe("formatDocumentsCsv summed by day (closing/0017)", () => {
       "Způsob platby",
       "Doklady",
       "Počet dokladů",
+      "Opravuje doklad",
+      "Odběratel",
+      "Sídlo odběratele",
+      "IČO odběratele",
+      "DIČ odběratele",
       "Měna",
       "Základ 21 %",
       "DPH 21 %",
@@ -626,12 +638,12 @@ describe("formatDocumentsCsv summed by day (closing/0017)", () => {
       "Celkem",
     ])
     expect(lines).toEqual([
-      "2026-06-04;2026-06-05;daňový doklad;převodem;2026-000010;1;CZK;10000,00;2100,00;1000,00;120,00;0,00;50,00;0,00;0,00;13270,00",
-      "2026-06-05;;zjednodušený daňový doklad;hotově;2026-A-000001 až 2026-A-000002, 2026-B-000001;3;CZK;123,96;26,04;89,28;10,72;0,00;10,00;0,00;0,00;260,00",
-      "2026-06-05;;zjednodušený daňový doklad;kartou;2026-A-000003;1;CZK;82,64;17,36;0,00;0,00;0,00;0,00;0,00;0,00;100,00",
-      "2026-06-06;;opravný daňový doklad;hotově;2026-000011;1;CZK;-100,00;-21,00;0,00;0,00;0,00;0,00;0,00;0,00;-121,00",
-      "2026-06-06;;zjednodušený daňový doklad;hotově;2026-A-000004;1;CZK;82,64;17,36;0,00;0,00;0,00;0,00;0,00;0,00;100,00",
-      "2026-06-06;2026-06-06;opravný daňový doklad;hotově;2026-000012;1;CZK;-100,00;-21,00;0,00;0,00;0,00;0,00;0,00;0,00;-121,00",
+      "2026-06-04;2026-06-05;daňový doklad;převodem;2026-000010;1;;Odběratel a.s.;Hlavní 1, 110 00 Praha;12345679;CZ12345678;CZK;10000,00;2100,00;1000,00;120,00;0,00;50,00;0,00;0,00;13270,00",
+      "2026-06-05;;zjednodušený daňový doklad;hotově;2026-A-000001 až 2026-A-000002, 2026-B-000001;3;;;;;;CZK;123,96;26,04;89,28;10,72;0,00;10,00;0,00;0,00;260,00",
+      "2026-06-05;;zjednodušený daňový doklad;kartou;2026-A-000003;1;;;;;;CZK;82,64;17,36;0,00;0,00;0,00;0,00;0,00;0,00;100,00",
+      "2026-06-06;;opravný daňový doklad;hotově;2026-000011;1;;;;;;CZK;-100,00;-21,00;0,00;0,00;0,00;0,00;0,00;0,00;-121,00",
+      "2026-06-06;;zjednodušený daňový doklad;hotově;2026-A-000004;1;;;;;;CZK;82,64;17,36;0,00;0,00;0,00;0,00;0,00;0,00;100,00",
+      "2026-06-06;2026-06-06;opravný daňový doklad;hotově;2026-000012;1;2026-000010;Odběratel a.s.;Hlavní 1, 110 00 Praha;12345679;CZ12345678;CZK;-100,00;-21,00;0,00;0,00;0,00;0,00;0,00;0,00;-121,00",
     ])
   })
 
@@ -652,7 +664,8 @@ describe("formatDocumentsCsv summed by day (closing/0017)", () => {
           ),
         ],
         businessActivities(),
-        "summary"
+        "summary",
+        []
       )
     )
 
@@ -698,7 +711,7 @@ describe("formatDocumentsCsv over a receipt a tax document replaced (closing/001
     replaced: receipt,
   }
   const summed = (documents: ReadonlyArray<ExportedDocument>) =>
-    table(formatDocumentsCsv(documents, null, "summary")).map((row) => [
+    table(formatDocumentsCsv(documents, null, "summary", [])).map((row) => [
       row["Den plnění"],
       row["Vystaveno dne"],
       row.Druh,
@@ -740,9 +753,9 @@ describe("formatDocumentsCsv over a receipt a tax document replaced (closing/001
         "25000,00",
       ],
     ])
-    expect(formatDocumentsCsv([taxDocument], null, "summary")).not.toContain(
-      "-0,00"
-    )
+    expect(
+      formatDocumentsCsv([taxDocument], null, "summary", [])
+    ).not.toContain("-0,00")
   })
 
   test("counts the supply once when the receipt and its tax document fall in one export", () => {
@@ -768,7 +781,8 @@ describe("formatDocumentsCsv over a receipt a tax document replaced (closing/001
       formatDocumentsCsv(
         [{ ...receipt, replacedBy: "2027-A-000001" }, taxDocument],
         null,
-        "records"
+        "records",
+        []
       )
     )
 
@@ -812,7 +826,7 @@ describe("formatDocumentsCsv over a cancelled duplicate (tax-document/0034)", ()
   })
 
   test("takes back the duplicate's tip and rounding too, under the duplicate's day of supply", () => {
-    const rows = table(formatDocumentsCsv([cancel], null, "records"))
+    const rows = table(formatDocumentsCsv([cancel], null, "records", []))
 
     expect(
       rows.map((row) => [
@@ -837,7 +851,8 @@ describe("formatDocumentsCsv over a cancelled duplicate (tax-document/0034)", ()
           cancel,
         ],
         null,
-        "summary"
+        "summary",
+        []
       )
     )
 
@@ -868,5 +883,124 @@ describe("formatDocumentsCsv over a cancelled duplicate (tax-document/0034)", ()
         "2100,80",
       ],
     ])
+  })
+})
+
+describe("formatDocumentsCsv summed for booking (closing/0019)", () => {
+  test("names the buyer of a document listed alone and the document a correction corrects, and nothing on a day's sums or a taking back", () => {
+    const receipt = exported("document-40", {
+      ...simplified({
+        number: "2026-A-000050",
+        recap: [rate21(10_000, 8_264)],
+      }),
+      kind: "receiptWithoutBuyer",
+    })
+    const rows = table(
+      formatDocumentsCsv(
+        [
+          exported(
+            "document-41",
+            simplified({
+              number: "2026-A-000051",
+              recap: [rate21(10_000, 8_264)],
+            })
+          ),
+          { ...exported("document-42", saleDocument), replaced: receipt },
+          exported("document-43", {
+            ...correctiveDocument,
+            buyer: saleDocument.buyer,
+          }),
+        ],
+        null,
+        "summary",
+        []
+      )
+    )
+
+    expect(
+      rows.map((row) => [
+        row.Doklady,
+        row["Opravuje doklad"],
+        row.Odběratel,
+        row["Sídlo odběratele"],
+        row["IČO odběratele"],
+        row["DIČ odběratele"],
+      ])
+    ).toEqual([
+      ["2026-A-000051", "", "", "", "", ""],
+      ["2026-A-000050 nahrazen 2026-000010", "", "", "", "", ""],
+      [
+        "2026-000010",
+        "",
+        "Odběratel a.s.",
+        "Hlavní 1, 110 00 Praha",
+        "12345679",
+        "CZ12345678",
+      ],
+      [
+        "2026-000011",
+        "2026-000010",
+        "Odběratel a.s.",
+        "Hlavní 1, 110 00 Praha",
+        "12345679",
+        "CZ12345678",
+      ],
+    ])
+  })
+
+  test("holds a column for each rate of the account, the higher first, then the other rates of the file, the goods at 0 % as Osvobozeno, and the goods no rate covers as Bez DPH", () => {
+    const rate = (ratePercentage: number, total: number, base: number) => ({
+      ratePercentage,
+      rateName: "Sazba",
+      base,
+      tax: total - base,
+      total,
+    })
+    const csv = formatDocumentsCsv(
+      [
+        exported(
+          "document-50",
+          simplified({
+            number: "2026-A-000060",
+            recap: [rate(1500, 11_500, 10_000), rate(0, 4_000, 4_000)],
+          })
+        ),
+      ],
+      null,
+      "summary",
+      [1200, 2100, 0]
+    )
+    const [row = {}] = table(csv)
+    const rateColumns = Object.entries(row).filter(([name]) =>
+      /^(Základ|DPH |Osvobozeno|Bez DPH)/.test(name)
+    )
+
+    expect(rateColumns).toEqual([
+      ["Základ 21 %", "0,00"],
+      ["DPH 21 %", "0,00"],
+      ["Základ 12 %", "0,00"],
+      ["DPH 12 %", "0,00"],
+      ["Základ 15 %", "100,00"],
+      ["DPH 15 %", "15,00"],
+      ["Osvobozeno", "40,00"],
+      ["Bez DPH", "0,00"],
+    ])
+    expect(
+      Object.keys(
+        table(
+          formatDocumentsCsv(
+            [
+              exported(
+                "document-51",
+                simplified({ number: "2026-A-000061", recap: [] })
+              ),
+            ],
+            null,
+            "summary",
+            []
+          )
+        )[0] ?? {}
+      ).filter((name) => /^(Základ|DPH |Osvobozeno)/.test(name))
+    ).toEqual([])
   })
 })

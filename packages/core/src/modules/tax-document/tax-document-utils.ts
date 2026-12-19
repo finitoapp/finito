@@ -150,7 +150,9 @@ export interface AccountDocumentFacts {
         Pick<AppSettingsRow, "fiatCurrency" | "businessActivitiesEnabled">
       >
     | undefined
-  readonly taxRates: ReadonlyArray<Pick<TaxRateRow, "id" | "name" | "rate">>
+  readonly taxRates: ReadonlyArray<
+    Pick<TaxRateRow, "id" | "name" | "rate" | "deactivatedAt">
+  >
 }
 
 export interface PaymentDocumentFacts extends AccountDocumentFacts {

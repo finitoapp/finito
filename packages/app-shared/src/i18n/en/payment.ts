@@ -929,7 +929,7 @@ export const enPayment = {
   "closing.export.detail.records": "Each record",
   "closing.export.detail.help": "What the detail means",
   "closing.export.detail.help.summary":
-    "Summary by day – each day's takings summed by document kind, payment method and VAT rate, for booking the daily takings. Invoices to businesses and their corrections stay on rows of their own, so they are not booked twice. A receipt later replaced by an invoice is taken back by a negative row in the export holding the invoice, dated by the receipt's day of supply, so an export can hold rows of an earlier month.",
+    "Summary by day – each day's takings summed by document kind, payment method and VAT rate, for booking the daily takings. Invoices to businesses and their corrections stay on rows of their own with the buyer, so they are not booked twice. The file always has a column for every VAT rate in the settings. A receipt later replaced by an invoice is taken back by a negative row in the export holding the invoice, dated by the receipt's day of supply, so an export can hold rows of an earlier month.",
   "closing.export.detail.help.records":
     "Each record – every document on its own, with the buyer, their VAT number and the document corrected. Use these for the VAT control statement.",
   "closing.export.period.lastMonth": "Last month",

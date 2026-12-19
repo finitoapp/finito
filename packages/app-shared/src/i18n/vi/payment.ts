@@ -927,7 +927,7 @@ export const viPayment = {
   "closing.export.detail.records": "Từng bản ghi",
   "closing.export.detail.help": "Mức chi tiết nghĩa là gì",
   "closing.export.detail.help.summary":
-    "Tổng hợp theo ngày – doanh thu mỗi ngày được cộng theo loại chứng từ, phương thức thanh toán và thuế suất VAT, để hạch toán doanh thu hằng ngày. Hóa đơn cho doanh nghiệp và chứng từ điều chỉnh của chúng nằm trên các dòng riêng để không bị hạch toán hai lần. Biên lai sau đó được thay bằng hóa đơn sẽ được hoàn lại bằng một dòng âm trong tệp xuất chứa hóa đơn, ghi theo ngày cung cấp của biên lai, nên tệp xuất có thể chứa các dòng của tháng trước.",
+    "Tổng hợp theo ngày – doanh thu mỗi ngày được cộng theo loại chứng từ, phương thức thanh toán và thuế suất VAT, để hạch toán doanh thu hằng ngày. Hóa đơn cho doanh nghiệp và chứng từ điều chỉnh của chúng nằm trên các dòng riêng, kèm người mua, để không bị hạch toán hai lần. Tệp luôn có cột cho mọi thuế suất VAT trong phần cài đặt. Biên lai sau đó được thay bằng hóa đơn sẽ được hoàn lại bằng một dòng âm trong tệp xuất chứa hóa đơn, ghi theo ngày cung cấp của biên lai, nên tệp xuất có thể chứa các dòng của tháng trước.",
   "closing.export.detail.help.records":
     "Từng bản ghi – mỗi chứng từ riêng, kèm người mua, mã số thuế của họ và chứng từ được điều chỉnh. Hãy dùng bản này cho tờ khai kiểm soát VAT.",
   "closing.export.period.lastMonth": "Tháng trước",
