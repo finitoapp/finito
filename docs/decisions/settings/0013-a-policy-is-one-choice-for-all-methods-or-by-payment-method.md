@@ -19,8 +19,8 @@ the A4 mockup of 2026-12-19.
   as four choice cards: Always, Ask and Never for every payment method,
   each with one line saying what it does, and "By payment method".
 - The fourth card is selected while the groups differ, or once the
-  merchant picks it, and opens under it a matrix: a row per group (cash,
-  card, transfer, bitcoin, Qerko payment), a column per policy. Picking it
+  merchant picks it, and opens a matrix inside its card: a row per group
+  (cash, card, transfer, bitcoin, Qerko payment), a column per policy. Picking it
   saves nothing; the rows start at the policy the groups have.
 - Picking Always, Ask or Never saves that policy for all groups
   (`saveMethodPolicy({ group: "all" })`) and closes the matrix. A row saves
@@ -41,9 +41,10 @@ the A4 mockup of 2026-12-19.
   row has no honest selection.
 - **Cards with a separate "set per method" disclosure** (A1). Leaves a
   state where no card is selected while every group has a policy.
-- **The matrix inside the fourth card**, as the mockup draws it. A choice
-  card is the radio item itself, and a radio under another item's press
-  breaks on web (`ui/radio-group`), so the matrix is a card right under it.
+- **The matrix as a block of its own under the fourth card.** It read as
+  a fifth thing apart from the choice it belongs to. The card is drawn by
+  `RadioGroupItemCardPanel`, whose head alone is the radio item, so the
+  matrix's radios sit under no other item's press (`ui/radio-group`).
 
 ## Consequences
 

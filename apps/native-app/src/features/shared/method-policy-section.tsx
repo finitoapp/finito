@@ -19,7 +19,6 @@ import { type ReactNode, useState } from "react"
 import { Text, XStack, YStack } from "tamagui"
 import { QerkoIcon } from "../../components/qerko-icon.tsx"
 import { Section } from "../../components/section.tsx"
-import { Card, CardContent } from "../../components/ui/card.tsx"
 import {
   Field,
   FieldContent,
@@ -28,7 +27,12 @@ import {
   FieldTitle,
 } from "../../components/ui/field.tsx"
 import { Icon } from "../../components/ui/icon.tsx"
-import { RadioGroup, RadioGroupItem } from "../../components/ui/radio-group.tsx"
+import {
+  RadioGroup,
+  RadioGroupItem,
+  RadioGroupItemCardPanel,
+} from "../../components/ui/radio-group.tsx"
+import { Separator } from "../../components/ui/separator.tsx"
 import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useInlineChoice } from "../../hooks/use-inline-choice.ts"
 import { useRunToast } from "../../hooks/use-run-toast.ts"
@@ -95,7 +99,7 @@ export function useCurrentMethodPolicies(
  * A policy chosen for every payment method at once, or per method
  * (settings/0013): four choice cards, Always / Ask / Never for all methods
  * and "By payment method". The fourth is selected while the groups differ
- * or once picked, and opens a matrix under it, a row per group and a column
+ * or once picked, and opens a matrix inside its card (`RadioGroupItemCardPanel`), a row per group and a column
  * per policy. A policy for all is saved at once and closes the matrix;
  * picking the fourth saves nothing until a row changes. With no policy yet
  * no card is selected. A group in `blocked` has its row disabled, with the
@@ -150,17 +154,20 @@ export function MethodPolicySection({
             description={t(descriptionKeys[subject][policy])}
           />
         ))}
-        <ChoiceCard
+        <RadioGroupItemCardPanel
           value="perMethod"
-          title={t("settings.methodPolicy.perMethod")}
-          description={t("settings.methodPolicy.perMethodDescription")}
-        />
-      </RadioGroup>
-      {selected === "perMethod" ? (
-        <Card>
-          <CardContent>
+          item={
+            <ChoiceCard
+              value="perMethod"
+              title={t("settings.methodPolicy.perMethod")}
+              description={t("settings.methodPolicy.perMethodDescription")}
+            />
+          }
+        >
+          {selected === "perMethod" ? (
             <YStack gap={4}>
-              <XStack items="center">
+              <Separator />
+              <XStack items="center" pt={8}>
                 <YStack flex={1} />
                 {policies.map((policy) => (
                   <Text
@@ -188,9 +195,9 @@ export function MethodPolicySection({
                 </YStack>
               ))}
             </YStack>
-          </CardContent>
-        </Card>
-      ) : null}
+          ) : undefined}
+        </RadioGroupItemCardPanel>
+      </RadioGroup>
     </Section>
   )
 }
