@@ -3,7 +3,6 @@ import type { IndexesConfig } from "@evolu/common/local-first"
 import { z } from "zod"
 import { AccountId } from "../account/account-types.ts"
 import { AccountTransactionId } from "../account-transaction/account-transaction-types.ts"
-import { ClosingId } from "../closing/closing-types.ts"
 import { DeviceId } from "../device/device-types.ts"
 import { PaymentId } from "../payment/payment-types.ts"
 import { PaymentLineId } from "../payment-line/payment-line-types.ts"
@@ -34,12 +33,6 @@ export const refund = {
   refundedAt: TimestampMsSchema,
   isTip: SqliteTrueSchema.nullable(),
   issuesCorrection: SqliteTrueSchema.nullable(),
-  /**
-   * The closing that took the refund (closing/0009): a hint the press
-   * writes with its entries (`markRefundsClosed`); the entries stay the
-   * truth.
-   */
-  closingId: ClosingId.nullable(),
   /**
    * The money movement the refund took out of an account (refund/0016): the
    * cash out of the drawer, or what the card terminal or Qerko took back.
@@ -200,10 +193,6 @@ export const refundIndexes = ((create) => [
     .column("accountTransactionId"),
   // The sales statistics count a refund on the day it was paid out.
   create("refund_refundedAt").on("refund").column("refundedAt"),
-  // What no closing took yet, from the opening on (closing/0009).
-  create("refund_closingId_refundedAt")
-    .on("refund")
-    .columns(["closingId", "refundedAt", "isDeleted"]),
   // The issuing job's trigger reads the latest change (tax-document/0008).
   create("refund_updatedAt").on("refund").column("updatedAt"),
   create("refundLine_paymentId").on("refundLine").column("paymentId"),

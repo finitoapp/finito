@@ -1,6 +1,6 @@
 # 0009 What is not closed yet is read by a hint the press writes, and the entries stay the truth
 
-Status: accepted
+Status: superseded by closing/0021
 Date: 2026-12-10
 
 ## Context

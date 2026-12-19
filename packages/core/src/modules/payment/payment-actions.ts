@@ -44,7 +44,6 @@ import {
   isKeypadTileEligible,
   keypadTileKey,
 } from "../catalog-item/keypad-tile-utils.ts"
-import type { ClosingId } from "../closing/closing-types.ts"
 import type { DeviceId } from "../device/device-types.ts"
 import type { ItemRow } from "../item/item.ts"
 import { upsertItemSnapshot } from "../item/item-actions.ts"
@@ -392,7 +391,7 @@ export const createPayment =
     cardTerminalLinked = false,
     keypadLines = [],
     ...input
-  }: Omit<InsertValues<typeof payment>, "closingId"> & {
+  }: InsertValues<typeof payment> & {
     readonly cashRegister?: Omit<InsertValues<typeof paymentCashRegister>, "id">
     readonly spark?: PaymentBtcInput
     readonly iban?: Omit<InsertValues<typeof paymentIban>, "id">
@@ -1840,22 +1839,6 @@ export const holdCashuReceive =
     )
     return ok(undefined)
   }
-
-/**
- * Names the closing that took these payments' sales (closing/0009), in the
- * press's own batch: a hint that keeps what is still to close an index
- * seek. Only the press calls it (`closing-hint-isolation.test.ts`).
- */
-export const markSalesClosed = (
-  evolu: EvoluDep["evolu"],
-  closingId: ClosingId,
-  paymentIds: ReadonlyArray<PaymentId>,
-  options: MutationOptions
-): void => {
-  for (const id of paymentIds) {
-    evolu.update("payment", { id, closingId }, options)
-  }
-}
 
 /**
  * Names a standing document of the payment (tax-document/0024), in the

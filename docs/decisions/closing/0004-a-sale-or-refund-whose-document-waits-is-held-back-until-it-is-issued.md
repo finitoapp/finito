@@ -1,6 +1,6 @@
 # 0004 A sale or refund whose document waits is held back until it is issued
 
-Status: accepted
+Status: superseded by closing/0021
 Date: 2026-12-10
 
 ## Context

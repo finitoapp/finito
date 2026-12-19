@@ -2421,14 +2421,8 @@ export const csSettings = {
   "settings.cardClosure.title": "Uzávěrky terminálů",
   "settings.cardClosure.action": "Provést uzávěrku",
   "access.action.closeCardBatch": "Provést uzávěrku terminálu",
-  "access.action.takeOverClosings": "Převzít uzávěrky na toto zařízení",
-  "access.action.closeAnyway":
-    "Uzavřít, i když se poslední uzávěrka nesynchronizovala",
   "access.action.exportForAccountant": "Exportovat pro účetní",
   "access.action.exportSales": "Exportovat prodeje",
-  "settings.bitcoin.ownerKeeps": "Přijatý bitcoin patří majiteli",
-  "settings.bitcoin.ownerKeeps.description":
-    "Majitel za něj vloží stejnou částku v hotovosti do pokladny a potvrdí to při uzávěrce.",
   "settings.cardClosure.confirm.title": "Provést uzávěrku terminálu?",
   "settings.cardClosure.confirm.description":
     "Platby kartou od poslední uzávěrky se odešlou k vypořádání.",

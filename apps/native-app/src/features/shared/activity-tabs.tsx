@@ -24,13 +24,11 @@ const activityTabLabelKeys = {
 const accountingTabHrefs = {
   documents: "/accounting",
   transactions: "/accounting/transactions",
-  closings: "/accounting/closings",
 } as const satisfies Record<AccountingTab, string>
 
 const accountingTabLabelKeys = {
   documents: "accounting.tabs.documents",
   transactions: "accounting.tabs.transactions",
-  closings: "accounting.tabs.closings",
 } as const satisfies Record<AccountingTab, TranslationKey>
 
 interface SectionTabsProps<Tab extends string> {
@@ -64,7 +62,7 @@ export function ActivityTabs(props: SectionTabsProps<ActivityTab>) {
   )
 }
 
-/** Accounting's documents, transactions and closings, drawn as Activity's tabs. */
+/** Accounting's documents and transactions, drawn as Activity's tabs. */
 export function AccountingTabs(props: SectionTabsProps<AccountingTab>) {
   return (
     <SectionTabs

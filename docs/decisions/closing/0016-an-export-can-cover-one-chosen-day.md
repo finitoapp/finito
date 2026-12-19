@@ -30,4 +30,4 @@ asked on 2026-12-19 for a specific day in both exports.
 
 ## Enforced by
 
-- `apps/native-app/src/features/activity/closing-view.test.ts > the export of one day (closing/0016) > starts on today by the Prague day and covers that day whole`
+- `apps/native-app/src/features/activity/export-view.test.ts > the export of one day (closing/0016) > starts on today by the Prague day and covers that day whole`

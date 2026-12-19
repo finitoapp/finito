@@ -1370,7 +1370,7 @@ describe("manual pairing", () => {
     )
     await expect(
       evolu.loadQuery(paymentLinksQuery([exactPaymentId]))
-    ).resolves.toEqual([{ id: exactPaymentId, documents: [], closings: [] }])
+    ).resolves.toEqual([{ id: exactPaymentId, documents: [] }])
 
     await run.ok(
       claimManualReconciliation({

@@ -122,7 +122,7 @@ export const taxDocumentsByPaymentIdQuery = cacheQuery((paymentId: PaymentId) =>
  * Activity's Documents tab, a month at a time (navigation/0020), which sums
  * the month's VAT from their content and checks each series for gaps by
  * `codeIndex`, `period` and `serial`. The payment's number comes along,
- * which the row names its payment by, and the closings that took its sale.
+ * which the row names its payment by.
  */
 export const taxDocumentsInPeriodQuery = cacheQuery(
   (from: DateIso, to: DateIso) =>
@@ -151,21 +151,6 @@ export const taxDocumentsInPeriodQuery = cacheQuery(
           "paymentNumber.codeIndex as paymentCodeIndex",
           "paymentNumber.date as paymentNumberDate",
         ])
-        .select((eb) =>
-          evoluJsonArrayFrom(
-            eb
-              .selectFrom("closingEntry")
-              .innerJoin("closing", "closing.id", "closingEntry.closingId")
-              .select(["closing.id", "closing.year", "closing.serial"])
-              .whereRef("closingEntry.paymentId", "=", "taxDocument.paymentId")
-              .where("closingEntry.isDeleted", "is not", sqliteTrue)
-              .where("closingEntry.kind", "=", "sale")
-              .where("closing.isDeleted", "is not", sqliteTrue)
-              .where("closing.year", "is not", null)
-              .where("closing.serial", "is not", null)
-              .$narrowType<{ year: KyselyNotNull; serial: KyselyNotNull }>()
-          ).as("closings")
-        )
         .where("taxDocument.isDeleted", "is not", sqliteTrue)
         .where("taxDocument.createdAt", ">=", from)
         .where("taxDocument.createdAt", "<", to)

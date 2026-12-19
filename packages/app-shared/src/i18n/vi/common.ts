@@ -4,7 +4,6 @@ export const viCommon = {
   "activity.columns.amount": "Số tiền",
   "activity.columns.base": "Cơ sở thuế",
   "activity.columns.bill": "Hóa đơn",
-  "activity.columns.closing": "Chốt sổ",
   "activity.columns.counterparty": "Đối tác · tin nhắn",
   "activity.columns.issued": "Phát hành",
   "activity.columns.kind": "Loại",
@@ -35,7 +34,6 @@ export const viCommon = {
   "activity.method.spark": "Lightning",
   "activity.method.cashu": "Cashu",
   "activity.method.lightningAddress": "Địa chỉ Lightning",
-  "activity.documents.closingWaits": "đang chờ",
   "activity.documents.corrects": "Điều chỉnh {number}",
   "activity.documents.detail.notFound": "Chứng từ này không tồn tại.",
   "activity.documents.detail.payment": "Thanh toán",
@@ -124,8 +122,6 @@ export const viCommon = {
   "activity.links.documentKind": "Biên lai",
   "activity.links.title": "Liên kết",
   "activity.links.transactionRow": "Giao dịch · {method}",
-  "activity.links.unclosedRow": "Chốt sổ · chưa chốt",
-  "accounting.tabs.closings": "Chốt ca",
   "accounting.tabs.documents": "Chứng từ",
   "accounting.tabs.transactions": "Giao dịch",
   "accounting.title": "Kế toán",
@@ -331,7 +327,7 @@ export const viCommon = {
   "notifications.eetCertificate.title": "Chứng chỉ EET sắp hết hạn",
   "notifications.documentsUndecided.action": "Xem thanh toán",
   "notifications.documentsUndecided.description":
-    "Hãy quyết định xem chúng có được xuất chứng từ thuế không. Cho đến lúc đó, chốt ca sẽ không tính chúng.",
+    "Hãy quyết định xem chúng có được xuất chứng từ thuế không.",
   "notifications.documentsUndecided.title":
     "Thanh toán chờ quyết định về chứng từ: {count}",
   "notifications.recoveryBackup.action": "Sao lưu",

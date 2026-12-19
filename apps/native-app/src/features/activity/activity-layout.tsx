@@ -24,11 +24,7 @@ const activityTabOf = (pathname: string): ActivityTab =>
   pathname.startsWith("/activity/stats") ? "stats" : "sales"
 
 const accountingTabOf = (pathname: string): AccountingTab =>
-  pathname.startsWith("/accounting/transactions")
-    ? "transactions"
-    : pathname.startsWith("/accounting/closings")
-      ? "closings"
-      : "documents"
+  pathname.startsWith("/accounting/transactions") ? "transactions" : "documents"
 
 /**
  * The lists' placeholder, below the header as the list will be. Each list
@@ -66,7 +62,7 @@ export function ActivityLayout({ children }: { readonly children: ReactNode }) {
 
 /**
  * Finito only: the header and tabs over Accounting's root screens, the
- * documents, the account transactions and the closings, mounted once by
+ * documents and the account transactions, mounted once by
  * `app/(menu)/accounting/(tabs)` as Activity's.
  */
 export function AccountingLayout({

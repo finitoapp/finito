@@ -1,4 +1,6 @@
+import { TZDate } from "@date-fns/tz"
 import { sqliteTrue } from "@evolu/common"
+import { format } from "date-fns"
 
 import type { AccountTransactionKind } from "../account-transaction/account-transaction-types.ts"
 import { calculateTaxRecap } from "../bill-line/bill-line-tax-utils.ts"
@@ -16,6 +18,7 @@ import {
   type DateString,
   type FiatCurrency,
   Integer,
+  TimestampMs,
 } from "../shared/schema.ts"
 import { pragueDay } from "../tax-document/tax-document-content-utils.ts"
 import { derivePaymentSettlement } from "../tax-document/tax-document-settlement-utils.ts"
@@ -32,6 +35,25 @@ import type {
   SalesExportPaymentRow,
   SalesExportRefundRow,
 } from "./accounting-export-queries.ts"
+
+const DayPattern = /^(\d{4})-(\d{2})-(\d{2})$/u
+
+/** The start of a `yyyy-MM-dd` day in Prague, or `null` for a malformed day. */
+export const pragueDayStart = (day: string): TimestampMs | null => {
+  const [, year, month, date] = DayPattern.exec(day) ?? []
+  if (year === undefined || month === undefined || date === undefined) {
+    return null
+  }
+  const midnight = new TZDate(
+    Number(year),
+    Number(month) - 1,
+    Number(date),
+    "Europe/Prague"
+  )
+  return format(midnight, "yyyy-MM-dd") === day
+    ? TimestampMs(midnight.getTime())
+    : null
+}
 
 /** How money moved: a claimed account transaction's kind, or a refund's method. */
 export type MovementMethod = AccountTransactionKind | RefundMethod

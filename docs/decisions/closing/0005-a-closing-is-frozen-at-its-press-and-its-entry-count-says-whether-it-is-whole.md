@@ -1,6 +1,6 @@
 # 0005 A closing is frozen at its press, and its entry count says whether it is whole
 
-Status: accepted
+Status: superseded by closing/0021
 Date: 2026-12-10
 
 ## Context

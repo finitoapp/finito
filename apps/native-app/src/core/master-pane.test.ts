@@ -130,7 +130,6 @@ describe("Activity's and Accounting's tables beside a fixed-width detail (naviga
     expect(detailPaneWidthOf("/activity")).toBe(460)
     expect(detailPaneWidthOf("/accounting")).toBe(440)
     expect(detailPaneWidthOf("/accounting/transactions")).toBe(420)
-    expect(detailPaneWidthOf("/accounting/closings")).toBe(460)
     expect(detailPaneWidthOf("/settings")).toBeUndefined()
     expect(detailPaneWidthOf(undefined)).toBeUndefined()
   })

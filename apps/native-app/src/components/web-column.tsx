@@ -47,7 +47,6 @@ const fullWidthPaths: ReadonlySet<string> = new Set([
   "/activity/stats",
   "/accounting",
   "/accounting/transactions",
-  "/accounting/closings",
 ])
 
 /**

@@ -32,19 +32,17 @@ import {
 import { useDocumentsOverview } from "../shared/use-documents-overview.ts"
 import { documentHref } from "./documents-page.tsx"
 import { LinkCard } from "./link-card.tsx"
-import { PaymentClosingLink } from "./payment-closing.tsx"
 import { formatSignedMoney, transactionHref } from "./transactions-page.tsx"
 
 /**
  * Everything a payment is tied to, at the top of its detail (navigation/0020):
  * its bill, and under it, indented as what the bill was paid by, the money
- * that came for it and whether a job or staff paired it, its documents, its
- * refunds and the closing that took it (`PaymentClosingLink`). What should be
+ * that came for it and whether a job or staff paired it, its documents and
+ * its refunds. What should be
  * there and is not yet — the money of a payment still waiting, the document
  * of a payment waiting for one — is a dashed amber box. Each card opens what
- * it names, on a phone and a wide window alike, but that the money, the
- * documents and the closing open in Accounting, only on a device allowed
- * `admin`.
+ * it names, on a phone and a wide window alike, but that the money and
+ * the documents open in Accounting, only on a device allowed `admin`.
  */
 export function PaymentLinks({
   paymentId,
@@ -61,7 +59,7 @@ export function PaymentLinks({
 }) {
   const { t } = useTranslation()
   const locale = useLocale()
-  // The money's, the documents' and the closing's screens are Accounting's,
+  // The money's and the documents' screens are Accounting's,
   // the owner's (navigation/0023): a staff device sees the cards unpressable
   // rather than being sent to the PIN.
   const admin = useAccess().effective.has("admin")
@@ -163,11 +161,6 @@ export function PaymentLinks({
           )}`}
         />
       ))}
-      <PaymentClosingLink
-        paymentId={paymentId}
-        admin={admin}
-        withMoney={status === "paid" || reconciliations.length > 0}
-      />
     </>
   )
 

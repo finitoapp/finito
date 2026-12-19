@@ -86,8 +86,8 @@ import {
   billAttentionLabelKeys,
   billAttentionTones,
 } from "./bill-attention.ts"
-import { paymentHref } from "./closing-view.ts"
 import { SalesExportDialog } from "./export-dialog.tsx"
+import { paymentHref } from "./export-view.ts"
 import {
   type PaymentAttention,
   paidByMethod,

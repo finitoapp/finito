@@ -1,6 +1,6 @@
 # 0001 A closing is made by hand on the closing device, and another device takes closings over
 
-Status: accepted
+Status: superseded by closing/0021
 Date: 2026-12-10
 
 ## Context

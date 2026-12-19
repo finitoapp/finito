@@ -1,6 +1,6 @@
 # 0011 An undecided sale is held back, and a declined one is closed from its lines
 
-Status: accepted
+Status: superseded by closing/0021
 Date: 2026-12-16
 
 ## Context

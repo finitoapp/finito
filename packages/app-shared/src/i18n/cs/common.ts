@@ -4,7 +4,6 @@ export const csCommon = {
   "activity.columns.amount": "Částka",
   "activity.columns.base": "Základ",
   "activity.columns.bill": "Účet",
-  "activity.columns.closing": "Uzávěrka",
   "activity.columns.counterparty": "Protistrana · zpráva",
   "activity.columns.issued": "Vydáno",
   "activity.columns.kind": "Druh",
@@ -35,7 +34,6 @@ export const csCommon = {
   "activity.method.spark": "Lightning",
   "activity.method.cashu": "Cashu",
   "activity.method.lightningAddress": "Lightning adresa",
-  "activity.documents.closingWaits": "čeká",
   "activity.documents.corrects": "Opravuje {number}",
   "activity.documents.detail.notFound": "Tento doklad neexistuje.",
   "activity.documents.detail.payment": "Platba",
@@ -124,8 +122,6 @@ export const csCommon = {
   "activity.links.documentKind": "Účtenka",
   "activity.links.title": "Vazby",
   "activity.links.transactionRow": "Transakce · {method}",
-  "activity.links.unclosedRow": "Uzávěrka · zatím neuzavřeno",
-  "accounting.tabs.closings": "Uzávěrky",
   "accounting.tabs.documents": "Doklady",
   "accounting.tabs.transactions": "Transakce",
   "accounting.title": "Účetnictví",
@@ -332,7 +328,7 @@ export const csCommon = {
   "notifications.eetCertificate.title": "Certifikát EET končí",
   "notifications.documentsUndecided.action": "Zobrazit platby",
   "notifications.documentsUndecided.description":
-    "Rozhodněte, jestli dostanou daňový doklad. Do té doby je uzávěrka nezapočítá.",
+    "Rozhodněte, jestli dostanou daňový doklad.",
   "notifications.documentsUndecided.title":
     "Platby čekající na rozhodnutí o dokladu: {count}",
   "notifications.recoveryBackup.action": "Zálohovat",

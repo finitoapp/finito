@@ -51,13 +51,6 @@ import {
   catalogItem,
   catalogItemIndexes,
 } from "../modules/catalog-item/catalog-item.ts"
-import {
-  _closingVerified,
-  closing,
-  closingEntry,
-  closingIndexes,
-  closingSettings,
-} from "../modules/closing/closing.ts"
 import { device, deviceIndexes } from "../modules/device/device.ts"
 import { documentLink } from "../modules/document-link/document-link.ts"
 import {
@@ -227,9 +220,6 @@ export const AppSchema = {
   taxDocumentInput,
   taxDocumentNumberSeries,
   taxDocumentReservation,
-  closing,
-  closingEntry,
-  closingSettings,
   appSettings,
   fioPlugin,
   fioPluginSyncPointer,
@@ -264,8 +254,6 @@ export const AppSchema = {
   cashuOperation,
   // Local-only: never synced (src/core/modules/cashu/cashu.ts).
   _cashuBookingCursor,
-  // Local-only: never synced (modules/closing/closing.ts).
-  _closingVerified,
   // Under the account's opening hours owner only (modules/opening-hours/opening-hours.ts).
   openingHours,
   openingHoursSeason,
@@ -312,7 +300,6 @@ export const createAppIndexes: IndexesConfig = (create) => [
   ...reconciliationClaimIndexes(create),
   ...taxDocumentIndexes(create),
   ...methodPolicyChangeIndexes(create),
-  ...closingIndexes(create),
   ...deviceIndexes(create),
   ...numberingCodeIndexes(create),
   ...fioPluginIndexes(create),

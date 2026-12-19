@@ -55,7 +55,7 @@ import {
   ActivityTableColumns,
   Cell,
 } from "./activity-parts.tsx"
-import { exportRange, monthExportDays } from "./closing-view.ts"
+import { exportRange, monthExportDays } from "./export-view.ts"
 
 /*
  * Accounting's documents summed by day (closing/0020): the rows of the

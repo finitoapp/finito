@@ -165,12 +165,6 @@ describe("the terminal, home's modes, notifications and nesting (navigation/0004
     // So does a refund's detail (refund-detail), the list staying beside it.
     expect(menuDetailRootOf("/activity/abc/refunds/def")).toBe("/activity")
     expect(menuDetailRootOf("/activity/bills/abc")).toBe("/activity")
-    expect(menuDetailRootOf("/accounting/closings/abc")).toBe(
-      "/accounting/closings"
-    )
-    expect(menuDetailRootOf("/accounting/closings/new")).toBe(
-      "/accounting/closings"
-    )
     expect(menuDetailRootOf("/settings/items/new")).toBe("/settings")
     expect(menuDetailRootOf("/settings/tables/abc/")).toBe("/settings")
     expect(menuDetailRootOf("/settings/card-closure")).toBe("/settings")
@@ -199,7 +193,7 @@ describe("Activity for the day, Accounting for the month", () => {
     expect(routePaths).not.toContain("/activity/bills")
   })
 
-  it("makes Accounting an owner's tab after Activity, its documents, transactions and closings its roots", () => {
+  it("makes Accounting an owner's tab after Activity, its documents and transactions its roots", () => {
     expect(menuTabTargets.accounting).toEqual({
       href: "/accounting",
       permission: "admin",
@@ -207,11 +201,7 @@ describe("Activity for the day, Accounting for the month", () => {
     expect(menuTabOrder.indexOf("accounting")).toBe(
       menuTabOrder.indexOf("activity") + 1
     )
-    for (const root of [
-      "/accounting",
-      "/accounting/transactions",
-      "/accounting/closings",
-    ])
+    for (const root of ["/accounting", "/accounting/transactions"])
       expect(menuPositionOf(root)).toEqual({ tab: "accounting", root: true })
     expect(menuDetailRootOf("/accounting/documents/abc")).toBe("/accounting")
     expect(menuDetailRootOf("/accounting/transactions/abc")).toBe(
@@ -219,9 +209,10 @@ describe("Activity for the day, Accounting for the month", () => {
     )
     expect(
       routePaths.filter((path) =>
-        /^\/activity\/(documents|transactions|closings)/u.test(path)
+        /^\/activity\/(documents|transactions)/u.test(path)
       )
     ).toEqual([])
+    expect(routePaths.filter((path) => /\/closings\b/u.test(path))).toEqual([])
   })
 
   it("shows Accounting only to the owner of a business with something to account for", () => {
@@ -229,13 +220,11 @@ describe("Activity for the day, Accounting for the month", () => {
       admin: true,
       issuesDocuments: false,
       hasTransactions: false,
-      hasClosings: false,
       hasDocuments: false,
     }
     expect(showsAccounting(nothing)).toBe(false)
     expect(showsAccounting({ ...nothing, issuesDocuments: true })).toBe(true)
     expect(showsAccounting({ ...nothing, hasTransactions: true })).toBe(true)
-    expect(showsAccounting({ ...nothing, hasClosings: true })).toBe(true)
     // Documents issued before they were switched off still need accounting.
     expect(showsAccounting({ ...nothing, hasDocuments: true })).toBe(true)
     expect(
@@ -243,7 +232,6 @@ describe("Activity for the day, Accounting for the month", () => {
         admin: false,
         issuesDocuments: true,
         hasTransactions: true,
-        hasClosings: true,
         hasDocuments: true,
       })
     ).toBe(false)
