@@ -100,27 +100,21 @@ export function Collapsible({
   return (
     <CollapsibleRoot defaultOpen={defaultOpen}>
       <CollapsibleTrigger w="100%" py="2">
-        <CollapsibleLabel label={label} />
+        <XStack w="100%" items="center" justify="space-between">
+          <Text
+            fontSize={fontSize.sm}
+            lineHeight={fontSize.sm}
+            fontWeight="600"
+            color="muted-foreground"
+          >
+            {label}
+          </Text>
+          <CollapsibleChevron color="muted-foreground" />
+        </XStack>
       </CollapsibleTrigger>
       <CollapsibleContent pt="3">
         <YStack gap="3">{children}</YStack>
       </CollapsibleContent>
     </CollapsibleRoot>
-  )
-}
-
-function CollapsibleLabel({ label }: { readonly label: string }) {
-  return (
-    <XStack w="100%" items="center" justify="space-between">
-      <Text
-        fontSize={fontSize.sm}
-        lineHeight={fontSize.sm}
-        fontWeight="600"
-        color="muted-foreground"
-      >
-        {label}
-      </Text>
-      <CollapsibleChevron color="muted-foreground" />
-    </XStack>
   )
 }
