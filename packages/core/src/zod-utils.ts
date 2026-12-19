@@ -9,17 +9,10 @@ type InferStandardOutput<TSchema extends StandardSchemaV1> =
 
 const pathToZodPath = (
   path: ReadonlyArray<PropertyKey | StandardSchemaV1.PathSegment> | undefined
-): PropertyKey[] => {
-  if (!path) return []
-
-  return path.map((segment) => {
-    if (typeof segment === "object" && segment !== null && "key" in segment) {
-      return segment.key
-    }
-
-    return segment
-  })
-}
+): PropertyKey[] =>
+  (path ?? []).map((segment) =>
+    typeof segment === "object" ? segment.key : segment
+  )
 
 export const standardSchemaToZod = <TSchema extends StandardSchemaV1>(
   schema: TSchema
