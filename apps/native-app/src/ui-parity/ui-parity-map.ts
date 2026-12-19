@@ -3319,8 +3319,7 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     status: "matched",
     allowedDifferences: {
       FadeHeader:
-        "the area's name over Floor plan, with undo, redo and the menu at its end; the title over an area deleted or never there",
-      NotFoundCard: "an area deleted or never there",
+        "the area's name over Floor plan, with undo, redo and the menu at its end",
       Button:
         "undo, redo, the menu's trigger, the empty plan's Arrange automatically, and the phone's Unplaced and Add to the plan",
       DropdownMenu: "the editor's further actions behind its menu button",

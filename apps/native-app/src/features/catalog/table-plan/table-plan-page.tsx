@@ -49,9 +49,8 @@ import { ScrollView } from "react-native"
 import { Text, View, XStack, YStack } from "tamagui"
 import { EmptyState } from "../../../components/empty-state.tsx"
 import { FadeHeader } from "../../../components/fade-header.tsx"
-import { NotFoundCard } from "../../../components/not-found-card.tsx"
 import { SafeAreaView } from "../../../components/safe-area-view.tsx"
-import { Screen, screenPaddingX } from "../../../components/screen.tsx"
+import { screenPaddingX } from "../../../components/screen.tsx"
 import { Button } from "../../../components/ui/button.tsx"
 import {
   Dialog,
@@ -77,6 +76,7 @@ import { useToast } from "../../../hooks/use-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
 import { hapticButtonPress } from "../../../platform/haptics.ts"
 import { edge, fontSize, shape } from "../../../theme/tokens.ts"
+import { CatalogFormEmptyState } from "../catalog-form-empty-state.tsx"
 import { useMetres } from "../tables/form-fields.tsx"
 import { useDeleteTable } from "../tables/use-delete-table.ts"
 import { PlanCanvas, type PlanCanvasElement } from "./plan-canvas.tsx"
@@ -182,12 +182,11 @@ export function TablePlanPage() {
 }
 
 function PlanNotFound() {
-  const { t } = useTranslation()
   return (
-    <Screen>
-      <FadeHeader title={t("catalog.tablePlan.title")} />
-      <NotFoundCard messageKey="catalog.areas.form.notFound" />
-    </Screen>
+    <CatalogFormEmptyState
+      titleKey="catalog.tablePlan.title"
+      messageKey="catalog.areas.form.notFound"
+    />
   )
 }
 
