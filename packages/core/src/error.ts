@@ -1,14 +1,13 @@
 import type { Typed, TypeName } from "@evolu/common"
 import type { EmptyObject } from "type-fest"
 
+/** A shape every field of which may be left out takes no argument. */
 type ErrorFactory<
   TType extends TypeName,
   TShape extends object,
-> = keyof TShape extends never
+> = EmptyObject extends TShape
   ? () => Typed<TType>
-  : EmptyObject extends TShape
-    ? () => Typed<TType>
-    : (shape: TShape) => Typed<TType> & TShape
+  : (shape: TShape) => Typed<TType> & TShape
 
 /**
  * Creates a typed error factory with an optional payload shape.
