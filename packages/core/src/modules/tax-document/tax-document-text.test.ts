@@ -152,11 +152,10 @@ describe("documentText", () => {
     }
   )
 
-  test("a VAT payer's receipt without a buyer says it is not a tax document, keeps the seller's DIČ and states no rate", () => {
+  test("a VAT payer's receipt without a buyer says it is not a tax document, keeps the seller's DIČ and states no rate, though it holds them", () => {
     const receipt = text({
-      ...testNonPayerDocumentContent(),
+      ...espressoAndCroissants,
       kind: "receiptWithoutBuyer",
-      seller: espressoAndCroissants.seller,
     })
 
     expect(receipt.heading).toBe("Doklad o zaplacení")
@@ -453,6 +452,17 @@ describe("documentText", () => {
     )
     expect(cancel.heading).toBe("Storno dokladu")
     expect(cancel.taxStatus).toBe("Není daňovým dokladem")
+  })
+
+  test("a VAT payer's refund of a receipt without a buyer states no rate or recap, though it holds them", () => {
+    const content = testCorrectiveDocumentContent({ kind: "refundReceipt" })
+    const refundReceipt = text(content)
+
+    expect(content.recap).not.toEqual([])
+    expect(refundReceipt.lines.map((line) => line.rate)).toEqual(
+      content.lines.map(() => null)
+    )
+    expect(refundReceipt.recap).toEqual([])
   })
 
   test("a cancelled duplicate of a receipt says Den storna and Rozdíl celkem, never that money went back", () => {

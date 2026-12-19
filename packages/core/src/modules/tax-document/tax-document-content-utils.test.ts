@@ -467,7 +467,7 @@ describe("draftDocument for a VAT payer above 10 000 Kč", () => {
     expect(document.goodsTotal).toBe(1_240_000)
   })
 
-  test("is a receipt without any rate, base or VAT for a guest who names no buyer, and keeps the seller's DIČ", () => {
+  test("is a receipt that keeps each line's rate and the VAT recap for a guest who names no buyer, and keeps the seller's DIČ", () => {
     const document = drafted({
       goods: [weddingParty],
       amount: 2_500_000,
@@ -485,11 +485,19 @@ describe("draftDocument for a VAT payer above 10 000 Kč", () => {
         quantity: 20,
         amount: 2_500_000,
         discount: 0,
-        ratePercentage: null,
-        rateName: null,
+        ratePercentage: 2100,
+        rateName: "Základní",
       },
     ])
-    expect(document.recap).toEqual([])
+    expect(document.recap).toEqual([
+      {
+        ratePercentage: 2100,
+        rateName: "Základní",
+        base: 2_066_116,
+        tax: 433_884,
+        total: 2_500_000,
+      },
+    ])
     expect(document.seller.vatNumber).toBe("CZ25596641")
   })
 

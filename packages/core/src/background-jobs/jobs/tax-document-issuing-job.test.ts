@@ -1706,7 +1706,7 @@ describe("tax document issuing job: the buyer above 10 000 Kč", () => {
     ])
   }, 15_000)
 
-  test("the device where staff chooses no buyer issues a receipt that states no VAT at once", async () => {
+  test("the device where staff chooses no buyer issues at once a receipt that keeps each line's rate for the records", async () => {
     await using context = await createEetTestContext()
     const { paymentId } = await settledAboveTheLimit(context, {
       amount: 2_500_000,
@@ -1719,8 +1719,8 @@ describe("tax document issuing job: the buyer above 10 000 Kč", () => {
         deviceId: phone,
         content: {
           kind: "receiptWithoutBuyer",
-          lines: [{ ratePercentage: null, rateName: null }],
-          recap: [],
+          lines: [{ ratePercentage: 2100 }],
+          recap: [{ ratePercentage: 2100, total: 2_500_000 }],
         },
       },
     ])

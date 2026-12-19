@@ -106,7 +106,7 @@ went back.
 - `packages/core/src/modules/tax-document/tax-document-text.test.ts > documentText > reads a VAT payer's document in Czech, every amount in crowns with haléře`
 - `packages/core/src/modules/tax-document/tax-document-text.test.ts > documentText > a full tax document says Daňový doklad under Doklad o zaplacení and names its buyer and each line's unit price without VAT`
 - `packages/core/src/modules/tax-document/tax-document-text.test.ts > documentText > a non-payer's receipt says so and states no rate and no recap`
-- `packages/core/src/modules/tax-document/tax-document-text.test.ts > documentText > a VAT payer's receipt without a buyer says it is not a tax document, keeps the seller's DIČ and states no rate`
+- `packages/core/src/modules/tax-document/tax-document-text.test.ts > documentText > a VAT payer's receipt without a buyer says it is not a tax document, keeps the seller's DIČ and states no rate, though it holds them`
 - `packages/core/src/modules/tax-document/tax-document-text.test.ts > documentText > a corrective tax document names the original, the day of the correction and the reason, and its total is the difference`
 - `packages/core/src/modules/tax-document/tax-document-text.test.ts > documentText > a refund receipt says Den vrácení and Vráceno celkem, and states no rate`
 - `packages/core/src/modules/tax-document/tax-document-text.test.ts > documentText > a cancelled duplicate says Duplicitní doklad and has no row saying how money went back`

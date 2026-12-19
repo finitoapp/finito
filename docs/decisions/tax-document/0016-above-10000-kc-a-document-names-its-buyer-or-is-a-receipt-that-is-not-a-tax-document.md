@@ -99,8 +99,10 @@ it last owns the document (`tax-document/0012`).
   for a buyer can follow the receipt for the same payment and replaces it,
   and the warning before issuing without a buyer says that one can follow.
 - The merchant owes the VAT of a supply documented by a receipt without a
-  buyer either way and takes it from its sales records. This reading is
-  ours, and `tax-documents-leave-experimental` puts it to the tax adviser
+  buyer either way and takes it from its sales records. Since
+  `tax-document/0033` the receipt itself keeps each line's rate and the VAT
+  recap for the records and the accountant's export, still stating none.
+  This reading is ours, and `tax-documents-leave-experimental` puts it to the tax adviser
   together with the unit price rounded per unit.
 - A document that waits for its buyer can still miss the 15 days. The
   payment detail says the deadline and the payment history marks the
@@ -119,7 +121,7 @@ it last owns the document (`tax-document/0012`).
 
 - `packages/core/src/modules/tax-document/tax-document-content-utils.test.ts > draftDocument for a VAT payer > waits for its buyer above 10 000 Kč of goods`
 - `packages/core/src/modules/tax-document/tax-document-content-utils.test.ts > draftDocument for a VAT payer above 10 000 Kč > names the buyer staff entered on a full tax document, with each line's unit price without VAT`
-- `packages/core/src/modules/tax-document/tax-document-content-utils.test.ts > draftDocument for a VAT payer above 10 000 Kč > is a receipt without any rate, base or VAT for a guest who names no buyer, and keeps the seller's DIČ`
+- `packages/core/src/modules/tax-document/tax-document-content-utils.test.ts > draftDocument for a VAT payer above 10 000 Kč > is a receipt that keeps each line's rate and the VAT recap for a guest who names no buyer, and keeps the seller's DIČ`
 - `packages/core/src/modules/tax-document/tax-document-content-utils.test.ts > draftDocument for a VAT payer above 10 000 Kč > waits for the rate of a line before it asks for the buyer`
 - `packages/core/src/modules/tax-document/tax-document-content-utils.test.ts > draftDocument for a VAT payer above 10 000 Kč > stays a simplified document for goods of exactly 10 000,00 Kč and waits for the buyer from 10 000,01 Kč`
 - `packages/core/src/modules/tax-document/tax-document-content-utils.test.ts > draftDocument for a VAT payer above 10 000 Kč > splits each line of a full tax document per unit at its own rate, beside a reduced and an exempt line`
@@ -127,7 +129,7 @@ it last owns the document (`tax-document/0012`).
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > registeredBuyer > is the name, the sídlo on one row and the DIČ the register holds`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > registeredBuyer > leaves out a sídlo the register holds only in part`
 - `packages/core/src/modules/tax-document/tax-document-text.test.ts > documentText > a full tax document says Daňový doklad under Doklad o zaplacení and names its buyer and each line's unit price without VAT`
-- `packages/core/src/modules/tax-document/tax-document-text.test.ts > documentText > a VAT payer's receipt without a buyer says it is not a tax document, keeps the seller's DIČ and states no rate`
+- `packages/core/src/modules/tax-document/tax-document-text.test.ts > documentText > a VAT payer's receipt without a buyer says it is not a tax document, keeps the seller's DIČ and states no rate, though it holds them`
 - `packages/core/src/modules/tax-document/tax-document-print-rows.test.ts > documentPrintRows > a VAT payer's full tax document names its buyer below the dates and each line's unit price without VAT`
 - `packages/core/src/modules/tax-document/tax-document-print-rows.test.ts > documentPrintRows > a VAT payer's receipt without a buyer keeps the seller, says it is not a tax document and states no VAT`
 - `packages/core/src/modules/tax-document/tax-document-print-rows.test.ts > documentPrintRows > the business and the total of both kinds above 10 000 Kč print large, and their heading and Není daňovým dokladem strong`
@@ -135,7 +137,7 @@ it last owns the document (`tax-document/0012`).
 - `packages/core/src/modules/tax-document/tax-document-print-rows.test.ts > documentPrintRows > a discount on a full tax document prints including VAT, below the unit price without VAT`
 - `packages/core/src/modules/tax-document/tax-document-print-rows.test.ts > documentPrintRows > no row of any sample is longer than 32 characters`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: the buyer above 10 000 Kč > the device where staff saves the buyer issues the document at once, under the number the till reserved, and the till issues none`
-- `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: the buyer above 10 000 Kč > the device where staff chooses no buyer issues a receipt that states no VAT at once`
+- `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: the buyer above 10 000 Kč > the device where staff chooses no buyer issues at once a receipt that keeps each line's rate for the records`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: the buyer above 10 000 Kč > a buyer saved after a lookup by its IČO holds no IČO, in its input or on its document`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: the buyer above 10 000 Kč > of two devices that save a buyer at once, one device's whole input stands and that device issues`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: the buyer above 10 000 Kč > rates given over a buyer a newer app wrote keep what this app does not know of the buyer, and the document holds what it knows`

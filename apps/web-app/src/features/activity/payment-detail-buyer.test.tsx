@@ -419,7 +419,7 @@ describe("PaymentDetailBuyer", () => {
 
     await vi.waitFor(async () =>
       expect(await form.documentsOf()).toMatchObject([
-        { kind: "receiptWithoutBuyer", recap: [] },
+        { kind: "receiptWithoutBuyer" },
       ])
     )
   })
