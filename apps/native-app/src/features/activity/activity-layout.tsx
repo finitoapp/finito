@@ -1,3 +1,4 @@
+import Download from "lucide-react-native/icons/download"
 import { type ReactNode, Suspense, useState } from "react"
 import { View, YStack } from "tamagui"
 import { FadeHeader } from "../../components/fade-header.tsx"
@@ -8,13 +9,16 @@ import {
   screenPaddingX,
   useFixedHeaderInset,
 } from "../../components/screen.tsx"
+import { Button } from "../../components/ui/button.tsx"
 import { usePathnameSelect } from "../../core/current-pathname.ts"
+import { useRequirePermission } from "../../core/use-access.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
 import type {
   AccountingTab,
   ActivityTab,
 } from "../shared/activity-tab-order.ts"
 import { AccountingTabs, ActivityTabs } from "../shared/activity-tabs.tsx"
+import { SalesExportDialog } from "./export-dialog.tsx"
 
 /**
  * The tab a path belongs to: the screen itself, or the root a detail beside
@@ -52,6 +56,7 @@ export function ActivityLayout({ children }: { readonly children: ReactNode }) {
   return (
     <SectionLayout
       title={t("activity.title")}
+      endAddon={<SalesExport />}
       tabOf={activityTabOf}
       tabs={(props) => <ActivityTabs {...props} />}
     >
@@ -105,11 +110,14 @@ interface TabsProps<Tab extends string> {
  */
 function SectionLayout<Tab extends string>({
   title,
+  endAddon,
   tabOf,
   tabs,
   children,
 }: {
   readonly title: string
+  /** The header's trailing control, opposite where a back arrow stands. */
+  readonly endAddon?: ReactNode
   readonly tabOf: (pathname: string) => Tab
   readonly tabs: (props: TabsProps<Tab>) => ReactNode
   readonly children: ReactNode
@@ -131,7 +139,7 @@ function SectionLayout<Tab extends string>({
       footer={<MenuBarSpacer />}
       header={
         <>
-          <FadeHeader title={title} startAddon={null} />
+          <FadeHeader title={title} startAddon={null} endAddon={endAddon} />
           {tabs({ active: selected, onSelect: setSelected })}
         </>
       }
@@ -141,5 +149,29 @@ function SectionLayout<Tab extends string>({
         <Suspense fallback={<ActivityFallback />}>{children}</Suspense>
       </View>
     </FixedHeader>
+  )
+}
+
+/**
+ * The export of sales (closing/0015), behind `stats`, at the end of
+ * Activity's header (navigation/0024): it opens on the last month.
+ */
+function SalesExport() {
+  const { t } = useTranslation()
+  const { require } = useRequirePermission()
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button
+        variant="ghost"
+        size="icon"
+        iconStart={Download}
+        aria-label={t("activity.salesExport.title")}
+        onPress={async () => {
+          if (await require("stats", "access.action.exportSales")) setOpen(true)
+        }}
+      />
+      <SalesExportDialog open={open} onClose={() => setOpen(false)} />
+    </>
   )
 }

@@ -51,6 +51,8 @@ from the start.
 - **Where.** A download button at the end of Activity's sales filters,
   behind `stats`, opens the same period sheet as the documents' export
   (closing/0008), on the last month.
+  Narrowed by navigation/0024: the button is an icon at the end of
+  Activity's header.
 
 ## Alternatives considered
 
