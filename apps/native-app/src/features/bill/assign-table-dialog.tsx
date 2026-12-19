@@ -174,7 +174,6 @@ function TableAssignmentTile({
       style={{ flex: 1 }}
     >
       <TableTileShell
-        inDialog
         name={table.name}
         subtitle={
           table.seatCount === null
