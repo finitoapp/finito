@@ -261,6 +261,18 @@ export interface ActivityGroup {
    */
   readonly totals?: Readonly<Record<string, ReactNode>>
   readonly rows: ReadonlyArray<ActivityRowData>
+  /**
+   * Above the day's tab, scrolling with the list: a heading for the days
+   * from here on, as the documents summary's earlier days (closing/0020).
+   */
+  readonly heading?: ReactNode
+  /**
+   * The card's own body in place of `rows`, given the columns while the
+   * list draws a table: the documents summary's day (closing/0020).
+   */
+  readonly content?: (
+    table: ReadonlyArray<ActivityColumn> | undefined
+  ) => ReactNode
 }
 
 /**
@@ -284,7 +296,7 @@ const tabRadius = shape.control
  * columns' names are small capitals in the muted ink; a totals row is set
  * semibold.
  */
-function Cell({
+export function Cell({
   column,
   children,
   kind,
@@ -410,7 +422,7 @@ function DayTab({
 }
 
 /** A table's column names, at the top of each day's card. */
-function ActivityTableColumns({
+export function ActivityTableColumns({
   columns,
 }: {
   readonly columns: ReadonlyArray<ActivityColumn>
@@ -599,7 +611,9 @@ function DayCard({
         rounded={shape.card}
         borderTopLeftRadius={0}
       >
-        {columns === undefined ? (
+        {group.content !== undefined ? (
+          group.content(columns)
+        ) : columns === undefined ? (
           <ActivityListRows group={group} />
         ) : (
           <ActivityTableRows group={group} columns={columns} />
@@ -609,9 +623,9 @@ function DayCard({
   )
 }
 
-/** A list item: a day's tab, which sticks, or the card under it. */
+/** A list item: a heading above a day, a day's tab, which sticks, or the card under it. */
 interface DayItem {
-  readonly part: "tab" | "card"
+  readonly part: "heading" | "tab" | "card"
   readonly group: ActivityGroup
 }
 
@@ -678,6 +692,9 @@ export function ActivityList({
     table !== undefined &&
     inner >= tableMinWidth + railWidth + railGap
   const items: ReadonlyArray<DayItem> = groups.flatMap((group) => [
+    ...(group.heading === undefined
+      ? []
+      : [{ part: "heading" as const, group }]),
     { part: "tab" as const, group },
     { part: "card" as const, group },
   ])
@@ -744,7 +761,9 @@ export function ActivityList({
       }
       extraData={table}
       renderItem={({ item }) =>
-        item.part === "tab" ? (
+        item.part === "heading" ? (
+          <View pb={12}>{item.group.heading}</View>
+        ) : item.part === "tab" ? (
           <DayTab group={item.group} wide={table !== undefined} />
         ) : (
           <DayCard group={item.group} columns={table} />
