@@ -24,7 +24,9 @@ chose the solid gold pill.
 - **One active mark at every width.** The rail's active entry is the bar's
   pill: solid `primary` under a `primary-foreground` icon, in light and
   dark alike. A rail entry is a 56 × 44 pill, 8 apart, with a 20 icon,
-  the bar's icon size. The bar keeps its 12-round pill.
+  the bar's icon size, and the bar keeps its 12-round pill (design/0016
+  narrows this: every entry is a 12-round square, the bar's 44 and the
+  rail's 48, each with a 22 icon, on a 72 rail).
 - **Hover and press stay neutral.** An inactive entry fills with
   `neutral-soft` under a pointer or a finger. The active one takes no
   fill.
@@ -45,8 +47,8 @@ chose the solid gold pill.
 
 ## Consequences
 
-The rail's entries are shorter (44 instead of 64), so more tabs fit above
-Settings on a short window. Gold on white has little contrast as a fill
+The rail's entries are shorter (44 instead of 64; 48 since design/0016),
+so more tabs fit above Settings on a short window. Gold on white has little contrast as a fill
 (about 1.6 : 1), so the active entry reads by its shape and its dark icon,
 not by its edge. A keyboard focus ring and a drawn tooltip were in the
 mockups but are not built: the PWA keeps the browser's `title` tooltip.

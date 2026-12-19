@@ -44,9 +44,9 @@ Finito alone, the offers alone.
 
 ## Consequences
 
-- An offer's screen gets the window's width less the rail (80) and the
-  list (300), plus the 12 px the paddings overlap: about 590 px at 961,
-  660 at 1024, 1070 at 1440.
+- An offer's screen gets the window's width less the rail (72 since
+  design/0016, 80 before) and the list (300), plus the 12 px the paddings
+  overlap: about 600 px at 961, 660 at 1024, 1080 at 1440.
   It chooses its own layout by that width (`useWideWindow`, or its measured
   width), not by the route.
 - The list of offers is drawn 300 px wide beside an offer, so its rows must
