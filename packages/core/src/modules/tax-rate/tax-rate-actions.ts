@@ -9,7 +9,6 @@ import {
 } from "../shared/evolu-utils.ts"
 import {
   NonEmptyString255,
-  type NonEmptyString255 as NonEmptyString255Type,
   NonNegativeInteger,
   TimestampMs,
 } from "../shared/schema.ts"
@@ -23,7 +22,7 @@ import type { TaxRateId, TaxRatePercentage } from "./tax-rate-types.ts"
 
 export const createTaxRate =
   (input: {
-    readonly name: NonEmptyString255Type
+    readonly name: NonEmptyString255
     readonly rate: TaxRatePercentage
     readonly isDefault: boolean
   }): Task<TaxRateId, never, EvoluDep & EvoluOwnerDep> =>
@@ -76,7 +75,7 @@ export const createTaxRate =
 export const renameTaxRate =
   (input: {
     readonly id: TaxRateId
-    readonly name: NonEmptyString255Type
+    readonly name: NonEmptyString255
   }): Task<TaxRateId, never, EvoluDep & EvoluOwnerDep> =>
   async (run) => {
     const { evoluOwner } = run.deps

@@ -1,13 +1,6 @@
-import {
-  NonNegativeInteger,
-  type NonNegativeInteger as NonNegativeIntegerType,
-} from "../shared/schema.ts"
+import { NonNegativeInteger } from "../shared/schema.ts"
 import type { TaxRateRow } from "./tax-rate.ts"
-import {
-  type TaxRateId,
-  TaxRatePercentage,
-  type TaxRatePercentage as TaxRatePercentageType,
-} from "./tax-rate-types.ts"
+import { type TaxRateId, TaxRatePercentage } from "./tax-rate-types.ts"
 
 /**
  * Renders a `TaxRatePercentage` (hundredths of a percent), or a document's
@@ -26,7 +19,7 @@ export const taxRatePercentageToDecimalString = (rate: number): string => {
 /** How a tax rate is offered in a picker: its name and the rate, "VAT (21%)". */
 export const formatTaxRateLabel = (taxRate: {
   readonly name: string
-  readonly rate: TaxRatePercentageType
+  readonly rate: TaxRatePercentage
 }): string =>
   `${taxRate.name} (${taxRatePercentageToDecimalString(taxRate.rate)}%)`
 
@@ -37,7 +30,7 @@ export const formatTaxRateLabel = (taxRate: {
  */
 export const decimalStringToTaxRatePercentage = (
   value: string
-): TaxRatePercentageType | null => {
+): TaxRatePercentage | null => {
   const normalized = value.trim().replace(",", ".")
   if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null
 
@@ -61,8 +54,8 @@ export const filterSelectableTaxRates = (
   )
 
 export interface TaxSplit {
-  readonly base: NonNegativeIntegerType
-  readonly tax: NonNegativeIntegerType
+  readonly base: NonNegativeInteger
+  readonly tax: NonNegativeInteger
 }
 
 /**
@@ -72,8 +65,8 @@ export interface TaxSplit {
  * (never re-derives base+tax from a pre-summed group total).
  */
 export const splitInclusiveAmount = (
-  grossAmount: NonNegativeIntegerType,
-  ratePercentage: TaxRatePercentageType
+  grossAmount: NonNegativeInteger,
+  ratePercentage: TaxRatePercentage
 ): TaxSplit => {
   if (ratePercentage === 0) {
     return { base: grossAmount, tax: NonNegativeInteger(0) }
@@ -92,7 +85,7 @@ export const splitInclusiveAmount = (
  */
 export const findActiveTaxRateByPercentage = (
   taxRates: ReadonlyArray<Pick<TaxRateRow, "id" | "rate" | "deactivatedAt">>,
-  percentage: TaxRatePercentageType
+  percentage: TaxRatePercentage
 ): TaxRateId | undefined =>
   taxRates.find(
     (taxRate) => taxRate.deactivatedAt === null && taxRate.rate === percentage
