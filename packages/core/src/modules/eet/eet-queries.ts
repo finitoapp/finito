@@ -339,6 +339,7 @@ export const eetSalesToDeliverQuery = createQuery((db) =>
         eb("eetSale.lastAttemptResult", "=", "retry"),
       ])
     )
+    .where("eetSale.confirmedAt", "is", null)
     .where("eetSaleConfirmation.id", "is", null)
     .orderBy("eetSale.createdAt")
     .$narrowType<{ deviceId: KyselyNotNull; saleAt: KyselyNotNull }>()
@@ -456,6 +457,7 @@ export const unconfirmedEetSalesQuery = createQuery((db) =>
     )
     .select(eetSaleColumns)
     .where("eetSale.isDeleted", "is not", sqliteTrue)
+    .where("eetSale.confirmedAt", "is", null)
     .where("eetSaleConfirmation.id", "is", null)
     .where("eetSale.paymentId", "is not", null)
     .where("eetSale.saleAt", "is not", null)
@@ -540,6 +542,7 @@ export const eetReversalsToDeliverQuery = createQuery((db) =>
         eb("eetReversal.lastAttemptResult", "=", "retry"),
       ])
     )
+    .where("eetReversal.confirmedAt", "is", null)
     .where("eetReversalConfirmation.id", "is", null)
     .where(saleConfirmedAtSql("eetReversal.paymentId"), "is not", null)
     .orderBy("eetReversal.createdAt")
@@ -664,6 +667,7 @@ export const eetReversalByRefundIdQuery = cacheQuery((refundId: RefundId) =>
 
 export const unconfirmedEetReversalsQuery = createQuery((db) =>
   selectEetReversals(db)
+    .where("eetReversal.confirmedAt", "is", null)
     .where("eetReversalConfirmation.id", "is", null)
     .orderBy("eetReversal.saleAt", "desc")
 )
