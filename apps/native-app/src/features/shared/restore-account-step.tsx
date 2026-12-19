@@ -49,13 +49,10 @@ export function RestoreAccountStep({
   error,
   pending,
   onRestore,
-  submitFullWidth = false,
 }: {
   readonly error: TranslationKey | null
   readonly pending: boolean
   readonly onRestore: (mnemonic: string) => void
-  /** Onboarding makes this submit full-width, as fazole.fit's restore page; Settings ends its row with it. */
-  readonly submitFullWidth?: boolean
 }) {
   usePreventScreenCapture()
   const { t } = useTranslation()
@@ -271,8 +268,8 @@ export function RestoreAccountStep({
         </FieldError>
       </FieldGroup>
       <Button
-        w={submitFullWidth ? "100%" : undefined}
-        self={submitFullWidth ? undefined : "flex-end"}
+        // Full-width, as fazole.fit's restore page.
+        w="100%"
         label={t("onboarding.restore.action")}
         iconStart={KeyRound}
         pending={pending}
