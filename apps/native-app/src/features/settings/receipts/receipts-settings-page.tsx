@@ -35,6 +35,7 @@ import ImageIcon from "lucide-react-native/icons/image"
 import Info from "lucide-react-native/icons/info"
 import MapPin from "lucide-react-native/icons/map-pin"
 import Printer from "lucide-react-native/icons/printer"
+import ReceiptText from "lucide-react-native/icons/receipt-text"
 import TextIcon from "lucide-react-native/icons/text"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
 import { type ReactNode, Suspense, useMemo, useState } from "react"
@@ -43,8 +44,6 @@ import { Text, XStack, YStack } from "tamagui"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { Screen } from "../../../components/screen.tsx"
 import { Section } from "../../../components/section.tsx"
-import { SettingsTileList } from "../../../components/settings-tile.tsx"
-import { SwitchRow } from "../../../components/switch-row.tsx"
 import {
   Alert,
   AlertAction,
@@ -54,6 +53,7 @@ import {
 import { Button } from "../../../components/ui/button.tsx"
 import { Card, CardContent } from "../../../components/ui/card.tsx"
 import { Icon } from "../../../components/ui/icon.tsx"
+import { Switch } from "../../../components/ui/switch.tsx"
 import {
   VerticalNav,
   type VerticalNavItem,
@@ -154,7 +154,6 @@ function Receipts({ legalEntity }: { readonly legalEntity: LegalEntityRow }) {
       />
       {on ? <PreviewSection /> : null}
       <OnReceiptSection on={on} legalEntity={legalEntity} />
-      <EetCodeSection />
       {isReceiptPrinterSupported() ? (
         <VerticalNav
           title={t("settings.receipts.printing")}
@@ -445,6 +444,16 @@ function OnReceiptSection({
   const [establishment] = useEvoluQuery(establishmentQuery).data
   const premises = printedEstablishmentAddress(establishment, legalEntity)
   const footer = footerSummary(settings?.documentFooter ?? null)
+  const runToast = useRunToast()
+  // Read whenever a document is drawn, so it applies to the documents
+  // issued before too, and offered whether or not EET is on
+  // (tax-document/0036).
+  const showsEetCode = useInlineChoice(documentShowsEetCode(settings), (next) =>
+    runToast(async (run) => {
+      await run.ok(setDocumentShowsEetCode(next))
+    })
+  )
+  const eetCodeLabel = t("settings.receipts.eetCode.label")
   const items: ReadonlyArray<VerticalNavItem> = [
     {
       kind: "link",
@@ -469,6 +478,38 @@ function OnReceiptSection({
       icon: <Icon icon={TextIcon} color="muted-foreground" />,
       label: t("settings.receipts.footer.label"),
       value: footer ?? t("settings.receipts.footer.none"),
+    },
+    {
+      id: "eetCode",
+      kind: "static",
+      icon: <Icon icon={ReceiptText} color="muted-foreground" />,
+      label: (
+        <YStack gap={4}>
+          <Text
+            fontSize={fontSize.sm}
+            lineHeight={fontSize.sm}
+            fontWeight={fontWeight.semibold}
+          >
+            {eetCodeLabel}
+          </Text>
+          <Text
+            fontSize={fontSize.xs}
+            lineHeight={fontSize.xs}
+            color="muted-foreground"
+          >
+            {t("settings.receipts.eetCode.description")}
+          </Text>
+        </YStack>
+      ),
+      accessibilityLabel: eetCodeLabel,
+      action: (
+        <Switch
+          checked={showsEetCode.value}
+          disabled={showsEetCode.saving}
+          aria-label={eetCodeLabel}
+          onCheckedChange={(next) => void showsEetCode.choose(next)}
+        />
+      ),
     },
     {
       kind: "link",
@@ -568,35 +609,6 @@ function MutedValue({
     >
       {children}
     </Text>
-  )
-}
-
-/**
- * Whether documents show their EET POK (tax-document/0036): off by default,
- * offered whether or not EET is on, and read whenever a document is drawn,
- * so it applies to the documents issued before too.
- */
-function EetCodeSection() {
-  const { t } = useTranslation()
-  const runToast = useRunToast()
-  const [settings] = useEvoluQuery(settingsQuery).data
-  const choice = useInlineChoice(documentShowsEetCode(settings), (next) =>
-    runToast(async (run) => {
-      await run.ok(setDocumentShowsEetCode(next))
-    })
-  )
-  return (
-    <Section title={t("settings.receipts.eetCode.title")}>
-      <SettingsTileList>
-        <SwitchRow
-          label={t("settings.receipts.eetCode.label")}
-          description={t("settings.receipts.eetCode.description")}
-          checked={choice.value}
-          disabled={choice.saving}
-          onCheckedChange={(next) => void choice.choose(next)}
-        />
-      </SettingsTileList>
-    </Section>
   )
 }
 
