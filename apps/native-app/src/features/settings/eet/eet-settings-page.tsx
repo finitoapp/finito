@@ -303,49 +303,53 @@ function EetSettings({ checkUnit }: { readonly checkUnit: boolean }) {
         <>
           <EetTipOwnerChoice tipOwner={eet.tipOwner} />
           <EetPolicy />
+          {/* Nothing waits, nothing is logged and nothing advanced is
+              needed before the number and a certificate (eet/0031). */}
+          <VerticalNav
+            items={[
+              // Once set up, always there with its count, so nothing waiting shows
+              // and the waiting ones stay a press away under a more urgent
+              // status block (eet/0028).
+              {
+                kind: "link",
+                id: "pending",
+                href: "/settings/eet/pending",
+                label: t("settings.eet.pending.title"),
+                icon: <Icon icon={Clock} color="muted-foreground" />,
+                value:
+                  waiting === 0 ? (
+                    <Badge variant="secondary" label="0" />
+                  ) : (
+                    <Badge
+                      variant="secondary"
+                      label={String(waiting)}
+                      bg="warning-10"
+                      labelColor="warning"
+                    />
+                  ),
+              },
+              // Once set up, always there: its screen holds its sync switch
+              // (eet/0017). No count beside it, which would read the log here.
+              {
+                kind: "link",
+                id: "log",
+                href: "/settings/eet/log",
+                label: t("settings.eet.log.title"),
+                icon: <Icon icon={ScrollText} color="muted-foreground" />,
+              },
+              {
+                kind: "link",
+                id: "advanced",
+                href: "/settings/eet/advanced",
+                label: t("settings.eet.overview.advanced.title"),
+                icon: (
+                  <Icon icon={SlidersHorizontal} color="muted-foreground" />
+                ),
+              },
+            ]}
+          />
         </>
       ) : null}
-      <VerticalNav
-        items={[
-          // Always there with its count, so the merchant sees nothing waits
-          // and the waiting ones stay a press away under a more urgent
-          // status block (eet/0028).
-          {
-            kind: "link",
-            id: "pending",
-            href: "/settings/eet/pending",
-            label: t("settings.eet.pending.title"),
-            icon: <Icon icon={Clock} color="muted-foreground" />,
-            value:
-              waiting === 0 ? (
-                <Badge variant="secondary" label="0" />
-              ) : (
-                <Badge
-                  variant="secondary"
-                  label={String(waiting)}
-                  bg="warning-10"
-                  labelColor="warning"
-                />
-              ),
-          },
-          // Always there: the log's screen holds its sync switch
-          // (eet/0017). No count beside it, which would read the log here.
-          {
-            kind: "link",
-            id: "log",
-            href: "/settings/eet/log",
-            label: t("settings.eet.log.title"),
-            icon: <Icon icon={ScrollText} color="muted-foreground" />,
-          },
-          {
-            kind: "link",
-            id: "advanced",
-            href: "/settings/eet/advanced",
-            label: t("settings.eet.overview.advanced.title"),
-            icon: <Icon icon={SlidersHorizontal} color="muted-foreground" />,
-          },
-        ]}
-      />
       {configured ? null : (
         <XStack justify="center">
           <Button
