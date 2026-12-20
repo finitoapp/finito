@@ -214,11 +214,11 @@ function ChoiceCard({
   return (
     <FieldLabel>
       <Field orientation="horizontal" gap={12}>
-        <RadioGroupItem value={value} />
         <FieldContent>
           <FieldTitle>{title}</FieldTitle>
           <FieldDescription>{description}</FieldDescription>
         </FieldContent>
+        <RadioGroupItem value={value} />
       </Field>
     </FieldLabel>
   )

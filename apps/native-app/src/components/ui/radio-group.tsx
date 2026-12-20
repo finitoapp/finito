@@ -30,7 +30,8 @@ import {
  * `RadioGroupItemCard`, which `ui/field`'s `FieldLabel` renders for a
  * `Field` holding a `RadioGroupItem`, and the `RadioGroupItem` inside it
  * draws only the circle. One element then carries the radio's press, role,
- * checked state and arrow keys for the whole card.
+ * checked state and arrow keys for the whole card. The circle comes last in
+ * its `Field`, at the card's end, as in shadcn's choice card (design/0019).
  *
  * Base: Tamagui `RadioGroup`, controlled through `value` (`""` for none,
  * which no item carries), its `RadioGroup.Item` a `<button>` on web with

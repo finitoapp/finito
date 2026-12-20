@@ -21,13 +21,13 @@ export function PremisesOption({
   return (
     <FieldLabel>
       <Field orientation="horizontal" gap={12}>
-        <RadioGroupItem value={value} />
         <FieldContent>
           <FieldTitle>{title}</FieldTitle>
           {description === null ? null : (
             <FieldDescription>{description}</FieldDescription>
           )}
         </FieldContent>
+        <RadioGroupItem value={value} />
       </Field>
     </FieldLabel>
   )

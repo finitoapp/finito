@@ -460,6 +460,29 @@ test("a list row's pressed fill has no transition", () => {
 })
 
 /**
+ * A choice card reads its text first and shows its radio at its end, where
+ * Finito's rows keep their switches and chevrons (design/0019): the
+ * `RadioGroupItem` is the last child of the `Field` its `FieldLabel` holds.
+ */
+test("a choice card's radio is the last thing in its field", () => {
+  const violations = sourceFiles(srcDir).flatMap((file) =>
+    [
+      ...readFileSync(file, "utf8").matchAll(
+        /<FieldLabel\b[\s\S]*?<\/FieldLabel>/gu
+      ),
+    ]
+      .map((match) => match[0])
+      .filter(
+        (card) =>
+          card.includes("<RadioGroupItem") &&
+          !/<RadioGroupItem\b[^>]*\/>\s*<\/Field>/u.test(card)
+      )
+      .map(() => relativeToSrc(file))
+  )
+  expect(violations).toEqual([])
+})
+
+/**
  * A key a transition animates must stay in the style: when a `disabled`
  * variant's opacity leaves it, Tamagui's driver drops the native-driven
  * value and Fabric keeps the view faded (`useKitTransition`). On a PAX

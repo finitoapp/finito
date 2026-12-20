@@ -527,11 +527,11 @@ export function UiKitSections() {
               {(["a", "b"] as const).map((value) => (
                 <FieldLabel key={value}>
                   <Field orientation="horizontal" gap={12}>
-                    <RadioGroupItem value={value} />
                     <FieldContent>
                       <FieldTitle>{`Choice card ${value}`}</FieldTitle>
                       <FieldDescription>Its description</FieldDescription>
                     </FieldContent>
+                    <RadioGroupItem value={value} />
                   </Field>
                 </FieldLabel>
               ))}

@@ -301,7 +301,6 @@ function RoleCard({
             {deviceRoleOrder.map((option) => (
               <FieldLabel key={option}>
                 <Field orientation="horizontal" gap={12}>
-                  <RadioGroupItem value={option} />
                   <Icon icon={deviceRoleIcons[option]} />
                   <FieldContent>
                     <FieldTitle>{t(deviceRoleLabelKeys[option])}</FieldTitle>
@@ -309,6 +308,7 @@ function RoleCard({
                       {t(deviceRoleDescriptionKeys[option])}
                     </FieldDescription>
                   </FieldContent>
+                  <RadioGroupItem value={option} />
                 </Field>
               </FieldLabel>
             ))}
