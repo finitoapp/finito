@@ -70,7 +70,7 @@ A sale must still be recorded at the latest when its money is received
   enabled.
 - An account that enabled EET before this has no EET policy, which asks,
   so its payments wait for an answer until the policy is chosen; a payment
-  settled before it was chosen keeps waiting for one.
+  settled before it was chosen keeps waiting for one. Since eet/0032 a missing EET policy reports instead.
 - Payky devices show no question, so a Payky-only account with EET on
   reports nothing until a Finito device answers or the policies are set.
 - The sale's delivery still counts its priority from the sale's `saleAt`,

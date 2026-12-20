@@ -71,10 +71,14 @@ describe("documentQuestionOf", () => {
     )
   })
 
-  test("a missing EET policy asks, as an account that enabled EET before policies has", () => {
+  test("a missing EET policy asks nothing about EET, as it reports (eet/0032)", () => {
+    expect(ask({ decision: "issue", eet: eetOn(null) })).toBeNull()
+    expect(
+      ask({ decision: "undecided", eet: eetOn("ask") })?.buttons
+    ).toHaveLength(3)
     expect(
       ask({ decision: "undecided", eet: eetOn(null) })?.buttons
-    ).toHaveLength(3)
+    ).not.toHaveLength(3)
   })
 
   test("EET asks nothing while off, for a payment first claimed before it was enabled, or once reported", () => {

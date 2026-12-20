@@ -122,7 +122,7 @@ covered its goods is the settlement `derivePaymentSettlement` picks.
 - `packages/core/src/modules/tax-document/tax-document-decision-utils.test.ts > documentDecision > staff's answer wins over the policy, and an unset or asking group waits for one`
 - `packages/core/src/modules/tax-document/tax-document-decision-utils.test.ts > documentDecision > the policy in force when the payment settled decides, whatever was saved after`
 - `packages/core/src/modules/tax-document/tax-document-decision-utils.test.ts > documentDecision > asks next time only while the group has no policy at all`
-- `packages/core/src/modules/tax-document/tax-document-decision-utils.test.ts > eetDecision > a missing EET policy asks, and staff's answer or the group's policy at the settlement decides`
+- `packages/core/src/modules/tax-document/tax-document-decision-utils.test.ts > eetDecision > a missing EET policy reports, and staff's answer or the group's policy at the settlement decides`
 - `packages/core/src/modules/method-policy/method-policy-actions.test.ts > saveMethodPolicy > adds a change per group from now and never rewrites an earlier one`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: staff answers whether a payment gets one > a payment of an unset group gets none by itself, and the device that answers yes writes its document at once with the answer`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: staff answers whether a payment gets one > a group set to always issues its next payment by itself, and none for a payment settled before it`

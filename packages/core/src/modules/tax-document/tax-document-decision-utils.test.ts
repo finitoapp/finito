@@ -81,13 +81,14 @@ describe("documentDecision", () => {
 })
 
 describe("eetDecision", () => {
-  test("a missing EET policy asks, and staff's answer or the group's policy at the settlement decides", () => {
+  test("a missing EET policy reports, and staff's answer or the group's policy at the settlement decides", () => {
     const decide = (changes: ReturnType<typeof card>, eet?: "yes" | "no") =>
       eetDecision({ changes, group: "card", settledAt, eet })
 
-    expect(decide([])).toBe("undecided")
+    expect(decide([])).toBe("report")
     expect(decide(card("always"))).toBe("report")
-    expect(decide(card("always", 2_001))).toBe("undecided")
+    expect(decide(card("ask"))).toBe("undecided")
+    expect(decide(card("never", 2_001))).toBe("report")
     expect(decide(card("never"))).toBe("skip")
     expect(decide(card("never"), "yes")).toBe("report")
     expect(decide([], "no")).toBe("skip")
