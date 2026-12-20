@@ -34,7 +34,7 @@ import { paidMoneyOf } from "./paid-summary.ts"
 const goHome = () => router.dismissTo("/")
 
 /**
- * The Paid screen (design/0012), shown from the derived status, so a
+ * The Paid screen (design/0018), shown from the derived status, so a
  * reopened paid payment shows it too, or from the Spark sync job's signal
  * before the status turns paid: the check, the amount and how it came,
  * then what the cashier does next with the money (the change to hand back,

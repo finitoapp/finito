@@ -1,8 +1,10 @@
-import type { TranslationKey } from "@payky/app-shared/i18n/resources"
-import type { DocumentQuestionButton } from "../shared/document-question.ts"
+import type {
+  DocumentAnswer,
+  DocumentQuestionButton,
+} from "../shared/document-question.ts"
 
 /**
- * What the Paid screen puts under its amount (design/0012): the change to
+ * What the Paid screen puts under its amount (design/0018): the change to
  * hand back for cash taken over the charge, and the tip inside the amount.
  * Either is `null` when there is none.
  */
@@ -34,20 +36,31 @@ export const paidMoneyOf = ({
 })
 
 /**
- * The line under a document question's answer, said from what the answer
- * does rather than its label, which two questions share ("Document" with
- * EET left out, or with EET not applying at all).
+ * What the Paid screen offers for a document question (design/0018): the
+ * document's actions answer with `issue`, or `issueWithoutEet` while the
+ * EET switch, shown only when the question leaves EET to staff, is off;
+ * "Without document" answers with `withoutDocument` where the question has
+ * it. `issue` is `null` for a question that issues nothing.
  */
-export const answerHintKey = ({
-  label,
-  answer,
-}: DocumentQuestionButton): TranslationKey => {
-  if (answer.issue === "no") return "documentQuestion.hint.withoutDocument"
-  if (
-    answer.eet === "yes" ||
-    label === "documentQuestion.answer.documentAndEet"
-  )
-    return "documentQuestion.hint.withEet"
-  if (answer.eet === "no") return "documentQuestion.hint.withoutEet"
-  return "documentQuestion.hint.document"
+export interface DocumentActions {
+  readonly issue: DocumentAnswer | null
+  readonly issueWithoutEet: DocumentAnswer | null
+  readonly withoutDocument: DocumentAnswer | null
+}
+
+export const documentActionsOf = (
+  buttons: ReadonlyArray<DocumentQuestionButton>
+): DocumentActions => {
+  const issuing = buttons
+    .map(({ answer }) => answer)
+    .filter((answer) => answer.issue === "yes")
+  const withEet = issuing.find((answer) => answer.eet === "yes")
+  const withoutEet = issuing.find((answer) => answer.eet === "no")
+  return {
+    issue: withEet ?? issuing[0] ?? null,
+    issueWithoutEet:
+      withEet !== undefined && withoutEet !== undefined ? withoutEet : null,
+    withoutDocument:
+      buttons.find(({ answer }) => answer.issue === "no")?.answer ?? null,
+  }
 }

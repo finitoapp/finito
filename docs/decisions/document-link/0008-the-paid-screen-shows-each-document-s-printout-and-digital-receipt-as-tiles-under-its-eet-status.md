@@ -47,5 +47,5 @@ the sale or never answered.
 ## Enforced by
 
 - `apps/native-app/src/features/payment-wait/paid-document.test.ts > offers each issued document's printout and digital receipt as tiles side by side, under its EET status`
-- `apps/native-app/src/features/payment-wait/paid-document.test.ts > publishes the digital receipt only at a press, never by itself`
+- `apps/native-app/src/features/payment-wait/paid-document.test.ts > publishes the digital receipt only at a press, on the Paid screen also one made before its document was issued`
 - `apps/native-app/src/features/shared/use-document-link.test.ts > publishes one receipt of a document pressed on two screens at once, and both show its link`

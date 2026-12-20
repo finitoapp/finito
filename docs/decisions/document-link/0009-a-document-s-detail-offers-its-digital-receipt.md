@@ -43,5 +43,5 @@ publishes the one link of that document (document-link/0002).
 ## Enforced by
 
 - `apps/native-app/src/features/activity/document-detail-page.test.ts > offers the document's digital receipt in the footer beside its printout, as tiles, published only at a press (document-link/0009)`
-- `apps/native-app/src/features/payment-wait/paid-document.test.ts > publishes the digital receipt only at a press, never by itself`
+- `apps/native-app/src/features/payment-wait/paid-document.test.ts > publishes the digital receipt only at a press, on the Paid screen also one made before its document was issued`
 - `apps/native-app/src/features/shared/use-document-link.test.ts > publishes one receipt of a document pressed on two screens at once, and both show its link`

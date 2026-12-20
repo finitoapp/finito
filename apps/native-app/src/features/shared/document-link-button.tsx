@@ -1,7 +1,7 @@
 import { useEetSending } from "@payky/app-shared/use-eet-sending"
 import type { IssuedDocument } from "@payky/core/modules/tax-document/tax-document-utils"
 import QrCodeIcon from "lucide-react-native/icons/qr-code"
-import { useState } from "react"
+import { useEffect, useEffectEvent, useState } from "react"
 import { ActivityIndicator, Linking, Text as RNText } from "react-native"
 import { Text, useTheme, View, XStack } from "tamagui"
 import { CopyLink } from "../../components/copy-link.tsx"
@@ -28,10 +28,17 @@ import { useDocumentLink } from "./use-document-link.ts"
 export function DocumentLinkButton({
   issued,
   tile = false,
+  publishNow = false,
 }: {
   readonly issued: IssuedDocument
   /** A tile beside the printout's on the Paid screen (document-link/0008). */
   readonly tile?: boolean
+  /**
+   * Publishes as a press would, once it turns true: the Paid screen's
+   * "Receipt to phone" pressed before the document was issued
+   * (design/0018), passed on when it is issued and EET has answered.
+   */
+  readonly publishNow?: boolean
 }) {
   const { t } = useTranslation()
   const sending = useEetSending(issued)
@@ -43,6 +50,10 @@ export function DocumentLinkButton({
     setOpen(true)
     void documentLink.publish(issued)
   }
+  const publishPressedEarlier = useEffectEvent(publish)
+  useEffect(() => {
+    if (publishNow) publishPressedEarlier()
+  }, [publishNow])
 
   return (
     <>

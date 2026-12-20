@@ -665,16 +665,8 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     allowedDifferences: {
       Button:
         "Print on the receipt printer, which only Finito has (receipt-printer/0001), beside the digital receipt, which only Finito offers (document-link/0008), and the document question's answers, which only Finito asks (tax-document/0027)",
-      Dialog:
-        "the paid payment's document question and its next-time step, which only Finito asks (tax-document/0027)",
-      DialogContent:
-        "the paid payment's document question and its next-time step, which only Finito asks (tax-document/0027)",
-      DialogDescription:
-        "the paid payment's document question and its next-time step, which only Finito asks (tax-document/0027)",
-      DialogHeader:
-        "the paid payment's document question and its next-time step, which only Finito asks (tax-document/0027)",
-      DialogTitle:
-        "the paid payment's document question and its next-time step, which only Finito asks (tax-document/0027)",
+      Switch:
+        "the document question's EET switch, which only Finito asks (tax-document/0027, design/0018)",
     },
   },
   {
@@ -1048,13 +1040,13 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       SlidingPillSegmentContent:
         "web animates the method pill with motion's layout animation; Finito draws the methods as Activity's tabs, whose kit pill slides to the active one, with its icon and name",
       SuccessPanel:
-        "Finito's Paid screen is its own file, paid-screen.tsx, which leads with the amount and the change (design/0012)",
+        "Finito's Paid screen is its own file, paid-screen.tsx, which leads with the amount and the change (design/0018)",
     },
   },
   {
     native: "src/features/payment-wait/paid-screen.tsx",
     web: [],
-    note: "Finito's Paid screen (design/0012): web's payment-wait page shows its SuccessPanel, Finito the amount, how it came, the change and the tip, with Back to terminal pinned at the bottom",
+    note: "Finito's Paid screen (design/0018): web's payment-wait page shows its SuccessPanel, Finito the amount, how it came, the change and the tip, with Back to terminal pinned at the bottom",
     status: "matched",
     allowedDifferences: {
       Button:

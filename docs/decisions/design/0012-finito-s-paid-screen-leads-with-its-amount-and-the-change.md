@@ -1,6 +1,6 @@
 # 0012 Finito's Paid screen leads with its amount and the change
 
-Status: accepted
+Status: superseded by design/0018
 Date: 2026-12-18
 
 ## Context

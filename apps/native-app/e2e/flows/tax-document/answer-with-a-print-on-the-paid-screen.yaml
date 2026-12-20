@@ -1,0 +1,58 @@
+appId: ${APP_ID}
+tags: [tax-document, receipt-printer]
+---
+# design/0018: with the cash group's policy unset, the Paid screen asks for
+# the document in the page; Print answers it, prints the document once it is
+# issued, and the answer is offered for next time.
+- runFlow:
+    file: ../../subflows/seed-onboarding.yaml
+    env:
+      QUERY: fiatCurrency=CZK
+- runFlow:
+    file: ../../subflows/e2e-action.yaml
+    env:
+      ACTION: setUpDocuments
+      QUERY: vatPayer=false&switchOn=true&documentPolicy=unset
+- openLink: "${BASE_URL}e2e/fake?receiptPrinter=paired&next=/settings/printer"
+- extendedWaitUntil:
+    visible: ${output.t["settings.receiptPrinter.printer.title"]}
+    timeout: 30000
+- tapOn: MPT-II
+- extendedWaitUntil:
+    visible: ${output.t["settings.receiptPrinter.charset.title"]}
+    timeout: 15000
+- openLink: "${BASE_URL}e2e/fake?receiptPrinter=paired&next=/"
+- extendedWaitUntil:
+    visible: ${output.t["home.pay"]}
+    timeout: 15000
+- runFlow: ../../subflows/to-tip-step.yaml
+- tapOn: ${output.re(output.t["paymentTip.none"])}
+- runFlow: ../../subflows/mark-cash-paid.yaml
+- extendedWaitUntil:
+    visible:
+      id: paid-document-question
+    timeout: 15000
+- assertVisible: ${output.re(output.t["documentQuestion.issue.title"])}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["paymentDetail.taxDocument.print"]}
+- extendedWaitUntil:
+    visible: ${output.t["paymentDetail.taxDocument.printSent"]}
+    timeout: 30000
+# The offer sits under the issued document's tiles, below the fold.
+- runFlow:
+    file: ../../subflows/center-label.yaml
+    env:
+      LABEL: ${output.t["documentQuestion.nextTime.alwaysWith"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["documentQuestion.nextTime.alwaysWith"]}
+- assertNotVisible:
+    id: paid-document-next-time
+- runFlow:
+    file: ../../subflows/e2e-action.yaml
+    env:
+      ACTION: receiptPrinterPrinted
+      QUERY: text=-000001%7C5,90%7CDoklad%20o%20zaplacen&image=none

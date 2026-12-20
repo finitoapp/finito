@@ -12,8 +12,6 @@ export const viPayment = {
   "payment.status.pending": "Đang chờ",
   "documentQuestion.issue.title": "Phát hành chứng từ thuế?",
   "documentQuestion.eet.title": "Báo cáo lên EET?",
-  "documentQuestion.closeNote":
-    "Bạn có thể đóng câu hỏi này, thanh toán đã được nhận. Có thể quyết định về chứng từ sau trong chi tiết thanh toán.",
   "documentQuestion.answer.withoutDocument": "Không chứng từ",
   "documentQuestion.answer.document": "Chứng từ",
   "documentQuestion.answer.documentPlusEet": "Chứng từ + EET",
@@ -23,9 +21,6 @@ export const viPayment = {
   "documentQuestion.answer.issue": "Phát hành chứng từ",
   "documentQuestion.answer.issueAndReport":
     "Phát hành chứng từ và báo cáo lên EET",
-  "documentQuestion.later.notice":
-    "Thanh toán này đang chờ quyết định về chứng từ.",
-  "documentQuestion.later.open": "Quyết định về chứng từ",
   "documentQuestion.detail.document":
     "Thanh toán này đang chờ quyết định có nhận chứng từ thuế hay không.",
   "documentQuestion.detail.eet":
@@ -38,21 +33,15 @@ export const viPayment = {
   "documentQuestion.nextTime.title.bitcoin": "Lần sau với thanh toán bitcoin:",
   "documentQuestion.nextTime.title.qerkoPayment":
     "Lần sau với thanh toán Qerko:",
-  "documentQuestion.nextTime.description":
-    "Được lưu vào Cài đặt → Hóa đơn. Nếu đóng, lần thanh toán sau sẽ hỏi lại.",
   "documentQuestion.nextTime.ask": "Hỏi lại",
-  "documentQuestion.nextTime.always": "Luôn luôn",
-  "documentQuestion.nextTime.never": "Không bao giờ",
   "documentQuestion.hint.withoutDocument": "Khoản thanh toán chỉ được ghi lại.",
-  "documentQuestion.hint.document": "Xuất chứng từ thuế.",
-  "documentQuestion.hint.withoutEet": "Xuất chứng từ, không gửi đến EET.",
-  "documentQuestion.hint.withEet": "Xuất chứng từ và gửi đến EET.",
-  "documentQuestion.nextTime.hint.ask": "Lần thanh toán sau sẽ hỏi lại.",
-  "documentQuestion.nextTime.hint.always":
-    "Mọi khoản thanh toán như vậy nhận câu trả lời này.",
-  "documentQuestion.nextTime.hint.never":
-    "Các khoản thanh toán như vậy không có chứng từ.",
   "documentQuestion.accessAction": "Quyết định về chứng từ của thanh toán",
+  "documentQuestion.issueOnly": "Chỉ phát hành",
+  "documentQuestion.withoutPrint": "Không in",
+  "documentQuestion.actionsNote":
+    "In hoặc gửi biên lai qua điện thoại sẽ phát hành chứng từ ngay.",
+  "documentQuestion.nextTime.alwaysWith": "Luôn có chứng từ",
+  "documentQuestion.nextTime.alwaysWithout": "Luôn không chứng từ",
   "paymentDetail.card.title": "Thanh toán thẻ",
   "paymentDetail.card.brand": "Thẻ",
   "paymentDetail.card.maskedPan": "Số thẻ",
