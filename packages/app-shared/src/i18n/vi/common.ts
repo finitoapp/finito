@@ -236,8 +236,7 @@ export const viCommon = {
   "home.keypad.backspace": "Xóa chữ số cuối",
   "home.keypad.decimal": "Dấu thập phân",
   "home.pay": "Thanh toán",
-  "home.saleLines.askDescription":
-    "Bạn đã bán gì với giá {amount}? Lựa chọn này đặt tên cho dòng trên chứng từ và xác định mức VAT của nó. Sau đó tính toàn bộ {total}.",
+  "home.saleLines.chooseItemFirst": "Chọn loại hàng trước",
   "home.saleLines.done": "Xong",
   "home.saleLines.hint.chooseItem": "Chọn loại hàng",
   "home.saleLines.hint.typeAmount": "Nhập số tiền rồi chọn loại hàng",

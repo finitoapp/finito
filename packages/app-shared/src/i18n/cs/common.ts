@@ -236,8 +236,7 @@ export const csCommon = {
   "home.keypad.backspace": "Smazat poslední číslici",
   "home.keypad.decimal": "Desetinný oddělovač",
   "home.pay": "Zaplatit",
-  "home.saleLines.askDescription":
-    "Co jste prodali za {amount}? Podle toho dostane řádek na dokladu název a sazbu DPH. Pak se naúčtuje celých {total}.",
+  "home.saleLines.chooseItemFirst": "Nejdřív zvolte druh zboží",
   "home.saleLines.done": "Hotovo",
   "home.saleLines.hint.chooseItem": "Zvolte druh zboží",
   "home.saleLines.hint.typeAmount": "Napište částku a zvolte druh zboží",

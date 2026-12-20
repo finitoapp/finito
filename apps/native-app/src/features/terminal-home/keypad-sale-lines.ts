@@ -62,3 +62,17 @@ export const totalsPerRate = (
     }))
     .filter((total) => total.amount > 0)
     .toSorted((one, other) => one.rate - other.rate)
+
+/**
+ * Whether home's Charge waits for a tile's key (payment/0042): an amount
+ * typed on a keypad with a key row becomes a line only through its tile's
+ * key, so Charge stays off rather than asking which tile it was. Without a
+ * row (no tile, or one custom tile) the amount is charged as it is.
+ */
+export const chargeWaitsForTile = ({
+  typed,
+  showsKeys,
+}: {
+  readonly typed: number
+  readonly showsKeys: boolean
+}) => showsKeys && typed > 0

@@ -17,8 +17,9 @@ documents and a non-payer got no keys at all.
 What payment/0040 decided about a sale of several lines still holds: a line
 per key, the same key tapped again adds to its line, the lines add up to the
 goods without the tip, and `createPayment` writes one `item` and one
-`paymentLine` without a bill per line, in the payment's own batch. What the
-keys are changes:
+`paymentLine` without a bill per line, in the payment's own batch, except
+that Charge no longer asks for the tile of an amount typed without one
+(narrowed by payment/0042). What the keys are changes:
 
 - **Every account has keypad tiles**, VAT payer or not, issuing documents or
   not (`keypadTiles`).

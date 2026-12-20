@@ -235,8 +235,7 @@ export const skCommon = {
   "home.keypad.backspace": "Vymazať poslednú číslicu",
   "home.keypad.decimal": "Desatinný oddeľovač",
   "home.pay": "Zaplatiť",
-  "home.saleLines.askDescription":
-    "Čo ste predali za {amount}? Podľa toho dostane riadok na doklade názov a sadzbu DPH. Potom sa naúčtuje celých {total}.",
+  "home.saleLines.chooseItemFirst": "Najprv zvoľte druh tovaru",
   "home.saleLines.done": "Hotovo",
   "home.saleLines.hint.chooseItem": "Zvoľte druh tovaru",
   "home.saleLines.hint.typeAmount": "Napíšte sumu a zvoľte druh tovaru",
