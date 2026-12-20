@@ -261,6 +261,17 @@ export const setDocumentFooter =
     await run(updateSettings({ documentFooter: footer }))
 
 /**
+ * Shows or hides the EET POK on every document from now on, the ones issued
+ * before included (tax-document/0036).
+ */
+export const setDocumentShowsEetCode =
+  (shows: boolean): Task<AppSettingsId, never, EvoluDep & EvoluOwnerDep> =>
+  async (run) =>
+    await run(
+      updateSettings({ documentShowsEetCode: booleanToSqliteBoolean(shows) })
+    )
+
+/**
  * Switches a feature on or off for the account (settings/0009). It writes
  * only that feature's column, without reading the row first, so two devices
  * switching two different features never lose either write.

@@ -17,10 +17,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { RefundDetailDocuments } from "./refund-detail-documents.tsx"
 
 const croissantRefund = testRefundCorrectionFactsRow()
-const [factsQuery, reversalQuery, devicesQuery] = refundDocumentsQueries(
-  croissantRefund.id,
-  croissantRefund.paymentId
-)
+const [factsQuery, reversalQuery, devicesQuery, , settingsQuery] =
+  refundDocumentsQueries(croissantRefund.id, croissantRefund.paymentId)
 
 const state = vi.hoisted(() => ({
   rows: new Map<unknown, ReadonlyArray<unknown>>(),
@@ -85,6 +83,7 @@ const show = ({
       reversal === undefined ? [] : [{ ...testEetReport(), ...reversal }],
     ],
     [devicesQuery, [{ id: testPhone, name: "Bar tablet" }]],
+    [settingsQuery, [{ documentShowsEetCode: sqliteTrue }]],
   ])
   return renderToStaticMarkup(
     <RefundDetailDocuments

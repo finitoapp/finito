@@ -21,7 +21,7 @@ it("offers each issued document's printout and digital receipt as tiles side by 
     /<XStack gap=\{8\}>\s*\{documentPrint === null \? null[\s\S]*?<DocumentLinkButton\s+issued=\{issued\}\s+tile\b[\s\S]*?\/>\s*<\/XStack>/u
   )
   expect(actions).toContain("t(eetStatusKeys[eet.type])")
-  // Both wait for the EET answer (eet/0023).
+  // Both wait for the EET answer (tax-document/0036).
   expect(actions).toContain("disabled={sending}")
   expect(button).toContain("disabled={sending}")
 })
@@ -36,7 +36,7 @@ it("publishes the digital receipt only at a press, on the Paid screen also one m
     /useEffect\(\(\) => \{\s*if \(publishNow\) publishPressedEarlier\(\)\s*\}, \[publishNow\]\)/u
   )
   expect(paid).not.toMatch(/useDocumentLink/u)
-  // The Paid screen passes it on only once EET has answered (eet/0023)…
+  // The Paid screen passes it on only once EET has answered (tax-document/0036)…
   expect(paid).toContain("const due = sending ? null : intent")
   expect(paid).toContain('publishNow={due === "link"}')
   // …and the intent comes only from a press on the question's actions.

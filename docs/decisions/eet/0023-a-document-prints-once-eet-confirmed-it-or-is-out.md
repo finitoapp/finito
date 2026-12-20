@@ -1,6 +1,6 @@
 # 0023 A document prints once EET confirmed it or is out, and then says it waits for the confirmation
 
-Status: accepted
+Status: superseded by tax-document/0036
 Date: 2026-12-17
 
 ## Context

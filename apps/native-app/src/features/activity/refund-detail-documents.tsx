@@ -6,6 +6,8 @@ import {
 } from "@payky/app-shared/payment-documents"
 import { useNow } from "@payky/app-shared/use-now"
 import type { Permission } from "@payky/core/modules/access/access-types"
+import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
+import { documentShowsEetCode } from "@payky/core/modules/app-settings/app-settings-utils"
 import { devicesQuery } from "@payky/core/modules/device/device-queries"
 import {
   eetReversalByRefundIdQuery,
@@ -46,6 +48,7 @@ export function RefundDetailDocuments({
   const [reversal] = useEvoluQuery(eetReversalByRefundIdQuery(refundId)).data
   const salesOfPayment = useEvoluQuery(eetSalesByPaymentIdQuery(paymentId)).data
   const devices = useEvoluQuery(devicesQuery).data
+  const [settings] = useEvoluQuery(settingsQuery).data
   const seenDue = useSeenDueDocuments()
   const documentPrint = usePrintDocument()
 
@@ -53,6 +56,7 @@ export function RefundDetailDocuments({
     refund,
     salesOfPayment,
     reversal,
+    showsEetCode: documentShowsEetCode(settings),
     seenDueAt: seenDue.get(refundId),
   })
   const now = useNow([view.type === "notIssuedYet" ? view.issueHereFrom : null])

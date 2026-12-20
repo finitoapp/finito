@@ -2020,6 +2020,7 @@ const documentsViewOf = async (
     salesOfPayment: [],
     reversalsOfPayment: [],
     eetDue: false,
+    showsEetCode: true,
     seenDueAt: undefined,
   })
 }

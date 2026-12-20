@@ -4,6 +4,7 @@ import { describe, expect, test } from "vitest"
 import type { DefaultPaymentMethod } from "./app-settings-types.ts"
 import {
   defaultPaymentMethodOrder,
+  documentShowsEetCode,
   getFiatCurrency,
   getPaymentMethodOrder,
   isBackupReminderDue,
@@ -248,5 +249,18 @@ describe("isFeatureEnabled", () => {
         "offerEnabled"
       )
     ).toBe(true)
+  })
+})
+
+describe("documentShowsEetCode", () => {
+  test("shows the POK only once switched on, not while unset or unloaded", () => {
+    expect(documentShowsEetCode({ documentShowsEetCode: sqliteTrue })).toBe(
+      true
+    )
+    expect(documentShowsEetCode({ documentShowsEetCode: sqliteFalse })).toBe(
+      false
+    )
+    expect(documentShowsEetCode({ documentShowsEetCode: null })).toBe(false)
+    expect(documentShowsEetCode(undefined)).toBe(false)
   })
 })

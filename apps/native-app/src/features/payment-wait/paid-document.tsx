@@ -119,7 +119,7 @@ export function PaidDocument({ paymentId }: { readonly paymentId: PaymentId }) {
  * One issued document's way out (document-link/0008): its number and EET
  * status as a header, then its printout, where a receipt printer is set up,
  * and its digital receipt as two tiles side by side. Both wait for the EET
- * answer (eet/0023), and so does what a press on the question's actions
+ * answer (tax-document/0036), and so does what a press on the question's actions
  * still owes (`intent`, design/0018), which runs once and only then.
  */
 function PaidDocumentActions({

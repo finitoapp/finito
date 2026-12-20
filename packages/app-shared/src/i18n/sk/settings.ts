@@ -1338,6 +1338,9 @@ export const skSettings = {
     "Chýbajú údaje o firme – otvorí sa krátky sprievodca.",
   "settings.receipts.preview.expand": "Zobraziť celú účtenku",
   "settings.receipts.preview.collapse": "Zbaliť náhľad",
+  "settings.receipts.eetCode.label": "Kód POK na účtenke",
+  "settings.receipts.eetCode.description":
+    "Na účtenke nie je povinný, zákon to nevyžaduje.",
   "settings.receipts.onReceipt": "Na účtenke",
   "settings.receipts.onReceiptAhead": "Pripravte si účtenku vopred",
   "settings.receipts.onReceiptFootnote":

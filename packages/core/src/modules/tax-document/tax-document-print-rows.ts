@@ -8,6 +8,7 @@ import {
   type DocumentTextLine,
   type DocumentTextRecapRow,
   type DocumentTextRow,
+  documentEetRow,
   documentRecapColumns,
   documentText,
 } from "./tax-document-text.ts"
@@ -143,6 +144,21 @@ const eetCodeRows = (code: string): ReadonlyArray<PrintRow> => {
   ).map(left)
 }
 
+/**
+ * The EET block a document prints above its footer (tax-document/0036): the POK on
+ * rows of its own, or that EET has yet to confirm it, and nothing for a
+ * document whose EET row is none.
+ */
+export const documentEetPrintRows = (
+  eet: DocumentEet
+): ReadonlyArray<PrintRow> => {
+  const row = documentEetRow(eet)
+  if (row === null) return []
+  return eet.type === "confirmed"
+    ? [separator, left(`${row.label}:`), ...eetCodeRows(eet.pok)]
+    : [separator, left(`${row.label}: ${row.value}`)]
+}
+
 export const documentPrintRows = (
   document: TaxDocumentContent,
   eet: DocumentEet,
@@ -173,11 +189,7 @@ export const documentPrintRows = (
     ...large(amountOnTheRight(text.total.label, text.total.value)),
     ...text.belowTotal.flatMap((row) => amountOnTheRight(row.label, row.value)),
     ...(text.method === null ? [] : [labeledRow(text.method)]),
-    ...(text.eet === null
-      ? []
-      : eet.type === "confirmed"
-        ? [separator, left(`${text.eet.label}:`), ...eetCodeRows(eet.pok)]
-        : [separator, left(`${text.eet.label}: ${text.eet.value}`)]),
+    ...documentEetPrintRows(eet),
     ...(text.footer.length === 0
       ? []
       : [separator, ...text.footer.flatMap(centered)]),

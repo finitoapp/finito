@@ -707,11 +707,14 @@ export const deriveRefundDocumentsView = ({
   facts,
   salesOfPayment,
   reversalsOfPayment,
+  showsEetCode,
   seenDueAt,
 }: {
   readonly facts: RefundCorrectionFacts
   readonly salesOfPayment: ReadonlyArray<EetSaleOfPayment>
   readonly reversalsOfPayment: ReadonlyArray<EetReversalOfPayment>
+  /** `documentShowsEetCode` of the account's settings (tax-document/0036). */
+  readonly showsEetCode: boolean
   readonly seenDueAt: TimestampMs | undefined
 }): RefundDocumentsView => {
   const rows = facts.documentsOfPayment.filter(
@@ -719,7 +722,12 @@ export const deriveRefundDocumentsView = ({
   )
   if (rows.length > 0) {
     const documents = rows.flatMap((row) => {
-      const correction = readCorrection(row, salesOfPayment, reversalsOfPayment)
+      const correction = readCorrection(
+        row,
+        salesOfPayment,
+        reversalsOfPayment,
+        showsEetCode
+      )
       return correction === null ? [] : [correction]
     })
     const surplus = surplusCorrectionIds(facts.documentsOfPayment)

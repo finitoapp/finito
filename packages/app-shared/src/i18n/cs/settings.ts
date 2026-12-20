@@ -1331,6 +1331,9 @@ export const csSettings = {
     "Chybí údaje o firmě – otevře se krátký průvodce.",
   "settings.receipts.preview.expand": "Zobrazit celou účtenku",
   "settings.receipts.preview.collapse": "Sbalit náhled",
+  "settings.receipts.eetCode.label": "Kód POK na účtence",
+  "settings.receipts.eetCode.description":
+    "Na účtence není povinný, zákon to nevyžaduje.",
   "settings.receipts.onReceipt": "Na účtence",
   "settings.receipts.onReceiptAhead": "Připravte si účtenku předem",
   "settings.receipts.onReceiptFootnote":

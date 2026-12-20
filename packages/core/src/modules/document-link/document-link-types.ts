@@ -38,5 +38,13 @@ export const DocumentLinkContentSchema = z.object({
   total: z.number().int(),
   currency: z.string(),
   sellerName: z.string(),
+  /**
+   * The document's EET code, apart from `rows` (document-link/0010): absent
+   * when the account's documents did not show the POK as the receipt was
+   * sent, or EET does not report the document; `pok` `null` while EET had
+   * not confirmed it. A receipt sent before it existed prints its POK among
+   * `rows`.
+   */
+  eet: z.object({ pok: z.string().nullable() }).optional(),
 })
 export type DocumentLinkContent = z.output<typeof DocumentLinkContentSchema>

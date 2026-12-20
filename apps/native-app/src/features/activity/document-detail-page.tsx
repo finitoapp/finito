@@ -150,12 +150,13 @@ function IssuedDocumentDetail({
     paymentNumberByPaymentIdQuery(paymentId)
   ).data
   const documentPrint = usePrintDocument()
-  const { eetDue } = usePaymentDocuments(paymentId)
+  const { eetDue, showsEetCode } = usePaymentDocuments(paymentId)
   const issued = issuedDocumentOf({
     document,
     salesOfPayment: sales,
     reversalsOfPayment: reversals,
     eetDue,
+    showsEetCode,
   })
   const sending = useEetSending(issued ?? undefined)
 

@@ -1,5 +1,10 @@
 // @vitest-environment jsdom
-import { createIdFromString, testCreateRun } from "@evolu/common"
+import {
+  createIdFromString,
+  sqliteFalse,
+  sqliteTrue,
+  testCreateRun,
+} from "@evolu/common"
 import { paymentDocumentsQueries } from "@payky/app-shared/payment-documents"
 import {
   createEetTestContext,
@@ -137,6 +142,7 @@ const show = ({
   reversals = [],
   account = testAccountDocumentFacts(),
   reservedNumber,
+  showsEetCode = true,
 }: {
   readonly documents?: ReadonlyArray<unknown>
   readonly facts?: typeof payment
@@ -144,6 +150,7 @@ const show = ({
   readonly reversals?: ReadonlyArray<unknown>
   readonly account?: ReturnType<typeof testAccountDocumentFacts>
   readonly reservedNumber?: string
+  readonly showsEetCode?: boolean
 } = {}): string => {
   state.rows = new Map<unknown, ReadonlyArray<unknown>>([
     [documentsQuery, documents],
@@ -155,7 +162,15 @@ const show = ({
       establishmentQuery,
       account.establishment === undefined ? [] : [account.establishment],
     ],
-    [settingsQuery, [account.settings]],
+    [
+      settingsQuery,
+      [
+        {
+          ...account.settings,
+          documentShowsEetCode: showsEetCode ? sqliteTrue : sqliteFalse,
+        },
+      ],
+    ],
     [taxRatesQuery, account.taxRates],
     [devicesQuery, [{ id: testPhone, name: "Owner's phone" }]],
     [documentPoliciesQuery, account.documentPolicies],
@@ -230,6 +245,23 @@ describe("PaymentDetailDocuments", () => {
 
     expect(card).toContain("pok-of-the-settlement")
     expect(card).not.toContain("pok-of-extra-money")
+  })
+
+  it("shows no EET code while documents do not show it", () => {
+    const card = show({
+      documents: [payersDocument],
+      sales: [
+        {
+          accountTransactionId: testTransactionId("card"),
+          extraFrom: null,
+          ...testEetReport({ pok: "pok-of-the-settlement" }),
+        },
+      ],
+      showsEetCode: false,
+    })
+
+    expect(card).not.toContain("pok-of-the-settlement")
+    expect(card).not.toContain("EET")
   })
 
   it("shows a document another device issued as that device issued it", () => {

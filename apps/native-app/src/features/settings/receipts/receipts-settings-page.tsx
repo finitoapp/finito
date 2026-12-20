@@ -2,7 +2,9 @@ import { documentsRefusalKeys } from "@payky/app-shared/business-identity-form"
 import { formatDateTime } from "@payky/app-shared/format-date"
 import { paperLines } from "@payky/app-shared/paper-lines"
 import { receiptPrinterQuery } from "@payky/core/evolu/device-account"
+import { setDocumentShowsEetCode } from "@payky/core/modules/app-settings/app-settings-actions"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
+import { documentShowsEetCode } from "@payky/core/modules/app-settings/app-settings-utils"
 import { establishmentQuery } from "@payky/core/modules/establishment/establishment-queries"
 import { printedEstablishmentAddress } from "@payky/core/modules/establishment/establishment-utils"
 import type { LegalEntityRow } from "@payky/core/modules/legal-entity/legal-entity"
@@ -33,6 +35,7 @@ import ImageIcon from "lucide-react-native/icons/image"
 import Info from "lucide-react-native/icons/info"
 import MapPin from "lucide-react-native/icons/map-pin"
 import Printer from "lucide-react-native/icons/printer"
+import ReceiptText from "lucide-react-native/icons/receipt-text"
 import TextIcon from "lucide-react-native/icons/text"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
 import { type ReactNode, Suspense, useMemo, useState } from "react"
@@ -50,6 +53,7 @@ import {
 import { Button } from "../../../components/ui/button.tsx"
 import { Card, CardContent } from "../../../components/ui/card.tsx"
 import { Icon } from "../../../components/ui/icon.tsx"
+import { Switch } from "../../../components/ui/switch.tsx"
 import {
   VerticalNav,
   type VerticalNavItem,
@@ -61,6 +65,7 @@ import {
   usePreloadDeviceEvoluQueries,
   usePreloadEvoluQueries,
 } from "../../../hooks/use-evolu-query.ts"
+import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useLocale, useTranslation } from "../../../hooks/use-translation.ts"
 import { isReceiptPrinterSupported } from "../../../platform/receipt-printer.ts"
@@ -439,6 +444,16 @@ function OnReceiptSection({
   const [establishment] = useEvoluQuery(establishmentQuery).data
   const premises = printedEstablishmentAddress(establishment, legalEntity)
   const footer = footerSummary(settings?.documentFooter ?? null)
+  const runToast = useRunToast()
+  // Read whenever a document is drawn, so it applies to the documents
+  // issued before too, and offered whether or not EET is on
+  // (tax-document/0036).
+  const showsEetCode = useInlineChoice(documentShowsEetCode(settings), (next) =>
+    runToast(async (run) => {
+      await run.ok(setDocumentShowsEetCode(next))
+    })
+  )
+  const eetCodeLabel = t("settings.receipts.eetCode.label")
   const items: ReadonlyArray<VerticalNavItem> = [
     {
       kind: "link",
@@ -463,6 +478,38 @@ function OnReceiptSection({
       icon: <Icon icon={TextIcon} color="muted-foreground" />,
       label: t("settings.receipts.footer.label"),
       value: footer ?? t("settings.receipts.footer.none"),
+    },
+    {
+      id: "eetCode",
+      kind: "static",
+      icon: <Icon icon={ReceiptText} color="muted-foreground" />,
+      label: (
+        <YStack gap={4}>
+          <Text
+            fontSize={fontSize.sm}
+            lineHeight={fontSize.sm}
+            fontWeight={fontWeight.semibold}
+          >
+            {eetCodeLabel}
+          </Text>
+          <Text
+            fontSize={fontSize.xs}
+            lineHeight={fontSize.xs}
+            color="muted-foreground"
+          >
+            {t("settings.receipts.eetCode.description")}
+          </Text>
+        </YStack>
+      ),
+      accessibilityLabel: eetCodeLabel,
+      action: (
+        <Switch
+          checked={showsEetCode.value}
+          disabled={showsEetCode.saving}
+          aria-label={eetCodeLabel}
+          onCheckedChange={(next) => void showsEetCode.choose(next)}
+        />
+      ),
     },
     {
       kind: "link",

@@ -1,6 +1,6 @@
 # 0005 A document link makes public only the document's printed rows and a few facts
 
-Status: accepted
+Status: superseded by document-link/0010
 Date: 2026-12-18
 
 ## Context

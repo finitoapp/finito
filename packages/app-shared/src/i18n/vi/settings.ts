@@ -1385,6 +1385,9 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
     "Thiếu thông tin công ty – một hướng dẫn ngắn sẽ mở ra.",
   "settings.receipts.preview.expand": "Hiện toàn bộ biên lai",
   "settings.receipts.preview.collapse": "Thu gọn bản xem trước",
+  "settings.receipts.eetCode.label": "Mã POK trên biên lai",
+  "settings.receipts.eetCode.description":
+    "Không bắt buộc trên biên lai, luật không yêu cầu.",
   "settings.receipts.onReceipt": "Trên biên lai",
   "settings.receipts.onReceiptAhead": "Chuẩn bị biên lai trước",
   "settings.receipts.onReceiptFootnote":

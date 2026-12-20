@@ -18,7 +18,7 @@ const seenAt = (documentId: TaxDocumentId): number => {
 
 /**
  * A document's EET row on this device right now: `sending` while it still
- * waits for EET before it may be printed or handed out (eet/0023), its POK
+ * waits for EET before it may be printed or handed out (tax-document/0036), its POK
  * not come and its 10 s not up, counted from when it was issued or from when
  * this device first showed it, whichever was earlier; `waiting` once those
  * 10 s are up without a POK. Re-renders at the deadline.
@@ -36,7 +36,7 @@ export function useDocumentEet(
 
 /**
  * Whether a document still waits for EET before it may be printed or
- * handed out (eet/0023); `useDocumentEet` says what it waits in. The press
+ * handed out (tax-document/0036); `useDocumentEet` says what it waits in. The press
  * enables itself at the deadline.
  */
 export function useEetSending(

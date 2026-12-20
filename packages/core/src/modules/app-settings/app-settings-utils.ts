@@ -60,6 +60,7 @@ export const getFiatCurrency = (
  * `tipEntry`, `tipRoundUpEnabled` and `tipConfirmAbovePercent` are left out:
  * `null` means their defaults (`readTipEntrySettings`).
  * `documentFooter` is left out: `null` means documents end without one.
+ * `documentShowsEetCode` is left out: `null` means documents show no POK.
  */
 export const createDefaultSettings = (): Omit<
   AppSettingsRow,
@@ -77,6 +78,7 @@ export const createDefaultSettings = (): Omit<
   | "tipRoundUpEnabled"
   | "tipConfirmAbovePercent"
   | "documentFooter"
+  | "documentShowsEetCode"
 > => ({
   id: settingsId,
   onboardingCompleted: null,
@@ -145,6 +147,14 @@ export const isFeatureEnabled = (
   settings: Partial<Pick<AppSettingsRow, FeatureToggle>> | undefined,
   feature: FeatureToggle
 ): boolean => settings?.[feature] === sqliteTrue
+
+/**
+ * Whether documents show their EET POK (tax-document/0036): not while the
+ * column is `null` or the settings row has not loaded or synced yet.
+ */
+export const documentShowsEetCode = (
+  settings: Partial<Pick<AppSettingsRow, "documentShowsEetCode">> | undefined
+): boolean => settings?.documentShowsEetCode === sqliteTrue
 
 /** Every home-screen mode, in the fixed order the header lists them. */
 export const terminalHomeModes: ReadonlyArray<TerminalHomeMode> =

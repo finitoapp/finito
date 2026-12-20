@@ -4,6 +4,7 @@ import {
 } from "@payky/app-shared/payment-documents"
 import { useNow } from "@payky/app-shared/use-now"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
+import { documentShowsEetCode } from "@payky/core/modules/app-settings/app-settings-utils"
 import { devicesQuery } from "@payky/core/modules/device/device-queries"
 import {
   eetReversalsByPaymentIdQuery,
@@ -53,6 +54,8 @@ export function usePaymentDocuments(paymentId: PaymentId): {
   readonly question: DocumentQuestion | null
   /** Whether EET is to report the payment (`paymentEetDue`). */
   readonly eetDue: boolean
+  /** Whether documents show their POK (`documentShowsEetCode`). */
+  readonly showsEetCode: boolean
 } {
   const { t } = useTranslation()
   const locale = useLocale()
@@ -91,6 +94,7 @@ export function usePaymentDocuments(paymentId: PaymentId): {
       ? undefined
       : { enabledAt: eet.enabledAt, policies: eetPolicies }
   const eetDue = facts !== null && paymentEetDue(facts, eetFacts)
+  const showsEetCode = documentShowsEetCode(settings)
   const view =
     facts === null
       ? noDocuments
@@ -100,6 +104,7 @@ export function usePaymentDocuments(paymentId: PaymentId): {
           salesOfPayment,
           reversalsOfPayment,
           eetDue,
+          showsEetCode,
           seenDueAt: seenDue.get(paymentId),
         })
   const owed = owedDocument(view)
@@ -130,5 +135,6 @@ export function usePaymentDocuments(paymentId: PaymentId): {
             hasEetSale: salesOfPayment.some((sale) => sale.extraFrom === null),
           }),
     eetDue,
+    showsEetCode,
   }
 }
