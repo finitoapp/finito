@@ -572,7 +572,6 @@ function RefundForm({
               {options.choices.map((option) => (
                 <FieldLabel key={option.choice}>
                   <Field orientation="horizontal" gap={12}>
-                    <RadioGroupItem value={option.choice} />
                     <FieldContent>
                       <FieldTitle>
                         {t(refundChoiceLabelKey[option.choice])}
@@ -596,6 +595,7 @@ function RefundForm({
                           })
                         : money(option.amount)}
                     </Text>
+                    <RadioGroupItem value={option.choice} />
                   </Field>
                 </FieldLabel>
               ))}
@@ -698,7 +698,6 @@ function RefundForm({
               return (
                 <FieldLabel key={option}>
                   <Field orientation="horizontal" gap={12}>
-                    <RadioGroupItem value={option} />
                     <Icon
                       icon={refundMethodIcons[option]}
                       color="muted-foreground"
@@ -715,6 +714,7 @@ function RefundForm({
                         {t(outcome.key, outcome.params)}
                       </FieldDescription>
                     </FieldContent>
+                    <RadioGroupItem value={option} />
                   </Field>
                 </FieldLabel>
               )

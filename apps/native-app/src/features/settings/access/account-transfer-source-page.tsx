@@ -489,7 +489,6 @@ function RolePicker({
               <YStack key={role} flex={1}>
                 <FieldLabel>
                   <Field orientation="horizontal" gap={10} items="flex-start">
-                    <RadioGroupItem value={role} />
                     <FieldContent gap={4}>
                       <Icon icon={deviceRoleIcons[role]} color="accent-text" />
                       <FieldTitle>{t(deviceRoleLabelKeys[role])}</FieldTitle>
@@ -497,6 +496,7 @@ function RolePicker({
                         {t(deviceRoleDescriptionKeys[role])}
                       </FieldDescription>
                     </FieldContent>
+                    <RadioGroupItem value={role} />
                   </Field>
                 </FieldLabel>
               </YStack>
