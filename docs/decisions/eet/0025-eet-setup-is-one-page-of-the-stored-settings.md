@@ -15,9 +15,10 @@ wizard taught happens on the portal MOJE daně, which the merchant reads once.
 ## Decision
 
 Finito's Settings → EET is one page, the setup and the overview at once,
-drawn from what is stored and nothing else: the switch that turns reporting
-on, the establishment number edited in its row, the certificate row that
-opens the certificate screen, whose the tips are and the EET policy. The
+drawn from what is stored and nothing else: the certificate row that opens
+the certificate screen, the establishment number edited in its row, the
+switch that turns reporting on, in the order the setup takes them, then
+whose the tips are and the EET policy. The
 portal guidance moves to help articles the page links to.
 
 The switch cannot turn reporting on while `findEetConfigurationGaps` names a

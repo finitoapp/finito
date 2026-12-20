@@ -228,11 +228,13 @@ function EetSettings({ checkUnit }: { readonly checkUnit: boolean }) {
           </Alert>
         ) : null}
         <SettingsTileList>
-          <ReportingSwitch
-            gaps={gaps}
-            onEnabled={verify}
-            // The status above says the day reporting starts.
-            showStart={status.type !== "reporting"}
+          <VerticalNavRow
+            item={{
+              kind: "link",
+              href: certificateHref,
+              label: t("settings.eet.certificateScreen.title"),
+              value: <CertificateValue />,
+            }}
           />
           <SettingsTile
             title={t("settings.eet.overview.unit")}
@@ -281,13 +283,11 @@ function EetSettings({ checkUnit }: { readonly checkUnit: boolean }) {
               </View>
             }
           />
-          <VerticalNavRow
-            item={{
-              kind: "link",
-              href: certificateHref,
-              label: t("settings.eet.certificateScreen.title"),
-              value: <CertificateValue />,
-            }}
+          <ReportingSwitch
+            gaps={gaps}
+            onEnabled={verify}
+            // The status above says the day reporting starts.
+            showStart={status.type !== "reporting"}
           />
         </SettingsTileList>
         {establishmentId !== null &&
