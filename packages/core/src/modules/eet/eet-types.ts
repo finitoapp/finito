@@ -161,14 +161,17 @@ export interface EetVerificationFailure {
 
 /**
  * The one status block the EET settings show (eet/0028), most urgent first:
- * an expired certificate, sales EET has yet to confirm, a failed
- * verification, the sandbox, a certificate about to expire; `none` when
+ * an expired certificate, sales EET has yet to confirm, reporting on while
+ * documents are off, a failed verification, the sandbox, a certificate
+ * about to expire; `none` when
  * nothing needs the merchant.
  */
 export type EetOverviewStatus =
   | { readonly type: "none" }
   | { readonly type: "expired"; readonly validTo: TimestampMs }
   | { readonly type: "unconfirmed"; readonly count: number }
+  /** Reporting is on, but documents are off, so nothing is reported. */
+  | { readonly type: "documentsOff" }
   | ({ readonly type: "verificationFailed" } & EetVerificationFailure)
   | { readonly type: "sandbox" }
   | { readonly type: "expiresSoon"; readonly validTo: TimestampMs }
