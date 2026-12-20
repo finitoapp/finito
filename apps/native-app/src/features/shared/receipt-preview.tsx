@@ -1,22 +1,41 @@
-import { RECEIPT_WIDTH_DOTS } from "@payky/core/integrations/escpos/escpos-encoder"
+import { paperLines, paperType } from "@payky/app-shared/paper-lines"
+import {
+  RECEIPT_LINE_WIDTH,
+  RECEIPT_WIDTH_DOTS,
+} from "@payky/core/integrations/escpos/escpos-encoder"
 import type { PrintRaster } from "@payky/core/modules/shared/print-raster"
 import type { PrintRow } from "@payky/core/modules/shared/print-rows"
-import { useMemo, useState } from "react"
-import { Image, Text as NativeText, PixelRatio, StyleSheet } from "react-native"
+import { useMemo } from "react"
+import {
+  Image,
+  Text as NativeText,
+  PixelRatio,
+  Platform,
+  StyleSheet,
+} from "react-native"
 import { YStack } from "tamagui"
 import { useTranslation } from "../../hooks/use-translation.ts"
 import { edge } from "../../theme/tokens.ts"
 import { documentImagePreview } from "./document-image-preview.ts"
-import { paperLines } from "./paper-lines.ts"
 
-const rowHeight = 16
+const fontSize = 12
+const rowHeight = fontSize * paperType.rowHeightPerEm
+// The printer's 32 characters across, which is the paper's printed width,
+// and a pixel more, so a font a hair wider cuts no line short.
+const paperWidth =
+  Math.ceil(RECEIPT_LINE_WIDTH * fontSize * paperType.advancePerEm) + 1
+
+// Spaces kept as the printer prints them, never collapsed by the web.
+const kept = (text: string): string => text.replaceAll(" ", "\u00a0")
 
 // White paper and black ink on both pages, as the printer draws them, the
 // same as the QR code's.
 const styles = StyleSheet.create({
   line: {
-    fontFamily: "monospace",
-    fontSize: 12,
+    // The printout's font on the web; Android has none of it, but a
+    // monospace one as wide.
+    fontFamily: Platform.OS === "web" ? paperType.fontFamily : "monospace",
+    fontSize,
     lineHeight: rowHeight,
     color: "#000",
   },
@@ -28,10 +47,11 @@ const styles = StyleSheet.create({
 })
 
 /**
- * The receipt as the printer prints it (tax-document/0025): the rows of
- * `documentPrintRows` on a white paper, 32 monospace characters wide,
- * emphasized rows bold and large ones twice as high, as the browser's print
- * draws them (tax-document/0021), under the account's image.
+ * The receipt as the printer prints it (tax-document/0025): the lines
+ * `paperLines` makes of the rows of `documentPrintRows`, on a white paper 32
+ * monospace characters wide, in the type and alignment the browser's print
+ * and the receipt viewer draw them in (tax-document/0021), under the
+ * account's image.
  */
 export function ReceiptPreview({
   rows,
@@ -52,8 +72,6 @@ export function ReceiptPreview({
     highlightFrom !== undefined && index >= highlightFrom
       ? styles.highlight
       : null
-  const [paperWidth, setPaperWidth] = useState<number | null>(null)
-
   return (
     <YStack
       self="center"
@@ -63,27 +81,28 @@ export function ReceiptPreview({
       style={{ backgroundColor: "#fff" }}
       aria-label={t("settings.receipts.preview.label")}
     >
-      <YStack
-        onLayout={(event) => setPaperWidth(event.nativeEvent.layout.width)}
-      >
+      <YStack w={paperWidth}>
         {lines.slice(from, to).map((line, shownIndex) => {
           const index = from + shownIndex
           return line.type === "image" ? (
             // The image keeps its share of the 384 dots a row prints.
-            paperWidth === null ? null : (
-              <PaperImage
-                key={index}
-                raster={line.raster}
-                width={(paperWidth * line.raster.width) / RECEIPT_WIDTH_DOTS}
-              />
-            )
+            <PaperImage
+              key={index}
+              raster={line.raster}
+              width={(paperWidth * line.raster.width) / RECEIPT_WIDTH_DOTS}
+            />
           ) : line.large ? (
             <YStack key={index} style={[styles.large, highlighted(index)]}>
               <NativeText
                 numberOfLines={1}
-                style={[styles.line, styles.bold, styles.doubleHeight]}
+                style={[
+                  styles.line,
+                  styles.bold,
+                  styles.doubleHeight,
+                  { textAlign: line.align },
+                ]}
               >
-                {line.text}
+                {kept(line.text)}
               </NativeText>
             </YStack>
           ) : (
@@ -93,10 +112,11 @@ export function ReceiptPreview({
               style={[
                 styles.line,
                 line.bold ? styles.bold : null,
+                { textAlign: line.align },
                 highlighted(index),
               ]}
             >
-              {line.text}
+              {kept(line.text)}
             </NativeText>
           )
         })}

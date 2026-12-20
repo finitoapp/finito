@@ -1,4 +1,5 @@
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
+import { paperLines } from "@payky/app-shared/paper-lines"
 import {
   printEstablishmentAddress,
   setEstablishmentPrinting,
@@ -30,7 +31,6 @@ import {
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
 import { fontSize, fontWeight } from "../../../theme/tokens.ts"
-import { paperLines } from "../../shared/paper-lines.ts"
 import { ReceiptPreview } from "../../shared/receipt-preview.tsx"
 import { PremisesOption } from "./premises-option.tsx"
 import {

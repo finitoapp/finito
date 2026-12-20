@@ -1,12 +1,10 @@
-import { normalizedPrintText } from "@payky/core/integrations/escpos/escpos-charsets"
 import {
   RECEIPT_LINE_WIDTH,
   RECEIPT_WIDTH_DOTS,
-  separatorLine,
-  wrapPrintLine,
 } from "@payky/core/integrations/escpos/escpos-encoder"
 import type { PrintRaster } from "@payky/core/modules/shared/print-raster"
 import type { PrintRow } from "@payky/core/modules/shared/print-rows"
+import { type PaperLine, paperLines, paperType } from "./paper-lines.ts"
 import { documentImageSource } from "./use-document-image.ts"
 
 export interface DocumentPrintout {
@@ -16,8 +14,6 @@ export interface DocumentPrintout {
   readonly body: string
 }
 
-type TextRow = Extract<PrintRow, { type: "text" }>
-
 interface DrawnRow {
   readonly heightMm: number
   readonly markup: string
@@ -26,9 +22,8 @@ interface DrawnRow {
 const dotsPerMm = 8
 const paperWidthMm = 58
 const printedWidthMm = RECEIPT_WIDTH_DOTS / dotsPerMm
-const monospaceAdvancePerEm = 0.6
-const fontSizeMm = printedWidthMm / RECEIPT_LINE_WIDTH / monospaceAdvancePerEm
-const rowHeightMm = 3
+const fontSizeMm = printedWidthMm / RECEIPT_LINE_WIDTH / paperType.advancePerEm
+const rowHeightMm = fontSizeMm * paperType.rowHeightPerEm
 const marginAboveMm = 4
 const roundingSlackBelowMm = 4
 
@@ -47,23 +42,17 @@ const imageRow = (raster: PrintRaster): DrawnRow => {
 
 const doubleHeight = "display:block;transform:scaleY(2);transform-origin:top"
 
-const textRows = (row: TextRow): ReadonlyArray<DrawnRow> => {
-  const isLarge = row.size === "large"
-  const heightMm = isLarge ? 2 * rowHeightMm : rowHeightMm
-  const weight = row.emphasis === true || isLarge ? "bold" : "normal"
-  return wrapPrintLine(normalizedPrintText(row.text)).map((line) => ({
+const drawnLine = (line: PaperLine): DrawnRow => {
+  if (line.type === "image") return imageRow(line.raster)
+  const heightMm = line.large ? 2 * rowHeightMm : rowHeightMm
+  return {
     heightMm,
-    markup: `<div style="height:${heightMm}mm;text-align:${row.align};font-weight:${weight}">${
-      isLarge
-        ? `<span style="${doubleHeight}">${escaped(line)}</span>`
-        : escaped(line)
+    markup: `<div style="height:${heightMm}mm;text-align:${line.align};font-weight:${line.bold ? "bold" : "normal"}">${
+      line.large
+        ? `<span style="${doubleHeight}">${escaped(line.text)}</span>`
+        : escaped(line.text)
     }</div>`,
-  }))
-}
-
-const drawnRows = (row: PrintRow): ReadonlyArray<DrawnRow> => {
-  if (row.type === "image") return [imageRow(row.raster)]
-  return textRows(row.type === "separator" ? separatorLine : row)
+  }
 }
 
 const printoutStyle = (heightMm: number): string => `
@@ -74,7 +63,7 @@ const printoutStyle = (heightMm: number): string => `
   padding: ${marginAboveMm}mm 0 0;
   color: #000;
   background: #fff;
-  font-family: "Courier New", Courier, "Liberation Mono", monospace;
+  font-family: ${paperType.fontFamily};
   font-size: ${fontSizeMm}mm;
   line-height: ${rowHeightMm}mm;
   white-space: pre;
@@ -85,7 +74,7 @@ const printoutStyle = (heightMm: number): string => `
 export const documentPrintout = (
   rows: ReadonlyArray<PrintRow>
 ): DocumentPrintout => {
-  const drawn = rows.flatMap(drawnRows)
+  const drawn = paperLines(rows).map(drawnLine)
   const heightMm =
     marginAboveMm +
     drawn.reduce((height, row) => height + row.heightMm, 0) +
