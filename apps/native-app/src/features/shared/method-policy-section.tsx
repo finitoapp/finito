@@ -81,7 +81,7 @@ const descriptionKeys = {
   },
 } satisfies Record<MethodPolicySubject, Record<MethodPolicy, TranslationKey>>
 
-const policies = ["always", "ask", "never"] as const
+const policies = ["always", "never", "ask"] as const
 
 /** The width of a matrix column, its radio centered in it. */
 const columnWidth = 56
@@ -97,7 +97,7 @@ export function useCurrentMethodPolicies(
 
 /**
  * A policy chosen for every payment method at once, or per method
- * (settings/0013): four choice cards, Always / Ask / Never for all methods
+ * (settings/0013): four choice cards, Always / Never / Ask for all methods
  * and "By payment method". The fourth is selected while the groups differ
  * or once picked, and opens a matrix inside its card (`RadioGroupItemCardPanel`), a row per group and a column
  * per policy. A policy for all is saved at once and closes the matrix;

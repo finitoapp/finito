@@ -1316,7 +1316,9 @@ export const csSettings = {
   "settings.establishment.addressLine": "Ulice a číslo",
   "settings.establishment.city": "Obec",
   "settings.establishment.postalCode": "PSČ",
-  "settings.receipts.status.on": "Vystavujeme daňové doklady",
+  "settings.receipts.status.onSimplified":
+    "Vystavujeme zjednodušené daňové doklady",
+  "settings.receipts.status.onReceipts": "Vystavujeme účtenky",
   "settings.receipts.status.onSince":
     "Doklady se vystavují od {moment}. Kterým platbám, nastavíte níže.",
   "settings.receipts.status.business":

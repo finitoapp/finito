@@ -17,6 +17,7 @@ import {
   documentImageOf,
   documentsAreOffered,
   issuesDocuments,
+  isVatPayer,
   missingIdentityValues,
 } from "@payky/core/modules/legal-entity/legal-entity-utils"
 import { numberingCodesQuery } from "@payky/core/modules/numbering-code/numbering-code-queries"
@@ -203,7 +204,11 @@ function DocumentsOnSection({
                 lineHeight={fontSize.base}
                 fontWeight={fontWeight.bold}
               >
-                {t("settings.receipts.status.on")}
+                {t(
+                  isVatPayer(legalEntity)
+                    ? "settings.receipts.status.onSimplified"
+                    : "settings.receipts.status.onReceipts"
+                )}
               </Text>
               <Text
                 fontSize={fontSize.xs}

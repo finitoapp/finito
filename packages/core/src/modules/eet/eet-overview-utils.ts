@@ -113,7 +113,9 @@ export const isWaitingForEet = ({
  * The one status block the EET settings show (eet/0028): what needs the
  * merchant, the most urgent first, and otherwise that all is ready, reporting
  * or set up to be switched on. Unconfirmed sales count whether reporting
- * is on or not, since they still go out; the rest only while it is on. A sale
+ * is on or not, since they still go out; the rest only while it is on.
+ * Reporting on with documents off reports nothing (eet/0021), so it is
+ * never "all ready" then (eet/0030). A sale
  * or a reversal EET never takes (`unsupportedReason`, made before production
  * opened among them, eet/0018) is not waiting for it.
  */
@@ -124,6 +126,7 @@ export const deriveEetOverviewStatus = ({
   unconfirmed,
   verificationFailure,
   configured,
+  documentsOn,
   now,
 }: {
   readonly enabledAt: TimestampMs | null
@@ -138,6 +141,8 @@ export const deriveEetOverviewStatus = ({
   readonly verificationFailure: EetVerificationFailure | null
   /** `findEetConfigurationGaps` names no gap. */
   readonly configured: boolean
+  /** `documentsAreOn`'s: EET reports only payments with a document. */
+  readonly documentsOn: boolean
   readonly now: Date
 }): EetOverviewStatus => {
   const enabled = enabledAt !== null
@@ -153,6 +158,7 @@ export const deriveEetOverviewStatus = ({
   }
   const waiting = unconfirmed.filter(isWaitingForEet).length
   if (waiting > 0) return { type: "unconfirmed", count: waiting }
+  if (enabled && !documentsOn) return { type: "documentsOff" }
   if (enabled && verificationFailure !== null) {
     return { type: "verificationFailed", ...verificationFailure }
   }

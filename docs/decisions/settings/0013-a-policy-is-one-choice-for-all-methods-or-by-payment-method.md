@@ -16,13 +16,13 @@ the A4 mockup of 2026-12-19.
 
 - **Receipts** shows "Issue a document" wherever it shows the documents
   (documents offered), on or off, and **EET** shows "Report to EET", both
-  as four choice cards: Always, Ask and Never for every payment method,
+  as four choice cards, in this order: Always, Never and Ask for every payment method,
   each with one line saying what it does, and "By payment method".
 - The fourth card is selected while the groups differ, or once the
   merchant picks it, and opens a matrix inside its card: a row per group
   (cash, card, transfer, bitcoin, Qerko payment), a column per policy. Picking it
   saves nothing; the rows start at the policy the groups have.
-- Picking Always, Ask or Never saves that policy for all groups
+- Picking Always, Never or Ask saves that policy for all groups
   (`saveMethodPolicy({ group: "all" })`) and closes the matrix. A row saves
   its group's policy. Both are saved at once, under the `settings`
   permission the screens already need, for payments settled from then on

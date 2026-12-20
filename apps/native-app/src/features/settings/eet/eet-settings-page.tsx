@@ -161,6 +161,8 @@ function EetSettings({ checkUnit }: { readonly checkUnit: boolean }) {
   const [verification] = useEvoluQuery(
     latestEetVerificationQuery(logOwnerId)
   ).data
+  const [legalEntity] = useEvoluQuery(legalEntityQuery).data
+  const [appSettings] = useEvoluQuery(settingsQuery).data
   const { data: sales } = useEvoluQuery(unconfirmedEetSalesQuery)
   const { data: reversals } = useEvoluQuery(unconfirmedEetReversalsQuery)
   const unitInput = useRef<Focusable>(null)
@@ -182,6 +184,7 @@ function EetSettings({ checkUnit }: { readonly checkUnit: boolean }) {
       productionFrom: eet.productionFrom,
     }),
     configured: gaps.length === 0,
+    documentsOn: documentsAreOn(legalEntity, appSettings),
     now,
   })
   const configured = establishmentId !== null && validTo !== null
@@ -560,6 +563,19 @@ function EetStatusBlock({
           }}
         />
       )
+    case "documentsOff":
+      return (
+        <StatusAlert
+          variant="warning"
+          icon={TriangleAlert}
+          title={t("settings.eetPolicy.documentsOff.title")}
+          description={t("settings.eetPolicy.documentsOff.description")}
+          action={{
+            label: t("settings.receipts.off.switchOn"),
+            onPress: () => router.push("/settings/receipts"),
+          }}
+        />
+      )
     case "verificationFailed":
       return (
         <StatusAlert
@@ -672,9 +688,9 @@ function StatusAlert({
 /**
  * Which payments are reported, per payment-method group (settings/0013),
  * and what the combination with documents leaves idle, warned of rather
- * than refused (eet/0021): reporting while documents are off, and the
- * groups whose payments get no document by themselves, disabled with the
- * way to their document policy.
+ * than refused (eet/0021): the groups whose payments get no document by
+ * themselves, disabled with the way to their document policy. Reporting
+ * while documents are off is the status block's (eet/0030).
  */
 function EetPolicy() {
   const { t } = useTranslation()
@@ -710,21 +726,6 @@ function EetPolicy() {
 
   return (
     <YStack gap={8}>
-      {warnings.documentsOff ? (
-        <Alert variant="warning" icon={TriangleAlert}>
-          <AlertTitle>{t("settings.eetPolicy.documentsOff.title")}</AlertTitle>
-          <AlertDescription>
-            {t("settings.eetPolicy.documentsOff.description")}
-          </AlertDescription>
-          <AlertAction>
-            <Button
-              size="sm"
-              label={t("settings.receipts.off.switchOn")}
-              onPress={() => router.push("/settings/receipts")}
-            />
-          </AlertAction>
-        </Alert>
-      ) : null}
       <MethodPolicySection
         title={t("settings.eetPolicy.title")}
         footnote={[t("settings.eetPolicy.footnote")]}

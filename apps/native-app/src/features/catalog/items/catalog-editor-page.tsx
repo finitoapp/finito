@@ -290,21 +290,25 @@ export function CatalogEditorPage() {
           paddingBottom: 16,
         }}
       >
-        <FadeHeader
-          title={t("catalog.items.title")}
-          endAddon={
-            <EditorMenu
-              packNames={packs
-                .map((pack) => pack.names[libraryLanguage(language)])
-                .join(", ")}
-              onStarterPack={
-                firstPack === undefined
-                  ? undefined
-                  : () => setPackSource({ kind: "pack", id: firstPack.id })
-              }
-            />
-          }
-        />
+        {/* As far from the top and from the content below as a `Screen`'s
+            bar: 6 above it, its 4 and the content's 12 under it. */}
+        <View pt={6} pb={16}>
+          <FadeHeader
+            title={t("catalog.items.title")}
+            endAddon={
+              <EditorMenu
+                packNames={packs
+                  .map((pack) => pack.names[libraryLanguage(language)])
+                  .join(", ")}
+                onStarterPack={
+                  firstPack === undefined
+                    ? undefined
+                    : () => setPackSource({ kind: "pack", id: firstPack.id })
+                }
+              />
+            }
+          />
+        </View>
         <Suspense fallback={<ListSkeleton />}>
           <CatalogEditor
             library={library}

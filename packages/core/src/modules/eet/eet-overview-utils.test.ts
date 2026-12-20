@@ -156,6 +156,7 @@ const statusOf = (
     unconfirmed: [],
     verificationFailure: null,
     configured: true,
+    documentsOn: true,
     now,
     ...overrides,
   })
@@ -214,6 +215,27 @@ describe("deriveEetOverviewStatus", () => {
         environment: "playground",
       })
     ).toEqual({ type: "none" })
+  })
+
+  test("says nothing is reported while documents are off, never that all is ready", () => {
+    expect(statusOf({ documentsOn: false })).toEqual({ type: "documentsOff" })
+    expect(
+      statusOf({
+        documentsOn: false,
+        environment: "playground",
+        certificate: { validTo: at(5) },
+        verificationFailure: unitFailure,
+      })
+    ).toEqual({ type: "documentsOff" })
+    expect(
+      statusOf({
+        documentsOn: false,
+        unconfirmed: [{ unsupportedReason: null }],
+      })
+    ).toEqual({ type: "unconfirmed", count: 1 })
+    expect(statusOf({ documentsOn: false, enabledAt: null })).toEqual({
+      type: "ready",
+    })
   })
 
   test("counts the sales still waiting for EET, also while reporting is off", () => {

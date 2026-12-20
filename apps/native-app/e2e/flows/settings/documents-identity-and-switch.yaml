@@ -191,7 +191,7 @@ tags: [settings]
     file: ../../subflows/reopen.yaml
     env:
       ROUTE: settings/receipts
-      TEXT: ${output.t["settings.receipts.status.on"]}
+      TEXT: ${output.t["settings.receipts.status.onReceipts"]}
 - extendedWaitUntil:
     visible: '${output.tv("settings.receipts.status.onSince", { moment: ".*" })}'
     timeout: 15000

@@ -1,6 +1,6 @@
 # 0028 The EET page counts the sales waiting for EET and lists them on a screen of their own
 
-Status: accepted
+Status: superseded by eet/0030
 Date: 2026-12-19
 
 ## Context
