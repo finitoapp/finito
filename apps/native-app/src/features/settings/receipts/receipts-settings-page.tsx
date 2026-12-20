@@ -2,7 +2,9 @@ import { documentsRefusalKeys } from "@payky/app-shared/business-identity-form"
 import { formatDateTime } from "@payky/app-shared/format-date"
 import { paperLines } from "@payky/app-shared/paper-lines"
 import { receiptPrinterQuery } from "@payky/core/evolu/device-account"
+import { setDocumentShowsEetCode } from "@payky/core/modules/app-settings/app-settings-actions"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
+import { documentShowsEetCode } from "@payky/core/modules/app-settings/app-settings-utils"
 import { establishmentQuery } from "@payky/core/modules/establishment/establishment-queries"
 import { printedEstablishmentAddress } from "@payky/core/modules/establishment/establishment-utils"
 import type { LegalEntityRow } from "@payky/core/modules/legal-entity/legal-entity"
@@ -41,6 +43,8 @@ import { Text, XStack, YStack } from "tamagui"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { Screen } from "../../../components/screen.tsx"
 import { Section } from "../../../components/section.tsx"
+import { SettingsTileList } from "../../../components/settings-tile.tsx"
+import { SwitchRow } from "../../../components/switch-row.tsx"
 import {
   Alert,
   AlertAction,
@@ -61,6 +65,7 @@ import {
   usePreloadDeviceEvoluQueries,
   usePreloadEvoluQueries,
 } from "../../../hooks/use-evolu-query.ts"
+import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useLocale, useTranslation } from "../../../hooks/use-translation.ts"
 import { isReceiptPrinterSupported } from "../../../platform/receipt-printer.ts"
@@ -149,6 +154,7 @@ function Receipts({ legalEntity }: { readonly legalEntity: LegalEntityRow }) {
       />
       {on ? <PreviewSection /> : null}
       <OnReceiptSection on={on} legalEntity={legalEntity} />
+      <EetCodeSection />
       {isReceiptPrinterSupported() ? (
         <VerticalNav
           title={t("settings.receipts.printing")}
@@ -562,6 +568,35 @@ function MutedValue({
     >
       {children}
     </Text>
+  )
+}
+
+/**
+ * Whether documents show their EET POK (tax-document/0036): off by default,
+ * offered whether or not EET is on, and read whenever a document is drawn,
+ * so it applies to the documents issued before too.
+ */
+function EetCodeSection() {
+  const { t } = useTranslation()
+  const runToast = useRunToast()
+  const [settings] = useEvoluQuery(settingsQuery).data
+  const choice = useInlineChoice(documentShowsEetCode(settings), (next) =>
+    runToast(async (run) => {
+      await run.ok(setDocumentShowsEetCode(next))
+    })
+  )
+  return (
+    <Section title={t("settings.receipts.eetCode.title")}>
+      <SettingsTileList>
+        <SwitchRow
+          label={t("settings.receipts.eetCode.label")}
+          description={t("settings.receipts.eetCode.description")}
+          checked={choice.value}
+          disabled={choice.saving}
+          onCheckedChange={(next) => void choice.choose(next)}
+        />
+      </SettingsTileList>
+    </Section>
   )
 }
 

@@ -1385,6 +1385,10 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
     "Thiếu thông tin công ty – một hướng dẫn ngắn sẽ mở ra.",
   "settings.receipts.preview.expand": "Hiện toàn bộ biên lai",
   "settings.receipts.preview.collapse": "Thu gọn bản xem trước",
+  "settings.receipts.eetCode.title": "EET",
+  "settings.receipts.eetCode.label": "Mã POK trên biên lai",
+  "settings.receipts.eetCode.description":
+    "Không bắt buộc hiển thị mã POK trên biên lai. Giao dịch vẫn được gửi tới EET và mã vẫn có trong chi tiết thanh toán.",
   "settings.receipts.onReceipt": "Trên biên lai",
   "settings.receipts.onReceiptAhead": "Chuẩn bị biên lai trước",
   "settings.receipts.onReceiptFootnote":

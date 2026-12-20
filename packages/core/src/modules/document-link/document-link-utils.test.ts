@@ -12,9 +12,11 @@ import {
   testDocumentId,
   testTransactionId,
 } from "../../testing/tax-documents.ts"
+import type { DocumentLinkContent } from "./document-link-types.ts"
 import {
   DocumentLinkContentJson,
   documentLinkContent,
+  documentLinkRows,
   documentLinkUrl,
   parseDocumentLinkFragment,
 } from "./document-link-utils.ts"
@@ -105,6 +107,52 @@ describe("documentLinkContent", () => {
         z.encode(DocumentLinkContentJson, content)
       )
     ).toEqual(content)
+  })
+
+  test("prints no POK among its rows and carries it apart only while the document shows it", () => {
+    const pokRow = (content: DocumentLinkContent) =>
+      content.rows.some(
+        (row) => row.type === "text" && row.text.startsWith("EET")
+      )
+    const confirmed = documentLinkContent({
+      ...document,
+      eet: { type: "confirmed", pok: "pok-of-the-sale" },
+    })
+    const waiting = documentLinkContent({
+      ...document,
+      eet: { type: "waiting" },
+    })
+    const hidden = documentLinkContent(document)
+
+    expect(pokRow(confirmed)).toBe(false)
+    expect(confirmed.eet).toEqual({ pok: "pok-of-the-sale" })
+    expect(pokRow(waiting)).toBe(false)
+    expect(waiting.eet).toEqual({ pok: null })
+    expect(hidden).not.toHaveProperty("eet")
+    expect(z.encode(DocumentLinkContentJson, hidden).includes("pok")).toBe(
+      false
+    )
+  })
+
+  test("shows its POK below its printed rows, as a printout prints it", () => {
+    const texts = (rows: DocumentLinkContent["rows"]) =>
+      rows.map((row) => (row.type === "text" ? row.text : "---"))
+    const content = documentLinkContent({
+      ...document,
+      eet: { type: "confirmed", pok: "pok-of-the-sale" },
+    })
+
+    expect(texts(documentLinkRows(content))).toEqual([
+      ...texts(content.rows),
+      "---",
+      "EET POK:",
+      "pok-of-the-sale",
+    ])
+    expect(
+      texts(documentLinkRows({ ...content, eet: { pok: null } })).slice(-1)
+    ).toEqual(["EET: čeká na potvrzení"])
+    const { eet: _, ...hidden } = content
+    expect(documentLinkRows(hidden)).toEqual(content.rows)
   })
 
   test("carries no internal id: the document's, an item's, a catalog item's or a transaction's", () => {

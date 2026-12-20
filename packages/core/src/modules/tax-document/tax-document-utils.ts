@@ -513,7 +513,7 @@ export const offersIssueHere = (from: TimestampMs | null, now: Date): boolean =>
 
 /**
  * What a sale or a reversal says of the document it reports: its POK once
- * EET confirmed it, and whether EET is out for it (eet/0023).
+ * EET confirmed it, and whether EET is out for it (tax-document/0036).
  */
 export interface EetReportOfDocument {
   readonly pok: string | null
@@ -534,11 +534,11 @@ export interface EetReversalOfPayment extends EetReportOfDocument {
   readonly refundId: RefundId
 }
 
-/** How long a document waits for its POK before it prints without (eet/0023). */
+/** How long a document waits for its POK before it prints without (tax-document/0036). */
 export const EET_PRINT_WAIT_MS = 10_000
 
 /**
- * The EET row of an issued document (eet/0023): none for a document EET
+ * The EET row of an issued document (tax-document/0036): none for a document EET
  * does not report, its POK once confirmed, and otherwise "waiting for
  * confirmation". It prints while EET is out — an attempt failed or went
  * unanswered (`waiting`), or `printableAt` passed — and not while it is
@@ -590,7 +590,7 @@ export const documentEet = ({
  * A document's EET row on the device that first saw it at `seenAt`: its 10 s
  * count from the earlier of its `createdAt` and that moment, so a hybrid
  * clock another device pushed ahead never holds a press here longer than
- * 10 s (eet/0023).
+ * 10 s (tax-document/0036).
  */
 export const documentEetSeenAt = (
   eet: DocumentEet,
@@ -604,6 +604,15 @@ export const documentEetSeenAt = (
         ),
       }
     : eet
+
+/**
+ * A document's EET row as the account draws it now (tax-document/0036): none
+ * while documents do not show the POK, so nothing waits for one either.
+ */
+export const documentEetShown = (
+  eet: DocumentEet,
+  showsEetCode: boolean
+): DocumentEet => (showsEetCode ? eet : noEet)
 
 /** A document's EET row at `now`: `sending` turns `waiting` at its deadline. */
 export const documentEetAt = (eet: DocumentEet, now: Date): DocumentEet =>
@@ -698,13 +707,15 @@ export interface IssuedDocument<
 /**
  * One issued document as its own screen shows it (navigation/0020): its
  * content read back and its EET row (`saleDocumentEet`, `correctionEet`),
- * or `null` for a content this version cannot read.
+ * none while documents do not show the POK (`documentEetShown`), or `null`
+ * for a content this version cannot read.
  */
 export const issuedDocumentOf = ({
   document,
   salesOfPayment,
   reversalsOfPayment,
   eetDue,
+  showsEetCode,
 }: {
   readonly document: Pick<
     TaxDocumentOfPayment,
@@ -713,6 +724,8 @@ export const issuedDocumentOf = ({
   readonly salesOfPayment: ReadonlyArray<EetSaleOfPayment>
   readonly reversalsOfPayment: ReadonlyArray<EetReversalOfPayment>
   readonly eetDue: boolean
+  /** `documentShowsEetCode` of the account's settings (tax-document/0036). */
+  readonly showsEetCode: boolean
 }): IssuedDocument | null => {
   const content = readDocumentContent(document.contentJson)
   if (content === null) return null
@@ -720,9 +733,12 @@ export const issuedDocumentOf = ({
     id: document.id,
     deviceId: document.deviceId,
     content,
-    eet: isCorrectiveDocument(content)
-      ? correctionEet(document, salesOfPayment, reversalsOfPayment)
-      : saleDocumentEet(document, content, salesOfPayment, eetDue),
+    eet: documentEetShown(
+      isCorrectiveDocument(content)
+        ? correctionEet(document, salesOfPayment, reversalsOfPayment)
+        : saleDocumentEet(document, content, salesOfPayment, eetDue),
+      showsEetCode
+    ),
   }
 }
 
@@ -745,7 +761,7 @@ export interface TaxDocumentOfPayment {
   readonly id: TaxDocumentId
   readonly deviceId: DeviceId
   readonly contentJson: string
-  /** When it was issued, the moment its EET wait counts from (eet/0023). */
+  /** When it was issued, the moment its EET wait counts from (tax-document/0036). */
   readonly createdAt: string
   readonly refundId: RefundId | null
   readonly originalDocumentId: TaxDocumentId | null
@@ -1003,7 +1019,8 @@ export const surplusCorrectionIds = (
 const readOriginal = (
   document: TaxDocumentOfPayment,
   salesOfPayment: ReadonlyArray<EetSaleOfPayment>,
-  eetDue: boolean
+  eetDue: boolean,
+  showsEetCode: boolean
 ): IssuedDocument<SaleDocumentContent> | null => {
   const content = readSaleDocumentContent(document.contentJson)
   return content === null
@@ -1012,14 +1029,18 @@ const readOriginal = (
         id: document.id,
         deviceId: document.deviceId,
         content,
-        eet: saleDocumentEet(document, content, salesOfPayment, eetDue),
+        eet: documentEetShown(
+          saleDocumentEet(document, content, salesOfPayment, eetDue),
+          showsEetCode
+        ),
       }
 }
 
 export const readCorrection = (
   document: TaxDocumentOfPayment,
   salesOfPayment: ReadonlyArray<EetSaleOfPayment>,
-  reversalsOfPayment: ReadonlyArray<EetReversalOfPayment>
+  reversalsOfPayment: ReadonlyArray<EetReversalOfPayment>,
+  showsEetCode: boolean
 ): IssuedDocument<CorrectiveDocumentContent> | null => {
   const content = readDocumentContent(document.contentJson)
   return content === null || !isCorrectiveDocument(content)
@@ -1028,7 +1049,10 @@ export const readCorrection = (
         id: document.id,
         deviceId: document.deviceId,
         content,
-        eet: correctionEet(document, salesOfPayment, reversalsOfPayment),
+        eet: documentEetShown(
+          correctionEet(document, salesOfPayment, reversalsOfPayment),
+          showsEetCode
+        ),
       }
 }
 
@@ -1038,6 +1062,7 @@ export const derivePaymentDocumentsView = ({
   salesOfPayment,
   reversalsOfPayment,
   eetDue,
+  showsEetCode,
   seenDueAt,
 }: {
   readonly documents: ReadonlyArray<TaxDocumentOfPayment>
@@ -1046,6 +1071,8 @@ export const derivePaymentDocumentsView = ({
   readonly reversalsOfPayment: ReadonlyArray<EetReversalOfPayment>
   /** Whether EET is to report the payment (`eetReportsPayment`). */
   readonly eetDue: boolean
+  /** `documentShowsEetCode` of the account's settings (tax-document/0036). */
+  readonly showsEetCode: boolean
   readonly seenDueAt: TimestampMs | undefined
 }): PaymentDocumentsView => {
   const owed = (): UnissuedDocumentView => {
@@ -1070,7 +1097,8 @@ export const derivePaymentDocumentsView = ({
     const correction = readCorrection(
       document,
       salesOfPayment,
-      reversalsOfPayment
+      reversalsOfPayment,
+      showsEetCode
     )
     return correction === null
       ? []
@@ -1093,7 +1121,12 @@ export const derivePaymentDocumentsView = ({
   }
   const issued = originals.flatMap(
     (document): ReadonlyArray<DocumentOfPayment> => {
-      const original = readOriginal(document, salesOfPayment, eetDue)
+      const original = readOriginal(
+        document,
+        salesOfPayment,
+        eetDue,
+        showsEetCode
+      )
       return original === null
         ? []
         : [

@@ -173,7 +173,7 @@ export interface DocumentText {
   readonly method: DocumentTextRow | null
   /**
    * "EET POK" with the code once EET confirmed the document, "EET" with
-   * "čeká na potvrzení" until then (eet/0023), `null` when EET does not
+   * "čeká na potvrzení" until then (tax-document/0036), `null` when EET does not
    * report it.
    */
   readonly eet: DocumentTextRow | null
@@ -378,7 +378,8 @@ const correctionText = (document: CorrectiveDocumentContent): KindText => {
   }
 }
 
-const eetRow = (eet: DocumentEet): DocumentTextRow | null => {
+/** The EET row a document shows for its EET state (tax-document/0036). */
+export const documentEetRow = (eet: DocumentEet): DocumentTextRow | null => {
   switch (eet.type) {
     case "none":
       return null
@@ -409,7 +410,7 @@ export const documentText = (
   ...(isCorrectiveDocument(document)
     ? correctionText(document)
     : saleText(document)),
-  eet: eetRow(eet),
+  eet: documentEetRow(eet),
   footer:
     document.footer === undefined
       ? []

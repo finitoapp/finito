@@ -327,10 +327,16 @@ no `extraFrom` whose `accountTransactionId` is the document's settlement,
 once EET confirmed it (`saleDocumentEet`); a corrective document shows its
 refund's reversal's (`correctionEet`).
 
+- Whether a document shows its code at all is the account's
+  `documentShowsEetCode` (tax-document/0036), off unless Finito's Receipts
+  switch it on, and read whenever the document is drawn. While it is off a
+  document has no EET row, its print waits for nothing, and a digital
+  receipt sent then carries no code (document-link/0010). Everything below
+  holds while it is on.
 - A document is never issued later for the code. It is issued without one
   and shows the code as soon as the sale is confirmed, with nothing else
   changed.
-- Its print and its PDF wait for the code (eet/0023, `documentEet`): the
+- Its print and its PDF wait for the code (tax-document/0036, `documentEet`): the
   presses say "Sending to EET…" until the POK comes or EET is out — the
   last attempt failed or was rejected, an attempt went unanswered, or
   10 s (`EET_PRINT_WAIT_MS`) passed since the document's `createdAt` or

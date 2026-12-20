@@ -1338,6 +1338,10 @@ export const skSettings = {
     "Chýbajú údaje o firme – otvorí sa krátky sprievodca.",
   "settings.receipts.preview.expand": "Zobraziť celú účtenku",
   "settings.receipts.preview.collapse": "Zbaliť náhľad",
+  "settings.receipts.eetCode.title": "EET",
+  "settings.receipts.eetCode.label": "Kód POK na účtenke",
+  "settings.receipts.eetCode.description":
+    "Zobrazenie POK na účtenke nie je povinné. Tržba sa do EET odošle aj tak a kód nájdete v detaile platby.",
   "settings.receipts.onReceipt": "Na účtenke",
   "settings.receipts.onReceiptAhead": "Pripravte si účtenku vopred",
   "settings.receipts.onReceiptFootnote":

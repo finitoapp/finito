@@ -927,6 +927,7 @@ const view = (
     salesOfPayment: [],
     reversalsOfPayment: [],
     eetDue: false,
+    showsEetCode: true,
     seenDueAt: undefined,
     ...input,
   })
@@ -1151,6 +1152,42 @@ describe("derivePaymentDocumentsView", () => {
         },
       ],
     })
+  })
+
+  test("shows no EET row and waits for no POK, a sale's or a reversal's, while documents do not show it", () => {
+    const croissantRefund = createIdFromString<"Refund">(
+      "croissant-refund"
+    ) as RefundId
+    const correction = testIssuedDocumentRow(
+      testCorrectiveDocumentContent(),
+      testPhone,
+      {
+        refundId: croissantRefund,
+        originalDocumentId: testDocumentId("K7QM-2027-000042"),
+      }
+    )
+    const sales = [
+      {
+        ...testEetSale({ pok: "pok-of-the-sale" }),
+        accountTransactionId: testTransactionId("card"),
+        extraFrom: null,
+      },
+    ]
+
+    expect(
+      view({
+        documents: [payersDocument, correction],
+        salesOfPayment: sales,
+        showsEetCode: false,
+      })
+    ).toMatchObject({
+      documents: [
+        { eet: { type: "none" }, corrections: [{ eet: { type: "none" } }] },
+      ],
+    })
+    expect(
+      view({ documents: [payersDocument], eetDue: true, showsEetCode: false })
+    ).toMatchObject({ documents: [{ eet: { type: "none" } }] })
   })
 
   test("keeps a duplicate cancelled by a corrective document listed, and counts only the standing documents", () => {
@@ -2054,6 +2091,7 @@ describe("issuedDocumentOf", () => {
       salesOfPayment: sales,
       reversalsOfPayment: reversals,
       eetDue: true,
+      showsEetCode: true,
     })
 
   test("reads a sale under its sale's code and a correction under its refund's reversal", () => {
@@ -2072,6 +2110,18 @@ describe("issuedDocumentOf", () => {
 
   test("is null for a content this version cannot read", () => {
     expect(of({ ...payersDocument, contentJson: "{" })).toBeNull()
+  })
+
+  test("shows no EET row while documents do not show the POK, read as it is drawn", () => {
+    expect(
+      issuedDocumentOf({
+        document: payersDocument,
+        salesOfPayment: sales,
+        reversalsOfPayment: reversals,
+        eetDue: true,
+        showsEetCode: false,
+      })
+    ).toMatchObject({ eet: { type: "none" } })
   })
 })
 

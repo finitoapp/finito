@@ -1336,6 +1336,10 @@ export const enSettings = {
     "Company details are missing – a short guide opens.",
   "settings.receipts.preview.expand": "Show the whole receipt",
   "settings.receipts.preview.collapse": "Collapse the preview",
+  "settings.receipts.eetCode.title": "EET",
+  "settings.receipts.eetCode.label": "POK on the receipt",
+  "settings.receipts.eetCode.description":
+    "Showing the POK on the receipt is not required. The sale is sent to EET either way, and its code stays in the payment's detail.",
   "settings.receipts.onReceipt": "On the receipt",
   "settings.receipts.onReceiptAhead": "Prepare the receipt ahead",
   "settings.receipts.onReceiptFootnote":

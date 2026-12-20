@@ -99,7 +99,7 @@ export interface PaymentEetFacts {
 /**
  * Whether EET is to report a payment whose document is issued, as the EET
  * job decides it (`eetPaymentsToReportQuery`, `eetReportsPayment`): its
- * document then waits for the sale's POK (eet/0023).
+ * document then waits for the sale's POK (tax-document/0036).
  */
 export const paymentEetDue = (
   facts: PaymentDocumentFacts,
@@ -124,6 +124,7 @@ export const paymentDocumentsViewOf = ({
   reversalsOfPayment,
   account,
   eet,
+  showsEetCode,
   seenDueAt,
 }: {
   readonly documents: ReadonlyArray<TaxDocumentOfPayment>
@@ -132,6 +133,8 @@ export const paymentDocumentsViewOf = ({
   readonly reversalsOfPayment: ReadonlyArray<EetReversalOfPayment>
   readonly account: AccountDocumentFacts
   readonly eet: PaymentEetFacts | undefined
+  /** `documentShowsEetCode` of the account's settings (tax-document/0036). */
+  readonly showsEetCode: boolean
   readonly seenDueAt: TimestampMs | undefined
 }): PaymentDocumentsView => {
   if (payment === undefined) return { type: "none" }
@@ -142,6 +145,7 @@ export const paymentDocumentsViewOf = ({
     salesOfPayment,
     reversalsOfPayment,
     eetDue: paymentEetDue(facts, eet),
+    showsEetCode,
     seenDueAt,
   })
 }
@@ -352,17 +356,22 @@ export const refundDocumentsQueries = (
     devicesQuery,
     // Whether the refund's reversal is due (`correctionEet`).
     eetSalesByPaymentIdQuery(paymentId),
+    // Whether its document shows the POK (`documentShowsEetCode`).
+    settingsQuery,
   ] as const
 
 export const refundDocumentsViewOf = ({
   refund,
   salesOfPayment,
   reversal,
+  showsEetCode,
   seenDueAt,
 }: {
   readonly refund: RefundCorrectionFactsRow | undefined
   readonly salesOfPayment: ReadonlyArray<EetSaleOfPayment>
   readonly reversal: EetReversalOfPayment | undefined
+  /** `documentShowsEetCode` of the account's settings (tax-document/0036). */
+  readonly showsEetCode: boolean
   readonly seenDueAt: TimestampMs | undefined
 }): RefundDocumentsView =>
   refund === undefined
@@ -371,6 +380,7 @@ export const refundDocumentsViewOf = ({
         facts: toRefundCorrectionFacts(refund),
         salesOfPayment,
         reversalsOfPayment: reversal === undefined ? [] : [reversal],
+        showsEetCode,
         seenDueAt,
       })
 

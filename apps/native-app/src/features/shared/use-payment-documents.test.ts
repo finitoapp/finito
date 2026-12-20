@@ -35,6 +35,7 @@ test("the documents and their question read each query once, all from the shared
     offersIssueHere: false,
     question: null,
     eetDue: false,
+    showsEetCode: false,
   })
   expect(new Set(read).size).toBe(read.length)
   expect(new Set(read)).toEqual(new Set(paymentDocumentsQueries(paymentId)))

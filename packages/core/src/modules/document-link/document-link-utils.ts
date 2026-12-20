@@ -11,8 +11,12 @@ import {
 } from "@evolu/common"
 import { defineError } from "../../error.ts"
 import { jsonCodec } from "../../zod-utils.ts"
-import { documentPrintRows } from "../tax-document/tax-document-print-rows.ts"
 import {
+  documentEetPrintRows,
+  documentPrintRows,
+} from "../tax-document/tax-document-print-rows.ts"
+import {
+  type DocumentEet,
   documentTotal,
   type IssuedDocument,
 } from "../tax-document/tax-document-utils.ts"
@@ -24,19 +28,34 @@ import {
 /** The `content` column: a digital receipt's projection as JSON, both ways. */
 export const DocumentLinkContentJson = jsonCodec(DocumentLinkContentSchema)
 
+const linkEetOf = (eet: DocumentEet): DocumentLinkContent["eet"] => {
+  switch (eet.type) {
+    case "none":
+      return undefined
+    case "confirmed":
+      return { pok: eet.pok }
+    case "sending":
+    case "waiting":
+      return { pok: null }
+  }
+}
+
 /**
  * What a document makes public as a digital receipt: the rows its printout
- * prints (tax-document/0010), without the merchant's picture, and the facts
- * the viewer shows beside them. Nothing else of the document leaves.
+ * prints (tax-document/0010) without its EET block and the merchant's
+ * picture, the EET code apart from them only while the account's documents
+ * show it (`document.eet`, tax-document/0036, document-link/0010), and the
+ * facts the viewer shows beside them. Nothing else of the document leaves.
  */
 export const documentLinkContent = (
   document: Pick<IssuedDocument, "content" | "eet">
 ): DocumentLinkContent => {
   const { content } = document
+  const eet = linkEetOf(document.eet)
   return {
     version: 1,
     // Without a picture given, no row is one; the filter only says so.
-    rows: documentPrintRows(content, document.eet, null).flatMap((row) =>
+    rows: documentPrintRows(content, { type: "none" }, null).flatMap((row) =>
       row.type === "image" ? [] : [row]
     ),
     number: content.number,
@@ -44,8 +63,26 @@ export const documentLinkContent = (
     total: documentTotal(content),
     currency: content.currency,
     sellerName: content.seller.publicName ?? content.seller.legalName,
+    ...(eet === undefined ? {} : { eet }),
   }
 }
+
+/**
+ * The rows a digital receipt shows: its printed rows and, below them, the
+ * EET block its `eet` names, as a printout prints it (document-link/0010).
+ */
+export const documentLinkRows = (
+  content: DocumentLinkContent
+): DocumentLinkContent["rows"] => [
+  ...content.rows,
+  ...(content.eet === undefined
+    ? []
+    : documentEetPrintRows(
+        content.eet.pok === null
+          ? { type: "waiting" }
+          : { type: "confirmed", pok: content.eet.pok }
+      ).flatMap((row) => (row.type === "image" ? [] : [row]))),
+]
 
 /**
  * Where the viewer answers, per deployment (docs/finito-deployment.md): a

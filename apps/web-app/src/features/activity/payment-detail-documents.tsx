@@ -9,6 +9,7 @@ import {
 import { askTaxRateAtom } from "@payky/app-shared/tax-rate-prompt"
 import { useNow } from "@payky/app-shared/use-now"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
+import { documentShowsEetCode } from "@payky/core/modules/app-settings/app-settings-utils"
 import { devicesQuery } from "@payky/core/modules/device/device-queries"
 import {
   eetReversalsByPaymentIdQuery,
@@ -113,6 +114,7 @@ export function PaymentDetailDocuments({
       eet === undefined
         ? undefined
         : { enabledAt: eet.enabledAt, policies: eetPolicies },
+    showsEetCode: documentShowsEetCode(settings),
     seenDueAt: seenDue.get(paymentId),
   })
   const owed = owedDocument(view)

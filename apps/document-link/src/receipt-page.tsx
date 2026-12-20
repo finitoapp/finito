@@ -5,6 +5,7 @@ import {
   documentPrintoutInTheAppId,
 } from "@payky/app-shared/document-printout"
 import type { DocumentLinkContent } from "@payky/core/modules/document-link/document-link-types"
+import { documentLinkRows } from "@payky/core/modules/document-link/document-link-utils"
 import {
   QueryClient,
   QueryClientProvider,
@@ -143,7 +144,9 @@ const printReceipt = (content: DocumentLinkContent) => {
   document.getElementById(documentPrintoutInTheAppId)?.remove()
   const printed = document.createElement("div")
   printed.id = documentPrintoutInTheAppId
-  printed.innerHTML = documentPrintoutInTheApp(documentPrintout(content.rows))
+  printed.innerHTML = documentPrintoutInTheApp(
+    documentPrintout(documentLinkRows(content))
+  )
   document.body.append(printed)
   // The saved PDF is named after the page's title.
   const title = document.title
@@ -161,7 +164,7 @@ const printReceipt = (content: DocumentLinkContent) => {
 
 function Receipt({ content }: { readonly content: DocumentLinkContent }) {
   const [copied, setCopied] = useState(false)
-  const printout = documentPrintout(content.rows)
+  const printout = documentPrintout(documentLinkRows(content))
 
   const share = async () => {
     const url = window.location.href

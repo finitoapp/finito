@@ -104,6 +104,12 @@ export const appSettings = {
    * like `enabledHomeModesJson`.
    */
   documentFooter: DocumentFooterSchema.nullable(),
+  /**
+   * Whether a document shows its EET POK (tax-document/0036), read whenever
+   * the document is drawn; `null` means it does not. Nullable and left out
+   * of `settingsQuery`'s filter like `documentFooter`.
+   */
+  documentShowsEetCode: standardSchemaToZod(SqliteBoolean).nullable(),
 } as const
 
 export type AppSettingsRow = InferTable<typeof appSettings>

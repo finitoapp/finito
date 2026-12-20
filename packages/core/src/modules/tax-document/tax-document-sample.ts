@@ -133,3 +133,9 @@ export const sampleDocument = ({
       })
     : null
 }
+
+/**
+ * The POK a sample document shows while documents show theirs
+ * (tax-document/0036): shaped as EET's, a production one's `-01` ending.
+ */
+export const sampleEetCode = "3f2a9c1e-5b7d-4e8a-9c6f-1d2e3b4a5c6d-01"
