@@ -1371,7 +1371,8 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.establishment.addressLine": "Đường và số nhà",
   "settings.establishment.city": "Thành phố",
   "settings.establishment.postalCode": "Mã bưu chính",
-  "settings.receipts.status.on": "Đang xuất chứng từ thuế",
+  "settings.receipts.status.onSimplified": "Đang xuất chứng từ thuế giản lược",
+  "settings.receipts.status.onReceipts": "Đang xuất biên lai",
   "settings.receipts.status.onSince":
     "Chứng từ được xuất từ {moment}. Khoản thanh toán nào nhận chứng từ được đặt bên dưới.",
   "settings.receipts.status.business":

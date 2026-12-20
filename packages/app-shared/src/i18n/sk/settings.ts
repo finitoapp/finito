@@ -1323,7 +1323,9 @@ export const skSettings = {
   "settings.establishment.addressLine": "Ulica a číslo",
   "settings.establishment.city": "Obec",
   "settings.establishment.postalCode": "PSČ",
-  "settings.receipts.status.on": "Vystavujeme daňové doklady",
+  "settings.receipts.status.onSimplified":
+    "Vystavujeme zjednodušené daňové doklady",
+  "settings.receipts.status.onReceipts": "Vystavujeme účtenky",
   "settings.receipts.status.onSince":
     "Doklady sa vystavujú od {moment}. Ktorým platbám, nastavíte nižšie.",
   "settings.receipts.status.business":

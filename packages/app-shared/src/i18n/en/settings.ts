@@ -1322,7 +1322,8 @@ export const enSettings = {
   "settings.establishment.addressLine": "Street and number",
   "settings.establishment.city": "Town",
   "settings.establishment.postalCode": "Postal code",
-  "settings.receipts.status.on": "Issuing tax documents",
+  "settings.receipts.status.onSimplified": "Issuing simplified tax documents",
+  "settings.receipts.status.onReceipts": "Issuing receipts",
   "settings.receipts.status.onSince":
     "Documents are issued from {moment}. Which payments get one is set below.",
   "settings.receipts.status.business":
