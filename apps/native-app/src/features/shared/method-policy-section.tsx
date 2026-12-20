@@ -9,6 +9,7 @@ import type {
 import {
   type CurrentMethodPolicies,
   currentMethodPolicies,
+  unsetMethodPolicy,
 } from "@payky/core/modules/method-policy/method-policy-utils"
 import type { LucideIcon } from "lucide-react-native"
 import Banknote from "lucide-react-native/icons/banknote"
@@ -91,7 +92,8 @@ export function useCurrentMethodPolicies(
   subject: MethodPolicySubject
 ): CurrentMethodPolicies {
   return currentMethodPolicies(
-    useEvoluQuery(methodPolicyChangesQuery(subject)).data
+    useEvoluQuery(methodPolicyChangesQuery(subject)).data,
+    unsetMethodPolicy[subject]
   )
 }
 

@@ -1825,7 +1825,7 @@ describe("eet reporting job: documents", () => {
 
   test("waits for staff's EET answer while EET's policy asks, and reports on a yes", async () => {
     await using context = await createEetTestContext({ documents: {} })
-    await configureEet(context, { eetPolicy: null })
+    await configureEet(context, { eetPolicy: "ask" })
     await using job = await startJob(context)
     const paymentId = await createTestPayment(context)
     await settleInCash(context, paymentId)

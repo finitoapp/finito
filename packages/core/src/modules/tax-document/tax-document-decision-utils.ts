@@ -1,9 +1,13 @@
 import type { DeviceId } from "../device/device-types.ts"
-import type { MethodGroup } from "../method-policy/method-policy-types.ts"
+import type {
+  MethodGroup,
+  MethodPolicy,
+} from "../method-policy/method-policy-types.ts"
 import {
   currentMethodPolicies,
   type MethodPolicyChange,
   methodPolicyAt,
+  unsetMethodPolicy,
 } from "../method-policy/method-policy-utils.ts"
 import type { TimestampMs } from "../shared/schema.ts"
 import type { TaxDocumentInput } from "./tax-document-types.ts"
@@ -29,12 +33,13 @@ interface PolicyFacts {
 const decide = <Yes, No>(
   { changes, group, settledAt }: PolicyFacts,
   answer: "yes" | "no" | undefined,
+  unset: MethodPolicy | undefined,
   yes: Yes,
   no: No
 ): Yes | No | "undecided" => {
   if (answer === "yes") return yes
   if (answer === "no") return no
-  const policy = methodPolicyAt(changes, group, settledAt)
+  const policy = methodPolicyAt(changes, group, settledAt) ?? unset
   if (policy === undefined || policy === "ask") return "undecided"
   return policy === "never" ? no : yes
 }
@@ -44,19 +49,19 @@ export const documentDecision = ({
   ...facts
 }: PolicyFacts & {
   readonly issue: TaxDocumentInput["issue"]
-}): DocumentDecision => decide(facts, issue, "issue", "declined")
+}): DocumentDecision =>
+  decide(facts, issue, unsetMethodPolicy.document, "issue", "declined")
 
 /**
  * Meaningful only when the document decision is to issue. A group without
- * an EET policy at the settlement, as on an account that enabled EET
- * before policies, asks.
+ * an EET policy at the settlement reports (eet/0032).
  */
 export const eetDecision = ({
   eet,
   ...facts
 }: PolicyFacts & {
   readonly eet: TaxDocumentInput["eet"]
-}): EetDecision => decide(facts, eet, "report", "skip")
+}): EetDecision => decide(facts, eet, unsetMethodPolicy.eet, "report", "skip")
 
 /**
  * Whether answering a payment of this group is followed by "and next

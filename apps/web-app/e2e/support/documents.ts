@@ -23,7 +23,7 @@ export async function setUpDocuments(
     readonly switchOn: boolean
     /**
      * Every group's EET policy (eet/0019), with production open since 2020
-     * (eet/0018); unset asks, and Payky shows no question.
+     * (eet/0018); unset reports (eet/0032).
      */
     readonly eetPolicy?: MethodPolicy
   }
