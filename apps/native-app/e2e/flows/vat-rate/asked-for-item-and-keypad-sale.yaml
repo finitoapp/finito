@@ -78,29 +78,20 @@ tags: [vat-rate]
     file: ../../subflows/enter-amount.yaml
     env:
       AMOUNT: "120"
-- runFlow:
-    file: ../../subflows/tap-label.yaml
-    env:
-      PATTERN: ${output.re(output.t["home.pay"])} .*
+# Charge waits for a tile's key instead of asking (payment/0042).
 - extendedWaitUntil:
-    visible: ${output.t["taxRatePrompt.keypad.description"]}
+    visible: ${output.t["home.saleLines.chooseItemFirst"]}
     timeout: 15000
-- runFlow:
-    file: ../../subflows/tap-label.yaml
-    env:
-      LABEL: ${output.t["taxRatePrompt.cancel"]}
+- tapOn: ${output.t["home.saleLines.chooseItemFirst"]}
 - assertNotVisible: ${output.t["paymentTip.title"]}
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:
-      PATTERN: ${output.re(output.t["home.pay"])} .*
-- extendedWaitUntil:
-    visible: ${output.t["taxRatePrompt.keypad.description"]}
-    timeout: 15000
+      LABEL: '${output.t["taxRatePrompt.generalItem.food"]}, ${output.tv("home.saleLines.rate", { rate: "12" })}'
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:
-      PATTERN: ${output.re(output.t["taxRatePrompt.generalItem.food"])} \(12%\)
+      PATTERN: ${output.re(output.t["home.pay"])} .*
 - extendedWaitUntil:
     visible: ${output.t["paymentTip.title"]}
     timeout: 15000
@@ -129,11 +120,14 @@ tags: [vat-rate]
     file: ../../subflows/enter-amount.yaml
     env:
       AMOUNT: "120"
-- runFlow:
-    file: ../../subflows/tap-label.yaml
-    env:
-      PATTERN: ${output.re(output.t["home.pay"])} .*
 - extendedWaitUntil:
-    visible: Káva \(12%\)
+    visible: ${output.t["home.saleLines.chooseItemFirst"]}
     timeout: 15000
-- assertVisible: Dort \(12%\)
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: 'Káva, ${output.tv("home.saleLines.rate", { rate: "12" })}'
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: 'Dort, ${output.tv("home.saleLines.rate", { rate: "12" })}'

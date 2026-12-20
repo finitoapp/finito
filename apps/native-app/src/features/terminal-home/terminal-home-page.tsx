@@ -1,5 +1,4 @@
 import { sqliteTrue } from "@evolu/common"
-import { askKeypadTileAtom } from "@payky/app-shared/tax-rate-prompt"
 import {
   findOwnerRelays,
   initialSyncIdleLimitMs,
@@ -22,7 +21,7 @@ import {
   PositiveInteger,
 } from "@payky/core/modules/shared/schema"
 import { Redirect, router } from "expo-router"
-import { useAtomValue, useSetAtom, useStore } from "jotai"
+import { useAtomValue, useStore } from "jotai"
 import ChevronRight from "lucide-react-native/icons/chevron-right"
 import Menu from "lucide-react-native/icons/menu"
 import { Suspense, useEffect, useState, useSyncExternalStore } from "react"
@@ -67,7 +66,7 @@ import { useScreenWakeLock } from "../../hooks/use-screen-wake-lock.ts"
 import { useTerminalHomeMode } from "../../hooks/use-terminal-home-mode.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
-import { control, fontSize, maxWidth } from "../../theme/tokens.ts"
+import { control, fontSize, fontWeight, maxWidth } from "../../theme/tokens.ts"
 import { AmountKeypad } from "../shared/amount-keypad.tsx"
 import {
   type EditedKeypadTile,
@@ -75,7 +74,11 @@ import {
 } from "../shared/keypad-tile-sheet.tsx"
 import { HomeNumberingCollisionAlert } from "../shared/numbering-collision-alert.tsx"
 import { usePreloadBill } from "../shared/use-preload-bill.ts"
-import { addKeypadSaleLine, keypadSaleLinesTotal } from "./keypad-sale-lines.ts"
+import {
+  addKeypadSaleLine,
+  chargeWaitsForTile,
+  keypadSaleLinesTotal,
+} from "./keypad-sale-lines.ts"
 import { KeypadSaleLinesSheet } from "./keypad-sale-lines-sheet.tsx"
 import { KeypadTileKeys } from "./keypad-tile-keys.tsx"
 import { PosOverviewPage } from "./pos-overview-page.tsx"
@@ -233,7 +236,6 @@ function TerminalPaymentKeypadLoader({
     tiles.length > 0 && soleCustomKeypadTile(keypad) === undefined
   const createTerminalPayment = useCreateTerminalPayment()
   const loadKeypadTiles = useLoadKeypadTiles()
-  const askKeypadTile = useSetAtom(askKeypadTileAtom)
   const store = useStore()
   const lines = useAtomValue(keypadSaleLinesAtom)
   const [linesOpen, setLinesOpen] = useState(false)
@@ -291,26 +293,15 @@ function TerminalPaymentKeypadLoader({
       return await pay(typed)
     }
     if (typed > 0) {
-      const before = store.get(keypadSaleLinesAtom)
-      const tile =
-        soleTile ??
-        (await askKeypadTile({
-          title: t("taxRatePrompt.keypad.title"),
-          description:
-            before.length === 0
-              ? t("taxRatePrompt.keypad.description")
-              : t("home.saleLines.askDescription", {
-                  amount: money(typed),
-                  total: money(keypadSaleLinesTotal(before) + typed),
-                }),
-          keypadTiles: tilesNow,
-        }))
-      if (tile === null) return false
+      // A typed amount becomes a line only through its tile's key, so
+      // Charge is off until it has one (payment/0042); a key row that
+      // appeared since the render charges nothing.
+      if (soleTile === undefined) return false
       store.set(
         keypadSaleLinesAtom,
         addKeypadSaleLine(
           store.get(keypadSaleLinesAtom),
-          tile,
+          soleTile,
           PositiveInteger(typed)
         )
       )
@@ -342,6 +333,11 @@ function TerminalPaymentKeypadLoader({
         onSubmit={charge}
         emptyAmount={NonNegativeInteger(0)}
         describeSubmit={(typed) => {
+          if (chargeWaitsForTile({ typed, showsKeys }))
+            return {
+              label: t("home.saleLines.chooseItemFirst"),
+              disabled: true,
+            }
           const total = linesTotal + typed
           return {
             label:
@@ -405,7 +401,9 @@ function KeypadSaleHint({ hasLines }: { readonly hasLines: boolean }) {
     <Text
       fontSize={fontSize.sm}
       lineHeight={fontSize.sm}
-      color="muted-foreground"
+      // Charge waits for a tile while an amount is typed (payment/0042).
+      fontWeight={typed ? fontWeight.semibold : undefined}
+      color={typed ? "foreground" : "muted-foreground"}
       text="center"
     >
       {t(

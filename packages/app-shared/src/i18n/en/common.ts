@@ -234,8 +234,7 @@ export const enCommon = {
   "home.keypad.backspace": "Delete last digit",
   "home.keypad.decimal": "Decimal separator",
   "home.pay": "Pay",
-  "home.saleLines.askDescription":
-    "What did you sell for {amount}? It names the line on the document and sets its VAT rate. Then the whole {total} is charged.",
+  "home.saleLines.chooseItemFirst": "Choose a kind of goods first",
   "home.saleLines.done": "Done",
   "home.saleLines.hint.chooseItem": "Choose a kind of goods",
   "home.saleLines.hint.typeAmount": "Type an amount and choose a kind of goods",

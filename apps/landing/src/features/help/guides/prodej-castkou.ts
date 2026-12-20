@@ -116,7 +116,7 @@ export const prodejCastkou: HelpGuide = {
                   text: "Stejně přidejte další druhy, třeba 120 za alkoholické nápoje. Tentýž druh podruhé se přičte k jeho řádku.",
                 },
                 {
-                  text: `Klepněte na ${cs("home.pay")}. Tlačítko ukazuje součet všech řádků. Zůstala-li na klávesnici částka bez druhu, aplikace se ještě zeptá ${cs("taxRatePrompt.keypad.title")} a přidá ji jako další řádek. ${cs("taxRatePrompt.cancel")} nic nenaúčtuje.`,
+                  text: `Klepněte na ${cs("home.pay")}. Tlačítko ukazuje součet všech řádků. Dokud na klávesnici zůstává částka bez druhu, tlačítko je vypnuté a říká ${cs("home.saleLines.chooseItemFirst")}. Zvolený druh má fajfku a svou částku, takže před placením vidíte, kam co patří.`,
                 },
               ],
             },

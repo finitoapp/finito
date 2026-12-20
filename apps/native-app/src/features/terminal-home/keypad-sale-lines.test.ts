@@ -12,6 +12,7 @@ import {
 } from "../../atoms/terminal-amount.ts"
 import {
   addKeypadSaleLine,
+  chargeWaitsForTile,
   keypadSaleLinesTotal,
   removeKeypadSaleLine,
   totalsPerRate,
@@ -122,5 +123,11 @@ describe("keypad sale lines", () => {
     )
     // Lines that no longer add up to the goods are not what it sells.
     expect(keypadLinesOfPayment({ lines, goods: 5_000, soleTile })).toEqual([])
+  })
+
+  test("an amount typed on a key row waits for its tile before Charge", () => {
+    expect(chargeWaitsForTile({ typed: 19500, showsKeys: true })).toBe(true)
+    expect(chargeWaitsForTile({ typed: 0, showsKeys: true })).toBe(false)
+    expect(chargeWaitsForTile({ typed: 19500, showsKeys: false })).toBe(false)
   })
 })
