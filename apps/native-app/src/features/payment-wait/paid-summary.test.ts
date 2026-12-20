@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { answerHintKey, paidMoneyOf } from "./paid-summary.ts"
+import { documentActionsOf, paidMoneyOf } from "./paid-summary.ts"
 
 describe("paidMoneyOf", () => {
   it("shows the change only when more cash came than the amount", () => {
@@ -37,38 +37,65 @@ describe("paidMoneyOf", () => {
   })
 })
 
-describe("answerHintKey", () => {
-  it("says what each answer does", () => {
+describe("documentActionsOf", () => {
+  const no = {
+    label: "documentQuestion.answer.withoutDocument",
+    answer: { issue: "no" },
+  } as const
+
+  it("leaves EET to the switch only when the question asks it", () => {
+    // EET undecided: the switch picks between the two document answers.
     expect(
-      answerHintKey({
-        label: "documentQuestion.answer.withoutDocument",
-        answer: { issue: "no" },
-      })
-    ).toBe("documentQuestion.hint.withoutDocument")
+      documentActionsOf([
+        no,
+        {
+          label: "documentQuestion.answer.document",
+          answer: { issue: "yes", eet: "no" },
+        },
+        {
+          label: "documentQuestion.answer.documentPlusEet",
+          answer: { issue: "yes", eet: "yes" },
+        },
+      ])
+    ).toEqual({
+      issue: { issue: "yes", eet: "yes" },
+      issueWithoutEet: { issue: "yes", eet: "no" },
+      withoutDocument: { issue: "no" },
+    })
+    // EET follows the document by itself: no switch.
     expect(
-      answerHintKey({
-        label: "documentQuestion.answer.document",
-        answer: { issue: "yes", eet: "no" },
-      })
-    ).toBe("documentQuestion.hint.withoutEet")
+      documentActionsOf([
+        no,
+        {
+          label: "documentQuestion.answer.documentAndEet",
+          answer: { issue: "yes" },
+        },
+      ])
+    ).toEqual({
+      issue: { issue: "yes" },
+      issueWithoutEet: null,
+      withoutDocument: { issue: "no" },
+    })
+  })
+
+  it("offers no Without document where the question has none", () => {
+    // Only EET is asked: the document comes either way.
     expect(
-      answerHintKey({
-        label: "documentQuestion.answer.documentPlusEet",
-        answer: { issue: "yes", eet: "yes" },
-      })
-    ).toBe("documentQuestion.hint.withEet")
-    // EET follows the document by itself here.
-    expect(
-      answerHintKey({
-        label: "documentQuestion.answer.documentAndEet",
-        answer: { issue: "yes" },
-      })
-    ).toBe("documentQuestion.hint.withEet")
-    expect(
-      answerHintKey({
-        label: "documentQuestion.answer.document",
-        answer: { issue: "yes" },
-      })
-    ).toBe("documentQuestion.hint.document")
+      documentActionsOf([
+        {
+          label: "documentQuestion.answer.withoutEet",
+          answer: { issue: "yes", eet: "no" },
+        },
+        {
+          label: "documentQuestion.answer.reportEet",
+          answer: { issue: "yes", eet: "yes" },
+        },
+      ])
+    ).toEqual({
+      issue: { issue: "yes", eet: "yes" },
+      issueWithoutEet: { issue: "yes", eet: "no" },
+      withoutDocument: null,
+    })
+    expect(documentActionsOf([no]).issue).toBeNull()
   })
 })

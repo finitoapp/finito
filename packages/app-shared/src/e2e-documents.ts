@@ -23,6 +23,12 @@ export const setUpDocumentsForE2e =
      * otherwise, which asks.
      */
     readonly eetPolicy?: MethodPolicy
+    /**
+     * Every group's document policy from the start, `always` when left out
+     * as the core's test accounts have it; `null` leaves it unset, which
+     * asks and offers next time (tax-document/0027).
+     */
+    readonly documentPolicy?: MethodPolicy | null
   }): Task<void, never, EvoluDep & EvoluOwnerDep & DateDep> =>
   async (run) => {
     await run.ok(setLegalEntity({ country: "CZ", vatPayer: account.vatPayer }))

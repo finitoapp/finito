@@ -12,8 +12,6 @@ export const skPayment = {
   "payment.status.pending": "Čaká",
   "documentQuestion.issue.title": "Vystaviť doklad?",
   "documentQuestion.eet.title": "Evidovať v EET?",
-  "documentQuestion.closeNote":
-    "Otázku môžete zavrieť, platba je prijatá. O doklade sa dá rozhodnúť aj neskôr v detaile platby.",
   "documentQuestion.answer.withoutDocument": "Bez dokladu",
   "documentQuestion.answer.document": "Doklad",
   "documentQuestion.answer.documentPlusEet": "Doklad + EET",
@@ -22,8 +20,6 @@ export const skPayment = {
   "documentQuestion.answer.reportEet": "Evidovať v EET",
   "documentQuestion.answer.issue": "Vystaviť doklad",
   "documentQuestion.answer.issueAndReport": "Vystaviť doklad a evidovať v EET",
-  "documentQuestion.later.notice": "Platba čaká na rozhodnutie o doklade.",
-  "documentQuestion.later.open": "Rozhodnúť o doklade",
   "documentQuestion.detail.document":
     "Platba čaká na rozhodnutie, či dostane daňový doklad.",
   "documentQuestion.detail.eet":
@@ -36,20 +32,15 @@ export const skPayment = {
   "documentQuestion.nextTime.title.bitcoin": "Nabudúce pri platbách bitcoinom:",
   "documentQuestion.nextTime.title.qerkoPayment":
     "Nabudúce pri platbách cez Qerko:",
-  "documentQuestion.nextTime.description":
-    "Uloží sa do Nastavení → Účtenky. Po zatvorení sa ďalšia platba opýta znova.",
   "documentQuestion.nextTime.ask": "Opýtať sa znova",
-  "documentQuestion.nextTime.always": "Vždy",
-  "documentQuestion.nextTime.never": "Nikdy",
   "documentQuestion.hint.withoutDocument": "Platba sa len zapíše.",
-  "documentQuestion.hint.document": "Vystaví sa daňový doklad.",
-  "documentQuestion.hint.withoutEet": "Doklad sa vystaví, do EET sa neposiela.",
-  "documentQuestion.hint.withEet": "Doklad sa vystaví a zaeviduje v EET.",
-  "documentQuestion.nextTime.hint.ask": "Ďalšia platba sa opýta znova.",
-  "documentQuestion.nextTime.hint.always":
-    "Každá taká platba dostane túto odpoveď.",
-  "documentQuestion.nextTime.hint.never": "Také platby doklad nedostanú.",
   "documentQuestion.accessAction": "Rozhodnúť o doklade platby",
+  "documentQuestion.issueOnly": "Len vystaviť",
+  "documentQuestion.withoutPrint": "Bez tlače",
+  "documentQuestion.actionsNote":
+    "Tlač aj účtenka do mobilu doklad rovno vystavia.",
+  "documentQuestion.nextTime.alwaysWith": "Vždy s dokladom",
+  "documentQuestion.nextTime.alwaysWithout": "Vždy bez dokladu",
   "paymentDetail.card.title": "Platba kartou",
   "paymentDetail.card.brand": "Karta",
   "paymentDetail.card.maskedPan": "Číslo karty",

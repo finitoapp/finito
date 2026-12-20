@@ -10,8 +10,6 @@ export const enPayment = {
   "payment.status.pending": "Pending",
   "documentQuestion.issue.title": "Issue a tax document?",
   "documentQuestion.eet.title": "Report to EET?",
-  "documentQuestion.closeNote":
-    "You can close this question; the payment is taken. The document can also be decided later in the payment detail.",
   "documentQuestion.answer.withoutDocument": "Without document",
   "documentQuestion.answer.document": "Document",
   "documentQuestion.answer.documentPlusEet": "Document + EET",
@@ -21,9 +19,6 @@ export const enPayment = {
   "documentQuestion.answer.issue": "Issue a document",
   "documentQuestion.answer.issueAndReport":
     "Issue a document and report to EET",
-  "documentQuestion.later.notice":
-    "This payment waits for a decision on its tax document",
-  "documentQuestion.later.open": "Decide on the document",
   "documentQuestion.detail.document":
     "This payment waits for a decision whether a tax document is issued for it.",
   "documentQuestion.detail.eet":
@@ -36,21 +31,15 @@ export const enPayment = {
   "documentQuestion.nextTime.title.bitcoin": "Next time for bitcoin payments:",
   "documentQuestion.nextTime.title.qerkoPayment":
     "Next time for Qerko payments:",
-  "documentQuestion.nextTime.description":
-    "Saved to Settings → Receipts. Close this and the next payment asks again.",
   "documentQuestion.nextTime.ask": "Ask again",
-  "documentQuestion.nextTime.always": "Always",
-  "documentQuestion.nextTime.never": "Never",
   "documentQuestion.hint.withoutDocument": "The payment is only recorded.",
-  "documentQuestion.hint.document": "A tax document is issued.",
-  "documentQuestion.hint.withoutEet":
-    "A document is issued, not reported to EET.",
-  "documentQuestion.hint.withEet": "A document is issued and reported to EET.",
-  "documentQuestion.nextTime.hint.ask": "The next payment asks again.",
-  "documentQuestion.nextTime.hint.always":
-    "Every such payment gets this answer.",
-  "documentQuestion.nextTime.hint.never": "Such payments are only recorded.",
   "documentQuestion.accessAction": "Decide on a payment's document",
+  "documentQuestion.issueOnly": "Issue only",
+  "documentQuestion.withoutPrint": "Without printing",
+  "documentQuestion.actionsNote":
+    "Print and Receipt to phone issue the document right away.",
+  "documentQuestion.nextTime.alwaysWith": "Always with a document",
+  "documentQuestion.nextTime.alwaysWithout": "Always without a document",
   "paymentDetail.card.title": "Card payment",
   "paymentDetail.card.brand": "Card",
   "paymentDetail.card.maskedPan": "Card number",
