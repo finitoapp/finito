@@ -132,7 +132,7 @@ export const doklady: HelpGuide = {
               items: [
                 "Plátce DPH vydává „Zjednodušený daňový doklad“: položky se sazbou a rozpis základu a DPH podle sazeb.",
                 "Neplátce vydává „Doklad o zaplacení“ s poznámkou „Neplátce DPH“, bez sazeb a bez DPH.",
-                "Nad doklad se vždy tiskne, co se stalo s penězi: „Doklad o zaplacení“, „Doklad o vrácení platby“, nebo „Storno dokladu“. Pod tím je druh dokladu.",
+                "Daňový doklad plátce má nahoře jen svůj druh. Ostatní doklady říkají, co se stalo s penězi: „Doklad o zaplacení“, „Doklad o vrácení platby“, nebo „Storno dokladu“, a pod tím druh dokladu, pokud nějaký mají.",
                 "Doklad je vždy česky, ať má aplikace nastavený jakýkoli jazyk.",
               ],
             },
@@ -430,7 +430,7 @@ export const doklady: HelpGuide = {
               items: [
                 "Platiteľ DPH vydáva „Zjednodušený daňový doklad“: položky so sadzbou a rozpis základu a DPH podľa sadzieb.",
                 "Neplatiteľ vydáva „Doklad o zaplacení“ s poznámkou „Neplátce DPH“, bez sadzieb a bez DPH.",
-                "Nad doklad sa vždy tlačí, čo sa stalo s peniazmi: „Doklad o zaplacení“, „Doklad o vrácení platby“ alebo „Storno dokladu“. Pod tým je druh dokladu.",
+                "Daňový doklad platiteľa má hore len svoj druh. Ostatné doklady hovoria, čo sa stalo s peniazmi: „Doklad o zaplacení“, „Doklad o vrácení platby“ alebo „Storno dokladu“, a pod tým druh dokladu, ak nejaký majú.",
                 "Doklad je vždy po česky, nech má aplikácia nastavený akýkoľvek jazyk.",
               ],
             },
@@ -728,7 +728,7 @@ export const doklady: HelpGuide = {
               items: [
                 'A VAT payer issues a "Zjednodušený daňový doklad" (simplified tax document): the lines with their rates, and the base and VAT per rate.',
                 'A non-payer issues a "Doklad o zaplacení" (receipt) marked "Neplátce DPH", with no rates and no VAT.',
-                'Every document is headed by what happened to the money: "Doklad o zaplacení" (payment), "Doklad o vrácení platby" (refund) or "Storno dokladu" (cancellation). The kind of document is below it.',
+                'A VAT payer\'s tax document is headed by its kind alone. Every other document is headed by what happened to the money: "Doklad o zaplacení" (payment), "Doklad o vrácení platby" (refund) or "Storno dokladu" (cancellation), with its kind below it where it has one.',
                 "A document is always in Czech, whatever language the app is set to.",
               ],
             },

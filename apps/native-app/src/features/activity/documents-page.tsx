@@ -215,7 +215,9 @@ function Documents() {
       ),
       amount: total,
       isVoid: false,
-      statusLabel: text.taxStatus ?? text.heading,
+      // The kind is already among the details; a status adds only what
+      // the heading's second row says (tax-document/0037).
+      ...(text.taxStatus === null ? {} : { statusLabel: text.taxStatus }),
       href: documentHref(row.id),
       indent,
       cells: {

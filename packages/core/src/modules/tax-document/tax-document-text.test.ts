@@ -20,8 +20,8 @@ const text = (document: TaxDocumentContent, eetCode: string | null = null) =>
 describe("documentText", () => {
   test("reads a VAT payer's document in Czech, every amount in crowns with haléře", () => {
     expect(text(espressoAndCroissants)).toEqual({
-      heading: "Doklad o zaplacení",
-      taxStatus: "Zjednodušený daňový doklad",
+      heading: "Zjednodušený daňový doklad",
+      taxStatus: null,
       seller: [
         "Kavárna U Lípy",
         "Lípa Gastro s.r.o.",
@@ -87,7 +87,7 @@ describe("documentText", () => {
     expect(receipt.recap).toEqual([])
   })
 
-  test("a full tax document says Daňový doklad under Doklad o zaplacení and names its buyer and each line's unit price without VAT", () => {
+  test("a full tax document is headed Daňový doklad on one row and names its buyer and each line's unit price without VAT", () => {
     const fullDocument = text({
       ...espressoAndCroissants,
       kind: "fullTaxDocument",
@@ -102,8 +102,8 @@ describe("documentText", () => {
       })),
     })
 
-    expect(fullDocument.heading).toBe("Doklad o zaplacení")
-    expect(fullDocument.taxStatus).toBe("Daňový doklad")
+    expect(fullDocument.heading).toBe("Daňový doklad")
+    expect(fullDocument.taxStatus).toBeNull()
     expect(fullDocument.buyer).toEqual({
       label: "Odběratel",
       rows: ["Firma a.s.", "Dlouhá 1, 110 00 Praha 1"],
