@@ -18,6 +18,7 @@ import type {
   DocumentRefundMethod,
   DocumentSeller,
   SaleDocumentContent,
+  SaleDocumentKind,
   TaxDocumentContent,
   TaxDocumentKind,
 } from "./tax-document-types.ts"
@@ -25,15 +26,33 @@ import { type DocumentEet, isCorrectiveDocument } from "./tax-document-utils.ts"
 
 const saleHeading = "Doklad o zaplacení"
 
+/**
+ * A sale document's one heading row (tax-document/0037): a tax document's
+ * kind, which says what the paper is, and "Doklad o zaplacení" on a
+ * document that is none.
+ */
+const saleHeadings = {
+  simplifiedTaxDocument: "Zjednodušený daňový doklad",
+  fullTaxDocument: "Daňový doklad",
+  receipt: saleHeading,
+  receiptWithoutBuyer: saleHeading,
+} satisfies Record<SaleDocumentKind, string>
+
 const correctionHeadings = {
   refund: "Doklad o vrácení platby",
   duplicate: "Storno dokladu",
 } satisfies Record<CorrectionReason, string>
 
+/**
+ * The second heading row: the kind below a corrective document's heading,
+ * and the warning that a VAT payer's receipt without a buyer is no tax
+ * document. A sale tax document says its kind in its heading instead
+ * (tax-document/0037).
+ */
 const taxStatuses = {
-  simplifiedTaxDocument: "Zjednodušený daňový doklad",
+  simplifiedTaxDocument: null,
   receipt: null,
-  fullTaxDocument: "Daňový doklad",
+  fullTaxDocument: null,
   receiptWithoutBuyer: "Není daňovým dokladem",
   correctiveTaxDocument: "Opravný daňový doklad",
   refundReceipt: "Není daňovým dokladem",
@@ -285,7 +304,10 @@ type KindText = Pick<
 >
 
 const saleText = (document: SaleDocumentContent): KindText => ({
-  heading: saleHeading,
+  heading:
+    document.seller.vatNumber === null
+      ? saleHeading
+      : saleHeadings[document.kind],
   facts: [
     { label: "Číslo", value: document.number },
     ...(document.replacedNumber === undefined

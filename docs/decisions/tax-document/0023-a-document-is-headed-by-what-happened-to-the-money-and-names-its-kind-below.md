@@ -1,6 +1,6 @@
 # 0023 A document is headed by what happened to the money, and names its kind below
 
-Status: accepted
+Status: superseded by tax-document/0037
 Date: 2026-12-08
 
 ## Context
