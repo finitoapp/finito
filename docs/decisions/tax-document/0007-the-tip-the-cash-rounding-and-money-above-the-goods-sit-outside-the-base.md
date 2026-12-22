@@ -1,6 +1,6 @@
 # 0007 The tip, the cash rounding and money above the goods sit outside the base
 
-Status: accepted
+Status: superseded by tax-document/0038
 Date: 2026-12-03
 
 ## Context

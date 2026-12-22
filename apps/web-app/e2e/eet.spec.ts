@@ -697,9 +697,9 @@ test("a cash sale is reported as the cash received", async ({ page }) => {
     await enterCashReceived(page, "en", "80")
     await expect(
       page.getByText(
-        translate("en", "paymentWait.cashPaid.difference").replace(
+        translate("en", "paymentWait.cashPaid.tip").replace(
           "{amount}",
-          "CZK 1.10"
+          "CZK 1.00"
         )
       )
     ).toBeVisible()

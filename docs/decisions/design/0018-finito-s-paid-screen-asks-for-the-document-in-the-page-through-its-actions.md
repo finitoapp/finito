@@ -1,6 +1,6 @@
 # 0018 Finito's Paid screen asks for the document in the page, through its actions
 
-Status: accepted
+Status: superseded by design/0020
 Date: 2026-12-20
 
 ## Context

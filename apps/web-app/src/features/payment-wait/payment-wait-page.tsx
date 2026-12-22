@@ -1069,6 +1069,7 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
                 method={activePaymentMethod}
                 boltCardPaymentId={boltCardPaymentId}
                 amount={payment.amount}
+                tipAmount={payment.tipAmount}
                 currency={payment.currency}
                 canMarkCashPaid={canMarkCashPaid}
                 cashPaymentErrorKey={cashPaymentErrorKey}

@@ -33,7 +33,7 @@ describe("deriveReceivedTipAmount", () => {
     { amount: 5_828, tip: 278, received: 5_800, tipReceived: 200 },
     { amount: 6_038, tip: 288, received: 6_000, tipReceived: 200 },
     { amount: 11_000, tip: 1_000, received: 11_100, tipReceived: 1_100 },
-    { amount: 7_890, tip: 0, received: 8_000, tipReceived: 0 },
+    { amount: 7_890, tip: 0, received: 8_000, tipReceived: 100 },
     { amount: 5_828, tip: 278, received: null, tipReceived: 278 },
   ])(
     "takes $tipReceived as the tip of $amount with $tip tip and $received received",

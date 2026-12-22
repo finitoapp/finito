@@ -42,8 +42,7 @@ import { transactionHref } from "./transactions-page.tsx"
 
 /**
  * The payment's facts as one list card: the card it charged, each method
- * that settled it and the account the money came to (opening the movement), the cash taken and
- * given back, the tip, its bill, its EET sales and the device that took it.
+ * that settled it and the account the money came to (opening the movement), the cash taken, the tip, its bill, its EET sales and the device that took it.
  * A row shows only when its fact exists, and the card not at all without one.
  */
 export function PaymentFacts({
@@ -79,9 +78,8 @@ export function PaymentFacts({
           .filter((part) => part !== null)
           .join(" •••• ")
   const cashReceived = payment.cashReceivedAmount
-  const cashChange = cashReceived === null ? 0 : cashReceived - payment.amount
   const showCash = cashReceived !== null && cashReceived !== payment.amount
-  const tipBase = payment.amount - receivedTipAmount
+  const tipBase = (cashReceived ?? payment.amount) - receivedTipAmount
 
   const methodItems = paymentMethodKinds.flatMap((kind): VerticalNavItem[] => {
     // The card's own row, and the cash row below, say more than the method's.
@@ -142,18 +140,9 @@ export function PaymentFacts({
           disableAction: true,
           icon: <FactTile icon={paymentMethodIcon.cashRegister} />,
           label: t("paymentDetail.paymentMethod.cash"),
-          value: [
-            t("paymentDetail.facts.cashReceived", {
-              amount: money(cashReceived),
-            }),
-            cashChange > 0
-              ? t("paymentDetail.facts.cashChange", {
-                  amount: money(cashChange),
-                })
-              : null,
-          ]
-            .filter((part) => part !== null)
-            .join(" · "),
+          value: t("paymentDetail.facts.cashReceived", {
+            amount: money(cashReceived),
+          }),
         },
     receivedTipAmount > 0
       ? {

@@ -22,6 +22,7 @@ export function PaymentMethodTabContent({
   method,
   boltCardPaymentId,
   amount,
+  tipAmount,
   currency,
   canMarkCashPaid,
   cashPaymentErrorKey,
@@ -114,6 +115,7 @@ export function PaymentMethodTabContent({
       return (
         <CashPaymentTab
           amount={amount}
+          tipAmount={tipAmount}
           currency={currency}
           canMarkCashPaid={canMarkCashPaid}
           cashPaymentErrorKey={cashPaymentErrorKey}

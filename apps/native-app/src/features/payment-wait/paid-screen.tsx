@@ -34,11 +34,11 @@ import { paidMoneyOf } from "./paid-summary.ts"
 const goHome = () => router.dismissTo("/")
 
 /**
- * The Paid screen (design/0018), shown from the derived status, so a
+ * The Paid screen (design/0020), shown from the derived status, so a
  * reopened paid payment shows it too, or from the Spark sync job's signal
  * before the status turns paid: the check, the amount and how it came,
- * then what the cashier does next with the money (the change to hand back,
- * the tip inside the amount) and with the document, and "Back to terminal"
+ * then what the cashier does next with the money (the tip
+ * inside the amount) and with the document, and "Back to terminal"
  * pinned at the bottom under the thumb, the payment detail a quiet link
  * under it.
  */
@@ -128,13 +128,6 @@ function PaidHero({ paymentId }: { readonly paymentId: PaymentId }) {
     payment === undefined || payment.tableId === null
       ? null
       : (tables.find((table) => table.id === payment.tableId)?.name ?? null)
-  const headline =
-    payment === undefined
-      ? null
-      : formatMoneyParts(
-          { value: payment.amount, currency: payment.currency },
-          locale
-        )
   const money =
     payment === undefined || state === null
       ? null
@@ -143,6 +136,13 @@ function PaidHero({ paymentId }: { readonly paymentId: PaymentId }) {
           cashReceivedAmount: payment.cashReceivedAmount,
           receivedTipAmount: state.receivedTipAmount,
         })
+  const headline =
+    payment === undefined || money === null
+      ? null
+      : formatMoneyParts(
+          { value: Integer(money.paid), currency: payment.currency },
+          locale
+        )
   const format = (value: number) =>
     payment === undefined
       ? ""
@@ -279,37 +279,8 @@ function PaidHero({ paymentId }: { readonly paymentId: PaymentId }) {
           </Text>
         ) : null}
       </YStack>
-      {money === null || money.change === null ? null : (
-        <PaidMoneyCard tone="change" testID="paid-change">
-          <YStack flex={1} gap={2}>
-            <Text
-              fontSize={fontSize.base}
-              lineHeight={fontSize.base}
-              fontWeight={fontWeight.bold}
-            >
-              {t("paymentWait.change.title")}
-            </Text>
-            <Text
-              fontSize={fontSize.sm}
-              lineHeight={fontSize.sm}
-              color="muted-foreground"
-            >
-              {t("paymentWait.change.received", {
-                amount: format(money.change.received),
-              })}
-            </Text>
-          </YStack>
-          <Text
-            fontSize={fontSize["3xl"]}
-            lineHeight={fontSize["3xl"]}
-            fontWeight={fontWeight.bold}
-          >
-            {format(money.change.change)}
-          </Text>
-        </PaidMoneyCard>
-      )}
       {money === null || money.tip === null ? null : (
-        <PaidMoneyCard tone="plain" testID="paid-tip">
+        <PaidMoneyCard testID="paid-tip">
           <YStack flex={1} gap={8}>
             <PaidMoneyRow
               label={t("paymentWait.spend")}
@@ -328,11 +299,9 @@ function PaidHero({ paymentId }: { readonly paymentId: PaymentId }) {
 }
 
 function PaidMoneyCard({
-  tone,
   testID,
   children,
 }: {
-  readonly tone: "change" | "plain"
   readonly testID: string
   readonly children: ReactNode
 }) {
@@ -343,7 +312,7 @@ function PaidMoneyCard({
       px={16}
       py={14}
       rounded={shape.card}
-      bg={tone === "change" ? "tile-primary-15" : "card"}
+      bg="card"
       {...edge("block")}
       testID={testID}
     >

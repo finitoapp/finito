@@ -930,6 +930,26 @@ describe("deriveRefundCorrectionState", () => {
     })
   })
 
+  test("the change a document calls an overpayment, refunded as the tip, leaves the goods refunded with it corrected in full", () => {
+    const goods = refundOf("goods", { amount: 15_500 })
+    const tip = refundOf("tip", { amount: 4_500, isTip: true })
+
+    expect(
+      totalsOf(
+        stateOf({
+          refund: goods,
+          refunds: [goods, tip],
+          documents: [
+            testIssuedDocumentRow(
+              testDocumentContent({ overpayment: 4_500, paid: 20_000 })
+            ),
+          ],
+          claims: [claim("card", 20_000)],
+        })
+      )
+    ).toMatchObject({ total: -15_500 })
+  })
+
   test("of two documents issued in the same minute, the one whose number sorts first by its characters is corrected, on every device", () => {
     const czech = testIssuedDocumentRow(
       testDocumentContent({ number: "CZ7M-2027-000001" })

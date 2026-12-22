@@ -512,19 +512,24 @@ const whatEarlierRefundsTook = ({
   issuedDeductions,
   claims,
   refundsBefore,
+  tipReturned,
   corrected,
 }: {
   readonly original: SaleDocumentContent
   readonly issuedDeductions: ReadonlyArray<Deduction>
   readonly claims: ReadonlyArray<SettlementClaim>
   readonly refundsBefore: ReadonlyArray<RefundSummary>
+  readonly tipReturned: number
   readonly corrected: ReadonlyMap<RefundId, number>
 }): {
   readonly aboveGoodsLeft: number
   readonly owedDeductions: ReadonlyArray<Deduction>
 } => {
   const owedDeductions: Deduction[] = []
-  let returnedAboveGoods = 0
+  // A document issued before payment/0043 calls the change left in cash an
+  // overpayment, which its tip refund now returns, in whatever order the
+  // goods refunded with it come.
+  let returnedAboveGoods = Math.max(0, tipReturned - original.tip)
   for (const refund of refundsBefore
     .filter((earlier) => !earlier.isTip)
     .sort(inRefundOrder)) {
@@ -644,6 +649,9 @@ const draftOfRefund = ({
     issuedDeductions,
     claims,
     refundsBefore,
+    tipReturned: sum(
+      refundsOfPayment.filter(({ isTip }) => isTip).map(({ amount }) => amount)
+    ),
     corrected: correctedByRefund(documentsOfPayment),
   })
   const draft = draftRefundCorrection({

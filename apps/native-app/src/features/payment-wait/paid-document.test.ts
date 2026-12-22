@@ -45,7 +45,7 @@ it("publishes the digital receipt only at a press, on the Paid screen also one m
 })
 
 it("asks for the document in the page, never over it, through the document's own actions", () => {
-  // No sheet or dialog dims the Paid screen (design/0018).
+  // No sheet or dialog dims the Paid screen (design/0020).
   expect(paid).not.toMatch(/\bDialog\b/u)
   const actions = paid.slice(paid.indexOf("function DocumentQuestionActions"))
   // Print (only with a receipt printer) and Receipt to phone answer the

@@ -114,7 +114,7 @@ export const spropitne: HelpGuide = {
             {
               kind: "list",
               items: [
-                "Hotovost: pole s přijatou hotovostí je předvyplněné celou částkou. Dá-li zákazník víc, rozdíl se přičte ke spropitnému, pokud platba nějaké spropitné má.",
+                "Hotovost: pole s přijatou hotovostí je předvyplněné celou částkou. Dá-li zákazník víc, rozdíl nad cenu zaokrouhlenou na koruny je spropitné, i když žádné zvolené nebylo.",
                 "QR platba a bitcoin: QR kód zní na celou částku i se spropitným.",
                 "Platební karta: terminál dostane cenu a spropitné zvlášť a strhne je najednou.",
                 `Spropitné u vytvořené platby už změnit nejde. Když si to zákazník rozmyslí dřív, než zaplatí, platbu zrušte tlačítkem ${cs("paymentWait.cancel")} a naúčtujte znovu.`,
@@ -286,7 +286,7 @@ export const spropitne: HelpGuide = {
             {
               kind: "list",
               items: [
-                "Hotovosť: pole s prijatou hotovosťou je predvyplnené celou sumou. Ak dá zákazník viac, rozdiel sa pripočíta k prepitnému, ak platba nejaké prepitné má.",
+                "Hotovosť: pole s prijatou hotovosťou je predvyplnené celou sumou. Ak dá zákazník viac, rozdiel nad cenu zaokrúhlenú na koruny je prepitné, aj keď žiadne zvolené nebolo.",
                 "QR platba a bitcoin: QR kód znie na celú sumu aj s prepitným.",
                 "Platobná karta: terminál dostane cenu a prepitné zvlášť a strhne ich naraz.",
                 `Prepitné pri vytvorenej platbe už zmeniť nejde. Keď si to zákazník rozmyslí skôr, než zaplatí, platbu zrušte tlačidlom ${sk("paymentWait.cancel")} a naúčtujte znova.`,
@@ -459,7 +459,7 @@ export const spropitne: HelpGuide = {
             {
               kind: "list",
               items: [
-                "Cash: the cash received field starts at the full amount. If the customer hands over more, the difference is added to the tip, as long as the payment has one.",
+                "Cash: the cash received field starts at the full amount. If the customer hands over more, the difference above the price rounded to crowns is the tip, even if none was chosen.",
                 "QR payment and bitcoin: the QR code is for the full amount, tip included.",
                 "Payment card: the terminal gets the price and the tip separately and charges them together.",
                 `A payment's tip can't be changed once the payment exists. If the customer changes their mind before paying, cancel it with ${en("paymentWait.cancel")} and charge again.`,

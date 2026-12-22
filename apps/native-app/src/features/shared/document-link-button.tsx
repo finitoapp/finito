@@ -36,7 +36,7 @@ export function DocumentLinkButton({
   /**
    * Publishes as a press would, once it turns true: the Paid screen's
    * "Receipt to phone" pressed before the document was issued
-   * (design/0018), passed on when it is issued and EET has answered.
+   * (design/0020), passed on when it is issued and EET has answered.
    */
   readonly publishNow?: boolean
 }) {

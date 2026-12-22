@@ -636,7 +636,7 @@ describe("the rows below the goods total", () => {
     ).toMatchObject({ rounding: 10, tip: 1_100, overpayment: 0, paid: 9_000 })
   })
 
-  test("the change left on a cash payment without a tip is money above the goods", () => {
+  test("the change left on a cash payment without a tip is a tip", () => {
     expect(
       drafted({
         goods: cashBill,
@@ -644,7 +644,7 @@ describe("the rows below the goods total", () => {
         kind: "cashRegister",
         cashReceivedAmount: 8_000,
       })
-    ).toMatchObject({ rounding: 10, tip: 0, overpayment: 100, paid: 8_000 })
+    ).toMatchObject({ rounding: 10, tip: 100, overpayment: 0, paid: 8_000 })
   })
 
   test("cash with no amount typed in is paid as charged and rounded", () => {

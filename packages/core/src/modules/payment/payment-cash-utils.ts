@@ -55,7 +55,7 @@ export const deriveReceivedTipAmount = ({
   readonly cashReceivedAmount: NonNegativeInteger | null
   readonly currency: FiatCurrency
 }): NonNegativeInteger => {
-  if (cashReceivedAmount === null || tipAmount === 0) return tipAmount
+  if (cashReceivedAmount === null) return tipAmount
 
   const goodsAmount = roundCashAmount({
     amount: calculatePaymentBaseAmount({ amount, tipAmount }),

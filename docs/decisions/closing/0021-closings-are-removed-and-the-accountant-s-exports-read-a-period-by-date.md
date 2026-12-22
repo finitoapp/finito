@@ -43,7 +43,7 @@ The owner found the feature poorly thought through and asked for it to go
   money a claim brought above it, and each refund from its own queries,
   with nothing held back.
 - **Bitcoin stays its own way of payment.** Documents and exports name it
-  "bitcoinem", as tax-document/0007 says. Bitcoin is not cash in law or in
+  "bitcoinem", as tax-document/0038 says. Bitcoin is not cash in law or in
   accounting, so nothing relabels it.
 - **No migration.** The `closing`, `closingEntry` and `closingSettings`
   tables leave the schema, and so do the `closingId` hints on `payment`,

@@ -41,7 +41,7 @@ import { documentActionsOf } from "./paid-summary.ts"
 
 /**
  * What a press on a document's action still owes once the answer has
- * issued it (design/0018): its printout or its digital receipt.
+ * issued it (design/0020): its printout or its digital receipt.
  */
 type DocumentIntent = "print" | "link"
 
@@ -120,7 +120,7 @@ export function PaidDocument({ paymentId }: { readonly paymentId: PaymentId }) {
  * status as a header, then its printout, where a receipt printer is set up,
  * and its digital receipt as two tiles side by side. Both wait for the EET
  * answer (tax-document/0036), and so does what a press on the question's actions
- * still owes (`intent`, design/0018), which runs once and only then.
+ * still owes (`intent`, design/0020), which runs once and only then.
  */
 function PaidDocumentActions({
   issued,
@@ -229,7 +229,7 @@ const nextTimePolicyKeys = {
 
 /**
  * The paid payment's one question (tax-document/0027) in the page, never
- * over it (design/0018): the document's own actions answer it, Print and
+ * over it (design/0020): the document's own actions answer it, Print and
  * Receipt to phone going on to their action once the document is issued,
  * beside "Issue only" and "Without document"; EET is a switch while the
  * question leaves it to staff. A declined payment shows so, with "Issue a
@@ -344,7 +344,7 @@ function PaidDocumentQuestion({
 
 /**
  * "Next time?" for a group whose policy is unset (tax-document/0027): the
- * answer just given, or "Ask again" (design/0018). Leaving it changes
+ * answer just given, or "Ask again" (design/0020). Leaving it changes
  * nothing.
  */
 function NextTimeOffer({
@@ -396,7 +396,7 @@ function NextTimeOffer({
 }
 
 /**
- * The question as the document's actions (design/0018): its title with the
+ * The question as the document's actions (design/0020): its title with the
  * EET switch beside it while EET is left to staff, Print (where a receipt
  * printer is set up) and Receipt to phone as tiles, then "Issue only" and
  * "Without document" where the question has it.

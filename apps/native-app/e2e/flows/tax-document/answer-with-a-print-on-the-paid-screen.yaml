@@ -1,7 +1,7 @@
 appId: ${APP_ID}
 tags: [tax-document, receipt-printer]
 ---
-# design/0018: with the cash group's policy unset, the Paid screen asks for
+# design/0020: with the cash group's policy unset, the Paid screen asks for
 # the document in the page; Print answers it, prints the document once it is
 # issued, and the answer is offered for next time.
 - runFlow:
