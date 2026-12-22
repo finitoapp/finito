@@ -495,9 +495,9 @@ function Sales() {
   type Entry = (typeof entries)[number]
 
   const tipOf = (payment: PaymentHistoryRow) =>
-    payment.tipAmount > 0
+    payment.receivedTipAmount > 0
       ? t("paymentHistory.tip", {
-          amount: money(payment.tipAmount, payment.currency),
+          amount: money(payment.receivedTipAmount, payment.currency),
         })
       : null
 

@@ -137,13 +137,13 @@ export const PaymentHistory = () => {
                       {item.tableName !== null && (
                         <span>· {item.tableName}</span>
                       )}
-                      {item.tipAmount > 0 && (
+                      {item.receivedTipAmount > 0 && (
                         <span>
                           ·{" "}
                           {t("paymentHistory.tip", {
                             amount: formatMoney(
                               {
-                                value: item.tipAmount,
+                                value: item.receivedTipAmount,
                                 currency: item.currency,
                               },
                               locale

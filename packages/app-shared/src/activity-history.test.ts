@@ -50,6 +50,7 @@ const claim = (paymentId: string, amount: number, id = "tx1") => ({
   paymentCurrency: "CZK",
   paymentAmountSats: null,
   tipAmount: 0,
+  receivedTipAmount: 0,
   transactionKind: "cashRegister",
 })
 
@@ -376,9 +377,9 @@ describe("bill history rows", () => {
   })
 
   test("counts each payment's tip once however many transactions settled it", () => {
-    const row = (paymentId: string, tipAmount: number, id: string) => ({
+    const row = (paymentId: string, receivedTipAmount: number, id: string) => ({
       ...claim(paymentId, 100, id),
-      tipAmount,
+      receivedTipAmount,
     })
     expect(
       sumSettledTips({

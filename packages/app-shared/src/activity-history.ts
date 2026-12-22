@@ -367,7 +367,7 @@ export const sumSettledTips = (
     new Map(
       bill.claimedTransactions.map((transaction) => [
         transaction.paymentId,
-        transaction.tipAmount,
+        transaction.receivedTipAmount,
       ])
     ).values()
   ).reduce((sum, tip) => sum + tip, 0)

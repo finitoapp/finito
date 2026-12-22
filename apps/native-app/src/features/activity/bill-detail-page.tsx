@@ -238,7 +238,7 @@ function BillHero({
           now,
         }) === "paid"
     )
-    .reduce((sum, payment) => sum + payment.tipAmount, 0)
+    .reduce((sum, payment) => sum + payment.receivedTipAmount, 0)
   const createdAt = new Date(bill.createdAt)
   const span =
     status === "open"

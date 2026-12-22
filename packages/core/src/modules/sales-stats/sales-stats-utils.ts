@@ -355,7 +355,7 @@ export const methodBreakdown = ({
 
 export interface ExpectedCash {
   readonly currency: Currency
-  /** Cash taken for the period's paid payments, tips included. */
+  /** Cash received for the period's paid payments, tips included. */
   readonly cashIn: number
   /** The tips inside `cashIn`, for staff who pool them. */
   readonly cashTips: number

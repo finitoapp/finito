@@ -128,7 +128,7 @@ export const statistiky: HelpGuide = {
             {
               kind: "note",
               tone: "tip",
-              text: "Rozdíl o pár korun bývá zaokrouhlením: statistiky počítají přesnou cenu, zákazník ale platil zaokrouhlenou hotovost.",
+              text: "Zaokrouhlení i drobné, které vám zákazníci nechali, už v očekávané hotovosti jsou. Rozdíl o pár korun bývá tím, že v poli s přijatou hotovostí nebylo to, co jste si opravdu nechali.",
             },
             {
               kind: "paragraph",
@@ -170,7 +170,7 @@ export const statistiky: HelpGuide = {
                 {
                   question: "Proč čistá tržba nesedí s hotovostí v pokladně?",
                   answer:
-                    "Čistá tržba zahrnuje všechny platební metody a nezahrnuje spropitné. Pro pokladnu sledujte očekávanou hotovost, a i ta se může lišit o zaokrouhlení a o počáteční stav pokladny.",
+                    "Čistá tržba zahrnuje všechny platební metody a nezahrnuje spropitné. Pro pokladnu sledujte očekávanou hotovost, ke které přičtěte počáteční stav pokladny.",
                 },
                 {
                   question:
@@ -303,7 +303,7 @@ export const statistiky: HelpGuide = {
             {
               kind: "note",
               tone: "tip",
-              text: "Malý rozdiel býva zaokrúhlením: štatistiky počítajú presnú cenu, zákazník však platil zaokrúhlenú hotovosť.",
+              text: "Zaokrúhlenie aj drobné, ktoré vám zákazníci nechali, už v očakávanej hotovosti sú. Malý rozdiel býva tým, že v poli s prijatou hotovosťou nebolo to, čo ste si naozaj nechali.",
             },
             {
               kind: "paragraph",
@@ -346,7 +346,7 @@ export const statistiky: HelpGuide = {
                   question:
                     "Prečo čistá tržba nesedí s hotovosťou v pokladnici?",
                   answer:
-                    "Čistá tržba zahŕňa všetky platobné metódy a nezahŕňa prepitné. Pre pokladnicu sledujte očakávanú hotovosť, aj tá sa však môže líšiť o zaokrúhlenie a o počiatočný stav pokladnice.",
+                    "Čistá tržba zahŕňa všetky platobné metódy a nezahŕňa prepitné. Pre pokladnicu sledujte očakávanú hotovosť, ku ktorej pripočítajte počiatočný stav pokladnice.",
                 },
                 {
                   question:
@@ -479,7 +479,7 @@ export const statistiky: HelpGuide = {
             {
               kind: "note",
               tone: "tip",
-              text: "A small difference is usually rounding: the statistics count the exact price, while the customer paid a rounded amount in cash.",
+              text: "Rounding and the change customers left you are already in the expected cash. A small difference usually means the cash received field did not hold what you really kept.",
             },
             {
               kind: "paragraph",
@@ -522,7 +522,7 @@ export const statistiky: HelpGuide = {
                   question:
                     "Why doesn't net revenue match the cash in the drawer?",
                   answer:
-                    "Net revenue covers every payment method and leaves tips out. For the drawer, look at the expected cash, which can still differ by rounding and by the cash you started with.",
+                    "Net revenue covers every payment method and leaves tips out. For the drawer, look at the expected cash and add the cash you started with.",
                 },
                 {
                   question:
