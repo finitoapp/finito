@@ -9,6 +9,10 @@ import type { CatalogCategoryId } from "../catalog-category/catalog-category-typ
 import type { CatalogItemId } from "../catalog-item/catalog-item-types.ts"
 import type { DeviceId } from "../device/device-types.ts"
 import type { ItemId, ItemLineType } from "../item/item-types.ts"
+import {
+  cashReceivedAmountSql,
+  receivedTipAmountSql,
+} from "../payment/payment-cash-utils.ts"
 import type { RefundMethod } from "../refund/refund-types.ts"
 import { cacheQuery } from "../shared/evolu-utils.ts"
 import {
@@ -67,7 +71,9 @@ const activeClaimOf = (paymentIdSql: ReturnType<typeof kyselySql.ref>) =>
  * The paid payments created in the range, as the derived table `paid`.
  * `paid = confirmedPaidAt OR (not canceled AND active claim)`, which is what
  * `derivePaymentStatus` returns `"paid"` for; expiry does not matter. `gross`
- * is `calculatePaymentBaseAmount`: the amount without its tip.
+ * is `calculatePaymentBaseAmount`: the amount without the tip chosen for it.
+ * `tipAmount` is the tip received (`deriveReceivedTipAmount`), so change left
+ * in cash counts as a tip and the cash rounding as neither.
  */
 const paidPayments = (db: Db, { fromIso, toIso }: StatsRange) =>
   db
@@ -78,7 +84,6 @@ const paidPayments = (db: Db, { fromIso, toIso }: StatsRange) =>
       "payment.deviceId",
       "payment.billId",
       "payment.amount",
-      "payment.tipAmount",
       "payment.createdAt",
     ])
     .select([
@@ -86,6 +91,8 @@ const paidPayments = (db: Db, { fromIso, toIso }: StatsRange) =>
       kyselySql<number>`max(0, "payment"."amount" - "payment"."tipAmount")`.as(
         "gross"
       ),
+      receivedTipAmountSql("payment").as("tipAmount"),
+      cashReceivedAmountSql("payment").as("cashReceivedAmount"),
     ])
     .where("payment.createdAt", ">=", fromIso)
     .where("payment.createdAt", "<", toIso)
@@ -140,8 +147,9 @@ export type SalesByHourRow = InferRow<ReturnType<typeof salesByHourQuery>>
  * - `confirmedPaidAt` without a claim falls back to `"unknown"`.
  *
  * `claimedAmount` is the money that actually arrived through the method
- * (the transaction amounts, tips included): the cash row's is the cash
- * input of `expectedCash`. `count` is distinct payments per method.
+ * (the transaction amounts, tips included; for a payment settled once in
+ * cash the cash received, its rounding and the change left with it): the
+ * cash row's is the cash input of `expectedCash`. `count` is distinct payments per method.
  */
 export const salesByMethodQuery = cacheQuery((range: StatsRange) =>
   createQuery((db) => {
@@ -196,6 +204,7 @@ export const salesByMethodQuery = cacheQuery((range: StatsRange) =>
         "paid.currency",
         "paid.gross",
         "paid.tipAmount",
+        "paid.cashReceivedAmount",
         kyselySql<AccountTransactionKind | null>`"tx"."kind"`.as("kind"),
         kyselySql<number | null>`case
           when "tx"."id" is null then null
@@ -223,9 +232,10 @@ export const salesByMethodQuery = cacheQuery((range: StatsRange) =>
           then "settlement"."gross" else "settlement"."claimedAmount" end)`.as(
           "amount"
         ),
-        kyselySql<number>`coalesce(sum("settlement"."claimedAmount"), 0)`.as(
-          "claimedAmount"
-        ),
+        kyselySql<number>`coalesce(sum(case
+          when "settlement"."claimCount" = 1 and "settlement"."kind" = 'cashRegister'
+          then coalesce("settlement"."cashReceivedAmount", "settlement"."claimedAmount")
+          else "settlement"."claimedAmount" end), 0)`.as("claimedAmount"),
         kyselySql<number>`sum(case when "settlement"."claimCount" <= 1
           then "settlement"."tipAmount" else 0 end)`.as("tips"),
       ])

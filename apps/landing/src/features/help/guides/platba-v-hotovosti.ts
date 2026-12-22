@@ -177,7 +177,7 @@ export const platbaVHotovosti: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `Kolik má být v pokladně, ukáže očekávaná hotovost v ${cs("nav.activity")} › ${cs("activity.tabs.stats")}. Počítá s cenou plateb, ne s přijatou hotovostí, takže zaokrouhlení a drobné navíc v ní nejsou. Uzávěrku dne dělat nemusíte. Jak pokladnu spočítat, popisuje návod [Statistiky a konec dne](statistiky).`,
+              text: `Kolik má být v pokladně, ukáže očekávaná hotovost v ${cs("nav.activity")} › ${cs("activity.tabs.stats")}. Počítá s přijatou hotovostí, tedy i se zaokrouhlením a s drobnými, které vám zákazníci nechali. Uzávěrku dne dělat nemusíte. Jak pokladnu spočítat, popisuje návod [Statistiky a konec dne](statistiky).`,
             },
           ],
         },
@@ -205,7 +205,7 @@ export const platbaVHotovosti: HelpGuide = {
                 {
                   question: "Proč pokladna nesedí o pár korun?",
                   answer:
-                    "Očekávaná hotovost počítá s přesnou cenou plateb. Zaokrouhlení a drobné, které vám zákazníci nechali, v ní nejsou.",
+                    "Nejčastěji v poli s přijatou hotovostí nebylo to, co jste si opravdu nechali. O haléře se může lišit i vratka platby kartou nebo převodem vydaná z pokladny, protože se zaokrouhluje na celé koruny.",
                 },
               ],
             },
@@ -377,7 +377,7 @@ export const platbaVHotovosti: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `Koľko má byť v pokladnici, ukáže očakávaná hotovosť v ${sk("nav.activity")} › ${sk("activity.tabs.stats")}. Počíta s cenou platieb, nie s prijatou hotovosťou, takže zaokrúhlenie a drobné navyše v nej nie sú. Uzávierku dňa robiť nemusíte. Ako pokladnicu spočítať, opisuje návod [Štatistiky a koniec dňa](statistiky).`,
+              text: `Koľko má byť v pokladnici, ukáže očakávaná hotovosť v ${sk("nav.activity")} › ${sk("activity.tabs.stats")}. Počíta s prijatou hotovosťou, teda aj so zaokrúhlením a s drobnými, ktoré vám zákazníci nechali. Uzávierku dňa robiť nemusíte. Ako pokladnicu spočítať, opisuje návod [Štatistiky a koniec dňa](statistiky).`,
             },
           ],
         },
@@ -405,7 +405,7 @@ export const platbaVHotovosti: HelpGuide = {
                 {
                   question: "Prečo pokladnica nesedí o pár korún?",
                   answer:
-                    "Očakávaná hotovosť počíta s presnou cenou platieb. Zaokrúhlenie a drobné, ktoré vám zákazníci nechali, v nej nie sú.",
+                    "Najčastejšie v poli s prijatou hotovosťou nebolo to, čo ste si naozaj nechali. O haliere sa môže líšiť aj vrátenie platby kartou alebo prevodom vydané z pokladnice, pretože sa zaokrúhľuje na celé koruny.",
                 },
               ],
             },
@@ -577,7 +577,7 @@ export const platbaVHotovosti: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `The expected cash in ${en("nav.activity")} › ${en("activity.tabs.stats")} tells you what should be in the drawer. It counts the price of the payments, not the cash received, so rounding and extra change are not in it. You don't have to close the day. How to count the drawer is in the guide [Statistics and the end of the day](statistiky).`,
+              text: `The expected cash in ${en("nav.activity")} › ${en("activity.tabs.stats")} tells you what should be in the drawer. It counts the cash received, so rounding and the change customers left you are in it. You don't have to close the day. How to count the drawer is in the guide [Statistics and the end of the day](statistiky).`,
             },
           ],
         },
@@ -605,7 +605,7 @@ export const platbaVHotovosti: HelpGuide = {
                 {
                   question: "Why is the drawer a few crowns off?",
                   answer:
-                    "The expected cash counts the exact price of the payments. Rounding and change customers left you are not in it.",
+                    "Most often the cash received field did not hold what you really kept. A card or transfer payment refunded from the drawer can also differ by a few haléře, as cash refunds round to whole crowns.",
                 },
               ],
             },

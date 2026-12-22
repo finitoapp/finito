@@ -8,6 +8,7 @@ import {
 import type { SqlBool } from "kysely"
 
 import { createQuery } from "../../evolu/schema.ts"
+import { receivedTipAmountSql } from "../payment/payment-cash-utils.ts"
 import { quotedAmountSatsSql } from "../shared/claimed-amount.ts"
 import { cacheQuery, sqlIdsIn } from "../shared/evolu-utils.ts"
 import type { TableId } from "../table/table-types.ts"
@@ -314,6 +315,7 @@ const billHistoryQuery = cacheQuery(
               .select([
                 "payment.id as paymentId",
                 "payment.tipAmount",
+                receivedTipAmountSql("payment").as("receivedTipAmount"),
                 "payment.amount as paymentAmount",
                 "payment.currency as paymentCurrency",
                 quotedAmountSatsSql({

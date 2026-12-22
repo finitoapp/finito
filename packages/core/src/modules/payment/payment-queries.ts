@@ -11,6 +11,7 @@ import type { DeviceId } from "../device/device-types.ts"
 import { quotedAmountSatsSql } from "../shared/claimed-amount.ts"
 import { cacheQuery, sqlIdsIn } from "../shared/evolu-utils.ts"
 import type { NonEmptyString, NonEmptyString255 } from "../shared/schema.ts"
+import { receivedTipAmountSql } from "./payment-cash-utils.ts"
 import type { PaymentId, QerkoPaymentAttemptId } from "./payment-types.ts"
 
 /**
@@ -120,6 +121,7 @@ export const paymentsWithClaimsByBillIdQuery = cacheQuery((billId: BillId) =>
         "paymentNumber.codeIndex",
         "paymentNumber.date",
       ])
+      .select(receivedTipAmountSql("payment").as("receivedTipAmount"))
       .select((eb) =>
         evoluJsonArrayFrom(
           eb
@@ -841,6 +843,7 @@ const paymentHistoryQuery = cacheQuery(
           "payment.createdAt",
         ])
         .select((eb) => [
+          receivedTipAmountSql("payment").as("receivedTipAmount"),
           evoluJsonArrayFrom(
             eb
               .selectFrom("reconciliationClaim as ownClaim")

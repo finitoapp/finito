@@ -52,7 +52,9 @@ import {
   markPaymentPaidCash,
   markPaymentPaidIban,
 } from "../payment/payment-actions.ts"
+import { deriveReceivedTipAmount } from "../payment/payment-cash-utils.ts"
 import {
+  latestPaymentsQuery,
   paymentByIdQuery,
   paymentClaimsQuery,
 } from "../payment/payment-queries.ts"
@@ -694,6 +696,65 @@ describe("expected cash", () => {
       },
     ])
   })
+})
+
+describe("cash received (payment/0043)", () => {
+  test.each([
+    { name: "rounded up", amount: 7_890, tip: 0, received: 7_900 },
+    { name: "rounded down", amount: 7_840, tip: 0, received: 7_800 },
+    { name: "with change left", amount: 7_890, tip: 0, received: 8_000 },
+    { name: "with a tip chosen", amount: 5_828, tip: 278, received: 6_000 },
+    { name: "in euros", amount: 1_234, tip: 0, received: 1_300, eur: true },
+    { name: "not recorded", amount: 5_828, tip: 278, received: null },
+  ])(
+    "$name counts the tip as deriveReceivedTipAmount does and the cash as received",
+    async ({ amount, tip, received, eur = false }) => {
+      await using context = await createStatsContext()
+      context.at("2026-06-05T10:00:00.000Z")
+      const currency = eur ? "EUR" : "CZK"
+      const paymentId = await context.createTestPayment({
+        amount,
+        tipAmount: tip,
+        currency,
+      })
+      await using r = context.run()
+      const accountId = eur
+        ? await r.ok(
+            createAccount({
+              deviceId: null,
+              name: NonEmptyString255("Euro drawer"),
+              cashRegister: { currency: "EUR" },
+            })
+          )
+        : context.cashRegisterAccountId
+      await r.orThrow(
+        markPaymentPaidCash({
+          paymentId,
+          accountId,
+          ...(received === null
+            ? {}
+            : { receivedAmount: NonNegativeInteger(received) }),
+        })
+      )
+      const tips = deriveReceivedTipAmount({
+        amount: NonNegativeInteger(amount),
+        tipAmount: NonNegativeInteger(tip),
+        cashReceivedAmount:
+          received === null ? null : NonNegativeInteger(received),
+        currency,
+      })
+
+      await expect(
+        context.load(salesByHourQuery(june5))
+      ).resolves.toMatchObject([{ gross: amount - tip, tips }])
+      await expect(
+        context.load(salesByMethodQuery(june5))
+      ).resolves.toMatchObject([{ tips, claimedAmount: received ?? amount }])
+      await expect(context.load(latestPaymentsQuery(1))).resolves.toMatchObject(
+        [{ tipAmount: tip, receivedTipAmount: tips }]
+      )
+    }
+  )
 })
 
 describe("items and categories", () => {

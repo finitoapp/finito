@@ -103,7 +103,10 @@ export function BillPayments({
     })
   )
   const paid = payments.filter((_, index) => statuses[index] === "paid")
-  const tipSum = paid.reduce((sum, payment) => sum + payment.tipAmount, 0)
+  const tipSum = paid.reduce(
+    (sum, payment) => sum + payment.receivedTipAmount,
+    0
+  )
   const money = (value: number) =>
     formatMoney({ value: Integer(value), currency }, locale)
 

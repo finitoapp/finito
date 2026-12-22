@@ -61,11 +61,17 @@ reversed: one that reported the change left as goods sends no storno for it
 when it is refunded as the tip. The tip is derived when read, so a payment
 settled before this rule shows its change left as the tip as well.
 
+The statistics, the sales list and a bill's detail count the tip received,
+and the expected cash counts the cash received, rounding included. A payment
+settled more than once counts its transactions there, without the change
+left, as no one method can be told to hold it.
+
 ## Enforced by
 
 - `packages/core/src/modules/payment/payment-cash-utils.test.ts > deriveReceivedTipAmount > takes $tipReceived as the tip of $amount with $tip tip and $received received`
 - `packages/core/src/modules/eet/eet-actions.test.ts > createEetSale > reports the goods in whole crowns when cash takes part of the tip`
 - `packages/core/src/modules/eet/eet-actions.test.ts > createEetSale > leaves the change left in cash out as a tip while tips belong to employees`
 - `packages/core/src/modules/eet/eet-actions.test.ts > createEetReversal > reverses no more of a tip than its refund returned`
+- `packages/core/src/modules/sales-stats/sales-stats-queries.test.ts > cash received (payment/0043) > $name counts the tip as deriveReceivedTipAmount does and the cash as received`
 - `packages/core/src/modules/refund/refund-actions.test.ts > refunds of a payment with a tip > split cash into the goods in whole crowns and the tip`
 - `packages/core/src/modules/refund/refund-utils.test.ts > deriveRefundableTipAmount > offers the tip the cash brought above the goods in whole crowns`

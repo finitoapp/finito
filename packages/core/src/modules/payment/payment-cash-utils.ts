@@ -1,3 +1,5 @@
+import { kyselySql, sqliteTrue } from "@evolu/common"
+
 import { currencyFractionDigits } from "../shared/money.ts"
 import { type FiatCurrency, NonNegativeInteger } from "../shared/schema.ts"
 import { calculatePaymentBaseAmount } from "./payment-tip-utils.ts"
@@ -62,4 +64,28 @@ export const deriveReceivedTipAmount = ({
     currency,
   })
   return NonNegativeInteger(Math.max(0, cashReceivedAmount - goodsAmount))
+}
+
+/**
+ * The cash recorded as received for a payment, `null` without one, as a
+ * scalar subquery over the alias a query gives `payment`. It seeks by owner
+ * and id, the table's primary key.
+ */
+export const cashReceivedAmountSql = (payment: string) =>
+  kyselySql<NonNegativeInteger | null>`(
+    select "cashDetail"."receivedAmount" from "paymentCashRegister" as "cashDetail"
+    where "cashDetail"."ownerId" = ${kyselySql.ref(`${payment}.ownerId`)}
+      and "cashDetail"."id" = ${kyselySql.ref(`${payment}.id`)}
+      and "cashDetail"."isDeleted" is not ${sqliteTrue}
+  )`
+
+/** `deriveReceivedTipAmount` in SQL (payment/0043). */
+export const receivedTipAmountSql = (payment: string) => {
+  const amount = kyselySql.ref(`${payment}.amount`)
+  const tipAmount = kyselySql.ref(`${payment}.tipAmount`)
+  const goods = kyselySql`max(0, ${amount} - ${tipAmount})`
+  const crown = kyselySql.lit(10 ** currencyFractionDigits.CZK)
+  return kyselySql<NonNegativeInteger>`coalesce(max(0, ${cashReceivedAmountSql(payment)} - case ${kyselySql.ref(`${payment}.currency`)}
+    when 'CZK' then (${goods} + ${crown} / 2) / ${crown} * ${crown}
+    else ${goods} end), ${tipAmount})`
 }
