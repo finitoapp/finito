@@ -8,6 +8,21 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/napoveda/cislovani-plateb",
+      "destination": "/napoveda/cislovani-dokladu",
+      "permanent": true
+    },
+    {
+      "source": "/en/napoveda/cislovani-plateb",
+      "destination": "/en/napoveda/cislovani-dokladu",
+      "permanent": true
+    },
+    {
+      "source": "/sk/napoveda/cislovani-plateb",
+      "destination": "/sk/napoveda/cislovani-dokladu",
+      "permanent": true
+    },
+    {
       "source": "/napoveda/prvni-spusteni",
       "destination": "/zaciname#podnik",
       "permanent": true

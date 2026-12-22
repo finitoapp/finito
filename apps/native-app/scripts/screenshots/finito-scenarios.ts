@@ -10,6 +10,7 @@ import {
   statsHistoryDays,
   tableNamesByLanguage,
   tablesCartItemByLanguage,
+  weighedItemByLanguage,
 } from "@payky/doc-mockups/screenshot-content"
 import { expect, type Page } from "@playwright/test"
 import {
@@ -25,6 +26,7 @@ import {
   escapeRegExp,
   generateDemoData,
   goBack,
+  hamburger,
   leaveBill,
   markCashPaid,
   openBillSummary,
@@ -128,9 +130,18 @@ export const scenarios: ReadonlyArray<ScreenshotScenario> = [
     name: "paid",
     async capture(page, language, shoot) {
       await completeOnboarding(page, language)
-      await createPayment(page, language)
-      await markCashPaid(page, language)
-      await page.waitForTimeout(350)
+      // The payment shot's, confirmed: the landing's demo leads from it here.
+      await createPayment(page, language, paymentAmountByLanguage[language])
+      await page
+        .getByRole("button", {
+          name: translate(language, "paymentWait.ibanPaid.action"),
+        })
+        .click()
+      await page
+        .getByRole("heading", { name: translate(language, "paymentWait.paid") })
+        .waitFor()
+      await page.mouse.move(0, 0)
+      await page.waitForTimeout(1000)
       await shoot("paid")
     },
   },
@@ -458,6 +469,9 @@ export const scenarios: ReadonlyArray<ScreenshotScenario> = [
         name: translate(language, "settings.eet.enabled.label"),
       })
       await completeOnboarding(page, language)
+      // EET reports only what gets a document (eet/0019): documents are on.
+      await page.goto("/e2e/setUpDocuments?switchOn=true&documentPolicy=always")
+      await page.getByText(/^E2E OK setUpDocuments/u).waitFor()
       await page.goto("/settings/eet")
       await reporting.waitFor()
       await shoot("eet-intro")
@@ -491,6 +505,256 @@ export const scenarios: ReadonlyArray<ScreenshotScenario> = [
       await page.mouse.move(0, 0)
       await page.waitForTimeout(300)
       await shoot("eet-enable")
+    },
+  },
+  {
+    // Receipts with documents on and their policy, then a transfer the
+    // policy asks about, the identity seeded through the e2e bridge.
+    name: "receipts-settings",
+    shots: ["receipts-settings", "document-question"],
+    switchio: true,
+    async capture(page, language, shoot) {
+      await completeOnboarding(page, language)
+      await page.goto("/e2e/setUpDocuments?switchOn=true&documentPolicy=always")
+      await page.getByText(/^E2E OK setUpDocuments/u).waitFor()
+      await page.goto("/settings/receipts")
+      const ask = page.getByRole("radio", {
+        name: new RegExp(
+          `^${escapeRegExp(translate(language, "settings.methodPolicy.ask"))}`,
+          "u"
+        ),
+      })
+      await ask.waitFor()
+      await page.waitForTimeout(500)
+      await shoot("receipts-settings")
+
+      await ask.click()
+      await expect(ask).toBeChecked()
+      await page.goto("/")
+      await createPayment(page, language, paymentAmountByLanguage[language])
+      await page
+        .getByRole("button", {
+          name: translate(language, "paymentWait.ibanPaid.action"),
+        })
+        .click()
+      await page.getByTestId("paid-document-question").waitFor()
+      await page.mouse.move(0, 0)
+      await page.waitForTimeout(500)
+      await shoot("document-question")
+    },
+  },
+  {
+    // The receipt's footer, written with the screen's own suggestions.
+    name: "receipt-footer",
+    switchio: true,
+    async capture(page, language, shoot) {
+      await completeOnboarding(page, language)
+      await page.goto("/e2e/setUpDocuments?switchOn=true&documentPolicy=always")
+      await page.getByText(/^E2E OK setUpDocuments/u).waitFor()
+      await page.goto("/settings/receipts/footer")
+      await page
+        .getByRole("textbox", {
+          name: translate(language, "settings.receipts.footer.label"),
+        })
+        .fill("Děkujeme za návštěvu!\nWi-Fi: lipa-host\nwww.kavarnaulipy.cz")
+      await page.locator(":focus").blur()
+      await page.waitForTimeout(500)
+      await shoot("receipt-footer")
+    },
+  },
+  {
+    // A VAT payer's keypad with a line of each of two kinds of goods, then
+    // the documents a few such sales leave in Accounting and their export.
+    name: "accounting-documents",
+    shots: [
+      "keypad-lines",
+      "accounting-documents",
+      "accounting-summary",
+      "accounting-export",
+    ],
+    switchio: true,
+    async capture(page, language, shoot) {
+      const typeLine = async (amount: string, item: TranslationKey) => {
+        await enterAmount(page, language, amount)
+        await page
+          .getByRole("button", {
+            name: new RegExp(
+              `^${escapeRegExp(translate(language, item))}`,
+              "u"
+            ),
+          })
+          .click()
+      }
+      const pay = async (method: "cash" | "iban") => {
+        await page
+          .getByRole("button", {
+            name: new RegExp(
+              `^${escapeRegExp(translate(language, "home.saleLines.pay", { amount: "" }).trim())}`,
+              "u"
+            ),
+          })
+          .click()
+        await page
+          .getByRole("radio", {
+            name: new RegExp(
+              `^${escapeRegExp(translate(language, "paymentTip.none"))}`,
+              "u"
+            ),
+          })
+          .click()
+        if (method === "cash") {
+          await markCashPaid(page, language)
+        } else {
+          await page
+            .getByRole("button", {
+              name: translate(language, "paymentWait.ibanPaid.action"),
+            })
+            .click()
+        }
+        await page
+          .getByRole("button", {
+            name: translate(language, "paymentWait.back"),
+          })
+          .click()
+        // Else the way home overtakes the goto after the last sale.
+        await hamburger(page, language).waitFor()
+      }
+
+      await completeOnboarding(page, language)
+      await page.goto(
+        "/e2e/setUpDocuments?vatPayer=true&switchOn=true&documentPolicy=always"
+      )
+      await page.getByText(/^E2E OK setUpDocuments/u).waitFor()
+      await page.goto("/")
+      await typeLine("450", "taxRatePrompt.generalItem.food")
+      await typeLine("120", "taxRatePrompt.generalItem.alcoholicDrinks")
+      await page.mouse.move(0, 0)
+      await page.waitForTimeout(500)
+      await shoot("keypad-lines")
+      await pay("cash")
+      await typeLine("235", "taxRatePrompt.generalItem.food")
+      await pay("iban")
+      await typeLine("89", "taxRatePrompt.generalItem.nonAlcoholicDrinks")
+      await typeLine("165", "taxRatePrompt.generalItem.food")
+      await pay("iban")
+
+      await page.goto("/accounting")
+      const openExport = page.getByRole("button", {
+        name: translate(language, "accountingExport.title"),
+      })
+      await openExport.waitFor()
+      await page.waitForTimeout(1000)
+      await shoot("accounting-documents")
+
+      await page.goto("/accounting?kind=summary")
+      await openExport.waitFor()
+      await page.waitForTimeout(1000)
+      await shoot("accounting-summary")
+
+      await openExport.click()
+      await expect(
+        page.getByRole("button", {
+          name: translate(language, "accountingExport.submit"),
+          exact: true,
+        })
+      ).toBeEnabled()
+      await page.mouse.move(0, 0)
+      await page.waitForTimeout(500)
+      await shoot("accounting-export")
+    },
+  },
+  {
+    // An item sold by weight: its form, then the till asking for how much.
+    name: "item-unit",
+    shots: ["item-unit", "bill-quantity"],
+    async capture(page, language, shoot) {
+      const item = weighedItemByLanguage[language]
+      const textbox = (label: TranslationKey) =>
+        page.getByRole("textbox", {
+          name: translate(language, label),
+          exact: true,
+        })
+      await completeOnboarding(page, language, "pos")
+      await page.goto("/settings/items")
+      await page
+        .getByRole("button", {
+          name: translate(language, "catalog.editor.more"),
+        })
+        .first()
+        .click()
+      await page
+        .getByText(translate(language, "catalog.editor.addFull"))
+        .click()
+      await textbox("catalog.items.form.name.label").fill(item.name)
+      await textbox("catalog.items.form.price.label").fill(item.price)
+      await page
+        .getByRole("combobox", {
+          name: translate(language, "catalog.items.form.unit.label"),
+        })
+        .click()
+      await page
+        .getByRole("radio", {
+          name: translate(language, "unit.KGM"),
+          exact: true,
+        })
+        .click()
+      await page
+        .getByRole("switch", {
+          name: translate(
+            language,
+            "catalog.items.form.customUnitQuantity.label"
+          ),
+        })
+        .click()
+      await page.mouse.move(0, 0)
+      await page.waitForTimeout(500)
+      await shoot("item-unit", async () => {
+        await scrollTo(page, textbox("catalog.items.form.price.label"), "start")
+      })
+      await page
+        .getByRole("button", {
+          name: translate(language, "catalog.items.form.save.create"),
+        })
+        .click()
+      await page.getByText(item.name, { exact: true }).first().waitFor()
+
+      await page.goto("/")
+      await startNewBill(page, language)
+      await page
+        .getByRole("button", {
+          name: translate(language, "bill.brick.add.aria", { name: item.name }),
+        })
+        .click()
+      await textbox("bill.brick.quantity.input.aria").fill(
+        language === "en" ? "0.35" : "0,35"
+      )
+      await page.waitForTimeout(500)
+      await shoot("bill-quantity")
+    },
+  },
+  {
+    // A demo café's day of sales and the money behind them.
+    name: "sales",
+    shots: ["sales", "transactions"],
+    async capture(page, language, shoot) {
+      await completeOnboarding(page, language)
+      await generateDemoData(page, language, 2)
+      await page.goto("/activity")
+      await page
+        .getByText(translate(language, "activity.filter.missingDocument"))
+        .first()
+        .waitFor()
+      await page.waitForTimeout(1500)
+      await shoot("sales")
+      await page.goto("/accounting/transactions")
+      await page
+        .getByText(
+          translate(language, "activity.transactions.filter.unclaimed")
+        )
+        .first()
+        .waitFor()
+      await page.waitForTimeout(1500)
+      await shoot("transactions")
     },
   },
   {

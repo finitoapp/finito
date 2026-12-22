@@ -1,4 +1,5 @@
 import { Buffer } from "node:buffer"
+import { readFile } from "node:fs/promises"
 import { fileURLToPath } from "node:url"
 import sharp from "sharp"
 import {
@@ -46,6 +47,17 @@ export type ShotName =
   | "eet-intro"
   | "eet-certificate"
   | "eet-enable"
+  | "receipts-settings"
+  | "document-question"
+  | "receipt-footer"
+  | "keypad-lines"
+  | "accounting-documents"
+  | "accounting-summary"
+  | "accounting-export"
+  | "item-unit"
+  | "bill-quantity"
+  | "sales"
+  | "transactions"
   | "refund"
   | "refunds"
   | "tax-rates"
@@ -74,23 +86,58 @@ const frameScreenMask = Buffer.from(`
   </svg>
 `)
 
+/** The app's theme in a documentation image. */
+export type MockupTheme = "dark" | "light"
+
+/**
+ * The phone frame drawn for a dark screen, or for a light one: its status
+ * bar in dark ink, without the scrims that keep a white one readable.
+ */
+async function phoneFrame(theme: MockupTheme): Promise<Buffer> {
+  const svg = await readFile(framePath, "utf8")
+  return Buffer.from(
+    theme === "dark"
+      ? svg
+      : svg
+          .replaceAll("#f5f7fa", "#1b1e21")
+          .replaceAll(/fill="url\(#[a-z]+-scrim\)"/gu, 'fill="none"')
+  )
+}
+
+/**
+ * The color of `image` at its left edge in the row at `top`: just inside
+ * it, past the hairline a sheet draws around itself.
+ */
+async function edgeColor(image: Buffer, top: number) {
+  const [r = 0, g = 0, b = 0] = await sharp(image)
+    .extract({ left: 12, top, width: 1, height: 1 })
+    .removeAlpha()
+    .raw()
+    .toBuffer()
+  return { r, g, b }
+}
+
 /**
  * Turns one raw capture, taken at the capture viewport and
- * `deviceScaleFactor`, into the two images the documentation keeps: the
- * screenshot (the capture padded top and bottom with `background`, the app's
- * dark background, as a phone screen) and the mockup (that screenshot in the
- * phone frame).
+ * `deviceScaleFactor`, into the images the documentation keeps: the
+ * screenshot (the capture padded top and bottom, as a phone screen), left out
+ * without a `screenshotPath`, and the mockup (that screenshot in the phone
+ * frame). The padding is `background`, or without one the capture's own color
+ * at that edge: on a light screen a menu bar or a dimmed page next to the
+ * page's background would show as a stripe.
  */
 export async function composeMockup({
   rawPath,
   screenshotPath,
   mockupPath,
   background,
+  theme = "dark",
 }: {
   readonly rawPath: string
-  readonly screenshotPath: string
+  readonly screenshotPath?: string
   readonly mockupPath: string
-  readonly background: string
+  readonly background?: string
+  readonly theme?: MockupTheme
 }): Promise<void> {
   const raw = await sharp(rawPath).metadata()
 
@@ -109,7 +156,7 @@ export async function composeMockup({
       width: outputWidth,
       height: outputHeight,
       channels: 4,
-      background,
+      background: background ?? (await edgeColor(appScreenshot, 0)),
     },
   })
     .composite([
@@ -118,11 +165,27 @@ export async function composeMockup({
         top: contentTopInset,
         left: 0,
       },
+      {
+        input: {
+          create: {
+            width: outputWidth,
+            height: contentBottomInset,
+            channels: 4,
+            background:
+              background ??
+              (await edgeColor(appScreenshot, appScreenshotHeight - 1)),
+          },
+        },
+        top: contentTopInset + appScreenshotHeight,
+        left: 0,
+      },
     ])
     .png()
     .toBuffer()
 
-  await sharp(phoneScreenshot).png().toFile(screenshotPath)
+  if (screenshotPath !== undefined) {
+    await sharp(phoneScreenshot).png().toFile(screenshotPath)
+  }
 
   const frameScreenshot = await sharp(phoneScreenshot)
     .resize({
@@ -153,7 +216,7 @@ export async function composeMockup({
         top: frameScreenTop,
         left: frameScreenLeft,
       },
-      { input: framePath, top: 0, left: 0 },
+      { input: await phoneFrame(theme), top: 0, left: 0 },
     ])
     .webp({ lossless: true })
     .toFile(mockupPath)

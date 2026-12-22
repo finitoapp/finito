@@ -7,11 +7,11 @@ const csText = appTexts("cs")
 const skText = appTexts("sk")
 const enText = appTexts("en")
 
-/** The Bluetooth receipt printer, its characters, the logo and PDFs. */
+/** The receipt printers, Bluetooth and the terminal's own, and PDFs. */
 export const tiskarnaUctenek: HelpGuide = {
   category: "devices",
-  updated: "2026-12-10",
-  related: ["doklady", "vice-zarizeni", "platby-kartou"],
+  updated: "2026-12-22",
+  related: ["vzhled-uctenky", "uctenka-do-mobilu", "platby-kartou"],
   content: {
     cs: {
       title: "Tiskárna účtenek",
@@ -25,8 +25,8 @@ export const tiskarnaUctenek: HelpGuide = {
             {
               kind: "list",
               items: [
-                "Tiskne se na přenosnou termotiskárnu ESC/POS na papír 58 mm, přes Bluetooth.",
-                `Tiskárnu nejdřív spárujete v nastavení Bluetooth v telefonu, pak ji vyberete v ${cs("nav.settings")} › ${cs("settings.receiptPrinter.title")}.`,
+                "Tiskne se na přenosnou termotiskárnu ESC/POS na papír 58 mm přes Bluetooth, nebo na vestavěnou tiskárnu terminálu NEXGO N92.",
+                `Bluetooth tiskárnu nejdřív spárujete v nastavení Bluetooth v telefonu, pak ji vyberete v ${cs("nav.settings")} › ${cs("settings.receiptPrinter.title")}.`,
                 "Tiskárnu si volí každé zařízení samo. Volba se nesynchronizuje na ostatní zařízení podniku.",
                 `Tiskne se daňový doklad, a jen když klepnete na ${cs("paymentDetail.taxDocument.print")}. Sám od sebe se netiskne nic.`,
                 "Tisk nikdy nezmění platbu, účet ani doklad. Nepovedený tisk prostě zopakujete.",
@@ -168,16 +168,7 @@ export const tiskarnaUctenek: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `Logo podniku nahrajete v ${cs("nav.settings")} › ${cs("settings.profile.title")} › ${cs("settings.documents.title")} › ${cs("settings.documents.image")}. ${csText("settings.documents.imageDescription")}`,
-            },
-            {
-              kind: "list",
-              items: [
-                "Aplikace obrázek zmenší a převede na černobílé body, jak je tiskárna vytiskne. Náhled ukáže přesně to, co bude na papíře.",
-                "Obrázek je jeden pro celý podnik a tisknou ho všechna zařízení.",
-                "Pod obrázkem se vždy vytiskne i název, sídlo a IČO podniku textem.",
-                "Starší doklad vytištěný znovu začne obrázkem, který máte nastavený teď.",
-              ],
+              text: `Logo podniku nahrajete v ${cs("nav.settings")} › ${cs("settings.taxesGroup")} › ${cs("settings.receipts.title")} › ${cs("settings.receipts.logo.title")}. Jaké se hodí a co dalšího jde na účtence nastavit, třeba patičku s heslem k Wi-Fi, popisuje návod [Vzhled účtenky](vzhled-uctenky).`,
             },
           ],
         },
@@ -201,11 +192,21 @@ export const tiskarnaUctenek: HelpGuide = {
         },
         {
           id: "terminal",
-          title: "Účtenky z platebního terminálu",
+          title: "Vestavěná tiskárna terminálu",
           blocks: [
             {
               kind: "paragraph",
-              text: `Když {appName} běží přímo na platebním terminálu se SwitchioPay, účtenku za platbu kartou tiskne SwitchioPay na tiskárně terminálu podle svého nastavení. Do vestavěné tiskárny terminálu {appName} sám netiskne. Víc v návodu [Platby kartou](platby-kartou).`,
+              text: "Na terminálu NEXGO N92 tiskne {appName} doklady rovnou na jeho tiskárně. Stačí mít {appName} ze Switchio Store, nic se nepáruje ani nenastavuje.",
+            },
+            {
+              kind: "list",
+              items: [
+                `V ${cs("nav.settings")} › ${cs("settings.receiptPrinter.title")} je vybraná ${cs("settings.receiptPrinter.builtIn")}. ${cs("settings.receiptPrinter.otherPrinter")} místo ní připojí tiskárnu přes Bluetooth.`,
+                "Česká písmena tiskne správně sama, sadu znaků nevybíráte.",
+                `Tiskne se stejně jako jinde, až po klepnutí na ${cs("paymentDetail.taxDocument.print")}.`,
+                "{appName} z Google Play a jiné terminály vestavěnou tiskárnu nepoužívají, tam připojte tiskárnu přes Bluetooth.",
+                "Potvrzení o platbě kartou tiskne SwitchioPay podle svého nastavení. Doklad od {appNameGen} nenahrazuje. Víc v návodu [Platby kartou](platby-kartou).",
+              ],
             },
           ],
         },
@@ -228,6 +229,11 @@ export const tiskarnaUctenek: HelpGuide = {
                   question: `„${csText("settings.receiptPrinter.failure.noAnswer")}“`,
                   answer:
                     "Tiskárna do 15 sekund neodpověděla. Bývá vypnutá, uspaná, daleko, nebo jí došel papír či baterie. Zapněte ji, přineste blíž a zkuste to znovu.",
+                },
+                {
+                  question: `„${csText("settings.receiptPrinter.failure.outOfPaper")}“`,
+                  answer:
+                    "Hlásí to tiskárna terminálu. Doklad zůstal uložený, po výměně papíru ho vytisknete znovu.",
                 },
                 {
                   question: `„${csText("settings.receiptPrinter.failure.notPaired")}“`,
@@ -260,7 +266,7 @@ export const tiskarnaUctenek: HelpGuide = {
                 },
                 {
                   question: "Vytiskne aplikace účtenku sama po každé platbě?",
-                  answer: `Ne. Doklad se tiskne jen na klepnutí na ${cs("paymentDetail.taxDocument.print")}, zákon ho ukládá vydat na požádání.`,
+                  answer: `Ne. Doklad se tiskne jen na klepnutí na ${cs("paymentDetail.taxDocument.print")}, papír tak dostane jen ten, kdo ho chce. Nabídnout můžete i [účtenku do mobilu](uctenka-do-mobilu).`,
                 },
                 {
                   question: "Je vytištěný doklad znovu kopie?",
@@ -290,8 +296,8 @@ export const tiskarnaUctenek: HelpGuide = {
             {
               kind: "list",
               items: [
-                "Tlačí sa na prenosnú termotlačiareň ESC/POS na papier 58 mm, cez Bluetooth.",
-                `Tlačiareň najprv spárujete v nastaveniach Bluetooth v telefóne, potom ju vyberiete v ${sk("nav.settings")} › ${sk("settings.receiptPrinter.title")}.`,
+                "Tlačí sa na prenosnú termotlačiareň ESC/POS na papier 58 mm cez Bluetooth, alebo na vstavanú tlačiareň terminálu NEXGO N92.",
+                `Bluetooth tlačiareň najprv spárujete v nastaveniach Bluetooth v telefóne, potom ju vyberiete v ${sk("nav.settings")} › ${sk("settings.receiptPrinter.title")}.`,
                 "Tlačiareň si volí každé zariadenie samo. Voľba sa nesynchronizuje na ostatné zariadenia podniku.",
                 `Tlačí sa daňový doklad, a len keď ťuknete na ${sk("paymentDetail.taxDocument.print")}. Samo od seba sa netlačí nič.`,
                 "Tlač nikdy nezmení platbu, účet ani doklad. Nepodarenú tlač jednoducho zopakujete.",
@@ -433,16 +439,7 @@ export const tiskarnaUctenek: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `Logo podniku nahráte v ${sk("nav.settings")} › ${sk("settings.profile.title")} › ${sk("settings.documents.title")} › ${sk("settings.documents.image")}. ${skText("settings.documents.imageDescription")}`,
-            },
-            {
-              kind: "list",
-              items: [
-                "Aplikácia obrázok zmenší a prevedie na čiernobiele body, ako ich tlačiareň vytlačí. Náhľad ukáže presne to, čo bude na papieri.",
-                "Obrázok je jeden pre celý podnik a tlačia ho všetky zariadenia.",
-                "Pod obrázkom sa vždy vytlačí aj názov, sídlo a IČO podniku textom.",
-                "Starší doklad vytlačený znova začne obrázkom, ktorý máte nastavený teraz.",
-              ],
+              text: `Logo podniku nahráte v ${sk("nav.settings")} › ${sk("settings.taxesGroup")} › ${sk("settings.receipts.title")} › ${sk("settings.receipts.logo.title")}. Aké sa hodí a čo ďalšie sa na účtenke dá nastaviť, napríklad päta s heslom k Wi-Fi, opisuje návod [Vzhľad účtenky](vzhled-uctenky).`,
             },
           ],
         },
@@ -466,11 +463,21 @@ export const tiskarnaUctenek: HelpGuide = {
         },
         {
           id: "terminal",
-          title: "Bločky z platobného terminálu",
+          title: "Vstavaná tlačiareň terminálu",
           blocks: [
             {
               kind: "paragraph",
-              text: `Keď {appName} beží priamo na platobnom termináli so SwitchioPay, bloček za platbu kartou tlačí SwitchioPay na tlačiarni terminálu podľa svojho nastavenia. Do vstavanej tlačiarne terminálu {appName} sám netlačí. Viac v návode [Platby kartou](platby-kartou).`,
+              text: "Na termináli NEXGO N92 tlačí {appName} doklady priamo na jeho tlačiarni. Stačí mať {appName} zo Switchio Store, nič sa nepáruje ani nenastavuje.",
+            },
+            {
+              kind: "list",
+              items: [
+                `V ${sk("nav.settings")} › ${sk("settings.receiptPrinter.title")} je vybraná ${sk("settings.receiptPrinter.builtIn")}. ${sk("settings.receiptPrinter.otherPrinter")} namiesto nej pripojí tlačiareň cez Bluetooth.`,
+                "České a slovenské písmená tlačí správne sama, sadu znakov nevyberáte.",
+                `Tlačí sa rovnako ako inde, až po ťuknutí na ${sk("paymentDetail.taxDocument.print")}.`,
+                "{appName} z Google Play a iné terminály vstavanú tlačiareň nepoužívajú, tam pripojte tlačiareň cez Bluetooth.",
+                "Potvrdenie o platbe kartou tlačí SwitchioPay podľa svojho nastavenia. Doklad od {appNameGen} nenahrádza. Viac v návode [Platby kartou](platby-kartou).",
+              ],
             },
           ],
         },
@@ -493,6 +500,11 @@ export const tiskarnaUctenek: HelpGuide = {
                   question: `„${skText("settings.receiptPrinter.failure.noAnswer")}“`,
                   answer:
                     "Tlačiareň do 15 sekúnd neodpovedala. Býva vypnutá, uspaná, ďaleko, alebo jej došiel papier či batéria. Zapnite ju, prineste bližšie a skúste to znova.",
+                },
+                {
+                  question: `„${skText("settings.receiptPrinter.failure.outOfPaper")}“`,
+                  answer:
+                    "Hlási to tlačiareň terminálu. Doklad zostal uložený, po výmene papiera ho vytlačíte znova.",
                 },
                 {
                   question: `„${skText("settings.receiptPrinter.failure.notPaired")}“`,
@@ -526,7 +538,7 @@ export const tiskarnaUctenek: HelpGuide = {
                 },
                 {
                   question: "Vytlačí aplikácia bloček sama po každej platbe?",
-                  answer: `Nie. Doklad sa tlačí len po ťuknutí na ${sk("paymentDetail.taxDocument.print")}, zákon ukladá vydať ho na požiadanie.`,
+                  answer: `Nie. Doklad sa tlačí len po ťuknutí na ${sk("paymentDetail.taxDocument.print")}, papier tak dostane len ten, kto ho chce. Ponúknuť môžete aj [účtenku do mobilu](uctenka-do-mobilu).`,
                 },
                 {
                   question: "Je znova vytlačený doklad kópia?",
@@ -556,8 +568,8 @@ export const tiskarnaUctenek: HelpGuide = {
             {
               kind: "list",
               items: [
-                "The app prints on a portable ESC/POS thermal printer with 58 mm paper, over Bluetooth.",
-                `Pair the printer in the phone's Bluetooth settings first, then choose it under ${en("nav.settings")} › ${en("settings.receiptPrinter.title")}.`,
+                "The app prints on a portable ESC/POS thermal printer with 58 mm paper over Bluetooth, or on the built-in printer of a NEXGO N92 terminal.",
+                `Pair a Bluetooth printer in the phone's Bluetooth settings first, then choose it under ${en("nav.settings")} › ${en("settings.receiptPrinter.title")}.`,
                 "Each device chooses its own printer. The choice never syncs to the business's other devices.",
                 `What prints is the tax document, and only when you tap ${en("paymentDetail.taxDocument.print")}. Nothing prints by itself.`,
                 "A print never changes a payment, a bill or a document. If a print fails, just print again.",
@@ -699,16 +711,7 @@ export const tiskarnaUctenek: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `Upload your business's logo under ${en("nav.settings")} › ${en("settings.profile.title")} › ${en("settings.documents.title")} › ${en("settings.documents.image")}. ${enText("settings.documents.imageDescription")}`,
-            },
-            {
-              kind: "list",
-              items: [
-                "The app scales the image down and turns it into black and white dots, as the printer prints them. The preview shows exactly what goes on paper.",
-                "There is one image for the whole business, and every device prints it.",
-                "Below the image, the business's name, registered address and company ID always print as text too.",
-                "An older document printed again starts with the image you have set today.",
-              ],
+              text: `Upload your business's logo under ${en("nav.settings")} › ${en("settings.taxesGroup")} › ${en("settings.receipts.title")} › ${en("settings.receipts.logo.title")}. Which logo works best, and what else a receipt can carry, such as a footer with the Wi-Fi password, is in [How the receipt looks](vzhled-uctenky).`,
             },
           ],
         },
@@ -732,11 +735,21 @@ export const tiskarnaUctenek: HelpGuide = {
         },
         {
           id: "terminal",
-          title: "Slips from the card terminal",
+          title: "The terminal's built-in printer",
           blocks: [
             {
               kind: "paragraph",
-              text: `When {appName} runs on a card terminal with SwitchioPay, SwitchioPay prints the card payment's slip on the terminal's printer, as its own settings say. {appName} does not print on the terminal's built-in printer itself. More in [Card payments](platby-kartou).`,
+              text: "On a NEXGO N92 terminal, {appName} prints documents straight on the terminal's own printer. All it takes is {appName} from the Switchio Store; there is nothing to pair or set up.",
+            },
+            {
+              kind: "list",
+              items: [
+                `${en("nav.settings")} › ${en("settings.receiptPrinter.title")} has ${en("settings.receiptPrinter.builtIn")} chosen. ${en("settings.receiptPrinter.otherPrinter")} connects a Bluetooth printer instead.`,
+                "It prints Czech letters right by itself, with no character set to choose.",
+                `It prints as anywhere else, only when you tap ${en("paymentDetail.taxDocument.print")}.`,
+                "{appName} from Google Play and other terminals do not use the built-in printer; connect a Bluetooth one there.",
+                "SwitchioPay prints the card slip, as its own settings say. It does not replace the document from {appName}. More in [Card payments](platby-kartou).",
+              ],
             },
           ],
         },
@@ -759,6 +772,11 @@ export const tiskarnaUctenek: HelpGuide = {
                   question: `“${enText("settings.receiptPrinter.failure.noAnswer")}”`,
                   answer:
                     "The printer gave no answer within 15 seconds. It is usually off, asleep, too far away, or out of paper or battery. Turn it on, bring it closer and try again.",
+                },
+                {
+                  question: `“${enText("settings.receiptPrinter.failure.outOfPaper")}”`,
+                  answer:
+                    "The terminal's printer says so. The document is saved; print it again once the paper is replaced.",
                 },
                 {
                   question: `“${enText("settings.receiptPrinter.failure.notPaired")}”`,
@@ -792,7 +810,7 @@ export const tiskarnaUctenek: HelpGuide = {
                 },
                 {
                   question: "Does the app print a receipt after every payment?",
-                  answer: `No. A document prints only when you tap ${en("paymentDetail.taxDocument.print")}; the law owes it on request.`,
+                  answer: `No. A document prints only when you tap ${en("paymentDetail.taxDocument.print")}. That way only those who want paper get it. You can also offer a [receipt to phone](uctenka-do-mobilu).`,
                 },
                 {
                   question: "Is a document printed again a copy?",

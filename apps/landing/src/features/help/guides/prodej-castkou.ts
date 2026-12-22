@@ -9,17 +9,17 @@ const enText = appTexts("en")
 
 /**
  * Selling by the final amount, typed on the keypad: the home mode, the
- * general item a VAT payer's sale is sold as, refunds, reports.
+ * keypad tiles a sale is made of, refunds, reports.
  */
 export const prodejCastkou: HelpGuide = {
   category: "selling",
-  updated: "2026-12-16",
+  updated: "2026-12-22",
   related: ["prodej-na-ucty", "polozky-a-dph", "doklady"],
   content: {
     cs: {
       title: "Prodej finální částkou",
       description:
-        "Jak prodávat bez katalogu a bez účtu: obsluha na hlavní obrazovce zadá konečnou částku a naúčtuje ji. Co se u plátce DPH zeptá aplikace, jak se prodej vrací a kde ho uvidíte.",
+        "Jak prodávat bez katalogu a bez účtu: obsluha na hlavní obrazovce zadá konečnou částku a naúčtuje ji. Jak prodávat po dlaždicích s vlastním názvem a sazbou DPH, jak se prodej vrací a kde ho uvidíte.",
       sections: [
         {
           id: "v-kostce",
@@ -30,8 +30,8 @@ export const prodejCastkou: HelpGuide = {
               items: [
                 `Zapněte režim ${cs("nav.numpad")} v ${cs("nav.settings")} › ${cs("settings.salesGroup")} › ${cs("settings.homeScreen.title")}.`,
                 `Na hlavní obrazovce zadejte částku a klepněte na ${cs("home.pay")}. Dál platba pokračuje jako každá jiná.`,
-                "Plátce DPH, který v aplikaci vydává doklady, prodává po řádcích: zadá částku a zvolí druh zboží. Každý druh dostane na dokladu svůj řádek se svou sazbou DPH.",
-                "Prodej najdete v aktivitě mezi platbami. Účet k němu nevzniká.",
+                "Pod klávesnicí můžou být dlaždice, třeba Jídlo a Nápoje. Částka jde na dokladu pod názvem dlaždice a s její sazbou DPH. Plátce DPH je má hned od začátku.",
+                "Prodej najdete v aktivitě. Účet k němu nevzniká.",
               ],
             },
           ],
@@ -78,7 +78,7 @@ export const prodejCastkou: HelpGuide = {
                   text: `Klepněte na ${cs("home.pay")}.`,
                 },
                 {
-                  text: "Jste-li plátce DPH a vydáváte doklady, prodáváte po řádcích podle druhů zboží. Postup je v části „Co se prodalo (plátci DPH)“ níže.",
+                  text: "Máte-li pod klávesnicí dlaždice, zvolte nejdřív, co prodáváte. Postup je v části „Prodej po dlaždicích“ níže.",
                 },
                 {
                   text: "Máte-li zapnuté [spropitné](spropitne), aplikace se na něj zeptá. Spropitné se přičte k zadané částce.",
@@ -97,26 +97,30 @@ export const prodejCastkou: HelpGuide = {
         },
         {
           id: "druh-zbozi",
-          title: "Co se prodalo (plátci DPH)",
+          title: "Prodej po dlaždicích",
           blocks: [
             {
               kind: "paragraph",
-              text: "Daňový doklad musí uvést, co se prodalo a s jakou sazbou. Proto plátce DPH, který v aplikaci vydává [doklady](doklady), prodává z klávesnice po řádcích, jako na pokladně s tlačítky oddělení: každý druh zboží má na dokladu svůj řádek se svou sazbou. Neplátce ani plátce bez dokladů zadává jen částku.",
+              text: "Dlaždice fungují jako tlačítka oddělení na pokladně: každá má název a sazbu DPH a na dokladu svůj řádek. Plátce DPH má tři hned od začátku, protože daňový doklad musí uvést, co se prodalo a s jakou sazbou. Neplátce zadává jen částku, dokud si vlastní dlaždice nepřidá.",
             },
             {
               kind: "steps",
               items: [
                 {
-                  text: "Zadejte částku za jeden druh zboží, třeba 450 za jídlo.",
+                  text: "Zadejte částku za jednu dlaždici, třeba 450 za jídlo.",
                 },
                 {
-                  text: `Pod klávesnicí zvolte druh zboží, třeba ${cs("taxRatePrompt.generalItem.food")}. U každého je jeho sazba DPH. Z částky je řádek prodeje a klávesnice je zase prázdná.`,
+                  text: `Klepněte na dlaždici, třeba ${cs("taxRatePrompt.generalItem.food")}. Z částky je řádek prodeje a klávesnice je zase prázdná.`,
                 },
                 {
-                  text: "Stejně přidejte další druhy, třeba 120 za alkoholické nápoje. Tentýž druh podruhé se přičte k jeho řádku.",
+                  text: "Stejně přidejte další, třeba 120 za alkoholické nápoje. Tatáž dlaždice podruhé se přičte ke svému řádku.",
                 },
                 {
-                  text: `Klepněte na ${cs("home.pay")}. Tlačítko ukazuje součet všech řádků. Dokud na klávesnici zůstává částka bez druhu, tlačítko je vypnuté a říká ${cs("home.saleLines.chooseItemFirst")}. Zvolený druh má fajfku a svou částku, takže před placením vidíte, kam co patří.`,
+                  text: `Klepněte na ${cs("home.pay")}. Tlačítko ukazuje součet všech řádků. Dokud na klávesnici zůstává částka bez dlaždice, je vypnuté a říká ${cs("home.saleLines.chooseItemFirst")}. Použitá dlaždice má fajfku a svou částku, takže před placením vidíte, kam co patří.`,
+                  shot: {
+                    name: "keypad-lines",
+                    alt: "Klávesnice s dlaždicemi, dvě z nich už mají svou částku",
+                  },
                 },
               ],
             },
@@ -124,17 +128,41 @@ export const prodejCastkou: HelpGuide = {
               kind: "list",
               items: [
                 `Tlačítko s počtem řádků a jejich součtem nad částkou otevře přehled prodeje: řádky, DPH po sazbách a celkovou částku. Řádek smažete tlačítkem vedle něj, ${cs("home.saleLines.removeAll")} smaže všechny.`,
-                `Druhy zboží nastavíte v ${cs("nav.settings")} › ${cs("settings.taxesGroup")} › ${cs("settings.taxRates.title")} › ${cs("settings.generalItems.title")}. Každá aktivní sazba má svůj seznam. Druh přidáte tlačítkem pod seznamem sazby, klepnutím na druh ho přejmenujete, přesunete do jiné sazby nebo smažete a tažením změníte pořadí tlačítek na klávesnici. Poslední druh smazat nejde.`,
-                "Čárka smí být v názvu jen v čísle, třeba „Limonáda 0,5 l“.",
-                `Dokud druhy sazby neupravíte, nabízí výchozí: ${cs("taxRatePrompt.generalItem.food")} a ${cs("taxRatePrompt.generalItem.nonAlcoholicDrinks")} u sazby 12 %, ${cs("taxRatePrompt.generalItem.alcoholicDrinks")} u sazby 21 %.`,
-                "Archivovaná sazba nenabízí nic. Tlačítka jsou seřazená od nejnižší sazby.",
-                "Řádky platí jen pro tento prodej, nastavení se tím nemění.",
+                "Máte-li jedinou vlastní dlaždici, klávesnice ji neukazuje a prodává pod ní každou částku sama.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "dlazdice",
+          title: "Vlastní dlaždice",
+          blocks: [
+            {
+              kind: "paragraph",
+              text: `Plátce DPH začíná s dlaždicemi ${cs("taxRatePrompt.generalItem.food")} a ${cs("taxRatePrompt.generalItem.nonAlcoholicDrinks")} se sazbou 12 % a ${cs("taxRatePrompt.generalItem.alcoholicDrinks")} se sazbou 21 %. Neprodáváte-li občerstvení, udělejte si své, třeba Květiny a Doprava. Neplátce si je může přidat taky.`,
+            },
+            {
+              kind: "steps",
+              items: [
+                {
+                  text: `Otevřete ${cs("nav.settings")} › ${cs("settings.salesGroup")} › ${cs("settings.homeScreen.title")} › ${cs("settings.keypadTiles.title")}.`,
+                },
+                {
+                  text: `Klepněte na ${cs("settings.keypadTiles.add")}, napište název, vyberte sazbu DPH a uložte.`,
+                },
+                {
+                  text: "Dlaždici, kterou nechcete, otevřete klepnutím a smažte. Pořadí změníte tažením, stejné bude na klávesnici.",
+                },
               ],
             },
             {
-              kind: "note",
-              tone: "warning",
-              text: "Bez druhů zboží z klávesnice nic nenaúčtujete. Přidejte sazbu DPH a k ní druh zboží.",
+              kind: "list",
+              items: [
+                "Rychleji: podržte prst na dlaždici přímo na hlavní obrazovce a otevře se její úprava.",
+                `Vlastní dlaždice je zároveň položka v katalogu, které se cena zadává při prodeji. Najdete ji v ${cs("nav.settings")} › ${cs("settings.salesGroup")} › ${cs("catalog.items.title")} a můžete ji prodat i na účet.`,
+                `Smazáním dlaždice se smaže i její položka. ${cs("settings.keypadTiles.reset")} v menu naopak vrátí původní dlaždice a vaše položky nechá v katalogu.`,
+                "Změna platí pro nové prodeje. Vystavené doklady se nemění.",
+              ],
             },
           ],
         },
@@ -145,8 +173,8 @@ export const prodejCastkou: HelpGuide = {
             {
               kind: "list",
               items: [
-                `V ${cs("nav.activity")} › ${cs("activity.tabs.payments")} je prodej jako každá jiná platba. V ${cs("activity.tabs.bills")} ho nehledejte, účet k němu nevzniká.`,
-                `Na dokladu je každý řádek prodeje pod názvem svého druhu zboží a se svou sazbou. Spropitné je na dokladu zvlášť. Prodej bez řádků doklad uvede jako „Zboží a služby“. Víc v návodu [Účtenky a daňové doklady](doklady).`,
+                `V ${cs("nav.activity")} › ${cs("activity.tabs.sales")} je prodej se jménem ${cs("activity.sales.keypad")}. Účet k němu nevzniká. Víc v návodu [Přehled prodejů](prehled-prodeju).`,
+                `Na dokladu je každý řádek prodeje pod názvem své dlaždice a se svou sazbou. Spropitné je na dokladu zvlášť. Prodej bez řádků doklad uvede jako „Zboží a služby“. Víc v návodu [Účtenky a daňové doklady](doklady).`,
                 `V detailu platby jsou řádky prodeje v kartě ${cs("paymentDetail.paidLines.soldTitle")}.`,
                 `Ve [statistikách](statistiky) se prodej počítá do tržeb. Mezi kategoriemi je jako ${cs("stats.categories.keypad")} a do nejprodávanějších položek ani rekapitulace DPH se nepočítá, ani když má název.`,
               ],
@@ -198,7 +226,7 @@ export const prodejCastkou: HelpGuide = {
               items: [
                 {
                   question: "Kdo smí prodávat z klávesnice?",
-                  answer: `Se zapnutým zámkem PINem zařízení s oprávněním ${cs("access.permission.sell")}. Režimy hlavní obrazovky a druhy zboží mění zařízení s oprávněním ${cs("access.permission.settings")}, vracet peníze smí to s oprávněním ${cs("access.permission.refund")}. Víc v návodu [Více zařízení, PIN a oprávnění](vice-zarizeni).`,
+                  answer: `Se zapnutým zámkem PINem zařízení s oprávněním ${cs("access.permission.sell")}. Režimy hlavní obrazovky a dlaždice mění zařízení s oprávněním ${cs("access.permission.settings")}, vracet peníze smí to s oprávněním ${cs("access.permission.refund")}. Víc v návodu [Více zařízení, PIN a oprávnění](vice-zarizeni).`,
                 },
                 {
                   question: "Prodávám jídlo i alkohol najednou. Co vybrat?",
@@ -208,7 +236,7 @@ export const prodejCastkou: HelpGuide = {
                   question:
                     "Proč je na slovenském nebo anglickém displeji název jinak než na dokladu?",
                   answer:
-                    "Výchozí názvy aplikace ukazuje v jazyce, který máte nastavený, na dokladu jsou vždy česky. Názvy, které napíšete sami, jsou všude stejné. Jakmile druhy některé sazby upravíte, uloží se i její výchozí názvy česky a tak je aplikace od té doby ukazuje.",
+                    "Výchozí dlaždice aplikace ukazuje v jazyce, který máte nastavený, na dokladu jsou vždy česky. Názvy, které napíšete sami, jsou všude stejné. Jakmile některou výchozí dlaždici upravíte, uloží se všechny česky a tak je aplikace od té doby ukazuje.",
                 },
                 {
                   question: "Doklad čeká, protože nezná sazbu. Co s tím?",
@@ -224,7 +252,7 @@ export const prodejCastkou: HelpGuide = {
     sk: {
       title: "Predaj konečnou sumou",
       description:
-        "Ako predávať bez katalógu a bez účtu: obsluha na hlavnej obrazovke zadá konečnú sumu a naúčtuje ju. Na čo sa platiteľa DPH opýta aplikácia, ako sa predaj vracia a kde ho uvidíte.",
+        "Ako predávať bez katalógu a bez účtu: obsluha na hlavnej obrazovke zadá konečnú sumu a naúčtuje ju. Ako predávať po dlaždiciach s vlastným názvom a sadzbou DPH, ako sa predaj vracia a kde ho uvidíte.",
       sections: [
         {
           id: "v-kostce",
@@ -235,8 +263,8 @@ export const prodejCastkou: HelpGuide = {
               items: [
                 `Zapnite režim ${sk("nav.numpad")} v ${sk("nav.settings")} › ${sk("settings.salesGroup")} › ${sk("settings.homeScreen.title")}.`,
                 `Na hlavnej obrazovke zadajte sumu a ťuknite na ${sk("home.pay")}. Ďalej platba pokračuje ako každá iná.`,
-                "Platiteľ DPH, ktorý v aplikácii vydáva doklady, predáva po riadkoch: zadá sumu a zvolí druh tovaru. Každý druh dostane na doklade svoj riadok so svojou sadzbou DPH.",
-                "Predaj nájdete v aktivite medzi platbami. Účet k nemu nevzniká.",
+                "Pod klávesnicou môžu byť dlaždice, napríklad Jedlo a Nápoje. Suma ide na doklade pod názvom dlaždice a s jej sadzbou DPH. Platiteľ DPH ich má hneď od začiatku.",
+                "Predaj nájdete v aktivite. Účet k nemu nevzniká.",
               ],
             },
           ],
@@ -283,7 +311,7 @@ export const prodejCastkou: HelpGuide = {
                   text: `Ťuknite na ${sk("home.pay")}.`,
                 },
                 {
-                  text: "Ak ste platiteľ DPH a vydávate doklady, predávate po riadkoch podľa druhov tovaru. Postup je v časti „Čo sa predalo (platitelia DPH)“ nižšie.",
+                  text: "Ak máte pod klávesnicou dlaždice, zvoľte najprv, čo predávate. Postup je v časti „Predaj po dlaždiciach“ nižšie.",
                 },
                 {
                   text: "Ak máte zapnuté [prepitné](spropitne), aplikácia sa naň opýta. Prepitné sa pripočíta k zadanej sume.",
@@ -302,26 +330,30 @@ export const prodejCastkou: HelpGuide = {
         },
         {
           id: "druh-zbozi",
-          title: "Čo sa predalo (platitelia DPH)",
+          title: "Predaj po dlaždiciach",
           blocks: [
             {
               kind: "paragraph",
-              text: "Daňový doklad musí uviesť, čo sa predalo a s akou sadzbou. Preto platiteľ DPH, ktorý v aplikácii vydáva [doklady](doklady), predáva z klávesnice po riadkoch, ako na pokladnici s tlačidlami oddelení: každý druh tovaru má na doklade svoj riadok so svojou sadzbou. Neplatiteľ ani platiteľ bez dokladov zadáva len sumu.",
+              text: "Dlaždice fungujú ako tlačidlá oddelení na pokladnici: každá má názov a sadzbu DPH a na doklade svoj riadok. Platiteľ DPH má tri hneď od začiatku, pretože daňový doklad musí uviesť, čo sa predalo a s akou sadzbou. Neplatiteľ zadáva len sumu, kým si vlastné dlaždice nepridá.",
             },
             {
               kind: "steps",
               items: [
                 {
-                  text: "Zadajte sumu za jeden druh tovaru, napríklad 450 za jedlo.",
+                  text: "Zadajte sumu za jednu dlaždicu, napríklad 450 za jedlo.",
                 },
                 {
-                  text: `Pod klávesnicou zvoľte druh tovaru, napríklad ${sk("taxRatePrompt.generalItem.food")}. Pri každom je jeho sadzba DPH. Zo sumy je riadok predaja a klávesnica je zase prázdna.`,
+                  text: `Ťuknite na dlaždicu, napríklad ${sk("taxRatePrompt.generalItem.food")}. Zo sumy je riadok predaja a klávesnica je zase prázdna.`,
                 },
                 {
-                  text: "Rovnako pridajte ďalšie druhy, napríklad 120 za alkoholické nápoje. Ten istý druh druhýkrát sa pripočíta k jeho riadku.",
+                  text: "Rovnako pridajte ďalšie, napríklad 120 za alkoholické nápoje. Tá istá dlaždica druhýkrát sa pripočíta k svojmu riadku.",
                 },
                 {
-                  text: `Ťuknite na ${sk("home.pay")}. Tlačidlo ukazuje súčet všetkých riadkov. Ak na klávesnici zostala suma bez druhu, aplikácia sa ešte opýta ${sk("taxRatePrompt.keypad.title")} a pridá ju ako ďalší riadok. ${sk("taxRatePrompt.cancel")} nič nenaúčtuje.`,
+                  text: `Ťuknite na ${sk("home.pay")}. Tlačidlo ukazuje súčet všetkých riadkov. Kým na klávesnici zostáva suma bez dlaždice, je vypnuté a hovorí ${sk("home.saleLines.chooseItemFirst")}. Použitá dlaždica má fajku a svoju sumu, takže pred platením vidíte, kam čo patrí.`,
+                  shot: {
+                    name: "keypad-lines",
+                    alt: "Klávesnica s dlaždicami, dve z nich už majú svoju sumu",
+                  },
                 },
               ],
             },
@@ -329,17 +361,41 @@ export const prodejCastkou: HelpGuide = {
               kind: "list",
               items: [
                 `Tlačidlo s počtom riadkov a ich súčtom nad sumou otvorí prehľad predaja: riadky, DPH po sadzbách a celkovú sumu. Riadok vymažete tlačidlom vedľa neho, ${sk("home.saleLines.removeAll")} vymaže všetky.`,
-                `Druhy tovaru nastavíte v ${sk("nav.settings")} › ${sk("settings.taxesGroup")} › ${sk("settings.taxRates.title")} › ${sk("settings.generalItems.title")}. Každá aktívna sadzba má svoj zoznam. Druh pridáte tlačidlom pod zoznamom sadzby, ťuknutím na druh ho premenujete, presuniete do inej sadzby alebo vymažete a ťahaním zmeníte poradie tlačidiel na klávesnici. Posledný druh vymazať nejde.`,
-                "Čiarka smie byť v názve len v čísle, napríklad „Limonáda 0,5 l“.",
-                `Kým druhy sadzby neupravíte, ponúka predvolené: ${sk("taxRatePrompt.generalItem.food")} a ${sk("taxRatePrompt.generalItem.nonAlcoholicDrinks")} pri sadzbe 12 %, ${sk("taxRatePrompt.generalItem.alcoholicDrinks")} pri sadzbe 21 %.`,
-                "Archivovaná sadzba neponúka nič. Tlačidlá sú zoradené od najnižšej sadzby.",
-                "Riadky platia len pre tento predaj, nastavenie sa tým nemení.",
+                "Ak máte jedinú vlastnú dlaždicu, klávesnica ju neukazuje a predáva pod ňou každú sumu sama.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "dlazdice",
+          title: "Vlastné dlaždice",
+          blocks: [
+            {
+              kind: "paragraph",
+              text: `Platiteľ DPH začína s dlaždicami ${sk("taxRatePrompt.generalItem.food")} a ${sk("taxRatePrompt.generalItem.nonAlcoholicDrinks")} so sadzbou 12 % a ${sk("taxRatePrompt.generalItem.alcoholicDrinks")} so sadzbou 21 %. Ak nepredávate občerstvenie, urobte si svoje, napríklad Kvety a Doprava. Neplatiteľ si ich môže pridať tiež.`,
+            },
+            {
+              kind: "steps",
+              items: [
+                {
+                  text: `Otvorte ${sk("nav.settings")} › ${sk("settings.salesGroup")} › ${sk("settings.homeScreen.title")} › ${sk("settings.keypadTiles.title")}.`,
+                },
+                {
+                  text: `Ťuknite na ${sk("settings.keypadTiles.add")}, napíšte názov, vyberte sadzbu DPH a uložte.`,
+                },
+                {
+                  text: "Dlaždicu, ktorú nechcete, otvorte ťuknutím a zmažte. Poradie zmeníte ťahaním, rovnaké bude na klávesnici.",
+                },
               ],
             },
             {
-              kind: "note",
-              tone: "warning",
-              text: "Bez druhov tovaru z klávesnice nič nenaúčtujete. Pridajte sadzbu DPH a k nej druh tovaru.",
+              kind: "list",
+              items: [
+                "Rýchlejšie: podržte prst na dlaždici priamo na hlavnej obrazovke a otvorí sa jej úprava.",
+                `Vlastná dlaždica je zároveň položka v katalógu, ktorej sa cena zadáva pri predaji. Nájdete ju v ${sk("nav.settings")} › ${sk("settings.salesGroup")} › ${sk("catalog.items.title")} a môžete ju predať aj na účet.`,
+                `Zmazaním dlaždice sa zmaže aj jej položka. ${sk("settings.keypadTiles.reset")} v menu naopak vráti pôvodné dlaždice a vaše položky nechá v katalógu.`,
+                "Zmena platí pre nové predaje. Vystavené doklady sa nemenia.",
+              ],
             },
           ],
         },
@@ -350,8 +406,8 @@ export const prodejCastkou: HelpGuide = {
             {
               kind: "list",
               items: [
-                `V ${sk("nav.activity")} › ${sk("activity.tabs.payments")} je predaj ako každá iná platba. V ${sk("activity.tabs.bills")} ho nehľadajte, účet k nemu nevzniká.`,
-                "Na doklade je každý riadok predaja pod názvom svojho druhu tovaru a so svojou sadzbou. Prepitné je na doklade zvlášť. Predaj bez riadkov doklad uvedie ako „Zboží a služby“. Viac v návode [Účtenky a daňové doklady](doklady).",
+                `V ${sk("nav.activity")} › ${sk("activity.tabs.sales")} je predaj s menom ${sk("activity.sales.keypad")}. Účet k nemu nevzniká. Viac v návode [Prehľad predajov](prehled-prodeju).`,
+                "Na doklade je každý riadok predaja pod názvom svojej dlaždice a so svojou sadzbou. Prepitné je na doklade zvlášť. Predaj bez riadkov doklad uvedie ako „Zboží a služby“. Viac v návode [Účtenky a daňové doklady](doklady).",
                 `V detaile platby sú riadky predaja v karte ${sk("paymentDetail.paidLines.soldTitle")}.`,
                 `V [štatistikách](statistiky) sa predaj počíta do tržieb. Medzi kategóriami je ako ${sk("stats.categories.keypad")} a do najpredávanejších položiek ani rekapitulácie DPH sa nepočíta, ani keď má názov.`,
               ],
@@ -403,7 +459,7 @@ export const prodejCastkou: HelpGuide = {
               items: [
                 {
                   question: "Kto smie predávať z klávesnice?",
-                  answer: `So zapnutým zámkom PINom zariadenie s oprávnením ${sk("access.permission.sell")}. Režimy hlavnej obrazovky a druhy tovaru mení zariadenie s oprávnením ${sk("access.permission.settings")}, vracať peniaze smie to s oprávnením ${sk("access.permission.refund")}. Viac v návode [Viac zariadení, PIN a oprávnenia](vice-zarizeni).`,
+                  answer: `So zapnutým zámkom PINom zariadenie s oprávnením ${sk("access.permission.sell")}. Režimy hlavnej obrazovky a dlaždice mení zariadenie s oprávnením ${sk("access.permission.settings")}, vracať peniaze smie to s oprávnením ${sk("access.permission.refund")}. Viac v návode [Viac zariadení, PIN a oprávnenia](vice-zarizeni).`,
                 },
                 {
                   question: "Predávam jedlo aj alkohol naraz. Čo vybrať?",
@@ -412,7 +468,7 @@ export const prodejCastkou: HelpGuide = {
                 {
                   question: "Prečo je na displeji názov inak než na doklade?",
                   answer:
-                    "Predvolené názvy aplikácia ukazuje v jazyku, ktorý máte nastavený, na doklade sú vždy po česky. Názvy, ktoré napíšete sami, sú všade rovnaké. Keď druhy niektorej sadzby upravíte, uložia sa aj jej predvolené názvy po česky a tak ich aplikácia odvtedy ukazuje.",
+                    "Predvolené dlaždice aplikácia ukazuje v jazyku, ktorý máte nastavený, na doklade sú vždy po česky. Názvy, ktoré napíšete sami, sú všade rovnaké. Keď niektorú predvolenú dlaždicu upravíte, uložia sa všetky po česky a tak ich aplikácia odvtedy ukazuje.",
                 },
                 {
                   question: "Doklad čaká, pretože nepozná sadzbu. Čo s tým?",
@@ -428,7 +484,7 @@ export const prodejCastkou: HelpGuide = {
     en: {
       title: "Selling by the final amount",
       description:
-        "How to sell without a catalog or a bill: staff types the final amount on the home screen and charges it. What the app asks a VAT payer, how such a sale is refunded and where you see it.",
+        "How to sell without a catalog or a bill: staff types the final amount on the home screen and charges it. How to sell by tiles with a name and a VAT rate of their own, how such a sale is refunded and where you see it.",
       sections: [
         {
           id: "v-kostce",
@@ -439,8 +495,8 @@ export const prodejCastkou: HelpGuide = {
               items: [
                 `Turn on ${en("nav.numpad")} mode in ${en("nav.settings")} › ${en("settings.salesGroup")} › ${en("settings.homeScreen.title")}.`,
                 `On the home screen, type the amount and tap ${en("home.pay")}. From there the payment goes on like any other.`,
-                "A VAT payer that issues documents in the app sells in lines: type an amount, then choose a kind of goods. Each kind gets a line of its own on the document, at its VAT rate.",
-                "You find the sale in Activity among the payments. No bill is created for it.",
+                "The keypad can have tiles below it, such as Food and Drinks. The document then lists the amount under the tile's name, at its VAT rate. A VAT payer has them from the start.",
+                "You find the sale in Activity. No bill is created for it.",
               ],
             },
           ],
@@ -487,7 +543,7 @@ export const prodejCastkou: HelpGuide = {
                   text: `Tap ${en("home.pay")}.`,
                 },
                 {
-                  text: 'If you are a VAT payer and issue documents, you sell in lines by kind of goods. The steps are under "What was sold (VAT payers)" below.',
+                  text: 'If there are tiles below the keypad, choose what you are selling first. The steps are under "Selling by tiles" below.',
                 },
                 {
                   text: "If [tips](spropitne) are on, the app asks for one. The tip is added to the amount you typed.",
@@ -506,26 +562,30 @@ export const prodejCastkou: HelpGuide = {
         },
         {
           id: "druh-zbozi",
-          title: "What was sold (VAT payers)",
+          title: "Selling by tiles",
           blocks: [
             {
               kind: "paragraph",
-              text: "A tax document has to say what was sold and at which rate. That is why a VAT payer that issues [documents](doklady) in the app sells from the keypad in lines, like a cash register with department keys: each kind of goods gets a line of its own on the document, at its rate. A non-payer, or a VAT payer without documents, types just the amount.",
+              text: "Tiles work like the department keys of a cash register: each has a name and a VAT rate, and a line of its own on the document. A VAT payer has three from the start, because a tax document has to say what was sold and at which rate. A non-payer types just the amount until they add tiles of their own.",
             },
             {
               kind: "steps",
               items: [
                 {
-                  text: "Type the amount for one kind of goods, for example 450 for food.",
+                  text: "Type the amount for one tile, for example 450 for food.",
                 },
                 {
-                  text: `Under the keypad, choose that kind of goods, for example ${en("taxRatePrompt.generalItem.food")}. Each key shows its VAT rate. The amount becomes a line of the sale and the keypad is empty again.`,
+                  text: `Tap the tile, for example ${en("taxRatePrompt.generalItem.food")}. The amount becomes a line of the sale and the keypad is empty again.`,
                 },
                 {
-                  text: "Add the other kinds the same way, for example 120 for alcoholic drinks. The same kind tapped again adds to its line.",
+                  text: "Add the others the same way, for example 120 for alcoholic drinks. The same tile tapped again adds to its line.",
                 },
                 {
-                  text: `Tap ${en("home.pay")}. The button shows the total of all lines. If an amount is left on the keypad without a kind, the app asks ${en("taxRatePrompt.keypad.title")} and adds it as one more line. ${en("taxRatePrompt.cancel")} charges nothing.`,
+                  text: `Tap ${en("home.pay")}. The button shows the total of all lines. While an amount is left on the keypad without a tile, it stays off and says ${en("home.saleLines.chooseItemFirst")}. A used tile has a check and its amount, so you see what goes where before the customer pays.`,
+                  shot: {
+                    name: "keypad-lines",
+                    alt: "The keypad with its tiles, two of them already with an amount",
+                  },
                 },
               ],
             },
@@ -533,17 +593,41 @@ export const prodejCastkou: HelpGuide = {
               kind: "list",
               items: [
                 `The button with the number of lines and their total, above the amount, opens the sale: its lines, the VAT per rate and the total. Delete a line with the button next to it; ${en("home.saleLines.removeAll")} deletes them all.`,
-                `You set the kinds of goods in ${en("nav.settings")} › ${en("settings.taxesGroup")} › ${en("settings.taxRates.title")} › ${en("settings.generalItems.title")}. Each active rate has its own list. Add a kind with the button under its rate's list; tap a kind to rename it, move it to another rate or delete it; drag it to change the order of the keys. The last kind cannot be deleted.`,
-                'A name may hold a comma only inside a number, as in "Lemonade 0,5 l".',
-                `Until you edit a rate's kinds, it offers the defaults: ${en("taxRatePrompt.generalItem.food")} and ${en("taxRatePrompt.generalItem.nonAlcoholicDrinks")} at 12 %, ${en("taxRatePrompt.generalItem.alcoholicDrinks")} at 21 %.`,
-                "An archived rate offers nothing. The keys run from the lowest rate up.",
-                "The lines apply to this one sale; no setting changes.",
+                "If you have just one tile of your own, the keypad does not show it and sells every amount under it by itself.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "dlazdice",
+          title: "Tiles of your own",
+          blocks: [
+            {
+              kind: "paragraph",
+              text: `A VAT payer starts with the tiles ${en("taxRatePrompt.generalItem.food")} and ${en("taxRatePrompt.generalItem.nonAlcoholicDrinks")} at 12 % and ${en("taxRatePrompt.generalItem.alcoholicDrinks")} at 21 %. If you do not sell food and drink, make your own, Flowers and Delivery for instance. A non-payer can add tiles too.`,
+            },
+            {
+              kind: "steps",
+              items: [
+                {
+                  text: `Open ${en("nav.settings")} › ${en("settings.salesGroup")} › ${en("settings.homeScreen.title")} › ${en("settings.keypadTiles.title")}.`,
+                },
+                {
+                  text: `Tap ${en("settings.keypadTiles.add")}, type a name, pick the VAT rate and save.`,
+                },
+                {
+                  text: "Tap a tile you do not want and delete it. Drag the tiles to change their order; the keypad follows it.",
+                },
               ],
             },
             {
-              kind: "note",
-              tone: "warning",
-              text: "Without any kind of goods you cannot charge from the keypad. Add a VAT rate and a kind of goods to it.",
+              kind: "list",
+              items: [
+                "A quicker way: hold a tile on the home screen and its settings open.",
+                `A tile of your own is also a catalog item whose price is typed at the sale. You find it in ${en("nav.settings")} › ${en("settings.salesGroup")} › ${en("catalog.items.title")} and can sell it on a bill as well.`,
+                `Deleting a tile deletes its item too. ${en("settings.keypadTiles.reset")} in the menu brings the original tiles back instead and leaves your items in the catalog.`,
+                "A change applies to new sales. Documents already issued stay as they are.",
+              ],
             },
           ],
         },
@@ -554,8 +638,8 @@ export const prodejCastkou: HelpGuide = {
             {
               kind: "list",
               items: [
-                `In ${en("nav.activity")} › ${en("activity.tabs.payments")} the sale is a payment like any other. It is not under ${en("activity.tabs.bills")}, since no bill is created for it.`,
-                'The document lists each line of the sale under the name of its kind of goods, at its rate, with any tip on a line of its own. A sale without lines is listed as "Zboží a služby" (goods and services). See [Receipts and tax documents](doklady).',
+                `In ${en("nav.activity")} › ${en("activity.tabs.sales")} the sale is listed as ${en("activity.sales.keypad")}. No bill is created for it. More in [Your sales](prehled-prodeju).`,
+                'The document lists each line of the sale under the name of its tile, at its rate, with any tip on a line of its own. A sale without lines is listed as "Zboží a služby" (goods and services). See [Receipts and tax documents](doklady).',
                 `The payment's detail shows the sale's lines in the ${en("paymentDetail.paidLines.soldTitle")} card.`,
                 `In [statistics](statistiky) the sale counts towards sales. Among the categories it shows as ${en("stats.categories.keypad")}, and it is left out of the best-selling items and the VAT summary, even when it has a name.`,
               ],
@@ -607,7 +691,7 @@ export const prodejCastkou: HelpGuide = {
               items: [
                 {
                   question: "Who may sell from the keypad?",
-                  answer: `With the PIN lock on, a device with the ${en("access.permission.sell")} permission. The home screen modes and the kinds of goods need ${en("access.permission.settings")}, refunds need ${en("access.permission.refund")}. More in [Several devices, PIN and permissions](vice-zarizeni).`,
+                  answer: `With the PIN lock on, a device with the ${en("access.permission.sell")} permission. The home screen modes and the tiles need ${en("access.permission.settings")}, refunds need ${en("access.permission.refund")}. More in [Several devices, PIN and permissions](vice-zarizeni).`,
                 },
                 {
                   question:
@@ -618,7 +702,7 @@ export const prodejCastkou: HelpGuide = {
                   question:
                     "Why does the screen name a sale differently from its document?",
                   answer:
-                    "The app shows the default names in your language, while the document always has them in Czech. Names you type yourself are the same everywhere. Once you edit a rate's kinds, its default names are saved in Czech too, and the app shows them so from then on.",
+                    "The app shows the default tiles in your language, while the document always has them in Czech. Names you type yourself are the same everywhere. Once you edit any default tile, all of them are saved in Czech, and the app shows them so from then on.",
                 },
                 {
                   question:

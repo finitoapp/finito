@@ -10,12 +10,13 @@ const enText = appTexts("en")
 /** Tax documents: receipts, invoices and corrective documents. */
 export const doklady: HelpGuide = {
   category: "eet",
-  updated: "2026-12-15",
+  updated: "2026-12-22",
   related: [
+    "kdy-vystavit-doklad",
     "cislovani-dokladu",
     "vraceni-penez",
-    "tiskarna-uctenek",
-    "polozky-a-dph",
+    "vzhled-uctenky",
+    "podklady-pro-ucetni",
     "nastaveni-eet",
   ],
   content: {
@@ -31,11 +32,11 @@ export const doklady: HelpGuide = {
             {
               kind: "list",
               items: [
-                `Doklady zapnete v ${cs("nav.settings")} › ${cs("settings.profile.title")} v části ${cs("settings.documents.title")}. Jde to u českého podniku, který účtuje v korunách.`,
-                "Doklad vznikne sám, jakmile je platba zaplacená celá. Obsluha nic nemačká.",
+                `Doklady zapnete v ${cs("nav.settings")} › ${cs("settings.receipts.title")}. Stačí IČO, zbytek se doplní z ARES. Jde to u českého podniku, který účtuje v korunách.`,
+                "Doklad může vznikat sám ke každé platbě, jen k některým, nebo se aplikace po zaplacení zeptá. Vyberete si v návodu [Kdy vystavit doklad](kdy-vystavit-doklad).",
                 "Plátce DPH vydává zjednodušený daňový doklad, neplátce doklad o zaplacení. Nad 10 000 Kč chce daňový doklad odběratele.",
                 "K vrácení peněz za zboží aplikace sama vystaví opravný doklad.",
-                `Doklad najdete v detailu platby. Vytisknete ho na tiskárně účtenek, nebo ho pošlete jako PDF.`,
+                "Zákazníkovi doklad vytisknete, pošlete jako PDF, nebo mu ho ukážete jako účtenku do mobilu.",
               ],
             },
           ],
@@ -48,19 +49,23 @@ export const doklady: HelpGuide = {
               kind: "steps",
               items: [
                 {
-                  text: `Otevřete ${cs("nav.settings")} › ${cs("settings.profile.title")}, kartu podniku úplně nahoře. Profil smí měnit jen majitel.`,
+                  text: `Otevřete ${cs("nav.settings")} › ${cs("settings.taxesGroup")} › ${cs("settings.receipts.title")} a klepněte na ${cs("settings.receipts.off.switchOn")}. Zapnout a vypnout doklady smí zařízení s oprávněním ${cs("access.permission.admin")}.`,
                 },
                 {
-                  text: `V části ${cs("settings.legalEntity.title")} musí být země Česko a měna CZK. Jinak se část ${cs("settings.documents.title")} vůbec neukáže. Když jste plátce DPH, zapněte tu i ${cs("settings.profile.vatPayer")}.`,
+                  text: "Zadejte IČO, nebo název firmy. Aplikace najde podnik v registru ARES a doplní název, sídlo, DIČ, plátcovství DPH i zápis v rejstříku. Kdo má údaje firmy už vyplněné, tyhle kroky neuvidí a doklady se zapnou hned.",
                 },
                 {
-                  text: `V části ${cs("settings.documents.title")} zadejte ${cs("settings.documents.registrationNumber")}. Aplikace se zeptá rejstříku ARES a doplní obchodní firmu, sídlo, DIČ a zápis v rejstříku. Údaje zkontrolujte.`,
+                  text: `Zkontrolujte, že je to vaše firma. Takhle ji uvede každý doklad. Chybějící nebo jiný údaj opravíte tlačítkem ${cs("settings.business.edit")}.`,
                 },
                 {
-                  text: `Doplňte, co chybí. Povinné jsou ${cs("settings.documents.legalName")}, ${cs("settings.documents.addressLine")}, ${cs("settings.documents.city")}, ${cs("settings.documents.postalCode")}, ${cs("settings.documents.registrationNumber")} a ${cs("settings.documents.registerEntry")}, plátce DPH navíc ${cs("settings.documents.vatNumber")}. Co ještě chybí, vypíše řádek „${csText("settings.documents.missing").replace(": {values}", "")}“.`,
+                  text: `Vyberte, kde zákazníci nakupují. Provozovnu nabídne ARES, nebo ji napíšete sami. Prodáváte-li v sídle firmy, nechte ${cs("settings.receipts.setup.premisesSeat")}.`,
                 },
                 {
-                  text: `Zapněte ${cs("settings.documents.switch")}. Pod přepínačem se objeví „${csText("settings.documents.issuedFrom").replace("{moment}", "…")}“ s datem a časem.`,
+                  text: `Klepněte na ${cs("settings.receipts.setup.switchOn")}. Stránka ${cs("settings.receipts.title")} pak ukáže, od kdy se doklady vystavují, a náhled vaší účtenky.`,
+                  shot: {
+                    name: "receipts-settings",
+                    alt: "Stránka Účtenky se zapnutými doklady a volbou, kdy doklad vystavit",
+                  },
                 },
               ],
             },
@@ -71,10 +76,11 @@ export const doklady: HelpGuide = {
             {
               kind: "list",
               items: [
-                `ARES se ptá rovnou z telefonu a dozví se jen IČO. Údaje, které už máte vyplněné, nepřepíše: jiný údaj z ARES jen nabídne vedle pole. Převezmete ho tlačítkem ${cs("settings.documents.aresTake")}, nebo všechno najednou přes ${cs("settings.documents.aresTakeAll")}.`,
-                "Firma, která posílá tržby do EET, dostane IČO rovnou z certifikátu EET.",
-                `Údaje se zadávají jednou a platí pro všechna zařízení podniku. Dokud jsou doklady zapnuté, nejde změnit IČO, zemi, měnu ani smazat povinný údaj. Nejdřív doklady vypněte.`,
-                `V ${cs("settings.documents.image")} můžete přidat logo. Tiskne se černobíle nad každým dokladem, nejvýš 48 × 30 mm.`,
+                `Do ARES odchází přímo z vašeho zařízení jen IČO nebo název, který napíšete.`,
+                "Firma, která nahrála certifikát EET, dostane IČO rovnou z něj.",
+                `Údaje firmy se zadávají jednou a platí pro všechna zařízení. Změníte je v ${cs("nav.settings")} › ${cs("settings.business.title")}, kartě úplně nahoře. Dokud jsou doklady zapnuté, nejde změnit IČO, zemi, měnu ani smazat povinný údaj. Nejdřív doklady vypněte.`,
+                `V části ${cs("settings.receipts.onReceipt")} přidáte logo, provozovnu a text v patičce. Změna platí pro doklady vystavené potom.`,
+                `Doklady vypnete úplně dole tlačítkem ${cs("settings.receipts.switchOff.label")}`,
               ],
             },
           ],
@@ -90,7 +96,8 @@ export const doklady: HelpGuide = {
             {
               kind: "list",
               items: [
-                "Každá platba v korunách dostane jeden doklad. Platba v bitcoinu taky, částky na dokladu jsou v korunách.",
+                `Které platby doklad dostanou samy a u kterých se aplikace zeptá, nastavíte pod ${cs("settings.documentPolicy.title")}. Podrobně to popisuje návod [Kdy vystavit doklad](kdy-vystavit-doklad).`,
+                "Platba v korunách má nejvýš jeden doklad. Platba v bitcoinu ho dostane taky, částky na dokladu jsou v korunách.",
                 `Platba, která přinesla méně, než žádala, doklad sama nedostane. Detail platby ukáže „${csText("paymentDetail.taxDocument.broughtLess")}“ a nabídne určit, co zaplatila (viz část Účet placený po částech).`,
                 `Peníze, které přišly až po vystavení dokladu, další doklad nedostanou. Detail platby to napíše.`,
                 "Zrušená platba, na kterou peníze přesto přišly, dostane doklad, až ji obsluha potvrdí jako zaplacenou.",
@@ -144,7 +151,7 @@ export const doklady: HelpGuide = {
               kind: "steps",
               items: [
                 {
-                  text: `Zákazník je firma: vyplňte ${cs("paymentDetail.taxDocument.buyer.title")} a klepněte na ${cs("paymentDetail.taxDocument.buyer.save")}. Stačí zadat IČO a zbytek se doplní z ARES. IČO se na doklad netiskne, DIČ je nepovinné. Vznikne „Daňový doklad“ s odběratelem a cenou za kus bez DPH.`,
+                  text: `Zákazník je firma: vyplňte ${cs("paymentDetail.taxDocument.buyer.title")} a klepněte na ${cs("paymentDetail.taxDocument.buyer.save")}. Stačí zadat IČO a zbytek se doplní z ARES. IČO se vytiskne na doklad, DIČ je nepovinné. Vznikne „Daňový doklad“ s odběratelem a cenou za kus bez DPH.`,
                 },
                 {
                   text: `Zákazník není firma: klepněte na ${cs("paymentDetail.taxDocument.withoutBuyer.issue")}. Vznikne „Doklad o zaplacení“ s poznámkou „Není daňovým dokladem“, bez rozpisu DPH.`,
@@ -172,10 +179,11 @@ export const doklady: HelpGuide = {
                 "Prodávajícího: obchodní firmu, sídlo, IČO, DIČ a zápis v rejstříku. Pokud se veřejný název podniku liší, je nahoře i ten.",
                 "Číslo, datum a čas vystavení. Když se platilo jiný den, než platba vznikla, i den plnění.",
                 "Položky, které platba zaplatila, s množstvím, cenou a slevou. U plátce DPH i sazbu a souhrn základu a DPH za každou sazbu.",
-                `Prodej z klávesnice pod názvem, který obsluha při prodeji vybrala. Názvy nastavíte v ${cs("nav.settings")} › ${cs("settings.taxesGroup")} › ${cs("settings.taxRates.title")} › ${cs("settings.taxRates.generalItems.title")}, víc v návodu [Položky a DPH](polozky-a-dph). Prodej bez názvu doklad uvede jako „Zboží a služby“.`,
+                `Prodej z klávesnice pod názvem dlaždice, kterou obsluha při prodeji vybrala. Dlaždice nastavíte v ${cs("nav.settings")} › ${cs("settings.homeScreen.title")} › ${cs("settings.keypadTiles.title")}. Prodej bez dlaždice doklad uvede jako „Zboží a služby“.`,
                 "Pod součtem zboží zvlášť zaokrouhlení hotovosti, spropitné a přeplatek. Ty nevstupují do základu DPH. Nakonec vždy řádek „Zaplaceno“.",
                 "Jak se platilo: hotově, kartou, převodem, nebo bitcoinem.",
-                "Kód EET, jakmile EET tržbu potvrdí. Víc v návodu [Nastavení EET](nastaveni-eet).",
+                `Kód POK z EET, když v Účtenkách zapnete ${cs("settings.receipts.eetCode.label")}. Povinný není. Víc v návodu [Nastavení EET](nastaveni-eet).`,
+                `Vaše logo nahoře a text v patičce, když je v Účtenkách nastavíte.`,
               ],
             },
             {
@@ -190,14 +198,14 @@ export const doklady: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `Když něco chybí, doklad počká. Detail platby napíše, na co čeká, a v seznamu plateb má platba štítek ${cs("paymentHistory.documentWaits")}.`,
+              text: `Když něco chybí, doklad počká. Detail platby napíše, na co čeká, a v seznamu plateb má platba štítek ${cs("activity.attention.missingDocument")}.`,
             },
             {
               kind: "faq",
               items: [
                 {
                   question: `„${csText("paymentDetail.taxDocument.wait.identity").replace(": {values}.", "")}“`,
-                  answer: `Chybí údaj podniku. Doplňte ho v ${cs("nav.settings")} › ${cs("settings.profile.title")} › ${cs("settings.documents.title")} a doklad se vystaví sám.`,
+                  answer: `Chybí údaj podniku. Doplňte ho v ${cs("nav.settings")} › ${cs("settings.business.title")} a doklad se vystaví sám.`,
                 },
                 {
                   question: `„${csText("paymentDetail.taxDocument.wait.lineWithoutRate").replace(" {lines}.", " …")}“`,
@@ -270,7 +278,9 @@ export const doklady: HelpGuide = {
             {
               kind: "list",
               items: [
-                `Doklad je v detailu platby: ${cs("nav.activity")} › ${cs("activity.tabs.payments")}, klepněte na platbu a sjeďte na ${cs("paymentDetail.taxDocument.title")}. Vidí ho každé zařízení podniku.`,
+                `Doklad je v detailu platby: ${cs("nav.activity")} › ${cs("activity.sales.title")}, klepněte na platbu. Vidí ho každé zařízení podniku.`,
+                `Všechny doklady pohromadě jsou v ${cs("nav.accounting")} › ${cs("accounting.tabs.documents")}. Vidí je zařízení s oprávněním ${cs("access.permission.admin")}.`,
+                `${cs("paymentDetail.taxDocument.digitalReceipt.toPhone")} ukáže zákazníkovi QR kód. Naskenuje ho fotoaparátem telefonu a účtenka se mu otevře v prohlížeči, bez aplikace a bez registrace. Odkaz můžete i zkopírovat a poslat. Účtenka se zveřejní, teprve když tlačítko stisknete.`,
                 `Na zařízení s vybranou tiskárnou účtenek je u dokladu tlačítko ${cs("paymentDetail.taxDocument.print")}. Nabídne se i na obrazovce po zaplacení, jakmile doklad vznikne. Sám se nikdy netiskne. Tiskárnu nastavíte podle návodu [Tiskárna účtenek](tiskarna-uctenek).`,
                 `Doklad pošlete i jako PDF, s tiskárnou i bez ní: v aplikaci pro Android tlačítkem ${cs("paymentDetail.taxDocument.sharePdf")}, ve webové verzi tlačítkem ${cs("paymentDetail.taxDocument.printInBrowser")}.`,
                 "Každý tisk je stejný doklad se stejným číslem, bez označení kopie.",
@@ -290,13 +300,13 @@ export const doklady: HelpGuide = {
               kind: "faq",
               items: [
                 {
-                  question: `Proč v Nastavení nevidím ${csText("settings.documents.title")}?`,
-                  answer: `Doklady se nabízejí jen podniku se zemí Česko a měnou CZK. Zkontrolujte část ${cs("settings.legalEntity.title")} v ${cs("settings.profile.title")}.`,
+                  question: `„${csText("settings.receipts.notOffered")}“`,
+                  answer: `Zkontrolujte zemi a měnu v ${cs("nav.settings")} › ${cs("settings.business.title")} › ${cs("settings.business.countryAndCurrency")}: patří tam Česko a CZK.`,
                 },
                 {
                   question: "Proč platba doklad nemá?",
                   answer:
-                    "Byla zaplacená dřív, než jste doklady zapnuli, není v korunách, přinesla méně, než žádala, nebo doklad na něco čeká. Detail platby napíše, o který případ jde.",
+                    "Byla zaplacená dřív, než jste doklady zapnuli, její způsob platby doklad sám nedostává, obsluha zvolila platbu bez dokladu, není v korunách, přinesla méně, než žádala, nebo doklad na něco čeká. Detail platby napíše, o který případ jde.",
                 },
                 {
                   question: `„${csText("paymentDetail.taxDocument.two")}“`,
@@ -329,11 +339,11 @@ export const doklady: HelpGuide = {
             {
               kind: "list",
               items: [
-                `Doklady zapnete v ${sk("nav.settings")} › ${sk("settings.profile.title")} v časti ${sk("settings.documents.title")}. Ide to pri českom podniku, ktorý účtuje v českých korunách.`,
-                "Doklad vznikne sám, hneď ako je platba zaplatená celá. Obsluha nič nestláča.",
+                `Doklady zapnete v ${sk("nav.settings")} › ${sk("settings.receipts.title")}. Stačí IČO, zvyšok sa doplní z ARES. Ide to pri českom podniku, ktorý účtuje v českých korunách.`,
+                "Doklad môže vznikať sám ku každej platbe, len k niektorým, alebo sa aplikácia po zaplatení opýta. Vyberiete si v návode [Kedy vystaviť doklad](kdy-vystavit-doklad).",
                 "Platiteľ DPH vydáva zjednodušený daňový doklad, neplatiteľ doklad o zaplatení. Nad 10 000 Kč chce daňový doklad odberateľa.",
                 "K vráteniu peňazí za tovar aplikácia sama vystaví opravný doklad.",
-                "Doklad nájdete v detaile platby. Vytlačíte ho na tlačiarni účteniek alebo ho pošlete ako PDF.",
+                "Zákazníkovi doklad vytlačíte, pošlete ako PDF alebo mu ho ukážete ako účtenku do mobilu.",
               ],
             },
           ],
@@ -346,19 +356,23 @@ export const doklady: HelpGuide = {
               kind: "steps",
               items: [
                 {
-                  text: `Otvorte ${sk("nav.settings")} › ${sk("settings.profile.title")}, kartu podniku úplne hore. Profil smie meniť len majiteľ.`,
+                  text: `Otvorte ${sk("nav.settings")} › ${sk("settings.taxesGroup")} › ${sk("settings.receipts.title")} a ťuknite na ${sk("settings.receipts.off.switchOn")}. Zapnúť a vypnúť doklady smie zariadenie s oprávnením ${sk("access.permission.admin")}.`,
                 },
                 {
-                  text: `V časti ${sk("settings.legalEntity.title")} musí byť krajina Česko a mena CZK. Inak sa časť ${sk("settings.documents.title")} vôbec neukáže. Keď ste platiteľ DPH, zapnite tu aj ${sk("settings.profile.vatPayer")}.`,
+                  text: "Zadajte IČO alebo názov firmy. Aplikácia nájde podnik v českom registri ARES a doplní názov, sídlo, DIČ, platiteľstvo DPH aj zápis v registri. Kto má údaje firmy už vyplnené, tieto kroky neuvidí a doklady sa zapnú hneď.",
                 },
                 {
-                  text: `V časti ${sk("settings.documents.title")} zadajte ${sk("settings.documents.registrationNumber")}. Aplikácia sa opýta registra ARES a doplní obchodné meno, sídlo, DIČ a zápis v registri. Údaje skontrolujte.`,
+                  text: `Skontrolujte, že je to vaša firma. Takto ju uvedie každý doklad. Chýbajúci alebo iný údaj opravíte tlačidlom ${sk("settings.business.edit")}.`,
                 },
                 {
-                  text: `Doplňte, čo chýba. Povinné sú ${sk("settings.documents.legalName")}, ${sk("settings.documents.addressLine")}, ${sk("settings.documents.city")}, ${sk("settings.documents.postalCode")}, ${sk("settings.documents.registrationNumber")} a ${sk("settings.documents.registerEntry")}, platiteľ DPH navyše ${sk("settings.documents.vatNumber")}. Čo ešte chýba, vypíše riadok „${skText("settings.documents.missing").replace(": {values}", "")}“.`,
+                  text: `Vyberte, kde zákazníci nakupujú. Prevádzku ponúkne ARES alebo ju napíšete sami. Ak predávate v sídle firmy, nechajte ${sk("settings.receipts.setup.premisesSeat")}.`,
                 },
                 {
-                  text: `Zapnite ${sk("settings.documents.switch")}. Pod prepínačom sa objaví „${skText("settings.documents.issuedFrom").replace("{moment}", "…")}“ s dátumom a časom.`,
+                  text: `Ťuknite na ${sk("settings.receipts.setup.switchOn")}. Stránka ${sk("settings.receipts.title")} potom ukáže, odkedy sa doklady vystavujú, a náhľad vašej účtenky.`,
+                  shot: {
+                    name: "receipts-settings",
+                    alt: "Stránka Účtenky so zapnutými dokladmi a voľbou, kedy doklad vystaviť",
+                  },
                 },
               ],
             },
@@ -369,10 +383,11 @@ export const doklady: HelpGuide = {
             {
               kind: "list",
               items: [
-                `ARES sa pýta priamo z telefónu a dozvie sa len IČO. Údaje, ktoré už máte vyplnené, neprepíše: iný údaj z ARES len ponúkne vedľa poľa. Prevezmete ho tlačidlom ${sk("settings.documents.aresTake")} alebo všetko naraz cez ${sk("settings.documents.aresTakeAll")}.`,
-                "Firma, ktorá posiela tržby do EET, dostane IČO rovno z certifikátu EET.",
-                "Údaje sa zadávajú raz a platia pre všetky zariadenia podniku. Kým sú doklady zapnuté, nejde zmeniť IČO, krajinu, menu ani zmazať povinný údaj. Najprv doklady vypnite.",
-                `V ${sk("settings.documents.image")} môžete pridať logo. Tlačí sa čiernobielo nad každým dokladom, najviac 48 × 30 mm.`,
+                `Do ARES odchádza priamo z vášho zariadenia len IČO alebo názov, ktorý napíšete.`,
+                "Firma, ktorá nahrala certifikát EET, dostane IČO rovno z neho.",
+                `Údaje firmy sa zadávajú raz a platia pre všetky zariadenia. Zmeníte ich v ${sk("nav.settings")} › ${sk("settings.business.title")}, karte úplne hore. Kým sú doklady zapnuté, nejde zmeniť IČO, krajinu, menu ani zmazať povinný údaj. Najprv doklady vypnite.`,
+                `V časti ${sk("settings.receipts.onReceipt")} pridáte logo, prevádzku a text v päte. Zmena platí pre doklady vystavené potom.`,
+                `Doklady vypnete úplne dole tlačidlom ${sk("settings.receipts.switchOff.label")}`,
               ],
             },
           ],
@@ -388,7 +403,8 @@ export const doklady: HelpGuide = {
             {
               kind: "list",
               items: [
-                "Každá platba v korunách dostane jeden doklad. Platba v bitcoinoch tiež, sumy na doklade sú v korunách.",
+                `Ktoré platby dostanú doklad samy a pri ktorých sa aplikácia opýta, nastavíte pod ${sk("settings.documentPolicy.title")}. Podrobne to opisuje návod [Kedy vystaviť doklad](kdy-vystavit-doklad).`,
+                "Platba v korunách má najviac jeden doklad. Platba v bitcoinoch ho dostane tiež, sumy na doklade sú v korunách.",
                 `Platba, ktorá priniesla menej, než žiadala, doklad sama nedostane. Detail platby ukáže „${skText("paymentDetail.taxDocument.broughtLess")}“ a ponúkne určiť, čo zaplatila (pozri časť Účet platený po častiach).`,
                 "Peniaze, ktoré prišli až po vystavení dokladu, ďalší doklad nedostanú. Detail platby to napíše.",
                 "Zrušená platba, na ktorú peniaze aj tak prišli, dostane doklad, až ju obsluha potvrdí ako zaplatenú.",
@@ -442,7 +458,7 @@ export const doklady: HelpGuide = {
               kind: "steps",
               items: [
                 {
-                  text: `Zákazník je firma: vyplňte ${sk("paymentDetail.taxDocument.buyer.title")} a ťuknite na ${sk("paymentDetail.taxDocument.buyer.save")}. Stačí zadať IČO a zvyšok sa doplní z ARES. IČO sa na doklad netlačí, DIČ je nepovinné. Vznikne „Daňový doklad“ s odberateľom a cenou za kus bez DPH.`,
+                  text: `Zákazník je firma: vyplňte ${sk("paymentDetail.taxDocument.buyer.title")} a ťuknite na ${sk("paymentDetail.taxDocument.buyer.save")}. Stačí zadať IČO a zvyšok sa doplní z ARES. IČO sa vytlačí na doklad, DIČ je nepovinné. Vznikne „Daňový doklad“ s odberateľom a cenou za kus bez DPH.`,
                 },
                 {
                   text: `Zákazník nie je firma: ťuknite na ${sk("paymentDetail.taxDocument.withoutBuyer.issue")}. Vznikne „Doklad o zaplacení“ s poznámkou „Není daňovým dokladem“, bez rozpisu DPH.`,
@@ -470,10 +486,11 @@ export const doklady: HelpGuide = {
                 "Predávajúceho: obchodné meno, sídlo, IČO, DIČ a zápis v registri. Ak sa verejný názov podniku líši, je hore aj ten.",
                 "Číslo, dátum a čas vystavenia. Keď sa platilo iný deň, než platba vznikla, aj deň plnenia.",
                 "Položky, ktoré platba zaplatila, s množstvom, cenou a zľavou. Pri platiteľovi DPH aj sadzbu a súhrn základu a DPH za každú sadzbu.",
-                `Predaj z klávesnice pod názvom, ktorý obsluha pri predaji vybrala. Názvy nastavíte v ${sk("nav.settings")} › ${sk("settings.taxesGroup")} › ${sk("settings.taxRates.title")} › ${sk("settings.taxRates.generalItems.title")}, viac v návode [Položky a DPH](polozky-a-dph). Predaj bez názvu doklad uvedie ako „Zboží a služby“.`,
+                `Predaj z klávesnice pod názvom dlaždice, ktorú obsluha pri predaji vybrala. Dlaždice nastavíte v ${sk("nav.settings")} › ${sk("settings.homeScreen.title")} › ${sk("settings.keypadTiles.title")}. Predaj bez dlaždice doklad uvedie ako „Zboží a služby“.`,
                 "Pod súčtom tovaru zvlášť zaokrúhlenie hotovosti, prepitné a preplatok. Tie nevstupujú do základu DPH. Nakoniec vždy riadok „Zaplaceno“.",
                 "Ako sa platilo: v hotovosti, kartou, prevodom alebo bitcoinom.",
-                "Kód EET, hneď ako EET tržbu potvrdí. Viac v návode [Nastavenie EET](nastaveni-eet).",
+                `Kód POK z EET, keď v Účtenkách zapnete ${sk("settings.receipts.eetCode.label")}. Povinný nie je. Viac v návode [Nastavenie EET](nastaveni-eet).`,
+                `Vaše logo hore a text v päte, keď ich v Účtenkách nastavíte.`,
               ],
             },
             {
@@ -488,14 +505,14 @@ export const doklady: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `Keď niečo chýba, doklad počká. Detail platby napíše, na čo čaká, a v zozname platieb má platba štítok ${sk("paymentHistory.documentWaits")}.`,
+              text: `Keď niečo chýba, doklad počká. Detail platby napíše, na čo čaká, a v zozname platieb má platba štítok ${sk("activity.attention.missingDocument")}.`,
             },
             {
               kind: "faq",
               items: [
                 {
                   question: `„${skText("paymentDetail.taxDocument.wait.identity").replace(": {values}.", "")}“`,
-                  answer: `Chýba údaj podniku. Doplňte ho v ${sk("nav.settings")} › ${sk("settings.profile.title")} › ${sk("settings.documents.title")} a doklad sa vystaví sám.`,
+                  answer: `Chýba údaj podniku. Doplňte ho v ${sk("nav.settings")} › ${sk("settings.business.title")} a doklad sa vystaví sám.`,
                 },
                 {
                   question: `„${skText("paymentDetail.taxDocument.wait.lineWithoutRate").replace(" {lines}.", " …")}“`,
@@ -568,7 +585,9 @@ export const doklady: HelpGuide = {
             {
               kind: "list",
               items: [
-                `Doklad je v detaile platby: ${sk("nav.activity")} › ${sk("activity.tabs.payments")}, ťuknite na platbu a zíďte na ${sk("paymentDetail.taxDocument.title")}. Vidí ho každé zariadenie podniku.`,
+                `Doklad je v detaile platby: ${sk("nav.activity")} › ${sk("activity.sales.title")}, ťuknite na platbu. Vidí ho každé zariadenie podniku.`,
+                `Všetky doklady pohromade sú v ${sk("nav.accounting")} › ${sk("accounting.tabs.documents")}. Vidí ich zariadenie s oprávnením ${sk("access.permission.admin")}.`,
+                `${sk("paymentDetail.taxDocument.digitalReceipt.toPhone")} ukáže zákazníkovi QR kód. Naskenuje ho fotoaparátom telefónu a účtenka sa mu otvorí v prehliadači, bez aplikácie a bez registrácie. Odkaz môžete aj skopírovať a poslať. Účtenka sa zverejní, až keď tlačidlo stlačíte.`,
                 `Na zariadení s vybranou tlačiarňou účteniek je pri doklade tlačidlo ${sk("paymentDetail.taxDocument.print")}. Ponúkne sa aj na obrazovke po zaplatení, hneď ako doklad vznikne. Sám sa nikdy netlačí. Tlačiareň nastavíte podľa návodu [Tlačiareň účteniek](tiskarna-uctenek).`,
                 `Doklad pošlete aj ako PDF, s tlačiarňou aj bez nej: v aplikácii pre Android tlačidlom ${sk("paymentDetail.taxDocument.sharePdf")}, vo webovej verzii tlačidlom ${sk("paymentDetail.taxDocument.printInBrowser")}.`,
                 "Každá tlač je rovnaký doklad s rovnakým číslom, bez označenia kópie.",
@@ -588,13 +607,13 @@ export const doklady: HelpGuide = {
               kind: "faq",
               items: [
                 {
-                  question: `Prečo v Nastaveniach nevidím ${skText("settings.documents.title")}?`,
-                  answer: `Doklady sa ponúkajú len podniku s krajinou Česko a menou CZK. Skontrolujte časť ${sk("settings.legalEntity.title")} v ${sk("settings.profile.title")}.`,
+                  question: `„${skText("settings.receipts.notOffered")}“`,
+                  answer: `Skontrolujte krajinu a menu v ${sk("nav.settings")} › ${sk("settings.business.title")} › ${sk("settings.business.countryAndCurrency")}: patrí tam Česko a CZK.`,
                 },
                 {
                   question: "Prečo platba doklad nemá?",
                   answer:
-                    "Bola zaplatená skôr, než ste doklady zapli, nie je v korunách, priniesla menej, než žiadala, alebo doklad na niečo čaká. Detail platby napíše, o ktorý prípad ide.",
+                    "Bola zaplatená skôr, než ste doklady zapli, jej spôsob platby doklad sám nedostáva, obsluha zvolila platbu bez dokladu, nie je v korunách, priniesla menej, než žiadala, alebo doklad na niečo čaká. Detail platby napíše, o ktorý prípad ide.",
                 },
                 {
                   question: `„${skText("paymentDetail.taxDocument.two")}“`,
@@ -627,11 +646,11 @@ export const doklady: HelpGuide = {
             {
               kind: "list",
               items: [
-                `Switch documents on in ${en("nav.settings")} › ${en("settings.profile.title")}, under ${en("settings.documents.title")}. It's offered to a Czech business that charges in Czech crowns.`,
-                "A document is issued by itself as soon as a payment is paid in full. Staff presses nothing.",
+                `Switch documents on in ${en("nav.settings")} › ${en("settings.receipts.title")}. The IČO is enough; the rest comes from ARES. It's offered to a Czech business that charges in Czech crowns.`,
+                "A document can be issued by itself for every payment, only for some, or the app asks after each payment. Choose with [When to issue a document](kdy-vystavit-doklad).",
                 "A VAT payer issues a simplified tax document, a non-payer a receipt. Above 10 000 Kč a tax document needs the buyer.",
                 "When you refund goods, the app issues a corrective document by itself.",
-                "You'll find the document in the payment detail. Print it on the receipt printer or send it as a PDF.",
+                "Print the document for the customer, send it as a PDF, or show it as a receipt to their phone.",
               ],
             },
           ],
@@ -644,19 +663,23 @@ export const doklady: HelpGuide = {
               kind: "steps",
               items: [
                 {
-                  text: `Open ${en("nav.settings")} › ${en("settings.profile.title")}, the business card at the very top. Only the owner can change the profile.`,
+                  text: `Open ${en("nav.settings")} › ${en("settings.taxesGroup")} › ${en("settings.receipts.title")} and tap ${en("settings.receipts.off.switchOn")}. A device needs the ${en("access.permission.admin")} permission to switch documents on or off.`,
                 },
                 {
-                  text: `Under ${en("settings.legalEntity.title")}, the country has to be Czechia and the currency CZK. Otherwise ${en("settings.documents.title")} doesn't show at all. If you're a VAT payer, turn on ${en("settings.profile.vatPayer")} here too.`,
+                  text: "Enter the IČO or the company's name. The app finds the business in the Czech ARES register and fills in its name, registered office, DIČ, VAT status and register entry. If your company details are already filled in, you won't see these steps and documents go on at once.",
                 },
                 {
-                  text: `Under ${en("settings.documents.title")}, enter the ${en("settings.documents.registrationNumber")}. The app asks the ARES register and fills in the registered name, the registered office, the DIČ and the register entry. Check them.`,
+                  text: `Check that it's your company. Every document names it like this. Fix a missing or different value with ${en("settings.business.edit")}.`,
                 },
                 {
-                  text: `Fill in what's missing. Required are ${en("settings.documents.legalName")}, ${en("settings.documents.addressLine")}, ${en("settings.documents.city")}, ${en("settings.documents.postalCode")}, ${en("settings.documents.registrationNumber")} and ${en("settings.documents.registerEntry")}, plus ${en("settings.documents.vatNumber")} for a VAT payer. The line "${enText("settings.documents.missing").replace(": {values}", "")}" lists what's still missing.`,
+                  text: `Choose where customers buy. ARES offers your premises, or you type an address. If you sell at the registered office, keep ${en("settings.receipts.setup.premisesSeat")}.`,
                 },
                 {
-                  text: `Turn on ${en("settings.documents.switch")}. Below the switch you'll see "${enText("settings.documents.issuedFrom").replace("{moment}", "…")}" with the date and time.`,
+                  text: `Tap ${en("settings.receipts.setup.switchOn")}. ${en("settings.receipts.title")} then shows since when documents are issued, and a preview of your receipt.`,
+                  shot: {
+                    name: "receipts-settings",
+                    alt: "The Receipts page with documents on and the choice of when to issue one",
+                  },
                 },
               ],
             },
@@ -667,10 +690,11 @@ export const doklady: HelpGuide = {
             {
               kind: "list",
               items: [
-                `The phone asks ARES directly, and ARES learns only the IČO. Values you've already filled in aren't overwritten: a different value from ARES is only offered beside the field. Take it with ${en("settings.documents.aresTake")}, or all at once with ${en("settings.documents.aresTakeAll")}.`,
-                "A company that reports sales to EET gets its IČO straight from the EET certificate.",
-                "The values are entered once and apply to every device of the business. While documents are on, you can't change the IČO, the country or the currency, or clear a required value. Switch documents off first.",
-                `Under ${en("settings.documents.image")} you can add a logo. It prints in black and white above every document, at most 48 × 30 mm.`,
+                "Only the IČO or the name you type goes to ARES, straight from your device.",
+                "A company that has uploaded its EET certificate gets its IČO from it.",
+                `Company details are entered once and apply to every device. Change them in ${en("nav.settings")} › ${en("settings.business.title")}, the card at the very top. While documents are on, you can't change the IČO, the country or the currency, or clear a required value. Switch documents off first.`,
+                `Under ${en("settings.receipts.onReceipt")} you add a logo, your premises and a footer text. A change applies to documents issued after it.`,
+                `Switch documents off at the very bottom with ${en("settings.receipts.switchOff.label")}`,
               ],
             },
           ],
@@ -686,7 +710,8 @@ export const doklady: HelpGuide = {
             {
               kind: "list",
               items: [
-                "Every payment in crowns gets one document. So does a bitcoin payment; the amounts on the document are in crowns.",
+                `Set which payments get a document by themselves, and when the app asks, under ${en("settings.documentPolicy.title")}. [When to issue a document](kdy-vystavit-doklad) has the details.`,
+                "A payment in crowns has one document at most. A bitcoin payment gets one too; the amounts on it are in crowns.",
                 `A payment that brought less than it asked gets no document by itself. The payment detail says "${enText("paymentDetail.taxDocument.broughtLess")}" and offers to name what it paid for (see A bill paid in parts below).`,
                 "Money that arrives after the document is issued gets no further document. The payment detail says so.",
                 "A cancelled payment whose money arrived anyway gets a document once staff confirms it as paid.",
@@ -740,7 +765,7 @@ export const doklady: HelpGuide = {
               kind: "steps",
               items: [
                 {
-                  text: `The customer is a business: fill in the ${en("paymentDetail.taxDocument.buyer.title")} and tap ${en("paymentDetail.taxDocument.buyer.save")}. The IČO alone is enough; the rest comes from ARES. The IČO doesn't print, and the DIČ is optional. The result is a "Daňový doklad" (full tax document) with the buyer and each unit price without VAT.`,
+                  text: `The customer is a business: fill in the ${en("paymentDetail.taxDocument.buyer.title")} and tap ${en("paymentDetail.taxDocument.buyer.save")}. The IČO alone is enough; the rest comes from ARES. The IČO prints on the document, and the DIČ is optional. The result is a "Daňový doklad" (full tax document) with the buyer and each unit price without VAT.`,
                 },
                 {
                   text: `The customer isn't a business: tap ${en("paymentDetail.taxDocument.withoutBuyer.issue")}. The result is a "Doklad o zaplacení" marked "Není daňovým dokladem" (not a tax document), with no VAT breakdown.`,
@@ -768,10 +793,11 @@ export const doklady: HelpGuide = {
                 "The seller: registered name, registered office, IČO, DIČ and register entry. If the business's public name differs, that's at the top too.",
                 "The number and the date and time of issue. When the payment was made on another day than it was created, also the day of supply.",
                 "The items the payment paid, with quantity, price and discount. For a VAT payer also the rate, and the base and VAT summed per rate.",
-                `A keypad sale under the name staff chose when selling. You set the names in ${en("nav.settings")} › ${en("settings.taxesGroup")} › ${en("settings.taxRates.title")} › ${en("settings.taxRates.generalItems.title")}; see [Items and VAT](polozky-a-dph). A sale without a name is listed as "Zboží a služby" (goods and services).`,
+                `A keypad sale under the name of the tile staff chose when selling. You set the tiles in ${en("nav.settings")} › ${en("settings.homeScreen.title")} › ${en("settings.keypadTiles.title")}. A sale without a tile is listed as "Zboží a služby" (goods and services).`,
                 'Below the goods total, set apart: cash rounding, the tip and any overpayment. None of them enters the VAT base. Last always comes "Zaplaceno" (paid).',
                 "How it was paid: cash, card, bank transfer or bitcoin.",
-                "The EET code, once EET confirms the sale. See [EET settings](nastaveni-eet).",
+                `The POK code from EET, if you turn on ${en("settings.receipts.eetCode.label")} in Receipts. It isn't required. See [Setting up EET](nastaveni-eet).`,
+                "Your logo at the top and a footer text, if you set them in Receipts.",
               ],
             },
             {
@@ -786,14 +812,14 @@ export const doklady: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `When something is missing, the document waits. The payment detail says what for, and the payment is marked ${en("paymentHistory.documentWaits")} in the list.`,
+              text: `When something is missing, the document waits. The payment detail says what for, and the payment is marked ${en("activity.attention.missingDocument")} in the list.`,
             },
             {
               kind: "faq",
               items: [
                 {
                   question: `"${enText("paymentDetail.taxDocument.wait.identity").replace(": {values}.", "")}"`,
-                  answer: `A business detail is missing. Fill it in under ${en("nav.settings")} › ${en("settings.profile.title")} › ${en("settings.documents.title")}, and the document is issued by itself.`,
+                  answer: `A business detail is missing. Fill it in under ${en("nav.settings")} › ${en("settings.business.title")}, and the document is issued by itself.`,
                 },
                 {
                   question: `"${enText("paymentDetail.taxDocument.wait.lineWithoutRate").replace(" {lines}.", " …")}"`,
@@ -866,7 +892,9 @@ export const doklady: HelpGuide = {
             {
               kind: "list",
               items: [
-                `The document is in the payment detail: ${en("nav.activity")} › ${en("activity.tabs.payments")}, tap the payment and scroll to ${en("paymentDetail.taxDocument.title")}. Every device of the business sees it.`,
+                `The document is in the payment detail: ${en("nav.activity")} › ${en("activity.sales.title")}, tap the payment. Every device of the business sees it.`,
+                `All documents together are in ${en("nav.accounting")} › ${en("accounting.tabs.documents")}, for devices with the ${en("access.permission.admin")} permission.`,
+                `${en("paymentDetail.taxDocument.digitalReceipt.toPhone")} shows the customer a QR code. They scan it with the phone's camera and the receipt opens in the browser, with no app and no sign-up. You can also copy the link and send it. The receipt is published only when you press the button.`,
                 `On a device with a receipt printer chosen, the document has a ${en("paymentDetail.taxDocument.print")} button. It's also offered on the screen after payment, once the document is issued. Nothing ever prints by itself. Set up the printer with [Receipt printer](tiskarna-uctenek).`,
                 `With or without a printer, you can send the document as a PDF: ${en("paymentDetail.taxDocument.sharePdf")} in the Android app, ${en("paymentDetail.taxDocument.printInBrowser")} in the web version.`,
                 "Every print is the same document with the same number, without a copy mark.",
@@ -886,13 +914,13 @@ export const doklady: HelpGuide = {
               kind: "faq",
               items: [
                 {
-                  question: `Why don't I see ${enText("settings.documents.title")} in Settings?`,
-                  answer: `Documents are offered only to a business whose country is Czechia and whose currency is CZK. Check ${en("settings.legalEntity.title")} in ${en("settings.profile.title")}.`,
+                  question: `"${enText("settings.receipts.notOffered")}"`,
+                  answer: `Check the country and the currency in ${en("nav.settings")} › ${en("settings.business.title")} › ${en("settings.business.countryAndCurrency")}: they have to be Czechia and CZK.`,
                 },
                 {
                   question: "Why does a payment have no document?",
                   answer:
-                    "It was paid before you switched documents on, it isn't in crowns, it brought less than it asked, or its document is waiting for something. The payment detail says which.",
+                    "It was paid before you switched documents on, its payment method gets no document by itself, staff chose to go without one, it isn't in crowns, it brought less than it asked, or its document is waiting for something. The payment detail says which.",
                 },
                 {
                   question: `"${enText("paymentDetail.taxDocument.two")}"`,

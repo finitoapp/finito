@@ -10,7 +10,7 @@ const enText = appTexts("en")
 /** Cash: the method, taking it, rounding, tips, EET, refunds and the drawer. */
 export const platbaVHotovosti: HelpGuide = {
   category: "payments",
-  updated: "2026-12-10",
+  updated: "2026-12-22",
   related: ["spropitne", "vraceni-penez", "statistiky"],
   content: {
     cs: {
@@ -76,10 +76,6 @@ export const platbaVHotovosti: HelpGuide = {
                 },
                 {
                   text: `Klepněte na ${cs("paymentWait.cashPaid.action")}. Aplikace ukáže ${cs("paymentWait.paid")}.`,
-                  shot: {
-                    name: "paid",
-                    alt: "Potvrzení přijaté platby v hotovosti",
-                  },
                 },
               ],
             },
@@ -90,7 +86,7 @@ export const platbaVHotovosti: HelpGuide = {
             },
             {
               kind: "paragraph",
-              text: `Přijatá hotovost, která se liší od ceny, je pak vidět v detailu platby v ${cs("nav.activity")} › ${cs("activity.tabs.payments")}.`,
+              text: `Přijatá hotovost, která se liší od ceny, je pak vidět v detailu platby v ${cs("nav.activity")} › ${cs("activity.tabs.sales")}.`,
             },
           ],
         },
@@ -147,7 +143,7 @@ export const platbaVHotovosti: HelpGuide = {
               items: [
                 "Se zapnutou evidencí tržeb se hotovost eviduje jako každá jiná platba v korunách, jakmile ji označíte jako zaplacenou.",
                 "Eviduje se přijatá hotovost, ne přesná cena: platba za 78,90 Kč jako 79 Kč, a nechá-li vám zákazník drobné, i s nimi.",
-                `Při volbě ${cs("settings.eet.tip.employees.title")} se eviduje jen cena zboží zaokrouhlená na koruny, bez spropitného.`,
+                `Patří-li spropitné zaměstnancům, eviduje se jen cena zboží zaokrouhlená na koruny, bez spropitného.`,
               ],
             },
             {
@@ -182,7 +178,7 @@ export const platbaVHotovosti: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `Kolik má být v pokladně, ukáže očekávaná hotovost v ${cs("nav.activity")} › ${cs("activity.tabs.stats")}. Počítá s cenou plateb, ne s přijatou hotovostí, takže zaokrouhlení a drobné navíc v ní nejsou. Uzávěrku dne aplikace nemá. Jak pokladnu spočítat, popisuje návod [Statistiky a konec dne](statistiky).`,
+              text: `Kolik má být v pokladně, ukáže očekávaná hotovost v ${cs("nav.activity")} › ${cs("activity.tabs.stats")}. Počítá s cenou plateb, ne s přijatou hotovostí, takže zaokrouhlení a drobné navíc v ní nejsou. Uzávěrku dne dělat nemusíte. Jak pokladnu spočítat, popisuje návod [Statistiky a konec dne](statistiky).`,
             },
           ],
         },
@@ -281,10 +277,6 @@ export const platbaVHotovosti: HelpGuide = {
                 },
                 {
                   text: `Ťuknite na ${sk("paymentWait.cashPaid.action")}. Aplikácia ukáže ${sk("paymentWait.paid")}.`,
-                  shot: {
-                    name: "paid",
-                    alt: "Potvrdenie prijatej platby v hotovosti",
-                  },
                 },
               ],
             },
@@ -295,7 +287,7 @@ export const platbaVHotovosti: HelpGuide = {
             },
             {
               kind: "paragraph",
-              text: `Prijatá hotovosť, ktorá sa líši od ceny, je potom vidieť v detaile platby v ${sk("nav.activity")} › ${sk("activity.tabs.payments")}.`,
+              text: `Prijatá hotovosť, ktorá sa líši od ceny, je potom vidieť v detaile platby v ${sk("nav.activity")} › ${sk("activity.tabs.sales")}.`,
             },
           ],
         },
@@ -352,7 +344,7 @@ export const platbaVHotovosti: HelpGuide = {
               items: [
                 "So zapnutou evidenciou tržieb sa hotovosť eviduje ako každá iná platba v českých korunách, hneď ako ju označíte ako zaplatenú.",
                 "Eviduje sa prijatá hotovosť, nie presná cena: platba za 78,90 Kč ako 79 Kč, a ak vám zákazník nechá drobné, aj s nimi.",
-                `Pri voľbe ${sk("settings.eet.tip.employees.title")} sa eviduje len cena tovaru zaokrúhlená na koruny, bez prepitného.`,
+                `Ak prepitné patrí zamestnancom, eviduje sa len cena tovaru zaokrúhlená na koruny, bez prepitného.`,
               ],
             },
             {
@@ -387,7 +379,7 @@ export const platbaVHotovosti: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `Koľko má byť v pokladnici, ukáže očakávaná hotovosť v ${sk("nav.activity")} › ${sk("activity.tabs.stats")}. Počíta s cenou platieb, nie s prijatou hotovosťou, takže zaokrúhlenie a drobné navyše v nej nie sú. Uzávierku dňa aplikácia nemá. Ako pokladnicu spočítať, opisuje návod [Štatistiky a koniec dňa](statistiky).`,
+              text: `Koľko má byť v pokladnici, ukáže očakávaná hotovosť v ${sk("nav.activity")} › ${sk("activity.tabs.stats")}. Počíta s cenou platieb, nie s prijatou hotovosťou, takže zaokrúhlenie a drobné navyše v nej nie sú. Uzávierku dňa robiť nemusíte. Ako pokladnicu spočítať, opisuje návod [Štatistiky a koniec dňa](statistiky).`,
             },
           ],
         },
@@ -486,10 +478,6 @@ export const platbaVHotovosti: HelpGuide = {
                 },
                 {
                   text: `Tap ${en("paymentWait.cashPaid.action")}. The app shows ${en("paymentWait.paid")}.`,
-                  shot: {
-                    name: "paid",
-                    alt: "A cash payment confirmed as received",
-                  },
                 },
               ],
             },
@@ -500,7 +488,7 @@ export const platbaVHotovosti: HelpGuide = {
             },
             {
               kind: "paragraph",
-              text: `Cash received that differs from the price shows in the payment's detail in ${en("nav.activity")} › ${en("activity.tabs.payments")}.`,
+              text: `Cash received that differs from the price shows in the payment's detail in ${en("nav.activity")} › ${en("activity.tabs.sales")}.`,
             },
           ],
         },
@@ -557,7 +545,7 @@ export const platbaVHotovosti: HelpGuide = {
               items: [
                 "With sales reporting on, cash is reported like any other payment in Czech crowns, as soon as you mark it paid.",
                 "What is reported is the cash received, not the exact price: a payment of 78.90 Kč as 79 Kč, and with the change if the customer leaves it.",
-                `With ${en("settings.eet.tip.employees.title")} chosen, only the price of the goods, rounded to crowns, is reported, without the tip.`,
+                `When tips belong to the employees, only the price of the goods, rounded to crowns, is reported, without the tip.`,
               ],
             },
             {
@@ -592,7 +580,7 @@ export const platbaVHotovosti: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `The expected cash in ${en("nav.activity")} › ${en("activity.tabs.stats")} tells you what should be in the drawer. It counts the price of the payments, not the cash received, so rounding and extra change are not in it. The app has no end-of-day closing. How to count the drawer is in the guide [Statistics and the end of the day](statistiky).`,
+              text: `The expected cash in ${en("nav.activity")} › ${en("activity.tabs.stats")} tells you what should be in the drawer. It counts the price of the payments, not the cash received, so rounding and extra change are not in it. You don't have to close the day. How to count the drawer is in the guide [Statistics and the end of the day](statistiky).`,
             },
           ],
         },

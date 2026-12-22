@@ -22,7 +22,7 @@ import { appTexts } from "@/features/help/help-guide.ts"
 import {
   helpGuidePaths,
   helpIndexPaths,
-  helpShotUrl,
+  helpShotUrls,
 } from "@/features/help/help-guides.ts"
 import { fillHelp, HelpText } from "@/features/help/help-text.tsx"
 import { LandingLink } from "@/features/landing/landing-link.tsx"
@@ -238,10 +238,10 @@ function InstallVisual({
             </span>
           </span>
         </div>
-        <div className="flex h-60 flex-col items-center justify-center gap-2.5 bg-[#0a0b0d] text-white">
+        <div className="flex h-60 flex-col items-center justify-center gap-2.5 bg-[#f3f2ee] dark:bg-[#0a0b0d]">
           <img src="/landing/pwa-icon.svg" alt="" className="size-14" />
           <b className="text-lg">{fill("{appName}")}</b>
-          <span className="text-[13px] text-white/65">
+          <span className="text-[13px] text-muted-foreground">
             {appTexts(language)("onboarding.welcome.tagline")}
           </span>
         </div>
@@ -253,7 +253,7 @@ function InstallVisual({
       shots={[
         {
           name: "welcome",
-          src: helpShotUrl(language, "welcome"),
+          src: helpShotUrls(language, "welcome"),
           alt: fill(content.install.androidAlt),
         },
       ]}
@@ -394,7 +394,7 @@ function Setup({ language, content }: PageProps) {
         <StartSetupPhone
           shots={setup.steps.map((step) => ({
             name: step.shot,
-            src: helpShotUrl(language, step.shot),
+            src: helpShotUrls(language, step.shot),
             alt: fill(step.alt),
           }))}
           targets={setup.steps.map((step) => step.targets)}
@@ -440,15 +440,15 @@ function Payment({ language, content }: PageProps) {
       visual={
         <StartPaymentPhone
           shots={[
-            { name: "home", src: helpShotUrl(language, "home"), alt: "" },
+            { name: "home", src: helpShotUrls(language, "home"), alt: "" },
             {
               name: "payment",
-              src: helpShotUrl(language, "payment"),
+              src: helpShotUrls(language, "payment"),
               alt: fill(payment.paymentAlt),
             },
             {
               name: "paid",
-              src: helpShotUrl(language, "paid"),
+              src: helpShotUrls(language, "paid"),
               alt: fill(payment.paidAlt),
             },
           ]}
