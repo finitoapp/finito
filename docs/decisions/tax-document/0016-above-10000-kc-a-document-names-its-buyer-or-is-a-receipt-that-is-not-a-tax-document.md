@@ -6,7 +6,7 @@ Date: 2026-12-04
 ## Context
 
 A simplified tax document is allowed only up to 10 000 Kč (ZDPH § 30
-odst. 1), measured on the goods total with VAT (`tax-document/0007`). Above
+odst. 1), measured on the goods total with VAT (`tax-document/0038`). Above
 it a VAT payer's tax document names the buyer with its sídlo and its DIČ,
 and each line's unit price without VAT (§ 29 odst. 1 písm. c), d), i)).
 Such a payment waited for its buyer and the payment detail sent the
@@ -77,7 +77,7 @@ it last owns the document (`tax-document/0012`).
   is kept as typed, since a buyer can be foreign. Since `tax-document/0035`
   an entered IČO is kept with the buyer and printed.
 - The limit is on the goods: a tip, the rounding and money above the goods
-  do not count (`tax-document/0007`). Goods of exactly 10 000,00 Kč still get
+  do not count (`tax-document/0038`). Goods of exactly 10 000,00 Kč still get
   a simplified document. A non-payer's document never waits for a buyer.
 
 ## Alternatives considered

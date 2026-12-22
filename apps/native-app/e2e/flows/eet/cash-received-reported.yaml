@@ -64,7 +64,7 @@ tags: [eet]
       platform: Android
     commands:
       - hideKeyboard
-- assertVisible: '${output.tv("paymentWait.cashPaid.difference", { amount: "CZK.1.10" })}'
+- assertVisible: '${output.tv("paymentWait.cashPaid.tip", { amount: "CZK.1" })}'
 - runFlow: ../../subflows/mark-cash-paid.yaml
 - runFlow:
     file: ../../subflows/eet-mock.yaml
@@ -76,7 +76,7 @@ tags: [eet]
     env:
       ROUTE: activity/${output.paymentId}
       TEXT: '${output.tv("paymentDetail.number", { number: "(\\d{6}-)?([A-Z]+-)?\\d+" })}'
-- assertVisible: '${output.tv("paymentDetail.facts.cashReceived", { amount: "CZK.80" })}.*'
+- assertVisible: '${output.tv("paymentDetail.facts.cashReceived", { amount: "CZK.80" })}'
 - scrollUntilVisible:
     element: ${output.t["paymentDetail.history.eetConfirmed"]}
     timeout: 20000

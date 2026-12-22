@@ -4,15 +4,13 @@ import type {
 } from "../shared/document-question.ts"
 
 /**
- * What the Paid screen puts under its amount (design/0018): the change to
- * hand back for cash taken over the charge, and the tip inside the amount.
- * Either is `null` when there is none.
+ * The money on the Paid screen (design/0020): what was paid, for cash the
+ * cash received, and the purchase and the tip inside it, `null` without a
+ * tip. Cash above the rounded charge is the tip (payment/0043), never change
+ * to hand back.
  */
 export interface PaidMoney {
-  readonly change: {
-    readonly received: number
-    readonly change: number
-  } | null
+  readonly paid: number
   readonly tip: { readonly spend: number; readonly tip: number } | null
 }
 
@@ -24,19 +22,19 @@ export const paidMoneyOf = ({
   readonly amount: number
   readonly cashReceivedAmount: number | null
   readonly receivedTipAmount: number
-}): PaidMoney => ({
-  change:
-    cashReceivedAmount !== null && cashReceivedAmount > amount
-      ? { received: cashReceivedAmount, change: cashReceivedAmount - amount }
-      : null,
-  tip:
-    receivedTipAmount > 0
-      ? { spend: amount - receivedTipAmount, tip: receivedTipAmount }
-      : null,
-})
+}): PaidMoney => {
+  const paid = cashReceivedAmount ?? amount
+  return {
+    paid,
+    tip:
+      receivedTipAmount > 0
+        ? { spend: paid - receivedTipAmount, tip: receivedTipAmount }
+        : null,
+  }
+}
 
 /**
- * What the Paid screen offers for a document question (design/0018): the
+ * What the Paid screen offers for a document question (design/0020): the
  * document's actions answer with `issue`, or `issueWithoutEet` while the
  * EET switch, shown only when the question leaves EET to staff, is off;
  * "Without document" answers with `withoutDocument` where the question has

@@ -55,7 +55,7 @@ the merchant may have corrected its document outside the app.
   - By amount, money the payment took outside its document's base comes
     back first and corrects nothing: the original's "Přeplatek", its tip
     lines, a cash rounding up and every claim the original does not cover
-    (`tax-document/0007`). An earlier refund by amount took from that money
+    (`tax-document/0038`). An earlier refund by amount took from that money
     what it returned beyond its own correction, and one not corrected yet
     is taken to have returned it first. The rest is spread over the rates
     in proportion to what each still holds after earlier corrections, by
@@ -220,7 +220,7 @@ the merchant may have corrected its document outside the app.
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: corrective documents > a refund after documents were switched off is still corrected`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: corrective documents > a refund after the sídlo changed holds the sídlo of the original`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: corrective documents > a non-payer's receipt refunded after the account became a VAT payer gets a Doklad o vrácení platby without VAT`
-- `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: corrective documents > change left in cash comes back before any goods: 155,00 back of 155,00 paid with 200,00 corrects 110,00`
+- `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: corrective documents > change left in cash is a tip: 155,00 back of 155,00 paid with 200,00 corrects all 155,00`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: corrective documents > 155,40 in cash rounded down to 155,00 and refunded in full is corrected for all 155,40 its document states`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: corrective documents > 155,60 in cash rounded up to 156,00 returns its rounding first: 100,00 back corrects 99,60, and the last 56,00 corrects the 56,00 its document still states`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: corrective documents > a refund of a payment without a document gets none`

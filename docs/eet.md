@@ -378,8 +378,8 @@ refund's reversal's (`correctionEet`).
 Nothing here changes what EET is sent. A document's goods total can differ
 from the amount of its sale, since the document keeps the change a guest
 left and a transfer's surplus outside every base
-([`tax-document/0007`](decisions/tax-document/)) while EET is sent the money
-received ([`payment/0003`](decisions/payment/0003-a-cash-tip-is-what-the-goods-leave.md),
+([`tax-document/0038`](decisions/tax-document/)) while EET is sent the money
+received ([`payment/0043`](decisions/payment/0043-cash-above-the-rounded-goods-is-always-the-tip.md),
 [`eet/0020`](decisions/eet/0020-extra-money-is-not-reported.md)).
 
 ## Refunds and storno

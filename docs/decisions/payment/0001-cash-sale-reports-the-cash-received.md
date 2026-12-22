@@ -30,7 +30,7 @@ The cash register balance drifts from the cash in the drawer by the rounding
 differences, and no view shows that drift. The payment detail shows a
 payment's cash received when it differs from the charge. A cash payment
 settled before the received amount was recorded reports its charge. With a
-tip, the cash above the goods in whole crowns is the tip (see payment/0003).
+tip, the cash above the goods in whole crowns is the tip (see payment/0043).
 
 ## Enforced by
 

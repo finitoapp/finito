@@ -598,6 +598,26 @@ describe("createEetSale", () => {
     ).resolves.toMatchObject([{ amount: 5_600, reportedTipAmount: 0 }])
   })
 
+  test("leaves the change left in cash out as a tip while tips belong to employees", async () => {
+    await using context = await createEetTestContext()
+    await configureEet(context)
+    await using run = testCreateRun(context.deps)
+    const cashSale = {
+      amount: NonNegativeInteger(7_890),
+      cashReceivedAmount: NonNegativeInteger(8_000),
+    }
+    const businessTip = await createSaleForNewPayment(context, cashSale)
+    await run.ok(saveEetTipOwner("employees"))
+    const employeesTip = await createSaleForNewPayment(context, cashSale)
+
+    await expect(
+      context.deps.evolu.loadQuery(eetSaleByIdQuery(businessTip))
+    ).resolves.toMatchObject([{ amount: 8_000, reportedTipAmount: 100 }])
+    await expect(
+      context.deps.evolu.loadQuery(eetSaleByIdQuery(employeesTip))
+    ).resolves.toMatchObject([{ amount: 7_900, reportedTipAmount: 0 }])
+  })
+
   test("leaves the tip out of the cash received while tips belong to employees", async () => {
     await using context = await createEetTestContext()
     await configureEet(context)

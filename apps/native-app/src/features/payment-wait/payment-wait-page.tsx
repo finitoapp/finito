@@ -34,7 +34,10 @@ import {
   payPaymentWithSwitchioCard,
   resolveSwitchioCardPayment,
 } from "@payky/core/modules/payment/payment-actions"
-import { isCashPayable } from "@payky/core/modules/payment/payment-cash-utils"
+import {
+  deriveReceivedTipAmount,
+  isCashPayable,
+} from "@payky/core/modules/payment/payment-cash-utils"
 import type {
   MarkPaymentPaidCardError,
   PayPaymentWithSwitchioCardError,
@@ -640,6 +643,10 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
     currency: payment.currency,
     edited,
   })
+  const cashTipAmount = deriveReceivedTipAmount({
+    ...payment,
+    cashReceivedAmount: receivedAmount,
+  })
   const formatMinor = (value: number) =>
     formatMoney({ value: Integer(value), currency: payment.currency }, locale)
   const canMarkCashPaid =
@@ -1109,10 +1116,10 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
                 amount: formatMinor(leastReceived),
               })}
             </FieldError>
-          ) : receivedAmount === payment.amount ? null : (
+          ) : cashTipAmount === 0 ? null : (
             <FieldDescription>
-              {t("paymentWait.cashPaid.difference", {
-                amount: formatMinor(receivedAmount - payment.amount),
+              {t("paymentWait.cashPaid.tip", {
+                amount: formatMinor(cashTipAmount),
               })}
             </FieldDescription>
           )}

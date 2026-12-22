@@ -2,38 +2,31 @@ import { describe, expect, it } from "vitest"
 import { documentActionsOf, paidMoneyOf } from "./paid-summary.ts"
 
 describe("paidMoneyOf", () => {
-  it("shows the change only when more cash came than the amount", () => {
+  it("shows cash rounded to whole crowns as paid, with nothing to hand back or tip", () => {
     expect(
       paidMoneyOf({
-        amount: 340,
-        cashReceivedAmount: 500,
+        amount: 7_890,
+        cashReceivedAmount: 7_900,
         receivedTipAmount: 0,
       })
-    ).toEqual({ change: { received: 500, change: 160 }, tip: null })
-    expect(
-      paidMoneyOf({
-        amount: 340,
-        cashReceivedAmount: 340,
-        receivedTipAmount: 0,
-      }).change
-    ).toBeNull()
-    expect(
-      paidMoneyOf({
-        amount: 340,
-        cashReceivedAmount: null,
-        receivedTipAmount: 0,
-      }).change
-    ).toBeNull()
+    ).toEqual({ paid: 7_900, tip: null })
   })
 
-  it("splits a tip out of the amount", () => {
+  it("splits a tip out of what was paid", () => {
     expect(
       paidMoneyOf({
         amount: 400,
         cashReceivedAmount: null,
         receivedTipAmount: 60,
-      }).tip
-    ).toEqual({ spend: 340, tip: 60 })
+      })
+    ).toEqual({ paid: 400, tip: { spend: 340, tip: 60 } })
+    expect(
+      paidMoneyOf({
+        amount: 7_890,
+        cashReceivedAmount: 8_000,
+        receivedTipAmount: 100,
+      })
+    ).toEqual({ paid: 8_000, tip: { spend: 7_900, tip: 100 } })
   })
 })
 

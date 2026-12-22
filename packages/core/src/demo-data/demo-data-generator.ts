@@ -595,10 +595,9 @@ export const generateDemoData =
           case "cash": {
             advance(random.int(20, 70) * second)
             const least = roundCashAmount({ amount, currency })
-            const note = random.weighted(
-              [10_000, 20_000, 50_000, 100_000],
-              () => 1
-            )
+            // What the customer leaves above the charge is a tip
+            // (payment/0043): up to the next ten crowns.
+            const tenCrowns = 1_000
             await demoRun.orThrow(
               markPaymentPaidCash({
                 paymentId,
@@ -606,7 +605,9 @@ export const generateDemoData =
                 deviceId,
                 receivedAmount: random.chance(0.6)
                   ? least
-                  : NonNegativeInteger(Math.ceil(least / note) * note),
+                  : NonNegativeInteger(
+                      Math.ceil(least / tenCrowns) * tenCrowns
+                    ),
               })
             )
             return

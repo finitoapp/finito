@@ -4151,13 +4151,14 @@ describe("tax document issuing job: corrective documents", () => {
     )
   }
 
-  test("change left in cash comes back before any goods: 155,00 back of 155,00 paid with 200,00 corrects 110,00", async () => {
+  test("change left in cash is a tip: 155,00 back of 155,00 paid with 200,00 corrects all 155,00", async () => {
     await using context = await createEetTestContext()
     const paymentId = await cafeBill(context, { cashReceived: 20_000 })
     expect(await cashDocumentOf(context, paymentId)).toMatchObject({
       goodsTotal: 15_500,
       paid: 20_000,
-      overpayment: 4_500,
+      tip: 4_500,
+      overpayment: 0,
     })
 
     await refundByAmount(context, paymentId, 15_500, context.deviceId)
@@ -4166,9 +4167,8 @@ describe("tax document issuing job: corrective documents", () => {
     expect(await correctionsOf(context, paymentId)).toMatchObject([
       {
         content: {
-          corrects: "partOfPayment",
-          recap: [{ total: -4_613 }, { total: -6_387 }],
-          total: -11_000,
+          corrects: "lines",
+          total: -15_500,
         },
       },
     ])

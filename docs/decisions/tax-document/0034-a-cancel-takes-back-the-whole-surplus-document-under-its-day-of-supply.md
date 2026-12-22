@@ -8,7 +8,7 @@ Date: 2026-12-19
 A surplus document is cancelled by a corrective document that negates its
 lines, its recap and its goods (`tax-document/0018`). The surplus document
 also states its rounding, its tip and the money above its goods, and says
-what was paid in all (`tax-document/0007`). The cancel left them standing:
+what was paid in all (`tax-document/0038`). The cancel left them standing:
 in the accountant's export a document of 1 050,40 Kč (goods 1 000, tip 50,
 rounding 0,40), its duplicate and the cancel added up to 1 100,80 Kč, while
 1 050,40 Kč arrived. The VAT was right, since the recap was negated whole.

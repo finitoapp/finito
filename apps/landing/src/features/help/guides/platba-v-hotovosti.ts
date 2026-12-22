@@ -72,7 +72,7 @@ export const platbaVHotovosti: HelpGuide = {
                   text: `Na obrazovce platby zvolte ${cs("paymentWait.method.cash")}, pokud už není vybraná.`,
                 },
                 {
-                  text: `Zkontrolujte pole ${cs("paymentWait.cashPaid.received")}. Je předvyplněné cenou zaokrouhlenou pro hotovost. Když vám zákazník nechá drobné, částku zvyšte; pod polem uvidíte rozdíl proti ceně.`,
+                  text: `Zkontrolujte pole ${cs("paymentWait.cashPaid.received")}. Je předvyplněné cenou zaokrouhlenou pro hotovost. Když vám zákazník nechá drobné, částku zvyšte; pod polem uvidíte, kolik z ní je spropitné.`,
                 },
                 {
                   text: `Klepněte na ${cs("paymentWait.cashPaid.action")}. Aplikace ukáže ${cs("paymentWait.paid")}.`,
@@ -113,8 +113,7 @@ export const platbaVHotovosti: HelpGuide = {
               kind: "list",
               items: [
                 "Pole s přijatou hotovostí je předvyplněné cenou i se spropitným, zaokrouhlenou jako celek.",
-                "Má-li platba spropitné, je spropitným všechno, co zákazník dal nad cenu zboží zaokrouhlenou na koruny. Drobné, které vám nechá, se k němu přičtou.",
-                "Platba bez spropitného nechá drobné navíc jako přeplatek. Spropitné se z nich nestane.",
+                "Spropitné je všechno, co zákazník dal nad cenu zboží zaokrouhlenou na koruny, i když jste předtím žádné nezvolili. Samotné zaokrouhlení spropitné není.",
                 "Spropitné v hotovosti se proto může od zvoleného lišit o drobné. Detail platby ukazuje to, které jste opravdu dostali.",
               ],
             },
@@ -168,7 +167,7 @@ export const platbaVHotovosti: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: "Na dokladu k hotovostní platbě je zboží za přesnou cenu. Pod celkem je řádek „Zaokrouhlení“ s rozdílem do celých korun a drobné navíc jako „Spropitné“, nebo, u platby bez spropitného, „Přeplatek“. Do základu DPH nic z toho nepatří. Doklad uvádí, že se platilo hotově. Víc v návodu [Doklady](doklady).",
+              text: "Na dokladu k hotovostní platbě je zboží za přesnou cenu. Pod celkem je řádek „Zaokrouhlení“ s rozdílem do celých korun a drobné navíc jako „Spropitné“. Do základu DPH nic z toho nepatří. Doklad uvádí, že se platilo hotově. Víc v návodu [Doklady](doklady).",
             },
           ],
         },
@@ -273,7 +272,7 @@ export const platbaVHotovosti: HelpGuide = {
                   text: `Na obrazovke platby zvoľte ${sk("paymentWait.method.cash")}, ak už nie je vybraná.`,
                 },
                 {
-                  text: `Skontrolujte pole ${sk("paymentWait.cashPaid.received")}. Je predvyplnené cenou zaokrúhlenou pre hotovosť. Keď vám zákazník nechá drobné, sumu zvýšte; pod poľom uvidíte rozdiel oproti cene.`,
+                  text: `Skontrolujte pole ${sk("paymentWait.cashPaid.received")}. Je predvyplnené cenou zaokrúhlenou pre hotovosť. Keď vám zákazník nechá drobné, sumu zvýšte; pod poľom uvidíte, koľko z nej je prepitné.`,
                 },
                 {
                   text: `Ťuknite na ${sk("paymentWait.cashPaid.action")}. Aplikácia ukáže ${sk("paymentWait.paid")}.`,
@@ -314,8 +313,7 @@ export const platbaVHotovosti: HelpGuide = {
               kind: "list",
               items: [
                 "Pole s prijatou hotovosťou je predvyplnené cenou aj s prepitným, zaokrúhlenou ako celok.",
-                "Ak má platba prepitné, je prepitným všetko, čo zákazník dal nad cenu tovaru zaokrúhlenú na koruny. Drobné, ktoré vám nechá, sa k nemu pripočítajú.",
-                "Platba bez prepitného nechá drobné navyše ako preplatok. Prepitné sa z nich nestane.",
+                "Prepitné je všetko, čo zákazník dal nad cenu tovaru zaokrúhlenú na koruny, aj keď ste predtým žiadne nezvolili. Samotné zaokrúhlenie prepitné nie je.",
                 "Prepitné v hotovosti sa preto môže od zvoleného líšiť o drobné. Detail platby ukazuje to, ktoré ste naozaj dostali.",
               ],
             },
@@ -369,7 +367,7 @@ export const platbaVHotovosti: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: "Na doklade k hotovostnej platbe je tovar za presnú cenu. Pod celkom je riadok „Zaokrouhlení“ s rozdielom do celých korún a drobné navyše ako „Spropitné“, alebo, pri platbe bez prepitného, „Přeplatek“. Do základu DPH nič z toho nepatrí. Doklad uvádza, že sa platilo v hotovosti. Viac v návode [Doklady](doklady).",
+              text: "Na doklade k hotovostnej platbe je tovar za presnú cenu. Pod celkom je riadok „Zaokrouhlení“ s rozdielom do celých korún a drobné navyše ako „Spropitné“. Do základu DPH nič z toho nepatrí. Doklad uvádza, že sa platilo v hotovosti. Viac v návode [Doklady](doklady).",
             },
           ],
         },
@@ -474,7 +472,7 @@ export const platbaVHotovosti: HelpGuide = {
                   text: `On the payment screen choose ${en("paymentWait.method.cash")}, if it is not chosen already.`,
                 },
                 {
-                  text: `Check the ${en("paymentWait.cashPaid.received")} field. It starts at the price rounded for cash. When the customer leaves the change, raise the amount; the field then shows the difference from the price.`,
+                  text: `Check the ${en("paymentWait.cashPaid.received")} field. It starts at the price rounded for cash. When the customer leaves the change, raise the amount; below the field you see how much of it is the tip.`,
                 },
                 {
                   text: `Tap ${en("paymentWait.cashPaid.action")}. The app shows ${en("paymentWait.paid")}.`,
@@ -515,8 +513,7 @@ export const platbaVHotovosti: HelpGuide = {
               kind: "list",
               items: [
                 "The cash received field starts at the price with the tip, rounded as a whole.",
-                "When a payment has a tip, everything the customer gave above the price of the goods, rounded to crowns, is the tip. Change they leave you is added to it.",
-                "A payment without a tip keeps extra change as an overpayment. It does not become a tip.",
+                "Everything the customer gave above the price of the goods, rounded to crowns, is the tip, even if you chose none before. The rounding itself is not a tip.",
                 "A cash tip can therefore differ from the one chosen by small change. The payment's detail shows the tip you actually received.",
               ],
             },
@@ -570,7 +567,7 @@ export const platbaVHotovosti: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: "A document for a cash payment lists the goods at their exact price. Below the total, the row “Zaokrouhlení” shows the difference to whole crowns, and extra change shows as “Spropitné” or, on a payment without a tip, “Přeplatek”. None of it is in the VAT base. The document says the payment was in cash. More in the guide [Documents](doklady).",
+              text: "A document for a cash payment lists the goods at their exact price. Below the total, the row “Zaokrouhlení” shows the difference to whole crowns, and extra change shows as “Spropitné”. None of it is in the VAT base. The document says the payment was in cash. More in the guide [Documents](doklady).",
             },
           ],
         },

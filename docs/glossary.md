@@ -267,7 +267,7 @@ where it is specified; the specification wins over this page.
   (`calculatePaymentBaseAmount`). A document's goods total is the total of
   its lines net of their discounts, with the tip lines left out, and only
   it enters a VAT rate and the 10 000 Kč limit
-  (`docs/decisions/tax-document/0007`). A document is issued when its goods
+  (`docs/decisions/tax-document/0038`). A document is issued when its goods
   total and its tip lines add up to its payment's goods.
 
 ## Accounts, devices, owners

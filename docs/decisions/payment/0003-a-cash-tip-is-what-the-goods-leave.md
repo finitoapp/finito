@@ -1,6 +1,6 @@
 # 0003 In cash, the tip is what the customer gave above the goods in whole crowns
 
-Status: accepted
+Status: superseded by payment/0043
 Date: 2026-10-02
 
 ## Context

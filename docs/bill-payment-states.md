@@ -220,7 +220,7 @@ amount, the payment's `amount` otherwise, plus what its claims brought
 beyond `amount`, less the payment's tip and every earlier refund of goods.
 In cash with a received amount, the tip is what the cash brought above the
 goods rounded to whole crowns (see
-[`payment/0003`](decisions/payment/0003-a-cash-tip-is-what-the-goods-leave.md)). When there is such an excess, the refund dialog prefills it, capped
+[`payment/0043`](decisions/payment/0043-cash-above-the-rounded-goods-is-always-the-tip.md)). When there is such an excess, the refund dialog prefills it, capped
 at what is left. A refund of a CZK payment from the cash register is
 prefilled in whole crowns, never above what is left. The refund keeps the
 exact amount it returns, and a refund from the cash register records beside

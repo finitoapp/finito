@@ -41,7 +41,7 @@ remain, staff can still enter the tip's amount as goods under part, which is
 reversed as goods; the whole payment and "only the tip" on the refund screen,
 and the note that part leaves the tip out, are what steer them to the tip's
 own record. How a tip refund reaches EET is eet/0011. In cash, the whole tip
-is the tip the cash brought above the goods (see payment/0003).
+is the tip the cash brought above the goods (see payment/0043).
 
 ## Enforced by
 

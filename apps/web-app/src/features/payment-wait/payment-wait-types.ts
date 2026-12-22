@@ -66,6 +66,7 @@ export type PaymentMethodOption = PaymentMethodOptionBase &
 
 export interface CashPaymentTabProps {
   readonly amount: NonNegativeInteger
+  readonly tipAmount: NonNegativeInteger
   readonly currency: FiatCurrency
   readonly canMarkCashPaid: boolean
   readonly cashPaymentErrorKey: TranslationKey | null

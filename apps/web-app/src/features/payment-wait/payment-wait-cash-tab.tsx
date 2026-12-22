@@ -1,4 +1,7 @@
-import { roundCashAmount } from "@payky/core/modules/payment/payment-cash-utils"
+import {
+  deriveReceivedTipAmount,
+  roundCashAmount,
+} from "@payky/core/modules/payment/payment-cash-utils"
 import {
   decimalAmountToMinorUnits,
   minorUnitsToDecimalString,
@@ -21,6 +24,7 @@ import { formatMoney } from "@/lib/format-utils.ts"
 
 export function CashPaymentTab({
   amount,
+  tipAmount,
   currency,
   canMarkCashPaid,
   cashPaymentErrorKey,
@@ -43,6 +47,12 @@ export function CashPaymentTab({
     parsedReceived === null || parsedReceived < leastReceivedAmount
       ? null
       : NonNegativeInteger(parsedReceived)
+  const cashTipAmount = deriveReceivedTipAmount({
+    amount,
+    tipAmount,
+    cashReceivedAmount: receivedAmount,
+    currency,
+  })
   const formatMinor = (value: number) =>
     formatMoney({ value: Integer(value), currency }, locale)
 
@@ -70,10 +80,10 @@ export function CashPaymentTab({
               amount: formatMinor(leastReceivedAmount),
             })}
           </FieldError>
-        ) : receivedAmount === amount ? null : (
+        ) : cashTipAmount === 0 ? null : (
           <FieldDescription>
-            {t("paymentWait.cashPaid.difference", {
-              amount: formatMinor(receivedAmount - amount),
+            {t("paymentWait.cashPaid.tip", {
+              amount: formatMinor(cashTipAmount),
             })}
           </FieldDescription>
         )}
