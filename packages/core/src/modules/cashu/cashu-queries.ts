@@ -249,8 +249,8 @@ export const evoluHistoryMaxRowidQuery = createQuery((db) =>
  * The operations whose `status` changed on this device after `afterRowid`,
  * in arrival order, under the given shard owners: what the booking job reads
  * on every run after its bootstrap. A rowid range, so the cost follows the
- * new changes only; unary `+` keeps SQLite on it rather than on the history
- * of every operation.
+ * changes of every table since the cursor, few on a usual run; unary `+` keeps
+ * SQLite on it rather than on the history of every operation.
  */
 export const changedCashuOperationIdsQuery = cacheQuery(
   (

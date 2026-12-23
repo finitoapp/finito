@@ -17,10 +17,12 @@ import { AppSchema, createQuery } from "./schema.ts"
  *
  * A new query it names: seek a selective column, or keep SQLite off the
  * wrong index with a unary `+`. A query whose walk is short by its nature
- * goes to `shortWalks`; `growingWalks` are the ones still to fix, and only
- * ever shrink. Both name the exact steps, so a fixed query leaves them. A
- * plan does not say how many rows wait in a queue, so one that never empties
- * passes here.
+ * goes to `shortWalks`; `growingWalks` are the ones still to fix, and should
+ * only shrink. Both name the exact steps, so a fixed query leaves them.
+ *
+ * A plan does not say how many rows a step reads, so two kinds pass unseen: a
+ * range closed on both sides, however wide (the month's documents read their
+ * whole year), and a seek of a column missing from `unselectiveColumns`.
  */
 
 const modulesRoot = path.resolve(import.meta.dirname, "../modules")
@@ -56,7 +58,6 @@ const smallTables = new Set([
   "fioPlugin",
   "fioPluginSyncPointer",
   "fioPluginToken",
-  "item",
   "legalEntity",
   "legalEntityCz",
   "methodPolicyChange",
@@ -80,7 +81,11 @@ const smallTables = new Set([
 const growsWithHistory = (table: string) =>
   table === "evolu_history" || (table in AppSchema && !smallTables.has(table))
 
-/** Columns whose one value (often null) a large part of a table shares. */
+/**
+ * Columns one value of which (often null) many rows of a table share, their
+ * number growing with the history: a variable symbol is the payment's serial
+ * of its day, so every day repeats it.
+ */
 const unselectiveColumns = new Set([
   "accountId",
   "canceledAt",
@@ -92,10 +97,13 @@ const unselectiveColumns = new Set([
   "isDeleted",
   "kind",
   "ownerId",
+  "preimage",
   "source",
   "status",
   "table",
   "tableId",
+  "taxDocumentId",
+  "variableSymbol",
 ])
 
 const id = "AAAAAAAAAAAAAAAAAAAAAA"
@@ -223,10 +231,6 @@ const shortWalks: Record<string, ReadonlyArray<string>> = {
   withdrawalsByAccountQuery: [
     "SEARCH withdrawal USING INDEX withdrawal_accountId_createdAt (accountId=? AND createdAt>?)",
   ],
-  // Its unpaired filter grows instead: it walks until it fills the page.
-  accountTransactionsQuery: [
-    "SEARCH accountTransaction USING INDEX accountTransaction_occurredAt (occurredAt>?)",
-  ],
   // A window that ends now.
   cardSwitchioClosuresOfDeviceSinceQuery: [
     "SEARCH cardSwitchioClosure USING INDEX cardSwitchioClosure_deviceId_closedAt (deviceId=? AND closedAt>?)",
@@ -240,34 +244,20 @@ const shortWalks: Record<string, ReadonlyArray<string>> = {
   salePaymentsSinceQuery: [
     "SEARCH payment USING INDEX payment_createdAt (createdAt>?)",
   ],
-  // A shard, which rotates once it is large, and the few replaced documents.
+  // A shard, which rotates once it is large.
   cashuShardUsageQuery: [
     "SEARCH evolu_history USING INDEX evolu_history_ownerId_timestamp (ownerId=?)",
   ],
-  documentHintsToWriteQuery: [
-    "SEARCH replacement USING COVERING INDEX taxDocument_replacedDocumentId_isDeleted (replacedDocumentId>?)",
-  ],
-  undocumentedPaymentsFactsQuery: [
-    "SEARCH replacement USING COVERING INDEX taxDocument_replacedDocumentId_isDeleted (replacedDocumentId>?)",
-  ],
-  // What is open or waits, which the null (or the value) marks.
+  // What is open or waits, which the null (or the value) marks, and which
+  // the work itself empties.
   eetReversalsToDeliverQuery: [
     "SEARCH eetReversal USING INDEX eetReversal_confirmedAt_saleAt (confirmedAt=? AND saleAt>?)",
-  ],
-  eetSalesToDeliverQuery: [
-    "SEARCH eetSale USING INDEX eetSale_confirmedAt_saleAt (confirmedAt=? AND saleAt>?)",
   ],
   openBillsByTableIdQuery: [
     "SEARCH bill USING INDEX bill_canceledAt_closedAt (canceledAt=? AND closedAt=?)",
   ],
-  openBillsQuery: [
-    "SEARCH bill USING INDEX bill_canceledAt_closedAt (canceledAt=? AND closedAt=?)",
-  ],
   openCardSwitchioRefundAttemptsByDeviceIdQuery: [
     "SEARCH cardSwitchioRefundAttempt USING INDEX cardSwitchioRefundAttempt_deviceId_status (deviceId=? AND status=?)",
-  ],
-  openSaleBillIdsQuery: [
-    "SEARCH bill USING INDEX bill_canceledAt_closedAt (canceledAt=? AND closedAt=?)",
   ],
   pendingQerkoPaymentAttemptsQuery: [
     "SEARCH qerkoPaymentAttempt USING INDEX qerkoPaymentAttempt_closedAt (closedAt=?)",
@@ -281,13 +271,57 @@ const shortWalks: Record<string, ReadonlyArray<string>> = {
   unconfirmedEetReversalsQuery: [
     "SEARCH eetReversal USING INDEX eetReversal_confirmedAt_saleAt (confirmedAt=? AND saleAt>?)",
   ],
+}
+
+/** Steps whose cost does grow with the history, still to fix. */
+const growingWalks: Record<string, ReadonlyArray<string>> = {
+  // Its unpaired filter walks until it fills the page.
+  accountTransactionsQuery: [
+    "SEARCH accountTransaction USING INDEX accountTransaction_occurredAt (occurredAt>?)",
+  ],
+  // Empty open bills, which nothing closes (navigation/0017).
+  openBillsQuery: [
+    "SEARCH bill USING INDEX bill_canceledAt_closedAt (canceledAt=? AND closedAt=?)",
+  ],
+  openSaleBillIdsQuery: [
+    "SEARCH bill USING INDEX bill_canceledAt_closedAt (canceledAt=? AND closedAt=?)",
+  ],
+  // Sales EET never takes stay unconfirmed.
+  eetSalesToDeliverQuery: [
+    "SEARCH eetSale USING INDEX eetSale_confirmedAt_saleAt (confirmedAt=? AND saleAt>?)",
+  ],
   unconfirmedEetSalesQuery: [
     "SEARCH eetSale USING INDEX eetSale_confirmedAt_saleAt (confirmedAt=? AND saleAt>?)",
   ],
-}
-
-/** Steps whose cost does grow with the history: a list that only shrinks. */
-const growingWalks: Record<string, ReadonlyArray<string>> = {
+  // Payments no document is issued for wait forever.
+  documentHintsToWriteQuery: [
+    "SEARCH unhintedClaim USING INDEX reconciliationClaim_taxDocumentId_claimedAt (taxDocumentId=? AND claimedAt>?)",
+    "SEARCH unhintedPayment USING COVERING INDEX payment_taxDocumentId_confirmedPaidAt (taxDocumentId=? AND confirmedPaidAt>?)",
+    "SEARCH staleClaim USING INDEX reconciliationClaim_taxDocumentId_claimedAt (taxDocumentId=?)",
+    "SEARCH replacement USING COVERING INDEX taxDocument_replacedDocumentId_isDeleted (replacedDocumentId>?)",
+    "SEARCH stalePayment USING COVERING INDEX payment_taxDocumentId_confirmedPaidAt (taxDocumentId=?)",
+  ],
+  undocumentedPaymentsFactsQuery: [
+    "SEARCH unhintedClaim USING INDEX reconciliationClaim_taxDocumentId_claimedAt (taxDocumentId=? AND claimedAt>?)",
+    "SEARCH unhintedPayment USING COVERING INDEX payment_taxDocumentId_confirmedPaidAt (taxDocumentId=? AND confirmedPaidAt>?)",
+    "SEARCH staleClaim USING INDEX reconciliationClaim_taxDocumentId_claimedAt (taxDocumentId=?)",
+    "SEARCH replacement USING COVERING INDEX taxDocument_replacedDocumentId_isDeleted (replacedDocumentId>?)",
+    "SEARCH stalePayment USING COVERING INDEX payment_taxDocumentId_confirmedPaidAt (taxDocumentId=?)",
+  ],
+  // Every day repeats its variable symbols.
+  ibanReconciliationCandidateByAccountTransactionIdQuery: [
+    "SEARCH paymentIban USING INDEX paymentIban_variableSymbol (variableSymbol=?)",
+  ],
+  ibanReconciliationCandidateByValuesQuery: [
+    "SEARCH paymentIban USING INDEX paymentIban_variableSymbol (variableSymbol=?)",
+  ],
+  ibanTransactionsWithReconciliationCandidateQuery: [
+    "SEARCH paymentIban USING INDEX paymentIban_variableSymbol (variableSymbol=?)",
+  ],
+  // Invoices nobody paid never leave.
+  unsettledLightningAddressPaymentsQuery: [
+    "SEARCH paymentLightningAddress USING INDEX paymentLightningAddress_preimage (preimage=?)",
+  ],
   cardSwitchioClosuresQuery: ["SCAN cardSwitchioClosure"],
   cashRegisterReconciliationCandidateByAccountTransactionIdQuery: [
     "SEARCH paymentCashRegister USING INDEX paymentCashRegister_accountId (accountId=?)",
@@ -384,7 +418,12 @@ test("no exported query walks a table that grows with the history, but for the k
         const step = /^(SCAN|SEARCH) (\w+)(?:.*? \((.*)\))?/u.exec(detail)
         const name = step?.[2]
         if (name === undefined) return false
-        if (!growsWithHistory(aliases.get(name) ?? name)) return false
+        // Both names, as a column's alias can be a table's name too.
+        if (
+          !growsWithHistory(name) &&
+          !growsWithHistory(aliases.get(name) ?? name)
+        )
+          return false
         if (step?.[1] === "SCAN" || detail.includes("AUTOMATIC")) return true
         // The end of an index, for a `min()` or `max()`.
         if (step?.[3] === undefined) return detail.includes("PRIMARY KEY")
