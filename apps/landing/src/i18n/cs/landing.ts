@@ -329,6 +329,14 @@ export const csLanding = {
   "landing.noNeed.alt": "Bez smlouvy, data patří vám, nikdo vás nesleduje",
   "landing.noNeed.title":
     "Bez smlouvy.\nData patří jen vám a ani my o vás nic nevíme.",
+  "landing.notFound.body":
+    "Odkaz je nejspíš starý, nebo se do adresy vloudil překlep. Na účtence máte, kam dál.",
+  "landing.notFound.home": "Na úvodní stránku",
+  "landing.notFound.instead": "Zkuste místo ní:",
+  "landing.notFound.receipt": "Účtenka",
+  "landing.notFound.status": "stránka nenalezena",
+  "landing.notFound.thanks": "Děkujeme za návštěvu",
+  "landing.notFound.title": "Tahle stránka tu není",
   "landing.privacy.meta.description":
     "Jaká data {appName} zpracovává, se kterými službami komunikuje a co tyto služby vidí. Tytéž zásady, které aplikace ukazuje v Nastavení › O aplikaci › Data a soukromí.",
   "landing.privacy.meta.title": "Zásady ochrany soukromí {appNameGen}",

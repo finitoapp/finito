@@ -84,8 +84,8 @@ file per address and language, written at build time; there is no server.
   project proxies it with the rest of `/landing`. The head comes from Next's
   Metadata API over the same copy; `sitemap.xml` and `robots.txt` are
   static route handlers with the same bytes as before. An unknown address
-  gets the host's own 404, as before: the build deletes the export's
-  `404.html` and `_not-found`, Next's English default page.
+  got the host's own 404 at first; since landing/0024 the export's
+  `404.html`, a page of the landing's own, answers it.
 
 ## Alternatives considered
 
@@ -123,10 +123,10 @@ Keeping images out of a prefetch by `fetchPriority="low"`, `loading="lazy"`
 or a `<picture>` around the first view's images: rejected, each also
 drops the page's own preload of them or slows its first view.
 
-A 404 page of the landing's own: rejected for now. With a root layout per
+A 404 page of the landing's own: rejected at first. With a root layout per
 language there is no layout for an address that matches no route, and
 Next composes a page for it only through `global-not-found`, which is
-still experimental.
+still experimental. Reversed by landing/0024.
 
 ## Consequences
 
