@@ -5,7 +5,7 @@ import {
 } from "../eet/eet-test-fixtures.ts"
 import { latestPaymentsQuery, paymentsOfSalesQuery } from "./payment-queries.ts"
 
-test("payment history limits each selection independently when switching filters", async () => {
+test("payment history keeps its limit and its chosen payments apart when switching filters", async () => {
   await using context = await createEetTestContext()
   const { evolu } = context.deps
   const first = await createTestPayment(context)
