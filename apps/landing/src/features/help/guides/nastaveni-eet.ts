@@ -151,10 +151,10 @@ export const nastaveniEet: HelpGuide = {
                   text: `Vložte certifikát. Vyberte stažený soubor .p12, vložte heslo a klepněte na **${csCertificate["landing.certificate.check"]}**. Stránka ukáže QR kód, nechte ji otevřenou.`,
                 },
                 {
-                  text: `Otevřete skener v aplikaci. Na terminálu nebo telefonu jděte do ${cs("nav.settings")} › ${cs("settings.eet.title")} › ${cs("settings.eet.certificateScreen.title")}, zvolte ${cs("settings.eet.certificateScreen.otherDevice")} a klepněte na ${cs("settings.eet.transfer.scan")}.`,
+                  text: `Otevřete skener v aplikaci. Na terminálu nebo telefonu jděte do ${cs("nav.settings")} › ${cs("settings.eet.title")} › ${cs("settings.eet.certificateScreen.title")} a zvolte ${cs("settings.eet.certificateScreen.otherDevice")}. Když se aplikace zeptá na přístup ke kameře, povolte ho.`,
                   shot: {
                     name: "eet-transfer",
-                    alt: "Obrazovka pro přenos certifikátu z jiného zařízení s tlačítkem pro naskenování QR kódu",
+                    alt: "Obrazovka pro přenos certifikátu z jiného zařízení s návodem a fotoaparátem namířeným na QR kód",
                   },
                 },
                 {
@@ -440,10 +440,10 @@ export const nastaveniEet: HelpGuide = {
                   text: `Vložte certifikát. Vyberte stiahnutý súbor .p12, vložte heslo a ťuknite na **${skCertificate["landing.certificate.check"]}**. Stránka ukáže QR kód, nechajte ju otvorenú.`,
                 },
                 {
-                  text: `Otvorte skener v aplikácii. Na termináli alebo telefóne choďte do ${sk("nav.settings")} › ${sk("settings.eet.title")} › ${sk("settings.eet.certificateScreen.title")}, zvoľte ${sk("settings.eet.certificateScreen.otherDevice")} a ťuknite na ${sk("settings.eet.transfer.scan")}.`,
+                  text: `Otvorte skener v aplikácii. Na termináli alebo telefóne choďte do ${sk("nav.settings")} › ${sk("settings.eet.title")} › ${sk("settings.eet.certificateScreen.title")} a zvoľte ${sk("settings.eet.certificateScreen.otherDevice")}. Keď sa aplikácia opýta na prístup ku kamere, povoľte ho.`,
                   shot: {
                     name: "eet-transfer",
-                    alt: "Obrazovka na prenos certifikátu z iného zariadenia s tlačidlom na naskenovanie QR kódu",
+                    alt: "Obrazovka na prenos certifikátu z iného zariadenia s návodom a fotoaparátom namiereným na QR kód",
                   },
                 },
                 {
@@ -729,10 +729,10 @@ export const nastaveniEet: HelpGuide = {
                   text: `Add the certificate. Choose the downloaded .p12 file, paste the password and tap **${enCertificate["landing.certificate.check"]}**. The page shows a QR code; keep it open.`,
                 },
                 {
-                  text: `Open the scanner in the app. On the terminal or phone go to ${en("nav.settings")} › ${en("settings.eet.title")} › ${en("settings.eet.certificateScreen.title")}, choose ${en("settings.eet.certificateScreen.otherDevice")} and tap ${en("settings.eet.transfer.scan")}.`,
+                  text: `Open the scanner in the app. On the terminal or phone go to ${en("nav.settings")} › ${en("settings.eet.title")} › ${en("settings.eet.certificateScreen.title")} and choose ${en("settings.eet.certificateScreen.otherDevice")}. If the app asks for camera access, allow it.`,
                   shot: {
                     name: "eet-transfer",
-                    alt: "The screen for a certificate from another device, with a button to scan the QR code",
+                    alt: "The screen for a certificate from another device, with the instructions and the camera pointed at the QR code",
                   },
                 },
                 {

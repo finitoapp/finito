@@ -6,6 +6,7 @@ import type {
   DocumentationLanguage,
 } from "@payky/doc-mockups/screenshot-content"
 import { expect, type Page } from "@playwright/test"
+import { encode } from "uqr"
 import { appBrand } from "../../src/core/app-brand.ts"
 import type { E2eSwitchioScenario } from "../../src/e2e/e2e-switchio-presets.ts"
 
@@ -968,4 +969,58 @@ export function alertDialog(page: Page, title: string) {
 
 export function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")
+}
+
+/**
+ * A back camera held at a computer's screen with a QR code on it, for a shot
+ * of a scanner: a headless browser has no camera. The code is never read, so
+ * the scanner keeps waiting. Call it before the page loads.
+ */
+export async function pointCameraAtQrCode(page: Page): Promise<void> {
+  await page.addInitScript((modules) => {
+    const drawScreen = (canvas: HTMLCanvasElement) => {
+      const context = canvas.getContext("2d")
+      if (context === null) return
+      const { width, height } = canvas
+      context.fillStyle = "#3b352f"
+      context.fillRect(0, 0, width, height)
+      context.translate(width / 2, height / 2)
+      context.rotate(-0.04)
+      context.fillStyle = "#15171a"
+      context.fillRect(-440, -330, 880, 660)
+      context.fillStyle = "#f4f4f2"
+      context.fillRect(-415, -305, 830, 610)
+      const size = 400 / modules.length
+      context.fillStyle = "#1b1b1b"
+      modules.forEach((row, y) => {
+        row.forEach((dark, x) => {
+          if (!dark) return
+          // Overlapping by a hair, so the rotation shows no seams.
+          context.fillRect(
+            x * size - 200,
+            y * size - 200,
+            size + 0.5,
+            size + 0.5
+          )
+        })
+      })
+    }
+    navigator.mediaDevices.getUserMedia = async () => {
+      const canvas = document.createElement("canvas")
+      canvas.width = 960
+      canvas.height = 720
+      const stream = canvas.captureStream()
+      for (const track of stream.getVideoTracks()) {
+        // A camera without a facing mode is a front one, drawn mirrored.
+        track.getSettings = () => ({ facingMode: "environment" })
+      }
+      drawScreen(canvas)
+      return stream
+    }
+    Object.assign(window, {
+      BarcodeDetector: class {
+        detect = async () => []
+      },
+    })
+  }, encode("https://finito.fit/eet").data)
 }
