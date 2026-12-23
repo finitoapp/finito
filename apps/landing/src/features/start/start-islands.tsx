@@ -600,15 +600,15 @@ export function StartPaymentPhone({
       <Phone shots={shots} shown={shown}>
         {demo.screen === "keypad" ? (
           <>
-            <span className="absolute inset-x-0 top-[11%] bottom-[2.6%] bg-[#0a0b0d]" />
-            <p className="absolute inset-x-0 top-[21%] flex h-[13%] items-center justify-center gap-[2cqw] text-white">
+            <span className="absolute inset-x-0 top-[11%] bottom-[2.6%] bg-[#f3f2ee] dark:bg-[#0a0b0d]" />
+            <p className="absolute inset-x-0 top-[21%] flex h-[13%] items-center justify-center gap-[2cqw]">
               {currencyFirst ? currencyMark : null}
               <span className="text-[14cqw] font-bold tracking-[-0.02em]">
                 {amount}
               </span>
               {currencyFirst ? null : currencyMark}
             </p>
-            <div className="absolute top-[39.9%] left-[7%] grid h-[40.5%] w-[86%] grid-cols-3 grid-rows-4">
+            <div className="absolute top-[43.9%] left-[7%] grid h-[34.9%] w-[86%] grid-cols-3 grid-rows-4">
               {keypadKeys.map((key) => (
                 <button
                   key={key}
@@ -630,9 +630,9 @@ export function StartPaymentPhone({
                           }
                     )
                   }
-                  className="group flex items-center justify-center text-[7.4cqw] font-medium text-white focus-visible:outline-none"
+                  className="group flex items-center justify-center text-[7.4cqw] font-medium focus-visible:outline-none"
                 >
-                  <span className="flex h-[58%] w-[94%] items-center justify-center rounded-full transition-colors group-hover:bg-[#1c1d20] group-focus-visible:ring-2 group-focus-visible:ring-white group-active:bg-[#2a2c31]">
+                  <span className="flex h-[78%] w-full items-center justify-center rounded-full transition-colors group-hover:bg-[#ebeae8] group-focus-visible:ring-2 group-focus-visible:ring-foreground group-active:bg-[#dedddb] dark:group-hover:bg-[#1c1d20] dark:group-active:bg-[#2a2c31]">
                     {key === "delete" ? (
                       <ChevronLeftIcon
                         aria-hidden="true"
@@ -650,13 +650,13 @@ export function StartPaymentPhone({
             <button
               type="button"
               onClick={() => dispatch({ type: "pay", amount: demoAmount })}
-              className="absolute top-[90.1%] left-[7.9%] h-[6.4%] w-[84.2%] rounded-full bg-[#f9c52b] text-[4.4cqw] font-semibold text-[#111] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="absolute top-[91%] left-[6.9%] h-[5.6%] w-[86.2%] rounded-full bg-[#f9c52b] text-[4.4cqw] font-semibold text-[#111] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
             >
               {labels.pay}
             </button>
             {stage === 1 ? (
               <Hotspot
-                box={{ left: 6.4, top: 89.3, width: 87.2, height: 8 }}
+                box={{ left: 5.9, top: 90.2, width: 88.2, height: 7.2 }}
                 className="rounded-full"
               />
             ) : null}
@@ -667,7 +667,7 @@ export function StartPaymentPhone({
               type="button"
               aria-label={labels.back}
               onClick={() => dispatch({ type: "back" })}
-              className="absolute rounded-xl focus-visible:outline-2 focus-visible:outline-white"
+              className="absolute rounded-xl focus-visible:outline-2 focus-visible:outline-foreground"
               style={boxStyle(paymentBackBox)}
             />
             <button
@@ -677,7 +677,7 @@ export function StartPaymentPhone({
                 dispatch({ type: "confirm" })
                 mark("platba", true)
               }}
-              className="absolute rounded-[14px] focus-visible:outline-2 focus-visible:outline-white"
+              className="absolute rounded-[14px] focus-visible:outline-2 focus-visible:outline-foreground"
               style={boxStyle(paymentConfirmBox)}
             >
               <span aria-hidden="true" className="landing-hotspot inset-0" />
@@ -688,7 +688,7 @@ export function StartPaymentPhone({
             type="button"
             aria-label={labels.paidBack}
             onClick={() => dispatch({ type: "reset" })}
-            className="absolute rounded-xl focus-visible:outline-2 focus-visible:outline-white"
+            className="absolute rounded-xl focus-visible:outline-2 focus-visible:outline-foreground"
             style={boxStyle(paidBackBox)}
           />
         )}

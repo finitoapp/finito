@@ -37,8 +37,8 @@ export const frameScreenCornerRadius = 80
 // (frameWidth x frameHeight above), i.e. excluding the drop-shadow's
 // margin — derived once from the body path/button rects in
 // phone-frame.svg, plus a little padding so the shadow isn't
-// clipped hard. Only the video composition uses this: it wants the frame to
-// fill its canvas edge to edge, whereas the screenshot mockup keeps the
+// clipped hard. The video composition fills its canvas with it, and the help
+// center's guides crop the mockup to it; the mockup itself keeps the
 // shadow's margin on purpose (reads better as a standalone image).
 export const frameBodyLeft = 177
 export const frameBodyTop = 168

@@ -10,7 +10,7 @@ const enText = appTexts("en")
 /** Refunds by method, cancelling a waiting payment and discarding a bill. */
 export const vraceniPenez: HelpGuide = {
   category: "payments",
-  updated: "2026-12-10",
+  updated: "2026-12-22",
   related: ["nastaveni-eet"],
   content: {
     cs: {
@@ -25,7 +25,7 @@ export const vraceniPenez: HelpGuide = {
             {
               kind: "list",
               items: [
-                `Peníze vrátíte v ${cs("nav.activity")} › ${cs("activity.tabs.payments")}: otevřete platbu a klepněte na ${cs("paymentDetail.refunds.action")}.`,
+                `Peníze vrátíte v ${cs("nav.activity")} › ${cs("activity.tabs.sales")}: otevřete platbu a klepněte na ${cs("paymentDetail.refunds.action")}.`,
                 "Vrátit jde celou platbu, její část, nebo jen spropitné. Lhůtu na to aplikace nemá.",
                 "Hotovost vydáte z pokladny a platbu kartou vrátí terminál SwitchioPay. Převod a bitcoin vrátíte sami mimo aplikaci, ta vrácení jen zapíše.",
                 `Platbu, na kterou ještě nepřišly peníze, zrušíte tlačítkem ${cs("paymentWait.cancel")}. Účet, který nikdo nezaplatí, zahodíte ikonou koše.`,
@@ -41,7 +41,7 @@ export const vraceniPenez: HelpGuide = {
               kind: "steps",
               items: [
                 {
-                  text: `Otevřete platbu. V ${cs("nav.activity")} › ${cs("activity.tabs.payments")} klepněte na platbu. Najdete ji i v detailu účtu v ${cs("activity.tabs.bills")}.`,
+                  text: `Otevřete platbu. V ${cs("nav.activity")} › ${cs("activity.tabs.sales")} klepněte na prodej. U účtu se otevře jeho detail a v něm najdete platbu, u prodeje z klávesnice rovnou platba.`,
                 },
                 {
                   text: `Klepněte na ${cs("paymentDetail.refunds.action")}. Tlačítko má jen zaplacená platba, ze které ještě zbývá co vracet.`,
@@ -263,7 +263,7 @@ export const vraceniPenez: HelpGuide = {
             {
               kind: "list",
               items: [
-                `Peniaze vrátite v ${sk("nav.activity")} › ${sk("activity.tabs.payments")}: otvorte platbu a ťuknite na ${sk("paymentDetail.refunds.action")}.`,
+                `Peniaze vrátite v ${sk("nav.activity")} › ${sk("activity.tabs.sales")}: otvorte platbu a ťuknite na ${sk("paymentDetail.refunds.action")}.`,
                 "Vrátiť sa dá celá platba, jej časť, alebo len prepitné. Lehotu na to aplikácia nemá.",
                 "Hotovosť vydáte z pokladne a platbu kartou vráti terminál SwitchioPay. Prevod a bitcoin vrátite sami mimo aplikácie, tá vrátenie len zapíše.",
                 `Platbu, na ktorú ešte neprišli peniaze, zrušíte tlačidlom ${sk("paymentWait.cancel")}. Účet, ktorý nikto nezaplatí, zahodíte ikonou koša.`,
@@ -279,7 +279,7 @@ export const vraceniPenez: HelpGuide = {
               kind: "steps",
               items: [
                 {
-                  text: `Otvorte platbu. V ${sk("nav.activity")} › ${sk("activity.tabs.payments")} ťuknite na platbu. Nájdete ju aj v detaile účtu v ${sk("activity.tabs.bills")}.`,
+                  text: `Otvorte platbu. V ${sk("nav.activity")} › ${sk("activity.tabs.sales")} ťuknite na predaj. Pri účte sa otvorí jeho detail a v ňom nájdete platbu, pri predaji z klávesnice rovno platba.`,
                 },
                 {
                   text: `Ťuknite na ${sk("paymentDetail.refunds.action")}. Tlačidlo má len zaplatená platba, z ktorej ešte zostáva čo vracať.`,
@@ -501,7 +501,7 @@ export const vraceniPenez: HelpGuide = {
             {
               kind: "list",
               items: [
-                `Refunds start in ${en("nav.activity")} › ${en("activity.tabs.payments")}: open the payment and tap ${en("paymentDetail.refunds.action")}.`,
+                `Refunds start in ${en("nav.activity")} › ${en("activity.tabs.sales")}: open the payment and tap ${en("paymentDetail.refunds.action")}.`,
                 "You can refund the whole payment, part of it, or only the tip. There is no time limit.",
                 "Cash comes out of the register and a card payment goes back through the SwitchioPay terminal. A transfer or bitcoin you return yourself outside the app, which only records the refund.",
                 `A payment no money has come for yet is cancelled with ${en("paymentWait.cancel")}. A bill nobody will pay is discarded with the bin icon.`,
@@ -517,7 +517,7 @@ export const vraceniPenez: HelpGuide = {
               kind: "steps",
               items: [
                 {
-                  text: `Open the payment. In ${en("nav.activity")} › ${en("activity.tabs.payments")} tap the payment. It is also in its bill's detail under ${en("activity.tabs.bills")}.`,
+                  text: `Open the payment. In ${en("nav.activity")} › ${en("activity.tabs.sales")} tap the sale. A bill opens with its payments listed; a keypad sale opens the payment itself.`,
                 },
                 {
                   text: `Tap ${en("paymentDetail.refunds.action")}. Only a paid payment with something left to refund has the button.`,

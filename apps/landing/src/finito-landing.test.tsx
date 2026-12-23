@@ -235,6 +235,26 @@ describe("Finito's landing", () => {
 
   // Finito's help center (landing/0018): an index, and a document per guide
   // in every language, its date in the sitemap and in its structured data.
+  // Both are in the document; CSS shows the page's own (landing/0023).
+  test("shows a guide's and getting started's screens in the page's theme", () => {
+    for (const document of ["help/transakce", "start"] as const) {
+      const main = renderLandingDocument("cs", document).split("<main")[1]
+      const shots = [...(main ?? "").matchAll(/<img[^>]*>/gu)].map(
+        ([tag]) => tag
+      )
+      const dark = shots.filter((tag) => tag.includes("hidden dark:block"))
+      const light = shots.filter((tag) => tag.includes("dark:hidden"))
+
+      expect(dark.length, document).toBeGreaterThan(0)
+      expect(light, document).toHaveLength(dark.length)
+      // What keeps the hidden theme from being downloaded.
+      expect(
+        [...dark, ...light].every((tag) => tag.includes('loading="lazy"')),
+        document
+      ).toBe(true)
+    }
+  })
+
   test("serves its help center at finito.fit/napoveda, a page per guide", () => {
     expect(landingDocuments).toEqual(
       expect.arrayContaining([

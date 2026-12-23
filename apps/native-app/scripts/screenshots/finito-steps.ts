@@ -773,7 +773,7 @@ async function waitForPaymentDetail(
 }
 
 /** Home's hamburger, named after the notifications while one is unread. */
-function hamburger(page: Page, language: DocumentationLanguage) {
+export function hamburger(page: Page, language: DocumentationLanguage) {
   return page.getByRole("button", {
     name: new RegExp(
       `^(${escapeRegExp(translate(language, "nav.menu"))}|${escapeRegExp(translate(language, "nav.notificationsUnread"))})$`,

@@ -15,6 +15,25 @@ export interface Point {
   readonly y: number
 }
 
+/** An app screen in the page's theme. */
+export interface ThemedShot {
+  readonly light: string | undefined
+  readonly dark: string | undefined
+}
+
+/**
+ * The classes that show each theme's picture on the page of that theme only.
+ * Both are in the document, since the theme is only known in the browser;
+ * give them `loading="lazy"`, and the one not displayed is never downloaded.
+ */
+export const shotThemes = [
+  { theme: "light", className: "dark:hidden" },
+  { theme: "dark", className: "hidden dark:block" },
+] as const satisfies ReadonlyArray<{
+  readonly theme: keyof ThemedShot
+  readonly className: string
+}>
+
 export const percent = (value: number) => `${value}%`
 
 /** A soft pool of accent light behind the product. */

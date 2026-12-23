@@ -192,8 +192,8 @@ const mockupMarksByBrand: Readonly<Record<BrandId, MockupMarks>> = {
     paidCheck: { top: 37.8, width: 15.3 },
   },
   finito: {
-    qrCard: { top: 36.8, left: 19.3, width: 61.3, height: 34.9 },
-    paidCheck: { top: 37.4, width: 15.3 },
+    qrCard: { top: 34.8, left: 19.3, width: 61.3, height: 35 },
+    paidCheck: { top: 22.1, width: 11.6 },
   },
 }
 

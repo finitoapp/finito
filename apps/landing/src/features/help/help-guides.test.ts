@@ -7,7 +7,7 @@ import {
 import {
   helpGuideShots,
   helpGuides,
-  helpShotUrl,
+  helpShotUrls,
 } from "@/features/help/help-guides.ts"
 import type { Language } from "@/i18n/resources.ts"
 
@@ -67,7 +67,12 @@ describe("help guides", () => {
     expect(helpGuideShots.length).toBeGreaterThan(0)
     for (const shot of new Set(helpGuideShots)) {
       for (const language of languages) {
-        expect(helpShotUrl(language, shot), `${language}/${shot}`).toBeDefined()
+        for (const theme of ["dark", "light"] as const) {
+          expect(
+            helpShotUrls(language, shot)[theme],
+            `${theme}/${language}/${shot}`
+          ).toBeDefined()
+        }
       }
     }
   })

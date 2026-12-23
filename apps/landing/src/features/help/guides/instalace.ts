@@ -7,7 +7,7 @@ const en = appLabels("en")
 /** Where to get the app on each kind of device (landing/0016). */
 export const instalace: HelpGuide = {
   category: "account",
-  updated: "2026-12-09",
+  updated: "2026-12-22",
   related: ["zaloha-uctu"],
   content: {
     cs: {
@@ -37,7 +37,7 @@ export const instalace: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: "Nejjednodušší je Google Play, odkud se aplikace aktualizuje sama. Stejně tak ze Zapstore. Soubor APK je tatáž aplikace, jen si každou novou verzi stahujete sami.",
+              text: "Nejjednodušší je Google Play, odkud se aplikace aktualizuje sama. Stejně tak ze Zapstore. Soubor APK je tatáž aplikace, jen si větší nové verze stahujete sami.",
             },
             {
               kind: "steps",
@@ -111,8 +111,7 @@ export const instalace: HelpGuide = {
                 },
                 {
                   question: "Jak aplikaci aktualizuji?",
-                  answer:
-                    "Z Google Play a ze Zapstore se aktualizuje sama, webová aplikace také. Verzi z APK aktualizujete tak, že stáhnete a nainstalujete novější APK.",
+                  answer: `Menší aktualizace si aplikace stáhne sama, ať je odkudkoli. Když je připravená, ukáže ${cs("appUpdate.available")}: klepněte na ${cs("appUpdate.action")} a aplikace se s ní znovu spustí. Větší verze přijdou samy z Google Play a ze Zapstore, u APK si stáhnete a nainstalujete novější soubor.`,
                 },
               ],
             },
@@ -147,7 +146,7 @@ export const instalace: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: "Najjednoduchšie je Google Play, odkiaľ sa aplikácia aktualizuje sama. Rovnako tak zo Zapstore. Súbor APK je tá istá aplikácia, len si každú novú verziu sťahujete sami.",
+              text: "Najjednoduchšie je Google Play, odkiaľ sa aplikácia aktualizuje sama. Rovnako tak zo Zapstore. Súbor APK je tá istá aplikácia, len si väčšie nové verzie sťahujete sami.",
             },
             {
               kind: "steps",
@@ -221,8 +220,7 @@ export const instalace: HelpGuide = {
                 },
                 {
                   question: "Ako aplikáciu aktualizujem?",
-                  answer:
-                    "Z Google Play a zo Zapstore sa aktualizuje sama, webová aplikácia tiež. Verziu z APK aktualizujete tak, že stiahnete a nainštalujete novšie APK.",
+                  answer: `Menšie aktualizácie si aplikácia stiahne sama, nech je odkiaľkoľvek. Keď je pripravená, ukáže ${sk("appUpdate.available")}: ťuknite na ${sk("appUpdate.action")} a aplikácia sa s ňou znova spustí. Väčšie verzie prídu samy z Google Play a zo Zapstore, pri APK si stiahnete a nainštalujete novší súbor.`,
                 },
               ],
             },
@@ -257,7 +255,7 @@ export const instalace: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: "Google Play is the easiest: the app updates itself from there. So it does from Zapstore. The APK file is the same app, but you download every new version yourself.",
+              text: "Google Play is the easiest: the app updates itself from there. So it does from Zapstore. The APK file is the same app, but you download the bigger new versions yourself.",
             },
             {
               kind: "steps",
@@ -329,8 +327,7 @@ export const instalace: HelpGuide = {
                 },
                 {
                   question: "How do I update the app?",
-                  answer:
-                    "From Google Play and Zapstore it updates itself, and so does the web app. To update the APK version, download and install a newer APK.",
+                  answer: `The app downloads smaller updates by itself, wherever you got it. Once one is ready it says ${en("appUpdate.available")}: tap ${en("appUpdate.action")} and the app restarts with it. Bigger versions come by themselves from Google Play and Zapstore; with the APK, download and install the newer file.`,
                 },
               ],
             },

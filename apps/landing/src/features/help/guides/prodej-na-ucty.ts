@@ -10,8 +10,8 @@ const enText = appTexts("en")
 /** The Bills home mode: items, bills on tables or without, splitting and paying. */
 export const prodejNaUcty: HelpGuide = {
   category: "selling",
-  updated: "2026-12-09",
-  related: ["stoly-a-planek", "polozky-a-dph"],
+  updated: "2026-12-22",
+  related: ["stoly-a-planek", "polozky-a-dph", "prodej-na-vahu"],
   content: {
     cs: {
       title: "Prodej na účty",
@@ -185,7 +185,7 @@ export const prodejNaUcty: HelpGuide = {
                 },
                 {
                   question: "Kde najdu zaplacené účty?",
-                  answer: `V ${cs("nav.activity")} › ${cs("activity.tabs.bills")}, včetně toho, jestli je účet doplacený, nebo přeplacený.`,
+                  answer: `V ${cs("nav.activity")} › ${cs("activity.tabs.sales")}, včetně toho, jestli je účet doplacený, nebo přeplacený.`,
                 },
                 {
                   question:
@@ -376,7 +376,7 @@ export const prodejNaUcty: HelpGuide = {
                 },
                 {
                   question: "Kde nájdem zaplatené účty?",
-                  answer: `V ${sk("nav.activity")} › ${sk("activity.tabs.bills")}, vrátane toho, či je účet doplatený alebo preplatený.`,
+                  answer: `V ${sk("nav.activity")} › ${sk("activity.tabs.sales")}, vrátane toho, či je účet doplatený alebo preplatený.`,
                 },
                 {
                   question:
@@ -567,7 +567,7 @@ export const prodejNaUcty: HelpGuide = {
                 },
                 {
                   question: "Where do I find paid bills?",
-                  answer: `In ${en("nav.activity")} › ${en("activity.tabs.bills")}, which also says whether a bill is fully paid or overpaid.`,
+                  answer: `In ${en("nav.activity")} › ${en("activity.tabs.sales")}, which also says whether a bill is fully paid or overpaid.`,
                 },
                 {
                   question:

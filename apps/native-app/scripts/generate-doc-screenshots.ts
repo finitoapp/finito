@@ -3,13 +3,19 @@
 // the e2e mock server (e2e/scripts/point-at-mocks.ts), drives it with
 // Playwright in every language at the capture viewport the web app's
 // screenshots use, and composes each capture through @payky/doc-mockups into
-// docs/screenshots/<language>/<shot>.png and docs/mockup/<language>/<shot>.webp.
+// docs/screenshots/<language>/<shot>.png and docs/mockup/<language>/<shot>.webp,
+// in the dark theme, and docs/mockup-light/<language>/<shot>.webp in the light
+// one, which the help center shows on its light page (landing/0023).
+// PAYKY_SCREENSHOT_THEMES=light regenerates only that theme;
 // PAYKY_SCREENSHOT_SCENARIOS=home,stats regenerates only those scenarios;
 // PAYKY_SCREENSHOT_SKIP_BUILD=1 reuses the last export.
 
 import { mkdir, rm } from "node:fs/promises"
 import { join, resolve } from "node:path"
-import { composeMockup } from "@payky/doc-mockups/compose-mockup"
+import {
+  composeMockup,
+  type MockupTheme,
+} from "@payky/doc-mockups/compose-mockup"
 import {
   captureHeight,
   captureWidth,
@@ -27,9 +33,14 @@ import {
 import { startScenarioWebs } from "./screenshots/finito-web.ts"
 import { listFromCommas } from "./screenshots/list-from-commas.ts"
 
+const themes: ReadonlyArray<MockupTheme> = ["dark", "light"]
+
 const env = createEnv({
   server: {
     PAYKY_SCREENSHOT_SCENARIOS: listFromCommas.optional(),
+    PAYKY_SCREENSHOT_THEMES: listFromCommas
+      .pipe(z.array(z.enum(themes)).nonempty())
+      .default([...themes]),
     PAYKY_SCREENSHOT_SKIP_BUILD: z.stringbool().default(false),
     // Not the e2e runner's ports, so both can run at once.
     PAYKY_SCREENSHOT_WEB_PORT: z.coerce.number().int().default(8793),
@@ -42,7 +53,10 @@ const env = createEnv({
 const appDir = resolve(import.meta.dirname, "..")
 const rawScreenshotsDirectory = join(appDir, ".tmp/docs-screenshots")
 const screenshotsDirectory = join(appDir, "docs/screenshots")
-const mockupsDirectory = join(appDir, "docs/mockup")
+const mockupsDirectories: Readonly<Record<MockupTheme, string>> = {
+  dark: join(appDir, "docs/mockup"),
+  light: join(appDir, "docs/mockup-light"),
+}
 
 const selectedScenarios =
   env.PAYKY_SCREENSHOT_SCENARIOS === undefined
@@ -69,45 +83,61 @@ async function run(): Promise<void> {
   })
 
   try {
-    for (const language of documentationLanguages) {
-      await Promise.all(
-        [rawScreenshotsDirectory, screenshotsDirectory, mockupsDirectory].map(
-          (directory) => mkdir(`${directory}/${language}`, { recursive: true })
+    // The languages at once: a scenario shares nothing with another but the
+    // mock server, which keeps no state.
+    await Promise.all(
+      documentationLanguages.map(async (language) => {
+        await Promise.all(
+          [
+            rawScreenshotsDirectory,
+            screenshotsDirectory,
+            ...Object.values(mockupsDirectories),
+          ].map((directory) =>
+            mkdir(`${directory}/${language}`, { recursive: true })
+          )
         )
-      )
 
-      for (const scenario of selectedScenarios) {
-        console.info(
-          `Generating ${language} documentation screenshot: ${scenario.name}`
-        )
-        // A context of its own: a fresh app, onboarded anew.
-        const context = await web.newContext({
-          switchio: scenario.switchio,
-          language,
-          viewport: { width: captureWidth, height: captureHeight },
-          deviceScaleFactor,
-        })
-        const page = await context.newPage()
-        const shoot: Shoot = async (name, prepare) => {
-          await prepare?.(page)
-          await resetDocumentScroll(page)
-          const rawPath = `${rawScreenshotsDirectory}/${language}/${name}.png`
-          await page.screenshot({ path: rawPath })
-          await composeMockup({
-            rawPath,
-            screenshotPath: `${screenshotsDirectory}/${language}/${name}.png`,
-            mockupPath: `${mockupsDirectory}/${language}/${name}.webp`,
-            background: palette.dark.background,
-          })
-        }
+        for (const theme of env.PAYKY_SCREENSHOT_THEMES) {
+          for (const scenario of selectedScenarios) {
+            console.info(
+              `Generating ${language} ${theme} documentation screenshot: ${scenario.name}`
+            )
+            // A context of its own: a fresh app, onboarded anew.
+            const context = await web.newContext({
+              switchio: scenario.switchio,
+              language,
+              viewport: { width: captureWidth, height: captureHeight },
+              deviceScaleFactor,
+              colorScheme: theme,
+            })
+            const page = await context.newPage()
+            const shoot: Shoot = async (name, prepare) => {
+              await prepare?.(page)
+              await resetDocumentScroll(page)
+              const rawPath = `${rawScreenshotsDirectory}/${language}/${name}.png`
+              await page.screenshot({ path: rawPath })
+              await composeMockup({
+                rawPath,
+                screenshotPath:
+                  theme === "dark"
+                    ? `${screenshotsDirectory}/${language}/${name}.png`
+                    : undefined,
+                mockupPath: `${mockupsDirectories[theme]}/${language}/${name}.webp`,
+                background:
+                  theme === "dark" ? palette.dark.background : undefined,
+                theme,
+              })
+            }
 
-        try {
-          await scenario.capture(page, language, shoot)
-        } finally {
-          await context.close()
+            try {
+              await scenario.capture(page, language, shoot)
+            } finally {
+              await context.close()
+            }
+          }
         }
-      }
-    }
+      })
+    )
   } finally {
     await rm(rawScreenshotsDirectory, { recursive: true, force: true })
   }

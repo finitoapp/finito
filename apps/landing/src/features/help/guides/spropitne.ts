@@ -10,7 +10,7 @@ const enText = appTexts("en")
 /** Tips: the settings, the tip step, payment methods, reports and EET. */
 export const spropitne: HelpGuide = {
   category: "payments",
-  updated: "2026-12-09",
+  updated: "2026-12-22",
   related: ["vraceni-penez"],
   content: {
     cs: {
@@ -143,13 +143,13 @@ export const spropitne: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `Komu spropitné patří, zvolíte při zapnutí [evidence tržeb](nastaveni-eet) a později v jejím přehledu v části ${cs("settings.eet.tip.title")}. Změna platí pro platby přijaté od té chvíle.`,
+              text: `Komu spropitné patří, zvolíte při zapnutí [evidence tržeb](nastaveni-eet) a později v ${cs("nav.settings")} › ${cs("settings.taxesGroup")} › ${cs("settings.eet.title")} › ${cs("settings.eet.tip.label")}. Změna platí pro platby přijaté od té chvíle.`,
             },
             {
               kind: "list",
               items: [
-                `${cs("settings.eet.tip.business.title")}: eviduje se celá platba i se spropitným. Výchozí volba.`,
-                `${cs("settings.eet.tip.employees.title")}: eviduje se platba bez spropitného.`,
+                `${cs("settings.eet.tip.business.short")}: eviduje se celá platba i se spropitným. Výchozí volba.`,
+                `${cs("settings.eet.tip.employees.short")}: eviduje se platba bez spropitného.`,
               ],
             },
             {
@@ -315,13 +315,13 @@ export const spropitne: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `Komu prepitné patrí, zvolíte pri zapnutí [evidencie tržieb](nastaveni-eet) a neskôr v jej prehľade v časti ${sk("settings.eet.tip.title")}. Zmena platí pre platby prijaté od tej chvíle.`,
+              text: `Komu prepitné patrí, zvolíte pri zapnutí [evidencie tržieb](nastaveni-eet) a neskôr v ${sk("nav.settings")} › ${sk("settings.taxesGroup")} › ${sk("settings.eet.title")} › ${sk("settings.eet.tip.label")}. Zmena platí pre platby prijaté od tej chvíle.`,
             },
             {
               kind: "list",
               items: [
-                `${sk("settings.eet.tip.business.title")}: eviduje sa celá platba aj s prepitným. Predvolená voľba.`,
-                `${sk("settings.eet.tip.employees.title")}: eviduje sa platba bez prepitného.`,
+                `${sk("settings.eet.tip.business.short")}: eviduje sa celá platba aj s prepitným. Predvolená voľba.`,
+                `${sk("settings.eet.tip.employees.short")}: eviduje sa platba bez prepitného.`,
               ],
             },
             {
@@ -488,13 +488,13 @@ export const spropitne: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `Who tips belong to is chosen when you turn on [EET](nastaveni-eet), and later in its overview under ${en("settings.eet.tip.title")}. A change applies to payments received from then on.`,
+              text: `Who tips belong to is chosen when you turn on [EET](nastaveni-eet), and later in ${en("nav.settings")} › ${en("settings.taxesGroup")} › ${en("settings.eet.title")} › ${en("settings.eet.tip.label")}. A change applies to payments received from then on.`,
             },
             {
               kind: "list",
               items: [
-                `${en("settings.eet.tip.business.title")}: the whole payment, tip included, is reported. This is the default.`,
-                `${en("settings.eet.tip.employees.title")}: the payment is reported without the tip.`,
+                `${en("settings.eet.tip.business.short")}: the whole payment, tip included, is reported. This is the default.`,
+                `${en("settings.eet.tip.employees.short")}: the payment is reported without the tip.`,
               ],
             },
             {

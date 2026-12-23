@@ -7,11 +7,11 @@ const csText = appTexts("cs")
 const skText = appTexts("sk")
 const enText = appTexts("en")
 
-/** Activity's statistics, the expected cash at the end of the day and the lists. */
+/** Activity's statistics, and the expected cash at the end of the day. */
 export const statistiky: HelpGuide = {
   category: "reports",
-  updated: "2026-12-15",
-  related: ["cislovani-dokladu", "spropitne"],
+  updated: "2026-12-22",
+  related: ["prehled-prodeju", "podklady-pro-ucetni", "spropitne"],
   content: {
     cs: {
       title: "Statistiky a konec dne",
@@ -28,7 +28,7 @@ export const statistiky: HelpGuide = {
                 `Statistiky najdete v ${cs("nav.activity")} › ${cs("activity.tabs.stats")}. Počítají platby ze všech zařízení podniku.`,
                 "Ukazují tržby, spropitné, vratky, platební metody, nejprodávanější položky a rekapitulaci DPH za zvolené období.",
                 "Každé číslo se srovnává se stejně dlouhým obdobím předtím.",
-                "Uzávěrku dne aplikace nemá. Kolik má být v pokladně, ukáže očekávaná hotovost.",
+                "Kolik má být v pokladně, ukáže očekávaná hotovost. Uzávěrku dne dělat nemusíte.",
               ],
             },
           ],
@@ -109,7 +109,7 @@ export const statistiky: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: "Uzávěrku dne, počáteční stav pokladny ani ruční vklad a výběr hotovosti aplikace zatím nemá. Na konci dne vám poslouží statistiky za dnešek.",
+              text: "Uzávěrku dne dělat nemusíte, dny se počítají samy. Počáteční stav pokladny ani ruční vklad a výběr hotovosti aplikace zatím nemá. Na konci dne vám poslouží statistiky za dnešek.",
             },
             {
               kind: "steps",
@@ -138,16 +138,11 @@ export const statistiky: HelpGuide = {
         },
         {
           id: "historie",
-          title: "Seznam plateb a účtů",
+          title: "Jednotlivé prodeje",
           blocks: [
             {
-              kind: "list",
-              items: [
-                `${cs("activity.tabs.payments")} a ${cs("activity.tabs.bills")} v ${cs("nav.activity")} ukazují platby a účty ze všech zařízení, nejnovější nahoře a po dnech i se součtem dne.`,
-                "Vyhledávání ani filtry zatím nejsou. Starší dny se načítají při posouvání dolů.",
-                `Štítky jako ${cs("paymentDetail.collision.title")} nebo ${cs("paymentHistory.billUnderpaid")} označí platby, které chtějí kontrolu.`,
-                "Klepnutím na řádek otevřete detail platby nebo účtu.",
-              ],
+              kind: "paragraph",
+              text: `Vedle statistik je v ${cs("nav.activity")} seznam ${cs("activity.tabs.sales")}: účty a prodeje z klávesnice po dnech, i s filtry na to, co potřebuje pozornost. Popisuje ho návod [Přehled prodejů](prehled-prodeju).`,
             },
           ],
         },
@@ -157,7 +152,7 @@ export const statistiky: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `Export tržeb nebo DPH pro účetní aplikace zatím nemá. Podklady převezměte ze statistik za ${cs("stats.period.monthToDate")} nebo za vlastní období.`,
+              text: `Účetní nepředávejte statistiky, ale soubor s doklady. Stáhnete ho po měsících v části ${cs("accounting.title")}, postup je v návodu [Podklady pro účetní](podklady-pro-ucetni). Prodeje pro vlastní kontrolu vyexportujete v ${cs("nav.activity")}.`,
             },
             {
               kind: "paragraph",
@@ -208,7 +203,7 @@ export const statistiky: HelpGuide = {
                 `Štatistiky nájdete v ${sk("nav.activity")} › ${sk("activity.tabs.stats")}. Počítajú platby zo všetkých zariadení podniku.`,
                 "Ukazujú tržby, prepitné, vratky, platobné metódy, najpredávanejšie položky a rekapituláciu DPH za zvolené obdobie.",
                 "Každé číslo sa porovnáva s rovnako dlhým obdobím predtým.",
-                "Uzávierku dňa aplikácia nemá. Koľko má byť v pokladnici, ukáže očakávaná hotovosť.",
+                "Koľko má byť v pokladnici, ukáže očakávaná hotovosť. Uzávierku dňa robiť nemusíte.",
               ],
             },
           ],
@@ -289,7 +284,7 @@ export const statistiky: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: "Uzávierku dňa, počiatočný stav pokladnice ani ručný vklad a výber hotovosti aplikácia zatiaľ nemá. Na konci dňa vám poslúžia štatistiky za dnešok.",
+              text: "Uzávierku dňa robiť nemusíte, dni sa počítajú samy. Počiatočný stav pokladnice ani ručný vklad a výber hotovosti aplikácia zatiaľ nemá. Na konci dňa vám poslúžia štatistiky za dnešok.",
             },
             {
               kind: "steps",
@@ -318,16 +313,11 @@ export const statistiky: HelpGuide = {
         },
         {
           id: "historie",
-          title: "Zoznam platieb a účtov",
+          title: "Jednotlivé predaje",
           blocks: [
             {
-              kind: "list",
-              items: [
-                `${sk("activity.tabs.payments")} a ${sk("activity.tabs.bills")} v ${sk("nav.activity")} ukazujú platby a účty zo všetkých zariadení, najnovšie hore a po dňoch aj so súčtom dňa.`,
-                "Vyhľadávanie ani filtre zatiaľ nie sú. Staršie dni sa načítavajú pri posúvaní nadol.",
-                `Štítky ako ${sk("paymentDetail.collision.title")} alebo ${sk("paymentHistory.billUnderpaid")} označia platby, ktoré treba skontrolovať.`,
-                "Ťuknutím na riadok otvoríte detail platby alebo účtu.",
-              ],
+              kind: "paragraph",
+              text: `Vedľa štatistík je v ${sk("nav.activity")} zoznam ${sk("activity.tabs.sales")}: účty a predaje z klávesnice po dňoch, aj s filtrami na to, čo potrebuje pozornosť. Opisuje ho návod [Prehľad predajov](prehled-prodeju).`,
             },
           ],
         },
@@ -337,7 +327,7 @@ export const statistiky: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `Export tržieb alebo DPH pre účtovné aplikácie zatiaľ nemá. Podklady prevezmite zo štatistík za ${sk("stats.period.monthToDate")} alebo za vlastné obdobie.`,
+              text: `Účtovníkovi nedávajte štatistiky, ale súbor s dokladmi. Stiahnete ho po mesiacoch v časti ${sk("accounting.title")}, postup je v návode [Podklady pre účtovníka](podklady-pro-ucetni). Predaje pre vlastnú kontrolu vyexportujete v ${sk("nav.activity")}.`,
             },
             {
               kind: "paragraph",
@@ -389,7 +379,7 @@ export const statistiky: HelpGuide = {
                 `Statistics are in ${en("nav.activity")} › ${en("activity.tabs.stats")}. They count the payments of every device of your business.`,
                 "They show sales, tips, refunds, payment methods, best sellers and the VAT breakdown for the period you choose.",
                 "Each figure is compared with an equally long period just before.",
-                "The app has no end-of-day closing. The expected cash tells you what should be in the drawer.",
+                "The expected cash tells you what should be in the drawer. You don't have to close the day.",
               ],
             },
           ],
@@ -470,7 +460,7 @@ export const statistiky: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: "The app has no end-of-day closing, opening float, or recording of cash put in or taken out yet. At the end of the day, use the statistics for today.",
+              text: "You don't have to close the day, days count themselves. The app has no opening float or recording of cash put in or taken out yet. At the end of the day, use the statistics for today.",
             },
             {
               kind: "steps",
@@ -499,16 +489,11 @@ export const statistiky: HelpGuide = {
         },
         {
           id: "historie",
-          title: "The lists of payments and bills",
+          title: "Single sales",
           blocks: [
             {
-              kind: "list",
-              items: [
-                `${en("activity.tabs.payments")} and ${en("activity.tabs.bills")} in ${en("nav.activity")} show the payments and bills of every device, newest first, by day with each day's total.`,
-                "There is no search or filter yet. Older days load as you scroll down.",
-                `Labels such as ${en("paymentDetail.collision.title")} or ${en("paymentHistory.billUnderpaid")} mark payments worth checking.`,
-                "Tap a row to open the payment or the bill.",
-              ],
+              kind: "paragraph",
+              text: `Next to the statistics, ${en("nav.activity")} has the ${en("activity.tabs.sales")} list: bills and keypad sales by day, with filters for whatever needs attention. The guide [Your sales](prehled-prodeju) describes it.`,
             },
           ],
         },
@@ -518,7 +503,7 @@ export const statistiky: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `There is no export of sales or VAT for accounting software yet. Take the figures from the statistics for ${en("stats.period.monthToDate")} or a custom period.`,
+              text: `Don't send your accountant the statistics; send the file with your documents. You download it month by month under ${en("accounting.title")}, as [Records for your accountant](podklady-pro-ucetni) explains. Sales for a check of your own are exported in ${en("nav.activity")}.`,
             },
             {
               kind: "paragraph",

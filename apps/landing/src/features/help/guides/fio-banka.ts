@@ -10,8 +10,8 @@ const enText = appTexts("en")
 /** Fio banka's API token, so transfers to a Fio account confirm their payments. */
 export const fioBanka: HelpGuide = {
   category: "payments",
-  updated: "2026-12-09",
-  related: ["moneta-money-bank"],
+  updated: "2026-12-22",
+  related: ["transakce", "moneta-money-bank"],
   content: {
     cs: {
       title: "Propojení s Fio bankou",
@@ -131,7 +131,7 @@ export const fioBanka: HelpGuide = {
               items: [
                 {
                   question: "Platby se samy nepotvrzují",
-                  answer: `Zkontrolujte, že je zapnuté ${cs("settings.fioPlugin.active.label")}, v seznamu ${cs("settings.fioPlugin.tokens.title")} je token a patří ke stejnému účtu jako bankovní převod, a že je aplikace na některém zařízení otevřená. Převod se změněným symbolem nebo částkou potvrďte ručně tlačítkem ${cs("paymentWait.ibanPaid.action")}.`,
+                  answer: `Zkontrolujte, že je zapnuté ${cs("settings.fioPlugin.active.label")}, v seznamu ${cs("settings.fioPlugin.tokens.title")} je token a patří ke stejnému účtu jako bankovní převod, a že je aplikace na některém zařízení otevřená. Převod se změněným symbolem nebo částkou přiřaďte k platbě podle návodu [Transakce a párování plateb](transakce).`,
                 },
                 {
                   question: `„${csText("settings.fioPlugin.notFioIbanShort")}“`,
@@ -299,7 +299,7 @@ export const fioBanka: HelpGuide = {
               items: [
                 {
                   question: "Platby sa samy nepotvrdzujú",
-                  answer: `Skontrolujte, že je zapnuté ${sk("settings.fioPlugin.active.label")}, v zozname ${sk("settings.fioPlugin.tokens.title")} je token a patrí k rovnakému účtu ako bankový prevod, a že je aplikácia na niektorom zariadení otvorená. Prevod so zmeneným symbolom alebo sumou potvrďte ručne tlačidlom ${sk("paymentWait.ibanPaid.action")}.`,
+                  answer: `Skontrolujte, že je zapnuté ${sk("settings.fioPlugin.active.label")}, v zozname ${sk("settings.fioPlugin.tokens.title")} je token a patrí k rovnakému účtu ako bankový prevod, a že je aplikácia na niektorom zariadení otvorená. Prevod so zmeneným symbolom alebo sumou priraďte k platbe podľa návodu [Transakcie a párovanie platieb](transakce).`,
                 },
                 {
                   question: `„${skText("settings.fioPlugin.notFioIbanShort")}“`,
@@ -468,7 +468,7 @@ export const fioBanka: HelpGuide = {
               items: [
                 {
                   question: "Payments are not confirmed by themselves",
-                  answer: `Check that ${en("settings.fioPlugin.active.label")} is on, that ${en("settings.fioPlugin.tokens.title")} lists a token for the same account as the bank transfer, and that the app is open on some device. Confirm a transfer with a changed symbol or amount by hand with ${en("paymentWait.ibanPaid.action")}.`,
+                  answer: `Check that ${en("settings.fioPlugin.active.label")} is on, that ${en("settings.fioPlugin.tokens.title")} lists a token for the same account as the bank transfer, and that the app is open on some device. Match a transfer with a changed symbol or amount to its payment as [Transactions and matching payments](transakce) describes.`,
                 },
                 {
                   question: `“${enText("settings.fioPlugin.notFioIbanShort")}”`,

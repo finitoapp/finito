@@ -238,7 +238,7 @@ export const startContent: Readonly<Record<Language, StartContent>> = {
             "Název uvidí zákazník jako příjemce platby. Na účet vám budou chodit QR platby. Účet je nepovinný.",
           shot: "business-setup",
           alt: "Založit podnik: název podniku a číslo účtu",
-          targets: [setupFields(19), setupContinue(42.2)],
+          targets: [setupFields(20.8), setupContinue(43)],
         },
         {
           text: "Vyberte, jak prodáváte",
@@ -420,7 +420,7 @@ export const startContent: Readonly<Record<Language, StartContent>> = {
             "Názov uvidí zákazník ako príjemcu platby. Na účet vám budú chodiť QR platby. Účet je nepovinný.",
           shot: "business-setup",
           alt: "Založiť podnik: názov podniku a číslo účtu",
-          targets: [setupFields(19), setupContinue(42.2)],
+          targets: [setupFields(20.8), setupContinue(43)],
         },
         {
           text: "Vyberte, ako predávate",
@@ -602,7 +602,7 @@ export const startContent: Readonly<Record<Language, StartContent>> = {
             "Customers see the name as the payee. QR payments arrive in the account. The account is optional.",
           shot: "business-setup",
           alt: "Set up your business: its name and account number",
-          targets: [setupFields(21.5), setupContinue(44.7)],
+          targets: [setupFields(23.3), setupContinue(45.5)],
         },
         {
           text: "Choose how you sell",

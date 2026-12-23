@@ -8,13 +8,13 @@ const skText = appTexts("sk")
 const enText = appTexts("en")
 
 /**
- * EET 2.0 from the app's wizard: the portal, the establishment, the cash
- * register certificate and the check before going live.
+ * EET 2.0 on the app's one page: the documents it reports, the portal, the
+ * establishment, the cash register certificate and the switch.
  */
 export const nastaveniEet: HelpGuide = {
   category: "eet",
-  updated: "2026-12-09",
-  related: ["zaloha-uctu"],
+  updated: "2026-12-22",
+  related: ["doklady", "kdy-vystavit-doklad", "spropitne", "zaloha-uctu"],
   content: {
     cs: {
       title: "Nastavení EET",
@@ -28,10 +28,10 @@ export const nastaveniEet: HelpGuide = {
             {
               kind: "list",
               items: [
-                `Otevřete ${cs("nav.settings")} › ${cs("settings.eet.title")}: průvodce vás provede pěti kroky.`,
-                "Na portálu MOJE daně aktivujete evidenci, založíte evidenční jednotku a stáhnete pokladní certifikát. Certifikát je zdarma a platí rok.",
-                "Aplikace pošle zkušební zprávu a pak evidenci zapnete jedním tlačítkem.",
-                "Každá platba přijatá po zapnutí se eviduje sama na pozadí a pokladna kvůli EET nikdy nečeká.",
+                `V ${cs("nav.settings")} › ${cs("settings.eet.title")} vyplníte číslo evidenční jednotky, nahrajete certifikát a zapnete ${cs("settings.eet.enabled.label")}. Všechno je na jedné stránce.`,
+                "Číslo i certifikát získáte na portálu MOJE daně. Certifikát je zdarma a platí rok.",
+                "EET eviduje jen platby, které dostanou doklad. Zapněte proto i [účtenky a daňové doklady](doklady).",
+                "Tržby se evidují samy na pozadí. Ostrý provoz EET začíná 1. 1. 2027, dřívější platby se neposílají.",
               ],
             },
           ],
@@ -47,6 +47,7 @@ export const nastaveniEet: HelpGuide = {
                 "Asi 10 minut. Kdo se na portál přihlašuje poprvé, čeká na aktivaci až 48 hodin.",
                 "Telefon nebo počítač pro portál a e-mail pro upozornění na konec platnosti certifikátu.",
                 "PIN vlastníka, pokud máte zamykání zapnuté.",
+                `Zapnuté doklady v ${cs("nav.settings")} › ${cs("settings.receipts.title")}. Bez nich se nic neeviduje.`,
               ],
             },
           ],
@@ -59,37 +60,40 @@ export const nastaveniEet: HelpGuide = {
               kind: "steps",
               items: [
                 {
-                  text: `Otevřete ${cs("nav.settings")} › ${cs("settings.eet.title")}. Průvodce začne otázkou ${cs("settings.eet.setup.intro.title")}, kde shrne, koho se evidence týká. Klepněte na ${cs("settings.eet.setup.intro.start")}.`,
+                  text: `Otevřete ${cs("nav.settings")} › ${cs("settings.eet.title")}. Stránka má řádek pro certifikát, pole pro číslo evidenční jednotky a přepínač. Postup na portálu máte i v aplikaci pod odkazem ${cs("settings.eet.help.howToStart")}.`,
                   shot: {
                     name: "eet-intro",
-                    alt: "Úvod průvodce EET s otázkou Musím evidovat?",
+                    alt: "Stránka EET v Nastavení před vyplněním certifikátu a čísla evidenční jednotky",
                   },
                 },
                 {
-                  text: `Přihlaste se do MOJE daně. Tlačítko ${cs("settings.eet.setup.portal.open")} na kartě portálu otevře mojedane.gov.cz. Vidíte-li tlačítko AKTIVOVAT, vaše daňová schránka ještě není aktivní: klikněte na něj a do průvodce se vraťte, až bude aktivace hotová. Pak klepněte na ${cs("settings.eet.setup.done")}.`,
+                  text: "Přihlaste se na portál MOJE daně na adrese [mojedane.gov.cz](https://mojedane.gov.cz). Vidíte-li tlačítko AKTIVOVAT, vaše daňová schránka ještě není aktivní: klikněte na něj a pokračujte, až bude aktivace hotová.",
                 },
                 {
-                  text: `Zapněte na portálu evidenci tržeb. Na úvodní stránce klikněte na AKTIVOVAT EET, v okně to potvrďte znovu a poučení zavřete tlačítkem ROZUMÍM. Tlačítko nevidíte? Aktivaci jste možná odložili, najdete ji na záložce EVIDENCE TRŽEB.`,
+                  text: "Zapněte na portálu evidenci tržeb. Na úvodní stránce klikněte na AKTIVOVAT EET, v okně to potvrďte znovu a poučení zavřete tlačítkem ROZUMÍM. Tlačítko nevidíte? Aktivaci jste možná odložili, najdete ji na záložce EVIDENCE TRŽEB.",
                 },
                 {
-                  text: `Založte evidenční jednotku. Na záložce EVIDENCE TRŽEB klikněte na NOVÁ EVIDENČNÍ JEDNOTKA, zvolte Pevná provozovna pro kavárnu nebo obchod, či Mobilní provozovna pro stánek, vyberte činnost a adresu a klikněte na DOKONČIT A PŘIDAT. Číslo, které jednotka dostane, zadejte do ${cs("settings.eet.establishment.label")} a klepněte na ${cs("settings.eet.setup.unit.save")}.`,
+                  text: `Založte evidenční jednotku. Na záložce EVIDENCE TRŽEB klikněte na NOVÁ EVIDENČNÍ JEDNOTKA, zvolte Pevná provozovna pro kavárnu nebo obchod, či Mobilní provozovna pro stánek, vyberte činnost a adresu a klikněte na DOKONČIT A PŘIDAT. Číslo, které jednotka dostane, opište v aplikaci do řádku ${cs("settings.eet.overview.unit")}.`,
                 },
                 {
-                  text: `Vytvořte pokladní certifikát. Na záložce EVIDENCE TRŽEB otevřete POKLADNÍ CERTIFIKÁTY a klikněte na VYTVOŘIT NOVÝ POKLADNÍ CERTIFIKÁT. Vyplňte e-mail pro upozornění, do Označení certifikátu vložte text, který nabídne aplikace, klikněte na VYTVOŘIT CERTIFIKÁT a asi po 30 vteřinách na ZOBRAZIT HESLO A STÁHNOUT CERTIFIKÁT. Heslo zkopírujte ikonou vedle něj.`,
+                  text: "Vytvořte pokladní certifikát. Na záložce EVIDENCE TRŽEB otevřete POKLADNÍ CERTIFIKÁTY a klikněte na VYTVOŘIT NOVÝ POKLADNÍ CERTIFIKÁT. Vyplňte e-mail pro upozornění a Označení certifikátu, klikněte na VYTVOŘIT CERTIFIKÁT a asi po 30 vteřinách na ZOBRAZIT HESLO A STÁHNOUT CERTIFIKÁT. Heslo zkopírujte ikonou vedle něj.",
+                },
+                {
+                  text: `Nahrajte certifikát do aplikace. Klepněte na řádek ${cs("settings.eet.certificateScreen.title")}, pak na ${cs("settings.eet.certificateScreen.thisDevice")} a vyberte stažený soubor. Vložte heslo a klepněte na ${cs("settings.eet.certificateScreen.load")}. Je-li zobrazené DIČ vaše, klepněte na ${cs("settings.eet.certificateScreen.save")}. Certifikát stažený jinde pošlete do aplikace podle části Certifikát z jiného zařízení.`,
                   shot: {
                     name: "eet-certificate",
-                    alt: "Krok průvodce s vytvořením pokladního certifikátu",
+                    alt: "Obrazovka certifikátu s volbou, odkud ho nahrát",
                   },
                 },
                 {
-                  text: `Nahrajte certifikát do aplikace. Stáhli jste ho na zařízení, kde aplikaci máte? Zvolte ${cs("settings.eet.setup.certificate.where.thisDevice.title")}, vyberte stažený soubor, vložte heslo a klepněte na ${cs("settings.eet.setup.phone.upload")}. Aplikace ukáže DIČ z certifikátu: je-li vaše, klepněte na ${cs("settings.eet.setup.result.continue")}. Certifikát stažený jinde, třeba v počítači, pošlete do aplikace, jak popisuje část Certifikát z jiného zařízení.`,
-                },
-                {
-                  text: `Zkontrolujte a zapněte evidenci. Aplikace pošle finanční správě zkušební zprávu, která se do tržeb nepočítá, a ukáže „${csText("settings.eet.setup.enable.verify.ok")}“ Pod ${cs("settings.eet.tip.label")} zvolte podnik, nebo zaměstnance, a klepněte na ${cs("settings.eet.setup.enable.action")}.`,
+                  text: `Zapněte ${cs("settings.eet.enabled.label")}. Aplikace pošle finanční správě zkušební zprávu, která se do tržeb nepočítá. Nahoře pak uvidíte ${cs("settings.eet.status.reporting.title")}, před 1. 1. 2027 i den, od kterého se tržby začnou evidovat.`,
                   shot: {
                     name: "eet-enable",
-                    alt: "Poslední krok průvodce s prošlou zkušební zprávou a tlačítkem Zapnout evidenci tržeb",
+                    alt: "Stránka EET s vyplněným certifikátem a číslem jednotky a zapnutou evidencí",
                   },
+                },
+                {
+                  text: `Nastavte spropitné. Pod ${cs("settings.eet.tip.label")} zvolte ${cs("settings.eet.tip.business.short")}, nebo ${cs("settings.eet.tip.employees.short")}. Spropitné zaměstnanců se do tržby nezapočítá.`,
                 },
               ],
             },
@@ -101,12 +105,36 @@ export const nastaveniEet: HelpGuide = {
           ],
         },
         {
+          id: "co-se-eviduje",
+          title: "Které platby se evidují",
+          blocks: [
+            {
+              kind: "paragraph",
+              text: `EET eviduje platbu v korunách, která dostane doklad. Když doklady vystavujete jen k některým platbám, evidují se jen ty. Dokud jsou doklady vypnuté, neodešle se žádná tržba a stránka EET ukáže ${cs("settings.eetPolicy.documentsOff.title")}.`,
+            },
+            {
+              kind: "list",
+              items: [
+                `Ve výchozím nastavení se zaeviduje každá platba s dokladem. Změníte to na stránce EET pod ${cs("settings.eetPolicy.title")}: ${cs("settings.methodPolicy.always")}, ${cs("settings.methodPolicy.never")}, ${cs("settings.methodPolicy.ask")}, nebo ${cs("settings.methodPolicy.perMethod")}.`,
+                "Kterým platbám se doklad vystaví, popisuje návod [Kdy vystavit doklad](kdy-vystavit-doklad).",
+                "Vystavíte-li doklad k platbě později ručně, zaeviduje se s datem a časem původního zaplacení.",
+                "Platby přijaté před začátkem ostrého provozu a před zapnutím evidence se neposílají ani dodatečně.",
+              ],
+            },
+            {
+              kind: "note",
+              tone: "warning",
+              text: "Co evidovat musíte, určuje zákon, ne aplikace. Povinné platby proto z evidence nevyřazujte. Kdy se evidence týká vás, shrnuje stránka [Co přináší EET 2.0](/eet-2-0).",
+            },
+          ],
+        },
+        {
           id: "certifikat-z-pocitace",
           title: "Certifikát z jiného zařízení",
           blocks: [
             {
               kind: "paragraph",
-              text: `Stáhli jste certifikát jinde, než máte aplikaci, třeba v počítači? V kroku s certifikátem zvolte ${cs("settings.eet.setup.certificate.where.otherDevice.title")}. Na zařízení s certifikátem otevřete [{siteHost}/eet](/eet), přetáhněte na stránku stažený soubor a vložte heslo. Stránka ukáže QR kód: v aplikaci klepněte na ${cs("settings.eet.setup.computer.scan")} a naskenujte ho. Aplikace pak ukáže šestimístný kód, který opíšete na stránce.`,
+              text: `Stáhli jste certifikát jinde, než máte aplikaci, třeba v počítači? Na obrazovce ${cs("settings.eet.certificateScreen.title")} zvolte ${cs("settings.eet.certificateScreen.otherDevice")}. Na zařízení s certifikátem otevřete [{siteHost}/eet](/eet), přetáhněte na stránku stažený soubor a vložte heslo. Stránka ukáže QR kód: v aplikaci klepněte na ${cs("settings.eet.transfer.scan")} a naskenujte ho. Aplikace pak ukáže šestimístný kód, který opíšete na stránce.`,
             },
             {
               kind: "paragraph",
@@ -120,11 +148,11 @@ export const nastaveniEet: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `Na úvodu průvodce klepněte na ${cs("settings.eet.setup.intro.trial")}. Aplikace použije oficiální testovací certifikát finanční správy a tržby posílá jen do jejího testovacího prostředí, takže se nic neeviduje. Dokud zkoušíte, ukazuje pokladna nahoře ${cs("eet.sandbox.banner")}.`,
+              text: `Certifikát ještě nemáte a chcete si evidenci vyzkoušet? Na obrazovce ${cs("settings.eet.certificateScreen.title")} klepněte na ${cs("settings.eet.certificateScreen.trial")}. Aplikace použije oficiální testovací certifikát finanční správy a tržby posílá jen do jejího testovacího prostředí, takže se nic neeviduje. Dokud zkoušíte, ukazuje pokladna nahoře ${cs("eet.sandbox.banner")}.`,
             },
             {
               kind: "paragraph",
-              text: `Naostro přejdete v ${cs("nav.settings")} › ${cs("settings.eet.title")} tlačítkem ${cs("settings.eet.overview.sandbox.goLive")}, které spustí průvodce. Tržby z testovacího prostředí se finanční správě nikdy neodešlou.`,
+              text: `Naostro přejdete v ${cs("nav.settings")} › ${cs("settings.eet.title")} tlačítkem ${cs("settings.eet.overview.sandbox.goLive")}: nahrajete vlastní certifikát a zkontrolujete číslo evidenční jednotky. Tržby z testovacího prostředí se finanční správě nikdy neodešlou.`,
             },
           ],
         },
@@ -135,12 +163,12 @@ export const nastaveniEet: HelpGuide = {
             {
               kind: "list",
               items: [
-                "Eviduje se každá platba v korunách přijatá po zapnutí: hotovost, karta, QR platba i bitcoin.",
                 "Tržbu posílá na pozadí zařízení, které peníze přijalo. Platba zůstane zaplacená, i když je EET zrovna nedostupná, a aplikace to zkouší znovu sama, dokud tržbu nepotvrdí.",
                 "Každé zařízení je samostatná pokladna. Když zařízení, které platbu přijalo, tržbu do 10 minut neodešle, převezme to jiné zařízení účtu.",
-                `Stav tržby najdete v detailu platby na kartě ${cs("paymentDetail.eet.title")}: ${cs("eet.status.confirmed")} i s kódem POK, nebo ${cs("eet.status.pending")}. Tržby, které EET zatím nepotvrdila, ukazuje ${cs("settings.eet.unconfirmed.title")} v nastavení EET.`,
+                `Stav tržby najdete v detailu platby na kartě ${cs("paymentDetail.eet.title")}: ${cs("eet.status.confirmed")} i s kódem POK, nebo ${cs("eet.status.pending")}. Tržby, které EET zatím nepotvrdila, ukazuje ${cs("settings.eet.pending.title")} v nastavení EET.`,
                 "Vrácené peníze se odešlou jako záporná tržba, jakmile EET potvrdí tu původní.",
                 `Certifikát platí rok. Tři týdny předem vám aplikace připomene obnovu; nový nahrajete tlačítkem ${cs("settings.eet.overview.replaceCertificate")}.`,
+                `EET dostává stejné číslo, jaké má doklad. Kód POK na účtenku tisknout nemusíte, zapíná se v Účtenkách přepínačem ${cs("settings.receipts.eetCode.label")}.`,
               ],
             },
           ],
@@ -152,6 +180,19 @@ export const nastaveniEet: HelpGuide = {
             {
               kind: "faq",
               items: [
+                {
+                  question: `„${csText("settings.eetPolicy.documentsOff.title")}“`,
+                  answer: `EET eviduje jen platby s dokladem. Otevřete ${cs("nav.settings")} › ${cs("settings.receipts.title")} a klepněte na ${cs("settings.receipts.off.switchOn")}.`,
+                },
+                {
+                  question: "Evidence nejde zapnout",
+                  answer:
+                    "Chybí číslo evidenční jednotky nebo platný certifikát. Aplikace napíše, co doplnit.",
+                },
+                {
+                  question: `„${csText("settings.eet.status.verification.title")}“`,
+                  answer: `Stránka EET pod tím napíše proč. Nahrajte jiný certifikát nebo opravte číslo jednotky, případně klepněte na ${cs("settings.eet.status.verifyAgain")}.`,
+                },
                 {
                   question: `„${csText("settings.eet.setup.phone.wrongPassword")}“`,
                   answer:
@@ -198,9 +239,9 @@ export const nastaveniEet: HelpGuide = {
                     "Od 1. 1. 2027 se evidují platby přijaté osobně nebo v provozovně. Termíny, výjimky a EET OFF shrnuje stránka [Co přináší EET 2.0](/eet-2-0).",
                 },
                 {
-                  question: "Kolik to stojí?",
+                  question: "Kolik stojí certifikát?",
                   answer:
-                    "Nic. Evidence v aplikaci je zdarma a pokladní certifikát od finanční správy také.",
+                    "Nic, finanční správa ho vydává zdarma. Platí rok, pak si vygenerujete nový.",
                 },
                 {
                   question: "Mám víc provozoven. Jak postupovat?",
@@ -210,6 +251,10 @@ export const nastaveniEet: HelpGuide = {
                 {
                   question: "Eviduje se spropitné?",
                   answer: `Ve výchozím nastavení patří podniku a eviduje se s platbou. Když patří zaměstnancům, nastavte to u ${cs("settings.eet.tip.label")} a aplikace ho do tržby nezapočítá.`,
+                },
+                {
+                  question: "Musím zadat číslo evidenční jednotky přesně?",
+                  answer: `Ano, eviduje se pod ním každá tržba. Najdete ho na portálu v seznamu jednotek na záložce EVIDENCE TRŽEB, cestu ukáže v aplikaci odkaz ${cs("settings.eet.establishment.where")}`,
                 },
               ],
             },
@@ -229,10 +274,10 @@ export const nastaveniEet: HelpGuide = {
             {
               kind: "list",
               items: [
-                `Otvorte ${sk("nav.settings")} › ${sk("settings.eet.title")}: sprievodca vás prevedie piatimi krokmi.`,
-                "Na portáli MOJE daně aktivujete evidenciu, založíte evidenčnú jednotku a stiahnete pokladničný certifikát. Certifikát je zadarmo a platí rok.",
-                "Aplikácia pošle skúšobnú správu a potom evidenciu zapnete jedným tlačidlom.",
-                "Každá platba prijatá po zapnutí sa eviduje sama na pozadí a pokladnica kvôli EET nikdy nečaká.",
+                `V ${sk("nav.settings")} › ${sk("settings.eet.title")} vyplníte číslo evidenčnej jednotky, nahráte certifikát a zapnete ${sk("settings.eet.enabled.label")}. Všetko je na jednej stránke.`,
+                "Číslo aj certifikát získate na portáli MOJE daně. Certifikát je zadarmo a platí rok.",
+                "EET eviduje len platby, ktoré dostanú doklad. Zapnite preto aj [účtenky a daňové doklady](doklady).",
+                "Tržby sa evidujú samy na pozadí. Ostrá prevádzka EET sa začína 1. 1. 2027, skoršie platby sa neposielajú.",
               ],
             },
           ],
@@ -248,6 +293,7 @@ export const nastaveniEet: HelpGuide = {
                 "Asi 10 minút. Kto sa na portál prihlasuje prvýkrát, čaká na aktiváciu až 48 hodín.",
                 "Telefón alebo počítač pre portál a e-mail pre upozornenie na koniec platnosti certifikátu.",
                 "PIN vlastníka, ak máte zamykanie zapnuté.",
+                `Zapnuté doklady v ${sk("nav.settings")} › ${sk("settings.receipts.title")}. Bez nich sa nič neeviduje.`,
               ],
             },
           ],
@@ -260,37 +306,40 @@ export const nastaveniEet: HelpGuide = {
               kind: "steps",
               items: [
                 {
-                  text: `Otvorte ${sk("nav.settings")} › ${sk("settings.eet.title")}. Sprievodca začne otázkou ${sk("settings.eet.setup.intro.title")}, kde zhrnie, koho sa evidencia týka. Ťuknite na ${sk("settings.eet.setup.intro.start")}.`,
+                  text: `Otvorte ${sk("nav.settings")} › ${sk("settings.eet.title")}. Stránka má riadok pre certifikát, pole pre číslo evidenčnej jednotky a prepínač. Postup na portáli máte aj v aplikácii pod odkazom ${sk("settings.eet.help.howToStart")}.`,
                   shot: {
                     name: "eet-intro",
-                    alt: "Úvod sprievodcu EET s otázkou Musím evidovať?",
+                    alt: "Stránka EET v Nastaveniach pred vyplnením certifikátu a čísla evidenčnej jednotky",
                   },
                 },
                 {
-                  text: `Prihláste sa do MOJE daně. Tlačidlo ${sk("settings.eet.setup.portal.open")} na karte portálu otvorí mojedane.gov.cz. Ak vidíte tlačidlo AKTIVOVAT, vaša daňová schránka ešte nie je aktívna: kliknite naň a do sprievodcu sa vráťte, keď bude aktivácia hotová. Potom ťuknite na ${sk("settings.eet.setup.done")}.`,
+                  text: "Prihláste sa na portál MOJE daně na adrese [mojedane.gov.cz](https://mojedane.gov.cz). Ak vidíte tlačidlo AKTIVOVAT, vaša daňová schránka ešte nie je aktívna: kliknite naň a pokračujte, až bude aktivácia hotová.",
                 },
                 {
-                  text: `Zapnite na portáli evidenciu tržieb. Na úvodnej stránke kliknite na AKTIVOVAT EET, v okne to znova potvrďte a poučenie zatvorte tlačidlom ROZUMÍM. Tlačidlo nevidíte? Aktiváciu ste možno odložili, nájdete ju na záložke EVIDENCE TRŽEB.`,
+                  text: "Zapnite na portáli evidenciu tržieb. Na úvodnej stránke kliknite na AKTIVOVAT EET, v okne to potvrďte znova a poučenie zatvorte tlačidlom ROZUMÍM. Tlačidlo nevidíte? Aktiváciu ste možno odložili, nájdete ju na záložke EVIDENCE TRŽEB.",
                 },
                 {
-                  text: `Založte evidenčnú jednotku. Na záložke EVIDENCE TRŽEB kliknite na NOVÁ EVIDENČNÍ JEDNOTKA, zvoľte Pevná provozovna pre kaviareň alebo obchod, či Mobilní provozovna pre stánok, vyberte činnosť a adresu a kliknite na DOKONČIT A PŘIDAT. Číslo, ktoré jednotka dostane, zadajte do ${sk("settings.eet.establishment.label")} a ťuknite na ${sk("settings.eet.setup.unit.save")}.`,
+                  text: `Založte evidenčnú jednotku. Na záložke EVIDENCE TRŽEB kliknite na NOVÁ EVIDENČNÍ JEDNOTKA, zvoľte Pevná provozovna pre kaviareň alebo obchod, či Mobilní provozovna pre stánok, vyberte činnosť a adresu a kliknite na DOKONČIT A PŘIDAT. Číslo, ktoré jednotka dostane, odpíšte v aplikácii do riadka ${sk("settings.eet.overview.unit")}.`,
                 },
                 {
-                  text: `Vytvorte pokladničný certifikát. Na záložke EVIDENCE TRŽEB otvorte POKLADNÍ CERTIFIKÁTY a kliknite na VYTVOŘIT NOVÝ POKLADNÍ CERTIFIKÁT. Vyplňte e-mail pre upozornenia, do Označení certifikátu vložte text, ktorý ponúkne aplikácia, kliknite na VYTVOŘIT CERTIFIKÁT a asi po 30 sekundách na ZOBRAZIT HESLO A STÁHNOUT CERTIFIKÁT. Heslo skopírujte ikonou vedľa neho.`,
+                  text: "Vytvorte pokladničný certifikát. Na záložke EVIDENCE TRŽEB otvorte POKLADNÍ CERTIFIKÁTY a kliknite na VYTVOŘIT NOVÝ POKLADNÍ CERTIFIKÁT. Vyplňte e-mail pre upozornenia a Označení certifikátu, kliknite na VYTVOŘIT CERTIFIKÁT a asi po 30 sekundách na ZOBRAZIT HESLO A STÁHNOUT CERTIFIKÁT. Heslo skopírujte ikonou vedľa neho.",
+                },
+                {
+                  text: `Nahrajte certifikát do aplikácie. Ťuknite na riadok ${sk("settings.eet.certificateScreen.title")}, potom na ${sk("settings.eet.certificateScreen.thisDevice")} a vyberte stiahnutý súbor. Vložte heslo a ťuknite na ${sk("settings.eet.certificateScreen.load")}. Ak je zobrazené DIČ vaše, ťuknite na ${sk("settings.eet.certificateScreen.save")}. Certifikát stiahnutý inde pošlite do aplikácie podľa časti Certifikát z iného zariadenia.`,
                   shot: {
                     name: "eet-certificate",
-                    alt: "Krok sprievodcu s vytvorením pokladničného certifikátu",
+                    alt: "Obrazovka certifikátu s voľbou, odkiaľ ho nahrať",
                   },
                 },
                 {
-                  text: `Nahrajte certifikát do aplikácie. Stiahli ste ho na zariadenie, kde aplikáciu máte? Zvoľte ${sk("settings.eet.setup.certificate.where.thisDevice.title")}, vyberte stiahnutý súbor, vložte heslo a ťuknite na ${sk("settings.eet.setup.phone.upload")}. Aplikácia ukáže DIČ z certifikátu: ak je vaše, ťuknite na ${sk("settings.eet.setup.result.continue")}. Certifikát stiahnutý inde, napríklad v počítači, pošlite do aplikácie, ako popisuje časť Certifikát z iného zariadenia.`,
-                },
-                {
-                  text: `Skontrolujte a zapnite evidenciu. Aplikácia pošle finančnej správe skúšobnú správu, ktorá sa do tržieb nepočíta, a ukáže „${skText("settings.eet.setup.enable.verify.ok")}“ Pod ${sk("settings.eet.tip.label")} zvoľte podnik alebo zamestnancov a ťuknite na ${sk("settings.eet.setup.enable.action")}.`,
+                  text: `Zapnite ${sk("settings.eet.enabled.label")}. Aplikácia pošle finančnej správe skúšobnú správu, ktorá sa do tržieb nepočíta. Hore potom uvidíte ${sk("settings.eet.status.reporting.title")}, pred 1. 1. 2027 aj deň, od ktorého sa tržby začnú evidovať.`,
                   shot: {
                     name: "eet-enable",
-                    alt: "Posledný krok sprievodcu s prešlou skúšobnou správou a tlačidlom Zapnúť evidenciu tržieb",
+                    alt: "Stránka EET s vyplneným certifikátom a číslom jednotky a zapnutou evidenciou",
                   },
+                },
+                {
+                  text: `Nastavte prepitné. Pod ${sk("settings.eet.tip.label")} zvoľte ${sk("settings.eet.tip.business.short")} alebo ${sk("settings.eet.tip.employees.short")}. Prepitné zamestnancov sa do tržby nezapočíta.`,
                 },
               ],
             },
@@ -302,12 +351,36 @@ export const nastaveniEet: HelpGuide = {
           ],
         },
         {
+          id: "co-se-eviduje",
+          title: "Ktoré platby sa evidujú",
+          blocks: [
+            {
+              kind: "paragraph",
+              text: `EET eviduje platbu v českých korunách, ktorá dostane doklad. Keď doklady vystavujete len k niektorým platbám, evidujú sa len tie. Kým sú doklady vypnuté, neodošle sa žiadna tržba a stránka EET ukáže ${sk("settings.eetPolicy.documentsOff.title")}.`,
+            },
+            {
+              kind: "list",
+              items: [
+                `Predvolene sa zaeviduje každá platba s dokladom. Zmeníte to na stránke EET pod ${sk("settings.eetPolicy.title")}: ${sk("settings.methodPolicy.always")}, ${sk("settings.methodPolicy.never")}, ${sk("settings.methodPolicy.ask")} alebo ${sk("settings.methodPolicy.perMethod")}.`,
+                "Ktorým platbám sa doklad vystaví, opisuje návod [Kedy vystaviť doklad](kdy-vystavit-doklad).",
+                "Ak vystavíte doklad k platbe neskôr ručne, zaeviduje sa s dátumom a časom pôvodného zaplatenia.",
+                "Platby prijaté pred začiatkom ostrej prevádzky a pred zapnutím evidencie sa neposielajú ani dodatočne.",
+              ],
+            },
+            {
+              kind: "note",
+              tone: "warning",
+              text: "Čo evidovať musíte, určuje český zákon, nie aplikácia. Povinné platby preto z evidencie nevyraďujte. Kedy sa evidencia týka vás, zhŕňa stránka [Čo prináša EET 2.0](/sk/eet-2-0).",
+            },
+          ],
+        },
+        {
           id: "certifikat-z-pocitace",
           title: "Certifikát z iného zariadenia",
           blocks: [
             {
               kind: "paragraph",
-              text: `Stiahli ste certifikát inde, než máte aplikáciu, napríklad v počítači? V kroku s certifikátom zvoľte ${sk("settings.eet.setup.certificate.where.otherDevice.title")}. Na zariadení s certifikátom otvorte [{siteHost}/sk/eet](/sk/eet), pretiahnite na stránku stiahnutý súbor a vložte heslo. Stránka ukáže QR kód: v aplikácii ťuknite na ${sk("settings.eet.setup.computer.scan")} a naskenujte ho. Aplikácia potom ukáže šesťmiestny kód, ktorý opíšete na stránke.`,
+              text: `Stiahli ste certifikát inde, než máte aplikáciu, napríklad v počítači? Na obrazovke ${sk("settings.eet.certificateScreen.title")} zvoľte ${sk("settings.eet.certificateScreen.otherDevice")}. Na zariadení s certifikátom otvorte [{siteHost}/sk/eet](/sk/eet), pretiahnite na stránku stiahnutý súbor a vložte heslo. Stránka ukáže QR kód: v aplikácii ťuknite na ${sk("settings.eet.transfer.scan")} a naskenujte ho. Aplikácia potom ukáže šesťmiestny kód, ktorý odpíšete na stránke.`,
             },
             {
               kind: "paragraph",
@@ -321,11 +394,11 @@ export const nastaveniEet: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `Na úvode sprievodcu ťuknite na ${sk("settings.eet.setup.intro.trial")}. Aplikácia použije oficiálny testovací certifikát finančnej správy a tržby posiela len do jej testovacieho prostredia, takže sa nič neeviduje. Kým skúšate, ukazuje pokladnica hore ${sk("eet.sandbox.banner")}.`,
+              text: `Certifikát ešte nemáte a chcete si evidenciu vyskúšať? Na obrazovke ${sk("settings.eet.certificateScreen.title")} ťuknite na ${sk("settings.eet.certificateScreen.trial")}. Aplikácia použije oficiálny testovací certifikát finančnej správy a tržby posiela len do jej testovacieho prostredia, takže sa nič neeviduje. Kým skúšate, ukazuje pokladnica hore ${sk("eet.sandbox.banner")}.`,
             },
             {
               kind: "paragraph",
-              text: `Naostro prejdete v ${sk("nav.settings")} › ${sk("settings.eet.title")} tlačidlom ${sk("settings.eet.overview.sandbox.goLive")}, ktoré spustí sprievodcu. Tržby z testovacieho prostredia sa finančnej správe nikdy neodošlú.`,
+              text: `Naostro prejdete v ${sk("nav.settings")} › ${sk("settings.eet.title")} tlačidlom ${sk("settings.eet.overview.sandbox.goLive")}: nahráte vlastný certifikát a skontrolujete číslo evidenčnej jednotky. Tržby z testovacieho prostredia sa finančnej správe nikdy neodošlú.`,
             },
           ],
         },
@@ -336,12 +409,12 @@ export const nastaveniEet: HelpGuide = {
             {
               kind: "list",
               items: [
-                "Eviduje sa každá platba v českých korunách prijatá po zapnutí: hotovosť, karta, QR platba aj bitcoin.",
                 "Tržbu posiela na pozadí zariadenie, ktoré peniaze prijalo. Platba zostane zaplatená, aj keď je EET práve nedostupná, a aplikácia to skúša znova sama, kým tržbu nepotvrdí.",
                 "Každé zariadenie je samostatná pokladnica. Keď zariadenie, ktoré platbu prijalo, tržbu do 10 minút neodošle, prevezme to iné zariadenie účtu.",
-                `Stav tržby nájdete v detaile platby na karte ${sk("paymentDetail.eet.title")}: ${sk("eet.status.confirmed")} aj s kódom POK, alebo ${sk("eet.status.pending")}. Tržby, ktoré EET zatiaľ nepotvrdila, ukazuje ${sk("settings.eet.unconfirmed.title")} v nastaveniach EET.`,
+                `Stav tržby nájdete v detaile platby na karte ${sk("paymentDetail.eet.title")}: ${sk("eet.status.confirmed")} aj s kódom POK, alebo ${sk("eet.status.pending")}. Tržby, ktoré EET zatiaľ nepotvrdila, ukazuje ${sk("settings.eet.pending.title")} v nastaveniach EET.`,
                 "Vrátené peniaze sa odošlú ako záporná tržba, len čo EET potvrdí tú pôvodnú.",
                 `Certifikát platí rok. Tri týždne vopred vám aplikácia pripomenie obnovu; nový nahráte tlačidlom ${sk("settings.eet.overview.replaceCertificate")}.`,
+                `EET dostáva rovnaké číslo, aké má doklad. Kód POK na účtenku tlačiť nemusíte, zapína sa v Účtenkách prepínačom ${sk("settings.receipts.eetCode.label")}.`,
               ],
             },
           ],
@@ -353,6 +426,19 @@ export const nastaveniEet: HelpGuide = {
             {
               kind: "faq",
               items: [
+                {
+                  question: `„${skText("settings.eetPolicy.documentsOff.title")}“`,
+                  answer: `EET eviduje len platby s dokladom. Otvorte ${sk("nav.settings")} › ${sk("settings.receipts.title")} a ťuknite na ${sk("settings.receipts.off.switchOn")}.`,
+                },
+                {
+                  question: "Evidencia sa nedá zapnúť",
+                  answer:
+                    "Chýba číslo evidenčnej jednotky alebo platný certifikát. Aplikácia napíše, čo doplniť.",
+                },
+                {
+                  question: `„${skText("settings.eet.status.verification.title")}“`,
+                  answer: `Stránka EET pod tým napíše prečo. Nahrajte iný certifikát alebo opravte číslo jednotky, prípadne ťuknite na ${sk("settings.eet.status.verifyAgain")}.`,
+                },
                 {
                   question: `„${skText("settings.eet.setup.phone.wrongPassword")}“`,
                   answer:
@@ -399,9 +485,9 @@ export const nastaveniEet: HelpGuide = {
                     "Od 1. 1. 2027 sa v Česku evidujú platby prijaté osobne alebo v prevádzke. Termíny, výnimky a EET OFF zhŕňa stránka [Čo prináša EET 2.0](/sk/eet-2-0).",
                 },
                 {
-                  question: "Koľko to stojí?",
+                  question: "Koľko stojí certifikát?",
                   answer:
-                    "Nič. Evidencia v aplikácii je zadarmo a pokladničný certifikát od finančnej správy tiež.",
+                    "Nič, finančná správa ho vydáva zadarmo. Platí rok, potom si vygenerujete nový.",
                 },
                 {
                   question: "Mám viac prevádzok. Ako postupovať?",
@@ -411,6 +497,10 @@ export const nastaveniEet: HelpGuide = {
                 {
                   question: "Eviduje sa prepitné?",
                   answer: `Predvolene patrí podniku a eviduje sa s platbou. Keď patrí zamestnancom, nastavte to pri ${sk("settings.eet.tip.label")} a aplikácia ho do tržby nezapočíta.`,
+                },
+                {
+                  question: "Musím zadať číslo evidenčnej jednotky presne?",
+                  answer: `Áno, eviduje sa pod ním každá tržba. Nájdete ho na portáli v zozname jednotiek na záložke EVIDENCE TRŽEB, cestu ukáže v aplikácii odkaz ${sk("settings.eet.establishment.where")}`,
                 },
               ],
             },
@@ -430,10 +520,10 @@ export const nastaveniEet: HelpGuide = {
             {
               kind: "list",
               items: [
-                `Open ${en("nav.settings")} › ${en("settings.eet.title")}: a wizard takes you through five steps.`,
-                "On the MOJE daně portal you activate reporting, create an establishment and download a cash register certificate. The certificate is free and valid for a year.",
-                "The app sends a check message, and then one button turns reporting on.",
-                "Every payment taken after that is reported by itself in the background, and the till never waits for EET.",
+                `In ${en("nav.settings")} › ${en("settings.eet.title")} you type the establishment number, upload the certificate and turn on ${en("settings.eet.enabled.label")}. It is all on one page.`,
+                "Both the number and the certificate come from the MOJE daně portal. The certificate is free and valid for a year.",
+                "EET only reports payments that get a document, so switch on [receipts and tax documents](doklady) too.",
+                "Sales are reported by themselves in the background. Live reporting starts on 1 January 2027; earlier payments are not sent.",
               ],
             },
           ],
@@ -449,6 +539,7 @@ export const nastaveniEet: HelpGuide = {
                 "About 10 minutes. Logging in to the portal for the first time may take up to 48 hours to activate.",
                 "A phone or a computer for the portal, and an email address for the certificate's expiry notice.",
                 "The owner's PIN, if locking is on.",
+                `Documents switched on in ${en("nav.settings")} › ${en("settings.receipts.title")}. Without them nothing is reported.`,
               ],
             },
           ],
@@ -461,37 +552,40 @@ export const nastaveniEet: HelpGuide = {
               kind: "steps",
               items: [
                 {
-                  text: `Open ${en("nav.settings")} › ${en("settings.eet.title")}. The wizard starts with ${en("settings.eet.setup.intro.title")}, a summary of who has to report. Tap ${en("settings.eet.setup.intro.start")}.`,
+                  text: `Open ${en("nav.settings")} › ${en("settings.eet.title")}. The page has a row for the certificate, a field for the establishment number and a switch. The app explains the portal too, under ${en("settings.eet.help.howToStart")}.`,
                   shot: {
                     name: "eet-intro",
-                    alt: "The start of the EET wizard, asking Do I have to report sales?",
+                    alt: "The EET page in Settings before the certificate and the establishment number are filled in",
                   },
                 },
                 {
-                  text: `Log in to MOJE daně. ${en("settings.eet.setup.portal.open")} on the portal's card opens mojedane.gov.cz. If you see AKTIVOVAT, your tax box is not active yet: click it, and come back to the wizard once the activation is done. Then tap ${en("settings.eet.setup.done")}.`,
+                  text: "Log in to the MOJE daně portal at [mojedane.gov.cz](https://mojedane.gov.cz). If you see AKTIVOVAT, your tax box is not active yet: click it, and carry on once the activation is done.",
                 },
                 {
                   text: "Turn on sales reporting on the portal. On the home page click AKTIVOVAT EET, confirm it again in the window and close the notice with ROZUMÍM. Can't see the button? You may have postponed the activation; it is on the EVIDENCE TRŽEB tab.",
                 },
                 {
-                  text: `Create an establishment. On the EVIDENCE TRŽEB tab click NOVÁ EVIDENČNÍ JEDNOTKA, choose Pevná provozovna for a café or shop, or Mobilní provozovna for a stall, pick the activity and the address, and click DOKONČIT A PŘIDAT. Type the number the establishment gets into ${en("settings.eet.establishment.label")} and tap ${en("settings.eet.setup.unit.save")}.`,
+                  text: `Create an establishment. On the EVIDENCE TRŽEB tab click NOVÁ EVIDENČNÍ JEDNOTKA, choose Pevná provozovna for a café or shop, or Mobilní provozovna for a stall, pick the activity and the address, and click DOKONČIT A PŘIDAT. In the app, type the number the establishment gets into the ${en("settings.eet.overview.unit")} row.`,
                 },
                 {
-                  text: "Create a cash register certificate. On the EVIDENCE TRŽEB tab open POKLADNÍ CERTIFIKÁTY and click VYTVOŘIT NOVÝ POKLADNÍ CERTIFIKÁT. Fill in the email for notices, paste the text the app offers into Označení certifikátu, click VYTVOŘIT CERTIFIKÁT and after about 30 seconds ZOBRAZIT HESLO A STÁHNOUT CERTIFIKÁT. Copy the password with the icon next to it.",
+                  text: "Create a cash register certificate. On the EVIDENCE TRŽEB tab open POKLADNÍ CERTIFIKÁTY and click VYTVOŘIT NOVÝ POKLADNÍ CERTIFIKÁT. Fill in the email for notices and Označení certifikátu, click VYTVOŘIT CERTIFIKÁT and after about 30 seconds ZOBRAZIT HESLO A STÁHNOUT CERTIFIKÁT. Copy the password with the icon next to it.",
+                },
+                {
+                  text: `Upload the certificate to the app. Tap the ${en("settings.eet.certificateScreen.title")} row, then ${en("settings.eet.certificateScreen.thisDevice")}, and pick the downloaded file. Paste the password and tap ${en("settings.eet.certificateScreen.load")}. If the tax ID shown is yours, tap ${en("settings.eet.certificateScreen.save")}. Send a certificate downloaded elsewhere as Certificate from another device describes.`,
                   shot: {
                     name: "eet-certificate",
-                    alt: "The wizard's step for creating the cash register certificate",
+                    alt: "The certificate screen, asking where to upload it from",
                   },
                 },
                 {
-                  text: `Upload the certificate to the app. Downloaded it on the device the app runs on? Choose ${en("settings.eet.setup.certificate.where.thisDevice.title")}, pick the downloaded file, paste the password and tap ${en("settings.eet.setup.phone.upload")}. The app shows the certificate's tax ID: if it is yours, tap ${en("settings.eet.setup.result.continue")}. Send a certificate downloaded elsewhere, on a computer say, to the app as Certificate from another device describes.`,
-                },
-                {
-                  text: `Check and turn on reporting. The app sends the tax administration a check message, which does not count as a sale, and shows “${enText("settings.eet.setup.enable.verify.ok")}” Under ${en("settings.eet.tip.label")}, choose the business or the employees, and tap ${en("settings.eet.setup.enable.action")}.`,
+                  text: `Turn on ${en("settings.eet.enabled.label")}. The app sends the tax administration a check message, which does not count as a sale. The top of the page then reads ${en("settings.eet.status.reporting.title")}, and before 1 January 2027 also names the day reporting starts.`,
                   shot: {
                     name: "eet-enable",
-                    alt: "The wizard's last step with the check passed and the Turn on sales reporting button",
+                    alt: "The EET page with the certificate and the establishment number in place and reporting on",
                   },
+                },
+                {
+                  text: `Set up tips. Under ${en("settings.eet.tip.label")}, choose ${en("settings.eet.tip.business.short")} or ${en("settings.eet.tip.employees.short")}. Employees' tips are left out of the sale.`,
                 },
               ],
             },
@@ -503,12 +597,36 @@ export const nastaveniEet: HelpGuide = {
           ],
         },
         {
+          id: "co-se-eviduje",
+          title: "Which payments are reported",
+          blocks: [
+            {
+              kind: "paragraph",
+              text: `EET reports a payment in Czech crowns that gets a document. If only some of your payments get one, only those are reported. While documents are off, no sale is sent and the EET page reads ${en("settings.eetPolicy.documentsOff.title")}.`,
+            },
+            {
+              kind: "list",
+              items: [
+                `By default every payment with a document is reported. Change that on the EET page under ${en("settings.eetPolicy.title")}: ${en("settings.methodPolicy.always")}, ${en("settings.methodPolicy.never")}, ${en("settings.methodPolicy.ask")} or ${en("settings.methodPolicy.perMethod")}.`,
+                "Which payments get a document is described in [When to issue a document](kdy-vystavit-doklad).",
+                "If you issue a payment's document by hand later, the sale is reported with the date and time it was originally paid.",
+                "Payments taken before live reporting starts, or before you turned reporting on, are never sent, not even later.",
+              ],
+            },
+            {
+              kind: "note",
+              tone: "warning",
+              text: "What you have to report is set by Czech law, not by the app, so do not leave out payments you must report. When reporting applies to you is on [What EET 2.0 brings](/en/eet-2-0).",
+            },
+          ],
+        },
+        {
           id: "certifikat-z-pocitace",
           title: "Certificate from another device",
           blocks: [
             {
               kind: "paragraph",
-              text: `Downloaded the certificate somewhere other than the app, on a computer say? At the certificate step, choose ${en("settings.eet.setup.certificate.where.otherDevice.title")}. On the device with the certificate open [{siteHost}/en/eet](/en/eet), drop the downloaded file onto the page and paste the password. The page shows a QR code: in the app tap ${en("settings.eet.setup.computer.scan")} and scan it. The app then shows a six-digit code, which you type on the page.`,
+              text: `Downloaded the certificate somewhere other than the app, on a computer say? On the ${en("settings.eet.certificateScreen.title")} screen, choose ${en("settings.eet.certificateScreen.otherDevice")}. On the device with the certificate open [{siteHost}/en/eet](/en/eet), drop the downloaded file onto the page and paste the password. The page shows a QR code: in the app tap ${en("settings.eet.transfer.scan")} and scan it. The app then shows a six-digit code, which you type on the page.`,
             },
             {
               kind: "paragraph",
@@ -522,11 +640,11 @@ export const nastaveniEet: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `At the start of the wizard, tap ${en("settings.eet.setup.intro.trial")}. The app uses the tax administration's official test certificate and sends sales only to its test environment, so nothing is reported. While you are trying it, the till shows ${en("eet.sandbox.banner")} at the top.`,
+              text: `No certificate yet, and you want to see how reporting works? On the ${en("settings.eet.certificateScreen.title")} screen, tap ${en("settings.eet.certificateScreen.trial")}. The app uses the tax administration's official test certificate and sends sales only to its test environment, so nothing is reported. While you are trying it, the till shows ${en("eet.sandbox.banner")} at the top.`,
             },
             {
               kind: "paragraph",
-              text: `To go live, tap ${en("settings.eet.overview.sandbox.goLive")} in ${en("nav.settings")} › ${en("settings.eet.title")}, which starts the wizard. Sales from the test environment are never sent to the tax administration.`,
+              text: `To go live, tap ${en("settings.eet.overview.sandbox.goLive")} in ${en("nav.settings")} › ${en("settings.eet.title")}: you upload your own certificate and check the establishment number. Sales from the test environment are never sent to the tax administration.`,
             },
           ],
         },
@@ -537,12 +655,12 @@ export const nastaveniEet: HelpGuide = {
             {
               kind: "list",
               items: [
-                "Every payment in Czech crowns taken after reporting is on is reported: cash, card, QR payment and bitcoin alike.",
                 "The device that took the money sends the sale in the background. The payment stays paid even when EET is unavailable, and the app keeps trying by itself until EET confirms the sale.",
                 "Each device is a cash register of its own. When the device that took a payment has not sent its sale within 10 minutes, another device of the account takes over.",
-                `A sale's state is on the payment's detail, in the ${en("paymentDetail.eet.title")} card: ${en("eet.status.confirmed")} with its POK code, or ${en("eet.status.pending")}. Sales EET has not confirmed yet are listed under ${en("settings.eet.unconfirmed.title")} in the EET settings.`,
+                `A sale's state is on the payment's detail, in the ${en("paymentDetail.eet.title")} card: ${en("eet.status.confirmed")} with its POK code, or ${en("eet.status.pending")}. Sales EET has not confirmed yet are listed under ${en("settings.eet.pending.title")} in the EET settings.`,
                 "Money given back is sent as a negative sale once EET has confirmed the original one.",
                 `The certificate is valid for a year. The app reminds you to renew it three weeks before; upload the new one with ${en("settings.eet.overview.replaceCertificate")}.`,
+                `EET gets the same number the document has. You don't have to print the POK code on receipts; the ${en("settings.receipts.eetCode.label")} switch in Receipts turns it on.`,
               ],
             },
           ],
@@ -554,6 +672,19 @@ export const nastaveniEet: HelpGuide = {
             {
               kind: "faq",
               items: [
+                {
+                  question: `“${enText("settings.eetPolicy.documentsOff.title")}”`,
+                  answer: `EET only reports payments with a document. Open ${en("nav.settings")} › ${en("settings.receipts.title")} and tap ${en("settings.receipts.off.switchOn")}.`,
+                },
+                {
+                  question: "Reporting won't turn on",
+                  answer:
+                    "The establishment number or a valid certificate is missing. The app says what to add.",
+                },
+                {
+                  question: `“${enText("settings.eet.status.verification.title")}”`,
+                  answer: `The EET page says why below it. Upload a different certificate or fix the establishment number, or tap ${en("settings.eet.status.verifyAgain")}.`,
+                },
                 {
                   question: `“${enText("settings.eet.setup.phone.wrongPassword")}”`,
                   answer:
@@ -600,9 +731,9 @@ export const nastaveniEet: HelpGuide = {
                     "From 1 January 2027, payments taken in person or at your premises in Czechia are reported. The dates, the exemptions and EET OFF are on [What EET 2.0 brings](/en/eet-2-0).",
                 },
                 {
-                  question: "What does it cost?",
+                  question: "What does the certificate cost?",
                   answer:
-                    "Nothing. Reporting in the app is free, and so is the cash register certificate from the tax administration.",
+                    "Nothing, the tax administration issues it for free. It is valid for a year; then you generate a new one.",
                 },
                 {
                   question: "I have several premises. What do I do?",
@@ -612,6 +743,10 @@ export const nastaveniEet: HelpGuide = {
                 {
                   question: "Are tips reported?",
                   answer: `By default they belong to the business and are reported with the payment. When they belong to employees, set that under ${en("settings.eet.tip.label")} and the app leaves them out of the sale.`,
+                },
+                {
+                  question: "Does the establishment number have to be exact?",
+                  answer: `Yes, every sale is reported under it. It is on the portal in the list of establishments on the EVIDENCE TRŽEB tab; in the app, ${en("settings.eet.establishment.where")} shows the way.`,
                 },
               ],
             },

@@ -9,8 +9,11 @@ import {
   frameWidth,
 } from "@payky/doc-mockups/phone-frame-geometry"
 import type { CSSProperties, ReactNode } from "react"
-import { FirstViewImage } from "@/features/landing/landing-effects.tsx"
-import { percent } from "@/features/landing/landing-parts.tsx"
+import {
+  percent,
+  shotThemes,
+  type ThemedShot,
+} from "@/features/landing/landing-parts.tsx"
 import type { ScreenBox } from "@/features/start/start-demo.ts"
 import { cn } from "@/lib/utils.ts"
 
@@ -40,10 +43,10 @@ const screenStyle: CSSProperties = {
   borderRadius: `${percent((frameScreenCornerRadius / frameScreenWidth) * 100)} / ${percent((frameScreenCornerRadius / frameScreenHeight) * 100)}`,
 }
 
-/** A documentation screen as the page shows it: its address and its alt text, filled in. */
+/** A documentation screen as the page shows it: its addresses and its alt text, filled in. */
 export interface PhoneShot {
   readonly name: ShotName
-  readonly src: string | undefined
+  readonly src: ThemedShot
   readonly alt: string
 }
 
@@ -70,21 +73,25 @@ export function Phone({
         className
       )}
     >
-      {shots.map((shot, index) => (
-        <FirstViewImage
-          key={shot.name}
-          src={shot.src}
-          alt={index === shown ? shot.alt : ""}
-          aria-hidden={index === shown ? undefined : true}
-          width={frameWidth}
-          height={frameHeight}
-          decoding="async"
-          className={cn(
-            "absolute inset-0 h-full w-full transition-opacity duration-300 motion-reduce:transition-none",
-            index === shown ? "opacity-100" : "opacity-0"
-          )}
-        />
-      ))}
+      {shots.flatMap((shot, index) =>
+        shotThemes.map(({ theme, className: themeClassName }) => (
+          <img
+            key={`${shot.name} ${theme}`}
+            src={shot.src[theme]}
+            alt={index === shown ? shot.alt : ""}
+            aria-hidden={index === shown ? undefined : true}
+            width={frameWidth}
+            height={frameHeight}
+            loading="lazy"
+            decoding="async"
+            className={cn(
+              "absolute inset-0 h-full w-full transition-opacity duration-300 motion-reduce:transition-none",
+              index === shown ? "opacity-100" : "opacity-0",
+              themeClassName
+            )}
+          />
+        ))
+      )}
       <div className="@container absolute overflow-hidden" style={screenStyle}>
         {children}
       </div>

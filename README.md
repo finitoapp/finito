@@ -85,7 +85,7 @@ bun run test:e2e:native:android
 Playwright drives the same PWA for the store and documentation images:
 
 ```bash
-bun run docs:screenshots:native  # apps/native-app/docs: screenshots and mockups
+bun run docs:screenshots:native  # apps/native-app/docs: screenshots and mockups, dark and light
 bun run google-play:assets       # the Google Play listing, into apps/native-app/.tmp/google-play
 ```
 

@@ -15,11 +15,15 @@ import { serveWeb } from "../../e2e/scripts/serve-web.ts"
  */
 export interface FinitoWeb extends AsyncDisposable {
   readonly browser: Browser
-  /** A fresh app, in `language`, dark, at `viewport` and `deviceScaleFactor`. */
+  /**
+   * A fresh app, in `language` and `colorScheme` (dark unless given), at
+   * `viewport` and `deviceScaleFactor`.
+   */
   readonly newContext: (options: {
     readonly language: DocumentationLanguage
     readonly viewport: { readonly width: number; readonly height: number }
     readonly deviceScaleFactor: number
+    readonly colorScheme?: "dark" | "light"
   }) => Promise<BrowserContext>
 }
 
@@ -75,10 +79,15 @@ export async function startFinitoWeb({
 
   return {
     browser,
-    newContext: ({ language, viewport, deviceScaleFactor }) =>
+    newContext: ({
+      language,
+      viewport,
+      deviceScaleFactor,
+      colorScheme = "dark",
+    }) =>
       browser.newContext({
         baseURL: `http://127.0.0.1:${webPort}`,
-        colorScheme: "dark",
+        colorScheme,
         deviceScaleFactor,
         locale: localeByLanguage[language],
         reducedMotion: "reduce",

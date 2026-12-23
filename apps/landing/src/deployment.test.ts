@@ -195,6 +195,19 @@ describe("landing deployment", () => {
     )
   })
 
+  // Published before the guide took in document numbers too.
+  test("leads the payment numbering guide's old address to its new one", () => {
+    expect(landingConfig.redirects).toEqual(
+      expect.arrayContaining(
+        ["", "/en", "/sk"].map((language) => ({
+          source: `${language}/napoveda/cislovani-plateb`,
+          destination: `${language}/napoveda/cislovani-dokladu`,
+          permanent: true,
+        }))
+      )
+    )
+  })
+
   test.each([
     ["finito.fit", "https://app.finito.fit"],
     ["www.finito.fit", "https://app.finito.fit"],

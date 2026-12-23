@@ -10,8 +10,8 @@ const enText = appTexts("en")
 /** The catalog editor, categories, the product library, VAT rates and scanning. */
 export const polozkyADph: HelpGuide = {
   category: "selling",
-  updated: "2026-12-09",
-  related: ["prodej-na-ucty"],
+  updated: "2026-12-22",
+  related: ["prodej-na-vahu", "prodej-na-ucty"],
   content: {
     cs: {
       title: "Položky, kategorie a DPH",
@@ -171,7 +171,7 @@ export const polozkyADph: HelpGuide = {
               items: [
                 "Ceny položek jsou včetně DPH. Aplikace z nich DPH vypočítá po řádcích účtu.",
                 `${cs("taxRecap.title")} je v detailu účtu a platby v ${cs("nav.activity")} a ve statistikách.`,
-                `Přepínač ${cs("settings.profile.vatPayer")} najdete v ${cs("nav.settings")} › ${cs("settings.profile.title")} › ${cs("settings.legalEntity.title")}. Plátce DPH nemůže uložit položku zdarma bez sazby DPH.`,
+                `Přepínač ${cs("settings.profile.vatPayer")} najdete v ${cs("nav.settings")} › ${cs("settings.business.title")}. Plátce DPH nemůže uložit položku zdarma bez sazby DPH.`,
                 "EET dostává jen celkovou tržbu, bez rozpisu DPH.",
               ],
             },
@@ -200,9 +200,10 @@ export const polozkyADph: HelpGuide = {
               kind: "list",
               items: [
                 "Ceny jsou v korunách, eurech nebo dolarech, nejvýš na dvě desetinná místa. Desetinná čárka i tečka fungují.",
-                `Položka v jiné měně, než má účet, se v účtu neukáže. Měnu podniku nastavíte v ${cs("settings.profile.title")} › ${cs("settings.legalEntity.title")}.`,
-                "Cena 0 je povolená. Položku s volnou cenou aplikace nemá.",
-                `Jednotky jako kg nebo litr aplikace nemá, prodává se po kusech. Klepnutí na položku v účtu přidá jeden kus, klepnutím na počet zadáte víc najednou: „${csText("bill.brick.quantity.description")}“`,
+                `Položka v jiné měně, než má účet, se v účtu neukáže. Měnu podniku nastavíte v ${cs("nav.settings")} › ${cs("settings.business.title")} › ${cs("settings.business.countryAndCurrency")}.`,
+                `Cena 0 je povolená. Cenu, kterou předem neznáte, zadáte až při prodeji: zapněte u položky ${cs("catalog.items.form.customPrice.label")}.`,
+                "Položka se prodává po kusech, nebo v jednotce, kterou jí nastavíte, třeba v kg, litrech nebo hodinách. Cena pak platí za jednu jednotku. Jak na to, popisuje návod [Prodej na váhu a za volnou cenu](prodej-na-vahu).",
+                `Klepnutí na položku v účtu přidá jeden kus, klepnutím na počet zadáte víc najednou: „${csText("bill.brick.quantity.description")}“`,
               ],
             },
           ],
@@ -285,7 +286,7 @@ export const polozkyADph: HelpGuide = {
                 {
                   question: "Jak prodávat na váhu?",
                   answer:
-                    "Jednotky aplikace nemá. Založte položku na porci nebo balení, třeba 100 g.",
+                    "Nastavte položce jednotku kg a cenu za kilogram. Pokladna se pak při prodeji zeptá na váhu. Postup je v návodu [Prodej na váhu a za volnou cenu](prodej-na-vahu).",
                 },
                 {
                   question: "Změní se staré účty, když změním cenu?",
@@ -305,7 +306,7 @@ export const polozkyADph: HelpGuide = {
       sections: [
         {
           id: "v-kostce",
-          title: "V kocke",
+          title: "V skratke",
           blocks: [
             {
               kind: "list",
@@ -456,7 +457,7 @@ export const polozkyADph: HelpGuide = {
               items: [
                 "Ceny položiek sú vrátane DPH. Aplikácia z nich DPH vypočíta po riadkoch účtu.",
                 `${sk("taxRecap.title")} je v detaile účtu a platby v ${sk("nav.activity")} a v štatistikách.`,
-                `Prepínač ${sk("settings.profile.vatPayer")} nájdete v ${sk("nav.settings")} › ${sk("settings.profile.title")} › ${sk("settings.legalEntity.title")}. Platiteľ DPH nemôže uložiť položku zadarmo bez sadzby DPH.`,
+                `Prepínač ${sk("settings.profile.vatPayer")} nájdete v ${sk("nav.settings")} › ${sk("settings.business.title")}. Platiteľ DPH nemôže uložiť položku zadarmo bez sadzby DPH.`,
                 "EET dostáva len celkovú tržbu, bez rozpisu DPH.",
               ],
             },
@@ -485,9 +486,10 @@ export const polozkyADph: HelpGuide = {
               kind: "list",
               items: [
                 "Ceny sú v korunách, eurách alebo dolároch, najviac na dve desatinné miesta. Desatinná čiarka aj bodka fungujú.",
-                `Položka v inej mene, než má účet, sa v účte neukáže. Menu podniku nastavíte v ${sk("settings.profile.title")} › ${sk("settings.legalEntity.title")}.`,
-                "Cena 0 je povolená. Položku s voľnou cenou aplikácia nemá.",
-                `Jednotky ako kg alebo liter aplikácia nemá, predáva sa po kusoch. Ťuknutie na položku v účte pridá jeden kus, ťuknutím na počet zadáte viac naraz: „${skText("bill.brick.quantity.description")}“`,
+                `Položka v inej mene, než má účet, sa v účte neukáže. Menu podniku nastavíte v ${sk("nav.settings")} › ${sk("settings.business.title")} › ${sk("settings.business.countryAndCurrency")}.`,
+                `Cena 0 je povolená. Cenu, ktorú vopred nepoznáte, zadáte až pri predaji: zapnite pri položke ${sk("catalog.items.form.customPrice.label")}.`,
+                "Položka sa predáva po kusoch, alebo v jednotke, ktorú jej nastavíte, napríklad v kg, litroch alebo hodinách. Cena potom platí za jednu jednotku. Ako na to, opisuje návod [Predaj na váhu a za voľnú cenu](prodej-na-vahu).",
+                `Ťuknutie na položku v účte pridá jeden kus, ťuknutím na počet zadáte viac naraz: „${skText("bill.brick.quantity.description")}“`,
               ],
             },
           ],
@@ -570,7 +572,7 @@ export const polozkyADph: HelpGuide = {
                 {
                   question: "Ako predávať na váhu?",
                   answer:
-                    "Jednotky aplikácia nemá. Založte položku na porciu alebo balenie, napríklad 100 g.",
+                    "Nastavte položke jednotku kg a cenu za kilogram. Pokladnica sa potom pri predaji opýta na váhu. Postup je v návode [Predaj na váhu a za voľnú cenu](prodej-na-vahu).",
                 },
                 {
                   question: "Zmenia sa staré účty, keď zmením cenu?",
@@ -741,7 +743,7 @@ export const polozkyADph: HelpGuide = {
               items: [
                 "Item prices include VAT. The app works the VAT out per line of the bill.",
                 `The ${en("taxRecap.title")} is in a bill's and a payment's detail in ${en("nav.activity")}, and in the statistics.`,
-                `The ${en("settings.profile.vatPayer")} switch is in ${en("nav.settings")} › ${en("settings.profile.title")} › ${en("settings.legalEntity.title")}. A VAT payer can't save a free item without a VAT rate.`,
+                `The ${en("settings.profile.vatPayer")} switch is in ${en("nav.settings")} › ${en("settings.business.title")}. A VAT payer can't save a free item without a VAT rate.`,
                 "EET receives only the total, with no VAT breakdown.",
               ],
             },
@@ -770,9 +772,10 @@ export const polozkyADph: HelpGuide = {
               kind: "list",
               items: [
                 "Prices are in Czech crowns, euros or dollars, with at most two decimals. A decimal comma or point both work.",
-                `An item in a currency other than the bill's doesn't show on that bill. Set the business's currency in ${en("settings.profile.title")} › ${en("settings.legalEntity.title")}.`,
-                "A price of 0 is allowed. There are no open-price items.",
-                `There are no units such as kg or litres; items sell by the piece. Tapping an item on a bill adds one; tap the count to add several at once: “${enText("bill.brick.quantity.description")}”`,
+                `An item in a currency other than the bill's doesn't show on that bill. Set the business's currency in ${en("nav.settings")} › ${en("settings.business.title")} › ${en("settings.business.countryAndCurrency")}.`,
+                `A price of 0 is allowed. A price you don't know ahead is typed at the sale: turn on ${en("catalog.items.form.customPrice.label")} for the item.`,
+                "An item sells by the piece or in a unit you give it, such as kg, litres or hours. Its price is then for one unit. See [Selling by weight and at an open price](prodej-na-vahu).",
+                `Tapping an item on a bill adds one; tap the count to add several at once: “${enText("bill.brick.quantity.description")}”`,
               ],
             },
           ],
@@ -856,7 +859,7 @@ export const polozkyADph: HelpGuide = {
                 {
                   question: "How do I sell by weight?",
                   answer:
-                    "The app has no units. Add the item per portion or pack, 100 g for instance.",
+                    "Give the item the unit kg and a price per kilogram. The till then asks for the weight at the sale. The steps are in [Selling by weight and at an open price](prodej-na-vahu).",
                 },
                 {
                   question: "Do old bills change when I change a price?",

@@ -24,9 +24,9 @@ export interface ScreenBox {
 /** The demo's phone, in percent of the screen. */
 export const paymentConfirmBox: ScreenBox = {
   left: 9.5,
-  top: 75,
+  top: 76.1,
   width: 81,
-  height: 7.1,
+  height: 7.4,
 }
 export const paymentBackBox: ScreenBox = {
   left: 2,
@@ -35,10 +35,10 @@ export const paymentBackBox: ScreenBox = {
   height: 5.5,
 }
 export const paidBackBox: ScreenBox = {
-  left: 9.5,
-  top: 55.5,
-  width: 81,
-  height: 8.8,
+  left: 2,
+  top: 83.2,
+  width: 96,
+  height: 9.2,
 }
 
 /**

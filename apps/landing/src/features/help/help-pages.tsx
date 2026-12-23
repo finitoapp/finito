@@ -1,4 +1,11 @@
 import {
+  frameBodyHeight,
+  frameBodyLeft,
+  frameBodyTop,
+  frameBodyWidth,
+  frameWidth,
+} from "@payky/doc-mockups/phone-frame-geometry"
+import {
   ArrowRightIcon,
   ChartColumnIcon,
   CheckIcon,
@@ -12,6 +19,7 @@ import {
   SmartphoneIcon,
   UsersIcon,
 } from "lucide-react"
+import type { CSSProperties } from "react"
 import { landingT } from "@/core/landing-copy.ts"
 import { landingPaths, landingStartPaths } from "@/core/landing-site.ts"
 import {
@@ -26,7 +34,7 @@ import {
   helpGuidePaths,
   helpGuides,
   helpIndexPaths,
-  helpShotUrl,
+  helpShotUrls,
 } from "@/features/help/help-guides.ts"
 import {
   HelpContentsBar,
@@ -47,6 +55,7 @@ import {
   mockupHeight,
   mockupWidth,
 } from "@/features/landing/landing-mockups.ts"
+import { percent, shotThemes } from "@/features/landing/landing-parts.tsx"
 import { LandingShell } from "@/features/landing/landing-shell.tsx"
 import type { Language, TranslationKey } from "@/i18n/resources.ts"
 import { cn } from "@/lib/utils.ts"
@@ -81,7 +90,17 @@ const proseClassName = "leading-[1.7] text-pretty text-foreground/80"
 
 type Step = Extract<HelpBlock, { kind: "steps" }>["items"][number]
 
-/** One screen of the app, phone-framed on a panel, or nothing until it is captured. */
+/** The mockup placed so that only the phone shows, not the margin around it. */
+const phoneCropStyle: CSSProperties = {
+  width: percent((frameWidth / frameBodyWidth) * 100),
+  left: percent((-frameBodyLeft / frameBodyWidth) * 100),
+  top: percent((-frameBodyTop / frameBodyHeight) * 100),
+}
+
+/**
+ * One screen of the app, phone-framed on a panel, in the page's own theme,
+ * or nothing until it is captured.
+ */
 function Shot({
   language,
   shot,
@@ -89,19 +108,28 @@ function Shot({
   readonly language: Language
   readonly shot: NonNullable<Step["shot"]>
 }) {
-  const src = helpShotUrl(language, shot.name)
-  if (src === undefined) return null
+  const src = helpShotUrls(language, shot.name)
+  if (src.dark === undefined) return null
   return (
-    <div className="flex justify-center rounded-[18px] bg-muted p-5">
-      <img
-        src={src}
-        alt={shot.alt}
-        width={mockupWidth}
-        height={mockupHeight}
-        loading="lazy"
-        decoding="async"
-        className="h-auto w-44 sm:w-48"
-      />
+    <div className="flex justify-center rounded-[18px] bg-muted p-3">
+      <div
+        className="relative w-40 overflow-hidden sm:w-[10.625rem]"
+        style={{ aspectRatio: `${frameBodyWidth} / ${frameBodyHeight}` }}
+      >
+        {shotThemes.map(({ theme, className }) => (
+          <img
+            key={theme}
+            src={src[theme]}
+            alt={shot.alt}
+            width={mockupWidth}
+            height={mockupHeight}
+            loading="lazy"
+            decoding="async"
+            className={cn("absolute h-auto max-w-none", className)}
+            style={phoneCropStyle}
+          />
+        ))}
+      </div>
     </div>
   )
 }

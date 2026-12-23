@@ -109,6 +109,14 @@ export const splitCartByLanguage: Record<
   ],
 }
 
+/** An item sold by weight, priced per kilogram. */
+export const weighedItemByLanguage: Record<DocumentationLanguage, CatalogItem> =
+  {
+    en: { name: "Farm cheese", price: "389" },
+    cs: { name: "Farmářský sýr", price: "389" },
+    sk: { name: "Farmársky syr", price: "389" },
+  }
+
 /** Days of demo history the stats screenshot waits for: its week and a day to compare. */
 export const statsHistoryDays = 8
 
