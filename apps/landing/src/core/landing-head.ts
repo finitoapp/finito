@@ -103,6 +103,12 @@ const ogImages = {
   sk: "/landing/og-cs.png",
 } satisfies Record<Language, string>
 
+/** The app's icon, on every page. */
+export const landingIcons = {
+  icon: { url: "/landing/pwa-icon.svg", type: "image/svg+xml" },
+  apple: `${landingSite.appOrigin ?? ""}/apple-touch-icon.png`,
+} satisfies Metadata["icons"]
+
 /**
  * What a crawler and a link preview read before any script runs
  * (landing/0002): the title and description, the canonical address and its
@@ -151,10 +157,7 @@ export function documentMetadata(
       ],
     },
     twitter: { card: "summary_large_image" },
-    icons: {
-      icon: { url: "/landing/pwa-icon.svg", type: "image/svg+xml" },
-      apple: `${landingSite.appOrigin ?? ""}/apple-touch-icon.png`,
-    },
+    icons: landingIcons,
     // The app's own manifest, so the browser can install it from its menu
     // (landing/0016), where the landing shares its origin (landing/0013).
     ...(installsFromLanding ? { manifest: "/manifest.webmanifest" } : {}),

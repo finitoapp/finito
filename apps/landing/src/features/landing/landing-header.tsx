@@ -47,10 +47,11 @@ interface MenuLink {
  * (landing/0021), the EET page (landing/0006), the help center on Finito's
  * landing, active on its guides too (landing/0018), and the home page's
  * contact form, which only the home page carries (landing/0010). The page on
- * how the app works is linked from the footer (landing/0008).
+ * how the app works is linked from the footer (landing/0008). None is active
+ * on the 404 page, which is no document and lists them too (landing/0024).
  */
-function menuLinks(
-  document: LandingDocument,
+export function menuLinks(
+  document: LandingDocument | undefined,
   language: Language
 ): ReadonlyArray<MenuLink> {
   const help: ReadonlyArray<MenuLink> =
@@ -61,7 +62,9 @@ function menuLinks(
             label: "landing.menu.help",
             icon: CircleHelpIcon,
             href: landingHelpPaths[language],
-            active: document === "help" || guideOf(document) !== undefined,
+            active:
+              document === "help" ||
+              (document !== undefined && guideOf(document) !== undefined),
           },
         ]
   const start: ReadonlyArray<MenuLink> =
@@ -114,7 +117,7 @@ export function LandingHeader({
   document,
   language,
 }: {
-  readonly document: LandingDocument
+  readonly document: LandingDocument | undefined
   readonly language: Language
 }) {
   const t = landingT(language)
@@ -218,7 +221,7 @@ export function LandingHeader({
             label={t("landing.language.label")}
             className={iconButtonClassName}
             language={language}
-            paths={documentPaths(document)}
+            paths={documentPaths(document ?? "home")}
           />
 
           <ThemeToggle

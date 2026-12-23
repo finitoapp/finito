@@ -1,3 +1,4 @@
+import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, test, vi } from "vitest"
 
 // This build presents Finito, as the finito-landing projects build it.
@@ -17,6 +18,7 @@ const { documentLinks, misroutedLinks, renderLandingDocument } = await import(
 )
 const { landingResources } = await import("@/core/landing-copy.ts")
 const { landingSite } = await import("@/core/landing-site.ts")
+const { default: GlobalNotFound } = await import("@/app/global-not-found.tsx")
 const { helpSlugs } = await import("@/features/help/help-guide.ts")
 const { helpGuides } = await import("@/features/help/help-guides.ts")
 
@@ -385,5 +387,19 @@ describe("Finito's landing", () => {
     ]) {
       expect(landingRoute(href)).toBeUndefined()
     }
+  })
+
+  // landing/0024: help and getting started are Finito's alone.
+  test("leads from its 404 page to the help center and getting started", () => {
+    const html = renderToStaticMarkup(<GlobalNotFound />)
+
+    for (const language of landingLanguages) {
+      expect(html).toContain(
+        landingResources[language]["landing.help.search.label"]
+      )
+      expect(html).toContain(`>${landingSite.paths.start?.[language]}</span>`)
+    }
+    expect(html).not.toMatch(/\bPayky\b|payky\.me/u)
+    expect(misroutedLinks(html)).toEqual([])
   })
 })

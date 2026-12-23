@@ -25,6 +25,9 @@ export default function landingConfig(phase: string): NextConfig {
     // Every document is prerendered to a file of its own (landing/0002); the
     // projects host the files (`vercel.json`), there is no server.
     output: "export",
+    // The 404 page, `src/app/global-not-found.tsx` (landing/0024): with a root
+    // layout per language, no layout holds an address that matches no route.
+    experimental: { globalNotFound: true },
     // Payky's landing lives under /landing on payky.me, Finito's at the root
     // of finito.fit, as `landingSites` in `src/core/landing-sites.ts` has it.
     ...(finito ? {} : { basePath: "/landing" }),

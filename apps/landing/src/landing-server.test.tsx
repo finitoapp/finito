@@ -1,13 +1,20 @@
 import { readFileSync } from "node:fs"
 import { applyBrandName } from "@payky/app-shared/brand"
 import { enSettings } from "@payky/app-shared/i18n/en/settings"
+import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, test } from "vitest"
+import GlobalNotFound from "@/app/global-not-found.tsx"
 import { landingResources as resources } from "@/core/landing-copy.ts"
-import { landingDocuments } from "@/core/landing-documents.ts"
+import { landingDocuments, landingLanguages } from "@/core/landing-documents.ts"
 import { renderSitemap } from "@/core/landing-head.ts"
 import { landingSite } from "@/core/landing-site.ts"
 import { transparencyProof } from "@/features/landing/landing-tech-page.tsx"
-import { renderLandingDocument } from "@/testing/landing-document.tsx"
+import {
+  misroutedLinks,
+  renderLandingDocument,
+} from "@/testing/landing-document.tsx"
+import landingConfig from "../next.config.ts"
+import { scripts } from "../package.json"
 
 describe("renderLandingDocument", () => {
   test.each([
@@ -401,5 +408,45 @@ describe("renderLandingDocument", () => {
 
       expect(footer).toContain(link)
     }
+  })
+})
+
+// landing/0024: one file answers every unknown address, under `/en` too.
+describe("the 404 page", () => {
+  const html = renderToStaticMarkup(<GlobalNotFound />)
+
+  test("is exported and kept by the build", () => {
+    expect(landingConfig("phase-production-build").experimental).toEqual({
+      globalNotFound: true,
+    })
+    expect(scripts.build).not.toContain("404")
+  })
+
+  test("holds every language, each with its own links", () => {
+    for (const language of landingLanguages) {
+      expect(html).toContain(
+        `<div lang="${language}" class="landing-not-found">`
+      )
+      expect(html).toContain(resources[language]["landing.notFound.body"])
+      expect(html).toContain(landingSite.paths.eet[language])
+    }
+    expect(misroutedLinks(html)).toEqual([])
+  })
+
+  test.each([
+    ["/landing/cenik", "cs"],
+    ["/landing/en/pricing", "en"],
+    ["/en", "en"],
+    ["/sk/cennik", "sk"],
+    ["/enterprise", "cs"],
+  ])("shows %s in %s before the first paint", (pathname, language) => {
+    const [, script = ""] =
+      /<script>([^<]*location\.pathname[^<]*)<\/script>/u.exec(html) ?? []
+    const documentElement = { lang: "cs" }
+    new Function("location", "document", script)(
+      { pathname },
+      { documentElement }
+    )
+    expect(documentElement.lang).toBe(language)
   })
 })

@@ -326,6 +326,14 @@ export const skLanding = {
   "landing.noNeed.alt": "Bez zmluvy, dáta patria vám, nikto vás nesleduje",
   "landing.noNeed.title":
     "Bez zmluvy.\nDáta patria len vám a ani my o vás nič nevieme.",
+  "landing.notFound.body":
+    "Odkaz je asi starý, alebo sa do adresy vlúdil preklep. Na účtenke máte, kam ďalej.",
+  "landing.notFound.home": "Na úvodnú stránku",
+  "landing.notFound.instead": "Skúste namiesto nej:",
+  "landing.notFound.receipt": "Účtenka",
+  "landing.notFound.status": "stránka sa nenašla",
+  "landing.notFound.thanks": "Ďakujeme za návštevu",
+  "landing.notFound.title": "Táto stránka tu nie je",
   "landing.privacy.meta.description":
     "Aké dáta {appName} spracúva, s ktorými službami komunikuje a čo tieto služby vidia. Tie isté zásady, ktoré aplikácia ukazuje v Nastaveniach › O aplikácii › Dáta a súkromie.",
   "landing.privacy.meta.title": "Zásady ochrany súkromia {appNameGen}",

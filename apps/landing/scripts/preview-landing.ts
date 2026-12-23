@@ -49,9 +49,9 @@ createServer(async (request, response) => {
       return
     }
   }
-  // The export ships no 404 page; Vercel answers a miss with its own.
-  response.writeHead(404, { "content-type": contentTypes[".txt"] })
-  response.end("NOT_FOUND")
+  // As Vercel answers a miss (landing/0024).
+  response.writeHead(404, { "content-type": contentTypes[".html"] })
+  createReadStream(resolve(root, "404.html")).pipe(response)
 }).listen(5175, "127.0.0.1", () => {
   console.log("Landing preview on http://127.0.0.1:5175")
 })

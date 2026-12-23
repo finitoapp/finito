@@ -10,8 +10,8 @@ version, production branch or native release.
    Enable files outside the Root Directory as build inputs. The committed
    `vercel.json` installs from the root, runs `bun run build:landing` and
    serves its output, the Next.js static export in `out/` (landing/0022), as
-   static files with no framework preset. The build deletes the export's
-   `404.html`, so an unknown address gets Vercel's own `NOT_FOUND`.
+   static files with no framework preset. Vercel answers
+   an unknown address with the export's `404.html` (landing/0024).
 2. Configure the projects as follows, independently of the app's `production`
    branch and CalVer release:
 
@@ -79,7 +79,7 @@ defaults unless set, and loads its tool only on that page.
 - `bun run preview:landing` serves the last build's `out/` on
   `http://127.0.0.1:5175` as the Vercel projects do, Payky's under `/landing`
   and its home page's payload at `/landing.txt`, and answers an unknown
-  address with a plain `NOT_FOUND`. Both brands build into the same `out/`.
+  address with `404.html`, status 404. Both brands build into the same `out/`.
   Prefetching runs in a production build only, so judge a move between
   documents here, not under `bun run dev:landing`.
 - `bun run check` checks both workspaces and the shared browser package.

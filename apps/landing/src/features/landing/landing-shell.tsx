@@ -91,13 +91,14 @@ export function LandingShell({
   wide = false,
   children,
 }: {
-  readonly document: LandingDocument
+  /** None on the 404 page (landing/0024). */
+  readonly document?: LandingDocument
   readonly language: Language
   /** Widens the header and footer to a three-column page (the help guides). */
   readonly wide?: boolean
   readonly children: ReactNode
 }) {
-  const data = structuredData(document, language)
+  const data = document === undefined ? [] : structuredData(document, language)
   return (
     <div
       className={cn(
