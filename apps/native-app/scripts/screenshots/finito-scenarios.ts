@@ -4,6 +4,7 @@ import type { ShotName } from "@payky/doc-mockups/compose-mockup"
 import {
   billCartByLanguage,
   billCatalogByLanguage,
+  businessActivitiesByLanguage,
   type DocumentationLanguage,
   paymentAmountByLanguage,
   splitCartByLanguage,
@@ -661,6 +662,179 @@ export const scenarios: ReadonlyArray<ScreenshotScenario> = [
       await page.mouse.move(0, 0)
       await page.waitForTimeout(500)
       await shoot("accounting-export")
+    },
+  },
+  {
+    // A café and a shop under one business: the switch, the item's business
+    // activity, then the day's takings split by it.
+    name: "accounting-activities",
+    shots: [
+      "experimental-features",
+      "item-activity",
+      "accounting-activities",
+      "tile-activity",
+      "keypad-activities",
+    ],
+    // The e2e export has the documents' setup, not only the SwitchioPay.
+    switchio: true,
+    async capture(page, language, shoot) {
+      const { cafe, shop, cafeItem, shopItem, cafeTile, shopTile } =
+        businessActivitiesByLanguage[language]
+      const button = (name: string) =>
+        page.getByRole("button", { name, exact: true })
+      const field = page.getByRole("combobox", {
+        name: translate(language, "catalog.items.form.businessActivity.label"),
+      })
+      const defaultName = translate(
+        language,
+        "catalog.items.form.businessActivity.defaultName"
+      )
+      const sell = async (items: ReadonlyArray<typeof cafeItem>) => {
+        await startNewBill(page, language)
+        await addCart(
+          page,
+          language,
+          items.map((item) => ({ ...item, quantity: 1 }))
+        )
+        // Pay pressed before the last item is on the bill charges without it.
+        await expect(page.getByTestId("bill-summary-trigger")).toContainText(
+          String(items.reduce((total, { price }) => total + Number(price), 0))
+        )
+        await button(translate(language, "home.pay")).click()
+        await page
+          .getByRole("radio", {
+            name: new RegExp(
+              `^${escapeRegExp(translate(language, "paymentTip.none"))}`,
+              "u"
+            ),
+          })
+          .click()
+        await markCashPaid(page, language)
+        await button(translate(language, "paymentWait.back")).click()
+        // Else the way home overtakes the goto after the last sale.
+        await hamburger(page, language).waitFor()
+      }
+
+      await completeOnboarding(page, language, "pos")
+      await page.goto("/e2e/setUpDocuments?switchOn=true&documentPolicy=always")
+      await page.getByText(/^E2E OK setUpDocuments/u).waitFor()
+
+      await page.goto("/settings/features")
+      const toggle = page.getByRole("switch", {
+        name: translate(language, "settings.features.businessActivities"),
+      })
+      await toggle.click()
+      await expect(toggle).toBeChecked()
+      await page.mouse.move(0, 0)
+      await page.waitForTimeout(500)
+      await shoot("experimental-features")
+
+      await addCatalogItem(page, language, cafeItem)
+      await addCatalogItem(page, language, shopItem)
+      await page.getByText(shopItem.name, { exact: true }).first().click()
+
+      await field.click()
+      await button(
+        translate(language, "catalog.items.form.businessActivity.edit.aria", {
+          name: defaultName,
+        })
+      ).click()
+      await page
+        .getByRole("textbox", {
+          name: translate(language, "catalog.businessActivity.form.name.label"),
+        })
+        .fill(cafe)
+      await button(
+        translate(language, "catalog.businessActivity.form.save")
+      ).click()
+      await expect(field).toHaveText(cafe)
+      // Closing, it still takes the press meant for the field under it.
+      await expect(page.getByRole("dialog")).toBeHidden()
+
+      await field.click()
+      await page
+        .getByPlaceholder(
+          translate(language, "catalog.items.form.businessActivity.search")
+        )
+        .fill(shop)
+      await page
+        .getByRole("option", {
+          name: translate(language, "catalog.items.form.businessActivity.add", {
+            name: shop,
+          }),
+        })
+        .click()
+      await expect(field).toHaveText(shop)
+      await expect(page.getByRole("dialog")).toBeHidden()
+      await field.click()
+      await page.mouse.move(0, 0)
+      await page.waitForTimeout(500)
+      await shoot("item-activity")
+
+      await page.goto("/")
+      await sell([cafeItem, shopItem])
+      await sell([cafeItem])
+
+      await page.goto("/accounting?kind=summary")
+      // Closed, only the first row has an amount, both activities' together.
+      for (const activity of [cafe, shop]) {
+        await page.getByRole("button", { name: `· ${activity}` }).click()
+      }
+      await page.mouse.move(0, 0)
+      await page.waitForTimeout(1000)
+      await shoot("accounting-activities", async () => {
+        await scrollTo(
+          page,
+          page.getByRole("button", { name: `· ${cafe}` }),
+          "center"
+        )
+      })
+
+      await page.goto("/settings/home-screen")
+      const numpad = page.getByRole("checkbox", {
+        name: translate(language, "nav.numpad"),
+      })
+      await numpad.click()
+      await expect(numpad).toBeChecked()
+      const tileName = page.getByRole("textbox", {
+        name: translate(language, "settings.keypadTiles.name.label"),
+        exact: true,
+      })
+      const saveTile = async (name: string) => {
+        await button(translate(language, "settings.keypadTiles.save")).click()
+        await expect(page.getByRole("dialog")).toBeHidden()
+        await button(name).waitFor()
+      }
+      await page.goto("/settings/general-items")
+      // A non-payer's one built-in tile, Czech in every language.
+      await button("Zboží a služby").click()
+      await tileName.fill(cafeTile)
+      await saveTile(cafeTile)
+      await button(translate(language, "settings.keypadTiles.add")).click()
+      await tileName.fill(shopTile)
+      await field.click()
+      await page
+        .getByRole("option", { name: new RegExp(`^${shop}`, "u") })
+        .click()
+      await expect(field).toHaveText(shop)
+      await page.mouse.move(0, 0)
+      await page.waitForTimeout(500)
+      await shoot("tile-activity")
+      await saveTile(shopTile)
+
+      await page.goto("/")
+      for (const [amount, tile] of [
+        ["130", cafeTile],
+        ["290", shopTile],
+      ] as const) {
+        await enterAmount(page, language, amount)
+        await page
+          .getByRole("button", { name: new RegExp(`^${tile}`, "u") })
+          .click()
+      }
+      await page.mouse.move(0, 0)
+      await page.waitForTimeout(500)
+      await shoot("keypad-activities")
     },
   },
   {

@@ -25,6 +25,7 @@ import { stolyAPlanek } from "@/features/help/guides/stoly-a-planek.ts"
 import { tiskarnaUctenek } from "@/features/help/guides/tiskarna-uctenek.ts"
 import { transakce } from "@/features/help/guides/transakce.ts"
 import { uctenkaDoMobilu } from "@/features/help/guides/uctenka-do-mobilu.ts"
+import { viceCinnosti } from "@/features/help/guides/vice-cinnosti.ts"
 import { vicePodniku } from "@/features/help/guides/vice-podniku.ts"
 import { viceZarizeni } from "@/features/help/guides/vice-zarizeni.ts"
 import { vraceniPenez } from "@/features/help/guides/vraceni-penez.ts"
@@ -39,6 +40,7 @@ export const helpGuides: Readonly<Record<HelpSlug, HelpGuide>> = {
   instalace,
   "zaloha-uctu": zalohaUctu,
   "vice-podniku": vicePodniku,
+  "vice-cinnosti": viceCinnosti,
   "ai-asistent": aiAsistent,
   "pomoc-v-aplikaci": pomocVAplikaci,
   "prodej-castkou": prodejCastkou,

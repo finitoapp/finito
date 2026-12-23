@@ -117,6 +117,44 @@ export const weighedItemByLanguage: Record<DocumentationLanguage, CatalogItem> =
     sk: { name: "Farmársky syr", price: "389" },
   }
 
+/** A café that is a shop too: what its two business activities are called, and an item and a keypad tile of each. */
+export const businessActivitiesByLanguage: Record<
+  DocumentationLanguage,
+  {
+    readonly cafe: string
+    readonly shop: string
+    readonly cafeItem: CatalogItem
+    readonly shopItem: CatalogItem
+    readonly cafeTile: string
+    readonly shopTile: string
+  }
+> = {
+  en: {
+    cafe: "Café",
+    shop: "Shop",
+    cafeItem: { name: "Coffee", price: "65" },
+    shopItem: { name: "Ceramic mug", price: "290" },
+    cafeTile: "Refreshments",
+    shopTile: "Ceramics",
+  },
+  cs: {
+    cafe: "Kavárna",
+    shop: "Obchod",
+    cafeItem: { name: "Káva", price: "65" },
+    shopItem: { name: "Keramický hrnek", price: "290" },
+    cafeTile: "Občerstvení",
+    shopTile: "Keramika",
+  },
+  sk: {
+    cafe: "Kaviareň",
+    shop: "Obchod",
+    cafeItem: { name: "Káva", price: "65" },
+    shopItem: { name: "Keramický hrnček", price: "290" },
+    cafeTile: "Občerstvenie",
+    shopTile: "Keramika",
+  },
+}
+
 /** Days of demo history the stats screenshot waits for: its week and a day to compare. */
 export const statsHistoryDays = 8
 

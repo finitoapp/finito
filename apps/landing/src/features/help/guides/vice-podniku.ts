@@ -7,8 +7,8 @@ const en = appLabels("en")
 /** Several businesses in one app, switching between them, and the demo café. */
 export const vicePodniku: HelpGuide = {
   category: "advanced",
-  updated: "2026-12-09",
-  related: ["zaloha-uctu"],
+  updated: "2026-12-23",
+  related: ["zaloha-uctu", "vice-cinnosti"],
   content: {
     cs: {
       title: "Více podniků a demo účet",
