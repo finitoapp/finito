@@ -382,10 +382,10 @@ landing.certificate.meta.title
 Send your EET certificate to Finito
 
 landing.certificate.meta.description
-Have your EET 2.0 cash-register certificate on a computer? Send it to Finito on your phone in a minute, encrypted all the way.
+Have your EET 2.0 cash-register certificate on a computer? Send it to Finito on your phone or payment terminal in a minute, encrypted all the way.
 
 landing.certificate.body
-Have the certificate from MOJE daně downloaded on this computer? Send it to Finito here in a minute. The file travels encrypted straight to your phone.
+Have the certificate from MOJE daně downloaded here? Send it to Finito on your phone or payment terminal in a minute. The file travels encrypted straight there.
 
 landing.certificate.guide.more
 Finito walks you through every step in Settings → EET.

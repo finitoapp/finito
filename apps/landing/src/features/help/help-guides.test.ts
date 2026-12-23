@@ -41,14 +41,19 @@ describe("help guides", () => {
   })
 
   // Getting started is linked as `zaciname`, a section as `zaciname#platba`
-  // (landing/0021).
+  // (landing/0021), a guide's section as `nastaveni-eet#postup`.
   test("link only to guides that exist and to addresses", () => {
     for (const slug of helpSlugs) {
       for (const language of languages) {
         for (const text of textsOf(slug, language)) {
           for (const [, target = ""] of text.matchAll(/\]\(([^)]+)\)/gu)) {
+            const [page = "", section] = target.split("#")
             expect(
-              isHelpSlug(target) ||
+              (isHelpSlug(page) &&
+                (section === undefined ||
+                  helpGuides[page].content[language].sections.some(
+                    ({ id }) => id === section
+                  ))) ||
                 /^zaciname(?:#[a-z]+)?$/u.test(target) ||
                 target.startsWith("/") ||
                 target.startsWith("https://"),

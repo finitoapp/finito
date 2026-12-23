@@ -1,18 +1,21 @@
+import { csSettings } from "@payky/app-shared/i18n/cs/settings"
 import type { enCertificate } from "../en/certificate.ts"
 
 /**
- * The page that sends an EET cash-register certificate from a computer to
- * the phone (eet/0016), on Finito's landing only. `[[LABEL]]` is a button
- * on the MOJE daně portal, quoted as the portal writes it.
+ * The page that sends an EET cash-register certificate from the device that
+ * downloaded it to the phone or terminal with the app (eet/0016), on
+ * Finito's landing only. `[[LABEL]]` is a button on the MOJE daně portal,
+ * quoted as the portal writes it.
  */
 export const csCertificate = {
   "landing.certificate.meta.title": "Pošlete certifikát EET do {appNameGen}",
   "landing.certificate.meta.description":
-    "Máte pokladní certifikát EET 2.0 v počítači? Za minutu ho pošlete do {appNameGen} v telefonu, celou cestu šifrovaně.",
+    "Máte pokladní certifikát EET 2.0 v počítači? Za minutu ho pošlete do {appNameGen} v telefonu nebo na platebním terminálu, celou cestu šifrovaně.",
   "landing.certificate.eyebrow": "EET 2.0",
-  "landing.certificate.title": "Pošlete pokladní certifikát do telefonu",
+  "landing.certificate.title":
+    "Pošlete pokladní certifikát do telefonu nebo terminálu",
   "landing.certificate.body":
-    "Máte certifikát z MOJE daně stažený v tomto počítači? Tady ho za minutu přenesete do {appNameGen}. Soubor putuje šifrovaně rovnou do telefonu.",
+    "Máte tady stažený certifikát z MOJE daně? Za minutu ho přenesete do {appNameGen} v telefonu nebo na platebním terminálu. Soubor putuje šifrovaně rovnou tam.",
 
   "landing.certificate.file.title": "Vyberte certifikát",
   "landing.certificate.file.label": "Soubor s certifikátem (.p12)",
@@ -37,45 +40,44 @@ export const csCertificate = {
   "landing.certificate.error.expired":
     "Platnost certifikátu skončila. Na portálu vytvořte nový.",
   "landing.certificate.error.notYetValid":
-    "Certifikát ještě neplatí. Zkontrolujte datum a čas v počítači.",
+    "Certifikát ještě neplatí. Zkontrolujte datum a čas na tomto zařízení.",
 
-  "landing.certificate.qr.title": "Naskenujte QR kód telefonem",
-  "landing.certificate.qr.body":
-    "Na telefonu otevřete Nastavení → EET. V kroku s certifikátem zvolte „V počítači“ a klepněte na „Naskenovat QR z počítače“.",
+  "landing.certificate.qr.title": "Naskenujte QR kód v aplikaci",
+  "landing.certificate.qr.body": `Na telefonu nebo terminálu otevřete Nastavení → EET → ${csSettings["settings.eet.certificateScreen.title"]}, zvolte „${csSettings["settings.eet.certificateScreen.otherDevice"]}“ a klepněte na „${csSettings["settings.eet.transfer.scan"]}“.`,
   "landing.certificate.qr.waiting": "Nejdřív vyberte a ověřte certifikát.",
   "landing.certificate.qr.expired": "Platnost QR kódu vypršela.",
   "landing.certificate.qr.renew": "Ukázat nový QR kód",
-  "landing.certificate.qr.alt": "QR kód pro telefon",
-  "landing.certificate.qr.connected": "Telefon je připojený.",
+  "landing.certificate.qr.alt": "QR kód k naskenování v aplikaci",
+  "landing.certificate.qr.connected": "Zařízení je připojené.",
   "landing.certificate.qr.note":
-    "QR kód funguje jen pro jeden telefon a jen dokud je tato stránka otevřená.",
+    "QR kód funguje jen pro jedno zařízení a jen dokud je tato stránka otevřená.",
 
-  "landing.certificate.code.title": "Opište kód z telefonu",
+  "landing.certificate.code.title": "Opište kód z aplikace",
   "landing.certificate.code.label": "Šestimístný kód",
   "landing.certificate.code.waiting":
-    "Telefon ukáže kód, jakmile naskenuje QR kód.",
+    "Aplikace ukáže kód, jakmile naskenuje QR kód.",
   "landing.certificate.code.mismatch":
-    "Kód nesedí. Zkontrolujte ho na telefonu.",
-  "landing.certificate.send": "Poslat certifikát do telefonu",
+    "Kód nesedí. Zkontrolujte ho v aplikaci.",
+  "landing.certificate.send": "Poslat certifikát",
   "landing.certificate.sending": "Odesílání…",
 
-  "landing.certificate.done.title": "Certifikát je v telefonu",
+  "landing.certificate.done.title": "Certifikát je v aplikaci",
   "landing.certificate.done.body":
-    "Nastavení dokončete na telefonu. Tuto stránku můžete zavřít.",
+    "Zkontrolujte tam DIČ a certifikát uložte. Tuto stránku můžete zavřít.",
   "landing.certificate.done.unconfirmed":
-    "Certifikát odešel, ale telefon jeho příjem zatím nepotvrdil. Podívejte se do telefonu.",
+    "Certifikát odešel, ale aplikace jeho příjem zatím nepotvrdila. Podívejte se do ní.",
   "landing.certificate.failed.title": "Certifikát se neodeslal",
-  "landing.certificate.failed.cancelled": "Přenos se na telefonu zrušil.",
+  "landing.certificate.failed.cancelled": "Přenos se v aplikaci zrušil.",
   "landing.certificate.failed.conflict":
-    "QR kód naskenovaly dva telefony, a tak se přenos kvůli bezpečnosti ukončil.",
+    "QR kód naskenovala dvě zařízení, a tak se přenos kvůli bezpečnosti ukončil.",
   "landing.certificate.failed.codeMismatch":
     "Kód byl třikrát špatně, a tak se přenos kvůli bezpečnosti ukončil.",
   "landing.certificate.failed.timeout": "Kód nepřišel včas.",
   "landing.certificate.failed.network":
-    "Spojení se nepodařilo. Zkontrolujte připojení počítače k internetu.",
+    "Spojení se nepodařilo. Zkontrolujte, že je toto zařízení připojené k internetu.",
   "landing.certificate.restart": "Začít znovu",
   "landing.certificate.security":
-    "Soubor i heslo zůstávají v tomto prohlížeči, dokud je neodešlete. Pak putují šifrovaně jen do telefonu, který naskenoval QR kód. Počítač se k vašemu účtu nepřipojí.",
+    "Soubor i heslo zůstávají v tomto prohlížeči, dokud je neodešlete. Pak putují šifrovaně jen do zařízení, které naskenovalo QR kód. Toto zařízení se k vašemu účtu nepřipojí.",
 
   "landing.certificate.guide.title": "Certifikát ještě nemáte?",
   "landing.certificate.guide.step1":
