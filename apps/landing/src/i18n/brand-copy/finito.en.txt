@@ -1,6 +1,9 @@
 app.name
 Finito
 
+landing.accountant.body
+For businesses in Czechia, Finito adds up the month's documents and makes a file for the accountant, in Czech. Nothing to retype, no closing to do.
+
 landing.card.body
 Finito takes payment cards too. A card payment is recorded with all the others, so your day's takings stay in one place.
 

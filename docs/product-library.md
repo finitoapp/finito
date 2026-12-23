@@ -104,7 +104,9 @@ Core holds what both apps need, in
   The e2e builds and the documentation screenshots set it to the mock
   server's `/product-library` (`apps/native-app/e2e/scripts/point-at-mocks.ts`),
   which answers 404: they run without suggestions, pictures or starter packs
-  and never depend on the live library.
+  and never depend on the live library. The screenshots that show the café's
+  items answer for it themselves, with copies of the published pictures
+  (`apps/native-app/scripts/screenshots/cafe-library.ts`).
 - **Loading.** `useProductLibrary()` (`src/hooks/use-product-library.ts`)
   loads it through TanStack Query the first time a screen asks, needs no
   account (onboarding reads it), and refreshes it at most hourly. A failed

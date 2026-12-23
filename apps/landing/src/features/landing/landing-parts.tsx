@@ -126,6 +126,17 @@ export function Placed({
   )
 }
 
+/** A phone in the gold rim of the app's mockups, around a rounded screen. */
+export function PhoneFrame({ children }: { readonly children: ReactNode }) {
+  return (
+    <div className="rounded-[1.6rem] bg-linear-to-br from-[oklch(0.86_0.13_88)] via-[oklch(0.62_0.12_75)] to-[oklch(0.82_0.13_88)] p-[3px] shadow-2xl">
+      <div className="rounded-[calc(1.6rem-3px)] bg-[#0b0c0d] p-[4%]">
+        {children}
+      </div>
+    </div>
+  )
+}
+
 /** The eyebrow above a section title: a small accent label. */
 export function Eyebrow({ children }: { readonly children: ReactNode }) {
   return (

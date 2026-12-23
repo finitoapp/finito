@@ -28,10 +28,8 @@ import type { MockupScreen } from "@/features/landing/landing-mockups.ts"
 import { Glow } from "@/features/landing/landing-parts.tsx"
 import { cn } from "@/lib/utils.ts"
 
-/** The story's copy: the flows, the statistics and the screens' alt texts. */
-export type FeatureStoryCopy = LandingCopy<
-  "landing.flows." | "landing.stats." | "landing.mockup."
->
+/** The story's copy: the flows and the screens' alt texts. */
+export type FeatureStoryCopy = LandingCopy<"landing.flows." | "landing.mockup.">
 type TranslationKey = keyof FeatureStoryCopy
 
 /** The phone the story shows, in the page's language and the brand's look. */
@@ -163,20 +161,6 @@ const flows: ReadonlyArray<Flow> = [
 /** The id of a flow's tab, so a link to `#flow-…` scrolls to it and opens it. */
 const flowAnchor = (flow: FlowId) => `flow-${flow}`
 
-/** The statistics screen, its figures first and then its charts further down. */
-const statsSteps: ReadonlyArray<Step> = [
-  {
-    screen: "stats",
-    title: "landing.stats.overview.title",
-    body: "landing.stats.overview.body",
-  },
-  {
-    screen: "statsCharts",
-    title: "landing.stats.charts.title",
-    body: "landing.stats.charts.body",
-  },
-]
-
 const mockupAltKeys = {
   bill: "landing.mockup.bill.alt",
   home: "landing.mockup.home.alt",
@@ -184,8 +168,6 @@ const mockupAltKeys = {
   paid: "landing.mockup.paid.alt",
   payment: "landing.mockup.payment.alt",
   split: "landing.mockup.split.alt",
-  stats: "landing.mockup.stats.alt",
-  statsCharts: "landing.mockup.statsCharts.alt",
   tableBill: "landing.mockup.tableBill.alt",
   tables: "landing.mockup.tables.alt",
 } satisfies Record<MockupScreen, TranslationKey>
@@ -195,20 +177,16 @@ const stepNumber = (index: number) => String(index + 1).padStart(2, "0")
 function FeatureText({
   step,
   index,
-  numbered,
 }: {
   readonly step: Step
   readonly index: number
-  readonly numbered: boolean
 }) {
   const { t } = useStory()
   return (
     <div className="flex max-w-lg flex-col gap-4">
-      {numbered ? (
-        <p className="font-mono text-sm font-semibold text-(--landing-ink)">
-          {stepNumber(index)}
-        </p>
-      ) : null}
+      <p className="font-mono text-sm font-semibold text-(--landing-ink)">
+        {stepNumber(index)}
+      </p>
       <h3 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
         {t(step.title)}
       </h3>
@@ -278,13 +256,7 @@ function useActiveStep() {
 }
 
 /** Wide screens: the text scrolls past a phone that stays and changes screen. */
-function StickyStory({
-  steps,
-  numbered,
-}: {
-  readonly steps: ReadonlyArray<Step>
-  readonly numbered: boolean
-}) {
+function StickyStory({ steps }: { readonly steps: ReadonlyArray<Step> }) {
   const { steps: stepElements, active } = useActiveStep()
 
   return (
@@ -298,7 +270,7 @@ function StickyStory({
             }}
             className={cn("landing-step", index === active && "is-active")}
           >
-            <FeatureText step={step} index={index} numbered={numbered} />
+            <FeatureText step={step} index={index} />
           </div>
         ))}
       </div>
@@ -338,19 +310,13 @@ function StickyStory({
 }
 
 /** Narrow screens: each step with its own phone, revealed as it arrives. */
-function StackedStory({
-  steps,
-  numbered,
-}: {
-  readonly steps: ReadonlyArray<Step>
-  readonly numbered: boolean
-}) {
+function StackedStory({ steps }: { readonly steps: ReadonlyArray<Step> }) {
   return (
     <div className="flex flex-col gap-20">
       {steps.map((step, index) => (
         <Reveal key={step.screen}>
           <div className="flex flex-col gap-10">
-            <FeatureText step={step} index={index} numbered={numbered} />
+            <FeatureText step={step} index={index} />
             <div className="relative mx-auto w-full max-w-xs">
               <Glow size="120%" top="50%" left="50%" />
               <PhoneScreen screen={step.screen} className="relative" />
@@ -366,37 +332,11 @@ function StackedStory({
 function Story({
   steps,
   wide,
-  numbered,
 }: {
   readonly steps: ReadonlyArray<Step>
   readonly wide: boolean
-  readonly numbered: boolean
 }) {
-  return wide ? (
-    <StickyStory steps={steps} numbered={numbered} />
-  ) : (
-    <StackedStory steps={steps} numbered={numbered} />
-  )
-}
-
-/** What the statistics show, whichever way the merchant sells. */
-function StatsStory({ wide }: { readonly wide: boolean }) {
-  const { t } = useStory()
-  return (
-    <div className="mt-20 rounded-3xl bg-muted/40 px-6 py-10 sm:px-10 lg:mt-28 lg:px-14 lg:pt-14 lg:pb-0">
-      <Reveal className="flex max-w-2xl flex-col gap-4">
-        <h3 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-          {t("landing.stats.title")}
-        </h3>
-        <p className="text-lg leading-relaxed text-pretty text-muted-foreground">
-          {t("landing.stats.body")}
-        </p>
-      </Reveal>
-      <div className={wide ? "mt-4" : "mt-12"}>
-        <Story steps={statsSteps} wide={wide} numbered={false} />
-      </div>
-    </div>
-  )
+  return wide ? <StickyStory steps={steps} /> : <StackedStory steps={steps} />
 }
 
 /**
@@ -607,13 +547,12 @@ export function LandingFeatureStory({
               >
                 {/* Narrow: room under the stuck switcher after a switch scrolls here. */}
                 <div className={wide ? "mt-4" : "mt-20"}>
-                  <Story steps={flow.steps} wide={wide} numbered />
+                  <Story steps={flow.steps} wide={wide} />
                 </div>
               </TabsContent>
             ))}
           </div>
         </Tabs>
-        <StatsStory wide={wide} />
       </section>
     </StoryContext.Provider>
   )

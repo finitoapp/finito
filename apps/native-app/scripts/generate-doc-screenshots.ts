@@ -5,7 +5,9 @@
 // screenshots use, and composes each capture through @payky/doc-mockups into
 // docs/screenshots/<language>/<shot>.png and docs/mockup/<language>/<shot>.webp,
 // in the dark theme, and docs/mockup-light/<language>/<shot>.webp in the light
-// one, which the help center shows on its light page (landing/0023).
+// one, which the help center shows on its light page (landing/0023). A
+// scenario's `desktopShots` are also taken in a desktop window, dark and
+// unframed, into docs/desktop/<language>/<shot>.webp (landing/0025).
 // PAYKY_SCREENSHOT_THEMES=light regenerates only that theme;
 // PAYKY_SCREENSHOT_SCENARIOS=home,stats regenerates only those scenarios;
 // PAYKY_SCREENSHOT_SKIP_BUILD=1 reuses the last export.
@@ -23,6 +25,7 @@ import {
 } from "@payky/doc-mockups/phone-frame-geometry"
 import { documentationLanguages } from "@payky/doc-mockups/screenshot-content"
 import { createEnv } from "@t3-oss/env-core"
+import sharp from "sharp"
 import { z } from "zod"
 import { palette } from "../src/theme/palette.ts"
 import {
@@ -50,9 +53,15 @@ const env = createEnv({
   emptyStringAsUndefined: true,
 })
 
+const phoneViewport = { width: captureWidth, height: captureHeight }
+/** A small laptop's window, and the width its picture is kept at. */
+const desktopViewport = { width: 1280, height: 800 }
+const desktopOutputWidth = 2240
+
 const appDir = resolve(import.meta.dirname, "..")
 const rawScreenshotsDirectory = join(appDir, ".tmp/docs-screenshots")
 const screenshotsDirectory = join(appDir, "docs/screenshots")
+const desktopDirectory = join(appDir, "docs/desktop")
 const mockupsDirectories: Readonly<Record<MockupTheme, string>> = {
   dark: join(appDir, "docs/mockup"),
   light: join(appDir, "docs/mockup-light"),
@@ -91,6 +100,7 @@ async function run(): Promise<void> {
           [
             rawScreenshotsDirectory,
             screenshotsDirectory,
+            desktopDirectory,
             ...Object.values(mockupsDirectories),
           ].map((directory) =>
             mkdir(`${directory}/${language}`, { recursive: true })
@@ -106,7 +116,7 @@ async function run(): Promise<void> {
             const context = await web.newContext({
               switchio: scenario.switchio,
               language,
-              viewport: { width: captureWidth, height: captureHeight },
+              viewport: phoneViewport,
               deviceScaleFactor,
               colorScheme: theme,
             })
@@ -127,6 +137,20 @@ async function run(): Promise<void> {
                   theme === "dark" ? palette.dark.background : undefined,
                 theme,
               })
+              if (
+                theme === "dark" &&
+                scenario.desktopShots?.includes(name) === true
+              ) {
+                await page.setViewportSize(desktopViewport)
+                // The rail and the wide layout take the phone's place.
+                await page.waitForTimeout(1000)
+                await sharp(await page.screenshot())
+                  .resize({ width: desktopOutputWidth })
+                  .webp({ quality: 90 })
+                  .toFile(`${desktopDirectory}/${language}/${name}.webp`)
+                await page.setViewportSize(phoneViewport)
+                await page.waitForTimeout(500)
+              }
             }
 
             try {

@@ -1,6 +1,7 @@
 import "@fontsource/jetbrains-mono/500.css"
 import "@fontsource/jetbrains-mono/700.css"
 import "@/features/landing/landing-not-found.css"
+import "@/features/landing/landing-receipt.css"
 import { HouseIcon, SearchIcon } from "lucide-react"
 import { buttonVariants } from "@/components/ui/button.tsx"
 import { landingT } from "@/core/landing-copy.ts"

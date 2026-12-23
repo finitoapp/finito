@@ -1,6 +1,23 @@
 import type { enLanding } from "../en/landing.ts"
 
 export const skLanding = {
+  "landing.accountant.body":
+    "{appName} spočíta doklady za mesiac a pripraví z nich súbor pre účtovníka. Nič neprepisujete a žiadnu uzávierku robiť nemusíte.",
+  "landing.accountant.eyebrow": "Na konci mesiaca",
+  "landing.accountant.link": "Ako poslať podklady účtovníkovi",
+  "landing.accountant.app.alt":
+    "Doklady za mesiac so súčtami DPH a tlačidlom exportu pre účtovníka",
+  "landing.accountant.records.body":
+    "S odberateľom, jeho IČO a DIČ. Podklad pre kontrolné hlásenie.",
+  "landing.accountant.records.title": "Každý doklad zvlášť",
+  "landing.accountant.send.body":
+    "Vyberiete mesiac a súbor odošlete napríklad e-mailom.",
+  "landing.accountant.send.title": "Z telefónu aj z počítača",
+  "landing.accountant.sheet.label": "Ukážka súboru pre účtovníka",
+  "landing.accountant.summary.body":
+    "Tržby s DPH podľa sadzieb a spôsobu platby, rovno na zaúčtovanie.",
+  "landing.accountant.summary.title": "Súhrn po dňoch",
+  "landing.accountant.title": "Účtovník má hotovo",
   "landing.card.body":
     "{appName} prijme aj platobnú kartu. Platba kartou sa zapíše k ostatným platbám, takže celú dennú tržbu máte pokope.",
   "landing.card.eyebrow": "Platby kartou",
@@ -293,9 +310,6 @@ export const skLanding = {
   "landing.mockup.paid.alt": "{appName} potvrdzuje prijatú platbu",
   "landing.mockup.payment.alt": "{appName} ukazuje QR kód na bankový prevod",
   "landing.mockup.split.alt": "Rozdelenie účtu podľa položiek",
-  "landing.mockup.stats.alt": "Prehľad tržby v Štatistikách",
-  "landing.mockup.statsCharts.alt":
-    "Graf predajov v čase a podiel spôsobov platby",
   "landing.mockup.tableBill.alt": "Účet stola s objednanými položkami",
   "landing.mockup.tables.alt": "Prehľad stolov s otvorenými účtami",
   "landing.menu.contact": "Kontakt",
@@ -337,20 +351,28 @@ export const skLanding = {
   "landing.privacy.meta.description":
     "Aké dáta {appName} spracúva, s ktorými službami komunikuje a čo tieto služby vidia. Tie isté zásady, ktoré aplikácia ukazuje v Nastaveniach › O aplikácii › Dáta a súkromie.",
   "landing.privacy.meta.title": "Zásady ochrany súkromia {appNameGen}",
+  "landing.receipts.body":
+    "Po zaplatení stačí ťuknúť. Zákazník dostane rovnakú účtenku, či si vyberie papier, alebo telefón.",
+  "landing.receipts.eyebrow": "Po zaplatení",
+  "landing.receipts.phone.alt": "Účtenka otvorená v telefóne zákazníka",
+  "landing.receipts.phone.body":
+    "Zákazník naskenuje QR kód a účtenka sa mu otvorí v prehliadači. Bez tlačiarne, bez aplikácie a bez registrácie.",
+  "landing.receipts.phone.link": "Ako funguje účtenka do mobilu",
+  "landing.receipts.phone.pdf": "Stiahnuť PDF",
+  "landing.receipts.phone.scan": "Naskenujte fotoaparátom telefónu",
+  "landing.receipts.phone.title": "Pošlete ju do mobilu",
+  "landing.receipts.print.alt": "Účtenka vytlačená na tlačiarni",
+  "landing.receipts.print.body":
+    "Na malej prenosnej tlačiarni cez Bluetooth alebo priamo na termináli NEXGO N92, ktorý má tlačiareň v sebe.",
+  "landing.receipts.print.link": "Aká tlačiareň funguje",
+  "landing.receipts.print.title": "Vytlačíte ju",
+  "landing.receipts.qr.alt": "QR kód vedúci na návod k účtenke do mobilu",
+  "landing.receipts.title": "Účtenka na papier alebo do mobilu",
   "landing.stage.bitcoin": "Bitcoin",
   "landing.stage.card": "Karta",
   "landing.stage.cash": "Hotovosť",
   "landing.stage.eet": "Vyrieši EET",
   "landing.stage.transfer": "Bankový prevod",
-  "landing.stats.body":
-    "Nech predávate akokoľvek, v Štatistikách vidíte, ako sa vám darí. Za dnešok, posledných 7 dní alebo mesiac a v porovnaní s predchádzajúcim obdobím.",
-  "landing.stats.charts.body":
-    "Predaje v čase oproti minulému obdobiu, podiel jednotlivých spôsobov platby, najpredávanejšie položky aj najrušnejšie hodiny v týždni.",
-  "landing.stats.charts.title": "Grafy, ktoré povedia viac",
-  "landing.stats.overview.body":
-    "Čistá tržba, počet a priemer predajov, prepitné zvlášť aj vratky. A koľko má byť v pokladnici.",
-  "landing.stats.overview.title": "Tržba na prvý pohľad",
-  "landing.stats.title": "Viete, ako sa vám darí",
   "landing.tech.account.body":
     "Pri prvom spustení si aplikácia vytvorí kryptografický kľúč a ten je vaším účtom. Je to ako kľúč od trezoru, ku ktorému neexistuje zámočník: kto ho má, dáta otvorí, a kto ho stratí, tomu ich nikto neotvorí.",
   "landing.tech.account.cost.body":

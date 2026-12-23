@@ -10,7 +10,12 @@ import { type LandingT, landingT } from "@/core/landing-copy.ts"
 import { landingTerminalPaths } from "@/core/landing-site.ts"
 import { Reveal } from "@/features/landing/landing-effects.tsx"
 import { LandingLink } from "@/features/landing/landing-link.tsx"
-import { Eyebrow, Glow, Placed } from "@/features/landing/landing-parts.tsx"
+import {
+  Eyebrow,
+  Glow,
+  PhoneFrame,
+  Placed,
+} from "@/features/landing/landing-parts.tsx"
 import { terminalShots } from "@/features/landing/landing-terminal-shots.ts"
 import type { Language, TranslationKey } from "@/i18n/resources.ts"
 import { cn } from "@/lib/utils.ts"
@@ -72,17 +77,6 @@ function Screen({
   )
 }
 
-/** A phone in the gold rim of the app's mockups. */
-function Phone({ src, alt }: { readonly src?: string; readonly alt: string }) {
-  return (
-    <div className="rounded-[1.6rem] bg-linear-to-br from-[oklch(0.86_0.13_88)] via-[oklch(0.62_0.12_75)] to-[oklch(0.82_0.13_88)] p-[3px] shadow-2xl">
-      <div className="rounded-[calc(1.6rem-3px)] bg-[#0b0c0d] p-[4%]">
-        <Screen src={src} alt={alt} className="rounded-[1.2rem]" />
-      </div>
-    </div>
-  )
-}
-
 /** A photo of the card terminal, a phone taking a card payment beside it. */
 function CardStage({ language }: { readonly language: Language }) {
   const t = landingT(language)
@@ -101,10 +95,13 @@ function CardStage({ language }: { readonly language: Language }) {
         />
       </Placed>
       <Placed right="0" bottom="0" width="30%" className="z-10 rotate-6">
-        <Phone
-          src={terminalShots[language]["pay-received"]}
-          alt={t("landing.card.stage.phone.alt")}
-        />
+        <PhoneFrame>
+          <Screen
+            src={terminalShots[language]["pay-received"]}
+            alt={t("landing.card.stage.phone.alt")}
+            className="rounded-[1.2rem]"
+          />
+        </PhoneFrame>
       </Placed>
       <StageLabel
         t={t}

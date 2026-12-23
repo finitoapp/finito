@@ -35,12 +35,12 @@ import {
   useRef,
   useState,
 } from "react"
-import { encode } from "uqr"
 import { Button } from "@/components/ui/button.tsx"
 import { Input } from "@/components/ui/input.tsx"
 import { appEnv } from "@/core/app-env.ts"
 import type { LandingCopy } from "@/core/landing-copy.ts"
 import type { Language } from "@/i18n/resources.ts"
+import { qrPath } from "@/lib/qr-path.ts"
 import { cn } from "@/lib/utils.ts"
 
 // The Nostr client and its `await using` need them in older browsers.
@@ -131,16 +131,7 @@ function QrCode({
   readonly value: string
   readonly label: string
 }) {
-  const { size, path } = useMemo(() => {
-    const { data, size } = encode(value, { ecc: "M", border: 4 })
-    let path = ""
-    data.forEach((row, y) => {
-      row.forEach((dark, x) => {
-        if (dark) path += `M${x} ${y}h1v1h-1z`
-      })
-    })
-    return { size, path }
-  }, [value])
+  const { size, path } = useMemo(() => qrPath(value), [value])
   return (
     <svg
       viewBox={`0 0 ${size} ${size}`}

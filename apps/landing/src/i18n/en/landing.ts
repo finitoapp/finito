@@ -1,4 +1,21 @@
 export const enLanding = {
+  "landing.accountant.body":
+    "For businesses in Czechia, {appName} adds up the month's documents and makes a file for the accountant, in Czech. Nothing to retype, no closing to do.",
+  "landing.accountant.eyebrow": "At the end of the month",
+  "landing.accountant.link": "How to send documents to your accountant",
+  "landing.accountant.app.alt":
+    "A month's documents with VAT totals and the accountant export button",
+  "landing.accountant.records.body":
+    "With the buyer and their registration and VAT numbers, for the VAT control statement.",
+  "landing.accountant.records.title": "Every document on its own",
+  "landing.accountant.send.body":
+    "Pick a month and send the file, by email for example.",
+  "landing.accountant.send.title": "From your phone or computer",
+  "landing.accountant.sheet.label": "A sample of the accountant's file",
+  "landing.accountant.summary.body":
+    "Takings with VAT by rate and way of payment, ready to book.",
+  "landing.accountant.summary.title": "A summary by day",
+  "landing.accountant.title": "Your accountant is all set",
   "landing.card.body":
     "{appName} takes payment cards too. A card payment is recorded with all the others, so your day's takings stay in one place.",
   "landing.card.eyebrow": "Card payments",
@@ -297,9 +314,6 @@ export const enLanding = {
   "landing.mockup.payment.alt":
     "{appName} showing a QR code for a bank transfer",
   "landing.mockup.split.alt": "Splitting a bill by item",
-  "landing.mockup.stats.alt": "Revenue overview in Statistics",
-  "landing.mockup.statsCharts.alt":
-    "Charts of sales over time and payment methods",
   "landing.mockup.tableBill.alt": "A table's bill with the ordered items",
   "landing.mockup.tables.alt": "Table overview with open bills",
   "landing.menu.contact": "Contact",
@@ -341,20 +355,29 @@ export const enLanding = {
   "landing.privacy.meta.description":
     "What data {appName} handles, which services it talks to and what they see. The policy the app shows under Settings › About › Data and privacy.",
   "landing.privacy.meta.title": "{appName} privacy policy",
+  "landing.receipts.body":
+    "One tap after the payment, for businesses in Czechia. The customer gets the same receipt, on paper or on their phone.",
+  "landing.receipts.eyebrow": "After the payment",
+  "landing.receipts.phone.alt": "The receipt open on the customer's phone",
+  "landing.receipts.phone.body":
+    "The customer scans a QR code and the receipt opens in their browser. No printer, no app, no sign-up.",
+  "landing.receipts.phone.link": "How a receipt to the phone works",
+  "landing.receipts.phone.pdf": "Download PDF",
+  "landing.receipts.phone.scan": "Scan with your phone camera",
+  "landing.receipts.phone.title": "Send it to their phone",
+  "landing.receipts.print.alt": "The receipt printed on a printer",
+  "landing.receipts.print.body":
+    "On a small portable Bluetooth printer, or right on the NEXGO N92 terminal, which has a printer of its own.",
+  "landing.receipts.print.link": "Which printers work",
+  "landing.receipts.print.title": "Print it",
+  "landing.receipts.qr.alt":
+    "QR code leading to the guide to receipts on the phone",
+  "landing.receipts.title": "A receipt on paper or on the phone",
   "landing.stage.bitcoin": "Bitcoin",
   "landing.stage.card": "Card",
   "landing.stage.cash": "Cash",
   "landing.stage.eet": "Handles EET",
   "landing.stage.transfer": "Bank transfer",
-  "landing.stats.body":
-    "However you sell, Statistics shows how you're doing. For today, the last 7 days or the month, compared with the period before.",
-  "landing.stats.charts.body":
-    "Sales over time against the period before, the share of each payment method, best-selling items and your busiest hours of the week.",
-  "landing.stats.charts.title": "Charts that tell you more",
-  "landing.stats.overview.body":
-    "Net revenue, the number and average of sales, tips kept apart, and refunds. Plus what should be in the till.",
-  "landing.stats.overview.title": "Revenue at a glance",
-  "landing.stats.title": "Know how you're doing",
   "landing.tech.account.body":
     "On first launch, the app creates a cryptographic key, and that key is your account. Think of it as the key to a safe with no locksmith: whoever has it can open the data, and if you lose it, nobody can open it for you.",
   "landing.tech.account.cost.body":
