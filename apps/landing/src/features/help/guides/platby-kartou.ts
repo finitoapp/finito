@@ -10,7 +10,7 @@ const enText = appTexts("en")
 /** Card payments: the contract with Comgate, SwitchioPay and the app. */
 export const platbyKartou: HelpGuide = {
   category: "payments",
-  updated: "2026-12-22",
+  updated: "2026-12-23",
   related: ["vraceni-penez", "spropitne", "instalace", "vice-zarizeni"],
   content: {
     cs: {
@@ -104,6 +104,7 @@ export const platbyKartou: HelpGuide = {
               kind: "list",
               items: [
                 "Platební terminál NEXGO: {appName} na něm běží vedle aplikace SwitchioPay. Nainstalujete ho ze Switchio Store. Potvrzení o platbě kartou tiskne SwitchioPay podle svého nastavení, doklad na NEXGO N92 vytiskne {appName} na [tiskárně terminálu](tiskarna-uctenek).",
+                "Evidujete tržby v EET? Certifikát na terminál [přenesete QR kódem](nastaveni-eet#certifikat-z-pocitace) z počítače nebo telefonu.",
                 "Telefon: kartu přijme i telefon s Androidem, na kterém je SwitchioPay.",
                 "{appName} předá SwitchioPay jen částku. S údaji z karty vůbec nepracuje.",
                 "SwitchioPay potřebuje k přijetí karty internet.",
@@ -397,6 +398,7 @@ export const platbyKartou: HelpGuide = {
               kind: "list",
               items: [
                 "Platobný terminál NEXGO: {appName} na ňom beží vedľa aplikácie SwitchioPay. Nainštalujete ho zo Switchio Store. Potvrdenie o platbe kartou tlačí SwitchioPay podľa svojho nastavenia, doklad na NEXGO N92 vytlačí {appName} na [tlačiarni terminálu](tiskarna-uctenek).",
+                "Evidujete tržby v EET? Certifikát na terminál [prenesiete QR kódom](nastaveni-eet#certifikat-z-pocitace) z počítača alebo telefónu.",
                 "Telefón: kartu prijme aj telefón s Androidom, na ktorom je SwitchioPay.",
                 "{appName} odovzdá SwitchioPay len sumu. S údajmi z karty vôbec nepracuje.",
                 "SwitchioPay potrebuje na prijatie karty internet.",
@@ -690,6 +692,7 @@ export const platbyKartou: HelpGuide = {
               kind: "list",
               items: [
                 "A NEXGO payment terminal: {appName} runs on it next to the SwitchioPay app. You install it from the Switchio Store. SwitchioPay prints the card slip, as it is set up; on a NEXGO N92, {appName} prints the document on the [terminal's printer](tiskarna-uctenek).",
+                "Reporting sales to EET? The certificate [gets to the terminal by a QR code](nastaveni-eet#certifikat-z-pocitace) from a computer or a phone.",
                 "A phone: an Android phone with SwitchioPay takes cards too.",
                 "{appName} hands SwitchioPay only the amount. It never touches the card's details.",
                 "SwitchioPay needs the internet to take a card.",

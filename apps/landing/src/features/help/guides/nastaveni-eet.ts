@@ -1,3 +1,6 @@
+import { csCertificate } from "@/i18n/cs/certificate.ts"
+import { enCertificate } from "@/i18n/en/certificate.ts"
+import { skCertificate } from "@/i18n/sk/certificate.ts"
 import { appLabels, appTexts, type HelpGuide } from "../help-guide.ts"
 
 const cs = appLabels("cs")
@@ -13,7 +16,7 @@ const enText = appTexts("en")
  */
 export const nastaveniEet: HelpGuide = {
   category: "eet",
-  updated: "2026-12-22",
+  updated: "2026-12-23",
   related: ["doklady", "kdy-vystavit-doklad", "spropitne", "zaloha-uctu"],
   content: {
     cs: {
@@ -31,6 +34,7 @@ export const nastaveniEet: HelpGuide = {
                 `V ${cs("nav.settings")} › ${cs("settings.eet.title")} vyplníte číslo evidenční jednotky, nahrajete certifikát a zapnete ${cs("settings.eet.enabled.label")}. Všechno je na jedné stránce.`,
                 "Číslo i certifikát získáte na portálu MOJE daně. Certifikát je zdarma a platí rok.",
                 "EET eviduje jen platby, které dostanou doklad. Zapněte proto i [účtenky a daňové doklady](doklady).",
+                "Máte {appName} na platebním terminálu od Comgate? Certifikát na něj [přenesete QR kódem](nastaveni-eet#certifikat-z-pocitace) z počítače nebo telefonu.",
                 "Tržby se evidují samy na pozadí. Ostrý provoz EET začíná 1. 1. 2027, dřívější platby se neposílají.",
               ],
             },
@@ -46,6 +50,7 @@ export const nastaveniEet: HelpGuide = {
                 "Přihlášení do MOJE daně: bankovní identitu, eObčanku, Mobilní klíč nebo datovou schránku.",
                 "Asi 10 minut. Kdo se na portál přihlašuje poprvé, čeká na aktivaci až 48 hodin.",
                 "Telefon nebo počítač pro portál a e-mail pro upozornění na konec platnosti certifikátu.",
+                "Nastavujete-li platební terminál, ještě počítač nebo telefon, na kterém certifikát stáhnete.",
                 "PIN vlastníka, pokud máte zamykání zapnuté.",
                 `Zapnuté doklady v ${cs("nav.settings")} › ${cs("settings.receipts.title")}. Bez nich se nic neeviduje.`,
               ],
@@ -76,10 +81,10 @@ export const nastaveniEet: HelpGuide = {
                   text: `Založte evidenční jednotku. Na záložce EVIDENCE TRŽEB klikněte na NOVÁ EVIDENČNÍ JEDNOTKA, zvolte Pevná provozovna pro kavárnu nebo obchod, či Mobilní provozovna pro stánek, vyberte činnost a adresu a klikněte na DOKONČIT A PŘIDAT. Číslo, které jednotka dostane, opište v aplikaci do řádku ${cs("settings.eet.overview.unit")}.`,
                 },
                 {
-                  text: "Vytvořte pokladní certifikát. Na záložce EVIDENCE TRŽEB otevřete POKLADNÍ CERTIFIKÁTY a klikněte na VYTVOŘIT NOVÝ POKLADNÍ CERTIFIKÁT. Vyplňte e-mail pro upozornění a Označení certifikátu, klikněte na VYTVOŘIT CERTIFIKÁT a asi po 30 vteřinách na ZOBRAZIT HESLO A STÁHNOUT CERTIFIKÁT. Heslo zkopírujte ikonou vedle něj.",
+                  text: "Vytvořte pokladní certifikát. Na záložce EVIDENCE TRŽEB otevřete POKLADNÍ CERTIFIKÁTY a klikněte na VYTVOŘIT NOVÝ POKLADNÍ CERTIFIKÁT. Vyplňte e-mail pro upozornění a Označení certifikátu, klikněte na VYTVOŘIT CERTIFIKÁT a asi po 30 vteřinách na ZOBRAZIT HESLO A STÁHNOUT CERTIFIKÁT. Heslo zkopírujte ikonou vedle něj. Nastavujete-li platební terminál, udělejte to v počítači nebo telefonu, ne na terminálu.",
                 },
                 {
-                  text: `Nahrajte certifikát do aplikace. Klepněte na řádek ${cs("settings.eet.certificateScreen.title")}, pak na ${cs("settings.eet.certificateScreen.thisDevice")} a vyberte stažený soubor. Vložte heslo a klepněte na ${cs("settings.eet.certificateScreen.load")}. Je-li zobrazené DIČ vaše, klepněte na ${cs("settings.eet.certificateScreen.save")}. Certifikát stažený jinde pošlete do aplikace podle části Certifikát z jiného zařízení.`,
+                  text: `Nahrajte certifikát do aplikace. Klepněte na řádek ${cs("settings.eet.certificateScreen.title")}. Máte-li stažený soubor na stejném zařízení jako aplikaci, zvolte ${cs("settings.eet.certificateScreen.thisDevice")}, vyberte ho, vložte heslo a klepněte na ${cs("settings.eet.certificateScreen.load")}. Je-li zobrazené DIČ vaše, klepněte na ${cs("settings.eet.certificateScreen.save")}. Na platebním terminálu zvolte ${cs("settings.eet.certificateScreen.otherDevice")} a pokračujte podle části [Certifikát na terminál a z jiného zařízení](nastaveni-eet#certifikat-z-pocitace).`,
                   shot: {
                     name: "eet-certificate",
                     alt: "Obrazovka certifikátu s volbou, odkud ho nahrát",
@@ -130,15 +135,47 @@ export const nastaveniEet: HelpGuide = {
         },
         {
           id: "certifikat-z-pocitace",
-          title: "Certifikát z jiného zařízení",
+          title: "Certifikát na terminál a z jiného zařízení",
           blocks: [
             {
               kind: "paragraph",
-              text: `Stáhli jste certifikát jinde, než máte aplikaci, třeba v počítači? Na obrazovce ${cs("settings.eet.certificateScreen.title")} zvolte ${cs("settings.eet.certificateScreen.otherDevice")}. Na zařízení s certifikátem otevřete [{siteHost}/eet](/eet), přetáhněte na stránku stažený soubor a vložte heslo. Stránka ukáže QR kód: v aplikaci klepněte na ${cs("settings.eet.transfer.scan")} a naskenujte ho. Aplikace pak ukáže šestimístný kód, který opíšete na stránce.`,
+              text: "Na platebním terminálu soubor s certifikátem nestáhnete ani nevyberete. Stáhněte ho v počítači nebo telefonu a do terminálu ho pošlete přes QR kód. Stejně pošlete certifikát z počítače i do telefonu.",
+            },
+            {
+              kind: "steps",
+              items: [
+                {
+                  text: "Otevřete stránku pro přenos. Na zařízení, kde máte stažený certifikát, otevřete [{siteHost}/eet](/eet).",
+                },
+                {
+                  text: `Vložte certifikát. Vyberte stažený soubor .p12, vložte heslo a klepněte na **${csCertificate["landing.certificate.check"]}**. Stránka ukáže QR kód, nechte ji otevřenou.`,
+                },
+                {
+                  text: `Otevřete skener v aplikaci. Na terminálu nebo telefonu jděte do ${cs("nav.settings")} › ${cs("settings.eet.title")} › ${cs("settings.eet.certificateScreen.title")}, zvolte ${cs("settings.eet.certificateScreen.otherDevice")} a klepněte na ${cs("settings.eet.transfer.scan")}.`,
+                  shot: {
+                    name: "eet-transfer",
+                    alt: "Obrazovka pro přenos certifikátu z jiného zařízení s tlačítkem pro naskenování QR kódu",
+                  },
+                },
+                {
+                  text: "Naskenujte QR kód. Namiřte na něj fotoaparát a aplikace ukáže šestimístný kód.",
+                },
+                {
+                  text: `Opište kód na stránce. Pak klepněte na **${csCertificate["landing.certificate.send"]}**.`,
+                },
+                {
+                  text: `Uložte certifikát. V aplikaci zkontrolujte, že zobrazené DIČ je vaše, a klepněte na ${cs("settings.eet.certificateScreen.save")}.`,
+                },
+              ],
+            },
+            {
+              kind: "note",
+              tone: "tip",
+              text: "Máte stejný účet i na telefonu? Nahrajte certifikát tam. Na terminál se přenese sám jako ostatní nastavení účtu.",
             },
             {
               kind: "paragraph",
-              text: "Certifikát putuje šifrovaně rovnou do aplikace a druhé zařízení se k vašemu účtu nepřipojí. Na portálu můžete stažení také odložit tlačítkem VYŘÍDÍM POZDĚJI a certifikát si stáhnout až na zařízení s aplikací: na portálu počká 30 dní.",
+              text: "Certifikát putuje šifrovaně rovnou do aplikace a druhé zařízení se k vašemu účtu nepřipojí. Máte-li aplikaci v telefonu nebo počítači, můžete stažení na portálu také odložit tlačítkem VYŘÍDÍM POZDĚJI a certifikát si stáhnout až tam: na portálu počká 30 dní.",
             },
           ],
         },
@@ -202,6 +239,15 @@ export const nastaveniEet: HelpGuide = {
                   question: `„${csText("settings.eet.certificate.error.unreadable")}“`,
                   answer:
                     "Vyberte soubor .p12, který portál stáhl u pokladního certifikátu.",
+                },
+                {
+                  question: "Na terminálu nejde vybrat soubor s certifikátem",
+                  answer:
+                    "Terminál certifikát ze souboru nenahraje. Pošlete ho tam z počítače nebo telefonu [přes QR kód](nastaveni-eet#certifikat-z-pocitace).",
+                },
+                {
+                  question: "QR kód vypršel nebo se přenos zastavil",
+                  answer: `Na stránce klepněte na **${csCertificate["landing.certificate.qr.renew"]}** nebo **${csCertificate["landing.certificate.restart"]}** a kód naskenujte znovu. Stránku nechte otevřenou a zkontrolujte, že mají obě zařízení internet.`,
                 },
                 {
                   question: `„${csText("settings.eet.setup.enable.verify.warning.eic")}“`,
@@ -277,6 +323,7 @@ export const nastaveniEet: HelpGuide = {
                 `V ${sk("nav.settings")} › ${sk("settings.eet.title")} vyplníte číslo evidenčnej jednotky, nahráte certifikát a zapnete ${sk("settings.eet.enabled.label")}. Všetko je na jednej stránke.`,
                 "Číslo aj certifikát získate na portáli MOJE daně. Certifikát je zadarmo a platí rok.",
                 "EET eviduje len platby, ktoré dostanú doklad. Zapnite preto aj [účtenky a daňové doklady](doklady).",
+                "Máte {appName} na platobnom termináli od Comgate? Certifikát naň [prenesiete QR kódom](nastaveni-eet#certifikat-z-pocitace) z počítača alebo telefónu.",
                 "Tržby sa evidujú samy na pozadí. Ostrá prevádzka EET sa začína 1. 1. 2027, skoršie platby sa neposielajú.",
               ],
             },
@@ -292,6 +339,7 @@ export const nastaveniEet: HelpGuide = {
                 "Prihlásenie do MOJE daně: bankovú identitu, eObčanku, Mobilní klíč alebo dátovú schránku.",
                 "Asi 10 minút. Kto sa na portál prihlasuje prvýkrát, čaká na aktiváciu až 48 hodín.",
                 "Telefón alebo počítač pre portál a e-mail pre upozornenie na koniec platnosti certifikátu.",
+                "Ak nastavujete platobný terminál, ešte počítač alebo telefón, na ktorom certifikát stiahnete.",
                 "PIN vlastníka, ak máte zamykanie zapnuté.",
                 `Zapnuté doklady v ${sk("nav.settings")} › ${sk("settings.receipts.title")}. Bez nich sa nič neeviduje.`,
               ],
@@ -322,10 +370,10 @@ export const nastaveniEet: HelpGuide = {
                   text: `Založte evidenčnú jednotku. Na záložke EVIDENCE TRŽEB kliknite na NOVÁ EVIDENČNÍ JEDNOTKA, zvoľte Pevná provozovna pre kaviareň alebo obchod, či Mobilní provozovna pre stánok, vyberte činnosť a adresu a kliknite na DOKONČIT A PŘIDAT. Číslo, ktoré jednotka dostane, odpíšte v aplikácii do riadka ${sk("settings.eet.overview.unit")}.`,
                 },
                 {
-                  text: "Vytvorte pokladničný certifikát. Na záložke EVIDENCE TRŽEB otvorte POKLADNÍ CERTIFIKÁTY a kliknite na VYTVOŘIT NOVÝ POKLADNÍ CERTIFIKÁT. Vyplňte e-mail pre upozornenia a Označení certifikátu, kliknite na VYTVOŘIT CERTIFIKÁT a asi po 30 sekundách na ZOBRAZIT HESLO A STÁHNOUT CERTIFIKÁT. Heslo skopírujte ikonou vedľa neho.",
+                  text: "Vytvorte pokladničný certifikát. Na záložke EVIDENCE TRŽEB otvorte POKLADNÍ CERTIFIKÁTY a kliknite na VYTVOŘIT NOVÝ POKLADNÍ CERTIFIKÁT. Vyplňte e-mail pre upozornenia a Označení certifikátu, kliknite na VYTVOŘIT CERTIFIKÁT a asi po 30 sekundách na ZOBRAZIT HESLO A STÁHNOUT CERTIFIKÁT. Heslo skopírujte ikonou vedľa neho. Ak nastavujete platobný terminál, urobte to v počítači alebo telefóne, nie na termináli.",
                 },
                 {
-                  text: `Nahrajte certifikát do aplikácie. Ťuknite na riadok ${sk("settings.eet.certificateScreen.title")}, potom na ${sk("settings.eet.certificateScreen.thisDevice")} a vyberte stiahnutý súbor. Vložte heslo a ťuknite na ${sk("settings.eet.certificateScreen.load")}. Ak je zobrazené DIČ vaše, ťuknite na ${sk("settings.eet.certificateScreen.save")}. Certifikát stiahnutý inde pošlite do aplikácie podľa časti Certifikát z iného zariadenia.`,
+                  text: `Nahrajte certifikát do aplikácie. Ťuknite na riadok ${sk("settings.eet.certificateScreen.title")}. Ak máte stiahnutý súbor na rovnakom zariadení ako aplikáciu, zvoľte ${sk("settings.eet.certificateScreen.thisDevice")}, vyberte ho, vložte heslo a ťuknite na ${sk("settings.eet.certificateScreen.load")}. Ak je zobrazené DIČ vaše, ťuknite na ${sk("settings.eet.certificateScreen.save")}. Na platobnom termináli zvoľte ${sk("settings.eet.certificateScreen.otherDevice")} a pokračujte podľa časti [Certifikát na terminál a z iného zariadenia](nastaveni-eet#certifikat-z-pocitace).`,
                   shot: {
                     name: "eet-certificate",
                     alt: "Obrazovka certifikátu s voľbou, odkiaľ ho nahrať",
@@ -376,15 +424,47 @@ export const nastaveniEet: HelpGuide = {
         },
         {
           id: "certifikat-z-pocitace",
-          title: "Certifikát z iného zariadenia",
+          title: "Certifikát na terminál a z iného zariadenia",
           blocks: [
             {
               kind: "paragraph",
-              text: `Stiahli ste certifikát inde, než máte aplikáciu, napríklad v počítači? Na obrazovke ${sk("settings.eet.certificateScreen.title")} zvoľte ${sk("settings.eet.certificateScreen.otherDevice")}. Na zariadení s certifikátom otvorte [{siteHost}/sk/eet](/sk/eet), pretiahnite na stránku stiahnutý súbor a vložte heslo. Stránka ukáže QR kód: v aplikácii ťuknite na ${sk("settings.eet.transfer.scan")} a naskenujte ho. Aplikácia potom ukáže šesťmiestny kód, ktorý odpíšete na stránke.`,
+              text: "Na platobnom termináli súbor s certifikátom nestiahnete ani nevyberiete. Stiahnite ho v počítači alebo telefóne a do terminálu ho pošlite cez QR kód. Rovnako pošlete certifikát z počítača aj do telefónu.",
+            },
+            {
+              kind: "steps",
+              items: [
+                {
+                  text: "Otvorte stránku na prenos. Na zariadení, kde máte stiahnutý certifikát, otvorte [{siteHost}/sk/eet](/sk/eet).",
+                },
+                {
+                  text: `Vložte certifikát. Vyberte stiahnutý súbor .p12, vložte heslo a ťuknite na **${skCertificate["landing.certificate.check"]}**. Stránka ukáže QR kód, nechajte ju otvorenú.`,
+                },
+                {
+                  text: `Otvorte skener v aplikácii. Na termináli alebo telefóne choďte do ${sk("nav.settings")} › ${sk("settings.eet.title")} › ${sk("settings.eet.certificateScreen.title")}, zvoľte ${sk("settings.eet.certificateScreen.otherDevice")} a ťuknite na ${sk("settings.eet.transfer.scan")}.`,
+                  shot: {
+                    name: "eet-transfer",
+                    alt: "Obrazovka na prenos certifikátu z iného zariadenia s tlačidlom na naskenovanie QR kódu",
+                  },
+                },
+                {
+                  text: "Naskenujte QR kód. Namierte naň fotoaparát a aplikácia ukáže šesťmiestny kód.",
+                },
+                {
+                  text: `Odpíšte kód na stránke. Potom ťuknite na **${skCertificate["landing.certificate.send"]}**.`,
+                },
+                {
+                  text: `Uložte certifikát. V aplikácii skontrolujte, že zobrazené DIČ je vaše, a ťuknite na ${sk("settings.eet.certificateScreen.save")}.`,
+                },
+              ],
+            },
+            {
+              kind: "note",
+              tone: "tip",
+              text: "Máte rovnaký účet aj v telefóne? Nahrajte certifikát tam. Na terminál sa prenesie sám ako ostatné nastavenia účtu.",
             },
             {
               kind: "paragraph",
-              text: "Certifikát putuje šifrovane rovno do aplikácie a druhé zariadenie sa k vášmu účtu nepripojí. Na portáli môžete stiahnutie aj odložiť tlačidlom VYŘÍDÍM POZDĚJI a certifikát si stiahnuť až na zariadení s aplikáciou: na portáli počká 30 dní.",
+              text: "Certifikát putuje šifrovane rovno do aplikácie a druhé zariadenie sa k vášmu účtu nepripojí. Ak máte aplikáciu v telefóne alebo počítači, môžete stiahnutie na portáli aj odložiť tlačidlom VYŘÍDÍM POZDĚJI a certifikát si stiahnuť až tam: na portáli počká 30 dní.",
             },
           ],
         },
@@ -448,6 +528,15 @@ export const nastaveniEet: HelpGuide = {
                   question: `„${skText("settings.eet.certificate.error.unreadable")}“`,
                   answer:
                     "Vyberte súbor .p12, ktorý portál stiahol pri pokladničnom certifikáte.",
+                },
+                {
+                  question: "Na termináli sa nedá vybrať súbor s certifikátom",
+                  answer:
+                    "Terminál certifikát zo súboru nenahrá. Pošlite ho tam z počítača alebo telefónu [cez QR kód](nastaveni-eet#certifikat-z-pocitace).",
+                },
+                {
+                  question: "QR kód vypršal alebo sa prenos zastavil",
+                  answer: `Na stránke ťuknite na **${skCertificate["landing.certificate.qr.renew"]}** alebo **${skCertificate["landing.certificate.restart"]}** a kód naskenujte znova. Stránku nechajte otvorenú a skontrolujte, že majú obe zariadenia internet.`,
                 },
                 {
                   question: `„${skText("settings.eet.setup.enable.verify.warning.eic")}“`,
@@ -523,6 +612,7 @@ export const nastaveniEet: HelpGuide = {
                 `In ${en("nav.settings")} › ${en("settings.eet.title")} you type the establishment number, upload the certificate and turn on ${en("settings.eet.enabled.label")}. It is all on one page.`,
                 "Both the number and the certificate come from the MOJE daně portal. The certificate is free and valid for a year.",
                 "EET only reports payments that get a document, so switch on [receipts and tax documents](doklady) too.",
+                "{appName} on a payment terminal from Comgate? The certificate [gets there by a QR code](nastaveni-eet#certifikat-z-pocitace) from a computer or a phone.",
                 "Sales are reported by themselves in the background. Live reporting starts on 1 January 2027; earlier payments are not sent.",
               ],
             },
@@ -538,6 +628,7 @@ export const nastaveniEet: HelpGuide = {
                 "A login to MOJE daně: bank identity, eObčanka, Mobilní klíč or a data box.",
                 "About 10 minutes. Logging in to the portal for the first time may take up to 48 hours to activate.",
                 "A phone or a computer for the portal, and an email address for the certificate's expiry notice.",
+                "For a payment terminal, also a computer or a phone to download the certificate on.",
                 "The owner's PIN, if locking is on.",
                 `Documents switched on in ${en("nav.settings")} › ${en("settings.receipts.title")}. Without them nothing is reported.`,
               ],
@@ -568,10 +659,10 @@ export const nastaveniEet: HelpGuide = {
                   text: `Create an establishment. On the EVIDENCE TRŽEB tab click NOVÁ EVIDENČNÍ JEDNOTKA, choose Pevná provozovna for a café or shop, or Mobilní provozovna for a stall, pick the activity and the address, and click DOKONČIT A PŘIDAT. In the app, type the number the establishment gets into the ${en("settings.eet.overview.unit")} row.`,
                 },
                 {
-                  text: "Create a cash register certificate. On the EVIDENCE TRŽEB tab open POKLADNÍ CERTIFIKÁTY and click VYTVOŘIT NOVÝ POKLADNÍ CERTIFIKÁT. Fill in the email for notices and Označení certifikátu, click VYTVOŘIT CERTIFIKÁT and after about 30 seconds ZOBRAZIT HESLO A STÁHNOUT CERTIFIKÁT. Copy the password with the icon next to it.",
+                  text: "Create a cash register certificate. On the EVIDENCE TRŽEB tab open POKLADNÍ CERTIFIKÁTY and click VYTVOŘIT NOVÝ POKLADNÍ CERTIFIKÁT. Fill in the email for notices and Označení certifikátu, click VYTVOŘIT CERTIFIKÁT and after about 30 seconds ZOBRAZIT HESLO A STÁHNOUT CERTIFIKÁT. Copy the password with the icon next to it. Setting up a payment terminal? Do this on a computer or a phone, not on the terminal.",
                 },
                 {
-                  text: `Upload the certificate to the app. Tap the ${en("settings.eet.certificateScreen.title")} row, then ${en("settings.eet.certificateScreen.thisDevice")}, and pick the downloaded file. Paste the password and tap ${en("settings.eet.certificateScreen.load")}. If the tax ID shown is yours, tap ${en("settings.eet.certificateScreen.save")}. Send a certificate downloaded elsewhere as Certificate from another device describes.`,
+                  text: `Upload the certificate to the app. Tap the ${en("settings.eet.certificateScreen.title")} row. If the downloaded file is on the same device as the app, choose ${en("settings.eet.certificateScreen.thisDevice")}, pick the file, paste the password and tap ${en("settings.eet.certificateScreen.load")}. If the tax ID shown is yours, tap ${en("settings.eet.certificateScreen.save")}. On a payment terminal choose ${en("settings.eet.certificateScreen.otherDevice")} and follow [Certificate to a terminal or from another device](nastaveni-eet#certifikat-z-pocitace).`,
                   shot: {
                     name: "eet-certificate",
                     alt: "The certificate screen, asking where to upload it from",
@@ -622,15 +713,47 @@ export const nastaveniEet: HelpGuide = {
         },
         {
           id: "certifikat-z-pocitace",
-          title: "Certificate from another device",
+          title: "Certificate to a terminal or from another device",
           blocks: [
             {
               kind: "paragraph",
-              text: `Downloaded the certificate somewhere other than the app, on a computer say? On the ${en("settings.eet.certificateScreen.title")} screen, choose ${en("settings.eet.certificateScreen.otherDevice")}. On the device with the certificate open [{siteHost}/en/eet](/en/eet), drop the downloaded file onto the page and paste the password. The page shows a QR code: in the app tap ${en("settings.eet.transfer.scan")} and scan it. The app then shows a six-digit code, which you type on the page.`,
+              text: "A payment terminal cannot download the certificate file or pick it. Download it on a computer or a phone and send it to the terminal with a QR code. A certificate gets from a computer to a phone the same way.",
+            },
+            {
+              kind: "steps",
+              items: [
+                {
+                  text: "Open the transfer page. On the device with the downloaded certificate, open [{siteHost}/en/eet](/en/eet).",
+                },
+                {
+                  text: `Add the certificate. Choose the downloaded .p12 file, paste the password and tap **${enCertificate["landing.certificate.check"]}**. The page shows a QR code; keep it open.`,
+                },
+                {
+                  text: `Open the scanner in the app. On the terminal or phone go to ${en("nav.settings")} › ${en("settings.eet.title")} › ${en("settings.eet.certificateScreen.title")}, choose ${en("settings.eet.certificateScreen.otherDevice")} and tap ${en("settings.eet.transfer.scan")}.`,
+                  shot: {
+                    name: "eet-transfer",
+                    alt: "The screen for a certificate from another device, with a button to scan the QR code",
+                  },
+                },
+                {
+                  text: "Scan the QR code. Point the camera at it and the app shows a six-digit code.",
+                },
+                {
+                  text: `Type the code on the page. Then tap **${enCertificate["landing.certificate.send"]}**.`,
+                },
+                {
+                  text: `Save the certificate. In the app check that the tax ID shown is yours and tap ${en("settings.eet.certificateScreen.save")}.`,
+                },
+              ],
+            },
+            {
+              kind: "note",
+              tone: "tip",
+              text: "Have the same account on a phone too? Upload the certificate there. It reaches the terminal by itself, like the account's other settings.",
             },
             {
               kind: "paragraph",
-              text: "The certificate travels encrypted straight to the app, and the other device gets no access to your account. On the portal you can also put the download off with VYŘÍDÍM POZDĚJI and download the certificate on the device with the app instead: it waits on the portal for 30 days.",
+              text: "The certificate travels encrypted straight to the app, and the other device gets no access to your account. With the app on a phone or a computer, you can also put the download off on the portal with VYŘÍDÍM POZDĚJI and download the certificate there instead: it waits on the portal for 30 days.",
             },
           ],
         },
@@ -694,6 +817,16 @@ export const nastaveniEet: HelpGuide = {
                   question: `“${enText("settings.eet.certificate.error.unreadable")}”`,
                   answer:
                     "Pick the .p12 file the portal downloaded for the cash register certificate.",
+                },
+                {
+                  question:
+                    "The terminal won't let me pick the certificate file",
+                  answer:
+                    "A terminal does not load the certificate from a file. Send it there from a computer or a phone [with a QR code](nastaveni-eet#certifikat-z-pocitace).",
+                },
+                {
+                  question: "The QR code expired or the transfer stopped",
+                  answer: `On the page tap **${enCertificate["landing.certificate.qr.renew"]}** or **${enCertificate["landing.certificate.restart"]}** and scan the code again. Keep the page open and check that both devices are online.`,
                 },
                 {
                   question: `“${enText("settings.eet.setup.enable.verify.warning.eic")}”`,

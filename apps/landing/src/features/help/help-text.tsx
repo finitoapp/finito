@@ -19,14 +19,16 @@ const linkMark = /^\[([^\]]+)\]\(([^)\s]+)\)$/u
 export const helpLinkClassName =
   "font-semibold text-(--landing-ink) underline-offset-4 hover:underline"
 
-/** A link's target: a guide's slug, getting started and its section, or an address. */
+/** A link's target: a guide or getting started, each with its section, or an address. */
 function linkHref(target: string, language: Language): string {
-  if (isHelpSlug(target)) return helpGuidePaths(target)[language]
-  const [page, section] = target.split("#")
-  if (page === "zaciname" && landingStartPaths !== undefined) {
-    return `${landingStartPaths[language]}${section === undefined ? "" : `#${section}`}`
-  }
-  return target
+  const [page = "", section] = target.split("#")
+  const paths = isHelpSlug(page)
+    ? helpGuidePaths(page)
+    : page === "zaciname"
+      ? landingStartPaths
+      : undefined
+  if (paths === undefined) return target
+  return `${paths[language]}${section === undefined ? "" : `#${section}`}`
 }
 
 /**

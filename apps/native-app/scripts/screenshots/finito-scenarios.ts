@@ -457,7 +457,7 @@ export const scenarios: ReadonlyArray<ScreenshotScenario> = [
   },
   {
     name: "eet-intro",
-    shots: ["eet-intro", "eet-certificate", "eet-enable"],
+    shots: ["eet-intro", "eet-certificate", "eet-transfer", "eet-enable"],
     // The e2e export: its certificate picker hands over the mock server's
     // generated certificate, which a document chooser cannot be driven to.
     switchio: true,
@@ -490,6 +490,14 @@ export const scenarios: ReadonlyArray<ScreenshotScenario> = [
         .click()
       await button("settings.eet.certificateScreen.thisDevice").waitFor()
       await shoot("eet-certificate")
+
+      // How a payment terminal, which has no file to pick, gets it (eet/0016).
+      await button("settings.eet.certificateScreen.otherDevice").click()
+      await button("settings.eet.transfer.scan").waitFor()
+      await page.mouse.move(0, 0)
+      await page.waitForTimeout(300)
+      await shoot("eet-transfer")
+      await page.goBack()
 
       await button("settings.eet.certificateScreen.thisDevice").click()
       await page.getByText("CZ1234567890.p12").waitFor()

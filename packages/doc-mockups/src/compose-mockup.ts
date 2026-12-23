@@ -46,6 +46,7 @@ export type ShotName =
   | "moneta"
   | "eet-intro"
   | "eet-certificate"
+  | "eet-transfer"
   | "eet-enable"
   | "receipts-settings"
   | "document-question"
