@@ -686,7 +686,9 @@ export const signalsQuery = cacheQuery((range: StatsRange) =>
       ])
       .where("payment.canceledAt", ">=", fromMs)
       .where("payment.canceledAt", "<", toMs)
-      .where("payment.confirmedPaidAt", "is", null)
+      // `+` keeps SQLite on `payment_canceledAt`: nearly every payment has no
+      // `confirmedPaidAt`.
+      .where(kyselySql<SqlBool>`+"payment"."confirmedPaidAt" is null`)
       .where("payment.amount", "is not", null)
       .where("payment.currency", "is not", null)
       .groupBy("payment.currency")

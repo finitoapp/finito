@@ -249,7 +249,8 @@ export const evoluHistoryMaxRowidQuery = createQuery((db) =>
  * The operations whose `status` changed on this device after `afterRowid`,
  * in arrival order, under the given shard owners: what the booking job reads
  * on every run after its bootstrap. A rowid range, so the cost follows the
- * new changes only.
+ * new changes only; unary `+` keeps SQLite on it rather than on the history
+ * of every operation.
  */
 export const changedCashuOperationIdsQuery = cacheQuery(
   (
@@ -262,7 +263,7 @@ export const changedCashuOperationIdsQuery = cacheQuery(
         .selectFrom(
           kyselySql<{
             idHex: string
-          }>`(select distinct hex("id") as "idHex" from "evolu_history" where "rowid" > ${afterRowid} and "rowid" <= ${throughRowid} and "table" = 'cashuOperation' and "column" = 'status' and "ownerId" in (${kyselySql.join(ownerIds.map((ownerId) => ownerIdToOwnerIdBytes(ownerId)))}))`.as(
+          }>`(select distinct hex("id") as "idHex" from "evolu_history" where "rowid" > ${afterRowid} and "rowid" <= ${throughRowid} and +"table" = 'cashuOperation' and "column" = 'status' and +"ownerId" in (${kyselySql.join(ownerIds.map((ownerId) => ownerIdToOwnerIdBytes(ownerId)))}))`.as(
             "changed"
           )
         )

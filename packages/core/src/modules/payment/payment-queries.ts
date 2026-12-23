@@ -469,7 +469,9 @@ export const pendingQerkoTerminalPaymentsQuery = createQuery((db) =>
     .selectFrom("paymentQerkoTerminal")
     .select(["id", "accountId", "pendingTransactionId"])
     .where("isDeleted", "is not", sqliteTrue)
-    .where("pendingTransactionId", "is not", null)
+    // Rather than `is not null`, for which SQLite scans the table instead of
+    // seeking `paymentQerkoTerminal_pendingTransactionId`.
+    .where(kyselySql<SqlBool>`"pendingTransactionId" > ''`)
     .where("accountId", "is not", null)
     .$narrowType<{
       accountId: KyselyNotNull
@@ -753,7 +755,9 @@ export const paymentReconciliationsQuery = cacheQuery((paymentId: PaymentId) =>
       .where("accountTransaction.amount", "is not", null)
       .where("accountTransaction.currency", "is not", null)
       .where("accountTransaction.occurredAt", "is not", null)
-      .orderBy("reconciliationClaim.claimedAt", "desc")
+      // Unary `+` keeps SQLite off `reconciliationClaim_claimedAt`, which
+      // would serve the order by walking every claim of the account.
+      .orderBy(kyselySql`+"reconciliationClaim"."claimedAt"`, "desc")
       .$narrowType<{
         source: KyselyNotNull
         claimedAt: KyselyNotNull
@@ -1090,17 +1094,6 @@ const paymentHistoryQuery = cacheQuery(
 
 export const latestPaymentsQuery = (limit: number) =>
   paymentHistoryQuery(limit, null)
-
-/**
- * `latestPaymentsQuery` of the given payments only: the Activity list
- * filtered to the payments a document waits on staff's decision for, whose
- * ids the documents overview already holds (tax-document/0027), so the
- * filter seeks them by id instead of reading the whole history.
- */
-export const latestPaymentsAmongQuery = (
-  among: ReadonlyArray<PaymentId>,
-  limit: number
-) => paymentHistoryQuery(limit, { payments: among, bills: [] })
 
 /**
  * `latestPaymentsQuery` of the sales on a page of Finito's sales list
