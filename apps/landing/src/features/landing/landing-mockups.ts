@@ -2,14 +2,14 @@ import type { BrandId } from "@payky/app-shared/brand"
 import type { StaticImageData } from "next/image"
 import { landingSite } from "@/core/landing-site.ts"
 import type { Language } from "@/i18n/resources.ts"
+import finitoCzechAccountingDesktop from "../../../../native-app/docs/desktop/cs/accounting-documents.webp"
+import finitoEnglishAccountingDesktop from "../../../../native-app/docs/desktop/en/accounting-documents.webp"
 import finitoCzechBillMockup from "../../../../native-app/docs/mockup/cs/bill.webp"
 import finitoCzechHomeMockup from "../../../../native-app/docs/mockup/cs/home.webp"
 import finitoCzechItemsMockup from "../../../../native-app/docs/mockup/cs/items.webp"
 import finitoCzechPaidMockup from "../../../../native-app/docs/mockup/cs/paid.webp"
 import finitoCzechPaymentMockup from "../../../../native-app/docs/mockup/cs/payment.webp"
 import finitoCzechSplitMockup from "../../../../native-app/docs/mockup/cs/split.webp"
-import finitoCzechStatsMockup from "../../../../native-app/docs/mockup/cs/stats.webp"
-import finitoCzechStatsChartsMockup from "../../../../native-app/docs/mockup/cs/stats-charts.webp"
 import finitoCzechTableBillMockup from "../../../../native-app/docs/mockup/cs/table-bill.webp"
 import finitoCzechTablesMockup from "../../../../native-app/docs/mockup/cs/tables.webp"
 import finitoEnglishBillMockup from "../../../../native-app/docs/mockup/en/bill.webp"
@@ -18,8 +18,6 @@ import finitoEnglishItemsMockup from "../../../../native-app/docs/mockup/en/item
 import finitoEnglishPaidMockup from "../../../../native-app/docs/mockup/en/paid.webp"
 import finitoEnglishPaymentMockup from "../../../../native-app/docs/mockup/en/payment.webp"
 import finitoEnglishSplitMockup from "../../../../native-app/docs/mockup/en/split.webp"
-import finitoEnglishStatsMockup from "../../../../native-app/docs/mockup/en/stats.webp"
-import finitoEnglishStatsChartsMockup from "../../../../native-app/docs/mockup/en/stats-charts.webp"
 import finitoEnglishTableBillMockup from "../../../../native-app/docs/mockup/en/table-bill.webp"
 import finitoEnglishTablesMockup from "../../../../native-app/docs/mockup/en/tables.webp"
 import finitoSlovakBillMockup from "../../../../native-app/docs/mockup/sk/bill.webp"
@@ -28,8 +26,6 @@ import finitoSlovakItemsMockup from "../../../../native-app/docs/mockup/sk/items
 import finitoSlovakPaidMockup from "../../../../native-app/docs/mockup/sk/paid.webp"
 import finitoSlovakPaymentMockup from "../../../../native-app/docs/mockup/sk/payment.webp"
 import finitoSlovakSplitMockup from "../../../../native-app/docs/mockup/sk/split.webp"
-import finitoSlovakStatsMockup from "../../../../native-app/docs/mockup/sk/stats.webp"
-import finitoSlovakStatsChartsMockup from "../../../../native-app/docs/mockup/sk/stats-charts.webp"
 import finitoSlovakTableBillMockup from "../../../../native-app/docs/mockup/sk/table-bill.webp"
 import finitoSlovakTablesMockup from "../../../../native-app/docs/mockup/sk/tables.webp"
 import paykyCzechBillMockup from "../../../../web-app/docs/mockup/cs/bill.webp"
@@ -38,8 +34,6 @@ import paykyCzechItemsMockup from "../../../../web-app/docs/mockup/cs/items.webp
 import paykyCzechPaidMockup from "../../../../web-app/docs/mockup/cs/paid.webp"
 import paykyCzechPaymentMockup from "../../../../web-app/docs/mockup/cs/payment.webp"
 import paykyCzechSplitMockup from "../../../../web-app/docs/mockup/cs/split.webp"
-import paykyCzechStatsMockup from "../../../../web-app/docs/mockup/cs/stats.webp"
-import paykyCzechStatsChartsMockup from "../../../../web-app/docs/mockup/cs/stats-charts.webp"
 import paykyCzechTableBillMockup from "../../../../web-app/docs/mockup/cs/table-bill.webp"
 import paykyCzechTablesMockup from "../../../../web-app/docs/mockup/cs/tables.webp"
 import paykyEnglishBillMockup from "../../../../web-app/docs/mockup/en/bill.webp"
@@ -48,8 +42,6 @@ import paykyEnglishItemsMockup from "../../../../web-app/docs/mockup/en/items.we
 import paykyEnglishPaidMockup from "../../../../web-app/docs/mockup/en/paid.webp"
 import paykyEnglishPaymentMockup from "../../../../web-app/docs/mockup/en/payment.webp"
 import paykyEnglishSplitMockup from "../../../../web-app/docs/mockup/en/split.webp"
-import paykyEnglishStatsMockup from "../../../../web-app/docs/mockup/en/stats.webp"
-import paykyEnglishStatsChartsMockup from "../../../../web-app/docs/mockup/en/stats-charts.webp"
 import paykyEnglishTableBillMockup from "../../../../web-app/docs/mockup/en/table-bill.webp"
 import paykyEnglishTablesMockup from "../../../../web-app/docs/mockup/en/tables.webp"
 import paykySlovakBillMockup from "../../../../web-app/docs/mockup/sk/bill.webp"
@@ -58,8 +50,6 @@ import paykySlovakItemsMockup from "../../../../web-app/docs/mockup/sk/items.web
 import paykySlovakPaidMockup from "../../../../web-app/docs/mockup/sk/paid.webp"
 import paykySlovakPaymentMockup from "../../../../web-app/docs/mockup/sk/payment.webp"
 import paykySlovakSplitMockup from "../../../../web-app/docs/mockup/sk/split.webp"
-import paykySlovakStatsMockup from "../../../../web-app/docs/mockup/sk/stats.webp"
-import paykySlovakStatsChartsMockup from "../../../../web-app/docs/mockup/sk/stats-charts.webp"
 import paykySlovakTableBillMockup from "../../../../web-app/docs/mockup/sk/table-bill.webp"
 import paykySlovakTablesMockup from "../../../../web-app/docs/mockup/sk/tables.webp"
 
@@ -75,8 +65,6 @@ export type MockupScreen =
   | "paid"
   | "payment"
   | "split"
-  | "stats"
-  | "statsCharts"
   | "tableBill"
   | "tables"
 
@@ -97,8 +85,6 @@ const mockupsByBrand: Readonly<
       paid: paykyCzechPaidMockup,
       payment: paykyCzechPaymentMockup,
       split: paykyCzechSplitMockup,
-      stats: paykyCzechStatsMockup,
-      statsCharts: paykyCzechStatsChartsMockup,
       tableBill: paykyCzechTableBillMockup,
       tables: paykyCzechTablesMockup,
     },
@@ -109,8 +95,6 @@ const mockupsByBrand: Readonly<
       paid: paykyEnglishPaidMockup,
       payment: paykyEnglishPaymentMockup,
       split: paykyEnglishSplitMockup,
-      stats: paykyEnglishStatsMockup,
-      statsCharts: paykyEnglishStatsChartsMockup,
       tableBill: paykyEnglishTableBillMockup,
       tables: paykyEnglishTablesMockup,
     },
@@ -121,8 +105,6 @@ const mockupsByBrand: Readonly<
       paid: paykySlovakPaidMockup,
       payment: paykySlovakPaymentMockup,
       split: paykySlovakSplitMockup,
-      stats: paykySlovakStatsMockup,
-      statsCharts: paykySlovakStatsChartsMockup,
       tableBill: paykySlovakTableBillMockup,
       tables: paykySlovakTablesMockup,
     },
@@ -135,8 +117,6 @@ const mockupsByBrand: Readonly<
       paid: finitoCzechPaidMockup,
       payment: finitoCzechPaymentMockup,
       split: finitoCzechSplitMockup,
-      stats: finitoCzechStatsMockup,
-      statsCharts: finitoCzechStatsChartsMockup,
       tableBill: finitoCzechTableBillMockup,
       tables: finitoCzechTablesMockup,
     },
@@ -147,8 +127,6 @@ const mockupsByBrand: Readonly<
       paid: finitoEnglishPaidMockup,
       payment: finitoEnglishPaymentMockup,
       split: finitoEnglishSplitMockup,
-      stats: finitoEnglishStatsMockup,
-      statsCharts: finitoEnglishStatsChartsMockup,
       tableBill: finitoEnglishTableBillMockup,
       tables: finitoEnglishTablesMockup,
     },
@@ -159,8 +137,6 @@ const mockupsByBrand: Readonly<
       paid: finitoSlovakPaidMockup,
       payment: finitoSlovakPaymentMockup,
       split: finitoSlovakSplitMockup,
-      stats: finitoSlovakStatsMockup,
-      statsCharts: finitoSlovakStatsChartsMockup,
       tableBill: finitoSlovakTableBillMockup,
       tables: finitoSlovakTablesMockup,
     },
@@ -169,6 +145,20 @@ const mockupsByBrand: Readonly<
 
 /** This landing's app, in each language (landing/0013). */
 export const mockupsByLanguage = mockupsByBrand[landingSite.brand.id]
+
+/**
+ * The languages whose home page shows documents: Finito issues them for a
+ * Czech business only (landing/0025, landing/0026).
+ */
+export type DocumentsLanguage = Exclude<Language, "sk">
+
+/** Accounting's documents of a month in a desktop window, which only Finito has. */
+export const accountingDesktops: Readonly<
+  Record<DocumentsLanguage, StaticImageData>
+> = {
+  cs: finitoCzechAccountingDesktop,
+  en: finitoEnglishAccountingDesktop,
+}
 
 interface MockupBox {
   readonly top: number

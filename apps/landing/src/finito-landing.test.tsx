@@ -164,6 +164,34 @@ describe("Finito's landing", () => {
     }
   })
 
+  // Documents are a Czech business's only.
+  test("shows the receipt on paper and on the phone on its home page, but not on the Slovak one", () => {
+    for (const language of ["cs", "en"] as const) {
+      const body = renderLandingDocument(language).split("<body>")[1] ?? ""
+
+      // The same receipt twice, as the app prints it.
+      expect(body.match(/Zjednodušený daňový doklad/gu)).toHaveLength(2)
+      for (const guide of ["tiskarna-uctenek", "uctenka-do-mobilu"]) {
+        expect(body).toContain(
+          `href="${landingSite.paths.help?.[language]}/${guide}"`
+        )
+      }
+    }
+    expect(renderLandingDocument("sk")).not.toContain('id="receipts"')
+  })
+
+  test("hands the month to the accountant on its home page, but not on the Slovak one", () => {
+    for (const language of ["cs", "en"] as const) {
+      const body = renderLandingDocument(language).split("<body>")[1]
+
+      expect(body).toContain("doklady-souhrn-")
+      expect(body).toContain(
+        `href="${landingSite.paths.help?.[language]}/podklady-pro-ucetni"`
+      )
+    }
+    expect(renderLandingDocument("sk")).not.toContain('id="accountant"')
+  })
+
   test("sends visitors to the app on app.finito.fit", () => {
     const html = renderLandingDocument("sk")
 

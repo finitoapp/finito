@@ -73,11 +73,16 @@ export async function completeOnboarding(
     .waitFor()
 }
 
-/** A catalog item through its form, as the `add-catalog-item` subflow. */
+/**
+ * A catalog item through its form, as the `add-catalog-item` subflow; with
+ * `fromLibrary` picked from the product library's suggestions, which gives
+ * it a picture and a category (`serveCafeLibrary`).
+ */
 export async function addCatalogItem(
   page: Page,
   language: DocumentationLanguage,
-  item: CatalogItem
+  item: CatalogItem,
+  { fromLibrary = false }: { readonly fromLibrary?: boolean } = {}
 ): Promise<void> {
   await page.goto("/settings/items")
   // The catalog editor's header menu opens the full form (open-item-form).
@@ -92,6 +97,13 @@ export async function addCatalogItem(
       exact: true,
     })
     .fill(item.name)
+  if (fromLibrary) {
+    await page
+      .getByRole("option", {
+        name: new RegExp(`^${escapeRegExp(item.name)}`, "u"),
+      })
+      .click()
+  }
   await page
     .getByRole("textbox", {
       name: translate(language, "catalog.items.form.price.label"),
@@ -265,13 +277,6 @@ export async function addCart(
   await expect
     .poll(() => new URL(page.url()).searchParams.get("billId"))
     .not.toBeNull()
-}
-
-/** Opens the bill's summary and lets it finish expanding. */
-export async function openBillSummary(page: Page): Promise<void> {
-  await page.getByTestId("bill-summary-trigger").click()
-  await page.getByTestId("bill-summary-panel").waitFor()
-  await page.waitForTimeout(400)
 }
 
 /** Seats the open bill at `tableName` through its table dialog. */

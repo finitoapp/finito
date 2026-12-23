@@ -1,6 +1,9 @@
 app.name
 Finito
 
+landing.accountant.body
+Finito spočíta doklady za mesiac a pripraví z nich súbor pre účtovníka. Nič neprepisujete a žiadnu uzávierku robiť nemusíte.
+
 landing.card.body
 Finito prijme aj platobnú kartu. Platba kartou sa zapíše k ostatným platbám, takže celú dennú tržbu máte pokope.
 

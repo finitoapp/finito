@@ -398,6 +398,13 @@ describe("renderLandingDocument", () => {
     expect(body).toContain(resources.cs["landing.faq.terminal.question"])
   })
 
+  test("keeps receipts and the accountant's documents off Payky's home page", () => {
+    const html = renderLandingDocument("cs")
+
+    expect(html).not.toContain('id="receipts"')
+    expect(html).not.toContain('id="accountant"')
+  })
+
   test("leads from the footer of every landing page to the privacy policy", () => {
     const link = `href="/landing/en/privacy"`
 

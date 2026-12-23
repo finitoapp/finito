@@ -12,7 +12,12 @@ import {
   ZapIcon,
 } from "lucide-react"
 import { landingCopy, landingT } from "@/core/landing-copy.ts"
-import { landingEetPaths, landingTechPaths } from "@/core/landing-site.ts"
+import {
+  landingEetPaths,
+  landingHelpPaths,
+  landingTechPaths,
+} from "@/core/landing-site.ts"
+import { LandingAccountant } from "@/features/landing/landing-accountant.tsx"
 import { LandingCardPayments } from "@/features/landing/landing-card-payments.tsx"
 import {
   LandingClosing,
@@ -30,6 +35,7 @@ import {
   mockupsByLanguage,
   mockupWidth,
 } from "@/features/landing/landing-mockups.ts"
+import { LandingReceipts } from "@/features/landing/landing-receipts.tsx"
 import { LandingShell } from "@/features/landing/landing-shell.tsx"
 import type { Language, TranslationKey } from "@/i18n/resources.ts"
 
@@ -165,7 +171,6 @@ export function LandingPage({ language }: { readonly language: Language }) {
       <LandingFeatureStory
         copy={{
           ...landingCopy(language, "landing.flows."),
-          ...landingCopy(language, "landing.stats."),
           ...landingCopy(language, "landing.mockup."),
         }}
         phone={{
@@ -176,8 +181,6 @@ export function LandingPage({ language }: { readonly language: Language }) {
             paid: mockups.paid.src,
             payment: mockups.payment.src,
             split: mockups.split.src,
-            stats: mockups.stats.src,
-            statsCharts: mockups.statsCharts.src,
             tableBill: mockups.tableBill.src,
             tables: mockups.tables.src,
           },
@@ -186,6 +189,13 @@ export function LandingPage({ language }: { readonly language: Language }) {
           paidCheck: mockupMarks.paidCheck,
         }}
       />
+      {/* Documents: Finito's, and a Czech business's only (landing/0026). */}
+      {landingHelpPaths === undefined || language === "sk" ? null : (
+        <>
+          <LandingReceipts language={language} />
+          <LandingAccountant language={language} />
+        </>
+      )}
       <NotNeeded language={language} />
       <LandingCardPayments language={language} />
       <More language={language} />

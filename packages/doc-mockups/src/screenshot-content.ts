@@ -30,35 +30,45 @@ export interface CartItem extends CatalogItem {
 /**
  * A fuller-looking catalog grid for the bill screenshot. Only the first
  * two items are actually added to the cart (2x and 1x, see
- * `billCartByLanguage`); the rest just fill out the grid.
+ * `billCartByLanguage`); the rest just fill out the grid. All of them are in
+ * the product library under these names, so Finito shows their pictures.
  */
 export const billCatalogByLanguage: Record<
   DocumentationLanguage,
   ReadonlyArray<CatalogItem>
 > = {
   en: [
-    { name: "Coffee", price: "4.5" },
+    { name: "Cappuccino", price: "4.5" },
     { name: "Croissant", price: "3.25" },
-    { name: "Sandwich", price: "6" },
-    { name: "Orange Juice", price: "3.5" },
-    { name: "Bagel", price: "4" },
-    { name: "Iced Tea", price: "3.75" },
+    { name: "Cheesecake", price: "6" },
+    { name: "Orange juice", price: "3.5" },
+    { name: "Brownie", price: "4" },
+    { name: "Iced tea", price: "3.75" },
+    { name: "Quiche", price: "7.5" },
+    { name: "Avocado toast", price: "8" },
+    { name: "Caesar salad", price: "9.5" },
   ],
   cs: [
-    { name: "Káva", price: "65" },
+    { name: "Cappuccino", price: "65" },
     { name: "Croissant", price: "55" },
-    { name: "Sendvič", price: "89" },
+    { name: "Cheesecake", price: "89" },
     { name: "Pomerančový džus", price: "45" },
-    { name: "Bagel", price: "60" },
+    { name: "Brownie", price: "60" },
     { name: "Ledový čaj", price: "55" },
+    { name: "Quiche", price: "129" },
+    { name: "Avokádový toast", price: "149" },
+    { name: "Caesar salát", price: "189" },
   ],
   sk: [
-    { name: "Káva", price: "2.5" },
+    { name: "Cappuccino", price: "2.5" },
     { name: "Croissant", price: "2" },
-    { name: "Sendvič", price: "3.5" },
+    { name: "Cheesecake", price: "3.5" },
     { name: "Pomarančový džús", price: "1.8" },
-    { name: "Bagel", price: "2.2" },
+    { name: "Brownie", price: "2.2" },
     { name: "Ľadový čaj", price: "2" },
+    { name: "Quiche", price: "4.5" },
+    { name: "Avokádový toast", price: "5" },
+    { name: "Caesar šalát", price: "7" },
   ],
 }
 
@@ -67,15 +77,15 @@ export const billCartByLanguage: Record<
   ReadonlyArray<CartItem>
 > = {
   en: [
-    { name: "Coffee", price: "4.5", quantity: 2 },
+    { name: "Cappuccino", price: "4.5", quantity: 2 },
     { name: "Croissant", price: "3.25", quantity: 1 },
   ],
   cs: [
-    { name: "Káva", price: "65", quantity: 2 },
+    { name: "Cappuccino", price: "65", quantity: 2 },
     { name: "Croissant", price: "55", quantity: 1 },
   ],
   sk: [
-    { name: "Káva", price: "2.5", quantity: 2 },
+    { name: "Cappuccino", price: "2.5", quantity: 2 },
     { name: "Croissant", price: "2", quantity: 1 },
   ],
 }
@@ -91,9 +101,9 @@ export const tableNamesByLanguage: Record<
 
 export const tablesCartItemByLanguage: Record<DocumentationLanguage, CartItem> =
   {
-    en: { name: "Coffee", price: "4.5", quantity: 1 },
-    cs: { name: "Káva", price: "65", quantity: 1 },
-    sk: { name: "Káva", price: "2.5", quantity: 1 },
+    en: { name: "Cappuccino", price: "4.5", quantity: 1 },
+    cs: { name: "Cappuccino", price: "65", quantity: 1 },
+    sk: { name: "Cappuccino", price: "2.5", quantity: 1 },
   }
 
 /** The split screenshot moves one of each brick off a bill holding all of them. */
@@ -101,11 +111,17 @@ export const splitCartByLanguage: Record<
   DocumentationLanguage,
   ReadonlyArray<CartItem>
 > = {
-  en: [...billCartByLanguage.en, { name: "Sandwich", price: "6", quantity: 1 }],
-  cs: [...billCartByLanguage.cs, { name: "Sendvič", price: "89", quantity: 1 }],
+  en: [
+    ...billCartByLanguage.en,
+    { name: "Cheesecake", price: "6", quantity: 1 },
+  ],
+  cs: [
+    ...billCartByLanguage.cs,
+    { name: "Cheesecake", price: "89", quantity: 1 },
+  ],
   sk: [
     ...billCartByLanguage.sk,
-    { name: "Sendvič", price: "3.5", quantity: 1 },
+    { name: "Cheesecake", price: "3.5", quantity: 1 },
   ],
 }
 

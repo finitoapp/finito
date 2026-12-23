@@ -14,6 +14,7 @@ import {
   weighedItemByLanguage,
 } from "@payky/doc-mockups/screenshot-content"
 import { expect, type Page } from "@playwright/test"
+import { serveCafeLibrary } from "./cafe-library.ts"
 import {
   addCart,
   addCatalogItem,
@@ -30,7 +31,6 @@ import {
   hamburger,
   leaveBill,
   markCashPaid,
-  openBillSummary,
   openHome,
   openPaymentMethods,
   openSettings,
@@ -70,6 +70,8 @@ export interface ScreenshotScenario {
   readonly switchio?: boolean
   /** Every shot `capture` takes, when it is more than the one named after it. */
   readonly shots?: ReadonlyArray<ShotName>
+  /** The shots the documentation also takes in a desktop window. */
+  readonly desktopShots?: ReadonlyArray<ShotName>
   readonly capture: (
     page: Page,
     language: DocumentationLanguage,
@@ -158,27 +160,31 @@ export const scenarios: ReadonlyArray<ScreenshotScenario> = [
   {
     name: "bill",
     async capture(page, language, shoot) {
+      await serveCafeLibrary(page)
       await completeOnboarding(page, language, "pos")
       for (const item of billCatalogByLanguage[language]) {
-        await addCatalogItem(page, language, item)
+        await addCatalogItem(page, language, item, { fromLibrary: true })
       }
       await page.goto("/")
       await startNewBill(page, language)
       await addCart(page, language, billCartByLanguage[language])
-      await openBillSummary(page)
+      // The summary stays closed: open, it dims the items' pictures.
+      await page.mouse.move(0, 0)
+      await page.waitForTimeout(500)
       await shoot("bill")
     },
   },
   {
     name: "tables",
     async capture(page, language, shoot) {
+      await serveCafeLibrary(page)
       await completeOnboarding(page, language, "pos")
       const tableNames = tableNamesByLanguage[language]
       for (const name of tableNames) {
         await addTable(page, language, name)
       }
       const cartItem = tablesCartItemByLanguage[language]
-      await addCatalogItem(page, language, cartItem)
+      await addCatalogItem(page, language, cartItem, { fromLibrary: true })
       await page.goto("/")
 
       const parkCartOnTable = async (tableName: string) => {
@@ -207,25 +213,29 @@ export const scenarios: ReadonlyArray<ScreenshotScenario> = [
   {
     name: "table-bill",
     async capture(page, language, shoot) {
+      await serveCafeLibrary(page)
       await completeOnboarding(page, language, "pos")
       const tableName = tableNamesByLanguage[language][3]
       await addTable(page, language, tableName)
       for (const item of billCatalogByLanguage[language]) {
-        await addCatalogItem(page, language, item)
+        await addCatalogItem(page, language, item, { fromLibrary: true })
       }
       await page.goto("/")
       await startTableBill(page, language, tableName)
       await addCart(page, language, splitCartByLanguage[language])
-      await openBillSummary(page)
+      // The summary stays closed: open, it dims the items' pictures.
+      await page.mouse.move(0, 0)
+      await page.waitForTimeout(500)
       await shoot("table-bill")
     },
   },
   {
     name: "items",
     async capture(page, language, shoot) {
+      await serveCafeLibrary(page)
       await completeOnboarding(page, language)
       for (const item of billCatalogByLanguage[language]) {
-        await addCatalogItem(page, language, item)
+        await addCatalogItem(page, language, item, { fromLibrary: true })
       }
       await shoot("items")
     },
@@ -233,10 +243,11 @@ export const scenarios: ReadonlyArray<ScreenshotScenario> = [
   {
     name: "split",
     async capture(page, language, shoot) {
+      await serveCafeLibrary(page)
       await completeOnboarding(page, language, "pos")
       const cart = splitCartByLanguage[language]
       for (const item of cart) {
-        await addCatalogItem(page, language, item)
+        await addCatalogItem(page, language, item, { fromLibrary: true })
       }
       await page.goto("/")
       await startNewBill(page, language)
@@ -583,6 +594,7 @@ export const scenarios: ReadonlyArray<ScreenshotScenario> = [
       "accounting-summary",
       "accounting-export",
     ],
+    desktopShots: ["accounting-documents"],
     switchio: true,
     async capture(page, language, shoot) {
       const typeLine = async (amount: string, item: TranslationKey) => {
@@ -643,11 +655,26 @@ export const scenarios: ReadonlyArray<ScreenshotScenario> = [
       await page.waitForTimeout(500)
       await shoot("keypad-lines")
       await pay("cash")
-      await typeLine("235", "taxRatePrompt.generalItem.food")
+      // The rest of the month. The landing's spreadsheet beside the documents
+      // (landing/0025, `landing-accountant.tsx`) sums the same sales.
+      await typeLine("2350", "taxRatePrompt.generalItem.food")
       await pay("iban")
-      await typeLine("89", "taxRatePrompt.generalItem.nonAlcoholicDrinks")
-      await typeLine("165", "taxRatePrompt.generalItem.food")
+      await typeLine("890", "taxRatePrompt.generalItem.nonAlcoholicDrinks")
+      await typeLine("4165", "taxRatePrompt.generalItem.food")
       await pay("iban")
+      await typeLine("3480", "taxRatePrompt.generalItem.food")
+      await typeLine("1260", "taxRatePrompt.generalItem.alcoholicDrinks")
+      await pay("cash")
+      await typeLine("5200", "taxRatePrompt.generalItem.food")
+      await typeLine("1840", "taxRatePrompt.generalItem.alcoholicDrinks")
+      await pay("iban")
+      await typeLine("2890", "taxRatePrompt.generalItem.food")
+      await pay("cash")
+      await typeLine("6450", "taxRatePrompt.generalItem.food")
+      await pay("iban")
+      await typeLine("1975", "taxRatePrompt.generalItem.food")
+      await typeLine("640", "taxRatePrompt.generalItem.nonAlcoholicDrinks")
+      await pay("cash")
 
       await page.goto("/accounting")
       const openExport = page.getByRole("button", {
