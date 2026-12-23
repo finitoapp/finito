@@ -53,6 +53,7 @@ export const helpSlugs = [
   "uctenka-do-mobilu",
   "cislovani-dokladu",
   "vice-podniku",
+  "vice-cinnosti",
   "ai-asistent",
 ] as const
 

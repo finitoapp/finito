@@ -7,8 +7,8 @@ const en = appLabels("en")
 /** The accountant's documents of a month: seen in Accounting, exported as CSV. */
 export const podkladyProUcetni: HelpGuide = {
   category: "reports",
-  updated: "2026-12-22",
-  related: ["doklady", "statistiky", "cislovani-dokladu"],
+  updated: "2026-12-23",
+  related: ["doklady", "statistiky", "cislovani-dokladu", "vice-cinnosti"],
   content: {
     cs: {
       title: "Podklady pro účetní",
@@ -150,6 +150,11 @@ export const podkladyProUcetni: HelpGuide = {
                 {
                   question: "Tlačítko pro export nevidím. Proč?",
                   answer: `Export pro účetní je jen pro podnik v Česku. Zemi nastavíte v ${cs("nav.settings")} › ${cs("settings.business.title")}.`,
+                },
+                {
+                  question: "Jde tržby rozdělit třeba na kavárnu a obchod?",
+                  answer:
+                    "Ano, podle činností. Je to zatím experimentální funkce. Postup je v návodu [Kavárna a obchod pod jedním IČO](vice-cinnosti).",
                 },
                 {
                   question: "Posílá se export účetní sám?",
@@ -309,6 +314,12 @@ export const podkladyProUcetni: HelpGuide = {
                   answer: `Export pre účtovníka je len pre podnik v Česku. Krajinu nastavíte v ${sk("nav.settings")} › ${sk("settings.business.title")}.`,
                 },
                 {
+                  question:
+                    "Dajú sa tržby rozdeliť napríklad na kaviareň a obchod?",
+                  answer:
+                    "Áno, podľa činností. Je to zatiaľ experimentálna funkcia. Postup je v návode [Kaviareň a obchod pod jedným IČO](vice-cinnosti).",
+                },
+                {
                   question: "Posiela sa export účtovníkovi sám?",
                   answer:
                     "Nie. Každý mesiac ho vytvoríte a pošlete ručne. Môžete ho vytvoriť, koľkokrát chcete, nič sa tým nemení.",
@@ -465,6 +476,12 @@ export const podkladyProUcetni: HelpGuide = {
                 {
                   question: "I cannot see the export button. Why?",
                   answer: `The export for the accountant is for businesses in Czechia only. Set the country in ${en("nav.settings")} › ${en("settings.business.title")}.`,
+                },
+                {
+                  question:
+                    "Can takings be split, say between a café and a shop?",
+                  answer:
+                    "Yes, by business activity. It is still an experimental feature. The steps are in [A café and a shop in one business](vice-cinnosti).",
                 },
                 {
                   question: "Is the export sent to my accountant by itself?",

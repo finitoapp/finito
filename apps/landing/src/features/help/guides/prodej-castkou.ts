@@ -13,7 +13,7 @@ const enText = appTexts("en")
  */
 export const prodejCastkou: HelpGuide = {
   category: "selling",
-  updated: "2026-12-22",
+  updated: "2026-12-23",
   related: ["prodej-na-ucty", "polozky-a-dph", "doklady"],
   content: {
     cs: {
@@ -162,6 +162,7 @@ export const prodejCastkou: HelpGuide = {
                 `Vlastní dlaždice je zároveň položka v katalogu, které se cena zadává při prodeji. Najdete ji v ${cs("nav.settings")} › ${cs("settings.salesGroup")} › ${cs("catalog.items.title")} a můžete ji prodat i na účet.`,
                 `Smazáním dlaždice se smaže i její položka. ${cs("settings.keypadTiles.reset")} v menu naopak vrátí původní dlaždice a vaše položky nechá v katalogu.`,
                 "Změna platí pro nové prodeje. Vystavené doklady se nemění.",
+                "Rozdělujete tržby třeba na kavárnu a obchod? Dlaždici určíte i činnost, viz [Kavárna a obchod pod jedním IČO](vice-cinnosti).",
               ],
             },
           ],
@@ -395,6 +396,7 @@ export const prodejCastkou: HelpGuide = {
                 `Vlastná dlaždica je zároveň položka v katalógu, ktorej sa cena zadáva pri predaji. Nájdete ju v ${sk("nav.settings")} › ${sk("settings.salesGroup")} › ${sk("catalog.items.title")} a môžete ju predať aj na účet.`,
                 `Zmazaním dlaždice sa zmaže aj jej položka. ${sk("settings.keypadTiles.reset")} v menu naopak vráti pôvodné dlaždice a vaše položky nechá v katalógu.`,
                 "Zmena platí pre nové predaje. Vystavené doklady sa nemenia.",
+                "Rozdeľujete tržby napríklad na kaviareň a obchod? Dlaždici určíte aj činnosť, pozri [Kaviareň a obchod pod jedným IČO](vice-cinnosti).",
               ],
             },
           ],
@@ -627,6 +629,7 @@ export const prodejCastkou: HelpGuide = {
                 `A tile of your own is also a catalog item whose price is typed at the sale. You find it in ${en("nav.settings")} › ${en("settings.salesGroup")} › ${en("catalog.items.title")} and can sell it on a bill as well.`,
                 `Deleting a tile deletes its item too. ${en("settings.keypadTiles.reset")} in the menu brings the original tiles back instead and leaves your items in the catalog.`,
                 "A change applies to new sales. Documents already issued stay as they are.",
+                "Splitting your takings, say between a café and a shop? A tile can have a business activity too, see [A café and a shop in one business](vice-cinnosti).",
               ],
             },
           ],
