@@ -53,11 +53,6 @@
   animation: landing-receipt-print 1.8s steps(24);
 }
 
-/* On a page that scrolls to it, the paper waits in the printer until then. */
-.landing-reveal:not(.is-visible) .landing-receipt-print {
-  animation-play-state: paused;
-}
-
 @keyframes landing-receipt-print {
   from {
     transform: translateY(-100%);

@@ -4,9 +4,11 @@ import { useIntersectionObserver } from "@payky/web-shared/use-intersection-obse
 import { useRouter } from "next/navigation"
 import {
   type ComponentProps,
+  Fragment,
   type PointerEvent,
   type ReactNode,
   useEffect,
+  useRef,
   useState,
 } from "react"
 import { cn } from "@/lib/utils.ts"
@@ -53,6 +55,64 @@ export function Reveal({
       className={cn("landing-reveal", visible && "is-visible", className)}
     >
       {children}
+    </div>
+  )
+}
+
+/** A scene's run: a new key draws the scene anew, at its first frame. */
+interface SceneRun {
+  readonly key: number
+  readonly playing: boolean
+}
+
+/** How much of a scene is in view when it starts. */
+const scenePlaysFrom = 0.4
+
+/** The run after the scene moved to `entry` in the window. */
+export function nextSceneRun(
+  run: SceneRun,
+  entry: Pick<IntersectionObserverEntry, "intersectionRatio" | "isIntersecting">
+): SceneRun {
+  if (entry.intersectionRatio >= scenePlaysFrom) {
+    return run.playing ? run : { ...run, playing: true }
+  }
+  return run.playing && !entry.isIntersecting
+    ? { key: run.key + 1, playing: false }
+    : run
+}
+
+/**
+ * Plays the animations inside (landing-scenes.css) while they can be watched:
+ * from when a good part of the scene is in view until all of it has left, and
+ * from the start again on the next visit. A `Reveal` starts at the first
+ * pixel, too early for a scene that ends.
+ */
+export function Scene({
+  children,
+  className,
+}: {
+  readonly children: ReactNode
+  readonly className?: string
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [run, setRun] = useState<SceneRun>({ key: 0, playing: false })
+  useEffect(() => {
+    if (ref.current === null) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry !== undefined) setRun((run) => nextSceneRun(run, entry))
+      },
+      { threshold: [0, scenePlaysFrom] }
+    )
+    observer.observe(ref.current)
+    return () => observer.disconnect()
+  }, [])
+  return (
+    <div
+      ref={ref}
+      className={cn("landing-scene", run.playing && "is-playing", className)}
+    >
+      <Fragment key={run.key}>{children}</Fragment>
     </div>
   )
 }

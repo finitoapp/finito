@@ -1,5 +1,7 @@
 "use client"
 
+import "@/features/landing/landing-scenes.css"
+
 import { useHash, useMediaQuery } from "@dedalik/use-react"
 import {
   CalculatorIcon,
@@ -8,6 +10,7 @@ import {
   UtensilsCrossedIcon,
 } from "lucide-react"
 import {
+  type CSSProperties,
   createContext,
   type RefObject,
   useContext,
@@ -24,7 +27,10 @@ import {
 } from "@/components/ui/tabs.tsx"
 import type { LandingCopy } from "@/core/landing-copy.ts"
 import { Reveal } from "@/features/landing/landing-effects.tsx"
-import type { MockupScreen } from "@/features/landing/landing-mockups.ts"
+import type {
+  MockupScreen,
+  MockupTap,
+} from "@/features/landing/landing-mockups.ts"
 import { Glow } from "@/features/landing/landing-parts.tsx"
 import { cn } from "@/lib/utils.ts"
 
@@ -39,6 +45,12 @@ export interface FeatureStoryPhone {
   readonly height: number
   /** Where the paid screen's check sits, in percent of the mockup. */
   readonly paidCheck: { readonly top: number; readonly width: number }
+  /** The payment screen's QR card, which a scan line sweeps. */
+  readonly qrCard: CSSProperties
+  /** Where a finger taps on each screen, in percent of the mockup. */
+  readonly taps: Partial<
+    Readonly<Record<MockupScreen, ReadonlyArray<MockupTap>>>
+  >
 }
 
 interface Story {
@@ -215,6 +227,27 @@ function PhoneScreen({
         className="w-full drop-shadow-2xl"
         loading="lazy"
       />
+      {screen === "payment" ? (
+        <div
+          aria-hidden="true"
+          className="landing-scan absolute"
+          style={phone.qrCard}
+        />
+      ) : null}
+      {phone.taps[screen]?.map(({ left, top }, index) => (
+        <span
+          // biome-ignore lint/suspicious/noArrayIndexKey: a fixed order, a place tapped twice
+          key={index}
+          aria-hidden="true"
+          className="landing-fingertip landing-tap"
+          style={{
+            left: `${left}%`,
+            top: `${top}%`,
+            // Once the screen is in, one tap after another.
+            animationDelay: `${0.7 + index * 0.8}s`,
+          }}
+        />
+      ))}
       {/* Ripples off the check of the paid screen, the same in every language. */}
       {screen === "paid" ? (
         <div

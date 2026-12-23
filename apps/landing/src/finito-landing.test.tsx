@@ -192,6 +192,23 @@ describe("Finito's landing", () => {
     expect(renderLandingDocument("sk")).not.toContain('id="accountant"')
   })
 
+  test("acts out the scan, the export and the card on its home page, held until in view", () => {
+    for (const [language, scenes] of [
+      ["cs", ["landing-scan-page", "landing-export-file", "landing-card-hand"]],
+      ["en", ["landing-scan-page", "landing-export-file", "landing-card-hand"]],
+      ["sk", ["landing-card-hand"]],
+    ] as const) {
+      const body = renderLandingDocument(language).split("<body>")[1] ?? ""
+      const drawn = body.split('class="landing-scene').slice(1)
+
+      expect(drawn).toHaveLength(scenes.length)
+      for (const [index, scene] of scenes.entries()) {
+        expect(drawn[index]).toContain(scene)
+      }
+      expect(body).toContain("landing-tap")
+    }
+  })
+
   test("sends visitors to the app on app.finito.fit", () => {
     const html = renderLandingDocument("sk")
 
