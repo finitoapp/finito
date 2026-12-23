@@ -621,7 +621,9 @@ export const ibanTransactionsByBankReferenceQuery = cacheQuery(
             .$castTo<0 | 1>()
             .as("isClaimed"),
         ])
-        .where("accountTransaction.accountId", "=", accountId)
+        // Unary `+` keeps SQLite on `accountTransactionIban_bankReference`
+        // rather than the account's whole history.
+        .where(kyselySql`+"accountTransaction"."accountId"`, "=", accountId)
         .where("accountTransaction.isDeleted", "is not", sqliteTrue)
         .where("accountTransactionIban.isDeleted", "is not", sqliteTrue)
         .where("accountTransactionIban.bankReference", "in", bankReferences)

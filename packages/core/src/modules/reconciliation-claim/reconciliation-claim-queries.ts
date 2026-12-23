@@ -1,5 +1,5 @@
 import { DateIso, type KyselyNotNull, sqliteTrue } from "@evolu/common"
-import { type ExpressionBuilder, type Kysely, sql } from "kysely"
+import { type ExpressionBuilder, type Kysely, type SqlBool, sql } from "kysely"
 
 import { type AppDb, createQuery } from "../../evolu/schema.ts"
 import type {
@@ -166,7 +166,11 @@ const selectIbanReconciliationCandidates = (
     )
     .innerJoin("paymentIban", (join) =>
       join
-        .onRef("paymentIban.accountId", "=", "accountTransaction.accountId")
+        // Unary `+` keeps SQLite on the transaction's id and its symbol
+        // rather than either side's whole account.
+        .on(
+          sql<SqlBool>`+"paymentIban"."accountId" = +"accountTransaction"."accountId"`
+        )
         .onRef(
           "paymentIban.variableSymbol",
           "=",
@@ -500,10 +504,10 @@ export const cashuReconciliationCandidateByAccountTransactionIdQuery =
         )
         .innerJoin("paymentCashu", (join) =>
           join
-            .onRef(
-              "paymentCashu.accountId",
-              "=",
-              "accountTransaction.accountId"
+            // Unary `+` keeps SQLite on the transaction's id and the quote
+            // rather than either side's whole account.
+            .on(
+              sql<SqlBool>`+"paymentCashu"."accountId" = +"accountTransaction"."accountId"`
             )
             .on((eb) =>
               eb.or([
@@ -587,7 +591,9 @@ export const manualPairingCandidatesQuery = cacheQuery(
           "paymentNumber.date as paymentNumberDate",
         ])
         .where("payment.isDeleted", "is not", sqliteTrue)
-        .where("payment.canceledAt", "is", null)
+        // Unary `+` keeps SQLite on the window of `payment_createdAt`: nearly
+        // every payment is not canceled.
+        .where(sql`+"payment"."canceledAt"`, "is", null)
         .where("payment.amount", "is not", null)
         .where("payment.currency", "=", currency)
         .where(

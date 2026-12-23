@@ -107,6 +107,9 @@ export const lastCardSwitchioClosurePerDeviceQuery = createQuery((db) =>
             .select("newer.id")
             .whereRef("newer.deviceId", "=", "cardSwitchioClosure.deviceId")
             .where("newer.isDeleted", "is not", sqliteTrue)
+            // Implied by the `or` below, which alone would compare every
+            // closure of the device with every other.
+            .whereRef("newer.closedAt", ">=", "cardSwitchioClosure.closedAt")
             .where((eb) =>
               eb.or([
                 eb(

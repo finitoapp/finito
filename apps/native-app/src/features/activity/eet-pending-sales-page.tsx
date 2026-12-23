@@ -12,7 +12,7 @@ import {
   unconfirmedEetSalesQuery,
 } from "@payky/core/modules/eet/eet-queries"
 import { getEetSaleOverdueAt } from "@payky/core/modules/eet/eet-utils"
-import { latestPaymentsAmongQuery } from "@payky/core/modules/payment/payment-queries"
+import { paymentsOfSalesQuery } from "@payky/core/modules/payment/payment-queries"
 import { Integer } from "@payky/core/modules/shared/schema"
 import { parseISO } from "date-fns"
 import { type ReactNode, Suspense, useState } from "react"
@@ -115,9 +115,7 @@ function PendingSales() {
   const entries = eetPendingEntries({ sales, reversals, now })
   const paymentIds = [...new Set(entries.map((entry) => entry.row.paymentId))]
   // The bill and table each row's payment paid, for its title.
-  const { data: payments } = useEvoluQuery(
-    latestPaymentsAmongQuery(paymentIds, paymentIds.length)
-  )
+  const { data: payments } = useEvoluQuery(paymentsOfSalesQuery(paymentIds, []))
   const paymentById = new Map(payments.map((payment) => [payment.id, payment]))
   const [filter, setFilter] = useState<EetPendingFilter>("all")
   const counts = countEetPending(entries)

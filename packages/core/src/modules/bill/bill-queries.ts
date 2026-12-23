@@ -173,7 +173,9 @@ export const openBillsByTableIdQuery = cacheQuery((tableId: TableId) =>
     db
       .selectFrom("bill")
       .select(["id"])
-      .where("tableId", "=", tableId)
+      // `+` keeps SQLite on the open bills (`bill_canceledAt_closedAt`)
+      // rather than every bill the table ever had.
+      .where(kyselySql<SqlBool>`+"tableId" = ${tableId}`)
       .where("canceledAt", "is", null)
       .where("closedAt", "is", null)
       .where("isDeleted", "is not", sqliteTrue)

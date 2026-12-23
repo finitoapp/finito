@@ -210,6 +210,9 @@ export const eetAttempt = {
 export const eetIndexes = ((create) => [
   create("eetSale_paymentId").on("eetSale").column("paymentId"),
   create("eetSale_deviceId").on("eetSale").column("deviceId"),
+  create("eetSale_billId").on("eetSale").column("billId"),
+  // The latest change, read after every write (`eetCreationTriggerQuery`).
+  create("eetSale_updatedAt").on("eetSale").column("updatedAt"),
   // What still waits, newest first, without walking the confirmed history
   // (eet/0029).
   create("eetSale_confirmedAt_saleAt")
