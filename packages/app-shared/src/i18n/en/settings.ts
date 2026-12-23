@@ -527,8 +527,6 @@ export const enSettings = {
     "On a computer or another phone, open {address} and put the certificate there with its password. The page shows a QR code: scan it with this phone.",
   "settings.eet.transfer.restart": "Start over",
   "settings.eet.transfer.scan": "Scan QR code",
-  "settings.eet.transfer.scanInstructions":
-    "Point the camera at the QR code on the other device's screen.",
   "settings.eet.transfer.waiting": "Waiting for the certificate",
   "settings.eet.environment.description": "Where {appName} sends sales.",
   "settings.eet.environment.playground.description":

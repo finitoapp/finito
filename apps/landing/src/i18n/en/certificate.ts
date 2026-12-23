@@ -42,7 +42,7 @@ export const enCertificate = {
     "The certificate is not valid yet. Check this device's date and time.",
 
   "landing.certificate.qr.title": "Scan the QR code in the app",
-  "landing.certificate.qr.body": `On your phone or terminal open Settings → EET → ${enSettings["settings.eet.certificateScreen.title"]}, choose “${enSettings["settings.eet.certificateScreen.otherDevice"]}” and tap “${enSettings["settings.eet.transfer.scan"]}”.`,
+  "landing.certificate.qr.body": `On your phone or terminal open Settings → EET → ${enSettings["settings.eet.certificateScreen.title"]}, choose “${enSettings["settings.eet.certificateScreen.otherDevice"]}” and point the camera at the code.`,
   "landing.certificate.qr.waiting": "Choose and check the certificate first.",
   "landing.certificate.qr.expired": "The QR code has expired.",
   "landing.certificate.qr.renew": "Show a new QR code",

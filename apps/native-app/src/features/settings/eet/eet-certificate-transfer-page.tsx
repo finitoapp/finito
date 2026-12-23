@@ -24,7 +24,6 @@ import { useAtomValue } from "jotai"
 import CircleX from "lucide-react-native/icons/circle-x"
 import Clock from "lucide-react-native/icons/clock"
 import RotateCcw from "lucide-react-native/icons/rotate-ccw"
-import ScanLine from "lucide-react-native/icons/scan-line"
 import { useEffect, useRef, useState } from "react"
 import { ActivityIndicator } from "react-native"
 import { Text, useTheme, XStack, YStack } from "tamagui"
@@ -83,7 +82,6 @@ const failureKeys = {
 } satisfies Record<FailureReason, TranslationKey>
 
 type View =
-  | { readonly phase: "instructions" }
   | { readonly phase: "scan"; readonly error: TranslationKey | null }
   | { readonly phase: "connecting" }
   | { readonly phase: "code"; readonly code: string }
@@ -91,23 +89,25 @@ type View =
   | { readonly phase: "review"; readonly certificate: EetCertificateFile }
   | { readonly phase: "failed"; readonly message: TranslationKey }
 
+const scanning: View = { phase: "scan", error: null }
+
 /**
  * `/settings/eet/certificate/other-device` (eet/0016): the landing page at
  * `certificatePageAddress` reads the file downloaded on a computer or
- * another phone and shows a `payky:eet-cert` QR; this phone scans it, shows
- * the code the merchant types there, and receives the file and its
- * password encrypted between two throwaway keys. The other device never
- * gets the account. The certificate is read again here and shown before it
- * is stored, as one picked on this device is; nothing received is kept
- * beyond this screen's state. Every failure is one block with its reason
- * and the way to start over. Leaving the screen or switching account
- * cancels the session.
+ * another phone and shows a `payky:eet-cert` QR; this phone opens on the
+ * camera, under what to do there first, scans the QR, shows the code the
+ * merchant types there, and receives the file and its password encrypted
+ * between two throwaway keys. The other device never gets the account. The
+ * certificate is read again here and shown before it is stored, as one
+ * picked on this device is; nothing received is kept beyond this screen's
+ * state. Every failure is one block with its reason and the way to start
+ * over. Leaving the screen or switching account cancels the session.
  */
 export function EetCertificateTransferPage() {
   const { t } = useTranslation()
   const theme = useTheme()
   const accountVersion = useAtomValue(evoluCounterAtom)
-  const [view, setView] = useState<View>({ phase: "instructions" })
+  const [view, setView] = useState<View>(scanning)
   const cancelRef = useRef<(() => void) | null>(null)
   useScreenWakeLock(view.phase === "connecting" || view.phase === "code")
   const title = t("settings.eet.certificateScreen.otherDevice")
@@ -169,7 +169,7 @@ export function EetCertificateTransferPage() {
   const cancelSession = () => {
     cancelRef.current?.()
     cancelRef.current = null
-    setView({ phase: "instructions" })
+    setView(scanning)
   }
 
   if (view.phase === "review") {
@@ -183,15 +183,7 @@ export function EetCertificateTransferPage() {
   }
 
   const footer =
-    view.phase === "instructions" ? (
-      <Button
-        size="lg"
-        w="100%"
-        iconStart={ScanLine}
-        label={t("settings.eet.transfer.scan")}
-        onPress={() => setView({ phase: "scan", error: null })}
-      />
-    ) : view.phase === "failed" || view.phase === "reading" ? null : (
+    view.phase === "connecting" || view.phase === "code" ? (
       <Button
         size="lg"
         w="100%"
@@ -199,7 +191,7 @@ export function EetCertificateTransferPage() {
         label={t("accountTransfer.cancel")}
         onPress={cancelSession}
       />
-    )
+    ) : null
 
   return (
     <Screen
@@ -213,24 +205,14 @@ export function EetCertificateTransferPage() {
     >
       <FadeHeader title={title} />
 
-      {view.phase === "instructions" ? (
-        <PortalText
-          muted
-          text={t("settings.eet.transfer.description", {
-            address: strong(certificatePageAddress),
-          })}
-        />
-      ) : null}
-
       {view.phase === "scan" ? (
         <>
-          <Text
-            fontSize={fontSize.sm}
-            lineHeight={fontSize.sm}
-            color="muted-foreground"
-          >
-            {t("settings.eet.transfer.scanInstructions")}
-          </Text>
+          <PortalText
+            muted
+            text={t("settings.eet.transfer.description", {
+              address: strong(certificatePageAddress),
+            })}
+          />
           <ScanCodeScanner types={QR_SCAN_TYPES} onScan={onScan} />
           {view.error === null ? null : (
             <Text
@@ -299,7 +281,7 @@ export function EetCertificateTransferPage() {
               size="sm"
               iconStart={RotateCcw}
               label={t("settings.eet.transfer.restart")}
-              onPress={() => setView({ phase: "instructions" })}
+              onPress={() => setView(scanning)}
             />
           </AlertAction>
         </Alert>

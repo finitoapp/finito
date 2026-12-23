@@ -34,6 +34,7 @@ import {
   openHome,
   openPaymentMethods,
   openSettings,
+  pointCameraAtQrCode,
   refundConfirmButton,
   scrollTo,
   setBankAccount,
@@ -469,6 +470,7 @@ export const scenarios: ReadonlyArray<ScreenshotScenario> = [
       const reporting = page.getByRole("switch", {
         name: translate(language, "settings.eet.enabled.label"),
       })
+      await pointCameraAtQrCode(page)
       await completeOnboarding(page, language)
       // EET reports only what gets a document (eet/0019): documents are on.
       await page.goto("/e2e/setUpDocuments?switchOn=true&documentPolicy=always")
@@ -493,7 +495,7 @@ export const scenarios: ReadonlyArray<ScreenshotScenario> = [
 
       // How a payment terminal, which has no file to pick, gets it (eet/0016).
       await button("settings.eet.certificateScreen.otherDevice").click()
-      await button("settings.eet.transfer.scan").waitFor()
+      await button("scanner.torch.on").waitFor()
       await page.mouse.move(0, 0)
       await page.waitForTimeout(300)
       await shoot("eet-transfer")

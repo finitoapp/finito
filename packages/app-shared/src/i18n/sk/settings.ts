@@ -532,8 +532,6 @@ export const skSettings = {
     "Na počítači alebo inom telefóne otvorte {address} a vložte tam certifikát s heslom. Stránka ukáže QR kód: naskenujte ho týmto telefónom.",
   "settings.eet.transfer.restart": "Začať znova",
   "settings.eet.transfer.scan": "Naskenovať QR kód",
-  "settings.eet.transfer.scanInstructions":
-    "Namierte fotoaparát na QR kód na obrazovke druhého zariadenia.",
   "settings.eet.transfer.waiting": "Čakáme na certifikát",
   "settings.eet.environment.description": "Kam {appName} tržby odosiela.",
   "settings.eet.environment.playground.description":

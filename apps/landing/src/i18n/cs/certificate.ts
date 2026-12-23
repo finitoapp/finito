@@ -43,7 +43,7 @@ export const csCertificate = {
     "Certifikát ještě neplatí. Zkontrolujte datum a čas na tomto zařízení.",
 
   "landing.certificate.qr.title": "Naskenujte QR kód v aplikaci",
-  "landing.certificate.qr.body": `Na telefonu nebo terminálu otevřete Nastavení → EET → ${csSettings["settings.eet.certificateScreen.title"]}, zvolte „${csSettings["settings.eet.certificateScreen.otherDevice"]}“ a klepněte na „${csSettings["settings.eet.transfer.scan"]}“.`,
+  "landing.certificate.qr.body": `Na telefonu nebo terminálu otevřete Nastavení → EET → ${csSettings["settings.eet.certificateScreen.title"]}, zvolte „${csSettings["settings.eet.certificateScreen.otherDevice"]}“ a namiřte fotoaparát na kód.`,
   "landing.certificate.qr.waiting": "Nejdřív vyberte a ověřte certifikát.",
   "landing.certificate.qr.expired": "Platnost QR kódu vypršela.",
   "landing.certificate.qr.renew": "Ukázat nový QR kód",

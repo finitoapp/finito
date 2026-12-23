@@ -584,8 +584,6 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
     "Trên máy tính hoặc điện thoại khác, mở {address} và đưa chứng thư cùng mật khẩu vào đó. Trang sẽ hiện mã QR: hãy quét bằng điện thoại này.",
   "settings.eet.transfer.restart": "Bắt đầu lại",
   "settings.eet.transfer.scan": "Quét mã QR",
-  "settings.eet.transfer.scanInstructions":
-    "Hướng camera vào mã QR trên màn hình thiết bị kia.",
   "settings.eet.transfer.waiting": "Đang chờ chứng thư",
   "settings.eet.environment.description": "Nơi {appName} gửi doanh thu.",
   "settings.eet.environment.playground.description":

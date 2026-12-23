@@ -3,16 +3,29 @@ import { scanPermissionView, shouldAcceptScan } from "./scan-state.ts"
 
 describe("scanPermissionView", () => {
   test("maps every permission state", () => {
-    expect(scanPermissionView(null)).toBe("checking")
-    expect(scanPermissionView({ granted: true, canAskAgain: true })).toBe(
-      "granted"
-    )
-    expect(scanPermissionView({ granted: false, canAskAgain: true })).toBe(
+    const denied = { granted: false, status: "denied" }
+    expect(scanPermissionView(null, false)).toBe("checking")
+    expect(
+      scanPermissionView(
+        { granted: true, canAskAgain: true, status: "granted" },
+        false
+      )
+    ).toBe("granted")
+    expect(scanPermissionView({ ...denied, canAskAgain: true }, false)).toBe(
       "request"
     )
-    expect(scanPermissionView({ granted: false, canAskAgain: false })).toBe(
+    expect(scanPermissionView({ ...denied, canAskAgain: false }, false)).toBe(
       "open-settings"
     )
+  })
+  test("asks by itself once, while nothing was decided yet", () => {
+    const undecided = {
+      granted: false,
+      canAskAgain: true,
+      status: "undetermined",
+    }
+    expect(scanPermissionView(undecided, false)).toBe("ask")
+    expect(scanPermissionView(undecided, true)).toBe("request")
   })
 })
 

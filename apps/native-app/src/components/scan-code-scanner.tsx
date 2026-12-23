@@ -6,6 +6,7 @@ import { Text, View, YStack } from "tamagui"
 import { useTranslation } from "../hooks/use-translation.ts"
 import { hapticConfirm } from "../platform/haptics.ts"
 import { scanPermissionView, shouldAcceptScan } from "../platform/scan-state.ts"
+import { shape } from "../theme/tokens.ts"
 import { Button } from "./ui/button.tsx"
 
 /** The retail symbologies web scans, plus QR for custom labels. */
@@ -29,7 +30,8 @@ const DEFAULT_REPEAT_DELAY_MS = 2000
  * Camera scanner. The scanned string is untrusted input: `onScan` must
  * validate it. Runs only while the screen is focused and the app is in the
  * foreground, ignores the same value within `repeatDelayMs` and everything
- * while a previous `onScan` is still running.
+ * while a previous `onScan` is still running. Asks for the camera by itself
+ * the first time; only a denial is shown, with the way to change it.
  */
 export function ScanCodeScanner({
   onScan,
@@ -45,6 +47,7 @@ export function ScanCodeScanner({
 }) {
   const { t } = useTranslation()
   const [permission, requestPermission] = useCameraPermissions()
+  const [asked, setAsked] = useState(false)
   const focused = useIsFocused()
   const [foreground, setForeground] = useState(
     AppState.currentState === "active"
@@ -61,6 +64,12 @@ export function ScanCodeScanner({
     )
     return () => sub.remove()
   }, [])
+
+  const view = scanPermissionView(permission, asked)
+  useEffect(() => {
+    if (view !== "ask") return
+    void requestPermission().finally(() => setAsked(true))
+  }, [view, requestPermission])
 
   const active = focused && foreground
 
@@ -82,8 +91,7 @@ export function ScanCodeScanner({
     [onScan, repeatDelayMs, paused]
   )
 
-  const view = scanPermissionView(permission)
-  if (view === "checking") return null
+  if (view === "checking" || view === "ask") return null
   if (view !== "granted") {
     return (
       <YStack gap="3" p="4">
@@ -128,7 +136,15 @@ export function ScanCodeScanner({
         />
       ) : null}
       {active && ready ? (
-        <View position="absolute" b="2" r="2">
+        // The kit's fills are translucent: on the screen's own ground the
+        // label reads over whatever the camera sees.
+        <View
+          position="absolute"
+          b="2"
+          r="2"
+          bg="background"
+          rounded={shape.control}
+        >
           <Button
             size="lg"
             variant="outline"
