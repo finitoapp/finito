@@ -140,7 +140,7 @@ export const enLanding = {
   "landing.eet.handles.refund.title": "Refunds as negative sales",
   "landing.eet.handles.title": "{appName} sends the records for you",
   "landing.eet.hero.body":
-    "From 1 January 2027, {appName} sends every payment it receives to EET on its own. It costs nothing, and neither does the cash register certificate from the Financial Administration.",
+    "From 1 January 2027, {appName} sends every payment with a document to EET on its own. It costs nothing, and neither does the cash register certificate from the Financial Administration.",
   "landing.eet.hero.connect": "How to connect to EET",
   "landing.eet.hero.eyebrow": "{appName} is ready for Czech EET 2.0",
   "landing.eet.hero.note":
@@ -200,7 +200,7 @@ export const enLanding = {
   "landing.eet.setup.dis.title": "Get the certificate and unit number",
   "landing.eet.setup.eyebrow": "Setting up {appName}",
   "landing.eet.setup.on.body":
-    "From then on, {appName} sends every payment it receives as a sale: cash, QR payments and bitcoin.",
+    "From then on, {appName} sends every payment with a document as a sale: cash, QR payments and bitcoin.",
   "landing.eet.setup.on.title": "Turn recording on",
   "landing.eet.setup.sandbox.body":
     "You can get your own certificate only from 1 November 2026. In the sandbox, use one of the Financial Administration's official test certificates instead and go through recording as a dry run.",
@@ -238,7 +238,7 @@ export const enLanding = {
     "We're just starting out and learning. In time we'll need to charge for premium features, and we'd like to reward those who start using {appName} with us now and help us shape it for merchants.\n\nCard payments are optional, and we keep a small part of their fee.",
   "landing.faq.catch.question": "Is it really free? How do you keep going?",
   "landing.faq.eet.answer":
-    "Yes. Turn EET on in the settings, add your certificate, and every received payment is reported as a sale — including cash and tips. When the network is down, the app keeps retrying on its own.",
+    "Yes. Turn EET and documents on in the settings, add your certificate, and every payment with a document is reported as a sale — including cash and tips. When the network is down, the app keeps retrying on its own.",
   "landing.faq.eet.question":
     "Does {appName} support the Czech EET 2.0 system?",
   "landing.faq.money.answer":

@@ -65,7 +65,7 @@ landing.eet.handles.title
 Evidenciu za vás odosiela Finito
 
 landing.eet.hero.body
-Od 1. januára 2027 Finito každú prijatú platbu odošle do EET samo. Nestojí to nič, rovnako ako pokladničný certifikát od finančnej správy.
+Od 1. januára 2027 Finito každú platbu s dokladom odošle do EET samo. Nestojí to nič, rovnako ako pokladničný certifikát od finančnej správy.
 
 landing.eet.hero.eyebrow
 Finito je pripravené na české EET 2.0
@@ -89,7 +89,7 @@ landing.eet.setup.eyebrow
 Nastavenie v aplikácii Finito
 
 landing.eet.setup.on.body
-Odvtedy Finito každú prijatú platbu odošle ako tržbu – hotovosť, QR platbu aj bitcoin.
+Odvtedy Finito každú platbu s dokladom odošle ako tržbu – hotovosť, QR platbu aj bitcoin.
 
 landing.eet.setup.tip.body
 Prepitné, ktoré patrí podniku, je súčasťou tržby. Keď patrí zamestnancom, Finito ho do tržby nezapočíta.

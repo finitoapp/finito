@@ -65,7 +65,7 @@ landing.eet.handles.title
 O odesílání tržeb se postará Finito
 
 landing.eet.hero.body
-Od 1. ledna 2027 Finito každou přijatou platbu odešle do EET samo. Nestojí to nic, stejně jako pokladní certifikát od finanční správy.
+Od 1. ledna 2027 Finito každou platbu s dokladem odešle do EET samo. Nestojí to nic, stejně jako pokladní certifikát od finanční správy.
 
 landing.eet.hero.eyebrow
 Finito je na EET 2.0 připravené
@@ -89,7 +89,7 @@ landing.eet.setup.eyebrow
 Nastavení v aplikaci Finito
 
 landing.eet.setup.on.body
-Od té chvíle Finito odešle jako tržbu každou přijatou platbu – v hotovosti, QR kódem i v bitcoinu.
+Od té chvíle Finito odešle jako tržbu každou platbu s dokladem – v hotovosti, QR kódem i v bitcoinu.
 
 landing.eet.setup.tip.body
 Spropitné, které patří podniku, se počítá do tržby. Pokud patří zaměstnancům, Finito ho do tržby nezapočítá.

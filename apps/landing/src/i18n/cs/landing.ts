@@ -143,7 +143,7 @@ export const csLanding = {
   "landing.eet.handles.refund.title": "Vrácení peněz jako záporná tržba",
   "landing.eet.handles.title": "O odesílání tržeb se postará {appName}",
   "landing.eet.hero.body":
-    "Od 1. ledna 2027 {appName} každou přijatou platbu odešle do EET samo. Nestojí to nic, stejně jako pokladní certifikát od finanční správy.",
+    "Od 1. ledna 2027 {appName} každou platbu s dokladem odešle do EET samo. Nestojí to nic, stejně jako pokladní certifikát od finanční správy.",
   "landing.eet.hero.connect": "Jak propojit s EET",
   "landing.eet.hero.eyebrow": "{appName} je na EET 2.0 připravené",
   "landing.eet.hero.note":
@@ -201,7 +201,7 @@ export const csLanding = {
   "landing.eet.setup.dis.title": "Získejte certifikát a číslo jednotky",
   "landing.eet.setup.eyebrow": "Nastavení v aplikaci {appName}",
   "landing.eet.setup.on.body":
-    "Od té chvíle {appName} odešle jako tržbu každou přijatou platbu – v hotovosti, QR kódem i v bitcoinu.",
+    "Od té chvíle {appName} odešle jako tržbu každou platbu s dokladem – v hotovosti, QR kódem i v bitcoinu.",
   "landing.eet.setup.on.title": "Zapněte evidenci",
   "landing.eet.setup.sandbox.body":
     "Vlastní certifikát získáte až od 1. listopadu 2026. V sandboxu místo něj použijete oficiální testovací certifikát finanční správy a celou evidenci si vyzkoušíte nanečisto.",
@@ -239,7 +239,7 @@ export const csLanding = {
     "Teprve začínáme a učíme se za pochodu. Časem zavedeme poplatky za prémiové funkce — a chceme zvýhodnit ty, kdo s námi půjdou od začátku a pomůžou nám aplikaci vyladit pro potřeby obchodníků.\n\nPlacení kartou je volitelné a z poplatku za něj si bereme malý podíl.",
   "landing.faq.catch.question": "Opravdu je to zdarma? Z čeho se budete živit?",
   "landing.faq.eet.answer":
-    "Ano. V nastavení zapnete EET, nahrajete certifikát a každá přijatá platba se odešle jako tržba — včetně hotovosti a spropitného. Když zrovna není signál, aplikace to sama zkusí znovu.",
+    "Ano. V nastavení zapnete EET i doklady, nahrajete certifikát a každá platba s dokladem se odešle jako tržba — včetně hotovosti a spropitného. Když zrovna není signál, aplikace to sama zkusí znovu.",
   "landing.faq.eet.question": "Podporuje {appName} EET 2.0?",
   "landing.faq.money.answer":
     "Platba přes QR kód jde přímo na váš bankovní účet, Lightning platba okamžitě do vaší bitcoinové peněženky. Žádný prostředník, žádné čekání na výplatu.",
