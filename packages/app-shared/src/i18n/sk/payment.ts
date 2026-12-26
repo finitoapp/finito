@@ -744,6 +744,34 @@ export const skPayment = {
   "paymentDetail.hero.canceled": "zrušená {time}",
   "paymentDetail.menu.more": "Ďalšie akcie",
   "paymentDetail.menu.copyId": "Kopírovať ID",
+  "paymentDetail.menu.correctToCash": "Opraviť na hotovosť…",
+  "paymentDetail.cashCorrection.title": "Opraviť platbu na hotovosť?",
+  "paymentDetail.cashCorrection.warning.title":
+    "Slúži len na opravu podkladov pre účtovníctvo",
+  "paymentDetail.cashCorrection.warning.description":
+    "Žiadne peniaze sa nepresunú. Ak terminál z karty peniaze naozaj strhol, tu ich nevrátite. Vráťte ich na termináli.",
+  "paymentDetail.cashCorrection.moves":
+    "{amount} sa pripočíta k hotovosti v pokladni a odpočíta z platieb kartou.",
+  "paymentDetail.cashCorrection.eetUnchanged": "V EET sa nič nezmení.",
+  "paymentDetail.cashCorrection.eetSends": "Tržba sa teraz odošle do EET.",
+  "paymentDetail.cashCorrection.document":
+    "Na vystavenom doklade zostane platba kartou. V exporte pre účtovníka bude hotovosť.",
+  "paymentDetail.cashCorrection.confirm": "Opraviť na hotovosť",
+  "paymentDetail.cashCorrection.cancel": "Späť",
+  "paymentDetail.cashCorrection.irreversible":
+    "Opravu už nemožno vziať späť. Zapíše sa do priebehu platby.",
+  "paymentDetail.cashCorrection.done": "Platba je opravená na hotovosť.",
+  "paymentDetail.cashCorrection.error.notCorrectable":
+    "Túto platbu už nemožno opraviť na hotovosť.",
+  "paymentDetail.cashCorrection.error.noCashRegister":
+    "Najprv zapnite platby v hotovosti.",
+  "paymentDetail.facts.correctedFromCard": "opravené z karty",
+  "paymentDetail.history.correctedToCash": "Opravené na hotovosť",
+  "paymentDetail.history.correctedToCash.note":
+    "Len oprava evidencie, peniaze sa nepresunuli.",
+  "refund.page.cashCorrection.question":
+    "Zaplatil zákazník rovno v hotovosti? Potom nič nevracajte a len opravte platbu.",
+  "refund.page.cashCorrection.action": "Opraviť platbu na hotovosť",
   "paymentDetail.history.title": "Priebeh",
   "paymentDetail.history.created": "Platba vytvorená",
   "paymentDetail.history.canceled": "Zrušená",

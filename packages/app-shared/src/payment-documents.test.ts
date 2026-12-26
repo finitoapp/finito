@@ -22,6 +22,7 @@ import { formatMoney } from "./format-money.ts"
 import { createTranslate } from "./i18n/translate.ts"
 import {
   cancelRefusal,
+  cashCorrectionEet,
   chooseLineRates,
   documentInputRefusal,
   namedItemsRefusal,
@@ -620,5 +621,47 @@ describe("paymentEetDue", () => {
       paymentEetDue(facts, eet("always", TimestampMs(Number.MAX_SAFE_INTEGER)))
     ).toBe(false)
     expect(paymentEetDue(facts, eet("never"))).toBe(false)
+  })
+})
+
+describe("cashCorrectionEet", () => {
+  const facts = toPaymentDocumentFacts(
+    testPaymentDocumentFactsRow(),
+    testAccountDocumentFacts()
+  )
+  const eetOf = (
+    card: "always" | "never",
+    cash: "always" | "never",
+    hasEetSale = false
+  ) =>
+    cashCorrectionEet({
+      facts,
+      eet: {
+        enabledAt: TimestampMs(0),
+        policies: testPolicyChanges([
+          { group: "card", policy: card },
+          { group: "cash", policy: cash },
+        ]),
+      },
+      hasDocument: true,
+      hasEetSale,
+    })
+
+  test("changes nothing for a sale EET has, or gets either way", () => {
+    expect(eetOf("always", "always")).toBe("unchanged")
+    expect(eetOf("never", "never", true)).toBe("unchanged")
+  })
+
+  test("sends the sale only cash's policy reports, and says nothing about one that stays out", () => {
+    expect(eetOf("never", "always")).toBe("sends")
+    expect(eetOf("never", "never")).toBeNull()
+    expect(
+      cashCorrectionEet({
+        facts,
+        eet: undefined,
+        hasDocument: true,
+        hasEetSale: false,
+      })
+    ).toBeNull()
   })
 })

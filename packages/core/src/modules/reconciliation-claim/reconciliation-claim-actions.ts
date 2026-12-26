@@ -359,3 +359,27 @@ export const markClaimsDocumented = (
     evolu.update("reconciliationClaim", { id, taxDocumentId }, options)
   }
 }
+
+/**
+ * Records that staff corrected the claimed money from card to cash
+ * (payment/0044), in the batch that moves it. Only the correction calls it.
+ */
+export const markClaimCorrectedToCash = (
+  evolu: EvoluDep["evolu"],
+  {
+    id,
+    correctedAt,
+    deviceId,
+  }: {
+    readonly id: ReconciliationClaimId
+    readonly correctedAt: TimestampMs
+    readonly deviceId: DeviceId | null
+  },
+  options: MutationOptions
+): void => {
+  evolu.update(
+    "reconciliationClaim",
+    { id, correctedToCashAt: correctedAt, correctedToCashDeviceId: deviceId },
+    options
+  )
+}

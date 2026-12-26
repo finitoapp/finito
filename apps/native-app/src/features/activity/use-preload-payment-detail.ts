@@ -1,11 +1,9 @@
 import type { OwnerId } from "@evolu/common"
-import { paymentDocumentsQueries } from "@payky/app-shared/payment-documents"
 import { claimedPaymentsByBillIdQuery } from "@payky/core/modules/bill/bill-coverage-queries"
 import type { BillId } from "@payky/core/modules/bill/bill-types"
 import {
   paymentCardSwitchioDetailQuery,
   paymentDetailQuery,
-  paymentReconciliationsQuery,
 } from "@payky/core/modules/payment/payment-queries"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import { keypadSaleLinesByPaymentIdQuery } from "@payky/core/modules/payment-line/payment-line-queries"
@@ -17,6 +15,7 @@ import { useCallback } from "react"
 import { evoluAtom } from "../../atoms/evolu.ts"
 import { useEetLogOwnerId } from "../../hooks/use-eet-log-owner-id.ts"
 import { billStateQueries } from "../shared/use-bill-state.ts"
+import { cashCorrectionQueries } from "./cash-correction-dialog.tsx"
 import { paymentEetAttemptsQuery } from "./payment-eet-attempts.tsx"
 import { billLineSummaryDiffQueries } from "./use-bill-detail-data.ts"
 import { paymentRefundsQueries } from "./use-payment-refund-state.ts"
@@ -32,14 +31,13 @@ export const paymentDetailQueries = (
   eetLogOwnerId: OwnerId
 ) => [
   paymentDetailQuery(paymentId),
-  paymentReconciliationsQuery(paymentId),
   paymentNumberByPaymentIdQuery(paymentId),
   paymentEetAttemptsQuery(eetLogOwnerId, paymentId),
   paymentCardSwitchioDetailQuery(paymentId),
-  // Refunds and documents both read the payment's EET reversals.
+  // Refunds, documents and the correction to cash read some of the same.
   ...new Set([
     ...paymentRefundsQueries(paymentId),
-    ...paymentDocumentsQueries(paymentId),
+    ...cashCorrectionQueries(paymentId),
   ]),
   // What it paid for, which the paid lines' card reads for any payment,
   // and a keypad sale's lines.

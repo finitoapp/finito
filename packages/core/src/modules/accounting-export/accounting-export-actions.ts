@@ -1,6 +1,7 @@
 import { err, ok, type Task } from "@evolu/common"
 
 import { defineError } from "../../error.ts"
+import type { AccountTransactionKind } from "../account-transaction/account-transaction-types.ts"
 import { isFeatureEnabled } from "../app-settings/app-settings-utils.ts"
 import { businessActivityNamesQuery } from "../business-activity/business-activity-queries.ts"
 import {
@@ -19,8 +20,10 @@ import {
   loadAccountDocumentFacts,
   refundsToCorrectAmongQuery,
 } from "../tax-document/tax-document-queries.ts"
+import type { TaxDocumentContent } from "../tax-document/tax-document-types.ts"
 import {
   type AccountDocumentFacts,
+  isCorrectiveDocument,
   readDocumentContent,
 } from "../tax-document/tax-document-utils.ts"
 import {
@@ -116,6 +119,21 @@ export const exportDays = ({
 })
 
 /**
+ * A sale document as the accountant books it: paid in cash once staff
+ * corrected its card to cash (payment/0044). The document itself, frozen at
+ * its issue, still says card.
+ */
+const asPaidNow = (
+  content: TaxDocumentContent,
+  settledKind: AccountTransactionKind | null
+): TaxDocumentContent =>
+  !isCorrectiveDocument(content) &&
+  content.paymentMethod === "card" &&
+  settledKind === "cashRegister"
+    ? { ...content, paymentMethod: "cash" }
+    : content
+
+/**
  * The documents of `exportDocumentsQuery` as the export reads them, with
  * what splits them by business activity while that is on. The one way from
  * the queries' rows to `doklady.csv` and to the app's summary by day
@@ -149,21 +167,27 @@ export const composeExportedDocuments = ({
   const exported = (
     id: string,
     deviceId: string,
-    contentJson: string
+    contentJson: string,
+    settledKind: AccountTransactionKind | null
   ): ExportedDocument | null => {
     const content = readDocumentContent(contentJson)
     return content === null
       ? null
       : {
           id,
-          content,
+          content: asPaidNow(content, settledKind),
           deviceId,
           deviceName: deviceNames.get(deviceId) ?? null,
         }
   }
   const documents = documentRows.flatMap(
     (row): ReadonlyArray<ExportedDocument> => {
-      const document = exported(row.id, row.deviceId, row.contentJson)
+      const document = exported(
+        row.id,
+        row.deviceId,
+        row.contentJson,
+        row.settledKind
+      )
       if (document === null) return []
       const replaced =
         row.replacedId === null ||
@@ -173,7 +197,8 @@ export const composeExportedDocuments = ({
           : exported(
               row.replacedId,
               row.replacedDeviceId,
-              row.replacedContentJson
+              row.replacedContentJson,
+              row.replacedSettledKind
             )
       return [
         {

@@ -2,6 +2,7 @@ import type { InferRow } from "@evolu/common"
 import { paymentMethodLabelKey } from "@payky/app-shared/activity-labels"
 import { formatDateTime } from "@payky/app-shared/format-date"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
+import { devicesQuery } from "@payky/core/modules/device/device-queries"
 import { eetSalesByPaymentIdQuery } from "@payky/core/modules/eet/eet-queries"
 import {
   paymentCardSwitchioDetailQuery,
@@ -60,7 +61,8 @@ interface HistoryEvent {
 
 /**
  * "Průběh": what happened to the payment, oldest first, as one timeline:
- * its creation, each claimed transaction with its source, its cancellation
+ * its creation, each claimed transaction with its source and its correction
+ * to cash (payment/0044), its cancellation
  * and each sale EET confirmed, then its Qerko payments.
  */
 export function PaymentHistory({
@@ -71,6 +73,7 @@ export function PaymentHistory({
   const { t } = useTranslation()
   const locale = useLocale()
   const sales = useEvoluQuery(eetSalesByPaymentIdQuery(paymentId)).data
+  const devices = useEvoluQuery(devicesQuery).data
 
   const events: ReadonlyArray<HistoryEvent> = [
     {
@@ -78,35 +81,70 @@ export function PaymentHistory({
       at: new Date(payment.createdAt).getTime(),
       title: t("paymentDetail.history.created"),
     },
-    ...reconciliations.map(
-      (reconciliation): HistoryEvent => ({
-        key: reconciliation.id,
-        at: new Date(reconciliation.claimedAt).getTime(),
-        title: [
-          t(paymentMethodLabelKey[reconciliation.transactionKind]),
-          <Badge
-            key="source"
-            variant="secondary"
-            label={t(claimSourceLabelKey[reconciliation.source])}
-          />,
-        ],
-        lines: [
-          formatMoney(
-            {
-              value: reconciliation.transactionAmount,
-              currency: reconciliation.transactionCurrency,
-            },
-            locale
-          ),
-          reconciliation.variableSymbol === null
-            ? null
-            : t("paymentDetail.facts.variableSymbol", {
-                symbol: reconciliation.variableSymbol,
-              }),
-          reconciliation.transactionNote,
-        ].filter((line) => line !== null),
-      })
-    ),
+    ...reconciliations.flatMap((reconciliation): HistoryEvent[] => {
+      const correctedAt =
+        reconciliation.transactionKind === "cashRegister"
+          ? reconciliation.correctedToCashAt
+          : null
+      const correctedBy = devices.find(
+        ({ id }) => id === reconciliation.correctedToCashDeviceId
+      )?.name
+      return [
+        {
+          key: reconciliation.id,
+          at: new Date(reconciliation.claimedAt).getTime(),
+          title: [
+            // What staff confirmed then, a card, whatever it was corrected to.
+            t(
+              paymentMethodLabelKey[
+                correctedAt === null
+                  ? reconciliation.transactionKind
+                  : "cardSwitchio"
+              ]
+            ),
+            <Badge
+              key="source"
+              variant="secondary"
+              label={t(claimSourceLabelKey[reconciliation.source])}
+            />,
+          ],
+          lines: [
+            formatMoney(
+              {
+                value: reconciliation.transactionAmount,
+                currency: reconciliation.transactionCurrency,
+              },
+              locale
+            ),
+            reconciliation.variableSymbol === null
+              ? null
+              : t("paymentDetail.facts.variableSymbol", {
+                  symbol: reconciliation.variableSymbol,
+                }),
+            reconciliation.transactionNote,
+          ].filter((line) => line !== null),
+        },
+        ...(correctedAt === null
+          ? []
+          : [
+              {
+                key: `${reconciliation.id}-corrected`,
+                at: correctedAt,
+                title: [
+                  t("paymentDetail.history.correctedToCash"),
+                  correctedBy === null || correctedBy === undefined ? null : (
+                    <Badge
+                      key="device"
+                      variant="secondary"
+                      label={correctedBy}
+                    />
+                  ),
+                ],
+                lines: [t("paymentDetail.history.correctedToCash.note")],
+              },
+            ]),
+      ]
+    }),
     ...(payment.canceledAt === null
       ? []
       : [

@@ -48,7 +48,10 @@ import {
 import { chooseSwitchioRefundKind } from "@payky/core/modules/refund/refund-switchio-utils"
 import type { RefundMethod } from "@payky/core/modules/refund/refund-types"
 import type { RefundableLine } from "@payky/core/modules/refund/refund-utils"
-import type { NonNegativeInteger } from "@payky/core/modules/shared/schema"
+import type {
+  NonNegativeInteger,
+  TimestampMs,
+} from "@payky/core/modules/shared/schema"
 import { router, useLocalSearchParams } from "expo-router"
 import { useAtomValue } from "jotai"
 import type { LucideIcon } from "lucide-react-native"
@@ -107,6 +110,11 @@ import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
 import { edge, fontSize, fontWeight } from "../../theme/tokens.ts"
 import { QuantityField } from "../shared/quantity-field.tsx"
+import {
+  CashCorrectionDialog,
+  cashCorrectionQueries,
+  useCashCorrection,
+} from "./cash-correction-dialog.tsx"
 import { DetailScreen } from "./detail-parts.tsx"
 import { PaymentDetailSkeleton } from "./payment-detail-page.tsx"
 import { QerkoKeyRejected, useQerkoRefundPoll } from "./payment-refunds.tsx"
@@ -160,9 +168,11 @@ function RefundScreen({
     useMemo(
       () => [
         paymentDetailQuery(paymentId),
-        paymentReconciliationsQuery(paymentId),
         paymentNumberByPaymentIdQuery(paymentId),
-        ...paymentRefundsQueries(paymentId),
+        ...new Set([
+          ...paymentRefundsQueries(paymentId),
+          ...cashCorrectionQueries(paymentId),
+        ]),
       ],
       [paymentId]
     )
@@ -260,7 +270,9 @@ function RefundForm({
   paymentMethodKinds,
   initialChoice,
 }: {
-  readonly payment: RefundablePayment
+  readonly payment: RefundablePayment & {
+    readonly canceledAt: TimestampMs | null
+  }
   /** As staff reads it, `261215-A-17` (payment/0039). */
   readonly paymentNumber: string | null
   readonly excess: NonNegativeInteger
@@ -282,6 +294,7 @@ function RefundForm({
     options,
   } = usePaymentRefundState({ payment, excess, isPaid, paymentMethodKinds })
   const { remainingAmount, refundableTipAmount, refundableLines } = availability
+  const cashCorrection = useCashCorrection(payment.id, payment)
   const money = (value: NonNegativeInteger) =>
     formatMoney({ value, currency: payment.currency }, locale)
 
@@ -720,8 +733,31 @@ function RefundForm({
               )
             })}
           </RadioGroup>
+          {/* Cash out of the register for a card nobody charged would leave
+              it short, so the correction is named here (payment/0044). */}
+          {method === "cashRegister" && cashCorrection.canCorrect ? (
+            <YStack items="flex-start" gap={4}>
+              <FieldDescription>
+                {t("refund.page.cashCorrection.question")}
+              </FieldDescription>
+              <Button
+                variant="link"
+                size="sm"
+                px={0}
+                label={t("refund.page.cashCorrection.action")}
+                disabled={busy}
+                onPress={() => void cashCorrection.start()}
+              />
+            </YStack>
+          ) : null}
         </FieldSet>
       </YStack>
+      <CashCorrectionDialog
+        payment={payment}
+        open={cashCorrection.open}
+        onOpenChange={cashCorrection.onOpenChange}
+        onCorrected={backToPayment}
+      />
 
       {step.kind === "switchio" ? (
         <CardProgress

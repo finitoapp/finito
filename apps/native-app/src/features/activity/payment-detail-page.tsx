@@ -23,6 +23,7 @@ import {
 } from "@payky/core/modules/shared/schema"
 import type { IssuedDocument } from "@payky/core/modules/tax-document/tax-document-utils"
 import { router, useLocalSearchParams } from "expo-router"
+import Banknote from "lucide-react-native/icons/banknote"
 import Printer from "lucide-react-native/icons/printer"
 import Trash2 from "lucide-react-native/icons/trash-2"
 import Undo2 from "lucide-react-native/icons/undo-2"
@@ -49,6 +50,10 @@ import { fontSize, radius } from "../../theme/tokens.ts"
 import { useHandOutDocument } from "../shared/use-hand-out-document.ts"
 import { usePaymentDocuments } from "../shared/use-payment-documents.ts"
 import { usePrintDocument } from "../shared/use-print-document.ts"
+import {
+  CashCorrectionDialog,
+  useCashCorrection,
+} from "./cash-correction-dialog.tsx"
 import {
   DetailFooter,
   DetailMenu,
@@ -144,6 +149,7 @@ function PaymentDetail({ paymentId }: { readonly paymentId: PaymentId }) {
     )
   )
   const collision = usePaymentCollisionActions(paymentId)
+  const cashCorrection = useCashCorrection(paymentId, payment)
   const preloadPaymentWait = usePreloadPaymentWait()
   // Nothing writes a row when a payment expires; see `useNow`.
   const now = useNow([payment?.expiresAt ?? null])
@@ -207,9 +213,23 @@ function PaymentDetail({ paymentId }: { readonly paymentId: PaymentId }) {
   return (
     <DetailScreen
       title={title}
-      endAddon={<PaymentMenu paymentId={paymentId} />}
+      endAddon={
+        <PaymentMenu
+          paymentId={paymentId}
+          onCorrectToCash={
+            cashCorrection.canCorrect
+              ? () => void cashCorrection.start()
+              : undefined
+          }
+        />
+      }
       footer={footer}
     >
+      <CashCorrectionDialog
+        payment={payment}
+        open={cashCorrection.open}
+        onOpenChange={cashCorrection.onOpenChange}
+      />
       <YStack gap={16}>
         <PaymentHero payment={payment} state={state} />
         <Suspense fallback={null}>
@@ -415,12 +435,28 @@ function PaymentHero({
   )
 }
 
-/** The header's ⋯ menu: copying the payment's id, and deleting the payment while it may be. */
-function PaymentMenu({ paymentId }: { readonly paymentId: PaymentId }) {
+/**
+ * The header's ⋯ menu: copying the payment's id, correcting a card confirmed
+ * by hand to cash (payment/0044), kept here as it is rare, and deleting the
+ * payment while it may be.
+ */
+function PaymentMenu({
+  paymentId,
+  onCorrectToCash,
+}: {
+  readonly paymentId: PaymentId
+  /** Left out for a payment that cannot be corrected. */
+  readonly onCorrectToCash?: () => void
+}) {
   const { t } = useTranslation()
   const { canDelete, remove } = usePaymentDelete(paymentId)
   return (
     <DetailMenu id={paymentId}>
+      {onCorrectToCash !== undefined ? (
+        <DropdownMenuItem icon={Banknote} onPress={onCorrectToCash}>
+          {t("paymentDetail.menu.correctToCash")}
+        </DropdownMenuItem>
+      ) : null}
       {canDelete ? <DropdownMenuSeparator /> : null}
       {canDelete ? (
         <DropdownMenuItem

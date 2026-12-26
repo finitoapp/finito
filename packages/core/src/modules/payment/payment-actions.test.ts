@@ -35,7 +35,10 @@ import {
   setCardSwitchioManualConfirm,
 } from "../account/account-actions.ts"
 import { cashRegisterAccountByIdQuery } from "../account/account-queries.ts"
-import { createCardSwitchioAccountId } from "../account/account-utils.ts"
+import {
+  createCardSwitchioAccountId,
+  createCashRegisterAccountId,
+} from "../account/account-utils.ts"
 import {
   createAccountTransaction,
   deleteAccountTransaction,
@@ -78,6 +81,7 @@ import { paymentLinesToBillLineSummaries } from "../payment-line/payment-line-ut
 import { paymentNumberByPaymentIdQuery } from "../payment-number/payment-number-queries.ts"
 import { claimManualReconciliation } from "../reconciliation-claim/reconciliation-claim-actions.ts"
 import { activeReconciliationClaimsByPaymentIdQuery } from "../reconciliation-claim/reconciliation-claim-queries.ts"
+import { refundPayment } from "../refund/refund-actions.ts"
 import type { DeviceAccountDep, EvoluDep } from "../shared/evolu-deps.ts"
 import {
   createRowId,
@@ -105,6 +109,7 @@ import {
   acknowledgePaymentExcessSettlement,
   cancelPayment,
   confirmPaymentPaidDespiteCancellation,
+  correctCardPaymentToCash,
   createPayment,
   deletePayment,
   deleteUnpaidPayment,
@@ -5423,6 +5428,162 @@ describe("payment actions", () => {
         await expect(
           evolu.loadQuery(accountTransactionsByPaymentIdQuery(paymentId))
         ).resolves.toMatchObject([{ accountId, amount: 12_900 }])
+      }, 15_000)
+    })
+
+    describe("correcting a card confirmed by hand to cash (payment/0044)", () => {
+      const cashAccountId = createCashRegisterAccountId("CZK")
+
+      /** `setUp`'s payment, confirmed by hand as paid by card. */
+      const setUpConfirmed = async (
+        lookup?: (transactionId: string) => Promise<SwitchioPaymentLookup>
+      ) => {
+        const ctx = await setUp(unreadable, lookup)
+        const { run, accountId, paymentId } = ctx
+        await run.ok(setCardSwitchioManualConfirm({ accountId, enabled: true }))
+        await run.ok(
+          saveCashRegisterAccount({ enabled: true, currency: "CZK" })
+        )
+        const deviceId = createRowId<"Device">()
+        await run.orThrow(
+          markPaymentPaidCard({ paymentId, accountId, deviceId })
+        )
+        return { ...ctx, deviceId }
+      }
+
+      const refusedFor = (id: PaymentId) => ({
+        ok: false,
+        error: { type: "PaymentNotCorrectableToCash", id },
+      })
+
+      test("moves the same money to the cash register and keeps when and where it was confirmed", async () => {
+        await using ctx = await setUpConfirmed()
+        const { evolu, run, paymentId, deviceId, advanceClock } = ctx
+        const [before] = await evolu.loadQuery(
+          paymentReconciliationsQuery(paymentId)
+        )
+        advanceClock(60_000)
+        const correctingDeviceId = createRowId<"Device">()
+
+        await expect(
+          run(
+            correctCardPaymentToCash({
+              paymentId,
+              deviceId: correctingDeviceId,
+            })
+          )
+        ).resolves.toEqual({ ok: true, value: paymentId })
+
+        await expect(
+          evolu.loadQuery(paymentReconciliationsQuery(paymentId))
+        ).resolves.toMatchObject([
+          {
+            id: before?.id,
+            accountTransactionId: before?.accountTransactionId,
+            source: "manual",
+            claimedAt: before?.claimedAt,
+            transactionKind: "cashRegister",
+            transactionAmount: 12_900,
+            correctedToCashAt: testFixedDate.getTime() + 60_000,
+            correctedToCashDeviceId: correctingDeviceId,
+          },
+        ])
+        await expect(
+          evolu.loadQuery(reconciliationClaimsByPaymentIdQuery(paymentId))
+        ).resolves.toMatchObject([{ deviceId }])
+        await expect(
+          evolu.loadQuery(accountTransactionsByPaymentIdQuery(paymentId))
+        ).resolves.toMatchObject([
+          {
+            accountId: cashAccountId,
+            kind: "cashRegister",
+            amount: 12_900,
+            currency: "CZK",
+          },
+        ])
+        // Not twice.
+        await expect(
+          run(correctCardPaymentToCash({ paymentId, deviceId }))
+        ).resolves.toEqual(refusedFor(paymentId))
+      }, 15_000)
+
+      test("is refused for a card the terminal approved", async () => {
+        await using ctx = await setUp(async () => approved)
+        const { run, accountId, paymentId } = ctx
+        await run.ok(
+          saveCashRegisterAccount({ enabled: true, currency: "CZK" })
+        )
+        await run.orThrow(payPaymentWithSwitchioCard({ paymentId, accountId }))
+
+        await expect(
+          run(correctCardPaymentToCash({ paymentId, deviceId: null }))
+        ).resolves.toEqual(refusedFor(paymentId))
+      }, 15_000)
+
+      test("is refused once part of the payment was refunded, and while cash payments are off", async () => {
+        await using ctx = await setUpConfirmed()
+        const { evolu, run, paymentId, deviceId } = ctx
+        await run.ok(
+          saveCashRegisterAccount({ enabled: false, currency: "CZK" })
+        )
+        await expect(
+          run(correctCardPaymentToCash({ paymentId, deviceId }))
+        ).resolves.toEqual({
+          ok: false,
+          error: { type: "CashRegisterAccountNotFound", id: cashAccountId },
+        })
+
+        await run.ok(
+          saveCashRegisterAccount({ enabled: true, currency: "CZK" })
+        )
+        await run.orThrow(
+          refundPayment({
+            paymentId,
+            method: "cashRegister",
+            deviceId,
+            amount: NonNegativeInteger(5_000),
+          })
+        )
+        await expect(
+          run(correctCardPaymentToCash({ paymentId, deviceId }))
+        ).resolves.toEqual(refusedFor(paymentId))
+        await expect(
+          evolu.loadQuery(paymentReconciliationsQuery(paymentId))
+        ).resolves.toMatchObject([
+          { transactionKind: "cardSwitchio", correctedToCashAt: null },
+        ])
+      }, 15_000)
+
+      test("a SwitchioPay approval that arrives after it records the card as more money", async () => {
+        const deviceId = createRowId<"Device">()
+        await using ctx = await setUp(unreadable, async () => ({
+          type: "approved",
+          result: approvedResult,
+        }))
+        const { evolu, run, accountId, paymentId } = ctx
+        await run.ok(setCardSwitchioManualConfirm({ accountId, enabled: true }))
+        await run.ok(
+          saveCashRegisterAccount({ enabled: true, currency: "CZK" })
+        )
+        await run(payPaymentWithSwitchioCard({ paymentId, accountId }))
+        await run.orThrow(markPaymentPaidCard({ paymentId, accountId }))
+        await run.orThrow(
+          correctCardPaymentToCash({ paymentId, deviceId: null })
+        )
+
+        await expect(
+          run(resolveSwitchioCardPayment({ paymentId, deviceId }))
+        ).resolves.toEqual({ ok: true, value: { status: "paid" } })
+
+        const transactions = await evolu.loadQuery(
+          accountTransactionsByPaymentIdQuery(paymentId)
+        )
+        expect(
+          transactions.map(({ kind, amount }) => [kind, amount]).sort()
+        ).toEqual([
+          ["cardSwitchio", 12_900],
+          ["cashRegister", 12_900],
+        ])
       }, 15_000)
     })
 

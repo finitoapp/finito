@@ -2061,6 +2061,7 @@ export const csSettings = {
   "access.action.markCashPaid": "Potvrdit přijetí hotovosti",
   "access.action.markIbanPaid": "Potvrdit příchod převodu",
   "access.action.markCardPaid": "Potvrdit platbu kartou",
+  "access.action.correctToCash": "Opravit platbu kartou na hotově",
   "access.action.cancelSurplusDocument": "Zrušit nadbytečný doklad",
   "access.action.issueCorrectiveDocument": "Vystavit opravný doklad k vrácení",
   "access.action.issueDocumentHere": "Vystavit doklad na tomto zařízení",
