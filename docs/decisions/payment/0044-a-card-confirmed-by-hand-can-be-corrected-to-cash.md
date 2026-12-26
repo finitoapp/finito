@@ -23,8 +23,8 @@ records and moves no money.
 - **Only from card to cash, only once.** There is no way back.
 - **Only a card confirmed by hand.** The payment's one claim is staff's
   (`manual`), its transaction is the whole payment on the card account, and
-  the terminal approved nothing (`approvedAt`, `authCode` and `refundId` are
-  empty; approvals from before payment/0010 are claimed `manual` too). A
+  the terminal approved nothing (`approvedAt`, `authCode`, `maskedPan` and
+  `refundId` are empty; approvals from before payment/0010 are claimed `manual` too). A
   canceled or refunded payment is refused, and so is one whose goods or whole
   amount cash would round. An attempt whose outcome is unknown does not stop
   it: the card tab opens the terminal by itself, so many have one.
@@ -35,22 +35,30 @@ records and moves no money.
   transaction, so nothing is issued or reported again. The claim keeps its
   moment and its device and records when and on which device it was corrected
   (`correctedToCashAt`, `correctedToCashDeviceId`).
-- **EET** hears nothing about a sale it has, as a sale carries no payment
-  method. A payment only cash's policy reports (eet/0019) is reported after
-  the correction.
-- **An issued document stays as it is**, with the card on it. The
-  accountant's export says cash (closing/0023).
+- **It touches no document and nothing in EET** (product owner,
+  2026-12-26). It issues, drops and changes no document, and sends and
+  cancels nothing in EET. An issued document keeps the card on it, while the
+  accountant's export says cash (closing/0023). A corrected payment keeps the
+  card group's document and EET policies (`PaymentDocumentDecision.group`,
+  tax-document/0027, eet/0019), whatever cash's say: a document that was
+  still to come comes under its reserved number and says cash, and one the
+  card's policy does not issue does not appear.
+- **What cash would get, staff give.** They can issue the document in the
+  payment's detail, as for any other payment. When the card's policy keeps
+  the payment out of EET and cash's would not, the detail asks whether to
+  report it, though "never" asks nothing otherwise.
 - **A SwitchioPay approval that arrives after it** is recorded as a second
   transaction, under an id of its own. The card was charged after all, so the
-  payment reads as paid twice and staff settle the excess.
+  payment reads as paid twice and staff settle the excess. Staff confirming
+  the same card by hand once more record nothing.
 
 Finito offers it out of the way, as it is rare: in the ⋯ menu of the
 payment's detail, and as one sentence on the refund screen once staff choose
 cash from the register, where the mistake would otherwise be paid out. It
 asks for the permission to confirm payments (`confirm`), as the confirmation
 by hand did. Before it is done the app says that it only corrects the records
-for accounting and that no money moves, and what happens to the register, EET
-and the document. The payment's history keeps both the card and its
+for accounting and that no money moves, that the document and EET stay as
+they are, and when the payment is staff's to report to EET. The payment's history keeps both the card and its
 correction.
 
 ## Alternatives considered
@@ -63,6 +71,11 @@ correction.
 - **A new document with the right method.** The sale did not change, and the
   way of payment is not a required part of a document. A corrective document
   would only double the paperwork.
+- **Treat it as cash for the policies from then on.** A press meant for the
+  records would issue a document or send a sale, or drop a document whose
+  number is reserved and which EET may have been told of.
+- **Refuse it while a document waits.** The wait can be long, and the
+  register is wrong all that time.
 - **A button on the payment's detail.** It would invite staff to use it in
   place of a refund.
 
@@ -73,6 +86,10 @@ correction.
 - A terminal approval recorded on one device and a correction made on another
   before they sync write the same transaction, and the later write wins.
   The approval stays on the payment's card details.
+- A device that is offline during the correction and confirms the same card by
+  hand after it writes the card back on sync, by the same rule.
+- A cash payment can stay without a document or out of EET although the
+  merchant's policy for cash says otherwise, until staff act on it.
 - Statistics and the sales export count the payment as cash from then on, on
   the day it was paid.
 
@@ -84,6 +101,11 @@ correction.
 - `packages/core/src/modules/payment/payment-actions.test.ts > payment actions > card payment attempts > correcting a card confirmed by hand to cash (payment/0044) > a SwitchioPay approval that arrives after it records the card as more money`
 - `packages/core/src/modules/payment/payment-cash-correction-utils.test.ts > cashCorrectionOf > names the claim and the transaction of a card confirmed by hand`
 - `packages/core/src/modules/payment/payment-cash-correction-utils.test.ts > cashCorrectionOf > is not for a payment $name`
-- `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: documents > reports a card corrected to cash once: nothing more after its card sale, its sale when only cash is reported (payment/0044)`
-- `packages/app-shared/src/payment-documents.test.ts > cashCorrectionEet > changes nothing for a sale EET has, or gets either way`
-- `packages/app-shared/src/payment-documents.test.ts > cashCorrectionEet > sends the sale only cash's policy reports, and says nothing about one that stays out`
+- `packages/core/src/modules/payment/payment-actions.test.ts > payment actions > card payment attempts > correcting a card confirmed by hand to cash (payment/0044) > confirming the same card by hand once more after it records nothing`
+- `packages/core/src/modules/tax-document/tax-document-utils.test.ts > derivePaymentDocumentState: the group's policy > a card corrected to cash keeps the card's policy: no document is dropped or added, and one still to come says cash (payment/0044)`
+- `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: documents > a card corrected to cash sends nothing more and keeps its document (payment/0044)`
+- `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: documents > a card EET never reports stays out of it once corrected to cash, which it does report, until staff report it (payment/0044)`
+- `apps/native-app/src/features/shared/document-question.test.ts > documentQuestionOf > a card corrected to cash is asked about EET when only cash's policy would report it (payment/0044)`
+- `packages/app-shared/src/payment-documents.test.ts > cashCorrectionNoticeKeys > says what the correction leaves of the document`
+- `packages/app-shared/src/payment-documents.test.ts > cashCorrectionNoticeKeys > says nothing changes in EET, also for a sale it has while its policy is never`
+- `packages/app-shared/src/payment-documents.test.ts > cashCorrectionNoticeKeys > leaves a payment only cash's policy reports to staff`

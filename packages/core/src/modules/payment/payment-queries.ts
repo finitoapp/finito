@@ -263,6 +263,7 @@ export const paymentCardSwitchioByIdQuery = cacheQuery((idValue: PaymentId) =>
         "deviceId",
         "approvedAt",
         "authCode",
+        "maskedPan",
         "refundId",
       ])
       .where("id", "=", idValue)

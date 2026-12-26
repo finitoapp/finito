@@ -190,6 +190,7 @@ export const settlementClaimsOf = (
     deviceId: claim.deviceId,
     claimedAt: claim.claimedAt,
     kind: claim.kind,
+    correctedToCash: claim.correctedToCashAt !== null,
     money: toPaymentCurrencyAmount({
       accountTransactionId: claim.accountTransactionId,
       amount: claim.amount,
@@ -356,8 +357,13 @@ const linesPaymentPaid = (
 
 export interface PaymentDocumentDecision {
   readonly decision: DocumentDecision
-  /** The group of the claim that settled it. */
+  /**
+   * The group of the claim that settled it, whose policies decide its
+   * document and its EET sale. A card corrected to cash keeps the card's, so
+   * the correction issues, drops and reports nothing (payment/0044).
+   */
   readonly group: MethodGroup
+  readonly correctedToCash: boolean
   /** The group has no document policy yet, so "next time?" follows an answer. */
   readonly asksNextTime: boolean
   /** The device whose document it is, unless an answer moves it. */
@@ -376,7 +382,8 @@ const decideDocument = (
     settlement.type === "settled"
       ? settlement.settledAt
       : settlement.firstPaidAt
-  const group = methodGroupOfKind[settlement.claim.kind]
+  const { kind, correctedToCash } = settlement.claim
+  const group = correctedToCash ? "card" : methodGroupOfKind[kind]
   return {
     // A sale EET holds was reported on a decision to issue, which neither a
     // later claim (another group, a later settlement) nor an answer undoes
@@ -390,6 +397,7 @@ const decideDocument = (
           issue: input?.issue,
         }),
     group,
+    correctedToCash,
     asksNextTime: asksNextTime(documentPolicies, group),
     owner: documentOwner(payment, settlement, input),
     paidAt,

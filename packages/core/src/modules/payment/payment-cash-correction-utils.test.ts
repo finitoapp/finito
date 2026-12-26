@@ -26,11 +26,18 @@ const payment: Input["payment"] = {
   canceledAt: null,
 }
 
+const unapproved = {
+  approvedAt: null,
+  authCode: null,
+  maskedPan: null,
+  refundId: null,
+}
+
 /** A card confirmed by hand after a terminal attempt that never answered. */
 const correctable: Input = {
   payment,
   reconciliations: [claim],
-  card: { approvedAt: null, authCode: null, refundId: null },
+  card: unapproved,
   refundCount: 0,
 }
 
@@ -74,8 +81,20 @@ describe("cashCorrectionOf", () => {
     },
     { name: "refunded", change: { refundCount: 1 } },
     {
-      name: "approved by the terminal, before payment/0010 told it apart",
-      change: { card: { approvedAt: null, authCode: "1", refundId: null } },
+      name: "approved by the terminal",
+      change: { card: { ...unapproved, approvedAt: 1 } },
+    },
+    {
+      name: "approved by the terminal, known only by its authorization code",
+      change: { card: { ...unapproved, authCode: "1" } },
+    },
+    {
+      name: "approved by the terminal, known only by its card number",
+      change: { card: { ...unapproved, maskedPan: "****1234" } },
+    },
+    {
+      name: "approved by the terminal, known only by its refund id",
+      change: { card: { ...unapproved, refundId: "1" } },
     },
     {
       name: "not in whole crowns, which cash would round",

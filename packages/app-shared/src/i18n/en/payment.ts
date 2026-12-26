@@ -764,10 +764,15 @@ export const enPayment = {
     "No money moves. If the terminal really charged the card, you cannot return that money here. Return it on the terminal.",
   "paymentDetail.cashCorrection.moves":
     "{amount} is added to the cash in the register and taken off card payments.",
+  "paymentDetail.cashCorrection.documentIssued":
+    "The document does not change and still says it was paid by card. The export for the accountant says cash.",
+  "paymentDetail.cashCorrection.documentNotYet":
+    "The document is still to be issued and will say cash.",
+  "paymentDetail.cashCorrection.documentNone":
+    "No document is issued by the correction. If you need one, issue it in the payment’s detail.",
   "paymentDetail.cashCorrection.eetUnchanged": "Nothing changes in EET.",
-  "paymentDetail.cashCorrection.eetSends": "The sale will now be sent to EET.",
-  "paymentDetail.cashCorrection.document":
-    "The issued document still says it was paid by card. The export for the accountant says cash.",
+  "paymentDetail.cashCorrection.eetByHand":
+    "Nothing changes in EET. You report cash payments there, so report this one in the payment’s detail.",
   "paymentDetail.cashCorrection.confirm": "Correct to cash",
   "paymentDetail.cashCorrection.cancel": "Back",
   "paymentDetail.cashCorrection.irreversible":

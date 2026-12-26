@@ -5574,6 +5574,8 @@ describe("payment actions", () => {
         await expect(
           run(resolveSwitchioCardPayment({ paymentId, deviceId }))
         ).resolves.toEqual({ ok: true, value: { status: "paid" } })
+        // The same approval read once more brings nothing new.
+        await run(resolveSwitchioCardPayment({ paymentId, deviceId }))
 
         const transactions = await evolu.loadQuery(
           accountTransactionsByPaymentIdQuery(paymentId)
@@ -5584,6 +5586,20 @@ describe("payment actions", () => {
           ["cardSwitchio", 12_900],
           ["cashRegister", 12_900],
         ])
+      }, 15_000)
+
+      test("confirming the same card by hand once more after it records nothing", async () => {
+        await using ctx = await setUpConfirmed()
+        const { evolu, run, accountId, paymentId, deviceId } = ctx
+        await run.orThrow(correctCardPaymentToCash({ paymentId, deviceId }))
+
+        await expect(
+          run(markPaymentPaidCard({ paymentId, accountId, deviceId }))
+        ).resolves.toEqual({ ok: true, value: paymentId })
+
+        await expect(
+          evolu.loadQuery(accountTransactionsByPaymentIdQuery(paymentId))
+        ).resolves.toMatchObject([{ kind: "cashRegister", amount: 12_900 }])
       }, 15_000)
     })
 

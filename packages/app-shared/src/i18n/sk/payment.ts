@@ -752,10 +752,15 @@ export const skPayment = {
     "Žiadne peniaze sa nepresunú. Ak terminál z karty peniaze naozaj strhol, tu ich nevrátite. Vráťte ich na termináli.",
   "paymentDetail.cashCorrection.moves":
     "{amount} sa pripočíta k hotovosti v pokladni a odpočíta z platieb kartou.",
+  "paymentDetail.cashCorrection.documentIssued":
+    "Doklad sa nezmení, zostane na ňom platba kartou. V exporte pre účtovníka bude hotovosť.",
+  "paymentDetail.cashCorrection.documentNotYet":
+    "Doklad sa ešte len vystaví, už s platbou v hotovosti.",
+  "paymentDetail.cashCorrection.documentNone":
+    "Doklad sa opravou nevystaví. Ak ho potrebujete, vystavte ho v detaile platby.",
   "paymentDetail.cashCorrection.eetUnchanged": "V EET sa nič nezmení.",
-  "paymentDetail.cashCorrection.eetSends": "Tržba sa teraz odošle do EET.",
-  "paymentDetail.cashCorrection.document":
-    "Na vystavenom doklade zostane platba kartou. V exporte pre účtovníka bude hotovosť.",
+  "paymentDetail.cashCorrection.eetByHand":
+    "V EET sa nič nezmení. Platby v hotovosti tam hlásite, túto preto nahláste v detaile platby.",
   "paymentDetail.cashCorrection.confirm": "Opraviť na hotovosť",
   "paymentDetail.cashCorrection.cancel": "Späť",
   "paymentDetail.cashCorrection.irreversible":

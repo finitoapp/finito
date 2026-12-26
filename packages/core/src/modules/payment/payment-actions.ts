@@ -867,10 +867,13 @@ const writePaymentPaid =
             accountTransactionAmountByIdQuery(ownTransactionId)
           )
         : []
-    const accountTransactionId =
-      ownTransaction?.kind === "cashRegister"
-        ? deriveCardTransactionIdAfterCashCorrection({ paymentId, accountId })
-        : ownTransactionId
+    const correctedToCash = ownTransaction?.kind === "cashRegister"
+    // Staff confirming the same card again, on a screen the correction has
+    // not reached, bring no new money: only the terminal can vouch for it.
+    if (correctedToCash && source === "manual") return ok(paymentId)
+    const accountTransactionId = correctedToCash
+      ? deriveCardTransactionIdAfterCashCorrection({ paymentId, accountId })
+      : ownTransactionId
 
     // Computed up front rather than written through `createAccountTransaction`
     // and `claimManualReconciliation` as two separate mutation batches: the
