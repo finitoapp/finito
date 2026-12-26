@@ -129,6 +129,9 @@ Finito potvrdzuje prijatú platbu
 landing.mockup.payment.alt
 Finito ukazuje QR kód na bankový prevod
 
+landing.options.title
+Finito je zadarmo
+
 landing.privacy.meta.description
 Aké dáta Finito spracúva, s ktorými službami komunikuje a čo tieto služby vidia. Tie isté zásady, ktoré aplikácia ukazuje v Nastaveniach › O aplikácii › Dáta a súkromie.
 

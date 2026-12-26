@@ -398,6 +398,10 @@ describe("renderLandingDocument", () => {
     expect(body).toContain(resources.cs["landing.faq.terminal.question"])
   })
 
+  test("keeps the three ways to have the app off Payky's home page", () => {
+    expect(renderLandingDocument("cs")).not.toContain('id="options"')
+  })
+
   test("keeps receipts and the accountant's documents off Payky's home page", () => {
     const html = renderLandingDocument("cs")
 

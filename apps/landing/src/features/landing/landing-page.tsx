@@ -34,6 +34,7 @@ import {
   mockupMarks,
   mockupWidth,
 } from "@/features/landing/landing-mockups.ts"
+import { LandingOptions } from "@/features/landing/landing-options.tsx"
 import { LandingReceipts } from "@/features/landing/landing-receipts.tsx"
 import { LandingSaleWays } from "@/features/landing/landing-sale-ways.tsx"
 import { saleWaysFrames } from "@/features/landing/landing-sale-ways-frames.ts"
@@ -190,6 +191,7 @@ export function LandingPage({ language }: { readonly language: Language }) {
       )}
       <NotNeeded language={language} />
       <LandingCardPayments language={language} />
+      <LandingOptions language={language} />
       <More language={language} />
       <LandingDownload language={language} />
       <Faq

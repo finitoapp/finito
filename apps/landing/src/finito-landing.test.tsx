@@ -167,6 +167,38 @@ describe("Finito's landing", () => {
     }
   })
 
+  // Free, with card payments and tailored (landing/0030).
+  test("offers three ways to have the app after card payments on its home page", () => {
+    for (const language of ["cs", "en", "sk"] as const) {
+      const copy = landingResources[language]
+      const html = renderLandingDocument(language)
+      const options = html.split('id="options"')[1]?.split("</section>")[0]
+
+      expect(html.indexOf('id="card"')).toBeGreaterThan(-1)
+      expect(html.indexOf('id="options"')).toBeGreaterThan(
+        html.indexOf('id="card"')
+      )
+      for (const key of [
+        "landing.options.free.title",
+        "landing.options.free.badge",
+        "landing.options.card.title",
+        "landing.card.fee.title",
+        "landing.card.terminal.title",
+        "landing.options.card.point.freeTerminal",
+        "landing.options.custom.title",
+      ] as const) {
+        expect(options).toContain(copy[key])
+      }
+      expect(
+        [...(options ?? "").matchAll(/<a [^>]*href="([^"]+)"/gu)].map(
+          (match) => match[1]
+        )
+      ).toEqual(["#download", "#contact", "#contact"])
+      expect(html).toContain('id="download"')
+      expect(html).toContain('id="contact"')
+    }
+  })
+
   // Documents are a Czech business's only.
   test("shows the receipt on paper and on the phone on its home page, but not on the Slovak one", () => {
     for (const language of ["cs", "en"] as const) {

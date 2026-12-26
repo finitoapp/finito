@@ -139,6 +139,9 @@ Finito confirming a received payment
 landing.mockup.payment.alt
 Finito showing a QR code for a bank transfer
 
+landing.options.title
+Finito is free
+
 landing.privacy.meta.description
 What data Finito handles, which services it talks to and what they see. The policy the app shows under Settings › About › Data and privacy.
 

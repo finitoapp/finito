@@ -353,6 +353,41 @@ export const enLanding = {
   "landing.notFound.status": "page not found",
   "landing.notFound.thanks": "Thank you for your visit",
   "landing.notFound.title": "This page isn't here",
+  "landing.options.body":
+    "Everyone gets the same, complete app. You pay only a third party for card payments, or us when you need something more.",
+  "landing.options.card.action": "I want card payments",
+  "landing.options.card.body":
+    "For businesses whose customers want to pay by card too.",
+  "landing.options.card.note": "for the terminal",
+  "landing.options.card.point.devices": "Cards on a terminal and on a phone",
+  "landing.options.card.point.everything": "Everything in the free option",
+  "landing.options.card.point.freeTerminal":
+    "Free terminal from CZK 100,000 in card turnover",
+  "landing.options.card.priceUnit": "of card payments",
+  "landing.options.card.title": "With card payments",
+  "landing.options.custom.action": "Write to us",
+  "landing.options.custom.body":
+    "When your business needs something more. Tell us what and we'll find a way.",
+  "landing.options.custom.note": "Depending on what you need.",
+  "landing.options.custom.point.features":
+    "Changes and features for your business",
+  "landing.options.custom.point.setup":
+    "Help with setting up and getting going",
+  "landing.options.custom.point.systems": "Connections to the systems you use",
+  "landing.options.custom.price": "By agreement",
+  "landing.options.custom.title": "Tailored to you",
+  "landing.options.eyebrow": "Your options",
+  "landing.options.free.action": "Get the app",
+  "landing.options.free.badge": "Best to start with",
+  "landing.options.free.body":
+    "The whole app with everything it can do. Download it and start selling.",
+  "landing.options.free.note": "No monthly payments and no contract.",
+  "landing.options.free.point.bills": "Items, tables and split bills",
+  "landing.options.free.point.eet": "EET 2.0 and sales statistics",
+  "landing.options.free.point.payments": "QR code, cash and bitcoin payments",
+  "landing.options.free.price": "CZK 0",
+  "landing.options.free.title": "Completely free",
+  "landing.options.title": "{appName} is free",
   "landing.privacy.meta.description":
     "What data {appName} handles, which services it talks to and what they see. The policy the app shows under Settings › About › Data and privacy.",
   "landing.privacy.meta.title": "{appName} privacy policy",
