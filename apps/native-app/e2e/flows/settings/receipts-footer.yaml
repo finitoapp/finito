@@ -37,9 +37,9 @@ tags: [settings]
       platform: Android
     commands:
       - hideKeyboard
-# The preview's row, padded on both sides; the field holds the text alone.
+# The preview's row, its spaces no-break ones; the field holds plain ones.
 - scrollUntilVisible:
-    element: " +Wi-Fi lipa-host +"
+    element: "Wi-Fi\u00a0lipa-host"
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:

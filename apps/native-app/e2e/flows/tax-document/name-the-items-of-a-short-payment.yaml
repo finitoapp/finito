@@ -113,6 +113,7 @@ tags: [tax-document]
       LABEL: ${output.t["paymentDetail.taxDocument.items.confirm.confirm"]}
 - scrollUntilVisible:
     element: Zjednodušený daňový doklad
+    direction: UP
     timeout: 20000
 - assertNotVisible: ${output.t["paymentDetail.taxDocument.items.save"]}
 - scrollUntilVisible:

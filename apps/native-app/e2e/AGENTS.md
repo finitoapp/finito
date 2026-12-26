@@ -127,7 +127,7 @@ assertions.
   every EET flow, `connection?mode=refusing|hanging|answering`,
   `answer-next?answer=<url-encoded FakeEetAnswer>`, `official?available=false`,
   `unanswered`, and
-  `expect?env=production|playground&payment=&count=&amounts=&first=&pokl=&lastNegates=&verification=`,
+  `expect?env=production|playground&count=&amounts=&first=&pokl=&lastNegates=&verification=`,
   which waits up to 20 s for the requests to match (web's `expect.poll` on
   `fakeEet.requests`), sales only unless `verification=true` asks for the
   verification messages instead (switching reporting on sends one to

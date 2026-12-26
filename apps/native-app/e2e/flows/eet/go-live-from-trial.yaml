@@ -13,6 +13,11 @@ tags: [eet]
     file: ../../subflows/eet-mock.yaml
     env:
       PATH: /__mock/eet/reset
+- runFlow:
+    file: ../../subflows/e2e-action.yaml
+    env:
+      ACTION: setUpDocuments
+      QUERY: vatPayer=false&switchOn=true
 - runFlow: ../../subflows/open-eet-certificate.yaml
 - runFlow:
     file: ../../subflows/tap-label.yaml

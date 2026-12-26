@@ -16,7 +16,7 @@ tags: [activity]
     env:
       ROUTE: activity
       TEXT: ${output.t["activity.title"]}
-- tapOn: ${output.t["payment.status.paid"]}
+- tapOn: ${output.t["activity.sales.keypad"]}
 - extendedWaitUntil:
     visible: '${output.tv("paymentDetail.number", { number: "(\\d{6}-)?([A-Z]+-)?\\d+" })}'
     timeout: 15000
