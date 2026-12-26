@@ -38,9 +38,11 @@ import {
 import {
   answerDocument,
   configureEet,
+  correctToCash,
   createEetTestContext,
   createTestPayment,
   type EetTestContext,
+  settleByCard,
   settleByTransfer,
   settleInCash,
   settleWithLightning,
@@ -1820,6 +1822,45 @@ describe("eet reporting job: documents", () => {
 
     await expect(saleOf(context, paymentId)).resolves.toEqual([])
     expect(context.responder.requests).toEqual([])
+    expect(job.errors).toEqual([])
+  })
+
+  test("reports a card corrected to cash once: nothing more after its card sale, its sale when only cash is reported (payment/0044)", async () => {
+    await using context = await createEetTestContext({ documents: {} })
+    await configureEet(context)
+    await using job = await startJob(context)
+    const reported = await createTestPayment(context)
+    await settleByCard(context, reported)
+    await expect
+      .poll(() => salesOf(context, reported))
+      .toMatchObject([{ pok: expect.any(String) }])
+    const documents = await documentsOf(context, reported)
+    expect(documents).toHaveLength(1)
+
+    await correctToCash(context, reported)
+    await settleLater(100)
+    await expect(salesOf(context, reported)).resolves.toHaveLength(1)
+    await expect(documentsOf(context, reported)).resolves.toEqual(documents)
+
+    context.clock.advance(1_000)
+    {
+      await using run = testCreateRun(context.deps)
+      await run.ok(
+        saveMethodPolicy({ subject: "eet", group: "card", policy: "never" })
+      )
+    }
+    context.clock.advance(1_000)
+    const unreported = await createTestPayment(context)
+    await settleByCard(context, unreported)
+    await settleLater(100)
+    await expect(salesOf(context, unreported)).resolves.toEqual([])
+
+    await correctToCash(context, unreported)
+    await expect
+      .poll(() => salesOf(context, unreported))
+      .toMatchObject([
+        { extraFrom: null, amount: 25_000, pok: expect.any(String) },
+      ])
     expect(job.errors).toEqual([])
   })
 

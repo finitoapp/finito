@@ -2114,6 +2114,7 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "access.action.markCashPaid": "Xác nhận đã nhận tiền mặt",
   "access.action.markIbanPaid": "Xác nhận chuyển khoản đã đến",
   "access.action.markCardPaid": "Xác nhận thanh toán thẻ",
+  "access.action.correctToCash": "Sửa thanh toán thẻ thành tiền mặt",
   "access.action.cancelSurplusDocument": "Hủy chứng từ thừa",
   "access.action.issueCorrectiveDocument":
     "Phát hành chứng từ điều chỉnh cho khoản hoàn tiền",

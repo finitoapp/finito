@@ -27,12 +27,20 @@ import {
   ibanAccountByIdQuery,
 } from "../account/account-queries.ts"
 import type { AccountId, AccountKind } from "../account/account-types.ts"
-import { derivePaymentMethodsOffered } from "../account/account-utils.ts"
+import {
+  createCashRegisterAccountId,
+  derivePaymentMethodsOffered,
+} from "../account/account-utils.ts"
 import {
   computeAccountTransactionRows,
+  moveAccountTransactionToCashRegister,
   upsertAccountTransactionRows,
 } from "../account-transaction/account-transaction-actions.ts"
-import { deriveManualPaymentAccountTransactionId } from "../account-transaction/account-transaction-utils.ts"
+import { accountTransactionAmountByIdQuery } from "../account-transaction/account-transaction-queries.ts"
+import {
+  deriveCardTransactionIdAfterCashCorrection,
+  deriveManualPaymentAccountTransactionId,
+} from "../account-transaction/account-transaction-utils.ts"
 import { settingsQuery } from "../app-settings/app-settings-queries.ts"
 import { requireBillAcceptingPayment } from "../bill/bill-guards.ts"
 import { isPayableThroughAnyMethod } from "../bill/bill-utils.ts"
@@ -69,10 +77,12 @@ import { paymentNumberByPaymentIdQuery } from "../payment-number/payment-number-
 import { qerkoPluginQuery } from "../qerko-plugin/qerko-plugin-queries.ts"
 import {
   loadBillClosedAtForPayment,
+  markClaimCorrectedToCash,
   upsertReconciliationClaimRows,
 } from "../reconciliation-claim/reconciliation-claim-actions.ts"
 import { activeClaimedTransactionsByPaymentIdQuery } from "../reconciliation-claim/reconciliation-claim-queries.ts"
 import { deriveManualReconciliationClaimId } from "../reconciliation-claim/reconciliation-claim-utils.ts"
+import { refundsByPaymentIdQuery } from "../refund/refund-queries.ts"
 import { sumDistinctClaimedAmounts } from "../shared/claimed-amount.ts"
 import { dateToDateString } from "../shared/date-string-utils.ts"
 import type { EvoluDep } from "../shared/evolu-deps.ts"
@@ -110,9 +120,11 @@ import type {
   paymentCashRegister,
   paymentIban,
 } from "./payment.ts"
+import { cashCorrectionOf } from "./payment-cash-correction-utils.ts"
 import { isCashPayable, roundCashAmount } from "./payment-cash-utils.ts"
 import {
   type AccountCurrencyMismatchError,
+  type CorrectCardPaymentToCashError,
   type CreatePaymentError,
   createCardManualConfirmDisabledError,
   createCardSwitchioAccountNotFoundError,
@@ -129,6 +141,7 @@ import {
   createPaymentLightningInvoiceNotFoundError,
   createPaymentNotCanceledError,
   createPaymentNotClaimedError,
+  createPaymentNotCorrectableToCashError,
   createPaymentNotDeletableError,
   createPaymentNotFoundError,
   createPaymentNotOverpaidError,
@@ -166,6 +179,7 @@ import {
   paymentCardSwitchioByTransactionIdQuery,
   paymentLightningAddressByIdQuery,
   paymentQerkoTerminalByIdQuery,
+  paymentReconciliationsQuery,
   paymentSparkDetailsByIdQuery,
 } from "./payment-queries.ts"
 import { createVariableSymbolFromSerialNumber } from "./payment-symbol-utils.ts"
@@ -840,6 +854,24 @@ const writePaymentPaid =
             tipAmount: chargedTipAmount,
           }
 
+    const ownTransactionId = deriveManualPaymentAccountTransactionId({
+      accountKind,
+      paymentId,
+      accountId,
+    })
+    // A card that turns out charged after its payment was corrected to cash
+    // is more money, not the cash's row again (payment/0044).
+    const [ownTransaction] =
+      accountKind === "cardSwitchio"
+        ? await run.deps.evolu.loadQuery(
+            accountTransactionAmountByIdQuery(ownTransactionId)
+          )
+        : []
+    const accountTransactionId =
+      ownTransaction?.kind === "cashRegister"
+        ? deriveCardTransactionIdAfterCashCorrection({ paymentId, accountId })
+        : ownTransactionId
+
     // Computed up front rather than written through `createAccountTransaction`
     // and `claimManualReconciliation` as two separate mutation batches: the
     // account transaction's id is content-derived (no write needed to learn
@@ -850,11 +882,7 @@ const writePaymentPaid =
     // there permanently).
     const accountTransaction = computeAccountTransactionRows(
       {
-        id: deriveManualPaymentAccountTransactionId({
-          accountKind,
-          paymentId,
-          accountId,
-        }),
+        id: accountTransactionId,
         accountId,
         // The money landed on an account of this kind, and nothing else
         // records the movement: there is no bank statement row behind a
@@ -1077,6 +1105,74 @@ export const markPaymentPaidCard =
         }),
       })
     )
+  }
+
+/**
+ * Staff correcting a card they confirmed by hand to cash, because the
+ * customer paid in cash (payment/0044). It moves no money: the claimed
+ * transaction is moved to the cash register under its own id, so the
+ * payment's document and its EET sale keep naming it, and the claim keeps
+ * its moment and its device. There is no way back.
+ */
+export const correctCardPaymentToCash =
+  ({
+    paymentId,
+    deviceId,
+  }: {
+    readonly paymentId: PaymentId
+    readonly deviceId: DeviceId | null
+  }): Task<
+    PaymentId,
+    CorrectCardPaymentToCashError,
+    EvoluDep & EvoluOwnerDep & DateDep
+  > =>
+  async (run) => {
+    const { evolu, evoluOwner } = run.deps
+    const paymentResult = await run(loadPayment(paymentId))
+    if (!paymentResult.ok) return paymentResult
+    const payment = paymentResult.value
+
+    const accountId = createCashRegisterAccountId(payment.currency)
+    const [reconciliations, [card], refunds, cashAccounts] = await Promise.all([
+      evolu.loadQuery(paymentReconciliationsQuery(paymentId)),
+      evolu.loadQuery(paymentCardSwitchioByIdQuery(paymentId)),
+      evolu.loadQuery(refundsByPaymentIdQuery(paymentId)),
+      evolu.loadQuery(cashRegisterAccountByIdQuery(accountId)),
+    ])
+    const correction = cashCorrectionOf({
+      payment,
+      reconciliations,
+      card,
+      refundCount: refunds.length,
+    })
+    if (correction === null) {
+      return err(createPaymentNotCorrectableToCashError({ id: paymentId }))
+    }
+    if (cashAccounts.length === 0) {
+      return err(createCashRegisterAccountNotFoundError({ id: accountId }))
+    }
+
+    const correctedAt = TimestampMs(run.deps.date.now().getTime())
+    await runMutationWithCompletion((completion) => {
+      const options = { ...completion, owner: evoluOwner }
+      moveAccountTransactionToCashRegister(
+        evolu,
+        { id: correction.accountTransactionId, accountId },
+        options
+      )
+      markClaimCorrectedToCash(
+        evolu,
+        { id: correction.claimId, correctedAt, deviceId },
+        options
+      )
+      evolu.upsert(
+        "paymentCashRegister",
+        { id: paymentId, accountId, receivedAmount: payment.amount },
+        options
+      )
+    })
+
+    return ok(paymentId)
   }
 
 type RecordSwitchioApprovalError = PaymentNotFoundError

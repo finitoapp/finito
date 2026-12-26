@@ -498,21 +498,47 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       Separator:
         "drawn by the hero and the blocks Finito splits the payment detail into: payment-detail-facts, -bill, -eet and -history (design/0009)",
       DropdownMenu:
-        "the header's ⋯ menu with Copy ID and Delete, where web has a delete button (design/0009)",
+        "the header's ⋯ menu with Copy ID, Correct to cash and Delete, where web has a delete button (design/0009)",
       DropdownMenuTrigger:
-        "the header's ⋯ menu with Copy ID and Delete, where web has a delete button (design/0009)",
+        "the header's ⋯ menu with Copy ID, Correct to cash and Delete, where web has a delete button (design/0009)",
       DropdownMenuContent:
-        "the header's ⋯ menu with Copy ID and Delete, where web has a delete button (design/0009)",
+        "the header's ⋯ menu with Copy ID, Correct to cash and Delete, where web has a delete button (design/0009)",
       DropdownMenuItem:
-        "the header's ⋯ menu with Copy ID and Delete, where web has a delete button (design/0009)",
+        "the header's ⋯ menu with Copy ID, Correct to cash and Delete, where web has a delete button (design/0009)",
       DropdownMenuSeparator:
-        "the header's ⋯ menu with Copy ID and Delete, where web has a delete button (design/0009)",
+        "the header's ⋯ menu with Copy ID, Correct to cash and Delete, where web has a delete button (design/0009)",
       Collapsible:
         "drawn by Technical in detail-parts.tsx, which both detail screens share; web keeps PaymentDetailTechnical in payment-detail.tsx",
       CollapsibleContent:
         "drawn by Technical in detail-parts.tsx, which both detail screens share; web keeps PaymentDetailTechnical in payment-detail.tsx",
       CollapsibleTrigger:
         "drawn by Technical in detail-parts.tsx, which both detail screens share; web keeps PaymentDetailTechnical in payment-detail.tsx",
+    },
+  },
+  {
+    native: "src/features/activity/cash-correction-dialog.tsx",
+    web: [],
+    note: "the correction of a card confirmed by hand to cash, which only Finito offers (payment/0044)",
+    status: "matched",
+    allowedDifferences: {
+      Dialog:
+        "the correction of a card confirmed by hand to cash, which only Finito offers (payment/0044)",
+      DialogContent:
+        "the correction of a card confirmed by hand to cash, which only Finito offers (payment/0044)",
+      DialogHeader:
+        "the correction of a card confirmed by hand to cash, which only Finito offers (payment/0044)",
+      DialogTitle:
+        "the correction of a card confirmed by hand to cash, which only Finito offers (payment/0044)",
+      DialogFooter:
+        "the correction of a card confirmed by hand to cash, which only Finito offers (payment/0044)",
+      Alert:
+        "the correction of a card confirmed by hand to cash, which only Finito offers (payment/0044)",
+      AlertTitle:
+        "the correction of a card confirmed by hand to cash, which only Finito offers (payment/0044)",
+      AlertDescription:
+        "the correction of a card confirmed by hand to cash, which only Finito offers (payment/0044)",
+      Button:
+        "the correction of a card confirmed by hand to cash, which only Finito offers (payment/0044)",
     },
   },
   {

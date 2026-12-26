@@ -59,6 +59,8 @@ captured: no card digits, authorization code or note.
 - A card payment confirmed by hand has no SwitchioPay approval, so no refund
   id (payment/0009). It cannot be reversed or refunded to the card from the
   app and is refunded in cash or outside it.
+- One confirmed by mistake, when the customer paid in cash, is corrected to
+  cash (payment/0044).
 - The card terminal's closure (payment/0008) is unaffected; a payment
   charged on another terminal is not in SwitchioPay's batch.
 - Statistics count it as a card payment, since its transaction's kind is

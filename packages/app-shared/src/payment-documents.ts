@@ -117,6 +117,43 @@ export const paymentEetDue = (
     input: facts.input,
   })
 
+/**
+ * What correcting a card payment to cash does in EET (payment/0044):
+ * nothing for a sale EET has, or gets either way, as a sale carries no
+ * payment method; `sends` when only cash's policies report it; `null` when
+ * the payment stays out of EET, or is left to staff's answer.
+ */
+export const cashCorrectionEet = ({
+  facts,
+  eet,
+  hasDocument,
+  hasEetSale,
+}: {
+  readonly facts: PaymentDocumentFacts | null
+  readonly eet: PaymentEetFacts | undefined
+  readonly hasDocument: boolean
+  readonly hasEetSale: boolean
+}): "unchanged" | "sends" | null => {
+  if (hasEetSale) return "unchanged"
+  if (facts === null || eet === undefined) return null
+  const reports = (claims: PaymentDocumentFacts["claims"]): boolean =>
+    eetCoversPayment({
+      enabledAt: eet.enabledAt,
+      firstClaimedAt: claims[0]?.claimedAt ?? null,
+    }) &&
+    eetReportsPayment({
+      document: paymentDocumentDecision({ ...facts, claims }),
+      hasDocument,
+      eetPolicies: eet.policies,
+      input: facts.input,
+    })
+  if (
+    !reports(facts.claims.map((claim) => ({ ...claim, kind: "cashRegister" })))
+  )
+    return null
+  return reports(facts.claims) ? "unchanged" : "sends"
+}
+
 export const paymentDocumentsViewOf = ({
   documents,
   payment,

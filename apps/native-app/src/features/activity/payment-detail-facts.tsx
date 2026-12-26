@@ -96,6 +96,10 @@ export function PaymentFacts({
         : t("paymentDetail.facts.variableSymbol", {
             symbol: reconciliation.variableSymbol,
           })
+    const correctedFromCard =
+      kind === "cashRegister" &&
+      reconciliation !== undefined &&
+      reconciliation.correctedToCashAt !== null
     // The money that settled it opens its movement (navigation/0020) on a
     // device that may open Accounting.
     const transactionId = admin
@@ -114,7 +118,11 @@ export function PaymentFacts({
                 tid: qerkoTerminalTid,
               })
             : t(paymentMethodLabelKey[kind]),
-        value: value === "" ? undefined : value,
+        value: correctedFromCard
+          ? t("paymentDetail.facts.correctedFromCard")
+          : value === ""
+            ? undefined
+            : value,
       },
     ]
   })

@@ -8,6 +8,7 @@ import {
 import type { SqlBool } from "kysely"
 
 import { createQuery } from "../../evolu/schema.ts"
+import type { AccountTransactionKind } from "../account-transaction/account-transaction-types.ts"
 import { cacheQuery } from "../shared/evolu-utils.ts"
 import type { TimestampMs } from "../shared/schema.ts"
 import { claimsOfPayment } from "../tax-document/tax-document-queries.ts"
@@ -23,9 +24,22 @@ const issuedBetweenSql = (fromDay: string, lastDay: string) =>
   kyselySql<SqlBool>`"taxDocument"."year" between ${Number(fromDay.slice(0, 4))} and ${Number(lastDay.slice(0, 4))} and ${issuedOnSql} between ${fromDay} and ${lastDay}`
 
 /**
+ * The kind of the money that settled a sale document as it stands now: the
+ * cash register's once staff corrected a card to cash (payment/0044), which
+ * the frozen document does not say. It seeks by owner and id.
+ */
+const settledKindSql = (document: "taxDocument" | "replaced") =>
+  kyselySql<AccountTransactionKind | null>`(
+    select "settled"."kind" from "accountTransaction" as "settled"
+    where "settled"."ownerId" = ${kyselySql.ref(`${document}.ownerId`)}
+      and "settled"."id" = json_extract(${kyselySql.ref(`${document}.contentJson`)}, '$.settlement.accountTransactionId')
+  )`
+
+/**
  * The documents issued from `fromDay` to `lastDay` (`issuedBetweenSql`),
  * naming no payment (closing/0014), each with the receipt it replaced and
- * the number of the document that replaced it, if any (closing/0018).
+ * the number of the document that replaced it, if any (closing/0018), and
+ * what their money is recorded as now.
  */
 export const exportDocumentsQuery = cacheQuery(
   (fromDay: string, lastDay: string) =>
@@ -44,6 +58,8 @@ export const exportDocumentsQuery = cacheQuery(
           "replaced.id as replacedId",
           "replaced.deviceId as replacedDeviceId",
           "replaced.contentJson as replacedContentJson",
+          settledKindSql("taxDocument").as("settledKind"),
+          settledKindSql("replaced").as("replacedSettledKind"),
         ])
         .select((expression) =>
           expression

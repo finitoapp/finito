@@ -756,6 +756,34 @@ export const enPayment = {
   "paymentDetail.hero.canceled": "canceled {time}",
   "paymentDetail.menu.more": "More actions",
   "paymentDetail.menu.copyId": "Copy ID",
+  "paymentDetail.menu.correctToCash": "Correct to cash…",
+  "paymentDetail.cashCorrection.title": "Correct the payment to cash?",
+  "paymentDetail.cashCorrection.warning.title":
+    "Only corrects the records for accounting",
+  "paymentDetail.cashCorrection.warning.description":
+    "No money moves. If the terminal really charged the card, you cannot return that money here. Return it on the terminal.",
+  "paymentDetail.cashCorrection.moves":
+    "{amount} is added to the cash in the register and taken off card payments.",
+  "paymentDetail.cashCorrection.eetUnchanged": "Nothing changes in EET.",
+  "paymentDetail.cashCorrection.eetSends": "The sale will now be sent to EET.",
+  "paymentDetail.cashCorrection.document":
+    "The issued document still says it was paid by card. The export for the accountant says cash.",
+  "paymentDetail.cashCorrection.confirm": "Correct to cash",
+  "paymentDetail.cashCorrection.cancel": "Back",
+  "paymentDetail.cashCorrection.irreversible":
+    "This cannot be undone. It is recorded in the payment’s history.",
+  "paymentDetail.cashCorrection.done": "The payment is corrected to cash.",
+  "paymentDetail.cashCorrection.error.notCorrectable":
+    "This payment can no longer be corrected to cash.",
+  "paymentDetail.cashCorrection.error.noCashRegister":
+    "Turn on cash payments first.",
+  "paymentDetail.facts.correctedFromCard": "corrected from card",
+  "paymentDetail.history.correctedToCash": "Corrected to cash",
+  "paymentDetail.history.correctedToCash.note":
+    "Only the record was corrected, no money moved.",
+  "refund.page.cashCorrection.question":
+    "Did the customer pay in cash in the first place? Then return nothing and only correct the payment.",
+  "refund.page.cashCorrection.action": "Correct the payment to cash",
   "paymentDetail.history.title": "History",
   "paymentDetail.history.created": "Payment created",
   "paymentDetail.history.canceled": "Canceled",
