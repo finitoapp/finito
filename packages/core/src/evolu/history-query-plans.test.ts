@@ -308,16 +308,6 @@ const growingWalks: Record<string, ReadonlyArray<string>> = {
     "SEARCH replacement USING COVERING INDEX taxDocument_replacedDocumentId_isDeleted (replacedDocumentId>?)",
     "SEARCH stalePayment USING COVERING INDEX payment_taxDocumentId_confirmedPaidAt (taxDocumentId=?)",
   ],
-  // Every day repeats its variable symbols.
-  ibanReconciliationCandidateByAccountTransactionIdQuery: [
-    "SEARCH paymentIban USING INDEX paymentIban_variableSymbol (variableSymbol=?)",
-  ],
-  ibanReconciliationCandidateByValuesQuery: [
-    "SEARCH paymentIban USING INDEX paymentIban_variableSymbol (variableSymbol=?)",
-  ],
-  ibanTransactionsWithReconciliationCandidateQuery: [
-    "SEARCH paymentIban USING INDEX paymentIban_variableSymbol (variableSymbol=?)",
-  ],
   // Invoices nobody paid never leave.
   unsettledLightningAddressPaymentsQuery: [
     "SEARCH paymentLightningAddress USING INDEX paymentLightningAddress_preimage (preimage=?)",

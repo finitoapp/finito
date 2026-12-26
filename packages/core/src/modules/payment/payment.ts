@@ -360,9 +360,10 @@ export const paymentIndexes = ((create) => [
   create("paymentLightningAddress_preimage")
     .on("paymentLightningAddress")
     .column("preimage"),
-  create("paymentIban_variableSymbol")
+  // Both symbols: every day repeats its variable ones (payment/0039).
+  create("paymentIban_variableSymbol_specificSymbol")
     .on("paymentIban")
-    .column("variableSymbol"),
+    .columns(["variableSymbol", "specificSymbol"]),
 ]) satisfies IndexesConfig
 
 export type PaymentRow = InferTable<typeof payment>
