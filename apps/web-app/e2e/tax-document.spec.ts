@@ -272,7 +272,7 @@ test("a VAT payer's 12 400 Kč payment waits for its buyer, entered by its IČO,
     await expect(card).toContainText("8× Degustační menu")
     await expect(card).toContainText("bez DPH 1 280,99 za kus")
     await expect(card).toContainText(/21 %\s*10 247,93\s*2 152,07\s*12 400,00/)
-    await expect(card).not.toContainText("IČO: 88403173")
+    await expect(card).toContainText("IČO: 88403173")
     expect(ares.lookups).toEqual(["88403173"])
   })
 })
