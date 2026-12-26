@@ -65,7 +65,7 @@ landing.eet.handles.title
 Finito sends the records for you
 
 landing.eet.hero.body
-From 1 January 2027, Finito sends every payment it receives to EET on its own. It costs nothing, and neither does the cash register certificate from the Financial Administration.
+From 1 January 2027, Finito sends every payment with a document to EET on its own. It costs nothing, and neither does the cash register certificate from the Financial Administration.
 
 landing.eet.hero.eyebrow
 Finito is ready for Czech EET 2.0
@@ -89,7 +89,7 @@ landing.eet.setup.eyebrow
 Setting up Finito
 
 landing.eet.setup.on.body
-From then on, Finito sends every payment it receives as a sale: cash, QR payments and bitcoin.
+From then on, Finito sends every payment with a document as a sale: cash, QR payments and bitcoin.
 
 landing.eet.setup.tip.body
 Tips that belong to the business are part of the sale. When they belong to the employees, Finito leaves them out.
