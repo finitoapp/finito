@@ -112,6 +112,7 @@ export const sampleDocument = ({
         deviceId: null,
         claimedAt: TimestampMs(issuedAt.getTime()),
         kind: "cardSwitchio",
+        correctedToCash: false,
         money: sampleTotal,
       },
       coveredTransactionIds: [sampleTransactionId],

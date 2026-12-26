@@ -22,7 +22,8 @@ covered its goods is the settlement `derivePaymentSettlement` picks.
 - A paid payment belongs to the **method group** of its settling claim's
   transaction kind (`methodGroupOfKind`): `cash` (the cash register),
   `card` (SwitchioPay, a Qerko terminal), `transfer` (IBAN), `bitcoin`
-  (Spark, Cashu, a Lightning address, on-chain) and `qerkoPayment`.
+  (Spark, Cashu, a Lightning address, on-chain) and `qerkoPayment`. A card
+  corrected to cash stays in `card` (payment/0044).
 - The account's **document policy** is kept as changes, one
   `methodPolicyChange` row per group and save (`subject: "document"`, the
   group, `always`, `never` or `ask`, and `effectiveFrom`, when it was

@@ -13,6 +13,8 @@ export interface SettlementClaim {
   readonly deviceId: DeviceId | null
   readonly claimedAt: TimestampMs
   readonly kind: AccountTransactionKind
+  /** A card staff corrected to cash (payment/0044): `kind` says cash now. */
+  readonly correctedToCash: boolean
   readonly money: number
 }
 

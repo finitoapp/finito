@@ -137,17 +137,20 @@ export const testFactsRowClaim = (
     claimedAt = 2_000,
     deviceId = testTill,
     kind = "cardSwitchio",
+    correctedToCashAt = null,
   }: {
     readonly amount?: number
     readonly claimedAt?: number
     readonly deviceId?: DeviceId | null
     readonly kind?: FactsRowClaim["kind"]
+    readonly correctedToCashAt?: FactsRowClaim["correctedToCashAt"]
   } = {}
 ) =>
   ({
     accountTransactionId: testTransactionId(name),
     deviceId,
     claimedAt: TimestampMs(claimedAt),
+    correctedToCashAt,
     kind,
     amount,
     currency: "CZK",

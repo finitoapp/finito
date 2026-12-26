@@ -76,6 +76,7 @@ const claim = (
   deviceId: testTill,
   claimedAt: TimestampMs(claimedAt),
   kind: "cardSwitchio",
+  correctedToCash: false,
   money,
 })
 

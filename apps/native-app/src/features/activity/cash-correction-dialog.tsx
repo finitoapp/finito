@@ -58,11 +58,6 @@ const correctionErrorKeys = {
     "paymentDetail.cashCorrection.error.noCashRegister",
 } satisfies Record<CorrectCardPaymentToCashError["type"], TranslationKey>
 
-const eetEffectKeys = {
-  unchanged: "paymentDetail.cashCorrection.eetUnchanged",
-  sends: "paymentDetail.cashCorrection.eetSends",
-} as const satisfies Record<"unchanged" | "sends", TranslationKey>
-
 interface CorrectablePayment {
   readonly id: PaymentId
   readonly amount: NonNegativeInteger
@@ -168,12 +163,9 @@ function CashCorrectionContent({
   const toast = useToast()
   const runToast = useRunToast()
   const { device } = useAtomValue(accountAtom)
-  const { view, cashCorrectionEet } = usePaymentDocuments(payment.id)
+  const { cashCorrectionNotices } = usePaymentDocuments(payment.id)
   // The correction itself changes what the dialog reads while it closes.
-  const [effects] = useState({
-    eet: cashCorrectionEet,
-    hasDocument: view.type === "issued",
-  })
+  const [notices] = useState(cashCorrectionNotices)
   const [pending, setPending] = useState(false)
   // Two taps can land before React re-renders `pending`.
   const confirmingRef = useRef(false)
@@ -231,18 +223,9 @@ function CashCorrectionContent({
             ),
           })}
         />
-        {effects.eet === null ? null : (
-          <Effect
-            icon={effects.eet === "sends" ? Check : Minus}
-            text={t(eetEffectKeys[effects.eet])}
-          />
-        )}
-        {effects.hasDocument ? (
-          <Effect
-            icon={Minus}
-            text={t("paymentDetail.cashCorrection.document")}
-          />
-        ) : null}
+        {notices.map((key) => (
+          <Effect key={key} icon={Minus} text={t(key)} />
+        ))}
         <Text
           pt={4}
           fontSize={fontSize.xs}

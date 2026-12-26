@@ -743,13 +743,18 @@ export const csPayment = {
   "paymentDetail.cashCorrection.warning.title":
     "Slouží jen k opravě podkladů pro účetnictví",
   "paymentDetail.cashCorrection.warning.description":
-    "Žádné peníze se nepřesunou. Pokud terminál kartu opravdu strhl, tady peníze nevrátíte. Vraťte je na terminálu.",
+    "Žádné peníze se nepřesunou. Pokud terminál peníze z karty opravdu strhl, tady je nevrátíte. Vraťte je na terminálu.",
   "paymentDetail.cashCorrection.moves":
     "{amount} se přičte k hotovosti v pokladně a odečte z plateb kartou.",
+  "paymentDetail.cashCorrection.documentIssued":
+    "Doklad se nezmění, zůstane na něm „kartou“. V exportu pro účetní bude „hotově“.",
+  "paymentDetail.cashCorrection.documentNotYet":
+    "Doklad se teprve vystaví, už s „hotově“.",
+  "paymentDetail.cashCorrection.documentNone":
+    "Doklad se opravou nevystaví. Když ho potřebujete, vystavte ho v detailu platby.",
   "paymentDetail.cashCorrection.eetUnchanged": "V EET se nic nezmění.",
-  "paymentDetail.cashCorrection.eetSends": "Tržba se teď odešle do EET.",
-  "paymentDetail.cashCorrection.document":
-    "Na vystaveném dokladu zůstane „kartou“. V exportu pro účetní bude „hotově“.",
+  "paymentDetail.cashCorrection.eetByHand":
+    "V EET se nic nezmění. Platby v hotovosti tam hlásíte, tuto proto nahlaste v detailu platby.",
   "paymentDetail.cashCorrection.confirm": "Opravit na hotově",
   "paymentDetail.cashCorrection.cancel": "Zpět",
   "paymentDetail.cashCorrection.irreversible":

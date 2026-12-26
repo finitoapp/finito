@@ -46,6 +46,7 @@ export const cashCorrectionOf = ({
     | {
         readonly approvedAt: number | null
         readonly authCode: string | null
+        readonly maskedPan: string | null
         readonly refundId: string | null
       }
     | undefined
@@ -68,6 +69,7 @@ export const cashCorrectionOf = ({
     card !== undefined &&
     (card.approvedAt !== null ||
       card.authCode !== null ||
+      card.maskedPan !== null ||
       card.refundId !== null)
   if (approvedByTerminal || !isCashPayable(payment)) return null
 

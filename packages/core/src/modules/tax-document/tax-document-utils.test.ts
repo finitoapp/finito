@@ -6,7 +6,6 @@ import {
 } from "@evolu/common"
 import { describe, expect, test } from "vitest"
 import { z } from "zod"
-
 import {
   testAccountDocumentFacts,
   testCorrectiveDocumentContent,
@@ -28,6 +27,7 @@ import {
 } from "../../testing/tax-documents.ts"
 import type { ItemId } from "../item/item-types.ts"
 import { VatNumber } from "../legal-entity/legal-entity-types.ts"
+import type { MethodPolicy } from "../method-policy/method-policy-types.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import type { RefundId } from "../refund/refund-types.ts"
 import { NumberingCodeIndex } from "../shared/numbering.ts"
@@ -436,6 +436,40 @@ describe("derivePaymentDocumentState: the group's policy", () => {
         })
       )
     ).toEqual({ type: "none" })
+  })
+
+  test("a card corrected to cash keeps the card's policy: no document is dropped or added, and one still to come says cash (payment/0044)", () => {
+    const corrected = {
+      claims: [
+        testFactsRowClaim("card", {
+          kind: "cashRegister",
+          correctedToCashAt: TimestampMs(3_000),
+        }),
+      ],
+      cashReceivedAmount: NonNegativeInteger(12_000),
+    }
+    const policies = (card: MethodPolicy, cash: MethodPolicy) => ({
+      documentPolicies: testPolicyChanges([
+        { group: "card", policy: card },
+        { group: "cash", policy: cash },
+      ]),
+    })
+
+    expect(
+      derivePaymentDocumentState(
+        keypadSale(corrected, policies("always", "never"))
+      )
+    ).toMatchObject({ type: "due", draft: { paymentMethod: "cash" } })
+    expect(
+      derivePaymentDocumentState(
+        keypadSale(corrected, policies("never", "always"))
+      )
+    ).toEqual({ type: "declined", group: "card" })
+    expect(
+      derivePaymentDocumentState(
+        keypadSale(corrected, policies("ask", "always"))
+      )
+    ).toEqual({ type: "undecided", group: "card", asksNextTime: false })
   })
 })
 
