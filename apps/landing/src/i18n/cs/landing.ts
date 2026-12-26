@@ -352,6 +352,41 @@ export const csLanding = {
   "landing.notFound.status": "stránka nenalezena",
   "landing.notFound.thanks": "Děkujeme za návštěvu",
   "landing.notFound.title": "Tahle stránka tu není",
+  "landing.options.body":
+    "Aplikace je pro všechny stejná a kompletní. Platíte pouze třetí straně u plateb kartou nebo nám, když potřebujete něco navíc.",
+  "landing.options.card.action": "Chci platby kartou",
+  "landing.options.card.body":
+    "Pro podniky, kde zákazníci chtějí platit i kartou.",
+  "landing.options.card.note": "za terminál",
+  "landing.options.card.point.devices": "Karty na terminálu i na mobilu",
+  "landing.options.card.point.everything": "Všechno, co je zdarma",
+  "landing.options.card.point.freeTerminal":
+    "Terminál zdarma od 100 000 Kč karetního obratu",
+  "landing.options.card.priceUnit": "z plateb kartou",
+  "landing.options.card.title": "S platbami kartou",
+  "landing.options.custom.action": "Napište nám",
+  "landing.options.custom.body":
+    "Když váš provoz potřebuje něco navíc. Řekněte nám co a najdeme cestu.",
+  "landing.options.custom.note": "Podle toho, co budete potřebovat.",
+  "landing.options.custom.point.features": "Úpravy a funkce pro váš provoz",
+  "landing.options.custom.point.setup": "Pomoc s nastavením a rozjezdem",
+  "landing.options.custom.point.systems":
+    "Napojení na systémy, které používáte",
+  "landing.options.custom.price": "Dohodou",
+  "landing.options.custom.title": "Řešení na míru",
+  "landing.options.eyebrow": "Na výběr",
+  "landing.options.free.action": "Stáhnout aplikaci",
+  "landing.options.free.badge": "Nejlepší pro začátek",
+  "landing.options.free.body":
+    "Celá aplikace se vším, co umí. Stáhnete ji a můžete rovnou prodávat.",
+  "landing.options.free.note": "Bez měsíčních plateb a bez smlouvy.",
+  "landing.options.free.point.bills": "Položky, stoly a rozdělení účtu",
+  "landing.options.free.point.eet": "EET 2.0 a statistiky prodeje",
+  "landing.options.free.point.payments":
+    "Platby přes QR kód, hotovost i bitcoin",
+  "landing.options.free.price": "0 Kč",
+  "landing.options.free.title": "Komplet zdarma",
+  "landing.options.title": "{appName} je zdarma",
   "landing.privacy.meta.description":
     "Jaká data {appName} zpracovává, se kterými službami komunikuje a co tyto služby vidí. Tytéž zásady, které aplikace ukazuje v Nastavení › O aplikaci › Data a soukromí.",
   "landing.privacy.meta.title": "Zásady ochrany soukromí {appNameGen}",
