@@ -1,15 +1,18 @@
+import "@/features/landing/landing-scenes.css"
+
 import {
   ArrowRightIcon,
   CalendarDaysIcon,
   FileSpreadsheetIcon,
   type LucideIcon,
+  MousePointer2Icon,
   ReceiptTextIcon,
   SendIcon,
 } from "lucide-react"
 import type { StaticImageData } from "next/image"
 import { landingT } from "@/core/landing-copy.ts"
 import { documentPaths } from "@/core/landing-documents.ts"
-import { Reveal } from "@/features/landing/landing-effects.tsx"
+import { Reveal, Scene } from "@/features/landing/landing-effects.tsx"
 import { LandingLink } from "@/features/landing/landing-link.tsx"
 import {
   accountingDesktops,
@@ -127,8 +130,12 @@ function Spreadsheet({ label }: { readonly label: string }) {
           </tr>
         </thead>
         <tbody>
-          {sheet.rows.map((row) => (
-            <tr key={row.join()} className="border-t">
+          {sheet.rows.map((row, index) => (
+            <tr
+              key={row.join()}
+              className="landing-export-row border-t"
+              style={{ animationDelay: `${2.75 + index * 0.35}s` }}
+            >
               {row.map((cell, index) => (
                 <td
                   key={sheet.columns[index]}
@@ -166,14 +173,22 @@ function DesktopWindow({
         <span className="size-2.5 rounded-full bg-white/20" />
         <span className="size-2.5 rounded-full bg-white/20" />
       </div>
-      <img
-        src={image.src}
-        alt={alt}
-        width={image.width}
-        height={image.height}
-        loading="lazy"
-        className="h-auto w-full"
-      />
+      <div className="relative">
+        <img
+          src={image.src}
+          alt={alt}
+          width={image.width}
+          height={image.height}
+          loading="lazy"
+          className="h-auto w-full"
+        />
+        {/* Over the export button, the same in every language. */}
+        <div aria-hidden="true" className="landing-export-press" />
+        <MousePointer2Icon
+          aria-hidden="true"
+          className="landing-export-pointer h-auto fill-white text-black"
+        />
+      </div>
     </div>
   )
 }
@@ -232,16 +247,18 @@ export function LandingAccountant({
               <ArrowRightIcon aria-hidden="true" className="size-4" />
             </LandingLink>
           </Reveal>
-          <Reveal className="relative">
-            <Glow size="80%" top="50%" left="50%" />
-            <DesktopWindow
-              image={accountingDesktops[language]}
-              alt={t("landing.accountant.app.alt")}
-            />
-            {/* The file the window's button makes, over its lower corner. */}
-            <div className="relative -mt-12 sm:-mt-24 sm:ml-auto sm:max-w-xl">
-              <Spreadsheet label={t("landing.accountant.sheet.label")} />
-            </div>
+          <Reveal>
+            <Scene className="relative">
+              <Glow size="80%" top="50%" left="50%" />
+              <DesktopWindow
+                image={accountingDesktops[language]}
+                alt={t("landing.accountant.app.alt")}
+              />
+              {/* The file the window's button makes, over its lower corner. */}
+              <div className="landing-export-file relative -mt-12 sm:-mt-24 sm:ml-auto sm:max-w-xl">
+                <Spreadsheet label={t("landing.accountant.sheet.label")} />
+              </div>
+            </Scene>
           </Reveal>
         </div>
       </div>

@@ -30,6 +30,7 @@ import { LandingFeatureStory } from "@/features/landing/landing-feature-story.ts
 import { LandingHero } from "@/features/landing/landing-hero.tsx"
 import { LandingLink } from "@/features/landing/landing-link.tsx"
 import {
+  mockupBoxStyle,
   mockupHeight,
   mockupMarks,
   mockupsByLanguage,
@@ -187,6 +188,8 @@ export function LandingPage({ language }: { readonly language: Language }) {
           width: mockupWidth,
           height: mockupHeight,
           paidCheck: mockupMarks.paidCheck,
+          qrCard: mockupBoxStyle(mockupMarks.qrCard),
+          taps: mockupMarks.taps,
         }}
       />
       {/* Documents: Finito's, and a Czech business's only (landing/0026). */}

@@ -1,11 +1,14 @@
 import "@/features/landing/landing-receipt.css"
+import "@/features/landing/landing-scenes.css"
 
 import { paperLines } from "@payky/app-shared/paper-lines"
+import { documentLinkOrigins } from "@payky/core/modules/document-link/document-link-utils"
 import { documentPrintRows } from "@payky/core/modules/tax-document/tax-document-print-rows"
 import type { TaxDocumentContent } from "@payky/core/modules/tax-document/tax-document-types"
 import {
   ArrowRightIcon,
   DownloadIcon,
+  LinkIcon,
   type LucideIcon,
   PrinterIcon,
   Share2Icon,
@@ -13,7 +16,7 @@ import {
 } from "lucide-react"
 import { landingT } from "@/core/landing-copy.ts"
 import { documentPaths, pageUrl } from "@/core/landing-documents.ts"
-import { Reveal } from "@/features/landing/landing-effects.tsx"
+import { Reveal, Scene } from "@/features/landing/landing-effects.tsx"
 import { LandingLink } from "@/features/landing/landing-link.tsx"
 import type { DocumentsLanguage } from "@/features/landing/landing-mockups.ts"
 import {
@@ -134,6 +137,53 @@ function PrintedReceipt({ label }: { readonly label: string }) {
   )
 }
 
+/** Where a digital receipt opens. */
+const receiptHost = new URL(documentLinkOrigins.production).host
+
+/** The QR card's code, which the customer's camera sees too. */
+const qrCodeId = "landing-receipt-code"
+
+/** The customer's camera before the receipt opens: only the scene shows it. */
+function Camera({ size }: { readonly size: number }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,#5b5348,#2a2723_55%,#151412)]"
+    >
+      <div className="absolute top-[26%] left-[17%] aspect-square w-[66%]">
+        <div className="landing-scan-code size-full rounded-[4cqw] bg-white p-[3cqw] shadow-2xl">
+          <svg
+            aria-hidden="true"
+            viewBox={`0 0 ${size} ${size}`}
+            shapeRendering="crispEdges"
+            className="size-full"
+          >
+            <use href={`#${qrCodeId}`} />
+          </svg>
+        </div>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 100 100"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={4}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="landing-scan-frame absolute -inset-[9%] size-[118%]"
+        >
+          <path d="M2 20V8a6 6 0 0 1 6-6h12M80 2h12a6 6 0 0 1 6 6v12M98 80v12a6 6 0 0 1-6 6H80M20 98H8a6 6 0 0 1-6-6V80" />
+        </svg>
+        <div className="landing-scan-line absolute inset-x-0 top-0" />
+      </div>
+      <div className="landing-scan-link absolute inset-x-[5%] top-[67%] flex items-center justify-center gap-[2cqw] rounded-full bg-primary py-[4cqw] text-[6cqw] font-semibold text-primary-foreground">
+        <LinkIcon className="size-[7cqw]" />
+        {receiptHost}
+      </div>
+      <div className="landing-fingertip landing-scan-tap top-[71%] left-[60%]" />
+    </div>
+  )
+}
+
 /** The digital receipt's page, `apps/document-link`, on the customer's phone. */
 function ReceiptOnPhone({
   language,
@@ -146,26 +196,29 @@ function ReceiptOnPhone({
   return (
     <div className="relative w-full pb-6">
       <Glow size="90%" top="50%" left="55%" />
-      <div className="relative ml-auto w-[68%]">
+      <div className="landing-scan-phone relative ml-auto w-[68%]">
         <PhoneFrame>
-          <div className="@container flex aspect-[9/19.5] flex-col overflow-hidden rounded-[1.2rem] bg-[#f3f2ee] text-[#1b1e21]">
-            <div className="min-h-0 flex-1 overflow-hidden px-[5%] pt-[9%]">
-              <div className="bg-[#fffefa] px-[6%] py-[6%] shadow-lg">
-                <ReceiptText label={t("landing.receipts.phone.alt")} />
+          <div className="@container relative aspect-[9/19.5] overflow-hidden rounded-[1.2rem]">
+            <Camera size={size} />
+            <div className="landing-scan-page absolute inset-0 flex flex-col bg-[#f3f2ee] text-[#1b1e21]">
+              <div className="min-h-0 flex-1 overflow-hidden px-[5%] pt-[9%]">
+                <div className="bg-[#fffefa] px-[6%] py-[6%] shadow-lg">
+                  <ReceiptText label={t("landing.receipts.phone.alt")} />
+                </div>
               </div>
-            </div>
-            {/* Sized by the screen, as the receipt's type is. */}
-            <div
-              aria-hidden="true"
-              className="flex gap-[3cqw] bg-[#f3f2ee] p-[5cqw] text-[5.5cqw] font-semibold shadow-[0_-8px_16px_#f3f2ee]"
-            >
-              <span className="flex h-[17cqw] flex-1 items-center justify-center gap-[3cqw] rounded-[5cqw] bg-primary text-primary-foreground">
-                <DownloadIcon className="size-[7cqw]" />
-                {t("landing.receipts.phone.pdf")}
-              </span>
-              <span className="flex size-[17cqw] items-center justify-center rounded-[5cqw] border border-black/10 bg-white">
-                <Share2Icon className="size-[7cqw]" />
-              </span>
+              {/* Sized by the screen, as the receipt's type is. */}
+              <div
+                aria-hidden="true"
+                className="flex gap-[3cqw] bg-[#f3f2ee] p-[5cqw] text-[5.5cqw] font-semibold shadow-[0_-8px_16px_#f3f2ee]"
+              >
+                <span className="flex h-[17cqw] flex-1 items-center justify-center gap-[3cqw] rounded-[5cqw] bg-primary text-primary-foreground">
+                  <DownloadIcon className="size-[7cqw]" />
+                  {t("landing.receipts.phone.pdf")}
+                </span>
+                <span className="flex size-[17cqw] items-center justify-center rounded-[5cqw] border border-black/10 bg-white">
+                  <Share2Icon className="size-[7cqw]" />
+                </span>
+              </div>
             </div>
           </div>
         </PhoneFrame>
@@ -179,7 +232,7 @@ function ReceiptOnPhone({
             shapeRendering="crispEdges"
             className="w-full rounded-xl bg-white"
           >
-            <path d={path} fill="#000" />
+            <path id={qrCodeId} d={path} fill="#000" />
           </svg>
           <p className="hidden text-center text-xs leading-snug font-semibold text-balance sm:block">
             {t("landing.receipts.phone.scan")}
@@ -265,10 +318,11 @@ export function LandingReceipts({
             />
           </ul>
         </Reveal>
-        {/* Its own reveal: the paper prints once it is in view itself. */}
-        <Reveal className="mx-auto grid w-full max-w-lg grid-cols-[5fr_6fr] items-start gap-2 sm:gap-6 lg:max-w-none">
-          <PrintedReceipt label={t("landing.receipts.print.alt")} />
-          <ReceiptOnPhone language={language} />
+        <Reveal>
+          <Scene className="mx-auto grid w-full max-w-lg grid-cols-[5fr_6fr] items-start gap-2 sm:gap-6 lg:max-w-none">
+            <PrintedReceipt label={t("landing.receipts.print.alt")} />
+            <ReceiptOnPhone language={language} />
+          </Scene>
         </Reveal>
       </div>
     </section>

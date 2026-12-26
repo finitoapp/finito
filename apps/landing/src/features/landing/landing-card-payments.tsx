@@ -1,6 +1,9 @@
+import "@/features/landing/landing-scenes.css"
+
 import {
   ArrowRightIcon,
   type LucideIcon,
+  NfcIcon,
   PercentIcon,
   ReceiptTextIcon,
   SmartphoneIcon,
@@ -8,7 +11,7 @@ import {
 } from "lucide-react"
 import { type LandingT, landingT } from "@/core/landing-copy.ts"
 import { landingTerminalPaths } from "@/core/landing-site.ts"
-import { Reveal } from "@/features/landing/landing-effects.tsx"
+import { Reveal, Scene } from "@/features/landing/landing-effects.tsx"
 import { LandingLink } from "@/features/landing/landing-link.tsx"
 import {
   Eyebrow,
@@ -77,6 +80,21 @@ function Screen({
   )
 }
 
+/** The customer's card, of no bank in particular. */
+function BankCard() {
+  return (
+    <div className="flex aspect-[1.586] w-full -rotate-6 flex-col justify-between rounded-xl bg-linear-to-br from-[#4d5b73] via-[#2c3547] to-[#171c28] p-[9%] text-white/80 shadow-2xl ring-1 ring-white/20">
+      <div className="flex items-center justify-between">
+        <span className="h-4 w-5.5 rounded-sm bg-linear-to-br from-[#f3d98b] to-[#b98f34] sm:h-5 sm:w-7" />
+        <NfcIcon className="size-4 sm:size-5" />
+      </div>
+      <span className="font-mono text-[0.6rem] tracking-widest sm:text-xs">
+        •••• 4242
+      </span>
+    </div>
+  )
+}
+
 /** A photo of the card terminal, a phone taking a card payment beside it. */
 function CardStage({ language }: { readonly language: Language }) {
   const t = landingT(language)
@@ -96,12 +114,33 @@ function CardStage({ language }: { readonly language: Language }) {
       </Placed>
       <Placed right="0" bottom="0" width="30%" className="z-10 rotate-6">
         <PhoneFrame>
-          <Screen
-            src={terminalShots[language]["pay-received"]}
-            alt={t("landing.card.stage.phone.alt")}
-            className="rounded-[1.2rem]"
-          />
+          <div className="relative overflow-hidden rounded-[1.2rem]">
+            <Screen
+              src={terminalShots[language]["pay-received"]}
+              alt={t("landing.card.stage.phone.alt")}
+            />
+            <div aria-hidden="true" className="landing-card-ping" />
+            {/* What the phone shows until the card is on it. */}
+            <div
+              aria-hidden="true"
+              className="landing-card-waiting absolute inset-0"
+            >
+              <Screen src={terminalShots[language]["pay-waiting"]} alt="" />
+            </div>
+          </div>
         </PhoneFrame>
+      </Placed>
+      <Placed right="0%" bottom="9%" width="30%" className="z-20">
+        <div aria-hidden="true" className="relative">
+          <div className="landing-card-wave" />
+          <div
+            className="landing-card-wave"
+            style={{ animationDelay: "350ms" }}
+          />
+          <div className="landing-card-hand">
+            <BankCard />
+          </div>
+        </div>
       </Placed>
       <StageLabel
         t={t}
@@ -205,7 +244,9 @@ export function LandingCardPayments({
             </LandingLink>
           </Reveal>
           <Reveal className="px-2 pb-6 sm:px-6">
-            <CardStage language={language} />
+            <Scene>
+              <CardStage language={language} />
+            </Scene>
           </Reveal>
         </div>
       </div>
