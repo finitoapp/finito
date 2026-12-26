@@ -32,6 +32,7 @@
     "docs:screenshots:native": "bun run --cwd apps/native-app docs:screenshots",
     "docs:screenshots:terminal": "bun run --cwd apps/native-app docs:screenshots:terminal",
     "google-play:assets": "bun run --cwd apps/native-app google-play:assets",
+    "docs:sale-ways": "bun run --cwd apps/native-app docs:sale-ways",
     "docs:screenshots:install-browser": "bun run --cwd apps/web-app docs:screenshots:install-browser",
     "docs:videos:capture": "bun run --cwd apps/web-app docs:videos:capture",
     "docs:videos:render": "bun run --cwd apps/web-app docs:videos:render",

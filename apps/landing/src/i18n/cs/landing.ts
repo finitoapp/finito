@@ -263,16 +263,18 @@ export const csLanding = {
   "landing.flows.bill.audience": "Malé obchody, prodejny a kiosky",
   "landing.flows.bill.short": "Položky",
   "landing.flows.bill.step1.body":
-    "Položky s cenou a kategorií přidáte jednou. Stačí naskenovat čárový kód a název se často dohledá sám.",
-  "landing.flows.bill.step1.title": "Založíte si katalog",
+    "Položky s fotkou a cenou přidáte jednou. Při prodeji na ně jen klepnete nebo naskenujete čárový kód.",
+  "landing.flows.bill.step1.title": "Namarkujete nákup",
   "landing.flows.bill.step2.body":
-    "Klepnutím nebo skenem skládáte účet. Zákazník vidí přesně, co platí, a vy se nepřepočítáte.",
-  "landing.flows.bill.step2.title": "Namarkujete nákup",
+    "Klepnutím rozbalíte, co je na účtu: kusy, ceny i součet. Zákazník vidí přesně, co platí, a vy se nepřepočítáte.",
+  "landing.flows.bill.step2.title": "Zkontrolujete účet",
   "landing.flows.bill.step3.body":
     "Celý účet zákazník zaplatí převodem, hotově nebo bitcoinem. Vy přesně víte, co se prodalo.",
   "landing.flows.bill.step3.title": "Zaplaceno jedním QR kódem",
   "landing.flows.bill.tab": "Markujete položky",
   "landing.flows.label": "Způsob prodeje",
+  "landing.flows.pause": "Zastavit ukázku",
+  "landing.flows.play": "Pustit ukázku",
   "landing.flows.subtitle":
     "Stánek, obchod, nebo restaurace se stoly? Každý prodává jinak a {appName} zvládne všechny tři způsoby placení. Vyberte ten svůj.",
   "landing.flows.tables.audience": "Restaurace, bistra, kavárny a bary",
@@ -309,7 +311,6 @@ export const csLanding = {
     "{appName} – platební terminál v mobilu zdarma, QR platby a EET",
   "landing.mockup.bill.alt": "Rozpracovaný účet s namarkovanými položkami",
   "landing.mockup.home.alt": "Klávesnice {appNameGen} se zadanou částkou",
-  "landing.mockup.items.alt": "Katalog položek s cenami v aplikaci {appName}",
   "landing.mockup.paid.alt": "{appName} potvrzuje přijatou platbu",
   "landing.mockup.payment.alt": "{appName} ukazuje QR kód pro bankovní převod",
   "landing.mockup.split.alt": "Rozdělení účtu podle položek",

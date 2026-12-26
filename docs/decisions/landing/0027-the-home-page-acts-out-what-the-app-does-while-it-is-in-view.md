@@ -29,7 +29,9 @@ animations that explain, such as scanning the digital receipt.
 - **What only a scene draws is hidden from a screen reader**: the camera, the
   pointer, the card, the taps. The result keeps its description.
 - **Scenes are drawn over the app's own screenshots.** The taps' places are
-  marked on Finito's (`mockupMarks`); Payky's phones have none.
+  marked on Finito's (`mockupMarks`); Payky's phones have none. Narrowed by
+  landing/0029: the ways of selling play a picture per tap, whose places come
+  with the pictures.
 
 ## Alternatives considered
 

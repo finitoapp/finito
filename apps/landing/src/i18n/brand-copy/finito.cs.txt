@@ -123,9 +123,6 @@ Finito – platební terminál v mobilu zdarma, QR platby a EET
 landing.mockup.home.alt
 Klávesnice Finita se zadanou částkou
 
-landing.mockup.items.alt
-Katalog položek s cenami v aplikaci Finito
-
 landing.mockup.paid.alt
 Finito potvrzuje přijatou platbu
 

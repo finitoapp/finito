@@ -1,0 +1,158 @@
+{
+  "en": {
+    "amount-1": [
+      { "file": "amount-1-1", "tap": { "left": 50, "top": 48.3 } },
+      { "file": "amount-1-2", "tap": { "left": 31.2, "top": 55.3 } },
+      { "file": "amount-1-3", "tap": { "left": 68.8, "top": 62.2 } },
+      { "file": "amount-1-4", "tap": { "left": 50, "top": 84.6 } }
+    ],
+    "amount-2": [{ "file": "amount-2-1", "shows": "qr" }],
+    "amount-3": [
+      { "file": "amount-3-1", "tap": { "left": 50, "top": 73.4 } },
+      { "file": "amount-3-2", "shows": "check" }
+    ],
+    "bill-1": [
+      { "file": "bill-1-1", "tap": { "left": 29.1, "top": 30.9 } },
+      { "file": "bill-1-2", "tap": { "left": 29.1, "top": 30.9 } },
+      { "file": "bill-1-3", "tap": { "left": 29.1, "top": 45.9 } },
+      { "file": "bill-1-4" }
+    ],
+    "bill-2": [
+      { "file": "bill-2-1", "tap": { "left": 50, "top": 79.2 } },
+      { "file": "bill-2-2", "tap": { "left": 70.7, "top": 84.6 } }
+    ],
+    "bill-3": [
+      { "file": "bill-3-1", "shows": "qr", "tap": { "left": 50, "top": 73.4 } },
+      { "file": "bill-3-2", "shows": "check" }
+    ],
+    "tables-1": [
+      { "file": "tables-1-1", "tap": { "left": 62.7, "top": 52.4 } }
+    ],
+    "tables-2": [
+      { "file": "tables-2-1", "tap": { "left": 29.1, "top": 30.9 } },
+      { "file": "tables-2-2", "tap": { "left": 29.1, "top": 30.9 } },
+      { "file": "tables-2-3", "tap": { "left": 29.1, "top": 45.9 } },
+      { "file": "tables-2-4", "tap": { "left": 50, "top": 45.9 } },
+      { "file": "tables-2-5" }
+    ],
+    "tables-3": [
+      { "file": "tables-3-1", "tap": { "left": 34.2, "top": 84.6 } },
+      { "file": "tables-3-2", "tap": { "left": 76.1, "top": 68.3 } },
+      { "file": "tables-3-3", "tap": { "left": 76.1, "top": 74.2 } },
+      { "file": "tables-3-4", "tap": { "left": 65.4, "top": 84.6 } }
+    ],
+    "tables-4": [
+      { "file": "tables-4-1", "tap": { "left": 70.7, "top": 84.6 } },
+      {
+        "file": "tables-4-2",
+        "shows": "qr",
+        "tap": { "left": 50, "top": 73.4 }
+      },
+      { "file": "tables-4-3", "shows": "check" }
+    ]
+  },
+  "cs": {
+    "amount-1": [
+      { "file": "amount-1-1", "tap": { "left": 50, "top": 48.3 } },
+      { "file": "amount-1-2", "tap": { "left": 31.2, "top": 55.3 } },
+      { "file": "amount-1-3", "tap": { "left": 68.8, "top": 62.2 } },
+      { "file": "amount-1-4", "tap": { "left": 50, "top": 84.6 } }
+    ],
+    "amount-2": [{ "file": "amount-2-1", "shows": "qr" }],
+    "amount-3": [
+      { "file": "amount-3-1", "tap": { "left": 50, "top": 73.4 } },
+      { "file": "amount-3-2", "shows": "check" }
+    ],
+    "bill-1": [
+      { "file": "bill-1-1", "tap": { "left": 29.1, "top": 30.9 } },
+      { "file": "bill-1-2", "tap": { "left": 29.1, "top": 30.9 } },
+      { "file": "bill-1-3", "tap": { "left": 29.1, "top": 45.9 } },
+      { "file": "bill-1-4" }
+    ],
+    "bill-2": [
+      { "file": "bill-2-1", "tap": { "left": 50, "top": 79.2 } },
+      { "file": "bill-2-2", "tap": { "left": 70.7, "top": 84.6 } }
+    ],
+    "bill-3": [
+      { "file": "bill-3-1", "shows": "qr", "tap": { "left": 50, "top": 73.4 } },
+      { "file": "bill-3-2", "shows": "check" }
+    ],
+    "tables-1": [
+      { "file": "tables-1-1", "tap": { "left": 62.7, "top": 52.4 } }
+    ],
+    "tables-2": [
+      { "file": "tables-2-1", "tap": { "left": 29.1, "top": 30.9 } },
+      { "file": "tables-2-2", "tap": { "left": 29.1, "top": 30.9 } },
+      { "file": "tables-2-3", "tap": { "left": 29.1, "top": 45.9 } },
+      { "file": "tables-2-4", "tap": { "left": 50, "top": 45.9 } },
+      { "file": "tables-2-5" }
+    ],
+    "tables-3": [
+      { "file": "tables-3-1", "tap": { "left": 34.2, "top": 84.6 } },
+      { "file": "tables-3-2", "tap": { "left": 76.1, "top": 68.3 } },
+      { "file": "tables-3-3", "tap": { "left": 76.1, "top": 74.2 } },
+      { "file": "tables-3-4", "tap": { "left": 65.4, "top": 84.6 } }
+    ],
+    "tables-4": [
+      { "file": "tables-4-1", "tap": { "left": 70.7, "top": 84.6 } },
+      {
+        "file": "tables-4-2",
+        "shows": "qr",
+        "tap": { "left": 50, "top": 73.4 }
+      },
+      { "file": "tables-4-3", "shows": "check" }
+    ]
+  },
+  "sk": {
+    "amount-1": [
+      { "file": "amount-1-1", "tap": { "left": 50, "top": 48.3 } },
+      { "file": "amount-1-2", "tap": { "left": 31.2, "top": 55.3 } },
+      { "file": "amount-1-3", "tap": { "left": 68.8, "top": 62.2 } },
+      { "file": "amount-1-4", "tap": { "left": 50, "top": 84.6 } }
+    ],
+    "amount-2": [{ "file": "amount-2-1", "shows": "qr" }],
+    "amount-3": [
+      { "file": "amount-3-1", "tap": { "left": 50, "top": 73.4 } },
+      { "file": "amount-3-2", "shows": "check" }
+    ],
+    "bill-1": [
+      { "file": "bill-1-1", "tap": { "left": 29.1, "top": 30.9 } },
+      { "file": "bill-1-2", "tap": { "left": 29.1, "top": 30.9 } },
+      { "file": "bill-1-3", "tap": { "left": 29.1, "top": 45.9 } },
+      { "file": "bill-1-4" }
+    ],
+    "bill-2": [
+      { "file": "bill-2-1", "tap": { "left": 50, "top": 79.2 } },
+      { "file": "bill-2-2", "tap": { "left": 70.7, "top": 84.6 } }
+    ],
+    "bill-3": [
+      { "file": "bill-3-1", "shows": "qr", "tap": { "left": 50, "top": 73.4 } },
+      { "file": "bill-3-2", "shows": "check" }
+    ],
+    "tables-1": [
+      { "file": "tables-1-1", "tap": { "left": 62.7, "top": 52.4 } }
+    ],
+    "tables-2": [
+      { "file": "tables-2-1", "tap": { "left": 29.1, "top": 30.9 } },
+      { "file": "tables-2-2", "tap": { "left": 29.1, "top": 30.9 } },
+      { "file": "tables-2-3", "tap": { "left": 29.1, "top": 45.9 } },
+      { "file": "tables-2-4", "tap": { "left": 50, "top": 45.9 } },
+      { "file": "tables-2-5" }
+    ],
+    "tables-3": [
+      { "file": "tables-3-1", "tap": { "left": 34.2, "top": 84.6 } },
+      { "file": "tables-3-2", "tap": { "left": 76.1, "top": 68.3 } },
+      { "file": "tables-3-3", "tap": { "left": 76.1, "top": 74.2 } },
+      { "file": "tables-3-4", "tap": { "left": 65.4, "top": 84.6 } }
+    ],
+    "tables-4": [
+      { "file": "tables-4-1", "tap": { "left": 70.7, "top": 84.6 } },
+      {
+        "file": "tables-4-2",
+        "shows": "qr",
+        "tap": { "left": 50, "top": 73.4 }
+      },
+      { "file": "tables-4-3", "shows": "check" }
+    ]
+  }
+}

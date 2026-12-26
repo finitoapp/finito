@@ -26,17 +26,17 @@ import {
 import { Reveal } from "@/features/landing/landing-effects.tsx"
 import { Faq } from "@/features/landing/landing-faq.tsx"
 import { homeFaqItems } from "@/features/landing/landing-faqs.ts"
-import { LandingFeatureStory } from "@/features/landing/landing-feature-story.tsx"
 import { LandingHero } from "@/features/landing/landing-hero.tsx"
 import { LandingLink } from "@/features/landing/landing-link.tsx"
 import {
   mockupBoxStyle,
   mockupHeight,
   mockupMarks,
-  mockupsByLanguage,
   mockupWidth,
 } from "@/features/landing/landing-mockups.ts"
 import { LandingReceipts } from "@/features/landing/landing-receipts.tsx"
+import { LandingSaleWays } from "@/features/landing/landing-sale-ways.tsx"
+import { saleWaysFrames } from "@/features/landing/landing-sale-ways-frames.ts"
 import { LandingShell } from "@/features/landing/landing-shell.tsx"
 import type { Language, TranslationKey } from "@/i18n/resources.ts"
 
@@ -165,31 +165,20 @@ function More({ language }: { readonly language: Language }) {
 /** The home page: the server renders it whole, its islands take strings. */
 export function LandingPage({ language }: { readonly language: Language }) {
   const t = landingT(language)
-  const mockups = mockupsByLanguage[language]
   return (
     <LandingShell document="home" language={language}>
       <LandingHero language={language} />
-      <LandingFeatureStory
+      <LandingSaleWays
         copy={{
           ...landingCopy(language, "landing.flows."),
           ...landingCopy(language, "landing.mockup."),
         }}
         phone={{
-          screens: {
-            bill: mockups.bill.src,
-            home: mockups.home.src,
-            items: mockups.items.src,
-            paid: mockups.paid.src,
-            payment: mockups.payment.src,
-            split: mockups.split.src,
-            tableBill: mockups.tableBill.src,
-            tables: mockups.tables.src,
-          },
+          frames: saleWaysFrames(language),
           width: mockupWidth,
           height: mockupHeight,
           paidCheck: mockupMarks.paidCheck,
           qrCard: mockupBoxStyle(mockupMarks.qrCard),
-          taps: mockupMarks.taps,
         }}
       />
       {/* Documents: Finito's, and a Czech business's only (landing/0026). */}

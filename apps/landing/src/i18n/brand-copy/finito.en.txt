@@ -133,9 +133,6 @@ Finito – free payment terminal on your phone, QR payments
 landing.mockup.home.alt
 Finito keypad with an amount typed in
 
-landing.mockup.items.alt
-Finito item catalog with prices
-
 landing.mockup.paid.alt
 Finito confirming a received payment
 

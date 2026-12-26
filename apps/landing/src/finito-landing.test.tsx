@@ -19,6 +19,9 @@ const { documentLinks, misroutedLinks, renderLandingDocument } = await import(
 const { landingResources } = await import("@/core/landing-copy.ts")
 const { landingSite } = await import("@/core/landing-site.ts")
 const { default: GlobalNotFound } = await import("@/app/global-not-found.tsx")
+const { saleWaysFrames } = await import(
+  "@/features/landing/landing-sale-ways-frames.ts"
+)
 const { helpSlugs } = await import("@/features/help/help-guide.ts")
 const { helpGuides } = await import("@/features/help/help-guides.ts")
 
@@ -192,11 +195,76 @@ describe("Finito's landing", () => {
     expect(renderLandingDocument("sk")).not.toContain('id="accountant"')
   })
 
+  test("has every step of the three ways of selling in its home page", () => {
+    for (const language of ["cs", "en", "sk"] as const) {
+      const html = renderLandingDocument(language)
+
+      for (const key of [
+        "landing.flows.amount.step3.title",
+        "landing.flows.bill.step2.title",
+        "landing.flows.tables.step4.title",
+      ] as const) {
+        expect(html).toContain(
+          landingResources[language][key].replaceAll("'", "&#x27;")
+        )
+      }
+      for (const flow of ["amount", "bill", "tables"]) {
+        expect(html).toContain(`id="flow-${flow}"`)
+      }
+    }
+  })
+
+  // Filmed once per language (landing/0029): a sale's amounts and items go
+  // together, and a film missing a step would leave an empty phone.
+  test("plays every step of the ways of selling from the app's own screens", () => {
+    for (const language of ["cs", "en", "sk"] as const) {
+      const frames = saleWaysFrames(language)
+      expect(Object.keys(frames)).toEqual([
+        "amount-1",
+        "amount-2",
+        "amount-3",
+        "bill-1",
+        "bill-2",
+        "bill-3",
+        "tables-1",
+        "tables-2",
+        "tables-3",
+        "tables-4",
+      ])
+      for (const [step, film] of Object.entries(frames)) {
+        expect(film.length, step).toBeGreaterThan(0)
+        expect(
+          film.every(({ src }) => src !== ""),
+          step
+        ).toBe(true)
+      }
+      expect(frames["amount-3"]?.at(-1)?.shows).toBe("check")
+      expect(frames["bill-3"]?.at(-1)?.shows).toBe("check")
+      expect(frames["tables-4"]?.at(-1)?.shows).toBe("check")
+    }
+  })
+
   test("acts out the scan, the export and the card on its home page, held until in view", () => {
     for (const [language, scenes] of [
-      ["cs", ["landing-scan-page", "landing-export-file", "landing-card-hand"]],
-      ["en", ["landing-scan-page", "landing-export-file", "landing-card-hand"]],
-      ["sk", ["landing-card-hand"]],
+      [
+        "cs",
+        [
+          "landing-tap",
+          "landing-scan-page",
+          "landing-export-file",
+          "landing-card-hand",
+        ],
+      ],
+      [
+        "en",
+        [
+          "landing-tap",
+          "landing-scan-page",
+          "landing-export-file",
+          "landing-card-hand",
+        ],
+      ],
+      ["sk", ["landing-tap", "landing-card-hand"]],
     ] as const) {
       const body = renderLandingDocument(language).split("<body>")[1] ?? ""
       const drawn = body.split('class="landing-scene').slice(1)
@@ -205,7 +273,6 @@ describe("Finito's landing", () => {
       for (const [index, scene] of scenes.entries()) {
         expect(drawn[index]).toContain(scene)
       }
-      expect(body).toContain("landing-tap")
     }
   })
 
