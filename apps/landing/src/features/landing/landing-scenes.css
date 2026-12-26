@@ -24,10 +24,36 @@
   pointer-events: none;
 }
 
-/* Of the story's screens only the one on show is tapped and scanned. */
-.landing-screen.is-active .landing-tap,
-.landing-reveal.is-visible .landing-tap {
-  animation: landing-tap 5.4s ease-out infinite both;
+/*
+ * A way of selling acted out (landing/0029): the app's screens one on
+ * another, each on at its `--at`, a finger down just before the next. Only
+ * the first draws the phone; the rest are cut to its display, or their
+ * shadows would add up.
+ */
+.landing-frame:first-child {
+  filter: drop-shadow(0 25px 25px rgb(0 0 0 / 0.15));
+}
+
+:where(.landing-screen.is-active .landing-frame) + .landing-frame {
+  animation: landing-frame 90ms linear var(--at) both;
+}
+
+.landing-frame + .landing-frame {
+  clip-path: inset(9.83% 17.35% 10.47% 17.35% round 6.87% / 3.91%);
+}
+
+@keyframes landing-frame {
+  from {
+    opacity: 0;
+  }
+}
+
+:where(.landing-screen.is-active) .landing-tap {
+  animation: landing-tap 900ms ease-out both;
+}
+
+.landing-screen .landing-scan::after {
+  animation-delay: calc(var(--at) + 400ms);
 }
 
 .landing-screen:not(.is-active) .landing-scan::after {
@@ -40,21 +66,40 @@
     transform: scale(1.7);
     box-shadow: 0 0 0 0 rgb(255 255 255 / 0.5);
   }
-  4% {
+  35% {
     opacity: 1;
-    transform: scale(0.8);
+    transform: scale(0.85);
     box-shadow: 0 0 0 0 rgb(255 255 255 / 0.5);
   }
-  8% {
+  60% {
     opacity: 1;
-    transform: scale(1);
+    transform: scale(0.85);
   }
-  15%,
   100% {
     opacity: 0;
     transform: scale(1);
     box-shadow: 0 0 0 18px rgb(255 255 255 / 0);
   }
+}
+
+/*
+ * The line under the step fills as long as its screens play and its end moves
+ * on (landing/0028); the pause button stills both.
+ */
+.landing-ways-progress {
+  animation: landing-ways-progress 6s linear both;
+}
+
+@keyframes landing-ways-progress {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+.landing-ways.is-paused .landing-ways-progress,
+.landing-ways.is-paused .landing-screen *,
+.landing-ways.is-paused .landing-screen *::after {
+  animation-play-state: paused;
 }
 
 /*

@@ -260,16 +260,18 @@ export const skLanding = {
   "landing.flows.bill.audience": "Malé obchody, predajne a kiosky",
   "landing.flows.bill.short": "Položky",
   "landing.flows.bill.step1.body":
-    "Položky s cenou a kategóriou pridáte raz. Stačí naskenovať čiarový kód a názov sa často dohľadá sám.",
-  "landing.flows.bill.step1.title": "Založíte si katalóg",
+    "Položky s fotkou a cenou pridáte raz. Pri predaji na ne len ťuknete alebo naskenujete čiarový kód.",
+  "landing.flows.bill.step1.title": "Namarkujete nákup",
   "landing.flows.bill.step2.body":
-    "Ťuknutím alebo skenom skladáte účet. Zákazník vidí presne, čo platí, a vy sa nepreratáte.",
-  "landing.flows.bill.step2.title": "Namarkujete nákup",
+    "Ťuknutím rozbalíte, čo je na účte: kusy, ceny aj súčet. Zákazník vidí presne, čo platí, a vy sa nepreratáte.",
+  "landing.flows.bill.step2.title": "Skontrolujete účet",
   "landing.flows.bill.step3.body":
     "Celý účet zákazník zaplatí prevodom, v hotovosti alebo bitcoinom. Vy presne viete, čo sa predalo.",
   "landing.flows.bill.step3.title": "Zaplatené jedným QR kódom",
   "landing.flows.bill.tab": "Markujete položky",
   "landing.flows.label": "Spôsob predaja",
+  "landing.flows.pause": "Zastaviť ukážku",
+  "landing.flows.play": "Pustiť ukážku",
   "landing.flows.subtitle":
     "Stánok, obchod, alebo reštaurácia so stolmi? Každý predáva inak a {appName} zvládne všetky tri spôsoby platenia. Vyberte si ten svoj.",
   "landing.flows.tables.audience": "Reštaurácie, bistrá, kaviarne a bary",
@@ -306,7 +308,6 @@ export const skLanding = {
     "{appName} – platobný terminál v mobile zadarmo, QR platby",
   "landing.mockup.bill.alt": "Rozpracovaný účet s namarkovanými položkami",
   "landing.mockup.home.alt": "Klávesnica {appNameGen} so zadanou sumou",
-  "landing.mockup.items.alt": "Katalóg položiek s cenami v aplikácii {appName}",
   "landing.mockup.paid.alt": "{appName} potvrdzuje prijatú platbu",
   "landing.mockup.payment.alt": "{appName} ukazuje QR kód na bankový prevod",
   "landing.mockup.split.alt": "Rozdelenie účtu podľa položiek",

@@ -152,6 +152,139 @@ export async function addTable(
     .waitFor()
 }
 
+export const areaNamesByLanguage: Record<
+  DocumentationLanguage,
+  readonly [hall: string, terrace: string]
+> = {
+  cs: ["Sál", "Terasa"],
+  sk: ["Sála", "Terasa"],
+  en: ["Hall", "Terrace"],
+}
+
+/**
+ * An area of tables, a room of 7 × 5 m unless given: small enough for its
+ * plan to fill the phone's screen.
+ */
+export async function addArea(
+  page: Page,
+  language: DocumentationLanguage,
+  area: string,
+  { width, depth } = { width: 7, depth: 5 }
+): Promise<void> {
+  await page.goto("/settings/tables")
+  await page
+    .getByRole("button", { name: translate(language, "catalog.areas.add") })
+    .click()
+  await page
+    .getByRole("textbox", {
+      name: translate(language, "catalog.areas.form.name.label"),
+      exact: true,
+    })
+    .fill(area)
+  // The form starts at 10 × 7 m (`defaultAreaRoom`), half a metre a press.
+  for (const [side, metres] of [
+    ["width", width - 10],
+    ["depth", depth - 7],
+  ] as const) {
+    const press = page.getByRole("button", {
+      name: translate(
+        language,
+        `catalog.areas.form.${side}.${metres < 0 ? "decrease" : "increase"}`
+      ),
+    })
+    for (let step = 0; step < Math.abs(metres) * 2; step++) await press.click()
+  }
+  await page
+    .getByRole("button", {
+      name: translate(language, "catalog.areas.form.save.create"),
+    })
+    .last()
+    .click()
+  await page
+    .getByText(translate(language, "catalog.tables.addToArea", { area }), {
+      exact: true,
+    })
+    .waitFor()
+}
+
+/** A table in `area`, from the tables' settings, where `addArea` ends. */
+export async function addTableToArea(
+  page: Page,
+  language: DocumentationLanguage,
+  {
+    area,
+    name,
+    seats,
+  }: { readonly area: string; readonly name: string; readonly seats: string }
+): Promise<void> {
+  await page
+    .getByText(translate(language, "catalog.tables.addToArea", { area }), {
+      exact: true,
+    })
+    .click()
+  await page
+    .getByRole("textbox", {
+      name: translate(language, "catalog.tables.form.name.label"),
+      exact: true,
+    })
+    .fill(name)
+  await page
+    .getByRole("textbox", {
+      name: translate(language, "catalog.tables.form.seatCount.label"),
+      exact: true,
+    })
+    .fill(seats)
+  await page
+    .getByRole("button", {
+      name: translate(language, "catalog.tables.form.save.create"),
+    })
+    .last()
+    .click()
+  await page
+    .getByRole("link", { name: new RegExp(`^${escapeRegExp(name)} `) })
+    .waitFor()
+}
+
+/**
+ * The first area's plan, arranged by its empty state's own button, from the
+ * tables' settings; `table` is one of its tables.
+ */
+export async function arrangePlan(
+  page: Page,
+  language: DocumentationLanguage,
+  table: string
+): Promise<void> {
+  await page
+    .getByRole("button", { name: translate(language, "catalog.areas.plan") })
+    .first()
+    .click()
+  await page
+    .getByRole("button", {
+      name: translate(language, "catalog.tablePlan.arrange"),
+    })
+    .first()
+    .click()
+  await page
+    .getByLabel(new RegExp(`^${escapeRegExp(table)}, `, "u"))
+    .first()
+    .waitFor()
+}
+
+/** Home's Sales on the plan of `area`. */
+export async function showPlan(
+  page: Page,
+  language: DocumentationLanguage,
+  area: string
+): Promise<void> {
+  await page
+    .getByRole("radio", { name: new RegExp(`^${escapeRegExp(area)} `, "u") })
+    .click()
+  await page
+    .getByLabel(translate(language, "home.sales.view.plan"), { exact: true })
+    .click()
+  await page.getByTestId("plan-table").first().waitFor()
+}
+
 /** Taps `amount` on home's keypad, as the `enter-amount` subflow. */
 export async function enterAmount(
   page: Page,

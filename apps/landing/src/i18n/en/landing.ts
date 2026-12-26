@@ -263,16 +263,18 @@ export const enLanding = {
   "landing.flows.bill.audience": "Small shops, stores and kiosks",
   "landing.flows.bill.short": "Items",
   "landing.flows.bill.step1.body":
-    "Add items with a price and category once. Scan a barcode and the name often fills itself in.",
-  "landing.flows.bill.step1.title": "Set up your catalog",
+    "Add items with a photo and price once. When selling, just tap them or scan a barcode.",
+  "landing.flows.bill.step1.title": "Ring up the sale",
   "landing.flows.bill.step2.body":
-    "Build the bill with a tap or a scan. The customer sees exactly what they pay for, and you never miscount.",
-  "landing.flows.bill.step2.title": "Ring up the sale",
+    "A tap opens what's on the bill: pieces, prices and the total. The customer sees exactly what they pay for, and you never miscount.",
+  "landing.flows.bill.step2.title": "Check the bill",
   "landing.flows.bill.step3.body":
     "The customer pays the whole bill by transfer, in cash or in bitcoin. You know exactly what sold.",
   "landing.flows.bill.step3.title": "Paid with one QR code",
   "landing.flows.bill.tab": "Ring up items",
   "landing.flows.label": "How you sell",
+  "landing.flows.pause": "Pause the demonstration",
+  "landing.flows.play": "Play the demonstration",
   "landing.flows.subtitle":
     "A stall, a shop, or a restaurant with tables? Each sells differently, and {appName} handles all three ways of getting paid. Pick yours.",
   "landing.flows.tables.audience": "Restaurants, bistros, cafés and bars",
@@ -309,7 +311,6 @@ export const enLanding = {
     "{appName} – free payment terminal on your phone, QR payments",
   "landing.mockup.bill.alt": "A bill in progress with items rung up",
   "landing.mockup.home.alt": "{appName} keypad with an amount typed in",
-  "landing.mockup.items.alt": "{appName} item catalog with prices",
   "landing.mockup.paid.alt": "{appName} confirming a received payment",
   "landing.mockup.payment.alt":
     "{appName} showing a QR code for a bank transfer",

@@ -413,6 +413,15 @@ every receipt any earlier Finito published, since the links live on paper;
 a change to the `documentLink` row moves the branch only after the release
 of the app that writes it.
 
+## The ways of selling on the home page
+
+`bun run docs:sale-ways` films them (landing/0029): it drives Finito's web
+export through a sale of each way in cs, en and sk and rewrites
+`apps/native-app/docs/sale-ways/`, a WebP per tap and `frames.json` with the
+taps' places. Run it with `docs:screenshots:native` when the app's look
+changes; `PAYKY_SCREENSHOT_SKIP_BUILD=1` reuses the last export, in about two
+minutes.
+
 ## The card terminal screenshots
 
 The terminal page shows the app's own screens, captured from Finito's web

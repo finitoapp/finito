@@ -16,10 +16,14 @@ import {
 import { expect, type Page } from "@playwright/test"
 import { serveCafeLibrary } from "./cafe-library.ts"
 import {
+  addArea,
   addCart,
   addCatalogItem,
   addTable,
+  addTableToArea,
   allowServiceProxy,
+  areaNamesByLanguage,
+  arrangePlan,
   assignTable,
   chooseRefund,
   completeOnboarding,
@@ -38,6 +42,7 @@ import {
   refundConfirmButton,
   scrollTo,
   setBankAccount,
+  showPlan,
   startNewBill,
   startTableBill,
   translate,
@@ -1116,97 +1121,21 @@ export const scenarios: ReadonlyArray<ScreenshotScenario> = [
     async capture(page, language, shoot) {
       await completeOnboarding(page, language, "pos")
       const [hall, terrace] = areaNamesByLanguage[language]
-      for (const area of [hall, terrace]) {
-        await page.goto("/settings/tables")
-        await page
-          .getByRole("button", {
-            name: translate(language, "catalog.areas.add"),
-          })
-          .click()
-        await page
-          .getByRole("textbox", {
-            name: translate(language, "catalog.areas.form.name.label"),
-            exact: true,
-          })
-          .fill(area)
-        // A room of 7 × 5 m, so the plan fills the phone's screen.
-        for (const [key, steps] of [
-          ["catalog.areas.form.width.decrease", 6],
-          ["catalog.areas.form.depth.decrease", 4],
-        ] as const) {
-          for (let step = 0; step < steps; step++) {
-            await page
-              .getByRole("button", { name: translate(language, key) })
-              .click()
-          }
-        }
-        await page
-          .getByRole("button", {
-            name: translate(language, "catalog.areas.form.save.create"),
-          })
-          .last()
-          .click()
-        await page
-          .getByText(
-            translate(language, "catalog.tables.addToArea", { area }),
-            { exact: true }
-          )
-          .waitFor()
-      }
+      for (const area of [hall, terrace]) await addArea(page, language, area)
       const tables = tableNamesByLanguage[language]
       const seats = ["2", "4", "4", "6", "4", "2"] as const
       for (const [index, name] of tables.entries()) {
-        await page
-          .getByText(
-            translate(language, "catalog.tables.addToArea", {
-              area: index < 4 ? hall : terrace,
-            }),
-            { exact: true }
-          )
-          .click()
-        await page
-          .getByRole("textbox", {
-            name: translate(language, "catalog.tables.form.name.label"),
-            exact: true,
-          })
-          .fill(name)
-        await page
-          .getByRole("textbox", {
-            name: translate(language, "catalog.tables.form.seatCount.label"),
-            exact: true,
-          })
-          .fill(seats[index] ?? "4")
-        await page
-          .getByRole("button", {
-            name: translate(language, "catalog.tables.form.save.create"),
-          })
-          .last()
-          .click()
-        await page
-          .getByRole("link", { name: new RegExp(`^${escapeRegExp(name)} `) })
-          .waitFor()
+        await addTableToArea(page, language, {
+          area: index < 4 ? hall : terrace,
+          name,
+          seats: seats[index] ?? "4",
+        })
       }
       await page.mouse.move(0, 0)
       await page.waitForTimeout(300)
       await shoot("table-areas")
 
-      // The hall's plan, arranged by its empty state's own button.
-      await page
-        .getByRole("button", {
-          name: translate(language, "catalog.areas.plan"),
-        })
-        .first()
-        .click()
-      await page
-        .getByRole("button", {
-          name: translate(language, "catalog.tablePlan.arrange"),
-        })
-        .first()
-        .click()
-      await page
-        .getByLabel(new RegExp(`^${escapeRegExp(tables[0])}, `, "u"))
-        .first()
-        .waitFor()
+      await arrangePlan(page, language, tables[0])
       await page.mouse.move(0, 0)
       await page.waitForTimeout(500)
       await shoot("table-plan")
@@ -1220,17 +1149,7 @@ export const scenarios: ReadonlyArray<ScreenshotScenario> = [
         await addCart(page, language, [{ ...cartItem, quantity: 2 }])
         await leaveBill(page, language)
       }
-      await page
-        .getByRole("radio", {
-          name: new RegExp(`^${escapeRegExp(hall)} `, "u"),
-        })
-        .click()
-      await page
-        .getByLabel(translate(language, "home.sales.view.plan"), {
-          exact: true,
-        })
-        .click()
-      await page.getByTestId("plan-table").first().waitFor()
+      await showPlan(page, language, hall)
       await page.mouse.move(0, 0)
       await page.waitForTimeout(500)
       await shoot("home-plan")
@@ -1339,15 +1258,6 @@ export const scenarios: ReadonlyArray<ScreenshotScenario> = [
     },
   },
 ]
-
-const areaNamesByLanguage: Record<
-  DocumentationLanguage,
-  readonly [hall: string, terrace: string]
-> = {
-  cs: ["Sál", "Terasa"],
-  sk: ["Sála", "Terasa"],
-  en: ["Hall", "Terrace"],
-}
 
 const deviceNamesByLanguage: Record<
   DocumentationLanguage,
