@@ -1,5 +1,6 @@
 import { createIdFromString, err, ok } from "@evolu/common"
 import type { DeviceId } from "@payky/core/modules/device/device-types"
+import type { MethodPolicy } from "@payky/core/modules/method-policy/method-policy-types"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import type { Money } from "@payky/core/modules/shared/money"
 import { TimestampMs } from "@payky/core/modules/shared/schema"
@@ -22,6 +23,7 @@ import { formatMoney } from "./format-money.ts"
 import { createTranslate } from "./i18n/translate.ts"
 import {
   cancelRefusal,
+  cashCorrectionNoticeKeys,
   chooseLineRates,
   documentInputRefusal,
   namedItemsRefusal,
@@ -620,5 +622,64 @@ describe("paymentEetDue", () => {
       paymentEetDue(facts, eet("always", TimestampMs(Number.MAX_SAFE_INTEGER)))
     ).toBe(false)
     expect(paymentEetDue(facts, eet("never"))).toBe(false)
+  })
+})
+
+describe("cashCorrectionNoticeKeys", () => {
+  const facts = toPaymentDocumentFacts(
+    testPaymentDocumentFactsRow(),
+    testAccountDocumentFacts()
+  )
+  const notYet: PaymentDocumentsView = {
+    type: "notIssuedYet",
+    owner: null,
+    issueHereFrom: null,
+  }
+  const keys = (
+    view: PaymentDocumentsView,
+    eet: { readonly card: MethodPolicy; readonly cash: MethodPolicy } | null,
+    hasEetSale = false
+  ) =>
+    cashCorrectionNoticeKeys({
+      view,
+      facts,
+      eet:
+        eet === null
+          ? undefined
+          : {
+              enabledAt: TimestampMs(0),
+              policies: testPolicyChanges([
+                { group: "card", policy: eet.card },
+                { group: "cash", policy: eet.cash },
+              ]),
+            },
+      hasEetSale,
+    }).map((key) => key.replace("paymentDetail.cashCorrection.", ""))
+
+  test("says what the correction leaves of the document", () => {
+    expect(keys(notYet, null)).toEqual(["documentNotYet"])
+    expect(keys({ type: "declined", group: "card" }, null)).toEqual([
+      "documentNone",
+    ])
+    expect(keys({ type: "none" }, null)).toEqual([])
+  })
+
+  test("says nothing changes in EET, also for a sale it has while its policy is never", () => {
+    expect(keys(notYet, { card: "always", cash: "always" })).toContain(
+      "eetUnchanged"
+    )
+    expect(keys(notYet, { card: "never", cash: "never" })).toContain(
+      "eetUnchanged"
+    )
+    expect(keys(notYet, { card: "never", cash: "always" }, true)).toContain(
+      "eetUnchanged"
+    )
+  })
+
+  test("leaves a payment only cash's policy reports to staff", () => {
+    expect(keys(notYet, { card: "never", cash: "always" })).toEqual([
+      "documentNotYet",
+      "eetByHand",
+    ])
   })
 })

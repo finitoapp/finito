@@ -26,15 +26,23 @@ import {
 } from "../../testing/eet-test-certificates.ts"
 import { createEvoluTest } from "../../testing/evolu.ts"
 import { evoluTestDeps } from "../../testing/evolu-deps.ts"
-import { createAccount } from "../account/account-actions.ts"
+import {
+  createAccount,
+  saveCardSwitchioAccount,
+  saveCashRegisterAccount,
+  setCardSwitchioManualConfirm,
+} from "../account/account-actions.ts"
 import type { AccountId } from "../account/account-types.ts"
+import { createCardSwitchioAccountId } from "../account/account-utils.ts"
 import { createAccountTransaction } from "../account-transaction/account-transaction-actions.ts"
 import type { AccountTransactionId } from "../account-transaction/account-transaction-types.ts"
 import type { BillId } from "../bill/bill-types.ts"
 import type { DeviceId } from "../device/device-types.ts"
 import type { MethodPolicy } from "../method-policy/method-policy-types.ts"
 import {
+  correctCardPaymentToCash,
   createPayment,
+  markPaymentPaidCard,
   markPaymentPaidCash,
   upsertPaymentSparkDetails,
 } from "../payment/payment-actions.ts"
@@ -304,6 +312,32 @@ export const settleInCash = async (
           ? undefined
           : NonNegativeInteger(receivedAmount),
     })
+  )
+}
+
+/** Confirms a payment by hand as paid by card (payment/0035). */
+export const settleByCard = async (
+  context: EetTestContext,
+  paymentId: PaymentId
+): Promise<void> => {
+  await using run = testCreateRun(context.deps)
+  await run.ok(saveCardSwitchioAccount({ enabled: true, currency: "CZK" }))
+  const accountId = createCardSwitchioAccountId("CZK")
+  await run.ok(setCardSwitchioManualConfirm({ accountId, enabled: true }))
+  await run.orThrow(
+    markPaymentPaidCard({ paymentId, accountId, deviceId: context.deviceId })
+  )
+}
+
+/** Corrects a card confirmed by hand to cash (payment/0044). */
+export const correctToCash = async (
+  context: EetTestContext,
+  paymentId: PaymentId
+): Promise<void> => {
+  await using run = testCreateRun(context.deps)
+  await run.ok(saveCashRegisterAccount({ enabled: true, currency: "CZK" }))
+  await run.orThrow(
+    correctCardPaymentToCash({ paymentId, deviceId: context.deviceId })
   )
 }
 

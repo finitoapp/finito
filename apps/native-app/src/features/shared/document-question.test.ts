@@ -25,6 +25,7 @@ const ask = ({
   firstClaimedAt = paidAt,
   eetAnswer,
   hasEetSale = false,
+  correctedToCash = false,
 }: {
   readonly decision: DocumentDecision
   readonly eet: EetQuestionFacts | undefined
@@ -33,9 +34,17 @@ const ask = ({
   readonly firstClaimedAt?: TimestampMs | null
   readonly eetAnswer?: "yes" | "no"
   readonly hasEetSale?: boolean
+  readonly correctedToCash?: boolean
 }): DocumentQuestion | null =>
   documentQuestionOf({
-    document: { decision, group: "card", asksNextTime, owner: null, paidAt },
+    document: {
+      decision,
+      group: "card",
+      correctedToCash,
+      asksNextTime,
+      owner: null,
+      paidAt,
+    },
     hasDocument,
     firstClaimedAt,
     eet,
@@ -125,6 +134,37 @@ describe("documentQuestionOf", () => {
     expect(
       buttons(ask({ decision: "declined", eet: eetOn("always") }))
     ).toEqual([["documentQuestion.answer.issue", { issue: "yes" }]])
+  })
+
+  test("a card corrected to cash is asked about EET when only cash's policy would report it (payment/0044)", () => {
+    const eet = (cash: MethodPolicy): EetQuestionFacts => ({
+      enabledAt: TimestampMs(1_000),
+      policies: testPolicyChanges([
+        { group: "card", policy: "never" },
+        { group: "cash", policy: cash },
+      ]),
+    })
+    const corrected = { eet: eet("always"), correctedToCash: true }
+
+    expect(ask({ ...corrected, decision: "issue" })?.type).toBe("eet")
+    expect(
+      ask({ ...corrected, decision: "declined" })?.buttons.map(
+        ({ answer }) => answer
+      )
+    ).toEqual([
+      { issue: "yes", eet: "no" },
+      { issue: "yes", eet: "yes" },
+    ])
+    expect(ask({ ...corrected, decision: "issue", eetAnswer: "no" })).toBeNull()
+    expect(
+      ask({ ...corrected, decision: "issue", hasEetSale: true })
+    ).toBeNull()
+    expect(
+      ask({ ...corrected, decision: "issue", eet: eet("never") })
+    ).toBeNull()
+    expect(
+      ask({ ...corrected, decision: "issue", correctedToCash: false })
+    ).toBeNull()
   })
 
   test("only an unset group's document question is followed by next time", () => {

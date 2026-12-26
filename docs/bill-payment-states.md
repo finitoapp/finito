@@ -190,7 +190,9 @@ amount, not mutually exclusive — see `payment.ts`'s satellite tables), and
 already-claimed exclusion, so staff can manually attach more than one
 transaction to a payment. The IBAN matcher drops that exclusion too, after
 every unpaid payment: a customer who sends one payment's bank transfer
-twice overpays it (payment/0007).
+twice overpays it (payment/0007). A SwitchioPay approval that arrives after
+staff corrected the payment's card to cash is such a second transaction too
+(payment/0044).
 
 Either way, [Bill payment coverage](#bill-payment-coverage) sums the
 *distinct claimed transactions*' real amounts (deduplicated by transaction

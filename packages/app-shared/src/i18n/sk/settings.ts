@@ -2069,6 +2069,7 @@ export const skSettings = {
   "access.action.markCashPaid": "Potvrdiť prijatie hotovosti",
   "access.action.markIbanPaid": "Potvrdiť príchod prevodu",
   "access.action.markCardPaid": "Potvrdiť platbu platobnou kartou",
+  "access.action.correctToCash": "Opraviť platbu kartou na hotovosť",
   "access.action.cancelSurplusDocument": "Zrušiť nadbytočný doklad",
   "access.action.issueCorrectiveDocument": "Vystaviť opravný doklad k vráteniu",
   "access.action.issueDocumentHere": "Vystaviť doklad na tomto zariadení",

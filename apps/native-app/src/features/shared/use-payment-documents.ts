@@ -1,4 +1,6 @@
+import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import {
+  cashCorrectionNoticeKeys,
   paymentDocumentNotices,
   paymentEetDue,
 } from "@payky/app-shared/payment-documents"
@@ -56,6 +58,8 @@ export function usePaymentDocuments(paymentId: PaymentId): {
   readonly eetDue: boolean
   /** Whether documents show their POK (`documentShowsEetCode`). */
   readonly showsEetCode: boolean
+  /** What correcting it to cash leaves as it is (`cashCorrectionNoticeKeys`). */
+  readonly cashCorrectionNotices: ReadonlyArray<TranslationKey>
 } {
   const { t } = useTranslation()
   const locale = useLocale()
@@ -136,5 +140,11 @@ export function usePaymentDocuments(paymentId: PaymentId): {
           }),
     eetDue,
     showsEetCode,
+    cashCorrectionNotices: cashCorrectionNoticeKeys({
+      view,
+      facts,
+      eet: eetFacts,
+      hasEetSale: salesOfPayment.some((sale) => sale.extraFrom === null),
+    }),
   }
 }

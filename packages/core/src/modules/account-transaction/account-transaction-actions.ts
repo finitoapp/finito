@@ -474,6 +474,29 @@ export const updateAccountTransaction =
     return ok(input.id)
   }
 
+/**
+ * Moves money recorded on another account to the cash register, keeping its
+ * id, so whatever names the transaction (a document's settlement, an EET
+ * sale) still finds it (payment/0044).
+ */
+export const moveAccountTransactionToCashRegister = (
+  evolu: EvoluDep["evolu"],
+  {
+    id,
+    accountId,
+  }: {
+    readonly id: AccountTransactionId
+    readonly accountId: AccountTransactionRow["accountId"]
+  },
+  options: MutationOptions
+): void => {
+  evolu.update(
+    "accountTransaction",
+    { id, accountId, kind: "cashRegister" },
+    options
+  )
+}
+
 export const deleteAccountTransaction =
   (
     idValue: AccountTransactionId

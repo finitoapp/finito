@@ -1,5 +1,6 @@
 import {
   evoluJsonArrayFrom,
+  type InferRow,
   type KyselyNotNull,
   kyselySql,
   sqliteTrue,
@@ -261,6 +262,9 @@ export const paymentCardSwitchioByIdQuery = cacheQuery((idValue: PaymentId) =>
         "unresolvedTransactionId",
         "deviceId",
         "approvedAt",
+        "authCode",
+        "maskedPan",
+        "refundId",
       ])
       .where("id", "=", idValue)
       .where("isDeleted", "is not", sqliteTrue)
@@ -725,6 +729,8 @@ export const paymentReconciliationsQuery = cacheQuery((paymentId: PaymentId) =>
         "reconciliationClaim.source",
         "reconciliationClaim.claimedAt",
         "reconciliationClaim.accountTransactionId",
+        "reconciliationClaim.correctedToCashAt",
+        "reconciliationClaim.correctedToCashDeviceId",
         "accountTransaction.accountId",
         "accountTransaction.kind as transactionKind",
         "accountTransaction.amount as transactionAmount",
@@ -768,6 +774,9 @@ export const paymentReconciliationsQuery = cacheQuery((paymentId: PaymentId) =>
       }>()
   )
 )
+export type PaymentReconciliation = InferRow<
+  ReturnType<typeof paymentReconciliationsQuery>
+>
 
 /**
  * The most recent payments, newest first — the read model behind the

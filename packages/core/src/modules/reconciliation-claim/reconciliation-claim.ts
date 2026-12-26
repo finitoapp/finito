@@ -24,6 +24,13 @@ export const reconciliationClaim = {
    * the truth.
    */
   taxDocumentId: TaxDocumentId.nullable(),
+  /**
+   * When staff corrected a card confirmed by hand to cash (payment/0044),
+   * and on which device. The claimed transaction is then the cash register's;
+   * `deviceId` and `claimedAt` stay the confirmation's.
+   */
+  correctedToCashAt: TimestampMsSchema.nullable(),
+  correctedToCashDeviceId: DeviceId.nullable(),
 } as const
 
 export const reconciliationClaimIndexes = ((create) => [

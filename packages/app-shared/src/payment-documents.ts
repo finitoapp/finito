@@ -117,6 +117,66 @@ export const paymentEetDue = (
     input: facts.input,
   })
 
+const cashCorrectionDocumentKeys = {
+  none: null,
+  issued: "paymentDetail.cashCorrection.documentIssued",
+  undecided: "paymentDetail.cashCorrection.documentNone",
+  declined: "paymentDetail.cashCorrection.documentNone",
+  waits: "paymentDetail.cashCorrection.documentNotYet",
+  notIssuedYet: "paymentDetail.cashCorrection.documentNotYet",
+  broughtLess: "paymentDetail.cashCorrection.documentNotYet",
+  broughtNoGoods: "paymentDetail.cashCorrection.documentNotYet",
+} as const satisfies Record<PaymentDocumentsView["type"], TranslationKey | null>
+
+/**
+ * What staff are told about the document and EET before they correct a card
+ * payment to cash (payment/0044): the correction touches neither. A payment
+ * that would be reported as cash and is not as a card is theirs to report,
+ * in its detail (`documentQuestionOf`).
+ */
+export const cashCorrectionNoticeKeys = ({
+  view,
+  facts,
+  eet,
+  hasEetSale,
+}: {
+  readonly view: PaymentDocumentsView
+  readonly facts: PaymentDocumentFacts | null
+  readonly eet: PaymentEetFacts | undefined
+  readonly hasEetSale: boolean
+}): ReadonlyArray<TranslationKey> => {
+  const eetKey = (): TranslationKey | null => {
+    if (hasEetSale) return "paymentDetail.cashCorrection.eetUnchanged"
+    if (
+      facts === null ||
+      eet === undefined ||
+      !eetCoversPayment({
+        enabledAt: eet.enabledAt,
+        firstClaimedAt: facts.claims[0]?.claimedAt ?? null,
+      })
+    ) {
+      return null
+    }
+    const reports = (claims: PaymentDocumentFacts["claims"]): boolean =>
+      eetReportsPayment({
+        document: paymentDocumentDecision({ ...facts, claims }),
+        hasDocument: view.type === "issued",
+        eetPolicies: eet.policies,
+        input: facts.input,
+      })
+    const paidInCash = facts.claims.map((claim) => ({
+      ...claim,
+      kind: "cashRegister" as const,
+    }))
+    return reports(paidInCash) && !reports(facts.claims)
+      ? "paymentDetail.cashCorrection.eetByHand"
+      : "paymentDetail.cashCorrection.eetUnchanged"
+  }
+  return [cashCorrectionDocumentKeys[view.type], eetKey()].filter(
+    (key) => key !== null
+  )
+}
+
 export const paymentDocumentsViewOf = ({
   documents,
   payment,

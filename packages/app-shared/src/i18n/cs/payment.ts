@@ -738,6 +738,39 @@ export const csPayment = {
   "paymentDetail.hero.canceled": "zrušena {time}",
   "paymentDetail.menu.more": "Další akce",
   "paymentDetail.menu.copyId": "Kopírovat ID",
+  "paymentDetail.menu.correctToCash": "Opravit na hotově…",
+  "paymentDetail.cashCorrection.title": "Opravit platbu na hotově?",
+  "paymentDetail.cashCorrection.warning.title":
+    "Slouží jen k opravě podkladů pro účetnictví",
+  "paymentDetail.cashCorrection.warning.description":
+    "Žádné peníze se nepřesunou. Pokud terminál peníze z karty opravdu strhl, tady je nevrátíte. Vraťte je na terminálu.",
+  "paymentDetail.cashCorrection.moves":
+    "{amount} se přičte k hotovosti v pokladně a odečte z plateb kartou.",
+  "paymentDetail.cashCorrection.documentIssued":
+    "Doklad se nezmění, zůstane na něm „kartou“. V exportu pro účetní bude „hotově“.",
+  "paymentDetail.cashCorrection.documentNotYet":
+    "Doklad se teprve vystaví, už s „hotově“.",
+  "paymentDetail.cashCorrection.documentNone":
+    "Doklad se opravou nevystaví. Když ho potřebujete, vystavte ho v detailu platby.",
+  "paymentDetail.cashCorrection.eetUnchanged": "V EET se nic nezmění.",
+  "paymentDetail.cashCorrection.eetByHand":
+    "V EET se nic nezmění. Platby v hotovosti tam hlásíte, tuto proto nahlaste v detailu platby.",
+  "paymentDetail.cashCorrection.confirm": "Opravit na hotově",
+  "paymentDetail.cashCorrection.cancel": "Zpět",
+  "paymentDetail.cashCorrection.irreversible":
+    "Opravu už nejde vzít zpět. Zapíše se do průběhu platby.",
+  "paymentDetail.cashCorrection.done": "Platba je opravená na hotově.",
+  "paymentDetail.cashCorrection.error.notCorrectable":
+    "Tuto platbu už na hotově opravit nejde.",
+  "paymentDetail.cashCorrection.error.noCashRegister":
+    "Nejdřív zapněte platby v hotovosti.",
+  "paymentDetail.facts.correctedFromCard": "opraveno z karty",
+  "paymentDetail.history.correctedToCash": "Opraveno na hotově",
+  "paymentDetail.history.correctedToCash.note":
+    "Jen oprava evidence, peníze se nepřesunuly.",
+  "refund.page.cashCorrection.question":
+    "Zaplatil zákazník rovnou hotově? Pak nic nevracejte a jen opravte platbu.",
+  "refund.page.cashCorrection.action": "Opravit platbu na hotově",
   "paymentDetail.history.title": "Průběh",
   "paymentDetail.history.created": "Platba vytvořena",
   "paymentDetail.history.canceled": "Zrušena",

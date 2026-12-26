@@ -752,6 +752,40 @@ export const viPayment = {
   "paymentDetail.hero.canceled": "đã hủy {time}",
   "paymentDetail.menu.more": "Thao tác khác",
   "paymentDetail.menu.copyId": "Sao chép ID",
+  "paymentDetail.menu.correctToCash": "Sửa thành tiền mặt…",
+  "paymentDetail.cashCorrection.title": "Sửa thanh toán thành tiền mặt?",
+  "paymentDetail.cashCorrection.warning.title":
+    "Chỉ để sửa số liệu cho kế toán",
+  "paymentDetail.cashCorrection.warning.description":
+    "Không có tiền nào được chuyển. Nếu máy POS đã thực sự trừ tiền thẻ, bạn không thể hoàn tiền tại đây. Hãy hoàn tiền trên máy POS.",
+  "paymentDetail.cashCorrection.moves":
+    "{amount} được cộng vào tiền mặt trong két và trừ khỏi các thanh toán thẻ.",
+  "paymentDetail.cashCorrection.documentIssued":
+    "Chứng từ không thay đổi và vẫn ghi là trả bằng thẻ. Bản xuất cho kế toán sẽ ghi là tiền mặt.",
+  "paymentDetail.cashCorrection.documentNotYet":
+    "Chứng từ chưa được phát hành và sẽ ghi là tiền mặt.",
+  "paymentDetail.cashCorrection.documentNone":
+    "Việc sửa không phát hành chứng từ. Nếu cần, hãy phát hành trong chi tiết thanh toán.",
+  "paymentDetail.cashCorrection.eetUnchanged":
+    "Không có gì thay đổi trong EET.",
+  "paymentDetail.cashCorrection.eetByHand":
+    "Không có gì thay đổi trong EET. Bạn báo cáo các khoản tiền mặt lên EET, nên hãy báo cáo khoản này trong chi tiết thanh toán.",
+  "paymentDetail.cashCorrection.confirm": "Sửa thành tiền mặt",
+  "paymentDetail.cashCorrection.cancel": "Quay lại",
+  "paymentDetail.cashCorrection.irreversible":
+    "Không thể hoàn tác. Việc sửa được ghi vào diễn biến của thanh toán.",
+  "paymentDetail.cashCorrection.done": "Thanh toán đã được sửa thành tiền mặt.",
+  "paymentDetail.cashCorrection.error.notCorrectable":
+    "Không thể sửa thanh toán này thành tiền mặt nữa.",
+  "paymentDetail.cashCorrection.error.noCashRegister":
+    "Hãy bật thanh toán tiền mặt trước.",
+  "paymentDetail.facts.correctedFromCard": "đã sửa từ thẻ",
+  "paymentDetail.history.correctedToCash": "Đã sửa thành tiền mặt",
+  "paymentDetail.history.correctedToCash.note":
+    "Chỉ sửa ghi chép, không có tiền nào được chuyển.",
+  "refund.page.cashCorrection.question":
+    "Khách đã trả bằng tiền mặt ngay từ đầu? Vậy đừng hoàn tiền, chỉ cần sửa thanh toán.",
+  "refund.page.cashCorrection.action": "Sửa thanh toán thành tiền mặt",
   "paymentDetail.history.title": "Diễn biến",
   "paymentDetail.history.created": "Đã tạo thanh toán",
   "paymentDetail.history.canceled": "Đã hủy",

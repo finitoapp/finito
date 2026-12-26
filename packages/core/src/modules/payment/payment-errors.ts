@@ -320,6 +320,24 @@ export type MarkPaymentPaidCardError =
   | AccountCurrencyMismatchError
 
 /**
+ * The payment is not a card confirmed by hand that can be corrected to cash
+ * (`cashCorrectionOf`, payment/0044).
+ */
+export const createPaymentNotCorrectableToCashError = defineError(
+  "PaymentNotCorrectableToCash"
+)<{
+  readonly id: PaymentId
+}>()
+export type PaymentNotCorrectableToCashError = ReturnType<
+  typeof createPaymentNotCorrectableToCashError
+>
+
+export type CorrectCardPaymentToCashError =
+  | PaymentNotFoundError
+  | PaymentNotCorrectableToCashError
+  | CashRegisterAccountNotFoundError
+
+/**
  * A card payment was requested for a payment that can no longer take money
  * — already paid (possibly through another method on the same payment),
  * canceled or expired. Raised before the terminal is asked, so no card is
