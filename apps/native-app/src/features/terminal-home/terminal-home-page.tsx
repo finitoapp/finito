@@ -22,17 +22,15 @@ import {
 } from "@payky/core/modules/shared/schema"
 import { Redirect, router } from "expo-router"
 import { useAtomValue, useStore } from "jotai"
-import ChevronRight from "lucide-react-native/icons/chevron-right"
 import Menu from "lucide-react-native/icons/menu"
 import { Suspense, useEffect, useState, useSyncExternalStore } from "react"
 import { ActivityIndicator, Platform, useWindowDimensions } from "react-native"
-import { Text, useTheme, View, XStack, YStack } from "tamagui"
+import { useTheme, View, XStack, YStack } from "tamagui"
 import { accountAtom } from "../../atoms/account.ts"
 import { evoluAtom } from "../../atoms/evolu.ts"
 import {
   keypadSaleLinesAtom,
   terminalAmountInputAtom,
-  terminalAmountTypedAtom,
 } from "../../atoms/terminal-amount.ts"
 import { LoadingView } from "../../components/loading-view.tsx"
 import { menuSidebarMinWidth } from "../../components/menu-nav.tsx"
@@ -66,7 +64,7 @@ import { useScreenWakeLock } from "../../hooks/use-screen-wake-lock.ts"
 import { useTerminalHomeMode } from "../../hooks/use-terminal-home-mode.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
-import { control, fontSize, fontWeight, maxWidth } from "../../theme/tokens.ts"
+import { control, maxWidth } from "../../theme/tokens.ts"
 import { AmountKeypad } from "../shared/amount-keypad.tsx"
 import {
   type EditedKeypadTile,
@@ -79,7 +77,6 @@ import {
   chargeWaitsForTile,
   keypadSaleLinesTotal,
 } from "./keypad-sale-lines.ts"
-import { KeypadSaleLinesSheet } from "./keypad-sale-lines-sheet.tsx"
 import { KeypadTileKeys } from "./keypad-tile-keys.tsx"
 import { PosOverviewPage } from "./pos-overview-page.tsx"
 
@@ -238,7 +235,6 @@ function TerminalPaymentKeypadLoader({
   const loadKeypadTiles = useLoadKeypadTiles()
   const store = useStore()
   const lines = useAtomValue(keypadSaleLinesAtom)
-  const [linesOpen, setLinesOpen] = useState(false)
   const [editedTile, setEditedTile] = useState<EditedKeypadTile>(null)
   const { require } = useRequirePermission()
   // A long press edits a tile under the gate of the tiles' settings screen.
@@ -250,9 +246,6 @@ function TerminalPaymentKeypadLoader({
     )
       setEditedTile(tile)
   }
-  // A sheet whose lines are gone (paid, deleted) is closed, so it does not
-  // open again by itself with the next line.
-  if (linesOpen && lines.length === 0) setLinesOpen(false)
   const linesTotal = keypadSaleLinesTotal(lines)
   const money = (value: number) =>
     formatMoney({ value: NonNegativeInteger(value), currency }, locale)
@@ -313,7 +306,7 @@ function TerminalPaymentKeypadLoader({
   }
 
   // No key row without a tile or with one custom tile, unless lines are
-  // left from when there were more.
+  // left from when there were more: their keys show and delete them.
   if (!showsKeys && lines.length === 0)
     return (
       <AmountKeypad
@@ -347,73 +340,17 @@ function TerminalPaymentKeypadLoader({
             disabled: total === 0,
           }
         }}
-        header={
-          lines.length === 0 ? undefined : (
-            <Button
-              self="center"
-              size="sm"
-              variant="secondary"
-              iconEnd={ChevronRight}
-              label={t("home.saleLines.pill", {
-                count: lines.length,
-                total: money(linesTotal),
-              })}
-              onPress={() => setLinesOpen(true)}
-            />
-          )
-        }
-        belowAmount={
-          !showsKeys ? undefined : (
-            <KeypadSaleHint hasLines={lines.length > 0} />
-          )
-        }
         aboveSubmit={
-          !showsKeys ? undefined : (
-            <KeypadTileKeys
-              currency={currency}
-              tiles={tiles}
-              onEdit={(tile) => void editTile(tile)}
-            />
-          )
+          <KeypadTileKeys
+            currency={currency}
+            tiles={tiles}
+            onEdit={(tile) => void editTile(tile)}
+          />
         }
-        keyboardPaused={linesOpen || editedTile !== null}
-      />
-      <KeypadSaleLinesSheet
-        open={linesOpen}
-        onOpenChange={setLinesOpen}
-        currency={currency}
+        keyboardPaused={editedTile !== null}
       />
       <KeypadTileSheet tile={editedTile} onClose={() => setEditedTile(null)} />
     </>
-  )
-}
-
-/**
- * What to do next on a keypad with tiles: type an amount, choose its tile,
- * or with lines already made, type more or pay. It reads only
- * whether an amount is typed, so a digit re-renders it only when the first
- * one lands or the last one goes.
- */
-function KeypadSaleHint({ hasLines }: { readonly hasLines: boolean }) {
-  const { t } = useTranslation()
-  const typed = useAtomValue(terminalAmountTypedAtom)
-  return (
-    <Text
-      fontSize={fontSize.sm}
-      lineHeight={fontSize.sm}
-      // Charge waits for a tile while an amount is typed (payment/0042).
-      fontWeight={typed ? fontWeight.semibold : undefined}
-      color={typed ? "foreground" : "muted-foreground"}
-      text="center"
-    >
-      {t(
-        typed
-          ? "home.saleLines.hint.chooseItem"
-          : hasLines
-            ? "home.saleLines.hint.typeMore"
-            : "home.saleLines.hint.typeAmount"
-      )}
-    </Text>
   )
 }
 

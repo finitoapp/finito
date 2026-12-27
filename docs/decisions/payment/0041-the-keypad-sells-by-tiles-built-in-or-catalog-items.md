@@ -153,7 +153,6 @@ that Charge no longer asks for the tile of an amount typed without one
 - `packages/core/src/modules/payment/payment-actions.test.ts > keypad payment's VAT rate > throws on keypad lines that do not add up to the goods`
 - `packages/core/src/modules/payment/payment-actions.test.ts > keypad payment's VAT rate > keeps no general item on a payment of a bill`
 - `apps/native-app/src/features/terminal-home/keypad-sale-lines.test.ts > keypad sale lines > adds to the line of the same tile, else appends one`
-- `apps/native-app/src/features/terminal-home/keypad-sale-lines.test.ts > keypad sale lines > totals each rate, lowest first, and skips an unknown rate or none`
 - `apps/native-app/src/features/terminal-home/keypad-sale-lines.test.ts > keypad sale lines > a payment sells its lines, or without them the goods as the one custom tile's line`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: what the document lists > a keypad sale of three lines gets a document line each and a recap per rate`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: corrective documents > refunds one line of a keypad sale on its corrective document`

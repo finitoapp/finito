@@ -116,7 +116,7 @@ export const prodejCastkou: HelpGuide = {
                   text: "Stejně přidejte další, třeba 120 za alkoholické nápoje. Tatáž dlaždice podruhé se přičte ke svému řádku.",
                 },
                 {
-                  text: `Klepněte na ${cs("home.pay")}. Tlačítko ukazuje součet všech řádků. Dokud na klávesnici zůstává částka bez dlaždice, je vypnuté a říká ${cs("home.saleLines.chooseItemFirst")}. Použitá dlaždice má fajfku a svou částku, takže před placením vidíte, kam co patří.`,
+                  text: `Klepněte na ${cs("home.pay")}. Tlačítko ukazuje součet všech řádků. Dokud na klávesnici zůstává částka bez dlaždice, je vypnuté a říká ${cs("home.saleLines.chooseItemFirst")}. Použitá dlaždice je zvýrazněná a ukazuje svou částku, takže před placením vidíte, kam co patří.`,
                   shot: {
                     name: "keypad-lines",
                     alt: "Klávesnice s dlaždicemi, dvě z nich už mají svou částku",
@@ -127,7 +127,7 @@ export const prodejCastkou: HelpGuide = {
             {
               kind: "list",
               items: [
-                `Tlačítko s počtem řádků a jejich součtem nad částkou otevře přehled prodeje: řádky, DPH po sazbách a celkovou částku. Řádek smažete tlačítkem vedle něj, ${cs("home.saleLines.removeAll")} smaže všechny.`,
+                "Spletli jste se? Když na klávesnici není žádná částka, klepnutím na použitou dlaždici s křížkem její částku z prodeje odstraníte.",
                 "Máte-li jedinou vlastní dlaždici, klávesnice ji neukazuje a prodává pod ní každou částku sama.",
               ],
             },
@@ -350,7 +350,7 @@ export const prodejCastkou: HelpGuide = {
                   text: "Rovnako pridajte ďalšie, napríklad 120 za alkoholické nápoje. Tá istá dlaždica druhýkrát sa pripočíta k svojmu riadku.",
                 },
                 {
-                  text: `Ťuknite na ${sk("home.pay")}. Tlačidlo ukazuje súčet všetkých riadkov. Kým na klávesnici zostáva suma bez dlaždice, je vypnuté a hovorí ${sk("home.saleLines.chooseItemFirst")}. Použitá dlaždica má fajku a svoju sumu, takže pred platením vidíte, kam čo patrí.`,
+                  text: `Ťuknite na ${sk("home.pay")}. Tlačidlo ukazuje súčet všetkých riadkov. Kým na klávesnici zostáva suma bez dlaždice, je vypnuté a hovorí ${sk("home.saleLines.chooseItemFirst")}. Použitá dlaždica je zvýraznená a ukazuje svoju sumu, takže pred platením vidíte, kam čo patrí.`,
                   shot: {
                     name: "keypad-lines",
                     alt: "Klávesnica s dlaždicami, dve z nich už majú svoju sumu",
@@ -361,7 +361,7 @@ export const prodejCastkou: HelpGuide = {
             {
               kind: "list",
               items: [
-                `Tlačidlo s počtom riadkov a ich súčtom nad sumou otvorí prehľad predaja: riadky, DPH po sadzbách a celkovú sumu. Riadok vymažete tlačidlom vedľa neho, ${sk("home.saleLines.removeAll")} vymaže všetky.`,
+                "Pomýlili ste sa? Keď na klávesnici nie je žiadna suma, ťuknutím na použitú dlaždicu s krížikom jej sumu z predaja odstránite.",
                 "Ak máte jedinú vlastnú dlaždicu, klávesnica ju neukazuje a predáva pod ňou každú sumu sama.",
               ],
             },
@@ -583,7 +583,7 @@ export const prodejCastkou: HelpGuide = {
                   text: "Add the others the same way, for example 120 for alcoholic drinks. The same tile tapped again adds to its line.",
                 },
                 {
-                  text: `Tap ${en("home.pay")}. The button shows the total of all lines. While an amount is left on the keypad without a tile, it stays off and says ${en("home.saleLines.chooseItemFirst")}. A used tile has a check and its amount, so you see what goes where before the customer pays.`,
+                  text: `Tap ${en("home.pay")}. The button shows the total of all lines. While an amount is left on the keypad without a tile, it stays off and says ${en("home.saleLines.chooseItemFirst")}. A used tile is highlighted and shows its amount, so you see what goes where before the customer pays.`,
                   shot: {
                     name: "keypad-lines",
                     alt: "The keypad with its tiles, two of them already with an amount",
@@ -594,7 +594,7 @@ export const prodejCastkou: HelpGuide = {
             {
               kind: "list",
               items: [
-                `The button with the number of lines and their total, above the amount, opens the sale: its lines, the VAT per rate and the total. Delete a line with the button next to it; ${en("home.saleLines.removeAll")} deletes them all.`,
+                "Made a mistake? With no amount on the keypad, tap a used tile, marked with a cross, to remove its amount from the sale.",
                 "If you have just one tile of your own, the keypad does not show it and sells every amount under it by itself.",
               ],
             },

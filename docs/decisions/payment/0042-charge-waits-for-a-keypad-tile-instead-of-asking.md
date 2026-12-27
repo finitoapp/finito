@@ -18,12 +18,13 @@ In Finito, on a keypad with a key row (payment/0041), an amount typed and
 not yet given its tile's key keeps Charge off, labelled "Choose a kind of
 goods first" (`chargeWaitsForTile`). Nothing asks which tile it was:
 
-- While an amount is typed, every key is rimmed in gold and the hint under
-  the amount is drawn in the ink, so the row reads as the next step.
+- While an amount is typed, every key is rimmed in gold, so the row reads as
+  the next step (the hint under the amount that said it too is gone,
+  payment/0045).
 - A tap on a key makes the amount that tile's line, as before. A key with a
-  line is filled with the gold tint and checked, and shows its amount, so
-  what each amount went to stays in sight until Charge; the lines sheet
-  still deletes one.
+  line is filled with the gold tint and shows its amount, so what each
+  amount went to stays in sight until Charge (its check and the lines sheet
+  that deleted a line are gone, payment/0045).
 - Charge pays the lines once nothing is left typed. A key row that appears
   between the render and the press charges nothing.
 - A keypad without a key row is unchanged: no tile charges the amount as it

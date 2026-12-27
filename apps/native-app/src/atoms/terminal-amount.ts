@@ -42,7 +42,7 @@ export const terminalAmountInputAtom = atom(
 /**
  * Whether the keypad holds an amount above zero: a digit other than zero is
  * typed. Read by what only changes when the first digit lands or the last
- * one goes (the tile keys, the hint), so typing re-renders neither.
+ * one goes (the tile keys), so typing does not re-render it.
  */
 export const terminalAmountTypedAtom = atom((get) =>
   /[1-9]/.test(get(terminalAmountInputAtom))
