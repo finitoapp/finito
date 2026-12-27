@@ -105,7 +105,6 @@ export function useKeypadTileLabel() {
             : t("home.saleLines.rate", {
                 rate: taxRatePercentageToDecimalString(taxRate.rate),
               }),
-        percentage: taxRate?.rate ?? null,
       }
     },
     [t, taxRates]

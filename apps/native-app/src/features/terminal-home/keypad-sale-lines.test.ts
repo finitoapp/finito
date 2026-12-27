@@ -1,10 +1,7 @@
 import type { CatalogItemId } from "@payky/core/modules/catalog-item/catalog-item-types"
 import type { KeypadTile } from "@payky/core/modules/catalog-item/keypad-tile-utils"
 import { PositiveInteger } from "@payky/core/modules/shared/schema"
-import {
-  type TaxRateId,
-  TaxRatePercentage,
-} from "@payky/core/modules/tax-rate/tax-rate-types"
+import type { TaxRateId } from "@payky/core/modules/tax-rate/tax-rate-types"
 import { describe, expect, test } from "vitest"
 import {
   keypadLinesOfPayment,
@@ -13,9 +10,9 @@ import {
 import {
   addKeypadSaleLine,
   chargeWaitsForTile,
+  keypadKeys,
   keypadSaleLinesTotal,
-  removeKeypadSaleLine,
-  totalsPerRate,
+  tapKeypadKey,
 } from "./keypad-sale-lines.ts"
 
 const reduced = "reduced" as TaxRateId
@@ -34,12 +31,6 @@ const coffee: KeypadTile = {
   catalogItemId: "coffee" as CatalogItemId,
   name: "Káva",
   taxRateId: reduced,
-}
-const bag: KeypadTile = {
-  kind: "catalogItem",
-  catalogItemId: "bag" as CatalogItemId,
-  name: "Taška",
-  taxRateId: null,
 }
 
 describe("keypad sale lines", () => {
@@ -61,9 +52,6 @@ describe("keypad sale lines", () => {
       ["Jídlo", 500],
     ])
     expect(keypadSaleLinesTotal(lines)).toBe(1550)
-    expect(
-      removeKeypadSaleLine(lines, food).map(({ tile }) => tile.name)
-    ).toEqual(["Nealkoholické nápoje", "Alkoholické nápoje", "Káva", "Jídlo"])
     expect(toKeypadLines(lines.slice(2, 4))).toEqual([
       {
         kind: "builtIn",
@@ -75,26 +63,46 @@ describe("keypad sale lines", () => {
     ])
   })
 
-  test("totals each rate, lowest first, and skips an unknown rate or none", () => {
-    const lines = [
-      { tile: alcohol, amount: PositiveInteger(12_000) },
-      { tile: food, amount: PositiveInteger(45_000) },
-      { tile: drinks, amount: PositiveInteger(8_500) },
-      { tile: coffee, amount: PositiveInteger(500) },
-      { tile: bag, amount: PositiveInteger(300) },
-      {
-        tile: builtIn("Gone", "gone" as TaxRateId),
-        amount: PositiveInteger(1),
-      },
+  test("a tap with nothing typed deletes the tile's line, with an amount adds to it (payment/0045)", () => {
+    const lines = addKeypadSaleLine(
+      addKeypadSaleLine([], food, PositiveInteger(5_800)),
+      drinks,
+      PositiveInteger(2_500)
+    )
+    const tap = (tile: KeypadTile, typed: number, offered = true) =>
+      tapKeypadKey({ lines, tile, offered, typed }).map((line) => [
+        line.tile.name,
+        line.amount,
+      ])
+    expect(tap(food, 0)).toEqual([["Nealkoholické nápoje", 2_500]])
+    expect(tap(food, 100)).toEqual([
+      ["Jídlo", 5_900],
+      ["Nealkoholické nápoje", 2_500],
+    ])
+    const unchanged = [
+      ["Jídlo", 5_800],
+      ["Nealkoholické nápoje", 2_500],
     ]
-    const taxRates = [
-      { id: standard, rate: TaxRatePercentage(2100) },
-      { id: reduced, rate: TaxRatePercentage(1200) },
-      { id: "zero" as TaxRateId, rate: TaxRatePercentage(0) },
-    ]
-    expect(totalsPerRate(lines, taxRates)).toEqual([
-      { taxRateId: reduced, rate: 1200, amount: 54_000 },
-      { taxRateId: standard, rate: 2100, amount: 12_000 },
+    expect(tap(alcohol, 0)).toEqual(unchanged)
+    // A tile the keypad no longer has takes no amount, only gives its line up.
+    expect(tap(food, 100, false)).toEqual(unchanged)
+    expect(tap(food, 0, false)).toEqual([["Nealkoholické nápoje", 2_500]])
+  })
+
+  test("a line keeps a key after its tile left the keypad (payment/0045)", () => {
+    const lines = [coffee, food].map((tile) => ({
+      tile,
+      amount: PositiveInteger(100),
+    }))
+    expect(
+      keypadKeys([food, alcohol], lines).map(({ tile, offered }) => [
+        tile.name,
+        offered,
+      ])
+    ).toEqual([
+      ["Jídlo", true],
+      ["Alkoholické nápoje", true],
+      ["Káva", false],
     ])
   })
 

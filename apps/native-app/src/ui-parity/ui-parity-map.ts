@@ -4030,21 +4030,6 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     status: "matched",
   },
   {
-    native: "src/features/terminal-home/keypad-sale-lines-sheet.tsx",
-    web: [],
-    note: "Finito only (payment/0041): the keypad sale's lines, their totals per VAT rate and deleting them; the web app's keypad has no lines.",
-    status: "matched",
-    allowedDifferences: {
-      Dialog: "the lines' sheet",
-      DialogContent: "the lines' sheet",
-      DialogHeader: "the sheet's title",
-      DialogTitle: "the sheet's title",
-      DialogFooter: "Done and Delete all",
-      Button: "delete a line, Done and Delete all",
-      Separator: "between the lines and their totals",
-    },
-  },
-  {
     native: "src/features/terminal-home/open-bill-list.tsx",
     web: [],
     note: "Finito only (navigation/0016): the open bills as rows, on no table and in a table's sheet and panel; web's pos overview keeps them as chips in its tiles and its no-table strip.",

@@ -25,7 +25,7 @@ tags: [vat-rate]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: ""
-      TEXT: ${output.t["home.saleLines.hint.typeAmount"]}
+      TEXT: ${output.t["home.pay"]}
 - runFlow:
     file: ../../subflows/enter-amount.yaml
     env:
@@ -35,9 +35,24 @@ tags: [vat-rate]
     env:
       LABEL: '${output.t["taxRatePrompt.generalItem.food"]}, ${output.tv("home.saleLines.rate", { rate: "12" })}'
 - extendedWaitUntil:
-    visible: '${output.re(output.tv("home.saleLines.pill", { count: 1, total: "" }))}.*450.*'
+    visible: '${output.re(output.tv("home.saleLines.pay", { amount: "" }))}.*450.*'
     timeout: 15000
-- assertVisible: ${output.t["home.saleLines.hint.typeMore"]}
+# payment/0045: with nothing typed, a tap on the tile deletes its line.
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      PATTERN: '${output.re(output.t["taxRatePrompt.generalItem.food"])}, .*450.*'
+- extendedWaitUntil:
+    visible: ${output.t["home.pay"]}
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/enter-amount.yaml
+    env:
+      AMOUNT: "450"
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: '${output.t["taxRatePrompt.generalItem.food"]}, ${output.tv("home.saleLines.rate", { rate: "12" })}'
 - runFlow:
     file: ../../subflows/enter-amount.yaml
     env:
@@ -47,7 +62,7 @@ tags: [vat-rate]
     env:
       LABEL: '${output.t["taxRatePrompt.generalItem.alcoholicDrinks"]}, ${output.tv("home.saleLines.rate", { rate: "21" })}'
 - extendedWaitUntil:
-    visible: '${output.re(output.tv("home.saleLines.pill", { count: 2, total: "" }))}.*570.*'
+    visible: '${output.re(output.tv("home.saleLines.pay", { amount: "" }))}.*570.*'
     timeout: 15000
 - tapOn: '${output.re(output.tv("home.saleLines.pay", { amount: "" }))}.*570.*'
 - extendedWaitUntil:

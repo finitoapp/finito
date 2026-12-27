@@ -41,7 +41,7 @@ tags: [vat-rate]
     file: ../../subflows/goto.yaml
     env:
       ROUTE: ""
-      TEXT: ${output.t["home.saleLines.hint.typeAmount"]}
+      TEXT: ${output.t["home.pay"]}
 - runFlow:
     file: ../../subflows/assert-label.yaml
     env:
