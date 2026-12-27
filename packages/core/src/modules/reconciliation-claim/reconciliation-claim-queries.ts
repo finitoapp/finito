@@ -166,7 +166,7 @@ const selectIbanReconciliationCandidates = (
     )
     .innerJoin("paymentIban", (join) =>
       join
-        // Unary `+` keeps SQLite on the transaction's id and its symbol
+        // Unary `+` keeps SQLite on the transaction's id and its symbols
         // rather than either side's whole account.
         .on(
           sql<SqlBool>`+"paymentIban"."accountId" = +"accountTransaction"."accountId"`
@@ -176,18 +176,12 @@ const selectIbanReconciliationCandidates = (
           "=",
           "accountTransactionIban.variableSymbol"
         )
-        .on((eb) =>
-          eb.or([
-            eb(
-              "paymentIban.specificSymbol",
-              "=",
-              eb.ref("accountTransactionIban.specificSymbol")
-            ),
-            eb.and([
-              eb("paymentIban.specificSymbol", "is", null),
-              eb("accountTransactionIban.specificSymbol", "is", null),
-            ]),
-          ])
+        // `is`, as neither side may have one, and unlike an `or` it seeks the
+        // index by both symbols.
+        .onRef(
+          "paymentIban.specificSymbol",
+          "is",
+          "accountTransactionIban.specificSymbol"
         )
     )
     .innerJoin("payment", "payment.id", "paymentIban.id")
