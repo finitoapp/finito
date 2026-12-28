@@ -28,6 +28,10 @@ const saleDialog = (page: Page, name: string) => {
   const dialog = page.getByRole("dialog", { name })
   return {
     dialog,
+    soldName: dialog.getByRole("textbox", {
+      name: translate("en", "catalog.items.form.name.label"),
+      exact: true,
+    }),
     price: dialog
       .getByRole("textbox", {
         name: translate("en", "bill.sale.price.label").replace("{unit}", ""),
@@ -232,6 +236,66 @@ test("a discount with a custom price is typed without a sign", async ({
     await expect(page.getByTestId("bill-summary-trigger")).toContainText(
       "CZK 120.00"
     )
+  })
+})
+
+test("the till asks for the name, and each job is a line of its own", async ({
+  page,
+}) => {
+  const repair = "Repair by job sheet no."
+
+  await test.step("set up a repair with a fixed price", async () => {
+    await addCatalogItem(page, "en", {
+      name: repair,
+      price: "2500",
+      customName: true,
+    })
+    await page.goto("/", { waitUntil: "domcontentloaded" })
+    await startNewBill(page, "en")
+  })
+
+  await test.step("staff types only the number after the name", async () => {
+    await tapItem(page, repair)
+    const { dialog, soldName, price, quantity, add } = saleDialog(page, repair)
+    await expect(soldName).toBeFocused()
+    await expect(price).toHaveCount(0)
+    await expect(quantity).toHaveCount(0)
+    await page.keyboard.type("2026-0123")
+    await expect(soldName).toHaveValue(`${repair} 2026-0123`)
+    await add.click()
+    await expect(dialog).not.toBeVisible()
+  })
+
+  await test.step("an empty name sells nothing, and a scan into it only types", async () => {
+    await tapItem(page, repair)
+    const { dialog, soldName, add } = saleDialog(page, repair)
+    await expect(soldName).toHaveValue(`${repair} `)
+    await soldName.fill("  ")
+    await expect(add).toBeDisabled()
+    await typeHardwareScan(page, "8594001234567")
+    await expect(soldName).toHaveValue("  8594001234567")
+    await expect(dialog).toBeVisible()
+    await soldName.fill(`${repair} 2026-0124`)
+    await add.click()
+    await expect(dialog).not.toBeVisible()
+  })
+
+  await test.step("the bill and the refund name both jobs", async () => {
+    const jobs = [`${repair} 2026-0123`, `${repair} 2026-0124`]
+    const summary = await openSummary(page)
+    for (const job of jobs) await expect(summary.getByText(job)).toBeVisible()
+    await page.keyboard.press("Escape")
+    await chargeInCashAndOpenThePayment(page, "en")
+    await openRefundScreen(page, "en")
+    await pickRefundChoice(page, "en", "part")
+    await page
+      .getByRole("button", {
+        name: translate("en", "refund.dialog.mode.items"),
+      })
+      .click()
+    for (const job of jobs) {
+      await expect(page.getByText(job, { exact: true })).toBeVisible()
+    }
   })
 })
 

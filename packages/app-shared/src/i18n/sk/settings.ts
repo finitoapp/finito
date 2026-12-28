@@ -1118,6 +1118,9 @@ export const skSettings = {
   "catalog.items.form.category.none": "Bez kategórie",
   "catalog.items.form.currency.label": "Mena",
   "catalog.items.form.done": "Hotovo",
+  "catalog.items.form.customName.description":
+    "Pokladňa pri každom predaji ponúkne názov na úpravu.",
+  "catalog.items.form.customName.label": "Vlastný názov",
   "catalog.items.form.customPrice.description":
     "Pokladňa sa pri každom predaji opýta na cenu za jednotku.",
   "catalog.items.form.customPrice.label": "Vlastná cena",

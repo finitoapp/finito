@@ -179,6 +179,7 @@ export async function addCatalogItem(
     readonly unitQuantity?: string
     readonly customPrice?: boolean
     readonly customUnitQuantity?: boolean
+    readonly customName?: boolean
   }
 ): Promise<void> {
   await gotoPage(page, "/catalog/items", language, "catalog.items.title")
@@ -228,7 +229,11 @@ export async function addCatalogItem(
       })
       .fill(input.unitQuantity)
   }
-  for (const field of ["customPrice", "customUnitQuantity"] as const) {
+  for (const field of [
+    "customPrice",
+    "customUnitQuantity",
+    "customName",
+  ] as const) {
     if (input[field] !== true) continue
     await page
       .getByRole("switch", {

@@ -1119,6 +1119,9 @@ export const enSettings = {
   "catalog.items.form.category.none": "No category",
   "catalog.items.form.currency.label": "Currency",
   "catalog.items.form.done": "Done",
+  "catalog.items.form.customName.description":
+    "The till offers the name for editing at every sale.",
+  "catalog.items.form.customName.label": "Custom name",
   "catalog.items.form.customPrice.description":
     "The till asks for the price of one unit at every sale.",
   "catalog.items.form.customPrice.label": "Custom price",

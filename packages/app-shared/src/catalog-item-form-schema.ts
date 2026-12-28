@@ -118,6 +118,7 @@ export interface ItemSaleInput {
   readonly unitQuantity: string
   readonly customPrice: boolean
   readonly customUnitQuantity: boolean
+  readonly customName: boolean
 }
 
 export const newItemSale: ItemSaleInput = {
@@ -125,6 +126,7 @@ export const newItemSale: ItemSaleInput = {
   unitQuantity: "",
   customPrice: false,
   customUnitQuantity: false,
+  customName: false,
 }
 
 /**

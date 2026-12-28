@@ -45,6 +45,11 @@ const saleSwitches = [
     label: "catalog.items.form.customUnitQuantity.label",
     description: "catalog.items.form.customUnitQuantity.description",
   },
+  {
+    field: "customName",
+    label: "catalog.items.form.customName.label",
+    description: "catalog.items.form.customName.description",
+  },
 ] as const
 
 export function NewItemSaleFields({
@@ -146,7 +151,11 @@ export function EditItemSaleFields({
     values: Partial<
       Pick<
         CatalogItemRow,
-        "unit" | "unitQuantity" | "customPrice" | "customUnitQuantity"
+        | "unit"
+        | "unitQuantity"
+        | "customPrice"
+        | "customUnitQuantity"
+        | "customName"
       >
     >
   ) => Promise<TranslationKey | undefined>

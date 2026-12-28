@@ -64,12 +64,18 @@ test("catalog-items takes a unit, a quantity and what the till asks for", async 
   })
   await cli(
     ...["create", ...nails, "--unit", "KGM", "--unitQuantity", "0.125"],
-    ...["--customPrice", "on"]
+    ...["--customPrice", "on", "--customName", "on"]
   )
   await expect
     .poll(() => testEvolu.evolu.loadQuery(catalogItemsQuery))
     .toMatchObject([
-      { unit: "KGM", unitQuantity: 0.125, unitAmount: null, customPrice: 1 },
+      {
+        unit: "KGM",
+        unitQuantity: 0.125,
+        unitAmount: null,
+        customPrice: 1,
+        customName: 1,
+      },
     ])
   const [item] = await testEvolu.evolu.loadQuery(catalogItemsQuery)
   if (item === undefined) throw new Error("The item was not created")
@@ -77,7 +83,8 @@ test("catalog-items takes a unit, a quantity and what the till asks for", async 
   await cli(
     ...["update", "--id", item.id, "--unitAmount", "900"],
     ...["--unit", "none", "--unitQuantity", "none"],
-    ...["--customPrice", "off", "--customUnitQuantity", "on"]
+    ...["--customPrice", "off", "--customUnitQuantity", "on"],
+    ...["--customName", "off"]
   )
   await expect
     .poll(() => testEvolu.evolu.loadQuery(catalogItemsQuery))
@@ -88,6 +95,7 @@ test("catalog-items takes a unit, a quantity and what the till asks for", async 
         unitAmount: 900,
         customPrice: null,
         customUnitQuantity: 1,
+        customName: null,
       },
     ])
 }, 15_000)
