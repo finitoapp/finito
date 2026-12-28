@@ -12,6 +12,7 @@ import {
   saleQuestion,
 } from "@payky/app-shared/sale-question"
 import { lineQuantity, linesQuantity } from "@payky/app-shared/unit-labels"
+import { nextMidnight, useNow } from "@payky/app-shared/use-now"
 import { useRedirectIfClosedOnOpen } from "@payky/app-shared/use-redirect-if-closed-on-open"
 import { enabledPaymentMethodAccountsQuery } from "@payky/core/modules/account/account-queries"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
@@ -254,12 +255,13 @@ function BillPage({
   const [bill] = useEvoluQuery(billByIdQuery(billId)).data
   // Since when, as web's subtitle: staff keep their bearings without
   // scrolling to the table button.
+  const now = useNow((at) => [nextMidnight(at)])
   const openedAt = bill === undefined ? undefined : new Date(bill.createdAt)
   const opened =
     openedAt === undefined
       ? undefined
       : t("bill.openedAt", {
-          time: isSameDay(openedAt, new Date())
+          time: isSameDay(openedAt, now)
             ? formatTime(openedAt, locale)
             : formatDateTime(openedAt, locale),
         })

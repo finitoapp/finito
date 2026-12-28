@@ -1,7 +1,7 @@
 import type { InferRow } from "@evolu/common"
 import { billStatusLabelKey } from "@payky/app-shared/activity-labels"
 import { formatTime } from "@payky/app-shared/format-date"
-import { useNow } from "@payky/app-shared/use-now"
+import { nextMidnight, useNow } from "@payky/app-shared/use-now"
 import { billByIdQuery } from "@payky/core/modules/bill/bill-queries"
 import {
   type BillCoverage,
@@ -216,7 +216,7 @@ function BillHero({
 }) {
   const { t } = useTranslation()
   const locale = useLocale()
-  const now = useNow([])
+  const now = useNow((at) => [nextMidnight(at)])
   const tables = useEvoluQuery(tablesQuery).data
   const payments = useEvoluQuery(paymentsWithClaimsByBillIdQuery(billId)).data
   const headline = formatMoneyParts(

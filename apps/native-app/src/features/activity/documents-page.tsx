@@ -1,6 +1,7 @@
 import { DateIso } from "@evolu/common"
 import { formatTime } from "@payky/app-shared/format-date"
 import { groupByDay } from "@payky/app-shared/group-by-day"
+import { nextMidnight, useNow } from "@payky/app-shared/use-now"
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
 import { formatPaymentNumber } from "@payky/core/modules/payment-number/payment-number-utils"
 import { Integer } from "@payky/core/modules/shared/schema"
@@ -118,10 +119,9 @@ const orderDocuments = (
     ])
 }
 
-const monthOf = (param: string | undefined): Date => {
-  const parsed =
-    param === undefined ? null : parse(param, "yyyy-MM", new Date())
-  return startOfMonth(parsed !== null && isValid(parsed) ? parsed : new Date())
+const monthOf = (param: string | undefined, now: Date): Date => {
+  const parsed = param === undefined ? null : parse(param, "yyyy-MM", now)
+  return startOfMonth(parsed !== null && isValid(parsed) ? parsed : now)
 }
 
 const sixDigits = (serial: number) => String(serial).padStart(6, "0")
@@ -130,7 +130,9 @@ function Documents() {
   const { t } = useTranslation()
   const locale = useLocale()
   const params = useLocalSearchParams<{ month?: string; kind?: string }>()
-  const month = monthOf(params.month)
+  // Ticks at midnight, so a tab left open moves on to the new day and month.
+  const now = useNow((at) => [nextMidnight(at)])
+  const month = monthOf(params.month, now)
   const correctiveOnly = params.kind === "corrective"
   const summaryShown = params.kind === "summary"
   const { marks } = useDocumentsOverview()
@@ -150,7 +152,8 @@ function Documents() {
   // The month's figures are the export's summary (closing/0022), deferred
   // as the list is.
   const summary = useDocumentsDaySummary(
-    monthOf(useDeferredValue(params.month))
+    monthOf(useDeferredValue(params.month), useDeferredValue(now)),
+    useDeferredValue(now)
   )
 
   const all = orderDocuments(rows)
@@ -331,7 +334,7 @@ function Documents() {
           />
         )}
         <View flex={1} />
-        <MonthExport month={month} />
+        <MonthExport month={month} now={now} />
       </XStack>
       {all.length === 0 && summary.days.length === 0 ? null : (
         <XStack flexWrap="wrap" gap={8}>
@@ -414,7 +417,13 @@ function DaySummaryList({
  * `admin`, at the end of the month's toolbar: it opens on the month shown
  * (navigation/0020).
  */
-function MonthExport({ month }: { readonly month: Date }) {
+function MonthExport({
+  month,
+  now,
+}: {
+  readonly month: Date
+  readonly now: Date
+}) {
   const { t } = useTranslation()
   const { require } = useRequirePermission()
   const [legalEntity] = useEvoluQuery(legalEntityQuery).data
@@ -436,7 +445,7 @@ function MonthExport({ month }: { readonly month: Date }) {
         key={month.toISOString()}
         open={open}
         onClose={() => setOpen(false)}
-        days={monthExportDays(month, new Date())}
+        days={monthExportDays(month, now)}
       />
     </>
   )

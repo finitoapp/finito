@@ -10,6 +10,7 @@ import {
   salesExportFileName,
 } from "@payky/core/modules/accounting-export/accounting-export-actions"
 import type { ExportDetail } from "@payky/core/modules/accounting-export/accounting-export-csv"
+import type { DateString } from "@payky/core/modules/shared/schema"
 import { useQuery } from "@tanstack/react-query"
 import { parseISO } from "date-fns"
 import { useAtomValue } from "jotai"
@@ -117,10 +118,12 @@ function ExportDialog({
   const [kind, setKind] = useState<PeriodKind>(
     initialDays === undefined ? "lastMonth" : "custom"
   )
-  const [custom, setCustom] = useState<ExportDays>(
-    () => initialDays ?? exportPresetDays("lastMonth", now)
-  )
-  const [day, setDay] = useState(() => exportPresetDays("today", now).from)
+  // `null` until picked, so the days it opens on move on with `now` too.
+  const [pickedCustom, setCustom] = useState<ExportDays | null>(null)
+  const custom =
+    pickedCustom ?? initialDays ?? exportPresetDays("lastMonth", now)
+  const [pickedDay, setDay] = useState<DateString | null>(null)
+  const day = pickedDay ?? exportPresetDays("today", now).from
   const [detail, setDetail] = useState<ExportDetail>("summary")
   const [helpOpen, setHelpOpen] = useState(false)
   const [pending, setPending] = useState(false)

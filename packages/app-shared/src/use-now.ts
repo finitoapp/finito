@@ -10,7 +10,13 @@ export const nextMinute = (now: Date): TimestampMs =>
 
 /** The next local midnight, for `useNow` to tick as the day turns. */
 export const nextMidnight = (now: Date): TimestampMs =>
-  TimestampMs(addDays(startOfDay(now), 1).getTime())
+  TimestampMs(startOfDay(addDays(now, 1)).getTime())
+
+/**
+ * The longest delay `setTimeout` takes, about 25 days: a browser fires a
+ * longer one at once.
+ */
+const maxDelayMs = 2 ** 31 - 1
 
 /** The earliest of `deadlines` still ahead of `nowMs`, if any. */
 const earliestFutureDeadline = (
@@ -76,7 +82,7 @@ export function useNow(
       }
       // Timers can fire marginally early, and a sleeping device can wake
       // long after the deadline — re-check rather than trusting one shot.
-      timer = setTimeout(tick, delay)
+      timer = setTimeout(tick, Math.min(delay, maxDelayMs))
     }
 
     tick()
