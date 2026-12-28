@@ -24,6 +24,7 @@ import Download from "lucide-react-native/icons/download"
 import FileMinus from "lucide-react-native/icons/file-minus"
 import FileText from "lucide-react-native/icons/file-text"
 import { type ReactElement, Suspense, useDeferredValue, useState } from "react"
+import { ScrollView } from "react-native"
 import { Text, View, XStack, YStack } from "tamagui"
 import { Button } from "../../components/ui/button.tsx"
 import { Icon } from "../../components/ui/icon.tsx"
@@ -286,28 +287,37 @@ function Documents() {
             onPress={() => moveMonth(1)}
           />
         </XStack>
-        <ToggleGroup
-          value={
-            summaryShown ? "summary" : correctiveOnly ? "corrective" : "all"
-          }
-          onValueChange={(next) =>
-            router.setParams({
-              kind:
-                next === "corrective" || next === "summary" ? next : undefined,
-            })
-          }
-          variant="outline"
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          // In a wrapping row: as wide as its chips, up to the screen.
+          style={{ flexGrow: 0, maxWidth: "100%" }}
         >
-          <ToggleGroupItem value="all" px={12}>
-            {t("activity.documents.filter.all")}
-          </ToggleGroupItem>
-          <ToggleGroupItem value="corrective" px={12}>
-            {t("activity.documents.filter.corrective")}
-          </ToggleGroupItem>
-          <ToggleGroupItem value="summary" px={12}>
-            {t("activity.documents.filter.summary")}
-          </ToggleGroupItem>
-        </ToggleGroup>
+          <ToggleGroup
+            value={
+              summaryShown ? "summary" : correctiveOnly ? "corrective" : "all"
+            }
+            onValueChange={(next) =>
+              router.setParams({
+                kind:
+                  next === "corrective" || next === "summary"
+                    ? next
+                    : undefined,
+              })
+            }
+            variant="outline"
+          >
+            <ToggleGroupItem value="all" px={12}>
+              {t("activity.documents.filter.all")}
+            </ToggleGroupItem>
+            <ToggleGroupItem value="corrective" px={12}>
+              {t("activity.documents.filter.corrective")}
+            </ToggleGroupItem>
+            <ToggleGroupItem value="summary" px={12}>
+              {t("activity.documents.filter.summary")}
+            </ToggleGroupItem>
+          </ToggleGroup>
+        </ScrollView>
         {waiting === 0 ? null : (
           <Button
             variant="outline"
