@@ -4,18 +4,6 @@ Finito
 landing.accountant.body
 Finito spočíta doklady za mesiac a pripraví z nich súbor pre účtovníka. Nič neprepisujete a žiadnu uzávierku robiť nemusíte.
 
-landing.card.body
-Finito prijme aj platobnú kartu. Platba kartou sa zapíše k ostatným platbám, takže celú dennú tržbu máte pokope.
-
-landing.card.optional.body
-Svoj terminál si nechajte, Finito pokryje ostatné platby.
-
-landing.card.stage.phone.alt
-Finito v mobile potvrdzuje prijatú platbu
-
-landing.closing.contact.body
-Nechajte nám e-mail alebo telefón a ozveme sa. Zodpovieme vaše otázky, Finito s vami nastavíme a vyladíme ho pre vašu prevádzku, aby platenie bežalo hladko a bezpečne.
-
 landing.cta.start
 Spustiť Finito
 
@@ -29,13 +17,10 @@ landing.eet.faq.device.answer
 Nie. Zákon nepredpisuje druh zariadenia, stačí telefón, tablet alebo počítač pripojený na internet. Finito beží na Androide aj v prehliadači.
 
 landing.eet.faq.off.answer
-Paušalisti v prvom pásme s príjmami do 1 milióna Kč sa môžu z evidencie vyviazať za príplatok 1 400 Kč mesačne k paušálnej dani. Prihlásiť sa musia do 10. dňa zdaňovacieho obdobia a voľba platí celý rok. Oplatí sa to prepočítať – Finito stojí 0 Kč.
+Paušalisti v prvom pásme s príjmami do 1 milióna Kč sa môžu z evidencie vyviazať za príplatok 1 400 Kč mesačne k paušálnej dani. Prihlásiť sa musia do 10. dňa zdaňovacieho obdobia a voľba platí celý rok. Oplatí sa to prepočítať – za EET v aplikácii Finito nič navyše neplatíte.
 
 landing.eet.faq.offline.answer
 Platbu prijmete normálne. Tržbu treba odoslať hneď po obnovení spojenia, najneskôr do 48 hodín. Finito ju odosiela znova samo, kým ju EET nepotvrdí, a čo nedorazí do 48 hodín, označí pri platbe.
-
-landing.eet.faq.price.answer
-Nič. Evidencia tržieb je súčasťou Finita zadarmo a pokladničný certifikát od finančnej správy je zadarmo tiež.
 
 landing.eet.faq.price.question
 Koľko EET v aplikácii Finito stojí?
@@ -65,7 +50,7 @@ landing.eet.handles.title
 Evidenciu za vás odosiela Finito
 
 landing.eet.hero.body
-Od 1. januára 2027 Finito každú platbu s dokladom odošle do EET samo. Nestojí to nič, rovnako ako pokladničný certifikát od finančnej správy.
+Od 1. januára 2027 Finito každú platbu s dokladom odošle do EET samo. Nič navyše za to neplatíte a pokladničný certifikát od finančnej správy je zadarmo.
 
 landing.eet.hero.eyebrow
 Finito je pripravené na české EET 2.0
@@ -74,10 +59,10 @@ landing.eet.hero.title
 Spustite Finito, prepojte s EET. Hotovo.
 
 landing.eet.meta.description
-Koho sa české EET 2.0 týka, termíny, certifikát a evidenčná jednotka krok za krokom. V aplikácii Finito zapnete evidenciu tržieb zadarmo a vyskúšate si ju v sandboxe ešte dnes.
+Koho sa české EET 2.0 týka, termíny, certifikát a evidenčná jednotka krok za krokom. V aplikácii Finito zapnete evidenciu tržieb a vyskúšate si ju v sandboxe ešte dnes.
 
 landing.eet.meta.title
-České EET 2.0 od 1. 1. 2027: čo urobiť a ako na to v aplikácii Finito zadarmo
+České EET 2.0 od 1. 1. 2027: čo urobiť a ako na to v aplikácii Finito
 
 landing.eet.prepare.unit.body
 Evidenčnou jednotkou je prevádzka – kamenná aj mobilná, napríklad stánok –, web alebo aplikácia, prípadne vy sami, keď pracujete u zákazníkov. Systém jej pridelí číslo, ktoré sa už nedá zmeniť. To zadáte do Finita.
@@ -98,9 +83,12 @@ landing.eet.setup.title
 Zapnutie v aplikácii Finito zaberie pár minút
 
 landing.faq.card.answer
-Áno. Z každej platby kartou je poplatok 1 % a terminál stojí 300 Kč mesačne, pri obrate nad 100 000 Kč mesačne je zadarmo. Kartou sa dá platiť aj na mobile.
+Áno. Z každej platby kartou je poplatok 1 % a terminál stojí 300 Kč mesačne, pri mesačnom obrate z kariet nad 100 000 Kč je zadarmo. Kartou sa dá platiť aj na mobile.
 
 Nič z toho však nie je podmienkou. Ak už platby kartou prijímate inak, nechajte si svoje riešenie a Finito používajte popri ňom na všetky ostatné spôsoby platenia.
+
+landing.faq.catch.question
+Je Finito naozaj zadarmo? A z čoho žijete?
 
 landing.faq.eet.question
 Podporuje Finito české EET 2.0?
@@ -118,7 +106,7 @@ landing.hero.subtitle
 Vás ani vašich zákazníkov. Finito premení telefón na platobný terminál: zákazník naskenuje kód a zaplatí prevodom rovno na váš účet. Bez poplatkov, bez zmluvy a bez ďalšieho zariadenia.
 
 landing.meta.title
-Finito – platobný terminál v mobile zadarmo, QR platby
+Finito – slobodná pokladnica v mobile, QR platby
 
 landing.mockup.home.alt
 Klávesnica Finita so zadanou sumou

@@ -1,6 +1,6 @@
 /*
- * The home page's scenes (landing/0027): what a tap, a scan or a card does,
- * acted out over the app's screens. Every style outside an animation is how
+ * The home page's scenes (landing/0027): what a tap or a scan does, acted
+ * out over the app's screens. Every style outside an animation is how
  * the scene ends, which is what a page without motion shows. `Scene` holds
  * the first frame until it is in view and starts over after it has left.
  */
@@ -395,122 +395,115 @@
 }
 
 /*
- * A card held to the phone, over 9 seconds: the screen waits until the card
- * is on it, waves and all, then says the payment is in.
+ * What the app costs (landing/0030). The phone comes to the bill with its QR
+ * code and the payment arrives; the card goes down to the terminal, which
+ * takes it; the servers come on and their guard steps up to them.
  */
-.landing-card-hand,
-.landing-card-waiting,
-.landing-card-wave,
-.landing-card-ping {
-  animation-duration: 9s;
-  animation-iteration-count: infinite;
-  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  animation-fill-mode: both;
-  pointer-events: none;
+.landing-options-phone {
+  animation: landing-options-phone 900ms cubic-bezier(0.2, 0.9, 0.25, 1.05)
+    500ms both;
 }
 
-.landing-card-hand {
-  opacity: 0;
-  animation-name: landing-card-hand;
-}
-
-@keyframes landing-card-hand {
-  0%,
-  6% {
+@keyframes landing-options-phone {
+  from {
     opacity: 0;
-    transform: translate(70%, -90%) rotate(24deg);
+    transform: translate(14%, 8%);
   }
-  12% {
+}
+
+.landing-options-paid {
+  animation: landing-appear 180ms linear 2.6s both;
+}
+
+.landing-options-approved {
+  animation: landing-appear 120ms linear 2.1s both;
+}
+
+@keyframes landing-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.landing-options-card {
+  animation: landing-options-card 2.4s cubic-bezier(0.4, 0, 0.2, 1) 700ms both;
+}
+
+@keyframes landing-options-card {
+  0% {
+    opacity: 0;
+    transform: translate(-12%, -14%);
+  }
+  15% {
     opacity: 1;
   }
-  22%,
-  38% {
-    opacity: 1;
+  45%,
+  68% {
+    transform: translate(19%, 9%);
+  }
+  100% {
     transform: none;
   }
-  46% {
-    opacity: 1;
+}
+
+/* The lowest server first. */
+.landing-options-lights {
+  animation: landing-options-lights 1.5s steps(3, jump-start) 500ms both;
+}
+
+@keyframes landing-options-lights {
+  from {
+    clip-path: inset(96% 0 0);
   }
-  54%,
-  100% {
-    opacity: 0;
-    transform: translate(70%, -90%) rotate(24deg);
+  to {
+    clip-path: inset(57% 0 0);
   }
 }
 
-.landing-card-waiting {
-  opacity: 0;
-  animation-name: landing-card-waiting;
+.landing-options-shield {
+  transform-origin: 18% 32%;
+  animation: landing-options-shield 700ms cubic-bezier(0.3, 1.5, 0.5, 1) 2.1s
+    both;
 }
 
-@keyframes landing-card-waiting {
-  0%,
-  33% {
-    opacity: 1;
-  }
-  36%,
-  97% {
+@keyframes landing-options-shield {
+  from {
     opacity: 0;
-  }
-  100% {
-    opacity: 1;
+    transform: translateY(-14%) scale(1.35);
   }
 }
 
-.landing-card-wave {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 70%;
-  aspect-ratio: 1;
-  border: 3px solid var(--primary);
-  border-radius: 50%;
-  opacity: 0;
-  animation-name: landing-card-wave;
+/*
+ * The contract is crossed out, the lock shuts, the eye is struck through.
+ * `:where` leaves the rules that hold a scene or still it the last word.
+ */
+.landing-promise-contract :where(path:nth-last-child(-n + 2)),
+.landing-promise-privacy :where(path:last-child) {
+  stroke-dasharray: 30;
+  animation: landing-promise-strike 450ms ease-out 500ms both;
 }
 
-@keyframes landing-card-wave {
-  0%,
-  22% {
-    opacity: 0;
-    transform: scale(0.35);
-  }
-  24% {
-    opacity: 0.9;
-  }
-  33%,
-  100% {
-    opacity: 0;
-    transform: scale(1.7);
+.landing-promise-contract :where(path:last-child) {
+  animation-delay: 750ms;
+}
+
+.landing-promise-privacy :where(path:last-child) {
+  animation-delay: 1.8s;
+}
+
+@keyframes landing-promise-strike {
+  from {
+    stroke-dashoffset: 30;
   }
 }
 
-.landing-card-ping {
-  position: absolute;
-  top: 33.7%;
-  left: 50%;
-  width: 24%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  background: oklch(0.72 0.19 150);
-  border-radius: 50%;
-  opacity: 0;
-  animation-name: landing-card-ping;
+.landing-promise-data :where(path) {
+  animation: landing-promise-lock 350ms cubic-bezier(0.3, 1.6, 0.5, 1) 1.3s both;
 }
 
-@keyframes landing-card-ping {
-  0%,
-  35% {
-    opacity: 0;
-    transform: scale(1);
-  }
-  36% {
-    opacity: 0.9;
-  }
-  48%,
-  100% {
-    opacity: 0;
-    transform: scale(2);
+@keyframes landing-promise-lock {
+  from {
+    transform: translateY(-4px);
   }
 }
 

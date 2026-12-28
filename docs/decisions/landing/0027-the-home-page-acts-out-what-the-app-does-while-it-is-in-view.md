@@ -18,7 +18,8 @@ animations that explain, such as scanning the digital receipt.
     receipt,
   - the pointer presses the export for the accountant and the file comes out
     of the button and fills in,
-  - a card is held to the phone and the payment is received,
+  - a card is held to the phone and the payment is received (gone with its
+    band, landing/0030),
   - a finger taps what the phones in the ways of selling are pressed on, and a
     line scans the payment's QR code.
 - **A scene plays only while it is in view.** It starts once two fifths of it
@@ -50,4 +51,4 @@ and the check already do. The export button's place is in `landing-scenes.css`.
 ## Enforced by
 
 - `apps/landing/src/features/landing/landing-effects.test.ts > nextSceneRun > a scene plays from when it is well in view until it has left, and then from the start`
-- `apps/landing/src/finito-landing.test.tsx > Finito's landing > acts out the scan, the export and the card on its home page, held until in view`
+- `apps/landing/src/finito-landing.test.tsx > Finito's landing > acts out the scan and the export on its home page, held until in view`

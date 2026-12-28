@@ -16,9 +16,9 @@ import {
   landingEetPaths,
   landingHelpPaths,
   landingTechPaths,
+  landingTerminalPaths,
 } from "@/core/landing-site.ts"
 import { LandingAccountant } from "@/features/landing/landing-accountant.tsx"
-import { LandingCardPayments } from "@/features/landing/landing-card-payments.tsx"
 import {
   LandingClosing,
   LandingDownload,
@@ -34,6 +34,7 @@ import {
   mockupMarks,
   mockupWidth,
 } from "@/features/landing/landing-mockups.ts"
+import { LandingOptions } from "@/features/landing/landing-options.tsx"
 import { LandingReceipts } from "@/features/landing/landing-receipts.tsx"
 import { LandingSaleWays } from "@/features/landing/landing-sale-ways.tsx"
 import { saleWaysFrames } from "@/features/landing/landing-sale-ways-frames.ts"
@@ -88,7 +89,7 @@ const moreItems: ReadonlyArray<IconItem> = [
   },
 ]
 
-/** What a merchant does not need, as a one-line statement between the stories. */
+/** What a merchant does not need, as a one-line statement: Payky's. */
 function NotNeeded({ language }: { readonly language: Language }) {
   const t = landingT(language)
   return (
@@ -188,8 +189,12 @@ export function LandingPage({ language }: { readonly language: Language }) {
           <LandingAccountant language={language} />
         </>
       )}
-      <NotNeeded language={language} />
-      <LandingCardPayments language={language} />
+      {/* Finito says it over what the app costs (landing/0030). */}
+      {landingTerminalPaths === undefined ? (
+        <NotNeeded language={language} />
+      ) : (
+        <LandingOptions language={language} />
+      )}
       <More language={language} />
       <LandingDownload language={language} />
       <Faq

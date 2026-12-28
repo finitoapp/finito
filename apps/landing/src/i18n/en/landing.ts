@@ -16,28 +16,8 @@ export const enLanding = {
     "Takings with VAT by rate and way of payment, ready to book.",
   "landing.accountant.summary.title": "A summary by day",
   "landing.accountant.title": "Your accountant is all set",
-  "landing.card.body":
-    "{appName} takes payment cards too. A card payment is recorded with all the others, so your day's takings stay in one place.",
-  "landing.card.eyebrow": "Card payments",
-  "landing.card.fee.body": "On each card payment.",
-  "landing.card.fee.title": "1%",
-  "landing.card.link": "How card payments work",
-  "landing.card.mobile.body": "A phone takes cards too.",
-  "landing.card.mobile.title": "On a phone too",
-  "landing.card.optional.body":
-    "Keep your own terminal, {appName} covers the other payments.",
-  "landing.card.optional.title": "Optional",
-  "landing.card.stage.phone": "Phone",
-  "landing.card.stage.phone.alt":
-    "{appName} on a phone confirming a received payment",
-  "landing.card.stage.terminal": "Terminal",
-  "landing.card.stage.terminal.alt": "A payment terminal for card payments",
-  "landing.card.terminal.body":
-    "For the terminal. Free over CZK 100,000 turnover.",
-  "landing.card.terminal.title": "CZK 300/month",
-  "landing.card.title": "When a customer wants to pay by card",
   "landing.closing.contact.body":
-    "Leave an email or a phone number and we'll get in touch. We'll answer your questions, set {appName} up with you and fine-tune it for your business, so payments run smoothly and securely.",
+    "Leave an email or a phone number and we'll get in touch. We're happy to answer your questions. And if you'd like help with setup and running it too, we'll agree on what you need and the price.",
   "landing.closing.contact.title": "We'll help you",
   "landing.closing.get.apk.label": "APK",
   "landing.closing.get.googlePlay.label": "Google Play",
@@ -99,13 +79,13 @@ export const enLanding = {
   "landing.eet.faq.device.question":
     "Do I need to buy a cash register for EET 2.0?",
   "landing.eet.faq.off.answer":
-    "Flat-rate taxpayers in the first band with income up to CZK 1 million can opt out of recording for an extra CZK 1,400 a month on top of the flat tax. They have to sign up by the 10th day of the tax period, and the choice holds for the whole year. Worth doing the maths: {appName} costs nothing.",
+    "Flat-rate taxpayers in the first band with income up to CZK 1 million can opt out of recording for an extra CZK 1,400 a month on top of the flat tax. They have to sign up by the 10th day of the tax period, and the choice holds for the whole year. Worth doing the maths: EET comes with {appName} at no extra charge.",
   "landing.eet.faq.off.question": "What is EET OFF?",
   "landing.eet.faq.offline.answer":
     "You take the payment as usual. The sale has to be sent as soon as the connection is back, within 48 hours at the latest. {appName} keeps resending it on its own until EET confirms it, and flags on the payment anything not through within 48 hours.",
   "landing.eet.faq.offline.question": "What if the internet goes down?",
   "landing.eet.faq.price.answer":
-    "Nothing. Sales recording is part of {appName} for free, and the cash register certificate from the Financial Administration is free as well.",
+    "Nothing extra. Sales recording comes with {appName} at no extra charge, and the cash register certificate from the Financial Administration is free.",
   "landing.eet.faq.price.question": "How much does EET cost in {appName}?",
   "landing.eet.faq.receipt.answer":
     "The Sales Recording Act doesn't require it. Other rules may, such as consumer protection law when the customer asks for a receipt.",
@@ -140,17 +120,17 @@ export const enLanding = {
   "landing.eet.handles.refund.title": "Refunds as negative sales",
   "landing.eet.handles.title": "{appName} sends the records for you",
   "landing.eet.hero.body":
-    "From 1 January 2027, {appName} sends every payment with a document to EET on its own. It costs nothing, and neither does the cash register certificate from the Financial Administration.",
+    "From 1 January 2027, {appName} sends every payment with a document to EET on its own. There is no extra charge, and the cash register certificate from the Financial Administration is free.",
   "landing.eet.hero.connect": "How to connect to EET",
   "landing.eet.hero.eyebrow": "{appName} is ready for Czech EET 2.0",
   "landing.eet.hero.note":
     "Connecting needs a cash register certificate from DIS+, available from 1 November 2026. Until then, you can try everything with the Financial Administration's official test certificate.",
-  "landing.eet.hero.start": "Start recording for free",
+  "landing.eet.hero.start": "Start recording",
   "landing.eet.hero.title": "Start {appName}, connect it to EET. Done.",
   "landing.eet.meta.description":
-    "Who the Czech EET 2.0 applies to, the deadlines, the certificate and recording unit step by step. Turn on sales recording in {appName} for free and try it in the sandbox today.",
+    "Who the Czech EET 2.0 applies to, the deadlines, the certificate and recording unit step by step. Turn on sales recording in {appName} and try it in the sandbox today.",
   "landing.eet.meta.title":
-    "Czech EET 2.0 from 1 Jan 2027: what to do and how in {appName}, free",
+    "Czech EET 2.0 from 1 Jan 2027: what to do and how in {appName}",
   "landing.eet.prepare.body":
     "Everything is done online in the Tax Information Box (DIS+) on the MOJE daně portal, from 1 November 2026.",
   "landing.eet.prepare.certificate.body":
@@ -230,13 +210,14 @@ export const enLanding = {
   "landing.eet.timeline.start.title": "Recording starts",
   "landing.eet.timeline.title": "Only a few weeks to get ready",
   "landing.faq.catch.answer":
-    "We're just starting out and learning. In time we'll need to charge for premium features, and we'd like to reward those who start using {appName} with us now and help us shape it for merchants.\n\nLater on we plan to add optional card payments. From those transactions we'd like to keep a small part of the fee.",
+    "It can be. You pay nothing for the app, it has every feature and its code is open. We keep backups on shared servers with no uptime guarantee, but you can run your own too.\n\nYou pay extra only for priority support or higher demands on uptime. That's how we want to make a living.",
   "landing.faq.card.answer":
-    "Yes. Each card payment carries a 1% fee, and the terminal costs CZK 300 a month, free when your turnover is over CZK 100,000 a month. Card payments work on a phone too.\n\nNone of this is required, though. If you already take cards another way, keep your setup and use {appName} next to it for every other way of paying.",
+    "Yes. Each card payment carries a 1% fee, and the terminal costs CZK 300 a month, free when your card sales are over CZK 100,000 a month. Card payments work on a phone too.\n\nNone of this is required, though. If you already take cards another way, keep your setup and use {appName} next to it for every other way of paying.",
   "landing.faq.card.question": "Can I take card payments?",
   "landing.faq.catch.cardAnswer":
-    "We're just starting out and learning. In time we'll need to charge for premium features, and we'd like to reward those who start using {appName} with us now and help us shape it for merchants.\n\nCard payments are optional, and we keep a small part of their fee.",
-  "landing.faq.catch.question": "Is it really free? How do you keep going?",
+    "It can be. You pay nothing for the app, it has every feature and its code is open. We keep backups on shared servers with no uptime guarantee, but you can run your own too.\n\nYou pay extra only for priority support, higher demands on uptime or card payments, from which we keep a small share. That's how we want to make a living.",
+  "landing.faq.catch.question":
+    "Is {appName} really free? And how do you make a living?",
   "landing.faq.eet.answer":
     "Yes. Turn EET and documents on in the settings, add your certificate, and every payment with a document is reported as a sale — including cash and tips. When the network is down, the app keeps retrying on its own.",
   "landing.faq.eet.question":
@@ -306,9 +287,9 @@ export const enLanding = {
   "landing.hero.titleAccent": "costs nothing",
   "landing.language.label": "Language",
   "landing.meta.description":
-    "Accept QR code payments with no fees and no contract. Money goes by bank transfer straight to your account. A free till with table bills, cash and EET.",
+    "Accept QR code payments with no fees and no contract. Money goes by bank transfer straight to your account. An open source till with table bills, cash and EET.",
   "landing.meta.title":
-    "{appName} – free payment terminal on your phone, QR payments",
+    "{appName} – open source till on your phone, QR payments",
   "landing.mockup.bill.alt": "A bill in progress with items rung up",
   "landing.mockup.home.alt": "{appName} keypad with an amount typed in",
   "landing.mockup.paid.alt": "{appName} confirming a received payment",
@@ -337,7 +318,7 @@ export const enLanding = {
   "landing.more.eet.title": "EET built in",
   "landing.more.free.body":
     "No subscription, no cut of your sales. The code is public under the MIT license.",
-  "landing.more.free.title": "Free and open source",
+  "landing.more.free.title": "Open source, no lock-in",
   "landing.more.offline.body":
     "At a market, in a cellar, in the mountains. A QR payment needs no internet on your side.",
   "landing.more.offline.title": "Works offline",
@@ -353,6 +334,47 @@ export const enLanding = {
   "landing.notFound.status": "page not found",
   "landing.notFound.thanks": "Thank you for your visit",
   "landing.notFound.title": "This page isn't here",
+  "landing.options.base.action": "Get the app",
+  "landing.options.base.note":
+    "Backups run on shared servers with no guarantee, or on your own.",
+  "landing.options.base.point.bills": "Items, tables and bills",
+  "landing.options.base.point.devices": "Several devices, offline too",
+  "landing.options.base.point.eet": "Czech EET 2.0 and receipts",
+  "landing.options.base.point.payments": "QR payments, cash and bitcoin",
+  "landing.options.base.point.stats": "Sales and files for your accountant",
+  "landing.options.base.price": "CZK\u00a00",
+  "landing.options.base.priceUnit": "with every feature",
+  "landing.options.base.title": "The whole till",
+  "landing.options.body":
+    "You pay extra only for cards, priority support or guaranteed uptime.",
+  "landing.options.card.action": "I want to take cards",
+  "landing.options.card.link": "More about the terminal",
+  "landing.options.card.message": "I'm interested in card payments.",
+  "landing.options.card.photo.alt": "A payment terminal for card payments",
+  "landing.options.card.point.devices": "On a terminal or your phone",
+  "landing.options.card.point.freeTerminal":
+    "Free terminal over CZK\u00a0100,000 in card sales",
+  "landing.options.card.price": "1%",
+  "landing.options.card.priceUnit": "per payment",
+  "landing.options.card.terminalPrice": "CZK 300/month",
+  "landing.options.card.terminalUnit": "for the terminal",
+  "landing.options.card.title": "Card payments",
+  "landing.options.care.action": "Let's talk",
+  "landing.options.care.message": "I'm interested in worry-free running.",
+  "landing.options.care.note": "by agreement",
+  "landing.options.care.point.servers": "Guaranteed server uptime",
+  "landing.options.care.point.setup": "Help with setup",
+  "landing.options.care.point.support": "Priority support",
+  "landing.options.care.price": "from CZK\u00a0200",
+  "landing.options.care.priceUnit": "a month",
+  "landing.options.care.title": "Worry-free running",
+  "landing.options.custom.action": "Write to us",
+  "landing.options.custom.body": "Something made to measure?",
+  "landing.options.custom.message": "I need something made to measure: ",
+  "landing.options.promise.contract": "No contract",
+  "landing.options.promise.data": "Your data is yours",
+  "landing.options.promise.privacy": "Nobody watches you",
+  "landing.options.title": "The whole till can be free",
   "landing.privacy.meta.description":
     "What data {appName} handles, which services it talks to and what they see. The policy the app shows under Settings › About › Data and privacy.",
   "landing.privacy.meta.title": "{appName} privacy policy",

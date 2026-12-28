@@ -49,7 +49,7 @@ const nodes: ReadonlyArray<StageNode> = [
   { icon: LandmarkIcon, label: "landing.stage.transfer", x: 22, y: 5 },
   { icon: BanknoteIcon, label: "landing.stage.cash", x: 14, y: 97 },
   { icon: ZapIcon, label: "landing.stage.bitcoin", x: 97, y: 62 },
-  // Where the landing documents the card terminal, Finito's (landing/0017).
+  // Where the landing documents the card terminal, Finito's (landing/0030).
   ...(landingTerminalPaths === undefined
     ? []
     : [

@@ -393,9 +393,13 @@ describe("renderLandingDocument", () => {
   test("keeps card payments off Payky's home page", () => {
     const body = renderLandingDocument("cs").split("<body>")[1]
 
-    expect(body).not.toContain(resources.cs["landing.card.title"])
+    expect(body).not.toContain(resources.cs["landing.options.card.title"])
     expect(body).not.toContain(resources.cs["landing.faq.card.question"])
     expect(body).toContain(resources.cs["landing.faq.terminal.question"])
+  })
+
+  test("keeps the app's price and add-ons off Payky's home page", () => {
+    expect(renderLandingDocument("cs")).not.toContain('id="options"')
   })
 
   test("keeps receipts and the accountant's documents off Payky's home page", () => {

@@ -8,7 +8,7 @@ import {
   PhoneIcon,
   SendIcon,
 } from "lucide-react"
-import { type FormEvent, useId, useState } from "react"
+import { type FormEvent, useEffect, useId, useRef, useState } from "react"
 import { Button } from "@/components/ui/button.tsx"
 import {
   Field,
@@ -132,7 +132,9 @@ function ContactSent({
 /**
  * The home page's contact form (landing/0010). Its check and its sending load
  * on the first send (`landing-contact-send.ts`); a failure is said next to
- * the button, as the landing has no toaster.
+ * the button, as the landing has no toaster. A link to the form that says what
+ * it is about (`data-contact-message`) starts the message with it, unless the
+ * visitor has written their own (landing/0030).
  */
 export function LandingContactForm({
   copy,
@@ -151,6 +153,28 @@ export function LandingContactForm({
   const [pending, setPending] = useState(false)
   const [failed, setFailed] = useState(false)
   const [sent, setSent] = useState(false)
+
+  const startedWith = useRef("")
+
+  useEffect(() => {
+    const startMessage = (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) return
+      const message = event.target
+        .closest<HTMLElement>("a[data-contact-message]")
+        ?.getAttribute("data-contact-message")
+      if (message === null || message === undefined) return
+      const replaced = startedWith.current
+      startedWith.current = message
+      setSent(false)
+      setValues((previous) =>
+        previous.message === "" || previous.message === replaced
+          ? { ...previous, message }
+          : previous
+      )
+    }
+    document.addEventListener("click", startMessage)
+    return () => document.removeEventListener("click", startMessage)
+  }, [])
 
   const update = (patch: Partial<ContactFormValues>) =>
     setValues((previous) => ({ ...previous, ...patch }))

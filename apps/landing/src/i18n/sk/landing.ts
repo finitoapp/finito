@@ -18,27 +18,8 @@ export const skLanding = {
     "Tržby s DPH podľa sadzieb a spôsobu platby, rovno na zaúčtovanie.",
   "landing.accountant.summary.title": "Súhrn po dňoch",
   "landing.accountant.title": "Účtovník má hotovo",
-  "landing.card.body":
-    "{appName} prijme aj platobnú kartu. Platba kartou sa zapíše k ostatným platbám, takže celú dennú tržbu máte pokope.",
-  "landing.card.eyebrow": "Platby kartou",
-  "landing.card.fee.body": "Z každej platby kartou.",
-  "landing.card.fee.title": "1 %",
-  "landing.card.link": "Ako funguje platba kartou",
-  "landing.card.mobile.body": "Kartu prijme aj telefón.",
-  "landing.card.mobile.title": "Aj na mobile",
-  "landing.card.optional.body":
-    "Svoj terminál si nechajte, {appName} pokryje ostatné platby.",
-  "landing.card.optional.title": "Nepovinné",
-  "landing.card.stage.phone": "Mobil",
-  "landing.card.stage.phone.alt":
-    "{appName} v mobile potvrdzuje prijatú platbu",
-  "landing.card.stage.terminal": "Terminál",
-  "landing.card.stage.terminal.alt": "Platobný terminál pre platby kartou",
-  "landing.card.terminal.body": "Za terminál. Nad 100 000 Kč obratu zadarmo.",
-  "landing.card.terminal.title": "300 Kč/mesiac",
-  "landing.card.title": "Keď chce zákazník platiť kartou",
   "landing.closing.contact.body":
-    "Nechajte nám e-mail alebo telefón a ozveme sa. Zodpovieme vaše otázky, {appName} s vami nastavíme a vyladíme ho pre vašu prevádzku, aby platenie bežalo hladko a bezpečne.",
+    "Nechajte nám e-mail alebo telefón a\u00a0ozveme sa. Radi zodpovieme vaše otázky. A\u00a0ak chcete pomôcť aj s\u00a0nastavením a\u00a0prevádzkou, dohodneme sa na rozsahu a\u00a0cene.",
   "landing.closing.contact.title": "Pomôžeme vám",
   "landing.closing.get.apk.label": "APK",
   "landing.closing.get.googlePlay.label": "Google Play",
@@ -102,13 +83,13 @@ export const skLanding = {
     "Nie. Zákon nepredpisuje druh zariadenia, stačí telefón, tablet alebo počítač pripojený na internet. {appName} beží na Androide aj v prehliadači.",
   "landing.eet.faq.device.question": "Musím kvôli EET 2.0 kupovať pokladnicu?",
   "landing.eet.faq.off.answer":
-    "Paušalisti v prvom pásme s príjmami do 1 milióna Kč sa môžu z evidencie vyviazať za príplatok 1 400 Kč mesačne k paušálnej dani. Prihlásiť sa musia do 10. dňa zdaňovacieho obdobia a voľba platí celý rok. Oplatí sa to prepočítať – {appName} stojí 0 Kč.",
+    "Paušalisti v prvom pásme s príjmami do 1 milióna Kč sa môžu z evidencie vyviazať za príplatok 1 400 Kč mesačne k paušálnej dani. Prihlásiť sa musia do 10. dňa zdaňovacieho obdobia a voľba platí celý rok. Oplatí sa to prepočítať – za EET v aplikácii {appName} nič navyše neplatíte.",
   "landing.eet.faq.off.question": "Čo je režim EET OFF?",
   "landing.eet.faq.offline.answer":
     "Platbu prijmete normálne. Tržbu treba odoslať hneď po obnovení spojenia, najneskôr do 48 hodín. {appName} ju odosiela znova samo, kým ju EET nepotvrdí, a čo nedorazí do 48 hodín, označí pri platbe.",
   "landing.eet.faq.offline.question": "Čo ak vypadne internet?",
   "landing.eet.faq.price.answer":
-    "Nič. Evidencia tržieb je súčasťou {appNameGen} zadarmo a pokladničný certifikát od finančnej správy je zadarmo tiež.",
+    "Nič navyše. Evidencia tržieb je súčasťou aplikácie a pokladničný certifikát od finančnej správy je zadarmo.",
   "landing.eet.faq.price.question": "Koľko EET v aplikácii {appName} stojí?",
   "landing.eet.faq.receipt.answer":
     "Zákon o evidencii tržieb to nevyžaduje. Doklad však môže vyžadovať iný predpis, napríklad zákon o ochrane spotrebiteľa, keď oň zákazník požiada.",
@@ -143,17 +124,17 @@ export const skLanding = {
   "landing.eet.handles.refund.title": "Vrátenie ako záporná tržba",
   "landing.eet.handles.title": "Evidenciu za vás odosiela {appName}",
   "landing.eet.hero.body":
-    "Od 1. januára 2027 {appName} každú platbu s dokladom odošle do EET samo. Nestojí to nič, rovnako ako pokladničný certifikát od finančnej správy.",
+    "Od 1. januára 2027 {appName} každú platbu s dokladom odošle do EET samo. Nič navyše za to neplatíte a pokladničný certifikát od finančnej správy je zadarmo.",
   "landing.eet.hero.connect": "Ako prepojiť s EET",
   "landing.eet.hero.eyebrow": "{appName} je pripravené na české EET 2.0",
   "landing.eet.hero.note":
     "Na prepojenie potrebujete pokladničný certifikát z DIS+, ten dostanete od 1. novembra 2026. Dovtedy si všetko vyskúšate s oficiálnym testovacím certifikátom finančnej správy.",
-  "landing.eet.hero.start": "Začať evidovať zadarmo",
+  "landing.eet.hero.start": "Začať evidovať",
   "landing.eet.hero.title": "Spustite {appName}, prepojte s EET. Hotovo.",
   "landing.eet.meta.description":
-    "Koho sa české EET 2.0 týka, termíny, certifikát a evidenčná jednotka krok za krokom. V aplikácii {appName} zapnete evidenciu tržieb zadarmo a vyskúšate si ju v sandboxe ešte dnes.",
+    "Koho sa české EET 2.0 týka, termíny, certifikát a evidenčná jednotka krok za krokom. V aplikácii {appName} zapnete evidenciu tržieb a vyskúšate si ju v sandboxe ešte dnes.",
   "landing.eet.meta.title":
-    "České EET 2.0 od 1. 1. 2027: čo urobiť a ako na to v aplikácii {appName} zadarmo",
+    "České EET 2.0 od 1. 1. 2027: čo urobiť a ako na to v aplikácii {appName}",
   "landing.eet.prepare.body":
     "Všetko sa vybavuje online v Daňovej informačnej schránke (DIS+) na portáli MOJE daně, od 1. novembra 2026.",
   "landing.eet.prepare.certificate.body":
@@ -228,13 +209,14 @@ export const skLanding = {
   "landing.eet.timeline.start.title": "Štart evidencie",
   "landing.eet.timeline.title": "Na prípravu zostáva pár týždňov",
   "landing.faq.catch.answer":
-    "Len začíname a učíme sa za pochodu. Časom zavedieme poplatky za prémiové funkcie — a chceme zvýhodniť tých, ktorí s nami pôjdu od začiatku a pomôžu nám aplikáciu vyladiť pre potreby obchodníkov.\n\nDo budúcna chystáme aj voliteľné platenie kartou. Pri platbách kartou by sme si potom brali malý podiel z poplatku.",
+    "Môže byť. Za aplikáciu neplatíte nič, má všetky funkcie a jej kód je otvorený. Zálohy ukladáme na zdieľané servery, pri ktorých negarantujeme dostupnosť. Môžete si však prevádzkovať aj vlastné.\n\nNavyše zaplatíte len za prednostnú podporu alebo vyššie nároky na stabilitu prevádzky. Z\u00a0toho chceme žiť.",
   "landing.faq.card.answer":
-    "Áno. Z každej platby kartou je poplatok 1 % a terminál stojí 300 Kč mesačne, pri obrate nad 100 000 Kč mesačne je zadarmo. Kartou sa dá platiť aj na mobile.\n\nNič z toho však nie je podmienkou. Ak už platby kartou prijímate inak, nechajte si svoje riešenie a {appName} používajte popri ňom na všetky ostatné spôsoby platenia.",
+    "Áno. Z každej platby kartou je poplatok 1 % a terminál stojí 300 Kč mesačne, pri mesačnom obrate z kariet nad 100 000 Kč je zadarmo. Kartou sa dá platiť aj na mobile.\n\nNič z toho však nie je podmienkou. Ak už platby kartou prijímate inak, nechajte si svoje riešenie a {appName} používajte popri ňom na všetky ostatné spôsoby platenia.",
   "landing.faq.card.question": "Môžem prijímať aj platby kartou?",
   "landing.faq.catch.cardAnswer":
-    "Len začíname a učíme sa za pochodu. Časom zavedieme poplatky za prémiové funkcie — a chceme zvýhodniť tých, ktorí s nami pôjdu od začiatku a pomôžu nám aplikáciu vyladiť pre potreby obchodníkov.\n\nPlatenie kartou je voliteľné a z poplatku zaň si berieme malý podiel.",
-  "landing.faq.catch.question": "Naozaj je to zadarmo? Z čoho sa budete živiť?",
+    "Môže byť. Za aplikáciu neplatíte nič, má všetky funkcie a jej kód je otvorený. Zálohy ukladáme na zdieľané servery, pri ktorých negarantujeme dostupnosť. Môžete si však prevádzkovať aj vlastné.\n\nNavyše zaplatíte len za prednostnú podporu, vyššie nároky na stabilitu prevádzky alebo platby kartou, z\u00a0ktorých máme malý podiel. Z\u00a0toho chceme žiť.",
+  "landing.faq.catch.question":
+    "Je {appName} naozaj zadarmo? A\u00a0z\u00a0čoho žijete?",
   "landing.faq.eet.answer":
     "Áno. V nastaveniach zapnete EET aj doklady, nahráte certifikát a každá platba s dokladom sa odošle ako tržba — vrátane hotovosti a prepitného. Keď práve nie je signál, aplikácia to sama skúsi znova.",
   "landing.faq.eet.question": "Podporuje {appName} české EET 2.0?",
@@ -303,9 +285,8 @@ export const skLanding = {
   "landing.hero.titleAccent": "nič nestojí",
   "landing.language.label": "Jazyk",
   "landing.meta.description":
-    "Prijímajte platby QR kódom bez poplatkov a bez zmluvy. Peniaze idú prevodom rovno na váš účet. Pokladnica s účtami pre stoly aj hotovosťou zadarmo.",
-  "landing.meta.title":
-    "{appName} – platobný terminál v mobile zadarmo, QR platby",
+    "Prijímajte platby QR kódom bez poplatkov a bez zmluvy. Peniaze idú prevodom rovno na váš účet. Slobodná pokladnica s účtami pre stoly aj hotovosťou.",
+  "landing.meta.title": "{appName} – slobodná pokladnica v mobile, QR platby",
   "landing.mockup.bill.alt": "Rozpracovaný účet s namarkovanými položkami",
   "landing.mockup.home.alt": "Klávesnica {appNameGen} so zadanou sumou",
   "landing.mockup.paid.alt": "{appName} potvrdzuje prijatú platbu",
@@ -333,7 +314,7 @@ export const skLanding = {
   "landing.more.eet.title": "Aj české EET",
   "landing.more.free.body":
     "Žiadne predplatné, žiadna provízia z tržieb. Zdrojový kód je verejný pod licenciou MIT.",
-  "landing.more.free.title": "Zadarmo a open source",
+  "landing.more.free.title": "Slobodná pokladnica",
   "landing.more.offline.body":
     "Na trhu, v pivnici, na horách. Na prijatie QR platby nepotrebujete internet.",
   "landing.more.offline.title": "Funguje offline",
@@ -349,6 +330,47 @@ export const skLanding = {
   "landing.notFound.status": "stránka sa nenašla",
   "landing.notFound.thanks": "Ďakujeme za návštevu",
   "landing.notFound.title": "Táto stránka tu nie je",
+  "landing.options.base.action": "Stiahnuť aplikáciu",
+  "landing.options.base.note":
+    "Zálohy bežia na zdieľaných serveroch bez\u00a0garancie, alebo na\u00a0vašom vlastnom.",
+  "landing.options.base.point.bills": "Položky, stoly a\u00a0účty",
+  "landing.options.base.point.devices": "Viac zariadení, aj bez internetu",
+  "landing.options.base.point.eet": "České EET 2.0",
+  "landing.options.base.point.payments": "QR platby, hotovosť aj bitcoin",
+  "landing.options.base.point.stats": "Prehľad tržieb",
+  "landing.options.base.price": "0\u00a0Kč",
+  "landing.options.base.priceUnit": "so všetkými funkciami",
+  "landing.options.base.title": "Celá pokladnica",
+  "landing.options.body":
+    "Navyše platíte len za karty, prednostnú podporu alebo garantovanú prevádzku.",
+  "landing.options.card.action": "Chcem brať karty",
+  "landing.options.card.link": "Viac o\u00a0termináli",
+  "landing.options.card.message": "Mám záujem o platby kartou.",
+  "landing.options.card.photo.alt": "Platobný terminál pre platby kartou",
+  "landing.options.card.point.devices": "Na termináli aj v\u00a0mobile",
+  "landing.options.card.point.freeTerminal":
+    "Terminál zadarmo nad 100\u00a0000\u00a0Kč obratu z\u00a0kariet",
+  "landing.options.card.price": "1 %",
+  "landing.options.card.priceUnit": "z\u00a0platby",
+  "landing.options.card.terminalPrice": "300 Kč/mesiac",
+  "landing.options.card.terminalUnit": "za\u00a0terminál",
+  "landing.options.card.title": "Platby kartou",
+  "landing.options.care.action": "Dohodnúť sa",
+  "landing.options.care.message": "Mám záujem o prevádzku bez starostí.",
+  "landing.options.care.note": "podľa dohody",
+  "landing.options.care.point.servers": "Servery s\u00a0garanciou",
+  "landing.options.care.point.setup": "Pomoc s\u00a0nastavením",
+  "landing.options.care.point.support": "Prednostná podpora",
+  "landing.options.care.price": "od 200\u00a0Kč",
+  "landing.options.care.priceUnit": "mesačne",
+  "landing.options.care.title": "Prevádzka bez starostí",
+  "landing.options.custom.action": "Napíšte nám",
+  "landing.options.custom.body": "Niečo na mieru?",
+  "landing.options.custom.message": "Potrebujem niečo na mieru: ",
+  "landing.options.promise.contract": "Bez zmluvy",
+  "landing.options.promise.data": "Dáta patria vám",
+  "landing.options.promise.privacy": "Nikto vás nesleduje",
+  "landing.options.title": "Celá pokladnica môže byť zadarmo",
   "landing.privacy.meta.description":
     "Aké dáta {appName} spracúva, s ktorými službami komunikuje a čo tieto služby vidia. Tie isté zásady, ktoré aplikácia ukazuje v Nastaveniach › O aplikácii › Dáta a súkromie.",
   "landing.privacy.meta.title": "Zásady ochrany súkromia {appNameGen}",
