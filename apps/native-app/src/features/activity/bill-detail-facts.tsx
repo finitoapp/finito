@@ -1,13 +1,13 @@
 import type { InferRow } from "@evolu/common"
 import { sqliteTrue } from "@evolu/common"
 import { formatElapsed } from "@payky/app-shared/format-elapsed"
-import { useNow } from "@payky/app-shared/use-now"
+import { nextMinute, useNow } from "@payky/app-shared/use-now"
 import type { billByIdQuery } from "@payky/core/modules/bill/bill-queries"
 import type { BillId } from "@payky/core/modules/bill/bill-types"
 import { eetSalesByBillIdQuery } from "@payky/core/modules/eet/eet-queries"
 import { deriveEetSaleStatus } from "@payky/core/modules/eet/eet-utils"
 import { refundSummariesByBillIdQuery } from "@payky/core/modules/refund/refund-queries"
-import { Integer, TimestampMs } from "@payky/core/modules/shared/schema"
+import { Integer } from "@payky/core/modules/shared/schema"
 import { tablesQuery } from "@payky/core/modules/table/table-queries"
 import Ban from "lucide-react-native/icons/ban"
 import CircleCheck from "lucide-react-native/icons/circle-check"
@@ -48,9 +48,7 @@ export function BillFacts({
   const locale = useLocale()
   const isOpen = billStatus.status === "open"
   // Ticks each minute while open, so the duration counts up.
-  const now = useNow(
-    isOpen ? [TimestampMs((Math.floor(Date.now() / 60_000) + 1) * 60_000)] : []
-  )
+  const now = useNow((at) => (isOpen ? [nextMinute(at)] : []))
   const tables = useEvoluQuery(tablesQuery).data
   const eetSales = useEvoluQuery(eetSalesByBillIdQuery(billId)).data
   const refunds = useEvoluQuery(refundSummariesByBillIdQuery(billId)).data

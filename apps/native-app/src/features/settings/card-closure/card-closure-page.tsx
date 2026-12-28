@@ -1,7 +1,7 @@
 import { formatDateTime } from "@payky/app-shared/format-date"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { firstInfinitePageQuery } from "@payky/app-shared/use-infinite-evolu-query"
-import { useNow } from "@payky/app-shared/use-now"
+import { nextMidnight, useNow } from "@payky/app-shared/use-now"
 import { cardSwitchioAccountQuery } from "@payky/core/modules/account/account-queries"
 import {
   type CloseCardSwitchioBatchError,
@@ -13,8 +13,8 @@ import {
   lastCardSwitchioClosurePerDeviceQuery,
 } from "@payky/core/modules/card-switchio-closure/card-switchio-closure-queries"
 import type { CardSwitchioClosureId } from "@payky/core/modules/card-switchio-closure/card-switchio-closure-types"
-import { Integer, TimestampMs } from "@payky/core/modules/shared/schema"
-import { isSameDay, startOfTomorrow } from "date-fns"
+import { Integer } from "@payky/core/modules/shared/schema"
+import { isSameDay } from "date-fns"
 import type { Href } from "expo-router"
 import { useAtomValue } from "jotai"
 import CalendarCheck from "lucide-react-native/icons/calendar-check"
@@ -402,7 +402,7 @@ function TerminalsCard() {
   const deviceLabel = useClosureDeviceLabel()
   const rows = useEvoluQuery(lastCardSwitchioClosurePerDeviceQuery).data
   // "Closed today" turns over at midnight even with the screen left open.
-  const now = useNow([TimestampMs(startOfTomorrow().getTime())])
+  const now = useNow((at) => [nextMidnight(at)])
 
   return (
     <Section

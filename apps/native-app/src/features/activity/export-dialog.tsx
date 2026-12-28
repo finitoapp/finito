@@ -1,7 +1,7 @@
 import { err, ok, type Result } from "@evolu/common"
 import { formatDate } from "@payky/app-shared/format-date"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
-import { useNow } from "@payky/app-shared/use-now"
+import { nextMidnight, useNow } from "@payky/app-shared/use-now"
 import {
   accountantExportFileName,
   type ExportRequest,
@@ -10,9 +10,8 @@ import {
   salesExportFileName,
 } from "@payky/core/modules/accounting-export/accounting-export-actions"
 import type { ExportDetail } from "@payky/core/modules/accounting-export/accounting-export-csv"
-import { TimestampMs } from "@payky/core/modules/shared/schema"
 import { useQuery } from "@tanstack/react-query"
-import { parseISO, startOfTomorrow } from "date-fns"
+import { parseISO } from "date-fns"
 import { useAtomValue } from "jotai"
 import CircleQuestionMark from "lucide-react-native/icons/circle-question-mark"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
@@ -114,7 +113,7 @@ function ExportDialog({
   const toast = useToast()
   const account = useAtomValue(accountAtom)
   // Ticks at midnight: the screen stays mounted, so the presets move on.
-  const now = useNow([TimestampMs(startOfTomorrow().getTime())])
+  const now = useNow((at) => [nextMidnight(at)])
   const [kind, setKind] = useState<PeriodKind>(
     initialDays === undefined ? "lastMonth" : "custom"
   )

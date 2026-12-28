@@ -361,14 +361,14 @@ function DayTab({
 }) {
   const locale = useLocale()
   // Ticks at the day's end, so a list left open overnight renames its days.
-  const now = useNow((at) =>
+  const now = useNow((at) => [
     TimestampMs(
       businessDayStart(
         addDays(businessDayOf(at, dayEndHour), 1),
         dayEndHour
       ).getTime()
-    )
-  )
+    ),
+  ])
   const heading = activityDayHeading({
     date: group.date,
     now: businessDayOf(now, dayEndHour),

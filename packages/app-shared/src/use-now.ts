@@ -1,9 +1,20 @@
-import type { TimestampMs } from "@payky/core/modules/shared/schema"
+import { TimestampMs } from "@payky/core/modules/shared/schema"
+import { addDays, startOfDay } from "date-fns"
 import { useEffect, useState } from "react"
+
+type Deadlines = ReadonlyArray<TimestampMs | null>
+
+/** The next whole minute, for `useNow` to tick each minute. */
+export const nextMinute = (now: Date): TimestampMs =>
+  TimestampMs((Math.floor(now.getTime() / 60_000) + 1) * 60_000)
+
+/** The next local midnight, for `useNow` to tick as the day turns. */
+export const nextMidnight = (now: Date): TimestampMs =>
+  TimestampMs(addDays(startOfDay(now), 1).getTime())
 
 /** The earliest of `deadlines` still ahead of `nowMs`, if any. */
 const earliestFutureDeadline = (
-  deadlines: ReadonlyArray<TimestampMs | null>,
+  deadlines: Deadlines,
   nowMs: number
 ): TimestampMs | null => {
   let earliest: TimestampMs | null = null
@@ -36,17 +47,17 @@ const earliestFutureDeadline = (
  * only the reduced timestamp is used as an effect dependency — so an inline
  * array literal is fine.
  *
- * A deadline that recurs (each minute, each day's end) is a function of the
- * hook's own `now` instead. Worked out from `Date.now()` in the caller's
- * render, the React Compiler caches it as a constant, and the clock stops
- * after its first tick.
+ * A deadline that recurs (`nextMinute`, `nextMidnight`) is worked out from the
+ * hook's own `now`, by passing a function: `useNow((now) => [nextMinute(now)])`.
+ * Worked out from `Date.now()` in the caller's render, the React Compiler
+ * caches it as a constant, and the clock stops after its first tick.
  */
 export function useNow(
-  deadlines: ReadonlyArray<TimestampMs | null> | ((now: Date) => TimestampMs)
+  deadlines: Deadlines | ((now: Date) => Deadlines)
 ): Date {
   const [now, setNow] = useState(() => new Date())
   const nextDeadline = earliestFutureDeadline(
-    typeof deadlines === "function" ? [deadlines(now)] : deadlines,
+    typeof deadlines === "function" ? deadlines(now) : deadlines,
     now.getTime()
   )
 
