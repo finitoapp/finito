@@ -9,6 +9,7 @@ import {
   salesBuckets,
   statsDelta,
 } from "@payky/core/modules/sales-stats/sales-stats-utils"
+import { businessDayOf } from "@payky/core/modules/shared/business-day"
 import type { Currency } from "@payky/core/modules/shared/schema"
 import { useMemo, useState } from "react"
 import Svg, { G, Line, Rect, Text as SvgText } from "react-native-svg"
@@ -244,6 +245,7 @@ export function RevenueChart({
           point={point}
           title={bucketLabel(point.start)}
           unit={unit}
+          dayEndHour={dayEndHour}
           currency={currency}
           locale={locale}
         />
@@ -273,12 +275,14 @@ function RevenueDetail({
   point,
   title,
   unit,
+  dayEndHour,
   currency,
   locale,
 }: {
   readonly point: RevenueChartPoint
   readonly title: string
   readonly unit: "hour" | "day"
+  readonly dayEndHour: number
   readonly currency: Currency
   readonly locale: string
 }) {
@@ -290,15 +294,15 @@ function RevenueDetail({
     total === undefined || point.previous === undefined
       ? null
       : statsDelta(total, point.previous).ratio
-  // An hour's comparison is the same hour on another day: its date says it.
+  // An hour's comparison is the same hour on another day: that day says it.
   const previousLabel =
     point.previousStart === undefined
       ? t("stats.chart.comparison")
       : unit === "hour"
-        ? new Date(point.previousStart).toLocaleDateString(locale, {
-            day: "numeric",
-            month: "numeric",
-          })
+        ? businessDayOf(
+            new Date(point.previousStart),
+            dayEndHour
+          ).toLocaleDateString(locale, { day: "numeric", month: "numeric" })
         : new Date(point.previousStart).toLocaleDateString(locale, {
             dateStyle: "medium",
           })

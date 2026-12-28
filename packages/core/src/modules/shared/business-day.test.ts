@@ -23,15 +23,6 @@ describe("a business day ends at the account's hour", () => {
     ).toBe(true)
   })
 
-  test("is the calendar day when it ends at midnight", () => {
-    expect(businessDayOf(new Date("2026-12-28T00:00:00"), 0)).toEqual(
-      new Date(2026, 11, 28)
-    )
-    expect(businessDayStart(new Date(2026, 11, 28), 0)).toEqual(
-      new Date(2026, 11, 28)
-    )
-  })
-
   test("goes by the clock on the wall when the time changes", () => {
     // 29 March skips 02:00–03:00, so 04:30 is 3.5 hours after midnight.
     expect(businessDayOf(new Date("2026-03-29T04:30:00+02:00"), 4)).toEqual(

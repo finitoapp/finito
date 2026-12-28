@@ -1,7 +1,13 @@
 import { activityDayHeading } from "@payky/app-shared/activity-history"
 import { paymentMethodLabelKey } from "@payky/app-shared/activity-labels"
+import { useNow } from "@payky/app-shared/use-now"
 import type { AccountTransactionKind } from "@payky/core/modules/account-transaction/account-transaction-types"
-import { businessDayOf } from "@payky/core/modules/shared/business-day"
+import {
+  businessDayOf,
+  businessDayStart,
+} from "@payky/core/modules/shared/business-day"
+import { TimestampMs } from "@payky/core/modules/shared/schema"
+import { addDays } from "date-fns"
 import type { Href } from "expo-router"
 import Receipt from "lucide-react-native/icons/receipt"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
@@ -354,9 +360,18 @@ function DayTab({
   readonly wide: boolean
 }) {
   const locale = useLocale()
+  // Ticks at the day's end, so a list left open overnight renames its days.
+  const now = useNow((at) =>
+    TimestampMs(
+      businessDayStart(
+        addDays(businessDayOf(at, dayEndHour), 1),
+        dayEndHour
+      ).getTime()
+    )
+  )
   const heading = activityDayHeading({
     date: group.date,
-    now: businessDayOf(new Date(), dayEndHour),
+    now: businessDayOf(now, dayEndHour),
     locale,
     weekday: wide ? "long" : "short",
   })

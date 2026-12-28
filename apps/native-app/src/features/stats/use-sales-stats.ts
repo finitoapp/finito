@@ -48,7 +48,7 @@ const tickMs = 5 * 60_000
  * over on time and the to-date comparisons keep pace with the live figures.
  */
 export const useStatsNow = (): Date =>
-  useNow([TimestampMs(Math.ceil((Date.now() + 1) / tickMs) * tickMs)])
+  useNow((now) => TimestampMs(Math.ceil((now.getTime() + 1) / tickMs) * tickMs))
 
 /**
  * One sales-stats query over `range`, `undefined` while it loads. `live`

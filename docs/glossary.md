@@ -402,8 +402,7 @@ The word "account" means two unrelated things here.
   and Statistics. It ends at the account's **end of day** (`dayEndHour`,
   `settings.dayEnd.*`), midnight unless set, so with 4:00 a sale at 1:00
   belongs to the day before (`docs/decisions/settings/0014`). Documents,
-  accounting, exports and EET go by calendar days. Not the opening hours,
-  and not a closing, which Finito does not have.
+  accounting, exports and EET go by calendar days.
 
 ## Opening hours
 

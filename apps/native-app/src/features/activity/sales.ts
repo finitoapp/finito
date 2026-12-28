@@ -6,10 +6,8 @@ import type {
 import type { BillId } from "@payky/core/modules/bill/bill-types"
 import type { SaleListFilter } from "@payky/core/modules/bill/sale-list-queries"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
-import {
-  businessDayStart,
-  isSameBusinessDay,
-} from "@payky/core/modules/shared/business-day"
+import { businessDayStart } from "@payky/core/modules/shared/business-day"
+import { addDays } from "date-fns"
 import { type BillAttention, billAttentionTones } from "./bill-attention.ts"
 import { asksToAct, type PaymentAttention } from "./payment-attention.ts"
 
@@ -126,10 +124,12 @@ export const paymentsOfDay = <
 }): ReadonlyArray<P> | null => {
   const start = businessDayStart(day, dayEndHour)
   if (start.getTime() < since) return null
+  // Compared as the ISO strings they are stored as: this runs over every
+  // payment for every day listed.
+  const from = start.toISOString()
+  const to = businessDayStart(addDays(day, 1), dayEndHour).toISOString()
   const rows = made
-    .filter((payment) =>
-      isSameBusinessDay(new Date(payment.createdAt), start, dayEndHour)
-    )
+    .filter(({ createdAt }) => createdAt >= from && createdAt < to)
     .map((payment) => loaded.get(payment.id))
   return rows.every((row): row is P => row !== undefined) ? rows : null
 }

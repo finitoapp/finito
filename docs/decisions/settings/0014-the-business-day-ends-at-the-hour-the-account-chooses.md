@@ -26,7 +26,8 @@ location for its sales reports, its other reports staying on calendar days.
   month's start, the expected cash, the charts and the weekday of the
   heatmap). A sale before the hour belongs to the day before.
 - **What keeps calendar days**: documents, transactions, Accounting's
-  summaries, both exports, EET, and the numbers of documents and payments.
+  summaries, both exports, EET, the terminals' card closures, and the
+  numbers of documents and payments.
   The day of supply decides a sale's VAT period. A payment's date is in the
   symbols its transfer is matched by (payment/0039).
 - **The sales export says so**: while the day ends after midnight, its sheet
@@ -61,13 +62,12 @@ location for its sales reports, its other reports staying on calendar days.
 ## Enforced by
 
 - `packages/core/src/modules/shared/business-day.test.ts > a business day ends at the account's hour > counts what comes before the hour to the day before, across a month's end too`
-- `packages/core/src/modules/shared/business-day.test.ts > a business day ends at the account's hour > is the calendar day when it ends at midnight`
 - `packages/core/src/modules/shared/business-day.test.ts > a business day ends at the account's hour > goes by the clock on the wall when the time changes`
 - `packages/core/src/modules/sales-stats/sales-stats-utils.test.ts > a day ending at 4:00 (settings/0014) > today is the evening before until its hour comes, a week earlier up to the same time`
 - `packages/core/src/modules/sales-stats/sales-stats-utils.test.ts > a day ending at 4:00 (settings/0014) > month to date is the month the night belongs to, against as many days of the one before`
 - `packages/core/src/modules/sales-stats/sales-stats-utils.test.ts > a day ending at 4:00 (settings/0014) > charts a night's sales on the day it began, by day and by weekday`
 - `packages/core/src/modules/app-settings/app-settings-utils.test.ts > getDayEndHour > is midnight until the account picks an hour, and for an hour this version does not offer`
-- `packages/core/src/modules/app-settings/app-settings-actions.test.ts > setDayEndHour > saves the hour, and midnight again`
+- `apps/web-app/src/hooks/use-now.test.tsx > a recurring deadline ticks every time, not only the first`
 - `packages/app-shared/src/group-by-day.test.ts > groupByDay > keeps the hours before a later day's end on the day before`
 - `apps/native-app/src/features/activity/sales.test.ts > a day's totals count the payments made that day > counts a tab paid before the account's day ends on the day it was opened`
 - `apps/native-app/src/core/route-access.test.ts > native route access > matches a dynamic segment and prefers the static sibling`

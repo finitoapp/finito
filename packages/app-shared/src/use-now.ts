@@ -35,10 +35,20 @@ const earliestFutureDeadline = (
  * an empty list all schedule nothing. The array's identity doesn't matter —
  * only the reduced timestamp is used as an effect dependency — so an inline
  * array literal is fine.
+ *
+ * A deadline that recurs (each minute, each day's end) is a function of the
+ * hook's own `now` instead. Worked out from `Date.now()` in the caller's
+ * render, the React Compiler caches it as a constant, and the clock stops
+ * after its first tick.
  */
-export function useNow(deadlines: ReadonlyArray<TimestampMs | null>): Date {
+export function useNow(
+  deadlines: ReadonlyArray<TimestampMs | null> | ((now: Date) => TimestampMs)
+): Date {
   const [now, setNow] = useState(() => new Date())
-  const nextDeadline = earliestFutureDeadline(deadlines, now.getTime())
+  const nextDeadline = earliestFutureDeadline(
+    typeof deadlines === "function" ? [deadlines(now)] : deadlines,
+    now.getTime()
+  )
 
   useEffect(() => {
     if (nextDeadline === null) return
