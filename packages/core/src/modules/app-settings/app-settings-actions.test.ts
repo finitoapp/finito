@@ -40,6 +40,7 @@ import {
   finishOnboarding,
   markRecoveryPhraseVerified,
   requireNotOnboarded,
+  setDayEndHour,
   setDocumentFooter,
   setEnabledHomeModes,
   setFeatureEnabled,
@@ -180,6 +181,30 @@ describe("setEnabledHomeModes", () => {
     await expect
       .poll(() => evolu.loadQuery(settingsQuery))
       .toEqual([expect.objectContaining({ enabledHomeModesJson: '["pos"]' })])
+  })
+})
+
+describe("setDayEndHour", () => {
+  test("saves the hour, and midnight again", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    await using run = testCreateRun(evoluTestDeps(evolu))
+    await run.orThrow(
+      completeOnboarding({
+        fiatCurrency: "CZK",
+        defaultPaymentMethod,
+        paymentMethodOrderJson: JSON.stringify(defaultPaymentMethodOrder),
+      })
+    )
+
+    await run.ok(setDayEndHour(4))
+    await expect
+      .poll(() => evolu.loadQuery(settingsQuery))
+      .toEqual([expect.objectContaining({ dayEndHour: 4 })])
+    await run.ok(setDayEndHour(0))
+    await expect
+      .poll(() => evolu.loadQuery(settingsQuery))
+      .toEqual([expect.objectContaining({ dayEndHour: 0 })])
   })
 })
 

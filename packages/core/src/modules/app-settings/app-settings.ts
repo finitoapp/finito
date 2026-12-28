@@ -110,6 +110,13 @@ export const appSettings = {
    * of `settingsQuery`'s filter like `documentFooter`.
    */
   documentShowsEetCode: standardSchemaToZod(SqliteBoolean).nullable(),
+  /**
+   * The hour the business day ends at (settings/0014), which Activity's
+   * sales and the statistics go by; `null` means midnight. Nullable and left
+   * out of `settingsQuery`'s filter like `documentFooter`. Read it through
+   * `getDayEndHour`, which refuses an hour another build wrote.
+   */
+  dayEndHour: NonNegativeIntegerSchema.nullable(),
 } as const
 
 export type AppSettingsRow = InferTable<typeof appSettings>

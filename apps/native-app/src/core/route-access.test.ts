@@ -124,6 +124,7 @@ describe("native route access", () => {
     expect(requiredPermission("/settings/printer")).toBeNull()
     expect(requiredPermission("/notifications")).toBeNull()
     expect(requiredPermission("/settings/home-screen")).toBe("settings")
+    expect(requiredPermission("/settings/day-end")).toBe("settings")
     expect(requiredPermission("/settings/profile")).toBe("admin")
     expect(requiredPermission("/settings/profile/identity")).toBe("admin")
     expect(requiredPermission("/settings/security")).toBe("admin")

@@ -1,6 +1,7 @@
 import { activityDayHeading } from "@payky/app-shared/activity-history"
 import { paymentMethodLabelKey } from "@payky/app-shared/activity-labels"
 import type { AccountTransactionKind } from "@payky/core/modules/account-transaction/account-transaction-types"
+import { businessDayOf } from "@payky/core/modules/shared/business-day"
 import type { Href } from "expo-router"
 import Receipt from "lucide-react-native/icons/receipt"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
@@ -345,15 +346,17 @@ export function Cell({
  */
 function DayTab({
   group,
+  dayEndHour,
   wide,
 }: {
   readonly group: ActivityGroup
+  readonly dayEndHour: number
   readonly wide: boolean
 }) {
   const locale = useLocale()
   const heading = activityDayHeading({
     date: group.date,
-    now: new Date(),
+    now: businessDayOf(new Date(), dayEndHour),
     locale,
     weekday: wide ? "long" : "short",
   })
@@ -640,6 +643,7 @@ interface DayItem {
  */
 export function ActivityList({
   groups,
+  dayEndHour = 0,
   columns,
   header,
   rail,
@@ -652,6 +656,8 @@ export function ActivityList({
   loadMore,
 }: {
   readonly groups: ReadonlyArray<ActivityGroup>
+  /** The hour the groups' days end at (settings/0014); midnight if left out. */
+  readonly dayEndHour?: number
   /**
    * The rows' columns: a list as wide as `tableMinWidth` draws each day as
    * a table of them (navigation/0020).
@@ -769,7 +775,11 @@ export function ActivityList({
         item.part === "heading" ? (
           <View pb={12}>{item.group.heading}</View>
         ) : item.part === "tab" ? (
-          <DayTab group={item.group} wide={table !== undefined} />
+          <DayTab
+            group={item.group}
+            dayEndHour={dayEndHour}
+            wide={table !== undefined}
+          />
         ) : (
           <DayCard group={item.group} columns={table} />
         )

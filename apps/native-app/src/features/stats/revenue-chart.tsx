@@ -13,6 +13,7 @@ import type { Currency } from "@payky/core/modules/shared/schema"
 import { useMemo, useState } from "react"
 import Svg, { G, Line, Rect, Text as SvgText } from "react-native-svg"
 import { Text, useTheme, View, XStack, YStack } from "tamagui"
+import { useDayEndHour } from "../../hooks/use-day-end-hour.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatAmount } from "../../lib/format-money.ts"
 import { fontSize } from "../../theme/tokens.ts"
@@ -50,6 +51,7 @@ export function RevenueChart({
   const locale = useLocale()
   const theme = useTheme()
   const unit = ranges.bucket
+  const dayEndHour = useDayEndHour()
   const [width, setWidth] = useState(0)
   const [selected, setSelected] = useState<number | null>(null)
 
@@ -61,12 +63,14 @@ export function RevenueChart({
           currency,
           range: ranges.range,
           unit,
+          dayEndHour,
         }),
         previous: salesBuckets({
           rows: comparisonHourRows,
           currency,
           range: ranges.comparisonWhole,
           unit,
+          dayEndHour,
         }),
         currency,
         now,
@@ -79,6 +83,7 @@ export function RevenueChart({
       unit,
       currency,
       now,
+      dayEndHour,
     ]
   )
 
@@ -246,7 +251,7 @@ export function RevenueChart({
       <XStack flexWrap="wrap" gap="3">
         <LegendItem
           color={sales}
-          label={formatStatsRange(ranges.range, locale)}
+          label={formatStatsRange(ranges.range, locale, dayEndHour)}
         />
         <LegendItem
           color={sales}
@@ -256,7 +261,7 @@ export function RevenueChart({
         <LegendItem
           color={sales}
           opacity={0.22}
-          label={formatStatsRange(ranges.comparisonWhole, locale)}
+          label={formatStatsRange(ranges.comparisonWhole, locale, dayEndHour)}
         />
       </XStack>
     </StatsSection>

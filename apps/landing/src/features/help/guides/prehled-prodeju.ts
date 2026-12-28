@@ -7,7 +7,7 @@ const en = appLabels("en")
 /** Activity's sales by day, their filters, and the sales export. */
 export const prehledProdeju: HelpGuide = {
   category: "reports",
-  updated: "2026-12-22",
+  updated: "2026-12-28",
   related: ["statistiky", "transakce", "podklady-pro-ucetni"],
   content: {
     cs: {
@@ -60,6 +60,11 @@ export const prehledProdeju: HelpGuide = {
             {
               kind: "paragraph",
               text: "Účet je zařazený podle dne, kdy jste ho otevřeli, ale peníze se počítají do dne, kdy přišly. Účet otevřený ve 23:50 a zaplacený v 0:10 tak najdete ve včerejšku a jeho tržbu v dnešním součtu.",
+            },
+            {
+              kind: "note",
+              tone: "tip",
+              text: `Zavíráte až po půlnoci? V ${cs("nav.settings")} › ${cs("settings.salesGroup")} › ${cs("settings.dayEnd.title")} zvolte hodinu, třeba 4:00. Všechno před ní pak patří do předchozího dne, i ve [statistikách](statistiky).`,
             },
           ],
         },
@@ -189,6 +194,11 @@ export const prehledProdeju: HelpGuide = {
               kind: "paragraph",
               text: "Účet je zaradený podľa dňa, keď ste ho otvorili, ale peniaze sa počítajú do dňa, keď prišli. Účet otvorený o 23:50 a zaplatený o 0:10 tak nájdete vo včerajšku a jeho tržbu v dnešnom súčte.",
             },
+            {
+              kind: "note",
+              tone: "tip",
+              text: `Zatvárate až po polnoci? V ${sk("nav.settings")} › ${sk("settings.salesGroup")} › ${sk("settings.dayEnd.title")} zvoľte hodinu, napríklad 4:00. Všetko pred ňou potom patrí do predchádzajúceho dňa, aj v [štatistikách](statistiky).`,
+            },
           ],
         },
         {
@@ -316,6 +326,11 @@ export const prehledProdeju: HelpGuide = {
             {
               kind: "paragraph",
               text: "A bill is listed on the day you opened it, but its money counts on the day it came in. A bill opened at 23:50 and paid at 0:10 is listed under yesterday, and its takings are in today's total.",
+            },
+            {
+              kind: "note",
+              tone: "tip",
+              text: `Do you close after midnight? In ${en("nav.settings")} › ${en("settings.salesGroup")} › ${en("settings.dayEnd.title")}, pick an hour, such as 4:00. Everything before it then belongs to the day before, in [statistics](statistiky) too.`,
             },
           ],
         },

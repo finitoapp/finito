@@ -41,6 +41,13 @@ export type TipEntry = z.output<typeof TipEntrySchema>
 export const TerminalHomeModeSchema = z.enum(["numpad", "pos"])
 export type TerminalHomeMode = z.output<typeof TerminalHomeModeSchema>
 
+/**
+ * The hours a business day may end at (settings/0014), `0` being midnight.
+ * Whole ones only: the statistics sum sales by the hour (`salesByHourQuery`).
+ */
+export const dayEndHours = [0, 1, 2, 3, 4, 5, 6, 7, 8] as const
+export type DayEndHour = (typeof dayEndHours)[number]
+
 export const documentFooterMaxLines = 4
 
 /**

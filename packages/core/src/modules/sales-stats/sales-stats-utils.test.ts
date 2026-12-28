@@ -158,6 +158,99 @@ describe("statsPeriodRanges", () => {
   })
 })
 
+describe("a day ending at 4:00 (settings/0014)", () => {
+  // 1:00 on Tuesday 1 December, still Monday 30 November's night.
+  const now = new Date("2026-12-01T01:00:00+01:00")
+
+  test("today is the evening before until its hour comes, a week earlier up to the same time", () => {
+    expect(statsPeriodRanges({ kind: "today" }, now, 4)).toEqual({
+      range: {
+        fromIso: "2026-11-30T03:00:00.000Z",
+        toIso: "2026-12-01T03:00:00.000Z",
+      },
+      comparison: {
+        fromIso: "2026-11-23T03:00:00.000Z",
+        toIso: "2026-11-24T00:00:00.000Z",
+      },
+      comparisonWhole: {
+        fromIso: "2026-11-23T03:00:00.000Z",
+        toIso: "2026-11-24T03:00:00.000Z",
+      },
+      bucket: "hour",
+    })
+    expect(
+      statsPeriodRanges(
+        { kind: "today" },
+        new Date("2026-12-01T04:00:00+01:00"),
+        4
+      ).range.fromIso
+    ).toBe("2026-12-01T03:00:00.000Z")
+  })
+
+  test("month to date is the month the night belongs to, against as many days of the one before", () => {
+    // 1:00 on 1 March: the night of 28 February, against 28 January's.
+    expect(
+      statsPeriodRanges(
+        { kind: "monthToDate" },
+        new Date("2026-03-01T01:00:00+01:00"),
+        4
+      )
+    ).toEqual({
+      range: {
+        fromIso: "2026-02-01T03:00:00.000Z",
+        toIso: "2026-03-01T03:00:00.000Z",
+      },
+      comparison: {
+        fromIso: "2026-01-01T03:00:00.000Z",
+        toIso: "2026-01-29T00:00:00.000Z",
+      },
+      comparisonWhole: {
+        fromIso: "2026-01-01T03:00:00.000Z",
+        toIso: "2026-01-29T03:00:00.000Z",
+      },
+      bucket: "day",
+    })
+  })
+
+  test("charts a night's sales on the day it began, by day and by weekday", () => {
+    const { range } = statsPeriodRanges(
+      { kind: "custom", from: "2026-11-29", to: "2026-11-30" },
+      now,
+      4
+    )
+    // 23:00 on Monday 30 November and 1:00 on 1 December.
+    const rows = [hourRow("2026-11-30T22"), hourRow("2026-12-01T00", 50)]
+    expect(
+      salesBuckets({
+        rows,
+        currency: "CZK",
+        range,
+        unit: "day",
+        dayEndHour: 4,
+      })
+    ).toEqual([
+      { start: new Date(2026, 10, 29, 4), count: 0, gross: 0, tips: 0 },
+      { start: new Date(2026, 10, 30, 4), count: 2, gross: 150, tips: 0 },
+    ])
+    const monday = salesHeatmap(rows, "CZK", 4)[0]
+    expect(monday?.[23]?.gross).toBe(100)
+    expect(monday?.[1]?.gross).toBe(50)
+  })
+
+  test("charts an hour per bar from the hour the day starts at", () => {
+    const { range } = statsPeriodRanges({ kind: "today" }, now, 4)
+    const hours = salesBuckets({
+      rows: [],
+      currency: "CZK",
+      range,
+      unit: "hour",
+      dayEndHour: 4,
+    }).map((bucket) => bucket.start.getHours())
+    expect(hours).toHaveLength(24)
+    expect([hours[0], hours.at(-1)]).toEqual([4, 3])
+  })
+})
+
 describe("salesBuckets", () => {
   const day = (date: string) =>
     statsPeriodRanges({ kind: "custom", from: date, to: date }, new Date())

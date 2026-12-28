@@ -141,6 +141,8 @@ export const enCommon = {
   "activity.salesExport.title": "Export sales",
   "activity.salesExport.sales": "Sales",
   "activity.salesExport.refunds": "Refunds",
+  "activity.salesExport.calendarDays":
+    "The export counts days from midnight, not by your end of day.",
   "activity.salesExport.help.summary":
     "Summary by day – each day's sales, extra payments and refunds summed by payment method and VAT rate. Handy for checking the till and matching card payouts.",
   "activity.salesExport.help.records":

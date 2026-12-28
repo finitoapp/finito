@@ -1,10 +1,12 @@
 import { sqliteFalse, sqliteTrue } from "@evolu/common"
 import { describe, expect, test } from "vitest"
 
+import { NonNegativeInteger } from "../shared/schema.ts"
 import type { DefaultPaymentMethod } from "./app-settings-types.ts"
 import {
   defaultPaymentMethodOrder,
   documentShowsEetCode,
+  getDayEndHour,
   getFiatCurrency,
   getPaymentMethodOrder,
   isBackupReminderDue,
@@ -249,6 +251,15 @@ describe("isFeatureEnabled", () => {
         "offerEnabled"
       )
     ).toBe(true)
+  })
+})
+
+describe("getDayEndHour", () => {
+  test("is midnight until the account picks an hour, and for an hour this version does not offer", () => {
+    expect(getDayEndHour(undefined)).toBe(0)
+    expect(getDayEndHour({ dayEndHour: null })).toBe(0)
+    expect(getDayEndHour({ dayEndHour: NonNegativeInteger(4) })).toBe(4)
+    expect(getDayEndHour({ dayEndHour: NonNegativeInteger(23) })).toBe(0)
   })
 })
 

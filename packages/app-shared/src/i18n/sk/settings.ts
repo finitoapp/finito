@@ -262,6 +262,12 @@ export const skSettings = {
   "settings.cashuAccount.withdraw": "Vybrať prostriedky",
   "settings.cashuAccount.withdrawDescription": "Odoslať ecash cez Lightning",
   "settings.cashuAccount.enabled.label": "Prijímať Cashu",
+  "settings.dayEnd.calendarDays":
+    "Doklady, účtovníctvo a exporty zostávajú po kalendárnych dňoch.",
+  "settings.dayEnd.description":
+    "Predaje pred touto hodinou sa počítajú do predchádzajúceho dňa, v Aktivite aj v Štatistikách, a to aj spätne. Nastavte hodinu alebo dve po záverečnej.",
+  "settings.dayEnd.midnight": "Polnoc",
+  "settings.dayEnd.title": "Koniec dňa",
   "settings.debugConsole.cashu.title": "Cashu peňaženka Linky (vývoj)",
   "settings.debugConsole.cashu.activeShard": "Aktívny shard: {index}",
   "settings.debugConsole.cashu.hydrated": "Synchronizované: {hydrated}",

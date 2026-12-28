@@ -10,7 +10,7 @@ const enText = appTexts("en")
 /** Activity's statistics, and the expected cash at the end of the day. */
 export const statistiky: HelpGuide = {
   category: "reports",
-  updated: "2026-12-22",
+  updated: "2026-12-28",
   related: ["prehled-prodeju", "podklady-pro-ucetni", "spropitne"],
   content: {
     cs: {
@@ -99,6 +99,7 @@ export const statistiky: HelpGuide = {
                 "Čekající a zrušené platby se nepočítají. Vypršelá platba, na kterou peníze přesto dorazily, se počítá.",
                 "Položky, kategorie a DPH se berou z uzavřených účtů podle dne uzavření. Prodej z klávesnice položky nemá.",
                 "Každá měna má vlastní čísla, mezi měnami se nic nesčítá.",
+                `Zavíráte až po půlnoci? V ${cs("nav.settings")} › ${cs("settings.salesGroup")} › ${cs("settings.dayEnd.title")} zvolte hodinu a prodeje před ní se počítají do předchozího dne. Doklady a exporty zůstávají po kalendářních dnech.`,
               ],
             },
           ],
@@ -274,6 +275,7 @@ export const statistiky: HelpGuide = {
                 "Čakajúce a zrušené platby sa nepočítajú. Vypršaná platba, na ktorú peniaze aj tak prišli, sa počíta.",
                 "Položky, kategórie a DPH sa berú z uzavretých účtov podľa dňa uzavretia. Predaj z klávesnice položky nemá.",
                 "Každá mena má vlastné čísla, medzi menami sa nič nesčítava.",
+                `Zatvárate až po polnoci? V ${sk("nav.settings")} › ${sk("settings.salesGroup")} › ${sk("settings.dayEnd.title")} zvoľte hodinu a predaje pred ňou sa počítajú do predchádzajúceho dňa. Doklady a exporty zostávajú po kalendárnych dňoch.`,
               ],
             },
           ],
@@ -450,6 +452,7 @@ export const statistiky: HelpGuide = {
                 "Pending and cancelled payments don't count. An expired payment that still received money does.",
                 "Items, categories and VAT come from closed bills, by the day they closed. A sale from the keypad has no items.",
                 "Each currency has figures of its own; nothing is added across currencies.",
+                `Do you close after midnight? In ${en("nav.settings")} › ${en("settings.salesGroup")} › ${en("settings.dayEnd.title")}, pick an hour, and sales before it count to the day before. Documents and exports keep calendar days.`,
               ],
             },
           ],

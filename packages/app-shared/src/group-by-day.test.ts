@@ -23,6 +23,24 @@ describe("groupByDay", () => {
     ).toEqual([1, 1])
   })
 
+  test("keeps the hours before a later day's end on the day before", () => {
+    const groups = groupByDay(
+      [
+        at("2026-09-08T04:00:00"),
+        at("2026-09-08T00:30:00"),
+        at("2026-09-07T23:30:00"),
+      ],
+      (item) => item.createdAt,
+      4
+    )
+    expect(
+      groups.map((group) => [group.date.getDate(), group.items.length])
+    ).toEqual([
+      [8, 1],
+      [7, 2],
+    ])
+  })
+
   test("does not merge same-day items that are not adjacent", () => {
     expect(
       groupSizes([

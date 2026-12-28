@@ -7,7 +7,11 @@ import type {
   StatsPeriod,
   StatsRange,
 } from "@payky/core/modules/sales-stats/sales-stats-types"
-import { startOfDay, subMilliseconds } from "date-fns"
+import {
+  businessDayOf,
+  businessDayStart,
+} from "@payky/core/modules/shared/business-day"
+import { subMilliseconds } from "date-fns"
 import { useState } from "react"
 import { Text, XStack, YStack } from "tamagui"
 import { z } from "zod"
@@ -29,11 +33,16 @@ const periodLabelKeys = {
 /**
  * A range for the caption under the period: whole days as dates, a to-date
  * range (it stops at the same time a week or month earlier) with its end time.
+ * `dayEndHour` is the one the range was made with.
  */
-export const formatStatsRange = (range: StatsRange, locale: string) => {
+export const formatStatsRange = (
+  range: StatsRange,
+  locale: string,
+  dayEndHour = 0
+) => {
   const from = new Date(range.fromIso)
   const to = new Date(range.toIso)
-  const wholeDays = startOfDay(to).getTime() === to.getTime()
+  const wholeDays = businessDayStart(to, dayEndHour).getTime() === to.getTime()
   const format = new Intl.DateTimeFormat(
     locale,
     wholeDays
@@ -42,7 +51,9 @@ export const formatStatsRange = (range: StatsRange, locale: string) => {
   )
   // Hermes has no `Intl.DateTimeFormat.formatRange`: join the two ends.
   const start = format.format(from)
-  const end = format.format(wholeDays ? subMilliseconds(to, 1) : to)
+  const end = format.format(
+    wholeDays ? businessDayOf(subMilliseconds(to, 1), dayEndHour) : to
+  )
   return start === end ? start : `${start} – ${end}`
 }
 

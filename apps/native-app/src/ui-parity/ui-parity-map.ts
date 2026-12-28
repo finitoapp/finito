@@ -409,6 +409,8 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       DialogContent: "the period, what it holds and the file name",
       DialogHeader: "the sheet's title",
       DialogTitle: "Export for the accountant, or Export sales",
+      FieldDescription:
+        "says the sales export counts days from midnight (settings/0014)",
       FieldGroup: "the export's rows",
       ToggleGroup:
         "last month, this month, one day or custom days, and summary by day or each record (closing/0017)",
@@ -3350,6 +3352,23 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       DropdownMenuTrigger: "the header's menu, Restore default tiles",
       DropdownMenuContent: "the header's menu, Restore default tiles",
       DropdownMenuItem: "Restore default tiles",
+    },
+  },
+  {
+    native: "src/features/settings/day-end/day-end-settings-page.tsx",
+    web: [],
+    note: "Finito only: the hour the business day ends at (settings/0014); web's days end at midnight.",
+    status: "matched",
+    allowedDifferences: {
+      FadeHeader: "a screen of its own, reached from Settings › Sales",
+      Card: "holds the hour's select",
+      CardContent: "holds the hour's select",
+      Select: "the hour",
+      SelectTrigger: "the hour",
+      SelectValue: "the hour",
+      SelectContent: "the hour",
+      SelectGroup: "the hour",
+      SelectItem: "the hour",
     },
   },
   {

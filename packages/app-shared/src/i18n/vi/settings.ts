@@ -322,6 +322,12 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.cashuAccount.withdrawDescription":
     "Gửi ecash ra ngoài qua Lightning",
   "settings.cashuAccount.enabled.label": "Nhận Cashu",
+  "settings.dayEnd.calendarDays":
+    "Chứng từ, kế toán và tệp xuất vẫn theo ngày dương lịch.",
+  "settings.dayEnd.description":
+    "Các giao dịch bán hàng trước giờ này được tính vào ngày hôm trước, trong Hoạt động và Thống kê, kể cả các giao dịch đã qua. Hãy đặt muộn hơn giờ đóng cửa một hoặc hai tiếng.",
+  "settings.dayEnd.midnight": "Nửa đêm",
+  "settings.dayEnd.title": "Kết thúc ngày",
   "settings.debugConsole.cashu.title": "Ví Cashu Linky (phát triển)",
   "settings.debugConsole.cashu.activeShard": "Shard đang dùng: {index}",
   "settings.debugConsole.cashu.hydrated": "Đã nạp: {hydrated}",
