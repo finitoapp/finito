@@ -52,7 +52,6 @@ Finito. Documents and EET stay as they are.
 
 - `packages/core/src/modules/payment/payment-cash-correction-utils.test.ts > cashCorrectionOf > names a bank transfer confirmed by hand (payment/0046)`
 - `packages/core/src/modules/payment/payment-cash-correction-utils.test.ts > cashCorrectionOf > is not for a payment $name`
-- `packages/core/src/modules/payment/payment-actions.test.ts > payment actions > corrects a bank transfer confirmed by hand to cash, and confirming it once more after that records nothing (payment/0046)`
-- `packages/core/src/modules/moneta-plugin/moneta-plugin-actions.test.ts > syncMonetaTransactions > a transfer that comes after its payment was corrected to cash claims it as overpaid (payment/0046)`
+- `packages/core/src/modules/moneta-plugin/moneta-plugin-actions.test.ts > syncMonetaTransactions > a transfer confirmed by hand and corrected to cash is confirmed once more to no effect, and one that comes after it overpays the payment (payment/0046)`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > derivePaymentDocumentState: the group's policy > a bank transfer corrected to cash keeps the transfer's policy, not the card's (payment/0046)`
 - `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: documents > a $name EET never reports stays out of it once corrected to cash, which it does report, until staff report it (payment/0044)`

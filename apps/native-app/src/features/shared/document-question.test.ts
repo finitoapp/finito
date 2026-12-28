@@ -40,7 +40,7 @@ const ask = ({
     document: {
       decision,
       group: "card",
-      correctedToCash,
+      paidGroup: correctedToCash ? "cash" : "card",
       asksNextTime,
       owner: null,
       paidAt,

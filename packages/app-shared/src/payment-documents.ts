@@ -157,10 +157,15 @@ export const cashCorrectionNoticeKeys = ({
     ) {
       return null
     }
+    // The correction leaves the document's own decision as it is, whatever
+    // cash's policy would say.
+    const hasDocument =
+      view.type === "issued" ||
+      paymentDocumentDecision(facts)?.decision === "issue"
     const reports = (claims: PaymentDocumentFacts["claims"]): boolean =>
       eetReportsPayment({
         document: paymentDocumentDecision({ ...facts, claims }),
-        hasDocument: view.type === "issued",
+        hasDocument,
         eetPolicies: eet.policies,
         input: facts.input,
       })

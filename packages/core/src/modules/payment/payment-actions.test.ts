@@ -2576,61 +2576,6 @@ describe("payment actions", () => {
       .toMatchObject([{ id: paymentId, claimedTransactions: [] }])
   }, 15_000)
 
-  test("corrects a bank transfer confirmed by hand to cash, and confirming it once more after that records nothing (payment/0046)", async () => {
-    await using testEvolu = await createEvoluTest()
-    const { evolu } = testEvolu
-    const deps = {
-      ...evoluTestDeps(evolu),
-      ...testEvolu.deviceAccount,
-      ...createTestDateDep(),
-    } satisfies EvoluDep & EvoluOwnerDep & DateDep
-    await using run = testCreateRun(deps)
-    const { cashRegisterAccountId, ibanAccountId } =
-      await createPaymentAccounts(deps)
-    const deviceId = createRowId<"Device">()
-    const paymentId = await run.orThrow(
-      createPayment({
-        deviceId,
-        billId: null,
-        tableId: null,
-        amount: NonNegativeInteger(1_000),
-        currency: "CZK",
-        tipAmount: NonNegativeInteger(0),
-        canceledAt: null,
-        expiresAt: null,
-      })
-    )
-    const confirm = () =>
-      run(
-        markPaymentPaidIban({ paymentId, accountId: ibanAccountId, deviceId })
-      )
-    await confirm()
-    const [before] = await evolu.loadQuery(
-      paymentReconciliationsQuery(paymentId)
-    )
-
-    await expect(
-      run(correctPaymentToCash({ paymentId, deviceId }))
-    ).resolves.toEqual({ ok: true, value: paymentId })
-    await expect(confirm()).resolves.toEqual({ ok: true, value: paymentId })
-
-    const reconciliations = await evolu.loadQuery(
-      paymentReconciliationsQuery(paymentId)
-    )
-    expect(reconciliations).toHaveLength(1)
-    expect(reconciliations).toMatchObject([
-      {
-        id: before?.id,
-        accountTransactionId: before?.accountTransactionId,
-        accountId: cashRegisterAccountId,
-        transactionKind: "cashRegister",
-        transactionAmount: 1_000,
-        correctedToCashDeviceId: deviceId,
-        correctedToCashFromKind: "iban",
-      },
-    ])
-  }, 15_000)
-
   test("marks a payment paid against a cash register or an IBAN account, each under its own deterministic transaction id", async () => {
     await using testEvolu = await createEvoluTest()
     const { evolu } = testEvolu
@@ -5511,9 +5456,9 @@ describe("payment actions", () => {
         error: { type: "PaymentNotCorrectableToCash", id },
       })
 
-      test("moves the same money to the cash register and keeps when and where it was confirmed", async () => {
+      test("moves the same money to the cash register and keeps when and where it was confirmed, also when staff confirm the card once more", async () => {
         await using ctx = await setUpConfirmed()
-        const { evolu, run, paymentId, deviceId, advanceClock } = ctx
+        const { evolu, run, accountId, paymentId, deviceId, advanceClock } = ctx
         const [before] = await evolu.loadQuery(
           paymentReconciliationsQuery(paymentId)
         )
@@ -5528,6 +5473,9 @@ describe("payment actions", () => {
             })
           )
         ).resolves.toEqual({ ok: true, value: paymentId })
+        await run.orThrow(
+          markPaymentPaidCard({ paymentId, accountId, deviceId })
+        )
 
         await expect(
           evolu.loadQuery(paymentReconciliationsQuery(paymentId))
@@ -5560,19 +5508,6 @@ describe("payment actions", () => {
         // Not twice.
         await expect(
           run(correctPaymentToCash({ paymentId, deviceId }))
-        ).resolves.toEqual(refusedFor(paymentId))
-      }, 15_000)
-
-      test("is refused for a card the terminal approved", async () => {
-        await using ctx = await setUp(async () => approved)
-        const { run, accountId, paymentId } = ctx
-        await run.ok(
-          saveCashRegisterAccount({ enabled: true, currency: "CZK" })
-        )
-        await run.orThrow(payPaymentWithSwitchioCard({ paymentId, accountId }))
-
-        await expect(
-          run(correctPaymentToCash({ paymentId, deviceId: null }))
         ).resolves.toEqual(refusedFor(paymentId))
       }, 15_000)
 
@@ -5640,20 +5575,6 @@ describe("payment actions", () => {
           ["cardSwitchio", 12_900],
           ["cashRegister", 12_900],
         ])
-      }, 15_000)
-
-      test("confirming the same card by hand once more after it records nothing", async () => {
-        await using ctx = await setUpConfirmed()
-        const { evolu, run, accountId, paymentId, deviceId } = ctx
-        await run.orThrow(correctPaymentToCash({ paymentId, deviceId }))
-
-        await expect(
-          run(markPaymentPaidCard({ paymentId, accountId, deviceId }))
-        ).resolves.toEqual({ ok: true, value: paymentId })
-
-        await expect(
-          evolu.loadQuery(accountTransactionsByPaymentIdQuery(paymentId))
-        ).resolves.toMatchObject([{ kind: "cashRegister", amount: 12_900 }])
       }, 15_000)
     })
 

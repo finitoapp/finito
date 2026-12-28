@@ -579,7 +579,7 @@ describe("syncMonetaTransactions", () => {
     ).resolves.toMatchObject({ ok: true })
   })
 
-  test("a transfer that comes after its payment was corrected to cash claims it as overpaid (payment/0046)", async () => {
+  test("a transfer confirmed by hand and corrected to cash is confirmed once more to no effect, and one that comes after it overpays the payment (payment/0046)", async () => {
     let listed: ReturnType<typeof transaction>[] = []
     await using context = await setUp(fakeBank(() => listed).fetch)
     const { run, accountId } = context
@@ -589,6 +589,8 @@ describe("syncMonetaTransactions", () => {
     const paymentId = await createIbanPayment(context, 20_000)
     await run.orThrow(markPaymentPaidIban({ paymentId, accountId }))
     await run.orThrow(correctPaymentToCash({ paymentId, deviceId: null }))
+    // Staff confirming it once more bring no money.
+    await run.orThrow(markPaymentPaidIban({ paymentId, accountId }))
 
     listed = [transaction({ amount: { value: "200,00", currency: "CZK" } })]
     await expect(run(syncMonetaTransactions(range))).resolves.toMatchObject({
@@ -600,14 +602,15 @@ describe("syncMonetaTransactions", () => {
     )
     expect(
       received
-        .map(({ transactionKind, transactionAmount }) => [
-          transactionKind,
-          transactionAmount,
+        .map((row) => [
+          row.transactionKind,
+          row.transactionAmount,
+          row.correctedToCashFromKind,
         ])
         .sort()
     ).toEqual([
-      ["cashRegister", 20_000],
-      ["iban", 20_000],
+      ["cashRegister", 20_000, "iban"],
+      ["iban", 20_000, null],
     ])
   })
 

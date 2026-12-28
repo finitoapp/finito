@@ -4,6 +4,7 @@ import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { paymentDocumentsQueries } from "@payky/app-shared/payment-documents"
 import { cashRegisterAccountQuery } from "@payky/core/modules/account/account-queries"
 import type { CashCorrectableKind } from "@payky/core/modules/account-transaction/account-transaction-types"
+import type { PaymentRow } from "@payky/core/modules/payment/payment"
 import { correctPaymentToCash } from "@payky/core/modules/payment/payment-actions"
 import { cashCorrectionOf } from "@payky/core/modules/payment/payment-cash-correction-utils"
 import type { CorrectPaymentToCashError } from "@payky/core/modules/payment/payment-errors"
@@ -13,11 +14,6 @@ import {
 } from "@payky/core/modules/payment/payment-queries"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import { refundsByPaymentIdQuery } from "@payky/core/modules/refund/refund-queries"
-import type {
-  FiatCurrency,
-  NonNegativeInteger,
-  TimestampMs,
-} from "@payky/core/modules/shared/schema"
 import { useAtomValue } from "jotai"
 import type { LucideIcon } from "lucide-react-native"
 import ArrowRight from "lucide-react-native/icons/arrow-right"
@@ -74,13 +70,10 @@ const correctionTextKeys = {
   { readonly warning: TranslationKey; readonly moves: TranslationKey }
 >
 
-interface CorrectablePayment {
-  readonly id: PaymentId
-  readonly amount: NonNegativeInteger
-  readonly tipAmount: NonNegativeInteger
-  readonly currency: FiatCurrency
-  readonly canceledAt: TimestampMs | null
-}
+type CorrectablePayment = Pick<
+  PaymentRow,
+  "id" | "amount" | "tipAmount" | "currency" | "canceledAt"
+>
 
 /**
  * What `useCashCorrection` and its dialog read, for the preloads of the

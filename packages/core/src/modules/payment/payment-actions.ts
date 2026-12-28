@@ -37,10 +37,7 @@ import {
   upsertAccountTransactionRows,
 } from "../account-transaction/account-transaction-actions.ts"
 import { accountTransactionAmountByIdQuery } from "../account-transaction/account-transaction-queries.ts"
-import {
-  deriveCardTransactionIdAfterCashCorrection,
-  deriveManualPaymentAccountTransactionId,
-} from "../account-transaction/account-transaction-utils.ts"
+import { deriveManualPaymentAccountTransactionId } from "../account-transaction/account-transaction-utils.ts"
 import { settingsQuery } from "../app-settings/app-settings-queries.ts"
 import { requireBillAcceptingPayment } from "../bill/bill-guards.ts"
 import { isPayableThroughAnyMethod } from "../bill/bill-utils.ts"
@@ -854,26 +851,25 @@ const writePaymentPaid =
             tipAmount: chargedTipAmount,
           }
 
-    const ownTransactionId = deriveManualPaymentAccountTransactionId({
-      accountKind,
-      paymentId,
-      accountId,
-    })
+    const transactionKey = { accountKind, paymentId, accountId }
+    const ownTransactionId =
+      deriveManualPaymentAccountTransactionId(transactionKey)
     // A card that turns out charged after its payment was corrected to cash
     // is more money, not the cash's row again (payment/0044). A transfer is
     // only confirmed by hand here: the bank's is recorded under its own id.
-    const [ownTransaction] =
-      accountKind === "cardSwitchio" || accountKind === "iban"
-        ? await run.deps.evolu.loadQuery(
-            accountTransactionAmountByIdQuery(ownTransactionId)
-          )
-        : []
-    const correctedToCash = ownTransaction?.kind === "cashRegister"
+    const [ownTransaction] = await run.deps.evolu.loadQuery(
+      accountTransactionAmountByIdQuery(ownTransactionId)
+    )
+    const correctedToCash =
+      ownTransaction !== undefined && ownTransaction.kind !== accountKind
     // Staff confirming the same money again, on a screen the correction has
     // not reached, bring none: only the terminal or the bank vouches for it.
     if (correctedToCash && source === "manual") return ok(paymentId)
     const accountTransactionId = correctedToCash
-      ? deriveCardTransactionIdAfterCashCorrection({ paymentId, accountId })
+      ? deriveManualPaymentAccountTransactionId({
+          ...transactionKey,
+          afterCashCorrection: true,
+        })
       : ownTransactionId
 
     // Computed up front rather than written through `createAccountTransaction`
@@ -1172,11 +1168,6 @@ export const correctPaymentToCash =
           correctedAt,
           deviceId,
         },
-        options
-      )
-      evolu.upsert(
-        "paymentCashRegister",
-        { id: paymentId, accountId, receivedAmount: payment.amount },
         options
       )
     })

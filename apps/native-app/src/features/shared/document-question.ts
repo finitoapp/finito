@@ -142,9 +142,7 @@ export const documentQuestionOf = ({
       : "skip"
   const decided = eetDecides(group)
   const eetSays: EetDecision =
-    document.correctedToCash &&
-    decided === "skip" &&
-    eetDecides("cash") !== "skip"
+    decided === "skip" && eetDecides(document.paidGroup) !== "skip"
       ? "undecided"
       : decided
   const decision = hasDocument ? "issue" : document.decision

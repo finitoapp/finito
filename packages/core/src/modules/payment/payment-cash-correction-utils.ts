@@ -5,7 +5,7 @@ import {
 } from "../account-transaction/account-transaction-types.ts"
 import type { ReconciliationClaimId } from "../reconciliation-claim/reconciliation-claim-types.ts"
 import type { PaymentRow } from "./payment.ts"
-import { isCashPayable, roundCashAmount } from "./payment-cash-utils.ts"
+import { roundCashAmount } from "./payment-cash-utils.ts"
 import type { PaymentReconciliation } from "./payment-queries.ts"
 import { calculatePaymentBaseAmount } from "./payment-tip-utils.ts"
 
@@ -81,7 +81,7 @@ export const cashCorrectionOf = ({
       card.authCode !== null ||
       card.maskedPan !== null ||
       card.refundId !== null)
-  if (approvedByTerminal || !isCashPayable(payment)) return null
+  if (approvedByTerminal) return null
 
   const isWholeInCash = [
     payment.amount,

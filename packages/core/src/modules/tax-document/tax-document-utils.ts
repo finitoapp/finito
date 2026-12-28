@@ -365,7 +365,8 @@ export interface PaymentDocumentDecision {
    * (payment/0044).
    */
   readonly group: MethodGroup
-  readonly correctedToCash: boolean
+  /** The group its money is in now, `cash` once corrected to it. */
+  readonly paidGroup: MethodGroup
   /** The group has no document policy yet, so "next time?" follows an answer. */
   readonly asksNextTime: boolean
   /** The device whose document it is, unless an answer moves it. */
@@ -399,7 +400,7 @@ const decideDocument = (
           issue: input?.issue,
         }),
     group,
-    correctedToCash: correctedFrom !== null,
+    paidGroup: methodGroupOfKind[kind],
     asksNextTime: asksNextTime(documentPolicies, group),
     owner: documentOwner(payment, settlement, input),
     paidAt,
