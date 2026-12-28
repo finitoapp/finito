@@ -30,6 +30,7 @@ import {
   createAccount,
   saveCardSwitchioAccount,
   saveCashRegisterAccount,
+  saveFiatBankAccount,
   setCardSwitchioManualConfirm,
 } from "../account/account-actions.ts"
 import type { AccountId } from "../account/account-types.ts"
@@ -40,10 +41,11 @@ import type { BillId } from "../bill/bill-types.ts"
 import type { DeviceId } from "../device/device-types.ts"
 import type { MethodPolicy } from "../method-policy/method-policy-types.ts"
 import {
-  correctCardPaymentToCash,
+  correctPaymentToCash,
   createPayment,
   markPaymentPaidCard,
   markPaymentPaidCash,
+  markPaymentPaidIban,
   upsertPaymentSparkDetails,
 } from "../payment/payment-actions.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
@@ -329,7 +331,26 @@ export const settleByCard = async (
   )
 }
 
-/** Corrects a card confirmed by hand to cash (payment/0044). */
+/** Confirms a payment by hand as paid by a bank transfer. */
+export const confirmTransferByHand = async (
+  context: EetTestContext,
+  paymentId: PaymentId
+): Promise<void> => {
+  await using run = testCreateRun(context.deps)
+  const accountId = await run.ok(
+    saveFiatBankAccount({
+      enabled: true,
+      currency: "CZK",
+      iban: IbanSchema.decode("CZ6508000000192000145399"),
+    })
+  )
+  if (accountId === null) throw new Error("No fiat bank account was saved.")
+  await run.orThrow(
+    markPaymentPaidIban({ paymentId, accountId, deviceId: context.deviceId })
+  )
+}
+
+/** Corrects money confirmed by hand to cash (payment/0044). */
 export const correctToCash = async (
   context: EetTestContext,
   paymentId: PaymentId
@@ -337,7 +358,7 @@ export const correctToCash = async (
   await using run = testCreateRun(context.deps)
   await run.ok(saveCashRegisterAccount({ enabled: true, currency: "CZK" }))
   await run.orThrow(
-    correctCardPaymentToCash({ paymentId, deviceId: context.deviceId })
+    correctPaymentToCash({ paymentId, deviceId: context.deviceId })
   )
 }
 

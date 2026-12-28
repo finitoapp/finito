@@ -25,7 +25,7 @@ const issuedBetweenSql = (fromDay: string, lastDay: string) =>
 
 /**
  * The kind of the money that settled a sale document as it stands now: the
- * cash register's once staff corrected a card to cash (payment/0044), which
+ * cash register's once staff corrected it to cash (payment/0044), which
  * the frozen document does not say. It seeks by owner and id.
  */
 const settledKindSql = (document: "taxDocument" | "replaced") =>

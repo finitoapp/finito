@@ -471,6 +471,32 @@ describe("derivePaymentDocumentState: the group's policy", () => {
       )
     ).toEqual({ type: "undecided", group: "card", asksNextTime: false })
   })
+
+  test("a bank transfer corrected to cash keeps the transfer's policy, not the card's (payment/0046)", () => {
+    expect(
+      derivePaymentDocumentState(
+        keypadSale(
+          {
+            claims: [
+              testFactsRowClaim("transfer", {
+                kind: "cashRegister",
+                correctedToCashAt: TimestampMs(3_000),
+                correctedToCashFromKind: "iban",
+              }),
+            ],
+            cashReceivedAmount: NonNegativeInteger(12_000),
+          },
+          {
+            documentPolicies: testPolicyChanges([
+              { group: "transfer", policy: "never" },
+              { group: "card", policy: "always" },
+              { group: "cash", policy: "always" },
+            ]),
+          }
+        )
+      )
+    ).toEqual({ type: "declined", group: "transfer" })
+  })
 })
 
 const pizzaBill = "pizza-bill" as NonNullable<PaymentDocumentFactsRow["billId"]>

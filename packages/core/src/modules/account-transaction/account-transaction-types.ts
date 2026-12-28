@@ -22,3 +22,13 @@ export const AccountTransactionKindSchema = z.enum([
 export type AccountTransactionKind = z.output<
   typeof AccountTransactionKindSchema
 >
+
+/**
+ * The money staff confirm by hand and can correct to cash: a card
+ * (payment/0044) and a bank transfer (payment/0046).
+ */
+export const CashCorrectableKindSchema = AccountTransactionKindSchema.extract([
+  "cardSwitchio",
+  "iban",
+])
+export type CashCorrectableKind = z.output<typeof CashCorrectableKindSchema>

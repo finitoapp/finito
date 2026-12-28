@@ -38,6 +38,7 @@ import {
 import {
   answerDocument,
   configureEet,
+  confirmTransferByHand,
   correctToCash,
   createEetTestContext,
   createTestPayment,
@@ -1845,32 +1846,38 @@ describe("eet reporting job: documents", () => {
     expect(job.errors).toEqual([])
   })
 
-  test("a card EET never reports stays out of it once corrected to cash, which it does report, until staff report it (payment/0044)", async () => {
-    await using context = await createEetTestContext({ documents: {} })
-    await configureEet(context)
-    {
-      await using run = testCreateRun(context.deps)
-      await run.ok(
-        saveMethodPolicy({ subject: "eet", group: "card", policy: "never" })
-      )
+  test.each([
+    { name: "card", group: "card", settle: settleByCard },
+    { name: "bank transfer", group: "transfer", settle: confirmTransferByHand },
+  ] as const)(
+    "a $name EET never reports stays out of it once corrected to cash, which it does report, until staff report it (payment/0044)",
+    async ({ group, settle }) => {
+      await using context = await createEetTestContext({ documents: {} })
+      await configureEet(context)
+      {
+        await using run = testCreateRun(context.deps)
+        await run.ok(
+          saveMethodPolicy({ subject: "eet", group, policy: "never" })
+        )
+      }
+      context.clock.advance(1_000)
+      await using job = await startJob(context)
+      const paymentId = await createTestPayment(context)
+      await settle(context, paymentId)
+      await correctToCash(context, paymentId)
+      await settleLater(100)
+      await expect(salesOf(context, paymentId)).resolves.toEqual([])
+
+      await answerDocument(context, paymentId, { issue: "yes", eet: "yes" })
+
+      await expect
+        .poll(() => salesOf(context, paymentId))
+        .toMatchObject([
+          { extraFrom: null, amount: 25_000, pok: expect.any(String) },
+        ])
+      expect(job.errors).toEqual([])
     }
-    context.clock.advance(1_000)
-    await using job = await startJob(context)
-    const paymentId = await createTestPayment(context)
-    await settleByCard(context, paymentId)
-    await correctToCash(context, paymentId)
-    await settleLater(100)
-    await expect(salesOf(context, paymentId)).resolves.toEqual([])
-
-    await answerDocument(context, paymentId, { issue: "yes", eet: "yes" })
-
-    await expect
-      .poll(() => salesOf(context, paymentId))
-      .toMatchObject([
-        { extraFrom: null, amount: 25_000, pok: expect.any(String) },
-      ])
-    expect(job.errors).toEqual([])
-  })
+  )
 
   test("waits for staff's EET answer while EET's policy asks, and reports on a yes", async () => {
     await using context = await createEetTestContext({ documents: {} })

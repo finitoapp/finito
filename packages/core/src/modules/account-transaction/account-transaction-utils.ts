@@ -31,29 +31,19 @@ export const deriveManualPaymentAccountTransactionId = ({
   accountKind,
   paymentId,
   accountId,
+  afterCashCorrection = false,
 }: {
   readonly accountKind: PaymentAccountKind
   readonly paymentId: PaymentId
   readonly accountId: AccountId
+  /**
+   * Money that came after the payment's own transaction was corrected to cash
+   * (payment/0044): both are real, so it must not take the cash's row back.
+   */
+  readonly afterCashCorrection?: boolean
 }): AccountTransactionId =>
   createIdFromString<"AccountTransaction">(
-    `${manualPaymentTransactionIdPrefixes[accountKind]}${paymentId}:${accountId}`
-  )
-
-/**
- * The id a card's money is recorded under when its payment's own card
- * transaction was corrected to cash (payment/0044): both are real money, so
- * the approval must not take the cash's row back.
- */
-export const deriveCardTransactionIdAfterCashCorrection = ({
-  paymentId,
-  accountId,
-}: {
-  readonly paymentId: PaymentId
-  readonly accountId: AccountId
-}): AccountTransactionId =>
-  createIdFromString<"AccountTransaction">(
-    `${manualPaymentTransactionIdPrefixes.cardSwitchio}${paymentId}:${accountId}:afterCashCorrection`
+    `${manualPaymentTransactionIdPrefixes[accountKind]}${paymentId}:${accountId}${afterCashCorrection ? ":afterCashCorrection" : ""}`
   )
 
 /** The id a cash refund's movement out of the drawer is recorded under. */

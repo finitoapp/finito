@@ -6,6 +6,7 @@ import { accountTransactionAmountByIdQuery } from "../account-transaction/accoun
 import type {
   AccountTransactionId,
   AccountTransactionKind,
+  CashCorrectableKind,
 } from "../account-transaction/account-transaction-types.ts"
 import { upsertBillClosedAt } from "../bill/bill-actions.ts"
 import { loadBillClosedAtIfCovered } from "../bill/bill-guards.ts"
@@ -361,17 +362,19 @@ export const markClaimsDocumented = (
 }
 
 /**
- * Records that staff corrected the claimed money from card to cash
- * (payment/0044), in the batch that moves it. Only the correction calls it.
+ * Records that staff corrected the claimed money to cash (payment/0044), in
+ * the batch that moves it. Only the correction calls it.
  */
 export const markClaimCorrectedToCash = (
   evolu: EvoluDep["evolu"],
   {
     id,
+    fromKind,
     correctedAt,
     deviceId,
   }: {
     readonly id: ReconciliationClaimId
+    readonly fromKind: CashCorrectableKind
     readonly correctedAt: TimestampMs
     readonly deviceId: DeviceId | null
   },
@@ -379,7 +382,12 @@ export const markClaimCorrectedToCash = (
 ): void => {
   evolu.update(
     "reconciliationClaim",
-    { id, correctedToCashAt: correctedAt, correctedToCashDeviceId: deviceId },
+    {
+      id,
+      correctedToCashAt: correctedAt,
+      correctedToCashDeviceId: deviceId,
+      correctedToCashFromKind: fromKind,
+    },
     options
   )
 }

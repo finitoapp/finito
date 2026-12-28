@@ -1,8 +1,12 @@
 import { createIdFromString } from "@evolu/common"
 
-import type { AccountTransactionId } from "../account-transaction/account-transaction-types.ts"
+import type {
+  AccountTransactionId,
+  CashCorrectableKind,
+} from "../account-transaction/account-transaction-types.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import { TimestampMsSchema } from "../shared/schema.ts"
+import type { ReconciliationClaimRow } from "./reconciliation-claim.ts"
 import type {
   ReconciliationClaimId,
   ReconciliationClaimWrite,
@@ -38,3 +42,19 @@ export const createAutomaticReconciliationClaim = (
   source: "auto",
   claimedAt: TimestampMsSchema.decode(now.getTime()),
 })
+
+/**
+ * What the claimed money was confirmed as before staff corrected it to cash,
+ * or `null` when they did not. A correction that names no kind is from before
+ * payment/0046, when only a card could be corrected.
+ */
+export const cashCorrectedKind = ({
+  correctedToCashAt,
+  correctedToCashFromKind,
+}: Pick<
+  ReconciliationClaimRow,
+  "correctedToCashAt" | "correctedToCashFromKind"
+>): CashCorrectableKind | null =>
+  correctedToCashAt === null
+    ? null
+    : (correctedToCashFromKind ?? "cardSwitchio")

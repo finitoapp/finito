@@ -192,7 +192,8 @@ transaction to a payment. The IBAN matcher drops that exclusion too, after
 every unpaid payment: a customer who sends one payment's bank transfer
 twice overpays it (payment/0007). A SwitchioPay approval that arrives after
 staff corrected the payment's card to cash is such a second transaction too
-(payment/0044).
+(payment/0044), and so is a bank transfer that comes after its payment was
+corrected to cash (payment/0046).
 
 Either way, [Bill payment coverage](#bill-payment-coverage) sums the
 *distinct claimed transactions*' real amounts (deduplicated by transaction

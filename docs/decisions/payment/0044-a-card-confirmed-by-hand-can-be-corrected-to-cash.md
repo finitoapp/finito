@@ -17,8 +17,9 @@ after the sale; Dotykačka warns that it only corrects the records.
 
 ## Decision
 
-`correctCardPaymentToCash` corrects such a payment to cash. It changes the
-records and moves no money.
+`correctPaymentToCash` corrects such a payment to cash. It changes the
+records and moves no money. A bank transfer confirmed by hand is corrected
+the same way (payment/0046).
 
 - **Only from card to cash, only once.** There is no way back.
 - **Only a card confirmed by hand.** The payment's one claim is staff's
@@ -95,17 +96,15 @@ correction.
 
 ## Enforced by
 
-- `packages/core/src/modules/payment/payment-actions.test.ts > payment actions > card payment attempts > correcting a card confirmed by hand to cash (payment/0044) > moves the same money to the cash register and keeps when and where it was confirmed`
-- `packages/core/src/modules/payment/payment-actions.test.ts > payment actions > card payment attempts > correcting a card confirmed by hand to cash (payment/0044) > is refused for a card the terminal approved`
+- `packages/core/src/modules/payment/payment-actions.test.ts > payment actions > card payment attempts > correcting a card confirmed by hand to cash (payment/0044) > moves the same money to the cash register and keeps when and where it was confirmed, also when staff confirm the card once more`
 - `packages/core/src/modules/payment/payment-actions.test.ts > payment actions > card payment attempts > correcting a card confirmed by hand to cash (payment/0044) > is refused once part of the payment was refunded, and while cash payments are off`
 - `packages/core/src/modules/payment/payment-actions.test.ts > payment actions > card payment attempts > correcting a card confirmed by hand to cash (payment/0044) > a SwitchioPay approval that arrives after it records the card as more money`
 - `packages/core/src/modules/payment/payment-cash-correction-utils.test.ts > cashCorrectionOf > names the claim and the transaction of a card confirmed by hand`
 - `packages/core/src/modules/payment/payment-cash-correction-utils.test.ts > cashCorrectionOf > is not for a payment $name`
-- `packages/core/src/modules/payment/payment-actions.test.ts > payment actions > card payment attempts > correcting a card confirmed by hand to cash (payment/0044) > confirming the same card by hand once more after it records nothing`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > derivePaymentDocumentState: the group's policy > a card corrected to cash keeps the card's policy: no document is dropped or added, and one still to come says cash (payment/0044)`
 - `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: documents > a card corrected to cash sends nothing more and keeps its document (payment/0044)`
-- `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: documents > a card EET never reports stays out of it once corrected to cash, which it does report, until staff report it (payment/0044)`
+- `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: documents > a $name EET never reports stays out of it once corrected to cash, which it does report, until staff report it (payment/0044)`
 - `apps/native-app/src/features/shared/document-question.test.ts > documentQuestionOf > a card corrected to cash is asked about EET when only cash's policy would report it (payment/0044)`
 - `packages/app-shared/src/payment-documents.test.ts > cashCorrectionNoticeKeys > says what the correction leaves of the document`
 - `packages/app-shared/src/payment-documents.test.ts > cashCorrectionNoticeKeys > says nothing changes in EET, also for a sale it has while its policy is never`
-- `packages/app-shared/src/payment-documents.test.ts > cashCorrectionNoticeKeys > leaves a payment only cash's policy reports to staff`
+- `packages/app-shared/src/payment-documents.test.ts > cashCorrectionNoticeKeys > leaves a payment only cash's policy reports to staff, also when its document is still to come and cash's would not`

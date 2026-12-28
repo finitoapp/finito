@@ -227,8 +227,8 @@ function PaymentDetail({ paymentId }: { readonly paymentId: PaymentId }) {
     >
       <CashCorrectionDialog
         payment={payment}
-        open={cashCorrection.open}
-        onOpenChange={cashCorrection.onOpenChange}
+        fromKind={cashCorrection.fromKind}
+        onClose={cashCorrection.close}
       />
       <YStack gap={16}>
         <PaymentHero payment={payment} state={state} />
@@ -436,9 +436,9 @@ function PaymentHero({
 }
 
 /**
- * The header's ⋯ menu: copying the payment's id, correcting a card confirmed
- * by hand to cash (payment/0044), kept here as it is rare, and deleting the
- * payment while it may be.
+ * The header's ⋯ menu: copying the payment's id, correcting a payment
+ * confirmed by hand to cash (payment/0044), kept here as it is rare, and
+ * deleting the payment while it may be.
  */
 function PaymentMenu({
   paymentId,

@@ -1,6 +1,7 @@
 import type {
   AccountTransactionId,
   AccountTransactionKind,
+  CashCorrectableKind,
 } from "../account-transaction/account-transaction-types.ts"
 import type { DeviceId } from "../device/device-types.ts"
 import type { PaymentRow } from "../payment/payment.ts"
@@ -13,8 +14,11 @@ export interface SettlementClaim {
   readonly deviceId: DeviceId | null
   readonly claimedAt: TimestampMs
   readonly kind: AccountTransactionKind
-  /** A card staff corrected to cash (payment/0044): `kind` says cash now. */
-  readonly correctedToCash: boolean
+  /**
+   * What staff corrected to cash (payment/0044), or `null`: `kind` says cash
+   * now.
+   */
+  readonly correctedFrom: CashCorrectableKind | null
   readonly money: number
 }
 

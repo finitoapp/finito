@@ -105,9 +105,9 @@ const declinedButtons = {
  * only while it is on, for a payment EET covers (`eetCoversPayment`, as
  * the EET job reads it) and not reported yet; otherwise it asks nothing,
  * as EET "never" does. A payment that holds a document already counts as
- * getting one. A card corrected to cash that the card's policy keeps out of
- * EET and cash's would not is asked: the correction reports nothing by
- * itself (payment/0044).
+ * getting one. A payment corrected to cash that its first method's policy
+ * keeps out of EET and cash's would not is asked: the correction reports
+ * nothing by itself (payment/0044).
  */
 export const documentQuestionOf = ({
   document,
@@ -142,9 +142,7 @@ export const documentQuestionOf = ({
       : "skip"
   const decided = eetDecides(group)
   const eetSays: EetDecision =
-    document.correctedToCash &&
-    decided === "skip" &&
-    eetDecides("cash") !== "skip"
+    decided === "skip" && eetDecides(document.paidGroup) !== "skip"
       ? "undecided"
       : decided
   const decision = hasDocument ? "issue" : document.decision

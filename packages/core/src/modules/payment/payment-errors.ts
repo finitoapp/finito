@@ -320,8 +320,8 @@ export type MarkPaymentPaidCardError =
   | AccountCurrencyMismatchError
 
 /**
- * The payment is not a card confirmed by hand that can be corrected to cash
- * (`cashCorrectionOf`, payment/0044).
+ * The payment is not a card or a bank transfer confirmed by hand that can be
+ * corrected to cash (`cashCorrectionOf`, payment/0044, payment/0046).
  */
 export const createPaymentNotCorrectableToCashError = defineError(
   "PaymentNotCorrectableToCash"
@@ -332,7 +332,7 @@ export type PaymentNotCorrectableToCashError = ReturnType<
   typeof createPaymentNotCorrectableToCashError
 >
 
-export type CorrectCardPaymentToCashError =
+export type CorrectPaymentToCashError =
   | PaymentNotFoundError
   | PaymentNotCorrectableToCashError
   | CashRegisterAccountNotFoundError

@@ -129,10 +129,10 @@ const cashCorrectionDocumentKeys = {
 } as const satisfies Record<PaymentDocumentsView["type"], TranslationKey | null>
 
 /**
- * What staff are told about the document and EET before they correct a card
+ * What staff are told about the document and EET before they correct a
  * payment to cash (payment/0044): the correction touches neither. A payment
- * that would be reported as cash and is not as a card is theirs to report,
- * in its detail (`documentQuestionOf`).
+ * that would be reported as cash and is not as it was confirmed is theirs to
+ * report, in its detail (`documentQuestionOf`).
  */
 export const cashCorrectionNoticeKeys = ({
   view,
@@ -157,10 +157,15 @@ export const cashCorrectionNoticeKeys = ({
     ) {
       return null
     }
+    // The correction leaves the document's own decision as it is, whatever
+    // cash's policy would say.
+    const hasDocument =
+      view.type === "issued" ||
+      paymentDocumentDecision(facts)?.decision === "issue"
     const reports = (claims: PaymentDocumentFacts["claims"]): boolean =>
       eetReportsPayment({
         document: paymentDocumentDecision({ ...facts, claims }),
-        hasDocument: view.type === "issued",
+        hasDocument,
         eetPolicies: eet.policies,
         input: facts.input,
       })

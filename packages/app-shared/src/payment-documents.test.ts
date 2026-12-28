@@ -626,7 +626,7 @@ describe("paymentEetDue", () => {
 })
 
 describe("cashCorrectionNoticeKeys", () => {
-  const facts = toPaymentDocumentFacts(
+  const documentFacts = toPaymentDocumentFacts(
     testPaymentDocumentFactsRow(),
     testAccountDocumentFacts()
   )
@@ -638,7 +638,8 @@ describe("cashCorrectionNoticeKeys", () => {
   const keys = (
     view: PaymentDocumentsView,
     eet: { readonly card: MethodPolicy; readonly cash: MethodPolicy } | null,
-    hasEetSale = false
+    hasEetSale = false,
+    facts = documentFacts
   ) =>
     cashCorrectionNoticeKeys({
       view,
@@ -676,10 +677,20 @@ describe("cashCorrectionNoticeKeys", () => {
     )
   })
 
-  test("leaves a payment only cash's policy reports to staff", () => {
-    expect(keys(notYet, { card: "never", cash: "always" })).toEqual([
-      "documentNotYet",
-      "eetByHand",
-    ])
+  test("leaves a payment only cash's policy reports to staff, also when its document is still to come and cash's would not", () => {
+    const expected = ["documentNotYet", "eetByHand"]
+    expect(keys(notYet, { card: "never", cash: "always" })).toEqual(expected)
+    const cashUndocumented = toPaymentDocumentFacts(
+      testPaymentDocumentFactsRow(),
+      testAccountDocumentFacts({
+        documentPolicies: testPolicyChanges([
+          { group: "card", policy: "always" },
+          { group: "cash", policy: "never" },
+        ]),
+      })
+    )
+    expect(
+      keys(notYet, { card: "never", cash: "always" }, false, cashUndocumented)
+    ).toEqual(expected)
   })
 })
