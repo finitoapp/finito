@@ -261,6 +261,12 @@ export const enSettings = {
   "settings.cashuAccount.withdraw": "Withdraw funds",
   "settings.cashuAccount.withdrawDescription": "Send ecash out over Lightning",
   "settings.cashuAccount.enabled.label": "Accept Cashu",
+  "settings.dayEnd.calendarDays":
+    "Documents, accounting and exports keep calendar days.",
+  "settings.dayEnd.description":
+    "Sales before this hour count to the day before, in Activity and in Statistics, past sales too. Set it an hour or two after you close.",
+  "settings.dayEnd.midnight": "Midnight",
+  "settings.dayEnd.title": "End of day",
   "settings.debugConsole.cashu.title": "Linky Cashu wallet (development)",
   "settings.debugConsole.cashu.activeShard": "Active shard: {index}",
   "settings.debugConsole.cashu.hydrated": "Hydrated: {hydrated}",

@@ -25,6 +25,7 @@ import { Screen } from "../../components/screen.tsx"
 import { Skeleton } from "../../components/ui/skeleton.tsx"
 import { VerticalNav } from "../../components/vertical-nav.tsx"
 import { homeModeLabelKeys } from "../../core/home-mode-labels.ts"
+import { useDayEndHour } from "../../hooks/use-day-end-hour.ts"
 import {
   useEvoluQuery,
   usePreloadDeviceEvoluQueries,
@@ -33,12 +34,13 @@ import {
 import { useFeatureEnabled } from "../../hooks/use-feature-enabled.ts"
 import { useTerminalHomeMode } from "../../hooks/use-terminal-home-mode.ts"
 import { useThemePreference } from "../../hooks/use-theme-preference.ts"
-import { useTranslation } from "../../hooks/use-translation.ts"
+import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { isReceiptPrinterSupported } from "../../platform/receipt-printer.ts"
 import { isSwitchioSupported } from "../../platform/switchio.ts"
 import { type AppColors, useAppColors } from "../../theme/app-colors.ts"
 import { fontSize, fontWeight } from "../../theme/tokens.ts"
 import { useEetSettings } from "../shared/use-eet-settings.ts"
+import { dayEndLabel } from "./day-end/day-end-label.ts"
 import {
   bitcoinWalletQueries,
   useBitcoinWallet,
@@ -176,6 +178,13 @@ function HomeModesValue() {
     <SettingValue>
       {enabledModes.map((mode) => t(homeModeLabelKeys[mode])).join(", ")}
     </SettingValue>
+  )
+}
+
+function DayEndValue() {
+  const { t } = useTranslation()
+  return (
+    <SettingValue>{dayEndLabel(useDayEndHour(), t, useLocale())}</SettingValue>
   )
 }
 
@@ -424,6 +433,16 @@ function SalesNav({ openingHours }: { readonly openingHours: boolean }) {
           </DeferredValue>
         ),
         href: "/settings/home-screen",
+      },
+      {
+        icon: "calendar-check",
+        title: "settings.dayEnd.title",
+        value: (
+          <DeferredValue>
+            <DayEndValue />
+          </DeferredValue>
+        ),
+        href: "/settings/day-end",
       },
       ...(isReceiptPrinterSupported()
         ? [

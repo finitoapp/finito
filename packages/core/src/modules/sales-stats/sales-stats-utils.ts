@@ -6,7 +6,6 @@ import {
   eachDayOfInterval,
   format,
   parseISO,
-  startOfDay,
   startOfMonth,
   subDays,
   subMonths,
@@ -21,6 +20,7 @@ import {
   type TaxRecapRow,
 } from "../bill-line/bill-line-tax-utils.ts"
 import { calculateBillLineSummaries } from "../bill-line/bill-line-utils.ts"
+import { businessDayOf, businessDayStart } from "../shared/business-day.ts"
 import { type Currency, Integer } from "../shared/schema.ts"
 import type { TaxRateRow } from "../tax-rate/tax-rate.ts"
 import type {
@@ -53,10 +53,10 @@ export interface StatsPeriodRanges {
 }
 
 /**
- * A period's local-calendar range and the one it compares with. A business
- * day ends at local midnight; a period that includes today runs to the end
- * of it. *Today* and *Yesterday* compare with the same weekday a week earlier,
- * *7 days* with the 7 days before, *Month* with the same day span of the
+ * A period's range of local days and the one it compares with. A day ends at
+ * `dayEndHour` (settings/0014), at midnight unless the caller goes by the
+ * account's; a period that includes today runs to the end of it. *Today* and
+ * *Yesterday* compare with the same weekday a week earlier, *7 days* with the 7 days before, *Month* with the same day span of the
  * previous month (`subMonths`), *Custom* with the equally long span right
  * before it. Custom spans are not capped.
  *
@@ -67,14 +67,19 @@ export interface StatsPeriodRanges {
  */
 export const statsPeriodRanges = (
   period: StatsPeriod,
-  now: Date
+  now: Date,
+  dayEndHour = 0
 ): StatsPeriodRanges => {
-  const today = startOfDay(now)
+  // Days are kept as their midnights and become moments in `daysRange`.
+  const startOf = (day: Date) => businessDayStart(day, dayEndHour)
+  const daysRange = (from: Date, to: Date) =>
+    toRange(startOf(from), startOf(to))
+  const today = businessDayOf(now, dayEndHour)
   const tomorrow = addDays(today, 1)
   const weekBefore = (from: Date, to: Date): StatsPeriodRanges => {
-    const comparison = toRange(subDays(from, 7), subDays(to, 7))
+    const comparison = daysRange(subDays(from, 7), subDays(to, 7))
     return {
-      range: toRange(from, to),
+      range: daysRange(from, to),
       comparison,
       comparisonWhole: comparison,
       bucket: differenceInCalendarDays(to, from) === 1 ? "hour" : "day",
@@ -85,24 +90,27 @@ export const statsPeriodRanges = (
     case "today":
       return {
         ...weekBefore(today, tomorrow),
-        comparison: toRange(subDays(today, 7), subDays(now, 7)),
+        comparison: toRange(startOf(subDays(today, 7)), subDays(now, 7)),
       }
     case "yesterday":
       return weekBefore(subDays(today, 1), today)
     case "last7Days":
       return weekBefore(subDays(today, 6), tomorrow)
     case "monthToDate": {
-      const from = startOfMonth(now)
+      const from = startOfMonth(today)
+      const monthAgo = subMonths(today, 1)
       return {
-        range: toRange(from, tomorrow),
-        comparison: toRange(subMonths(from, 1), subMonths(now, 1)),
+        range: daysRange(from, tomorrow),
+        // `now`'s time on `monthAgo`, which `subMonths(now, 1)` would miss
+        // by days after midnight at a month's end.
+        comparison: toRange(
+          startOf(subMonths(from, 1)),
+          subDays(now, differenceInCalendarDays(today, monthAgo))
+        ),
         // Through the end of the day `comparison` ends in: on 29 March that
         // is 28 February, where `subMonths(tomorrow, 1)` would clamp to its
         // start and leave the day out of the chart.
-        comparisonWhole: toRange(
-          subMonths(from, 1),
-          addDays(startOfDay(subMonths(now, 1)), 1)
-        ),
+        comparisonWhole: daysRange(subMonths(from, 1), addDays(monthAgo, 1)),
         bucket: "day",
       }
     }
@@ -110,9 +118,9 @@ export const statsPeriodRanges = (
       const from = parseISO(period.from)
       const to = addDays(parseISO(period.to), 1)
       const days = differenceInCalendarDays(to, from)
-      const comparison = toRange(subDays(from, days), from)
+      const comparison = daysRange(subDays(from, days), from)
       return {
-        range: toRange(from, to),
+        range: daysRange(from, to),
         comparison,
         comparisonWhole: comparison,
         bucket: days === 1 ? "hour" : "day",
@@ -155,23 +163,28 @@ const addTotals = (a: SalesTotals, b: SalesTotals): SalesTotals => ({
  * ones filled with zeros. Hours step by the clock, not the wall: a spring
  * DST day has 23 hourly buckets and an autumn one 25. A range ending
  * mid-hour or mid-day (*Today*'s comparison, which stops at the same time a
- * week earlier) keeps its last, partial bucket.
+ * week earlier) keeps its last, partial bucket. A day's bucket is the day
+ * ending at `dayEndHour`, the one `range` was made with.
  */
 export const salesBuckets = ({
   rows,
   currency,
   range,
   unit,
+  dayEndHour = 0,
 }: {
   readonly rows: ReadonlyArray<SalesByHourRow>
   readonly currency: Currency
   readonly range: StatsRange
   readonly unit: "hour" | "day"
+  readonly dayEndHour?: number
 }): ReadonlyArray<SalesBucket> => {
   const from = new Date(range.fromIso)
   const to = new Date(range.toIso)
   const keyOf = (date: Date) =>
-    unit === "hour" ? date.toISOString() : format(date, "yyyy-MM-dd")
+    unit === "hour"
+      ? date.toISOString()
+      : format(businessDayOf(date, dayEndHour), "yyyy-MM-dd")
 
   const totalsByKey = new Map<string, SalesTotals>()
   for (const row of rows) {
@@ -186,7 +199,10 @@ export const salesBuckets = ({
           { length: Math.ceil((to.getTime() - from.getTime()) / 3_600_000) },
           (_, index) => addHours(from, index)
         )
-      : eachDayOfInterval({ start: from, end: new Date(to.getTime() - 1) })
+      : eachDayOfInterval({
+          start: businessDayOf(from, dayEndHour),
+          end: businessDayOf(new Date(to.getTime() - 1), dayEndHour),
+        }).map((day) => businessDayStart(day, dayEndHour))
 
   return starts.map((start) => ({
     start,
@@ -196,11 +212,13 @@ export const salesBuckets = ({
 
 /**
  * One currency's sales as a 7 × 24 matrix, Monday first, by local weekday
- * and hour. The autumn DST day's repeated hour lands in the same cell.
+ * and hour, the hours before `dayEndHour` on the weekday before, whose night
+ * they are. The autumn DST day's repeated hour lands in the same cell.
  */
 export const salesHeatmap = (
   rows: ReadonlyArray<SalesByHourRow>,
-  currency: Currency
+  currency: Currency,
+  dayEndHour = 0
 ): ReadonlyArray<ReadonlyArray<SalesTotals>> => {
   const matrix = Array.from({ length: 7 }, () =>
     Array.from({ length: 24 }, () => emptyTotals)
@@ -208,7 +226,7 @@ export const salesHeatmap = (
   for (const row of rows) {
     if (row.currency !== currency) continue
     const date = utcHourToDate(row.utcHour)
-    const weekday = matrix[(date.getDay() + 6) % 7]
+    const weekday = matrix[(businessDayOf(date, dayEndHour).getDay() + 6) % 7]
     const cell = weekday?.[date.getHours()]
     if (weekday === undefined || cell === undefined) continue
     weekday[date.getHours()] = addTotals(cell, row)

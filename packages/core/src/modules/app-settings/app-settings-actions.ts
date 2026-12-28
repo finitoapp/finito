@@ -40,7 +40,7 @@ import {
   type FiatCurrency,
   type Iban,
   type NonEmptyString255,
-  type NonNegativeInteger,
+  NonNegativeInteger,
   TimestampMs,
 } from "../shared/schema.ts"
 import { seedTaxRatesForCountry } from "../tax-rate/tax-rate-actions.ts"
@@ -54,6 +54,7 @@ import {
 } from "./app-settings-tips.ts"
 import type {
   AppSettingsId,
+  DayEndHour,
   DefaultPaymentMethod,
   DocumentFooter,
   FeatureToggle,
@@ -270,6 +271,12 @@ export const setDocumentShowsEetCode =
     await run(
       updateSettings({ documentShowsEetCode: booleanToSqliteBoolean(shows) })
     )
+
+/** Saves the hour the business day ends at (settings/0014). */
+export const setDayEndHour =
+  (hour: DayEndHour): Task<AppSettingsId, never, EvoluDep & EvoluOwnerDep> =>
+  async (run) =>
+    await run(updateSettings({ dayEndHour: NonNegativeInteger(hour) }))
 
 /**
  * Switches a feature on or off for the account (settings/0009). It writes

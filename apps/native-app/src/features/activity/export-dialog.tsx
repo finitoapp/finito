@@ -30,12 +30,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../../components/ui/dialog.tsx"
-import { FieldGroup } from "../../components/ui/field.tsx"
+import { FieldDescription, FieldGroup } from "../../components/ui/field.tsx"
 import {
   ToggleGroup,
   ToggleGroupItem,
 } from "../../components/ui/toggle-group.tsx"
 import { useAppRun } from "../../hooks/use-app-run.ts"
+import { useDayEndHour } from "../../hooks/use-day-end-hour.ts"
 import { useToast } from "../../hooks/use-toast.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { shareFile } from "../../platform/share-file"
@@ -92,6 +93,7 @@ function ExportDialog({
   title,
   queryKey,
   detailHelp,
+  note,
   fileNameOf,
   read,
 }: ExportDialogProps & {
@@ -99,6 +101,8 @@ function ExportDialog({
   readonly queryKey: string
   /** What each detail gives, shown under the question mark beside the choice. */
   readonly detailHelp: Readonly<Record<ExportDetail, TranslationKey>>
+  /** Already translated; under the period's row. */
+  readonly note?: string
   readonly fileNameOf: (request: ExportRequest) => string
   /** The file of the period, or the key of why there is none. */
   readonly read: (
@@ -276,6 +280,9 @@ function ExportDialog({
               .map((day) => formatDate(parseISO(day), locale))
               .join(" – ")}
           />
+          {note === undefined ? null : (
+            <FieldDescription>{note}</FieldDescription>
+          )}
           {loaded?.counts.map(([label, count]) => (
             <DetailRow key={label} label={t(label)} value={String(count)} />
           ))}
@@ -341,15 +348,21 @@ export function AccountantExportDialog(props: ExportDialogProps) {
 
 /**
  * The export of sales (closing/0015): the paid sales of the period and
- * their refunds. Opened behind `stats`, from Activity's sales.
+ * their refunds. Opened behind `stats`, from Activity's sales. Its days are
+ * calendar ones whatever hour the business day ends at, and it says so where
+ * they differ (settings/0014).
  */
 export function SalesExportDialog(props: ExportDialogProps) {
   const { t } = useTranslation()
   const appRun = useAppRun()
+  const dayEndHour = useDayEndHour()
   return (
     <ExportDialog
       {...props}
       title={t("activity.salesExport.title")}
+      note={
+        dayEndHour === 0 ? undefined : t("activity.salesExport.calendarDays")
+      }
       queryKey="salesExport"
       detailHelp={{
         summary: "activity.salesExport.help.summary",

@@ -398,6 +398,12 @@ The word "account" means two unrelated things here.
   offer, or a copy of a catalog item's name, description and price, made
   once (`offer/0012`), with its own availability.
 
+- **Business day** (`businessDayOf`) — the day a sale belongs to in Activity
+  and Statistics. It ends at the account's **end of day** (`dayEndHour`,
+  `settings.dayEnd.*`), midnight unless set, so with 4:00 a sale at 1:00
+  belongs to the day before (`docs/decisions/settings/0014`). Documents,
+  accounting, exports and EET go by calendar days.
+
 ## Opening hours
 
 The business's hours (`packages/core/src/modules/opening-hours`,

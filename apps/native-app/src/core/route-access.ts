@@ -46,6 +46,7 @@ export type NativeRoutePath =
   | "/settings/printer"
   | "/notifications"
   | "/settings/home-screen"
+  | "/settings/day-end"
   | "/settings/profile"
   | "/settings/profile/identity"
   | "/settings/receipts"
@@ -201,6 +202,8 @@ export const routeAccess = {
   "/notifications": "free",
   // Web's `_terminal/settings/home-screen`, the modes home offers (navigation/0004; access/0002: `settings`).
   "/settings/home-screen": "settings",
+  // Finito only, no web route: the hour the business day ends at (settings/0014), a setting like the tips.
+  "/settings/day-end": "settings",
   // Like web's `_terminal/settings/profile`: the public profile is owner-only (access/0002).
   "/settings/profile": "admin",
   // Finito only: the company's form under Business (business-identity/0006), owner-only as Business.

@@ -9,10 +9,12 @@ import {
   salesBuckets,
   statsDelta,
 } from "@payky/core/modules/sales-stats/sales-stats-utils"
+import { businessDayOf } from "@payky/core/modules/shared/business-day"
 import type { Currency } from "@payky/core/modules/shared/schema"
 import { useMemo, useState } from "react"
 import Svg, { G, Line, Rect, Text as SvgText } from "react-native-svg"
 import { Text, useTheme, View, XStack, YStack } from "tamagui"
+import { useDayEndHour } from "../../hooks/use-day-end-hour.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatAmount } from "../../lib/format-money.ts"
 import { fontSize } from "../../theme/tokens.ts"
@@ -50,6 +52,7 @@ export function RevenueChart({
   const locale = useLocale()
   const theme = useTheme()
   const unit = ranges.bucket
+  const dayEndHour = useDayEndHour()
   const [width, setWidth] = useState(0)
   const [selected, setSelected] = useState<number | null>(null)
 
@@ -61,12 +64,14 @@ export function RevenueChart({
           currency,
           range: ranges.range,
           unit,
+          dayEndHour,
         }),
         previous: salesBuckets({
           rows: comparisonHourRows,
           currency,
           range: ranges.comparisonWhole,
           unit,
+          dayEndHour,
         }),
         currency,
         now,
@@ -79,6 +84,7 @@ export function RevenueChart({
       unit,
       currency,
       now,
+      dayEndHour,
     ]
   )
 
@@ -239,6 +245,7 @@ export function RevenueChart({
           point={point}
           title={bucketLabel(point.start)}
           unit={unit}
+          dayEndHour={dayEndHour}
           currency={currency}
           locale={locale}
         />
@@ -246,7 +253,7 @@ export function RevenueChart({
       <XStack flexWrap="wrap" gap="3">
         <LegendItem
           color={sales}
-          label={formatStatsRange(ranges.range, locale)}
+          label={formatStatsRange(ranges.range, locale, dayEndHour)}
         />
         <LegendItem
           color={sales}
@@ -256,7 +263,7 @@ export function RevenueChart({
         <LegendItem
           color={sales}
           opacity={0.22}
-          label={formatStatsRange(ranges.comparisonWhole, locale)}
+          label={formatStatsRange(ranges.comparisonWhole, locale, dayEndHour)}
         />
       </XStack>
     </StatsSection>
@@ -268,12 +275,14 @@ function RevenueDetail({
   point,
   title,
   unit,
+  dayEndHour,
   currency,
   locale,
 }: {
   readonly point: RevenueChartPoint
   readonly title: string
   readonly unit: "hour" | "day"
+  readonly dayEndHour: number
   readonly currency: Currency
   readonly locale: string
 }) {
@@ -285,15 +294,15 @@ function RevenueDetail({
     total === undefined || point.previous === undefined
       ? null
       : statsDelta(total, point.previous).ratio
-  // An hour's comparison is the same hour on another day: its date says it.
+  // An hour's comparison is the same hour on another day: that day says it.
   const previousLabel =
     point.previousStart === undefined
       ? t("stats.chart.comparison")
       : unit === "hour"
-        ? new Date(point.previousStart).toLocaleDateString(locale, {
-            day: "numeric",
-            month: "numeric",
-          })
+        ? businessDayOf(
+            new Date(point.previousStart),
+            dayEndHour
+          ).toLocaleDateString(locale, { day: "numeric", month: "numeric" })
         : new Date(point.previousStart).toLocaleDateString(locale, {
             dateStyle: "medium",
           })

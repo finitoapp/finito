@@ -10,8 +10,10 @@ import {
   stringifyTipPercentages,
 } from "./app-settings-tips.ts"
 import {
+  type DayEndHour,
   type DefaultPaymentMethod,
   DefaultPaymentMethodSchema,
+  dayEndHours,
   type FeatureToggle,
   type TerminalHomeMode,
   TerminalHomeModeSchema,
@@ -61,6 +63,7 @@ export const getFiatCurrency = (
  * `null` means their defaults (`readTipEntrySettings`).
  * `documentFooter` is left out: `null` means documents end without one.
  * `documentShowsEetCode` is left out: `null` means documents show no POK.
+ * `dayEndHour` is left out: `null` means a day ends at midnight.
  */
 export const createDefaultSettings = (): Omit<
   AppSettingsRow,
@@ -79,6 +82,7 @@ export const createDefaultSettings = (): Omit<
   | "tipConfirmAbovePercent"
   | "documentFooter"
   | "documentShowsEetCode"
+  | "dayEndHour"
 > => ({
   id: settingsId,
   onboardingCompleted: null,
@@ -155,6 +159,15 @@ export const isFeatureEnabled = (
 export const documentShowsEetCode = (
   settings: Partial<Pick<AppSettingsRow, "documentShowsEetCode">> | undefined
 ): boolean => settings?.documentShowsEetCode === sqliteTrue
+
+/**
+ * The hour the account's business day ends at (settings/0014): midnight while
+ * the column is `null`, holds an hour this version does not offer, or the
+ * settings row has not loaded or synced yet.
+ */
+export const getDayEndHour = (
+  settings: Partial<Pick<AppSettingsRow, "dayEndHour">> | undefined
+): DayEndHour => dayEndHours.find((hour) => hour === settings?.dayEndHour) ?? 0
 
 /** Every home-screen mode, in the fixed order the header lists them. */
 export const terminalHomeModes: ReadonlyArray<TerminalHomeMode> =

@@ -248,11 +248,31 @@ describe("a day's totals count the payments made that day", () => {
 
   test("counts a tab paid after midnight on the day it was paid, not the day it was opened", () => {
     const of = (day: Date) =>
-      paymentsOfDay({ day, since, made: [tab, keypad], loaded })?.map(
-        (row) => row.id
-      )
+      paymentsOfDay({
+        day,
+        since,
+        made: [tab, keypad],
+        loaded,
+        dayEndHour: 0,
+      })?.map((row) => row.id)
     expect(of(day1)).toEqual(["keypad"])
     expect(of(day2)).toEqual(["tab"])
+  })
+
+  test("counts a tab paid before the account's day ends on the day it was opened", () => {
+    const of = (day: Date, from: number) =>
+      paymentsOfDay({
+        day,
+        since: from,
+        made: [tab, keypad],
+        loaded,
+        dayEndHour: 4,
+      })?.map((row) => row.id)
+    const day = new Date(2026, 11, 16)
+    const start = new Date(2026, 11, 16, 4).getTime()
+    expect(of(day, start)).toEqual(["tab", "keypad"])
+    expect(of(new Date(2026, 11, 17), start)).toEqual([])
+    expect(of(day, start + 1)).toBeUndefined()
   })
 
   test("says nothing of a day before the payments read or with a payment not loaded yet", () => {
@@ -262,6 +282,7 @@ describe("a day's totals count the payments made that day", () => {
         since,
         made: [tab, keypad],
         loaded,
+        dayEndHour: 0,
       })
     ).toBeNull()
     expect(
@@ -270,6 +291,7 @@ describe("a day's totals count the payments made that day", () => {
         since,
         made: [tab, keypad, made("other", day2)],
         loaded,
+        dayEndHour: 0,
       })
     ).toBeNull()
   })

@@ -53,6 +53,9 @@ from the start.
   (closing/0008), on the last month.
   Narrowed by navigation/0024: the button is an icon at the end of
   Activity's header.
+  Narrowed by settings/0014: where the account's day ends after midnight, a
+  day of the file differs from the same day in Statistics, and the sheet
+  says that it counts from midnight.
 
 ## Alternatives considered
 

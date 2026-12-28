@@ -2,6 +2,7 @@ import {
   defaultInfinitePageSize,
   firstInfinitePageQuery,
 } from "@payky/app-shared/use-infinite-evolu-query"
+import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
 import { billsAmongQuery } from "@payky/core/modules/bill/bill-queries"
 import type { BillId } from "@payky/core/modules/bill/bill-types"
 import { saleListPageQuery } from "@payky/core/modules/bill/sale-list-queries"
@@ -27,9 +28,9 @@ export const minuteOf = (now: Date) =>
 
 /**
  * What Activity's sales list waits on as it opens, at the minute `minute`:
- * the first page, the refunds' summaries, the documents' trigger and the
- * payments still missing money (its rows' pills). The
- * list preloads them itself (`usePreloadEvoluQueries`).
+ * the first page, the refunds' summaries, the documents' trigger, the
+ * payments still missing money (its rows' pills) and the settings (the hour
+ * its days end at). The list preloads them itself (`usePreloadEvoluQueries`).
  */
 export const salesListQueries = (minute: TimestampMs) =>
   [
@@ -37,6 +38,7 @@ export const salesListQueries = (minute: TimestampMs) =>
     refundSummariesQuery,
     taxDocumentTriggerQuery,
     paymentIdsAwaitingMoneyQuery(minute),
+    settingsQuery,
   ] as const
 
 /**

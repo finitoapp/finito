@@ -6,7 +6,8 @@ import type {
 import type { BillId } from "@payky/core/modules/bill/bill-types"
 import type { SaleListFilter } from "@payky/core/modules/bill/sale-list-queries"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
-import { isSameDay, startOfDay } from "date-fns"
+import { businessDayStart } from "@payky/core/modules/shared/business-day"
+import { addDays } from "date-fns"
 import { type BillAttention, billAttentionTones } from "./bill-attention.ts"
 import { asksToAct, type PaymentAttention } from "./payment-attention.ts"
 
@@ -95,9 +96,10 @@ export const billPaymentRows = <
 
 /**
  * The payments a day's card counts in its totals (navigation/0023): those
- * made that day, wherever their sale's row stands, a tab opened before
- * midnight and paid after it on the day it was paid, as Statistics and the
- * closings count it. `made` is every payment made since `since`
+ * made that day, wherever their sale's row stands, a tab opened before the
+ * day's end and paid after it on the day it was paid, as Statistics count
+ * it. `day` is the midnight of a day that ends at `dayEndHour`
+ * (settings/0014). `made` is every payment made since `since`
  * (`salePaymentsSinceQuery`), `loaded` the rows read of them. A day before
  * `since`, or one with a payment whose row is not loaded yet, is `null`:
  * its totals are left off rather than shown short.
@@ -109,6 +111,7 @@ export const paymentsOfDay = <
   since,
   made,
   loaded,
+  dayEndHour,
 }: {
   readonly day: Date
   readonly since: number
@@ -117,10 +120,16 @@ export const paymentsOfDay = <
     readonly createdAt: string
   }>
   readonly loaded: ReadonlyMap<PaymentId, P>
+  readonly dayEndHour: number
 }): ReadonlyArray<P> | null => {
-  if (startOfDay(day).getTime() < since) return null
+  const start = businessDayStart(day, dayEndHour)
+  if (start.getTime() < since) return null
+  // Compared as the ISO strings they are stored as: this runs over every
+  // payment for every day listed.
+  const from = start.toISOString()
+  const to = businessDayStart(addDays(day, 1), dayEndHour).toISOString()
   const rows = made
-    .filter((payment) => isSameDay(new Date(payment.createdAt), day))
+    .filter(({ createdAt }) => createdAt >= from && createdAt < to)
     .map((payment) => loaded.get(payment.id))
   return rows.every((row): row is P => row !== undefined) ? rows : null
 }

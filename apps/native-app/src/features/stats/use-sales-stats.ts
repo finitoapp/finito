@@ -34,6 +34,7 @@ import {
 import { useAtomValue } from "jotai"
 import { useMemo } from "react"
 import { evoluAtom } from "../../atoms/evolu.ts"
+import { useDayEndHour } from "../../hooks/use-day-end-hour.ts"
 import {
   useEvoluQuery,
   useOptionalEvoluQuery,
@@ -43,11 +44,11 @@ const tickMs = 5 * 60_000
 
 /**
  * The clock the screen's ranges are built from. It ticks on every 5-minute
- * boundary, which local midnight always is, so *Today* rolls over at
- * midnight and the to-date comparisons keep pace with the live figures.
+ * boundary, which a day's end always is (settings/0014), so *Today* rolls
+ * over on time and the to-date comparisons keep pace with the live figures.
  */
 export const useStatsNow = (): Date =>
-  useNow([TimestampMs(Math.ceil((Date.now() + 1) / tickMs) * tickMs)])
+  useNow((now) => TimestampMs(Math.ceil((now.getTime() + 1) / tickMs) * tickMs))
 
 /**
  * One sales-stats query over `range`, `undefined` while it loads. `live`
@@ -122,7 +123,7 @@ export function useSalesStats(
   period: StatsPeriod,
   now: Date
 ): SalesStats | null {
-  const ranges = statsPeriodRanges(period, now)
+  const ranges = statsPeriodRanges(period, now, useDayEndHour())
   const live = period.kind === "today"
   const { range, comparison, comparisonWhole } = ranges
 

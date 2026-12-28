@@ -84,6 +84,9 @@ live, and documents' `activity` permission) and navigation/0021 (Payments'
 and Bills' tables become Sales'), and closing/0008's shift lead, who no
 longer presses a closing. The rest of them stands.
 
+Narrowed by settings/0014: Activity's days end at the hour the account
+chooses, midnight by default.
+
 ## Alternatives considered
 
 - **One merged timeline of bills, payments and documents** (navigation/0020

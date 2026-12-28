@@ -142,6 +142,8 @@ export const skCommon = {
   "activity.salesExport.title": "Export predajov",
   "activity.salesExport.sales": "Predaje",
   "activity.salesExport.refunds": "Vrátenia",
+  "activity.salesExport.calendarDays":
+    "Export počíta dni od polnoci, nie podľa vášho konca dňa.",
   "activity.salesExport.help.summary":
     "Súhrn po dňoch – predaje, dodatočné platby a vrátenia každého dňa sčítané podľa spôsobu platby a sadzby DPH. Hodí sa na kontrolu pokladne a párovanie platieb kartou.",
   "activity.salesExport.help.records":

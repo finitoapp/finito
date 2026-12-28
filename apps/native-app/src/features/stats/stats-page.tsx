@@ -7,6 +7,7 @@ import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-que
 import { getFiatCurrency } from "@payky/core/modules/app-settings/app-settings-utils"
 import type { StatsPeriod } from "@payky/core/modules/sales-stats/sales-stats-types"
 import { statsPeriodRanges } from "@payky/core/modules/sales-stats/sales-stats-utils"
+import { businessDayOf } from "@payky/core/modules/shared/business-day"
 import { router, useLocalSearchParams } from "expo-router"
 import ChartColumn from "lucide-react-native/icons/chart-column"
 import { Suspense } from "react"
@@ -17,6 +18,7 @@ import { Screen } from "../../components/screen.tsx"
 import { Icon } from "../../components/ui/icon.tsx"
 import { Skeleton } from "../../components/ui/skeleton.tsx"
 import { useWideWindow } from "../../components/web-column.tsx"
+import { useDayEndHour } from "../../hooks/use-day-end-hour.ts"
 import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { edge } from "../../theme/tokens.ts"
@@ -50,7 +52,10 @@ export function StatsPage() {
   }>()
   const search = StatsSearchSchema.parse(params)
   const now = useStatsNow()
-  const period = statsPeriodFromSearch(search, now)
+  const period = statsPeriodFromSearch(
+    search,
+    businessDayOf(now, useDayEndHour())
+  )
   const wide = useWideWindow()
   const selector = (
     <PeriodSelector
@@ -101,7 +106,8 @@ function PeriodSummary({
 }) {
   const { t } = useTranslation()
   const locale = useLocale()
-  const { range, comparison } = statsPeriodRanges(period, now)
+  const dayEndHour = useDayEndHour()
+  const { range, comparison } = statsPeriodRanges(period, now, dayEndHour)
   const live = period.kind === "today"
   const loadedAt = useStatsLoadedAt(range)
 
@@ -109,11 +115,11 @@ function PeriodSummary({
     <XStack items="flex-start" justify="space-between" gap="3" px="1">
       <YStack flex={1} minW={0}>
         <Text fontSize="xs" lineHeight="xs" fontWeight="600">
-          {formatStatsRange(range, locale)}
+          {formatStatsRange(range, locale, dayEndHour)}
         </Text>
         <Text fontSize="xs" lineHeight="xs" color="muted-foreground">
           {t("stats.comparison", {
-            range: formatStatsRange(comparison, locale),
+            range: formatStatsRange(comparison, locale, dayEndHour),
           })}
         </Text>
       </YStack>

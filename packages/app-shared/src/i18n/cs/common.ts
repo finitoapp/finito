@@ -143,6 +143,8 @@ export const csCommon = {
   "activity.salesExport.title": "Export prodejů",
   "activity.salesExport.sales": "Prodeje",
   "activity.salesExport.refunds": "Vrácení",
+  "activity.salesExport.calendarDays":
+    "Export počítá dny od půlnoci, ne podle vašeho konce dne.",
   "activity.salesExport.help.summary":
     "Souhrn po dnech – prodeje, dodatečné platby a vrácení každého dne sečtené podle způsobu platby a sazby DPH. Hodí se na kontrolu pokladny a párování plateb kartou.",
   "activity.salesExport.help.records":

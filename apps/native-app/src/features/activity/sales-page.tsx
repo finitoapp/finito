@@ -38,11 +38,15 @@ import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import { refundSummariesQuery } from "@payky/core/modules/refund/refund-queries"
 import { summarizeRefundsByPayment } from "@payky/core/modules/refund/refund-utils"
 import {
+  businessDayOf,
+  businessDayStart,
+  isSameBusinessDay,
+} from "@payky/core/modules/shared/business-day"
+import {
   Integer,
   NonNegativeInteger,
   TimestampMs,
 } from "@payky/core/modules/shared/schema"
-import { isSameDay, startOfDay } from "date-fns"
 import { router, useLocalSearchParams } from "expo-router"
 import { type ReactNode, Suspense, useDeferredValue } from "react"
 import { ScrollView } from "react-native"
@@ -53,6 +57,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "../../components/ui/toggle-group.tsx"
+import { useDayEndHour } from "../../hooks/use-day-end-hour.ts"
 import {
   useEvoluQuery,
   useOptionalEvoluQuery,
@@ -272,6 +277,7 @@ function Sales() {
   const preloadPaymentDetail = usePreloadPaymentDetail()
   const minute = minuteOf(new Date())
   usePreloadEvoluQueries(salesListQueries(minute))
+  const dayEndHour = useDayEndHour()
   const { marks: documentMarks } = useDocumentsOverview()
   const refunds = useEvoluQuery(refundSummariesQuery).data
   const refundsByPayment = summarizeRefundsByPayment(refunds)
@@ -326,8 +332,12 @@ function Sales() {
   const oldest = filter === "all" ? rows.at(-1) : undefined
   const since = useDeferredValue(
     TimestampMs(
-      startOfDay(
-        oldest === undefined ? new Date() : new Date(oldest.createdAt)
+      businessDayStart(
+        businessDayOf(
+          oldest === undefined ? new Date() : new Date(oldest.createdAt),
+          dayEndHour
+        ),
+        dayEndHour
       ).getTime()
     )
   )
@@ -508,7 +518,7 @@ function Sales() {
   const timeOnDay = (createdAt: string, billCreatedAt: string) => {
     const date = new Date(createdAt)
     const time = formatTime(date, locale)
-    return isSameDay(date, new Date(billCreatedAt))
+    return isSameBusinessDay(date, new Date(billCreatedAt), dayEndHour)
       ? time
       : `${new Intl.DateTimeFormat(locale, {
           day: "numeric",
@@ -634,7 +644,11 @@ function Sales() {
     // opened, its date and time.
     const paidAt =
       only === undefined ||
-      isSameDay(new Date(only.payment.createdAt), new Date(bill.createdAt))
+      isSameBusinessDay(
+        new Date(only.payment.createdAt),
+        new Date(bill.createdAt),
+        dayEndHour
+      )
         ? null
         : timeOnDay(only.payment.createdAt, bill.createdAt)
     const methodLabel = (payment: PaymentHistoryRow) =>
@@ -708,12 +722,16 @@ function Sales() {
     return keypad === undefined ? [] : [keypadRow(keypad, pills)]
   }
 
-  const dayGroups = groupByDay(entries, (entry) => new Date(entry.createdAt))
+  const dayGroups = groupByDay(
+    entries,
+    (entry) => new Date(entry.createdAt),
+    dayEndHour
+  )
   const groups: ReadonlyArray<ActivityGroup> = dayGroups.map(
     (group, groupIndex) => {
       // The day's payments are those made that day (`paymentsOfDay`), not
-      // those of the sales under it: a tab paid after midnight counts on the
-      // day it was paid, as in Statistics and the closings. Only paid ones
+      // those of the sales under it: a tab paid after the day's end counts on
+      // the day it was paid, as in Statistics. Only paid ones
       // count: a pending, expired or canceled one is money that never
       // arrived. The last group may continue on the next page, so it says
       // nothing it cannot say whole; nor does a filtered list, which holds
@@ -723,6 +741,7 @@ function Sales() {
         since,
         made,
         loaded: loadedPayments,
+        dayEndHour,
       })
       const paid = (dayPayments ?? [])
         .filter(
@@ -830,6 +849,7 @@ function Sales() {
   return (
     <ActivityList
       groups={groups}
+      dayEndHour={dayEndHour}
       columns={columns}
       header={
         <YStack gap={8}>

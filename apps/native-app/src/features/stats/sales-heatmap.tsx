@@ -4,6 +4,7 @@ import type { Currency } from "@payky/core/modules/shared/schema"
 import { addDays, differenceInCalendarDays, setHours } from "date-fns"
 import { useMemo, useState } from "react"
 import { Text, useTheme, XStack, YStack } from "tamagui"
+import { useDayEndHour } from "../../hooks/use-day-end-hour.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { StatsSection, useStatsMoney } from "./stats-section.tsx"
 import type { SalesStats } from "./use-sales-stats.ts"
@@ -11,7 +12,8 @@ import type { SalesStats } from "./use-sales-stats.ts"
 /** 1 January 2024 was a Monday: the heatmap's first row. */
 const aMonday = new Date(2024, 0, 1)
 /**
- * Gross sales by local weekday (Monday first) and hour, for periods of seven
+ * Gross sales by local weekday (Monday first) and hour, a day running from
+ * the hour the business day ends at (settings/0014), for periods of seven
  * days and longer, since a shorter one has a single sample per cell at best.
  * In one currency, the first of the period's, as the chart. Tap a cell for
  * its takings.
@@ -28,14 +30,20 @@ export function SalesHeatmap({
   const theme = useTheme()
   const money = useStatsMoney()
   const { range } = stats.ranges
+  const dayEndHour = useDayEndHour()
+  // The clock's hours in the day's order, from the hour it starts at.
+  const hours = Array.from(
+    { length: 24 },
+    (_, index) => (dayEndHour + index) % 24
+  )
   const [selected, setSelected] = useState<{
     readonly day: number
     readonly hour: number
   } | null>(null)
 
   const matrix = useMemo(
-    () => salesHeatmap(stats.hourRows, currency),
-    [stats.hourRows, currency]
+    () => salesHeatmap(stats.hourRows, currency, dayEndHour),
+    [stats.hourRows, currency, dayEndHour]
   )
 
   const days = differenceInCalendarDays(
@@ -89,41 +97,46 @@ export function SalesHeatmap({
             <Text w={28} fontSize={10} color="muted-foreground">
               {weekday(dayIndex, "short")}
             </Text>
-            {row.map((cell, hour) => (
-              <YStack
-                // biome-ignore lint/suspicious/noArrayIndexKey: fixed 24-hour row
-                key={hour}
-                flex={1}
-                h={22}
-                rounded={2}
-                overflow="hidden"
-                bg="track"
-                role="button"
-                aria-label={cellDescription(cell, dayIndex, hour)}
-                cursor="web:pointer"
-                onPress={() => setSelected({ day: dayIndex, hour })}
-              >
+            {hours.map((hour) => {
+              const cell = row[hour]
+              if (cell === undefined) return null
+              return (
                 <YStack
+                  key={hour}
                   flex={1}
-                  opacity={heatmapOpacity(takings(cell), max)}
-                  style={{ backgroundColor: color }}
-                />
-              </YStack>
-            ))}
+                  h={22}
+                  rounded={2}
+                  overflow="hidden"
+                  bg="track"
+                  role="button"
+                  aria-label={cellDescription(cell, dayIndex, hour)}
+                  cursor="web:pointer"
+                  onPress={() => setSelected({ day: dayIndex, hour })}
+                >
+                  <YStack
+                    flex={1}
+                    opacity={heatmapOpacity(takings(cell), max)}
+                    style={{ backgroundColor: color }}
+                  />
+                </YStack>
+              )
+            })}
           </XStack>
         ))}
         <XStack gap="1" pl={32}>
-          {[0, 6, 12, 18].map((hour) => (
-            <Text
-              key={hour}
-              flex={6}
-              fontSize={10}
-              color="muted-foreground"
-              numberOfLines={1}
-            >
-              {hourLabel(hour)}
-            </Text>
-          ))}
+          {hours
+            .filter((_, index) => index % 6 === 0)
+            .map((hour) => (
+              <Text
+                key={hour}
+                flex={6}
+                fontSize={10}
+                color="muted-foreground"
+                numberOfLines={1}
+              >
+                {hourLabel(hour)}
+              </Text>
+            ))}
         </XStack>
       </YStack>
       {description === null ? null : (
