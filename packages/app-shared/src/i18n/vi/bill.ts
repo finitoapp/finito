@@ -65,6 +65,7 @@ export const viBill = {
   "bill.scan.create.save": "Thêm mặt hàng",
   "bill.scan.create.title": "Thêm mặt hàng vừa quét",
   "bill.scan.lastScanned.empty": "Quét mặt hàng để thêm vào đơn.",
+  "bill.sale.name.description": "Tên này chỉ áp dụng cho lần bán này.",
   "bill.sale.price.description": "Giá này chỉ áp dụng cho lần bán này.",
   "bill.sale.price.label": "Giá mỗi {unit}",
   "bill.scan.added": "Đã thêm {name}",

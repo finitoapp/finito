@@ -68,6 +68,7 @@ export const skBill = {
   "bill.scan.create.save": "Pridať položku",
   "bill.scan.create.title": "Pridať naskenovanú položku",
   "bill.scan.lastScanned.empty": "Naskenujte položku a pridajte ju do účtu.",
+  "bill.sale.name.description": "Tento názov platí len pre tento predaj.",
   "bill.sale.price.description": "Táto cena platí len pre tento predaj.",
   "bill.sale.price.label": "Cena za {unit}",
   "bill.scan.added": "Pridané: {name}",

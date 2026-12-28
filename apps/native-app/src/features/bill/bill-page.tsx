@@ -1519,8 +1519,8 @@ function BillCart({
       <SaleDialog
         question={saleAsked}
         onClose={() => setSaleAsked(null)}
-        onSell={({ catalogItem }, { quantity, typedUnitAmount }) =>
-          void cart.addQuantity(catalogItem, quantity, typedUnitAmount)
+        onSell={({ catalogItem }, sale) =>
+          void cart.addQuantity(catalogItem, sale)
         }
       />
       <AssignTableDialog

@@ -11,7 +11,7 @@ import type { CatalogItemRow } from "./catalog-item.ts"
  * results). Prefers `internalName` over the public `name`. Never use this
  * for customer-facing output (bill/receipt line items) — those must keep
  * reading `name` directly, since the `item` snapshot taken when an item is
- * added to a bill only ever copies `name`/`description`.
+ * added to a bill never copies `internalName` or `internalDescription`.
  */
 export const getStaffDisplayName = (
   item: Pick<CatalogItemRow, "name" | "internalName">
@@ -115,6 +115,10 @@ export const asksForQuantity = ({
   customUnitQuantity,
 }: Pick<CatalogItemRow, "customUnitQuantity">): boolean =>
   customUnitQuantity === sqliteTrue
+
+export const asksForName = ({
+  customName,
+}: Pick<CatalogItemRow, "customName">): boolean => customName === sqliteTrue
 
 export const quantityPerTap = ({
   unit,

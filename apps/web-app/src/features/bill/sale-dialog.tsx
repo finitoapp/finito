@@ -4,6 +4,7 @@ import {
   readAnswer,
   type Sale,
   type SaleQuestion,
+  saleDescriptionKey,
 } from "@payky/app-shared/sale-question"
 import { unitLabel } from "@payky/app-shared/unit-labels"
 import {
@@ -85,15 +86,26 @@ function SaleForm({
     >
       <DialogHeader>
         <DialogTitle>{getStaffDisplayName(catalogItem)}</DialogTitle>
-        <DialogDescription>
-          {t(
-            question.asksPrice
-              ? "bill.sale.price.description"
-              : "bill.brick.quantity.description"
-          )}
-        </DialogDescription>
+        <DialogDescription>{t(saleDescriptionKey(question))}</DialogDescription>
       </DialogHeader>
       <FieldGroup>
+        {question.asksName && (
+          <Field>
+            <FieldLabel htmlFor={`${id}-name`}>
+              {t("catalog.items.form.name.label")}
+            </FieldLabel>
+            <Input
+              id={`${id}-name`}
+              autoComplete="off"
+              autoFocus
+              maxLength={255}
+              value={text.name}
+              onChange={(event) =>
+                setText({ ...text, name: event.currentTarget.value })
+              }
+            />
+          </Field>
+        )}
         {question.asksPrice && (
           <Field data-invalid={priceError !== null}>
             <FieldLabel htmlFor={`${id}-price`}>
@@ -105,7 +117,7 @@ function SaleForm({
               id={`${id}-price`}
               inputMode="decimal"
               autoComplete="off"
-              autoFocus
+              autoFocus={!question.asksName}
               aria-invalid={priceError !== null}
               value={text.price}
               onChange={(event) =>
@@ -127,7 +139,7 @@ function SaleForm({
                 id={`${id}-quantity`}
                 inputMode={catalogItem.unit === null ? "numeric" : "decimal"}
                 autoComplete="off"
-                autoFocus={!question.asksPrice}
+                autoFocus={!question.asksName && !question.asksPrice}
                 aria-invalid={quantityError !== null}
                 value={text.quantity}
                 onChange={(event) => {

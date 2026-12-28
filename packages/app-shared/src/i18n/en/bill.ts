@@ -67,6 +67,7 @@ export const enBill = {
   "bill.scan.create.save": "Add item",
   "bill.scan.create.title": "Add scanned item",
   "bill.scan.lastScanned.empty": "Scan an item to add it to the bill.",
+  "bill.sale.name.description": "This name applies to this sale only.",
   "bill.sale.price.description": "This price applies to this sale only.",
   "bill.sale.price.label": "Price per {unit}",
   "bill.scan.added": "Added {name}",

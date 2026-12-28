@@ -992,8 +992,8 @@ function BillCartView({
         question={saleAsked}
         open={saleDialogOpen}
         onOpenChange={setSaleDialogOpen}
-        onSell={({ catalogItem }, { quantity, typedUnitAmount }) =>
-          void cart.addQuantity(catalogItem, quantity, typedUnitAmount)
+        onSell={({ catalogItem }, sale) =>
+          void cart.addQuantity(catalogItem, sale)
         }
       />
       <SplitBillDialog
