@@ -1,6 +1,6 @@
 import type { OwnerId } from "@evolu/common"
 import { formatDateTime, formatTime } from "@payky/app-shared/format-date"
-import { useNow } from "@payky/app-shared/use-now"
+import { nextMidnight, useNow } from "@payky/app-shared/use-now"
 import { openingHoursOn } from "@payky/core/modules/opening-hours/opening-hours-utils"
 import {
   pendingReservationsQuery,
@@ -84,8 +84,6 @@ import { useReservationStatus } from "./use-reservation-status.ts"
  */
 const selectedDayAtom = atom<DateString | null>(null)
 
-const today = (): DateString => dateToDateString(new Date())
-
 /** The day bar's width beside the buttons on a wide window, at most and at least. */
 const rowDayBarWidth = { max: 480, min: 360 } as const
 
@@ -155,9 +153,12 @@ function Reservations({
   const { t } = useTranslation()
   const openDetail = useOpenDetail()
   const owner = useAtomValue(reservationOwnerAtom)
-  const day = selectedDay ?? today()
+  // Ticks at midnight: the tab stays mounted, so today has to move on.
+  const today = dateToDateString(useNow((at) => [nextMidnight(at)]))
+  const day = selectedDay ?? today
   // The day shown stays until the next one's reservations load.
   const shownDay = useDeferredValue(day)
+  const shownToday = useDeferredValue(today)
   const layout = useDayLayout()
 
   const create = (kind: "booking" | "block") =>
@@ -170,7 +171,8 @@ function Reservations({
     <>
       <DayBar
         day={day}
-        onChange={(next) => onSelectDay(next === today() ? null : next)}
+        today={today}
+        onChange={(next) => onSelectDay(next === today ? null : next)}
       />
       <Suspense fallback={null}>
         <DayOpeningHours day={day} />
@@ -222,7 +224,12 @@ function Reservations({
         </XStack>
       )}
       <Suspense fallback={<ListSkeleton rows={3} />}>
-        <DayReservations owner={owner.id} day={shownDay} layout={layout} />
+        <DayReservations
+          owner={owner.id}
+          day={shownDay}
+          today={shownToday}
+          layout={layout}
+        />
       </Suspense>
     </Screen>
   )
@@ -231,9 +238,11 @@ function Reservations({
 /** The day shown: back and forth by a day, any day picked, or today. */
 function DayBar({
   day,
+  today,
   onChange,
 }: {
   readonly day: DateString
+  readonly today: DateString
   readonly onChange: (day: DateString) => void
 }) {
   const { t } = useTranslation()
@@ -265,8 +274,8 @@ function DayBar({
       <Button
         variant="secondary"
         label={t("reservations.day.today")}
-        disabled={day === today()}
-        onPress={() => onChange(today())}
+        disabled={day === today}
+        onPress={() => onChange(today)}
       />
     </XStack>
   )
@@ -299,10 +308,12 @@ function DayOpeningHours({ day }: { readonly day: DateString }) {
 function DayReservations({
   owner,
   day,
+  today,
   layout,
 }: {
   readonly owner: OwnerId
   readonly day: DateString
+  readonly today: DateString
   readonly layout: DayLayout
 }) {
   const { t } = useTranslation()
@@ -310,7 +321,7 @@ function DayReservations({
   const dayQuery = reservationsBetweenQuery(owner, from, to)
   // Read from today's midnight, so the query stays one all day; the ones
   // already over are left out below, as `now` passes their end.
-  const pendingQuery = pendingReservationsQuery(owner, dayBounds(today()).from)
+  const pendingQuery = pendingReservationsQuery(owner, dayBounds(today).from)
   usePreloadEvoluQueries([dayQuery, pendingQuery, tablesQuery])
   // Before the reads below suspend, so the hours load with the day.
   const openingHours = useOpeningHours()

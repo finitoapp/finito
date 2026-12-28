@@ -1,6 +1,7 @@
 import { cashuWalletTotal } from "@payky/app-shared/cashu-withdraw-flow"
 import { formatRelativeDate, formatTime } from "@payky/app-shared/format-date"
 import { groupByDay } from "@payky/app-shared/group-by-day"
+import { nextMidnight, useNow } from "@payky/app-shared/use-now"
 import {
   shortWithdrawalDestination,
   withdrawalKindKeys,
@@ -134,7 +135,7 @@ function WithdrawHistory({
     const view = toWithdrawalView(row)
     return view === null ? [] : [view]
   })
-  const now = new Date()
+  const now = useNow((at) => [nextMidnight(at)])
   const groups: ReadonlyArray<WithdrawalGroup> = groupByDay(
     views,
     (view) => new Date(view.createdAt)

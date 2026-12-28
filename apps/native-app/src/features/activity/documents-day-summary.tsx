@@ -110,13 +110,14 @@ const methodKey = (method: DocumentMethod | null): TranslationKey =>
  * need.
  */
 export const useDocumentsDaySummary = (
-  month: Date
+  month: Date,
+  now: Date
 ): {
   readonly days: ReadonlyArray<DocumentDaySummary>
   readonly columns: DaySummaryColumns
 } => {
   const { fromDay, lastDay } = exportDays(
-    exportRange(monthExportDays(month, new Date()))
+    exportRange(monthExportDays(month, now))
   )
   const [settings] = useEvoluQuery(settingsQuery).data
   // As the export reads them (closing/0012): nothing more while off.

@@ -2,7 +2,7 @@ import type { SharedOwner } from "@evolu/common"
 import { formatDate } from "@payky/app-shared/format-date"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { requiredTextCodec } from "@payky/app-shared/inline-edit-codecs"
-import { useNow } from "@payky/app-shared/use-now"
+import { nextMidnight, useNow } from "@payky/app-shared/use-now"
 import { businessSiteConnectionsQuery } from "@payky/core/modules/business-site/business-site-queries"
 import {
   deleteOffer,
@@ -319,7 +319,8 @@ function OfferMenu({
   const websiteEnabled = useFeatureEnabled("websiteEnabled")
   const [copying, setCopying] = useState<"duplicate" | "repeat" | null>(null)
   const day = offer.validFrom ?? offer.validTo
-  const repeatShiftDays = repeatTomorrowShiftDays(offer, Date.now())
+  const now = useNow((at) => [nextMidnight(at)])
+  const repeatShiftDays = repeatTomorrowShiftDays(offer, now.getTime())
 
   /**
    * Duplicate, named apart by a suffix, or Repeat, valid on the next day
