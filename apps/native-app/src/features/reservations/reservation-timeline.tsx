@@ -1,10 +1,10 @@
 import { formatTime } from "@payky/app-shared/format-date"
-import { useNow } from "@payky/app-shared/use-now"
+import { nextMinute, useNow } from "@payky/app-shared/use-now"
 import type { OpeningIntervals } from "@payky/core/modules/opening-hours/opening-hours-types"
 import type { Reservation } from "@payky/core/modules/reservation/reservation-types"
-import { type DateString, TimestampMs } from "@payky/core/modules/shared/schema"
+import type { DateString, TimestampMs } from "@payky/core/modules/shared/schema"
 import type { TableRow } from "@payky/core/modules/table/table"
-import { set, startOfMinute } from "date-fns"
+import { set } from "date-fns"
 import Lock from "lucide-react-native/icons/lock"
 import Plus from "lucide-react-native/icons/plus"
 import { useRef, useState } from "react"
@@ -436,9 +436,7 @@ function NowLine({
   readonly firstHour: number
   readonly hourWidth: number
 }) {
-  const now = useNow([
-    TimestampMs(startOfMinute(Date.now()).getTime() + 60_000),
-  ]).getTime()
+  const now = useNow((at) => [nextMinute(at)]).getTime()
   if (now < day.from || now >= day.to) return null
   const left = timelineX(now, day, firstHour, hourWidth)
   return (

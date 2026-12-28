@@ -6,7 +6,7 @@ import {
   statsPeriodFromSearch,
 } from "@payky/app-shared/stats-search"
 import { firstInfinitePageQuery } from "@payky/app-shared/use-infinite-evolu-query"
-import { useNow } from "@payky/app-shared/use-now"
+import { nextMidnight, useNow } from "@payky/app-shared/use-now"
 import { saveEetLogSyncEnabled } from "@payky/core/modules/eet/eet-actions"
 import {
   eetAttemptSummaryQuery,
@@ -18,7 +18,6 @@ import { isEetLogSyncEnabled } from "@payky/core/modules/eet/eet-utils"
 import { PaymentId } from "@payky/core/modules/payment/payment-types"
 import { statsPeriodRanges } from "@payky/core/modules/sales-stats/sales-stats-utils"
 import { TimestampMs } from "@payky/core/modules/shared/schema"
-import { startOfTomorrow } from "date-fns"
 import { router, useLocalSearchParams } from "expo-router"
 import Download from "lucide-react-native/icons/download"
 import ReceiptText from "lucide-react-native/icons/receipt-text"
@@ -107,7 +106,7 @@ function EetLog() {
   const paymentId = parsedPaymentId.success ? parsedPaymentId.data : null
   const search = StatsSearchSchema.parse(params)
   // Ticks at midnight, so Today and 7 days move on with the day.
-  const now = useNow([TimestampMs(startOfTomorrow().getTime())])
+  const now = useNow((at) => [nextMidnight(at)])
   const period = statsPeriodFromSearch(
     { ...search, period: search.period ?? "last7Days" },
     now

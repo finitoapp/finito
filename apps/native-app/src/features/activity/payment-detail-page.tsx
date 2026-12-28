@@ -9,7 +9,7 @@ import {
 } from "@payky/app-shared/activity-labels"
 import { formatTime } from "@payky/app-shared/format-date"
 import { useEetSending } from "@payky/app-shared/use-eet-sending"
-import { useNow } from "@payky/app-shared/use-now"
+import { nextMinute, useNow } from "@payky/app-shared/use-now"
 import {
   paymentDetailQuery,
   paymentReconciliationsQuery,
@@ -17,10 +17,7 @@ import {
 import { PaymentId } from "@payky/core/modules/payment/payment-types"
 import { paymentNumberByPaymentIdQuery } from "@payky/core/modules/payment-number/payment-number-queries"
 import { formatPaymentNumber } from "@payky/core/modules/payment-number/payment-number-utils"
-import {
-  type NonNegativeInteger,
-  TimestampMs,
-} from "@payky/core/modules/shared/schema"
+import type { NonNegativeInteger } from "@payky/core/modules/shared/schema"
 import type { IssuedDocument } from "@payky/core/modules/tax-document/tax-document-utils"
 import { router, useLocalSearchParams } from "expo-router"
 import Banknote from "lucide-react-native/icons/banknote"
@@ -360,13 +357,8 @@ function PaymentHero({
       ? payment.expiresAt
       : null
   // Ticks each minute while pending, so "in N min" counts down.
-  const now = useNow(
-    pendingExpiry === null
-      ? []
-      : [
-          pendingExpiry,
-          TimestampMs((Math.floor(Date.now() / 60_000) + 1) * 60_000),
-        ]
+  const now = useNow((at) =>
+    pendingExpiry === null ? [] : [pendingExpiry, nextMinute(at)]
   )
   const headline = formatMoneyParts(
     { value: payment.amount, currency: payment.currency },

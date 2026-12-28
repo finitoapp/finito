@@ -17,7 +17,7 @@ import { formatElapsed } from "@payky/app-shared/format-elapsed"
 import { groupByDay } from "@payky/app-shared/group-by-day"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { documentMarkLabelKeys } from "@payky/app-shared/payment-documents"
-import { useNow } from "@payky/app-shared/use-now"
+import { nextMinute, useNow } from "@payky/app-shared/use-now"
 import type { AccountTransactionKind } from "@payky/core/modules/account-transaction/account-transaction-types"
 import {
   discardedSaleBillIdsQuery,
@@ -367,11 +367,9 @@ function Sales() {
   // Nothing writes a row when a payment expires, so the clock has to tick on
   // its own or a listed pending payment never becomes Expired; it also ticks
   // each minute while money is awaited, so the wait's length keeps up.
-  const now = useNow([
+  const now = useNow((at) => [
     ...payments.map((payment) => payment.expiresAt),
-    awaitingMoney.length === 0
-      ? null
-      : TimestampMs(minuteOf(new Date()) + 60_000),
+    awaitingMoney.length === 0 ? null : nextMinute(at),
   ])
   const money = (value: number, currency: PaymentHistoryRow["currency"]) =>
     formatMoney({ value: Integer(value), currency }, locale)
