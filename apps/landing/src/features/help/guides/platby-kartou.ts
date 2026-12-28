@@ -27,7 +27,7 @@ export const platbyKartou: HelpGuide = {
               items: [
                 "Karty přijímáte přes Comgate. Uzavřete s ním smlouvu a řekněte mu, že integraci zprostředkovává tým {appNameGen}.",
                 "Platbu přijme platební terminál NEXGO s aplikací SwitchioPay. Kartu přijme i telefon s Androidem a SwitchioPay.",
-                "Z každé platby kartou je poplatek 1 %. Terminál stojí 300 Kč měsíčně, při obratu nad 100 000 Kč měsíčně je zdarma.",
+                "Z každé platby kartou je poplatek 1 %. Terminál stojí 300 Kč měsíčně, při měsíčním obratu z karet nad 100 000 Kč je zdarma.",
                 "Je to nepovinné. Svůj terminál si můžete nechat a {appName} používat na ostatní platby.",
                 `Platby kartou zapnete v ${cs("nav.settings")} › ${cs("settings.payments")} › ${cs("settings.paymentAccounts.title")}. Fungují jen v aplikaci pro Android.`,
               ],
@@ -87,7 +87,7 @@ export const platbyKartou: HelpGuide = {
               kind: "list",
               items: [
                 "Z každé platby kartou je poplatek 1 %.",
-                "Terminál stojí 300 Kč měsíčně. Při obratu nad 100 000 Kč měsíčně je zdarma.",
+                "Terminál stojí 300 Kč měsíčně. Při měsíčním obratu z karet nad 100 000 Kč je zdarma.",
               ],
             },
             {
@@ -321,7 +321,7 @@ export const platbyKartou: HelpGuide = {
               items: [
                 "Karty prijímate cez Comgate. Uzavrite s ním zmluvu a povedzte mu, že integráciu sprostredkúva tím {appNameGen}.",
                 "Platbu prijme platobný terminál NEXGO s aplikáciou SwitchioPay. Kartu prijme aj telefón s Androidom a SwitchioPay.",
-                "Z každej platby kartou je poplatok 1 %. Terminál stojí 300 Kč mesačne, pri obrate nad 100 000 Kč mesačne je zadarmo.",
+                "Z každej platby kartou je poplatok 1 %. Terminál stojí 300 Kč mesačne, pri mesačnom obrate z kariet nad 100 000 Kč je zadarmo.",
                 "Je to nepovinné. Svoj terminál si môžete nechať a {appName} používať na ostatné platby.",
                 `Platby kartou zapnete v ${sk("nav.settings")} › ${sk("settings.payments")} › ${sk("settings.paymentAccounts.title")}. Fungujú len v aplikácii pre Android.`,
               ],
@@ -381,7 +381,7 @@ export const platbyKartou: HelpGuide = {
               kind: "list",
               items: [
                 "Z každej platby kartou je poplatok 1 %.",
-                "Terminál stojí 300 Kč mesačne. Pri obrate nad 100 000 Kč mesačne je zadarmo.",
+                "Terminál stojí 300 Kč mesačne. Pri mesačnom obrate z kariet nad 100 000 Kč je zadarmo.",
               ],
             },
             {
@@ -615,7 +615,7 @@ export const platbyKartou: HelpGuide = {
               items: [
                 "You take cards through Comgate. Sign a contract with Comgate and tell them the integration is provided by the {appName} team.",
                 "A NEXGO payment terminal with the SwitchioPay app takes the payment. An Android phone with SwitchioPay takes cards too.",
-                "Each card payment carries a 1% fee. The terminal costs CZK 300 a month, free when your turnover is over CZK 100,000 a month.",
+                "Each card payment carries a 1% fee. The terminal costs CZK 300 a month, free when your card sales are over CZK 100,000 a month.",
                 "It is optional. Keep your own terminal and use {appName} for the other payments.",
                 `You switch card payments on in ${en("nav.settings")} › ${en("settings.payments")} › ${en("settings.paymentAccounts.title")}. They work only in the Android app.`,
               ],
@@ -675,7 +675,7 @@ export const platbyKartou: HelpGuide = {
               kind: "list",
               items: [
                 "Each card payment carries a 1% fee.",
-                "The terminal costs CZK 300 a month. It is free when your turnover is over CZK 100,000 a month.",
+                "The terminal costs CZK 300 a month. It is free when your card sales are over CZK 100,000 a month.",
               ],
             },
             {

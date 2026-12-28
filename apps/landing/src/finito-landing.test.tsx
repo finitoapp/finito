@@ -141,7 +141,7 @@ describe("Finito's landing", () => {
     expect(renderSitemap()).toContain("<loc>https://finito.fit/sk/eet</loc>")
   })
 
-  // Card payments, their price and that they are optional (landing/0017).
+  // Card payments, their price and that they are optional (landing/0030).
   test("presents card payments and their price on its home page", () => {
     for (const language of ["cs", "en", "sk"] as const) {
       const copy = landingResources[language]
@@ -151,12 +151,11 @@ describe("Finito's landing", () => {
       )?.[1]
 
       for (const key of [
-        "landing.card.title",
-        "landing.card.fee.title",
-        "landing.card.terminal.title",
-        "landing.card.terminal.body",
-        "landing.card.mobile.title",
-        "landing.card.optional.body",
+        "landing.options.card.title",
+        "landing.options.card.price",
+        "landing.options.card.terminalPrice",
+        "landing.options.card.point.freeTerminal",
+        "landing.options.card.point.devices",
       ] as const) {
         expect(body).toContain(copy[key])
       }
@@ -164,6 +163,45 @@ describe("Finito's landing", () => {
       expect(data).toContain(copy["landing.faq.card.question"])
       expect(body).not.toContain(copy["landing.faq.terminal.answer"])
       expect(body).not.toContain(copy["landing.faq.catch.answer"])
+    }
+  })
+
+  // The condition of the free app stands beside its price (landing/0030).
+  test("offers the whole app free with two add-ons on its home page", () => {
+    for (const language of ["cs", "en", "sk"] as const) {
+      const copy = landingResources[language]
+      const html = renderLandingDocument(language)
+      const options = html.split('id="options"')[1]?.split("</section>")[0]
+
+      for (const key of [
+        "landing.options.promise.contract",
+        "landing.options.promise.data",
+        "landing.options.promise.privacy",
+        "landing.options.base.title",
+        "landing.options.base.price",
+        "landing.options.base.note",
+        "landing.options.card.title",
+        "landing.options.care.title",
+        "landing.options.care.price",
+        "landing.options.care.note",
+        "landing.options.care.point.servers",
+        "landing.options.care.point.support",
+      ] as const) {
+        expect(options).toContain(copy[key])
+      }
+      expect(
+        [...(options ?? "").matchAll(/<a [^>]*href="([^"]+)"/gu)].map(
+          (match) => match[1]
+        )
+      ).toEqual([
+        "#download",
+        landingSite.paths.terminal?.[language],
+        "#contact",
+        "#contact",
+        "#contact",
+      ])
+      expect(html).toContain('id="download"')
+      expect(html).toContain('id="contact"')
     }
   })
 
@@ -244,27 +282,24 @@ describe("Finito's landing", () => {
     }
   })
 
-  test("acts out the scan, the export and the card on its home page, held until in view", () => {
+  test("acts out the scan and the export on its home page, held until in view", () => {
+    // What the app costs: the promises, then a picture per column.
+    const cost = [
+      "landing-promise-contract",
+      "landing-options-paid",
+      "landing-options-approved",
+      "landing-options-shield",
+    ] as const
     for (const [language, scenes] of [
       [
         "cs",
-        [
-          "landing-tap",
-          "landing-scan-page",
-          "landing-export-file",
-          "landing-card-hand",
-        ],
+        ["landing-tap", "landing-scan-page", "landing-export-file", ...cost],
       ],
       [
         "en",
-        [
-          "landing-tap",
-          "landing-scan-page",
-          "landing-export-file",
-          "landing-card-hand",
-        ],
+        ["landing-tap", "landing-scan-page", "landing-export-file", ...cost],
       ],
-      ["sk", ["landing-tap", "landing-card-hand"]],
+      ["sk", ["landing-tap", ...cost]],
     ] as const) {
       const body = renderLandingDocument(language).split("<body>")[1] ?? ""
       const drawn = body.split('class="landing-scene').slice(1)

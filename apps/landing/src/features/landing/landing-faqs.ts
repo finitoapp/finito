@@ -14,7 +14,7 @@ export interface FaqItem {
 /**
  * The home page's (landing/0002). The landing that documents the card
  * terminal, Finito's, answers what card payments cost instead of saying they
- * are still to come (landing/0017).
+ * are still to come (landing/0030).
  */
 export const homeFaqItems: ReadonlyArray<FaqItem> = [
   {

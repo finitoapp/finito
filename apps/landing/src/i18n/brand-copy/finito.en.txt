@@ -4,18 +4,6 @@ Finito
 landing.accountant.body
 For businesses in Czechia, Finito adds up the month's documents and makes a file for the accountant, in Czech. Nothing to retype, no closing to do.
 
-landing.card.body
-Finito takes payment cards too. A card payment is recorded with all the others, so your day's takings stay in one place.
-
-landing.card.optional.body
-Keep your own terminal, Finito covers the other payments.
-
-landing.card.stage.phone.alt
-Finito on a phone confirming a received payment
-
-landing.closing.contact.body
-Leave an email or a phone number and we'll get in touch. We'll answer your questions, set Finito up with you and fine-tune it for your business, so payments run smoothly and securely.
-
 landing.cta.start
 Start Finito
 
@@ -29,13 +17,13 @@ landing.eet.faq.device.answer
 No. The law doesn't prescribe a type of device: a phone, tablet or computer connected to the internet is enough. Finito runs on Android and in the browser.
 
 landing.eet.faq.off.answer
-Flat-rate taxpayers in the first band with income up to CZK 1 million can opt out of recording for an extra CZK 1,400 a month on top of the flat tax. They have to sign up by the 10th day of the tax period, and the choice holds for the whole year. Worth doing the maths: Finito costs nothing.
+Flat-rate taxpayers in the first band with income up to CZK 1 million can opt out of recording for an extra CZK 1,400 a month on top of the flat tax. They have to sign up by the 10th day of the tax period, and the choice holds for the whole year. Worth doing the maths: EET comes with Finito at no extra charge.
 
 landing.eet.faq.offline.answer
 You take the payment as usual. The sale has to be sent as soon as the connection is back, within 48 hours at the latest. Finito keeps resending it on its own until EET confirms it, and flags on the payment anything not through within 48 hours.
 
 landing.eet.faq.price.answer
-Nothing. Sales recording is part of Finito for free, and the cash register certificate from the Financial Administration is free as well.
+Nothing extra. Sales recording comes with Finito at no extra charge, and the cash register certificate from the Financial Administration is free.
 
 landing.eet.faq.price.question
 How much does EET cost in Finito?
@@ -65,7 +53,7 @@ landing.eet.handles.title
 Finito sends the records for you
 
 landing.eet.hero.body
-From 1 January 2027, Finito sends every payment with a document to EET on its own. It costs nothing, and neither does the cash register certificate from the Financial Administration.
+From 1 January 2027, Finito sends every payment with a document to EET on its own. There is no extra charge, and the cash register certificate from the Financial Administration is free.
 
 landing.eet.hero.eyebrow
 Finito is ready for Czech EET 2.0
@@ -74,10 +62,10 @@ landing.eet.hero.title
 Start Finito, connect it to EET. Done.
 
 landing.eet.meta.description
-Who the Czech EET 2.0 applies to, the deadlines, the certificate and recording unit step by step. Turn on sales recording in Finito for free and try it in the sandbox today.
+Who the Czech EET 2.0 applies to, the deadlines, the certificate and recording unit step by step. Turn on sales recording in Finito and try it in the sandbox today.
 
 landing.eet.meta.title
-Czech EET 2.0 from 1 Jan 2027: what to do and how in Finito, free
+Czech EET 2.0 from 1 Jan 2027: what to do and how in Finito
 
 landing.eet.prepare.unit.body
 A recording unit is your premises, fixed or mobile such as a stall, a website or app, or you yourself when you work at customers' places. The system gives it a number that can't be changed. That's what you enter in Finito.
@@ -97,20 +85,13 @@ Tips that belong to the business are part of the sale. When they belong to the e
 landing.eet.setup.title
 Turning it on in Finito takes minutes
 
-landing.faq.catch.answer
-We're just starting out and learning. In time we'll need to charge for premium features, and we'd like to reward those who start using Finito with us now and help us shape it for merchants.
-
-Later on we plan to add optional card payments. From those transactions we'd like to keep a small part of the fee.
-
 landing.faq.card.answer
-Yes. Each card payment carries a 1% fee, and the terminal costs CZK 300 a month, free when your turnover is over CZK 100,000 a month. Card payments work on a phone too.
+Yes. Each card payment carries a 1% fee, and the terminal costs CZK 300 a month, free when your card sales are over CZK 100,000 a month. Card payments work on a phone too.
 
 None of this is required, though. If you already take cards another way, keep your setup and use Finito next to it for every other way of paying.
 
-landing.faq.catch.cardAnswer
-We're just starting out and learning. In time we'll need to charge for premium features, and we'd like to reward those who start using Finito with us now and help us shape it for merchants.
-
-Card payments are optional, and we keep a small part of their fee.
+landing.faq.catch.question
+Is Finito really free? And how do you make a living?
 
 landing.faq.eet.question
 Does Finito support the Czech EET 2.0 system?
@@ -128,7 +109,7 @@ landing.hero.subtitle
 Not you, not your customers. Finito turns your phone into a payment terminal: the customer scans a code and pays by bank transfer straight to your account. No fees, no contract, no hardware.
 
 landing.meta.title
-Finito – free payment terminal on your phone, QR payments
+Finito – open source till on your phone, QR payments
 
 landing.mockup.home.alt
 Finito keypad with an amount typed in

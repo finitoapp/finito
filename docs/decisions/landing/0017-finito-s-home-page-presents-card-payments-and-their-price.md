@@ -1,6 +1,6 @@
 # 0017 Finito's home page presents card payments and their price
 
-Status: accepted
+Status: superseded by landing/0030
 Date: 2026-12-06
 
 ## Context
