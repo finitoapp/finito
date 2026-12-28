@@ -35,9 +35,10 @@ that Charge no longer asks for the tile of an amount typed without one
   set, its place on the keypad; `null` keeps it off. Any live custom tile
   hides every built-in.
 - **An item can be a tile only when** it asks for its price (catalog/0019,
-  catalog/0020), does not ask for its quantity, is no discount, sells by the
-  piece (`unit` is `null`, catalog/0018), is priced in the account's
-  currency, and has a rate where the account asks for rates (catalog/0016):
+  catalog/0020), does not ask for its quantity or its name (catalog/0022),
+  is no discount, sells by the piece (`unit` is `null`, catalog/0018), is
+  priced in the account's currency, and has a rate where the account asks
+  for rates (catalog/0016):
   `isKeypadTileEligible`. A marked item that stops being eligible is not
   offered, its catalog row shows no "On the keypad" badge, and nothing is
   written; with no eligible custom tile left, the built-ins return.

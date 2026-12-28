@@ -15,7 +15,8 @@ keep an item per price, or sell a manual amount without a VAT rate.
   quantity (`customUnitQuantity`). With one on, a tap or a scan opens a
   dialog before anything is added; with both on, one dialog asks for both.
   It shows the total and starts on what the item stores. An empty field
-  cannot be sold, and closing the dialog changes nothing.
+  cannot be sold, and closing the dialog changes nothing. A third switch
+  asks for the name (`catalog/0022`).
 - The price asked for is of one unit. The bill, the payment and the document
   carry the typed price, and the item's own stays. The core refuses a price
   for an item that does not ask for one (`asksForPrice`).
