@@ -9,7 +9,14 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <!-- Every route serves this file; the landing page on finito.fit is the one to index (landing/0001). -->
     <link rel="canonical" href="https://finito.fit" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- No zoom, as in the Android app (design/0021): not by a pinch, nor by
+         iOS on focusing a field whose text is under 16px, as the kit's is.
+         `interactive-widget`: Android's keyboard shrinks the page rather
+         than cover its bottom. -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content"
+    />
     <!-- The system bar in the theme's background (src/theme/themes.ts) until
          the app sets the chosen theme's (src/platform/browser-theme-color.web.ts). -->
     <meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)" />
@@ -25,6 +32,7 @@
       html,
       body {
         height: 100%;
+        overscroll-behavior: none;
       }
       /* These styles disable body scrolling if you are using <ScrollView> */
       body {
@@ -35,6 +43,11 @@
         display: flex;
         height: 100%;
         flex: 1;
+        /* The hidden menu bar waits below the page (`MenuBar`), which made
+           the document taller than the screen: focusing a field scrolled
+           it, `overflow: hidden` or not, with no way back. `clip`, unlike
+           `hidden`, makes no scroll container to scroll instead. */
+        overflow: clip;
       }
       /* An installed web app fills the whole screen, under the
          black-translucent status bar too. iOS 26 sizes 100% (and dvh, svh,
