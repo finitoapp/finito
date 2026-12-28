@@ -1,10 +1,12 @@
 import { sqliteTrue } from "@evolu/common"
+import { paymentMethodLabelKey } from "@payky/app-shared/activity-labels"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { paymentDocumentsQueries } from "@payky/app-shared/payment-documents"
 import { cashRegisterAccountQuery } from "@payky/core/modules/account/account-queries"
-import { correctCardPaymentToCash } from "@payky/core/modules/payment/payment-actions"
+import type { CashCorrectableKind } from "@payky/core/modules/account-transaction/account-transaction-types"
+import { correctPaymentToCash } from "@payky/core/modules/payment/payment-actions"
 import { cashCorrectionOf } from "@payky/core/modules/payment/payment-cash-correction-utils"
-import type { CorrectCardPaymentToCashError } from "@payky/core/modules/payment/payment-errors"
+import type { CorrectPaymentToCashError } from "@payky/core/modules/payment/payment-errors"
 import {
   paymentCardSwitchioByIdQuery,
   paymentReconciliationsQuery,
@@ -19,9 +21,7 @@ import type {
 import { useAtomValue } from "jotai"
 import type { LucideIcon } from "lucide-react-native"
 import ArrowRight from "lucide-react-native/icons/arrow-right"
-import Banknote from "lucide-react-native/icons/banknote"
 import Check from "lucide-react-native/icons/check"
-import CreditCard from "lucide-react-native/icons/credit-card"
 import Minus from "lucide-react-native/icons/minus"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
 import { useRef, useState } from "react"
@@ -48,6 +48,7 @@ import { useToast } from "../../hooks/use-toast.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
 import { edge, fontSize, fontWeight, shape } from "../../theme/tokens.ts"
+import { paymentMethodIcon } from "../shared/payment-method-display.ts"
 import { usePaymentDocuments } from "../shared/use-payment-documents.ts"
 
 const correctionErrorKeys = {
@@ -56,7 +57,22 @@ const correctionErrorKeys = {
     "paymentDetail.cashCorrection.error.notCorrectable",
   CashRegisterAccountNotFound:
     "paymentDetail.cashCorrection.error.noCashRegister",
-} satisfies Record<CorrectCardPaymentToCashError["type"], TranslationKey>
+} satisfies Record<CorrectPaymentToCashError["type"], TranslationKey>
+
+/** What the money may still turn out to be, and where it is taken off. */
+const correctionTextKeys = {
+  cardSwitchio: {
+    warning: "paymentDetail.cashCorrection.warning.card",
+    moves: "paymentDetail.cashCorrection.moves.card",
+  },
+  iban: {
+    warning: "paymentDetail.cashCorrection.warning.transfer",
+    moves: "paymentDetail.cashCorrection.moves.transfer",
+  },
+} satisfies Record<
+  CashCorrectableKind,
+  { readonly warning: TranslationKey; readonly moves: TranslationKey }
+>
 
 interface CorrectablePayment {
   readonly id: PaymentId
@@ -80,11 +96,11 @@ export const cashCorrectionQueries = (paymentId: PaymentId) =>
   ] as const
 
 /**
- * Correcting a card confirmed by hand to cash (payment/0044), for the
- * screens that offer it: whether the payment may be, its dialog's state, and
- * the permission asked before the dialog opens. Called by the screen, not in
- * its header: a header that suspends is lifted into its `Screen` again and
- * again (`useLiftInto`).
+ * Correcting a payment confirmed by hand to cash (payment/0044,
+ * payment/0046), for the screens that offer it: whether it may be, what its
+ * open dialog corrects, and the permission asked before the dialog opens.
+ * Called by the screen, not in its header: a header that suspends is lifted
+ * into its `Screen` again and again (`useLiftInto`).
  */
 export function useCashCorrection(
   paymentId: PaymentId,
@@ -92,7 +108,8 @@ export function useCashCorrection(
   payment: CorrectablePayment | undefined
 ) {
   const { require } = useRequirePermission()
-  const [open, setOpen] = useState(false)
+  // Kept while the dialog is open: the correction itself changes the rows.
+  const [fromKind, setFromKind] = useState<CashCorrectableKind | null>(null)
   const reconciliations = useEvoluQuery(
     paymentReconciliationsQuery(paymentId)
   ).data
@@ -100,22 +117,28 @@ export function useCashCorrection(
   const refunds = useEvoluQuery(refundsByPaymentIdQuery(paymentId)).data
   const [cash] = useEvoluQuery(cashRegisterAccountQuery).data
 
+  const correction =
+    payment !== undefined &&
+    cash !== undefined &&
+    cash.isDeleted !== sqliteTrue &&
+    cash.currency === payment.currency
+      ? cashCorrectionOf({
+          payment,
+          reconciliations,
+          card,
+          refundCount: refunds.length,
+        })
+      : null
+
   return {
-    canCorrect:
-      payment !== undefined &&
-      cash !== undefined &&
-      cash.isDeleted !== sqliteTrue &&
-      cash.currency === payment.currency &&
-      cashCorrectionOf({
-        payment,
-        reconciliations,
-        card,
-        refundCount: refunds.length,
-      }) !== null,
-    open,
-    onOpenChange: setOpen,
+    canCorrect: correction !== null,
+    fromKind,
+    close: () => setFromKind(null),
     start: async () => {
-      if (await require("confirm", "access.action.correctToCash")) setOpen(true)
+      if (correction === null) return
+      if (await require("confirm", "access.action.correctToCash")) {
+        setFromKind(correction.fromKind)
+      }
     },
   }
 }
@@ -123,25 +146,32 @@ export function useCashCorrection(
 /**
  * "Correct the payment to cash?": what the correction is for and what it
  * does, and what it does not — it only corrects the records, so a card the
- * terminal charged is not returned by it.
+ * terminal charged, or a transfer that came, is not returned by it.
  */
 export function CashCorrectionDialog({
   payment,
-  open,
-  onOpenChange,
+  fromKind,
+  onClose,
   onCorrected,
 }: {
   readonly payment: CorrectablePayment
-  readonly open: boolean
-  readonly onOpenChange: (open: boolean) => void
+  /** What it corrects while it is open, `null` while closed. */
+  readonly fromKind: CashCorrectableKind | null
+  readonly onClose: () => void
   readonly onCorrected?: () => void
 }) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      {open ? (
+    <Dialog
+      open={fromKind !== null}
+      onOpenChange={(open) => {
+        if (!open) onClose()
+      }}
+    >
+      {fromKind !== null ? (
         <CashCorrectionContent
           payment={payment}
-          onClose={() => onOpenChange(false)}
+          fromKind={fromKind}
+          onClose={onClose}
           onCorrected={onCorrected}
         />
       ) : null}
@@ -151,10 +181,12 @@ export function CashCorrectionDialog({
 
 function CashCorrectionContent({
   payment,
+  fromKind,
   onClose,
   onCorrected,
 }: {
   readonly payment: CorrectablePayment
+  readonly fromKind: CashCorrectableKind
   readonly onClose: () => void
   readonly onCorrected: (() => void) | undefined
 }) {
@@ -176,7 +208,7 @@ function CashCorrectionContent({
     setPending(true)
     const corrected = await runToast(async (run) => {
       const result = await run(
-        correctCardPaymentToCash({ paymentId: payment.id, deviceId: device.id })
+        correctPaymentToCash({ paymentId: payment.id, deviceId: device.id })
       )
       return result.ok ? undefined : correctionErrorKeys[result.error.type]
     })
@@ -195,14 +227,14 @@ function CashCorrectionContent({
       </DialogHeader>
       <XStack items="center" gap={8}>
         <MethodTile
-          icon={CreditCard}
-          label={t("paymentDetail.paymentMethod.card")}
+          icon={paymentMethodIcon[fromKind]}
+          label={t(paymentMethodLabelKey[fromKind])}
           replaced
         />
         <Icon icon={ArrowRight} size={20} color="muted-foreground" />
         <MethodTile
-          icon={Banknote}
-          label={t("paymentDetail.paymentMethod.cash")}
+          icon={paymentMethodIcon.cashRegister}
+          label={t(paymentMethodLabelKey.cashRegister)}
         />
       </XStack>
       <Alert variant="warning" icon={TriangleAlert}>
@@ -210,13 +242,13 @@ function CashCorrectionContent({
           {t("paymentDetail.cashCorrection.warning.title")}
         </AlertTitle>
         <AlertDescription>
-          {t("paymentDetail.cashCorrection.warning.description")}
+          {t(correctionTextKeys[fromKind].warning)}
         </AlertDescription>
       </Alert>
       <YStack gap={8}>
         <Effect
           icon={Check}
-          text={t("paymentDetail.cashCorrection.moves", {
+          text={t(correctionTextKeys[fromKind].moves, {
             amount: formatMoney(
               { value: payment.amount, currency: payment.currency },
               locale

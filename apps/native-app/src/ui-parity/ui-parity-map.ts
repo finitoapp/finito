@@ -518,27 +518,27 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
   {
     native: "src/features/activity/cash-correction-dialog.tsx",
     web: [],
-    note: "the correction of a card confirmed by hand to cash, which only Finito offers (payment/0044)",
+    note: "the correction to cash of a payment confirmed by hand, which only Finito offers (payment/0044)",
     status: "matched",
     allowedDifferences: {
       Dialog:
-        "the correction of a card confirmed by hand to cash, which only Finito offers (payment/0044)",
+        "the correction to cash of a payment confirmed by hand, which only Finito offers (payment/0044)",
       DialogContent:
-        "the correction of a card confirmed by hand to cash, which only Finito offers (payment/0044)",
+        "the correction to cash of a payment confirmed by hand, which only Finito offers (payment/0044)",
       DialogHeader:
-        "the correction of a card confirmed by hand to cash, which only Finito offers (payment/0044)",
+        "the correction to cash of a payment confirmed by hand, which only Finito offers (payment/0044)",
       DialogTitle:
-        "the correction of a card confirmed by hand to cash, which only Finito offers (payment/0044)",
+        "the correction to cash of a payment confirmed by hand, which only Finito offers (payment/0044)",
       DialogFooter:
-        "the correction of a card confirmed by hand to cash, which only Finito offers (payment/0044)",
+        "the correction to cash of a payment confirmed by hand, which only Finito offers (payment/0044)",
       Alert:
-        "the correction of a card confirmed by hand to cash, which only Finito offers (payment/0044)",
+        "the correction to cash of a payment confirmed by hand, which only Finito offers (payment/0044)",
       AlertTitle:
-        "the correction of a card confirmed by hand to cash, which only Finito offers (payment/0044)",
+        "the correction to cash of a payment confirmed by hand, which only Finito offers (payment/0044)",
       AlertDescription:
-        "the correction of a card confirmed by hand to cash, which only Finito offers (payment/0044)",
+        "the correction to cash of a payment confirmed by hand, which only Finito offers (payment/0044)",
       Button:
-        "the correction of a card confirmed by hand to cash, which only Finito offers (payment/0044)",
+        "the correction to cash of a payment confirmed by hand, which only Finito offers (payment/0044)",
     },
   },
   {

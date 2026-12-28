@@ -119,17 +119,15 @@ export const exportDays = ({
 })
 
 /**
- * A sale document as the accountant books it: paid in cash once staff
- * corrected its card to cash (payment/0044). The document itself, frozen at
- * its issue, still says card.
+ * A sale document as the accountant books it: paid in cash once its money is
+ * the cash register's, as staff's correction makes it (payment/0044). The
+ * document itself, frozen at its issue, still says how it was confirmed.
  */
 const asPaidNow = (
   content: TaxDocumentContent,
   settledKind: AccountTransactionKind | null
 ): TaxDocumentContent =>
-  !isCorrectiveDocument(content) &&
-  content.paymentMethod === "card" &&
-  settledKind === "cashRegister"
+  !isCorrectiveDocument(content) && settledKind === "cashRegister"
     ? { ...content, paymentMethod: "cash" }
     : content
 

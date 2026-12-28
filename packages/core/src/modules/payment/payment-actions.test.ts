@@ -109,7 +109,7 @@ import {
   acknowledgePaymentExcessSettlement,
   cancelPayment,
   confirmPaymentPaidDespiteCancellation,
-  correctCardPaymentToCash,
+  correctPaymentToCash,
   createPayment,
   deletePayment,
   deleteUnpaidPayment,
@@ -2574,6 +2574,61 @@ describe("payment actions", () => {
     await expect
       .poll(() => evolu.loadQuery(paymentsWithClaimsByBillIdQuery(billId)))
       .toMatchObject([{ id: paymentId, claimedTransactions: [] }])
+  }, 15_000)
+
+  test("corrects a bank transfer confirmed by hand to cash, and confirming it once more after that records nothing (payment/0046)", async () => {
+    await using testEvolu = await createEvoluTest()
+    const { evolu } = testEvolu
+    const deps = {
+      ...evoluTestDeps(evolu),
+      ...testEvolu.deviceAccount,
+      ...createTestDateDep(),
+    } satisfies EvoluDep & EvoluOwnerDep & DateDep
+    await using run = testCreateRun(deps)
+    const { cashRegisterAccountId, ibanAccountId } =
+      await createPaymentAccounts(deps)
+    const deviceId = createRowId<"Device">()
+    const paymentId = await run.orThrow(
+      createPayment({
+        deviceId,
+        billId: null,
+        tableId: null,
+        amount: NonNegativeInteger(1_000),
+        currency: "CZK",
+        tipAmount: NonNegativeInteger(0),
+        canceledAt: null,
+        expiresAt: null,
+      })
+    )
+    const confirm = () =>
+      run(
+        markPaymentPaidIban({ paymentId, accountId: ibanAccountId, deviceId })
+      )
+    await confirm()
+    const [before] = await evolu.loadQuery(
+      paymentReconciliationsQuery(paymentId)
+    )
+
+    await expect(
+      run(correctPaymentToCash({ paymentId, deviceId }))
+    ).resolves.toEqual({ ok: true, value: paymentId })
+    await expect(confirm()).resolves.toEqual({ ok: true, value: paymentId })
+
+    const reconciliations = await evolu.loadQuery(
+      paymentReconciliationsQuery(paymentId)
+    )
+    expect(reconciliations).toHaveLength(1)
+    expect(reconciliations).toMatchObject([
+      {
+        id: before?.id,
+        accountTransactionId: before?.accountTransactionId,
+        accountId: cashRegisterAccountId,
+        transactionKind: "cashRegister",
+        transactionAmount: 1_000,
+        correctedToCashDeviceId: deviceId,
+        correctedToCashFromKind: "iban",
+      },
+    ])
   }, 15_000)
 
   test("marks a payment paid against a cash register or an IBAN account, each under its own deterministic transaction id", async () => {
@@ -5467,7 +5522,7 @@ describe("payment actions", () => {
 
         await expect(
           run(
-            correctCardPaymentToCash({
+            correctPaymentToCash({
               paymentId,
               deviceId: correctingDeviceId,
             })
@@ -5486,6 +5541,7 @@ describe("payment actions", () => {
             transactionAmount: 12_900,
             correctedToCashAt: testFixedDate.getTime() + 60_000,
             correctedToCashDeviceId: correctingDeviceId,
+            correctedToCashFromKind: "cardSwitchio",
           },
         ])
         await expect(
@@ -5503,7 +5559,7 @@ describe("payment actions", () => {
         ])
         // Not twice.
         await expect(
-          run(correctCardPaymentToCash({ paymentId, deviceId }))
+          run(correctPaymentToCash({ paymentId, deviceId }))
         ).resolves.toEqual(refusedFor(paymentId))
       }, 15_000)
 
@@ -5516,7 +5572,7 @@ describe("payment actions", () => {
         await run.orThrow(payPaymentWithSwitchioCard({ paymentId, accountId }))
 
         await expect(
-          run(correctCardPaymentToCash({ paymentId, deviceId: null }))
+          run(correctPaymentToCash({ paymentId, deviceId: null }))
         ).resolves.toEqual(refusedFor(paymentId))
       }, 15_000)
 
@@ -5527,7 +5583,7 @@ describe("payment actions", () => {
           saveCashRegisterAccount({ enabled: false, currency: "CZK" })
         )
         await expect(
-          run(correctCardPaymentToCash({ paymentId, deviceId }))
+          run(correctPaymentToCash({ paymentId, deviceId }))
         ).resolves.toEqual({
           ok: false,
           error: { type: "CashRegisterAccountNotFound", id: cashAccountId },
@@ -5545,7 +5601,7 @@ describe("payment actions", () => {
           })
         )
         await expect(
-          run(correctCardPaymentToCash({ paymentId, deviceId }))
+          run(correctPaymentToCash({ paymentId, deviceId }))
         ).resolves.toEqual(refusedFor(paymentId))
         await expect(
           evolu.loadQuery(paymentReconciliationsQuery(paymentId))
@@ -5567,9 +5623,7 @@ describe("payment actions", () => {
         )
         await run(payPaymentWithSwitchioCard({ paymentId, accountId }))
         await run.orThrow(markPaymentPaidCard({ paymentId, accountId }))
-        await run.orThrow(
-          correctCardPaymentToCash({ paymentId, deviceId: null })
-        )
+        await run.orThrow(correctPaymentToCash({ paymentId, deviceId: null }))
 
         await expect(
           run(resolveSwitchioCardPayment({ paymentId, deviceId }))
@@ -5591,7 +5645,7 @@ describe("payment actions", () => {
       test("confirming the same card by hand once more after it records nothing", async () => {
         await using ctx = await setUpConfirmed()
         const { evolu, run, accountId, paymentId, deviceId } = ctx
-        await run.orThrow(correctCardPaymentToCash({ paymentId, deviceId }))
+        await run.orThrow(correctPaymentToCash({ paymentId, deviceId }))
 
         await expect(
           run(markPaymentPaidCard({ paymentId, accountId, deviceId }))

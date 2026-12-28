@@ -2,7 +2,11 @@ import { createIdFromString } from "@evolu/common"
 import { describe, expect, test } from "vitest"
 import type { AccountTransactionId } from "../account-transaction/account-transaction-types.ts"
 import type { ReconciliationClaimId } from "../reconciliation-claim/reconciliation-claim-types.ts"
-import { NonNegativeInteger, TimestampMs } from "../shared/schema.ts"
+import {
+  NonEmptyString255,
+  NonNegativeInteger,
+  TimestampMs,
+} from "../shared/schema.ts"
 import { cashCorrectionOf } from "./payment-cash-correction-utils.ts"
 
 type Input = Parameters<typeof cashCorrectionOf>[0]
@@ -17,7 +21,11 @@ const claim: Input["reconciliations"][number] = {
   ) as AccountTransactionId,
   transactionKind: "cardSwitchio",
   transactionAmount: NonNegativeInteger(12_000),
+  bankReference: null,
 }
+
+/** The same payment, confirmed by hand as paid by a bank transfer. */
+const transferClaim = { ...claim, transactionKind: "iban" } as const
 
 const payment: Input["payment"] = {
   amount: NonNegativeInteger(12_000),
@@ -46,11 +54,26 @@ describe("cashCorrectionOf", () => {
     const correction = {
       claimId: claim.id,
       accountTransactionId: claim.accountTransactionId,
+      fromKind: "cardSwitchio",
     }
     expect(cashCorrectionOf(correctable)).toEqual(correction)
     expect(cashCorrectionOf({ ...correctable, card: undefined })).toEqual(
       correction
     )
+  })
+
+  test("names a bank transfer confirmed by hand (payment/0046)", () => {
+    expect(
+      cashCorrectionOf({
+        ...correctable,
+        reconciliations: [transferClaim],
+        card: undefined,
+      })
+    ).toEqual({
+      claimId: claim.id,
+      accountTransactionId: claim.accountTransactionId,
+      fromKind: "iban",
+    })
   })
 
   test.each<{ readonly name: string; readonly change: Partial<Input> }>([
@@ -64,8 +87,16 @@ describe("cashCorrectionOf", () => {
       change: { reconciliations: [{ ...claim, source: "auto" }] },
     },
     {
-      name: "paid by transfer",
-      change: { reconciliations: [{ ...claim, transactionKind: "iban" }] },
+      name: "paid by a transfer the bank listed",
+      change: {
+        reconciliations: [
+          { ...transferClaim, bankReference: NonEmptyString255("E-1") },
+        ],
+      },
+    },
+    {
+      name: "paid in bitcoin",
+      change: { reconciliations: [{ ...claim, transactionKind: "spark" }] },
     },
     {
       name: "paid in part",

@@ -7,6 +7,8 @@ import {
   billStatusLabelKey,
   paymentMethodLabelKey,
 } from "@payky/app-shared/activity-labels"
+import type { TranslationKey } from "@payky/app-shared/i18n/resources"
+import type { CashCorrectableKind } from "@payky/core/modules/account-transaction/account-transaction-types"
 import { billByIdQuery } from "@payky/core/modules/bill/bill-queries"
 import type { BillId } from "@payky/core/modules/bill/bill-types"
 import { eetSalesByPaymentIdQuery } from "@payky/core/modules/eet/eet-queries"
@@ -15,6 +17,7 @@ import {
   paymentQerkoTerminalByIdQuery,
 } from "@payky/core/modules/payment/payment-queries"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
+import { cashCorrectedKind } from "@payky/core/modules/reconciliation-claim/reconciliation-claim-utils"
 import { Integer } from "@payky/core/modules/shared/schema"
 import { tablesQuery } from "@payky/core/modules/table/table-queries"
 import CreditCard from "lucide-react-native/icons/credit-card"
@@ -39,6 +42,11 @@ import { useBillStatus } from "../shared/use-bill-state.ts"
 import { BillStatusBadge } from "./bill-status-display.tsx"
 import { DeviceFactValue, FactTile } from "./detail-parts.tsx"
 import { transactionHref } from "./transactions-page.tsx"
+
+const correctedFromKeys = {
+  cardSwitchio: "paymentDetail.facts.correctedFromCard",
+  iban: "paymentDetail.facts.correctedFromTransfer",
+} satisfies Record<CashCorrectableKind, TranslationKey>
 
 /**
  * The payment's facts as one list card: the card it charged, each method
@@ -96,10 +104,10 @@ export function PaymentFacts({
         : t("paymentDetail.facts.variableSymbol", {
             symbol: reconciliation.variableSymbol,
           })
-    const correctedFromCard =
-      kind === "cashRegister" &&
-      reconciliation !== undefined &&
-      reconciliation.correctedToCashAt !== null
+    const correctedFrom =
+      kind === "cashRegister" && reconciliation !== undefined
+        ? cashCorrectedKind(reconciliation)
+        : null
     // The money that settled it opens its movement (navigation/0020) on a
     // device that may open Accounting.
     const transactionId = admin
@@ -118,8 +126,8 @@ export function PaymentFacts({
                 tid: qerkoTerminalTid,
               })
             : t(paymentMethodLabelKey[kind]),
-        value: correctedFromCard
-          ? t("paymentDetail.facts.correctedFromCard")
+        value: correctedFrom
+          ? t(correctedFromKeys[correctedFrom])
           : value === ""
             ? undefined
             : value,

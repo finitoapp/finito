@@ -401,6 +401,7 @@ export const claimsOfPayment = (
         "reconciliationClaim.deviceId",
         "reconciliationClaim.claimedAt",
         "reconciliationClaim.correctedToCashAt",
+        "reconciliationClaim.correctedToCashFromKind",
         "accountTransaction.kind",
         "accountTransaction.amount",
         "accountTransaction.currency",

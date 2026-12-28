@@ -733,8 +733,9 @@ function RefundForm({
               )
             })}
           </RadioGroup>
-          {/* Cash out of the register for a card nobody charged would leave
-              it short, so the correction is named here (payment/0044). */}
+          {/* Cash out of the register for a card nobody charged, or a
+              transfer that never came, would leave it short, so the
+              correction is named here (payment/0044). */}
           {method === "cashRegister" && cashCorrection.canCorrect ? (
             <YStack items="flex-start" gap={4}>
               <FieldDescription>
@@ -754,8 +755,8 @@ function RefundForm({
       </YStack>
       <CashCorrectionDialog
         payment={payment}
-        open={cashCorrection.open}
-        onOpenChange={cashCorrection.onOpenChange}
+        fromKind={cashCorrection.fromKind}
+        onClose={cashCorrection.close}
         onCorrected={backToPayment}
       />
 

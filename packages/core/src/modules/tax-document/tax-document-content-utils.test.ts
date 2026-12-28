@@ -92,7 +92,7 @@ const settledBy = (
     deviceId: null,
     claimedAt: TimestampMs(1_000),
     kind,
-    correctedToCash: false,
+    correctedFrom: null,
     money: brought,
   },
   coveredTransactionIds: [

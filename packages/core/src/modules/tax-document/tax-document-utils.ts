@@ -27,6 +27,7 @@ import type { MethodPolicyChange } from "../method-policy/method-policy-utils.ts
 import type { PaymentRow } from "../payment/payment.ts"
 import { calculatePaymentBaseAmount } from "../payment/payment-tip-utils.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
+import { cashCorrectedKind } from "../reconciliation-claim/reconciliation-claim-utils.ts"
 import type { RefundId } from "../refund/refund-types.ts"
 import { toPaymentCurrencyAmount } from "../shared/claimed-amount.ts"
 import { codeLetter, type NumberingCodeIndex } from "../shared/numbering.ts"
@@ -190,7 +191,7 @@ export const settlementClaimsOf = (
     deviceId: claim.deviceId,
     claimedAt: claim.claimedAt,
     kind: claim.kind,
-    correctedToCash: claim.correctedToCashAt !== null,
+    correctedFrom: cashCorrectedKind(claim),
     money: toPaymentCurrencyAmount({
       accountTransactionId: claim.accountTransactionId,
       amount: claim.amount,
@@ -359,8 +360,9 @@ export interface PaymentDocumentDecision {
   readonly decision: DocumentDecision
   /**
    * The group of the claim that settled it, whose policies decide its
-   * document and its EET sale. A card corrected to cash keeps the card's, so
-   * the correction issues, drops and reports nothing (payment/0044).
+   * document and its EET sale. Money corrected to cash keeps the group it was
+   * confirmed in, so the correction issues, drops and reports nothing
+   * (payment/0044).
    */
   readonly group: MethodGroup
   readonly correctedToCash: boolean
@@ -382,8 +384,8 @@ const decideDocument = (
     settlement.type === "settled"
       ? settlement.settledAt
       : settlement.firstPaidAt
-  const { kind, correctedToCash } = settlement.claim
-  const group = correctedToCash ? "card" : methodGroupOfKind[kind]
+  const { kind, correctedFrom } = settlement.claim
+  const group = methodGroupOfKind[correctedFrom ?? kind]
   return {
     // A sale EET holds was reported on a decision to issue, which neither a
     // later claim (another group, a later settlement) nor an answer undoes
@@ -397,7 +399,7 @@ const decideDocument = (
           issue: input?.issue,
         }),
     group,
-    correctedToCash,
+    correctedToCash: correctedFrom !== null,
     asksNextTime: asksNextTime(documentPolicies, group),
     owner: documentOwner(payment, settlement, input),
     paidAt,

@@ -760,12 +760,16 @@ export const enPayment = {
   "paymentDetail.cashCorrection.title": "Correct the payment to cash?",
   "paymentDetail.cashCorrection.warning.title":
     "Only corrects the records for accounting",
-  "paymentDetail.cashCorrection.warning.description":
+  "paymentDetail.cashCorrection.warning.card":
     "No money moves. If the terminal really charged the card, you cannot return that money here. Return it on the terminal.",
-  "paymentDetail.cashCorrection.moves":
+  "paymentDetail.cashCorrection.warning.transfer":
+    "No money moves. First check in the bank that the transfer really has not come. It can still come later, and then you return it to the customer.",
+  "paymentDetail.cashCorrection.moves.card":
     "{amount} is added to the cash in the register and taken off card payments.",
+  "paymentDetail.cashCorrection.moves.transfer":
+    "{amount} is added to the cash in the register and taken off bank transfers.",
   "paymentDetail.cashCorrection.documentIssued":
-    "The document does not change and still says it was paid by card. The export for the accountant says cash.",
+    "The document does not change and keeps the original way of payment. The export for the accountant says cash.",
   "paymentDetail.cashCorrection.documentNotYet":
     "The document is still to be issued and will say cash.",
   "paymentDetail.cashCorrection.documentNone":
@@ -783,6 +787,7 @@ export const enPayment = {
   "paymentDetail.cashCorrection.error.noCashRegister":
     "Turn on cash payments first.",
   "paymentDetail.facts.correctedFromCard": "corrected from card",
+  "paymentDetail.facts.correctedFromTransfer": "corrected from a transfer",
   "paymentDetail.history.correctedToCash": "Corrected to cash",
   "paymentDetail.history.correctedToCash.note":
     "Only the record was corrected, no money moved.",

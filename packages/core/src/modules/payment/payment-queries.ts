@@ -731,6 +731,7 @@ export const paymentReconciliationsQuery = cacheQuery((paymentId: PaymentId) =>
         "reconciliationClaim.accountTransactionId",
         "reconciliationClaim.correctedToCashAt",
         "reconciliationClaim.correctedToCashDeviceId",
+        "reconciliationClaim.correctedToCashFromKind",
         "accountTransaction.accountId",
         "accountTransaction.kind as transactionKind",
         "accountTransaction.amount as transactionAmount",

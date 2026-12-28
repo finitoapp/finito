@@ -129,10 +129,10 @@ const cashCorrectionDocumentKeys = {
 } as const satisfies Record<PaymentDocumentsView["type"], TranslationKey | null>
 
 /**
- * What staff are told about the document and EET before they correct a card
+ * What staff are told about the document and EET before they correct a
  * payment to cash (payment/0044): the correction touches neither. A payment
- * that would be reported as cash and is not as a card is theirs to report,
- * in its detail (`documentQuestionOf`).
+ * that would be reported as cash and is not as it was confirmed is theirs to
+ * report, in its detail (`documentQuestionOf`).
  */
 export const cashCorrectionNoticeKeys = ({
   view,

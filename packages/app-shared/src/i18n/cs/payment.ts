@@ -742,12 +742,16 @@ export const csPayment = {
   "paymentDetail.cashCorrection.title": "Opravit platbu na hotově?",
   "paymentDetail.cashCorrection.warning.title":
     "Slouží jen k opravě podkladů pro účetnictví",
-  "paymentDetail.cashCorrection.warning.description":
+  "paymentDetail.cashCorrection.warning.card":
     "Žádné peníze se nepřesunou. Pokud terminál peníze z karty opravdu strhl, tady je nevrátíte. Vraťte je na terminálu.",
-  "paymentDetail.cashCorrection.moves":
+  "paymentDetail.cashCorrection.warning.transfer":
+    "Žádné peníze se nepřesunou. Nejdřív se podívejte do banky, jestli převod opravdu nepřišel. Může dorazit i později, pak ho zákazníkovi vraťte.",
+  "paymentDetail.cashCorrection.moves.card":
     "{amount} se přičte k hotovosti v pokladně a odečte z plateb kartou.",
+  "paymentDetail.cashCorrection.moves.transfer":
+    "{amount} se přičte k hotovosti v pokladně a odečte z plateb převodem.",
   "paymentDetail.cashCorrection.documentIssued":
-    "Doklad se nezmění, zůstane na něm „kartou“. V exportu pro účetní bude „hotově“.",
+    "Doklad se nezmění, zůstane na něm původní způsob platby. V exportu pro účetní bude „hotově“.",
   "paymentDetail.cashCorrection.documentNotYet":
     "Doklad se teprve vystaví, už s „hotově“.",
   "paymentDetail.cashCorrection.documentNone":
@@ -765,6 +769,7 @@ export const csPayment = {
   "paymentDetail.cashCorrection.error.noCashRegister":
     "Nejdřív zapněte platby v hotovosti.",
   "paymentDetail.facts.correctedFromCard": "opraveno z karty",
+  "paymentDetail.facts.correctedFromTransfer": "opraveno z převodu",
   "paymentDetail.history.correctedToCash": "Opraveno na hotově",
   "paymentDetail.history.correctedToCash.note":
     "Jen oprava evidence, peníze se nepřesunuly.",

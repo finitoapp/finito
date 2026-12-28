@@ -26,7 +26,7 @@ const claim = (
   deviceId: till,
   claimedAt: TimestampMs(claimedAt),
   kind: "cashRegister",
-  correctedToCash: false,
+  correctedFrom: null,
   money,
   ...overrides,
 })

@@ -10,12 +10,18 @@ import { createQuery } from "../../evolu/schema.ts"
 import { createTestDateDep } from "../../testing/date-dep.ts"
 import { createEvoluTest } from "../../testing/evolu.ts"
 import { evoluTestDeps } from "../../testing/evolu-deps.ts"
-import { saveFiatBankAccount } from "../account/account-actions.ts"
+import {
+  saveCashRegisterAccount,
+  saveFiatBankAccount,
+} from "../account/account-actions.ts"
 import type { AccountId } from "../account/account-types.ts"
 import {
   acknowledgePaymentExcessSettlement,
+  correctPaymentToCash,
   createPayment,
+  markPaymentPaidIban,
 } from "../payment/payment-actions.ts"
+import { paymentReconciliationsQuery } from "../payment/payment-queries.ts"
 import { recordBankTransactions } from "../reconciliation-claim/bank-sync-actions.ts"
 import {
   DateStringSchema,
@@ -571,6 +577,38 @@ describe("syncMonetaTransactions", () => {
     await expect(
       context.run(acknowledgePaymentExcessSettlement(paymentId))
     ).resolves.toMatchObject({ ok: true })
+  })
+
+  test("a transfer that comes after its payment was corrected to cash claims it as overpaid (payment/0046)", async () => {
+    let listed: ReturnType<typeof transaction>[] = []
+    await using context = await setUp(fakeBank(() => listed).fetch)
+    const { run, accountId } = context
+    await run.orThrow(connectMonetaPlugin({ accountId, iban, token }))
+    await run.ok(saveCashRegisterAccount({ enabled: true, currency: "CZK" }))
+    // Whole crowns: cash would round the default amount.
+    const paymentId = await createIbanPayment(context, 20_000)
+    await run.orThrow(markPaymentPaidIban({ paymentId, accountId }))
+    await run.orThrow(correctPaymentToCash({ paymentId, deviceId: null }))
+
+    listed = [transaction({ amount: { value: "200,00", currency: "CZK" } })]
+    await expect(run(syncMonetaTransactions(range))).resolves.toMatchObject({
+      ok: true,
+      value: { recordedCount: 1, claimedPaymentIds: [paymentId] },
+    })
+    const received = await context.evolu.loadQuery(
+      paymentReconciliationsQuery(paymentId)
+    )
+    expect(
+      received
+        .map(({ transactionKind, transactionAmount }) => [
+          transactionKind,
+          transactionAmount,
+        ])
+        .sort()
+    ).toEqual([
+      ["cashRegister", 20_000],
+      ["iban", 20_000],
+    ])
   })
 
   test("two transfers recorded before their payment existed both claim it", async () => {

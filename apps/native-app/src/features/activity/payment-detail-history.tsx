@@ -11,6 +11,7 @@ import {
   type paymentReconciliationsQuery,
 } from "@payky/core/modules/payment/payment-queries"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
+import { cashCorrectedKind } from "@payky/core/modules/reconciliation-claim/reconciliation-claim-utils"
 import { parseISO } from "date-fns"
 import type { ReactNode } from "react"
 import { Text, YStack } from "tamagui"
@@ -94,12 +95,11 @@ export function PaymentHistory({
           key: reconciliation.id,
           at: new Date(reconciliation.claimedAt).getTime(),
           title: [
-            // What staff confirmed then, a card, whatever it was corrected to.
+            // What staff confirmed then, whatever it was corrected to.
             t(
               paymentMethodLabelKey[
-                correctedAt === null
-                  ? reconciliation.transactionKind
-                  : "cardSwitchio"
+                cashCorrectedKind(reconciliation) ??
+                  reconciliation.transactionKind
               ]
             ),
             <Badge

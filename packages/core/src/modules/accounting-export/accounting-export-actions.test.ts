@@ -9,6 +9,7 @@ import {
   findOrCreateBusinessActivity,
 } from "../business-activity/business-activity-actions.ts"
 import {
+  confirmTransferByHand,
   correctToCash,
   createEetTestContext,
   createTestPayment,
@@ -110,41 +111,52 @@ describe("loadAccountantExport", () => {
     expect(result.value.content).not.toContain("260605-A-1")
   })
 
-  test("lists a card corrected to cash as cash, though its document still says card (payment/0044)", async () => {
-    await using context = await createEetTestContext()
-    await using device = await createTestDeviceAccountDep()
-    await using run = testCreateRun({
-      ...context.deps,
-      ...device.deviceAccount,
-      deviceId: context.deviceId,
-      evoluOwner: context.deps.evolu.appOwner,
-    })
-    await issueDocuments(run, { vatPayer: false })
-    const corrected = await createTestPayment(context, { amount: 25_000 })
-    await settleByCard(context, corrected)
-    await run.ok(issueTaxDocument(corrected))
-    context.clock.advance(minute)
-    const byCard = await createTestPayment(context, { amount: 6_500 })
-    await settleByCard(context, byCard)
-    await run.ok(issueTaxDocument(byCard))
+  test.each([
+    { name: "card", settle: settleByCard, frozen: "card", said: "kartou" },
+    {
+      name: "bank transfer",
+      settle: confirmTransferByHand,
+      frozen: "transfer",
+      said: "převodem",
+    },
+  ])(
+    "lists a $name corrected to cash as cash, though its document still says $frozen (payment/0044)",
+    async ({ settle, frozen, said }) => {
+      await using context = await createEetTestContext()
+      await using device = await createTestDeviceAccountDep()
+      await using run = testCreateRun({
+        ...context.deps,
+        ...device.deviceAccount,
+        deviceId: context.deviceId,
+        evoluOwner: context.deps.evolu.appOwner,
+      })
+      await issueDocuments(run, { vatPayer: false })
+      const corrected = await createTestPayment(context, { amount: 25_000 })
+      await settle(context, corrected)
+      await run.ok(issueTaxDocument(corrected))
+      context.clock.advance(minute)
+      const byCard = await createTestPayment(context, { amount: 6_500 })
+      await settleByCard(context, byCard)
+      await run.ok(issueTaxDocument(byCard))
 
-    const methods = async () => {
-      const result = await run(
-        loadAccountantExport({ ...june, detail: "records" })
+      const methods = async () => {
+        const result = await run(
+          loadAccountantExport({ ...june, detail: "records" })
+        )
+        if (!result.ok) throw new Error(result.error.type)
+        return table(result.value.content).map((row) => row["Způsob platby"])
+      }
+      await expect(methods()).resolves.toEqual([said, "kartou"])
+
+      await correctToCash(context, corrected)
+
+      await expect(methods()).resolves.toEqual(["hotově", "kartou"])
+      const [document] = await context.deps.evolu.loadQuery(
+        taxDocumentsByPaymentIdQuery(corrected)
       )
-      if (!result.ok) throw new Error(result.error.type)
-      return table(result.value.content).map((row) => row["Způsob platby"])
+      expect(document?.contentJson).toContain(`"paymentMethod":"${frozen}"`)
     }
-    await expect(methods()).resolves.toEqual(["kartou", "kartou"])
-
-    await correctToCash(context, corrected)
-
-    await expect(methods()).resolves.toEqual(["hotově", "kartou"])
-    const [document] = await context.deps.evolu.loadQuery(
-      taxDocumentsByPaymentIdQuery(corrected)
-    )
-    expect(document?.contentJson).toContain('"paymentMethod":"card"')
-  })
+  )
 
   test("splits doklady.csv by business activity only while the switch is on, under the names it has now", async () => {
     await using context = await createEetTestContext()

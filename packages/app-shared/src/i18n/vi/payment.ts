@@ -756,12 +756,16 @@ export const viPayment = {
   "paymentDetail.cashCorrection.title": "Sửa thanh toán thành tiền mặt?",
   "paymentDetail.cashCorrection.warning.title":
     "Chỉ để sửa số liệu cho kế toán",
-  "paymentDetail.cashCorrection.warning.description":
+  "paymentDetail.cashCorrection.warning.card":
     "Không có tiền nào được chuyển. Nếu máy POS đã thực sự trừ tiền thẻ, bạn không thể hoàn tiền tại đây. Hãy hoàn tiền trên máy POS.",
-  "paymentDetail.cashCorrection.moves":
+  "paymentDetail.cashCorrection.warning.transfer":
+    "Không có tiền nào được chuyển. Trước tiên hãy kiểm tra tại ngân hàng xem chuyển khoản có thực sự chưa đến không. Tiền vẫn có thể đến sau, khi đó hãy trả lại cho khách.",
+  "paymentDetail.cashCorrection.moves.card":
     "{amount} được cộng vào tiền mặt trong két và trừ khỏi các thanh toán thẻ.",
+  "paymentDetail.cashCorrection.moves.transfer":
+    "{amount} được cộng vào tiền mặt trong két và trừ khỏi các khoản chuyển khoản.",
   "paymentDetail.cashCorrection.documentIssued":
-    "Chứng từ không thay đổi và vẫn ghi là trả bằng thẻ. Bản xuất cho kế toán sẽ ghi là tiền mặt.",
+    "Chứng từ không thay đổi và vẫn ghi phương thức thanh toán ban đầu. Bản xuất cho kế toán sẽ ghi là tiền mặt.",
   "paymentDetail.cashCorrection.documentNotYet":
     "Chứng từ chưa được phát hành và sẽ ghi là tiền mặt.",
   "paymentDetail.cashCorrection.documentNone":
@@ -780,6 +784,7 @@ export const viPayment = {
   "paymentDetail.cashCorrection.error.noCashRegister":
     "Hãy bật thanh toán tiền mặt trước.",
   "paymentDetail.facts.correctedFromCard": "đã sửa từ thẻ",
+  "paymentDetail.facts.correctedFromTransfer": "đã sửa từ chuyển khoản",
   "paymentDetail.history.correctedToCash": "Đã sửa thành tiền mặt",
   "paymentDetail.history.correctedToCash.note":
     "Chỉ sửa ghi chép, không có tiền nào được chuyển.",

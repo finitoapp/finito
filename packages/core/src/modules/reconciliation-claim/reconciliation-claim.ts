@@ -1,6 +1,9 @@
 import type { IndexesConfig } from "@evolu/common/local-first"
 
-import { AccountTransactionId } from "../account-transaction/account-transaction-types.ts"
+import {
+  AccountTransactionId,
+  CashCorrectableKindSchema,
+} from "../account-transaction/account-transaction-types.ts"
 import { DeviceId } from "../device/device-types.ts"
 import { PaymentId } from "../payment/payment-types.ts"
 import {
@@ -25,12 +28,14 @@ export const reconciliationClaim = {
    */
   taxDocumentId: TaxDocumentId.nullable(),
   /**
-   * When staff corrected a card confirmed by hand to cash (payment/0044),
-   * and on which device. The claimed transaction is then the cash register's;
-   * `deviceId` and `claimedAt` stay the confirmation's.
+   * When staff corrected money confirmed by hand to cash (payment/0044), on
+   * which device, and what they had confirmed (`cashCorrectedKind`). The
+   * claimed transaction is then the cash register's; `deviceId` and
+   * `claimedAt` stay the confirmation's.
    */
   correctedToCashAt: TimestampMsSchema.nullable(),
   correctedToCashDeviceId: DeviceId.nullable(),
+  correctedToCashFromKind: CashCorrectableKindSchema.nullable(),
 } as const
 
 export const reconciliationClaimIndexes = ((create) => [
