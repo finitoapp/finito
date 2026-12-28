@@ -20,6 +20,20 @@ test("an installed PWA is as tall as the screen, not 100% plus the top inset", (
   expect(indexHtml).toContain('classList.add("standalone")')
 })
 
+test("the PWA's page never zooms", () => {
+  const viewport = /<meta\s+name="viewport"\s+content="([^"]*)"/.exec(
+    indexHtml
+  )?.[1]
+  // iOS zooms onto a focused field under 16px without `maximum-scale`.
+  expect(viewport).toContain("maximum-scale=1,")
+  expect(viewport).toContain("user-scalable=no")
+})
+
+test("nothing laid out past the PWA's page can scroll the document", () => {
+  // Not `hidden`, which a focused field still scrolls.
+  expect(indexHtml).toMatch(/#root \{[^}]*overflow: clip;/)
+})
+
 test("reads the insets a probe padded by env() computes to", () => {
   expect(
     insetsFromPadding({
