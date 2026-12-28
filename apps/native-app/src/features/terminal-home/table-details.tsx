@@ -292,7 +292,6 @@ function BillPreview({
               <Text
                 flex={1}
                 minW={0}
-                numberOfLines={1}
                 fontSize={fontSize.sm}
                 lineHeight={fontSize.sm}
               >

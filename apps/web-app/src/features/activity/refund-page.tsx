@@ -798,7 +798,7 @@ function RefundItemRow({
   return (
     <div className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2">
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">{name}</p>
+        <p className="wrap-break-word text-sm font-medium">{name}</p>
         <p className="text-xs text-muted-foreground">
           {t("refund.dialog.items.available", {
             quantity: lineQuantity(

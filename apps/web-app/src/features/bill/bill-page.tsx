@@ -1471,7 +1471,7 @@ function SummaryRow({
   return (
     <div className="group flex items-center justify-between gap-2 py-1 lg:py-1.5">
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">{summary.name}</p>
+        <p className="wrap-break-word text-sm font-medium">{summary.name}</p>
         {/* A single piece costs what the line total already says. */}
         {summary.quantity === 1 ? null : (
           <p className="text-xs text-muted-foreground tabular-nums">
