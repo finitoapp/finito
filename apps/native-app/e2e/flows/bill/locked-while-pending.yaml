@@ -38,6 +38,22 @@ tags: [bill]
     env:
       ROUTE: bill?billId=${output.billId}
       TEXT: ${output.t["bill.locked"]}
+# On web a link reloads the app: nothing is behind the bill, so back leads home.
+- runFlow:
+    when:
+      platform: Web
+    commands:
+      - runFlow:
+          file: ../../subflows/tap-label.yaml
+          env:
+            LABEL: ${output.t["nav.back"]}
+      - extendedWaitUntil:
+          visible: ${output.t["home.sales.tile.paying"]}
+          timeout: 15000
+      - tapOn: ${output.t["home.sales.tile.paying"]}
+      - extendedWaitUntil:
+          visible: ${output.t["bill.locked"]}
+          timeout: 15000
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:
