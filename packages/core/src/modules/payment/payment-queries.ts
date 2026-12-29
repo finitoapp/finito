@@ -728,6 +728,7 @@ export const paymentReconciliationsQuery = cacheQuery((paymentId: PaymentId) =>
         "reconciliationClaim.id",
         "reconciliationClaim.source",
         "reconciliationClaim.claimedAt",
+        "reconciliationClaim.deviceId",
         "reconciliationClaim.accountTransactionId",
         "reconciliationClaim.correctedToCashAt",
         "reconciliationClaim.correctedToCashDeviceId",
@@ -766,6 +767,8 @@ export const paymentReconciliationsQuery = cacheQuery((paymentId: PaymentId) =>
       // would serve the order by walking every claim of the account.
       .orderBy(kyselySql`+"reconciliationClaim"."claimedAt"`, "desc")
       .$narrowType<{
+        // Joined on.
+        accountTransactionId: KyselyNotNull
         source: KyselyNotNull
         claimedAt: KyselyNotNull
         transactionKind: KyselyNotNull

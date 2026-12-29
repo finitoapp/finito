@@ -317,6 +317,15 @@ export const enPayment = {
   "paymentDetail.excessCollision.description":
     "This payment was settled more than once — likely two offline devices each confirmed a different payment method for it. Resolve the collision below.",
   "paymentDetail.excessCollision.title": "Paid more than once",
+  "paymentDetail.repeatedTransfer.description":
+    "Staff confirmed the transfer by hand and the bank lists the same one. If the customer paid only once, mark it as the same transfer.",
+  "paymentDetail.repeatedTransfer.merge": "It's the same transfer",
+  "paymentDetail.repeatedTransfer.confirm.title": "Is it the same transfer?",
+  "paymentDetail.repeatedTransfer.confirm.description":
+    "The bank's record replaces the confirmation by hand and the payment counts once. First check with the bank that the customer didn't send two transfers. This can't be undone.",
+  "paymentDetail.repeatedTransfer.confirm.refundedDescription":
+    "The bank's record replaces the confirmation by hand and the payment counts once. The refund you recorded then counts against the goods, not the excess, and may bring a corrective document and an EET reversal. Go on only if the bank shows a single transfer. This can't be undone.",
+  "paymentDetail.repeatedTransfer.confirm.cancel": "Back",
   "paymentDetail.invalidId": "Invalid payment id.",
   "paymentDetail.notFound": "Payment was not found.",
   "paymentDetail.paymentMethod.card": "Payment card",

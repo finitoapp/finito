@@ -65,7 +65,6 @@ export const cashCorrectionOf = ({
   if (
     claim === undefined ||
     others.length > 0 ||
-    claim.accountTransactionId === null ||
     claim.source !== "manual" ||
     !fromKind.success ||
     claim.bankReference !== null ||

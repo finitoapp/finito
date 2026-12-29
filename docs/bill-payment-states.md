@@ -195,7 +195,13 @@ staff corrected the payment's card to cash is such a second transaction too
 (payment/0044), and so is a bank transfer that comes after its payment was
 corrected to cash (payment/0046).
 
-Either way, [Bill payment coverage](#bill-payment-coverage) sums the
+A transfer staff confirmed by hand and the bank then lists is one transfer:
+the sync puts the bank's claim in the place of staff's
+(`replaceConfirmedTransfer`, payment/0047). Where two devices made the two
+claims without seeing each other, or an older version did, the payment stays
+over-claimed until staff say so on its detail (`mergeRepeatedTransfer`).
+
+For the rest, [Bill payment coverage](#bill-payment-coverage) sums the
 *distinct claimed transactions*' real amounts (deduplicated by transaction
 id, not payment id), so a payment claimed for more than its own `amount`
 correctly shows up as extra money rather than being silently capped at the

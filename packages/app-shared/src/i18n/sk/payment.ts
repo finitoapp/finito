@@ -316,6 +316,15 @@ export const skPayment = {
   "paymentDetail.excessCollision.description":
     "Táto platba bola vysporiadaná viackrát — pravdepodobne dve offline zariadenia nezávisle potvrdili iný spôsob úhrady. Vyriešte kolíziu nižšie.",
   "paymentDetail.excessCollision.title": "Zaplatené viackrát",
+  "paymentDetail.repeatedTransfer.description":
+    "Prevod potvrdila obsluha ručne a rovnaký prevod je aj vo výpise z banky. Ak zákazník zaplatil iba raz, potvrďte, že ide o ten istý prevod.",
+  "paymentDetail.repeatedTransfer.merge": "Je to ten istý prevod",
+  "paymentDetail.repeatedTransfer.confirm.title": "Je to ten istý prevod?",
+  "paymentDetail.repeatedTransfer.confirm.description":
+    "Namiesto ručného potvrdenia zostane záznam z banky a platba sa bude počítať raz. Najprv v banke overte, že zákazník neposlal dva prevody. Tento krok sa nedá vziať späť.",
+  "paymentDetail.repeatedTransfer.confirm.refundedDescription":
+    "Namiesto ručného potvrdenia zostane záznam z banky a platba sa bude počítať raz. Zaznamenané vrátenie sa potom odpočíta od tovaru, nie od preplatku, a môže k nemu vzniknúť opravný doklad a storno v EET. Pokračujte, len ak je v banke jediný prevod. Tento krok sa nedá vziať späť.",
+  "paymentDetail.repeatedTransfer.confirm.cancel": "Späť",
   "paymentDetail.invalidId": "Neplatné ID platby.",
   "paymentDetail.notFound": "Platba sa nenašla.",
   "paymentDetail.paymentMethod.card": "Platobnou kartou",

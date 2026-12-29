@@ -614,6 +614,35 @@ describe("syncMonetaTransactions", () => {
     ])
   })
 
+  test("a transfer staff confirmed by hand is replaced when the sync lists it, and a second one overpays (payment/0047)", async () => {
+    let listed: ReturnType<typeof transaction>[] = []
+    await using context = await setUp(fakeBank(() => listed).fetch)
+    const { run, deps, evolu, accountId } = context
+    await run.orThrow(connectMonetaPlugin({ accountId, iban, token }))
+    const paymentId = await createIbanPayment(context)
+    await run.orThrow(markPaymentPaidIban({ paymentId, accountId }))
+    const received = () =>
+      evolu.loadQuery(paymentReconciliationsQuery(paymentId))
+    const [confirmed] = await received()
+
+    deps.advance(60_000)
+    listed = [transaction({ entryReference: "E-1" })]
+    await run.orThrow(syncMonetaTransactions(range))
+    await run.orThrow(syncMonetaTransactions(range))
+    const replaced = await received()
+    expect(replaced).toMatchObject([
+      { source: "auto", bankReference: "E-1", claimedAt: confirmed?.claimedAt },
+    ])
+
+    deps.advance(60_000)
+    listed = [...listed, transaction({ entryReference: "E-2" })]
+    await run.orThrow(syncMonetaTransactions(range))
+    expect((await received()).map((row) => row.bankReference).sort()).toEqual([
+      "E-1",
+      "E-2",
+    ])
+  })
+
   test("two transfers recorded before their payment existed both claim it", async () => {
     await using context = await setUp(
       fakeBank(() => [

@@ -12,6 +12,7 @@ import {
 import type { ExpressionBuilder, SqlBool } from "kysely"
 
 import { type AppDb, createQuery } from "../../evolu/schema.ts"
+import type { AccountTransactionId } from "../account-transaction/account-transaction-types.ts"
 import { settingsQuery } from "../app-settings/app-settings-queries.ts"
 import { settingsId } from "../app-settings/app-settings-utils.ts"
 import { establishmentQuery } from "../establishment/establishment-queries.ts"
@@ -365,6 +366,17 @@ export const taxDocumentNumberSeriesQuery = createQuery((db) =>
     .where("isDeleted", "is not", sqliteTrue)
 )
 
+/**
+ * The transaction that documents and EET name a claim's money by: the one
+ * staff confirmed by hand, when the bank's record replaced it (payment/0047).
+ */
+export const documentedTransactionIdSql = kyselySql<AccountTransactionId | null>`coalesce((
+    select "replaced"."accountTransactionId" from "reconciliationClaim" as "replaced"
+    where "replaced"."paymentId" = "reconciliationClaim"."paymentId"
+      and "replaced"."replacedByAccountTransactionId" = "reconciliationClaim"."accountTransactionId"
+    limit 1
+  ), "reconciliationClaim"."accountTransactionId")`
+
 /** A payment's active claims, for `settlementClaimsOf`; EET reads them too (eet/0019). */
 export const claimsOfPayment = (
   expression: ExpressionBuilder<AppDb, "payment">
@@ -397,7 +409,8 @@ export const claimsOfPayment = (
           .on("paymentLightningAddress.isDeleted", "is not", sqliteTrue)
       )
       .select([
-        "reconciliationClaim.accountTransactionId",
+        documentedTransactionIdSql.as("accountTransactionId"),
+        "reconciliationClaim.accountTransactionId as recordedTransactionId",
         "reconciliationClaim.deviceId",
         "reconciliationClaim.claimedAt",
         "reconciliationClaim.correctedToCashAt",
@@ -424,6 +437,7 @@ export const claimsOfPayment = (
       .orderBy("reconciliationClaim.id")
       .$narrowType<{
         accountTransactionId: KyselyNotNull
+        recordedTransactionId: KyselyNotNull
         claimedAt: KyselyNotNull
         kind: KyselyNotNull
         amount: KyselyNotNull

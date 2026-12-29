@@ -109,6 +109,7 @@ export const sampleDocument = ({
     covered: {
       claim: {
         accountTransactionId: sampleTransactionId,
+        recordedTransactionId: sampleTransactionId,
         deviceId: null,
         claimedAt: TimestampMs(issuedAt.getTime()),
         kind: "cardSwitchio",

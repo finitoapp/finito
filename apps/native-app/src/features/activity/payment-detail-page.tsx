@@ -17,10 +17,12 @@ import {
 import { PaymentId } from "@payky/core/modules/payment/payment-types"
 import { paymentNumberByPaymentIdQuery } from "@payky/core/modules/payment-number/payment-number-queries"
 import { formatPaymentNumber } from "@payky/core/modules/payment-number/payment-number-utils"
+import { repeatedTransferOf } from "@payky/core/modules/reconciliation-claim/reconciliation-claim-utils"
 import type { NonNegativeInteger } from "@payky/core/modules/shared/schema"
 import type { IssuedDocument } from "@payky/core/modules/tax-document/tax-document-utils"
 import { router, useLocalSearchParams } from "expo-router"
 import Banknote from "lucide-react-native/icons/banknote"
+import Merge from "lucide-react-native/icons/merge"
 import Printer from "lucide-react-native/icons/printer"
 import Trash2 from "lucide-react-native/icons/trash-2"
 import Undo2 from "lucide-react-native/icons/undo-2"
@@ -175,6 +177,7 @@ function PaymentDetail({ paymentId }: { readonly paymentId: PaymentId }) {
     receivedTipAmount,
     paymentMethodKinds,
   } = state
+  const isTransferRepeated = repeatedTransferOf(reconciliations) !== null
 
   const footer =
     status === "pending" ? (
@@ -216,6 +219,12 @@ function PaymentDetail({ paymentId }: { readonly paymentId: PaymentId }) {
           onCorrectToCash={
             cashCorrection.canCorrect
               ? () => void cashCorrection.start()
+              : undefined
+          }
+          onMergeTransfer={
+            // The alert offers it until the excess is marked as resolved.
+            isTransferRepeated && !hasExcessSettlementCollision
+              ? () => void collision.mergeTransfer()
               : undefined
           }
         />
@@ -260,10 +269,22 @@ function PaymentDetail({ paymentId }: { readonly paymentId: PaymentId }) {
         {hasExcessSettlementCollision ? (
           <CollisionAlert
             title={t("paymentDetail.excessCollision.title")}
-            description={t("paymentDetail.excessCollision.description")}
+            description={t(
+              isTransferRepeated
+                ? "paymentDetail.repeatedTransfer.description"
+                : "paymentDetail.excessCollision.description"
+            )}
           >
+            {isTransferRepeated ? (
+              <Button
+                size="lg"
+                label={t("paymentDetail.repeatedTransfer.merge")}
+                onPress={() => void collision.mergeTransfer()}
+              />
+            ) : null}
             <Button
               size="lg"
+              variant={isTransferRepeated ? "outline" : "default"}
               label={t("paymentDetail.excessCollision.acknowledge")}
               pending={collision.excessResolvePending}
               onPress={() => void collision.acknowledgeExcess()}
@@ -429,16 +450,20 @@ function PaymentHero({
 
 /**
  * The header's ⋯ menu: copying the payment's id, correcting a payment
- * confirmed by hand to cash (payment/0044), kept here as it is rare, and
- * deleting the payment while it may be.
+ * confirmed by hand to cash (payment/0044) and saying that its two transfers
+ * are one (payment/0047), kept here as they are rare, and deleting the
+ * payment while it may be.
  */
 function PaymentMenu({
   paymentId,
   onCorrectToCash,
+  onMergeTransfer,
 }: {
   readonly paymentId: PaymentId
   /** Left out for a payment that cannot be corrected. */
   readonly onCorrectToCash?: () => void
+  /** Left out for a payment without a transfer recorded twice. */
+  readonly onMergeTransfer?: () => void
 }) {
   const { t } = useTranslation()
   const { canDelete, remove } = usePaymentDelete(paymentId)
@@ -447,6 +472,11 @@ function PaymentMenu({
       {onCorrectToCash !== undefined ? (
         <DropdownMenuItem icon={Banknote} onPress={onCorrectToCash}>
           {t("paymentDetail.menu.correctToCash")}
+        </DropdownMenuItem>
+      ) : null}
+      {onMergeTransfer !== undefined ? (
+        <DropdownMenuItem icon={Merge} onPress={onMergeTransfer}>
+          {t("paymentDetail.repeatedTransfer.merge")}
         </DropdownMenuItem>
       ) : null}
       {canDelete ? <DropdownMenuSeparator /> : null}

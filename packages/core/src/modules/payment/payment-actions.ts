@@ -1050,6 +1050,21 @@ export const markPaymentPaidIban =
     const paymentResult = await run(loadUncanceledPayment(input.paymentId))
     if (!paymentResult.ok) return paymentResult
 
+    // The sync may claim the payment while staff are confirming it: that is
+    // the transfer they mean, and it is counted already (payment/0047).
+    const claims = await run.deps.evolu.loadQuery(
+      paymentReconciliationsQuery(input.paymentId)
+    )
+    if (
+      claims.some(
+        (claim) =>
+          claim.bankReference !== null &&
+          claim.accountId === input.accountId &&
+          claim.transactionAmount === paymentResult.value.amount
+      )
+    )
+      return ok(input.paymentId)
+
     return await run(
       markPaymentPaid({
         ...input,

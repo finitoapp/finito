@@ -36,6 +36,12 @@ export const reconciliationClaim = {
   correctedToCashAt: TimestampMsSchema.nullable(),
   correctedToCashDeviceId: DeviceId.nullable(),
   correctedToCashFromKind: CashCorrectableKindSchema.nullable(),
+  /**
+   * The bank's record of the transfer this claim confirmed by hand
+   * (payment/0047). The claim is then deleted, its transaction stays, and
+   * documents and EET go on naming the transaction.
+   */
+  replacedByAccountTransactionId: AccountTransactionId.nullable(),
 } as const
 
 export const reconciliationClaimIndexes = ((create) => [
