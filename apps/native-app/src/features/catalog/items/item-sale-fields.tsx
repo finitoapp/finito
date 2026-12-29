@@ -37,7 +37,7 @@ import { ItemFormRow } from "./item-form-layout.tsx"
 
 const unitCodec = optionalIdCodec<NonEmptyString255>()
 
-type SaleSwitch = "customPrice" | "customUnitQuantity"
+type SaleSwitch = "customPrice" | "customUnitQuantity" | "customName"
 
 const switchCopy = {
   customPrice: {
@@ -47,6 +47,10 @@ const switchCopy = {
   customUnitQuantity: {
     label: "catalog.items.form.customUnitQuantity.label",
     description: "catalog.items.form.customUnitQuantity.description",
+  },
+  customName: {
+    label: "catalog.items.form.customName.label",
+    description: "catalog.items.form.customName.description",
   },
 } satisfies Record<
   SaleSwitch,
@@ -127,7 +131,7 @@ function SaleSwitchField({
 /**
  * On a keypad tile's form (payment/0041), Finito only: that the item is a
  * tile, or, once its sale no longer fits one (a fixed price, Custom
- * quantity, a unit, another currency), that it leaves the keypad. It
+ * quantity or name, a unit, another currency), that it leaves the keypad. It
  * stays marked, so undoing the change puts it back in its place.
  */
 export function KeypadTileNote({ eligible }: { readonly eligible: boolean }) {
@@ -196,6 +200,12 @@ export function NewItemSaleFields({
           onChange({ ...sale, customUnitQuantity })
         }
       />
+      <SaleSwitchField
+        field="customName"
+        checked={sale.customName}
+        disabled={disabled}
+        onCheckedChange={(customName) => onChange({ ...sale, customName })}
+      />
     </>
   )
 }
@@ -246,6 +256,7 @@ export function EditItemSaleFields({
       </ItemFormRow>
       <EditSaleSwitch item={item} field="customPrice" onSave={onSave} />
       <EditSaleSwitch item={item} field="customUnitQuantity" onSave={onSave} />
+      <EditSaleSwitch item={item} field="customName" onSave={onSave} />
     </>
   )
 }

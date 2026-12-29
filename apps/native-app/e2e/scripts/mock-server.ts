@@ -10,7 +10,7 @@ import { aresMock } from "./mocks/ares.ts"
 import { assistantMock } from "./mocks/assistant.ts"
 import { businessSiteMock } from "./mocks/business-site.ts"
 import { donationMock } from "./mocks/donation.ts"
-import { eetMock } from "./mocks/eet.ts"
+import { eetMock, longestWaitMs } from "./mocks/eet.ts"
 import { lightningAddressMock } from "./mocks/lightning-address.ts"
 import type { MockHandler } from "./mocks/mock-handler.ts"
 import { nostrRelay } from "./mocks/nostr.ts"
@@ -36,6 +36,7 @@ export function serveMocks(port: number) {
   return Bun.serve({
     hostname: "0.0.0.0",
     port,
+    idleTimeout: longestWaitMs / 1000 + 10,
     // The nostr relay (mocks/nostr.ts) at /nostr.
     websocket: nostrRelay,
     async fetch(request, server) {

@@ -53,8 +53,4 @@ tags: [eet]
 - runFlow:
     file: ../../subflows/eet-mock.yaml
     env:
-      PATH: /__mock/eet/expect?payment=${output.olderId}&count=1&first=false&pokl=${output.pokl}
-- runFlow:
-    file: ../../subflows/eet-mock.yaml
-    env:
-      PATH: /__mock/eet/expect?payment=${output.recentId}&count=0&timeout=0
+      PATH: /__mock/eet/expect?count=1&first=false&pokl=${output.pokl}

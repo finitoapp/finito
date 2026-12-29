@@ -392,7 +392,6 @@ function SplitBillRow({
           fontSize={fontSize.sm}
           lineHeight={fontSize.sm}
           fontWeight={fontWeight.medium}
-          numberOfLines={1}
         >
           {summary.name}
         </Text>

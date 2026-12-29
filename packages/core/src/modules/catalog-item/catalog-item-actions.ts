@@ -70,6 +70,7 @@ const catalogItemInsertValues = (input: InsertValues<CatalogItem>) =>
     unitQuantity: input.unitQuantity,
     customPrice: input.customPrice,
     customUnitQuantity: input.customUnitQuantity,
+    customName: input.customName,
     sortOrder: input.sortOrder,
     scanCode: input.scanCode,
     taxRateId: input.taxRateId,

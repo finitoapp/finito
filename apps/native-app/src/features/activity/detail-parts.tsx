@@ -314,7 +314,6 @@ export function BillLines({
         >
           <YStack flex={1} minW={0}>
             <Text
-              numberOfLines={1}
               fontSize={fontSize.sm}
               lineHeight={fontSize.sm}
               fontWeight={fontWeight.medium}

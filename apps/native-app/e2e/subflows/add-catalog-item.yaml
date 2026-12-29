@@ -4,8 +4,8 @@
 # the category combobox, or added there when no category has it,
 # catalog/0004: pick-category),
 # TAX_RATE (option text, a regex), DISCOUNT ("true": the menu's "Add a
-# discount", its switch on), UNIT (option text), UNIT_QUANTITY, CUSTOM_PRICE
-# and CUSTOM_QUANTITY ("true" turns the switch on); PRICE "" types none. Ends on the catalog editor. The form starts
+# discount", its switch on), UNIT (option text), UNIT_QUANTITY, CUSTOM_PRICE,
+# CUSTOM_QUANTITY and CUSTOM_NAME ("true" turns the switch on); PRICE "" types none. Ends on the catalog editor. The form starts
 # empty, so it types without clearing (clear-input would read a placeholder
 # as text).
 appId: ${APP_ID}
@@ -91,6 +91,18 @@ appId: ${APP_ID}
           file: tap-id.yaml
           env:
             LABEL: ${output.t["catalog.items.form.customUnitQuantity.label"]}
+- runFlow:
+    when:
+      true: ${typeof CUSTOM_NAME !== "undefined"}
+    commands:
+      - runFlow:
+          file: scroll-to-label.yaml
+          env:
+            LABEL: ${output.t["catalog.items.form.customName.label"]}
+      - runFlow:
+          file: tap-id.yaml
+          env:
+            LABEL: ${output.t["catalog.items.form.customName.label"]}
 - runFlow:
     when:
       true: ${typeof TAX_RATE !== "undefined"}

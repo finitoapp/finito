@@ -58,13 +58,19 @@ test("an installed PWA without an account goes straight to onboarding", async ({
 test("switching the landing page's language moves to that language's page", async ({
   page,
 }) => {
-  // The menu opens once the page has hydrated, and its scripts load
-  // asynchronously, after DOMContentLoaded: wait for the load event.
   await page.goto("/landing/en")
-  await page
-    .getByRole("button", { name: translate("en", "landing.language.label") })
-    .click()
-  await page.getByRole("menuitemradio", { name: "Čeština" }).click()
+  const czech = page.getByRole("menuitemradio", { name: "Čeština" })
+  await test.step("the language menu opens once the page has hydrated", async () => {
+    await expect(async () => {
+      await page
+        .getByRole("button", {
+          name: translate("en", "landing.language.label"),
+        })
+        .click()
+      await expect(czech).toBeVisible({ timeout: 1000 })
+    }).toPass()
+  })
+  await czech.click()
 
   await expect(page).toHaveURL("/landing")
   await expect(

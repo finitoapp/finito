@@ -50,6 +50,7 @@ import {
 import { getFirstOr } from "../shared/result.ts"
 import {
   type Integer,
+  type NonEmptyString255,
   NonNegativeInteger,
   PositiveInteger,
   PositiveNumber,
@@ -470,6 +471,7 @@ export const addCatalogItemToBill =
       readonly expectedDiscount: boolean | null
       readonly fallbackTaxRateId?: TaxRateId | null
       readonly typedUnitAmount?: Integer
+      readonly typedName?: NonEmptyString255
     }
   ): Task<
     AddedCatalogItem,
@@ -527,6 +529,7 @@ export const addCatalogItemToBill =
 
     const snapshot = createCatalogItemSnapshot({
       ...catalogItem,
+      name: input.typedName ?? catalogItem.name,
       unitAmount,
       taxRateId:
         catalogItem.taxRateId ??

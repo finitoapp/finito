@@ -37,4 +37,4 @@ tags: [activity]
       ROUTE: activity
       TEXT: ${output.t["activity.title"]}
 - assertNotVisible: ${output.t["paymentDetail.collision.title"]}
-- assertVisible: ${output.t["payment.status.paid"]}
+- assertVisible: ${output.t["activity.sales.keypad"]}

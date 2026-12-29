@@ -45,6 +45,7 @@ const tile = (
   unit: null,
   customPrice: sqliteTrue,
   customUnitQuantity: null,
+  customName: null,
   taxRateId: reduced,
   currency: "CZK",
   keypadSortOrder: NonNegativeInteger(0),
@@ -74,6 +75,12 @@ describe("isKeypadTileEligible", () => {
     {
       case: "Custom quantity on",
       item: { customUnitQuantity: sqliteTrue },
+      asks: true,
+      eligible: false,
+    },
+    {
+      case: "Custom name on",
+      item: { customName: sqliteTrue },
       asks: true,
       eligible: false,
     },

@@ -10,6 +10,7 @@ import type { TaxRateId } from "../tax-rate/tax-rate-types.ts"
 import type { CatalogItemRow } from "./catalog-item.ts"
 import type { CatalogItemId } from "./catalog-item-types.ts"
 import {
+  asksForName,
   asksForPrice,
   asksForQuantity,
   getStaffDisplayName,
@@ -75,6 +76,7 @@ export type KeypadTileItem = Pick<
   | "unit"
   | "customPrice"
   | "customUnitQuantity"
+  | "customName"
   | "taxRateId"
   | "currency"
   | "keypadSortOrder"
@@ -100,6 +102,7 @@ export const isKeypadTileEligible = (
   item.currency === currency &&
   asksForPrice(item) &&
   !asksForQuantity(item) &&
+  !asksForName(item) &&
   !isDiscountPrice(item.unitAmount) &&
   item.unit === null &&
   (!asksForVatRates || item.taxRateId !== null)

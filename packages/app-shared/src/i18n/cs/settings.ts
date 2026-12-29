@@ -1112,6 +1112,9 @@ export const csSettings = {
   "catalog.items.form.category.none": "Bez kategorie",
   "catalog.items.form.currency.label": "Měna",
   "catalog.items.form.done": "Hotovo",
+  "catalog.items.form.customName.description":
+    "Pokladna při každém prodeji nabídne název k úpravě.",
+  "catalog.items.form.customName.label": "Vlastní název",
   "catalog.items.form.customPrice.description":
     "Pokladna se při každém prodeji zeptá na cenu za jednotku.",
   "catalog.items.form.customPrice.label": "Vlastní cena",

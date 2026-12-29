@@ -993,7 +993,6 @@ function RefundItemRow({
           fontSize={fontSize.sm}
           lineHeight={fontSize.sm}
           fontWeight={fontWeight.medium}
-          numberOfLines={1}
         >
           {name}
         </Text>

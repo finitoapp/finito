@@ -6,6 +6,7 @@ import {
   discountAmount,
   invertLine,
 } from "@payky/app-shared/cart-lines"
+import type { Sale } from "@payky/app-shared/sale-question"
 import { askTaxRateAtom } from "@payky/app-shared/tax-rate-prompt"
 import {
   type AddBillLineError,
@@ -287,8 +288,11 @@ export function useCartBill({
    */
   const addQuantity = (
     catalogItem: CatalogItemRow,
-    quantity: PositiveNumber,
-    typedUnitAmount?: Integer
+    {
+      quantity,
+      typedName,
+      typedUnitAmount,
+    }: Pick<Sale, "quantity"> & Partial<Sale>
   ) =>
     runQueued(async () => {
       const unitAmount = typedUnitAmount ?? catalogItem.unitAmount ?? Integer(0)
@@ -322,6 +326,7 @@ export function useCartBill({
           expectedDiscount: isDiscountPrice(catalogItem.unitAmount),
           fallbackTaxRateId,
           typedUnitAmount,
+          typedName,
         })
       )
       if (!result.ok) {
@@ -340,7 +345,7 @@ export function useCartBill({
     })
 
   const addTapQuantity = (catalogItem: CatalogItemRow) =>
-    addQuantity(catalogItem, quantityPerTap(catalogItem))
+    addQuantity(catalogItem, { quantity: quantityPerTap(catalogItem) })
 
   /**
    * Appends a line that repeats `summary` or takes part or all of it off:

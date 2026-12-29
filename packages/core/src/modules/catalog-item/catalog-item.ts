@@ -30,6 +30,7 @@ export const catalogItem = {
   unitQuantity: PositiveNumberSchema.nullable(),
   customPrice: SqliteTrueSchema.nullable(),
   customUnitQuantity: SqliteTrueSchema.nullable(),
+  customName: SqliteTrueSchema.nullable(),
   sortOrder: NonNegativeIntegerSchema,
   scanCode: NonEmptyString255Schema.nullable(),
   /** `null` supports non-VAT-payer tenants and items with no tax assigned yet. */

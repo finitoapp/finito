@@ -4,6 +4,7 @@ import {
   readAnswer,
   type Sale,
   type SaleQuestion,
+  saleDescriptionKey,
 } from "@payky/app-shared/sale-question"
 import { unitLabel } from "@payky/app-shared/unit-labels"
 import {
@@ -88,15 +89,21 @@ function SaleForm({
     <DialogContent>
       <DialogHeader>
         <DialogTitle>{getStaffDisplayName(catalogItem)}</DialogTitle>
-        <DialogDescription>
-          {t(
-            question.asksPrice
-              ? "bill.sale.price.description"
-              : "bill.brick.quantity.description"
-          )}
-        </DialogDescription>
+        <DialogDescription>{t(saleDescriptionKey(question))}</DialogDescription>
       </DialogHeader>
       <FieldGroup>
+        {question.asksName ? (
+          <Field>
+            <FieldLabel>{t("catalog.items.form.name.label")}</FieldLabel>
+            <Input
+              autoComplete="off"
+              autoFocus
+              maxLength={255}
+              value={text.name}
+              onChangeText={(name) => setText({ ...text, name })}
+            />
+          </Field>
+        ) : null}
         {question.asksPrice ? (
           <Field>
             <FieldLabel>
@@ -107,7 +114,7 @@ function SaleForm({
             <Input
               keyboardType="decimal-pad"
               autoComplete="off"
-              autoFocus
+              autoFocus={!question.asksName}
               invalid={priceError !== null}
               value={text.price}
               onChangeText={(price) => setText({ ...text, price })}
@@ -127,7 +134,7 @@ function SaleForm({
                   catalogItem.unit === null ? "number-pad" : "decimal-pad"
                 }
                 autoComplete="off"
-                autoFocus={!question.asksPrice}
+                autoFocus={!question.asksName && !question.asksPrice}
                 invalid={quantityError !== null}
                 value={text.quantity}
                 onChangeText={(quantity) => {

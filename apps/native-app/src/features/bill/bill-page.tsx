@@ -1521,8 +1521,8 @@ function BillCart({
       <SaleDialog
         question={saleAsked}
         onClose={() => setSaleAsked(null)}
-        onSell={({ catalogItem }, { quantity, typedUnitAmount }) =>
-          void cart.addQuantity(catalogItem, quantity, typedUnitAmount)
+        onSell={({ catalogItem }, sale) =>
+          void cart.addQuantity(catalogItem, sale)
         }
       />
       <AssignTableDialog
@@ -1616,7 +1616,6 @@ function SummaryRow({
           fontSize={fontSize.sm}
           lineHeight={fontSize.sm}
           fontWeight={fontWeight.medium}
-          numberOfLines={1}
         >
           {summary.name}
         </Text>

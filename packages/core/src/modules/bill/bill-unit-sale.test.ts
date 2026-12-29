@@ -83,6 +83,17 @@ const setUp = async () => {
           typedUnitAmount: price === undefined ? undefined : Integer(price),
         })
       ),
+    sellAs: (catalogItemId: CatalogItemId, name: string) =>
+      run.orThrow(
+        addCatalogItemToBill({
+          billId,
+          deviceId: null,
+          catalogItemId,
+          quantity: PositiveNumber(1),
+          expectedDiscount: null,
+          typedName: NonEmptyString255(name),
+        })
+      ),
     lines,
     plus: async () =>
       run.orThrow(
@@ -199,6 +210,40 @@ describe("a price typed at the sale", () => {
       { quantity: 1, totalAmount: -8_000 },
     ])
   }, 15_000)
+})
+
+describe("a name typed at the sale", () => {
+  const repair = "Oprava vozidla dle zakázkového listu č."
+
+  test("is what the line is sold as, and the item keeps its own", async () => {
+    await using till = await setUp()
+    const id = await till.item(repair, { unitAmount: Integer(250_000) })
+
+    await till.sellAs(id, `${repair} 2026-0123`)
+    await till.sell(id, 1)
+
+    await expect(till.lines()).resolves.toMatchObject([
+      { name: `${repair} 2026-0123`, totalAmount: 250_000 },
+      { name: repair, totalAmount: 250_000 },
+    ])
+    await expect(
+      till.evolu.loadQuery(catalogItemByIdQuery(id))
+    ).resolves.toMatchObject([{ name: repair }])
+  })
+
+  test("makes a line of its own for each name, and one for the same", async () => {
+    await using till = await setUp()
+    const id = await till.item(repair, { unitAmount: Integer(250_000) })
+
+    for (const number of ["123", "124", "123"]) {
+      await till.sellAs(id, `${repair} ${number}`)
+    }
+
+    await expect(till.lines()).resolves.toMatchObject([
+      { name: `${repair} 123`, quantity: 2 },
+      { name: `${repair} 124`, quantity: 1 },
+    ])
+  })
 })
 
 describe("a line's total", () => {
@@ -321,6 +366,18 @@ describe("plus and minus on a line", () => {
       { quantity: 2, totalAmount: 170_000 },
     ])
   }, 15_000)
+
+  test("plus repeats the name typed for it", async () => {
+    await using till = await setUp()
+    const cake = await till.item("Dort", { unitAmount: Integer(60_000) })
+    await till.sellAs(cake, "Dort s nápisem Anna")
+
+    await till.plus()
+
+    await expect(till.lines()).resolves.toMatchObject([
+      { name: "Dort s nápisem Anna", quantity: 2, totalAmount: 120_000 },
+    ])
+  })
 
   test("both move by the item's quantity, minus by the rest when less is left", async () => {
     await using till = await setUp()

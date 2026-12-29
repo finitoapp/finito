@@ -58,6 +58,7 @@ const certificateFile = (eic: string): Promise<Uint8Array> => {
   return created
 }
 
+export const longestWaitMs = 20_000
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 const respond = async (request: Request, responder: FakeEetResponder) => {
@@ -81,9 +82,8 @@ const respond = async (request: Request, responder: FakeEetResponder) => {
 }
 
 /**
- * `GET /__mock/eet/expect?env=production&payment=&count=&amounts=&first=&pokl=&lastNegates=&verification=`:
- * waits (up to `timeout` ms) until the requests of `env` — only those whose
- * `porad_cis` is `payment`, when given, and only sales, or with
+ * `GET /__mock/eet/expect?env=production&count=&amounts=&first=&pokl=&lastNegates=&verification=`:
+ * waits (up to `longestWaitMs`) until the requests of `env` — only sales, or with
  * `verification=true` only verification messages (the EET setup's check
  * sends one before every flow's sales) — match every given condition, then
  * answers 200; 408 with what it saw otherwise. Web's `expect.poll`.
@@ -94,12 +94,9 @@ const expectRequests = async (url: URL): Promise<Response> => {
   const responder =
     query.get("env") === "playground" ? state.playground : state.production
   const matching = () => {
-    const payment = query.get("payment")
     const verification = query.get("verification") === "true"
     const requests = responder.requests.filter(
-      ({ header, data }) =>
-        (header.overeni === "true") === verification &&
-        (payment === null || data.porad_cis === payment)
+      ({ header }) => (header.overeni === "true") === verification
     )
     const count = query.get("count")
     const amounts = query.get("amounts")
@@ -121,7 +118,7 @@ const expectRequests = async (url: URL): Promise<Response> => {
             `-${requests[Number(lastNegates)]?.data.celk_trzba}`),
     }
   }
-  const deadline = Date.now() + Number(query.get("timeout") ?? 20_000)
+  const deadline = Date.now() + longestWaitMs
   while (!matching().ok && Date.now() < deadline) await sleep(250)
   const { requests, ok } = matching()
   return Response.json(
@@ -151,7 +148,7 @@ const control = async (url: URL): Promise<Response> => {
       return await expectRequests(url)
     case "/__mock/eet/unanswered": {
       // Waits, as `expect` does, for a request left hanging.
-      const deadline = Date.now() + 20_000
+      const deadline = Date.now() + longestWaitMs
       while (state.unanswered === 0 && Date.now() < deadline) await sleep(250)
       return Response.json(
         { count: state.unanswered },

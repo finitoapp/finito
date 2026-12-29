@@ -61,11 +61,12 @@ where it is specified; the specification wins over this page.
   item (`unitQuantity`) it is what one tap adds, 1 when empty: 25 for a bag
   of cement priced per kilogram. Not the stock, which the app does not keep.
 - **Custom price** (`customPrice`, Vlastní cena) / **Custom quantity**
-  (`customUnitQuantity`, Vlastní množství) — the switches that make the till
-  ask for the price of one unit or for the quantity before it adds the item
-  (`docs/decisions/catalog/0019`). An item without a price is always asked
-  for one (`docs/decisions/catalog/0020`). Not a **manual amount**, which has
-  no catalog item.
+  (`customUnitQuantity`, Vlastní množství) / **Custom name** (`customName`,
+  Vlastní název) — the switches that make the till ask for the price of one
+  unit, for the quantity or for the name before it adds the item
+  (`docs/decisions/catalog/0019`, `docs/decisions/catalog/0022`). An item
+  without a price is always asked for one (`docs/decisions/catalog/0020`).
+  Not a **manual amount**, which has no catalog item.
 - **Catalog editor** — Finito's Settings › Items (`/settings/items`): the
   catalog as one card of sections, a **category** each, its items as rows
   and a **create row** at its end where the next item's name, price and VAT

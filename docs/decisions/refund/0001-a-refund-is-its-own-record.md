@@ -38,4 +38,4 @@ it.
 - `packages/core/src/modules/refund/refund-actions.test.ts > refundPayment > returns a payment in parts outside Payky without moving any account`
 - `packages/core/src/modules/refund/refund-actions.test.ts > refundPayment > returns a rounded cash payment in full from the cash register`
 - `apps/web-app/e2e/eet.spec.ts > refunds of a paid bill reach EET as negative sales`
-- `apps/web-app/e2e/eet.spec.ts > a payment settled twice reports only its sale, and a refund of the extra money reverses it from that sale`
+- `apps/web-app/e2e/eet.spec.ts > a payment settled twice reports only its sale, and a refund of the extra money reverses nothing`

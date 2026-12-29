@@ -67,6 +67,7 @@ export const csBill = {
   "bill.scan.create.save": "Přidat položku",
   "bill.scan.create.title": "Přidat naskenovanou položku",
   "bill.scan.lastScanned.empty": "Naskenujte položku a přidejte ji do účtu.",
+  "bill.sale.name.description": "Tento název platí jen pro tento prodej.",
   "bill.sale.price.description": "Tato cena platí jen pro tento prodej.",
   "bill.sale.price.label": "Cena za {unit}",
   "bill.scan.added": "Přidáno: {name}",

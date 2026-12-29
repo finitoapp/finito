@@ -1,0 +1,92 @@
+# catalog/0022: one item sold for two jobs. Staff types only the number after
+# the item's name, without a tap into the field, and each job is named on the
+# receipt; the next bill asks with the item's own name.
+appId: ${APP_ID}
+tags: [bill, tax-document]
+---
+- runFlow:
+    file: ../../subflows/seed-onboarding.yaml
+    env:
+      QUERY: fiatCurrency=CZK
+- runFlow:
+    file: ../../subflows/e2e-action.yaml
+    env:
+      ACTION: setUpDocuments
+      QUERY: vatPayer=false&switchOn=true
+- runFlow:
+    file: ../../subflows/add-catalog-item.yaml
+    env:
+      NAME: Oprava dle zakázkového listu č.
+      PRICE: "2500"
+      CUSTOM_NAME: "true"
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: ""
+      TEXT: ${output.t["home.pay"]}
+- runFlow: ../../subflows/start-new-bill.yaml
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: '${output.tv("bill.brick.add.aria", { name: "Oprava dle zakázkového listu č." })}'
+- extendedWaitUntil:
+    visible: ${output.re(output.t["bill.sale.name.description"])}
+    timeout: 15000
+- inputText: 2026-0123
+- assertVisible:
+    id: ${output.re(output.t["catalog.items.form.name.label"])}
+    text: Oprava dle zakázkového listu č\. 2026-0123
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["bill.brick.quantity.confirm"]}
+- extendedWaitUntil:
+    visible: '${output.tv("bill.itemsCount", { value: 1 })}'
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: '${output.tv("bill.brick.add.aria", { name: "Oprava dle zakázkového listu č." })}'
+- extendedWaitUntil:
+    visible: ${output.re(output.t["bill.sale.name.description"])}
+    timeout: 15000
+- inputText: 2026-0124
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["bill.brick.quantity.confirm"]}
+- extendedWaitUntil:
+    visible: '${output.tv("bill.itemsCount", { value: 2 })}'
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["home.pay"]}
+- extendedWaitUntil:
+    visible: ${output.re(output.t["paymentTip.none"])}
+    timeout: 15000
+- tapOn: ${output.re(output.t["paymentTip.none"])}
+- runFlow: ../../subflows/mark-cash-paid.yaml
+- runFlow: ../../subflows/open-paid-detail.yaml
+- scrollUntilVisible:
+    element: Doklad o zaplacení
+    timeout: 20000
+- scrollUntilVisible:
+    element: 1× Oprava dle zakázkového listu č\. 2026-0123
+- scrollUntilVisible:
+    element: 1× Oprava dle zakázkového listu č\. 2026-0124
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: ""
+      TEXT: ${output.t["tables.tile.newBill"]}
+- runFlow: ../../subflows/start-new-bill.yaml
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: '${output.tv("bill.brick.add.aria", { name: "Oprava dle zakázkového listu č." })}'
+- extendedWaitUntil:
+    visible:
+      id: ${output.re(output.t["catalog.items.form.name.label"])}
+      text: Oprava dle zakázkového listu č\. ?
+    timeout: 15000

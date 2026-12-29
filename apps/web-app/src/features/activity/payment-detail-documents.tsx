@@ -382,7 +382,7 @@ export function IssuedDocumentText({
           {text.lines.map((line) => (
             <li key={line.id} className="flex flex-col gap-0.5 py-2 text-sm">
               <div className="flex items-baseline justify-between gap-2">
-                <span className="min-w-0 truncate">
+                <span className="min-w-0 wrap-break-word">
                   {line.part === null ? line.nameWithQuantity : line.name}
                 </span>
                 <span className="shrink-0 tabular-nums">{line.amount}</span>

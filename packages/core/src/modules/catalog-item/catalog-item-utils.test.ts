@@ -36,6 +36,7 @@ const makeItem = (
   unitQuantity: null,
   customPrice: null,
   customUnitQuantity: null,
+  customName: null,
   sortOrder: NonNegativeInteger(0),
   scanCode: null,
   taxRateId: null,

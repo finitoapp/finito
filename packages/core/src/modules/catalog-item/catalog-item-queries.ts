@@ -43,6 +43,7 @@ export const catalogItemByIdQuery = cacheQuery((idValue: CatalogItemId) =>
         "catalogItem.unitQuantity",
         "catalogItem.customPrice",
         "catalogItem.customUnitQuantity",
+        "catalogItem.customName",
         "catalogItem.sortOrder",
         "catalogItem.scanCode",
         "catalogItem.taxRateId",

@@ -48,6 +48,9 @@ const saleOptions = {
   customUnitQuantity: onOff.describe(
     "Whether the till asks for the quantity at every sale"
   ),
+  customName: onOff.describe(
+    "Whether the till offers the name for editing at every sale"
+  ),
 }
 
 const noneToNull = <T>(value: T | typeof NONE | undefined) =>
@@ -64,6 +67,7 @@ const saleValues = (options: z.output<z.ZodObject<typeof saleOptions>>) => ({
   customPrice: options.customPrice && switchValues[options.customPrice],
   customUnitQuantity:
     options.customUnitQuantity && switchValues[options.customUnitQuantity],
+  customName: options.customName && switchValues[options.customName],
 })
 
 export const registerCatalogItemsCommand =

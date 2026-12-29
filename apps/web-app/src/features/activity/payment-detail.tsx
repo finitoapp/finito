@@ -744,7 +744,9 @@ function PaymentDetailBillCard({
                 className="flex items-center justify-between gap-2 py-2"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{summary.name}</p>
+                  <p className="wrap-break-word text-sm font-medium">
+                    {summary.name}
+                  </p>
                   <p className="text-xs text-muted-foreground">
                     {lineQuantity(summary, t, locale)} ×{" "}
                     {formatMoney(

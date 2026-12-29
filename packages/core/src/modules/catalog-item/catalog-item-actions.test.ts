@@ -793,6 +793,7 @@ describe("catalog item sold by a unit", () => {
       unitQuantity: PositiveNumber(12.5),
       customPrice: 1,
       customUnitQuantity: 1,
+      customName: 1,
     } as const
     const refused = { ok: false, error: { type: "UnitQuantityInvalid" } }
 
@@ -814,9 +815,13 @@ describe("catalog item sold by a unit", () => {
           unit: null,
           unitQuantity: PositiveNumber(12),
           customUnitQuantity: null,
+          customName: null,
         })
       )
     ).resolves.toEqual({ ok: true, value: id })
+    await expect
+      .poll(() => evolu.loadQuery(catalogItemByIdQuery(id)))
+      .toMatchObject([{ customUnitQuantity: null, customName: null }])
   }, 15_000)
 })
 

@@ -54,4 +54,4 @@ decided on 2026-12-16 that extra money gets no document and no EET report.
 - `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: sale records > creates one record when two devices see the same payment`
 - `packages/core/src/modules/eet/eet-actions.test.ts > createEetSale > freezes the sale data of a payment`
 - `packages/core/src/modules/eet/eet-utils.test.ts > createEetSaleId > derives the same id for the same settlement of a payment on every device`
-- `apps/web-app/e2e/eet.spec.ts > a payment settled twice reports only its sale, and a refund of the extra money reverses it from that sale`
+- `apps/web-app/e2e/eet.spec.ts > a payment settled twice reports only its sale, and a refund of the extra money reverses nothing`

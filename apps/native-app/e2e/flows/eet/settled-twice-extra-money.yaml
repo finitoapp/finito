@@ -1,5 +1,5 @@
-# web eet.spec.ts: "a payment settled twice reports the extra money, and
-# refunding it reverses only that".
+# web eet.spec.ts: "a payment settled twice reports only its sale, and a refund
+# of the extra money reverses nothing".
 appId: ${APP_ID}
 tags: [eet]
 ---
@@ -45,7 +45,7 @@ tags: [eet]
     # It can take longer than the default 20 s to confirm under parallel runs.
     timeout: 45000
 - assertNotVisible: ${output.t["eet.status.pending"]}
-# The refund offers the extra money and reverses only it.
+# The refund offers the extra money.
 - runFlow:
     file: ../../subflows/scroll-up-to-label.yaml
     env:
@@ -77,10 +77,6 @@ tags: [eet]
     visible: ${output.t["refund.created"]}
     timeout: 15000
 - runFlow:
-    file: ../../subflows/eet-mock.yaml
-    env:
-      PATH: /__mock/eet/expect?amounts=6.00,-5.90
-- runFlow:
     file: ../../subflows/assert-label.yaml
     env:
       LABEL: ${output.t["paymentDetail.collision.refund"]}
@@ -91,3 +87,7 @@ tags: [eet]
       ROUTE: activity
       TEXT: ${output.t["activity.title"]}
 - assertVisible: '${output.re(output.t["refund.state.partial"].split("{amount}")[0])}.+'
+- runFlow:
+    file: ../../subflows/eet-mock.yaml
+    env:
+      PATH: /__mock/eet/expect?amounts=6.00

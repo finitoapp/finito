@@ -10,7 +10,6 @@ tags: [bill]
     env:
       ROUTE: activity
       TEXT: ${output.t["activity.title"]}
-- assertVisible: ${output.t["bill.status.canceled"]}
 - assertVisible: ${output.t["bill.collision.title"]}
 # The bill detail page flags it.
 - runFlow:

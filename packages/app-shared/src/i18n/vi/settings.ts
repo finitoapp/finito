@@ -1167,6 +1167,9 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "catalog.items.form.category.none": "Không có danh mục",
   "catalog.items.form.currency.label": "Loại tiền",
   "catalog.items.form.done": "Xong",
+  "catalog.items.form.customName.description":
+    "Máy tính tiền cho sửa tên mỗi lần bán.",
+  "catalog.items.form.customName.label": "Tên tùy chỉnh",
   "catalog.items.form.customPrice.description":
     "Máy tính tiền hỏi giá của một đơn vị mỗi lần bán.",
   "catalog.items.form.customPrice.label": "Giá tùy chỉnh",

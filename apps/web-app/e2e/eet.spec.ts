@@ -105,8 +105,8 @@ test("EET starts off and turns on after a certificate and an establishment numbe
         translate("en", "settings.eet.enabled.missing").replace(
           "{missing}",
           [
-            translate("en", "settings.eet.gap.certificate"),
             translate("en", "settings.eet.gap.establishment"),
+            translate("en", "settings.eet.gap.certificate"),
           ].join(", ")
         )
       )
@@ -825,7 +825,7 @@ test("refunds of a paid bill reach EET as negative sales", async ({ page }) => {
   })
 })
 
-test("a payment settled twice reports only its sale, and a refund of the extra money reverses it from that sale", async ({
+test("a payment settled twice reports only its sale, and a refund of the extra money reverses nothing", async ({
   page,
 }) => {
   test.slow()
@@ -859,7 +859,7 @@ test("a payment settled twice reports only its sale, and a refund of the extra m
     await expect(page.getByTestId("payment-detail-eet-extra")).toHaveCount(0)
   })
 
-  await test.step("the refund offers the extra money and reverses it from the payment's sale", async () => {
+  await test.step("the refund offers the extra money and gives it back", async () => {
     // The collision's refund opens the screen on a part of the payment,
     // prefilled with the extra money.
     await page
@@ -884,8 +884,6 @@ test("a payment settled twice reports only its sale, and a refund of the extra m
         name: translate("en", "paymentDetail.title"),
       })
     ).toBeVisible()
-    await expect.poll(lastReportedAmount, eetDeliveryTimeout).toBe("-5.90")
-    expect(fakeEet.production.requests).toHaveLength(2)
     await expect(refundAction(page, "en")).toBeVisible()
   })
 
@@ -897,6 +895,14 @@ test("a payment settled twice reports only its sale, and a refund of the extra m
         "u"
       )
     )
+  })
+
+  await test.step("EET got the payment's one sale, no reversal, and then the next sale", async () => {
+    await takeCashPayment(page, "78.9")
+    await expect.poll(lastReportedAmount, eetDeliveryTimeout).toBe("79.00")
+    expect(
+      fakeEet.production.requests.map(({ data }) => data.celk_trzba)
+    ).toEqual(["6.00", "79.00"])
   })
 })
 

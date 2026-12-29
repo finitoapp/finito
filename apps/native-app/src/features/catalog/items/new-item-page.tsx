@@ -245,6 +245,7 @@ export function NewCatalogItemPage() {
           unitQuantity: values.unitQuantity,
           customPrice: sale.customPrice ? sqliteTrue : null,
           customUnitQuantity: sale.customUnitQuantity ? sqliteTrue : null,
+          customName: sale.customName ? sqliteTrue : null,
           scanCode: values.scanCode,
           taxRateId: values.taxRateId,
           libraryProductId,

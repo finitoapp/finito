@@ -434,7 +434,6 @@ export function IssuedDocumentText({
             <XStack justify="space-between" items="baseline" gap={8}>
               <Text
                 flex={1}
-                numberOfLines={1}
                 fontSize={fontSize.sm}
                 lineHeight={fontSize.sm}
                 color="foreground"
