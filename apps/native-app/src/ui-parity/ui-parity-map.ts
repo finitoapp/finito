@@ -785,6 +785,7 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     native: "src/features/bill/bill-page.tsx",
     web: ["apps/web-app/src/features/bill/bill-page.tsx"],
     status: "matched",
+    note: "Finito's favorites (navigation/0025) have no web counterpart: their chip, the bill opening on them, their editor, picker and empty page, and the item's sheet on a long press.",
     allowedDifferences: {
       RouteMessage:
         "web answers an unparsable bill id in the route file (_terminal.bill.tsx); native's route renders this page, which does it",
@@ -812,6 +813,53 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     native: "src/features/bill/create-catalog-item-dialog.tsx",
     web: ["apps/web-app/src/features/bill/create-catalog-item-dialog.tsx"],
     status: "matched",
+  },
+  {
+    native: "src/features/bill/brick-face.tsx",
+    web: [],
+    note: "A part of bill-page.tsx's item brick: its picture, name and price, which the bill's grid and the favorites' editor draw alike.",
+    status: "matched",
+  },
+  {
+    native: "src/features/bill/favorite-item-dialog.tsx",
+    web: [],
+    note: "Finito only: what a long press on a brick opens, the item added to or taken off the favorites and its form (catalog/0023, navigation/0025); the web app has no favorites.",
+    status: "matched",
+    allowedDifferences: {
+      Dialog: "the item's sheet",
+      DialogContent: "the item's sheet",
+      DialogTitle: "the item's name beside its picture",
+      DialogDescription: "the item's category and price",
+      VerticalNav: "Add to or Remove from favorites, and Edit item",
+    },
+  },
+  {
+    native: "src/features/bill/favorite-picker-dialog.tsx",
+    web: [],
+    note: "Finito only: the catalog the favorites are picked from (catalog/0023); the web app has no favorites.",
+    status: "matched",
+    allowedDifferences: {
+      Dialog: "the picker",
+      DialogContent:
+        "the picker, 640 wide on a wide window, its header, search and Done pinned",
+      DialogDescription: "where a new favorite goes, and how many are picked",
+      DialogFooter: "Done",
+      DialogHeader: "the picker's title over its description and count",
+      DialogListScroll: "scrolls the virtualized list of items in the dialog",
+      DialogTitle: "Choose favorites",
+      SearchInput: "finds an item as the bill's own search does",
+      Button: "Done",
+    },
+  },
+  {
+    native: "src/features/bill/favorites-editor.tsx",
+    web: [],
+    note: "Finito only: the favorites reordered and taken off (catalog/0023); the web app has no favorites.",
+    status: "matched",
+    allowedDifferences: {
+      Button: "Done, and the button taking a favorite off",
+      Card: "a favorite is drawn as the bill's own item brick, a Card",
+    },
   },
   {
     native: "src/features/bill/sale-dialog.tsx",
@@ -3888,7 +3936,7 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     native: "src/features/shared/category-filter-bar.tsx",
     web: ["apps/web-app/src/features/shared/category-filter-bar.tsx"],
     status: "matched",
-    note: "The native rail uses horizontal swipe scrolling without the web edge fade or desktop scrollbar; filters, order, and touch sizing match.",
+    note: 'The native rail uses horizontal swipe scrolling without the web edge fade or desktop scrollbar; filters, order, and touch sizing match. `leadingOptions` before "all" hold Finito\'s favorites chip (navigation/0025), which web has none of.',
   },
   {
     native: "src/features/shared/chat-composer.tsx",

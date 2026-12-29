@@ -9,6 +9,8 @@ export interface IconProps {
   /** Web's `currentColor`: pass the theme key of the surrounding text. */
   readonly color?: ThemeColor
   readonly strokeWidth?: number
+  /** Fills its outline with its color, as web's `fill-current`. */
+  readonly filled?: boolean
 }
 
 /**
@@ -25,6 +27,7 @@ export function Icon({
   size = 20,
   color = "color",
   strokeWidth = 2,
+  filled = false,
 }: IconProps) {
   const theme = useTheme()
   return (
@@ -32,6 +35,7 @@ export function Icon({
       size={size}
       color={theme[color]?.val}
       strokeWidth={strokeWidth}
+      fill={filled ? theme[color]?.val : "none"}
     />
   )
 }

@@ -10,6 +10,10 @@ import type {
 } from "@payky/core/modules/shared/schema"
 import type { TaxRateId } from "@payky/core/modules/tax-rate/tax-rate-types"
 import { foldDiacritics } from "@payky/core/utils/sql-text-search"
+import {
+  matchesItemSearch,
+  type SearchedItem,
+} from "../../shared/item-search.ts"
 
 /**
  * A section's key: its category's id, the items without one, or a category
@@ -21,11 +25,7 @@ export type SectionKey = CatalogCategoryId | "uncategorized" | `new:${string}`
 export const newSectionKey = (name: string): SectionKey => `new:${name}`
 
 /** What the editor reads of a catalog item to place it and find it. */
-interface EditorItem {
-  readonly name: string
-  readonly internalName: string | null
-  readonly sku: string | null
-  readonly scanCode: string | null
+interface EditorItem extends SearchedItem {
   readonly categoryId: CatalogCategoryId | null
 }
 
@@ -46,12 +46,6 @@ export interface CatalogEditorSection<Item> {
   readonly newName?: NonEmptyString255
   readonly data: ReadonlyArray<Item>
 }
-
-/** Whether a search folded by `foldDiacritics` finds the item, as the list's SQL search did. */
-const matchesSearch = (item: EditorItem, term: string): boolean =>
-  [item.name, item.internalName, item.sku, item.scanCode].some(
-    (field) => field !== null && foldDiacritics(field).includes(term)
-  )
 
 /**
  * The catalog editor's sections (catalog/0010): every category in its
@@ -82,7 +76,7 @@ export const catalogEditorSections = <Item extends EditorItem>({
 }): ReadonlyArray<CatalogEditorSection<Item>> => {
   const term = foldDiacritics(search.trim())
   const shown =
-    term === "" ? items : items.filter((item) => matchesSearch(item, term))
+    term === "" ? items : items.filter((item) => matchesItemSearch(item, term))
   const known = new Set(categories.map((category) => category.id))
   const sections = categories.map(
     (category): CatalogEditorSection<Item> => ({

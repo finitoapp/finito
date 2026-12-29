@@ -77,6 +77,7 @@ const catalogItemInsertValues = (input: InsertValues<CatalogItem>) =>
     libraryProductId: input.libraryProductId,
     businessActivityId: input.businessActivityId,
     keypadSortOrder: input.keypadSortOrder,
+    favoriteSortOrder: input.favoriteSortOrder,
   })
 
 interface AccountPricingRules {

@@ -49,6 +49,7 @@ export const catalogItemByIdQuery = cacheQuery((idValue: CatalogItemId) =>
         "catalogItem.taxRateId",
         "catalogItem.libraryProductId",
         "catalogItem.keypadSortOrder",
+        "catalogItem.favoriteSortOrder",
         eb
           .case()
           .when("businessActivity.id", "is", null)
@@ -108,6 +109,20 @@ export const keypadTileItemsQuery = createQuery((db) =>
     }>()
     .orderBy("keypadSortOrder", "asc")
     .orderBy("sortOrder", "asc")
+)
+
+/**
+ * The places of every favorite (catalog/0023), whatever its currency, for
+ * the edits of `favorite-item-actions.ts`. It walks the catalog, which only
+ * an edit does: the bill reads its favorites out of `catalogItemsQuery`.
+ */
+export const favoriteItemPlacesQuery = createQuery((db) =>
+  db
+    .selectFrom("catalogItem")
+    .select(["id", "favoriteSortOrder"])
+    .where("favoriteSortOrder", "is not", null)
+    .where("isDeleted", "is", null)
+    .$narrowType<{ favoriteSortOrder: KyselyNotNull }>()
 )
 
 /**

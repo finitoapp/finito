@@ -53,6 +53,13 @@ export const catalogItem = {
    * off the keypad. Any live tile hides the built-in ones.
    */
   keypadSortOrder: NonNegativeIntegerSchema.nullable(),
+  /**
+   * The item's place among the favorites Finito's bill opens on
+   * (catalog/0023); `null` for no favorite. Independent of
+   * `keypadSortOrder`, and unindexed: the bill takes its favorites out of
+   * `catalogItemsQuery`, which it holds anyway.
+   */
+  favoriteSortOrder: NonNegativeIntegerSchema.nullable(),
 } as const
 
 /**

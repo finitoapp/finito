@@ -1127,6 +1127,9 @@ export const skSettings = {
   "catalog.items.form.customUnitQuantity.description":
     "Pokladňa sa pri každom predaji opýta na množstvo.",
   "catalog.items.form.customUnitQuantity.label": "Vlastné množstvo",
+  "catalog.items.form.favorite.label": "Obľúbená",
+  "catalog.items.form.favorite.description":
+    "Pri predaji sa ponúkne medzi obľúbenými.",
   "catalog.items.form.keypadTile.note": "Položka je dlaždicou numpadu.",
   "catalog.items.form.keypadTile.leaves": "Položka zmizne z numpadu.",
   "catalog.items.form.description.invalid":
@@ -2071,6 +2074,7 @@ export const skSettings = {
   "access.action.revealRecoveryPhrase": "Zobraziť obnovovaciu frázu",
   "access.action.sendLogToSupport": "Poslať výpis podpore",
   "access.action.takeNumberingCode": "Dať zariadeniu nový kód číslovania",
+  "access.action.editFavorites": "Upraviť obľúbené položky",
   "access.action.editKeypadTile": "Upraviť dlaždicu numpadu",
   "access.action.discardBill": "Zahodiť účet",
   "access.action.enable": "Zapnúť riadenie prístupu so súčasným PINom",

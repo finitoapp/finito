@@ -1,5 +1,6 @@
 import X from "lucide-react-native/icons/x"
 import {
+  type ComponentProps,
   createContext,
   type Dispatch,
   type ReactNode,
@@ -14,6 +15,7 @@ import {
   BackHandler,
   Platform,
   ScrollView,
+  type ScrollViewProps,
   useWindowDimensions,
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
@@ -388,6 +390,25 @@ export function DialogBody({ children }: { readonly children: ReactNode }) {
     >
       <View>{children}</View>
     </Sheet.ScrollView>
+  )
+}
+
+/**
+ * The scroll view of a virtualized list that takes `DialogBody`'s place in a
+ * `scroll="body"` `DialogContent`, passed as its `renderScrollComponent`: a
+ * list inside `DialogBody` would render every row. In a sheet it is the
+ * sheet's own, as `DialogBody`'s, so a pull at the list's top drags the
+ * sheet, any other scrolls the list, and the last rows clear the keyboard.
+ * The list gives itself a height (with `flexShrink: 1`), as it cannot be
+ * sized by rows it has not drawn.
+ */
+export function DialogListScroll(props: ScrollViewProps) {
+  // `props` carries the list's `ref` too, which React 19 passes as a prop.
+  return useContext(DialogLayoutContext) === "card" ? (
+    <ScrollView {...props} />
+  ) : (
+    // Typed for the web, whose events differ; the list's props suit both.
+    <Sheet.ScrollView {...(props as ComponentProps<typeof Sheet.ScrollView>)} />
   )
 }
 

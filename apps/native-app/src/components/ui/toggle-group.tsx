@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react-native"
 import {
   Children,
   createContext,
@@ -7,6 +8,7 @@ import {
 } from "react"
 import { type GetProps, styled, Text, View } from "tamagui"
 import { ToggleGroup as TamaguiToggleGroup } from "tamagui/unstyled"
+import type { ThemeColor } from "../../theme/themes.ts"
 import {
   control,
   edge,
@@ -14,6 +16,7 @@ import {
   fontWeight,
   shape,
 } from "../../theme/tokens.ts"
+import { Icon } from "./icon.tsx"
 import {
   type PressFillColors,
   pressFillClause,
@@ -55,7 +58,8 @@ import {
  * (`foreground`, its label the page's `background`), so gold stays the
  * menu's (design/0013). Joined, each outline
  * item but the first leaves its leading side to its neighbour, as web's
- * `border-l-0`, so no seam doubles.
+ * `border-l-0`, so no seam doubles. An `icon` leads an item's text in the
+ * label's color, as web's `svg` child does through `currentColor`.
  */
 
 type ToggleVariant = "default" | "outline"
@@ -196,6 +200,9 @@ export interface ToggleGroupItemProps
    * drawn in the amber of what waits while it is not selected. Native only.
    */
   readonly attention?: boolean
+  /** Before a text label, in its color. */
+  readonly icon?: LucideIcon
+  readonly iconFilled?: boolean
 }
 
 export function ToggleGroupItem({
@@ -204,6 +211,8 @@ export function ToggleGroupItem({
   "aria-label": ariaLabel,
   disabled = false,
   attention = false,
+  icon,
+  iconFilled,
   ...frameProps
 }: ToggleGroupItemProps) {
   const group = useContext(GroupContext)
@@ -229,6 +238,14 @@ export function ToggleGroupItem({
             ? "chip"
             : group.variant
     ]
+  const label: { readonly color: ThemeColor } =
+    selected && chip
+      ? { color: "background" }
+      : selected && outline
+        ? { color: "accent-text" }
+        : attention && !selected
+          ? { color: "warning" }
+          : { color: "color" }
   return (
     <ItemFrame
       variant={group.variant}
@@ -251,18 +268,11 @@ export function ToggleGroupItem({
         : {})}
       {...frameProps}
     >
+      {icon === undefined ? null : (
+        <Icon icon={icon} size={16} filled={iconFilled} {...label} />
+      )}
       {typeof children === "string" ? (
-        <ItemText
-          size={group.size}
-          numberOfLines={1}
-          {...(selected && chip
-            ? { color: "background" }
-            : selected && outline
-              ? { color: "accent-text" }
-              : attention && !selected
-                ? { color: "warning" }
-                : {})}
-        >
+        <ItemText size={group.size} numberOfLines={1} {...label}>
           {children}
         </ItemText>
       ) : (

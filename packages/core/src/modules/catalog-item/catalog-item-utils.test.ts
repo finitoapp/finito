@@ -43,6 +43,7 @@ const makeItem = (
   libraryProductId: null,
   businessActivityId: null,
   keypadSortOrder: null,
+  favoriteSortOrder: null,
   ...overrides,
 })
 

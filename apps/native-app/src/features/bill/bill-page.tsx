@@ -37,14 +37,12 @@ import {
 import { catalogCategoriesQuery } from "@payky/core/modules/catalog-category/catalog-category-queries"
 import type { CatalogItemRow } from "@payky/core/modules/catalog-item/catalog-item"
 import { catalogItemsQuery } from "@payky/core/modules/catalog-item/catalog-item-queries"
-import type {
-  CatalogItemId,
-  CategoryFilter,
-} from "@payky/core/modules/catalog-item/catalog-item-types"
+import type { CatalogItemId } from "@payky/core/modules/catalog-item/catalog-item-types"
 import {
   findCatalogItemsByScanCode,
   getStaffDisplayName,
 } from "@payky/core/modules/catalog-item/catalog-item-utils"
+import { favoriteItems } from "@payky/core/modules/catalog-item/favorite-item-utils"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import { qerkoPluginQuery } from "@payky/core/modules/qerko-plugin/qerko-plugin-queries"
 import {
@@ -60,12 +58,14 @@ import { type Atom, useAtomValue } from "jotai"
 import ArrowLeft from "lucide-react-native/icons/arrow-left"
 import Eraser from "lucide-react-native/icons/eraser"
 import Minus from "lucide-react-native/icons/minus"
+import Pencil from "lucide-react-native/icons/pencil"
 import Plus from "lucide-react-native/icons/plus"
 import Redo2 from "lucide-react-native/icons/redo-2"
 import ScanLine from "lucide-react-native/icons/scan-line"
 import Search from "lucide-react-native/icons/search"
 import ShoppingBag from "lucide-react-native/icons/shopping-bag"
 import Split from "lucide-react-native/icons/split"
+import Star from "lucide-react-native/icons/star"
 import Table2 from "lucide-react-native/icons/table-2"
 import Trash2 from "lucide-react-native/icons/trash"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
@@ -84,22 +84,19 @@ import {
   ActivityIndicator,
   Animated,
   FlatList,
-  View as NativeView,
   Pressable,
   ScrollView,
   StyleSheet,
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { styled, Text, useTheme, View, XStack, YStack } from "tamagui"
+import { EmptyState } from "../../components/empty-state.tsx"
 import {
   EditableTitle,
   FadeHeader,
   goBack,
 } from "../../components/fade-header.tsx"
-import {
-  LibraryPictureFill,
-  libraryPictureUrlReader,
-} from "../../components/library-picture.tsx"
+import { libraryPictureUrlReader } from "../../components/library-picture.tsx"
 import { LoadingView } from "../../components/loading-view.tsx"
 import { RouteMessage } from "../../components/route-message.tsx"
 import type { SafeAreaEdge } from "../../components/safe-area-padding.ts"
@@ -122,7 +119,6 @@ import { useCloseOnBackButton } from "../../components/ui/dialog.tsx"
 import { Icon } from "../../components/ui/icon.tsx"
 import {
   type PressFillColors,
-  pressFillClause,
   useFastTransition,
 } from "../../components/ui/press-fill.tsx"
 import {
@@ -130,7 +126,7 @@ import {
   useWideWindow,
 } from "../../components/web-column.tsx"
 import { nativeConsole } from "../../core/native-runtime.ts"
-import { useRequirePermission } from "../../core/use-access.ts"
+import { useAccess, useRequirePermission } from "../../core/use-access.ts"
 import { useChangePulse } from "../../hooks/use-change-pulse.ts"
 import { useConfirm } from "../../hooks/use-confirm.ts"
 import { useCreateTerminalPayment } from "../../hooks/use-create-terminal-payment.ts"
@@ -169,9 +165,19 @@ import {
 } from "../shared/use-bill-state.ts"
 import { billGridQuery, billPageQueries } from "../shared/use-preload-bill.ts"
 import { AssignTableDialog } from "./assign-table-dialog.tsx"
+import {
+  type BillItemFilter,
+  initialBillFilter,
+  offersFavorites,
+  shownBillFilter,
+} from "./bill-filter.ts"
 import { BillRenameDialog } from "./bill-rename-dialog.tsx"
 import { BillScanView } from "./bill-scan-view.tsx"
+import { BrickLabel, BrickPicture } from "./brick-face.tsx"
 import { CreateCatalogItemDialog } from "./create-catalog-item-dialog.tsx"
+import { FavoriteItemDialog } from "./favorite-item-dialog.tsx"
+import { FavoritePickerDialog } from "./favorite-picker-dialog.tsx"
+import { FavoritesEditor } from "./favorites-editor.tsx"
 import {
   buildItemGridRows,
   itemGridColumns,
@@ -184,9 +190,6 @@ import { SplitBillDialog } from "./split-bill-dialog.tsx"
 import { useCartBill } from "./use-cart-bill.ts"
 import { useFinishBill } from "./use-finish-bill.ts"
 import { useSplitBill } from "./use-split-bill.ts"
-
-/** The category filters, plus "on the bill": only what the bill holds. */
-type BillItemFilter = CategoryFilter | "inBill"
 
 const goHome = () => router.dismissTo("/")
 
@@ -558,6 +561,24 @@ function BillCart({
   useLayoutEffect(() => {
     cartRef.current = cart
   })
+  const { require } = useRequirePermission()
+  const canEditFavorites = useAccess().effective.has("catalog")
+  const [editingFavorites, setEditingFavorites] = useState(false)
+  const [favoritePickerOpen, setFavoritePickerOpen] = useState(false)
+  const [sheetItemId, setSheetItemId] = useState<CatalogItemId | null>(null)
+  // Closed for good, not hidden, when the permission goes away meanwhile.
+  if (
+    !canEditFavorites &&
+    (editingFavorites || favoritePickerOpen || sheetItemId !== null)
+  ) {
+    setEditingFavorites(false)
+    setFavoritePickerOpen(false)
+    setSheetItemId(null)
+  }
+  // The bill itself needs only `sell` (navigation/0025).
+  const editFavorites = async (open: () => void) => {
+    if (await require("catalog", "access.action.editFavorites")) open()
+  }
   const [saleAsked, setSaleAsked] = useState<SaleQuestion | null>(null)
   const [brickActions] = useState(
     (): BrickActions => ({
@@ -568,11 +589,11 @@ function BillCart({
       },
       askQuantity: (item) => setSaleAsked(quantityQuestion(item)),
       remove: (summary) => void cartRef.current.removeTapQuantity(summary),
+      openSheet: (item) => void editFavorites(() => setSheetItemId(item.id)),
     })
   )
   const toast = useToast()
   const runToast = useRunToast()
-  const { require } = useRequirePermission()
   const confirm = useConfirm()
   const [tablePickerOpen, setTablePickerOpen] = useState(false)
   const [scanMode, setScanMode] = useState(false)
@@ -659,6 +680,10 @@ function BillCart({
     () => catalogItems.filter((item) => item.currency === currency),
     [catalogItems, currency]
   )
+  const favorites = useMemo(() => favoriteItems(currencyItems), [currencyItems])
+  // Looked up, so the sheet follows the item and closes if it is deleted.
+  const sheetItem =
+    sheetItemId === null ? null : (catalogItemsById.get(sheetItemId) ?? null)
   const categories = useEvoluQuery(catalogCategoriesQuery).data
 
   const addScanned = async (item: CatalogItemRow) => {
@@ -682,7 +707,10 @@ function BillCart({
     confirmOpen ||
     tablePickerOpen ||
     splitOpen ||
-    saleAsked !== null
+    saleAsked !== null ||
+    editingFavorites ||
+    favoritePickerOpen ||
+    sheetItem !== null
   // A code matching one item adds it, several ask which one, an unknown one
   // offers to create the item (prefilled from the product lookup) and add it.
   const handleScan = async (rawValue: string) => {
@@ -734,7 +762,21 @@ function BillCart({
     () => new Set(currencyItems.map((item) => item.categoryId)),
     [currencyItems]
   )
-  const [categoryFilter, setCategoryFilter] = useState<BillItemFilter>("all")
+  const [categoryFilter, setCategoryFilter] = useState(() =>
+    initialBillFilter(favorites.length)
+  )
+  const filterShownFor = (searched: string) =>
+    shownBillFilter({
+      filter: categoryFilter,
+      searching: searched.trim() !== "",
+      favoriteCount: favorites.length,
+      canEdit: canEditFavorites,
+    })
+  const chooseFilter = (filter: BillItemFilter) => {
+    setCategoryFilter(filter)
+    // A search hides the favorites, so the press would do nothing.
+    if (filter === "favorites") closeSearch()
+  }
   // Each item's quantity and latest line, read by the bricks: one pass over
   // the bill, rather than each brick scanning it.
   const brickStates = useMemo(() => {
@@ -785,28 +827,36 @@ function BillCart({
     setInBillItemIds(nextInBillItemIds)
   // Deferred, so switching a chip never suspends this screen: a suspend here
   // would bubble to the route's boundary and remount the cart mid-tap.
-  // The search additionally waits for typing to pause, as web's 250 ms.
-  const deferredSearch = useDeferredValue(useDebouncedValue(search, 250))
-  const deferredFilter = useDeferredValue(categoryFilter)
+  // The search additionally waits for typing to pause, as web's 250 ms;
+  // clearing it, as the favorites' chip does, has nothing to wait for.
+  const pausedSearch = useDebouncedValue(search, search === "" ? 0 : 250)
+  const deferredSearch = useDeferredValue(pausedSearch)
+  const deferredFilter = useDeferredValue(filterShownFor(pausedSearch))
   // Deferred only while it filters the grid: otherwise a new item on the
   // bill would render the whole cart once more for nothing.
   const deferredInBillIds = useDeferredValue(
     categoryFilter === "inBill" ? inBillItemIds : noItemIds
   )
   // The unsearched, unfiltered grid is the one home preloads (`usePreloadBill`).
+  // Favorites come out of the catalog this cart already read, so a bill
+  // opening on them waits for no query more (navigation/0025).
   const gridQuery = useMemo(
     () =>
-      billGridQuery({
-        search: deferredSearch,
-        categoryFilter: deferredFilter === "inBill" ? "all" : deferredFilter,
-        currency,
-        ...(deferredFilter === "inBill"
-          ? { catalogItemIds: deferredInBillIds }
-          : {}),
-      }),
+      deferredFilter === "favorites"
+        ? catalogItemsQuery
+        : billGridQuery({
+            search: deferredSearch,
+            categoryFilter:
+              deferredFilter === "inBill" ? "all" : deferredFilter,
+            currency,
+            ...(deferredFilter === "inBill"
+              ? { catalogItemIds: deferredInBillIds }
+              : {}),
+          }),
     [deferredSearch, deferredFilter, deferredInBillIds, currency]
   )
-  const gridItems = useEvoluQuery(gridQuery).data
+  const queriedItems = useEvoluQuery(gridQuery).data
+  const gridItems = deferredFilter === "favorites" ? favorites : queriedItems
   const categoriesById = useMemo(
     () => new Map(categories.map((category) => [category.id, category])),
     [categories]
@@ -831,7 +881,9 @@ function BillCart({
   )
   // The library is read once for the whole grid, each brick handed its
   // picture's URL, rather than a query observer per brick.
-  const brickPictureUrl = libraryPictureUrlReader(useProductLibrary())
+  const libraryPictureUrl = libraryPictureUrlReader(useProductLibrary())
+  const pictureUrlOf = (item: CatalogItemRow) =>
+    libraryPictureUrl(item.libraryProductId, TILE_PICTURE_SIZE)
   // The action runs long after this render, so it must not capture it:
   // `cart.undo` reads the top of its stack when it runs, as web's.
   const showUndoToast = (message: string) =>
@@ -873,6 +925,21 @@ function BillCart({
       router.back()
     })
   }
+  // Not a `useMemo`: React Compiler skips the cart over one here.
+  const favoritesFilterOptions = offersFavorites({
+    favoriteCount: favorites.length,
+    canEdit: canEditFavorites,
+    itemCount: currencyItems.length,
+  })
+    ? [
+        {
+          value: "favorites" as const,
+          label: t("bill.favorites.chip"),
+          icon: Star,
+          iconFilled: true,
+        },
+      ]
+    : []
   const inBillFilterOptions = useMemo(
     () => [{ value: "inBill" as const, label: t("bill.filter.inBill") }],
     [t]
@@ -889,8 +956,9 @@ function BillCart({
   return (
     <SafeAreaView
       // A wide window pads the page as web's `lg:px-6 py-6` viewport; a
-      // phone's summary sits on the bottom edge and pads it itself.
-      edges={wide ? wideScreenEdges : phoneScreenEdges}
+      // phone's summary sits on the bottom edge and pads it itself, unless
+      // the favorites' editor has its place.
+      edges={wide || editingFavorites ? wideScreenEdges : phoneScreenEdges}
       style={{
         flex: 1,
         paddingHorizontal: wide ? 24 : 12,
@@ -921,7 +989,7 @@ function BillCart({
           {/* A large monitor heads the summary panel with the title instead;
               an open search takes the header's place on a phone, both
               `control.md` high under the same `mt`, so the grid holds still. */}
-          {searchShown ? null : (
+          {searchShown || editingFavorites ? null : (
             <YStack mt={8}>
               <FadeHeader
                 title={title}
@@ -954,7 +1022,7 @@ function BillCart({
             </YStack>
           )}
 
-          {searchShown ? (
+          {searchShown && !editingFavorites ? (
             <XStack mt={8} gap={8} items="center">
               {/* The header's back button, which a large monitor leaves out;
                   a phone's search takes the whole width, its ✕ closing it. */}
@@ -997,22 +1065,37 @@ function BillCart({
               ) : null}
             </XStack>
           ) : null}
-          {scanMode ? null : (
+          {scanMode || editingFavorites ? null : (
             <YStack mt={8}>
               <CategoryFilterBar
                 categories={categories}
                 usedCategoryIds={usedCategoryIds}
-                value={categoryFilter}
-                onValueChange={setCategoryFilter}
+                value={filterShownFor(search)}
+                onValueChange={chooseFilter}
                 allLabel={t("bill.category.all")}
                 uncategorizedLabel={t("bill.category.uncategorized")}
+                leadingOptions={favoritesFilterOptions}
                 extraOptions={inBillFilterOptions}
               />
             </YStack>
           )}
 
           <YStack flex={1} mt={8}>
-            {scanMode ? (
+            {editingFavorites ? (
+              <FavoritesEditor
+                items={favorites}
+                columns={gridColumns}
+                aspectRatio={brickAspectRatio}
+                pictureUrlOf={pictureUrlOf}
+                onAdd={() =>
+                  void editFavorites(() => setFavoritePickerOpen(true))
+                }
+                onDone={() => {
+                  setEditingFavorites(false)
+                  setCategoryFilter(initialBillFilter(favorites.length))
+                }}
+              />
+            ) : scanMode ? (
               <BillScanView
                 paused={scanDialogOpen}
                 onScan={handleScan}
@@ -1024,13 +1107,11 @@ function BillCart({
                       <View flex={1}>
                         <ItemBrick
                           catalogItem={lastScanned}
-                          pictureUrl={brickPictureUrl(
-                            lastScanned.libraryProductId,
-                            TILE_PICTURE_SIZE
-                          )}
+                          pictureUrl={pictureUrlOf(lastScanned)}
                           {...brickStateOf(lastScanned.id)}
                           locale={locale}
                           actions={brickActions}
+                          canEdit={canEditFavorites}
                           aspectRatio={brickAspectRatio}
                         />
                       </View>
@@ -1058,6 +1139,26 @@ function BillCart({
                 ListEmptyComponent={
                   currencyItems.length === 0 ? (
                     <CatalogEmpty />
+                  ) : deferredFilter === "favorites" ? (
+                    // Nothing for the moment before who cannot pick one
+                    // falls back to "all".
+                    canEditFavorites ? (
+                      <EmptyState
+                        icon={Star}
+                        title={t("bill.favorites.empty.title")}
+                        description={t("bill.favorites.empty.description")}
+                        action={
+                          <Button
+                            label={t("bill.favorites.choose")}
+                            onPress={() =>
+                              void editFavorites(() =>
+                                setFavoritePickerOpen(true)
+                              )
+                            }
+                          />
+                        }
+                      />
+                    ) : undefined
                   ) : (
                     <Text mt={40} color="muted-foreground" text="center">
                       {t(
@@ -1067,6 +1168,21 @@ function BillCart({
                       )}
                     </Text>
                   )
+                }
+                ListFooterComponent={
+                  deferredFilter === "favorites" &&
+                  canEditFavorites &&
+                  favorites.length > 0 ? (
+                    <Button
+                      variant="ghost"
+                      self="center"
+                      iconStart={Pencil}
+                      label={t("bill.favorites.edit")}
+                      onPress={() =>
+                        void editFavorites(() => setEditingFavorites(true))
+                      }
+                    />
+                  ) : undefined
                 }
                 renderItem={({ item: row, index }) =>
                   row.type === "heading" ? (
@@ -1092,13 +1208,11 @@ function BillCart({
                         <View key={item.id} flex={1}>
                           <ItemBrick
                             catalogItem={item}
-                            pictureUrl={brickPictureUrl(
-                              item.libraryProductId,
-                              TILE_PICTURE_SIZE
-                            )}
+                            pictureUrl={pictureUrlOf(item)}
                             {...brickStateOf(item.id)}
                             locale={locale}
                             actions={brickActions}
+                            canEdit={canEditFavorites}
                             aspectRatio={brickAspectRatio}
                           />
                         </View>
@@ -1142,6 +1256,8 @@ function BillCart({
          * open, headed by the bill's title, as web's `lg:` card.
          */}
         <Card
+          // A phone's favorites editor takes its place too.
+          display={editingFavorites && !wide ? "none" : "flex"}
           mx={wide ? 0 : -12}
           w={wide ? summaryPanelWidth : undefined}
           shrink={wide ? 0 : undefined}
@@ -1544,6 +1660,28 @@ function BillCart({
         pending={split.pending}
         onConfirm={(input) => void split.split(input)}
       />
+      <FavoritePickerDialog
+        open={favoritePickerOpen}
+        onOpenChange={setFavoritePickerOpen}
+        items={currencyItems}
+        categories={categories}
+        pictureUrlOf={pictureUrlOf}
+      />
+      <FavoriteItemDialog
+        item={sheetItem}
+        categoryName={
+          categories.find(({ id }) => id === sheetItem?.categoryId)?.name
+        }
+        pictureUrl={sheetItem === null ? undefined : pictureUrlOf(sheetItem)}
+        onClose={() => setSheetItemId(null)}
+        onEditItem={(item) => {
+          setSheetItemId(null)
+          router.push({
+            pathname: "/settings/items/[catalogItemId]",
+            params: { catalogItemId: item.id },
+          })
+        }}
+      />
       {naming === undefined ? null : (
         <BillRenameDialog
           billId={billId}
@@ -1792,6 +1930,8 @@ interface BrickActions {
   readonly askQuantity: (item: CatalogItemRow) => void
   readonly add: (item: CatalogItemRow) => void
   readonly remove: (summary: BillLineSummary) => void
+  /** The item's sheet, which marks a favorite or edits the item. */
+  readonly openSheet: (item: CatalogItemRow) => void
 }
 
 /** A brick's item on the bill: how much, and the line "−" takes off. */
@@ -1821,6 +1961,7 @@ const sameIds = (
  *
  * A tap anywhere on the tile adds the item, as on a till. The brick has no
  * `disabled`: the cart queues taps, and a button disabled mid-tap drops one.
+ * A long press opens the item's sheet, for who can edit the catalog.
  *
  * Its props are primitives, rows and handlers made once, so a tap renders
  * only the bricks whose quantity it changed.
@@ -1832,6 +1973,7 @@ function ItemBrick({
   latestSummary,
   locale,
   actions,
+  canEdit,
   aspectRatio,
 }: BrickState & {
   readonly catalogItem: CatalogItemRow
@@ -1841,11 +1983,14 @@ function ItemBrick({
   readonly pictureUrl: string | undefined
   readonly locale: string
   readonly actions: BrickActions
+  /** Whether a long press opens the item's sheet. */
+  readonly canEdit: boolean
 }) {
   const { t } = useTranslation()
   const name = getStaffDisplayName(catalogItem)
   const quantityPulse = useChangePulse(quantity)
   const transition = useFastTransition()
+  const [hovered, setHovered] = useState(false)
 
   const inCart = latestSummary !== undefined
   const pictured = pictureUrl !== undefined
@@ -1862,108 +2007,50 @@ function ItemBrick({
       // The gold ring takes over the card's edge, as one 3 dp ring.
       {...(inCart ? { borderColor: "primary" } : {})}
     >
-      {pictured ? (
-        <>
-          <LibraryPictureFill url={pictureUrl} />
-          <View
-            position="absolute"
-            t={0}
-            r={0}
-            b={0}
-            l={0}
-            bg="photo-dim"
-            pointerEvents="none"
-          />
-          <PhotoScrim />
-        </>
-      ) : null}
+      <BrickPicture url={pictureUrl} />
       {/*
        * A tap anywhere on the tile adds the item, as on a till; the corner
        * controls above it are kept in place but invisible until the item is
-       * on the bill, so nothing moves under the finger.
+       * on the bill, so nothing moves under the finger. React Native's
+       * Pressable: on the web Tamagui calls `onLongPress` on every click
+       * (`TableTile`).
        */}
-      <View
-        position="absolute"
-        t={0}
-        r={0}
-        b={0}
-        l={0}
-        rounded={shape.card}
-        bg={pressFillClause(fill)}
-        transition={transition}
+      <Pressable
         role="button"
         aria-label={t("bill.brick.add.aria", { name })}
-        cursor="web:pointer"
+        style={StyleSheet.absoluteFill}
+        onHoverIn={() => setHovered(true)}
+        onHoverOut={() => setHovered(false)}
         onPress={() => {
           hapticButtonPress()
           actions.add(catalogItem)
         }}
-      />
+        onLongPress={canEdit ? () => actions.openSheet(catalogItem) : undefined}
+        // TalkBack's way to the long press, by its name.
+        accessibilityActions={
+          canEdit
+            ? [
+                {
+                  name: "longpress",
+                  label: t("bill.favorites.item.actions.aria", { name }),
+                },
+              ]
+            : undefined
+        }
+        onAccessibilityAction={() => actions.openSheet(catalogItem)}
+      >
+        {({ pressed }) => (
+          <View
+            flex={1}
+            rounded={shape.card}
+            bg={pressed || hovered ? fill.pressed : fill.rest}
+            transition={transition}
+            pointerEvents="none"
+          />
+        )}
+      </Pressable>
       {/* The name and price leave the gold pill its corner at the top. */}
-      {pictured ? (
-        <YStack
-          position="absolute"
-          l={10}
-          r={10}
-          b={10}
-          gap={2}
-          pointerEvents="none"
-        >
-          <Text
-            numberOfLines={2}
-            fontSize={fontSize.sm}
-            lineHeight={fontSize.sm}
-            fontWeight={fontWeight.semibold}
-            color="photo-foreground"
-            textShadowColor="photo-shadow"
-            textShadowOffset={{ width: 0, height: 1 }}
-            textShadowRadius={2}
-          >
-            {name}
-          </Text>
-          <Text
-            numberOfLines={1}
-            fontSize={fontSize.sm}
-            lineHeight={fontSize.sm}
-            fontWeight={fontWeight.semibold}
-            fontVariant={["tabular-nums"]}
-            color="photo-foreground-85"
-            textShadowColor="photo-shadow"
-            textShadowOffset={{ width: 0, height: 1 }}
-            textShadowRadius={2}
-          >
-            {price}
-          </Text>
-        </YStack>
-      ) : (
-        <YStack
-          position="absolute"
-          l={12}
-          r={10}
-          b={10}
-          gap={2}
-          pointerEvents="none"
-        >
-          <Text
-            numberOfLines={2}
-            fontSize={fontSize.base}
-            lineHeight={fontSize.base}
-            fontWeight={fontWeight.semibold}
-          >
-            {name}
-          </Text>
-          <Text
-            numberOfLines={1}
-            fontSize={fontSize.sm}
-            lineHeight={fontSize.sm}
-            fontWeight={fontWeight.semibold}
-            fontVariant={["tabular-nums"]}
-            color="muted-foreground"
-          >
-            {price}
-          </Text>
-        </YStack>
-      )}
+      <BrickLabel name={name} price={price} pictured={pictured} />
       {/*
        * The gold ring of an item on the bill, drawn over the picture: an
        * overlay, as a ring on the card itself would sit under it. It lies
@@ -2035,33 +2122,6 @@ function ItemBrick({
         </Button>
       </XStack>
     </Card>
-  )
-}
-
-/**
- * The dark scrim a pictured tile's name and price sit on, rising from its
- * bottom: 0.82 at the edge, 0.55 at 28 %, gone by 58 % of its height. Drawn
- * as React Native's own `backgroundImage` gradient, which Android draws
- * natively and react-native-web hands to the browser as CSS, so no native
- * module is needed for it.
- */
-function PhotoScrim() {
-  const theme = useTheme()
-  const stops = [
-    `${theme["photo-scrim"]?.val} 0%`,
-    `${theme["photo-scrim-55"]?.val} 28%`,
-    `${theme["photo-scrim-0"]?.val} 58%`,
-  ]
-  return (
-    <NativeView
-      style={[
-        StyleSheet.absoluteFill,
-        {
-          pointerEvents: "none",
-          backgroundImage: `linear-gradient(to top, ${stops.join(", ")})`,
-        },
-      ]}
-    />
   )
 }
 
