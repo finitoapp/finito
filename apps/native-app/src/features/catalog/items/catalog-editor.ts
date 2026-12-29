@@ -1,7 +1,6 @@
 import type { CatalogItemFormErrors } from "@payky/app-shared/catalog-item-form-schema"
 import { parseCatalogItemForm } from "@payky/app-shared/catalog-item-form-schema"
 import type { NO_OPTION } from "@payky/app-shared/inline-edit-codecs"
-import type { CatalogCategoryId } from "@payky/core/modules/catalog-category/catalog-category-types"
 import type { LegalEntityRow } from "@payky/core/modules/legal-entity/legal-entity"
 import type {
   FiatCurrency,
@@ -10,109 +9,6 @@ import type {
 } from "@payky/core/modules/shared/schema"
 import type { TaxRateId } from "@payky/core/modules/tax-rate/tax-rate-types"
 import { foldDiacritics } from "@payky/core/utils/sql-text-search"
-import {
-  matchesItemSearch,
-  type SearchedItem,
-} from "../../shared/item-search.ts"
-
-/**
- * A section's key: its category's id, the items without one, or a category
- * queued library products wait to make (catalog/0011).
- */
-export type SectionKey = CatalogCategoryId | "uncategorized" | `new:${string}`
-
-/** The key of the section of a category not made yet (catalog/0011). */
-export const newSectionKey = (name: string): SectionKey => `new:${name}`
-
-/** What the editor reads of a catalog item to place it and find it. */
-interface EditorItem extends SearchedItem {
-  readonly categoryId: CatalogCategoryId | null
-}
-
-interface EditorCategory {
-  readonly id: CatalogCategoryId
-  readonly name: NonEmptyString255
-}
-
-/** One category of the editor and its items, as `SectionList` takes it. */
-export interface CatalogEditorSection<Item> {
-  readonly key: SectionKey
-  /**
-   * `null` for the items without a category, shown last, and for a category
-   * not made yet (`newName`).
-   */
-  readonly category: EditorCategory | null
-  /** A category queued library products wait to make, holding only them. */
-  readonly newName?: NonEmptyString255
-  readonly data: ReadonlyArray<Item>
-}
-
-/**
- * The catalog editor's sections (catalog/0010): every category in its
- * order, empty ones included, for an item is typed into its category's
- * section, each with its items in theirs, discounts included; then the
- * items without a category (or of a deleted one), shown while it has any or
- * while there are no categories to type into. A search keeps the items whose
- * name, internal name, SKU or scan code holds it, case and diacritics aside,
- * and only the sections left with any.
- *
- * Library products queued for a price (catalog/0011) show in their sections:
- * a category they wait to make (`newCategories`) gets a section of its own
- * after the others, and the uncategorized shows while one of them goes
- * there (`pendingUncategorized`).
- */
-export const catalogEditorSections = <Item extends EditorItem>({
-  items,
-  categories,
-  search,
-  newCategories = [],
-  pendingUncategorized = false,
-}: {
-  readonly items: ReadonlyArray<Item>
-  readonly categories: ReadonlyArray<EditorCategory>
-  readonly search: string
-  readonly newCategories?: ReadonlyArray<NonEmptyString255>
-  readonly pendingUncategorized?: boolean
-}): ReadonlyArray<CatalogEditorSection<Item>> => {
-  const term = foldDiacritics(search.trim())
-  const shown =
-    term === "" ? items : items.filter((item) => matchesItemSearch(item, term))
-  const known = new Set(categories.map((category) => category.id))
-  const sections = categories.map(
-    (category): CatalogEditorSection<Item> => ({
-      key: category.id,
-      category,
-      data: shown.filter((item) => item.categoryId === category.id),
-    })
-  )
-  const uncategorized = shown.filter(
-    (item) => item.categoryId === null || !known.has(item.categoryId)
-  )
-  const pending = newCategories.map(
-    (newName): CatalogEditorSection<Item> => ({
-      key: newSectionKey(newName),
-      category: null,
-      newName,
-      data: [],
-    })
-  )
-  const all: ReadonlyArray<CatalogEditorSection<Item>> = [
-    ...sections,
-    ...pending,
-    ...(uncategorized.length > 0 ||
-    categories.length === 0 ||
-    pendingUncategorized
-      ? [
-          {
-            key: "uncategorized" as const,
-            category: null,
-            data: uncategorized,
-          },
-        ]
-      : []),
-  ]
-  return term === "" ? all : all.filter((section) => section.data.length > 0)
-}
 
 /**
  * `text` without the code a hardware scan just typed at its end: a scan

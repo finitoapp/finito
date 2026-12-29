@@ -45,7 +45,6 @@ export const skBill = {
   "bill.itemsCount": "{value} ks",
   "bill.openedAt": "Otvorený {time}",
   "bill.favorites.chip": "Obľúbené",
-  "bill.favorites.title": "Obľúbené",
   "bill.favorites.done": "Hotovo",
   "bill.favorites.edit": "Upraviť výber a poradie",
   "bill.favorites.help":

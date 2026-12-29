@@ -1,9 +1,9 @@
 import { catalogItemPrice } from "@payky/app-shared/catalog-item-price"
 import type { CatalogCategoryId } from "@payky/core/modules/catalog-category/catalog-category-types"
 import type { CatalogItemRow } from "@payky/core/modules/catalog-item/catalog-item"
-import type { CatalogItemId } from "@payky/core/modules/catalog-item/catalog-item-types"
 import { getStaffDisplayName } from "@payky/core/modules/catalog-item/catalog-item-utils"
 import { setItemFavorite } from "@payky/core/modules/catalog-item/favorite-item-actions"
+import type { NonEmptyString255 } from "@payky/core/modules/shared/schema"
 import Star from "lucide-react-native/icons/star"
 import { memo, useDeferredValue, useMemo, useState } from "react"
 import { SectionList, useWindowDimensions } from "react-native"
@@ -25,12 +25,13 @@ import {
 } from "../../components/ui/dialog.tsx"
 import { Icon } from "../../components/ui/icon.tsx"
 import { pressFillClause } from "../../components/ui/press-fill.tsx"
+import { useInlineChoice } from "../../hooks/use-inline-choice.ts"
 import { useRunToast } from "../../hooks/use-run-toast.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
 import { control, fontSize, fontWeight } from "../../theme/tokens.ts"
+import { catalogItemSections } from "../shared/catalog-item-sections.ts"
 import type { WriteQueue } from "../shared/use-write-queue.ts"
-import { favoritePickerSections } from "./favorite-picker-sections.ts"
 
 interface FavoritePickerProps {
   /** The catalog items of the bill's currency. */
@@ -38,14 +39,11 @@ interface FavoritePickerProps {
   /** In their order. */
   readonly categories: ReadonlyArray<{
     readonly id: CatalogCategoryId
-    readonly name: string
+    readonly name: NonEmptyString255
   }>
   readonly pictureUrlOf: (item: CatalogItemRow) => string | undefined
-}
-
-/** A press whose write has not landed yet. */
-interface PendingPress {
-  readonly favorite: boolean
+  /** The bill's one queue for writes of its favorites. */
+  readonly enqueue: WriteQueue
 }
 
 /**
@@ -58,44 +56,14 @@ interface PendingPress {
 export function FavoritePickerDialog({
   open,
   onOpenChange,
-  enqueue,
   ...props
 }: FavoritePickerProps & {
   readonly open: boolean
   readonly onOpenChange: (open: boolean) => void
-  /** The bill's one queue for writes of its favorites. */
-  readonly enqueue: WriteQueue
 }) {
-  const runToast = useRunToast()
-  const [pending, setPending] = useState<
-    ReadonlyMap<CatalogItemId, PendingPress>
-  >(new Map())
-
-  // The star shows the press until its write lands, or fails with a toast;
-  // an item pressed again meanwhile waits for its last write.
-  const setFavorite = async (id: CatalogItemId, favorite: boolean) => {
-    const press: PendingPress = { favorite }
-    setPending((current) => new Map(current).set(id, press))
-    await enqueue(() =>
-      runToast(async (run) => {
-        await run.ok(setItemFavorite({ id, favorite }))
-      })
-    )
-    setPending((current) =>
-      current.get(id) === press
-        ? new Map([...current].filter(([other]) => other !== id))
-        : current
-    )
-  }
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <FavoritePickerContent
-        {...props}
-        pending={pending}
-        onFavoriteChange={(id, favorite) => void setFavorite(id, favorite)}
-        onDone={() => onOpenChange(false)}
-      />
+      <FavoritePickerContent {...props} onDone={() => onOpenChange(false)} />
     </Dialog>
   )
 }
@@ -105,12 +73,9 @@ function FavoritePickerContent({
   items,
   categories,
   pictureUrlOf,
-  pending,
-  onFavoriteChange,
+  enqueue,
   onDone,
 }: FavoritePickerProps & {
-  readonly pending: ReadonlyMap<CatalogItemId, PendingPress>
-  readonly onFavoriteChange: (id: CatalogItemId, favorite: boolean) => void
   readonly onDone: () => void
 }) {
   const { t } = useTranslation()
@@ -118,11 +83,12 @@ function FavoritePickerContent({
   const [search, setSearch] = useState("")
   const deferredSearch = useDeferredValue(search)
   const sections = useMemo(
-    () => favoritePickerSections({ items, categories, search: deferredSearch }),
+    () =>
+      catalogItemSections({ items, categories, search: deferredSearch }).filter(
+        (section) => section.data.length > 0
+      ),
     [items, categories, deferredSearch]
   )
-  const isFavorite = (item: CatalogItemRow) =>
-    pending.get(item.id)?.favorite ?? item.favoriteSortOrder !== null
 
   return (
     <DialogContent closeLabel={t("dialog.close")} size="wide" scroll="body">
@@ -135,7 +101,8 @@ function FavoritePickerContent({
           </DialogDescription>
           <DialogDescription>
             {t("bill.favorites.picker.selected", {
-              count: items.filter(isFavorite).length,
+              count: items.filter((item) => item.favoriteSortOrder !== null)
+                .length,
             })}
           </DialogDescription>
         </XStack>
@@ -159,7 +126,6 @@ function FavoritePickerContent({
         renderScrollComponent={(props) => <DialogListScroll {...props} />}
         sections={sections}
         keyExtractor={(item) => item.id}
-        extraData={pending}
         initialNumToRender={12}
         windowSize={7}
         keyboardShouldPersistTaps="handled"
@@ -167,7 +133,7 @@ function FavoritePickerContent({
         renderSectionHeader={({ section }) =>
           sections.length > 1 ? (
             <ListGroupLabel>
-              {section.name ?? t("bill.category.uncategorized")}
+              {section.category?.name ?? t("bill.category.uncategorized")}
             </ListGroupLabel>
           ) : null
         }
@@ -175,8 +141,7 @@ function FavoritePickerContent({
           <FavoriteRow
             item={item}
             pictureUrl={pictureUrlOf(item)}
-            favorite={isFavorite(item)}
-            onFavoriteChange={onFavoriteChange}
+            enqueue={enqueue}
           />
         )}
         ListEmptyComponent={<EmptyState description={t("bill.emptySearch")} />}
@@ -192,16 +157,24 @@ function FavoritePickerContent({
 const FavoriteRow = memo(function FavoriteRow({
   item,
   pictureUrl,
-  favorite,
-  onFavoriteChange,
+  enqueue,
 }: {
   readonly item: CatalogItemRow
   readonly pictureUrl: string | undefined
-  readonly favorite: boolean
-  readonly onFavoriteChange: (id: CatalogItemId, favorite: boolean) => void
+  readonly enqueue: WriteQueue
 }) {
   const { t } = useTranslation()
   const locale = useLocale()
+  const runToast = useRunToast()
+  const { value: favorite, choose } = useInlineChoice(
+    item.favoriteSortOrder !== null,
+    (next) =>
+      enqueue(() =>
+        runToast(async (run) => {
+          await run.ok(setItemFavorite({ id: item.id, favorite: next }))
+        })
+      )
+  )
   return (
     <ListItemFrame
       gap={12}
@@ -210,7 +183,7 @@ const FavoriteRow = memo(function FavoriteRow({
       py={6}
       bg={pressFillClause({ rest: "transparent", pressed: "neutral-soft" })}
       cursor="web:pointer"
-      onPress={() => onFavoriteChange(item.id, !favorite)}
+      onPress={() => void choose(!favorite)}
       accessible
       role="checkbox"
       aria-checked={favorite}

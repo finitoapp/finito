@@ -42,7 +42,6 @@ export const viBill = {
   "bill.itemsCount": "{value} món",
   "bill.openedAt": "Mở lúc {time}",
   "bill.favorites.chip": "Yêu thích",
-  "bill.favorites.title": "Yêu thích",
   "bill.favorites.done": "Xong",
   "bill.favorites.edit": "Sửa lựa chọn và thứ tự",
   "bill.favorites.help":

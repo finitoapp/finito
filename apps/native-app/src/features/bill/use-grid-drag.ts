@@ -150,8 +150,7 @@ export function useGridDrag<Id extends string>({
       if (current === null) return
       drag.current = null
       setGrab((last) => (last === null ? null : { ...last, held: false }))
-      if (current.moved && latest.current.ids.includes(current.id))
-        place(current.order)
+      if (current.moved) place(current.order)
     },
     /** Moves a brick one place without a drag, for a screen reader. */
     step: (id: Id, offset: -1 | 1) => {

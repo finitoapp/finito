@@ -44,7 +44,6 @@ export const enBill = {
   "bill.itemsCount": "{value} pcs",
   "bill.openedAt": "Opened {time}",
   "bill.favorites.chip": "Favorites",
-  "bill.favorites.title": "Favorites",
   "bill.favorites.done": "Done",
   "bill.favorites.edit": "Edit selection and order",
   "bill.favorites.help":

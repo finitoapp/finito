@@ -44,7 +44,6 @@ export const csBill = {
   "bill.itemsCount": "{value} ks",
   "bill.openedAt": "Otevřen {time}",
   "bill.favorites.chip": "Oblíbené",
-  "bill.favorites.title": "Oblíbené",
   "bill.favorites.done": "Hotovo",
   "bill.favorites.edit": "Upravit výběr a pořadí",
   "bill.favorites.help":

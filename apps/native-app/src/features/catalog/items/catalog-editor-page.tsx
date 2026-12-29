@@ -97,14 +97,16 @@ import { useProductLibrary } from "../../../hooks/use-product-library.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../../hooks/use-translation.ts"
 import { edgeWidth, shape } from "../../../theme/tokens.ts"
+import {
+  type CatalogItemSection,
+  catalogItemSections,
+  type SectionKey,
+} from "../../shared/catalog-item-sections.ts"
 import { useCatalogItemOptions } from "../../shared/use-catalog-item-options.ts"
 import { useWriteQueue, type WriteQueue } from "../../shared/use-write-queue.ts"
 import {
-  type CatalogEditorSection,
-  catalogEditorSections,
   type NewItemSubmit,
   newItemSubmit,
-  type SectionKey,
   withoutScan,
 } from "./catalog-editor.ts"
 import {
@@ -166,8 +168,8 @@ const keepWidth =
 const ADDED_MS = 2000
 
 /**
- * How soon after a hardware scan an Enter is the scan's own: on the web the
- * scanner hears the key first, on Android its event is sent first.
+ * How soon after a hardware scan an Enter is the scan's own: on Android its
+ * event reaches the scanner first, and the field still gets the key.
  */
 const SCAN_ENTER_MS = 100
 
@@ -483,7 +485,7 @@ function EditorLibraryPanel({
   )
 }
 
-type Section = CatalogEditorSection<EditorItem>
+type Section = CatalogItemSection<EditorItem>
 
 function CatalogEditor({
   library,
@@ -574,7 +576,7 @@ function CatalogEditor({
   )
   const sections = useMemo(
     () =>
-      catalogEditorSections({
+      catalogItemSections({
         items,
         categories,
         search: debouncedSearch,

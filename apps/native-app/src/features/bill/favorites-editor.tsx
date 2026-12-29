@@ -5,6 +5,7 @@ import {
   orderFavoriteItems,
   setItemFavorite,
 } from "@payky/core/modules/catalog-item/favorite-item-actions"
+import { useIsFocused } from "expo-router"
 import GripVertical from "lucide-react-native/icons/grip-vertical"
 import Plus from "lucide-react-native/icons/plus"
 import X from "lucide-react-native/icons/x"
@@ -122,13 +123,16 @@ export function FavoritesEditor({
   const { t } = useTranslation()
   const runToast = useRunToast()
   const [width, setWidth] = useState(0)
-  useCloseOnBackButton(true, onDone)
+  // Not under the tip screen, which a wide window opens over the editor.
+  useCloseOnBackButton(useIsFocused(), onDone)
 
   const write = (action: Parameters<typeof runToast>[0]) =>
     enqueue(() => runToast(action))
 
   const grid = brickGrid({ width, columns, aspectRatio })
-  const drag = useGridDrag({
+  // Apart from the rest: the React Compiler skips a component that reads a
+  // render value off an object holding a ref.
+  const { gridRef, ...drag } = useGridDrag({
     ids: items.map((item) => item.id),
     grid,
     write: (order) =>
@@ -159,7 +163,7 @@ export function FavoritesEditor({
           lineHeight={fontSize.base}
           fontWeight={fontWeight.bold}
         >
-          {t("bill.favorites.title")}
+          {t("bill.favorites.chip")}
         </Text>
         <View flex={1} items="flex-end">
           <Button label={t("bill.favorites.done")} onPress={onDone} />
@@ -187,7 +191,7 @@ export function FavoritesEditor({
         scrollEnabled={Platform.OS === "web" || drag.heldId === null}
       >
         <NativeView
-          ref={drag.gridRef}
+          ref={gridRef}
           onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
           style={{
             height: width === 0 ? 0 : gridHeight(grid, drag.order.length + 1),

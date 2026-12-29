@@ -8,7 +8,7 @@ import {
 } from "@payky/core/modules/tax-rate/tax-rate-types"
 import { testProductLibrary } from "@payky/core/testing/product-library"
 import { describe, expect, test } from "vitest"
-import { catalogEditorSections } from "./catalog-editor.ts"
+import { catalogItemSections } from "../../shared/catalog-item-sections.ts"
 import {
   dropPendingItems,
   nextMissingPrice,
@@ -182,7 +182,7 @@ describe("library products queued for a price (catalog/0011)", () => {
       "uncategorized",
     ])
     expect(
-      catalogEditorSections({
+      catalogItemSections({
         items: [],
         categories,
         search: "",

@@ -1,6 +1,5 @@
 import {
   View as NativeView,
-  Platform,
   type PressableProps,
   StyleSheet,
 } from "react-native"
@@ -16,13 +15,14 @@ import { fontSize, fontWeight } from "../../theme/tokens.ts"
 
 /**
  * What a brick that is React Native's `Pressable` takes to press as the
- * kit's buttons do. On Android a focusable one is clicked by a hardware
- * scan's closing Enter, which JS cannot stop there (`useHardwareScanner`),
- * and would sell the item once more; TalkBack still reaches the brick. In the
- * PWA the keyboard needs the focus. Nor does it play Android's touch sound.
+ * kit's buttons do. On Android `focusable` makes the view natively
+ * clickable, and a hardware scan's closing Enter, which JS cannot stop there
+ * (`useHardwareScanner`), would click a brick in focus and sell the item once
+ * more. In the PWA the browser clicks the button, so its keyboard works
+ * either way. Nor does a press play Android's touch sound.
  */
 export const brickPress = {
-  focusable: Platform.OS === "web",
+  focusable: false,
   android_disableSound: true,
 } as const satisfies PressableProps
 

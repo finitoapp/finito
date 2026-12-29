@@ -1,22 +1,12 @@
 import { sqliteTrue } from "@evolu/common"
 import { NO_OPTION } from "@payky/app-shared/inline-edit-codecs"
 import { CatalogCategoryId } from "@payky/core/modules/catalog-category/catalog-category-types"
-import {
-  FiatCurrencySchema,
-  NonEmptyString255Schema,
-} from "@payky/core/modules/shared/schema"
+import { FiatCurrencySchema } from "@payky/core/modules/shared/schema"
 import type { TaxRateId } from "@payky/core/modules/tax-rate/tax-rate-types"
 import { describe, expect, test } from "vitest"
-import {
-  catalogEditorSections,
-  newItemSubmit,
-  sameNameItem,
-  withoutScan,
-} from "./catalog-editor.ts"
+import { newItemSubmit, sameNameItem, withoutScan } from "./catalog-editor.ts"
 
-const name = (value: string) => NonEmptyString255Schema.parse(value)
 const coffee = CatalogCategoryId.parse("coffeeAAAAAAAAAAAAAAAA")
-const bakery = CatalogCategoryId.parse("bakeryAAAAAAAAAAAAAAAA")
 const item = (
   itemName: string,
   categoryId: CatalogCategoryId | null,
@@ -27,75 +17,6 @@ const item = (
   sku: fields.sku ?? null,
   scanCode: fields.scanCode ?? null,
   categoryId,
-})
-const categories = [
-  { id: coffee, name: name("Káva") },
-  { id: bakery, name: name("Pečivo") },
-]
-const sectionNames = (
-  sections: ReturnType<typeof catalogEditorSections<ReturnType<typeof item>>>
-) =>
-  sections.map((section) => [
-    section.category?.name ?? null,
-    section.data.map((row) => row.name),
-  ])
-
-describe("the catalog editor's sections (catalog/0010)", () => {
-  test("lists every category in its order, an empty one included, and the uncategorized last", () => {
-    expect(
-      sectionNames(
-        catalogEditorSections({
-          items: [
-            item("Latte", coffee),
-            item("Sleva", null),
-            item("Orphan", CatalogCategoryId.parse("goneAAAAAAAAAAAAAAAAAA")),
-            item("Espresso", coffee),
-          ],
-          categories,
-          search: "",
-        })
-      )
-    ).toEqual([
-      ["Káva", ["Latte", "Espresso"]],
-      ["Pečivo", []],
-      [null, ["Sleva", "Orphan"]],
-    ])
-  })
-
-  test("leaves the uncategorized out while it is empty and there are categories to type into", () => {
-    expect(
-      sectionNames(
-        catalogEditorSections({
-          items: [item("Latte", coffee)],
-          categories,
-          search: "",
-        })
-      )
-    ).toEqual([
-      ["Káva", ["Latte"]],
-      ["Pečivo", []],
-    ])
-    expect(
-      sectionNames(
-        catalogEditorSections({ items: [], categories: [], search: "" })
-      )
-    ).toEqual([[null, []]])
-  })
-
-  test("searches the name, internal name, SKU and scan code, case and diacritics aside, showing only sections that match", () => {
-    const items = [
-      item("Latte", coffee, { internalName: "Mléčná káva" }),
-      item("Rohlík", bakery, { sku: "ROH-1", scanCode: "8594001234567" }),
-      item("Čaj", null),
-    ]
-    const search = (term: string) =>
-      sectionNames(catalogEditorSections({ items, categories, search: term }))
-    expect(search(" MLECNA ")).toEqual([["Káva", ["Latte"]]])
-    expect(search("roh-1")).toEqual([["Pečivo", ["Rohlík"]]])
-    expect(search("859400")).toEqual([["Pečivo", ["Rohlík"]]])
-    expect(search("caj")).toEqual([[null, ["Čaj"]]])
-    expect(search("nothing")).toEqual([])
-  })
 })
 
 describe("a create row's duplicate warning (catalog/0010)", () => {
