@@ -144,9 +144,9 @@ screen.
 
 ## Enforced by
 
-- `apps/native-app/src/features/catalog/items/catalog-editor.test.ts > the catalog editor's sections (catalog/0010) > lists every category in its order, an empty one included, and the uncategorized last`
-- `apps/native-app/src/features/catalog/items/catalog-editor.test.ts > the catalog editor's sections (catalog/0010) > leaves the uncategorized out while it is empty and there are categories to type into`
-- `apps/native-app/src/features/catalog/items/catalog-editor.test.ts > the catalog editor's sections (catalog/0010) > searches the name, internal name, SKU and scan code, case and diacritics aside, showing only sections that match`
+- `apps/native-app/src/features/shared/catalog-item-sections.test.ts > the catalog editor's sections (catalog/0010) > lists every category in its order, an empty one included, and the uncategorized last`
+- `apps/native-app/src/features/shared/catalog-item-sections.test.ts > the catalog editor's sections (catalog/0010) > leaves the uncategorized out while it is empty and there are categories to type into`
+- `apps/native-app/src/features/shared/catalog-item-sections.test.ts > the catalog editor's sections (catalog/0010) > searches the name, internal name, SKU and scan code, case and diacritics aside, showing only sections that match`
 - `apps/native-app/src/features/catalog/items/catalog-editor.test.ts > a create row's duplicate warning (catalog/0010) > finds the section's item of the name typed, case, diacritics and spaces aside`
 - `apps/native-app/src/features/catalog/items/catalog-editor.test.ts > a create row's submit (catalog/0010) > saves a named, priced row with its VAT rate`
 - `apps/native-app/src/features/catalog/items/catalog-editor.test.ts > a create row's submit (catalog/0010) > sends the cursor to the name while nothing is named`

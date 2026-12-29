@@ -1,0 +1,144 @@
+# catalog/0023, navigation/0025: favorites picked over the bill, the next
+# bill opening on them, a search still finding the rest, and one taken off
+# in their editor. Finito only: Payky has no favorites.
+appId: ${APP_ID}
+tags: [bill]
+---
+- runFlow: ../../subflows/seed-onboarding.yaml
+- runFlow:
+    file: ../../subflows/add-catalog-item.yaml
+    env:
+      NAME: Coffee
+      PRICE: "5"
+- runFlow:
+    file: ../../subflows/add-catalog-item.yaml
+    env:
+      NAME: Tea
+      PRICE: "3"
+- runFlow:
+    file: ../../subflows/add-catalog-item.yaml
+    env:
+      NAME: Cake
+      PRICE: "4"
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: ""
+      TEXT: ${output.t["home.pay"]}
+- runFlow: ../../subflows/start-new-bill.yaml
+# Without a favorite the bill opens on All, offering the chip.
+- assertVisible: ${output.t["bill.favorites.chip"]}
+- assertVisible: Coffee
+- assertVisible: Cake
+- tapOn: ${output.t["bill.favorites.chip"]}
+- extendedWaitUntil:
+    visible: ${output.t["bill.favorites.empty.title"]}
+    timeout: 10000
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["bill.favorites.choose"]}
+- extendedWaitUntil:
+    visible: ${output.re(output.t["bill.favorites.picker.description"])}
+    timeout: 10000
+# No brick shows behind the picker, so the names are its rows.
+- tapOn: Coffee
+- tapOn: Tea
+- extendedWaitUntil:
+    visible: '${output.tv("bill.favorites.picker.selected", { count: 2 })}'
+    timeout: 10000
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["bill.favorites.done"]}
+- extendedWaitUntil:
+    notVisible: ${output.re(output.t["bill.favorites.picker.description"])}
+    timeout: 10000
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: '${output.tv("bill.brick.add.aria", { name: "Coffee" })}'
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: '${output.tv("bill.brick.add.aria", { name: "Tea" })}'
+# The next bill opens on them alone.
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: ""
+      TEXT: ${output.t["tables.tile.newBill"]}
+- runFlow: ../../subflows/start-new-bill.yaml
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: '${output.tv("bill.brick.add.aria", { name: "Coffee" })}'
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: '${output.tv("bill.brick.add.aria", { name: "Tea" })}'
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: '${output.tv("bill.brick.add.aria", { name: "Cake" })}'
+      HIDDEN: "true"
+# A search covers the whole catalog, and closing it brings them back.
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["bill.search.open.aria"]}
+- runFlow:
+    file: ../../subflows/type-input.yaml
+    env:
+      LABEL: ${output.t["bill.search"]}
+      VALUE: Cake
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: '${output.tv("bill.brick.add.aria", { name: "Cake" })}'
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: '${output.tv("bill.brick.add.aria", { name: "Coffee" })}'
+      HIDDEN: "true"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["bill.search.close.aria"]}
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: '${output.tv("bill.brick.add.aria", { name: "Cake" })}'
+      HIDDEN: "true"
+# The editor takes one off.
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["bill.favorites.edit"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: '${output.tv("bill.favorites.remove.aria", { name: "Tea" })}'
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: '${output.tv("bill.favorites.remove.aria", { name: "Tea" })}'
+      HIDDEN: "true"
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["bill.favorites.done"]}
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: '${output.tv("bill.brick.add.aria", { name: "Coffee" })}'
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: '${output.tv("bill.brick.add.aria", { name: "Tea" })}'
+      HIDDEN: "true"

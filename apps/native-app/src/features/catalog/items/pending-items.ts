@@ -24,7 +24,10 @@ import {
 } from "@payky/core/modules/shared/schema"
 import type { TaxRateRow } from "@payky/core/modules/tax-rate/tax-rate"
 import type { TaxRateId } from "@payky/core/modules/tax-rate/tax-rate-types"
-import { newSectionKey, type SectionKey } from "./catalog-editor.ts"
+import {
+  newSectionKey,
+  type SectionKey,
+} from "../../shared/catalog-item-sections.ts"
 
 /**
  * A library product queued in the catalog editor, waiting for its price

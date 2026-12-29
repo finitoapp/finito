@@ -1128,6 +1128,9 @@ export const enSettings = {
   "catalog.items.form.customUnitQuantity.description":
     "The till asks for the quantity at every sale.",
   "catalog.items.form.customUnitQuantity.label": "Custom quantity",
+  "catalog.items.form.favorite.label": "Favorite",
+  "catalog.items.form.favorite.description":
+    "Offered among the favorites when you sell.",
   "catalog.items.form.keypadTile.note": "This item is a keypad tile.",
   "catalog.items.form.keypadTile.leaves": "The item leaves the keypad.",
   "catalog.items.form.description.invalid":
@@ -2070,6 +2073,7 @@ export const enSettings = {
   "access.action.revealRecoveryPhrase": "Reveal the recovery phrase",
   "access.action.sendLogToSupport": "Send the log to support",
   "access.action.takeNumberingCode": "Give this device a new numbering code",
+  "access.action.editFavorites": "Edit favorite items",
   "access.action.editKeypadTile": "Edit a keypad tile",
   "access.action.discardBill": "Discard the bill",
   "access.action.enable": "Turn access control on with the current PIN",

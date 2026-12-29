@@ -1121,6 +1121,9 @@ export const csSettings = {
   "catalog.items.form.customUnitQuantity.description":
     "Pokladna se při každém prodeji zeptá na množství.",
   "catalog.items.form.customUnitQuantity.label": "Vlastní množství",
+  "catalog.items.form.favorite.label": "Oblíbená",
+  "catalog.items.form.favorite.description":
+    "Při prodeji se nabídne mezi oblíbenými.",
   "catalog.items.form.keypadTile.note": "Položka je dlaždicí numpadu.",
   "catalog.items.form.keypadTile.leaves": "Položka zmizí z numpadu.",
   "catalog.items.form.description.invalid":
@@ -2063,6 +2066,7 @@ export const csSettings = {
   "access.action.revealRecoveryPhrase": "Zobrazit obnovovací frázi",
   "access.action.sendLogToSupport": "Poslat výpis podpoře",
   "access.action.takeNumberingCode": "Dát zařízení nový kód číslování",
+  "access.action.editFavorites": "Upravit oblíbené položky",
   "access.action.editKeypadTile": "Upravit dlaždici numpadu",
   "access.action.discardBill": "Zahodit účet",
   "access.action.enable": "Zapnout řízení přístupu se současným PINem",

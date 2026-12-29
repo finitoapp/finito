@@ -19,7 +19,7 @@ export const wideBrickAspectRatio = 1.6
 const MIN_BRICK_WIDTH = 192
 
 /** The gap between the bill grid's bricks. */
-const GRID_GAP = 8
+export const GRID_GAP = 8
 
 /**
  * How many columns of item bricks fit in `width`, as web's

@@ -1176,6 +1176,9 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "catalog.items.form.customUnitQuantity.description":
     "Máy tính tiền hỏi số lượng mỗi lần bán.",
   "catalog.items.form.customUnitQuantity.label": "Số lượng tùy chỉnh",
+  "catalog.items.form.favorite.label": "Yêu thích",
+  "catalog.items.form.favorite.description":
+    "Khi bán, mặt hàng hiện trong mục yêu thích.",
   "catalog.items.form.keypadTile.note":
     "Mặt hàng này là một ô trên bàn phím số.",
   "catalog.items.form.keypadTile.leaves": "Mặt hàng biến mất khỏi bàn phím số.",
@@ -2116,6 +2119,7 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "access.action.deletePayment": "Xóa khoản thanh toán",
   "access.action.sendLogToSupport": "Gửi nhật ký cho bộ phận hỗ trợ",
   "access.action.takeNumberingCode": "Cấp mã đánh số mới cho thiết bị này",
+  "access.action.editFavorites": "Sửa các mặt hàng yêu thích",
   "access.action.editKeypadTile": "Chỉnh sửa một ô trên bàn phím số",
   "access.action.discardBill": "Hủy đơn",
   "access.action.enable": "Bật kiểm soát truy cập bằng mã PIN hiện tại",

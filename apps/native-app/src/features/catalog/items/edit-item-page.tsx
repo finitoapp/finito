@@ -38,6 +38,7 @@ import {
   getStaffDisplayName,
   isDiscountPrice,
 } from "@payky/core/modules/catalog-item/catalog-item-utils"
+import { setItemFavorite } from "@payky/core/modules/catalog-item/favorite-item-actions"
 import { isKeypadTileEligible } from "@payky/core/modules/catalog-item/keypad-tile-utils"
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
 import { taxRatesQuery } from "@payky/core/modules/tax-rate/tax-rate-queries"
@@ -54,6 +55,7 @@ import { Screen, ScreenDialogFooter } from "../../../components/screen.tsx"
 import { Button } from "../../../components/ui/button.tsx"
 import {
   Field,
+  FieldContent,
   FieldDescription,
   FieldLabel,
 } from "../../../components/ui/field.tsx"
@@ -65,6 +67,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../../components/ui/select.tsx"
+import { Switch } from "../../../components/ui/switch.tsx"
 import { useDetailDialog } from "../../../core/master-pane.ts"
 import { useConfirmedRun } from "../../../hooks/use-confirmed-run.ts"
 import {
@@ -105,7 +108,8 @@ const taxRateCodec = optionalIdCodec<TaxRateId>()
  *
  * Laid out as the create form is (`ItemFormSection`): the name; the price
  * with its currency beside the VAT rate, then the category and, while
- * switched on, the business activity (catalog/0017); the
+ * switched on, the business activity (catalog/0017), and whether it is a
+ * favorite (catalog/0023), Finito's alone; the
  * description; what only the staff see; the codes. In the dialog over the
  * catalog editor its footer holds Delete and Done, which closes it; on a
  * phone Delete ends the screen.
@@ -219,6 +223,13 @@ function EditCatalogItemForm({ item }: { readonly item: CatalogItemRow }) {
   )
   const taxRate = useInlineChoice(item.taxRateId, (next) =>
     saveItem({ taxRateId: next })
+  )
+  // A switch of its own rather than `updateCatalogItem`: a new favorite takes
+  // the place after the last one (catalog/0023).
+  const favorite = useInlineChoice(item.favoriteSortOrder !== null, (next) =>
+    runToast(async (run) => {
+      await run.ok(setItemFavorite({ id: item.id, favorite: next }))
+    })
   )
   const keypadTileEligibility = useKeypadTileEligibility()
 
@@ -412,6 +423,20 @@ function EditCatalogItemForm({ item }: { readonly item: CatalogItemRow }) {
           onValueChange={(next) => void businessActivity.choose(next)}
           disabled={businessActivity.saving}
         />
+        <Field orientation="horizontal">
+          <Switch
+            aria-label={t("catalog.items.form.favorite.label")}
+            checked={favorite.value}
+            disabled={favorite.saving}
+            onCheckedChange={(next) => void favorite.choose(next)}
+          />
+          <FieldContent>
+            <FieldLabel>{t("catalog.items.form.favorite.label")}</FieldLabel>
+            <FieldDescription>
+              {t("catalog.items.form.favorite.description")}
+            </FieldDescription>
+          </FieldContent>
+        </Field>
       </ItemFormSection>
       <ItemFormSection>
         <InlineEditField

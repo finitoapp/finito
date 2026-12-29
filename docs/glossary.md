@@ -67,6 +67,13 @@ where it is specified; the specification wins over this page.
   (`docs/decisions/catalog/0019`, `docs/decisions/catalog/0022`). An item
   without a price is always asked for one (`docs/decisions/catalog/0020`).
   Not a **manual amount**, which has no catalog item.
+- **Favorite** (`favoriteSortOrder`, Oblíbené) — a catalog item the merchant
+  picked by hand to be offered first on Finito's bill, in an order of its own
+  that every device of the account shares (`docs/decisions/catalog/0023`,
+  `docs/decisions/navigation/0025`). Not a **keypad tile**
+  (`keypadSortOrder`, `docs/decisions/payment/0041`), an item the keypad
+  sells at the amount typed: the two places are independent, and an item can
+  hold both.
 - **Catalog editor** — Finito's Settings › Items (`/settings/items`): the
   catalog as one card of sections, a **category** each, its items as rows
   and a **create row** at its end where the next item's name, price and VAT
