@@ -10,6 +10,8 @@ import {
 import { formatTime } from "@payky/app-shared/format-date"
 import { useEetSending } from "@payky/app-shared/use-eet-sending"
 import { nextMinute, useNow } from "@payky/app-shared/use-now"
+import { eetSalesByPaymentIdQuery } from "@payky/core/modules/eet/eet-queries"
+import { isPaymentReportedTwice } from "@payky/core/modules/eet/eet-utils"
 import {
   paymentDetailQuery,
   paymentReconciliationsQuery,
@@ -136,6 +138,7 @@ function PaymentDetail({ paymentId }: { readonly paymentId: PaymentId }) {
   const reconciliations = useEvoluQuery(
     paymentReconciliationsQuery(paymentId)
   ).data
+  const eetSales = useEvoluQuery(eetSalesByPaymentIdQuery(paymentId)).data
   const [paymentNumber] = useEvoluQuery(
     paymentNumberByPaymentIdQuery(paymentId)
   ).data
@@ -178,6 +181,19 @@ function PaymentDetail({ paymentId }: { readonly paymentId: PaymentId }) {
     paymentMethodKinds,
   } = state
   const isTransferRepeated = repeatedTransferOf(reconciliations) !== null
+  // Merging would leave both sales in EET, which only a refund reverses
+  // (payment/0048).
+  const isReportedTwice = isTransferRepeated && isPaymentReportedTwice(eetSales)
+  const canMergeTransfer = isTransferRepeated && !isReportedTwice
+  const refundsFirst = isReportedTwice && !collision.isRefunded
+  const refundButton = (
+    <Button
+      size="lg"
+      variant={refundsFirst ? "default" : "outline"}
+      label={t("paymentDetail.collision.refund")}
+      onPress={collision.refund}
+    />
+  )
 
   const footer =
     status === "pending" ? (
@@ -223,7 +239,7 @@ function PaymentDetail({ paymentId }: { readonly paymentId: PaymentId }) {
           }
           onMergeTransfer={
             // The alert offers it until the excess is marked as resolved.
-            isTransferRepeated && !hasExcessSettlementCollision
+            canMergeTransfer && !hasExcessSettlementCollision
               ? () => void collision.mergeTransfer()
               : undefined
           }
@@ -270,12 +286,15 @@ function PaymentDetail({ paymentId }: { readonly paymentId: PaymentId }) {
           <CollisionAlert
             title={t("paymentDetail.excessCollision.title")}
             description={t(
-              isTransferRepeated
-                ? "paymentDetail.repeatedTransfer.description"
-                : "paymentDetail.excessCollision.description"
+              isReportedTwice
+                ? "paymentDetail.repeatedTransfer.reportedTwice"
+                : isTransferRepeated
+                  ? "paymentDetail.repeatedTransfer.description"
+                  : "paymentDetail.excessCollision.description"
             )}
           >
-            {isTransferRepeated ? (
+            {refundsFirst ? refundButton : null}
+            {canMergeTransfer ? (
               <Button
                 size="lg"
                 label={t("paymentDetail.repeatedTransfer.merge")}
@@ -284,17 +303,12 @@ function PaymentDetail({ paymentId }: { readonly paymentId: PaymentId }) {
             ) : null}
             <Button
               size="lg"
-              variant={isTransferRepeated ? "outline" : "default"}
+              variant={canMergeTransfer || refundsFirst ? "outline" : "default"}
               label={t("paymentDetail.excessCollision.acknowledge")}
               pending={collision.excessResolvePending}
               onPress={() => void collision.acknowledgeExcess()}
             />
-            <Button
-              size="lg"
-              variant="outline"
-              label={t("paymentDetail.collision.refund")}
-              onPress={collision.refund}
-            />
+            {refundsFirst ? null : refundButton}
           </CollisionAlert>
         ) : null}
 

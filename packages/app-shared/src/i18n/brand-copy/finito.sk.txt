@@ -44,6 +44,7 @@ settings.website.unreadable: "Tento web potrebuje novšiu verziu Finita. Aktuali
 settings.receiptPrinter.goojprt.confirm.description: "Zmení nastavenie uložené priamo v tlačiarni a je určené pre tlačiarne Goojprt. Iná tlačiareň môže tlačiť nezmysly alebo sa zmeniť tak, že to Finito nevráti."
 paymentDetail.taxDocument.inputFromNewerApp: "Tento doklad bol rozpracovaný v novšej verzii Finita. Aktualizujte aplikáciu, aby ste ho mohli zmeniť."
 paymentDetail.refunds.method.outside: "Mimo Finita"
+paymentDetail.repeatedTransfer.reportedTwice: "Prevod potvrdila obsluha ručne, rovnaký je aj vo výpise z banky a v EET sú oba. Zaznamenajte vrátenie preplatku, tým sa druhý predaj v EET stornuje. Ak zákazník zaplatil iba raz, zvoľte „Mimo Finita“ a nič mu neposielajte. Potom platbu označte ako vyriešenú."
 refund.dialog.method.outside: "Mimo Finita, napríklad na platobnom termináli"
 paymentWait.monetaWatch.unreachable: "Banka neodpovedá. Finito to skúša ďalej."
 accountTransfer.source.qr.instructions: "Na novom zariadení otvorte Finito, zvoľte „Preniesť z iného zariadenia“ a naskenujte tento kód."

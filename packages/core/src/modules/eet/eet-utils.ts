@@ -149,6 +149,17 @@ export const deriveEetReversalAmount = ({
   return Math.max(0, Math.min(reversibleAmount, unreversed, goodsReversible))
 }
 
+/**
+ * Whether EET was sent more than one sale of the payment, as two devices cut
+ * off from sync each send theirs (eet/0020). Only a refund takes one back.
+ */
+export const isPaymentReportedTwice = (
+  sales: ReadonlyArray<{
+    readonly unsupportedReason: EetUnsupportedReason | null
+  }>
+): boolean =>
+  sales.filter(({ unsupportedReason }) => unsupportedReason === null).length > 1
+
 export const createEetReversalId = (refundId: RefundId): EetReversalId =>
   createIdFromString<"EetReversal">(`eetReversal:${refundId}`)
 

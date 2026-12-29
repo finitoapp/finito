@@ -44,6 +44,7 @@ settings.website.unreadable: "Trang web này cần phiên bản Finito mới hơ
 settings.receiptPrinter.goojprt.confirm.description: "Thao tác này thay đổi một cài đặt lưu ngay trong máy in và dành cho máy in Goojprt. Máy in khác có thể in sai hoặc bị thay đổi theo cách Finito không hoàn tác được."
 paymentDetail.taxDocument.inputFromNewerApp: "Chứng từ này đã được bắt đầu trong phiên bản Finito mới hơn. Hãy cập nhật ứng dụng để thay đổi."
 paymentDetail.refunds.method.outside: "Ngoài Finito"
+paymentDetail.repeatedTransfer.reportedTwice: "Nhân viên đã xác nhận khoản chuyển bằng tay, ngân hàng cũng ghi nhận khoản đó và EET có cả hai. Hãy ghi nhận hoàn tiền phần thừa: giao dịch thứ hai trong EET sẽ được đảo. Nếu khách chỉ trả một lần, hãy chọn “Ngoài Finito” và không gửi gì cho khách. Sau đó đánh dấu khoản thanh toán là đã xử lý."
 refund.dialog.method.outside: "Ngoài Finito, ví dụ trên máy POS"
 paymentWait.monetaWatch.unreachable: "Ngân hàng không phản hồi. Finito vẫn tiếp tục kiểm tra."
 accountTransfer.source.qr.instructions: "Trên thiết bị mới, mở Finito, chọn “Chuyển từ thiết bị khác” và quét mã này."

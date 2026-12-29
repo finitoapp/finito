@@ -33,6 +33,7 @@ import {
   isEetLogSyncEnabled,
   isEetSaleOverdue,
   isEetSandboxActive,
+  isPaymentReportedTwice,
   looksLikeDisEstablishmentId,
   parseEetWarnings,
   resolveEetEnvironment,
@@ -838,4 +839,13 @@ describe("deriveEetReversalAmount", () => {
       })
     ).toBe(2_000)
   })
+})
+
+test("isPaymentReportedTwice: two sales EET takes, not one beside a sale it never takes", () => {
+  const sale = { unsupportedReason: null }
+  expect(isPaymentReportedTwice([sale, sale])).toBe(true)
+  expect(isPaymentReportedTwice([sale])).toBe(false)
+  expect(
+    isPaymentReportedTwice([sale, { unsupportedReason: "currency" }])
+  ).toBe(false)
 })

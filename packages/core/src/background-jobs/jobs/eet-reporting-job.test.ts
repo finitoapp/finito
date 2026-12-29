@@ -10,9 +10,17 @@ import { createQerkoSocketDep } from "../../integrations/qerko/qerko-socket.ts"
 import { createYadioApiDep } from "../../integrations/yadio/yadio-client.ts"
 import {
   createAccount,
+  saveFiatBankAccount,
   saveQerkoPaymentAccount,
 } from "../../modules/account/account-actions.ts"
-import { createQerkoPaymentAccountId } from "../../modules/account/account-utils.ts"
+import {
+  createIbanAccountId,
+  createQerkoPaymentAccountId,
+} from "../../modules/account/account-utils.ts"
+import {
+  computeAccountTransactionRows,
+  upsertAccountTransactionRows,
+} from "../../modules/account-transaction/account-transaction-actions.ts"
 import {
   addManualAmountToBill,
   createBill,
@@ -54,6 +62,7 @@ import {
 } from "../../modules/eet/eet-types.ts"
 import {
   formatEetDateTime,
+  isPaymentReportedTwice,
   toEetCashRegisterId,
 } from "../../modules/eet/eet-utils.ts"
 import { switchDocumentsOff } from "../../modules/legal-entity/legal-entity-actions.ts"
@@ -74,6 +83,8 @@ import {
 import { derivePaymentStatus } from "../../modules/payment/payment-status-utils.ts"
 import type { PaymentId } from "../../modules/payment/payment-types.ts"
 import { saveQerkoPlugin } from "../../modules/qerko-plugin/qerko-plugin-actions.ts"
+import { upsertReconciliationClaimRows } from "../../modules/reconciliation-claim/reconciliation-claim-actions.ts"
+import { createAutomaticReconciliationClaim } from "../../modules/reconciliation-claim/reconciliation-claim-utils.ts"
 import {
   refundPayment,
   refundWholePayment,
@@ -89,6 +100,7 @@ import {
 import {
   DateStringSchema,
   IbanSchema,
+  Integer,
   NonEmptyString255,
   NonEmptyStringSchema,
   NonNegativeInteger,
@@ -1282,6 +1294,88 @@ describe("eet reporting job: takeover", () => {
   })
 })
 
+const testIban = IbanSchema.decode("CZ6508000000192000145399")
+
+const documentsOf = (context: EetTestContext, paymentId: PaymentId) =>
+  context.deps.evolu.loadQuery(taxDocumentsByPaymentIdQuery(paymentId))
+
+/** The bank's sync finding the transfer that pays `paymentId`. */
+const claimListedTransfer = async (
+  context: EetTestContext,
+  paymentId: PaymentId
+): Promise<void> => {
+  const { evolu, evoluOwner, date } = context.deps
+  const transaction = computeAccountTransactionRows(
+    {
+      accountId: createIbanAccountId({ iban: testIban, currency: "CZK" }),
+      amount: Integer(25_000),
+      currency: "CZK",
+      occurredAt: TimestampMs(date.now().getTime()),
+      note: null,
+      internalTransferGroupId: null,
+      source: { deviceId: null, source: "auto" },
+      iban: {
+        variableSymbol: null,
+        constantSymbol: null,
+        specificSymbol: null,
+        bankReference: NonEmptyString255("E-1"),
+      },
+    },
+    date.now()
+  )
+  await runMutationWithCompletion((completion) => {
+    const options = { ...completion, owner: evoluOwner }
+    upsertAccountTransactionRows(evolu, transaction, options)
+    upsertReconciliationClaimRows(
+      evolu,
+      createAutomaticReconciliationClaim(paymentId, transaction.id, date.now()),
+      null,
+      options
+    )
+  })
+}
+
+/** What one device wrote about its payments reaching another one. */
+const syncPayments = async (
+  from: EetTestContext,
+  to: EetTestContext
+): Promise<void> => {
+  const rows = await Promise.all(
+    (
+      [
+        "payment",
+        "accountTransaction",
+        "accountTransactionIban",
+        "reconciliationClaim",
+        "taxDocument",
+        "taxDocumentReservation",
+        "eetSale",
+        "eetSaleConfirmation",
+      ] as const
+    ).map(async (table) => ({
+      table,
+      rows: await from.deps.evolu.loadQuery(
+        createQuery((db) => db.selectFrom(table).selectAll())
+      ),
+    }))
+  )
+  await runMutationWithCompletion((completion) => {
+    for (const { table, rows: written } of rows) {
+      for (const {
+        createdAt: _createdAt,
+        updatedAt: _updatedAt,
+        ownerId: _ownerId,
+        ...row
+      } of written) {
+        to.deps.evolu.upsert(table, row as never, {
+          ...completion,
+          owner: to.deps.evoluOwner,
+        })
+      }
+    }
+  })
+}
+
 const salesOf = (context: EetTestContext, paymentId: PaymentId) =>
   context.deps.evolu.loadQuery(eetSalesByPaymentIdQuery(paymentId))
 
@@ -1711,6 +1805,52 @@ describe("eet reporting job: reversals of extra money", () => {
     expect(job.errors).toEqual([])
   })
 
+  test("refunding the excess of a transfer two cut off devices each documented and reported reverses one sale and corrects no document", async () => {
+    await using till = await createEetTestContext({ documents: {} })
+    await using phone = await createEetTestContext({ documents: {} })
+    for (const device of [till, phone]) {
+      await configureEet(device)
+      await using run = testCreateRun(device.deps)
+      await run.ok(
+        saveFiatBankAccount({ enabled: true, currency: "CZK", iban: testIban })
+      )
+    }
+    const paymentId = await createTestPayment(till)
+    await syncPayments(till, phone)
+
+    // The till's sync finds the transfer, staff confirm it on the phone.
+    await claimListedTransfer(till, paymentId)
+    await confirmTransferByHand(phone, paymentId)
+    for (const device of [till, phone]) {
+      await using _job = await startJob(device)
+      await expect
+        .poll(() => saleOf(device, paymentId))
+        .toMatchObject([{ pok: expect.any(String) }])
+      await expect.poll(() => documentsOf(device, paymentId)).toHaveLength(1)
+    }
+    await syncPayments(phone, till)
+    const sales = await salesOf(till, paymentId)
+    expect(sales).toHaveLength(2)
+    expect(isPaymentReportedTwice(sales)).toBe(true)
+    await expect(documentsOf(till, paymentId)).resolves.toHaveLength(2)
+
+    await using run = testCreateRun(till.deps)
+    await run.orThrow(
+      refundPayment({
+        paymentId,
+        method: "outside",
+        deviceId: till.deviceId,
+        amount: NonNegativeInteger(25_000),
+      })
+    )
+    await using job = await startJob(till)
+    await expect
+      .poll(() => reversalsOf(till, paymentId))
+      .toMatchObject([{ amount: 25_000, pok: expect.any(String) }])
+    await expect(documentsOf(till, paymentId)).resolves.toHaveLength(2)
+    expect(job.errors).toEqual([])
+  }, 15_000)
+
   test("sends the reversal only once the extra sale is confirmed", async () => {
     await using context = await createEetTestContext({ documents: {} })
     await configureEet(context)
@@ -1773,9 +1913,6 @@ describe("eet reporting job: reversals of extra money", () => {
     expect(job.errors).toEqual([])
   })
 })
-
-const documentsOf = (context: EetTestContext, paymentId: PaymentId) =>
-  context.deps.evolu.loadQuery(taxDocumentsByPaymentIdQuery(paymentId))
 
 describe("eet reporting job: documents", () => {
   test("reports no payment whose document is undecided or declined", async () => {
