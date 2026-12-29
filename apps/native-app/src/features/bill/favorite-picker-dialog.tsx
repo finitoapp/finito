@@ -29,7 +29,7 @@ import { useRunToast } from "../../hooks/use-run-toast.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
 import { control, fontSize, fontWeight } from "../../theme/tokens.ts"
-import { useWriteQueue } from "../shared/use-write-queue.ts"
+import type { WriteQueue } from "../shared/use-write-queue.ts"
 import { favoritePickerSections } from "./favorite-picker-sections.ts"
 
 interface FavoritePickerProps {
@@ -58,15 +58,15 @@ interface PendingPress {
 export function FavoritePickerDialog({
   open,
   onOpenChange,
+  enqueue,
   ...props
 }: FavoritePickerProps & {
   readonly open: boolean
   readonly onOpenChange: (open: boolean) => void
+  /** The bill's one queue for writes of its favorites. */
+  readonly enqueue: WriteQueue
 }) {
   const runToast = useRunToast()
-  // Kept over closing and reopening the dialog: presses are written one
-  // after another, as two at once would take the same place.
-  const enqueue = useWriteQueue()
   const [pending, setPending] = useState<
     ReadonlyMap<CatalogItemId, PendingPress>
   >(new Map())

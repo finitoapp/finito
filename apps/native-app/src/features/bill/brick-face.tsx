@@ -1,4 +1,9 @@
-import { View as NativeView, StyleSheet } from "react-native"
+import {
+  View as NativeView,
+  Platform,
+  type PressableProps,
+  StyleSheet,
+} from "react-native"
 import { Text, useTheme, View, YStack } from "tamagui"
 import { LibraryPictureFill } from "../../components/library-picture.tsx"
 import { fontSize, fontWeight } from "../../theme/tokens.ts"
@@ -6,8 +11,20 @@ import { fontSize, fontWeight } from "../../theme/tokens.ts"
 /**
  * What a brick of the bill shows of its item, drawn alike by the grid's
  * `ItemBrick` and the favorites' editor: the library picture under a scrim,
- * and the name and price at the bottom.
+ * the name and price at the bottom, and how its press behaves.
  */
+
+/**
+ * What a brick that is React Native's `Pressable` takes to press as the
+ * kit's buttons do. On Android a focusable one is clicked by a hardware
+ * scan's closing Enter, which JS cannot stop there (`useHardwareScanner`),
+ * and would sell the item once more; TalkBack still reaches the brick. In the
+ * PWA the keyboard needs the focus. Nor does it play Android's touch sound.
+ */
+export const brickPress = {
+  focusable: Platform.OS === "web",
+  android_disableSound: true,
+} as const satisfies PressableProps
 
 /** Its library picture filling the brick, dimmed; nothing without one. */
 export function BrickPicture({ url }: { readonly url: string | undefined }) {

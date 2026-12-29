@@ -39,8 +39,8 @@ import {
   fontWeight,
   shape,
 } from "../../theme/tokens.ts"
-import { useWriteQueue } from "../shared/use-write-queue.ts"
-import { BrickLabel, BrickPicture } from "./brick-face.tsx"
+import type { WriteQueue } from "../shared/use-write-queue.ts"
+import { BrickLabel, BrickPicture, brickPress } from "./brick-face.tsx"
 import {
   type BrickGrid,
   brickGrid,
@@ -104,6 +104,7 @@ export function FavoritesEditor({
   columns,
   aspectRatio,
   pictureUrlOf,
+  enqueue,
   onAdd,
   onDone,
 }: {
@@ -113,6 +114,8 @@ export function FavoritesEditor({
   /** A brick's width over its height. */
   readonly aspectRatio: number
   readonly pictureUrlOf: (item: CatalogItemRow) => string | undefined
+  /** The bill's one queue for writes of its favorites. */
+  readonly enqueue: WriteQueue
   readonly onAdd: () => void
   readonly onDone: () => void
 }) {
@@ -121,9 +124,6 @@ export function FavoritesEditor({
   const [width, setWidth] = useState(0)
   useCloseOnBackButton(true, onDone)
 
-  // One write after another: each reads the stored places first, and two at
-  // once would both start from the older ones.
-  const enqueue = useWriteQueue()
   const write = (action: Parameters<typeof runToast>[0]) =>
     enqueue(() => runToast(action))
 
@@ -453,6 +453,7 @@ function AddBrick({
   return (
     // React Native's Pressable, which a keyboard reaches in the PWA.
     <Pressable
+      {...brickPress}
       role="button"
       aria-label={t("bill.favorites.add")}
       style={{

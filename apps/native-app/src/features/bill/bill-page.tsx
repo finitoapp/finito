@@ -164,6 +164,7 @@ import {
   usePendingPayments,
 } from "../shared/use-bill-state.ts"
 import { billGridQuery, billPageQueries } from "../shared/use-preload-bill.ts"
+import { useWriteQueue } from "../shared/use-write-queue.ts"
 import { AssignTableDialog } from "./assign-table-dialog.tsx"
 import {
   type BillItemFilter,
@@ -173,7 +174,7 @@ import {
 } from "./bill-filter.ts"
 import { BillRenameDialog } from "./bill-rename-dialog.tsx"
 import { BillScanView } from "./bill-scan-view.tsx"
-import { BrickLabel, BrickPicture } from "./brick-face.tsx"
+import { BrickLabel, BrickPicture, brickPress } from "./brick-face.tsx"
 import { CreateCatalogItemDialog } from "./create-catalog-item-dialog.tsx"
 import { FavoriteItemDialog } from "./favorite-item-dialog.tsx"
 import { FavoritePickerDialog } from "./favorite-picker-dialog.tsx"
@@ -565,6 +566,9 @@ function BillCart({
   const canEditFavorites = useAccess().effective.has("catalog")
   const [editingFavorites, setEditingFavorites] = useState(false)
   const [favoritePickerOpen, setFavoritePickerOpen] = useState(false)
+  // One queue for the editor, the picker and the sheet: each write reads the
+  // stored places first, and two at once would start from the same ones.
+  const enqueueFavoriteWrite = useWriteQueue()
   const [sheetItemId, setSheetItemId] = useState<CatalogItemId | null>(null)
   // Closed for good, not hidden, when the permission goes away meanwhile.
   if (
@@ -1087,6 +1091,7 @@ function BillCart({
                 columns={gridColumns}
                 aspectRatio={brickAspectRatio}
                 pictureUrlOf={pictureUrlOf}
+                enqueue={enqueueFavoriteWrite}
                 onAdd={() =>
                   void editFavorites(() => setFavoritePickerOpen(true))
                 }
@@ -1663,6 +1668,7 @@ function BillCart({
       <FavoritePickerDialog
         open={favoritePickerOpen}
         onOpenChange={setFavoritePickerOpen}
+        enqueue={enqueueFavoriteWrite}
         items={currencyItems}
         categories={categories}
         pictureUrlOf={pictureUrlOf}
@@ -1673,6 +1679,7 @@ function BillCart({
           categories.find(({ id }) => id === sheetItem?.categoryId)?.name
         }
         pictureUrl={sheetItem === null ? undefined : pictureUrlOf(sheetItem)}
+        enqueue={enqueueFavoriteWrite}
         onClose={() => setSheetItemId(null)}
         onEditItem={(item) => {
           setSheetItemId(null)
@@ -2016,6 +2023,7 @@ function ItemBrick({
        * (`TableTile`).
        */}
       <Pressable
+        {...brickPress}
         role="button"
         aria-label={t("bill.brick.add.aria", { name })}
         style={StyleSheet.absoluteFill}

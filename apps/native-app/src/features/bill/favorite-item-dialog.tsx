@@ -20,6 +20,7 @@ import { useRunToast } from "../../hooks/use-run-toast.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
 import { fontSize, fontWeight } from "../../theme/tokens.ts"
+import type { WriteQueue } from "../shared/use-write-queue.ts"
 
 interface ShownItem {
   readonly item: CatalogItemRow
@@ -37,6 +38,7 @@ export function FavoriteItemDialog({
   item,
   categoryName,
   pictureUrl,
+  enqueue,
   onClose,
   onEditItem,
 }: {
@@ -45,6 +47,8 @@ export function FavoriteItemDialog({
   /** `undefined` for an item without a category. */
   readonly categoryName: string | undefined
   readonly pictureUrl: string | undefined
+  /** The bill's one queue for writes of its favorites. */
+  readonly enqueue: WriteQueue
   readonly onClose: () => void
   readonly onEditItem: (item: CatalogItemRow) => void
 }) {
@@ -69,6 +73,7 @@ export function FavoriteItemDialog({
       {shown === null ? null : (
         <FavoriteItemContent
           {...shown}
+          enqueue={enqueue}
           onClose={onClose}
           onEditItem={onEditItem}
         />
@@ -81,9 +86,11 @@ function FavoriteItemContent({
   item,
   categoryName,
   pictureUrl,
+  enqueue,
   onClose,
   onEditItem,
 }: ShownItem & {
+  readonly enqueue: WriteQueue
   readonly onClose: () => void
   readonly onEditItem: (item: CatalogItemRow) => void
 }) {
@@ -95,9 +102,11 @@ function FavoriteItemContent({
 
   const toggle = () => {
     onClose()
-    void runToast(async (run) => {
-      await run.ok(setItemFavorite({ id: item.id, favorite: !favorite }))
-    })
+    void enqueue(() =>
+      runToast(async (run) => {
+        await run.ok(setItemFavorite({ id: item.id, favorite: !favorite }))
+      })
+    )
   }
 
   return (
