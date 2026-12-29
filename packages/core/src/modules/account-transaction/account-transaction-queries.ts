@@ -79,16 +79,19 @@ export const accountTransactionAmountByIdQuery = cacheQuery(
       db
         .selectFrom("accountTransaction")
         .select([
+          "accountTransaction.accountId",
           "accountTransaction.kind",
           "accountTransaction.amount",
           "accountTransaction.currency",
         ])
         .where("accountTransaction.id", "=", id)
         .where("accountTransaction.isDeleted", "is not", sqliteTrue)
+        .where("accountTransaction.accountId", "is not", null)
         .where("accountTransaction.amount", "is not", null)
         .where("accountTransaction.currency", "is not", null)
         .where("accountTransaction.kind", "is not", null)
         .$narrowType<{
+          accountId: KyselyNotNull
           kind: KyselyNotNull
           amount: KyselyNotNull
           currency: KyselyNotNull
@@ -156,6 +159,31 @@ const isUnpaired = (eb: ExpressionBuilder<AppDb, "accountTransaction">) =>
           )
           .where("withdrawal.isDeleted", "is not", sqliteTrue)
       )
+    ),
+  ])
+
+/**
+ * A transfer staff confirmed by hand that the bank's record replaced
+ * (payment/0047): the list shows the bank's. One that another device was
+ * correcting to cash meanwhile is cash, which must not disappear.
+ */
+const isReplaced = (eb: ExpressionBuilder<AppDb, "accountTransaction">) =>
+  eb.and([
+    eb("accountTransaction.kind", "=", "iban"),
+    eb.exists(
+      eb
+        .selectFrom("reconciliationClaim")
+        .select("reconciliationClaim.id")
+        .whereRef(
+          "reconciliationClaim.accountTransactionId",
+          "=",
+          "accountTransaction.id"
+        )
+        .where(
+          "reconciliationClaim.replacedByAccountTransactionId",
+          "is not",
+          null
+        )
     ),
   ])
 
@@ -266,6 +294,7 @@ export const accountTransactionsQuery = cacheQuery(
         .where("accountTransaction.currency", "is not", null)
         .where("accountTransaction.occurredAt", "is not", null)
         .where("accountTransaction.kind", "is not", null)
+        .where((eb) => eb.not(isReplaced(eb)))
       const ofAccount =
         accountId === null
           ? listed

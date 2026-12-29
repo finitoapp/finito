@@ -23,6 +23,9 @@ const claim = (
   accountTransactionId: createIdFromString<"AccountTransaction">(
     name
   ) as AccountTransactionId,
+  recordedTransactionId: createIdFromString<"AccountTransaction">(
+    name
+  ) as AccountTransactionId,
   deviceId: till,
   claimedAt: TimestampMs(claimedAt),
   kind: "cashRegister",

@@ -4,6 +4,7 @@ import type {
   AccountTransactionId,
   CashCorrectableKind,
 } from "../account-transaction/account-transaction-types.ts"
+import type { PaymentReconciliation } from "../payment/payment-queries.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import { TimestampMsSchema } from "../shared/schema.ts"
 import type { ReconciliationClaimRow } from "./reconciliation-claim.ts"
@@ -58,3 +59,62 @@ export const cashCorrectedKind = ({
   correctedToCashAt === null
     ? null
     : (correctedToCashFromKind ?? "cardSwitchio")
+
+/** What tells whether two of a payment's claims are of one transfer. */
+export type TransferClaim = Pick<
+  PaymentReconciliation,
+  | "id"
+  | "source"
+  | "claimedAt"
+  | "deviceId"
+  | "accountTransactionId"
+  | "accountId"
+  | "transactionKind"
+  | "transactionAmount"
+  | "transactionCurrency"
+  | "bankReference"
+>
+
+/**
+ * The claim staff made by confirming by hand the transfer the bank now lists
+ * as `transfer` (payment/0047): a transfer of the same amount to the same
+ * account that no bank listed yet.
+ */
+export const confirmedTransferOf = (
+  claims: ReadonlyArray<TransferClaim>,
+  transfer: Pick<
+    TransferClaim,
+    | "accountTransactionId"
+    | "accountId"
+    | "transactionAmount"
+    | "transactionCurrency"
+  >
+): TransferClaim | undefined =>
+  claims.find(
+    (claim) =>
+      claim.source === "manual" &&
+      claim.transactionKind === "iban" &&
+      claim.bankReference === null &&
+      claim.accountTransactionId !== transfer.accountTransactionId &&
+      claim.accountId === transfer.accountId &&
+      claim.transactionAmount === transfer.transactionAmount &&
+      claim.transactionCurrency === transfer.transactionCurrency
+  )
+
+/**
+ * A payment's transfer that both staff and the bank recorded, or `null`: the
+ * confirmed claim and the bank's that may replace it (payment/0047).
+ */
+export const repeatedTransferOf = (
+  claims: ReadonlyArray<TransferClaim>
+): {
+  readonly confirmed: TransferClaim
+  readonly listed: TransferClaim
+} | null => {
+  for (const listed of claims) {
+    if (listed.bankReference === null) continue
+    const confirmed = confirmedTransferOf(claims, listed)
+    if (confirmed !== undefined) return { confirmed, listed }
+  }
+  return null
+}

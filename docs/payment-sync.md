@@ -151,8 +151,10 @@ six-digit specific symbol still matches.
 
 No match = transaction stays unclaimed; not an error. A paid payment is no
 candidate, except for an `iban` transfer that matches no unpaid one: that
-claims it anyway and overpays it (`payment/0007`). A claim also refreshes
-the bill's `closedAt` cache in the same batch (see `bill-payment-states.md`).
+claims it anyway and overpays it (`payment/0007`), or takes the place of
+staff's confirmation of the same transfer (`payment/0047`). A claim also
+refreshes the bill's `closedAt` cache in the same batch (see
+`bill-payment-states.md`).
 
 ## Cashu
 

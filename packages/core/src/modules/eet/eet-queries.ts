@@ -14,6 +14,7 @@ import { quotedAmountSatsSql } from "../shared/claimed-amount.ts"
 import { cacheQuery } from "../shared/evolu-utils.ts"
 import {
   claimsOfPayment,
+  documentedTransactionIdSql,
   hasStandingDocument,
   reservedCorrectionNumberSql,
   reservedSaleNumberSql,
@@ -298,7 +299,7 @@ export const eetPaymentsToReportQuery = createQuery((db) =>
       "reconciliationClaim.claimedAt as firstClaimedAt",
       "reconciliationClaim.deviceId as firstClaimDeviceId",
       "account.kind as method",
-      "accountTransaction.id as firstClaimTransactionId",
+      documentedTransactionIdSql.as("firstClaimTransactionId"),
       "accountTransaction.amount as firstClaimAmount",
       "accountTransaction.currency as firstClaimCurrency",
     ])

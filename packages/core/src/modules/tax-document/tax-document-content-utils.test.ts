@@ -89,6 +89,9 @@ const settledBy = (
     accountTransactionId: createIdFromString<"AccountTransaction">(
       "settling"
     ) as AccountTransactionId,
+    recordedTransactionId: createIdFromString<"AccountTransaction">(
+      "settling"
+    ) as AccountTransactionId,
     deviceId: null,
     claimedAt: TimestampMs(1_000),
     kind,

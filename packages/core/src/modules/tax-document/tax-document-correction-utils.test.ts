@@ -73,6 +73,7 @@ const claim = (
   claimedAt = 2_000
 ): SettlementClaim => ({
   accountTransactionId: testTransactionId(name),
+  recordedTransactionId: testTransactionId(name),
   deviceId: testTill,
   claimedAt: TimestampMs(claimedAt),
   kind: "cardSwitchio",

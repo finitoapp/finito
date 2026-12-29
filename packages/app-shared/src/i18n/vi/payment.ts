@@ -325,6 +325,16 @@ export const viPayment = {
   "paymentDetail.excessCollision.description":
     "Khoản thanh toán này được trả nhiều lần — có thể hai thiết bị ngoại tuyến đã xác nhận hai phương thức khác nhau. Hãy xử lý xung đột bên dưới.",
   "paymentDetail.excessCollision.title": "Trả nhiều lần",
+  "paymentDetail.repeatedTransfer.description":
+    "Nhân viên đã xác nhận khoản chuyển bằng tay và ngân hàng cũng ghi nhận khoản đó. Nếu khách chỉ trả một lần, hãy đánh dấu là cùng một khoản chuyển.",
+  "paymentDetail.repeatedTransfer.merge": "Là cùng một khoản chuyển",
+  "paymentDetail.repeatedTransfer.confirm.title":
+    "Có phải cùng một khoản chuyển?",
+  "paymentDetail.repeatedTransfer.confirm.description":
+    "Bản ghi của ngân hàng thay cho xác nhận bằng tay và khoản thanh toán chỉ được tính một lần. Trước tiên hãy kiểm tra với ngân hàng rằng khách không gửi hai khoản chuyển. Không thể hoàn tác.",
+  "paymentDetail.repeatedTransfer.confirm.refundedDescription":
+    "Bản ghi của ngân hàng thay cho xác nhận bằng tay và khoản thanh toán chỉ được tính một lần. Khoản hoàn tiền đã ghi nhận khi đó sẽ trừ vào hàng hóa, không phải phần thừa, và có thể phát sinh chứng từ điều chỉnh và giao dịch đảo EET. Chỉ tiếp tục nếu ngân hàng chỉ có một khoản chuyển. Không thể hoàn tác.",
+  "paymentDetail.repeatedTransfer.confirm.cancel": "Quay lại",
   "paymentDetail.invalidId": "Mã thanh toán không hợp lệ.",
   "paymentDetail.notFound": "Không tìm thấy khoản thanh toán.",
   "paymentDetail.paymentMethod.card": "Thẻ thanh toán",

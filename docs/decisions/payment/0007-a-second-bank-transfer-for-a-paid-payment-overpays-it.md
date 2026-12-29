@@ -40,6 +40,9 @@ before this change without a claim, because its payment was already paid,
 claims that payment the next time a sync re-checks it, while it is still in
 the window the sync reads.
 
+A transfer staff confirmed by hand and the bank then lists is not a second
+one: the bank's claim replaces the confirmation (payment/0047).
+
 ## Enforced by
 
 - `packages/core/src/background-jobs/jobs/fio-account-transaction-sync-job.test.ts > fio account transaction sync job > a second FIO transfer quoting a paid payment's symbols claims it as overpaid`

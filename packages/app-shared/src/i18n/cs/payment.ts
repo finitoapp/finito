@@ -313,6 +313,15 @@ export const csPayment = {
   "paymentDetail.excessCollision.description":
     "Tato platba byla vypořádána vícekrát — pravděpodobně dvě offline zařízení nezávisle potvrdila jiný způsob úhrady. Vyřešte kolizi níže.",
   "paymentDetail.excessCollision.title": "Zaplaceno vícekrát",
+  "paymentDetail.repeatedTransfer.description":
+    "Převod potvrdila obsluha ručně a stejný převod je i ve výpisu z banky. Pokud zákazník zaplatil jen jednou, potvrďte, že jde o tentýž převod.",
+  "paymentDetail.repeatedTransfer.merge": "Je to tentýž převod",
+  "paymentDetail.repeatedTransfer.confirm.title": "Je to tentýž převod?",
+  "paymentDetail.repeatedTransfer.confirm.description":
+    "Místo ručního potvrzení zůstane záznam z banky a platba se bude počítat jednou. Nejdřív v bance ověřte, že zákazník neposlal dva převody. Tento krok nejde vzít zpět.",
+  "paymentDetail.repeatedTransfer.confirm.refundedDescription":
+    "Místo ručního potvrzení zůstane záznam z banky a platba se bude počítat jednou. Zaznamenaná vratka se pak odečte od zboží, ne od přeplatku, a může k ní vzniknout opravný doklad a storno v EET. Pokračujte, jen když je v bance jediný převod. Tento krok nejde vzít zpět.",
+  "paymentDetail.repeatedTransfer.confirm.cancel": "Zpět",
   "paymentDetail.invalidId": "Neplatné id platby.",
   "paymentDetail.notFound": "Platba nebyla nalezena.",
   "paymentDetail.paymentMethod.card": "Platební kartou",

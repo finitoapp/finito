@@ -561,6 +561,29 @@ const cancelableBillStatuses: ReadonlySet<BillStatus> = new Set([
  */
 export const requireCancelableBill = (billId: BillId) =>
   requireBillInStatus(billId, cancelableBillStatuses)
+
+/**
+ * Whether the bill has not been paid off once `accountTransactionId` counts
+ * no more: a transfer recorded twice (payment/0047).
+ */
+export const loadIsBillUnderpaidWithout =
+  (
+    billId: BillId,
+    accountTransactionId: AccountTransactionId
+  ): Task<boolean, never, EvoluDep> =>
+  async (run) => {
+    const { billTotal, claimedTransactions } = await run.ok(
+      loadBillTotalAndClaimedSum(billId)
+    )
+    const claimedSum = calculateClaimedSum(
+      claimedTransactions.filter(
+        (transaction) =>
+          transaction.accountTransactionId !== accountTransactionId
+      )
+    )
+    return ok(deriveBillCoverage(billTotal, claimedSum) === "underpaid")
+  }
+
 /**
  * Given a payment about to gain (or that just gained) a claim, checks
  * whether its bill's coverage is now fully covered (`paid`/`overpaid`,

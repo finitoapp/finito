@@ -188,6 +188,7 @@ export const settlementClaimsOf = (
 ): ReadonlyArray<SettlementClaim> =>
   claims.map((claim) => ({
     accountTransactionId: claim.accountTransactionId,
+    recordedTransactionId: claim.recordedTransactionId,
     deviceId: claim.deviceId,
     claimedAt: claim.claimedAt,
     kind: claim.kind,

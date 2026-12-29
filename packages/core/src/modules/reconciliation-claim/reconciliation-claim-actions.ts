@@ -1,6 +1,7 @@
-import { type MutationOptions, ok, type Task } from "@evolu/common"
+import { type MutationOptions, ok, sqliteTrue, type Task } from "@evolu/common"
 
 import type { DateDep, EvoluOwnerDep } from "../../deps.ts"
+import type { AccountId } from "../account/account-types.ts"
 import type { CreateAccountTransactionInput } from "../account-transaction/account-transaction-actions.ts"
 import { accountTransactionAmountByIdQuery } from "../account-transaction/account-transaction-queries.ts"
 import type {
@@ -9,10 +10,16 @@ import type {
   CashCorrectableKind,
 } from "../account-transaction/account-transaction-types.ts"
 import { upsertBillClosedAt } from "../bill/bill-actions.ts"
-import { loadBillClosedAtIfCovered } from "../bill/bill-guards.ts"
+import {
+  loadBillClosedAtIfCovered,
+  loadIsBillUnderpaidWithout,
+} from "../bill/bill-guards.ts"
 import type { BillId } from "../bill/bill-types.ts"
 import type { DeviceId } from "../device/device-types.ts"
-import { paymentBillCoverageByIdQuery } from "../payment/payment-queries.ts"
+import {
+  paymentBillCoverageByIdQuery,
+  paymentReconciliationsQuery,
+} from "../payment/payment-queries.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import type { EvoluDep } from "../shared/evolu-deps.ts"
 import {
@@ -21,6 +28,7 @@ import {
 } from "../shared/evolu-utils.ts"
 import {
   type Currency,
+  type Integer,
   NonNegativeInteger,
   type TimestampMs,
   TimestampMsSchema,
@@ -41,8 +49,11 @@ import type {
   ReconciliationClaimWrite,
 } from "./reconciliation-claim-types.ts"
 import {
+  confirmedTransferOf,
   createAutomaticReconciliationClaim,
   deriveManualReconciliationClaimId,
+  repeatedTransferOf,
+  type TransferClaim,
 } from "./reconciliation-claim-utils.ts"
 
 /**
@@ -203,6 +214,140 @@ export const upsertReconciliationClaimRows = (
   }
 }
 
+/** A new claim with what it changes besides itself. */
+export interface ClaimSettlement {
+  readonly claim: ReconciliationClaimWrite
+  /** Staff's confirmation of the same transfer, which the claim replaces. */
+  readonly confirmed: TransferClaim | undefined
+  readonly billClosing: {
+    readonly billId: BillId
+    readonly closedAt: TimestampMs
+  } | null
+}
+
+/**
+ * What a payment's new claim of `transaction` changes besides itself: it
+ * replaces the confirmation by hand of a transfer the bank now lists
+ * (payment/0047), whose money is counted already, or it may close the bill.
+ */
+export const loadClaimSettlement =
+  (
+    claim: ReconciliationClaimWrite,
+    transaction: {
+      readonly accountId: AccountId
+      readonly kind: AccountTransactionKind
+      readonly amount: Integer
+      readonly currency: Currency
+    }
+  ): Task<ClaimSettlement, never, EvoluDep & DateDep> =>
+  async (run) => {
+    const confirmed = confirmedTransferOf(
+      await run.deps.evolu.loadQuery(
+        paymentReconciliationsQuery(claim.paymentId)
+      ),
+      {
+        accountTransactionId: claim.accountTransactionId,
+        accountId: transaction.accountId,
+        transactionAmount: transaction.amount,
+        transactionCurrency: transaction.currency,
+      }
+    )
+    const billClosing =
+      confirmed === undefined
+        ? await run.ok(
+            loadBillClosedAtForPayment(claim.paymentId, {
+              ...transaction,
+              id: claim.accountTransactionId,
+            })
+          )
+        : null
+    return ok({ claim, confirmed, billClosing })
+  }
+
+/** Writes what {@link loadClaimSettlement} found, in the caller's batch. */
+export const upsertClaimSettlement = (
+  evolu: EvoluDep["evolu"],
+  { claim, confirmed, billClosing }: ClaimSettlement,
+  options: MutationOptions
+): void => {
+  upsertReconciliationClaimRows(evolu, claim, billClosing, options)
+  if (confirmed !== undefined) {
+    replaceConfirmedTransfer(evolu, confirmed, claim, options)
+  }
+}
+
+/**
+ * Puts the bank's claim in the place of staff's confirmation of the same
+ * transfer (payment/0047), in the caller's batch. The bank's claim takes
+ * over when and on which device the payment was confirmed, so its sale stays
+ * where it was; of two moments the earlier one. Nothing but the claim is
+ * deleted, and always staff's, so devices that do it at once agree.
+ */
+const replaceConfirmedTransfer = (
+  evolu: EvoluDep["evolu"],
+  confirmed: TransferClaim,
+  listed: Pick<
+    ReconciliationClaimWrite,
+    "id" | "accountTransactionId" | "claimedAt"
+  >,
+  options: MutationOptions
+): void => {
+  evolu.update(
+    "reconciliationClaim",
+    {
+      id: confirmed.id,
+      isDeleted: sqliteTrue,
+      replacedByAccountTransactionId: listed.accountTransactionId,
+    },
+    options
+  )
+  evolu.update(
+    "reconciliationClaim",
+    {
+      id: listed.id,
+      claimedAt: TimestampMsSchema.decode(
+        Math.min(confirmed.claimedAt, listed.claimedAt)
+      ),
+      deviceId: confirmed.deviceId,
+    },
+    options
+  )
+}
+
+/**
+ * Staff saying that a payment recorded as paid by two transfers was paid by
+ * one, which they confirmed by hand and the bank listed (payment/0047). For
+ * payments from before the sync did it itself, and for a confirmation and a
+ * bank's claim that two devices made without seeing each other. Reopens the
+ * bill the money counted twice closed. Does nothing once there is no such
+ * pair.
+ */
+export const mergeRepeatedTransfer =
+  (paymentId: PaymentId): Task<void, never, EvoluDep & EvoluOwnerDep> =>
+  async (run) => {
+    const { evolu, evoluOwner } = run.deps
+    const [claims, [payment]] = await Promise.all([
+      evolu.loadQuery(paymentReconciliationsQuery(paymentId)),
+      evolu.loadQuery(paymentBillCoverageByIdQuery(paymentId)),
+    ])
+    const repeated = repeatedTransferOf(claims)
+    if (repeated === null) return ok()
+    const { confirmed, listed } = repeated
+
+    const billId = payment?.billId ?? null
+    const reopensBill =
+      billId !== null &&
+      (await run.ok(
+        loadIsBillUnderpaidWithout(billId, confirmed.accountTransactionId)
+      ))
+    await runMutationWithCompletion((completion) => {
+      const options = { ...completion, owner: evoluOwner }
+      replaceConfirmedTransfer(evolu, confirmed, listed, options)
+      if (reopensBill) upsertBillClosedAt(evolu, billId, null, options)
+    })
+    return ok()
+  }
+
 /**
  * Writes a reconciliation claim and, if it now fully covers the claimed
  * payment's bill, refreshes that bill's `closedAt` cache in the same
@@ -230,21 +375,14 @@ const writeClaimAndCloseBillIfCovered =
     const [claimedTransaction] = await run.deps.evolu.loadQuery(
       accountTransactionAmountByIdQuery(claim.accountTransactionId)
     )
-    const billClosing =
+    const settlement: ClaimSettlement =
       claimedTransaction === undefined
-        ? null
-        : await run.ok(
-            loadBillClosedAtForPayment(claim.paymentId, {
-              id: claim.accountTransactionId,
-              kind: claimedTransaction.kind,
-              amount: claimedTransaction.amount,
-              currency: claimedTransaction.currency,
-            })
-          )
+        ? { claim, confirmed: undefined, billClosing: null }
+        : await run.ok(loadClaimSettlement(claim, claimedTransaction))
 
-    await runMutationWithCompletion((options) =>
-      upsertReconciliationClaimRows(run.deps.evolu, claim, billClosing, {
-        ...options,
+    await runMutationWithCompletion((completion) =>
+      upsertClaimSettlement(run.deps.evolu, settlement, {
+        ...completion,
         owner: evoluOwner,
       })
     )

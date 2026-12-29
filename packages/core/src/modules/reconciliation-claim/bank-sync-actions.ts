@@ -9,21 +9,20 @@ import {
 } from "../account-transaction/account-transaction-actions.ts"
 import { ibanTransactionsByBankReferenceQuery } from "../account-transaction/account-transaction-queries.ts"
 import type { AccountTransactionId } from "../account-transaction/account-transaction-types.ts"
-import type { BillId } from "../bill/bill-types.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import type { EvoluDep } from "../shared/evolu-deps.ts"
 import { runMutationWithCompletion } from "../shared/evolu-utils.ts"
-import type { NonEmptyString255, TimestampMs } from "../shared/schema.ts"
+import type { NonEmptyString255 } from "../shared/schema.ts"
 import {
+  type ClaimSettlement,
   loadAutomaticReconciliationClaimForNewAccountTransaction,
-  loadBillClosedAtForPayment,
+  loadClaimSettlement,
   reconcileAccountTransaction,
-  upsertReconciliationClaimRows,
+  upsertClaimSettlement,
 } from "./reconciliation-claim-actions.ts"
 import { ibanTransactionsWithReconciliationCandidateQuery } from "./reconciliation-claim-queries.ts"
 import type {
   BankTransaction,
-  ReconciliationClaimWrite,
   RecordedBankTransaction,
   RecordedBankTransactions,
 } from "./reconciliation-claim-types.ts"
@@ -174,15 +173,10 @@ export const recordBankTransactions =
       pending = []
       await runMutationWithCompletion((options) => {
         const mutationOptions = { ...options, owner: run.deps.evoluOwner }
-        for (const { rows, claim, billClosing } of batch) {
+        for (const { rows, settlement } of batch) {
           upsertAccountTransactionRows(run.deps.evolu, rows, mutationOptions)
-          if (claim !== null) {
-            upsertReconciliationClaimRows(
-              run.deps.evolu,
-              claim,
-              billClosing,
-              mutationOptions
-            )
+          if (settlement !== null) {
+            upsertClaimSettlement(run.deps.evolu, settlement, mutationOptions)
           }
         }
       })
@@ -197,18 +191,18 @@ export const recordBankTransactions =
       const claim = await run.ok(
         loadAutomaticReconciliationClaimForNewAccountTransaction(input, rows.id)
       )
-      const billClosing =
+      const settlement =
         claim === null
           ? null
           : await run.ok(
-              loadBillClosedAtForPayment(claim.paymentId, {
-                id: rows.id,
+              loadClaimSettlement(claim, {
+                accountId,
                 kind: rows.kind,
                 amount: rows.input.amount,
                 currency: rows.input.currency,
               })
             )
-      pending.push({ rows, claim, billClosing })
+      pending.push({ rows, settlement })
 
       if (claim !== null) {
         claimedPaymentIds.push(claim.paymentId)
@@ -270,11 +264,7 @@ export const reconcileUnclaimedBankTransactions =
 
 interface PendingBankTransaction {
   readonly rows: ReturnType<typeof computeAccountTransactionRows>
-  readonly claim: ReconciliationClaimWrite | null
-  readonly billClosing: {
-    readonly billId: BillId
-    readonly closedAt: TimestampMs
-  } | null
+  readonly settlement: ClaimSettlement | null
 }
 
 const toAccountTransactionInput = (

@@ -164,7 +164,7 @@ export const vraceniPenez: HelpGuide = {
               items: [
                 {
                   question: `„${csText("paymentDetail.excessCollision.title")}“`,
-                  answer: `Zákazník zaplatil víckrát. Klepněte na ${cs("paymentDetail.collision.refund")} a aplikace předvyplní přeplatek. Když jste to vyřešili jinak, klepněte na ${cs("paymentDetail.excessCollision.acknowledge")}.`,
+                  answer: `Zákazník zaplatil víckrát. Klepněte na ${cs("paymentDetail.collision.refund")} a aplikace předvyplní přeplatek. Když jde o převod, který jste potvrdili ručně a potom ho vypsala i banka, klepněte na ${cs("paymentDetail.repeatedTransfer.merge")}. Když jste to vyřešili jinak, klepněte na ${cs("paymentDetail.excessCollision.acknowledge")}.`,
                 },
                 {
                   question: `„${csText("paymentDetail.collision.title")}“`,
@@ -402,7 +402,7 @@ export const vraceniPenez: HelpGuide = {
               items: [
                 {
                   question: `„${skText("paymentDetail.excessCollision.title")}“`,
-                  answer: `Zákazník zaplatil viackrát. Ťuknite na ${sk("paymentDetail.collision.refund")} a aplikácia predvyplní preplatok. Keď ste to vyriešili inak, ťuknite na ${sk("paymentDetail.excessCollision.acknowledge")}.`,
+                  answer: `Zákazník zaplatil viackrát. Ťuknite na ${sk("paymentDetail.collision.refund")} a aplikácia predvyplní preplatok. Keď ide o prevod, ktorý ste potvrdili ručne a potom ho vypísala aj banka, ťuknite na ${sk("paymentDetail.repeatedTransfer.merge")}. Keď ste to vyriešili inak, ťuknite na ${sk("paymentDetail.excessCollision.acknowledge")}.`,
                 },
                 {
                   question: `„${skText("paymentDetail.collision.title")}“`,
@@ -640,7 +640,7 @@ export const vraceniPenez: HelpGuide = {
               items: [
                 {
                   question: `“${enText("paymentDetail.excessCollision.title")}”`,
-                  answer: `The customer paid more than once. Tap ${en("paymentDetail.collision.refund")} and the app fills in the extra money. If you settled it another way, tap ${en("paymentDetail.excessCollision.acknowledge")}.`,
+                  answer: `The customer paid more than once. Tap ${en("paymentDetail.collision.refund")} and the app fills in the extra money. If it is a transfer you confirmed by hand and the bank then listed too, tap ${en("paymentDetail.repeatedTransfer.merge")}. If you settled it another way, tap ${en("paymentDetail.excessCollision.acknowledge")}.`,
                 },
                 {
                   question: `“${enText("paymentDetail.collision.title")}”`,

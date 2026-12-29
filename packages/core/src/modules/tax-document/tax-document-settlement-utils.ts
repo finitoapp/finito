@@ -10,7 +10,14 @@ import type { TimestampMs } from "../shared/schema.ts"
 import type { TaxDocumentInput } from "./tax-document-types.ts"
 
 export interface SettlementClaim {
+  /** What documents name the money by (`documentedTransactionIdSql`). */
   readonly accountTransactionId: AccountTransactionId
+  /**
+   * The claimed transaction itself. It differs once the bank's record
+   * replaced a transfer staff confirmed (payment/0047), and a document
+   * issued by a device that saw only the bank's names it.
+   */
+  readonly recordedTransactionId: AccountTransactionId
   readonly deviceId: DeviceId | null
   readonly claimedAt: TimestampMs
   readonly kind: AccountTransactionKind
@@ -124,7 +131,8 @@ export const moneyOutsideDocuments = (
   claimsInOrder(claims)
     .filter(
       (claim) =>
-        !transactionIdsDocumentsCover.includes(claim.accountTransactionId)
+        !transactionIdsDocumentsCover.includes(claim.accountTransactionId) &&
+        !transactionIdsDocumentsCover.includes(claim.recordedTransactionId)
     )
     .reduce((total, claim) => total + claim.money, 0)
 
