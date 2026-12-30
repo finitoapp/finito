@@ -156,9 +156,6 @@ const methodIcons = {
   lightningAddress: Bitcoin,
 } as const satisfies Record<MethodId, unknown>
 
-const isMethodId = (value: string | undefined): value is MethodId =>
-  value !== undefined && Object.hasOwn(methodLabelKeys, value)
-
 /** What a tab says while it prepares, or while its first read loads. */
 const preparingKeys = {
   spark: "paymentWait.preparing.spark",
@@ -259,7 +256,7 @@ export function PaymentWaitPage() {
     <PaymentWaitRequest
       key={parsed.data}
       paymentId={parsed.data}
-      initialMethod={isMethodId(method) ? method : null}
+      initialMethod={method ?? null}
     />
   )
 }
@@ -269,7 +266,8 @@ function PaymentWaitRequest({
   initialMethod,
 }: {
   readonly paymentId: PaymentId
-  readonly initialMethod: MethodId | null
+  /** The tab to open on, from the route; an unknown one opens the first. */
+  readonly initialMethod: string | null
 }) {
   const { t } = useTranslation()
   const locale = useLocale()
@@ -306,7 +304,7 @@ function PaymentWaitRequest({
   const [cardManualErrorKey, setCardManualErrorKey] =
     useState<TranslationKey | null>(null)
   const switchioInstalled = useIsSwitchioInstalled()
-  const [selected, setSelected] = useState<MethodId | null>(initialMethod)
+  const [selected, setSelected] = useState<string | null>(initialMethod)
   const [legalEntity] = useEvoluQuery(legalEntityQuery).data
   // Refs close the window before the pending state re-renders, so repeated
   // taps neither stack PIN prompts nor settle or cancel twice.
@@ -480,11 +478,14 @@ function PaymentWaitRequest({
   // paid or canceled one (a typed link, Back) it hands it to its activity
   // detail. Decided once per arrival — this payment, this visit of the
   // screen — so a payment paid while open still shows Paid.
+  // Back from changing the tip is no arrival: money that came meanwhile shows
+  // as Paid too.
   const visit = useScreenVisit()
+  const [visitAfterTip, setVisitAfterTip] = useState<number | null>(null)
   const bitcoinUnit = useBitcoinUnit()
   const closedOnOpen = useRedirectIfClosedOnOpen(
     `${paymentId}@${visit}`,
-    status === "paid" || status === "canceled",
+    (status === "paid" && visit !== visitAfterTip) || status === "canceled",
     () =>
       router.replace({
         pathname: "/activity/[paymentId]",
@@ -1010,13 +1011,15 @@ function PaymentWaitRequest({
   // another tip (`changePaymentTip` refuses it).
   const tipLocked =
     cardPending ||
-    cardAsking ||
     cardUnresolvedTransactionId !== null ||
     isSet(payment.qerkoPendingTransactionId) ||
     isSet(payment.qerkoUnresolvedTransactionId) ||
     qerkoPaymentAttempts.some((attempt) => attempt.closedAt === null)
   const changeTip = () => {
     if (busyRef.current) return
+    // The terminal must not open itself over the keypad.
+    setCardLaunch(null)
+    setVisitAfterTip(visit + 1)
     router.push({
       pathname: "/payment/change-tip",
       params: {

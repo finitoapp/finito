@@ -26,7 +26,8 @@ hide.
 ## Consequences
 
 Staff can raise the amount when the customer leaves the change, never lower
-it below the rounded charge.
+it below the rounded charge. Finito raises it by changing the tip, having no
+field for the cash received (payment/0049).
 
 ## Enforced by
 

@@ -163,7 +163,10 @@ canceled one only when nothing else matches (payment/0004).
 
 `changePaymentTip` cancels a Pending or Expired payment and creates another
 for the same goods with another tip, in one write; the canceled one names it
-in `payment.replacedByPaymentId`. A bill therefore stays locked throughout
+in `payment.replacedByPaymentId`. The bill of a Pending payment therefore
+stays locked throughout. An Expired one had already unlocked its bill: the
+change locks it again, and charges the lines frozen with the first payment,
+not what the bill holds since
 ([`payment/0049`](decisions/payment/0049-finito-takes-the-rounded-charge-in-cash-and-the-tip-is-changed-by-charging-again.md)).
 
 `deleteUnpaidPayment` takes a payment off the history (`isDeleted`). It

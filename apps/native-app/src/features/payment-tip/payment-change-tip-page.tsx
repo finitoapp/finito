@@ -3,16 +3,19 @@ import { changePaymentTipErrorKeys } from "@payky/app-shared/bill-checkout"
 import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
 import { readTipEntrySettings } from "@payky/core/modules/app-settings/app-settings-tips"
 import { changePaymentTip } from "@payky/core/modules/payment/payment-actions"
-import { paymentByIdQuery } from "@payky/core/modules/payment/payment-queries"
+import {
+  paymentByIdQuery,
+  paymentClaimsQuery,
+} from "@payky/core/modules/payment/payment-queries"
 import { calculatePaymentBaseAmount } from "@payky/core/modules/payment/payment-tip-utils"
 import { PaymentId } from "@payky/core/modules/payment/payment-types"
 import type { NonNegativeInteger } from "@payky/core/modules/shared/schema"
 import { Redirect, router, useLocalSearchParams } from "expo-router"
 import { useAtomValue } from "jotai"
-import { useMemo } from "react"
+import { useEffect, useMemo } from "react"
 import { YStack } from "tamagui"
 import { accountAtom } from "../../atoms/account.ts"
-import { FadeHeader } from "../../components/fade-header.tsx"
+import { FadeHeader, goBack } from "../../components/fade-header.tsx"
 import { RouteMessage } from "../../components/route-message.tsx"
 import { Screen } from "../../components/screen.tsx"
 import { nativeConsole } from "../../core/native-runtime.ts"
@@ -58,10 +61,23 @@ function PaymentChangeTip({
   const preloadPaymentWait = usePreloadPaymentWait()
   const { device } = useAtomValue(accountAtom)
   usePreloadEvoluQueries(
-    useMemo(() => [paymentByIdQuery(paymentId), settingsQuery], [paymentId])
+    useMemo(
+      () => [
+        paymentByIdQuery(paymentId),
+        paymentClaimsQuery(paymentId),
+        settingsQuery,
+      ],
+      [paymentId]
+    )
   )
   const [payment] = useEvoluQuery(paymentByIdQuery(paymentId)).data
   const [settings] = useEvoluQuery(settingsQuery).data
+  // Money that arrives while staff type ends the change: the payment's screen
+  // underneath shows Paid.
+  const paid = useEvoluQuery(paymentClaimsQuery(paymentId)).data.length > 0
+  useEffect(() => {
+    if (paid) goBack()
+  }, [paid])
 
   if (payment === undefined)
     return <RouteMessage>{t("paymentWait.notFound")}</RouteMessage>
