@@ -263,10 +263,10 @@ const answered = (answer: Pick<TaxDocumentInput, "issue" | "eet">) =>
   })
 
 describe("derivePaymentDocumentState: the group's policy", () => {
-  test("a payment of an unset group is undecided and asks next time, and an explicit ask asks without it", () => {
+  test("a payment of an unset group is due, and an explicit ask leaves it undecided (tax-document/0039)", () => {
     expect(
       derivePaymentDocumentState(keypadSale({}, { documentPolicies: [] }))
-    ).toEqual({ type: "undecided", group: "card", asksNextTime: true })
+    ).toMatchObject({ type: "due" })
     expect(
       derivePaymentDocumentState(
         keypadSale(
@@ -278,7 +278,7 @@ describe("derivePaymentDocumentState: the group's policy", () => {
           }
         )
       )
-    ).toEqual({ type: "undecided", group: "card", asksNextTime: true })
+    ).toMatchObject({ type: "due" })
     expect(
       derivePaymentDocumentState(
         keypadSale(
@@ -290,7 +290,7 @@ describe("derivePaymentDocumentState: the group's policy", () => {
           }
         )
       )
-    ).toEqual({ type: "undecided", group: "card", asksNextTime: false })
+    ).toEqual({ type: "undecided", group: "card" })
   })
 
   test("never declines and staff's yes issues anyway, owned by the device that answered; staff's no declines under always", () => {
@@ -325,6 +325,7 @@ describe("derivePaymentDocumentState: the group's policy", () => {
   test("the policy in force at the settlement decides: one set after it takes no payment settled before it, and a later change does not reach back", () => {
     const alwaysFrom = (from: number) => ({
       documentPolicies: testPolicyChanges([
+        { group: "card", policy: "ask" },
         { group: "card", policy: "always", from },
       ]),
     })
@@ -339,7 +340,6 @@ describe("derivePaymentDocumentState: the group's policy", () => {
     ).toEqual({
       type: "undecided",
       group: "card",
-      asksNextTime: false,
     })
     for (const later of ["always", "ask", "never"] as const) {
       expect(
@@ -469,7 +469,7 @@ describe("derivePaymentDocumentState: the group's policy", () => {
       derivePaymentDocumentState(
         keypadSale(corrected, policies("ask", "always"))
       )
-    ).toEqual({ type: "undecided", group: "card", asksNextTime: false })
+    ).toEqual({ type: "undecided", group: "card" })
   })
 
   test("a bank transfer corrected to cash keeps the transfer's policy, not the card's (payment/0046)", () => {
@@ -920,7 +920,7 @@ describe("reservesDocumentNumber", () => {
     expect(
       [
         { type: "none" },
-        { type: "undecided", group: "cash", asksNextTime: false },
+        { type: "undecided", group: "cash" },
         { type: "declined", group: "cash" },
         { type: "broughtNoGoods" },
       ].map((state) => reservesDocumentNumber(state as never))

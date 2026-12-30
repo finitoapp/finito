@@ -27,21 +27,12 @@ export const viPayment = {
     "Thanh toán này đang chờ quyết định có báo cáo lên EET hay không.",
   "documentQuestion.detail.declined":
     "Thanh toán này không nhận chứng từ thuế. Bạn vẫn có thể phát hành.",
-  "documentQuestion.nextTime.title.cash": "Lần sau với thanh toán tiền mặt:",
-  "documentQuestion.nextTime.title.card": "Lần sau với thanh toán thẻ:",
-  "documentQuestion.nextTime.title.transfer": "Lần sau với chuyển khoản:",
-  "documentQuestion.nextTime.title.bitcoin": "Lần sau với thanh toán bitcoin:",
-  "documentQuestion.nextTime.title.qerkoPayment":
-    "Lần sau với thanh toán Qerko:",
-  "documentQuestion.nextTime.ask": "Hỏi lại",
   "documentQuestion.hint.withoutDocument": "Khoản thanh toán chỉ được ghi lại.",
   "documentQuestion.accessAction": "Quyết định về chứng từ của thanh toán",
   "documentQuestion.issueOnly": "Chỉ phát hành",
   "documentQuestion.withoutPrint": "Không in",
   "documentQuestion.actionsNote":
     "In hoặc gửi biên lai qua điện thoại sẽ phát hành chứng từ ngay.",
-  "documentQuestion.nextTime.alwaysWith": "Luôn có chứng từ",
-  "documentQuestion.nextTime.alwaysWithout": "Luôn không chứng từ",
   "paymentDetail.card.title": "Thanh toán thẻ",
   "paymentDetail.card.brand": "Thẻ",
   "paymentDetail.card.maskedPan": "Số thẻ",

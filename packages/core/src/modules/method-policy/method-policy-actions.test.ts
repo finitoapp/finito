@@ -51,6 +51,6 @@ describe("saveMethodPolicy", () => {
       currentMethodPolicies(
         await evolu.loadQuery(methodPolicyChangesQuery("eet"))
       )
-    ).toEqual({ transfer: "never" })
+    ).toMatchObject({ cash: "always", transfer: "never" })
   })
 })

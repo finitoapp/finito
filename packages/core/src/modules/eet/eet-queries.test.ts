@@ -501,7 +501,7 @@ describe("eetCreationTriggerQuery", () => {
 
   test("moves when a document's number is reserved, and the candidate carries that number", async () => {
     await using context = await createEetTestContext({
-      documents: { policy: null },
+      documents: { policy: "ask" },
     })
     await configureEet(context)
     const paymentId = await createTestPayment(context)

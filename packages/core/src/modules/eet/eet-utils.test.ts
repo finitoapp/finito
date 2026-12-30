@@ -1,8 +1,8 @@
 import { sqliteFalse, sqliteTrue } from "@evolu/common"
 import { describe, expect, test } from "vitest"
-
 import type { AccountTransactionId } from "../account-transaction/account-transaction-types.ts"
 import type { DeviceId } from "../device/device-types.ts"
+import { currentMethodPolicies } from "../method-policy/method-policy-utils.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import {
   DateStringSchema,
@@ -593,21 +593,23 @@ describe("eetCoversPayment", () => {
 })
 
 describe("eetPolicyWarnings", () => {
+  const unset = currentMethodPolicies([])
+
   test("warns that EET reports nothing while documents are off", () => {
     expect(
       eetPolicyWarnings({
         eetEnabled: true,
         documentsOn: false,
-        documentPolicies: {},
-        eetPolicies: {},
+        documentPolicies: unset,
+        eetPolicies: unset,
       })
     ).toEqual([{ type: "documentsOff" }])
     expect(
       eetPolicyWarnings({
         eetEnabled: false,
         documentsOn: false,
-        documentPolicies: {},
-        eetPolicies: {},
+        documentPolicies: unset,
+        eetPolicies: unset,
       })
     ).toEqual([])
   })
@@ -618,12 +620,13 @@ describe("eetPolicyWarnings", () => {
         eetEnabled: true,
         documentsOn: true,
         documentPolicies: {
+          ...unset,
           cash: "never",
           card: "never",
           transfer: "ask",
           bitcoin: "always",
         },
-        eetPolicies: { cash: "always", card: "never" },
+        eetPolicies: { ...unset, cash: "always", card: "never" },
       })
     ).toEqual([{ type: "documentNever", group: "cash" }])
   })
@@ -633,8 +636,8 @@ describe("eetPolicyWarnings", () => {
       eetPolicyWarnings({
         eetEnabled: true,
         documentsOn: true,
-        documentPolicies: { cash: "ask", card: "ask" },
-        eetPolicies: { cash: "always", card: "ask" },
+        documentPolicies: { ...unset, cash: "ask", card: "ask" },
+        eetPolicies: { ...unset, cash: "always", card: "ask" },
       })
     ).toEqual([])
   })

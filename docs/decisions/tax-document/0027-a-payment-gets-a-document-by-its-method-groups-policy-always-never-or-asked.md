@@ -58,6 +58,8 @@ covered its goods is the settlement `derivePaymentSettlement` picks.
   choice is saved for that group alone from then on. An explicit "ask" asks
   without that step. The settings show each group's latest change
   (`currentMethodPolicies`).
+- Since `tax-document/0039` an unset group issues, as "always" would, and
+  "next time?" is gone.
 - EET keeps a policy of its own with the same answers per group, the same
   changes under `subject: "eet"`, read only for a payment that gets a
   document and decided the same way (`eetDecision`). A group without an
@@ -76,14 +78,13 @@ covered its goods is the settlement `derivePaymentSettlement` picks.
   group's old policy, and every decision was recomputed from the current
   entry: re-saving "always" or switching to "ask" flipped payments already
   decided, and EET may have reported them.
-- **"Always" as the default.** The product owner chose "ask" (2026-12-16).
+- **"Always" as the default.** The product owner chose "ask" (2026-12-16),
+  and "always" on 2026-12-30 (`tax-document/0039`).
 
 ## Consequences
 
-- An account that had documents on before this asks for every payment
-  until its groups are set, since it has no policy changes.
-- A payment settled while its group was unset stays undecided after the
-  group is set, until staff answers.
+- An account that had documents on before this has no policy changes, so
+  its groups are unset.
 - A payment nobody answers stays undecided without a deadline; the closing
   holds it back (`closing/0011`). Finito's payment history marks it and
   filters to such payments, and the issuing job raises their count as the
@@ -117,16 +118,15 @@ covered its goods is the settlement `derivePaymentSettlement` picks.
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: where documents are issued > waits while another device's edit left the IČO empty, and issues once it is back`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: where documents are issued > issues once staff confirms a canceled payment that money arrived for`
 - `packages/core/src/demo-data/demo-data-generator.test.ts > generateDemoData > leaves documents switched off and issues none`
-- `packages/core/src/modules/tax-document/tax-document-utils.test.ts > derivePaymentDocumentState: the group's policy > a payment of an unset group is undecided and asks next time, and an explicit ask asks without it`
+- `packages/core/src/modules/tax-document/tax-document-utils.test.ts > derivePaymentDocumentState: the group's policy > a payment of an unset group is due, and an explicit ask leaves it undecided (tax-document/0039)`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > derivePaymentDocumentState: the group's policy > never declines and staff's yes issues anyway, owned by the device that answered; staff's no declines under always`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > derivePaymentDocumentState: the group's policy > the policy in force at the settlement decides: one set after it takes no payment settled before it, and a later change does not reach back`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > derivePaymentDocumentState: the group's policy > the claim that settles the payment decides its group`
-- `packages/core/src/modules/tax-document/tax-document-decision-utils.test.ts > documentDecision > staff's answer wins over the policy, and an unset or asking group waits for one`
+- `packages/core/src/modules/tax-document/tax-document-decision-utils.test.ts > documentDecision > staff's answer wins over the policy, an asking group waits for one and an unset one issues (tax-document/0039)`
 - `packages/core/src/modules/tax-document/tax-document-decision-utils.test.ts > documentDecision > the policy in force when the payment settled decides, whatever was saved after`
-- `packages/core/src/modules/tax-document/tax-document-decision-utils.test.ts > documentDecision > asks next time only while the group has no policy at all`
 - `packages/core/src/modules/tax-document/tax-document-decision-utils.test.ts > eetDecision > a missing EET policy reports, and staff's answer or the group's policy at the settlement decides`
 - `packages/core/src/modules/method-policy/method-policy-actions.test.ts > saveMethodPolicy > adds a change per group from now and never rewrites an earlier one`
-- `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: staff answers whether a payment gets one > a payment of an unset group gets none by itself, and the device that answers yes writes its document at once with the answer`
+- `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: staff answers whether a payment gets one > a payment of an asking group gets none by itself, and the device that answers yes writes its document at once with the answer`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: staff answers whether a payment gets one > a group set to always issues its next payment by itself, and none for a payment settled before it`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: its trigger > moves when the document policy changes`
 - `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: documents > reports a payment by the policies in force at its settlement, whatever is saved before its sale is created`

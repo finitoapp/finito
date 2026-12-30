@@ -2956,8 +2956,8 @@ describe("tax document issuing job: another device issues at staff's press", () 
 })
 
 describe("tax document issuing job: staff answers whether a payment gets one", () => {
-  const settledWithoutPolicy = async (context: EetTestContext) => {
-    await switchDocumentsOn(context, { vatPayer: false, documentPolicy: null })
+  const settledUnderAsk = async (context: EetTestContext) => {
+    await switchDocumentsOn(context, { vatPayer: false, documentPolicy: "ask" })
     const paymentId = await createTestPayment(context, { amount: 6_500 })
     await settleInCash(context, paymentId)
     return paymentId
@@ -2970,9 +2970,19 @@ describe("tax document issuing job: staff answers whether a payment gets one", (
     return readDocumentInput(payment?.inputJson ?? null)
   }
 
-  test("a payment of an unset group gets none by itself, and the device that answers yes writes its document at once with the answer", async () => {
+  test("a payment of an unset group gets its document by itself (tax-document/0039)", async () => {
     await using context = await createEetTestContext()
-    const paymentId = await settledWithoutPolicy(context)
+    await switchDocumentsOn(context, { vatPayer: false, documentPolicy: null })
+    const paymentId = await createTestPayment(context, { amount: 6_500 })
+    await settleInCash(context, paymentId)
+    await runOn(context, context.deviceId, issueDueTaxDocuments())
+
+    expect(await documentsOf(context, paymentId)).toHaveLength(1)
+  }, 15_000)
+
+  test("a payment of an asking group gets none by itself, and the device that answers yes writes its document at once with the answer", async () => {
+    await using context = await createEetTestContext()
+    const paymentId = await settledUnderAsk(context)
     await runOn(context, context.deviceId, issueDueTaxDocuments())
     expect(await documentsOf(context, paymentId)).toEqual([])
 
@@ -2997,7 +3007,7 @@ describe("tax document issuing job: staff answers whether a payment gets one", (
 
   test("a no issues nothing and keeps what else the input held, a later yes issues, and an answer after the document writes nothing", async () => {
     await using context = await createEetTestContext()
-    const paymentId = await settledWithoutPolicy(context)
+    const paymentId = await settledUnderAsk(context)
     await inputArrivesBySync(
       context,
       paymentId,
@@ -3106,7 +3116,7 @@ describe("tax document issuing job: staff answers whether a payment gets one", (
 
   test("an EET answer after another device's yes keeps that device the owner and its answer's time", async () => {
     await using context = await createEetTestContext()
-    const paymentId = await settledWithoutPolicy(context)
+    const paymentId = await settledUnderAsk(context)
     const tabletAnswer = {
       deviceId: tablet,
       givenAt: TimestampMs(context.clock.date.now().getTime()),
@@ -3140,7 +3150,7 @@ describe("tax document issuing job: staff answers whether a payment gets one", (
 
   test("a no given before another device's yes synced leaves that yes, its owner and its time, and the owner still issues", async () => {
     await using context = await createEetTestContext()
-    const paymentId = await settledWithoutPolicy(context)
+    const paymentId = await settledUnderAsk(context)
     const tabletAnswer = {
       deviceId: tablet,
       givenAt: TimestampMs(context.clock.date.now().getTime()),
@@ -3194,7 +3204,7 @@ describe("tax document issuing job: staff answers whether a payment gets one", (
 
   test("an EET answer given already stays, before the document and after it", async () => {
     await using context = await createEetTestContext()
-    const paymentId = await settledWithoutPolicy(context)
+    const paymentId = await settledUnderAsk(context)
     const tabletAnswer = {
       deviceId: tablet,
       givenAt: TimestampMs(context.clock.date.now().getTime()),
@@ -3234,7 +3244,7 @@ describe("tax document issuing job: staff answers whether a payment gets one", (
 
   test("a yes after a no keeps the EET answer the no left and issues", async () => {
     await using context = await createEetTestContext()
-    const paymentId = await settledWithoutPolicy(context)
+    const paymentId = await settledUnderAsk(context)
     const tabletAnswer = {
       deviceId: tablet,
       givenAt: TimestampMs(context.clock.date.now().getTime()),
@@ -3271,7 +3281,7 @@ describe("tax document issuing job: staff answers whether a payment gets one", (
 
   test("an answer over an input this app cannot read leaves it as it was and issues nothing", async () => {
     await using context = await createEetTestContext()
-    const paymentId = await settledWithoutPolicy(context)
+    const paymentId = await settledUnderAsk(context)
     const unreadable = JSON.stringify({ deviceId: tablet, lineRates: "?" })
     await inputArrivesBySync(context, paymentId, unreadable)
 
@@ -3294,7 +3304,7 @@ describe("tax document issuing job: staff answers whether a payment gets one", (
 
   test("the job raises the count of undecided payments as a notification and clears it once each is answered, which a policy saved after their settlement does not do", async () => {
     await using context = await createEetTestContext()
-    const answered = await settledWithoutPolicy(context)
+    const answered = await settledUnderAsk(context)
     const declinedByPolicy = await createTestPayment(context, { amount: 4_200 })
     await settleInCash(context, declinedByPolicy)
     await using till = await startJob(context)
@@ -3334,7 +3344,7 @@ describe("tax document issuing job: staff answers whether a payment gets one", (
 
   test("a group set to always issues its next payment by itself, and none for a payment settled before it", async () => {
     await using context = await createEetTestContext()
-    const first = await settledWithoutPolicy(context)
+    const first = await settledUnderAsk(context)
     await using run = testCreateRun(context.deps)
 
     context.clock.advance(60 * 1000)
@@ -3395,7 +3405,7 @@ describe("tax document issuing job: staff answers whether a payment gets one", (
 describe("the documents overview", () => {
   test("marks a payment whose document waits on staff's answer as undecided until it is answered", async () => {
     await using context = await createEetTestContext()
-    await switchDocumentsOn(context, { vatPayer: false, documentPolicy: null })
+    await switchDocumentsOn(context, { vatPayer: false, documentPolicy: "ask" })
     const paymentId = await createTestPayment(context, { amount: 6_500 })
     await settleInCash(context, paymentId)
     await using run = testCreateRun(context.deps)
@@ -5489,7 +5499,7 @@ describe("tax document issuing job: numbers reserved at the decision", () => {
 
   test("no number is reserved for a payment whose document is undecided or declined", async () => {
     await using context = await createEetTestContext({
-      documents: { policy: null },
+      documents: { policy: "ask" },
     })
     const undecided = await createTestPayment(context, { amount: 6_500 })
     const declined = await createTestPayment(context, { amount: 6_500 })
@@ -5527,7 +5537,7 @@ describe("tax document issuing job: numbers reserved at the decision", () => {
 
   test("a staff yes to a document that waits reserves its number in the answer's batch, from the answering device's series", async () => {
     await using context = await createEetTestContext({
-      documents: { policy: null, vatPayer: true },
+      documents: { policy: "ask", vatPayer: true },
     })
     const { standard } = await createRates(context)
     const paymentId = await createTestPayment(context, {

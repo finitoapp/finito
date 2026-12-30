@@ -25,21 +25,12 @@ export const enPayment = {
     "This payment waits for a decision whether it is reported to EET.",
   "documentQuestion.detail.declined":
     "This payment gets no tax document, but you can still issue one.",
-  "documentQuestion.nextTime.title.cash": "Next time for cash payments:",
-  "documentQuestion.nextTime.title.card": "Next time for card payments:",
-  "documentQuestion.nextTime.title.transfer": "Next time for bank transfers:",
-  "documentQuestion.nextTime.title.bitcoin": "Next time for bitcoin payments:",
-  "documentQuestion.nextTime.title.qerkoPayment":
-    "Next time for Qerko payments:",
-  "documentQuestion.nextTime.ask": "Ask again",
   "documentQuestion.hint.withoutDocument": "The payment is only recorded.",
   "documentQuestion.accessAction": "Decide on a payment's document",
   "documentQuestion.issueOnly": "Issue only",
   "documentQuestion.withoutPrint": "Without printing",
   "documentQuestion.actionsNote":
     "Print and Receipt to phone issue the document right away.",
-  "documentQuestion.nextTime.alwaysWith": "Always with a document",
-  "documentQuestion.nextTime.alwaysWithout": "Always without a document",
   "paymentDetail.card.title": "Card payment",
   "paymentDetail.card.brand": "Card",
   "paymentDetail.card.maskedPan": "Card number",

@@ -8,17 +8,12 @@ import {
 } from "./method-policy-view.ts"
 
 describe("methodPolicyView", () => {
-  test("no policy leaves every group unset, and all methods unset", () => {
-    const view = methodPolicyView({})
-    expect(view.allState).toBe("unset")
-    expect(view.all).toBeNull()
-    expect(view.groups.map(({ policy }) => policy)).toEqual([
-      null,
-      null,
-      null,
-      null,
-      null,
-    ])
+  test("no policy shows always on every group and on all methods", () => {
+    const view = methodPolicyView(currentMethodPolicies([]))
+    expect(view.all).toBe("always")
+    expect(new Set(view.groups.map(({ policy }) => policy))).toEqual(
+      new Set(["always"])
+    )
   })
 
   test("one policy for every group shows on all methods", () => {
@@ -30,15 +25,14 @@ describe("methodPolicyView", () => {
         ])
       )
     )
-    expect(view).toMatchObject({ all: "always", allState: "same" })
+    expect(view.all).toBe("always")
   })
 
-  test("groups that differ, or one set among unset ones, are mixed", () => {
-    const one = { card: "never" } as const
-    expect(methodPolicyView(one)).toMatchObject({
-      all: null,
-      allState: "mixed",
-    })
+  test("groups that differ, or one set among unset ones, have no one policy", () => {
+    const one = currentMethodPolicies(
+      testPolicyChanges([{ group: "card", policy: "never" }])
+    )
+    expect(methodPolicyView(one).all).toBeNull()
     expect(
       methodPolicyView(one).groups.find(({ group }) => group === "card")
     ).toEqual({ group: "card", policy: "never" })
@@ -50,26 +44,26 @@ describe("methodPolicyView", () => {
             { group: "cash", policy: "always", from: 1_000 },
           ])
         )
-      ).allState
-    ).toBe("mixed")
+      ).all
+    ).toBeNull()
   })
 })
 
 describe("policyChoice", () => {
-  test("selects the one policy, per method while groups differ or once picked, none while unset", () => {
-    const same = methodPolicyView({
+  test("selects the one policy, per method while groups differ or once picked", () => {
+    const allAsk = {
       cash: "ask",
       card: "ask",
       transfer: "ask",
       bitcoin: "ask",
       qerkoPayment: "ask",
-    })
+    } as const
+    const same = methodPolicyView(allAsk)
     expect(policyChoice(same, false)).toBe("ask")
     expect(policyChoice(same, true)).toBe("perMethod")
-    expect(policyChoice(methodPolicyView({ card: "never" }), false)).toBe(
-      "perMethod"
-    )
-    expect(policyChoice(methodPolicyView({}), false)).toBeNull()
+    expect(
+      policyChoice(methodPolicyView({ ...allAsk, card: "never" }), false)
+    ).toBe("perMethod")
   })
 })
 

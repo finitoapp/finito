@@ -1231,7 +1231,7 @@ describe("eet reporting job: takeover", () => {
 
   test("counts the recording device's priority from staff's answer when it came later", async () => {
     await using context = await createEetTestContext({
-      documents: { policy: null },
+      documents: { policy: "ask" },
     })
     await configureEet(context)
     await using other = await startJob(context, {
@@ -1917,7 +1917,7 @@ describe("eet reporting job: reversals of extra money", () => {
 describe("eet reporting job: documents", () => {
   test("reports no payment whose document is undecided or declined", async () => {
     await using context = await createEetTestContext({
-      documents: { policy: null },
+      documents: { policy: "ask" },
     })
     await configureEet(context)
     await using job = await startJob(context)
@@ -2066,7 +2066,7 @@ describe("eet reporting job: documents", () => {
 
   test("reports a payment answered yes while its document still waits for a rate", async () => {
     await using context = await createEetTestContext({
-      documents: { policy: null, vatPayer: true },
+      documents: { policy: "ask", vatPayer: true },
     })
     await configureEet(context, { eetPolicy: null })
     await using job = await startJob(context)
@@ -2175,7 +2175,7 @@ describe("eet reporting job: documents", () => {
 
   test("reports a payment that holds a document though a later answer from another device said no", async () => {
     await using context = await createEetTestContext({
-      documents: { policy: null },
+      documents: { policy: "ask" },
     })
     await configureEet(context)
     const paymentId = await createTestPayment(context)
@@ -2230,7 +2230,7 @@ describe("eet reporting job: documents", () => {
 
   test("reports a payment declined first and issued later with its settlement's date", async () => {
     await using context = await createEetTestContext({
-      documents: { policy: null },
+      documents: { policy: "ask" },
     })
     await configureEet(context)
     await using job = await startJob(context)
@@ -2308,7 +2308,7 @@ describe("eet reporting job: the document's number", () => {
 
   test("a staff yes after the settlement reserves the number with the answer, and the sale goes out while the document waits for its buyer", async () => {
     await using context = await createEetTestContext({
-      documents: { policy: null, vatPayer: true },
+      documents: { policy: "ask", vatPayer: true },
     })
     await configureEet(context)
     const phoneDeviceId = createRowId<"Device">()

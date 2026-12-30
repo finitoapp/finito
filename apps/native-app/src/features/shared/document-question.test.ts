@@ -20,7 +20,6 @@ const eetOn = (policy: MethodPolicy | null): EetQuestionFacts => ({
 const ask = ({
   decision,
   eet,
-  asksNextTime = true,
   hasDocument = false,
   firstClaimedAt = paidAt,
   eetAnswer,
@@ -29,7 +28,6 @@ const ask = ({
 }: {
   readonly decision: DocumentDecision
   readonly eet: EetQuestionFacts | undefined
-  readonly asksNextTime?: boolean
   readonly hasDocument?: boolean
   readonly firstClaimedAt?: TimestampMs | null
   readonly eetAnswer?: "yes" | "no"
@@ -41,7 +39,6 @@ const ask = ({
       decision,
       group: "card",
       paidGroup: correctedToCash ? "cash" : "card",
-      asksNextTime,
       owner: null,
       paidAt,
     },
@@ -112,7 +109,6 @@ describe("documentQuestionOf", () => {
   test("a document that is issued anyway asks only EET, and nothing once EET is answered", () => {
     const eetOnly = ask({ decision: "issue", eet: eetOn("ask") })
     expect(eetOnly?.type).toBe("eet")
-    expect(eetOnly?.asksNextTime).toBe(false)
     expect(buttons(eetOnly)).toEqual([
       ["documentQuestion.answer.withoutEet", { issue: "yes", eet: "no" }],
       ["documentQuestion.answer.reportEet", { issue: "yes", eet: "yes" }],
@@ -165,22 +161,6 @@ describe("documentQuestionOf", () => {
     expect(
       ask({ ...corrected, decision: "issue", correctedToCash: false })
     ).toBeNull()
-  })
-
-  test("only an unset group's document question is followed by next time", () => {
-    expect(ask({ decision: "undecided", eet: undefined })?.asksNextTime).toBe(
-      true
-    )
-    expect(
-      ask({
-        decision: "undecided",
-        eet: undefined,
-        asksNextTime: false,
-      })?.asksNextTime
-    ).toBe(false)
-    expect(ask({ decision: "declined", eet: undefined })?.asksNextTime).toBe(
-      false
-    )
   })
 
   test("a payment with no document decision asks nothing", () => {

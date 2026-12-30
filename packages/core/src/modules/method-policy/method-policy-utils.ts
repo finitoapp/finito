@@ -1,20 +1,15 @@
 import type { TimestampMs } from "../shared/schema.ts"
-import {
-  type MethodGroup,
-  type MethodPolicy,
-  type MethodPolicyChangeId,
-  type MethodPolicySubject,
-  methodGroups,
+import type {
+  MethodGroup,
+  MethodPolicy,
+  MethodPolicyChangeId,
 } from "./method-policy-types.ts"
 
 /**
- * What a group without a policy of the subject does: a document asks, with
- * "and next time?" (tax-document/0027), while EET reports (eet/0032).
+ * What a group without a policy of a subject does: its payments get a
+ * document (tax-document/0039) and EET reports them (eet/0032).
  */
-export const unsetMethodPolicy = {
-  document: undefined,
-  eet: "always",
-} as const satisfies Record<MethodPolicySubject, MethodPolicy | undefined>
+const unsetMethodPolicy: MethodPolicy = "always"
 
 /** A row of `methodPolicyChangesQuery`. */
 export interface MethodPolicyChange {
@@ -50,28 +45,28 @@ const latestChange = (
 /**
  * The policy that decides a payment of `group` settled at `at`
  * (tax-document/0027): the group's change with the latest `effectiveFrom`
- * at or before it, the greater id on a tie. `undefined` while none is: the
- * group was unset then.
+ * at or before it, the greater id on a tie, and `unsetMethodPolicy` while
+ * none is.
  */
 export const methodPolicyAt = (
   changes: ReadonlyArray<MethodPolicyChange>,
   group: MethodGroup,
   at: TimestampMs
-): MethodPolicy | undefined => latestChange(changes, group, at)?.policy
+): MethodPolicy => latestChange(changes, group, at)?.policy ?? unsetMethodPolicy
 
-/**
- * Each group's latest policy, as the settings show it; a group without one
- * takes `unset`, and is unset while that is `undefined`.
- */
-export type CurrentMethodPolicies = Partial<Record<MethodGroup, MethodPolicy>>
+/** Each group's latest policy, as the settings show it. */
+export type CurrentMethodPolicies = Readonly<Record<MethodGroup, MethodPolicy>>
 
 export const currentMethodPolicies = (
-  changes: ReadonlyArray<MethodPolicyChange>,
-  unset?: MethodPolicy
-): CurrentMethodPolicies =>
-  Object.fromEntries(
-    methodGroups.flatMap((group) => {
-      const policy = latestChange(changes, group, null)?.policy ?? unset
-      return policy === undefined ? [] : [[group, policy]]
-    })
-  )
+  changes: ReadonlyArray<MethodPolicyChange>
+): CurrentMethodPolicies => {
+  const current = (group: MethodGroup): MethodPolicy =>
+    latestChange(changes, group, null)?.policy ?? unsetMethodPolicy
+  return {
+    cash: current("cash"),
+    card: current("card"),
+    transfer: current("transfer"),
+    bitcoin: current("bitcoin"),
+    qerkoPayment: current("qerkoPayment"),
+  }
+}

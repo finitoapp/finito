@@ -26,21 +26,12 @@ export const skPayment = {
     "Platba čaká na rozhodnutie, či sa zaeviduje v EET.",
   "documentQuestion.detail.declined":
     "Platba daňový doklad nedostane. Dá sa vystaviť aj dodatočne.",
-  "documentQuestion.nextTime.title.cash": "Nabudúce pri platbách v hotovosti:",
-  "documentQuestion.nextTime.title.card": "Nabudúce pri platbách kartou:",
-  "documentQuestion.nextTime.title.transfer": "Nabudúce pri platbách prevodom:",
-  "documentQuestion.nextTime.title.bitcoin": "Nabudúce pri platbách bitcoinom:",
-  "documentQuestion.nextTime.title.qerkoPayment":
-    "Nabudúce pri platbách cez Qerko:",
-  "documentQuestion.nextTime.ask": "Opýtať sa znova",
   "documentQuestion.hint.withoutDocument": "Platba sa len zapíše.",
   "documentQuestion.accessAction": "Rozhodnúť o doklade platby",
   "documentQuestion.issueOnly": "Len vystaviť",
   "documentQuestion.withoutPrint": "Bez tlače",
   "documentQuestion.actionsNote":
     "Tlač aj účtenka do mobilu doklad rovno vystavia.",
-  "documentQuestion.nextTime.alwaysWith": "Vždy s dokladom",
-  "documentQuestion.nextTime.alwaysWithout": "Vždy bez dokladu",
   "paymentDetail.card.title": "Platba kartou",
   "paymentDetail.card.brand": "Karta",
   "paymentDetail.card.maskedPan": "Číslo karty",

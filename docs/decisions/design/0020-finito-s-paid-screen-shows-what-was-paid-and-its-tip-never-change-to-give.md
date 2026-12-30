@@ -47,7 +47,8 @@ received. Cash above the rounded charge is the tip (payment/0043).
   unset, and only for someone who may change the receipt settings, the
   answer just given is offered for next time in one card: "Always with a
   document" (policy always) or "Always without a document" (policy never)
-  beside "Ask again" (policy ask). Not choosing changes nothing.
+  beside "Ask again" (policy ask). Not choosing changes nothing. The offer
+  is gone since `tax-document/0039`, as an unset group no longer asks.
 - **Back to terminal pinned under the thumb**, the payment detail a quiet
   link under it. Leaving without an answer leaves the payment undecided, as
   closing the sheet did.
