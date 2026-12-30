@@ -758,6 +758,8 @@ total afterward. Only its tip may change, once, when it is paid: a tip an
 outside system charged replaces the payment's own, its amount moving with
 it, in the batch that records the money
 ([`payment/0018`](decisions/payment/0018-a-tip-an-outside-system-charged-replaces-the-payments-own.md)),
+and so does the extra of a larger transfer staff confirm
+([`payment/0050`](decisions/payment/0050-the-extra-of-a-transfer-staff-confirm-is-a-tip.md)),
 which leaves its goods and so its coverage as they were. On a single device this
 can't cause a mismatch: [the editing lock](#editing-lock) blocks line edits
 from the moment a payment exists for the bill, so the total a payment was

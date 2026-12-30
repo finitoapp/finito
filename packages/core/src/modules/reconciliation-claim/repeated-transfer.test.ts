@@ -26,7 +26,10 @@ import {
   correctPaymentToCash,
   markPaymentCharged,
 } from "../payment/payment-actions.ts"
-import { paymentReconciliationsQuery } from "../payment/payment-queries.ts"
+import {
+  paymentByIdQuery,
+  paymentReconciliationsQuery,
+} from "../payment/payment-queries.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
 import { refundPayment } from "../refund/refund-actions.ts"
 import { signalsQuery } from "../sales-stats/sales-stats-queries.ts"
@@ -269,6 +272,101 @@ describe("confirming a transfer the bank has listed (payment/0047)", () => {
     await t.bankClaims(paymentId, "E-1", received, toAccountId)
     await t.staffConfirm(paymentId)
     expect(await t.claims(paymentId)).toHaveLength(2)
+  })
+})
+
+describe("a larger transfer staff took a tip from (payment/0050)", () => {
+  test.each([
+    { name: "after", isListedFirst: false },
+    { name: "before", isListedFirst: true },
+  ])(
+    "counts once when the bank lists it $name the confirmation",
+    async ({ isListedFirst }) => {
+      await using t = await createContext()
+      const received = amount + 5_000
+      const listed: BankTransaction = {
+        bankReference: NonEmptyString255("E-1"),
+        amount: Integer(received),
+        currency: "CZK",
+        occurredAt: TimestampMs(now.getTime()),
+        note: null,
+        variableSymbol: VariableSymbol("123456"),
+        constantSymbol: null,
+        specificSymbol: null,
+      }
+      const sync = async () => {
+        const { unrecorded, unclaimed } = await t.run.ok(
+          loadUnrecordedBankTransactions({ accountId, transactions: [listed] })
+        )
+        await t.run.ok(
+          recordBankTransactions({ accountId, transactions: unrecorded })
+        )
+        await t.run.ok(
+          reconcileUnclaimedBankTransactions({
+            accountTransactionIds: unclaimed,
+          })
+        )
+      }
+      const paymentId = await t.payment()
+      await runMutationWithCompletion((options) =>
+        t.evolu.upsert(
+          "paymentIban",
+          {
+            id: paymentId,
+            accountId,
+            variableSymbol: VariableSymbol("123456"),
+            specificSymbol: null,
+          },
+          { ...options, owner: t.deps.evoluOwner }
+        )
+      )
+      if (isListedFirst) await sync()
+      expect(await t.claims(paymentId)).toEqual([])
+
+      await confirmTransferByHand(t.context, paymentId, received)
+      await sync()
+
+      expect(await t.claims(paymentId)).toMatchObject([
+        { source: "auto", bankReference: "E-1", transactionAmount: received },
+      ])
+      expect(
+        await t.evolu.loadQuery(paymentByIdQuery(paymentId))
+      ).toMatchObject([{ amount: received, tipAmount: 5_000 }])
+      expect(await t.openBills()).toBe(0)
+    }
+  )
+
+  test("counts once when it was paired by hand while staff were confirming it", async () => {
+    await using t = await createContext()
+    const paymentId = await t.payment()
+    await t.bankClaims(paymentId, "E-1", amount + 5_000)
+
+    await confirmTransferByHand(t.context, paymentId, amount + 5_000)
+
+    expect(await t.claims(paymentId)).toMatchObject([
+      { bankReference: "E-1", transactionAmount: amount + 5_000 },
+    ])
+    expect(await t.evolu.loadQuery(paymentByIdQuery(paymentId))).toMatchObject([
+      { amount, tipAmount: 0 },
+    ])
+  })
+
+  test("a confirmation that had not seen it leaves the payment and its money equal", async () => {
+    await using t = await createContext()
+    const paymentId = await t.payment()
+
+    await Promise.all([
+      confirmTransferByHand(t.context, paymentId, amount + 5_000),
+      confirmTransferByHand(t.context, paymentId),
+    ])
+
+    expect(await t.claims(paymentId)).toMatchObject([
+      { transactionAmount: amount },
+    ])
+    expect(await t.evolu.loadQuery(paymentByIdQuery(paymentId))).toMatchObject([
+      { amount, tipAmount: 0 },
+    ])
+    expect(await t.openBills()).toBe(0)
   })
 })
 
