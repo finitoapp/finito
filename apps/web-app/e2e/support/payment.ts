@@ -1,8 +1,12 @@
+import {
+  type ReceivedMoneyMethod,
+  receivedMoneyKeys,
+} from "@payky/app-shared/received-amount"
 import type { Language } from "@payky/web-shared/landing-redirect"
 import type { Page } from "@playwright/test"
 import { startBillWithCoffee } from "./bill.ts"
 import { translate } from "./i18n.ts"
-import { waitForLocalWriteToSettle } from "./navigation.ts"
+import { gotoPage, waitForLocalWriteToSettle } from "./navigation.ts"
 
 /**
  * Runner-agnostic: `bin/generate-doc-screenshots.ts` imports these helpers
@@ -48,14 +52,49 @@ export async function createPayment(
   }
 }
 
-export async function enterCashReceived(
+export const paidPanel = (page: Page) =>
+  page.locator('[data-testid="payment-paid-panel"][aria-hidden="false"]')
+
+export const receivedMoreButton = (
   page: Page,
   language: Language,
-  received: string
+  method: ReceivedMoneyMethod
+) =>
+  page.getByRole("button", {
+    name: translate(language, receivedMoneyKeys[method].receivedMore),
+  })
+
+export async function openReceivedMore(
+  page: Page,
+  language: Language,
+  method: ReceivedMoneyMethod
+) {
+  const keys = receivedMoneyKeys[method]
+  await receivedMoreButton(page, language, method).click()
+  const dialog = page.getByRole("dialog", {
+    name: translate(language, keys.receivedMore),
+  })
+  const confirmName = { name: translate(language, keys.confirm) }
+  return {
+    amount: dialog.getByLabel(translate(language, keys.amount)),
+    tip: dialog.getByRole("status"),
+    confirm: dialog.getByRole("button", confirmName),
+    agreeToLargeTip: page
+      .getByRole("alertdialog")
+      .getByRole("button", confirmName),
+  }
+}
+
+export async function markCashReceivedAndSettle(
+  page: Page,
+  language: Language,
+  receivedAmount: string
 ): Promise<void> {
-  await page
-    .getByLabel(translate(language, "paymentWait.cashPaid.received"))
-    .fill(received)
+  const { amount, confirm } = await openReceivedMore(page, language, "cash")
+  await amount.fill(receivedAmount)
+  await confirm.click()
+  await paidPanel(page).waitFor()
+  await waitForLocalWriteToSettle(page)
 }
 
 export async function markCashPaid(
@@ -105,6 +144,21 @@ export async function chargeInCashAndOpenThePayment(
   await page
     .getByRole("heading", { name: translate(language, "paymentDetail.title") })
     .waitFor()
+}
+
+export async function openPaidPayment(
+  page: Page,
+  language: Language,
+  paymentId: string
+): Promise<void> {
+  await paidPanel(page).waitFor()
+  await waitForLocalWriteToSettle(page)
+  await gotoPage(
+    page,
+    `/activity/${paymentId}`,
+    language,
+    "paymentDetail.title"
+  )
 }
 
 /**
@@ -192,8 +246,7 @@ export async function markCashuPaid(
   const paid = (await page.evaluate(() => window.__e2eCashuPayQuotes?.())) ?? 0
   // The panel is always mounted and only shown through `aria-hidden`, so
   // its text alone would match before the payment is paid.
-  await page
-    .locator('[data-testid="payment-paid-panel"][aria-hidden="false"]')
+  await paidPanel(page)
     .getByText(translate(language, "paymentWait.paid"))
     .waitFor({ timeout: 30_000 })
   return paid
@@ -236,6 +289,16 @@ export async function markIbanPaid(
     .getByTestId("payment-paid-panel")
     .getByText(translate(language, "paymentWait.paid"))
     .waitFor()
+}
+
+export async function expirePayment(page: Page): Promise<void> {
+  const paymentId = getPaymentIdFromUrl(page)
+
+  await page.waitForFunction(
+    () => typeof window.__e2eExpirePayment === "function"
+  )
+  await page.evaluate((id) => window.__e2eExpirePayment?.(id), paymentId)
+  await waitForLocalWriteToSettle(page)
 }
 
 export async function claimTransferByHand(

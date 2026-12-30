@@ -31,3 +31,39 @@ test("pay with Spark then simulate the incoming payment", async ({ page }) => {
     ).toBeVisible()
   })
 })
+
+test("cancel keeps its place for bitcoin", async ({ page }) => {
+  await seedOnboarding(page, "en", { spark: true })
+  await createPayment(page, "en")
+  const cancel = page.getByRole("button", {
+    name: translate("en", "paymentWait.cancel"),
+  })
+  const openMethod = (key: "cash" | "lightning") =>
+    page
+      .getByRole("tab", { name: translate("en", `paymentWait.method.${key}`) })
+      .click()
+
+  for (const [width, height] of [
+    [360, 740],
+    [1280, 860],
+  ] as const) {
+    await test.step(`in a window of ${width} x ${height}`, async () => {
+      await page.setViewportSize({ width, height })
+      await openMethod("cash")
+      await expect(
+        page.getByRole("button", {
+          name: translate("en", "paymentWait.cashPaid.action"),
+        })
+      ).toBeVisible()
+      const place = await cancel.boundingBox()
+      await openMethod("lightning")
+      await expect(
+        page.getByRole("button", {
+          name: translate("en", "paymentWait.copyQr"),
+        })
+      ).toBeVisible()
+      await expect.poll(() => cancel.boundingBox()).toEqual(place)
+      await expect(cancel).toBeInViewport({ ratio: 1 })
+    })
+  }
+})

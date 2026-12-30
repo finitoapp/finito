@@ -13,7 +13,6 @@ import { QrPaymentRequest } from "@/features/payment-wait/payment-wait-qr-reques
 import type {
   CardPaymentTabProps,
   CashPaymentTabProps,
-  IbanPaidTabProps,
   PaymentMethodOption,
   QerkoPaymentTabProps,
 } from "@/features/payment-wait/payment-wait-types.ts"
@@ -22,26 +21,17 @@ export function PaymentMethodTabContent({
   method,
   boltCardPaymentId,
   amount,
-  tipAmount,
   currency,
-  canMarkCashPaid,
-  cashPaymentErrorKey,
-  cashPaymentPending,
   cashRegisterAccountId,
   canPayCard,
   cardPaymentErrorKey,
   cardPaymentPending,
   cardAccountId,
   cardUnresolvedTransactionId,
-  canMarkIbanPaid,
-  ibanPaymentErrorKey,
-  ibanPaymentPending,
   ibanVariableSymbol,
   preparingMessageKey,
   selectedIbanQrFormat,
   onSelectIbanQrFormat,
-  onMarkCashPaid,
-  onMarkIbanPaid,
   onPayCard,
   qerkoPaymentId,
   qerkoAccountId,
@@ -73,10 +63,10 @@ export function PaymentMethodTabContent({
   readonly preparingMessageKey: TranslationKey | null
   readonly selectedIbanQrFormat: BankQrFormat | null
   readonly onSelectIbanQrFormat: (format: BankQrFormat) => void
+  readonly ibanVariableSymbol: string | null
 } & CashPaymentTabProps &
   CardPaymentTabProps &
-  QerkoPaymentTabProps &
-  IbanPaidTabProps) {
+  QerkoPaymentTabProps) {
   switch (method.id) {
     case "spark":
       return (
@@ -104,24 +94,16 @@ export function PaymentMethodTabContent({
           preparingMessageKey={preparingMessageKey}
           selectedQrFormat={selectedIbanQrFormat}
           onSelectQrFormat={onSelectIbanQrFormat}
-          canMarkIbanPaid={canMarkIbanPaid}
-          ibanPaymentErrorKey={ibanPaymentErrorKey}
-          ibanPaymentPending={ibanPaymentPending}
           ibanVariableSymbol={ibanVariableSymbol}
-          onMarkIbanPaid={onMarkIbanPaid}
         />
       )
     case "cash":
       return (
         <CashPaymentTab
           amount={amount}
-          tipAmount={tipAmount}
           currency={currency}
-          canMarkCashPaid={canMarkCashPaid}
-          cashPaymentErrorKey={cashPaymentErrorKey}
-          cashPaymentPending={cashPaymentPending}
           cashRegisterAccountId={cashRegisterAccountId}
-          onMarkCashPaid={onMarkCashPaid}
+          preparingMessageKey={preparingMessageKey}
         />
       )
     case "cashu":

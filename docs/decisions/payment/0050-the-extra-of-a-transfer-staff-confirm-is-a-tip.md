@@ -86,4 +86,5 @@ about one payment:
 - `packages/core/src/modules/reconciliation-claim/repeated-transfer.test.ts > a larger transfer staff took a tip from (payment/0050) > counts once when the bank lists it $name the confirmation`
 - `packages/core/src/modules/reconciliation-claim/repeated-transfer.test.ts > a larger transfer staff took a tip from (payment/0050) > counts once when it was paired by hand while staff were confirming it`
 - `packages/core/src/modules/reconciliation-claim/repeated-transfer.test.ts > a larger transfer staff took a tip from (payment/0050) > a confirmation that had not seen it leaves the payment and its money equal`
+- `apps/web-app/e2e/payment-iban.spec.ts > pay with IBAN: a larger transfer is confirmed with its extra as the tip`
 - `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: extra money > reports $reported of an 800.00 transfer for 750.00 while tips belong to $tipOwner`

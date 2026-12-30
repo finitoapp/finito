@@ -385,6 +385,24 @@ export async function addTaxRate(
   await expect(page.getByText(input.name, { exact: true })).toBeVisible()
 }
 
+export async function switchTipsOff(
+  page: Page,
+  language: Language
+): Promise<void> {
+  await gotoPage(page, "/settings/tips", language, "settings.tips.title")
+  await page
+    .getByRole("checkbox", {
+      name: translate(language, "settings.tips.enabled.label"),
+    })
+    .uncheck()
+  await page
+    .getByRole("button", { name: translate(language, "settings.tips.save") })
+    .click()
+  await expect(
+    page.getByText(translate(language, "settings.tips.saved"))
+  ).toBeVisible()
+}
+
 /**
  * Adds a table through the real settings UI (used to seed tables for
  * bill/floor-view specs). Without a `seatCount` the optional field is left
