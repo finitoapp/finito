@@ -100,8 +100,8 @@ export const deriveEetVerificationFailure = ({
 /**
  * Whether an unconfirmed sale or reversal still waits for EET: one EET never
  * takes (`unsupportedReason`, made before production opened among them,
- * eet/0018) does not. What the EET page counts and its screen of waiting
- * sales lists (eet/0028).
+ * eet/0018) does not. What the EET page's status counts and its list of
+ * sales filters as waiting (eet/0033).
  */
 export const isWaitingForEet = ({
   unsupportedReason,

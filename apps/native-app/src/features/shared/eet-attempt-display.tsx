@@ -10,6 +10,7 @@ import type {
   EetAttemptKind,
   EetAttemptOutcome,
   EetAttemptState,
+  EetEnvironment,
 } from "@payky/core/modules/eet/eet-types"
 import { deriveEetAttemptState } from "@payky/core/modules/eet/eet-utils"
 import type { LucideIcon } from "lucide-react-native"
@@ -31,6 +32,12 @@ import { fontSize, fontWeight, radius } from "../../theme/tokens.ts"
  * (eet/0017): its state as a tinted icon and a colored label, its title, and
  * the time, sending and device line under it.
  */
+
+/** An environment's name. */
+export const eetEnvironmentLabelKey = {
+  production: "settings.eet.environment.production.title",
+  playground: "settings.eet.environment.playground.title",
+} as const satisfies Record<EetEnvironment, TranslationKey>
 
 type Translate = ReturnType<typeof createTranslate>
 

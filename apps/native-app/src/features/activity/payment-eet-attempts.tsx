@@ -1,9 +1,12 @@
-import type { OwnerId } from "@evolu/common"
+import type { InferRow, OwnerId } from "@evolu/common"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { eetAttemptsByPaymentIdQuery } from "@payky/core/modules/eet/eet-attempt-queries"
 import type { EetAttemptKind } from "@payky/core/modules/eet/eet-types"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
-import { VerticalNav } from "../../components/vertical-nav.tsx"
+import {
+  VerticalNav,
+  type VerticalNavItem,
+} from "../../components/vertical-nav.tsx"
 import { useEetLogOwnerId } from "../../hooks/use-eet-log-owner-id.ts"
 import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
@@ -32,6 +35,32 @@ const titleKeys = {
   testSale: "settings.eet.log.kind.testSale",
 } as const satisfies Record<EetAttemptKind, TranslationKey>
 
+/** A payment's requests as rows, each opening its detail. */
+export const paymentEetAttemptItems = (
+  attempts: ReadonlyArray<InferRow<ReturnType<typeof paymentEetAttemptsQuery>>>,
+  t: ReturnType<typeof useTranslation>["t"],
+  locale: string
+): ReadonlyArray<VerticalNavItem> =>
+  attempts.map((row) =>
+    eetAttemptNavItem({
+      row,
+      title: t(
+        row.kind === "sale" && row.saleExtraFrom !== null
+          ? "paymentDetail.eetLog.extra"
+          : titleKeys[row.kind],
+        {
+          amount: formatMoney(
+            { value: row.amount, currency: row.currency },
+            locale
+          ),
+        }
+      ),
+      showAmount: false,
+      t,
+      locale,
+    })
+  )
+
 /**
  * The payment's requests to EET from the EET log (eet/0017), newest first,
  * each opening its detail, and a row opening the log on this payment's
@@ -57,25 +86,7 @@ export function PaymentEetAttempts({
       title={t("paymentDetail.eetLog.title")}
       testID="payment-detail-eet-log"
       items={[
-        ...attempts.slice(0, shownAttempts).map((row) =>
-          eetAttemptNavItem({
-            row,
-            title: t(
-              row.kind === "sale" && row.saleExtraFrom !== null
-                ? "paymentDetail.eetLog.extra"
-                : titleKeys[row.kind],
-              {
-                amount: formatMoney(
-                  { value: row.amount, currency: row.currency },
-                  locale
-                ),
-              }
-            ),
-            showAmount: false,
-            t,
-            locale,
-          })
-        ),
+        ...paymentEetAttemptItems(attempts.slice(0, shownAttempts), t, locale),
         {
           id: "all",
           kind: "link",

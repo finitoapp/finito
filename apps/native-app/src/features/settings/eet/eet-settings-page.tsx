@@ -11,7 +11,6 @@ import { latestEetVerificationQuery } from "@payky/core/modules/eet/eet-attempt-
 import {
   deriveEetOverviewStatus,
   deriveEetVerificationFailure,
-  isWaitingForEet,
 } from "@payky/core/modules/eet/eet-overview-utils"
 import {
   eetSettingsQuery,
@@ -41,6 +40,7 @@ import CircleQuestionMark from "lucide-react-native/icons/circle-question-mark"
 import CircleX from "lucide-react-native/icons/circle-x"
 import Clock from "lucide-react-native/icons/clock"
 import FlaskConical from "lucide-react-native/icons/flask-conical"
+import ListChecks from "lucide-react-native/icons/list-checks"
 import Pencil from "lucide-react-native/icons/pencil"
 import ScrollText from "lucide-react-native/icons/scroll-text"
 import SlidersHorizontal from "lucide-react-native/icons/sliders-horizontal"
@@ -188,7 +188,6 @@ function EetSettings({ checkUnit }: { readonly checkUnit: boolean }) {
     now,
   })
   const configured = establishmentId !== null && validTo !== null
-  const waiting = [...sales, ...reversals].filter(isWaitingForEet).length
 
   return (
     <Screen>
@@ -307,26 +306,14 @@ function EetSettings({ checkUnit }: { readonly checkUnit: boolean }) {
               needed before the number and a certificate (eet/0031). */}
           <VerticalNav
             items={[
-              // Once set up, always there with its count, so nothing waiting shows
-              // and the waiting ones stay a press away under a more urgent
-              // status block (eet/0028).
+              // Once set up, always there, without a count: the status block
+              // above says how many wait (eet/0033).
               {
                 kind: "link",
-                id: "pending",
-                href: "/settings/eet/pending",
-                label: t("settings.eet.pending.title"),
-                icon: <Icon icon={Clock} color="muted-foreground" />,
-                value:
-                  waiting === 0 ? (
-                    <Badge variant="secondary" label="0" />
-                  ) : (
-                    <Badge
-                      variant="secondary"
-                      label={String(waiting)}
-                      bg="warning-10"
-                      labelColor="warning"
-                    />
-                  ),
+                id: "sales",
+                href: "/settings/eet/sales",
+                label: t("settings.eet.reports.title"),
+                icon: <Icon icon={ListChecks} color="muted-foreground" />,
               },
               // Once set up, always there: its screen holds its sync switch
               // (eet/0017). No count beside it, which would read the log here.
@@ -562,8 +549,12 @@ function EetStatusBlock({
           })}
           description={t("settings.eet.status.unconfirmed.description")}
           action={{
-            label: t("settings.eet.pending.show"),
-            onPress: () => router.push("/settings/eet/pending"),
+            label: t("settings.eet.reports.show"),
+            onPress: () =>
+              router.push({
+                pathname: "/settings/eet/sales",
+                params: { filter: "waiting" },
+              }),
           }}
         />
       )

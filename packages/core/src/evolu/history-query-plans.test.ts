@@ -144,6 +144,7 @@ const factoryArguments: Record<string, ReadonlyArray<unknown>> = {
   eetAttemptsExportQuery: [id, from, now, false],
   eetAttemptsQuery: [id, from, now, 21],
   eetAttemptSummaryQuery: [id, from, now],
+  eetReportsPageQuery: [21],
   eetRecordAttemptsQuery: [id, { saleId: id }],
   exportDocumentActivitiesQuery: ["2026-06-01", "2026-06-30"],
   exportDocumentsQuery: ["2026-06-01", "2026-06-30"],
@@ -223,6 +224,10 @@ const shortWalks: Record<string, ReadonlyArray<string>> = {
   latestBillsQuery: ["SEARCH bill USING INDEX bill_createdAt (createdAt>?)"],
   latestPaymentsQuery: [
     "SEARCH payment USING INDEX payment_createdAt (createdAt>?)",
+  ],
+  eetReportsPageQuery: [
+    "SEARCH eetSale USING INDEX eetSale_saleAt (saleAt>?)",
+    "SEARCH eetReversal USING INDEX eetReversal_saleAt (saleAt>?)",
   ],
   saleListPageQuery: ["SCAN bill USING INDEX bill_createdAt"],
   transactionAccountsQuery: [

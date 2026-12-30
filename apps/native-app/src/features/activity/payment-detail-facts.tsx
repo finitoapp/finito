@@ -200,8 +200,16 @@ export function PaymentFacts({
     ...eetSales.map(
       (sale): VerticalNavItem => ({
         id: `eet-${sale.id}`,
-        kind: "static",
-        disableAction: true,
+        // What it sent to EET and got back, the owner's as well (eet/0033).
+        ...(admin
+          ? {
+              kind: "link" as const,
+              href: {
+                pathname: "/settings/eet/sales/[recordId]" as const,
+                params: { recordId: sale.id },
+              },
+            }
+          : { kind: "static" as const, disableAction: true }),
         icon: <FactTile icon={FileCheck} />,
         label:
           sale.extraFrom === null

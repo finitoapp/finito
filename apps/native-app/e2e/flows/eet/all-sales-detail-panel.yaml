@@ -1,0 +1,98 @@
+# Native only, on a wide web window (eet/0033): the EET sales list a
+# confirmed sale beside one still waiting, and a row opens in the panel on the
+# right, with its POK and the messages that went to EET and back, while the
+# list stays on the left. The payment's detail opens the same sale.
+appId: ${APP_ID}
+tags: [eet, web-only, wide]
+---
+- runFlow:
+    file: ../../subflows/seed-onboarding.yaml
+    env:
+      QUERY: fiatCurrency=CZK
+- runFlow:
+    file: ../../subflows/eet-mock.yaml
+    env:
+      PATH: /__mock/eet/reset
+- runFlow: ../../subflows/enable-eet.yaml
+- runFlow:
+    file: ../../subflows/take-cash-payment.yaml
+    env:
+      AMOUNT: "123"
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: settings/eet/sales
+      TEXT: '${output.re(output.t["settings.eet.reports.filter.all"])}'
+- extendedWaitUntil:
+    visible: ${output.t["eet.status.confirmed"]}
+    timeout: 20000
+# From the payment's detail, by the EET row of its facts.
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: activity/${output.paymentId}
+      TEXT: ${output.t["eet.status.confirmed"]}
+- takeScreenshot: payment-detail
+- tapOn: ${output.t["eet.status.confirmed"]}
+- extendedWaitUntil:
+    visible: ${output.re(output.t["settings.eet.saleDetail.data"])}
+    timeout: 15000
+- assertVisible: ${output.re(output.t["paymentDetail.eet.pok"])}
+- takeScreenshot: from-payment
+- runFlow:
+    file: ../../subflows/eet-mock.yaml
+    env:
+      PATH: /__mock/eet/connection?mode=refusing
+- runFlow:
+    file: ../../subflows/take-cash-payment.yaml
+    env:
+      AMOUNT: "77"
+- runFlow:
+    file: ../../subflows/take-cash-payment.yaml
+    env:
+      AMOUNT: "55"
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: settings/eet/sales
+      TEXT: ".*77.*"
+- takeScreenshot: eet-list
+# The first payment by its number: the day's number can hold its amount.
+- tapOn: ".*-A-1"
+- extendedWaitUntil:
+    visible: ${output.re(output.t["settings.eet.saleDetail.data"])}
+    timeout: 15000
+- assertVisible: ${output.re(output.t["paymentDetail.eet.pok"])}
+- assertVisible: ".*77.*"
+- takeScreenshot: eet-detail
+# Scrolls the panel, not the list under the middle of the window.
+- swipe:
+    start: 83%, 80%
+    end: 83%, 20%
+- extendedWaitUntil:
+    visible: ${output.re(output.t["settings.eet.attempt.response"])}
+    timeout: 10000
+- takeScreenshot: eet-detail-xml
+# The filter chosen beside an open sale closes it and holds: a sale opened
+# from the filtered list, and another after it, lead Back to that list.
+- tapOn: ${output.re(output.t["settings.eet.reports.filter.waiting"])}.*
+- extendedWaitUntil:
+    notVisible: ".*-A-1"
+    timeout: 10000
+- assertNotVisible: ${output.re(output.t["settings.eet.saleDetail.data"])}
+- tapOn: ".*-A-2"
+- extendedWaitUntil:
+    visible: ${output.re(output.t["settings.eet.saleDetail.data"])}
+    timeout: 15000
+- assertNotVisible: ".*-A-1"
+- tapOn: ".*-A-3"
+- waitForAnimationToEnd
+- assertVisible: ${output.re(output.t["settings.eet.saleDetail.data"])}
+- takeScreenshot: filtered-detail
+- back
+- extendedWaitUntil:
+    notVisible: ${output.re(output.t["settings.eet.saleDetail.data"])}
+    timeout: 10000
+- assertVisible: ".*-A-2"
+- assertNotVisible: ".*-A-1"
+- takeScreenshot: filtered-back

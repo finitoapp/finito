@@ -94,6 +94,7 @@ import {
   ActivityLayout,
 } from "../src/features/activity/activity-layout.tsx"
 import { DocumentsPage } from "../src/features/activity/documents-page.tsx"
+import { EetReportsPage } from "../src/features/activity/eet-reports-page.tsx"
 import { SalesPage } from "../src/features/activity/sales-page.tsx"
 import { TransactionsPage } from "../src/features/activity/transactions-page.tsx"
 import { OffersPage } from "../src/features/offers/offers-page.tsx"
@@ -315,6 +316,7 @@ const masterPages: Readonly<Record<string, ComponentType>> = {
     </AccountingLayout>
   ),
   "/settings": SettingsPage,
+  "/settings/eet/sales": EetReportsPage,
   "/website": WebsitePage,
   "/offers": OffersPage,
   "/reservations": ReservationsPage,

@@ -218,6 +218,9 @@ export const eetIndexes = ((create) => [
   create("eetSale_confirmedAt_saleAt")
     .on("eetSale")
     .columns(["confirmedAt", "saleAt"]),
+  // Every sale and reversal, newest first (`eetReportsPageQuery`).
+  create("eetSale_saleAt").on("eetSale").column("saleAt"),
+  create("eetReversal_saleAt").on("eetReversal").column("saleAt"),
   create("eetReversal_refundId").on("eetReversal").column("refundId"),
   create("eetReversal_saleId").on("eetReversal").column("saleId"),
   create("eetReversal_paymentId").on("eetReversal").column("paymentId"),

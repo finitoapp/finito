@@ -37,6 +37,7 @@ import {
   CardTitle,
 } from "../../components/ui/card.tsx"
 import { Separator } from "../../components/ui/separator.tsx"
+import { useAccess } from "../../core/use-access.ts"
 import {
   useEvoluQuery,
   usePreloadEvoluQueries,
@@ -113,6 +114,7 @@ function RefundDetail({
   )
   const { t } = useTranslation()
   const locale = useLocale()
+  const admin = useAccess().effective.has("admin")
   const [refund] = useEvoluQuery(refundByIdQuery(refundId)).data
   const lines = useEvoluQuery(refundLinesByRefundIdQuery(refundId)).data
   const [reversal] = useEvoluQuery(eetReversalByRefundIdQuery(refundId)).data
@@ -242,7 +244,25 @@ function RefundDetail({
       <RefundDetailDocuments paymentId={paymentId} refundId={refundId} />
 
       {reversal === undefined ? null : (
-        <Section title={t("paymentDetail.eet.title")}>
+        <Section
+          title={t("paymentDetail.eet.title")}
+          // What it sent to EET and got back, the owner's (eet/0033).
+          action={
+            admin ? (
+              <Button
+                variant="link"
+                size="sm"
+                label={t("settings.eet.saleDetail.title")}
+                onPress={() =>
+                  router.push({
+                    pathname: "/settings/eet/sales/[recordId]",
+                    params: { recordId: reversal.id },
+                  })
+                }
+              />
+            ) : undefined
+          }
+        >
           <Card testID="refund-detail-eet">
             <CardContent>
               <RefundEetReversal reversal={reversal} />
