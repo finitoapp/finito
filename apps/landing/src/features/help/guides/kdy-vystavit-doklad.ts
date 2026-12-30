@@ -10,7 +10,7 @@ const enText = appTexts("en")
 /** Which payments get a document: by themselves, never, or as staff says. */
 export const kdyVystavitDoklad: HelpGuide = {
   category: "eet",
-  updated: "2026-12-22",
+  updated: "2026-12-30",
   related: ["doklady", "nastaveni-eet", "uctenka-do-mobilu"],
   content: {
     cs: {
@@ -26,7 +26,7 @@ export const kdyVystavitDoklad: HelpGuide = {
               kind: "list",
               items: [
                 `V ${cs("nav.settings")} › ${cs("settings.receipts.title")} pod ${cs("settings.documentPolicy.title")} zvolíte ${cs("settings.methodPolicy.always")}, ${cs("settings.methodPolicy.never")}, ${cs("settings.methodPolicy.ask")}, nebo ${cs("settings.methodPolicy.perMethod")}.`,
-                "Dokud nic nezvolíte, aplikace se po každé platbě zeptá.",
+                "Dokud nic nezvolíte, dostane doklad každá platba.",
                 "Změna platí pro platby zaplacené od té chvíle. Starší platby nechá být.",
                 "Platbě bez dokladu ho vystavíte i později v jejím detailu.",
                 "EET eviduje jen platby, které doklad dostanou.",
@@ -108,10 +108,6 @@ export const kdyVystavitDoklad: HelpGuide = {
               kind: "paragraph",
               text: "Otázka pokladnu nezdržuje. Můžete se vrátit na hlavní obrazovku bez odpovědi a rozhodnout později.",
             },
-            {
-              kind: "paragraph",
-              text: `Dokud u způsobu platby nemáte nic zvoleno, nabídne aplikace po první odpovědi i volbu pro příště: ${cs("documentQuestion.nextTime.alwaysWith")} nebo ${cs("documentQuestion.nextTime.alwaysWithout")}, podle toho, jak jste odpověděli, a ${cs("documentQuestion.nextTime.ask")}. Nabídku vidí jen zařízení s oprávněním ${cs("access.permission.settings")}.`,
-            },
           ],
         },
         {
@@ -150,11 +146,6 @@ export const kdyVystavitDoklad: HelpGuide = {
               kind: "faq",
               items: [
                 {
-                  question: `Co znamená „${csText("settings.methodPolicy.unset")}“?`,
-                  answer:
-                    "Zatím jste nic nevybrali. Aplikace se ptá po každé platbě a po první odpovědi nabídne, co dělat příště.",
-                },
-                {
                   question: `Proč po změně na „${csText("settings.methodPolicy.always")}“ starší platby doklad nemají?`,
                   answer:
                     "Rozhoduje nastavení, které platilo ve chvíli zaplacení. Starším platbám vystavíte doklad ručně v jejich detailu.",
@@ -183,7 +174,7 @@ export const kdyVystavitDoklad: HelpGuide = {
               kind: "list",
               items: [
                 `V ${sk("nav.settings")} › ${sk("settings.receipts.title")} pod ${sk("settings.documentPolicy.title")} zvolíte ${sk("settings.methodPolicy.always")}, ${sk("settings.methodPolicy.never")}, ${sk("settings.methodPolicy.ask")} alebo ${sk("settings.methodPolicy.perMethod")}.`,
-                "Kým nič nezvolíte, aplikácia sa po každej platbe opýta.",
+                "Kým nič nezvolíte, dostane doklad každá platba.",
                 "Zmena platí pre platby zaplatené od tej chvíle. Staršie platby nechá tak.",
                 "Platbe bez dokladu ho vystavíte aj neskôr v jej detaile.",
                 "EET eviduje len platby, ktoré doklad dostanú.",
@@ -265,10 +256,6 @@ export const kdyVystavitDoklad: HelpGuide = {
               kind: "paragraph",
               text: "Otázka pokladnicu nezdržuje. Môžete sa vrátiť na hlavnú obrazovku bez odpovede a rozhodnúť neskôr.",
             },
-            {
-              kind: "paragraph",
-              text: `Kým pri spôsobe platby nemáte nič zvolené, ponúkne aplikácia po prvej odpovedi aj voľbu na nabudúce: ${sk("documentQuestion.nextTime.alwaysWith")} alebo ${sk("documentQuestion.nextTime.alwaysWithout")}, podľa toho, ako ste odpovedali, a ${sk("documentQuestion.nextTime.ask")}. Ponuku vidí len zariadenie s oprávnením ${sk("access.permission.settings")}.`,
-            },
           ],
         },
         {
@@ -307,11 +294,6 @@ export const kdyVystavitDoklad: HelpGuide = {
               kind: "faq",
               items: [
                 {
-                  question: `Čo znamená „${skText("settings.methodPolicy.unset")}“?`,
-                  answer:
-                    "Zatiaľ ste nič nevybrali. Aplikácia sa pýta po každej platbe a po prvej odpovedi ponúkne, čo robiť nabudúce.",
-                },
-                {
                   question: `Prečo po zmene na „${skText("settings.methodPolicy.always")}“ staršie platby doklad nemajú?`,
                   answer:
                     "Rozhoduje nastavenie, ktoré platilo vo chvíli zaplatenia. Starším platbám vystavíte doklad ručne v ich detaile.",
@@ -340,7 +322,7 @@ export const kdyVystavitDoklad: HelpGuide = {
               kind: "list",
               items: [
                 `In ${en("nav.settings")} › ${en("settings.receipts.title")}, under ${en("settings.documentPolicy.title")}, choose ${en("settings.methodPolicy.always")}, ${en("settings.methodPolicy.never")}, ${en("settings.methodPolicy.ask")} or ${en("settings.methodPolicy.perMethod")}.`,
-                "Until you choose, the app asks after every payment.",
+                "Until you choose, every payment gets a document.",
                 "A change applies to payments paid from then on. Earlier payments stay as they are.",
                 "You can still issue a document later, in the payment detail.",
                 "EET only reports payments that get a document.",
@@ -422,10 +404,6 @@ export const kdyVystavitDoklad: HelpGuide = {
               kind: "paragraph",
               text: "The question never holds up the till. You can go back to the home screen without answering and decide later.",
             },
-            {
-              kind: "paragraph",
-              text: `While nothing is chosen for a payment method, the app follows your first answer with a choice for next time: ${en("documentQuestion.nextTime.alwaysWith")} or ${en("documentQuestion.nextTime.alwaysWithout")}, matching your answer, and ${en("documentQuestion.nextTime.ask")}. Only a device with the ${en("access.permission.settings")} permission sees it.`,
-            },
           ],
         },
         {
@@ -463,11 +441,6 @@ export const kdyVystavitDoklad: HelpGuide = {
             {
               kind: "faq",
               items: [
-                {
-                  question: `What does "${enText("settings.methodPolicy.unset")}" mean?`,
-                  answer:
-                    "You haven't chosen anything yet. The app asks after every payment, and after the first answer offers what to do next time.",
-                },
                 {
                   question: `I changed it to ${enText("settings.methodPolicy.always")}. Why do earlier payments have no document?`,
                   answer:

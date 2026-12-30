@@ -39,7 +39,6 @@ import {
   draftDocument,
 } from "./tax-document-content-utils.ts"
 import {
-  asksNextTime,
   type DocumentDecision,
   documentDecision,
 } from "./tax-document-decision-utils.ts"
@@ -231,15 +230,10 @@ export const toPaymentDocumentFacts = (
 
 /**
  * A payment whose group's policy leaves its document to staff and that has
- * no answer yet, or that gets none (tax-document/0027). `asksNextTime`: the
- * group's policy is unset, so the answer is followed by "and next time?".
+ * no answer yet, or that gets none (tax-document/0027).
  */
 export type DocumentDecisionState =
-  | {
-      readonly type: "undecided"
-      readonly group: MethodGroup
-      readonly asksNextTime: boolean
-    }
+  | { readonly type: "undecided"; readonly group: MethodGroup }
   | { readonly type: "declined"; readonly group: MethodGroup }
 
 export type PaymentDocumentState =
@@ -368,8 +362,6 @@ export interface PaymentDocumentDecision {
   readonly group: MethodGroup
   /** The group its money is in now, `cash` once corrected to it. */
   readonly paidGroup: MethodGroup
-  /** The group has no document policy yet, so "next time?" follows an answer. */
-  readonly asksNextTime: boolean
   /** The device whose document it is, unless an answer moves it. */
   readonly owner: DeviceId | null
   /** When it counts as paid: settled, or first paid when it brought less. */
@@ -402,7 +394,6 @@ const decideDocument = (
         }),
     group,
     paidGroup: methodGroupOfKind[kind],
-    asksNextTime: asksNextTime(documentPolicies, group),
     owner: documentOwner(payment, settlement, input),
     paidAt,
   }
@@ -434,7 +425,7 @@ export const derivePaymentDocumentState = (
   const decided = decideDocument(paid, facts)
   const { group, paidAt } = decided
   if (decided.decision === "undecided") {
-    return { type: "undecided", group, asksNextTime: decided.asksNextTime }
+    return { type: "undecided", group }
   }
   if (decided.decision === "declined") return { type: "declined", group }
 

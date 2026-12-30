@@ -1395,7 +1395,6 @@ export const csSettings = {
   "settings.methodPolicy.always": "Vždy",
   "settings.methodPolicy.ask": "Zeptat se",
   "settings.methodPolicy.never": "Nikdy",
-  "settings.methodPolicy.unset": "Zeptat se (zatím nezvoleno)",
   "settings.methodPolicy.perMethod": "Podle způsobu platby",
   "settings.methodPolicy.perMethodDescription":
     "Každý způsob platby nastavíte zvlášť.",
@@ -1408,8 +1407,6 @@ export const csSettings = {
     "Sám se nevystaví. Ručně ho vystavíte v detailu platby.",
   "settings.documentPolicy.footnote":
     "Platí pro platby zaplacené od uložení, starší platby se nevystaví samy.",
-  "settings.documentPolicy.nextTime":
-    "U nezvolené metody se po první odpovědi zeptáme, co dělat příště.",
   "settings.eetPolicy.title": "Evidovat v EET",
   "settings.eetPolicy.alwaysDescription":
     "Platba s dokladem se sama zaeviduje.",
@@ -1495,7 +1492,7 @@ export const csSettings = {
     "Vyplňte ulici a číslo, obec a PSČ.",
   "settings.receipts.setup.switchOn": "Zapnout doklady od teď",
   "settings.receipts.setup.switchOnDescription":
-    "Doklad dostanou platby zaplacené od této chvíle podle nastavení v Účtenkách. Starší platby ne.",
+    "Doklad dostane každá platba zaplacená od této chvíle, pokud v Účtenkách nezvolíte jinak. Starší platby ne.",
   "access.action.switchDocuments": "Zapnout nebo vypnout daňové doklady",
   "settings.paymentAccounts.default": "Výchozí",
   "settings.paymentAccounts.experimental": "Experimentální",

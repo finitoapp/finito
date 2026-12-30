@@ -56,7 +56,7 @@ a document already does in the `taxDocumentInput` row
 ## Enforced by
 
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > derivePaymentDocumentState: the group's policy > never declines and staff's yes issues anyway, owned by the device that answered; staff's no declines under always`
-- `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: staff answers whether a payment gets one > a payment of an unset group gets none by itself, and the device that answers yes writes its document at once with the answer`
+- `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: staff answers whether a payment gets one > a payment of an asking group gets none by itself, and the device that answers yes writes its document at once with the answer`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: staff answers whether a payment gets one > a no issues nothing and keeps what else the input held, a later yes issues, and an answer after the document writes nothing`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: staff answers whether a payment gets one > an answer over an input this app cannot read leaves it as it was and issues nothing`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: staff answers whether a payment gets one > an EET answer after the document writes its eet key with its own time and the yes it implies, and leaves the document as it was`

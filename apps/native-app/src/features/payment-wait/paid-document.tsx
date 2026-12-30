@@ -1,10 +1,6 @@
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { pressBehindPermission } from "@payky/app-shared/payment-documents"
 import { useDocumentEet } from "@payky/app-shared/use-eet-sending"
-import type {
-  MethodGroup,
-  MethodPolicy,
-} from "@payky/core/modules/method-policy/method-policy-types"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
 import type {
   DocumentEet,
@@ -23,7 +19,7 @@ import { Text, useTheme, XStack, YStack } from "tamagui"
 import { Button } from "../../components/ui/button.tsx"
 import { Icon } from "../../components/ui/icon.tsx"
 import { Switch } from "../../components/ui/switch.tsx"
-import { useAccess, useRequirePermission } from "../../core/use-access.ts"
+import { useRequirePermission } from "../../core/use-access.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
 import { edge, fontSize, fontWeight, shape } from "../../theme/tokens.ts"
 import { DocumentLinkButton } from "../shared/document-link-button.tsx"
@@ -45,17 +41,10 @@ import { documentActionsOf } from "./paid-summary.ts"
  */
 type DocumentIntent = "print" | "link"
 
-/** The answer just given, offered for its group from now on. */
-interface NextTime {
-  readonly group: MethodGroup
-  readonly policy: Exclude<MethodPolicy, "ask">
-}
-
 export function PaidDocument({ paymentId }: { readonly paymentId: PaymentId }) {
   const { view, notices, question } = usePaymentDocuments(paymentId)
   const documentPrint = usePrintDocument()
   const [intent, setIntent] = useState<DocumentIntent | null>(null)
-  const [nextTime, setNextTime] = useState<NextTime | null>(null)
 
   return (
     <>
@@ -64,7 +53,6 @@ export function PaidDocument({ paymentId }: { readonly paymentId: PaymentId }) {
         question={question}
         documentPrint={documentPrint}
         onIntent={setIntent}
-        onNextTime={setNextTime}
       />
       {view.type !== "issued" && view.type !== "none" && notices.length > 0 ? (
         <XStack
@@ -108,9 +96,6 @@ export function PaidDocument({ paymentId }: { readonly paymentId: PaymentId }) {
             />
           ))
         : null}
-      {nextTime === null ? null : (
-        <NextTimeOffer nextTime={nextTime} onDone={() => setNextTime(null)} />
-      )}
     </>
   )
 }
@@ -214,45 +199,27 @@ const eetStatusKeys = {
   waiting: "paymentWait.eetWaiting",
 } satisfies Record<Exclude<DocumentEet["type"], "none">, TranslationKey>
 
-const nextTimeTitleKeys = {
-  cash: "documentQuestion.nextTime.title.cash",
-  card: "documentQuestion.nextTime.title.card",
-  transfer: "documentQuestion.nextTime.title.transfer",
-  bitcoin: "documentQuestion.nextTime.title.bitcoin",
-  qerkoPayment: "documentQuestion.nextTime.title.qerkoPayment",
-} satisfies Record<MethodGroup, TranslationKey>
-
-const nextTimePolicyKeys = {
-  always: "documentQuestion.nextTime.alwaysWith",
-  never: "documentQuestion.nextTime.alwaysWithout",
-} satisfies Record<Exclude<MethodPolicy, "ask">, TranslationKey>
-
 /**
  * The paid payment's one question (tax-document/0027) in the page, never
  * over it (design/0020): the document's own actions answer it, Print and
  * Receipt to phone going on to their action once the document is issued,
  * beside "Issue only" and "Without document"; EET is a switch while the
  * question leaves it to staff. A declined payment shows so, with "Issue a
- * document" behind `confirm` as in the payment detail. A group whose policy
- * is unset then offers the answer just given for next time, only to someone
- * who may change the receipt settings. Nothing holds checkout back: Back to
- * terminal leaves the payment undecided.
+ * document" behind `confirm` as in the payment detail. Nothing holds checkout
+ * back: Back to terminal leaves the payment undecided.
  */
 function PaidDocumentQuestion({
   paymentId,
   question,
   documentPrint,
   onIntent,
-  onNextTime,
 }: {
   readonly paymentId: PaymentId
   readonly question: DocumentQuestion | null
   readonly documentPrint: DocumentPrint | null
   readonly onIntent: (intent: DocumentIntent | null) => void
-  readonly onNextTime: (nextTime: NextTime | null) => void
 }) {
   const { t } = useTranslation()
-  const { effective } = useAccess()
   const { require } = useRequirePermission()
   const { answer } = useAnswerDocumentQuestion()
   // The question just answered, hidden at the press before the save
@@ -271,16 +238,9 @@ function PaidDocumentQuestion({
     if (asked === null) return
     setAnswered(asked.type)
     onIntent(intent)
-    if (asked.asksNextTime && effective.has("settings")) {
-      onNextTime({
-        group: asked.group,
-        policy: given.issue === "yes" ? "always" : "never",
-      })
-    }
     if (!(await answer(paymentId, given))) {
       setAnswered(null)
       onIntent(null)
-      onNextTime(null)
     }
   }
 
@@ -339,59 +299,6 @@ function PaidDocumentQuestion({
         />
       )}
     </>
-  )
-}
-
-/**
- * "Next time?" for a group whose policy is unset (tax-document/0027): the
- * answer just given, or "Ask again" (design/0020). Leaving it changes
- * nothing.
- */
-function NextTimeOffer({
-  nextTime,
-  onDone,
-}: {
-  readonly nextTime: NextTime
-  readonly onDone: () => void
-}) {
-  const { t } = useTranslation()
-  const { saveNextTime } = useAnswerDocumentQuestion()
-  const choose = async (policy: MethodPolicy) => {
-    onDone()
-    await saveNextTime(nextTime.group, policy)
-  }
-  return (
-    <YStack
-      gap={10}
-      p={12}
-      pl={16}
-      rounded={shape.card}
-      bg="card"
-      {...edge("block")}
-      testID="paid-document-next-time"
-    >
-      <Text
-        fontSize={fontSize.sm}
-        lineHeight={fontSize.sm}
-        fontWeight={fontWeight.bold}
-      >
-        {t(nextTimeTitleKeys[nextTime.group])}
-      </Text>
-      <XStack gap={8}>
-        <Button
-          variant="secondary"
-          flex={1}
-          label={t(nextTimePolicyKeys[nextTime.policy])}
-          onPress={() => void choose(nextTime.policy)}
-        />
-        <Button
-          variant="outline"
-          flex={1}
-          label={t("documentQuestion.nextTime.ask")}
-          onPress={() => void choose("ask")}
-        />
-      </XStack>
-    </YStack>
   )
 }
 

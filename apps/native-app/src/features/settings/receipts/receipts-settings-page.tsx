@@ -146,10 +146,7 @@ function Receipts({ legalEntity }: { readonly legalEntity: LegalEntityRow }) {
       )}
       <MethodPolicySection
         title={t("settings.documentPolicy.title")}
-        footnote={[
-          t("settings.documentPolicy.footnote"),
-          t("settings.documentPolicy.nextTime"),
-        ]}
+        footnote={[t("settings.documentPolicy.footnote")]}
         subject="document"
       />
       {on ? <PreviewSection /> : null}

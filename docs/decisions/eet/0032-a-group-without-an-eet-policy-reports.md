@@ -20,7 +20,8 @@ Everything tax-document/0027, settings/0012 and eet/0019 decided holds,
 but a group without an EET policy change at a payment's settlement reports
 that payment, as "always" would (`unsetMethodPolicy.eet`, read by
 `eetDecision`), and the EET page shows such a group as "Always". The
-document policy keeps asking while unset, with "and next time?".
+document policy kept asking while unset; since `tax-document/0039` it
+issues.
 
 Nothing is written: the default is how the absence of a policy is read, so
 a merchant's own "ask" or "never" still decides from when it is saved, and
@@ -45,5 +46,5 @@ page reads "Ask".
 ## Enforced by
 
 - `packages/core/src/modules/tax-document/tax-document-decision-utils.test.ts > eetDecision > a missing EET policy reports, and staff's answer or the group's policy at the settlement decides`
-- `packages/core/src/modules/method-policy/method-policy-utils.test.ts > currentMethodPolicies > shows a group without an EET policy as always, and leaves a document one unset (eet/0032)`
+- `packages/core/src/modules/method-policy/method-policy-utils.test.ts > currentMethodPolicies > shows a group without a policy as always (eet/0032, tax-document/0039)`
 - `apps/native-app/src/features/shared/document-question.test.ts > documentQuestionOf > a missing EET policy asks nothing about EET, as it reports (eet/0032)`

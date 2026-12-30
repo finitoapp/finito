@@ -8,7 +8,6 @@ import {
 import type { MethodPolicy } from "../method-policy/method-policy-types.ts"
 import { TimestampMs } from "../shared/schema.ts"
 import {
-  asksNextTime,
   type DocumentDecision,
   documentDecision,
   documentInputToWrite,
@@ -22,11 +21,11 @@ const card = (policy: MethodPolicy, from = 0) =>
   testPolicyChanges([{ group: "card", policy, from }])
 
 describe("documentDecision", () => {
-  test("staff's answer wins over the policy, and an unset or asking group waits for one", () => {
+  test("staff's answer wins over the policy, an asking group waits for one and an unset one issues (tax-document/0039)", () => {
     const decide = (changes: ReturnType<typeof card>, issue?: "yes" | "no") =>
       documentDecision({ changes, group: "card", settledAt, issue })
 
-    expect(decide([])).toBe("undecided")
+    expect(decide([])).toBe("issue")
     expect(decide(card("ask"))).toBe("undecided")
     expect(decide(card("never"))).toBe("declined")
     expect(decide(card("always", 2_000))).toBe("issue")
@@ -51,8 +50,8 @@ describe("documentDecision", () => {
         )
       ).toBe("issue")
     }
-    // A group unset at the settlement stays undecided, however it is set later.
-    expect(decide(card("always", 2_001))).toBe("undecided")
+    // A group unset at the settlement issues, however it is set later.
+    expect(decide(card("never", 2_001))).toBe("issue")
     // An offline device's older save does not reach past a newer one.
     expect(
       decide(
@@ -71,12 +70,6 @@ describe("documentDecision", () => {
         ])
       )
     ).toBe("declined")
-  })
-
-  test("asks next time only while the group has no policy at all", () => {
-    expect(asksNextTime([], "card")).toBe(true)
-    expect(asksNextTime(card("always", 5_000), "cash")).toBe(true)
-    expect(asksNextTime(card("ask", 5_000), "card")).toBe(false)
   })
 })
 

@@ -9,7 +9,6 @@ import type {
 import {
   type CurrentMethodPolicies,
   currentMethodPolicies,
-  unsetMethodPolicy,
 } from "@payky/core/modules/method-policy/method-policy-utils"
 import type { LucideIcon } from "lucide-react-native"
 import Banknote from "lucide-react-native/icons/banknote"
@@ -92,8 +91,7 @@ export function useCurrentMethodPolicies(
   subject: MethodPolicySubject
 ): CurrentMethodPolicies {
   return currentMethodPolicies(
-    useEvoluQuery(methodPolicyChangesQuery(subject)).data,
-    unsetMethodPolicy[subject]
+    useEvoluQuery(methodPolicyChangesQuery(subject)).data
   )
 }
 
@@ -103,8 +101,7 @@ export function useCurrentMethodPolicies(
  * and "By payment method". The fourth is selected while the groups differ
  * or once picked, and opens a matrix inside its card (`RadioGroupItemCardPanel`), a row per group and a column
  * per policy. A policy for all is saved at once and closes the matrix;
- * picking the fourth saves nothing until a row changes. With no policy yet
- * no card is selected. A group in `blocked` has its row disabled, with the
+ * picking the fourth saves nothing until a row changes. A group in `blocked` has its row disabled, with the
  * node under it saying why.
  */
 export function MethodPolicySection({
@@ -141,7 +138,6 @@ export function MethodPolicySection({
 
   return (
     <Section title={title} footnote={footnote}>
-      {selected === null ? <UnsetNote /> : null}
       <RadioGroup<PolicyChoice>
         value={selected}
         disabled={all.saving}
@@ -234,16 +230,15 @@ function GroupRow({
   disabled,
 }: {
   readonly group: MethodGroup
-  readonly policy: MethodPolicy | null
+  readonly policy: MethodPolicy
   readonly subject: MethodPolicySubject
   readonly disabled: boolean
 }) {
   const { t } = useTranslation()
   const runToast = useRunToast()
   const label = t(groupLabelKeys[group])
-  const choice = useInlineChoice<MethodPolicy | null>(policy, (next) =>
+  const choice = useInlineChoice<MethodPolicy>(policy, (next) =>
     runToast(async (run) => {
-      if (next === null) return undefined
       await run.ok(saveMethodPolicy({ subject, group, policy: next }))
     })
   )
@@ -259,7 +254,6 @@ function GroupRow({
         >
           {label}
         </Text>
-        {choice.value === null && !disabled ? <UnsetNote /> : null}
       </YStack>
       <RadioGroup<MethodPolicy>
         value={choice.value}
@@ -280,19 +274,5 @@ function GroupRow({
         ))}
       </RadioGroup>
     </XStack>
-  )
-}
-
-function UnsetNote() {
-  const { t } = useTranslation()
-  return (
-    <Text
-      fontSize={fontSize.xs}
-      lineHeight={fontSize.xs}
-      fontWeight={fontWeight.semibold}
-      color="warning"
-    >
-      {t("settings.methodPolicy.unset")}
-    </Text>
   )
 }

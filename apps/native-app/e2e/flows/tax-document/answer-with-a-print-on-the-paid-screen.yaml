@@ -1,9 +1,9 @@
 appId: ${APP_ID}
 tags: [tax-document, receipt-printer]
 ---
-# design/0020: with the cash group's policy unset, the Paid screen asks for
+# design/0020: with the cash group's policy "ask", the Paid screen asks for
 # the document in the page; Print answers it, prints the document once it is
-# issued, and the answer is offered for next time.
+# issued.
 - runFlow:
     file: ../../subflows/seed-onboarding.yaml
     env:
@@ -12,7 +12,7 @@ tags: [tax-document, receipt-printer]
     file: ../../subflows/e2e-action.yaml
     env:
       ACTION: setUpDocuments
-      QUERY: vatPayer=false&switchOn=true&documentPolicy=unset
+      QUERY: vatPayer=false&switchOn=true&documentPolicy=ask
 - openLink: "${BASE_URL}e2e/fake?receiptPrinter=paired&next=/settings/printer"
 - extendedWaitUntil:
     visible: ${output.t["settings.receiptPrinter.printer.title"]}
@@ -40,17 +40,6 @@ tags: [tax-document, receipt-printer]
 - extendedWaitUntil:
     visible: ${output.t["paymentDetail.taxDocument.printSent"]}
     timeout: 30000
-# The offer sits under the issued document's tiles, below the fold.
-- runFlow:
-    file: ../../subflows/center-label.yaml
-    env:
-      LABEL: ${output.t["documentQuestion.nextTime.alwaysWith"]}
-- runFlow:
-    file: ../../subflows/tap-label.yaml
-    env:
-      LABEL: ${output.t["documentQuestion.nextTime.alwaysWith"]}
-- assertNotVisible:
-    id: paid-document-next-time
 - runFlow:
     file: ../../subflows/e2e-action.yaml
     env:

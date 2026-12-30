@@ -20,15 +20,14 @@ export const setUpDocumentsForE2e =
     /**
      * Every group's EET policy from the start (eet/0019), with production open
      * since 2020 (eet/0018) as the core's `configureEet` has it; left unset
-     * otherwise, which asks.
+     * otherwise, which reports (eet/0032).
      */
     readonly eetPolicy?: MethodPolicy
     /**
      * Every group's document policy from the start, `always` when left out
-     * as the core's test accounts have it; `null` leaves it unset, which
-     * asks and offers next time (tax-document/0027).
+     * as the core's test accounts have it.
      */
-    readonly documentPolicy?: MethodPolicy | null
+    readonly documentPolicy?: MethodPolicy
   }): Task<void, never, EvoluDep & EvoluOwnerDep & DateDep> =>
   async (run) => {
     await run.ok(setLegalEntity({ country: "CZ", vatPayer: account.vatPayer }))

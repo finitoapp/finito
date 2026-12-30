@@ -27,12 +27,12 @@ the A4 mockup of 2026-12-19.
   its group's policy. Both are saved at once, under the `settings`
   permission the screens already need, for payments settled from then on
   (`tax-document/0027`).
-- With no policy yet no card is selected, and the section reads "Ask (not
-  chosen yet)"; so does a group's row without a policy.
+- With no policy yet "Always" is selected, as is each group's row without
+  one: that is what an unset group does (`eet/0032`, `tax-document/0039`).
 - The rest of `settings/0012` holds: warnings, never refusals (`eet/0021`),
   on EET a group whose document policy is "never" while its EET policy is
-  not has its row disabled with the hint and a way to Receipts, and the
-  "next time" step after a first answer belongs to the paid screen.
+  not has its row disabled with the hint and a way to Receipts, while the
+  "next time" step it names is gone (`tax-document/0039`).
 
 ## Alternatives considered
 
@@ -55,8 +55,8 @@ the A4 mockup of 2026-12-19.
 
 ## Enforced by
 
-- `apps/native-app/src/features/shared/method-policy-view.test.ts > policyChoice > selects the one policy, per method while groups differ or once picked, none while unset`
-- `apps/native-app/src/features/shared/method-policy-view.test.ts > methodPolicyView > no policy leaves every group unset, and all methods unset`
-- `apps/native-app/src/features/shared/method-policy-view.test.ts > methodPolicyView > groups that differ, or one set among unset ones, are mixed`
+- `apps/native-app/src/features/shared/method-policy-view.test.ts > policyChoice > selects the one policy, per method while groups differ or once picked`
+- `apps/native-app/src/features/shared/method-policy-view.test.ts > methodPolicyView > no policy shows always on every group and on all methods`
+- `apps/native-app/src/features/shared/method-policy-view.test.ts > methodPolicyView > groups that differ, or one set among unset ones, have no one policy`
 - `apps/native-app/src/features/shared/method-policy-view.test.ts > eetWarningView > maps the warnings to the alert and the disabled group rows`
 - `packages/core/src/modules/method-policy/method-policy-actions.test.ts > saveMethodPolicy > adds a change per group from now and never rewrites an earlier one`

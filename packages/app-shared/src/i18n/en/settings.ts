@@ -1400,7 +1400,6 @@ export const enSettings = {
   "settings.methodPolicy.always": "Always",
   "settings.methodPolicy.ask": "Ask",
   "settings.methodPolicy.never": "Never",
-  "settings.methodPolicy.unset": "Ask (not chosen yet)",
   "settings.methodPolicy.perMethod": "By payment method",
   "settings.methodPolicy.perMethodDescription":
     "Set each payment method on its own.",
@@ -1413,8 +1412,6 @@ export const enSettings = {
     "Not issued by itself; issue one by hand in the payment's detail.",
   "settings.documentPolicy.footnote":
     "Applies to payments paid from when it is saved; earlier payments get no document by themselves.",
-  "settings.documentPolicy.nextTime":
-    "For a method not chosen yet, the first answer also asks what to do next time.",
   "settings.eetPolicy.title": "Report to EET",
   "settings.eetPolicy.alwaysDescription":
     "A payment with a document is reported by itself.",
@@ -1502,7 +1499,7 @@ export const enSettings = {
     "Fill in the street and number, the town and the postal code.",
   "settings.receipts.setup.switchOn": "Issue documents from now on",
   "settings.receipts.setup.switchOnDescription":
-    "Payments paid from now on get a document as set in Receipts; earlier payments do not.",
+    "Every payment paid from now on gets a document, unless you choose otherwise in Receipts; earlier payments do not.",
   "access.action.switchDocuments": "Switch tax documents on or off",
   "settings.paymentAccounts.default": "Default",
   "settings.paymentAccounts.experimental": "Experimental",

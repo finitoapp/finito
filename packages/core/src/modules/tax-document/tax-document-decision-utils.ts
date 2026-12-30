@@ -1,13 +1,8 @@
 import type { DeviceId } from "../device/device-types.ts"
-import type {
-  MethodGroup,
-  MethodPolicy,
-} from "../method-policy/method-policy-types.ts"
+import type { MethodGroup } from "../method-policy/method-policy-types.ts"
 import {
-  currentMethodPolicies,
   type MethodPolicyChange,
   methodPolicyAt,
-  unsetMethodPolicy,
 } from "../method-policy/method-policy-utils.ts"
 import type { TimestampMs } from "../shared/schema.ts"
 import type { TaxDocumentInput } from "./tax-document-types.ts"
@@ -15,7 +10,7 @@ import type { TaxDocumentInput } from "./tax-document-types.ts"
 /**
  * Whether a paid payment gets a document (tax-document/0027): staff's answer
  * first, then the policy its group had when it settled. A group unset then
- * asks like "ask".
+ * issues (tax-document/0039).
  */
 export type DocumentDecision = "issue" | "declined" | "undecided"
 
@@ -33,14 +28,13 @@ interface PolicyFacts {
 const decide = <Yes, No>(
   { changes, group, settledAt }: PolicyFacts,
   answer: "yes" | "no" | undefined,
-  unset: MethodPolicy | undefined,
   yes: Yes,
   no: No
 ): Yes | No | "undecided" => {
   if (answer === "yes") return yes
   if (answer === "no") return no
-  const policy = methodPolicyAt(changes, group, settledAt) ?? unset
-  if (policy === undefined || policy === "ask") return "undecided"
+  const policy = methodPolicyAt(changes, group, settledAt)
+  if (policy === "ask") return "undecided"
   return policy === "never" ? no : yes
 }
 
@@ -49,8 +43,7 @@ export const documentDecision = ({
   ...facts
 }: PolicyFacts & {
   readonly issue: TaxDocumentInput["issue"]
-}): DocumentDecision =>
-  decide(facts, issue, unsetMethodPolicy.document, "issue", "declined")
+}): DocumentDecision => decide(facts, issue, "issue", "declined")
 
 /**
  * Meaningful only when the document decision is to issue. A group without
@@ -61,16 +54,7 @@ export const eetDecision = ({
   ...facts
 }: PolicyFacts & {
   readonly eet: TaxDocumentInput["eet"]
-}): EetDecision => decide(facts, eet, unsetMethodPolicy.eet, "report", "skip")
-
-/**
- * Whether answering a payment of this group is followed by "and next
- * time?": only while the group has no document policy at all.
- */
-export const asksNextTime = (
-  changes: ReadonlyArray<MethodPolicyChange>,
-  group: MethodGroup
-): boolean => currentMethodPolicies(changes)[group] === undefined
+}): EetDecision => decide(facts, eet, "report", "skip")
 
 /** What staff give for a payment's document, merged into its input row. */
 export type GivenInput = Partial<

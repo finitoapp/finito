@@ -140,7 +140,7 @@ const SetUpDocumentsParams = z.object({
   vatPayer: z.stringbool().default(false),
   switchOn: z.stringbool().default(false),
   eetPolicy: MethodPolicySchema.optional(),
-  documentPolicy: z.union([MethodPolicySchema, z.literal("unset")]).optional(),
+  documentPolicy: MethodPolicySchema.optional(),
 })
 
 const ReceiptPrinterPrintedParams = z.object({
@@ -250,12 +250,7 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
     await run.ok(
       setUpDocumentsForE2e({
         ...account,
-        ...(documentPolicy === undefined
-          ? {}
-          : {
-              documentPolicy:
-                documentPolicy === "unset" ? null : documentPolicy,
-            }),
+        ...(documentPolicy === undefined ? {} : { documentPolicy }),
       })
     )
     return undefined

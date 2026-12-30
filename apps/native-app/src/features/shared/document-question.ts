@@ -29,8 +29,6 @@ export interface DocumentQuestionButton {
 export interface DocumentQuestion {
   readonly type: "document" | "eet" | "declined"
   readonly group: MethodGroup
-  /** The group's document policy is unset, so "next time?" follows. */
-  readonly asksNextTime: boolean
   readonly buttons: ReadonlyArray<DocumentQuestionButton>
 }
 
@@ -152,7 +150,6 @@ export const documentQuestionOf = ({
   ): DocumentQuestion => ({
     type,
     group,
-    asksNextTime: type === "document" && document.asksNextTime,
     buttons,
   })
   if (decision === "undecided") {

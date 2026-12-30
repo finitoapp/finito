@@ -1449,7 +1449,6 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.methodPolicy.always": "Luôn luôn",
   "settings.methodPolicy.ask": "Hỏi",
   "settings.methodPolicy.never": "Không bao giờ",
-  "settings.methodPolicy.unset": "Hỏi (chưa chọn)",
   "settings.methodPolicy.perMethod": "Theo phương thức thanh toán",
   "settings.methodPolicy.perMethodDescription":
     "Đặt riêng cho từng phương thức thanh toán.",
@@ -1462,8 +1461,6 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
     "Không tự xuất; có thể xuất thủ công trong chi tiết thanh toán.",
   "settings.documentPolicy.footnote":
     "Áp dụng cho các khoản thanh toán từ lúc lưu; các khoản trước đó không tự nhận chứng từ.",
-  "settings.documentPolicy.nextTime":
-    "Với phương thức chưa chọn, sau câu trả lời đầu tiên ứng dụng sẽ hỏi lần sau làm gì.",
   "settings.eetPolicy.title": "Khai báo EET",
   "settings.eetPolicy.alwaysDescription":
     "Khoản thanh toán có chứng từ tự được khai báo.",
@@ -1552,7 +1549,7 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
     "Điền tên đường và số nhà, thành phố và mã bưu chính.",
   "settings.receipts.setup.switchOn": "Bật chứng từ từ bây giờ",
   "settings.receipts.setup.switchOnDescription":
-    "Các khoản thanh toán từ bây giờ nhận chứng từ theo cài đặt trong Biên lai. Các khoản trước đó thì không.",
+    "Mọi khoản thanh toán từ bây giờ đều nhận chứng từ, trừ khi bạn chọn khác trong Biên lai. Các khoản trước đó thì không.",
   "access.action.switchDocuments": "Bật hoặc tắt chứng từ thuế",
   "settings.paymentAccounts.default": "Mặc định",
   "settings.paymentAccounts.experimental": "Thử nghiệm",
