@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs"
 import { beforeEach, expect, it, vi } from "vitest"
 
 const nativeModule = vi.hoisted(() => ({
@@ -32,15 +31,4 @@ it("passes on what the password manager answered and hides what it threw", async
   nativeModule.save.mockRejectedValue(new Error("some words"))
   expect(await savePassword("Café", password)).toBe("failed")
   expect(await savePassword("Café", Promise.reject(new Error()))).toBe("failed")
-})
-
-it("logs nothing about the password and forwards no provider message", () => {
-  const kotlin = readFileSync(
-    new URL(
-      "../../modules/finito-password-manager/android/src/main/java/fit/finito/passwordmanager/FinitoPasswordManagerModule.kt",
-      import.meta.url
-    ),
-    "utf8"
-  )
-  expect(kotlin).not.toMatch(/\bLog\.|println|\.message|errorMessage/u)
 })

@@ -155,7 +155,8 @@ export const csOnboarding = {
   "onboarding.restore.counter": "{count}/{total} slov",
   "onboarding.restore.description": "Zadejte 20 slov z {appNameGen}",
   "onboarding.restore.fill": "Vyplnit ze správce hesel",
-  "onboarding.restore.fillFailed": "Ve správci hesel jsme slova účtu nenašli.",
+  "onboarding.restore.fillFailed":
+    "Ve správci hesel jsme slova nenašli. Pokud v něm jsou, zkopírujte je a vložte ze schránky.",
   "onboarding.restore.paste": "Vložit ze schránky",
   "onboarding.restore.pasteFailed":
     "Schránku se nepodařilo přečíst. Vložte frázi přímo do prvního políčka.",

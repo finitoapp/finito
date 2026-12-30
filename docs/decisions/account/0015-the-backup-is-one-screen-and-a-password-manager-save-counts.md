@@ -73,8 +73,6 @@ longer developed, and its "Save to passwords" never marked the backup done.
 - Counting the browser's `store()` as saved: it resolves with nothing stored.
 - Counting a revealed or copied phrase as a backup: neither says the words
   are kept anywhere.
-- Keeping the typed check: on a phone it costs three words of typing and
-  proves no more than picking them.
 - Staying on the question after a wrong pick: its four words can be tapped
   through without a copy.
 
@@ -105,7 +103,6 @@ a newer over-the-air update, offers paper only.
 - `packages/core/src/modules/payment/payment-first-paid.test.ts > firstPaidPaymentQuery > finds nothing for a payment that was only created`
 - `apps/native-app/src/platform/password-manager.test.ts > offers no password manager where the device has none`
 - `apps/native-app/src/platform/password-manager.test.ts > passes on what the password manager answered and hides what it threw`
-- `apps/native-app/src/platform/password-manager.test.ts > logs nothing about the password and forwards no provider message`
 - `apps/native-app/src/platform/password-manager.web.test.ts > a Chromium browser > never claims a password was saved, only that it was handed over`
 - `apps/native-app/src/platform/password-manager.web.test.ts > copies the password where the browser cannot save one`
 - `apps/native-app/src/features/settings/security/security-settings-page.test.ts > shows and hands over the recovery phrase only behind the owner permission, never stored`

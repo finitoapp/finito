@@ -66,6 +66,10 @@ it("marks the account backed up only on a confirmed save or a passed check", () 
   const page = read("recovery-backup-page.tsx")
   expect(page.match(/markRecoveryPhraseVerified\(\)/gu)).toHaveLength(1)
   expect(page).toMatch(/if \(result === "saved"\) markBackedUp\(\)/u)
+  // A hand-over proves nothing: it only asks the user.
+  expect(page).toMatch(
+    /if \(result === "handedOver"\) \{\s+hide\(\)\s+setConfirming\(true\)\s+\}/u
+  )
   expect(page).toMatch(/onPassed=\{markBackedUp\}/u)
   expect(read("recovery-check-dialog.tsx")).toMatch(
     /if \(option !== question\.answer\) \{[^}]*setStep\(0\)[^}]*return\s+\}/u

@@ -21,7 +21,7 @@ declare class FinitoPasswordManagerNativeModule extends NativeModule {
   save(
     username: string,
     password: string
-  ): Promise<"saved" | "cancelled" | "unavailable" | "failed">
+  ): Promise<Exclude<PasswordSaveResult, "handedOver">>
   read(): Promise<string | null>
 }
 

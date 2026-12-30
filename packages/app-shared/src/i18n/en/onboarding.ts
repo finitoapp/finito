@@ -155,7 +155,7 @@ export const enOnboarding = {
   "onboarding.restore.description": "Enter the 20 words from {appName}",
   "onboarding.restore.fill": "Fill from password manager",
   "onboarding.restore.fillFailed":
-    "We found no recovery words in the password manager.",
+    "We found no recovery words in the password manager. If they are there, copy them and paste them here.",
   "onboarding.restore.paste": "Paste from clipboard",
   "onboarding.restore.pasteFailed":
     "Could not read the clipboard. Paste into the first field instead.",
