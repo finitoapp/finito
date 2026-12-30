@@ -202,7 +202,7 @@ export const nastaveniEet: HelpGuide = {
               items: [
                 "Tržbu posílá na pozadí zařízení, které peníze přijalo. Platba zůstane zaplacená, i když je EET zrovna nedostupná, a aplikace to zkouší znovu sama, dokud tržbu nepotvrdí.",
                 "Každé zařízení je samostatná pokladna. Když zařízení, které platbu přijalo, tržbu do 10 minut neodešle, převezme to jiné zařízení účtu.",
-                `Stav tržby najdete v detailu platby na kartě ${cs("paymentDetail.eet.title")}: ${cs("eet.status.confirmed")} i s kódem POK, nebo ${cs("eet.status.pending")}. Tržby, které EET zatím nepotvrdila, ukazuje ${cs("settings.eet.pending.title")} v nastavení EET.`,
+                `Stav tržby najdete v detailu platby na kartě ${cs("paymentDetail.eet.title")}: ${cs("eet.status.confirmed")} i s kódem POK, nebo ${cs("eet.status.pending")}. Všechny tržby i s jejich stavem ukazuje ${cs("settings.eet.reports.title")} v nastavení EET; ty, které EET zatím nepotvrdila, tam vybere ${cs("settings.eet.reports.filter.waiting")}.`,
                 "Vrácené peníze se odešlou jako záporná tržba, jakmile EET potvrdí tu původní.",
                 `Certifikát platí rok. Tři týdny předem vám aplikace připomene obnovu; nový nahrajete tlačítkem ${cs("settings.eet.overview.replaceCertificate")}.`,
                 `EET dostává stejné číslo, jaké má doklad. Kód POK na účtenku tisknout nemusíte, zapíná se v Účtenkách přepínačem ${cs("settings.receipts.eetCode.label")}.`,
@@ -491,7 +491,7 @@ export const nastaveniEet: HelpGuide = {
               items: [
                 "Tržbu posiela na pozadí zariadenie, ktoré peniaze prijalo. Platba zostane zaplatená, aj keď je EET práve nedostupná, a aplikácia to skúša znova sama, kým tržbu nepotvrdí.",
                 "Každé zariadenie je samostatná pokladnica. Keď zariadenie, ktoré platbu prijalo, tržbu do 10 minút neodošle, prevezme to iné zariadenie účtu.",
-                `Stav tržby nájdete v detaile platby na karte ${sk("paymentDetail.eet.title")}: ${sk("eet.status.confirmed")} aj s kódom POK, alebo ${sk("eet.status.pending")}. Tržby, ktoré EET zatiaľ nepotvrdila, ukazuje ${sk("settings.eet.pending.title")} v nastaveniach EET.`,
+                `Stav tržby nájdete v detaile platby na karte ${sk("paymentDetail.eet.title")}: ${sk("eet.status.confirmed")} aj s kódom POK, alebo ${sk("eet.status.pending")}. Všetky tržby aj s ich stavom ukazuje ${sk("settings.eet.reports.title")} v nastaveniach EET; tie, ktoré EET zatiaľ nepotvrdila, tam vyberie ${sk("settings.eet.reports.filter.waiting")}.`,
                 "Vrátené peniaze sa odošlú ako záporná tržba, len čo EET potvrdí tú pôvodnú.",
                 `Certifikát platí rok. Tri týždne vopred vám aplikácia pripomenie obnovu; nový nahráte tlačidlom ${sk("settings.eet.overview.replaceCertificate")}.`,
                 `EET dostáva rovnaké číslo, aké má doklad. Kód POK na účtenku tlačiť nemusíte, zapína sa v Účtenkách prepínačom ${sk("settings.receipts.eetCode.label")}.`,
@@ -780,7 +780,7 @@ export const nastaveniEet: HelpGuide = {
               items: [
                 "The device that took the money sends the sale in the background. The payment stays paid even when EET is unavailable, and the app keeps trying by itself until EET confirms the sale.",
                 "Each device is a cash register of its own. When the device that took a payment has not sent its sale within 10 minutes, another device of the account takes over.",
-                `A sale's state is on the payment's detail, in the ${en("paymentDetail.eet.title")} card: ${en("eet.status.confirmed")} with its POK code, or ${en("eet.status.pending")}. Sales EET has not confirmed yet are listed under ${en("settings.eet.pending.title")} in the EET settings.`,
+                `A sale's state is on the payment's detail, in the ${en("paymentDetail.eet.title")} card: ${en("eet.status.confirmed")} with its POK code, or ${en("eet.status.pending")}. Every sale and its state is listed under ${en("settings.eet.reports.title")} in the EET settings; ${en("settings.eet.reports.filter.waiting")} there picks those EET has not confirmed yet.`,
                 "Money given back is sent as a negative sale once EET has confirmed the original one.",
                 `The certificate is valid for a year. The app reminds you to renew it three weeks before; upload the new one with ${en("settings.eet.overview.replaceCertificate")}.`,
                 `EET gets the same number the document has. You don't have to print the POK code on receipts; the ${en("settings.receipts.eetCode.label")} switch in Receipts turns it on.`,

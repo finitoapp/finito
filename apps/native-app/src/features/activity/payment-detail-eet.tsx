@@ -107,9 +107,16 @@ export function PaymentEetCards({
 /**
  * Web's `PaymentDetailEetSaleCard`: the sale's status, POK, warnings and last
  * error, with a manual resend while it is pending or refused and no other
- * device holds its priority. Nothing once `eetSaleNeedsAttention` says no.
+ * device holds its priority. Nothing once `eetSaleNeedsAttention` says no,
+ * unless `always`: the sale's own detail (eet/0033) shows any state.
  */
-function PaymentEetSaleCard({ sale }: { readonly sale: PaymentEetSale }) {
+export function PaymentEetSaleCard({
+  sale,
+  always = false,
+}: {
+  readonly sale: PaymentEetSale
+  readonly always?: boolean
+}) {
   const { t } = useTranslation()
   const locale = useLocale()
   const toast = useToast()
@@ -128,6 +135,7 @@ function PaymentEetSaleCard({ sale }: { readonly sale: PaymentEetSale }) {
     sale.warningsJson === null ? [] : parseEetWarnings(sale.warningsJson)
 
   if (
+    !always &&
     !eetSaleNeedsAttention({
       status,
       isOverdue,

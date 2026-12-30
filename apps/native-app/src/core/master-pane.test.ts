@@ -8,6 +8,7 @@ import {
   isFullWindowDetail,
   masterPaneWidthOf,
 } from "./master-pane.ts"
+import { menuDetailRootOf } from "./menu-routes.ts"
 
 describe("master pane (navigation/0002)", () => {
   it("reads the path of a string or an object href, its params filled in", () => {
@@ -109,19 +110,17 @@ describe("a detail in a dialog over a full-window one (navigation/0014)", () => 
   })
 })
 
-describe("the sales waiting for EET (eet/0028)", () => {
-  it("draws them over the whole window and a payment in a dialog over them", () => {
-    expect(isFullWindowDetail("/settings/eet/pending")).toBe(true)
+describe("the sales for EET (eet/0033)", () => {
+  it("draws them over the whole window, and beside a sale's fixed panel once one is open", () => {
+    expect(isFullWindowDetail("/settings/eet/sales")).toBe(true)
     expect(isFullWindowDetail("/settings/eet")).toBe(false)
     expect(isFullWindowDetail("/settings/eet/log")).toBe(false)
-    const overPending = { root: "/settings/eet/pending", width: 520 }
-    expect(fullWindowDialogOf("/settings/eet/pending/abc")).toEqual(overPending)
-    expect(fullWindowDialogOf("/settings/eet/pending/[paymentId]")).toEqual(
-      overPending
-    )
-    expect(fullWindowDialogOf("/settings/eet/pending")).toBeUndefined()
-    expect(fullWindowDialogOf("/settings/eet/pending/index")).toBeUndefined()
-    expect(fullWindowDialogOf("/settings/eet/log/abc")).toBeUndefined()
+    const detail = "/settings/eet/sales/abc"
+    expect(isFullWindowDetail(detail)).toBe(false)
+    expect(fullWindowDialogOf(detail)).toBeUndefined()
+    expect(menuDetailRootOf(detail)).toBe("/settings/eet/sales")
+    expect(detailPaneWidthOf(menuDetailRootOf(detail))).toBe(460)
+    expect(menuDetailRootOf("/settings/eet/log/abc")).toBe("/settings")
   })
 })
 

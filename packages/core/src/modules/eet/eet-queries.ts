@@ -6,6 +6,7 @@ import {
 } from "@evolu/common"
 
 import { createQuery } from "../../evolu/schema.ts"
+import type { AccountKind } from "../account/account-types.ts"
 import type { BillId } from "../bill/bill-types.ts"
 import { legalEntityId } from "../legal-entity/legal-entity-utils.ts"
 import type { PaymentId } from "../payment/payment-types.ts"
@@ -671,4 +672,93 @@ export const unconfirmedEetReversalsQuery = createQuery((db) =>
     .where("eetReversal.confirmedAt", "is", null)
     .where("eetReversalConfirmation.id", "is", null)
     .orderBy("eetReversal.saleAt", "desc")
+)
+
+/**
+ * A page of every sale and reversal reported to EET, or to be, newest first,
+ * whatever its state (eet/0033), `limit` of them for `useInfiniteEvoluQuery`.
+ * One query over both, so a page is cut at one point in time; each half walks
+ * its own `saleAt` index and the limit stops both, so a page costs its own
+ * length whatever the history's. Its columns are what the list draws and
+ * what `deriveEetSaleStatus` reads.
+ */
+export const eetReportsPageQuery = cacheQuery((limit: number) =>
+  createQuery((db) =>
+    db
+      .selectFrom("eetSale")
+      .leftJoin("eetSaleConfirmation", (join) =>
+        join
+          .onRef("eetSaleConfirmation.id", "=", "eetSale.id")
+          .on("eetSaleConfirmation.isDeleted", "is not", sqliteTrue)
+      )
+      .select([
+        kyselySql<"sale" | "reversal">`'sale'`.as("kind"),
+        kyselySql<EetSaleId | EetReversalId>`"eetSale"."id"`.as("id"),
+        kyselySql<AccountKind | null>`"eetSale"."method"`.as("method"),
+        "eetSale.paymentId",
+        "eetSale.amount",
+        "eetSale.currency",
+        "eetSale.environment",
+        "eetSale.sequenceNumber",
+        "eetSale.saleAt",
+        "eetSale.unsupportedReason",
+        "eetSale.attemptStartedAt",
+        "eetSale.lastAttemptAt",
+        "eetSale.lastAttemptResult",
+        "eetSale.lastErrorMessage",
+        "eetSaleConfirmation.pok",
+        "eetSaleConfirmation.isTest",
+      ])
+      .where("eetSale.isDeleted", "is not", sqliteTrue)
+      .where("eetSale.paymentId", "is not", null)
+      .where("eetSale.saleAt", "is not", null)
+      .where("eetSale.amount", "is not", null)
+      .where("eetSale.currency", "is not", null)
+      .where("eetSale.environment", "is not", null)
+      .where("eetSale.sequenceNumber", "is not", null)
+      .unionAll((eb) =>
+        eb
+          .selectFrom("eetReversal")
+          .leftJoin("eetReversalConfirmation", (join) =>
+            join
+              .onRef("eetReversalConfirmation.id", "=", "eetReversal.id")
+              .on("eetReversalConfirmation.isDeleted", "is not", sqliteTrue)
+          )
+          .select([
+            kyselySql<"sale" | "reversal">`'reversal'`.as("kind"),
+            kyselySql<EetSaleId | EetReversalId>`"eetReversal"."id"`.as("id"),
+            kyselySql<AccountKind | null>`null`.as("method"),
+            "eetReversal.paymentId",
+            "eetReversal.amount",
+            "eetReversal.currency",
+            "eetReversal.environment",
+            "eetReversal.sequenceNumber",
+            "eetReversal.saleAt",
+            "eetReversal.unsupportedReason",
+            "eetReversal.attemptStartedAt",
+            "eetReversal.lastAttemptAt",
+            "eetReversal.lastAttemptResult",
+            "eetReversal.lastErrorMessage",
+            "eetReversalConfirmation.pok",
+            "eetReversalConfirmation.isTest",
+          ])
+          .where("eetReversal.isDeleted", "is not", sqliteTrue)
+          .where("eetReversal.paymentId", "is not", null)
+          .where("eetReversal.saleAt", "is not", null)
+          .where("eetReversal.amount", "is not", null)
+          .where("eetReversal.currency", "is not", null)
+          .where("eetReversal.environment", "is not", null)
+          .where("eetReversal.sequenceNumber", "is not", null)
+      )
+      .orderBy("saleAt", "desc")
+      .limit(limit)
+      .$narrowType<{
+        paymentId: KyselyNotNull
+        saleAt: KyselyNotNull
+        amount: KyselyNotNull
+        currency: KyselyNotNull
+        environment: KyselyNotNull
+        sequenceNumber: KyselyNotNull
+      }>()
+  )
 )

@@ -114,12 +114,14 @@ export const masterPaneWidthOf = widthOfRoot(masterPaneWidths)
  * taking the rest of the window beside it, past web's two-pane column
  * (navigation/0020): Activity's and Accounting's lists are tables whose
  * columns need the room, and a payment's, a bill's, a document's or a
- * movement's detail reads as a panel beside them.
+ * movement's detail reads as a panel beside them; so does what a sale sent to
+ * EET beside the sales for EET (eet/0033).
  */
 export const detailPaneWidths = {
   "/activity": 460,
   "/accounting": 440,
   "/accounting/transactions": 420,
+  "/settings/eet/sales": 460,
 } as const
 
 /** The fixed width of the detail beside `root`, or `undefined` for a halved column. */
@@ -131,14 +133,15 @@ export const detailPaneWidthOf = widthOfRoot(detailPaneWidths)
  * every category and item in one table, and the settings list beside it
  * would take the room its columns need; an area's plan editor draws the
  * room between its palette and its inspector (navigation/0015); the sales
- * waiting for EET are a day table as Activity's (eet/0028). Their own
- * details open in a dialog over them (`fullWindowDialogWidths`). A route's
+ * for EET are a day table as Activity's (eet/0033). An item's form opens in a
+ * dialog over the editor (`fullWindowDialogWidths`), a sale for EET in a
+ * panel beside them (`detailPaneWidths`). A route's
  * `[param]` segment matches any one segment.
  */
 export const fullWindowDetails: ReadonlySet<string> = new Set([
   "/settings/items",
   "/settings/tables/plan/[areaId]",
-  "/settings/eet/pending",
+  "/settings/eet/sales",
 ])
 
 const matchesRoute = (route: string, path: string): boolean => {
@@ -162,14 +165,13 @@ export const isFullWindowDetail = (pathname: string): boolean => {
  * The screens one level under a full-window detail that a wide window draws
  * in a dialog of this width over it (navigation/0014), as a reservation over
  * the day (navigation/0011): an item's form and the full create form over
- * the catalog editor, a payment over the sales waiting for EET (eet/0028). The stack presents them as transparent modals, so the
+ * the catalog editor. The stack presents them as transparent modals, so the
  * editor stays mounted and drawn under the scrim, its queued rows and
  * scroll kept, and nothing removes it to ask about them; each is still its
  * own route, a screen of its own on a phone. Keyed by the screen under them.
  */
 export const fullWindowDialogWidths = {
   "/settings/items": 640,
-  "/settings/eet/pending": 520,
 } as const
 
 const fullWindowDialogWidthOf = widthOfRoot(fullWindowDialogWidths)

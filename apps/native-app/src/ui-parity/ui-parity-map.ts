@@ -322,16 +322,16 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
-    native: "src/features/activity/eet-pending-sales-page.tsx",
+    native: "src/features/activity/eet-reports-page.tsx",
     web: [],
     status: "matched",
-    note: "Finito only: the sales waiting for EET get a screen of their own, a day table as Activity's, opened from the EET page (eet/0028); web lists them in a card on its EET settings page (eet-unconfirmed-sales-card.tsx).",
+    note: "Finito only: the sales for EET get a screen of their own, a day table as Activity's, opened from the EET page (eet/0033); web lists them in a card on its EET settings page (eet-unconfirmed-sales-card.tsx).",
     allowedDifferences: {
       FadeHeader: "the screen's own header with Back to the EET page",
       ToggleGroup:
-        "the filter chips of the waiting sales, all, overdue and rejected, as Activity's sales filters",
+        "the filter chips, all, waiting, overdue and rejected, as Activity's sales filters",
       ToggleGroupItem:
-        "the filter chips of the waiting sales, all, overdue and rejected, as Activity's sales filters",
+        "the filter chips, all, waiting, overdue and rejected, as Activity's sales filters",
     },
   },
   {
@@ -1788,10 +1788,34 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       AlertDescription: "that note's text",
       VerticalNav:
         "the payment, the refund, and the attempts before and after it",
-      Collapsible: "the request's and the response's XML, folded until opened",
+    },
+  },
+  {
+    native: "src/features/shared/eet-xml-section.tsx",
+    web: [],
+    note: "Finito only: an EET request's or response's XML, on the log's detail (eet/0017) and a sale's (eet/0033).",
+    status: "matched",
+    allowedDifferences: {
+      Card: "the message's card under its Section heading (design/0005)",
+      CardContent: "that card's body",
+      Collapsible: "the XML, folded until opened",
       CollapsibleTrigger: "the XML's size, which opens it",
       CollapsibleContent: "the XML laid out for reading",
       Button: "Copy and Share of the exact XML",
+    },
+  },
+  {
+    native: "src/features/activity/eet-report-detail-page.tsx",
+    web: [],
+    note: "Finito only: what one sale or reversal sent to EET and got back, beside the list of them (eet/0033).",
+    status: "matched",
+    allowedDifferences: {
+      ListSkeleton: "the sale, and its last request, while they load",
+      NotFoundCard: "a sale this device does not hold, or an invalid id",
+      Card: "the card of the reported data under its Section heading (design/0005)",
+      CardContent: "that card's rows",
+      DetailRow: "the reported data's rows",
+      VerticalNav: "the payment, and the requests that carried the sale",
     },
   },
   {
@@ -1854,7 +1878,7 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       Button:
         "Finito's header opens the EET help, the status block carries its one action, and a not-set-up page links the help; web's certificate card imports in place.",
       AlertAction:
-        "Finito's status block carries the one action it asks for: a new certificate, the number to fix, the merchant's own certificate after a trial, the screen of sales waiting for EET (eet/0028).",
+        "Finito's status block carries the one action it asks for: a new certificate, the number to fix, the merchant's own certificate after a trial, the sales still waiting for EET (eet/0033).",
       Card: "Finito draws the settings as one list of rows (SettingsTileList), headed by no card (design/0005).",
       CardContent:
         "Finito draws the settings as one list of rows (SettingsTileList), headed by no card (design/0005).",
@@ -1863,7 +1887,7 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       Separator:
         "Finito's rows are split by the list's own rules (SettingsTileList).",
       VerticalNav:
-        "Finito moves the environment, the test messages and the official test certificates to an Advanced screen of their own (eet-advanced-page.tsx), the log to its screen and the sales waiting for EET to theirs (eet/0028), behind rows of one list.",
+        "Finito moves the environment, the test messages and the official test certificates to an Advanced screen of their own (eet-advanced-page.tsx), the log to its screen and the sales for EET to theirs (eet/0033), behind rows of one list.",
       VerticalNavRow:
         "Finito's certificate row opens the certificate's screen (eet-certificate-page.tsx); web's certificate card imports in place.",
       CardHeader:

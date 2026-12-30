@@ -21,6 +21,7 @@ import {
 import {
   eetCreationTriggerQuery,
   eetPaymentsToReportQuery,
+  eetReportsPageQuery,
   eetReversalByRefundIdQuery,
   eetReversalsByPaymentIdQuery,
   eetReversalsToDeliverQuery,
@@ -296,6 +297,66 @@ describe("unconfirmedEetReversalsQuery", () => {
         ({ id }) => id
       )
     ).toEqual([neverSent, pending])
+  })
+})
+
+describe("eetReportsPageQuery (eet/0033)", () => {
+  test("lists sales and reversals of every state together, newest first, up to its limit", async () => {
+    await using context = await createEetTestContext({ documents: {} })
+    await configureEet(context)
+    const confirmed = await createSale(context)
+    await using run = testCreateRun(context.deps)
+    await run.orThrow(
+      deliverEetSale({ id: confirmed, deviceId: context.deviceId })
+    )
+    const [sale] = await context.deps.evolu.loadQuery(
+      eetSaleByIdQuery(confirmed)
+    )
+    if (sale === undefined) throw new Error("Expected a created sale.")
+    context.clock.advance(1_000)
+    const reversal = await run.ok(
+      createEetReversal({
+        refund: {
+          id: createRowId<"Refund">(),
+          paymentId: sale.paymentId,
+          amount: NonNegativeInteger(5_000),
+          cashHandedAmount: null,
+          isTip: null,
+          refundedAt: TimestampMs(context.clock.date.now().getTime()),
+          saleId: confirmed,
+        },
+        deviceId: context.deviceId,
+        sequenceNumber: "2026-A-000002",
+      })
+    )
+    context.clock.advance(1_000)
+    const pending = await createSale(context)
+
+    const rows = await context.deps.evolu.loadQuery(eetReportsPageQuery(10))
+    expect(rows).toMatchObject([
+      { kind: "sale", id: pending, pok: null },
+      { kind: "reversal", id: reversal, method: null, pok: null },
+      { kind: "sale", id: confirmed, pok: expect.any(String) },
+    ])
+    expect(await context.deps.evolu.loadQuery(eetReportsPageQuery(2))).toEqual(
+      rows.slice(0, 2)
+    )
+  })
+
+  test("sorts nothing: each half walks its own index and the limit stops both", async () => {
+    await using setup = await setupRunWithEvoluDeps("memory")
+    await using evolu = await setup.run.ok(createTestAppEvolu())
+    await evolu.loadQuery(eetReportsPageQuery(21)) // creates the schema
+    const parsed = sqliteQueryStringToSqliteQuery(
+      eetReportsPageQuery(21) as never
+    )
+    const plan = setup.sqlite
+      .exec({ ...parsed, sql: `explain query plan ${parsed.sql}` as never })
+      .rows.map((row) => String(row.detail))
+
+    // `history-query-plans.test.ts` pins the indexes.
+    expect(plan.length).toBeGreaterThan(0)
+    expect(plan.filter((step) => step.includes("TEMP B-TREE"))).toEqual([])
   })
 })
 

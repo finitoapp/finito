@@ -11,12 +11,13 @@ import type { EetUnsupportedReason } from "@payky/core/modules/eet/eet-types"
 import {
   getEetReversalStartsAt,
   parseEetDateTime,
+  parseEetWarnings,
 } from "@payky/core/modules/eet/eet-utils"
 import { Integer } from "@payky/core/modules/shared/schema"
 import { parseISO } from "date-fns"
 import { useAtomValue } from "jotai"
 import RotateCw from "lucide-react-native/icons/rotate-cw"
-import { useState } from "react"
+import { Fragment, useState } from "react"
 import { Text, XStack, YStack } from "tamagui"
 import { accountAtom } from "../../atoms/account.ts"
 import { Button } from "../../components/ui/button.tsx"
@@ -62,7 +63,7 @@ const reversalUnsupportedKeys = {
 
 /**
  * Web's `RefundEetReversal`: the EET reversal a refund sends (eet/0007), its
- * status, POK and last error, with a manual resend once the sale it negates
+ * status, POK, warnings and last error, with a manual resend once the sale it negates
  * is confirmed and no other device holds its priority.
  */
 export function RefundEetReversal({
@@ -184,6 +185,16 @@ export function RefundEetReversal({
             )}`,
             "muted-foreground"
           )}
+      {reversal.warningsJson === null
+        ? null
+        : parseEetWarnings(reversal.warningsJson).map((warning) => (
+            <Fragment key={warning.code}>
+              {note(
+                `${t("paymentDetail.eet.warning", { code: String(warning.code) })}: ${warning.message ?? ""}`,
+                "muted-foreground"
+              )}
+            </Fragment>
+          ))}
       {lastError === null
         ? null
         : note(

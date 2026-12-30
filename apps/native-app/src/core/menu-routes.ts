@@ -130,6 +130,12 @@ export const menuRootPaths: ReadonlySet<string> = new Set([
   "/settings",
 ])
 
+/**
+ * The roots of a pane that are no tab's root: a detail screen that a wide
+ * window draws beside its own details, the sales for EET (eet/0033).
+ */
+const nestedPaneRoots: ReadonlyArray<string> = ["/settings/eet/sales"]
+
 export interface MenuPosition {
   readonly tab: MenuTab
   readonly root: boolean
@@ -155,7 +161,7 @@ export const menuPositionOf = (pathname: string): MenuPosition | undefined => {
 /**
  * The root screen a detail screen nests under on a wide window
  * (navigation/0002): the longest root of its tab above it
- * (`/accounting/transactions` for a transaction), or the tab's own root when none is
+ * (`/accounting/transactions` for a transaction), or of `nestedPaneRoots`, or the tab's own root when none is
  * (`/activity` for a bill's detail, `/settings` for an item's form or a
  * withdrawal). `undefined` for a root screen itself,
  * for the terminal's payment steps and for the bill, which take the whole
@@ -171,7 +177,7 @@ export const menuDetailRootOf = (pathname: string): string | undefined => {
     path === "/bill"
   )
     return undefined
-  const above = [...menuRootPaths]
+  const above = [...menuRootPaths, ...nestedPaneRoots]
     .filter((root) => root !== "/" && path.startsWith(`${root}/`))
     .sort((a, b) => b.length - a.length)
   return above[0] ?? menuTabTargets[position.tab].href

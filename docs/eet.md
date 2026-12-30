@@ -70,8 +70,9 @@ overview at once, drawn from what is stored (eet/0025):
 
 - **One status block** at most, the most urgent first (eet/0028,
   `deriveEetOverviewStatus`): an expired certificate, sales EET has not
-  confirmed (listed on a screen of their own, `/settings/eet/pending`, which
-  the block opens while any waits and a row of the page always), a failed verification with its one fix
+  confirmed (`/settings/eet/sales` lists every sale and reversal with what
+  each sent and got back, eet/0033; the block opens it on the waiting ones
+  and a row of the page on all), a failed verification with its one fix
   (`deriveEetVerificationFailure`, read from the EET log by
   `latestEetVerificationQuery`), the sandbox, a certificate expiring within
   21 days; otherwise that all is ready, reporting (from which day, before

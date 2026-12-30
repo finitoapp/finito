@@ -1,6 +1,6 @@
 # 0030 The EET status says nothing is reported while documents are off
 
-Status: accepted
+Status: superseded by eet/0033
 Date: 2026-12-20
 
 ## Context
