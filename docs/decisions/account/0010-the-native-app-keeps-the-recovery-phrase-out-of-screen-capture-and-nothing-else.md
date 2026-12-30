@@ -6,7 +6,7 @@ Date: 2026-11-14
 ## Context
 
 The recovery phrase restores the whole account, wallets included
-(account/0009). On Android, `FLAG_SECURE` on the window turns the screen
+(account/0015). On Android, `FLAG_SECURE` on the window turns the screen
 black in screenshots, screen recordings, screen sharing and the recents
 thumbnail. Only a native app can set it; a browser has no equivalent.
 
@@ -31,7 +31,7 @@ unknown words and completions under the grid list them even when hidden.
   (`RevealedPhrase`), and the restore form for as long as it is open
   (`RestoreAccountStep`), whether its words are shown or not. The component
   that holds the phrase calls `usePreventScreenCapture()`, not the page or
-  route around it, so the backup's introduction stays capturable.
+  route around it, so the backup stays capturable while its words are masked.
 - **Everything else stays capturable**: payment QR codes, the account
   transfer QR (a short-lived session that still needs the six-digit code
   typed on this device, account/0001), stats, receipts, settings. Merchants

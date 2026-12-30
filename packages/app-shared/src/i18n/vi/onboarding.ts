@@ -155,6 +155,9 @@ export const viOnboarding = {
   "onboarding.restore.action": "Khôi phục tài khoản",
   "onboarding.restore.counter": "{count}/{total} từ",
   "onboarding.restore.description": "Nhập 20 từ từ {appName}",
+  "onboarding.restore.fill": "Điền từ trình quản lý mật khẩu",
+  "onboarding.restore.fillFailed":
+    "Không tìm thấy các từ của tài khoản trong trình quản lý mật khẩu.",
   "onboarding.restore.paste": "Dán từ bộ nhớ tạm",
   "onboarding.restore.pasteFailed":
     "Không đọc được bộ nhớ tạm. Hãy dán vào ô đầu tiên.",

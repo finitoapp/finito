@@ -1685,8 +1685,6 @@ export const enSettings = {
     "If you lose this phrase, this account and its data can never be recovered — not even by us.",
   "settings.security.mnemonic.intro":
     "These 20 words are the only way to get this account back on another device or after losing this phone. Keep them in a password manager or on paper — not in a screenshot or a chat. Nobody, not even {appName}, can restore them for you.",
-  "settings.security.mnemonic.nativeHint":
-    "Write the words on paper in the order shown — do not photograph the screen. Then verify the backup.",
   "settings.security.mnemonic.savePasswords": "Save to passwords",
   "settings.security.mnemonic.savePasswords.saved":
     "Recovery phrase saved to your password manager.",
@@ -2526,6 +2524,32 @@ export const enSettings = {
   "access.action.removeDevice": "Remove a device",
   "settings.backup.title": "Backup",
   "settings.backup.description": "The recovery phrase of this account",
+  "settings.backup.lead":
+    "These 20 words bring the account back on a new phone. Whoever has them can open it too. If you lose them, not even we can restore them.",
+  "settings.backup.show": "Show words",
+  "settings.backup.hide": "Hide words",
+  "settings.backup.save": "Save to password manager",
+  "settings.backup.save.hint": "The words stay hidden while saving.",
+  "settings.backup.save.again": "Save to password manager again",
+  "settings.backup.copy": "Copy for password manager",
+  "settings.backup.copy.hint":
+    "This browser cannot save the words itself. Paste them into your password manager as a password.",
+  "settings.backup.written": "I wrote them down",
+  "settings.backup.done": "Backed up {date}",
+  "settings.backup.missing": "Missing",
+  "settings.backup.noManager.title": "This device has no password manager",
+  "settings.backup.noManager.description":
+    "Write the words on paper, or back the account up from a phone where you have it open.",
+  "settings.backup.confirmSaved.title": "Did the words get saved?",
+  "settings.backup.confirmSaved.description":
+    "The browser does not tell the app, so please confirm it yourself.",
+  "settings.backup.confirmSaved.yes": "Yes, saved",
+  "settings.backup.confirmSaved.no": "No",
+  "settings.backup.check.title": "Which word is number {number}?",
+  "settings.backup.check.step": "{step} of {total}",
+  "settings.backup.check.description": "Look at your written copy.",
+  "settings.backup.check.wrong": "That word does not match. Check your copy.",
+  "settings.backup.check.back": "Back to the words",
   "settings.backends.title": "Backends",
   "settings.backends.description": "Servers this account syncs through",
   "settings.accounts.add.description":

@@ -10,7 +10,7 @@ const enText = appTexts("en")
 /** The recovery phrase, and opening the account on another device (account/0008). */
 export const zalohaUctu: HelpGuide = {
   category: "account",
-  updated: "2026-12-09",
+  updated: "2026-12-30",
   related: ["instalace"],
   content: {
     cs: {
@@ -48,24 +48,24 @@ export const zalohaUctu: HelpGuide = {
                   text: `Otevřete ${cs("nav.settings")} a v nich ${cs("settings.backup.title")}.`,
                   shot: {
                     name: "backup",
-                    alt: "Záloha účtu v nastavení, zatím neověřená",
+                    alt: "Záloha účtu v nastavení: 20 slov je skrytých",
                   },
                 },
                 {
-                  text: `Na kartě ${cs("settings.security.mnemonic.title")} klepněte na ${cs("settings.security.backup.open")} a pak na ${cs("settings.security.backup.start")}.`,
+                  text: `Klepněte na ${cs("settings.backup.save")} a uložení potvrďte. Slova se přitom neukážou. Prohlížeč, který to neumí, nabídne ${cs("settings.backup.copy")}.`,
                 },
                 {
-                  text: "Opište 20 slov na papír ve stejném pořadí. Obrazovku nefoťte a slova neposílejte v chatu ani e-mailem.",
+                  text: `Nemáte správce hesel? Klepněte na ${cs("settings.backup.show")} a opište 20 slov na papír ve stejném pořadí. Obrazovku nefoťte a slova neposílejte v chatu ani e-mailem.`,
                 },
                 {
-                  text: `Klepněte na ${cs("settings.security.backup.continue")} a zálohu ověřte. Karta pak ukáže, kdy jste ji ověřili.`,
+                  text: `Klepněte na ${cs("settings.backup.written")} a vyberte tři slova, na která se aplikace zeptá. Obrazovka pak ukáže, kdy jste účet zálohovali.`,
                 },
               ],
             },
             {
               kind: "note",
               tone: "tip",
-              text: "Papír s frází uložte tam, kde ho najdete i za rok, ale nikdo cizí se k němu nedostane. Ve webové aplikaci můžete frázi uložit i do správce hesel.",
+              text: "Papír s frází uložte tam, kde ho najdete i za rok, ale nikdo cizí se k němu nedostane.",
             },
           ],
         },
@@ -126,7 +126,7 @@ export const zalohaUctu: HelpGuide = {
               kind: "steps",
               items: [
                 {
-                  text: `Zvolte ${cs("openAccount.phrase.title")} a zadejte 20 slov ve správném pořadí. Můžete je také vložit tlačítkem ${cs("onboarding.restore.paste")}.`,
+                  text: `Zvolte ${cs("openAccount.phrase.title")}. Slova uložená ve správci hesel vloží tlačítko ${cs("onboarding.restore.fill")}, zkopírovaná ${cs("onboarding.restore.paste")}. Z papíru je opište ve správném pořadí.`,
                 },
                 {
                   text: `Klepněte na ${cs("onboarding.restore.action")}. Aplikace stáhne data účtu ze synchronizačních serverů, obvykle za pár sekund.`,
@@ -205,24 +205,24 @@ export const zalohaUctu: HelpGuide = {
                   text: `Otvorte ${sk("nav.settings")} a v nich ${sk("settings.backup.title")}.`,
                   shot: {
                     name: "backup",
-                    alt: "Záloha účtu v nastaveniach, zatiaľ neoverená",
+                    alt: "Záloha účtu v nastaveniach: 20 slov je skrytých",
                   },
                 },
                 {
-                  text: `Na karte ${sk("settings.security.mnemonic.title")} ťuknite na ${sk("settings.security.backup.open")} a potom na ${sk("settings.security.backup.start")}.`,
+                  text: `Ťuknite na ${sk("settings.backup.save")} a uloženie potvrďte. Slová sa pritom neukážu. Prehliadač, ktorý to nevie, ponúkne ${sk("settings.backup.copy")}.`,
                 },
                 {
-                  text: "Opíšte 20 slov na papier v rovnakom poradí. Obrazovku nefoťte a slová neposielajte v chate ani e-mailom.",
+                  text: `Nemáte správcu hesiel? Ťuknite na ${sk("settings.backup.show")} a opíšte 20 slov na papier v rovnakom poradí. Obrazovku nefoťte a slová neposielajte v chate ani e-mailom.`,
                 },
                 {
-                  text: `Ťuknite na ${sk("settings.security.backup.continue")} a zálohu overte. Karta potom ukáže, kedy ste ju overili.`,
+                  text: `Ťuknite na ${sk("settings.backup.written")} a vyberte tri slová, na ktoré sa aplikácia opýta. Obrazovka potom ukáže, kedy ste účet zálohovali.`,
                 },
               ],
             },
             {
               kind: "note",
               tone: "tip",
-              text: "Papier s frázou uložte tam, kde ho nájdete aj o rok, ale nikto cudzí sa k nemu nedostane. Vo webovej aplikácii môžete frázu uložiť aj do správcu hesiel.",
+              text: "Papier s frázou uložte tam, kde ho nájdete aj o rok, ale nikto cudzí sa k nemu nedostane.",
             },
           ],
         },
@@ -283,7 +283,7 @@ export const zalohaUctu: HelpGuide = {
               kind: "steps",
               items: [
                 {
-                  text: `Zvoľte ${sk("openAccount.phrase.title")} a zadajte 20 slov v správnom poradí. Môžete ich tiež vložiť tlačidlom ${sk("onboarding.restore.paste")}.`,
+                  text: `Zvoľte ${sk("openAccount.phrase.title")}. Slová uložené v správcovi hesiel vloží tlačidlo ${sk("onboarding.restore.fill")}, skopírované ${sk("onboarding.restore.paste")}. Z papiera ich opíšte v správnom poradí.`,
                 },
                 {
                   text: `Ťuknite na ${sk("onboarding.restore.action")}. Aplikácia stiahne údaje účtu zo synchronizačných serverov, zvyčajne za pár sekúnd.`,
@@ -362,24 +362,24 @@ export const zalohaUctu: HelpGuide = {
                   text: `Open ${en("nav.settings")} and then ${en("settings.backup.title")}.`,
                   shot: {
                     name: "backup",
-                    alt: "The account backup in the settings, not verified yet",
+                    alt: "The account backup in the settings, its 20 words hidden",
                   },
                 },
                 {
-                  text: `On the ${en("settings.security.mnemonic.title")} card, tap ${en("settings.security.backup.open")} and then ${en("settings.security.backup.start")}.`,
+                  text: `Tap ${en("settings.backup.save")} and confirm the save. The words stay hidden. A browser that cannot do it offers ${en("settings.backup.copy")} instead.`,
                 },
                 {
-                  text: "Write the 20 words on paper in the same order. Do not photograph the screen or send the words in a chat or an e-mail.",
+                  text: `No password manager? Tap ${en("settings.backup.show")} and write the 20 words on paper in the same order. Do not photograph the screen or send the words in a chat or an e-mail.`,
                 },
                 {
-                  text: `Tap ${en("settings.security.backup.continue")} and verify the backup. The card then shows when you verified it.`,
+                  text: `Tap ${en("settings.backup.written")} and pick the three words the app asks for. The screen then shows when you backed the account up.`,
                 },
               ],
             },
             {
               kind: "note",
               tone: "tip",
-              text: "Keep the paper where you will find it in a year's time and nobody else will. In the web app you can also save the phrase to your password manager.",
+              text: "Keep the paper where you will find it in a year's time and nobody else will.",
             },
           ],
         },
@@ -440,7 +440,7 @@ export const zalohaUctu: HelpGuide = {
               kind: "steps",
               items: [
                 {
-                  text: `Choose ${en("openAccount.phrase.title")} and type the 20 words in their order. You can also paste them with ${en("onboarding.restore.paste")}.`,
+                  text: `Choose ${en("openAccount.phrase.title")}. ${en("onboarding.restore.fill")} fills in words saved in a password manager, ${en("onboarding.restore.paste")} words you copied. Type the ones on paper in their order.`,
                 },
                 {
                   text: `Tap ${en("onboarding.restore.action")}. The app fetches the account's data from its sync servers, usually within a few seconds.`,

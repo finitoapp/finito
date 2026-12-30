@@ -25,10 +25,12 @@ import { Input } from "../../components/ui/input.tsx"
 import { Switch } from "../../components/ui/switch.tsx"
 import { usePreventScreenCapture } from "../../hooks/use-prevent-screen-capture.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
+import { canReadPassword, readPassword } from "../../platform/password-manager"
 
 /**
  * The recovery-phrase form: a paste button and 20 numbered word fields, hidden
- * until shown. The phrase lives only in this component's state (gone on
+ * until shown, and a button that fills them from the password manager the
+ * backup saved them to, where the platform can read it (account/0015). The phrase lives only in this component's state (gone on
  * unmount), never in a query key, a persisted atom or a log. A pasted phrase
  * fans out over the fields; unknown words show under the grid, and the
  * SLIP-39 completions of the field being typed in sit right above the
@@ -60,7 +62,7 @@ export function RestoreAccountStep({
   const [words, setWords] = useState(emptyRestoreWords)
   const [shown, setShown] = useState(false)
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
-  const [pasteFailed, setPasteFailed] = useState(false)
+  const [fillError, setFillError] = useState<TranslationKey | null>(null)
   const [dirtyError, setDirtyError] = useState(true)
   const inputs = useRef<Array<{ focus: () => void } | null>>([])
 
@@ -95,7 +97,7 @@ export function RestoreAccountStep({
     const fill = fillRestoreWords(words, index, value)
     setWords(fill.words)
     setDirtyError(false)
-    setPasteFailed(false)
+    setFillError(null)
     if (fill.nextIndex !== index) focusSlot(fill.nextIndex)
   }
 
@@ -107,17 +109,35 @@ export function RestoreAccountStep({
   }
 
   const paste = async () => {
-    setPasteFailed(false)
+    setFillError(null)
     try {
       const text = await Clipboard.getStringAsync()
       if (text.trim() === "") {
-        setPasteFailed(true)
+        setFillError("onboarding.restore.pasteFailed")
         return
       }
       setWords(fillRestoreWords(emptyRestoreWords(), 0, text).words)
       setDirtyError(false)
     } catch {
-      setPasteFailed(true)
+      setFillError("onboarding.restore.pasteFailed")
+    }
+  }
+
+  const fillFromPasswordManager = async () => {
+    setFillError(null)
+    try {
+      const password = await readPassword()
+      if (password === null) return
+      // The password manager may hand over any password: one that is no
+      // recovery phrase must not reach the fields, which name unknown words.
+      if (!checkRestorePhrase(password).ok) {
+        setFillError("onboarding.restore.fillFailed")
+        return
+      }
+      setWords(fillRestoreWords(emptyRestoreWords(), 0, password).words)
+      setDirtyError(false)
+    } catch {
+      setFillError("onboarding.restore.fillFailed")
     }
   }
 
@@ -125,6 +145,14 @@ export function RestoreAccountStep({
     <YStack gap="4">
       <FieldGroup>
         <FieldDescription>{t("onboarding.restore.subtitle")}</FieldDescription>
+        {canReadPassword() ? (
+          <Button
+            label={t("onboarding.restore.fill")}
+            iconStart={KeyRound}
+            disabled={pending}
+            onPress={() => void fillFromPasswordManager()}
+          />
+        ) : null}
         <Button
           variant="secondary"
           label={t("onboarding.restore.paste")}
@@ -132,9 +160,7 @@ export function RestoreAccountStep({
           disabled={pending}
           onPress={() => void paste()}
         />
-        {pasteFailed ? (
-          <FieldError>{t("onboarding.restore.pasteFailed")}</FieldError>
-        ) : null}
+        <FieldError>{fillError === null ? undefined : t(fillError)}</FieldError>
         <YStack gap="3">
           <XStack items="center" justify="space-between" gap="3">
             <XStack items="center" gap="2">

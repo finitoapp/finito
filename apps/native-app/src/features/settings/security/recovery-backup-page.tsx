@@ -1,147 +1,309 @@
+import { formatDate } from "@payky/app-shared/format-date"
+import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { splitPhraseInput } from "@payky/app-shared/restore-words"
+import {
+  accountListQuery,
+  deviceAccountDisplayName,
+} from "@payky/core/evolu/device-account"
+import { markRecoveryPhraseVerified } from "@payky/core/modules/app-settings/app-settings-actions"
+import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-queries"
 import { masterKeyToMnemonic } from "@payky/core/modules/shared/key-derivation"
 import { useQuery } from "@tanstack/react-query"
-import { router } from "expo-router"
 import { useAtomValue } from "jotai"
+import Check from "lucide-react-native/icons/check"
+import Copy from "lucide-react-native/icons/copy"
+import Eye from "lucide-react-native/icons/eye"
+import EyeOff from "lucide-react-native/icons/eye-off"
+import KeyRound from "lucide-react-native/icons/key-round"
+import PencilLine from "lucide-react-native/icons/pencil-line"
 import { useEffect, useState } from "react"
 import { AppState } from "react-native"
-import { Text } from "tamagui"
+import { Text, XStack, YStack } from "tamagui"
 import { accountAtom } from "../../../atoms/account.ts"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { Screen } from "../../../components/screen.tsx"
+import { Alert, AlertTitle } from "../../../components/ui/alert.tsx"
 import { Button } from "../../../components/ui/button.tsx"
 import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "../../../components/ui/card.tsx"
-import {
-  Stepper,
-  StepperIndicator,
-  StepperItem,
-  StepperNav,
-  StepperSeparator,
-} from "../../../components/ui/stepper.tsx"
+import { Separator } from "../../../components/ui/separator.tsx"
 import { useRequirePermission } from "../../../core/use-access.ts"
+import {
+  useDeviceEvoluQuery,
+  useEvoluQuery,
+} from "../../../hooks/use-evolu-query.ts"
 import { usePreventScreenCapture } from "../../../hooks/use-prevent-screen-capture.ts"
-import { useTranslation } from "../../../hooks/use-translation.ts"
+import { useRunToast } from "../../../hooks/use-run-toast.ts"
+import { useToast } from "../../../hooks/use-toast.ts"
+import { useLocale, useTranslation } from "../../../hooks/use-translation.ts"
+import {
+  getPasswordManager,
+  type PasswordManager,
+  savePassword,
+} from "../../../platform/password-manager"
 import { fontSize } from "../../../theme/tokens.ts"
-import { RecoveryVerifyStep } from "./recovery-verify-step.tsx"
+import { RecoveryCheckDialog } from "./recovery-check-dialog.tsx"
 import { RecoveryWordsGrid } from "./recovery-words-grid.tsx"
 
-type BackupStep = "intro" | "words" | "verify"
-
-const backupSteps = [
-  "intro",
-  "words",
-  "verify",
-] as const satisfies ReadonlyArray<BackupStep>
-
 /**
- * Web's `RecoveryBackupPage` (account/0007): what the phrase is, the words,
- * then the optional check. The phrase is derived only while its steps show
- * (a zero-lifetime query, never stored or logged), asks for the owner
- * permission to appear, goes back to the intro when the screen unmounts or
- * the app leaves the foreground, blocks screenshots and the recents
- * thumbnail while shown (Android), and is not selectable or copyable: native
- * offers no way out of the screen, only transcription and the verification.
- * The card counts the three steps with a `Stepper` and titles each one,
- * below the screen's own title; each step's actions sit in its footer.
+ * Settings → Backup: the active account's recovery phrase on one screen
+ * (account/0015), where web's Payky keeps its card, intro, words and check
+ * apart. The 20 words are masked until asked for, and the account is backed
+ * up once a password manager saved them or the check of the written copy
+ * passed.
  */
 export function RecoveryBackupPage() {
   const { t } = useTranslation()
-  const { require } = useRequirePermission()
-  const [step, setStep] = useState<BackupStep>("intro")
-  useEffect(() => {
-    const subscription = AppState.addEventListener("change", (state) => {
-      // Anything but "active": Android takes the recents thumbnail when the
-      // state turns "inactive", before "background" arrives.
-      if (state !== "active") setStep("intro")
-    })
-    return () => subscription.remove()
-  }, [])
+  const account = useAtomValue(accountAtom)
 
   return (
     <Screen>
-      <FadeHeader title={t("settings.security.mnemonic.title")} />
-      <Card>
-        <CardHeader gap={12}>
-          <BackupStepper step={step} />
-          <CardTitle>
-            {t(
-              step === "verify"
-                ? "settings.security.verify.title"
-                : "settings.security.mnemonic.label"
-            )}
-          </CardTitle>
-          {step === "intro" ? (
-            <CardDescription>
-              {t("settings.security.mnemonic.intro")}
-            </CardDescription>
-          ) : null}
-        </CardHeader>
-        {step === "intro" ? (
-          <CardFooter justify="flex-end">
-            <Button
-              label={t("settings.security.backup.start")}
-              onPress={() => {
-                void (async () => {
-                  if (
-                    await require("admin", "access.action.revealRecoveryPhrase")
-                  ) {
-                    setStep("words")
-                  }
-                })()
-              }}
-            />
-          </CardFooter>
-        ) : (
-          <RevealedPhrase
-            step={step}
-            onContinue={() => setStep("verify")}
-            onDone={() => router.replace("/settings/security")}
-          />
-        )}
-      </Card>
+      <FadeHeader title={t("settings.backup.title")} />
+      <RecoveryBackup key={account.id} />
     </Screen>
   )
 }
 
-/** Where the backup is: the intro, the words, the check. */
-function BackupStepper({ step }: { readonly step: BackupStep }) {
+/** The label and hint of handing the words over, by what the platform can do. */
+const saveKeys = {
+  confirmed: {
+    label: "settings.backup.save",
+    again: "settings.backup.save.again",
+    hint: "settings.backup.save.hint",
+    failed: "settings.security.mnemonic.savePasswords.failed",
+  },
+  unconfirmed: {
+    label: "settings.backup.save",
+    again: "settings.backup.save.again",
+    hint: "settings.backup.save.hint",
+    failed: "settings.security.mnemonic.savePasswords.failed",
+  },
+  clipboard: {
+    label: "settings.backup.copy",
+    again: "settings.backup.copy",
+    hint: "settings.backup.copy.hint",
+    failed: "settings.security.mnemonic.copyError",
+  },
+} as const satisfies Record<
+  Exclude<PasswordManager, "none">,
+  Record<"label" | "again" | "hint" | "failed", TranslationKey>
+>
+
+/**
+ * The phrase is derived only while its words show or on its way to the
+ * password manager, never stored or logged, and only after the owner
+ * permission. The words hide again when the screen unmounts or the app
+ * leaves the foreground; a save under way goes on, as the system's sheet
+ * itself puts the app in the background.
+ */
+function RecoveryBackup() {
+  const { t } = useTranslation()
+  const locale = useLocale()
+  const toast = useToast()
+  const runToast = useRunToast()
+  const { require } = useRequirePermission()
+  const account = useAtomValue(accountAtom)
+  const listed = useDeviceEvoluQuery(accountListQuery).data.find(
+    ({ id }) => id === account.id
+  )
+  const name =
+    listed === undefined ? account.name : deviceAccountDisplayName(listed)
+  const [settings] = useEvoluQuery(settingsQuery).data
+  const backedUpAt = settings?.recoveryPhraseVerifiedAt ?? null
+  const [manager, setManager] = useState(getPasswordManager)
+  const [shown, setShown] = useState(false)
+  const [checking, setChecking] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [confirming, setConfirming] = useState(false)
+
+  const hide = () => {
+    setShown(false)
+    setChecking(false)
+  }
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      // Anything but "active": Android takes the recents thumbnail when the
+      // state turns "inactive", before "background" arrives.
+      if (state === "active") return
+      setShown(false)
+      setChecking(false)
+    })
+    return () => subscription.remove()
+  }, [])
+
+  const reveal = async () => {
+    if (await require("admin", "access.action.revealRecoveryPhrase")) {
+      setShown(true)
+    }
+  }
+
+  const markBackedUp = () => {
+    hide()
+    setConfirming(false)
+    void runToast(async (run) => {
+      await run.ok(markRecoveryPhraseVerified())
+    })
+  }
+
+  const save = async (failed: TranslationKey) => {
+    if (!(await require("admin", "access.action.revealRecoveryPhrase"))) return
+    setSaving(true)
+    // The end of the account's id, the same on all its devices, keeps two
+    // accounts of one name apart in the password manager.
+    const result = await savePassword(
+      `${name} · ${account.id.slice(-4)}`,
+      await masterKeyToMnemonic(account.masterKey)
+    )
+    setSaving(false)
+    if (result === "saved") markBackedUp()
+    if (result === "handedOver") {
+      hide()
+      setConfirming(true)
+    }
+    if (result === "unavailable") {
+      setManager("none")
+      // The masked screen explains it in a card; elsewhere only the button goes.
+      if (shown || backedUpAt !== null) {
+        toast.error(t("settings.backup.noManager.title"))
+      }
+    }
+    if (result === "failed") toast.error(t(failed))
+  }
+
+  const saveButton = (variant: "default" | "secondary", again = false) => {
+    if (manager === "none") return null
+    const keys = saveKeys[manager]
+    return (
+      <Button
+        size="lg"
+        variant={variant}
+        label={t(again ? keys.again : keys.label)}
+        iconStart={manager === "clipboard" ? Copy : KeyRound}
+        pending={saving}
+        onPress={() => void save(keys.failed)}
+      />
+    )
+  }
+
   return (
-    <Stepper value={backupSteps.indexOf(step) + 1}>
-      <StepperNav>
-        {backupSteps.map((item, index) => (
-          <StepperItem
-            key={item}
-            step={index + 1}
-            last={index === backupSteps.length - 1}
+    <YStack gap={16}>
+      {backedUpAt === null ? null : (
+        <Alert variant="success" icon={Check}>
+          <AlertTitle>
+            {t("settings.backup.done", {
+              date: formatDate(new Date(backedUpAt), locale),
+            })}
+          </AlertTitle>
+        </Alert>
+      )}
+      <Text
+        fontSize={fontSize.sm}
+        lineHeight={fontSize.sm}
+        color="muted-foreground"
+      >
+        {t("settings.backup.lead")}
+      </Text>
+      <Card gap={0} pb={0}>
+        <CardContent pb={12}>
+          {shown ? (
+            <RevealedPhrase
+              checking={checking}
+              onCheckingChange={setChecking}
+              onPassed={markBackedUp}
+            />
+          ) : (
+            <RecoveryWordsGrid words={null} />
+          )}
+        </CardContent>
+        <Separator />
+        <Button
+          size="lg"
+          variant="ghost"
+          rounded={0}
+          label={t(shown ? "settings.backup.hide" : "settings.backup.show")}
+          iconStart={shown ? EyeOff : Eye}
+          onPress={() => (shown ? hide() : void reveal())}
+        />
+      </Card>
+      {confirming ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("settings.backup.confirmSaved.title")}</CardTitle>
+            <CardDescription>
+              {t("settings.backup.confirmSaved.description")}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <XStack gap={8}>
+              <Button
+                flex={1}
+                variant="secondary"
+                label={t("settings.backup.confirmSaved.no")}
+                onPress={() => setConfirming(false)}
+              />
+              <Button
+                flex={1}
+                label={t("settings.backup.confirmSaved.yes")}
+                onPress={markBackedUp}
+              />
+            </XStack>
+          </CardContent>
+        </Card>
+      ) : backedUpAt !== null ? (
+        saveButton("secondary", true)
+      ) : shown ? (
+        <YStack gap={8}>
+          <Button
+            size="lg"
+            label={t("settings.backup.written")}
+            iconStart={PencilLine}
+            onPress={() => setChecking(true)}
+          />
+          {manager === "clipboard" ? null : saveButton("secondary")}
+        </YStack>
+      ) : manager === "none" ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("settings.backup.noManager.title")}</CardTitle>
+            <CardDescription>
+              {t("settings.backup.noManager.description")}
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      ) : (
+        <YStack gap={8}>
+          {saveButton("default")}
+          <Text
+            fontSize={fontSize.xs}
+            lineHeight={fontSize.xs}
+            color="muted-foreground"
+            style={{ textAlign: "center" }}
           >
-            <StepperIndicator size={8} inactiveColor="muted-foreground-30" />
-            {index < backupSteps.length - 1 ? <StepperSeparator /> : null}
-          </StepperItem>
-        ))}
-      </StepperNav>
-    </Stepper>
+            {t(saveKeys[manager].hint)}
+          </Text>
+        </YStack>
+      )}
+    </YStack>
   )
 }
 
 /** Mounted only while shown, so unmounting drops the zero-lifetime query and the phrase with it. */
 function RevealedPhrase({
-  step,
-  onContinue,
-  onDone,
+  checking,
+  onCheckingChange,
+  onPassed,
 }: {
-  readonly step: "words" | "verify"
-  readonly onContinue: () => void
-  readonly onDone: () => void
+  readonly checking: boolean
+  readonly onCheckingChange: (checking: boolean) => void
+  readonly onPassed: () => void
 }) {
   usePreventScreenCapture()
-  const { t } = useTranslation()
   const { id, masterKey } = useAtomValue(accountAtom)
   const phrase = useQuery({
     queryKey: ["recovery-phrase", id],
@@ -151,39 +313,18 @@ function RevealedPhrase({
   })
   const words = phrase.data === undefined ? null : splitPhraseInput(phrase.data)
 
-  if (step === "verify" && words !== null) {
-    return <RecoveryVerifyStep words={words} onDone={onDone} />
-  }
   return (
     <>
-      <CardContent gap={12}>
-        <RecoveryWordsGrid words={words} />
-        <Text
-          fontSize={fontSize.sm}
-          lineHeight={fontSize.sm}
-          color="muted-foreground"
-        >
-          {t("settings.security.mnemonic.nativeHint")}
-        </Text>
-        <Text
-          fontSize={fontSize.sm}
-          lineHeight={fontSize.sm}
-          color="muted-foreground"
-        >
-          {t("settings.security.mnemonic.warning")}
-        </Text>
-      </CardContent>
-      <CardFooter justify="flex-end" flexWrap="wrap" gap={8}>
-        <Button
-          variant="ghost"
-          label={t("settings.security.verify.skip")}
-          onPress={onDone}
+      {/* Masked behind the check, which would otherwise test nothing. */}
+      <RecoveryWordsGrid words={checking ? null : words} />
+      {words === null ? null : (
+        <RecoveryCheckDialog
+          words={words}
+          open={checking}
+          onOpenChange={onCheckingChange}
+          onPassed={onPassed}
         />
-        <Button
-          label={t("settings.security.backup.continue")}
-          onPress={onContinue}
-        />
-      </CardFooter>
+      )}
     </>
   )
 }

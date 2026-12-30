@@ -1,6 +1,6 @@
 # 0009 The backup reminder is a notification, snoozed for a week
 
-Status: accepted
+Status: superseded by account/0015
 Date: 2026-11-09
 
 ## Context

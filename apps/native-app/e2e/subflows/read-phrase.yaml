@@ -1,4 +1,4 @@
-# web's readRecoveryPhrase: opens the backup screen, reveals the phrase and
+# web's readRecoveryPhrase: opens the backup screen, shows the phrase and
 # keeps it as output.phrase (the 20 words, space separated). The words are
 # not selectable, so Maestro reads them tile by tile (testID recovery-word-N).
 appId: ${APP_ID}
@@ -6,9 +6,12 @@ appId: ${APP_ID}
 - runFlow:
     file: goto.yaml
     env:
-      ROUTE: settings/security/backup
-      TEXT: ${output.t["settings.security.mnemonic.title"]}
-- tapOn: ${output.t["settings.security.backup.start"]}
+      ROUTE: settings/security
+      TEXT: ${output.t["settings.backup.title"]}
+- tapOn: ${output.t["settings.backup.show"]}
+- extendedWaitUntil:
+    notVisible: "••••"
+    timeout: 15000
 - evalScript: ${output.phrase = ""; output.wordIndex = 1}
 - repeat:
     times: 20

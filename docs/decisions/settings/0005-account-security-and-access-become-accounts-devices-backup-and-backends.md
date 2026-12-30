@@ -18,7 +18,7 @@ The group holds four screens, each named by what it lists:
 |---|---|
 | Accounts | the accounts on this device, adding and removing one (account/0011) |
 | Devices | the account's devices by what each may do, adding one, and the PIN (access/0013) |
-| Backup | the recovery phrase and its verification (account/0006) |
+| Backup | the recovery phrase and its verification (account/0015) |
 | Backends | the Evolu transports the account syncs through |
 
 The routes stay where they were (`/settings/accounts`, `/settings/access`,
@@ -34,7 +34,8 @@ are not shown: nothing in the app lets the user change them.
 
 ## Consequences
 
-Web and native share the four rows and their titles; the native settings
+Finito's Backup is one screen since account/0015, without
+`/settings/security/backup`. Web and native share the four rows and their titles; the native settings
 list mirrors web's order.
 
 ## Enforced by

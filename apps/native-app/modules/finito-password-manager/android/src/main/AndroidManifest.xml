@@ -1,0 +1,3 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- The system's own sheet asks the user, so no permission is needed. -->
+</manifest>

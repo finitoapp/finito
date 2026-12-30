@@ -3,14 +3,24 @@ appId: ${APP_ID}
 tags: [settings]
 ---
 - runFlow: ../../subflows/seed-onboarding.yaml
-# Straight to the backup screen, as web's openRecoveryWords: Security's
-# button reads differently once the backup is verified.
+# Masked until asked for, and masked again after.
 - runFlow:
     file: ../../subflows/goto.yaml
     env:
-      ROUTE: settings/security/backup
-      TEXT: ${output.t["settings.security.mnemonic.title"]}
-- tapOn: ${output.t["settings.security.backup.start"]}
-# A plausible phrase: at least twelve words.
+      ROUTE: settings/security
+      TEXT: ${output.t["settings.backup.title"]}
 - assertVisible:
     id: recovery-word-20
+    text: "••••"
+- tapOn: ${output.t["settings.backup.show"]}
+- extendedWaitUntil:
+    visible:
+      id: recovery-word-20
+      text: "[a-z]+"
+    timeout: 15000
+- tapOn: ${output.t["settings.backup.hide"]}
+- extendedWaitUntil:
+    visible:
+      id: recovery-word-20
+      text: "••••"
+    timeout: 15000

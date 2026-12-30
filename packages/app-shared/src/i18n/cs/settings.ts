@@ -1678,8 +1678,6 @@ export const csSettings = {
     "Pokud tuto frázi ztratíte, tento účet a jeho data už nikdy nepůjde obnovit – ani nám se to nepodaří.",
   "settings.security.mnemonic.intro":
     "Těchto 20 slov je jediná cesta, jak tento účet dostat na jiné zařízení nebo po ztrátě telefonu. Uložte je do správce hesel nebo na papír — ne do screenshotu ani do chatu. Nikdo, ani {appName}, vám je neobnoví.",
-  "settings.security.mnemonic.nativeHint":
-    "Opište slova na papír v uvedeném pořadí, obrazovku nefoťte. Potom zálohu ověřte.",
   "settings.security.mnemonic.savePasswords": "Uložit do hesel",
   "settings.security.mnemonic.savePasswords.saved":
     "Obnovovací fráze uložena do správce hesel.",
@@ -2508,6 +2506,32 @@ export const csSettings = {
   "access.action.removeDevice": "Odebrat zařízení",
   "settings.backup.title": "Záloha",
   "settings.backup.description": "Obnovovací fráze tohoto účtu",
+  "settings.backup.lead":
+    "Těchto 20 slov vrátí účet na nový telefon. Kdo je má, dostane se k němu taky. Ztracená slova neobnovíme ani my.",
+  "settings.backup.show": "Zobrazit slova",
+  "settings.backup.hide": "Skrýt slova",
+  "settings.backup.save": "Uložit do správce hesel",
+  "settings.backup.save.hint": "Slova se přitom neukážou.",
+  "settings.backup.save.again": "Uložit znovu do správce hesel",
+  "settings.backup.copy": "Zkopírovat pro správce hesel",
+  "settings.backup.copy.hint":
+    "Prohlížeč neumí slova uložit sám. Vložte je do správce hesel jako heslo.",
+  "settings.backup.written": "Mám opsáno",
+  "settings.backup.done": "Zálohováno {date}",
+  "settings.backup.missing": "Chybí",
+  "settings.backup.noManager.title": "Toto zařízení nemá správce hesel",
+  "settings.backup.noManager.description":
+    "Slova opište na papír, nebo účet zálohujte z telefonu, kde ho máte otevřený.",
+  "settings.backup.confirmSaved.title": "Uložila se slova do hesel?",
+  "settings.backup.confirmSaved.description":
+    "Prohlížeč to aplikaci neřekne, potvrďte to prosím vy.",
+  "settings.backup.confirmSaved.yes": "Ano, uložila",
+  "settings.backup.confirmSaved.no": "Ne",
+  "settings.backup.check.title": "Které slovo má číslo {number}?",
+  "settings.backup.check.step": "{step} ze {total}",
+  "settings.backup.check.description": "Podívejte se do svého opisu.",
+  "settings.backup.check.wrong": "Tohle slovo nesedí. Zkontrolujte opis.",
+  "settings.backup.check.back": "Vrátit se ke slovům",
   "settings.backends.title": "Backendy",
   "settings.backends.description": "Servery, přes které se účet synchronizuje",
   "settings.accounts.add.description":

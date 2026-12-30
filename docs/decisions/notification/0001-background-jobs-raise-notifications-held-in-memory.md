@@ -7,7 +7,7 @@ Date: 2026-11-09
 
 The notifications screen (navigation/0001, navigation/0004) was an empty
 state: nothing raised a notification. The first one is the recovery-phrase
-backup reminder (account/0009), which until then interrupted home as a
+backup reminder (account/0015), which until then interrupted home as a
 dialog. Others are coming from the plugins — a bank sync that keeps
 failing, an EET report that is not accepted — and each plugin already runs
 as a background job that knows its own state, including what lives only in

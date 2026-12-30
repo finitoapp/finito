@@ -98,7 +98,6 @@ export type NativeRoutePath =
   | "/settings/access/change-pin"
   | "/settings/access/device/:id"
   | "/settings/security"
-  | "/settings/security/backup"
   | "/settings/backends"
   | "/settings/evolu-export"
   | "/settings/payment-accounts"
@@ -287,12 +286,10 @@ export const routeAccess = {
   "/settings/access/change-pin": "admin",
   // Finito only: one device's role and permissions, owner-only as the list (access/0015).
   "/settings/access/device/:id": "admin",
-  // Like web's `_terminal/settings/security`: the recovery phrase is owner-only.
+  // The account's backup, one screen (account/0015): the recovery phrase is owner-only.
   "/settings/security": "admin",
   // Like web's `_terminal/settings/backends`: the sync relays are owner-only.
   "/settings/backends": "admin",
-  // Like web's `_terminal/settings/security_/backup`: the recovery phrase is owner-only.
-  "/settings/security/backup": "admin",
   // Like web's `_terminal/settings/evolu-export`: owner-only, and the export asks again before serializing.
   "/settings/evolu-export": "admin",
   // Like web's `_terminal/settings/payment-accounts` (owner-only, access/0002).

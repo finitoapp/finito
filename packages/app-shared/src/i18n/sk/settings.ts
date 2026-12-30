@@ -1685,8 +1685,6 @@ export const skSettings = {
     "Ak túto frázu stratíte, tento účet a jeho dáta už nikdy nepôjde obnoviť – nepodarí sa to ani nám.",
   "settings.security.mnemonic.intro":
     "Týchto 20 slov je jediná cesta, ako tento účet dostať na iné zariadenie alebo po strate telefónu. Uložte ich do správcu hesiel alebo na papier — nie do screenshotu ani do chatu. Nikto, ani {appName}, vám ich neobnoví.",
-  "settings.security.mnemonic.nativeHint":
-    "Opíšte slová na papier v uvedenom poradí, obrazovku nefoťte. Potom zálohu overte.",
   "settings.security.mnemonic.savePasswords": "Uložiť do hesiel",
   "settings.security.mnemonic.savePasswords.saved":
     "Obnovovacia fráza uložená do správcu hesiel.",
@@ -2517,6 +2515,32 @@ export const skSettings = {
   "access.action.removeDevice": "Odobrať zariadenie",
   "settings.backup.title": "Záloha",
   "settings.backup.description": "Obnovovacia fráza tohto účtu",
+  "settings.backup.lead":
+    "Týchto 20 slov vráti účet na nový telefón. Kto ich má, dostane sa k nemu tiež. Stratené slová neobnovíme ani my.",
+  "settings.backup.show": "Zobraziť slová",
+  "settings.backup.hide": "Skryť slová",
+  "settings.backup.save": "Uložiť do správcu hesiel",
+  "settings.backup.save.hint": "Slová sa pritom neukážu.",
+  "settings.backup.save.again": "Uložiť znova do správcu hesiel",
+  "settings.backup.copy": "Skopírovať pre správcu hesiel",
+  "settings.backup.copy.hint":
+    "Prehliadač nevie slová uložiť sám. Vložte ich do správcu hesiel ako heslo.",
+  "settings.backup.written": "Mám opísané",
+  "settings.backup.done": "Zálohované {date}",
+  "settings.backup.missing": "Chýba",
+  "settings.backup.noManager.title": "Toto zariadenie nemá správcu hesiel",
+  "settings.backup.noManager.description":
+    "Slová opíšte na papier alebo účet zálohujte z telefónu, kde ho máte otvorený.",
+  "settings.backup.confirmSaved.title": "Uložili sa slová do hesiel?",
+  "settings.backup.confirmSaved.description":
+    "Prehliadač to aplikácii nepovie, potvrďte to, prosím, vy.",
+  "settings.backup.confirmSaved.yes": "Áno, uložili",
+  "settings.backup.confirmSaved.no": "Nie",
+  "settings.backup.check.title": "Ktoré slovo má číslo {number}?",
+  "settings.backup.check.step": "{step} z {total}",
+  "settings.backup.check.description": "Pozrite sa do svojho opisu.",
+  "settings.backup.check.wrong": "Toto slovo nesedí. Skontrolujte opis.",
+  "settings.backup.check.back": "Vrátiť sa k slovám",
   "settings.backends.title": "Backendy",
   "settings.backends.description": "Servery, cez ktoré sa účet synchronizuje",
   "settings.accounts.add.description":
