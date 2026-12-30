@@ -1014,6 +1014,7 @@ function PaymentWaitRequest({
     cardUnresolvedTransactionId !== null ||
     isSet(payment.qerkoPendingTransactionId) ||
     isSet(payment.qerkoUnresolvedTransactionId) ||
+    isSet(payment.cashuReceiveOperationId) ||
     qerkoPaymentAttempts.some((attempt) => attempt.closedAt === null)
   const changeTip = () => {
     if (busyRef.current) return
@@ -1229,18 +1230,7 @@ function PaymentWaitRequest({
               })}
             </Text>
           ) : null}
-          {settings?.tipsEnabled !== sqliteTrue ? null : tipLocked ? (
-            tipIncluded === null ? null : (
-              <Text
-                pt={8}
-                fontSize={fontSize.sm}
-                lineHeight={fontSize.sm}
-                color="muted-foreground"
-              >
-                {tipIncluded}
-              </Text>
-            )
-          ) : (
+          {settings?.tipsEnabled !== sqliteTrue ? null : (
             <YStack pt={8}>
               <Button
                 variant="outline"
@@ -1249,6 +1239,7 @@ function PaymentWaitRequest({
                   ? { iconStart: Plus, label: t("paymentWait.tip.add") }
                   : { iconEnd: Pencil, label: tipIncluded })}
                 disabled={
+                  tipLocked ||
                   markPending ||
                   ibanPending ||
                   cardManualPending ||

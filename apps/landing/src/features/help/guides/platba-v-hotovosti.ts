@@ -72,7 +72,7 @@ export const platbaVHotovosti: HelpGuide = {
                   text: `Na obrazovce platby zvolte ${cs("paymentWait.method.cash")}, pokud už není vybraná.`,
                 },
                 {
-                  text: `Přijměte částku, kterou obrazovka ukazuje; pro hotovost je už zaokrouhlená. Když vám zákazník nechá drobné, klepněte pod ní na ${cs("paymentWait.tip.add")} a zadejte, kolik platí celkem.`,
+                  text: `Přijměte částku, kterou obrazovka ukazuje; pro hotovost je už zaokrouhlená. Když vám zákazník nechá drobné, klepněte pod ní na spropitné, nebo na ${cs("paymentWait.tip.add")}, a zadejte, kolik platí celkem.`,
                 },
                 {
                   text: `Klepněte na ${cs("paymentWait.cashPaid.action")}. Aplikace ukáže ${cs("paymentWait.paid")}.`,
@@ -112,7 +112,7 @@ export const platbaVHotovosti: HelpGuide = {
             {
               kind: "list",
               items: [
-                `Drobné, které vám zákazník nechá, zadáte jako spropitné: buď předem, když se na něj aplikace ptá, nebo na obrazovce platby tlačítkem ${cs("paymentWait.tip.add")}. S vypnutým spropitným je zapsat nejde.`,
+                "Drobné, které vám zákazník nechá, zadáte jako spropitné: buď předem, když se na něj aplikace ptá, nebo na obrazovce platby pod částkou. S vypnutým spropitným je zapsat nejde.",
                 "Spropitné je všechno, co zákazník dal nad cenu zboží zaokrouhlenou na koruny, i když jste předtím žádné nezvolili. Samotné zaokrouhlení spropitné není.",
                 "Spropitné v hotovosti se proto může od zvoleného lišit o drobné. Detail platby ukazuje to, které jste opravdu dostali.",
               ],
@@ -272,7 +272,7 @@ export const platbaVHotovosti: HelpGuide = {
                   text: `Na obrazovke platby zvoľte ${sk("paymentWait.method.cash")}, ak už nie je vybraná.`,
                 },
                 {
-                  text: `Prijmite sumu, ktorú obrazovka ukazuje; pre hotovosť je už zaokrúhlená. Keď vám zákazník nechá drobné, ťuknite pod ňou na ${sk("paymentWait.tip.add")} a zadajte, koľko platí celkom.`,
+                  text: `Prijmite sumu, ktorú obrazovka ukazuje; pre hotovosť je už zaokrúhlená. Keď vám zákazník nechá drobné, ťuknite pod ňou na prepitné, alebo na ${sk("paymentWait.tip.add")}, a zadajte, koľko platí celkom.`,
                 },
                 {
                   text: `Ťuknite na ${sk("paymentWait.cashPaid.action")}. Aplikácia ukáže ${sk("paymentWait.paid")}.`,
@@ -312,7 +312,7 @@ export const platbaVHotovosti: HelpGuide = {
             {
               kind: "list",
               items: [
-                `Drobné, ktoré vám zákazník nechá, zadáte ako prepitné: buď vopred, keď sa naň aplikácia pýta, alebo na obrazovke platby tlačidlom ${sk("paymentWait.tip.add")}. S vypnutým prepitným ich zapísať nejde.`,
+                "Drobné, ktoré vám zákazník nechá, zadáte ako prepitné: buď vopred, keď sa naň aplikácia pýta, alebo na obrazovke platby pod sumou. S vypnutým prepitným ich zapísať nejde.",
                 "Prepitné je všetko, čo zákazník dal nad cenu tovaru zaokrúhlenú na koruny, aj keď ste predtým žiadne nezvolili. Samotné zaokrúhlenie prepitné nie je.",
                 "Prepitné v hotovosti sa preto môže od zvoleného líšiť o drobné. Detail platby ukazuje to, ktoré ste naozaj dostali.",
               ],
@@ -472,7 +472,7 @@ export const platbaVHotovosti: HelpGuide = {
                   text: `On the payment screen choose ${en("paymentWait.method.cash")}, if it is not chosen already.`,
                 },
                 {
-                  text: `Take the amount on the screen; it is already rounded for cash. When the customer leaves the change, tap ${en("paymentWait.tip.add")} below it and type what they pay in total.`,
+                  text: `Take the amount on the screen; it is already rounded for cash. When the customer leaves the change, tap the tip below it, or ${en("paymentWait.tip.add")}, and type what they pay in total.`,
                 },
                 {
                   text: `Tap ${en("paymentWait.cashPaid.action")}. The app shows ${en("paymentWait.paid")}.`,
@@ -512,7 +512,7 @@ export const platbaVHotovosti: HelpGuide = {
             {
               kind: "list",
               items: [
-                `Change the customer leaves you is entered as a tip: before the payment, when the app asks about one, or on the payment screen with ${en("paymentWait.tip.add")}. With tips off it cannot be recorded.`,
+                "Change the customer leaves you is entered as a tip: before the payment, when the app asks about one, or on the payment screen below the amount. With tips off it cannot be recorded.",
                 "Everything the customer gave above the price of the goods, rounded to crowns, is the tip, even if you chose none before. The rounding itself is not a tip.",
                 "A cash tip can therefore differ from the one chosen by small change. The payment's detail shows the tip you actually received.",
               ],

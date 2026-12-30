@@ -61,6 +61,7 @@ import {
   asksForVatRates,
   isVatPayer,
 } from "../legal-entity/legal-entity-utils.ts"
+import type { PaymentLineRow } from "../payment-line/payment-line.ts"
 import {
   insertPaymentLineRows,
   snapshotBillLinesForPayment,
@@ -406,7 +407,7 @@ export const createPayment =
     iban,
     cardTerminalLinked = false,
     keypadLines = [],
-    replacedPaymentId,
+    replaces,
     ...input
   }: InsertValues<typeof payment> & {
     readonly cashRegister?: Omit<InsertValues<typeof paymentCashRegister>, "id">
@@ -425,11 +426,14 @@ export const createPayment =
      */
     readonly keypadLines?: ReadonlyArray<KeypadLine>
     /**
-     * The payment this one is charged instead of, canceled in the same batch;
-     * its frozen lines are copied, so both sold the same. Only
-     * `changePaymentTip` passes it, which checks it may be called off.
+     * The payment this one is charged instead of, canceled in the same batch,
+     * and its frozen lines, which this one takes over, so both sold the same.
+     * Only `changePaymentTip` passes it, which checks it may be called off.
      */
-    readonly replacedPaymentId?: PaymentId
+    readonly replaces?: {
+      readonly paymentId: PaymentId
+      readonly lines: ReadonlyArray<Omit<PaymentLineRow, "id" | "paymentId">>
+    }
   }): Task<PaymentId, CreatePaymentError, PaymentNumberDeps & DateDep> =>
   async (run) => {
     assertHasSparkIdentifier(
@@ -464,29 +468,21 @@ export const createPayment =
         "Keypad lines must be distinct tiles adding up to the payment's goods."
       )
     }
-    const [openResult, methodsResult, keypadSaleResult, copiedLines] =
-      await Promise.all([
-        billId === null ? null : run(requireBillAcceptingPayment(billId)),
-        run(
-          loadPaymentMethodsOffered({
-            cashRegister,
-            spark,
-            iban,
-            currency: input.currency,
-            cardTerminalLinked,
-          })
-        ),
-        billId === null
-          ? run(
-              loadItemsOfKeypadSale({ currency: input.currency, keypadLines })
-            )
-          : ok([]),
-        replacedPaymentId === undefined
-          ? null
-          : run.deps.evolu.loadQuery(
-              paymentLinesToCopyQuery(replacedPaymentId)
-            ),
-      ])
+    const [openResult, methodsResult, keypadSaleResult] = await Promise.all([
+      billId === null ? null : run(requireBillAcceptingPayment(billId)),
+      run(
+        loadPaymentMethodsOffered({
+          cashRegister,
+          spark,
+          iban,
+          currency: input.currency,
+          cardTerminalLinked,
+        })
+      ),
+      billId === null
+        ? run(loadItemsOfKeypadSale({ currency: input.currency, keypadLines }))
+        : ok([]),
+    ])
     if (openResult !== null && !openResult.ok) return openResult
     if (!methodsResult.ok) return methodsResult
     if (!keypadSaleResult.ok) return keypadSaleResult
@@ -573,16 +569,16 @@ export const createPayment =
               )
             }
 
-            if (replacedPaymentId !== undefined && copiedLines !== null) {
+            if (replaces !== undefined) {
               insertPaymentLineRows(
                 run.deps.evolu,
-                copiedLines.map((line) => ({ ...line, paymentId: id })),
+                replaces.lines.map((line) => ({ ...line, paymentId: id })),
                 { ...options, owner: evoluOwner }
               )
               run.deps.evolu.update(
                 "payment",
                 {
-                  id: replacedPaymentId,
+                  id: replaces.paymentId,
                   canceledAt: TimestampMsSchema.decode(
                     run.deps.date.now().getTime()
                   ),
@@ -1824,6 +1820,9 @@ export const changePaymentTip =
       return err(createPaymentAttemptOpenError({ id: paymentId }))
     }
 
+    const lines = await run.deps.evolu.loadQuery(
+      paymentLinesToCopyQuery(paymentId)
+    )
     return run(
       createPayment({
         deviceId,
@@ -1837,7 +1836,7 @@ export const changePaymentTip =
         canceledAt: null,
         expiresAt: null,
         cardTerminalLinked,
-        replacedPaymentId: paymentId,
+        replaces: { paymentId, lines },
       })
     )
   }

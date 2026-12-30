@@ -1,6 +1,7 @@
 import { payPaymentWithBoltCard } from "@payky/core/modules/payment/payment-actions"
 import type { PayPaymentWithBoltCardError } from "@payky/core/modules/payment/payment-errors"
 import type { PaymentId } from "@payky/core/modules/payment/payment-types"
+import { useIsFocused } from "expo-router"
 import Nfc from "lucide-react-native/icons/nfc"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
 import { useEffect, useEffectEvent, useRef, useState } from "react"
@@ -57,7 +58,9 @@ type BoltCardState =
  * Listens for a Bolt Card under the Lightning QR and pays the invoice from
  * it, as web's `BoltCardReader`. Mount it only while the payment is pending
  * and has a Lightning invoice: mounting turns the reader on, unmounting (a
- * paid payment, another tab, leaving the screen) turns it off. Success needs
+ * paid payment, another tab, leaving the screen) turns it off, and so does
+ * the tip's keypad over the screen: a tap would pay the amount staff are just
+ * changing (payment/0049). Success needs
  * no UI of its own: the page switches to paid once the sync sees the invoice
  * settle. Not verified with a real card.
  */
@@ -72,6 +75,7 @@ export function BoltCardReader({
   const { t } = useTranslation()
   const appRun = useAppRun()
   const [state, setState] = useState<BoltCardState>({ step: "ready" })
+  const focused = useIsFocused()
   const [nfcStatus, setNfcStatus] = useState<NfcStatus>(getNfcStatus)
   // A tap during a request (or while its payment is settling) is ignored; a
   // ref, because two taps can land before React re-renders. This is what
@@ -138,14 +142,14 @@ export function BoltCardReader({
   })
 
   useEffect(() => {
-    if (nfcStatus !== "enabled") return
+    if (nfcStatus !== "enabled" || !focused) return
     try {
       return startNfcReading((uri) => void handleTag(uri))
     } catch (error) {
       nativeConsole.error("Could not start the NFC reader", error)
       return undefined
     }
-  }, [nfcStatus])
+  }, [nfcStatus, focused])
 
   useEffect(() => {
     if (state.step !== "awaitingSettlement") return
