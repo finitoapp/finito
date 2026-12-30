@@ -129,7 +129,7 @@ export const statistiky: HelpGuide = {
             {
               kind: "note",
               tone: "tip",
-              text: "Zaokrouhlení i drobné, které vám zákazníci nechali, už v očekávané hotovosti jsou. Rozdíl o pár korun bývá tím, že v poli s přijatou hotovostí nebylo to, co jste si opravdu nechali.",
+              text: "Zaokrouhlení i drobné, které vám zákazníci nechali, už v očekávané hotovosti jsou. Rozdíl o pár korun bývá tím, že zákazník nechal drobné a nikdo je nezadal jako spropitné.",
             },
             {
               kind: "paragraph",
@@ -305,7 +305,7 @@ export const statistiky: HelpGuide = {
             {
               kind: "note",
               tone: "tip",
-              text: "Zaokrúhlenie aj drobné, ktoré vám zákazníci nechali, už v očakávanej hotovosti sú. Malý rozdiel býva tým, že v poli s prijatou hotovosťou nebolo to, čo ste si naozaj nechali.",
+              text: "Zaokrúhlenie aj drobné, ktoré vám zákazníci nechali, už v očakávanej hotovosti sú. Malý rozdiel býva tým, že zákazník nechal drobné a nikto ich nezadal ako prepitné.",
             },
             {
               kind: "paragraph",
@@ -482,7 +482,7 @@ export const statistiky: HelpGuide = {
             {
               kind: "note",
               tone: "tip",
-              text: "Rounding and the change customers left you are already in the expected cash. A small difference usually means the cash received field did not hold what you really kept.",
+              text: "Rounding and the change customers left you are already in the expected cash. A small difference usually means a customer left the change and nobody entered it as a tip.",
             },
             {
               kind: "paragraph",

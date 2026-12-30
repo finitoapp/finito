@@ -37,6 +37,7 @@ import {
 import {
   deriveReceivedTipAmount,
   isCashPayable,
+  roundCashAmount,
 } from "@payky/core/modules/payment/payment-cash-utils"
 import type {
   MarkPaymentPaidCardError,
@@ -53,6 +54,7 @@ import {
 import {
   paymentClaimsQuery,
   paymentRequestQuery,
+  qerkoPaymentAttemptsByPaymentIdQuery,
 } from "@payky/core/modules/payment/payment-queries"
 import { derivePaymentStatus } from "@payky/core/modules/payment/payment-status-utils"
 import { PaymentId } from "@payky/core/modules/payment/payment-types"
@@ -66,6 +68,8 @@ import Check from "lucide-react-native/icons/check"
 import CreditCard from "lucide-react-native/icons/credit-card"
 import Landmark from "lucide-react-native/icons/landmark"
 import Nfc from "lucide-react-native/icons/nfc"
+import Pencil from "lucide-react-native/icons/pencil"
+import Plus from "lucide-react-native/icons/plus"
 import X from "lucide-react-native/icons/x"
 import { Activity, Suspense, useEffect, useMemo, useRef, useState } from "react"
 import { ActivityIndicator } from "react-native"
@@ -79,14 +83,7 @@ import { QerkoIcon } from "../../components/qerko-icon.tsx"
 import { RouteMessage } from "../../components/route-message.tsx"
 import { Screen } from "../../components/screen.tsx"
 import { Button } from "../../components/ui/button.tsx"
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-} from "../../components/ui/field.tsx"
 import { Icon } from "../../components/ui/icon.tsx"
-import { Input } from "../../components/ui/input.tsx"
 import { Tabs, TabsList, TabsTrigger } from "../../components/ui/tabs.tsx"
 import { nativeEnv } from "../../core/native-env.ts"
 import { nativeConsole } from "../../core/native-runtime.ts"
@@ -109,9 +106,8 @@ import { useScreenWakeLock } from "../../hooks/use-screen-wake-lock.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney, formatMoneyParts } from "../../lib/format-money.ts"
 import { isSwitchioSupported } from "../../platform/switchio.ts"
-import { control, fontSize, fontWeight } from "../../theme/tokens.ts"
+import { control, fontSize, fontWeight, shape } from "../../theme/tokens.ts"
 import { satsAmountParts, useBitcoinUnit } from "../shared/bitcoin-amount.tsx"
-import { readCashReceived } from "./cash-received.ts"
 import { Paid } from "./paid-screen.tsx"
 import { BoltCardReader } from "./payment-wait-bolt-card.tsx"
 import { CardAutoLaunch, CardPaymentTab } from "./payment-wait-card-tab.tsx"
@@ -159,6 +155,9 @@ const methodIcons = {
   qerkoPayment: QerkoIcon,
   lightningAddress: Bitcoin,
 } as const satisfies Record<MethodId, unknown>
+
+const isMethodId = (value: string | undefined): value is MethodId =>
+  value !== undefined && Object.hasOwn(methodLabelKeys, value)
 
 /** What a tab says while it prepares, or while its first read loads. */
 const preparingKeys = {
@@ -247,14 +246,31 @@ const goHome = () => router.dismissTo("/")
 
 export function PaymentWaitPage() {
   const { t } = useTranslation()
-  const { paymentId } = useLocalSearchParams<{ paymentId: string }>()
+  const { paymentId, method } = useLocalSearchParams<{
+    paymentId: string
+    method?: string
+  }>()
   const parsed = PaymentId.safeParse(paymentId)
   if (!parsed.success)
     return <RouteMessage>{t("paymentWait.invalidId")}</RouteMessage>
-  return <PaymentWaitRequest paymentId={parsed.data} />
+  // Keyed, since changing the tip pops back to this screen with another
+  // payment, which starts anew on the method staff had open (payment/0049).
+  return (
+    <PaymentWaitRequest
+      key={parsed.data}
+      paymentId={parsed.data}
+      initialMethod={isMethodId(method) ? method : null}
+    />
+  )
 }
 
-function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
+function PaymentWaitRequest({
+  paymentId,
+  initialMethod,
+}: {
+  readonly paymentId: PaymentId
+  readonly initialMethod: MethodId | null
+}) {
   const { t } = useTranslation()
   const locale = useLocale()
   const appRun = useAppRun()
@@ -273,8 +289,10 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
   const accounts = useEvoluQuery(enabledPaymentMethodAccountsQuery).data
   const [cashuAccountRow] = useEvoluQuery(cashuAccountQuery).data
   const [settings] = useEvoluQuery(settingsQuery).data
+  const qerkoPaymentAttempts = useEvoluQuery(
+    qerkoPaymentAttemptsByPaymentIdQuery(paymentId)
+  ).data
   const nostrPubkey = useNostrIdentity().pubkey
-  const [edited, setEdited] = useState<string | null>(null)
   const [errorKey, setErrorKey] = useState<TranslationKey | null>(null)
   const [ibanErrorKey, setIbanErrorKey] = useState<TranslationKey | null>(null)
   const [markPending, setMarkPending] = useState(false)
@@ -288,7 +306,7 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
   const [cardManualErrorKey, setCardManualErrorKey] =
     useState<TranslationKey | null>(null)
   const switchioInstalled = useIsSwitchioInstalled()
-  const [selected, setSelected] = useState<MethodId | null>(null)
+  const [selected, setSelected] = useState<MethodId | null>(initialMethod)
   const [legalEntity] = useEvoluQuery(legalEntityQuery).data
   // Refs close the window before the pending state re-renders, so repeated
   // taps neither stack PIN prompts nor settle or cancel twice.
@@ -638,14 +656,11 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
     return <RouteMessage>{t("paymentWait.canceled")}</RouteMessage>
 
   const cashRegisterAccountId = payment.cashRegisterAccountId
-  const { text, leastReceived, receivedAmount } = readCashReceived({
+  // Cash takes the charge rounded; anything more is a tip, which is changed
+  // on its own screen (payment/0049).
+  const receivedAmount = roundCashAmount({
     amount: payment.amount,
     currency: payment.currency,
-    edited,
-  })
-  const cashTipAmount = deriveReceivedTipAmount({
-    ...payment,
-    cashReceivedAmount: receivedAmount,
   })
   const formatMinor = (value: number) =>
     formatMoney({ value: Integer(value), currency: payment.currency }, locale)
@@ -658,7 +673,7 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
     active !== undefined && !prepared && preparationStatus?.status !== "failed"
 
   const markPaid = async () => {
-    if (busyRef.current || receivedAmount === null) return
+    if (busyRef.current) return
     if (cashRegisterAccountId === null || cashRegisterAccountId === undefined)
       return
     busyRef.current = true
@@ -968,14 +983,48 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
         : active?.id === "lightningAddress"
           ? (payment.lightningAddressAmountSats ?? null)
           : null
+  const inCash = active?.id === "cash"
   // The payment's own amount is exact, so no "~" as an estimate carries.
   const amountParts =
     sats !== null && bitcoinUnit.unit === "sats"
       ? satsAmountParts(sats, locale, t)
       : formatMoneyParts(
-          { value: payment.amount, currency: payment.currency },
+          {
+            value: inCash ? receivedAmount : payment.amount,
+            currency: payment.currency,
+          },
           locale
         )
+
+  // In cash, the tip is what the rounded charge leaves above the goods
+  // (payment/0043), as the payment will say once paid.
+  const tipAmount = deriveReceivedTipAmount({
+    ...payment,
+    cashReceivedAmount: inCash ? receivedAmount : null,
+  })
+  const tipIncluded =
+    tipAmount === 0
+      ? null
+      : t("paymentWait.tip.included", { amount: formatMinor(tipAmount) })
+  // While money may be on its way the payment cannot be charged again with
+  // another tip (`changePaymentTip` refuses it).
+  const tipLocked =
+    cardPending ||
+    cardAsking ||
+    cardUnresolvedTransactionId !== null ||
+    isSet(payment.qerkoPendingTransactionId) ||
+    isSet(payment.qerkoUnresolvedTransactionId) ||
+    qerkoPaymentAttempts.some((attempt) => attempt.closedAt === null)
+  const changeTip = () => {
+    if (busyRef.current) return
+    router.push({
+      pathname: "/payment/change-tip",
+      params: {
+        paymentId,
+        ...(active === undefined ? {} : { method: active.id }),
+      },
+    })
+  }
 
   const panelFor = (id: MethodId, accountId: AccountId) =>
     id === "spark" ? (
@@ -1095,35 +1144,14 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
             </Text>
           </XStack>
         ) : null}
-        <Field w="100%" maxW={288}>
-          <FieldLabel>{t("paymentWait.cashPaid.received")}</FieldLabel>
-          <Input
-            h={48}
-            text="center"
-            fontSize={fontSize.lg}
-            lineHeight={fontSize.lg}
-            fontWeight={fontWeight.semibold}
-            value={text}
-            keyboardType="decimal-pad"
-            autoComplete="off"
-            disabled={markPending}
-            invalid={receivedAmount === null}
-            onChangeText={setEdited}
-          />
-          {receivedAmount === null ? (
-            <FieldError>
-              {t("paymentWait.cashPaid.receivedTooLow", {
-                amount: formatMinor(leastReceived),
-              })}
-            </FieldError>
-          ) : cashTipAmount === 0 ? null : (
-            <FieldDescription>
-              {t("paymentWait.cashPaid.tip", {
-                amount: formatMinor(cashTipAmount),
-              })}
-            </FieldDescription>
-          )}
-        </Field>
+        <Text
+          fontSize={fontSize.lg}
+          lineHeight={fontSize.lg}
+          fontWeight={fontWeight.semibold}
+          text="center"
+        >
+          {t("paymentWait.cashPaid.prompt")}
+        </Text>
         <Button
           size="lg"
           h={control.lg}
@@ -1135,7 +1163,7 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
               : t("paymentWait.cashPaid.action")
           }
           pending={markPending}
-          disabled={!canMarkCashPaid || receivedAmount === null}
+          disabled={!canMarkCashPaid}
           onPress={() => void markPaid()}
         />
         {errorKey === null ? null : (
@@ -1187,6 +1215,46 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
             pressLabel={sats === null ? undefined : bitcoinUnit.switchLabel}
             testID="payment-amount"
           />
+          {inCash && receivedAmount !== payment.amount ? (
+            <Text
+              fontSize={fontSize.sm}
+              lineHeight={fontSize.sm}
+              color="muted-foreground"
+            >
+              {t("paymentWait.cashPaid.rounded", {
+                amount: formatMinor(payment.amount),
+              })}
+            </Text>
+          ) : null}
+          {settings?.tipsEnabled !== sqliteTrue ? null : tipLocked ? (
+            tipIncluded === null ? null : (
+              <Text
+                pt={8}
+                fontSize={fontSize.sm}
+                lineHeight={fontSize.sm}
+                color="muted-foreground"
+              >
+                {tipIncluded}
+              </Text>
+            )
+          ) : (
+            <YStack pt={8}>
+              <Button
+                variant="outline"
+                rounded={shape.pill}
+                {...(tipIncluded === null
+                  ? { iconStart: Plus, label: t("paymentWait.tip.add") }
+                  : { iconEnd: Pencil, label: tipIncluded })}
+                disabled={
+                  markPending ||
+                  ibanPending ||
+                  cardManualPending ||
+                  cancelPending
+                }
+                onPress={changeTip}
+              />
+            </YStack>
+          )}
         </YStack>
 
         {active === undefined ? (
@@ -1320,20 +1388,14 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
         {/* The bank transfer keeps its cancel behind "More information". */}
         {active?.id === "iban" && ibanNumber !== null ? null : (
           <YStack items="center" gap={16}>
-            {active?.id === "cash" ||
-            active?.id === "card" ||
-            active?.id === "qerko" ? (
+            {active?.id === "card" || active?.id === "qerko" ? (
               <Text
                 fontSize={fontSize.lg}
                 lineHeight={fontSize.lg}
                 fontWeight={fontWeight.semibold}
                 text="center"
               >
-                {t(
-                  active.id === "cash"
-                    ? "paymentWait.cashPaid.prompt"
-                    : "paymentWait.cardPaid.prompt"
-                )}
+                {t("paymentWait.cardPaid.prompt")}
               </Text>
             ) : null}
             <YStack pt={8}>

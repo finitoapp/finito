@@ -643,6 +643,7 @@ export const paymentDetailQuery = cacheQuery((paymentId: PaymentId) =>
         "payment.currency",
         "payment.tipAmount",
         "payment.canceledAt",
+        "payment.replacedByPaymentId",
         "payment.confirmedPaidAt",
         "payment.excessAcknowledgedAt",
         "payment.expiresAt",

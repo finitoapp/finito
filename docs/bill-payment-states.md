@@ -161,6 +161,11 @@ record money that really arrived. Among several payments matching one
 incoming transaction, the reconciliation prefers a live one and takes a
 canceled one only when nothing else matches (payment/0004).
 
+`changePaymentTip` cancels a Pending or Expired payment and creates another
+for the same goods with another tip, in one write; the canceled one names it
+in `payment.replacedByPaymentId`. A bill therefore stays locked throughout
+([`payment/0049`](decisions/payment/0049-finito-takes-the-rounded-charge-in-cash-and-the-tip-is-changed-by-charging-again.md)).
+
 `deleteUnpaidPayment` takes a payment off the history (`isDeleted`). It
 accepts only a Pending, Expired or Canceled payment with no active claim and no
 attempt whose money may be on its way, and sets `canceledAt` on a pending one

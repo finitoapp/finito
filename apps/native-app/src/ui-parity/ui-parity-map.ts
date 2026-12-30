@@ -1038,6 +1038,16 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
+    native: "src/features/payment-tip/payment-change-tip-page.tsx",
+    web: [],
+    status: "matched",
+    note: "Finito only: changes the tip of a payment that waits for money (payment/0049); web keeps the field for the cash received.",
+    allowedDifferences: {
+      FadeHeader: "the screen's header",
+      RouteMessage: "an invalid link or a payment that is gone",
+    },
+  },
+  {
     native: "src/features/payment-wait/payment-wait-bolt-card.tsx",
     web: ["apps/web-app/src/features/payment-wait/payment-wait-bolt-card.tsx"],
     status: "matched",
@@ -1117,6 +1127,16 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
         "web animates the method pill with motion's layout animation; Finito draws the methods as Activity's tabs, whose kit pill slides to the active one, with its icon and name",
       SuccessPanel:
         "Finito's Paid screen is its own file, paid-screen.tsx, which leads with the amount paid (design/0020)",
+      Field:
+        "Finito takes the rounded charge in cash and changes the tip on a screen of its own instead of a field for the cash received (payment/0049)",
+      FieldDescription:
+        "Finito takes the rounded charge in cash and changes the tip on a screen of its own instead of a field for the cash received (payment/0049)",
+      FieldError:
+        "Finito takes the rounded charge in cash and changes the tip on a screen of its own instead of a field for the cash received (payment/0049)",
+      FieldLabel:
+        "Finito takes the rounded charge in cash and changes the tip on a screen of its own instead of a field for the cash received (payment/0049)",
+      Input:
+        "Finito takes the rounded charge in cash and changes the tip on a screen of its own instead of a field for the cash received (payment/0049)",
     },
   },
   {

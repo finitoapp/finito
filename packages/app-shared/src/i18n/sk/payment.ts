@@ -397,6 +397,13 @@ export const skPayment = {
   "paymentTip.staff.confirm.description": "Prepitné {tip} je {share} účtu.",
   "paymentTip.staff.confirm.confirm": "Účtovať {amount}",
   "paymentTip.staff.confirm.cancel": "Opraviť sumu",
+  "paymentTip.change.title": "Zmeniť prepitné",
+  "paymentTip.change.current": "Teraz {amount}, z toho prepitné {tip}",
+  "paymentTip.change.currentNone": "Zatiaľ bez prepitného",
+  "paymentTip.change.error.open":
+    "Prepitné teraz nejde zmeniť, platba možno práve prebieha.",
+  "paymentTip.change.error.closed":
+    "Táto platba je už zaplatená alebo zrušená.",
   "paymentWait.back": "Späť na terminál",
   "paymentWait.boltCard.awaitingSettlement":
     "Karta prijatá, čakám na platbu...",
@@ -482,6 +489,7 @@ export const skPayment = {
   "paymentWait.cashPaid.prompt": "Prijmite hotovostnú platbu",
   "paymentWait.cashPaid.received": "Prijatá hotovosť",
   "paymentWait.cashPaid.receivedTooLow": "Zadajte aspoň {amount}.",
+  "paymentWait.cashPaid.rounded": "Zaokrúhlené, presne {amount}",
   "paymentWait.cashPaid.unavailable":
     "K tejto platbe nie je pripojená pokladnica.",
   "paymentWait.copyQr": "Skopírovať obsah QR kódu",
@@ -561,6 +569,8 @@ export const skPayment = {
   "paymentWait.missingRequest": "Táto platba nemá žiadosť na skenovanie.",
   "paymentWait.notFound": "Platba sa nenašla.",
   "paymentWait.paid": "Platba prijatá",
+  "paymentWait.tip.add": "Pridať prepitné",
+  "paymentWait.tip.included": "Vrátane prepitného {amount}",
   "paymentWait.pay": "Zaplatiť",
   "paymentWait.prepareError": "Túto platobnú metódu sa nepodarilo pripraviť.",
   "paymentWait.prepareRetry": "Skúsiť platobnú metódu znova",
@@ -787,6 +797,8 @@ export const skPayment = {
   "paymentDetail.history.title": "Priebeh",
   "paymentDetail.history.created": "Platba vytvorená",
   "paymentDetail.history.canceled": "Zrušená",
+  "paymentDetail.history.replaced":
+    "Zrušená, naúčtovaná znova s iným prepitným",
   "paymentDetail.history.eetConfirmed": "EET potvrdené",
   "paymentDetail.history.technical.payment": "Platba",
   "paymentWait.method.bitcoin": "Bitcoin",

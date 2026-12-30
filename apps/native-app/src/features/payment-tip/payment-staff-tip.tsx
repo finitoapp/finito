@@ -1,5 +1,4 @@
 import { numberFormat } from "@payky/app-shared/number-format"
-import type { BillId } from "@payky/core/modules/bill/bill-types"
 import {
   calculatePaymentAmounts,
   calculateTipPercentage,
@@ -19,7 +18,6 @@ import {
   ToggleGroupItem,
 } from "../../components/ui/toggle-group.tsx"
 import { useConfirm } from "../../hooks/use-confirm.ts"
-import { useCreateTerminalPayment } from "../../hooks/use-create-terminal-payment.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
 import { fontSize, fontWeight } from "../../theme/tokens.ts"
@@ -34,6 +32,9 @@ interface StaffTipProps {
   readonly amount: NonNegativeInteger
   readonly currency: FiatCurrency
 }
+
+/** A payment's whole amount and the tip in it. */
+type PaymentAmounts = ReturnType<typeof calculatePaymentAmounts>
 
 /** Formats minor units of the order's currency. */
 const useFormatMinor = (currency: FiatCurrency) => {
@@ -61,23 +62,27 @@ const useFormatShare = () => {
  * below the order is refused, and a tip above `confirmAbovePercent` of the
  * order is confirmed before it is charged, which catches a typed zero too
  * many. The total lives in an atom of this screen's own, as the custom tip's
- * does.
+ * does. Changing the tip of a payment that already waits (payment/0049)
+ * says what it stands at (`current`) until a total is typed.
  */
 export function PaymentStaffTipForm({
   amount,
   currency,
-  billId,
   roundUpEnabled,
   confirmAbovePercent,
+  current,
+  onCharge,
 }: StaffTipProps & {
-  readonly billId: BillId | null
   readonly roundUpEnabled: boolean
   readonly confirmAbovePercent: number
+  /** What the payment whose tip changes stands at, its tip included. */
+  readonly current?: PaymentAmounts
+  /** Resolves `true` once it left the screen, as `AmountKeypad`'s submit. */
+  readonly onCharge: (amounts: PaymentAmounts) => Promise<boolean>
 }) {
   const { t } = useTranslation()
   const formatMinor = useFormatMinor(currency)
   const formatShare = useFormatShare()
-  const createTerminalPayment = useCreateTerminalPayment()
   const confirm = useConfirm()
   const [totalInputAtom] = useState(() => atom(""))
 
@@ -124,12 +129,7 @@ export function PaymentStaffTipForm({
       })
       if (!confirmed) return false
     }
-    return await createTerminalPayment({
-      ...calculatePaymentAmounts({ amount, tipAmount }),
-      currency,
-      billId,
-      fromTipScreen: true,
-    })
+    return await onCharge(calculatePaymentAmounts({ amount, tipAmount }))
   }
 
   return (
@@ -164,6 +164,7 @@ export function PaymentStaffTipForm({
             amount={amount}
             currency={currency}
             totalInputAtom={totalInputAtom}
+            current={current}
           />
           {roundUpEnabled ? (
             <RoundedTotals
@@ -183,26 +184,36 @@ interface TotalInputProps extends StaffTipProps {
 }
 
 /** The tip the total leaves, and its share of the order, as it is typed. */
-function StaffTipStatus({ amount, currency, totalInputAtom }: TotalInputProps) {
+function StaffTipStatus({
+  amount,
+  currency,
+  totalInputAtom,
+  current,
+}: TotalInputProps & { readonly current: PaymentAmounts | undefined }) {
   const { t } = useTranslation()
   const formatMinor = useFormatMinor(currency)
   const formatShare = useFormatShare()
-  const total = readKeypadAmount({
-    amountInput: useAtomValue(totalInputAtom),
-    currency,
-    emptyAmount: amount,
-  })
+  const amountInput = useAtomValue(totalInputAtom)
+  const total = readKeypadAmount({ amountInput, currency, emptyAmount: amount })
 
   const below = total === null || total < amount
   const tipAmount = NonNegativeInteger(below ? 0 : total - amount)
-  const text = below
-    ? t("paymentTip.staff.belowOrder")
-    : tipAmount === 0
-      ? t("paymentTip.none")
-      : t("paymentTip.staff.tip", {
-          amount: formatMinor(tipAmount),
-          share: formatShare(amount, tipAmount),
-        })
+  const text =
+    current !== undefined && amountInput === ""
+      ? current.tipAmount === 0
+        ? t("paymentTip.change.currentNone")
+        : t("paymentTip.change.current", {
+            amount: formatMinor(current.amount),
+            tip: formatMinor(current.tipAmount),
+          })
+      : below
+        ? t("paymentTip.staff.belowOrder")
+        : tipAmount === 0
+          ? t("paymentTip.none")
+          : t("paymentTip.staff.tip", {
+              amount: formatMinor(tipAmount),
+              share: formatShare(amount, tipAmount),
+            })
 
   return (
     <Text

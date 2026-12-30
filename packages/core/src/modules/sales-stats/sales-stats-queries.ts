@@ -663,7 +663,8 @@ export type SalesSignal = "canceledPayment" | "canceledBill" | "manualIban"
  *
  * - `canceledPayment` — `canceledAt` in the range and not confirmed paid;
  *   `amount` is what was charged, tip included. A deleted payment stays
- *   counted, so deleting a canceled one does not hide it (payment/0029).
+ *   counted, so deleting a canceled one does not hide it (payment/0029). One
+ *   charged again with another tip is not (payment/0049).
  * - `canceledBill` — `canceledAt` in the range and not confirmed closed,
  *   with the total of the goods discarded with it: only its groups that net
  *   above zero, so a discount added before discarding cannot zero the
@@ -689,6 +690,7 @@ export const signalsQuery = cacheQuery((range: StatsRange) =>
       // `+` keeps SQLite on `payment_canceledAt`: nearly every payment has no
       // `confirmedPaidAt`.
       .where(kyselySql<SqlBool>`+"payment"."confirmedPaidAt" is null`)
+      .where("payment.replacedByPaymentId", "is", null)
       .where("payment.amount", "is not", null)
       .where("payment.currency", "is not", null)
       .groupBy("payment.currency")

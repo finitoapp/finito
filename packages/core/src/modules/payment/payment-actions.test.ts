@@ -76,7 +76,10 @@ import type { CatalogItemId } from "../catalog-item/catalog-item-types.ts"
 import { upsertItemSnapshot } from "../item/item-actions.ts"
 import { itemsByPaymentIdQuery } from "../item/item-queries.ts"
 import { createStandaloneItemSnapshot } from "../item/item-utils.ts"
-import { paymentLinesByPaymentIdQuery } from "../payment-line/payment-line-queries.ts"
+import {
+  keypadSaleLinesByPaymentIdQuery,
+  paymentLinesByPaymentIdQuery,
+} from "../payment-line/payment-line-queries.ts"
 import { paymentLinesToBillLineSummaries } from "../payment-line/payment-line-utils.ts"
 import { paymentNumberByPaymentIdQuery } from "../payment-number/payment-number-queries.ts"
 import { claimManualReconciliation } from "../reconciliation-claim/reconciliation-claim-actions.ts"
@@ -108,6 +111,7 @@ import {
 import {
   acknowledgePaymentExcessSettlement,
   cancelPayment,
+  changePaymentTip,
   confirmPaymentPaidDespiteCancellation,
   correctPaymentToCash,
   createPayment,
@@ -1991,6 +1995,172 @@ describe("payment actions", () => {
       error: { type: "PaymentNotFound", id },
     })
   }, 15_000)
+
+  describe("changing the tip of an unpaid payment (payment/0049)", () => {
+    const setUp = async () => {
+      const testEvolu = await createEvoluTest()
+      const deps = {
+        ...evoluTestDeps(testEvolu.evolu),
+        ...testEvolu.deviceAccount,
+        ...createTestDateDep(),
+      } satisfies EvoluDep & EvoluOwnerDep & DateDep
+      const run = testCreateRun(deps)
+      const accounts = await createPaymentAccounts(deps)
+      return {
+        evolu: testEvolu.evolu,
+        run,
+        ...accounts,
+        change: (paymentId: PaymentId, tipAmount: number) =>
+          run(
+            changePaymentTip({
+              paymentId,
+              tipAmount: NonNegativeInteger(tipAmount),
+              deviceId: null,
+              cardTerminalLinked: false,
+            })
+          ),
+        [Symbol.asyncDispose]: async () => {
+          await run[Symbol.asyncDispose]()
+          await testEvolu[Symbol.asyncDispose]()
+        },
+      }
+    }
+    const keypadPayment = {
+      deviceId: null,
+      billId: null,
+      tableId: null,
+      amount: NonNegativeInteger(20_000),
+      currency: "CZK",
+      tipAmount: NonNegativeInteger(2_000),
+      canceledAt: null,
+      expiresAt: null,
+    } as const
+
+    test("cancels the payment and charges the same goods with the new tip", async () => {
+      await using ctx = await setUp()
+      await offerDocuments(ctx.run, { vatPayer: true })
+      const taxRateId = await ctx.run.ok(
+        createTaxRate({
+          name: NonEmptyString255("Reduced"),
+          rate: TaxRatePercentage(1200),
+          isDefault: true,
+        })
+      )
+      const id = await ctx.run.orThrow(
+        createPayment({
+          ...keypadPayment,
+          keypadLines: [
+            {
+              kind: "builtIn",
+              name: "Jídlo",
+              taxRateId,
+              amount: PositiveInteger(18_000),
+            },
+          ],
+        })
+      )
+
+      const result = await ctx.change(id, 4_000)
+      if (!result.ok) throw new Error(result.error.type)
+
+      expect(result.value).not.toBe(id)
+      expect(await ctx.run.orThrow(loadPayment(result.value))).toMatchObject({
+        amount: 22_000,
+        tipAmount: 4_000,
+        billId: null,
+        canceledAt: null,
+        replacedByPaymentId: null,
+      })
+      const replaced = await ctx.run.orThrow(loadPayment(id))
+      expect(replaced).toMatchObject({
+        amount: 20_000,
+        tipAmount: 2_000,
+        replacedByPaymentId: result.value,
+      })
+      expect(replaced.canceledAt).not.toBeNull()
+      expect(
+        await ctx.evolu.loadQuery(keypadSaleLinesByPaymentIdQuery(result.value))
+      ).toMatchObject([{ name: "Jídlo", taxRateId, totalAmount: 18_000 }])
+    }, 15_000)
+
+    test("keeps the lines the bill had when it was first charged", async () => {
+      await using ctx = await setUp()
+      const billId = await ctx.run.ok(
+        createBill({
+          deviceId: null,
+          displayNumber: PositiveInteger(1),
+          label: null,
+          tableId: null,
+          currency: "CZK",
+        })
+      )
+      await ctx.run.orThrow(addDinner(billId, 18_000))
+      const id = await ctx.run.orThrow(
+        createPayment({ ...keypadPayment, billId })
+      )
+
+      const result = await ctx.change(id, 0)
+      if (!result.ok) throw new Error(result.error.type)
+
+      expect(await ctx.run.orThrow(loadPayment(result.value))).toMatchObject({
+        billId,
+        amount: 18_000,
+        tipAmount: 0,
+      })
+      const [before, after] = await Promise.all([
+        ctx.evolu.loadQuery(paymentLinesByPaymentIdQuery(id)),
+        ctx.evolu.loadQuery(paymentLinesByPaymentIdQuery(result.value)),
+      ])
+      expect(after).toHaveLength(1)
+      expect(after[0]).toMatchObject({
+        billId,
+        itemId: before[0]?.itemId,
+        totalAmount: 18_000,
+      })
+    }, 15_000)
+
+    test("keeps the payment when the tip stays the same", async () => {
+      await using ctx = await setUp()
+      const id = await ctx.run.orThrow(createPayment(keypadPayment))
+
+      await expect(ctx.change(id, 2_000)).resolves.toEqual(ok(id))
+
+      expect((await ctx.run.orThrow(loadPayment(id))).canceledAt).toBeNull()
+    }, 15_000)
+
+    test("refuses a paid, a canceled and a charging payment", async () => {
+      await using ctx = await setUp()
+      const paid = await ctx.run.orThrow(createPayment(keypadPayment))
+      await ctx.run.orThrow(
+        markPaymentPaidCash({
+          paymentId: paid,
+          accountId: ctx.cashRegisterAccountId,
+        })
+      )
+      await expect(ctx.change(paid, 0)).resolves.toEqual(
+        err({ type: "PaymentAlreadyPaid", id: paid })
+      )
+
+      const canceled = await ctx.run.orThrow(createPayment(keypadPayment))
+      await ctx.run.orThrow(cancelPayment(canceled))
+      await expect(ctx.change(canceled, 0)).resolves.toEqual(
+        err({ type: "PaymentCanceled", id: canceled })
+      )
+
+      const charging = await ctx.run.orThrow(createPayment(keypadPayment))
+      ctx.evolu.upsert("paymentQerkoTerminal", {
+        id: charging,
+        accountId: ctx.cashRegisterAccountId,
+        pendingTransactionId: NonEmptyString255("1"),
+      })
+      await expect(ctx.change(charging, 0)).resolves.toEqual(
+        err({ type: "PaymentAttemptOpen", id: charging })
+      )
+      expect(
+        (await ctx.run.orThrow(loadPayment(charging))).canceledAt
+      ).toBeNull()
+    }, 15_000)
+  })
 
   describe("deleting an unpaid payment (payment/0029)", () => {
     const setUp = async () => {

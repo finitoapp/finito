@@ -40,8 +40,10 @@ euros, so the steps follow the order's size instead.
 ## Consequences
 
 The customer's presets are hidden while the staff enter the tip, and kept.
-A cash payment's received amount starts at the total the staff typed, so
-payment/0043 still takes the tip from the cash received. Rows written before
+A cash payment takes the total the staff typed, rounded, as the cash received
+(payment/0049), so payment/0043 still takes the tip from it. The same keypad
+changes the tip of a payment that waits for money, whoever enters the tip
+(payment/0049). Rows written before
 the columns existed read as the customer's entry, rounded totals on and the
 default share.
 

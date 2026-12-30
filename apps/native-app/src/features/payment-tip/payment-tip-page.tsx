@@ -34,6 +34,7 @@ export function PaymentTipPage() {
   const params = useLocalSearchParams()
   const search = parseTipSearch(params)
   const [settings] = useEvoluQuery(settingsQuery).data
+  const createTerminalPayment = useCreateTerminalPayment()
 
   if (search === null)
     return <RouteMessage>{t("paymentTip.invalidLink")}</RouteMessage>
@@ -48,9 +49,18 @@ export function PaymentTipPage() {
         <FadeHeader />
         <YStack flex={1}>
           <PaymentStaffTipForm
-            {...search}
+            amount={search.amount}
+            currency={search.currency}
             roundUpEnabled={entry.roundUpEnabled}
             confirmAbovePercent={entry.confirmAbovePercent}
+            onCharge={(amounts) =>
+              createTerminalPayment({
+                ...amounts,
+                currency: search.currency,
+                billId: search.billId,
+                fromTipScreen: true,
+              })
+            }
           />
         </YStack>
       </Screen>

@@ -1,5 +1,6 @@
-# eet.spec.ts's payWithTip: 5.90 with a 10% tip, paid with 7 in cash: a whole-crown tip,
-# as cash hands out only whole crowns (refund/0012).
+# eet.spec.ts's payWithTip: 5.90 with a tip of 1.10, 7 in cash: the goods round
+# to 6 and leave a whole-crown tip, as cash hands out only whole crowns
+# (refund/0012).
 # Leaves the payment's id in output.paymentId (read-ids; on the bridge page).
 appId: ${APP_ID}
 ---
@@ -9,20 +10,21 @@ appId: ${APP_ID}
       ROUTE: ""
       TEXT: ${output.t["home.pay"]}
 - runFlow: to-tip-step.yaml
-- tapOn: '${output.tv("settings.tips.percentages.value", { value: 10 })}'
+- tapOn: ${output.t["paymentTip.custom.label"]}
+- extendedWaitUntil:
+    visible: ${output.t["paymentTip.continue"]}
+    timeout: 10000
+- runFlow:
+    file: enter-amount.yaml
+    env:
+      AMOUNT: "1.1"
+- runFlow:
+    file: tap-label.yaml
+    env:
+      LABEL: ${output.t["paymentTip.continue"]}
 - runFlow:
     file: tap-label.yaml
     env:
       LABEL: ${output.t["paymentWait.method.cash"]}
-- runFlow:
-    file: fill-input.yaml
-    env:
-      LABEL: ${output.t["paymentWait.cashPaid.received"]}
-      VALUE: "7"
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - hideKeyboard
 - runFlow: mark-cash-paid.yaml
 - runFlow: read-ids.yaml

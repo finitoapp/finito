@@ -13,6 +13,7 @@ export type NativeRoutePath =
   | "/bill"
   | "/payment/tip"
   | "/payment/custom-tip"
+  | "/payment/change-tip"
   | "/payment/:paymentId"
   | "/activity"
   | "/activity/stats"
@@ -139,6 +140,8 @@ export const routeAccess = {
   // `payment_/$paymentId`; the static segments stay above the id.
   "/payment/tip": "sell",
   "/payment/custom-tip": "sell",
+  // Finito only: the tip of a payment that waits for money (payment/0049).
+  "/payment/change-tip": "sell",
   "/payment/:paymentId": "sell",
   // Like web's `_terminal/activity` routes (access/0002: history is `activity`).
   "/activity": "activity",

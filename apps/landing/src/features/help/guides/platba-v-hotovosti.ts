@@ -10,7 +10,7 @@ const enText = appTexts("en")
 /** Cash: the method, taking it, rounding, tips, EET, refunds and the drawer. */
 export const platbaVHotovosti: HelpGuide = {
   category: "payments",
-  updated: "2026-12-22",
+  updated: "2026-12-30",
   related: ["spropitne", "vraceni-penez", "statistiky"],
   content: {
     cs: {
@@ -72,7 +72,7 @@ export const platbaVHotovosti: HelpGuide = {
                   text: `Na obrazovce platby zvolte ${cs("paymentWait.method.cash")}, pokud už není vybraná.`,
                 },
                 {
-                  text: `Zkontrolujte pole ${cs("paymentWait.cashPaid.received")}. Je předvyplněné cenou zaokrouhlenou pro hotovost. Když vám zákazník nechá drobné, částku zvyšte; pod polem uvidíte, kolik z ní je spropitné.`,
+                  text: `Přijměte částku, kterou obrazovka ukazuje; pro hotovost je už zaokrouhlená. Když vám zákazník nechá drobné, klepněte pod ní na ${cs("paymentWait.tip.add")} a zadejte, kolik platí celkem.`,
                 },
                 {
                   text: `Klepněte na ${cs("paymentWait.cashPaid.action")}. Aplikace ukáže ${cs("paymentWait.paid")}.`,
@@ -82,7 +82,7 @@ export const platbaVHotovosti: HelpGuide = {
             {
               kind: "note",
               tone: "warning",
-              text: `Do pole ${cs("paymentWait.cashPaid.received")} nepište bankovku, kterou vám zákazník podal, ale kolik si necháváte. Platí-li 79 Kč pětistovkou a vy vracíte 421 Kč, nechte v poli 79. Kolik vrátit, aplikace nepočítá.`,
+              text: "Jako celkovou částku nezadávejte bankovku, kterou vám zákazník podal, ale kolik si necháváte. Platí-li 79 Kč pětistovkou a vy vracíte 421 Kč, nic neměňte. Kolik vrátit, aplikace nepočítá.",
             },
             {
               kind: "paragraph",
@@ -98,8 +98,8 @@ export const platbaVHotovosti: HelpGuide = {
               kind: "list",
               items: [
                 "Platbu v korunách aplikace zaokrouhlí na celé koruny, od 50 haléřů nahoru: 78,90 Kč na 79 Kč, 78,40 Kč na 78 Kč.",
-                "Méně než zaokrouhlenou cenu zadat nejde. Víc ano, když vám zákazník nechá drobné.",
-                "Platba v jiné měně se nezaokrouhluje, pole začíná přesnou částkou.",
+                "Obrazovka platby ukazuje zaokrouhlenou částku a pod ní přesnou.",
+                "Platba v jiné měně se nezaokrouhluje.",
                 `Platbu, která po zaokrouhlení vychází na nulu, třeba za 0,40 Kč, hotově přijmout nejde. Karta ${cs("paymentWait.method.cash")} je pak šedá a pod ní stojí: „${csText("paymentWait.cashPaid.notPayable")}“`,
               ],
             },
@@ -112,7 +112,7 @@ export const platbaVHotovosti: HelpGuide = {
             {
               kind: "list",
               items: [
-                "Pole s přijatou hotovostí je předvyplněné cenou i se spropitným, zaokrouhlenou jako celek.",
+                `Drobné, které vám zákazník nechá, zadáte jako spropitné: buď předem, když se na něj aplikace ptá, nebo na obrazovce platby tlačítkem ${cs("paymentWait.tip.add")}. S vypnutým spropitným je zapsat nejde.`,
                 "Spropitné je všechno, co zákazník dal nad cenu zboží zaokrouhlenou na koruny, i když jste předtím žádné nezvolili. Samotné zaokrouhlení spropitné není.",
                 "Spropitné v hotovosti se proto může od zvoleného lišit o drobné. Detail platby ukazuje to, které jste opravdu dostali.",
               ],
@@ -193,9 +193,9 @@ export const platbaVHotovosti: HelpGuide = {
                   answer: `Hotovost je vypnutá v ${cs("nav.settings")} › ${cs("settings.payments")} › ${cs("settings.paymentAccounts.title")}, nebo je nastavená v jiné měně, než platíte; to nastavení ukáže u řádku. Šedá karta znamená, že platba po zaokrouhlení vychází na nulu.`,
                 },
                 {
-                  question: "Proč nejde zadat méně, než je cena?",
+                  question: "Proč nejde zadat jiná přijatá hotovost?",
                   answer:
-                    "Přijatá hotovost nesmí být nižší než cena zaokrouhlená na celé koruny. Méně by byl nedoplatek. Chybějící peníze řešte se zákazníkem, nebo platbu zrušte a naúčtujte znovu.",
+                    "Aplikace počítá, že přijmete cenu zaokrouhlenou na celé koruny. Co je nad ni, je spropitné a zadává se jako spropitné. Méně by byl nedoplatek: chybějící peníze řešte se zákazníkem, nebo platbu zrušte a naúčtujte znovu.",
                 },
                 {
                   question:
@@ -205,7 +205,7 @@ export const platbaVHotovosti: HelpGuide = {
                 {
                   question: "Proč pokladna nesedí o pár korun?",
                   answer:
-                    "Nejčastěji v poli s přijatou hotovostí nebylo to, co jste si opravdu nechali. O haléře se může lišit i vratka platby kartou nebo převodem vydaná z pokladny, protože se zaokrouhluje na celé koruny.",
+                    "Nejčastěji vám zákazník nechal drobné a nikdo je nezadal jako spropitné. O haléře se může lišit i vratka platby kartou nebo převodem vydaná z pokladny, protože se zaokrouhluje na celé koruny.",
                 },
               ],
             },
@@ -272,7 +272,7 @@ export const platbaVHotovosti: HelpGuide = {
                   text: `Na obrazovke platby zvoľte ${sk("paymentWait.method.cash")}, ak už nie je vybraná.`,
                 },
                 {
-                  text: `Skontrolujte pole ${sk("paymentWait.cashPaid.received")}. Je predvyplnené cenou zaokrúhlenou pre hotovosť. Keď vám zákazník nechá drobné, sumu zvýšte; pod poľom uvidíte, koľko z nej je prepitné.`,
+                  text: `Prijmite sumu, ktorú obrazovka ukazuje; pre hotovosť je už zaokrúhlená. Keď vám zákazník nechá drobné, ťuknite pod ňou na ${sk("paymentWait.tip.add")} a zadajte, koľko platí celkom.`,
                 },
                 {
                   text: `Ťuknite na ${sk("paymentWait.cashPaid.action")}. Aplikácia ukáže ${sk("paymentWait.paid")}.`,
@@ -282,7 +282,7 @@ export const platbaVHotovosti: HelpGuide = {
             {
               kind: "note",
               tone: "warning",
-              text: `Do poľa ${sk("paymentWait.cashPaid.received")} nepíšte bankovku, ktorú vám zákazník podal, ale koľko si necháte. Ak platí 79 Kč päťstovkou a vy vraciate 421 Kč, nechajte v poli 79. Koľko vrátiť, aplikácia nepočíta.`,
+              text: "Ako celkovú sumu nezadávajte bankovku, ktorú vám zákazník podal, ale koľko si necháte. Ak platí 79 Kč päťstovkou a vy vraciate 421 Kč, nič nemeňte. Koľko vrátiť, aplikácia nepočíta.",
             },
             {
               kind: "paragraph",
@@ -298,8 +298,8 @@ export const platbaVHotovosti: HelpGuide = {
               kind: "list",
               items: [
                 "Platbu v českých korunách aplikácia zaokrúhli na celé koruny, od 50 halierov nahor: 78,90 Kč na 79 Kč, 78,40 Kč na 78 Kč.",
-                "Menej než zaokrúhlenú cenu zadať nejde. Viac áno, keď vám zákazník nechá drobné.",
-                "Platba v eurách alebo inej mene sa nezaokrúhľuje, pole začína presnou sumou.",
+                "Obrazovka platby ukazuje zaokrúhlenú sumu a pod ňou presnú.",
+                "Platba v eurách alebo inej mene sa nezaokrúhľuje.",
                 `Platbu, ktorá po zaokrúhlení vychádza na nulu, napríklad za 0,40 Kč, v hotovosti prijať nejde. Karta ${sk("paymentWait.method.cash")} je potom sivá a pod ňou stojí: „${skText("paymentWait.cashPaid.notPayable")}“`,
               ],
             },
@@ -312,7 +312,7 @@ export const platbaVHotovosti: HelpGuide = {
             {
               kind: "list",
               items: [
-                "Pole s prijatou hotovosťou je predvyplnené cenou aj s prepitným, zaokrúhlenou ako celok.",
+                `Drobné, ktoré vám zákazník nechá, zadáte ako prepitné: buď vopred, keď sa naň aplikácia pýta, alebo na obrazovke platby tlačidlom ${sk("paymentWait.tip.add")}. S vypnutým prepitným ich zapísať nejde.`,
                 "Prepitné je všetko, čo zákazník dal nad cenu tovaru zaokrúhlenú na koruny, aj keď ste predtým žiadne nezvolili. Samotné zaokrúhlenie prepitné nie je.",
                 "Prepitné v hotovosti sa preto môže od zvoleného líšiť o drobné. Detail platby ukazuje to, ktoré ste naozaj dostali.",
               ],
@@ -393,9 +393,9 @@ export const platbaVHotovosti: HelpGuide = {
                   answer: `Hotovosť je vypnutá v ${sk("nav.settings")} › ${sk("settings.payments")} › ${sk("settings.paymentAccounts.title")}, alebo je nastavená v inej mene, než platíte; to nastavenie ukáže pri riadku. Sivá karta znamená, že platba po zaokrúhlení vychádza na nulu.`,
                 },
                 {
-                  question: "Prečo nejde zadať menej, než je cena?",
+                  question: "Prečo nejde zadať iná prijatá hotovosť?",
                   answer:
-                    "Prijatá hotovosť nesmie byť nižšia než cena zaokrúhlená na celé koruny. Menej by bol nedoplatok. Chýbajúce peniaze riešte so zákazníkom, alebo platbu zrušte a naúčtujte znova.",
+                    "Aplikácia počíta, že prijmete cenu zaokrúhlenú na celé koruny. Čo je nad ňu, je prepitné a zadáva sa ako prepitné. Menej by bol nedoplatok: chýbajúce peniaze riešte so zákazníkom, alebo platbu zrušte a naúčtujte znova.",
                 },
                 {
                   question:
@@ -405,7 +405,7 @@ export const platbaVHotovosti: HelpGuide = {
                 {
                   question: "Prečo pokladnica nesedí o pár korún?",
                   answer:
-                    "Najčastejšie v poli s prijatou hotovosťou nebolo to, čo ste si naozaj nechali. O haliere sa môže líšiť aj vrátenie platby kartou alebo prevodom vydané z pokladnice, pretože sa zaokrúhľuje na celé koruny.",
+                    "Najčastejšie vám zákazník nechal drobné a nikto ich nezadal ako prepitné. O haliere sa môže líšiť aj vrátenie platby kartou alebo prevodom vydané z pokladnice, pretože sa zaokrúhľuje na celé koruny.",
                 },
               ],
             },
@@ -472,7 +472,7 @@ export const platbaVHotovosti: HelpGuide = {
                   text: `On the payment screen choose ${en("paymentWait.method.cash")}, if it is not chosen already.`,
                 },
                 {
-                  text: `Check the ${en("paymentWait.cashPaid.received")} field. It starts at the price rounded for cash. When the customer leaves the change, raise the amount; below the field you see how much of it is the tip.`,
+                  text: `Take the amount on the screen; it is already rounded for cash. When the customer leaves the change, tap ${en("paymentWait.tip.add")} below it and type what they pay in total.`,
                 },
                 {
                   text: `Tap ${en("paymentWait.cashPaid.action")}. The app shows ${en("paymentWait.paid")}.`,
@@ -482,7 +482,7 @@ export const platbaVHotovosti: HelpGuide = {
             {
               kind: "note",
               tone: "warning",
-              text: `In ${en("paymentWait.cashPaid.received")}, enter what you keep, not the note the customer handed you. If they pay 79 Kč with a 500 note and you give back 421 Kč, leave 79 in the field. The app does not work out the change.`,
+              text: "For the total, type what you keep, not the note the customer handed you. If they pay 79 Kč with a 500 note and you give back 421 Kč, change nothing. The app does not work out the change.",
             },
             {
               kind: "paragraph",
@@ -498,8 +498,8 @@ export const platbaVHotovosti: HelpGuide = {
               kind: "list",
               items: [
                 "The app rounds a payment in Czech crowns to whole crowns, 50 haléř and up rounding up: 78.90 Kč to 79 Kč, 78.40 Kč to 78 Kč.",
-                "You cannot enter less than the rounded price. You can enter more, when the customer leaves the change.",
-                "A payment in any other currency is not rounded: the field starts at the exact amount.",
+                "The payment screen shows the rounded amount, with the exact one below it.",
+                "A payment in any other currency is not rounded.",
                 `A payment that rounds to nothing, such as 0.40 Kč, cannot be taken in cash. The ${en("paymentWait.method.cash")} tab is then greyed out, with this below it: “${enText("paymentWait.cashPaid.notPayable")}”`,
               ],
             },
@@ -512,7 +512,7 @@ export const platbaVHotovosti: HelpGuide = {
             {
               kind: "list",
               items: [
-                "The cash received field starts at the price with the tip, rounded as a whole.",
+                `Change the customer leaves you is entered as a tip: before the payment, when the app asks about one, or on the payment screen with ${en("paymentWait.tip.add")}. With tips off it cannot be recorded.`,
                 "Everything the customer gave above the price of the goods, rounded to crowns, is the tip, even if you chose none before. The rounding itself is not a tip.",
                 "A cash tip can therefore differ from the one chosen by small change. The payment's detail shows the tip you actually received.",
               ],
@@ -593,9 +593,9 @@ export const platbaVHotovosti: HelpGuide = {
                   answer: `Cash is off in ${en("nav.settings")} › ${en("settings.payments")} › ${en("settings.paymentAccounts.title")}, or it is set up in another currency than the payment; the settings say so next to the row. A greyed-out tab means the payment rounds to nothing.`,
                 },
                 {
-                  question: "Why can't I enter less than the price?",
+                  question: "Why can't I enter a different cash amount?",
                   answer:
-                    "The cash received cannot be below the price rounded to whole crowns. Anything less would be an underpayment. Settle the missing money with the customer, or cancel the payment and charge again.",
+                    "The app takes it that you receive the price rounded to whole crowns. Anything above it is a tip and is entered as one. Anything less would be an underpayment: settle the missing money with the customer, or cancel the payment and charge again.",
                 },
                 {
                   question:
@@ -605,7 +605,7 @@ export const platbaVHotovosti: HelpGuide = {
                 {
                   question: "Why is the drawer a few crowns off?",
                   answer:
-                    "Most often the cash received field did not hold what you really kept. A card or transfer payment refunded from the drawer can also differ by a few haléře, as cash refunds round to whole crowns.",
+                    "Most often a customer left the change and nobody entered it as a tip. A card or transfer payment refunded from the drawer can also differ by a few haléře, as cash refunds round to whole crowns.",
                 },
               ],
             },

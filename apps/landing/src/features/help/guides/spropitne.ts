@@ -10,7 +10,7 @@ const enText = appTexts("en")
 /** Tips: the settings, the tip step, payment methods, reports and EET. */
 export const spropitne: HelpGuide = {
   category: "payments",
-  updated: "2026-12-22",
+  updated: "2026-12-30",
   related: ["vraceni-penez"],
   content: {
     cs: {
@@ -114,10 +114,10 @@ export const spropitne: HelpGuide = {
             {
               kind: "list",
               items: [
-                "Hotovost: pole s přijatou hotovostí je předvyplněné celou částkou. Dá-li zákazník víc, rozdíl nad cenu zaokrouhlenou na koruny je spropitné, i když žádné zvolené nebylo.",
+                "Hotovost: přijmete celou částku zaokrouhlenou na koruny. Spropitné je to, co je nad cenu zboží zaokrouhlenou na koruny.",
                 "QR platba a bitcoin: QR kód zní na celou částku i se spropitným.",
                 "Platební karta: terminál dostane cenu a spropitné zvlášť a strhne je najednou.",
-                `Spropitné u vytvořené platby už změnit nejde. Když si to zákazník rozmyslí dřív, než zaplatí, platbu zrušte tlačítkem ${cs("paymentWait.cancel")} a naúčtujte znovu.`,
+                `Rozmyslí-li si to zákazník dřív, než zaplatí, klepněte na obrazovce platby pod částkou na spropitné, nebo na ${cs("paymentWait.tip.add")}, a zadejte, kolik platí celkem. Aplikace původní platbu zruší a založí novou, takže zákazník musí naskenovat nový QR kód. Zatímco platí kartou na terminálu, spropitné změnit nejde.`,
               ],
             },
           ],
@@ -286,10 +286,10 @@ export const spropitne: HelpGuide = {
             {
               kind: "list",
               items: [
-                "Hotovosť: pole s prijatou hotovosťou je predvyplnené celou sumou. Ak dá zákazník viac, rozdiel nad cenu zaokrúhlenú na koruny je prepitné, aj keď žiadne zvolené nebolo.",
+                "Hotovosť: prijmete celú sumu zaokrúhlenú na koruny. Prepitné je to, čo je nad cenu tovaru zaokrúhlenú na koruny.",
                 "QR platba a bitcoin: QR kód znie na celú sumu aj s prepitným.",
                 "Platobná karta: terminál dostane cenu a prepitné zvlášť a strhne ich naraz.",
-                `Prepitné pri vytvorenej platbe už zmeniť nejde. Keď si to zákazník rozmyslí skôr, než zaplatí, platbu zrušte tlačidlom ${sk("paymentWait.cancel")} a naúčtujte znova.`,
+                `Ak si to zákazník rozmyslí skôr, než zaplatí, ťuknite na obrazovke platby pod sumou na prepitné, alebo na ${sk("paymentWait.tip.add")}, a zadajte, koľko platí celkom. Aplikácia pôvodnú platbu zruší a založí novú, takže zákazník musí naskenovať nový QR kód. Kým platí kartou na termináli, prepitné zmeniť nejde.`,
               ],
             },
           ],
@@ -459,10 +459,10 @@ export const spropitne: HelpGuide = {
             {
               kind: "list",
               items: [
-                "Cash: the cash received field starts at the full amount. If the customer hands over more, the difference above the price rounded to crowns is the tip, even if none was chosen.",
+                "Cash: you take the full amount rounded to crowns. The tip is what is above the price of the goods rounded to crowns.",
                 "QR payment and bitcoin: the QR code is for the full amount, tip included.",
                 "Payment card: the terminal gets the price and the tip separately and charges them together.",
-                `A payment's tip can't be changed once the payment exists. If the customer changes their mind before paying, cancel it with ${en("paymentWait.cancel")} and charge again.`,
+                `If the customer changes their mind before paying, tap the tip below the amount on the payment screen, or ${en("paymentWait.tip.add")}, and type what they pay in total. The app cancels the payment and creates a new one, so the customer has to scan the new QR code. The tip can't be changed while they are paying by card on the terminal.`,
               ],
             },
           ],

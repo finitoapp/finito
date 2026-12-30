@@ -121,6 +121,14 @@ export type PaymentAttemptOpenError = ReturnType<
   typeof createPaymentAttemptOpenError
 >
 
+/** `changePaymentTip` refused (payment/0049). */
+export type ChangePaymentTipError =
+  | PaymentNotFoundError
+  | PaymentAlreadyPaidError
+  | PaymentCanceledError
+  | PaymentAttemptOpenError
+  | CreatePaymentError
+
 export const createPaymentNotCanceledError = defineError("PaymentNotCanceled")<{
   readonly id: PaymentId
 }>()
