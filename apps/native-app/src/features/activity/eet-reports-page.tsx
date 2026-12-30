@@ -6,7 +6,10 @@ import { paymentMethodShortLabelKey } from "@payky/app-shared/activity-labels"
 import { formatDateTime, formatTime } from "@payky/app-shared/format-date"
 import { groupByDay } from "@payky/app-shared/group-by-day"
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
-import { firstInfinitePageQuery } from "@payky/app-shared/use-infinite-evolu-query"
+import {
+  defaultInfinitePageSize,
+  firstInfinitePageQuery,
+} from "@payky/app-shared/use-infinite-evolu-query"
 import { useNow } from "@payky/app-shared/use-now"
 import {
   eetReportsPageQuery,
@@ -22,7 +25,7 @@ import {
   useGlobalSearchParams,
   useLocalSearchParams,
 } from "expo-router"
-import { type ReactNode, Suspense, useDeferredValue } from "react"
+import { type ReactNode, Suspense, useDeferredValue, useState } from "react"
 import { ScrollView } from "react-native"
 import { Text, XStack, YStack } from "tamagui"
 import { FadeHeader } from "../../components/fade-header.tsx"
@@ -163,10 +166,19 @@ function EetReports() {
   // A row turns overdue 48 hours after its sale without any write.
   const now = useNow(unconfirmed.map((row) => getEetSaleOverdueAt(row.saleAt)))
   const waiting = waitingEetEntries(unconfirmed, now)
+  // The waiting ones are all read at once, for their counts, but drawn by
+  // pages as All is: a thousand of them drawn together blocked a desktop
+  // browser for 2.5 s. Another filter starts from its first page.
+  const [waitingPages, setWaitingPages] = useState({ filter, count: 1 })
+  const waitingPageCount =
+    waitingPages.filter === filter ? waitingPages.count : 1
+  const waitingLimit = waitingPageCount * defaultInfinitePageSize
   const entries =
-    filter === "all" ? eetReportEntries(page.rows, now) : waiting[filter]
-  // The waiting ones are all read at once; only All goes by pages.
-  const hasMore = filter === "all" && page.hasMore
+    filter === "all"
+      ? eetReportEntries(page.rows, now)
+      : waiting[filter].slice(0, waitingLimit)
+  const hasMore =
+    filter === "all" ? page.hasMore : waiting[filter].length > waitingLimit
   // The bill and table each row's payment paid, for its title. Deferred, so
   // the next page keeps the list on screen while its payments load.
   const paymentsQuery = paymentsOfSalesQuery(
@@ -421,7 +433,11 @@ function EetReports() {
       emptyDescription={description}
       hasMore={hasMore}
       isPending={page.isPending}
-      loadMore={page.loadMore}
+      loadMore={
+        filter === "all"
+          ? page.loadMore
+          : () => setWaitingPages({ filter, count: waitingPageCount + 1 })
+      }
     />
   )
 }
