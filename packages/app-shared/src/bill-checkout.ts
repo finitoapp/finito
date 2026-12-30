@@ -124,15 +124,11 @@ export const createPaymentErrorKeys = {
 
 /** The toast each refusal of `changePaymentTip` shows (payment/0049). */
 export const changePaymentTipErrorKeys = {
+  ...createPaymentErrorKeys,
   PaymentNotFound: "payment.create.error",
   PaymentAlreadyPaid: "paymentTip.change.error.closed",
   PaymentCanceled: "paymentTip.change.error.closed",
   PaymentAttemptOpen: "paymentTip.change.error.open",
-  BillNotFound: "payment.create.error",
-  BillStatusNotAllowed: "payment.create.error",
-  BillTotalNotPositive: "payment.create.billTotalNotPositive",
-  NoPayableMethod: "bill.noPayableMethod",
-  KeypadTileStale: "payment.create.keypadTileStale",
 } satisfies Record<ChangePaymentTipError["type"], TranslationKey>
 
 /**

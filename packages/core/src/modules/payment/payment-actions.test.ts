@@ -79,6 +79,7 @@ import { createStandaloneItemSnapshot } from "../item/item-utils.ts"
 import {
   keypadSaleLinesByPaymentIdQuery,
   paymentLinesByPaymentIdQuery,
+  paymentLinesToCopyQuery,
 } from "../payment-line/payment-line-queries.ts"
 import { paymentLinesToBillLineSummaries } from "../payment-line/payment-line-utils.ts"
 import { paymentNumberByPaymentIdQuery } from "../payment-number/payment-number-queries.ts"
@@ -157,6 +158,40 @@ const addDinner = (billId: BillId, amount: number) =>
     currency: "CZK",
     totalAmount: NonNegativeInteger(amount),
   })
+
+/** Writes a bill line past the editing lock, as a device that was offline does. */
+const addExtraLineFromAnotherDevice = (
+  { evolu, evoluOwner }: EvoluDep & EvoluOwnerDep,
+  billId: BillId
+) => {
+  const extraSnapshot = createStandaloneItemSnapshot({
+    catalogItemId: null,
+    name: NonEmptyString255("Extra"),
+    description: null,
+    currency: "CZK",
+    unitAmount: NonNegativeInteger(300),
+    taxRateId: null,
+  })
+  return runMutationWithCompletion((options) => {
+    upsertItemSnapshot(evolu, extraSnapshot, { ...options, owner: evoluOwner })
+    insertBillLineRows(
+      evolu,
+      [
+        {
+          billId,
+          deviceId: null,
+          catalogItemId: null,
+          itemId: extraSnapshot.id,
+          type: "manualAmount",
+          kind: "add",
+          quantity: PositiveNumber(1),
+          totalAmount: NonNegativeInteger(300),
+        },
+      ],
+      { ...options, owner: evoluOwner }
+    )
+  })
+}
 
 const paymentCardSwitchioByPaymentIdQuery = (id: PaymentId) =>
   createQuery((db) =>
@@ -1052,36 +1087,7 @@ describe("payment actions", () => {
     // own editing lock correctly refuses this on this device (a pending
     // payment locks the bill). Must not retroactively change the frozen
     // snapshot — that's the whole point of it.
-    const extraSnapshot = createStandaloneItemSnapshot({
-      catalogItemId: null,
-      name: NonEmptyString255("Extra"),
-      description: null,
-      currency: "CZK",
-      unitAmount: NonNegativeInteger(300),
-      taxRateId: null,
-    })
-    await runMutationWithCompletion((options) => {
-      upsertItemSnapshot(evolu, extraSnapshot, {
-        ...options,
-        owner: deps.evoluOwner,
-      })
-      insertBillLineRows(
-        evolu,
-        [
-          {
-            billId,
-            deviceId: null,
-            catalogItemId: null,
-            itemId: extraSnapshot.id,
-            type: "manualAmount",
-            kind: "add",
-            quantity: PositiveNumber(1),
-            totalAmount: NonNegativeInteger(300),
-          },
-        ],
-        { ...options, owner: deps.evoluOwner }
-      )
-    })
+    await addExtraLineFromAnotherDevice(deps, billId)
 
     const snapshotRows = await evolu.loadQuery(
       paymentLinesByPaymentIdQuery(paymentId)
@@ -1996,22 +2002,33 @@ describe("payment actions", () => {
     })
   }, 15_000)
 
+  const setUpUnpaid = async () => {
+    const testEvolu = await createEvoluTest()
+    const deps = {
+      ...evoluTestDeps(testEvolu.evolu),
+      ...testEvolu.deviceAccount,
+      ...createTestDateDep(),
+    } satisfies EvoluDep & EvoluOwnerDep & DateDep
+    const run = testCreateRun(deps)
+    return {
+      deps,
+      evolu: testEvolu.evolu,
+      run,
+      ...(await createPaymentAccounts(deps)),
+      [Symbol.asyncDispose]: async () => {
+        await run[Symbol.asyncDispose]()
+        await testEvolu[Symbol.asyncDispose]()
+      },
+    }
+  }
+
   describe("changing the tip of an unpaid payment (payment/0049)", () => {
     const setUp = async () => {
-      const testEvolu = await createEvoluTest()
-      const deps = {
-        ...evoluTestDeps(testEvolu.evolu),
-        ...testEvolu.deviceAccount,
-        ...createTestDateDep(),
-      } satisfies EvoluDep & EvoluOwnerDep & DateDep
-      const run = testCreateRun(deps)
-      const accounts = await createPaymentAccounts(deps)
+      const ctx = await setUpUnpaid()
       return {
-        evolu: testEvolu.evolu,
-        run,
-        ...accounts,
+        ...ctx,
         change: (paymentId: PaymentId, tipAmount: number) =>
-          run(
+          ctx.run(
             changePaymentTip({
               paymentId,
               tipAmount: NonNegativeInteger(tipAmount),
@@ -2019,10 +2036,6 @@ describe("payment actions", () => {
               cardTerminalLinked: false,
             })
           ),
-        [Symbol.asyncDispose]: async () => {
-          await run[Symbol.asyncDispose]()
-          await testEvolu[Symbol.asyncDispose]()
-        },
       }
     }
     const keypadPayment = {
@@ -2085,38 +2098,35 @@ describe("payment actions", () => {
 
     test("keeps the lines the bill had when it was first charged", async () => {
       await using ctx = await setUp()
-      const billId = await ctx.run.ok(
-        createBill({
-          deviceId: null,
-          displayNumber: PositiveInteger(1),
-          label: null,
-          tableId: null,
-          currency: "CZK",
+      const billId = await createDiscountedBill(ctx.deps, -300)
+      const id = await ctx.run.orThrow(
+        createPayment({
+          ...keypadPayment,
+          billId,
+          amount: NonNegativeInteger(900),
+          tipAmount: NonNegativeInteger(200),
         })
       )
-      await ctx.run.orThrow(addDinner(billId, 18_000))
-      const id = await ctx.run.orThrow(
-        createPayment({ ...keypadPayment, billId })
-      )
+      await addExtraLineFromAnotherDevice(ctx.deps, billId)
 
       const result = await ctx.change(id, 0)
       if (!result.ok) throw new Error(result.error.type)
 
       expect(await ctx.run.orThrow(loadPayment(result.value))).toMatchObject({
         billId,
-        amount: 18_000,
+        amount: 700,
         tipAmount: 0,
       })
-      const [before, after] = await Promise.all([
-        ctx.evolu.loadQuery(paymentLinesByPaymentIdQuery(id)),
-        ctx.evolu.loadQuery(paymentLinesByPaymentIdQuery(result.value)),
+      const loadLines = async (paymentId: PaymentId) =>
+        (
+          await ctx.evolu.loadQuery(paymentLinesToCopyQuery(paymentId))
+        ).toSorted((one, other) => other.totalAmount - one.totalAmount)
+      const lines = await loadLines(result.value)
+      expect(lines).toMatchObject([
+        { billId, totalAmount: 1_000, discountShare: -300 },
+        { billId, totalAmount: -300, discountShare: null },
       ])
-      expect(after).toHaveLength(1)
-      expect(after[0]).toMatchObject({
-        billId,
-        itemId: before[0]?.itemId,
-        totalAmount: 18_000,
-      })
+      expect(lines).toEqual(await loadLines(id))
     }, 15_000)
 
     test("keeps the payment when the tip stays the same", async () => {
@@ -2164,36 +2174,22 @@ describe("payment actions", () => {
 
   describe("deleting an unpaid payment (payment/0029)", () => {
     const setUp = async () => {
-      const testEvolu = await createEvoluTest()
-      const deps = {
-        ...evoluTestDeps(testEvolu.evolu),
-        ...testEvolu.deviceAccount,
-        ...createTestDateDep(),
-      } satisfies EvoluDep & EvoluOwnerDep & DateDep
-      const run = testCreateRun(deps)
-      const { cashRegisterAccountId } = await createPaymentAccounts(deps)
-      const create = (expiresAt: TimestampMs | null = null) =>
-        run.orThrow(
-          createPayment({
-            deviceId: null,
-            billId: null,
-            tableId: null,
-            amount: NonNegativeInteger(12_900),
-            currency: "CZK",
-            tipAmount: NonNegativeInteger(0),
-            canceledAt: null,
-            expiresAt,
-          })
-        )
+      const ctx = await setUpUnpaid()
       return {
-        evolu: testEvolu.evolu,
-        run,
-        cashRegisterAccountId,
-        create,
-        [Symbol.asyncDispose]: async () => {
-          await run[Symbol.asyncDispose]()
-          await testEvolu[Symbol.asyncDispose]()
-        },
+        ...ctx,
+        create: (expiresAt: TimestampMs | null = null) =>
+          ctx.run.orThrow(
+            createPayment({
+              deviceId: null,
+              billId: null,
+              tableId: null,
+              amount: NonNegativeInteger(12_900),
+              currency: "CZK",
+              tipAmount: NonNegativeInteger(0),
+              canceledAt: null,
+              expiresAt,
+            })
+          ),
       }
     }
 

@@ -34,8 +34,9 @@ screen needed it canceled and charged again. The merchant decided on
   the new tip, is created in the same batch. An unchanged tip keeps the
   payment. It asks for `sell` like the tip step, not for `discard` like
   canceling, since the sale goes on.
-- It is refused for a payment that is paid or canceled, and while money may
-  be on its way (`loadPaymentHasOpenAttempt`).
+- It is refused for a payment that is paid or canceled, and while the payment
+  records money that may be on its way: a card terminal or Qerko attempt, a
+  Cashu token being received (`loadPaymentHasOpenAttempt`).
 - The canceled payment names the one charged instead
   (`payment.replacedByPaymentId`), and the statistics' canceled payments do
   not count it.
@@ -57,8 +58,11 @@ staff's hand and they know the total.
 With tips switched off, change the customer leaves cannot be recorded: the
 sale reports the rounded charge and the drawer holds more. The old payment
 stays in Payments as canceled, its history saying why, and the new one has a
-number of its own. A payment replaced on a device running an older build is
-an ordinary canceled one to it.
+number of its own. A Bolt Card's withdrawal is recorded nowhere until it
+settles, so a tip changed in those seconds is not refused: the money is
+claimed to the canceled payment, like that of any code already scanned. A
+payment replaced on a device running an older build is an ordinary canceled
+one to it.
 
 ## Enforced by
 
@@ -71,3 +75,7 @@ an ordinary canceled one to it.
 - `packages/core/src/modules/eet/eet-actions.test.ts > createEetSale > leaves the tip out of the cash received while tips belong to employees`
 - `packages/core/src/modules/payment/payment-actions.test.ts > payment actions > cash received > stores the cash received and keeps the charge everywhere else`
 - `apps/web-app/e2e/eet.spec.ts > a cash sale is reported as the cash received`
+
+Finito's cash tab without the field and the way to the keypad and back are
+driven end to end by `apps/native-app/e2e/flows/eet/cash-received-reported.yaml`,
+which `check:decisions` cannot list.
