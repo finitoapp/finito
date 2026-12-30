@@ -318,6 +318,8 @@ export const skPayment = {
   "paymentDetail.excessCollision.title": "Zaplatené viackrát",
   "paymentDetail.repeatedTransfer.description":
     "Prevod potvrdila obsluha ručne a rovnaký prevod je aj vo výpise z banky. Ak zákazník zaplatil iba raz, potvrďte, že ide o ten istý prevod.",
+  "paymentDetail.repeatedTransfer.reportedTwice":
+    "Prevod potvrdila obsluha ručne, rovnaký je aj vo výpise z banky a v EET sú oba. Zaznamenajte vrátenie preplatku, tým sa druhý predaj v EET stornuje. Ak zákazník zaplatil iba raz, zvoľte „Mimo {appNameGen}“ a nič mu neposielajte. Potom platbu označte ako vyriešenú.",
   "paymentDetail.repeatedTransfer.merge": "Je to ten istý prevod",
   "paymentDetail.repeatedTransfer.confirm.title": "Je to ten istý prevod?",
   "paymentDetail.repeatedTransfer.confirm.description":

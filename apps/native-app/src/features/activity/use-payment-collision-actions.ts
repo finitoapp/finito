@@ -79,6 +79,7 @@ export function usePaymentCollisionActions(paymentId: PaymentId) {
     })
 
   return {
+    isRefunded,
     resolvePending,
     excessResolvePending,
     confirmPaid,

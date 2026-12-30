@@ -44,6 +44,7 @@ settings.website.unreadable: "This site needs a newer version of Finito. Update 
 settings.receiptPrinter.goojprt.confirm.description: "This changes a setting stored in the printer itself and is meant for Goojprt printers. Another printer may print nonsense or change in a way Finito cannot undo."
 paymentDetail.taxDocument.inputFromNewerApp: "This document was started in a newer version of Finito. Update the app to change it."
 paymentDetail.refunds.method.outside: "Outside Finito"
+paymentDetail.repeatedTransfer.reportedTwice: "Staff confirmed the transfer by hand, the bank lists the same one and EET has both. Record a refund of the excess: it reverses the second sale in EET. If the customer paid only once, choose “Outside Finito” and send them nothing. Then mark the payment as resolved."
 refund.dialog.method.outside: "Outside Finito, for example on the card terminal"
 paymentWait.monetaWatch.unreachable: "The bank is not answering. Finito keeps checking."
 accountTransfer.source.qr.instructions: "On the new device open Finito, choose “Transfer from another device” and scan this code."

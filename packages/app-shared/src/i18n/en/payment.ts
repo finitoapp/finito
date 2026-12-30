@@ -319,6 +319,8 @@ export const enPayment = {
   "paymentDetail.excessCollision.title": "Paid more than once",
   "paymentDetail.repeatedTransfer.description":
     "Staff confirmed the transfer by hand and the bank lists the same one. If the customer paid only once, mark it as the same transfer.",
+  "paymentDetail.repeatedTransfer.reportedTwice":
+    "Staff confirmed the transfer by hand, the bank lists the same one and EET has both. Record a refund of the excess: it reverses the second sale in EET. If the customer paid only once, choose “Outside {appName}” and send them nothing. Then mark the payment as resolved.",
   "paymentDetail.repeatedTransfer.merge": "It's the same transfer",
   "paymentDetail.repeatedTransfer.confirm.title": "Is it the same transfer?",
   "paymentDetail.repeatedTransfer.confirm.description":

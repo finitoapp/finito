@@ -327,6 +327,8 @@ export const viPayment = {
   "paymentDetail.excessCollision.title": "Trả nhiều lần",
   "paymentDetail.repeatedTransfer.description":
     "Nhân viên đã xác nhận khoản chuyển bằng tay và ngân hàng cũng ghi nhận khoản đó. Nếu khách chỉ trả một lần, hãy đánh dấu là cùng một khoản chuyển.",
+  "paymentDetail.repeatedTransfer.reportedTwice":
+    "Nhân viên đã xác nhận khoản chuyển bằng tay, ngân hàng cũng ghi nhận khoản đó và EET có cả hai. Hãy ghi nhận hoàn tiền phần thừa: giao dịch thứ hai trong EET sẽ được đảo. Nếu khách chỉ trả một lần, hãy chọn “Ngoài {appName}” và không gửi gì cho khách. Sau đó đánh dấu khoản thanh toán là đã xử lý.",
   "paymentDetail.repeatedTransfer.merge": "Là cùng một khoản chuyển",
   "paymentDetail.repeatedTransfer.confirm.title":
     "Có phải cùng một khoản chuyển?",

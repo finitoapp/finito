@@ -59,6 +59,8 @@ Staff's claim is deleted and names the transaction that replaced it
 - A transfer without the payment's symbols is not matched, so it stays
   unpaired beside the payment staff confirmed.
 - An older version of the app lists staff's replaced transaction as unpaired.
+- Staff are offered no merge of a payment EET holds two sales of
+  (payment/0048).
 - An excess refunded before the two were merged counts against the goods after
   it, with the corrective document and the EET reversal that brings. The
   confirmation dialog says so.

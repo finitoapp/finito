@@ -315,6 +315,8 @@ export const csPayment = {
   "paymentDetail.excessCollision.title": "Zaplaceno vícekrát",
   "paymentDetail.repeatedTransfer.description":
     "Převod potvrdila obsluha ručně a stejný převod je i ve výpisu z banky. Pokud zákazník zaplatil jen jednou, potvrďte, že jde o tentýž převod.",
+  "paymentDetail.repeatedTransfer.reportedTwice":
+    "Převod potvrdila obsluha ručně, stejný je i ve výpisu z banky a v EET jsou oba. Zaznamenejte vrácení přeplatku, tím se druhý prodej v EET stornuje. Pokud zákazník zaplatil jen jednou, zvolte „Mimo {appName}“ a nic mu neposílejte. Potom platbu označte jako vyřešenou.",
   "paymentDetail.repeatedTransfer.merge": "Je to tentýž převod",
   "paymentDetail.repeatedTransfer.confirm.title": "Je to tentýž převod?",
   "paymentDetail.repeatedTransfer.confirm.description":

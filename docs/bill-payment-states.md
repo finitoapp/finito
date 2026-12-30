@@ -199,7 +199,8 @@ A transfer staff confirmed by hand and the bank then lists is one transfer:
 the sync puts the bank's claim in the place of staff's
 (`replaceConfirmedTransfer`, payment/0047). Where two devices made the two
 claims without seeing each other, or an older version did, the payment stays
-over-claimed until staff say so on its detail (`mergeRepeatedTransfer`).
+over-claimed until staff say so on its detail (`mergeRepeatedTransfer`), or
+refund the excess when both devices reported it to EET (payment/0048).
 
 For the rest, [Bill payment coverage](#bill-payment-coverage) sums the
 *distinct claimed transactions*' real amounts (deduplicated by transaction
