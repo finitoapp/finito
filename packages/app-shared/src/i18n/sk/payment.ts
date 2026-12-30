@@ -484,7 +484,6 @@ export const skPayment = {
   "paymentWait.cashPaid.notPayable":
     "Túto platbu nie je možné zaplatiť v hotovosti: po zaokrúhlení pre hotovosť vychádza na nulu.",
   "paymentWait.cashPaid.prompt": "Prijmite hotovostnú platbu",
-  "paymentWait.cashPaid.received": "Prijatá hotovosť",
   "paymentWait.cashPaid.rounded": "Zaokrúhlené, presne {amount}",
   "paymentWait.cashPaid.unavailable":
     "K tejto platbe nie je pripojená pokladnica.",

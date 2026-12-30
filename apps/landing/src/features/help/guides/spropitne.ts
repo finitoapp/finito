@@ -114,8 +114,10 @@ export const spropitne: HelpGuide = {
             {
               kind: "list",
               items: [
-                "Hotovost: přijmete celou částku zaokrouhlenou na koruny. Spropitné je to, co je nad cenu zboží zaokrouhlenou na koruny.",
+                `Hotovost: nechá-li vám zákazník víc, klepněte na ${cs("paymentWait.cashReceived.action")} a zadejte, kolik si necháváte. Rozdíl nad cenu zaokrouhlenou na koruny je spropitné.`,
                 "QR platba a bitcoin: QR kód zní na celou částku i se spropitným.",
+                `Bankovní převod: pošle-li vám zákazník víc a rozdíl vám nechá, klepněte pod QR kódem na ${cs("paymentWait.ibanReceived.action")} a zadejte, kolik přišlo na účet. Rozdíl nad cenu je spropitné.`,
+                "Větší částku, hotově nebo převodem, zapíšete i s vypnutým spropitným. U spropitného nad 30 % ceny, nebo nad hranicí z nastavení, se aplikace před zápisem zeptá.",
                 "Platební karta: terminál dostane cenu a spropitné zvlášť a strhne je najednou.",
                 `Rozmyslí-li si to zákazník dřív, než zaplatí, klepněte na obrazovce platby pod částkou na spropitné, nebo na ${cs("paymentWait.tip.add")}, a zadejte, kolik platí celkem. Aplikace původní platbu zruší a založí novou, takže zákazník musí naskenovat nový QR kód. Zatímco platí kartou na terminálu, spropitné změnit nejde.`,
               ],
@@ -286,8 +288,10 @@ export const spropitne: HelpGuide = {
             {
               kind: "list",
               items: [
-                "Hotovosť: prijmete celú sumu zaokrúhlenú na koruny. Prepitné je to, čo je nad cenu tovaru zaokrúhlenú na koruny.",
+                `Hotovosť: ak vám zákazník nechá viac, ťuknite na ${sk("paymentWait.cashReceived.action")} a zadajte, koľko si nechávate. Rozdiel nad cenu zaokrúhlenú na koruny je prepitné.`,
                 "QR platba a bitcoin: QR kód znie na celú sumu aj s prepitným.",
+                `Bankový prevod: ak vám zákazník pošle viac a rozdiel vám nechá, ťuknite pod QR kódom na ${sk("paymentWait.ibanReceived.action")} a zadajte, koľko prišlo na účet. Rozdiel nad cenu je prepitné.`,
+                "Väčšiu sumu, v hotovosti alebo prevodom, zapíšete aj s vypnutým prepitným. Pri prepitnom nad 30 % ceny, alebo nad hranicou z nastavenia, sa aplikácia pred zápisom opýta.",
                 "Platobná karta: terminál dostane cenu a prepitné zvlášť a strhne ich naraz.",
                 `Ak si to zákazník rozmyslí skôr, než zaplatí, ťuknite na obrazovke platby pod sumou na prepitné, alebo na ${sk("paymentWait.tip.add")}, a zadajte, koľko platí celkom. Aplikácia pôvodnú platbu zruší a založí novú, takže zákazník musí naskenovať nový QR kód. Kým platí kartou na termináli, prepitné zmeniť nejde.`,
               ],
@@ -459,8 +463,10 @@ export const spropitne: HelpGuide = {
             {
               kind: "list",
               items: [
-                "Cash: you take the full amount rounded to crowns. The tip is what is above the price of the goods rounded to crowns.",
+                `Cash: if the customer leaves you more, tap ${en("paymentWait.cashReceived.action")} and enter how much you keep. The difference above the price rounded to crowns is the tip.`,
                 "QR payment and bitcoin: the QR code is for the full amount, tip included.",
+                `Bank transfer: if the customer sends more and leaves you the difference, tap ${en("paymentWait.ibanReceived.action")} under the QR code and enter how much arrived. The difference above the price is the tip.`,
+                "You can record a larger amount, in cash or by transfer, with tips switched off too. For a tip above 30 % of the price, or above the limit in your settings, the app asks before it records the payment.",
                 "Payment card: the terminal gets the price and the tip separately and charges them together.",
                 `If the customer changes their mind before paying, tap the tip below the amount on the payment screen, or ${en("paymentWait.tip.add")}, and type what they pay in total. The app cancels the payment and creates a new one, so the customer has to scan the new QR code. The tip can't be changed while they are paying by card on the terminal.`,
               ],

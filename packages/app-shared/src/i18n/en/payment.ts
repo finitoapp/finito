@@ -485,7 +485,6 @@ export const enPayment = {
   "paymentWait.cashPaid.notPayable":
     "Cash cannot take this payment: rounded for cash, it comes to zero.",
   "paymentWait.cashPaid.prompt": "Accept cash payment",
-  "paymentWait.cashPaid.received": "Cash received",
   "paymentWait.cashPaid.rounded": "Rounded, exactly {amount}",
   "paymentWait.cashPaid.unavailable":
     "Cash register is not attached to this payment.",

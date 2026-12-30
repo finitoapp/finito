@@ -479,7 +479,6 @@ export const csPayment = {
   "paymentWait.cashPaid.notPayable":
     "Tuto platbu nejde zaplatit hotově: po zaokrouhlení pro hotovost vychází na nulu.",
   "paymentWait.cashPaid.prompt": "Přijměte hotovostní platbu",
-  "paymentWait.cashPaid.received": "Přijatá hotovost",
   "paymentWait.cashPaid.rounded": "Zaokrouhleno, přesně {amount}",
   "paymentWait.cashPaid.unavailable": "K této platbě není připojená pokladna.",
   "paymentWait.cashReceived.action": "Přijal jsem víc hotovosti",

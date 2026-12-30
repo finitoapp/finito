@@ -7,7 +7,7 @@ const en = appLabels("en")
 /** Every movement of money, and pairing an incoming one with its payment by hand. */
 export const transakce: HelpGuide = {
   category: "reports",
-  updated: "2026-12-22",
+  updated: "2026-12-30",
   related: ["prehled-prodeju", "fio-banka", "moneta-money-bank"],
   content: {
     cs: {
@@ -64,7 +64,7 @@ export const transakce: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: "Převod se nespáruje sám, když zákazník přepíše symbol nebo částku, nebo zaplatí bez QR kódu.",
+              text: "Převod se nespáruje sám, když zákazník přepíše symbol nebo částku, nebo zaplatí bez QR kódu. Větší převod, ze kterého vám zákazník nechává spropitné, tady nepárujte a potvrďte ho u čekající platby.",
             },
             {
               kind: "steps",
@@ -114,7 +114,7 @@ export const transakce: HelpGuide = {
                 },
                 {
                   question: "Musím převod potvrdit hned u pokladny?",
-                  answer: `S připojenou bankou ne, platba na převod počká a spáruje se sama. Tlačítko ${cs("paymentWait.ibanPaid.action")} použijte, jen když banku připojenou nemáte. Jinak se převod po příchodu přičte k platbě podruhé.`,
+                  answer: `S připojenou bankou ne, platba na převod počká a spáruje se sama. Tlačítko ${cs("paymentWait.ibanPaid.action")} použijte, když banku připojenou nemáte nebo nechcete čekat, převod se započítá jednou. Poslal-li zákazník víc a rozdíl vám nechává jako spropitné, klepněte na ${cs("paymentWait.ibanReceived.action")}. Poslal-li víc omylem, potvrďte převod jako obvykle a rozdíl mu vraťte z banky.`,
                 },
                 {
                   question: "Můžu ručně spárovat i bitcoin?",
@@ -185,7 +185,7 @@ export const transakce: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: "Prevod sa nespáruje sám, keď zákazník prepíše symbol alebo sumu, alebo zaplatí bez QR kódu.",
+              text: "Prevod sa nespáruje sám, keď zákazník prepíše symbol alebo sumu, alebo zaplatí bez QR kódu. Väčší prevod, z ktorého vám zákazník necháva prepitné, tu nepárujte a potvrďte ho pri čakajúcej platbe.",
             },
             {
               kind: "steps",
@@ -235,7 +235,7 @@ export const transakce: HelpGuide = {
                 },
                 {
                   question: "Musím prevod potvrdiť hneď pri pokladnici?",
-                  answer: `S pripojenou bankou nie, platba na prevod počká a spáruje sa sama. Tlačidlo ${sk("paymentWait.ibanPaid.action")} použite, len keď banku pripojenú nemáte. Inak sa prevod po príchode pripočíta k platbe druhýkrát.`,
+                  answer: `S pripojenou bankou nie, platba na prevod počká a spáruje sa sama. Tlačidlo ${sk("paymentWait.ibanPaid.action")} použite, keď banku pripojenú nemáte alebo nechcete čakať, prevod sa započíta raz. Ak zákazník poslal viac a rozdiel vám necháva ako prepitné, ťuknite na ${sk("paymentWait.ibanReceived.action")}. Ak poslal viac omylom, potvrďte prevod ako obvykle a rozdiel mu vráťte z banky.`,
                 },
                 {
                   question: "Môžem ručne spárovať aj bitcoin?",
@@ -306,7 +306,7 @@ export const transakce: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: "A transfer isn't matched by itself when the customer changes the symbol or the amount, or pays without the QR code.",
+              text: "A transfer isn't matched by itself when the customer changes the symbol or the amount, or pays without the QR code. Don't match a larger transfer with a tip in it here, confirm it on its waiting payment.",
             },
             {
               kind: "steps",
@@ -356,7 +356,7 @@ export const transakce: HelpGuide = {
                 },
                 {
                   question: "Do I have to confirm a transfer at the till?",
-                  answer: `Not with a connected bank: the payment waits for the transfer and matches it by itself. Use ${en("paymentWait.ibanPaid.action")} only when no bank is connected. Otherwise the transfer adds to the payment a second time once it arrives.`,
+                  answer: `Not with a connected bank: the payment waits for the transfer and matches it by itself. Use ${en("paymentWait.ibanPaid.action")} when no bank is connected or you don't want to wait, the transfer counts once. If the customer sent more and leaves you the difference as a tip, tap ${en("paymentWait.ibanReceived.action")}. If they sent more by mistake, confirm the transfer as usual and return the difference from your bank.`,
                 },
                 {
                   question: "Can I match bitcoin by hand?",

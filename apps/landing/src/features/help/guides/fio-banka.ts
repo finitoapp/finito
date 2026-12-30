@@ -10,7 +10,7 @@ const enText = appTexts("en")
 /** Fio banka's API token, so transfers to a Fio account confirm their payments. */
 export const fioBanka: HelpGuide = {
   category: "payments",
-  updated: "2026-12-22",
+  updated: "2026-12-30",
   related: ["transakce", "moneta-money-bank"],
   content: {
     cs: {
@@ -95,7 +95,7 @@ export const fioBanka: HelpGuide = {
             },
             {
               kind: "paragraph",
-              text: `Při čekání na platbu ukazuje obrazovka pod ⋯ (${cs("paymentWait.ibanDetails.more")}) text ${cs("paymentWait.bankWatch.waiting")} a platba se označí jako zaplacená při nejbližší kontrole po tom, co převod Fio banka ohlásí. Kontroly běží, dokud je aplikace otevřená na některém zařízení. Každé zařízení kontroluje samo a výsledek uvidí všechna.`,
+              text: `Při čekání na platbu ukazuje obrazovka pod ${cs("paymentWait.ibanDetails.more")} text ${cs("paymentWait.bankWatch.waiting")} a platba se označí jako zaplacená při nejbližší kontrole po tom, co převod Fio banka ohlásí. Kontroly běží, dokud je aplikace otevřená na některém zařízení. Každé zařízení kontroluje samo a výsledek uvidí všechna.`,
             },
             {
               kind: "paragraph",
@@ -131,7 +131,7 @@ export const fioBanka: HelpGuide = {
               items: [
                 {
                   question: "Platby se samy nepotvrzují",
-                  answer: `Zkontrolujte, že je zapnuté ${cs("settings.fioPlugin.active.label")}, v seznamu ${cs("settings.fioPlugin.tokens.title")} je token a patří ke stejnému účtu jako bankovní převod, a že je aplikace na některém zařízení otevřená. Převod se změněným symbolem nebo částkou přiřaďte k platbě podle návodu [Transakce a párování plateb](transakce).`,
+                  answer: `Zkontrolujte, že je zapnuté ${cs("settings.fioPlugin.active.label")}, v seznamu ${cs("settings.fioPlugin.tokens.title")} je token a patří ke stejnému účtu jako bankovní převod, a že je aplikace na některém zařízení otevřená. Poslal-li zákazník víc a rozdíl vám nechává jako spropitné, potvrďte převod u platby tlačítkem ${cs("paymentWait.ibanReceived.action")}. Jiný převod se změněným symbolem nebo částkou přiřaďte k platbě podle návodu [Transakce a párování plateb](transakce).`,
                 },
                 {
                   question: `„${csText("settings.fioPlugin.notFioIbanShort")}“`,
@@ -144,7 +144,7 @@ export const fioBanka: HelpGuide = {
                 },
                 {
                   question: "Proč je platba přeplacená?",
-                  answer: `Platbu jste potvrdili ručně a pak dorazil i převod se stejnými symboly a částkou. Aplikace ho přiřadí k téže platbě, takže je zaplacená dvakrát. Rozdíl vyřešte se zákazníkem.`,
+                  answer: `Přišly dva převody, nebo jste k platbě ručně přiřadili větší. Převod, který jste potvrdili ručně, se počítá jednou, i když pak dorazí z banky se stejným symbolem a částkou. Rozdíl vyřešte se zákazníkem.`,
                 },
               ],
             },
@@ -263,7 +263,7 @@ export const fioBanka: HelpGuide = {
             },
             {
               kind: "paragraph",
-              text: `Pri čakaní na platbu ukazuje obrazovka pod ⋯ (${sk("paymentWait.ibanDetails.more")}) text ${sk("paymentWait.bankWatch.waiting")} a platba sa označí ako zaplatená pri najbližšej kontrole potom, čo prevod Fio banka ohlási. Kontroly bežia, kým je aplikácia otvorená na niektorom zariadení. Každé zariadenie kontroluje samo a výsledok uvidia všetky.`,
+              text: `Pri čakaní na platbu ukazuje obrazovka pod ${sk("paymentWait.ibanDetails.more")} text ${sk("paymentWait.bankWatch.waiting")} a platba sa označí ako zaplatená pri najbližšej kontrole potom, čo prevod Fio banka ohlási. Kontroly bežia, kým je aplikácia otvorená na niektorom zariadení. Každé zariadenie kontroluje samo a výsledok uvidia všetky.`,
             },
             {
               kind: "paragraph",
@@ -299,7 +299,7 @@ export const fioBanka: HelpGuide = {
               items: [
                 {
                   question: "Platby sa samy nepotvrdzujú",
-                  answer: `Skontrolujte, že je zapnuté ${sk("settings.fioPlugin.active.label")}, v zozname ${sk("settings.fioPlugin.tokens.title")} je token a patrí k rovnakému účtu ako bankový prevod, a že je aplikácia na niektorom zariadení otvorená. Prevod so zmeneným symbolom alebo sumou priraďte k platbe podľa návodu [Transakcie a párovanie platieb](transakce).`,
+                  answer: `Skontrolujte, že je zapnuté ${sk("settings.fioPlugin.active.label")}, v zozname ${sk("settings.fioPlugin.tokens.title")} je token a patrí k rovnakému účtu ako bankový prevod, a že je aplikácia na niektorom zariadení otvorená. Ak zákazník poslal viac a rozdiel vám necháva ako prepitné, potvrďte prevod pri platbe tlačidlom ${sk("paymentWait.ibanReceived.action")}. Iný prevod so zmeneným symbolom alebo sumou priraďte k platbe podľa návodu [Transakcie a párovanie platieb](transakce).`,
                 },
                 {
                   question: `„${skText("settings.fioPlugin.notFioIbanShort")}“`,
@@ -313,7 +313,7 @@ export const fioBanka: HelpGuide = {
                 {
                   question: "Prečo je platba preplatená?",
                   answer:
-                    "Platbu ste potvrdili ručne a potom prišiel aj prevod s rovnakými symbolmi a sumou. Aplikácia ho priradí k tej istej platbe, takže je zaplatená dvakrát. Rozdiel vyriešte so zákazníkom.",
+                    "Prišli dva prevody, alebo ste k platbe ručne priradili väčší. Prevod, ktorý ste potvrdili ručne, sa počíta raz, aj keď potom dorazí z banky s rovnakým symbolom a sumou. Rozdiel vyriešte so zákazníkom.",
                 },
               ],
             },
@@ -432,7 +432,7 @@ export const fioBanka: HelpGuide = {
             },
             {
               kind: "paragraph",
-              text: `While a payment waits, its screen shows ${en("paymentWait.bankWatch.waiting")} under ⋯ (${en("paymentWait.ibanDetails.more")}), and the payment is marked paid at the first check after Fio banka lists the transfer. The checks run while the app is open on any device. Each device checks on its own, and all of them see the result.`,
+              text: `While a payment waits, its screen shows ${en("paymentWait.bankWatch.waiting")} under ${en("paymentWait.ibanDetails.more")}, and the payment is marked paid at the first check after Fio banka lists the transfer. The checks run while the app is open on any device. Each device checks on its own, and all of them see the result.`,
             },
             {
               kind: "paragraph",
@@ -468,7 +468,7 @@ export const fioBanka: HelpGuide = {
               items: [
                 {
                   question: "Payments are not confirmed by themselves",
-                  answer: `Check that ${en("settings.fioPlugin.active.label")} is on, that ${en("settings.fioPlugin.tokens.title")} lists a token for the same account as the bank transfer, and that the app is open on some device. Match a transfer with a changed symbol or amount to its payment as [Transactions and matching payments](transakce) describes.`,
+                  answer: `Check that ${en("settings.fioPlugin.active.label")} is on, that ${en("settings.fioPlugin.tokens.title")} lists a token for the same account as the bank transfer, and that the app is open on some device. If the customer sent more and leaves you the difference as a tip, confirm the transfer on its payment with ${en("paymentWait.ibanReceived.action")}. Match any other transfer with a changed symbol or amount to its payment as [Transactions and matching payments](transakce) describes.`,
                 },
                 {
                   question: `“${enText("settings.fioPlugin.notFioIbanShort")}”`,
@@ -482,7 +482,7 @@ export const fioBanka: HelpGuide = {
                 {
                   question: "Why is a payment overpaid?",
                   answer:
-                    "You confirmed the payment by hand, and then the transfer with the same symbols and amount arrived too. The app assigns it to the same payment, so it is paid twice. Settle the difference with the customer.",
+                    "Two transfers arrived, or you matched a larger one by hand. A transfer you confirmed by hand counts once, even when the bank then lists it with the same symbol and amount. Settle the difference with the customer.",
                 },
               ],
             },

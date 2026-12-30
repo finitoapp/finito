@@ -493,7 +493,6 @@ export const viPayment = {
   "paymentWait.cashPaid.notPayable":
     "Không thể trả khoản này bằng tiền mặt: làm tròn tiền mặt thành 0.",
   "paymentWait.cashPaid.prompt": "Nhận thanh toán tiền mặt",
-  "paymentWait.cashPaid.received": "Tiền mặt đã nhận",
   "paymentWait.cashPaid.rounded": "Đã làm tròn, chính xác là {amount}",
   "paymentWait.cashPaid.unavailable":
     "Két tiền chưa được gắn với khoản thanh toán này.",
