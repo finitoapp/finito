@@ -30,7 +30,6 @@ tags: [payment-iban]
     visible: 19-2000145399/0800
     timeout: 10000
 - assertVisible: ${output.t["paymentWait.ibanDetails.variableSymbol.label"]}
-- assertVisible: ${output.t["paymentWait.cancel"]}
 # Closing the dialog hides the details again.
 - runFlow:
     file: ../../subflows/tap-label.yaml
@@ -39,6 +38,11 @@ tags: [payment-iban]
 - extendedWaitUntil:
     notVisible: 19-2000145399/0800
     timeout: 10000
+# Cancel is on the screen itself, as for every other method.
+- runFlow:
+    file: ../../subflows/assert-label.yaml
+    env:
+      LABEL: ${output.t["paymentWait.cancel"]}
 # Manual confirmation.
 - scrollUntilVisible:
     element: ${output.t["paymentWait.ibanPaid.action"]}

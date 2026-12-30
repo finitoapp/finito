@@ -1,0 +1,54 @@
+appId: ${APP_ID}
+tags: [payment-tip]
+---
+- runFlow:
+    file: ../../subflows/seed-onboarding.yaml
+    env:
+      QUERY: fiatCurrency=CZK
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: settings/tips
+      TEXT: ${output.t["settings.tips.title"]}
+- tapOn: ${output.t["settings.tips.entry.staff.label"]}
+- extendedWaitUntil:
+    visible: ${output.t["settings.tips.staff.howItWorks"]}
+    timeout: 10000
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: ""
+      TEXT: ${output.t["home.pay"]}
+- runFlow:
+    file: ../../subflows/enter-amount.yaml
+    env:
+      AMOUNT: "750"
+- tapOn: ${output.t["home.pay"]}
+- extendedWaitUntil:
+    visible: ${output.t["paymentTip.staff.title"]}
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/enter-amount.yaml
+    env:
+      AMOUNT: "1000"
+- tapOn: '${output.tv("paymentTip.staff.charge", { amount: "CZK.1,000" })}'
+- extendedWaitUntil:
+    visible: '${output.tv("paymentTip.staff.confirm.title", { amount: "CZK.1,000" })}'
+    timeout: 10000
+- assertVisible: '${output.tv("paymentTip.staff.confirm.description", { tip: "CZK.250", share: "33%" })}'
+- tapOn: ${output.t["paymentTip.staff.confirm.cancel"]}
+- extendedWaitUntil:
+    notVisible: ${output.t["paymentTip.staff.confirm.cancel"]}
+    timeout: 10000
+- assertVisible: ${output.t["paymentTip.staff.title"]}
+- tapOn: '${output.tv("paymentTip.staff.charge", { amount: "CZK.1,000" })}'
+- extendedWaitUntil:
+    visible: ${output.t["paymentTip.staff.confirm.cancel"]}
+    timeout: 10000
+- tapOn:
+    text: '${output.tv("paymentTip.staff.confirm.confirm", { amount: "CZK.1,000" })}'
+    above: ${output.t["paymentTip.staff.confirm.cancel"]}
+- extendedWaitUntil:
+    visible: ${output.t["paymentWait.cancel"]}
+    timeout: 15000
+- assertVisible: .*1,000.*

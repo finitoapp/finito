@@ -1,0 +1,20 @@
+appId: ${APP_ID}
+---
+- runFlow:
+    file: goto.yaml
+    env:
+      ROUTE: ""
+      TEXT: ${output.t["home.pay"]}
+- runFlow:
+    file: enter-amount.yaml
+    env:
+      AMOUNT: ${AMOUNT}
+- tapOn: ${output.t["home.pay"]}
+- extendedWaitUntil:
+    visible: ${output.re(output.t["paymentTip.none"])}
+    timeout: 15000
+- tapOn: ${output.re(output.t["paymentTip.none"])}
+- runFlow:
+    file: tap-label.yaml
+    env:
+      LABEL: '${({ cash: output.t["paymentWait.method.cash"], iban: output.t["paymentWait.method.iban"] })[METHOD]}'

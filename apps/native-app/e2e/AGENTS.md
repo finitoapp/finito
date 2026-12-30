@@ -88,7 +88,10 @@ assertions.
   (payment/0041); `park-cart` is tables-overview's
   `parkCart`; `merge-scenario` is bill-split's `setupMergeScenario`;
   `to-tip-step` enters 5.9 and opens the tip step; `mark-cash-paid` is
-  `markCashPaid`; `collision-bill` is `startCollisionBill` (a $5 bill
+  `markCashPaid`; `open-payment` (`AMOUNT`, `METHOD`: `cash` or `iban`) takes
+  the amount from the keypad with no tip to that method, and `received-more`
+  (`METHOD`, `VALUE`) opens its dialog of a larger amount and types into it;
+  `collision-bill` is `startCollisionBill` (a $5 bill
   canceled behind its pending cash payment, which is then confirmed); `inject-scan` (`CODE`) is `injectScanCode`, the camera
   decoding a code: it opens the newest unfinished bill (a new cart when none
   has a row yet) with the code, as the home screen's hardware scan does, so

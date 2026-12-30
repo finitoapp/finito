@@ -1,0 +1,80 @@
+# web payment-iban.spec.ts: "pay with IBAN: a larger transfer is confirmed with
+# its extra as the tip" (payment/0050). Money matches "CZK.50": Intl puts a
+# no-break space after the code.
+appId: ${APP_ID}
+tags: [payment-iban]
+---
+- runFlow:
+    file: ../../subflows/seed-onboarding.yaml
+    env:
+      QUERY: fiatCurrency=CZK
+- runFlow:
+    file: ../../subflows/enter-amount.yaml
+    env:
+      AMOUNT: "750"
+- tapOn: ${output.t["home.pay"]}
+- extendedWaitUntil:
+    visible: ${output.re(output.t["paymentTip.none"])}
+    timeout: 15000
+- tapOn: ${output.re(output.t["paymentTip.none"])}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["paymentWait.method.iban"]}
+- runFlow:
+    file: ../../subflows/scroll-to-label.yaml
+    env:
+      LABEL: ${output.t["paymentWait.ibanReceived.action"]}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["paymentWait.ibanReceived.action"]}
+# Less than the charge is refused.
+- runFlow:
+    file: ../../subflows/fill-input.yaml
+    env:
+      LABEL: ${output.t["paymentWait.ibanReceived.amount"]}
+      VALUE: "700"
+- assertVisible: '${output.tv("paymentWait.received.tooLow", { amount: "CZK.750" })}'
+# A slip of a zero is asked about, and comes back to the amount.
+- runFlow:
+    file: ../../subflows/fill-input.yaml
+    env:
+      LABEL: ${output.t["paymentWait.ibanReceived.amount"]}
+      VALUE: "8000"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- tapOn: ${output.t["paymentWait.ibanReceived.confirm"]}
+- extendedWaitUntil:
+    visible: ${output.t["paymentTip.staff.confirm.cancel"]}
+    timeout: 10000
+- tapOn: ${output.t["paymentTip.staff.confirm.cancel"]}
+- runFlow:
+    file: ../../subflows/fill-input.yaml
+    env:
+      LABEL: ${output.t["paymentWait.ibanReceived.amount"]}
+      VALUE: "800"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- assertVisible: ${output.t["paymentDetail.tipAmount"]}
+- assertVisible: CZK.50
+- tapOn: ${output.t["paymentWait.ibanReceived.confirm"]}
+- extendedWaitUntil:
+    visible:
+      id: payment-paid-panel
+    timeout: 15000
+- runFlow: ../../subflows/read-ids.yaml
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: activity/${output.paymentId}
+      TEXT: '${output.tv("paymentDetail.number", { number: "(\\d{6}-)?([A-Z]+-)?\\d+" })}'
+- assertVisible: .*CZK.800.*
+- assertVisible: '.*${output.tv("paymentDetail.hero.tipIncluded", { amount: "CZK.50" })}'
+- assertNotVisible: ${output.t["paymentDetail.bill.coverage.overpaid.title"]}

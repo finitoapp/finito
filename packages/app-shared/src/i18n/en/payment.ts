@@ -481,14 +481,11 @@ export const enPayment = {
     "Confirming card payments by hand is turned off.",
   "paymentWait.cardManual.error.canceled": "The payment was canceled.",
   "paymentWait.cashPaid.action": "I received the cash",
-  "paymentWait.cashPaid.tip": "Of which tip: {amount}",
   "paymentWait.cashPaid.error": "Could not mark the payment as paid.",
   "paymentWait.cashPaid.notPayable":
     "Cash cannot take this payment: rounded for cash, it comes to zero.",
-  "paymentWait.cashPaid.pending": "Marking paid...",
   "paymentWait.cashPaid.prompt": "Accept cash payment",
   "paymentWait.cashPaid.received": "Cash received",
-  "paymentWait.cashPaid.receivedTooLow": "Enter at least {amount}.",
   "paymentWait.cashPaid.rounded": "Rounded, exactly {amount}",
   "paymentWait.cashPaid.unavailable":
     "Cash register is not attached to this payment.",
@@ -527,7 +524,6 @@ export const enPayment = {
   "paymentWait.ibanReceived.confirm": "Confirm transfer",
   "paymentWait.received.pending": "Confirming...",
   "paymentWait.received.tooLow": "Enter at least {amount}.",
-  "paymentWait.ibanPaid.pending": "Confirming...",
   "paymentWait.invalidId": "Invalid payment id.",
   "paymentWait.method.cashu": "Cashu",
   "paymentWait.method.qerkoPayment": "Qerko",

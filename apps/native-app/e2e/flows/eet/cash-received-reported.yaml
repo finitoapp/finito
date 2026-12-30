@@ -1,7 +1,7 @@
-# web eet.spec.ts: "a cash sale is reported as the cash received". Finito has no
-# field for it: the change left is a tip, changed on its own screen
-# (payment/0049). Money matches "CZK.80": Intl puts a no-break space after the
-# code.
+# web eet.spec.ts: "a cash sale is reported as the cash received". The change
+# left is a tip, typed behind the second button (design/0023) or changed on its
+# own screen (payment/0049). Money matches "CZK.80": Intl puts a no-break space
+# after the code.
 appId: ${APP_ID}
 tags: [eet]
 ---
@@ -23,7 +23,47 @@ tags: [eet]
     file: ../../subflows/eet-mock.yaml
     env:
       PATH: /__mock/eet/expect?amounts=79.00
-# 78.90 with the change left is reported as 80.00.
+# 78.90 with the change left is reported as 80.00, typed behind the second
+# button.
+- runFlow:
+    file: ../../subflows/open-payment.yaml
+    env:
+      AMOUNT: "78.9"
+      METHOD: cash
+- runFlow:
+    file: ../../subflows/received-more.yaml
+    env:
+      METHOD: cash
+      VALUE: "77"
+- assertVisible: '${output.tv("paymentWait.received.tooLow", { amount: "CZK.79" })}'
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          text: ${output.t["paymentWait.cashReceived.confirm"]}
+          enabled: false
+- runFlow:
+    file: ../../subflows/fill-input.yaml
+    env:
+      LABEL: ${output.t["paymentWait.cashReceived.amount"]}
+      VALUE: "80"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- assertVisible: CZK.1
+- tapOn: ${output.t["paymentWait.cashReceived.confirm"]}
+- extendedWaitUntil:
+    visible:
+      id: payment-paid-panel
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/eet-mock.yaml
+    env:
+      PATH: /__mock/eet/expect?amounts=79.00,80.00
+# The same as a tip changed before the money comes.
 - runFlow:
     file: ../../subflows/goto.yaml
     env:
@@ -79,7 +119,7 @@ tags: [eet]
 - runFlow:
     file: ../../subflows/eet-mock.yaml
     env:
-      PATH: /__mock/eet/expect?amounts=79.00,80.00
+      PATH: /__mock/eet/expect?amounts=79.00,80.00,80.00
 - runFlow: ../../subflows/read-ids.yaml
 - runFlow:
     file: ../../subflows/goto.yaml

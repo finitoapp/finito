@@ -27,6 +27,10 @@ mockups.
 - The bank QR gives way when the display is still too low: it takes the
   height left, down to 240 dp, and only then does the screen scroll.
 
+Narrowed by design/0023: "⋯" is gone. The cancel is the third button at the
+bottom, the details open from "More information" under the QR, and the QR gives
+way down to 200 dp.
+
 ## Alternatives considered
 
 - **The title and the waiting line alone**: still 24 dp too high.
@@ -37,8 +41,8 @@ mockups.
 
 ## Consequences
 
-Staff see that the app waits for the bank only after opening "⋯". The other
-methods' QR codes keep the full width.
+Staff see that the app waits for the bank only after opening "More information"
+(design/0023). The other methods' QR codes keep the full width.
 
 ## Enforced by
 

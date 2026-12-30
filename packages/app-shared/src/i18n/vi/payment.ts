@@ -489,14 +489,11 @@ export const viPayment = {
     "Xác nhận thủ công thanh toán thẻ đang tắt.",
   "paymentWait.cardManual.error.canceled": "Thanh toán đã bị hủy.",
   "paymentWait.cashPaid.action": "Tôi đã nhận tiền mặt",
-  "paymentWait.cashPaid.tip": "Trong đó tiền tip: {amount}",
   "paymentWait.cashPaid.error": "Không đánh dấu được là đã trả.",
   "paymentWait.cashPaid.notPayable":
     "Không thể trả khoản này bằng tiền mặt: làm tròn tiền mặt thành 0.",
-  "paymentWait.cashPaid.pending": "Đang đánh dấu đã trả...",
   "paymentWait.cashPaid.prompt": "Nhận thanh toán tiền mặt",
   "paymentWait.cashPaid.received": "Tiền mặt đã nhận",
-  "paymentWait.cashPaid.receivedTooLow": "Nhập ít nhất {amount}.",
   "paymentWait.cashPaid.rounded": "Đã làm tròn, chính xác là {amount}",
   "paymentWait.cashPaid.unavailable":
     "Két tiền chưa được gắn với khoản thanh toán này.",
@@ -535,7 +532,6 @@ export const viPayment = {
   "paymentWait.ibanReceived.confirm": "Xác nhận chuyển khoản",
   "paymentWait.received.pending": "Đang xác nhận...",
   "paymentWait.received.tooLow": "Nhập ít nhất {amount}.",
-  "paymentWait.ibanPaid.pending": "Đang xác nhận...",
   "paymentWait.invalidId": "Mã thanh toán không hợp lệ.",
   "paymentWait.method.cashu": "Cashu",
   "paymentWait.method.qerkoPayment": "Qerko",

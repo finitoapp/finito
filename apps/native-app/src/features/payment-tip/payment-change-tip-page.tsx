@@ -80,7 +80,7 @@ function PaymentChangeTip({
   if (settings === undefined) return null
   // Tips switched off: nothing to change, as in the tip step.
   if (settings.tipsEnabled !== sqliteTrue) return <Redirect href="/" />
-  const { roundUpEnabled, confirmAbovePercent } = readTipEntrySettings(settings)
+  const { roundUpEnabled } = readTipEntrySettings(settings)
 
   const change = (tipAmount: NonNegativeInteger) =>
     runToast(async (run) => {
@@ -114,7 +114,6 @@ function PaymentChangeTip({
           amount={calculatePaymentBaseAmount(payment)}
           currency={payment.currency}
           roundUpEnabled={roundUpEnabled}
-          confirmAbovePercent={confirmAbovePercent}
           current={payment}
           onCharge={({ tipAmount }) => change(tipAmount)}
         />

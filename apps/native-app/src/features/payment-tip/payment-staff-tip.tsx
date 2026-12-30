@@ -1,8 +1,5 @@
-import { numberFormat } from "@payky/app-shared/number-format"
 import {
   calculatePaymentAmounts,
-  calculateTipPercentage,
-  isTipAboveConfirmLimit,
   suggestRoundedTotals,
 } from "@payky/core/modules/payment/payment-tip-utils"
 import { minorUnitsToDecimalString } from "@payky/core/modules/shared/money"
@@ -17,7 +14,6 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "../../components/ui/toggle-group.tsx"
-import { useConfirm } from "../../hooks/use-confirm.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
 import { fontSize, fontWeight } from "../../theme/tokens.ts"
@@ -26,6 +22,10 @@ import {
   type KeypadSubmit,
   readKeypadAmount,
 } from "../shared/amount-keypad.tsx"
+import {
+  useConfirmLargeTip,
+  useFormatShare,
+} from "../shared/use-confirm-large-tip.ts"
 
 interface StaffTipProps {
   /** The order, without the tip. */
@@ -43,23 +43,11 @@ const useFormatMinor = (currency: FiatCurrency) => {
     formatMoney({ value: NonNegativeInteger(value), currency }, locale)
 }
 
-/** A tip's share of the order, as "11 %", in whole percent. */
-const useFormatShare = () => {
-  const { t } = useTranslation()
-  const locale = useLocale()
-  return (amount: NonNegativeInteger, tipAmount: NonNegativeInteger) =>
-    t("settings.tips.percentages.value", {
-      value: numberFormat(locale, { maximumFractionDigits: 0 }).format(
-        calculateTipPercentage({ amount, tipAmount }) ?? 0
-      ),
-    })
-}
-
 /**
  * The tip step when the staff type the tip (payment/0036): the keypad
  * stands at the order, the staff type the total the customer says they
  * pay, or tap a rounded one, and what is above the order is the tip. A total
- * below the order is refused, and a tip above `confirmAbovePercent` of the
+ * below the order is refused, and a tip above `tipConfirmAbovePercent` of the
  * order is confirmed before it is charged, which catches a typed zero too
  * many. The total lives in an atom of this screen's own, as the custom tip's
  * does. Changing the tip of a payment that already waits (payment/0049)
@@ -69,12 +57,10 @@ export function PaymentStaffTipForm({
   amount,
   currency,
   roundUpEnabled,
-  confirmAbovePercent,
   current,
   onCharge,
 }: StaffTipProps & {
   readonly roundUpEnabled: boolean
-  readonly confirmAbovePercent: number
   /** What the payment whose tip changes stands at, its tip included. */
   readonly current?: PaymentAmounts
   /** Resolves `true` once it left the screen, as `AmountKeypad`'s submit. */
@@ -82,8 +68,7 @@ export function PaymentStaffTipForm({
 }) {
   const { t } = useTranslation()
   const formatMinor = useFormatMinor(currency)
-  const formatShare = useFormatShare()
-  const confirm = useConfirm()
+  const confirmLargeTip = useConfirmLargeTip()
   const [totalInputAtom] = useState(() => atom(""))
 
   const describeSubmit = (total: NonNegativeInteger): KeypadSubmit => {
@@ -107,28 +92,18 @@ export function PaymentStaffTipForm({
     // A physical keyboard's Enter submits whatever is typed.
     if (total < amount) return false
     const tipAmount = NonNegativeInteger(total - amount)
-    if (
-      isTipAboveConfirmLimit({
-        amount,
-        tipAmount,
-        percent: confirmAbovePercent,
-      })
-    ) {
-      const confirmed = await confirm({
-        title: t("paymentTip.staff.confirm.title", {
-          amount: formatMinor(total),
-        }),
-        description: t("paymentTip.staff.confirm.description", {
-          tip: formatMinor(tipAmount),
-          share: formatShare(amount, tipAmount),
-        }),
-        confirmLabel: t("paymentTip.staff.confirm.confirm", {
-          amount: formatMinor(total),
-        }),
-        cancelLabel: t("paymentTip.staff.confirm.cancel"),
-      })
-      if (!confirmed) return false
-    }
+    const confirmed = await confirmLargeTip({
+      goodsAmount: amount,
+      tipAmount,
+      currency,
+      title: t("paymentTip.staff.confirm.title", {
+        amount: formatMinor(total),
+      }),
+      confirmLabel: t("paymentTip.staff.confirm.confirm", {
+        amount: formatMinor(total),
+      }),
+    })
+    if (!confirmed) return false
     return await onCharge(calculatePaymentAmounts({ amount, tipAmount }))
   }
 

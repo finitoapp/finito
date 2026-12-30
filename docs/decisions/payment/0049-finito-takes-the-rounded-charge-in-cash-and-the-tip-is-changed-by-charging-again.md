@@ -44,7 +44,9 @@ screen needed it canceled and charged again. The merchant decided on
   (`payment.replacedByPaymentId`), and the statistics' canceled payments do
   not count it.
 
-Payky, which is no longer released, keeps its field.
+Narrowed by design/0023: cash that was left once it came is typed behind a
+second button, in Payky too, which has no field any more. With tips off it is
+recorded there as well.
 
 ## Alternatives considered
 
@@ -58,9 +60,8 @@ staff's hand and they know the total.
 
 ## Consequences
 
-With tips switched off, change the customer leaves cannot be recorded: the
-sale reports the rounded charge and the drawer holds more. The old payment
-stays in Payments as canceled, its history saying why, and the new one has a
+With tips switched off, change the customer leaves is recorded behind the
+second button (design/0023). The old payment stays in Payments as canceled, its history saying why, and the new one has a
 number of its own. A Bolt Card's withdrawal is recorded nowhere until it
 settles, so a tip changed in those seconds is not refused: the money is
 claimed to the canceled payment, like that of any code already scanned. A

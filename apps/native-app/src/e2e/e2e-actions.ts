@@ -568,6 +568,21 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
     return undefined
   },
 
+  expirePayment: async (run, params) => {
+    const oneSecondAgo = run.deps.date.now().getTime() - 1000
+    await runMutationWithCompletion((options) =>
+      run.deps.evolu.update(
+        "payment",
+        {
+          id: PaymentId.parse(params.paymentId),
+          expiresAt: TimestampMsSchema.decode(oneSecondAgo),
+        },
+        { ...options, owner: run.deps.evoluOwner }
+      )
+    )
+    return undefined
+  },
+
   claimTransferByHand: async (run, params, { deviceId }) => {
     await claimTransferByHand(run, {
       paymentId: PaymentId.parse(params.paymentId),

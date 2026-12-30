@@ -480,14 +480,11 @@ export const skPayment = {
     "Ručné potvrdenie platby platobnou kartou je vypnuté.",
   "paymentWait.cardManual.error.canceled": "Platba bola zrušená.",
   "paymentWait.cashPaid.action": "Prijal som hotovosť",
-  "paymentWait.cashPaid.tip": "Z toho prepitné: {amount}",
   "paymentWait.cashPaid.error": "Platbu sa nepodarilo označiť ako zaplatenú.",
   "paymentWait.cashPaid.notPayable":
     "Túto platbu nie je možné zaplatiť v hotovosti: po zaokrúhlení pre hotovosť vychádza na nulu.",
-  "paymentWait.cashPaid.pending": "Označujem ako zaplatené...",
   "paymentWait.cashPaid.prompt": "Prijmite hotovostnú platbu",
   "paymentWait.cashPaid.received": "Prijatá hotovosť",
-  "paymentWait.cashPaid.receivedTooLow": "Zadajte aspoň {amount}.",
   "paymentWait.cashPaid.rounded": "Zaokrúhlené, presne {amount}",
   "paymentWait.cashPaid.unavailable":
     "K tejto platbe nie je pripojená pokladnica.",
@@ -527,7 +524,6 @@ export const skPayment = {
   "paymentWait.ibanReceived.confirm": "Potvrdiť prevod",
   "paymentWait.received.pending": "Potvrdzujem...",
   "paymentWait.received.tooLow": "Zadajte aspoň {amount}.",
-  "paymentWait.ibanPaid.pending": "Potvrdzujem...",
   "paymentWait.invalidId": "Neplatné ID platby.",
   "paymentWait.method.cashu": "Cashu",
   "paymentWait.method.qerkoPayment": "Qerko",

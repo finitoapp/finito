@@ -1041,7 +1041,7 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     native: "src/features/payment-tip/payment-change-tip-page.tsx",
     web: [],
     status: "matched",
-    note: "Finito only: changes the tip of a payment that waits for money (payment/0049); web keeps the field for the cash received.",
+    note: "Finito only: changes the tip of a payment that waits for money (payment/0049); web takes more money only once it came (design/0023).",
     allowedDifferences: {
       FadeHeader: "the screen's header",
       RouteMessage: "an invalid link or a payment that is gone",
@@ -1087,6 +1087,30 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     status: "matched",
   },
   {
+    native: "src/features/payment-wait/payment-wait-box.tsx",
+    web: ["apps/web-app/src/features/payment-wait/payment-wait-box.tsx"],
+    status: "matched",
+  },
+  {
+    native: "src/features/payment-wait/payment-wait-cash-tab.tsx",
+    web: ["apps/web-app/src/features/payment-wait/payment-wait-cash-tab.tsx"],
+    status: "matched",
+  },
+  {
+    native: "src/features/payment-wait/payment-wait-received-money.tsx",
+    web: [
+      "apps/web-app/src/features/payment-wait/payment-wait-received-money.tsx",
+    ],
+    status: "matched",
+  },
+  {
+    native: "src/features/payment-wait/payment-wait-received-more.tsx",
+    web: [
+      "apps/web-app/src/features/payment-wait/payment-wait-received-more.tsx",
+    ],
+    status: "matched",
+  },
+  {
     native: "src/features/payment-wait/payment-wait-iban-tab.tsx",
     web: [
       "apps/web-app/src/features/payment-wait/payment-wait-iban-tab.tsx",
@@ -1095,26 +1119,25 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     status: "matched",
     allowedDifferences: {
       ToggleGroup:
-        'Finito shows the bank QR in the account\'s default format only, with the variable symbol, account and recipient as plain rows and the cancel in a dialog behind "⋯"; web keeps the format switch and the inline copy rows',
+        'Finito shows the bank QR in the account\'s default format only, with the variable symbol, account and recipient as plain rows in a "More information" dialog; web keeps the format switch and the inline copy rows',
       ToggleGroupItem:
-        'Finito shows the bank QR in the account\'s default format only, with the variable symbol, account and recipient as plain rows and the cancel in a dialog behind "⋯"; web keeps the format switch and the inline copy rows',
+        'Finito shows the bank QR in the account\'s default format only, with the variable symbol, account and recipient as plain rows in a "More information" dialog; web keeps the format switch and the inline copy rows',
       Dialog:
-        'Finito shows the bank QR in the account\'s default format only, with the variable symbol, account and recipient as plain rows and the cancel in a dialog behind "⋯"; web keeps the format switch and the inline copy rows',
+        'Finito shows the bank QR in the account\'s default format only, with the variable symbol, account and recipient as plain rows in a "More information" dialog; web keeps the format switch and the inline copy rows',
       DialogContent:
-        'Finito shows the bank QR in the account\'s default format only, with the variable symbol, account and recipient as plain rows and the cancel in a dialog behind "⋯"; web keeps the format switch and the inline copy rows',
+        'Finito shows the bank QR in the account\'s default format only, with the variable symbol, account and recipient as plain rows in a "More information" dialog; web keeps the format switch and the inline copy rows',
       DialogHeader:
-        'Finito shows the bank QR in the account\'s default format only, with the variable symbol, account and recipient as plain rows and the cancel in a dialog behind "⋯"; web keeps the format switch and the inline copy rows',
+        'Finito shows the bank QR in the account\'s default format only, with the variable symbol, account and recipient as plain rows in a "More information" dialog; web keeps the format switch and the inline copy rows',
       DialogTitle:
-        'Finito shows the bank QR in the account\'s default format only, with the variable symbol, account and recipient as plain rows and the cancel in a dialog behind "⋯"; web keeps the format switch and the inline copy rows',
+        'Finito shows the bank QR in the account\'s default format only, with the variable symbol, account and recipient as plain rows in a "More information" dialog; web keeps the format switch and the inline copy rows',
       DetailRow:
-        'Finito shows the bank QR in the account\'s default format only, with the variable symbol, account and recipient as plain rows and the cancel in a dialog behind "⋯"; web keeps the format switch and the inline copy rows',
+        'Finito shows the bank QR in the account\'s default format only, with the variable symbol, account and recipient as plain rows in a "More information" dialog; web keeps the format switch and the inline copy rows',
     },
   },
   {
     native: "src/features/payment-wait/payment-wait-page.tsx",
     web: [
       "apps/web-app/src/features/payment-wait/payment-wait-page.tsx",
-      "apps/web-app/src/features/payment-wait/payment-wait-cash-tab.tsx",
       "apps/web-app/src/features/payment-wait/payment-wait-qr-request.tsx",
     ],
     status: "matched",
