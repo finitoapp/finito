@@ -5,6 +5,20 @@ import { RESTORE_WORD_COUNT, splitPhraseInput } from "./restore-words.ts"
 /** How many words the optional backup check asks for. */
 export const VERIFY_WORD_COUNT = 3
 
+/** `count` items picked without repeating a position, in a random order. */
+function pickRandom<T>(
+  items: ReadonlyArray<T>,
+  count: number,
+  random: () => number = Math.random
+): T[] {
+  const left = [...items]
+  const picked: T[] = []
+  while (picked.length < count && left.length > 0) {
+    picked.push(...left.splice(Math.floor(random() * left.length), 1))
+  }
+  return picked
+}
+
 /**
  * Picks `VERIFY_WORD_COUNT` distinct slots (zero-based, ascending) to ask
  * for. `random` is injected so tests stay deterministic.
@@ -13,12 +27,37 @@ export function pickVerifyIndexes(
   random: () => number = Math.random
 ): ReadonlyArray<number> {
   const slots = Array.from({ length: RESTORE_WORD_COUNT }, (_, index) => index)
-  const picked: number[] = []
-  while (picked.length < VERIFY_WORD_COUNT) {
-    const [slot] = slots.splice(Math.floor(random() * slots.length), 1)
-    if (slot !== undefined) picked.push(slot)
-  }
-  return picked.sort((a, b) => a - b)
+  return pickRandom(slots, VERIFY_WORD_COUNT, random).sort((a, b) => a - b)
+}
+
+/** How many words Finito's check offers for one slot. */
+export const BACKUP_QUESTION_OPTION_COUNT = 4
+
+export interface BackupQuestion {
+  /** The zero-based slot asked for. */
+  readonly slot: number
+  readonly answer: string
+  readonly options: ReadonlyArray<string>
+}
+
+/**
+ * Finito's backup check (account/0015): `VERIFY_WORD_COUNT` slots, each
+ * with its word among others of the same phrase, so that knowing which words
+ * the phrase holds is not enough. A word the phrase repeats is offered once.
+ */
+export function createBackupQuestions(
+  words: ReadonlyArray<string>
+): ReadonlyArray<BackupQuestion> {
+  return pickVerifyIndexes().flatMap((slot) => {
+    const answer = words[slot]
+    if (answer === undefined) return []
+    const others = [...new Set(words)].filter((word) => word !== answer)
+    const options = [
+      answer,
+      ...pickRandom(others, BACKUP_QUESTION_OPTION_COUNT - 1),
+    ]
+    return [{ slot, answer, options: pickRandom(options, options.length) }]
+  })
 }
 
 /**

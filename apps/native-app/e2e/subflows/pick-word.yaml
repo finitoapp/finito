@@ -1,0 +1,16 @@
+# Answers one question of the backup check: the word of output.phrase at the
+# slot its title names when MODE is "right", else another of its options.
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible: "Which word is number \\d+.*"
+    timeout: 15000
+- copyTextFrom:
+    text: "Which word is number \\d+.*"
+- evalScript: '${output.answer = output.phrase.split(" ")[Number(/\d+/.exec(maestro.copiedText)[0]) - 1]}'
+# The words behind the check are masked, so only its options are on screen.
+- evalScript: '${output.pick = MODE == "right" ? output.answer : output.phrase.split(" ").filter((word) => word != output.answer).join("|")}'
+- runFlow:
+    file: tap-label.yaml
+    env:
+      PATTERN: ${output.pick}

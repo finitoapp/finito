@@ -1,3 +1,3 @@
-import { SecuritySettingsPage } from "../../src/features/settings/security/security-settings-page.tsx"
+import { RecoveryBackupPage } from "../../src/features/settings/security/recovery-backup-page.tsx"
 
-export default SecuritySettingsPage
+export default RecoveryBackupPage

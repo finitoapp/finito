@@ -115,7 +115,7 @@ export function AccountsSettingsPage() {
         confirmLabel: t("settings.accounts.remove.backupFirst.confirm"),
         cancelLabel: t("settings.accounts.remove.confirm.cancel"),
       })
-      if (backUp && !stale()) router.push("/settings/security/backup")
+      if (backUp && !stale()) router.push("/settings/security")
       return
     }
     // Confirmed because there is no undo: the row is only soft-deleted and

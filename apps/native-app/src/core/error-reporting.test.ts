@@ -30,6 +30,18 @@ describe("native error reporting", () => {
     expect(sentry.close).not.toHaveBeenCalled()
   })
 
+  it("records no tapped element, whose label may be a secret", async () => {
+    const reporting = await load()
+    reporting.enableErrorReporting()
+    const { beforeBreadcrumb } = sentry.init.mock.calls[0]?.[0] ?? {}
+    expect(beforeBreadcrumb({ category: "ui.click", message: "acid" })).toBe(
+      null
+    )
+    expect(
+      beforeBreadcrumb({ category: "navigation", message: "/settings" })
+    ).toMatchObject({ message: "/settings" })
+  })
+
   it("captures while enabled and stops after disabling", async () => {
     const reporting = await load()
     reporting.enableErrorReporting()

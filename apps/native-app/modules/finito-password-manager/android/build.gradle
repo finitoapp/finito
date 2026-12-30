@@ -1,0 +1,23 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'fit.finito.passwordmanager'
+version = '1.0.0'
+
+android {
+  namespace "fit.finito.passwordmanager"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+
+dependencies {
+  implementation 'androidx.credentials:credentials:1.6.0'
+  // Below Android 14 the password manager is Google Play Services'.
+  implementation 'androidx.credentials:credentials-play-services-auth:1.6.0'
+  // Whether they are on the device.
+  implementation 'com.google.android.gms:play-services-basement:18.5.0'
+}

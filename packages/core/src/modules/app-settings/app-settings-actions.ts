@@ -318,8 +318,8 @@ export const setEnabledHomeModes =
   }
 
 /**
- * Records that the merchant typed back words of the recovery phrase
- * correctly (account/0007). The row is account data, so every device of the
+ * Records that the recovery phrase is backed up: a password manager saved it
+ * or its written copy passed the check (account/0015). The row is account data, so every device of the
  * account sees it. Running it again only moves the stamp forward.
  */
 export const markRecoveryPhraseVerified =

@@ -10,7 +10,7 @@ that, with nothing raising a notification yet, "the bell carries no count";
 navigation/0004 gave Finito's notifications a tab of the bar and the rail,
 while home's hamburger opens Activity. Background jobs now raise
 notifications (notification/0001), the first being the backup reminder
-(account/0009), which no longer opens anything on home. Without a sign
+(account/0015), which no longer opens anything on home. Without a sign
 somewhere the merchant looks, a notification would wait unseen on a screen
 nobody opens.
 

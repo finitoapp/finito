@@ -1732,8 +1732,6 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
     "Nếu mất cụm từ này, tài khoản và dữ liệu sẽ không bao giờ khôi phục được — kể cả bởi chúng tôi.",
   "settings.security.mnemonic.intro":
     "20 từ này là cách duy nhất để lấy lại tài khoản trên thiết bị khác hoặc sau khi mất điện thoại này. Hãy giữ trong trình quản lý mật khẩu hoặc trên giấy — không chụp màn hình hay gửi qua tin nhắn. Không ai, kể cả {appName}, khôi phục được thay bạn.",
-  "settings.security.mnemonic.nativeHint":
-    "Viết các từ ra giấy theo đúng thứ tự — đừng chụp màn hình. Sau đó kiểm tra bản sao lưu.",
   "settings.security.mnemonic.savePasswords": "Lưu vào mật khẩu",
   "settings.security.mnemonic.savePasswords.saved":
     "Đã lưu cụm từ khôi phục vào trình quản lý mật khẩu.",
@@ -2565,6 +2563,33 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "access.action.removeDevice": "Xóa thiết bị",
   "settings.backup.title": "Sao lưu",
   "settings.backup.description": "Cụm từ khôi phục của tài khoản này",
+  "settings.backup.lead":
+    "20 từ này đưa tài khoản trở lại trên điện thoại mới. Ai có chúng cũng mở được tài khoản. Nếu bạn làm mất, ngay cả chúng tôi cũng không khôi phục được.",
+  "settings.backup.show": "Hiện các từ",
+  "settings.backup.hide": "Ẩn các từ",
+  "settings.backup.save": "Lưu vào trình quản lý mật khẩu",
+  "settings.backup.save.hint": "Các từ không hiện ra khi lưu.",
+  "settings.backup.save.again": "Lưu lại vào trình quản lý mật khẩu",
+  "settings.backup.copy": "Sao chép cho trình quản lý mật khẩu",
+  "settings.backup.copy.hint":
+    "Trình duyệt không tự lưu được các từ. Hãy dán vào trình quản lý mật khẩu như một mật khẩu.",
+  "settings.backup.written": "Tôi đã viết ra",
+  "settings.backup.done": "Đã sao lưu {date}",
+  "settings.backup.missing": "Chưa có",
+  "settings.backup.noManager.title":
+    "Thiết bị này không có trình quản lý mật khẩu",
+  "settings.backup.noManager.description":
+    "Hãy viết các từ ra giấy, hoặc sao lưu tài khoản từ điện thoại đang mở tài khoản này.",
+  "settings.backup.confirmSaved.title": "Các từ đã được lưu chưa?",
+  "settings.backup.confirmSaved.description":
+    "Trình duyệt không báo lại cho ứng dụng, bạn hãy tự xác nhận.",
+  "settings.backup.confirmSaved.yes": "Rồi, đã lưu",
+  "settings.backup.confirmSaved.no": "Chưa",
+  "settings.backup.check.title": "Từ số {number} là từ nào?",
+  "settings.backup.check.step": "{step}/{total}",
+  "settings.backup.check.description": "Hãy xem bản bạn đã viết.",
+  "settings.backup.check.wrong": "Từ này không khớp. Hãy kiểm tra bản viết.",
+  "settings.backup.check.back": "Quay lại các từ",
   "settings.backends.title": "Máy chủ đồng bộ",
   "settings.backends.description": "Các máy chủ mà tài khoản này đồng bộ qua",
   "settings.accounts.add.description":

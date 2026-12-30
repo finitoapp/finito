@@ -155,6 +155,9 @@ export const skOnboarding = {
   "onboarding.restore.action": "Obnoviť účet",
   "onboarding.restore.counter": "{count}/{total} slov",
   "onboarding.restore.description": "Zadajte 20 slov z {appNameGen}",
+  "onboarding.restore.fill": "Vyplniť zo správcu hesiel",
+  "onboarding.restore.fillFailed":
+    "V správcovi hesiel sme slová nenašli. Ak v ňom sú, skopírujte ich a vložte zo schránky.",
   "onboarding.restore.paste": "Vložiť zo schránky",
   "onboarding.restore.pasteFailed":
     "Schránku sa nepodarilo prečítať. Vložte frázu priamo do prvého políčka.",

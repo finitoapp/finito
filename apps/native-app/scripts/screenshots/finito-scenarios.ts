@@ -394,7 +394,7 @@ export const scenarios: ReadonlyArray<ScreenshotScenario> = [
       await completeOnboarding(page, language)
       await page.goto("/settings/security")
       await page
-        .getByText(translate(language, "settings.security.mnemonic.title"))
+        .getByText(translate(language, "settings.backup.lead"))
         .first()
         .waitFor()
       await shoot("backup")

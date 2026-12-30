@@ -31,7 +31,7 @@ export interface NotificationRenderer {
   readonly useActions: () => ReadonlyArray<NotificationAction>
 }
 
-/** Puts the backup reminder off for a week on this device (account/0007). */
+/** Puts the backup reminder off for a week on this device (account/0015). */
 function useSnoozeBackupReminder(): () => void {
   const account = useAtomValue(accountAtom)
   const deviceEvolu = useAtomValue(deviceEvoluAtom)
@@ -57,7 +57,7 @@ export const notificationRenderers = {
     useActions: () => {
       const snooze = useSnoozeBackupReminder()
       // Back up does not snooze: the reminder stays until the backup is
-      // verified, so a backup left unfinished keeps the dot lit (account/0009).
+      // done, so a backup left unfinished keeps the dot lit (account/0015).
       return [
         {
           label: "notifications.recoveryBackup.later",
@@ -68,7 +68,7 @@ export const notificationRenderers = {
           label: "notifications.recoveryBackup.action",
           variant: "default",
           run: () => {
-            router.push("/settings/security/backup")
+            router.push("/settings/security")
           },
         },
       ]

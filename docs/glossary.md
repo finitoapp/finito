@@ -333,8 +333,9 @@ The word "account" means two unrelated things here.
   Evolu owner (`evoluOwner`), which is the dataset's sync identity.
 - **Recovery phrase** — the 20 SLIP-39 words derived from an account's master
   key (`seed` in Linky): the only way to restore the account elsewhere.
-  **Verified** means the merchant typed three random words of it back
-  (`appSettings.recoveryPhraseVerifiedAt`, `account/0009`); it is the account's
+  **Backed up** means a password manager saved it or the merchant picked three
+  random words of their written copy
+  (`appSettings.recoveryPhraseVerifiedAt`, `account/0015`); it is the account's
   own fact and syncs, unlike a device's PIN session.
 - **Linky owner** — the Evolu identity of Linky, the owner's personal wallet
   app, derived from the same master key next to Payky's own owner

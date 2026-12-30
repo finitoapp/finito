@@ -11,9 +11,11 @@ import { eetSettingsQuery } from "@payky/core/modules/eet/eet-queries"
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
 import { documentsAreOn } from "@payky/core/modules/legal-entity/legal-entity-utils"
 import type { Href } from "expo-router"
+import { useAtomValue } from "jotai"
 import { type ReactNode, Suspense } from "react"
 import { StyleSheet, View } from "react-native"
 import { Text } from "tamagui"
+import { accountAtom } from "../../atoms/account.ts"
 import { FadeHeader } from "../../components/fade-header.tsx"
 import { languageOptions } from "../../components/language-options.ts"
 import {
@@ -65,11 +67,17 @@ interface SettingRow {
   readonly href: Href
 }
 
-/** A row's current value, muted and right-aligned beside its title. */
-function SettingValue({ children }: { readonly children: string | undefined }) {
+/** A row's current value, right-aligned beside its title, muted unless it warns. */
+function SettingValue({
+  children,
+  tone = "muted-foreground",
+}: {
+  readonly children: string | undefined
+  readonly tone?: "muted-foreground" | "warning"
+}) {
   return (
     <Text
-      color="muted-foreground"
+      color={tone}
       fontSize={fontSize.sm}
       lineHeight={fontSize.sm}
       numberOfLines={1}
@@ -167,6 +175,18 @@ function ReceiptsValue() {
           : "settings.receipts.nav.off"
       )}
     </SettingValue>
+  )
+}
+
+/** Only that the account has no backup yet (account/0015); a demo account needs none. */
+function BackupValue() {
+  const { t } = useTranslation()
+  const account = useAtomValue(accountAtom)
+  const [settings] = useEvoluQuery(settingsQuery).data
+  const backedUpAt = settings?.recoveryPhraseVerifiedAt ?? null
+  if (backedUpAt !== null || account.demo !== null) return null
+  return (
+    <SettingValue tone="warning">{t("settings.backup.missing")}</SettingValue>
   )
 }
 
@@ -337,6 +357,11 @@ export function SettingsPage() {
       {
         icon: "shield-check",
         title: "settings.backup.title",
+        value: (
+          <DeferredValue>
+            <BackupValue />
+          </DeferredValue>
+        ),
         href: "/settings/security",
       },
       {

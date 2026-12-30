@@ -3062,46 +3062,43 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
-    native: "src/features/settings/security/recovery-backup-card.tsx",
-    web: [
-      "apps/web-app/src/features/settings/security/recovery-backup-card.tsx",
-    ],
-    status: "matched",
-  },
-  {
     native: "src/features/settings/security/recovery-backup-page.tsx",
     web: [
+      "apps/web-app/src/features/settings/security/security-settings-page.tsx",
+      "apps/web-app/src/features/settings/security/recovery-backup-card.tsx",
       "apps/web-app/src/features/settings/security/recovery-backup-page.tsx",
     ],
     status: "matched",
     allowedDifferences: {
-      CardFooter:
-        "each step's actions sit in the card's footer, where web stacks them inside CardContent",
-      Stepper:
-        "the card counts the three steps (intro, words, check) with the Stepper's dots; web shows no step indicator",
-      StepperNav:
-        "the card counts the three steps (intro, words, check) with the Stepper's dots; web shows no step indicator",
-      StepperItem:
-        "the card counts the three steps (intro, words, check) with the Stepper's dots; web shows no step indicator",
-      StepperIndicator:
-        "the card counts the three steps (intro, words, check) with the Stepper's dots; web shows no step indicator",
-      StepperSeparator:
-        "the card counts the three steps (intro, words, check) with the Stepper's dots; web shows no step indicator",
+      Alert:
+        "the backup is one screen in Finito (account/0015): that it is done is a success Alert on top, where web's card says it in a line",
+      AlertTitle:
+        "the backup is one screen in Finito (account/0015): that it is done is a success Alert on top, where web's card says it in a line",
+      Separator:
+        "the backup is one screen in Finito (account/0015): a rule sets the control that shows the words off the words",
     },
   },
   {
-    native: "src/features/settings/security/recovery-verify-step.tsx",
+    native: "src/features/settings/security/recovery-check-dialog.tsx",
     web: [
       "apps/web-app/src/features/settings/security/recovery-verify-step.tsx",
     ],
     status: "matched",
     allowedDifferences: {
-      CardContent:
-        "the check draws the content and footer of the backup page's card, whose header titles it; web's step is a heading and a form inside the card",
-      CardFooter:
-        "Skip and Check sit in the card's footer, as the words step's actions do; web right-aligns them under the form",
+      Dialog:
+        "the check is tapped in a dialog over the words (account/0015), where web types the words in a step of its own",
+      DialogContent:
+        "the check is tapped in a dialog over the words (account/0015), where web types the words in a step of its own",
+      DialogDescription:
+        "the check is tapped in a dialog over the words (account/0015), where web types the words in a step of its own",
+      DialogHeader:
+        "the check is tapped in a dialog over the words (account/0015), where web types the words in a step of its own",
+      DialogTitle:
+        "the check is tapped in a dialog over the words (account/0015), where web types the words in a step of its own",
       FieldError:
-        "a wrong word is the kit's FieldError under the inputs, where web shows destructive text",
+        "the check is tapped in a dialog over the words (account/0015), where web types the words in a step of its own",
+      Input:
+        "the check is tapped in a dialog over the words (account/0015), where web types the words in a step of its own",
     },
   },
   {
@@ -3112,15 +3109,8 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     status: "matched",
     allowedDifferences: {
       Input:
-        "Web shows the words in read-only inputs; native draws them as unselectable Text, so the phrase cannot be selected or copied (account/0007).",
+        "Web shows the words in read-only inputs; native draws them as unselectable Text, so the phrase cannot be selected (account/0015).",
     },
-  },
-  {
-    native: "src/features/settings/security/security-settings-page.tsx",
-    web: [
-      "apps/web-app/src/features/settings/security/security-settings-page.tsx",
-    ],
-    status: "matched",
   },
   {
     native: "src/features/settings/backends/backends-settings-page.tsx",

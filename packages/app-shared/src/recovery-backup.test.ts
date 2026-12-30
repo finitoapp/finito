@@ -1,8 +1,10 @@
 import { addDays } from "date-fns"
 import { describe, expect, test } from "vitest"
 import {
+  BACKUP_QUESTION_OPTION_COUNT,
   backupReminderSnoozedUntil,
   checkVerifyAnswers,
+  createBackupQuestions,
   pickVerifyIndexes,
   VERIFY_WORD_COUNT,
 } from "./recovery-backup.ts"
@@ -22,6 +24,27 @@ describe("pickVerifyIndexes", () => {
 
   test("follows the injected random source", () => {
     expect(pickVerifyIndexes(() => 0)).toEqual([0, 1, 2])
+  })
+})
+
+describe("createBackupQuestions", () => {
+  test("offers each slot's word once among other words of the phrase", () => {
+    // SLIP-39 repeats words now and then: slots 0-4 and 5-9 are the same.
+    const words = phrase
+      .split(" ")
+      .map((word, index, all) => (index < 5 ? (all[index + 5] ?? word) : word))
+    for (let run = 0; run < 50; run++) {
+      const questions = createBackupQuestions(words)
+      expect(new Set(questions.map(({ slot }) => slot)).size).toBe(
+        VERIFY_WORD_COUNT
+      )
+      for (const { slot, answer, options } of questions) {
+        expect(answer).toBe(words[slot])
+        expect(options).toContain(answer)
+        expect(new Set(options).size).toBe(BACKUP_QUESTION_OPTION_COUNT)
+        expect(options.every((option) => words.includes(option))).toBe(true)
+      }
+    }
   })
 })
 

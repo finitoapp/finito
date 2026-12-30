@@ -1,7 +1,6 @@
 # web recovery-backup.spec.ts: "the backup reminder waits for the first payment
 # and Later puts it off" and "verifying the backup ends the reminder" (native
-# shows no copy action; the check refuses a wrong word and accepts the right
-# ones). The reminder is a notification (account/0009): a card on the
+# taps the words of its check, account/0015). The reminder is a notification: a card on the
 # Notifications tab and a dot on home's hamburger and on the tab
 # (navigation/0005), each then named nav.notificationsUnread.
 appId: ${APP_ID}
@@ -40,42 +39,39 @@ tags: [settings]
     file: ../../subflows/assert-label.yaml
     env:
       LABEL: ${output.t["nav.notificationsUnread"]}
-# Backup only reports the status.
+# Backup keeps the words masked and offers the password manager first.
 - runFlow:
     file: ../../subflows/goto.yaml
     env:
       ROUTE: settings/security
       TEXT: ${output.t["settings.backup.title"]}
-- assertVisible: ${output.t["settings.security.verify.status.unverified"]}
-- assertNotVisible:
-    id: recovery-word-1
-- assertNotVisible: ${output.t["settings.security.mnemonic.copy"]}
+- assertNotVisible: "Backed up .*"
 - runFlow: ../../subflows/read-phrase.yaml
-- tapOn: ${output.t["settings.security.backup.continue"]}
-- assertVisible: ${output.t["settings.security.verify.title"]}
-# The check names the three slots it asks for.
-- copyTextFrom:
-    text: "Type the words \\d+, \\d+, \\d+ from.*"
-- evalScript: ${output.slots = /words (\d+), (\d+), (\d+)/.exec(maestro.copiedText).slice(1, 4).map(Number)}
-# A wrong word is refused.
+- scrollUntilVisible:
+    element: ${output.t["settings.backup.written"]}
+- tapOn: ${output.t["settings.backup.written"]}
+# A wrong word is refused and the check starts over.
 - runFlow:
-    file: ../../subflows/verify-slots.yaml
+    file: ../../subflows/pick-word.yaml
     env:
       MODE: wrong
-- hideKeyboard
-- tapOn: ${output.t["settings.security.verify.submit"]}
-- assertVisible: ${output.t["settings.security.verify.wrong"]}
-# The right ones verify the backup and leave for Backup.
-- runFlow:
-    file: ../../subflows/verify-slots.yaml
-    env:
-      MODE: right
-- hideKeyboard
-- tapOn: ${output.t["settings.security.verify.submit"]}
 - extendedWaitUntil:
-    visible: ${output.t["settings.backup.title"]}
+    visible: ${output.t["settings.backup.check.wrong"]}
     timeout: 15000
-- assertNotVisible: ${output.t["settings.security.verify.status.unverified"]}
+# Three right ones back the account up and hide the words.
+- repeat:
+    times: 3
+    commands:
+      - runFlow:
+          file: ../../subflows/pick-word.yaml
+          env:
+            MODE: right
+- extendedWaitUntil:
+    visible: "Backed up .*"
+    timeout: 15000
+- assertVisible:
+    id: recovery-word-1
+    text: "••••"
 # The reminder is over: the card gives way to the empty state, and neither
 # the tab nor home's hamburger is lit.
 - runFlow:
