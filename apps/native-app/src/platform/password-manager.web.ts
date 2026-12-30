@@ -1,4 +1,3 @@
-import * as Clipboard from "expo-clipboard"
 import type { PasswordManager, PasswordSaveResult } from "./password-manager.ts"
 
 /** The PWA half of `password-manager.ts`. */
@@ -22,7 +21,7 @@ const passwordCredential = () =>
   (globalThis as PasswordCredentialWindow).PasswordCredential
 
 export const getPasswordManager = (): PasswordManager =>
-  passwordCredential() === undefined ? "clipboard" : "unconfirmed"
+  passwordCredential() === undefined ? "clipboard" : "save"
 
 /**
  * `store` resolves as soon as the browser takes the password, before (and
@@ -30,25 +29,33 @@ export const getPasswordManager = (): PasswordManager =>
  */
 export const savePassword = async (
   username: string,
-  password: string
+  password: Promise<string>
 ): Promise<PasswordSaveResult> => {
   const PasswordCredential = passwordCredential()
   try {
     if (PasswordCredential === undefined) {
-      return (await Clipboard.setStringAsync(password))
-        ? "handedOver"
-        : "failed"
+      // Safari copies only from within the tap, so the write starts at once
+      // and the password follows; `writeText` takes no promise.
+      const text = password.then(
+        (value) => new Blob([value], { type: "text/plain" })
+      )
+      await navigator.clipboard.write([
+        new ClipboardItem({ "text/plain": text }),
+      ])
+      return "handedOver"
     }
     await navigator.credentials.store(
-      new PasswordCredential({ id: username, name: username, password })
+      new PasswordCredential({
+        id: username,
+        name: username,
+        password: await password,
+      })
     )
     return "handedOver"
   } catch {
     return "failed"
   }
 }
-
-export const canReadPassword = (): boolean => passwordCredential() !== undefined
 
 export const readPassword = async (): Promise<string | null> => {
   // `password` is missing from the DOM lib's options, as the class above is.

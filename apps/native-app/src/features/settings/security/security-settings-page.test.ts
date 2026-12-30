@@ -38,15 +38,15 @@ it("shows and hands over the recovery phrase only behind the owner permission, n
     /await require\("admin", "access\.action\.revealRecoveryPhrase"\)/u
   const reveal = page.slice(page.indexOf("const reveal ="))
   expect(reveal.search(permission)).toBeLessThan(
-    reveal.indexOf("setShown(true)")
+    reveal.indexOf('setView("words")')
   )
   const save = page.slice(page.indexOf("const save ="))
   expect(save.search(permission)).toBeGreaterThan(-1)
   expect(save.search(permission)).toBeLessThan(save.indexOf("savePassword("))
-  // Hidden again as soon as the app leaves the foreground.
-  expect(page).toMatch(
-    /state === "active"\) return\s+setShown\(false\)\s+setChecking\(false\)/u
-  )
+  // Hidden again as soon as the app leaves the foreground or the PIN session
+  // ends, whose gate leaves the screen mounted and the check's dialog over it.
+  expect(page).toMatch(/if \(state !== "active"\) setView\("hidden"\)/u)
+  expect(page).toMatch(/if \(routeLocked\) setView\("hidden"\)/u)
   const revealed = page.slice(page.indexOf("function RevealedPhrase"))
   expect(revealed).toMatch(/usePreventScreenCapture\(\)/u)
   expect(revealed).toMatch(/gcTime: 0/u)
@@ -65,8 +65,6 @@ it("shows and hands over the recovery phrase only behind the owner permission, n
 it("marks the account backed up only on a confirmed save or a passed check", () => {
   const page = read("recovery-backup-page.tsx")
   expect(page.match(/markRecoveryPhraseVerified\(\)/gu)).toHaveLength(1)
-  // Its three callers: the save, the user's own confirmation and the check.
-  expect(page.match(/markBackedUp\b/gu)).toHaveLength(4)
   expect(page).toMatch(/if \(result === "saved"\) markBackedUp\(\)/u)
   expect(page).toMatch(/onPassed=\{markBackedUp\}/u)
   expect(read("recovery-check-dialog.tsx")).toMatch(

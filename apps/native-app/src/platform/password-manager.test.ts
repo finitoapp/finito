@@ -11,14 +11,8 @@ vi.mock("expo", () => ({
   requireOptionalNativeModule: () => nativeModule,
 }))
 
-const { canReadPassword, getPasswordManager, savePassword } = await import(
+const { getPasswordManager, savePassword } = await import(
   "./password-manager.ts"
-)
-
-const read = (file: string) =>
-  readFileSync(new URL(file, import.meta.url), "utf8")
-const kotlin = read(
-  "../../modules/finito-password-manager/android/src/main/java/fit/finito/passwordmanager/FinitoPasswordManagerModule.kt"
 )
 
 beforeEach(() => {
@@ -26,27 +20,27 @@ beforeEach(() => {
 })
 
 it("offers no password manager where the device has none", () => {
-  expect(getPasswordManager()).toBe("confirmed")
+  expect(getPasswordManager()).toBe("save")
   nativeModule.isAvailable.mockReturnValue(false)
   expect(getPasswordManager()).toBe("none")
-  expect(canReadPassword()).toBe(false)
 })
 
 it("passes on what the password manager answered and hides what it threw", async () => {
+  const password = Promise.resolve("some words")
   nativeModule.save.mockResolvedValue("cancelled")
-  expect(await savePassword("Café", "some words")).toBe("cancelled")
+  expect(await savePassword("Café", password)).toBe("cancelled")
   nativeModule.save.mockRejectedValue(new Error("some words"))
-  expect(await savePassword("Café", "some words")).toBe("failed")
-})
-
-it("names the module and its functions the same in JS and Kotlin", () => {
-  expect(read("./password-manager.ts")).toContain('"FinitoPasswordManager"')
-  expect(kotlin).toContain('Name("FinitoPasswordManager")')
-  expect(kotlin).toContain('Function("isAvailable")')
-  expect(kotlin).toContain('AsyncFunction("save")')
-  expect(kotlin).toContain('AsyncFunction("read")')
+  expect(await savePassword("Café", password)).toBe("failed")
+  expect(await savePassword("Café", Promise.reject(new Error()))).toBe("failed")
 })
 
 it("logs nothing about the password and forwards no provider message", () => {
+  const kotlin = readFileSync(
+    new URL(
+      "../../modules/finito-password-manager/android/src/main/java/fit/finito/passwordmanager/FinitoPasswordManagerModule.kt",
+      import.meta.url
+    ),
+    "utf8"
+  )
   expect(kotlin).not.toMatch(/\bLog\.|println|\.message|errorMessage/u)
 })

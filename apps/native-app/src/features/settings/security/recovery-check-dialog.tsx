@@ -1,7 +1,4 @@
-import {
-  createBackupQuestions,
-  VERIFY_WORD_COUNT,
-} from "@payky/app-shared/recovery-backup"
+import { createBackupQuestions } from "@payky/app-shared/recovery-backup"
 import { useState } from "react"
 import { Text, XStack, YStack } from "tamagui"
 import { Button } from "../../../components/ui/button.tsx"
@@ -85,7 +82,7 @@ function RecoveryCheck({
           >
             {t("settings.backup.check.step", {
               step: step + 1,
-              total: VERIFY_WORD_COUNT,
+              total: questions.length,
             })}
           </Text>
         </XStack>
@@ -94,23 +91,20 @@ function RecoveryCheck({
         </DialogDescription>
       </DialogHeader>
       <YStack gap={8}>
-        {[question.options.slice(0, 2), question.options.slice(2)].map(
-          (row, index) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: two fixed rows
-            <XStack key={index} gap={8}>
-              {row.map((option) => (
-                <Button
-                  key={option}
-                  flex={1}
-                  size="lg"
-                  variant="secondary"
-                  label={option}
-                  onPress={() => pick(option)}
-                />
-              ))}
-            </XStack>
-          )
-        )}
+        <XStack flexWrap="wrap" gap={8}>
+          {question.options.map((option) => (
+            <Button
+              key={option}
+              // Two in a row.
+              grow={1}
+              flexBasis="40%"
+              size="lg"
+              variant="secondary"
+              label={option}
+              onPress={() => pick(option)}
+            />
+          ))}
+        </XStack>
         <FieldError>
           {wrong ? t("settings.backup.check.wrong") : undefined}
         </FieldError>

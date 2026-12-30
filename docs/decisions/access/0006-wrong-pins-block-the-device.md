@@ -34,7 +34,8 @@ shortens it.
   trying codes cannot hide it. Unblocking neither shows nor clears it.
 - The PIN keypad carries `data-pin-pad`, and the Sentry breadcrumb scrubber
   drops every `ui.*` breadcrumb inside it, so the selectors of the clicked
-  digits never spell the PIN. Neither the PIN nor the phrase is logged.
+  digits never spell the PIN; Finito records no `ui.*` breadcrumb at all.
+  Neither the PIN nor the phrase is logged.
 
 ## Alternatives considered
 

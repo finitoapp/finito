@@ -25,7 +25,10 @@ import { Input } from "../../components/ui/input.tsx"
 import { Switch } from "../../components/ui/switch.tsx"
 import { usePreventScreenCapture } from "../../hooks/use-prevent-screen-capture.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
-import { canReadPassword, readPassword } from "../../platform/password-manager"
+import {
+  getPasswordManager,
+  readPassword,
+} from "../../platform/password-manager"
 
 /**
  * The recovery-phrase form: a paste button and 20 numbered word fields, hidden
@@ -64,6 +67,7 @@ export function RestoreAccountStep({
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
   const [fillError, setFillError] = useState<TranslationKey | null>(null)
   const [dirtyError, setDirtyError] = useState(true)
+  const [manager] = useState(getPasswordManager)
   const inputs = useRef<Array<{ focus: () => void } | null>>([])
 
   const analysis = analyzeRestoreWords(words, activeIndex)
@@ -145,7 +149,7 @@ export function RestoreAccountStep({
     <YStack gap="4">
       <FieldGroup>
         <FieldDescription>{t("onboarding.restore.subtitle")}</FieldDescription>
-        {canReadPassword() ? (
+        {manager === "save" ? (
           <Button
             label={t("onboarding.restore.fill")}
             iconStart={KeyRound}

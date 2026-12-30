@@ -48,8 +48,8 @@ In Finito:
   other is refused without showing it.
 - The words appear, and leave for the password manager or the clipboard, only
   after the owner permission. They hide again when the app leaves the
-  foreground, and stay out of screen capture (account/0010), logs, error
-  reports and stored state.
+  foreground or the PIN session ends, and stay out of screen capture
+  (account/0010), logs, error reports and stored state.
 
 What `account/0009` decided otherwise still holds and is restated here:
 
@@ -111,5 +111,6 @@ a newer over-the-air update, offers paper only.
 - `apps/native-app/src/features/settings/security/security-settings-page.test.ts > shows and hands over the recovery phrase only behind the owner permission, never stored`
 - `apps/native-app/src/features/settings/security/security-settings-page.test.ts > marks the account backed up only on a confirmed save or a passed check`
 - `apps/native-app/src/features/settings/security/security-settings-page.test.ts > fills the restore form only with a valid recovery phrase`
+- `apps/native-app/src/core/error-reporting.test.ts > native error reporting > records no tapped element, whose label may be a secret`
 - `apps/web-app/e2e/recovery-backup.spec.ts > the backup reminder waits for the first payment and Later puts it off`
 - `apps/web-app/src/hooks/use-active-notifications.test.ts > useActiveNotifications > hides the backup reminder from a device without admin`

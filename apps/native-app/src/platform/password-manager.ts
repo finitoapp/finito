@@ -1,12 +1,11 @@
 import { NativeModule, requireOptionalNativeModule } from "expo"
 
 /**
- * How this platform saves a password (account/0015): `confirmed` tells
- * whether it was saved, `unconfirmed` (Chromium) only asks the user and says
- * nothing, `clipboard` cannot save one at all, so it is copied for the user
- * to paste, and `none` has no password manager.
+ * What this platform can do with a password (account/0015): `save` it to a
+ * password manager and read it back, only copy it to the `clipboard` for the
+ * user to paste, or `none` of it.
  */
-export type PasswordManager = "confirmed" | "unconfirmed" | "clipboard" | "none"
+export type PasswordManager = "save" | "clipboard" | "none"
 
 export type PasswordSaveResult =
   | "saved"
@@ -34,26 +33,24 @@ const nativeModule =
   )
 
 export const getPasswordManager = (): PasswordManager =>
-  nativeModule?.isAvailable() === true ? "confirmed" : "none"
+  nativeModule?.isAvailable() === true ? "save" : "none"
 
 /**
  * Hands the password to the password manager. It passes through here and
  * nowhere else: neither logged nor reported, and a failure carries no detail.
+ * It comes as a promise for the web half, which may not wait before copying.
  */
 export const savePassword = async (
   username: string,
-  password: string
+  password: Promise<string>
 ): Promise<PasswordSaveResult> => {
   if (nativeModule === null) return "unavailable"
   try {
-    return await nativeModule.save(username, password)
+    return await nativeModule.save(username, await password)
   } catch {
     return "failed"
   }
 }
-
-export const canReadPassword = (): boolean =>
-  getPasswordManager() === "confirmed"
 
 /** The password the user picked, `null` when they picked none; rejects when there is none to pick. */
 export const readPassword = async (): Promise<string | null> =>

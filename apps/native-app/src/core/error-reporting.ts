@@ -41,7 +41,12 @@ export function enableErrorReporting(): void {
     environment: __DEV__ ? "development" : "production",
     // One Sentry project for both apps (brand/0006); the tag tells them apart.
     initialScope: { tags: { brand: appBrand.id } },
-    beforeBreadcrumb: scrubBreadcrumb,
+    // On the PWA a `ui.*` breadcrumb names the tapped element, whose label may
+    // be a digit of the PIN or a word of the recovery phrase.
+    beforeBreadcrumb: (breadcrumb) =>
+      breadcrumb.category?.startsWith("ui.") === true
+        ? null
+        : scrubBreadcrumb(breadcrumb),
     beforeSend: scrubEvent,
   })
 

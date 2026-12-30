@@ -20,6 +20,7 @@ import { useEffect, useState } from "react"
 import { AppState } from "react-native"
 import { Text, XStack, YStack } from "tamagui"
 import { accountAtom } from "../../../atoms/account.ts"
+import { routeLockedAtom } from "../../../atoms/route-locked.ts"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { Screen } from "../../../components/screen.tsx"
 import { Alert, AlertTitle } from "../../../components/ui/alert.tsx"
@@ -69,15 +70,12 @@ export function RecoveryBackupPage() {
   )
 }
 
+/** `check` masks the words again behind the check's dialog. */
+type PhraseView = "hidden" | "words" | "check"
+
 /** The label and hint of handing the words over, by what the platform can do. */
 const saveKeys = {
-  confirmed: {
-    label: "settings.backup.save",
-    again: "settings.backup.save.again",
-    hint: "settings.backup.save.hint",
-    failed: "settings.security.mnemonic.savePasswords.failed",
-  },
-  unconfirmed: {
+  save: {
     label: "settings.backup.save",
     again: "settings.backup.save.again",
     hint: "settings.backup.save.hint",
@@ -97,9 +95,9 @@ const saveKeys = {
 /**
  * The phrase is derived only while its words show or on its way to the
  * password manager, never stored or logged, and only after the owner
- * permission. The words hide again when the screen unmounts or the app
- * leaves the foreground; a save under way goes on, as the system's sheet
- * itself puts the app in the background.
+ * permission. The words hide again when the screen unmounts, the app leaves
+ * the foreground or the PIN session ends; a save under way goes on, as the
+ * system's sheet itself puts the app in the background.
  */
 function RecoveryBackup() {
   const { t } = useTranslation()
@@ -116,30 +114,32 @@ function RecoveryBackup() {
   const [settings] = useEvoluQuery(settingsQuery).data
   const backedUpAt = settings?.recoveryPhraseVerifiedAt ?? null
   const [manager, setManager] = useState(getPasswordManager)
-  const [shown, setShown] = useState(false)
-  const [checking, setChecking] = useState(false)
+  const [view, setView] = useState<PhraseView>("hidden")
+  const shown = view !== "hidden"
   const [saving, setSaving] = useState(false)
   const [confirming, setConfirming] = useState(false)
 
-  const hide = () => {
-    setShown(false)
-    setChecking(false)
-  }
+  const hide = () => setView("hidden")
 
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (state) => {
       // Anything but "active": Android takes the recents thumbnail when the
       // state turns "inactive", before "background" arrives.
-      if (state === "active") return
-      setShown(false)
-      setChecking(false)
+      if (state !== "active") setView("hidden")
     })
     return () => subscription.remove()
   }, [])
 
+  // The gate only hides this screen under the PIN pad: the check's dialog,
+  // drawn in a portal, would stay over it, and the words come back after it.
+  const routeLocked = useAtomValue(routeLockedAtom) === true
+  useEffect(() => {
+    if (routeLocked) setView("hidden")
+  }, [routeLocked])
+
   const reveal = async () => {
     if (await require("admin", "access.action.revealRecoveryPhrase")) {
-      setShown(true)
+      setView("words")
     }
   }
 
@@ -158,7 +158,7 @@ function RecoveryBackup() {
     // accounts of one name apart in the password manager.
     const result = await savePassword(
       `${name} · ${account.id.slice(-4)}`,
-      await masterKeyToMnemonic(account.masterKey)
+      masterKeyToMnemonic(account.masterKey)
     )
     setSaving(false)
     if (result === "saved") markBackedUp()
@@ -213,8 +213,8 @@ function RecoveryBackup() {
         <CardContent pb={12}>
           {shown ? (
             <RevealedPhrase
-              checking={checking}
-              onCheckingChange={setChecking}
+              checking={view === "check"}
+              onCheckingChange={(open) => setView(open ? "check" : "words")}
               onPassed={markBackedUp}
             />
           ) : (
@@ -263,7 +263,7 @@ function RecoveryBackup() {
             size="lg"
             label={t("settings.backup.written")}
             iconStart={PencilLine}
-            onPress={() => setChecking(true)}
+            onPress={() => setView("check")}
           />
           {manager === "clipboard" ? null : saveButton("secondary")}
         </YStack>

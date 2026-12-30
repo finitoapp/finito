@@ -9,7 +9,7 @@ export const VERIFY_WORD_COUNT = 3
 function pickRandom<T>(
   items: ReadonlyArray<T>,
   count: number,
-  random: () => number
+  random: () => number = Math.random
 ): T[] {
   const left = [...items]
   const picked: T[] = []
@@ -46,20 +46,17 @@ export interface BackupQuestion {
  * the phrase holds is not enough. A word the phrase repeats is offered once.
  */
 export function createBackupQuestions(
-  words: ReadonlyArray<string>,
-  random: () => number = Math.random
+  words: ReadonlyArray<string>
 ): ReadonlyArray<BackupQuestion> {
-  return pickVerifyIndexes(random).flatMap((slot) => {
+  return pickVerifyIndexes().flatMap((slot) => {
     const answer = words[slot]
     if (answer === undefined) return []
     const others = [...new Set(words)].filter((word) => word !== answer)
     const options = [
       answer,
-      ...pickRandom(others, BACKUP_QUESTION_OPTION_COUNT - 1, random),
+      ...pickRandom(others, BACKUP_QUESTION_OPTION_COUNT - 1),
     ]
-    return [
-      { slot, answer, options: pickRandom(options, options.length, random) },
-    ]
+    return [{ slot, answer, options: pickRandom(options, options.length) }]
   })
 }
 
