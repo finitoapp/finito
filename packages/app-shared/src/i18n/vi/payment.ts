@@ -488,7 +488,7 @@ export const viPayment = {
   "paymentWait.cardManual.error.disabled":
     "Xác nhận thủ công thanh toán thẻ đang tắt.",
   "paymentWait.cardManual.error.canceled": "Thanh toán đã bị hủy.",
-  "paymentWait.cashPaid.action": "Đánh dấu là đã trả",
+  "paymentWait.cashPaid.action": "Tôi đã nhận tiền mặt",
   "paymentWait.cashPaid.tip": "Trong đó tiền tip: {amount}",
   "paymentWait.cashPaid.error": "Không đánh dấu được là đã trả.",
   "paymentWait.cashPaid.notPayable":
@@ -500,6 +500,10 @@ export const viPayment = {
   "paymentWait.cashPaid.rounded": "Đã làm tròn, chính xác là {amount}",
   "paymentWait.cashPaid.unavailable":
     "Két tiền chưa được gắn với khoản thanh toán này.",
+  "paymentWait.cashReceived.action": "Tôi đã nhận nhiều tiền mặt hơn",
+  "paymentWait.cashReceived.amount": "Số tiền bạn giữ lại",
+  "paymentWait.cashReceived.confirm": "Xác nhận tiền mặt",
+  "paymentWait.cashReceived.hint": "Không tính tiền trả lại cho khách.",
   "paymentWait.copyQr": "Sao chép nội dung mã QR",
   "paymentWait.detail": "Chi tiết thanh toán",
   "paymentWait.eetSandbox": "Chỉ gửi đến môi trường thử nghiệm EET.",
@@ -526,6 +530,11 @@ export const viPayment = {
   "paymentWait.ibanDetails.variableSymbol.label": "Mã VS (variabilní symbol)",
   "paymentWait.ibanPaid.action": "Tôi đã nhận chuyển khoản",
   "paymentWait.ibanPaid.error": "Không xác nhận được chuyển khoản.",
+  "paymentWait.ibanReceived.action": "Tôi đã nhận nhiều hơn vào tài khoản",
+  "paymentWait.ibanReceived.amount": "Số tiền đã vào tài khoản",
+  "paymentWait.ibanReceived.confirm": "Xác nhận chuyển khoản",
+  "paymentWait.received.pending": "Đang xác nhận...",
+  "paymentWait.received.tooLow": "Nhập ít nhất {amount}.",
   "paymentWait.ibanPaid.pending": "Đang xác nhận...",
   "paymentWait.invalidId": "Mã thanh toán không hợp lệ.",
   "paymentWait.method.cashu": "Cashu",

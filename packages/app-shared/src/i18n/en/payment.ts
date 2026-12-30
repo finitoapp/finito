@@ -480,7 +480,7 @@ export const enPayment = {
   "paymentWait.cardManual.error.disabled":
     "Confirming card payments by hand is turned off.",
   "paymentWait.cardManual.error.canceled": "The payment was canceled.",
-  "paymentWait.cashPaid.action": "Mark as paid",
+  "paymentWait.cashPaid.action": "I received the cash",
   "paymentWait.cashPaid.tip": "Of which tip: {amount}",
   "paymentWait.cashPaid.error": "Could not mark the payment as paid.",
   "paymentWait.cashPaid.notPayable":
@@ -492,6 +492,10 @@ export const enPayment = {
   "paymentWait.cashPaid.rounded": "Rounded, exactly {amount}",
   "paymentWait.cashPaid.unavailable":
     "Cash register is not attached to this payment.",
+  "paymentWait.cashReceived.action": "I received more cash",
+  "paymentWait.cashReceived.amount": "Amount you keep",
+  "paymentWait.cashReceived.confirm": "Confirm cash",
+  "paymentWait.cashReceived.hint": "Without the money you give back.",
   "paymentWait.copyQr": "Copy QR code content",
   "paymentWait.detail": "Payment detail",
   "paymentWait.eetSandbox": "Sent to the EET test environment only.",
@@ -518,6 +522,11 @@ export const enPayment = {
   "paymentWait.ibanDetails.variableSymbol.label": "Variable symbol",
   "paymentWait.ibanPaid.action": "I received the transfer",
   "paymentWait.ibanPaid.error": "Could not confirm the transfer.",
+  "paymentWait.ibanReceived.action": "I received more on the account",
+  "paymentWait.ibanReceived.amount": "Amount that arrived",
+  "paymentWait.ibanReceived.confirm": "Confirm transfer",
+  "paymentWait.received.pending": "Confirming...",
+  "paymentWait.received.tooLow": "Enter at least {amount}.",
   "paymentWait.ibanPaid.pending": "Confirming...",
   "paymentWait.invalidId": "Invalid payment id.",
   "paymentWait.method.cashu": "Cashu",

@@ -132,7 +132,7 @@ export const changePaymentTipErrorKeys = {
 } satisfies Record<ChangePaymentTipError["type"], TranslationKey>
 
 /**
- * What the payment screen says when Mark as paid in cash is refused. A
+ * What the payment screen says when confirming the cash is refused. A
  * payment cash rounds to nothing (`CashAmountRoundsToZero`, payment/0012)
  * gets its own message, being one no retry fixes; the screen offers no cash
  * for it (`isCashPayable`), so it shows only where the payment changed

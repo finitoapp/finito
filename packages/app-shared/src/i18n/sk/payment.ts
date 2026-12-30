@@ -479,7 +479,7 @@ export const skPayment = {
   "paymentWait.cardManual.error.disabled":
     "Ručné potvrdenie platby platobnou kartou je vypnuté.",
   "paymentWait.cardManual.error.canceled": "Platba bola zrušená.",
-  "paymentWait.cashPaid.action": "Označiť ako zaplatené",
+  "paymentWait.cashPaid.action": "Prijal som hotovosť",
   "paymentWait.cashPaid.tip": "Z toho prepitné: {amount}",
   "paymentWait.cashPaid.error": "Platbu sa nepodarilo označiť ako zaplatenú.",
   "paymentWait.cashPaid.notPayable":
@@ -491,6 +491,10 @@ export const skPayment = {
   "paymentWait.cashPaid.rounded": "Zaokrúhlené, presne {amount}",
   "paymentWait.cashPaid.unavailable":
     "K tejto platbe nie je pripojená pokladnica.",
+  "paymentWait.cashReceived.action": "Prijal som viac hotovosti",
+  "paymentWait.cashReceived.amount": "Koľko si nechávate",
+  "paymentWait.cashReceived.confirm": "Potvrdiť hotovosť",
+  "paymentWait.cashReceived.hint": "Bez peňazí, ktoré zákazníkovi vraciate.",
   "paymentWait.copyQr": "Skopírovať obsah QR kódu",
   "paymentWait.detail": "Detail platby",
   "paymentWait.eetSandbox": "Odoslané len do testovacieho prostredia EET.",
@@ -518,6 +522,11 @@ export const skPayment = {
   "paymentWait.ibanDetails.variableSymbol.label": "Variabilný symbol",
   "paymentWait.ibanPaid.action": "Prijal som prevod",
   "paymentWait.ibanPaid.error": "Prevod sa nepodarilo potvrdiť.",
+  "paymentWait.ibanReceived.action": "Prijal som viac na účet",
+  "paymentWait.ibanReceived.amount": "Koľko prišlo na účet",
+  "paymentWait.ibanReceived.confirm": "Potvrdiť prevod",
+  "paymentWait.received.pending": "Potvrdzujem...",
+  "paymentWait.received.tooLow": "Zadajte aspoň {amount}.",
   "paymentWait.ibanPaid.pending": "Potvrdzujem...",
   "paymentWait.invalidId": "Neplatné ID platby.",
   "paymentWait.method.cashu": "Cashu",
