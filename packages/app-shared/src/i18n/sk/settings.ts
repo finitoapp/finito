@@ -1413,7 +1413,7 @@ export const skSettings = {
   "settings.documentPolicy.neverDescription":
     "Sám sa nevystaví. Ručne ho vystavíte v detaile platby.",
   "settings.documentPolicy.footnote":
-    "Platí pre platby zaplatené od uloženia, staršie platby sa samy nevystavia.",
+    "Zmena platí pre platby zaplatené od jej uloženia. Staršie sa riadia pravidlom, ktoré platilo pri ich zaplatení.",
   "settings.eetPolicy.title": "Evidovať v EET",
   "settings.eetPolicy.alwaysDescription":
     "Platba s dokladom sa sama zaeviduje.",

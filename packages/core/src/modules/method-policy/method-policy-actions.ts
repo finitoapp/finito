@@ -40,7 +40,7 @@ export const insertMethodPolicyChanges = (
 /**
  * Sets the document or EET policy of one group, or of every group, from
  * now on (tax-document/0027): a payment settled earlier keeps the policy
- * it settled under. Used by the settings and the EET setup.
+ * it settled under.
  */
 export const saveMethodPolicy =
   (

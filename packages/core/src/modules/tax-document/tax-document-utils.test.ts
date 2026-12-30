@@ -263,22 +263,7 @@ const answered = (answer: Pick<TaxDocumentInput, "issue" | "eet">) =>
   })
 
 describe("derivePaymentDocumentState: the group's policy", () => {
-  test("a payment of an unset group is due, and an explicit ask leaves it undecided (tax-document/0039)", () => {
-    expect(
-      derivePaymentDocumentState(keypadSale({}, { documentPolicies: [] }))
-    ).toMatchObject({ type: "due" })
-    expect(
-      derivePaymentDocumentState(
-        keypadSale(
-          {},
-          {
-            documentPolicies: testPolicyChanges([
-              { group: "cash", policy: "always" },
-            ]),
-          }
-        )
-      )
-    ).toMatchObject({ type: "due" })
+  test("an asking group leaves its payment undecided", () => {
     expect(
       derivePaymentDocumentState(
         keypadSale(

@@ -1406,7 +1406,7 @@ export const csSettings = {
   "settings.documentPolicy.neverDescription":
     "Sám se nevystaví. Ručně ho vystavíte v detailu platby.",
   "settings.documentPolicy.footnote":
-    "Platí pro platby zaplacené od uložení, starší platby se nevystaví samy.",
+    "Změna platí pro platby zaplacené od jejího uložení. Starší se řídí pravidlem, které platilo při jejich zaplacení.",
   "settings.eetPolicy.title": "Evidovat v EET",
   "settings.eetPolicy.alwaysDescription":
     "Platba s dokladem se sama zaeviduje.",

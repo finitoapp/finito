@@ -1411,7 +1411,7 @@ export const enSettings = {
   "settings.documentPolicy.neverDescription":
     "Not issued by itself; issue one by hand in the payment's detail.",
   "settings.documentPolicy.footnote":
-    "Applies to payments paid from when it is saved; earlier payments get no document by themselves.",
+    "A change applies to payments paid from when it is saved. Earlier ones follow the setting they were paid under.",
   "settings.eetPolicy.title": "Report to EET",
   "settings.eetPolicy.alwaysDescription":
     "A payment with a document is reported by itself.",

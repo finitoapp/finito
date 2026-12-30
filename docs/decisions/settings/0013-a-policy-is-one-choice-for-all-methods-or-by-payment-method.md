@@ -31,8 +31,8 @@ the A4 mockup of 2026-12-19.
   one: that is what an unset group does (`eet/0032`, `tax-document/0039`).
 - The rest of `settings/0012` holds: warnings, never refusals (`eet/0021`),
   on EET a group whose document policy is "never" while its EET policy is
-  not has its row disabled with the hint and a way to Receipts, while the
-  "next time" step it names is gone (`tax-document/0039`).
+  not has its row disabled with the hint and a way to Receipts. The "next
+  time" step `settings/0012` names is gone (`tax-document/0039`).
 
 ## Alternatives considered
 
@@ -55,8 +55,7 @@ the A4 mockup of 2026-12-19.
 
 ## Enforced by
 
-- `apps/native-app/src/features/shared/method-policy-view.test.ts > policyChoice > selects the one policy, per method while groups differ or once picked`
-- `apps/native-app/src/features/shared/method-policy-view.test.ts > methodPolicyView > no policy shows always on every group and on all methods`
-- `apps/native-app/src/features/shared/method-policy-view.test.ts > methodPolicyView > groups that differ, or one set among unset ones, have no one policy`
+- `apps/native-app/src/features/shared/method-policy-view.test.ts > commonPolicy > no policy reads as always for all methods`
+- `apps/native-app/src/features/shared/method-policy-view.test.ts > commonPolicy > groups that differ, or one set among unset ones, have no one policy`
 - `apps/native-app/src/features/shared/method-policy-view.test.ts > eetWarningView > maps the warnings to the alert and the disabled group rows`
 - `packages/core/src/modules/method-policy/method-policy-actions.test.ts > saveMethodPolicy > adds a change per group from now and never rewrites an earlier one`
