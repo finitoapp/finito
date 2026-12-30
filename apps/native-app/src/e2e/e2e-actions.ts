@@ -246,13 +246,7 @@ export const e2eActions: Readonly<Record<string, E2eAction>> = {
   },
 
   setUpDocuments: async (run, params) => {
-    const { documentPolicy, ...account } = SetUpDocumentsParams.parse(params)
-    await run.ok(
-      setUpDocumentsForE2e({
-        ...account,
-        ...(documentPolicy === undefined ? {} : { documentPolicy }),
-      })
-    )
+    await run.ok(setUpDocumentsForE2e(SetUpDocumentsParams.parse(params)))
     return undefined
   },
 

@@ -218,7 +218,7 @@ export const configureEet = async (
     eetPolicy = "always",
   }: {
     readonly productionFrom?: DateString | null
-    /** Every group's EET policy from the start; `null` leaves it unset, which asks. */
+    /** Every group's EET policy from the start; `null` leaves it unset, which reports (eet/0032). */
     readonly eetPolicy?: MethodPolicy | null
     readonly enabled?: boolean
     readonly environment?: EetEnvironment

@@ -18,7 +18,7 @@ nothing until a Finito device answered.
 
 Everything tax-document/0027, settings/0012 and eet/0019 decided holds,
 but a group without an EET policy change at a payment's settlement reports
-that payment, as "always" would (`unsetMethodPolicy.eet`, read by
+that payment, as "always" would (`methodPolicyAt`, read by
 `eetDecision`), and the EET page shows such a group as "Always". The
 document policy kept asking while unset; since `tax-document/0039` it
 issues.

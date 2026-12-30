@@ -28,7 +28,6 @@ export interface DocumentQuestionButton {
  */
 export interface DocumentQuestion {
   readonly type: "document" | "eet" | "declined"
-  readonly group: MethodGroup
   readonly buttons: ReadonlyArray<DocumentQuestionButton>
 }
 
@@ -147,11 +146,7 @@ export const documentQuestionOf = ({
   const question = (
     type: DocumentQuestion["type"],
     buttons: ReadonlyArray<DocumentQuestionButton>
-  ): DocumentQuestion => ({
-    type,
-    group,
-    buttons,
-  })
+  ): DocumentQuestion => ({ type, buttons })
   if (decision === "undecided") {
     return question("document", documentButtons[eetSays])
   }

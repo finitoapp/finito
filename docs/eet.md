@@ -130,10 +130,11 @@ accepts, both of:
 - **it gets a document** (`paymentDocumentDecision`, tax-document/0027):
   documents are on and the payment counts as paid since their moment, in
   CZK, and it holds a standing document already, or its group's document
-  policy in force at its settlement is "always", or staff answered
+  policy in force at its settlement is "always", or it has none
+  (tax-document/0039), or staff answered
   `issue: "yes"`;
 - **EET reports it** (`eetDecision`): its group's EET policy in force at
-  its settlement is "always" (none = ask), or staff answered `eet: "yes"`.
+  its settlement is "always", or it has none (eet/0032), or staff answered `eet: "yes"`.
 
 Both policies are append-only `methodPolicyChange` rows (`subject`
 "document" or "eet"); the one in force is the group's change with the

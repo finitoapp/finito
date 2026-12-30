@@ -83,16 +83,11 @@ export const testPolicyChanges = (
     }))
   )
 
-/** Every group issues by itself, from the beginning (tax-document/0027). */
-export const testAlwaysDocumentPolicies = testPolicyChanges([
-  { group: "all", policy: "always" },
-])
-
 export const testAccountDocumentFacts = ({
   vatPayer = false,
   registrationNumber = Ico("25596641"),
   documentsIssuedFrom = testDocumentsOnAt,
-  documentPolicies = testAlwaysDocumentPolicies,
+  documentPolicies = [],
 }: {
   readonly vatPayer?: boolean
   readonly registrationNumber?: Ico | null

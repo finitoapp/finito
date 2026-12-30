@@ -35,16 +35,21 @@ no question, issued nothing until a Finito device answered.
 ## Consequences
 
 - A payment settled while its group was unset, and still without staff's
-  answer, gets its document once this ships, and EET its sale when EET
+  answer, is due its document once this ships, and EET its sale when EET
   covers it. That holds even when the group was set to "never" later, as a
-  change does not reach back.
+  change does not reach back. Only the payment's owner device issues it by
+  itself (`tax-document/0013`), and one that lacks a VAT rate, a buyer or a
+  named item still waits for it.
+- Such a document is issued on the day this ships and supplied on the day of
+  the payment, so the accountant's export has it in the month of the update.
+- A device that has not synced a group's first "never" or "ask" yet issues
+  meanwhile, where it left the payment undecided before.
 - The setup wizard says that every payment from then on gets a document
   unless Receipts says otherwise.
 
 ## Enforced by
 
 - `packages/core/src/modules/tax-document/tax-document-decision-utils.test.ts > documentDecision > staff's answer wins over the policy, an asking group waits for one and an unset one issues (tax-document/0039)`
-- `packages/core/src/modules/tax-document/tax-document-utils.test.ts > derivePaymentDocumentState: the group's policy > a payment of an unset group is due, and an explicit ask leaves it undecided (tax-document/0039)`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: staff answers whether a payment gets one > a payment of an unset group gets its document by itself (tax-document/0039)`
 - `packages/core/src/modules/method-policy/method-policy-utils.test.ts > currentMethodPolicies > shows a group without a policy as always (eet/0032, tax-document/0039)`
-- `apps/native-app/src/features/shared/method-policy-view.test.ts > methodPolicyView > no policy shows always on every group and on all methods`
+- `apps/native-app/src/features/shared/method-policy-view.test.ts > commonPolicy > no policy reads as always for all methods`

@@ -47,23 +47,20 @@ covered its goods is the settlement `derivePaymentSettlement` picks.
   | any | `issue: "no"` | none (`declined`) |
   | always | none | issued by itself |
   | never | none | none (`declined`) |
-  | ask, unset | none | waits for staff (`undecided`) |
+  | ask | none | waits for staff (`undecided`) |
+  | unset | none | issued by itself since `tax-document/0039`; waited for staff before |
 
 - `derivePaymentDocumentState` decides this right after the payment counts
   as paid since documents are on, before anything a document waits for.
   The issuing job issues only `due`, so nothing for `undecided` or
   `declined`. "Issue here" (`tax-document/0013`) is offered for neither.
-- An unset group asks like "ask", and its first answer is followed by "and
-  next time?" (`asksNextTime`) while the group has no change at all; the
-  choice is saved for that group alone from then on. An explicit "ask" asks
-  without that step. The settings show each group's latest change
-  (`currentMethodPolicies`).
-- Since `tax-document/0039` an unset group issues, as "always" would, and
-  "next time?" is gone.
+- An unset group asked like "ask", and its first answer was followed by "and
+  next time?", until `tax-document/0039` ended both. The settings show each
+  group's latest change (`currentMethodPolicies`).
 - EET keeps a policy of its own with the same answers per group, the same
   changes under `subject: "eet"`, read only for a payment that gets a
   document and decided the same way (`eetDecision`). A group without an
-  EET change at the settlement asks, without "next time".
+  EET change at the settlement asked, until `eet/0032` made it report.
 - The trigger of `tax-document/0008` also counts the policy changes and
   reads their latest `updatedAt`.
 
@@ -118,7 +115,7 @@ covered its goods is the settlement `derivePaymentSettlement` picks.
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: where documents are issued > waits while another device's edit left the IČO empty, and issues once it is back`
 - `packages/core/src/background-jobs/jobs/tax-document-issuing-job.test.ts > tax document issuing job: where documents are issued > issues once staff confirms a canceled payment that money arrived for`
 - `packages/core/src/demo-data/demo-data-generator.test.ts > generateDemoData > leaves documents switched off and issues none`
-- `packages/core/src/modules/tax-document/tax-document-utils.test.ts > derivePaymentDocumentState: the group's policy > a payment of an unset group is due, and an explicit ask leaves it undecided (tax-document/0039)`
+- `packages/core/src/modules/tax-document/tax-document-utils.test.ts > derivePaymentDocumentState: the group's policy > an asking group leaves its payment undecided`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > derivePaymentDocumentState: the group's policy > never declines and staff's yes issues anyway, owned by the device that answered; staff's no declines under always`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > derivePaymentDocumentState: the group's policy > the policy in force at the settlement decides: one set after it takes no payment settled before it, and a later change does not reach back`
 - `packages/core/src/modules/tax-document/tax-document-utils.test.ts > derivePaymentDocumentState: the group's policy > the claim that settles the payment decides its group`

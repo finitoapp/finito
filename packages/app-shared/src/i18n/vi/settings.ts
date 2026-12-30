@@ -1460,7 +1460,7 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.documentPolicy.neverDescription":
     "Không tự xuất; có thể xuất thủ công trong chi tiết thanh toán.",
   "settings.documentPolicy.footnote":
-    "Áp dụng cho các khoản thanh toán từ lúc lưu; các khoản trước đó không tự nhận chứng từ.",
+    "Thay đổi áp dụng cho các khoản thanh toán từ lúc lưu. Các khoản trước đó theo thiết lập có hiệu lực khi được thanh toán.",
   "settings.eetPolicy.title": "Khai báo EET",
   "settings.eetPolicy.alwaysDescription":
     "Khoản thanh toán có chứng từ tự được khai báo.",

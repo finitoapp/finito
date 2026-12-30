@@ -723,7 +723,7 @@ function EetPolicy() {
     <YStack gap={8}>
       <MethodPolicySection
         title={t("settings.eetPolicy.title")}
-        footnote={[t("settings.eetPolicy.footnote")]}
+        footnote={t("settings.eetPolicy.footnote")}
         subject="eet"
         blocked={Object.fromEntries(
           [...warnings.documentNever].map((group) => [group, documentNeverHint])

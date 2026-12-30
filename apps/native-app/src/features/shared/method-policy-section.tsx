@@ -1,10 +1,11 @@
 import type { TranslationKey } from "@payky/app-shared/i18n/resources"
 import { saveMethodPolicy } from "@payky/core/modules/method-policy/method-policy-actions"
 import { methodPolicyChangesQuery } from "@payky/core/modules/method-policy/method-policy-queries"
-import type {
-  MethodGroup,
-  MethodPolicy,
-  MethodPolicySubject,
+import {
+  type MethodGroup,
+  type MethodPolicy,
+  type MethodPolicySubject,
+  methodGroups,
 } from "@payky/core/modules/method-policy/method-policy-types"
 import {
   type CurrentMethodPolicies,
@@ -38,11 +39,7 @@ import { useInlineChoice } from "../../hooks/use-inline-choice.ts"
 import { useRunToast } from "../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
 import { control, fontSize, fontWeight } from "../../theme/tokens.ts"
-import {
-  methodPolicyView,
-  type PolicyChoice,
-  policyChoice,
-} from "./method-policy-view.ts"
+import { commonPolicy } from "./method-policy-view.ts"
 
 const groupIcons = {
   cash: Banknote,
@@ -83,6 +80,9 @@ const descriptionKeys = {
 
 const policies = ["always", "never", "ask"] as const
 
+/** What the choice cards select: one policy for all methods, or per method. */
+type PolicyChoice = MethodPolicy | "perMethod"
+
 /** The width of a matrix column, its radio centered in it. */
 const columnWidth = 56
 
@@ -99,10 +99,11 @@ export function useCurrentMethodPolicies(
  * A policy chosen for every payment method at once, or per method
  * (settings/0013): four choice cards, Always / Never / Ask for all methods
  * and "By payment method". The fourth is selected while the groups differ
- * or once picked, and opens a matrix inside its card (`RadioGroupItemCardPanel`), a row per group and a column
- * per policy. A policy for all is saved at once and closes the matrix;
- * picking the fourth saves nothing until a row changes. A group in `blocked` has its row disabled, with the
- * node under it saying why.
+ * or once picked, and opens a matrix inside its card
+ * (`RadioGroupItemCardPanel`), a row per group and a column per policy. A
+ * policy for all is saved at once and closes the matrix; picking the fourth
+ * saves nothing until a row changes. A group in `blocked` has its row
+ * disabled, with the node under it saying why.
  */
 export function MethodPolicySection({
   title,
@@ -111,21 +112,26 @@ export function MethodPolicySection({
   blocked = {},
 }: {
   readonly title: string
-  readonly footnote: ReadonlyArray<string>
+  readonly footnote: string
   readonly subject: MethodPolicySubject
   readonly blocked?: Partial<Record<MethodGroup, ReactNode>>
 }) {
   const { t } = useTranslation()
   const runToast = useRunToast()
-  const view = methodPolicyView(useCurrentMethodPolicies(subject))
+  const current = useCurrentMethodPolicies(subject)
+  const common = commonPolicy(current)
   const [perMethodPicked, setPerMethodPicked] = useState(false)
-  const all = useInlineChoice<MethodPolicy | null>(view.all, (next) =>
+  const all = useInlineChoice<MethodPolicy | null>(common, (next) =>
     runToast(async (run) => {
       if (next === null) return undefined
       await run.ok(saveMethodPolicy({ subject, group: "all", policy: next }))
     })
   )
-  const selected = all.saving ? all.value : policyChoice(view, perMethodPicked)
+  const selected = all.saving
+    ? all.value
+    : perMethodPicked
+      ? "perMethod"
+      : (common ?? "perMethod")
 
   const pick = (next: PolicyChoice) => {
     if (next === "perMethod") {
@@ -181,11 +187,11 @@ export function MethodPolicySection({
                   </Text>
                 ))}
               </XStack>
-              {view.groups.map(({ group, policy }) => (
+              {methodGroups.map((group) => (
                 <YStack key={group} gap={4}>
                   <GroupRow
                     group={group}
-                    policy={policy}
+                    policy={current[group]}
                     subject={subject}
                     disabled={blocked[group] !== undefined}
                   />
@@ -246,15 +252,14 @@ function GroupRow({
   return (
     <XStack items="center" minH={control.lg} gap={8}>
       <Icon icon={groupIcons[group]} size={16} color="muted-foreground" />
-      <YStack flex={1} gap={2}>
-        <Text
-          fontSize={fontSize.sm}
-          lineHeight={fontSize.sm}
-          fontWeight={fontWeight.semibold}
-        >
-          {label}
-        </Text>
-      </YStack>
+      <Text
+        flex={1}
+        fontSize={fontSize.sm}
+        lineHeight={fontSize.sm}
+        fontWeight={fontWeight.semibold}
+      >
+        {label}
+      </Text>
       <RadioGroup<MethodPolicy>
         value={choice.value}
         orientation="horizontal"
