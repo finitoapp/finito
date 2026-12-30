@@ -4,8 +4,8 @@ import { settingsQuery } from "@payky/core/modules/app-settings/app-settings-que
 import { readTipEntrySettings } from "@payky/core/modules/app-settings/app-settings-tips"
 import { changePaymentTip } from "@payky/core/modules/payment/payment-actions"
 import {
-  paymentByIdQuery,
   paymentClaimsQuery,
+  paymentRequestQuery,
 } from "@payky/core/modules/payment/payment-queries"
 import { calculatePaymentBaseAmount } from "@payky/core/modules/payment/payment-tip-utils"
 import { PaymentId } from "@payky/core/modules/payment/payment-types"
@@ -23,7 +23,10 @@ import {
   useEvoluQuery,
   usePreloadEvoluQueries,
 } from "../../hooks/use-evolu-query.ts"
-import { usePreloadPaymentWait } from "../../hooks/use-preload-payment-wait.ts"
+import {
+  paymentWaitQueries,
+  usePreloadPaymentWait,
+} from "../../hooks/use-preload-payment-wait.ts"
 import { useRunToast } from "../../hooks/use-run-toast.ts"
 import { useTranslation } from "../../hooks/use-translation.ts"
 import { isSwitchioSupported } from "../../platform/switchio.ts"
@@ -61,16 +64,9 @@ function PaymentChangeTip({
   const preloadPaymentWait = usePreloadPaymentWait()
   const { device } = useAtomValue(accountAtom)
   usePreloadEvoluQueries(
-    useMemo(
-      () => [
-        paymentByIdQuery(paymentId),
-        paymentClaimsQuery(paymentId),
-        settingsQuery,
-      ],
-      [paymentId]
-    )
+    useMemo(() => paymentWaitQueries(paymentId), [paymentId])
   )
-  const [payment] = useEvoluQuery(paymentByIdQuery(paymentId)).data
+  const [payment] = useEvoluQuery(paymentRequestQuery(paymentId)).data
   const [settings] = useEvoluQuery(settingsQuery).data
   // Money that arrives while staff type ends the change: the payment's screen
   // underneath shows Paid.

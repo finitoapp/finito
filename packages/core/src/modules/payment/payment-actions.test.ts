@@ -2138,6 +2138,34 @@ describe("payment actions", () => {
       expect((await ctx.run.orThrow(loadPayment(id))).canceledAt).toBeNull()
     }, 15_000)
 
+    test("charges an expired payment again and locks its bill", async () => {
+      await using ctx = await setUp()
+      const billId = await createDiscountedBill(ctx.deps, -300)
+      const id = await ctx.run.orThrow(
+        createPayment({
+          ...keypadPayment,
+          billId,
+          amount: NonNegativeInteger(700),
+          tipAmount: NonNegativeInteger(0),
+          expiresAt: TimestampMs(1),
+        })
+      )
+      await ctx.run.orThrow(addDinner(billId, 500))
+
+      const result = await ctx.change(id, 100)
+      if (!result.ok) throw new Error(result.error.type)
+
+      expect(await ctx.run.orThrow(loadPayment(result.value))).toMatchObject({
+        amount: 800,
+        tipAmount: 100,
+        expiresAt: null,
+      })
+      await expect(ctx.run(addDinner(billId, 500))).resolves.toMatchObject({
+        ok: false,
+        error: { type: "BillLocked" },
+      })
+    }, 15_000)
+
     test("refuses a paid, a canceled and a charging payment", async () => {
       await using ctx = await setUp()
       const paid = await ctx.run.orThrow(createPayment(keypadPayment))

@@ -16,6 +16,9 @@ export interface UiParityEntry {
   readonly allowedDifferences?: Readonly<Record<string, string>>
 }
 
+const noCashReceivedField =
+  "Finito takes the rounded charge in cash and changes the tip on a screen of its own instead of a field for the cash received (payment/0049)"
+
 export const uiParityMap: ReadonlyArray<UiParityEntry> = [
   {
     native: "src/components/app/access-gate.tsx",
@@ -1127,16 +1130,11 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
         "web animates the method pill with motion's layout animation; Finito draws the methods as Activity's tabs, whose kit pill slides to the active one, with its icon and name",
       SuccessPanel:
         "Finito's Paid screen is its own file, paid-screen.tsx, which leads with the amount paid (design/0020)",
-      Field:
-        "Finito takes the rounded charge in cash and changes the tip on a screen of its own instead of a field for the cash received (payment/0049)",
-      FieldDescription:
-        "Finito takes the rounded charge in cash and changes the tip on a screen of its own instead of a field for the cash received (payment/0049)",
-      FieldError:
-        "Finito takes the rounded charge in cash and changes the tip on a screen of its own instead of a field for the cash received (payment/0049)",
-      FieldLabel:
-        "Finito takes the rounded charge in cash and changes the tip on a screen of its own instead of a field for the cash received (payment/0049)",
-      Input:
-        "Finito takes the rounded charge in cash and changes the tip on a screen of its own instead of a field for the cash received (payment/0049)",
+      Field: noCashReceivedField,
+      FieldDescription: noCashReceivedField,
+      FieldError: noCashReceivedField,
+      FieldLabel: noCashReceivedField,
+      Input: noCashReceivedField,
     },
   },
   {

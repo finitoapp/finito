@@ -36,7 +36,10 @@ screen needed it canceled and charged again. The merchant decided on
   canceling, since the sale goes on.
 - It is refused for a payment that is paid or canceled, and while the payment
   records money that may be on its way: a card terminal or Qerko attempt, a
-  Cashu token being received (`loadPaymentHasOpenAttempt`).
+  Cashu token being received (`loadPaymentHasOpenAttempt`). An expired
+  payment is changed like a pending one.
+- A payment paid while the keypad is open closes it and shows Paid. No Bolt
+  Card is read meanwhile, since it would pay the amount being changed.
 - The canceled payment names the one charged instead
   (`payment.replacedByPaymentId`), and the statistics' canceled payments do
   not count it.
@@ -70,6 +73,8 @@ one to it.
 - `packages/core/src/modules/payment/payment-actions.test.ts > payment actions > changing the tip of an unpaid payment (payment/0049) > keeps the lines the bill had when it was first charged`
 - `packages/core/src/modules/payment/payment-actions.test.ts > payment actions > changing the tip of an unpaid payment (payment/0049) > keeps the payment when the tip stays the same`
 - `packages/core/src/modules/payment/payment-actions.test.ts > payment actions > changing the tip of an unpaid payment (payment/0049) > refuses a paid, a canceled and a charging payment`
+- `packages/core/src/modules/payment/payment-actions.test.ts > payment actions > changing the tip of an unpaid payment (payment/0049) > charges an expired payment again and locks its bill`
+- `apps/native-app/src/core/route-access.test.ts > native route access > matches a dynamic segment and prefers the static sibling`
 - `packages/core/src/modules/sales-stats/sales-stats-queries.test.ts > signals > a payment charged again with another tip is not counted (payment/0049)`
 - `packages/core/src/modules/eet/eet-actions.test.ts > createEetSale > reports what was received for $name`
 - `packages/core/src/modules/eet/eet-actions.test.ts > createEetSale > leaves the tip out of the cash received while tips belong to employees`
@@ -78,4 +83,5 @@ one to it.
 
 Finito's cash tab without the field and the way to the keypad and back are
 driven end to end by `apps/native-app/e2e/flows/eet/cash-received-reported.yaml`,
-which `check:decisions` cannot list.
+which `check:decisions` cannot list. The keypad closing itself and the Bolt
+Card reader behind it have no automated test.

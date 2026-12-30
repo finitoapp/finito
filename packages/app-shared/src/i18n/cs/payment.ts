@@ -400,8 +400,7 @@ export const csPayment = {
   "paymentTip.change.currentNone": "Zatím bez spropitného",
   "paymentTip.change.error.open":
     "Spropitné teď změnit nejde, platba možná právě probíhá.",
-  "paymentTip.change.error.closed":
-    "Tahle platba už je zaplacená nebo zrušená.",
+  "paymentTip.change.error.closed": "Tato platba už je zaplacená nebo zrušená.",
   "paymentWait.back": "Zpět na terminál",
   "paymentWait.boltCard.awaitingSettlement":
     "Karta přijata, čekám na platbu...",
