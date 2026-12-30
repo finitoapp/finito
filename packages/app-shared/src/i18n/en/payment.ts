@@ -399,6 +399,12 @@ export const enPayment = {
     "The tip of {tip} is {share} of the order.",
   "paymentTip.staff.confirm.confirm": "Charge {amount}",
   "paymentTip.staff.confirm.cancel": "Fix the amount",
+  "paymentTip.change.title": "Change tip",
+  "paymentTip.change.current": "Now {amount}, including {tip} tip",
+  "paymentTip.change.currentNone": "No tip so far",
+  "paymentTip.change.error.open":
+    "The tip cannot be changed while the payment may be going through.",
+  "paymentTip.change.error.closed": "This payment is already paid or canceled.",
   "paymentWait.back": "Back to terminal",
   "paymentWait.boltCard.awaitingSettlement":
     "Card accepted, waiting for the payment...",
@@ -484,6 +490,7 @@ export const enPayment = {
   "paymentWait.cashPaid.prompt": "Accept cash payment",
   "paymentWait.cashPaid.received": "Cash received",
   "paymentWait.cashPaid.receivedTooLow": "Enter at least {amount}.",
+  "paymentWait.cashPaid.rounded": "Rounded, exactly {amount}",
   "paymentWait.cashPaid.unavailable":
     "Cash register is not attached to this payment.",
   "paymentWait.copyQr": "Copy QR code content",
@@ -564,6 +571,8 @@ export const enPayment = {
     "This payment does not have a scannable request.",
   "paymentWait.notFound": "Payment was not found.",
   "paymentWait.paid": "Payment received",
+  "paymentWait.tip.add": "Add tip",
+  "paymentWait.tip.included": "Including {amount} tip",
   "paymentWait.pay": "Pay",
   "paymentWait.prepareError": "Could not prepare this payment method.",
   "paymentWait.prepareRetry": "Retry payment method",
@@ -799,6 +808,7 @@ export const enPayment = {
   "paymentDetail.history.title": "History",
   "paymentDetail.history.created": "Payment created",
   "paymentDetail.history.canceled": "Canceled",
+  "paymentDetail.history.replaced": "Canceled, charged again with another tip",
   "paymentDetail.history.eetConfirmed": "Confirmed by EET",
   "paymentDetail.history.technical.payment": "Payment",
   "paymentWait.method.bitcoin": "Bitcoin",

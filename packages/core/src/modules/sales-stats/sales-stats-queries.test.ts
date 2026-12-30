@@ -46,6 +46,7 @@ import type { DeviceId } from "../device/device-types.ts"
 import { itemsByPaymentIdQuery } from "../item/item-queries.ts"
 import {
   cancelPayment,
+  changePaymentTip,
   confirmPaymentPaidDespiteCancellation,
   createPayment,
   deleteUnpaidPayment,
@@ -1481,6 +1482,23 @@ describe("signals", () => {
       ])
     )
     expect(await context.load(signalsQuery(june5))).toHaveLength(3)
+  })
+
+  test("a payment charged again with another tip is not counted (payment/0049)", async () => {
+    await using context = await createStatsContext()
+    context.at("2026-06-05T10:00:00.000Z")
+    await using r = context.run()
+    const id = await context.createTestPayment({ amount: 300 })
+    await r.orThrow(
+      changePaymentTip({
+        paymentId: id,
+        tipAmount: NonNegativeInteger(100),
+        deviceId: null,
+        cardTerminalLinked: false,
+      })
+    )
+
+    await expect(context.load(signalsQuery(june5))).resolves.toEqual([])
   })
 
   test("a canceled payment stays counted once it is deleted (payment/0029)", async () => {

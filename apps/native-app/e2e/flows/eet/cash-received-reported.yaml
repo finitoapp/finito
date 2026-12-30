@@ -1,6 +1,7 @@
-# web eet.spec.ts: "a cash sale is reported as the cash received". That Mark
-# as paid stays disabled below the charge is checked on Android only. Money
-# matches "CZK.80": Intl puts a no-break space after the code.
+# web eet.spec.ts: "a cash sale is reported as the cash received". Finito has no
+# field for it: the change left is a tip, changed on its own screen
+# (payment/0049). Money matches "CZK.80": Intl puts a no-break space after the
+# code.
 appId: ${APP_ID}
 tags: [eet]
 ---
@@ -13,7 +14,7 @@ tags: [eet]
     env:
       PATH: /__mock/eet/reset
 - runFlow: ../../subflows/enable-eet.yaml
-# 78.90 confirmed as prefilled is reported rounded to 79.00.
+# 78.90 is reported rounded to 79.00.
 - runFlow:
     file: ../../subflows/take-cash-payment.yaml
     env:
@@ -41,30 +42,39 @@ tags: [eet]
     file: ../../subflows/tap-label.yaml
     env:
       LABEL: ${output.t["paymentWait.method.cash"]}
+# Cash takes whole crowns; the exact charge stands under them.
+- assertVisible: '${output.tv("paymentWait.cashPaid.rounded", { amount: "CZK.78.90" })}'
+# Back from changing the tip leaves the payment as it was.
 - runFlow:
-    file: ../../subflows/fill-input.yaml
+    file: ../../subflows/tap-label.yaml
     env:
-      LABEL: ${output.t["paymentWait.cashPaid.received"]}
-      VALUE: "77"
+      LABEL: ${output.t["paymentWait.tip.add"]}
+- extendedWaitUntil:
+    visible: ${output.t["paymentTip.change.currentNone"]}
+    timeout: 15000
 - runFlow:
-    when:
-      platform: Android
-    commands:
-      - hideKeyboard
-      - assertVisible:
-          text: ${output.t["paymentWait.cashPaid.action"]}
-          enabled: false
-- runFlow:
-    file: ../../subflows/fill-input.yaml
+    file: ../../subflows/tap-label.yaml
     env:
-      LABEL: ${output.t["paymentWait.cashPaid.received"]}
-      VALUE: "80"
+      LABEL: ${output.t["nav.back"]}
 - runFlow:
-    when:
-      platform: Android
-    commands:
-      - hideKeyboard
-- assertVisible: '${output.tv("paymentWait.cashPaid.tip", { amount: "CZK.1" })}'
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["paymentWait.tip.add"]}
+- extendedWaitUntil:
+    visible: ${output.t["paymentTip.change.currentNone"]}
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/enter-amount.yaml
+    env:
+      AMOUNT: "80"
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      PATTERN: '${output.tv("paymentTip.staff.charge", { amount: "CZK.80" })}'
+# The new payment opens on cash again.
+- extendedWaitUntil:
+    visible: '${output.tv("paymentWait.tip.included", { amount: "CZK.1" })}'
+    timeout: 15000
 - runFlow: ../../subflows/mark-cash-paid.yaml
 - runFlow:
     file: ../../subflows/eet-mock.yaml
@@ -76,7 +86,8 @@ tags: [eet]
     env:
       ROUTE: activity/${output.paymentId}
       TEXT: '${output.tv("paymentDetail.number", { number: "(\\d{6}-)?([A-Z]+-)?\\d+" })}'
-- assertVisible: '${output.tv("paymentDetail.facts.cashReceived", { amount: "CZK.80" })}'
+# The change left is the payment's tip, on top of 79 for the goods.
+- assertVisible: '.*${output.tv("paymentDetail.hero.tipIncluded", { amount: "CZK.1" })}.*'
 - scrollUntilVisible:
     element: ${output.t["paymentDetail.history.eetConfirmed"]}
     timeout: 20000

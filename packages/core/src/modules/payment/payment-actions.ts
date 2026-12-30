@@ -65,6 +65,7 @@ import {
   insertPaymentLineRows,
   snapshotBillLinesForPayment,
 } from "../payment-line/payment-line-actions.ts"
+import { paymentLinesToCopyQuery } from "../payment-line/payment-line-queries.ts"
 import {
   type PaymentNumberDeps,
   upsertPaymentNumberRows,
@@ -121,6 +122,7 @@ import { cashCorrectionOf } from "./payment-cash-correction-utils.ts"
 import { isCashPayable, roundCashAmount } from "./payment-cash-utils.ts"
 import {
   type AccountCurrencyMismatchError,
+  type ChangePaymentTipError,
   type CorrectPaymentToCashError,
   type CreatePaymentError,
   createCardManualConfirmDisabledError,
@@ -180,7 +182,10 @@ import {
   paymentSparkDetailsByIdQuery,
 } from "./payment-queries.ts"
 import { createVariableSymbolFromSerialNumber } from "./payment-symbol-utils.ts"
-import { calculatePaymentBaseAmount } from "./payment-tip-utils.ts"
+import {
+  calculatePaymentAmounts,
+  calculatePaymentBaseAmount,
+} from "./payment-tip-utils.ts"
 import type { PaymentAccountKind, PaymentId } from "./payment-types.ts"
 
 /**
@@ -401,6 +406,7 @@ export const createPayment =
     iban,
     cardTerminalLinked = false,
     keypadLines = [],
+    replacedPaymentId,
     ...input
   }: InsertValues<typeof payment> & {
     readonly cashRegister?: Omit<InsertValues<typeof paymentCashRegister>, "id">
@@ -418,6 +424,12 @@ export const createPayment =
      * add up to the payment's goods; a payment of a bill takes none.
      */
     readonly keypadLines?: ReadonlyArray<KeypadLine>
+    /**
+     * The payment this one is charged instead of, canceled in the same batch;
+     * its frozen lines are copied, so both sold the same. Only
+     * `changePaymentTip` passes it, which checks it may be called off.
+     */
+    readonly replacedPaymentId?: PaymentId
   }): Task<PaymentId, CreatePaymentError, PaymentNumberDeps & DateDep> =>
   async (run) => {
     assertHasSparkIdentifier(
@@ -452,21 +464,29 @@ export const createPayment =
         "Keypad lines must be distinct tiles adding up to the payment's goods."
       )
     }
-    const [openResult, methodsResult, keypadSaleResult] = await Promise.all([
-      billId === null ? null : run(requireBillAcceptingPayment(billId)),
-      run(
-        loadPaymentMethodsOffered({
-          cashRegister,
-          spark,
-          iban,
-          currency: input.currency,
-          cardTerminalLinked,
-        })
-      ),
-      billId === null
-        ? run(loadItemsOfKeypadSale({ currency: input.currency, keypadLines }))
-        : ok([]),
-    ])
+    const [openResult, methodsResult, keypadSaleResult, copiedLines] =
+      await Promise.all([
+        billId === null ? null : run(requireBillAcceptingPayment(billId)),
+        run(
+          loadPaymentMethodsOffered({
+            cashRegister,
+            spark,
+            iban,
+            currency: input.currency,
+            cardTerminalLinked,
+          })
+        ),
+        billId === null
+          ? run(
+              loadItemsOfKeypadSale({ currency: input.currency, keypadLines })
+            )
+          : ok([]),
+        replacedPaymentId === undefined
+          ? null
+          : run.deps.evolu.loadQuery(
+              paymentLinesToCopyQuery(replacedPaymentId)
+            ),
+      ])
     if (openResult !== null && !openResult.ok) return openResult
     if (!methodsResult.ok) return methodsResult
     if (!keypadSaleResult.ok) return keypadSaleResult
@@ -553,7 +573,24 @@ export const createPayment =
               )
             }
 
-            if (billLineSnapshot !== null) {
+            if (replacedPaymentId !== undefined && copiedLines !== null) {
+              insertPaymentLineRows(
+                run.deps.evolu,
+                copiedLines.map((line) => ({ ...line, paymentId: id })),
+                { ...options, owner: evoluOwner }
+              )
+              run.deps.evolu.update(
+                "payment",
+                {
+                  id: replacedPaymentId,
+                  canceledAt: TimestampMsSchema.decode(
+                    run.deps.date.now().getTime()
+                  ),
+                  replacedByPaymentId: id,
+                },
+                { ...options, owner: evoluOwner }
+              )
+            } else if (billLineSnapshot !== null) {
               snapshotBillLinesForPayment(
                 run.deps.evolu,
                 id,
@@ -1746,6 +1783,63 @@ export const cancelPayment =
     )
 
     return ok(paymentId)
+  }
+
+/**
+ * Changes the tip of a payment that waits for money (payment/0049): the
+ * payment is canceled and another one charged for the same goods with
+ * `tipAmount`, in one batch, whose id is returned. The amount is never
+ * rewritten in place, since the customer may already have scanned a QR code
+ * for it; money still sent to the old payment is claimed to it
+ * (payment/0004). Refused while money may be on its way. An unchanged tip
+ * keeps the payment.
+ */
+export const changePaymentTip =
+  ({
+    paymentId,
+    tipAmount,
+    deviceId,
+    cardTerminalLinked,
+  }: {
+    readonly paymentId: PaymentId
+    readonly tipAmount: NonNegativeInteger
+    readonly deviceId: DeviceId | null
+    /** As `createPayment`'s (payment/0017). */
+    readonly cardTerminalLinked: boolean
+  }): Task<PaymentId, ChangePaymentTipError, PaymentNumberDeps & DateDep> =>
+  async (run) => {
+    const paymentResult = await run(loadPayment(paymentId))
+    if (!paymentResult.ok) return paymentResult
+    const current = paymentResult.value
+
+    const status = await run.ok(loadPaymentStatus(current))
+    if (status === "paid") {
+      return err(createPaymentAlreadyPaidError({ id: paymentId }))
+    }
+    if (status === "canceled") {
+      return err(createPaymentCanceledError({ id: paymentId }))
+    }
+    if (tipAmount === current.tipAmount) return ok(paymentId)
+    if (await run.ok(loadPaymentHasOpenAttempt(paymentId))) {
+      return err(createPaymentAttemptOpenError({ id: paymentId }))
+    }
+
+    return run(
+      createPayment({
+        deviceId,
+        billId: current.billId,
+        tableId: current.tableId,
+        currency: current.currency,
+        ...calculatePaymentAmounts({
+          amount: calculatePaymentBaseAmount(current),
+          tipAmount,
+        }),
+        canceledAt: null,
+        expiresAt: null,
+        cardTerminalLinked,
+        replacedPaymentId: paymentId,
+      })
+    )
   }
 
 export type DeleteUnpaidPaymentError =

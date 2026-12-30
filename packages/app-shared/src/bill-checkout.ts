@@ -15,6 +15,7 @@ import {
 import type { BillLineSummary } from "@payky/core/modules/bill-line/bill-line-summary"
 import { deriveBillGoodsTotal } from "@payky/core/modules/bill-line/bill-line-utils"
 import type {
+  ChangePaymentTipError,
   CreatePreparedPaymentError,
   MarkPaymentPaidCashError,
 } from "@payky/core/modules/payment/payment-errors"
@@ -120,6 +121,19 @@ export const createPaymentErrorKeys = {
   NoPayableMethod: "bill.noPayableMethod",
   KeypadTileStale: "payment.create.keypadTileStale",
 } satisfies Record<CreatePreparedPaymentError["type"], TranslationKey>
+
+/** The toast each refusal of `changePaymentTip` shows (payment/0049). */
+export const changePaymentTipErrorKeys = {
+  PaymentNotFound: "payment.create.error",
+  PaymentAlreadyPaid: "paymentTip.change.error.closed",
+  PaymentCanceled: "paymentTip.change.error.closed",
+  PaymentAttemptOpen: "paymentTip.change.error.open",
+  BillNotFound: "payment.create.error",
+  BillStatusNotAllowed: "payment.create.error",
+  BillTotalNotPositive: "payment.create.billTotalNotPositive",
+  NoPayableMethod: "bill.noPayableMethod",
+  KeypadTileStale: "payment.create.keypadTileStale",
+} satisfies Record<ChangePaymentTipError["type"], TranslationKey>
 
 /**
  * What the payment screen says when Mark as paid in cash is refused. A

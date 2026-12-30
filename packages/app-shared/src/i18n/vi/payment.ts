@@ -408,6 +408,12 @@ export const viPayment = {
     "Tiền tip {tip} bằng {share} hóa đơn.",
   "paymentTip.staff.confirm.confirm": "Thu {amount}",
   "paymentTip.staff.confirm.cancel": "Sửa số tiền",
+  "paymentTip.change.title": "Đổi tiền tip",
+  "paymentTip.change.current": "Hiện tại {amount}, gồm {tip} tiền tip",
+  "paymentTip.change.currentNone": "Chưa có tiền tip",
+  "paymentTip.change.error.open":
+    "Chưa đổi được tiền tip vì thanh toán có thể đang diễn ra.",
+  "paymentTip.change.error.closed": "Thanh toán này đã được trả hoặc đã hủy.",
   "paymentWait.back": "Quay lại máy thu tiền",
   "paymentWait.boltCard.awaitingSettlement":
     "Thẻ đã được chấp nhận, đang chờ thanh toán...",
@@ -492,6 +498,7 @@ export const viPayment = {
   "paymentWait.cashPaid.prompt": "Nhận thanh toán tiền mặt",
   "paymentWait.cashPaid.received": "Tiền mặt đã nhận",
   "paymentWait.cashPaid.receivedTooLow": "Nhập ít nhất {amount}.",
+  "paymentWait.cashPaid.rounded": "Đã làm tròn, chính xác là {amount}",
   "paymentWait.cashPaid.unavailable":
     "Két tiền chưa được gắn với khoản thanh toán này.",
   "paymentWait.copyQr": "Sao chép nội dung mã QR",
@@ -570,6 +577,8 @@ export const viPayment = {
   "paymentWait.missingRequest": "Khoản thanh toán này không có mã để quét.",
   "paymentWait.notFound": "Không tìm thấy khoản thanh toán.",
   "paymentWait.paid": "Đã nhận thanh toán",
+  "paymentWait.tip.add": "Thêm tiền tip",
+  "paymentWait.tip.included": "Gồm {amount} tiền tip",
   "paymentWait.pay": "Trả",
   "paymentWait.prepareError": "Không chuẩn bị được phương thức thanh toán này.",
   "paymentWait.prepareRetry": "Thử lại phương thức này",
@@ -797,6 +806,7 @@ export const viPayment = {
   "paymentDetail.history.title": "Diễn biến",
   "paymentDetail.history.created": "Đã tạo thanh toán",
   "paymentDetail.history.canceled": "Đã hủy",
+  "paymentDetail.history.replaced": "Đã hủy, thu lại với tiền tip khác",
   "paymentDetail.history.eetConfirmed": "EET đã xác nhận",
   "paymentDetail.history.technical.payment": "Thanh toán",
   "paymentWait.method.bitcoin": "Bitcoin",

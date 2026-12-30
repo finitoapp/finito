@@ -35,6 +35,38 @@ export const paymentLinesByPaymentIdQuery = cacheQuery((paymentId: PaymentId) =>
 )
 
 /**
+ * Every line frozen for a payment, of a bill or of a keypad sale, for
+ * copying them to the payment that replaces it (payment/0049).
+ */
+export const paymentLinesToCopyQuery = cacheQuery((paymentId: PaymentId) =>
+  createQuery((db) =>
+    db
+      .selectFrom("paymentLine")
+      .select([
+        "billId",
+        "catalogItemId",
+        "itemId",
+        "type",
+        "quantity",
+        "totalAmount",
+        "discountShare",
+      ])
+      .where("paymentId", "=", paymentId)
+      .where("isDeleted", "is not", sqliteTrue)
+      .where("itemId", "is not", null)
+      .where("type", "is not", null)
+      .where("quantity", "is not", null)
+      .where("totalAmount", "is not", null)
+      .$narrowType<{
+        itemId: KyselyNotNull
+        type: KyselyNotNull
+        quantity: KyselyNotNull
+        totalAmount: KyselyNotNull
+      }>()
+  )
+)
+
+/**
  * What a keypad sale sold (payment/0040): its payment lines without a bill,
  * each with its item's name, currency and VAT rate. Empty for a payment of a
  * bill, and for a keypad sale that kept no lines.

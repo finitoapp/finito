@@ -45,29 +45,8 @@ tags: [eet]
 - scrollUntilVisible:
     element: ${output.re(output.t["settings.eet.tip.note"])}
 - assertVisible: ${output.re(output.t["settings.eet.tip.description"])}
-# A cash payment with a 10% tip is reported as its goods in whole crowns.
-- runFlow:
-    file: ../../subflows/goto.yaml
-    env:
-      ROUTE: ""
-      TEXT: ${output.t["home.pay"]}
-- runFlow: ../../subflows/to-tip-step.yaml
-- tapOn: '${output.tv("settings.tips.percentages.value", { value: 10 })}'
-- runFlow:
-    file: ../../subflows/tap-label.yaml
-    env:
-      LABEL: ${output.t["paymentWait.method.cash"]}
-- runFlow:
-    file: ../../subflows/fill-input.yaml
-    env:
-      LABEL: ${output.t["paymentWait.cashPaid.received"]}
-      VALUE: "6.49"
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - hideKeyboard
-- runFlow: ../../subflows/mark-cash-paid.yaml
+# 7 in cash with a tip is reported as its goods in whole crowns.
+- runFlow: ../../subflows/eet-pay-with-tip.yaml
 - runFlow:
     file: ../../subflows/eet-mock.yaml
     env:

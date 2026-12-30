@@ -395,6 +395,13 @@ export const csPayment = {
   "paymentTip.staff.confirm.description": "Spropitné {tip} je {share} účtu.",
   "paymentTip.staff.confirm.confirm": "Účtovat {amount}",
   "paymentTip.staff.confirm.cancel": "Opravit částku",
+  "paymentTip.change.title": "Změnit spropitné",
+  "paymentTip.change.current": "Teď {amount}, z toho spropitné {tip}",
+  "paymentTip.change.currentNone": "Zatím bez spropitného",
+  "paymentTip.change.error.open":
+    "Spropitné teď změnit nejde, platba možná právě probíhá.",
+  "paymentTip.change.error.closed":
+    "Tahle platba už je zaplacená nebo zrušená.",
   "paymentWait.back": "Zpět na terminál",
   "paymentWait.boltCard.awaitingSettlement":
     "Karta přijata, čekám na platbu...",
@@ -478,6 +485,7 @@ export const csPayment = {
   "paymentWait.cashPaid.prompt": "Přijměte hotovostní platbu",
   "paymentWait.cashPaid.received": "Přijatá hotovost",
   "paymentWait.cashPaid.receivedTooLow": "Zadejte alespoň {amount}.",
+  "paymentWait.cashPaid.rounded": "Zaokrouhleno, přesně {amount}",
   "paymentWait.cashPaid.unavailable": "K této platbě není připojená pokladna.",
   "paymentWait.copyQr": "Zkopírovat obsah QR kódu",
   "paymentWait.detail": "Detail platby",
@@ -556,6 +564,8 @@ export const csPayment = {
   "paymentWait.missingRequest": "Tato platba nemá žádost ke skenování.",
   "paymentWait.notFound": "Platba nebyla nalezena.",
   "paymentWait.paid": "Platba přijata",
+  "paymentWait.tip.add": "Přidat spropitné",
+  "paymentWait.tip.included": "Včetně spropitného {amount}",
   "paymentWait.pay": "Zaplatit",
   "paymentWait.prepareError": "Tuto platební metodu se nepodařilo připravit.",
   "paymentWait.prepareRetry": "Zkusit platební metodu znovu",
@@ -782,6 +792,8 @@ export const csPayment = {
   "paymentDetail.history.title": "Průběh",
   "paymentDetail.history.created": "Platba vytvořena",
   "paymentDetail.history.canceled": "Zrušena",
+  "paymentDetail.history.replaced":
+    "Zrušena, naúčtována znovu s jiným spropitným",
   "paymentDetail.history.eetConfirmed": "EET potvrzeno",
   "paymentDetail.history.technical.payment": "Platba",
   "paymentWait.method.bitcoin": "Bitcoin",

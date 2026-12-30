@@ -33,6 +33,12 @@ export const payment = {
   currency: FiatCurrencySchema,
   tipAmount: NonNegativeIntegerSchema,
   canceledAt: TimestampMsSchema.nullable(),
+  /**
+   * The payment charged instead of this one, set with `canceledAt` by
+   * `changePaymentTip` (payment/0049): it was called off only to be charged
+   * again with another tip, so the statistics do not count it as canceled.
+   */
+  replacedByPaymentId: PaymentId.nullable(),
   confirmedPaidAt: TimestampMsSchema.nullable(),
   /**
    * Set once, never cleared, by `acknowledgePaymentExcessSettlement`.

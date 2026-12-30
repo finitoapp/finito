@@ -1,6 +1,6 @@
 # 0001 A cash sale reports the cash received
 
-Status: accepted
+Status: superseded by payment/0049
 Date: 2026-09-28
 
 ## Context

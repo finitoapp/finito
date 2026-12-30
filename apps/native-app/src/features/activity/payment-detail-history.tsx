@@ -151,7 +151,11 @@ export function PaymentHistory({
           {
             key: "canceled",
             at: new Date(payment.canceledAt).getTime(),
-            title: t("paymentDetail.history.canceled"),
+            title: t(
+              payment.replacedByPaymentId === null
+                ? "paymentDetail.history.canceled"
+                : "paymentDetail.history.replaced"
+            ),
           },
         ]),
     ...sales.flatMap(
