@@ -253,7 +253,9 @@ function PaymentDetailContent({
           <Button
             className="h-12"
             nativeButton={false}
-            render={<Link to="/payment/$paymentId" params={{ paymentId }} />}
+            render={
+              <Link to="/payment/$paymentId" params={{ paymentId }} replace />
+            }
           >
             {t("paymentDetail.backToPayment")}
           </Button>

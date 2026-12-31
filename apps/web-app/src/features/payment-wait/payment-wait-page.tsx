@@ -1246,6 +1246,7 @@ function PaymentWaitRequest({ paymentId }: { readonly paymentId: PaymentId }) {
                       <Link
                         to="/activity/$paymentId"
                         params={{ paymentId }}
+                        replace
                         aria-label={t("paymentWait.detail")}
                       />
                     }

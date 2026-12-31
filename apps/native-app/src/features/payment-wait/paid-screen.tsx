@@ -72,7 +72,7 @@ export function Paid({ paymentId }: { readonly paymentId: PaymentId }) {
             w="100%"
             label={t("paymentWait.detail")}
             onPress={() =>
-              router.push({
+              router.replace({
                 pathname: "/activity/[paymentId]",
                 params: { paymentId },
               })

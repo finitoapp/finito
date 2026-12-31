@@ -204,7 +204,7 @@ function PaymentDetail({ paymentId }: { readonly paymentId: PaymentId }) {
           label={t("paymentDetail.backToPayment")}
           onPress={() => {
             preloadPaymentWait(paymentId)
-            router.push({
+            router.replace({
               pathname: "/payment/[paymentId]",
               params: { paymentId },
             })

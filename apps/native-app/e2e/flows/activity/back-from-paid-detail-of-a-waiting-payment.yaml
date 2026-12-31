@@ -1,0 +1,29 @@
+# web activity.spec.ts: "one Back leaves the detail of a payment that was opened again from its detail".
+appId: ${APP_ID}
+tags: [activity]
+---
+- runFlow: ../../subflows/seed-onboarding.yaml
+- runFlow: ../../subflows/to-tip-step.yaml
+- tapOn: ${output.re(output.t["paymentTip.none"])}
+- extendedWaitUntil:
+    visible: ${output.t["paymentWait.pay"]}
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: activity
+      TEXT: ${output.t["activity.title"]}
+- tapOn: ${output.t["activity.sales.keypad"]}
+- extendedWaitUntil:
+    visible: ${output.t["paymentDetail.backToPayment"]}
+    timeout: 15000
+- tapOn: ${output.t["paymentDetail.backToPayment"]}
+- runFlow: ../../subflows/mark-cash-paid.yaml
+- runFlow: ../../subflows/open-paid-detail.yaml
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["nav.back"]}
+- extendedWaitUntil:
+    visible: ${output.t["activity.title"]}
+    timeout: 10000
