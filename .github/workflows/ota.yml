@@ -1,7 +1,7 @@
 name: Publish OTA
 
 # Publishes a commit to Finito's Android app over the air (docs/releases.md,
-# ota/0008, ota/0009). `export` runs the app's code and holds no secret. Then
+# ota/0008 to 0010). `export` runs the app's code and holds no secret. Then
 # edge and production each wait for an approval of their own and publish that
 # one export; their jobs hold the signing key and treat it as data.
 on:
@@ -13,11 +13,10 @@ on:
         default: main
         required: true
       message:
-        description: What changed
+        description: What changed (the commit's subject when empty)
         type: string
-        required: true
 
-run-name: "OTA: ${{ inputs.message }}"
+run-name: "OTA: ${{ inputs.message || inputs.commit }}"
 
 permissions:
   contents: read
@@ -40,6 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       sha: ${{ steps.commit.outputs.sha }}
+      subject: ${{ steps.commit.outputs.subject }}
       runtime: ${{ steps.runtime.outputs.runtime }}
       production: ${{ steps.runtime.outputs.production }}
 
@@ -61,6 +61,7 @@ jobs:
             exit 1
           fi
           echo "sha=$(git rev-parse HEAD)" >> "${GITHUB_OUTPUT}"
+          echo "subject=$(git log -1 --format=%s)" >> "${GITHUB_OUTPUT}"
           git log -1 --format="%H · %s" >> "${GITHUB_STEP_SUMMARY}"
 
       - name: Setup Node
@@ -116,33 +117,6 @@ jobs:
           # As long as an approval may be waited for.
           retention-days: 30
 
-  check:
-    name: Quality checks
-    needs: export
-    if: needs.export.outputs.production == 'true'
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.export.outputs.sha }}
-          persist-credentials: false
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-
-      - name: Run quality checks
-        run: bun run check
-
   # An environment each, since an approval covers every job of its environment.
   publish-edge:
     name: Sign and publish to edge
@@ -196,15 +170,15 @@ jobs:
           OTA_SIGNING_KEY: ${{ secrets.OTA_SIGNING_KEY }}
           COMMIT: ${{ needs.export.outputs.sha }}
           RUNTIME: ${{ needs.export.outputs.runtime }}
-          MESSAGE: ${{ inputs.message }}
+          MESSAGE: ${{ inputs.message || needs.export.outputs.subject }}
           EXPORT_DIR: ${{ github.workspace }}/ota
           CERTIFICATE: ${{ github.workspace }}/apps/native-app/certs/certificate.pem
         run: bun --no-env-file publish.ts
 
-  # Skipped with `check`, for a commit production does not take.
   publish-production:
     name: Sign and publish to production
-    needs: [export, check]
+    needs: export
+    if: needs.export.outputs.production == 'true'
     environment: ota-production
     runs-on: ubuntu-latest
     env:

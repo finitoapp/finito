@@ -1,6 +1,6 @@
 # 0007 Production takes only checked commits of main or a hotfix
 
-Status: accepted
+Status: superseded by ota/0010
 Date: 2026-12-31
 
 ## Context
