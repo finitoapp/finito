@@ -33,7 +33,8 @@ up either.
 ## Alternatives considered
 
 - Publishing from CI: a clean environment, but the signing key would have to
-  be a repository secret, which ota/0001 rejected.
+  be a repository secret, which ota/0001 rejected. Narrowed by
+  ota/0008: the key is there, behind an approval.
 - Reading the check's result from GitHub: no commit on main has one. Running
   the workflow on every push to main would add a run per merge for the few
   commits that are ever published.
@@ -42,7 +43,8 @@ up either.
 
 Publishing to production takes a few minutes longer, a hotfix included. The
 script guards against mistakes, not against someone who holds the key: they
-can call `eoas` directly.
+can call `eoas` directly. Since ota/0008 updates are published from CI, which
+holds production to the same rule.
 
 ## Enforced by
 
