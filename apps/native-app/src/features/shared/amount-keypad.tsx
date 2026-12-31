@@ -20,6 +20,7 @@ import { Animated, StyleSheet } from "react-native"
 import { Text, useTheme, XStack, YStack } from "tamagui"
 import { AmountFigure } from "../../components/amount-figure.tsx"
 import { replay } from "../../components/motion.ts"
+import { underBarTitle } from "../../components/screen.tsx"
 import { Button } from "../../components/ui/button.tsx"
 import { useChangePulse } from "../../hooks/use-change-pulse.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
@@ -117,7 +118,9 @@ const bubbleKeyframes = {
  *
  * The staff's tip step (payment/0036) stands at the order while nothing is
  * typed (`emptyAmount`), names its button after the amount
- * (`describeSubmit`) and says the tip under it (`belowAmount`).
+ * (`describeSubmit`) and says the tip under it (`belowAmount`). The tip's
+ * keypads name the amount in the bar (`titleInBar`), so it stands right under
+ * it at the size and height the payment screen then shows it (design/0022).
  */
 export function AmountKeypad({
   amountInputAtom,
@@ -129,6 +132,7 @@ export function AmountKeypad({
   describeSubmit,
   belowAmount,
   aboveSubmit,
+  titleInBar = false,
   keyboardPaused = false,
 }: {
   readonly amountInputAtom: AmountInputAtom
@@ -146,6 +150,8 @@ export function AmountKeypad({
   readonly belowAmount?: ReactNode
   /** Drawn between the keys and the submit button. */
   readonly aboveSubmit?: ReactNode
+  /** The screen's bar names the amount, which stands under it; no `header`. */
+  readonly titleInBar?: boolean
   /**
    * While true a physical keyboard neither types nor charges: a sheet of the
    * screen's own is over the keypad.
@@ -198,13 +204,18 @@ export function AmountKeypad({
   })
 
   return (
-    <YStack flex={1} justify="space-between">
-      {header ?? <YStack />}
+    <YStack
+      flex={1}
+      justify="space-between"
+      mt={titleInBar ? underBarTitle : 0}
+    >
+      {titleInBar ? null : (header ?? <YStack />)}
       <YStack gap={12}>
         <AmountDisplay
           amountInputAtom={amountInputAtom}
           currency={currency}
           emptyAmount={emptyAmount}
+          size={titleInBar ? "lg" : "xl"}
         />
         {belowAmount}
       </YStack>
@@ -224,10 +235,12 @@ const AmountDisplay = memo(function AmountDisplay({
   amountInputAtom,
   currency,
   emptyAmount,
+  size,
 }: {
   readonly amountInputAtom: AmountInputAtom
   readonly currency: FiatCurrency
   readonly emptyAmount: NonNegativeInteger | undefined
+  readonly size: "lg" | "xl"
 }) {
   const typed = useAtomValue(amountInputAtom)
   const locale = useLocale()
@@ -239,14 +252,14 @@ const AmountDisplay = memo(function AmountDisplay({
 
   const pulse = useChangePulse(parts.text)
 
-  // The one amount figure (`AmountFigure`), at its largest. The transform
+  // The one amount figure (`AmountFigure`). The transform
   // sits on a wrapper so `adjustsFontSizeToFit` measures the untransformed
   // text.
   return (
     <YStack items="center">
       <Animated.View style={[{ maxWidth: "100%" }, pulse]}>
         <AmountFigure
-          size="xl"
+          size={size}
           number={parts.number}
           unit={parts.unit}
           unitFirst={parts.unitFirst}

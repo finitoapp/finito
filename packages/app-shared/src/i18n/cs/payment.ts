@@ -395,7 +395,6 @@ export const csPayment = {
   "paymentTip.staff.confirm.description": "Spropitné {tip} je {share} účtu.",
   "paymentTip.staff.confirm.confirm": "Účtovat {amount}",
   "paymentTip.staff.confirm.cancel": "Opravit částku",
-  "paymentTip.change.title": "Změnit spropitné",
   "paymentTip.change.current": "Teď {amount}, z toho spropitné {tip}",
   "paymentTip.change.currentNone": "Zatím bez spropitného",
   "paymentTip.change.error.open":

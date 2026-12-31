@@ -7,7 +7,7 @@ import { expect, test } from "vitest"
 const source = (file: string) =>
   readFileSync(path.join(import.meta.dirname, file), "utf8")
 
-test("the amount stands at one height on the tip step and the payment screen", () => {
+test("the amount stands at one height on the tip screens and the payment screen", () => {
   const wait = source("payment-wait-page.tsx")
   expect(wait).toContain('<FadeHeader title={t("paymentWait.pay")} />')
   expect(wait).toContain("mt={underBarTitle}")
@@ -18,6 +18,18 @@ test("the amount stands at one height on the tip step and the payment screen", (
   expect(source("../shared/tip-choices.tsx")).toContain(
     "mt={titleInBar ? underBarTitle : 0}"
   )
+  // The keypads typing a tip: under the bar too, and no larger.
+  const keypad = source("../shared/amount-keypad.tsx")
+  expect(keypad).toContain("mt={titleInBar ? underBarTitle : 0}")
+  expect(keypad).toContain('size={titleInBar ? "lg" : "xl"}')
+  for (const file of ["payment-staff-tip.tsx", "payment-custom-tip-page.tsx"])
+    expect(source(`../payment-tip/${file}`)).toMatch(/^\s*titleInBar$/mu)
+  for (const file of [
+    "payment-tip-page.tsx",
+    "payment-custom-tip-page.tsx",
+    "payment-change-tip-page.tsx",
+  ])
+    expect(source(`../payment-tip/${file}`)).not.toContain("<FadeHeader />")
 })
 
 test("the bank QR takes the height left on the screen", () => {

@@ -108,7 +108,7 @@ function PaymentChangeTip({
 
   return (
     <Screen>
-      <FadeHeader title={t("paymentTip.change.title")} />
+      <FadeHeader title={t("paymentTip.staff.title")} />
       <YStack flex={1}>
         <PaymentStaffTipForm
           amount={calculatePaymentBaseAmount(payment)}

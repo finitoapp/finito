@@ -397,7 +397,6 @@ export const skPayment = {
   "paymentTip.staff.confirm.description": "Prepitné {tip} je {share} účtu.",
   "paymentTip.staff.confirm.confirm": "Účtovať {amount}",
   "paymentTip.staff.confirm.cancel": "Opraviť sumu",
-  "paymentTip.change.title": "Zmeniť prepitné",
   "paymentTip.change.current": "Teraz {amount}, z toho prepitné {tip}",
   "paymentTip.change.currentNone": "Zatiaľ bez prepitného",
   "paymentTip.change.error.open":

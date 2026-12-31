@@ -408,7 +408,6 @@ export const viPayment = {
     "Tiền tip {tip} bằng {share} hóa đơn.",
   "paymentTip.staff.confirm.confirm": "Thu {amount}",
   "paymentTip.staff.confirm.cancel": "Sửa số tiền",
-  "paymentTip.change.title": "Đổi tiền tip",
   "paymentTip.change.current": "Hiện tại {amount}, gồm {tip} tiền tip",
   "paymentTip.change.currentNone": "Chưa có tiền tip",
   "paymentTip.change.error.open":

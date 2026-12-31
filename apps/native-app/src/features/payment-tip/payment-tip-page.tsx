@@ -46,7 +46,7 @@ export function PaymentTipPage() {
   if (entry.entry === "staff")
     return (
       <Screen>
-        <FadeHeader />
+        <FadeHeader title={t("paymentTip.staff.title")} />
         <YStack flex={1}>
           <PaymentStaffTipForm
             amount={search.amount}

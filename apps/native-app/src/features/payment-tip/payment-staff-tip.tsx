@@ -140,32 +140,26 @@ export function PaymentStaffTipForm({
       submitLabel={t("paymentTip.continue")}
       describeSubmit={describeSubmit}
       onSubmit={handleSubmit}
-      header={
-        <YStack items="center" gap={4}>
-          <Text
-            fontSize={fontSize.base}
-            lineHeight={fontSize.base}
-            fontWeight={fontWeight.semibold}
-          >
-            {t("paymentTip.staff.title")}
-          </Text>
-          <Text
-            fontSize={fontSize.sm}
-            lineHeight={fontSize.sm}
-            color="muted-foreground"
-          >
-            {t("paymentTip.custom.orderTotal", { amount: formatMinor(amount) })}
-          </Text>
-        </YStack>
-      }
+      titleInBar
       belowAmount={
         <YStack items="center" gap={16}>
-          <StaffTipStatus
-            amount={amount}
-            currency={currency}
-            totalInputAtom={totalInputAtom}
-            current={current}
-          />
+          <YStack items="center" gap={4}>
+            <Text
+              fontSize={fontSize.sm}
+              lineHeight={fontSize.sm}
+              color="muted-foreground"
+            >
+              {t("paymentTip.custom.orderTotal", {
+                amount: formatMinor(amount),
+              })}
+            </Text>
+            <StaffTipStatus
+              amount={amount}
+              currency={currency}
+              totalInputAtom={totalInputAtom}
+              current={current}
+            />
+          </YStack>
           {roundUpEnabled ? (
             <RoundedTotals
               amount={amount}
@@ -256,7 +250,7 @@ function RoundedTotals({ amount, currency, totalInputAtom }: TotalInputProps) {
       }
     >
       {totals.map((rounded) => (
-        <ToggleGroupItem key={rounded} value={String(rounded)} flex={1}>
+        <ToggleGroupItem key={rounded} value={String(rounded)}>
           {formatMinor(rounded)}
         </ToggleGroupItem>
       ))}

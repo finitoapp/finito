@@ -10,7 +10,7 @@ import { Screen } from "../../components/screen.tsx"
 import { useCreateTerminalPayment } from "../../hooks/use-create-terminal-payment.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
-import { fontSize, fontWeight } from "../../theme/tokens.ts"
+import { fontSize } from "../../theme/tokens.ts"
 import { AmountKeypad } from "../shared/amount-keypad.tsx"
 import { parseTipSearch } from "./tip-search.ts"
 
@@ -40,32 +40,25 @@ export function PaymentCustomTipPage() {
 
   return (
     <Screen>
-      <FadeHeader />
+      <FadeHeader title={t("paymentTip.custom.label")} />
       <YStack flex={1}>
         <AmountKeypad
           amountInputAtom={tipInputAtom}
           currency={currency}
           submitLabel={t("paymentTip.continue")}
           onSubmit={handleContinue}
-          header={
-            <YStack items="center" gap={4}>
-              <Text
-                fontSize={fontSize.base}
-                lineHeight={fontSize.base}
-                fontWeight={fontWeight.semibold}
-              >
-                {t("paymentTip.custom.label")}
-              </Text>
-              <Text
-                fontSize={fontSize.sm}
-                lineHeight={fontSize.sm}
-                color="muted-foreground"
-              >
-                {t("paymentTip.custom.orderTotal", {
-                  amount: formatMoney({ value: amount, currency }, locale),
-                })}
-              </Text>
-            </YStack>
+          titleInBar
+          belowAmount={
+            <Text
+              text="center"
+              fontSize={fontSize.sm}
+              lineHeight={fontSize.sm}
+              color="muted-foreground"
+            >
+              {t("paymentTip.custom.orderTotal", {
+                amount: formatMoney({ value: amount, currency }, locale),
+              })}
+            </Text>
           }
         />
       </YStack>

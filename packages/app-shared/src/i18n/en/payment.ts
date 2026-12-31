@@ -399,7 +399,6 @@ export const enPayment = {
     "The tip of {tip} is {share} of the order.",
   "paymentTip.staff.confirm.confirm": "Charge {amount}",
   "paymentTip.staff.confirm.cancel": "Fix the amount",
-  "paymentTip.change.title": "Change tip",
   "paymentTip.change.current": "Now {amount}, including {tip} tip",
   "paymentTip.change.currentNone": "No tip so far",
   "paymentTip.change.error.open":
