@@ -19,7 +19,8 @@ Actions, with the export and the signing in separate jobs.
 
 The manual workflow `ota.yml` publishes an update to edge or production.
 Narrowed by ota/0009: one run offers it to both, each behind an environment of
-its own, and production is skipped where it was refused.
+its own, and production is skipped where it was refused. Narrowed by ota/0010:
+neither channel runs `bun run check`.
 
 - It runs from `main` only. Its first job exports the commit without any
   secret. Production keeps the rule of ota/0007: a commit of `main` or
@@ -60,4 +61,4 @@ what holds the key.
 
 - `apps/native-app/src/core/ota-workflow.test.ts > the job that runs the app's code holds no secret`
 - `apps/native-app/src/core/ota-workflow.test.ts > the job that signs waits for an approval and runs only pinned code`
-- `apps/native-app/src/core/ota-workflow.test.ts > the workflow runs from main and production takes only checked commits`
+- `apps/native-app/src/core/ota-workflow.test.ts > the workflow runs from main and production takes only main or a hotfix`

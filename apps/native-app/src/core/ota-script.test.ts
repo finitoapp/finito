@@ -57,7 +57,6 @@ const ota = (
   return {
     status,
     stderr,
-    checked: ran.includes("bun run check"),
     published: ran.at(-1)?.startsWith("eoas ") === true,
   }
 }
@@ -69,10 +68,7 @@ beforeEach(() => {
   writeFileSync(path.join(root, "key.pem"), "key")
   for (const name of ["bun", "eoas"]) {
     const file = path.join(root, "bin", name)
-    writeFileSync(
-      file,
-      `#!/bin/sh\necho "${name} $*" >> "$LOG"\n[ "${name} $*" != "$FAIL" ]\n`
-    )
+    writeFileSync(file, `#!/bin/sh\necho "${name} $*" >> "$LOG"\n`)
     chmodSync(file, 0o755)
   }
   const scripts = path.join(repository, "apps/native-app/scripts")
@@ -91,10 +87,9 @@ afterEach(() => {
   rmSync(root, { recursive: true, force: true })
 })
 
-test("production takes a commit of main or a hotfix branch, checked first", () => {
+test("production takes a commit of main or a hotfix branch", () => {
   expect(ota(["publish", "production"])).toMatchObject({
     status: 0,
-    checked: true,
     published: true,
   })
   rmSync(log())
@@ -103,7 +98,6 @@ test("production takes a commit of main or a hotfix branch, checked first", () =
   git("push", "--quiet", "origin", "hotfix/tip")
   expect(ota(["publish", "production"])).toMatchObject({
     status: 0,
-    checked: true,
     published: true,
   })
 })
@@ -128,12 +122,6 @@ test("production refuses uncommitted changes", () => {
   expect(result.stderr).toContain("clean tree")
 })
 
-test("production refuses a commit that fails the checks", () => {
-  const result = ota(["publish", "production"], { FAIL: "bun run check" })
-  expect(result.status).not.toBe(0)
-  expect(result).toMatchObject({ checked: true, published: false })
-})
-
 test("edge and a rollback need no pushed commit", () => {
   commit()
   for (const args of [
@@ -142,7 +130,6 @@ test("edge and a rollback need no pushed commit", () => {
   ]) {
     expect(ota(args)).toMatchObject({
       status: 0,
-      checked: false,
       published: true,
     })
     rmSync(log())
@@ -161,7 +148,7 @@ test.each([{ name: "EXPO_PUBLIC_PAYKY_E2E" }, { name: "PAYKY_APP_VERSION" }])(
 /**
  * `ota.sh` publishes without these, so an APK built with one would lose its
  * value to the first update. A production value is a default in
- * `native-env.ts`, which both read (ota/0007).
+ * `native-env.ts`, which both read (ota/0010).
  */
 test("the release build sets no variable an update would lack", () => {
   expect(

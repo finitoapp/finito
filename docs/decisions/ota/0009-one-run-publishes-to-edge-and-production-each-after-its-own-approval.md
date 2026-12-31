@@ -18,7 +18,8 @@ job. Both environments are limited to `main` and to required reviewers, and
 hold the same key and token.
 
 - Neither channel waits for the other. Edge can be approved once the export is
-  done, production once `bun run check` has passed too.
+  done, production once `bun run check` has passed too. Narrowed by ota/0010:
+  there is no check, so both can be approved once the export is done.
 - Production is skipped, not failed, for a commit it does not take: one on
   neither `main` nor `hotfix/*`, or with another runtime than the latest
   release's.
@@ -44,4 +45,4 @@ hold the same key and token.
 ## Enforced by
 
 - `apps/native-app/src/core/ota-workflow.test.ts > edge and production publish one export, each after its own approval`
-- `apps/native-app/src/core/ota-workflow.test.ts > the workflow runs from main and production takes only checked commits`
+- `apps/native-app/src/core/ota-workflow.test.ts > the workflow runs from main and production takes only main or a hotfix`

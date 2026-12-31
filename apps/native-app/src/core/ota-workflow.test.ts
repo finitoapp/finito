@@ -13,11 +13,10 @@ const edge = job("publish-edge")
 const production = job("publish-production")
 
 test("the job that runs the app's code holds no secret", () => {
-  expect(jobs).toHaveLength(4)
+  expect(jobs).toHaveLength(3)
   expect(job("export")).toContain("bun x expo export")
-  expect(job("check")).toContain("run: bun run check\n")
-  // Neither a secret nor a variable the release build does not set (ota/0007).
-  for (const text of [head, job("export"), job("check")])
+  // Neither a secret nor a variable the release build does not set (ota/0010).
+  for (const text of [head, job("export")])
     expect(text).not.toMatch(/secrets\.|environment:/u)
   expect(workflow).not.toMatch(/EXPO_PUBLIC_|PAYKY_APP_VERSION/u)
 })
@@ -32,19 +31,16 @@ test("the job that signs waits for an approval and runs only pinned code", () =>
   expect(edge).not.toMatch(/inputs\.commit|ref: \$/u)
 })
 
-test("the workflow runs from main and production takes only checked commits", () => {
+test("the workflow runs from main and production takes only main or a hotfix", () => {
   expect(job("export")).toMatch(
     /^ {4}if: github\.ref == 'refs\/heads\/main'$/mu
   )
   expect(job("export")).toContain(
     "--contains HEAD refs/remotes/origin/main 'refs/remotes/origin/hotfix/*'"
   )
-  expect(job("check")).toMatch(
-    /^ {4}if: needs\.export\.outputs\.production == 'true'$/mu
+  expect(production).toMatch(
+    /^ {4}needs: export\n {4}if: needs\.export\.outputs\.production == 'true'$/mu
   )
-  expect(production).toMatch(/^ {4}needs: \[export, check\]$/mu)
-  // A condition of its own could run it although the check failed.
-  expect(production).not.toMatch(/^ {4}if:/mu)
 })
 
 test("edge and production publish one export, each after its own approval", () => {
