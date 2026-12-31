@@ -235,25 +235,34 @@ function RoundedTotals({ amount, currency, totalInputAtom }: TotalInputProps) {
   if (totals.length === 0) return null
 
   return (
-    <ToggleGroup
-      aria-label={t("paymentTip.staff.roundedTotals")}
-      variant="outline"
-      spacing={2}
-      value={total === null ? null : String(total)}
-      onValueChange={(value) =>
-        setTotalInput(
-          minorUnitsToDecimalString({
-            value: NonNegativeInteger(Number(value)),
-            currency,
-          })
-        )
-      }
-    >
-      {totals.map((rounded) => (
-        <ToggleGroupItem key={rounded} value={String(rounded)}>
-          {formatMinor(rounded)}
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
+    // Four long totals are cut short rather than run off a small display.
+    <YStack maxW="100%">
+      <ToggleGroup
+        aria-label={t("paymentTip.staff.roundedTotals")}
+        variant="outline"
+        spacing={2}
+        value={total === null ? null : String(total)}
+        onValueChange={(value) =>
+          setTotalInput(
+            minorUnitsToDecimalString({
+              value: NonNegativeInteger(Number(value)),
+              currency,
+            })
+          )
+        }
+      >
+        {totals.map((rounded) => (
+          <ToggleGroupItem
+            key={rounded}
+            value={String(rounded)}
+            shrink={1}
+            minW={0}
+            px={8}
+          >
+            {formatMinor(rounded)}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+    </YStack>
   )
 }

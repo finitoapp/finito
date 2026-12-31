@@ -158,7 +158,7 @@ export const monetaMoneyBank: HelpGuide = {
                 },
                 {
                   question: `„${csText("paymentWait.monetaWatch.unauthorized")}“`,
-                  answer: `Token už neplatí. Klepněte na ${cs("paymentWait.monetaWatch.openSettings")} a připojte nový. Tuto platbu potvrďte ručně tlačítkem ${cs("paymentWait.ibanPaid.action")}.`,
+                  answer: `Token už neplatí. Klepněte na ${cs("nav.settings")} a připojte nový. Tuto platbu potvrďte ručně tlačítkem ${cs("paymentWait.ibanPaid.action")}.`,
                 },
                 {
                   question: `Chybí řádek ${cs("settings.monetaPlugin.title")}`,
@@ -357,7 +357,7 @@ export const monetaMoneyBank: HelpGuide = {
                 },
                 {
                   question: `„${skText("paymentWait.monetaWatch.unauthorized")}“`,
-                  answer: `Token už neplatí. Ťuknite na ${sk("paymentWait.monetaWatch.openSettings")} a pripojte nový. Túto platbu potvrďte ručne tlačidlom ${sk("paymentWait.ibanPaid.action")}.`,
+                  answer: `Token už neplatí. Ťuknite na ${sk("nav.settings")} a pripojte nový. Túto platbu potvrďte ručne tlačidlom ${sk("paymentWait.ibanPaid.action")}.`,
                 },
                 {
                   question: `Chýba riadok ${sk("settings.monetaPlugin.title")}`,
@@ -557,7 +557,7 @@ export const monetaMoneyBank: HelpGuide = {
                 },
                 {
                   question: `“${enText("paymentWait.monetaWatch.unauthorized")}”`,
-                  answer: `The token is no longer valid. Tap ${en("paymentWait.monetaWatch.openSettings")} and connect a new one. Confirm this payment by hand with ${en("paymentWait.ibanPaid.action")}.`,
+                  answer: `The token is no longer valid. Tap ${en("nav.settings")} and connect a new one. Confirm this payment by hand with ${en("paymentWait.ibanPaid.action")}.`,
                 },
                 {
                   question: `The ${en("settings.monetaPlugin.title")} row is missing`,

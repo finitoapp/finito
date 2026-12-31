@@ -57,16 +57,13 @@ function useBankWatch(props: MonetaPaymentWatchProps) {
   return {
     waiting: props.payable && watched && warningKey === null,
     warningKey,
-    unauthorized: result === "unauthorized",
   }
 }
 
 function BankWatchWarning({
   warningKey,
-  unauthorized,
 }: {
   readonly warningKey: TranslationKey
-  readonly unauthorized: boolean
 }) {
   const { t } = useTranslation()
   return (
@@ -80,7 +77,7 @@ function BankWatchWarning({
       >
         {t(warningKey)}
       </Text>
-      {unauthorized ? (
+      {warningKey === "paymentWait.monetaWatch.unauthorized" ? (
         <Button
           variant="link"
           label={t("nav.settings")}
@@ -101,23 +98,20 @@ const minQrSide = 240
  * The bank QR as wide as the screen, or only as high as the screen has left
  * for it, so the buttons under it stay on a small display (design/0022).
  * The layout alone sizes it: the row grows from `minQrSide` up to its own
- * width, and the QR is as wide as the row is high.
+ * width, and the QR is as wide as the row is high. The smallest side is a
+ * `minH`, since Yoga ignores a `flexBasis` in a scroll's content.
  */
 function FittedQrCode({ value }: { readonly value: string }) {
-  const windowWidth = useWindowDimensions().width
-  // Right at once on a phone; beside the menu's rail its layout corrects it.
-  const [width, setWidth] = useState(
-    Math.min(windowWidth, maxWidth.xl) - 2 * screenPaddingX
-  )
+  const { width } = useWindowDimensions()
   return (
     <XStack
       w="100%"
       grow={1}
-      flexBasis={minQrSide}
-      maxH={width}
+      flexBasis={0}
+      minH={minQrSide}
+      maxH={Math.min(width, maxWidth.xl) - 2 * screenPaddingX}
       justify="center"
       items="stretch"
-      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
     >
       <CopyableQrCode value={value} fitHeight />
     </XStack>
@@ -187,10 +181,7 @@ export function IbanPaymentTab({
         </XStack>
       ) : null}
       {bankWatch.warningKey === null ? null : (
-        <BankWatchWarning
-          warningKey={bankWatch.warningKey}
-          unauthorized={bankWatch.unauthorized}
-        />
+        <BankWatchWarning warningKey={bankWatch.warningKey} />
       )}
       <XStack w="100%" maxW={maxWidth.md} gap={8}>
         <Button
@@ -240,8 +231,7 @@ export function IbanPaymentTab({
                 lineHeight={fontSize.sm}
                 color="muted-foreground"
               >
-                {t("paymentWait.bankWatch.waiting")}{" "}
-                {t("paymentWait.bankWatch.automatic")}
+                {t("paymentWait.bankWatch.waiting")}
               </Text>
             </XStack>
           ) : null}

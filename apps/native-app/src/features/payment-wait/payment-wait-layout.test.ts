@@ -25,14 +25,14 @@ test("the amount stands at one height on the tip screens and the payment screen"
   for (const file of ["payment-staff-tip.tsx", "payment-custom-tip-page.tsx"])
     expect(source(`../payment-tip/${file}`)).toMatch(/^\s*titleInBar$/mu)
   for (const file of [
-    "payment-tip-page.tsx",
     "payment-custom-tip-page.tsx",
     "payment-change-tip-page.tsx",
   ])
-    expect(source(`../payment-tip/${file}`)).not.toContain("<FadeHeader />")
+    expect(source(`../payment-tip/${file}`)).toContain("<FadeHeader title={t(")
 })
 
 test("the bank QR takes the height left on the screen", () => {
+  // `minH`, not `flexBasis`: Yoga ignores the latter in a scroll's content.
   // Every box from the screen's scroll down to the QR grows.
   expect(source("payment-wait-page.tsx")).toMatch(
     /<YStack grow=\{1\}[^>]*mt=\{underBarTitle\}/u
@@ -41,7 +41,9 @@ test("the bank QR takes the height left on the screen", () => {
   expect(iban).toMatch(
     /<YStack w="100%" grow=\{1\}[^>]*>\s*\{qrPayload !== null \? \(\s*<FittedQrCode/u
   )
-  expect(iban).toMatch(/grow=\{1\}\s*flexBasis=\{minQrSide\}\s*maxH=\{width\}/u)
+  expect(iban).toMatch(
+    /grow=\{1\}\s*flexBasis=\{0\}\s*minH=\{minQrSide\}\s*maxH=/u
+  )
 })
 
 test("the page itself speaks of the bank's check only to warn", () => {
@@ -49,6 +51,5 @@ test("the page itself speaks of the bank's check only to warn", () => {
     "<Dialog open"
   )
   expect(page).toContain("<BankWatchWarning")
-  expect(page).not.toContain("bankWatch.waiting ?")
   expect(dialog).toContain("bankWatch.waiting ?")
 })

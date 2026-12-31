@@ -1372,8 +1372,11 @@ function PaymentWaitRequest({
           }}
         />
 
-        {/* The bank transfer keeps its cancel behind its "⋯". */}
-        {active?.id === "iban" && ibanNumber !== null ? null : (
+        {/* The bank transfer keeps its cancel behind its "⋯", which a failed
+            preparation hides with the panel. */}
+        {active?.id === "iban" &&
+        ibanNumber !== null &&
+        preparationStatus?.status !== "failed" ? null : (
           <YStack items="center" gap={16}>
             {active?.id === "card" || active?.id === "qerko" ? (
               <Text

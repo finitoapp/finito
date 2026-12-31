@@ -496,7 +496,6 @@ export const csPayment = {
   "paymentWait.ibanDetails.more": "Více informací",
   "paymentWait.ibanDetails.title": "Platební údaje",
   "paymentWait.bankWatch.waiting": "Čekám na platbu…",
-  "paymentWait.bankWatch.automatic": "Jakmile dorazí na účet, potvrdí se sama.",
   "paymentWait.ibanDetails.account.label": "Účet",
   "paymentWait.ibanDetails.recipient.label": "Příjemce",
   "paymentWait.ibanDetails.hide": "Skrýt bankovní údaje",

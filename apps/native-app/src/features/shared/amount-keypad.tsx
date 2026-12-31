@@ -98,8 +98,8 @@ const bubbleKeyframes = {
  * web's `AmountKeypad` has the measurement), so a key press re-renders only
  * the display and the submit button, not the keys.
  *
- * Drawn as web's `AmountKeypad`: the `header` (a spacer on home), the amount (the
- * `AmountFigure` every screen headlines with, at its largest), the 3-column grid of round ghost keys
+ * Drawn as web's `AmountKeypad`: a spacer, the amount (the
+ * `AmountFigure` every screen headlines with, at its largest on home), the 3-column grid of round ghost keys
  * (`text-3xl`, rows `gap-y-10` around keys that overlap by `-m-6`) and the
  * round Charge button (`h-14 rounded-full text-base font-bold`), filled
  * with the primary color where web outlines it,
@@ -127,7 +127,6 @@ export function AmountKeypad({
   currency,
   submitLabel,
   onSubmit,
-  header,
   emptyAmount,
   describeSubmit,
   belowAmount,
@@ -140,8 +139,6 @@ export function AmountKeypad({
   readonly submitLabel: string
   /** Resolves `true` when it left the screen (navigated), `false` when not. */
   readonly onSubmit: (amount: NonNegativeInteger) => Promise<boolean> | boolean
-  /** Drawn above the amount; an empty spacer when left out. */
-  readonly header?: ReactNode
   /** Shown, and submitted, while nothing is typed. */
   readonly emptyAmount?: NonNegativeInteger
   /** Overrides `submitLabel`, and can turn the button off, per amount. */
@@ -150,7 +147,7 @@ export function AmountKeypad({
   readonly belowAmount?: ReactNode
   /** Drawn between the keys and the submit button. */
   readonly aboveSubmit?: ReactNode
-  /** The screen's bar names the amount, which stands under it; no `header`. */
+  /** The screen's bar names the amount, which stands right under it. */
   readonly titleInBar?: boolean
   /**
    * While true a physical keyboard neither types nor charges: a sheet of the
@@ -209,7 +206,7 @@ export function AmountKeypad({
       justify="space-between"
       mt={titleInBar ? underBarTitle : 0}
     >
-      {titleInBar ? null : (header ?? <YStack />)}
+      {titleInBar ? null : <YStack />}
       <YStack gap={12}>
         <AmountDisplay
           amountInputAtom={amountInputAtom}
