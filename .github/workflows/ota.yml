@@ -1,19 +1,12 @@
 name: Publish OTA
 
 # Publishes a commit to Finito's Android app over the air (docs/releases.md,
-# ota/0008). The first job runs the app's code and holds no secret. The second
-# waits for the approval of the `ota` environment, holds the signing key and
-# treats what the first one made as data.
+# ota/0008, ota/0009). `export` runs the app's code and holds no secret. Then
+# edge and production each wait for an approval of their own and publish that
+# one export; their jobs hold the signing key and treat it as data.
 on:
   workflow_dispatch:
     inputs:
-      channel:
-        description: Who gets it
-        type: choice
-        options:
-          - edge
-          - production
-        default: edge
       commit:
         description: Branch, tag or full commit SHA
         type: string
@@ -24,7 +17,7 @@ on:
         type: string
         required: true
 
-run-name: "OTA ${{ inputs.channel }}: ${{ inputs.message }}"
+run-name: "OTA: ${{ inputs.message }}"
 
 permissions:
   contents: read
@@ -34,17 +27,21 @@ defaults:
     # With pipefail, which the default shell leaves off.
     shell: bash
 
-env:
-  CHANNEL: ${{ inputs.channel }}
+# A new run cancels the previous one with whatever it still waits for: an old
+# export approved by mistake would reach phones as their newest update.
+concurrency:
+  group: ota
+  cancel-in-progress: true
 
 jobs:
   export:
-    name: Check and export
+    name: Export
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs:
       sha: ${{ steps.commit.outputs.sha }}
       runtime: ${{ steps.runtime.outputs.runtime }}
+      production: ${{ steps.runtime.outputs.production }}
 
     steps:
       - name: Checkout
@@ -56,19 +53,15 @@ jobs:
           persist-credentials: false
 
       # GitHub also serves the commits of forks by their SHA.
-      - name: Require a commit the channel takes
+      - name: Require a commit of this repository
         id: commit
         run: |
-          refs=(refs/remotes/origin refs/tags)
-          if [[ "${CHANNEL}" == production ]]; then
-            refs=(refs/remotes/origin/main 'refs/remotes/origin/hotfix/*')
-          fi
-          if [[ -z "$(git for-each-ref --contains HEAD "${refs[@]}")" ]]; then
-            echo "::error::The commit is on none of: ${refs[*]}"
+          if [[ -z "$(git for-each-ref --contains HEAD refs/remotes/origin refs/tags)" ]]; then
+            echo "::error::The commit is on no branch or tag of this repository."
             exit 1
           fi
           echo "sha=$(git rev-parse HEAD)" >> "${GITHUB_OUTPUT}"
-          git log -1 --format="**${CHANNEL}** · %H · %s" >> "${GITHUB_STEP_SUMMARY}"
+          git log -1 --format="%H · %s" >> "${GITHUB_STEP_SUMMARY}"
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -81,9 +74,9 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      # An update for a runtime no phone has would reach nobody, silently. Edge
-      # may be published ahead of the release that brings its runtime.
-      - name: Compare the runtime with the latest release's
+      # Production takes only main or a hotfix, and no runtime the latest release
+      # lacks, which would reach nobody. Edge may precede the release.
+      - name: Tell whether production takes the commit
         id: runtime
         working-directory: apps/native-app
         env:
@@ -94,18 +87,17 @@ jobs:
             --pattern finito-release-signed.apk --dir "${RUNNER_TEMP}"
           released="$(unzip -p "${RUNNER_TEMP}/finito-release-signed.apk" assets/fingerprint)"
           echo "Runtime ${runtime}, the latest release's ${released}" >> "${GITHUB_STEP_SUMMARY}"
+          production=true
+          if [[ -z "$(git for-each-ref --contains HEAD refs/remotes/origin/main 'refs/remotes/origin/hotfix/*')" ]]; then
+            production=false
+            echo "::warning::Edge only: the commit is on neither main nor a hotfix branch."
+          fi
           if [[ "${runtime}" != "${released}" ]]; then
-            if [[ "${CHANNEL}" == production ]]; then
-              echo "::error::The commit's native code differs from the latest release's (${runtime}, not ${released}); it has to ship as a release."
-              exit 1
-            fi
-            echo "::warning::The latest release will not get this update: its runtime is ${released}, not ${runtime}."
+            production=false
+            echo "::warning::Edge only: the commit's native code differs from the latest release's, which will not get this update (${runtime}, not ${released})."
           fi
           echo "runtime=${runtime}" >> "${GITHUB_OUTPUT}"
-
-      - name: Run quality checks
-        if: inputs.channel == 'production'
-        run: bun run check
+          echo "production=${production}" >> "${GITHUB_OUTPUT}"
 
       # With source maps, without which Hermes bakes a random path into the
       # bytecode and the server cannot tell an unchanged bundle.
@@ -121,19 +113,46 @@ jobs:
           name: ota
           path: ${{ runner.temp }}/ota
           if-no-files-found: error
-          retention-days: 3
+          # As long as an approval may be waited for.
+          retention-days: 30
 
-  publish:
-    name: Sign and publish
+  check:
+    name: Quality checks
     needs: export
-    environment: ota
+    if: needs.export.outputs.production == 'true'
     runs-on: ubuntu-latest
-    concurrency:
-      group: ota-${{ inputs.channel }}
-      cancel-in-progress: false
 
-    # Actions are pinned by commit here, since this job holds the signing key.
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.export.outputs.sha }}
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Run quality checks
+        run: bun run check
+
+  # An environment each, since an approval covers every job of its environment.
+  publish-edge:
+    name: Sign and publish to edge
+    needs: export
+    environment: ota-edge
+    runs-on: ubuntu-latest
+    env:
+      CHANNEL: edge
+    # Actions are pinned by commit here, since this job holds the signing key.
+    steps: &publish
       # Main's, never the published commit's, which edge takes from any branch.
       - name: Checkout the publisher
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -181,3 +200,13 @@ jobs:
           EXPORT_DIR: ${{ github.workspace }}/ota
           CERTIFICATE: ${{ github.workspace }}/apps/native-app/certs/certificate.pem
         run: bun --no-env-file publish.ts
+
+  # Skipped with `check`, for a commit production does not take.
+  publish-production:
+    name: Sign and publish to production
+    needs: [export, check]
+    environment: ota-production
+    runs-on: ubuntu-latest
+    env:
+      CHANNEL: production
+    steps: *publish

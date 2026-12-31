@@ -150,7 +150,7 @@ if (import.meta.main) {
   } = process.env
   if (!token || !key)
     throw new Error(
-      "Set EOO_TOKEN and OTA_SIGNING_KEY in the ota environment (docs/releases.md)"
+      "Set EOO_TOKEN and OTA_SIGNING_KEY in both ota environments (docs/releases.md)"
     )
   if (
     (channel !== "edge" && channel !== "production") ||

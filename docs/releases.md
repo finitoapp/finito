@@ -34,15 +34,19 @@ A failed job is re-run from the Actions page. A tag is never moved: a fix ships 
 
 Finito's release APK fetches JavaScript updates from `ota.finito.fit`, an xprem server built from github.com/kaladivo/xprem (the same one as Linky's `ota.linky.fit`), on the `production` channel; Settings > About > Over-the-air updates switches one device to `edge` (`docs/decisions/ota/0002`). An update reaches every APK whose native code it was built for, whatever its release: the runtime version is the fingerprint of the native side without the version (`apps/native-app/fingerprint.config.cjs`). A change to native code, a config plugin, a native dependency or `certs/certificate.pem` is a new runtime and ships as a release first. The one exception is `modules/finito-password-manager`, which the fingerprint leaves out so that v26.12.1, built before it, keeps getting updates; the exception goes with the next new runtime (`docs/decisions/ota/0005`).
 
-To publish, open Actions > Publish OTA > Run workflow on `main`, pick the channel and the commit, and try `edge` first. The workflow (`.github/workflows/ota.yml`, `docs/decisions/ota/0008`) checks and exports the commit, compares its runtime with the latest release's, then waits for an approval before it signs. Production takes only a commit of `main` or `hotfix/*` that passes `bun run check`. A change to the workflow or `.github/ota/` changes what holds the signing key; review it as such.
+To publish, open Actions > Publish OTA > Run workflow on `main` and give it a commit. The workflow (`.github/workflows/ota.yml`, `docs/decisions/ota/0008`, `ota/0009`) exports it once and then waits. In the run, Review deployments publishes that export to the channel you approve: `ota-edge`, `ota-production`, or both, in any order and at different times. Try it on edge first where you can.
 
-The workflow needs the environment `ota`, set up once by a repository admin:
+Production is offered only for a commit of `main` or `hotfix/*` whose native code is the latest release's, once `bun run check` has passed; the run's warnings say why it was skipped. A new run cancels the previous one, so approve production before you start another. A change to the workflow or `.github/ota/` changes what holds the signing key; review it as such.
+
+The workflow needs the environments `ota-edge` and `ota-production`, set up once by a repository admin:
 
 ```bash
-gh api -X PUT repos/finitoapp/finito/environments/ota --input - <<< "{\"reviewers\":[{\"type\":\"User\",\"id\":$(gh api user -q .id)}],\"deployment_branch_policy\":{\"protected_branches\":false,\"custom_branch_policies\":true}}"
-gh api -X POST repos/finitoapp/finito/environments/ota/deployment-branch-policies -f name=main
-gh secret set OTA_SIGNING_KEY -R finitoapp/finito --env ota < ~/.config/finito-ota/private-key.pem
-gh secret set EOO_TOKEN -R finitoapp/finito --env ota
+for env in ota-edge ota-production; do
+  gh api -X PUT repos/finitoapp/finito/environments/$env --input - <<< "{\"reviewers\":[{\"type\":\"User\",\"id\":$(gh api user -q .id)}],\"deployment_branch_policy\":{\"protected_branches\":false,\"custom_branch_policies\":true}}"
+  gh api -X POST repos/finitoapp/finito/environments/$env/deployment-branch-policies -f name=main
+  gh secret set OTA_SIGNING_KEY -R finitoapp/finito --env $env < ~/.config/finito-ota/private-key.pem
+  gh secret set EOO_TOKEN -R finitoapp/finito --env $env
+done
 ```
 
 ### From your machine
