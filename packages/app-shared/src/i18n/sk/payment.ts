@@ -503,6 +503,7 @@ export const skPayment = {
   "paymentWait.ibanDetails.more": "Viac informácií",
   "paymentWait.ibanDetails.title": "Platobné údaje",
   "paymentWait.bankWatch.waiting": "Čakám na platbu…",
+  "paymentWait.bankWatch.automatic": "Keď dorazí na účet, potvrdí sa sama.",
   "paymentWait.ibanDetails.account.label": "Účet",
   "paymentWait.ibanDetails.recipient.label": "Príjemca",
   "paymentWait.ibanDetails.hide": "Skryť bankové údaje",

@@ -125,7 +125,7 @@ export const vraceniPenez: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `Platbu, na kterou ještě nepřišly peníze, zrušíte na obrazovce čekání tlačítkem ${cs("paymentWait.cancel")} dole. U bankovního převodu je pod ${cs("paymentWait.ibanDetails.more")}. Účet se odemkne a aplikace vás do něj vrátí, platba z klávesnice skončí na hlavní obrazovce.`,
+              text: `Platbu, na kterou ještě nepřišly peníze, zrušíte na obrazovce čekání tlačítkem ${cs("paymentWait.cancel")} dole. U bankovního převodu je pod ⋯ (${cs("paymentWait.ibanDetails.more")}). Účet se odemkne a aplikace vás do něj vrátí, platba z klávesnice skončí na hlavní obrazovce.`,
             },
             {
               kind: "paragraph",
@@ -363,7 +363,7 @@ export const vraceniPenez: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `Platbu, na ktorú ešte neprišli peniaze, zrušíte na obrazovke čakania tlačidlom ${sk("paymentWait.cancel")} dole. Pri bankovom prevode je pod ${sk("paymentWait.ibanDetails.more")}. Účet sa odomkne a aplikácia vás doň vráti, platba z klávesnice skončí na hlavnej obrazovke.`,
+              text: `Platbu, na ktorú ešte neprišli peniaze, zrušíte na obrazovke čakania tlačidlom ${sk("paymentWait.cancel")} dole. Pri bankovom prevode je pod ⋯ (${sk("paymentWait.ibanDetails.more")}). Účet sa odomkne a aplikácia vás doň vráti, platba z klávesnice skončí na hlavnej obrazovke.`,
             },
             {
               kind: "paragraph",
@@ -601,7 +601,7 @@ export const vraceniPenez: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `A payment no money has come for yet is cancelled on the waiting screen with ${en("paymentWait.cancel")} at the bottom. For a bank transfer it sits under ${en("paymentWait.ibanDetails.more")}. The bill unlocks and the app takes you back to it; a keypad payment ends on the home screen.`,
+              text: `A payment no money has come for yet is cancelled on the waiting screen with ${en("paymentWait.cancel")} at the bottom. For a bank transfer it sits under ⋯ (${en("paymentWait.ibanDetails.more")}). The bill unlocks and the app takes you back to it; a keypad payment ends on the home screen.`,
             },
             {
               kind: "paragraph",

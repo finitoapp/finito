@@ -15,17 +15,20 @@ import { QrCode } from "./qr-code.tsx"
  *
  * Native differences: only web's `ready` state; no native caller shows the
  * pending or empty one. Memoized, as `QrCode` is, so screen re-renders skip it.
+ * With `fitHeight` its side is the height of the row around it, not the width.
  */
 export const CopyableQrCode = memo(function CopyableQrCode({
   value,
+  fitHeight = false,
 }: {
   readonly value: string
+  readonly fitHeight?: boolean
 }) {
   const { t } = useTranslation()
   const copy = useCopyToClipboard()
   return (
     <View
-      w="100%"
+      w={fitHeight ? undefined : "100%"}
       aspectRatio={1}
       rounded={radius.xl}
       bg="neutral-soft"

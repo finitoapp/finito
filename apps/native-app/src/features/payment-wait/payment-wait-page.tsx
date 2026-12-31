@@ -81,7 +81,7 @@ import { CopyableQrCode } from "../../components/copyable-qr-code.tsx"
 import { FadeHeader } from "../../components/fade-header.tsx"
 import { QerkoIcon } from "../../components/qerko-icon.tsx"
 import { RouteMessage } from "../../components/route-message.tsx"
-import { Screen } from "../../components/screen.tsx"
+import { Screen, underBarTitle } from "../../components/screen.tsx"
 import { Button } from "../../components/ui/button.tsx"
 import { Icon } from "../../components/ui/icon.tsx"
 import { Tabs, TabsList, TabsTrigger } from "../../components/ui/tabs.tsx"
@@ -1197,17 +1197,10 @@ function PaymentWaitRequest({
 
   return (
     <Screen>
-      <FadeHeader />
-      <YStack items="center" gap={28}>
+      <FadeHeader title={t("paymentWait.pay")} />
+      {/* Fills the screen, for the bank QR to take what is left of it. */}
+      <YStack grow={1} items="center" gap={20} mt={underBarTitle}>
         <YStack items="center" gap={8}>
-          <Text
-            fontSize={fontSize.sm}
-            lineHeight={fontSize.sm}
-            fontWeight={fontWeight.medium}
-            color="muted-foreground"
-          >
-            {t("paymentWait.pay")}
-          </Text>
           {/* One unit at a time: the shop's money, and for a bitcoin method
               sats once the amount is tapped (`bitcoinUnitAtom`). */}
           <AmountFigure
@@ -1315,7 +1308,7 @@ function PaymentWaitRequest({
 
         {cashRefused ? (
           <Text
-            mt={-12}
+            mt={-4}
             maxW={288}
             fontSize={fontSize.sm}
             lineHeight={fontSize.sm}
@@ -1379,7 +1372,7 @@ function PaymentWaitRequest({
           }}
         />
 
-        {/* The bank transfer keeps its cancel behind "More information". */}
+        {/* The bank transfer keeps its cancel behind its "⋯". */}
         {active?.id === "iban" && ibanNumber !== null ? null : (
           <YStack items="center" gap={16}>
             {active?.id === "card" || active?.id === "qerko" ? (

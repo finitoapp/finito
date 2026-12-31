@@ -504,6 +504,8 @@ export const enPayment = {
   "paymentWait.ibanDetails.more": "More information",
   "paymentWait.ibanDetails.title": "Payment details",
   "paymentWait.bankWatch.waiting": "Waiting for payment…",
+  "paymentWait.bankWatch.automatic":
+    "It confirms itself once it reaches the account.",
   "paymentWait.ibanDetails.account.label": "Account",
   "paymentWait.ibanDetails.recipient.label": "Recipient",
   "paymentWait.ibanDetails.hide": "Hide bank details",

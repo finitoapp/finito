@@ -91,7 +91,7 @@ export const monetaMoneyBank: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `Na obrazovce čekající platby se aplikace ptá banky každé čtyři vteřiny a ukazuje ${cs("paymentWait.monetaWatch.watching")} Takhle hlídá deset minut od vytvoření platby. Pak ukáže ${cs("paymentWait.bankWatch.waiting")} a převod dožene kontrola na pozadí.`,
+              text: `Na obrazovce čekající platby se aplikace ptá banky každé čtyři vteřiny a pod ⋯ (${cs("paymentWait.ibanDetails.more")}) ukazuje ${cs("paymentWait.bankWatch.waiting")} Takhle hlídá deset minut od vytvoření platby. Pak převod dožene kontrola na pozadí.`,
             },
             {
               kind: "paragraph",
@@ -290,7 +290,7 @@ export const monetaMoneyBank: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `Na obrazovke čakajúcej platby sa aplikácia pýta banky každé štyri sekundy a ukazuje ${sk("paymentWait.monetaWatch.watching")} Takto stráži desať minút od vytvorenia platby. Potom ukáže ${sk("paymentWait.bankWatch.waiting")} a prevod dobehne kontrola na pozadí.`,
+              text: `Na obrazovke čakajúcej platby sa aplikácia pýta banky každé štyri sekundy a pod ⋯ (${sk("paymentWait.ibanDetails.more")}) ukazuje ${sk("paymentWait.bankWatch.waiting")} Takto stráži desať minút od vytvorenia platby. Potom prevod dobehne kontrola na pozadí.`,
             },
             {
               kind: "paragraph",
@@ -489,7 +489,7 @@ export const monetaMoneyBank: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `On a waiting payment's screen the app asks the bank every four seconds and shows ${en("paymentWait.monetaWatch.watching")} It watches like this for ten minutes from when the payment was created. Then it shows ${en("paymentWait.bankWatch.waiting")}, and the background check catches up with the transfer.`,
+              text: `On a waiting payment's screen the app asks the bank every four seconds and shows ${en("paymentWait.bankWatch.waiting")} under ⋯ (${en("paymentWait.ibanDetails.more")}). It watches like this for ten minutes from when the payment was created. Then the background check catches up with the transfer.`,
             },
             {
               kind: "paragraph",

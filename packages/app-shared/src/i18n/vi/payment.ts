@@ -512,6 +512,8 @@ export const viPayment = {
   "paymentWait.ibanDetails.more": "Thông tin thêm",
   "paymentWait.ibanDetails.title": "Thông tin thanh toán",
   "paymentWait.bankWatch.waiting": "Đang chờ thanh toán…",
+  "paymentWait.bankWatch.automatic":
+    "Khoản thanh toán sẽ tự xác nhận khi tiền vào tài khoản.",
   "paymentWait.ibanDetails.account.label": "Tài khoản",
   "paymentWait.ibanDetails.recipient.label": "Người nhận",
   "paymentWait.ibanDetails.hide": "Ẩn thông tin ngân hàng",

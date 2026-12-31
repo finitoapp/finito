@@ -1098,19 +1098,19 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     status: "matched",
     allowedDifferences: {
       ToggleGroup:
-        'Finito shows the bank QR in the account\'s default format only, with the variable symbol, account and recipient as plain rows and the cancel in a "More information" dialog; web keeps the format switch and the inline copy rows',
+        'Finito shows the bank QR in the account\'s default format only, with the variable symbol, account and recipient as plain rows and the cancel in a dialog behind "⋯"; web keeps the format switch and the inline copy rows',
       ToggleGroupItem:
-        'Finito shows the bank QR in the account\'s default format only, with the variable symbol, account and recipient as plain rows and the cancel in a "More information" dialog; web keeps the format switch and the inline copy rows',
+        'Finito shows the bank QR in the account\'s default format only, with the variable symbol, account and recipient as plain rows and the cancel in a dialog behind "⋯"; web keeps the format switch and the inline copy rows',
       Dialog:
-        'Finito shows the bank QR in the account\'s default format only, with the variable symbol, account and recipient as plain rows and the cancel in a "More information" dialog; web keeps the format switch and the inline copy rows',
+        'Finito shows the bank QR in the account\'s default format only, with the variable symbol, account and recipient as plain rows and the cancel in a dialog behind "⋯"; web keeps the format switch and the inline copy rows',
       DialogContent:
-        'Finito shows the bank QR in the account\'s default format only, with the variable symbol, account and recipient as plain rows and the cancel in a "More information" dialog; web keeps the format switch and the inline copy rows',
+        'Finito shows the bank QR in the account\'s default format only, with the variable symbol, account and recipient as plain rows and the cancel in a dialog behind "⋯"; web keeps the format switch and the inline copy rows',
       DialogHeader:
-        'Finito shows the bank QR in the account\'s default format only, with the variable symbol, account and recipient as plain rows and the cancel in a "More information" dialog; web keeps the format switch and the inline copy rows',
+        'Finito shows the bank QR in the account\'s default format only, with the variable symbol, account and recipient as plain rows and the cancel in a dialog behind "⋯"; web keeps the format switch and the inline copy rows',
       DialogTitle:
-        'Finito shows the bank QR in the account\'s default format only, with the variable symbol, account and recipient as plain rows and the cancel in a "More information" dialog; web keeps the format switch and the inline copy rows',
+        'Finito shows the bank QR in the account\'s default format only, with the variable symbol, account and recipient as plain rows and the cancel in a dialog behind "⋯"; web keeps the format switch and the inline copy rows',
       DetailRow:
-        'Finito shows the bank QR in the account\'s default format only, with the variable symbol, account and recipient as plain rows and the cancel in a "More information" dialog; web keeps the format switch and the inline copy rows',
+        'Finito shows the bank QR in the account\'s default format only, with the variable symbol, account and recipient as plain rows and the cancel in a dialog behind "⋯"; web keeps the format switch and the inline copy rows',
     },
   },
   {

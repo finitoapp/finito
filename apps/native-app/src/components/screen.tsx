@@ -42,6 +42,13 @@ const dialogPaddingX = 24
 const screenGap = 16
 
 /**
+ * The top margin of an amount whose name is the bar's title: 4 under the
+ * bar instead of a `screenGap`. The payment screen and the tip step both
+ * take it, so the amount stays put from one to the other (design/0022).
+ */
+export const underBarTitle = 4 - screenGap
+
+/**
  * The scroll offset under a pinned header, which shows `ScrollEdge` once
  * anything has scrolled under it. `Screen` provides it; a screen that
  * scrolls a list of its own (activity) provides its list's instead.
