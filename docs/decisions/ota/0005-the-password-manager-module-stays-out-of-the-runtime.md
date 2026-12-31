@@ -1,6 +1,6 @@
 # 0005 The password manager module stays out of the runtime
 
-Status: accepted
+Status: superseded by ota/0006
 Date: 2026-12-31
 
 ## Context
