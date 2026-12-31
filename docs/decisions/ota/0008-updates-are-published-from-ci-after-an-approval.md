@@ -18,6 +18,8 @@ Actions, with the export and the signing in separate jobs.
 ## Decision
 
 The manual workflow `ota.yml` publishes an update to edge or production.
+Narrowed by ota/0009: one run offers it to both, each behind an environment of
+its own, and production is skipped where it was refused.
 
 - It runs from `main` only. Its first job exports the commit without any
   secret. Production keeps the rule of ota/0007: a commit of `main` or
