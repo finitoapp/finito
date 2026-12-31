@@ -46,7 +46,7 @@ export function PaymentTipPage() {
   if (entry.entry === "staff")
     return (
       <Screen>
-        <FadeHeader />
+        <FadeHeader title={t("paymentTip.staff.title")} />
         <YStack flex={1}>
           <PaymentStaffTipForm
             amount={search.amount}
@@ -93,6 +93,7 @@ function PaymentTipForm({
   readonly fixedAmounts: ReadonlyArray<number>
   readonly percentages: ReadonlyArray<number>
 }) {
+  const { t } = useTranslation()
   const createTerminalPayment = useCreateTerminalPayment()
   const [pending, setPending] = useState(false)
   const pendingRef = useRef(false)
@@ -118,8 +119,9 @@ function PaymentTipForm({
 
   return (
     <Screen>
-      <FadeHeader />
+      <FadeHeader title={t("paymentTip.orderTotal")} />
       <TipChoices
+        titleInBar
         amount={amount}
         currency={currency}
         fixedAmounts={fixedAmounts}

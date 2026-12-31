@@ -9,6 +9,7 @@ import {
 } from "@payky/core/modules/shared/schema"
 import { Text, YStack } from "tamagui"
 import { AmountFigure } from "../../components/amount-figure.tsx"
+import { underBarTitle } from "../../components/screen.tsx"
 import {
   ToggleGroup,
   ToggleGroupItem,
@@ -31,6 +32,7 @@ export function TipChoices({
   fixedAmounts,
   percentages,
   disabled = false,
+  titleInBar = false,
   onTip,
   onCustom,
 }: {
@@ -39,6 +41,8 @@ export function TipChoices({
   readonly fixedAmounts: ReadonlyArray<number>
   readonly percentages: ReadonlyArray<number>
   readonly disabled?: boolean
+  /** The screen's bar names the order total, so the amount stands alone. */
+  readonly titleInBar?: boolean
   readonly onTip: (tipAmount: NonNegativeInteger) => void
   readonly onCustom: () => void
 }) {
@@ -85,15 +89,17 @@ export function TipChoices({
 
   return (
     <>
-      <YStack items="center" gap={8}>
-        <Text
-          fontSize={fontSize.sm}
-          lineHeight={fontSize.sm}
-          fontWeight={fontWeight.medium}
-          color="muted-foreground"
-        >
-          {t("paymentTip.orderTotal")}
-        </Text>
+      <YStack items="center" gap={8} mt={titleInBar ? underBarTitle : 0}>
+        {titleInBar ? null : (
+          <Text
+            fontSize={fontSize.sm}
+            lineHeight={fontSize.sm}
+            fontWeight={fontWeight.medium}
+            color="muted-foreground"
+          >
+            {t("paymentTip.orderTotal")}
+          </Text>
+        )}
         <AmountFigure
           number={orderTotal.number}
           unit={orderTotal.unit}

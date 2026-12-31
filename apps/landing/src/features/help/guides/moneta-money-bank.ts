@@ -91,7 +91,7 @@ export const monetaMoneyBank: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `Na obrazovce čekající platby se aplikace ptá banky každé čtyři vteřiny a ukazuje ${cs("paymentWait.monetaWatch.watching")} Takhle hlídá deset minut od vytvoření platby. Pak ukáže ${cs("paymentWait.bankWatch.waiting")} a převod dožene kontrola na pozadí.`,
+              text: `Na obrazovce čekající platby se aplikace ptá banky každé čtyři vteřiny a pod ⋯ (${cs("paymentWait.ibanDetails.more")}) ukazuje ${cs("paymentWait.bankWatch.waiting")} Takhle hlídá deset minut od vytvoření platby. Pak převod dožene kontrola na pozadí.`,
             },
             {
               kind: "paragraph",
@@ -158,7 +158,7 @@ export const monetaMoneyBank: HelpGuide = {
                 },
                 {
                   question: `„${csText("paymentWait.monetaWatch.unauthorized")}“`,
-                  answer: `Token už neplatí. Klepněte na ${cs("paymentWait.monetaWatch.openSettings")} a připojte nový. Tuto platbu potvrďte ručně tlačítkem ${cs("paymentWait.ibanPaid.action")}.`,
+                  answer: `Token už neplatí. Klepněte na ${cs("nav.settings")} a připojte nový. Tuto platbu potvrďte ručně tlačítkem ${cs("paymentWait.ibanPaid.action")}.`,
                 },
                 {
                   question: `Chybí řádek ${cs("settings.monetaPlugin.title")}`,
@@ -290,7 +290,7 @@ export const monetaMoneyBank: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `Na obrazovke čakajúcej platby sa aplikácia pýta banky každé štyri sekundy a ukazuje ${sk("paymentWait.monetaWatch.watching")} Takto stráži desať minút od vytvorenia platby. Potom ukáže ${sk("paymentWait.bankWatch.waiting")} a prevod dobehne kontrola na pozadí.`,
+              text: `Na obrazovke čakajúcej platby sa aplikácia pýta banky každé štyri sekundy a pod ⋯ (${sk("paymentWait.ibanDetails.more")}) ukazuje ${sk("paymentWait.bankWatch.waiting")} Takto stráži desať minút od vytvorenia platby. Potom prevod dobehne kontrola na pozadí.`,
             },
             {
               kind: "paragraph",
@@ -357,7 +357,7 @@ export const monetaMoneyBank: HelpGuide = {
                 },
                 {
                   question: `„${skText("paymentWait.monetaWatch.unauthorized")}“`,
-                  answer: `Token už neplatí. Ťuknite na ${sk("paymentWait.monetaWatch.openSettings")} a pripojte nový. Túto platbu potvrďte ručne tlačidlom ${sk("paymentWait.ibanPaid.action")}.`,
+                  answer: `Token už neplatí. Ťuknite na ${sk("nav.settings")} a pripojte nový. Túto platbu potvrďte ručne tlačidlom ${sk("paymentWait.ibanPaid.action")}.`,
                 },
                 {
                   question: `Chýba riadok ${sk("settings.monetaPlugin.title")}`,
@@ -489,7 +489,7 @@ export const monetaMoneyBank: HelpGuide = {
           blocks: [
             {
               kind: "paragraph",
-              text: `On a waiting payment's screen the app asks the bank every four seconds and shows ${en("paymentWait.monetaWatch.watching")} It watches like this for ten minutes from when the payment was created. Then it shows ${en("paymentWait.bankWatch.waiting")}, and the background check catches up with the transfer.`,
+              text: `On a waiting payment's screen the app asks the bank every four seconds and shows ${en("paymentWait.bankWatch.waiting")} under ⋯ (${en("paymentWait.ibanDetails.more")}). It watches like this for ten minutes from when the payment was created. Then the background check catches up with the transfer.`,
             },
             {
               kind: "paragraph",
@@ -557,7 +557,7 @@ export const monetaMoneyBank: HelpGuide = {
                 },
                 {
                   question: `“${enText("paymentWait.monetaWatch.unauthorized")}”`,
-                  answer: `The token is no longer valid. Tap ${en("paymentWait.monetaWatch.openSettings")} and connect a new one. Confirm this payment by hand with ${en("paymentWait.ibanPaid.action")}.`,
+                  answer: `The token is no longer valid. Tap ${en("nav.settings")} and connect a new one. Confirm this payment by hand with ${en("paymentWait.ibanPaid.action")}.`,
                 },
                 {
                   question: `The ${en("settings.monetaPlugin.title")} row is missing`,

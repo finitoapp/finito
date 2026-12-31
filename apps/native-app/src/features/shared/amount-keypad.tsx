@@ -20,6 +20,7 @@ import { Animated, StyleSheet } from "react-native"
 import { Text, useTheme, XStack, YStack } from "tamagui"
 import { AmountFigure } from "../../components/amount-figure.tsx"
 import { replay } from "../../components/motion.ts"
+import { underBarTitle } from "../../components/screen.tsx"
 import { Button } from "../../components/ui/button.tsx"
 import { useChangePulse } from "../../hooks/use-change-pulse.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
@@ -97,8 +98,8 @@ const bubbleKeyframes = {
  * web's `AmountKeypad` has the measurement), so a key press re-renders only
  * the display and the submit button, not the keys.
  *
- * Drawn as web's `AmountKeypad`: the `header` (a spacer on home), the amount (the
- * `AmountFigure` every screen headlines with, at its largest), the 3-column grid of round ghost keys
+ * Drawn as web's `AmountKeypad`: a spacer, the amount (the
+ * `AmountFigure` every screen headlines with, at its largest on home), the 3-column grid of round ghost keys
  * (`text-3xl`, rows `gap-y-10` around keys that overlap by `-m-6`) and the
  * round Charge button (`h-14 rounded-full text-base font-bold`), filled
  * with the primary color where web outlines it,
@@ -117,18 +118,20 @@ const bubbleKeyframes = {
  *
  * The staff's tip step (payment/0036) stands at the order while nothing is
  * typed (`emptyAmount`), names its button after the amount
- * (`describeSubmit`) and says the tip under it (`belowAmount`).
+ * (`describeSubmit`) and says the tip under it (`belowAmount`). The tip's
+ * keypads name the amount in the bar (`titleInBar`), so it stands right under
+ * it at the size and height the payment screen then shows it (design/0022).
  */
 export function AmountKeypad({
   amountInputAtom,
   currency,
   submitLabel,
   onSubmit,
-  header,
   emptyAmount,
   describeSubmit,
   belowAmount,
   aboveSubmit,
+  titleInBar = false,
   keyboardPaused = false,
 }: {
   readonly amountInputAtom: AmountInputAtom
@@ -136,8 +139,6 @@ export function AmountKeypad({
   readonly submitLabel: string
   /** Resolves `true` when it left the screen (navigated), `false` when not. */
   readonly onSubmit: (amount: NonNegativeInteger) => Promise<boolean> | boolean
-  /** Drawn above the amount; an empty spacer when left out. */
-  readonly header?: ReactNode
   /** Shown, and submitted, while nothing is typed. */
   readonly emptyAmount?: NonNegativeInteger
   /** Overrides `submitLabel`, and can turn the button off, per amount. */
@@ -146,6 +147,8 @@ export function AmountKeypad({
   readonly belowAmount?: ReactNode
   /** Drawn between the keys and the submit button. */
   readonly aboveSubmit?: ReactNode
+  /** The screen's bar names the amount, which stands right under it. */
+  readonly titleInBar?: boolean
   /**
    * While true a physical keyboard neither types nor charges: a sheet of the
    * screen's own is over the keypad.
@@ -198,13 +201,18 @@ export function AmountKeypad({
   })
 
   return (
-    <YStack flex={1} justify="space-between">
-      {header ?? <YStack />}
+    <YStack
+      flex={1}
+      justify="space-between"
+      mt={titleInBar ? underBarTitle : 0}
+    >
+      {titleInBar ? null : <YStack />}
       <YStack gap={12}>
         <AmountDisplay
           amountInputAtom={amountInputAtom}
           currency={currency}
           emptyAmount={emptyAmount}
+          size={titleInBar ? "lg" : "xl"}
         />
         {belowAmount}
       </YStack>
@@ -224,10 +232,12 @@ const AmountDisplay = memo(function AmountDisplay({
   amountInputAtom,
   currency,
   emptyAmount,
+  size,
 }: {
   readonly amountInputAtom: AmountInputAtom
   readonly currency: FiatCurrency
   readonly emptyAmount: NonNegativeInteger | undefined
+  readonly size: "lg" | "xl"
 }) {
   const typed = useAtomValue(amountInputAtom)
   const locale = useLocale()
@@ -239,14 +249,14 @@ const AmountDisplay = memo(function AmountDisplay({
 
   const pulse = useChangePulse(parts.text)
 
-  // The one amount figure (`AmountFigure`), at its largest. The transform
+  // The one amount figure (`AmountFigure`). The transform
   // sits on a wrapper so `adjustsFontSizeToFit` measures the untransformed
   // text.
   return (
     <YStack items="center">
       <Animated.View style={[{ maxWidth: "100%" }, pulse]}>
         <AmountFigure
-          size="xl"
+          size={size}
           number={parts.number}
           unit={parts.unit}
           unitFirst={parts.unitFirst}

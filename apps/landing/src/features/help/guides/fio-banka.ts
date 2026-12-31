@@ -95,7 +95,7 @@ export const fioBanka: HelpGuide = {
             },
             {
               kind: "paragraph",
-              text: `Při čekání na platbu ukazuje obrazovka ${cs("paymentWait.bankWatch.waiting")} a platba se označí jako zaplacená při nejbližší kontrole po tom, co převod Fio banka ohlásí. Kontroly běží, dokud je aplikace otevřená na některém zařízení. Každé zařízení kontroluje samo a výsledek uvidí všechna.`,
+              text: `Při čekání na platbu ukazuje obrazovka pod ⋯ (${cs("paymentWait.ibanDetails.more")}) text ${cs("paymentWait.bankWatch.waiting")} a platba se označí jako zaplacená při nejbližší kontrole po tom, co převod Fio banka ohlásí. Kontroly běží, dokud je aplikace otevřená na některém zařízení. Každé zařízení kontroluje samo a výsledek uvidí všechna.`,
             },
             {
               kind: "paragraph",
@@ -263,7 +263,7 @@ export const fioBanka: HelpGuide = {
             },
             {
               kind: "paragraph",
-              text: `Pri čakaní na platbu ukazuje obrazovka ${sk("paymentWait.bankWatch.waiting")} a platba sa označí ako zaplatená pri najbližšej kontrole potom, čo prevod Fio banka ohlási. Kontroly bežia, kým je aplikácia otvorená na niektorom zariadení. Každé zariadenie kontroluje samo a výsledok uvidia všetky.`,
+              text: `Pri čakaní na platbu ukazuje obrazovka pod ⋯ (${sk("paymentWait.ibanDetails.more")}) text ${sk("paymentWait.bankWatch.waiting")} a platba sa označí ako zaplatená pri najbližšej kontrole potom, čo prevod Fio banka ohlási. Kontroly bežia, kým je aplikácia otvorená na niektorom zariadení. Každé zariadenie kontroluje samo a výsledok uvidia všetky.`,
             },
             {
               kind: "paragraph",
@@ -432,7 +432,7 @@ export const fioBanka: HelpGuide = {
             },
             {
               kind: "paragraph",
-              text: `While a payment waits, its screen shows ${en("paymentWait.bankWatch.waiting")}, and the payment is marked paid at the first check after Fio banka lists the transfer. The checks run while the app is open on any device. Each device checks on its own, and all of them see the result.`,
+              text: `While a payment waits, its screen shows ${en("paymentWait.bankWatch.waiting")} under ⋯ (${en("paymentWait.ibanDetails.more")}), and the payment is marked paid at the first check after Fio banka lists the transfer. The checks run while the app is open on any device. Each device checks on its own, and all of them see the result.`,
             },
             {
               kind: "paragraph",
