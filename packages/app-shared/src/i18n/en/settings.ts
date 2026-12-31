@@ -2534,9 +2534,10 @@ export const enSettings = {
   "settings.backup.written": "I wrote them down",
   "settings.backup.done": "Backed up {date}",
   "settings.backup.missing": "Missing",
-  "settings.backup.noManager.title": "This device has no password manager",
+  "settings.backup.noManager.title":
+    "Saving to a password manager is not possible here",
   "settings.backup.noManager.description":
-    "Write the words on paper, or back the account up from a phone where you have it open.",
+    "Write the words on paper, or back the account up from another device where you have it open.",
   "settings.backup.confirmSaved.title": "Did the words get saved?",
   "settings.backup.confirmSaved.description":
     "The browser does not tell the app, so please confirm it yourself.",

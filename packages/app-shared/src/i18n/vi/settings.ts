@@ -2577,9 +2577,9 @@ Cập nhật lần cuối: tháng 10 năm 2026`,
   "settings.backup.done": "Đã sao lưu {date}",
   "settings.backup.missing": "Chưa có",
   "settings.backup.noManager.title":
-    "Thiết bị này không có trình quản lý mật khẩu",
+    "Không thể lưu vào trình quản lý mật khẩu tại đây",
   "settings.backup.noManager.description":
-    "Hãy viết các từ ra giấy, hoặc sao lưu tài khoản từ điện thoại đang mở tài khoản này.",
+    "Hãy viết các từ ra giấy, hoặc sao lưu tài khoản từ thiết bị khác đang mở tài khoản này.",
   "settings.backup.confirmSaved.title": "Các từ đã được lưu chưa?",
   "settings.backup.confirmSaved.description":
     "Trình duyệt không báo lại cho ứng dụng, bạn hãy tự xác nhận.",

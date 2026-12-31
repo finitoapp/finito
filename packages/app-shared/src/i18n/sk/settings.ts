@@ -2525,9 +2525,9 @@ export const skSettings = {
   "settings.backup.written": "Mám opísané",
   "settings.backup.done": "Zálohované {date}",
   "settings.backup.missing": "Chýba",
-  "settings.backup.noManager.title": "Toto zariadenie nemá správcu hesiel",
+  "settings.backup.noManager.title": "Do správcu hesiel sa tu uložiť nedá",
   "settings.backup.noManager.description":
-    "Slová opíšte na papier alebo účet zálohujte z telefónu, kde ho máte otvorený.",
+    "Slová opíšte na papier alebo účet zálohujte z iného zariadenia, kde ho máte otvorený.",
   "settings.backup.confirmSaved.title": "Uložili sa slová do hesiel?",
   "settings.backup.confirmSaved.description":
     "Prehliadač to aplikácii nepovie, potvrďte to, prosím, vy.",

@@ -32,3 +32,17 @@ it("passes on what the password manager answered and hides what it threw", async
   expect(await savePassword("Café", password)).toBe("failed")
   expect(await savePassword("Café", Promise.reject(new Error()))).toBe("failed")
 })
+
+it("offers no password manager in an APK built before the module", async () => {
+  vi.resetModules()
+  vi.doMock("expo", () => ({
+    NativeModule: class {},
+    requireOptionalNativeModule: () => null,
+  }))
+  const withoutModule = await import("./password-manager.ts")
+  expect(withoutModule.getPasswordManager()).toBe("none")
+  expect(
+    await withoutModule.savePassword("Café", Promise.resolve("some words"))
+  ).toBe("unavailable")
+  expect(await withoutModule.readPassword()).toBeNull()
+})
