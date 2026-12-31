@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto"
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import path from "node:path"
@@ -11,6 +12,11 @@ const fingerprintConfig = createRequire(import.meta.url)(
 ) as {
   readonly sourceSkips: number
   readonly extraSources: ReadonlyArray<{ readonly filePath: string }>
+  readonly ignorePaths: ReadonlyArray<string>
+  readonly fileHookTransform: (
+    source: { readonly type: "contents"; readonly id: string },
+    chunk: string
+  ) => string
 }
 
 /**
@@ -62,6 +68,47 @@ test("the runtime covers every patch to native code", () => {
     if (files.some((file) => nativeFile.test(file)))
       expect(hashed).toContain(`../../patches/${name}`)
   }
+})
+
+/** ota/0005: an update reaches the APKs without the module and with it. */
+test("the runtime leaves out the password manager module and no other", () => {
+  expect(fingerprintConfig.ignorePaths).toEqual([
+    "modules/finito-password-manager/android/**/*",
+  ])
+  const autolinked = (id: string, ...packageNames: ReadonlyArray<string>) =>
+    fingerprintConfig.fileHookTransform(
+      { type: "contents", id },
+      JSON.stringify({
+        extraDependencies: [],
+        modules: packageNames.map((packageName) => ({ packageName })),
+      })
+    )
+  const id = "expoAutolinkingConfig:android"
+  expect(autolinked(id, "finito-nfc", "finito-password-manager")).toBe(
+    autolinked(id, "finito-nfc")
+  )
+  expect(autolinked(id, "finito-nfc")).toContain("finito-nfc")
+  expect(autolinked("other", "finito-password-manager")).toContain(
+    "finito-password-manager"
+  )
+})
+
+/**
+ * The runtime does not see this module, so an update could call into an APK
+ * holding another version of it. To change the module, first put it back
+ * into the runtime (`fingerprint.config.cjs`, ota/0005) and delete this test.
+ */
+test("the module left out of the runtime does not change", () => {
+  const moduleDir = path.join(appDir, "modules/finito-password-manager/android")
+  const hash = createHash("sha256")
+  for (const file of [
+    "build.gradle",
+    "src/main/java/fit/finito/passwordmanager/FinitoPasswordManagerModule.kt",
+  ])
+    hash.update(readFileSync(path.join(moduleDir, file)))
+  expect(hash.digest("hex")).toBe(
+    "b4a6196680bd7ab99d88213ef3f50a7b3e522fbc781a79c5fd7a473cfa6e0e27"
+  )
 })
 
 /**

@@ -36,8 +36,8 @@ In Finito:
   at"; it still holds no word and syncs between the account's devices.
 - **What the platform can do decides the button.** Android and Chromium save;
   a browser that cannot gets "Copy for password manager" instead; a device
-  without a password manager (a card terminal) says so and points to paper
-  or to a phone.
+  without a password manager (a card terminal) says it cannot save there and
+  points to paper or to another device.
 - **The check is tapped, not typed**: three slots, four words of the phrase
   each. A wrong pick starts over with other slots, so tapping around does
   not pass it. The words are masked behind it.
@@ -84,7 +84,8 @@ not happen has no backup, and the app cannot tell. The APK and the PWA are
 different apps to a password manager, so an entry saved in one is not offered
 in the other until the domain vouches for the app (`assetlinks.json`). The
 password manager needs a native module, so an APK built before it, even with
-a newer over-the-air update, offers paper only.
+a newer over-the-air update, offers paper only; updates reach both
+(ota/0005).
 
 ## Enforced by
 

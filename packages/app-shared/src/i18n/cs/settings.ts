@@ -2516,9 +2516,9 @@ export const csSettings = {
   "settings.backup.written": "Mám opsáno",
   "settings.backup.done": "Zálohováno {date}",
   "settings.backup.missing": "Chybí",
-  "settings.backup.noManager.title": "Toto zařízení nemá správce hesel",
+  "settings.backup.noManager.title": "Do správce hesel tu uložit nejde",
   "settings.backup.noManager.description":
-    "Slova opište na papír, nebo účet zálohujte z telefonu, kde ho máte otevřený.",
+    "Slova opište na papír, nebo účet zálohujte z jiného zařízení, kde ho máte otevřený.",
   "settings.backup.confirmSaved.title": "Uložila se slova do hesel?",
   "settings.backup.confirmSaved.description":
     "Prohlížeč to aplikaci neřekne, potvrďte to prosím vy.",
