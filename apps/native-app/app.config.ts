@@ -82,8 +82,8 @@ export default {
   // Over-the-air JS updates from our xprem server (ota/0002). The runtime is
   // the fingerprint of the native side (fingerprint.config.cjs), so an
   // update reaches every APK whose native code it was built for, whatever
-  // its version. The server holds no key: `bun run ota` signs each update on
-  // the publisher's machine with the private key of certs/certificate.pem,
+  // its version. The server holds no key: each update is signed in CI after an
+  // approval, or by `bun run ota`, with the private key of certs/certificate.pem,
   // and the app takes nothing that does not verify against the certificate.
   runtimeVersion: { policy: "fingerprint" },
   updates: {

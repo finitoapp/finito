@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | `edge.app.finito.fit` (PWA) | every push to `main` | `<last release>-edge.<sha>` |
 | `app.finito.fit` (PWA), Finito's Android app on Google Play (internal track) and GitHub Releases | a `v<version>` tag | `<version>` |
-| Finito's Android app over the air | a manual run of [`bun run ota`](#over-the-air-updates) | the published commit's `version` |
+| Finito's Android app over the air | a manual run of the [`Publish OTA`](#over-the-air-updates) workflow | the published commit's `version` |
 
 A tag ships Finito, the native app (`fit.finito.app`, `docs/finito-deployment.md`). Payky (`docs/decisions/brand/`), the web app and its Capacitor shell (`me.payky`), is no longer built in CI since 2026-12-09: v26.12.0 was its last Android release, and its iOS build (Codemagic), the Capacitor debug build and the web app's Playwright workflow are gone too.
 
@@ -33,6 +33,21 @@ A failed job is re-run from the Actions page. A tag is never moved: a fix ships 
 ## Over-the-air updates
 
 Finito's release APK fetches JavaScript updates from `ota.finito.fit`, an xprem server built from github.com/kaladivo/xprem (the same one as Linky's `ota.linky.fit`), on the `production` channel; Settings > About > Over-the-air updates switches one device to `edge` (`docs/decisions/ota/0002`). An update reaches every APK whose native code it was built for, whatever its release: the runtime version is the fingerprint of the native side without the version (`apps/native-app/fingerprint.config.cjs`). A change to native code, a config plugin, a native dependency or `certs/certificate.pem` is a new runtime and ships as a release first. The one exception is `modules/finito-password-manager`, which the fingerprint leaves out so that v26.12.1, built before it, keeps getting updates; the exception goes with the next new runtime (`docs/decisions/ota/0005`).
+
+To publish, open Actions > Publish OTA > Run workflow on `main`, pick the channel and the commit, and try `edge` first. The workflow (`.github/workflows/ota.yml`, `docs/decisions/ota/0008`) checks and exports the commit, compares its runtime with the latest release's, then waits for an approval before it signs. Production takes only a commit of `main` or `hotfix/*` that passes `bun run check`. A change to the workflow or `.github/ota/` changes what holds the signing key; review it as such.
+
+The workflow needs the environment `ota`, set up once by a repository admin:
+
+```bash
+gh api -X PUT repos/finitoapp/finito/environments/ota --input - <<< "{\"reviewers\":[{\"type\":\"User\",\"id\":$(gh api user -q .id)}],\"deployment_branch_policy\":{\"protected_branches\":false,\"custom_branch_policies\":true}}"
+gh api -X POST repos/finitoapp/finito/environments/ota/deployment-branch-policies -f name=main
+gh secret set OTA_SIGNING_KEY -R finitoapp/finito --env ota < ~/.config/finito-ota/private-key.pem
+gh secret set EOO_TOKEN -R finitoapp/finito --env ota
+```
+
+### From your machine
+
+`bun run ota` does the same without GitHub. It is the way to roll back and to reach APKs with other native code than the latest release.
 
 The server holds no key. `apps/native-app/scripts/ota.sh` signs every update and rollback on your machine with `~/.config/finito-ota/private-key.pem` (or `FINITO_OTA_PRIVATE_KEY`), the pair of `apps/native-app/certs/certificate.pem`; keep it backed up, since without it no APK out there takes another update until a release ships a new certificate. It needs `eoas` built from that fork (the npm one cannot sign) and an API token of the Finito app from the dashboard (`https://ota.finito.fit/dashboard`), which the dashboard's Channels page maps `production` and `edge` to the branches of their names. The script publishes to `ota.linky.fit`, the host the server hands its upload URLs out on; phones still fetch from `ota.finito.fit`.
 

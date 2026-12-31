@@ -1,0 +1,183 @@
+name: Publish OTA
+
+# Publishes a commit to Finito's Android app over the air (docs/releases.md,
+# ota/0008). The first job runs the app's code and holds no secret. The second
+# waits for the approval of the `ota` environment, holds the signing key and
+# treats what the first one made as data.
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Who gets it
+        type: choice
+        options:
+          - edge
+          - production
+        default: edge
+      commit:
+        description: Branch, tag or full commit SHA
+        type: string
+        default: main
+        required: true
+      message:
+        description: What changed
+        type: string
+        required: true
+
+run-name: "OTA ${{ inputs.channel }}: ${{ inputs.message }}"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    # With pipefail, which the default shell leaves off.
+    shell: bash
+
+env:
+  CHANNEL: ${{ inputs.channel }}
+
+jobs:
+  export:
+    name: Check and export
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+      runtime: ${{ steps.runtime.outputs.runtime }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit }}
+          # Every branch, to tell which one the commit is on.
+          fetch-depth: 0
+          persist-credentials: false
+
+      # GitHub also serves the commits of forks by their SHA.
+      - name: Require a commit the channel takes
+        id: commit
+        run: |
+          refs=(refs/remotes/origin refs/tags)
+          if [[ "${CHANNEL}" == production ]]; then
+            refs=(refs/remotes/origin/main 'refs/remotes/origin/hotfix/*')
+          fi
+          if [[ -z "$(git for-each-ref --contains HEAD "${refs[@]}")" ]]; then
+            echo "::error::The commit is on none of: ${refs[*]}"
+            exit 1
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "${GITHUB_OUTPUT}"
+          git log -1 --format="**${CHANNEL}** · %H · %s" >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # An update for a runtime no phone has would reach nobody, silently. Edge
+      # may be published ahead of the release that brings its runtime.
+      - name: Compare the runtime with the latest release's
+        id: runtime
+        working-directory: apps/native-app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          runtime="$(bun x expo-updates runtimeversion:resolve --platform android | jq -er .runtimeVersion)"
+          gh release download --repo "${GITHUB_REPOSITORY}" \
+            --pattern finito-release-signed.apk --dir "${RUNNER_TEMP}"
+          released="$(unzip -p "${RUNNER_TEMP}/finito-release-signed.apk" assets/fingerprint)"
+          echo "Runtime ${runtime}, the latest release's ${released}" >> "${GITHUB_STEP_SUMMARY}"
+          if [[ "${runtime}" != "${released}" ]]; then
+            if [[ "${CHANNEL}" == production ]]; then
+              echo "::error::The commit's native code differs from the latest release's (${runtime}, not ${released}); it has to ship as a release."
+              exit 1
+            fi
+            echo "::warning::The latest release will not get this update: its runtime is ${released}, not ${runtime}."
+          fi
+          echo "runtime=${runtime}" >> "${GITHUB_OUTPUT}"
+
+      - name: Run quality checks
+        if: inputs.channel == 'production'
+        run: bun run check
+
+      # With source maps, without which Hermes bakes a random path into the
+      # bytecode and the server cannot tell an unchanged bundle.
+      - name: Export the update
+        working-directory: apps/native-app
+        run: |
+          bun x expo export --platform android --dump-sourcemap --output-dir "${RUNNER_TEMP}/ota"
+          bun x expo config --type public --json > "${RUNNER_TEMP}/ota/expoConfig.json"
+
+      - name: Keep the export for signing
+        uses: actions/upload-artifact@v4
+        with:
+          name: ota
+          path: ${{ runner.temp }}/ota
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    name: Sign and publish
+    needs: export
+    environment: ota
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ota-${{ inputs.channel }}
+      cancel-in-progress: false
+
+    # Actions are pinned by commit here, since this job holds the signing key.
+    steps:
+      # Main's, never the published commit's, which edge takes from any branch.
+      - name: Checkout the publisher
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/ota
+            apps/native-app/certs
+
+      - name: Checkout eoas
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: kaladivo/xprem
+          ref: 1776535a25912c872dfb565b3e870dca78e90bfe
+          persist-credentials: false
+          path: xprem
+          sparse-checkout: apps/eoas
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.5.0
+
+      - name: Install and test the publisher
+        working-directory: xprem/apps/eoas
+        run: |
+          bun install --production --ignore-scripts --frozen-lockfile
+          cp "${GITHUB_WORKSPACE}"/.github/ota/*.ts .
+          bun test ./publish.test.ts
+
+      - name: Download the export
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: ota
+          path: ota
+
+      - name: Sign and publish
+        working-directory: xprem/apps/eoas
+        env:
+          EOO_TOKEN: ${{ secrets.EOO_TOKEN }}
+          OTA_SIGNING_KEY: ${{ secrets.OTA_SIGNING_KEY }}
+          COMMIT: ${{ needs.export.outputs.sha }}
+          RUNTIME: ${{ needs.export.outputs.runtime }}
+          MESSAGE: ${{ inputs.message }}
+          EXPORT_DIR: ${{ github.workspace }}/ota
+          CERTIFICATE: ${{ github.workspace }}/apps/native-app/certs/certificate.pem
+        run: bun --no-env-file publish.ts
