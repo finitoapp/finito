@@ -69,6 +69,9 @@ jobs:
       contents: read
     env:
       ANDROID_BUILD_TOOLS_VERSION: 36.0.0
+      # Over the 2 GiB heap and 512 MiB metaspace the prebuilt project's
+      # gradle.properties sets; a release build runs out of the metaspace.
+      GRADLE_JVMARGS: -Xmx4g -XX:MaxMetaspaceSize=1g
 
     steps:
       - name: Checkout
@@ -125,7 +128,7 @@ jobs:
           export ORG_GRADLE_PROJECT_finitoReleaseStoreFile="${RUNNER_TEMP}/finito-release.keystore"
           bun x expo prebuild --platform android --no-install
           cd android
-          ./gradlew bundleRelease
+          ./gradlew bundleRelease --stacktrace "-Dorg.gradle.jvmargs=${GRADLE_JVMARGS}"
 
       # One APK per ABI, made from the AAB Google Play gets: bundletool's
       # system mode is the one that fuses a bundle into a single APK for one
@@ -239,7 +242,7 @@ jobs:
           KEY_PASS: ${{ secrets.FINITO_ANDROID_KEY_PASSWORD }}
         run: |
           export ORG_GRADLE_PROJECT_finitoReleaseStoreFile="${RUNNER_TEMP}/finito-release.keystore"
-          ./gradlew bundleRelease -PfinitoNexgoSdk=true
+          ./gradlew bundleRelease -PfinitoNexgoSdk=true --stacktrace "-Dorg.gradle.jvmargs=${GRADLE_JVMARGS}"
           java -jar "${RUNNER_TEMP}/bundletool.jar" build-apks \
             --bundle=app/build/outputs/bundle/release/app-release.aab \
             --output="${RUNNER_TEMP}/finito-nexgo.apks" \
