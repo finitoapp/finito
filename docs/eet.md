@@ -58,7 +58,7 @@ under an owner of its own, synced only while the account switches it on.
    with a tip, the tip is what the cash received brought above the goods
    rounded to whole crowns (`deriveReceivedTipAmount`).
 
-The settings page also has a test card: a verification message (`overovaci`
+Payky's settings page also has a test card: a verification message (`overovaci`
 mode, anywhere) or a real 1.00 CZK test sale (playground only). Neither writes
 an `eetSale`; both are kept in the request log.
 
@@ -66,24 +66,35 @@ an `eetSale`; both are kept in the request log.
 
 Payky's settings page sets the rows above directly. Finito's Settings → EET
 (`apps/native-app/src/features/settings/eet/`) is one page, the setup and the
-overview at once, drawn from what is stored (eet/0025):
+overview at once, drawn from what is stored (eet/0034):
 
-- **One status block** at most, the most urgent first (eet/0028,
-  `deriveEetOverviewStatus`): an expired certificate, sales EET has not
+- **One status block** at the head of the first card, the most urgent state
+  first (eet/0028, `deriveEetOverviewStatus`): an expired certificate, sales EET has not
   confirmed (`/settings/eet/sales` lists every sale and reversal with what
   each sent and got back, eet/0033; the block opens it on the waiting ones
   and a row of the page on all), a failed verification with its one fix
   (`deriveEetVerificationFailure`, read from the EET log by
   `latestEetVerificationQuery`), the sandbox, a certificate expiring within
   21 days; otherwise that all is ready, reporting (from which day, before
-  production opens, eet/0018) or set up to be switched on. Nothing before
-  setup.
-- **The switch**, which takes a press while `findEetConfigurationGaps` names
-  a gap, flips back and names it in a toast; before production opens, under
-  another status, it says from when sales go out (eet/0018). Switching on never waits: the verification message goes to
-  production right after it (`sendEetTestMessage({ environment:
-  "production" })`), and again after the certificate or the number changes
-  while reporting is on.
+  production opens, eet/0018) or set up to be switched on, and before setup
+  what is missing.
+- **The switch**, which takes a press while `findEetConfigurationGaps` names a
+  gap, flips back and names it in a toast; before production opens, under
+  another status, it says from when sales go out (eet/0018). Switching on
+  never waits: the verification message goes out right after it
+  (`useSendEetVerification`), and again after the certificate or the number
+  changes while reporting is on and after going live.
+- **The connection test**, a verification message to where the sales go, which
+  writes no `eetSale`. The page shows the test run on that visit, or the log's
+  latest answered verification when that is newer, and only while it checked
+  what is stored now (`isCurrentEetVerification`: DIČ, number, certificate,
+  environment). The status block says what to do about a failure, and about a
+  missing answer only after a test run on that visit; the row links the
+  message in the log.
+- **A row that not every payment is reported**, naming the methods, while the
+  EET policy is not "always" for all of them or some get no document
+  (`methodGroupsLeftOutOfEet`); it opens Advanced or the receipts. With every
+  payment left out the status block says that nothing is reported.
 - **The establishment number** edited in its row; one unlike DIS+'s (at least
   two digits, the last 1–4) only warns (eet/0015).
 - **The certificate's row** opens `/settings/eet/certificate`: from this
@@ -97,15 +108,16 @@ overview at once, drawn from what is stored (eet/0025):
   over the merchant's own valid certificate. Saving the merchant's own
   certificate in the sandbox goes live (`storeOwnEetCertificate`), and the
   page then asks once for the number from MOJE daně (`?check=unit`).
-- Once the number and the certificate are stored, **whose the tips are**
-  and **the EET policy** per payment-method group.
-- Rows to the request log (while it holds anything) and to "Advanced"
-  (`/settings/eet/advanced`: the environment, the test card and the official
-  test certificates). A page not yet set up links the help
-  (`/settings/eet/help`), which carries the portal guidance: logging in to
-  MOJE daně, the establishment, generating the certificate with the e-mail
-  warning and a label to paste (`suggestEetCertificateLabel`), the transfer,
-  the trial, and whether one has to report.
+- Once the number and the certificate are stored, **whose the tips are**, and
+  rows to every sale for EET and to "Advanced" (`/settings/eet/advanced`: the
+  EET policy per payment-method group, the environment with the official test
+  certificates and a real 1.00 CZK test sale in the trial, the day production
+  starts while it is ahead, and the request log). The heading over the number
+  and the certificate links the help (`/settings/eet/help`), which carries
+  the portal guidance: logging in to MOJE daně, the establishment, generating
+  the certificate with the e-mail warning and a label to paste
+  (`suggestEetCertificateLabel`), the transfer, the trial, and whether one
+  has to report.
 
 `eet-certificate-expiry-job.ts` raises the `eetCertificateExpiring`
 notification while reporting is on and the merchant's certificate is within
@@ -157,7 +169,7 @@ An undecided
 payment stays a candidate and is reported when the answer arrives, with its
 settlement's date; a declined one, one whose group EET skips, and every
 payment while documents are off get no sale. Switching EET on with
-documents off is allowed and only warns (`eetPolicyWarnings`, eet/0021).
+documents off is allowed and only warns (`methodGroupsLeftOutOfEet`, eet/0021).
 
 Payment status is otherwise ignored: a canceled payment that still got a
 claim staff confirmed is reported (money arrived). The method of the first

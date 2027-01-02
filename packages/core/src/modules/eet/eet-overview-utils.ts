@@ -1,11 +1,12 @@
 import type { DateString, TimestampMs } from "../shared/schema.ts"
 import type {
-  EetAttemptOutcome,
+  EetCertificateId,
   EetEic,
   EetEnvironment,
   EetEstablishmentId,
   EetOverviewStatus,
   EetUnsupportedReason,
+  EetVerification,
   EetVerificationFailure,
   EetVerificationFix,
 } from "./eet-types.ts"
@@ -36,41 +37,40 @@ const eetVerificationFixOrder: ReadonlyArray<EetVerificationFix> = [
 ]
 
 /**
- * What the latest verification message (`latestEetVerificationQuery`) asks
- * the merchant to fix, `null` when it asks nothing (eet/0028): it passed
- * without a warning, it answers a DIČ or an establishment number no longer
- * stored, it got no answer (a network error, a timeout: no verdict on the
- * settings), or it failed at production before production opened (eet/0018).
+ * Whether a verification says anything about the settings stored now
+ * (eet/0034): it checked the same DIČ, establishment number, certificate and
+ * environment. Any other is no verdict on them, good or bad.
+ */
+export const isCurrentEetVerification = (
+  verification: EetVerification,
+  stored: {
+    readonly eic: EetEic | null
+    readonly establishmentId: EetEstablishmentId | null
+    readonly certificateId: EetCertificateId | null
+    readonly environment: EetEnvironment
+  }
+): boolean =>
+  verification.eic === stored.eic &&
+  verification.establishmentId === stored.establishmentId &&
+  (verification.certificateId === null ||
+    verification.certificateId === stored.certificateId) &&
+  verification.environment === stored.environment
+
+/**
+ * What a verification message of the stored settings
+ * (`isCurrentEetVerification`) asks the merchant to fix, `null` when it asks
+ * nothing (eet/0028): it passed without a warning, it got no answer (a
+ * network error, a timeout: no verdict on the settings), or it failed at
+ * production before production opened (eet/0018).
  */
 export const deriveEetVerificationFailure = ({
   verification,
-  eic,
-  establishmentId,
   productionFrom,
 }: {
-  readonly verification: {
-    readonly outcome: EetAttemptOutcome
-    readonly environment: EetEnvironment
-    readonly startedAt: TimestampMs
-    readonly eic: EetEic
-    readonly establishmentId: EetEstablishmentId
-    readonly errorCode: number | null
-    readonly errorMessage: string | null
-    readonly warningsJson: string | null
-  } | null
-  /** The stored certificate's DIČ and the stored establishment number. */
-  readonly eic: EetEic | null
-  readonly establishmentId: EetEstablishmentId | null
+  readonly verification: EetVerification | null
   readonly productionFrom: DateString | null
 }): EetVerificationFailure | null => {
-  if (
-    verification === null ||
-    verification.eic !== eic ||
-    verification.establishmentId !== establishmentId ||
-    verification.outcome === "retry"
-  ) {
-    return null
-  }
+  if (verification === null || verification.outcome === "retry") return null
   if (verification.outcome === "rejected") {
     const beforeProductionStart =
       verification.environment === "production" &&
@@ -112,12 +112,11 @@ export const isWaitingForEet = ({
 /**
  * The one status block the EET settings show (eet/0028): what needs the
  * merchant, the most urgent first, and otherwise that all is ready, reporting
- * or set up to be switched on. Unconfirmed sales count whether reporting
- * is on or not, since they still go out; the rest only while it is on.
- * Reporting on with documents off reports nothing (eet/0021), so it is
- * never "all ready" then (eet/0030). A sale
- * or a reversal EET never takes (`unsupportedReason`, made before production
- * opened among them, eet/0018) is not waiting for it.
+ * or set up to be switched on. An expired certificate, unconfirmed sales,
+ * which still go out, and what a verification of the stored settings found
+ * show whether reporting is on or not (eet/0034). Reporting on with documents
+ * off (eet/0021) or with every payment left out reports nothing, so it is
+ * never "all ready" then (eet/0030).
  */
 export const deriveEetOverviewStatus = ({
   enabledAt,
@@ -125,8 +124,10 @@ export const deriveEetOverviewStatus = ({
   certificate,
   unconfirmed,
   verificationFailure,
+  testUnanswered,
   configured,
   documentsOn,
+  everythingLeftOut,
   now,
 }: {
   readonly enabledAt: TimestampMs | null
@@ -139,10 +140,17 @@ export const deriveEetOverviewStatus = ({
   }>
   /** `deriveEetVerificationFailure`'s. */
   readonly verificationFailure: EetVerificationFailure | null
+  /**
+   * The connection test the merchant ran on this visit got no answer. Never
+   * for a message the app sent by itself: it is no verdict on the settings.
+   */
+  readonly testUnanswered: boolean
   /** `findEetConfigurationGaps` names no gap. */
   readonly configured: boolean
   /** `documentsAreOn`'s: EET reports only payments with a document. */
   readonly documentsOn: boolean
+  /** The policies report no payment by itself (`methodGroupsLeftOutOfEet`). */
+  readonly everythingLeftOut: boolean
   readonly now: Date
 }): EetOverviewStatus => {
   const enabled = enabledAt !== null
@@ -153,13 +161,15 @@ export const deriveEetOverviewStatus = ({
           validTo: new Date(certificate.validTo),
           now,
         })
-  if (enabled && certificate !== null && expiry === "expired") {
+  if (certificate !== null && expiry === "expired") {
     return { type: "expired", validTo: certificate.validTo }
   }
   const waiting = unconfirmed.filter(isWaitingForEet).length
   if (waiting > 0) return { type: "unconfirmed", count: waiting }
   if (enabled && !documentsOn) return { type: "documentsOff" }
-  if (enabled && verificationFailure !== null) {
+  if (enabled && everythingLeftOut) return { type: "nothingReported" }
+  if (testUnanswered) return { type: "unanswered", enabled }
+  if (verificationFailure !== null) {
     return { type: "verificationFailed", ...verificationFailure }
   }
   if (isEetSandboxActive({ enabledAt, environment })) return { type: "sandbox" }

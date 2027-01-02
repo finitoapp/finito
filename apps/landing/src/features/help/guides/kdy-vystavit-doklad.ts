@@ -134,7 +134,7 @@ export const kdyVystavitDoklad: HelpGuide = {
             },
             {
               kind: "paragraph",
-              text: `Které platby s dokladem se zaevidují, řídí samostatná volba ${cs("settings.eetPolicy.title")} v nastavení EET. Ve výchozím nastavení to jsou všechny. Když tam zvolíte ${cs("settings.methodPolicy.ask")}, přibude u otázky po zaplacení přepínač ${cs("documentQuestion.answer.reportEet")}. Víc v návodu [Nastavení EET](nastaveni-eet).`,
+              text: `Které platby s dokladem se zaevidují, řídí samostatná volba ${cs("settings.eetPolicy.title")} v nastavení EET pod ${cs("settings.eet.overview.advanced.title")}. Ve výchozím nastavení to jsou všechny. Když tam zvolíte ${cs("settings.methodPolicy.ask")}, přibude u otázky po zaplacení přepínač ${cs("documentQuestion.answer.reportEet")}. Víc v návodu [Nastavení EET](nastaveni-eet).`,
             },
           ],
         },
@@ -282,7 +282,7 @@ export const kdyVystavitDoklad: HelpGuide = {
             },
             {
               kind: "paragraph",
-              text: `Ktoré platby s dokladom sa zaevidujú, riadi samostatná voľba ${sk("settings.eetPolicy.title")} v nastaveniach EET. Predvolene sú to všetky. Keď tam zvolíte ${sk("settings.methodPolicy.ask")}, pribudne pri otázke po zaplatení prepínač ${sk("documentQuestion.answer.reportEet")}. Viac v návode [Nastavenie EET](nastaveni-eet).`,
+              text: `Ktoré platby s dokladom sa zaevidujú, riadi samostatná voľba ${sk("settings.eetPolicy.title")} v nastaveniach EET pod ${sk("settings.eet.overview.advanced.title")}. Predvolene sú to všetky. Keď tam zvolíte ${sk("settings.methodPolicy.ask")}, pribudne pri otázke po zaplatení prepínač ${sk("documentQuestion.answer.reportEet")}. Viac v návode [Nastavenie EET](nastaveni-eet).`,
             },
           ],
         },
@@ -430,7 +430,7 @@ export const kdyVystavitDoklad: HelpGuide = {
             },
             {
               kind: "paragraph",
-              text: `Which payments with a document are reported is a choice of its own, ${en("settings.eetPolicy.title")} in the EET settings. By default it's all of them. If you choose ${en("settings.methodPolicy.ask")} there, the question after payment gets a ${en("documentQuestion.answer.reportEet")} switch. See [Setting up EET](nastaveni-eet).`,
+              text: `Which payments with a document are reported is a choice of its own, ${en("settings.eetPolicy.title")} in the EET settings under ${en("settings.eet.overview.advanced.title")}. By default it's all of them. If you choose ${en("settings.methodPolicy.ask")} there, the question after payment gets a ${en("documentQuestion.answer.reportEet")} switch. See [Setting up EET](nastaveni-eet).`,
             },
           ],
         },

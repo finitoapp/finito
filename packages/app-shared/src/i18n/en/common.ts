@@ -225,7 +225,7 @@ export const enCommon = {
   "demoData.running.stopping": "Finishing the current day, then stopping…",
   "demoData.stop": "Stop",
   "eet.sandbox.banner":
-    "EET sandbox: sales are not reported to the tax administrator",
+    "EET trial: sales are not reported to the tax administrator",
   "eet.status.confirmed": "EET confirmed",
   "eet.status.overdue": "overdue",
   "eet.status.pending": "EET pending",

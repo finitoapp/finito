@@ -499,7 +499,6 @@ export const enSettings = {
     "EET cannot be turned on until the certificate and the establishment number are set.",
   "settings.eet.enabled.label": "Report sales to EET",
   "settings.eet.enabled.missing": "To turn on EET, add {missing}.",
-  "settings.eet.advanced.playground": "Test",
   "settings.eet.certificateScreen.another": "Choose a different file",
   "settings.eet.certificateScreen.current": "Current certificate",
   "settings.eet.certificateScreen.eicCheck": "Is this your tax ID?",
@@ -536,31 +535,32 @@ export const enSettings = {
   "settings.eet.transfer.waiting": "Waiting for the certificate",
   "settings.eet.environment.description": "Where {appName} sends sales.",
   "settings.eet.environment.playground.description":
-    "For trying EET out. Sales go to the EET test environment and are not reported.",
-  "settings.eet.environment.playground.title": "Sandbox",
+    "Only for trying it out. Nothing is reported to the tax administrator.",
+  "settings.eet.environment.playground.title": "Trial",
   "settings.eet.environment.production.description":
     "Sales are reported to the tax administrator.",
-  "settings.eet.environment.production.title": "Production",
+  "settings.eet.environment.production.title": "Live",
   "settings.eet.environment.productionUnavailable":
-    "Production is not available in this version of {appName} yet.",
+    "Live reporting is not available in this version of {appName} yet.",
   "settings.eet.environment.sandboxConfirm.cancel": "Cancel",
-  "settings.eet.environment.sandboxConfirm.confirm": "Use the sandbox",
+  "settings.eet.environment.sandboxConfirm.confirm": "Switch to the trial",
   "settings.eet.environment.sandboxConfirm.description":
     "Sales will be sent only to the EET test environment. They will not be reported to the tax administrator.",
-  "settings.eet.environment.sandboxConfirm.title": "Switch to the EET sandbox?",
+  "settings.eet.environment.sandboxConfirm.title": "Switch EET to the trial?",
   "settings.eet.environment.saved": "Environment saved",
   "settings.eet.environment.testCertificateBlocksProduction":
-    "Import a production certificate before switching to production.",
+    "Upload your own certificate before going live.",
   "settings.eet.environment.title": "Environment",
+  "settings.eet.environment.heading": "Where sales are sent",
   "settings.eet.establishment.description":
     "The establishment number assigned in MOJE daně.",
   "settings.eet.establishment.invalid":
     "Enter a whole number without leading zeros.",
   "settings.eet.establishment.label": "Establishment number",
-  "settings.eet.establishment.where": "Where do I find it?",
   "settings.eet.gap.certificate": "a cash-register certificate",
   "settings.eet.gap.certificateExpired": "a certificate that has not expired",
   "settings.eet.gap.establishment": "the establishment number",
+  "settings.eet.gap.pair": "{first} and {second}",
   "settings.eet.log.code": "code {code}",
   "settings.eet.log.empty.description":
     "Nothing was sent to EET in this period.",
@@ -605,14 +605,17 @@ export const enSettings = {
   "settings.eet.log.sync.on":
     "Every device sees every device's EET requests. The log goes to the account's backends, about 9 kB per request, hundreds of MB a year for a busy business. Usually not needed: sales and their FIK sync without it.",
   "settings.eet.log.title": "EET request log",
+  "settings.eet.log.section": "Technical records",
+  "settings.eet.log.description": "What was sent and what EET answered",
   "settings.eet.nav.off": "Off",
   "settings.eet.nav.production": "On",
-  "settings.eet.nav.sandbox": "Sandbox",
+  "settings.eet.nav.sandbox": "Trial",
   "settings.eet.officialTest.description":
-    "In the sandbox you can use one of the tax administrator's official test certificates instead of a file.",
+    "In the trial you can use one of the tax administrator's official test certificates instead of a file.",
   "settings.eet.officialTest.loading":
     "Downloading the official test certificates…",
   "settings.eet.officialTest.show": "Use an official test certificate",
+  "settings.eet.officialTest.single": "Official test certificate",
   "settings.eet.officialTest.title": "Official test certificates",
   "settings.eet.officialTest.unavailable.description":
     "They could not be downloaded right now. Import a certificate file instead.",
@@ -634,23 +637,28 @@ export const enSettings = {
   "settings.eet.test.rawRequest": "Request",
   "settings.eet.test.rawResponse": "Response",
   "settings.eet.test.sale": "Send test sale",
+  "settings.eet.test.sale.title": "Test sale",
+  "settings.eet.test.sale.description":
+    "Checks the whole way up to EET's confirmation",
+  "settings.eet.test.sale.send": "Send",
   "settings.eet.test.title": "Test",
   "settings.eet.productionFrom.description":
-    "EET 2.0 opens its production on {date}. Sales made before the chosen day are not reported. If EET opens sooner, choose an earlier day and verify the connection right away.",
+    "EET 2.0 goes live on {date}. Sales made before the chosen day are not reported. If EET starts sooner, choose an earlier day and verify the connection right away.",
   "settings.eet.productionFrom.label": "Start day",
   "settings.eet.productionFrom.reset": "Use the default day",
-  "settings.eet.productionFrom.title": "Report to production from",
+  "settings.eet.productionFrom.title": "Report live from",
   "settings.eet.productionStart.pending":
-    "EET opens its production on {date}. The connection will be verified once it runs.",
+    "EET goes live on {date}. The connection will be verified once it runs.",
   "settings.eet.test.unavailable":
     "Set up the certificate and the establishment number first.",
   "settings.eet.overview.advanced.title": "Advanced",
+  "settings.eet.overview.advanced.description":
+    "Which payments are reported, the trial, the log",
   "settings.eet.overview.replaceCertificate": "Replace certificate",
   "settings.eet.overview.sandbox.description":
-    "Sales go to the tax administration's test environment and nothing is reported. Set up live reporting once you are ready.",
-  "settings.eet.overview.sandbox.goLive": "Set up live reporting",
+    "Sales go only to the test environment. Nothing is reported to the tax administrator.",
+  "settings.eet.overview.sandbox.goLive": "Go live",
   "settings.eet.overview.sandbox.title": "You are trying EET out",
-  "settings.eet.overview.unit": "Establishment",
   "settings.eet.reports.allDescription":
     "Every sale and reversal for EET with its state, newest first.",
   "settings.eet.reports.attempt.confirmed": "{time} · confirmed",
@@ -672,7 +680,7 @@ export const enSettings = {
   "settings.eet.reports.filter.rejected": "Rejected",
   "settings.eet.reports.filter.waiting": "Waiting",
   "settings.eet.reports.reversal": "Reversal · {title}",
-  "settings.eet.reports.show": "Show",
+  "settings.eet.reports.show": "Show sales",
   "settings.eet.reports.title": "EET sales overview",
   "settings.eet.saleDetail.data": "Sale data",
   "settings.eet.saleDetail.notFound": "This sale is not on the device.",
@@ -766,7 +774,7 @@ export const enSettings = {
   "settings.eet.setup.enable.action": "Turn on sales reporting",
   "settings.eet.setup.enable.verify.failed":
     "The check did not get through: {message}",
-  "settings.eet.setup.enable.verify.fixUnit": "Fix the establishment number",
+  "settings.eet.setup.enable.verify.fixUnit": "Fix the number",
   "settings.eet.setup.enable.verify.ok":
     "The check passed. The certificate and the establishment number are in order.",
   "settings.eet.setup.enable.verify.warning.clock":
@@ -848,42 +856,73 @@ export const enSettings = {
   "settings.eet.setup.unit.warning":
     "A number from MOJE daně has at least two digits and ends in 1 to 4. Check it; you can still save it.",
   "settings.eet.tip.business.description":
-    "{appName} reports the whole payment, tip included.",
+    "The whole payment is reported, tip included.",
   "settings.eet.tip.business.title": "Tips belong to the business",
   "settings.eet.tip.description":
     "Whether a tip is part of the reported sale depends on who it belongs to. A tip that is the business's income must be reported by law. A tip that belongs to employees does not have to be. A change applies to payments received from then on.",
   "settings.eet.tip.employees.description":
-    "{appName} reports the payment without the tip. The tip stays recorded on the payment.",
+    "The payment is reported without the tip.",
   "settings.eet.tip.employees.title": "Tips belong to employees",
-  "settings.eet.tip.label": "Who tips belong to",
+  "settings.eet.tip.label": "Tips belong to",
   "settings.eet.tip.note":
     "A compulsory cover charge or service charge is not a tip. Charge it as an ordinary item on the bill, and it is always part of the sale.",
   "settings.eet.tip.title": "Tips",
   "settings.eet.certificate.expiredOn": "expired {date}",
-  "settings.eet.certificate.notUploaded": "Not uploaded",
+  "settings.eet.certificate.upload": "Upload",
+  "settings.eet.certificate.validUntil": "valid until {date}",
+  "settings.eet.certificate.test": "test",
+  "settings.eet.portal.title": "From the MOJE daně portal",
+  "settings.eet.portal.where": "Where do I find them?",
+  "settings.eet.connection.title": "Connection to EET",
+  "settings.eet.connection.test": "Test",
+  "settings.eet.connection.testing": "Checking",
+  "settings.eet.connection.never": "Not verified yet",
+  "settings.eet.connection.lastVerified": "Last verified {when}",
+  "settings.eet.connection.lastTried": "Last tried {when}",
+  "settings.eet.connection.result.verified": "Verified",
+  "settings.eet.connection.result.warning": "With a warning",
+  "settings.eet.connection.result.unanswered": "No answer",
+  "settings.eet.connection.result.rejected": "Rejected",
+  "settings.eet.connection.details": "Details",
+  "settings.eet.partial.change": "Change",
+  "settings.eet.partial.noDocument": "no document",
+  "settings.eet.partial.none": "No payment is reported",
+  "settings.eet.partial.title": "Not every payment is reported",
   "settings.eet.enabled.startsOn": "Sales will be sent from {date}.",
-  "settings.eet.establishment.empty": "Not filled in",
-  "settings.eet.help.howToStart": "How to get the number and the certificate",
+  "settings.eet.establishment.empty": "Enter",
   "settings.eet.status.checkUnit":
     "Check the establishment number from MOJE daně.",
   "settings.eet.status.verifyAgain": "Check again",
   "settings.eet.status.expired.description":
     "The certificate expired on {date}.",
   "settings.eet.status.expired.title": "Sales are not reported",
-  "settings.eet.status.reporting.title": "All set",
-  "settings.eet.status.reporting.description": "Sales are reported to EET.",
+  "settings.eet.status.reporting.title": "EET is working",
+  "settings.eet.status.reporting.description":
+    "Sales are sent to the tax administrator.",
   "settings.eet.status.reporting.startsOn":
     "Sales will be reported to EET from {date}.",
+  "settings.eet.status.scheduled.title": "All set",
+  "settings.eet.status.none.title": "EET is not set up yet",
+  "settings.eet.status.none.description":
+    "Add {missing}. Then switch reporting on.",
+  "settings.eet.status.unanswered.off": "Test the connection again in a while.",
+  "settings.eet.status.unanswered.title": "EET is not answering now",
+  "settings.eet.status.unanswered.description":
+    "Keep taking payments. The sales are sent by themselves once EET answers.",
   "settings.eet.status.ready.title": "Ready to switch on",
   "settings.eet.status.ready.description":
-    "The certificate and the establishment number are in place. Switch reporting on below.",
+    "The certificate and the establishment number are in place. Just switch reporting on.",
   "settings.eet.status.newCertificate": "Upload a new certificate",
   "settings.eet.status.otherCertificate": "Upload a different certificate",
   "settings.eet.status.unconfirmed.description":
-    "The payments are paid and are sent again by themselves.",
+    "The payments are paid. The sales are sent again by themselves.",
   "settings.eet.status.unconfirmed.title": "Sales waiting for EET: {count}",
   "settings.eet.status.verification.title":
     "The test message did not get through",
+  "settings.eet.status.verification.unit.title":
+    "Check the establishment number",
+  "settings.eet.status.verification.certificate.title": "Check the certificate",
+  "settings.eet.status.verification.clock.title": "Check the phone's clock",
   "settings.eet.tip.business.short": "Business",
   "settings.eet.tip.employees.short": "Employees",
   "settings.eet.tip.explain": "What this means",

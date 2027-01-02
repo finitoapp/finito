@@ -182,6 +182,11 @@ export const eetAttempt = {
   totalAmount: NonEmptyString255Schema,
   eic: EetEicSchema,
   establishmentId: EetEstablishmentIdSchema,
+  /**
+   * The certificate it was signed with, so a verification of one since
+   * replaced is no verdict (eet/0034); `null` in rows older than the column.
+   */
+  certificateId: EetCertificateId.nullable(),
   cashRegisterId: EetCashRegisterIdSchema,
   sequenceNumber: EetSequenceNumberSchema,
   saleAt: EetDateTimeSchema,

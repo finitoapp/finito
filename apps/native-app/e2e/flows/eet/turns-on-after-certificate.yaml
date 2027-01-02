@@ -1,5 +1,5 @@
 # web eet.spec.ts: "EET starts off and turns on after a certificate and an
-# establishment number", on Finito's EET page (eet/0025), whose switch takes
+# establishment number", on Finito's EET page (eet/0034), whose switch takes
 # a press while something is missing, flips back and names it in a toast.
 # The switch's state is checked on Android only.
 appId: ${APP_ID}
@@ -45,7 +45,8 @@ tags: [eet]
 - runFlow:
     file: ../../subflows/assert-label.yaml
     env:
-      LABEL: ${output.t["settings.eet.help.howToStart"]}
+      LABEL: ${output.t["settings.eet.portal.where"]}
+- assertVisible: ${output.re(output.t["settings.eet.status.none.title"])}
 # A generated certificate imports and EET turns on.
 - runFlow: ../../subflows/enable-eet.yaml
 # The settings list shows EET on.

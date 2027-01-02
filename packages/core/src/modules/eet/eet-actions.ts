@@ -18,7 +18,6 @@ import type {
   EetDeliveryOutcome,
   EetReceipt,
   EetSigningCertificate,
-  EetSubmission,
 } from "../../integrations/eet/eet-client.ts"
 import type { AccountKind } from "../account/account-types.ts"
 import type { AccountTransactionId } from "../account-transaction/account-transaction-types.ts"
@@ -47,7 +46,10 @@ import {
   NonNegativeInteger,
   TimestampMs,
 } from "../shared/schema.ts"
-import { submitEetAttempt } from "./eet-attempt-actions.ts"
+import {
+  type EetLoggedSubmission,
+  submitEetAttempt,
+} from "./eet-attempt-actions.ts"
 import {
   eetRefundsOfPaymentQuery,
   eetReversalByIdQuery,
@@ -737,6 +739,7 @@ export const deliverEetSale =
           amount: Integer(sale.amount),
           currency: sale.currency,
           environment: sale.environment,
+          certificateId: certificate.id,
           certificate: toSigningCertificate(certificate),
           receipt: {
             eic: sale.eic,
@@ -1037,6 +1040,7 @@ export const deliverEetReversal =
           amount,
           currency: reversal.currency,
           environment: reversal.environment,
+          certificateId: certificate.id,
           certificate: toSigningCertificate(certificate),
           receipt: {
             eic: reversal.eic,
@@ -1068,19 +1072,11 @@ export const sendEetTestMessage =
   ({
     kind,
     deviceId,
-    environment: requestedEnvironment,
   }: {
     readonly kind: "verification" | "sale"
     readonly deviceId: DeviceId
-    /**
-     * The environment to send to instead of the stored one, as the setup's
-     * check before going live asks production while the sandbox is still
-     * selected. A test certificate or a build without production still
-     * sends to the playground.
-     */
-    readonly environment?: EetEnvironment
   }): Task<
-    EetSubmission,
+    EetLoggedSubmission,
     EetConfigurationIncompleteError | EetTestSaleOutsidePlaygroundError,
     EvoluDep & EvoluOwnerDep & DateDep & EetApiDep
   > =>
@@ -1104,7 +1100,7 @@ export const sendEetTestMessage =
     }
 
     const environment = resolveEetEnvironment({
-      environment: requestedEnvironment ?? settings?.environment ?? null,
+      environment: settings?.environment ?? null,
       isTestCertificate: certificate.isTestCertificate === sqliteTrue,
       isProductionAvailable: eetApi.isProductionAvailable,
     })
@@ -1133,6 +1129,7 @@ export const sendEetTestMessage =
         amount: Integer(100),
         currency: "CZK",
         environment,
+        certificateId: certificate.id,
         certificate: toSigningCertificate(certificate),
         receipt,
         firstSubmission: true,

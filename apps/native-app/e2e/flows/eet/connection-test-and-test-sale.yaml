@@ -17,57 +17,68 @@ tags: [eet]
     env:
       ROUTE: settings/eet
       TEXT: ${output.t["settings.eet.title"]}
-- runFlow: ../../subflows/open-eet-advanced.yaml
+# The connection test is on the EET page, and its result with it: a test
+# that gets no answer is said in the status block, one that passes in the
+# row, with the way to the message in the log (eet/0034).
 - runFlow:
-    file: ../../subflows/select-eet-sandbox.yaml
+    file: ../../subflows/eet-mock.yaml
     env:
-      CONFIRM: "true"
-# The connection test passes in verification mode.
-- runFlow:
-    file: ../../subflows/scroll-to-label.yaml
-    env:
-      LABEL: ${output.t["settings.eet.test.connection"]}
+      PATH: /__mock/eet/connection?mode=refusing
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:
       LABEL: ${output.t["settings.eet.test.connection"]}
 - extendedWaitUntil:
-    visible: ${output.re(output.t["settings.eet.test.outcome.verified"])}
+    visible: ${output.re(output.t["settings.eet.status.unanswered.title"])}
     timeout: 20000
+- assertVisible: ${output.re(output.t["settings.eet.connection.result.unanswered"])}
 - runFlow:
     file: ../../subflows/eet-mock.yaml
     env:
-      PATH: /__mock/eet/expect?env=playground&verification=true&count=1
-# The test sale returns a test POK and both raw messages.
+      PATH: /__mock/eet/connection?mode=answering
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.eet.test.connection"]}
+- extendedWaitUntil:
+    visible: ${output.re(output.t["settings.eet.connection.result.verified"])}
+    timeout: 20000
+- assertVisible: ${output.re(output.t["settings.eet.status.reporting.title"])}
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.eet.connection.details"]}
+- extendedWaitUntil:
+    visible: ${output.re(output.t["settings.eet.log.state.verified"])}
+    timeout: 15000
+- runFlow:
+    file: ../../subflows/goto.yaml
+    env:
+      ROUTE: settings/eet
+      TEXT: ${output.t["settings.eet.title"]}
+- runFlow: ../../subflows/open-eet-advanced.yaml
+- runFlow:
+    file: ../../subflows/select-eet-sandbox.yaml
+    env:
+      CONFIRM: "true"
+- scrollUntilVisible:
+    element: ${output.re(output.t["settings.eet.test.sale.title"])}
+# The test sale says how it ended, and the log holds its test POK.
 - runFlow:
     file: ../../subflows/tap-label.yaml
     env:
       LABEL: ${output.t["settings.eet.test.sale"]}
-# The answer lands below the buttons, off the screen.
-- scrollUntilVisible:
-    element:
-      id: eet-test-pok
-      text: .*-ff
+- extendedWaitUntil:
+    visible: ${output.re(output.t["settings.eet.test.outcome.accepted"])}
     timeout: 20000
-- scrollUntilVisible:
-    element: ${output.t["settings.eet.test.rawRequest"]}
-- tapOn: ${output.t["settings.eet.test.rawRequest"]}
-# The open request may end below the screen's edge. Its text scrolls in a box
-# of its own, but Maestro's web driver measures it unclipped, taller than
-# the screen: it can never show whole.
-- scrollUntilVisible:
-    element: (?s).*<tns:Trzba.*
-    visibilityPercentage: 10
-- scrollUntilVisible:
-    element: ${output.t["settings.eet.test.rawResponse"]}
-- tapOn: ${output.t["settings.eet.test.rawResponse"]}
-# The open request above it pushes the answer off the screen; as tall as
-# the request, it never shows whole either.
-- scrollUntilVisible:
-    element: (?s).*Potvrzeni.*
-    visibilityPercentage: 10
-# No sale record was created (a fresh screen: the open raw messages are
-# scroll views of their own).
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.eet.connection.details"]}
+- extendedWaitUntil:
+    visible: .*-ff
+    timeout: 15000
+# No sale record was created.
 - runFlow:
     file: ../../subflows/goto.yaml
     env:
@@ -79,6 +90,16 @@ tags: [eet]
       ROUTE: settings/eet
       TEXT: ${output.t["settings.eet.title"]}
 - assertVisible: ${output.re(output.t["settings.eet.enabled.label"])}
+# What was tested was the live operation: no verdict on the trial chosen since.
+- assertVisible: ${output.re(output.t["settings.eet.connection.never"])}
+# Going live verifies by itself, and only then does the status say EET works.
+- runFlow:
+    file: ../../subflows/tap-label.yaml
+    env:
+      LABEL: ${output.t["settings.eet.overview.sandbox.goLive"]}
+- extendedWaitUntil:
+    visible: ${output.re(output.t["settings.eet.status.reporting.title"])}
+    timeout: 20000
 - assertNotVisible: '${output.tv("settings.eet.status.unconfirmed.title", { count: "\\d+" })}'
 - runFlow:
     file: ../../subflows/goto.yaml

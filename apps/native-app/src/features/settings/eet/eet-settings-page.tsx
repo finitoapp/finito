@@ -6,11 +6,13 @@ import {
   disableEet,
   enableEet,
   saveEetEstablishmentId,
+  selectEetEnvironment,
 } from "@payky/core/modules/eet/eet-actions"
 import { latestEetVerificationQuery } from "@payky/core/modules/eet/eet-attempt-queries"
 import {
   deriveEetOverviewStatus,
   deriveEetVerificationFailure,
+  isCurrentEetVerification,
 } from "@payky/core/modules/eet/eet-overview-utils"
 import {
   eetSettingsQuery,
@@ -20,49 +22,37 @@ import {
 import {
   type EetConfigurationGap,
   EetEstablishmentIdSchema,
-  type EetOverviewStatus,
-  type EetVerificationFix,
 } from "@payky/core/modules/eet/eet-types"
 import {
   deriveEetCertificateExpiry,
-  eetPolicyWarnings,
+  type EetLeftOutReason,
   findEetConfigurationGaps,
   looksLikeDisEstablishmentId,
+  methodGroupsLeftOutOfEet,
 } from "@payky/core/modules/eet/eet-utils"
 import { legalEntityQuery } from "@payky/core/modules/legal-entity/legal-entity-queries"
 import { documentsAreOn } from "@payky/core/modules/legal-entity/legal-entity-utils"
 import { methodPolicyChangesQuery } from "@payky/core/modules/method-policy/method-policy-queries"
-import type { TimestampMs } from "@payky/core/modules/shared/schema"
+import { methodGroups } from "@payky/core/modules/method-policy/method-policy-types"
 import { Redirect, router, useLocalSearchParams } from "expo-router"
-import type { LucideIcon } from "lucide-react-native"
-import CircleCheck from "lucide-react-native/icons/circle-check"
 import CircleQuestionMark from "lucide-react-native/icons/circle-question-mark"
-import CircleX from "lucide-react-native/icons/circle-x"
-import Clock from "lucide-react-native/icons/clock"
-import FlaskConical from "lucide-react-native/icons/flask-conical"
 import ListChecks from "lucide-react-native/icons/list-checks"
 import Pencil from "lucide-react-native/icons/pencil"
-import ScrollText from "lucide-react-native/icons/scroll-text"
 import SlidersHorizontal from "lucide-react-native/icons/sliders-horizontal"
 import TriangleAlert from "lucide-react-native/icons/triangle-alert"
-import { type ReactNode, useEffect, useRef, useState } from "react"
-import { Text, View, XStack, YStack } from "tamagui"
+import { useEffect, useRef, useState } from "react"
+import { Text, View } from "tamagui"
 import { z } from "zod"
 import { FadeHeader } from "../../../components/fade-header.tsx"
 import { InlineEditField } from "../../../components/inline-edit-field.tsx"
 import { Screen } from "../../../components/screen.tsx"
+import { Section } from "../../../components/section.tsx"
 import {
   SettingsTile,
   SettingsTileList,
 } from "../../../components/settings-tile.tsx"
 import { SwitchRow } from "../../../components/switch-row.tsx"
-import {
-  Alert,
-  AlertAction,
-  AlertDescription,
-  AlertTitle,
-} from "../../../components/ui/alert.tsx"
-import { Badge } from "../../../components/ui/badge.tsx"
+import { Alert, AlertDescription } from "../../../components/ui/alert.tsx"
 import { Button } from "../../../components/ui/button.tsx"
 import { Icon } from "../../../components/ui/icon.tsx"
 import {
@@ -78,14 +68,21 @@ import { useInlineChoice } from "../../../hooks/use-inline-choice.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 import { useToast } from "../../../hooks/use-toast.ts"
 import { useLocale, useTranslation } from "../../../hooks/use-translation.ts"
+import type { ThemeColor } from "../../../theme/themes.ts"
 import { fontSize } from "../../../theme/tokens.ts"
 import {
-  MethodPolicySection,
+  methodGroupLabelKeys,
+  methodPolicyDescriptionKeys,
   useCurrentMethodPolicies,
 } from "../../shared/method-policy-section.tsx"
-import { eetWarningView } from "../../shared/method-policy-view.ts"
 import { useEetSettings } from "../../shared/use-eet-settings.ts"
-import { eetHelpHref } from "./eet-help-page.tsx"
+import { environmentErrorKeys } from "./eet-advanced-page.tsx"
+import { EetConnectionRow, useEetTestMessage } from "./eet-connection-row.tsx"
+import {
+  certificateHref,
+  type EetLeftOut,
+  EetStatusBlock,
+} from "./eet-status-block.tsx"
 import { EetTipOwnerChoice } from "./eet-tip-owner-choice.tsx"
 import { useSendEetVerification } from "./use-eet-verification.ts"
 
@@ -100,33 +97,37 @@ const establishmentIdCodec = z.codec(
   }
 )
 
+/** What leaves a group out, after the group's name: "Bitcoin: never". */
+const leftOutReasonKeys = {
+  never: "settings.methodPolicy.never",
+  noDocument: "settings.eet.partial.noDocument",
+  ask: "settings.methodPolicy.ask",
+} satisfies Record<EetLeftOutReason, TranslationKey>
+
+/** The same when it leaves out every group. */
+const leftOutEverywhereKeys = {
+  never: methodPolicyDescriptionKeys.eet.never,
+  noDocument: "settings.eetPolicy.documentNever",
+  ask: methodPolicyDescriptionKeys.eet.ask,
+} satisfies Record<EetLeftOutReason, TranslationKey>
+
 const configurationGapKeys = {
   certificate: "settings.eet.gap.certificate",
   certificateExpired: "settings.eet.gap.certificateExpired",
   establishment: "settings.eet.gap.establishment",
 } satisfies Record<EetConfigurationGap, TranslationKey>
 
-/** What a failed verification says, for the fixes EET names a reason for. */
-const verificationFixKeys = {
-  certificate: "settings.eet.setup.enable.verify.warning.eic",
-  unit: "settings.eet.setup.enable.verify.warning.unit",
-  clock: "settings.eet.setup.enable.verify.warning.clock",
-} satisfies Record<Exclude<EetVerificationFix, "other">, TranslationKey>
-
-const certificateHref = "/settings/eet/certificate"
-
 /**
  * Settings → EET: one page that is the setup and the overview at once,
- * drawn from what is stored (eet/0025). Above the settings at most one
- * status block, what needs the merchant or else that all is ready
- * (eet/0028); the switch, refusing while the number or the certificate is
- * missing; the
- * establishment number edited in its row; the certificate's row opening its
- * screen; once both are stored, whose the tips are and the EET policy; the
- * log and Advanced. `?step=certificate`, the expiry notification's old link,
- * opens the certificate's screen; `?check=unit`, which going live from the
- * sandbox returns with (eet/0025), opens the number for the merchant to
- * check, once.
+ * drawn from what is stored (eet/0034). One card heads it: how EET is doing,
+ * the switch, refusing while the number or the certificate is missing, the
+ * connection test, and a word when not every payment is reported. Under it
+ * what the portal MOJE daně gives: the certificate's row opening its screen
+ * and the establishment number edited in its row; once both are stored,
+ * whose the tips are, every sale for EET and Advanced.
+ * `?step=certificate`, the expiry notification's old link, opens the
+ * certificate's screen; `?check=unit`, which going live from the sandbox
+ * returns with, opens the number for the merchant to check, once.
  */
 export function EetSettingsPage() {
   const { step, check } = useLocalSearchParams<{
@@ -139,6 +140,7 @@ export function EetSettingsPage() {
 
 function EetSettings({ checkUnit }: { readonly checkUnit: boolean }) {
   const { t } = useTranslation()
+  const locale = useLocale()
   const runToast = useRunToast()
   const verify = useSendEetVerification()
   const logOwnerId = useEetLogOwnerId()
@@ -157,37 +159,76 @@ function EetSettings({ checkUnit }: { readonly checkUnit: boolean }) {
   const settings = eet.settings
   const establishmentId = settings?.establishmentId ?? null
   const validTo = settings?.validTo ?? null
-  const now = useNow([validTo])
-  const [verification] = useEvoluQuery(
-    latestEetVerificationQuery(logOwnerId)
-  ).data
+  const [logged] = useEvoluQuery(latestEetVerificationQuery(logOwnerId)).data
+  // Woken as a row newer than `now` lands, for the check of its time below.
+  const now = useNow([validTo, logged?.startedAt ?? null])
   const [legalEntity] = useEvoluQuery(legalEntityQuery).data
   const [appSettings] = useEvoluQuery(settingsQuery).data
   const { data: sales } = useEvoluQuery(unconfirmedEetSalesQuery)
   const { data: reversals } = useEvoluQuery(unconfirmedEetReversalsQuery)
+  const leftOutGroups = methodGroupsLeftOutOfEet({
+    documentPolicies: useCurrentMethodPolicies("document"),
+    eetPolicies: useCurrentMethodPolicies("eet"),
+  })
+  const test = useEetTestMessage("verification")
   const unitInput = useRef<Focusable>(null)
   // After going live the number is the trial's, maybe: focused to check it.
   useEffect(() => {
     if (checkUnit) unitInput.current?.focus()
   }, [checkUnit])
 
+  const everythingLeftOut =
+    leftOutGroups.filter(({ reason }) => reason !== "ask").length ===
+    methodGroups.length
+
   const gaps = findEetConfigurationGaps({ validTo, establishmentId, now })
+  const stored = {
+    eic: settings?.eic ?? null,
+    establishmentId,
+    certificateId: settings?.certificateId ?? null,
+    environment: eet.environment,
+  }
+  // A row from the future is from before the device's clock was put right.
+  const answered =
+    logged !== undefined &&
+    logged.startedAt <= now.getTime() &&
+    isCurrentEetVerification(logged, stored)
+      ? logged
+      : null
+  // The test run on this visit, until the app's own message is answered.
+  const tested =
+    test.attempt !== null &&
+    isCurrentEetVerification(test.attempt, stored) &&
+    test.attempt.startedAt >= (answered?.startedAt ?? 0)
+      ? test.attempt
+      : null
+  const verification = tested ?? answered
+  const verificationFailure = deriveEetVerificationFailure({
+    verification,
+    productionFrom: eet.productionFrom,
+  })
   const status = deriveEetOverviewStatus({
     enabledAt: settings?.enabledAt ?? null,
     environment: eet.environment,
     certificate: validTo === null ? null : { validTo },
     unconfirmed: [...sales, ...reversals],
-    verificationFailure: deriveEetVerificationFailure({
-      verification: verification ?? null,
-      eic: settings?.eic ?? null,
-      establishmentId,
-      productionFrom: eet.productionFrom,
-    }),
+    verificationFailure,
+    testUnanswered: tested?.outcome === "retry",
     configured: gaps.length === 0,
     documentsOn: documentsAreOn(legalEntity, appSettings),
+    everythingLeftOut,
     now,
   })
   const configured = establishmentId !== null && validTo !== null
+  const missing = gapsText(gaps, t)
+  const leftOut = describeLeftOut(leftOutGroups, t, locale)
+  const goLive = () =>
+    runToast(async (run) => {
+      const result = await run(selectEetEnvironment("production"))
+      if (!result.ok) return environmentErrorKeys[result.error.type]
+      verify()
+      return undefined
+    })
 
   return (
     <Screen>
@@ -203,22 +244,73 @@ function EetSettings({ checkUnit }: { readonly checkUnit: boolean }) {
           />
         }
       />
-      <EetStatusBlock
-        status={status}
-        startsAt={eet.isBeforeProductionStart ? eet.productionStartsAt : null}
-        onFixUnit={() => unitInput.current?.focus()}
-        onVerifyAgain={verify}
-        onGoLive={
-          eet.isTestCertificate
-            ? () => router.push(certificateHref)
-            : eet.isProductionAvailable
-              ? // The merchant's own certificate in the sandbox they chose:
-                // going live is choosing production again.
-                () => router.push("/settings/eet/advanced")
-              : null
+      <SettingsTileList>
+        <EetStatusBlock
+          status={status}
+          missing={missing}
+          leftOut={leftOut}
+          startsAt={eet.isBeforeProductionStart ? eet.productionStartsAt : null}
+          verified={verification?.outcome === "verified"}
+          onFixUnit={() => unitInput.current?.focus()}
+          onVerifyAgain={test.run}
+          onGoLive={
+            eet.isTestCertificate
+              ? () => router.push(certificateHref)
+              : eet.isProductionAvailable
+                ? // The merchant's own certificate in the sandbox they chose:
+                  // going live is choosing production again.
+                  () => void goLive()
+                : null
+          }
+        />
+        <ReportingSwitch
+          gaps={gaps}
+          missing={missing}
+          onEnabled={verify}
+          // The status above says the day reporting starts.
+          showStart={
+            status.type !== "reporting" && status.type !== "unanswered"
+          }
+        />
+        {gaps.length === 0 ? (
+          <EetConnectionRow
+            verification={verification}
+            failed={verificationFailure !== null}
+            tested={tested !== null}
+            pending={test.pending}
+            onTest={test.run}
+          />
+        ) : null}
+        {configured && leftOut !== null && status.type !== "nothingReported" ? (
+          <VerticalNavRow
+            px={12}
+            item={{
+              kind: "link",
+              href: leftOut.href,
+              label: t(
+                everythingLeftOut
+                  ? "settings.eet.partial.none"
+                  : "settings.eet.partial.title"
+              ),
+              description: leftOut.text,
+              icon: <Icon icon={TriangleAlert} color="warning" />,
+            }}
+          />
+        ) : null}
+      </SettingsTileList>
+      <Section
+        title={t("settings.eet.portal.title")}
+        action={
+          <Button
+            variant="link"
+            size="xs"
+            px={0}
+            minH={0}
+            label={t("settings.eet.portal.where")}
+            onPress={() => router.push("/settings/eet/help")}
+          />
         }
-      />
-      <YStack gap={8}>
+      >
         {checkUnit ? (
           <Alert variant="warning" icon={TriangleAlert}>
             <AlertDescription>
@@ -228,6 +320,7 @@ function EetSettings({ checkUnit }: { readonly checkUnit: boolean }) {
         ) : null}
         <SettingsTileList>
           <VerticalNavRow
+            px={12}
             item={{
               kind: "link",
               href: certificateHref,
@@ -236,26 +329,15 @@ function EetSettings({ checkUnit }: { readonly checkUnit: boolean }) {
             }}
           />
           <SettingsTile
-            title={t("settings.eet.overview.unit")}
+            title={t("settings.eet.establishment.label")}
             onPress={() => unitInput.current?.focus()}
-            description={
-              <Button
-                variant="link"
-                size="xs"
-                px={0}
-                minH={0}
-                self="flex-start"
-                label={t("settings.eet.establishment.where")}
-                onPress={() => router.push(eetHelpHref("unit"))}
-              />
-            }
             trailing={
-              <View w={160}>
+              <View w={156}>
                 <InlineEditField
                   onEditFinished={() => {
                     if (checkUnit) router.setParams({ check: undefined })
                   }}
-                  look="quiet"
+                  look="row"
                   label={t("settings.eet.establishment.label")}
                   placeholder={t("settings.eet.establishment.empty")}
                   keyboardType="number-pad"
@@ -282,12 +364,6 @@ function EetSettings({ checkUnit }: { readonly checkUnit: boolean }) {
               </View>
             }
           />
-          <ReportingSwitch
-            gaps={gaps}
-            onEnabled={verify}
-            // The status above says the day reporting starts.
-            showStart={status.type !== "reporting"}
-          />
         </SettingsTileList>
         {establishmentId !== null &&
         !looksLikeDisEstablishmentId(establishmentId) ? (
@@ -297,17 +373,16 @@ function EetSettings({ checkUnit }: { readonly checkUnit: boolean }) {
             </AlertDescription>
           </Alert>
         ) : null}
-      </YStack>
+      </Section>
+      {/* No tip is reported, no sale waits and nothing advanced is needed
+          before the number and a certificate. */}
       {configured ? (
         <>
           <EetTipOwnerChoice tipOwner={eet.tipOwner} />
-          <EetPolicy />
-          {/* Nothing waits, nothing is logged and nothing advanced is
-              needed before the number and a certificate (eet/0031). */}
           <VerticalNav
             items={[
-              // Once set up, always there, without a count: the status block
-              // above says how many wait (eet/0033).
+              // Without a count: the status above says how many wait
+              // (eet/0033).
               {
                 kind: "link",
                 id: "sales",
@@ -315,20 +390,12 @@ function EetSettings({ checkUnit }: { readonly checkUnit: boolean }) {
                 label: t("settings.eet.reports.title"),
                 icon: <Icon icon={ListChecks} color="muted-foreground" />,
               },
-              // Once set up, always there: its screen holds its sync switch
-              // (eet/0017). No count beside it, which would read the log here.
-              {
-                kind: "link",
-                id: "log",
-                href: "/settings/eet/log",
-                label: t("settings.eet.log.title"),
-                icon: <Icon icon={ScrollText} color="muted-foreground" />,
-              },
               {
                 kind: "link",
                 id: "advanced",
                 href: "/settings/eet/advanced",
                 label: t("settings.eet.overview.advanced.title"),
+                description: t("settings.eet.overview.advanced.description"),
                 icon: (
                   <Icon icon={SlidersHorizontal} color="muted-foreground" />
                 ),
@@ -337,18 +404,51 @@ function EetSettings({ checkUnit }: { readonly checkUnit: boolean }) {
           />
         </>
       ) : null}
-      {configured ? null : (
-        <XStack justify="center">
-          <Button
-            variant="link"
-            size="sm"
-            label={t("settings.eet.help.howToStart")}
-            onPress={() => router.push("/settings/eet/help")}
-          />
-        </XStack>
-      )}
     </Screen>
   )
+}
+
+type Translate = ReturnType<typeof useTranslation>["t"]
+
+/** What the setup still lacks: "a certificate and the establishment number". */
+const gapsText = (
+  gaps: ReadonlyArray<EetConfigurationGap>,
+  t: Translate
+): string => {
+  const [first, second] = gaps.map((gap) => t(configurationGapKeys[gap]))
+  return second === undefined
+    ? (first ?? "")
+    : t("settings.eet.gap.pair", { first: first ?? "", second })
+}
+
+/**
+ * Which payments EET does not get by themselves, `null` when it gets all:
+ * what the one reason of every group does, or each group's own, "Bitcoin:
+ * never". It leads to the policies of documents when they alone do it.
+ */
+const describeLeftOut = (
+  leftOut: ReturnType<typeof methodGroupsLeftOutOfEet>,
+  t: Translate,
+  locale: string
+): EetLeftOut | null => {
+  const [first] = leftOut
+  if (first === undefined) return null
+  const isEverywhere =
+    leftOut.length === methodGroups.length &&
+    leftOut.every(({ reason }) => reason === first.reason)
+  return {
+    text: isEverywhere
+      ? t(leftOutEverywhereKeys[first.reason])
+      : leftOut
+          .map(
+            ({ group, reason }) =>
+              `${t(methodGroupLabelKeys[group])}: ${t(leftOutReasonKeys[reason]).toLocaleLowerCase(locale)}`
+          )
+          .join(", "),
+    href: leftOut.every(({ reason }) => reason === "noDocument")
+      ? "/settings/receipts"
+      : "/settings/eet/advanced",
+  }
 }
 
 /** How long a refused switch shows itself on before it flips back. */
@@ -357,16 +457,19 @@ const REFUSED_SWITCH_MS = 400
 /**
  * Reporting on or off. While the stored settings leave a gap the switch
  * still takes the press: it shows itself on for a moment, flips back and
- * a toast names what is missing (eet/0025). On at once otherwise, the
+ * a toast names what is missing (eet/0034). On at once otherwise, the
  * verification message sent after it without being waited for (eet/0028).
  * Before production opens it says from when sales go out (eet/0018).
  */
 function ReportingSwitch({
   gaps,
+  missing,
   onEnabled,
   showStart,
 }: {
   readonly gaps: ReadonlyArray<EetConfigurationGap>
+  /** Already translated: what the gaps lack. */
+  readonly missing: string
   readonly onEnabled: () => void
   /** Whether its description says the day reporting starts. */
   readonly showStart: boolean
@@ -412,13 +515,7 @@ function ReportingSwitch({
       onCheckedChange={(checked) => {
         if (checked && cannotEnable) {
           setRefused(true)
-          toast.error(
-            t("settings.eet.enabled.missing", {
-              missing: gaps
-                .map((gap) => t(configurationGapKeys[gap]))
-                .join(", "),
-            })
-          )
+          toast.error(t("settings.eet.enabled.missing", { missing }))
           return
         }
         void enabled.choose(checked)
@@ -436,16 +533,15 @@ function CertificateValue() {
   const now = useNow([validTo])
 
   if (validTo === null) {
-    return <ValueText>{t("settings.eet.certificate.notUploaded")}</ValueText>
+    return (
+      <ValueText color="accent-text">
+        {t("settings.eet.certificate.upload")}
+      </ValueText>
+    )
   }
   if (eet.isTestCertificate) {
     return (
-      <Badge
-        variant="secondary"
-        label={t("settings.eet.certificate.testBadge")}
-        bg="info-10"
-        labelColor="info"
-      />
+      <ValueText color="info">{t("settings.eet.certificate.test")}</ValueText>
     )
   }
   const date = formatDate(new Date(validTo), locale)
@@ -455,9 +551,7 @@ function CertificateValue() {
       {t("settings.eet.certificate.expiredOn", { date })}
     </ValueText>
   ) : (
-    <ValueText>
-      {t("settings.eet.certificateScreen.validUntil", { date })}
-    </ValueText>
+    <ValueText>{t("settings.eet.certificate.validUntil", { date })}</ValueText>
   )
 }
 
@@ -466,7 +560,7 @@ function ValueText({
   color = "muted-foreground",
 }: {
   readonly children: string
-  readonly color?: "muted-foreground" | "destructive"
+  readonly color?: ThemeColor
 }) {
   return (
     <Text
@@ -477,258 +571,5 @@ function ValueText({
     >
       {children}
     </Text>
-  )
-}
-
-/**
- * The one status block (eet/0028), with its one action at most: a new
- * certificate, the number to fix (focused in its row), the verification
- * sent again where nothing in the app fixes it, or the way out of the
- * sandbox (`onGoLive`, none in a build without production). A calm state
- * says that all is ready, with no action.
- */
-function EetStatusBlock({
-  status,
-  startsAt,
-  onFixUnit,
-  onVerifyAgain,
-  onGoLive,
-}: {
-  readonly status: EetOverviewStatus
-  /** When production opens, while reporting there waits for it (eet/0018). */
-  readonly startsAt: TimestampMs | null
-  readonly onFixUnit: () => void
-  readonly onVerifyAgain: () => void
-  readonly onGoLive: (() => void) | null
-}): ReactNode {
-  const { t } = useTranslation()
-  const locale = useLocale()
-  const toCertificate = () => router.push(certificateHref)
-  const verifyAgain = {
-    label: t("settings.eet.status.verifyAgain"),
-    onPress: onVerifyAgain,
-  }
-  const verificationActions = {
-    certificate: {
-      label: t("settings.eet.status.otherCertificate"),
-      onPress: toCertificate,
-    },
-    unit: {
-      label: t("settings.eet.setup.enable.verify.fixUnit"),
-      onPress: onFixUnit,
-    },
-    clock: verifyAgain,
-    other: verifyAgain,
-  } satisfies Record<EetVerificationFix, StatusAction>
-
-  switch (status.type) {
-    case "none":
-      return null
-    case "expired":
-      return (
-        <StatusAlert
-          variant="destructive"
-          icon={CircleX}
-          title={t("settings.eet.status.expired.title")}
-          description={t("settings.eet.status.expired.description", {
-            date: formatDate(new Date(status.validTo), locale),
-          })}
-          action={{
-            label: t("settings.eet.status.newCertificate"),
-            onPress: toCertificate,
-          }}
-        />
-      )
-    case "unconfirmed":
-      return (
-        <StatusAlert
-          variant="warning"
-          icon={Clock}
-          title={t("settings.eet.status.unconfirmed.title", {
-            count: status.count,
-          })}
-          description={t("settings.eet.status.unconfirmed.description")}
-          action={{
-            label: t("settings.eet.reports.show"),
-            onPress: () =>
-              router.push({
-                pathname: "/settings/eet/sales",
-                params: { filter: "waiting" },
-              }),
-          }}
-        />
-      )
-    case "documentsOff":
-      return (
-        <StatusAlert
-          variant="warning"
-          icon={TriangleAlert}
-          title={t("settings.eetPolicy.documentsOff.title")}
-          description={t("settings.eetPolicy.documentsOff.description")}
-          action={{
-            label: t("settings.receipts.off.switchOn"),
-            onPress: () => router.push("/settings/receipts"),
-          }}
-        />
-      )
-    case "verificationFailed":
-      return (
-        <StatusAlert
-          variant="warning"
-          icon={TriangleAlert}
-          title={t("settings.eet.status.verification.title")}
-          description={
-            status.fix !== "other"
-              ? t(verificationFixKeys[status.fix])
-              : status.code === null
-                ? t("settings.eet.setup.enable.verify.failed", {
-                    message: status.message ?? "",
-                  })
-                : t("settings.eet.setup.enable.verify.warning.other", {
-                    message: status.message ?? "",
-                    code: String(status.code),
-                  })
-          }
-          action={verificationActions[status.fix]}
-        />
-      )
-    case "sandbox":
-      return (
-        <StatusAlert
-          variant="info"
-          icon={FlaskConical}
-          title={t("settings.eet.overview.sandbox.title")}
-          description={t("settings.eet.overview.sandbox.description")}
-          {...(onGoLive === null
-            ? {}
-            : {
-                action: {
-                  label: t("settings.eet.overview.sandbox.goLive"),
-                  onPress: onGoLive,
-                },
-              })}
-        />
-      )
-    case "reporting":
-      return (
-        <StatusAlert
-          variant="success"
-          icon={CircleCheck}
-          title={t("settings.eet.status.reporting.title")}
-          description={
-            startsAt === null
-              ? t("settings.eet.status.reporting.description")
-              : t("settings.eet.status.reporting.startsOn", {
-                  date: formatDate(new Date(startsAt), locale),
-                })
-          }
-        />
-      )
-    case "ready":
-      return (
-        <StatusAlert
-          variant="info"
-          icon={CircleCheck}
-          title={t("settings.eet.status.ready.title")}
-          description={t("settings.eet.status.ready.description")}
-        />
-      )
-    case "expiresSoon":
-      return (
-        <StatusAlert
-          variant="warning"
-          icon={TriangleAlert}
-          title={t("settings.eet.certificate.expiresSoon.title")}
-          description={t("settings.eet.certificate.expiresSoon.description")}
-          action={{
-            label: t("settings.eet.overview.replaceCertificate"),
-            onPress: toCertificate,
-          }}
-        />
-      )
-  }
-}
-
-interface StatusAction {
-  readonly label: string
-  readonly onPress: () => void
-}
-
-function StatusAlert({
-  variant,
-  icon,
-  title,
-  description,
-  action,
-}: {
-  readonly variant: "destructive" | "warning" | "info" | "success"
-  readonly icon: LucideIcon
-  readonly title: string
-  readonly description: string
-  readonly action?: StatusAction
-}) {
-  return (
-    <Alert variant={variant} icon={icon}>
-      <AlertTitle>{title}</AlertTitle>
-      <AlertDescription>{description}</AlertDescription>
-      {action === undefined ? null : (
-        <AlertAction>
-          <Button size="sm" label={action.label} onPress={action.onPress} />
-        </AlertAction>
-      )}
-    </Alert>
-  )
-}
-
-/**
- * Which payments are reported, per payment-method group (settings/0013),
- * and what the combination with documents leaves idle, warned of rather
- * than refused (eet/0021): the groups whose payments get no document by
- * themselves, disabled with the way to their document policy. Reporting
- * while documents are off is the status block's (eet/0030).
- */
-function EetPolicy() {
-  const { t } = useTranslation()
-  const eet = useEetSettings()
-  const [legalEntity] = useEvoluQuery(legalEntityQuery).data
-  const [settings] = useEvoluQuery(settingsQuery).data
-  const documentPolicies = useCurrentMethodPolicies("document")
-  const eetPolicies = useCurrentMethodPolicies("eet")
-  const warnings = eetWarningView(
-    eetPolicyWarnings({
-      eetEnabled: eet.isEnabled,
-      documentsOn: documentsAreOn(legalEntity, settings),
-      documentPolicies,
-      eetPolicies,
-    })
-  )
-  const documentNeverHint = (
-    <XStack gap={8} items="flex-start">
-      <Icon icon={TriangleAlert} size={16} color="warning" />
-      <YStack flex={1} gap={4} items="flex-start">
-        <Text fontSize={fontSize.xs} lineHeight={fontSize.xs}>
-          {t("settings.eetPolicy.documentNever")}
-        </Text>
-        <Button
-          variant="link"
-          size="sm"
-          label={t("settings.eetPolicy.changeInReceipts")}
-          onPress={() => router.push("/settings/receipts")}
-        />
-      </YStack>
-    </XStack>
-  )
-
-  return (
-    <YStack gap={8}>
-      <MethodPolicySection
-        title={t("settings.eetPolicy.title")}
-        footnote={t("settings.eetPolicy.footnote")}
-        subject="eet"
-        blocked={Object.fromEntries(
-          [...warnings.documentNever].map((group) => [group, documentNeverHint])
-        )}
-      />
-    </YStack>
   )
 }

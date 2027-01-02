@@ -91,6 +91,8 @@ export type VerticalNavItem = NavItemTarget & {
   readonly id?: string
   /** Already translated; a string is drawn as the row's text. */
   readonly label: ReactNode
+  /** Already translated: drawn `xs` muted under a string `label`. */
+  readonly description?: string
   /**
    * Already translated: a fact the row states, right-aligned before its
    * action (a link's chevron). A string is drawn muted on one line,
@@ -239,6 +241,7 @@ type GroupItemStyle = Pick<
 export function VerticalNavRow({
   item,
   first = true,
+  px = 16,
   ...groupStyle
 }: {
   readonly item: VerticalNavItem
@@ -247,6 +250,8 @@ export function VerticalNavRow({
    * it. A caller drawing rows of its own passes `index === 0`.
    */
   readonly first?: boolean
+  /** The row's sides; 12 among a `SettingsTileList`'s own rows, in line with them. */
+  readonly px?: 12 | 16
 } & Partial<GroupItemStyle>) {
   const openDetail = useOpenDetail()
   const masterPane = useMasterPane()
@@ -275,7 +280,7 @@ export function VerticalNavRow({
       group
       gap={12}
       minH={control.lg}
-      px={16}
+      px={px}
       py={8}
       rounded={shape.card}
       {...groupStyle}
@@ -301,7 +306,11 @@ export function VerticalNavRow({
       }
       aria-label={
         item.accessibilityLabel ??
-        (typeof item.label === "string" ? item.label : undefined)
+        (typeof item.label === "string"
+          ? [item.label, item.description]
+              .filter((part) => part !== undefined)
+              .join(", ")
+          : undefined)
       }
       aria-disabled={disabled || undefined}
       testID={item.testID}
@@ -312,6 +321,7 @@ export function VerticalNavRow({
         flex={item.value === undefined ? 1 : undefined}
         shrink={item.value === undefined ? undefined : 0}
         minW={0}
+        gap={4}
       >
         {typeof item.label === "string" ? (
           <Text
@@ -323,6 +333,15 @@ export function VerticalNavRow({
           </Text>
         ) : (
           item.label
+        )}
+        {item.description === undefined ? null : (
+          <Text
+            fontSize={fontSize.xs}
+            lineHeight={fontSize.xs}
+            color="muted-foreground"
+          >
+            {item.description}
+          </Text>
         )}
       </View>
       {item.value === undefined ? null : (

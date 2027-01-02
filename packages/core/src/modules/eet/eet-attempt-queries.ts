@@ -297,8 +297,9 @@ export const eetAttemptsExportQuery = cacheQuery(
 )
 
 /**
- * The latest verification message that ended, at most one row, for
- * `deriveEetVerificationFailure` (eet/0028). Only the device that sent it
+ * The latest verification message EET answered, at most one row, for
+ * `deriveEetVerificationFailure` (eet/0028): one without an answer is no
+ * verdict, so it never hides the one before it. Only the device that sent it
  * has it unless the log syncs (eet/0017).
  */
 // ponytail: walks `eetAttempt_startedAt` back past every sale to the last
@@ -314,6 +315,7 @@ export const latestEetVerificationQuery = cacheQuery((ownerId: OwnerId) =>
         "eetAttempt.startedAt",
         "eetAttempt.eic",
         "eetAttempt.establishmentId",
+        "eetAttempt.certificateId",
         "eetAttempt.errorCode",
         "eetAttempt.errorMessage",
         "eetAttempt.warningsJson",
@@ -321,7 +323,7 @@ export const latestEetVerificationQuery = cacheQuery((ownerId: OwnerId) =>
       .where("eetAttempt.ownerId", "=", ownerId)
       .where("eetAttempt.isDeleted", "is not", sqliteTrue)
       .where("eetAttempt.kind", "=", "verification")
-      .where("eetAttempt.outcome", "is not", null)
+      .where("eetAttempt.outcome", "!=", "retry")
       .where("eetAttempt.environment", "is not", null)
       .where("eetAttempt.startedAt", "is not", null)
       .where("eetAttempt.eic", "is not", null)

@@ -1,6 +1,6 @@
 # 0031 The EET page's links to the waiting sales, the log and Advanced wait for the setup
 
-Status: accepted
+Status: superseded by eet/0034
 Date: 2026-12-20
 
 ## Context

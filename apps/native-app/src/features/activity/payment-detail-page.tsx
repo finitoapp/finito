@@ -48,6 +48,7 @@ import { usePreloadPaymentWait } from "../../hooks/use-preload-payment-wait.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney, formatMoneyParts } from "../../lib/format-money.ts"
 import { fontSize, radius } from "../../theme/tokens.ts"
+import { formatDetailWhen } from "../shared/format-detail-when.ts"
 import { useHandOutDocument } from "../shared/use-hand-out-document.ts"
 import { usePaymentDocuments } from "../shared/use-payment-documents.ts"
 import { usePrintDocument } from "../shared/use-print-document.ts"
@@ -55,12 +56,7 @@ import {
   CashCorrectionDialog,
   useCashCorrection,
 } from "./cash-correction-dialog.tsx"
-import {
-  DetailFooter,
-  DetailMenu,
-  DetailScreen,
-  formatDetailWhen,
-} from "./detail-parts.tsx"
+import { DetailFooter, DetailMenu, DetailScreen } from "./detail-parts.tsx"
 import { usePaymentDelete } from "./payment-delete-button.tsx"
 import {
   PaymentBillProgress,

@@ -30,7 +30,7 @@ tags: [eet]
 - extendedWaitUntil:
     visible: ${output.re(output.t["settings.eet.overview.sandbox.title"])}
     timeout: 20000
-- assertVisible: ${output.t["settings.eet.certificate.testBadge"]}
+- assertVisible: ${output.re(output.t["settings.eet.certificate.test"])}
 - runFlow:
     file: ../../subflows/assert-checked.yaml
     env:
@@ -48,5 +48,5 @@ tags: [eet]
       platform: Android
     commands:
       - assertVisible:
-          text: ${output.re(output.t["settings.eet.advanced.playground"])}
+          text: ${output.re(output.t["settings.eet.environment.playground.title"])}
           selected: true

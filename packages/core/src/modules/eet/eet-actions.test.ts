@@ -53,7 +53,7 @@ import {
   EetEstablishmentIdSchema,
   type EetSaleId,
 } from "./eet-types.ts"
-import { bytesToEetBase64 } from "./eet-utils.ts"
+import { bytesToEetBase64, createEetCertificateId } from "./eet-utils.ts"
 
 const allEetSalesQuery = createQuery((db) =>
   db.selectFrom("eetSale").selectAll()
@@ -264,6 +264,7 @@ describe("storeEetCertificate", () => {
       .poll(() => context.deps.evolu.loadQuery(eetSigningCertificateQuery))
       .toEqual([
         {
+          id: createEetCertificateId(bytesToEetBase64(second.certificateDer)),
           eic: "CZ9876543210",
           certificateDer: bytesToEetBase64(second.certificateDer),
           privateKeyPkcs8: bytesToEetBase64(second.privateKeyPkcs8),
@@ -1015,51 +1016,6 @@ describe("sendEetTestMessage", () => {
       error: { type: "EetTestSaleOutsidePlaygroundError" },
     })
     expect(context.responder.requests).toEqual([])
-  })
-
-  test("checks production before going live while the sandbox is selected", async () => {
-    await using context = await createEetTestContext({
-      productionUrl: "https://eet.invalid/production",
-    })
-    await configureEet(context, { enabled: false, environment: "playground" })
-    await using run = testCreateRun(context.deps)
-
-    await run.orThrow(
-      sendEetTestMessage({
-        kind: "verification",
-        deviceId: context.deviceId,
-        environment: "production",
-      })
-    )
-
-    expect(context.responder.requests).toMatchObject([
-      { url: "https://eet.invalid/production" },
-    ])
-  })
-
-  test("keeps a test certificate's check in the playground", async () => {
-    await using context = await createEetTestContext({
-      productionUrl: "https://eet.invalid/production",
-    })
-    await configureEet(context, {
-      enabled: false,
-      environment: "playground",
-      isTestCertificate: true,
-    })
-    await using run = testCreateRun(context.deps)
-
-    await run.orThrow(
-      sendEetTestMessage({
-        kind: "verification",
-        deviceId: context.deviceId,
-        environment: "production",
-      })
-    )
-
-    expect(context.responder.requests).not.toMatchObject([
-      { url: "https://eet.invalid/production" },
-    ])
-    expect(context.responder.requests).toHaveLength(1)
   })
 })
 

@@ -132,7 +132,7 @@ assertions.
   `fakeEet.requests`), sales only unless `verification=true` asks for the
   verification messages instead (switching reporting on sends one to
   production before every flow's sales); `enable-eet` is
-  `enableEetWithGeneratedCertificate` on Finito's EET page (eet/0025): the
+  `enableEetWithGeneratedCertificate` on Finito's EET page (eet/0034): the
   number 24 typed in its row, the certificate from this phone, every payment
   reported, production open since 2020 (eet/0018, `setUpDocuments`
   `eetPolicy`), and the switch; `open-eet-certificate` opens the certificate's

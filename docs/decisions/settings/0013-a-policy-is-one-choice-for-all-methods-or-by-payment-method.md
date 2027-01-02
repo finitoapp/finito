@@ -57,5 +57,5 @@ the A4 mockup of 2026-12-19.
 
 - `apps/native-app/src/features/shared/method-policy-view.test.ts > commonPolicy > no policy reads as always for all methods`
 - `apps/native-app/src/features/shared/method-policy-view.test.ts > commonPolicy > groups that differ, or one set among unset ones, have no one policy`
-- `apps/native-app/src/features/shared/method-policy-view.test.ts > eetWarningView > maps the warnings to the alert and the disabled group rows`
+- `packages/core/src/modules/eet/eet-utils.test.ts > methodGroupsLeftOutOfEet > names each group EET does not get by itself and why`
 - `packages/core/src/modules/method-policy/method-policy-actions.test.ts > saveMethodPolicy > adds a change per group from now and never rewrites an earlier one`

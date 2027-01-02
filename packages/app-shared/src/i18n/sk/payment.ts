@@ -222,7 +222,7 @@ export const skPayment = {
   "paymentDetail.eet.unsupported":
     "EET prijíma len tržby v českých korunách, preto táto tržba nebola odoslaná.",
   "paymentDetail.eet.unsupported.beforeProductionStart":
-    "Predaj prebehol pred začiatkom evidencie do produkcie EET, preto sa neodosiela.",
+    "Predaj prebehol pred začiatkom ostrej prevádzky EET, preto sa neodosiela.",
   "paymentDetail.eet.warning": "Varovanie EET {code}",
   "paymentDetail.eetLog.extra": "Doplatok {amount}",
   "paymentDetail.eetLog.reversal": "Storno {amount}",

@@ -227,7 +227,8 @@ export const csCommon = {
   "demoData.running.stopping":
     "Dokončuje se rozpracovaný den, pak se generování zastaví…",
   "demoData.stop": "Zastavit",
-  "eet.sandbox.banner": "EET sandbox: tržby se neevidují u finanční správy",
+  "eet.sandbox.banner":
+    "Zkušební provoz EET: tržby se neevidují u finanční správy",
   "eet.status.confirmed": "EET potvrzeno",
   "eet.status.overdue": "po lhůtě",
   "eet.status.pending": "EET čeká",

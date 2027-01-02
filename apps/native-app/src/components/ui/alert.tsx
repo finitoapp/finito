@@ -23,7 +23,8 @@ import { Icon } from "./icon.tsx"
  *
  * Native differences: web's first `<svg>` child becomes the `icon` prop,
  * since there is no `has-[>svg]` selector; the icon is always top-aligned
- * beside the text.
+ * beside the text. `flush` draws it as the first row of a card that clips its
+ * corners: square, with no edge of its own, `default` on the neutral fill.
  */
 
 type AlertVariant =
@@ -59,6 +60,7 @@ const AlertFrame = styled(View, {
       warning: { bg: "warning-10", ...edge("block") },
       invert: { bg: "invert" },
     },
+    flush: { true: { rounded: 0, borderWidth: 0 } },
   } as const,
 
   defaultVariants: { variant: "default" },
@@ -76,14 +78,21 @@ const iconColors = {
 export function Alert({
   variant = "default",
   icon,
+  flush = false,
   children,
 }: {
   readonly variant?: AlertVariant
   readonly icon?: LucideIcon
+  readonly flush?: boolean
   readonly children?: ReactNode
 }) {
   return (
-    <AlertFrame variant={variant} role="alert">
+    <AlertFrame
+      variant={variant}
+      flush={flush}
+      role="alert"
+      {...(flush && variant === "default" ? { bg: "neutral-soft" } : {})}
+    >
       {icon === undefined ? null : (
         <Icon icon={icon} size={20} color={iconColors[variant]} />
       )}

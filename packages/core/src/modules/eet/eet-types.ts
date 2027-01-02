@@ -152,6 +152,19 @@ export type EetConfigurationGap =
  */
 export type EetVerificationFix = "unit" | "certificate" | "clock" | "other"
 
+/** How a verification message ended and what it checked, as the log has it. */
+export interface EetVerification {
+  readonly outcome: EetAttemptOutcome
+  readonly environment: EetEnvironment
+  readonly startedAt: TimestampMs
+  readonly eic: EetEic
+  readonly establishmentId: EetEstablishmentId
+  readonly certificateId: EetCertificateId | null
+  readonly errorCode: number | null
+  readonly errorMessage: string | null
+  readonly warningsJson: string | null
+}
+
 export interface EetVerificationFailure {
   readonly fix: EetVerificationFix
   /** EET's code and words for it, which an `other` fix shows. */
@@ -162,9 +175,9 @@ export interface EetVerificationFailure {
 /**
  * The one status block the EET settings show (eet/0028), most urgent first:
  * an expired certificate, sales EET has yet to confirm, reporting on while
- * documents are off, a failed verification, the sandbox, a certificate
- * about to expire; `none` when
- * nothing needs the merchant.
+ * documents are off or while every payment is left out, a connection test
+ * without an answer, a failed verification, the sandbox, a certificate about
+ * to expire; `none` before EET is set up.
  */
 export type EetOverviewStatus =
   | { readonly type: "none" }
@@ -172,6 +185,13 @@ export type EetOverviewStatus =
   | { readonly type: "unconfirmed"; readonly count: number }
   /** Reporting is on, but documents are off, so nothing is reported. */
   | { readonly type: "documentsOff" }
+  /** Reporting is on, but the policies leave every payment out (eet/0034). */
+  | { readonly type: "nothingReported" }
+  /**
+   * The connection test just run got no answer (eet/0034); `enabled` says
+   * whether sales wait for EET to answer.
+   */
+  | { readonly type: "unanswered"; readonly enabled: boolean }
   | ({ readonly type: "verificationFailed" } & EetVerificationFailure)
   | { readonly type: "sandbox" }
   | { readonly type: "expiresSoon"; readonly validTo: TimestampMs }

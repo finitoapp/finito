@@ -36,7 +36,8 @@ tags: [eet]
       - assertVisible:
           text: ${output.re(output.t["settings.eet.tip.employees.short"])}
           selected: true
-# What the choice means shows under its (i) (design/0005).
+# What the choice does is always under it, what the law says under its (i).
+- assertVisible: ${output.re(output.t["settings.eet.tip.employees.description"])}
 - assertNotVisible: ${output.re(output.t["settings.eet.tip.description"])}
 - runFlow:
     file: ../../subflows/tap-label.yaml

@@ -287,39 +287,35 @@ export const getEetSaleStartsAt = ({
     )
   )
 
-/**
- * What the EET settings warn of, without refusing it (eet/0021): reporting
- * on while documents are off, which reports nothing, and a group whose
- * payments get no document by themselves but whose EET policy would report
- * them, so only those documented by hand are reported.
- */
-export type EetPolicyWarning =
-  | { readonly type: "documentsOff" }
-  | { readonly type: "documentNever"; readonly group: MethodGroup }
+/** Why a group's payments are not all reported by themselves. */
+export type EetLeftOutReason = "never" | "noDocument" | "ask"
 
-export const eetPolicyWarnings = ({
-  eetEnabled,
-  documentsOn,
+/**
+ * The groups whose payments EET does not get by themselves, which the EET
+ * settings say without refusing it (eet/0021, eet/0034): their EET policy is
+ * "never" or asks, or they get no document by themselves, so only those
+ * documented by hand are reported.
+ */
+export const methodGroupsLeftOutOfEet = ({
   documentPolicies,
   eetPolicies,
 }: {
-  readonly eetEnabled: boolean
-  readonly documentsOn: boolean
   /** Each group's current policy (`currentMethodPolicies`). */
   readonly documentPolicies: CurrentMethodPolicies
   readonly eetPolicies: CurrentMethodPolicies
-}): ReadonlyArray<EetPolicyWarning> => {
-  const documentsOff: ReadonlyArray<EetPolicyWarning> =
-    eetEnabled && !documentsOn ? [{ type: "documentsOff" }] : []
-  return [
-    ...documentsOff,
-    ...methodGroups
-      .filter(
-        (group) =>
-          documentPolicies[group] === "never" && eetPolicies[group] !== "never"
-      )
-      .map((group) => ({ type: "documentNever" as const, group })),
-  ]
+}): ReadonlyArray<{
+  readonly group: MethodGroup
+  readonly reason: EetLeftOutReason
+}> => {
+  const reasonOf = (group: MethodGroup): EetLeftOutReason | null => {
+    if (eetPolicies[group] === "never") return "never"
+    if (documentPolicies[group] === "never") return "noDocument"
+    return eetPolicies[group] === "ask" ? "ask" : null
+  }
+  return methodGroups.flatMap((group) => {
+    const reason = reasonOf(group)
+    return reason === null ? [] : [{ group, reason }]
+  })
 }
 
 interface EetAttempts {

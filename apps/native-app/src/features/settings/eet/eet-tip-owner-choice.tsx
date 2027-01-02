@@ -17,8 +17,8 @@ const ownerDescriptionKeys = {
 
 /**
  * Whose the tips are (eet/0005), which decides what a sale reports: a
- * segmented control on the EET page, saved the moment it is picked. The (i)
- * beside the heading shows what the choice means under it.
+ * segmented control on the EET page, saved the moment it is picked, with what it
+ * does under it. The (i) beside the heading adds what the law says.
  */
 export function EetTipOwnerChoice({
   tipOwner,
@@ -46,15 +46,12 @@ export function EetTipOwnerChoice({
           onPress={() => setExplained((shown) => !shown)}
         />
       }
-      footnote={
-        explained
-          ? [
-              t(ownerDescriptionKeys[choice.value]),
-              t("settings.eet.tip.description"),
-              t("settings.eet.tip.note"),
-            ]
-          : undefined
-      }
+      footnote={[
+        t(ownerDescriptionKeys[choice.value]),
+        ...(explained
+          ? [t("settings.eet.tip.description"), t("settings.eet.tip.note")]
+          : []),
+      ]}
     >
       <Tabs<EetTipOwner>
         value={choice.value}

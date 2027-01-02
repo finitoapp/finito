@@ -16,7 +16,7 @@ import {
   sendEetTestMessage,
 } from "./eet-actions.ts"
 import { deriveEetLogOwner } from "./eet-log-owner.ts"
-import { eetSaleByIdQuery } from "./eet-queries.ts"
+import { eetSaleByIdQuery, eetSettingsQuery } from "./eet-queries.ts"
 import {
   configureEet,
   createEetTestContext,
@@ -351,6 +351,41 @@ describe("the EET log", () => {
         outcome: "accepted",
         pok: expect.stringMatching(/-ff$/u),
       },
+    ])
+  })
+  test("returns the verdict the log row holds, with the settings it checked", async () => {
+    await using context = await createEetTestContext()
+    await configureEet(context)
+    await using run = testCreateRun(context.deps)
+    const [settings] = await context.deps.evolu.loadQuery(eetSettingsQuery)
+    const test = () =>
+      run.orThrow(
+        sendEetTestMessage({ kind: "verification", deviceId: context.deviceId })
+      )
+
+    context.responder.answerNext({
+      type: "confirm",
+      warnings: [{ code: 6, message: "Neobvykle cislo provozovny" }],
+    })
+    const warned = await test()
+    context.clock.advance(1_000)
+    context.responder.answerNext({ type: "error", code: 4, message: "Refused" })
+    const refused = await test()
+
+    expect(warned.attempt).toMatchObject({
+      outcome: "verified",
+      establishmentId: "24",
+      certificateId: settings?.certificateId,
+      warningsJson: expect.stringContaining('"code":6'),
+    })
+    expect(refused.attempt).toMatchObject({
+      outcome: "rejected",
+      errorCode: 4,
+      errorMessage: "Refused",
+    })
+    expect(await loadAttempts(context)).toMatchObject([
+      warned.attempt,
+      refused.attempt,
     ])
   })
 })
