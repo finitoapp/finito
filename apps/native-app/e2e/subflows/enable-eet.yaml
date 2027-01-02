@@ -1,7 +1,6 @@
-# web's enableEetWithGeneratedCertificate on Finito's EET page (eet/0025):
+# web's enableEetWithGeneratedCertificate on Finito's EET page (eet/0034):
 # establishment 24 typed in its row, the generated certificate (the e2e
-# picker hands over CZ1234567890.p12), every payment reported
-# (settings/0013), and the switch, which turns reporting on at once and then
+# picker hands over CZ1234567890.p12), and the switch, which turns reporting on at once and then
 # sends the verification to production (eet/0026); then waits for the
 # settings list to say it is on. From any screen of a seeded app.
 appId: ${APP_ID}
@@ -44,12 +43,11 @@ appId: ${APP_ID}
     file: tap-label.yaml
     env:
       LABEL: ${output.t["settings.eet.certificateScreen.save"]}
-# Back on the EET page, the policy shows once the number and the
+# Back on the EET page, the connection test shows once the number and the
 # certificate are stored.
-- scrollUntilVisible:
-    element: ${output.re(output.t["settings.methodPolicy.always"])}
+- extendedWaitUntil:
+    visible: ${output.re(output.t["settings.eet.connection.title"])}
     timeout: 15000
-- tapOn: ${output.re(output.t["settings.methodPolicy.always"])}
 - runFlow:
     file: tap-id.yaml
     env:

@@ -44,6 +44,7 @@ under it, rather than nothing.
 - `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: sale records > leaves a production sale made before reporting starts unsent`
 - `packages/core/src/background-jobs/jobs/eet-reporting-job.test.ts > eet reporting job: sale records > reports a production sale from the day the merchant chose`
 
-The connection test's display itself is a screen with no unit test:
-`EetTestSection` in `apps/native-app/src/features/settings/eet/eet-test-section.tsx`
-renders the result whenever a press returned one.
+The connection test's display itself is a screen with no unit test: the EET
+page's status block (`EetStatusBlock`, eet/0034) says that EET does not
+answer whenever a press got no answer, with the day production opens while
+it is still ahead.

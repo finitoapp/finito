@@ -1,6 +1,6 @@
 # 0033 The screen of waiting sales lists every sale for EET, page by page
 
-Status: accepted
+Status: superseded by eet/0034
 Date: 2026-12-30
 
 ## Context

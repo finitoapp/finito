@@ -4,59 +4,85 @@ import { DateStringSchema, TimestampMs } from "../shared/schema.ts"
 import {
   deriveEetOverviewStatus,
   deriveEetVerificationFailure,
+  isCurrentEetVerification,
 } from "./eet-overview-utils.ts"
 import {
+  type EetBase64,
   EetEicSchema,
   EetEstablishmentIdSchema,
+  type EetVerification,
   type EetVerificationFailure,
 } from "./eet-types.ts"
+import { createEetCertificateId } from "./eet-utils.ts"
 
 const now = new Date("2026-12-17T12:00:00Z")
 const day = 24 * 60 * 60 * 1000
 const at = (offsetDays: number) => TimestampMs(now.getTime() + offsetDays * day)
 const establishmentId = EetEstablishmentIdSchema.decode("11")
 const eetTestEic = EetEicSchema.decode("CZ1234567890")
+const certificateId = createEetCertificateId("AQ==" as EetBase64)
 const openedFrom = DateStringSchema.decode("2020-01-01")
 
 const verification = (
-  overrides: Partial<
-    NonNullable<
-      Parameters<typeof deriveEetVerificationFailure>[0]["verification"]
-    >
-  > = {}
-) => ({
-  outcome: "verified" as const,
-  environment: "production" as const,
+  overrides: Partial<EetVerification> = {}
+): EetVerification => ({
+  outcome: "verified",
+  environment: "production",
   startedAt: at(0),
   eic: eetTestEic,
   establishmentId,
+  certificateId,
   errorCode: null,
   errorMessage: null,
   warningsJson: null,
   ...overrides,
 })
 
-const failureOf = (
-  row: ReturnType<typeof verification>,
-  productionFrom = openedFrom
-) =>
-  deriveEetVerificationFailure({
-    verification: row,
-    eic: eetTestEic,
-    establishmentId,
-    productionFrom,
-  })
+const failureOf = (row: EetVerification, productionFrom = openedFrom) =>
+  deriveEetVerificationFailure({ verification: row, productionFrom })
 
 const warnings = (...codes: ReadonlyArray<number>) =>
   JSON.stringify(codes.map((code) => ({ code, message: `warning ${code}` })))
+
+describe("isCurrentEetVerification", () => {
+  const isCurrent = (
+    stored: Partial<Parameters<typeof isCurrentEetVerification>[1]> = {},
+    row = verification()
+  ) =>
+    isCurrentEetVerification(row, {
+      eic: eetTestEic,
+      establishmentId,
+      certificateId,
+      environment: "production",
+      ...stored,
+    })
+
+  test("takes a verification of the stored settings", () => {
+    expect(isCurrent()).toBe(true)
+  })
+
+  test("forgets one of a DIČ, number, certificate or environment no longer stored", () => {
+    for (const stored of [
+      { eic: EetEicSchema.decode("CZ87654321") },
+      { eic: null },
+      { establishmentId: EetEstablishmentIdSchema.decode("12") },
+      { certificateId: createEetCertificateId("Ag==" as EetBase64) },
+      { environment: "playground" },
+    ] as const) {
+      expect(isCurrent(stored)).toBe(false)
+    }
+  })
+
+  test("goes by the DIČ for a log row older than its certificate column", () => {
+    expect(isCurrent({}, verification({ certificateId: null }))).toBe(true)
+  })
+})
 
 describe("deriveEetVerificationFailure", () => {
   test("asks nothing without a verification or after one that passed", () => {
     expect(
       deriveEetVerificationFailure({
         verification: null,
-        eic: eetTestEic,
-        establishmentId,
         productionFrom: openedFrom,
       })
     ).toBeNull()
@@ -109,25 +135,6 @@ describe("deriveEetVerificationFailure", () => {
     ).toBeNull()
   })
 
-  test("forgets a verification of a DIČ or a number no longer stored", () => {
-    expect(
-      failureOf(
-        verification({
-          warningsJson: warnings(6),
-          establishmentId: EetEstablishmentIdSchema.decode("12"),
-        })
-      )
-    ).toBeNull()
-    expect(
-      failureOf(
-        verification({
-          warningsJson: warnings(1),
-          eic: EetEicSchema.decode("CZ87654321"),
-        })
-      )
-    ).toBeNull()
-  })
-
   test("does not take a refusal before production opened for a failure", () => {
     const refused = verification({ outcome: "rejected", errorMessage: "Reset" })
     const startsTomorrow = DateStringSchema.decode("2026-12-18")
@@ -155,8 +162,10 @@ const statusOf = (
     certificate: { validTo: at(365) },
     unconfirmed: [],
     verificationFailure: null,
+    testUnanswered: false,
     configured: true,
     documentsOn: true,
+    everythingLeftOut: false,
     now,
     ...overrides,
   })
@@ -211,10 +220,8 @@ describe("deriveEetOverviewStatus", () => {
         enabledAt: null,
         certificate: { validTo: at(-1) },
         configured: false,
-        verificationFailure: unitFailure,
-        environment: "playground",
       })
-    ).toEqual({ type: "none" })
+    ).toEqual({ type: "expired", validTo: at(-1) })
   })
 
   test("says nothing is reported while documents are off, never that all is ready", () => {
@@ -238,6 +245,15 @@ describe("deriveEetOverviewStatus", () => {
     })
   })
 
+  test("says nothing is reported while the policies leave every payment out", () => {
+    expect(
+      statusOf({ everythingLeftOut: true, verificationFailure: unitFailure })
+    ).toEqual({ type: "nothingReported" })
+    expect(statusOf({ everythingLeftOut: true, enabledAt: null })).toEqual({
+      type: "ready",
+    })
+  })
+
   test("counts the sales still waiting for EET, also while reporting is off", () => {
     expect(
       statusOf({
@@ -255,5 +271,27 @@ describe("deriveEetOverviewStatus", () => {
         unconfirmed: [{ unsupportedReason: "beforeProductionStart" }],
       })
     ).toEqual({ type: "reporting" })
+  })
+
+  test("shows a verification's failure and a test without an answer, also while reporting is off", () => {
+    for (const enabled of [true, false]) {
+      const enabledAt = enabled ? at(-30) : null
+      expect(statusOf({ enabledAt, testUnanswered: true })).toEqual({
+        type: "unanswered",
+        enabled,
+      })
+      expect(statusOf({ enabledAt, verificationFailure: unitFailure })).toEqual(
+        { type: "verificationFailed", ...unitFailure }
+      )
+    }
+  })
+
+  test("keeps the sales that wait over a connection test without an answer", () => {
+    expect(
+      statusOf({
+        unconfirmed: [{ unsupportedReason: null }],
+        testUnanswered: true,
+      })
+    ).toEqual({ type: "unconfirmed", count: 1 })
   })
 })

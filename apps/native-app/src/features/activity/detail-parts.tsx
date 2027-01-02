@@ -1,5 +1,4 @@
 import type { BillCoverageMismatchReason } from "@payky/app-shared/activity-detail"
-import { formatDateTime, formatTime } from "@payky/app-shared/format-date"
 import { lineQuantity } from "@payky/app-shared/unit-labels"
 import { deriveBillCoverageDelta } from "@payky/core/modules/bill/bill-utils"
 import type { BillLineSummary } from "@payky/core/modules/bill-line/bill-line-summary"
@@ -10,7 +9,6 @@ import {
   Integer,
   type NonNegativeInteger,
 } from "@payky/core/modules/shared/schema"
-import { isSameDay } from "date-fns"
 import type { LucideIcon } from "lucide-react-native"
 import Copy from "lucide-react-native/icons/copy"
 import Ellipsis from "lucide-react-native/icons/ellipsis"
@@ -132,21 +130,6 @@ export function DetailMenu({
       </DropdownMenuContent>
     </DropdownMenu>
   )
-}
-
-/**
- * A moment in a detail's hero or facts: "today 9:50" on `now`'s day, the
- * date and time otherwise.
- */
-export function formatDetailWhen(
-  value: Date,
-  now: Date,
-  t: ReturnType<typeof useTranslation>["t"],
-  locale: string
-): string {
-  return isSameDay(value, now)
-    ? t("paymentDetail.hero.today", { time: formatTime(value, locale) })
-    : formatDateTime(value, locale)
 }
 
 /** A fact row's icon on a 32 tile in the neutral fill. */

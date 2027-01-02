@@ -275,6 +275,10 @@ describe("EET log queries", () => {
       warnings: [{ code: 6, message: "Neobvykle cislo provozovny" }],
     })
     await verify()
+    // No verdict, so the warning before it stays the latest (eet/0034).
+    context.clock.advance(1_000)
+    context.responder.answerNext({ type: "networkFailure" })
+    await verify()
     context.clock.advance(1_000)
     await deliverSale(context)
 

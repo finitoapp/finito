@@ -34,6 +34,7 @@ import { formatMoney, formatMoneyParts } from "../../lib/format-money.ts"
 import type { ThemeColor } from "../../theme/themes.ts"
 import { fontSize } from "../../theme/tokens.ts"
 import { BillCancellationCollisionActions } from "../shared/bill-cancellation-collision-actions.tsx"
+import { formatDetailWhen } from "../shared/format-detail-when.ts"
 import { billStateQueries, useBillStatus } from "../shared/use-bill-state.ts"
 import { usePreloadBill } from "../shared/use-preload-bill.ts"
 import { BillFacts } from "./bill-detail-facts.tsx"
@@ -44,7 +45,6 @@ import {
   DetailFooter,
   DetailMenu,
   DetailScreen,
-  formatDetailWhen,
   PaidProgress,
 } from "./detail-parts.tsx"
 import { PaymentDetailSkeleton } from "./payment-detail-page.tsx"

@@ -50,7 +50,7 @@ const groupIcons = {
 } satisfies Record<MethodGroup, LucideIcon>
 
 /** The payment-method list's own names for the groups. */
-const groupLabelKeys = {
+export const methodGroupLabelKeys = {
   cash: "settings.paymentAccounts.method.cashRegister",
   card: "settings.paymentAccounts.method.cardSwitchio",
   transfer: "settings.paymentAccounts.method.iban",
@@ -58,14 +58,14 @@ const groupLabelKeys = {
   qerkoPayment: "settings.paymentAccounts.method.qerkoPayment",
 } satisfies Record<MethodGroup, TranslationKey>
 
-const policyKeys = {
+const methodPolicyKeys = {
   always: "settings.methodPolicy.always",
   ask: "settings.methodPolicy.ask",
   never: "settings.methodPolicy.never",
 } satisfies Record<MethodPolicy, TranslationKey>
 
-/** What each choice card says it does, for documents and for EET. */
-const descriptionKeys = {
+/** What each policy does, for documents and for EET. */
+export const methodPolicyDescriptionKeys = {
   document: {
     always: "settings.documentPolicy.alwaysDescription",
     ask: "settings.documentPolicy.askDescription",
@@ -154,8 +154,8 @@ export function MethodPolicySection({
           <ChoiceCard
             key={policy}
             value={policy}
-            title={t(policyKeys[policy])}
-            description={t(descriptionKeys[subject][policy])}
+            title={t(methodPolicyKeys[policy])}
+            description={t(methodPolicyDescriptionKeys[subject][policy])}
           />
         ))}
         <RadioGroupItemCardPanel
@@ -183,7 +183,7 @@ export function MethodPolicySection({
                     fontWeight={fontWeight.semibold}
                     color="muted-foreground"
                   >
-                    {t(policyKeys[policy])}
+                    {t(methodPolicyKeys[policy])}
                   </Text>
                 ))}
               </XStack>
@@ -242,7 +242,7 @@ function GroupRow({
 }) {
   const { t } = useTranslation()
   const runToast = useRunToast()
-  const label = t(groupLabelKeys[group])
+  const label = t(methodGroupLabelKeys[group])
   const choice = useInlineChoice<MethodPolicy>(policy, (next) =>
     runToast(async (run) => {
       await run.ok(saveMethodPolicy({ subject, group, policy: next }))
@@ -273,7 +273,7 @@ function GroupRow({
           <XStack key={each} w={columnWidth} justify="center">
             <RadioGroupItem
               value={each}
-              aria-label={`${label}: ${t(policyKeys[each])}`}
+              aria-label={`${label}: ${t(methodPolicyKeys[each])}`}
             />
           </XStack>
         ))}

@@ -1,5 +1,5 @@
 # Opens the certificate's screen from the EET page's Certificate row
-# (eet/0025). From any screen of a seeded app.
+# (eet/0034). From any screen of a seeded app.
 appId: ${APP_ID}
 ---
 - runFlow:

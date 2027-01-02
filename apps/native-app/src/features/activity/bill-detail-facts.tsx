@@ -25,8 +25,9 @@ import { useEvoluQuery } from "../../hooks/use-evolu-query.ts"
 import { useLocale, useTranslation } from "../../hooks/use-translation.ts"
 import { formatMoney } from "../../lib/format-money.ts"
 import { EetSaleStatusLabel } from "../shared/eet-sale-status.tsx"
+import { formatDetailWhen } from "../shared/format-detail-when.ts"
 import type { useBillStatus } from "../shared/use-bill-state.ts"
-import { DeviceFactValue, FactTile, formatDetailWhen } from "./detail-parts.tsx"
+import { DeviceFactValue, FactTile } from "./detail-parts.tsx"
 
 type BillRow = InferRow<ReturnType<typeof billByIdQuery>>
 

@@ -4,12 +4,11 @@ import { accountAtom } from "../../../atoms/account.ts"
 import { useRunToast } from "../../../hooks/use-run-toast.ts"
 
 /**
- * Sends the verification message EET answers without recording a sale, and
- * does not wait for it (eet/0028): it goes out after reporting is switched
- * on and after the certificate or the number it checks change, and the EET
- * log row it writes is what the EET page's status reads. It asks production,
- * where reporting sends the sales; a test certificate or a build without
- * production still sends it to the sandbox.
+ * Sends the verification message EET answers without recording a sale, to
+ * where the sales go, and does not wait for it (eet/0028): it goes out after
+ * reporting is switched on or goes live and after the certificate or the
+ * number it checks change, and the EET log row it writes is what the EET
+ * page's status reads.
  */
 export function useSendEetVerification() {
   const runToast = useRunToast()
@@ -17,11 +16,7 @@ export function useSendEetVerification() {
   return () => {
     void runToast(async (run) => {
       const result = await run(
-        sendEetTestMessage({
-          kind: "verification",
-          deviceId,
-          environment: "production",
-        })
+        sendEetTestMessage({ kind: "verification", deviceId })
       )
       // A verification only ever lacks configuration; a sale would be refused
       // outside the sandbox.

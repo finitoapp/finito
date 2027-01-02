@@ -1,6 +1,6 @@
 # 0025 EET setup is one page of the stored settings, without a wizard
 
-Status: accepted
+Status: superseded by eet/0034
 Date: 2026-12-17
 
 ## Context

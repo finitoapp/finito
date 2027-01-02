@@ -31,8 +31,10 @@ import {
 import type { EetAttemptRow } from "./eet.ts"
 import { deriveEetLogOwner } from "./eet-log-owner.ts"
 import {
+  type EetAttemptId,
   type EetAttemptKind,
   EetCashRegisterIdSchema,
+  type EetCertificateId,
   EetDateTimeSchema,
   EetEicSchema,
   type EetEnvironment,
@@ -40,6 +42,7 @@ import {
   type EetReversalId,
   type EetSaleId,
   EetSequenceNumberSchema,
+  type EetVerification,
   type EetXml,
   EetXmlSchema,
 } from "./eet-types.ts"
@@ -108,6 +111,11 @@ const toEetAttemptOutcomeValues = (
   }
 }
 
+/** What `submit` returned, and the verdict its row in the log holds. */
+export interface EetLoggedSubmission extends EetSubmission {
+  readonly attempt: EetVerification & { readonly id: EetAttemptId }
+}
+
 /**
  * Sends one request to EET through `eetApi.submit` and keeps it in the EET
  * log, in two writes: when the signed request is built, before it leaves the
@@ -117,7 +125,8 @@ const toEetAttemptOutcomeValues = (
  * before anything is sent gets its row from the second write, with no XML.
  *
  * A plain function for the delivery Tasks to call in place of `submit`; it
- * returns what `submit` does and throws what it throws.
+ * returns what `submit` does, with the log row's verdict whether or not the
+ * row was kept, and throws what it throws.
  */
 export const submitEetAttempt = async (
   run: {
@@ -132,6 +141,7 @@ export const submitEetAttempt = async (
     deviceId,
     amount,
     currency,
+    certificateId,
     ...request
   }: {
     readonly kind: EetAttemptKind
@@ -146,17 +156,22 @@ export const submitEetAttempt = async (
     readonly amount: Integer
     readonly currency: FiatCurrency
     readonly environment: EetEnvironment
+    readonly certificateId: EetCertificateId
     readonly certificate: EetSigningCertificate
     readonly receipt: EetReceipt
     readonly firstSubmission: boolean
     readonly verification: boolean
   }
-): Promise<EetSubmission> => {
+): Promise<EetLoggedSubmission> => {
   const { evolu, evoluOwner, date, eetApi, console } = run.deps
   const id = createRowId<"EetAttempt">()
   const owner = deriveEetLogOwner(evoluOwner)
   const attemptedAt = TimestampMs(date.now().getTime())
   const { receipt } = request
+  const eic = EetEicSchema.decode(receipt.eic)
+  const establishmentId = EetEstablishmentIdSchema.decode(
+    receipt.establishmentId
+  )
 
   /** Everything the attempt sent, for whichever write creates the row. */
   const describe = (rawRequest: string | null) => ({
@@ -172,8 +187,9 @@ export const submitEetAttempt = async (
     amount,
     currency,
     totalAmount: NonEmptyString255(receipt.totalAmount),
-    eic: EetEicSchema.decode(receipt.eic),
-    establishmentId: EetEstablishmentIdSchema.decode(receipt.establishmentId),
+    eic,
+    establishmentId,
+    certificateId,
     cashRegisterId: EetCashRegisterIdSchema.decode(receipt.cashRegisterId),
     sequenceNumber: EetSequenceNumberSchema.decode(receipt.sequenceNumber),
     saleAt: EetDateTimeSchema.decode(receipt.saleAt),
@@ -243,11 +259,12 @@ export const submitEetAttempt = async (
   })
 
   const finishedAt = TimestampMs(date.now().getTime())
+  const outcomeValues = toEetAttemptOutcomeValues(submission.outcome)
   await keep((options) => {
     const finish = {
       ...(sent.at === null ? {} : { startedAt: sent.at }),
       finishedAt,
-      ...toEetAttemptOutcomeValues(submission.outcome),
+      ...outcomeValues,
       responseXml: toEetXml(submission.rawResponse),
     }
     if (sent.kept) {
@@ -266,5 +283,19 @@ export const submitEetAttempt = async (
     }
   })
 
-  return submission
+  return {
+    ...submission,
+    attempt: {
+      id,
+      outcome: submission.outcome.type,
+      environment: request.environment,
+      startedAt: sent.at ?? attemptedAt,
+      eic,
+      establishmentId,
+      certificateId,
+      errorCode: outcomeValues.errorCode ?? null,
+      errorMessage: outcomeValues.errorMessage ?? null,
+      warningsJson: outcomeValues.warningsJson ?? null,
+    },
+  }
 }

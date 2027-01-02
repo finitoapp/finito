@@ -1,9 +1,10 @@
-# Opens the EET page's Advanced screen (the environment, the test
-# messages and the official test certificates) from its row.
+# Opens the EET page's Advanced screen (which payments are reported, the
+# environment with the sandbox's tools, and the log) from its row, whose
+# accessible name goes on with its description.
 appId: ${APP_ID}
 ---
 - scrollUntilVisible:
-    element: ${output.re(output.t["settings.eet.overview.advanced.title"])}
-- tapOn: ${output.re(output.t["settings.eet.overview.advanced.title"])}
+    element: '${output.re(output.t["settings.eet.overview.advanced.title"])}(, .*)?'
+- tapOn: '${output.re(output.t["settings.eet.overview.advanced.title"])}(, .*)?'
 - scrollUntilVisible:
-    element: ${output.re(output.t["settings.eet.advanced.playground"])}
+    element: ${output.re(output.t["settings.eet.environment.playground.title"])}

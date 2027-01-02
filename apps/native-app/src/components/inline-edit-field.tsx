@@ -49,7 +49,9 @@ const headingLooks = {
  * with its label for TalkBack only; `hideLabel` does that for a field whose
  * column says what it is (a table row). `quiet` is such a table cell: its
  * value as plain text, on no fill and no edge until hovered or focused, when
- * it fills as a field, and Escape drops its draft (catalog/0010).
+ * it fills as a field, and Escape drops its draft (catalog/0010). `row` is a
+ * quiet field at the end of a settings row: its value aligned to the end,
+ * beside the pencil, and its placeholder in the accent's ink, inviting a value.
  *
  * `display` is what the field shows while it is neither edited nor focused,
  * in place of the value as typed: a price formatted as the rows around it
@@ -101,8 +103,8 @@ export function InlineEditField<T extends string | number | null>({
   readonly startEditing?: boolean
   /** Called once the field is back to idle, saved or discarded. */
   readonly onEditFinished?: () => void
-  readonly look?: "field" | "quiet" | keyof typeof headingLooks
-  /** Names the input for TalkBack only; implied by a heading or quiet `look`. */
+  readonly look?: "field" | "quiet" | "row" | keyof typeof headingLooks
+  /** Names the input for TalkBack only; implied by any other `look`. */
   readonly hideLabel?: boolean
   /** The input, for a caller that starts an edit from elsewhere (a pencil). */
   readonly inputRef?: InputHandle
@@ -123,10 +125,20 @@ export function InlineEditField<T extends string | number | null>({
   const [focused, setFocused] = useState(false)
   const formatted = draft === null && !focused && display !== undefined
   const shown = draft ?? (formatted ? display : z.encode(codec, defaultValue))
+  const quiet = look === "quiet" || look === "row"
   const headingStyle =
     look === "title" || look === "heading" ? headingLooks[look] : undefined
   const fitted = fit && headingStyle !== undefined
-  const padEnd = draft === null ? (trailing === undefined ? 10 : 48) : 80
+  const padEnd =
+    draft !== null
+      ? look === "row"
+        ? 92
+        : 80
+      : trailing === undefined
+        ? 10
+        : look === "row"
+          ? 32
+          : 48
   const active = focused || draft !== null
   useEffect(() => {
     onActiveChange?.(active)
@@ -206,9 +218,16 @@ export function InlineEditField<T extends string | number | null>({
           {...(fitted ? { position: "absolute", t: 0, r: 0, b: 0, l: 0 } : {})}
           {...(look === "field"
             ? {}
-            : look === "quiet"
+            : quiet
               ? {
                   borderWidth: 0,
+                  ...(look === "row"
+                    ? {
+                        text: "right",
+                        fontSize: fontSize.sm,
+                        placeholderTextColor: "accent-text",
+                      }
+                    : {}),
                   ...(invalid
                     ? {}
                     : { bg: "transparent hover:input-bg focus:neutral-soft" }),
@@ -231,7 +250,7 @@ export function InlineEditField<T extends string | number | null>({
           onSubmitEditing={() => {
             void commit()
           }}
-          {...(look === "quiet"
+          {...(quiet
             ? {
                 onKeyPress: (event: { nativeEvent: { key: string } }) => {
                   if (
@@ -245,7 +264,13 @@ export function InlineEditField<T extends string | number | null>({
             : {})}
         />
         {draft === null && !formatted && trailing !== undefined ? (
-          <View position="absolute" t={0} b={0} r={8} justify="center">
+          <View
+            position="absolute"
+            t={0}
+            b={0}
+            r={look === "row" ? 0 : 8}
+            justify="center"
+          >
             {trailing}
           </View>
         ) : null}

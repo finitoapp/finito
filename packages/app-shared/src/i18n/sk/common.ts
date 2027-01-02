@@ -226,7 +226,8 @@ export const skCommon = {
   "demoData.running.stopping":
     "Dokončuje sa rozpracovaný deň, potom sa generovanie zastaví…",
   "demoData.stop": "Zastaviť",
-  "eet.sandbox.banner": "EET sandbox: tržby sa neevidujú u finančnej správy",
+  "eet.sandbox.banner":
+    "Skúšobná prevádzka EET: tržby sa neevidujú u finančnej správy",
   "eet.status.confirmed": "EET potvrdené",
   "eet.status.overdue": "po lehote",
   "eet.status.pending": "EET čaká",

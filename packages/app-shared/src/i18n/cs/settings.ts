@@ -499,7 +499,6 @@ export const csSettings = {
     "EET nejde zapnout, dokud není nastaven certifikát a číslo evidenční jednotky.",
   "settings.eet.enabled.label": "Evidovat tržby v EET",
   "settings.eet.enabled.missing": "Pro zapnutí EET doplňte {missing}.",
-  "settings.eet.advanced.playground": "Testovací",
   "settings.eet.certificateScreen.another": "Vybrat jiný soubor",
   "settings.eet.certificateScreen.current": "Současný certifikát",
   "settings.eet.certificateScreen.eicCheck": "Je to vaše DIČ?",
@@ -536,30 +535,32 @@ export const csSettings = {
   "settings.eet.transfer.waiting": "Čekáme na certifikát",
   "settings.eet.environment.description": "Kam {appName} tržby odesílá.",
   "settings.eet.environment.playground.description":
-    "Pro vyzkoušení EET. Tržby jdou do testovacího prostředí EET a neevidují se.",
-  "settings.eet.environment.playground.title": "Sandbox",
+    "Jen na zkoušku. Nic se neeviduje u finanční správy.",
+  "settings.eet.environment.playground.title": "Zkušební provoz",
   "settings.eet.environment.production.description":
     "Tržby se evidují u finanční správy.",
-  "settings.eet.environment.production.title": "Produkce",
+  "settings.eet.environment.production.title": "Ostrý provoz",
   "settings.eet.environment.productionUnavailable":
-    "Produkce v této verzi {appNameGen} zatím není dostupná.",
+    "Ostrý provoz v této verzi {appNameGen} zatím není dostupný.",
   "settings.eet.environment.sandboxConfirm.cancel": "Zrušit",
-  "settings.eet.environment.sandboxConfirm.confirm": "Použít sandbox",
+  "settings.eet.environment.sandboxConfirm.confirm": "Přepnout na zkušební",
   "settings.eet.environment.sandboxConfirm.description":
     "Tržby se budou odesílat jen do testovacího prostředí EET. U finanční správy se evidovat nebudou.",
-  "settings.eet.environment.sandboxConfirm.title": "Přepnout EET do sandboxu?",
+  "settings.eet.environment.sandboxConfirm.title":
+    "Přepnout EET na zkušební provoz?",
   "settings.eet.environment.saved": "Prostředí je uloženo",
   "settings.eet.environment.testCertificateBlocksProduction":
-    "Před přepnutím do produkce importujte produkční certifikát.",
+    "Před přepnutím na ostrý provoz nahrajte vlastní certifikát.",
   "settings.eet.environment.title": "Prostředí",
+  "settings.eet.environment.heading": "Kam se tržby posílají",
   "settings.eet.establishment.description":
     "Číslo evidenční jednotky přidělené v MOJE daně.",
   "settings.eet.establishment.invalid": "Zadejte celé číslo bez úvodních nul.",
   "settings.eet.establishment.label": "Číslo evidenční jednotky",
-  "settings.eet.establishment.where": "Kde ho najdu?",
   "settings.eet.gap.certificate": "certifikát pokladny",
   "settings.eet.gap.certificateExpired": "platný certifikát",
   "settings.eet.gap.establishment": "číslo evidenční jednotky",
+  "settings.eet.gap.pair": "{first} a {second}",
   "settings.eet.log.code": "kód {code}",
   "settings.eet.log.empty.description":
     "V tomto období se do EET nic neodeslalo.",
@@ -603,14 +604,17 @@ export const csSettings = {
   "settings.eet.log.sync.on":
     "Každé zařízení vidí požadavky do EET ze všech zařízení. Log se odesílá na backendy účtu, asi 9 kB na požadavek, u vytíženého provozu stovky MB ročně. Většinou to není potřeba: tržby a jejich FIK se synchronizují i bez toho.",
   "settings.eet.log.title": "Log komunikace s EET",
+  "settings.eet.log.section": "Technické záznamy",
+  "settings.eet.log.description": "Co odešlo a co EET odpovědělo",
   "settings.eet.nav.off": "Vypnuto",
   "settings.eet.nav.production": "Zapnuto",
-  "settings.eet.nav.sandbox": "Sandbox",
+  "settings.eet.nav.sandbox": "Zkušební provoz",
   "settings.eet.officialTest.description":
-    "V sandboxu můžete místo souboru použít některý z oficiálních testovacích certifikátů finanční správy.",
+    "Ve zkušebním provozu můžete místo souboru použít některý z oficiálních testovacích certifikátů finanční správy.",
   "settings.eet.officialTest.loading":
     "Stahuji oficiální testovací certifikáty…",
   "settings.eet.officialTest.show": "Použít oficiální testovací certifikát",
+  "settings.eet.officialTest.single": "Oficiální testovací certifikát",
   "settings.eet.officialTest.title": "Oficiální testovací certifikáty",
   "settings.eet.officialTest.unavailable.description":
     "Teď je nejde stáhnout. Importujte místo nich soubor s certifikátem.",
@@ -632,23 +636,28 @@ export const csSettings = {
   "settings.eet.test.rawRequest": "Požadavek",
   "settings.eet.test.rawResponse": "Odpověď",
   "settings.eet.test.sale": "Odeslat testovací tržbu",
+  "settings.eet.test.sale.title": "Testovací tržba",
+  "settings.eet.test.sale.description":
+    "Ověří celou cestu až po potvrzení z EET",
+  "settings.eet.test.sale.send": "Odeslat",
   "settings.eet.test.title": "Test",
   "settings.eet.productionFrom.description":
-    "Produkce EET 2.0 se otevírá {date}. Prodeje před zvoleným dnem se neevidují. Pokud se EET otevře dřív, zvolte dřívější den a spojení hned ověřte.",
+    "Ostrý provoz EET 2.0 začíná {date}. Prodeje před zvoleným dnem se neevidují. Pokud EET začne dřív, zvolte dřívější den a spojení hned ověřte.",
   "settings.eet.productionFrom.label": "Den začátku",
   "settings.eet.productionFrom.reset": "Použít výchozí den",
-  "settings.eet.productionFrom.title": "Evidovat do produkce od",
+  "settings.eet.productionFrom.title": "Evidovat naostro od",
   "settings.eet.productionStart.pending":
-    "Produkce EET se otevírá {date}. Spojení ověříme, až bude v provozu.",
+    "Ostrý provoz EET začíná {date}. Spojení ověříme, až poběží.",
   "settings.eet.test.unavailable":
     "Nejdřív nastavte certifikát a číslo evidenční jednotky.",
   "settings.eet.overview.advanced.title": "Pokročilé",
+  "settings.eet.overview.advanced.description":
+    "Které platby se evidují, zkušební provoz, log",
   "settings.eet.overview.replaceCertificate": "Nahradit certifikát",
   "settings.eet.overview.sandbox.description":
-    "Tržby jdou do testovacího prostředí finanční správy a nic se neeviduje. Až budete chtít evidovat naostro, nastavte ostrý provoz.",
-  "settings.eet.overview.sandbox.goLive": "Nastavit ostrý provoz",
+    "Tržby jdou jen do zkušebního prostředí. U finanční správy se nic neeviduje.",
+  "settings.eet.overview.sandbox.goLive": "Přejít na ostrý provoz",
   "settings.eet.overview.sandbox.title": "Zkoušíte EET nanečisto",
-  "settings.eet.overview.unit": "Evidenční jednotka",
   "settings.eet.reports.allDescription":
     "Všechny tržby a storna pro EET a jejich stav, od nejnovějších.",
   "settings.eet.reports.attempt.confirmed": "{time} · potvrzeno",
@@ -670,7 +679,7 @@ export const csSettings = {
   "settings.eet.reports.filter.rejected": "Odmítnuté",
   "settings.eet.reports.filter.waiting": "Čekající",
   "settings.eet.reports.reversal": "Storno · {title}",
-  "settings.eet.reports.show": "Zobrazit",
+  "settings.eet.reports.show": "Zobrazit tržby",
   "settings.eet.reports.title": "Přehled tržeb pro EET",
   "settings.eet.saleDetail.data": "Data tržby",
   "settings.eet.saleDetail.notFound": "Tato tržba na zařízení není.",
@@ -764,7 +773,7 @@ export const csSettings = {
   "settings.eet.setup.enable.action": "Zapnout evidenci tržeb",
   "settings.eet.setup.enable.verify.failed":
     "Zkušební zpráva neprošla: {message}",
-  "settings.eet.setup.enable.verify.fixUnit": "Opravit číslo jednotky",
+  "settings.eet.setup.enable.verify.fixUnit": "Opravit číslo",
   "settings.eet.setup.enable.verify.ok":
     "Zkušební zpráva prošla. Certifikát i číslo jednotky jsou v pořádku.",
   "settings.eet.setup.enable.verify.warning.clock":
@@ -844,41 +853,73 @@ export const csSettings = {
   "settings.eet.setup.unit.warning":
     "Číslo z MOJE daně má aspoň dvě číslice a končí 1 až 4. Zkontrolujte ho. Uložit ho ale můžete.",
   "settings.eet.tip.business.description":
-    "{appName} eviduje celou platbu včetně spropitného.",
+    "Eviduje se celá platba včetně spropitného.",
   "settings.eet.tip.business.title": "Spropitné patří podniku",
   "settings.eet.tip.description":
     "Jestli je spropitné součástí evidované tržby, záleží na tom, komu patří. Spropitné, které je příjmem podniku, se ze zákona eviduje. Spropitné, které patří zaměstnancům, se evidovat nemusí. Změna platí pro platby přijaté od té chvíle.",
   "settings.eet.tip.employees.description":
-    "{appName} eviduje platbu bez spropitného. Spropitné zůstává u platby zapsané zvlášť.",
+    "Eviduje se platba bez spropitného.",
   "settings.eet.tip.employees.title": "Spropitné patří zaměstnancům",
-  "settings.eet.tip.label": "Komu spropitné patří",
+  "settings.eet.tip.label": "Spropitné patří",
   "settings.eet.tip.note":
     "Povinný kuvert ani servisní poplatek nejsou spropitné. Účtujte je jako běžnou položku na účtu, do tržby se započítají vždy.",
   "settings.eet.tip.title": "Spropitné",
   "settings.eet.certificate.expiredOn": "vypršel {date}",
-  "settings.eet.certificate.notUploaded": "Nenahráno",
+  "settings.eet.certificate.upload": "Nahrát",
+  "settings.eet.certificate.validUntil": "platí do {date}",
+  "settings.eet.certificate.test": "testovací",
+  "settings.eet.portal.title": "Údaje z portálu MOJE daně",
+  "settings.eet.portal.where": "Kde je najdu?",
+  "settings.eet.connection.title": "Spojení s EET",
+  "settings.eet.connection.test": "Otestovat",
+  "settings.eet.connection.testing": "Ověřuji",
+  "settings.eet.connection.never": "Ještě neověřeno",
+  "settings.eet.connection.lastVerified": "Naposledy ověřeno {when}",
+  "settings.eet.connection.lastTried": "Naposledy zkoušeno {when}",
+  "settings.eet.connection.result.verified": "Ověřeno",
+  "settings.eet.connection.result.warning": "S varováním",
+  "settings.eet.connection.result.unanswered": "Bez odpovědi",
+  "settings.eet.connection.result.rejected": "Odmítnuto",
+  "settings.eet.connection.details": "Podrobnosti",
+  "settings.eet.partial.change": "Změnit",
+  "settings.eet.partial.noDocument": "bez dokladu",
+  "settings.eet.partial.none": "Neeviduje se žádná platba",
+  "settings.eet.partial.title": "Neevidují se všechny platby",
   "settings.eet.enabled.startsOn": "Tržby se začnou odesílat {date}.",
-  "settings.eet.establishment.empty": "Nevyplněno",
-  "settings.eet.help.howToStart": "Jak získat číslo a certifikát",
+  "settings.eet.establishment.empty": "Zadat",
   "settings.eet.status.checkUnit":
     "Zkontrolujte číslo evidenční jednotky z MOJE daně.",
   "settings.eet.status.verifyAgain": "Zkontrolovat znovu",
   "settings.eet.status.expired.description":
     "Platnost certifikátu skončila {date}.",
   "settings.eet.status.expired.title": "Tržby se neevidují",
-  "settings.eet.status.reporting.title": "Vše připraveno",
-  "settings.eet.status.reporting.description": "Tržby se evidují v EET.",
+  "settings.eet.status.reporting.title": "EET funguje",
+  "settings.eet.status.reporting.description":
+    "Tržby se posílají finanční správě.",
   "settings.eet.status.reporting.startsOn":
     "Tržby se začnou evidovat v EET {date}.",
+  "settings.eet.status.scheduled.title": "Vše připraveno",
+  "settings.eet.status.none.title": "EET zatím není nastavené",
+  "settings.eet.status.none.description":
+    "Doplňte {missing}. Pak evidenci zapnete.",
+  "settings.eet.status.unanswered.off":
+    "Zkuste spojení za chvíli otestovat znovu.",
+  "settings.eet.status.unanswered.title": "EET teď neodpovídá",
+  "settings.eet.status.unanswered.description":
+    "Platby přijímejte dál. Tržby se odešlou samy, až EET odpoví.",
   "settings.eet.status.ready.title": "Připraveno k zapnutí",
   "settings.eet.status.ready.description":
-    "Certifikát i číslo provozovny jsou vyplněné. Evidenci zapněte přepínačem níže.",
+    "Certifikát i číslo jednotky jsou vyplněné. Stačí zapnout evidenci.",
   "settings.eet.status.newCertificate": "Nahrát nový certifikát",
   "settings.eet.status.otherCertificate": "Nahrát jiný certifikát",
   "settings.eet.status.unconfirmed.description":
-    "Platby jsou zaplacené a odešlou se znovu samy.",
+    "Platby jsou zaplacené. Tržby se odešlou znovu samy.",
   "settings.eet.status.unconfirmed.title": "Tržby čekající na EET: {count}",
   "settings.eet.status.verification.title": "Zkušební zpráva neprošla",
+  "settings.eet.status.verification.unit.title": "Zkontrolujte číslo jednotky",
+  "settings.eet.status.verification.certificate.title":
+    "Zkontrolujte certifikát",
+  "settings.eet.status.verification.clock.title": "Zkontrolujte čas v telefonu",
   "settings.eet.tip.business.short": "Podniku",
   "settings.eet.tip.employees.short": "Zaměstnancům",
   "settings.eet.tip.explain": "Co to znamená",

@@ -220,7 +220,7 @@ export const csPayment = {
   "paymentDetail.eet.unsupported":
     "EET přijímá jen tržby v korunách, proto tato tržba nebyla odeslána.",
   "paymentDetail.eet.unsupported.beforeProductionStart":
-    "Prodej proběhl před začátkem evidence do produkce EET, proto se neodesílá.",
+    "Prodej proběhl před začátkem ostrého provozu EET, proto se neodesílá.",
   "paymentDetail.eet.warning": "Varování EET {code}",
   "paymentDetail.eetLog.extra": "Doplatek {amount}",
   "paymentDetail.eetLog.reversal": "Storno {amount}",

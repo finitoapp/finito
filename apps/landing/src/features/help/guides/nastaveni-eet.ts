@@ -16,7 +16,7 @@ const enText = appTexts("en")
  */
 export const nastaveniEet: HelpGuide = {
   category: "eet",
-  updated: "2026-12-23",
+  updated: "2027-01-02",
   related: ["doklady", "kdy-vystavit-doklad", "spropitne", "zaloha-uctu"],
   content: {
     cs: {
@@ -65,7 +65,7 @@ export const nastaveniEet: HelpGuide = {
               kind: "steps",
               items: [
                 {
-                  text: `Otevřete ${cs("nav.settings")} › ${cs("settings.eet.title")}. Stránka má řádek pro certifikát, pole pro číslo evidenční jednotky a přepínač. Postup na portálu máte i v aplikaci pod odkazem ${cs("settings.eet.help.howToStart")}.`,
+                  text: `Otevřete ${cs("nav.settings")} › ${cs("settings.eet.title")}. Stránka má nahoře stav a přepínač, pod ním řádek pro certifikát a pro číslo evidenční jednotky. Postup na portálu máte i v aplikaci pod odkazem ${cs("settings.eet.portal.where")}`,
                   shot: {
                     name: "eet-intro",
                     alt: "Stránka EET v Nastavení před vyplněním certifikátu a čísla evidenční jednotky",
@@ -78,7 +78,7 @@ export const nastaveniEet: HelpGuide = {
                   text: "Zapněte na portálu evidenci tržeb. Na úvodní stránce klikněte na AKTIVOVAT EET, v okně to potvrďte znovu a poučení zavřete tlačítkem ROZUMÍM. Tlačítko nevidíte? Aktivaci jste možná odložili, najdete ji na záložce EVIDENCE TRŽEB.",
                 },
                 {
-                  text: `Založte evidenční jednotku. Na záložce EVIDENCE TRŽEB klikněte na NOVÁ EVIDENČNÍ JEDNOTKA, zvolte Pevná provozovna pro kavárnu nebo obchod, či Mobilní provozovna pro stánek, vyberte činnost a adresu a klikněte na DOKONČIT A PŘIDAT. Číslo, které jednotka dostane, opište v aplikaci do řádku ${cs("settings.eet.overview.unit")}.`,
+                  text: `Založte evidenční jednotku. Na záložce EVIDENCE TRŽEB klikněte na NOVÁ EVIDENČNÍ JEDNOTKA, zvolte Pevná provozovna pro kavárnu nebo obchod, či Mobilní provozovna pro stánek, vyberte činnost a adresu a klikněte na DOKONČIT A PŘIDAT. Číslo, které jednotka dostane, opište v aplikaci do řádku ${cs("settings.eet.establishment.label")}.`,
                 },
                 {
                   text: "Vytvořte pokladní certifikát. Na záložce EVIDENCE TRŽEB otevřete POKLADNÍ CERTIFIKÁTY a klikněte na VYTVOŘIT NOVÝ POKLADNÍ CERTIFIKÁT. Vyplňte e-mail pro upozornění a Označení certifikátu, klikněte na VYTVOŘIT CERTIFIKÁT a asi po 30 vteřinách na ZOBRAZIT HESLO A STÁHNOUT CERTIFIKÁT. Heslo zkopírujte ikonou vedle něj. Nastavujete-li platební terminál, udělejte to v počítači nebo telefonu, ne na terminálu.",
@@ -91,7 +91,7 @@ export const nastaveniEet: HelpGuide = {
                   },
                 },
                 {
-                  text: `Zapněte ${cs("settings.eet.enabled.label")}. Aplikace pošle finanční správě zkušební zprávu, která se do tržeb nepočítá. Nahoře pak uvidíte ${cs("settings.eet.status.reporting.title")}, před 1. 1. 2027 i den, od kterého se tržby začnou evidovat.`,
+                  text: `Zapněte ${cs("settings.eet.enabled.label")}. Aplikace pošle finanční správě zkušební zprávu, která se do tržeb nepočítá. Nahoře pak uvidíte ${cs("settings.eet.status.reporting.title")}, a kdykoli později tam spojení ověříte tlačítkem ${cs("settings.eet.connection.test")}.`,
                   shot: {
                     name: "eet-enable",
                     alt: "Stránka EET s vyplněným certifikátem a číslem jednotky a zapnutou evidencí",
@@ -120,7 +120,7 @@ export const nastaveniEet: HelpGuide = {
             {
               kind: "list",
               items: [
-                `Ve výchozím nastavení se zaeviduje každá platba s dokladem. Změníte to na stránce EET pod ${cs("settings.eetPolicy.title")}: ${cs("settings.methodPolicy.always")}, ${cs("settings.methodPolicy.never")}, ${cs("settings.methodPolicy.ask")}, nebo ${cs("settings.methodPolicy.perMethod")}.`,
+                `Ve výchozím nastavení se zaeviduje každá platba s dokladem. Změníte to na stránce EET pod ${cs("settings.eet.overview.advanced.title")} › ${cs("settings.eetPolicy.title")}: ${cs("settings.methodPolicy.always")}, ${cs("settings.methodPolicy.never")}, ${cs("settings.methodPolicy.ask")}, nebo ${cs("settings.methodPolicy.perMethod")}.`,
                 "Kterým platbám se doklad vystaví, popisuje návod [Kdy vystavit doklad](kdy-vystavit-doklad).",
                 "Vystavíte-li doklad k platbě později ručně, zaeviduje se s datem a časem původního zaplacení.",
                 "Platby přijaté před začátkem ostrého provozu a před zapnutím evidence se neposílají ani dodatečně.",
@@ -228,7 +228,16 @@ export const nastaveniEet: HelpGuide = {
                 },
                 {
                   question: `„${csText("settings.eet.status.verification.title")}“`,
-                  answer: `Stránka EET pod tím napíše proč. Nahrajte jiný certifikát nebo opravte číslo jednotky, případně klepněte na ${cs("settings.eet.status.verifyAgain")}.`,
+                  answer: `Stránka EET pod tím ukáže, co finanční správa odpověděla. Klepněte na ${cs("settings.eet.status.verifyAgain")}; celou zprávu najdete pod ${cs("settings.eet.overview.advanced.title")} › ${cs("settings.eet.log.title")}.`,
+                },
+                {
+                  question: `„${csText("settings.eet.status.verification.unit.title")}“`,
+                  answer: `Finanční správa zprávu přijala, ale to číslo nevypadá jako z portálu. Klepněte na ${cs("settings.eet.setup.enable.verify.fixUnit")} a opište ho ze seznamu evidenčních jednotek.`,
+                },
+                {
+                  question: `„${csText("settings.eet.status.unanswered.title")}“`,
+                  answer:
+                    "Zkontrolujte internet a dál přijímejte platby. Aplikace tržby odešle sama, až bude EET zase dostupné.",
                 },
                 {
                   question: `„${csText("settings.eet.setup.phone.wrongPassword")}“`,
@@ -300,7 +309,7 @@ export const nastaveniEet: HelpGuide = {
                 },
                 {
                   question: "Musím zadat číslo evidenční jednotky přesně?",
-                  answer: `Ano, eviduje se pod ním každá tržba. Najdete ho na portálu v seznamu jednotek na záložce EVIDENCE TRŽEB, cestu ukáže v aplikaci odkaz ${cs("settings.eet.establishment.where")}`,
+                  answer: `Ano, eviduje se pod ním každá tržba. Najdete ho na portálu v seznamu jednotek na záložce EVIDENCE TRŽEB, cestu ukáže v aplikaci odkaz ${cs("settings.eet.portal.where")}`,
                 },
               ],
             },
@@ -354,7 +363,7 @@ export const nastaveniEet: HelpGuide = {
               kind: "steps",
               items: [
                 {
-                  text: `Otvorte ${sk("nav.settings")} › ${sk("settings.eet.title")}. Stránka má riadok pre certifikát, pole pre číslo evidenčnej jednotky a prepínač. Postup na portáli máte aj v aplikácii pod odkazom ${sk("settings.eet.help.howToStart")}.`,
+                  text: `Otvorte ${sk("nav.settings")} › ${sk("settings.eet.title")}. Stránka má hore stav a prepínač, pod ním riadok pre certifikát a pre číslo evidenčnej jednotky. Postup na portáli máte aj v aplikácii pod odkazom ${sk("settings.eet.portal.where")}`,
                   shot: {
                     name: "eet-intro",
                     alt: "Stránka EET v Nastaveniach pred vyplnením certifikátu a čísla evidenčnej jednotky",
@@ -367,7 +376,7 @@ export const nastaveniEet: HelpGuide = {
                   text: "Zapnite na portáli evidenciu tržieb. Na úvodnej stránke kliknite na AKTIVOVAT EET, v okne to potvrďte znova a poučenie zatvorte tlačidlom ROZUMÍM. Tlačidlo nevidíte? Aktiváciu ste možno odložili, nájdete ju na záložke EVIDENCE TRŽEB.",
                 },
                 {
-                  text: `Založte evidenčnú jednotku. Na záložke EVIDENCE TRŽEB kliknite na NOVÁ EVIDENČNÍ JEDNOTKA, zvoľte Pevná provozovna pre kaviareň alebo obchod, či Mobilní provozovna pre stánok, vyberte činnosť a adresu a kliknite na DOKONČIT A PŘIDAT. Číslo, ktoré jednotka dostane, odpíšte v aplikácii do riadka ${sk("settings.eet.overview.unit")}.`,
+                  text: `Založte evidenčnú jednotku. Na záložke EVIDENCE TRŽEB kliknite na NOVÁ EVIDENČNÍ JEDNOTKA, zvoľte Pevná provozovna pre kaviareň alebo obchod, či Mobilní provozovna pre stánok, vyberte činnosť a adresu a kliknite na DOKONČIT A PŘIDAT. Číslo, ktoré jednotka dostane, odpíšte v aplikácii do riadka ${sk("settings.eet.establishment.label")}.`,
                 },
                 {
                   text: "Vytvorte pokladničný certifikát. Na záložke EVIDENCE TRŽEB otvorte POKLADNÍ CERTIFIKÁTY a kliknite na VYTVOŘIT NOVÝ POKLADNÍ CERTIFIKÁT. Vyplňte e-mail pre upozornenia a Označení certifikátu, kliknite na VYTVOŘIT CERTIFIKÁT a asi po 30 sekundách na ZOBRAZIT HESLO A STÁHNOUT CERTIFIKÁT. Heslo skopírujte ikonou vedľa neho. Ak nastavujete platobný terminál, urobte to v počítači alebo telefóne, nie na termináli.",
@@ -380,7 +389,7 @@ export const nastaveniEet: HelpGuide = {
                   },
                 },
                 {
-                  text: `Zapnite ${sk("settings.eet.enabled.label")}. Aplikácia pošle finančnej správe skúšobnú správu, ktorá sa do tržieb nepočíta. Hore potom uvidíte ${sk("settings.eet.status.reporting.title")}, pred 1. 1. 2027 aj deň, od ktorého sa tržby začnú evidovať.`,
+                  text: `Zapnite ${sk("settings.eet.enabled.label")}. Aplikácia pošle finančnej správe skúšobnú správu, ktorá sa do tržieb nepočíta. Hore potom uvidíte ${sk("settings.eet.status.reporting.title")}, a kedykoľvek neskôr tam spojenie overíte tlačidlom ${sk("settings.eet.connection.test")}.`,
                   shot: {
                     name: "eet-enable",
                     alt: "Stránka EET s vyplneným certifikátom a číslom jednotky a zapnutou evidenciou",
@@ -409,7 +418,7 @@ export const nastaveniEet: HelpGuide = {
             {
               kind: "list",
               items: [
-                `Predvolene sa zaeviduje každá platba s dokladom. Zmeníte to na stránke EET pod ${sk("settings.eetPolicy.title")}: ${sk("settings.methodPolicy.always")}, ${sk("settings.methodPolicy.never")}, ${sk("settings.methodPolicy.ask")} alebo ${sk("settings.methodPolicy.perMethod")}.`,
+                `Predvolene sa zaeviduje každá platba s dokladom. Zmeníte to na stránke EET pod ${sk("settings.eet.overview.advanced.title")} › ${sk("settings.eetPolicy.title")}: ${sk("settings.methodPolicy.always")}, ${sk("settings.methodPolicy.never")}, ${sk("settings.methodPolicy.ask")} alebo ${sk("settings.methodPolicy.perMethod")}.`,
                 "Ktorým platbám sa doklad vystaví, opisuje návod [Kedy vystaviť doklad](kdy-vystavit-doklad).",
                 "Ak vystavíte doklad k platbe neskôr ručne, zaeviduje sa s dátumom a časom pôvodného zaplatenia.",
                 "Platby prijaté pred začiatkom ostrej prevádzky a pred zapnutím evidencie sa neposielajú ani dodatočne.",
@@ -517,7 +526,16 @@ export const nastaveniEet: HelpGuide = {
                 },
                 {
                   question: `„${skText("settings.eet.status.verification.title")}“`,
-                  answer: `Stránka EET pod tým napíše prečo. Nahrajte iný certifikát alebo opravte číslo jednotky, prípadne ťuknite na ${sk("settings.eet.status.verifyAgain")}.`,
+                  answer: `Stránka EET pod tým ukáže, čo finančná správa odpovedala. Ťuknite na ${sk("settings.eet.status.verifyAgain")}; celú správu nájdete pod ${sk("settings.eet.overview.advanced.title")} › ${sk("settings.eet.log.title")}.`,
+                },
+                {
+                  question: `„${skText("settings.eet.status.verification.unit.title")}“`,
+                  answer: `Finančná správa správu prijala, ale to číslo nevyzerá ako z portálu. Ťuknite na ${sk("settings.eet.setup.enable.verify.fixUnit")} a odpíšte ho zo zoznamu evidenčných jednotiek.`,
+                },
+                {
+                  question: `„${skText("settings.eet.status.unanswered.title")}“`,
+                  answer:
+                    "Skontrolujte internet a ďalej prijímajte platby. Aplikácia tržby odošle sama, keď bude EET zase dostupné.",
                 },
                 {
                   question: `„${skText("settings.eet.setup.phone.wrongPassword")}“`,
@@ -589,7 +607,7 @@ export const nastaveniEet: HelpGuide = {
                 },
                 {
                   question: "Musím zadať číslo evidenčnej jednotky presne?",
-                  answer: `Áno, eviduje sa pod ním každá tržba. Nájdete ho na portáli v zozname jednotiek na záložke EVIDENCE TRŽEB, cestu ukáže v aplikácii odkaz ${sk("settings.eet.establishment.where")}`,
+                  answer: `Áno, eviduje sa pod ním každá tržba. Nájdete ho na portáli v zozname jednotiek na záložke EVIDENCE TRŽEB, cestu ukáže v aplikácii odkaz ${sk("settings.eet.portal.where")}`,
                 },
               ],
             },
@@ -643,7 +661,7 @@ export const nastaveniEet: HelpGuide = {
               kind: "steps",
               items: [
                 {
-                  text: `Open ${en("nav.settings")} › ${en("settings.eet.title")}. The page has a row for the certificate, a field for the establishment number and a switch. The app explains the portal too, under ${en("settings.eet.help.howToStart")}.`,
+                  text: `Open ${en("nav.settings")} › ${en("settings.eet.title")}. The page shows the state and a switch at the top, with a row for the certificate and one for the establishment number below. The app explains the portal too, under ${en("settings.eet.portal.where")}`,
                   shot: {
                     name: "eet-intro",
                     alt: "The EET page in Settings before the certificate and the establishment number are filled in",
@@ -656,7 +674,7 @@ export const nastaveniEet: HelpGuide = {
                   text: "Turn on sales reporting on the portal. On the home page click AKTIVOVAT EET, confirm it again in the window and close the notice with ROZUMÍM. Can't see the button? You may have postponed the activation; it is on the EVIDENCE TRŽEB tab.",
                 },
                 {
-                  text: `Create an establishment. On the EVIDENCE TRŽEB tab click NOVÁ EVIDENČNÍ JEDNOTKA, choose Pevná provozovna for a café or shop, or Mobilní provozovna for a stall, pick the activity and the address, and click DOKONČIT A PŘIDAT. In the app, type the number the establishment gets into the ${en("settings.eet.overview.unit")} row.`,
+                  text: `Create an establishment. On the EVIDENCE TRŽEB tab click NOVÁ EVIDENČNÍ JEDNOTKA, choose Pevná provozovna for a café or shop, or Mobilní provozovna for a stall, pick the activity and the address, and click DOKONČIT A PŘIDAT. In the app, type the number the establishment gets into the ${en("settings.eet.establishment.label")} row.`,
                 },
                 {
                   text: "Create a cash register certificate. On the EVIDENCE TRŽEB tab open POKLADNÍ CERTIFIKÁTY and click VYTVOŘIT NOVÝ POKLADNÍ CERTIFIKÁT. Fill in the email for notices and Označení certifikátu, click VYTVOŘIT CERTIFIKÁT and after about 30 seconds ZOBRAZIT HESLO A STÁHNOUT CERTIFIKÁT. Copy the password with the icon next to it. Setting up a payment terminal? Do this on a computer or a phone, not on the terminal.",
@@ -669,7 +687,7 @@ export const nastaveniEet: HelpGuide = {
                   },
                 },
                 {
-                  text: `Turn on ${en("settings.eet.enabled.label")}. The app sends the tax administration a check message, which does not count as a sale. The top of the page then reads ${en("settings.eet.status.reporting.title")}, and before 1 January 2027 also names the day reporting starts.`,
+                  text: `Turn on ${en("settings.eet.enabled.label")}. The app sends the tax administration a check message, which does not count as a sale. The top of the page then reads ${en("settings.eet.status.reporting.title")}, and ${en("settings.eet.connection.test")} there checks the connection whenever you need to.`,
                   shot: {
                     name: "eet-enable",
                     alt: "The EET page with the certificate and the establishment number in place and reporting on",
@@ -698,7 +716,7 @@ export const nastaveniEet: HelpGuide = {
             {
               kind: "list",
               items: [
-                `By default every payment with a document is reported. Change that on the EET page under ${en("settings.eetPolicy.title")}: ${en("settings.methodPolicy.always")}, ${en("settings.methodPolicy.never")}, ${en("settings.methodPolicy.ask")} or ${en("settings.methodPolicy.perMethod")}.`,
+                `By default every payment with a document is reported. Change that on the EET page under ${en("settings.eet.overview.advanced.title")} › ${en("settings.eetPolicy.title")}: ${en("settings.methodPolicy.always")}, ${en("settings.methodPolicy.never")}, ${en("settings.methodPolicy.ask")} or ${en("settings.methodPolicy.perMethod")}.`,
                 "Which payments get a document is described in [When to issue a document](kdy-vystavit-doklad).",
                 "If you issue a payment's document by hand later, the sale is reported with the date and time it was originally paid.",
                 "Payments taken before live reporting starts, or before you turned reporting on, are never sent, not even later.",
@@ -806,7 +824,16 @@ export const nastaveniEet: HelpGuide = {
                 },
                 {
                   question: `“${enText("settings.eet.status.verification.title")}”`,
-                  answer: `The EET page says why below it. Upload a different certificate or fix the establishment number, or tap ${en("settings.eet.status.verifyAgain")}.`,
+                  answer: `The EET page shows below it what the tax administration answered. Tap ${en("settings.eet.status.verifyAgain")}; the whole message is under ${en("settings.eet.overview.advanced.title")} › ${en("settings.eet.log.title")}.`,
+                },
+                {
+                  question: `“${enText("settings.eet.status.verification.unit.title")}”`,
+                  answer: `The tax administration accepted the message, but the number does not look like one from the portal. Tap ${en("settings.eet.setup.enable.verify.fixUnit")} and copy it from the list of establishments.`,
+                },
+                {
+                  question: `“${enText("settings.eet.status.unanswered.title")}”`,
+                  answer:
+                    "Check the internet connection and keep taking payments. The app sends the sales by itself once EET is available again.",
                 },
                 {
                   question: `“${enText("settings.eet.setup.phone.wrongPassword")}”`,
@@ -879,7 +906,7 @@ export const nastaveniEet: HelpGuide = {
                 },
                 {
                   question: "Does the establishment number have to be exact?",
-                  answer: `Yes, every sale is reported under it. It is on the portal in the list of establishments on the EVIDENCE TRŽEB tab; in the app, ${en("settings.eet.establishment.where")} shows the way.`,
+                  answer: `Yes, every sale is reported under it. It is on the portal in the list of establishments on the EVIDENCE TRŽEB tab; in the app, ${en("settings.eet.portal.where")} shows the way.`,
                 },
               ],
             },

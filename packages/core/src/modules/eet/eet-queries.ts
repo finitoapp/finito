@@ -69,6 +69,7 @@ export const eetSigningCertificateQuery = createQuery((db) =>
       "eetSettings.certificateId"
     )
     .select([
+      "eetCertificate.id",
       "eetCertificate.eic",
       "eetCertificate.certificateDer",
       "eetCertificate.privateKeyPkcs8",

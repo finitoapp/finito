@@ -16,11 +16,10 @@ owner decided on 2026-12-16 that the app warns and never refuses.
 
 - `enableEet` and the EET policy do not depend on the documents switch or
   the document policy: EET can be switched on with documents off.
-- `eetPolicyWarnings` names what the EET settings and the Receipts screen
-  warn of:
-  - `documentsOff` while EET is on and documents are off;
-  - `documentNever` for each group whose document policy is "never" and
-    whose EET policy is not "never".
+- The EET settings and the Receipts screen warn instead:
+  - while EET is on and documents are off (`deriveEetOverviewStatus`);
+  - of each group whose document policy is "never" and whose EET policy is
+    not "never" (`methodGroupsLeftOutOfEet`, `noDocument`).
 - Documents on "ask" with EET on raise no warning.
 
 ## Alternatives considered
@@ -35,6 +34,6 @@ owner decided on 2026-12-16 that the app warns and never refuses.
 ## Enforced by
 
 - `packages/core/src/modules/eet/eet-actions.test.ts > enableEet > turns reporting on while documents are off, which only warns`
-- `packages/core/src/modules/eet/eet-utils.test.ts > eetPolicyWarnings > warns that EET reports nothing while documents are off`
-- `packages/core/src/modules/eet/eet-utils.test.ts > eetPolicyWarnings > warns of a group without documents whose EET policy would report it`
-- `packages/core/src/modules/eet/eet-utils.test.ts > eetPolicyWarnings > raises nothing for documents asked with EET on`
+- `packages/core/src/modules/eet/eet-overview-utils.test.ts > deriveEetOverviewStatus > says nothing is reported while documents are off, never that all is ready`
+- `packages/core/src/modules/eet/eet-utils.test.ts > methodGroupsLeftOutOfEet > names each group EET does not get by itself and why`
+- `packages/core/src/modules/eet/eet-utils.test.ts > methodGroupsLeftOutOfEet > leaves out nothing for documents asked with EET on`

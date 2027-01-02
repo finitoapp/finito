@@ -1788,9 +1788,12 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       "apps/web-app/src/features/settings/eet/eet-settings-page.tsx",
       "apps/web-app/src/features/shared/forms/inline-edit-toggle-group.tsx",
     ],
-    note: "Finito only as a screen: web shows the environment and the test messages on its EET settings page; Finito's overview opens them behind a row, since a merchant rarely needs them once reporting runs.",
+    note: "Finito only as a screen: web shows the environment and the test messages on its EET settings page; Finito opens which payments are reported, the environment with the trial's tools and the log behind a row (eet/0034), since a merchant rarely needs them once reporting runs.",
     status: "matched",
     allowedDifferences: {
+      Button:
+        "the way to Receipts from a method whose payments get no document",
+      VerticalNav: "the EET log's row (eet/0017), which web does not have",
       CardHeader:
         "Finito heads each block with a Section above its card, the description its footnote (design/0005)",
       CardTitle:
@@ -1805,9 +1808,9 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
         "the environment's description is the section's footnote",
       OptionToggleGroup:
         "Finito chooses the environment on a segmented control, what the chosen one means in the section's footnote",
-      Tabs: "the environment's segmented control, Production or Test",
-      TabsList: "the environment's segmented control, Production or Test",
-      TabsTrigger: "the environment's segmented control, Production or Test",
+      Tabs: "the environment's segmented control, live or the trial",
+      TabsList: "the environment's segmented control, live or the trial",
+      TabsTrigger: "the environment's segmented control, live or the trial",
     },
   },
   {
@@ -1910,11 +1913,14 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       "apps/web-app/src/features/shared/forms/inline-edit-switch.tsx",
       "apps/web-app/src/features/shared/forms/inline-edit-toggle-group.tsx",
     ],
-    note: "Finito's EET settings are one page that is the setup and the overview at once (eet/0025), with one status block (eet/0028); web keeps its cards and lists the unconfirmed sales in one of them.",
+    note: "Finito's EET settings are one page that is the setup and the overview at once (eet/0034), with one status block (eet/0028); web keeps its cards and lists the unconfirmed sales in one of them.",
     status: "matched",
     allowedDifferences: {
+      Badge:
+        "Finito writes a test certificate as the row's value, as its validity",
+      AlertTitle: "Finito's titled alert is its status (eet-status-block.tsx)",
       Button:
-        "Finito's header opens the EET help, the status block carries its one action, and a not-set-up page links the help; web's certificate card imports in place.",
+        "Finito's header and the heading over the number and the certificate open the EET help; web's certificate card imports in place.",
       AlertAction:
         "Finito's status block carries the one action it asks for: a new certificate, the number to fix, the merchant's own certificate after a trial, the sales still waiting for EET (eet/0033).",
       Card: "Finito draws the settings as one list of rows (SettingsTileList), headed by no card (design/0005).",
@@ -1925,9 +1931,9 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       Separator:
         "Finito's rows are split by the list's own rules (SettingsTileList).",
       VerticalNav:
-        "Finito moves the environment, the test messages and the official test certificates to an Advanced screen of their own (eet-advanced-page.tsx), the log to its screen and the sales for EET to theirs (eet/0033), behind rows of one list.",
+        "Finito moves which payments are reported, the environment, the trial's tools and the log to an Advanced screen of their own (eet-advanced-page.tsx, eet/0034) and the sales for EET to theirs (eet/0033), behind rows of one list.",
       VerticalNavRow:
-        "Finito's certificate row opens the certificate's screen (eet-certificate-page.tsx); web's certificate card imports in place.",
+        "Finito's certificate row opens the certificate's screen (eet-certificate-page.tsx), web's certificate card imports in place; another row says that not every payment is reported (eet/0034).",
       CardHeader:
         "Finito heads each block with a Section above its card, the description its footnote (design/0005)",
       CardTitle:
@@ -1939,7 +1945,7 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       OptionToggleGroup:
         "Finito chooses the environment on its Advanced screen (eet-advanced-page.tsx), off the overview.",
       FieldDescription:
-        "The tip choice's explanation is drawn by EetTipOwnerChoice under its (i).",
+        "The tip choice's explanation is drawn by EetTipOwnerChoice.",
       FieldLabel:
         "The native InlineEditField child renders its label internally; the environment's hidden label went with the environment to eet-advanced-page.tsx.",
       Switch:
@@ -1953,20 +1959,62 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
     },
   },
   {
-    native: "src/features/settings/eet/eet-test-section.tsx",
-    web: ["apps/web-app/src/features/settings/eet/eet-test-card.tsx"],
+    native: "src/features/settings/eet/eet-status-block.tsx",
+    web: [],
+    note: "Finito only: how EET is doing, at the head of the EET page's first card (eet/0034); web has no status.",
     status: "matched",
     allowedDifferences: {
-      Alert:
-        "Finito says when production opens in place of a failed verification before reporting to production starts (eet/0018); web, which has no production endpoint, does not.",
-      AlertDescription:
-        "Finito says when production opens in place of a failed verification before reporting to production starts (eet/0018); web, which has no production endpoint, does not.",
+      Alert: "the state's tinted block with its icon",
+      AlertTitle: "the state",
+      AlertDescription: "what it means",
+      AlertAction: "its one action at most",
+      Button: "that action",
+    },
+  },
+  {
+    native: "src/features/settings/eet/eet-connection-row.tsx",
+    web: ["apps/web-app/src/features/settings/eet/eet-test-card.tsx"],
+    note: "Finito's connection test is a row of the EET page (eet/0034), its raw messages in the EET log; the test sale is eet-test-sale.tsx.",
+    status: "matched",
+    allowedDifferences: {
+      Card: "Finito's test is a row of a SettingsTileList, which draws the card",
       CardHeader:
-        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+        "Finito's test is a row of a SettingsTileList, which draws the card",
       CardTitle:
-        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+        "Finito's test is a row of a SettingsTileList, which draws the card",
       CardDescription:
-        "Finito heads the block with a Section above its card, the description its footnote (design/0005)",
+        "Finito's test is a row of a SettingsTileList, which draws the card",
+      CardContent:
+        "Finito's test is a row of a SettingsTileList, which draws the card",
+      Collapsible:
+        "Finito links the message in its EET log instead of showing it raw",
+      CollapsibleTrigger:
+        "Finito links the message in its EET log instead of showing it raw",
+      CollapsibleContent:
+        "Finito links the message in its EET log instead of showing it raw",
+    },
+  },
+  {
+    native: "src/features/settings/eet/eet-test-sale.tsx",
+    web: ["apps/web-app/src/features/settings/eet/eet-test-card.tsx"],
+    note: "Finito's test sale is a row of the trial's tools under Advanced (eet/0034); the connection test is eet-connection-row.tsx.",
+    status: "matched",
+    allowedDifferences: {
+      Card: "Finito's test is a row of a SettingsTileList, which draws the card",
+      CardHeader:
+        "Finito's test is a row of a SettingsTileList, which draws the card",
+      CardTitle:
+        "Finito's test is a row of a SettingsTileList, which draws the card",
+      CardDescription:
+        "Finito's test is a row of a SettingsTileList, which draws the card",
+      CardContent:
+        "Finito's test is a row of a SettingsTileList, which draws the card",
+      Collapsible:
+        "Finito links the message in its EET log instead of showing it raw",
+      CollapsibleTrigger:
+        "Finito links the message in its EET log instead of showing it raw",
+      CollapsibleContent:
+        "Finito links the message in its EET log instead of showing it raw",
     },
   },
   {
@@ -1981,15 +2029,15 @@ export const uiParityMap: ReadonlyArray<UiParityEntry> = [
       FieldLabel:
         "Finito heads the choice with a Section, the explanation its footnote (design/0005)",
       FieldDescription:
-        "Finito shows the explanation as the Section's footnote, under the (i)",
+        "Finito shows what the choice does as the Section's footnote, the rest under the (i)",
       OptionToggleGroup:
-        "Finito picks whose the tips are on a segmented control (eet/0025), the meaning of each under the (i)",
+        "Finito picks whose the tips are on a segmented control (eet/0034), what it does under it",
       Tabs: "the tip owner's segmented control, the business or the employees",
       TabsList:
         "the tip owner's segmented control, the business or the employees",
       TabsTrigger:
         "the tip owner's segmented control, the business or the employees",
-      Button: "the (i) beside the heading that shows what the choice means",
+      Button: "the (i) beside the heading that adds what the law says",
     },
   },
   {

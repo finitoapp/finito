@@ -20,7 +20,6 @@ import {
   deriveEetSaleStatus,
   eetBase64ToBytes,
   eetCoversPayment,
-  eetPolicyWarnings,
   extractEetMessageUuid,
   formatEetDateTime,
   getEetProductionStartsAt,
@@ -35,6 +34,7 @@ import {
   isEetSandboxActive,
   isPaymentReportedTwice,
   looksLikeDisEstablishmentId,
+  methodGroupsLeftOutOfEet,
   parseEetWarnings,
   resolveEetEnvironment,
   suggestEetCertificateLabel,
@@ -592,52 +592,38 @@ describe("eetCoversPayment", () => {
   })
 })
 
-describe("eetPolicyWarnings", () => {
+describe("methodGroupsLeftOutOfEet", () => {
   const unset = currentMethodPolicies([])
 
-  test("warns that EET reports nothing while documents are off", () => {
+  test("names each group EET does not get by itself and why", () => {
     expect(
-      eetPolicyWarnings({
-        eetEnabled: true,
-        documentsOn: false,
-        documentPolicies: unset,
-        eetPolicies: unset,
-      })
-    ).toEqual([{ type: "documentsOff" }])
-    expect(
-      eetPolicyWarnings({
-        eetEnabled: false,
-        documentsOn: false,
-        documentPolicies: unset,
-        eetPolicies: unset,
-      })
-    ).toEqual([])
-  })
-
-  test("warns of a group without documents whose EET policy would report it", () => {
-    expect(
-      eetPolicyWarnings({
-        eetEnabled: true,
-        documentsOn: true,
+      methodGroupsLeftOutOfEet({
         documentPolicies: {
           ...unset,
           cash: "never",
           card: "never",
-          transfer: "ask",
-          bitcoin: "always",
+          bitcoin: "never",
         },
-        eetPolicies: { ...unset, cash: "always", card: "never" },
+        eetPolicies: {
+          ...unset,
+          card: "never",
+          transfer: "ask",
+          bitcoin: "ask",
+        },
       })
-    ).toEqual([{ type: "documentNever", group: "cash" }])
+    ).toEqual([
+      { group: "cash", reason: "noDocument" },
+      { group: "card", reason: "never" },
+      { group: "transfer", reason: "ask" },
+      { group: "bitcoin", reason: "noDocument" },
+    ])
   })
 
-  test("raises nothing for documents asked with EET on", () => {
+  test("leaves out nothing for documents asked with EET on", () => {
     expect(
-      eetPolicyWarnings({
-        eetEnabled: true,
-        documentsOn: true,
-        documentPolicies: { ...unset, cash: "ask", card: "ask" },
-        eetPolicies: { ...unset, cash: "always", card: "ask" },
+      methodGroupsLeftOutOfEet({
+        documentPolicies: { ...unset, cash: "ask" },
+        eetPolicies: unset,
       })
     ).toEqual([])
   })

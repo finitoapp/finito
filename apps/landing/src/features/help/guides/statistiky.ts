@@ -157,7 +157,7 @@ export const statistiky: HelpGuide = {
             },
             {
               kind: "paragraph",
-              text: `S [evidencí tržeb](nastaveni-eet) jde stáhnout seznam odeslaných tržeb: ${cs("nav.settings")} › ${cs("settings.taxesGroup")} › EET › ${cs("settings.eet.log.title")} › ${cs("settings.eet.log.export")}.`,
+              text: `S [evidencí tržeb](nastaveni-eet) jde stáhnout seznam odeslaných tržeb: ${cs("nav.settings")} › ${cs("settings.taxesGroup")} › EET › ${cs("settings.eet.overview.advanced.title")} › ${cs("settings.eet.log.title")} › ${cs("settings.eet.log.export")}.`,
             },
           ],
         },
@@ -333,7 +333,7 @@ export const statistiky: HelpGuide = {
             },
             {
               kind: "paragraph",
-              text: `S [evidenciou tržieb](nastaveni-eet) sa dá stiahnuť zoznam odoslaných tržieb: ${sk("nav.settings")} › ${sk("settings.taxesGroup")} › EET › ${sk("settings.eet.log.title")} › ${sk("settings.eet.log.export")}.`,
+              text: `S [evidenciou tržieb](nastaveni-eet) sa dá stiahnuť zoznam odoslaných tržieb: ${sk("nav.settings")} › ${sk("settings.taxesGroup")} › EET › ${sk("settings.eet.overview.advanced.title")} › ${sk("settings.eet.log.title")} › ${sk("settings.eet.log.export")}.`,
             },
           ],
         },
@@ -510,7 +510,7 @@ export const statistiky: HelpGuide = {
             },
             {
               kind: "paragraph",
-              text: `With [EET](nastaveni-eet) on, you can download the list of reported sales: ${en("nav.settings")} › ${en("settings.taxesGroup")} › EET › ${en("settings.eet.log.title")} › ${en("settings.eet.log.export")}.`,
+              text: `With [EET](nastaveni-eet) on, you can download the list of reported sales: ${en("nav.settings")} › ${en("settings.taxesGroup")} › EET › ${en("settings.eet.overview.advanced.title")} › ${en("settings.eet.log.title")} › ${en("settings.eet.log.export")}.`,
             },
           ],
         },
