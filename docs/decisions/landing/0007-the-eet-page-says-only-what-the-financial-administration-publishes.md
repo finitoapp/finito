@@ -33,32 +33,32 @@ Each item is something the page states loosely, leaves out, or could not
 confirm. Settle it, then correct the copy and the date in
 `landing.eet.source`.
 
-1. **January 2027.** The press release calls it a "pilotní (dobrovolný)
+1. **January 2027.** *(Settled by landing/0031.)* The press release calls it a "pilotní (dobrovolný)
    režim"; the harmonogram says "půjde však již o standardní evidenci".
    The page uses the harmonogram's wording. Whether January is voluntary,
    and what happens to a sale not recorded then, is open. The competitor's
    "support, not sanctions" is not stated officially and is not used.
-2. **Sanctions.** No fine or other sanction is published on eet.gov.cz. The
+2. **Sanctions.** *(Settled by landing/0031.)* No fine or other sanction is published on eet.gov.cz. The
    page names none. Fill in from the law once it is in the Collection of
    Laws, together with its number.
-3. **Tips.** The page (and the app's settings) says a tip that is the
+3. **Tips.** *(Settled by landing/0031.)* The page (and the app's settings) says a tip that is the
    business's income is part of the sale and a tip that belongs to
    employees need not be, and that a mandatory cover or service charge is
    not a tip. None of this was found on eet.gov.cz; only the related tax
    exemption of employees' tips in catering, up to 7 % of the employer's
    catering revenue, is confirmed (EY tax alert, May 2026). Needs the law's
    text or a tax adviser.
-4. **Certificate validity.** The Q&A says "bude 1 rok" and that it may
+4. **Certificate validity.** *(Settled by landing/0031.)* The Q&A says "bude 1 rok" and that it may
    change with security recommendations; the developer material speaks of
    366 days. The page says one year.
 5. **The certificate's password.** Whether DIS+ lets the merchant choose it
    or generates it is not stated. The page says the file comes "with its
    password".
-6. **Tax credit.** Up to CZK 5,000, once, for individuals, in the period
+6. **Tax credit.** *(Settled by landing/0031.)* Up to CZK 5,000, once, for individuals, in the period
    they start recording, capped by a formula over 15 % of the partial tax
    base. The page gives the maximum and says the rest depends on the law;
    the exact conditions are not on the page.
-7. **Receipts under other laws.** eet.gov.cz says other rules (consumer
+7. **Receipts under other laws.** *(Settled by landing/0031.)* eet.gov.cz says other rules (consumer
    protection, VAT) may require a document. The page's "when the customer
    asks for one" is our example, not the Administration's.
 8. **Exemptions.** The page lists examples only and links to the full list.

@@ -8,25 +8,31 @@ landing.cta.start
 Spustit Finito
 
 landing.eet.faq.bitcoin.answer
-Ano. Zákon počítá i s kryptoaktivy, pokud zákazník platí osobně. Finito eviduje platbu přes Lightning stejně jako ostatní – v korunách, za které jste prodávali.
+Ano. Zákon počítá i s kryptoaktivy, pokud zákazník platí na místě. Finito eviduje platbu přes Lightning stejně jako ostatní – v korunách, za které jste prodávali.
 
 landing.eet.faq.certificate.answer
-Pokladní certifikát si vygenerujete v DIS+ zdarma, jejich počet není omezený a každý platí jeden rok. Pro Finito stačí jeden na účet – sdílejí ho všechna zařízení. Tři týdny před koncem platnosti vás Finito v nastavení upozorní.
+Pokladní certifikát si vygenerujete v DIS+ zdarma, jejich počet není omezený a každý platí jeden rok. Pro Finito stačí jeden na účet – sdílejí ho všechna zařízení. Tři týdny před koncem platnosti vás Finito upozorní.
 
 landing.eet.faq.device.answer
 Ne. Zákon nepředepisuje, jaké zařízení použijete – stačí telefon, tablet nebo počítač s internetem. Finito funguje na Androidu i v prohlížeči.
 
 landing.eet.faq.off.answer
-Paušalisté v prvním pásmu s příjmy do 1 milionu Kč se mohou evidenci vyhnout za příplatek 1 400 Kč měsíčně k paušální dani. Přihlásit se musí do 10. dne zdaňovacího období a volba platí celý rok. Vyplatí se to spočítat – za EET v aplikaci Finito nic navíc neplatíte.
+Paušalisté v prvním pásmu s příjmy za předchozí rok do 1 milionu Kč se mohou evidenci vyhnout za příplatek 1 400 Kč měsíčně k paušální dani. Na rok 2027 se musí přihlásit do 11. ledna 2027 a volba platí celý rok. Kdo teprve začíná podnikat, přihlásí se při vstupu do paušálního režimu. Vyplatí se to spočítat – za EET v aplikaci Finito nic navíc neplatíte.
 
 landing.eet.faq.offline.answer
-Platbu přijmete jako obvykle. Tržbu je pak potřeba odeslat hned po obnovení spojení, nejpozději do 48 hodin. Finito ji posílá znovu samo, dokud ji EET nepotvrdí, a co se nepodaří odeslat do 48 hodin, u platby označí.
+Prodáváte dál jako obvykle. Jakmile se spojení obnoví, Finito tržbu odešle samo. Ze zákona to musí být nejpozději do 48 hodin, proto starší neodeslané tržby u platby označí.
 
 landing.eet.faq.price.question
 Kolik stojí EET v aplikaci Finito?
 
+landing.eet.faq.receipt.answer
+Zákon o evidenci tržeb to nevyžaduje. Doklad ale může vyžadovat jiný předpis, například zákon o ochraně spotřebitele, když si o něj zákazník řekne. Finito eviduje platby, ke kterým doklad vystaví, tisknout ho ale nemusíte.
+
 landing.eet.faq.refund.answer
-Vrácení zadáte přímo u platby v aplikaci Finito. EET 2.0 storno nezná: vrácené peníze se evidují jako nová tržba se zápornou částkou a tu Finito odešle samo.
+Vrácení zadáte přímo u platby v aplikaci Finito. Vrácené peníze se v EET evidují jako nová tržba se zápornou částkou a tu Finito odešle samo.
+
+landing.eet.faq.start.answer
+Aktivujte si EET v DIS+, oznamte evidenční jednotky a vygenerujte certifikát. Podle zákona ho musíte získat dřív, než přijmete první evidovanou tržbu, tak to neodkládejte. Platby přijaté před zapnutím evidence Finito zpětně neodešle.
 
 landing.eet.faq.tip.answer
 Spropitné, které je příjmem podniku, je součástí tržby. Pokud patří zaměstnancům, nastavíte v aplikaci Finito, aby se do tržby nezapočítávalo. Povinný kuvert ani servisní poplatek spropitné nejsou a do tržby patří vždy.
@@ -35,7 +41,7 @@ landing.eet.faq.units.answer
 Jeden účet Finita eviduje do jedné evidenční jednotky. Pro každou další provozovnu si založte nový účet, certifikát můžete použít stejný.
 
 landing.eet.handles.certificate.body
-Tři týdny před koncem platnosti vás Finito v nastavení upozorní, abyste certifikát stihli obnovit.
+Tři týdny před koncem platnosti vás Finito upozorní, abyste certifikát stihli obnovit.
 
 landing.eet.handles.eyebrow
 Na co Finito myslí za vás
@@ -44,13 +50,13 @@ landing.eet.handles.offline.body
 Když vypadne síť, Finito posílá tržbu znovu, dokud ji EET nepotvrdí. Co se nepodaří odeslat do 48 hodin, u platby označí.
 
 landing.eet.handles.refund.body
-Vrácené peníze se evidují jako nová tržba se zápornou částkou. Finito ji odešle samo, jakmile vrácení zadáte.
+Vrácené peníze se evidují jako nová tržba se zápornou částkou. Finito ji odešle samo, jakmile EET potvrdí tu původní.
 
 landing.eet.handles.title
 O odesílání tržeb se postará Finito
 
 landing.eet.hero.body
-Od 1. ledna 2027 Finito každou platbu s dokladem odešle do EET samo. Nic navíc za to neplatíte a pokladní certifikát od finanční správy je zdarma.
+EET 2.0 běží od 1. ledna 2027. Finito do EET odešle každou platbu s dokladem samo. Nic navíc za to neplatíte a pokladní certifikát od finanční správy je zdarma.
 
 landing.eet.hero.eyebrow
 Finito je na EET 2.0 připravené
@@ -59,22 +65,25 @@ landing.eet.hero.title
 Spusťte Finito, propojte s EET. Hotovo.
 
 landing.eet.meta.description
-Koho se EET 2.0 týká, důležité termíny, certifikát a evidenční jednotka krok za krokem. V aplikaci Finito zapnete evidenci tržeb a vyzkoušíte si ji nanečisto ještě dnes.
+Koho se EET 2.0 týká, termíny a pokuty, certifikát a evidenční jednotka krok za krokem. Jak v aplikaci Finito zapnout evidenci tržeb a vyzkoušet si ji nanečisto.
 
 landing.eet.meta.title
-EET 2.0 od 1. ledna 2027: co musíte udělat a jak na to v aplikaci Finito
+EET 2.0 v roce 2027: co musíte udělat a jak na to v aplikaci Finito
 
 landing.eet.prepare.unit.body
-Evidenční jednotka je místo, kde prodáváte: kamenná nebo mobilní provozovna, třeba stánek, dále web nebo aplikace, případně vy sami, pokud pracujete přímo u zákazníků. Systém jí přidělí číslo, které už nejde změnit – to pak zadáte do Finita.
+Evidenční jednotka je místo, kde prodáváte: provozovna nebo stánek, web či aplikace, vozidlo, případně vy sami, pokud pracujete u zákazníků. Před získáním certifikátu oznamte všechny, i e‑shop. Každá dostane číslo, které zadáte do Finita.
 
 landing.eet.setup.certificate.body
-Vyberte soubor .p12 a zadejte heslo. Finito hned zkontroluje heslo, klíč, EIČ i platnost certifikátu.
+Vyberte soubor .p12 a zadejte heslo. Finito hned zkontroluje heslo, klíč, EIČ i platnost certifikátu. Na platební terminál ho přenesete QR kódem z telefonu nebo počítače.
 
 landing.eet.setup.eyebrow
 Nastavení v aplikaci Finito
 
 landing.eet.setup.on.body
-Od té chvíle Finito odešle jako tržbu každou platbu s dokladem – v hotovosti, QR kódem i v bitcoinu.
+Finito hned ověří spojení s finanční správou. Pak odešle každou korunovou platbu s dokladem – hotovost, kartu, QR platbu i bitcoin.
+
+landing.eet.setup.sandbox.body
+Na obrazovce Certifikát klepněte na „Jen vyzkoušet nanečisto“. Finito použije oficiální testovací certifikát a tržby pošle do testovacího prostředí finanční správy, takže se nic nezaeviduje.
 
 landing.eet.setup.tip.body
 Spropitné, které patří podniku, se počítá do tržby. Pokud patří zaměstnancům, Finito ho do tržby nezapočítá.

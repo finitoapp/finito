@@ -51,48 +51,54 @@ export const enLanding = {
     "Card and other cashless payments taken in person are now recorded too. So EET also applies to businesses that take no cash at all.",
   "landing.eet.changes.cards.title": "Cards and QR payments too",
   "landing.eet.changes.credit.body":
-    "Self-employed individuals can claim it once, for the period in which they start recording sales. How much of it you can actually use depends on the conditions set by law.",
+    "Self-employed individuals can claim it once, for the period in which they have to record their first sale. It is capped at the difference between 15% of the partial tax base from self-employment and the basic taxpayer credit.",
   "landing.eet.changes.credit.title": "A tax credit of up to CZK 5,000",
   "landing.eet.changes.data.body":
     "Only who, where, when and how much is sent: your tax ID, recording unit, cash register, sequence number, date and time, and the total including VAT. No items and no customer data.",
   "landing.eet.changes.data.title": "Less data",
   "landing.eet.changes.eyebrow": "What changes",
   "landing.eet.changes.offline.body":
-    "Without internet you keep selling. The sale has to be sent as soon as the connection is back, within 48 hours at the latest.",
+    "Without internet you keep selling. The sale has to be sent as soon as the connection is back, within 48 hours of the payment at the latest.",
   "landing.eet.changes.offline.title": "A network outage is fine",
   "landing.eet.changes.receipt.body":
-    "The Sales Recording Act doesn't require you to print or hand out a receipt. Other rules may require a receipt, for example when the customer asks for one.",
+    "The Sales Recording Act doesn't require you to hand out a receipt, and a receipt doesn't have to show the confirmation code. Other rules may require a receipt, for example when the customer asks for one.",
   "landing.eet.changes.receipt.title": "No mandatory receipt",
   "landing.eet.changes.title": "What EET 2.0 brings",
   "landing.eet.faq.bitcoin.answer":
-    "Yes. The law includes crypto-assets when the customer pays in person. {appName} records a Lightning payment like any other, in the crowns you sold for.",
+    "Yes. The law includes crypto-assets when the customer pays on the spot. {appName} records a Lightning payment like any other, in the crowns you sold for.",
   "landing.eet.faq.bitcoin.question": "Are bitcoin payments recorded too?",
   "landing.eet.faq.card.answer":
-    "Yes, when the customer pays in person at your place. Remote payments, in an online shop through a payment gateway or by bank transfer against an invoice, are not recorded.",
+    "Yes, when the customer pays in person or at your premises, even through a website at the table. Remote payments, such as an online order from home, are not recorded. An invoice depends on how it is paid: on the spot yes, by a remote bank transfer no.",
   "landing.eet.faq.card.question": "Are card and QR payments recorded?",
   "landing.eet.faq.certificate.answer":
-    "You generate cash register certificates in DIS+ for free, there's no limit on how many, and each is valid for one year. {appName} needs one per account, shared by all its devices. {appName}'s settings warn you three weeks before it expires.",
+    "You generate cash register certificates in DIS+ for free, there's no limit on how many, and each is valid for one year. {appName} needs one per account, shared by all its devices. {appName} warns you three weeks before it expires.",
   "landing.eet.faq.certificate.question":
     "How many certificates do I need, and how long are they valid?",
   "landing.eet.faq.device.answer":
     "No. The law doesn't prescribe a type of device: a phone, tablet or computer connected to the internet is enough. {appName} runs on Android and in the browser.",
   "landing.eet.faq.device.question":
     "Do I need to buy a cash register for EET 2.0?",
+  "landing.eet.faq.fine.answer":
+    "January 2027 is a pilot and the Financial Administration imposes no penalties. After that, a sale you don't send can cost up to CZK 500,000, though the highest fine is only for repeated or serious breaches. Unlike the original EET, the law no longer lets the authorities close your premises over it.",
+  "landing.eet.faq.fine.question": "Can I be fined?",
   "landing.eet.faq.off.answer":
-    "Flat-rate taxpayers in the first band with income up to CZK 1 million can opt out of recording for an extra CZK 1,400 a month on top of the flat tax. They have to sign up by the 10th day of the tax period, and the choice holds for the whole year. Worth doing the maths: EET comes with {appName} at no extra charge.",
+    "Flat-rate taxpayers in the first band whose income for the previous year was no more than CZK 1 million can opt out of recording for an extra CZK 1,400 a month on top of the flat tax. For 2027 they have to sign up by 11 January 2027, and the choice holds for the whole year. If you are only starting a business, you sign up when you enter the flat-rate regime. Worth doing the maths: EET comes with {appName} at no extra charge.",
   "landing.eet.faq.off.question": "What is EET OFF?",
   "landing.eet.faq.offline.answer":
-    "You take the payment as usual. The sale has to be sent as soon as the connection is back, within 48 hours at the latest. {appName} keeps resending it on its own until EET confirms it, and flags on the payment anything not through within 48 hours.",
+    "You keep selling as usual. Once the connection is back, {appName} sends the sale on its own. By law that has to happen within 48 hours, so older unsent sales are flagged on the payment.",
   "landing.eet.faq.offline.question": "What if the internet goes down?",
   "landing.eet.faq.price.answer":
     "Nothing extra. Sales recording comes with {appName} at no extra charge, and the cash register certificate from the Financial Administration is free.",
   "landing.eet.faq.price.question": "How much does EET cost in {appName}?",
   "landing.eet.faq.receipt.answer":
-    "The Sales Recording Act doesn't require it. Other rules may, such as consumer protection law when the customer asks for a receipt.",
+    "The Sales Recording Act doesn't require it. Other rules may, such as consumer protection law when the customer asks for a receipt. {appName} records the payments it issues a document for, but you don't have to print it.",
   "landing.eet.faq.receipt.question": "Do I have to issue a receipt?",
   "landing.eet.faq.refund.answer":
-    "Record the refund on the payment in {appName}. EET 2.0 has no cancellation message: money returned is recorded as a new sale with a negative amount, and {appName} sends it on its own.",
+    "Record the refund on the payment in {appName}. EET records money returned as a new sale with a negative amount, and {appName} sends it on its own.",
   "landing.eet.faq.refund.question": "How do I refund a customer?",
+  "landing.eet.faq.start.answer":
+    "Activate EET in DIS+, register your recording units and generate a certificate. By law you need it before you take your first recorded sale, so don't put it off. {appName} doesn't send payments taken before you turned recording on.",
+  "landing.eet.faq.start.question": "I don't have a certificate yet. What now?",
   "landing.eet.faq.tip.answer":
     "A tip that is the business's income is part of the sale. When tips belong to the employees, you set {appName} to leave them out of the sale. A mandatory cover charge or service charge is not a tip and always counts.",
   "landing.eet.faq.tip.question": "Are tips recorded?",
@@ -103,10 +109,10 @@ export const enLanding = {
     "The payment is done at once. The sale is sent in the background and the customer never waits for EET.",
   "landing.eet.handles.background.title": "Checkout never waits",
   "landing.eet.handles.certificate.body":
-    "Three weeks before your certificate expires, {appName}'s settings warn you so you can renew it in time.",
+    "Three weeks before your certificate expires, {appName} warns you so you can renew it in time.",
   "landing.eet.handles.certificate.title": "Watches the certificate",
   "landing.eet.handles.code.body":
-    "Each payment shows whether EET confirmed it, with the confirmation code. Unconfirmed sales are listed together in the settings.",
+    "Each payment shows whether EET confirmed it, with the confirmation code. Sales still waiting for EET are listed together in the EET settings.",
   "landing.eet.handles.code.title": "A confirmation on every payment",
   "landing.eet.handles.devices.body":
     "Each device is its own cash register. If one goes offline, another device of the account sends its sales after ten minutes.",
@@ -116,99 +122,105 @@ export const enLanding = {
     "When the network drops, {appName} keeps resending the sale until EET confirms it. Anything not through within 48 hours is flagged on the payment.",
   "landing.eet.handles.offline.title": "Retries without signal",
   "landing.eet.handles.refund.body":
-    "Money returned is recorded as a new sale with a negative amount. {appName} sends it as soon as you record the refund.",
+    "Money returned is recorded as a new sale with a negative amount. {appName} sends it on its own once EET has confirmed the original sale.",
   "landing.eet.handles.refund.title": "Refunds as negative sales",
   "landing.eet.handles.title": "{appName} sends the records for you",
   "landing.eet.hero.body":
-    "From 1 January 2027, {appName} sends every payment with a document to EET on its own. There is no extra charge, and the cash register certificate from the Financial Administration is free.",
+    "EET 2.0 has been running since 1 January 2027. {appName} sends it every payment with a document on its own. There is no extra charge, and the cash register certificate from the Financial Administration is free.",
   "landing.eet.hero.connect": "How to connect to EET",
   "landing.eet.hero.eyebrow": "{appName} is ready for Czech EET 2.0",
   "landing.eet.hero.note":
-    "Connecting needs a cash register certificate from DIS+, available from 1 November 2026. Until then, you can try everything with the Financial Administration's official test certificate.",
+    "You need a recording unit number and a cash register certificate, both from the MOJE daně portal. Until you have them, try everything in a dry run.",
   "landing.eet.hero.start": "Start recording",
   "landing.eet.hero.title": "Start {appName}, connect it to EET. Done.",
   "landing.eet.meta.description":
-    "Who the Czech EET 2.0 applies to, the deadlines, the certificate and recording unit step by step. Turn on sales recording in {appName} and try it in the sandbox today.",
+    "Who the Czech EET 2.0 applies to, deadlines and fines, the certificate and recording unit step by step. How to turn on sales recording in {appName} and try it in a dry run.",
   "landing.eet.meta.title":
-    "Czech EET 2.0 from 1 Jan 2027: what to do and how in {appName}",
+    "Czech EET 2.0 in 2027: what to do and how in {appName}",
   "landing.eet.prepare.body":
-    "Everything is done online in the Tax Information Box (DIS+) on the MOJE daně portal, from 1 November 2026.",
+    "Everything is done online in the Tax Information Box (DIS+) on the MOJE daně portal.",
   "landing.eet.prepare.certificate.body":
-    "In the Certificates (CA EET) tab, generate a cash register certificate for free and download the .p12 file with its password. The certificate is valid for one year.",
+    "Under Pokladní certifikáty (cash register certificates), generate a certificate for free and download the .p12 file with its password. It is valid for one year, and one is enough for all your recording units.",
   "landing.eet.prepare.certificate.title":
     "Generate a cash register certificate",
   "landing.eet.prepare.dis.body":
-    'On the MOJE daně portal, open Online finanční úřad and log in with your Citizen Identity, data box or Financial Administration credentials. Activate DIS+, which can take up to 48 hours, and choose "Chci začít evidovat" (I want to start recording).',
+    'On the MOJE daně portal, open Online finanční úřad and log in with your Citizen Identity, data box or Financial Administration credentials. Activate DIS+ and choose "Aktivovat EET" (Activate EET) there.',
   "landing.eet.prepare.dis.title": "Log in to DIS+",
   "landing.eet.prepare.eyebrow": "Getting ready with the tax office",
   "landing.eet.prepare.title": "Three steps in DIS+",
   "landing.eet.prepare.unit.body":
-    "A recording unit is your premises, fixed or mobile such as a stall, a website or app, or you yourself when you work at customers' places. The system gives it a number that can't be changed. That's what you enter in {appName}.",
+    "A recording unit is where you sell: your premises or stall, a website or app, a vehicle, or you yourself when you work at customers' places. Register all of them before you get the certificate, an online shop included. Each gets a number, which you enter in {appName}.",
   "landing.eet.prepare.unit.title": "Create a recording unit",
   "landing.eet.scope.body":
-    "Every business, individual or company, that receives recorded sales has to record them. What matters is how the customer pays.",
+    "Every business, individual or company, that receives recorded sales has to record them. What matters is how and where the customer pays. At your premises, payments without staff count too, such as at a self-service till or through a website at the table.",
   "landing.eet.scope.exemptions":
     "Exempt are, for example, the state and municipalities, banks and insurers, public transport and vending machines.",
   "landing.eet.scope.exemptionsLink": "Full list of exemptions on eet.gov.cz",
   "landing.eet.scope.eyebrow": "Who it applies to",
   "landing.eet.scope.no.eshop":
-    "Online shop payments through a payment gateway",
-  "landing.eet.scope.no.invoice":
-    "Bank transfers against an invoice without meeting in person",
+    "Online shop payments made away from your premises",
+  "landing.eet.scope.no.invoice": "Invoices paid by a remote bank transfer",
   "landing.eet.scope.no.private": "Income that isn't from business",
   "landing.eet.scope.no.title": "Not recorded",
   "landing.eet.scope.off.body":
-    "Flat-rate taxpayers in the first band with income up to CZK 1 million can opt out of recording. It costs an extra CZK 1,400 a month on top of the flat tax, CZK 16,800 a year. They have to sign up by the 10th day of the tax period, and the choice holds for the whole year.",
+    "Flat-rate taxpayers in the first band whose income for the previous year was no more than CZK 1 million can opt out of recording. It costs an extra CZK 1,400 a month on top of the flat tax, CZK 16,800 a year. For 2027 they have to sign up by 11 January 2027, and the choice holds for the whole year.",
   "landing.eet.scope.off.title": "EET OFF",
   "landing.eet.scope.title":
-    "You record a sale when the customer pays you in person",
+    "You record payments taken in person or at your premises",
   "landing.eet.scope.yes.card": "Card payments on the spot",
   "landing.eet.scope.yes.cash": "Cash, always",
   "landing.eet.scope.yes.crypto": "Crypto-assets such as bitcoin",
-  "landing.eet.scope.yes.qr": "QR payments and transfers made in person",
+  "landing.eet.scope.yes.invoice": "Invoices paid on the spot",
+  "landing.eet.scope.yes.qr": "QR payments and transfers made on the spot",
   "landing.eet.scope.yes.title": "Recorded",
   "landing.eet.scope.yes.vouchers":
     "Meal vouchers, gift vouchers, cheques and prepaid cards",
   "landing.eet.setup.body":
-    "You'll find everything in the app under Settings → EET.",
+    "Switch documents on under Settings → Receipts. Everything else is under Settings → EET.",
   "landing.eet.setup.certificate.body":
-    "Pick the .p12 file and enter its password. {appName} checks the password, key, tax ID and validity right away.",
+    "Pick the .p12 file and enter its password. {appName} checks the password, key, tax ID and validity right away. To get it onto a payment terminal, send it by QR code from a phone or computer.",
   "landing.eet.setup.certificate.title": "Upload the certificate",
   "landing.eet.setup.dis.body":
     "In DIS+ on the MOJE daně portal, you set up a recording unit and generate a cash register certificate.",
   "landing.eet.setup.dis.link": "How to do it in DIS+",
   "landing.eet.setup.dis.title": "Get the certificate and unit number",
+  "landing.eet.setup.documents.body":
+    "EET only records payments that get a document. Just fill in your business ID (IČO), the rest is loaded from the ARES register.",
+  "landing.eet.setup.documents.title": "Switch documents on",
   "landing.eet.setup.eyebrow": "Setting up {appName}",
+  "landing.eet.setup.guide": "A detailed guide with pictures",
   "landing.eet.setup.on.body":
-    "From then on, {appName} sends every payment with a document as a sale: cash, QR payments and bitcoin.",
+    "{appName} checks the connection to the Financial Administration right away. Then it sends every payment in crowns that gets a document: cash, cards, QR payments and bitcoin.",
   "landing.eet.setup.on.title": "Turn recording on",
   "landing.eet.setup.sandbox.body":
-    "You can get your own certificate only from 1 November 2026. In the sandbox, use one of the Financial Administration's official test certificates instead and go through recording as a dry run.",
-  "landing.eet.setup.sandbox.title": "Try it today",
-  "landing.eet.setup.test.body":
-    "A verification message checks the setup, and in the sandbox you can send a test sale too. None of it is recorded.",
-  "landing.eet.setup.test.title": "Test the connection",
+    'On the Certificate screen, tap "Just try it out". {appName} uses an official test certificate and sends sales to the Financial Administration\'s test environment, so nothing is recorded.',
+  "landing.eet.setup.sandbox.title": "No certificate yet? Try a dry run",
   "landing.eet.setup.tip.body":
     "Tips that belong to the business are part of the sale. When they belong to the employees, {appName} leaves them out.",
   "landing.eet.setup.tip.title": "Choose who the tips belong to",
   "landing.eet.setup.title": "Turning it on in {appName} takes minutes",
-  "landing.eet.setup.unit.body": "The number DIS+ gave you.",
+  "landing.eet.setup.unit.body":
+    "The number DIS+ gave you. The app calls it the establishment number.",
   "landing.eet.setup.unit.title": "Enter the recording unit number",
   "landing.eet.source":
-    "Based on the Financial Administration's website as of 13 October 2026. This is not tax advice.",
-  "landing.eet.sourceLink": "eet.gov.cz",
+    "Based on Act No. 180/2026 Coll. on sales recording and the Financial Administration's guideline, as of 2 January 2027. This is not tax advice.",
+  "landing.eet.sourceLink": "The act and guideline on eet.gov.cz",
   "landing.eet.timeline.eyebrow": "Deadlines",
   "landing.eet.timeline.note":
-    "Activating DIS+ can take up to 48 hours. Don't leave registration to the last minute.",
-  "landing.eet.timeline.registration.body":
-    "In DIS+ on the MOJE daně portal you sign up for recording, create recording units and generate a cash register certificate.",
-  "landing.eet.timeline.registration.date": "1 Nov 2026",
-  "landing.eet.timeline.registration.title": "Registration and certificates",
-  "landing.eet.timeline.start.body":
-    "Sales recording starts. January runs as a pilot, but it is already standard recording.",
-  "landing.eet.timeline.start.date": "1 Jan 2027",
-  "landing.eet.timeline.start.title": "Recording starts",
-  "landing.eet.timeline.title": "Only a few weeks to get ready",
+    "Activating DIS+ can take up to 48 hours. If the tax office has no record of you yet, allow up to five working days.",
+  "landing.eet.timeline.off.body":
+    "The last day to sign up for 2027 to the regime without recording. A later application is not valid.",
+  "landing.eet.timeline.off.date": "By 11 Jan 2027",
+  "landing.eet.timeline.off.title": "Signing up for EET OFF",
+  "landing.eet.timeline.pilot.body":
+    "Sales are already recorded, but the Financial Administration imposes no penalties in January. Use it to get everything set up.",
+  "landing.eet.timeline.pilot.date": "January 2027",
+  "landing.eet.timeline.pilot.title": "Pilot operation",
+  "landing.eet.timeline.standard.body":
+    "A sale you don't send can cost a fine of up to CZK 500,000. The highest amount is only for repeated or serious breaches.",
+  "landing.eet.timeline.standard.date": "From February 2027",
+  "landing.eet.timeline.standard.title": "Standard operation",
+  "landing.eet.timeline.title": "EET 2.0 is now in force",
   "landing.faq.catch.answer":
     "It can be. You pay nothing for the app, it has every feature and its code is open. We keep backups on shared servers with no uptime guarantee, but you can run your own too.\n\nYou pay extra only for priority support or higher demands on uptime. That's how we want to make a living.",
   "landing.faq.card.answer":
