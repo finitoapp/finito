@@ -4,7 +4,11 @@ import {
 } from "@payky/web-shared/landing-redirect"
 import type { TranslationKey } from "../i18n/resources.ts"
 import { appEnv } from "./app-env.ts"
-import { type LandingSite, landingSites } from "./landing-sites.ts"
+import {
+  type LandingSite,
+  landingOrigin,
+  landingSites,
+} from "./landing-sites.ts"
 
 const builtSite = landingSites[appEnv.PAYKY_LANDING_BRAND]
 
@@ -61,10 +65,11 @@ export const landingInstallUrl = (language: Language): string | null =>
 /**
  * The one address for a QR code or a leaflet, which `vercel.json` redirects
  * by the device that opens it (landing/0032): Google Play on Android, the
- * install guide on an iPhone, the download section elsewhere.
+ * install guide on an iPhone, the download section elsewhere. The edge
+ * landing's leads to edge.
  */
 export const landingInstallAddress = (language: Language): string =>
-  `${landingSite.siteUrl}${language === "cs" ? "" : `/${language}`}/app`
+  `${landingOrigin(landingSite)}${language === "cs" ? "" : `/${language}`}/app`
 
 /**
  * The origin of the app's API the contact form calls, `null` where it is the

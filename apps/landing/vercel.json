@@ -68,6 +68,22 @@
       "source": "/app",
       "has": [
         {
+          "type": "host",
+          "value": "(?:edge\\.finito\\.fit|finito-landing-edge(?:-[a-z0-9-]+)?\\.vercel\\.app)"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(?:iPhone|iPad|iPod).*"
+        }
+      ],
+      "destination": "https://edge.app.finito.fit/install?lang=cs",
+      "permanent": false
+    },
+    {
+      "source": "/app",
+      "has": [
+        {
           "type": "header",
           "key": "user-agent",
           "value": ".*(?:iPhone|iPad|iPod).*"
@@ -91,6 +107,22 @@
         }
       ],
       "destination": "https://play.google.com/store/apps/details?id=fit.finito.app",
+      "permanent": false
+    },
+    {
+      "source": "/:lang(en|sk)/app",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?:edge\\.finito\\.fit|finito-landing-edge(?:-[a-z0-9-]+)?\\.vercel\\.app)"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(?:iPhone|iPad|iPod).*"
+        }
+      ],
+      "destination": "https://edge.app.finito.fit/install?lang=:lang",
       "permanent": false
     },
     {

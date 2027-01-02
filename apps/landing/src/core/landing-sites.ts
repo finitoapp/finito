@@ -70,6 +70,16 @@ export const landingSites = {
 } as const satisfies Record<BrandId, LandingSite>
 
 /**
+ * The origin that answers for this deployment: the edge landing where the
+ * build sends visitors to the edge app, `siteUrl` otherwise, a local build
+ * included. Canonical addresses stay on `siteUrl`.
+ */
+export const landingOrigin = (site: LandingSite): string =>
+  site.appOrigin === "https://edge.app.finito.fit"
+    ? "https://edge.finito.fit"
+    : site.siteUrl
+
+/**
  * The hosts the copy names besides the app's name, by placeholder, and the
  * brand's website, which the privacy policy taken from the app's copy names
  * for its contact form (landing/0014).
