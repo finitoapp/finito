@@ -189,7 +189,27 @@ describe("renderLandingDocument", () => {
     const body = renderLandingDocument("cs", "eet").split("<body>")[1]
 
     expect(body).toContain(resources.cs["landing.eet.source"])
-    expect(body).toContain(`href="https://eet.gov.cz"`)
+    expect(body).toContain(
+      `href="https://eet.gov.cz/cs/o-eet/dokumenty-k-eet-2-0"`
+    )
+  })
+
+  test("names the EET page's deadline, its pilot month and the fine after it", () => {
+    for (const language of ["cs", "en", "sk"] as const) {
+      const copy = resources[language]
+      const body = renderLandingDocument(language, "eet")
+        .split("<body>")[1]
+        ?.replaceAll("&#x27;", "'")
+
+      for (const key of [
+        "landing.eet.timeline.off.date",
+        "landing.eet.timeline.pilot.body",
+        "landing.eet.timeline.standard.body",
+        "landing.eet.faq.fine.answer",
+      ] as const) {
+        expect(body).toContain(copy[key])
+      }
+    }
   })
 
   test("leads from the home page to the EET page", () => {

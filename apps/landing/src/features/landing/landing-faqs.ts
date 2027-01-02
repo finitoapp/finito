@@ -46,6 +46,14 @@ export const homeFaqItems: ReadonlyArray<FaqItem> = [
 /** The EET page's (landing/0006). */
 export const eetFaqItems: ReadonlyArray<FaqItem> = [
   {
+    question: "landing.eet.faq.start.question",
+    answer: "landing.eet.faq.start.answer",
+  },
+  {
+    question: "landing.eet.faq.fine.question",
+    answer: "landing.eet.faq.fine.answer",
+  },
+  {
     question: "landing.eet.faq.device.question",
     answer: "landing.eet.faq.device.answer",
   },

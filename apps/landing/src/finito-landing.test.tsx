@@ -141,6 +141,22 @@ describe("Finito's landing", () => {
     expect(renderSitemap()).toContain("<loc>https://finito.fit/sk/eet</loc>")
   })
 
+  // The page's steps are short; the guide has the screens (landing/0031).
+  test("leads from the EET page's steps to the guide on setting it up", () => {
+    for (const language of ["cs", "en", "sk"] as const) {
+      const setup = renderLandingDocument(language, "eet")
+        .split('id="setup"')[1]
+        ?.split("</section>")[0]
+
+      expect(setup).toContain(
+        landingResources[language]["landing.eet.setup.documents.title"]
+      )
+      expect(setup).toContain(
+        `href="${landingSite.paths.help?.[language]}/nastaveni-eet"`
+      )
+    }
+  })
+
   // Card payments, their price and that they are optional (landing/0030).
   test("presents card payments and their price on its home page", () => {
     for (const language of ["cs", "en", "sk"] as const) {

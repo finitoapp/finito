@@ -17,10 +17,12 @@ import {
 } from "lucide-react"
 import { buttonVariants } from "@/components/ui/button.tsx"
 import { type LandingT, landingT } from "@/core/landing-copy.ts"
-import { landingAppEntryUrl } from "@/core/landing-site.ts"
+import { landingAppEntryUrl, landingHelpPaths } from "@/core/landing-site.ts"
+import { helpGuidePaths } from "@/features/help/help-guides.ts"
 import { Reveal } from "@/features/landing/landing-effects.tsx"
 import { Faq } from "@/features/landing/landing-faq.tsx"
 import { eetFaqItems } from "@/features/landing/landing-faqs.ts"
+import { LandingLink } from "@/features/landing/landing-link.tsx"
 import {
   Band,
   bodyClassName,
@@ -44,22 +46,27 @@ interface TimelineItem extends Step {
   readonly date: TranslationKey
 }
 
-// Every fact on this page comes from eet.gov.cz as of the date the source
-// line names; what could not be confirmed there is listed in landing/0007.
-const eetSourceUrl = "https://eet.gov.cz"
+// Every fact on this page comes from the act and the guideline on eet.gov.cz
+// as of the date the source line names (landing/0007, landing/0031).
+const eetSourceUrl = "https://eet.gov.cz/cs/o-eet/dokumenty-k-eet-2-0"
 const eetExemptionsUrl =
   "https://eet.gov.cz/cs/koho-se-eet-tyka/co-je-z-evidence-trzeb-vyjmuto"
 
 const timeline: ReadonlyArray<TimelineItem> = [
   {
-    date: "landing.eet.timeline.registration.date",
-    title: "landing.eet.timeline.registration.title",
-    body: "landing.eet.timeline.registration.body",
+    date: "landing.eet.timeline.off.date",
+    title: "landing.eet.timeline.off.title",
+    body: "landing.eet.timeline.off.body",
   },
   {
-    date: "landing.eet.timeline.start.date",
-    title: "landing.eet.timeline.start.title",
-    body: "landing.eet.timeline.start.body",
+    date: "landing.eet.timeline.pilot.date",
+    title: "landing.eet.timeline.pilot.title",
+    body: "landing.eet.timeline.pilot.body",
+  },
+  {
+    date: "landing.eet.timeline.standard.date",
+    title: "landing.eet.timeline.standard.title",
+    body: "landing.eet.timeline.standard.body",
   },
 ]
 
@@ -69,6 +76,7 @@ const recorded: ReadonlyArray<TranslationKey> = [
   "landing.eet.scope.yes.qr",
   "landing.eet.scope.yes.crypto",
   "landing.eet.scope.yes.vouchers",
+  "landing.eet.scope.yes.invoice",
 ]
 
 const notRecorded: ReadonlyArray<TranslationKey> = [
@@ -122,6 +130,10 @@ const officeSteps: ReadonlyArray<Step> = [
 
 const paykySteps: ReadonlyArray<Step> = [
   {
+    title: "landing.eet.setup.documents.title",
+    body: "landing.eet.setup.documents.body",
+  },
+  {
     title: "landing.eet.setup.dis.title",
     body: "landing.eet.setup.dis.body",
     link: { label: "landing.eet.setup.dis.link", href: "#dis" },
@@ -135,10 +147,6 @@ const paykySteps: ReadonlyArray<Step> = [
     body: "landing.eet.setup.unit.body",
   },
   { title: "landing.eet.setup.tip.title", body: "landing.eet.setup.tip.body" },
-  {
-    title: "landing.eet.setup.test.title",
-    body: "landing.eet.setup.test.body",
-  },
   { title: "landing.eet.setup.on.title", body: "landing.eet.setup.on.body" },
 ]
 
@@ -221,7 +229,7 @@ function Timeline({ language }: { readonly language: Language }) {
         eyebrow={t("landing.eet.timeline.eyebrow")}
         title={t("landing.eet.timeline.title")}
       />
-      <ol className="mt-12 grid gap-6 md:grid-cols-2">
+      <ol className="mt-12 grid gap-6 md:grid-cols-3">
         {timeline.map((item) => (
           <Reveal key={item.date}>
             <li className="flex h-full flex-col gap-3 rounded-2xl bg-card p-6 shadow-sm">
@@ -401,6 +409,17 @@ function Setup({ language }: { readonly language: Language }) {
         body={t("landing.eet.setup.body")}
       />
       <NumberedSteps t={t} steps={paykySteps} />
+      {landingHelpPaths === undefined ? null : (
+        <Reveal className="mt-8">
+          <LandingLink
+            className="inline-flex items-center gap-2 font-semibold text-(--landing-ink) hover:underline"
+            href={helpGuidePaths("nastaveni-eet")[language]}
+          >
+            {t("landing.eet.setup.guide")}
+            <ArrowRightIcon aria-hidden="true" className="size-4" />
+          </LandingLink>
+        </Reveal>
+      )}
       <Reveal className="landing-beam mt-10 flex flex-col gap-5 rounded-3xl p-6 shadow-sm sm:p-10 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex max-w-2xl flex-col gap-3">
           <h3 className="text-2xl font-bold tracking-tight sm:text-3xl">

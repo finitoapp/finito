@@ -56,47 +56,53 @@ export const csLanding = {
     "Evidují se i bezhotovostní platby přijaté osobně. EET se tak týká i těch, kdo hotovost vůbec neberou.",
   "landing.eet.changes.cards.title": "Nově i karty a QR platby",
   "landing.eet.changes.credit.body":
-    "Podnikatelé – fyzické osoby si ji mohou jednorázově uplatnit za období, kdy začnou evidovat. Kolik z ní skutečně využijete, závisí na podmínkách zákona.",
+    "Podnikatelé – fyzické osoby si ji mohou jednorázově uplatnit za období, ve kterém povinně zaevidují první tržbu. Nejvýš ale do výše rozdílu mezi 15 % dílčího základu daně ze samostatné činnosti a základní slevou na poplatníka.",
   "landing.eet.changes.credit.title": "Sleva na dani až 5 000 Kč",
   "landing.eet.changes.data.body":
     "Odesílá se jen to podstatné: kdo, kde, kdy a kolik. Tedy EIČ, evidenční jednotka, pokladní zařízení, pořadové číslo, datum a čas a celková částka včetně DPH. Žádné položky ani údaje o zákazníkovi.",
   "landing.eet.changes.data.title": "Méně údajů",
   "landing.eet.changes.eyebrow": "Co je nového",
   "landing.eet.changes.offline.body":
-    "Prodávat můžete dál. Tržbu jen musíte odeslat hned po obnovení spojení, nejpozději do 48 hodin.",
+    "Prodávat můžete dál. Tržbu jen musíte odeslat hned po obnovení spojení, nejpozději do 48 hodin od platby.",
   "landing.eet.changes.offline.title": "Když vypadne internet",
   "landing.eet.changes.receipt.body":
-    "Zákon o evidenci tržeb vydávání účtenek nevyžaduje. Doklad ale může vyžadovat jiný předpis, třeba když si o něj zákazník řekne.",
+    "Zákon o evidenci tržeb vydávání účtenek nevyžaduje a potvrzovací kód na nich být nemusí. Doklad ale může vyžadovat jiný předpis, třeba když si o něj zákazník řekne.",
   "landing.eet.changes.receipt.title": "Účtenku tisknout nemusíte",
   "landing.eet.changes.title": "Co přináší EET 2.0",
   "landing.eet.faq.bitcoin.answer":
-    "Ano. Zákon počítá i s kryptoaktivy, pokud zákazník platí osobně. {appName} eviduje platbu přes Lightning stejně jako ostatní – v korunách, za které jste prodávali.",
+    "Ano. Zákon počítá i s kryptoaktivy, pokud zákazník platí na místě. {appName} eviduje platbu přes Lightning stejně jako ostatní – v korunách, za které jste prodávali.",
   "landing.eet.faq.bitcoin.question": "Eviduje se i platba v bitcoinu?",
   "landing.eet.faq.card.answer":
-    "Ano, pokud zákazník platí osobně u vás. Platby na dálku, třeba v e‑shopu přes platební bránu nebo převodem na fakturu, se neevidují.",
+    "Ano, pokud zákazník platí osobně nebo ve vaší provozovně, třeba i přes web přímo od stolu. Platby na dálku, například v e‑shopu z domova, se neevidují. U faktury rozhoduje, jak ji zákazník zaplatí: na místě ano, převodem na dálku ne.",
   "landing.eet.faq.card.question": "Eviduje se platba kartou nebo QR kódem?",
   "landing.eet.faq.certificate.answer":
-    "Pokladní certifikát si vygenerujete v DIS+ zdarma, jejich počet není omezený a každý platí jeden rok. Pro {appName} stačí jeden na účet – sdílejí ho všechna zařízení. Tři týdny před koncem platnosti vás {appName} v nastavení upozorní.",
+    "Pokladní certifikát si vygenerujete v DIS+ zdarma, jejich počet není omezený a každý platí jeden rok. Pro {appName} stačí jeden na účet – sdílejí ho všechna zařízení. Tři týdny před koncem platnosti vás {appName} upozorní.",
   "landing.eet.faq.certificate.question":
     "Kolik certifikátů potřebuji a jak dlouho platí?",
   "landing.eet.faq.device.answer":
     "Ne. Zákon nepředepisuje, jaké zařízení použijete – stačí telefon, tablet nebo počítač s internetem. {appName} funguje na Androidu i v prohlížeči.",
   "landing.eet.faq.device.question": "Musím si kvůli EET 2.0 koupit pokladnu?",
+  "landing.eet.faq.fine.answer":
+    "V lednu 2027 běží pilotní provoz a finanční správa sankce neukládá. Potom hrozí za neodeslanou tržbu pokuta až 500 000 Kč, nejvyšší ale jen při opakovaném nebo závažném porušení. Zavřít provozovnu kvůli EET už zákon na rozdíl od toho původního neumožňuje.",
+  "landing.eet.faq.fine.question": "Hrozí mi pokuta?",
   "landing.eet.faq.off.answer":
-    "Paušalisté v prvním pásmu s příjmy do 1 milionu Kč se mohou evidenci vyhnout za příplatek 1 400 Kč měsíčně k paušální dani. Přihlásit se musí do 10. dne zdaňovacího období a volba platí celý rok. Vyplatí se to spočítat – za EET v aplikaci {appName} nic navíc neplatíte.",
+    "Paušalisté v prvním pásmu s příjmy za předchozí rok do 1 milionu Kč se mohou evidenci vyhnout za příplatek 1 400 Kč měsíčně k paušální dani. Na rok 2027 se musí přihlásit do 11. ledna 2027 a volba platí celý rok. Kdo teprve začíná podnikat, přihlásí se při vstupu do paušálního režimu. Vyplatí se to spočítat – za EET v aplikaci {appName} nic navíc neplatíte.",
   "landing.eet.faq.off.question": "Co je režim EET OFF?",
   "landing.eet.faq.offline.answer":
-    "Platbu přijmete jako obvykle. Tržbu je pak potřeba odeslat hned po obnovení spojení, nejpozději do 48 hodin. {appName} ji posílá znovu samo, dokud ji EET nepotvrdí, a co se nepodaří odeslat do 48 hodin, u platby označí.",
+    "Prodáváte dál jako obvykle. Jakmile se spojení obnoví, {appName} tržbu odešle samo. Ze zákona to musí být nejpozději do 48 hodin, proto starší neodeslané tržby u platby označí.",
   "landing.eet.faq.offline.question": "Co když vypadne internet?",
   "landing.eet.faq.price.answer":
     "Nic navíc. Evidence tržeb je součástí aplikace a pokladní certifikát od finanční správy je zdarma.",
   "landing.eet.faq.price.question": "Kolik stojí EET v aplikaci {appName}?",
   "landing.eet.faq.receipt.answer":
-    "Zákon o evidenci tržeb to nevyžaduje. Doklad ale může vyžadovat jiný předpis, například zákon o ochraně spotřebitele, když si o něj zákazník řekne.",
+    "Zákon o evidenci tržeb to nevyžaduje. Doklad ale může vyžadovat jiný předpis, například zákon o ochraně spotřebitele, když si o něj zákazník řekne. {appName} eviduje platby, ke kterým doklad vystaví, tisknout ho ale nemusíte.",
   "landing.eet.faq.receipt.question": "Musím vydávat účtenky?",
   "landing.eet.faq.refund.answer":
-    "Vrácení zadáte přímo u platby v aplikaci {appName}. EET 2.0 storno nezná: vrácené peníze se evidují jako nová tržba se zápornou částkou a tu {appName} odešle samo.",
+    "Vrácení zadáte přímo u platby v aplikaci {appName}. Vrácené peníze se v EET evidují jako nová tržba se zápornou částkou a tu {appName} odešle samo.",
   "landing.eet.faq.refund.question": "Jak vrátím zákazníkovi peníze?",
+  "landing.eet.faq.start.answer":
+    "Aktivujte si EET v DIS+, oznamte evidenční jednotky a vygenerujte certifikát. Podle zákona ho musíte získat dřív, než přijmete první evidovanou tržbu, tak to neodkládejte. Platby přijaté před zapnutím evidence {appName} zpětně neodešle.",
+  "landing.eet.faq.start.question": "Ještě nemám certifikát. Co teď?",
   "landing.eet.faq.tip.answer":
     "Spropitné, které je příjmem podniku, je součástí tržby. Pokud patří zaměstnancům, nastavíte v aplikaci {appName}, aby se do tržby nezapočítávalo. Povinný kuvert ani servisní poplatek spropitné nejsou a do tržby patří vždy.",
   "landing.eet.faq.tip.question": "Eviduje se spropitné?",
@@ -107,10 +113,10 @@ export const csLanding = {
     "Platba je hotová hned. Tržba se odešle na pozadí, takže zákazník na EET nečeká.",
   "landing.eet.handles.background.title": "Pokladna nečeká",
   "landing.eet.handles.certificate.body":
-    "Tři týdny před koncem platnosti vás {appName} v nastavení upozorní, abyste certifikát stihli obnovit.",
+    "Tři týdny před koncem platnosti vás {appName} upozorní, abyste certifikát stihli obnovit.",
   "landing.eet.handles.certificate.title": "Hlídá platnost certifikátu",
   "landing.eet.handles.code.body":
-    "U každé platby uvidíte, jestli ji EET potvrdila, včetně potvrzovacího kódu. Nepotvrzené tržby najdete pohromadě v nastavení.",
+    "U každé platby uvidíte, jestli ji EET potvrdila, včetně potvrzovacího kódu. Tržby, které na EET ještě čekají, najdete pohromadě v nastavení EET.",
   "landing.eet.handles.code.title": "Potvrzení u každé platby",
   "landing.eet.handles.devices.body":
     "Každé zařízení funguje jako samostatná pokladna. Když jedno vypadne, jeho tržby po deseti minutách odešle jiné zařízení na stejném účtu.",
@@ -120,76 +126,79 @@ export const csLanding = {
     "Když vypadne síť, {appName} posílá tržbu znovu, dokud ji EET nepotvrdí. Co se nepodaří odeslat do 48 hodin, u platby označí.",
   "landing.eet.handles.offline.title": "Bez signálu to zkusí znovu",
   "landing.eet.handles.refund.body":
-    "Vrácené peníze se evidují jako nová tržba se zápornou částkou. {appName} ji odešle samo, jakmile vrácení zadáte.",
+    "Vrácené peníze se evidují jako nová tržba se zápornou částkou. {appName} ji odešle samo, jakmile EET potvrdí tu původní.",
   "landing.eet.handles.refund.title": "Vrácení peněz jako záporná tržba",
   "landing.eet.handles.title": "O odesílání tržeb se postará {appName}",
   "landing.eet.hero.body":
-    "Od 1. ledna 2027 {appName} každou platbu s dokladem odešle do EET samo. Nic navíc za to neplatíte a pokladní certifikát od finanční správy je zdarma.",
+    "EET 2.0 běží od 1. ledna 2027. {appName} do EET odešle každou platbu s dokladem samo. Nic navíc za to neplatíte a pokladní certifikát od finanční správy je zdarma.",
   "landing.eet.hero.connect": "Jak propojit s EET",
   "landing.eet.hero.eyebrow": "{appName} je na EET 2.0 připravené",
   "landing.eet.hero.note":
-    "K propojení potřebujete pokladní certifikát z DIS+, ten dostanete od 1. listopadu 2026. Do té doby si všechno vyzkoušíte s oficiálním testovacím certifikátem finanční správy.",
+    "Potřebujete číslo evidenční jednotky a pokladní certifikát, obojí získáte na portálu MOJE daně. Než je budete mít, vyzkoušejte si všechno nanečisto.",
   "landing.eet.hero.start": "Začít evidovat",
   "landing.eet.hero.title": "Spusťte {appName}, propojte s EET. Hotovo.",
   "landing.eet.meta.description":
-    "Koho se EET 2.0 týká, důležité termíny, certifikát a evidenční jednotka krok za krokem. V aplikaci {appName} zapnete evidenci tržeb a vyzkoušíte si ji nanečisto ještě dnes.",
+    "Koho se EET 2.0 týká, termíny a pokuty, certifikát a evidenční jednotka krok za krokem. Jak v aplikaci {appName} zapnout evidenci tržeb a vyzkoušet si ji nanečisto.",
   "landing.eet.meta.title":
-    "EET 2.0 od 1. ledna 2027: co musíte udělat a jak na to v aplikaci {appName}",
+    "EET 2.0 v roce 2027: co musíte udělat a jak na to v aplikaci {appName}",
   "landing.eet.prepare.body":
-    "Všechno vyřídíte online v daňové informační schránce (DIS+) na portálu MOJE daně, a to od 1. listopadu 2026.",
+    "Všechno vyřídíte online v daňové informační schránce (DIS+) na portálu MOJE daně.",
   "landing.eet.prepare.certificate.body":
-    "V záložce Certifikáty (CA EET) si zdarma vygenerujete pokladní certifikát a stáhnete soubor .p12 i s heslem. Certifikát platí jeden rok.",
+    "V části Pokladní certifikáty si zdarma vygenerujete certifikát a stáhnete soubor .p12 i s heslem. Platí jeden rok a stačí jeden pro všechny evidenční jednotky.",
   "landing.eet.prepare.certificate.title": "Vygenerujte pokladní certifikát",
   "landing.eet.prepare.dis.body":
-    "Na portálu MOJE daně otevřete Online finanční úřad a přihlaste se přes Identitu občana, datovou schránku nebo přístupové údaje od finanční správy. Aktivujte si DIS+ (může to trvat až 48 hodin) a zvolte „Chci začít evidovat“.",
+    "Na portálu MOJE daně otevřete Online finanční úřad a přihlaste se přes Identitu občana, datovou schránku nebo přístupové údaje od finanční správy. Aktivujte si DIS+ a v ní zvolte „Aktivovat EET“.",
   "landing.eet.prepare.dis.title": "Přihlaste se do DIS+",
   "landing.eet.prepare.eyebrow": "Příprava u finanční správy",
   "landing.eet.prepare.title": "Tři kroky v DIS+",
   "landing.eet.prepare.unit.body":
-    "Evidenční jednotka je místo, kde prodáváte: kamenná nebo mobilní provozovna, třeba stánek, dále web nebo aplikace, případně vy sami, pokud pracujete přímo u zákazníků. Systém jí přidělí číslo, které už nejde změnit – to pak zadáte do {appNameGen}.",
+    "Evidenční jednotka je místo, kde prodáváte: provozovna nebo stánek, web či aplikace, vozidlo, případně vy sami, pokud pracujete u zákazníků. Před získáním certifikátu oznamte všechny, i e‑shop. Každá dostane číslo, které zadáte do {appNameGen}.",
   "landing.eet.prepare.unit.title": "Založte evidenční jednotku",
   "landing.eet.scope.body":
-    "Povinnost má každý podnikatel – fyzická i právnická osoba –, který přijímá evidované tržby. Rozhoduje hlavně to, jak a kde zákazník platí.",
+    "Povinnost má každý podnikatel – fyzická i právnická osoba –, který přijímá evidované tržby. Rozhoduje, jak a kde zákazník platí. V provozovně se eviduje i platba bez obsluhy, třeba na samoobslužné pokladně nebo přes web od stolu.",
   "landing.eet.scope.exemptions":
     "Výjimku mají například stát a obce, banky a pojišťovny, veřejná doprava nebo prodejní automaty.",
   "landing.eet.scope.exemptionsLink":
     "Úplný seznam výjimek najdete na eet.gov.cz",
   "landing.eet.scope.eyebrow": "Koho se týká",
-  "landing.eet.scope.no.eshop": "Platby v e‑shopu přes platební bránu",
-  "landing.eet.scope.no.invoice":
-    "Převody na fakturu, při kterých se se zákazníkem nepotkáte",
+  "landing.eet.scope.no.eshop": "Platby v e‑shopu mimo vaši provozovnu",
+  "landing.eet.scope.no.invoice": "Faktury zaplacené převodem na dálku",
   "landing.eet.scope.no.private": "Příjmy mimo podnikání",
   "landing.eet.scope.no.title": "Neevidujete",
   "landing.eet.scope.off.body":
-    "Paušalisté v prvním pásmu s příjmy do 1 milionu Kč se mohou evidenci vyhnout. Zaplatí za to 1 400 Kč měsíčně navíc k paušální dani, tedy 16 800 Kč za rok. Přihlásit se musí do 10. dne zdaňovacího období a volbu pak celý rok nemohou změnit.",
+    "Paušalisté v prvním pásmu, jejichž příjmy za předchozí rok nepřesáhly 1 milion Kč, se mohou evidenci vyhnout. Zaplatí za to 1 400 Kč měsíčně navíc k paušální dani, tedy 16 800 Kč za rok. Na rok 2027 se musí přihlásit do 11. ledna 2027 a volbu pak celý rok nemohou změnit.",
   "landing.eet.scope.off.title": "Režim EET OFF",
-  "landing.eet.scope.title": "Evidujete, když zákazník platí osobně",
+  "landing.eet.scope.title":
+    "Evidujete platby přijaté osobně nebo v provozovně",
   "landing.eet.scope.yes.card": "Platby kartou na místě",
   "landing.eet.scope.yes.cash": "Hotovost – vždy",
   "landing.eet.scope.yes.crypto": "Kryptoměny, například bitcoin",
-  "landing.eet.scope.yes.qr": "QR platby a převody, když zákazník platí osobně",
+  "landing.eet.scope.yes.invoice": "Faktury zaplacené na místě",
+  "landing.eet.scope.yes.qr": "QR platby a převody na místě",
   "landing.eet.scope.yes.title": "Evidujete",
   "landing.eet.scope.yes.vouchers":
     "Stravenky, dárkové poukazy, šeky a předplacené karty",
   "landing.eet.setup.body":
-    "Všechno najdete v aplikaci v sekci Nastavení → EET.",
+    "Doklady zapnete v Nastavení → Účtenky, všechno ostatní najdete v Nastavení → EET.",
   "landing.eet.setup.certificate.body":
-    "Vyberte soubor .p12 a zadejte heslo. {appName} hned zkontroluje heslo, klíč, EIČ i platnost certifikátu.",
+    "Vyberte soubor .p12 a zadejte heslo. {appName} hned zkontroluje heslo, klíč, EIČ i platnost certifikátu. Na platební terminál ho přenesete QR kódem z telefonu nebo počítače.",
   "landing.eet.setup.certificate.title": "Nahrajte certifikát",
   "landing.eet.setup.dis.body":
     "V DIS+ na portálu MOJE daně si založíte evidenční jednotku a vygenerujete pokladní certifikát.",
   "landing.eet.setup.dis.link": "Jak na to v DIS+",
   "landing.eet.setup.dis.title": "Získejte certifikát a číslo jednotky",
+  "landing.eet.setup.documents.body":
+    "EET eviduje jen platby, které dostanou doklad. Stačí vyplnit IČO, zbytek se načte z ARES.",
+  "landing.eet.setup.documents.title": "Zapněte doklady",
   "landing.eet.setup.eyebrow": "Nastavení v aplikaci {appName}",
+  "landing.eet.setup.guide": "Podrobný návod s obrázky",
   "landing.eet.setup.on.body":
-    "Od té chvíle {appName} odešle jako tržbu každou platbu s dokladem – v hotovosti, QR kódem i v bitcoinu.",
+    "{appName} hned ověří spojení s finanční správou. Pak odešle každou korunovou platbu s dokladem – hotovost, kartu, QR platbu i bitcoin.",
   "landing.eet.setup.on.title": "Zapněte evidenci",
   "landing.eet.setup.sandbox.body":
-    "Vlastní certifikát získáte až od 1. listopadu 2026. V sandboxu místo něj použijete oficiální testovací certifikát finanční správy a celou evidenci si vyzkoušíte nanečisto.",
-  "landing.eet.setup.sandbox.title": "Vyzkoušejte si to už dnes",
-  "landing.eet.setup.test.body":
-    "Ověřovací zpráva zkontroluje nastavení. V sandboxu můžete poslat i testovací tržbu. Nic z toho se neeviduje.",
-  "landing.eet.setup.test.title": "Otestujte spojení",
+    "Na obrazovce Certifikát klepněte na „Jen vyzkoušet nanečisto“. {appName} použije oficiální testovací certifikát a tržby pošle do testovacího prostředí finanční správy, takže se nic nezaeviduje.",
+  "landing.eet.setup.sandbox.title":
+    "Certifikát ještě nemáte? Zkuste to nanečisto",
   "landing.eet.setup.tip.body":
     "Spropitné, které patří podniku, se počítá do tržby. Pokud patří zaměstnancům, {appName} ho do tržby nezapočítá.",
   "landing.eet.setup.tip.title": "Určete, komu patří spropitné",
@@ -197,20 +206,24 @@ export const csLanding = {
   "landing.eet.setup.unit.body": "To, které vám přidělila DIS+.",
   "landing.eet.setup.unit.title": "Zadejte číslo evidenční jednotky",
   "landing.eet.source":
-    "Informace vycházejí z webu finanční správy, stav k 13. 10. 2026. Nejde o daňové poradenství.",
-  "landing.eet.sourceLink": "eet.gov.cz",
+    "Vychází ze zákona č. 180/2026 Sb., o evidenci tržeb, a z metodického pokynu finanční správy, stav k 2. 1. 2027. Nejde o daňové poradenství.",
+  "landing.eet.sourceLink": "Zákon a pokyn na eet.gov.cz",
   "landing.eet.timeline.eyebrow": "Termíny",
   "landing.eet.timeline.note":
-    "Aktivace DIS+ může trvat až 48 hodin, proto registraci nenechávejte na poslední chvíli.",
-  "landing.eet.timeline.registration.body":
-    "V DIS+ na portálu MOJE daně se přihlásíte k evidenci tržeb, založíte evidenční jednotky a vygenerujete si pokladní certifikát.",
-  "landing.eet.timeline.registration.date": "1. 11. 2026",
-  "landing.eet.timeline.registration.title": "Registrace a certifikáty",
-  "landing.eet.timeline.start.body":
-    "Od tohoto dne se tržby evidují. Leden poběží v pilotním režimu, půjde ale už o běžnou evidenci.",
-  "landing.eet.timeline.start.date": "1. 1. 2027",
-  "landing.eet.timeline.start.title": "Začíná evidence",
-  "landing.eet.timeline.title": "Na přípravu zbývá jen pár týdnů",
+    "Aktivace DIS+ může trvat až 48 hodin. Pokud vás finanční úřad ještě neeviduje, počítejte až s pěti pracovními dny.",
+  "landing.eet.timeline.off.body":
+    "Poslední den, kdy se na rok 2027 můžete přihlásit k režimu bez evidence. Pozdější přihláška neplatí.",
+  "landing.eet.timeline.off.date": "Do 11. 1. 2027",
+  "landing.eet.timeline.off.title": "Přihláška k EET OFF",
+  "landing.eet.timeline.pilot.body":
+    "Tržby už se evidují, finanční správa ale v lednu neukládá sankce. Využijte ho k tomu, abyste si všechno nastavili.",
+  "landing.eet.timeline.pilot.date": "Leden 2027",
+  "landing.eet.timeline.pilot.title": "Pilotní provoz",
+  "landing.eet.timeline.standard.body":
+    "Za neodeslanou tržbu hrozí pokuta až 500 000 Kč. Nejvyšší částka přichází v úvahu jen při opakovaném nebo závažném porušení.",
+  "landing.eet.timeline.standard.date": "Od února 2027",
+  "landing.eet.timeline.standard.title": "Běžný provoz",
+  "landing.eet.timeline.title": "EET 2.0 už platí",
   "landing.faq.catch.answer":
     "Může být. Za aplikaci neplatíte nic, má všechny funkce a její kód je otevřený. Zálohy ukládáme na sdílené servery, u\u00a0kterých negarantujeme dostupnost. Můžete si ale provozovat i\u00a0vlastní.\n\nNavíc zaplatíte jen za přednostní podporu nebo vyšší nároky na stabilitu provozu. Z\u00a0toho chceme žít.",
   "landing.faq.card.answer":
