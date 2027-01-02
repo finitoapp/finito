@@ -83,14 +83,18 @@ comes out. The switch tells an iPad from a Mac by its touch screen only. The
 redirects cannot: an iPad asking for desktop pages lands on the download
 section, whose switch then opens on iPad. `x-safari-https`, which opens
 Safari from another app, is undocumented, which is why the link to copy
-stands beside it. The QR codes lead to production from every deployment.
+stands beside it. The edge landing's QR codes and redirects lead to edge, so
+the guide can be tried before production; Android goes to Google Play from
+there too, as edge has no listing of its own. A pull request's preview shows
+the code of `edge.finito.fit`, which phones reach without signing in to Vercel.
 
 ## Enforced by
 
 - `apps/landing/src/finito-landing.test.tsx > Finito's landing > offers Google Play first, then Zapstore, the APK, installing the web app and running it in the browser last`
 - `apps/landing/src/finito-landing.test.tsx > Finito's landing > leads a computer from every page's header to the download section`
 - `apps/landing/src/features/landing/install-device.test.ts > installDeviceOf > reads %s from %s`
-- `apps/landing/src/deployment.test.ts > landing deployment > leads the one address of the QR codes to each device's own way to install`
+- `apps/landing/src/deployment.test.ts > landing deployment > leads the one address of the QR codes on %s to each device's own way to install`
+- `apps/landing/src/deployment.test.ts > landing deployment > puts the landing beside the app at %s on %s in its QR codes`
 - `apps/native-app/src/core/install-guide.test.ts > installWayOf > installs by %s from %s`
 - `apps/landing/src/landing-server.test.tsx > renderLandingDocument > offers every way in before the FAQ, opening the web app first`
 - `apps/web-app/e2e/landing-redirect.spec.ts > the download section offers every way in, the web app first`

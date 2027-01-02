@@ -12,7 +12,11 @@ import {
 } from "./core/landing-documents.ts"
 import { documentMetadata } from "./core/landing-head.ts"
 import { generateHelpSlugParams } from "./core/landing-route.ts"
-import { type LandingSite, landingSites } from "./core/landing-sites.ts"
+import {
+  type LandingSite,
+  landingOrigin,
+  landingSites,
+} from "./core/landing-sites.ts"
 import { helpSlugs } from "./features/help/help-guide.ts"
 import {
   documentLinks,
@@ -225,33 +229,53 @@ describe("landing deployment", () => {
     )
   })
 
-  test("leads the one address of the QR codes to each device's own way to install", () => {
-    const destinationFor = (source: string, userAgent: string) =>
-      landingConfig.redirects.find(
-        (redirect) =>
-          redirect.source === source &&
-          (!("has" in redirect) ||
-            (redirect.has ?? []).every(({ value }) =>
-              new RegExp(`^(?:${value})$`, "u").test(userAgent)
-            ))
-      )?.destination
-    const android = "Mozilla/5.0 (Linux; Android 15; Pixel 9) Chrome/140.0"
-    const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X)"
-    const computer = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0"
+  test.each([
+    ["finito.fit", "https://app.finito.fit"],
+    ["edge.finito.fit", "https://edge.app.finito.fit"],
+    ["finito-landing-edge-git-x.vercel.app", "https://edge.app.finito.fit"],
+  ])(
+    "leads the one address of the QR codes on %s to each device's own way to install",
+    (host, app) => {
+      const destinationFor = (source: string, userAgent: string) =>
+        landingConfig.redirects.find(
+          (redirect) =>
+            redirect.source === source &&
+            (!("has" in redirect) ||
+              (redirect.has ?? []).every(({ type, value }) =>
+                new RegExp(`^(?:${value})$`, "u").test(
+                  type === "host" ? host : userAgent
+                )
+              ))
+        )?.destination
+      const android = "Mozilla/5.0 (Linux; Android 15; Pixel 9) Chrome/140.0"
+      const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X)"
+      const computer = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0"
 
-    for (const [source, lang, section] of [
-      ["/app", "cs", "/#download"],
-      ["/:lang(en|sk)/app", ":lang", "/:lang#download"],
-    ] as const) {
-      expect(destinationFor(source, android)).toBe(
-        landingSites.finito.googlePlayUrl
-      )
-      expect(destinationFor(source, iphone)).toBe(
-        `${landingSites.finito.appOrigin}/install?lang=${lang}`
-      )
-      expect(destinationFor(source, computer)).toBe(section)
+      for (const [source, lang, section] of [
+        ["/app", "cs", "/#download"],
+        ["/:lang(en|sk)/app", ":lang", "/:lang#download"],
+      ] as const) {
+        expect(destinationFor(source, android)).toBe(
+          landingSites.finito.googlePlayUrl
+        )
+        expect(destinationFor(source, iphone)).toBe(
+          `${app}/install?lang=${lang}`
+        )
+        expect(destinationFor(source, computer)).toBe(section)
+      }
     }
-  })
+  )
+
+  test.each([
+    ["https://app.finito.fit", "https://finito.fit"],
+    ["https://edge.app.finito.fit", "https://edge.finito.fit"],
+    ["http://localhost:8081", "https://finito.fit"],
+  ])(
+    "puts the landing beside the app at %s on %s in its QR codes",
+    (appOrigin, origin) => {
+      expect(landingOrigin({ ...landingSites.finito, appOrigin })).toBe(origin)
+    }
+  )
 
   test("caches the build's assets for a year, as their names change with their content", () => {
     for (const source of ["/_next/static/(.*)", "/landing/_next/static/(.*)"]) {
